@@ -12,18 +12,20 @@
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
-<div class="app">
-  <nav class="side" id="side" aria-label="Sommaire"></nav>
-  <div>
-    <header class="top no-print">
-      <button class="btn sm menu-b" id="menu" aria-expanded="false" aria-controls="side">Sommaire</button>
-      <button class="btn sm search-b" id="search-open"><span>Chercher<span class="tx"> une notion</span></span> <kbd>Ctrl K</kbd></button>
-      <span class="grow"></span>
-      <button class="btn sm ghost" id="theme" aria-label="Changer de thème clair ou sombre">Thème</button>
-    </header>
-    <main id="main" tabindex="-1"><noscript><p class="page">Cette page a besoin de JavaScript pour afficher le cours, les QCM et ta progression.</p></noscript></main>
-  </div>
-</div>
+<header class="top no-print">
+  <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29V14l8-6 8 6v15z" fill="var(--k-blue)"/><path d="M19 29V9h10v20z" fill="var(--k-red)"/><path d="M7 16h3v4H7zm5 0h3v4h-3zm-5 7h3v4H7zm15-11h4v4h-4zm0 8h4v4h-4z" fill="var(--k-lamp)"/></svg><span>Certif Claude</span></a>
+  <span class="grow"></span>
+  <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
+  <button class="btn sm" data-jeu="tout">Surprends-moi</button>
+  <button class="btn sm ghost ic" id="search-open" aria-label="Chercher une notion"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+  <span id="sound-slot"></span>
+  <button class="btn sm ghost ic" id="theme" aria-label="Passer du jour à la nuit"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></button>
+  <button class="btn sm ghost" id="menu" aria-expanded="false" aria-controls="side">Plan</button>
+</header>
+<nav class="side" id="side" aria-label="Plan du site"></nav>
+<main id="main" tabindex="-1"><noscript><p class="page">Cette page a besoin de JavaScript pour afficher le cours, les QCM et ta progression.</p></noscript></main>
+<div class="ami no-print"><p id="ami-t" role="status"></p><button id="ami" aria-label="Parler à la luciole"></button></div>
+<dialog id="jeu" class="jeu-d" aria-label="Question surprise"><button class="btn sm" id="jeu-x">Fermer</button><div id="jeu-b"></div></dialog>
 <dialog id="search" class="sr" aria-label="Recherche"><input type="search" id="search-i" placeholder="Exemple : idempotence, kappa, bypassPermissions" autocomplete="off" aria-label="Chercher dans tout le cours"><ol id="search-r"></ol></dialog>
 <!--TEMPLATES-->
 <script type="application/json" id="data">/*DATA*/</script>

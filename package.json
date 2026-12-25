@@ -6,11 +6,13 @@
   "scripts": {
     "check": "node tools/check.mjs",
     "build": "node tools/build.mjs",
-    "test": "node tools/check.mjs --all && node tools/build.mjs && node tools/smoke.mjs"
+    "test": "node tools/check.mjs --all && node tools/build.mjs && node tools/smoke.mjs",
+    "film": "node tools/film.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource-variable/gabarito": "^6.0.0",
     "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",
     "elkjs": "^0.12.2",
