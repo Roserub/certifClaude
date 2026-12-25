@@ -13,6 +13,7 @@ const DOM = {}; for (const k in D.bp) for (const d of D.bp[k].domains) DOM[d.id]
 
 /* ---------- État ---------- */
 const KEY = 'certifclaude.v1';
+const FRAMED = window.top !== window; // dans un artefact, ni téléchargement ni impression
 const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null });
 let S = blank(), canSave = true;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { canSave = false; }
@@ -108,13 +109,17 @@ function home() {
       <li><b>La veille</b><p>Relis les <a href="#/fiches">fiches de révision</a>, imprimables d'un bloc, et rien d'autre.</p></li>
     </ol>
     <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
-    <p class="row"><button class="btn sm" data-a="exp">Exporter</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><p role="status" class="crumb" id="msg"></p>${FOOT}`, true);
+    <p class="row"><button class="btn sm" data-a="exp">${FRAMED ? 'Copier ma progression' : 'Exporter'}</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p>${FOOT}`, true);
   const msg = $('#msg', p), file = $('input[type=file]', p); let sure = false;
   p.addEventListener('click', (ev) => { const a = ev.target.closest('[data-a]')?.dataset.a;
+    if (a === 'exp' && FRAMED) { navigator.clipboard.writeText(JSON.stringify(S)).then(() => { msg.textContent = 'Progression copiée. Sur l\'autre appareil, clique sur Importer et colle-la.'; }, () => { msg.textContent = 'La copie a été refusée par le navigateur. Ouvre la version GitHub Pages pour exporter un fichier.'; }); return; }
     if (a === 'exp') { const u = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); const l = document.createElement('a'); l.href = u; l.download = `certif-claude-progression.json`; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2e3); msg.textContent = 'Progression exportée.'; }
-    if (a === 'imp') file.click();
+    if (a === 'imp') { $('#paste', p).hidden = false; $('textarea', p).focus(); }
+    if (a === 'file') file.click();
+    if (a === 'load') load($('textarea', p).value);
     if (a === 'rst') { if (!sure) { sure = true; ev.target.textContent = 'Confirmer : tout effacer'; } else { S = Object.assign(blank(), { theme: S.theme, filter: S.filter }); save(); render(); drawSide(); } } });
-  file.onchange = async () => { try { const j = JSON.parse(await file.files[0].text()); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); save(); render(); drawSide(); $('#msg').textContent = 'Progression importée.'; } catch { msg.textContent = "Ce fichier n'est pas un export de ce site. Choisis le fichier certif-claude-progression.json."; } };
+  const load = (text) => { try { const j = JSON.parse(text); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); save(); render(); drawSide(); $('#msg').textContent = 'Progression importée.'; } catch { msg.textContent = "Ce texte n'est pas une progression de ce site. Copie-la de nouveau, ou choisis le fichier certif-claude-progression.json."; } };
+  file.onchange = async () => load(await file.files[0].text());
 }
 
 function moduleView(id, anchor) {
@@ -217,7 +222,7 @@ function flash(m) {
 }
 
 function sheets() {
-  const p = page(`<h1>Fiches de révision</h1><p class="lead">Une fiche par module, à relire la veille. Le bouton imprime tout en version papier ou PDF.</p><p class="row no-print"><button class="btn pri" onclick="print()">Imprimer les fiches</button></p><div id="s"></div>`);
+  const p = page(`<h1>Fiches de révision</h1><p class="lead">Une fiche par module, à relire la veille. ${FRAMED ? "Pour les imprimer, ouvre la version GitHub Pages." : 'Le bouton imprime tout en version papier ou PDF.'}</p>${FRAMED ? '' : '<p class="row no-print"><button class="btn pri" onclick="print()">Imprimer les fiches</button></p>'}<div id="s"></div>`);
   const z = $('#s', p); for (const part of D.parts) { const ms = part.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) continue; z.append(h(`<h2>${e(part.title)}</h2>`)); for (const m of ms) { const s = $('.s-fiche', tpl('m-' + m)); if (!s) continue; $('h2', s).outerHTML = `<h3 style="margin-top:0"><a href="#/m/${m}">${e(D.mods[m].t)}</a></h3>`; s.style.margin = '0 0 1.2rem'; z.append(s); } }
 }
 function glossary() {
@@ -231,12 +236,12 @@ const notFound = () => page(`<h1>Page introuvable</h1><p>Ce lien ne mène nulle 
 /* ---------- Recherche ---------- */
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’]/g, "'");
 let IDX; const dlg = $('#search'), si = $('#search-i'), sr = $('#search-r'); let cur = 0;
-function index() { if (IDX) return IDX; IDX = []; for (const m of ORDER) { const t = document.getElementById('m-' + m).content; let head = { t: D.mods[m].t, a: '' }, buf = D.mods[m].s + ' '; const push = () => IDX.push({ m, h: head.t, a: head.a, x: buf.replace(/\s+/g, ' '), nh: norm(head.t), n: norm(buf) }); const walk = (n) => { for (const c of n.children) { if (/^H[23]$/.test(c.tagName)) { push(); head = { t: c.textContent, a: c.id.split('--')[1] }; buf = ''; } else if (c.tagName === 'SECTION') walk(c); else if (!c.classList.contains('lab')) buf += c.textContent + ' '; } }; walk(t); push(); }
+function index() { if (IDX) return IDX; IDX = []; for (const m of ORDER) { const t = document.getElementById('m-' + m).content; let head = { t: D.mods[m].t, a: '' }, buf = D.mods[m].s + ' '; const push = () => IDX.push({ m, h: head.t, a: head.a, x: buf.replace(/\s+/g, ' '), nh: norm(head.t), n: norm(buf) }); const walk = (n) => { for (const c of n.children) { if (/^H[23]$/.test(c.tagName)) { push(); head = { t: c.textContent, a: c.id.split('--')[1] }; buf = ''; } else if (c.tagName === 'SECTION') walk(c); else if (!c.classList.contains('lab')) buf += (c.matches('figure,div,ul,ol') ? [...c.querySelectorAll('td,th,li,p,text,b,small,pre,figcaption')].filter((x) => !x.querySelector('p,li,td')).map((x) => x.textContent).join(' ') : c.textContent) + ' '; } }; walk(t); push(); }
   for (const g of D.glo) IDX.push({ m: g.m, h: g.term, a: '', g: 1, x: g.def.replace(/<[^>]+>/g, ''), nh: norm(g.term + ' ' + g.fr), n: norm(g.def) }); return IDX; }
 function search(q) {
   const ws = norm(q).split(/\s+/).filter((w) => w.length > 1); cur = 0; if (!ws.length) { sr.innerHTML = '<li class="none">Tape un mot du cours, un paramètre ou un terme anglais.</li>'; return; }
   const r = index().map((d) => { let s = 0; for (const w of ws) { const a = d.nh.includes(w), b = d.n.includes(w); if (!a && !b) return null; s += (a ? 8 : 0) + (b ? 1 + Math.min(3, d.n.split(w).length - 1) : 0); } return [s + (d.g ? 2 : 0), d]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 14);
-  sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small>${at ? '… ' : ''}${x} …</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
+  sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small>${at ? '… ' : ''}${x}${at + 150 < d.x.length ? ' …' : ''}</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
 }
 const openSearch = () => { if (S.cur && route()[0] === 'passer') return; dlg.showModal(); si.select(); search(si.value); };
 $('#search-open').onclick = openSearch; si.oninput = () => search(si.value);
@@ -251,7 +256,7 @@ let prev = null;
 function render() {
   const r = route(); if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { document.getElementById(`${r[1]}--${r[2]}`)?.scrollIntoView(); prev = r; return; }
   cleanup?.(); cleanup = null; const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => flash(D.mods[r[1]] ? r[1] : null), fiches: sheets, glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
-  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); v(); drawSide(); const t = $('h1', main)?.textContent; document.title = r[0] ? `${t} | Certif Claude` : 'Certif Claude : cours et examens blancs CCAR-P et CCDV-P'; if (prev) main.focus({ preventScroll: true }); prev = r;
+  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); v(); drawSide(); const t = $('h1', main)?.textContent; document.title = r[0] ? `${t} | Certif Claude` : 'Certif Claude : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
 render();
