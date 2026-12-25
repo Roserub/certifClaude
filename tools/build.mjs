@@ -22,6 +22,8 @@ export function css() {
     read('src/styles.css'), read('src/diagrams.css'),
   ].join('\n');
 }
+/* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
+export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
 const renderQ = (q) => ({ ...q, stem: inline(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })) });
 async function main() {
   const parts = json('content/parts.json'), bp = json('content/blueprint.json');
@@ -43,6 +45,7 @@ async function main() {
   const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, def: inline(g.def) })) : [];
   const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, films, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
+    .replace('/*SONS*/', sons)
     .replace('/*JS*/', () => ['kit', 'film', 'ville', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
   fs.writeFileSync('index.html', html);
   console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);
