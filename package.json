@@ -6,7 +6,7 @@
   "scripts": {
     "check": "node tools/check.mjs",
     "build": "node tools/build.mjs",
-    "test": "node tools/check.mjs --all && node tools/build.mjs && node tools/smoke.mjs",
+    "test": "node tools/check.mjs --all && node tools/build.mjs && node tools/sound.mjs && node tools/smoke.mjs",
     "film": "node tools/film.mjs"
   },
   "devDependencies": {
