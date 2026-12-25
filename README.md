@@ -17,7 +17,7 @@ Site indépendant, sans lien avec Anthropic. Les questions sont originales : auc
 | `content/pages/` | Pages « L'examen en clair » et « Auto-évaluation » |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
-| `src/` | Interface, dessins (`kit.js`), moteur de films (`film.js`), ville (`ville.js`) et simulateurs |
+| `src/` | Interface, dessins (`kit.js`), moteur de films (`film.js`), ville (`ville.js`), son (`sound.js`, calculé dans le navigateur, sans fichier audio) et simulateurs |
 | `tools/` | Construction, schémas et contrôles |
 
 ```bash
@@ -25,6 +25,7 @@ npm install
 npm run check   # qualité du contenu
 npm run build   # produit index.html
 npm run film -- prompt-caching   # contrôle un film et rend sa planche dans /tmp/films
+node tools/sound.mjs /tmp/sons   # contrôle les sons et les écrit en WAV pour les écouter
 npm test        # contrôle, construction, puis test de toutes les pages dans Chromium
 ```
 

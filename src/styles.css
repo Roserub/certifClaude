@@ -248,3 +248,8 @@ input[type=search],input[type=text],input[type=number],select{background:var(--s
 @media print{
   .ami,.jeu,.retourne,.portes,.hero,.film,.fold,.side,.top,.toc,.pn,.lab,.btn,.foot,.no-print{display:none!important}.app,.with-toc{display:block}main{padding:0}body{font-size:10pt;background:#fff}.page{max-width:none}.s-fiche{border:1px solid #999;break-inside:avoid;margin:0 0 .8rem}
 }
+
+/* Bouton du son : l'état s'affiche un instant sous le bouton */
+#sound-slot{position:relative;display:inline-flex}
+.son-dit{position:absolute;top:calc(100% + .55rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:var(--ink);color:var(--bg);font-size:.86rem;font-weight:620;line-height:1;padding:.5rem .7rem;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}
+.son-dit.la{opacity:1;translate:-50% 0}
