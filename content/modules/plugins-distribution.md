@@ -260,7 +260,7 @@ Les **managed settings** sont les réglages déposés par l'administrateur, qu'a
 |---|---|---|
 | `extraKnownMarketplaces` | Enregistre un catalogue sur chaque poste | N'interdit pas les autres |
 | `enabledPlugins` | `true` installe et active de force, `false` bloque partout | N'installe rien si le catalogue n'est pas enregistré |
-| `strictKnownMarketplaces` | Allowlist des sources ; `[]` ferme tout | N'enregistre aucun catalogue |
+| `strictKnownMarketplaces` | Allowlist des sources ; `[]` refuse toute marketplace | N'enregistre aucun catalogue, ne bloque pas `--plugin-dir` |
 | `blockedMarketplaces` | Denylist, vérifiée avant l'allowlist | Ne vise pas un plugin précis |
 | `disableSideloadFlags` | Refuse `--plugin-dir`, `--plugin-url`, `--agents` et `--mcp-config` au lancement | Ne filtre pas `.mcp.json` |
 | `allowManagedHooksOnly` | Seuls les hooks gérés, ou venus de plugins imposés, s'exécutent | Ne bloque pas les Skills |
@@ -295,6 +295,8 @@ br "Imposé, mais ouvert" "Le plugin est partout, chacun peut encore ajouter une
 ```
 
 Les deux entrées `source` doivent être identiques, `ref` comprise, car la comparaison est exacte.
+
+Cette allowlist ne voit pas les plugins synchronisés depuis le compte claude.ai de chacun. Pour les couper dans le terminal, ajoute `syncClaudeAiPlugins: false`.
 
 **Que mettre de chaque côté ?**
 
@@ -364,7 +366,7 @@ seg "Reste" 30 plain
 
 - `claude plugin details <nom>` affiche l'inventaire du plugin et son coût prévu en tokens.
 - Deux descriptions qui se ressemblent provoquent le mauvais déclenchement. Une description précise coûte moins et marche mieux qu'une longue.
-- `claude plugin eval` lance des cas de test. Un cas est un dossier de `evals/` avec un `prompt.md` et au moins un **grader**, le contrôle qui note le résultat, par du code ou par un modèle. Chaque cas tourne trois fois par défaut, **avec** le plugin puis **sans** lui. Les vrais serveurs MCP du plugin ne démarrent pas : la suite utilise des réponses simulées, sauf demande explicite.
+- `claude plugin eval` lance des cas de test. Un cas est un dossier de `evals/` avec un `prompt.md` et au moins un **grader**, le contrôle qui note le résultat, par une règle fixe (motif, outil appelé, fichier créé) ou par un modèle. Chaque cas tourne trois fois par défaut, **avec** le plugin puis **sans** lui. Les vrais serveurs MCP du plugin ne démarrent pas : la suite utilise des réponses simulées, sauf demande explicite.
 
 ```bash
 # CI du catalogue
@@ -400,7 +402,7 @@ Plusieurs essais par cas sont nécessaires, car le comportement varie d'un passa
 La commande échoue dès qu'un cas passe sous `--threshold`, et ce score est celui obtenu **avec** le plugin. L'écart est affiché et écrit dans le JSON, mais il ne change pas le code de sortie. Si tu veux une règle « le plugin doit apporter quelque chose », lis l'écart dans le fichier JSON et décide dans ta CI. Prévois aussi des cas où le plugin **ne doit pas** se déclencher.
 :::
 
-Côté usage, l'export OpenTelemetry émet un événement à l'installation d'un plugin et un autre à son chargement. Les noms des plugins hors marketplaces officielles d'Anthropic, donc les tiens aussi, y sont masqués sauf si tu actives `OTEL_LOG_TOOL_DETAILS=1`. Un plugin que personne n'invoque depuis trois mois est un candidat au retrait.
+Côté usage, l'export OpenTelemetry émet un événement à l'installation d'un plugin et un autre à son chargement. Les noms des plugins hors marketplaces officielles d'Anthropic, donc les tiens aussi, y sont masqués sauf si tu actives `OTEL_LOG_TOOL_DETAILS=1`. Les métriques de coût, elles, peuvent montrer ces noms quand la variable est absente : mets-la à `0` pour les cacher. Un plugin que personne n'invoque depuis trois mois est un candidat au retrait.
 
 ::: case Quarante équipes et un hook que certains désactivent
 **Situation.** L'équipe plateforme publie `sql-suite`, un plugin avec un hook qui bloque les suppressions de tables, une Skill de revue, un sous-agent et des conventions de nommage. Le `.claude/settings.json` de chaque dépôt l'active. Deux équipes l'ont coupé dans leurs réglages locaux, car les conventions ne correspondent pas à leur base. Un `DROP TABLE` est passé en production depuis l'un de ces dépôts.

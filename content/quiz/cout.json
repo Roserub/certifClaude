@@ -30,7 +30,7 @@
     },
     {
       "q": "Quelle limite a le batch pour un agent ?",
-      "a": "Une requête donne une réponse : pas de boucle d'outils. Et les 24 heures sont une expiration, pas une garantie."
+      "a": "Une requête donne une réponse : pas de boucle avec tes propres outils. Les outils serveur, eux, fonctionnent. Et les 24 heures sont une expiration, pas une garantie."
     },
     {
       "q": "Comment appliquer un budget strict par tenant ?",
@@ -196,7 +196,7 @@
         {
           "t": "Un agent qui corrige du code en lisant des fichiers et en lançant les tests",
           "ok": false,
-          "why": "La boucle d'outils demande plusieurs allers-retours. Une requête de batch n'en permet aucun."
+          "why": "La boucle demande plusieurs allers-retours avec tes outils. Un batch ne permet pas de renvoyer leurs résultats au modèle."
         },
         {
           "t": "La suggestion de réponse affichée à un conseiller pendant l'appel client",
@@ -209,7 +209,7 @@
           "why": "La contrainte qui lie est la latence. Le batch n'offre aucune garantie de délai court."
         }
       ],
-      "takeaway": "Batch : requêtes indépendantes, sans boucle d'outils, que personne n'attend."
+      "takeaway": "Batch : requêtes indépendantes, sans allers-retours avec tes outils, que personne n'attend."
     },
     {
       "id": "cout-06",

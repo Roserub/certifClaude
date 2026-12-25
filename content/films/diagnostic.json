@@ -1,0 +1,1030 @@
+{
+ "titre": "Quatre suspects et une page manquante",
+ "decor": "labo",
+ "embleme": [
+  "loupe",
+  {
+   "texte": "?"
+  }
+ ],
+ "acteurs": {
+  "ecran": [
+   "ecran",
+   345,
+   null,
+   {
+    "texte": "préavis :\n30 jours",
+    "s": 1.9
+   }
+  ],
+  "pile": [
+   "pile",
+   690,
+   null,
+   {
+    "n": 3,
+    "s": 1.6,
+    "o": 0
+   }
+  ],
+  "page": [
+   "feuille",
+   330,
+   null,
+   {
+    "texte": "90 j",
+    "teinte": "lamp",
+    "s": 1.2,
+    "o": 0
+   }
+  ],
+  "harn": [
+   "code",
+   238,
+   null,
+   {
+    "s": 1.55,
+    "o": 0
+   }
+  ],
+  "outil": [
+   "outils",
+   385,
+   null,
+   {
+    "s": 1.6,
+    "o": 0
+   }
+  ],
+  "base": [
+   "base",
+   533,
+   null,
+   {
+    "s": 1.55,
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   640,
+   null,
+   {
+    "s": 1.55,
+    "lueur": 0.5
+   }
+  ],
+  "client": [
+   "humain",
+   105,
+   null,
+   {
+    "teinte": "rouge",
+    "s": 1.5,
+    "humeur": "inquiet"
+   }
+  ],
+  "det": [
+   "humain",
+   -90,
+   null,
+   {
+    "teinte": "bleu",
+    "chapeau": "detective",
+    "peau": 1,
+    "s": 1.5
+   }
+  ],
+  "experte": [
+   "humain",
+   400,
+   null,
+   {
+    "teinte": "rose",
+    "chapeau": "diplome",
+    "cheveux": "long",
+    "peau": 2,
+    "s": 1.6,
+    "o": 0
+   }
+  ],
+  "score": [
+   "compteur",
+   424,
+   240,
+   {
+    "v": 22,
+    "unite": " / 30",
+    "texte": "échecs au rejeu",
+    "s": 1.45,
+    "o": 0
+   }
+  ],
+  "ok": [
+   "ok",
+   432,
+   null,
+   {
+    "s": 0.2,
+    "o": 0
+   }
+  ],
+  "loupe": [
+   "loupe",
+   250,
+   330,
+   {
+    "s": 1.7,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Le contrat dit 90 jours de préavis, la réponse dit 30. Premier réflexe : accuser <b>Claude</b>. C'est lui qui a parlé, donc c'est lui. Vraiment ?",
+   "jeu": [
+    [
+     "client",
+     {
+      "dit": "C'était 90 !"
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 115
+     },
+     {
+      "a": 300,
+      "d": 300,
+      "arc": 40
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "dit": null
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 486,
+      "y": 262,
+      "z": 1.28
+     },
+     {
+      "a": 1300,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "lueur": 0.15,
+      "dit": "Encore moi ?"
+     },
+     {
+      "a": 2000,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Un détective aligne quatre suspects : le <b>harness</b> (ton code autour), un <b>outil</b>, les <b>données</b>, le <b>modèle</b>. Claude sera interrogé en dernier.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 245,
+      "z": 1.1
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "ecran",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "client",
+     {
+      "x": -120
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "det",
+     {
+      "x": 98,
+      "s": 1.6
+     },
+     {
+      "a": 400,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 680,
+      "s": 1.5,
+      "lueur": 0.3
+     },
+     {
+      "a": 200,
+      "d": 500
+     }
+    ],
+    [
+     "harn",
+     {
+      "o": 1,
+      "dit": "harness"
+     },
+     {
+      "a": 900,
+      "d": 250,
+      "arc": 30
+     }
+    ],
+    [
+     "outil",
+     {
+      "o": 1,
+      "dit": "outil"
+     },
+     {
+      "a": 1500,
+      "d": 250,
+      "arc": 30
+     }
+    ],
+    [
+     "base",
+     {
+      "o": 1,
+      "dit": "données"
+     },
+     {
+      "a": 2100,
+      "d": 250,
+      "arc": 30
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "modèle"
+     },
+     {
+      "a": 2700,
+      "d": 250,
+      "arc": 30
+     }
+    ]
+   ]
+  },
+  {
+   "t": "L'indice qui tranche : une <b>experte</b> lit exactement ce que Claude a reçu. Elle répond 30 jours, elle aussi. La panne est donc en amont du modèle.",
+   "jeu": [
+    [
+     "harn",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "outil",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "base",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 680,
+      "s": 1.45
+     },
+     {
+      "a": 100,
+      "d": 500
+     }
+    ],
+    [
+     "det",
+     {
+      "x": 110
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "experte",
+     {
+      "x": 370,
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 400
+     }
+    ],
+    [
+     "pile",
+     {
+      "x": 520
+     },
+     {
+      "a": 900,
+      "d": 900,
+      "arc": 70
+     }
+    ],
+    [
+     "experte",
+     {
+      "dit": "30 jours. C'est écrit."
+     },
+     {
+      "a": 2200,
+      "d": 0
+     }
+    ],
+    [
+     "det",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 0.9
+     },
+     {
+      "a": 2600,
+      "d": 400,
+      "arc": 30
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On remonte la trace jusqu'à la <b>première étape fausse</b>. Le contrat sort entier des données, entre dans l'outil, et ressort plus court. Sans prévenir.",
+   "jeu": [
+    [
+     "experte",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "det",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 690,
+      "s": 1.3,
+      "humeur": "ok",
+      "lueur": 0.5
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "base",
+     {
+      "x": 110,
+      "s": 1.7
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "base",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "outil",
+     {
+      "x": 400,
+      "s": 2.3
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "outil",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "pile",
+     {
+      "x": 110,
+      "n": 5
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 1
+     },
+     {
+      "a": 600,
+      "d": 100
+     }
+    ],
+    [
+     "pile",
+     {
+      "x": 240
+     },
+     {
+      "a": 600,
+      "d": 600,
+      "arc": 60
+     }
+    ],
+    [
+     "pile",
+     {
+      "dit": "5 pages"
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "x": 400
+     },
+     {
+      "a": 2000,
+      "d": 600,
+      "arc": 130
+     }
+    ],
+    [
+     "pile",
+     {
+      "dit": null
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "outil",
+     {
+      "r": -5
+     },
+     {
+      "a": 2600,
+      "d": 100
+     }
+    ],
+    [
+     "outil",
+     {
+      "r": 5
+     },
+     {
+      "a": 2700,
+      "d": 100
+     }
+    ],
+    [
+     "outil",
+     {
+      "r": 0
+     },
+     {
+      "a": 2800,
+      "d": 100
+     }
+    ],
+    [
+     "pile",
+     {
+      "n": 3
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "outil",
+     {
+      "dit": "Succès !"
+     },
+     {
+      "a": 2900,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "x": 560
+     },
+     {
+      "a": 3000,
+      "d": 500
+     }
+    ],
+    [
+     "pile",
+     {
+      "dit": "3 pages"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "La preuve : 30 rejeux, <b>une seule pièce</b> changée à la fois. Un modèle plus fort n'y change presque rien. Avec le texte entier, zéro échec.",
+   "jeu": [
+    [
+     "base",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "outil",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 155,
+      "s": 1.5
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "pile",
+     {
+      "x": 660,
+      "s": 1.9
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "score",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "chapeau": "couronne",
+      "dit": "Modèle plus fort"
+     },
+     {
+      "a": 900,
+      "d": 300,
+      "arc": 40
+     }
+    ],
+    [
+     "score",
+     {
+      "v": 21
+     },
+     {
+      "a": 1300,
+      "d": 300
+     }
+    ],
+    [
+     "pile",
+     {
+      "n": 5,
+      "dit": "Texte entier"
+     },
+     {
+      "a": 2500,
+      "d": 500
+     }
+    ],
+    [
+     "score",
+     {
+      "v": 0
+     },
+     {
+      "a": 2900,
+      "d": 700
+     }
+    ],
+    [
+     "ok",
+     {
+      "o": 1,
+      "s": 1.9
+     },
+     {
+      "a": 3500,
+      "d": 400,
+      "e": "ressort"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "La page « 90 jours » était restée dans l'outil. On le corrige pour qu'il dise « page 1 sur 4 », et la panne devient un <b>cas de test</b>.",
+   "jeu": [
+    [
+     "score",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "ok",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 636,
+      "chapeau": null,
+      "humeur": "ok"
+     },
+     {
+      "a": 100,
+      "d": 0
+     }
+    ],
+    [
+     "outil",
+     {
+      "x": 292,
+      "s": 2.2,
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 200
+     }
+    ],
+    [
+     "det",
+     {
+      "x": 108,
+      "o": 1,
+      "humeur": "ok"
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "outil",
+     {
+      "r": -12
+     },
+     {
+      "a": 800,
+      "d": 200
+     }
+    ],
+    [
+     "page",
+     {
+      "o": 1,
+      "x": 330,
+      "y": 380
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "page",
+     {
+      "x": 474,
+      "s": 2.1,
+      "y": 390
+     },
+     {
+      "a": 950,
+      "d": 800,
+      "arc": 160
+     }
+    ],
+    [
+     "outil",
+     {
+      "r": 0
+     },
+     {
+      "a": 1200,
+      "d": 200
+     }
+    ],
+    [
+     "det",
+     {
+      "dit": "Et ça ?"
+     },
+     {
+      "a": 1800,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "rire",
+      "lueur": 1,
+      "dit": "Je l'aurais lue, moi."
+     },
+     {
+      "a": 2400,
+      "d": 300,
+      "arc": 30
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "feuille",
+    {
+     "piege": 1
+    }
+   ],
+   "devant": "La réponse finale est fausse. Où chercher la faute ?"
+  },
+  {
+   "dessin": [
+    "badge",
+    {
+     "teinte": "ochre"
+    }
+   ],
+   "devant": "Quatre suspects pour une panne. Lesquels ?"
+  },
+  {
+   "dessin": [
+    "humain",
+    {
+     "chapeau": "diplome",
+     "cheveux": "long",
+     "teinte": "rose",
+     "peau": 2
+    }
+   ],
+   "devant": "Quelle question met Claude hors de cause ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Combien de pièces changer à chaque essai ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Refus, coupure, mauvais ancrage : un seul remède ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-c-est-plus-dur-qu-un-bug-ordinaire": {
+   "dessin": [
+    "claude",
+    {
+     "humeur": "inquiet",
+     "lueur": 0.2
+    }
+   ],
+   "accroche": "Claude a bien recopié. La donnée était fausse."
+  },
+  "les-quatre-origines": {
+   "dessin": [
+    "humain",
+    {
+     "chapeau": "detective",
+     "teinte": "bleu",
+     "peau": 1
+    }
+   ],
+   "accroche": "Le suspect le plus accusé passe en dernier"
+  },
+  "la-methode-etape-par-etape": {
+   "dessin": [
+    "loupe",
+    {
+     "texte": "1/40"
+    }
+   ],
+   "accroche": "Quarante étapes, cinq ou six questions, un coupable"
+  },
+  "deux-axes-pour-s-orienter": {
+   "dessin": "boussole",
+   "accroche": "Toujours ou parfois ? Ce n'est pas la même enquête"
+  },
+  "symptome-hypotheses-test-correction": {
+   "dessin": [
+    "ok"
+   ],
+   "accroche": "« C'est fait. » Et rien n'est fait."
+  },
+  "le-refus-et-l-ancrage-rate": {
+   "dessin": "croix",
+   "accroche": "Trois refus se ressemblent. L'un vient de ton code."
+  },
+  "pannes-multi-tours-multi-agents-et-non-deterministes": {
+   "dessin": [
+    "de"
+   ],
+   "accroche": "Chacun a bien travaillé, et le résultat est faux"
+  },
+  "un-diagnostic-complet": {
+   "dessin": [
+    "graphe",
+    {
+     "valeurs": [
+      0.03,
+      0.71
+     ],
+     "teintes": [
+      "green",
+      "red"
+     ]
+    }
+   ],
+   "accroche": "0 % d'un côté, 71 % de l'autre : pas un hasard"
+  }
+ },
+ "indices": {
+  "diag-01": "les-quatre-origines",
+  "diag-02": "la-methode-etape-par-etape",
+  "diag-03": "symptome-hypotheses-test-correction",
+  "diag-04": "la-methode-etape-par-etape",
+  "diag-05": "pannes-multi-tours-multi-agents-et-non-deterministes",
+  "diag-06": "pannes-multi-tours-multi-agents-et-non-deterministes",
+  "diag-07": "pannes-multi-tours-multi-agents-et-non-deterministes",
+  "diag-08": "le-refus-et-l-ancrage-rate",
+  "diag-09": "la-methode-etape-par-etape",
+  "diag-10": "la-methode-etape-par-etape"
+ },
+ "moqueries": [
+  "Mauvais suspect. Il demande des excuses.",
+  "Première étape fautive : ton clic.",
+  "L'énoncé était complet, cette fois. On ne peut pas accuser l'outil.",
+  "Un échec isolé ne prouve rien. On garde quand même celui-là.",
+  "Le détective n'a rien dit. Il a juste pris une note.",
+  "Rejoue-la trente fois si tu veux, elle restera fausse."
+ ],
+ "bravos": [
+  "Coupable identifié, preuve à l'appui.",
+  "Affaire classée.",
+  "Même le détective a levé son chapeau."
+ ]
+}

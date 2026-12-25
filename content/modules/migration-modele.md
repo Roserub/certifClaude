@@ -7,8 +7,10 @@ objectives: [A4.7, D2.3]
 sources:
   - title: Model deprecations (Claude Docs)
     url: https://platform.claude.com/docs/en/about-claude/model-deprecations
-  - title: Migration guides (Claude Docs)
-    url: https://platform.claude.com/docs/en/about-claude/models/migration-guide
+  - title: Claude Opus 5.6 migration guide (Claude Docs)
+    url: https://platform.claude.com/docs/en/models/opus-5-6/migration-guide
+  - title: "API version 2026-10-21 migration (Claude Docs)"
+    url: https://platform.claude.com/docs/en/api/migration-2026-10-21
   - title: Models overview (Claude Docs)
     url: https://platform.claude.com/docs/en/models/overview
   - title: Token counting (Claude Docs)
@@ -46,7 +48,7 @@ d -> r "60 jours au moins"
 - **Deprecated** : fonctionne encore, avec un remplaçant recommandé et une date de retrait. La fiabilité peut baisser.
 - **Retired** : indisponible. L'API Claude répond **404 `not_found_error`**.
 
-Un identifiant de modèle désigne une **version figée**, y compris les identifiants sans date utilisés depuis la génération 4.6. Sur l'API, ton modèle ne change donc pas dans ton dos. Il disparaît, à une date connue.
+Un identifiant de modèle désigne une **version figée**, y compris les identifiants sans date utilisés depuis la génération 4.6. Les poids du modèle ne changent donc pas dans ton dos. L'infrastructure qui le sert (routeur, classifieurs de sécurité, échantillonnage) peut évoluer, et causer parfois de petits écarts sous le même identifiant. Le modèle, lui, disparaît à une date connue.
 
 Claude Code fait exception : ses **alias** `opus`, `sonnet` ou `haiku` avancent avec les sorties de modèles, et ne pointent pas partout vers la même version. C'est pratique sur un poste, risqué dans un pipeline. En CI, donne l'identifiant complet, ou fixe l'alias avec une variable comme `ANTHROPIC_DEFAULT_OPUS_MODEL`.
 
@@ -95,7 +97,7 @@ Ils sont pénibles, mais honnêtes : une erreur 400 au premier appel. Voici ceux
 
 | Ce que faisait ton code | Sur les modèles récents | Remplacement |
 |---|---|---|
-| `temperature`, `top_p` ou `top_k` hors défaut | 400 | Les retirer, guider par le prompt |
+| `temperature`, `top_p` ou `top_k` | 400 si la valeur n'est pas celle par défaut. Avec la version d'API `2026-10-21`, 400 dans tous les cas et sur tous les modèles | Les retirer, guider par le prompt |
 | Réponse pré-remplie (prefill) | 400 | Structured outputs avec `output_config.format` |
 | `budget_tokens` | 400 | Thinking adaptatif, réglé par `effort` |
 | `tool_choice` qui force un outil | 400 sur les derniers Opus et Sonnet | `auto`, consigne dans le prompt, et vérifier que l'appel a eu lieu |
@@ -107,11 +109,12 @@ Ils sont pénibles, mais honnêtes : une erreur 400 au premier appel. Voici ceux
 Ceux-là passent les tests unitaires et se voient en production.
 
 - **L'effort par défaut.** Si ton code omet `effort`, il hérite du défaut de la cible. Il est passé de `high` à `medium` entre deux générations voisines, chez Opus comme chez Sonnet. Et le même nom ne représente pas la même quantité de réflexion d'un modèle à l'autre.
-- **Le tokenizer.** Depuis Opus 4.7, le même texte compte environ 30 % de tokens en plus que sur les modèles précédents.
+- **Le thinking toujours actif.** Sur Opus 5.6 et Sonnet 5.6, une requête sans paramètre `thinking` réfléchit quand même, alors que les modèles 4.x ne le faisaient pas. La réponse peut commencer par un bloc `thinking` : un code qui lit `content[0].text` casse. Ces tokens comptent dans `max_tokens` et se paient en sortie.
+- **Le tokenizer.** Depuis Opus 4.7, le même texte compte environ 30 % de tokens en plus que sur les modèles précédents. L'écart dépend du contenu.
 - **Le comportement.** Longueur, ton, nombre d'appels d'outils, littéralité. Une consigne en majuscules écrite pour réveiller un ancien modèle peut faire sur-réagir le nouveau.
 - **La formulation exacte.** Un code qui cherche « Dossier validé » dans le texte casse dès que le nouveau modèle écrit « Le dossier est validé ». Remplace la recherche de texte par un champ structuré **avant** la migration.
 - **Les nouvelles fins de réponse.** Par exemple un `stop_reason` `refusal` plus fréquent dans un domaine sensible, ou `schema_enforcement_failed` avec un code 200. Un code qui ne lit que le texte les prend pour une réponse.
-- **Les conditions d'accès.** Rétention des données, régions, fonctions disponibles. Certains modèles récents exigent une rétention de 30 jours, ce qui les exclut par défaut d'une organisation en ZDR (zero data retention).
+- **Les conditions d'accès.** Rétention des données, régions, fonctions disponibles. Certains modèles récents exigent une rétention de 30 jours, ce qui les exclut par défaut d'une organisation en ZDR (zero data retention). L'exigence suit le modèle sur les plateformes cloud. Sur l'API Claude, la rétention peut s'activer pour un seul workspace, si ta conformité l'accepte.
 
 ### Recompter avec `count_tokens`
 
@@ -190,12 +193,12 @@ rollback_vers: sinistres-13      # encore disponible jusqu'au 22/01
 
 Le canary classique répartit les **requêtes**. Avec Claude, répartis les **conversations**, et place les nouvelles seulement sur la candidate. Trois raisons :
 
-- **Le raisonnement ne voyage pas toujours.** Les blocs de thinking d'un modèle récent ne sont lisibles que par certains autres. Si l'API ne peut pas les transmettre, elle les retire et la requête réussit quand même : l'agent continue sans son raisonnement, et aucune erreur ne te prévient.
+- **Le raisonnement se perd au retour.** En général, un nouveau modèle lit les blocs de thinking de ses prédécesseurs. L'inverse est faux : aucun autre modèle ne lit ceux d'Opus 5.6. Une conversation qui revient à l'ancien modèle, par hasard, par rollback ou par fallback, continue donc sans ce raisonnement. L'API retire les blocs illisibles, la requête réussit, et aucune erreur ne te prévient.
 - **Le cache est propre à chaque modèle.** Une bascule au tour 40 relit tout l'historique au prix fort.
-- **Le rate limit change de compteur.** Selon les modèles, l'ancien et le nouveau partagent un quota ou en ont chacun un. Vérifie-le avant le palier de 50 %.
+- **Le rate limit change de compteur.** Selon les modèles, l'ancien et le nouveau partagent un quota ou en ont chacun un. Vérifie-le avant le palier de 50 %. Chaque modèle a aussi sa limite de montée en charge (ramp limit) : un trafic qui bondit reçoit des 429, même sous le quota.
 
 ```seq
-title: Une conversation qui change de modèle perd son cache et son raisonnement, sans erreur
+title: Une conversation qui alterne perd son cache à l'aller et du raisonnement au retour
 actor u "Conversation" human
 actor a "Ancien modèle" claude
 actor n "Nouveau modèle" claude
@@ -203,8 +206,10 @@ u -> a "tours 1 à 39"
 a --> u "réponses et blocs de thinking"
 u -> n "tour 40, envoyé au canary"
 note n "aucun cache : tout l'historique est relu au prix fort" danger
-note n "thinking illisible, retiré" danger
-n --> u "code 200, contexte appauvri"
+n --> u "réponse et blocs de thinking"
+u -> a "tour 41, retour à l'ancien modèle"
+note a "blocs du tour 40 illisibles : retirés" danger
+a --> u "code 200, contexte appauvri"
 ```
 
 Pour le **rollback**, prépare un interrupteur dans la configuration, teste-le avant le canary, et écris les seuils qui le déclenchent. Il a une date d'expiration : une fois l'ancien modèle retiré, il n'y a plus de rollback possible. Prévois donc de finir la bascule plusieurs semaines avant.
@@ -292,6 +297,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 - **Les fonctions disponibles.** Batch, Files API ou certains outils serveur ne sont pas partout.
 - **Le même incident sous une autre forme.** Un JSON qui ne respecte jamais le schéma donne un code 200 avec un `stop_reason` dédié sur l'API Claude, et une erreur 400 sur Bedrock.
 - **Le calendrier.** Les dates de retrait ne sont pas les mêmes.
+- **Les conversations en cours.** Les blocs de thinking d'Opus 5.6 ne se lisent que dans le compte qui les a produits, ou un compte lié. Termine chaque conversation là où elle a commencé.
 
 ## Pièges d'examen
 
@@ -314,7 +320,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 | Identifiant | Version figée, même sans date. Les alias de Claude Code, eux, avancent |
 | Inventaire | Export CSV de l'usage, code, configuration, juge, tableaux de bord |
 | Cassant | Erreur 400 : sampling, prefill, `budget_tokens`, outil forcé |
-| Silencieux | Effort par défaut, tokenizer, longueur, `stop_reason` nouveaux |
+| Silencieux | Effort par défaut, thinking toujours actif, tokenizer, longueur, `stop_reason` nouveaux |
 | Première eval | Prompts inchangés, ancien modèle relancé le même jour |
 | Figer | Modèle actif, pas d'échéance proche |
 | Retoucher | Écart de comportement que le prompt gouverne |

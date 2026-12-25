@@ -38,7 +38,7 @@
     },
     {
       "q": "Pourquoi `deny: Bash(curl *)` n'est-il pas une frontière réseau ?",
-      "a": "La règle lit la commande écrite. `sh -c 'curl …'`, un script Python ou `npm run fetch` lui échappent. La sandbox agit au niveau du système, y compris sur les processus enfants."
+      "a": "La règle lit la commande écrite. `/usr/bin/curl`, `sh -c 'curl …'`, un script Python ou `npm run fetch` lui échappent. La sandbox agit au niveau du système, y compris sur les processus enfants."
     },
     {
       "q": "Quel effet a `deny: [\"WebFetch\"]` par rapport à `deny: [\"Bash(rm *)\"]` ?",
@@ -437,7 +437,7 @@
         {
           "t": "Mettre `permissionMode: plan` à la place",
           "ok": false,
-          "why": "C'est mieux, mais ce champ ne tient pas toujours : sous un parent en `acceptEdits`, c'est le mode du parent qui s'applique."
+          "why": "C'est mieux, mais ce champ ne tient pas toujours : sous un parent en `acceptEdits` ou en `auto`, c'est le mode du parent qui s'applique."
         },
         {
           "t": "Déclarer `tools: Read, Grep, Glob` dans la définition du sous-agent",

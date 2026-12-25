@@ -1,0 +1,912 @@
+{
+ "titre": "Le contrôle qui ne regardait que le ruban",
+ "decor": "atelier",
+ "embleme": [
+  "loupe",
+  {
+   "texte": "OK"
+  }
+ ],
+ "acteurs": {
+  "etagere": [
+   "etagere",
+   340,
+   206,
+   {
+    "v": 0.25,
+    "s": 1.05,
+    "o": 0
+   }
+  ],
+  "score": [
+   "compteur",
+   340,
+   192,
+   {
+    "v": 0,
+    "unite": " %",
+    "texte": "rubans bien noués",
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   100,
+   374,
+   {
+    "chapeau": "casque",
+    "humeur": "content",
+    "lueur": 0.6,
+    "s": 1.4
+   }
+  ],
+  "robot": [
+   "code",
+   340,
+   372,
+   {
+    "ecran": "...",
+    "s": 1.5
+   }
+  ],
+  "alarme": [
+   "alarme",
+   340,
+   214,
+   {
+    "s": 1,
+    "o": 0
+   }
+  ],
+  "tapis": [
+   "tapis",
+   280,
+   null,
+   {
+    "l": 570
+   }
+  ],
+  "client": [
+   "humain",
+   728,
+   null,
+   {
+    "s": 1.45,
+    "teinte": "violet",
+    "cheveux": "long",
+    "peau": 1
+   }
+  ],
+  "vide1": [
+   "colis",
+   620,
+   null,
+   {
+    "texte": "FAIT",
+    "s": 1.05,
+    "o": 0
+   }
+  ],
+  "vide2": [
+   "colis",
+   614,
+   329,
+   {
+    "texte": "FAIT",
+    "s": 1.05,
+    "o": 0,
+    "r": -5
+   }
+  ],
+  "vide3": [
+   "colis",
+   624,
+   268,
+   {
+    "texte": "FAIT",
+    "s": 1.05,
+    "o": 0,
+    "r": 7
+   }
+  ],
+  "rate": [
+   "colis",
+   190,
+   361,
+   {
+    "texte": "FAIT",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "mouche": [
+   "insecte",
+   634,
+   330,
+   {
+    "s": 0.75,
+    "o": 0
+   }
+  ],
+  "loupe": [
+   "loupe",
+   480,
+   120,
+   {
+    "s": 1.75,
+    "o": 0
+   }
+  ],
+  "gate": [
+   "barriere",
+   616,
+   null,
+   {
+    "ouvert": 1,
+    "s": 0.95,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Une <b>eval</b> est un test : une entrée, le travail de Claude, une note. Ici, un robot note chaque colis. Tout est au vert.",
+   "jeu": [
+    [
+     "clo",
+     {
+      "y": 374
+     },
+     {
+      "a": 200,
+      "d": 500,
+      "arc": 34
+     }
+    ],
+    {
+     "de": [
+      180,
+      362
+     ],
+     "vers": [
+      640,
+      362
+     ],
+     "objet": "colis",
+     "texte": "FAIT",
+     "n": 5,
+     "a": 400,
+     "d": 2200,
+     "pas": 560,
+     "arc": 0,
+     "s": 1.05
+    },
+    [
+     "score",
+     {
+      "o": 1
+     },
+     {
+      "a": 900,
+      "d": 300
+     }
+    ],
+    [
+     "score",
+     {
+      "v": 100
+     },
+     {
+      "a": 1200,
+      "d": 2600,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "robot",
+     {
+      "ecran": "OK"
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 374
+     },
+     {
+      "a": 2200,
+      "d": 500,
+      "arc": 34
+     }
+    ],
+    [
+     "rate",
+     {
+      "x": 620,
+      "y": 390,
+      "o": 1
+     },
+     {
+      "a": 4600,
+      "d": 10
+     }
+    ]
+   ]
+  },
+  {
+   "t": "La cliente ouvre le sien : <b>rien dedans</b>. Le colis annonçait « fait », mais l'<b>outcome</b>, l'état final, dit le contraire.",
+   "jeu": [
+    [
+     "score",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 524,
+      "y": 262,
+      "z": 1.45
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "rate",
+     {
+      "x": 640,
+      "y": 256,
+      "r": 172,
+      "s": 1.25
+     },
+     {
+      "a": 500,
+      "d": 700
+     }
+    ],
+    [
+     "rate",
+     {
+      "y": 276
+     },
+     {
+      "a": 1300,
+      "d": 180
+     }
+    ],
+    [
+     "rate",
+     {
+      "y": 240
+     },
+     {
+      "a": 1480,
+      "d": 180
+     }
+    ],
+    [
+     "rate",
+     {
+      "y": 276
+     },
+     {
+      "a": 1660,
+      "d": 180
+     }
+    ],
+    [
+     "rate",
+     {
+      "y": 256
+     },
+     {
+      "a": 1840,
+      "d": 180
+     }
+    ],
+    [
+     "mouche",
+     {
+      "x": 628,
+      "y": 386,
+      "o": 1
+     },
+     {
+      "a": 1840,
+      "d": 400,
+      "e": "net"
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "surpris",
+      "dit": "Il est vide !"
+     },
+     {
+      "a": 2200,
+      "d": 0
+     }
+    ],
+    [
+     "mouche",
+     {
+      "x": 500,
+      "y": 240,
+      "r": -20
+     },
+     {
+      "a": 2700,
+      "d": 900,
+      "arc": 30
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On contrôle mille colis de plus ? Toujours verts. Le robot ne regarde que le <b>ruban</b>. L'intérieur est une <b>dimension non mesurée</b>.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "mouche",
+     {
+      "x": 500,
+      "y": -40
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "mouche",
+     {
+      "o": 0
+     },
+     {
+      "a": 650,
+      "d": 0
+     }
+    ],
+    [
+     "rate",
+     {
+      "o": 0
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": "Encore un joli ruban !"
+     },
+     {
+      "a": 600,
+      "d": 0
+     }
+    ],
+    {
+     "de": [
+      180,
+      362
+     ],
+     "vers": [
+      620,
+      362
+     ],
+     "objet": "colis",
+     "texte": "FAIT",
+     "n": 10,
+     "a": 500,
+     "d": 1100,
+     "pas": 250,
+     "arc": 0,
+     "s": 1.05
+    },
+    [
+     "vide1",
+     {
+      "o": 1
+     },
+     {
+      "a": 1500,
+      "d": 150
+     }
+    ],
+    [
+     "vide2",
+     {
+      "o": 1
+     },
+     {
+      "a": 2300,
+      "d": 150
+     }
+    ],
+    [
+     "vide3",
+     {
+      "o": 1
+     },
+     {
+      "a": 3300,
+      "d": 150
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "inquiet",
+      "dit": "Et dedans ?"
+     },
+     {
+      "a": 2400,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On ajoute le contrôle qui manquait, puis on <b>rejoue la panne</b>. Le colis vide doit passer au rouge, sinon ce contrôle ne prouve rien.",
+   "jeu": [
+    [
+     "vide3",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "vide2",
+     {
+      "o": 0
+     },
+     {
+      "a": 80,
+      "d": 200
+     }
+    ],
+    [
+     "vide1",
+     {
+      "o": 0
+     },
+     {
+      "a": 160,
+      "d": 200
+     }
+    ],
+    [
+     "gate",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "rate",
+     {
+      "x": 190,
+      "y": 361,
+      "r": 0,
+      "s": 1.1
+     },
+     {
+      "a": 510,
+      "d": 0
+     }
+    ],
+    [
+     "rate",
+     {
+      "o": 1
+     },
+     {
+      "a": 520,
+      "d": 100
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 1,
+      "x": 471,
+      "y": 336
+     },
+     {
+      "a": 300,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "rate",
+     {
+      "x": 461
+     },
+     {
+      "a": 600,
+      "d": 1100
+     }
+    ],
+    [
+     "loupe",
+     {
+      "texte": "vide"
+     },
+     {
+      "a": 1750,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 500,
+      "y": 262,
+      "z": 1.33
+     },
+     {
+      "a": 1500,
+      "d": 600
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 1,
+      "actif": true
+     },
+     {
+      "a": 2100,
+      "d": 100
+     }
+    ],
+    [
+     "robot",
+     {
+      "ecran": "NON"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "gate",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 2100,
+      "d": 500,
+      "e": "net"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le raté rejoint la <b>collection</b> : il repassera à chaque version. Et le <b>gate</b> ne s'ouvre que si tous les contrôles tiennent.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 0,
+      "actif": false
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "loupe",
+     {
+      "texte": ""
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "etagere",
+     {
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 400
+     }
+    ],
+    [
+     "rate",
+     {
+      "x": 361,
+      "y": 136,
+      "s": 0.62
+     },
+     {
+      "a": 700,
+      "d": 900,
+      "arc": 40
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 1,
+      "dit": "Notre plus beau raté."
+     },
+     {
+      "a": 1500,
+      "d": 300
+     }
+    ],
+    [
+     "vide1",
+     {
+      "x": 190,
+      "y": 361
+     },
+     {
+      "a": 1600,
+      "d": 0
+     }
+    ],
+    [
+     "vide1",
+     {
+      "o": 1
+     },
+     {
+      "a": 1620,
+      "d": 100
+     }
+    ],
+    [
+     "vide1",
+     {
+      "x": 461
+     },
+     {
+      "a": 1750,
+      "d": 900
+     }
+    ],
+    [
+     "loupe",
+     {
+      "texte": "plein"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "ecran": "OUI"
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "gate",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 2850,
+      "d": 400
+     }
+    ],
+    [
+     "vide1",
+     {
+      "x": 640,
+      "y": 390
+     },
+     {
+      "a": 3200,
+      "d": 800
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "content",
+      "dit": "Plein, enfin !"
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "colis",
+    {
+     "texte": "TEST"
+    }
+   ],
+   "devant": "Trois ingrédients pour faire un test : lesquels ?"
+  },
+  {
+   "dessin": "boussole",
+   "devant": "D'où viennent les bons critères ?"
+  },
+  {
+   "dessin": "base",
+   "devant": "L'agent dit « c'est fait ». Tu notes quoi d'abord ?"
+  },
+  {
+   "dessin": [
+    "loupe",
+    {
+     "texte": "?"
+    }
+   ],
+   "devant": "Tout est vert, et ça casse. Que manque-t-il ?"
+  },
+  {
+   "dessin": [
+    "barriere",
+    {
+     "ouvert": 0
+    }
+   ],
+   "devant": "Trois serrures avant la release : lesquelles ?"
+  }
+ ],
+ "portes": {
+  "le-vocabulaire-sur-un-exemple": {
+   "dessin": [
+    "base",
+    {}
+   ],
+   "accroche": "« Vol modifié », dit l'agent. La base dit non."
+  },
+  "partir-du-metier": {
+   "dessin": "piece",
+   "accroche": "Combien coûte une erreur ? Commence par là"
+  },
+  "six-dimensions-a-couvrir": {
+   "dessin": [
+    "liste",
+    {
+     "coches": 3
+    }
+   ],
+   "accroche": "Cherche la ligne vide, pas la plus belle note"
+  },
+  "choisir-le-grader": {
+   "dessin": [
+    "code",
+    {
+     "ecran": "17/20"
+    }
+   ],
+   "accroche": "Code, modèle, humain : qui tient le stylo rouge ?"
+  },
+  "capacite-ou-regression": {
+   "dessin": [
+    "courbe",
+    {}
+   ],
+   "accroche": "35 %, et c'est une bonne nouvelle"
+  },
+  "evaluer-un-agent": {
+   "dessin": [
+    "de",
+    {}
+   ],
+   "accroche": "98 % ou 42 % ? C'est le même agent"
+  },
+  "trouver-le-trou-de-couverture": {
+   "dessin": [
+    "alarme",
+    {}
+   ],
+   "accroche": "Tous les voyants sont verts. Le client hurle."
+  },
+  "des-evals-qui-bloquent-une-release": {
+   "dessin": [
+    "barriere",
+    {
+     "ouvert": 0
+    }
+   ],
+   "accroche": "99,8 % de réussite, et release bloquée"
+  },
+  "quand-l-eval-ment": {
+   "dessin": [
+    "balance",
+    {
+     "v": 0.8
+    }
+   ],
+   "accroche": "De 42 % à 95 % sans toucher au modèle"
+  }
+ },
+ "moqueries": [
+  "Joli ruban. Colis vide.",
+  "Transcript : « facile ». Outcome : raté.",
+  "Ta réponse rejoint la collection. Elle a sa place sur l'étagère.",
+  "En pass@k, tu as encore une chance. En pass^k, c'est fini.",
+  "Release bloquée : cette réponse n'a pas passé le gate.",
+  "L'insecte du colis avait trouvé, lui."
+ ],
+ "bravos": [
+  "Colis plein. Ça change.",
+  "Vert, et cette fois c'est vrai.",
+  "État final vérifié : c'est juste."
+ ],
+ "indices": {
+  "evals-01": "trouver-le-trou-de-couverture",
+  "evals-02": "partir-du-metier",
+  "evals-03": "partir-du-metier",
+  "evals-04": "capacite-ou-regression",
+  "evals-05": "quand-l-eval-ment",
+  "evals-06": "des-evals-qui-bloquent-une-release",
+  "evals-07": "trouver-le-trou-de-couverture",
+  "evals-08": "evaluer-un-agent",
+  "evals-09": "quand-l-eval-ment",
+  "evals-10": "trouver-le-trou-de-couverture",
+  "evals-11": "six-dimensions-a-couvrir"
+ }
+}

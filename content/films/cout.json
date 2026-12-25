@@ -1,0 +1,1465 @@
+{
+ "titre": "Le taxi dont le compteur tourne à l'arrêt",
+ "decor": "gare",
+ "embleme": [
+  "camion",
+  {
+   "texte": "TAXI"
+  }
+ ],
+ "acteurs": {
+  "client": [
+   "humain",
+   415,
+   null,
+   {
+    "s": 1.45,
+    "humeur": "content"
+   }
+  ],
+  "clo": [
+   "claude",
+   236,
+   316,
+   {
+    "s": 1.25,
+    "lueur": 0.6
+   }
+  ],
+  "autre": [
+   "camion",
+   655,
+   null,
+   {
+    "s": 1.55,
+    "teinte": "grey",
+    "texte": "TAXI"
+   }
+  ],
+  "taxi": [
+   "camion",
+   170,
+   null,
+   {
+    "s": 2,
+    "texte": "TAXI"
+   }
+  ],
+  "bag1": [
+   "colis",
+   78,
+   248,
+   {
+    "s": 0.95,
+    "teinte": "pink",
+    "o": 0
+   }
+  ],
+  "bag2": [
+   "colis",
+   80,
+   196,
+   {
+    "s": 0.85,
+    "teinte": "purple",
+    "o": 0
+   }
+  ],
+  "tag2": [
+   "etiquette",
+   99,
+   232,
+   {
+    "s": 1.05,
+    "texte": "2 pièces"
+   }
+  ],
+  "carte": [
+   "carte",
+   560,
+   350,
+   {
+    "s": 0.3,
+    "o": 0
+   }
+  ],
+  "compteur": [
+   "compteur",
+   630,
+   160,
+   {
+    "s": 1.3,
+    "v": 1,
+    "unite": " pièce",
+    "texte": "course payée",
+    "o": 0
+   }
+  ],
+  "graphe": [
+   "graphe",
+   430,
+   384,
+   {
+    "s": 2.5,
+    "valeurs": [
+     0.98,
+     0.34,
+     0.2
+    ],
+    "teintes": [
+     "red",
+     "teal",
+     "ochre"
+    ],
+    "v": 0,
+    "o": 0
+   }
+  ],
+  "tag1": [
+   "etiquette",
+   632,
+   262,
+   {
+    "s": 1.15,
+    "texte": "1 pièce",
+    "teinte": "green"
+   }
+  ],
+  "loupe": [
+   "loupe",
+   250,
+   330,
+   {
+    "s": 1.7,
+    "o": 0
+   }
+  ],
+  "alarme": [
+   "alarme",
+   560,
+   null,
+   {
+    "s": 1.5,
+    "actif": 0,
+    "o": 0
+   }
+  ],
+  "barriere": [
+   "barriere",
+   500,
+   null,
+   {
+    "s": 2,
+    "ouvert": 1,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Deux taxis pour la même course. Le client prend <b>le moins cher</b>. Qui ferait autrement ?",
+   "jeu": [
+    [
+     "client",
+     {
+      "dit": "Le moins cher !"
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "tag1",
+     {
+      "s": 1.45
+     },
+     {
+      "a": 500,
+      "d": 250,
+      "e": "ressort"
+     }
+    ],
+    [
+     "tag1",
+     {
+      "s": 1.15
+     },
+     {
+      "a": 900,
+      "d": 250
+     }
+    ],
+    {
+     "de": "client",
+     "vers": "autre",
+     "objet": "piece",
+     "n": 1,
+     "a": 1300,
+     "d": 700,
+     "arc": 90,
+     "s": 1.4
+    },
+    [
+     "client",
+     {
+      "x": 636,
+      "y": 356,
+      "s": 1.25
+     },
+     {
+      "a": 2000,
+      "d": 800,
+      "arc": 130
+     }
+    ],
+    [
+     "tag1",
+     {
+      "o": 0
+     },
+     {
+      "a": 2000,
+      "d": 200
+     }
+    ],
+    [
+     "tag2",
+     {
+      "o": 0
+     },
+     {
+      "a": 2000,
+      "d": 200
+     }
+    ],
+    [
+     "autre",
+     {
+      "r": -5
+     },
+     {
+      "a": 2800,
+      "d": 120
+     }
+    ],
+    [
+     "autre",
+     {
+      "r": 4
+     },
+     {
+      "a": 2920,
+      "d": 120
+     }
+    ],
+    [
+     "autre",
+     {
+      "r": 0
+     },
+     {
+      "a": 3040,
+      "d": 120
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Raté. Il faut repayer. Un prix bas qui échoue <b>une fois sur deux</b> n'est pas bas. Ce qui compte, c'est le <b>coût par tâche réussie</b>.",
+   "jeu": [
+    [
+     "compteur",
+     {
+      "o": 1
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "autre",
+     {
+      "x": 690,
+      "r": -28
+     },
+     {
+      "a": 300,
+      "d": 450
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 640,
+      "r": -28
+     },
+     {
+      "a": 300,
+      "d": 450
+     }
+    ],
+    [
+     "autre",
+     {
+      "x": 640,
+      "y": 282,
+      "r": -180
+     },
+     {
+      "a": 750,
+      "d": 650,
+      "arc": 70
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 415,
+      "y": 390,
+      "s": 1.45,
+      "r": -360,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 750,
+      "d": 800,
+      "arc": 150
+     }
+    ],
+    [
+     "compteur",
+     {
+      "v": 3,
+      "unite": " pièces",
+      "texte": "zéro arrivée"
+     },
+     {
+      "a": 1500,
+      "d": 500
+     }
+    ],
+    [
+     "client",
+     {
+      "r": 0
+     },
+     {
+      "a": 1551,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "rire",
+      "dit": "Je te dépose ?"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 268,
+      "y": 250,
+      "z": 1.5
+     },
+     {
+      "a": 2100,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 3500,
+      "d": 500
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Ce taxi-là arrive. Mais à chaque arrêt, Claude <b>relit toute la carte</b> depuis le début, et le compteur tourne à l'arrêt.",
+   "jeu": [
+    [
+     "autre",
+     {
+      "x": 1000
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 164,
+      "y": 330,
+      "s": 1.25,
+      "humeur": "ok"
+     },
+     {
+      "a": 100,
+      "d": 700,
+      "arc": 130
+     }
+    ],
+    [
+     "bag1",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "bag2",
+     {
+      "o": 1
+     },
+     {
+      "a": 700,
+      "d": 300
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 270
+     },
+     {
+      "a": 1100,
+      "d": 900
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 336
+     },
+     {
+      "a": 1100,
+      "d": 900
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 264
+     },
+     {
+      "a": 1100,
+      "d": 900
+     }
+    ],
+    [
+     "bag1",
+     {
+      "x": 178
+     },
+     {
+      "a": 1100,
+      "d": 900
+     }
+    ],
+    [
+     "bag2",
+     {
+      "x": 180
+     },
+     {
+      "a": 1100,
+      "d": 900
+     }
+    ],
+    [
+     "compteur",
+     {
+      "v": 2,
+      "texte": "à l'arrêt"
+     },
+     {
+      "a": 900,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "pense",
+      "lueur": 0.3
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "carte",
+     {
+      "o": 1
+     },
+     {
+      "a": 2000,
+      "d": 100
+     }
+    ],
+    [
+     "carte",
+     {
+      "x": 545,
+      "y": 384,
+      "s": 2.4
+     },
+     {
+      "a": 2000,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    [
+     "carte",
+     {
+      "r": 4
+     },
+     {
+      "a": 2700,
+      "d": 350
+     }
+    ],
+    [
+     "carte",
+     {
+      "r": -4
+     },
+     {
+      "a": 3050,
+      "d": 350
+     }
+    ],
+    [
+     "carte",
+     {
+      "r": 3
+     },
+     {
+      "a": 3400,
+      "d": 350
+     }
+    ],
+    [
+     "carte",
+     {
+      "r": 0
+     },
+     {
+      "a": 3750,
+      "d": 300
+     }
+    ],
+    [
+     "compteur",
+     {
+      "v": 48
+     },
+     {
+      "a": 2300,
+      "d": 2200,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "inquiet",
+      "dit": "On roule quand ?"
+     },
+     {
+      "a": 2900,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Avant de couper au hasard, <b>mesure où part l'argent</b>. Ici, c'est la carte relue. Rogner ailleurs ne changerait presque rien.",
+   "jeu": [
+    [
+     "compteur",
+     {
+      "o": 0
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "carte",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": -400
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "bag1",
+     {
+      "x": -492
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "bag2",
+     {
+      "x": -490
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 130,
+      "y": 390,
+      "s": 1.6,
+      "humeur": "ok",
+      "chapeau": "detective",
+      "lueur": 0.6
+     },
+     {
+      "d": 600,
+      "arc": 60
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 690,
+      "y": 390,
+      "s": 1.5,
+      "humeur": "inquiet"
+     },
+     {
+      "d": 600,
+      "arc": 160
+     }
+    ],
+    [
+     "graphe",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 200
+     }
+    ],
+    [
+     "graphe",
+     {
+      "v": 1
+     },
+     {
+      "a": 700,
+      "d": 900
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 1
+     },
+     {
+      "a": 1500,
+      "d": 200
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 560
+     },
+     {
+      "a": 1500,
+      "d": 600
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 345,
+      "y": 300
+     },
+     {
+      "a": 2150,
+      "d": 700
+     }
+    ],
+    [
+     "tag1",
+     {
+      "x": 492,
+      "y": 236,
+      "texte": "carte relue",
+      "teinte": "red",
+      "s": 1.05
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "tag1",
+     {
+      "o": 1
+     },
+     {
+      "a": 2700,
+      "d": 250
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 420,
+      "y": 262,
+      "z": 1.95
+     },
+     {
+      "a": 2300,
+      "d": 800
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 4000,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 2800,
+      "d": 300
+     }
+    ],
+    [
+     "client",
+     {
+      "dit": "Ah. La carte."
+     },
+     {
+      "a": 4100,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "D'abord le <b>gratuit</b> : la carte lue reste affichée (cache), le bagage inutile reste à quai, le colis pas pressé part en car de nuit (<b>batch</b>).",
+   "jeu": [
+    [
+     "graphe",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "tag1",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "client",
+     {
+      "x": -300
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -300,
+      "y": 316,
+      "s": 1.25,
+      "chapeau": ""
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "y": 330,
+      "s": 1.25,
+      "humeur": "content",
+      "x": -406
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -334
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 200
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 266
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 194
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "bag1",
+     {
+      "x": 108
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "bag2",
+     {
+      "x": 110
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "autre",
+     {
+      "teinte": "purple",
+      "texte": "NUIT",
+      "r": 0,
+      "y": 390,
+      "s": 1.8,
+      "x": 1000
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "autre",
+     {
+      "x": 640
+     },
+     {
+      "a": 300,
+      "d": 900
+     }
+    ],
+    [
+     "carte",
+     {
+      "x": 420,
+      "y": 360,
+      "s": 1.6,
+      "r": 0
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "carte",
+     {
+      "o": 1
+     },
+     {
+      "a": 1000,
+      "d": 200
+     }
+    ],
+    [
+     "carte",
+     {
+      "x": 154,
+      "y": 358,
+      "s": 1.3,
+      "r": -4
+     },
+     {
+      "a": 1300,
+      "d": 500,
+      "arc": 40
+     }
+    ],
+    [
+     "bag2",
+     {
+      "x": 610,
+      "y": 262,
+      "s": 1.1
+     },
+     {
+      "a": 1900,
+      "d": 800,
+      "arc": 60
+     }
+    ],
+    [
+     "bag1",
+     {
+      "x": 420,
+      "y": 390,
+      "s": 1.25,
+      "r": 0
+     },
+     {
+      "a": 2600,
+      "d": 600,
+      "arc": 60
+     }
+    ],
+    [
+     "compteur",
+     {
+      "v": 48,
+      "texte": "même trajet"
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "compteur",
+     {
+      "o": 1
+     },
+     {
+      "a": 1000,
+      "d": 250
+     }
+    ],
+    [
+     "compteur",
+     {
+      "v": 11
+     },
+     {
+      "a": 1500,
+      "d": 1700
+     }
+    ],
+    [
+     "autre",
+     {
+      "x": 1000
+     },
+     {
+      "a": 3500,
+      "d": 700
+     }
+    ],
+    [
+     "bag2",
+     {
+      "x": 970
+     },
+     {
+      "a": 3500,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 1800,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Vendredi soir, une boucle tourne sans fin. L'<b>alerte</b> sonne, personne n'écoute. Seul un contrôle <b>avant chaque départ</b> arrête la dépense.",
+   "jeu": [
+    [
+     "bag1",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "bag2",
+     {
+      "o": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "carte",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 715,
+      "y": 390,
+      "s": 1.5,
+      "humeur": "dort"
+     },
+     {
+      "d": 500,
+      "arc": 140
+     }
+    ],
+    [
+     "barriere",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 1000
+     },
+     {
+      "a": 700,
+      "d": 700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 1066
+     },
+     {
+      "a": 700,
+      "d": 700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": -200
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -134
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    [
+     "alarme",
+     {
+      "actif": 1
+     },
+     {
+      "a": 1100,
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 1000
+     },
+     {
+      "a": 1450,
+      "d": 700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 1066
+     },
+     {
+      "a": 1450,
+      "d": 700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": -200
+     },
+     {
+      "a": 2150,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -134
+     },
+     {
+      "a": 2150,
+      "d": 0
+     }
+    ],
+    [
+     "compteur",
+     {
+      "v": 96,
+      "texte": "ça tourne"
+     },
+     {
+      "a": 700,
+      "d": 2100,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "barriere",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 2300,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 205
+     },
+     {
+      "a": 2250,
+      "d": 550,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 271
+     },
+     {
+      "a": 2250,
+      "d": 550,
+      "e": "net"
+     }
+    ],
+    [
+     "taxi",
+     {
+      "r": 4
+     },
+     {
+      "a": 2700,
+      "d": 120
+     }
+    ],
+    [
+     "taxi",
+     {
+      "r": 0
+     },
+     {
+      "a": 2820,
+      "d": 200
+     }
+    ],
+    [
+     "compteur",
+     {
+      "texte": "stop"
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "ok",
+      "dit": "Budget vide."
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "camion",
+    {
+     "texte": "TAXI"
+    }
+   ],
+   "devant": "Moitié prix au token, un échec sur deux : bonne affaire ?"
+  },
+  {
+   "dessin": [
+    "compteur",
+    {
+     "v": 5,
+     "texte": "compteurs"
+    }
+   ],
+   "devant": "Que compte-t-on, et où se cache le thinking ?"
+  },
+  {
+   "dessin": [
+    "graphe",
+    {
+     "valeurs": [
+      0.95,
+      0.3,
+      0.2
+     ]
+    }
+   ],
+   "devant": "Que regarder avant de choisir un levier ?"
+  },
+  {
+   "dessin": "colis",
+   "devant": "Gratuit ou compromis : lequel passe devant ?"
+  },
+  {
+   "dessin": [
+    "barriere",
+    {
+     "ouvert": 0
+    }
+   ],
+   "devant": "Ton tableau de bord affiche le budget. Qui arrête l'appel ?"
+  }
+ ],
+ "portes": {
+  "le-cout-par-tache-reussie": {
+   "dessin": [
+    "balance",
+    {
+     "v": 0.8
+    }
+   ],
+   "accroche": "Le moins cher des deux coûte presque six fois plus"
+  },
+  "la-formule-complete": {
+   "dessin": [
+    "compteur",
+    {
+     "v": 3.7,
+     "dec": 1,
+     "avant": "× ",
+     "texte": "sur la facture"
+    }
+   ],
+   "accroche": "Un cache cassé, et aucune erreur ne s'affiche"
+  },
+  "trouver-ou-se-concentre-la-depense": {
+   "dessin": [
+    "loupe",
+    {
+     "texte": "$"
+    }
+   ],
+   "accroche": "5 % des tâches, la moitié de la facture ?"
+  },
+  "les-leviers-dans-l-ordre": {
+   "dessin": [
+    "liste",
+    {
+     "coches": 3
+    }
+   ],
+   "accroche": "Trois leviers gratuits avant de toucher au modèle"
+  },
+  "routage-et-cascades": {
+   "dessin": "echelle",
+   "accroche": "La cascade qui coûte plus que le grand modèle"
+  },
+  "budgets-par-tenant": {
+   "dessin": [
+    "alarme",
+    {
+     "actif": 1
+    }
+   ],
+   "accroche": "L'alerte est partie samedi, à 2 heures"
+  }
+ },
+ "moqueries": [
+  "Le compteur a tourné pendant ta réponse.",
+  "Course facturée, destination non atteinte.",
+  "Pas cher, ce clic. Pas réussi non plus.",
+  "Ton coût par bonne réponse vient de monter.",
+  "La carte est restée pliée, visiblement.",
+  "Cette réponse, même à moitié prix, on la rend."
+ ],
+ "bravos": [
+  "Arrivé du premier coup. Garde la monnaie.",
+  "Coût par bonne réponse : en baisse.",
+  "Même le compteur approuve."
+ ],
+ "indices": {
+  "cout-01": "le-cout-par-tache-reussie",
+  "cout-02": "trouver-ou-se-concentre-la-depense",
+  "cout-03": "routage-et-cascades",
+  "cout-04": "budgets-par-tenant",
+  "cout-05": "les-leviers-dans-l-ordre",
+  "cout-06": "les-leviers-dans-l-ordre",
+  "cout-07": "budgets-par-tenant",
+  "cout-08": "la-formule-complete",
+  "cout-09": "routage-et-cascades",
+  "cout-10": "trouver-ou-se-concentre-la-depense",
+  "cout-11": "routage-et-cascades"
+ }
+}

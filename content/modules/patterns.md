@@ -8,7 +8,7 @@ sources:
   - title: Building effective agents (Anthropic)
     url: https://www.anthropic.com/engineering/building-effective-agents
   - title: "Multi-agent systems: when to use them (Claude)"
-    url: https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them
+    url: https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them
   - title: Agent Skills overview (Claude Docs)
     url: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
   - title: Tool use with Claude (Claude Docs)

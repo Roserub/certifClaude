@@ -1,0 +1,1286 @@
+{
+ "titre": "Trois lucioles, une montagne de papier",
+ "decor": "nuit",
+ "embleme": [
+  "claude",
+  {
+   "chapeau": "couronne",
+   "lueur": 0.9,
+   "humeur": "content"
+  }
+ ],
+ "acteurs": {
+  "podium": [
+   "colis",
+   112,
+   null,
+   {
+    "s": 1.55,
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   420,
+   null,
+   {
+    "s": 1.5,
+    "lueur": 0.9,
+    "humeur": "content"
+   }
+  ],
+  "a": [
+   "claude",
+   900,
+   null,
+   {
+    "s": 1.38,
+    "teinte": "rose",
+    "lueur": 0.15
+   }
+  ],
+  "b": [
+   "claude",
+   1000,
+   null,
+   {
+    "s": 1.38,
+    "teinte": "vert",
+    "lueur": 0.15
+   }
+  ],
+  "c": [
+   "claude",
+   1100,
+   null,
+   {
+    "s": 1.38,
+    "teinte": "violet",
+    "lueur": 0.15
+   }
+  ],
+  "p1": [
+   "pile",
+   255,
+   -20,
+   {
+    "n": 3,
+    "s": 1.35
+   }
+  ],
+  "p2": [
+   "pile",
+   420,
+   -20,
+   {
+    "n": 3,
+    "s": 1.35
+   }
+  ],
+  "p3": [
+   "pile",
+   590,
+   -20,
+   {
+    "n": 3,
+    "s": 1.35
+   }
+  ],
+  "hum": [
+   "humain",
+   95,
+   null,
+   {
+    "s": 1.4,
+    "humeur": "content"
+   }
+  ],
+  "cad": [
+   "cadenas",
+   712,
+   300,
+   {
+    "s": 1.2,
+    "o": 0
+   }
+  ],
+  "code": [
+   "code",
+   -90,
+   442,
+   {
+    "s": 1.3,
+    "ecran": "0/3"
+   }
+  ],
+  "e1": [
+   "etiquette",
+   362,
+   220,
+   {
+    "texte": "complet",
+    "teinte": "green",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "e2": [
+   "etiquette",
+   537,
+   220,
+   {
+    "texte": "complet",
+    "teinte": "green",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "e3": [
+   "etiquette",
+   712,
+   220,
+   {
+    "texte": "échec",
+    "teinte": "red",
+    "s": 1.1,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Comparer trois fournisseurs ? Seul, Claude lit <b>tout</b> dans le même contexte. Il s'y noie, et il finit par les mélanger.",
+   "jeu": [
+    [
+     "hum",
+     {
+      "dit": "Compare ces trois-là."
+     },
+     {
+      "a": 100,
+      "d": 0
+     }
+    ],
+    [
+     "p1",
+     {
+      "y": 390
+     },
+     {
+      "a": 900,
+      "d": 450,
+      "e": "net"
+     }
+    ],
+    [
+     "p3",
+     {
+      "y": 390
+     },
+     {
+      "a": 1300,
+      "d": 450,
+      "e": "net"
+     }
+    ],
+    [
+     "p2",
+     {
+      "y": 410
+     },
+     {
+      "a": 1700,
+      "d": 450,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "p1",
+     {
+      "n": 14,
+      "r": 3
+     },
+     {
+      "a": 1700,
+      "d": 2100,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "p3",
+     {
+      "n": 15,
+      "r": -3
+     },
+     {
+      "a": 1900,
+      "d": 2100,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "p2",
+     {
+      "n": 5
+     },
+     {
+      "a": 2200,
+      "d": 1200,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0.1,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2400,
+      "d": 900
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": null,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "pense": "C'était lequel, déjà ?"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Alors il devient <b>orchestrateur</b>. Un lot par <b>sous-agent</b>, et un brief complet : chacun ne sait que ce qu'on lui a écrit.",
+   "jeu": [
+    [
+     "hum",
+     {
+      "x": -90
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "podium",
+     {
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 250
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 112,
+      "y": 303,
+      "s": 1.4,
+      "humeur": "content",
+      "lueur": 0.8
+     },
+     {
+      "a": 300,
+      "d": 800,
+      "arc": 70
+     }
+    ],
+    [
+     "p1",
+     {
+      "x": 362,
+      "y": 444,
+      "n": 5,
+      "s": 1.25,
+      "r": 0
+     },
+     {
+      "a": 600,
+      "d": 700
+     }
+    ],
+    [
+     "p2",
+     {
+      "x": 537,
+      "y": 444,
+      "n": 5,
+      "s": 1.25
+     },
+     {
+      "a": 700,
+      "d": 700
+     }
+    ],
+    [
+     "p3",
+     {
+      "x": 712,
+      "y": 444,
+      "n": 5,
+      "s": 1.25,
+      "r": 0
+     },
+     {
+      "a": 800,
+      "d": 700
+     }
+    ],
+    [
+     "a",
+     {
+      "x": 362
+     },
+     {
+      "a": 700,
+      "d": 700,
+      "arc": 120
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 537
+     },
+     {
+      "a": 900,
+      "d": 700,
+      "arc": 120
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 712
+     },
+     {
+      "a": 1100,
+      "d": 700,
+      "arc": 120
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Un lot chacun !"
+     },
+     {
+      "a": 1800,
+      "d": 0
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": "a",
+     "objet": "enveloppe",
+     "n": 1,
+     "a": 1900,
+     "d": 900,
+     "arc": 50,
+     "s": 1.1
+    },
+    {
+     "de": "clo",
+     "vers": "b",
+     "objet": "enveloppe",
+     "n": 1,
+     "a": 2100,
+     "d": 1000,
+     "arc": 80,
+     "s": 1.1
+    },
+    {
+     "de": "clo",
+     "vers": "c",
+     "objet": "enveloppe",
+     "n": 1,
+     "a": 2300,
+     "d": 1100,
+     "arc": 110,
+     "s": 1.1
+    },
+    [
+     "a",
+     {
+      "lueur": 0.8,
+      "humeur": "content"
+     },
+     {
+      "a": 2700,
+      "d": 300
+     }
+    ],
+    [
+     "b",
+     {
+      "lueur": 0.8,
+      "humeur": "content"
+     },
+     {
+      "a": 3000,
+      "d": 300
+     }
+    ],
+    [
+     "c",
+     {
+      "lueur": 0.8,
+      "humeur": "content"
+     },
+     {
+      "a": 3300,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Chacun avale sa pile dans son coin et ne rend qu'<b>une page</b>. Le contexte du chef reste léger.",
+   "jeu": [
+    [
+     "a",
+     {
+      "humeur": "pense"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "b",
+     {
+      "humeur": "pense"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "c",
+     {
+      "humeur": "pense"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    {
+     "de": [
+      362,
+      400
+     ],
+     "vers": "a",
+     "objet": "feuille",
+     "n": 6,
+     "a": 100,
+     "d": 550,
+     "pas": 220,
+     "arc": 110,
+     "s": 0.7
+    },
+    {
+     "de": [
+      537,
+      400
+     ],
+     "vers": "b",
+     "objet": "feuille",
+     "n": 6,
+     "a": 300,
+     "d": 550,
+     "pas": 220,
+     "arc": 110,
+     "s": 0.7
+    },
+    [
+     "p1",
+     {
+      "n": 1
+     },
+     {
+      "a": 200,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "p2",
+     {
+      "n": 1
+     },
+     {
+      "a": 400,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "a",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 1800,
+      "d": 200
+     }
+    ],
+    [
+     "b",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 2100,
+      "d": 200
+     }
+    ],
+    [
+     "p1",
+     {
+      "x": 112,
+      "y": 444
+     },
+     {
+      "a": 1900,
+      "d": 900,
+      "arc": 190
+     }
+    ],
+    [
+     "p2",
+     {
+      "x": 112,
+      "y": 428
+     },
+     {
+      "a": 2300,
+      "d": 1000,
+      "arc": 220
+     }
+    ],
+    [
+     "c",
+     {
+      "humeur": "inquiet",
+      "lueur": 0.2
+     },
+     {
+      "a": 2600,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 1,
+      "dit": "Deux. La suite ?"
+     },
+     {
+      "a": 3300,
+      "d": 200
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Mais une pile était <b>verrouillée</b>. Le troisième sous-agent écrit « rien trouvé », et la synthèse paraît complète. Elle est fausse.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 550,
+      "y": 296,
+      "z": 1.6
+     },
+     {
+      "d": 700
+     }
+    ],
+    [
+     "cad",
+     {
+      "o": 1,
+      "y": 424
+     },
+     {
+      "a": 500,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "c",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 800,
+      "d": 0
+     }
+    ],
+    [
+     "c",
+     {
+      "y": 390
+     },
+     {
+      "a": 800,
+      "d": 350,
+      "arc": 26
+     }
+    ],
+    [
+     "cad",
+     {
+      "r": 14
+     },
+     {
+      "a": 1300,
+      "d": 120
+     }
+    ],
+    [
+     "cad",
+     {
+      "r": -14
+     },
+     {
+      "a": 1420,
+      "d": 160
+     }
+    ],
+    [
+     "cad",
+     {
+      "r": 10
+     },
+     {
+      "a": 1580,
+      "d": 140
+     }
+    ],
+    [
+     "cad",
+     {
+      "r": 0
+     },
+     {
+      "a": 1720,
+      "d": 120
+     }
+    ],
+    [
+     "c",
+     {
+      "dit": "Rien trouvé !",
+      "humeur": "ok"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 3100,
+      "d": 700
+     }
+    ],
+    {
+     "de": "c",
+     "vers": "clo",
+     "objet": "feuille",
+     "n": 1,
+     "a": 3500,
+     "d": 1200,
+     "arc": 130
+    },
+    [
+     "clo",
+     {
+      "dit": "Dossier complet !",
+      "humeur": "rire"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le remède : un <b>statut</b> obligatoire dans chaque rapport, et du <b>code</b> qui compte. Deux sur trois : le trou se voit, on relance.",
+   "jeu": [
+    [
+     "code",
+     {
+      "x": 235,
+      "ecran": "?/3"
+     },
+     {
+      "d": 800
+     }
+    ],
+    [
+     "e1",
+     {
+      "o": 1
+     },
+     {
+      "a": 900,
+      "d": 250
+     }
+    ],
+    [
+     "e2",
+     {
+      "o": 1
+     },
+     {
+      "a": 1200,
+      "d": 250
+     }
+    ],
+    [
+     "code",
+     {
+      "ecran": "2/3"
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "e3",
+     {
+      "o": 1
+     },
+     {
+      "a": 1600,
+      "d": 250
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1700,
+      "d": 0
+     }
+    ],
+    [
+     "c",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 1600,
+      "d": 0
+     }
+    ],
+    [
+     "cad",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 2900,
+      "d": 500
+     }
+    ],
+    [
+     "cad",
+     {
+      "o": 0,
+      "y": 330
+     },
+     {
+      "a": 3500,
+      "d": 400
+     }
+    ],
+    [
+     "p3",
+     {
+      "n": 1
+     },
+     {
+      "a": 3600,
+      "d": 700
+     }
+    ],
+    {
+     "de": [
+      712,
+      400
+     ],
+     "vers": "c",
+     "objet": "feuille",
+     "n": 4,
+     "a": 3500,
+     "d": 450,
+     "pas": 160,
+     "arc": 90,
+     "s": 0.7
+    },
+    [
+     "c",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 4300,
+      "d": 200
+     }
+    ],
+    [
+     "p3",
+     {
+      "x": 112,
+      "y": 412
+     },
+     {
+      "a": 4400,
+      "d": 900,
+      "arc": 220
+     }
+    ],
+    [
+     "e3",
+     {
+      "texte": "complet",
+      "teinte": "green"
+     },
+     {
+      "a": 4400,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "ecran": "3/3"
+     },
+     {
+      "a": 5300,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 5300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Et pour une question minuscule ? Trois réponses identiques, trois fois l'addition. <b>Un seul agent</b> reste le choix de départ.",
+   "jeu": [
+    [
+     "e1",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "e2",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "e3",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "code",
+     {
+      "x": -90
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 250,
+      "y": 444,
+      "humeur": "ok"
+     },
+     {
+      "a": 300,
+      "d": 800
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Quelle heure est-il ?"
+     },
+     {
+      "a": 1100,
+      "d": 0
+     }
+    ],
+    [
+     "a",
+     {
+      "humeur": "rire"
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "b",
+     {
+      "humeur": "rire"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "c",
+     {
+      "humeur": "rire"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": null
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "a",
+     {
+      "y": 390
+     },
+     {
+      "a": 2400,
+      "d": 400,
+      "arc": 50
+     }
+    ],
+    [
+     "b",
+     {
+      "y": 390
+     },
+     {
+      "a": 2700,
+      "d": 400,
+      "arc": 50
+     }
+    ],
+    [
+     "c",
+     {
+      "y": 390
+     },
+     {
+      "a": 3000,
+      "d": 400,
+      "arc": 50
+     }
+    ],
+    [
+     "e1",
+     {
+      "texte": "22 h",
+      "teinte": "lamp",
+      "s": 1.4,
+      "o": 1
+     },
+     {
+      "a": 2600,
+      "d": 200
+     }
+    ],
+    [
+     "e2",
+     {
+      "texte": "22 h",
+      "teinte": "lamp",
+      "s": 1.4,
+      "o": 1
+     },
+     {
+      "a": 2900,
+      "d": 200
+     }
+    ],
+    [
+     "e3",
+     {
+      "texte": "22 h",
+      "teinte": "lamp",
+      "s": 1.4,
+      "o": 1
+     },
+     {
+      "a": 3200,
+      "d": 200
+     }
+    ],
+    {
+     "de": "hum",
+     "vers": "a",
+     "objet": "piece",
+     "n": 3,
+     "a": 2700,
+     "d": 700,
+     "pas": 200,
+     "arc": 60
+    },
+    {
+     "de": "hum",
+     "vers": "b",
+     "objet": "piece",
+     "n": 3,
+     "a": 2900,
+     "d": 800,
+     "pas": 200,
+     "arc": 90
+    },
+    {
+     "de": "hum",
+     "vers": "c",
+     "objet": "piece",
+     "n": 3,
+     "a": 3100,
+     "d": 900,
+     "pas": 200,
+     "arc": 120
+    },
+    [
+     "hum",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "dit": "Je pouvais le dire seul."
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "claude",
+    {
+     "chapeau": "couronne"
+    }
+   ],
+   "devant": "Qui découpe, qui exécute, qui recolle les morceaux ?"
+  },
+  {
+   "dessin": [
+    "liste",
+    {
+     "coches": 3
+    }
+   ],
+   "devant": "Trois bonnes raisons, pas une de plus. Lesquelles ?"
+  },
+  {
+   "dessin": "enveloppe",
+   "devant": "Que sait un sous-agent ? Et celui qui l'envoie ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Couper par métier est tentant. Par quoi couper, en vrai ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Avant dix agents, quel est le choix de départ ?"
+  },
+  {
+   "dessin": [
+    "alarme",
+    {
+     "actif": 0
+    }
+   ],
+   "devant": "La panne typique ne sonne pas. À quoi ressemble-t-elle ?"
+  }
+ ],
+ "portes": {
+  "l-idee-en-un-exemple": {
+   "dessin": [
+    "pile",
+    {
+     "n": 5
+    }
+   ],
+   "accroche": "150 000 tokens lus, presque tous inutiles"
+  },
+  "les-trois-raisons-valables": {
+   "dessin": [
+    "liste",
+    {
+     "coches": 3
+    }
+   ],
+   "accroche": "Des mois de travail, égalés par un meilleur prompt"
+  },
+  "la-hierarchie-et-le-flux-de-controle": {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.4
+    }
+   ],
+   "accroche": "Huit ont fini. Tout le monde attend le neuvième"
+  },
+  "ou-couper": {
+   "dessin": "puzzle",
+   "accroche": "Ton organigramme est une mauvaise frontière"
+  },
+  "le-brief-d-un-sous-agent": {
+   "dessin": "enveloppe",
+   "accroche": "Il démarre avec une page blanche"
+  },
+  "la-synthese-et-la-communication": {
+   "dessin": [
+    "dossier",
+    {
+     "texte": "?"
+    }
+   ],
+   "accroche": "« Rien trouvé », ou pas pu chercher ?"
+  },
+  "les-approbations-humaines-dans-la-hierarchie": {
+   "dessin": "tampon",
+   "accroche": "« Il est d'accord », dit l'agent. Vraiment ?"
+  },
+  "ce-que-ca-coute": {
+   "dessin": "piece",
+   "accroche": "Dix agents fiables à 95 %. Et tous ensemble ?"
+  },
+  "quand-rester-a-un-seul-agent": {
+   "dessin": [
+    "claude",
+    {
+     "humeur": "content"
+    }
+   ],
+   "accroche": "Cinq situations où l'équipe gêne"
+  },
+  "les-outils-actuels": {
+   "dessin": "outils",
+   "accroche": "Qui tient le plan : Claude, ou un script ?"
+  },
+  "les-pannes-entre-agents": {
+   "dessin": "loupe",
+   "accroche": "Trois pays ont disparu, sans une seule alerte"
+  }
+ },
+ "indices": {
+  "multi-01": "les-trois-raisons-valables",
+  "multi-02": "ou-couper",
+  "multi-03": "la-synthese-et-la-communication",
+  "multi-04": "le-brief-d-un-sous-agent",
+  "multi-05": "la-hierarchie-et-le-flux-de-controle",
+  "multi-06": "les-approbations-humaines-dans-la-hierarchie",
+  "multi-07": "quand-rester-a-un-seul-agent",
+  "multi-08": "les-outils-actuels",
+  "multi-09": "la-hierarchie-et-le-flux-de-controle",
+  "multi-10": "les-pannes-entre-agents",
+  "multi-11": "pieges-d-examen"
+ },
+ "moqueries": [
+  "Statut du rapport : échec. Au moins, il est honnête.",
+  "Dix lucioles sur le coup, et personne n'a lu le brief.",
+  "Belle synthèse, à partir d'une page blanche.",
+  "Un agent vérificateur a relu ta réponse. Il a démissionné.",
+  "Lots attendus : la bonne réponse. Reçus : zéro.",
+  "Ce rapport s'est perdu à la passation."
+ ],
+ "bravos": [
+  "Statut : complet. Et c'est vrai, cette fois.",
+  "Un seul agent a suffi : toi.",
+  "Rapport court, juste, avec preuve."
+ ]
+}

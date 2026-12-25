@@ -1,0 +1,1526 @@
+{
+ "titre": "La valise que tout le monde se renvoie",
+ "decor": "gare",
+ "embleme": [
+  "colis",
+  {
+   "teinte": "red",
+   "texte": "virer"
+  }
+ ],
+ "acteurs": {
+  "echelle": [
+   "echelle",
+   430,
+   800,
+   {
+    "s": 2.5
+   }
+  ],
+  "code": [
+   "code",
+   400,
+   null,
+   {
+    "s": 1.4
+   }
+  ],
+  "hum": [
+   "humain",
+   650,
+   null,
+   {
+    "s": 1.24,
+    "teinte": "bleu",
+    "peau": 2,
+    "cheveux": "long"
+   }
+  ],
+  "clo": [
+   "claude",
+   150,
+   null,
+   {
+    "s": 1.35,
+    "humeur": "ok",
+    "lueur": 0.4
+   }
+  ],
+  "tapis": [
+   "tapis",
+   400,
+   166,
+   {
+    "l": 770
+   }
+  ],
+  "valise": [
+   "colis",
+   -90,
+   138,
+   {
+    "s": 1.75,
+    "teinte": "wood"
+   }
+  ],
+  "lire": [
+   "colis",
+   400,
+   138,
+   {
+    "s": 0.5,
+    "o": 0,
+    "texte": "lire",
+    "teinte": "sky"
+   }
+  ],
+  "delai": [
+   "colis",
+   400,
+   138,
+   {
+    "s": 0.5,
+    "o": 0,
+    "texte": "délai",
+    "teinte": "paper"
+   }
+  ],
+  "virer": [
+   "colis",
+   400,
+   138,
+   {
+    "s": 0.5,
+    "o": 0,
+    "texte": "virer",
+    "teinte": "red"
+   }
+  ],
+  "mot": [
+   "etiquette",
+   -90,
+   102,
+   {
+    "texte": "remboursement",
+    "s": 1.1,
+    "teinte": "lamp"
+   }
+  ],
+  "tampon": [
+   "tampon",
+   625,
+   285,
+   {
+    "s": 1.5,
+    "o": 0
+   }
+  ],
+  "ok": [
+   "ok",
+   600,
+   290,
+   {
+    "s": 1,
+    "o": 0
+   }
+  ],
+  "total": [
+   "compteur",
+   225,
+   150,
+   {
+    "v": 0,
+    "unite": " h",
+    "texte": "de relecture par jour",
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "loupe": [
+   "loupe",
+   640,
+   300,
+   {
+    "s": 1.3,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Une grosse valise arrive : un remboursement. « Claude peut-il s'en charger ? » Posée comme ça, la question n'a <b>pas de bonne réponse</b>.",
+   "jeu": [
+    [
+     "valise",
+     {
+      "x": 400
+     },
+     {
+      "a": 0,
+      "d": 1500,
+      "e": "net"
+     }
+    ],
+    [
+     "mot",
+     {
+      "x": 400
+     },
+     {
+      "a": 0,
+      "d": 1500,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Pour toi ?"
+     },
+     {
+      "a": 1700,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "Pour toi ?"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Pour toi ?",
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On ne délègue pas un métier, on délègue des <b>étapes</b>. Ouvre la valise : dedans, chaque colis a son propre risque.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 170,
+      "z": 1.25
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "pense"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "valise",
+     {
+      "r": -8
+     },
+     {
+      "a": 700,
+      "d": 120
+     }
+    ],
+    [
+     "valise",
+     {
+      "r": 8
+     },
+     {
+      "a": 820,
+      "d": 120
+     }
+    ],
+    [
+     "valise",
+     {
+      "r": -8
+     },
+     {
+      "a": 940,
+      "d": 120
+     }
+    ],
+    [
+     "valise",
+     {
+      "r": 8,
+      "s": 2
+     },
+     {
+      "a": 1060,
+      "d": 160
+     }
+    ],
+    [
+     "valise",
+     {
+      "r": 0,
+      "o": 0,
+      "s": 2.4
+     },
+     {
+      "a": 1220,
+      "d": 200
+     }
+    ],
+    [
+     "mot",
+     {
+      "o": 0,
+      "y": 40,
+      "s": 1.6
+     },
+     {
+      "a": 1220,
+      "d": 250
+     }
+    ],
+    [
+     "lire",
+     {
+      "o": 1
+     },
+     {
+      "a": 1220,
+      "d": 50
+     }
+    ],
+    [
+     "delai",
+     {
+      "o": 1
+     },
+     {
+      "a": 1220,
+      "d": 50
+     }
+    ],
+    [
+     "virer",
+     {
+      "o": 1
+     },
+     {
+      "a": 1220,
+      "d": 50
+     }
+    ],
+    [
+     "lire",
+     {
+      "x": 150,
+      "s": 1.5
+     },
+     {
+      "a": 1240,
+      "d": 800,
+      "arc": 70
+     }
+    ],
+    [
+     "delai",
+     {
+      "s": 1.5
+     },
+     {
+      "a": 1240,
+      "d": 600,
+      "arc": 60
+     }
+    ],
+    [
+     "virer",
+     {
+      "x": 650,
+      "s": 1.5
+     },
+     {
+      "a": 1240,
+      "d": 800,
+      "arc": 70
+     }
+    ],
+    {
+     "de": [
+      400,
+      130
+     ],
+     "vers": [
+      250,
+      40
+     ],
+     "objet": "etoile",
+     "n": 3,
+     "a": 1230,
+     "d": 700,
+     "pas": 70,
+     "s": 0.7
+    },
+    {
+     "de": [
+      400,
+      130
+     ],
+     "vers": [
+      550,
+      40
+     ],
+     "objet": "etoile",
+     "n": 3,
+     "a": 1230,
+     "d": 700,
+     "pas": 70,
+     "s": 0.7
+    },
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 2600,
+      "d": 700
+     }
+    ],
+    [
+     "virer",
+     {
+      "r": 6
+     },
+     {
+      "a": 3000,
+      "d": 150
+     }
+    ],
+    [
+     "virer",
+     {
+      "r": 0
+     },
+     {
+      "a": 3150,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "hum",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3200,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Lire se corrige : à <b>Claude</b>. Un délai se calcule : à ton <b>code</b>. Un virement ne revient pas : à une <b>personne</b>.",
+   "jeu": [
+    [
+     "lire",
+     {
+      "y": 236,
+      "s": 0.9
+     },
+     {
+      "a": 200,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "lire",
+     {
+      "s": 0.2,
+      "y": 330,
+      "o": 0
+     },
+     {
+      "a": 900,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 900,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Lu !"
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "delai",
+     {
+      "y": 226,
+      "s": 0.9
+     },
+     {
+      "a": 1700,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "delai",
+     {
+      "s": 0.2,
+      "y": 330,
+      "o": 0
+     },
+     {
+      "a": 2400,
+      "d": 300
+     }
+    ],
+    [
+     "code",
+     {
+      "ecran": "J-3",
+      "humeur": null
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "C'est bon."
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "virer",
+     {
+      "y": 390,
+      "x": 745,
+      "s": 1.3
+     },
+     {
+      "a": 3200,
+      "d": 600,
+      "arc": 30,
+      "e": "net"
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 620,
+      "humeur": null
+     },
+     {
+      "a": 3200,
+      "d": 500
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Là, c'est à moi."
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Trop prudent, on fait <b>tout</b> relire par la même personne. 2 000 dossiers, 3 minutes chacun : elle finit par tamponner sans lire.",
+   "jeu": [
+    [
+     "code",
+     {
+      "o": 0,
+      "ecran": null
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "tapis",
+     {
+      "y": 376
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 525,
+      "s": 1.75,
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 95,
+      "s": 1.35,
+      "humeur": "content",
+      "lueur": 0.7
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "virer",
+     {
+      "x": -80,
+      "y": 347,
+      "s": 1.3
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "tampon",
+     {
+      "o": 1
+     },
+     {
+      "a": 600,
+      "d": 200
+     }
+    ],
+    [
+     "total",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 100
+     },
+     {
+      "a": 800,
+      "d": 3200,
+      "e": "lineaire"
+     }
+    ],
+    {
+     "de": [
+      175,
+      347
+     ],
+     "vers": [
+      860,
+      347
+     ],
+     "objet": "colis",
+     "teinte": "sky",
+     "n": 13,
+     "a": 700,
+     "d": 2000,
+     "pas": 300,
+     "arc": 0,
+     "s": 0.85
+    },
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 1300,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 1430,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 1720,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 1850,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 2140,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 2270,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 2560,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 2690,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 2980,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 3110,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 3400,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 3530,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 3820,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 3950,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 4240,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 4370,
+      "d": 180
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 346
+     },
+     {
+      "a": 4660,
+      "d": 110,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tampon",
+     {
+      "y": 285
+     },
+     {
+      "a": 4790,
+      "d": 180
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Oui. Oui. Oui."
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2200,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "humeur": "dort"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "total",
+     {
+      "teinte": "red"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "virer",
+     {
+      "x": 625
+     },
+     {
+      "a": 3300,
+      "d": 1700,
+      "e": "net"
+     }
+    ],
+    [
+     "ok",
+     {
+      "o": 1,
+      "y": 330,
+      "x": 672
+     },
+     {
+      "a": 5120,
+      "d": 250,
+      "e": "ressort"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Mieux : le code trie, Claude avance seul sur l'ordinaire, relu par <b>échantillon</b>. L'humain garde le rouge, et le temps de dire non.",
+   "jeu": [
+    [
+     "total",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "ok",
+     {
+      "o": 0,
+      "x": 566,
+      "y": 300
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "tampon",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "virer",
+     {
+      "x": -80
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 680,
+      "s": 1.65,
+      "humeur": null
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 150,
+      "s": 1.7,
+      "o": 1,
+      "ecran": "TRI"
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 410,
+      "s": 1.65,
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 0,
+      "d": 600,
+      "arc": 40
+     }
+    ],
+    {
+     "de": [
+      -40,
+      347
+     ],
+     "vers": [
+      860,
+      347
+     ],
+     "objet": "colis",
+     "teinte": "sky",
+     "n": 12,
+     "a": 500,
+     "d": 2100,
+     "pas": 330,
+     "arc": 0,
+     "s": 0.8
+    },
+    [
+     "loupe",
+     {
+      "x": 640,
+      "y": 372
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 1
+     },
+     {
+      "a": 900,
+      "d": 200
+     }
+    ],
+    [
+     "ok",
+     {
+      "o": 1
+     },
+     {
+      "a": 1500,
+      "d": 200,
+      "e": "ressort"
+     }
+    ],
+    [
+     "ok",
+     {
+      "o": 0
+     },
+     {
+      "a": 2400,
+      "d": 200
+     }
+    ],
+    [
+     "virer",
+     {
+      "x": 575
+     },
+     {
+      "a": 1900,
+      "d": 1400,
+      "e": "net"
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 560,
+      "y": 366
+     },
+     {
+      "a": 3200,
+      "d": 400
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 610
+     },
+     {
+      "a": 3600,
+      "d": 400
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 575
+     },
+     {
+      "a": 4000,
+      "d": 300
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Celle-ci, non."
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 0
+     },
+     {
+      "a": 4700,
+      "d": 200
+     }
+    ],
+    [
+     "virer",
+     {
+      "x": 560,
+      "y": 440,
+      "r": 372
+     },
+     {
+      "a": 4900,
+      "d": 700,
+      "arc": 170,
+      "e": "lineaire"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "L'autonomie se gagne par <b>paliers</b>, sur des cas mesurés. Nouveau modèle ? La preuve est à refaire, et Claude redescend.",
+   "jeu": [
+    [
+     "tapis",
+     {
+      "y": 600
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "virer",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "code",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 150,
+      "s": 1.5,
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 385,
+      "s": 1.25,
+      "y": 390,
+      "lueur": 0.5
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "echelle",
+     {
+      "y": 390,
+      "x": 385
+     },
+     {
+      "a": 200,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "total",
+     {
+      "x": 655,
+      "y": 330,
+      "v": 0,
+      "unite": "",
+      "texte": "cas sans erreur",
+      "teinte": null,
+      "s": 1.35
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "total",
+     {
+      "o": 1
+     },
+     {
+      "a": 600,
+      "d": 200
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 50
+     },
+     {
+      "a": 900,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 320
+     },
+     {
+      "a": 1200,
+      "d": 400,
+      "arc": 20
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 300
+     },
+     {
+      "a": 1700,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 255
+     },
+     {
+      "a": 2000,
+      "d": 400,
+      "arc": 20
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 3000
+     },
+     {
+      "a": 2500,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 190,
+      "lueur": 1,
+      "humeur": "rire"
+     },
+     {
+      "a": 2900,
+      "d": 400,
+      "arc": 20
+     }
+    ],
+    [
+     "mot",
+     {
+      "texte": "nouveau modèle",
+      "x": 655,
+      "y": -20,
+      "s": 1.25,
+      "teinte": "purple",
+      "o": 1
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "mot",
+     {
+      "y": 190
+     },
+     {
+      "a": 3500,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 0
+     },
+     {
+      "a": 4000,
+      "d": 400
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 390,
+      "lueur": 0.3
+     },
+     {
+      "a": 4200,
+      "d": 450,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Mais je suis meilleur !"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Prouve-le."
+     },
+     {
+      "a": 5700,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "colis",
+    {
+     "texte": "?"
+    }
+   ],
+   "devant": "On confie quoi à Claude : un métier, ou ses morceaux ?"
+  },
+  {
+   "dessin": [
+    "liste",
+    {
+     "coches": 4
+    }
+   ],
+   "devant": "Cinq critères décident de qui fait quoi. Lesquels ?"
+  },
+  {
+   "dessin": "code",
+   "devant": "Claude, l'humain, les deux. Et le quatrième acteur ?"
+  },
+  {
+   "dessin": "tampon",
+   "devant": "La tâche part chez Claude. Qu'est-ce qui ne part pas ?"
+  },
+  {
+   "dessin": "echelle",
+   "devant": "Comment l'autonomie monte-t-elle, et redescend-elle ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-raisonner-par-etape": {
+   "dessin": [
+    "colis",
+    {
+     "texte": "tout"
+    }
+   ],
+   "accroche": "« Claude peut-il s'en charger ? » Mauvaise question"
+  },
+  "les-cinq-criteres": {
+   "dessin": [
+    "balance",
+    {
+     "v": 0.6
+    }
+   ],
+   "accroche": "Claude se dit sûr à 90 %. Et alors ?"
+  },
+  "ce-que-les-deux-veut-dire": {
+   "dessin": "tampon",
+   "accroche": "Valider en 40 secondes, c'est relire ou cliquer ?"
+  },
+  "decouper-un-processus-pas-a-pas": {
+   "dessin": [
+    "branche",
+    {
+     "v": 1
+    }
+   ],
+   "accroche": "Huit étapes, et une seule qui attend quelqu'un"
+  },
+  "les-paliers-d-autonomie": {
+   "dessin": "echelle",
+   "accroche": "Zéro erreur sur 50 cas : tu montes, ou pas ?"
+  },
+  "choisir-la-repartition-qui-rapporte-le-plus": {
+   "dessin": "piece",
+   "accroche": "Claude seul, forcément moins cher ? Pose le calcul"
+  },
+  "le-cadre-ai-fluency-en-bref": {
+   "dessin": [
+    "drapeau",
+    {
+     "texte": "4D",
+     "teinte": "purple"
+    }
+   ],
+   "accroche": "Quatre mots en D pour une délégation complète"
+  }
+ },
+ "moqueries": [
+  "Réponse tamponnée sans lire. Ça se voit.",
+  "Cette valise n'allait pas sur ce tapis.",
+  "Tu redescends d'un palier. Provisoirement.",
+  "Par chance, cette erreur est réversible.",
+  "Confiance déclarée : 90 %. Mesurée : zéro.",
+  "La tâche se délègue. Cette réponse-là, elle reste à ton nom."
+ ],
+ "bravos": [
+  "Validé, et vraiment relu.",
+  "Palier suivant.",
+  "Bonne valise, bon tapis."
+ ],
+ "indices": {
+  "delegation-01": "pourquoi-raisonner-par-etape",
+  "delegation-02": "ce-que-les-deux-veut-dire",
+  "delegation-03": "les-cinq-criteres",
+  "delegation-04": "les-cinq-criteres",
+  "delegation-05": "les-paliers-d-autonomie",
+  "delegation-06": "decouper-un-processus-pas-a-pas",
+  "delegation-07": "choisir-la-repartition-qui-rapporte-le-plus",
+  "delegation-08": "les-cinq-criteres",
+  "delegation-09": "les-paliers-d-autonomie",
+  "delegation-10": "les-paliers-d-autonomie"
+ }
+}

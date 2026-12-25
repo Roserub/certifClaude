@@ -148,7 +148,7 @@ seg "exclu" 42.7 plain
 
 En mots : il faut d'autant plus de cas que les résultats sont **bruités**, et que l'écart cherché est **petit**. L'écart est au carré, donc c'est lui qui fait exploser la facture.
 
-Tu acceptes deux risques. Conclure à tort que B est différent : 5 %. Rater un écart réel : 20 %, ce qu'on appelle une **puissance** de 80 % (la chance de voir l'écart s'il existe). Ces choix donnent les coefficients 1,96 et 0,84, donc la constante 7,85.
+Tu acceptes deux risques. Conclure à tort que B est différent : 5 %. Rater un écart réel : 20 %, ce qu'on appelle une **puissance** de 80 % (la chance de voir l'écart s'il existe). Ces choix donnent les coefficients 1,96 et 0,84, donc la constante 7,85 (le calcul utilise les valeurs non arrondies).
 
 ```text
 n = (1,96 + 0,84)² × Var(d) / δ²  =  7,85 × Var(d) / δ²

@@ -134,17 +134,17 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A telecom operator's support agent costs 2.3 times its budget. The median conversation costs €0.04, as planned. However, 3% of conversations run beyond 80 turns and account for 55% of the spend. Only one in ten of these is resolved, and the others end with a transfer to an advisor anyway. The cache read rate is 93%. Which change cuts the most cost for the least loss?",
+ "stem": "A telecom operator's support agent costs 2.3 times its budget. The median conversation costs €0.04, as planned. However, 3% of conversations run beyond 80 turns and account for 55% of the spend. Only one in ten of these is resolved, and the others end with a transfer to an advisor anyway. The cache read rate is 93%. In tests, a smaller model and a lower effort level both resolved fewer of the ordinary conversations. Which change reduces the cost without hurting the conversations that go well today?",
  "options": [
   {
    "t": "Lower the effort level for all conversations, and ask for shorter answers at each turn",
    "ok": false,
-   "why": "La médiane est déjà conforme au plan. Ce réglage toucherait tout le trafic pour un problème de 3 % des cas."
+   "why": "La médiane est déjà conforme au plan, et les tests montrent une perte de résolution. Ce réglage toucherait tout le trafic pour un problème de 3 % des cas."
   },
   {
    "t": "Move all conversations to a smaller model, which divides the price of each turn by three",
    "ok": false,
-   "why": "On risque la qualité des 97 % de conversations dans le budget. Et les plus longues pourraient encore s'allonger avec un modèle plus faible."
+   "why": "La facture baisserait, mais les tests montrent que les 97 % de conversations dans le budget seraient moins bien résolues. Les cas bloqués resteraient longs et sans issue."
   },
   {
    "t": "Extend the cache lifetime, since long conversations reread their history the most often",
@@ -294,7 +294,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "In a hospital's discharge assistant, an orchestrator starts four subagents at the same time: medication history, lab results, social situation and care plan. The care plan regularly contradicts the lab report, for example by recommending a drug that the latest kidney values rule out. Traces show that the lab reports are correct, and that the care plan subagent finishes before the lab subagent returns. Which change addresses the root cause?",
+ "stem": "In a hospital's discharge assistant, an orchestrator starts four subagents at the same time: medication history, lab results, social situation and care plan. The care plan regularly contradicts the lab report, for example by recommending a drug that the latest kidney values rule out. The latest lab values are not yet in the patient record, and only the lab subagent can query them. Traces show that the lab reports are correct, and that the care plan subagent finishes before the lab subagent returns. Which change addresses the root cause?",
  "options": [
   {
    "t": "Use a more capable model for the synthesis, and let it resolve the contradictions",
@@ -304,7 +304,7 @@
   {
    "t": "Give each of the four subagents the full patient record in addition to its own brief",
    "ok": false,
-   "why": "Chaque sous-agent relirait tout, et le contexte séparé perdrait son intérêt. Le plan resterait écrit sans l'analyse du sous-agent laboratoire."
+   "why": "Les valeurs récentes ne sont pas encore dans le dossier, donc le plan les ignorerait toujours. Chaque sous-agent relirait tout, sans l'information qui manque."
   },
   {
    "t": "Start the care plan subagent after the other three, with their reports as its input",
@@ -566,7 +566,7 @@
  ],
  "type": "multi",
  "level": 3,
- "stem": "A bank's orchestrator gives each of 60 loan files to its own subagent, which writes a note in the case system and returns a report. The orchestrator keeps the reports in memory until the final synthesis. Twice this month its process stopped around file 45. The team restarted the whole run each time, which doubled the cost and left duplicate notes in 45 case files. Which changes fix the recovery problem? Select TWO.",
+ "stem": "A bank's orchestrator gives each of 60 loan files to its own subagent, which writes a note in the case system and returns a report. Each brief already asks the subagent to look for an existing note first, but some skip this step. The orchestrator keeps the reports in memory until the final synthesis. Twice this month its process stopped around file 45. The team restarted the whole run each time, which doubled the cost and left duplicate notes in 45 case files. Which changes fix the recovery problem? Select TWO.",
  "options": [
   {
    "t": "Split the work between two orchestrators of 30 files each, to shorten every run",
@@ -579,9 +579,9 @@
    "why": "La fenêtre n'est pas en cause : c'est le processus qui s'arrête, et sa mémoire disparaît avec lui."
   },
   {
-   "t": "Tell each subagent to look for an existing note before it writes a new one",
+   "t": "Repeat in the brief, more firmly, that an existing note must be looked for first",
    "ok": false,
-   "why": "Cette consigne dépend du modèle et laisse passer deux écritures proches dans le temps. Le système cible doit refuser le doublon."
+   "why": "La consigne existe déjà et certains sous-agents la sautent. La répéter réduit peut-être les oublis, mais seul le système cible peut refuser le doublon."
   },
   {
    "t": "Have the case system reject a second note for the same file and the same review",
@@ -603,7 +603,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A telecom operator's agent sends about 6,000 text messages a day about technician visits. Because a message cannot be recalled, the team requires an approval for each one. Three coordinators approve 99.9% of them, in about two seconds each, and visits are announced late. A wrong message costs little: the customer calls back. Which control is best suited to this situation?",
+ "stem": "A telecom operator's agent sends about 6,000 text messages a day about technician visits. Because a message cannot be recalled, the team requires an approval for each one. Three coordinators approve 99.9% of them, in about two seconds each, and visits are announced late. A single wrong message costs little: the customer calls back. The one serious incident was a loop that texted the same customer 400 times. Which control is best suited to this situation?",
  "options": [
   {
    "t": "The same approval step with three more coordinators, and more time for each message",
@@ -613,12 +613,12 @@
   {
    "t": "No control on these messages, since a wrong one costs less than the time of a review",
    "ok": false,
-   "why": "Un numéro erroné ou une boucle d'envoi toucherait des milliers de clients. Des règles simples coûtent presque rien."
+   "why": "C'est vrai d'un message isolé, pas d'une boucle de 400 envois comme celle qui s'est produite. Un plafond et un destinataire fixé en code l'arrêtent pour un coût presque nul."
   },
   {
    "t": "Fixed templates, the number on the visit order, a daily cap and a sample review",
    "ok": true,
-   "why": "L'action est irréversible mais l'enjeu est faible. Des règles en code bornent le contenu, le destinataire et le volume, sans attente."
+   "why": "L'action est irréversible mais l'enjeu d'un message est faible. Des règles en code bornent le contenu, le destinataire et le volume, sans attente."
   },
   {
    "t": "An approval only for the messages about which Claude states that it is not certain",
@@ -763,7 +763,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A city's information line answers 25,000 resident questions a day from 30,000 pages. An agent handles each question and searches as many times as it sees fit. The 95th percentile is 17 seconds, for a target of 5. Traces show that 88% of questions are answered from the first search, followed by one or two more searches that change nothing. The other 12% really need several linked searches. Which architecture fits best?",
+ "stem": "A city's information line answers 25,000 resident questions a day from 30,000 pages. An agent handles each question and searches as many times as it sees fit. The 95th percentile is 17 seconds, for a target of 5. Traces show that 96% of questions are answered from the first search, followed by one or two more searches that change nothing. The other 4% really need several linked searches. Which architecture fits best?",
  "options": [
   {
    "t": "The full knowledge base in the context, and no search step left when answering",
@@ -778,15 +778,15 @@
   {
    "t": "A wider first search that returns 60 passages, so that the agent rarely searches again",
    "ok": false,
-   "why": "La première recherche suffit déjà dans 88 % des cas. Plus de passages allongent la lecture et la boucle d'agent reste en place."
+   "why": "La première recherche suffit déjà dans 96 % des cas. Plus de passages allongent la lecture et la boucle d'agent reste en place."
   },
   {
    "t": "One search and one answer by default, with the agent kept for questions that need more",
    "ok": true,
-   "why": "88 % des questions n'ont besoin que d'une recherche et tiennent alors dans les 5 secondes. L'agent garde les cas où une recherche dépend de la précédente."
+   "why": "96 % des questions n'ont besoin que d'une recherche. Les 4 % plus lentes restent au-delà du 95e centile, donc la cible peut être tenue, et l'agent garde les cas où une recherche dépend de la précédente."
   }
  ],
- "takeaway": "La recherche agentique sert aux questions à étapes liées. Pour le reste, une passe suffit et tient le délai."
+ "takeaway": "La recherche agentique sert aux questions à étapes liées. Pour tenir un p95, la part de cas lents doit rester sous 5 %."
 },
 {
  "id": "a1-025",
@@ -974,9 +974,9 @@
    "why": "Rien dans l'environnement ne dit à l'agent qu'il s'est trompé de service. Il ferait plus de tours sans signal pour se corriger."
   },
   {
-   "t": "The single call as it stands, since it already exceeds the target on measured results",
+   "t": "The single call as it stands, with a weekly check of a sample of its routing choices",
    "ok": true,
-   "why": "L'appel unique dépasse déjà la cible sur les deux tâches. Toute pièce en plus ajouterait du coût et des pannes sans besoin démontré."
+   "why": "L'appel unique dépasse déjà la cible, et ses accusés de réception sont acceptés. Un contrôle par échantillon suffit à voir une dérive, sans pièce ni panne de plus."
   }
  ],
  "takeaway": "Quand la solution la plus simple atteint la cible mesurée, elle gagne."
@@ -1060,7 +1060,7 @@
  "stem": "A health insurer moved the 40 procedures of its phone assistant into Skills loaded on demand, which cut the context by 80%. One of them, a 250-token rule on callers who describe an emergency, must apply to every call. Traces show that it was loaded in 94% of the calls where it was needed. In the others, the caller used no word close to the Skill's description. What should the team do?",
  "options": [
   {
-   "t": "Put the emergency rule alone back in the system prompt, since every call must follow it",
+   "t": "Put the emergency rule back in the system prompt, and keep the 39 others as Skills",
    "ok": true,
    "why": "La règle est courte et doit toujours s'appliquer : c'est le profil d'un contenu chargé d'office. Les 39 autres gardent le gain de contexte."
   },
@@ -1192,17 +1192,17 @@
  ],
  "type": "single",
  "level": 3,
- "stem": "A telecom network agent runs sessions of about 50 turns. To save money, the harness sets the effort level before each turn: low for simple reads, high for diagnosis. The cost per session has gone up by 60%. Traces show that whenever the effort changes, the conversation is written to the cache again instead of being read. Hard diagnoses make up about 10% of the turns, and their quality must not drop. What should the team change to cut the cost?",
+ "stem": "A telecom network agent runs sessions of about 50 turns. To save money, the harness sets the effort level before each turn: low for simple reads, high for diagnosis. The cost per session has gone up by 60%. Traces show that whenever the effort changes, the conversation is written to the cache again instead of being read. Hard diagnoses make up about 10% of the turns, and their quality must not drop. Simple reads give the same result at low effort, for a third of the output tokens. Which change reduces the cost the most?",
  "options": [
   {
-   "t": "Fix one effort level per session, and delegate hard diagnoses to a high-effort subagent",
+   "t": "Keep the session at low effort, and delegate hard diagnoses to a high-effort subagent",
    "ok": true,
-   "why": "Le cache de la conversation principale reste valide du début à la fin. Le raisonnement coûteux se fait dans un contexte séparé et court."
+   "why": "Le cache de la conversation principale reste valide du début à la fin, et 90 % des tours gardent le tarif de l'effort bas. Le raisonnement coûteux se fait dans un contexte séparé et court."
   },
   {
    "t": "Run every turn at high effort, so that the cache stays valid and quality is preserved",
    "ok": false,
-   "why": "Le cache tient, mais on paie un raisonnement poussé pour les 90 % de tours simples. L'économie recherchée disparaît."
+   "why": "Le cache redevient valide, donc la facture baisse. Mais les 90 % de tours simples produisent trois fois plus de tokens de sortie pour le même résultat."
   },
   {
    "t": "Keep switching the effort, but clear the old tool results just before each switch",
@@ -1243,7 +1243,7 @@
    "why": "Deux erreurs dans un dossier ou une dans deux dossiers donnent la même moyenne, mais pas le même nombre de rejets."
   },
   {
-   "t": "The share of files in which all codes are right, because one error rejects the file",
+   "t": "The share of files in which every code is correct, checked against payer rejections",
    "ok": true,
    "why": "Le métier paie par dossier, pas par code. Avec neuf codes à 96 %, environ 69 % des dossiers seulement sont entièrement justes, ce que voit la finance."
   }
@@ -1257,7 +1257,7 @@
  ],
  "type": "single",
  "level": 3,
- "stem": "A public health agency may use Claude through one cloud provider only, under a five-year agreement. To avoid lock-in, its platform team built an adapter that supports four surfaces and exposes only the features common to all four. Prompt caching and structured outputs are available on the approved surface but missing from the adapter. Input cost is six times the forecast, and 3% of outputs fail to parse. What is the best correction?",
+ "stem": "A public health agency may use Claude through one cloud provider only, under a five-year agreement. To avoid lock-in, its platform team built an adapter that supports four surfaces and exposes only the features common to all four. Nine applications use it, and model versions change about twice a year. Prompt caching and structured outputs are available on the approved surface but missing from the adapter. Input cost is six times the forecast, and 3% of outputs fail to parse. What is the best correction?",
  "options": [
   {
    "t": "Keep only a thin interface to the approved surface, so that all its features can be used",
@@ -1272,7 +1272,7 @@
   {
    "t": "Remove the interface and let each application call the approved surface with its own client",
    "ok": false,
-   "why": "Les fonctions reviennent, mais les identifiants de modèle et les réglages se dispersent dans chaque application. La prochaine migration coûterait plus cher."
+   "why": "Les fonctions reviennent, mais les identifiants de modèle et les réglages se dispersent dans neuf applications. Chaque changement de version, deux fois par an, serait à refaire neuf fois."
   },
   {
    "t": "Keep the four-surface adapter, and add a response cache and a JSON repair step inside it",
@@ -1289,7 +1289,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "An insurer's policy assistant must answer within 6 seconds and be right at least 90% of the time. It takes 3.1 seconds, costs well under budget, and is right 81% of the time. After reranking, the 8 best passages go to Claude. The passage that holds the answer is among the top 8 in 83% of cases and among the top 20 in 96%. When it is present, 97% of answers are right. Which change should come first?",
+ "stem": "An insurer's policy assistant must answer within 6 seconds and be right at least 90% of the time. It takes 3.1 seconds, costs well under budget, and is right 81% of the time. After reranking, the 8 best passages go to Claude. In the reranked list, the passage that holds the answer is among the top 8 in 83% of cases and among the top 20 in 96%. When it is present, 97% of answers are right. Which change should come first?",
  "options": [
   {
    "t": "Move to a more capable model to make better use of the 8 passages it is given",
@@ -1304,7 +1304,7 @@
   {
    "t": "Give more candidates to the reranker, and still send only the 8 best to Claude",
    "ok": false,
-   "why": "Le bon passage est déjà candidat dans 96 % des cas. Il se perd à la coupure à 8, que ce réglage laisse en place."
+   "why": "Le bon passage est déjà dans les 20 premiers de la liste triée dans 96 % des cas. Il se perd à la coupure à 8, que ce réglage laisse en place."
   },
   {
    "t": "Send the 20 best passages to Claude, then measure latency and accuracy again",
@@ -1353,7 +1353,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "At 2 a.m., an energy supplier's agent starts sending payment reminders to customers who have already paid. The on-call engineer sees it within ten minutes. The handoff file describes the architecture, the eval set, the pinned model version and the response to API errors. The engineer calls the project team, then the billing manager, then the data office. Five hours later, he revokes the agent's database account, which also stops two other services. What was missing from the handoff?",
+ "stem": "At 2 a.m., an energy supplier's agent starts sending payment reminders to customers who have already paid. The on-call engineer sees it within ten minutes. The handoff file describes the architecture, the eval set, the pinned model version and the response to API errors. The engineer calls the project team, then the billing manager, then the data office. Five hours later, the agent's database account is revoked, which also stops two other services. What was missing from the handoff?",
  "options": [
   {
    "t": "A tested way to disable each tool, with the role that is allowed to use it",
@@ -1555,12 +1555,12 @@
  ],
  "type": "multi",
  "level": 2,
- "stem": "An architect reviews the commitments made for a bank's customer assistant. The transfer service rejects amounts above €500 without a second approval. In the pilot, the first word appeared within 1.2 seconds at the 95th percentile. Requests are queued and acknowledged when the model is unavailable. Which commitments can the architecture NOT guarantee as they are written? Select TWO.",
+ "stem": "An architect reviews the commitments made for a bank's customer assistant. The transfer service rejects amounts above €500 without a second approval. In a load test at peak volume, the first word appeared within 1.2 seconds at the 95th percentile. Requests are queued and acknowledged when the model is unavailable. Which commitments can the architecture NOT guarantee as they are written? Select TWO.",
  "options": [
   {
    "t": "\"The first word will appear within 3 seconds for at least 95% of the requests\"",
    "ok": false,
-   "why": "L'engagement porte sur un centile et le pilote mesure 1,2 seconde. La marge est confortable."
+   "why": "L'engagement porte sur un centile, et le test à pleine charge mesure 1,2 seconde. La marge est confortable."
   },
   {
    "t": "\"Requests received during a model outage will be acknowledged and processed later\"",
@@ -1820,7 +1820,7 @@
  "stem": "An energy supplier wrapped its meter, billing and outage systems as three agents. The customer assistant reaches them through an agent-to-agent protocol. A question such as \"what is my last reading?\" takes 11 seconds. The trace shows two model calls in the assistant, two in the meter agent, and a 90 ms database read. The three agents only look up data, and the same team maintains everything. What should change?",
  "options": [
   {
-   "t": "Expose the three systems as plain tools, since looking up data needs no second model",
+   "t": "Expose the three systems as plain tools that the customer assistant calls directly",
    "ok": true,
    "why": "Ces agents ne jugent rien, ils lisent. En outils, la question garde deux appels au modèle au lieu de quatre."
   },
@@ -1914,7 +1914,7 @@
  ],
  "type": "multi",
  "level": 3,
- "stem": "A bank uses a judge model to compare the answers of two prompts. The new prompt wins 64% of comparisons. Its answers are twice as long on average, and they were always shown to the judge in second place. Advisors who tried both prompts saw no difference. Before trusting the result, the team wants to know whether position or length explains it. Which checks separate these effects from real quality? Select TWO.",
+ "stem": "A bank uses a judge model to compare the answers of two prompts. The new prompt wins 64% of 200 comparisons. Its answers are twice as long on average, and they were always shown to the judge in second place. Advisors who tried both prompts saw no difference. Before trusting the result, the team wants to know whether position or length explains it. Which checks separate these effects from real quality? Select TWO.",
  "options": [
   {
    "t": "Compare 2,000 pairs instead of 200, in order to narrow the confidence interval",
@@ -2251,12 +2251,12 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A bank's advisors wait too long for the first words of an assistant's answers: 8.1 seconds at the 95th percentile, for a target of 3. Responses are already streamed. A typical trace shows 0.3 s of retrieval, 0.5 s to read a prompt that is 95% cached, 6.8 s of thinking, then the text. On the eval set, a lower effort level scores 92%, against 94% today. The agreed floor is 90%. What is the best change?",
+ "stem": "A bank's advisors wait too long for the first words of an assistant's answers: 8.1 seconds at the 95th percentile, for a target of 3. Responses are already streamed. A typical trace shows 0.3 s of retrieval, 0.5 s to read a prompt that is 95% cached, 6.8 s of thinking, then the text. On the eval set, a lower effort level scores 92%, with 1.4 s of thinking, against 94% today. The agreed floor is 90%. What is the best change?",
  "options": [
   {
-   "t": "Lower the effort level for this use case, and confirm the score on the eval set",
+   "t": "Lower the effort level for this use case, and track its score on the eval set",
    "ok": true,
-   "why": "Le thinking occupe 6,8 des 8,1 secondes. Un effort plus bas agit sur ce poste et garde la qualité au-dessus du plancher."
+   "why": "Le thinking occupe 6,8 des 8,1 secondes. Ramené à 1,4 seconde, il laisse arriver les premiers mots en 2,2 secondes environ, avec une qualité au-dessus du plancher."
   },
   {
    "t": "Display the retrieved passages at once, and leave the model settings as they are",

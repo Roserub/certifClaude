@@ -1,0 +1,1436 @@
+{
+ "titre": "La valise qui voulait tout garder",
+ "decor": "gare",
+ "embleme": [
+  "outils",
+  {
+   "teinte": "wood"
+  }
+ ],
+ "acteurs": {
+  "casier": [
+   "etagere",
+   628,
+   null,
+   {
+    "v": 0,
+    "s": 1.4,
+    "o": 0
+   }
+  ],
+  "nom": [
+   "etiquette",
+   628,
+   206,
+   {
+    "texte": "/memories",
+    "teinte": "lamp",
+    "s": 1.2,
+    "o": 0
+   }
+  ],
+  "billet": [
+   "etiquette",
+   400,
+   150,
+   {
+    "texte": "QUAI 3",
+    "teinte": "lamp",
+    "s": 1.25,
+    "o": 0
+   }
+  ],
+  "vieux": [
+   "pile",
+   400,
+   264,
+   {
+    "n": 1,
+    "s": 1.7,
+    "o": 0
+   }
+  ],
+  "recent": [
+   "pile",
+   400,
+   305,
+   {
+    "n": 2,
+    "s": 1.7,
+    "o": 0
+   }
+  ],
+  "resume": [
+   "dossier",
+   400,
+   330,
+   {
+    "texte": "résumé",
+    "teinte": "green",
+    "s": 2.2,
+    "o": 0
+   }
+  ],
+  "valise": [
+   "outils",
+   400,
+   null,
+   {
+    "teinte": "wood",
+    "s": 2.3
+   }
+  ],
+  "aimant": [
+   "aimant",
+   400,
+   -20,
+   {
+    "s": 1.9,
+    "o": 0
+   }
+  ],
+  "presse": [
+   "tampon",
+   400,
+   -20,
+   {
+    "s": 3,
+    "o": 0
+   }
+  ],
+  "robot": [
+   "code",
+   668,
+   null,
+   {
+    "s": 1.6
+   }
+  ],
+  "horloge": [
+   "horloge",
+   400,
+   235,
+   {
+    "v": 0,
+    "s": 1.9,
+    "o": 0
+   }
+  ],
+  "tour": [
+   "compteur",
+   668,
+   140,
+   {
+    "v": 1,
+    "avant": "tour ",
+    "texte": "tout est renvoyé",
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   165,
+   null,
+   {
+    "lueur": 0.6,
+    "humeur": "content",
+    "s": 1.65
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "La valise, c'est la <b>fenêtre de contexte</b>. À chaque tour, les outils y jettent leurs résultats, et Claude retrimballe le tout.",
+   "jeu": [
+    [
+     "billet",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 200
+     }
+    ],
+    [
+     "billet",
+     {
+      "y": 300,
+      "x": 338,
+      "r": -8
+     },
+     {
+      "a": 600,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "recent",
+     {
+      "o": 1
+     },
+     {
+      "a": 1900,
+      "d": 200
+     }
+    ],
+    [
+     "tour",
+     {
+      "o": 1
+     },
+     {
+      "a": 1300,
+      "d": 300
+     }
+    ],
+    {
+     "de": "robot",
+     "vers": "recent",
+     "objet": "feuille",
+     "n": 14,
+     "a": 1400,
+     "d": 700,
+     "pas": 240,
+     "arc": 120,
+     "s": 0.95
+    },
+    [
+     "vieux",
+     {
+      "o": 1
+     },
+     {
+      "a": 2300,
+      "d": 100
+     }
+    ],
+    [
+     "vieux",
+     {
+      "n": 9
+     },
+     {
+      "a": 2300,
+      "d": 2900,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "tour",
+     {
+      "v": 20
+     },
+     {
+      "a": 1700,
+      "d": 3500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "lueur": 0.4
+     },
+     {
+      "a": 3600,
+      "d": 300
+     }
+    ],
+    [
+     "valise",
+     {
+      "s": 2.38
+     },
+     {
+      "a": 3000,
+      "d": 150
+     }
+    ],
+    [
+     "valise",
+     {
+      "s": 2.3
+     },
+     {
+      "a": 3150,
+      "d": 150
+     }
+    ],
+    [
+     "valise",
+     {
+      "s": 2.38
+     },
+     {
+      "a": 4000,
+      "d": 150
+     }
+    ],
+    [
+     "valise",
+     {
+      "s": 2.3
+     },
+     {
+      "a": 4150,
+      "d": 150
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Bien avant la limite, la consigne du début se noie sous les vieux papiers : c'est le <b>context rot</b>. Claude redemande ce qu'il a déjà.",
+   "jeu": [
+    [
+     "clo",
+     {
+      "humeur": "pense",
+      "lueur": 0.1,
+      "r": -5
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "C'est quel quai, déjà ?"
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": "Encore ?!",
+      "r": 5,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 1500,
+      "d": 200
+     }
+    ],
+    {
+     "de": "robot",
+     "vers": "vieux",
+     "objet": "feuille",
+     "n": 4,
+     "a": 1800,
+     "d": 700,
+     "pas": 200,
+     "arc": 60,
+     "s": 0.95
+    },
+    [
+     "vieux",
+     {
+      "n": 10
+     },
+     {
+      "a": 2300,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 296,
+      "y": 262,
+      "z": 1.35
+     },
+     {
+      "a": 2900,
+      "d": 1100
+     }
+    ],
+    [
+     "billet",
+     {
+      "r": -14
+     },
+     {
+      "a": 4200,
+      "d": 150
+     }
+    ],
+    [
+     "billet",
+     {
+      "r": -4
+     },
+     {
+      "a": 4350,
+      "d": 150
+     }
+    ],
+    [
+     "billet",
+     {
+      "r": -12
+     },
+     {
+      "a": 4500,
+      "d": 150
+     }
+    ],
+    [
+     "billet",
+     {
+      "r": -8
+     },
+     {
+      "a": 4650,
+      "d": 150
+     }
+    ]
+   ]
+  },
+  {
+   "t": "<b>Effacer</b> : le context editing retire les vieux résultats d'outils, par gros lot. La consigne et les réponses restent mot pour mot.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "tour",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "robot",
+     {
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "aimant",
+     {
+      "o": 1
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "aimant",
+     {
+      "y": 86
+     },
+     {
+      "a": 700,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "vieux",
+     {
+      "y": 258
+     },
+     {
+      "a": 1450,
+      "d": 150
+     }
+    ],
+    [
+     "vieux",
+     {
+      "y": -30,
+      "r": 4
+     },
+     {
+      "a": 2000,
+      "d": 1100
+     }
+    ],
+    [
+     "aimant",
+     {
+      "y": -202,
+      "r": 4
+     },
+     {
+      "a": 2000,
+      "d": 1100
+     }
+    ],
+    [
+     "vieux",
+     {
+      "o": 0
+     },
+     {
+      "a": 3150,
+      "d": 0
+     }
+    ],
+    [
+     "aimant",
+     {
+      "o": 0
+     },
+     {
+      "a": 3150,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "billet",
+     {
+      "x": 345,
+      "y": 268,
+      "r": -5,
+      "s": 1.45
+     },
+     {
+      "a": 3000,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1,
+      "r": 0
+     },
+     {
+      "a": 3300,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Ah oui, quai 3 !"
+     },
+     {
+      "a": 3600,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "<b>Résumer</b> : la compaction remplace les vieux tours par un résumé. La place revient, mais un détail absent du résumé est perdu.",
+   "jeu": [
+    [
+     "robot",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "vieux",
+     {
+      "y": 264,
+      "r": 0,
+      "n": 1
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "vieux",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 100
+     }
+    ],
+    {
+     "de": "robot",
+     "vers": "vieux",
+     "objet": "feuille",
+     "n": 8,
+     "a": 100,
+     "d": 500,
+     "pas": 150,
+     "arc": 100,
+     "s": 0.95
+    },
+    [
+     "vieux",
+     {
+      "n": 9
+     },
+     {
+      "a": 400,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "presse",
+     {
+      "o": 1
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "presse",
+     {
+      "y": 92
+     },
+     {
+      "a": 2000,
+      "d": 300,
+      "e": "net"
+     }
+    ],
+    [
+     "presse",
+     {
+      "y": 296
+     },
+     {
+      "a": 2300,
+      "d": 450,
+      "e": "net"
+     }
+    ],
+    [
+     "vieux",
+     {
+      "n": 1
+     },
+     {
+      "a": 2300,
+      "d": 350
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 236,
+      "z": 1.06
+     },
+     {
+      "a": 2750,
+      "d": 80
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 214
+     },
+     {
+      "a": 2830,
+      "d": 90
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 2920,
+      "d": 150
+     }
+    ],
+    [
+     "vieux",
+     {
+      "o": 0
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "recent",
+     {
+      "o": 0
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "resume",
+     {
+      "s": 1.1
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "resume",
+     {
+      "o": 1
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "presse",
+     {
+      "y": -20
+     },
+     {
+      "a": 3300,
+      "d": 600
+     }
+    ],
+    [
+     "resume",
+     {
+      "y": 286,
+      "s": 2.2
+     },
+     {
+      "a": 3350,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    {
+     "de": [
+      420,
+      250
+     ],
+     "vers": [
+      790,
+      60
+     ],
+     "objet": "feuille",
+     "n": 1,
+     "a": 3400,
+     "d": 2000,
+     "arc": 60,
+     "s": 1.1
+    },
+    [
+     "clo",
+     {
+      "humeur": "surpris",
+      "lueur": 0.5
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Et mon numéro de siège ?"
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Fin de session, la valise disparaît. Ce qui doit survivre va au casier : la <b>memory tool</b> garde des notes, relues à la session suivante.",
+   "jeu": [
+    [
+     "presse",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 900
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "casier",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "nom",
+     {
+      "o": 1
+     },
+     {
+      "a": 600,
+      "d": 300
+     }
+    ],
+    [
+     "billet",
+     {
+      "x": 560,
+      "y": 300,
+      "r": 0,
+      "s": 0.7
+     },
+     {
+      "a": 1100,
+      "d": 800,
+      "arc": 110
+     }
+    ],
+    [
+     "billet",
+     {
+      "o": 0
+     },
+     {
+      "a": 1850,
+      "d": 100
+     }
+    ],
+    [
+     "casier",
+     {
+      "v": 0.13
+     },
+     {
+      "a": 1800,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "valise",
+     {
+      "y": 560,
+      "r": 25
+     },
+     {
+      "a": 2500,
+      "d": 600
+     }
+    ],
+    [
+     "resume",
+     {
+      "y": 500,
+      "r": 25
+     },
+     {
+      "a": 2500,
+      "d": 600
+     }
+    ],
+    [
+     "valise",
+     {
+      "o": 0
+     },
+     {
+      "a": 3150,
+      "d": 0
+     }
+    ],
+    [
+     "resume",
+     {
+      "o": 0
+     },
+     {
+      "a": 3150,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "dort",
+      "lueur": 0
+     },
+     {
+      "a": 2700,
+      "d": 300
+     }
+    ],
+    [
+     "horloge",
+     {
+      "o": 1
+     },
+     {
+      "a": 2800,
+      "d": 300
+     }
+    ],
+    [
+     "horloge",
+     {
+      "v": 3
+     },
+     {
+      "a": 3000,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "horloge",
+     {
+      "o": 0
+     },
+     {
+      "a": 4600,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 4700,
+      "d": 300
+     }
+    ],
+    [
+     "billet",
+     {
+      "o": 1
+     },
+     {
+      "a": 4800,
+      "d": 100
+     }
+    ],
+    [
+     "billet",
+     {
+      "x": 362,
+      "y": 310,
+      "s": 1.6
+     },
+     {
+      "a": 4800,
+      "d": 700,
+      "arc": 90
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 200,
+      "dit": "Je reprends : quai 3."
+     },
+     {
+      "a": 5300,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Et le premier geste, le moins cher : <b>réduire à la source</b>. Demande l'horaire utile, pas l'annuaire de toutes les gares.",
+   "jeu": [
+    [
+     "casier",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "nom",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "valise",
+     {
+      "x": 360,
+      "y": -40,
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "valise",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "valise",
+     {
+      "y": 390
+     },
+     {
+      "a": 300,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "billet",
+     {
+      "o": 0
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 150
+     },
+     {
+      "a": 300,
+      "d": 400
+     }
+    ],
+    [
+     "vieux",
+     {
+      "x": 740,
+      "y": 390,
+      "n": 15,
+      "s": 1.6,
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "vieux",
+     {
+      "x": 760,
+      "o": 1
+     },
+     {
+      "a": 600,
+      "d": 100
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 880
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 690
+     },
+     {
+      "a": 700,
+      "d": 900
+     }
+    ],
+    [
+     "vieux",
+     {
+      "x": 555
+     },
+     {
+      "a": 700,
+      "d": 900
+     }
+    ],
+    [
+     "vieux",
+     {
+      "r": -4
+     },
+     {
+      "a": 1600,
+      "d": 300
+     }
+    ],
+    [
+     "vieux",
+     {
+      "r": 4
+     },
+     {
+      "a": 1900,
+      "d": 300
+     }
+    ],
+    [
+     "vieux",
+     {
+      "r": -3
+     },
+     {
+      "a": 2200,
+      "d": 300
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": "J'ai TOUS les horaires !"
+     },
+     {
+      "a": 1700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Juste le mien, merci."
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ],
+    {
+     "de": [
+      555,
+      250
+     ],
+     "vers": [
+      360,
+      300
+     ],
+     "objet": "feuille",
+     "n": 1,
+     "a": 3500,
+     "d": 800,
+     "arc": 50,
+     "s": 1.2
+    },
+    [
+     "resume",
+     {
+      "texte": "9 h 12",
+      "teinte": "lamp",
+      "x": 360,
+      "y": 320,
+      "r": 0,
+      "s": 1.2
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "resume",
+     {
+      "o": 1
+     },
+     {
+      "a": 4100,
+      "d": 100
+     }
+    ],
+    [
+     "resume",
+     {
+      "y": 286,
+      "s": 2.3
+     },
+     {
+      "a": 4100,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": null,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ],
+    [
+     "vieux",
+     {
+      "r": 78,
+      "y": 384
+     },
+     {
+      "a": 4300,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "robot",
+     {
+      "r": 14,
+      "y": 396
+     },
+     {
+      "a": 4600,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "rire"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "outils",
+    {
+     "teinte": "wood"
+    }
+   ],
+   "devant": "Qu'est-ce qui prend de la place dans la fenêtre ?"
+  },
+  {
+   "dessin": [
+    "pile",
+    {
+     "n": 5
+    }
+   ],
+   "devant": "Il reste de la place : faut-il l'occuper ?"
+  },
+  {
+   "dessin": [
+    "courbe",
+    {
+     "valeurs": [
+      0.02,
+      0.08,
+      0.22,
+      0.5,
+      0.95
+     ],
+     "teinte": "red"
+    }
+   ],
+   "devant": "Deux fois plus de tours, combien de tokens en plus ?"
+  },
+  {
+   "dessin": [
+    "aimant",
+    {}
+   ],
+   "devant": "Quatre gestes pour l'alléger : dans quel ordre ?"
+  },
+  {
+   "dessin": [
+    "cadenas",
+    {}
+   ],
+   "devant": "A-t-on le droit de retoucher l'historique ?"
+  }
+ ],
+ "portes": {
+  "ce-qui-remplit-la-fenetre": {
+   "dessin": [
+    "outils",
+    {
+     "teinte": "wood"
+    }
+   ],
+   "accroche": "117 000 tokens que personne n'a écrits"
+  },
+  "le-budget-tokens-fois-volume": {
+   "dessin": [
+    "courbe",
+    {
+     "valeurs": [
+      0.02,
+      0.08,
+      0.22,
+      0.5,
+      0.95
+     ],
+     "teinte": "red"
+    }
+   ],
+   "accroche": "127 000 tokens à l'arrivée, 2,7 millions envoyés"
+  },
+  "reduire-a-la-source": {
+   "dessin": "filtre",
+   "accroche": "Le token le moins cher n'entre jamais"
+  },
+  "effacer-ou-resumer-ce-qui-reste-dans-la-fenetre": {
+   "dessin": "balance",
+   "accroche": "L'un garde les mots, l'autre gagne la place"
+  },
+  "effacer-context-editing": {
+   "dessin": "aimant",
+   "accroche": "Souvent et par miettes : la pire façon de faire"
+  },
+  "resumer-compaction": {
+   "dessin": [
+    "dossier",
+    {
+     "texte": "résumé",
+     "teinte": "green"
+    }
+   ],
+   "accroche": "Le résumé était là, et le code le jetait"
+  },
+  "se-souvenir-memory-tool": {
+   "dessin": [
+    "etagere",
+    {
+     "v": 0.6
+    }
+   ],
+   "accroche": "Claude demande, ton code ouvre le casier"
+  },
+  "isoler-sous-agents": {
+   "dessin": [
+    "claude",
+    {
+     "teinte": "vert",
+     "humeur": "pense"
+    }
+   ],
+   "accroche": "90 000 tokens lus, 300 rapportés"
+  },
+  "changer-une-consigne-sans-casser-l-historique": {
+   "dessin": "cadenas",
+   "accroche": "Toucher au tour 10, abîmer les trente suivants"
+  },
+  "quel-mecanisme-pour-quel-probleme": {
+   "dessin": "boussole",
+   "accroche": "Huit problèmes, et chacun son geste"
+  }
+ },
+ "indices": {
+  "contexte-01": "reduire-a-la-source",
+  "contexte-02": "effacer-context-editing",
+  "contexte-03": "resumer-compaction",
+  "contexte-04": "resumer-compaction",
+  "contexte-05": "changer-une-consigne-sans-casser-l-historique",
+  "contexte-06": "se-souvenir-memory-tool",
+  "contexte-07": "se-souvenir-memory-tool",
+  "contexte-08": "ce-qui-remplit-la-fenetre",
+  "contexte-09": "effacer-context-editing",
+  "contexte-10": "resumer-compaction",
+  "contexte-11": "quel-mecanisme-pour-quel-probleme"
+ },
+ "moqueries": [
+  "Context rot. C'était pourtant dans la valise.",
+  "Ton résumé a perdu le détail qui comptait.",
+  "Encore un papier inutile dans la valise.",
+  "Tu as raté le train. Il était écrit : quai 3.",
+  "Rien au casier. Il fallait prendre des notes.",
+  "Réponse effacée. Par gros lot, au moins.",
+  "append-only : celle-là, elle reste dans l'historique."
+ ],
+ "bravos": [
+  "Bon quai, bonne valise.",
+  "À ranger au casier, celle-là.",
+  "Léger, et tu te souviens de tout."
+ ]
+}

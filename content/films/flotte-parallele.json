@@ -1,0 +1,1581 @@
+{
+ "titre": "Trois étages, trois équipes, un seul bouton",
+ "decor": "collines",
+ "embleme": [
+  "branche",
+  {
+   "v": 1
+  }
+ ],
+ "acteurs": {
+  "za": [
+   "zone",
+   140,
+   null,
+   {
+    "l": 236,
+    "h": 360,
+    "texte": "worktree A",
+    "o": 0
+   }
+  ],
+  "zb": [
+   "zone",
+   600,
+   null,
+   {
+    "l": 210,
+    "h": 330,
+    "texte": "la tour",
+    "o": 1
+   }
+  ],
+  "zc": [
+   "zone",
+   660,
+   null,
+   {
+    "l": 236,
+    "h": 360,
+    "texte": "worktree C",
+    "o": 0
+   }
+  ],
+  "main": [
+   "drapeau",
+   560,
+   174,
+   {
+    "texte": "main",
+    "teinte": "green",
+    "s": 0.95,
+    "o": 0
+   }
+  ],
+  "ma": [
+   "mur",
+   140,
+   null,
+   {
+    "teinte": "pink",
+    "s": 0.01,
+    "o": 0
+   }
+  ],
+  "mb": [
+   "mur",
+   600,
+   null,
+   {
+    "teinte": "sky",
+    "s": 0.15,
+    "o": 1
+   }
+  ],
+  "mc": [
+   "mur",
+   660,
+   null,
+   {
+    "teinte": "ochre",
+    "s": 0.01,
+    "o": 0
+   }
+  ],
+  "contrat": [
+   "panneau",
+   400,
+   -20,
+   {
+    "texte": "1 ÉTAGE = 3 MÈTRES",
+    "teinte": "lamp",
+    "s": 1.5,
+    "o": 0
+   }
+  ],
+  "bouton": [
+   "alarme",
+   525,
+   null,
+   {
+    "actif": false,
+    "s": 1.5,
+    "o": 0
+   }
+  ],
+  "a": [
+   "claude",
+   -100,
+   null,
+   {
+    "teinte": "rose",
+    "chapeau": "casque",
+    "humeur": "content",
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "b": [
+   "claude",
+   340,
+   null,
+   {
+    "chapeau": "casque",
+    "humeur": "ok",
+    "s": 1.5,
+    "lueur": 0.3
+   }
+  ],
+  "c": [
+   "claude",
+   900,
+   null,
+   {
+    "teinte": "orange",
+    "chapeau": "casque",
+    "humeur": "content",
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "chef": [
+   "humain",
+   110,
+   null,
+   {
+    "teinte": "violet",
+    "peau": 1,
+    "chapeau": "casque",
+    "humeur": "content",
+    "s": 1.5
+   }
+  ],
+  "pile": [
+   "pile",
+   440,
+   null,
+   {
+    "n": 1,
+    "s": 1.7,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Une tour à livrer. Seul, Claude y passerait la journée. Si le travail est <b>découpable, vérifiable et fusionnable</b>, une flotte peut aider.",
+   "jeu": [
+    [
+     "chef",
+     {
+      "dit": "Une tour, vite !"
+     },
+     {
+      "a": 150,
+      "d": 0
+     }
+    ],
+    {
+     "de": [
+      385,
+      300
+     ],
+     "vers": [
+      600,
+      370
+     ],
+     "objet": "mur",
+     "teinte": "sky",
+     "s": 0.22,
+     "n": 7,
+     "a": 700,
+     "d": 550,
+     "pas": 330,
+     "arc": 70
+    },
+    [
+     "mb",
+     {
+      "s": 0.7
+     },
+     {
+      "a": 1100,
+      "d": 2100,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 365
+     },
+     {
+      "a": 700,
+      "d": 300,
+      "arc": 25
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 340
+     },
+     {
+      "a": 1500,
+      "d": 300,
+      "arc": 25
+     }
+    ],
+    [
+     "b",
+     {
+      "humeur": "inquiet",
+      "pense": "Fini pour Noël prochain."
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "chef",
+     {
+      "dit": null
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "b",
+     {
+      "humeur": "content",
+      "lueur": 1,
+      "pense": null,
+      "dit": "J'appelle du renfort."
+     },
+     {
+      "a": 3500,
+      "d": 400
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Chacun reçoit un étage et son <b>worktree</b> : ses fichiers, sa branche. Personne n'écrase le travail du voisin, et les trois avancent ensemble.",
+   "jeu": [
+    [
+     "chef",
+     {
+      "x": -120
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "zb",
+     {
+      "x": 400,
+      "l": 236,
+      "h": 360,
+      "texte": "worktree B"
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "mb",
+     {
+      "x": 400,
+      "s": 0.3
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 400,
+      "y": 363,
+      "s": 1.15
+     },
+     {
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "za",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "zc",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "a",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 0
+     }
+    ],
+    [
+     "c",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "a",
+     {
+      "x": 140
+     },
+     {
+      "a": 400,
+      "d": 800,
+      "arc": 130
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 660
+     },
+     {
+      "a": 500,
+      "d": 800,
+      "arc": 130
+     }
+    ],
+    [
+     "ma",
+     {
+      "o": 1
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "mc",
+     {
+      "o": 1
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    [
+     "ma",
+     {
+      "s": 0.62
+     },
+     {
+      "a": 1200,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "a",
+     {
+      "y": 334
+     },
+     {
+      "a": 1200,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "mb",
+     {
+      "s": 1.05
+     },
+     {
+      "a": 1000,
+      "d": 1700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "b",
+     {
+      "y": 296
+     },
+     {
+      "a": 1000,
+      "d": 1700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "mc",
+     {
+      "s": 0.8
+     },
+     {
+      "a": 1300,
+      "d": 1600,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c",
+     {
+      "y": 318
+     },
+     {
+      "a": 1300,
+      "d": 1600,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "a",
+     {
+      "dit": "Testé !"
+     },
+     {
+      "a": 2900,
+      "d": 0
+     }
+    ],
+    [
+     "b",
+     {
+      "dit": "Testé !"
+     },
+     {
+      "a": 3150,
+      "d": 0
+     }
+    ],
+    [
+     "c",
+     {
+      "dit": "Testé !"
+     },
+     {
+      "a": 3400,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On assemble, et tout s'écroule. Trois branches <b>vertes séparément, rouges ensemble</b> : chacun avait deviné les mesures, et git n'a rien vu.",
+   "jeu": [
+    [
+     "za",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "zb",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "zc",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "chef",
+     {
+      "x": 900
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "chef",
+     {
+      "x": 733
+     },
+     {
+      "a": 1600,
+      "d": 600
+     }
+    ],
+    [
+     "bouton",
+     {
+      "o": 1
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "a",
+     {
+      "x": 90,
+      "y": 390,
+      "s": 1.3
+     },
+     {
+      "d": 600,
+      "arc": 30
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 525,
+      "y": 312,
+      "s": 1.2
+     },
+     {
+      "a": 100,
+      "d": 600,
+      "arc": 90
+     }
+    ],
+    [
+     "bouton",
+     {
+      "s": 1.15
+     },
+     {
+      "a": 640,
+      "d": 120
+     }
+    ],
+    [
+     "b",
+     {
+      "y": 330
+     },
+     {
+      "a": 700,
+      "d": 80
+     }
+    ],
+    [
+     "bouton",
+     {
+      "s": 1.5
+     },
+     {
+      "a": 900,
+      "d": 200
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 608,
+      "y": 390,
+      "s": 1.1
+     },
+     {
+      "a": 1400,
+      "d": 500,
+      "arc": 70
+     }
+    ],
+    [
+     "ma",
+     {
+      "x": 300
+     },
+     {
+      "a": 800,
+      "d": 450,
+      "arc": 50
+     }
+    ],
+    [
+     "mb",
+     {
+      "x": 300,
+      "y": 334
+     },
+     {
+      "a": 1050,
+      "d": 550,
+      "arc": 130
+     }
+    ],
+    [
+     "mc",
+     {
+      "x": 300,
+      "y": 240
+     },
+     {
+      "a": 1350,
+      "d": 600,
+      "arc": 130
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 300,
+      "y": 168,
+      "s": 1.05
+     },
+     {
+      "a": 1300,
+      "d": 600,
+      "arc": 110
+     }
+    ],
+    [
+     "mb",
+     {
+      "r": 5
+     },
+     {
+      "a": 2050,
+      "d": 300
+     }
+    ],
+    [
+     "mc",
+     {
+      "r": -7
+     },
+     {
+      "a": 2050,
+      "d": 300
+     }
+    ],
+    [
+     "c",
+     {
+      "r": -9,
+      "humeur": "surpris"
+     },
+     {
+      "a": 2050,
+      "d": 300
+     }
+    ],
+    [
+     "mb",
+     {
+      "x": 348,
+      "y": 327,
+      "r": 90
+     },
+     {
+      "a": 2450,
+      "d": 450,
+      "e": "net"
+     }
+    ],
+    [
+     "b",
+     {
+      "humeur": "surpris",
+      "lueur": 0.1
+     },
+     {
+      "a": 2550,
+      "d": 350,
+      "arc": 30
+     }
+    ],
+    [
+     "mc",
+     {
+      "x": 242,
+      "y": 342,
+      "r": -90
+     },
+     {
+      "a": 2450,
+      "d": 500,
+      "arc": 40
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 300,
+      "y": 212,
+      "r": 180
+     },
+     {
+      "a": 2450,
+      "d": 550,
+      "arc": 70
+     }
+    ],
+    [
+     "bouton",
+     {
+      "actif": true
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "chef",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "a",
+     {
+      "humeur": "inquiet",
+      "lueur": 0.1
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "a",
+     {
+      "dit": "Moi, j'ai compté en pieds."
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On reprend dans l'ordre. Le <b>contrat</b> partagé est écrit et fusionné <b>avant</b> le départ : tout le monde bâtit sur les mêmes mesures.",
+   "jeu": [
+    [
+     "ma",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "mb",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "mc",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "bouton",
+     {
+      "o": 0,
+      "actif": false
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "chef",
+     {
+      "x": 920
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "contrat",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "contrat",
+     {
+      "y": 390
+     },
+     {
+      "a": 300,
+      "d": 900,
+      "e": "ressort"
+     }
+    ],
+    [
+     "a",
+     {
+      "x": 95,
+      "humeur": "surpris"
+     },
+     {
+      "a": 300,
+      "d": 400
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 705,
+      "y": 390,
+      "r": 360,
+      "s": 1.3,
+      "humeur": "surpris"
+     },
+     {
+      "a": 200,
+      "d": 800,
+      "arc": 60
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 400,
+      "y": 254,
+      "s": 1.25,
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 800,
+      "d": 650,
+      "arc": 170
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 240,
+      "z": 1.32
+     },
+     {
+      "a": 1200,
+      "d": 600
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 2300,
+      "d": 600
+     }
+    ],
+    {
+     "de": [
+      400,
+      290
+     ],
+     "vers": "a",
+     "objet": "feuille",
+     "teinte": "lamp",
+     "n": 1,
+     "a": 2500,
+     "d": 800,
+     "arc": 60,
+     "s": 0.7
+    },
+    {
+     "de": [
+      400,
+      290
+     ],
+     "vers": "c",
+     "objet": "feuille",
+     "teinte": "lamp",
+     "n": 1,
+     "a": 2500,
+     "d": 800,
+     "arc": 60,
+     "s": 0.7
+    },
+    [
+     "a",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 3200,
+      "d": 300
+     }
+    ],
+    [
+     "c",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 3200,
+      "d": 300
+     }
+    ],
+    [
+     "a",
+     {
+      "dit": "Ah, des mètres."
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Les étages entrent <b>un par un</b> dans la <b>file de merge</b>. À chaque arrivée, c'est la tour entière qu'on teste, pas l'étage tout seul.",
+   "jeu": [
+    [
+     "contrat",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "c",
+     {
+      "r": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "ma",
+     {
+      "x": 360,
+      "y": 390,
+      "s": 0.85,
+      "r": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "mb",
+     {
+      "x": 225,
+      "y": 390,
+      "s": 0.85,
+      "r": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "mc",
+     {
+      "x": 90,
+      "y": 390,
+      "s": 0.85,
+      "r": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "a",
+     {
+      "x": 360,
+      "y": 313,
+      "s": 1.1
+     },
+     {
+      "d": 600,
+      "arc": 90
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 225,
+      "y": 313,
+      "s": 1.1
+     },
+     {
+      "d": 600,
+      "arc": 60
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 90,
+      "y": 313,
+      "s": 1.1
+     },
+     {
+      "d": 600,
+      "arc": 90
+     }
+    ],
+    [
+     "ma",
+     {
+      "o": 1
+     },
+     {
+      "a": 250,
+      "d": 300
+     }
+    ],
+    [
+     "mb",
+     {
+      "o": 1
+     },
+     {
+      "a": 250,
+      "d": 300
+     }
+    ],
+    [
+     "mc",
+     {
+      "o": 1
+     },
+     {
+      "a": 250,
+      "d": 300
+     }
+    ],
+    [
+     "chef",
+     {
+      "x": 715,
+      "humeur": "content"
+     },
+     {
+      "a": 100,
+      "d": 600
+     }
+    ],
+    [
+     "ma",
+     {
+      "x": 560
+     },
+     {
+      "a": 900,
+      "d": 600,
+      "arc": 90
+     }
+    ],
+    [
+     "a",
+     {
+      "y": 390
+     },
+     {
+      "a": 950,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    {
+     "de": [
+      640,
+      330
+     ],
+     "vers": [
+      640,
+      250
+     ],
+     "objet": "ok",
+     "n": 1,
+     "a": 1400,
+     "d": 800,
+     "arc": 0,
+     "s": 1.1
+    },
+    [
+     "mb",
+     {
+      "x": 560,
+      "y": 313.5
+     },
+     {
+      "a": 1800,
+      "d": 700,
+      "arc": 100
+     }
+    ],
+    [
+     "b",
+     {
+      "y": 390
+     },
+     {
+      "a": 1850,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    {
+     "de": [
+      640,
+      280
+     ],
+     "vers": [
+      640,
+      200
+     ],
+     "objet": "ok",
+     "n": 1,
+     "a": 2400,
+     "d": 800,
+     "arc": 0,
+     "s": 1.1
+    },
+    [
+     "mc",
+     {
+      "x": 560,
+      "y": 237
+     },
+     {
+      "a": 2800,
+      "d": 800,
+      "arc": 100
+     }
+    ],
+    [
+     "c",
+     {
+      "y": 390
+     },
+     {
+      "a": 2850,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    {
+     "de": [
+      640,
+      210
+     ],
+     "vers": [
+      640,
+      130
+     ],
+     "objet": "ok",
+     "n": 1,
+     "a": 3500,
+     "d": 800,
+     "arc": 0,
+     "s": 1.1
+    },
+    [
+     "main",
+     {
+      "y": 160.5
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "main",
+     {
+      "o": 1
+     },
+     {
+      "a": 3700,
+      "d": 300
+     }
+    ],
+    [
+     "chef",
+     {
+      "dit": "Ça tient !"
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Doubler la flotte ? La cadence vient de l'<b>étape la plus lente</b>, presque toujours la CI ou la revue. Au-delà, tu fabriques une file d'attente.",
+   "jeu": [
+    [
+     "ma",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "mb",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "mc",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "main",
+     {
+      "o": 0
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "chef",
+     {
+      "x": 650,
+      "s": 1.6
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "a",
+     {
+      "x": 290
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "b",
+     {
+      "x": 180,
+      "s": 1.35
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "c",
+     {
+      "x": 70
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "b",
+     {
+      "dit": "On double l'équipe !"
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    {
+     "de": [
+      -40,
+      60
+     ],
+     "vers": [
+      440,
+      130
+     ],
+     "objet": "claude",
+     "teinte": "vert",
+     "chapeau": "casque",
+     "n": 5,
+     "a": 900,
+     "d": 1100,
+     "pas": 420,
+     "arc": 40,
+     "s": 0.72
+    },
+    {
+     "de": [
+      -40,
+      130
+     ],
+     "vers": [
+      440,
+      170
+     ],
+     "objet": "claude",
+     "teinte": "violet",
+     "chapeau": "casque",
+     "n": 5,
+     "a": 1100,
+     "d": 1100,
+     "pas": 420,
+     "arc": 70,
+     "s": 0.72
+    },
+    [
+     "pile",
+     {
+      "n": 15
+     },
+     {
+      "a": 900,
+      "d": 2700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "chef",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 1800,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "r": 5
+     },
+     {
+      "a": 3500,
+      "d": 300
+     }
+    ],
+    [
+     "pile",
+     {
+      "r": 3
+     },
+     {
+      "a": 3800,
+      "d": 300
+     }
+    ],
+    [
+     "chef",
+     {
+      "dit": "Un à la fois !"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "liste",
+    {
+     "coches": 3
+    }
+   ],
+   "devant": "Quelles trois qualités pour lancer une flotte ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Où couper pour que deux agents ne se gênent pas ?"
+  },
+  {
+   "dessin": "prise",
+   "devant": "Un worktree chacun. Qu'est-ce qui reste commun ?"
+  },
+  {
+   "dessin": [
+    "drapeau",
+    {
+     "texte": "main",
+     "teinte": "green"
+    }
+   ],
+   "devant": "Tout est écrit. Que faut-il encore pour l'intégrer ?"
+  },
+  {
+   "dessin": "sablier",
+   "devant": "Qui fixe le nombre d'agents utiles ?"
+  },
+  {
+   "dessin": "oeil",
+   "devant": "Quelles pannes guetter dans une flotte ?"
+  }
+ ],
+ "portes": {
+  "quand-le-fan-out-vaut-le-coup": {
+   "dessin": [
+    "claude",
+    {
+     "chapeau": "casque"
+    }
+   ],
+   "accroche": "Soixante services à migrer : dix agents, ou un seul ?"
+  },
+  "decouper-par-fichiers-et-par-contrats": {
+   "dessin": "dossier",
+   "accroche": "Un fichier, un seul stylo"
+  },
+  "isoler-avec-des-worktrees": {
+   "dessin": [
+    "porte",
+    {
+     "ouvert": 0.6
+    }
+   ],
+   "accroche": "Chacun sa chambre, mais une seule cuisine"
+  },
+  "choisir-la-bonne-machinerie": {
+   "dessin": "engrenage",
+   "accroche": "Qui tient le plan ? Pas toujours toi"
+  },
+  "integrer-l-ordre-la-file-l-agent-d-integration": {
+   "dessin": "branche",
+   "accroche": "Deux branches vertes peuvent faire du rouge"
+  },
+  "dimensionner-la-flotte": {
+   "dessin": [
+    "graphe",
+    {
+     "valeurs": [
+      0.9,
+      1,
+      0.6,
+      0.8
+     ],
+     "teintes": [
+      "blue",
+      "teal",
+      "red",
+      "purple"
+     ]
+    }
+   ],
+   "accroche": "Douze agents, dont quatre pour rien"
+  },
+  "lire-les-pannes-de-flotte-dans-la-telemetrie": {
+   "dessin": [
+    "alarme",
+    {
+     "actif": true
+    }
+   ],
+   "accroche": "Vingt agents tombent d'un coup : un seul coupable"
+  }
+ },
+ "indices": {
+  "flotte-01": "decouper-par-fichiers-et-par-contrats",
+  "flotte-02": "decouper-par-fichiers-et-par-contrats",
+  "flotte-03": "dimensionner-la-flotte",
+  "flotte-04": "integrer-l-ordre-la-file-l-agent-d-integration",
+  "flotte-05": "lire-les-pannes-de-flotte-dans-la-telemetrie",
+  "flotte-06": "lire-les-pannes-de-flotte-dans-la-telemetrie",
+  "flotte-07": "choisir-la-bonne-machinerie",
+  "flotte-08": "isoler-avec-des-worktrees",
+  "flotte-09": "decouper-par-fichiers-et-par-contrats",
+  "flotte-10": "lire-les-pannes-de-flotte-dans-la-telemetrie",
+  "flotte-11": "choisir-la-bonne-machinerie"
+ },
+ "moqueries": [
+  "Ta réponse est verte toute seule, et rouge avec le reste.",
+  "La file de merge t'a poliment raccompagné à la sortie.",
+  "Celle-là, tu l'as comptée en pieds.",
+  "Conflit entre ta réponse et la réalité. Git refuse de trancher.",
+  "Vingt agents de plus n'auraient pas sauvé cette réponse.",
+  "Réponse ouverte, jamais fusionnée."
+ ],
+ "bravos": [
+  "Fusionnée du premier coup, sans rebase.",
+  "La tour tient. Étage suivant.",
+  "Un seul écrivain, une seule bonne réponse."
+ ]
+}

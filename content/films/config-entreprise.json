@@ -1,0 +1,1484 @@
+{
+ "titre": "Le règlement que personne n'arrache",
+ "decor": "atelier",
+ "embleme": [
+  "batiment",
+  {
+   "h": 140,
+   "teinte": "sky"
+  }
+ ],
+ "acteurs": {
+  "porte": [
+   "porte",
+   700,
+   null,
+   {
+    "s": 1.7,
+    "ouvert": 0,
+    "o": 0
+   }
+  ],
+  "zone": [
+   "zone",
+   500,
+   388,
+   {
+    "l": 230,
+    "h": 292,
+    "texte": "SANDBOX",
+    "teinte": "red",
+    "o": 0
+   }
+  ],
+  "regl": [
+   "panneau",
+   400,
+   -40,
+   {
+    "texte": "BYPASS INTERDIT",
+    "s": 1.6,
+    "teinte": "lamp"
+   }
+  ],
+  "cCons": [
+   "compteur",
+   560,
+   165,
+   {
+    "v": 0,
+    "texte": "console",
+    "unite": " règle",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "cMdm": [
+   "compteur",
+   560,
+   270,
+   {
+    "v": 40,
+    "texte": "MDM",
+    "unite": " règles",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "cFich": [
+   "compteur",
+   560,
+   375,
+   {
+    "v": 12,
+    "texte": "fichier",
+    "unite": " règles",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "liste": [
+   "liste",
+   385,
+   null,
+   {
+    "coches": 2,
+    "s": 2.7,
+    "o": 0
+   }
+  ],
+  "cadenas": [
+   "cadenas",
+   432,
+   60,
+   {
+    "s": 1.8,
+    "ouvert": 1,
+    "o": 0
+   }
+  ],
+  "syndic": [
+   "humain",
+   120,
+   null,
+   {
+    "teinte": "violet",
+    "cheveux": "long",
+    "s": 1.45,
+    "humeur": "content"
+   }
+  ],
+  "clo": [
+   "claude",
+   690,
+   null,
+   {
+    "s": 1.4,
+    "chapeau": "facteur",
+    "lueur": 0.6
+   }
+  ],
+  "dev": [
+   "humain",
+   900,
+   null,
+   {
+    "teinte": "vert",
+    "peau": 1,
+    "s": 1.4
+   }
+  ],
+  "barre": [
+   "barriere",
+   400,
+   null,
+   {
+    "s": 1.5,
+    "o": 0,
+    "ouvert": 0
+   }
+  ],
+  "robot": [
+   "code",
+   -90,
+   null,
+   {
+    "s": 1.5,
+    "ecran": "curl"
+   }
+  ],
+  "secret": [
+   "dossier",
+   -90,
+   250,
+   {
+    "texte": ".env",
+    "teinte": "pink",
+    "s": 1.1,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Dans l'immeuble, le syndic plante son règlement : les <b>managed settings</b>. Chacun décore chez soi, mais ce panneau-là <b>ne s'arrache pas</b>.",
+   "jeu": [
+    [
+     "regl",
+     {
+      "y": 390
+     },
+     {
+      "a": 200,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "syndic",
+     {
+      "x": 130
+     },
+     {
+      "a": 200,
+      "d": 400,
+      "arc": 30
+     }
+    ],
+    [
+     "dev",
+     {
+      "x": 590
+     },
+     {
+      "a": 1200,
+      "d": 800
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 720
+     },
+     {
+      "a": 1200,
+      "d": 600
+     }
+    ],
+    [
+     "dev",
+     {
+      "dit": "Moche. Je l'enlève."
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "dev",
+     {
+      "r": -14,
+      "x": 560
+     },
+     {
+      "a": 2700,
+      "d": 300
+     }
+    ],
+    [
+     "regl",
+     {
+      "r": 3
+     },
+     {
+      "a": 2900,
+      "d": 150
+     }
+    ],
+    [
+     "dev",
+     {
+      "r": 10
+     },
+     {
+      "a": 3050,
+      "d": 250
+     }
+    ],
+    [
+     "regl",
+     {
+      "r": -2
+     },
+     {
+      "a": 3150,
+      "d": 150
+     }
+    ],
+    [
+     "dev",
+     {
+      "r": -18
+     },
+     {
+      "a": 3350,
+      "d": 250
+     }
+    ],
+    [
+     "regl",
+     {
+      "r": 3
+     },
+     {
+      "a": 3500,
+      "d": 150
+     }
+    ],
+    [
+     "dev",
+     {
+      "humeur": "inquiet",
+      "dit": null
+     },
+     {
+      "a": 3200,
+      "d": 0
+     }
+    ],
+    [
+     "dev",
+     {
+      "r": 84,
+      "x": 560,
+      "y": 388
+     },
+     {
+      "a": 3900,
+      "d": 350,
+      "arc": 60
+     }
+    ],
+    [
+     "regl",
+     {
+      "r": 0
+     },
+     {
+      "a": 3900,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "dev",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 3900,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 690,
+      "y": 275
+     },
+     {
+      "a": 3700,
+      "d": 450
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "rire",
+      "lueur": 1
+     },
+     {
+      "a": 4200,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Une <b>liste</b>, elle, s'allonge par le bas : chacun ajoute sa ligne. Pour la fermer, il faut poser un <b>verrou</b> en plus.",
+   "jeu": [
+    [
+     "regl",
+     {
+      "y": -60
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "dev",
+     {
+      "r": 0,
+      "x": 600,
+      "y": 390,
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 718,
+      "y": 390,
+      "s": 1.25,
+      "humeur": "ok",
+      "lueur": 0.6
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "dev",
+     {
+      "dit": "Hop, la mienne !"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 3
+     },
+     {
+      "a": 1400,
+      "d": 100
+     }
+    ],
+    [
+     "dev",
+     {
+      "y": 390
+     },
+     {
+      "a": 1300,
+      "d": 400,
+      "arc": 45
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 4
+     },
+     {
+      "a": 2100,
+      "d": 100
+     }
+    ],
+    [
+     "dev",
+     {
+      "y": 390
+     },
+     {
+      "a": 2000,
+      "d": 400,
+      "arc": 45
+     }
+    ],
+    [
+     "syndic",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "dev",
+     {
+      "dit": null
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "o": 1
+     },
+     {
+      "a": 3000,
+      "d": 100
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "y": 384
+     },
+     {
+      "a": 3000,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 3600,
+      "d": 200
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 2
+     },
+     {
+      "a": 3700,
+      "d": 100
+     }
+    ],
+    [
+     "liste",
+     {
+      "s": 2.55
+     },
+     {
+      "a": 3500,
+      "d": 150
+     }
+    ],
+    [
+     "liste",
+     {
+      "s": 2.7
+     },
+     {
+      "a": 3650,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "syndic",
+     {
+      "humeur": "content",
+      "dit": "Verrouillée."
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ],
+    [
+     "dev",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3900,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Trois canaux livrent le règlement. Par défaut, <b>un seul compte</b> : le plus haut qui livre quelque chose. Une petite clé, et 40 règles s'éteignent.",
+   "jeu": [
+    [
+     "liste",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "dev",
+     {
+      "x": 900
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 330,
+      "s": 1.45,
+      "humeur": "ok",
+      "lueur": 1
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "cCons",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "cMdm",
+     {
+      "o": 1
+     },
+     {
+      "a": 450,
+      "d": 200
+     }
+    ],
+    [
+     "cFich",
+     {
+      "o": 0.35
+     },
+     {
+      "a": 600,
+      "d": 200
+     }
+    ],
+    [
+     "syndic",
+     {
+      "dit": "Une petite clé…"
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    {
+     "de": "syndic",
+     "vers": "cCons",
+     "objet": "cle",
+     "n": 1,
+     "a": 1900,
+     "d": 900,
+     "pas": 150,
+     "arc": 90,
+     "s": 1.2
+    },
+    [
+     "cCons",
+     {
+      "v": 1
+     },
+     {
+      "a": 2750,
+      "d": 150
+     }
+    ],
+    [
+     "cCons",
+     {
+      "s": 1.3
+     },
+     {
+      "a": 2750,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "cMdm",
+     {
+      "v": 0
+     },
+     {
+      "a": 3100,
+      "d": 900,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "cMdm",
+     {
+      "o": 0.35,
+      "r": 4
+     },
+     {
+      "a": 3300,
+      "d": 500
+     }
+    ],
+    {
+     "de": [
+      560,
+      230
+     ],
+     "vers": [
+      480,
+      460
+     ],
+     "objet": "feuille",
+     "n": 5,
+     "a": 3100,
+     "d": 800,
+     "pas": 130,
+     "arc": 40,
+     "s": 0.6
+    },
+    {
+     "de": [
+      560,
+      230
+     ],
+     "vers": [
+      700,
+      460
+     ],
+     "objet": "feuille",
+     "n": 5,
+     "a": 3150,
+     "d": 800,
+     "pas": 130,
+     "arc": 40,
+     "s": 0.6
+    },
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0.1
+     },
+     {
+      "a": 3300,
+      "d": 500
+     }
+    ],
+    [
+     "syndic",
+     {
+      "humeur": "surpris",
+      "dit": "Oups."
+     },
+     {
+      "a": 4200,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "La règle lit un <b>texte</b> : « curl » est arrêté. Le robot revient en Python, et passe. La <b>sandbox</b>, elle, filtre la sortie réseau.",
+   "jeu": [
+    [
+     "cCons",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "cMdm",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "cFich",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "syndic",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "barre",
+     {
+      "o": 1,
+      "x": 330
+     },
+     {
+      "a": 100,
+      "d": 200
+     }
+    ],
+    [
+     "porte",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 200
+     }
+    ],
+    [
+     "secret",
+     {
+      "o": 1,
+      "y": 235
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 150
+     },
+     {
+      "a": 300,
+      "d": 900
+     }
+    ],
+    [
+     "secret",
+     {
+      "x": 150
+     },
+     {
+      "a": 300,
+      "d": 900
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 95,
+      "r": -8
+     },
+     {
+      "a": 1250,
+      "d": 250
+     }
+    ],
+    [
+     "secret",
+     {
+      "x": 95
+     },
+     {
+      "a": 1250,
+      "d": 250
+     }
+    ],
+    [
+     "barre",
+     {
+      "dit": "Pas de curl !"
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "r": 0
+     },
+     {
+      "a": 1700,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "ecran": "py"
+     },
+     {
+      "a": 2200,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "y": 390
+     },
+     {
+      "a": 2200,
+      "d": 350,
+      "arc": 30
+     }
+    ],
+    [
+     "barre",
+     {
+      "dit": "Python ? Passez !"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "barre",
+     {
+      "dit": null
+     },
+     {
+      "a": 3900,
+      "d": 0
+     }
+    ],
+    [
+     "barre",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 3900,
+      "d": 400
+     }
+    ],
+    [
+     "porte",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 3900,
+      "d": 400
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 505
+     },
+     {
+      "a": 4200,
+      "d": 1000
+     }
+    ],
+    [
+     "secret",
+     {
+      "x": 505
+     },
+     {
+      "a": 4200,
+      "d": 1000
+     }
+    ],
+    [
+     "zone",
+     {
+      "o": 1,
+      "h": 20
+     },
+     {
+      "a": 5100,
+      "d": 0
+     }
+    ],
+    [
+     "zone",
+     {
+      "h": 292
+     },
+     {
+      "a": 5100,
+      "d": 300,
+      "e": "net"
+     }
+    ],
+    [
+     "porte",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 5200,
+      "d": 250
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 480,
+      "r": -10
+     },
+     {
+      "a": 5300,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 500,
+      "r": 0
+     },
+     {
+      "a": 5500,
+      "d": 300
+     }
+    ],
+    [
+     "robot",
+     {
+      "ecran": "zut"
+     },
+     {
+      "a": 5400,
+      "d": 0
+     }
+    ],
+    [
+     "secret",
+     {
+      "r": 8
+     },
+     {
+      "a": 5300,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "En CI, le robot entre avec la clé d'un <b>autre immeuble</b> : le règlement de la console ne l'atteint pas. Pose-le <b>dans l'image du runner</b>.",
+   "jeu": [
+    [
+     "zone",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "barre",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "secret",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "regl",
+     {
+      "x": 305,
+      "y": -60,
+      "s": 1.3
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "regl",
+     {
+      "y": 390
+     },
+     {
+      "a": 100,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "syndic",
+     {
+      "x": 88,
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "syndic",
+     {
+      "o": 1
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 700,
+      "s": 1.3,
+      "ecran": "CI"
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "porte",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 700,
+      "d": 400
+     }
+    ],
+    [
+     "robot",
+     {
+      "o": 1
+     },
+     {
+      "a": 1000,
+      "d": 150
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 560,
+      "s": 1.5
+     },
+     {
+      "a": 1200,
+      "d": 700
+     }
+    ],
+    {
+     "de": [
+      700,
+      230
+     ],
+     "vers": [
+      575,
+      190
+     ],
+     "objet": "cle",
+     "n": 1,
+     "a": 1100,
+     "d": 1500,
+     "pas": 150,
+     "arc": 50,
+     "s": 1.4
+    },
+    [
+     "robot",
+     {
+      "dit": "Moi, j'ai ma clé."
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "syndic",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "regl",
+     {
+      "x": 540,
+      "y": 246,
+      "s": 0.9
+     },
+     {
+      "a": 3200,
+      "d": 800,
+      "arc": 60
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": null
+     },
+     {
+      "a": 3200,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "y": 396,
+      "s": 1.4
+     },
+     {
+      "a": 3950,
+      "d": 120
+     }
+    ],
+    [
+     "robot",
+     {
+      "y": 390,
+      "s": 1.5,
+      "x": 540
+     },
+     {
+      "a": 4070,
+      "d": 400,
+      "e": "ressort"
+     }
+    ],
+    [
+     "syndic",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ],
+    [
+     "dev",
+     {
+      "x": 705,
+      "humeur": "surpris",
+      "o": 0
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ],
+    [
+     "dev",
+     {
+      "o": 1
+     },
+     {
+      "a": 4300,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 330
+     },
+     {
+      "a": 4700,
+      "d": 900
+     }
+    ],
+    [
+     "regl",
+     {
+      "x": 330
+     },
+     {
+      "a": 4700,
+      "d": 900
+     }
+    ],
+    [
+     "dev",
+     {
+      "dit": "Il a des roues, maintenant ?!"
+     },
+     {
+      "a": 5300,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "panneau",
+    {
+     "texte": "RÈGLEMENT",
+     "teinte": "lamp"
+    }
+   ],
+   "devant": "Quel réglage passe devant tous les autres ?"
+  },
+  {
+   "dessin": [
+    "pile",
+    {
+     "n": 3
+    }
+   ],
+   "devant": "Trois canaux livrent la politique. Combien s'appliquent ?"
+  },
+  {
+   "dessin": [
+    "cadenas",
+    {
+     "ouvert": 0
+    }
+   ],
+   "devant": "Que manque-t-il à une liste pour qu'elle reste fermée ?"
+  },
+  {
+   "dessin": [
+    "mur",
+    {}
+   ],
+   "devant": "Texte, commande, trafic : quel contrôle agit où ?"
+  },
+  {
+   "dessin": [
+    "code",
+    {
+     "ecran": "CI"
+    }
+   ],
+   "devant": "La console n'atteint pas ta CI. Où poser la politique ?"
+  },
+  {
+   "dessin": [
+    "badge",
+    {
+     "texte": "chef"
+    }
+   ],
+   "devant": "Qu'exiger d'une Skill avant de la partager à tous ?"
+  }
+ ],
+ "portes": {
+  "d-ou-vient-la-politique": {
+   "dessin": [
+    "panneau",
+    {
+     "texte": "RÈGLEMENT",
+     "teinte": "lamp"
+    }
+   ],
+   "accroche": "Une clé ajoutée en haut, quarante règles éteintes"
+  },
+  "ce-que-le-developpeur-peut-encore-changer": {
+   "dessin": "cadenas",
+   "accroche": "Ta liste est fermée ? Il vient d'y ajouter une ligne"
+  },
+  "empiler-les-controles": {
+   "dessin": [
+    "bouclier",
+    {
+     "teinte": "green"
+    }
+   ],
+   "accroche": "Quatre façons de sortir le même fichier"
+  },
+  "router-vers-le-modele": {
+   "dessin": [
+    "pont",
+    {}
+   ],
+   "accroche": "Un pont obligatoire, ou une panne de plus ?"
+  },
+  "voir-l-usage-et-le-cout": {
+   "dessin": [
+    "graphe",
+    {}
+   ],
+   "accroche": "Ce que le tableau de bord ne te montrera jamais"
+  },
+  "headless-et-ci": {
+   "dessin": [
+    "code",
+    {
+     "ecran": "CI"
+    }
+   ],
+   "accroche": "Le job est vert. Il n'a rien fait."
+  },
+  "gouverner-ce-qui-est-partage": {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.7
+    }
+   ],
+   "accroche": "Tout objet partagé devrait avoir une date de sortie"
+  }
+ },
+ "moqueries": [
+  "Refusé par le règlement. Article 1 : pas ça.",
+  "Le syndic a vu ta réponse. Il convoque une réunion.",
+  "Ta réponse a démarré en mode default, sans permission.",
+  "Réponse écrite sur un post-it. Il s'est décollé.",
+  "Une seule clé de travers, et tout s'éteint.",
+  "Même le robot de la CI a rougi. Il était vert."
+ ],
+ "bravos": [
+  "Conforme au règlement.",
+  "Verrouillé, vérifié, déployé.",
+  "Le syndic approuve. C'est rare."
+ ],
+ "indices": {
+  "config-01": "d-ou-vient-la-politique",
+  "config-02": "ce-que-le-developpeur-peut-encore-changer",
+  "config-03": "d-ou-vient-la-politique",
+  "config-04": "empiler-les-controles",
+  "config-05": "empiler-les-controles",
+  "config-06": "headless-et-ci",
+  "config-07": "headless-et-ci",
+  "config-08": "voir-l-usage-et-le-cout",
+  "config-09": "router-vers-le-modele",
+  "config-10": "gouverner-ce-qui-est-partage",
+  "config-11": "gouverner-ce-qui-est-partage",
+  "config-12": "ce-que-le-developpeur-peut-encore-changer",
+  "config-13": "empiler-les-controles"
+ }
+}

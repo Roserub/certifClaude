@@ -1,0 +1,1523 @@
+{
+ "titre": "Le pont fermé et les klaxons",
+ "decor": "collines",
+ "embleme": [
+  "pont",
+  {
+   "casse": true
+  }
+ ],
+ "acteurs": {
+  "riv": [
+   "etiquette",
+   430,
+   447,
+   {
+    "l": 270,
+    "teinte": "sky",
+    "s": 1.15
+   }
+  ],
+  "pont": [
+   "pont",
+   430,
+   438,
+   {
+    "s": 1.2
+   }
+  ],
+  "clo": [
+   "claude",
+   690,
+   null,
+   {
+    "s": 1.45,
+    "lueur": 0.9,
+    "humeur": "content"
+   }
+  ],
+  "c3": [
+   "camion",
+   -330,
+   null,
+   {
+    "s": 0.95,
+    "teinte": "pink"
+   }
+  ],
+  "c2": [
+   "camion",
+   -200,
+   null,
+   {
+    "s": 0.95,
+    "teinte": "teal"
+   }
+  ],
+  "c1": [
+   "camion",
+   -70,
+   null,
+   {
+    "s": 0.95,
+    "teinte": "lamp"
+   }
+  ],
+  "bar": [
+   "barriere",
+   340,
+   392,
+   {
+    "s": 1.05,
+    "ouvert": 1,
+    "o": 0
+   }
+  ],
+  "sdk": [
+   "code",
+   60,
+   null,
+   {
+    "s": 1.2,
+    "ecran": "SDK",
+    "o": 0
+   }
+  ],
+  "sab": [
+   "sablier",
+   430,
+   250,
+   {
+    "s": 0.7,
+    "v": 0,
+    "o": 0
+   }
+  ],
+  "vio": [
+   "claude",
+   860,
+   60,
+   {
+    "s": 1.3,
+    "teinte": "violet",
+    "chapeau": "pompier",
+    "lueur": 1,
+    "humeur": "content",
+    "o": 0
+   }
+  ],
+  "cpt": [
+   "compteur",
+   430,
+   118,
+   {
+    "v": 3,
+    "unite": " appels",
+    "texte": "le SDK",
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "p529": [
+   "panneau",
+   430,
+   350,
+   {
+    "texte": "529",
+    "teinte": "lamp",
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "let": [
+   "feuille",
+   430,
+   330,
+   {
+    "texte": "Cher clie",
+    "taille": 12,
+    "s": 2.3,
+    "o": 0
+   }
+  ],
+  "croix": [
+   "croix",
+   500,
+   330,
+   {
+    "s": 1.2,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Le pont qui mène à Claude est saturé, pour <b>tout le monde</b>. C'est un <b>529</b> : ton quota n'y est pour rien.",
+   "jeu": [
+    [
+     "c1",
+     {
+      "x": 300
+     },
+     {
+      "d": 900,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 430,
+      "y": 346
+     },
+     {
+      "a": 900,
+      "d": 500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 565,
+      "y": 390
+     },
+     {
+      "a": 1400,
+      "d": 500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 900
+     },
+     {
+      "a": 1900,
+      "d": 700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 212
+     },
+     {
+      "a": 300,
+      "d": 1300
+     }
+    ],
+    [
+     "c3",
+     {
+      "x": 82
+     },
+     {
+      "a": 500,
+      "d": 1400
+     }
+    ],
+    [
+     "pont",
+     {
+      "casse": true
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "pont",
+     {
+      "y": 446
+     },
+     {
+      "a": 2100,
+      "d": 120
+     }
+    ],
+    [
+     "pont",
+     {
+      "y": 438
+     },
+     {
+      "a": 2220,
+      "d": 200
+     }
+    ],
+    [
+     "p529",
+     {
+      "o": 1
+     },
+     {
+      "a": 2300,
+      "d": 250
+     }
+    ],
+    [
+     "p529",
+     {
+      "y": 338
+     },
+     {
+      "a": 2300,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris",
+      "lueur": 0.15
+     },
+     {
+      "a": 2150,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Trop de monde !"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 200
+     },
+     {
+      "a": 2300,
+      "d": 300,
+      "arc": 12
+     }
+    ],
+    [
+     "c3",
+     {
+      "x": 68
+     },
+     {
+      "a": 2450,
+      "d": 300,
+      "arc": 12
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Alors chacun klaxonne, à trois étages : le SDK, ton code, la gateway. <b>3 × 3 × 3</b> : une demande devient 27 appels.",
+   "jeu": [
+    [
+     "p529",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "cpt",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "c2",
+     {
+      "dit": "TUT TUT !"
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 215
+     },
+     {
+      "a": 200,
+      "d": 200,
+      "arc": 14
+     }
+    ],
+    [
+     "cpt",
+     {
+      "v": 9,
+      "texte": "SDK × ton code"
+     },
+     {
+      "a": 1100,
+      "d": 0
+     }
+    ],
+    [
+     "c3",
+     {
+      "dit": "TUT !"
+     },
+     {
+      "a": 1100,
+      "d": 0
+     }
+    ],
+    [
+     "c3",
+     {
+      "x": 74
+     },
+     {
+      "a": 1100,
+      "d": 250,
+      "arc": 20
+     }
+    ],
+    [
+     "cpt",
+     {
+      "v": 27,
+      "texte": "SDK × code × gateway",
+      "teinte": "red"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 208
+     },
+     {
+      "a": 2100,
+      "d": 250,
+      "arc": 24
+     }
+    ],
+    [
+     "c3",
+     {
+      "x": 68
+     },
+     {
+      "a": 2200,
+      "d": 250,
+      "arc": 24
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 215
+     },
+     {
+      "a": 2700,
+      "d": 250,
+      "arc": 24
+     }
+    ],
+    [
+     "c3",
+     {
+      "x": 72
+     },
+     {
+      "a": 2850,
+      "d": 250,
+      "arc": 24
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 414,
+      "y": 231,
+      "z": 1.05
+     },
+     {
+      "a": 2100,
+      "d": 120
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 386,
+      "y": 219,
+      "z": 1.05
+     },
+     {
+      "a": 2300,
+      "d": 160
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 414,
+      "y": 229,
+      "z": 1.05
+     },
+     {
+      "a": 2550,
+      "d": 160
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 388,
+      "y": 221,
+      "z": 1.05
+     },
+     {
+      "a": 2800,
+      "d": 160
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 3100,
+      "d": 300
+     }
+    ],
+    {
+     "de": "c2",
+     "vers": "clo",
+     "objet": "enveloppe",
+     "n": 3,
+     "a": 300,
+     "d": 800,
+     "pas": 120,
+     "arc": 110,
+     "s": 0.7
+    },
+    {
+     "de": "c2",
+     "vers": "clo",
+     "objet": "enveloppe",
+     "n": 6,
+     "a": 1200,
+     "d": 800,
+     "pas": 90,
+     "arc": 120,
+     "s": 0.75,
+     "teinte": "lamp"
+    },
+    {
+     "de": "c2",
+     "vers": "clo",
+     "objet": "enveloppe",
+     "n": 18,
+     "a": 2100,
+     "d": 800,
+     "pas": 70,
+     "arc": 100,
+     "s": 0.8,
+     "teinte": "red"
+    },
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "lueur": 0.05
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Encore toi ?"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "r": 9
+     },
+     {
+      "a": 2200,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "r": -9
+     },
+     {
+      "a": 2500,
+      "d": 250
+     }
+    ],
+    [
+     "clo",
+     {
+      "r": 7
+     },
+     {
+      "a": 2900,
+      "d": 250
+     }
+    ],
+    [
+     "clo",
+     {
+      "r": 0
+     },
+     {
+      "a": 3300,
+      "d": 250
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Une seule couche réessaie. Elle attend de plus en plus longtemps, avec un peu de hasard : <b>backoff</b> et <b>jitter</b>.",
+   "jeu": [
+    [
+     "c3",
+     {
+      "x": -90
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "sdk",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 300
+     }
+    ],
+    [
+     "cpt",
+     {
+      "v": 1,
+      "unite": " appel",
+      "texte": "une seule couche"
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "cpt",
+     {
+      "v": 2,
+      "unite": " appels"
+     },
+     {
+      "a": 2350,
+      "d": 0
+     }
+    ],
+    [
+     "cpt",
+     {
+      "v": 3
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ],
+    [
+     "sab",
+     {
+      "x": 345,
+      "y": 312
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "sab",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 250
+     }
+    ],
+    [
+     "sab",
+     {
+      "v": 1
+     },
+     {
+      "a": 500,
+      "d": 500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 300
+     },
+     {
+      "a": 1000,
+      "d": 220
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 200
+     },
+     {
+      "a": 1220,
+      "d": 220
+     }
+    ],
+    [
+     "sab",
+     {
+      "v": 0,
+      "s": 1
+     },
+     {
+      "a": 1300,
+      "d": 150
+     }
+    ],
+    [
+     "sab",
+     {
+      "v": 1
+     },
+     {
+      "a": 1450,
+      "d": 900,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 300
+     },
+     {
+      "a": 2350,
+      "d": 220
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 200
+     },
+     {
+      "a": 2570,
+      "d": 220
+     }
+    ],
+    [
+     "sab",
+     {
+      "v": 0,
+      "s": 1.4
+     },
+     {
+      "a": 2650,
+      "d": 150
+     }
+    ],
+    [
+     "sab",
+     {
+      "v": 1
+     },
+     {
+      "a": 2800,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 300
+     },
+     {
+      "a": 4300,
+      "d": 220
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 200
+     },
+     {
+      "a": 4520,
+      "d": 220
+     }
+    ],
+    [
+     "sdk",
+     {
+      "dit": "Un seul klaxon."
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "ok",
+      "lueur": 0.3
+     },
+     {
+      "a": 1500,
+      "d": 500
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Toujours bloqué ? Le <b>circuit breaker</b> coupe la route, et un modèle de secours, <b>déjà évalué</b>, prend la livraison.",
+   "jeu": [
+    [
+     "sab",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "cpt",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "bar",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 250
+     }
+    ],
+    [
+     "bar",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 400,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "dort",
+      "lueur": 0.1
+     },
+     {
+      "a": 600,
+      "d": 0
+     }
+    ],
+    [
+     "vio",
+     {
+      "o": 1
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "vio",
+     {
+      "x": 215,
+      "y": 300
+     },
+     {
+      "a": 900,
+      "d": 1100
+     }
+    ],
+    [
+     "vio",
+     {
+      "dit": "J'ai répété, moi."
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "vio",
+     {
+      "x": 330,
+      "y": 190
+     },
+     {
+      "a": 2300,
+      "d": 600
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 330,
+      "y": 270
+     },
+     {
+      "a": 2300,
+      "d": 600
+     }
+    ],
+    [
+     "vio",
+     {
+      "x": 505,
+      "y": 236
+     },
+     {
+      "a": 2900,
+      "d": 900
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 505,
+      "y": 314
+     },
+     {
+      "a": 2900,
+      "d": 900
+     }
+    ],
+    [
+     "sdk",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le pont revient. On rouvre <b>par paliers</b> : 1 % du trafic, puis 10 %, puis tout. Une sonde ne prouve pas le reste.",
+   "jeu": [
+    [
+     "vio",
+     {
+      "x": 900,
+      "y": 60
+     },
+     {
+      "d": 700
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 900,
+      "y": 140
+     },
+     {
+      "d": 700
+     }
+    ],
+    [
+     "vio",
+     {
+      "o": 0
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": -100,
+      "y": 390
+     },
+     {
+      "a": 720,
+      "d": 0
+     }
+    ],
+    [
+     "pont",
+     {
+      "casse": false
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "pont",
+     {
+      "y": 430
+     },
+     {
+      "a": 300,
+      "d": 150
+     }
+    ],
+    [
+     "pont",
+     {
+      "y": 438
+     },
+     {
+      "a": 450,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "ok",
+      "lueur": 0.4
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "cpt",
+     {
+      "v": 1,
+      "unite": " %",
+      "texte": "du trafic",
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "bar",
+     {
+      "ouvert": 0.35
+     },
+     {
+      "a": 700,
+      "d": 300
+     }
+    ],
+    {
+     "de": [
+      120,
+      390
+     ],
+     "vers": [
+      640,
+      390
+     ],
+     "objet": "camion",
+     "n": 1,
+     "a": 900,
+     "d": 1000,
+     "arc": 46,
+     "s": 0.6
+    },
+    [
+     "cpt",
+     {
+      "v": 10
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "bar",
+     {
+      "ouvert": 0.65
+     },
+     {
+      "a": 1900,
+      "d": 300
+     }
+    ],
+    {
+     "de": [
+      120,
+      390
+     ],
+     "vers": [
+      640,
+      390
+     ],
+     "objet": "camion",
+     "n": 3,
+     "a": 2000,
+     "d": 1000,
+     "pas": 230,
+     "arc": 46,
+     "s": 0.6,
+     "teinte": "pink"
+    },
+    [
+     "cpt",
+     {
+      "v": 100
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "bar",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 3300,
+      "d": 300
+     }
+    ],
+    {
+     "de": [
+      120,
+      390
+     ],
+     "vers": [
+      640,
+      390
+     ],
+     "objet": "camion",
+     "n": 6,
+     "a": 3300,
+     "d": 1000,
+     "pas": 190,
+     "arc": 46,
+     "s": 0.6,
+     "teinte": "teal"
+    },
+    [
+     "clo",
+     {
+      "dit": "Un par un, merci."
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 3400,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Allez, tous !"
+     },
+     {
+      "a": 3400,
+      "d": 0
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": -80,
+      "y": 390
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 285
+     },
+     {
+      "a": 3500,
+      "d": 900,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 430,
+      "y": 346
+     },
+     {
+      "a": 4400,
+      "d": 450,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 205
+     },
+     {
+      "a": 4000,
+      "d": 900
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Dernier piège : un <b>HTTP 200</b> peut livrer une réponse coupée. Lis le <b>stop_reason</b> avant de l'utiliser.",
+   "jeu": [
+    [
+     "cpt",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "bar",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 900,
+      "y": 390
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": -100
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 620
+     },
+     {
+      "a": 300,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 240,
+      "z": 1.22
+     },
+     {
+      "a": 900,
+      "d": 700
+     }
+    ],
+    [
+     "let",
+     {
+      "x": 640,
+      "y": 330,
+      "s": 0.4
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "let",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 150
+     }
+    ],
+    [
+     "let",
+     {
+      "x": 395,
+      "y": 355,
+      "s": 2.3
+     },
+     {
+      "a": 300,
+      "d": 1000,
+      "arc": 90
+     }
+    ],
+    [
+     "sdk",
+     {
+      "x": 190
+     },
+     {
+      "a": 300,
+      "d": 700
+     }
+    ],
+    [
+     "sdk",
+     {
+      "ecran": "200",
+      "dit": "Tout est vert !"
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    [
+     "croix",
+     {
+      "x": 462,
+      "y": 372
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "croix",
+     {
+      "o": 1
+     },
+     {
+      "a": 2300,
+      "d": 200
+     }
+    ],
+    [
+     "p529",
+     {
+      "x": 395,
+      "y": 194,
+      "texte": "max_tokens",
+      "teinte": "lamp"
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "p529",
+     {
+      "o": 1
+     },
+     {
+      "a": 2300,
+      "d": 300
+     }
+    ],
+    [
+     "sdk",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "rire",
+      "dit": "Et la fin ?"
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": "oeil",
+   "devant": "Deux façons d'échouer. Laquelle reste invisible ?"
+  },
+  {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.4
+    }
+   ],
+   "devant": "Attendre : quand ça soigne, et quand c'est du temps perdu ?"
+  },
+  {
+   "dessin": [
+    "code",
+    {
+     "ecran": "SDK"
+    }
+   ],
+   "devant": "Ta propre boucle de retry autour du SDK : bonne idée ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Tu bascules vers le secours. Qu'est-ce qui change avec lui ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Timeout : payé ou pas ? Et qui évite de payer deux fois ?"
+  }
+ ],
+ "portes": {
+  "deux-familles-d-echec": {
+   "dessin": "serveur",
+   "accroche": "Tout est vert. Pourtant, un client se plaint."
+  },
+  "reessayer-correctement": {
+   "dessin": [
+    "camion",
+    {
+     "texte": "TUT"
+    }
+   ],
+   "accroche": "3 × 3 × 3 : combien de klaxons pour une demande ?"
+  },
+  "circuit-breaker-et-degradation": {
+   "dessin": "barriere",
+   "accroche": "À quel moment arrêter d'insister ?"
+  },
+  "basculer-vers-un-autre-modele-ou-une-autre-plateforme": {
+   "dessin": [
+    "claude",
+    {
+     "teinte": "violet",
+     "chapeau": "pompier",
+     "lueur": 0.6
+    }
+   ],
+   "accroche": "Le plan B que personne n'a jamais essayé"
+  },
+  "les-refus-ont-leur-propre-mecanisme": {
+   "dessin": [
+    "bouclier",
+    {
+     "croix": true,
+     "teinte": "red"
+    }
+   ],
+   "accroche": "Redemander pareil ? Même refus, presque toujours"
+  },
+  "l-effet-en-double-apres-un-timeout": {
+   "dessin": "piece",
+   "accroche": "Remboursé une fois. Ou deux. Personne ne sait."
+  }
+ },
+ "indices": {
+  "fiabilite-01": "deux-familles-d-echec",
+  "fiabilite-02": "deux-familles-d-echec",
+  "fiabilite-03": "l-effet-en-double-apres-un-timeout",
+  "fiabilite-04": "deux-familles-d-echec",
+  "fiabilite-05": "basculer-vers-un-autre-modele-ou-une-autre-plateforme",
+  "fiabilite-06": "circuit-breaker-et-degradation",
+  "fiabilite-07": "les-refus-ont-leur-propre-mecanisme",
+  "fiabilite-08": "reessayer-correctement",
+  "fiabilite-09": "reessayer-correctement",
+  "fiabilite-10": "deux-familles-d-echec",
+  "fiabilite-11": "basculer-vers-un-autre-modele-ou-une-autre-plateforme"
+ },
+ "moqueries": [
+  "TUT TUT. Le pont ne bouge pas.",
+  "HTTP 200, contenu inutilisable.",
+  "La renvoyer à l'identique ne la rendra pas juste.",
+  "Erreur 400 : ce n'est pas le réseau, c'est la réponse.",
+  "Réponse écartée. Le stop_reason est formel.",
+  "Circuit coupé. Une sonde, puis on rouvre.",
+  "Backoff conseillé avant le prochain clic."
+ ],
+ "bravos": [
+  "200, et cette fois le colis est entier.",
+  "Pont franchi du premier coup, sans klaxon.",
+  "Aucun retry nécessaire."
+ ]
+}

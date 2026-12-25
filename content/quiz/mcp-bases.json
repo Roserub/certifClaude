@@ -9,7 +9,7 @@
     {"q": "stdio ou HTTP streamable ?", "a": "stdio pour un processus local avec un seul client. HTTP streamable pour un service distant, partagé et authentifié par token."},
     {"q": "Que doit vérifier un serveur MCP dans un access token ?", "a": "La signature, l'expiration, les scopes et surtout l'**audience** : le token doit avoir été émis pour ce serveur."},
     {"q": "Qu'est-ce que le token passthrough ?", "a": "Transmettre à une API en aval le token reçu du client. C'est interdit : le serveur doit obtenir son propre token pour cette API."},
-    {"q": "Que ne peut pas faire le MCP connector de la Messages API ?", "a": "Atteindre un serveur stdio, ou un serveur privé sans tunnel, transporter des prompts ou des resources, tourner sous ZDR, ou fonctionner sur Amazon Bedrock et Vertex AI."},
+    {"q": "Que ne peut pas faire le MCP connector de la Messages API ?", "a": "Atteindre un serveur stdio, ou un serveur privé sans tunnel, transporter des prompts ou des resources, tourner sous ZDR, ou fonctionner sur Amazon Bedrock et sur Vertex AI opéré par Google."},
     {"q": "Où vivent les identifiants MCP avec Managed Agents ?", "a": "Dans un vault attaché à la session. La définition de l'agent ne contient que l'URL du serveur."}
   ],
   "questions": [
@@ -37,14 +37,14 @@
     },
     {
       "id": "mcpb-03", "obj": ["D2.3"], "type": "single", "level": 2,
-      "stem": "Un serveur MCP reçoit le token OAuth de l'utilisateur, puis le transmet tel quel à une API de facturation pour qu'elle « applique les bons droits ». L'audit de sécurité refuse ce montage. Pourquoi ?",
+      "stem": "Une gateway autorise les appels MCP d'après l'en-tête `Mcp-Name`, sans lire le corps. Un client envoie l'en-tête `Mcp-Name: orders_get`, mais le corps de sa requête demande `orders_delete`. Le serveur exécute la suppression. Quel défaut faut-il corriger ?",
       "options": [
-        {"t": "Le token doit d'abord être chiffré par le serveur avant de repartir sur le réseau interne", "ok": false, "why": "Le chiffrement du transport ne change pas le problème : l'API accepterait un token qui ne lui était pas destiné."},
-        {"t": "Un serveur MCP n'a pas le droit d'appeler une API tierce pendant un `tools/call`", "ok": false, "why": "C'est au contraire son rôle le plus courant. La question porte sur l'identité utilisée pour cet appel."},
-        {"t": "OAuth n'est pas pris en charge par MCP, qui impose des clés d'API par service", "ok": false, "why": "L'autorisation MCP en HTTP est justement fondée sur OAuth 2.1."},
-        {"t": "Le token a été émis pour le serveur MCP, pas pour l'API de facturation", "ok": true, "why": "C'est du token passthrough. Le serveur doit obtenir un token propre à l'API, dont l'audience est cette API, ce qui garde une piste d'audit claire."}
+        {"t": "La gateway devrait ignorer les en-têtes et analyser le corps de chaque requête", "ok": false, "why": "Ces en-têtes existent pour lui éviter ce travail. Filtrer sur eux est sûr dès que le serveur refuse les requêtes incohérentes."},
+        {"t": "Le client aurait dû ouvrir une session MCP avant de demander une suppression", "ok": false, "why": "La révision 2026-07-28 n'a plus de session de protocole. Un identifiant de session ne dirait rien de l'outil réellement appelé."},
+        {"t": "Le serveur devrait recevoir le token OAuth dans le corps plutôt qu'en en-tête", "ok": false, "why": "Le token se place dans l'en-tête `Authorization`. Le déplacer ne règle pas l'écart entre l'outil annoncé et l'outil exécuté."},
+        {"t": "Le serveur exécute le corps sans vérifier qu'il correspond aux en-têtes", "ok": true, "why": "Les en-têtes recopient le corps pour que la gateway filtre vite. Le serveur doit rejeter une requête où les deux se contredisent, sinon le filtre se contourne."}
       ],
-      "takeaway": "Un token vaut pour une audience. On n'en fait jamais suivre un : on en obtient un autre."
+      "takeaway": "Une gateway peut filtrer sur les en-têtes MCP seulement si le serveur refuse ceux qui contredisent le corps."
     },
     {
       "id": "mcpb-04", "obj": ["A3.6"], "type": "single", "level": 2,
@@ -95,7 +95,7 @@
       "id": "mcpb-08", "obj": ["A3.6"], "type": "single", "level": 3,
       "stem": "Une plateforme de santé doit appeler Claude depuis Amazon Bedrock, où le MCP connector n'est pas proposé. Elle dispose déjà de six serveurs MCP internes en HTTP, partagés par quatre applications. Comment donner ces outils à Claude ?",
       "options": [
-        {"t": "Publier les six serveurs sur Internet avec OAuth, pour que l'API puisse les joindre", "ok": false, "why": "Aucun client MCP ne tourne du côté de Bedrock. Rendre les serveurs joignables ouvre une surface d'attaque sans rien brancher."},
+        {"t": "Publier les six serveurs sur Internet avec OAuth, pour que l'API puisse les joindre", "ok": false, "why": "La Messages API de Bedrock n'ouvre aucune connexion MCP. Rendre les serveurs joignables ouvre une surface d'attaque sans rien brancher."},
         {"t": "Faire passer les seules requêtes avec outils par l'API Anthropic, qui a le connector", "ok": false, "why": "Les demandes qui utilisent des données internes quitteraient la plateforme imposée. La contrainte de l'énoncé est rompue."},
         {"t": "Réécrire les six serveurs comme des outils natifs, copiés dans chaque application", "ok": false, "why": "Cela fonctionne, mais jette la réutilisation : quatre copies à tenir à jour à chaque changement d'outil."},
         {"t": "Faire tourner le client MCP dans l'application et passer à Claude les outils obtenus", "ok": true, "why": "Le client tourne dans ton réseau. Claude reçoit des définitions d'outils ordinaires, que Bedrock accepte, et ton code exécute les appels."}

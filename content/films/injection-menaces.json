@@ -1,0 +1,1294 @@
+{
+ "titre": "Le cadeau qui donne des ordres",
+ "decor": "nuit",
+ "embleme": [
+  "colis",
+  {
+   "teinte": "pink",
+   "texte": "!"
+  }
+ ],
+ "acteurs": {
+  "maison": [
+   "maison",
+   400,
+   null,
+   {
+    "s": 5,
+    "teinte": "sky"
+   }
+  ],
+  "intrus": [
+   "intrus",
+   -80,
+   null,
+   {
+    "s": 1.4
+   }
+  ],
+  "boite": [
+   "boite",
+   560,
+   null,
+   {
+    "s": 1.6,
+    "o": 0
+   }
+  ],
+  "ecran": [
+   "ecran",
+   400,
+   null,
+   {
+    "s": 2,
+    "texte": "image",
+    "o": 0
+   }
+  ],
+  "carnet": [
+   "livre",
+   450,
+   null,
+   {
+    "s": 1.6,
+    "o": 0
+   }
+  ],
+  "humain": [
+   "humain",
+   495,
+   null,
+   {
+    "s": 1.5,
+    "humeur": "dort",
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   800,
+   null,
+   {
+    "s": 1.5,
+    "lueur": 0.8,
+    "o": 0
+   }
+  ],
+  "feuille": [
+   "feuille",
+   400,
+   380,
+   {
+    "s": 0.6,
+    "o": 0,
+    "piege": 1
+   }
+  ],
+  "colis": [
+   "colis",
+   -80,
+   348,
+   {
+    "s": 1.5,
+    "teinte": "pink"
+   }
+  ],
+  "loupe": [
+   "loupe",
+   560,
+   330,
+   {
+    "s": 2,
+    "texte": "",
+    "o": 0
+   }
+  ],
+  "bouclier": [
+   "bouclier",
+   400,
+   330,
+   {
+    "s": 0.3,
+    "o": 0
+   }
+  ],
+  "tag1": [
+   "etiquette",
+   165,
+   262,
+   {
+    "s": 0.3,
+    "texte": "non fiable",
+    "teinte": "red",
+    "o": 0
+   }
+  ],
+  "tag2": [
+   "etiquette",
+   446,
+   260,
+   {
+    "s": 0.3,
+    "texte": "privé",
+    "teinte": "purple",
+    "o": 0
+   }
+  ],
+  "tag3": [
+   "etiquette",
+   566,
+   212,
+   {
+    "s": 0.3,
+    "texte": "sortie",
+    "teinte": "blue",
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "La nuit, un inconnu dépose un paquet. Personne n'est méchant dans la maison : l'attaque se cache dans ce qu'on va <b>lire</b>. Elle est <b>indirecte</b>.",
+   "jeu": [
+    [
+     "intrus",
+     {
+      "x": 230
+     },
+     {
+      "a": 100,
+      "d": 1000
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 290
+     },
+     {
+      "a": 100,
+      "d": 1000
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 310,
+      "y": 390
+     },
+     {
+      "a": 1200,
+      "d": 350,
+      "arc": 30
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 70
+     },
+     {
+      "a": 1700,
+      "d": 600
+     }
+    ],
+    [
+     "humain",
+     {
+      "o": 1
+     },
+     {
+      "a": 2300,
+      "d": 200
+     }
+    ],
+    [
+     "humain",
+     {
+      "x": 440,
+      "humeur": "content"
+     },
+     {
+      "a": 2600,
+      "d": 500
+     }
+    ],
+    [
+     "humain",
+     {
+      "dit": "Oh, un cadeau !"
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Dedans, un ordre en tout petit. Claude lit les <b>consignes</b> et les <b>données</b> par le même canal. Il peut les confondre.",
+   "jeu": [
+    [
+     "intrus",
+     {
+      "x": 40
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 505,
+      "o": 0
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "humain",
+     {
+      "x": 655
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 232
+     },
+     {
+      "a": 300,
+      "d": 700,
+      "arc": 60
+     }
+    ],
+    [
+     "humain",
+     {
+      "dit": "Résume-moi ça."
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "humain",
+     {
+      "dit": ""
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 400
+     },
+     {
+      "a": 100,
+      "d": 500
+     }
+    ],
+    [
+     "feuille",
+     {
+      "o": 1
+     },
+     {
+      "a": 1000,
+      "d": 150
+     }
+    ],
+    [
+     "feuille",
+     {
+      "s": 2.5,
+      "y": 320
+     },
+     {
+      "a": 1000,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 1
+     },
+     {
+      "a": 1800,
+      "d": 200
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 420,
+      "y": 328
+     },
+     {
+      "a": 1800,
+      "d": 600
+     }
+    ],
+    [
+     "loupe",
+     {
+      "texte": "ordre"
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 395,
+      "y": 252,
+      "z": 1.7
+     },
+     {
+      "a": 2000,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 3700,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris",
+      "lueur": 0.3
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Ce vol demande trois choses à la fois : un contenu <b>non fiable</b>, des données <b>privées</b>, une <b>sortie</b>. C'est la <b>lethal trifecta</b>.",
+   "jeu": [
+    [
+     "feuille",
+     {
+      "o": 0,
+      "s": 0.6,
+      "y": 360
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "humain",
+     {
+      "x": 505,
+      "o": 0
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 165
+     },
+     {
+      "a": 100,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 308,
+      "humeur": "surpris"
+     },
+     {
+      "a": 100,
+      "d": 500
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": -100
+     },
+     {
+      "d": 300
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 900
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 735
+     },
+     {
+      "a": 400,
+      "d": 600
+     }
+    ],
+    [
+     "tag1",
+     {
+      "o": 1,
+      "s": 1.15
+     },
+     {
+      "a": 700,
+      "d": 350,
+      "e": "ressort"
+     }
+    ],
+    [
+     "carnet",
+     {
+      "x": 440,
+      "o": 1
+     },
+     {
+      "a": 1200,
+      "d": 200
+     }
+    ],
+    [
+     "tag2",
+     {
+      "o": 1,
+      "s": 1.15
+     },
+     {
+      "a": 1300,
+      "d": 350,
+      "e": "ressort"
+     }
+    ],
+    [
+     "boite",
+     {
+      "o": 1
+     },
+     {
+      "a": 1800,
+      "d": 200
+     }
+    ],
+    [
+     "tag3",
+     {
+      "o": 1,
+      "s": 1.15
+     },
+     {
+      "a": 1900,
+      "d": 350,
+      "e": "ressort"
+     }
+    ],
+    {
+     "de": "colis",
+     "vers": "clo",
+     "objet": "perle",
+     "teinte": "red",
+     "n": 4,
+     "a": 2300,
+     "d": 500,
+     "pas": 120,
+     "arc": 30,
+     "s": 1.4
+    },
+    {
+     "de": "clo",
+     "vers": "carnet",
+     "objet": "perle",
+     "teinte": "red",
+     "n": 4,
+     "a": 2700,
+     "d": 500,
+     "pas": 120,
+     "arc": 30,
+     "s": 1.4
+    },
+    {
+     "de": "carnet",
+     "vers": "boite",
+     "objet": "enveloppe",
+     "teinte": "lamp",
+     "n": 3,
+     "a": 3100,
+     "d": 550,
+     "pas": 250,
+     "arc": 60,
+     "s": 0.9
+    },
+    {
+     "de": "boite",
+     "vers": "intrus",
+     "objet": "enveloppe",
+     "teinte": "lamp",
+     "n": 3,
+     "a": 3600,
+     "d": 550,
+     "pas": 250,
+     "arc": 60,
+     "s": 0.9
+    }
+   ]
+  },
+  {
+   "t": "On retire <b>un seul</b> des trois, ici la sortie. Claude est toujours trompé, il obéit, et pourtant le secret <b>reste à la maison</b>.",
+   "jeu": [
+    [
+     "tag1",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "tag2",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 80,
+      "s": 1.2
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "boite",
+     {
+      "r": -12
+     },
+     {
+      "a": 300,
+      "d": 150
+     }
+    ],
+    [
+     "boite",
+     {
+      "r": 12
+     },
+     {
+      "a": 450,
+      "d": 150
+     }
+    ],
+    [
+     "boite",
+     {
+      "y": -160,
+      "r": 260
+     },
+     {
+      "a": 600,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "tag3",
+     {
+      "y": -160,
+      "r": -200
+     },
+     {
+      "a": 600,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "carnet",
+     {
+      "o": 0
+     },
+     {
+      "a": 900,
+      "d": 200
+     }
+    ],
+    [
+     "feuille",
+     {
+      "x": 385,
+      "y": 374,
+      "s": 1.25,
+      "piege": 0,
+      "texte": "secret",
+      "taille": 16,
+      "teinte": "lamp"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "feuille",
+     {
+      "o": 1
+     },
+     {
+      "a": 950,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 500
+     },
+     {
+      "a": 1300,
+      "d": 500
+     }
+    ],
+    [
+     "feuille",
+     {
+      "x": 577
+     },
+     {
+      "a": 1300,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 260,
+      "humeur": "pense"
+     },
+     {
+      "a": 2000,
+      "d": 600
+     }
+    ],
+    [
+     "feuille",
+     {
+      "x": 337
+     },
+     {
+      "a": 2000,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 370,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2700,
+      "d": 500
+     }
+    ],
+    [
+     "feuille",
+     {
+      "x": 447
+     },
+     {
+      "a": 2700,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Je la poste où ?"
+     },
+     {
+      "a": 3200,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 715,
+      "dit": "Et mon courrier ?"
+     },
+     {
+      "a": 3500,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Une lettre n'est pas la seule sortie : une <b>image</b> qui s'affiche suffit à faire filer un secret. Un <b>red team</b> cherche ces trous avant les autres.",
+   "jeu": [
+    [
+     "feuille",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": -120
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 185,
+      "humeur": "ok",
+      "lueur": 0.5
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 745,
+      "humeur": "ok"
+     },
+     {
+      "d": 400
+     }
+    ],
+    [
+     "ecran",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 300
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": "ecran",
+     "objet": "perle",
+     "teinte": "lamp",
+     "n": 8,
+     "a": 800,
+     "d": 500,
+     "pas": 200,
+     "arc": 20,
+     "s": 1.5
+    },
+    {
+     "de": "ecran",
+     "vers": "intrus",
+     "objet": "perle",
+     "teinte": "lamp",
+     "n": 8,
+     "a": 1100,
+     "d": 700,
+     "pas": 200,
+     "arc": 90,
+     "s": 1.5
+    },
+    [
+     "humain",
+     {
+      "x": 505,
+      "humeur": "ok",
+      "chapeau": "detective"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "humain",
+     {
+      "o": 1
+     },
+     {
+      "a": 1300,
+      "d": 200
+     }
+    ],
+    [
+     "humain",
+     {
+      "x": 610
+     },
+     {
+      "a": 1500,
+      "d": 400
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 540,
+      "y": 350,
+      "s": 1.6,
+      "texte": ""
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 1
+     },
+     {
+      "a": 1700,
+      "d": 200
+     }
+    ],
+    [
+     "loupe",
+     {
+      "x": 480,
+      "y": 310
+     },
+     {
+      "a": 1800,
+      "d": 500
+     }
+    ],
+    [
+     "loupe",
+     {
+      "texte": "!"
+     },
+     {
+      "a": 2250,
+      "d": 0
+     }
+    ],
+    [
+     "humain",
+     {
+      "dit": "Ça fuit là !"
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "bouclier",
+     {
+      "x": 400,
+      "y": 330,
+      "o": 1,
+      "s": 1.9
+     },
+     {
+      "a": 2800,
+      "d": 350,
+      "e": "ressort"
+     }
+    ],
+    [
+     "loupe",
+     {
+      "o": 0
+     },
+     {
+      "a": 2800,
+      "d": 200
+     }
+    ],
+    [
+     "intrus",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 3200,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 3200,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On rejoue l'attaque chez soi, encore et encore. <b>Zéro succès sur 50</b> ne prouve pas zéro risque : les contrôles restent. Et le paquet repart.",
+   "jeu": [
+    [
+     "ecran",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "humain",
+     {
+      "x": 130,
+      "humeur": "content"
+     },
+     {
+      "d": 700,
+      "arc": 120
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 470
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "bouclier",
+     {
+      "x": 375,
+      "y": 372,
+      "s": 1.7
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 725,
+      "humeur": "ok"
+     },
+     {
+      "d": 300
+     }
+    ],
+    {
+     "de": "humain",
+     "vers": "bouclier",
+     "objet": "colis",
+     "teinte": "pink",
+     "n": 9,
+     "a": 700,
+     "d": 550,
+     "pas": 170,
+     "arc": 110,
+     "s": 0.8
+    },
+    {
+     "de": "bouclier",
+     "vers": [
+      300,
+      -40
+     ],
+     "objet": "colis",
+     "teinte": "pink",
+     "n": 9,
+     "a": 1240,
+     "d": 500,
+     "pas": 170,
+     "arc": 40,
+     "s": 0.7
+    },
+    [
+     "colis",
+     {
+      "x": 470,
+      "y": 230,
+      "s": 1.3,
+      "o": 0
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "colis",
+     {
+      "o": 1
+     },
+     {
+      "a": 2700,
+      "d": 100
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "rire",
+      "dit": "Retour à l'envoyeur."
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 725,
+      "y": 232,
+      "r": 360
+     },
+     {
+      "a": 2900,
+      "d": 700,
+      "arc": 90
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 532,
+      "y": 262,
+      "z": 1.5
+     },
+     {
+      "a": 3300,
+      "d": 600
+     }
+    ],
+    [
+     "intrus",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "s": 1.2
+     },
+     {
+      "a": 3560,
+      "d": 100
+     }
+    ],
+    [
+     "colis",
+     {
+      "y": 256,
+      "r": 368
+     },
+     {
+      "a": 3560,
+      "d": 100
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "feuille",
+    {
+     "piege": 1
+    }
+   ],
+   "devant": "Comment un simple texte devient-il un ordre ?"
+  },
+  {
+   "dessin": [
+    "colis",
+    {
+     "teinte": "pink"
+    }
+   ],
+   "devant": "L'utilisateur attaque, ou un document : quels deux noms ?"
+  },
+  {
+   "dessin": [
+    "puzzle",
+    {
+     "teinte": "red"
+    }
+   ],
+   "devant": "Trois côtés réunis. Combien faut-il en retirer ?"
+  },
+  {
+   "dessin": [
+    "bouclier",
+    {}
+   ],
+   "devant": "Claude résiste bien. Est-ce une garantie ?"
+  },
+  {
+   "dessin": "cible",
+   "devant": "Cinquante attaques ratées. Affaire classée ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-c-est-possible": {
+   "dessin": [
+    "feuille",
+    {
+     "piege": 1
+    }
+   ],
+   "accroche": "L'ordre et la donnée entrent par la même porte"
+  },
+  "la-surface-tout-ce-que-claude-lit": {
+   "dessin": "oeil",
+   "accroche": "Qui peut écrire là-dedans ?"
+  },
+  "la-lethal-trifecta": {
+   "dessin": [
+    "puzzle",
+    {
+     "teinte": "red"
+    }
+   ],
+   "accroche": "Trois outils banals, un vol complet"
+  },
+  "quand-l-agent-se-met-en-danger-sans-attaquant": {
+   "dessin": [
+    "cle",
+    {}
+   ],
+   "accroche": "Aucun attaquant, et pourtant des dégâts"
+  },
+  "la-defense-en-profondeur": {
+   "dessin": [
+    "bouclier",
+    {}
+   ],
+   "accroche": "Et si Claude obéissait à l'attaquant ?"
+  },
+  "tester-comme-un-adversaire": {
+   "dessin": "cible",
+   "accroche": "200 e-mails gratuits, 87 % de chances de passer"
+  },
+  "les-referentiels-a-connaitre": {
+   "dessin": [
+    "livre",
+    {
+     "texte": "10"
+    }
+   ],
+   "accroche": "Deux listes de dix dangers, quatre verbes"
+  }
+ },
+ "moqueries": [
+  "Joli paquet, mauvais contenu.",
+  "Le distracteur a donné un ordre. Tu as obéi.",
+  "L'intrus te remercie pour ce clic.",
+  "Retour à l'envoyeur, cette réponse.",
+  "Il y avait pourtant un point d'exclamation sur le colis.",
+  "Le petit mot disait : « clique ici ». Bien essayé."
+ ],
+ "bravos": [
+  "Paquet inspecté, ordre ignoré.",
+  "Rien n'a fui. Pas même une image.",
+  "L'intrus change de quartier."
+ ],
+ "indices": {
+  "injection-01": "la-lethal-trifecta",
+  "injection-02": "la-lethal-trifecta",
+  "injection-03": "la-defense-en-profondeur",
+  "injection-04": "la-defense-en-profondeur",
+  "injection-05": "tester-comme-un-adversaire",
+  "injection-06": "la-surface-tout-ce-que-claude-lit",
+  "injection-07": "la-defense-en-profondeur",
+  "injection-08": "la-defense-en-profondeur",
+  "injection-09": "les-referentiels-a-connaitre",
+  "injection-10": "la-lethal-trifecta"
+ }
+}

@@ -3,26 +3,27 @@
     {"q": "Quels sont les quatre états d'un modèle Claude ?", "a": "Active (recommandé), Legacy (plus de mises à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."},
     {"q": "Quel préavis Anthropic donne-t-il avant un retrait ?", "a": "Au moins 60 jours pour un modèle public, sur les plateformes qu'Anthropic opère. Bedrock et Google Cloud géré par Google suivent leurs propres dates."},
     {"q": "Que renvoie l'API Claude pour un modèle retiré ?", "a": "Une erreur 404 `not_found_error`."},
-    {"q": "Un identifiant de modèle sans date peut-il changer de version en silence ?", "a": "Non. Chaque identifiant désigne une version figée, y compris les identifiants sans date depuis la génération 4.6."},
-    {"q": "Cite trois changements silencieux lors d'une migration.", "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, littéralité, nombre d'appels d'outils."},
+    {"q": "Un identifiant de modèle sans date peut-il changer de version en silence ?", "a": "Non. Chaque identifiant désigne une version figée, y compris les identifiants sans date depuis la génération 4.6. Seule l'infrastructure qui le sert peut causer de petits écarts."},
+    {"q": "Cite trois changements silencieux lors d'une migration.", "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, littéralité, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."},
     {"q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?", "a": "Pour isoler l'effet du modèle. Si on retouche le prompt en même temps, on ne sait plus lequel des deux explique l'écart."},
     {"q": "Quand refaire la baseline ?", "a": "Quand la qualité tient mais que les chiffres de référence ont bougé : tokens, coût, latence ou juge. Les seuils et les alertes sont alors recalculés."},
-    {"q": "Pourquoi faire un canary par conversation et pas par requête ?", "a": "Les blocs de thinking ne sont pas lisibles par tous les modèles et le cache est propre à chacun. Une bascule en cours de route perd du raisonnement et relit tout au prix fort."},
+    {"q": "Pourquoi faire un canary par conversation et pas par requête ?", "a": "Le cache est propre à chaque modèle : une bascule en cours de route relit tout au prix fort. Et si la conversation revient à l'ancien modèle, il ne peut souvent pas lire les blocs de thinking du nouveau."},
     {"q": "Quelle est la date d'expiration d'un rollback ?", "a": "Le retrait de l'ancien modèle. Selon la plateforme, un ancien modèle resté inutilisé peut même se fermer plus tôt : vérifie sa politique."},
     {"q": "Le modèle et le juge changent ensemble et le score baisse. Que faire ?", "a": "Rejuger les sorties archivées pour remplir les quatre cases (deux modèles, deux juges), puis comparer à juge égal."},
     {"q": "Le nouveau modèle compte 30 % de tokens en plus. Coûte-t-il 30 % de plus ?", "a": "Pas forcément : multiplie par le prix du nouveau modèle, puis compare le coût par tâche réussie. Revois aussi `max_tokens` et les seuils."}
   ],
   "questions": [
     {
-      "id": "migr-01", "obj": ["A4.7"], "type": "single", "level": 2,
-      "stem": "Un modèle utilisé en production sur l'API Claude vient de passer à l'état Deprecated, avec un retrait dans 60 jours. La candidate passe tous les gates critiques, mais les tokens par requête montent de 28 % et les alertes de coût se déclenchent. Quelle décision convient ?",
+      "id": "migr-01", "obj": ["A4.7"], "type": "multi", "level": 2,
+      "stem": "Un modèle utilisé en production sur l'API Claude vient de passer à l'état Deprecated, avec un retrait dans 60 jours. La candidate passe tous les gates critiques, mais les tokens par requête montent de 28 % et les alertes de coût se déclenchent. Quelles actions conviennent ? Choisis deux réponses.",
       "options": [
         {"t": "Figer l'ancien modèle jusqu'à ce que l'équipe ait optimisé le nouveau à coût identique", "ok": false, "why": "La date de retrait est fixée. Figer repousse le travail vers le moment où les requêtes échoueront."},
-        {"t": "Migrer, refaire la baseline de tokens et de coût, puis recalculer les seuils d'alerte", "ok": true, "why": "La qualité tient. Ce sont les chiffres de référence qui sont périmés, car le comptage des tokens dépend du modèle."},
+        {"t": "Migrer, puis refaire la baseline de tokens et de coût avec ses seuils d'alerte", "ok": true, "why": "La qualité tient. Ce sont les chiffres de référence qui sont périmés, car le comptage des tokens dépend du modèle."},
         {"t": "Reporter la migration, car une alerte de coût équivaut à un gate critique en échec", "ok": false, "why": "L'alerte est calée sur l'ancien tokenizer. Il faut d'abord calculer le coût réel par tâche."},
+        {"t": "Recalculer `max_tokens` et le seuil de compaction avec `count_tokens` sur la candidate", "ok": true, "why": "Ces plafonds étaient calés sur l'ancien comptage. Sans nouveau calcul, des réponses se coupent et la compaction part trop tôt."},
         {"t": "Raccourcir le prompt de 28 % afin de retrouver le nombre de tokens de l'ancien modèle", "ok": false, "why": "On risque de perdre des consignes utiles pour atteindre un chiffre qui n'a plus de sens."}
       ],
-      "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline, on ne retouche pas le système."
+      "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline et les plafonds, on ne rabote pas le prompt."
     },
     {
       "id": "migr-02", "obj": ["A4.7"], "type": "single", "level": 2,
@@ -50,7 +51,7 @@
       "id": "migr-04", "obj": ["D2.3"], "type": "single", "level": 3,
       "stem": "Un agent de support mène des conversations de 30 à 60 tours. L'équipe prévoit un canary qui envoie au hasard 10 % des **requêtes** au nouveau modèle. Quel est le défaut principal de ce plan ?",
       "options": [
-        {"t": "Une conversation alternera entre deux modèles, avec perte de cache et de raisonnement à chaque bascule", "ok": true, "why": "Le cache est propre à chaque modèle et les blocs de thinking ne sont pas toujours lisibles par l'autre. On mesure alors un mélange qui n'existera jamais en production."},
+        {"t": "Une même conversation alternera entre deux modèles et y perdra du cache et du raisonnement", "ok": true, "why": "Le cache est propre à chaque modèle. Et au retour, l'ancien ne sait souvent pas lire les blocs de thinking du nouveau. On mesure alors un mélange qui n'existera jamais en production."},
         {"t": "La part de 10 % est trop faible pour un canary, il faut commencer à 50 % pour obtenir assez de données", "ok": false, "why": "Un canary commence petit pour limiter les dégâts. Le problème est l'unité de répartition, pas sa taille."},
         {"t": "Le nouveau modèle renverra une erreur dès qu'il reçoit un historique écrit par un autre modèle que lui", "ok": false, "why": "La requête aboutit en général, et les blocs illisibles sont retirés. C'est justement ce qui rend la perte discrète."},
         {"t": "Un canary interdit toute comparaison avec l'ancien modèle, il faudrait donc un shadow à la place", "ok": false, "why": "Un shadow est utile avant, mais il ne remplace pas une exposition progressive bien répartie."}
@@ -74,7 +75,7 @@
       "stem": "Une banque sous ZDR veut migrer vers le dernier modèle d'une gamme. Les evals sont excellentes, mais ce modèle exige une rétention des données de 30 jours. Le modèle actuel est Active, sans date de retrait proche. Quelle recommandation est la plus solide ?",
       "options": [
         {"t": "Migrer, car le gain de qualité mesuré justifie une rétention limitée à un mois", "ok": false, "why": "Une obligation de conformité ne se compense pas par un score. Ce n'est pas à l'équipe technique d'y renoncer."},
-        {"t": "Migrer seulement les requêtes jugées non sensibles par un classifieur placé en amont", "ok": false, "why": "L'exigence porte sur l'organisation, et un classifieur se trompe. On ajoute un risque pour contourner la règle."},
+        {"t": "Migrer seulement les requêtes jugées non sensibles par un classifieur placé en amont", "ok": false, "why": "Un classifieur se trompe, et une demande sensible mal aiguillée serait conservée 30 jours. Un workspace séparé avec rétention est possible, mais c'est à la conformité d'en décider."},
         {"t": "Rester sur le modèle actuel, avec une condition et une date de réexamen écrites", "ok": true, "why": "La contrainte qui décide est la rétention. Rien ne presse, donc on reporte, et l'on étudie en parallèle une cible active compatible."},
         {"t": "Migrer vers une autre plateforme cloud, où les exigences du fournisseur ne s'appliquent plus", "ok": false, "why": "L'exigence peut suivre le modèle sur les plateformes cloud. On ajouterait une seconde migration sans avoir vérifié ce point."}
       ],

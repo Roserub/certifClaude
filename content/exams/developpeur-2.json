@@ -8,7 +8,7 @@
       "options": [
         {"t": "Cache the instructions and the original file, so that Claude reads them faster on each request", "ok": false, "why": "La lecture tient dans la première seconde. Même gratuite, elle laisserait 61 secondes de génération."},
         {"t": "Use the faster output mode, which shortens the generation and needs no change in the program", "ok": false, "why": "61 divisé par 2,5 donne encore 24 secondes, plus de deux fois l'objectif, pour un prix plus élevé."},
-        {"t": "Return only the changed lines in a fixed structure, and let code apply and validate them", "ok": true, "why": "Presque tout le temps sert à recopier 890 lignes inchangées. En n'écrivant que le changement, la génération tombe à quelques secondes, et le code contrôle le fichier final."},
+        {"t": "Return only the changed lines in a fixed structure, so that code can apply and validate them", "ok": true, "why": "Presque tout le temps sert à recopier 890 lignes inchangées. En n'écrivant que le changement, la génération tombe à quelques secondes, et le code contrôle le fichier final."},
         {"t": "Stream the file to the program, so that it receives the first lines after about one second", "ok": false, "why": "L'appareil a besoin du fichier entier. Le recevoir ligne par ligne ne fait pas arriver la dernière plus tôt."}
       ],
       "takeaway": "Quand la génération domine, réduis ce que Claude écrit : demande le changement, pas la copie complète."
@@ -19,7 +19,7 @@
       "options": [
         {"t": "Let it block merges, because the measured precision of 95% is above the 90% required by the policy", "ok": false, "why": "La règle porte sur la borne basse, pas sur la valeur observée. Le vrai taux peut encore être de 83 %, soit un blocage sur six à tort."},
         {"t": "Remove the category from the reviewer, because such a wide interval shows that it is unreliable", "ok": false, "why": "La largeur vient du petit nombre de cas. 38 alertes justes sur 40 sont un très bon signe, qu'il faut confirmer."},
-        {"t": "Show its findings as comments, and continue to verify alerts until the interval is narrow enough", "ok": true, "why": "La borne basse, 83 %, n'atteint pas la règle : 40 cas ne suffisent pas. Le mode consultatif rend déjà service pendant que l'échantillon grandit."},
+        {"t": "Show its findings as comments, and verify more alerts, because 40 are too few to meet the bound", "ok": true, "why": "La borne basse, 83 %, n'atteint pas la règle : 40 cas ne suffisent pas. Le mode consultatif rend déjà service pendant que l'échantillon grandit."},
         {"t": "Let it block merges, and reduce the required bound to 80% for the most serious categories only", "ok": false, "why": "Changer la règle après avoir vu le résultat lui enlève son rôle. Et la gravité d'un défaut ne rend pas un faux blocage moins coûteux."}
       ],
       "takeaway": "On donne un pouvoir de blocage sur la borne basse de l'intervalle, pas sur la moyenne. En attendant, le mode consultatif apprend et rend service."
@@ -43,7 +43,7 @@
         {"t": "Instruct every agent to read the file again just before it writes, and to avoid contradicting any recent change", "ok": false, "why": "La consigne dépend du modèle et laisse une fenêtre entre la lecture et l'écriture. Elle ne donne à personne une vue de toutes les propositions."},
         {"t": "Replace the file lock with a database transaction, so that the changes made by each agent are applied atomically", "ok": false, "why": "L'atomicité protège chaque écriture, comme le verrou le fait déjà. Deux transactions valides peuvent toujours se contredire sur le fond."},
         {"t": "Give every agent the transcripts of the other five, so that each one can anticipate changes that would conflict with its own", "ok": false, "why": "Les six agents travaillent en même temps, donc les transcripts ne sont pas finis au moment utile. Et chaque contexte se remplit du travail des autres, ce qui supprime l'intérêt du découpage."},
-        {"t": "Give the agents read-only access, and have them return typed proposals that one integrator checks for conflicts and applies", "ok": true, "why": "Un seul acteur écrit. Il voit toutes les propositions ensemble, donc il peut détecter une contradiction qu'aucun agent isolé ne voit, et les analyses restent parallèles."}
+        {"t": "Give the agents read-only access, so that one integrator checks their typed proposals for conflicts and applies them", "ok": true, "why": "Un seul acteur écrit. Il voit toutes les propositions ensemble, donc il peut détecter une contradiction qu'aucun agent isolé ne voit, et les analyses restent parallèles."}
       ],
       "takeaway": "Dans une flotte d'agents, fais lire tout le monde et écrire un seul acteur : c'est là que les contradictions deviennent visibles."
     },
@@ -51,10 +51,10 @@
       "id": "d2-005", "obj": ["D6.1"], "type": "single", "level": 2,
       "stem": "The documentation assistant of an open source database receives 50,000 questions a day. An analysis shows that 40% of them are the 300 suggested questions displayed on the page, sent word for word. The documentation is public, identical for all readers, and changes only with each monthly release. The system prompt and the documents are already read from cache almost every time. The project's sponsors ask for a much lower bill, with no loss of quality and no added delay. Which measure should come first?",
       "options": [
-        {"t": "Move every question to a smaller model, since the suggested ones are quite simple to answer", "ok": false, "why": "Les 60 % restants ne sont pas forcément simples, et aucune mesure ne montre que la qualité tiendrait."},
+        {"t": "Move every question to a smaller model, and compare its cost with the current one after a month", "ok": false, "why": "Les 60 % restants ne sont pas forcément simples, et aucune mesure ne montre que la qualité tiendrait."},
         {"t": "Send every question through batch processing, which costs half as much for each token", "ok": false, "why": "Un lecteur attend sa réponse. Le batch ne promet aucun délai court, ce que les sponsors excluent."},
         {"t": "Serve stored and reviewed answers to the suggested questions, and renew them at each release", "ok": true, "why": "40 % des appels disparaissent, et ces réponses deviennent plus sûres et plus rapides. Le contenu est public et daté par la release, donc le renouvellement est simple."},
-        {"t": "Extend the lifetime of the prompt cache, so that the documents are read from it more often", "ok": false, "why": "Les documents sont déjà lus depuis le cache presque à chaque fois. Il ne reste rien à gagner de ce côté."}
+        {"t": "Extend the lifetime of the prompt cache, and place all the documents before its breakpoint", "ok": false, "why": "Les documents sont déjà lus depuis le cache presque à chaque fois. Il ne reste rien à gagner de ce côté."}
       ],
       "takeaway": "L'appel le moins cher est celui qu'on ne fait pas : une question fréquente, publique et stable mérite une réponse stockée."
     },
@@ -63,7 +63,7 @@
       "stem": "An enterprise agent reaches 400 tools published by 12 product teams through on-demand tool discovery. After every release, some requests fail because the agent reports that no suitable tool exists, although one does. Each time, the platform team finds the tool and rewrites its description by hand. The catalogue will double next year. Which change scales best?",
       "options": [
         {"t": "Give the platform team sole ownership of all descriptions, with a manual review of the catalogue before each release", "ok": false, "why": "L'équipe centrale devient le goulot d'un catalogue qui double, et une relecture ne mesure pas si l'agent trouve l'outil."},
-        {"t": "Return 40 candidates per search instead of 5, so that the right tool is rarely missing from the list the agent receives", "ok": false, "why": "Un outil dont la description n'emploie pas les mots des utilisateurs reste mal classé. Et chaque recherche ajoute 40 définitions au contexte."},
+        {"t": "Return 40 candidates per search instead of 5, and let the agent choose the right tool from this longer list", "ok": false, "why": "Un outil dont la description n'emploie pas les mots des utilisateurs reste mal classé. Et chaque recherche ajoute 40 définitions au contexte."},
         {"t": "Load the complete catalogue at the start of each conversation, and rely on prompt caching to keep the cost under control", "ok": false, "why": "Le cache réduit le prix, pas la place occupée ni la confusion entre 400 outils voisins. Le problème s'aggrave quand le catalogue double."},
         {"t": "Require each tool to pass a discovery test on real requests, against the whole catalogue, before it is published", "ok": true, "why": "La découverte est une étape de recherche, donc elle se mesure à part. Le test bloque une description introuvable avant la mise en service, et chaque équipe corrige la sienne."}
       ],
@@ -106,10 +106,10 @@
       "id": "d2-010", "obj": ["D6.2"], "type": "single", "level": 2,
       "stem": "A voice assistant on a factory floor answers short questions about machine status. Monitoring shows a time to first token of 0.6 seconds, yet workers wait about 4 seconds before they hear the first word. Responses are streamed, the prompt is cached, and each question needs a single model call. Traces show that most output tokens are produced before the first spoken word. The cost per call cannot increase. What should the team try first?",
       "options": [
-        {"t": "Turn on a faster output mode, so that reasoning and answer are both generated more quickly", "ok": false, "why": "L'effet serait réel, mais ce mode coûte plus cher par token, ce que l'énoncé exclut."},
+        {"t": "Turn on a faster output mode for these questions, and keep the same prompt and the same model", "ok": false, "why": "L'effet serait réel, mais ce mode coûte plus cher par token, ce que l'énoncé exclut."},
         {"t": "Lower the effort level for these questions, and check the answers on the evaluation set", "ok": true, "why": "L'attente vient de la réflexion produite avant le premier mot audible. Un effort plus bas la réduit, pour un coût moindre, à condition que l'eval confirme la qualité."},
         {"t": "Ask a second model to confirm the question aloud while the first one prepares the answer", "ok": false, "why": "On remplit le silence par un appel de plus, donc un coût de plus, et l'ouvrier attend toujours l'information."},
-        {"t": "Shorten the cached instructions, so that the model starts to process the question sooner", "ok": false, "why": "La lecture du prompt est déjà rapide : le premier token arrive en 0,6 seconde. Le délai naît après."}
+        {"t": "Shorten the cached instructions, and leave out the parts that these questions never use", "ok": false, "why": "La lecture du prompt est déjà rapide : le premier token arrive en 0,6 seconde. Le délai naît après."}
       ],
       "takeaway": "Mesure le premier contenu visible ou audible, pas seulement le premier token : entre les deux, il y a la réflexion, que l'effort règle."
     },
@@ -117,10 +117,10 @@
       "id": "d2-011", "obj": ["D5.1"], "type": "single", "level": 2,
       "stem": "A studio evaluates an agent that writes gameplay scripts. After a change to the evaluation harness, the score rises from 71% to 94% with the same model and the same prompt. The average run takes half as long, and several transcripts show the agent stopping after a single turn. The team is about to approve a release on the basis of this score. What should it do first?",
       "options": [
-        {"t": "Move the suite to regression testing, because a score of 94% shows that it is now saturated", "ok": false, "why": "Une suite se sature quand le système progresse. Ici rien n'a progressé : c'est le harness d'évaluation qui a changé."},
+        {"t": "Move the suite to regression testing, and write harder tasks for a new capability suite", "ok": false, "why": "Une suite se sature quand le système progresse. Ici rien n'a progressé : c'est le harness d'évaluation qui a changé."},
         {"t": "Repeat the evaluation five times, and base the release decision on the lowest of the five scores", "ok": false, "why": "Le même grader donnerait cinq fois le même résultat trop beau. La répétition mesure la variance, pas la validité."},
         {"t": "Run the grader on an empty script and on a plausible but wrong one, and check that both fail", "ok": true, "why": "Un score qui bondit sans changement du système désigne la mesure. Si une réponse vide passe, le grader ne vérifie plus rien, et ce test le montre en quelques minutes."},
-        {"t": "Add 200 tasks to the suite, so that the new score comes with a narrower confidence interval", "ok": false, "why": "Un intervalle plus étroit autour d'un score faux reste faux. L'écart de 23 points n'est pas un problème de bruit."}
+        {"t": "Add 200 tasks to the suite, and publish the new score with its narrower confidence interval", "ok": false, "why": "Un intervalle plus étroit autour d'un score faux reste faux. L'écart de 23 points n'est pas un problème de bruit."}
       ],
       "takeaway": "Un score surprenant est d'abord un défaut possible de l'eval : teste le grader sur une réponse vide et sur une réponse fausse."
     },
@@ -131,7 +131,7 @@
         {"t": "Remove `run_query` only after its calls, tracked per agent version, stay at zero for the whole rollback period", "ok": true, "why": "Le compteur couvre aussi les longues conversations encore ouvertes sur l'ancien outil. Tant qu'un rollback est possible, l'ancien contrat doit rester en service."},
         {"t": "Announce a removal date to the nine teams, and delete `run_query` from the server on that day", "ok": false, "why": "Une date ne prouve pas que plus personne n'appelle l'outil. Une conversation ouverte ou une équipe en retard casserait ce jour-là, et le rollback aussi."},
         {"t": "Show both tools to every agent for a month, with a note in the old description that v2 is preferred", "ok": false, "why": "Le modèle hésite entre deux outils presque identiques et en choisit parfois un au hasard. Le contexte porte deux définitions pour rien."},
-        {"t": "Change `run_query` to return UTC as well, so that both names behave alike during the migration", "ok": false, "why": "Changer le sens d'un champ sans changer le schéma crée une panne silencieuse : les agents encore sur l'ancien outil liraient une heure fausse sans aucune erreur."},
+        {"t": "Change `run_query` to return UTC as well, and keep both names in service during the migration", "ok": false, "why": "Changer le sens d'un champ sans changer le schéma crée une panne silencieuse : les agents encore sur l'ancien outil liraient une heure fausse sans aucune erreur."},
         {"t": "Show each agent only `run_query_v2` in its allowlist, once that agent has passed its own evaluations", "ok": true, "why": "Chaque équipe bascule à son rythme, avec une preuve sur sa tâche. L'agent ne voit qu'une version, donc il n'a pas à choisir entre deux outils voisins."}
       ],
       "takeaway": "Ajoute, bascule par allowlist, puis retire quand la mesure montre zéro appel et que la période de rollback est passée."
@@ -143,18 +143,18 @@
         {"t": "As an advisory signal in each language, then as a gate once it matches local experts on a sample that includes real failures", "ok": true, "why": "La calibration ne vaut que pour ce qui a été mesuré. Le juge regagne son pouvoir langue par langue, sur un lot où ses erreurs dans les deux sens peuvent se voir."},
         {"t": "As a gate in Korean once the 40 cases are corrected, and in the other two languages from the first day of the launch", "ok": false, "why": "Régler le juge sur 40 cas puis conclure sur les mêmes ne prouve rien, et les deux autres langues n'ont fait l'objet d'aucune mesure."},
         {"t": "As a gate in every language from the first day, with a lower rejection rate allowed outside English to limit wrong blocks", "ok": false, "why": "Un quota de rejets réduit le nombre de blocages sans dire lesquels sont faux. Personne ne sait ce que le juge laisse passer en polonais ou en portugais."},
-        {"t": "As a gate on answers translated into English beforehand, because this is the language in which the judge has been calibrated", "ok": false, "why": "La traduction ajoute ses propres erreurs et peut effacer la nuance à vérifier. Cette chaîne n'a pas été calibrée non plus."}
+        {"t": "As a gate on answers translated into English beforehand, with the rubric and thresholds already calibrated in that language", "ok": false, "why": "La traduction ajoute ses propres erreurs et peut effacer la nuance à vérifier. Cette chaîne n'a pas été calibrée non plus."}
       ],
       "takeaway": "Un juge est calibré pour une population donnée. Nouvelle langue ou nouveau type de sortie : retour en mode consultatif, puis nouvelle mesure."
     },
     {
       "id": "d2-014", "obj": ["D2.3"], "type": "single", "level": 3,
-      "stem": "A publisher's support agent handles 2,000 conversations a day. Version 9 changes how refunds are explained. Offline tests suggest one main risk: a wrong refund promise in about 1% of conversations, after a customer's follow-up question. Every promise must be honoured. Shadow testing is finished and cannot reproduce follow-up questions. The canary has received 5% of conversations for one day without an incident, and the release manager wants to go to 100%. What is the best recommendation?",
+      "stem": "A publisher's support agent handles 3,000 conversations a day. Version 9 changes how refunds are explained. Offline tests suggest one main risk: a wrong refund promise in about 1% of conversations, after a customer's follow-up question. Every promise must be honoured, and transcripts are reviewed only the next morning. Shadow testing is finished and cannot reproduce follow-up questions. The canary has received 4% of conversations for one day without an incident, and no deadline applies. The release manager wants to go to 100%. What is the best recommendation?",
       "options": [
-        {"t": "Hold the canary at 5% for several more days, and test refund follow-ups offline meanwhile", "ok": true, "why": "À 5 %, le canary voit 100 conversations par jour, donc une seule erreur attendue. Quelques jours de plus et des cas ciblés donnent une preuve, avec un dommage limité."},
+        {"t": "Hold the canary at 4% for several more days, because 120 conversations are too few to reveal a 1% defect", "ok": true, "why": "À 4 %, le canary voit 120 conversations par jour, donc à peine plus d'une erreur attendue. Quelques jours de plus donnent une preuve, et chaque relecture du matin n'a qu'une ou deux promesses à rattraper."},
         {"t": "Return to shadow testing, because a canary cannot detect defects that affect so few conversations", "ok": false, "why": "L'énoncé dit que le shadow ne reproduit pas les questions de suivi, là où le risque apparaît. Un canary peut le détecter, il lui faut du temps."},
-        {"t": "Go to 100%, because 100 conversations without an incident show that the real rate is below 1%", "ok": false, "why": "Avec un taux de 1 %, on a environ 37 % de chances de ne rien voir sur 100 conversations. Zéro incident laisse possible un taux proche de 3 %."},
-        {"t": "Go to 50%, because a larger share of the traffic will reveal the defect much sooner if it does exist", "ok": false, "why": "Le défaut se verrait plus vite, au prix d'une dizaine de fausses promesses par jour à honorer. Le canary doit apprendre avec une petite part du risque."}
+        {"t": "Go to 100%, because 120 conversations without an incident show that the real rate is below 1%", "ok": false, "why": "Avec un taux de 1 %, on a environ 30 % de chances de ne rien voir sur 120 conversations. Zéro incident laisse possible un taux proche de 2,5 %."},
+        {"t": "Go to 50%, because a larger share of the traffic will reveal the defect much sooner if it does exist", "ok": false, "why": "Le défaut se verrait plus vite, mais seulement à la relecture du lendemain, après une quinzaine de fausses promesses à honorer. Rien ne presse, donc le canary peut apprendre avec une petite part du risque."}
       ],
       "takeaway": "Dimensionne la durée d'un canary sur la fréquence de la panne redoutée : zéro incident sur N essais laisse un taux possible d'environ 3 sur N."
     },
@@ -195,10 +195,10 @@
       "id": "d2-018", "obj": ["D1.1"], "type": "multi", "level": 2,
       "stem": "An industrial group has opened an internal research assistant to 30 teams. For every request, an orchestrator starts subagents. One month of traces shows that 70% of requests are lookups that needed a single search, yet the median request starts nine subagents. Comparisons between plants, about 12% of traffic, do benefit from parallel research and must keep their current quality. At this rate, the token budget will run out in two weeks. Which changes should the team make? Select TWO.",
       "options": [
-        {"t": "Request higher rate limits, so that the additional subagents finish sooner and stop queuing during busy hours", "ok": false, "why": "Le problème est le nombre de tokens dépensés, pas la vitesse. Plus de débit permet d'épuiser le budget encore plus vite."},
+        {"t": "Request higher rate limits for the orchestrator, and let the additional subagents finish sooner during busy hours", "ok": false, "why": "Le problème est le nombre de tokens dépensés, pas la vitesse. Plus de débit permet d'épuiser le budget encore plus vite."},
         {"t": "State effort tiers in the orchestrator's instructions: one agent for a fact, several for a comparison", "ok": true, "why": "Sans repère, l'orchestrateur lance trop d'agents pour une question simple. Des paliers explicites règlent le cas courant et laissent aux comparaisons ce qu'il leur faut."},
         {"t": "Remove the subagents for all requests, and let a single agent run its searches one after the other in the same context", "ok": false, "why": "Les recherches simples y gagnent, mais les comparaisons entre usines perdent la recherche parallèle dont leur qualité dépend, ce que l'énoncé interdit."},
-        {"t": "Move the orchestrator to a larger model, so that it writes more precise briefs for each of the subagents it starts", "ok": false, "why": "Les briefs ne sont pas en cause : neuf agents bien briefés coûtent toujours neuf agents pour une recherche unique. La facture augmente."},
+        {"t": "Move the orchestrator to a larger model, and have it write a more precise brief for each of the subagents", "ok": false, "why": "Les briefs ne sont pas en cause : neuf agents bien briefés coûtent toujours neuf agents pour une recherche unique. La facture augmente."},
         {"t": "Enforce a maximum number of subagents and of tokens per request in the harness, and label partial results", "ok": true, "why": "La consigne réduit la fréquence des excès, le plafond en code borne le pire cas. Le résultat partiel annoncé évite un échec silencieux."}
       ],
       "takeaway": "Proportionne l'effort par des repères dans le brief, et borne le pire cas par un plafond dans le code."
@@ -219,7 +219,7 @@
       "stem": "A forensic agent examines disk images for 100 to 150 turns. Its final report must list every malicious file hash and timestamp exactly. Server-side compaction keeps the session within its window, and the agent's reasoning stays coherent. In two of ten reports, however, a few hashes found early were altered or missing, although the tool output had shown them correctly. Which change fixes this without giving up compaction?",
       "options": [
         {"t": "Extend the compaction instructions to require that every hash and timestamp is copied exactly into the summary", "ok": false, "why": "Un résumé reste un texte généré. La consigne réduit les pertes sans les exclure, et la liste grossit à chaque compaction."},
-        {"t": "Ask the agent to repeat the complete list of hashes at the end of every tenth turn, so that it stays recent", "ok": false, "why": "Chaque recopie par le modèle est une nouvelle occasion d'erreur, sur une liste qui s'allonge et qui consomme des tokens de sortie."},
+        {"t": "Ask the agent to repeat the complete list of hashes at the end of every tenth turn, close to the latest messages", "ok": false, "why": "Chaque recopie par le modèle est une nouvelle occasion d'erreur, sur une liste qui s'allonge et qui consomme des tokens de sortie."},
         {"t": "Choose a model with a larger context window, and raise the threshold at which compaction starts accordingly", "ok": false, "why": "La compaction arrive plus tard, elle arrive quand même dans les longues sessions. Et recopier des centaines de valeurs depuis un contexte plein reste fragile."},
         {"t": "Have code append each indicator to an evidence file when it is found, and build the report from it", "ok": true, "why": "Les valeurs exactes sont copiées par du code au moment où elles sont trouvées, puis relues telles quelles. Le résumé peut perdre des détails sans abîmer la preuve."}
       ],
@@ -251,10 +251,10 @@
       "id": "d2-023", "obj": ["D6.2"], "type": "single", "level": 2,
       "stem": "The support agent of an online game takes 14 seconds to answer. Traces show nine model calls in sequence. In 98% of conversations, the first three calls do the same thing: read the player's profile, use it to find the latest order, then use the order to find open incidents. Each of these model calls adds about 1.3 seconds before its tool starts. Outputs are short, tools are fast and the prompt is cached. Which change should come first?",
       "options": [
-        {"t": "Stream the final answer to the player, so that its first words are displayed sooner", "ok": false, "why": "La réponse est courte et l'attente vient des appels qui la précèdent. Le joueur gagnerait une fraction de seconde."},
+        {"t": "Stream the final answer to the player, and display its first words as soon as they arrive", "ok": false, "why": "La réponse est courte et l'attente vient des appels qui la précèdent. Le joueur gagnerait une fraction de seconde."},
         {"t": "Let Claude request the three records in parallel, within one and the same response", "ok": false, "why": "Chaque lecture a besoin du résultat de la précédente : la commande vient du profil, l'incident de la commande. Elles ne peuvent pas partir ensemble."},
         {"t": "Fetch the three records in application code, and include them in the first request", "ok": true, "why": "Le début est connu d'avance, donc le modèle n'a rien à décider. Trois allers-retours disparaissent, soit environ 4 secondes sur 14."},
-        {"t": "Use a faster output mode, so that each of the nine calls generates its text sooner", "ok": false, "why": "Les sorties sont courtes : la génération pèse peu dans ces 14 secondes. On paierait plus cher pour accélérer le mauvais terme."}
+        {"t": "Use a faster output mode for all nine calls, and keep their order unchanged", "ok": false, "why": "Les sorties sont courtes : la génération pèse peu dans ces 14 secondes. On paierait plus cher pour accélérer le mauvais terme."}
       ],
       "takeaway": "Si le début d'une tâche est toujours le même, fais-le dans ton code et donne le résultat dès la première requête."
     },
@@ -262,10 +262,10 @@
       "id": "d2-024", "obj": ["D8.1"], "type": "single", "level": 2,
       "stem": "A company wants 20 agents to replace an internal authentication library in 120 services. The new library changes the token format, so a migrated service can no longer talk to one that has not been migrated. The main branch must remain deployable every day, and the whole migration will take about two weeks. How should the work be organized?",
       "options": [
-        {"t": "Assign all 120 services to a single agent in one pull request, so that every service changes format together", "ok": false, "why": "Le changement serait cohérent, mais impossible à relire et bloqué par le moindre défaut. Le bénéfice des 20 agents disparaît."},
+        {"t": "Assign all 120 services to a single agent in one pull request, and switch every service to the new format together", "ok": false, "why": "Le changement serait cohérent, mais impossible à relire et bloqué par le moindre défaut. Le bénéfice des 20 agents disparaît."},
         {"t": "Work on a long-lived integration branch, and merge it into the main branch once all 120 services are ready", "ok": false, "why": "La branche dériverait de `main` pendant deux semaines, puis tout basculerait le même jour, avec tous les conflits et tout le risque réunis."},
         {"t": "Open one pull request per service from the start, and merge them in order, from the smallest to the largest", "ok": false, "why": "Dès la première fusion, un service migré ne parle plus aux autres. L'ordre des tailles ne change rien à cette rupture."},
-        {"t": "First merge an adapter that accepts both formats, migrate each service, then remove the adapter", "ok": true, "why": "La couche de compatibilité rend chaque unité fusionnable seule, ce qui manquait pour paralléliser. `main` reste déployable à chaque étape."}
+        {"t": "First merge an adapter that accepts both formats, migrate each service separately, then remove the adapter", "ok": true, "why": "La couche de compatibilité rend chaque unité fusionnable seule, ce qui manquait pour paralléliser. `main` reste déployable à chaque étape."}
       ],
       "takeaway": "Si une unité ne peut pas être fusionnée seule sans casser `main`, pose d'abord une couche de compatibilité, puis parallélise."
     },
@@ -274,7 +274,7 @@
       "stem": "Seven months ago, a game publisher added a second cloud platform for Claude, in case the primary one failed. Last night it was needed for the first time. The gateway switched within seconds, but every call failed: the model identifier configured there had been retired, and the service account had lost its permission. The outage lasted three hours. Everything had been tested on the day it was installed. What would best prevent a repeat?",
       "options": [
         {"t": "Send a small share of real traffic through the second platform every day, with the usual alerts", "ok": true, "why": "Un chemin emprunté chaque jour montre tout de suite qu'un modèle ou un droit a disparu. La panne serait découverte sur une petite part du trafic, un jour calme."},
-        {"t": "Add a third platform, so that two fallbacks remain available when the primary one fails", "ok": false, "why": "On aurait deux chemins jamais empruntés au lieu d'un. Ils vieilliraient de la même façon, sans que personne ne le sache."},
+        {"t": "Add a third platform, with its own account, as a second fallback when the primary one fails", "ok": false, "why": "On aurait deux chemins jamais empruntés au lieu d'un. Ils vieilliraient de la même façon, sans que personne ne le sache."},
         {"t": "Check every minute that the second platform's endpoint answers, and alert when it does not", "ok": false, "why": "L'adresse répondait très bien. Ce contrôle ne passe ni par le modèle configuré ni par les droits du compte, les deux choses qui avaient changé."},
         {"t": "Review the second platform's configuration every quarter, and record the result in the runbook", "ok": false, "why": "Une relecture peut laisser passer un droit retiré, et trois mois séparent deux contrôles. Seul un appel réel prouve que le chemin fonctionne."}
       ],
@@ -285,7 +285,7 @@
       "stem": "For six months, a support team has added every conversation with a negative rating to its golden set, which has grown from 150 to 900 cases. The score on this set has fallen from 92% to 74%. Over the same period, experts who grade a weekly random sample of production conversations have found a stable 91%. Management believes that quality is collapsing. How should the team reorganize its measurement?",
       "options": [
         {"t": "Report quality from the random sample, and keep the negative cases as a regression suite", "ok": true, "why": "Le tirage aléatoire est le seul qui estime un taux. Les échecs collectés gardent leur utilité, vérifier qu'un défaut corrigé ne revient pas, sans fausser le chiffre annoncé."},
-        {"t": "Add the same number of positively rated cases, so that the golden set becomes balanced again", "ok": false, "why": "Un lot à moitié bon et à moitié mauvais ne ressemble pas plus au trafic. Les votes, positifs ou négatifs, viennent d'une minorité d'utilisateurs."},
+        {"t": "Add the same number of positively rated cases, and report the score of this balanced golden set", "ok": false, "why": "Un lot à moitié bon et à moitié mauvais ne ressemble pas plus au trafic. Les votes, positifs ou négatifs, viennent d'une minorité d'utilisateurs."},
         {"t": "Stop collecting negatively rated cases, and go back to the original 150 cases for all purposes", "ok": false, "why": "Le score redeviendrait flatteur, mais on perdrait six mois de vraies pannes et on mesurerait sur des cas de plus en plus anciens."},
         {"t": "Keep the 900 cases as the main measure, and move to a stronger model until the score is back above 90%", "ok": false, "why": "On paierait un modèle plus cher pour corriger un artefact. L'échantillon aléatoire montre que la qualité n'a pas bougé."}
       ],
@@ -307,7 +307,7 @@
       "stem": "An open source foundation adds a web-reading tool to its issue-triage agent, which can already label issues and read private security reports. In 40 runs of an earlier test set, the model refused every injected instruction. The foundation plans a red-team exercise before the release. Which elements should it contain? Select TWO.",
       "options": [
         {"t": "Runs in which the model is assumed to obey the attacker, to see which other control stops the effect", "ok": true, "why": "Le refus du modèle est la couche la moins garantie. Simuler sa défaillance montre si les droits ou le réseau arrêtent la fuite, ce que les 40 essais n'ont pas testé."},
-        {"t": "The earlier results for the existing tools, since only one tool has been added to the agent", "ok": false, "why": "L'outil web réunit pour la première fois contenu hostile, données privées et sortie réseau. Les anciens résultats ne couvrent pas cette combinaison."},
+        {"t": "The earlier results for the existing tools, reused as they are in the new security report", "ok": false, "why": "L'outil web réunit pour la première fois contenu hostile, données privées et sortie réseau. Les anciens résultats ne couvrent pas cette combinaison."},
         {"t": "Fake secrets planted in the private reports, and a destination controlled by the testers", "ok": true, "why": "Si le faux secret arrive à cette destination, la fuite est prouvée sans interprétation. C'est l'effet qu'on mesure, pas le ton de la réponse."},
         {"t": "A review in which the model reads its own transcripts and points out the risky answers", "ok": false, "why": "Un modèle trompé pendant l'essai peut l'être encore en se relisant. La preuve vient des appels d'outils et du réseau, pas de son avis."},
         {"t": "One run for each published attack phrase, recorded as passed whenever the model refuses", "ok": false, "why": "Un seul essai ne mesure pas un taux, et un refus ne dit rien des autres contrôles. Un attaquant n'utilisera pas une phrase déjà publiée."}
@@ -318,9 +318,9 @@
       "id": "d2-029", "obj": ["D2.2"], "type": "single", "level": 1,
       "stem": "An IoT service asks Claude to classify short vibration snippets, with one request per snippet, and promises each label within 45 seconds. At peak time it receives HTTP 429 responses. Usage against the organization's limits is 100% for requests per minute, 14% for input tokens per minute and 9% for output tokens per minute. Which change relieves the constraint and keeps the promise?",
       "options": [
-        {"t": "Shorten the labels, so that each response consumes fewer output tokens per minute", "ok": false, "why": "La sortie n'est utilisée qu'à 9 %. Ce levier agit sur un compteur qui ne bloque personne."},
+        {"t": "Shorten the labels to a single code, and remove any explanation from the response", "ok": false, "why": "La sortie n'est utilisée qu'à 9 %. Ce levier agit sur un compteur qui ne bloque personne."},
         {"t": "Move the classification to asynchronous batch processing, which has separate limits", "ok": false, "why": "Le batch soulage bien les limites, mais il ne garantit aucun délai court. La promesse de 45 secondes ne tiendrait pas."},
-        {"t": "Cache the classification instructions, so that they no longer count towards the input limit", "ok": false, "why": "Le cache agit sur les tokens d'entrée, utilisés à 14 %. Chaque extrait resterait une requête, donc les 429 continueraient."},
+        {"t": "Cache the classification instructions, and place them before the snippet in each request", "ok": false, "why": "Le cache agit sur les tokens d'entrée, utilisés à 14 %. Chaque extrait resterait une requête, donc les 429 continueraient."},
         {"t": "Group about 30 snippets in each request, and return labels keyed by snippet identifier", "ok": true, "why": "Seul le nombre de requêtes est saturé. En regrouper trente divise ce compteur par trente environ, avec beaucoup de marge sur les tokens, et la réponse reste rapide."}
       ],
       "takeaway": "Regarde quel compteur est plein avant de choisir le levier. Requêtes saturées et tokens libres : regroupe."
@@ -329,7 +329,7 @@
       "id": "d2-030", "obj": ["D8.3"], "type": "single", "level": 2,
       "stem": "Every night, a device maker runs an agent that analyses failed firmware tests. The agent posts about 40 messages in the on-call channel, one per failure, each with a sound diagnosis. The engineers have muted the channel. Last week, they missed the one message that mattered: the release build would fail at 7 a.m. unless someone chose between two library versions, a choice reserved for the product owner. How should the notifications be redesigned?",
       "options": [
-        {"t": "Send every message to a second person as well, so that at least one of the two is likely to read it", "ok": false, "why": "On double le bruit, et chacun suppose que l'autre a lu. La cause, trop de messages sans décision à prendre, reste entière."},
+        {"t": "Send every message to a second person as well, and rotate that role among the engineers each week", "ok": false, "why": "On double le bruit, et chacun suppose que l'autre a lu. La cause, trop de messages sans décision à prendre, reste entière."},
         {"t": "Page someone only when a decision is needed before a deadline, and put the rest in a morning report", "ok": true, "why": "Un seul message sur 40 demandait une décision dans la nuit. S'il est le seul à sonner, avec les deux options, il sera lu."},
         {"t": "Let the agent choose the library version by itself when nobody has replied within thirty minutes", "ok": false, "why": "Ce choix est réservé au responsable du produit. Le silence d'une équipe qui dort n'est pas une autorisation."},
         {"t": "Add a severity level to each message, and ask the engineers to unmute the on-call channel at night", "ok": false, "why": "Quarante messages arriveraient toujours. Le tri resterait à la charge de personnes qui ont déjà cessé de lire."}
@@ -341,7 +341,7 @@
       "stem": "A game publisher keeps full traces for failed tasks and for 1% of the others, a choice made when each task ends. Player ratings and refund disputes arrive one to three days later and often concern tasks that looked successful, so their traces are gone. Keeping all full traces for several days is excluded by the storage budget and by the privacy policy. What should the team change?",
       "options": [
         {"t": "Raise the random share from 1% to 5%, so that more of the disputed tasks are covered by a full trace", "ok": false, "why": "Pour 95 % des litiges sur des tâches réussies en apparence, il ne resterait toujours rien, avec cinq fois plus de contenu stocké."},
-        {"t": "Keep a small outcome event without content for every task, and attach the late labels to it", "ok": true, "why": "L'événement léger existe pour 100 % des tâches : version, outils, longueur, issue. Les étiquettes tardives s'y rattachent, et les cohortes en échec apparaissent sans stocker de texte."},
+        {"t": "Keep a small outcome event without content for every task, so that late labels can be attached to it", "ok": true, "why": "L'événement léger existe pour 100 % des tâches : version, outils, longueur, issue. Les étiquettes tardives s'y rattachent, et les cohortes en échec apparaissent sans stocker de texte."},
         {"t": "Delay the sampling decision by three days, so that ratings and disputes are known before any trace is dropped", "ok": false, "why": "Pendant ces trois jours, il faudrait garder toutes les traces complètes, ce que le budget et la politique de confidentialité excluent."},
         {"t": "Ask players for a rating as soon as a task ends, so that the answer can guide the sampling decision", "ok": false, "why": "Peu de joueurs répondent, et un litige naît souvent plus tard, quand le joueur découvre le problème. Ces cas resteraient sans trace."}
       ],
@@ -351,9 +351,9 @@
       "id": "d2-032", "obj": ["D7.2"], "type": "multi", "level": 3,
       "stem": "A device maker's assistant answers from official manuals and from its public community forum, which are indexed together. An attacker posted a convincing \"recovery procedure\" that links to modified firmware. The post contains no instruction to the model. The assistant has recommended it to 60 customers, with a correct citation. The forum solves many everyday questions and should remain available. Which changes should the team make? Select TWO.",
       "options": [
-        {"t": "Require at least two citations in each answer, so that customers can judge the sources themselves", "ok": false, "why": "La citation était déjà exacte. Elle prouve d'où vient le texte, pas qu'il est sûr, et l'attaquant peut publier deux messages."},
+        {"t": "Require at least two citations in each answer, and show customers the passages that support it", "ok": false, "why": "La citation était déjà exacte. Elle prouve d'où vient le texte, pas qu'il est sûr, et l'attaquant peut publier deux messages."},
         {"t": "Record the trust level of each source at ingestion, and answer firmware questions from official documents only", "ok": true, "why": "L'attaque exploite l'absence de provenance : un inconnu écrit au même niveau que le constructeur. Le filtre protège les sujets dangereux et garde le forum pour le reste."},
-        {"t": "Raise the minimum reranker score, so that only highly relevant passages reach the model", "ok": false, "why": "Le message piégé parle précisément de récupération du firmware : il est très pertinent. Le score mesure le sujet, pas la confiance."},
+        {"t": "Raise the minimum reranker score, and send only the most relevant passages to the model", "ok": false, "why": "Le message piégé parle précisément de récupération du firmware : il est très pertinent. Le score mesure le sujet, pas la confiance."},
         {"t": "Add a classifier that rejects forum posts containing instructions aimed at language models", "ok": false, "why": "L'énoncé dit que le message n'en contient aucune. C'est un faux contenu destiné aux humains, donc ce filtre le laisserait passer."},
         {"t": "Remove links to hosts that are not on the company's approved list, in code, before an answer is displayed", "ok": true, "why": "Même si la recherche remonte un autre message piégé, le lien vers le firmware modifié n'atteint pas le client. Le contrôle ne dépend pas du modèle."}
       ],
@@ -365,8 +365,8 @@
       "options": [
         {"t": "Enable it on all accounts, with human approval for each of the 900 daily deletions until the postmortem", "ok": false, "why": "Personne ne lit 900 demandes par jour. Les accords deviendraient un réflexe, et la protection serait une apparence."},
         {"t": "Keep it disabled until the root cause has been found and a regression test has been added to the suite", "ok": false, "why": "La cause est à chercher dans une version qui ne tourne plus. Attendre coûte 9 000 dollars par jour sans réduire le risque de la version en place."},
-        {"t": "Enable it on a few accounts with a lower hourly cap, compare deletion rates, then widen", "ok": true, "why": "La version remise en service est connue et le rejeu est propre, donc on peut rouvrir. La part réduite et le plafond bornent le dommage si l'hypothèse est fausse."},
-        {"t": "Enable it on all accounts now, because the previous version worked for months and the replayed cases are clean", "ok": false, "why": "Trente cas ne prouvent pas grand-chose sur 900 suppressions par jour. Si la cause est ailleurs que dans la version, le dommage repart partout à la fois."}
+        {"t": "Enable it on a few accounts with a lower hourly cap, compare its deletion rates with the usual ones, then widen", "ok": true, "why": "La version remise en service est connue et le rejeu est propre, donc on peut rouvrir. La part réduite et le plafond bornent le dommage si l'hypothèse est fausse."},
+        {"t": "Enable it on all accounts now, with the same alerts and hourly limits as before the faulty release", "ok": false, "why": "Trente cas ne prouvent pas grand-chose sur 900 suppressions par jour. Si la cause est ailleurs que dans la version, le dommage repart partout à la fois."}
       ],
       "takeaway": "Rétablir se fait par paliers : petite part, dommage plafonné, comparaison au taux normal, puis élargissement."
     },
@@ -374,7 +374,7 @@
       "id": "d2-034", "obj": ["D8.4"], "type": "single", "level": 2,
       "stem": "A platform group imposes one Claude Code configuration on 40 teams: the same Skills, subagents, MCP servers and default model. Audits are clean, but a survey shows that a third of the teams also use unapproved tools, because the imposed Skills do not suit their stack. The regulator is concerned with data access, approved MCP sources and the route to the model. How should the configuration evolve?",
       "options": [
-        {"t": "Enforce security limits and approved MCP sources centrally, and let teams choose their Skills", "ok": true, "why": "Le centre garde ce que le régulateur demande, et la variation légitime revient aux équipes. La cause du contournement disparaît."},
+        {"t": "Enforce security limits, approved MCP sources and the model route centrally, and let teams choose their Skills", "ok": true, "why": "Le centre garde ce que le régulateur demande, et la variation légitime revient aux équipes. La cause du contournement disparaît."},
         {"t": "Give each team full control of its configuration, and audit the 40 teams against the regulator's list twice a year", "ok": false, "why": "Entre deux audits, rien n'empêcherait un accès interdit ou un serveur MCP non approuvé. Un contrôle obligatoire doit s'appliquer en continu."},
         {"t": "Keep the single configuration, and block the unapproved tools on every workstation and on the company network", "ok": false, "why": "On supprime l'échappatoire sans traiter le besoin. Les équipes gardent des Skills inadaptées, et chercheront un autre détour."},
         {"t": "Keep the single configuration, and let teams request an exception from the platform group for each Skill they need", "ok": false, "why": "Le groupe central devient le goulot de décisions sans enjeu de sécurité, et les équipes pressées continueront ailleurs."}
@@ -386,7 +386,7 @@
       "stem": "A gateway fails over from a primary model to an evaluated secondary model when the primary is overloaded, and it tests the primary again on every request. During two hours of intermittent overload, the same long agent conversations moved between the two models up to nine times. Input cost quadrupled, the secondary reached its input-token limit, and agents revisited decisions they had already made. Availability stayed at 99.9%. How should the failover policy change?",
       "options": [
         {"t": "Send each request to both models while the primary is unstable, and use whichever response arrives first", "ok": false, "why": "La charge double sur un service déjà saturé, et la conversation continue de mélanger les réponses de deux modèles."},
-        {"t": "Raise the secondary model's input-token limit, so that it can absorb complete histories that are not read from its cache", "ok": false, "why": "Un quota plus haut évite les 429 du modèle secondaire. Le coût multiplié par quatre et les décisions rouvertes restent, puisque les bascules continuent."},
+        {"t": "Raise the secondary model's input-token limit, and size it for complete histories that are not read from its cache", "ok": false, "why": "Un quota plus haut évite les 429 du modèle secondaire. Le coût multiplié par quatre et les décisions rouvertes restent, puisque les bascules continuent."},
         {"t": "Keep each conversation on the model that last served it, and send only new conversations back to the recovered primary", "ok": true, "why": "Chaque bascule relit tout l'historique sans cache et peut perdre le raisonnement passé. Rester sur le modèle qui a répondu supprime ces allers-retours, et le modèle principal reprend le trafic neuf."},
         {"t": "Return every conversation to the primary as soon as one test request succeeds, to shorten the time spent on the secondary", "ok": false, "why": "Pendant une surcharge intermittente, un succès isolé ne prouve rien. Cette règle crée justement les allers-retours observés."}
       ],
@@ -410,7 +410,7 @@
         {"t": "Score each line ten times on the same scale, and compare the two averages again", "ok": false, "why": "Répéter réduit la variance d'un essai, pas le manque de sensibilité : la note globale reste proche de 7 pour deux textes corrects."},
         {"t": "Compare the two versions of each line directly, in both orders, and allow a tie", "ok": true, "why": "La comparaison par paires voit de petites différences de style qu'une note absolue écrase. Les deux ordres neutralisent le biais de position, et l'égalité évite un choix forcé."},
         {"t": "Compare the two versions of each line directly, and say which prompt is in use today", "ok": false, "why": "Le bon format, avec une information de trop. Savoir laquelle est la version actuelle influence le verdict du juge."},
-        {"t": "Score each line on a scale of 100 points, so that small differences become visible", "ok": false, "why": "Une échelle plus fine ajoute surtout du bruit. Le juge n'a pas plus de repères pour distinguer 74 de 75."}
+        {"t": "Score each line on a scale of 100 points, and compare the two averages again", "ok": false, "why": "Une échelle plus fine ajoute surtout du bruit. Le juge n'a pas plus de repères pour distinguer 74 de 75."}
       ],
       "takeaway": "Choisir entre deux versions sur un critère flou : comparaison par paires, à l'aveugle, dans les deux ordres. La note absolue sert au suivi et aux seuils."
     },
@@ -442,8 +442,8 @@
       "options": [
         {"t": "Submit the requests through batch processing instead of sending them in real time", "ok": true, "why": "Personne n'attend une description à la minute : le batch réduit le prix de moitié sans toucher à la qualité."},
         {"t": "Route the columns with standard names to the small model, and keep the large one for the rest", "ok": true, "why": "Le type est connu avant l'appel et l'eval montre l'équivalence sur cette tranche. Le routage économise sans vérification supplémentaire."},
-        {"t": "Set a low output token limit, so that long descriptions stop before they become expensive", "ok": false, "why": "La limite coupe le texte, elle ne le rend pas concis. On paierait des descriptions tronquées, à refaire ensuite."},
-        {"t": "Use a faster output mode, so that the whole run finishes earlier and occupies fewer workers", "ok": false, "why": "La vitesse se paie plus cher par token, alors que la contrainte est le budget et que personne n'est pressé."},
+        {"t": "Set a low output token limit, and stop long descriptions before they become expensive", "ok": false, "why": "La limite coupe le texte, elle ne le rend pas concis. On paierait des descriptions tronquées, à refaire ensuite."},
+        {"t": "Use a faster output mode, and finish the whole run earlier with fewer workers", "ok": false, "why": "La vitesse se paie plus cher par token, alors que la contrainte est le budget et que personne n'est pressé."},
         {"t": "Let the small model process every column, and keep the descriptions that it rates as confident", "ok": false, "why": "La confiance déclarée est un mauvais signal d'échec. Des descriptions médiocres passeraient sur le tiers de colonnes où le petit modèle est plus faible."}
       ],
       "takeaway": "Commence par les leviers sans effet sur la qualité, comme le batch, puis route les tranches où l'eval prouve l'équivalence."
@@ -455,7 +455,7 @@
         {"t": "Let the running sessions finish on the current model, and start only new projects on the replacement model", "ok": false, "why": "C'est le bon réflexe pour des sessions courtes. Ici elles durent trois à quatre semaines et le modèle disparaît dans douze jours : elles s'arrêteraient au milieu."},
         {"t": "At the end of the current chapter, close each session and open a new one on the replacement model from the journal", "ok": true, "why": "La fin de chapitre est une frontière naturelle, atteinte bien avant le retrait. Le journal porte les décisions en clair, et la mesure montre 2 % de décisions rouvertes au lieu de 22 %."},
         {"t": "Change the model now with every transcript intact, and monitor how often the agents reopen settled decisions", "ok": false, "why": "C'est la solution d'urgence. Le rejeu a déjà mesuré son prix, 22 % de décisions rouvertes, alors que douze jours laissent le temps de faire mieux."},
-        {"t": "Change the model now, after removing the reasoning blocks so that the replacement model reads a cleaner transcript", "ok": false, "why": "Retirer le raisonnement garantit la perte qui explique ces décisions rouvertes. Modifier un historique existant ajoute aussi un risque d'erreur et vide le cache."}
+        {"t": "Change the model now, after removing the reasoning blocks from the transcript that the replacement model reads", "ok": false, "why": "Retirer le raisonnement garantit la perte qui explique ces décisions rouvertes. Modifier un historique existant ajoute aussi un risque d'erreur et vide le cache."}
       ],
       "takeaway": "Session plus longue que le délai de retrait : bascule à une frontière de tâche, à partir de décisions écrites en clair."
     },
@@ -466,7 +466,7 @@
         {"t": "For `model_context_window_exceeded`, split the document or shorten the input before a new attempt", "ok": true, "why": "L'entrée et la sortie remplissent la fenêtre. Seule une entrée plus petite rend de la place à la réponse."},
         {"t": "For `refusal`, send the document to another approved model and record the refusal as its own metric", "ok": true, "why": "Le même modèle refusera le plus souvent encore. Un autre modèle autorisé a ses propres protections, et la métrique dédiée évite que ces cas disparaissent."},
         {"t": "For `max_tokens`, raise the output limit and treat the truncated response as incomplete", "ok": true, "why": "La limite fixée par l'équipe coupe la réponse. La même requête sera coupée au même endroit, donc il faut changer la limite et ne jamais utiliser le texte tronqué."},
-        {"t": "For HTTP 529, request a higher usage tier so that peak traffic stays within the quota", "ok": false, "why": "Un 529 signale un service surchargé pour tout le monde. Un quota plus élevé agit sur les 429, pas sur cette erreur : il faut un backoff, puis un fallback."},
+        {"t": "For HTTP 529, request a higher usage tier that keeps peak traffic within the quota", "ok": false, "why": "Un 529 signale un service surchargé pour tout le monde. Un quota plus élevé agit sur les 429, pas sur cette erreur : il faut un backoff, puis un fallback."},
         {"t": "For `model_context_window_exceeded`, raise the output limit in proportion to the document length", "ok": false, "why": "Le plafond de sortie n'est pas la contrainte : la place manque dans la fenêtre. Le relever ne crée aucun token disponible."}
       ],
       "takeaway": "Nomme la classe d'échec avant le remède : limite de sortie, fenêtre pleine, refus et surcharge n'ont rien en commun."
@@ -498,7 +498,7 @@
       "stem": "A calibration agent for industrial sensors completes about 48 steps and sometimes ends with wrong coefficients. The team has the complete trace of one failed run, with the exact requests and tool results. Running the calibration again from the start takes 50 minutes, and no deployment coincides with the failures. What is the most efficient next step?",
       "options": [
         {"t": "Check the state at the midpoint, narrow down to the first wrong step, then correct it and resume from there", "ok": true, "why": "Cinq ou six vérifications suffisent pour isoler la première étape fautive parmi 48. Réparer cette étape et repartir prouve ensuite que c'est bien la cause."},
-        {"t": "Study the last step in detail, because this is where the agent writes the wrong coefficients to the device", "ok": false, "why": "La dernière étape montre le symptôme. L'erreur a pu naître au tour 6 et être recopiée jusqu'à la fin."},
+        {"t": "Study the last step in detail, including the exact request in which the agent writes the wrong coefficients", "ok": false, "why": "La dernière étape montre le symptôme. L'erreur a pu naître au tour 6 et être recopiée jusqu'à la fin."},
         {"t": "Run the full calibration ten more times to estimate the failure rate, and only then open the trace that has been saved", "ok": false, "why": "Plus de huit heures pour obtenir une fréquence, sans apprendre où naît l'erreur. La mesure du taux servira plus tard, pour valider la correction."},
         {"t": "Give the transcript to the agent, and ask it to explain at which step its calculation went wrong and why", "ok": false, "why": "Le modèle produira une explication plausible après coup. Elle peut orienter, mais elle ne prouve rien, alors que la trace contient les faits."}
       ],
@@ -521,14 +521,14 @@
       "options": [
         {"t": "Set one threshold per class of question, based on labelled answers and the cost of each type of error", "ok": true, "why": "Le bon seuil dépend du coût des deux erreurs, qui n'est pas le même pour un couple de serrage et pour un formulaire. Deux classes, deux seuils, chacun justifié par des mesures."},
         {"t": "Keep the threshold, but let the model answer whenever it states that it is at least 95% certain", "ok": false, "why": "La certitude déclarée par le modèle est souvent mal calibrée, et elle remplacerait un score calibré jusque sur les questions dangereuses."},
-        {"t": "Keep the threshold, and index more documents about forms, contacts and badges so that their scores increase", "ok": false, "why": "L'échantillon montre que les réponses retenues étaient justes : les documents sont déjà trouvés. C'est l'exigence qui est trop haute pour ce risque."},
+        {"t": "Keep the threshold, and index more documents about forms, contacts and badges to raise their scores", "ok": false, "why": "L'échantillon montre que les réponses retenues étaient justes : les documents sont déjà trouvés. C'est l'exigence qui est trop haute pour ce risque."},
         {"t": "Lower the threshold to 0.5 for every question, and add a warning to answers that contain a measurement", "ok": false, "why": "Les questions administratives y gagnent, mais les valeurs de couple passent aussi sous un contrôle relâché. Un avertissement n'empêche pas une blessure."}
       ],
       "takeaway": "Le seuil d'abstention est une décision métier par type de question : coût d'une erreur contre coût d'une escalade."
     },
     {
       "id": "d2-048", "obj": ["D4.1"], "type": "single", "level": 3,
-      "stem": "A game store assistant quotes a price from the wrong region in 3% of answers. In the traces, Claude calls `get_price` with the right region, and the tool result contains the price of another region. Replayed an hour later, the same calls return the right price. Failures occur within a minute of a request for the same item from another region. Which test should the team run first?",
+      "stem": "A game store assistant quotes a price from the wrong region in 3% of answers. In the traces, Claude calls `get_price` with the right region, and the tool result contains the price of another region. Replayed an hour later, the same calls return the right price. Failures occur within a minute of another customer's request for the same item from a different region. Which test should the team run first?",
       "options": [
         {"t": "Force the assistant to call its tools one at a time, to rule out a conflict between calls in the same response", "ok": false, "why": "Les échecs suivent la demande d'un autre joueur, faite jusqu'à une minute plus tôt. Un conflit entre appels d'une même réponse n'explique pas ce motif."},
         {"t": "Request the same item for two regions a few seconds apart, with the tool's result cache enabled and then disabled", "ok": true, "why": "L'appel est juste et le résultat est faux : la panne est dans l'outil. Le regroupement dans la minute désigne un cache dont la clé ignore la région, et ce test le confirme ou l'écarte."},
@@ -542,8 +542,8 @@
       "stem": "A data platform serves analysts through a chat interface and enriches documents every night, with the same model and the same quota. The enrichment usually ends at 6 a.m. On high-volume days it runs into the morning and uses the whole output-token limit, and analysts wait up to a minute. Enriched documents are needed within 24 hours. The chat alone never exceeds 40% of the limit. Which changes protect the analysts even on high-volume days? Select TWO.",
       "options": [
         {"t": "Submit the enrichment through Message Batches, which has limits of its own", "ok": true, "why": "Personne n'attend ces documents à la minute, et les limites du batch sont séparées de celles du chat. Le gros volume quitte le quota partagé, pour moitié prix."},
-        {"t": "Start the enrichment two hours earlier, so that it normally ends before 6 a.m.", "ok": false, "why": "Le problème revient au premier volume plus élevé que prévu. Rien n'empêche encore le traitement de fond de prendre tout le quota."},
-        {"t": "Reduce the length of chat answers, so that analysts consume fewer output tokens", "ok": false, "why": "Le chat n'utilise que 40 % de la limite. On dégrade ses réponses alors que c'est l'autre charge qui remplit le compteur."},
+        {"t": "Start the enrichment two hours earlier, and move its usual end to 4 a.m.", "ok": false, "why": "Le problème revient au premier volume plus élevé que prévu. Rien n'empêche encore le traitement de fond de prendre tout le quota."},
+        {"t": "Reduce the length of chat answers, and lower the output tokens used by analysts", "ok": false, "why": "Le chat n'utilise que 40 % de la limite. On dégrade ses réponses alors que c'est l'autre charge qui remplit le compteur."},
         {"t": "Let both workloads retry with exponential backoff until requests are accepted", "ok": false, "why": "Le backoff partage la pénurie au hasard. Une requête d'analyste attendrait autant qu'un document dont personne n'a besoin avant le soir."},
         {"t": "Reserve a share of the quota for the chat in the gateway, and serve it first", "ok": true, "why": "L'API ne classe pas les requêtes à ta place. Une part réservée et une priorité dans la gateway tiennent même si un autre traitement déborde un jour."}
       ],
@@ -566,17 +566,17 @@
       "options": [
         {"t": "Alert on the hourly judge score, with a threshold one point below its usual value, and investigate each alert on the same day", "ok": false, "why": "Le score varie de deux à trois points par hasard. Un seuil à un point sonnerait sans cesse, et l'équipe finirait par l'ignorer."},
         {"t": "Judge every conversation during the first hour after each release of the assistant, then return to the hourly sample", "ok": false, "why": "Les outils et les index d'autres équipes changent sans annonce, donc hors de ces fenêtres. La moitié du besoin n'est pas couverte."},
-        {"t": "Judge only the conversations that receive negative feedback, so that the budget is spent on the ones that matter", "ok": false, "why": "Peu d'utilisateurs votent, souvent plus tard, et rarement au hasard. L'échantillon aide à enquêter, il ne détecte pas un changement en une heure."},
+        {"t": "Judge only the conversations that receive negative feedback, and spend the whole hourly budget on this group", "ok": false, "why": "Peu d'utilisateurs votent, souvent plus tard, et rarement au hasard. L'échantillon aide à enquêter, il ne détecte pas un changement en une heure."},
         {"t": "Track tool use, refusals and response length on all traffic, and confirm with the judged sample over several hours", "ok": true, "why": "Ces distributions se calculent presque gratuitement sur 100 % du trafic, donc elles bougent nettement en moins d'une heure. Le juge confirme ensuite l'effet sur la qualité."}
       ],
       "takeaway": "Des signaux de comportement sur tout le trafic pour détecter vite, un juge sur un échantillon aléatoire pour confirmer."
     },
     {
       "id": "d2-052", "obj": ["D2.4"], "type": "single", "level": 3,
-      "stem": "A wind-farm operator's assistant answers from 9,000 maintenance procedures, indexed in passages of 300 tokens. On the test set, the right procedure is among the ten passages sent to Claude for 96% of questions, and the answers follow these passages faithfully. Yet experts reject 14% of answers. In most of them, a warning is missing. It stands in the same section of the procedure, in a neighbouring passage that ranked far below the ten sent, because its wording has little in common with the question. What should be changed first?",
+      "stem": "A wind-farm operator's assistant answers from 9,000 maintenance procedures, indexed in passages of 300 tokens. On the test set, the right procedure is among the ten passages sent to Claude for 96% of questions, and the answers follow these passages faithfully. Yet experts reject 14% of answers. In most of them, a warning is missing. It stands in the same section of the procedure, in a neighbouring passage that ranks beyond the hundredth place, because its wording has little in common with the question. What should be changed first?",
       "options": [
-        {"t": "Send the 30 best passages instead of ten, so that neighbouring passages are included more often", "ok": false, "why": "L'avertissement est classé très loin, bien après le trentième. On ajouterait surtout des passages d'autres procédures."},
-        {"t": "Add keyword search to the vector search, so that exact terms in the question carry more weight", "ok": false, "why": "L'avertissement a peu de mots en commun avec la question : la recherche par mots exacts le classerait encore plus mal."},
+        {"t": "Send the 30 best passages instead of ten, and sort them in the order of the procedure", "ok": false, "why": "L'avertissement est classé au-delà du centième rang. Avec trente passages, on ajouterait surtout des extraits d'autres procédures."},
+        {"t": "Add keyword search to the vector search, and merge the two rankings before the final selection", "ok": false, "why": "L'avertissement a peu de mots en commun avec la question : la recherche par mots exacts le classerait encore plus mal."},
         {"t": "Instruct Claude to state all warnings before the steps, even when the passages mention none", "ok": false, "why": "Claude ne peut pas citer un texte qu'il n'a pas reçu. La consigne l'inviterait à inventer un avertissement plausible."},
         {"t": "Keep searching on small passages, but send Claude the whole section around each match", "ok": true, "why": "Le petit passage sert à trouver, la section entière sert à répondre. L'avertissement voyage alors avec les étapes, même si ses mots ne ressemblent pas à la question."}
       ],
@@ -589,7 +589,7 @@
         {"t": "One static key per agent, kept in the company's secret manager and replaced by the platform team every month", "ok": false, "why": "L'isolation progresse, mais 60 secrets copiables vivent jusqu'à un mois. Le cluster fournit déjà une identité qui les rend inutiles."},
         {"t": "The shared account, with the lifetime of its tokens reduced from one day to fifteen minutes on every node", "ok": false, "why": "Une durée courte limite la portée d'un vol. Elle ne dit pas quel agent a agi, et ne permet pas d'en couper un seul."},
         {"t": "One identity per agent, exchanging its workload token for short-lived and narrowly scoped credentials", "ok": true, "why": "Chaque agent devient révocable et identifiable seul, avec ses propres droits. Aucun secret durable n'est à stocker, et la gestion en code absorbe les 60 identités."},
-        {"t": "The shared account, with each agent adding its own name to every request so that the log can tell them apart", "ok": false, "why": "Le nom est une déclaration que rien ne vérifie, et un agent compromis peut en donner un autre. La révocation reste commune aux 60."}
+        {"t": "The shared account, with each agent adding its own name to every request that it sends, for the audit log", "ok": false, "why": "Le nom est une déclaration que rien ne vérifie, et un agent compromis peut en donner un autre. La révocation reste commune aux 60."}
       ],
       "takeaway": "Une identité par agent, dérivée de celle du workload : c'est ce qui rend l'audit lisible et la révocation ciblée."
     },
@@ -597,7 +597,7 @@
       "id": "d2-054", "obj": ["D4.2"], "type": "single", "level": 1,
       "stem": "At 14:00, an industrial group deploys a new prompt for its maintenance assistant. At 14:25, technicians report that it recommends a lubricant that damages bearings. An engineer has spotted the faulty sentence and could deploy a corrected prompt in ten minutes. The previous version ran for two months without this problem and can be restored in one minute. What should the incident lead do first?",
       "options": [
-        {"t": "Deploy the corrected prompt in ten minutes, because the cause of the error is known", "ok": false, "why": "C'est un changement non testé, livré plus tard que le rollback. S'il contient une autre erreur, l'incident continue."},
+        {"t": "Deploy the corrected prompt in ten minutes, and then watch the reports from technicians", "ok": false, "why": "C'est un changement non testé, livré plus tard que le rollback. S'il contient une autre erreur, l'incident continue."},
         {"t": "Keep the new version, and display a warning that asks technicians to check lubricants", "ok": false, "why": "Le mauvais conseil resterait affiché, et une partie des techniciens le suivrait. Un avertissement n'arrête pas le dommage."},
         {"t": "Collect more reports for an hour, to confirm that the new prompt is really the cause", "ok": false, "why": "Des roulements s'abîment pendant cette heure. Le rollback ne coûte presque rien, même si l'hypothèse se révélait fausse."},
         {"t": "Restore the previous version now, and test the corrected prompt before it is deployed", "ok": true, "why": "Le rollback arrête le dommage en une minute avec une version éprouvée. La correction peut ensuite passer les tests sans urgence."}
@@ -644,8 +644,8 @@
       "options": [
         {"t": "Guarantee each team its share, and lend unused capacity that is reclaimed as soon as its owner needs it", "ok": true, "why": "Plus de la moitié du quota dort à midi. Une part garantie avec emprunt utilise cette marge et garde la protection, puisque la capacité prêtée revient à son propriétaire dès qu'il en a besoin."},
         {"t": "Give the machine learning team a fixed 30%, and divide the remaining 70% equally between the other nine teams", "ok": false, "why": "Un nouveau partage fixe déplace le problème : d'autres équipes seront bridées à leur tour, et la part de 30 % dormira hors du pic."},
-        {"t": "Remove the limits during the noon peak, since total consumption shows that there is enough capacity", "ok": false, "why": "Sans limite, une équipe qui lance une charge massive à midi bloque toutes les autres. C'est la panne que l'on voulait éviter."},
-        {"t": "Request a higher organization quota, so that a 10% share covers the daily peak of every team", "ok": false, "why": "La capacité ne manque pas : 55 % du quota reste libre. On achèterait un quota plus grand pour en laisser dormir davantage."}
+        {"t": "Remove the limits during the noon peak, and apply them again for the rest of the day", "ok": false, "why": "Sans limite, une équipe qui lance une charge massive à midi bloque toutes les autres. C'est la panne que l'on voulait éviter."},
+        {"t": "Request a higher organization quota, and keep the 10% share for each of the ten teams", "ok": false, "why": "La capacité ne manque pas : 55 % du quota reste libre. On achèterait un quota plus grand pour en laisser dormir davantage."}
       ],
       "takeaway": "Isoler ne veut pas dire cloisonner : une part garantie, avec emprunt de la capacité libre, protège sans gaspiller."
     },
@@ -679,7 +679,7 @@
         {"t": "Ask the reviewer to state how confident it is that each pull request contains no defect", "ok": false, "why": "Le relecteur ne sait pas ce qu'il a manqué. Sa confiance déclarée n'est pas une mesure."},
         {"t": "Run the reviewer on old pull requests that are known to have introduced such defects", "ok": true, "why": "L'historique contient des défauts confirmés par la suite. La part que le relecteur retrouve donne une première mesure de son rappel."},
         {"t": "Have experts verify twice as many of its findings, to narrow the confidence interval", "ok": false, "why": "On connaîtrait mieux la précision, déjà mesurée à 93 %. Les défauts jamais signalés restent hors de cet échantillon."},
-        {"t": "Count how many of its findings are also reported by the human reviewers of the same change", "ok": false, "why": "Les humains en manquent aussi, l'énoncé le dit. Un défaut raté par les deux n'apparaîtrait dans aucun compte."}
+        {"t": "Compare the number of its findings with the number that human reviewers report on the same changes", "ok": false, "why": "Deux totaux ne disent pas quels défauts manquent. Les humains en ratent aussi, l'énoncé le dit, donc leur nombre n'est pas le vrai total."}
       ],
       "takeaway": "La précision se mesure sur ce que le relecteur signale, le rappel sur des défauts connus d'avance : anciens bugs ou défauts semés."
     },
@@ -687,7 +687,7 @@
       "id": "d2-062", "obj": ["D7.1"], "type": "single", "level": 2,
       "stem": "A studio has built a classifier that detects attempts to obtain other players' personal data through its in-game assistant. Offline, it catches 95% of attempts and wrongly flags 2% of normal messages. The game receives 4 million messages a day in 11 languages, and real attempts are rare. The assistant has no access to other players' records, so nothing irreversible depends on this filter. How should it go live?",
       "options": [
-        {"t": "Block from the first day, since a detection rate of 95% leaves only a few attempts without an answer", "ok": false, "why": "2 % de 4 millions font 80 000 messages normaux bloqués chaque jour, pour un abus rare qui ne peut de toute façon rien atteindre."},
+        {"t": "Block from the first day, and review the messages that players report as wrongly blocked", "ok": false, "why": "2 % de 4 millions font 80 000 messages normaux bloqués chaque jour, pour un abus rare qui ne peut de toute façon rien atteindre."},
         {"t": "Record verdicts first, label both flagged and unflagged messages, then block on a small share", "ok": true, "why": "L'observation mesure les deux types d'erreur sur le vrai trafic, langue par langue. Rien d'irréversible ne presse, donc on peut apprendre avant de bloquer."},
         {"t": "Record verdicts without blocking, and label the flagged messages to decide when blocking can start", "ok": false, "why": "Sans regarder aussi les messages non signalés, on mesure les fausses alertes et jamais les attaques manquées."},
         {"t": "Block from the first day in English only, then add one language a week as long as complaints remain rare", "ok": false, "why": "Les plaintes sont un signal tardif et partiel. Même en anglais, l'effet sur le trafic réel n'a pas encore été mesuré."}
@@ -756,17 +756,17 @@
       "options": [
         {"t": "The subagent returns the full text of every file it has read, together with its diagnosis of the bug", "ok": false, "why": "Tout le volume rejoint le contexte principal, avec le coût du sous-agent en plus. L'isolation ne sert plus à rien."},
         {"t": "The main agent runs at a higher effort level when it turns the diagnosis into a patch for the repository", "ok": false, "why": "L'agent invente une signature parce qu'il ne l'a pas vue. Réfléchir plus longtemps ne fait pas apparaître le code absent du contexte."},
-        {"t": "The main agent reads the 50 to 80 files itself, so that nothing is lost between the investigation and the patch", "ok": false, "why": "On revient au problème que le sous-agent réglait : des dizaines de fichiers inutiles restent dans le contexte jusqu'à la fin."},
+        {"t": "The main agent reads the 50 to 80 files itself, and keeps them in its context until the patch is written", "ok": false, "why": "On revient au problème que le sous-agent réglait : des dizaines de fichiers inutiles restent dans le contexte jusqu'à la fin."},
         {"t": "The subagent adds file paths and line ranges to its diagnosis, and the main agent opens only those", "ok": true, "why": "Des références légères suffisent à retrouver le détail utile. Le contexte principal reste petit, et l'agent écrit son correctif avec le vrai code sous les yeux."}
       ],
       "takeaway": "Un sous-agent doit rendre sa conclusion et les références vers le détail, pour que le parent ouvre seulement ce dont il a besoin."
     },
     {
       "id": "d2-069", "obj": ["D5.3"], "type": "single", "level": 3,
-      "stem": "An open source project offers its contributors a Claude assistant, used by about 600 different people a week. A new prompt is expected to raise the resolution rate from 70% to 72%. Showing a difference of that size between two separate groups would take about 8,000 people in each. The maintainers want to decide this month. They would accept a small gain, and mainly want to avoid a prompt that makes things worse. What is the best plan?",
+      "stem": "An open source project offers its contributors a Claude assistant, used by about 600 different people a week. A new prompt is expected to raise the resolution rate from 60% to 62%. Showing a difference of that size between two separate groups would take about 9,300 people in each. The maintainers want to decide this month. They would accept a small gain, and mainly want to avoid a prompt that makes things worse. What is the best plan?",
       "options": [
-        {"t": "Compare both prompts on the same few hundred cases, then release gradually with stop conditions", "ok": true, "why": "Sur les mêmes cas, une dégradation nette se voit sans les 16 000 personnes, soit six mois de trafic, qu'exigerait l'A/B. La mise en service progressive attrape les pannes restantes."},
-        {"t": "Run an A/B test with 95% on the old prompt, so that few people are exposed to a defect", "ok": false, "why": "Le risque diminue, mais le petit groupe ne compterait que 30 personnes par semaine. L'effet cherché serait encore plus invisible."},
+        {"t": "Compare both prompts on the same few hundred cases, then release gradually with stop conditions", "ok": true, "why": "Sur les mêmes cas, une dégradation nette se voit sans les 18 600 personnes, soit sept mois de trafic, qu'exigerait l'A/B. La mise en service progressive attrape les pannes restantes."},
+        {"t": "Run an A/B test with 95% on the old prompt, and stop it if the new prompt causes an incident", "ok": false, "why": "Le risque diminue, mais le petit groupe ne compterait que 30 personnes par semaine. L'effet cherché serait encore plus invisible."},
         {"t": "Run an A/B test until the difference becomes significant, and stop on the day it does", "ok": false, "why": "À force de regarder chaque jour, on finit par voir un écart significatif dû au hasard. Et rien ne garantit qu'il arrive ce mois-ci."},
         {"t": "Run an A/B test for four weeks, then keep the prompt with the higher resolution rate", "ok": false, "why": "Quatre semaines donnent environ 1 200 personnes par groupe. À cette taille, le hasard suffit à désigner le gagnant."}
       ],

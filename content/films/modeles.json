@@ -1,0 +1,204 @@
+{
+  "titre": "Le costaud et le timbre",
+  "decor": "rue",
+  "embleme": ["balance", {"v": 0.7}],
+  "acteurs": {
+    "opus": ["claude", 355, -20, {"teinte": "violet", "s": 1.5, "lueur": 0.5}],
+    "sonnet": ["claude", 520, -20, {"teinte": "bleu", "s": 1.15, "lueur": 0.5}],
+    "piece": ["piece", 285, null, {"s": 0.4, "o": 0}],
+    "boite": ["boite", 640, null, {"s": 1.7, "o": 0, "teinte": "sky"}],
+    "lettre": ["enveloppe", 655, null, {"s": 2.3, "o": 0}],
+    "fable": ["claude", 160, -20, {"teinte": "orange", "s": 2, "lueur": 0.5, "chapeau": "couronne"}],
+    "caisse": ["colis", 400, -20, {"s": 2.8, "texte": "XXL", "o": 0}],
+    "client": ["humain", -70, null, {"teinte": "vert", "cheveux": "long", "peau": 1, "s": 1.35}],
+    "robot": ["code", 672, null, {"s": 1.35, "o": 0, "ecran": "STOP"}],
+    "barriere": ["barriere", 455, null, {"s": 1.7, "o": 0, "ouvert": 0}],
+    "panneau": ["panneau", 672, 254, {"texte": "Ne rien garder", "l": 200, "o": 0}],
+    "valise": ["dossier", 300, null, {"texte": "30 j", "s": 1.25, "o": 0, "teinte": "pink"}],
+    "timbre": ["feuille", 150, 330, {"texte": "1", "taille": 34, "teinte": "red", "s": 0.55, "o": 0}],
+    "haiku": ["claude", 655, -20, {"teinte": "vert", "s": 0.85, "lueur": 0.5}]
+  },
+  "temps": [
+    {
+      "t": "Quatre <b>tiers</b>, de Haiku le rapide à Fable le costaud. Plus on monte, plus c'est capable, plus c'est cher, et moins c'est pressé.",
+      "jeu": [
+        ["haiku", {"y": 390}, {"a": 100, "d": 380}],
+        ["haiku", {"dit": "Haiku"}, {"a": 480, "d": 0}],
+        ["sonnet", {"y": 390}, {"a": 700, "d": 450}],
+        ["sonnet", {"dit": "Sonnet"}, {"a": 1150, "d": 0}],
+        ["opus", {"y": 390}, {"a": 1400, "d": 550}],
+        ["opus", {"dit": "Opus"}, {"a": 1950, "d": 0}],
+        ["fable", {"y": 390}, {"a": 2300, "d": 650}],
+        ["cam", {"y": 238}, {"a": 2850, "d": 90}],
+        ["cam", {"y": 225}, {"a": 2940, "d": 260, "e": "ressort"}],
+        ["fable", {"dit": "Fable", "humeur": "content"}, {"a": 2950, "d": 0}],
+        ["opus", {"r": 0}, {"a": 2900, "d": 380, "arc": 24}],
+        ["sonnet", {"humeur": "surpris"}, {"a": 2900, "d": 420, "arc": 55}],
+        ["haiku", {"humeur": "surpris"}, {"a": 2900, "d": 560, "arc": 110}]
+      ]
+    },
+    {
+      "t": "Un client prend <b>le plus costaud</b> pour coller un timbre. Le timbre est très bien collé. La facture, elle, est à la taille du costaud.",
+      "jeu": [
+        ["haiku", {"x": 880}, {"d": 500}],
+        ["sonnet", {"x": 900, "humeur": "ok"}, {"a": 60, "d": 600}],
+        ["opus", {"x": 920}, {"a": 120, "d": 700}],
+        ["fable", {"x": 420}, {"a": 200, "d": 800, "arc": 40}],
+        ["client", {"x": 100, "humeur": "content"}, {"a": 100, "d": 700}],
+        ["lettre", {"o": 1}, {"a": 700, "d": 300}],
+        ["client", {"dit": "Un timbre à coller !"}, {"a": 800, "d": 0}],
+        ["timbre", {"o": 1}, {"a": 800, "d": 200}],
+        ["timbre", {"x": 420, "y": 190}, {"a": 1100, "d": 700, "arc": 90}],
+        ["client", {"dit": null}, {"a": 1650, "d": 0}],
+        ["fable", {"humeur": "pense"}, {"a": 1500, "d": 0}],
+        ["cam", {"x": 440, "y": 235, "z": 2}, {"a": 1700, "d": 400}],
+        ["cam", {"x": 400, "y": 225, "z": 1}, {"a": 2750, "d": 400}],
+        ["fable", {"x": 505, "humeur": "content"}, {"a": 2800, "d": 500, "arc": 90}],
+        ["timbre", {"x": 698, "y": 342}, {"a": 2800, "d": 550, "arc": 110}],
+        ["client", {"dit": "Tout ça pour un timbre ?", "humeur": "inquiet"}, {"a": 3500, "d": 0}],
+        ["piece", {"o": 1}, {"a": 3500, "d": 100}],
+        ["piece", {"s": 3}, {"a": 3500, "d": 2200, "e": "lineaire"}],
+        {"de": "client", "vers": "piece", "objet": "piece", "n": 14, "a": 3300, "d": 650, "pas": 130, "arc": 90, "s": 0.8}
+      ]
+    },
+    {
+      "t": "Mille lettres à trier ? <b>Haiku</b> file, pour une toute petite pièce. Tâche simple, gros volume, résultat facile à vérifier : c'est son terrain.",
+      "jeu": [
+        ["fable", {"x": 920, "o": 0}, {"d": 400}],
+        ["lettre", {"o": 0}, {"d": 250}],
+        ["timbre", {"o": 0}, {"d": 250}],
+        ["piece", {"s": 0.8, "x": 240}, {"a": 100, "d": 500}],
+        ["boite", {"o": 1}, {"a": 200, "d": 300}],
+        ["client", {"x": 168, "humeur": "surpris"}, {"a": 100, "d": 300}],
+        ["cam", {"x": 400, "y": 262, "z": 1.3}, {"a": 200, "d": 600}],
+        ["haiku", {"x": 310, "y": 390, "s": 1, "humeur": "rire", "lueur": 1}, {"a": 300, "d": 400}],
+        ["haiku", {"x": 560, "r": 14}, {"a": 750, "d": 330, "arc": 70}],
+        ["haiku", {"x": 310, "r": -14}, {"a": 1100, "d": 330, "arc": 30}],
+        ["haiku", {"x": 560, "r": 14}, {"a": 1450, "d": 300, "arc": 80}],
+        ["haiku", {"x": 310, "r": -14}, {"a": 1770, "d": 300, "arc": 30}],
+        ["haiku", {"x": 560, "r": 14}, {"a": 2090, "d": 280, "arc": 80}],
+        ["haiku", {"x": 310, "r": -14}, {"a": 2390, "d": 280, "arc": 30}],
+        ["haiku", {"x": 430, "r": 0}, {"a": 2690, "d": 350, "arc": 90}],
+        {"de": [225, 330], "vers": "boite", "objet": "enveloppe", "n": 22, "a": 700, "d": 420, "pas": 95, "arc": 70, "s": 0.75},
+        ["haiku", {"dit": "Suivant !"}, {"a": 3000, "d": 0}],
+        ["client", {"humeur": "content"}, {"a": 2800, "d": 0}]
+      ]
+    },
+    {
+      "t": "Avant la force, le <b>filtre</b>. Ici, le contrat interdit toute conservation. Un modèle qui exige 30 jours de rétention reste dehors, même champion.",
+      "jeu": [
+        ["cam", {"x": 400, "y": 225, "z": 1}, {"d": 400}],
+        ["client", {"o": 0}, {"d": 200}],
+        ["piece", {"o": 0}, {"d": 200}],
+        ["boite", {"o": 0}, {"d": 200}],
+        ["haiku", {"x": 880}, {"d": 400}],
+        ["barriere", {"o": 1}, {"a": 200, "d": 300}],
+        ["panneau", {"o": 1}, {"a": 200, "d": 300}],
+        ["robot", {"o": 1}, {"a": 200, "d": 300}],
+        ["fable", {"x": -120, "s": 1.75, "o": 1}, {"a": 300, "d": 10}],
+        ["valise", {"x": 0, "o": 1}, {"a": 300, "d": 10}],
+        ["fable", {"x": 130, "humeur": "content"}, {"a": 400, "d": 900}],
+        ["valise", {"x": 268}, {"a": 400, "d": 900}],
+        ["robot", {"ecran": "400"}, {"a": 1500, "d": 0}],
+        ["robot", {"r": 0}, {"a": 1500, "d": 300, "arc": 22}],
+        ["fable", {"dit": "Je suis le meilleur !", "humeur": "surpris"}, {"a": 1700, "d": 0}],
+        ["sonnet", {"x": 260, "y": -30, "humeur": "content"}, {"a": 2300, "d": 10}],
+        ["valise", {"x": 130, "y": 440}, {"a": 2300, "d": 400}],
+        ["fable", {"humeur": "inquiet", "lueur": 0.1}, {"a": 2500, "d": 0}],
+        ["sonnet", {"y": 390, "x": 300}, {"a": 2400, "d": 500}],
+        ["robot", {"ecran": "200"}, {"a": 3000, "d": 0}],
+        ["barriere", {"ouvert": 1}, {"a": 3000, "d": 350}],
+        ["sonnet", {"x": 535, "lueur": 1}, {"a": 3300, "d": 700, "arc": 45}]
+      ]
+    },
+    {
+      "t": "Puis tombe une charge énorme. Les <b>evals</b> le montrent : même Opus à effort élevé n'y arrive pas. Là, on appelle <b>Fable</b>.",
+      "jeu": [
+        ["barriere", {"o": 0}, {"d": 200}],
+        ["panneau", {"o": 0}, {"d": 200}],
+        ["robot", {"o": 0}, {"d": 200}],
+        ["valise", {"o": 0}, {"d": 200}],
+        ["fable", {"x": -140}, {"d": 400}],
+        ["sonnet", {"x": 900}, {"d": 400}],
+        ["client", {"x": 665, "o": 1, "humeur": "content"}, {"a": 200, "d": 300}],
+        ["caisse", {"o": 1}, {"a": 300, "d": 10}],
+        ["caisse", {"y": 390}, {"a": 400, "d": 500}],
+        ["cam", {"y": 245}, {"a": 850, "d": 90}],
+        ["cam", {"y": 225}, {"a": 940, "d": 350, "e": "ressort"}],
+        ["client", {"humeur": "surpris"}, {"a": 850, "d": 380, "arc": 60}],
+        ["opus", {"x": 60}, {"a": 700, "d": 10}],
+        ["opus", {"x": 235, "r": 10}, {"a": 1000, "d": 500}],
+        ["opus", {"x": 243, "r": 16, "humeur": "inquiet", "lueur": 1}, {"a": 1600, "d": 200}],
+        ["caisse", {"r": 2}, {"a": 1700, "d": 200}],
+        ["caisse", {"r": 0}, {"a": 1950, "d": 200}],
+        ["opus", {"x": 236, "r": 10}, {"a": 1950, "d": 200}],
+        ["opus", {"x": 244, "r": 17}, {"a": 2250, "d": 200}],
+        ["caisse", {"r": 2.5}, {"a": 2300, "d": 200}],
+        ["caisse", {"r": 0}, {"a": 2550, "d": 200}],
+        ["opus", {"x": 225, "r": 0, "dit": "Même à fond, ça cale."}, {"a": 2600, "d": 300}],
+        ["opus", {"lueur": 0.2}, {"a": 2700, "d": 600}]
+      ]
+    },
+    {
+      "t": "Chacun sa charge. Le bon modèle est celui qui <b>suffit à la tâche</b>, pas celui qui gagne au bras de fer.",
+      "jeu": [
+        ["opus", {"x": 90, "s": 1.3}, {"d": 500}],
+        ["fable", {"x": 400, "y": 390, "s": 1.75, "o": 0, "lueur": 0.4, "humeur": "pense"}, {"a": 500, "d": 10}],
+        ["fable", {"o": 1}, {"a": 600, "d": 250}],
+        ["caisse", {"y": 186}, {"a": 700, "d": 800, "e": "ressort"}],
+        ["fable", {"lueur": 1, "humeur": "content"}, {"a": 900, "d": 500}],
+        ["opus", {"humeur": "surpris"}, {"a": 1000, "d": 0}],
+        ["client", {"dit": "Il manque le timbre.", "humeur": "inquiet"}, {"a": 1800, "d": 0}],
+        ["haiku", {"x": 60, "y": -20, "s": 0.85}, {"a": 1800, "d": 10}],
+        ["timbre", {"x": 96, "y": -20, "o": 1, "s": 0.75}, {"a": 1800, "d": 10}],
+        ["haiku", {"x": 262, "y": 178, "r": 10}, {"a": 2300, "d": 700}],
+        ["timbre", {"x": 300, "y": 142}, {"a": 2300, "d": 700}],
+        ["timbre", {"x": 344, "y": 98, "r": -8}, {"a": 3050, "d": 200}],
+        ["haiku", {"humeur": "rire", "lueur": 1, "r": 0}, {"a": 3250, "d": 200}],
+        ["caisse", {"y": 192}, {"a": 3250, "d": 90}],
+        ["caisse", {"y": 186}, {"a": 3340, "d": 160}],
+        ["client", {"humeur": "content"}, {"a": 3400, "d": 0}]
+      ]
+    }
+  ],
+  "minute": [
+    {"dessin": ["claude", {"teinte": "orange", "chapeau": "couronne"}], "devant": "Quatre tiers, plus un sur invitation. Lesquels ?"},
+    {"dessin": ["balance", {"v": 0.7}], "devant": "Monter d'un tier : tu gagnes quoi, tu paies quoi ?"},
+    {"dessin": "barriere", "devant": "Comment perdre avant même le premier test de qualité ?"},
+    {"dessin": ["ampoule", {"v": 1}], "devant": "Le thinking : par quel bouton le régler ?"},
+    {"dessin": ["badge", {"texte": "ID"}], "devant": "Un ID de modèle peut-il changer dans ton dos ?"}
+  ],
+  "portes": {
+    "un-tier-est-un-compromis-pas-une-note": {"dessin": ["balance", {"v": 0.7}], "accroche": "Un Sonnet peut battre un Opus. Oui, vraiment."},
+    "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas": {"dessin": "livre", "accroche": "Le plus fort n'est pas le plus à jour"},
+    "tokens-et-fenetre-de-contexte": {"dessin": "puzzle", "accroche": "Même texte, 30 % de tokens en plus"},
+    "thinking-adaptatif-et-effort": {"dessin": ["ampoule", {"v": 1}], "accroche": "Tu paies des pensées que tu ne vois pas"},
+    "les-particularites-qui-eliminent-un-modele": {"dessin": "barriere", "accroche": "Recalé avant même d'avoir parlé"},
+    "versions-snapshots-et-retraits": {"dessin": ["badge", {"texte": "ID"}], "accroche": "Ça ressemble à latest. C'est l'inverse."}
+  },
+  "indices": {
+    "modeles-01": "un-tier-est-un-compromis-pas-une-note",
+    "modeles-02": "les-particularites-qui-eliminent-un-modele",
+    "modeles-03": "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas",
+    "modeles-04": "tokens-et-fenetre-de-contexte",
+    "modeles-05": "versions-snapshots-et-retraits",
+    "modeles-06": "versions-snapshots-et-retraits",
+    "modeles-07": "thinking-adaptatif-et-effort",
+    "modeles-08": "tokens-et-fenetre-de-contexte",
+    "modeles-09": "pieges-d-examen",
+    "modeles-10": "les-particularites-qui-eliminent-un-modele"
+  },
+  "moqueries": [
+    "Réponse éliminée au filtre, avant même la note.",
+    "Celle-là est déjà retirée. 404, sans redirection.",
+    "Produite à l'effort low, non ?",
+    "Un 400, ça ne se réessaie pas. Ça se relit.",
+    "Même Haiku a pris le temps de grimacer.",
+    "Fable a vu ta réponse. Il a préféré coller un timbre."
+  ],
+  "bravos": [
+    "Filtrée, notée, gagnée.",
+    "Fable applaudit. Au tarif Fable.",
+    "Juste du premier coup : le meilleur coût qui soit."
+  ]
+}

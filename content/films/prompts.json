@@ -1,0 +1,1384 @@
+{
+ "titre": "Le carrefour aux mille panneaux",
+ "decor": "rue",
+ "embleme": [
+  "panneau",
+  {
+   "texte": "VITE !"
+  }
+ ],
+ "acteurs": {
+  "ma": [
+   "maison",
+   70,
+   null,
+   {
+    "teinte": "pink",
+    "s": 1.2
+   }
+  ],
+  "mb": [
+   "maison",
+   582,
+   null,
+   {
+    "teinte": "sky",
+    "s": 1.35
+   }
+  ],
+  "mc": [
+   "maison",
+   722,
+   null,
+   {
+    "teinte": "green",
+    "s": 1.35
+   }
+  ],
+  "p5": [
+   "panneau",
+   425,
+   -20,
+   {
+    "texte": "AUCUN COLIS",
+    "teinte": "red",
+    "s": 1.35,
+    "o": 0
+   }
+  ],
+  "p4": [
+   "panneau",
+   425,
+   -20,
+   {
+    "texte": "VITE !",
+    "teinte": "lamp",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "p3": [
+   "panneau",
+   425,
+   -20,
+   {
+    "texte": "JAMAIS À GAUCHE",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "p2": [
+   "panneau",
+   425,
+   -20,
+   {
+    "texte": "TOUJOURS À GAUCHE",
+    "teinte": "lamp",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "p1": [
+   "panneau",
+   425,
+   null,
+   {
+    "texte": "Livre bien",
+    "s": 1.15
+   }
+  ],
+  "barre": [
+   "barriere",
+   610,
+   396,
+   {
+    "ouvert": 1,
+    "s": 1.35,
+    "o": 0
+   }
+  ],
+  "c1": [
+   "colis",
+   240,
+   290,
+   {
+    "s": 0.95,
+    "o": 0
+   }
+  ],
+  "c2": [
+   "colis",
+   240,
+   290,
+   {
+    "s": 0.95,
+    "o": 0
+   }
+  ],
+  "c3": [
+   "colis",
+   240,
+   290,
+   {
+    "s": 0.95,
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   240,
+   null,
+   {
+    "chapeau": "facteur",
+    "humeur": "content",
+    "lueur": 0.7,
+    "s": 1.6
+   }
+  ],
+  "bilan": [
+   "liste",
+   455,
+   335,
+   {
+    "coches": 0,
+    "s": 1.5,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Même demande, trois fois. La consigne dit juste « livre bien », alors Claude <b>devine</b> : trois colis, trois maisons différentes.",
+   "jeu": [
+    [
+     "clo",
+     {
+      "pense": "Bien, mais… où ?",
+      "humeur": "pense"
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "pense": null
+     },
+     {
+      "a": 1700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "s": 1.7
+     },
+     {
+      "a": 1500,
+      "d": 150
+     }
+    ],
+    [
+     "clo",
+     {
+      "s": 1.6
+     },
+     {
+      "a": 1650,
+      "d": 150
+     }
+    ],
+    [
+     "c1",
+     {
+      "o": 1
+     },
+     {
+      "a": 1600,
+      "d": 100
+     }
+    ],
+    [
+     "c1",
+     {
+      "x": 74,
+      "y": 420
+     },
+     {
+      "a": 1600,
+      "d": 800,
+      "arc": 150
+     }
+    ],
+    [
+     "ma",
+     {
+      "dit": "À moi ?"
+     },
+     {
+      "a": 2400,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "s": 1.7
+     },
+     {
+      "a": 2500,
+      "d": 150
+     }
+    ],
+    [
+     "clo",
+     {
+      "s": 1.6
+     },
+     {
+      "a": 2650,
+      "d": 150
+     }
+    ],
+    [
+     "c2",
+     {
+      "o": 1
+     },
+     {
+      "a": 2600,
+      "d": 100
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 580,
+      "y": 420
+     },
+     {
+      "a": 2600,
+      "d": 900,
+      "arc": 230
+     }
+    ],
+    [
+     "mb",
+     {
+      "dit": "À moi ?"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "s": 1.7
+     },
+     {
+      "a": 3600,
+      "d": 150
+     }
+    ],
+    [
+     "clo",
+     {
+      "s": 1.6
+     },
+     {
+      "a": 3750,
+      "d": 150
+     }
+    ],
+    [
+     "c3",
+     {
+      "o": 1
+     },
+     {
+      "a": 3700,
+      "d": 100
+     }
+    ],
+    [
+     "c3",
+     {
+      "x": 722,
+      "y": 420
+     },
+     {
+      "a": 3700,
+      "d": 1000,
+      "arc": 260
+     }
+    ],
+    [
+     "mc",
+     {
+      "dit": "À moi ?"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Alors on empile des ordres en majuscules. Les modèles récents les suivent <b>à la lettre</b>, et le carrefour devient impraticable.",
+   "jeu": [
+    [
+     "c1",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "c2",
+     {
+      "o": 0
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "c3",
+     {
+      "o": 0
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 205
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "p2",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 0
+     }
+    ],
+    [
+     "p2",
+     {
+      "y": 328,
+      "r": -3
+     },
+     {
+      "a": 400,
+      "d": 400,
+      "e": "net"
+     }
+    ],
+    [
+     "p3",
+     {
+      "o": 1
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    [
+     "p3",
+     {
+      "y": 267,
+      "r": 3
+     },
+     {
+      "a": 1300,
+      "d": 400,
+      "e": "net"
+     }
+    ],
+    [
+     "p4",
+     {
+      "o": 1
+     },
+     {
+      "a": 2200,
+      "d": 0
+     }
+    ],
+    [
+     "p4",
+     {
+      "y": 207,
+      "r": -4
+     },
+     {
+      "a": 2200,
+      "d": 400,
+      "e": "net"
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 235,
+      "z": 1.05
+     },
+     {
+      "a": 700,
+      "d": 80
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 780,
+      "d": 140
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 235,
+      "z": 1.05
+     },
+     {
+      "a": 1600,
+      "d": 80
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 1680,
+      "d": 140
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 235,
+      "z": 1.05
+     },
+     {
+      "a": 2500,
+      "d": 80
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 2580,
+      "d": 140
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 165,
+      "r": -10
+     },
+     {
+      "a": 900,
+      "d": 350,
+      "arc": 35
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 225,
+      "r": 10
+     },
+     {
+      "a": 1800,
+      "d": 350,
+      "arc": 35
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 155,
+      "r": -12
+     },
+     {
+      "a": 2700,
+      "d": 260,
+      "arc": 35
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 228,
+      "r": 12
+     },
+     {
+      "a": 3000,
+      "d": 260,
+      "arc": 35
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 155,
+      "r": -12
+     },
+     {
+      "a": 3300,
+      "d": 260,
+      "arc": 35
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 228,
+      "r": 12
+     },
+     {
+      "a": 3600,
+      "d": 260,
+      "arc": 35
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 200,
+      "r": 0,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3900,
+      "d": 300,
+      "arc": 30
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Un colis s'est perdu ? On interdit tous les colis. La règle <b>trop large</b> bloque aussi les livraisons qui marchaient.",
+   "jeu": [
+    [
+     "p5",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "p5",
+     {
+      "y": 149,
+      "r": 2
+     },
+     {
+      "a": 300,
+      "d": 450,
+      "e": "net"
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 235,
+      "z": 1.05
+     },
+     {
+      "a": 700,
+      "d": 90
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 790,
+      "d": 160
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 200,
+      "y": 300,
+      "s": 1.05
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "o": 1,
+      "x": 288,
+      "y": 394
+     },
+     {
+      "a": 900,
+      "d": 350,
+      "arc": 40
+     }
+    ],
+    [
+     "barre",
+     {
+      "o": 1
+     },
+     {
+      "a": 1300,
+      "d": 200
+     }
+    ],
+    [
+     "barre",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 1600,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "mc",
+     {
+      "dit": "Et mon colis ?"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "dit": "Interdit !"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "y": 380
+     },
+     {
+      "a": 3500,
+      "d": 120
+     }
+    ],
+    [
+     "c2",
+     {
+      "y": 394
+     },
+     {
+      "a": 3620,
+      "d": 150
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On enlève ce qui crie, et on écrit ce qui manquait : <b>où</b> livrer, et surtout <b>pourquoi</b> il faut être discret.",
+   "jeu": [
+    [
+     "p5",
+     {
+      "x": 560,
+      "y": -60,
+      "r": 200
+     },
+     {
+      "a": 200,
+      "d": 650
+     }
+    ],
+    [
+     "p4",
+     {
+      "x": 250,
+      "y": -80,
+      "r": -200
+     },
+     {
+      "a": 700,
+      "d": 600
+     }
+    ],
+    [
+     "p3",
+     {
+      "x": 980,
+      "y": 40,
+      "r": 260
+     },
+     {
+      "a": 1200,
+      "d": 700
+     }
+    ],
+    [
+     "p2",
+     {
+      "x": -220,
+      "y": 60,
+      "r": -260
+     },
+     {
+      "a": 1700,
+      "d": 700
+     }
+    ],
+    [
+     "barre",
+     {
+      "ouvert": 1
+     },
+     {
+      "a": 1300,
+      "d": 400
+     }
+    ],
+    [
+     "barre",
+     {
+      "o": 0
+     },
+     {
+      "a": 1800,
+      "d": 300
+     }
+    ],
+    [
+     "p5",
+     {
+      "o": 0
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "p4",
+     {
+      "o": 0
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    [
+     "p3",
+     {
+      "o": 0
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "p2",
+     {
+      "o": 0
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "p1",
+     {
+      "s": 0.2
+     },
+     {
+      "a": 2500,
+      "d": 200
+     }
+    ],
+    [
+     "p1",
+     {
+      "texte": "Maison bleue"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "p1",
+     {
+      "s": 1.15
+     },
+     {
+      "a": 2700,
+      "d": 450,
+      "e": "ressort"
+     }
+    ],
+    [
+     "p2",
+     {
+      "x": 425,
+      "y": -20,
+      "r": 0,
+      "texte": "Chut, bébé dort",
+      "teinte": "paper",
+      "s": 1.15
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "p2",
+     {
+      "o": 1
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "p2",
+     {
+      "y": 328
+     },
+     {
+      "a": 3500,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1,
+      "x": 205
+     },
+     {
+      "a": 4000,
+      "d": 400,
+      "arc": 30
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Avec la <b>raison</b>, il complète tout seul : pas de sonnette, et la lampe éteinte aussi. Personne ne le lui avait demandé.",
+   "jeu": [
+    [
+     "p1",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "p2",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "c2",
+     {
+      "o": 0
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0
+     },
+     {
+      "a": 300,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 270
+     },
+     {
+      "a": 1000,
+      "d": 450,
+      "arc": 14
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 330
+     },
+     {
+      "a": 1500,
+      "d": 450,
+      "arc": 14
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 390
+     },
+     {
+      "a": 2000,
+      "d": 450,
+      "arc": 14
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 435
+     },
+     {
+      "a": 2500,
+      "d": 450,
+      "arc": 14
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 514,
+      "y": 262,
+      "z": 1.4
+     },
+     {
+      "a": 1000,
+      "d": 1900
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 500,
+      "y": 408
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "c2",
+     {
+      "o": 1
+     },
+     {
+      "a": 3200,
+      "d": 200
+     }
+    ],
+    [
+     "c2",
+     {
+      "x": 590,
+      "y": 418
+     },
+     {
+      "a": 3300,
+      "d": 600,
+      "arc": 14
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Chut… j'éteins ma lampe."
+     },
+     {
+      "a": 3900,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Avant de fêter ça, on <b>rejoue</b> les échecs et ce qui marchait. Un seul vieux panneau oublié peut réveiller tout le quartier.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 318,
+      "humeur": "content"
+     },
+     {
+      "a": 200,
+      "d": 500,
+      "arc": 20
+     }
+    ],
+    [
+     "bilan",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "bilan",
+     {
+      "coches": 3
+     },
+     {
+      "a": 900,
+      "d": 1600,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "p4",
+     {
+      "x": 158,
+      "y": -20,
+      "r": 0,
+      "s": 1.5
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "p4",
+     {
+      "o": 1
+     },
+     {
+      "a": 2900,
+      "d": 0
+     }
+    ],
+    [
+     "p4",
+     {
+      "y": 404,
+      "r": -10
+     },
+     {
+      "a": 2900,
+      "d": 420,
+      "e": "net"
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 236,
+      "z": 1.06
+     },
+     {
+      "a": 3250,
+      "d": 80
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 214
+     },
+     {
+      "a": 3330,
+      "d": 90
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 3420,
+      "d": 150
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris",
+      "lueur": 1,
+      "y": 350
+     },
+     {
+      "a": 3300,
+      "d": 140
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 390
+     },
+     {
+      "a": 3440,
+      "d": 200
+     }
+    ],
+    [
+     "mb",
+     {
+      "dit": "OUIIIN !",
+      "r": 5
+     },
+     {
+      "a": 3700,
+      "d": 100
+     }
+    ],
+    [
+     "mb",
+     {
+      "r": -5
+     },
+     {
+      "a": 3800,
+      "d": 120
+     }
+    ],
+    [
+     "mb",
+     {
+      "r": 4
+     },
+     {
+      "a": 3920,
+      "d": 120
+     }
+    ],
+    [
+     "mb",
+     {
+      "r": -3
+     },
+     {
+      "a": 4040,
+      "d": 120
+     }
+    ],
+    [
+     "mb",
+     {
+      "r": 0
+     },
+     {
+      "a": 4160,
+      "d": 120
+     }
+    ],
+    [
+     "mc",
+     {
+      "dit": "Chut !"
+     },
+     {
+      "a": 4500,
+      "d": 0
+     }
+    ],
+    [
+     "ma",
+     {
+      "dit": "Chut !"
+     },
+     {
+      "a": 4900,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": "question",
+   "devant": "Trois essais, trois réponses : d'où vient l'irrégularité ?"
+  },
+  {
+   "dessin": [
+    "pont",
+    {
+     "casse": 1
+    }
+   ],
+   "devant": "Quels sont les quatre trous à chercher ?"
+  },
+  {
+   "dessin": [
+    "panneau",
+    {
+     "texte": "NON"
+    }
+   ],
+   "devant": "Une interdiction de plus, et qu'est-ce qui casse ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Quelle technique pour quelle panne ?"
+  },
+  {
+   "dessin": [
+    "livre",
+    {
+     "teinte": "wood"
+    }
+   ],
+   "devant": "Un vieux prompt autoritaire sur un modèle récent, ça donne ?"
+  }
+ ],
+ "portes": {
+  "ce-qu-est-un-prompt-sous-specifie": {
+   "dessin": "question",
+   "accroche": "Trois réponses, aucune absurde, une seule voulue"
+  },
+  "la-methode-de-l-echec-au-correctif": {
+   "dessin": "loupe",
+   "accroche": "Et si le prompt était innocent ?"
+  },
+  "corriger-sans-bloquer-les-variations-valides": {
+   "dessin": [
+    "barriere",
+    {
+     "ouvert": 0
+    }
+   ],
+   "accroche": "L'interdit qui fait fuir les bons clients"
+  },
+  "choisir-la-technique-selon-l-echec": {
+   "dessin": "outils",
+   "accroche": "Sept techniques, une seule répond à ta panne"
+  },
+  "ce-qui-change-avec-les-modeles-recents": {
+   "dessin": [
+    "panneau",
+    {
+     "texte": "VITE !",
+     "teinte": "lamp"
+    }
+   ],
+   "accroche": "CRITIQUE : tu DOIS arrêter les MAJUSCULES"
+  }
+ },
+ "indices": {
+  "prompts-01": "ce-qu-est-un-prompt-sous-specifie",
+  "prompts-02": "corriger-sans-bloquer-les-variations-valides",
+  "prompts-03": "choisir-la-technique-selon-l-echec",
+  "prompts-04": "choisir-la-technique-selon-l-echec",
+  "prompts-05": "choisir-la-technique-selon-l-echec",
+  "prompts-06": "ce-qui-change-avec-les-modeles-recents",
+  "prompts-07": "la-methode-de-l-echec-au-correctif",
+  "prompts-08": "choisir-la-technique-selon-l-echec",
+  "prompts-09": "choisir-la-technique-selon-l-echec",
+  "prompts-10": "la-methode-de-l-echec-au-correctif"
+ },
+ "moqueries": [
+  "Colis livré. Mauvaise maison.",
+  "Tu as ajouté un panneau. Il fallait en lire un.",
+  "Tu DOIS TOUJOURS lire la question. En majuscules, voilà.",
+  "Réponse sous-spécifiée. On a deviné, on a perdu.",
+  "Bravo, le bébé est réveillé.",
+  "Même le facteur a relu l'adresse, lui.",
+  "Prompt clair, énoncé clair, réponse… ailleurs."
+ ],
+ "bravos": [
+  "Bonne adresse, sans sonner.",
+  "Livré du premier coup. Le bébé dort encore.",
+  "Un panneau de moins, un point de plus."
+ ]
+}

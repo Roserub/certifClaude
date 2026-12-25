@@ -38,7 +38,7 @@
     },
     {
       "q": "Quand `canUseTool` n'est-il jamais appelé ?",
-      "a": "Quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook."
+      "a": "Quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
     },
     {
       "q": "À quoi sert la réponse `defer` d'un hook `PreToolUse` ?",

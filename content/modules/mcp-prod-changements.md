@@ -255,7 +255,7 @@ session = client.beta.sessions.create(
 )
 ```
 
-Pour du GitOps, `ant apply` décrit agents, environnements et Skills dans des fichiers. Le plan s'affiche sur la pull request, l'application se fait au merge, et l'outil s'arrête s'il détecte une modification faite hors du dépôt.
+Pour du GitOps, `ant apply` décrit agents, environnements et Skills dans des fichiers. Le plan s'affiche sur la pull request, l'application se fait au merge, et l'outil s'arrête s'il détecte une modification faite hors du dépôt. Sur la pull request, `--dry-run` rend un code de succès même quand le plan est bloqué : lis le plan, pas seulement la couleur de la CI.
 
 ## Déployer progressivement
 
@@ -327,10 +327,12 @@ Router vers une autre plateforme n'est sûr que si elle offre les **mêmes fonct
 | Fonction | API Claude et Claude Platform on AWS | Amazon Bedrock | Vertex AI (Google) | Foundry |
 |---|---|---|---|---|
 | Messages, outils, prompt caching | oui | oui | oui | oui |
-| Tool search | oui | oui | oui | oui |
+| Tool search | oui | oui | oui | oui, à tester si Azure héberge |
 | MCP connector | bêta | non | non | bêta |
 | Code execution, Skills par l'API | oui | non | non | selon l'hébergement |
 | Message Batches | oui | non | non | non |
+
+Une cinquième offre existe : Claude sur Google Cloud **opéré par Anthropic**. Elle a le MCP connector en bêta, la code execution, les Skills et les batches, que Vertex AI opéré par Google n'a pas. Demande donc qui opère la plateforme, pas seulement quel cloud la facture.
 
 La ligne qui manque décide. Si ton agent dépend du MCP connector, Bedrock n'est pas un secours valide, sauf si ton code sait jouer le client MCP. Fais donc tourner le **même jeu de tests sur chaque plateforme** de fallback, avec les vrais outils, à chaque changement.
 

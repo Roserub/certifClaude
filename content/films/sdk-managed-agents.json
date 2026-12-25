@@ -1,0 +1,1890 @@
+{
+ "titre": "Bâtir, louer meublé, ou dormir à l'hôtel",
+ "decor": "collines",
+ "embleme": [
+  "maison",
+  {
+   "teinte": "teal"
+  }
+ ],
+ "acteurs": {
+  "hotel": [
+   "batiment",
+   610,
+   -40,
+   {
+    "h": 150,
+    "teinte": "sky",
+    "texte": "HÔTEL",
+    "s": 1.65
+   }
+  ],
+  "camion": [
+   "camion",
+   -420,
+   null,
+   {
+    "s": 1.9,
+    "texte": "SDK"
+   }
+  ],
+  "maison": [
+   "maison",
+   600,
+   null,
+   {
+    "s": 0.05,
+    "o": 0,
+    "teinte": "ochre"
+   }
+  ],
+  "boucle": [
+   "engrenage",
+   312,
+   -20,
+   {
+    "s": 1.5,
+    "teinte": "purple"
+   }
+  ],
+  "outils": [
+   "outils",
+   470,
+   -20,
+   {
+    "s": 1.35
+   }
+  ],
+  "livre": [
+   "livre",
+   660,
+   -20,
+   {
+    "s": 1.55
+   }
+  ],
+  "pancarte": [
+   "panneau",
+   238,
+   520,
+   {
+    "texte": "allowedTools",
+    "s": 1.02,
+    "o": 0
+   }
+  ],
+  "toi": [
+   "humain",
+   380,
+   null,
+   {
+    "s": 1.45,
+    "teinte": "vert",
+    "peau": 1,
+    "chapeau": "casque",
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   130,
+   null,
+   {
+    "s": 1.5,
+    "humeur": "content",
+    "lueur": 0.6
+   }
+  ],
+  "marteau": [
+   "marteau",
+   455,
+   330,
+   {
+    "s": 1.4,
+    "o": 0
+   }
+  ],
+  "aimant": [
+   "aimant",
+   480,
+   -60,
+   {
+    "s": 1.7
+   }
+  ],
+  "mot": [
+   "etiquette",
+   312,
+   262,
+   {
+    "texte": "boucle",
+    "s": 1.2,
+    "o": 0
+   }
+  ],
+  "mot2": [
+   "etiquette",
+   470,
+   262,
+   {
+    "texte": "outils",
+    "s": 1.2,
+    "o": 0
+   }
+  ],
+  "mot3": [
+   "etiquette",
+   658,
+   262,
+   {
+    "texte": "historique",
+    "s": 1.2,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Un agent emménage avec trois bagages : une <b>boucle</b> qui tourne, des <b>outils</b>, un <b>historique</b>. Chez qui les poser ?",
+   "jeu": [
+    [
+     "clo",
+     {
+      "humeur": "surpris",
+      "y": 390
+     },
+     {
+      "a": 1000,
+      "d": 350,
+      "arc": 40
+     }
+    ],
+    [
+     "boucle",
+     {
+      "y": 390
+     },
+     {
+      "a": 700,
+      "d": 700,
+      "e": "ressort"
+     }
+    ],
+    [
+     "mot",
+     {
+      "o": 1
+     },
+     {
+      "a": 1200,
+      "d": 200
+     }
+    ],
+    [
+     "outils",
+     {
+      "y": 390
+     },
+     {
+      "a": 1500,
+      "d": 700,
+      "e": "ressort"
+     }
+    ],
+    [
+     "mot2",
+     {
+      "o": 1
+     },
+     {
+      "a": 2000,
+      "d": 200
+     }
+    ],
+    [
+     "livre",
+     {
+      "y": 390
+     },
+     {
+      "a": 2300,
+      "d": 700,
+      "e": "ressort"
+     }
+    ],
+    [
+     "mot3",
+     {
+      "o": 1
+     },
+     {
+      "a": 2800,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Bon. On dort où ?",
+      "humeur": "pense"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Avec la <b>Messages API</b>, tu bâtis tout toi-même : la boucle, les outils, l'historique. Contrôle total, et c'est toi le maçon.",
+   "jeu": [
+    [
+     "mot",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "mot2",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "mot3",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 82,
+      "s": 1.3,
+      "humeur": "ok"
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "outils",
+     {
+      "x": 225,
+      "s": 1.2
+     },
+     {
+      "a": 0,
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 225,
+      "y": 318,
+      "s": 1.05,
+      "r": -8
+     },
+     {
+      "a": 100,
+      "d": 600,
+      "arc": 90
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 228,
+      "y": 246,
+      "s": 0.95
+     },
+     {
+      "a": 200,
+      "d": 700,
+      "arc": 60
+     }
+    ],
+    [
+     "toi",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "marteau",
+     {
+      "o": 1,
+      "r": -35
+     },
+     {
+      "a": 500,
+      "d": 200
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": 45
+     },
+     {
+      "a": 900,
+      "d": 160,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "maison",
+     {
+      "o": 1,
+      "s": 1
+     },
+     {
+      "a": 1040,
+      "d": 350,
+      "e": "ressort"
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": -35
+     },
+     {
+      "a": 1300,
+      "d": 300
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": 45
+     },
+     {
+      "a": 1700,
+      "d": 160,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "maison",
+     {
+      "s": 1.7,
+      "r": -5
+     },
+     {
+      "a": 1840,
+      "d": 350,
+      "e": "ressort"
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": -35
+     },
+     {
+      "a": 2100,
+      "d": 300
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": 45
+     },
+     {
+      "a": 2500,
+      "d": 160,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "maison",
+     {
+      "s": 2.35,
+      "r": 0
+     },
+     {
+      "a": 2640,
+      "d": 400,
+      "e": "ressort"
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": -10
+     },
+     {
+      "a": 2900,
+      "d": 300
+     }
+    ],
+    {
+     "de": [
+      470,
+      330
+     ],
+     "vers": [
+      560,
+      130
+     ],
+     "objet": "etoile",
+     "n": 2,
+     "a": 1040,
+     "d": 500,
+     "pas": 90,
+     "s": 0.6
+    },
+    {
+     "de": [
+      470,
+      330
+     ],
+     "vers": [
+      640,
+      110
+     ],
+     "objet": "etoile",
+     "n": 2,
+     "a": 1840,
+     "d": 500,
+     "pas": 90,
+     "s": 0.6
+    },
+    {
+     "de": [
+      470,
+      330
+     ],
+     "vers": [
+      700,
+      100
+     ],
+     "objet": "etoile",
+     "n": 2,
+     "a": 2640,
+     "d": 500,
+     "pas": 90,
+     "s": 0.6
+    },
+    [
+     "boucle",
+     {
+      "x": 600,
+      "y": 160
+     },
+     {
+      "a": 3300,
+      "d": 700,
+      "arc": 70
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 600,
+      "y": 380,
+      "s": 0.3,
+      "r": 0
+     },
+     {
+      "a": 3600,
+      "d": 600,
+      "arc": 120
+     }
+    ],
+    [
+     "livre",
+     {
+      "o": 0
+     },
+     {
+      "a": 4200,
+      "d": 100
+     }
+    ],
+    [
+     "outils",
+     {
+      "x": 600,
+      "y": 385,
+      "s": 0.3
+     },
+     {
+      "a": 3900,
+      "d": 600,
+      "arc": 120
+     }
+    ],
+    [
+     "outils",
+     {
+      "o": 0
+     },
+     {
+      "a": 4500,
+      "d": 100
+     }
+    ],
+    [
+     "maison",
+     {
+      "r": 8
+     },
+     {
+      "a": 4600,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 632,
+      "y": 164,
+      "r": 8
+     },
+     {
+      "a": 4600,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": "Elle tient. Presque.",
+      "humeur": "content"
+     },
+     {
+      "a": 5000,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "L'<b>Agent SDK</b>, c'est Claude Code en maison meublée : boucle et outils livrés. Mais elle est posée chez toi, et l'entretien aussi.",
+   "jeu": [
+    [
+     "maison",
+     {
+      "x": 1000
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 1030
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -120
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "marteau",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 370,
+      "chapeau": null,
+      "humeur": null
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "maison",
+     {
+      "x": -464,
+      "y": 253,
+      "s": 1.35,
+      "r": 0,
+      "teinte": "teal"
+     },
+     {
+      "a": 550,
+      "d": 0
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": -464,
+      "y": 122,
+      "s": 0.7,
+      "r": 0
+     },
+     {
+      "a": 550,
+      "d": 0
+     }
+    ],
+    [
+     "camion",
+     {
+      "x": 160
+     },
+     {
+      "a": 600,
+      "d": 1100,
+      "e": "net"
+     }
+    ],
+    [
+     "maison",
+     {
+      "x": 116
+     },
+     {
+      "a": 600,
+      "d": 1100,
+      "e": "net"
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 116
+     },
+     {
+      "a": 600,
+      "d": 1100,
+      "e": "net"
+     }
+    ],
+    [
+     "maison",
+     {
+      "x": 575,
+      "y": 390,
+      "s": 2.25
+     },
+     {
+      "a": 1900,
+      "d": 800,
+      "arc": 60
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 575,
+      "y": 170,
+      "s": 0.95
+     },
+     {
+      "a": 1900,
+      "d": 800,
+      "arc": 60
+     }
+    ],
+    [
+     "camion",
+     {
+      "dit": "Livrée, meublée !"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 725,
+      "s": 1.2,
+      "o": 0
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 1,
+      "humeur": "content",
+      "lueur": 0.9
+     },
+     {
+      "a": 2900,
+      "d": 300
+     }
+    ],
+    [
+     "camion",
+     {
+      "dit": null
+     },
+     {
+      "a": 3600,
+      "d": 0
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": "Et si ça fuit ?",
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": null
+     },
+     {
+      "a": 4600,
+      "d": 0
+     }
+    ],
+    [
+     "camion",
+     {
+      "dit": "C'est chez vous !"
+     },
+     {
+      "a": 4600,
+      "d": 0
+     }
+    ],
+    [
+     "camion",
+     {
+      "dit": null
+     },
+     {
+      "a": 5700,
+      "d": 0
+     }
+    ],
+    [
+     "camion",
+     {
+      "x": -420
+     },
+     {
+      "a": 5700,
+      "d": 700
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": "Ah. C'est pour moi."
+     },
+     {
+      "a": 6200,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Piège du meublé : <b>allowedTools</b> approuve d'avance, il ne vide aucun placard. Pour retirer le marteau, c'est <b>tools</b>.",
+   "jeu": [
+    [
+     "toi",
+     {
+      "x": 72,
+      "s": 1.3,
+      "humeur": null
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "maison",
+     {
+      "x": 610
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 610
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 424,
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 600,
+      "arc": 50
+     }
+    ],
+    [
+     "pancarte",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "pancarte",
+     {
+      "y": 390
+     },
+     {
+      "a": 500,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": "Tu lis, c'est tout."
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "marteau",
+     {
+      "x": 560,
+      "y": 380,
+      "r": 0,
+      "s": 0.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "marteau",
+     {
+      "o": 1
+     },
+     {
+      "a": 1900,
+      "d": 100
+     }
+    ],
+    [
+     "marteau",
+     {
+      "x": 492,
+      "y": 322,
+      "s": 1.5,
+      "r": -40
+     },
+     {
+      "a": 1900,
+      "d": 400,
+      "arc": 40
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Il était dans le placard !",
+      "humeur": "rire"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": null,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": 30
+     },
+     {
+      "a": 2700,
+      "d": 150,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "maison",
+     {
+      "r": 6
+     },
+     {
+      "a": 2850,
+      "d": 100
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": -40
+     },
+     {
+      "a": 2950,
+      "d": 250
+     }
+    ],
+    [
+     "maison",
+     {
+      "r": 0
+     },
+     {
+      "a": 2950,
+      "d": 250,
+      "e": "ressort"
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": 30
+     },
+     {
+      "a": 3350,
+      "d": 150,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "maison",
+     {
+      "r": 9
+     },
+     {
+      "a": 3500,
+      "d": 100
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 640,
+      "y": 172
+     },
+     {
+      "a": 3500,
+      "d": 200
+     }
+    ],
+    [
+     "marteau",
+     {
+      "r": 0
+     },
+     {
+      "a": 3700,
+      "d": 250
+     }
+    ],
+    {
+     "de": [
+      530,
+      270
+     ],
+     "vers": [
+      600,
+      90
+     ],
+     "objet": "etoile",
+     "n": 3,
+     "a": 2850,
+     "d": 600,
+     "pas": 90,
+     "s": 0.7
+    },
+    {
+     "de": [
+      530,
+      270
+     ],
+     "vers": [
+      460,
+      90
+     ],
+     "objet": "etoile",
+     "n": 3,
+     "a": 3500,
+     "d": 600,
+     "pas": 90,
+     "s": 0.7
+    },
+    [
+     "clo",
+     {
+      "dit": null
+     },
+     {
+      "a": 3800,
+      "d": 0
+     }
+    ],
+    [
+     "mot2",
+     {
+      "texte": "tools",
+      "x": 492,
+      "y": -160,
+      "teinte": "purple",
+      "o": 1,
+      "s": 1.3
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "aimant",
+     {
+      "x": 492
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "aimant",
+     {
+      "y": 222
+     },
+     {
+      "a": 3900,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "mot2",
+     {
+      "y": 118
+     },
+     {
+      "a": 3900,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 4500,
+      "d": 0
+     }
+    ],
+    [
+     "aimant",
+     {
+      "y": 20
+     },
+     {
+      "a": 4800,
+      "d": 600
+     }
+    ],
+    [
+     "mot2",
+     {
+      "y": -84
+     },
+     {
+      "a": 4800,
+      "d": 600
+     }
+    ],
+    [
+     "marteau",
+     {
+      "y": 120
+     },
+     {
+      "a": 4800,
+      "d": 600
+     }
+    ],
+    [
+     "aimant",
+     {
+      "y": -60
+     },
+     {
+      "a": 5400,
+      "d": 200
+     }
+    ],
+    [
+     "mot2",
+     {
+      "y": -164
+     },
+     {
+      "a": 5400,
+      "d": 200
+     }
+    ],
+    [
+     "marteau",
+     {
+      "y": 40,
+      "o": 0
+     },
+     {
+      "a": 5400,
+      "d": 200
+     }
+    ],
+    [
+     "maison",
+     {
+      "r": 0
+     },
+     {
+      "a": 5200,
+      "d": 400,
+      "e": "ressort"
+     }
+    ],
+    [
+     "boucle",
+     {
+      "x": 610,
+      "y": 170
+     },
+     {
+      "a": 5200,
+      "d": 400
+     }
+    ],
+    [
+     "pancarte",
+     {
+      "texte": "tools : Read",
+      "teinte": "lamp"
+     },
+     {
+      "a": 5300,
+      "d": 0
+     }
+    ],
+    [
+     "pancarte",
+     {
+      "s": 1.15
+     },
+     {
+      "a": 5300,
+      "d": 150
+     }
+    ],
+    [
+     "pancarte",
+     {
+      "s": 1.02
+     },
+     {
+      "a": 5450,
+      "d": 250
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Bon. Je lis.",
+      "humeur": "ok"
+     },
+     {
+      "a": 5700,
+      "d": 0
+     }
+    ],
+    [
+     "toi",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 5700,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "<b>Managed Agents</b>, version hébergée : c'est l'hôtel. La boucle tourne chez Anthropic. Toi, tu envoies et tu reçois des <b>events</b>.",
+   "jeu": [
+    [
+     "maison",
+     {
+      "x": -220
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "pancarte",
+     {
+      "y": 540,
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 440,
+      "humeur": "surpris"
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "boucle",
+     {
+      "y": -60
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "mot2",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "hotel",
+     {
+      "y": 390
+     },
+     {
+      "a": 500,
+      "d": 800,
+      "e": "ressort"
+     }
+    ],
+    [
+     "boucle",
+     {
+      "y": 102,
+      "s": 0.82
+     },
+     {
+      "a": 1100,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    [
+     "mot",
+     {
+      "x": 726,
+      "y": 92,
+      "s": 1.05
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "mot",
+     {
+      "o": 1
+     },
+     {
+      "a": 1700,
+      "d": 250
+     }
+    ],
+    [
+     "mot3",
+     {
+      "texte": "events",
+      "x": 340,
+      "y": 128,
+      "s": 1.2,
+      "teinte": "lamp"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "mot3",
+     {
+      "o": 1
+     },
+     {
+      "a": 1900,
+      "d": 250
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 120,
+      "s": 1.45,
+      "humeur": "content"
+     },
+     {
+      "a": 600,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 1300,
+      "d": 0
+     }
+    ],
+    {
+     "de": [
+      190,
+      320
+     ],
+     "vers": [
+      560,
+      270
+     ],
+     "objet": "enveloppe",
+     "teinte": "sky",
+     "n": 3,
+     "a": 1800,
+     "d": 1300,
+     "pas": 1300,
+     "arc": 90,
+     "s": 1
+    },
+    {
+     "de": [
+      560,
+      230
+     ],
+     "vers": [
+      190,
+      340
+     ],
+     "objet": "enveloppe",
+     "teinte": "lamp",
+     "n": 3,
+     "a": 2450,
+     "d": 1300,
+     "pas": 1300,
+     "arc": 40,
+     "s": 1
+    },
+    [
+     "toi",
+     {
+      "dit": "Et rien à réparer."
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Mais le registre y reste : l'<b>historique</b> vit côté Anthropic jusqu'à ce que tu l'effaces. Si tes règles l'interdisent, garde la <b>maison</b>.",
+   "jeu": [
+    [
+     "mot",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "mot3",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 150
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 736,
+      "s": 1.1
+     },
+     {
+      "a": 0,
+      "d": 500,
+      "arc": 50
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 330
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 590,
+      "y": 388,
+      "s": 0.4,
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 455,
+      "y": 372,
+      "s": 1.4
+     },
+     {
+      "a": 300,
+      "d": 500,
+      "arc": 30
+     }
+    ],
+    [
+     "mot3",
+     {
+      "texte": "historique",
+      "teinte": "paper",
+      "x": 484,
+      "y": 252,
+      "s": 1.1
+     },
+     {
+      "a": 400,
+      "d": 0
+     }
+    ],
+    [
+     "mot3",
+     {
+      "o": 1
+     },
+     {
+      "a": 800,
+      "d": 200
+     }
+    ],
+    [
+     "mot3",
+     {
+      "o": 0
+     },
+     {
+      "a": 2100,
+      "d": 200
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": "Je reprends mon registre !"
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 310,
+      "r": -8
+     },
+     {
+      "a": 1400,
+      "d": 300
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 425
+     },
+     {
+      "a": 1400,
+      "d": 300
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 340,
+      "r": 4
+     },
+     {
+      "a": 1700,
+      "d": 300
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 470
+     },
+     {
+      "a": 1700,
+      "d": 300
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 305,
+      "r": -10
+     },
+     {
+      "a": 2000,
+      "d": 300
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 420
+     },
+     {
+      "a": 2000,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Il dort ici, lui."
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": null
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 590,
+      "y": 388,
+      "s": 0.4
+     },
+     {
+      "a": 2700,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "livre",
+     {
+      "o": 0
+     },
+     {
+      "a": 3050,
+      "d": 100
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 250,
+      "r": -86,
+      "y": 372,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2700,
+      "d": 400,
+      "arc": 40,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": null
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ],
+    [
+     "maison",
+     {
+      "x": 140,
+      "s": 2.1,
+      "y": 390
+     },
+     {
+      "a": 3900,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "toi",
+     {
+      "x": 345,
+      "y": 390,
+      "r": 0,
+      "humeur": "content"
+     },
+     {
+      "a": 4100,
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "livre",
+     {
+      "x": 432,
+      "y": 378,
+      "s": 0.2
+     },
+     {
+      "a": 4900,
+      "d": 0
+     }
+    ],
+    [
+     "livre",
+     {
+      "o": 1,
+      "s": 1.15
+     },
+     {
+      "a": 4900,
+      "d": 400,
+      "e": "ressort"
+     }
+    ],
+    [
+     "toi",
+     {
+      "dit": "Alors je garde la maison."
+     },
+     {
+      "a": 4900,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": "engrenage",
+   "devant": "La boucle tourne. Mais chez qui ?"
+  },
+  {
+   "dessin": [
+    "maison",
+    {
+     "teinte": "teal"
+    }
+   ],
+   "devant": "Avec l'Agent SDK, que reçois-tu, et que te reste-t-il ?"
+  },
+  {
+   "dessin": "cle",
+   "devant": "tools, allowedTools : lequel retire vraiment un outil ?"
+  },
+  {
+   "dessin": [
+    "batiment",
+    {
+     "h": 110,
+     "texte": "HÔTEL"
+    }
+   ],
+   "devant": "Managed Agents : quels quatre mots faut-il connaître ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Service hébergé : trois choses à vérifier avant de signer ?"
+  }
+ ],
+ "portes": {
+  "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle": {
+   "dessin": "marteau",
+   "accroche": "Une seule question départage six montages"
+  },
+  "l-agent-sdk": {
+   "dessin": [
+    "outils",
+    {
+     "teinte": "teal"
+    }
+   ],
+   "accroche": "allowedTools n'a jamais rien interdit"
+  },
+  "managed-agents": {
+   "dessin": [
+    "horloge",
+    {
+     "v": 0.4
+    }
+   ],
+   "accroche": "« idle » ne veut pas dire « fini »"
+  }
+ },
+ "moqueries": [
+  "Ta réponse est idle. Elle n'est pas finie.",
+  "subtype : success. is_error : true. C'est bien ta réponse, ça.",
+  "La mettre dans allowedTools ne la rendait pas juste.",
+  "Réponse bâtie à la main. Le toit fuit déjà.",
+  "L'hôtel garde ta réponse. En souvenir.",
+  "Cette version de ta réponse est immuable. Dommage."
+ ],
+ "bravos": [
+  "end_turn. Rien à ajouter.",
+  "Boucle, outils, historique : tout est bien rangé.",
+  "Voici la clé de la chambre."
+ ],
+ "indices": {
+  "sma-01": "l-agent-sdk",
+  "sma-02": "l-agent-sdk",
+  "sma-03": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-04": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-05": "managed-agents",
+  "sma-06": "l-agent-sdk",
+  "sma-07": "managed-agents",
+  "sma-08": "managed-agents",
+  "sma-09": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-10": "l-agent-sdk",
+  "sma-11": "l-agent-sdk",
+  "sma-12": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle"
+ }
+}

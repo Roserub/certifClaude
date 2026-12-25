@@ -14,7 +14,7 @@
     },
     {
       "q": "Que change `--bare` avec `claude -p` dans un dépôt non fiable ?",
-      "a": "Il évite de charger hooks, serveurs MCP et `CLAUDE.md` du projet. Sans lui, ils se lancent sans demande de confiance."
+      "a": "Il évite de charger hooks, serveurs MCP et `CLAUDE.md` du projet. Sans lui, ils se lancent sans demande de confiance. Le bloc `env` du projet s'applique encore, sauf avec `--setting-sources user`."
     },
     {
       "q": "Personne ne peut répondre aux demandes d'autorisation. Quel réglage ?",

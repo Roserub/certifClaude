@@ -8,11 +8,11 @@ sources:
   - title: Choosing the right model (Claude Docs)
     url: https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
   - title: Optimizing for cost and intelligence (Claude Docs)
-    url: https://platform.claude.com/docs/en/build-with-claude/optimizing-for-cost-and-intelligence
+    url: https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence
   - title: Effort (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/effort
   - title: Adaptive thinking (Claude Docs)
-    url: https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking
+    url: https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive
   - title: Task budgets (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/task-budgets
   - title: Context editing (Claude Docs)
@@ -102,31 +102,31 @@ Le modèle « dix fois moins cher » coûte plus du double. La troisième colonn
 
 L'effort se lit de la même façon. Anthropic a publié la courbe suivante pour Opus 5.5 sur des tâches de code. Les niveaux changent d'une génération à l'autre, donc retiens la forme et refais la mesure. Les trois dernières colonnes sont un calcul de ce cours : coût du modèle par tentative, plus coût des échecs.
 
-| Effort | Tâches résolues | Coût par tâche résolue | Échec à 1 $ | Échec à 8 $ | Échec à 50 $ |
+| Effort | Tâches résolues | Coût par tâche | Échec à 1 $ | Échec à 8 $ | Échec à 50 $ |
 |---|---|---|---|---|---|
-| `low` | 87,4 % | 0,11 $ | **0,22 $** | 1,10 $ | 6,40 $ |
-| `medium` | 92,8 % | 0,21 $ | 0,27 $ | 0,77 $ | 3,79 $ |
-| `high` | 95,3 % | 0,29 $ | 0,32 $ | **0,65 $** | 2,63 $ |
-| `xhigh` | 96,7 % | 0,74 $ | 0,75 $ | 0,98 $ | **2,37 $** |
+| `low` | 87,4 % | 0,11 $ | **0,24 $** | 1,12 $ | 6,41 $ |
+| `medium` | 92,8 % | 0,21 $ | 0,28 $ | 0,79 $ | 3,81 $ |
+| `high` | 95,3 % | 0,29 $ | 0,34 $ | **0,67 $** | 2,64 $ |
+| `xhigh` | 96,7 % | 0,74 $ | 0,77 $ | 1,00 $ | **2,39 $** |
 
 ```stack
 title: Quand un échec coûte 8 $, l'effort high revient le moins cher
 caption: Coût par tâche, calculé depuis le tableau. Plus l'effort monte, plus le modèle coûte et moins les échecs coûtent.
-row "low : 1,10 $"
-seg "modèle" 9.6 claude
+row "low : 1,12 $"
+seg "modèle" 11 claude
 seg "échecs" 100.8 danger
-row "medium : 0,77 $"
-seg "modèle" 19.5 claude
+row "medium : 0,79 $"
+seg "modèle" 21 claude
 seg "échecs" 57.6 danger
-seg "économisé" 33.3 plain
-row "high : 0,65 $"
-seg "modèle" 27.6 claude
+seg "économisé" 33.2 plain
+row "high : 0,67 $"
+seg "modèle" 29 claude
 seg "échecs" 37.6 danger
 seg "économisé" 45.2 ok
-row "xhigh : 0,98 $"
-seg "modèle" 71.6 claude
+row "xhigh : 1,00 $"
+seg "modèle" 74 claude
 seg "échecs" 26.4 danger
-seg "économisé" 12.4 plain
+seg "économisé" 11.4 plain
 ```
 
 Même modèle, même courbe, trois réponses différentes. Le bon effort dépend du **coût d'un échec pour le métier**. Voilà ce que veut dire « maximiser un résultat métier mesurable sous plafond » : la valeur du dernier point de qualité doit dépasser ce qu'il coûte, et le total doit rester sous le plafond. Une option qui rapporte plus mais dépasse le plafond reste éliminée.
@@ -156,14 +156,14 @@ Méthode de mesure, en quatre temps :
 3. Répète chaque cas plusieurs fois. Un écart de 2 points sur 50 cas est du bruit.
 4. Lis la courbe. **Plate** : prends le niveau bas. **En pente** : arbitre avec le coût d'un échec. **Mixte** : sépare les types de tâches.
 
-La forme dépend du travail. Sur de la recherche documentaire, monter l'effort change peu le score, car la réponse dépend surtout des sources trouvées. Sur du code long, chaque niveau achète des tâches résolues.
+La forme dépend du travail. Sur du code long, chaque niveau achète des tâches résolues. Sur de la recherche documentaire, l'effet varie : dans deux tests différents d'Anthropic, passer de `low` à `medium` n'a rien apporté de mesurable à Fable 5.2 et a rapporté 13 points à Opus 5.5. Mesure donc le modèle que tu déploies.
 
 Quand la qualité manque, monte l'effort, puis passe au tier suivant **en repartant de son effort par défaut**. Quand le coût est trop haut, fais l'inverse : baisse l'effort, puis descends d'un tier. Un tier supérieur à effort bas rejoint parfois un tier inférieur à effort haut, au même prix. Mets donc les deux dans la mesure.
 
 ::: trap Trois faux réglages d'économie
 **Baisser `max_tokens`.** Claude ne voit pas cette limite. Il ne raccourcit pas son travail, il est coupé au milieu. Tu paies l'échec, puis un nouvel essai.
 
-**Changer de modèle en pleine conversation.** Le cache est propre à chaque modèle et le raisonnement déjà produit ne se transfère pas. Isole plutôt le travail dans un sous-agent.
+**Changer de modèle en pleine conversation.** Le cache est propre à chaque modèle. Le raisonnement déjà produit ne suit pas toujours : selon le couple de modèles, l'API retire sans erreur les blocs que le nouveau ne sait pas lire. Isole plutôt le travail dans un sous-agent.
 
 **Changer l'effort global à chaque tour.** Ça invalide le cache des messages, et parfois celui des outils et du system prompt selon le modèle. Fixe-le au début de la session. Sur les modèles récents, un réglage d'effort par message (en bêta) évite cette perte.
 :::

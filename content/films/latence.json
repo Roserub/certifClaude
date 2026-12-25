@@ -1,0 +1,1531 @@
+{
+ "titre": "Le restaurant où le pain arrive avant le plat",
+ "decor": "atelier",
+ "embleme": [
+  "sablier",
+  {
+   "v": 0.55
+  }
+ ],
+ "acteurs": {
+  "client": [
+   "humain",
+   128,
+   null,
+   {
+    "s": 1.55,
+    "humeur": "ok"
+   }
+  ],
+  "table": [
+   "panneau",
+   285,
+   null,
+   {
+    "s": 1.2,
+    "l": 250,
+    "texte": "",
+    "teinte": "wood"
+   }
+  ],
+  "horloge": [
+   "horloge",
+   420,
+   215,
+   {
+    "s": 1.6,
+    "v": 0
+   }
+  ],
+  "feu": [
+   "feu",
+   720,
+   null,
+   {
+    "s": 1.3
+   }
+  ],
+  "clo": [
+   "claude",
+   590,
+   null,
+   {
+    "s": 1.6,
+    "chapeau": "chef",
+    "humeur": "pense",
+    "lueur": 0.3
+   }
+  ],
+  "cloche": [
+   "alarme",
+   350,
+   281,
+   {
+    "s": 1,
+    "actif": 0
+   }
+  ],
+  "mots": [
+   "etiquette",
+   225,
+   281,
+   {
+    "s": 1.15,
+    "texte": "Ton",
+    "o": 0
+   }
+  ],
+  "pile": [
+   "pile",
+   330,
+   281,
+   {
+    "s": 1.25,
+    "n": 1,
+    "o": 0
+   }
+  ],
+  "col1": [
+   "colis",
+   500,
+   null,
+   {
+    "s": 1.45,
+    "texte": "stock",
+    "o": 0
+   }
+  ],
+  "col2": [
+   "colis",
+   615,
+   null,
+   {
+    "s": 1.45,
+    "texte": "prix",
+    "teinte": "sky",
+    "o": 0
+   }
+  ],
+  "col3": [
+   "colis",
+   730,
+   null,
+   {
+    "s": 1.45,
+    "texte": "délai",
+    "teinte": "pink",
+    "o": 0
+   }
+  ],
+  "rob1": [
+   "code",
+   285,
+   null,
+   {
+    "s": 1.4,
+    "o": 0
+   }
+  ],
+  "rob2": [
+   "code",
+   430,
+   -40,
+   {
+    "s": 1.4,
+    "o": 0
+   }
+  ],
+  "rob3": [
+   "code",
+   560,
+   -40,
+   {
+    "s": 1.4,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Une commande, une table vide, une horloge qui tourne. « C'est <b>lent</b> » : rien ne <b>commence</b>, ou rien ne <b>finit</b> ?",
+   "jeu": [
+    [
+     "horloge",
+     {
+      "v": 2
+     },
+     {
+      "a": 200,
+      "d": 3400,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "cloche",
+     {
+      "actif": 1
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 14
+     },
+     {
+      "a": 1200,
+      "d": 100
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": -14
+     },
+     {
+      "a": 1300,
+      "d": 100
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 0,
+      "actif": 0
+     },
+     {
+      "a": 1400,
+      "d": 120
+     }
+    ],
+    [
+     "client",
+     {
+      "dit": "Toujours rien ?"
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "cloche",
+     {
+      "actif": 1
+     },
+     {
+      "a": 2000,
+      "d": 0
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 14
+     },
+     {
+      "a": 2000,
+      "d": 90
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": -14
+     },
+     {
+      "a": 2090,
+      "d": 90
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 14
+     },
+     {
+      "a": 2180,
+      "d": 90
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 0
+     },
+     {
+      "a": 2270,
+      "d": 90
+     }
+    ],
+    [
+     "cloche",
+     {
+      "actif": 0
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 290,
+      "y": 255,
+      "z": 1.4
+     },
+     {
+      "a": 2000,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 3500,
+      "d": 500
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le <b>streaming</b> sert la réponse bouchée par bouchée. Elle ne finit pas plus tôt, mais on goûte tout de suite.",
+   "jeu": [
+    [
+     "cloche",
+     {
+      "o": 0,
+      "actif": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 0.8
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "horloge",
+     {
+      "v": 4
+     },
+     {
+      "a": 200,
+      "d": 3400,
+      "e": "lineaire"
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": [
+      225,
+      262
+     ],
+     "objet": "etiquette",
+     "texte": "Ton",
+     "n": 1,
+     "a": 300,
+     "d": 800,
+     "arc": 90,
+     "s": 1.2
+    },
+    [
+     "mots",
+     {
+      "o": 1
+     },
+     {
+      "a": 1060,
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 1100,
+      "d": 0
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": [
+      310,
+      262
+     ],
+     "objet": "etiquette",
+     "texte": "colis",
+     "n": 1,
+     "a": 1500,
+     "d": 800,
+     "arc": 110,
+     "s": 1.2
+    },
+    [
+     "mots",
+     {
+      "texte": "Ton colis",
+      "x": 262
+     },
+     {
+      "a": 2260,
+      "d": 0
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": [
+      395,
+      262
+     ],
+     "objet": "etiquette",
+     "texte": "part.",
+     "n": 1,
+     "a": 2700,
+     "d": 800,
+     "arc": 90,
+     "s": 1.2
+    },
+    [
+     "mots",
+     {
+      "texte": "Ton colis part.",
+      "x": 312
+     },
+     {
+      "a": 3460,
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "dit": "Miam."
+     },
+     {
+      "a": 1600,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "En cuisine, Claude demande trois ingrédients d'un coup. Le robot les rapporte <b>un par un</b> : les attentes s'additionnent.",
+   "jeu": [
+    [
+     "client",
+     {
+      "x": -120
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "table",
+     {
+      "x": -260
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "mots",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "feu",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 95,
+      "humeur": "ok",
+      "lueur": 0.5
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "col1",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 250
+     }
+    ],
+    [
+     "col2",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 250
+     }
+    ],
+    [
+     "col3",
+     {
+      "o": 1
+     },
+     {
+      "a": 600,
+      "d": 250
+     }
+    ],
+    [
+     "rob1",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 250
+     }
+    ],
+    [
+     "horloge",
+     {
+      "x": 400,
+      "y": 150,
+      "s": 1.35
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "horloge",
+     {
+      "v": 7
+     },
+     {
+      "a": 1500,
+      "d": 3000,
+      "e": "lineaire"
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": "rob1",
+     "objet": "enveloppe",
+     "n": 3,
+     "a": 800,
+     "d": 500,
+     "pas": 120,
+     "arc": 50,
+     "s": 0.8
+    },
+    [
+     "rob1",
+     {
+      "x": 455
+     },
+     {
+      "a": 1500,
+      "d": 450
+     }
+    ],
+    [
+     "col1",
+     {
+      "y": 250
+     },
+     {
+      "a": 1850,
+      "d": 150
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 270
+     },
+     {
+      "a": 2000,
+      "d": 450
+     }
+    ],
+    [
+     "col1",
+     {
+      "x": 270
+     },
+     {
+      "a": 2000,
+      "d": 450
+     }
+    ],
+    [
+     "col1",
+     {
+      "x": 200,
+      "y": 390,
+      "s": 1
+     },
+     {
+      "a": 2450,
+      "d": 200
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 570
+     },
+     {
+      "a": 2500,
+      "d": 500
+     }
+    ],
+    [
+     "col2",
+     {
+      "y": 250
+     },
+     {
+      "a": 2900,
+      "d": 150
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 270
+     },
+     {
+      "a": 3050,
+      "d": 500
+     }
+    ],
+    [
+     "col2",
+     {
+      "x": 270
+     },
+     {
+      "a": 3050,
+      "d": 500
+     }
+    ],
+    [
+     "col2",
+     {
+      "x": 200,
+      "y": 332,
+      "s": 1
+     },
+     {
+      "a": 3550,
+      "d": 200
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 620,
+      "dit": "Un à la fois."
+     },
+     {
+      "a": 3600,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "lueur": 0.2
+     },
+     {
+      "a": 2600,
+      "d": 300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Les trois demandes partaient déjà ensemble. C'est <b>ton code</b> qui doit les lancer <b>en parallèle</b> : on n'attend plus que la plus lente.",
+   "jeu": [
+    [
+     "col1",
+     {
+      "x": 500,
+      "y": 390,
+      "s": 1.45
+     },
+     {
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "col2",
+     {
+      "x": 615,
+      "y": 390,
+      "s": 1.45
+     },
+     {
+      "d": 500,
+      "arc": 90
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 500
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "rob2",
+     {
+      "o": 1,
+      "x": 615,
+      "y": -40
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "rob3",
+     {
+      "o": 1,
+      "x": 730,
+      "y": -40
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "rob2",
+     {
+      "y": 390
+     },
+     {
+      "a": 550,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "rob3",
+     {
+      "y": 390
+     },
+     {
+      "a": 700,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "col1",
+     {
+      "y": 240
+     },
+     {
+      "a": 1200,
+      "d": 250
+     }
+    ],
+    [
+     "col2",
+     {
+      "y": 240
+     },
+     {
+      "a": 1200,
+      "d": 250
+     }
+    ],
+    [
+     "col3",
+     {
+      "y": 240
+     },
+     {
+      "a": 1200,
+      "d": 250
+     }
+    ],
+    [
+     "horloge",
+     {
+      "v": 8.2
+     },
+     {
+      "a": 1400,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 290
+     },
+     {
+      "a": 1450,
+      "d": 800
+     }
+    ],
+    [
+     "col1",
+     {
+      "x": 290
+     },
+     {
+      "a": 1450,
+      "d": 800
+     }
+    ],
+    [
+     "rob2",
+     {
+      "x": 445
+     },
+     {
+      "a": 1450,
+      "d": 1000
+     }
+    ],
+    [
+     "col2",
+     {
+      "x": 445
+     },
+     {
+      "a": 1450,
+      "d": 1000
+     }
+    ],
+    [
+     "rob3",
+     {
+      "x": 600
+     },
+     {
+      "a": 1450,
+      "d": 1250
+     }
+    ],
+    [
+     "col3",
+     {
+      "x": 600
+     },
+     {
+      "a": 1450,
+      "d": 1250
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1,
+      "dit": "Tout est là !"
+     },
+     {
+      "a": 2700,
+      "d": 200
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Et ici, le plus long, c'est ce que Claude <b>écrit</b>. Douze pages pour un oui ou non ? Demande plus court, il finit plus tôt.",
+   "jeu": [
+    [
+     "col1",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "col2",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "col3",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 1000
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "rob2",
+     {
+      "x": 1100
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "rob3",
+     {
+      "x": 1200
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 128,
+      "humeur": "ok"
+     },
+     {
+      "a": 200,
+      "d": 600
+     }
+    ],
+    [
+     "table",
+     {
+      "x": 285
+     },
+     {
+      "a": 200,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 600,
+      "humeur": "pense",
+      "lueur": 0.6
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "feu",
+     {
+      "o": 1
+     },
+     {
+      "a": 700,
+      "d": 200
+     }
+    ],
+    [
+     "client",
+     {
+      "dit": "Oui ou non ?"
+     },
+     {
+      "a": 800,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 1
+     },
+     {
+      "a": 1200,
+      "d": 100
+     }
+    ],
+    [
+     "pile",
+     {
+      "n": 14
+     },
+     {
+      "a": 1200,
+      "d": 1700,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "horloge",
+     {
+      "x": 460,
+      "y": 215,
+      "s": 1.6
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "horloge",
+     {
+      "v": 13
+     },
+     {
+      "a": 1000,
+      "d": 2100,
+      "e": "lineaire"
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": [
+      330,
+      200
+     ],
+     "objet": "feuille",
+     "n": 9,
+     "a": 1050,
+     "d": 450,
+     "pas": 170,
+     "arc": 60,
+     "s": 0.7
+    },
+    [
+     "client",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2300,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "n": 1
+     },
+     {
+      "a": 3400,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "mots",
+     {
+      "x": 290,
+      "texte": "Oui.",
+      "s": 1.3
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 0
+     },
+     {
+      "a": 3750,
+      "d": 100
+     }
+    ],
+    [
+     "mots",
+     {
+      "o": 1
+     },
+     {
+      "a": 3750,
+      "d": 150
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 3800,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 3800,
+      "d": 200
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Une table sur cent attend encore : son outil s'est endormi. C'est le <b>p99</b>, que la moyenne cache. Ici, un <b>timeout</b> coupe l'attente.",
+   "jeu": [
+    [
+     "client",
+     {
+      "x": -160
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "table",
+     {
+      "x": -260
+     },
+     {
+      "d": 500
+     }
+    ],
+    [
+     "mots",
+     {
+      "o": 0
+     },
+     {
+      "d": 150
+     }
+    ],
+    [
+     "feu",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 120,
+      "humeur": "surpris",
+      "lueur": 0.4
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 1000,
+      "teinte": "violet",
+      "cheveux": "long",
+      "humeur": "dort",
+      "peau": 1
+     },
+     {
+      "a": 520,
+      "d": 0
+     }
+    ],
+    [
+     "table",
+     {
+      "x": 900,
+      "texte": "table 99",
+      "l": 200
+     },
+     {
+      "a": 520,
+      "d": 0
+     }
+    ],
+    [
+     "client",
+     {
+      "x": 655
+     },
+     {
+      "a": 600,
+      "d": 700
+     }
+    ],
+    [
+     "table",
+     {
+      "x": 555
+     },
+     {
+      "a": 600,
+      "d": 700
+     }
+    ],
+    [
+     "rob1",
+     {
+      "x": 330,
+      "y": -40,
+      "ecran": "zzz",
+      "r": 10
+     },
+     {
+      "a": 600,
+      "d": 0
+     }
+    ],
+    [
+     "rob1",
+     {
+      "y": 390
+     },
+     {
+      "a": 700,
+      "d": 500,
+      "e": "net"
+     }
+    ],
+    [
+     "horloge",
+     {
+      "x": 330,
+      "y": 190,
+      "v": 20
+     },
+     {
+      "a": 100,
+      "d": 3000,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 500,
+      "y": 262,
+      "z": 1.4
+     },
+     {
+      "a": 1500,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 2700,
+      "d": 500
+     }
+    ],
+    [
+     "cloche",
+     {
+      "x": 500,
+      "y": 281,
+      "o": 1,
+      "s": 1.2
+     },
+     {
+      "a": 3000,
+      "d": 100
+     }
+    ],
+    [
+     "cloche",
+     {
+      "actif": 1
+     },
+     {
+      "a": 3150,
+      "d": 0
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 14
+     },
+     {
+      "a": 3150,
+      "d": 100
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": -14
+     },
+     {
+      "a": 3250,
+      "d": 100
+     }
+    ],
+    [
+     "cloche",
+     {
+      "r": 0
+     },
+     {
+      "a": 3350,
+      "d": 100
+     }
+    ],
+    [
+     "rob1",
+     {
+      "ecran": "!",
+      "r": 0
+     },
+     {
+      "a": 3300,
+      "d": 150,
+      "arc": 30
+     }
+    ],
+    [
+     "client",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "dit": "Un timeout !"
+     },
+     {
+      "a": 3200,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": "question",
+   "devant": "« C'est lent. » Oui, mais quoi ?"
+  },
+  {
+   "dessin": [
+    "horloge",
+    {
+     "v": 0.35
+    }
+   ],
+   "devant": "De quoi est faite l'attente d'une tâche ?"
+  },
+  {
+   "dessin": "cible",
+   "devant": "Cache, effort, outils parallèles : qui vise quoi ?"
+  },
+  {
+   "dessin": [
+    "etiquette",
+    {
+     "texte": "Ton"
+    }
+   ],
+   "devant": "Le streaming fait-il gagner une seule seconde au total ?"
+  },
+  {
+   "dessin": [
+    "courbe",
+    {
+     "valeurs": [
+      0.15,
+      0.18,
+      0.2,
+      0.28,
+      0.95
+     ]
+    }
+   ],
+   "devant": "Rapide pour presque tous, sauf un : même remède ?"
+  }
+ ],
+ "portes": {
+  "nommer-l-attente": {
+   "dessin": [
+    "oeil",
+    {}
+   ],
+   "accroche": "Premier token reçu, écran toujours vide"
+  },
+  "decomposer-une-tache": {
+   "dessin": [
+    "graphe",
+    {
+     "valeurs": [
+      0.22,
+      0.95,
+      0.28
+     ],
+     "teintes": [
+      "sky",
+      "red",
+      "teal"
+     ]
+    }
+   ],
+   "accroche": "Le réflexe habituel gagne 3 secondes sur 46"
+  },
+  "les-leviers-terme-par-terme": {
+   "dessin": "outils",
+   "accroche": "Demander zéro token, et payer quand même"
+  },
+  "ce-que-l-utilisateur-ressent": {
+   "dessin": [
+    "telephone",
+    {}
+   ],
+   "accroche": "Onze secondes qui paraissent en durer une"
+  },
+  "lever-la-contrainte-qui-lie-au-moindre-cout": {
+   "dessin": [
+    "cadenas",
+    {
+     "ouvert": 0
+    }
+   ],
+   "accroche": "Un seul verrou bloque tout. Lequel ?"
+  },
+  "p50-p99-et-la-queue": {
+   "dessin": [
+    "courbe",
+    {
+     "valeurs": [
+      0.15,
+      0.18,
+      0.2,
+      0.28,
+      0.95
+     ],
+     "seuil": 0.6
+    }
+   ],
+   "accroche": "Une requête sur cent gâche la fête"
+  },
+  "mesurer-sans-se-tromper": {
+   "dessin": [
+    "balance",
+    {
+     "v": 0
+    }
+   ],
+   "accroche": "Un chrono relevé hier ne prouve rien"
+  }
+ },
+ "moqueries": [
+  "Premier token rapide, réponse à refaire.",
+  "La cuisine renvoie ton assiette.",
+  "Servi en une seconde, renvoyé en deux.",
+  "Belle vitesse. Mauvaise table.",
+  "Tu viens de rallonger le p99.",
+  "Aucun levier ne rattrape cette réponse-là."
+ ],
+ "bravos": [
+  "Servi chaud, du premier coup.",
+  "Zéro aller-retour en cuisine.",
+  "Le chef enlève sa toque."
+ ],
+ "indices": {
+  "latence-01": "decomposer-une-tache",
+  "latence-02": "ce-que-l-utilisateur-ressent",
+  "latence-03": "les-leviers-terme-par-terme",
+  "latence-04": "lever-la-contrainte-qui-lie-au-moindre-cout",
+  "latence-05": "les-leviers-terme-par-terme",
+  "latence-06": "p50-p99-et-la-queue",
+  "latence-07": "les-leviers-terme-par-terme",
+  "latence-08": "les-leviers-terme-par-terme",
+  "latence-09": "lever-la-contrainte-qui-lie-au-moindre-cout",
+  "latence-10": "mesurer-sans-se-tromper",
+  "latence-11": "nommer-l-attente"
+ }
+}

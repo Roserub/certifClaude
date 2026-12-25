@@ -97,6 +97,7 @@ Le bloc est l'unité : `cited_text` renvoie **tout** le bloc. Un bloc de deux pa
 ### Les limites à connaître
 
 - **Tout ou rien.** Dans une requête, tous les `search_result` ont les citations activées, ou aucun. La même règle vaut pour les documents.
+- **Pas de mélange dans un résultat d'outil.** Un `tool_result` qui contient un `search_result` ne contient que ce type de bloc. Un bloc de texte à côté provoque une erreur.
 - **Incompatible avec les structured outputs.** Demander `output_config.format` et des citations renvoie une erreur 400. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. L'autre solution sépare en deux appels : un cité, un structuré.
 - **Un prompt « réponds seulement en JSON »** passe sans erreur, mais les citations peuvent disparaître.
 - **Du texte seulement.** Un PDF scanné sans texte extractible n'est pas citable. Il faut d'abord un OCR.

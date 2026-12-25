@@ -7,6 +7,8 @@ objectives: [A2.2, A2.3]
 sources:
   - title: Prompting Claude Opus 5.6 (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6
+  - title: Prompting best practices (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices
   - title: Structured outputs (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
   - title: Effort (Claude Docs)
@@ -198,7 +200,7 @@ br "Ajouter la règle et sa raison" "Cas limites, conduite à tenir quand une do
 
 Commence sans exemple. Ajoute des exemples quand la forme attendue se montre mieux qu'elle ne se dit : un résumé « à la façon de l'équipe », une étiquette « urgent » qui a un sens maison.
 
-Un exemple est le signal le plus fort du prompt. Claude en copie la longueur, le ton et la structure, y compris ce que tu ne voulais pas transmettre. D'où trois règles : plusieurs exemples **variés**, au moins un **cas limite**, et une mention qu'ils sont illustratifs.
+Un exemple est le signal le plus fort du prompt. Claude en copie la longueur, le ton et la structure, y compris ce que tu ne voulais pas transmettre. D'où trois règles : trois à cinq exemples **variés**, au moins un **cas limite**, et une mention qu'ils sont illustratifs.
 
 ```text
 <exemples>
@@ -236,7 +238,7 @@ seg "réponse" 20 code
 
 Demander au modèle de recopier son raisonnement interne peut même déclencher un refus. Si tu veux plus de réflexion, monte l'effort. Si l'utilisateur a besoin de comprendre, demande une **courte justification** de la réponse.
 
-Le raisonnement guidé garde une place : décrire **sur quoi** réfléchir. « Compare la date d'achat à la date de réception avant de conclure sur le délai » apporte une connaissance métier. « Réfléchis bien » n'apporte rien. Autre cas à surveiller : à effort bas ou moyen, une réponse limitée à un seul nombre peut sauter une étape de calcul. Confie alors le calcul à du code, ou monte l'effort.
+Le raisonnement guidé garde une place : décrire **sur quoi** réfléchir. « Compare la date d'achat à la date de réception avant de conclure sur le délai » apporte une connaissance métier. « Réfléchis bien » n'apporte rien. Autre cas à surveiller : à effort bas ou moyen, une réponse limitée à un seul nombre peut sauter une étape de calcul. Demande alors de poser le calcul avant le résultat, confie-le à du code, ou monte l'effort.
 
 Le réglage de l'effort est traité dans [le choix du modèle et de l'effort](#/m/choix-modele-effort).
 

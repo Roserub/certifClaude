@@ -9,12 +9,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A due-diligence SaaS runs one agent per subsidiary, and an orchestrator writes the final report. Each agent returns about 9,000 tokens, including long quotations. Since a customer with 30 subsidiaries arrived, the report omits risks found in the first ones, although the reports of those agents do contain them. The log shows that the orchestrator's conversation is compacted twice before it starts to write. With 12 subsidiaries, nothing was missing. What should the team change?",
+      "stem": "A due-diligence SaaS runs one agent per subsidiary, and an orchestrator writes the final report. Each agent returns about 9,000 tokens, including long quotations. For every risk, the report must quote the exact clause. Since a customer with 30 subsidiaries arrived, the report omits risks found in the first ones, although the reports of those agents do contain them. The log shows that the orchestrator's conversation is compacted twice before it starts to write. With 12 subsidiaries, nothing was missing. What should the team change?",
       "options": [
         {
           "t": "Have each agent save its full result to a file, and return only a short report with its path",
           "ok": true,
-          "why": "L'orchestrateur reçoit 30 résumés courts et ouvre un fichier quand il en a besoin. Rien n'est plus perdu par compaction."
+          "why": "L'orchestrateur reçoit 30 résumés courts et ouvre un fichier quand il doit citer une clause. Rien n'est plus perdu par compaction."
         },
         {
           "t": "Raise the orchestrator's effort setting, and tell it to check that no subsidiary is missing",
@@ -29,7 +29,7 @@
         {
           "t": "Add three coordinators, each of which summarizes ten reports before the orchestrator reads them",
           "ok": false,
-          "why": "Un résumé de résumé perd aussi des risques, et ajoute un niveau à payer."
+          "why": "Un résumé de dix rapports perd les clauses exactes que le rapport doit citer, et ajoute un niveau à payer."
         }
       ],
       "takeaway": "Fais voyager des références, pas des pavés. L'orchestrateur garde son contexte pour décider, et le détail attend dans un fichier."
@@ -137,7 +137,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An unattended agent migrates 180 services one after another, on CI runners that are destroyed after six hours. This limit is fixed, and the whole job needs about nine hours. Each night, the agent starts again from the first service, redoes the same 110 or so, and is stopped. The last services have never been touched. It keeps track of its progress in its conversation. What should the team change?",
+      "stem": "An unattended agent migrates 180 services one after another, on CI runners that are destroyed after six hours. This limit is fixed, and the whole job needs about nine hours. Each night, the agent starts again from the first service, redoes the same 110 or so, and is stopped. The last services have never been touched. It keeps its changes on the runner's disk, and tracks its progress in its conversation. What should the team change?",
       "options": [
         {
           "t": "Save the conversation every hour in external storage, and resume it on the following night",
@@ -379,9 +379,9 @@
           "why": "Cette erreur arrive sans `retry-after`, et les quotas de débit sont presque vides."
         },
         {
-          "t": "Stop the retries, and have an administrator raise the account's spending tier",
+          "t": "Stop the retries, and have an administrator raise the account's usage tier",
           "ok": true,
-          "why": "Le plafond de dépense du mois est atteint. Aucun retry ne peut réussir avant une décision humaine."
+          "why": "Le plafond de dépense mensuel du palier est atteint. Aucun retry ne peut réussir avant une décision humaine."
         },
         {
           "t": "Raise the backoff ceiling, and spread the retries over the next several hours",
@@ -467,7 +467,7 @@
         {
           "t": "Allow the release owner to override the gate when the loss is under three points",
           "ok": false,
-          "why": "Une vraie perte de trois points passerait aussi. La porte devient une affaire d'opinion."
+          "why": "Une vraie perte de trois points passerait aussi. Le gate devient une affaire d'opinion."
         },
         {
           "t": "Require a minimum score in each critical category, such as refunds, besides the average",
@@ -477,7 +477,7 @@
         {
           "t": "Run each case several times, and block only when the confidence interval shows a loss",
           "ok": true,
-          "why": "Un cas vaut 1,25 point. Sans répétition ni marge, la porte réagit au hasard."
+          "why": "Un cas vaut 1,25 point. Sans répétition ni marge, le gate réagit au hasard."
         },
         {
           "t": "Raise the average required for a release, so that only the strong versions pass",
@@ -490,7 +490,7 @@
           "why": "Garder le meilleur essai fait monter le score sans que la version soit meilleure."
         }
       ],
-      "takeaway": "Une bonne porte combine une marge qui absorbe le bruit et un minimum par tranche critique. La moyenne seule bloque au hasard et laisse passer le grave."
+      "takeaway": "Un bon gate combine une marge qui absorbe le bruit et un minimum par tranche critique. La moyenne seule bloque au hasard et laisse passer le grave."
     },
     {
       "id": "d1-016",
@@ -519,7 +519,7 @@
         {
           "t": "Move all the traffic to v11 at once, then check the error rate for ten minutes",
           "ok": false,
-          "why": "Avec un cache froid, l'entrée facturée au quota peut dépasser plusieurs fois la limite. Un défaut de ton devient une panne."
+          "why": "v12 tient dans 60 % du quota avec 85 % de son entrée en cache. Sans cache, le même trafic demanderait jusqu'à quatre fois le quota. Un défaut de ton devient une panne."
         }
       ],
       "takeaway": "Un rollback repart avec un cache froid. Vérifie le quota avant de basculer, et règle la vitesse sur la gravité du défaut."
@@ -563,7 +563,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A fintech's document service limits itself to 800 requests per minute to Claude, below its quota of 1,000. The limiter lives in the memory of each pod and was tuned when four pods ran. Parsing files needs more CPU, so autoscaling now runs 4 to 12 pods. Since then, 429 errors appear every afternoon, but only when more than five pods are running. What should the team change?",
+      "stem": "A fintech's document service limits itself to 800 requests per minute to Claude, below its quota of 1,000. The limiter lives in the memory of each pod and was tuned when four pods ran. With those four pods, the service already sent about 700 requests per minute at its daily peak. Parsing files needs more CPU, so autoscaling now runs 4 to 12 pods. Since then, 429 errors appear every afternoon, but only when more than five pods are running. What should the team change?",
       "options": [
         {
           "t": "Cap autoscaling at four pods, and keep the current allowance in each of them",
@@ -578,7 +578,7 @@
         {
           "t": "Divide each pod's allowance by three, so that twelve pods stay under quota",
           "ok": false,
-          "why": "À quatre pods, le service n'utilise plus que 267 requêtes par minute sur 1 000."
+          "why": "À quatre pods, le service n'aurait plus que 267 requêtes par minute, alors qu'il en envoie déjà 700 à la pointe."
         },
         {
           "t": "Move the limiter to a shared store, so that all the pods draw from one allowance",
@@ -696,7 +696,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "On Tuesday, a bank's assistant told 340 customers that a fee does not exist. The fee is documented. In those conversations, the search tool returned `[]`. At the same minutes, the vector index was timing out: the tool catches every exception and returns its default value. No alert fired, since the error rate of the tool stayed at zero. Which changes would have prevented the wrong answers and revealed the outage? Select TWO.",
+      "stem": "On Tuesday, a bank's assistant told 340 customers that a fee does not exist. The fee is documented. In those conversations, the search tool returned `[]`. During those minutes, the vector index was timing out: the tool catches every exception and returns its default value. No alert fired, since the error rate of the tool stayed at zero. Which changes would have prevented the wrong answers and revealed the outage? Select TWO.",
       "options": [
         {
           "t": "Move the assistant to a larger model, more likely to doubt a surprising result",
@@ -775,7 +775,7 @@
         {
           "t": "The time until the first text of the answer appears on screen",
           "ok": true,
-          "why": "C'est l'attente que l'élève ressent. Elle inclut la réflexion, que l'interface ne montre pas."
+          "why": "C'est l'attente que l'élève ressent. Elle inclut le thinking, que l'interface ne montre pas."
         },
         {
           "t": "The average total time that is needed to complete an answer",
@@ -785,10 +785,10 @@
         {
           "t": "The time to first token, with a threshold lowered to 0.5 seconds",
           "ok": false,
-          "why": "Le premier token appartient maintenant à la réflexion. L'indicateur reste vert pendant que l'écran est vide."
+          "why": "Le premier token appartient maintenant au thinking. L'indicateur reste vert pendant que l'écran est vide."
         }
       ],
-      "takeaway": "Mesure ce que l'utilisateur perçoit. Avec la réflexion activée, le premier token et le premier texte visible sont deux instants différents."
+      "takeaway": "Mesure ce que l'utilisateur perçoit. Avec le thinking activé, le premier token et le premier texte visible sont deux instants différents."
     },
     {
       "id": "d1-025",
@@ -797,12 +797,12 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "A treasury assistant announces a euro-to-dollar conversion that is 3 % off. The trace reads as follows. The user asks for today's value. Claude calls `get_rate` with the right currency pair. The tool returns a rate whose `as_of` field is nine days old. Claude multiplies correctly, then presents the result as today's value. Which fix addresses the first faulty step?",
+      "stem": "A treasury assistant announces a euro-to-dollar conversion that is 3 % off. The trace reads as follows. The user asks for today's value. Claude calls `get_rate` with the right currency pair. The tool, which is documented as giving the rate of the day, returns a rate whose `as_of` field is nine days old. Claude multiplies correctly, then presents the result as today's value. Which fix addresses the first faulty step?",
       "options": [
         {
           "t": "Make `get_rate` return an error when its rate is older than allowed",
           "ok": true,
-          "why": "La première étape fausse est la réponse de l'outil. Une erreur explicite empêche tout calcul sur un vieux taux."
+          "why": "La première étape fausse est la réponse de l'outil, qui promet le taux du jour. Une erreur explicite empêche tout calcul sur un vieux taux."
         },
         {
           "t": "Ask Claude to compute each amount a second time before it answers",
@@ -861,7 +861,7 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "An accounting SaaS lets customers ask Claude for a yearly report, which takes about four minutes to produce. The browser waits for the answer, but the load balancer closes any request after 60 seconds. Customers see an error and click again, so that up to five copies of the same report run at the same time. The reports themselves are correct. What should the team change?",
+      "stem": "An accounting SaaS lets customers ask Claude for a yearly report, which takes about four minutes to produce. The browser waits for the answer, but the load balancer closes any request after 60 seconds, even while data is flowing. Customers see an error and click again, so that up to five copies of the same report run at the same time. Many other customers leave the page before the end. The reports themselves are correct. What should the team change?",
       "options": [
         {
           "t": "Return a job number at once, run the report in a queue, and notify the customer",
@@ -871,7 +871,7 @@
         {
           "t": "Raise the load balancer's limit to ten minutes, and ask customers to click once",
           "ok": false,
-          "why": "Une connexion tenue quatre minutes reste fragile, et la règle dépend du client."
+          "why": "Un client qui quitte la page perd toujours son rapport, et la règle du clic unique dépend de lui."
         },
         {
           "t": "Move to a faster model, so that most of the reports finish within 60 seconds",
@@ -1007,7 +1007,7 @@
           "why": "L'agent garde peut-être des cas qu'il ne résout pas. C'est ce que suggèrent les appels."
         },
         {
-          "t": "The share of conversations with no new contact on the same problem within seven days",
+          "t": "The share of problems with no new contact, by chat or by phone, within seven days",
           "ok": true,
           "why": "Il mesure si le problème est réglé, tous canaux confondus. Les appels au téléphone y apparaissent."
         },
@@ -1090,7 +1090,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A legal assistant moves to a newer model. Scores on the golden set, made of short questions, are equal. In production, users now say that it “forgets” early instructions. The code removes old messages above 100,000 input tokens, as reported in `usage`. The same archived conversation counts 92,000 tokens on the old model and 120,000 on the new one. The new model's window is much larger than both. What should the team do first?",
+      "stem": "A legal assistant moves to a newer model. Scores on the golden set, made of short questions, are equal. In production, users now say that it “forgets” early instructions. The code removes old messages above 100,000 input tokens, as reported in `usage`. The team chose this limit after quality tests on the old model. The same archived conversation counts 92,000 tokens on the old model and 120,000 on the new one. The new model's window is much larger than both. What should the team do to fix the cause?",
       "options": [
         {
           "t": "Repeat the early instructions in each user message, so that they are never cut off",
@@ -1100,7 +1100,7 @@
         {
           "t": "Raise the threshold to the size of the new model's window, and stop removing messages",
           "ok": false,
-          "why": "Le coût monte et la qualité baisse avant la limite. Le seuil avait une raison, il faut l'étalonner."
+          "why": "Le seuil venait de tests de qualité, pas de la taille de la fenêtre. Il faut l'étalonner sur le nouveau modèle, pas le supprimer."
         },
         {
           "t": "Measure every token-based threshold again on the new model, using real conversations",
@@ -1162,7 +1162,7 @@
           "why": "Le défaut est déjà en production quand il est trouvé."
         },
         {
-          "t": "Approvals given before a new commit are cancelled, and a person must read it again",
+          "t": "Each new commit cancels the approval, and a person must review again",
           "ok": true,
           "why": "L'accord portait sur un code qui n'est plus celui qu'on fusionne. Il faut une nouvelle lecture."
         },
@@ -1366,7 +1366,7 @@
         {
           "t": "Use a faster model for this agent, so that each of its calls takes less time",
           "ok": false,
-          "why": "Quatre fois plus d'appels inutiles resteraient quatre fois plus d'appels inutiles."
+          "why": "Chaque appel serait un peu plus court, mais l'agent en ferait toujours quatre fois trop, sans trouver la commande."
         }
       ],
       "takeaway": "Avant de traiter un p99, demande s'il vient d'un travail plus long ou d'une attente aléatoire. Doubler les requêtes ne corrige que la seconde."
@@ -1767,7 +1767,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A DevOps vendor runs Claude Code in CI containers that live 40 to 90 seconds, and exports telemetry to its collector. The monthly usage seen in the collector is 35 % below the bill. The gap comes only from the shortest jobs: long jobs that use the same image match to the token. The collector rejects nothing and is far from saturated. What is the best fix?",
+      "stem": "A DevOps vendor runs Claude Code in CI containers, most of which live 40 to 90 seconds, and exports telemetry to its collector. Each container is destroyed as soon as its job ends. The monthly usage seen in the collector is 35 % below the bill. The gap comes almost entirely from the shortest jobs: on long jobs, which use the same image, it is under 1 %. The collector rejects nothing and is far from saturated. What is the best fix?",
       "options": [
         {
           "t": "Add the usage of subagents, which the main loop's total does not include",
@@ -1787,7 +1787,7 @@
         {
           "t": "Turn trace sampling off, so that all of the jobs are recorded in full",
           "ok": false,
-          "why": "Un échantillonnage toucherait aussi les jobs longs, or leurs totaux sont exacts."
+          "why": "Un échantillonnage toucherait aussi les jobs longs, or leur écart est presque nul."
         }
       ],
       "takeaway": "La télémétrie part par lots. Un conteneur bref emporte son dernier lot avec lui, sans aucune erreur visible."
@@ -1957,7 +1957,7 @@
         {
           "t": "Require a person's validation for any memory entry written from external content",
           "ok": true,
-          "why": "L'email d'un inconnu ne devient plus un fait durable sans contrôle."
+          "why": "Le contenu d'un email ne devient plus un fait durable sans contrôle."
         }
       ],
       "takeaway": "Une mémoire empoisonnée survit à la conversation. Contrôle ce qui s'y écrit, garde la source de chaque entrée, et nettoie tout ce qui vient d'un contenu externe."
@@ -2051,7 +2051,7 @@
           "why": "Le modèle résiste mieux, mais quatre attaques aboutissent. La version 1 n'en laissait aucune."
         },
         {
-          "t": "Hold version 2, and find out why four actions passed the controls that stopped them before",
+          "t": "Hold version 2, and find out how four actions passed controls that had stopped all 40 before",
           "ok": true,
           "why": "Seul l'effet compte pour le client, et il passe de 0 à 4. Les contrôles se sont affaiblis entre les versions."
         },
@@ -2093,7 +2093,7 @@
           "why": "L'échelle est floue pour les experts eux-mêmes. Un modèle plus grand reçoit la même question vague."
         }
       ],
-      "takeaway": "Une échelle que les experts ne savent pas expliquer ne peut pas servir de porte. Un critère par question, une réponse binaire, puis un test de répétabilité."
+      "takeaway": "Une échelle que les experts ne savent pas expliquer ne peut pas servir de gate. Un critère par question, une réponse binaire, puis un test de répétabilité."
     },
     {
       "id": "d1-065",
@@ -2226,7 +2226,7 @@
           "why": "L'agent ne se déclenche plus lui-même. La boucle est coupée à l'entrée."
         }
       ],
-      "takeaway": "Un agent déclenché par un événement qu'il produit lui-même finit par boucler. Exclue ses propres branches et compte les essais par défaut, pas par run."
+      "takeaway": "Un agent déclenché par un événement qu'il produit lui-même finit par boucler. Exclus ses propres branches et compte les essais par défaut, pas par run."
     },
     {
       "id": "d1-069",

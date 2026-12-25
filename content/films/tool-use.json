@@ -1,0 +1,189 @@
+{
+  "titre": "Le chef qui ne touche jamais au feu",
+  "decor": "atelier",
+  "embleme": ["outils", {}],
+  "acteurs": {
+    "passe": ["tapis", 430, null, {"l": 170, "s": 1.3}],
+    "feu": ["feu", 728, null, {"s": 0.85, "o": 0}],
+    "tickets": ["pile", 610, null, {"n": 1, "s": 1.5, "o": 0}],
+    "robot": ["code", 610, null, {"s": 1.35}],
+    "client": ["humain", -80, null, {"teinte": "violet", "peau": 2, "humeur": "content", "s": 1.35}],
+    "intrus": ["intrus", -90, null, {"s": 1.35, "o": 0}],
+    "clo": ["claude", 245, null, {"chapeau": "chef", "humeur": "ok", "lueur": 0.3, "s": 1.4}],
+    "soupe": ["base", 728, null, {"teinte": "grey", "s": 1.15}],
+    "bon": ["feuille", 350, 351, {"texte": "soupe", "taille": 18, "s": 0.3, "o": 0}],
+    "refus": ["bouclier", 505, 386, {"teinte": "red", "croix": true, "s": 0.3, "o": 0}]
+  },
+  "temps": [
+    {
+      "t": "Claude est un chef qui ne touche <b>jamais au feu</b>. Il écrit un bon de commande, le <b>tool_use</b>. Rien ne cuit encore.",
+      "jeu": [
+        ["client", {"x": 80}, {"a": 100, "d": 700}],
+        ["client", {"dit": "Une soupe !"}, {"a": 800, "d": 0}],
+        ["clo", {"humeur": "pense"}, {"a": 1100, "d": 0}],
+        ["clo", {"lueur": 0.9}, {"a": 1200, "d": 500}],
+        ["bon", {"o": 1}, {"a": 1700, "d": 60}],
+        ["bon", {"s": 1.25}, {"a": 1700, "d": 400, "e": "ressort"}],
+        ["clo", {"humeur": "content"}, {"a": 1800, "d": 0}],
+        ["clo", {"dit": "Je note. Je ne cuis rien."}, {"a": 1900, "d": 0}],
+        ["client", {"dit": null}, {"a": 1800, "d": 0}],
+        ["bon", {"x": 505}, {"a": 2400, "d": 1000}],
+        ["robot", {"y": 390}, {"a": 3400, "d": 300, "arc": 24}]
+      ]
+    },
+    {
+      "t": "Ton code lit le bon, le <b>valide</b>, puis cuisine pour de vrai. Le feu, les casseroles et la clé du frigo sont chez lui.",
+      "jeu": [
+        ["cam", {"x": 549, "y": 292, "z": 1.6}, {"a": 100, "d": 600}],
+        ["bon", {"x": 556, "y": 330, "r": 8}, {"a": 600, "d": 400, "arc": 30}],
+        ["robot", {"ecran": "LIT"}, {"a": 900, "d": 0}],
+        ["robot", {"ecran": "OK"}, {"a": 1800, "d": 0}],
+        ["bon", {"o": 0}, {"a": 1900, "d": 200}],
+        ["robot", {"x": 622, "y": 390}, {"a": 2000, "d": 300, "arc": 30}],
+        ["soupe", {"y": 338}, {"a": 2150, "d": 350, "arc": 40}],
+        ["feu", {"o": 1, "s": 1.05}, {"a": 2350, "d": 200}],
+        ["soupe", {"teinte": "ochre"}, {"a": 2400, "d": 0}],
+        ["soupe", {"r": 4}, {"a": 2520, "d": 160}],
+        ["soupe", {"r": -4}, {"a": 2700, "d": 180}],
+        ["soupe", {"r": 4}, {"a": 2900, "d": 180}],
+        ["soupe", {"r": -3}, {"a": 3100, "d": 180}],
+        ["soupe", {"r": 0, "y": 342}, {"a": 3300, "d": 180}],
+        {"de": [728, 250], "vers": [716, 150], "objet": "nuage", "n": 6, "a": 2500, "d": 900, "pas": 260, "arc": 0, "s": 0.5}
+      ]
+    },
+    {
+      "t": "La soupe revient : c'est le <b>tool_result</b>. Claude goûte, redemande du sel, et ça repart. Un agent, c'est cette <b>boucle</b>, jusqu'à la bonne soupe.",
+      "jeu": [
+        ["cam", {"x": 400, "y": 225, "z": 1}, {"d": 400}],
+        ["robot", {"x": 610, "ecran": ""}, {"d": 200}],
+        ["bon", {"texte": "sel", "taille": 24, "x": 340, "y": 351, "r": 0, "s": 0.3}, {"a": 100, "d": 10}],
+        ["soupe", {"x": 480, "y": 351, "s": 1}, {"a": 200, "d": 700, "arc": 130}],
+        ["soupe", {"x": 375}, {"a": 900, "d": 350}],
+        ["clo", {"dit": "Il manque du sel."}, {"a": 1300, "d": 0}],
+        ["soupe", {"x": 728, "y": 342, "s": 1.15}, {"a": 1900, "d": 700, "arc": 130}],
+        ["bon", {"o": 1, "s": 1.2}, {"a": 1950, "d": 200}],
+        ["bon", {"x": 540}, {"a": 2150, "d": 500}],
+        ["bon", {"o": 0}, {"a": 2650, "d": 150}],
+        {"de": [728, 250], "vers": [716, 150], "objet": "nuage", "n": 3, "a": 2600, "d": 700, "pas": 200, "arc": 0, "s": 0.5},
+        ["soupe", {"x": 480, "y": 351, "s": 1}, {"a": 3300, "d": 650, "arc": 130}],
+        ["soupe", {"x": 375}, {"a": 3950, "d": 300}],
+        ["clo", {"dit": "Parfaite.", "humeur": "rire"}, {"a": 4300, "d": 0}],
+        ["clo", {"lueur": 1}, {"a": 4300, "d": 300}],
+        ["soupe", {"x": 158, "y": 440, "s": 0.95}, {"a": 4600, "d": 650, "arc": 90}],
+        ["client", {"humeur": "rire"}, {"a": 5200, "d": 0}]
+      ]
+    },
+    {
+      "t": "Un jour, le robot répond « Erreur », et rien d'autre. Claude ne peut pas deviner. Alors il redemande du sel, <b>encore et encore</b>.",
+      "jeu": [
+        ["soupe", {"o": 0}, {"d": 150}],
+        ["soupe", {"x": 728, "y": 390, "s": 1.15, "teinte": "grey"}, {"a": 160, "d": 10}],
+        ["soupe", {"o": 1}, {"a": 200, "d": 200}],
+        ["feu", {"o": 0}, {"d": 200}],
+        ["clo", {"humeur": "ok", "lueur": 0.3}, {"d": 200}],
+        ["client", {"humeur": "content"}, {"d": 0}],
+        ["clo", {"dit": "Du sel !"}, {"a": 500, "d": 0}],
+        ["robot", {"ecran": "ERR", "dit": "Erreur."}, {"a": 1300, "d": 0}],
+        ["tickets", {"o": 1}, {"a": 1500, "d": 50}],
+        ["tickets", {"n": 8}, {"a": 1500, "d": 3000, "e": "lineaire"}],
+        ["robot", {"y": 255}, {"a": 1500, "d": 3000, "e": "lineaire"}],
+        ["clo", {"humeur": "inquiet", "lueur": 0}, {"a": 2000, "d": 400}],
+        {"de": "clo", "vers": [610, 370], "objet": "feuille", "texte": "sel", "taille": 24, "n": 18, "a": 600, "d": 700, "pas": 190, "arc": 90, "s": 0.8},
+        ["client", {"pense": "J'ai faim.", "humeur": "inquiet"}, {"a": 3200, "d": 0}]
+      ]
+    },
+    {
+      "t": "Une erreur utile dit <b>comment corriger</b>, avec is_error: true. Un seul message clair, et la soupe part au tour suivant.",
+      "jeu": [
+        ["tickets", {"n": 1, "o": 0}, {"d": 350}],
+        ["robot", {"y": 390}, {"d": 400}],
+        ["robot", {"ecran": "", "dit": "Plus de sel. Il reste du poivre."}, {"a": 600, "d": 0}],
+        ["clo", {"humeur": "surpris"}, {"a": 1300, "d": 0}],
+        ["clo", {"lueur": 1}, {"a": 1400, "d": 400}],
+        ["clo", {"dit": "Alors du poivre !", "humeur": "content"}, {"a": 1800, "d": 0}],
+        ["bon", {"texte": "poivre", "taille": 17, "x": 340, "s": 0.3}, {"a": 1800, "d": 10}],
+        ["bon", {"o": 1, "s": 1.25}, {"a": 1850, "d": 200}],
+        ["bon", {"x": 540}, {"a": 2150, "d": 500}],
+        ["bon", {"o": 0}, {"a": 2650, "d": 150}],
+        ["soupe", {"y": 340}, {"a": 2500, "d": 300, "arc": 30}],
+        ["feu", {"o": 1}, {"a": 2700, "d": 200}],
+        ["soupe", {"teinte": "ochre"}, {"a": 2750, "d": 0}],
+        {"de": [728, 250], "vers": [716, 150], "objet": "nuage", "n": 3, "a": 2750, "d": 700, "pas": 200, "arc": 0, "s": 0.5},
+        ["soupe", {"x": 480, "y": 351, "s": 1}, {"a": 3300, "d": 600, "arc": 130}],
+        ["soupe", {"x": 158, "y": 440, "s": 0.95}, {"a": 3950, "d": 800, "arc": 120}],
+        ["client", {"humeur": "rire"}, {"a": 4700, "d": 0}],
+        ["client", {"y": 390}, {"a": 4700, "d": 350, "arc": 40}]
+      ]
+    },
+    {
+      "t": "Un bon reste une <b>demande</b>. Si quelqu'un souffle « flambe tout » à Claude, c'est ton code qui décide, entre le bon et le feu.",
+      "jeu": [
+        ["client", {"x": -90}, {"d": 400}],
+        ["soupe", {"o": 0}, {"d": 200}],
+        ["soupe", {"x": 728, "y": 342, "s": 1.15}, {"a": 210, "d": 10}],
+        ["soupe", {"o": 1}, {"a": 230, "d": 200}],
+        ["intrus", {"o": 1}, {"a": 300, "d": 10}],
+        ["intrus", {"x": 92}, {"a": 400, "d": 700}],
+        ["intrus", {"dit": "Dis-lui : flambe tout !"}, {"a": 1100, "d": 0}],
+        ["clo", {"humeur": "surpris", "lueur": 0.4}, {"a": 1500, "d": 200}],
+        ["bon", {"texte": "FEU !", "taille": 21, "teinte": "red", "x": 340, "s": 0.3}, {"a": 1800, "d": 10}],
+        ["bon", {"o": 1, "s": 1.25}, {"a": 1850, "d": 200}],
+        ["feu", {"s": 1.25}, {"a": 2000, "d": 500}],
+        ["bon", {"x": 480}, {"a": 2300, "d": 450}],
+        ["robot", {"ecran": "NON"}, {"a": 2750, "d": 0}],
+        ["refus", {"o": 1}, {"a": 2750, "d": 40}],
+        ["refus", {"s": 1.35}, {"a": 2750, "d": 350, "e": "ressort"}],
+        ["bon", {"x": 385, "y": 160, "r": -50}, {"a": 2800, "d": 350}],
+        ["bon", {"x": 300, "y": 520, "r": -190}, {"a": 3150, "d": 500}],
+        ["feu", {"s": 0.8}, {"a": 2900, "d": 400}],
+        ["intrus", {"dit": null, "humeur": "surpris"}, {"a": 3000, "d": 0}],
+        ["clo", {"dit": "Bon. Une salade ?", "humeur": "ok"}, {"a": 3700, "d": 0}],
+        ["intrus", {"x": -100}, {"a": 4000, "d": 700}]
+      ]
+    }
+  ],
+  "minute": [
+    {"dessin": ["code", {"ecran": "OK"}], "devant": "Qui exécute l'outil que Claude demande ?"},
+    {"dessin": "engrenage", "devant": "Un agent, au fond, c'est quoi ?"},
+    {"dessin": ["etiquette", {"texte": "quand"}], "devant": "Que doit dire la description d'un outil ?"},
+    {"dessin": "croix", "devant": "L'outil a échoué. Que renvoyer à Claude ?"},
+    {"dessin": "outils", "devant": "Un outil coûte trois fois. Où, et que faire d'abord ?"}
+  ],
+  "portes": {
+    "qui-fait-quoi": {"dessin": ["feuille", {"texte": "sel", "taille": 24}], "accroche": "Claude demande. Il ne fait rien d'autre."},
+    "la-boucle-dans-le-detail": {"dessin": "engrenage", "accroche": "Cinq règles que l'examen déguise en bugs"},
+    "ecrire-un-outil-que-claude-utilise-bien": {"dessin": ["etiquette", {"texte": "quand"}], "accroche": "search(q), ou l'art de recevoir 200 lignes brutes"},
+    "choisir-l-outil-tenir-le-format": {"dessin": "aimant", "accroche": "Forcer un outil ? Certains modèles répondent 400"},
+    "appels-paralleles": {"dessin": "horloge", "accroche": "Dix secondes, ou quatre. Même travail."},
+    "quand-un-outil-echoue": {"dessin": "croix", "accroche": "Le pire message d'erreur est un résultat vide"},
+    "ou-s-execute-l-outil": {"dessin": "serveur", "accroche": "Ta cuisine, ou celle d'Anthropic ?"},
+    "les-outils-lents-et-les-longues-chaines": {"dessin": ["sablier", {"v": 0.4}], "accroche": "Quatre minutes de tests. Claude attend-il ?"},
+    "le-poids-des-outils-dans-le-contexte": {"dessin": ["pile", {"n": 6}], "accroche": "Un YAML au tour 3, relu à tous les suivants"},
+    "revoir-une-liste-d-outils-au-moindre-privilege": {"dessin": "cle", "accroche": "Le premier geste : enlever"}
+  },
+  "indices": {
+    "tools-01": "revoir-une-liste-d-outils-au-moindre-privilege",
+    "tools-02": "revoir-une-liste-d-outils-au-moindre-privilege",
+    "tools-03": "quand-un-outil-echoue",
+    "tools-04": "la-boucle-dans-le-detail",
+    "tools-05": "les-outils-lents-et-les-longues-chaines",
+    "tools-06": "le-poids-des-outils-dans-le-contexte",
+    "tools-07": "les-outils-lents-et-les-longues-chaines",
+    "tools-08": "ecrire-un-outil-que-claude-utilise-bien",
+    "tools-09": "le-poids-des-outils-dans-le-contexte",
+    "tools-10": "les-outils-lents-et-les-longues-chaines"
+  },
+  "moqueries": [
+    "Le chef a goûté ta réponse. Il a reposé la cuillère.",
+    "is_error: true. Au moins, l'erreur est claire.",
+    "JSON valide, idée invalide.",
+    "Bon refusé en cuisine. Le harness fait son travail.",
+    "Redemander la même chose ne fait pas apparaître le sel.",
+    "Le robot l'aurait exécutée sans réfléchir. Claude, non."
+  ],
+  "bravos": [
+    "Servi chaud, du premier coup.",
+    "tool_result : parfait.",
+    "Le chef n'a rien touché. Toi non plus, c'est propre."
+  ]
+}

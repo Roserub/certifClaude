@@ -216,7 +216,7 @@ Un score peut servir à **trier** la relecture d'actions réversibles, après ca
 
 | Mécanisme | Quand l'utiliser | Limite à connaître |
 |---|---|---|
-| `canUseTool` (Agent SDK) | L'humain est présent, réponse en minutes | Jamais appelé pour un outil déjà autorisé |
+| `canUseTool` (Agent SDK) | L'humain est présent, réponse en minutes | Jamais appelé pour un outil déjà autorisé, ni en mode `dontAsk` |
 | Hook `PreToolUse` avec `ask` ou `defer` | Le gate dépend des arguments, ou l'attente est longue | Une exception laisse passer, sauf avec `onFailure: "block"` |
 | `always_ask` et `user.tool_confirmation` (Managed Agents) | Session hébergée, réponse plus tard | L'accord couvre les paramètres, pas l'état du monde |
 | Elicitation MCP | Le **serveur** a besoin d'une précision | Dépend d'un serveur honnête ; ne remplace pas ton gate |
@@ -235,7 +235,7 @@ const canUseTool = async (tool, input, { signal, title }) => {
 ```
 
 ::: trap Le gate qui n'est jamais appelé
-`canUseTool` arrive en **dernier** : après les hooks, les règles `deny` et `ask`, le mode de permission et les règles `allow`. Si l'outil figure dans `allowedTools`, ou si le mode `bypassPermissions` est actif, l'appel est approuvé avant lui. Pour une règle qui doit voir **chaque** appel, utilise un hook `PreToolUse`.
+`canUseTool` arrive en **dernier** : après les hooks, les règles `deny` et `ask`, le mode de permission et les règles `allow`. Si l'outil figure dans `allowedTools`, ou si le mode `bypassPermissions` est actif, l'appel est approuvé avant lui. En mode `dontAsk`, c'est l'inverse : l'appel est refusé sans que personne soit consulté. Pour une règle qui doit voir **chaque** appel, utilise un hook `PreToolUse`.
 :::
 
 Quand la réponse peut prendre des heures, ne garde pas un processus ouvert. Un hook `PreToolUse` peut répondre `defer` : le tour se termine avec la raison `tool_deferred` et l'appel en attente est décrit dans le résultat.
@@ -269,7 +269,7 @@ const billingGate = async (h) => {
 };
 ```
 
-La clé contient l'empreinte des paramètres : si Claude change le montant, l'ancien accord ne s'applique plus.
+La clé contient l'empreinte des paramètres : si Claude change le montant, l'ancien accord ne s'applique plus. Reprends la session **sans nouveau message** : avec un message, Claude y répond et l'appel en attente n'est pas exécuté tant que la réponse est `defer`. Un seul appel peut attendre à la fois.
 
 ### Managed Agents : la confirmation par événement
 
@@ -296,7 +296,7 @@ Un serveur MCP peut demander une information à l'utilisateur en cours d'appel :
 
 ## Interrompre et reprendre
 
-L'humain doit pouvoir **arrêter** l'agent, pas seulement répondre à ses questions. L'Agent SDK offre `interrupt()`. Les Managed Agents offrent l'événement `user.interrupt`, qui passe devant la file. Claude ne le lit pas comme un message : envoie ensuite une consigne qui explique la suite.
+L'humain doit pouvoir **arrêter** l'agent, pas seulement répondre à ses questions. L'Agent SDK offre `interrupt()`. Les Managed Agents offrent l'événement `user.interrupt` : la réponse en cours s'arrête tout de suite, mais un outil qui tourne peut retarder l'arrêt. Envoie ensuite un `user.message` qui explique la suite.
 
 Trois précautions à la reprise :
 
@@ -347,7 +347,7 @@ La mécanique complète est dans [l'exécution durable](#/m/execution-durable).
 | Silence | Refus, puis escalade |
 | Fatigue | Taux d'accord, temps de décision, demandes témoins |
 | Confiance déclarée | Trier le réversible après calibration, rien de plus |
-| `canUseTool` | Dernier maillon ; ignoré si l'outil est déjà autorisé |
+| `canUseTool` | Dernier maillon ; ignoré si l'outil est déjà autorisé ou en mode `dontAsk` |
 | `defer` | Suspend le tour, le processus peut s'arrêter, reprise plus tard |
 | Managed Agents | Politique écrite outil par outil ; `evaluated_permission: "ask"`, puis `user.tool_confirmation` |
 | Elicitation | `accept`, `decline`, `cancel` ; secrets en mode URL seulement |

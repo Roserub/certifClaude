@@ -1,0 +1,1386 @@
+{
+ "titre": "Le relais de 3 heures du matin",
+ "decor": "collines",
+ "embleme": [
+  "livre",
+  {
+   "texte": "ADR",
+   "teinte": "teal"
+  }
+ ],
+ "acteurs": {
+  "nuit": [
+   "feuille",
+   400,
+   560,
+   {
+    "teinte": "ink",
+    "s": 16,
+    "o": 0
+   }
+  ],
+  "mur": [
+   "mur",
+   650,
+   700,
+   {
+    "s": 2.1,
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   640,
+   null,
+   {
+    "s": 1.4,
+    "o": 0,
+    "lueur": 1
+   }
+  ],
+  "alarme": [
+   "alarme",
+   640,
+   200,
+   {
+    "s": 1.4,
+    "actif": 0,
+    "o": 0
+   }
+  ],
+  "juriste": [
+   "humain",
+   105,
+   null,
+   {
+    "teinte": "rouge",
+    "chapeau": "juge",
+    "s": 1.3,
+    "humeur": "inquiet"
+   }
+  ],
+  "lea": [
+   "humain",
+   290,
+   null,
+   {
+    "teinte": "violet",
+    "cheveux": "long",
+    "s": 1.4,
+    "humeur": "content"
+   }
+  ],
+  "sam": [
+   "humain",
+   -90,
+   null,
+   {
+    "teinte": "bleu",
+    "peau": 1,
+    "s": 1.4
+   }
+  ],
+  "adr1": [
+   "livre",
+   360,
+   345,
+   {
+    "texte": "ADR",
+    "teinte": "ochre",
+    "s": 1.1
+   }
+  ],
+  "note": [
+   "feuille",
+   340,
+   330,
+   {
+    "texte": "!",
+    "taille": 46,
+    "teinte": "pink",
+    "s": 0.75,
+    "r": -8
+   }
+  ],
+  "adr2": [
+   "livre",
+   560,
+   330,
+   {
+    "texte": "ADR",
+    "teinte": "teal",
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "liste": [
+   "liste",
+   600,
+   330,
+   {
+    "coches": 0,
+    "s": 1.8,
+    "o": 0
+   }
+  ],
+  "graphe": [
+   "graphe",
+   330,
+   185,
+   {
+    "v": 0,
+    "s": 1.2,
+    "o": 0
+   }
+  ],
+  "retour": [
+   "horloge",
+   530,
+   188,
+   {
+    "v": 2,
+    "s": 1.35,
+    "o": 0
+   }
+  ],
+  "dossier": [
+   "dossier",
+   330,
+   340,
+   {
+    "teinte": "lamp",
+    "s": 1.2,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Le carnet de Léa est un <b>ADR</b> : il fixe la décision. Le juridique a crié une contrainte. Elle est tombée en route.",
+   "jeu": [
+    [
+     "juriste",
+     {
+      "dit": "Aucun échange conservé !"
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "juriste",
+     {
+      "r": 6
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 470
+     },
+     {
+      "a": 900,
+      "d": 1300,
+      "arc": 50
+     }
+    ],
+    [
+     "adr1",
+     {
+      "x": 545,
+      "r": 10
+     },
+     {
+      "a": 900,
+      "d": 1300,
+      "arc": 50
+     }
+    ],
+    [
+     "note",
+     {
+      "x": 370,
+      "y": 398,
+      "r": 80
+     },
+     {
+      "a": 1100,
+      "d": 1300,
+      "arc": 90
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 580
+     },
+     {
+      "a": 2500,
+      "d": 900,
+      "arc": 40
+     }
+    ],
+    [
+     "adr1",
+     {
+      "x": 655
+     },
+     {
+      "a": 2500,
+      "d": 900,
+      "arc": 40
+     }
+    ],
+    [
+     "lea",
+     {
+      "dit": "Accepté ! On fonce !"
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "juriste",
+     {
+      "humeur": "surpris",
+      "r": 0
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "juriste",
+     {
+      "x": 150
+     },
+     {
+      "a": 2600,
+      "d": 500
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Une contrainte ferme oubliée coupe la route. On <b>change la décision</b> : une note en annexe ne perce pas un mur.",
+   "jeu": [
+    [
+     "juriste",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 250
+     },
+     {
+      "a": 0,
+      "d": 10
+     }
+    ],
+    [
+     "adr1",
+     {
+      "x": 325,
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 10
+     }
+    ],
+    [
+     "note",
+     {
+      "x": 130
+     },
+     {
+      "a": 0,
+      "d": 10
+     }
+    ],
+    [
+     "mur",
+     {
+      "o": 1
+     },
+     {
+      "a": 0,
+      "d": 10
+     }
+    ],
+    [
+     "mur",
+     {
+      "y": 390
+     },
+     {
+      "a": 700,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 470
+     },
+     {
+      "a": 300,
+      "d": 800,
+      "arc": 30,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "adr1",
+     {
+      "x": 520
+     },
+     {
+      "a": 300,
+      "d": 800,
+      "arc": 30,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 330,
+      "r": -78,
+      "y": 380
+     },
+     {
+      "a": 1150,
+      "d": 450,
+      "arc": 60
+     }
+    ],
+    [
+     "lea",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1150,
+      "d": 0
+     }
+    ],
+    [
+     "adr1",
+     {
+      "x": 440,
+      "y": 392,
+      "r": -90
+     },
+     {
+      "a": 1150,
+      "d": 700,
+      "arc": 130
+     }
+    ],
+    {
+     "de": [
+      530,
+      270
+     ],
+     "vers": [
+      430,
+      130
+     ],
+     "objet": "etoile",
+     "n": 3,
+     "a": 1150,
+     "d": 700,
+     "pas": 130,
+     "arc": 40,
+     "s": 1
+    },
+    [
+     "note",
+     {
+      "x": 650,
+      "y": 350,
+      "r": -6,
+      "s": 1.7
+     },
+     {
+      "a": 2100,
+      "d": 1100,
+      "arc": 120
+     }
+    ],
+    [
+     "lea",
+     {
+      "r": 0,
+      "y": 390,
+      "x": 350,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3400,
+      "d": 500
+     }
+    ],
+    [
+     "lea",
+     {
+      "dit": "Ah. C'était ferme."
+     },
+     {
+      "a": 3900,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Un nouvel ADR <b>remplace</b> l'ancien, qui reste lisible. Il écrit la contrainte, le prix payé, le risque qui reste, et quand rouvrir.",
+   "jeu": [
+    [
+     "mur",
+     {
+      "y": 700
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "note",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 95,
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "adr1",
+     {
+      "x": 245,
+      "y": 372,
+      "r": -6,
+      "s": 1.8
+     },
+     {
+      "a": 200,
+      "d": 800,
+      "arc": 60
+     }
+    ],
+    [
+     "adr1",
+     {
+      "teinte": "grey"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "adr2",
+     {
+      "o": 1,
+      "x": 430,
+      "y": 380
+     },
+     {
+      "a": 1200,
+      "d": 200
+     }
+    ],
+    [
+     "adr2",
+     {
+      "s": 3
+     },
+     {
+      "a": 1200,
+      "d": 800,
+      "e": "ressort"
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 1,
+      "x": 640,
+      "y": 380,
+      "s": 2.2
+     },
+     {
+      "a": 1900,
+      "d": 500
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 1
+     },
+     {
+      "a": 2600,
+      "d": 100
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 2
+     },
+     {
+      "a": 3300,
+      "d": 100
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 3
+     },
+     {
+      "a": 4000,
+      "d": 100
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 4
+     },
+     {
+      "a": 4700,
+      "d": 100
+     }
+    ],
+    [
+     "lea",
+     {
+      "dit": "Tout est écrit."
+     },
+     {
+      "a": 4800,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Vient la passation. À 3 h du matin, l'alarme sonne. Le dossier dit : « appelle Léa ». Il manque <b>de quoi agir seul</b>.",
+   "jeu": [
+    [
+     "adr1",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "adr2",
+     {
+      "x": 330,
+      "y": 330,
+      "s": 0.4
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "adr2",
+     {
+      "o": 0
+     },
+     {
+      "a": 500,
+      "d": 100
+     }
+    ],
+    [
+     "dossier",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 400
+     },
+     {
+      "a": 0,
+      "d": 900
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 250
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": -100
+     },
+     {
+      "a": 1300,
+      "d": 900,
+      "arc": 30
+     }
+    ],
+    [
+     "nuit",
+     {
+      "o": 0.72
+     },
+     {
+      "a": 1300,
+      "d": 1300
+     }
+    ],
+    [
+     "retour",
+     {
+      "x": 215,
+      "y": 190,
+      "v": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "retour",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "retour",
+     {
+      "v": 3
+     },
+     {
+      "a": 1100,
+      "d": 1600
+     }
+    ],
+    [
+     "alarme",
+     {
+      "actif": 1
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "dort"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0,
+      "r": 8
+     },
+     {
+      "a": 2700,
+      "d": 400
+     }
+    ],
+    [
+     "sam",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "dossier",
+     {
+      "x": 480,
+      "y": 340,
+      "s": 1.5
+     },
+     {
+      "a": 3200,
+      "d": 400,
+      "arc": 40
+     }
+    ],
+    [
+     "dossier",
+     {
+      "dit": "En cas de panne : appelle Léa."
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ],
+    [
+     "sam",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 465,
+      "y": 250,
+      "z": 1.2
+     },
+     {
+      "a": 3700,
+      "d": 900
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On recommence, de jour. Sam <b>fait les gestes lui-même</b> : lancer l'eval, exécuter le rollback. Léa n'a pas le droit d'aider.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "nuit",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "dossier",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 330,
+      "humeur": "ok"
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 100,
+      "humeur": "pense"
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "lea",
+     {
+      "pense": "Je ne dis rien…"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 1,
+      "x": 690,
+      "y": 390,
+      "s": 1.7,
+      "coches": 0
+     },
+     {
+      "a": 200,
+      "d": 300
+     }
+    ],
+    [
+     "graphe",
+     {
+      "o": 1
+     },
+     {
+      "a": 400,
+      "d": 300
+     }
+    ],
+    [
+     "retour",
+     {
+      "x": 530,
+      "y": 188,
+      "v": 2
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 330
+     },
+     {
+      "a": 1100,
+      "d": 500,
+      "arc": 45
+     }
+    ],
+    [
+     "graphe",
+     {
+      "v": 1
+     },
+     {
+      "a": 1300,
+      "d": 900
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 2
+     },
+     {
+      "a": 2300,
+      "d": 200
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 530,
+      "humeur": "content"
+     },
+     {
+      "a": 2700,
+      "d": 700,
+      "arc": 50
+     }
+    ],
+    [
+     "retour",
+     {
+      "v": 0
+     },
+     {
+      "a": 3500,
+      "d": 1300
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 4
+     },
+     {
+      "a": 4900,
+      "d": 200
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 530
+     },
+     {
+      "a": 5000,
+      "d": 500,
+      "arc": 45
+     }
+    ]
+   ]
+  },
+  {
+   "t": "3 h du matin, nouvelle alarme. Sam ouvre le dossier, remet la version d'avant, et la lampe se rallume. <b>Personne n'a réveillé Léa.</b>",
+   "jeu": [
+    [
+     "graphe",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "retour",
+     {
+      "x": 236,
+      "y": 134,
+      "v": 3
+     },
+     {
+      "a": 0,
+      "d": 900
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "nuit",
+     {
+      "o": 0.72
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "lea",
+     {
+      "x": 130
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "lea",
+     {
+      "humeur": "dort",
+      "pense": "Zzz"
+     },
+     {
+      "a": 500,
+      "d": 0
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 400,
+      "humeur": "surpris"
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "dort",
+      "lueur": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 1,
+      "r": 8
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "alarme",
+     {
+      "actif": 1
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "dossier",
+     {
+      "x": 480,
+      "y": 340,
+      "s": 1.3
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "dossier",
+     {
+      "o": 1
+     },
+     {
+      "a": 1200,
+      "d": 200
+     }
+    ],
+    [
+     "sam",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    {
+     "de": "dossier",
+     "vers": "clo",
+     "objet": "engrenage",
+     "n": 3,
+     "a": 2000,
+     "d": 800,
+     "pas": 250,
+     "arc": 90,
+     "s": 0.6
+    },
+    [
+     "clo",
+     {
+      "lueur": 1,
+      "r": 0
+     },
+     {
+      "a": 3300,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "alarme",
+     {
+      "actif": 0
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "sam",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "sam",
+     {
+      "x": 400
+     },
+     {
+      "a": 3600,
+      "d": 450,
+      "arc": 40
+     }
+    ],
+    [
+     "sam",
+     {
+      "dit": "Chut. Elle dort."
+     },
+     {
+      "a": 4200,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "livre",
+    {
+     "texte": "ADR",
+     "teinte": "teal"
+    }
+   ],
+   "devant": "Que doit contenir une décision qui se lit en cinq minutes ?"
+  },
+  {
+   "dessin": [
+    "feuille",
+    {
+     "texte": "!",
+     "taille": 46,
+     "teinte": "pink"
+    }
+   ],
+   "devant": "Quel est l'oubli le plus fréquent dans un ADR ?"
+  },
+  {
+   "dessin": [
+    "jauge",
+    {
+     "v": 0.7
+    }
+   ],
+   "devant": "Une phrase sur Claude : dans quelles trois cases la ranger ?"
+  },
+  {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.6
+    }
+   ],
+   "devant": "Quand faut-il rouvrir une décision signée ?"
+  },
+  {
+   "dessin": [
+    "alarme",
+    {
+     "actif": 1
+    }
+   ],
+   "devant": "Alarme à 3 h, toi injoignable. Que sait faire l'astreinte ?"
+  }
+ ],
+ "portes": {
+  "ce-que-claude-change-dans-un-adr": {
+   "dessin": "claude",
+   "accroche": "Une décision qui a une date de péremption"
+  },
+  "les-sections-et-leur-defaut-habituel": {
+   "dessin": [
+    "liste",
+    {
+     "coches": 3
+    }
+   ],
+   "accroche": "« Risque résiduel : aucun. » Vraiment ?"
+  },
+  "trouver-la-contrainte-ignoree": {
+   "dessin": "loupe",
+   "accroche": "Quelqu'un l'a dit en réunion. Qui l'a noté ?"
+  },
+  "dire-l-incertitude-sans-se-cacher-derriere": {
+   "dessin": [
+    "balance",
+    {
+     "v": 0.5
+    }
+   ],
+   "accroche": "« Plus fiable », d'accord. De combien, et mesuré quand ?"
+  },
+  "un-adr-complet-avant-et-apres": {
+   "dessin": [
+    "pile",
+    {
+     "n": 2
+    }
+   ],
+   "accroche": "Le même choix, sans les phrases qui rassurent"
+  },
+  "passer-la-main": {
+   "dessin": [
+    "horloge",
+    {
+     "v": 3
+    }
+   ],
+   "accroche": "3 h du matin, et tu ne réponds pas"
+  },
+  "trouver-l-element-qui-bloque": {
+   "dessin": "puzzle",
+   "accroche": "Il ne manque qu'une page. La mauvaise."
+  }
+ },
+ "moqueries": [
+  "Réponse archivée. Statut : remplacée.",
+  "L'astreinte t'a appelé. Devine l'heure.",
+  "Ton témoin est tombé. Le relais continue sans lui.",
+  "Le juridique l'avait dit. En réunion. Deux fois.",
+  "Risque résiduel : cette réponse. Accepté par personne.",
+  "Même le dossier a refermé sa couverture."
+ ],
+ "bravos": [
+  "Accepté, daté, signé.",
+  "Témoin transmis sans un mot.",
+  "Personne n'a eu besoin de t'appeler."
+ ],
+ "indices": {
+  "adr-01": "trouver-la-contrainte-ignoree",
+  "adr-02": "dire-l-incertitude-sans-se-cacher-derriere",
+  "adr-03": "dire-l-incertitude-sans-se-cacher-derriere",
+  "adr-04": "trouver-la-contrainte-ignoree",
+  "adr-05": "ce-que-claude-change-dans-un-adr",
+  "adr-06": "trouver-l-element-qui-bloque",
+  "adr-07": "passer-la-main",
+  "adr-08": "passer-la-main",
+  "adr-09": "trouver-l-element-qui-bloque",
+  "adr-10": "un-adr-complet-avant-et-apres"
+ }
+}

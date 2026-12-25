@@ -1,0 +1,1838 @@
+{
+ "titre": "Le train, le taxi et la porte d'en face",
+ "decor": "rue",
+ "embleme": [
+  "camion",
+  {
+   "texte": "TAXI"
+  }
+ ],
+ "acteurs": {
+  "a1": [
+   "drapeau",
+   322,
+   366,
+   {
+    "s": 2,
+    "texte": "1",
+    "teinte": "grey"
+   }
+  ],
+  "a2": [
+   "drapeau",
+   520,
+   366,
+   {
+    "s": 2,
+    "texte": "2",
+    "teinte": "grey"
+   }
+  ],
+  "a3": [
+   "drapeau",
+   722,
+   366,
+   {
+    "s": 2,
+    "texte": "3",
+    "teinte": "grey"
+   }
+  ],
+  "rail": [
+   "tapis",
+   400,
+   392,
+   {
+    "l": 790
+   }
+  ],
+  "w2": [
+   "batiment",
+   -58,
+   368,
+   {
+    "h": 92,
+    "teinte": "teal",
+    "s": 1.3
+   }
+  ],
+  "w1": [
+   "batiment",
+   80,
+   368,
+   {
+    "h": 92,
+    "teinte": "teal",
+    "s": 1.3
+   }
+  ],
+  "code": [
+   "code",
+   80,
+   250,
+   {
+    "s": 1.05
+   }
+  ],
+  "arbre": [
+   "arbre",
+   610,
+   372,
+   {
+    "s": 2.2,
+    "o": 0
+   }
+  ],
+  "maison": [
+   "maison",
+   650,
+   412,
+   {
+    "s": 2.2,
+    "teinte": "pink",
+    "o": 0
+   }
+  ],
+  "hum": [
+   "humain",
+   640,
+   430,
+   {
+    "s": 1.45,
+    "teinte": "violet",
+    "humeur": "content",
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   -58,
+   250,
+   {
+    "s": 1.05,
+    "humeur": "content",
+    "lueur": 0.6
+   }
+  ],
+  "taxi": [
+   "camion",
+   -200,
+   430,
+   {
+    "s": 1.8,
+    "texte": "TAXI"
+   }
+  ],
+  "colis": [
+   "colis",
+   -200,
+   214,
+   {
+    "s": 0.9,
+    "teinte": "red",
+    "texte": "?",
+    "o": 0
+   }
+  ],
+  "total": [
+   "compteur",
+   640,
+   118,
+   {
+    "v": 0,
+    "texte": "tours",
+    "s": 1.2,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Qui choisit la prochaine étape ? Dans un <b>workflow</b>, ton code a posé les rails. Claude travaille à bord, mais il ne conduit pas.",
+   "jeu": [
+    [
+     "w1",
+     {
+      "x": 208
+     },
+     {
+      "a": 0,
+      "d": 900
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 70
+     },
+     {
+      "a": 0,
+      "d": 900
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 208
+     },
+     {
+      "a": 0,
+      "d": 900
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 70
+     },
+     {
+      "a": 0,
+      "d": 900
+     }
+    ],
+    [
+     "a1",
+     {
+      "teinte": "green"
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "Étape 1."
+     },
+     {
+      "a": 900,
+      "d": 0
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 400
+     },
+     {
+      "a": 1900,
+      "d": 900
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 262
+     },
+     {
+      "a": 1900,
+      "d": 900
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 400
+     },
+     {
+      "a": 1900,
+      "d": 900
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 262
+     },
+     {
+      "a": 1900,
+      "d": 900
+     }
+    ],
+    [
+     "a2",
+     {
+      "teinte": "green"
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "Étape 2."
+     },
+     {
+      "a": 2800,
+      "d": 0
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 602
+     },
+     {
+      "a": 3800,
+      "d": 900
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 464
+     },
+     {
+      "a": 3800,
+      "d": 900
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 602
+     },
+     {
+      "a": 3800,
+      "d": 900
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 464
+     },
+     {
+      "a": 3800,
+      "d": 900
+     }
+    ],
+    [
+     "a3",
+     {
+      "teinte": "green"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "Étape 3. Comme hier."
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "C'est <b>prévisible</b>, donc facile à tester et à expliquer. Mais si le chemin change, un train ne contourne pas un arbre.",
+   "jeu": [
+    [
+     "w1",
+     {
+      "x": 1100
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 962
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 1100
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 962
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "a1",
+     {
+      "o": 0
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "a2",
+     {
+      "o": 0
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "a3",
+     {
+      "x": 716,
+      "teinte": "grey"
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "arbre",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": -100
+     },
+     {
+      "a": 750,
+      "d": 0
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": -238
+     },
+     {
+      "a": 750,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "x": -100
+     },
+     {
+      "a": 750,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -238
+     },
+     {
+      "a": 750,
+      "d": 0
+     }
+    ],
+    [
+     "arbre",
+     {
+      "r": 10
+     },
+     {
+      "a": 1000,
+      "d": 300
+     }
+    ],
+    [
+     "arbre",
+     {
+      "r": -88,
+      "y": 352,
+      "x": 650
+     },
+     {
+      "a": 1300,
+      "d": 600,
+      "e": "net"
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 290
+     },
+     {
+      "a": 1700,
+      "d": 900,
+      "e": "net"
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 152
+     },
+     {
+      "a": 1700,
+      "d": 900,
+      "e": "net"
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 290
+     },
+     {
+      "a": 1700,
+      "d": 900,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 152
+     },
+     {
+      "a": 1700,
+      "d": 900,
+      "e": "net"
+     }
+    ],
+    [
+     "code",
+     {
+      "r": 14
+     },
+     {
+      "a": 2500,
+      "d": 150
+     }
+    ],
+    [
+     "code",
+     {
+      "r": 0
+     },
+     {
+      "a": 2650,
+      "d": 400,
+      "e": "ressort"
+     }
+    ],
+    [
+     "code",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "On contourne ?",
+      "humeur": "pense"
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": null
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "Je n'ai pas de rails, là."
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Un <b>agent</b>, c'est le taxi : Claude tient le volant. Il regarde, choisit sa route, et change d'avis si ça ne passe pas.",
+   "jeu": [
+    [
+     "rail",
+     {
+      "y": 306
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 262,
+      "y": 286,
+      "s": 0.9
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 167,
+      "y": 286,
+      "s": 0.9
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 262,
+      "y": 204,
+      "s": 0.75
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "arbre",
+     {
+      "x": 520,
+      "y": 268,
+      "s": 1.35
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "a3",
+     {
+      "x": 735,
+      "y": 288,
+      "s": 1.2
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 90,
+      "y": 430,
+      "s": 1.3,
+      "chapeau": "facteur"
+     },
+     {
+      "a": 0,
+      "d": 700,
+      "arc": 60
+     }
+    ],
+    [
+     "hum",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 340
+     },
+     {
+      "a": 900,
+      "d": 900,
+      "e": "net"
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Chez moi. Peu importe par où."
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 416,
+      "y": 366,
+      "s": 1,
+      "humeur": "rire",
+      "lueur": 1
+     },
+     {
+      "a": 2600,
+      "d": 600,
+      "arc": 150
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": null
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 294,
+      "y": 374,
+      "s": 1.15
+     },
+     {
+      "a": 3300,
+      "d": 600,
+      "arc": 130
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Je prends le volant !"
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Cette <b>souplesse</b> se paie : des tours, de l'attente, des trajets rarement identiques. Alors ton code pose un <b>plafond</b>.",
+   "jeu": [
+    [
+     "a3",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "total",
+     {
+      "o": 1
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 960
+     },
+     {
+      "a": 200,
+      "d": 800,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 1036
+     },
+     {
+      "a": 200,
+      "d": 800,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 914
+     },
+     {
+      "a": 200,
+      "d": 800,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 5
+     },
+     {
+      "a": 200,
+      "d": 800
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": -160
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -84
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": -206
+     },
+     {
+      "a": 1000,
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 960
+     },
+     {
+      "a": 1050,
+      "d": 1000,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 1036
+     },
+     {
+      "a": 1050,
+      "d": 1000,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 914
+     },
+     {
+      "a": 1050,
+      "d": 1000,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 11
+     },
+     {
+      "a": 1050,
+      "d": 1000
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": -160
+     },
+     {
+      "a": 2050,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -84
+     },
+     {
+      "a": 2050,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": -206
+     },
+     {
+      "a": 2050,
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 440
+     },
+     {
+      "a": 2100,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 516
+     },
+     {
+      "a": 2100,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 394
+     },
+     {
+      "a": 2100,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 14
+     },
+     {
+      "a": 2100,
+      "d": 700
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "On est déjà passés ici.",
+      "humeur": "inquiet"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": null
+     },
+     {
+      "a": 4200,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "J'ai un raccourci !"
+     },
+     {
+      "a": 4200,
+      "d": 0
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 485
+     },
+     {
+      "a": 4700,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 561
+     },
+     {
+      "a": 4700,
+      "d": 500
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 439
+     },
+     {
+      "a": 4700,
+      "d": 500
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 15
+     },
+     {
+      "a": 4700,
+      "d": 300
+     }
+    ],
+    [
+     "total",
+     {
+      "teinte": "red"
+     },
+     {
+      "a": 5000,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 705,
+      "y": 430,
+      "s": 1.6,
+      "ecran": "STOP",
+      "humeur": null
+     },
+     {
+      "a": 4800,
+      "d": 500,
+      "arc": 60,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 5300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "L'<b>hybride</b> : le train fait la ligne, le taxi ne reprend que les échecs. On compare le coût par tâche <b>réussie</b>, pas par appel.",
+   "jeu": [
+    [
+     "hum",
+     {
+      "o": 0,
+      "dit": null
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "arbre",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": -260
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": -184
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": -306
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 1000
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 905
+     },
+     {
+      "a": 0,
+      "d": 400
+     }
+    ],
+    [
+     "code",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 0,
+      "texte": "réussies sur 1 000"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": -80
+     },
+     {
+      "a": 550,
+      "d": 0
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": -175
+     },
+     {
+      "a": 550,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "x": -80,
+      "y": 204,
+      "s": 0.75,
+      "ecran": null
+     },
+     {
+      "a": 550,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "o": 1
+     },
+     {
+      "a": 560,
+      "d": 0
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": -175,
+      "y": 204,
+      "o": 1
+     },
+     {
+      "a": 550,
+      "d": 0
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 430
+     },
+     {
+      "a": 600,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 335
+     },
+     {
+      "a": 600,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 430
+     },
+     {
+      "a": 600,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 335
+     },
+     {
+      "a": 600,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 820
+     },
+     {
+      "a": 600,
+      "d": 2000
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 960
+     },
+     {
+      "a": 1900,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 865
+     },
+     {
+      "a": 1900,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 960
+     },
+     {
+      "a": 1900,
+      "d": 1300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 470,
+      "y": 430,
+      "r": 372
+     },
+     {
+      "a": 1900,
+      "d": 700,
+      "arc": 60,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "colis",
+     {
+      "r": 360
+     },
+     {
+      "a": 2600,
+      "d": 200
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 290
+     },
+     {
+      "a": 2700,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 366
+     },
+     {
+      "a": 2700,
+      "d": 800,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Celui-là, je le reprends."
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "colis",
+     {
+      "x": 244,
+      "y": 300,
+      "s": 1
+     },
+     {
+      "a": 3900,
+      "d": 600,
+      "arc": 110
+     }
+    ],
+    [
+     "colis",
+     {
+      "teinte": "green",
+      "texte": "ok"
+     },
+     {
+      "a": 4500,
+      "d": 0
+     }
+    ],
+    [
+     "total",
+     {
+      "v": 910
+     },
+     {
+      "a": 4500,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 4400,
+      "d": 0
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": -80
+     },
+     {
+      "a": 3400,
+      "d": 0
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": -175
+     },
+     {
+      "a": 3400,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "x": -80
+     },
+     {
+      "a": 3400,
+      "d": 0
+     }
+    ],
+    [
+     "w1",
+     {
+      "x": 650
+     },
+     {
+      "a": 4300,
+      "d": 1300
+     }
+    ],
+    [
+     "w2",
+     {
+      "x": 555
+     },
+     {
+      "a": 4300,
+      "d": 1300
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 650
+     },
+     {
+      "a": 4300,
+      "d": 1300
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Et avant tout ça, essaie <b>un seul appel</b> bien outillé. On n'appelle pas un taxi pour traverser la rue.",
+   "jeu": [
+    [
+     "total",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "colis",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "rail",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "w1",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "w2",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "code",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 270,
+      "y": 290,
+      "z": 1.5
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "taxi",
+     {
+      "x": 150
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 226
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 390,
+      "y": 430,
+      "s": 1.45,
+      "r": 0,
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 200
+     }
+    ],
+    [
+     "maison",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Taxi ! Chez moi !"
+     },
+     {
+      "a": 700,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": null
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "C'est la porte d'en face.",
+      "humeur": "rire"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 2900,
+      "d": 900
+     }
+    ],
+    [
+     "hum",
+     {
+      "humeur": null
+     },
+     {
+      "a": 3800,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Ah."
+     },
+     {
+      "a": 3900,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": null
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 440
+     },
+     {
+      "a": 4700,
+      "d": 350,
+      "arc": 18
+     }
+    ],
+    [
+     "hum",
+     {
+      "x": 490,
+      "humeur": "content"
+     },
+     {
+      "a": 5050,
+      "d": 350,
+      "arc": 18
+     }
+    ],
+    [
+     "hum",
+     {
+      "dit": "Bon. J'y vais à pied."
+     },
+     {
+      "a": 5400,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "boussole",
+    {
+     "v": 0.12
+    }
+   ],
+   "devant": "Workflow ou agent : quelle question les sépare ?"
+  },
+  {
+   "dessin": "echelle",
+   "devant": "Un appel, un workflow, un agent : par quoi commencer ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Workflow, agent : qu'est-ce que tu achètes avec chacun ?"
+  },
+  {
+   "dessin": [
+    "livre",
+    {
+     "texte": "Skill"
+    }
+   ],
+   "devant": "Et la Skill, elle se range dans quelle case ?"
+  },
+  {
+   "dessin": "graphe",
+   "devant": "Trois mesures font changer de patron. Lesquelles ?"
+  }
+ ],
+ "portes": {
+  "le-point-de-depart-un-llm-augmente": {
+   "dessin": [
+    "ampoule",
+    {
+     "v": 1
+    }
+   ],
+   "accroche": "Et si un seul appel suffisait ?"
+  },
+  "workflow-ou-agent-qui-tient-le-volant": {
+   "dessin": [
+    "camion",
+    {
+     "texte": "TAXI"
+    }
+   ],
+   "accroche": "Une boucle sans fin, avec une carte bancaire"
+  },
+  "les-cinq-workflows-un-par-un": {
+   "dessin": [
+    "branche",
+    {
+     "v": 1
+    }
+   ],
+   "accroche": "Voter à trois, et se tromper à trois"
+  },
+  "l-agent-et-quand-il-se-justifie": {
+   "dessin": "de",
+   "accroche": "95 % à chaque étape. Vingt étapes. Aïe."
+  },
+  "ou-se-placent-les-skills": {
+   "dessin": [
+    "livre",
+    {
+     "texte": "Skill"
+    }
+   ],
+   "accroche": "Elle montre comment faire. Elle n'oblige à rien."
+  },
+  "ce-que-chaque-choix-delegue": {
+   "dessin": "loupe",
+   "accroche": "Un auditeur demande : « Qui a décidé ça ? »"
+  },
+  "changer-de-patron-avec-des-donnees": {
+   "dessin": "graphe",
+   "accroche": "Cinq fois plus cher en tokens, et pourtant rentable"
+  },
+  "choisir-le-harness-le-framework-et-les-standards": {
+   "dessin": "prise",
+   "accroche": "Le jour où tu débranches tout, que reste-t-il ?"
+  }
+ },
+ "moqueries": [
+  "Un taxi pour traverser la rue. Belle réponse.",
+  "Mauvais aiguillage. Le reste du trajet était parfait.",
+  "Essai 1 : critiqué. La boucle continue.",
+  "Coût par réponse réussie : en hausse.",
+  "Le gate a arrêté ta réponse. C'est son métier.",
+  "Trois votes pour ta réponse. Les trois de toi."
+ ],
+ "bravos": [
+  "Arrivé du premier coup, sans détour.",
+  "Contrôle passé. Étape suivante.",
+  "Même le taxi a applaudi."
+ ],
+ "indices": {
+  "patterns-01": "les-cinq-workflows-un-par-un",
+  "patterns-02": "l-agent-et-quand-il-se-justifie",
+  "patterns-03": "changer-de-patron-avec-des-donnees",
+  "patterns-04": "changer-de-patron-avec-des-donnees",
+  "patterns-05": "ou-se-placent-les-skills",
+  "patterns-06": "ou-se-placent-les-skills",
+  "patterns-07": "les-cinq-workflows-un-par-un",
+  "patterns-08": "choisir-le-harness-le-framework-et-les-standards",
+  "patterns-09": "changer-de-patron-avec-des-donnees",
+  "patterns-10": "ou-se-placent-les-skills",
+  "patterns-11": "les-cinq-workflows-un-par-un"
+ }
+}

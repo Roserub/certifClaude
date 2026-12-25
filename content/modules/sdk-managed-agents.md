@@ -133,7 +133,7 @@ for await (const m of query({
 | `disallowedTools` | Refuse l'appel | Retire l'outil du contexte |
 | `settingSources` absent | Aucun fichier chargé | **Tous** chargés : utilisateur, projet, local, hooks compris |
 | `env` | S'ajoute à l'environnement | **Remplace** tout l'environnement du processus |
-| `systemPrompt` en texte | S'ajoute au prompt de Claude Code | Le remplace. Pour ajouter : `preset: "claude_code"` et `append` |
+| `systemPrompt` | S'ajoute au prompt de Claude Code | Un texte le remplace, et sans l'option tu n'as qu'un prompt minimal. Pour ajouter : `preset: "claude_code"` et `append` |
 | `permissionMode` absent | Le mode le plus prudent | Le `defaultMode` d'un fichier chargé, sinon `default` : écris-le |
 
 `settingSources` mérite un arrêt. Un service multi-tenant qui l'oublie charge le `.claude/settings.json` du dépôt analysé, avec ses hooks. Du code du client s'exécute alors dans ton service. Avec `settingSources: []`, ces fichiers ne sont plus lus. Deux choses passent quand même : la politique gérée de la machine, et l'auto memory, qu'on coupe avec `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. Dans un hôte partagé, donne aussi à chaque tenant son `CLAUDE_CONFIG_DIR` et son `cwd`. À l'inverse, si tu veux le `CLAUDE.md` du projet, il faut inclure `"project"`.
@@ -289,7 +289,7 @@ Une exécution planifiée n'a personne devant elle. Si un outil est en `always_a
 
 ### Limites et statut
 
-Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et, avec moins de fonctions, sur Amazon Bedrock, où l'environnement `self_hosted` n'est pas proposé. Fin 2026, il n'existe ni sur Vertex AI ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est pas éligible au zero data retention.
+Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, et il manque les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
 
 **Héberger le serveur soi-même.** Une autre distribution te laisse exécuter le serveur Managed Agents, sa base PostgreSQL et ses workers dans ton infrastructure, avec l'inférence de ton choix : API Claude, Bedrock, Vertex AI, Foundry ou ton gateway. Tu gardes l'API et ses objets, et tu récupères l'historique avec l'astreinte. Fin 2026, l'accès se demande à Anthropic. Ne confonds pas avec l'environnement `self_hosted`, qui ne déplace que les outils. Le module [surfaces et runtimes](#/m/surfaces-runtimes) compare ces formes sous contrainte.
 

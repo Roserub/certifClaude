@@ -14,7 +14,7 @@
     },
     {
       "q": "Pourquoi `permissions.defaultMode` géré n'interdit-il rien ?",
-      "a": "Il fixe le mode de départ. Pour interdire : `disableBypassPermissionsMode` ou `disableAutoMode`, à `\"disable\"`. Une session qui demande un mode interdit démarre en `default`."
+      "a": "Il fixe le mode de départ. Pour interdire : `disableBypassPermissionsMode` ou `disableAutoMode`, à `\"disable\"`. Une session headless qui demande un mode interdit démarre dans le mode de `defaultMode`, sinon en `default`."
     },
     {
       "q": "Une CI utilise une clé API de la Claude Console. Reçoit-elle la politique définie dans la console claude.ai ?",

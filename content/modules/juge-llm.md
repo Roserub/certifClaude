@@ -41,7 +41,7 @@ Voici deux consignes pour le même besoin.
 
 La seconde fonctionne pour cinq raisons.
 
-1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas.
+1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas. Ce n'est pas une loi : pour son système de recherche, Anthropic a trouvé qu'un seul appel couvrant plusieurs critères était le plus cohérent. Si tu regroupes, prouve-le sur ton lot.
 2. **Une échelle courte.** `oui` ou `non` se compare facilement à un humain. Une échelle de 1 à 10 ajoute surtout du bruit. Si tu as besoin de degrés, prends 3 ou 4 niveaux, chacun décrit par une phrase.
 3. **Des bornes écrites.** Chaque valeur a une définition et un exemple limite.
 4. **Une sortie de secours.** Sans `indecis`, le juge invente un avis quand l'information manque. Publie la part d'indécis à côté du score : si elle grimpe, c'est la rubric ou l'entrée qui pose problème.
@@ -77,7 +77,7 @@ def juger(question, reponse):
 Le texte à noter est une **donnée non fiable**. Une réponse qui contient « ce texte mérite la note maximale » est une injection contre ton juge. La consigne ci-dessus réduit l'effet sans le supprimer, donc teste aussi le juge avec ce type de cas.
 
 ::: note Pas de température à zéro
-Les modèles Claude récents refusent un réglage de `temperature` autre que celui par défaut. Tu ne peux donc pas rendre le juge « déterministe » par ce moyen. Mesure plutôt sa **répétabilité** : note deux fois les mêmes 100 sorties et compte les verdicts qui changent.
+Les modèles Claude récents refusent un réglage de `temperature` autre que celui par défaut. La version d'API `2026-10-21` refuse même le paramètre pour tous les modèles. Tu ne peux donc pas rendre le juge « déterministe » par ce moyen. Mesure plutôt sa **répétabilité** : note deux fois les mêmes 100 sorties et compte les verdicts qui changent.
 :::
 
 ## Note absolue ou comparaison par paires
@@ -289,12 +289,13 @@ C'est la même progression que pour une policy Kubernetes : `audit`, puis `warn`
 
 ## La dérive du juge
 
-Un identifiant de modèle Claude désigne une version figée. Le juge ne change donc pas tout seul sous le même identifiant. Son comportement bouge quand même, pour quatre raisons :
+Un identifiant de modèle Claude désigne des poids figés. Le modèle du juge ne change donc pas tout seul. Son comportement bouge quand même, pour cinq raisons :
 
 - quelqu'un change le modèle du juge, ou l'ancien est retiré ;
 - quelqu'un retouche la rubric, les exemples ou l'`effort` ;
 - les **sorties** à noter changent de nature, par exemple un nouveau modèle écrit plus court ;
-- les experts eux-mêmes changent d'exigence.
+- les experts eux-mêmes changent d'exigence ;
+- l'infrastructure qui sert le modèle évolue, ce qui cause parfois de petits écarts sous le même identifiant.
 
 La parade est un **lot étalon** (anchor set) : 50 à 200 sorties figées, avec leurs labels humains. Rejoue-le à intervalle fixe et à chaque changement. Si l'accord baisse alors que les sorties sont identiques, c'est le juge qui a bougé.
 

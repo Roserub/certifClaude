@@ -1,0 +1,1935 @@
+{
+ "titre": "Une seule caisse pour tout le port",
+ "decor": "port",
+ "embleme": [
+  "colis",
+  {
+   "texte": "1.4",
+   "teinte": "lamp"
+  }
+ ],
+ "acteurs": {
+  "coque": [
+   "tapis",
+   -260,
+   384,
+   {
+    "l": 380,
+    "s": 1.15
+   }
+  ],
+  "cabine": [
+   "maison",
+   -110,
+   352,
+   {
+    "s": 1,
+    "teinte": "paper"
+   }
+  ],
+  "clo": [
+   "claude",
+   -398,
+   352,
+   {
+    "s": 1.15,
+    "chapeau": "facteur",
+    "lueur": 0.6
+   }
+  ],
+  "caisse": [
+   "colis",
+   330,
+   440,
+   {
+    "teinte": "lamp",
+    "texte": "1.3",
+    "s": 0.4,
+    "o": 0
+   }
+  ],
+  "eqA": [
+   "humain",
+   95,
+   436,
+   {
+    "teinte": "ocre",
+    "s": 1.3
+   }
+  ],
+  "eqB": [
+   "humain",
+   355,
+   436,
+   {
+    "teinte": "rose",
+    "peau": 2,
+    "cheveux": "long",
+    "s": 1.3
+   }
+  ],
+  "eqC": [
+   "humain",
+   615,
+   436,
+   {
+    "teinte": "vert",
+    "peau": 1,
+    "s": 1.3
+   }
+  ],
+  "bA": [
+   "colis",
+   195,
+   440,
+   {
+    "texte": "v1",
+    "s": 1.4
+   }
+  ],
+  "bB": [
+   "colis",
+   455,
+   440,
+   {
+    "texte": "v1",
+    "s": 1.4,
+    "o": 0
+   }
+  ],
+  "bC": [
+   "colis",
+   715,
+   440,
+   {
+    "texte": "v1",
+    "s": 1.4,
+    "o": 0
+   }
+  ],
+  "bug": [
+   "insecte",
+   195,
+   356,
+   {
+    "s": 1.1,
+    "o": 0
+   }
+  ],
+  "robot": [
+   "code",
+   900,
+   436,
+   {
+    "s": 1.6,
+    "ecran": "1.3"
+   }
+  ],
+  "intrus": [
+   "intrus",
+   400,
+   440,
+   {
+    "s": 0.3,
+    "o": 0
+   }
+  ],
+  "cadenas": [
+   "cadenas",
+   195,
+   440,
+   {
+    "s": 1.2,
+    "o": 0,
+    "ouvert": 1
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Une bonne caisse d'outils, copiée à la main de quai en quai. Chacun bricole la sienne. La faille corrigée chez l'un <b>reste chez les autres</b>.",
+   "jeu": [
+    [
+     "eqA",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    {
+     "de": "bA",
+     "vers": "bB",
+     "objet": "colis",
+     "n": 1,
+     "a": 200,
+     "d": 700,
+     "pas": 150,
+     "arc": 110,
+     "s": 1.2,
+     "texte": "v1"
+    },
+    [
+     "bB",
+     {
+      "o": 1
+     },
+     {
+      "a": 850,
+      "d": 80
+     }
+    ],
+    {
+     "de": "bB",
+     "vers": "bC",
+     "objet": "colis",
+     "n": 1,
+     "a": 1000,
+     "d": 700,
+     "pas": 150,
+     "arc": 110,
+     "s": 1.2,
+     "texte": "v1"
+    },
+    [
+     "bC",
+     {
+      "o": 1
+     },
+     {
+      "a": 1650,
+      "d": 80
+     }
+    ],
+    [
+     "bB",
+     {
+      "teinte": "pink",
+      "texte": "v1b",
+      "r": -5
+     },
+     {
+      "a": 2000,
+      "d": 300,
+      "arc": 20
+     }
+    ],
+    [
+     "bC",
+     {
+      "teinte": "teal",
+      "texte": "???",
+      "r": 7
+     },
+     {
+      "a": 2300,
+      "d": 300,
+      "arc": 20
+     }
+    ],
+    [
+     "bug",
+     {
+      "o": 1
+     },
+     {
+      "a": 2700,
+      "d": 150
+     }
+    ],
+    {
+     "de": [
+      195,
+      250
+     ],
+     "vers": [
+      195,
+      350
+     ],
+     "objet": "marteau",
+     "n": 2,
+     "a": 3000,
+     "d": 500,
+     "pas": 350,
+     "arc": 40,
+     "s": 1.2
+    },
+    [
+     "bug",
+     {
+      "x": 455
+     },
+     {
+      "a": 3500,
+      "d": 700,
+      "arc": 120
+     }
+    ],
+    [
+     "bA",
+     {
+      "teinte": "green"
+     },
+     {
+      "a": 3500,
+      "d": 0
+     }
+    ],
+    [
+     "eqA",
+     {
+      "dit": "Corrigé !"
+     },
+     {
+      "a": 3700,
+      "d": 0
+     }
+    ],
+    [
+     "eqB",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 4100,
+      "d": 0
+     }
+    ],
+    [
+     "bug",
+     {
+      "x": 455
+     },
+     {
+      "a": 4300,
+      "d": 300,
+      "arc": 25
+     }
+    ],
+    [
+     "bug",
+     {
+      "x": 715
+     },
+     {
+      "a": 4700,
+      "d": 700,
+      "arc": 120
+     }
+    ],
+    [
+     "eqC",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 5300,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Un <b>plugin</b> range tout dans une caisse numérotée : un hook qui bloque, une Skill, un sous-agent, un serveur MCP.",
+   "jeu": [
+    [
+     "bug",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "eqB",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "eqA",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "eqC",
+     {
+      "x": 705,
+      "humeur": "ok"
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "bA",
+     {
+      "x": 400,
+      "s": 0.5,
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "bA",
+     {
+      "o": 0
+     },
+     {
+      "a": 450,
+      "d": 80
+     }
+    ],
+    [
+     "bB",
+     {
+      "x": 400,
+      "s": 0.5,
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "bB",
+     {
+      "o": 0
+     },
+     {
+      "a": 450,
+      "d": 80
+     }
+    ],
+    [
+     "bC",
+     {
+      "x": 400,
+      "s": 0.5,
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 500,
+      "arc": 60
+     }
+    ],
+    [
+     "bC",
+     {
+      "o": 0
+     },
+     {
+      "a": 450,
+      "d": 80
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 400,
+      "texte": ""
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "o": 1
+     },
+     {
+      "a": 450,
+      "d": 80
+     }
+    ],
+    [
+     "caisse",
+     {
+      "s": 3
+     },
+     {
+      "a": 450,
+      "d": 800,
+      "e": "ressort"
+     }
+    ],
+    {
+     "de": [
+      110,
+      190
+     ],
+     "vers": [
+      400,
+      330
+     ],
+     "objet": "barriere",
+     "n": 1,
+     "a": 1300,
+     "d": 1700,
+     "pas": 150,
+     "arc": 60,
+     "s": 1.3
+    },
+    {
+     "de": [
+      280,
+      190
+     ],
+     "vers": [
+      400,
+      330
+     ],
+     "objet": "livre",
+     "n": 1,
+     "a": 2050,
+     "d": 1700,
+     "pas": 150,
+     "arc": 60,
+     "s": 1.6
+    },
+    {
+     "de": [
+      520,
+      190
+     ],
+     "vers": [
+      400,
+      330
+     ],
+     "objet": "claude",
+     "n": 1,
+     "a": 2800,
+     "d": 1700,
+     "pas": 150,
+     "arc": 60,
+     "s": 1.1,
+     "teinte": "rose"
+    },
+    {
+     "de": [
+      690,
+      190
+     ],
+     "vers": [
+      400,
+      330
+     ],
+     "objet": "prise",
+     "n": 1,
+     "a": 3550,
+     "d": 1700,
+     "pas": 150,
+     "arc": 60,
+     "s": 1.8
+    },
+    [
+     "caisse",
+     {
+      "y": 440
+     },
+     {
+      "a": 2800,
+      "d": 300,
+      "arc": 18
+     }
+    ],
+    [
+     "caisse",
+     {
+      "y": 440
+     },
+     {
+      "a": 3550,
+      "d": 300,
+      "arc": 18
+     }
+    ],
+    [
+     "caisse",
+     {
+      "y": 440
+     },
+     {
+      "a": 4300,
+      "d": 300,
+      "arc": 18
+     }
+    ],
+    [
+     "caisse",
+     {
+      "y": 440
+     },
+     {
+      "a": 5050,
+      "d": 300,
+      "arc": 18
+     }
+    ],
+    {
+     "de": [
+      400,
+      120
+     ],
+     "vers": [
+      400,
+      330
+     ],
+     "objet": "tampon",
+     "n": 1,
+     "a": 5500,
+     "d": 700,
+     "pas": 150,
+     "arc": 0,
+     "s": 1.8
+    },
+    [
+     "caisse",
+     {
+      "s": 2.8
+     },
+     {
+      "a": 6050,
+      "d": 150
+     }
+    ],
+    [
+     "caisse",
+     {
+      "texte": "1.3"
+     },
+     {
+      "a": 6150,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "s": 3.2
+     },
+     {
+      "a": 6200,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "eqA",
+     {
+      "humeur": "content",
+      "dit": "Tout est dedans."
+     },
+     {
+      "a": 6300,
+      "d": 0
+     }
+    ],
+    [
+     "eqC",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 6300,
+      "d": 0
+     }
+    ],
+    [
+     "eqC",
+     {
+      "y": 436
+     },
+     {
+      "a": 6300,
+      "d": 400,
+      "arc": 40
+     }
+    ]
+   ]
+  },
+  {
+   "t": "La <b>marketplace</b> est le catalogue du port. Chaque équipe y prend la même caisse, avec le même numéro.",
+   "jeu": [
+    [
+     "caisse",
+     {
+      "s": 1.2,
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": -220,
+      "y": 352,
+      "s": 1.6,
+      "o": 1
+     },
+     {
+      "a": 220,
+      "d": 0
+     }
+    ],
+    [
+     "eqC",
+     {
+      "x": 615
+     },
+     {
+      "a": 0,
+      "d": 500
+     }
+    ],
+    [
+     "eqB",
+     {
+      "o": 1,
+      "humeur": "ok"
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "eqA",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "eqC",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "coque",
+     {
+      "x": 400
+     },
+     {
+      "a": 300,
+      "d": 2000
+     }
+    ],
+    [
+     "cabine",
+     {
+      "x": 550
+     },
+     {
+      "a": 300,
+      "d": 2000
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 262,
+      "humeur": "content"
+     },
+     {
+      "a": 300,
+      "d": 2000
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 440
+     },
+     {
+      "a": 300,
+      "d": 2000
+     }
+    ],
+    [
+     "bA",
+     {
+      "teinte": "lamp",
+      "texte": "1.3",
+      "r": 0,
+      "x": 195,
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    {
+     "de": "caisse",
+     "vers": [
+      195,
+      400
+     ],
+     "objet": "colis",
+     "n": 1,
+     "a": 2500,
+     "d": 700,
+     "pas": 150,
+     "arc": 120,
+     "s": 1.4,
+     "teinte": "lamp",
+     "texte": "1.3"
+    },
+    [
+     "bA",
+     {
+      "o": 1
+     },
+     {
+      "a": 3150,
+      "d": 60
+     }
+    ],
+    [
+     "eqA",
+     {
+      "humeur": "content",
+      "y": 436
+     },
+     {
+      "a": 3200,
+      "d": 450,
+      "arc": 40
+     }
+    ],
+    [
+     "bB",
+     {
+      "teinte": "lamp",
+      "texte": "1.3",
+      "r": 0,
+      "x": 455,
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    {
+     "de": "caisse",
+     "vers": [
+      455,
+      400
+     ],
+     "objet": "colis",
+     "n": 1,
+     "a": 3000,
+     "d": 700,
+     "pas": 150,
+     "arc": 120,
+     "s": 1.4,
+     "teinte": "lamp",
+     "texte": "1.3"
+    },
+    [
+     "bB",
+     {
+      "o": 1
+     },
+     {
+      "a": 3650,
+      "d": 60
+     }
+    ],
+    [
+     "eqB",
+     {
+      "humeur": "content",
+      "y": 436
+     },
+     {
+      "a": 3700,
+      "d": 450,
+      "arc": 40
+     }
+    ],
+    [
+     "bC",
+     {
+      "teinte": "lamp",
+      "texte": "1.3",
+      "r": 0,
+      "x": 715,
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    {
+     "de": "caisse",
+     "vers": [
+      715,
+      400
+     ],
+     "objet": "colis",
+     "n": 1,
+     "a": 3500,
+     "d": 700,
+     "pas": 150,
+     "arc": 120,
+     "s": 1.4,
+     "teinte": "lamp",
+     "texte": "1.3"
+    },
+    [
+     "bC",
+     {
+      "o": 1
+     },
+     {
+      "a": 4150,
+      "d": 60
+     }
+    ],
+    [
+     "eqC",
+     {
+      "humeur": "content",
+      "y": 436
+     },
+     {
+      "a": 4200,
+      "d": 450,
+      "arc": 40
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Tu corriges la caisse, mais le numéro n'a pas bougé : le robot garde sa copie. Change la <b>version</b>, et le correctif arrive.",
+   "jeu": [
+    [
+     "eqA",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "eqB",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "eqC",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "bA",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "bB",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "bC",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "robot",
+     {
+      "x": 655
+     },
+     {
+      "a": 200,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 435,
+      "y": 258,
+      "z": 1.18
+     },
+     {
+      "a": 200,
+      "d": 900
+     }
+    ],
+    [
+     "coque",
+     {
+      "x": 60
+     },
+     {
+      "a": 0,
+      "d": 800
+     }
+    ],
+    [
+     "cabine",
+     {
+      "x": -80
+     },
+     {
+      "a": 0,
+      "d": 800
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 185,
+      "y": 436,
+      "s": 1.45
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "arc": 30
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 310,
+      "y": 440
+     },
+     {
+      "a": 0,
+      "d": 800,
+      "arc": 30
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 475,
+      "s": 2.1
+     },
+     {
+      "a": 1100,
+      "d": 700,
+      "arc": 70
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": "1.3 ? Déjà reçue."
+     },
+     {
+      "a": 1900,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "r": -6
+     },
+     {
+      "a": 1900,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 345,
+      "r": -10
+     },
+     {
+      "a": 2500,
+      "d": 500,
+      "arc": 50
+     }
+    ],
+    [
+     "robot",
+     {
+      "r": 0
+     },
+     {
+      "a": 3300,
+      "d": 200
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": null
+     },
+     {
+      "a": 3400,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "s": 1.2,
+      "r": 0
+     },
+     {
+      "a": 3600,
+      "d": 200
+     }
+    ],
+    [
+     "caisse",
+     {
+      "texte": "1.4",
+      "teinte": "green"
+     },
+     {
+      "a": 3800,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "s": 2.1
+     },
+     {
+      "a": 3800,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 475
+     },
+     {
+      "a": 4600,
+      "d": 600,
+      "arc": 60
+     }
+    ],
+    [
+     "robot",
+     {
+      "dit": "1.4 ? Donne !",
+      "ecran": "1.4"
+     },
+     {
+      "a": 5200,
+      "d": 0
+     }
+    ],
+    [
+     "robot",
+     {
+      "y": 436
+     },
+     {
+      "a": 5200,
+      "d": 400,
+      "arc": 30
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 5200,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Une caisse trouvée ailleurs ? Son code tourne <b>avec tes droits</b>. On relit ses hooks et ses scripts, puis on épingle le commit par <b>sha</b>.",
+   "jeu": [
+    [
+     "robot",
+     {
+      "x": 950
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "coque",
+     {
+      "x": -300
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "cabine",
+     {
+      "x": -420
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 250,
+      "z": 1.12
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "caisse",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "x": 500,
+      "y": -40,
+      "s": 2.4,
+      "texte": "?",
+      "teinte": "pink",
+      "o": 1,
+      "r": 0
+     },
+     {
+      "a": 100,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "y": 440
+     },
+     {
+      "a": 300,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "chapeau": "detective",
+      "humeur": "pense"
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 210,
+      "s": 1.6
+     },
+     {
+      "a": 0,
+      "d": 700,
+      "arc": 40
+     }
+    ],
+    [
+     "caisse",
+     {
+      "r": -5
+     },
+     {
+      "a": 1300,
+      "d": 120
+     }
+    ],
+    [
+     "caisse",
+     {
+      "r": 5
+     },
+     {
+      "a": 1420,
+      "d": 160
+     }
+    ],
+    [
+     "caisse",
+     {
+      "r": 0
+     },
+     {
+      "a": 1580,
+      "d": 120
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 320
+     },
+     {
+      "a": 1200,
+      "d": 500
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 500,
+      "y": 322,
+      "o": 1,
+      "humeur": "surpris"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "s": 1.35
+     },
+     {
+      "a": 2100,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 2100,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 235
+     },
+     {
+      "a": 2150,
+      "d": 350,
+      "arc": 60
+     }
+    ],
+    [
+     "intrus",
+     {
+      "dit": "Un petit hook gratuit ?"
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "dit": null
+     },
+     {
+      "a": 4450,
+      "d": 0
+     }
+    ],
+    [
+     "intrus",
+     {
+      "x": 900,
+      "y": 440,
+      "r": 40
+     },
+     {
+      "a": 4500,
+      "d": 900,
+      "arc": 130
+     }
+    ],
+    [
+     "intrus",
+     {
+      "o": 0
+     },
+     {
+      "a": 5400,
+      "d": 50
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "lueur": 1
+     },
+     {
+      "a": 4600,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "texte": "sha",
+      "teinte": "green"
+     },
+     {
+      "a": 5200,
+      "d": 0
+     }
+    ],
+    [
+     "caisse",
+     {
+      "s": 2.6
+     },
+     {
+      "a": 5200,
+      "d": 400,
+      "e": "ressort"
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Relue, donc figée."
+     },
+     {
+      "a": 5500,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Ce qui protège tout le monde va dans les <b>managed settings</b> : petit, et vissé au quai. Le reste, chaque équipe le prend ou le laisse.",
+   "jeu": [
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 0,
+      "d": 600
+     }
+    ],
+    [
+     "caisse",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "bA",
+     {
+      "x": 315,
+      "y": 440,
+      "s": 1.8,
+      "teinte": "red",
+      "texte": "STOP",
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "bC",
+     {
+      "x": 535,
+      "y": 440,
+      "s": 1.7,
+      "teinte": "green",
+      "texte": "libre",
+      "r": 0
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "eqA",
+     {
+      "x": 180,
+      "humeur": "ok",
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "eqC",
+     {
+      "x": 680,
+      "humeur": "content",
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "bA",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 250
+     }
+    ],
+    [
+     "bC",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 250
+     }
+    ],
+    [
+     "eqA",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 250
+     }
+    ],
+    [
+     "eqC",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 250
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "x": 315,
+      "y": 270,
+      "s": 1.4
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 150
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "y": 366
+     },
+     {
+      "a": 650,
+      "d": 300,
+      "e": "net"
+     }
+    ],
+    [
+     "cadenas",
+     {
+      "ouvert": 0
+     },
+     {
+      "a": 1000,
+      "d": 200
+     }
+    ],
+    [
+     "eqC",
+     {
+      "dit": "Sans façon."
+     },
+     {
+      "a": 1500,
+      "d": 0
+     }
+    ],
+    [
+     "bC",
+     {
+      "x": 500,
+      "y": 370,
+      "r": -12,
+      "s": 1.4
+     },
+     {
+      "a": 1800,
+      "d": 900,
+      "arc": 190
+     }
+    ],
+    [
+     "eqC",
+     {
+      "dit": null
+     },
+     {
+      "a": 3000,
+      "d": 0
+     }
+    ],
+    [
+     "eqA",
+     {
+      "x": 215,
+      "r": 14
+     },
+     {
+      "a": 2900,
+      "d": 300
+     }
+    ],
+    [
+     "eqA",
+     {
+      "r": -10
+     },
+     {
+      "a": 3250,
+      "d": 250
+     }
+    ],
+    [
+     "eqA",
+     {
+      "r": 16
+     },
+     {
+      "a": 3550,
+      "d": 250
+     }
+    ],
+    [
+     "eqA",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3250,
+      "d": 0
+     }
+    ],
+    [
+     "eqA",
+     {
+      "r": -12
+     },
+     {
+      "a": 3850,
+      "d": 250
+     }
+    ],
+    [
+     "eqA",
+     {
+      "r": -84,
+      "x": 235,
+      "y": 424
+     },
+     {
+      "a": 4300,
+      "d": 400,
+      "arc": 50
+     }
+    ],
+    [
+     "eqA",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 4300,
+      "d": 0
+     }
+    ],
+    [
+     "eqC",
+     {
+      "humeur": "rire",
+      "dit": "Normal, elle est vissée."
+     },
+     {
+      "a": 4900,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": "outils",
+   "devant": "Hook, Skill, sous-agent ou MCP : qui fait quoi ?"
+  },
+  {
+   "dessin": [
+    "colis",
+    {
+     "texte": "1.4",
+     "teinte": "lamp"
+    }
+   ],
+   "devant": "Quelle différence entre la caisse et le catalogue ?"
+  },
+  {
+   "dessin": [
+    "etiquette",
+    {
+     "texte": "1.3",
+     "teinte": "pink"
+    }
+   ],
+   "devant": "Numéro ou empreinte : lequel fige vraiment le contenu ?"
+  },
+  {
+   "dessin": [
+    "cadenas",
+    {
+     "ouvert": 0
+    }
+   ],
+   "devant": "Où ranger une règle que personne ne doit pouvoir couper ?"
+  },
+  {
+   "dessin": "intrus",
+   "devant": "Avec quels droits tourne le code d'un plugin ?"
+  }
+ ],
+ "portes": {
+  "du-bricolage-local-au-plugin": {
+   "dessin": [
+    "pile",
+    {
+     "n": 3
+    }
+   ],
+   "accroche": "Trois copies, trois versions, une seule corrigée"
+  },
+  "choisir-la-bonne-brique": {
+   "dessin": "puzzle",
+   "accroche": "« Toujours » et « parfois » ne se rangent pas ensemble"
+  },
+  "anatomie-d-un-plugin": {
+   "dessin": [
+    "dossier",
+    {
+     "texte": ".json"
+    }
+   ],
+   "accroche": "Un seul fichier a le droit d'entrer dans ce dossier"
+  },
+  "distribuer-par-une-marketplace": {
+   "dessin": [
+    "guichet",
+    {
+     "texte": "MARCHÉ"
+    }
+   ],
+   "accroche": "Déclarer un plugin ne l'installe pas"
+  },
+  "versionner-epingler-revenir-en-arriere": {
+   "dessin": [
+    "etiquette",
+    {
+     "texte": "1.3",
+     "teinte": "pink"
+    }
+   ],
+   "accroche": "Le correctif est publié. Personne ne l'a reçu."
+  },
+  "separer-l-impose-du-libre": {
+   "dessin": "cadenas",
+   "accroche": "Un garde-fou que chacun peut couper, est-ce un garde-fou ?"
+  },
+  "securite-des-plugins-tiers": {
+   "dessin": "intrus",
+   "accroche": "Installer, c'est accepter d'exécuter"
+  },
+  "mesurer-le-cout-et-l-effet": {
+   "dessin": [
+    "graphe",
+    {
+     "valeurs": [
+      0.9,
+      0.88
+     ],
+     "teintes": [
+      "green",
+      "blue"
+     ]
+    }
+   ],
+   "accroche": "90 avec le plugin, 88 sans lui. Bravo ?"
+  },
+  "gouverner-le-catalogue": {
+   "dessin": [
+    "badge",
+    {
+     "texte": "chef"
+    }
+   ],
+   "accroche": "Qui s'occupe du plugin que plus personne n'ouvre ?"
+  }
+ },
+ "moqueries": [
+  "Réponse mise en cache. Dans sa mauvaise version.",
+  "Ta caisse est bien arrivée. Vide.",
+  "validate --strict échoue. Sur ta réponse.",
+  "Cette réponse, aucune équipe ne l'installerait.",
+  "Rollback immédiat vers ta réponse précédente.",
+  "Le robot a lu ta réponse et rendu la caisse."
+ ],
+ "bravos": [
+  "Livrée sur tous les quais.",
+  "Bonne réponse, épinglée par sha.",
+  "Celle-là, on l'impose à tout le monde."
+ ],
+ "indices": {
+  "plugins-01": "choisir-la-bonne-brique",
+  "plugins-02": "separer-l-impose-du-libre",
+  "plugins-03": "versionner-epingler-revenir-en-arriere",
+  "plugins-04": "securite-des-plugins-tiers",
+  "plugins-05": "separer-l-impose-du-libre",
+  "plugins-06": "mesurer-le-cout-et-l-effet",
+  "plugins-07": "anatomie-d-un-plugin",
+  "plugins-08": "separer-l-impose-du-libre",
+  "plugins-09": "securite-des-plugins-tiers",
+  "plugins-10": "choisir-la-bonne-brique"
+ }
+}

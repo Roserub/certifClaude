@@ -1,0 +1,979 @@
+{
+ "titre": "Tourne le bouton avant de changer d'ampoule",
+ "decor": "labo",
+ "embleme": [
+  "ampoule",
+  {
+   "v": 0.8
+  }
+ ],
+ "acteurs": {
+  "bouton": [
+   "jauge",
+   222,
+   300,
+   {
+    "v": 0.06,
+    "texte": "effort",
+    "s": 1.5
+   }
+  ],
+  "gros": [
+   "claude",
+   345,
+   -40,
+   {
+    "teinte": "violet",
+    "chapeau": "couronne",
+    "humeur": "content",
+    "lueur": 1,
+    "s": 2.2,
+    "o": 0
+   }
+  ],
+  "tableau": [
+   "ecran",
+   615,
+   null,
+   {
+    "texte": "E\nF P\nT O Z",
+    "s": 1.9
+   }
+  ],
+  "cout": [
+   "compteur",
+   622,
+   180,
+   {
+    "v": 0,
+    "unite": " pièces",
+    "texte": "coût, échecs compris",
+    "o": 0
+   }
+  ],
+  "sablier": [
+   "sablier",
+   590,
+   196,
+   {
+    "v": 0,
+    "s": 1.45,
+    "o": 0
+   }
+  ],
+  "alarme": [
+   "alarme",
+   700,
+   196,
+   {
+    "actif": 1,
+    "o": 0,
+    "s": 1.1
+   }
+  ],
+  "labo": [
+   "humain",
+   80,
+   null,
+   {
+    "teinte": "vert",
+    "cheveux": "long",
+    "humeur": "content",
+    "s": 1.5
+   }
+  ],
+  "clo": [
+   "claude",
+   400,
+   null,
+   {
+    "lueur": 0.05,
+    "humeur": "pense",
+    "s": 1.7
+   }
+  ],
+  "rate": [
+   "croix",
+   615,
+   430,
+   {
+    "s": 0,
+    "o": 0
+   }
+  ],
+  "juste": [
+   "ok",
+   615,
+   430,
+   {
+    "s": 0,
+    "o": 0
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Effort au plus bas : Claude lit vite, et de travers. Chaque <b>échec</b> se reprend à la main, et ça finit par coûter.",
+   "jeu": [
+    [
+     "clo",
+     {
+      "x": 388,
+      "r": 7
+     },
+     {
+      "a": 200,
+      "d": 500
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Un canard ?"
+     },
+     {
+      "a": 600,
+      "d": 0
+     }
+    ],
+    [
+     "rate",
+     {
+      "o": 1,
+      "s": 1.35
+     },
+     {
+      "a": 1400,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    [
+     "labo",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    [
+     "cout",
+     {
+      "o": 1
+     },
+     {
+      "a": 1500,
+      "d": 300
+     }
+    ],
+    {
+     "de": "labo",
+     "vers": "cout",
+     "objet": "piece",
+     "n": 4,
+     "a": 1700,
+     "d": 900,
+     "pas": 220,
+     "arc": 80
+    },
+    [
+     "cout",
+     {
+      "v": 5
+     },
+     {
+      "a": 2200,
+      "d": 900,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "Un vélo ?",
+      "r": -5
+     },
+     {
+      "a": 3100,
+      "d": 300
+     }
+    ],
+    [
+     "rate",
+     {
+      "s": 0.2
+     },
+     {
+      "a": 3100,
+      "d": 250
+     }
+    ],
+    [
+     "rate",
+     {
+      "s": 1.6
+     },
+     {
+      "a": 3700,
+      "d": 500,
+      "e": "ressort"
+     }
+    ],
+    {
+     "de": "labo",
+     "vers": "cout",
+     "objet": "piece",
+     "n": 6,
+     "a": 3900,
+     "d": 900,
+     "pas": 180,
+     "arc": 80
+    },
+    [
+     "cout",
+     {
+      "v": 11
+     },
+     {
+      "a": 4400,
+      "d": 1000,
+      "e": "lineaire"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le réflexe : un <b>modèle plus gros</b>. Il lit tout du premier coup, et il crève le plafond. Une limite dure élimine, même le plus brillant.",
+   "jeu": [
+    [
+     "gros",
+     {
+      "o": 1
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "gros",
+     {
+      "y": 390
+     },
+     {
+      "a": 200,
+      "d": 650,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 196,
+      "r": -14,
+      "s": 1.45,
+      "humeur": "surpris"
+     },
+     {
+      "a": 600,
+      "d": 350,
+      "arc": 50
+     }
+    ],
+    [
+     "labo",
+     {
+      "x": 66,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 600,
+      "d": 300
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 236,
+      "z": 1.06
+     },
+     {
+      "a": 820,
+      "d": 90
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 214
+     },
+     {
+      "a": 910,
+      "d": 90
+     }
+    ],
+    [
+     "cam",
+     {
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 1000,
+      "d": 140
+     }
+    ],
+    [
+     "rate",
+     {
+      "o": 0,
+      "s": 0
+     },
+     {
+      "a": 1000,
+      "d": 250
+     }
+    ],
+    [
+     "gros",
+     {
+      "dit": "E, F, P. Facile !"
+     },
+     {
+      "a": 1400,
+      "d": 0
+     }
+    ],
+    [
+     "juste",
+     {
+      "o": 1,
+      "s": 1.55
+     },
+     {
+      "a": 1700,
+      "d": 450,
+      "e": "ressort"
+     }
+    ],
+    {
+     "de": "labo",
+     "vers": "cout",
+     "objet": "piece",
+     "n": 12,
+     "a": 2000,
+     "d": 800,
+     "pas": 110,
+     "arc": 130
+    },
+    [
+     "cout",
+     {
+      "v": 60
+     },
+     {
+      "a": 2300,
+      "d": 1500,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "cout",
+     {
+      "texte": "plafond dépassé"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 1,
+      "y": 96
+     },
+     {
+      "a": 3300,
+      "d": 150
+     }
+    ],
+    [
+     "gros",
+     {
+      "humeur": "inquiet"
+     },
+     {
+      "a": 3600,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Et si on tournait d'abord le bouton ? Même modèle, même tâche : on monte l'<b>effort</b>, il réfléchit davantage avant de répondre.",
+   "jeu": [
+    [
+     "gros",
+     {
+      "y": -60,
+      "r": -12
+     },
+     {
+      "a": 0,
+      "d": 700
+     }
+    ],
+    [
+     "cout",
+     {
+      "o": 0
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 0
+     },
+     {
+      "a": 100,
+      "d": 200
+     }
+    ],
+    [
+     "juste",
+     {
+      "s": 0,
+      "o": 0
+     },
+     {
+      "a": 100,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 400,
+      "r": 0,
+      "s": 1.7,
+      "humeur": "ok"
+     },
+     {
+      "a": 500,
+      "d": 600,
+      "arc": 40
+     }
+    ],
+    [
+     "labo",
+     {
+      "x": 80
+     },
+     {
+      "a": 500,
+      "d": 400
+     }
+    ],
+    [
+     "labo",
+     {
+      "dit": "Et ça ?",
+      "humeur": "content",
+      "r": 5
+     },
+     {
+      "a": 1100,
+      "d": 200
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 278,
+      "y": 262,
+      "z": 1.45
+     },
+     {
+      "a": 1200,
+      "d": 800
+     }
+    ],
+    [
+     "bouton",
+     {
+      "v": 0.55
+     },
+     {
+      "a": 2300,
+      "d": 1500
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0.9
+     },
+     {
+      "a": 2300,
+      "d": 1500
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content"
+     },
+     {
+      "a": 3300,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 400,
+      "y": 225,
+      "z": 1
+     },
+     {
+      "a": 4000,
+      "d": 700
+     }
+    ],
+    [
+     "labo",
+     {
+      "r": 0
+     },
+     {
+      "a": 4000,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "E, F, P !"
+     },
+     {
+      "a": 4600,
+      "d": 0
+     }
+    ],
+    [
+     "juste",
+     {
+      "o": 1,
+      "s": 1.55
+     },
+     {
+      "a": 4900,
+      "d": 450,
+      "e": "ressort"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Alors, à fond ? Il vérifie, revérifie, hésite, et la réponse arrive <b>après le délai</b>. Trop d'effort se paie en temps et en tokens.",
+   "jeu": [
+    [
+     "juste",
+     {
+      "s": 0,
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 250
+     }
+    ],
+    [
+     "labo",
+     {
+      "dit": "Et à fond ?"
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "bouton",
+     {
+      "v": 1
+     },
+     {
+      "a": 700,
+      "d": 600,
+      "e": "ressort"
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 1,
+      "humeur": "pense",
+      "s": 1.8
+     },
+     {
+      "a": 800,
+      "d": 600
+     }
+    ],
+    [
+     "sablier",
+     {
+      "o": 1
+     },
+     {
+      "a": 900,
+      "d": 300
+     }
+    ],
+    [
+     "clo",
+     {
+      "pense": "Et si le E était un F déguisé ?"
+     },
+     {
+      "a": 1700,
+      "d": 0
+     }
+    ],
+    [
+     "sablier",
+     {
+      "v": 1
+     },
+     {
+      "a": 1300,
+      "d": 3300,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "labo",
+     {
+      "humeur": "dort",
+      "r": -7
+     },
+     {
+      "a": 3000,
+      "d": 300
+     }
+    ],
+    [
+     "labo",
+     {
+      "dit": null
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "alarme",
+     {
+      "o": 1,
+      "y": 196
+     },
+     {
+      "a": 4600,
+      "d": 150
+     }
+    ],
+    [
+     "rate",
+     {
+      "o": 1,
+      "s": 1.55
+     },
+     {
+      "a": 4700,
+      "d": 450,
+      "e": "ressort"
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On mesure, puis on garde le réglage qui respecte <b>toutes les limites</b> au coût total le plus bas, échecs compris.",
+   "jeu": [
+    [
+     "alarme",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 200
+     }
+    ],
+    [
+     "sablier",
+     {
+      "o": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "rate",
+     {
+      "o": 0,
+      "s": 0
+     },
+     {
+      "a": 0,
+      "d": 300
+     }
+    ],
+    [
+     "labo",
+     {
+      "humeur": "content",
+      "r": 0
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "bouton",
+     {
+      "v": 0.45
+     },
+     {
+      "a": 500,
+      "d": 800
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0.8,
+      "humeur": "content",
+      "s": 1.7
+     },
+     {
+      "a": 600,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": "E, F, P."
+     },
+     {
+      "a": 1200,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "dit": null
+     },
+     {
+      "a": 2500,
+      "d": 0
+     }
+    ],
+    [
+     "juste",
+     {
+      "o": 1,
+      "s": 1.55
+     },
+     {
+      "a": 1800,
+      "d": 450,
+      "e": "ressort"
+     }
+    ],
+    [
+     "cout",
+     {
+      "texte": "coût, échecs compris",
+      "v": 11,
+      "s": 0.95,
+      "x": 535
+     },
+     {
+      "a": 0,
+      "d": 0
+     }
+    ],
+    [
+     "cout",
+     {
+      "o": 1
+     },
+     {
+      "a": 2600,
+      "d": 300
+     }
+    ],
+    [
+     "cout",
+     {
+      "v": 6
+     },
+     {
+      "a": 2900,
+      "d": 900
+     }
+    ],
+    [
+     "gros",
+     {
+      "x": 940,
+      "y": 390,
+      "r": 0,
+      "s": 1.9,
+      "lueur": 0,
+      "humeur": "inquiet"
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "gros",
+     {
+      "x": 750,
+      "r": 12
+     },
+     {
+      "a": 3900,
+      "d": 900
+     }
+    ],
+    [
+     "gros",
+     {
+      "dit": "Et moi ?"
+     },
+     {
+      "a": 4700,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": "filtre",
+   "devant": "Quelle limite chercher avant toutes les autres ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Vanter le gagnant, est-ce que ça suffit ?"
+  },
+  {
+   "dessin": [
+    "jauge",
+    {
+     "v": 0.45
+    }
+   ],
+   "devant": "Quel bouton tourner avant de changer de modèle ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Le prix du token ne décide de rien. Alors, quoi ?"
+  },
+  {
+   "dessin": "trophee",
+   "devant": "Routeur ou cascade : qui faut-il battre pour entrer ?"
+  }
+ ],
+ "portes": {
+  "trouver-la-contrainte-qui-lie": {
+   "dessin": "filtre",
+   "accroche": "Cinq candidats, un seul survivant"
+  },
+  "compter-par-tache-reussie": {
+   "dessin": "piece",
+   "accroche": "Dix fois moins cher, et deux fois plus coûteux"
+  },
+  "l-effort-avant-l-architecture": {
+   "dessin": [
+    "jauge",
+    {
+     "v": 0.45
+    }
+   ],
+   "accroche": "Trois fausses économies qui finissent cher"
+  },
+  "quand-plusieurs-modeles-valent-le-coup": {
+   "dessin": [
+    "claude",
+    {
+     "teinte": "gris",
+     "humeur": "content",
+     "lueur": 0
+    }
+   ],
+   "accroche": "« Sûr à 95 % », dit le modèle qui se trompe"
+  },
+  "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre": {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.6
+    }
+   ],
+   "accroche": "Deux heures de travail, quatre façons de caler"
+  },
+  "justifier-le-choix": {
+   "dessin": [
+    "liste",
+    {
+     "coches": 4
+    }
+   ],
+   "accroche": "Quatre phrases à tenir devant la direction"
+  }
+ },
+ "indices": {
+  "choix-01": "trouver-la-contrainte-qui-lie",
+  "choix-02": "compter-par-tache-reussie",
+  "choix-03": "l-effort-avant-l-architecture",
+  "choix-04": "quand-plusieurs-modeles-valent-le-coup",
+  "choix-05": "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre",
+  "choix-06": "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre",
+  "choix-07": "quand-plusieurs-modeles-valent-le-coup",
+  "choix-08": "justifier-le-choix",
+  "choix-09": "l-effort-avant-l-architecture"
+ },
+ "moqueries": [
+  "Tu as changé l'ampoule. Le bouton était juste là.",
+  "Un échec de plus à reprendre à la main.",
+  "Réponse rendue à effort low. Remonte d'un cran.",
+  "Éliminée. Elle n'a même pas vu la finale.",
+  "Coût par bonne réponse : en hausse.",
+  "Ton p95 vient de prendre un coup.",
+  "Un canard ? Non, toujours pas."
+ ],
+ "bravos": [
+  "Retenue. Les autres options pleurent.",
+  "Du premier coup, zéro reprise humaine.",
+  "Bon réglage, bonne lumière."
+ ]
+}

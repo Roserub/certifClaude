@@ -145,7 +145,7 @@ l -> m "référence faussée"
 
 Il existe une quatrième origine possible, le modèle lui-même : il a appris sur des textes humains et porte leurs associations. Tu ne peux pas la corriger à la source, puisque tu n'entraînes pas Claude. Tu peux la mesurer, la réduire par la consigne, masquer l'attribut qui la déclenche, ou retirer la décision au modèle.
 
-Une étude d'Anthropic illustre la méthode. Les auteurs ont fait générer par un modèle des prompts pour 70 scénarios de décision (prêt, logement et autres), puis ils ont fait varier l'information démographique dans chacun. Sans intervention, Claude 2.0 montrait des écarts dans certains réglages, et **dans les deux sens** : tantôt contre un groupe, tantôt en sa faveur. Un travail soigné sur le prompt les a nettement réduits.
+Une étude d'Anthropic illustre la méthode. Les auteurs ont fait générer par un modèle des prompts pour 70 scénarios de décision (prêt, logement et autres), puis ils ont fait varier l'information démographique dans chacun. Sans intervention, Claude 2.0 montrait des écarts dans certains réglages, et **dans les deux sens** : tantôt contre un groupe, tantôt en sa faveur. Un travail soigné sur le prompt les a nettement réduits. Les auteurs précisent qu'ils n'approuvent pas pour autant l'usage d'un modèle pour automatiser ces décisions à haut risque.
 
 Trois leçons pour toi. Mesure les deux sens. Vérifie l'effet d'une consigne avec la même mesure qu'au départ. Et garde une personne dans les décisions à fort enjeu : les auteurs eux-mêmes ne recommandent pas d'automatiser celles qu'ils ont testées.
 

@@ -26,15 +26,15 @@
       "takeaway": "Une troncature est déterministe. On change la requête, on ne la rejoue pas."
     },
     {
-      "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 2, "stem": "Tu écris la politique de retry d'un service qui appelle Claude. Dans quels cas un retry automatique de la même requête, après une attente, est-il adapté ? Choisis deux réponses.",
+      "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 2, "stem": "Un agent d'analyse tourne pendant des heures et garde tous ses résultats d'outils dans l'historique. Vers la fin, l'API répond tantôt 400 « prompt is too long », tantôt HTTP 200 avec `stop_reason: \"model_context_window_exceeded\"`. Quelles corrections traitent la cause ? Choisis deux réponses.",
       "options": [
-        {"t": "HTTP 529 `overloaded_error`", "ok": true, "why": "La capacité est saturée pour un temps. Attendre puis réessayer peut réussir."},
-        {"t": "HTTP 429 `rate_limit_error` avec un en-tête `retry-after`", "ok": true, "why": "Le quota se recharge. On attend la durée indiquée, puis on réessaie."},
-        {"t": "HTTP 429 dont le code d'erreur signale un plafond de dépense mensuel atteint", "ok": false, "why": "Le statut est celui d'un rate limit, mais un budget mensuel ne se recharge pas en quelques secondes. Il faut relever le plafond ou attendre la reprise de l'accès."},
-        {"t": "HTTP 200 avec `stop_reason: \"refusal\"`", "ok": false, "why": "Un classifieur a décliné ce contenu. On route vers un modèle de fallback ou un humain au lieu d'insister."},
-        {"t": "HTTP 200 avec `stop_reason: \"model_context_window_exceeded\"`", "ok": false, "why": "Le contexte reste trop gros. Il faut le réduire avant de rappeler l'API."}
+        {"t": "Compter les tokens avant chaque appel et réduire l'historique passé un seuil", "ok": true, "why": "On agit avant la limite, donc ni le rejet à l'entrée ni l'arrêt en pleine réponse ne se produisent."},
+        {"t": "Relever `max_tokens` pour laisser à la réponse la place de se terminer proprement", "ok": false, "why": "`max_tokens` est ton plafond de sortie. Ce qui est plein ici, c'est la fenêtre du modèle, et elle ne grandit pas."},
+        {"t": "Effacer les vieux résultats d'outils ou résumer les anciens tours", "ok": true, "why": "Ils remplissent la fenêtre et ne servent plus. Une fois l'entrée réduite, l'agent peut continuer."},
+        {"t": "Renvoyer la même requête après une attente croissante, comme pour une surcharge", "ok": false, "why": "Rien n'est transitoire. La même entrée remplit la même fenêtre à chaque essai. Le backoff convient aux 529 et aux rate limits."},
+        {"t": "Basculer vers un modèle d'un tier supérieur dont la fenêtre a la même taille", "ok": false, "why": "Un modèle plus capable ne gagne pas un token de place. Le fallback répond à une panne ou à un refus, pas à une fenêtre pleine."}
       ],
-      "takeaway": "On réessaie ce qui est transitoire. On corrige, on réduit ou on route le reste."
+      "takeaway": "Arrêt de contexte : réduis l'entrée. Ni l'attente, ni `max_tokens`, ni un autre tier n'agrandissent la fenêtre."
     },
     {
       "id": "messages-03", "obj": ["A2.4"], "type": "single", "level": 2, "stem": "Un chatbot fait des conversations de 25 tours. System et outils pèsent 3 000 tokens, chaque question 150 tokens, chaque réponse environ 900 tokens. La direction demande de réduire la facture d'entrée sans changer de modèle. Où se concentre l'entrée, et quel levier agit dessus ?",

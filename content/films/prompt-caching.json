@@ -10,23 +10,25 @@
  "acteurs": {
   "etagere": [
    "etagere",
-   610,
+   650,
    null,
    {
-    "o": 0
+    "o": 0,
+    "s": 1.15
    }
   ],
   "pile": [
    "pile",
-   330,
+   300,
    300,
    {
-    "n": 5
+    "n": 5,
+    "s": 1.2
    }
   ],
   "table": [
    "tapis",
-   330,
+   300,
    null,
    {
     "l": 220,
@@ -38,27 +40,30 @@
    90,
    null,
    {
-    "humeur": "content"
+    "humeur": "content",
+    "s": 1.35
    }
   ],
   "clo": [
    "claude",
-   470,
+   480,
    null,
    {
     "lueur": 0.2,
-    "x": 470
+    "x": 480,
+    "s": 1.4
    }
   ],
   "prix": [
    "compteur",
-   660,
+   650,
    130,
    {
     "v": 0,
     "unite": " tokens",
     "texte": "relus au prix fort",
-    "o": 0
+    "o": 0,
+    "s": 1.15
    }
   ],
   "horloge": [
@@ -67,13 +72,13 @@
    300,
    {
     "o": 0,
-    "s": 0.8
+    "s": 1
    }
   ],
   "marque": [
    "drapeau",
-   520,
-   262,
+   548,
+   246,
    {
     "o": 0,
     "s": 0.7,

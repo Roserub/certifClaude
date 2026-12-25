@@ -7,6 +7,8 @@ objectives: [D3.1, A3.4]
 sources:
   - title: OpenTelemetry tracing for the Claude API (Claude Docs)
     url: https://platform.claude.com/docs/en/manage-claude/opentelemetry
+  - title: Usage and Cost Analytics API (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api
   - title: Cache diagnostics (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics
   - title: Thinking (Claude Docs)
@@ -86,11 +88,11 @@ OpenTelemetry définit un vocabulaire commun, préfixé `gen_ai.`, pour que ton 
 | `gen_ai.conversation.id` | Relie les appels d'une même conversation |
 | `gen_ai.tool.name`, `gen_ai.tool.call.id` | Outil et appel précis |
 | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokens, cache **inclus** dans l'entrée |
-| `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` | Part de l'entrée lue ou écrite dans le cache, noms des spans d'Anthropic |
+| `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` | Part de l'entrée lue ou écrite dans le cache |
 | `anthropic.message.stop_reason`, `anthropic.message.stop_details.category` | Fin de réponse et catégorie de refus (préfixe propre à Anthropic) |
 | `gen_ai.input.messages`, `gen_ai.output.messages` | Contenu, **opt-in** |
 
-Ces conventions bougent encore, et les noms divergent déjà. Pour les écritures de cache, les spans d'Anthropic disent `cache_write` là où le registre OpenTelemetry a publié `gen_ai.usage.cache_creation.input_tokens`. Un tableau de bord préfabriqué affiche alors zéro écriture sans signaler d'erreur. Fige la version de ton SDK et normalise les noms dans ton collecteur, pour que tes alertes ne dépendent pas d'un renommage.
+Ces conventions bougent encore. Pour les écritures de cache, `gen_ai.usage.cache_write.input_tokens` a remplacé `gen_ai.usage.cache_creation.input_tokens`. Un tableau de bord préfabriqué qui cherche encore l'ancien nom affiche alors zéro écriture sans signaler d'erreur. Fige la version de ton SDK et normalise les noms dans ton collecteur, pour que tes alertes ne dépendent pas d'un renommage.
 
 ## Deux points d'observation
 
@@ -105,7 +107,7 @@ Le SDK voit ton processus. L'API voit ce qui se passe derrière elle. Aucun des 
 | Tes propres outils, lancés par le tool runner | oui | non |
 | Marche sur Bedrock, Vertex AI et Foundry | oui | non |
 
-Le tracing du SDK se met dans le code. Celui de l'API se configure par un administrateur, qui ajoute une **destination** OTLP. Les deux sont en bêta à la date de rédaction. Une même requête produit donc deux spans du même nom, `anthropic.messages.create`.
+Le tracing du SDK se met dans le code. Celui de l'API se configure par un administrateur, qui ajoute une **destination** OTLP. Une même requête produit donc deux spans du même nom, `anthropic.messages.create`.
 
 ```flow
 title: Une requête, deux spans du même nom, reliés par traceparent
@@ -224,12 +226,12 @@ seg "+ 19 000" 19 danger
 La règle tient en trois points :
 
 - **une seule source** par requête, les spans de l'API s'ils existent ;
-- **un seul niveau** de l'arbre : côté SDK, `anthropic.messages.create` ; côté API, les spans `anthropic.model_request`, sans leur parent, qui répète les mêmes tokens ;
+- **un seul niveau** de l'arbre : côté SDK, `anthropic.messages.create` ; côté API, les spans `anthropic.model_request`, `anthropic.compaction` et `anthropic.session.outcome_evaluation`, sans leur parent, qui répète les mêmes tokens ;
 - **déduplication** par trace id et span id, car une destination peut recevoir deux fois le même span.
 
-La compaction échappe à ces compteurs : ses tokens sont dans des attributs `anthropic.usage.compaction.*` ou sur un span à part. Oublie-les et tu sous-estimes les longues conversations.
+La compaction échappe aux compteurs habituels. Côté API, elle a son propre span. Côté SDK, ses tokens sont dans des attributs `anthropic.usage.compaction.*`. Oublie-les et tu sous-estimes les longues conversations.
 
-Pour le coût, repars des quatre compteurs et de la grille de prix : tokens non cachés, écritures, lectures, sortie, chacun à son tarif. Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Les spans sont livrés au mieux et peuvent se perdre : pour la **facturation** ou la recherche d'une clé volée, sers-toi des rapports d'usage de l'Admin API.
+Pour le coût, repars des quatre compteurs et de la grille de prix : tokens non cachés, écritures, lectures, sortie, chacun à son tarif. Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Les spans sont livrés au mieux et peuvent se perdre : pour la **facturation** ou la recherche d'une clé volée, sers-toi de la **Usage and Cost Analytics API**. Elle compte aussi les requêtes sans span, en général en moins de 4 heures, et peut grouper par clé.
 
 ### Métrique ou span
 
@@ -356,6 +358,8 @@ L'Agent SDK lance Claude Code comme sous-processus. C'est ce processus qui expor
 | Événements (logs) | Prompt soumis, requête API, erreur, refus, résultat et décision d'outil | `OTEL_LOGS_EXPORTER` |
 | Traces (bêta) | Spans `claude_code.interaction`, `claude_code.llm_request`, `claude_code.tool` | `OTEL_TRACES_EXPORTER` et `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
 
+Attention au comptage : ici, `input_tokens` **exclut** le cache, à l'inverse des spans de l'API Claude. L'entrée totale vaut `input_tokens` + `cache_read_tokens` + `cache_creation_tokens`.
+
 Les spans d'un sous-agent se rangent sous le span de l'outil qui l'a lancé, donc la délégation se lit en une seule trace. Le span `claude_code.tool` a un enfant `blocked_on_user` : tu peux ainsi séparer l'attente d'une approbation humaine du temps d'exécution réel.
 
 Le contenu s'ajoute par des variables `OTEL_LOG_*`, toutes éteintes au départ. Elles ne sont **pas indépendantes** :
@@ -408,8 +412,8 @@ Quatre pièges d'exploitation :
 | Compter les tokens | Une source par requête, un niveau de l'arbre |
 | Session Managed Agents | Regrouper par `anthropic.session.id`, pas par trace |
 | Entrée dans les spans | Inclut lectures et écritures de cache, pas la compaction |
-| Entrée dans `usage` de l'API | Exclut le cache |
-| Facturation | Rapports d'usage, car les spans sont livrés au mieux |
+| Entrée dans `usage` de l'API et dans la télémétrie de Claude Code | Exclut le cache |
+| Facturation | Usage and Cost Analytics API, car les spans sont livrés au mieux |
 | Cache perdu | `diagnostics` à chaque tour, lu avec `usage` |
 | Ancrage | Id et version des passages, scores, citations |
 | Thinking | Résumé au mieux, jamais le brut ; facturé quand même |

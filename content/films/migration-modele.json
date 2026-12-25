@@ -1,0 +1,1092 @@
+{
+ "titre": "Le déménagement et le script oublié",
+ "decor": "collines",
+ "embleme": [
+  "camion",
+  {}
+ ],
+ "acteurs": {
+  "code": [
+   "code",
+   524,
+   null,
+   {
+    "s": 1.2,
+    "ecran": "zzz"
+   }
+  ],
+  "vieille": [
+   "maison",
+   645,
+   null,
+   {
+    "s": 2.2,
+    "teinte": "ochre"
+   }
+  ],
+  "neuve": [
+   "maison",
+   -260,
+   null,
+   {
+    "s": 2.45,
+    "teinte": "sky"
+   }
+  ],
+  "avis": [
+   "panneau",
+   390,
+   -60,
+   {
+    "texte": "RETRAIT",
+    "teinte": "red",
+    "s": 1.25,
+    "o": 0
+   }
+  ],
+  "jours": [
+   "compteur",
+   410,
+   178,
+   {
+    "v": 60,
+    "unite": " jours",
+    "texte": "avant le retrait",
+    "s": 1.35,
+    "o": 0
+   }
+  ],
+  "lampe": [
+   "lampadaire",
+   370,
+   null,
+   {
+    "v": 1,
+    "s": 1.75,
+    "o": 0
+   }
+  ],
+  "pile": [
+   "pile",
+   510,
+   null,
+   {
+    "n": 4,
+    "s": 1.35,
+    "o": 0
+   }
+  ],
+  "meuble": [
+   "etagere",
+   700,
+   null,
+   {
+    "v": 0.6,
+    "s": 1.15,
+    "o": 0
+   }
+  ],
+  "clo": [
+   "claude",
+   170,
+   null,
+   {
+    "s": 1.45,
+    "humeur": "content",
+    "lueur": 0.6
+   }
+  ],
+  "code400": [
+   "etiquette",
+   175,
+   118,
+   {
+    "texte": "erreur 400",
+    "teinte": "red",
+    "s": 1.5,
+    "o": 0
+   }
+  ],
+  "liste": [
+   "liste",
+   400,
+   196,
+   {
+    "coches": 0,
+    "s": 1.35,
+    "o": 0
+   }
+  ],
+  "cle1": [
+   "cle",
+   160,
+   130,
+   {
+    "s": 1.5,
+    "o": 0,
+    "teinte": "sky"
+   }
+  ],
+  "cle2": [
+   "cle",
+   645,
+   158,
+   {
+    "s": 1.5,
+    "o": 0,
+    "teinte": "ochre"
+   }
+  ]
+ },
+ "temps": [
+  {
+   "t": "Un modèle a une <b>date de retrait</b>. Anthropic prévient au moins 60 jours avant. Ensuite, les requêtes échouent : il faut déménager.",
+   "jeu": [
+    [
+     "avis",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 20
+     }
+    ],
+    [
+     "avis",
+     {
+      "y": 390
+     },
+     {
+      "a": 500,
+      "d": 700,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1150,
+      "d": 0
+     }
+    ],
+    [
+     "clo",
+     {
+      "y": 390
+     },
+     {
+      "a": 1150,
+      "d": 450,
+      "arc": 50
+     }
+    ],
+    [
+     "jours",
+     {
+      "o": 1
+     },
+     {
+      "a": 1800,
+      "d": 300
+     }
+    ],
+    [
+     "jours",
+     {
+      "v": 40
+     },
+     {
+      "a": 2300,
+      "d": 1600,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "dit": "Déjà ? Mes cartons !"
+     },
+     {
+      "a": 2400,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Nouvelle maison, vieux meuble : il <b>ne passe pas la porte</b>. Un ancien réglage refusé donne une <b>erreur 400</b>. Pénible, mais visible.",
+   "jeu": [
+    [
+     "vieille",
+     {
+      "x": 1080
+     },
+     {
+      "d": 900
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 960
+     },
+     {
+      "d": 900
+     }
+    ],
+    [
+     "avis",
+     {
+      "x": 890
+     },
+     {
+      "d": 900
+     }
+    ],
+    [
+     "avis",
+     {
+      "o": 0
+     },
+     {
+      "a": 900,
+      "d": 50
+     }
+    ],
+    [
+     "jours",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "neuve",
+     {
+      "x": 175
+     },
+     {
+      "d": 900
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 690,
+      "humeur": "ok"
+     },
+     {
+      "d": 900
+     }
+    ],
+    [
+     "meuble",
+     {
+      "o": 1,
+      "x": 520
+     },
+     {
+      "a": 400,
+      "d": 600
+     }
+    ],
+    [
+     "meuble",
+     {
+      "x": 372,
+      "r": -6
+     },
+     {
+      "a": 1200,
+      "d": 600
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 532,
+      "r": -10
+     },
+     {
+      "a": 1200,
+      "d": 600
+     }
+    ],
+    [
+     "code400",
+     {
+      "o": 1
+     },
+     {
+      "a": 1800,
+      "d": 80
+     }
+    ],
+    [
+     "code400",
+     {
+      "s": 1.85
+     },
+     {
+      "a": 1800,
+      "d": 160
+     }
+    ],
+    [
+     "code400",
+     {
+      "s": 1.5
+     },
+     {
+      "a": 1960,
+      "d": 200
+     }
+    ],
+    [
+     "meuble",
+     {
+      "x": 455,
+      "r": 5
+     },
+     {
+      "a": 1850,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 618,
+      "r": 9
+     },
+     {
+      "a": 1850,
+      "d": 350,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1850,
+      "d": 0
+     }
+    ],
+    [
+     "meuble",
+     {
+      "x": 372,
+      "r": -6
+     },
+     {
+      "a": 2700,
+      "d": 350
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 532,
+      "r": -10
+     },
+     {
+      "a": 2700,
+      "d": 350
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "dit": "Mais pousse-toi !"
+     },
+     {
+      "a": 2600,
+      "d": 0
+     }
+    ],
+    [
+     "meuble",
+     {
+      "x": 392,
+      "r": 3
+     },
+     {
+      "a": 3080,
+      "d": 250,
+      "e": "net"
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 556,
+      "r": 6
+     },
+     {
+      "a": 3080,
+      "d": 250,
+      "e": "net"
+     }
+    ],
+    [
+     "meuble",
+     {
+      "x": 384,
+      "r": 0
+     },
+     {
+      "a": 3440,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 548,
+      "r": 0
+     },
+     {
+      "a": 3440,
+      "d": 200
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le pire entre <b>sans bruit</b>. L'effort par défaut peut baisser, le même texte compte plus de tokens, et tout répond « code 200 ».",
+   "jeu": [
+    [
+     "meuble",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "code400",
+     {
+      "o": 0
+     },
+     {
+      "d": 150
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 670,
+      "humeur": "content"
+     },
+     {
+      "d": 600
+     }
+    ],
+    [
+     "lampe",
+     {
+      "o": 1
+     },
+     {
+      "a": 300,
+      "d": 300
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 1
+     },
+     {
+      "a": 500,
+      "d": 300
+     }
+    ],
+    [
+     "code400",
+     {
+      "texte": "code 200",
+      "teinte": "green"
+     },
+     {
+      "a": 200,
+      "d": 0
+     }
+    ],
+    [
+     "code400",
+     {
+      "o": 1
+     },
+     {
+      "a": 900,
+      "d": 200
+     }
+    ],
+    [
+     "lampe",
+     {
+      "v": 0.05
+     },
+     {
+      "a": 1500,
+      "d": 1600
+     }
+    ],
+    [
+     "pile",
+     {
+      "n": 11
+     },
+     {
+      "a": 1500,
+      "d": 1600
+     }
+    ],
+    [
+     "clo",
+     {
+      "lueur": 0.1
+     },
+     {
+      "a": 1500,
+      "d": 1600
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "inquiet",
+      "dit": "Il fait sombre, non ?"
+     },
+     {
+      "a": 2900,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "On visite avant de rendre les clés : mêmes <b>evals</b>, prompts inchangés. Puis seules les <b>nouvelles conversations</b> s'installent là-bas.",
+   "jeu": [
+    [
+     "lampe",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "pile",
+     {
+      "o": 0
+     },
+     {
+      "d": 250
+     }
+    ],
+    [
+     "code400",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "neuve",
+     {
+      "x": 160
+     },
+     {
+      "a": 100,
+      "d": 500
+     }
+    ],
+    [
+     "vieille",
+     {
+      "x": 645
+     },
+     {
+      "a": 100,
+      "d": 800
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 524
+     },
+     {
+      "a": 100,
+      "d": 800
+     }
+    ],
+    [
+     "clo",
+     {
+      "x": 380,
+      "lueur": 0.5
+     },
+     {
+      "a": 100,
+      "d": 700
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "ok"
+     },
+     {
+      "a": 100,
+      "d": 0
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 1,
+      "x": 380
+     },
+     {
+      "a": 700,
+      "d": 300
+     }
+    ],
+    [
+     "liste",
+     {
+      "coches": 4
+     },
+     {
+      "a": 1000,
+      "d": 1200,
+      "e": "lineaire"
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "content",
+      "chapeau": "facteur"
+     },
+     {
+      "a": 2350,
+      "d": 0
+     }
+    ],
+    [
+     "liste",
+     {
+      "o": 0
+     },
+     {
+      "a": 2350,
+      "d": 150
+     }
+    ],
+    [
+     "cle2",
+     {
+      "o": 1
+     },
+     {
+      "a": 2500,
+      "d": 200
+     }
+    ],
+    [
+     "cle1",
+     {
+      "o": 1
+     },
+     {
+      "a": 2700,
+      "d": 200
+     }
+    ],
+    {
+     "de": "clo",
+     "vers": [
+      670,
+      340
+     ],
+     "objet": "enveloppe",
+     "teinte": "ochre",
+     "n": 2,
+     "a": 2600,
+     "d": 900,
+     "pas": 700,
+     "arc": 90,
+     "s": 1.1
+    },
+    {
+     "de": "clo",
+     "vers": [
+      205,
+      340
+     ],
+     "objet": "enveloppe",
+     "teinte": "sky",
+     "n": 4,
+     "a": 2800,
+     "d": 900,
+     "pas": 350,
+     "arc": 90,
+     "s": 1.1
+    },
+    [
+     "clo",
+     {
+      "dit": "Je garde les deux clés."
+     },
+     {
+      "a": 4000,
+      "d": 0
+     }
+    ]
+   ]
+  },
+  {
+   "t": "Le jour du retrait, l'ancienne adresse ne répond plus : <b>404</b>. Le script oublié n'était pas dans l'<b>inventaire</b>.",
+   "jeu": [
+    [
+     "cle1",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "cle2",
+     {
+      "o": 0
+     },
+     {
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "chapeau": "",
+      "humeur": "ok"
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "jours",
+     {
+      "v": 1,
+      "unite": " jour",
+      "x": 400,
+      "y": 170
+     },
+     {
+      "d": 0
+     }
+    ],
+    [
+     "jours",
+     {
+      "o": 1
+     },
+     {
+      "a": 100,
+      "d": 200
+     }
+    ],
+    [
+     "jours",
+     {
+      "v": 0
+     },
+     {
+      "a": 800,
+      "d": 150
+     }
+    ],
+    [
+     "vieille",
+     {
+      "r": -4
+     },
+     {
+      "a": 1000,
+      "d": 120
+     }
+    ],
+    [
+     "vieille",
+     {
+      "r": 4
+     },
+     {
+      "a": 1120,
+      "d": 120
+     }
+    ],
+    [
+     "vieille",
+     {
+      "r": -4
+     },
+     {
+      "a": 1240,
+      "d": 120
+     }
+    ],
+    [
+     "vieille",
+     {
+      "r": 3
+     },
+     {
+      "a": 1360,
+      "d": 120
+     }
+    ],
+    [
+     "vieille",
+     {
+      "y": -60,
+      "x": 700,
+      "r": 16
+     },
+     {
+      "a": 1480,
+      "d": 1200
+     }
+    ],
+    [
+     "vieille",
+     {
+      "o": 0
+     },
+     {
+      "a": 2700,
+      "d": 0
+     }
+    ],
+    [
+     "jours",
+     {
+      "o": 0
+     },
+     {
+      "a": 1800,
+      "d": 200
+     }
+    ],
+    [
+     "clo",
+     {
+      "humeur": "surpris"
+     },
+     {
+      "a": 1600,
+      "d": 0
+     }
+    ],
+    [
+     "code",
+     {
+      "x": 625,
+      "s": 1.65
+     },
+     {
+      "a": 2400,
+      "d": 500
+     }
+    ],
+    [
+     "code",
+     {
+      "ecran": "404"
+     },
+     {
+      "a": 2900,
+      "d": 0
+     }
+    ],
+    [
+     "cam",
+     {
+      "x": 500,
+      "y": 258,
+      "z": 1.33
+     },
+     {
+      "a": 2400,
+      "d": 600
+     }
+    ],
+    [
+     "code",
+     {
+      "dit": "Y a quelqu'un ?"
+     },
+     {
+      "a": 3100,
+      "d": 0
+     }
+    ]
+   ]
+  }
+ ],
+ "minute": [
+  {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.4
+    }
+   ],
+   "devant": "Combien de jours, au moins, pour faire les cartons ?"
+  },
+  {
+   "dessin": [
+    "nuage",
+    {}
+   ],
+   "devant": "Le même préavis sur toutes les plateformes ?"
+  },
+  {
+   "dessin": [
+    "lampadaire",
+    {
+     "v": 0.1
+    }
+   ],
+   "devant": "Pire qu'une erreur 400 : quoi ?"
+  },
+  {
+   "dessin": [
+    "boussole",
+    {
+     "v": 0.1
+    }
+   ],
+   "devant": "Le modèle s'en va. Quelles sont tes quatre options ?"
+  },
+  {
+   "dessin": [
+    "balance",
+    {
+     "v": 0
+    }
+   ],
+   "devant": "Quel duo ne change jamais en même temps ?"
+  }
+ ],
+ "portes": {
+  "le-cycle-de-vie-d-un-modele": {
+   "dessin": [
+    "sablier",
+    {
+     "v": 0.6
+    }
+   ],
+   "accroche": "Ton modèle a une date de fin. Tu la connais ?"
+  },
+  "faire-l-inventaire": {
+   "dessin": [
+    "code",
+    {
+     "ecran": "404"
+    }
+   ],
+   "accroche": "Quelque part, un script que tout le monde a oublié"
+  },
+  "ce-qui-casse-et-ce-qui-change-sans-bruit": {
+   "dessin": [
+    "lampadaire",
+    {
+     "v": 0.1
+    }
+   ],
+   "accroche": "L'erreur 400, c'est la bonne nouvelle"
+  },
+  "preparer-la-bascule": {
+   "dessin": [
+    "camion",
+    {}
+   ],
+   "accroche": "Tour 40 : raisonnement perdu, et code 200"
+  },
+  "figer-retoucher-refaire-la-baseline-ou-reporter": {
+   "dessin": [
+    "boussole",
+    {
+     "v": 0.1
+    }
+   ],
+   "accroche": "Rester, retoucher, recompter ou reporter ?"
+  },
+  "quand-le-juge-change-aussi": {
+   "dessin": [
+    "claude",
+    {
+     "chapeau": "juge"
+    }
+   ],
+   "accroche": "88 devient 83, et pourtant le modèle a progressé"
+  },
+  "d-une-plateforme-a-l-autre": {
+   "dessin": [
+    "maison",
+    {
+     "teinte": "sky"
+    }
+   ],
+   "accroche": "Changer de modèle et d'adresse le même jour ?"
+  }
+ },
+ "moqueries": [
+  "Erreur 400 : cette réponse ne passe pas la porte.",
+  "404. La bonne réponse a déménagé.",
+  "Le vieux meuble, encore. Il ne passe toujours pas.",
+  "Réponse dépréciée. Remplaçant recommandé : une autre.",
+  "Rollback conseillé, tant qu'il existe encore.",
+  "Régression détectée. Cette fois, le juge n'a pas bougé."
+ ],
+ "bravos": [
+  "Emménagé, et rien de cassé.",
+  "Baseline refaite, et elle monte.",
+  "Même le script oublié a suivi."
+ ],
+ "indices": {
+  "migr-01": "figer-retoucher-refaire-la-baseline-ou-reporter",
+  "migr-02": "ce-qui-casse-et-ce-qui-change-sans-bruit",
+  "migr-03": "quand-le-juge-change-aussi",
+  "migr-04": "preparer-la-bascule",
+  "migr-05": "preparer-la-bascule",
+  "migr-06": "figer-retoucher-refaire-la-baseline-ou-reporter",
+  "migr-07": "le-cycle-de-vie-d-un-modele",
+  "migr-08": "preparer-la-bascule",
+  "migr-09": "preparer-la-bascule",
+  "migr-10": "le-cycle-de-vie-d-un-modele"
+ }
+}
