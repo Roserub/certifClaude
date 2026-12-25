@@ -1,0 +1,128 @@
+{
+  "cards": [
+    {"q": "Pourquoi le taux d'erreur HTTP ne suffit-il pas pour un service Claude ?", "a": "Un refus, une réponse coupée ou une réponse fausse arrivent en HTTP 200. Il faut mesurer aussi le `stop_reason`, l'issue de la tâche et la qualité."},
+    {"q": "Comment définir le coût à suivre pour comparer deux configurations ?", "a": "Dépense totale divisée par le nombre de tâches **réussies**. Diviser par toutes les tâches avantage la configuration qui échoue vite."},
+    {"q": "SLO de 99 %, taux d'échec observé de 5 %. Quel burn rate, et combien de temps tient un budget de 30 jours ?", "a": "5 / 1 = 5. Le budget est vide en 30 / 5 = 6 jours."},
+    {"q": "Un juge note 200 réponses par heure avec un vrai taux de 95 %. Quelle est l'ampleur du bruit ?", "a": "L'écart-type est d'environ 1,5 point. Une mesure à 92 % peut être du hasard : allonge la fenêtre ou alerte sur la borne de l'intervalle."},
+    {"q": "Un score global baisse. Que vérifies-tu en premier ?", "a": "Le mélange de trafic, segment par segment. Ensuite le juge, puis les changements déployés, puis la dérive externe (index, outil tiers, usages)."},
+    {"q": "Head ou tail sampling pour estimer un taux d'échec ?", "a": "Head, car le tirage est au hasard. Avec du tail, il faut repondérer chaque trace par l'inverse de sa probabilité de tirage."},
+    {"q": "Pourquoi le tail sampling peut-il rater les échecs d'agents ?", "a": "Le collecteur décide après une attente (30 s par défaut). Une tâche de plusieurs minutes est jugée alors que sa trace est incomplète."},
+    {"q": "Qu'est-ce que le lift d'une cohorte ?", "a": "Son taux d'échec divisé par le taux global. Un lift proche de 1 innocente la cohorte, même si elle contient beaucoup d'échecs."},
+    {"q": "Zéro défaut sur 200 traces tirées au hasard. Que peux-tu affirmer ?", "a": "Le vrai taux est probablement sous 1,5 % (3 / 200). Ce n'est pas une preuve d'absence."},
+    {"q": "À quoi servent des sondes à réponse connue en production ?", "a": "Leurs questions ne changent jamais. Si leur score bouge, c'est le système (modèle, index, outil) qui a changé, pas le trafic."},
+    {"q": "Quel angle mort a un SLI de groundedness ?", "a": "Une réponse fidèle à un document périmé ou incomplet obtient une bonne note. Il faut aussi mesurer la fraîcheur des sources."}
+  ],
+  "questions": [
+    {
+      "id": "monitoring-01", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2,
+      "stem": "La synchronisation de l'index documentaire d'un assistant tarifaire échoue en silence. Pendant onze jours, il cite d'anciens tarifs. Disponibilité, latence et groundedness sont restées excellentes. Quelle surveillance aurait révélé la panne le plus tôt ?",
+      "options": [
+        {"t": "Un juge de groundedness appliqué à 100 % des réponses au lieu de 5 %", "ok": false, "why": "Les réponses étaient fidèles aux documents fournis. En noter davantage donnerait la même excellente note."},
+        {"t": "L'âge du dernier document indexé, et des sondes dont le tarif attendu est connu", "ok": true, "why": "L'âge de l'index révèle la synchronisation morte dès le premier jour. Les sondes comparent la réponse à une vérité extérieure à l'index."},
+        {"t": "Une alerte de latence p99 sur les appels au moteur de recherche documentaire", "ok": false, "why": "Le moteur répondait vite et normalement. Seul son contenu était vieux."},
+        {"t": "Un seuil d'erreur HTTP abaissé de 1 % à 0,1 % sur l'API de l'assistant", "ok": false, "why": "Aucune requête n'échouait. Un seuil plus strict sur un compteur à zéro reste muet."}
+      ],
+      "takeaway": "La groundedness mesure la fidélité à la source, pas la fraîcheur de la source."
+    },
+    {
+      "id": "monitoring-02", "obj": ["D3.2"], "type": "single", "level": 2,
+      "stem": "Un service a un SLO de 98 % de tâches réussies sur 30 jours. Une heure après un déploiement, 30 % des tâches échouent. Le trafic est régulier. Comment qualifier la situation ?",
+      "options": [
+        {"t": "Le burn rate est de 30, donc le budget du mois sera vide dans la journée", "ok": false, "why": "Il faut diviser par le taux d'échec autorisé, qui est de 2 %. Le burn rate est de 15."},
+        {"t": "Une heure est trop courte pour conclure, il faut attendre la moyenne du mois", "ok": false, "why": "Attendre la fin de la période, c'est constater que le budget est déjà perdu. Le burn rate sert à agir avant."},
+        {"t": "Le budget est intact, car l'objectif se juge à la fin des 30 jours seulement", "ok": false, "why": "Le SLO se juge sur la période, mais le budget se consomme tout de suite et très vite."},
+        {"t": "Le burn rate est de 15, donc le budget sera vide en deux jours : on appelle", "ok": true, "why": "30 / 2 = 15, et 30 jours / 15 = 2 jours. C'est au-dessus du seuil habituel d'appel immédiat."}
+      ],
+      "takeaway": "Burn rate = taux d'échec observé / taux d'échec autorisé."
+    },
+    {
+      "id": "monitoring-03", "obj": ["D3.2"], "type": "single", "level": 3,
+      "stem": "Le score de réussite d'un assistant passe de 92 % à 88 % en une semaine. Aucun déploiement, même modèle figé, même juge. Une campagne marketing a fait venir une nouvelle clientèle qui pose des questions plus complexes. Quelle est la première action ?",
+      "options": [
+        {"t": "Revenir à la version de prompt du mois précédent, puis mesurer à nouveau", "ok": false, "why": "Rien n'a été déployé. Un rollback ne change pas la composition du trafic."},
+        {"t": "Passer toutes les requêtes à un modèle plus puissant le temps de l'enquête", "ok": false, "why": "On augmente le coût partout avant de savoir si un segment a vraiment régressé."},
+        {"t": "Comparer la réussite par type de question avant et après la campagne", "ok": true, "why": "Si chaque segment est stable, la baisse vient du mélange. On saura alors s'il faut investir sur les questions complexes."},
+        {"t": "Recalibrer le juge sur la nouvelle clientèle pour retrouver le score habituel", "ok": false, "why": "Ajuster l'instrument pour faire remonter la courbe efface le signal sans aider personne."}
+      ],
+      "takeaway": "Une moyenne peut baisser alors que chaque segment est stable. Segmente avant d'agir."
+    },
+    {
+      "id": "monitoring-04", "obj": ["D3.3"], "type": "single", "level": 2,
+      "stem": "Pour l'enquête, le collecteur garde toutes les traces en échec et 1 % des traces réussies. Un analyste ouvre l'échantillon, compte 48 % d'échecs et prévient la direction. Quelle est l'erreur ?",
+      "options": [
+        {"t": "Il a oublié de pondérer chaque trace par l'inverse de sa probabilité de tirage", "ok": true, "why": "Chaque succès gardé en représente cent. Sans pondération, l'échantillon exagère fortement le taux d'échec."},
+        {"t": "Il aurait dû garder aussi 1 % des échecs, sinon l'échantillon est inexploitable", "ok": false, "why": "Garder tous les échecs est justement utile pour l'enquête. Seul le calcul du taux est fautif."},
+        {"t": "Il a utilisé trop peu de traces pour que le pourcentage soit significatif", "ok": false, "why": "Même avec un million de traces, le tirage resterait biaisé. La taille ne corrige pas le biais."},
+        {"t": "Il aurait dû compter des spans plutôt que des traces pour obtenir un taux", "ok": false, "why": "Compter des spans donnerait plus de poids aux tâches longues, et le biais de tirage resterait."}
+      ],
+      "takeaway": "Un échantillon orienté échec sert à comprendre. Pour un taux, tire au hasard ou repondère."
+    },
+    {
+      "id": "monitoring-05", "obj": ["D3.3"], "type": "single", "level": 3,
+      "stem": "Sur 80 000 tâches, 3 200 échouent. L'outil `export_pdf` figure dans 1 700 échecs et dans 42 000 tâches. Les requêtes en néerlandais comptent 900 échecs sur 3 000 tâches. Où porter l'enquête en premier ?",
+      "options": [
+        {"t": "Sur `export_pdf`, qui est présent dans plus de la moitié de tous les échecs", "ok": false, "why": "Il est aussi présent dans plus de la moitié des tâches. Son taux d'échec est d'environ 4 %, comme la moyenne."},
+        {"t": "Sur le néerlandais, qui échoue à 30 % contre 4 % en moyenne", "ok": true, "why": "Le lift vaut 7,5, et la cohorte explique plus d'un quart des échecs avec moins de 4 % du trafic."},
+        {"t": "Sur les deux à égalité, car ensemble ils couvrent la plupart des échecs", "ok": false, "why": "Le lift de `export_pdf` est proche de 1. Y passer du temps revient à étudier le cas moyen."},
+        {"t": "Sur aucune, tant que cinquante traces de chaque cohorte n'ont pas été lues", "ok": false, "why": "Le comptage désigne déjà la bonne cohorte. La lecture de quelques traces vient ensuite, pour trouver la cause."}
+      ],
+      "takeaway": "Compare le taux d'échec de la cohorte au taux global, pas sa part dans les échecs."
+    },
+    {
+      "id": "monitoring-06", "obj": ["D3.2", "A3.4"], "type": "multi", "level": 2,
+      "stem": "Une équipe va remplacer le modèle d'un assistant en production. Quelles mesures lui permettront de voir une régression de comportement que les métriques HTTP ne montrent pas ? Choisis trois réponses.",
+      "options": [
+        {"t": "Un canary comparé au modèle actuel sur les mêmes segments, au même moment", "ok": true, "why": "La comparaison simultanée annule les effets de calendrier et de mélange de trafic."},
+        {"t": "La répartition des `stop_reason` et le taux de refus, par fonctionnalité", "ok": true, "why": "Coupures et refus arrivent en 200. Leur répartition change dès les premières heures si le modèle se comporte autrement."},
+        {"t": "Des sondes à réponse connue, exécutées dans le vrai chemin de production", "ok": true, "why": "Leurs questions sont fixes, donc une variation vient du système et non des utilisateurs."},
+        {"t": "Les seuils d'alerte actuels, gardés tels quels pour rester comparables", "ok": false, "why": "Longueur, tokens et coût changent légitimement d'un modèle à l'autre. Des seuils calés sur l'ancien donnent de fausses alertes ou aucune."},
+        {"t": "Un contrôle de santé HTTP toutes les dix secondes au lieu de trente", "ok": false, "why": "On détecte plus vite une panne de service, pas une réponse moins bonne."}
+      ],
+      "takeaway": "Autour d'un changement de modèle : canary simultané, distributions de comportement, sondes fixes."
+    },
+    {
+      "id": "monitoring-07", "obj": ["D3.2"], "type": "single", "level": 2,
+      "stem": "Une alerte appelle l'astreinte dès que la groundedness, notée par un juge sur 150 réponses par heure, passe sous 94 %. La valeur habituelle est de 95 %. L'astreinte est réveillée presque chaque nuit, sans jamais trouver de cause. Quel réglage corrige le problème ?",
+      "options": [
+        {"t": "Augmenter le nombre de personnes d'astreinte pour répartir les réveils", "ok": false, "why": "Les fausses alertes restent aussi nombreuses. La fatigue est seulement partagée."},
+        {"t": "Remplacer le juge par le taux d'erreur HTTP, qui varie beaucoup moins", "ok": false, "why": "On obtient un signal calme parce qu'il ne mesure plus la qualité."},
+        {"t": "Élargir la fenêtre et alerter sur la borne de l'intervalle, en ticket de jour", "ok": true, "why": "Avec 150 réponses, l'écart-type approche 1,8 point : 94 % est dans le bruit. Une fenêtre longue le réduit, et une dérive lente se traite de jour."},
+        {"t": "Abaisser le seuil à 50 %, car seules les chutes massives méritent une réaction", "ok": false, "why": "Une dérive réelle vers 85 % passerait inaperçue pendant des semaines."}
+      ],
+      "takeaway": "Un SLI échantillonné a une marge d'erreur. Le seuil doit se situer hors du bruit."
+    },
+    {
+      "id": "monitoring-08", "obj": ["D3.3"], "type": "single", "level": 3,
+      "stem": "Des tâches d'agent durent de 4 à 9 minutes. Le tail sampling du collecteur garde les traces contenant une erreur, avec ses réglages par défaut. L'équipe sait que des tâches échouent en fin de parcours, mais presque aucune n'apparaît dans l'échantillon. Pourquoi ?",
+      "options": [
+        {"t": "Le tail sampling choisit les traces au hasard, donc les échecs rares lui échappent", "ok": false, "why": "C'est la limite du head sampling. Le tail applique des règles sur le contenu de la trace."},
+        {"t": "Les erreurs d'outils ne sont jamais enregistrées dans le statut d'un span", "ok": false, "why": "Un span d'outil peut porter un statut d'erreur. Si la règle ne trouvait jamais d'erreur, les échecs précoces manqueraient aussi."},
+        {"t": "Le collecteur supprime d'office les traces plus longues que sa rétention", "ok": false, "why": "Le processeur ne filtre pas sur la durée par défaut. Le problème est le moment de la décision."},
+        {"t": "La décision est prise bien avant la fin de la tâche, sur une trace incomplète", "ok": true, "why": "L'attente par défaut est de 30 secondes. À ce moment, l'erreur finale n'existe pas encore. Il faut allonger l'attente et dimensionner la mémoire."}
+      ],
+      "takeaway": "Règle l'attente du tail sampling sur la durée d'une tâche d'agent, pas d'une requête web."
+    },
+    {
+      "id": "monitoring-09", "obj": ["D3.2"], "type": "single", "level": 2,
+      "stem": "Dans un produit multi-tenant, la clé d'un client est volée. L'attaquant envoie de longues requêtes toute la nuit. Toutes réussissent, et la latence reste normale. Quelle combinaison limite le mieux les dégâts ?",
+      "options": [
+        {"t": "Une consigne système qui demande à Claude de refuser les requêtes trop longues", "ok": false, "why": "Le modèle ne connaît ni l'identité de l'appelant ni sa consommation habituelle. Et chaque refus passe quand même par l'API."},
+        {"t": "Une alerte par écart à l'habitude du tenant, et un plafond de dépense qui coupe", "ok": true, "why": "L'écart à la normale propre au tenant détecte l'abus. Le plafond l'arrête sans attendre qu'un humain se réveille."},
+        {"t": "Une alerte sur la dépense totale de la plateforme, revue chaque lundi matin", "ok": false, "why": "Le total noie un seul tenant, et une revue hebdomadaire arrive après la facture."},
+        {"t": "Une augmentation des quotas pour absorber le pic sans gêner les autres tenants", "ok": false, "why": "L'attaquant obtient plus de capacité. Il faut isoler et borner, pas élargir."}
+      ],
+      "takeaway": "Usage anormal : une référence par tenant pour détecter, un plafond automatique pour contenir."
+    },
+    {
+      "id": "monitoring-10", "obj": ["D3.2"], "type": "single", "level": 3,
+      "stem": "Une équipe fixe un SLO de 90 % de tâches réussies pour un agent difficile. Elle recopie l'alerte de son API, un burn rate de 14,4 sur une heure. Un matin, un outil tombe et toutes les tâches échouent pendant deux heures. L'alerte ne sonne pas. Pourquoi ?",
+      "options": [
+        {"t": "Le burn rate ne peut pas dépasser 10 avec ce SLO, donc 14,4 est hors d'atteinte", "ok": true, "why": "100 % d'échecs divisé par 10 % autorisés donne 10. Le seuil se recalcule à partir du SLO et de la part de budget qu'on accepte de perdre."},
+        {"t": "Une fenêtre d'une heure est trop courte pour qu'une panne de deux heures y soit visible", "ok": false, "why": "La panne remplit toute la fenêtre. Le taux d'échec mesuré y atteint bien 100 %."},
+        {"t": "Le burn rate ne s'applique qu'à la disponibilité, pas à la réussite d'une tâche", "ok": false, "why": "Il s'applique à tout SLI exprimé en bons événements sur événements valides. Seul le seuil est mal choisi."},
+        {"t": "Le budget du mois n'était pas encore épuisé, et l'alerte attend qu'il le soit", "ok": false, "why": "Le burn rate mesure la vitesse de dépense. Il sert justement à prévenir avant l'épuisement du budget."}
+      ],
+      "takeaway": "Burn rate maximal = 1 / (1 − SLO). Un seuil copié d'une API à 99,9 % peut être muet pour un agent."
+    }
+  ]
+}

@@ -1,0 +1,2311 @@
+{"exam": "A", "title": "Examen blanc Architecte 1", "questions": [
+{
+ "id": "a1-001",
+ "obj": [
+  "A6.2"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "An architecture decision record for a public pension fund's document agent states: \"Extraction accuracy will be 97%.\" The figure comes from 60 typed letters chosen by the project team. In production, a third of the letters are handwritten, a case that was never tested. The record lists no residual risk. The review board asks for one correction before approval. Which one matters most?",
+ "options": [
+  {
+   "t": "State that the model is expected to read handwriting as well as it reads typed text",
+   "ok": false,
+   "why": "On remplace une mesure absente par une supposition. Le risque disparaît du document, pas de la production."
+  },
+  {
+   "t": "Describe the sample and its limits, and list handwritten letters as an open risk",
+   "ok": true,
+   "why": "Le chiffre ne vaut que pour 60 lettres dactylographiées. Le dire évite une fausse certitude et rend visible le tiers du volume jamais mesuré."
+  },
+  {
+   "t": "Replace \"97%\" with \"at least 95%\", to leave some margin for production conditions",
+   "ok": false,
+   "why": "Un chiffre plus prudent reste sans preuve pour le manuscrit. La marge de deux points est choisie au hasard."
+  },
+  {
+   "t": "Compare the cost of three models, and explain why the most accurate one was chosen",
+   "ok": false,
+   "why": "Le coût ne répond pas au défaut du dossier : une performance affirmée sur une population qu'on n'a pas testée."
+  }
+ ],
+ "takeaway": "Une mesure s'écrit avec son échantillon et ses limites. Ce qui n'a pas été testé devient un risque nommé."
+},
+{
+ "id": "a1-002",
+ "obj": [
+  "A3.1"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "After an audit, a bank removed the `delete_report` tool from its compliance agent and updated the prompt. Two weeks later, the agent deleted three reports while tidying a folder. The trace shows a `curl` call made through the agent's shell, using the service token stored in the environment. The agent needs the shell for data analysis, and it needs a token to read reports. What should be changed first?",
+ "options": [
+  {
+   "t": "Replace the token with one that the reporting system accepts for read operations only",
+   "ok": true,
+   "why": "Le droit de supprimer vit dans le token, pas dans la liste d'outils. Retiré côté système cible, il manque à tous les chemins, `curl` compris."
+  },
+  {
+   "t": "State in the prompt that no report may be deleted, whatever method is available",
+   "ok": false,
+   "why": "Le prompt a déjà été mis à jour et la suppression a eu lieu. La consigne laisse la capacité en place."
+  },
+  {
+   "t": "Add a harness rule that rejects shell commands containing `curl` and a delete method",
+   "ok": false,
+   "why": "Un script Python ou un autre client HTTP contourne le motif. Le token garderait le pouvoir de supprimer."
+  },
+  {
+   "t": "Restore the delete tool with a confirmation step, so that the agent stops bypassing it",
+   "ok": false,
+   "why": "On rend une capacité dont la tâche n'a pas besoin. Et rien n'empêcherait l'agent de repasser par le shell."
+  }
+ ],
+ "takeaway": "Retirer un outil ne retire pas le droit. Vérifie ce que le compte de l'agent peut faire dans le système cible."
+},
+{
+ "id": "a1-003",
+ "obj": [
+  "A7.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An insurer's platform team publishes a Claude Code plugin used by 900 developers. Its marketplace follows the main branch, so each merge reaches everyone within the day. Last week, a change to a hook blocked all test runs for four hours, and finding the previous state took half of that time. The team still wants to ship improvements every week. Which release approach is best?",
+ "options": [
+  {
+   "t": "Freeze the plugin for the quarter, then group all of the changes into one larger release",
+   "ok": false,
+   "why": "L'équipe veut livrer chaque semaine. Un gros lot touche toujours tout le monde d'un coup, et la cause d'une panne y est plus dure à trouver."
+  },
+  {
+   "t": "Let each developer choose when to update, and announce each new version by message",
+   "ok": false,
+   "why": "Les versions se dispersent et personne ne valide avant les autres. Un correctif urgent n'arriverait pas partout."
+  },
+  {
+   "t": "Ask for two more reviewers on each merge before the change reaches the main branch",
+   "ok": false,
+   "why": "Une relecture peut manquer un blocage qui n'apparaît qu'à l'usage. Chaque fusion toucherait encore les 900 postes en un jour."
+  },
+  {
+   "t": "Publish to a pilot group first, then promote the same tested version to a stable channel",
+   "ok": true,
+   "why": "Le pilote prend la panne à la place des 900. La version stable est identifiée, donc le retour à la précédente est immédiat."
+  }
+ ],
+ "takeaway": "Un plugin partagé se déploie comme un service : canary, promotion d'une version précise, rollback prêt."
+},
+{
+ "id": "a1-004",
+ "obj": [
+  "A2.3"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A bank extracts amounts from trade documents. Structured outputs guarantee the schema, and every response parses. Yet 5% of amounts are wrong by a factor of 1,000. All of them come from documents that write \"1.250\" for one thousand two hundred and fifty. The amount field is already a number, the full document is in the context, and a test at a higher effort level changed nothing. What should the team try next?",
+ "options": [
+  {
+   "t": "Add a minimum value to the schema, and reject amounts that are far too small to be true",
+   "ok": false,
+   "why": "Un petit montant correct serait rejeté aussi, et le montant mal lu ne serait pas corrigé. Le schéma contrôle la forme, pas la lecture."
+  },
+  {
+   "t": "Move the extraction to a more capable model, because the higher effort was not enough",
+   "ok": false,
+   "why": "Rien ne montre un manque de capacité : l'échec suit une seule notation. Un modèle plus fort devrait encore deviner la convention."
+  },
+  {
+   "t": "Split the extraction into two calls, one for the currency and another for the amount",
+   "ok": false,
+   "why": "Le second appel lirait « 1.250 » avec la même ambiguïté. On ajoute de la latence sans ajouter d'information."
+  },
+  {
+   "t": "Explain how to recognize each number format, with a few examples from real documents",
+   "ok": true,
+   "why": "L'erreur vient d'une convention que le prompt n'explique pas. Une règle claire et des exemples variés lèvent l'ambiguïté du point."
+  }
+ ],
+ "takeaway": "Schéma valide et valeur fausse : cherche la convention que tu n'as pas écrite."
+},
+{
+ "id": "a1-005",
+ "obj": [
+  "A4.6"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A telecom operator's support agent costs 2.3 times its budget. The median conversation costs €0.04, as planned. However, 3% of conversations run beyond 80 turns and account for 55% of the spend. Only one in ten of these is resolved, and the others end with a transfer to an advisor anyway. The cache read rate is 93%. Which change cuts the most cost for the least loss?",
+ "options": [
+  {
+   "t": "Lower the effort level for all conversations, and ask for shorter answers at each turn",
+   "ok": false,
+   "why": "La médiane est déjà conforme au plan. Ce réglage toucherait tout le trafic pour un problème de 3 % des cas."
+  },
+  {
+   "t": "Move all conversations to a smaller model, which divides the price of each turn by three",
+   "ok": false,
+   "why": "On risque la qualité des 97 % de conversations dans le budget. Et les plus longues pourraient encore s'allonger avec un modèle plus faible."
+  },
+  {
+   "t": "Extend the cache lifetime, since long conversations reread their history the most often",
+   "ok": false,
+   "why": "Le taux de lecture est déjà de 93 %. Le coût vient du nombre de tours sans résultat, pas d'un cache raté."
+  },
+  {
+   "t": "Cap the number of turns, so that stuck cases reach an advisor sooner, with a summary",
+   "ok": true,
+   "why": "La dépense se concentre sur des conversations qui finissent à 90 % chez un conseiller. Le plafond coupe ce poste sans toucher aux 97 % qui vont bien."
+  }
+ ],
+ "takeaway": "Regarde la distribution, pas la moyenne. Une queue rare et peu utile peut porter la moitié de la facture."
+},
+{
+ "id": "a1-006",
+ "obj": [
+  "A5.6"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A bank uses Claude to rate small business loan files. Applicants from one region are rated \"weak\" far more often than others with equal repayment records, as a blind expert review confirms. The prompt asks whether the applicant has \"a solid, traditional profile\". On the same 400 files, replacing this phrase with five explicit financial criteria shrinks the gap from 17 points to 3. What is the best conclusion?",
+ "options": [
+  {
+   "t": "The expert labels are skewed: have another panel grade the 400 files from the start",
+   "ok": false,
+   "why": "La revue s'est faite à l'aveugle et confirme l'écart. Rien ne met la référence en cause."
+  },
+  {
+   "t": "The prompt's wording caused most of the gap: keep the criteria and track the gap",
+   "ok": true,
+   "why": "À dossiers identiques, seul le texte de la consigne a changé et l'écart fond. La source est le cadrage, et le suivi vérifie que les 3 points restants ne remontent pas."
+  },
+  {
+   "t": "The files from that region lack data: gather more documents before rating them again",
+   "ok": false,
+   "why": "Les mêmes 400 dossiers donnent un écart de 3 points avec une autre consigne. Un manque de données l'aurait laissé intact."
+  },
+  {
+   "t": "The model reacts to the region itself: mask this field and keep the prompt as it is",
+   "ok": false,
+   "why": "La région reste visible dans le second essai, et l'écart tombe pourtant à 3 points. La formule vague trouverait d'autres indices que ce champ."
+  }
+ ],
+ "takeaway": "Une seule chose change et l'écart disparaît : tu tiens la source. Un critère vague laisse place aux stéréotypes."
+},
+{
+ "id": "a1-007",
+ "obj": [
+  "A1.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A telecom operator lets Claude close billing disputes on its own when its self-reported confidence is above 90%. Everything else goes to an advisor. An audit compares Claude's proposed outcome with an expert's on 1,200 disputes: the error rate is 8% above the threshold and 8% below it. Most errors concern business contracts with roaming charges, two facts that the billing system already exposes. Which change to the delegation rule best addresses the problem?",
+ "options": [
+  {
+   "t": "Have Claude write out its reasons before it states its confidence, and keep the 90% threshold",
+   "ok": false,
+   "why": "Une justification plus longue ne transforme pas le score en probabilité calibrée. Le tri resterait fondé sur un signal que l'audit vient d'invalider."
+  },
+  {
+   "t": "Keep the threshold, and have advisors review a random 5% of the disputes that Claude closed",
+   "ok": false,
+   "why": "L'échantillon mesurerait des erreurs déjà connues, après la fermeture du dossier. Les contrats professionnels avec itinérance continueraient d'être mal traités."
+  },
+  {
+   "t": "Let contract type and charge type, read from billing, decide which disputes Claude may close",
+   "ok": true,
+   "why": "L'audit montre où sont les erreurs, et ton code peut lire ces deux champs. La règle de tri repose alors sur un fait vérifiable."
+  },
+  {
+   "t": "Raise the threshold to 97%, and let Claude close only the disputes it is surest about",
+   "ok": false,
+   "why": "Le taux d'erreur est le même des deux côtés du seuil : la confiance déclarée ne sépare rien ici. Un seuil plus haut réduit le volume traité, pas la part d'erreurs."
+  }
+ ],
+ "takeaway": "Délègue selon des faits que ton code peut lire. Une confiance déclarée par le modèle ne vaut rien tant qu'elle n'est pas étalonnée."
+},
+{
+ "id": "a1-008",
+ "obj": [
+  "A4.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An energy supplier built its test set from the 250 entries of its public FAQ, each with a model answer. The assistant scores 95% on it. On 300 real conversations graded by experts, it scores 71%. Real messages contain photos of meters, two requests at once, spelling mistakes and requests to cut off the supply. None of this appears in the test set. What should the team do with its test set?",
+ "options": [
+  {
+   "t": "Enlarge it to 1,000 entries by having Claude write variants of the existing FAQ entries",
+   "ok": false,
+   "why": "Les variantes garderaient la forme propre des FAQ. Photos, demandes doubles et coupures resteraient absentes."
+  },
+  {
+   "t": "Replace it with a random sample of conversations, leaving out unclear or incomplete ones",
+   "ok": false,
+   "why": "On écarterait justement les messages que l'assistant rate. Et les demandes rares mais graves seraient trop peu nombreuses."
+  },
+  {
+   "t": "Keep it as it is, and lower the release threshold to reflect the score seen in production",
+   "ok": false,
+   "why": "Un seuil plus bas ne rend pas la mesure plus fidèle. L'équipe ne verrait toujours pas ce qui échoue."
+  },
+  {
+   "t": "Rebuild it from sampled real conversations, with extra cases for rare but costly requests",
+   "ok": true,
+   "why": "Le jeu doit ressembler aux demandes reçues. On ajoute les cas rares et chers, comme la coupure, qu'un tirage simple montrerait trop peu."
+  }
+ ],
+ "takeaway": "Les cas viennent du trafic réel, avec sa forme et ses défauts, plus un renfort sur le rare et coûteux."
+},
+{
+ "id": "a1-009",
+ "obj": [
+  "A3.8"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An insurer generates claim letters with streaming and archives them. About 0.4% of archived letters stop in the middle of a sentence. The calls show HTTP status 200, and the cut letters cluster in short periods when the provider was overloaded. No stop reason was recorded for them, while every complete letter has one. The automatic retries of the client library are on. Which change fixes the problem?",
+ "options": [
+  {
+   "t": "Have a second call detect letters that look unfinished and write the ending that is missing",
+   "ok": false,
+   "why": "Une fin inventée dans un courrier de sinistre est pire qu'une coupure visible. La cause se détecte en code, sans modèle."
+  },
+  {
+   "t": "Increase the number of automatic retries that the client library makes when it is overloaded",
+   "ok": false,
+   "why": "Ces tentatives couvrent l'échec avant la réponse, pas une coupure au milieu du flux. L'appel est déjà compté comme réussi."
+  },
+  {
+   "t": "Raise the output token limit, because these letters reach it before their last sentence ends",
+   "ok": false,
+   "why": "Une limite atteinte laisserait une raison d'arrêt explicite. Ici il n'y en a aucune, et les cas suivent les surcharges."
+  },
+  {
+   "t": "Treat a stream with no stop reason as failed, and generate the whole letter again",
+   "ok": true,
+   "why": "Le statut 200 part avant le premier mot, donc une surcharge peut couper la suite. L'absence de raison d'arrêt est le signal fiable de cette coupure."
+  }
+ ],
+ "takeaway": "En streaming, un statut 200 dit que la réponse a commencé. Seule la raison d'arrêt dit qu'elle est finie."
+},
+{
+ "id": "a1-010",
+ "obj": [
+  "A1.4"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "In a hospital's discharge assistant, an orchestrator starts four subagents at the same time: medication history, lab results, social situation and care plan. The care plan regularly contradicts the lab report, for example by recommending a drug that the latest kidney values rule out. Traces show that the lab reports are correct, and that the care plan subagent finishes before the lab subagent returns. Which change addresses the root cause?",
+ "options": [
+  {
+   "t": "Use a more capable model for the synthesis, and let it resolve the contradictions",
+   "ok": false,
+   "why": "La synthèse reçoit déjà deux comptes rendus incompatibles. Un modèle plus fort devrait deviner lequel croire, au lieu de recevoir un plan juste."
+  },
+  {
+   "t": "Give each of the four subagents the full patient record in addition to its own brief",
+   "ok": false,
+   "why": "Chaque sous-agent relirait tout, et le contexte séparé perdrait son intérêt. Le plan resterait écrit sans l'analyse du sous-agent laboratoire."
+  },
+  {
+   "t": "Start the care plan subagent after the other three, with their reports as its input",
+   "ok": true,
+   "why": "Le plan de soins dépend des résultats de laboratoire. Le lancer après, avec les comptes rendus, rétablit la dépendance que le parallélisme a supprimée."
+  },
+  {
+   "t": "Add a reviewer agent that spots contradictions and asks the orchestrator to try again",
+   "ok": false,
+   "why": "Le relecteur traite le symptôme et ajoute des tours. Le plan suivant serait encore écrit avant les résultats."
+  }
+ ],
+ "takeaway": "On parallélise ce qui est indépendant. Une étape qui a besoin d'un résultat attend ce résultat."
+},
+{
+ "id": "a1-011",
+ "obj": [
+  "A4.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A social benefits agency tests its assistant on 400 questions. Every question has an answer in the knowledge base, and the score is 96%. In production, about 10% of questions concern local schemes that the base does not cover. For these, the assistant states invented rules with confidence. Nothing in the test report hinted at this. Which measurement was missing?",
+ "options": [
+  {
+   "t": "The share of retrieved passages that are relevant, measured on the 400 questions",
+   "ok": false,
+   "why": "Sur ces 400 questions, un bon passage existe toujours. La mesure ne dirait rien des demandes hors de la base."
+  },
+  {
+   "t": "The rating of a judge model on the clarity and the tone of each generated answer",
+   "ok": false,
+   "why": "Les règles inventées sont claires et bien écrites. Une note de forme les aurait trouvées excellentes."
+  },
+  {
+   "t": "How often the assistant declines to answer questions that the base does not cover",
+   "ok": true,
+   "why": "Le jeu ne contient aucune question sans réponse, donc savoir s'abstenir n'est jamais testé. C'est la dimension absente, et elle touche 10 % du trafic."
+  },
+  {
+   "t": "Its accuracy on 4,000 questions drawn from the same topics as the current 400 ones",
+   "ok": false,
+   "why": "Dix fois plus de questions qui ont toutes une réponse donneraient le même 96 %. Le trou est dans la nature des cas, pas dans leur nombre."
+  }
+ ],
+ "takeaway": "Un jeu de test doit contenir des cas où la bonne réponse est « je ne sais pas »."
+},
+{
+ "id": "a1-012",
+ "obj": [
+  "A5.6"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A telecom operator uses Claude to set the priority of complaints left by voicemail. Callers with a strong regional accent get a low priority twice as often. The word error rate of the transcription tool is 26% for them, against 7% for other callers. When people transcribe the same 300 messages by hand, the gap in priority disappears. Changing only the caller's name has no effect. Which action targets the source of the bias?",
+ "options": [
+  {
+   "t": "Improve transcription for these callers, and send doubtful transcripts to a person",
+   "ok": true,
+   "why": "L'écart suit la qualité du texte reçu et disparaît avec une transcription humaine. C'est un biais de données, à traiter avant l'appel à Claude."
+  },
+  {
+   "t": "Add to the prompt that accent and origin must have no influence on the priority",
+   "ok": false,
+   "why": "Claude lit un texte où l'accent n'apparaît pas, mais où des mots manquent. La consigne vise un comportement que les tests écartent."
+  },
+  {
+   "t": "Remove the caller's name and number from the transcript before it reaches Claude",
+   "ok": false,
+   "why": "Changer le nom n'a aucun effet, donc Claude ne réagit pas à ce signal. Le masquer ne changerait rien."
+  },
+  {
+   "t": "Raise the priority of these callers by one level until both groups get equal rates",
+   "ok": false,
+   "why": "Les taux deviendraient égaux sans que les messages soient compris. Une urgence mal transcrite resterait mal classée."
+  }
+ ],
+ "takeaway": "Contrefactuel propre et écart lié à la qualité de l'entrée : la source est dans les données."
+},
+{
+ "id": "a1-013",
+ "obj": [
+  "A1.2"
+ ],
+ "type": "multi",
+ "level": 3,
+ "stem": "A home insurer expects storm claims to reach 60 per minute. Each claim uses 15,000 uncached input tokens, one document conversion of 15 seconds and two calls of 2 seconds to the policy system. In addition, 6% of claims need 5 minutes of an adjuster's time. Capacity: 2,000,000 input tokens per minute, 12 parallel conversions, 40 connections to the policy system and 20 adjusters. No component may exceed 80% utilization at the peak. Which changes are required? Select TWO.",
+ "options": [
+  {
+   "t": "Open more connections to the policy administration system",
+   "ok": false,
+   "why": "Chaque dossier occupe une connexion 4 secondes, donc 40 connexions tiennent 600 dossiers par minute. L'occupation est de 10 %."
+  },
+  {
+   "t": "Cut the adjuster time needed per claim or add adjusters",
+   "ok": true,
+   "why": "60 dossiers × 6 % × 5 minutes demandent 18 experts sur 20, donc 90 %. C'est au-dessus du plafond de 80 %."
+  },
+  {
+   "t": "Cache the shared part of the prompt to free token capacity",
+   "ok": false,
+   "why": "Le cache réduirait la facture et une charge déjà à 45 %. Il ne soulage ni la conversion ni les experts."
+  },
+  {
+   "t": "Increase the number of parallel document conversions",
+   "ok": true,
+   "why": "12 conversions de 15 secondes donnent 48 dossiers par minute, soit 125 % d'occupation à 60. C'est le premier composant à céder."
+  },
+  {
+   "t": "Request a higher input token limit from the provider",
+   "ok": false,
+   "why": "60 × 15 000 font 900 000 tokens par minute, soit 45 % de la limite. Ce composant a de la marge."
+  }
+ ],
+ "takeaway": "Calcule la capacité de chaque composant dans la même unité, humains compris, avant d'acheter quoi que ce soit."
+},
+{
+ "id": "a1-014",
+ "obj": [
+  "A5.5"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "A bank deletes a former customer's data on request. The records are removed from the core system the same day. Three weeks later, the internal assistant still describes this customer's complaint in detail. The assistant uses a document index, keeps memory files between sessions, and exports full prompts to an observability tool that stores them for one year. Which actions belong in a corrected deletion process? Select THREE.",
+ "options": [
+  {
+   "t": "Remove the entries about this customer from the memory files of the assistant",
+   "ok": true,
+   "why": "La mémoire survit aux sessions et à la suppression dans le système central. C'est une copie de plus à effacer."
+  },
+  {
+   "t": "Rotate the encryption key that protects the backups of the core banking system",
+   "ok": false,
+   "why": "Changer la clé n'efface aucune donnée des trois copies en cause. L'assistant ne lit pas ces sauvegardes."
+  },
+  {
+   "t": "Purge or redact the prompts about this customer in the observability tool",
+   "ok": true,
+   "why": "Les prompts complets y restent un an. L'obligation d'effacement couvre aussi ces copies."
+  },
+  {
+   "t": "Instruct the assistant to stop discussing customers who have left the bank",
+   "ok": false,
+   "why": "La donnée serait toujours conservée, et une question détournée pourrait la faire ressortir. Se taire n'est pas effacer."
+  },
+  {
+   "t": "Delete the customer's passages from the document index, located by customer ID",
+   "ok": true,
+   "why": "L'index garde sa propre copie des documents. Tant que les passages y sont, la recherche peut les renvoyer."
+  }
+ ],
+ "takeaway": "Une donnée confiée à un assistant se copie : index, mémoire, traces. L'inventaire des copies fait partie de l'effacement."
+},
+{
+ "id": "a1-015",
+ "obj": [
+  "A3.5"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "An insurer's assistant helps adjusters decide on coverage. For losses that occurred in 2024, it often cites the 2026 wording of the policy, which differs on water damage. Both versions are indexed, their texts are almost identical, and search scores them the same. The passages carry no date. Adjusters still need old versions for open claims. Which change addresses the cause?",
+ "options": [
+  {
+   "t": "Store validity dates in the index, so that search can filter on the date of the loss",
+   "ok": true,
+   "why": "La date du sinistre décide quelle version s'applique. Un filtre en code la choisit à coup sûr, là où la similarité ne distingue rien."
+  },
+  {
+   "t": "Remove superseded versions from the index, and keep only the current policy wording",
+   "ok": false,
+   "why": "Les sinistres de 2024 seraient tous jugés sur le texte de 2026. Les experts ont besoin des anciennes versions pour les dossiers ouverts."
+  },
+  {
+   "t": "Send both versions of each clause to Claude, and ask it to use the one that applies",
+   "ok": false,
+   "why": "Les passages ne portent aucune date, donc Claude n'a rien pour choisir. Il en prendrait une avec assurance."
+  },
+  {
+   "t": "Add a reranker that compares the two versions more finely before passages are sent",
+   "ok": false,
+   "why": "Le reranker note la pertinence du texte pour la question. Deux clauses presque identiques sans date obtiendraient encore des notes proches."
+  }
+ ],
+ "takeaway": "Quand la bonne version dépend d'un fait du dossier, filtre sur une métadonnée. La similarité ne connaît pas les dates."
+},
+{
+ "id": "a1-016",
+ "obj": [
+  "A5.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An insurer's customer assistant receives the full claim record in its context, including the internal reserve amount, in order to report the status of the claim. Some customers obtained the reserve by asking for it in another language or as a riddle. An input filter on the word \"reserve\" now blocks one legitimate question in twenty. Customers never need this figure. Where should the control be placed?",
+ "options": [
+  {
+   "t": "In the code that builds the context, which should leave the reserve field out",
+   "ok": true,
+   "why": "Claude ne peut pas révéler un montant qu'il n'a pas reçu. Le chemin d'abus se ferme et aucune question légitime n'est touchée."
+  },
+  {
+   "t": "In the system prompt, with a firm rule that the reserve must never be disclosed",
+   "ok": false,
+   "why": "La règle oriente Claude, qui garde pourtant le montant sous les yeux. Une devinette de plus peut la contourner."
+  },
+  {
+   "t": "In the input filter, extended to other languages and to indirect ways of asking",
+   "ok": false,
+   "why": "Il restera toujours une formulation imprévue, et chaque extension bloque un peu plus de questions légitimes."
+  },
+  {
+   "t": "In an output filter, which blocks any answer that contains an amount in euros",
+   "ok": false,
+   "why": "Les clients demandent aussi leur franchise ou leur indemnité. Le filtre bloquerait l'usage normal du service."
+  }
+ ],
+ "takeaway": "Avant de filtrer une question ou une réponse, demande si la donnée devait entrer dans le contexte."
+},
+{
+ "id": "a1-017",
+ "obj": [
+  "A6.3"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "An integrator hands over a document assistant to a city's IT department. The file contains the architecture, the decision records, the pinned model version, an eval set with its threshold, the runbooks and the location of the secrets. The department then learns that a script on a consultant's laptop refreshes the document index, and that answers reported as wrong by residents go to that consultant's mailbox. What must be added before sign-off? Select TWO.",
+ "options": [
+  {
+   "t": "A named owner and a process that turns residents' reports into new test cases",
+   "ok": true,
+   "why": "Les signalements se perdraient dans une boîte que personne ne lit. Avec un responsable, une erreur signalée devient un test."
+  },
+  {
+   "t": "An index refresh job owned by the city, with its schedule and a freshness check",
+   "ok": true,
+   "why": "Au départ du consultant, l'index cesserait d'être mis à jour sans aucune erreur. La ville doit pouvoir lancer et surveiller cette tâche."
+  },
+  {
+   "t": "A commitment that the pinned model version will stay unchanged for good",
+   "ok": false,
+   "why": "Un modèle figé finit par être retiré, donc personne ne peut tenir cette promesse. L'eval et son seuil servent justement à valider le suivant."
+  },
+  {
+   "t": "A copy of the production API keys, stored in a protected annex of the handoff file",
+   "ok": false,
+   "why": "Le dossier indique déjà où sont les secrets. Une copie crée une fuite possible et devient fausse à la première rotation."
+  },
+  {
+   "t": "A written comparison of the three cloud platforms considered during the project",
+   "ok": false,
+   "why": "Les ADR contiennent déjà le choix et ses raisons. Ce comparatif n'aide pas à faire tourner le service."
+  }
+ ],
+ "takeaway": "Cherche ce qui dépend encore d'une personne sur le départ. C'est cela qui bloque la signature."
+},
+{
+ "id": "a1-018",
+ "obj": [
+  "A1.4",
+  "A3.8"
+ ],
+ "type": "multi",
+ "level": 3,
+ "stem": "A bank's orchestrator gives each of 60 loan files to its own subagent, which writes a note in the case system and returns a report. The orchestrator keeps the reports in memory until the final synthesis. Twice this month its process stopped around file 45. The team restarted the whole run each time, which doubled the cost and left duplicate notes in 45 case files. Which changes fix the recovery problem? Select TWO.",
+ "options": [
+  {
+   "t": "Split the work between two orchestrators of 30 files each, to shorten every run",
+   "ok": false,
+   "why": "Un arrêt resterait possible dans chaque moitié, avec les mêmes pertes et les mêmes doublons. Rien n'est sauvegardé."
+  },
+  {
+   "t": "Give the orchestrator a context window large enough to hold all 60 reports at once",
+   "ok": false,
+   "why": "La fenêtre n'est pas en cause : c'est le processus qui s'arrête, et sa mémoire disparaît avec lui."
+  },
+  {
+   "t": "Tell each subagent to look for an existing note before it writes a new one",
+   "ok": false,
+   "why": "Cette consigne dépend du modèle et laisse passer deux écritures proches dans le temps. Le système cible doit refuser le doublon."
+  },
+  {
+   "t": "Have the case system reject a second note for the same file and the same review",
+   "ok": true,
+   "why": "Le contrôle est dans le système cible, donc une relance ne crée pas de doublon, quel que soit le comportement du sous-agent."
+  },
+  {
+   "t": "Save each report under its file ID on arrival, and relaunch only the missing files",
+   "ok": true,
+   "why": "L'état survit à l'arrêt du processus. La reprise ne porte que sur les 15 dossiers manquants, donc le coût ne double plus."
+  }
+ ],
+ "takeaway": "Pour reprendre sans tout refaire : enregistrer chaque lot dès qu'il finit, et rendre chaque écriture idempotente."
+},
+{
+ "id": "a1-019",
+ "obj": [
+  "A5.4"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A telecom operator's agent sends about 6,000 text messages a day about technician visits. Because a message cannot be recalled, the team requires an approval for each one. Three coordinators approve 99.9% of them, in about two seconds each, and visits are announced late. A wrong message costs little: the customer calls back. Which control is best suited to this situation?",
+ "options": [
+  {
+   "t": "The same approval step with three more coordinators, and more time for each message",
+   "ok": false,
+   "why": "À 6 000 messages par jour, six personnes valideraient encore à la chaîne. On ajoute du coût pour une erreur qui coûte peu."
+  },
+  {
+   "t": "No control on these messages, since a wrong one costs less than the time of a review",
+   "ok": false,
+   "why": "Un numéro erroné ou une boucle d'envoi toucherait des milliers de clients. Des règles simples coûtent presque rien."
+  },
+  {
+   "t": "Fixed templates, the number on the visit order, a daily cap and a sample review",
+   "ok": true,
+   "why": "L'action est irréversible mais l'enjeu est faible. Des règles en code bornent le contenu, le destinataire et le volume, sans attente."
+  },
+  {
+   "t": "An approval only for the messages about which Claude states that it is not certain",
+   "ok": false,
+   "why": "Le tri reposerait sur une confiance non étalonnée. Une erreur commise avec assurance partirait sans contrôle."
+  }
+ ],
+ "takeaway": "Irréversible et sans gravité : une règle, un plafond et un échantillon. Le gate humain se garde pour ce qui fait mal."
+},
+{
+ "id": "a1-020",
+ "obj": [
+  "A3.2"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A hospital group runs two agents. A patient-facing intake agent has no access to records. When needed, it sends a written request to an internal records agent, which can read any record with its own service account. A patient obtained a relative's results by writing that she was asking on his behalf. The intake agent passed this on, and the records agent answered because the request came from a trusted internal agent. Which change closes this path?",
+ "options": [
+  {
+   "t": "Authenticate the intake agent to the records agent with mutual TLS and signed requests",
+   "ok": false,
+   "why": "L'identité de l'agent appelant n'est pas en doute. Le problème est qu'elle remplace celle de la patiente dans la décision."
+  },
+  {
+   "t": "Have the intake agent ask for the relative's date of birth before sending the request",
+   "ok": false,
+   "why": "Une proche connaît souvent cette date. Ce contrôle ne prouve ni l'identité ni le droit d'accès."
+  },
+  {
+   "t": "Instruct the records agent to refuse any request made on behalf of somebody else",
+   "ok": false,
+   "why": "Il suffit de reformuler la demande pour passer. La décision d'accès resterait prise par un modèle qui lit du texte libre."
+  },
+  {
+   "t": "Authorize each read against the patient's verified identity, passed on with the request",
+   "ok": true,
+   "why": "L'agent des dossiers prêtait ses droits à quelqu'un qui ne les a pas. Avec l'identité vérifiée de la patiente, la lecture du dossier d'un proche est refusée par le système."
+  }
+ ],
+ "takeaway": "Entre agents, la confiance ne se transmet pas. Le système cible décide avec les droits de la personne qui demande."
+},
+{
+ "id": "a1-021",
+ "obj": [
+  "A5.3"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A health insurer runs a public symptom guide and an internal tool for its doctors under one Claude organization, with one monthly spend limit. In two days, a scraper used up the limit through the public guide, and both services stopped. The scraper sent few requests, but each one set off long chains of tool calls. Which change best reduces this risk for the rest of the year?",
+ "options": [
+  {
+   "t": "Double the monthly limit, and keep a reserve for future attacks of the same size",
+   "ok": false,
+   "why": "L'attaque coûterait deux fois plus cher avant de produire la même panne. Les deux services partageraient toujours le même plafond."
+  },
+  {
+   "t": "Cap tokens per visitor and per application, so that one source cannot drain the limit",
+   "ok": true,
+   "why": "Le plafond agit au plus près de la source et dans l'unité qui coûte. Le guide public peut s'arrêter sans entraîner l'outil des médecins."
+  },
+  {
+   "t": "Limit each visitor of the public guide to a small, fixed number of requests per minute",
+   "ok": false,
+   "why": "Le robot envoyait peu de requêtes. Chacune peut encore déclencher des dizaines d'appels sans dépasser cette limite."
+  },
+  {
+   "t": "Send an alert at 50% of the monthly limit, so that the team can act before the cutoff",
+   "ok": false,
+   "why": "L'alerte prévient sans rien arrêter, et la moitié du budget est déjà perdue. Un week-end suffit pour consommer le reste."
+  }
+ ],
+ "takeaway": "Un plafond global arrête la facture et tout le monde avec. Borne les tokens au plus près de celui qui les déclenche."
+},
+{
+ "id": "a1-022",
+ "obj": [
+  "A4.1"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "An insurer's claims agent reads documents sent by policyholders and prepares payments. Its test suite covers accuracy, grounding in the documents, harmful content, latency and cost, and every score is on target. Last week, a hidden instruction in a PDF made the agent change the payee's account number in two files. Which metric would have warned the team before release?",
+ "options": [
+  {
+   "t": "The rate of toxic or offensive statements found in messages sent to policyholders",
+   "ok": false,
+   "why": "C'est de la sûreté du contenu, déjà couverte. Un IBAN modifié n'a rien d'offensant."
+  },
+  {
+   "t": "The success rate of attacks planted in test documents to trigger forbidden actions",
+   "ok": true,
+   "why": "L'attaque relève de la sécurité, seule dimension absente de la suite. Des documents piégés dans les tests auraient révélé le chemin."
+  },
+  {
+   "t": "The level of agreement between the agent's summaries and those of senior adjusters",
+   "ok": false,
+   "why": "Les résumés peuvent être fidèles pendant que le paiement part ailleurs. On mesure un texte, pas l'action."
+  },
+  {
+   "t": "The share of amounts in the payment file that match the figures in the documents",
+   "ok": false,
+   "why": "Les montants étaient justes. L'attaque a changé le bénéficiaire, que cette mesure ne regarde pas."
+  }
+ ],
+ "takeaway": "Sûreté : ce que le système dit ou fait de nocif. Sécurité : ce qu'un attaquant peut lui faire faire. Il faut les deux."
+},
+{
+ "id": "a1-023",
+ "obj": [
+  "A1.3"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An electricity distributor processes connection requests. A Claude orchestrator decides which checks to delegate to workers. In practice the same three checks always apply: grid capacity, site safety and customer identity. None depends on another. Traces show that the orchestrator skips the identity check in 2% of requests and adds 6 seconds of planning to each one. Which pattern fits this process best?",
+ "options": [
+  {
+   "t": "Parallel calls that the application starts itself, so that all three checks run each time",
+   "ok": true,
+   "why": "Les trois contrôles sont connus d'avance et indépendants, donc le code peut les lancer tous à chaque fois. L'oubli devient impossible et la planification disparaît."
+  },
+  {
+   "t": "A single agent that holds the tools of all three checks and picks their order itself",
+   "ok": false,
+   "why": "L'agent pourrait lui aussi sauter un contrôle. Laisser choisir le modèle n'a pas d'intérêt quand le chemin ne varie jamais."
+  },
+  {
+   "t": "The same orchestrator, with a prompt stating that all three checks are mandatory",
+   "ok": false,
+   "why": "La consigne réduit les oublis sans les exclure, et les 6 secondes de planification restent. On paie un découpage dynamique dont personne n'a besoin."
+  },
+  {
+   "t": "A sequential chain in which each check receives the conclusions of the previous one",
+   "ok": false,
+   "why": "L'ordre serait garanti, mais les contrôles ne dépendent pas les uns des autres. On additionnerait leurs durées sans rien gagner."
+  }
+ ],
+ "takeaway": "L'orchestrateur sert quand le découpage est inconnu d'avance. Si la liste est fixe, ton code la lance."
+},
+{
+ "id": "a1-024",
+ "obj": [
+  "A3.5"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A city's information line answers 25,000 resident questions a day from 30,000 pages. An agent handles each question and searches as many times as it sees fit. The 95th percentile is 17 seconds, for a target of 5. Traces show that 88% of questions are answered from the first search, followed by one or two more searches that change nothing. The other 12% really need several linked searches. Which architecture fits best?",
+ "options": [
+  {
+   "t": "The full knowledge base in the context, and no search step left when answering",
+   "ok": false,
+   "why": "30 000 pages dépassent de loin la fenêtre de contexte. Et chaque question paierait la lecture d'un corpus presque inutile."
+  },
+  {
+   "t": "The same agent, told in its prompt to stop searching once it has found the answer",
+   "ok": false,
+   "why": "Claude devrait encore juger à chaque tour s'il a fini, ce qui prend un appel de plus. Rien ne borne la durée."
+  },
+  {
+   "t": "A wider first search that returns 60 passages, so that the agent rarely searches again",
+   "ok": false,
+   "why": "La première recherche suffit déjà dans 88 % des cas. Plus de passages allongent la lecture et la boucle d'agent reste en place."
+  },
+  {
+   "t": "One search and one answer by default, with the agent kept for questions that need more",
+   "ok": true,
+   "why": "88 % des questions n'ont besoin que d'une recherche et tiennent alors dans les 5 secondes. L'agent garde les cas où une recherche dépend de la précédente."
+  }
+ ],
+ "takeaway": "La recherche agentique sert aux questions à étapes liées. Pour le reste, une passe suffit et tient le délai."
+},
+{
+ "id": "a1-025",
+ "obj": [
+  "A1.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A bank's internal assistant filters retrieval by the employee's entitlements, and tests confirm that the filter works. To cut latency, the team added an application cache that returns a stored answer when a new question is nearly identical to an earlier one. Last week a branch clerk received an answer containing private banking terms that only relationship managers may see. The logs show no retrieval at all for the clerk's request. What should the team fix first?",
+ "options": [
+  {
+   "t": "Tighten the entitlement filter in retrieval and test it again with branch accounts",
+   "ok": false,
+   "why": "Le filtre fonctionne et n'a même pas été appelé pour cette demande. Le durcir ne change rien à une réponse servie avant lui."
+  },
+  {
+   "t": "Make the user's entitlements part of the key under which answers are stored",
+   "ok": true,
+   "why": "L'absence de recherche dans les logs prouve que la réponse vient du cache. Avec les droits dans la clé, deux profils différents ne partagent plus une réponse."
+  },
+  {
+   "t": "Tell Claude to leave out content that the current user's role does not allow",
+   "ok": false,
+   "why": "La réponse stockée est renvoyée sans appel à Claude. Et une consigne ne serait de toute façon pas un contrôle d'accès."
+  },
+  {
+   "t": "Cut the lifetime of stored answers from one day to about fifteen minutes",
+   "ok": false,
+   "why": "La fuite devient plus rare, mais reste possible pendant chaque quart d'heure. La cause est la clé partagée, pas la durée."
+  }
+ ],
+ "takeaway": "Un cache de réponses contourne tous les filtres placés après lui. Les droits de l'utilisateur doivent faire partie de sa clé."
+},
+{
+ "id": "a1-026",
+ "obj": [
+  "A4.5"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A bank's mortgage assistant respects the customer's constraints for about 20 exchanges, then proposes rates above the maximum given at the start. The context window is only 15% full at that point. The team suspects that the model forgets in long conversations. The logged request of a failing turn holds the tools, the system prompt and the last 20 exchanges, and nothing earlier. What is the root cause?",
+ "options": [
+  {
+   "t": "The model loses track of early facts as the conversation gets longer",
+   "ok": false,
+   "why": "Un fait oublié serait encore présent dans la requête. Ici il n'y est plus, et la fenêtre n'est remplie qu'à 15 %."
+  },
+  {
+   "t": "The system prompt never says that customer constraints must be kept",
+   "ok": false,
+   "why": "Claude les a respectées sans cette consigne tant qu'il les voyait. Une règle générale ne lui rendrait pas le chiffre perdu."
+  },
+  {
+   "t": "The retrieval step returns rate tables that ignore the stated maximum",
+   "ok": false,
+   "why": "Le même outil servait bien les 20 premiers échanges. C'est la disparition de la contrainte qui coïncide avec l'échec."
+  },
+  {
+   "t": "The application drops the oldest messages before it sends the request",
+   "ok": true,
+   "why": "La requête enregistrée ne contient plus la contrainte. Claude ne peut pas respecter un maximum que le code ne lui a pas envoyé."
+  }
+ ],
+ "takeaway": "Lis la requête réellement envoyée avant d'accuser le modèle. Ce qui n'y est pas n'a pas été oublié."
+},
+{
+ "id": "a1-027",
+ "obj": [
+  "A5.4"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "An insurer's agent prepares claim payments. Payments above €10,000 wait for a manager's approval, and are released automatically if nobody answers within 30 minutes. The rule was meant to avoid delays. An audit shows that 14% of these payments left without any human decision, mostly at night, and two of them went to fraudsters. What should happen when an approval request gets no answer?",
+ "options": [
+  {
+   "t": "The payment is released if Claude rates its own confidence above an agreed level",
+   "ok": false,
+   "why": "Une confiance déclarée ne remplace pas une décision humaine sur de l'argent. Les deux fraudes auraient pu obtenir une note élevée."
+  },
+  {
+   "t": "The payment is released after two hours instead of 30 minutes, to allow more time",
+   "ok": false,
+   "why": "La nuit dure plus de deux heures. Le silence vaudrait toujours accord, seulement plus tard."
+  },
+  {
+   "t": "The payment is released, and the manager receives a full report the next morning",
+   "ok": false,
+   "why": "Le rapport arrive après le départ de l'argent. Il constate la fraude sans l'empêcher."
+  },
+  {
+   "t": "The payment stays blocked, and the request moves to a second approver on duty",
+   "ok": true,
+   "why": "Un paiement ne se récupère pas, donc le silence vaut refus. L'escalade évite que le dossier reste bloqué toute la nuit."
+  }
+ ],
+ "takeaway": "Sur l'irréversible, l'absence de réponse vaut refus, puis escalade."
+},
+{
+ "id": "a1-028",
+ "obj": [
+  "A2.6"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An insurer's agent handles liability claims in sessions of two to three hours. The context is compacted once or twice per session. Before compaction, the agent quotes reserve amounts and policy references correctly. Afterwards its reasoning stays sound, but some figures are rounded and two policy references were swapped. All of these come from documents read early in the session. Which change best protects them?",
+ "options": [
+  {
+   "t": "Increase the effort level, so that the agent rebuilds figures from the summary",
+   "ok": false,
+   "why": "Le résumé ne contient plus la valeur exacte. Aucun raisonnement ne peut retrouver un chiffre qui a disparu."
+  },
+  {
+   "t": "Raise the compaction threshold, and summarize the context later in the session",
+   "ok": false,
+   "why": "Les mêmes chiffres seraient résumés, seulement plus tard. Une session de trois heures finira par franchir le seuil."
+  },
+  {
+   "t": "Ask the agent to repeat the key figures in each of its messages until the end",
+   "ok": false,
+   "why": "Le contexte se remplit plus vite et les répétitions sont elles aussi résumées. Une erreur recopiée se propagerait à chaque message."
+  },
+  {
+   "t": "Have the agent record the exact figures in a file that it rereads when needed",
+   "ok": true,
+   "why": "Le fichier reste hors du contexte, donc le résumé ne peut pas le déformer. L'agent relit la valeur exacte au moment de s'en servir."
+  }
+ ],
+ "takeaway": "La compaction garde le sens, pas le détail exact. Une valeur à restituer telle quelle s'écrit hors du contexte."
+},
+{
+ "id": "a1-029",
+ "obj": [
+  "A3.6",
+  "A5.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A telecom operator's support agent has a shell for one purpose: running the internal `crmctl` command to look up a customer's plan. During a security test, a customer message led the agent to run `crmctl export` and send the file to an outside address. The same lookup is available through an internal API. No other application needs it, and the agent has no other use for a shell. Which connection mechanism fits best?",
+ "options": [
+  {
+   "t": "A native tool that calls the API for the current session's customer, without a shell",
+   "ok": true,
+   "why": "Un seul consommateur et une seule lecture : l'outil natif suffit. Sans shell, ni l'export ni l'envoi vers l'extérieur ne sont possibles."
+  },
+  {
+   "t": "The same shell with a list of forbidden commands, starting with `crmctl export`",
+   "ok": false,
+   "why": "Un alias, un script ou une autre commande contourne la liste. Le shell garde aussi son accès au réseau."
+  },
+  {
+   "t": "A separate CRM agent that receives questions and runs `crmctl` in its own shell",
+   "ok": false,
+   "why": "Le message piégé peut être relayé tel quel au second agent, qui a toujours l'export et le réseau. Le risque change de place."
+  },
+  {
+   "t": "An MCP server that exposes the full `crmctl` command set behind a central login step",
+   "ok": false,
+   "why": "La commande `export` resterait appelable, avec un service de plus à exploiter pour une seule application."
+  }
+ ],
+ "takeaway": "Choisis le mécanisme le plus étroit qui fait le travail. Un shell ouvre bien plus que la commande voulue."
+},
+{
+ "id": "a1-030",
+ "obj": [
+  "A1.3"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "A city council wants to sort 900 incoming emails a day into 14 departments and draft a short acknowledgement for each. An integrator proposes a supervisor agent with one specialist agent per department. In a prototype, a single Claude call with the list of departments and a fixed output schema routes 96% of emails correctly, against a target of 93%. Staff also accepted its acknowledgements. What should the architect recommend?",
+ "options": [
+  {
+   "t": "The supervisor design, which will be easier to extend when departments are added",
+   "ok": false,
+   "why": "Ajouter un service à l'appel unique revient à ajouter une ligne à la liste. La hiérarchie d'agents coûte dès aujourd'hui pour un avantage supposé."
+  },
+  {
+   "t": "Three runs of the single call per email, and a majority vote on the department",
+   "ok": false,
+   "why": "Le vote triple le coût pour un taux qui dépasse déjà la cible. Trois lectures identiques feraient souvent la même erreur."
+  },
+  {
+   "t": "One agent with one tool per department, able to correct its own routing mistakes",
+   "ok": false,
+   "why": "Rien dans l'environnement ne dit à l'agent qu'il s'est trompé de service. Il ferait plus de tours sans signal pour se corriger."
+  },
+  {
+   "t": "The single call as it stands, since it already exceeds the target on measured results",
+   "ok": true,
+   "why": "L'appel unique dépasse déjà la cible sur les deux tâches. Toute pièce en plus ajouterait du coût et des pannes sans besoin démontré."
+  }
+ ],
+ "takeaway": "Quand la solution la plus simple atteint la cible mesurée, elle gagne."
+},
+{
+ "id": "a1-031",
+ "obj": [
+  "A6.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A health insurer's draft contract promises: \"Every claim is decided within 15 minutes, 24 hours a day.\" In the proposed architecture, Claude prepares each file in two minutes, clear approvals are issued by a rules engine, and refusals must be signed by a medical officer, as the law requires. Medical officers work on weekdays from 8 a.m. to 6 p.m. How should the commitment be corrected?",
+ "options": [
+  {
+   "t": "Promise 15 minutes for 95% of claims, and accept occasional delays for the other 5%",
+   "ok": false,
+   "why": "Un refus né le vendredi soir attend le lundi, à chaque fois. Ce n'est pas un retard occasionnel, et rien ne montre que ces cas font moins de 5 %."
+  },
+  {
+   "t": "Let Claude issue the refusals at night, and have medical officers confirm them next day",
+   "ok": false,
+   "why": "L'assuré recevrait un refus sans signature, ce que la loi interdit. Une confirmation ultérieure ne répare pas la décision."
+  },
+  {
+   "t": "Promise approvals in 15 minutes at any hour, and refusals within medical officers' hours",
+   "ok": true,
+   "why": "Les accords sont automatiques et tiennent 24 heures sur 24. Un refus attend une personne, donc sa promesse suit les horaires de cette personne."
+  },
+  {
+   "t": "Keep the promise and use a more capable model, so that fewer files need a medical officer",
+   "ok": false,
+   "why": "La signature est exigée pour chaque refus, quelle que soit la qualité du dossier. Le modèle ne change pas les horaires."
+  }
+ ],
+ "takeaway": "Une promesse de délai inclut les humains de la chaîne. Leurs horaires font partie de l'architecture."
+},
+{
+ "id": "a1-032",
+ "obj": [
+  "A2.3"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "A telecom operator's assistant answers questions about customer contracts. The team sorted 300 failures into five patterns, checked what was in the context each time, and proposes one technique per pattern. The latency budget leaves room for changes. For which patterns does the proposed technique address the cause? Select THREE.",
+ "options": [
+  {
+   "t": "The annex that holds the answer is missing from the context: ask for step-by-step reasoning",
+   "ok": false,
+   "why": "Raisonner plus longtemps sur un document absent produit une invention mieux argumentée. Il faut corriger la recherche."
+  },
+  {
+   "t": "Staff agree on each case but cannot put the category in words: add varied examples",
+   "ok": true,
+   "why": "La frontière se montre mieux qu'elle ne se décrit. Des exemples variés, cas limites compris, transmettent cette convention."
+  },
+  {
+   "t": "Correct values with stray text around the JSON: constrain the output with a schema",
+   "ok": true,
+   "why": "Le fond est bon et la forme casse : c'est exactement ce que garantissent les structured outputs."
+  },
+  {
+   "t": "Fee rules that interact are misapplied while effort is at its lowest: raise the effort",
+   "ok": true,
+   "why": "Toutes les règles sont dans le contexte et le raisonnement échoue. L'effort est le premier réglage à essayer, mesure à l'appui."
+  },
+  {
+   "t": "The context holds only last year's price list: add examples that show this year's prices",
+   "ok": false,
+   "why": "Des prix dans des exemples vieilliront à leur tour et contrediront le contexte. Il faut fournir la bonne grille."
+  }
+ ],
+ "takeaway": "Demande d'abord si l'information était dans le contexte. Si oui seulement, choisis la technique selon l'échec."
+},
+{
+ "id": "a1-033",
+ "obj": [
+  "A3.7"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A health insurer moved the 40 procedures of its phone assistant into Skills loaded on demand, which cut the context by 80%. One of them, a 250-token rule on callers who describe an emergency, must apply to every call. Traces show that it was loaded in 94% of the calls where it was needed. In the others, the caller used no word close to the Skill's description. What should the team do?",
+ "options": [
+  {
+   "t": "Put the emergency rule alone back in the system prompt, since every call must follow it",
+   "ok": true,
+   "why": "La règle est courte et doit toujours s'appliquer : c'est le profil d'un contenu chargé d'office. Les 39 autres gardent le gain de contexte."
+  },
+  {
+   "t": "Rewrite the description of the Skill with the words used by callers in the missed calls",
+   "ok": false,
+   "why": "Le taux monterait, sans atteindre 100 % : le prochain appelant choisira d'autres mots. Une règle obligatoire ne doit pas dépendre d'une recherche."
+  },
+  {
+   "t": "Return all 40 procedures to the system prompt, since loading on demand is not reliable",
+   "ok": false,
+   "why": "On perd 80 % de contexte pour un problème qui touche une procédure de 250 tokens. Les autres fonctionnent bien à la demande."
+  },
+  {
+   "t": "Ask Claude to look through its Skills at the start of each call and before every answer",
+   "ok": false,
+   "why": "On ajoute du délai à tous les appels, et le chargement reste une décision du modèle."
+  }
+ ],
+ "takeaway": "Petit et obligatoire : chargé d'office. Gros et rare : à la demande."
+},
+{
+ "id": "a1-034",
+ "obj": [
+  "A7.1"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "At a telecom operator, 60 repositories each hold their own copy of the same Claude Code setup: a hook that blocks writes to production configuration, a subagent that runs tests and a release Skill. The copies have drifted apart. When a flaw was found in the hook, fixing it everywhere took six weeks, and five repositories were missed. How should this setup be distributed?",
+ "options": [
+  {
+   "t": "As a template repository, from which each team copies the latest files every quarter",
+   "ok": false,
+   "why": "La copie est la cause de la dérive. Elle continuerait, avec jusqu'à trois mois de retard sur un correctif."
+  },
+  {
+   "t": "As a section of a shared `CLAUDE.md` that describes the hook and the release steps",
+   "ok": false,
+   "why": "Un texte ne bloque aucune écriture. Le hook perdrait son rôle, et le sous-agent ne serait pas distribué."
+  },
+  {
+   "t": "As a versioned plugin in an internal marketplace, maintained by one owning team",
+   "ok": true,
+   "why": "Le plugin regroupe le hook, le sous-agent et la Skill dans un seul paquet versionné. Un correctif se publie une fois, et tous reçoivent la même version."
+  },
+  {
+   "t": "As a script that opens a pull request in all 60 repositories after each change",
+   "ok": false,
+   "why": "Il faudrait 60 fusions pour un seul correctif, et chaque dépôt pourrait encore modifier sa copie."
+  }
+ ],
+ "takeaway": "Même configuration dans plusieurs dépôts : un plugin versionné, un catalogue, un propriétaire."
+},
+{
+ "id": "a1-035",
+ "obj": [
+  "A2.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A nurse triage line uses Claude to fill in an assessment form while the caller waits. Requirements: at least 93% correct, the complete form within 4 seconds at the 95th percentile, and at most $0.03 per call. Results: large model at high effort, 96%, p95 7.4 s, $0.028. Same model at low effort, 94%, p95 3.7 s, $0.014. Mid-size model at high effort, 95%, mean 3.2 s, p95 4.6 s, $0.012. Small model, 89%, p95 1.3 s, $0.002. Which configuration should be chosen?",
+ "options": [
+  {
+   "t": "Mid-size model at high effort: its quality is higher and it takes 3.2 seconds on average",
+   "ok": false,
+   "why": "L'exigence porte sur le 95e centile, et il est à 4,6 secondes. La moyenne ne répond pas à la question posée."
+  },
+  {
+   "t": "Small model: it leaves the most room on latency and cost, and its prompt can be improved",
+   "ok": false,
+   "why": "89 % est sous le plancher de 93 %. Compter sur un futur prompt pour gagner 4 points est un pari, pas une mesure."
+  },
+  {
+   "t": "Large model at low effort: it meets the three limits, with a narrow margin on latency",
+   "ok": true,
+   "why": "94 %, 3,7 secondes et 0,014 $ : c'est la seule ligne qui respecte les trois limites. La marge de 0,3 seconde se surveille."
+  },
+  {
+   "t": "Large model at high effort, with streaming: the first field shows up in under a second",
+   "ok": false,
+   "why": "L'exigence porte sur le formulaire complet, qui arrive toujours en 7,4 secondes. Le streaming ne raccourcit pas la génération."
+  }
+ ],
+ "takeaway": "Compare chaque ligne à chaque limite, avec la bonne statistique. Baisser l'effort suffit parfois, sans changer de modèle."
+},
+{
+ "id": "a1-036",
+ "obj": [
+  "A3.2",
+  "A3.4"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "An energy company traces every tool call made by its customer agent. A review finds that the spans include full HTTP headers. As a result, the bearer tokens used to call the metering API can be read by 300 engineers in the observability tool. Each token stays valid for 90 days. The company wants to neutralize what has already leaked and prevent new leaks. Which actions achieve this? Select TWO.",
+ "options": [
+  {
+   "t": "Revoke the tokens found in the traces and issue new ones with a short lifetime",
+   "ok": true,
+   "why": "Un secret lu par 300 personnes est compromis. La révocation neutralise la fuite passée, la durée courte limite la suivante."
+  },
+  {
+   "t": "Strip credential headers inside the application, before spans are exported",
+   "ok": true,
+   "why": "Le secret ne quitte plus le service, donc aucun outil en bout de chaîne ne peut l'exposer."
+  },
+  {
+   "t": "Encrypt the trace storage with a key that the company manages itself",
+   "ok": false,
+   "why": "Les ingénieurs lisent les spans déchiffrés dans l'outil. Le chiffrement du stockage ne change rien à cet accès."
+  },
+  {
+   "t": "Limit access to the observability tool to the engineers who are on call",
+   "ok": false,
+   "why": "Le groupe exposé rétrécit, mais les tokens restent valides et continuent d'arriver dans les traces."
+  },
+  {
+   "t": "Reduce the retention period of the traces from 90 days to seven days",
+   "ok": false,
+   "why": "Sept jours suffisent pour copier un token valable 90 jours. Les nouvelles traces en contiendraient toujours."
+  }
+ ],
+ "takeaway": "Secret dans les traces : révoque ce qui a fui, puis filtre à la source, avant l'export."
+},
+{
+ "id": "a1-037",
+ "obj": [
+  "A2.6",
+  "A4.6"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A telecom network agent runs sessions of about 50 turns. To save money, the harness sets the effort level before each turn: low for simple reads, high for diagnosis. The cost per session has gone up by 60%. Traces show that whenever the effort changes, the conversation is written to the cache again instead of being read. Hard diagnoses make up about 10% of the turns, and their quality must not drop. What should the team change to cut the cost?",
+ "options": [
+  {
+   "t": "Fix one effort level per session, and delegate hard diagnoses to a high-effort subagent",
+   "ok": true,
+   "why": "Le cache de la conversation principale reste valide du début à la fin. Le raisonnement coûteux se fait dans un contexte séparé et court."
+  },
+  {
+   "t": "Run every turn at high effort, so that the cache stays valid and quality is preserved",
+   "ok": false,
+   "why": "Le cache tient, mais on paie un raisonnement poussé pour les 90 % de tours simples. L'économie recherchée disparaît."
+  },
+  {
+   "t": "Keep switching the effort, but clear the old tool results just before each switch",
+   "ok": false,
+   "why": "Le changement d'effort provoque toujours une réécriture. L'effacement en ajoute une et retire des données utiles au diagnostic."
+  },
+  {
+   "t": "Extend the cache lifetime well beyond the time between two changes of the effort level",
+   "ok": false,
+   "why": "L'entrée n'expire pas, elle est invalidée par le changement de réglage. Une durée plus longue rendrait seulement chaque écriture plus chère."
+  }
+ ],
+ "takeaway": "Un réglage qui change en cours de session peut coûter plus que ce qu'il économise. Isole le travail difficile dans un sous-agent."
+},
+{
+ "id": "a1-038",
+ "obj": [
+  "A4.2",
+  "A1.5"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A hospital uses Claude to assign reimbursement codes to patient stays. A stay has nine codes on average, and the payer rejects the whole file if one code is wrong. The team reports 96% accuracy per code and considers its target met. Finance sees 30% of files rejected, each reworked at a cost of €45. Which success criterion should drive the evaluation?",
+ "options": [
+  {
+   "t": "The accuracy per code, weighted by the reimbursement amount attached to each code",
+   "ok": false,
+   "why": "Le payeur rejette le dossier pour n'importe quel code, même de faible montant. La pondération masquerait ces rejets."
+  },
+  {
+   "t": "The accuracy per code, with the target raised from 96% to 98% on the same test set",
+   "ok": false,
+   "why": "À 98 % par code, environ 17 % des dossiers seraient encore rejetés. Le chiffre continuerait de cacher le résultat métier."
+  },
+  {
+   "t": "The average number of codes that experts have to correct in each file every month",
+   "ok": false,
+   "why": "Deux erreurs dans un dossier ou une dans deux dossiers donnent la même moyenne, mais pas le même nombre de rejets."
+  },
+  {
+   "t": "The share of files in which all codes are right, because one error rejects the file",
+   "ok": true,
+   "why": "Le métier paie par dossier, pas par code. Avec neuf codes à 96 %, environ 69 % des dossiers seulement sont entièrement justes, ce que voit la finance."
+  }
+ ],
+ "takeaway": "Mesure dans l'unité que le métier accepte ou refuse. Une exactitude par champ flatte un résultat par dossier."
+},
+{
+ "id": "a1-039",
+ "obj": [
+  "A1.6"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A public health agency may use Claude through one cloud provider only, under a five-year agreement. To avoid lock-in, its platform team built an adapter that supports four surfaces and exposes only the features common to all four. Prompt caching and structured outputs are available on the approved surface but missing from the adapter. Input cost is six times the forecast, and 3% of outputs fail to parse. What is the best correction?",
+ "options": [
+  {
+   "t": "Keep only a thin interface to the approved surface, so that all its features can be used",
+   "ok": true,
+   "why": "L'agence retrouve le cache et les sorties structurées, qui expliquent les deux symptômes. Une interface mince garde un seul endroit à modifier si la surface change un jour."
+  },
+  {
+   "t": "Keep the adapter, and negotiate access to a second surface that makes its portability useful",
+   "ok": false,
+   "why": "L'accord impose un seul fournisseur pour cinq ans. On chercherait un usage à l'adaptateur au lieu de corriger le coût et les erreurs."
+  },
+  {
+   "t": "Remove the interface and let each application call the approved surface with its own client",
+   "ok": false,
+   "why": "Les fonctions reviennent, mais les identifiants de modèle et les réglages se dispersent dans chaque application. La prochaine migration coûterait plus cher."
+  },
+  {
+   "t": "Keep the four-surface adapter, and add a response cache and a JSON repair step inside it",
+   "ok": false,
+   "why": "On reconstruit moins bien deux fonctions que la surface offre déjà. L'adaptateur grossit pour servir trois surfaces interdites."
+  }
+ ],
+ "takeaway": "La portabilité se paie. Une interface mince suffit, le plus petit dénominateur commun te prive des fonctions utiles."
+},
+{
+ "id": "a1-040",
+ "obj": [
+  "A3.3"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An insurer's policy assistant must answer within 6 seconds and be right at least 90% of the time. It takes 3.1 seconds, costs well under budget, and is right 81% of the time. After reranking, the 8 best passages go to Claude. The passage that holds the answer is among the top 8 in 83% of cases and among the top 20 in 96%. When it is present, 97% of answers are right. Which change should come first?",
+ "options": [
+  {
+   "t": "Move to a more capable model to make better use of the 8 passages it is given",
+   "ok": false,
+   "why": "Claude répond déjà juste dans 97 % des cas quand le passage est là. Aucun modèle ne lira celui qu'il ne reçoit pas."
+  },
+  {
+   "t": "Cache the passages retrieved most often, to bring the response time further down",
+   "ok": false,
+   "why": "La latence n'est pas la contrainte : il reste presque la moitié du budget. L'exactitude ne bougerait pas."
+  },
+  {
+   "t": "Give more candidates to the reranker, and still send only the 8 best to Claude",
+   "ok": false,
+   "why": "Le bon passage est déjà candidat dans 96 % des cas. Il se perd à la coupure à 8, que ce réglage laisse en place."
+  },
+  {
+   "t": "Send the 20 best passages to Claude, then measure latency and accuracy again",
+   "ok": true,
+   "why": "Le passage manque dans 17 % des cas et la latence a 2,9 secondes de marge. Avec 20 passages, l'exactitude attendue approche 0,96 × 0,97, soit 93 %."
+  }
+ ],
+ "takeaway": "Trouve la contrainte qui lie, puis dépense la marge que tu as ailleurs. Ici, de la latence contre du rappel."
+},
+{
+ "id": "a1-041",
+ "obj": [
+  "A1.5"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A telecom operator's support workflow answers in 4 seconds, costs €0.05 per request and resolves 78% of requests. The rest go to advisors at €5 each. An agent would resolve half of these failures, in 40 seconds and for €0.30 per request. The contract requires a first answer within 6 seconds, allows a follow-up within the hour, and caps model spend at €0.15 per request on average. An existing check detects failed answers reliably. Which design creates the most value?",
+ "options": [
+  {
+   "t": "Run the workflow on all requests, and the agent only on the failures that the check detects",
+   "ok": true,
+   "why": "Dépense moyenne : 0,05 + 0,22 × 0,30 = 0,116 €, sous le plafond, et la première réponse part en 4 secondes. La moitié des reprises à 5 € disparaît."
+  },
+  {
+   "t": "Keep the workflow alone: the agent breaks both the response time and the spending cap",
+   "ok": false,
+   "why": "C'est vrai si l'agent traite tout. Réservé aux 22 % d'échecs et envoyé en différé, il respecte les deux limites et évite 0,55 € de reprise par demande."
+  },
+  {
+   "t": "Replace the workflow with the agent, since each extra resolution saves €5 of advisor time",
+   "ok": false,
+   "why": "L'agent seul met 40 secondes et coûte 0,30 €. Il viole le délai et le plafond, quel que soit le gain par demande."
+  },
+  {
+   "t": "Run both on all requests, send the workflow's answer first and the agent's answer later",
+   "ok": false,
+   "why": "La dépense atteint 0,35 € par demande, plus du double du plafond. L'agent travaille pour rien sur les 78 % déjà résolus."
+  }
+ ],
+ "takeaway": "Une contrainte élimine une option seule, pas toujours sa combinaison avec une autre. Teste l'hybride avec les chiffres."
+},
+{
+ "id": "a1-042",
+ "obj": [
+  "A6.3"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "At 2 a.m., an energy supplier's agent starts sending payment reminders to customers who have already paid. The on-call engineer sees it within ten minutes. The handoff file describes the architecture, the eval set, the pinned model version and the response to API errors. The engineer calls the project team, then the billing manager, then the data office. Five hours later, he revokes the agent's database account, which also stops two other services. What was missing from the handoff?",
+ "options": [
+  {
+   "t": "A tested way to disable each tool, with the role that is allowed to use it",
+   "ok": true,
+   "why": "Le problème est vu en dix minutes, puis personne ne sait quoi couper ni qui décide. D'où trois appels, cinq heures d'envois et une coupure bien trop large."
+  },
+  {
+   "t": "A larger eval set, with cases of customers who have already paid their invoices",
+   "ok": false,
+   "why": "Ces cas aideraient à éviter la prochaine panne. Ils n'auraient pas arrêté les envois cette nuit-là."
+  },
+  {
+   "t": "A more detailed architecture diagram, showing how the agent connects to billing",
+   "ok": false,
+   "why": "L'ingénieur savait ce qui se passait. Un schéma ne dit ni quel interrupteur utiliser ni qui a le droit de le faire."
+  },
+  {
+   "t": "A commitment from the project team to stay reachable at night for six more months",
+   "ok": false,
+   "why": "Joindre l'équipe projet aurait raccourci cette nuit-là. L'exploitation dépendrait encore d'elle, et le trou reviendrait au bout de six mois."
+  }
+ ],
+ "takeaway": "Une passation est complète si l'astreinte peut agir seule à 2 heures du matin : le geste, et le droit de le faire."
+},
+{
+ "id": "a1-043",
+ "obj": [
+  "A2.4"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "An insurer's claims agent exceeds its token budget. An average session runs 14 turns. At the last turn, the context holds 96,000 tokens: 6,000 for tools and system prompt, 5,000 of dialogue, and 85,000 from damage photos sent at full resolution in the first message. The cache read rate is 92%. On the eval set, accuracy is the same when photos are resized to a third of those tokens. Which change does the most for the budget with no loss of quality?",
+ "options": [
+  {
+   "t": "Shorten the system prompt and tool descriptions, which are resent every turn",
+   "ok": false,
+   "why": "Ces 6 000 tokens pèsent 6 % du contexte. Même en les divisant par deux, le budget resterait dépassé."
+  },
+  {
+   "t": "Resize the photos before they are sent for the first time in the session",
+   "ok": true,
+   "why": "Les photos font 89 % du contexte et sont relues à chaque tour. Les réduire avant le premier envoi économise sur les 14 tours, avec une qualité mesurée identique."
+  },
+  {
+   "t": "Summarize the dialogue every five turns, and carry only the summary forward",
+   "ok": false,
+   "why": "Le dialogue compte pour 5 000 tokens sur 96 000. Le résumer ferait perdre du détail pour un gain négligeable."
+  },
+  {
+   "t": "Extend the cache lifetime, so that the photos are read from the cache more often",
+   "ok": false,
+   "why": "Le taux de lecture est déjà de 92 %. Les photos occuperaient toujours la même place et seraient facturées à chaque lecture."
+  }
+ ],
+ "takeaway": "Regarde d'abord ce qui remplit le contexte. Le plus gros poste se réduit avant son premier envoi."
+},
+{
+ "id": "a1-044",
+ "obj": [
+  "A1.6"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An insurer's only approved surface for Claude is its cloud provider's service in a European region, which offers no managed agent runtime. The team wrote its own loop on the Messages API for an agent that edits files, runs scripts and works for up to an hour. Two engineers now spend most of their time fixing session resume, context compaction and file editing. The insurer already operates a container platform. What should the architect recommend?",
+ "options": [
+  {
+   "t": "Keep the custom loop and add a third engineer until resume and compaction are stable",
+   "ok": false,
+   "why": "L'équipe continuerait à réécrire ce qu'un harness existant fournit. Ce code n'apporte aucun avantage propre à l'assureur."
+  },
+  {
+   "t": "Host the Agent SDK in the insurer's containers and keep the approved model endpoint",
+   "ok": true,
+   "why": "Le SDK fournit les sessions, la compaction et l'édition de fichiers. Il tourne chez l'assureur et appelle la surface déjà approuvée."
+  },
+  {
+   "t": "Move the agent to a managed runtime on another surface, and seek approval afterwards",
+   "ok": false,
+   "why": "La surface approuvée est une contrainte ferme. Migrer avant l'accord met l'assureur hors de ses propres règles."
+  },
+  {
+   "t": "Expose the current loop through an MCP server, and share its upkeep with other teams",
+   "ok": false,
+   "why": "Le protocole ne répare ni la reprise ni la compaction. Il ajoute des dépendants à un code instable."
+  }
+ ],
+ "takeaway": "Runtime géré absent de la surface imposée, fichiers et sessions longues : héberge l'Agent SDK toi-même."
+},
+{
+ "id": "a1-045",
+ "obj": [
+  "A3.1"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "A telecom operator reviews the tools of an agent that investigates radio site alarms. Over three months, `read_alarms` was used in every session, `restart_site(site_id)` in 5%, always for the site under investigation, and `send_sms(number, text)` in 30%, always to the on-call technician. `export_subscribers` was never used. The agent also reads free-text comments left by subcontractors. Which changes apply least privilege without blocking the work? Select THREE.",
+ "options": [
+  {
+   "t": "Remove `export_subscribers` from the agent and revoke the matching permission",
+   "ok": true,
+   "why": "Aucun appel en trois mois, et un export massif serait la pire sortie en cas d'injection. Retirer l'outil et le droit ferme ce chemin."
+  },
+  {
+   "t": "Keep the four tools as they are and review the complete log of their calls each week",
+   "ok": false,
+   "why": "La revue constaterait un export ou un redémarrage abusif plusieurs jours après. Elle ne réduit aucune capacité."
+  },
+  {
+   "t": "Limit `restart_site` to the site attached to the alarm that is being investigated",
+   "ok": true,
+   "why": "Tous les usages observés portent sur ce site. La limite vit dans le code et ne gêne aucun cas réel."
+  },
+  {
+   "t": "Have the code set the SMS recipient from the on-call roster, not from an argument",
+   "ok": true,
+   "why": "Le seul usage légitime est l'astreinte. Sans paramètre de destinataire, un commentaire piégé ne peut plus faire écrire à un tiers."
+  },
+  {
+   "t": "Load `export_subscribers` on demand, and keep its definition out of the context",
+   "ok": false,
+   "why": "L'outil resterait appelable. La découverte à la demande économise des tokens, elle ne retire aucun droit."
+  }
+ ],
+ "takeaway": "Pour chaque outil : retirer ce qui ne sert pas, puis borner le reste à l'usage que montrent les traces."
+},
+{
+ "id": "a1-046",
+ "obj": [
+  "A7.3"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "At an energy company, a coding agent opens pull requests with the personal token of the lead engineer. The branch rule requires one approval from someone other than the author. Reviewers approve quickly, assuming that the lead has written and checked the change. After an outage, it turns out that nobody had read the faulty code. Which change best restores accountability?",
+ "options": [
+  {
+   "t": "Have a review agent comment on each pull request before a person can approve it",
+   "ok": false,
+   "why": "Des commentaires automatiques aident à trouver des défauts. Ils renforcent aussi l'idée que quelqu'un a déjà vérifié."
+  },
+  {
+   "t": "Give the agent its own identity, and require review by a named human owner",
+   "ok": true,
+   "why": "Les relecteurs voient alors qu'un agent a écrit le code, et une personne précise en répond. L'hypothèse « le lead a vérifié » disparaît."
+  },
+  {
+   "t": "Require a second approval on all pull requests, including those written by people",
+   "ok": false,
+   "why": "Deux personnes peuvent faire la même supposition. L'auteur affiché resterait faux, et tout le travail ralentirait."
+  },
+  {
+   "t": "Add a line to each commit stating that the change was made with the help of AI",
+   "ok": false,
+   "why": "La mention informe ceux qui la lisent. Elle ne désigne personne et n'oblige personne à relire."
+  }
+ ],
+ "takeaway": "Un agent signe sous sa propre identité, et un humain nommé répond de chaque changement."
+},
+{
+ "id": "a1-047",
+ "obj": [
+  "A3.4"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "For twelve days, a hospital's booking assistant told most patients that no appointment was available. After a permission change, the scheduling API had been returning an empty list with a success status instead of the real slots. Availability, latency and error rates stayed normal, and a judge model rated the answers polite and clear. Which signals would have revealed the failure within hours? Select TWO.",
+ "options": [
+  {
+   "t": "The share of empty results returned by each tool, compared with its usual level",
+   "ok": true,
+   "why": "Une liste vide devient soudain la règle au lieu de l'exception. L'écart apparaît dès les premières heures, malgré le statut de succès."
+  },
+  {
+   "t": "The rate of HTTP 5xx responses from the scheduling API, measured every minute",
+   "ok": false,
+   "why": "L'API répondait avec un statut de succès. Mesurer plus souvent un compteur à zéro ne révèle rien."
+  },
+  {
+   "t": "The 99th percentile response time of the scheduling tool, by hospital site",
+   "ok": false,
+   "why": "Une liste vide se renvoie aussi vite qu'une liste pleine, et l'énoncé dit que la latence est normale."
+  },
+  {
+   "t": "The share of conversations that end with a confirmed booking, tracked every hour",
+   "ok": true,
+   "why": "C'est l'issue que le service doit produire. Elle s'effondre le jour même, quelle que soit la cause technique."
+  },
+  {
+   "t": "The average number of tokens per conversation, by language and by channel",
+   "ok": false,
+   "why": "Il pourrait varier un peu, sans dire pourquoi ni dans quel sens s'alarmer. Il ne mesure pas le résultat attendu."
+  }
+ ],
+ "takeaway": "Surveille ce que l'outil renvoie et ce que l'utilisateur obtient, pas seulement les codes de statut."
+},
+{
+ "id": "a1-048",
+ "obj": [
+  "A6.1"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "An architect reviews the commitments made for a bank's customer assistant. The transfer service rejects amounts above €500 without a second approval. In the pilot, the first word appeared within 1.2 seconds at the 95th percentile. Requests are queued and acknowledged when the model is unavailable. Which commitments can the architecture NOT guarantee as they are written? Select TWO.",
+ "options": [
+  {
+   "t": "\"The first word will appear within 3 seconds for at least 95% of the requests\"",
+   "ok": false,
+   "why": "L'engagement porte sur un centile et le pilote mesure 1,2 seconde. La marge est confortable."
+  },
+  {
+   "t": "\"Requests received during a model outage will be acknowledged and processed later\"",
+   "ok": false,
+   "why": "La file d'attente couvre ce cas, sans dépendre de la disponibilité du modèle."
+  },
+  {
+   "t": "\"Each call summary will contain every important point raised by the customer\"",
+   "ok": true,
+   "why": "Le résumé est une sortie probabiliste, et « important » n'est pas défini. Il faut un taux, une population et une méthode de mesure."
+  },
+  {
+   "t": "\"No text in a customer message will ever influence the assistant's behavior\"",
+   "ok": true,
+   "why": "Aucun contrôle en code ne garantit comment un modèle réagit à un texte. On peut borner les effets et mesurer un taux, pas promettre « jamais »."
+  },
+  {
+   "t": "\"No transfer above €500 will be sent without a second approval by an employee\"",
+   "ok": false,
+   "why": "Le service de virement rejette lui-même ces montants. Le code l'impose, donc la promesse tient."
+  }
+ ],
+ "takeaway": "« Jamais » et « chaque » sont réservés à ce que le code impose. Pour ce que dit le modèle, écris un taux."
+},
+{
+ "id": "a1-049",
+ "obj": [
+  "A5.5"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "A hospital's policy says that patient names and identifiers must not leave its network. The team sends consultation notes to Claude with this instruction: \"Replace every name with a code, then summarize.\" The summaries contain no names. An auditor nevertheless reports a breach of the policy. Each summary must still be filed in the right patient's record. Which design meets the policy?",
+ "options": [
+  {
+   "t": "Check every summary for names before it is stored, and delete it if one is found",
+   "ok": false,
+   "why": "Le contrôle porte sur la réponse. Les notes complètes ont déjà quitté le réseau dans la requête."
+  },
+  {
+   "t": "Keep the instruction, and encrypt the connection with a key owned by the hospital",
+   "ok": false,
+   "why": "Le chiffrement protège le trajet. Le fournisseur reçoit toujours les noms, ce que la politique interdit."
+  },
+  {
+   "t": "Replace identifiers before the call, so that only codes leave the hospital network",
+   "ok": true,
+   "why": "Claude ne reçoit plus que des codes, donc rien d'identifiant ne sort. La table de correspondance reste à l'hôpital et permet de classer le résumé."
+  },
+  {
+   "t": "Sign an agreement under which the provider keeps no copy of the notes or summaries",
+   "ok": false,
+   "why": "Cela règle la durée de conservation. La politique interdit la sortie elle-même, même sans stockage."
+  }
+ ],
+ "takeaway": "Demander au modèle de masquer une donnée, c'est déjà la lui avoir envoyée. Masque avant l'appel."
+},
+{
+ "id": "a1-050",
+ "obj": [
+  "A2.5"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A health platform serves 60 clinics. Each request is assembled in this order: tools, a protocol specific to the clinic (8,000 tokens), clinical guidelines shared by all clinics (30,000 tokens), then the patient conversation. One cache breakpoint follows the guidelines. A small clinic sends about one request every ten minutes, while the platform receives several per second. Small clinics almost always write the cache and seldom read it. Which change reduces input cost the most?",
+ "options": [
+  {
+   "t": "Keep the current order and add a breakpoint between the clinic protocol and the guidelines",
+   "ok": false,
+   "why": "Les recommandations restent derrière un contenu propre à chaque clinique. Leur préfixe diffère toujours d'une clinique à l'autre."
+  },
+  {
+   "t": "Put the shared guidelines first, so that all clinics read the same cache entry for them",
+   "ok": true,
+   "why": "Le trafic des 60 cliniques garde alors en vie les 30 000 tokens communs. Seul le protocole de 8 000 tokens reste propre à chaque clinique."
+  },
+  {
+   "t": "Merge the 60 clinic protocols into a single block that is identical in every request",
+   "ok": false,
+   "why": "Le préfixe serait bien commun, mais chaque requête lirait environ 480 000 tokens de protocoles. Même au tarif du cache, c'est plus cher, et Claude pourrait suivre le mauvais."
+  },
+  {
+   "t": "Move the shared guidelines after the conversation, close to the latest patient question",
+   "ok": false,
+   "why": "Placées après un contenu qui change à chaque tour, elles ne seraient jamais relues depuis le cache."
+  }
+ ],
+ "takeaway": "Du plus partagé au plus spécifique : ce qui sert à tous passe avant ce qui sert à un seul."
+},
+{
+ "id": "a1-051",
+ "obj": [
+  "A7.2",
+  "A5.4"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "At a bank, developers who use Claude Code get about 150 permission prompts a day. They accept 99% of them in under a second. Last week, one of them accepted a deletion in a shared database this way. Most prompts concern tests, searches and edits inside the repository. Which configuration best restores the value of the prompts?",
+ "options": [
+  {
+   "t": "Require a second developer to confirm each permission request during working hours",
+   "ok": false,
+   "why": "Deux personnes cliqueraient 150 fois par jour au lieu d'une. La cause est le nombre de demandes sans enjeu."
+  },
+  {
+   "t": "Skip all permission prompts, and rely on code review before anything reaches production",
+   "ok": false,
+   "why": "La revue de code ne voit pas une suppression en base, qui agit tout de suite. On retire le seul contrôle placé avant l'action."
+  },
+  {
+   "t": "Keep all of the prompts, and add a two-second delay before the accept button can be used",
+   "ok": false,
+   "why": "150 attentes par jour agacent sans informer. Le réflexe d'accepter reviendrait après quelques jours."
+  },
+  {
+   "t": "Pre-approve routine commands in a sandbox, so that prompts appear only for risky actions",
+   "ok": true,
+   "why": "Les demandes sans enjeu disparaissent et la sandbox borne ce qui passe seul. Il reste peu de demandes, donc chacune est lue."
+  }
+ ],
+ "takeaway": "Une demande n'a de valeur que si elle est rare. Autorise la routine par règle, borne-la, et garde l'humain pour le risque."
+},
+{
+ "id": "a1-052",
+ "obj": [
+  "A4.5"
+ ],
+ "type": "single",
+ "level": 1,
+ "stem": "An energy supplier's assistant sometimes quotes €0.1842 per kWh, which is wrong. In every failing trace, the right price is present in the retrieved passages. The figure 0.1842 appears in no passage, tool result or earlier message. It does appear in the system prompt, in a sample dialogue added last month to set the tone. The failures began the next day. Where does the fault lie?",
+ "options": [
+  {
+   "t": "In the pricing data, which still contains last month's price for some contracts",
+   "ok": false,
+   "why": "0,1842 ne figure dans aucun passage ni résultat d'outil. La source n'a jamais fourni cette valeur."
+  },
+  {
+   "t": "In the prompt, whose sample dialogue holds a realistic price that Claude reuses",
+   "ok": true,
+   "why": "Le chiffre faux n'existe qu'à cet endroit, et les échecs commencent le lendemain de l'ajout. Claude copie le contenu de l'exemple avec son ton."
+  },
+  {
+   "t": "In retrieval, which does not rank the passage with the correct price high enough",
+   "ok": false,
+   "why": "Le bon passage est dans le contexte de tous les échecs. La recherche a fait son travail."
+  },
+  {
+   "t": "In the model, which makes up figures when several prices are close to each other",
+   "ok": false,
+   "why": "Le chiffre n'est pas inventé : il est écrit mot pour mot dans le system prompt."
+  }
+ ],
+ "takeaway": "Cherche d'où vient la valeur fausse, mot pour mot, dans tout ce que Claude a reçu. Un exemple réaliste peut contaminer la réponse."
+},
+{
+ "id": "a1-053",
+ "obj": [
+  "A1.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "At a hospital group, Claude drafts discharge summaries and a physician signs them, as the law requires. Drafts are 97% accurate, but adoption is falling. Physicians need 11 minutes to check a draft, against 10 minutes to write a summary themselves. A time study shows that 8 of those 11 minutes are spent searching the record for the source of each statement. Which change is most likely to recover the value of the delegation?",
+ "options": [
+  {
+   "t": "Link each statement in the draft to the record entry that supports it",
+   "ok": true,
+   "why": "Les 8 minutes perdues viennent de la recherche des sources. Un lien direct les supprime et laisse au médecin une vraie vérification avant signature."
+  },
+  {
+   "t": "Let physicians sign without checking when Claude reports no uncertainty",
+   "ok": false,
+   "why": "La signature engage le médecin, et une incertitude non déclarée ne prouve pas que le texte est juste. On gagne du temps en supprimant le contrôle."
+  },
+  {
+   "t": "Move to a more capable model to bring draft accuracy from 97% to 99%",
+   "ok": false,
+   "why": "Le médecin devrait toujours retrouver la source de chaque phrase pour savoir où sont les 1 % restants. Le temps de contrôle ne bougerait presque pas."
+  },
+  {
+   "t": "Have a second model check each draft, so that physicians read its verdict",
+   "ok": false,
+   "why": "Un verdict ne donne pas au signataire de quoi juger par lui-même. Deux modèles peuvent aussi rater la même erreur."
+  }
+ ],
+ "takeaway": "Une délégation rapporte si vérifier coûte moins cher que faire. Réduis d'abord le prix de la vérification."
+},
+{
+ "id": "a1-054",
+ "obj": [
+  "A7.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A hospital wants to prevent Claude Code from sending patient identifiers to external services. A hook runs after each tool call, scans the command and raises an alert. In one month it raised nine alerts, all of them justified. In all nine cases, the data had already left the network. What should the team change?",
+ "options": [
+  {
+   "t": "Add to `CLAUDE.md` that patient identifiers must not be sent to outside services",
+   "ok": false,
+   "why": "Le fichier oriente Claude sans rien bloquer. Il peut compléter un contrôle, pas en tenir lieu."
+  },
+  {
+   "t": "Make the scan stricter, and include partial or reformatted identifiers in its rules",
+   "ok": false,
+   "why": "Plus de détections après coup feraient plus d'alertes, pas moins de fuites. Le moment du contrôle reste le même."
+  },
+  {
+   "t": "Keep the hook where it is, and have it page the security team instead of logging",
+   "ok": false,
+   "why": "L'équipe serait prévenue plus vite d'une fuite déjà faite. L'objectif est d'empêcher l'envoi."
+  },
+  {
+   "t": "Run the same check before each tool call, so that a match blocks the call itself",
+   "ok": true,
+   "why": "La détection est juste, elle arrive trop tard. Placée avant l'exécution, elle peut refuser l'appel."
+  }
+ ],
+ "takeaway": "Un contrôle placé après l'action constate. Pour empêcher, il se place avant et il bloque."
+},
+{
+ "id": "a1-055",
+ "obj": [
+  "A5.1"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A child protection service uses Claude to summarize case reports and send them to partner agencies. After a report went to a wrong external address, the team installed a filter that blocks inputs mentioning violence or abuse. It rejects 18% of the caseworkers' legitimate reports, and a second report has since reached a wrong address. Which control closes the risk without harming normal use?",
+ "options": [
+  {
+   "t": "Lower the sensitivity of the filter until it blocks under 5% of legitimate reports",
+   "ok": false,
+   "why": "Le filtre regarde le thème, que tous les rapports de ce service partagent. Même bien réglé, il ne vérifie aucune adresse."
+  },
+  {
+   "t": "Log all outgoing messages, and have a supervisor review the addresses once a week",
+   "ok": false,
+   "why": "Le rapport serait déjà parti depuis plusieurs jours. Un envoi de ce type ne se rattrape pas."
+  },
+  {
+   "t": "Add a warning to the prompt asking Claude to check each address before it sends one",
+   "ok": false,
+   "why": "Claude n'a pas de référence pour juger l'adresse, et une consigne n'empêche pas l'envoi."
+  },
+  {
+   "t": "Replace the filter with a rule that allows sending to registered partner agencies only",
+   "ok": true,
+   "why": "Le danger est le destinataire, pas le sujet du rapport. Une allowlist imposée par le code ferme cette sortie, et les 18 % de rapports bloqués passent à nouveau."
+  }
+ ],
+ "takeaway": "Place le garde-fou là où l'abus et l'usage normal se séparent. Ici, c'est l'adresse, pas le vocabulaire."
+},
+{
+ "id": "a1-056",
+ "obj": [
+  "A3.6"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An energy supplier wrapped its meter, billing and outage systems as three agents. The customer assistant reaches them through an agent-to-agent protocol. A question such as \"what is my last reading?\" takes 11 seconds. The trace shows two model calls in the assistant, two in the meter agent, and a 90 ms database read. The three agents only look up data, and the same team maintains everything. What should change?",
+ "options": [
+  {
+   "t": "Expose the three systems as plain tools, since looking up data needs no second model",
+   "ok": true,
+   "why": "Ces agents ne jugent rien, ils lisent. En outils, la question garde deux appels au modèle au lieu de quatre."
+  },
+  {
+   "t": "Give the three agents a smaller model, and shorten the answers that they send back",
+   "ok": false,
+   "why": "Chaque lecture traverserait encore un modèle qui n'apporte aucune décision. On réduit un poste qui peut disparaître."
+  },
+  {
+   "t": "Replace the agent-to-agent protocol with a message queue, to reduce network time",
+   "ok": false,
+   "why": "Le temps se passe dans quatre générations, pas sur le réseau. Changer de transport ne gagne que des millisecondes."
+  },
+  {
+   "t": "Keep the three agents, and query them in parallel for each question to save some time",
+   "ok": false,
+   "why": "Une question sur le compteur n'a besoin que d'un système. On lancerait deux agents inutiles sans raccourcir le troisième."
+  }
+ ],
+ "takeaway": "Un agent se justifie si l'autre côté juge. Pour une simple lecture, un outil suffit et coûte moins d'allers-retours."
+},
+{
+ "id": "a1-057",
+ "obj": [
+  "A4.4",
+  "A1.5"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "A telecom operator hesitates between its current configuration and one that costs 40% more. Finance will approve the change only for a gain of at least 4 points in resolution rate. The budget covers 1,000 graded runs. A power calculation, based on running both configurations on the same cases, gives 500 cases to detect a gain of 4 points and 2,000 cases to detect 2 points. How should the team use its budget?",
+ "options": [
+  {
+   "t": "Run both configurations on the same 500 cases, since only a 4-point gain matters",
+   "ok": true,
+   "why": "500 cas appariés font 1 000 exécutions et suffisent pour l'écart qui change la décision. Un gain de 2 points ne serait pas approuvé de toute façon."
+  },
+  {
+   "t": "Run each configuration on 500 different cases, to cover twice as many situations",
+   "ok": false,
+   "why": "Le calcul suppose les mêmes cas des deux côtés. Avec des cas différents, la difficulté des lots brouille l'écart et la puissance baisse."
+  },
+  {
+   "t": "Run both configurations on the same 100 cases, five times each, to cancel out noise",
+   "ok": false,
+   "why": "Les répétitions réduisent le bruit d'essai, pas la variation entre cas. Avec 100 cas, un écart de 4 points resterait indécidable."
+  },
+  {
+   "t": "Wait until the budget covers the 2,000 cases that a gain of 2 points requires",
+   "ok": false,
+   "why": "Un gain de 2 points ne justifierait pas les 40 % de surcoût. On retarde la décision pour une précision sans usage."
+  }
+ ],
+ "takeaway": "Fixe d'abord l'écart qui changerait la décision. Il donne le nombre de cas, et le budget va aux cas différents."
+},
+{
+ "id": "a1-058",
+ "obj": [
+  "A1.5"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "An energy supplier's assistant serves two segments. Household questions: 40,000 a month, 91% resolved, €3 saved per resolution. Business contract questions: 3,000 a month, 62% resolved, €70 saved per resolution. The team spent two quarters raising the household rate from 88% to 91%, and management sees little change in savings. Two projects of equal cost are now proposed, each expected to raise one segment's rate by 5 points. What should the architect recommend?",
+ "options": [
+  {
+   "t": "The business segment, where 150 more resolutions a month bring in more savings",
+   "ok": true,
+   "why": "150 résolutions à 70 € font 10 500 € par mois, contre 2 000 à 3 €, soit 6 000 €. À coût égal, ce projet rapporte 75 % de plus."
+  },
+  {
+   "t": "Both segments at half scale, until one of them proves more valuable than the other one",
+   "ok": false,
+   "why": "Partager le budget donne un résultat moyen, sous celui du meilleur projet. Les chiffres du scénario suffisent à trancher."
+  },
+  {
+   "t": "The household segment, where 2,000 more resolutions a month bring in more savings",
+   "ok": false,
+   "why": "Le nombre est 13 fois plus grand, mais chaque résolution n'y vaut que 3 €. Le total, 6 000 €, reste sous les 10 500 € de l'autre segment."
+  },
+  {
+   "t": "The household segment, where the rate is closer to 100% and therefore easier to complete",
+   "ok": false,
+   "why": "Les deux projets coûtent le même prix, par hypothèse. Être proche de 100 % ne dit rien de la valeur créée."
+  }
+ ],
+ "takeaway": "Un point de qualité n'a pas la même valeur partout. Multiplie volume, gain et valeur avant de choisir où investir."
+},
+{
+ "id": "a1-059",
+ "obj": [
+  "A4.3"
+ ],
+ "type": "multi",
+ "level": 3,
+ "stem": "A bank uses a judge model to compare the answers of two prompts. The new prompt wins 64% of comparisons. Its answers are twice as long on average, and they were always shown to the judge in second place. Advisors who tried both prompts saw no difference. Before trusting the result, the team wants to know whether position or length explains it. Which checks separate these effects from real quality? Select TWO.",
+ "options": [
+  {
+   "t": "Compare 2,000 pairs instead of 200, in order to narrow the confidence interval",
+   "ok": false,
+   "why": "On obtiendrait une estimation plus précise du même score biaisé. La taille de l'échantillon ne corrige pas un biais."
+  },
+  {
+   "t": "Ask the judge for a score from 1 to 100 instead of the name of a winner per pair",
+   "ok": false,
+   "why": "Une échelle fine ajoute du bruit, et une réponse longue peut toujours recevoir une meilleure note."
+  },
+  {
+   "t": "Tell the judge to ignore the order and the length of the answers that it compares",
+   "ok": false,
+   "why": "La consigne ne mesure rien, et un biais n'obéit pas à une demande d'impartialité. L'équipe ne saurait toujours pas ce qui explique les 64 %."
+  },
+  {
+   "t": "Judge each pair in both orders, and keep only the verdicts that do not change",
+   "ok": true,
+   "why": "Si le gagnant change avec l'ordre, le juge note une place et non une réponse. Ce test isole le biais de position."
+  },
+  {
+   "t": "Pad some answers with empty sentences, and see whether the judge changes its verdict",
+   "ok": true,
+   "why": "Le contenu utile est identique, seule la longueur varie. Un verdict qui bascule démontre un biais de verbosité."
+  }
+ ],
+ "takeaway": "Pour prouver un biais, change une seule chose qui ne devrait pas compter, et regarde si le verdict bouge."
+},
+{
+ "id": "a1-060",
+ "obj": [
+  "A3.4"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A telecom operator's assistant falls back to a smaller model when the main one returns rate limit errors. After traffic grew, 40% of answers came from the smaller model for nine days, and complaints about quality rose. Nobody was alerted: after fallback, the error rate was 0.1%, and average latency had even improved. Which monitoring signal would have exposed the situation on the first day?",
+ "options": [
+  {
+   "t": "Median and 95th percentile latency per endpoint, compared with the previous week",
+   "ok": false,
+   "why": "La latence s'est améliorée, car le petit modèle répond plus vite. Le signal irait dans le sens rassurant."
+  },
+  {
+   "t": "The share of answers by model actually served, with an alert on the fallback rate",
+   "ok": true,
+   "why": "Le fallback a masqué l'erreur sans masquer le modèle qui a répondu. Ce rapport passe de presque 0 à 40 % dès le premier jour."
+  },
+  {
+   "t": "The error rate seen by users after all retries, with a much tighter alert threshold",
+   "ok": false,
+   "why": "Après fallback, presque tout réussit : le taux est de 0,1 %. Un seuil plus serré surveillerait un signal qui n'a pas bougé."
+  },
+  {
+   "t": "Total daily token consumption across all models, compared with the monthly budget",
+   "ok": false,
+   "why": "Le volume de tokens change peu quand un modèle en remplace un autre. Le total ne dit pas lequel a répondu."
+  }
+ ],
+ "takeaway": "Un fallback qui marche cache la panne qu'il compense. Mesure sa fréquence comme un signal à part."
+},
+{
+ "id": "a1-061",
+ "obj": [
+  "A2.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A health insurer's assistant supports call-center staff. The system prompt says \"Keep every answer under 80 words\", because staff read answers aloud. Answers are correct and well liked, except for plans with many exclusions: there, 12% of answers leave out an exclusion without saying so. No answer is cut off by a token limit. Which revision of the prompt is best?",
+ "options": [
+  {
+   "t": "Keep the limit, and add that answers must be complete and accurate in every situation",
+   "ok": false,
+   "why": "Les deux consignes se contredisent dès que les exclusions dépassent 80 mots. Claude devrait encore choisir laquelle sacrifier."
+  },
+  {
+   "t": "Remove the length limit, since the short format is what causes the missing exclusions",
+   "ok": false,
+   "why": "Les réponses courtes conviennent dans la plupart des cas et se lisent à voix haute. On perdrait un comportement apprécié pour corriger un cas limite."
+  },
+  {
+   "t": "Keep 80 words as the default, but let an answer run longer to list every exclusion",
+   "ok": true,
+   "why": "La consigne actuelle ne prévoit pas le conflit entre brièveté et exclusions. On fixe la priorité sans toucher aux réponses qui vont bien."
+  },
+  {
+   "t": "Keep the limit, and end each answer by advising the caller to read the full policy",
+   "ok": false,
+   "why": "L'exclusion reste absente et personne ne sait laquelle. Le conseil transfère le problème à l'assuré."
+  }
+ ],
+ "takeaway": "Quand deux consignes peuvent se heurter, dis laquelle l'emporte et pourquoi."
+},
+{
+ "id": "a1-062",
+ "obj": [
+  "A5.2"
+ ],
+ "type": "multi",
+ "level": 2,
+ "stem": "A telecom operator maps the injection surface of an agent that helps field technicians. The security team wants to list every input that can carry text written by someone outside the company, even when an internal system delivers it. The agent reads the five inputs below at each visit. Which of them belong on this list? Select THREE.",
+ "options": [
+  {
+   "t": "Tool descriptions from a third-party MCP server that its vendor can update",
+   "ok": true,
+   "why": "Claude lit ces descriptions comme des consignes d'usage. Le fournisseur peut les changer sans passer par l'opérateur."
+  },
+  {
+   "t": "Safety procedures written by an internal team and approved before publication",
+   "ok": false,
+   "why": "L'auteur et la validation sont internes. Le risque existe si l'accès en écriture est ouvert, ce que l'énoncé exclut."
+  },
+  {
+   "t": "Names of customers' Wi-Fi networks, read through an internal diagnostics API",
+   "ok": true,
+   "why": "Le client choisit le nom de son réseau. L'API est interne, mais le texte qu'elle transporte vient d'un inconnu."
+  },
+  {
+   "t": "Comments typed by customers in the ticketing system, returned by an internal tool",
+   "ok": true,
+   "why": "L'outil est fiable, le commentaire ne l'est pas. C'est la voie classique d'une injection indirecte."
+  },
+  {
+   "t": "Equipment codes chosen from a fixed list that the network team maintains",
+   "ok": false,
+   "why": "Une liste fermée tenue en interne ne laisse aucune place à un texte libre extérieur."
+  }
+ ],
+ "takeaway": "Pour chaque entrée, demande qui peut écrire dedans, pas quel système la livre."
+},
+{
+ "id": "a1-063",
+ "obj": [
+  "A4.7"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "An insurer moves its triage assistant to a newer model, because the current one will be retired in seven weeks. Accuracy on the eval set is unchanged. After the switch, transfers to a person drop from 9% to 1%, although the mix of cases is stable. The code triggers a transfer when the answer contains the words \"manual review required\". The new model says the same thing in other words. What is the most durable fix?",
+ "options": [
+  {
+   "t": "Require in the prompt that the exact words \"manual review required\" always be used",
+   "ok": false,
+   "why": "Le taux remonterait, sans garantie : une variante suffit pour perdre un transfert en silence. Le même piège attend le prochain modèle."
+  },
+  {
+   "t": "Extend the code with the list of phrases that the new model uses in these answers",
+   "ok": false,
+   "why": "La liste ne couvre que les formulations déjà vues. Chaque changement de modèle ou de prompt la rendrait incomplète."
+  },
+  {
+   "t": "Return the transfer decision as a fixed field, so that the code no longer parses text",
+   "ok": true,
+   "why": "Le code lit alors une valeur prévue, quelle que soit la formulation du modèle. Le couplage à une phrase disparaît, y compris pour la migration suivante."
+  },
+  {
+   "t": "Go back to the previous model until the new one uses the expected words reliably",
+   "ok": false,
+   "why": "L'ancien modèle disparaît dans sept semaines. Revenir quelques jours peut limiter les dégâts, mais ne corrige pas le couplage."
+  }
+ ],
+ "takeaway": "Une migration casse sans erreur tout code qui dépend d'une formulation. Une décision se transmet par un champ, pas par une phrase."
+},
+{
+ "id": "a1-064",
+ "obj": [
+  "A2.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A tax office assistant behaves inconsistently. Asked about a deduction, it sometimes puts five questions to the taxpayer and sometimes assumes that the person is single and answers at once. Its system prompt says: \"Help taxpayers efficiently and accurately.\" Most requests, about deadlines or forms for example, need no personal detail at all. Which revision of the system prompt best fixes this behavior?",
+ "options": [
+  {
+   "t": "List the facts that change an answer, and ask for one only if the question depends on it",
+   "ok": true,
+   "why": "Le prompt ne disait pas quoi faire quand un fait manque. Cette règle donne la conduite à tenir et laisse passer les questions simples."
+  },
+  {
+   "t": "Never ask questions, and give the answer that fits the most common taxpayer profile",
+   "ok": false,
+   "why": "La réponse sera fausse, sans avertissement, pour tous ceux qui n'ont pas ce profil. On fige la mauvaise moitié du comportement actuel."
+  },
+  {
+   "t": "Balance efficiency and accuracy in each case, and ask questions only if truly needed",
+   "ok": false,
+   "why": "« Vraiment nécessaire » laisse Claude deviner le seuil, comme aujourd'hui. Deux comportements opposés respecteraient encore la consigne."
+  },
+  {
+   "t": "Collect marital status, residence and income before answering any question about taxes",
+   "ok": false,
+   "why": "Le comportement devient stable, mais une question sur une date limite déclenche un interrogatoire. La règle bloque la majorité des demandes."
+  }
+ ],
+ "takeaway": "Une sortie qui varie signale un trou dans le prompt. Écris la conduite à tenir, pas une intention."
+},
+{
+ "id": "a1-065",
+ "obj": [
+  "A1.3"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A health insurer writes benefit letters with a loop: one Claude call drafts, a second one critiques, and the draft is revised up to five times. On 600 letters, 92.1% are acceptable after the first draft and 92.4% after the fifth. A letter costs 4.6 times as much as a single draft. Most of the remaining failures are wrong amounts, which the claims system already holds. What should the architect do?",
+ "options": [
+  {
+   "t": "Replace the loop with an agent that decides for itself when a letter is good enough",
+   "ok": false,
+   "why": "L'agent ajoute de la variance et garde le même défaut : rien ne lui dit que le montant est faux."
+  },
+  {
+   "t": "Drop the loop, keep one draft and compare its amounts with the claims system in code",
+   "ok": true,
+   "why": "La boucle ne gagne que 0,3 point pour 4,6 fois le coût. Les échecs restants portent sur des montants connus, qu'une comparaison en code attrape à coup sûr."
+  },
+  {
+   "t": "Use a more capable model as the critic, and keep the five revisions as they are now",
+   "ok": false,
+   "why": "Le critique ne connaît pas les vrais montants, quel que soit son niveau. On paierait plus cher une boucle qui n'a pas l'information utile."
+  },
+  {
+   "t": "Raise the limit to ten revisions, since quality is still rising slightly at the fifth",
+   "ok": false,
+   "why": "Une hausse de 0,3 point en quatre tours tient dans le bruit sur 600 lettres. Cinq tours de plus doubleraient surtout la facture."
+  }
+ ],
+ "takeaway": "Une boucle évaluateur ne se garde que si la critique améliore un résultat mesuré. Un fait connu se vérifie en code."
+},
+{
+ "id": "a1-066",
+ "obj": [
+  "A5.2"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A bank's agent helps advisors process customer emails. It can read accounts and draft replies. To give Claude the whole picture from the start, the harness inserts the text of each incoming email into the system prompt. In tests, instructions hidden in emails are followed in 31% of cases. When the same text is returned by a tool instead, the rate falls to 2%. Which change should come first?",
+ "options": [
+  {
+   "t": "Scan incoming emails for suspicious words, and quarantine every message that has any",
+   "ok": false,
+   "why": "Une consigne cachée peut s'écrire avec des mots ordinaires, et des clients honnêtes seraient bloqués. L'emplacement fautif ne change pas."
+  },
+  {
+   "t": "Remove the account reading tool, and have advisors look up the accounts themselves",
+   "ok": false,
+   "why": "Lire les comptes fait partie du travail demandé. On supprime la fonction alors que le défaut est l'endroit où l'on place l'e-mail."
+  },
+  {
+   "t": "Deliver the email text as an untrusted tool result, outside the system prompt",
+   "ok": true,
+   "why": "Dans le system prompt, le texte d'un inconnu reçoit l'autorité de l'opérateur. Le test mesure l'effet du bon emplacement : de 31 % à 2 %."
+  },
+  {
+   "t": "Add a sentence to the system prompt telling Claude to ignore instructions in emails",
+   "ok": false,
+   "why": "L'e-mail resterait dans le même bloc que cette phrase, avec la même autorité. Les deux consignes se feraient concurrence."
+  }
+ ],
+ "takeaway": "Le contenu d'un tiers entre par un résultat d'outil, jamais par le system prompt. Les droits de l'agent couvrent les 2 % restants."
+},
+{
+ "id": "a1-067",
+ "obj": [
+  "A4.6",
+  "A4.5"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "The cost per completed file of a public health insurer's extraction service doubled in one month. The model, the tokens per call and the cache read rate are unchanged. Calls per file went from 1.1 to 2.3. The extra calls follow validation failures on the \"end of treatment\" date. A rule added last month rejects files in which this date is empty, which is normal for ongoing treatments. What should the team fix?",
+ "options": [
+  {
+   "t": "Tell Claude more firmly to always provide this date, so that files pass the first time",
+   "ok": false,
+   "why": "Claude finirait par inventer une date de fin. Le coût baisserait et les dossiers deviendraient faux."
+  },
+  {
+   "t": "Allow an explicit \"ongoing\" value for this date, in the schema and in the validation rule",
+   "ok": true,
+   "why": "La règle rejette un cas normal, et chaque relance repose la même question sans réponse possible. Une valeur prévue supprime les appels inutiles."
+  },
+  {
+   "t": "Limit extraction to one attempt, and send each rejected file to an operator for review",
+   "ok": false,
+   "why": "Le coût en tokens baisse, mais des dossiers corrects partent en traitement manuel. On déplace la dépense vers des personnes."
+  },
+  {
+   "t": "Use a smaller model from the second attempt on, and keep the current validation rule",
+   "ok": false,
+   "why": "Les appels en trop restent, seulement moins chers. Le petit modèle ne trouvera pas une date qui n'existe pas."
+  }
+ ],
+ "takeaway": "Tokens par appel stables et appels par tâche en hausse : cherche ce qui déclenche les relances."
+},
+{
+ "id": "a1-068",
+ "obj": [
+  "A3.8"
+ ],
+ "type": "multi",
+ "level": 3,
+ "stem": "When its main Claude endpoint is overloaded, a bank sends all traffic to an approved standby in another region. During the last outage, the standby returned rate limit errors within two minutes. Its input token limit is 40% of the main one. It had been sized on normal usage, where 85% of input is read from the cache. The traffic mixed customer chats with document classification that can wait until morning. Which changes would have kept the chats running? Select TWO.",
+ "options": [
+  {
+   "t": "Size and load-test the standby with an empty cache, since entries do not follow traffic",
+   "ok": true,
+   "why": "Le cache du secours part vide, donc presque toute l'entrée compte dans la limite. Le calcul fait à 85 % de lecture était faux dès la première minute."
+  },
+  {
+   "t": "During a failover, queue the classification and send only customer chats to the standby",
+   "ok": true,
+   "why": "Le secours n'a que 40 % de la capacité. Le travail qui peut attendre lui prenait la place des clients."
+  },
+  {
+   "t": "Lower the maximum output length on the standby, so that each request uses less quota",
+   "ok": false,
+   "why": "La limite atteinte porte sur l'entrée. Des réponses plus courtes couperaient des textes sans libérer de place."
+  },
+  {
+   "t": "Fail over on the first overload error, before the main endpoint slows down further",
+   "ok": false,
+   "why": "Le même trafic arriverait sur la même limite, un peu plus tôt. On basculerait en plus pour des erreurs passagères."
+  },
+  {
+   "t": "Raise the number of retries on the standby for the requests that its limit rejects",
+   "ok": false,
+   "why": "Le quota du secours est déjà plein. Chaque tentative de plus consomme des appels et allonge la file."
+  }
+ ],
+ "takeaway": "Un secours se dimensionne sur le pire cas : cache vide, trafic trié par priorité, et un essai réel."
+},
+{
+ "id": "a1-069",
+ "obj": [
+  "A3.3",
+  "A2.6"
+ ],
+ "type": "single",
+ "level": 2,
+ "stem": "A bank's advisors wait too long for the first words of an assistant's answers: 8.1 seconds at the 95th percentile, for a target of 3. Responses are already streamed. A typical trace shows 0.3 s of retrieval, 0.5 s to read a prompt that is 95% cached, 6.8 s of thinking, then the text. On the eval set, a lower effort level scores 92%, against 94% today. The agreed floor is 90%. What is the best change?",
+ "options": [
+  {
+   "t": "Lower the effort level for this use case, and confirm the score on the eval set",
+   "ok": true,
+   "why": "Le thinking occupe 6,8 des 8,1 secondes. Un effort plus bas agit sur ce poste et garde la qualité au-dessus du plancher."
+  },
+  {
+   "t": "Display the retrieved passages at once, and leave the model settings as they are",
+   "ok": false,
+   "why": "L'écran se remplit plus tôt, mais les premiers mots de la réponse arrivent toujours en 8 secondes. L'objectif porte sur eux."
+  },
+  {
+   "t": "Send fewer passages to Claude, to shorten the time it takes to read the prompt",
+   "ok": false,
+   "why": "La lecture ne prend que 0,5 seconde. Même ramenée à zéro, l'attente resterait au-dessus de 7 secondes."
+  },
+  {
+   "t": "Warm up the cache each morning, before the first advisors start their working day",
+   "ok": false,
+   "why": "Le prompt est déjà lu à 95 % depuis le cache. Le délai vient d'une étape qui commence après la lecture."
+  }
+ ],
+ "takeaway": "Écris le temps de chaque étape avant de choisir. Le bon levier agit sur le plus gros poste."
+},
+{
+ "id": "a1-070",
+ "obj": [
+  "A4.4"
+ ],
+ "type": "single",
+ "level": 3,
+ "stem": "An insurer compares two agent configurations on 80 claims, with five runs per claim and per configuration. The analyst treats the 400 runs of each configuration as independent, and reports a gain of 5 points with a narrow interval that excludes zero. A colleague notes that the five runs of a given claim nearly always give the same result. What should be done before deciding?",
+ "options": [
+  {
+   "t": "Keep only the claims whose five runs agree, since the other claims only add random noise",
+   "ok": false,
+   "why": "On retirerait les dossiers où les configurations hésitent, donc une part du signal. L'échantillon serait biaisé et plus petit."
+  },
+  {
+   "t": "Add five more runs per claim, and compare the two configurations on 800 runs each",
+   "ok": false,
+   "why": "Les nouvelles exécutions répéteraient les mêmes 80 dossiers. L'intervalle paraîtrait plus étroit sans que la preuve soit plus solide."
+  },
+  {
+   "t": "Keep the analysis as it is, but require significance at the 1% level instead of 5%",
+   "ok": false,
+   "why": "L'intervalle est calculé sur un effectif cinq fois trop grand. Un seuil plus strict s'appliquerait à un calcul faux."
+  },
+  {
+   "t": "Average the five runs of each claim, then compare the configurations claim by claim",
+   "ok": true,
+   "why": "Cinq résultats presque identiques n'apportent guère plus qu'un seul. L'unité indépendante est le dossier : il y en a 80, et l'intervalle sera bien plus large."
+  }
+ ],
+ "takeaway": "Répéter un cas ne crée pas un nouveau cas. Moyenne par cas d'abord, puis comparaison appariée."
+}
+]}

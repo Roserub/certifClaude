@@ -1,0 +1,95 @@
+{
+  "A": {
+    "code": "CCAR-P", "name": "Architect Professional", "fr": "Architecte",
+    "guide": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
+    "version": "1.1, en vigueur le 7 décembre 2026",
+    "domains": [
+      {"id": "A1", "weight": 18, "name": "Solution Design and Architecture", "fr": "Conception et architecture", "obj": [
+        ["A1.1", "Task Delegation Between Claude and Humans", "Répartir un processus métier entre Claude, l'humain et les deux, et justifier par la réversibilité, l'enjeu et la responsabilité."],
+        ["A1.2", "End-to-End Architecture Evaluation", "Vérifier qu'une chaîne entrée, traitement, sortie, feedback tient la charge, la maintenance et le contrôle d'accès, et trouver ce qui casse en premier."],
+        ["A1.3", "Architectural Pattern Selection", "Choisir entre workflow, agent, LLM augmenté et Skills selon la réutilisation, la gouvernance et le risque."],
+        ["A1.4", "Orchestrator and Subagent Decomposition", "Juger un découpage orchestrateur et sous-agents : frontières, flux de contrôle, synthèse, observabilité, reprise sur erreur."],
+        ["A1.5", "Value-Based Architectural Decisions", "Choisir l'option qui maximise un résultat métier mesurable sous plafond de coût ou de SLA."],
+        ["A1.6", "Deployment Surface and Agent Runtime Selection", "Choisir la surface (API Anthropic, Bedrock, Vertex AI, Foundry) et le runtime (Messages API, Agent SDK, Managed Agents) sous contraintes."]]},
+      {"id": "A2", "weight": 13, "name": "Claude Models, Prompting, and Context Engineering", "fr": "Modèles, prompts et contexte", "obj": [
+        ["A2.1", "Model Tier Selection", "Choisir le modèle qui respecte toutes les limites de latence, coût et qualité, et dire pourquoi les autres échouent."],
+        ["A2.2", "System Prompt Diagnosis and Revision", "Trouver la sous-spécification qui dégrade la sortie et corriger le system prompt sans bloquer les variations valides."],
+        ["A2.3", "Prompting Technique Selection", "Associer zero-shot, few-shot, raisonnement guidé, thinking natif ou structured output au motif d'échec observé."],
+        ["A2.4", "Context Composition and Token Economics", "Analyser la composition du contexte et le cache face à un budget de tokens et un volume d'appels."],
+        ["A2.5", "Cache Breakpoints and Reusable Packaging", "Placer les breakpoints de cache, contenu stable avant dynamique, et emballer en modules ou Skills."],
+        ["A2.6", "Reasoning Effort and Context Lifecycle", "Régler l'effort et choisir context editing, memory tool ou compaction pour un agent long."]]},
+      {"id": "A3", "weight": 21, "name": "Integration", "fr": "Intégration", "obj": [
+        ["A3.1", "Least-Privilege Tool Configuration", "Revoir les outils d'un agent : retirer, réduire ou remplacer par un accès plus économe."],
+        ["A3.2", "Authentication and Authorization Posture", "Repérer l'exposition d'identifiants et l'escalade de privilèges, et préciser une parade par risque."],
+        ["A3.3", "Relieving the Binding Performance Constraint", "Comparer profondeur de retrieval, modèle, cache et mode d'appel, et lever la contrainte principale au moindre coût."],
+        ["A3.4", "Instrumentation and Monitoring Gaps", "Expliquer pourquoi une panne est passée inaperçue et choisir la surveillance qui l'aurait vue."],
+        ["A3.5", "Retrieval Architecture Selection", "Choisir entre RAG, recherche agentique et corpus complet en contexte ; régler contextual retrieval et fallback."],
+        ["A3.6", "Connection Mechanism Selection", "Choisir MCP, API ou CLI directe, ou agent-to-agent selon latence, sécurité et état."],
+        ["A3.7", "Progressive Discovery vs. Monolithic Context Loading", "Décider entre découverte progressive et tout charger d'entrée."],
+        ["A3.8", "Production Reliability Controls", "Lire traces et débit, puis choisir rate-limit handling, retry, idempotence ou fallback sans effet en double."]]},
+      {"id": "A4", "weight": 17, "name": "Evaluation, Testing, and Optimization", "fr": "Évaluation et optimisation", "obj": [
+        ["A4.1", "Evaluation Coverage Gaps", "Après une panne, trouver la dimension de mesure manquante et définir la métrique qui l'aurait attrapée."],
+        ["A4.2", "Deriving Evaluations from Business Processes", "Tirer les critères de succès du métier et choisir un mélange de tests fidèle à la distribution réelle."],
+        ["A4.3", "LLM-as-Judge Design and Bias", "Identifier le biais du juge (position, verbosité, auto-préférence, dérive) et le corriger."],
+        ["A4.4", "Experimental Design for Configuration Comparison", "Comparer deux configurations avec assez d'essais pour séparer l'effet du bruit, dans le budget."],
+        ["A4.5", "Root-Cause Isolation from Logs and Traces", "Dire si la panne vient du prompt, du retrieval, d'une hallucination, d'un outil, d'un sous-agent ou du modèle."],
+        ["A4.6", "Cost and Latency Optimization", "Trouver où se concentrent dépense et délai, dont le taux de cache, et optimiser sans passer sous le plancher de qualité."],
+        ["A4.7", "Model Version Migration", "Juger si on est prêt à migrer : figer la version, retoucher les prompts, refaire la baseline ou reporter."]]},
+      {"id": "A5", "weight": 16, "name": "Governance, Safety, and Risk Management", "fr": "Gouvernance, sûreté et risques", "obj": [
+        ["A5.1", "Guardrail Placement", "Placer le garde-fou qui ferme un chemin d'abus sans dégrader l'usage légitime."],
+        ["A5.2", "Prompt Injection Surface and Controls", "Cartographier l'injection (documents, résultats d'outils, MCP, Skills tiers) et poser les contrôles."],
+        ["A5.3", "Risk Assessment and Ranking", "Évaluer et classer les risques : surface d'attaque, modes de panne, épuisement de quota, supply chain."],
+        ["A5.4", "Human-in-the-Loop Checkpoints", "Placer les validations humaines sur l'irréversible sans bloquer le reste."],
+        ["A5.5", "Architectural Controls for Compliance Obligations", "Résidence, rétention, ZDR, PII, audit, isolation des tenants face à une obligation donnée."],
+        ["A5.6", "Bias Source Identification and Mitigation", "Distinguer biais de données, de cadrage du prompt et d'évaluation, et choisir la parade."]]},
+      {"id": "A6", "weight": 7, "name": "Stakeholder Communication and Lifecycle Management", "fr": "Parties prenantes et cycle de vie", "obj": [
+        ["A6.1", "Unsupportable Commitments in Requirements and SLAs", "Trouver la promesse que l'architecture ne peut pas tenir et la corriger."],
+        ["A6.2", "Architecture Decision Records", "Corriger un ADR qui ignore une contrainte et énoncer compromis et risque résiduel."],
+        ["A6.3", "Operational Handoff Completeness", "Trouver ce qui manque dans un dossier de passation et le documenter."]]},
+      {"id": "A7", "weight": 8, "name": "Developer Productivity and Operational Enablement", "fr": "Productivité des développeurs", "obj": [
+        ["A7.1", "Packaging and Distributing Claude Code Workflows", "Emballer skills, hooks, sous-agents, commandes et MCP en plugin, puis le distribuer."],
+        ["A7.2", "Agent SDK and Claude Code Configuration", "Régler permission modes, hooks, sous-agents et exécution headless ou CI."],
+        ["A7.3", "Accountability for AI-Generated Code", "Trouver le contrôle qui garde un humain propriétaire du code généré."]]}
+    ]
+  },
+  "D": {
+    "code": "CCDV-P", "name": "Developer Professional", "fr": "Développeur",
+    "guide": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf",
+    "version": "1.0, en vigueur en novembre 2026",
+    "domains": [
+      {"id": "D1", "weight": 17, "name": "Advanced Agent Architecture and Orchestration", "fr": "Architecture d'agents avancée", "obj": [
+        ["D1.1", "Multi-Agent Orchestration", "Superviseur et workers, dispatch parallèle, isolation du contexte, communication, approbations, pannes entre agents."],
+        ["D1.2", "Durable Execution and State Management", "Persistance de session, checkpoints, reprise et mémoire pour survivre aux interruptions et aux changements de modèle."],
+        ["D1.3", "Architecture Selection at Scale", "Décider avec des données de production s'il faut passer de workflow à agent ou l'inverse ; choisir harness et standards."],
+        ["D1.4", "Context and Memory Architecture", "Compaction, context editing, mémoire persistante, instructions en cours de route sans casser le cache, grands catalogues d'outils."]]},
+      {"id": "D2", "weight": 20, "name": "Production Integration, Reliability, and Knowledge Grounding", "fr": "Intégration, fiabilité et ancrage", "obj": [
+        ["D2.1", "Reliability Engineering for Claude Services", "Retry, circuit breakers, dégradation, fallbacks entre modèles, régions et plateformes ; distinguer rate limit, refus et arrêt de contexte."],
+        ["D2.2", "Scale and Throughput Management", "Rate limits, files, backpressure, batch, quotas multi-tenant et planification de capacité."],
+        ["D2.3", "Production MCP and Change Management", "Déployer et authentifier MCP, versionner outils, prompts et modèles, déployer progressivement et revenir en arrière."],
+        ["D2.4", "Retrieval and Knowledge Grounding at Scale", "Recherche agentique ou RAG, chunking, hybride, reranking, citations, incertitude, diagnostic par étape."]]},
+      {"id": "D3", "weight": 12, "name": "Observability and Production Monitoring", "fr": "Observabilité et supervision", "obj": [
+        ["D3.1", "Telemetry and Instrumentation", "Traces distribuées, tokens et coût, diagnostics de cache, traçabilité de l'ancrage, capture de contenu sous contrainte de confidentialité."],
+        ["D3.2", "Production Monitoring and Alerting", "SLI, SLO, alertes et dashboards ; dérive de qualité et usage anormal, y compris après un changement de modèle."],
+        ["D3.3", "Trace Analysis at Scale", "Échantillonnage, agrégation et cohortes d'échecs pour trouver les problèmes systémiques."]]},
+      {"id": "D4", "weight": 10, "name": "Advanced Debugging and Incident Response", "fr": "Diagnostic et incidents", "obj": [
+        ["D4.1", "Complex Failure Diagnosis", "Isoler l'origine d'une panne multi-tour, multi-agent ou non déterministe : modèle, harness, outils ou données."],
+        ["D4.2", "Incident Response and Learning Loops", "Triage, mitigation, rollback, communication, puis évals de régression et postmortem."]]},
+      {"id": "D5", "weight": 12, "name": "Evaluation Engineering and Quality Assurance", "fr": "Ingénierie de l'évaluation", "obj": [
+        ["D5.1", "Evaluation System Design", "Golden sets, régression, gates CI/CD, métriques de retrieval, critères de release ; contamination, saturation et trous."],
+        ["D5.2", "LLM-as-Judge Engineering", "Accord avec l'humain, calibration, rubrics, biais, fidélité inter-évaluateurs, dérive du juge."],
+        ["D5.3", "Online Quality Measurement", "Échantillonner le trafic réel, A/B tests, boucles de feedback, métriques selon la tâche."]]},
+      {"id": "D6", "weight": 8, "name": "Cost and Latency Optimization at Scale", "fr": "Coût et latence", "obj": [
+        ["D6.1", "Cost Architecture at Scale", "Modéliser et prévoir le coût, routage et cascades, cache, batch ou temps réel, budgets par tenant."],
+        ["D6.2", "Latency Engineering", "Time-to-first-token ou latence totale ; streaming, outils parallèles, cache, effort."]]},
+      {"id": "D7", "weight": 11, "name": "Runtime Guardrails and Production Security", "fr": "Garde-fous et sécurité", "obj": [
+        ["D7.1", "Runtime Guardrail Systems", "Couches de garde-fous, filtres, PII, hooks, sandbox, gates ; règles déterministes pour l'irréversible ; faux positifs et négatifs."],
+        ["D7.2", "Threat Defense and Adversarial Testing for Agentic Systems", "Injection, empoisonnement, exfiltration, lethal trifecta, red team, OWASP LLM Top 10, NIST AI RMF."],
+        ["D7.3", "Identity, Secrets, and Audit at Scale", "Identité d'agent, workload identity federation, secrets, moindre privilège, journal d'audit."]]},
+      {"id": "D8", "weight": 10, "name": "Agent Fleet Operations for Software Delivery", "fr": "Flottes d'agents de code", "obj": [
+        ["D8.1", "Parallel Agent Orchestration for Engineering Work", "Fan-out sur worktrees isolés, découpage, stratégie de merge, pannes de flotte."],
+        ["D8.2", "Verification and AI Code Review Operations", "Revue de code par IA en shadow mode, calibration avant de bloquer un merge, supervision humaine."],
+        ["D8.3", "Unattended and Event-Driven Agent Operations", "Agents planifiés ou déclenchés par événement, checkpoints, notification, escalade."],
+        ["D8.4", "Organization-Wide Coding Agent Configuration", "Managed settings, allowlists MCP, télémétrie, gateway, gouvernance des prompts, Skills et serveurs partagés."]]}
+    ]
+  }
+}

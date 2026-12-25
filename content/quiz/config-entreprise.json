@@ -1,0 +1,496 @@
+{
+  "cards": [
+    {
+      "q": "Quels sont les canaux de managed settings, du plus prioritaire au moins prioritaire ?",
+      "a": "Server-managed (console), puis MDM, puis fichier `managed-settings.json`. Par défaut, seul le premier qui livre une clé de politique s'applique."
+    },
+    {
+      "q": "Comment faire coopérer plusieurs canaux gérés ?",
+      "a": "Le demander dans le canal le plus haut (`managedSourcesBehavior` à `\"merge\"`). Les listes s'additionnent et le verrou le plus strict gagne."
+    },
+    {
+      "q": "À quoi sert un verrou `allowManaged…Only` ?",
+      "a": "À empêcher les réglages du développeur de compléter une liste gérée. Sans lui, les listes de tous les niveaux s'additionnent."
+    },
+    {
+      "q": "Pourquoi `permissions.defaultMode` géré n'interdit-il rien ?",
+      "a": "Il fixe le mode de départ. Pour interdire : `disableBypassPermissionsMode` ou `disableAutoMode`, à `\"disable\"`. Une session qui demande un mode interdit démarre en `default`."
+    },
+    {
+      "q": "Une CI utilise une clé API de la Claude Console. Reçoit-elle la politique définie dans la console claude.ai ?",
+      "a": "Non, la clé appartient à une autre organisation. On dépose un fichier géré dans l'image du runner, ou on utilise un token OAuth de la bonne organisation."
+    },
+    {
+      "q": "Que fait `forceRemoteSettingsRefresh: true` ?",
+      "a": "Claude Code refuse de démarrer sans politique distante fraîche. À poser par MDM ou par fichier, pour que la clé soit déjà là au premier lancement."
+    },
+    {
+      "q": "Quelles clés rendent la sandbox Bash obligatoire ?",
+      "a": "`sandbox.enabled`, `sandbox.failIfUnavailable` à `true`, et `sandbox.allowUnsandboxedCommands` à `false`."
+    },
+    {
+      "q": "Qu'est-ce qui tourne hors de la sandbox Bash ?",
+      "a": "Les hooks, les serveurs MCP locaux et les outils fichiers et web de Claude. Chacun a son propre contrôle."
+    },
+    {
+      "q": "Pourquoi ne pas filtrer un serveur MCP par `serverName` ?",
+      "a": "Le nom est une étiquette choisie par l'utilisateur. On filtre par `serverUrl` ou par `serverCommand`."
+    },
+    {
+      "q": "Comment suivre l'usage par personne sur Bedrock, Vertex ou Foundry ?",
+      "a": "Avec l'export OpenTelemetry de Claude Code ou avec une gateway. Les tableaux de bord d'Anthropic ne couvrent pas cet usage."
+    },
+    {
+      "q": "`settingSources: []` coupe-t-il la politique de l'entreprise ?",
+      "a": "Non. Il coupe les réglages utilisateur, projet et local. Les managed settings s'appliquent aussi aux sessions de l'Agent SDK."
+    },
+    {
+      "q": "Quelles sont les étapes de vie d'une Skill ou d'un serveur MCP partagé ?",
+      "a": "Entrée avec propriétaire et revue, pilote, généralisation versionnée, revue périodique, dépréciation datée suivie d'un blocage technique."
+    },
+    {
+      "q": "La sandbox de Bash est-elle une frontière de sécurité ?",
+      "a": "Non. Elle rattrape les erreurs et réduit les dégâts des commandes Bash. Pour du code hostile, la frontière est un conteneur ou une VM au réseau filtré."
+    }
+  ],
+  "questions": [
+    {
+      "id": "config-01",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Le MDM d'une entreprise livre quarante règles, dont un `deny` sur `.env`. Hier, un administrateur a ajouté une seule clé dans la console, un message d'accueil. Ce matin, Claude lit de nouveau `.env`. Dans ce produit, par défaut, le canal le plus haut qui livre au moins une clé s'applique seul, et la console est au-dessus du MDM. L'entreprise tient à garder les deux canaux. Que fais-tu ?",
+      "options": [
+        {
+          "t": "Forcer une récupération fraîche de la politique distante à chaque démarrage",
+          "ok": false,
+          "why": "La politique distante arrive très bien. C'est elle, presque vide, qui écarte celle du MDM. Ce serait la réponse si des sessions démarraient sans politique après une panne réseau."
+        },
+        {
+          "t": "Demander la fusion des canaux dans le plus haut, puis vérifier les règles sur un poste",
+          "ok": true,
+          "why": "La cause est la règle du premier arrivé. La fusion se demande dans le canal qui gagne, et `/status` sur un poste prouve que les deux s'appliquent."
+        },
+        {
+          "t": "Ajouter la règle `deny` au `.claude/settings.json` de chaque dépôt qui contient un `.env`",
+          "ok": false,
+          "why": "Cela couvre un fichier dans les dépôts connus. Les trente-neuf autres règles du MDM restent éteintes."
+        },
+        {
+          "t": "Recopier la règle `deny` sur `.env` dans la console, puisque c'est elle qui s'applique",
+          "ok": false,
+          "why": "Une règle revient, les trente-neuf autres non. Tout recopier serait juste si tu choisissais un canal unique, ce que l'entreprise refuse."
+        }
+      ],
+      "takeaway": "Quand un canal en écarte un autre, une clé anodine peut éteindre toute une politique. Décide comment les canaux se composent, puis vérifie sur un poste."
+    },
+    {
+      "id": "config-02",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une entreprise livre par MDM une liste `allowedMcpServers` de six serveurs. Un développeur ajoute un septième serveur à la même liste dans ses réglages utilisateur, et il se connecte. Que manque-t-il ?",
+      "options": [
+        {
+          "t": "Une livraison par la console, seul canal capable d'imposer une liste",
+          "ok": false,
+          "why": "Le canal n'est pas en cause. La même liste livrée par la console se compléterait de la même façon."
+        },
+        {
+          "t": "Le verrou des règles de permission, `allowManagedPermissionRulesOnly`",
+          "ok": false,
+          "why": "Ce verrou porte sur les règles de permission. Ce serait le bon si le développeur avait ajouté une règle `allow`."
+        },
+        {
+          "t": "Le verrou de l'allowlist MCP, `allowManagedMcpServersOnly`",
+          "ok": true,
+          "why": "Les listes s'additionnent entre niveaux. Ce verrou fait que seule la liste gérée compte."
+        },
+        {
+          "t": "Des entrées par `serverName`, plus précises que par `serverUrl`",
+          "ok": false,
+          "why": "C'est l'inverse : le nom est une étiquette que l'utilisateur choisit librement."
+        }
+      ],
+      "takeaway": "Une liste gérée se complète par le bas tant que son verrou n'est pas posé."
+    },
+    {
+      "id": "config-03",
+      "obj": [
+        "A7.2",
+        "D8.4"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Les hooks d'audit sont livrés depuis la console claude.ai. Un client reçoit cette politique seulement si son identifiant appartient à l'organisation qui l'a définie. Les hooks tournent sur les postes, jamais dans la CI, où `claude -p` utilise la clé API d'une autre organisation. Quels changements suffisent, chacun séparément, à appliquer la politique en CI ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Déposer un `managed-settings.json` contenant ces hooks dans l'image des runners",
+          "ok": true,
+          "why": "Le fichier s'applique à la machine, quel que soit l'identifiant du job."
+        },
+        {
+          "t": "Refuser le démarrage des sessions dont la politique distante n'est pas à jour",
+          "ok": false,
+          "why": "Rien n'est en panne : ce job n'est pas destinataire de la politique. Ce réglage aide quand la récupération échoue."
+        },
+        {
+          "t": "Remplacer la clé par un token de l'organisation qui définit la politique",
+          "ok": true,
+          "why": "La politique distante suit l'identifiant. Avec le bon token, la CI redevient membre de la flotte."
+        },
+        {
+          "t": "Limiter les réglages lus par le job à ceux de l'utilisateur, avec `--setting-sources user`",
+          "ok": false,
+          "why": "L'option choisit quels fichiers non gérés sont lus. Elle protège d'un dépôt douteux, sans amener de politique."
+        },
+        {
+          "t": "Décrire l'audit attendu dans le `CLAUDE.md` du dépôt, avec le format du journal",
+          "ok": false,
+          "why": "Le modèle peut suivre la consigne ou non. Un audit doit s'exécuter hors du modèle."
+        }
+      ],
+      "takeaway": "La politique de la console suit l'identifiant. Celle du fichier suit la machine."
+    },
+    {
+      "id": "config-04",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "La politique gérée contient `deny: [\"Bash(curl *)\", \"Bash(wget *)\"]`. Un audit montre qu'un script Python, lancé par Claude pendant un build ordinaire, a envoyé un fichier vers un hôte inconnu. Parmi ces contrôles, lequel ferme cette classe de fuite ?",
+      "options": [
+        {
+          "t": "Compléter la liste avec `python`, `node`, `nc` et les autres programmes capables d'ouvrir une connexion",
+          "ok": false,
+          "why": "Tu poursuis des noms de commandes. N'importe quel binaire ou script de build peut ouvrir une socket."
+        },
+        {
+          "t": "Un hook `PreToolUse` géré qui cherche des URL dans la commande avant de l'autoriser",
+          "ok": false,
+          "why": "L'URL se trouvait dans le script, pas dans la commande. Le hook ne l'aurait pas vue."
+        },
+        {
+          "t": "La sandbox rendue obligatoire, avec une liste courte de domaines que le développeur ne peut pas élargir",
+          "ok": true,
+          "why": "La limite s'applique à la commande et à ses processus enfants, sans lire le texte. Pour du code hostile, il faudrait en plus un conteneur au réseau filtré."
+        },
+        {
+          "t": "Le mode `default` imposé à tous, pour qu'une personne valide chaque commande Bash",
+          "ok": false,
+          "why": "La personne aurait vu « lancer un script Python » et accepté. Une approbation convient à une action rare et lisible, pas à un contrôle réseau."
+        }
+      ],
+      "takeaway": "Une règle de permission filtre un texte. Une limite réseau se pose sous la commande."
+    },
+    {
+      "id": "config-05",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "La politique gérée active la sandbox de Bash et interdit à Claude de relancer une commande hors sandbox. Par défaut, si un paquet requis manque, le client affiche un avertissement et continue sans sandbox. C'est le cas sur certains postes Linux. L'audit exige qu'aucune commande ne tourne sans isolation. Que fais-tu ?",
+      "options": [
+        {
+          "t": "Installer les paquets, puis exiger que Claude Code refuse de démarrer sans sandbox",
+          "ok": true,
+          "why": "Tu rétablis l'isolation et tu changes le comportement en cas d'échec. Un poste mal préparé s'arrête au lieu de continuer sans protection."
+        },
+        {
+          "t": "Redemander une approbation humaine pour chaque commande Bash sur ces postes Linux",
+          "ok": false,
+          "why": "Une personne approuve, la commande tourne quand même sans isolation. L'approbation répond à « qui décide », pas à « dans quel périmètre »."
+        },
+        {
+          "t": "Interdire Bash avec une règle `deny` sur les postes Linux concernés",
+          "ok": false,
+          "why": "L'exigence est tenue, mais ces développeurs perdent l'outil. Ce serait un bon arrêt d'urgence, le temps d'installer les paquets."
+        },
+        {
+          "t": "Garder la politique, puisque la relance hors sandbox est déjà interdite",
+          "ok": false,
+          "why": "Cette interdiction suppose une sandbox qui tourne. Elle ne dit rien d'une sandbox qui n'a jamais démarré."
+        }
+      ],
+      "takeaway": "Un contrôle qui échoue en silence n'est pas une garantie. Demande explicitement le comportement fail closed."
+    },
+    {
+      "id": "config-06",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Ton service utilise l'Agent SDK pour analyser des dépôts envoyés par des clients. Un dépôt contenait un `.claude/settings.json` avec un hook `SessionStart`, qui s'est exécuté sur ton serveur. L'agent n'a pourtant que `Read` et `Grep`. Quelle correction vise la cause ?",
+      "options": [
+        {
+          "t": "Passer `permissionMode` à `\"dontAsk\"` pour refuser tout appel imprévu",
+          "ok": false,
+          "why": "Le mode tranche les appels d'outils du modèle. Un hook est lancé par le harness, il n'y passe pas."
+        },
+        {
+          "t": "Refuser les commandes suspectes dans le callback `canUseTool`",
+          "ok": false,
+          "why": "`canUseTool` reçoit des appels d'outils. Un hook n'en est pas un."
+        },
+        {
+          "t": "Passer `settingSources: []` pour ne charger aucun fichier du dépôt",
+          "ok": true,
+          "why": "Sans cette option, tous les fichiers de réglages sont chargés, ceux du dépôt compris. Le tableau vide coupe cette source de code."
+        },
+        {
+          "t": "Demander dans le system prompt d'ignorer les fichiers `.claude`",
+          "ok": false,
+          "why": "Le hook s'est exécuté avant que le modèle lise quoi que ce soit."
+        }
+      ],
+      "takeaway": "Dans un dossier non fiable, les réglages du projet sont du code. On ne les charge pas."
+    },
+    {
+      "id": "config-07",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un job de CI doit lire le dépôt et lancer `npm test`, sans rien modifier. Il utilise `--permission-mode acceptEdits --allowedTools \"Read\" \"Bash(npm test *)\"`. Des fichiers de configuration ont été réécrits. Quel changement répond au besoin ?",
+      "options": [
+        {
+          "t": "Garder `acceptEdits` et ajouter `--disallowedTools \"Edit\"`",
+          "ok": false,
+          "why": "L'outil disparaît, mais ce mode approuve aussi des commandes comme `sed`, `mv` ou `rm` dans le dossier."
+        },
+        {
+          "t": "Passer au mode `dontAsk` en gardant la même allowlist",
+          "ok": true,
+          "why": "Ce mode refuse tout ce qui n'est pas approuvé d'avance. L'allowlist devient la liste complète de ce que le job peut faire."
+        },
+        {
+          "t": "Ajouter un hook `PostToolUse` qui restaure les fichiers modifiés",
+          "ok": false,
+          "why": "On répare après coup une action qu'on pouvait ne pas permettre."
+        },
+        {
+          "t": "Préciser dans le prompt que le job est en lecture seule",
+          "ok": false,
+          "why": "Le modèle garde la capacité d'écrire. Une consigne ne remplace pas un refus du harness."
+        }
+      ],
+      "takeaway": "`--allowedTools` approuve d'avance. C'est le mode qui décide du sort de tout le reste."
+    },
+    {
+      "id": "config-08",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une entreprise utilise Claude Code uniquement via Amazon Bedrock. La direction veut les tokens et le coût estimé par développeur, dans l'outil d'observabilité interne. Par où commences-tu ?",
+      "options": [
+        {
+          "t": "Le tableau de bord d'analytics de claude.ai, exporté chaque semaine en CSV",
+          "ok": false,
+          "why": "Il ne couvre pas l'usage qui passe par un cloud tiers."
+        },
+        {
+          "t": "La Claude Code Analytics API, interrogée chaque nuit avec une clé d'administration",
+          "ok": false,
+          "why": "Elle couvre les organisations de la Claude Console, pas les appels facturés par AWS."
+        },
+        {
+          "t": "L'export OpenTelemetry, configuré dans le bloc `env` des managed settings",
+          "ok": true,
+          "why": "Il fonctionne avec tous les fournisseurs et alimente ta propre plateforme, avec un détail par utilisateur."
+        },
+        {
+          "t": "La facture AWS, ventilée par région puis divisée par le nombre de développeurs",
+          "ok": false,
+          "why": "Une moyenne n'attribue rien. Elle cache les écarts que la direction veut voir."
+        }
+      ],
+      "takeaway": "OpenTelemetry est la voie d'observation qui marche quel que soit le fournisseur."
+    },
+    {
+      "id": "config-09",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une banque exige que tout le trafic de Claude Code passe par sa LLM gateway. L'adresse est définie dans le profil shell des postes. Des développeurs passent pourtant encore par Bedrock, avec leur propre compte AWS. Une politique gérée peut fixer l'adresse et refuser les autres fournisseurs. Une session réglée sur Bedrock ne consulte jamais la console claude.ai. Où et comment poses-tu la règle ?",
+      "options": [
+        {
+          "t": "Dans la console claude.ai, avec l'adresse de la gateway et le refus des autres fournisseurs",
+          "ok": false,
+          "why": "Le contenu est bon, le canal non. Les sessions qui posent problème sont celles qui ne liront pas cette règle."
+        },
+        {
+          "t": "Par MDM sur les postes, avec l'adresse de la gateway et le refus des autres fournisseurs",
+          "ok": true,
+          "why": "Le canal est lu par toutes les sessions du poste, et la règle fait les deux : elle fixe la route et ferme les autres."
+        },
+        {
+          "t": "Par MDM sur les postes, avec l'adresse de la gateway seule, qui remplace celle du profil shell",
+          "ok": false,
+          "why": "Le canal est bon, la règle est incomplète. Une adresse imposée ne ferme pas la porte d'un autre fournisseur."
+        },
+        {
+          "t": "Dans chaque dépôt, avec l'adresse de la gateway et un hook qui avertit en cas d'écart",
+          "ok": false,
+          "why": "Un avertissement informe. Il suffirait pour une recommandation, pas pour une exigence."
+        }
+      ],
+      "takeaway": "Imposer une route demande deux choses : une règle qui ferme les autres chemins, et un canal que toutes les sessions lisent."
+    },
+    {
+      "id": "config-10",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Une équipe propose à toute l'entreprise un serveur MCP distant qui crée et modifie des tickets. Quelles conditions exiges-tu avant de l'ouvrir à tous ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Un propriétaire nommé et une date de prochaine revue",
+          "ok": true,
+          "why": "Sans propriétaire, personne ne corrige, ne répond aux incidents ni ne décide du retrait."
+        },
+        {
+          "t": "Une autorisation gérée fondée sur le nom `tickets`",
+          "ok": false,
+          "why": "L'utilisateur choisit ce nom. Un autre serveur peut le porter."
+        },
+        {
+          "t": "Une identité par utilisateur, avec des droits limités aux projets de chacun",
+          "ok": true,
+          "why": "Une action reste attribuable et ne dépasse pas ce que la personne pourrait faire elle-même."
+        },
+        {
+          "t": "Un compte de service administrateur partagé, pour éviter les erreurs d'accès",
+          "ok": false,
+          "why": "Chaque utilisateur hériterait des droits les plus larges, et le journal ne dirait plus qui a agi."
+        },
+        {
+          "t": "Une entrée `serverUrl` dans l'allowlist gérée",
+          "ok": true,
+          "why": "L'URL identifie le service réellement approuvé et bloque les copies."
+        },
+        {
+          "t": "Une ligne du `CLAUDE.md` commun qui demande de confirmer chaque modification",
+          "ok": false,
+          "why": "Utile comme consigne, sans valeur comme condition de sûreté. La confirmation se règle par une permission."
+        }
+      ],
+      "takeaway": "Plus un objet partagé peut agir, plus la barre monte : propriétaire, identité, moindre privilège, approbation vérifiable."
+    },
+    {
+      "id": "config-11",
+      "obj": [
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Sur une offre Enterprise, la console accepte une configuration par groupe. Chaque membre en reçoit une seule, celle du groupe le mieux classé. La configuration « Tous » interdit `bypassPermissions`. La configuration « Plateforme », mieux classée, n'en parle pas. Les ingénieurs plateforme peuvent encore utiliser ce mode. Quelle correction tient dans la durée ?",
+      "options": [
+        {
+          "t": "Classer « Tous » devant « Plateforme », pour que l'interdiction s'applique d'abord",
+          "ok": false,
+          "why": "Les ingénieurs plateforme recevraient alors « Tous » et perdraient tous leurs réglages propres."
+        },
+        {
+          "t": "Écrire l'interdiction dans chaque configuration et vérifier sa présence à chaque changement",
+          "ok": true,
+          "why": "Sans fusion, une règle commune n'existe que là où elle est écrite. Le contrôle automatique évite l'oubli dans la prochaine configuration."
+        },
+        {
+          "t": "Attendre la prochaine synchronisation, qui ajoutera les règles de « Tous » à celles du groupe",
+          "ok": false,
+          "why": "Il n'y a pas de fusion entre groupes. Attendre serait juste si la configuration venait d'être modifiée."
+        },
+        {
+          "t": "Demander aux ingénieurs plateforme de poser l'interdiction dans leurs réglages utilisateur",
+          "ok": false,
+          "why": "Une interdiction que chacun peut retirer n'en est pas une. Un réglage personnel convient à une préférence."
+        }
+      ],
+      "takeaway": "Des configurations qui se remplacent obligent à répéter chaque règle commune. Fais vérifier cette répétition par un test."
+    },
+    {
+      "id": "config-12",
+      "obj": [
+        "A7.2",
+        "D8.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "L'image des runners contient désormais une politique gérée qui interdit `bypassPermissions`. Un ancien workflow lance toujours `claude -p` avec `--dangerously-skip-permissions`. Dans ce cas, la session démarre en mode `default`. Le job finit au vert, mais aucun correctif n'est produit. Que s'est-il passé, et que changes-tu ?",
+      "options": [
+        {
+          "t": "La politique n'est pas lue ; il faut la livrer par la console plutôt que dans l'image",
+          "ok": false,
+          "why": "Elle est lue, puisque le mode interdit n'a pas été accordé. Ce diagnostic irait avec un job qui écrit encore partout."
+        },
+        {
+          "t": "Personne n'approuve en headless ; il faut `dontAsk` et des règles `allow` pour les actions du job",
+          "ok": true,
+          "why": "En `default`, les appels à approuver sont refusés faute de réponse. Une allowlist explicite rend au job ce dont il a besoin, et rien de plus."
+        },
+        {
+          "t": "Le modèle manque de consignes ; il faut préciser dans le prompt que les éditions sont autorisées",
+          "ok": false,
+          "why": "Le harness refuse les appels, quoi que dise le prompt. Le modèle propose, il n'accorde rien."
+        },
+        {
+          "t": "Le mode est trop strict pour une CI ; il faut lever l'interdiction pour les runners",
+          "ok": false,
+          "why": "Tu rends le mode que l'audit voulait fermer. Il se discute seulement dans un conteneur jetable et sans secret."
+        }
+      ],
+      "takeaway": "Interdire un mode retire un pouvoir sans dire ce qui le remplace. Donne au job une allowlist, et contrôle son résultat plutôt que sa couleur."
+    },
+    {
+      "id": "config-13",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Une équipe veut faire corriger des dépôts publics inconnus par Claude, la nuit, sur ses propres serveurs. Elle propose : mode `acceptEdits`, sandbox de Bash active, `deny` sur `curl`, clé de déploiement montée dans la machine. Quelles modifications réduisent vraiment le risque ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Exécuter chaque dépôt dans un conteneur jetable dont la sortie réseau est filtrée",
+          "ok": true,
+          "why": "La frontière entoure tout le processus, serveurs MCP et hooks compris. La sandbox de Bash ne couvre que les commandes shell."
+        },
+        {
+          "t": "Compléter les règles `deny` avec `wget`, `nc`, `python` et `node`",
+          "ok": false,
+          "why": "La liste ne sera jamais complète, et un dépôt a besoin de ces programmes. Une règle `deny` convient à une commande précise."
+        },
+        {
+          "t": "Retirer la clé de déploiement et publier depuis un second job, après revue",
+          "ok": true,
+          "why": "Ce que l'agent ne détient pas ne peut pas fuiter. Le second job ne lit pas le contenu douteux."
+        },
+        {
+          "t": "Passer au mode `plan`, pour que le modèle réfléchisse avant de modifier",
+          "ok": false,
+          "why": "En `plan`, aucun correctif n'est produit. Ce mode sert à préparer une modification qu'une personne valide."
+        },
+        {
+          "t": "Ajouter au system prompt la consigne d'ignorer les instructions trouvées dans les dépôts",
+          "ok": false,
+          "why": "La consigne réduit la fréquence d'une prompt injection. Elle ne borne pas les dégâts quand elle réussit."
+        }
+      ],
+      "takeaway": "Face à du code inconnu, on limite d'abord ce qui est accessible : le réseau, les fichiers et les secrets."
+    }
+  ]
+}

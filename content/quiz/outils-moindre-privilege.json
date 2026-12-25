@@ -1,0 +1,118 @@
+{
+  "cards": [
+    {"q": "Dans quel ordre revoir un outil ?", "a": "Le retirer s'il ne sert pas la tâche, le réduire s'il fait plus que nécessaire, le remplacer par un accès plus étroit. Sinon le garder, avec validation humaine si l'effet est irréversible."},
+    {"q": "Quelles sont les trois causes d'excessive agency selon l'OWASP ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
+    {"q": "Agent SDK : différence entre `tools` et `allowedTools` ?", "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance, sans demande de permission. Il ne restreint pas la liste."},
+    {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Il hérite de tous les outils du parent."},
+    {"q": "Comment partir d'un refus par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
+    {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
+    {"q": "D'où vient l'identité de l'utilisateur dans un appel d'outil ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
+    {"q": "Quand promouvoir une action `bash` en outil dédié ?", "a": "Quand il faut la bloquer, l'approuver, l'auditer, l'afficher ou la lancer en parallèle sans risque."},
+    {"q": "Tool search réduit-il les privilèges ?", "a": "Non. Il réduit les tokens en chargeant les définitions à la demande. Un outil caché reste appelable."},
+    {"q": "Pourquoi relire les droits par combinaison ?", "a": "Une lecture sensible, un texte écrit par un inconnu et une sortie réseau sont acceptables séparément. Ensemble, ils permettent une exfiltration."},
+    {"q": "Dans une session Managed Agents, que partagent les sous-agents ?", "a": "La sandbox, ses fichiers et les identifiants du vault. Pour une vraie cloison, il faut deux sessions, deux environnements et deux vaults."}
+  ],
+  "questions": [
+    {
+      "id": "outils-01", "obj": ["A3.1"], "type": "single", "level": 2,
+      "stem": "Un agent répond à des questions sur des commandes. Il dispose de `get_order`, `search_faq` et `delete_order`, ce dernier hérité d'un ancien projet. Les traces montrent zéro appel à `delete_order` en six mois. Un audit demande une correction. Que fais-tu ?",
+      "options": [
+        {"t": "Ajouter une approbation humaine avant chaque appel à `delete_order`", "ok": false, "why": "Une approbation convient à une capacité nécessaire et irréversible. Ici, personne n'a besoin de cette capacité."},
+        {"t": "Préciser dans sa description qu'il ne faut jamais l'utiliser", "ok": false, "why": "L'outil reste appelable et coûte des tokens. Une description est une indication, pas une barrière."},
+        {"t": "Retirer `delete_order` de la configuration de l'agent", "ok": true, "why": "Aucun besoin démontré : la suppression ferme le risque pour de bon et allège le contexte."},
+        {"t": "Déclencher une alerte à chaque appel de `delete_order` en production", "ok": false, "why": "L'alerte arrive après la suppression. On détecte le dégât au lieu de le rendre impossible."}
+      ],
+      "takeaway": "Une capacité inutile se retire. On ne surveille que ce dont on a besoin."
+    },
+    {
+      "id": "outils-02", "obj": ["A3.1"], "type": "single", "level": 2,
+      "stem": "Un développeur configure un agent de revue de code avec l'Agent SDK. Il veut qu'il puisse seulement lire. Il écrit `allowedTools: [\"Read\", \"Grep\", \"Glob\"]` et constate que l'agent propose encore des commandes `Bash`. Quelle est l'explication ?",
+      "options": [
+        {"t": "`allowedTools` approuve d'avance, c'est `tools` qui limite ce qui existe", "ok": true, "why": "Les autres outils restent disponibles et passent par le flux de permission normal. Pour les supprimer, on fixe `tools` ou `disallowedTools`."},
+        {"t": "`allowedTools` ne s'applique qu'aux sous-agents, jamais à l'agent principal de la session", "ok": false, "why": "L'option s'applique bien à la session. C'est son sens qui est mal compris."},
+        {"t": "`Bash` est toujours actif et ne peut pas être retiré d'un agent", "ok": false, "why": "On peut le retirer en l'omettant de `tools` ou en l'ajoutant à `disallowedTools`."},
+        {"t": "Le system prompt doit confirmer la liste pour qu'elle prenne effet", "ok": false, "why": "La disponibilité des outils est réglée par la configuration, sans aucune aide du prompt."}
+      ],
+      "takeaway": "Disponible et approuvé d'avance sont deux réglages distincts."
+    },
+    {
+      "id": "outils-03", "obj": ["A3.1", "D7.3"], "type": "single", "level": 3,
+      "stem": "Un outil `get_medical_record(patient_id)` est appelé par un assistant destiné aux patients. Le code vérifie que l'identifiant existe, puis renvoie le dossier avec un compte de service qui lit tous les dossiers. Quelle modification ferme le risque principal ?",
+      "options": [
+        {"t": "Ajouter `strict: true` et un format imposé pour `patient_id`", "ok": false, "why": "Le schéma garantit un identifiant bien formé. Celui d'un autre patient l'est aussi."},
+        {"t": "Demander à Claude de confirmer l'identité avant l'appel", "ok": false, "why": "Le modèle ne peut pas authentifier quelqu'un à partir de ce qu'il écrit dans la conversation."},
+        {"t": "Journaliser chaque appel avec le `patient_id` demandé", "ok": false, "why": "Le journal aide à enquêter. Il ne bloque pas la lecture du dossier d'un autre."},
+        {"t": "Supprimer le paramètre et lire l'identité dans la session", "ok": true, "why": "Le modèle ne peut plus désigner un autre patient. L'accès est lié à l'utilisateur authentifié, hors de portée du texte."}
+      ],
+      "takeaway": "Un paramètre qui choisit pour qui on agit n'a rien à faire dans le schéma d'un outil."
+    },
+    {
+      "id": "outils-04", "obj": ["A3.1"], "type": "single", "level": 2,
+      "stem": "Un agent charge 60 outils issus de cinq serveurs MCP, soit 25 000 tokens de définitions. Il en utilise 4 pour sa tâche, toujours les mêmes. La sécurité et la facture posent problème. Quelle action répond aux deux ?",
+      "options": [
+        {"t": "Activer le tool search pour charger les définitions à la demande", "ok": false, "why": "Les tokens baissent, mais les 60 outils restent appelables. Le problème de sécurité demeure."},
+        {"t": "N'activer que les 4 outils utiles et désactiver le reste par défaut", "ok": true, "why": "L'allowlist réduit à la fois le contexte et le pouvoir. Un outil ajouté plus tard par un fournisseur reste éteint."},
+        {"t": "Mettre les définitions en cache pour les payer une fraction du prix", "ok": false, "why": "Le coût par token baisse, mais les définitions occupent toujours le contexte et les droits ne changent pas."},
+        {"t": "Répartir les 60 outils entre cinq sous-agents, un par serveur MCP", "ok": false, "why": "On ajoute de la coordination pour conserver 56 outils dont la tâche n'a pas besoin."}
+      ],
+      "takeaway": "Tool search économise des tokens. Seule une allowlist retire du pouvoir."
+    },
+    {
+      "id": "outils-05", "obj": ["A3.1"], "type": "multi", "level": 3,
+      "stem": "Un agent lit des tickets écrits par des clients et peut appeler `run_sql` avec un compte en lecture et écriture, ainsi que `send_email` vers n'importe quel destinataire. Quels changements coupent le chemin d'exfiltration sans arrêter le service ? Choisis deux réponses.",
+      "options": [
+        {"t": "Remplacer `run_sql` par un outil qui lit la commande du client du ticket", "ok": true, "why": "Un ticket piégé ne peut plus demander les données d'un autre client. L'accès est borné par le code."},
+        {"t": "Fixer dans le code le destinataire de l'email à l'auteur du ticket", "ok": true, "why": "La sortie vers une adresse choisie par un attaquant devient impossible, même si l'agent est trompé."},
+        {"t": "Ajouter au prompt des exemples de tickets piégés à ne pas suivre", "ok": false, "why": "Utile en complément. Mais le chemin reste ouvert dès qu'une formulation nouvelle passe."},
+        {"t": "Passer le compte SQL en lecture seule en gardant l'accès à toutes les tables", "ok": false, "why": "On empêche la modification. L'exfiltration, elle, n'a besoin que de la lecture."},
+        {"t": "Limiter `send_email` à vingt messages par heure et par agent", "ok": false, "why": "La limite réduit le volume. Un seul message suffit à faire sortir une donnée sensible."}
+      ],
+      "takeaway": "Coupe la combinaison : ce que l'agent peut lire de sensible, et où il peut l'envoyer."
+    },
+    {
+      "id": "outils-06", "obj": ["A3.1"], "type": "single", "level": 2,
+      "stem": "Un orchestrateur possède 14 outils, dont `deploy_service`. Il délègue la lecture de pages web à un sous-agent défini avec une description et un prompt seulement. Quel est le problème le plus sérieux de cette définition ?",
+      "options": [
+        {"t": "Le sous-agent n'a pas de modèle précisé et sera donc plus coûteux", "ok": false, "why": "Le choix du modèle joue sur le coût, pas sur ce que le sous-agent a le droit de faire."},
+        {"t": "Le sous-agent partage la conversation du parent et peut la saturer", "ok": false, "why": "Un sous-agent a son propre contexte. C'est justement l'un de ses intérêts."},
+        {"t": "Sans champ `tools`, il hérite des 14 outils, `deploy_service` compris", "ok": true, "why": "L'agent qui lit du contenu non fiable reçoit le pouvoir de déployer. Il faut lister explicitement le seul outil de lecture."},
+        {"t": "Sa description ne sera pas lue par l'orchestrateur sans mot-clé particulier", "ok": false, "why": "La description suffit pour que l'orchestrateur sache quand déléguer."}
+      ],
+      "takeaway": "Isoler le contexte ne réduit pas les droits. Écris la liste d'outils de chaque sous-agent."
+    },
+    {
+      "id": "outils-07", "obj": ["A3.1"], "type": "single", "level": 3,
+      "stem": "Un agent de migration explore un dépôt inconnu, lance des tests et essaie des correctifs. L'équipe sécurité veut remplacer `bash` par douze outils dédiés. La sandbox n'a pas de réseau sortant et ne contient aucun secret. Les evals chutent de 30 points avec les outils dédiés. Quelle décision est la plus solide ?",
+      "options": [
+        {"t": "Garder `bash` dans cette sandbox et créer un outil dédié pour ouvrir la pull request", "ok": true, "why": "L'exploration a besoin de liberté et la sandbox borne les dégâts. L'unique effet externe passe par une porte typée et contrôlable."},
+        {"t": "Imposer les douze outils dédiés, car `bash` est interdit dans un agent de production", "ok": false, "why": "Ce serait défendable si la sandbox avait un accès réseau ou des secrets. Ici, le confinement existe déjà et la coupe fait échouer la tâche."},
+        {"t": "Garder `bash` avec une approbation humaine pour chaque commande lancée", "ok": false, "why": "Des centaines d'approbations sans enjeu dans une sandbox fermée. L'humain finira par tout accepter."},
+        {"t": "Garder `bash` et bloquer une liste de mots dangereux comme `rm` ou `curl`", "ok": false, "why": "Un filtre de mots se contourne facilement. Dans une sandbox sans réseau ni secret, il n'apporte presque rien."}
+      ],
+      "takeaway": "Le moindre privilège vise le plus petit jeu qui réussit la tâche, dans une limite imposée de l'extérieur."
+    },
+    {
+      "id": "outils-08", "obj": ["A3.1", "D7.3"], "type": "single", "level": 2,
+      "stem": "Un outil de virement a un schéma avec `strict: true` et un champ `montant` de type entier. L'équipe veut garantir un plafond de 500 euros. Où placer ce contrôle ?",
+      "options": [
+        {"t": "Dans la description du champ, en indiquant clairement le plafond autorisé", "ok": false, "why": "La description aide Claude à proposer un montant correct. Elle n'empêche rien."},
+        {"t": "Dans le schéma strict, avec `maximum: 50000` sur le champ en centimes", "ok": false, "why": "Ce mode tient les types et les `enum`, pas les bornes numériques. Et un plafond d'argent ne doit pas dépendre de la façon dont le modèle remplit ses arguments."},
+        {"t": "Dans un second appel à Claude qui relit le montant avant l'exécution", "ok": false, "why": "Un contrôle probabiliste pour une règle qu'une comparaison en une ligne garantit."},
+        {"t": "Dans le code qui exécute l'outil, avant l'appel au service de paiement", "ok": true, "why": "Le code s'exécute à chaque fois et ne dépend ni du prompt, ni du schéma. C'est le seul endroit qui garantit la limite."}
+      ],
+      "takeaway": "Le schéma guide le modèle. Le code impose la règle métier."
+    },
+    {
+      "id": "outils-09", "obj": ["A3.1"], "type": "multi", "level": 2,
+      "stem": "Tu prépares la revue trimestrielle des outils de vingt agents internes. Quels éléments permettent de décider quoi retirer sans casser le service ? Choisis trois réponses.",
+      "options": [
+        {"t": "Le nombre d'appels de chaque outil dans les traces, par agent", "ok": true, "why": "Il révèle les outils jamais utilisés, comme des logs d'audit révèlent les droits RBAC inutiles."},
+        {"t": "Les droits réels du compte ou du token derrière chaque outil", "ok": true, "why": "Un outil nommé `read_reports` peut utiliser un token administrateur. Le nom ne dit pas le pouvoir."},
+        {"t": "Le score des evals de l'agent avant et après la coupe", "ok": true, "why": "Il prouve que l'agent réussit encore sa tâche avec le jeu réduit."},
+        {"t": "L'avis de Claude sur les outils dont il pense avoir besoin", "ok": false, "why": "Le modèle peut donner une liste plausible, sans lien avec l'usage réel ni avec le risque."},
+        {"t": "Le nombre total d'outils, avec un maximum fixe commun aux vingt agents", "ok": false, "why": "Un seul `bash` avec un token large est plus risqué que dix lectures bornées. Le compte seul ne mesure pas le pouvoir."}
+      ],
+      "takeaway": "Usage constaté, droits réels, evals après la coupe : trois preuves pour une revue."
+    }
+  ]
+}

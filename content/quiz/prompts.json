@@ -1,0 +1,119 @@
+{
+  "cards": [
+    {"q": "Quel est le test d'un prompt sous-spécifié ?", "a": "Deux réponses incompatibles respectent toutes les deux le prompt. Claude choisit alors une hypothèse, qui peut changer d'un appel à l'autre."},
+    {"q": "Quels sont les quatre trous à chercher dans un system prompt ?", "a": "Périmètre, format, comportement, cas limites."},
+    {"q": "Quelle question poser avant de toucher au prompt ?", "a": "L'information nécessaire était-elle dans le contexte ? Sinon la panne vient du retrieval, d'un outil ou de l'historique."},
+    {"q": "Pourquoi donner la raison d'une consigne ?", "a": "Claude peut l'appliquer aux cas que tu n'as pas écrits. « Lu par une synthèse vocale » exclut aussi les tableaux, pas seulement les puces."},
+    {"q": "À quel motif d'échec répond le few-shot ?", "a": "Une convention difficile à décrire : ton, style, frontière entre deux catégories. Pas une erreur de calcul."},
+    {"q": "Que garantissent les structured outputs ?", "a": "La forme de la sortie quand la réponse se termine normalement. Jamais la vérité du contenu."},
+    {"q": "Pourquoi autoriser `null` dans un schéma ?", "a": "Un champ obligatoire sans valeur « inconnu » pousse le modèle à inventer quand la donnée manque."},
+    {"q": "Que devient « réfléchis étape par étape » sur un modèle qui a le thinking natif ?", "a": "Une dépense de sortie en plus. On règle l'`effort`, et on garde dans le prompt ce sur quoi réfléchir, pas l'ordre de réfléchir."},
+    {"q": "Par quoi remplacer un prefill qui forçait du JSON ?", "a": "Par `output_config.format` avec un `json_schema`. Le prefill renvoie une erreur 400 sur les modèles récents."},
+    {"q": "Quelles consignes directives faut-il garder ?", "a": "Celles d'une opération fragile où un seul ordre est sûr, et celles qui portent une règle métier avec sa raison."},
+    {"q": "Quel lot de tests rejouer après une correction ?", "a": "Les échecs que tu vises et les cas qui marchaient déjà, pour voir ce que la règle casse."}
+  ],
+  "questions": [
+    {
+      "id": "prompts-01", "obj": ["A2.2"], "type": "single", "level": 1, "stem": "Un assistant RH a pour system prompt « Tu es un assistant RH utile et précis ». À la même question sur les congés, il donne tantôt une réponse de deux lignes, tantôt une page avec des titres. Le contenu est juste. Quelle correction vises-tu en premier ?",
+      "options": [
+        {"t": "Passer au modèle supérieur, qui sera plus régulier d'un appel à l'autre", "ok": false, "why": "Le contenu est déjà juste. Un modèle plus fort devra toujours deviner la longueur voulue, puisque personne ne la lui dit."},
+        {"t": "Décrire qui lit la réponse et la forme attendue selon le type de cas", "ok": true, "why": "Deux formes incompatibles respectent le prompt : c'est un trou de format. Le public et la forme le comblent."},
+        {"t": "Ajouter « sois précis et concis » en majuscules à la fin du prompt", "ok": false, "why": "La consigne reste vague et l'emphase n'ajoute aucune information. « Concis » peut encore vouloir dire deux lignes ou une demi-page."},
+        {"t": "Découper en deux appels, un pour le contenu et un pour la mise en page", "ok": false, "why": "On paie un appel de plus pour contourner une phrase manquante. Le second appel aurait lui aussi besoin de connaître la forme voulue."}
+      ],
+      "takeaway": "Contenu juste et forme variable : le prompt ne dit pas pour qui ni sous quelle forme."
+    },
+    {
+      "id": "prompts-02", "obj": ["A2.2"], "type": "single", "level": 2, "stem": "Après une promesse de remboursement abusive, une équipe ajoute au bot « Ne parle jamais de remboursement ». Les promesses cessent. Une semaine plus tard, les clients se plaignent que le bot refuse de dire où en est leur remboursement déjà accordé. Quelle révision convient ?",
+      "options": [
+        {"t": "Garder l'interdiction et ajouter une exception pour chaque formulation signalée par les clients", "ok": false, "why": "On empile des cas particuliers sans fixer la vraie limite. La prochaine formulation imprévue échouera de la même façon."},
+        {"t": "Retirer l'interdiction et compter sur le bon sens du modèle pour ne plus rien promettre", "ok": false, "why": "On revient au prompt d'origine, qui laissait la décision ouverte et a produit la promesse abusive."},
+        {"t": "Remplacer le bot par un formulaire dès que le mot « remboursement » apparaît dans un message", "ok": false, "why": "Le filtre porte encore sur le mot, pas sur la décision. Les demandes de suivi restent bloquées, sous une autre forme."},
+        {"t": "Autoriser l'explication et le suivi, et réserver la décision à l'équipe retours", "ok": true, "why": "La frontière passe là où est le risque, l'octroi du remboursement. Tout ce qui est légitime redevient possible."}
+      ],
+      "takeaway": "Interdis la décision risquée, pas le sujet dont elle parle."
+    },
+    {
+      "id": "prompts-03", "obj": ["A2.3"], "type": "single", "level": 2, "stem": "Un service extrait des champs de factures. Les valeurs extraites sont exactes, mais environ 2 % des réponses contiennent une phrase avant le JSON ou une virgule en trop, et le parseur échoue. Quelle technique traite ce motif d'échec ?",
+      "options": [
+        {"t": "Un JSON Schema passé dans `output_config.format` pour contraindre la génération", "ok": true, "why": "Le fond est bon, seule la forme casse. Le schéma agit pendant la génération, au lieu de demander poliment du JSON."},
+        {"t": "Une consigne « réponds uniquement en JSON valide » répétée au début et à la fin du prompt", "ok": false, "why": "Une consigne réduit la fréquence sans l'annuler. À fort volume, le reliquat casse encore le parseur."},
+        {"t": "Un effort plus élevé, pour que le modèle relise sa sortie avant de répondre", "ok": false, "why": "Plus de raisonnement coûte plus cher et ne garantit pas la syntaxe. L'extraction elle-même est déjà juste."},
+        {"t": "Un prefill `{` dans un dernier message `assistant`, avec une séquence d'arrêt sur `}`", "ok": false, "why": "Les modèles récents rejettent le prefill avec une erreur 400, et l'arrêt sur la première accolade fermante couperait un objet imbriqué."}
+      ],
+      "takeaway": "Forme cassée et fond juste : impose la forme avec un schéma."
+    },
+    {
+      "id": "prompts-04", "obj": ["A2.3"], "type": "single", "level": 2, "stem": "Un classeur de tickets confond les priorités P2 et P3. Le prompt définit pourtant chaque niveau. À la relecture, l'équipe elle-même hésite à formuler la différence, mais tout le monde tombe d'accord devant un ticket concret. Que fais-tu ?",
+      "options": [
+        {"t": "Tu montes l'effort pour laisser le modèle peser les deux définitions plus longtemps", "ok": false, "why": "Le modèle n'a pas l'information qui distingue les deux niveaux. Réfléchir plus longtemps à deux définitions floues ne la crée pas."},
+        {"t": "Tu ajoutes un champ `justification` obligatoire au schéma de sortie de chaque ticket", "ok": false, "why": "La justification aide à relire les erreurs, mais n'apprend pas au modèle où l'équipe place la frontière."},
+        {"t": "Tu ajoutes des exemples variés de P2 et de P3, dont des cas proches de la frontière", "ok": true, "why": "La convention se reconnaît mieux qu'elle ne se décrit. C'est le motif d'échec auquel répond le few-shot."},
+        {"t": "Tu fusionnes P2 et P3 pour supprimer la source de confusion", "ok": false, "why": "On fait disparaître l'erreur en perdant une distinction dont l'équipe se sert."}
+      ],
+      "takeaway": "Quand les humains reconnaissent la règle sans savoir l'écrire, montre des exemples proches de la frontière."
+    },
+    {
+      "id": "prompts-05", "obj": ["A2.3"], "type": "single", "level": 2, "stem": "Un agent calcule des pénalités de retard à partir de trois clauses qui se croisent. Les bonnes clauses sont dans le contexte, le format est parfait, mais une fois sur huit une condition est oubliée et le montant est faux. L'effort est à `low`. Quel premier essai est le plus logique ?",
+      "options": [
+        {"t": "Ajouter cinq exemples de calculs corrects pour montrer le format du raisonnement", "ok": false, "why": "Les exemples transmettent une convention. Ici le format est déjà bon et l'erreur vient d'une condition sautée pendant le raisonnement."},
+        {"t": "Monter l'effort à `medium` ou `high` et mesurer sur les mêmes cas", "ok": true, "why": "L'information est là et le raisonnement est trop court. L'effort agit sur cette cause. Un calcul fixe pourra ensuite passer en code."},
+        {"t": "Contraindre le champ `montant` avec un type numérique dans le schéma", "ok": false, "why": "Un montant faux est un nombre valide. Le schéma ne voit pas l'erreur."},
+        {"t": "Demander au retrieval de renvoyer dix clauses au lieu de trois", "ok": false, "why": "Les bonnes clauses sont déjà présentes. En ajouter d'autres noie les conditions utiles."}
+      ],
+      "takeaway": "Bonnes données, bon format, conclusion fausse : donne plus de raisonnement au modèle, ou mets le calcul dans du code."
+    },
+    {
+      "id": "prompts-06", "obj": ["A2.2"], "type": "multi", "level": 3, "stem": "Une équipe migre un agent vers un modèle récent. Le prompt n'a pas bougé depuis deux ans. L'agent appelle des outils inutiles et produit des plans interminables. Quelles modifications du prompt traitent la cause probable ? Choisis trois réponses.",
+      "options": [
+        {"t": "Remplacer « tu DOIS TOUJOURS utiliser la recherche » par la condition qui la rend utile", "ok": true, "why": "Les modèles récents appliquent la consigne à la lettre. Une condition explicite rend l'appel utile au lieu de systématique."},
+        {"t": "Remplacer le script en douze étapes par l'objectif, les contraintes et la façon de vérifier", "ok": true, "why": "Sur une tâche de jugement, le script d'un ancien modèle bride le nouveau et allonge le travail."},
+        {"t": "Retirer « vérifie tout deux fois » et garder le contrôle précis qui existe déjà, les tests", "ok": true, "why": "Un rituel sans contrôle nommé ajoute des tours sans gain. Le test exécutable, lui, apporte une preuve."},
+        {"t": "Supprimer la description du public et des règles métier, pour raccourcir le prompt", "ok": false, "why": "Ce contexte n'est connu que de l'équipe. Le supprimer rend les réponses génériques, sans rien changer aux appels d'outils."},
+        {"t": "Ajouter « ATTENTION : n'utilise JAMAIS d'outil sans nécessité absolue » en tête du prompt", "ok": false, "why": "On répond à une emphase par une autre. Prise au mot, elle peut faire sauter des appels nécessaires."}
+      ],
+      "takeaway": "À la migration, retire la pression et les scripts d'hier. Garde le contexte que toi seul connais."
+    },
+    {
+      "id": "prompts-07", "obj": ["A2.2"], "type": "single", "level": 3, "stem": "Un bot interne cite une politique de télétravail périmée dans 15 % des réponses. Dans les traces de ces échecs, le document fourni au modèle est la version de l'an dernier. L'équipe propose quatre corrections. Laquelle retiens-tu ?",
+      "options": [
+        {"t": "Ajouter au prompt « utilise toujours la version la plus récente de la politique »", "ok": false, "why": "Le modèle n'a reçu qu'une version, l'ancienne. Il ne peut pas préférer un document qu'il ne voit pas."},
+        {"t": "Montrer trois exemples de réponses qui citent la bonne politique", "ok": false, "why": "Les exemples fixeraient une réponse dans le prompt, qui se périmera à son tour. L'index reste faux."},
+        {"t": "Demander au modèle d'indiquer son degré de certitude à la fin de chaque réponse", "ok": false, "why": "Il sera sûr de lui : le document qu'il lit dit bien ce qu'il affirme. L'incertitude n'est pas visible depuis le contexte."},
+        {"t": "Corriger l'index pour qu'il ne serve plus l'ancienne version", "ok": true, "why": "La trace montre que l'erreur existe avant l'appel au modèle. Le prompt n'est pas en cause."}
+      ],
+      "takeaway": "Regarde ce que le modèle a reçu avant de réécrire ce qu'on lui demande."
+    },
+    {
+      "id": "prompts-08", "obj": ["A2.3"], "type": "single", "level": 2, "stem": "Un prompt unique lit un appel d'offres, extrait les exigences, note la conformité, puis rédige la réponse. La rédaction finale est souvent fausse et l'équipe ne sait pas quelle étape a échoué. La latence n'est pas une contrainte. Quelle évolution convient le mieux ?",
+      "options": [
+        {"t": "Découper en appels successifs, avec un contrôle en code entre l'extraction et la suite", "ok": true, "why": "Chaque appel a un résultat vérifiable, et une erreur d'extraction est arrêtée avant de contaminer la rédaction. La latence ajoutée est acceptable ici."},
+        {"t": "Garder un seul appel et demander au modèle d'indiquer lui-même l'étape où il pense s'être trompé", "ok": false, "why": "Une erreur que le modèle n'a pas vue ne sera pas signalée. On n'obtient aucune preuve intermédiaire."},
+        {"t": "Entourer les quatre étapes de balises XML dans le même prompt pour bien les séparer", "ok": false, "why": "Les balises clarifient la consigne, mais il n'y a toujours aucun point de contrôle entre les étapes."},
+        {"t": "Confier la tâche à un agent autonome qui choisit l'ordre des étapes selon le document", "ok": false, "why": "Les étapes et leur ordre sont connus d'avance. Un agent ajoute de la variabilité là où il faut un point de contrôle."}
+      ],
+      "takeaway": "Découpe quand une étape intermédiaire mérite d'être vérifiée avant la suite."
+    },
+    {
+      "id": "prompts-09", "obj": ["A2.3"], "type": "single", "level": 3, "stem": "Un schéma JSON impose un champ `date_echeance` de type chaîne, obligatoire. Sur les contrats sans échéance, le modèle renvoie une date plausible qui n'existe nulle part. Aucune erreur de parsing. Quelle est la correction de fond ?",
+      "options": [
+        {"t": "Ajouter au schéma un format `date` pour rejeter les valeurs inventées", "ok": false, "why": "Une date inventée est une date bien formée. Le format ne distingue pas le vrai du faux."},
+        {"t": "Accepter `null` dans le schéma et dire au prompt quand l'utiliser", "ok": true, "why": "Le champ obligatoire ne laissait aucune façon correcte de répondre « absent ». On rend la bonne réponse exprimable, puis on dit quand la donner."},
+        {"t": "Relancer la requête jusqu'à obtenir deux fois la même date", "ok": false, "why": "Le modèle peut inventer deux fois la même date plausible. L'accord entre essais ne prouve pas la présence dans le contrat."},
+        {"t": "Remplacer le schéma par une consigne de format en texte libre, moins contraignante", "ok": false, "why": "On perd la garantie de forme sans dire au modèle quoi faire quand la date manque."}
+      ],
+      "takeaway": "Un schéma doit avoir une place pour « la donnée n'existe pas », sinon il fabrique des inventions bien formées."
+    },
+    {
+      "id": "prompts-10", "obj": ["A2.2", "A2.3"], "type": "multi", "level": 2, "stem": "Tu relis la proposition de correction d'un system prompt avant son déploiement. Quels éléments montrent que la correction est bien construite ? Choisis deux réponses.",
+      "options": [
+        {"t": "Les cas qui réussissaient avant la correction ont été rejoués en même temps que les échecs", "ok": true, "why": "C'est la seule façon de voir si la nouvelle règle bloque des variations valides."},
+        {"t": "La règle ajoutée donne la conduite à tenir et la raison qui la motive", "ok": true, "why": "Claude peut alors l'étendre aux cas voisins au lieu d'appliquer un mot-clé."},
+        {"t": "Le prompt est plus court qu'avant, ce qui réduit le risque de contradiction", "ok": false, "why": "La longueur n'est pas un critère. Combler un trou de spécification ajoute souvent du texte utile."},
+        {"t": "Cinq changements ont été livrés ensemble pour ne relancer les tests qu'une fois", "ok": false, "why": "On ne saura pas lequel a aidé ni lequel a nui. Un changement à la fois permet un rollback propre."},
+        {"t": "La consigne critique est écrite en majuscules et répétée trois fois dans le prompt", "ok": false, "why": "L'emphase n'ajoute pas d'information et pousse les modèles récents à surappliquer la règle."}
+      ],
+      "takeaway": "Une bonne correction est ciblée, motivée, et testée aussi sur ce qui marchait."
+    }
+  ]
+}

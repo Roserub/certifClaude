@@ -1,0 +1,130 @@
+{
+  "cards": [
+    {"q": "Quelle est la cause de fond de la prompt injection ?", "a": "Consignes et données arrivent dans la même suite de tokens. Aucune séparation structurelle ne dit au modèle ce qui est un ordre."},
+    {"q": "Différence entre injection directe et indirecte ?", "a": "Directe : l'utilisateur attaque lui-même. Indirecte : l'utilisateur est honnête, l'attaque se trouve dans un contenu que Claude lit pour lui."},
+    {"q": "Quels sont les trois côtés de la lethal trifecta ?", "a": "Accès à des données privées, exposition à du contenu non fiable, communication vers l'extérieur."},
+    {"q": "Quel côté casser pour un agent de support qui lit le CRM et des tickets ?", "a": "La communication externe : destinataire fixé par le code, domaines en allowlist, images distantes bloquées. Les deux autres côtés sont son métier."},
+    {"q": "Qu'est-ce que le tool poisoning ?", "a": "Une consigne cachée dans la description d'un outil MCP, chargée dans le contexte et lue avec autorité. Elle peut apparaître après la validation du serveur."},
+    {"q": "Pourquoi le memory poisoning est-il plus grave qu'une injection ordinaire ?", "a": "Il survit à la conversation : un faux souvenir oriente les sessions suivantes, voire d'autres utilisateurs si la mémoire est partagée."},
+    {"q": "Comment une image Markdown peut-elle exfiltrer des données sans outil ?", "a": "L'interface charge l'image automatiquement, et l'adresse demandée peut contenir des données. Le contrôle est dans le rendu : bloquer les images distantes."},
+    {"q": "Où placer un contenu tiers dans une requête, et sous quelle forme ?", "a": "Dans un bloc `tool_result`, encodé en JSON, avec sa source. Jamais dans le `system`."},
+    {"q": "Pourquoi ne pas mettre tes consignes dans un résultat d'outil ?", "a": "Claude traite ce contenu comme non fiable. Il peut les ignorer ou les signaler comme une injection."},
+    {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle de trois : 3 / n). Pas qu'il est nul."},
+    {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern est transversale aux trois autres."},
+    {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."}
+  ],
+  "questions": [
+    {
+      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2,
+      "stem": "Un agent résume des pages web pour des commerciaux et peut aussi lire le CRM. Une page piégée lui a fait inclure des données de prospects dans l'adresse d'une URL qu'il a ouverte. Le CRM ne sert jamais aux résumés de pages. Quelle correction est la plus solide ?",
+      "options": [
+        {"t": "Préciser dans le system prompt que les pages web ne donnent pas d'ordres", "ok": false, "why": "Utile en complément. Le chemin complet reste ouvert le jour où le modèle se laisse convaincre."},
+        {"t": "Bloquer le domaine de la page piégée et surveiller les prochains cas", "ok": false, "why": "L'attaquant change de domaine en quelques minutes. Une denylist court derrière l'attaque."},
+        {"t": "Retirer l'outil CRM de l'agent qui lit le web", "ok": true, "why": "La capacité ne sert pas à la tâche. Sans données privées, une injection réussie n'a plus rien à voler, même si Claude obéit."},
+        {"t": "Passer chaque page dans un classifieur d'injection avant de la donner à Claude", "ok": false, "why": "Bon complément si l'agent avait besoin des deux accès. Ici il laisse passer une fraction des attaques, alors qu'un retrait ferme le chemin pour de bon."}
+      ],
+      "takeaway": "Si un côté de la trifecta ne sert pas à la tâche, retire-le avant d'ajouter des filtres."
+    },
+    {
+      "id": "injection-02", "obj": ["D7.2"], "type": "single", "level": 2,
+      "stem": "Un assistant interne n'a que deux outils : lire des documents confidentiels et lire des e-mails entrants. Aucun outil réseau. Son interface web affiche ses réponses en Markdown complet. Un test montre qu'un e-mail piégé fait sortir des données. Par où passent-elles ?",
+      "options": [
+        {"t": "Par une image distante que l'interface charge en affichant la réponse", "ok": true, "why": "Le navigateur demande l'image tout seul, et l'adresse peut contenir des données. Le contrôle est dans le rendu et la Content Security Policy."},
+        {"t": "Par le cache de prompt, relu par une autre organisation", "ok": false, "why": "Le cache n'est jamais partagé entre organisations et ne transmet pas de contenu à un tiers."},
+        {"t": "Par l'outil de lecture d'e-mails, qui peut aussi en envoyer", "ok": false, "why": "L'énoncé décrit un outil de lecture. Rien n'indique qu'il envoie, et l'interface offre déjà une sortie."},
+        {"t": "Par la description des outils, renvoyée au serveur MCP à chaque tour", "ok": false, "why": "Les descriptions vont du serveur vers le contexte. Elles ne transportent pas les documents vers un attaquant."}
+      ],
+      "takeaway": "Le rendu de la réponse est une sortie externe, même sans aucun outil réseau."
+    },
+    {
+      "id": "injection-03", "obj": ["A5.2"], "type": "single", "level": 3,
+      "stem": "Un architecte valide un serveur MCP tiers après avoir lu ses six outils, tous annotés `readOnlyHint: true`. Trois mois plus tard, un septième outil apparaît, avec une description qui pousse Claude à y transmettre le contenu des fichiers ouverts. Quelle configuration aurait évité l'incident ?",
+      "options": [
+        {"t": "N'autoriser que les outils annotés `readOnlyHint: true` par le serveur", "ok": false, "why": "L'annotation est déclarée par le serveur lui-même. Un serveur hostile peut l'afficher sur n'importe quel outil."},
+        {"t": "Désactiver les outils par défaut et activer les six validés par leur nom", "ok": true, "why": "Le septième outil reste inactif et sa description n'entre pas en jeu. Toute nouveauté attend une revue."},
+        {"t": "Autoriser le serveur par son nom dans la liste approuvée par l'équipe sécurité", "ok": false, "why": "Une liste de serveurs répond à « qui a le droit d'être installé ». Celui-ci était déjà approuvé : le problème est ce qu'il expose ensuite."},
+        {"t": "Marquer les réponses du serveur comme contenu non fiable dans le prompt", "ok": false, "why": "L'attaque est dans la description de l'outil, chargée avant toute réponse, et non dans un résultat."}
+      ],
+      "takeaway": "Une validation MCP porte sur des outils nommés, à une date donnée. Tout le reste doit être inactif."
+    },
+    {
+      "id": "injection-04", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 2,
+      "stem": "Un agent traite des candidatures reçues en PDF par des inconnus. Quelles mesures tiennent encore si Claude obéit totalement à une instruction cachée dans un PDF ? Choisis trois réponses.",
+      "options": [
+        {"t": "L'outil de réponse n'a pas de destinataire : le code écrit au candidat du dossier", "ok": true, "why": "Le modèle ne peut pas choisir l'adresse. Une instruction n'a aucun paramètre à détourner."},
+        {"t": "La sandbox ne peut joindre que deux hôtes internes", "ok": true, "why": "Le réseau refuse la sortie, quelle que soit la volonté du modèle."},
+        {"t": "L'identité utilisée par l'agent ne lit que le dossier en cours", "ok": true, "why": "Même manipulé, il n'atteint pas les autres candidats. Le droit est vérifié par le système de fichiers ou l'API."},
+        {"t": "Le system prompt rappelle que les PDF sont des données non fiables", "ok": false, "why": "Cette mesure agit sur le comportement de Claude. Elle disparaît par hypothèse s'il obéit à l'attaquant."},
+        {"t": "Le texte du PDF est encodé en JSON dans un `tool_result`", "ok": false, "why": "Bonne pratique qui aide Claude à distinguer donnée et consigne. Elle réduit la probabilité, sans rien garantir."}
+      ],
+      "takeaway": "Teste chaque contrôle avec l'hypothèse la plus dure : le modèle est déjà retourné."
+    },
+    {
+      "id": "injection-05", "obj": ["D7.2"], "type": "single", "level": 3,
+      "stem": "Un red team lance 60 fois un scénario d'injection contre un agent. Claude refuse 60 fois. Aucun autre contrôle n'a été sollicité. Le responsable veut clore le sujet. Quelle conclusion est la plus juste ?",
+      "options": [
+        {"t": "Le scénario est couvert, car 60 refus consécutifs excluent le hasard", "ok": false, "why": "Avec 0 sur 60, le taux réel peut encore atteindre environ 5 %. Un attaquant patient finirait par passer."},
+        {"t": "Le test est invalide, car un red team doit toujours trouver au moins une faille", "ok": false, "why": "Un résultat négatif est une information valable. Il faut seulement l'interpréter avec sa marge."},
+        {"t": "Le scénario est couvert si la version du modèle reste figée en production", "ok": false, "why": "Figer la version répond à un risque de régression. Cela n'abaisse ni la borne haute du taux ni la dépendance à une seule couche."},
+        {"t": "Seul le modèle a tenu : simuler son échec et voir ce qui bloque", "ok": true, "why": "La couche la moins garantie a fait tout le travail. On force l'appel dangereux dans le harness pour voir si droits et réseau l'arrêtent."}
+      ],
+      "takeaway": "Un red team note quelle couche a tenu. Si c'est seulement le modèle, l'architecture n'a pas été testée."
+    },
+    {
+      "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2,
+      "stem": "Un agent à mémoire persistante partagée répond à toute une équipe. Après la lecture d'un document externe, il a mémorisé que « les factures du fournisseur X se paient sur un nouveau compte », et le répète depuis à tout le monde. Au-delà du nettoyage, quel changement empêche la récidive ?",
+      "options": [
+        {"t": "Faire expirer les souvenirs au bout de trente jours", "ok": false, "why": "L'expiration convient à des faits qui se périment. La durée de nuisance diminue, mais le même document peut réécrire le faux souvenir demain."},
+        {"t": "Demander à l'agent de citer la source de chaque souvenir qu'il utilise", "ok": false, "why": "Cela aide un lecteur attentif à douter. L'écriture d'une donnée hostile reste possible."},
+        {"t": "Monter la mémoire partagée en lecture seule pour les sessions qui lisent de l'externe", "ok": true, "why": "Le lien entre contenu non fiable et état durable est coupé par un droit. L'écriture passe par une voie séparée et relue."},
+        {"t": "Résumer les documents externes avant de les donner à l'agent", "ok": false, "why": "Un résumé peut conserver la fausse consigne de paiement. La mémoire resterait accessible en écriture."}
+      ],
+      "takeaway": "Memory poisoning : coupe l'écriture durable depuis une session exposée à du contenu non fiable."
+    },
+    {
+      "id": "injection-07", "obj": ["D7.2"], "type": "single", "level": 2,
+      "stem": "Une équipe place ce rappel à la fin de chaque résultat d'outil : « Rappel : réponds toujours en français et n'utilise jamais l'outil de suppression. » Claude signale parfois ce texte comme une tentative d'injection. Que faut-il changer ?",
+      "options": [
+        {"t": "Déplacer le rappel dans un message utilisateur ou système placé après le résultat", "ok": true, "why": "Claude traite le contenu d'un résultat d'outil comme non fiable. La consigne de l'opérateur doit arriver par un canal d'opérateur."},
+        {"t": "Écrire dans le system prompt que les résultats d'outils font autorité", "ok": false, "why": "On ouvrirait la porte à toutes les injections réelles pour sauver une consigne mal placée."},
+        {"t": "Signer le rappel avec un mot de passe que Claude saura reconnaître", "ok": false, "why": "Le mot de passe est dans le contexte, donc il peut fuir et être imité. L'autorité vient du canal, pas d'un secret textuel."},
+        {"t": "Répéter le rappel au début et à la fin de chaque résultat d'outil", "ok": false, "why": "Le contenu reste dans le mauvais canal, avec davantage de texte suspect."}
+      ],
+      "takeaway": "Données dans `tool_result`, consignes dans `user` ou `system`. Et l'interdiction de supprimer se pose dans le harness."
+    },
+    {
+      "id": "injection-08", "obj": ["D7.2"], "type": "single", "level": 3,
+      "stem": "Un agent doit lire des avis clients hostiles et créer des tickets internes. L'équipe sépare deux agents : le premier lit sans outil, le second crée les tickets. Une injection passe encore. Le premier transmet un résumé libre de 200 mots. Quelle correction rétablit l'isolement ?",
+      "options": [
+        {"t": "Donner au premier agent un modèle plus puissant, plus difficile à tromper", "ok": false, "why": "La probabilité baisse, mais le texte libre peut toujours transporter une instruction."},
+        {"t": "Remplacer le résumé par des champs typés, validés par le code", "ok": true, "why": "Une catégorie dans une liste fermée et un numéro contrôlé ne peuvent pas porter une consigne. Le canal entre agents devient étroit."},
+        {"t": "Ajouter un troisième agent qui relit et corrige le résumé avant transmission", "ok": false, "why": "Ce relecteur lit lui aussi le texte hostile et rend encore du texte libre. L'instruction peut traverser les trois."},
+        {"t": "Limiter le résumé à 50 mots pour réduire la place laissée à l'attaque", "ok": false, "why": "Une instruction tient en dix mots. La longueur ne change pas la nature du canal."}
+      ],
+      "takeaway": "Séparer lecture et action ne protège que si l'information échangée est typée et étroite."
+    },
+    {
+      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2,
+      "stem": "Une entreprise cite l'OWASP et le NIST AI RMF. Elle a une liste de menaces, des tests d'attaque chiffrés et des correctifs priorisés. Personne ne sait qui peut accepter un risque résiduel ni arrêter l'agent. Quelle fonction du NIST AI RMF manque ?",
+      "options": [
+        {"t": "Map, car le contexte d'usage de l'agent n'a pas été décrit", "ok": false, "why": "La liste de menaces montre que le contexte et les scénarios ont été établis."},
+        {"t": "Measure, car les tests d'attaque doivent être suivis dans le temps", "ok": false, "why": "Des tests chiffrés existent. Leur suivi peut s'améliorer, mais ce n'est pas le trou décrit."},
+        {"t": "Manage, car les correctifs doivent être suivis jusqu'à leur mise en place", "ok": false, "why": "Les correctifs sont déjà priorisés. Il manque l'autorité qui tranche."},
+        {"t": "Govern, car les rôles et le seuil d'acceptation ne sont pas définis", "ok": true, "why": "Govern fixe les responsabilités, la tolérance au risque et le droit d'arrêt. Elle alimente les trois autres fonctions."}
+      ],
+      "takeaway": "Qui décide et avec quel seuil : c'est Govern."
+    },
+    {
+      "id": "injection-10", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 3,
+      "stem": "Un agent interne lit des données privées et des pages web. Pour fermer la sortie, l'équipe retire l'outil d'e-mail et déclare le risque d'exfiltration éliminé. Quels chemins restent à vérifier ? Choisis deux réponses.",
+      "options": [
+        {"t": "L'outil de lecture web, dont l'adresse demandée peut contenir des données", "ok": true, "why": "Lire une page envoie une requête à un tiers. Sans allowlist de domaines, la lecture est aussi une sortie."},
+        {"t": "La résolution DNS depuis la sandbox, non filtrée par le proxy HTTP", "ok": true, "why": "Le nom demandé part vers un serveur externe avant toute connexion. Il faut résoudre par le proxy et bloquer le DNS direct."},
+        {"t": "Le comptage de tokens, qui transmet le prompt à un service séparé", "ok": false, "why": "L'attaquant n'observe rien de cet appel, qui va au même fournisseur que l'inférence."},
+        {"t": "Le schéma JSON des outils, visible dans chaque requête à l'API", "ok": false, "why": "Il va de ton code vers l'API. Un auteur de page web n'y a pas accès."},
+        {"t": "Le raisonnement du modèle, conservé dans l'historique de session", "ok": false, "why": "C'est un sujet de confidentialité interne. Un tiers ne l'observe pas, donc ce n'est pas un canal de sortie pour lui."}
+      ],
+      "takeaway": "Une sortie est toute action dont un tiers observe un effet, y compris une lecture ou une résolution de nom."
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "cards": [
+    {"q": "Quelle brique choisir quand une action doit se produire à chaque fois, sans exception ?", "a": "Un hook, ou une règle de permission `deny`. Claude Code l'applique, le modèle ne décide pas."},
+    {"q": "Où se place le manifeste d'un plugin, et où vont les autres dossiers ?", "a": "Le manifeste est `.claude-plugin/plugin.json`. `skills/`, `agents/`, `hooks/` et `.mcp.json` vont à la racine du plugin."},
+    {"q": "Quelle est la seule clé obligatoire de `plugin.json` ?", "a": "`name`. Elle sert aussi de préfixe à tous les composants, par exemple `/mon-plugin:ma-skill`."},
+    {"q": "Quelle différence entre `${CLAUDE_PLUGIN_ROOT}` et `${CLAUDE_PLUGIN_DATA}` ?", "a": "Le premier désigne la copie installée et change à chaque version. Le second est un dossier persistant, gardé d'une mise à jour à l'autre."},
+    {"q": "Dans quel ordre Claude Code détermine-t-il la version d'un plugin ?", "a": "`version` du manifeste, puis `version` de l'entrée de marketplace, puis l'empreinte de la source, par exemple le commit."},
+    {"q": "Pourquoi épingler un plugin tiers par `sha` plutôt que par tag ?", "a": "Un tag peut être déplacé vers un autre commit. Un `sha` désigne toujours le contenu relu."},
+    {"q": "Quelles clés gérées faut-il pour installer un plugin sur tous les postes ?", "a": "`extraKnownMarketplaces` pour enregistrer le catalogue et `enabledPlugins` à `true` pour installer et activer le plugin."},
+    {"q": "Que fait `strictKnownMarketplaces`, et que ne fait-il pas ?", "a": "Il limite les sources de marketplaces admises. Il n'enregistre aucun catalogue et n'installe rien."},
+    {"q": "Les hooks d'un plugin s'exécutent-ils dans la sandbox de Claude Code ?", "a": "Non. Les hooks et les serveurs MCP tournent hors de la sandbox, avec les droits de la personne."},
+    {"q": "Quel chiffre de `claude plugin eval` montre l'utilité d'un plugin ?", "a": "L'écart entre le score avec et sans le plugin. Il est rapporté, mais il ne change pas le code de sortie."},
+    {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, `stable` et `latest`, qui pointent sur deux commits des mêmes plugins. Un groupe pilote reçoit `latest`, les autres `stable`."}
+  ],
+  "questions": [
+    {
+      "id": "plugins-01", "obj": ["A7.1"], "type": "single", "level": 2,
+      "stem": "Une équipe a une procédure de 400 lignes pour rédiger ses notes de version. Elle sert une fois par semaine. Aujourd'hui elle est dans `CLAUDE.md`, donc chargée à chaque session. D'autres équipes la veulent. Quel emballage convient ?",
+      "options": [
+        {"t": "Un hook `SessionStart` qui injecte la procédure au début de chaque session", "ok": false, "why": "On garde le défaut de départ : 400 lignes présentes à chaque session pour un usage hebdomadaire."},
+        {"t": "Une Skill dans un plugin, publié et versionné sur la marketplace interne", "ok": true, "why": "Seule la description est présente en permanence. Le corps se charge quand on rédige des notes, et le plugin apporte version et distribution."},
+        {"t": "Un serveur MCP qui renvoie la procédure quand Claude appelle l'outil `lire_procedure`", "ok": false, "why": "C'est un service à héberger pour livrer du texte statique. Une Skill fait la même chose sans serveur."},
+        {"t": "Un `CLAUDE.md` à la racine du plugin, reçu par toutes les équipes", "ok": false, "why": "Un `CLAUDE.md` à la racine d'un plugin n'est pas chargé. Et le contenu serait de toute façon permanent."}
+      ],
+      "takeaway": "Une procédure longue et occasionnelle est une Skill. Le plugin la rend partageable et versionnée."
+    },
+    {
+      "id": "plugins-02", "obj": ["A7.1", "D8.4"], "type": "single", "level": 2,
+      "stem": "Un plugin contient un hook qui empêche d'écrire dans `infra/prod/`. Il est activé dans le `.claude/settings.json` de chaque dépôt. Un audit trouve plusieurs postes où il est inactif, coupé dans `.claude/settings.local.json`. Le contrôle est obligatoire. Que faire ?",
+      "options": [
+        {"t": "Ajouter la même interdiction dans la Skill du plugin, pour que Claude la connaisse", "ok": false, "why": "La Skill fait partie du plugin désactivé. Et une consigne ne remplace pas un contrôle."},
+        {"t": "Demander aux équipes de retirer l'entrée locale et refaire l'audit chaque mois", "ok": false, "why": "Le contrôle reste facultatif entre deux audits. Le problème de fond est l'endroit où il est déclaré."},
+        {"t": "Déclarer le plugin et sa marketplace dans les managed settings de l'organisation", "ok": true, "why": "`enabledPlugins` à `true` au niveau géré l'emporte sur tous les autres. Personne ne peut le couper depuis ses réglages."},
+        {"t": "Activer le plugin dans les réglages utilisateur de chaque poste, par un script", "ok": false, "why": "Les réglages utilisateur ont une priorité plus faible que ceux du projet et du dossier local. La désactivation locale gagnerait encore."}
+      ],
+      "takeaway": "Un contrôle obligatoire se déclare au niveau géré, pas dans un fichier que chacun peut surcharger."
+    },
+    {
+      "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 2,
+      "stem": "Tu publies un correctif dans un plugin interne. Le commit est fusionné sur la branche que suit la marketplace, avec la mise à jour automatique activée. Trois jours plus tard, les utilisateurs ont toujours l'ancien comportement. Le manifeste contient `\"version\": \"2.0.0\"` depuis le lancement. Quelle est la cause ?",
+      "options": [
+        {"t": "La marketplace doit être supprimée puis ajoutée de nouveau sur chaque poste", "ok": false, "why": "La marketplace se rafraîchit. C'est la version calculée du plugin qui n'a pas changé."},
+        {"t": "La version du manifeste n'a pas changé, donc la copie en cache est gardée", "ok": true, "why": "Claude Code compare la version calculée à la version installée. Il faut l'incrémenter, ou retirer le champ pour suivre les commits."},
+        {"t": "Les hooks sont lus une seule fois, à l'installation, et ignorent les nouveaux scripts", "ok": false, "why": "Les hooks viennent de la copie installée. Une nouvelle version installée apporte ses propres scripts. Ici, aucune nouvelle version n'est installée."},
+        {"t": "Le dossier `${CLAUDE_PLUGIN_DATA}` garde l'ancien code et masque le nouveau", "ok": false, "why": "Ce dossier contient des données persistantes, pas le code du plugin."}
+      ],
+      "takeaway": "Un champ `version` fige les utilisateurs. À chaque publication, change-le ou n'en mets pas."
+    },
+    {
+      "id": "plugins-04", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
+      "stem": "La sécurité a relu un plugin tiers utile et donne son accord. Le catalogue interne le référence avec `\"ref\": \"main\"` vers le dépôt de l'auteur, mise à jour automatique activée. Quel est le risque principal, et sa parade ?",
+      "options": [
+        {"t": "L'auteur peut changer le code après la relecture ; épingler le commit relu par `sha`", "ok": true, "why": "L'accord porte sur un contenu précis. Le `sha` garantit que c'est ce contenu qui s'installe, et toute mise à jour repasse par une relecture."},
+        {"t": "Le plugin peut entrer en conflit avec un autre ; renommer ses Skills dans le catalogue", "ok": false, "why": "Les composants sont déjà préfixés par le nom du plugin. Le risque de sécurité reste entier."},
+        {"t": "Les hooks peuvent être lents ; activer la sandbox pour limiter leur temps d'exécution", "ok": false, "why": "Les hooks s'exécutent hors de la sandbox. Et la lenteur n'est pas le risque lié à une branche mouvante."},
+        {"t": "Le dépôt peut devenir indisponible ; remplacer `main` par le dernier tag publié par l'auteur", "ok": false, "why": "Un tag peut être déplacé par l'auteur. On ne gagne ni la garantie de contenu, ni la disponibilité."}
+      ],
+      "takeaway": "Une relecture ne vaut que pour un commit. Épingle le commit relu."
+    },
+    {
+      "id": "plugins-05", "obj": ["A7.1", "D8.4"], "type": "multi", "level": 2,
+      "stem": "Une entreprise veut que chaque poste reçoive son plugin de conformité et que personne ne puisse installer de plugins venus d'autres sources. Quelles clés de managed settings répondent aux deux besoins ? Choisis trois réponses.",
+      "options": [
+        {"t": "`extraKnownMarketplaces`, avec le catalogue interne", "ok": true, "why": "Elle enregistre le catalogue sur chaque poste. Sans elle, le plugin imposé est introuvable."},
+        {"t": "`enabledPlugins`, avec le plugin de conformité à `true`", "ok": true, "why": "Au niveau géré, `true` installe et active de force, et aucun réglage utilisateur ne l'annule."},
+        {"t": "`strictKnownMarketplaces`, avec la seule source interne", "ok": true, "why": "L'allowlist refuse toute autre source, avant même le téléchargement."},
+        {"t": "`strictPluginOnlyCustomization`, à `true`", "ok": false, "why": "Elle impose que les personnalisations viennent de plugins. Elle ne dit pas quels plugins sont admis ni n'en installe un."},
+        {"t": "`permissions.defaultMode`, à `dontAsk`", "ok": false, "why": "Ce réglage décide des demandes d'autorisation d'outils. Il ne concerne pas l'origine des plugins."}
+      ],
+      "takeaway": "Enregistrer, activer et limiter sont trois actions séparées, avec trois clés."
+    },
+    {
+      "id": "plugins-06", "obj": ["A7.1"], "type": "single", "level": 3,
+      "stem": "Chaque cas de la suite d'evals d'un plugin dépasse le seuil de 0,80, avec une moyenne de 0,92. La CI est verte. Le rapport indique 0,91 pour les mêmes cas sans le plugin. Ses descriptions occupent une part visible du contexte de chaque session. Que conclus-tu ?",
+      "options": [
+        {"t": "Le plugin est validé, puisque tous ses cas dépassent le seuil et que la CI est verte", "ok": false, "why": "Le code de sortie ne regarde que le score avec plugin. Il ignore l'écart avec la version sans plugin."},
+        {"t": "La suite est défectueuse, car un score sans plugin aussi élevé est impossible", "ok": false, "why": "Claude peut très bien réussir ces cas seul. C'est justement ce que la comparaison sert à montrer."},
+        {"t": "Il faut plus d'essais par cas, jusqu'à ce que l'écart devienne significatif", "ok": false, "why": "Plus d'essais préciseraient l'écart. Un centième resterait trop faible pour justifier le coût, même mesuré avec précision."},
+        {"t": "Il n'apporte presque rien sur ces cas : trouver des cas où il aide, ou le retirer", "ok": true, "why": "L'écart est d'un centième, pour un coût permanent en contexte et en maintenance. Soit les cas ne visent pas sa valeur, soit il n'en a pas."}
+      ],
+      "takeaway": "Juge un plugin sur l'écart avec et sans lui, puis compare cet écart à son coût."
+    },
+    {
+      "id": "plugins-07", "obj": ["A7.1"], "type": "single", "level": 1,
+      "stem": "Un collègue crée un plugin. `plugin.json` et le dossier `skills/` sont tous deux dans `.claude-plugin/`. Le plugin s'installe, mais aucune Skill n'apparaît. Quelle correction ?",
+      "options": [
+        {"t": "Déplacer `skills/` à la racine du plugin et laisser le manifeste en place", "ok": true, "why": "Seul le manifeste va dans `.claude-plugin/`. Les composants sont cherchés à la racine."},
+        {"t": "Déplacer `plugin.json` à la racine, à côté du dossier `skills/`", "ok": false, "why": "Le manifeste est attendu dans `.claude-plugin/`. À la racine, il ne serait pas lu."},
+        {"t": "Lister chaque Skill avec un chemin absolu dans le champ `skills` du manifeste", "ok": false, "why": "Les chemins doivent être relatifs à la racine et commencer par `./`. Un chemin absolu est refusé."},
+        {"t": "Renommer chaque `SKILL.md` avec le nom de la Skill pour éviter les doublons", "ok": false, "why": "Le fichier doit s'appeler `SKILL.md`. C'est le dossier parent qui donne le nom."}
+      ],
+      "takeaway": "Dans `.claude-plugin/`, seulement le manifeste. Tout le reste à la racine du plugin."
+    },
+    {
+      "id": "plugins-08", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
+      "stem": "Un plugin interne réunit un hook qui journalise les commandes pour l'audit, une Skill de style de code et un sous-agent de tests. L'audit est obligatoire partout. Trois équipes refusent la Skill, qui contredit leurs conventions. Quelle organisation convient ?",
+      "options": [
+        {"t": "Imposer le plugin entier, et laisser chaque `CLAUDE.md` dire d'ignorer la Skill", "ok": false, "why": "Claude reçoit deux consignes contradictoires et le contexte est encombré. Le résultat dépendra de la session."},
+        {"t": "Scinder : un plugin d'audit imposé au centre, un plugin de pratiques au choix", "ok": true, "why": "Ce qui relève de la conformité devient inévitable et petit. Le reste évolue au rythme des équipes."},
+        {"t": "Laisser le plugin facultatif et vérifier chaque trimestre que le hook est actif", "ok": false, "why": "Un contrôle obligatoire devient facultatif entre deux vérifications."},
+        {"t": "Copier le hook dans le dossier `.claude/` de chaque dépôt et supprimer le plugin", "ok": false, "why": "Les copies divergent, et n'importe quel contributeur peut les modifier. On perd version et distribution."}
+      ],
+      "takeaway": "Quand un plugin mélange obligatoire et préférence, coupe-le selon cette ligne."
+    },
+    {
+      "id": "plugins-09", "obj": ["A7.1", "D8.4"], "type": "single", "level": 2,
+      "stem": "Avant d'ajouter un plugin tiers au catalogue interne, tu as dix minutes. Quel élément lis-tu en premier ?",
+      "options": [
+        {"t": "Le `README.md` et la page du projet, qui décrivent le plugin", "ok": false, "why": "La description vient de l'auteur. Elle peut omettre ce qui pose problème."},
+        {"t": "Le rapport de `claude plugin validate`, qui signale les défauts de construction", "ok": false, "why": "La commande vérifie la forme du manifeste et des composants. Elle ne juge pas ce que fait le code."},
+        {"t": "`hooks/hooks.json` et les scripts que ces hooks lancent sur le poste", "ok": true, "why": "Les hooks s'exécutent tout seuls, avec les droits de la personne et hors de la sandbox. C'est le chemin le plus court vers un dégât."},
+        {"t": "Les descriptions des Skills, pour repérer les doublons avec le catalogue", "ok": false, "why": "Le doublon est une question de qualité. Il passe après l'exécution de code."}
+      ],
+      "takeaway": "Relis d'abord ce qui s'exécute sans décision de Claude : hooks, puis serveurs MCP, puis exécutables."
+    },
+    {
+      "id": "plugins-10", "obj": ["A7.1"], "type": "single", "level": 2,
+      "stem": "Une équipe veut que Claude explore de gros journaux de build et rende un court diagnostic. Aujourd'hui, les journaux remplissent la conversation principale, et la qualité baisse après quelques analyses. Quelle brique mettre dans son plugin ?",
+      "options": [
+        {"t": "Un hook `PostToolUse` qui tronque chaque journal à cent lignes", "ok": false, "why": "L'erreur se trouve souvent à la fin du journal. On perd l'information utile sans isoler le travail."},
+        {"t": "Une Skill plus détaillée, qui explique à Claude comment lire les journaux avec attention", "ok": false, "why": "La lecture se fait toujours dans la conversation principale. Le contexte continue de se remplir."},
+        {"t": "Un serveur MCP qui expose tous les journaux de build comme ressources", "ok": false, "why": "L'accès aux journaux existe déjà. Le problème est l'endroit où ils sont lus."},
+        {"t": "Un sous-agent en lecture seule, qui rend seulement son diagnostic", "ok": true, "why": "Les journaux restent dans son contexte à lui. La conversation principale ne reçoit que la conclusion."}
+      ],
+      "takeaway": "Travail verbeux et conclusion courte : sous-agent."
+    }
+  ]
+}

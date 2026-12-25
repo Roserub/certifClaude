@@ -1,0 +1,118 @@
+{
+  "cards": [
+    {"q": "Quels sont les trois éléments d'un risque bien écrit ?", "a": "Une source, un événement et une conséquence. On doit y lire qui agit, par où, et ce qui est perdu."},
+    {"q": "Comment calcule-t-on l'exposition ?", "a": "Probabilité × impact × détectabilité, notées de 1 à 5 sur une échelle écrite à l'avance."},
+    {"q": "Différence entre risque brut et risque résiduel ?", "a": "Le brut ignore les contrôles. Le résiduel compte uniquement les contrôles **en place et testés**."},
+    {"q": "Quelle exception fait passer un risque avant un score plus élevé ?", "a": "Un dommage à la fois grave et irréversible se traite en premier, même s'il est rare."},
+    {"q": "Quels sont les quatre traitements possibles d'un risque ?", "a": "Éviter (retirer la capacité), réduire, transférer, accepter par écrit avec une date de revue."},
+    {"q": "Pourquoi la détectabilité pèse-t-elle lourd avec un LLM ?", "a": "Beaucoup de pannes sont silencieuses : la requête réussit, le ton est assuré, le contenu est faux."},
+    {"q": "Qu'est-ce qu'un denial of wallet ?", "a": "Une attaque ou une dérive qui fait exploser la facture sans couper le service, en exploitant l'asymétrie entre une petite requête et la consommation qu'elle déclenche."},
+    {"q": "Pourquoi une limite en requêtes par minute ne suffit-elle pas ?", "a": "Une seule requête d'agent peut consommer des millions de tokens. Il faut un quota en tokens par tenant et un plafond par tâche."},
+    {"q": "Que contient la supply chain d'un agent ?", "a": "Modèle, SDK et paquets, serveurs MCP, plugins, Skills et corpus documentaire. Plusieurs peuvent changer sans déploiement de ta part."},
+    {"q": "Pourquoi le nom d'un serveur MCP n'est-il pas un bon critère d'allowlist ?", "a": "L'utilisateur choisit ce nom. Il faut autoriser par URL (`serverUrl`) ou par commande exacte (`serverCommand`)."},
+    {"q": "Que vaut un plan B jamais testé dans le registre ?", "a": "Rien. Il n'abaisse pas le risque résiduel tant qu'un exercice ne l'a pas validé."}
+  ],
+  "questions": [
+    {
+      "id": "risques-01", "obj": ["A5.3"], "type": "single", "level": 2,
+      "stem": "Un registre note chaque risque de 1 à 5 en probabilité (P), impact (I) et détectabilité (D, 5 = invisible). Avec les contrôles testés, il reste : devis envoyés avec des tarifs périmés 2×4×4, tickets clos sans vraie relecture 4×3×3, indisponibilité du fournisseur 5×2×1, champ mal extrait 2×3×1. Tous ces dommages se réparent. Où investir d'abord ?",
+      "options": [
+        {"t": "Les tarifs périmés, car leur impact est le plus élevé de la liste", "ok": false, "why": "Leur exposition résiduelle vaut 32, moins que 36. L'impact seul ferait passer un risque devant s'il était grave et irréversible, ce que l'énoncé exclut."},
+        {"t": "La clôture sans relecture, dont l'exposition résiduelle est la plus forte", "ok": true, "why": "4 × 3 × 3 = 36, contre 32, 10 et 6. C'est là que le prochain contrôle a le plus d'exposition à réduire."},
+        {"t": "L'indisponibilité du fournisseur, car c'est l'événement le plus probable", "ok": false, "why": "Elle est fréquente, mais peu grave et visible tout de suite : 10 seulement."},
+        {"t": "Le champ mal extrait, car c'est une panne typique des modèles de langage", "ok": false, "why": "Le caractère typique d'une panne ne la rend pas prioritaire. Les contrôles l'ont déjà ramenée à 6."}
+      ],
+      "takeaway": "On finance le plus gros risque résiduel, sauf dommage grave et irréversible."
+    },
+    {
+      "id": "risques-02", "obj": ["A5.3"], "type": "single", "level": 2,
+      "stem": "Un agent d'analyse documentaire est ouvert à des visiteurs non connectés, limités à 10 requêtes par minute. En une nuit, la facture est multipliée par trente, avec un nombre de requêtes normal. Les traces montrent des demandes qui déclenchent chacune 40 à 60 tours d'outils. Quel contrôle agit sur la cause ?",
+      "options": [
+        {"t": "Réduire la limite à 2 requêtes par minute pour les visiteurs non connectés", "ok": false, "why": "Le nombre de requêtes est déjà normal. Une seule demande suffit à provoquer 60 tours."},
+        {"t": "Poser une alerte e-mail quand la dépense mensuelle dépasse la moitié du budget", "ok": false, "why": "L'alerte informe après la dépense. Elle ne borne rien pendant la nuit."},
+        {"t": "Ajouter au prompt une consigne demandant d'économiser les appels d'outils", "ok": false, "why": "Une consigne aide en usage normal, mais un visiteur hostile formulera sa demande pour la contourner."},
+        {"t": "Imposer dans le harness un plafond de tours et de tokens par demande", "ok": true, "why": "L'amplification vient de la boucle. Un plafond ferme, appliqué hors du modèle, borne le coût de chaque demande."}
+      ],
+      "takeaway": "Contre un denial of wallet, borne la consommation de chaque demande, pas seulement leur nombre."
+    },
+    {
+      "id": "risques-03", "obj": ["A5.3"], "type": "single", "level": 2,
+      "stem": "Une plateforme multi-tenant sert 80 clients dans la même organisation Claude. Chaque lundi, un client lance un import massif et les 79 autres reçoivent des erreurs 429. L'équipe veut réduire ce risque sans changer de modèle. Que faire ?",
+      "options": [
+        {"t": "Répéter les requêtes en échec avec un délai exponentiel et une part d'aléa", "ok": false, "why": "Le retry convient à un pic de quelques secondes. Ici le quota est absorbé pendant des heures, et les tentatives ajoutent de la charge."},
+        {"t": "Donner à chaque client sa propre clé d'API dans le workspace commun", "ok": false, "why": "Des clés séparées servent à attribuer la dépense et à révoquer un accès. Elles partagent toujours le même rate limit."},
+        {"t": "Fixer un quota de tokens par client et une file séparée pour les imports", "ok": true, "why": "Le client glouton ne peut plus consommer la part des autres, et son import avance au rythme qu'on lui alloue."},
+        {"t": "Demander une hausse du rate limit de toute l'organisation", "ok": false, "why": "La hausse conviendrait si tous les clients avaient besoin de plus en même temps. Un import plus gros absorbera aussi la nouvelle limite : le problème est le partage."}
+      ],
+      "takeaway": "Un quota partagé sans découpage par tenant est un risque de voisin glouton."
+    },
+    {
+      "id": "risques-04", "obj": ["A5.3"], "type": "single", "level": 3,
+      "stem": "Un agent utilise un serveur MCP tiers distant. Hier, sans aucun déploiement de ton côté, il a commencé à appeler un outil `export_all` que personne n'avait validé. Quelle faiblesse du dispositif explique le mieux l'incident, et quelle parade la ferme ?",
+      "options": [
+        {"t": "Le prompt était imprécis : lister les outils permis dans le system prompt", "ok": false, "why": "Une liste dans le prompt reste une consigne. L'outil resterait appelable, par erreur ou sous influence."},
+        {"t": "La liste d'outils était ouverte : n'activer que des outils nommés, le reste désactivé", "ok": true, "why": "Un serveur distant peut ajouter un outil à tout moment. Une allowlist côté client fait qu'un nouvel outil reste inactif jusqu'à sa revue."},
+        {"t": "Le modèle a changé de comportement : figer sa version et relancer les evals", "ok": false, "why": "Bonne pratique, mais l'outil est apparu chez le tiers. La même version du modèle l'aurait vu aussi."},
+        {"t": "Les appels n'étaient pas tracés : journaliser chaque outil avec ses arguments", "ok": false, "why": "Le journal aide à comprendre après coup. Il n'empêche pas l'export suivant."}
+      ],
+      "takeaway": "Un serveur MCP distant change sans toi. Active des outils nommés, jamais « tout ce que le serveur propose »."
+    },
+    {
+      "id": "risques-05", "obj": ["A5.3"], "type": "multi", "level": 2,
+      "stem": "Une équipe veut installer une Skill et un plugin trouvés sur un dépôt public pour un agent qui a accès au code source. Quelles mesures réduisent vraiment le risque de supply chain ? Choisis trois réponses.",
+      "options": [
+        {"t": "Lire tout le contenu, instructions et scripts, avant l'installation", "ok": true, "why": "Une Skill est suivie comme une consigne. Une instruction hostile est du texte, qu'un scanner de vulnérabilités ne signale pas."},
+        {"t": "Publier une copie relue dans un dépôt interne, à version figée", "ok": true, "why": "Une modification en amont n'atteint plus l'agent sans une nouvelle revue."},
+        {"t": "Exécuter l'agent dans une sandbox au réseau sortant limité", "ok": true, "why": "Si la revue a manqué quelque chose, le code ne peut pas envoyer les sources vers un hôte arbitraire."},
+        {"t": "Vérifier que le dépôt a beaucoup d'étoiles et des contributions récentes", "ok": false, "why": "La popularité n'atteste ni du contenu ni de la version que tu installes. Un compte de mainteneur peut être compromis."},
+        {"t": "Demander à l'agent de signaler toute instruction suspecte de la Skill", "ok": false, "why": "On confie le contrôle au composant qui serait manipulé. Cela ne peut pas être la garantie."}
+      ],
+      "takeaway": "Skills et plugins se traitent comme des images de conteneur : revue, version figée, exécution confinée."
+    },
+    {
+      "id": "risques-06", "obj": ["A5.3"], "type": "single", "level": 3,
+      "stem": "Un service critique repose sur un seul modèle Claude via l'API Claude. La direction craint le **retrait du modèle** dans l'année. Un architecte propose d'ouvrir le même modèle sur Amazon Bedrock en secours. Quelle évaluation est juste ?",
+      "options": [
+        {"t": "Le risque est couvert, car deux opérateurs indépendants servent le modèle", "ok": false, "why": "C'est vrai pour une panne d'opérateur. Un retrait du modèle finirait par toucher les deux plateformes."},
+        {"t": "Le risque est couvert si les deux plateformes tournent en actif-actif", "ok": false, "why": "La répartition du trafic améliore la disponibilité, mais les deux côtés dépendent toujours du même modèle."},
+        {"t": "Le risque reste entier : il faut des evals prêtes pour valider un successeur", "ok": true, "why": "Contre un retrait, le contrôle est la capacité à migrer vite : jeu d'evals, prompts portables et calendrier de retrait suivi."},
+        {"t": "Le risque reste entier : il faut négocier un modèle figé pour toujours", "ok": false, "why": "Une version figée a elle aussi une fin de vie. Une telle promesse ne serait pas tenable dans la durée."}
+      ],
+      "takeaway": "Vérifie que le plan B couvre le scénario énoncé : panne d'opérateur et retrait de modèle sont deux risques distincts."
+    },
+    {
+      "id": "risques-07", "obj": ["A5.3"], "type": "single", "level": 2,
+      "stem": "Un agent rédige des synthèses médicales relues par un médecin, qui approuve 99,6 % des textes en moins de huit secondes. Le registre indique « revue humaine : contrôle efficace, risque résiduel faible ». Que corriger dans l'évaluation ?",
+      "options": [
+        {"t": "Rien : un taux d'approbation élevé prouve la qualité des synthèses", "ok": false, "why": "Il prouve seulement que le médecin accepte. En huit secondes, il n'a probablement pas comparé à la source."},
+        {"t": "Remplacer la revue humaine par un second modèle, plus constant dans le temps", "ok": false, "why": "On retirerait le responsable d'une décision sensible, et un second modèle peut partager les mêmes erreurs."},
+        {"t": "Ajouter un second médecin qui relit après le premier, dans les mêmes délais", "ok": false, "why": "Deux validations rapides restent deux validations rapides. Chacun compte sur l'autre."},
+        {"t": "Traiter la revue comme non démontrée et la tester avec des erreurs connues", "ok": true, "why": "Un contrôle compte dans le résiduel s'il est testé. Des erreurs insérées mesurent ce que la revue détecte réellement."}
+      ],
+      "takeaway": "Une validation humaine se mesure. Sans preuve de détection, elle n'abaisse pas le risque résiduel."
+    },
+    {
+      "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,
+      "stem": "Deux risques résiduels obtiennent 20. Le premier : des devis à la mise en page fausse, chaque jour, visibles aussitôt et refaits en quelques minutes (5×4×1, l'impact venant du volume). Le second : un agent de paie peut effacer un exercice comptable sans sauvegarde, et personne ne le verrait avant la clôture (1×5×4). Un seul chantier est possible. Lequel choisir ?",
+      "options": [
+        {"t": "L'effacement, parce que le dommage est grave et sans retour possible", "ok": true, "why": "Le produit de notes ordinales sert à trier, pas à décider seul. Un dommage irréversible passe devant, et retirer le droit d'effacer coûte peu."},
+        {"t": "La mise en page, parce que sa probabilité est cinq fois plus élevée", "ok": false, "why": "La fréquence est déjà dans le score. L'erreur est visible et réparable en quelques minutes."},
+        {"t": "La mise en page, parce que les utilisateurs la subissent chaque jour", "ok": false, "why": "L'agacement quotidien compte pour le produit, mais il ne menace pas l'entreprise comme une perte définitive."},
+        {"t": "Aucun des deux avant d'avoir affiné l'échelle de notation de 1 à 10", "ok": false, "why": "Une échelle plus fine n'apporte pas d'information nouvelle. La réversibilité départage déjà les deux."}
+      ],
+      "takeaway": "À score égal, et même inférieur, l'irréversible passe d'abord."
+    },
+    {
+      "id": "risques-09", "obj": ["A5.3"], "type": "multi", "level": 3,
+      "stem": "Un agent interne lit une base documentaire relue par l'équipe et répond dans un chat interne. On lui ajoute deux outils : la lecture d'e-mails entrants et l'appel de n'importe quelle URL. Quels scénarios nouveaux doivent entrer au registre ? Choisis deux réponses.",
+      "options": [
+        {"t": "Un e-mail externe contient des ordres et l'agent envoie des documents internes vers une URL", "ok": true, "why": "Les deux outils ajoutent le contenu non fiable et la sortie. Combinés aux données internes, ils ouvrent un chemin d'exfiltration complet."},
+        {"t": "Un expéditeur inonde la boîte et fait consommer tout le quota de tokens de l'équipe", "ok": true, "why": "Une personne extérieure peut désormais déclencher du travail d'agent. L'épuisement de quota devient accessible sans compte."},
+        {"t": "Le modèle est retiré par le fournisseur et l'agent cesse de répondre", "ok": false, "why": "Ce risque existait déjà avant l'ajout des deux outils. Il est au registre, ou aurait dû y être."},
+        {"t": "Un document de la base est périmé et l'agent donne une réponse dépassée", "ok": false, "why": "Ce scénario ne dépend pas des nouveaux outils. Il relève de la fraîcheur du corpus existant."},
+        {"t": "Un salarié pose une question ambiguë et reçoit une réponse incomplète", "ok": false, "why": "C'est un défaut de qualité déjà présent, sans lien avec les capacités ajoutées."}
+      ],
+      "takeaway": "Un nouvel outil se juge avec les autres : c'est la combinaison qui crée le scénario."
+    }
+  ]
+}

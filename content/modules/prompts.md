@@ -1,0 +1,390 @@
+---
+id: prompts
+title: Diagnostiquer et corriger un prompt
+summary: Partir de l'échec observé, trouver ce que le system prompt ne dit pas, puis choisir la technique qui répond à cet échec et pas à un autre.
+minutes: 40
+objectives: [A2.2, A2.3]
+sources:
+  - title: Prompting Claude Opus 5.6 (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6
+  - title: Structured outputs (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+  - title: Effort (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/effort
+  - title: Effective context engineering for AI agents (Anthropic)
+    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+---
+
+## En une minute
+
+- Une sortie irrégulière vient souvent d'un prompt **sous-spécifié** : il manque une information que Claude ne peut pas deviner, donc il la remplace par une hypothèse, différente à chaque fois.
+- Quatre trous à chercher : **périmètre**, **format**, **comportement**, **cas limites**.
+- Corrige en ajoutant l'information et sa raison. Une règle trop large casse des réponses qui étaient bonnes.
+- Chaque technique répond à **un** motif d'échec. Few-shot pour une forme difficile à décrire, thinking pour un raisonnement faux, structured outputs pour un JSON cassé, découpage pour des étapes sautées.
+- Les modèles récents suivent les consignes à la lettre. Les prompts trop directifs hérités d'anciens modèles les dégradent, et le prefill n'existe plus.
+
+## Ce qu'est un prompt sous-spécifié
+
+Prends ce system prompt, en production chez un marchand en ligne :
+
+```text
+Tu es un assistant utile. Réponds aux questions des clients.
+```
+
+Envoie trois fois le même message. Tu obtiens trois réponses, dont aucune n'est absurde.
+
+```flow
+title: Un prompt vague accepte trois réponses incompatibles
+dir: TB
+node m "Le client écrit\n« Mon colis est abîmé,\nje veux être remboursé »" human
+node p "Claude\navec un prompt vague" claude
+node a "Remboursement promis\nhors politique" danger
+node b "Photo demandée\navant toute décision" plain
+node c "Rappel du droit\nde la consommation" plain
+m -> p
+p -> a "essai 1"
+p -> b "essai 2"
+p -> c "essai 3"
+```
+
+Le prompt ne dit pas laquelle est la bonne. C'est la définition utile de la **sous-spécification** : deux réponses incompatibles respectent toutes les deux le prompt. Claude comble le vide avec un choix raisonnable et générique. Le parallèle avec Kubernetes est exact : un champ absent du manifeste ne provoque pas d'erreur, il prend une valeur par défaut que tu n'as pas choisie.
+
+Le test tient en une phrase : donne ton prompt et trois messages réels à un collègue compétent qui ne connaît pas le projet. Les questions qu'il pose sont les trous du prompt.
+
+### Les quatre trous
+
+| Trou | Ce que tu observes | Question à laquelle le prompt doit répondre |
+|---|---|---|
+| **Périmètre** (scope) | Claude répond à des sujets qui ne le regardent pas, ou refuse des demandes normales | Que traite-t-il, que ne traite-t-il pas, et où envoie-t-il le reste ? |
+| **Format** | Longueur, structure ou langue qui changent d'un appel à l'autre | Qui lit la sortie, un humain ou un programme, et sous quelle forme ? |
+| **Comportement** | Il agit quand il devrait demander, ou l'inverse | Quand agir seul, quand demander, quel ton, pour quel public ? |
+| **Cas limites** (edge cases) | Bon sur les cas simples, imprévisible quand une donnée manque ou se contredit | Que faire si l'information manque, si deux sources divergent, si la demande est hors norme ? |
+
+::: key
+Avant de réécrire un prompt, nomme le trou. « Il manque la conduite à tenir quand le numéro de commande est absent » se corrige. « Le prompt n'est pas assez bon » ne se corrige pas.
+:::
+
+## La méthode : de l'échec au correctif
+
+```flow
+title: Vérifier le contexte, puis la consigne, et changer de technique en dernier
+dir: TB
+node s "Sorties en échec\n10 à 30 exemples réels" data
+node c "L'information nécessaire\nest-elle dans le contexte ?" plain
+node r "Hors du prompt\nretrieval, outil, historique" danger
+node d "Consigne ambiguë ?\ndeux réponses incompatibles\nla respectent" plain
+node sp "Sous-spécification\najouter la règle et sa raison" ok
+node t "Mal exécutée\nchoisir une technique" claude
+node e "Rejouer les échecs\net les cas qui marchaient" code
+s -> c
+c -> r "non"
+c -> d "oui"
+d -> sp "oui"
+d -> t "non"
+sp -> e
+t -> e
+```
+
+Quatre étapes, dans l'ordre.
+
+1. **Regroupe les échecs par motif.** Un seul exemple ne prouve rien. Vingt réponses trop longues et deux fausses, ce sont deux problèmes.
+2. **Vérifie que l'information était là.** Si la bonne politique de retour n'a jamais été mise dans le contexte, aucun prompt ne la fera apparaître. C'est un problème de **retrieval** (la recherche des documents à fournir au modèle), traité dans [le RAG](#/m/rag) et [le diagnostic par étape](#/m/diagnostic).
+3. **Corrige le trou nommé, un à la fois.** Deux changements simultanés et tu ne sais plus lequel a compté.
+4. **Rejoue aussi ce qui marchait.** Une correction peut réparer 10 cas et en casser 15. Sans ce deuxième lot, tu ne le vois pas. La construction du jeu de tests est dans [les evals](#/m/evals).
+
+## Corriger sans bloquer les variations valides
+
+Voici une correction naturelle, et mauvaise. Le bot de support a promis un remboursement hors politique. L'équipe ajoute : `NE PARLE JAMAIS DE REMBOURSEMENT.` La promesse disparaît. Les clients qui demandent simplement « où en est mon remboursement ? » reçoivent maintenant un refus.
+
+La règle décrit le symptôme (le mot « remboursement ») au lieu de la limite réelle (la décision de rembourser). Une bonne consigne trace la frontière au bon endroit et laisse libre tout ce qui est du bon côté.
+
+```stack
+title: La bonne règle bloque la décision, pas le sujet
+caption: Vert : le comportement voulu. Rouge : une promesse abusive, ou une demande légitime refusée.
+row "Sans règle"
+seg "expliquer la politique" 1 ok "permis"
+seg "donner le statut" 1 ok "permis"
+seg "accorder" 1 danger "promis à tort"
+row "« Ne parle jamais de remboursement »"
+seg "expliquer la politique" 1 danger "refusé à tort"
+seg "donner le statut" 1 danger "refusé à tort"
+seg "accorder" 1 ok "bloqué"
+row "« Explique et informe, la décision revient à l'équipe retours »"
+seg "expliquer la politique" 1 ok "permis"
+seg "donner le statut" 1 ok "permis"
+seg "accorder" 1 ok "bloqué"
+```
+
+| Consigne trop large | Ce qu'elle casse | Consigne au bon niveau |
+|---|---|---|
+| « Ne parle jamais de remboursement » | Le suivi d'un remboursement déjà accordé | « Tu peux expliquer la politique et donner le statut d'un remboursement. Tu n'en accordes pas : la décision revient à l'équipe retours. » |
+| « Réponds toujours en 3 puces » | Une réponse d'un mot, une procédure en 6 étapes | « Longueur adaptée à la question. Une procédure va en liste numérotée. » |
+| « Demande toujours le numéro de commande » | Les questions générales sur les horaires | « Demande le numéro de commande quand la réponse dépend d'une commande précise. » |
+| « Refuse les questions médicales » | « Ce coussin est-il lavable après une opération ? » | « Réponds sur le produit. Pour un avis de santé, renvoie vers un médecin. » |
+
+Deux habitudes aident beaucoup :
+
+- **Donner la raison.** « Pas de listes à puces, la réponse est lue par une synthèse vocale » permet à Claude de deviner aussi qu'il faut éviter les tableaux et les émoticônes. La règle seule ne couvre que les puces.
+- **Dire quoi faire, pas seulement quoi éviter.** Une interdiction laisse ouvert tout ce qui n'est pas interdit.
+
+::: example System prompt n° 1, avant et après
+**Avant.** Trois symptômes : promesses hors politique, longueurs erratiques, réponses inventées quand la commande est introuvable.
+
+```text
+Tu es un assistant utile et professionnel. Réponds aux questions
+des clients de façon claire. Sois précis. N'invente rien.
+```
+
+**Après.**
+
+```text
+Tu réponds aux clients de Boréal, une boutique de mobilier en ligne.
+Ils écrivent depuis un téléphone, souvent agacés par un retard.
+
+<perimetre>
+Tu traites : suivi de commande, livraison, retours, entretien des produits.
+Pour la facturation professionnelle, donne l'adresse pro@boreal.example.
+</perimetre>
+
+<decisions>
+Tu peux expliquer la politique de retour et donner le statut d'un
+remboursement. Tu n'accordes ni remboursement ni geste commercial :
+l'équipe retours décide, car le montant dépend de l'état du produit.
+</decisions>
+
+<donnees_manquantes>
+Si la réponse dépend d'une commande et que tu n'as pas son numéro,
+demande-le. Si l'outil ne trouve pas la commande, dis-le et propose
+un conseiller. Ne suppose jamais une date de livraison.
+</donnees_manquantes>
+
+<forme>
+Commence par la réponse. Deux à quatre phrases pour une question simple,
+une liste numérotée pour une procédure.
+</forme>
+```
+
+« Sois précis » et « n'invente rien » ont disparu : ils ne disaient pas quoi faire. Le bloc `donnees_manquantes` les remplace par une conduite observable.
+:::
+
+Remarque ce que le prompt ne fait **pas** : garantir l'absence de remboursement. Un prompt oriente un modèle probabiliste. Si un remboursement indu coûte cher, l'outil `refund` est retiré ou protégé par une limite dans le code, comme expliqué dans [les garde-fous](#/m/garde-fous). Le prompt soigne la qualité, le code impose la règle.
+
+## Choisir la technique selon l'échec
+
+Quand la consigne est complète et que la sortie reste mauvaise, tu changes de technique. Pars de l'échec observé.
+
+| Motif d'échec observé | Technique adaptée | Pourquoi elle répond à cet échec |
+|---|---|---|
+| Rien à signaler, tâche connue et consigne claire | **Zero-shot** (consigne seule, sans exemple) | C'est le point de départ : moins de tokens, moins de biais |
+| Le fond est bon, mais le ton, le style ou la frontière entre deux catégories varie | **Few-shot** (quelques exemples entrée et sortie) | Un exemple montre une convention difficile à décrire |
+| Erreurs de calcul, de logique, conditions croisées oubliées | **Thinking natif** et `effort` | Le modèle raisonne avant de répondre |
+| JSON invalide, champ manquant, texte autour du JSON | **Structured outputs** | La forme est imposée pendant la génération |
+| Claude confond consignes, documents et données de l'utilisateur | **Balises XML** | Chaque partie a une frontière nommée |
+| Vocabulaire ou niveau d'expertise inadapté | **Rôle** et description du public | Il fixe le registre et les priorités |
+| Des étapes sautées dans une tâche longue, une erreur au début qui contamine la fin | **Découpage** en plusieurs appels | Chaque appel a un but unique et vérifiable |
+
+```matrix
+title: Compléter la consigne d'abord, changer de technique ensuite
+caption: Si l'information manque dans le contexte, aucune de ces cases ne convient : corrige le retrieval ou l'outil.
+x "Ce qui est raté" "la forme" "le fond"
+y "Consigne" "incomplète" "complète"
+tl "Structured outputs" "JSON cassé, champ manquant : le schéma impose la forme." claude
+tr "Thinking, effort ou découpage" "Calcul faux, condition oubliée, étape sautée." claude
+bl "Décrire le lecteur et la forme" "Avec des exemples si la convention se montre mieux qu'elle ne se dit." ok
+br "Ajouter la règle et sa raison" "Cas limites, conduite à tenir quand une donnée manque." ok
+```
+
+### Zero-shot, puis few-shot
+
+Commence sans exemple. Ajoute des exemples quand la forme attendue se montre mieux qu'elle ne se dit : un résumé « à la façon de l'équipe », une étiquette « urgent » qui a un sens maison.
+
+Un exemple est le signal le plus fort du prompt. Claude en copie la longueur, le ton et la structure, y compris ce que tu ne voulais pas transmettre. D'où trois règles : plusieurs exemples **variés**, au moins un **cas limite**, et une mention qu'ils sont illustratifs.
+
+```text
+<exemples>
+Ces exemples montrent où passe la frontière, pas une longueur à imiter.
+<exemple><ticket>Le site rame depuis ce matin</ticket><priorite>P3</priorite></exemple>
+<exemple><ticket>Plus aucun paiement ne passe</ticket><priorite>P1</priorite></exemple>
+<exemple><ticket>URGENT !!! changer mon logo</ticket><priorite>P4</priorite></exemple>
+</exemples>
+```
+
+Le troisième exemple fait le travail : il apprend que le mot « urgent » ne décide pas de la priorité.
+
+::: trap Un few-shot déséquilibré crée un biais
+Quatre exemples sur cinq étiquetés P1, et Claude classe trop en P1. Vérifie la répartition des exemples avant d'accuser le modèle. Voir [les sources de biais](#/m/biais).
+:::
+
+### Faire raisonner : dans le prompt ou avec le thinking natif
+
+Le **chain-of-thought** (raisonnement guidé) consiste à demander dans le prompt de raisonner par étapes avant de conclure. Le **thinking natif** fait la même chose dans des blocs séparés de la réponse, et l'`effort` en règle la profondeur (`low`, `medium`, `high`, `xhigh`, `max`).
+
+Sur les modèles récents, le thinking natif est le bon choix. Sur Claude Opus 5.6 et Sonnet 5.6, il est même toujours actif. Ajouter « réfléchis étape par étape » ou une balise `<scratchpad>` (brouillon) fait écrire le raisonnement une deuxième fois, dans la réponse.
+
+```stack
+title: Redemander le raisonnement, c'est le payer deux fois
+caption: Tokens de sortie facturés pour la même question. Proportions illustratives.
+row "Thinking natif seul"
+seg "thinking" 45 claude
+seg "réponse" 20 code
+seg "économisé" 35 plain
+row "Thinking natif et « réfléchis étape par étape »"
+seg "thinking" 45 claude
+seg "raisonnement recopié" 35 danger
+seg "réponse" 20 code
+```
+
+Demander au modèle de recopier son raisonnement interne peut même déclencher un refus. Si tu veux plus de réflexion, monte l'effort. Si l'utilisateur a besoin de comprendre, demande une **courte justification** de la réponse.
+
+Le raisonnement guidé garde une place : décrire **sur quoi** réfléchir. « Compare la date d'achat à la date de réception avant de conclure sur le délai » apporte une connaissance métier. « Réfléchis bien » n'apporte rien. Autre cas à surveiller : à effort bas ou moyen, une réponse limitée à un seul nombre peut sauter une étape de calcul. Confie alors le calcul à du code, ou monte l'effort.
+
+Le réglage de l'effort est traité dans [le choix du modèle et de l'effort](#/m/choix-modele-effort).
+
+### Imposer la forme : structured outputs
+
+Un programme lit la sortie. « Réponds uniquement en JSON valide » marche presque toujours, donc casse de temps en temps. Les **structured outputs** contraignent la génération avec un JSON Schema :
+
+```python
+r = client.messages.create(
+    model="claude-opus-5-6",
+    max_tokens=4000,
+    system=CONSIGNES,
+    messages=[{"role": "user", "content": ticket}],
+    output_config={"format": {"type": "json_schema", "schema": {
+        "type": "object",
+        "properties": {
+            "priorite": {"type": "string", "enum": ["P1", "P2", "P3", "P4"]},
+            "produit": {"type": ["string", "null"]},   # absent du ticket : null
+        },
+        "required": ["priorite", "produit"],
+        "additionalProperties": False,
+    }}},
+)
+if r.stop_reason != "end_turn":      # refus, max_tokens, schéma non respecté
+    traiter_echec(r)
+```
+
+Trois limites à connaître :
+
+- Le schéma garantit la **forme**, jamais la **vérité**. Une priorité fausse reste une priorité valide.
+- Prévois une place pour « je ne sais pas ». Sans `null` ni valeur `inconnu`, un champ obligatoire pousse Claude à inventer.
+- Vérifie `stop_reason` avant de lire. Un refus ou une coupure à `max_tokens` peut laisser un JSON incomplet, et les modèles 5.6 ont un arrêt dédié, `schema_enforcement_failed`.
+
+Pour des paramètres d'outil, l'équivalent est `strict: true` sur la définition de l'outil.
+
+### Structurer : balises XML et rôle
+
+Quand un prompt mélange consignes, contrat de 40 pages et question, une balise par partie lève l'ambiguïté : `<consignes>`, `<contrat>`, `<question>`. Les noms sont libres, choisis-les parlants et réutilise-les dans la consigne : « d'après `<contrat>` ». Avec un long document, mets-le **avant** la question.
+
+Les balises aident Claude à distinguer les données des ordres. Elles ne forment pas une frontière de sécurité : un document piégé peut fermer la balise. Les vraies parades sont dans [l'injection et les menaces](#/m/injection-menaces).
+
+Un rôle d'une phrase (« Tu révises des contrats de location pour des juristes ») règle le vocabulaire et les priorités. Il ne remplace pas le contexte. « Tu es un expert mondial » n'ajoute aucune connaissance.
+
+### Découper
+
+Un appel qui doit extraire, vérifier, calculer puis rédiger réussit chaque étape à peu près, et personne ne voit laquelle a échoué. Le **découpage** (prompt chaining) fait un appel par étape, avec un contrôle en code entre les deux. Tu paies plus d'allers-retours et de latence. Ne découpe que si une étape intermédiaire mérite un contrôle, ou si les étapes se gênent. Les formes de workflows sont dans [les patterns](#/m/patterns).
+
+```flow
+title: Un contrôle entre deux appels arrête l'erreur avant la rédaction
+dir: TB
+node a "Appel 1 : extraire\nles exigences du document" claude
+node v "Contrôle en code\nchaque exigence a sa page ?" code
+node b "Appel 2 : rédiger\nà partir des exigences validées" claude
+node h "Relancer l'extraction\npuis un humain" human
+a -> v
+v -> b "conforme"
+v -> h "en échec"
+```
+
+## Ce qui change avec les modèles récents
+
+Un prompt écrit il y a dix-huit mois contient des béquilles pour un modèle qui n'est plus là. Les modèles actuels suivent les consignes de près. La béquille s'applique donc à fond, avec des effets pervers.
+
+| Vestige | Effet sur un modèle récent | Remplacement |
+|---|---|---|
+| `CRITIQUE : tu DOIS TOUJOURS utiliser l'outil X` | Outil appelé même quand il ne sert à rien | « Utilise X quand la question porte sur une commande » |
+| Script imposé en 12 étapes pour une tâche de jugement | Réponse rigide, moins bonne que le plan que le modèle aurait fait | Le but, les contraintes, la façon de vérifier |
+| « Vérifie deux fois », « sois le plus exhaustif possible » | Tours et tokens en plus, souvent sans gain mesurable | Un contrôle précis (« lance les tests ») ou rien |
+| « Si possible, ajoute un résumé » alors qu'il est requis | Pris au mot : résumé parfois absent | « Ajoute un résumé » |
+| Prefill, `tool_choice` forcé, `temperature` | Erreur 400 sur les modèles qui ne les acceptent plus | Voir ci-dessous |
+
+Le **prefill** consistait à commencer la réponse à la place de Claude, par exemple avec `{`, pour forcer du JSON. Sur Opus et Sonnet depuis la génération 4.6, sur Haiku 5.5 et sur les Fable 5, un dernier message `assistant` renvoie une erreur 400. Les remplaçants dépendent de l'usage : structured outputs pour le JSON, une consigne « réponds sans introduction » pour supprimer un préambule, un message utilisateur pour reprendre une réponse interrompue. Des tours `assistant` **au milieu** de l'historique restent permis.
+
+::: trap Tout supprimer est aussi une erreur
+Raccourcir n'est pas le but. Le contexte que toi seul connais (public, règles métier, raisons) reste, et il en faut souvent **plus**. Une procédure fragile où un seul ordre est sûr garde son script exact : migration de base, suppression, étape de conformité. On retire les consignes qui ne corrigent plus rien, puis on mesure.
+:::
+
+::: example System prompt n° 2, avant et après
+Un agent de revue de code, migré tel quel vers un modèle récent. Il commente tout, relance ses recherches et coûte deux fois plus cher.
+
+**Avant.**
+
+```text
+Tu es un expert mondial en revue de code. CRITIQUE : tu DOIS analyser
+CHAQUE ligne. Réfléchis étape par étape dans <scratchpad>.
+ÉTAPE 1 : liste les fichiers. ÉTAPE 2 : lis chaque fichier en entier.
+ÉTAPE 3 : cherche les bugs. ÉTAPE 4 : vérifie deux fois.
+Ne sois JAMAIS paresseux. Signale tout problème, même mineur.
+```
+
+**Après.**
+
+```text
+Tu relis des pull requests d'un service de paiement en Go. Tes
+commentaires sont lus par l'auteur, qui décide seul de les suivre.
+
+Signale ce qui peut casser en production : erreur ignorée, accès
+concurrent, montant arrondi, secret dans un log. Le style est déjà
+vérifié par le linter, donc n'en parle pas.
+
+Pour chaque point, donne le fichier, la ligne et le scénario qui
+échoue. Si tu ne peux pas décrire ce scénario, ne signale rien.
+Aucun problème est une réponse normale.
+```
+
+Le premier dicte une méthode et met la pression. Le second donne le contexte, la frontière, la forme et la sortie acceptable quand il n'y a rien à dire.
+:::
+
+::: case Un résumé juridique parfait à 80 %
+**Situation.** Une assurance résume des dossiers de sinistre. Sur 200 dossiers, 160 résumés sont bons. Les 40 autres oublient de dire que l'expertise manque, et présentent un montant provisoire comme définitif. Le system prompt dit : « Résume le dossier en une page, avec le montant du sinistre. » L'équipe propose de passer au modèle supérieur.
+
+**Ce qu'on élimine.** Le modèle : il réussit 160 dossiers de même difficulté. Le format : la page est respectée partout. Le retrieval : le dossier complet est dans le contexte des 40 échecs, et il indique bien « expertise en attente ».
+
+**Le diagnostic.** Les 40 échecs partagent un trait, un dossier incomplet. Le prompt exige un montant et ne dit rien du cas où il n'est pas définitif. C'est un trou de type cas limite.
+
+**Décision.** Ajouter : « Si l'expertise n'est pas rendue, écris-le en première ligne et présente le montant comme une estimation, avec sa source. Le gestionnaire s'en sert pour provisionner, une estimation prise pour définitive fausse ses comptes. » Ajouter un exemple de dossier incomplet. Rejouer les 40 échecs **et** les 160 succès.
+
+**Ce qu'on n'a pas fait.** Rendre le bloc « expertise manquante » obligatoire partout aurait pollué les 160 bons résumés. Le structured output aurait donné un champ `montant` bien formé et tout aussi trompeur. Changer de modèle aurait coûté plus cher sans dire ce qu'il fallait écrire.
+:::
+
+## Pièges d'examen
+
+- **« Passer à un modèle plus puissant »** alors que l'énoncé montre une consigne ambiguë. Un meilleur modèle devine mieux, mais il devine encore.
+- **« Ajouter une interdiction stricte »** qui supprime le symptôme et bloque des demandes légitimes. Cherche l'option qui trace la limite au bon endroit.
+- **« Structured outputs »** proposé pour une erreur de fond. Il garantit la forme seulement.
+- **« Ajouter des exemples »** pour une erreur de calcul. Le few-shot transmet une convention, pas une capacité de raisonnement.
+- **« Demander un raisonnement étape par étape »** sur un modèle qui pense déjà. Règle l'effort.
+- **« Préfiller la réponse avec une accolade »** : rejeté par les modèles récents.
+- **« Écrire dans le prompt de ne jamais appeler l'outil de suppression »**. Quand l'action est irréversible, retire l'outil.
+- Si l'énoncé précise que l'information n'était pas dans le contexte, aucune option de prompt n'est la bonne.
+
+## Fiche de révision
+
+| À savoir | Règle |
+|---|---|
+| Sous-spécification | Deux réponses incompatibles respectent le prompt |
+| Quatre trous | Périmètre, format, comportement, cas limites |
+| Bonne correction | Une frontière précise, avec sa raison, et une conduite à tenir |
+| Preuve | Rejouer les échecs et les succès d'avant |
+| Zero-shot | Point de départ |
+| Few-shot | Convention, ton, frontière entre catégories ; exemples variés et équilibrés |
+| Thinking natif et effort | Calcul, logique, conditions croisées |
+| Structured outputs | `output_config.format`, forme garantie, fond non garanti |
+| `stop_reason` | À lire avant de parser le JSON |
+| Balises XML | Séparer consignes, documents, question ; pas une sécurité |
+| Rôle | Une phrase, jamais à la place du contexte |
+| Découpage | Étapes à contrôler séparément, contre de la latence |
+| Modèles récents | Moins de pression et de scripts, plus de contexte ; prefill et `tool_choice` forcé en erreur 400 |
+| À garder | Contexte métier, raisons, scripts des opérations fragiles |
+
+**Le réflexe** : l'information était-elle là ? Le prompt était-il clair ? Sinon, quelle technique répond à cet échec précis ?

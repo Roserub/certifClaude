@@ -1,0 +1,415 @@
+{
+  "cards": [
+    {
+      "q": "Quelles sont les étapes d'un pipeline RAG ?",
+      "a": "Hors ligne : ingestion, chunking, embeddings, indexation. À chaque question : recherche, reranking, génération."
+    },
+    {
+      "q": "Pourquoi combiner BM25 et vecteurs ?",
+      "a": "BM25 trouve les mots exacts (codes, noms, références). Les vecteurs trouvent le sens (synonymes, paraphrases). Chacun rate ce que l'autre attrape."
+    },
+    {
+      "q": "Comment fonctionne la reciprocal rank fusion ?",
+      "a": "Chaque liste donne à un passage `1 / (60 + rang)`, puis on additionne. On fusionne les rangs parce que les scores ne sont pas sur la même échelle."
+    },
+    {
+      "q": "Que fait contextual retrieval ?",
+      "a": "Avant l'indexation, un modèle écrit 50 à 100 tokens qui situent chaque passage dans son document. Ce texte est ajouté au passage dans l'index de vecteurs **et** dans l'index BM25."
+    },
+    {
+      "q": "Quels gains Anthropic a-t-il publiés pour contextual retrieval ?",
+      "a": "Échecs de recherche dans les 20 premiers : moins 35 % avec embeddings contextualisés, moins 49 % en ajoutant BM25 contextualisé, moins 67 % avec reranking."
+    },
+    {
+      "q": "Quand mettre le corpus entier dans le prompt ?",
+      "a": "Quand il est petit, stable, lisible par tous les utilisateurs, et interrogé assez souvent pour garder le cache chaud."
+    },
+    {
+      "q": "Quand choisir la recherche agentique ?",
+      "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, et que la latence le permet. Le nombre d'appels est borné par le code."
+    },
+    {
+      "q": "Où filtrer les droits d'accès par document ?",
+      "a": "Dans la requête au moteur de recherche, à partir de la session de l'utilisateur. Ni dans le prompt, ni par un paramètre que le modèle remplit."
+    },
+    {
+      "q": "Pourquoi filtrer les droits pendant la recherche et pas après ?",
+      "a": "Retirer les passages interdits après un top 20 peut n'en laisser que deux. Le filtre appliqué par le moteur renvoie 20 passages autorisés."
+    },
+    {
+      "q": "Quel k augmenter, quel k réduire ?",
+      "a": "Augmenter le nombre de candidats **avant** le reranker pour ne rien rater. Réduire le nombre de passages **après** le reranker pour la latence et le coût."
+    },
+    {
+      "q": "Pourquoi un moteur vectoriel a-t-il besoin d'un seuil ?",
+      "a": "Il renvoie toujours k résultats, même quand aucun n'est pertinent. Un seuil sur la note du reranker permet de déclencher le fallback."
+    }
+  ],
+  "questions": [
+    {
+      "id": "rag-01",
+      "obj": [
+        "A3.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe interroge un manuel de 120 000 tokens, mis à jour une fois par trimestre et lisible par tous les employés. Le trafic est de 40 questions par minute, et beaucoup de questions demandent de croiser plusieurs chapitres. Quelle architecture convient le mieux ?",
+      "options": [
+        {
+          "t": "Un RAG hybride avec reranking et une découpe fine par paragraphe",
+          "ok": false,
+          "why": "Ce serait le bon choix pour un corpus trop gros ou des droits différents par lecteur. Ici, on exploite un pipeline pour rien, avec le risque de manquer un des chapitres à croiser."
+        },
+        {
+          "t": "Le manuel entier dans le prompt, avec un breakpoint de cache à la fin",
+          "ok": true,
+          "why": "Corpus petit, stable, partagé, et trafic dense qui garde le cache chaud : la lecture coûte peu, et aucun chapitre ne peut être manqué."
+        },
+        {
+          "t": "Un agent qui ouvre les chapitres un par un avec un outil de lecture",
+          "ok": false,
+          "why": "Plusieurs allers-retours par question pour un document qui tient d'un bloc dans le contexte. Latence et coût montent sans gain."
+        },
+        {
+          "t": "Un fine-tuning trimestriel sur le contenu du manuel et de ses annexes",
+          "ok": false,
+          "why": "Le fine-tuning apprend un comportement, il ne garantit pas le rappel exact de faits et ne donne pas de source à vérifier."
+        }
+      ],
+      "takeaway": "Petit, stable, partagé, trafic dense : corpus complet avec cache, avant tout pipeline."
+    },
+    {
+      "id": "rag-02",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant de maintenance utilise des embeddings seuls. Les questions en langage courant marchent bien. Les questions qui contiennent une référence, comme « procédure pour la pièce KX-2087-B », ramènent des pièces voisines. Quelle correction vise la cause ?",
+      "options": [
+        {
+          "t": "Demander à Claude de vérifier la référence avant de répondre",
+          "ok": false,
+          "why": "Il pourra constater que la référence ne correspond pas, mais le bon passage reste absent du contexte."
+        },
+        {
+          "t": "Augmenter la taille des passages pour inclure plus de références",
+          "ok": false,
+          "why": "Un passage plus long dilue encore la référence dans son vecteur, donc la recherche devient moins précise."
+        },
+        {
+          "t": "Changer pour un modèle d'embedding de dimension supérieure",
+          "ok": false,
+          "why": "Un vecteur code le sens. Deux références presque identiques restent proches, même avec plus de dimensions."
+        },
+        {
+          "t": "Ajouter BM25 et fusionner les deux classements par rang",
+          "ok": true,
+          "why": "BM25 récompense la présence exacte d'un mot rare. La référence sort en tête, et les vecteurs gardent leur force sur le langage courant."
+        }
+      ],
+      "takeaway": "Identifiants exacts ratés, paraphrases réussies : il manque la recherche par mots."
+    },
+    {
+      "id": "rag-03",
+      "obj": [
+        "A3.5",
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un corpus de 9 000 rapports trimestriels est découpé en passages de 400 tokens. Beaucoup de passages contiennent un chiffre sans nommer l'entreprise ni la période. Le recall@20 est faible, et l'examen des échecs montre que les bons passages existent mais sont mal classés. Quel changement traite cette cause ?",
+      "options": [
+        {
+          "t": "Ajouter à chaque passage une phrase de contexte écrite à partir du document, puis réindexer",
+          "ok": true,
+          "why": "Le passage retrouve l'entreprise et la période perdues à la découpe, dans les vecteurs comme dans BM25. C'est le principe de contextual retrieval."
+        },
+        {
+          "t": "Demander à Claude, dans le prompt, de déduire l'entreprise et la période à partir des autres passages reçus",
+          "ok": false,
+          "why": "Le modèle ne peut pas raisonner sur un passage que la recherche n'a pas ramené."
+        },
+        {
+          "t": "Réduire les passages à 100 tokens pour que chaque vecteur soit plus précis",
+          "ok": false,
+          "why": "Le passage perd encore plus de contexte : le chiffre sera isolé de toute information qui l'identifie."
+        },
+        {
+          "t": "Envoyer les 100 premiers résultats à Claude pour compenser le mauvais classement",
+          "ok": false,
+          "why": "On paie du contexte et de la latence sur chaque question, et le bon passage peut rester au-delà du rang 100."
+        }
+      ],
+      "takeaway": "Passages orphelins de leur document : rends-leur leur contexte avant l'indexation."
+    },
+    {
+      "id": "rag-04",
+      "obj": [
+        "A3.5"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Un moteur de recherche interne sert 4 000 employés avec des droits différents par document. L'architecture prévue récupère les 20 meilleurs passages, puis demande à Claude d'ignorer ceux que l'utilisateur n'a pas le droit de voir. Quels changements faut-il exiger ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Appliquer le filtre de droits dans la requête au moteur, à partir de la session authentifiée",
+          "ok": true,
+          "why": "Le passage interdit n'entre jamais dans le contexte. L'identité vient de la session, que le modèle ne peut pas modifier."
+        },
+        {
+          "t": "Inclure les groupes de l'utilisateur dans la clé du cache applicatif de réponses",
+          "ok": true,
+          "why": "Sans cela, une réponse calculée pour un directeur peut être servie telle quelle à un autre employé, sans repasser par le filtre."
+        },
+        {
+          "t": "Renforcer la consigne avec des exemples de documents à ne pas révéler",
+          "ok": false,
+          "why": "Le texte confidentiel est toujours dans le contexte. Une consigne réduit la probabilité de fuite sans l'empêcher."
+        },
+        {
+          "t": "Laisser Claude remplir le paramètre `groupes` de l'outil de recherche selon le profil décrit",
+          "ok": false,
+          "why": "Un paramètre écrit par le modèle peut être influencé par la question. Le contrôle d'accès ne doit pas dépendre de lui."
+        },
+        {
+          "t": "Retirer les passages interdits de la réponse finale avec une expression régulière",
+          "ok": false,
+          "why": "Le modèle a déjà lu et reformulé le contenu. Une expression régulière ne reconnaît pas une paraphrase."
+        }
+      ],
+      "takeaway": "Ce que l'utilisateur ne peut pas lire n'entre ni dans le contexte, ni dans un cache partagé."
+    },
+    {
+      "id": "rag-05",
+      "obj": [
+        "A3.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant doit répondre en moins de 2,5 s au p95. La trace d'une requête lente typique montre : recherche 120 ms, reranking 300 ms, lecture d'un prompt de 50 passages 2 100 ms, génération 900 ms. L'eval montre que la bonne réponse est dans les 12 premiers passages après reranking dans 98 % des cas. Quel est le meilleur premier changement ?",
+      "options": [
+        {
+          "t": "Supprimer le reranking pour gagner 300 ms à chaque question",
+          "ok": false,
+          "why": "On gagne 300 ms sur les 920 à trouver, et on perd l'étape qui place la bonne réponse dans les premiers passages."
+        },
+        {
+          "t": "Remplacer la base vectorielle par une version en mémoire plus rapide",
+          "ok": false,
+          "why": "La recherche prend 120 ms. Même ramenée à zéro, la cible reste dépassée de loin."
+        },
+        {
+          "t": "Envoyer 12 passages à Claude au lieu de 50",
+          "ok": true,
+          "why": "La lecture du prompt domine le délai, et l'eval montre que presque rien d'utile n'est perdu. C'est la contrainte principale."
+        },
+        {
+          "t": "Passer à un modèle supérieur pour qu'il lise mieux les 50 passages",
+          "ok": false,
+          "why": "La qualité n'est pas le problème posé, et un modèle plus gros allonge en général le délai."
+        }
+      ],
+      "takeaway": "Mesure par étape, attaque la plus grosse, et vérifie avec l'eval que la qualité tient."
+    },
+    {
+      "id": "rag-06",
+      "obj": [
+        "A3.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Des analystes demandent : « Quels fournisseurs cités dans l'incident de mars apparaissent aussi dans les contrats renouvelés depuis ? » Le RAG en une passe ramène des passages sur l'incident, mais rarement les contrats. La latence acceptée est de 60 secondes. Quelle évolution répond au problème ?",
+      "options": [
+        {
+          "t": "Doubler le nombre de passages renvoyés par la recherche unique",
+          "ok": false,
+          "why": "Les noms des fournisseurs ne sont pas dans la question. Aucune profondeur ne garantit de trouver les contrats de noms encore inconnus."
+        },
+        {
+          "t": "Donner l'outil de recherche à Claude, avec un nombre d'appels borné",
+          "ok": true,
+          "why": "La seconde recherche dépend du résultat de la première : lire l'incident, relever les noms, puis chercher leurs contrats."
+        },
+        {
+          "t": "Ajouter un reranker entraîné sur le vocabulaire des contrats",
+          "ok": false,
+          "why": "Un reranker reclasse les candidats trouvés. Il aiderait si les contrats étaient candidats mais mal placés, or ils sont absents de la liste."
+        },
+        {
+          "t": "Charger tous les contrats et tous les incidents dans une fenêtre d'un million de tokens",
+          "ok": false,
+          "why": "Coûteux à chaque question, limité par la taille, et le corpus continue de grandir. Deux recherches ciblées suffisent."
+        }
+      ],
+      "takeaway": "Quand une recherche dépend du résultat de la précédente, laisse Claude enchaîner."
+    },
+    {
+      "id": "rag-07",
+      "obj": [
+        "A3.5",
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un chatbot RAG répond avec assurance à des questions dont la réponse n'existe pas dans le corpus. Les traces montrent dix passages sans rapport envoyés à chaque fois. Quel contrôle corrige le mieux ce comportement ?",
+      "options": [
+        {
+          "t": "Baisser k de 10 à 3 pour envoyer moins de passages hors sujet",
+          "ok": false,
+          "why": "Le moteur renverra trois passages hors sujet au lieu de dix. Il n'y a toujours aucun jugement de pertinence."
+        },
+        {
+          "t": "Élargir la recherche à tous les espaces documentaires de l'entreprise",
+          "ok": false,
+          "why": "On ajoute du bruit, et on risque de contourner les droits d'accès. Une réponse absente peut rester absente."
+        },
+        {
+          "t": "Un seuil calibré sur la note du reranker, avec un fallback « non trouvé »",
+          "ok": true,
+          "why": "Le code décide si les passages méritent d'être envoyés. Le seuil se règle avec des questions sans réponse connue."
+        },
+        {
+          "t": "Une seconde génération avec le même contexte, pour comparer les deux réponses obtenues",
+          "ok": false,
+          "why": "Deux réponses tirées des mêmes passages hors sujet peuvent s'accorder sur la même erreur."
+        }
+      ],
+      "takeaway": "Une recherche vectorielle classe toujours quelque chose. C'est à ton code de décider si c'est pertinent."
+    },
+    {
+      "id": "rag-08",
+      "obj": [
+        "A3.3"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Chaque nuit, 200 000 fiches produit sont enrichies à partir d'un guide de 30 000 tokens, identique pour toutes. Les résultats sont lus le lendemain matin. Le coût dépasse le budget de 60 %, la qualité est juste suffisante. Quelle combinaison attaque la contrainte sans toucher à la qualité ?",
+      "options": [
+        {
+          "t": "Un modèle plus petit, puis une relecture humaine des fiches les moins bonnes",
+          "ok": false,
+          "why": "La qualité est déjà juste suffisante. On risque de passer sous le plancher et de déplacer le coût vers les relecteurs."
+        },
+        {
+          "t": "Le streaming des réponses et des appels parallèles plus nombreux",
+          "ok": false,
+          "why": "Le streaming change la perception de l'attente et le parallélisme change la durée. Aucun des deux ne réduit les tokens facturés."
+        },
+        {
+          "t": "Un guide raccourci à 5 000 tokens, sans refaire l'évaluation",
+          "ok": false,
+          "why": "Le guide porte peut-être la qualité obtenue. Le couper sans mesurer revient à parier."
+        },
+        {
+          "t": "Le mode batch, avec le guide en tête et mis en cache",
+          "ok": true,
+          "why": "Personne n'attend, donc le mode batch s'applique. Le guide commun est relu depuis le cache. Le modèle et le contenu ne changent pas."
+        }
+      ],
+      "takeaway": "Coût trop haut et personne n'attend : change le mode d'appel et réutilise le préfixe avant de toucher au modèle."
+    },
+    {
+      "id": "rag-09",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Tu décides comment découper et indexer 3 000 politiques internes en Markdown, avec des tableaux de plafonds et des sections « Exceptions ». Quelles pratiques réduisent les réponses fausses ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Découper par section, en gardant chaque tableau avec ses en-têtes",
+          "ok": true,
+          "why": "La structure du document marque déjà les frontières de sens. Une ligne de tableau sans en-tête est illisible."
+        },
+        {
+          "t": "Chercher sur de petits passages, puis envoyer la section parente entière",
+          "ok": true,
+          "why": "Le petit passage donne un vecteur précis, et la section ramène l'exception écrite à côté de la règle."
+        },
+        {
+          "t": "Indexer la version et la date d'effet comme métadonnées filtrables",
+          "ok": true,
+          "why": "On peut écarter une politique remplacée. Sans date, l'ancienne et la nouvelle règle arrivent ensemble dans le contexte."
+        },
+        {
+          "t": "Convertir chaque politique en un seul vecteur pour garder son unité",
+          "ok": false,
+          "why": "Un vecteur unique moyenne tous les sujets du document. La recherche d'un plafond précis devient floue."
+        },
+        {
+          "t": "Utiliser un modèle d'embedding pour les documents et un autre, plus rapide, pour les questions",
+          "ok": false,
+          "why": "Sauf modèles conçus pour être compatibles, deux espaces de vecteurs différents ne se comparent pas : les distances n'ont plus de sens."
+        }
+      ],
+      "takeaway": "Une découpe réussie garde la règle, son exception et sa date ensemble."
+    },
+    {
+      "id": "rag-10",
+      "obj": [
+        "A3.5",
+        "A3.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant logistique répond « en stock » à partir d'un index reconstruit chaque nuit, alors que le stock change toutes les minutes. Les autres questions, sur les procédures de retour, sont correctes. Quel est le bon changement ?",
+      "options": [
+        {
+          "t": "Reconstruire tout l'index toutes les minutes au lieu de chaque nuit",
+          "ok": false,
+          "why": "Coût élevé pour un résultat toujours en retard d'une construction. Les procédures, elles, n'ont pas changé."
+        },
+        {
+          "t": "Un outil qui lit le stock en direct, et garder l'index pour les procédures",
+          "ok": true,
+          "why": "Chaque donnée est servie par l'architecture qui correspond à son rythme : source vivante par outil, texte stable par index."
+        },
+        {
+          "t": "Ajouter à chaque réponse la mention « stock indicatif, susceptible d'avoir changé »",
+          "ok": false,
+          "why": "La mention est honnête, mais la réponse reste fausse. Elle conviendrait si aucune source en direct n'était accessible."
+        },
+        {
+          "t": "Un modèle supérieur, capable de repérer les données périmées du contexte",
+          "ok": false,
+          "why": "Rien dans le passage n'indique que la quantité a changé depuis la nuit. Le modèle ne peut pas le deviner."
+        }
+      ],
+      "takeaway": "Une donnée qui change plus vite que l'index se lit à la source, avec un outil."
+    },
+    {
+      "id": "rag-11",
+      "obj": [
+        "A3.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Le reranker d'un RAG de support est un service externe, indisponible environ une heure par mois. Sans lui, le golden set donne 88 % de bonnes réponses au lieu de 93 %. Le métier accepte un minimum de 85 %. Que doit faire le système pendant la panne ?",
+      "options": [
+        {
+          "t": "Envoyer les 150 candidats à Claude, qui triera lui-même les passages utiles",
+          "ok": false,
+          "why": "Latence et coût s'envolent au pire moment, et ce comportement n'a jamais été mesuré."
+        },
+        {
+          "t": "Garder l'ordre de la fusion de rangs et signaler le mode dégradé",
+          "ok": true,
+          "why": "Le fallback a été mesuré et reste au-dessus du minimum. Le signal évite qu'une dégradation d'une heure devienne permanente sans que personne ne le voie."
+        },
+        {
+          "t": "Répondre « non trouvé » à toutes les questions jusqu'au retour du service",
+          "ok": false,
+          "why": "Ce serait juste si le mode dégradé tombait sous le minimum. À 88 %, on prive les utilisateurs de réponses acceptables."
+        },
+        {
+          "t": "Rappeler le reranker à chaque question jusqu'à obtenir une note",
+          "ok": false,
+          "why": "Un retry borné convient à une erreur de quelques secondes. Sur une panne d'une heure, chaque question attend pour rien."
+        }
+      ],
+      "takeaway": "Un fallback se choisit avant la panne, avec une mesure, et il se voit quand il s'active."
+    }
+  ]
+}

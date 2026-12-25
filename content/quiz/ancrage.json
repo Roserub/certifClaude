@@ -1,0 +1,414 @@
+{
+  "cards": [
+    {
+      "q": "Une réponse ancrée peut-elle être fausse ?",
+      "a": "Oui. Elle est fidèle à un passage périmé ou erroné. La correction est dans l'ingestion (version, date), pas dans la génération."
+    },
+    {
+      "q": "Que garantissent les citations de l'API ?",
+      "a": "Que le pointeur mène à un vrai passage fourni. Pas que le passage démontre l'affirmation, ni qu'il est à jour."
+    },
+    {
+      "q": "Quel bloc utiliser pour citer les résultats d'un RAG ?",
+      "a": "`search_result`, avec `source`, `title`, `content` et `citations.enabled`. Il se place dans un message utilisateur ou dans un `tool_result`."
+    },
+    {
+      "q": "Peut-on combiner citations et structured outputs ?",
+      "a": "Non, l'API renvoie une erreur 400. On demande une ligne par champ et on construit le JSON dans le code, ou on sépare en deux appels."
+    },
+    {
+      "q": "Recall@k et precision@k ?",
+      "a": "Recall@k : part des bons passages existants qui sont dans les k premiers. Precision@k : part des k passages renvoyés qui sont bons."
+    },
+    {
+      "q": "MRR ou nDCG ?",
+      "a": "MRR regarde seulement le rang du premier bon passage : bien pour une FAQ. nDCG juge l'ordre complet, avec des niveaux de pertinence différents."
+    },
+    {
+      "q": "Groundedness et answer relevance ?",
+      "a": "Groundedness : chaque affirmation suit-elle un passage ? Answer relevance : la réponse traite-t-elle la question posée ? On lit les deux ensemble."
+    },
+    {
+      "q": "Qu'est-ce qu'un signal de confiance calibré ?",
+      "a": "Un signal dont le chiffre correspond à la réalité : parmi les réponses notées 0,9, environ neuf sur dix sont justes."
+    },
+    {
+      "q": "Comment choisir un seuil d'abstention ?",
+      "a": "Sur des questions étiquetées, en comparant le coût des erreurs et le coût des escalades pour chaque seuil."
+    },
+    {
+      "q": "Qu'est-ce que le test du passage donné à la main ?",
+      "a": "On fournit le bon passage directement à Claude. Si la réponse devient juste, la panne est en amont (recherche, ingestion). Sinon, elle est dans la génération."
+    },
+    {
+      "q": "Quelles listes garder dans les traces d'un RAG ?",
+      "a": "Les identifiants des passages candidats, des passages envoyés et des passages cités."
+    }
+  ],
+  "questions": [
+    {
+      "id": "ancrage-01",
+      "obj": [
+        "A4.5",
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant documentaire se dégrade. Sur le golden set, la groundedness reste à 0,96 mais le recall@100 passe de 0,92 à 0,68. Le modèle et le prompt sont inchangés. Où chercher en premier ?",
+      "options": [
+        {
+          "t": "Dans l'ingestion et la recherche, car le bon passage n'arrive plus parmi les candidats",
+          "ok": true,
+          "why": "Le modèle suit toujours ce qu'il reçoit. C'est le recall des candidats qui chute, donc une étape située avant le reranker."
+        },
+        {
+          "t": "Dans le prompt, car il n'exige sans doute plus assez fermement des réponses fondées sur les sources",
+          "ok": false,
+          "why": "La groundedness stable montre que cette consigne est encore bien suivie."
+        },
+        {
+          "t": "Dans le reranker, car il classe mal les passages récupérés",
+          "ok": false,
+          "why": "Le recall@100 est mesuré avant le reranking. Le reranker ne peut pas faire baisser ce chiffre."
+        },
+        {
+          "t": "Dans le modèle, car il ignore une partie du contexte fourni",
+          "ok": false,
+          "why": "Un modèle qui ignore son contexte ferait baisser la groundedness, pas le recall de la recherche."
+        }
+      ],
+      "takeaway": "La métrique qui ne bouge pas innocente son étape. Celle qui chute désigne la bonne."
+    },
+    {
+      "id": "ancrage-02",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe juridique veut un JSON strict de douze champs, avec pour chaque valeur un lien vers la phrase source. Elle active les citations et `output_config.format` dans le même appel, et reçoit une erreur 400. Quelle approche répond aux deux besoins ?",
+      "options": [
+        {
+          "t": "Garder le JSON strict et ajouter au schéma un champ `source` rempli par le modèle",
+          "ok": false,
+          "why": "Le schéma garantit la forme, pas l'exactitude de la référence. Le modèle peut inventer un extrait ou une page."
+        },
+        {
+          "t": "Désactiver les citations sur la moitié des documents pour rester compatible",
+          "ok": false,
+          "why": "Le réglage doit être le même pour tous les documents, et l'incompatibilité avec le format strict demeure."
+        },
+        {
+          "t": "Répéter la requête jusqu'à ce que les deux options soient acceptées",
+          "ok": false,
+          "why": "C'est une incompatibilité de conception, pas une erreur passagère. Un retry renverra toujours 400."
+        },
+        {
+          "t": "Demander une ligne par champ avec citations, puis construire le JSON dans le code",
+          "ok": true,
+          "why": "Chaque valeur garde son pointeur vérifié par l'API, et le code valide la présence des douze champs et de leurs preuves."
+        }
+      ],
+      "takeaway": "Citations et sortie strictement structurée se combinent dans ton code, pas dans un même appel."
+    },
+    {
+      "id": "ancrage-03",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant bancaire cite correctement la grille tarifaire, avec un pointeur valide, mais annonce un tarif supprimé il y a deux mois. Les deux versions de la grille sont dans l'index. Quelle correction traite la cause ?",
+      "options": [
+        {
+          "t": "Ajouter un juge de groundedness qui bloque les réponses mal soutenues",
+          "ok": false,
+          "why": "La réponse est parfaitement soutenue par l'ancienne grille. Le juge la laissera passer."
+        },
+        {
+          "t": "Indexer la date d'effet et exclure les versions remplacées à la recherche",
+          "ok": true,
+          "why": "Le défaut vient de l'entrée. La version périmée ne doit plus pouvoir être candidate."
+        },
+        {
+          "t": "Activer les citations sur davantage de blocs pour plus de précision",
+          "ok": false,
+          "why": "Le pointeur est déjà exact. Une granularité plus fine montrerait mieux la même information périmée."
+        },
+        {
+          "t": "Demander à Claude de déclarer son niveau de confiance dans chaque tarif",
+          "ok": false,
+          "why": "Le passage affirme le tarif sans ambiguïté. Le modèle sera confiant, et faux."
+        }
+      ],
+      "takeaway": "Fidèle à la source et faux : c'est la source qu'il faut corriger."
+    },
+    {
+      "id": "ancrage-04",
+      "obj": [
+        "A4.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une réponse est fausse. Dans la trace, le passage correct est au rang 40 des candidats de la recherche. Il est au rang 31 après le reranker, et seuls les 15 premiers passages sont envoyés à Claude. Quelle étape a échoué ?",
+      "options": [
+        {
+          "t": "Le chunking, qui a produit un passage trop court pour être compris",
+          "ok": false,
+          "why": "Rien ne l'indique : le passage est correct et il a bien été trouvé parmi les candidats."
+        },
+        {
+          "t": "La recherche, qui aurait dû placer ce passage dans les premiers rangs",
+          "ok": false,
+          "why": "À cette étape, on attend seulement que le passage soit parmi les candidats. C'est le rôle du reranker de le remonter."
+        },
+        {
+          "t": "Le reranking, qui a laissé le bon passage derrière la coupure",
+          "ok": true,
+          "why": "Le passage était candidat et n'a pas été envoyé. Il a disparu entre ces deux points, donc au classement final ou à la coupure k."
+        },
+        {
+          "t": "La génération, qui a répondu au lieu de signaler son incertitude",
+          "ok": false,
+          "why": "L'abstention aurait limité les dégâts, mais la réponse correcte n'était pas dans son contexte."
+        }
+      ],
+      "takeaway": "Trouve les deux points entre lesquels le bon passage a disparu : l'étape fautive est là."
+    },
+    {
+      "id": "ancrage-05",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Un assistant d'assurance doit répondre seul quand il est fiable et escalader sinon. Aujourd'hui, le prompt demande « donne ta confiance en pourcentage » et le code escalade sous 90 %. Quelles améliorations rendent la décision fiable ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Mesurer, sur des cas étiquetés, l'exactitude réelle par tranche de score",
+          "ok": true,
+          "why": "Sans cette calibration, 90 % n'a pas de sens. On découvre souvent que les réponses « très sûres » sont fausses bien plus d'une fois sur dix."
+        },
+        {
+          "t": "Combiner la note du reranker avec un contrôle des montants présents dans `cited_text`",
+          "ok": true,
+          "why": "Un signal de recherche et un contrôle déterministe sont lus par le code. Ils ne dépendent pas de l'impression du modèle."
+        },
+        {
+          "t": "Monter le seuil de 90 % à 99 % pour ne garder que les réponses très sûres",
+          "ok": false,
+          "why": "Un seuil plus haut sur un score non calibré filtre au hasard. On escalade plus sans savoir ce que l'on évite."
+        },
+        {
+          "t": "Demander au modèle de justifier son pourcentage en deux phrases avant de le donner",
+          "ok": false,
+          "why": "La justification rend le score plus convaincant à lire. Elle ne prouve pas qu'il correspond à la réalité."
+        },
+        {
+          "t": "Supprimer l'escalade pour les clients qui posent souvent la même question",
+          "ok": false,
+          "why": "La fréquence d'une question ne dit rien de la justesse de la réponse."
+        }
+      ],
+      "takeaway": "Un score ne pilote une décision qu'après calibration, et de préférence avec un signal indépendant du modèle."
+    },
+    {
+      "id": "ancrage-06",
+      "obj": [
+        "A4.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un agent de synthèse annonce un chiffre d'affaires faux. L'orchestrateur a reçu d'un sous-agent : « croissance de 12 % ». Le sous-agent avait lu un document exact : « croissance de 12 % hors effets de change, 4 % publiés ». Les outils n'ont renvoyé aucune erreur. Où est la cause ?",
+      "options": [
+        {
+          "t": "Dans la recherche, qui n'a pas ramené le chiffre publié au sous-agent",
+          "ok": false,
+          "why": "Le document lu contenait bien les deux chiffres. La recherche a fait son travail."
+        },
+        {
+          "t": "Dans le compte rendu du sous-agent, qui a perdu une précision décisive",
+          "ok": true,
+          "why": "Son contexte était bon et son résumé a écrasé la nuance. La correction est un format de retour avec chiffre, définition et source."
+        },
+        {
+          "t": "Dans l'orchestrateur, dont le modèle est trop faible pour ce type de synthèse",
+          "ok": false,
+          "why": "Il a repris fidèlement ce qu'il a reçu. Aucun modèle ne peut retrouver une précision absente de son entrée."
+        },
+        {
+          "t": "Dans l'outil de lecture, qui a renvoyé un document incomplet sans le signaler",
+          "ok": false,
+          "why": "L'énoncé indique que le document lu était exact et complet sur ce point."
+        }
+      ],
+      "takeaway": "Compare ce que chaque étape a reçu et ce qu'elle a transmis. La perte se situe entre les deux."
+    },
+    {
+      "id": "ancrage-07",
+      "obj": [
+        "A4.5",
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe hésite entre refaire le chunking et changer de modèle pour corriger des réponses incomplètes. Les deux chantiers sont longs. Quel test rapide départage le mieux ces deux hypothèses ?",
+      "options": [
+        {
+          "t": "Relancer les mêmes questions dix fois et mesurer la variance des réponses",
+          "ok": false,
+          "why": "La variance renseigne sur la stabilité. Elle ne dit pas si le contexte contenait tout le nécessaire."
+        },
+        {
+          "t": "Demander à Claude d'expliquer pourquoi ses réponses étaient incomplètes",
+          "ok": false,
+          "why": "Il produira une explication plausible, sans accès aux passages qu'il n'a jamais reçus."
+        },
+        {
+          "t": "Doubler le nombre de passages envoyés et regarder si le score global monte",
+          "ok": false,
+          "why": "Un gain ou une perte resterait ambigu : plus de contexte utile, plus de bruit, ou les deux."
+        },
+        {
+          "t": "Fournir à la main les sections complètes et comparer les réponses",
+          "ok": true,
+          "why": "Si les réponses deviennent complètes, le modèle sait faire et la découpe est en cause. Sinon, inutile de refaire l'index."
+        }
+      ],
+      "takeaway": "Le bon contexte donné à la main sépare une panne de recherche d'une panne de génération."
+    },
+    {
+      "id": "ancrage-08",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une FAQ a exactement une bonne fiche par question. L'interface affiche seulement la première fiche trouvée. Quelle métrique suit le mieux la qualité de la recherche ?",
+      "options": [
+        {
+          "t": "MRR",
+          "ok": true,
+          "why": "Il mesure à quel rang arrive la première bonne fiche, ce que l'utilisateur ressent directement."
+        },
+        {
+          "t": "Precision@20",
+          "ok": false,
+          "why": "Avec une seule bonne fiche, elle ne peut pas dépasser 0,05. Le chiffre ne distingue pas le rang 1 du rang 20."
+        },
+        {
+          "t": "Recall@100",
+          "ok": false,
+          "why": "Il vaut 1 même si la bonne fiche est au rang 99, invisible pour l'utilisateur."
+        },
+        {
+          "t": "Groundedness",
+          "ok": false,
+          "why": "Elle juge la fidélité d'une réponse générée aux passages. Ici, on évalue un classement."
+        }
+      ],
+      "takeaway": "Une seule bonne source et un seul résultat affiché : regarde le rang du premier bon."
+    },
+    {
+      "id": "ancrage-09",
+      "obj": [
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Sur 1 000 demandes, sans seuil, 180 réponses sont fausses. Avec un seuil à 0,8, l'assistant répond à 610 demandes et se trompe 12 fois. Une escalade coûte 4 €, une erreur coûte 40 €. Le directeur veut supprimer le seuil « car il fait perdre 390 réponses automatiques ». Que montre le calcul ?",
+      "options": [
+        {
+          "t": "Le directeur a raison : 390 escalades coûtent plus que les erreurs évitées",
+          "ok": false,
+          "why": "390 escalades coûtent 1 560 €. Les 168 erreurs évitées valent 6 720 €."
+        },
+        {
+          "t": "Les deux options se valent, il faut trancher selon la satisfaction des clients",
+          "ok": false,
+          "why": "L'écart est d'un facteur trois et demi environ. La satisfaction peut compléter le calcul, pas le remplacer."
+        },
+        {
+          "t": "Le seuil coûte environ 2 040 €, contre 7 200 € sans lui",
+          "ok": true,
+          "why": "390 × 4 + 12 × 40 = 2 040 €. Sans seuil : 180 × 40 = 7 200 €. L'abstention est rentable tant qu'une erreur coûte cher."
+        },
+        {
+          "t": "Aucune conclusion n'est possible sans connaître le score de groundedness",
+          "ok": false,
+          "why": "On a déjà le nombre d'erreurs et leur coût. La groundedness aiderait à les expliquer, pas à faire ce choix."
+        }
+      ],
+      "takeaway": "Le taux d'automatisation n'est pas l'objectif. Compare le coût des erreurs et celui des escalades."
+    },
+    {
+      "id": "ancrage-10",
+      "obj": [
+        "A4.5"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Dans une trace, Claude affirme qu'une commande a été livrée. L'outil `get_order` a renvoyé `{\"status\": \"unknown\"}` avec un code de succès, après un timeout de la base. Quelles conclusions sont justes ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "L'outil masque une panne : il doit renvoyer une erreur explicite",
+          "ok": true,
+          "why": "Un timeout présenté comme un succès prive le modèle de l'information utile. `is_error` et un message clair permettent un retry ou une escalade."
+        },
+        {
+          "t": "La phrase n'est soutenue par aucune entrée : le contrôle d'ancrage doit porter aussi sur les résultats d'outils",
+          "ok": true,
+          "why": "Le statut reçu ne permet pas de dire « livrée ». L'ancrage concerne toutes les entrées, pas seulement les documents."
+        },
+        {
+          "t": "Le retrieval a manqué le bon document de suivi de livraison",
+          "ok": false,
+          "why": "Aucune recherche documentaire n'est en jeu. La donnée vient d'un appel d'outil."
+        },
+        {
+          "t": "Le contexte était saturé et il faut activer la compaction",
+          "ok": false,
+          "why": "Rien dans l'énoncé n'indique une limite de contexte. Le résultat de l'outil était court et présent."
+        },
+        {
+          "t": "Il faut un modèle supérieur, car le code de retour était un succès",
+          "ok": false,
+          "why": "Un meilleur modèle hésitera peut-être davantage, mais l'outil continuera à cacher ses pannes à tous les modèles."
+        }
+      ],
+      "takeaway": "Une hallucination a souvent une cause en amont. Ici, un outil qui déguise sa panne en succès."
+    },
+    {
+      "id": "ancrage-11",
+      "obj": [
+        "A4.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un déploiement a changé le prompt **et** la version du modèle. Depuis, 9 % des réponses citent un tarif sans sa devise. Les traces montrent que les bons passages, devise comprise, sont bien envoyés à Claude. L'équipe veut connaître la cause, pas seulement rétablir le service. Que faire ?",
+      "options": [
+        {
+          "t": "Revenir aux deux anciennes versions et vérifier que le défaut disparaît",
+          "ok": false,
+          "why": "Bon geste pour protéger les utilisateurs. Il ne dit pas lequel des deux changements est en cause, puisqu'il les annule ensemble."
+        },
+        {
+          "t": "Rejouer les mêmes cas avec l'ancien prompt et le nouveau modèle, puis l'inverse",
+          "ok": true,
+          "why": "Un seul élément change à chaque essai. La combinaison qui reproduit le défaut désigne le coupable, à entrées identiques."
+        },
+        {
+          "t": "Ajouter au prompt une règle sur la devise et redéployer aussitôt",
+          "ok": false,
+          "why": "Le symptôme peut disparaître sans qu'on sache pourquoi. Si le nouveau modèle ignore d'autres consignes, elles casseront plus tard."
+        },
+        {
+          "t": "Élargir la recherche pour envoyer davantage de passages avec devise",
+          "ok": false,
+          "why": "Ce serait la piste si la devise manquait dans le contexte. La trace montre qu'elle y est déjà."
+        }
+      ],
+      "takeaway": "Deux changements dans un même déploiement : sépare-les, sur les mêmes entrées, avant d'accuser l'un des deux."
+    }
+  ]
+}

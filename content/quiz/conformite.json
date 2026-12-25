@@ -1,0 +1,380 @@
+{
+  "cards": [
+    {
+      "q": "Quelle est la différence entre résidence et rétention ?",
+      "a": "La résidence dit **où** la donnée est traitée et stockée. La rétention dit **combien de temps** elle est gardée. Un contrôle sur l'une ne dit rien de l'autre."
+    },
+    {
+      "q": "`default_inference_geo` ou `allowed_inference_geos` : lequel impose la géographie ?",
+      "a": "`allowed_inference_geos` : toute autre valeur reçoit une erreur 400. La valeur par défaut peut être remplacée par n'importe quelle valeur autorisée."
+    },
+    {
+      "q": "Où lire la preuve du lieu d'inférence sur l'API Claude ?",
+      "a": "Dans `usage.inference_geo` de chaque réponse, à recopier dans le journal d'audit."
+    },
+    {
+      "q": "Quel type de fonction sort de la ZDR ?",
+      "a": "Une fonction qui doit garder un état chez le fournisseur : Batch, Files, exécution de code, Skills par API, connecteur MCP, Managed Agents."
+    },
+    {
+      "q": "Une requête acceptée par l'API prouve-t-elle qu'elle est couverte par la ZDR ou le BAA ?",
+      "a": "Non. L'API ne bloque pas toujours une fonction non éligible. La référence est le contrat, et le blocage se fait dans ton gateway."
+    },
+    {
+      "q": "ZDR et HIPAA : quelle différence ?",
+      "a": "La ZDR supprime la conservation. L'arrangement HIPAA autorise une conservation protégée, avec un BAA signé et une organisation dédiée."
+    },
+    {
+      "q": "Pourquoi CMEK et Legacy ZDR ne vont-elles pas ensemble dans un workspace ?",
+      "a": "Une clé chiffre des données stockées, et la ZDR promet qu'il n'y en a pas. Un workspace avec une clé doit conserver ses données."
+    },
+    {
+      "q": "Pseudonymiser suffit-il à sortir une donnée du champ des données personnelles ?",
+      "a": "Non. Tant qu'une table permet de revenir à la personne, elle reste une donnée personnelle. On réduit l'exposition, sans supprimer l'obligation."
+    },
+    {
+      "q": "Qui doit écrire le journal d'audit d'un agent ?",
+      "a": "Le harness, en ajout seul. Un journal rédigé par le modèle dit ce qu'il croit avoir fait, pas ce qui s'est passé."
+    },
+    {
+      "q": "Où un outil de recherche doit-il prendre l'identifiant de tenant ?",
+      "a": "Dans la session authentifiée, côté code. Le paramètre ne doit pas apparaître dans le schéma vu par le modèle."
+    },
+    {
+      "q": "Que protège un workspace pour les fichiers et les lots ?",
+      "a": "Il les isole des autres workspaces. Toute clé du même workspace y accède, donc plusieurs tenants dans un workspace exigent un contrôle applicatif."
+    }
+  ],
+  "questions": [
+    {
+      "id": "conformite-01",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un contrat impose que toute l'inférence reste aux États-Unis. L'équipe a réglé `default_inference_geo` sur `us` et laissé `us` et `global` dans la liste autorisée. Un audit trouve 3 % de requêtes traitées ailleurs. Quelle correction supprime la cause ?",
+      "options": [
+        {
+          "t": "Rappeler aux équipes de toujours passer `inference_geo: \"us\"` dans leur code",
+          "ok": false,
+          "why": "Un rappel dépend de chaque développeur. La prochaine équipe pourra encore demander `global`."
+        },
+        {
+          "t": "Demander un accord de zero data retention pour ce workspace",
+          "ok": false,
+          "why": "La ZDR traite la durée de conservation. Les requêtes pourraient toujours être traitées hors du pays."
+        },
+        {
+          "t": "Réduire `allowed_inference_geos` à la seule valeur `us`",
+          "ok": true,
+          "why": "La valeur par défaut ne s'applique que si la requête ne dit rien. La liste autorisée rejette toute autre géographie avec une erreur 400, sans dépendre du code appelant."
+        },
+        {
+          "t": "Alerter dès qu'une réponse indique une autre valeur dans `usage.inference_geo`",
+          "ok": false,
+          "why": "Excellent comme preuve et comme détection, mais l'alerte arrive après le traitement interdit."
+        }
+      ],
+      "takeaway": "Une valeur par défaut oriente, une liste autorisée impose."
+    },
+    {
+      "id": "conformite-02",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une organisation sous ZDR lance chaque nuit des lots par la Batch API et dépose les documents par la Files API. Aucune erreur n'est jamais apparue. Le contrat client interdit toute conservation par un sous-traitant. Quelle analyse est juste ?",
+      "options": [
+        {
+          "t": "Les deux fonctions gardent un état : il faut passer à des appels directs",
+          "ok": true,
+          "why": "Un lot doit stocker ses résultats et un fichier est gardé jusqu'à suppression. Une fonction à état sort de l'accord, même quand l'API l'accepte."
+        },
+        {
+          "t": "L'accord couvre l'organisation, donc toutes les fonctions qu'elle appelle",
+          "ok": false,
+          "why": "L'accord s'active par organisation mais ne s'applique qu'aux fonctions éligibles."
+        },
+        {
+          "t": "L'absence d'erreur confirme que l'API applique l'accord à ces fonctions",
+          "ok": false,
+          "why": "L'API ne bloque pas systématiquement une fonction non éligible. Le silence ne prouve rien."
+        },
+        {
+          "t": "Il suffit de supprimer les fichiers et les lots chaque matin par script",
+          "ok": false,
+          "why": "La conservation a eu lieu pendant la nuit. L'obligation interdit de conserver, pas de conserver longtemps."
+        }
+      ],
+      "takeaway": "Une fonction à état sort de la ZDR, avec ou sans message d'erreur."
+    },
+    {
+      "id": "conformite-03",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une banque doit garder l'inférence et les données dans l'Union européenne. L'API qu'elle utilise ne permet pas d'imposer cette zone. Une surface cloud déjà validée par ses juristes offre un endpoint limité à l'Union, mais sans la recherche web côté serveur, dont l'assistant dépend. Que recommander ?",
+      "options": [
+        {
+          "t": "Rester sur l'API actuelle avec le routage mondial, qui inclut aussi des centres européens",
+          "ok": false,
+          "why": "Le routage mondial autorise n'importe quelle zone. Un passage possible par l'Europe n'est pas une garantie."
+        },
+        {
+          "t": "Rester sur l'API actuelle et héberger l'application dans une région européenne",
+          "ok": false,
+          "why": "La région de ton cluster ne change pas le lieu d'inférence. Elle ne règle que la partie de la donnée qui reste chez toi."
+        },
+        {
+          "t": "Demander un accord de ZDR, qui rend le lieu de traitement sans importance",
+          "ok": false,
+          "why": "L'obligation porte sur le lieu. Une donnée traitée hors de l'Union puis oubliée l'a quand même quittée. La ZDR répondrait à une interdiction de conserver."
+        },
+        {
+          "t": "Prendre l'endpoint limité à l'Union et fournir la recherche web par un outil client",
+          "ok": true,
+          "why": "La résidence est la contrainte principale. On accepte de porter soi-même la fonction manquante, en vérifiant aussi où partent les requêtes de recherche."
+        }
+      ],
+      "takeaway": "Quand la résidence est la contrainte principale, on change de surface et on paie le prix en fonctionnalités."
+    },
+    {
+      "id": "conformite-04",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Après des evals réussies, une équipe bascule sa production vers un nouveau modèle. Toutes les requêtes échouent avec une erreur 400 : ce modèle exige que la rétention soit activée. L'organisation est sous ZDR, à cause d'un contrat qui interdit de conserver les données de ses clients. Quelle première décision est la bonne ?",
+      "options": [
+        {
+          "t": "Activer la rétention sur le workspace de production pour rétablir le service",
+          "ok": false,
+          "why": "On romprait l'engagement de non-conservation pour des données sensibles, sur toutes les requêtes du workspace, afin de réparer une panne évitable."
+        },
+        {
+          "t": "Revenir au modèle précédent, puis vérifier l'éligibilité avec Anthropic",
+          "ok": true,
+          "why": "Le rollback rétablit le service sans toucher à l'obligation. L'éligibilité du modèle se traite ensuite, avant une nouvelle bascule."
+        },
+        {
+          "t": "Répéter les requêtes avec un délai croissant, le temps que l'accord se propage",
+          "ok": false,
+          "why": "Une erreur 400 signale une requête invalide dans cette configuration. La répéter donnera le même résultat."
+        },
+        {
+          "t": "Créer une nouvelle organisation, qui héritera de l'accord ZDR existant",
+          "ok": false,
+          "why": "L'accord ne s'étend pas tout seul à une autre organisation, et l'exigence du modèle resterait la même."
+        }
+      ],
+      "takeaway": "La rétention exigée par un modèle se vérifie avant la migration, au même titre que la qualité."
+    },
+    {
+      "id": "conformite-05",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une plateforme multi-tenant expose à Claude un outil `chercher_documents(requete, tenant_id)`. Le system prompt précise le tenant à utiliser. Un test montre qu'un document piégé fait changer `tenant_id`. Quelle correction isole réellement les clients ?",
+      "options": [
+        {
+          "t": "Retirer `tenant_id` du schéma et le prendre dans la session authentifiée",
+          "ok": true,
+          "why": "Le modèle ne peut plus choisir le client. L'isolation repose sur l'identité vérifiée par le code."
+        },
+        {
+          "t": "Répéter le bon `tenant_id` dans la description de l'outil et dans chaque message",
+          "ok": false,
+          "why": "C'est toujours le modèle qui remplit le paramètre. Une injection peut encore le changer."
+        },
+        {
+          "t": "Vérifier après coup que la réponse finale ne cite pas un autre client",
+          "ok": false,
+          "why": "Les documents sont déjà dans le contexte et peut-être dans les traces. Le filtrage arrive trop tard."
+        },
+        {
+          "t": "Transformer `tenant_id` en une énumération limitée aux clients existants",
+          "ok": false,
+          "why": "Le schéma refuse un identifiant inventé, mais accepte celui d'un autre client réel."
+        }
+      ],
+      "takeaway": "L'identifiant de tenant vient de la session, jamais du modèle."
+    },
+    {
+      "id": "conformite-06",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un client exige, pour le même workspace, une clé de chiffrement qu'il contrôle (CMEK) **et** l'absence totale de conservation (ZDR). Comment traiter cette demande ?",
+      "options": [
+        {
+          "t": "Attacher la clé d'abord, puis demander l'activation de la ZDR sur le workspace",
+          "ok": false,
+          "why": "La clé suppose des données stockées, et une fois attachée elle ne se retire pas. On s'engagerait dans une impasse avant d'avoir compris le besoin."
+        },
+        {
+          "t": "Accepter, car le chiffrement par clé client équivaut à une absence de conservation",
+          "ok": false,
+          "why": "Des données chiffrées restent des données conservées. L'engagement de non-conservation serait faux."
+        },
+        {
+          "t": "Clarifier le besoin : une clé protège du stockage, et la ZDR n'en laisse pas",
+          "ok": true,
+          "why": "Les deux exigences répondent à des questions différentes. On retient celle qui compte, ou on sépare les charges dans deux workspaces."
+        },
+        {
+          "t": "Refuser les deux et proposer de masquer les données avant chaque envoi",
+          "ok": false,
+          "why": "La minimisation aide, mais on écarterait sans raison deux contrôles valables, dont l'un répond sûrement au besoin."
+        }
+      ],
+      "takeaway": "Une clé chiffre ce qui est stocké. Si rien ne doit l'être, la clé n'a pas d'objet."
+    },
+    {
+      "id": "conformite-07",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Une équipe veut traiter des données de santé américaines (PHI) avec l'API Claude. Quelles mesures sont nécessaires ou directement exigées par ce contexte ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Signer un BAA et activer le mode HIPAA sur une organisation dédiée",
+          "ok": true,
+          "why": "Le contrat et la configuration vont ensemble. Le mode s'applique à toute l'organisation, d'où la séparation des charges."
+        },
+        {
+          "t": "Limiter dans le gateway les appels aux fonctions couvertes par le BAA",
+          "ok": true,
+          "why": "Une requête non couverte peut réussir sans avertissement. Le blocage doit venir de ton côté."
+        },
+        {
+          "t": "Garder les informations patient hors des noms et valeurs de schémas JSON",
+          "ok": true,
+          "why": "Les schémas sont mis en cache à part, sans la même protection que les messages."
+        },
+        {
+          "t": "Obtenir en plus un accord de ZDR, sans lequel le BAA ne s'applique pas",
+          "ok": false,
+          "why": "Les deux arrangements sont indépendants. L'arrangement HIPAA encadre une conservation protégée et ne demande pas la ZDR."
+        },
+        {
+          "t": "Passer les dossiers par la Files API pour centraliser leur suppression",
+          "ok": false,
+          "why": "Cette fonction n'est pas éligible. Les PDF joints directement dans la requête le sont."
+        }
+      ],
+      "takeaway": "PHI : contrat, organisation dédiée, liste de fonctions imposée, schémas propres."
+    },
+    {
+      "id": "conformite-08",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "L'inférence d'un assistant est correctement limitée aux États-Unis et sous ZDR. Un audit conclut pourtant à une violation des deux obligations, résidence et non-conservation. Le code de l'application est correct. Où chercher en premier ?",
+      "options": [
+        {
+          "t": "Dans le cache de prompt, qui copie les échanges dans d'autres régions",
+          "ok": false,
+          "why": "Le cache garde des représentations en mémoire pendant sa durée de vie, dans le périmètre de l'accord."
+        },
+        {
+          "t": "Dans les traces complètes envoyées à un outil d'observabilité hors du pays",
+          "ok": true,
+          "why": "Prompts et réponses y sont stockés, ailleurs et longtemps. La conformité couvre toutes les copies, pas seulement le modèle."
+        },
+        {
+          "t": "Dans les réponses en streaming, qui traversent des relais intermédiaires",
+          "ok": false,
+          "why": "Le streaming change le mode de livraison de la réponse. Il ne crée pas de copie conservée."
+        },
+        {
+          "t": "Dans le comptage de tokens, qui transmet le prompt à un second service",
+          "ok": false,
+          "why": "Cette fonction est éligible à la ZDR et ne conserve pas le contenu."
+        }
+      ],
+      "takeaway": "Fais l'inventaire des copies : traces, index, mémoire, outils tiers. Le modèle n'est qu'un endroit parmi d'autres."
+    },
+    {
+      "id": "conformite-09",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Un régulateur demande de prouver, dix-huit mois plus tard, qui a approuvé un paiement préparé par un agent. Une autre règle impose de réduire les données personnelles conservées. Quels choix satisfont les deux ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Garder longtemps les métadonnées de décision et effacer vite le contenu",
+          "ok": true,
+          "why": "Identités, versions, règle appliquée et approbateur suffisent à la preuve. Le contenu sensible suit une durée plus courte."
+        },
+        {
+          "t": "Faire écrire le journal par le harness, dans un stockage en ajout seul",
+          "ok": true,
+          "why": "Le harness voit l'action réelle, et l'immuabilité rend la preuve crédible dix-huit mois plus tard."
+        },
+        {
+          "t": "Conserver toutes les conversations complètes pendant dix-huit mois",
+          "ok": false,
+          "why": "La preuve existerait, noyée dans des données personnelles que l'autre règle demande de réduire."
+        },
+        {
+          "t": "Demander à l'agent un résumé quotidien de ses actions et de ses approbations",
+          "ok": false,
+          "why": "Un texte généré peut omettre ou déformer un fait. Il décrit, il ne prouve pas."
+        },
+        {
+          "t": "S'appuyer sur l'historique de chat visible dans l'interface des utilisateurs",
+          "ok": false,
+          "why": "Il est modifiable ou effaçable, et ne contient ni les droits appliqués ni la version du système."
+        }
+      ],
+      "takeaway": "Audit et minimisation se concilient en séparant métadonnées et contenu."
+    },
+    {
+      "id": "conformite-10",
+      "obj": [
+        "A5.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un service remplace les IBAN et les noms avant d'appeler Claude. Le détecteur affiche un recall global de 97 %. Des noms continuent d'apparaître dans les prompts chaque jour. Que faire d'abord ?",
+      "options": [
+        {
+          "t": "Demander à Claude d'ignorer et de masquer les noms qu'il reçoit malgré tout",
+          "ok": false,
+          "why": "La donnée a déjà été transmise. Le modèle ne peut pas annuler un envoi."
+        },
+        {
+          "t": "Augmenter la durée de conservation des logs pour analyser les cas manqués",
+          "ok": false,
+          "why": "On garderait plus longtemps les données qui ont fui, ce qui aggrave l'exposition."
+        },
+        {
+          "t": "Chiffrer les prompts au repos avec une clé contrôlée par l'entreprise",
+          "ok": false,
+          "why": "Le chiffrement protège le stockage. Les noms seraient toujours envoyés en clair au modèle."
+        },
+        {
+          "t": "Mesurer le recall par type de donnée et renforcer la détection des noms",
+          "ok": true,
+          "why": "Les IBAN, faciles à reconnaître, tirent la moyenne vers le haut. La faiblesse porte sur les noms en texte libre."
+        }
+      ],
+      "takeaway": "Un détecteur de PII s'évalue par type : la moyenne cache le type qui fuit."
+    }
+  ]
+}

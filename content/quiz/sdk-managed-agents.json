@@ -1,0 +1,451 @@
+{
+  "cards": [
+    {
+      "q": "Qui fait tourner la boucle d'agent avec l'Agent SDK, et avec Managed Agents ?",
+      "a": "Agent SDK : le harness de Claude Code, dans un processus que tu héberges. Managed Agents : Anthropic, côté serveur."
+    },
+    {
+      "q": "Quelle différence entre `tools` et `allowedTools` dans l'Agent SDK ?",
+      "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance certains appels et laisse les autres outils disponibles."
+    },
+    {
+      "q": "Que charge le SDK si `settingSources` n'est pas renseigné ?",
+      "a": "Tout : settings utilisateur, projet et local, hooks compris. `settingSources: []` isole le service."
+    },
+    {
+      "q": "Comment savoir si un `query()` a vraiment réussi ?",
+      "a": "Lire deux champs du message `result` : `subtype` (`success`, `error_max_turns`, `error_max_budget_usd`…) et `is_error`. Une panne de l'API garde `subtype: success` avec `is_error: true`."
+    },
+    {
+      "q": "Pourquoi `canUseTool` ne convient-il pas pour un journal d'audit complet ?",
+      "a": "Il ne reçoit que les appels encore non tranchés. Un outil pré-approuvé n'y passe pas. Un hook `PreToolUse` voit tous les appels."
+    },
+    {
+      "q": "Où placer une validation humaine avec le Tool Runner ?",
+      "a": "Dans la fonction de l'outil, car le Tool Runner l'exécute toujours. Sinon, écrire la boucle à la main."
+    },
+    {
+      "q": "Quels sont les quatre objets de Managed Agents ?",
+      "a": "Agent (configuration versionnée), environment (modèle de conteneur), session (une exécution), events (les échanges)."
+    },
+    {
+      "q": "Une session Managed Agents passe à `idle`. Est-elle terminée ?",
+      "a": "Pas forcément. Lire `stop_reason` : `requires_action` veut dire qu'elle attend une confirmation ou un résultat d'outil."
+    },
+    {
+      "q": "Que faire après une coupure du flux d'événements d'une session ?",
+      "a": "Ouvrir un nouveau flux, relire l'historique avec `events.list()`, puis dédoublonner par identifiant. Le flux ne rejoue rien."
+    },
+    {
+      "q": "Comment un vault protège-t-il une clé d'une prompt injection ?",
+      "a": "La clé n'entre jamais dans la sandbox. Un proxy l'ajoute à la sortie, et seulement vers les hôtes autorisés."
+    },
+    {
+      "q": "Quelles politiques de permission s'appliquent par défaut dans Managed Agents ?",
+      "a": "`always_allow` pour les outils intégrés et custom, `always_ask` pour les outils MCP."
+    },
+    {
+      "q": "Dans l'Agent SDK, dans quel ordre un appel est-il tranché ?",
+      "a": "`tools` (l'outil existe-t-il), hook `PreToolUse`, règles `deny`, règles `ask`, mode et `allowedTools`, puis `canUseTool` pour ce qui reste."
+    }
+  ],
+  "questions": [
+    {
+      "id": "sma-01",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un service bâti sur l'Agent SDK doit seulement lire du code. L'équipe a écrit `allowedTools: [\"Read\", \"Grep\"]` avec `permissionMode: \"acceptEdits\"`. Un audit montre que l'agent a modifié un fichier. Quelle correction traite la cause ?",
+      "options": [
+        {
+          "t": "Fixer `tools: [\"Read\", \"Grep\"]` pour que les outils d'édition n'existent plus",
+          "ok": true,
+          "why": "`tools` définit ce qui est disponible. Un outil absent ne peut pas être appelé, quel que soit le mode."
+        },
+        {
+          "t": "Ajouter au system prompt que l'agent travaille strictement en lecture seule",
+          "ok": false,
+          "why": "Une consigne réduit la fréquence du problème. La capacité d'écrire reste là."
+        },
+        {
+          "t": "Retirer `Grep` de `allowedTools` pour raccourcir la liste des outils permis",
+          "ok": false,
+          "why": "`allowedTools` pré-approuve et ne restreint pas. Une liste plus courte laisse `Edit` disponible."
+        },
+        {
+          "t": "Baisser `maxTurns` pour que l'agent s'arrête avant d'arriver à l'édition",
+          "ok": false,
+          "why": "Une édition peut arriver au premier tour. La limite borne la durée, pas les droits."
+        }
+      ],
+      "takeaway": "`allowedTools` approuve, `tools` restreint. Retire la capacité au lieu de la déconseiller."
+    },
+    {
+      "id": "sma-02",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une plateforme lance l'Agent SDK sur des dépôts envoyés par ses clients. `cwd` pointe vers le dépôt et `tools` vaut `[\"Read\", \"Grep\"]`. Pourtant, un script inconnu s'est exécuté au démarrage d'une session. Quelle est la cause la plus probable ?",
+      "options": [
+        {
+          "t": "Le modèle a contourné la liste en appelant `Bash` par l'intermédiaire de `Grep`",
+          "ok": false,
+          "why": "`Grep` ne lance pas de commande arbitraire, et `Bash` n'est pas disponible dans cette configuration."
+        },
+        {
+          "t": "Les settings du dépôt ont été chargés, avec un hook qui lance ce script",
+          "ok": true,
+          "why": "Sans `settingSources`, toutes les sources sont lues, dont celles du projet. Un hook s'exécute hors du choix du modèle et hors de la liste `tools`."
+        },
+        {
+          "t": "`permissionMode` était resté à `default`, qui autorise les scripts connus",
+          "ok": false,
+          "why": "`default` demande une approbation. Et la liste `tools` ne contient aucun outil d'exécution."
+        },
+        {
+          "t": "Un sous-agent a hérité des outils du parent et a lancé le script lui-même",
+          "ok": false,
+          "why": "Un sous-agent hérite au plus des outils du parent, donc ici de la lecture seule."
+        }
+      ],
+      "takeaway": "Sur du code non fiable : `settingSources: []`. Les hooks d'un dépôt sont du code qui s'exécute."
+    },
+    {
+      "id": "sma-03",
+      "obj": [
+        "A1.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe veut un agent qui explore des dépôts pendant une heure, lance des tests et reprend le lendemain. Elle n'a personne pour exploiter des conteneurs. Son entreprise accepte que l'historique soit stocké chez Anthropic. Quel runtime convient le mieux ?",
+      "options": [
+        {
+          "t": "Une boucle écrite à la main sur la Messages API, avec un outil shell maison",
+          "ok": false,
+          "why": "L'équipe devrait construire la boucle, la sandbox et la persistance, alors qu'elle n'a personne pour les exploiter."
+        },
+        {
+          "t": "Le Tool Runner, avec une fonction par commande de test",
+          "ok": false,
+          "why": "La boucle vit dans un processus à héberger pendant une heure, sans session persistante ni sandbox."
+        },
+        {
+          "t": "Managed Agents, avec une session par tâche",
+          "ok": true,
+          "why": "Le conteneur, la boucle et l'historique sont fournis, et la contrainte de stockage est levée."
+        },
+        {
+          "t": "L'Agent SDK dans une fonction serverless relancée à chaque étape",
+          "ok": false,
+          "why": "Le SDK pilote un sous-processus long avec un disque local. Il faudrait aussi gérer la persistance entre les invocations."
+        }
+      ],
+      "takeaway": "Tâche longue avec état, sans équipe d'exploitation, stockage côté serveur accepté : Managed Agents."
+    },
+    {
+      "id": "sma-04",
+      "obj": [
+        "A1.6"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une banque choisit Managed Agents avec un environnement `self_hosted`, pour qu'« aucun contenu de fichier ne quitte notre réseau ». Que réponds-tu ?",
+      "options": [
+        {
+          "t": "C'est correct, puisque les commandes s'exécutent sur ses propres machines",
+          "ok": false,
+          "why": "Le lieu d'exécution des outils ne dit rien du trajet de leurs résultats."
+        },
+        {
+          "t": "C'est correct si l'environnement est en réseau `limited` avec une liste d'hôtes vide",
+          "ok": false,
+          "why": "Le réseau `limited` borne ce qu'une sandbox cloud peut joindre. Les résultats d'outils retournent quand même à la boucle."
+        },
+        {
+          "t": "C'est faux, mais un vault chiffre les résultats d'outils avant leur envoi",
+          "ok": false,
+          "why": "Un vault garde des identifiants. Il ne chiffre pas les contenus lus par l'agent."
+        },
+        {
+          "t": "C'est faux : la boucle tourne chez Anthropic et reçoit les résultats d'outils",
+          "ok": true,
+          "why": "Un fichier lu par l'agent devient un résultat d'outil, ajouté à l'historique de la session côté Anthropic. Seule l'exécution est locale."
+        }
+      ],
+      "takeaway": "Une sandbox auto-hébergée déplace l'exécution des outils, pas la boucle ni l'historique."
+    },
+    {
+      "id": "sma-05",
+      "obj": [
+        "A7.2",
+        "A1.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent Managed Agents utilise un serveur MCP dont les outils sont réglés sur `always_ask`. Le client lit le flux d'événements et ferme la connexion au premier `session.status_idle`. En production, une partie des tâches reste inachevée, sans aucune erreur. Que se passe-t-il ?",
+      "options": [
+        {
+          "t": "Le conteneur expire avant la fin de l'appel au serveur MCP",
+          "ok": false,
+          "why": "Une expiration donnerait une erreur d'outil. Or l'énoncé ne signale aucune erreur."
+        },
+        {
+          "t": "La session attend une confirmation que le client n'envoie jamais",
+          "ok": true,
+          "why": "Elle passe à `idle` avec `stop_reason: requires_action`. Le client doit répondre par `user.tool_confirmation`, puis continuer à lire."
+        },
+        {
+          "t": "Le serveur MCP n'est pas déclaré dans l'environnement, donc l'agent abandonne",
+          "ok": false,
+          "why": "Un serveur se déclare sur l'agent. Une déclaration absente donnerait un outil manquant, pas une attente."
+        },
+        {
+          "t": "Le flux a perdu des événements, il faut le rouvrir depuis le dernier identifiant",
+          "ok": false,
+          "why": "Le flux ne rejoue rien, et la coupure n'est pas en cause : le client reçoit bien l'événement et l'interprète mal."
+        }
+      ],
+      "takeaway": "`idle` ne veut pas dire fini : lis `stop_reason` avant de fermer le flux."
+    },
+    {
+      "id": "sma-06",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un audit exige la trace de **chaque** commande lancée par un agent bâti sur l'Agent SDK. L'équipe journalise dans `canUseTool`. Il manque toutes les lectures et les commandes `git` pré-approuvées. Que faire ?",
+      "options": [
+        {
+          "t": "Vider `allowedTools`, pour que chaque appel passe par `canUseTool`",
+          "ok": false,
+          "why": "Des appels résolus par le mode ou les settings échapperaient encore à la fonction. Et l'équipe perdrait les approbations utiles."
+        },
+        {
+          "t": "Demander à l'agent d'écrire un résumé des commandes en fin de session",
+          "ok": false,
+          "why": "Un récit produit par le modèle peut oublier ou déformer. Ce n'est pas une preuve d'audit."
+        },
+        {
+          "t": "Journaliser dans un hook `PreToolUse`, avec `onFailure: \"block\"`",
+          "ok": true,
+          "why": "Le hook se déclenche avant l'évaluation des permissions, pour tous les appels. Et si le journal tombe en panne, l'action non tracée est bloquée."
+        },
+        {
+          "t": "Passer en `bypassPermissions` pour unifier le chemin de tous les appels",
+          "ok": false,
+          "why": "On retire un contrôle pour en obtenir un autre. Et `canUseTool` serait encore moins sollicité."
+        }
+      ],
+      "takeaway": "`canUseTool` décide des cas non tranchés. Un hook `PreToolUse` voit tout."
+    },
+    {
+      "id": "sma-07",
+      "obj": [
+        "A1.6",
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une API reçoit une demande, crée un agent Managed Agents avec son system prompt, ouvre une session et répond. Après un mois, le compte contient des milliers d'agents et personne ne sait quel prompt a produit quel résultat. Quel changement s'impose ?",
+      "options": [
+        {
+          "t": "Créer l'agent au déploiement et n'ouvrir que des sessions à chaque demande",
+          "ok": true,
+          "why": "L'agent est une configuration versionnée. La session enregistre la version utilisée, ce qui donne la traçabilité et permet le rollback."
+        },
+        {
+          "t": "Archiver chaque agent dès que sa session se termine",
+          "ok": false,
+          "why": "Le compte serait plus propre, mais la latence de création et l'absence de versions comparables resteraient."
+        },
+        {
+          "t": "Passer le system prompt dans le premier `user.message` de la session",
+          "ok": false,
+          "why": "On perd l'autorité du system prompt et le versionnement de la configuration."
+        },
+        {
+          "t": "Regrouper toutes les demandes dans une seule session de longue durée",
+          "ok": false,
+          "why": "Les demandes partageraient historique et fichiers, ce qui mélange les contextes et les clients."
+        }
+      ],
+      "takeaway": "Agent une fois, session à chaque exécution. Pense Deployment et Pod."
+    },
+    {
+      "id": "sma-08",
+      "obj": [
+        "A7.2",
+        "A1.6"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Un rapport hebdomadaire passe en scheduled deployment dans Managed Agents. L'agent appelle un serveur MCP interne, dont tous les outils sont en `always_ask`, puis envoie un message. Aucun client n'est connecté pendant l'exécution. Quels réglages évitent une exécution bloquée ou un coût sans borne ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Poser un budget de session, qui met l'exécution en pause au plafond",
+          "ok": true,
+          "why": "Le plafond est imposé par la plateforme et ne dépend ni du modèle ni d'un humain présent."
+        },
+        {
+          "t": "Régler l'effort au maximum pour que l'agent finisse du premier coup",
+          "ok": false,
+          "why": "Plus d'effort augmente la dépense et ne garantit pas la fin de la tâche."
+        },
+        {
+          "t": "Demander dans le prompt de ne jamais poser de question",
+          "ok": false,
+          "why": "L'attente vient de la politique de permission, pas d'une question du modèle. La consigne ne la lève pas."
+        },
+        {
+          "t": "Passer les outils MCP de lecture utiles en `always_allow` et retirer les autres",
+          "ok": true,
+          "why": "`always_ask` bloquerait la session, faute de client pour répondre. On ouvre ce qui est nécessaire et on retire le reste."
+        },
+        {
+          "t": "Compter sur le rattrapage automatique des déclenchements manqués",
+          "ok": false,
+          "why": "Un déclenchement manqué pendant une pause n'est pas rejoué. Et cela ne règle ni le blocage ni le coût."
+        }
+      ],
+      "takeaway": "Sans client connecté, `ask` veut dire attendre sans fin. Règle les permissions et le budget avant de planifier."
+    },
+    {
+      "id": "sma-09",
+      "obj": [
+        "A1.6"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Dans quels cas une boucle écrite à la main sur la Messages API se justifie-t-elle mieux que l'Agent SDK ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "L'agent doit éditer des fichiers et lancer des tests dans un dépôt",
+          "ok": false,
+          "why": "C'est le terrain de l'Agent SDK : ces outils, leurs permissions et la compaction existent déjà."
+        },
+        {
+          "t": "Le produit appelle trois fonctions métier, sans shell ni fichiers",
+          "ok": true,
+          "why": "Le harness de Claude Code apporterait un sous-processus et des outils inutiles. Une boucle courte ou le Tool Runner suffit."
+        },
+        {
+          "t": "L'équipe veut reprendre une conversation interrompue sans écrire de persistance",
+          "ok": false,
+          "why": "L'Agent SDK écrit et reprend ses sessions. Avec une boucle manuelle, cette persistance est à construire."
+        },
+        {
+          "t": "Chaque étape doit être une activité rejouable d'un moteur de workflow existant",
+          "ok": true,
+          "why": "Il faut maîtriser chaque appel et chaque effet séparément. Une boucle à soi se découpe ainsi, un harness qui boucle seul s'y prête mal."
+        },
+        {
+          "t": "L'équipe veut des hooks qui bloquent certaines commandes",
+          "ok": false,
+          "why": "Les hooks `PreToolUse` du SDK font précisément cela."
+        }
+      ],
+      "takeaway": "Boucle à soi pour peu d'outils métier ou un contrôle étape par étape. SDK dès qu'il y a fichiers et shell."
+    },
+    {
+      "id": "sma-10",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un programme utilise l'Agent SDK avec `maxTurns: 10` et enregistre le texte du dernier message comme diagnostic final. Certains diagnostics s'arrêtent en plein travail. D'autres contiennent un message d'erreur réseau. Que manque-t-il ?",
+      "options": [
+        {
+          "t": "Un `max_tokens` plus élevé sur chaque réponse du modèle, pour finir les phrases",
+          "ok": false,
+          "why": "Le travail s'arrête entre deux tours. La longueur d'une réponse n'est pas en cause."
+        },
+        {
+          "t": "Une option `forkSession` pour conserver l'original",
+          "ok": false,
+          "why": "Elle crée une variante de la conversation et ne dit pas si celle-ci est terminée."
+        },
+        {
+          "t": "Un second appel qui résume la transcription à chaque fois",
+          "ok": false,
+          "why": "Résumer un travail inachevé donne un résumé inachevé, avec un coût de plus."
+        },
+        {
+          "t": "La lecture de `subtype` et de `is_error` dans le message `result`",
+          "ok": true,
+          "why": "`subtype` signale l'arrêt par limite de tours, `is_error` la panne de l'API. Le programme peut alors reprendre la session ou alerter."
+        }
+      ],
+      "takeaway": "Une fin de flux n'est pas une réussite. Lis `subtype` et `is_error`."
+    },
+    {
+      "id": "sma-11",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un service nocturne bâti sur l'Agent SDK classe des tickets et met à jour leur statut par un outil interne. Il a été copié d'une application de bureau : `permissionMode: \"default\"` et une fonction `canUseTool` qui affiche une fenêtre d'approbation. Chaque nuit, des tickets restent en attente jusqu'au délai du job. Quel réglage correspond à ce service ?",
+      "options": [
+        {
+          "t": "`dontAsk`, avec l'outil de statut dans `allowedTools`",
+          "ok": true,
+          "why": "Le refus devient la règle et rien n'attend. Le seul effet prévu est approuvé d'avance, donc lisible dans le code."
+        },
+        {
+          "t": "`acceptEdits`, qui approuve d'office les modifications",
+          "ok": false,
+          "why": "Ce mode approuve l'édition de fichiers. Un outil métier demanderait toujours."
+        },
+        {
+          "t": "`canUseTool` qui renvoie toujours `allow`, pour ne plus rien bloquer",
+          "ok": false,
+          "why": "Plus rien n'attend, mais tout passe, y compris l'imprévu. On perd le seul contrôle qui restait."
+        },
+        {
+          "t": "`plan`, pour que l'équipe approuve la liste des changements le matin",
+          "ok": false,
+          "why": "Utile si une revue humaine est voulue. Ici le service doit finir seul, et l'approbation bloquerait encore."
+        }
+      ],
+      "takeaway": "Sans humain, choisis un mode qui refuse, et approuve d'avance les seuls effets prévus."
+    },
+    {
+      "id": "sma-12",
+      "obj": [
+        "A1.6"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un éditeur vend un assistant qui corrige du code chez ses clients. Exigences : le dépôt et l'historique de l'agent restent dans le compte cloud du client, l'agent lance les tests, l'éditeur livre une mise à jour par mois. L'appel au modèle est autorisé. Quel runtime répond à toutes les exigences ?",
+      "options": [
+        {
+          "t": "Managed Agents, avec un environnement `self_hosted` dans le compte du client",
+          "ok": false,
+          "why": "Les commandes tourneraient chez le client, mais la boucle et l'historique vivraient chez Anthropic."
+        },
+        {
+          "t": "Managed Agents, avec un environnement cloud et un vault par client",
+          "ok": false,
+          "why": "Le vault protège des identifiants. Le dépôt et l'historique quitteraient le compte du client."
+        },
+        {
+          "t": "Une boucle Messages API hébergée par l'éditeur, avec un shell distant chez le client",
+          "ok": false,
+          "why": "L'historique vivrait chez l'éditeur, et le shell distant ouvre un accès de plus à protéger."
+        },
+        {
+          "t": "L'Agent SDK, livré en conteneur et exécuté dans le compte du client",
+          "ok": true,
+          "why": "Boucle, outils et transcriptions restent dans ce compte. Seul le contexte de chaque appel part vers le modèle, ce qui est autorisé."
+        }
+      ],
+      "takeaway": "Place chaque responsabilité : boucle, outils, historique. Une seule exigence de lieu suffit à éliminer un runtime."
+    }
+  ]
+}

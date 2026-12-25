@@ -1,0 +1,120 @@
+{
+  "cards": [
+    {"q": "Pourquoi le coût d'entrée cumulé d'une conversation augmente-t-il comme le carré du nombre de tours ?", "a": "L'API est sans état : chaque requête renvoie tout l'historique, qui s'allonge à chaque tour."},
+    {"q": "Où vont les résultats d'outils dans `messages` ?", "a": "Dans un message `user`, en blocs `tool_result` reliés à l'appel par `tool_use_id`."},
+    {"q": "Que faire d'une réponse avec `stop_reason: \"pause_turn\"` ?", "a": "La renvoyer telle quelle en message `assistant`, avec les mêmes outils et sans message `user`. Le serveur reprend là où il s'est arrêté. Borner le nombre de reprises."},
+    {"q": "`max_tokens` et `model_context_window_exceeded` : même remède ?", "a": "Non. Le premier est ton plafond, que tu peux relever. Le second est la limite du modèle : il faut réduire le contexte."},
+    {"q": "Sous quel code HTTP arrive un refus de sûreté ?", "a": "200, avec `stop_reason: \"refusal\"` et la catégorie dans `stop_details.category`."},
+    {"q": "Combien de tentatives de plus le SDK fait-il par défaut, et sur quoi ?", "a": "Deux : erreurs réseau, 408, 409, 429 et 5xx, en respectant `retry-after`. Pas sur une erreur reçue au milieu d'un stream."},
+    {"q": "Quelle est la différence entre `output_config.format` et `strict: true` ?", "a": "`output_config.format` contraint la réponse finale. `strict: true` contraint les arguments d'un outil."},
+    {"q": "Que garantissent les structured outputs ?", "a": "La forme d'une réponse qui se termine normalement. Ni la vérité des valeurs, ni la présence d'une réponse en cas de refus ou de troncature."},
+    {"q": "Pourquoi prévoir `null` dans un schéma d'extraction ?", "a": "Sans place pour « absent du document », le schéma pousse Claude à inventer une valeur."},
+    {"q": "Peut-on combiner citations et schéma de sortie JSON ?", "a": "Non, l'API renvoie un 400. Solution : une ligne par champ avec citation, parsée dans ton code."},
+    {"q": "Que fait `count_tokens` ?", "a": "Il compte les tokens d'entrée d'une requête sans lancer le modèle. Le résultat dépend de l'ID de modèle passé."},
+    {"q": "Quand connaît-on `stop_reason` en streaming ?", "a": "À la fin, dans l'événement `message_delta`. Avant, on ne sait pas si la réponse est complète."},
+    {"q": "Quand passer du retry au circuit breaker, puis au fallback ?", "a": "Quand la panne dure au-delà de quelques secondes. Le circuit breaker cesse d'appeler la cible en échec, puis le code bascule vers une cible évaluée à l'avance. Un refus ou un 400 ne doit jamais ouvrir le circuit."}
+  ],
+  "questions": [
+    {
+      "id": "messages-01", "obj": ["D2.1"], "type": "single", "level": 2, "stem": "Un service de résumé voit 5 % de ses réponses s'arrêter au milieu d'une phrase, toujours sur les documents les plus longs. Statut HTTP 200, `stop_reason: \"max_tokens\"`. L'équipe a ajouté un retry avec backoff, sans effet sur le taux. Pourquoi, et que faire ?",
+      "options": [
+        {"t": "Le backoff est trop court : il faut attendre la durée donnée par `retry-after`", "ok": false, "why": "`retry-after` accompagne un rate limit. Ici le service a répondu 200, il n'y a rien à attendre."},
+        {"t": "Le modèle refuse ces documents : il faut les envoyer à un modèle de fallback", "ok": false, "why": "Un refus porterait `stop_reason: \"refusal\"`. Ici la génération a atteint le plafond fixé."},
+        {"t": "La même limite coupe au même endroit : il faut relever le plafond de sortie", "ok": true, "why": "La cause est dans la requête, donc réessayer à l'identique échoue à l'identique. On relève `max_tokens`, ou on baisse l'effort si le thinking le consomme."},
+        {"t": "La fenêtre du modèle est pleine : il faut découper les documents avant l'envoi", "ok": false, "why": "Une fenêtre pleine donnerait `model_context_window_exceeded`. Découper changerait le résultat sans traiter la cause."}
+      ],
+      "takeaway": "Une troncature est déterministe. On change la requête, on ne la rejoue pas."
+    },
+    {
+      "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 2, "stem": "Tu écris la politique de retry d'un service qui appelle Claude. Dans quels cas un retry automatique de la même requête, après une attente, est-il adapté ? Choisis deux réponses.",
+      "options": [
+        {"t": "HTTP 529 `overloaded_error`", "ok": true, "why": "La capacité est saturée pour un temps. Attendre puis réessayer peut réussir."},
+        {"t": "HTTP 429 `rate_limit_error` avec un en-tête `retry-after`", "ok": true, "why": "Le quota se recharge. On attend la durée indiquée, puis on réessaie."},
+        {"t": "HTTP 429 dont le code d'erreur signale un plafond de dépense mensuel atteint", "ok": false, "why": "Le statut est celui d'un rate limit, mais un budget mensuel ne se recharge pas en quelques secondes. Il faut relever le plafond ou attendre la reprise de l'accès."},
+        {"t": "HTTP 200 avec `stop_reason: \"refusal\"`", "ok": false, "why": "Un classifieur a décliné ce contenu. On route vers un modèle de fallback ou un humain au lieu d'insister."},
+        {"t": "HTTP 200 avec `stop_reason: \"model_context_window_exceeded\"`", "ok": false, "why": "Le contexte reste trop gros. Il faut le réduire avant de rappeler l'API."}
+      ],
+      "takeaway": "On réessaie ce qui est transitoire. On corrige, on réduit ou on route le reste."
+    },
+    {
+      "id": "messages-03", "obj": ["A2.4"], "type": "single", "level": 2, "stem": "Un chatbot fait des conversations de 25 tours. System et outils pèsent 3 000 tokens, chaque question 150 tokens, chaque réponse environ 900 tokens. La direction demande de réduire la facture d'entrée sans changer de modèle. Où se concentre l'entrée, et quel levier agit dessus ?",
+      "options": [
+        {"t": "Dans la partie fixe : retirer des outils règle l'essentiel du problème", "ok": false, "why": "25 × 3 000 = 75 000 tokens. L'historique relu en représente plus de quatre fois plus."},
+        {"t": "Dans les questions des utilisateurs : limiter leur longueur côté interface", "ok": false, "why": "Les questions pèsent six fois moins que les réponses dans chaque tour. Le gain serait minime."},
+        {"t": "Dans la sortie : les réponses ne comptent que dans la facture de sortie", "ok": false, "why": "Chaque réponse est renvoyée en entrée à tous les tours suivants. Elle est payée des deux côtés."},
+        {"t": "Dans l'historique relu, fait surtout de réponses : les raccourcir ou le compacter", "ok": true, "why": "L'historique vaut 1 050 × 300 = 315 000 tokens, dont 86 % de réponses. Des réponses plus courtes ou une compaction agissent sur cette part."}
+      ],
+      "takeaway": "Dans une longue conversation, chaque token de sortie est repayé en entrée à tous les tours suivants."
+    },
+    {
+      "id": "messages-04", "obj": ["D2.1"], "type": "single", "level": 3, "stem": "Après la mise en service d'un modèle doté de classifieurs de sûreté, un assistant de recherche médicale renvoie parfois un écran vide. Le SLO « 99,9 % de réponses HTTP 2xx » reste vert. Quel changement traite la cause de cette panne invisible ?",
+      "options": [
+        {"t": "Resserrer le SLO existant à 99,99 % de réponses 2xx, avec une alerte plus rapide", "ok": false, "why": "Un refus est un HTTP 200. Quel que soit le seuil, cet indicateur ne le verra pas."},
+        {"t": "Traiter `refusal` comme une issue à part : mesure dédiée, fallback, message clair", "ok": true, "why": "Le refus se lit dans `stop_reason`. Il faut le compter séparément et lui donner un chemin : modèle de fallback évalué ou humain."},
+        {"t": "Réessayer trois fois toute réponse dont le contenu est vide", "ok": false, "why": "Le même contenu a toutes les chances d'être décliné à nouveau. On paie plus et l'écran reste vide."},
+        {"t": "Demander dans le system prompt de ne jamais refuser une question médicale", "ok": false, "why": "Le classifieur est extérieur au modèle. Une consigne dans le prompt ne le règle pas."}
+      ],
+      "takeaway": "Un SLI fondé sur les codes HTTP ne voit ni les refus ni les troncatures. Mesure `stop_reason`."
+    },
+    {
+      "id": "messages-05", "obj": ["A2.4", "D2.1"], "type": "single", "level": 2, "stem": "Un parseur lit `response.content[0].text`. Après l'activation du thinking, une partie des réponses s'affiche vide ou lève une exception, alors que `stop_reason` vaut `end_turn`. Quelle correction est la bonne ?",
+      "options": [
+        {"t": "Parcourir `content` et ne garder que les blocs dont le type est `text`", "ok": true, "why": "Le thinking ajoute un bloc avant la réponse. Lire par type reste correct quel que soit le nombre ou l'ordre des blocs."},
+        {"t": "Lire `response.content[1].text`, puisque le thinking occupe la première place", "ok": false, "why": "Avec le thinking adaptatif, le bloc n'est pas toujours là. L'index fixe échouera dans l'autre sens."},
+        {"t": "Supprimer les blocs `thinking` de l'historique avant chaque nouvel appel", "ok": false, "why": "Cela ne corrige pas la lecture, et on perd le raisonnement que Claude devait reprendre."},
+        {"t": "Désactiver le thinking pour retrouver une réponse à un seul bloc", "ok": false, "why": "Beaucoup de modèles actuels le refusent, et on dégrade la qualité pour contourner un défaut de parsing."}
+      ],
+      "takeaway": "Une réponse est une liste de blocs typés. On lit par type, pas par position."
+    },
+    {
+      "id": "messages-06", "obj": ["D2.1"], "type": "single", "level": 3, "stem": "Un juriste veut, dans le même appel, des champs extraits d'un contrat au format JSON strict et une citation vérifiable pour chaque champ. L'équipe active les citations et `output_config.format`. L'API renvoie 400. Quelle solution garde les deux exigences ?",
+      "options": [
+        {"t": "Retirer les citations et ajouter un champ `source` rempli par le modèle", "ok": false, "why": "La source deviendrait un texte généré, sans garantie qu'il figure dans le document. L'exigence de vérification est perdue."},
+        {"t": "Garder les deux paramètres et passer l'appel en streaming pour intercaler les blocs", "ok": false, "why": "Le streaming change la livraison, pas la compatibilité. Le 400 reste."},
+        {"t": "Garder les citations, demander une ligne « champ : valeur », et construire le JSON en code", "ok": true, "why": "Chaque valeur arrive avec un pointeur valide fourni par l'API. Ton code assemble le JSON et vérifie que chaque champ a une citation."},
+        {"t": "Utiliser un modèle de tier supérieur, qui accepte les deux paramètres ensemble", "ok": false, "why": "L'incompatibilité vient du format des citations, pas du tier."}
+      ],
+      "takeaway": "Citations et schéma JSON s'excluent. On garde la garantie qui vient de l'API et on structure en code."
+    },
+    {
+      "id": "messages-07", "obj": ["D2.1"], "type": "single", "level": 3, "stem": "Pendant une surcharge de quelques minutes, le nombre de requêtes sortantes d'un service vers l'API Claude est multiplié par plus de dix. Le code entoure chaque appel du SDK d'une boucle de cinq essais, et la gateway a sa propre politique de retry. Quelle est la correction prioritaire ?",
+      "options": [
+        {"t": "Augmenter le nombre d'essais dans la gateway pour absorber la surcharge", "ok": false, "why": "On ajoute un étage au multiplicateur qui cause déjà le problème."},
+        {"t": "Changer de modèle dès la première erreur pour contourner la surcharge", "ok": false, "why": "Un fallback peut être utile après des échecs répétés, mais il laisse intact l'empilement des tentatives."},
+        {"t": "Allonger le timeout du SDK pour que moins d'appels soient relancés", "ok": false, "why": "Une surcharge répond vite par un 529. Le timeout n'est pas atteint, et les étages continuent de se multiplier."},
+        {"t": "Garder un seul étage de retry, borné, qui respecte `retry-after`", "ok": true, "why": "Le SDK réessaie déjà. Les étages se multiplient entre eux : on n'en garde qu'un, avec un plafond."}
+      ],
+      "takeaway": "Les retries se multiplient d'un étage à l'autre. Un seul étage décide."
+    },
+    {
+      "id": "messages-08", "obj": ["A2.4"], "type": "single", "level": 2, "stem": "Des utilisateurs déposent des fichiers de taille très variable dans un assistant. Certains appels échouent avec « prompt is too long », d'autres passent mais coûtent vingt fois la moyenne. Quel contrôle placer en premier ?",
+      "options": [
+        {"t": "Compter les tokens avant l'appel, puis refuser, découper ou router", "ok": true, "why": "`count_tokens` donne la taille sans lancer le modèle. On décide avant de payer, comme avec un admission controller."},
+        {"t": "Attraper l'erreur 400 et renvoyer le fichier coupé aux 100 premières pages", "ok": false, "why": "On perd du contenu sans le dire, et les fichiers très chers qui passent sous la limite ne sont pas traités."},
+        {"t": "Baisser `max_tokens` pour laisser plus de place au document dans la fenêtre", "ok": false, "why": "Le 400 vient de l'entrée seule, déjà trop grande. Et le coût ici est un coût d'entrée."},
+        {"t": "Demander aux utilisateurs, dans l'interface, d'envoyer des fichiers raisonnables", "ok": false, "why": "Une consigne n'est pas un contrôle. Il faut une vérification imposée par le code."}
+      ],
+      "takeaway": "Mesure la taille à l'entrée du système, avant de payer l'appel."
+    },
+    {
+      "id": "messages-09", "obj": ["D2.1"], "type": "single", "level": 3, "stem": "Une application affiche la réponse en streaming et déclenche un virement dès que le bloc `tool_use` paraît complet. Un incident montre qu'un virement est parti avec un montant tronqué, sur une réponse finie en `max_tokens`. Quelle règle aurait évité l'incident ?",
+      "options": [
+        {"t": "Fixer `max_tokens` assez haut pour qu'aucune réponse ne soit jamais coupée", "ok": false, "why": "On réduit la fréquence sans supprimer le cas. Un refus ou une coupure réseau produirait le même effet."},
+        {"t": "Désactiver le streaming sur tous les appels qui utilisent des outils", "ok": false, "why": "Sans streaming, la réponse peut aussi être tronquée. C'est la vérification qui manque."},
+        {"t": "N'exécuter l'outil qu'après réception de `stop_reason` et validation de l'entrée", "ok": true, "why": "`stop_reason` arrive à la fin du stream. Lui seul confirme que l'appel est complet, et la validation protège le montant."},
+        {"t": "Demander au modèle de confirmer le montant dans le texte, juste avant l'appel", "ok": false, "why": "Le texte peut être correct et l'appel tronqué. Le contrôle doit être dans le code."}
+      ],
+      "takeaway": "En streaming, un appel d'outil n'est fiable qu'après `stop_reason`. Attends avant tout effet irréversible."
+    },
+    {
+      "id": "messages-10", "obj": ["D2.1"], "type": "single", "level": 3, "stem": "Depuis vingt minutes, un modèle renvoie des 529 sur 40 % des appels d'un service de tri de tickets. Les autres modèles répondent, et le service utilise 30 % de ses rate limits. Le métier accepte une qualité un peu plus basse, pas une interruption. Quelle réaction prévoir ?",
+      "options": [
+        {"t": "Demander une hausse des rate limits, puis répartir les appels sur plusieurs clés", "ok": false, "why": "Un 529 signale une capacité saturée pour tout le monde, pas ton quota, dont 70 % est libre."},
+        {"t": "Allonger le backoff et doubler le nombre de tentatives jusqu'au retour à la normale", "ok": false, "why": "Un retry couvre quelques secondes. Sur vingt minutes, les requêtes s'empilent et le tri s'arrête."},
+        {"t": "Ouvrir un circuit breaker sur ce modèle et basculer vers un modèle déjà évalué", "ok": true, "why": "La panne touche un seul modèle et elle dure. On cesse de l'appeler, et la cible a été testée sur la tâche avant l'incident."},
+        {"t": "Basculer à chaud vers le modèle le plus capable, pour ne rien perdre en qualité", "ok": false, "why": "La direction est bonne, la cible n'a pas été évaluée. Un paramètre refusé ou un prompt inadapté transformerait la surcharge en panne complète."}
+      ],
+      "takeaway": "Panne longue sur un seul modèle : circuit breaker, puis fallback évalué à l'avance."
+    }
+  ]
+}

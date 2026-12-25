@@ -1,0 +1,139 @@
+{
+  "cards": [
+    {"q": "Dans quel sens s'ouvre la connexion d'un tunnel MCP ?", "a": "Vers l'extérieur, depuis ton réseau. Les requêtes voyagent ensuite dans l'autre sens à travers ce lien. Aucun port entrant n'est ouvert."},
+    {"q": "Un tunnel MCP remplace-t-il OAuth ?", "a": "Non. Il donne un chemin réseau chiffré. Le serveur vérifie toujours l'identité, l'audience du token et les scopes."},
+    {"q": "Pourquoi traiter une description d'outil comme un prompt ?", "a": "Le modèle la lit pour décider quand appeler l'outil. Une reformulation change le comportement sans changer le schéma ni produire d'erreur."},
+    {"q": "Comment introduire un changement cassant dans un outil MCP ?", "a": "Ajouter un nouvel outil (`_v2`) sur le même serveur, ne montrer qu'une version à chaque agent par l'allowlist, basculer, puis retirer l'ancien quand plus personne ne l'appelle."},
+    {"q": "Quel changement d'outil est le plus dangereux ?", "a": "Changer le **sens** d'un champ sans changer son nom, comme des euros devenus des centimes. Tout reste valide et tout est faux."},
+    {"q": "Quelle est l'unité de répartition d'un canary d'agent ?", "a": "La conversation ou l'utilisateur, jamais la requête. Sinon on perd le cache, on risque une erreur 400 et on ne peut rien comparer."},
+    {"q": "Que faut-il faire des outils d'écriture en shadow ?", "a": "Les remplacer par des simulateurs qui enregistrent l'appel et renvoient un résultat plausible."},
+    {"q": "À quoi sert de figer la liste d'outils d'un serveur MCP tiers ?", "a": "À garder la même liste pendant une conversation (cache et thinking), et à voir en revue toute modification faite par le fournisseur."},
+    {"q": "Quelles sont les trois conditions d'un vrai rollback d'agent ?", "a": "L'ancienne version du prompt, des outils et du modèle est encore en service, les données écrites restent lisibles par elle, et la combinaison exacte est connue."},
+    {"q": "Pourquoi `serverName` n'est-il pas un contrôle de sécurité dans Claude Code ?", "a": "C'est une étiquette choisie par l'utilisateur. Il faut filtrer par `serverUrl` ou `serverCommand`."},
+    {"q": "Que faut-il vérifier avant de choisir une plateforme de fallback ?", "a": "La parité des fonctions utilisées (MCP connector, code execution, Skills, batch), par le même jeu de tests exécuté sur les deux plateformes."}
+  ],
+  "questions": [
+    {
+      "id": "mcpp-01", "obj": ["D2.3"], "type": "single", "level": 2,
+      "stem": "Une équipe veut que Claude utilise, par la Messages API, un serveur MCP hébergé dans son réseau. La politique interdit tout flux entrant, sans exception. Quelle solution respecte la contrainte ?",
+      "options": [
+        {"t": "Ouvrir un port entrant limité aux plages d'adresses publiées par Anthropic", "ok": false, "why": "C'est un flux entrant, même filtré. L'énoncé les interdit tous."},
+        {"t": "Déployer un tunnel MCP et garder la vérification OAuth sur le serveur", "ok": true, "why": "La connexion part du réseau interne, donc aucun port entrant. Le serveur continue de vérifier qui appelle."},
+        {"t": "Déployer un tunnel MCP et retirer OAuth, puisque le lien est chiffré de bout en bout", "ok": false, "why": "Le chiffrement protège le transport. Sans vérification de token, toute requête qui emprunte le tunnel serait acceptée."},
+        {"t": "Convertir le serveur en stdio et donner sa commande de lancement au MCP connector", "ok": false, "why": "Le connector n'accepte qu'une URL HTTPS. Il ne peut pas lancer un processus dans ton réseau."}
+      ],
+      "takeaway": "Le tunnel règle le chemin réseau. L'autorisation reste au serveur."
+    },
+    {
+      "id": "mcpp-02", "obj": ["D2.3"], "type": "single", "level": 3,
+      "stem": "Le taux de tickets créés par un agent tombe de 40 % à 3 % en une nuit. Aucun déploiement chez toi, aucune erreur d'outil, latence stable. Le serveur MCP appartient à une autre équipe. Que regardes-tu en premier ?",
+      "options": [
+        {"t": "Les rate limits de l'API Claude sur la période", "ok": false, "why": "Un dépassement donnerait des 429 et de la latence, pas une absence silencieuse d'appels à un seul outil."},
+        {"t": "Les droits du compte de service qui crée les tickets", "ok": false, "why": "Un droit retiré produirait des erreurs d'outil. L'énoncé dit qu'il n'y en a pas."},
+        {"t": "La taille du contexte des conversations de la veille", "ok": false, "why": "Un contexte trop long dégrade l'ensemble de façon progressive, pas un seul outil en une nuit."},
+        {"t": "Le diff de la liste d'outils, descriptions comprises", "ok": true, "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Le modèle a cessé de le choisir."}
+      ],
+      "takeaway": "Disparition d'appels sans erreur : compare les définitions d'outils avant de toucher au prompt."
+    },
+    {
+      "id": "mcpp-03", "obj": ["D2.3"], "type": "single", "level": 2,
+      "stem": "L'outil `create_refund` prend `amount` en euros. L'équipe paiement veut passer aux centimes. Trois agents en production l'utilisent. Quelle évolution est la plus sûre ?",
+      "options": [
+        {"t": "Garder `amount`, préciser « en centimes » dans la description et prévenir les équipes", "ok": false, "why": "Le schéma reste valide pour les deux sens. Une consigne ou un exemple oublié envoie 15 au lieu de 1500, sans aucune erreur."},
+        {"t": "Ajouter `create_refund_v2` avec `amount_cents`, puis basculer chaque agent après evals", "ok": true, "why": "Le nouveau nom rend l'unité explicite, l'ancien outil continue de servir, et chaque bascule peut être testée et annulée."},
+        {"t": "Deviner l'unité côté serveur : au-dessus de 1 000, considérer que c'est en centimes", "ok": false, "why": "L'heuristique se trompe sur les petits et les gros montants, justement là où l'erreur coûte cher."},
+        {"t": "Déployer les trois agents et le serveur en même temps, la nuit, dans une seule version", "ok": false, "why": "Les conversations en cours gardent l'ancienne définition, et une erreur oblige à tout annuler d'un coup."}
+      ],
+      "takeaway": "Un champ qui change de sens change de nom, dans une nouvelle version de l'outil."
+    },
+    {
+      "id": "mcpp-04", "obj": ["D2.3", "A4.7"], "type": "single", "level": 2,
+      "stem": "Tu mets en shadow une nouvelle version d'un agent qui lit des emails, crée des tickets et répond au client. Quelle précaution est indispensable avant de lui envoyer une copie du trafic réel ?",
+      "options": [
+        {"t": "Remplacer ses outils d'écriture par des simulateurs qui enregistrent l'appel", "ok": true, "why": "Un agent en shadow exécute vraiment ses outils. Sans simulation, le client reçoit deux réponses et le système contient deux tickets."},
+        {"t": "Limiter la copie à 5 % du trafic pour que les doublons restent rares et acceptables", "ok": false, "why": "Même rares, ces doublons touchent de vrais clients. Le principe du shadow est de n'avoir aucun effet visible."},
+        {"t": "Ajouter au system prompt « tu es en test, n'envoie rien et ne crée rien »", "ok": false, "why": "C'est une consigne, pas une garantie. Elle modifie aussi le prompt que tu veux évaluer."},
+        {"t": "Demander une validation humaine sur chaque appel d'outil de la version en test", "ok": false, "why": "Cela bloque la mesure en volume, et le comportement observé ne serait plus celui de la production."}
+      ],
+      "takeaway": "Shadow d'un agent : lectures réelles, écritures simulées par le harness."
+    },
+    {
+      "id": "mcpp-05", "obj": ["A4.7", "D2.3"], "type": "single", "level": 3,
+      "stem": "Un canary envoie 10 % des **requêtes** vers la version 8 d'un agent, au hasard. Les outils diffèrent entre les versions 7 et 8. Le coût d'entrée grimpe et certaines conversations finissent en erreur 400. Quelle est la correction ?",
+      "options": [
+        {"t": "Baisser la part à 1 % des requêtes, le temps de comprendre les erreurs", "ok": false, "why": "On réduit le nombre de conversations touchées, mais chacune continue d'alterner entre deux jeux d'outils."},
+        {"t": "Augmenter la durée du cache à une heure pour couvrir les allers-retours entre versions", "ok": false, "why": "Le préfixe diffère entre les versions, et une durée plus longue ne règle pas les 400."},
+        {"t": "Fixer la version au début de chaque conversation et l'y garder jusqu'à la fin", "ok": true, "why": "Outils et prompt restent identiques d'un tour à l'autre : le cache tient, les blocs de thinking restent valides, et les deux groupes deviennent comparables."},
+        {"t": "Retirer les blocs de thinking de l'historique avant chaque requête envoyée à la version 8", "ok": false, "why": "On perd du raisonnement et on modifie encore l'historique. La cause, l'alternance des versions, reste en place."}
+      ],
+      "takeaway": "On répartit des conversations, pas des requêtes."
+    },
+    {
+      "id": "mcpp-06", "obj": ["A4.7", "D2.3"], "type": "multi", "level": 2,
+      "stem": "Une équipe affirme pouvoir revenir en arrière « en une minute » après le déploiement d'un nouvel agent. Quels constats montrent que ce rollback échouera ? Choisis trois réponses.",
+      "options": [
+        {"t": "Le serveur MCP a déjà retiré les outils qu'utilisait l'ancienne version", "ok": true, "why": "L'ancien agent repart sans ses outils. La suppression ne se fait qu'après la fin de tout usage."},
+        {"t": "La nouvelle version écrit sa mémoire dans un format que l'ancienne ne sait pas lire", "ok": true, "why": "Le code revient, pas les données. Il faut un format lisible par les deux versions pendant la transition."},
+        {"t": "Les traces n'indiquent pas quelle combinaison de prompt, d'outils et de modèle a tourné", "ok": true, "why": "Sans version connue, on ne sait pas vers quoi revenir, ni ce qui a causé la régression."},
+        {"t": "Les conversations en cours terminent sur la version où elles ont commencé", "ok": false, "why": "C'est le comportement voulu. Le rollback concerne d'abord les nouvelles conversations."},
+        {"t": "L'ancienne version de l'agent est conservée et reste adressable par son numéro", "ok": false, "why": "C'est au contraire ce qui rend le rollback possible."}
+      ],
+      "takeaway": "Un rollback ramène un ensemble cohérent : prompt, outils, modèle et données lisibles."
+    },
+    {
+      "id": "mcpp-07", "obj": ["D2.3"], "type": "single", "level": 2,
+      "stem": "Un agent en lecture seule utilise un serveur MCP tiers avec un `mcp_toolset` sans aucune configuration. Le fournisseur publie une mise à jour qui ajoute `delete_record`. Quel réglage aurait empêché l'agent d'y accéder ?",
+      "options": [
+        {"t": "Une denylist qui désactive les outils destructeurs connus le jour de l'intégration", "ok": false, "why": "`delete_record` n'existait pas ce jour-là. Une denylist laisse passer tout ce qui est nouveau."},
+        {"t": "Une phrase du system prompt qui interdit toute suppression", "ok": false, "why": "L'outil resterait visible et appelable. Une injection ou une erreur suffirait."},
+        {"t": "L'annotation `destructiveHint`, que le fournisseur doit renseigner sur ses outils", "ok": false, "why": "C'est une indication déclarée par le serveur. Elle n'empêche rien et peut manquer."},
+        {"t": "Une allowlist : `enabled` à faux par défaut, puis les lectures une à une", "ok": true, "why": "Tout outil ajouté plus tard reste désactivé jusqu'à une décision explicite de ta part."}
+      ],
+      "takeaway": "Face à un serveur qui évolue sans toi, seul le refus par défaut protège."
+    },
+    {
+      "id": "mcpp-08", "obj": ["D2.3"], "type": "single", "level": 3,
+      "stem": "Pour survivre à une panne, un architecte prévoit de basculer un agent vers une autre plateforme cloud qui sert le même modèle. L'agent atteint ses outils par le MCP connector. Cette plateforme accepte les outils ordinaires, mais pas le connector. Que faut-il faire avant de déclarer ce fallback opérationnel ?",
+      "options": [
+        {"t": "Vérifier les quotas et la latence, puisque le même modèle répondra de la même façon", "ok": false, "why": "Le modèle est le même, mais ses outils passent par une fonction absente. La requête échouerait dès la première bascule."},
+        {"t": "Retirer les outils MCP pendant la panne et laisser Claude répondre sans eux", "ok": false, "why": "Un mode dégradé peut se choisir en connaissance de cause. Ici, l'agent ne ferait plus son travail, alors qu'on l'annonce comme secouru."},
+        {"t": "Prévoir un client MCP dans l'application, puis passer le golden set sur les deux chemins", "ok": true, "why": "Ton code joue le client et passe des outils ordinaires. La parité se prouve ensuite par les mêmes tests des deux côtés."},
+        {"t": "Écrire un second system prompt pour cette plateforme, qui décrit les outils en langage naturel", "ok": false, "why": "Une description dans le prompt ne rend rien appelable. Un prompt par plateforme ajoute en plus une divergence à maintenir."}
+      ],
+      "takeaway": "Un fallback vaut ce que valent ses tests de parité, fonctions côté serveur comprises."
+    },
+    {
+      "id": "mcpp-09", "obj": ["D2.3"], "type": "single", "level": 2,
+      "stem": "Une organisation autorise le serveur MCP « github » dans Claude Code avec `{\"serverName\": \"github\"}`. L'audit trouve un développeur connecté à un serveur inconnu nommé « github ». Quelle correction ferme la faille ?",
+      "options": [
+        {"t": "Remplacer l'entrée par l'URL du serveur approuvé, dans les managed settings", "ok": true, "why": "Le nom est une étiquette locale que chacun choisit. L'URL désigne le serveur réel, et les managed settings empêchent de l'élargir."},
+        {"t": "Ajouter une entrée `serverName` pour chaque nom suspect dans la denylist", "ok": false, "why": "Le développeur choisira un autre nom. La denylist par nom court toujours derrière."},
+        {"t": "Demander aux équipes de ne nommer « github » que le serveur officiel", "ok": false, "why": "C'est une convention sans contrôle. Elle ne résiste ni à l'erreur ni à la malveillance."},
+        {"t": "Exiger que le serveur soit déclaré dans le `.mcp.json` du dépôt, relu en pull request", "ok": false, "why": "La relecture aide pour le dépôt, mais n'empêche pas un serveur ajouté dans la configuration personnelle."}
+      ],
+      "takeaway": "On autorise une identité vérifiable (URL, commande), pas une étiquette."
+    },
+    {
+      "id": "mcpp-10", "obj": ["A4.7"], "type": "single", "level": 2,
+      "stem": "Une équipe change le même jour le modèle, le system prompt et deux schémas d'outils. Le score d'évaluation perd 6 points. Quelle démarche permet de décider ?",
+      "options": [
+        {"t": "Garder l'ensemble et corriger le prompt jusqu'à retrouver le score de départ", "ok": false, "why": "On optimise à l'aveugle : le prompt compense peut-être un schéma cassé."},
+        {"t": "Revenir à la baseline, puis introduire les changements un par un avec les mêmes tests", "ok": true, "why": "Chaque écart devient attribuable. On garde ce qui aide et on rejette ce qui nuit."},
+        {"t": "Relancer l'évaluation avec un jeu de tests plus grand, sur la version complète", "ok": false, "why": "On connaîtra la baisse avec plus de précision, sans savoir lequel des trois changements la cause."},
+        {"t": "Passer directement en canary, car le trafic réel tranchera mieux qu'une évaluation", "ok": false, "why": "On exposerait des utilisateurs à une régression déjà mesurée, toujours sans l'attribuer."}
+      ],
+      "takeaway": "Une variable à la fois. Une régression qu'on ne peut pas attribuer ne se corrige pas."
+    },
+    {
+      "id": "mcpp-11", "obj": ["A4.7"], "type": "single", "level": 3,
+      "stem": "Une équipe passe à un nouveau modèle. Le golden set donne une qualité égale sur chaque tranche. Le coût par tâche monte de 12 %, un écart que le métier a accepté. Le canary s'arrête pourtant deux fois de suite, sur l'alerte de coût. Quelle décision convient ?",
+      "options": [
+        {"t": "Désactiver l'alerte de coût jusqu'à la fin du déploiement du nouveau modèle", "ok": false, "why": "On perd la protection au moment le plus risqué. Une vraie dérive, comme une boucle d'outils, passerait inaperçue."},
+        {"t": "Recalculer la baseline de coût avec le nouveau modèle, puis relancer le canary", "ok": true, "why": "La hausse est connue et acceptée. L'alerte compare le nouveau modèle à l'ancien. On déplace le seuil autour de la nouvelle valeur, et il protège encore."},
+        {"t": "Reporter la migration jusqu'à ce que le coût par tâche retrouve son niveau précédent", "ok": false, "why": "Reporter convient quand une tranche critique échoue. Ici la qualité tient, et la condition de reprise n'arriverait peut-être jamais."},
+        {"t": "Raccourcir le prompt jusqu'à retrouver exactement le coût de l'ancien modèle", "ok": false, "why": "On retouche un prompt quand le comportement se dégrade. Ici on risquerait une qualité mesurée pour effacer un écart déjà accepté."}
+      ],
+      "takeaway": "Qualité tenue, coût déplacé et accepté : on refait la baseline, on ne coupe pas l'alerte."
+    }
+  ]
+}
