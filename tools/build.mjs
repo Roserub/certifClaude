@@ -17,7 +17,7 @@ export function css() {
   const A = `${N}-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght`;
   return [
     face('Atkinson Hyperlegible Next Variable', `${A}-normal.woff2`, '200 800'), face('Atkinson Hyperlegible Next Variable', `${A}-italic.woff2`, '200 800', 'italic'),
-    face('Bricolage Grotesque Variable', `${N}-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2`, '200 800'),
+    face('Gabarito Variable', `${N}-variable/gabarito/files/gabarito-latin-wght-normal.woff2`, '400 900'),
     face('JetBrains Mono', `${N}/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2`, '400 500'),
     read('src/styles.css'), read('src/diagrams.css'),
   ].join('\n');
@@ -35,14 +35,15 @@ async function main() {
     const q = json(`content/quiz/${id}.json`);
     quiz[id] = q.questions.map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));
   }
+  const films = {}; for (const id in mods) { const f = `content/films/${id}.json`; if (fs.existsSync(f)) films[id] = json(f); else console.warn('sans film :', id); }
   const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map(renderQ) }; });
   for (const f of fs.existsSync('content/pages') ? fs.readdirSync('content/pages') : []) {
     const id = path.basename(f, '.md'); const r = await renderBody(read('content/pages/' + f), null, `${id}--`); tpl.push(`<template id="p-${id}">${r.html}</template>`);
   }
   const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, def: inline(g.def) })) : [];
-  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, films, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
-    .replace('/*JS*/', () => (read('src/labs.js') + '\n' + read('src/app.js')).replace(/<\/script/g, '<\\/script'));
+    .replace('/*JS*/', () => ['kit', 'film', 'ville', 'labs', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
   fs.writeFileSync('index.html', html);
   console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);
 }
