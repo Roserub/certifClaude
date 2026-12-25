@@ -1,0 +1,23 @@
+{
+  "name": "certifclaude",
+  "private": true,
+  "type": "module",
+  "description": "Page unique pour préparer CCAR-P et CCDV-P",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node tools/check.mjs --all && node tools/build.mjs && node tools/smoke.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "elkjs": "^0.12.2",
+    "fontkit": "^3.1.1",
+    "highlight.js": "^11.13.0",
+    "js-yaml": "^5.6.1",
+    "markdown-it": "^15.2.1",
+    "markdown-it-container": "^4.0.0"
+  }
+}

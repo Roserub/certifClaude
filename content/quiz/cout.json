@@ -1,0 +1,414 @@
+{
+  "cards": [
+    {
+      "q": "Quelle est la bonne unité pour comparer deux configurations ?",
+      "a": "Le coût par tâche réussie : toutes les requêtes de la tâche, divisées par le taux de réussite, plus le coût d'un échec quand il part ailleurs."
+    },
+    {
+      "q": "Quels sont les cinq compteurs de tokens d'une requête ?",
+      "a": "Entrée non cachée, écriture 5 minutes, écriture 1 heure, lecture de cache, sortie."
+    },
+    {
+      "q": "Comment le thinking est-il facturé ?",
+      "a": "Au prix de la sortie quand il est généré. S'il reste dans l'historique, il est ensuite facturé en entrée aux tours suivants."
+    },
+    {
+      "q": "Quels leviers de coût ne touchent pas à la qualité ?",
+      "a": "Prompt caching, retrait des tokens inutiles, batch. On les applique avant l'effort et le changement de modèle."
+    },
+    {
+      "q": "Pourquoi baisser `max_tokens` n'économise pas ?",
+      "a": "Claude ne voit pas la limite. La réponse est coupée, facturée, puis jetée ou rejouée."
+    },
+    {
+      "q": "Quand une cascade est-elle rentable ?",
+      "a": "Quand le taux d'escalade reste sous 1 − (petit modèle + vérification) / grand modèle, et que la vérification est fiable."
+    },
+    {
+      "q": "Routeur ou cascade ?",
+      "a": "Le routeur décide avant l'appel, sur un signal connu. La cascade décide après, sur une vérification du résultat."
+    },
+    {
+      "q": "Quelle limite a le batch pour un agent ?",
+      "a": "Une requête donne une réponse : pas de boucle d'outils. Et les 24 heures sont une expiration, pas une garantie."
+    },
+    {
+      "q": "Comment appliquer un budget strict par tenant ?",
+      "a": "Réserver le coût maximal dans un compteur atomique avant l'appel, puis régulariser avec `usage`. Le contrôle est dans la gateway."
+    },
+    {
+      "q": "À quoi sert l'Usage and Cost Analytics API ?",
+      "a": "À réconcilier tokens et dollars de l'organisation par modèle, workspace ou clé. Trop en retard pour bloquer un dépassement."
+    },
+    {
+      "q": "Que faire d'une erreur 429 `enforced_spend_limit_reached` ?",
+      "a": "Pas de nouvelle tentative : c'est le plafond de dépense mensuel, pas un rate limit. Il faut relever le plafond ou passer en mode réduit."
+    }
+  ],
+  "questions": [
+    {
+      "id": "cout-01",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Deux modèles classent des réclamations. Le modèle X coûte 0,02 $ par dossier et réussit 70 % du temps. Le modèle Y coûte 0,06 $ et réussit 97 %. Chaque échec est repris par un agent, pour 2 $. Lequel choisir sur le critère du coût ?",
+      "options": [
+        {
+          "t": "X, car il coûte trois fois moins cher par dossier et le volume est élevé",
+          "ok": false,
+          "why": "Le volume multiplie aussi les échecs. Les reprises coûtent 0,60 $ par dossier en moyenne, trente fois l'appel."
+        },
+        {
+          "t": "Y : environ 0,12 $ par dossier traité, contre 0,62 $ pour X",
+          "ok": true,
+          "why": "0,06 + 0,03 × 2 = 0,12 $. 0,02 + 0,30 × 2 = 0,62 $. Le coût de l'échec domine le prix du modèle."
+        },
+        {
+          "t": "X, avec deux essais par dossier pour rattraper une partie des échecs",
+          "ok": false,
+          "why": "Sans moyen de savoir quel essai est bon, on double les appels et les reprises restent. Avec une vérification fiable, l'idée deviendrait une cascade à calculer."
+        },
+        {
+          "t": "On ne peut pas trancher sans le nombre de tokens de chaque modèle",
+          "ok": false,
+          "why": "Le coût par dossier contient déjà les tokens. Il manquait le coût des échecs, et l'énoncé le donne."
+        }
+      ],
+      "takeaway": "Ajoute le coût de l'échec avant de comparer deux prix."
+    },
+    {
+      "id": "cout-02",
+      "obj": [
+        "A4.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Le profil d'un agent en production : 91 % de l'entrée vient du cache, les écritures correspondent à un tour, et la sortie représente 70 % de la dépense, dont les trois quarts en thinking. Un eval solide existe. Quel levier essayer en premier ?",
+      "options": [
+        {
+          "t": "Passer le cache à la durée d'une heure pour monter le taux de lecture",
+          "ok": false,
+          "why": "Le cache est déjà sain et l'entrée pèse peu. Écrire deux fois plus cher ajouterait un coût."
+        },
+        {
+          "t": "Demander au modèle des réponses finales plus courtes",
+          "ok": false,
+          "why": "Le texte visible n'est qu'un quart de la sortie, et le thinking ne bougerait pas. Ce serait le bon levier si le texte dominait."
+        },
+        {
+          "t": "Réduire `max_tokens` de moitié pour borner le thinking",
+          "ok": false,
+          "why": "Le modèle ne voit pas cette limite. Il serait coupé en plein raisonnement, et la réponse perdue serait facturée."
+        },
+        {
+          "t": "Tester un effort plus bas sur l'eval, à modèle et prompt inchangés",
+          "ok": true,
+          "why": "L'effort agit sur le thinking, le poste dominant. C'est un compromis de qualité, et l'eval permet de le trancher."
+        }
+      ],
+      "takeaway": "Le levier suit le poste dominant : thinking élevé, regarde l'effort."
+    },
+    {
+      "id": "cout-03",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une cascade utilise un petit modèle à 0,05 $, un juge à 0,03 $ et un grand modèle à 0,16 $. Le taux d'escalade mesuré est de 60 %. Que conclus-tu sur le coût ?",
+      "options": [
+        {
+          "t": "Elle coûte plus que le grand modèle seul, car le seuil est à 50 % d'escalades",
+          "ok": true,
+          "why": "0,05 + 0,03 + 0,60 × 0,16 = 0,176 $, contre 0,16 $. Le seuil est 1 − 0,08 / 0,16 = 50 %."
+        },
+        {
+          "t": "Elle économise 40 %, puisque 40 % des demandes ne passent jamais par le grand modèle",
+          "ok": false,
+          "why": "On oublie que les escalades paient aussi le petit modèle et le juge."
+        },
+        {
+          "t": "Elle est rentable dès que le petit modèle coûte moins cher que le grand modèle",
+          "ok": false,
+          "why": "Il faut compter la vérification et les escalades. Un petit modèle bon marché ne suffit pas."
+        },
+        {
+          "t": "Elle est neutre, car les gains sur les demandes simples compensent les escalades",
+          "ok": false,
+          "why": "La compensation exacte se produit à 50 % d'escalades. À 60 %, on est déjà perdant."
+        }
+      ],
+      "takeaway": "Calcule le seuil d'escalade avant de construire une cascade."
+    },
+    {
+      "id": "cout-04",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une plateforme SaaS veut garantir qu'aucun tenant ne dépasse son budget mensuel de plus de 1 %. Aujourd'hui, une tâche planifiée lit le rapport de coût de l'organisation toutes les heures et suspend les tenants en dépassement. Un tenant a dépassé de 40 % en deux heures. Quelle correction répond à l'exigence ?",
+      "options": [
+        {
+          "t": "Lire le rapport toutes les cinq minutes au lieu de toutes les heures",
+          "ok": false,
+          "why": "Les données du rapport arrivent avec des heures de retard. Les lire plus souvent ne les rend pas plus fraîches."
+        },
+        {
+          "t": "Donner à chaque agent un task budget égal au solde du tenant",
+          "ok": false,
+          "why": "Le modèle voit ce budget et s'y adapte, mais rien ne l'arrête. Et cent requêtes simultanées auraient chacune le solde entier."
+        },
+        {
+          "t": "Réserver le coût maximal dans un compteur atomique avant chaque appel",
+          "ok": true,
+          "why": "La décision est prise avant la dépense, à l'échelle du tenant, et tient sous concurrence. L'écart se régularise avec `usage`."
+        },
+        {
+          "t": "Envoyer une alerte à 80 %, 90 % et 95 % du budget au responsable du compte",
+          "ok": false,
+          "why": "Une alerte informe. Le dépassement s'est produit en deux heures, plus vite qu'une réaction humaine fiable."
+        }
+      ],
+      "takeaway": "Un plafond strict se vérifie avant l'appel, avec une réservation atomique."
+    },
+    {
+      "id": "cout-05",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Une équipe veut déplacer des charges vers la Batch API pour en réduire le coût. Lesquelles s'y prêtent bien ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "La suite d'evals de régression lancée chaque nuit sur 4 000 cas indépendants",
+          "ok": true,
+          "why": "Requêtes indépendantes, personne n'attend. C'est le cas idéal."
+        },
+        {
+          "t": "L'enrichissement de 500 000 fiches produit à livrer dans la semaine",
+          "ok": true,
+          "why": "Gros volume, une requête par fiche, échéance bien plus large que 24 heures."
+        },
+        {
+          "t": "Un agent qui corrige du code en lisant des fichiers et en lançant les tests",
+          "ok": false,
+          "why": "La boucle d'outils demande plusieurs allers-retours. Une requête de batch n'en permet aucun."
+        },
+        {
+          "t": "La suggestion de réponse affichée à un conseiller pendant l'appel client",
+          "ok": false,
+          "why": "Le conseiller attend. Un délai qui peut atteindre des heures est inutilisable."
+        },
+        {
+          "t": "Une détection de fraude qui doit rendre son avis en moins de deux secondes",
+          "ok": false,
+          "why": "La contrainte qui lie est la latence. Le batch n'offre aucune garantie de délai court."
+        }
+      ],
+      "takeaway": "Batch : requêtes indépendantes, sans boucle d'outils, que personne n'attend."
+    },
+    {
+      "id": "cout-06",
+      "obj": [
+        "A4.6",
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Tu reprends un service dont la facture est jugée trop haute. Tu constates : aucun prompt caching sur un préfixe de 20 000 tokens commun à toutes les requêtes, un modèle de milieu de gamme, aucun eval. La direction propose de passer au modèle le moins cher. Que fais-tu d'abord ?",
+      "options": [
+        {
+          "t": "Accepter le changement de modèle et surveiller les plaintes pendant deux semaines",
+          "ok": false,
+          "why": "Sans eval, les plaintes sont le premier signal de qualité, et il arrive tard. Le gaspillage évident reste en place."
+        },
+        {
+          "t": "Activer le cache sur le préfixe et mesurer, puis construire un eval avant tout compromis",
+          "ok": true,
+          "why": "Le cache ne change pas les réponses et vise un gaspillage démontré. Le changement de modèle attend de quoi juger la qualité."
+        },
+        {
+          "t": "Monter une cascade entre le modèle actuel et le moins cher pour limiter le risque",
+          "ok": false,
+          "why": "Une cascade demande une vérification fiable. Sans eval, on ne peut ni la régler ni savoir si elle perd."
+        },
+        {
+          "t": "Baisser l'effort au minimum, puisque c'est un simple paramètre réversible",
+          "ok": false,
+          "why": "C'est un compromis de qualité. Réversible ou non, rien ne permet ici d'en voir l'effet."
+        }
+      ],
+      "takeaway": "Leviers gratuits d'abord. Un compromis attend un eval."
+    },
+    {
+      "id": "cout-07",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Pour isoler les coûts, un architecte propose un workspace par client, soit 800 workspaces. Tous les clients partagent un préfixe de 25 000 tokens, et chacun envoie une requête toutes les 15 minutes environ. Quel effet sur le coût doit-il anticiper sur l'API Claude ?",
+      "options": [
+        {
+          "t": "Aucun, car le cache dépend du contenu du préfixe et pas de la clé d'API utilisée",
+          "ok": false,
+          "why": "Le contenu compte, mais l'entrée de cache reste limitée au workspace qui l'a écrite."
+        },
+        {
+          "t": "Une baisse, car chaque client profite d'une entrée de cache réservée à son usage",
+          "ok": false,
+          "why": "Une entrée réservée est relue moins souvent. À 15 minutes d'écart, elle expire avant la requête suivante avec la durée par défaut."
+        },
+        {
+          "t": "Une hausse limitée aux rapports, facturés pour chaque workspace consulté",
+          "ok": false,
+          "why": "Lire les rapports d'usage ne consomme pas de tokens."
+        },
+        {
+          "t": "Une forte hausse, car le préfixe partagé ne serait plus relu entre clients",
+          "ok": true,
+          "why": "Le cache est isolé par workspace. Un trafic commun, dense, gardait le préfixe chaud. Divisé par 800, il est réécrit presque à chaque fois."
+        }
+      ],
+      "takeaway": "Séparer les workspaces sépare aussi les caches. Attribue le coût dans tes traces quand l'isolation n'est pas exigée."
+    },
+    {
+      "id": "cout-08",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Une prévision de coût annonce 40 000 $ par mois. La facture réelle est de 71 000 $, à volume de tâches conforme. Quels oublis de modélisation peuvent expliquer l'écart ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "La prévision multiplie le volume par le coût de la tâche médiane",
+          "ok": true,
+          "why": "La distribution a une longue queue. La moyenne dépasse nettement la médiane, et c'est la moyenne qui fait la facture."
+        },
+        {
+          "t": "Le juge automatique qui note chaque réponse n'apparaît pas dans le modèle",
+          "ok": true,
+          "why": "Il relit l'entrée et la réponse à chaque tâche. C'est un appel complet de plus."
+        },
+        {
+          "t": "Les tokens ont été comptés avec le tokenizer d'une génération plus ancienne",
+          "ok": true,
+          "why": "À texte égal, les modèles récents peuvent compter environ 30 % de tokens de plus."
+        },
+        {
+          "t": "Le calcul oublie que les tokens lus depuis le cache occupent la fenêtre de contexte",
+          "ok": false,
+          "why": "C'est vrai, mais cela concerne l'espace. Leur prix est celui de la lecture de cache."
+        },
+        {
+          "t": "Le calcul compte le thinking au prix de la sortie au lieu du prix de l'entrée",
+          "ok": false,
+          "why": "Le thinking généré est bien facturé en sortie. Ce choix est juste."
+        }
+      ],
+      "takeaway": "Prévois avec la moyenne et la queue, tous les appels annexes, et le bon tokenizer."
+    },
+    {
+      "id": "cout-09",
+      "obj": [
+        "A4.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un test montre qu'un effort plus bas réduit le coût de 35 %, avec une réussite qui passe de 94 % à 88 %. Le cahier des charges fixe un plancher de 92 % et un vérificateur automatique fiable existe déjà. Quelle décision est la meilleure ?",
+      "options": [
+        {
+          "t": "Adopter l'effort bas partout, car 35 % d'économie compensent six points de réussite",
+          "ok": false,
+          "why": "Le plancher est une contrainte, pas une préférence. 88 % n'est pas acceptable."
+        },
+        {
+          "t": "Rester à l'effort actuel partout et chercher l'économie du côté du prix des modèles",
+          "ok": false,
+          "why": "On laisse de côté un signal d'échec fiable, qui permet de garder une bonne partie du gain."
+        },
+        {
+          "t": "Traiter à effort bas, puis rejouer à effort haut les seuls échecs que le vérificateur détecte",
+          "ok": true,
+          "why": "Le vérificateur repère les échecs. On garde l'économie sur la majorité et on récupère la réussite sur le reste, à confirmer sur l'eval."
+        },
+        {
+          "t": "Demander une révision du plancher à 88 % pour profiter de l'économie",
+          "ok": false,
+          "why": "On change l'exigence pour l'adapter au réglage, alors qu'une solution conforme existe. La question se poserait si aucun montage ne tenait 92 %."
+        }
+      ],
+      "takeaway": "Avec un vérificateur fiable, effort bas puis reprise des échecs garde le plancher et l'essentiel du gain."
+    },
+    {
+      "id": "cout-10",
+      "obj": [
+        "D6.1",
+        "A4.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "La facture mensuelle a doublé, sans hausse du nombre de tâches. L'organisation a douze fonctions sur la même clé d'API. Les rapports montrent le total par modèle, rien de plus. Quelle mesure permet de trouver la cause et d'éviter que cela se reproduise ?",
+      "options": [
+        {
+          "t": "Enregistrer `usage` par appel avec la fonction, le tenant et la version de prompt",
+          "ok": true,
+          "why": "On peut enfin attribuer la dépense, comparer avant et après un déploiement, et alerter sur le coût par tâche."
+        },
+        {
+          "t": "Répartir la facture entre les fonctions au prorata du nombre de requêtes",
+          "ok": false,
+          "why": "Une requête peut coûter cent fois plus qu'une autre. La fonction en dérive serait masquée."
+        },
+        {
+          "t": "Passer les douze fonctions au modèle inférieur jusqu'à retrouver l'ancien montant de facture",
+          "ok": false,
+          "why": "On dégrade onze fonctions qui n'ont peut-être rien fait, sans connaître la cause."
+        },
+        {
+          "t": "Fixer une limite de dépense sur l'organisation au montant de l'ancienne facture",
+          "ok": false,
+          "why": "La limite couperait tous les services en milieu de mois. Elle borne le dégât sans l'expliquer. Utile comme dernier filet, une fois la cause trouvée."
+        }
+      ],
+      "takeaway": "Sans attribution par fonction et par version, un doublement de facture reste inexplicable."
+    },
+    {
+      "id": "cout-11",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une banque traite des demandes par cinq formulaires web distincts. Sur les trois formulaires simples, un petit modèle atteint le plancher de qualité. Sur les deux autres, il échoue souvent, avec des réponses plausibles que ni une règle ni un juge ne repèrent bien. Tout passe aujourd'hui par le grand modèle. Quel montage réduit le coût sans passer sous le plancher ?",
+      "options": [
+        {
+          "t": "Une cascade : petit modèle d'abord, puis grand modèle quand le petit se dit peu sûr de lui",
+          "ok": false,
+          "why": "Le petit modèle se trompe de façon plausible : son avis sur lui-même ne signale pas l'erreur. Une cascade vaut ce que vaut sa vérification."
+        },
+        {
+          "t": "Un routeur en code : trois formulaires vers le petit modèle, deux vers le grand",
+          "ok": true,
+          "why": "Le formulaire est connu avant l'appel et prédit bien la difficulté. On économise sur trois flux, sans payer deux appels et sans dépendre d'une vérification peu fiable."
+        },
+        {
+          "t": "Un routeur par LLM qui estime la difficulté de chaque demande avant de choisir le modèle",
+          "ok": false,
+          "why": "On ajoute un appel, son coût et ses erreurs pour deviner ce que l'URL du formulaire dit déjà. Il se défend quand rien ne distingue les demandes à l'entrée."
+        },
+        {
+          "t": "Le petit modèle partout, avec un contrôle humain sur un échantillon de 5 % des réponses",
+          "ok": false,
+          "why": "L'échantillon mesure la baisse de qualité, il ne l'empêche pas : 95 % des erreurs des deux formulaires difficiles partent quand même."
+        }
+      ],
+      "takeaway": "Un signal connu avant l'appel : routeur. Un échec détectable après l'appel : cascade. Ni l'un ni l'autre : le grand modèle."
+    }
+  ]
+}

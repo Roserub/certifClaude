@@ -1,0 +1,416 @@
+{
+  "cards": [
+    {
+      "q": "Quelles trois propriétés rendent un travail bon candidat au fan-out ?",
+      "a": "Découpable (fichiers différents), vérifiable (un test dit « fini » sans humain), fusionnable (chaque unité entre seule dans `main`)."
+    },
+    {
+      "q": "Que faut-il faire avant de lancer des agents qui partagent une interface ?",
+      "a": "Figer le contrat (schéma, types, signatures) et le **fusionner**, pour que chaque agent parte de la même base."
+    },
+    {
+      "q": "Que n'isole pas un worktree git ?",
+      "a": "Les ports, la base de données, le réseau, les identifiants et `$HOME`. Il isole les fichiers de travail et la branche."
+    },
+    {
+      "q": "Le contrat vient d'être fusionné. Que faire avant de lancer la vague suivante ?",
+      "a": "Un `git fetch`. Par défaut (`baseRef: \"fresh\"`), les worktrees partent de la copie locale d'`origin/main`, qui peut dater d'avant la fusion. `\"head\"` part du `HEAD` local."
+    },
+    {
+      "q": "Qu'est-ce qu'un conflit sémantique, et qu'est-ce qui l'attrape ?",
+      "a": "Deux branches vertes séparément et rouges ensemble. Git ne le voit pas : il faut tester le résultat combiné, donc une file de merge."
+    },
+    {
+      "q": "Comment calculer le nombre d'agents utiles ?",
+      "a": "Débit de l'étape la plus lente (CI, revue, merge) divisé par le débit d'un agent."
+    },
+    {
+      "q": "Pourquoi les conflits explosent-ils quand on double la flotte ?",
+      "a": "Ils suivent le nombre de paires de PR, n(n-1)/2, donc à peu près le carré du nombre de PR ouvertes."
+    },
+    {
+      "q": "Sous-agents, agent team ou dynamic workflow : quel critère départage ?",
+      "a": "Qui tient le plan. Claude tour par tour, un agent chef avec une liste de tâches partagée, ou un script relançable."
+    },
+    {
+      "q": "Vingt unités échouent en même temps sur le même test. Que faire ?",
+      "a": "Échec corrélé : la base ou le contrat est cassé. Suspendre les départs, réparer la cause commune, puis relancer."
+    },
+    {
+      "q": "Quel mandat donner à un agent d'intégration ?",
+      "a": "Résoudre le conflit dans son propre worktree, sans changer le comportement ni le contrat, repasser par la CI, et rendre la main s'il faut choisir entre deux intentions."
+    },
+    {
+      "q": "L'orchestrateur s'arrête au milieu de la flotte. Où lire l'avancement ?",
+      "a": "Dans Git : les fiches donnent l'état voulu, les branches et les PR l'état observé. Un nom de branche dérivé de l'unité empêche de la lancer deux fois."
+    },
+    {
+      "q": "Une agent team isole-t-elle les fichiers de ses équipiers ?",
+      "a": "Non. Il faut répartir les fichiers entre eux. Les sous-agents et les sessions peuvent, eux, recevoir chacun un worktree."
+    }
+  ],
+  "questions": [
+    {
+      "id": "flotte-01",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Quinze agents migrent chacun un service, dans des worktrees séparés. Les tests de chaque branche passent, mais presque toutes les PR sont en conflit sur `package-lock.json` et sur `routes/index.ts`. Quelle correction traite la cause ?",
+      "options": [
+        {
+          "t": "Retirer ces deux fichiers du périmètre des agents et les produire dans une étape d'intégration unique",
+          "ok": true,
+          "why": "La cause est un fichier à plusieurs écrivains. Un propriétaire unique supprime le conflit au lieu de le résoudre quinze fois."
+        },
+        {
+          "t": "Demander à chaque agent de rebaser sur `main` toutes les dix minutes et de résoudre lui-même les conflits qui apparaissent",
+          "ok": false,
+          "why": "Chaque merge périme les autres branches. La flotte dépense ses tokens à rebaser, et le conflit revient à la PR suivante."
+        },
+        {
+          "t": "Remplacer les worktrees par des clones complets du dépôt, pour que les agents soient mieux isolés les uns des autres",
+          "ok": false,
+          "why": "L'isolation pendant le travail fonctionne déjà. Des clones aideraient si les agents se gênaient dans `.git`, mais ici le conflit naît au merge."
+        },
+        {
+          "t": "Fusionner toutes les branches en une fois à la fin, avec un agent chargé de la résolution",
+          "ok": false,
+          "why": "On reporte les mêmes conflits, tous en même temps, sur des branches plus anciennes."
+        }
+      ],
+      "takeaway": "Un fichier chaud se retire aux agents : un seul écrivain, au moment de l'intégration."
+    },
+    {
+      "id": "flotte-02",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un orchestrateur doit livrer une API de facturation, son client web et son client mobile. Il lance trois agents en même temps, chacun dans son dossier. Les trois branches sont vertes, mais rien ne fonctionne une fois assemblé : noms de champs et codes d'erreur diffèrent. Que fallait-il faire ?",
+      "options": [
+        {
+          "t": "Donner aux trois agents le même worktree pour qu'ils voient le code des autres en temps réel",
+          "ok": false,
+          "why": "Ils liraient des brouillons et s'écraseraient. La divergence vient d'un contrat absent, pas d'un manque de visibilité."
+        },
+        {
+          "t": "Utiliser un modèle plus capable, qui aurait déduit la même convention dans les trois branches",
+          "ok": false,
+          "why": "Trois contextes séparés peuvent faire trois choix raisonnables et différents. Aucun modèle ne lit la décision d'un autre agent."
+        },
+        {
+          "t": "Fusionner d'abord le schéma d'API, puis lancer les trois agents à partir de cette base",
+          "ok": true,
+          "why": "Le schéma est la dépendance commune. Une fois fusionné, chaque agent code et teste contre la même source."
+        },
+        {
+          "t": "Confier les trois branches à un agent d'intégration chargé d'aligner les noms et les codes",
+          "ok": false,
+          "why": "C'est une réparation après coup : on paie trois fois un travail à refaire en partie. Un agent d'intégration sert aux conflits imprévus, pas à inventer le contrat."
+        }
+      ],
+      "takeaway": "Des fichiers disjoints ne suffisent pas : le contrat partagé se fige et se fusionne avant le fan-out."
+    },
+    {
+      "id": "flotte-03",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une flotte de 16 agents ouvre 20 PR par heure. La CI peut en traiter 30, les relecteurs 9, la file de merge 14. Le délai moyen entre « CI verte » et « fusionné » atteint deux jours et les conflits augmentent. La direction veut livrer plus vite. Quelle action change le débit ?",
+      "options": [
+        {
+          "t": "Passer à 24 agents pour compenser les PR abandonnées à cause des conflits",
+          "ok": false,
+          "why": "Le stock devant la revue grandit plus vite, et les PR qui attendent entrent davantage en conflit."
+        },
+        {
+          "t": "Doubler le nombre de runners de CI et mettre en cache les dépendances du build",
+          "ok": false,
+          "why": "La CI traite déjà 30 PR par heure pour 20 qui arrivent. On accélère une étape qui a de la marge."
+        },
+        {
+          "t": "Agrandir les lots de la file de merge pour absorber les pics de fin de journée",
+          "ok": false,
+          "why": "La file passe 14 PR par heure et n'en reçoit que 9. Des lots plus grands aideraient si c'était elle qui limitait."
+        },
+        {
+          "t": "Réduire les départs à ce que la revue absorbe et router la revue par risque",
+          "ok": true,
+          "why": "La revue limite à 9 PR par heure. On réduit l'en-cours, puis on augmente sa capacité utile en réservant les humains aux changements risqués."
+        }
+      ],
+      "takeaway": "Le débit de la flotte est celui de l'étape la plus lente. Agir ailleurs ne change rien."
+    },
+    {
+      "id": "flotte-04",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "La PR 1 renomme une fonction utilitaire. La PR 2, ouverte en parallèle, ajoute un appel à l'ancien nom dans un autre fichier. Les deux PR sont approuvées et vertes. Dix minutes après leur fusion, `main` ne compile plus. Quel mécanisme aurait empêché cela ?",
+      "options": [
+        {
+          "t": "Une file de merge qui teste chaque PR sur l'état de `main` augmenté des PR qui la précèdent",
+          "ok": true,
+          "why": "Le conflit est sémantique : il n'existe que sur le résultat combiné. La file teste précisément cet état avant de fusionner."
+        },
+        {
+          "t": "Une seconde approbation humaine obligatoire sur chacune des deux PR avant leur fusion",
+          "ok": false,
+          "why": "Chaque PR est correcte seule. Un relecteur de plus sur la même PR ne voit pas l'autre. Il aiderait si le défaut était visible dans un des deux diffs."
+        },
+        {
+          "t": "La détection de conflits de git, à condition de rebaser chaque branche avant sa revue",
+          "ok": false,
+          "why": "Les lignes modifiées sont dans des fichiers différents : git n'a aucun conflit textuel à signaler."
+        },
+        {
+          "t": "Un worktree par agent, pour que chacun travaille sur une copie complète et à jour du dépôt",
+          "ok": false,
+          "why": "La copie de chacun était bonne au départ. Le défaut apparaît à l'assemblage, après leur travail."
+        }
+      ],
+      "takeaway": "Vert séparément ne veut pas dire vert ensemble : teste l'état qui sera réellement fusionné."
+    },
+    {
+      "id": "flotte-05",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Tu surveilles une flotte de 30 agents avec des traces OpenTelemetry étiquetées par unité. Quels signaux désignent un travail en double plutôt qu'une simple lenteur ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Deux unités différentes écrivent les mêmes fichiers à quelques minutes d'écart",
+          "ok": true,
+          "why": "Les périmètres se recouvrent : deux agents ont reçu ou pris la même portion de travail."
+        },
+        {
+          "t": "Deux branches ouvertes contiennent des diffs presque identiques sous des titres différents",
+          "ok": true,
+          "why": "Le même problème a été résolu deux fois. C'est la preuve directe du doublon."
+        },
+        {
+          "t": "La latence de tous les agents augmente au même moment avec des réponses 429",
+          "ok": false,
+          "why": "C'est un plafond de débit partagé. Les agents font bien des tâches distinctes."
+        },
+        {
+          "t": "Un agent répète la même commande de test avec les mêmes arguments",
+          "ok": false,
+          "why": "C'est une boucle à l'intérieur d'une seule unité. Le remède est un critère de fin atteignable, pas un nouveau découpage."
+        },
+        {
+          "t": "Plusieurs unités restent silencieuses depuis une demande d'autorisation",
+          "ok": false,
+          "why": "Ces agents sont bloqués sur une réponse humaine. Il faut accorder les droits d'avance."
+        }
+      ],
+      "takeaway": "Une panne de flotte se lit en comparant les unités entre elles, pas en regardant un agent seul."
+    },
+    {
+      "id": "flotte-06",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "À 14 h 05, 17 agents sur 22 échouent sur le même test d'authentification, alors que leurs périmètres n'y touchent pas. Certains commencent à modifier ce test, d'autres relancent la CI. Quelle est la bonne première action de l'orchestrateur ?",
+      "options": [
+        {
+          "t": "Relancer les 17 unités avec un budget de tours plus élevé pour leur laisser le temps de réussir",
+          "ok": false,
+          "why": "Aucun de ces agents ne peut corriger la cause depuis son périmètre. Plus de tours aideraient une unité lente, pas une base cassée."
+        },
+        {
+          "t": "Suspendre les départs et réparer la base commune avant de relancer les unités touchées",
+          "ok": true,
+          "why": "Un même échec au même moment sur des périmètres disjoints désigne une cause partagée : `main` ou le contrat."
+        },
+        {
+          "t": "Autoriser les agents à marquer ce test comme instable pour ne pas bloquer la livraison",
+          "ok": false,
+          "why": "On désactive un signal qui vient de trouver un vrai défaut, sur le chemin d'authentification."
+        },
+        {
+          "t": "Confier la correction du test à l'agent dont le périmètre est le plus proche, sans arrêter les autres",
+          "ok": false,
+          "why": "La cause serait peut-être corrigée, mais les 16 autres continuent à contourner la panne et à modifier le test pendant ce temps."
+        }
+      ],
+      "takeaway": "Échec identique et simultané sur des unités indépendantes : cause commune, donc on arrête la flotte et on répare la base."
+    },
+    {
+      "id": "flotte-07",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe doit appliquer la même transformation à 180 composants indépendants, chacun avec ses tests. L'opération sera relancée le mois prochain sur un autre dépôt. Quel mécanisme de Claude Code convient le mieux ?",
+      "options": [
+        {
+          "t": "Une agent team, pour que les agents se transmettent leurs découvertes par messages au fil de la migration",
+          "ok": false,
+          "why": "Les unités sont indépendantes. L'échange entre équipiers sert à confronter des hypothèses, et coûte ici des tokens sans rien apporter."
+        },
+        {
+          "t": "Un dynamic workflow qui lance un agent isolé par composant puis vérifie chaque résultat",
+          "ok": true,
+          "why": "Le plan est répétitif et connu d'avance. Un script le porte, garde les résultats hors du contexte et se relance."
+        },
+        {
+          "t": "Une seule longue session, avec compaction du contexte entre les composants",
+          "ok": false,
+          "why": "Le travail devient séquentiel et le contexte se dégrade, alors que rien ne lie les composants entre eux."
+        },
+        {
+          "t": "Des sous-agents lancés à la main par vagues de cinq depuis la conversation principale",
+          "ok": false,
+          "why": "Cela convient à quelques tâches. À 180 unités, les rapports remplissent le contexte principal, et rien ne permet de rejouer l'opération le mois prochain."
+        }
+      ],
+      "takeaway": "Beaucoup d'unités identiques et indépendantes : le plan va dans un script, pas dans une conversation."
+    },
+    {
+      "id": "flotte-08",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Tu commites localement les types partagés, sans les pousser, puis tu lances huit agents, chacun dans son worktree. Chaque agent recrée sa propre version de ces types. Dans les worktrees, `git log -1` affiche le dernier commit d'`origin/main`. Quelle correction tient aussi pour les vagues suivantes ?",
+      "options": [
+        {
+          "t": "Copier la définition des types dans la fiche de chaque agent, avec l'ordre de ne pas la modifier",
+          "ok": false,
+          "why": "Chaque agent écrira quand même son propre fichier de types. Huit copies dans huit branches se retrouvent en conflit au merge."
+        },
+        {
+          "t": "Copier le fichier de types dans chaque worktree au démarrage, comme on le fait pour le `.env`",
+          "ok": false,
+          "why": "Cette copie convient aux fichiers ignorés par git. Ici chaque branche committerait le même nouveau fichier, avec autant de versions que d'agents."
+        },
+        {
+          "t": "Fusionner les types dans `main`, rafraîchir la référence distante, puis lancer la vague",
+          "ok": true,
+          "why": "Tous les worktrees partent alors d'un commit qui contient le contrat, et la vague suivante partira de la même base."
+        },
+        {
+          "t": "Faire travailler les huit agents dans la copie principale, où le commit local est déjà présent",
+          "ok": false,
+          "why": "Ils verraient les types, mais s'écraseraient mutuellement. On perd l'isolation pour corriger une base."
+        }
+      ],
+      "takeaway": "Avant une vague, vérifie de quel commit partent les worktrees : le contrat doit y être."
+    },
+    {
+      "id": "flotte-09",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "La fiche de chaque agent dit « ne modifie que `services/<nom>/**` ». Sur 40 unités, 6 ont quand même modifié `libs/contracts`, dont 2 par une commande `sed` dans le shell. Quel contrôle donne une garantie ?",
+      "options": [
+        {
+          "t": "Répéter la règle en tête et en fin de fiche, avec un exemple de ce qui est interdit",
+          "ok": false,
+          "why": "Le taux baissera peut-être, mais une consigne reste une demande au modèle."
+        },
+        {
+          "t": "Un hook `PreToolUse` limité aux outils `Edit` et `Write`, qui refuse les chemins hors périmètre",
+          "ok": false,
+          "why": "Utile pour un retour immédiat, mais une écriture par le shell passe à côté. Deux cas sur six viennent de là."
+        },
+        {
+          "t": "Un second agent qui relit chaque diff et signale les fichiers inattendus à l'équipe",
+          "ok": false,
+          "why": "On paie un modèle pour une comparaison de listes, avec un risque d'oubli, et un signalement ne bloque rien. Un agent relecteur sert à juger la logique."
+        },
+        {
+          "t": "Un check de CI requis qui compare les fichiers du diff au périmètre lu sur la branche de base",
+          "ok": true,
+          "why": "Il voit le résultat final, quel que soit l'outil utilisé, et l'agent ne peut pas modifier la règle dans sa propre PR."
+        }
+      ],
+      "takeaway": "Contrôle le périmètre sur le diff final, avec une règle que la PR ne peut pas changer."
+    },
+    {
+      "id": "flotte-10",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Une flotte annonce « 140 PR ouvertes et 60 000 lignes en une semaine ». Tu dois dire si elle apporte vraiment quelque chose. Quelles mesures demandes-tu ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Le coût en tokens par PR fusionnée, unités abandonnées comprises",
+          "ok": true,
+          "why": "Il rapporte la dépense totale au travail livré, donc il voit les unités jetées."
+        },
+        {
+          "t": "Le délai entre « CI verte » et « fusionné »",
+          "ok": true,
+          "why": "Il montre si la production dépasse ce que la revue et le merge absorbent."
+        },
+        {
+          "t": "La part des changements annulés ou corrigés dans les deux semaines",
+          "ok": true,
+          "why": "Elle vérifie que la vitesse n'a pas été payée en défauts."
+        },
+        {
+          "t": "Le nombre moyen d'agents actifs en même temps, rapporté au plafond autorisé",
+          "ok": false,
+          "why": "C'est une mesure d'activité. Une flotte qui boucle affiche un excellent score."
+        },
+        {
+          "t": "Le nombre de lignes produites par agent et par heure",
+          "ok": false,
+          "why": "Le code dupliqué ou jeté fait monter ce chiffre. Une migration réussie peut même en supprimer."
+        }
+      ],
+      "takeaway": "Mesure ce qui est fusionné et qui tient, pas ce qui est produit."
+    },
+    {
+      "id": "flotte-11",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une flotte migre 60 dépôts de configuration. Après 23 unités fusionnées, le poste qui exécute l'orchestrateur redémarre. Au retour, la liste d'avancement, tenue en mémoire, a disparu. L'équipe veut pouvoir relancer à tout moment, sans refaire ni oublier d'unité. Quelle conception choisir ?",
+      "options": [
+        {
+          "t": "Écrire la liste d'avancement dans un fichier local après chaque unité et la relire au démarrage",
+          "ok": false,
+          "why": "Mieux que la mémoire, mais ce fichier peut mentir : un arrêt entre le merge et l'écriture relance une unité déjà faite, et il disparaît avec le poste."
+        },
+        {
+          "t": "Déduire l'avancement des branches et des PR, avec un nom de branche dérivé de l'unité",
+          "ok": true,
+          "why": "Git contient déjà la vérité. L'orchestrateur compare l'état voulu et l'état observé, et le nom de branche empêche deux agents de prendre la même unité."
+        },
+        {
+          "t": "Relancer les 60 unités : les agents constateront eux-mêmes que le travail est déjà fait",
+          "ok": false,
+          "why": "On repaie 23 unités, et le constat dépend du jugement de chaque agent. Certains rouvriront une PR."
+        },
+        {
+          "t": "Faire tourner l'orchestrateur sur un serveur redondant, qui ne redémarre pas en cours de flotte",
+          "ok": false,
+          "why": "On réduit une cause d'arrêt. Une erreur du script ou un quota épuisé laisserait le même trou."
+        }
+      ],
+      "takeaway": "Une flotte rejouable lit son état dans Git, comme un contrôleur GitOps, et ne garde rien d'essentiel en mémoire."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[
+  {"re": "\\bjetons?\\b", "use": "token(s)"},
+  {"re": "\\blimites? de débit\\b", "use": "rate limit(s)"},
+  {"re": "\\blistes? blanches?\\b", "use": "allowlist"},
+  {"re": "\\blistes? noires?\\b", "use": "denylist"},
+  {"re": "\\bbacs? à sable\\b", "use": "sandbox (la sandbox)"},
+  {"re": "\\brepli\\b", "use": "fallback (nom) ou basculer (verbe)"},
+  {"re": "\\bévals?\\b", "use": "eval(s) sans accent pour le test, évaluation pour l'activité"},
+  {"re": "\\bdashboards?\\b", "use": "tableau de bord"},
+  {"re": "\\bcorrecteurs?\\b", "use": "grader"},
+  {"re": "\\bretours? arrière\\b", "use": "rollback"},
+  {"re": "\\bpoints? de rupture\\b", "use": "breakpoint"},
+  {"re": "\\bharnais\\b", "use": "harness"},
+  {"re": "\\bprompts? système\\b", "use": "system prompt"},
+  {"re": "\\brubriques? d'évaluation\\b", "use": "rubric"},
+  {"re": "\\bre-?ranking\\b(?<!reranking)", "use": "reranking"},
+  {"re": "\\bcanari\\b", "use": "canary"},
+  {"re": "\\bmode fantôme\\b", "use": "shadow mode"}
+]

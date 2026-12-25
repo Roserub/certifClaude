@@ -1,0 +1,127 @@
+{
+  "cards": [
+    {"q": "Quelles sont les trois sources possibles d'une garantie ?", "a": "La construction (code, droits, schéma), la mesure (un taux observé sur le comportement du modèle) et un tiers (API, cloud, CRM)."},
+    {"q": "Quand a-t-on le droit d'écrire « jamais » dans un SLA ?", "a": "Quand un contrôle hors du modèle l'impose à chaque fois, par exemple un service qui refuse un montant au-dessus du plafond."},
+    {"q": "Quels sont les six éléments d'un SLO sur la qualité ?", "a": "Indicateur, population, seuil, fenêtre, méthode de mesure et conséquence."},
+    {"q": "Comment calcule-t-on la disponibilité de composants tous nécessaires à une requête ?", "a": "On multiplie leurs disponibilités. Quatre composants à 99,9 % donnent environ 99,6 %."},
+    {"q": "Pourquoi un fournisseur de secours rapporte-t-il moins que le calcul naïf ?", "a": "La bascule échoue parfois, le quota de secours peut être trop petit, et les deux chemins partagent la passerelle et le code."},
+    {"q": "« La même réponse à chaque fois » : quelles quatre lectures faut-il distinguer ?", "a": "Même forme (schéma), même décision (règle en code), même texte (réponse stockée), même sens (taux d'accord mesuré)."},
+    {"q": "Zéro erreur sur 300 cas testés : quel taux d'erreur réel reste plausible ?", "a": "Jusqu'à environ 1 %, par la règle de trois : 3 divisé par le nombre de cas."},
+    {"q": "Quelle est la différence entre SLI, SLO et SLA ?", "a": "Le SLI est la mesure, le SLO l'objectif interne, le SLA l'engagement contractuel avec une conséquence. Le SLO est plus strict que le SLA."},
+    {"q": "Quelles sont les deux réparations honnêtes d'une promesse intenable ?", "a": "Clarifier l'exigence, ou changer l'architecture. Si aucune ne marche, on retire l'engagement et on l'écrit."},
+    {"q": "Pourquoi un taux de réponses HTTP 200 ne suffit-il pas comme SLI ?", "a": "Une réponse 200 peut être un refus, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir l'événement réussi."}
+  ],
+  "questions": [
+    {
+      "id": "sla-01", "obj": ["A6.1"], "type": "single", "level": 2,
+      "stem": "Un projet de SLA pour un assistant de support contient quatre clauses. L'agent appelle Claude, puis un outil de remboursement dont le serveur refuse tout montant supérieur à 100 euros. Un humain relit les réponses qui parlent de contentieux. Le premier token s'affiche en 1,1 seconde au 95e centile sur le pilote. Quelle clause l'architecture ne peut-elle pas tenir ?",
+      "options": [
+        {"t": "Aucun remboursement automatique ne dépassera 100 euros, quelle que soit la demande du client", "ok": false, "why": "Le serveur de l'outil refuse les montants supérieurs. C'est une garantie par construction, indépendante du modèle."},
+        {"t": "Toute information donnée au client par l'assistant sera exacte, sans exception ni réserve", "ok": true, "why": "Seules les réponses de contentieux sont relues. Pour le reste, l'exactitude dépend d'une sortie probabiliste : il faut un taux mesuré, pas un absolu."},
+        {"t": "Les réponses qui portent sur un contentieux seront relues par un humain avant envoi", "ok": false, "why": "La relecture fait partie du flux décrit. Si l'envoi est bloqué sans approbation, la clause tient."},
+        {"t": "Le premier token s'affichera en moins de 2 secondes pour 95 % des demandes, à la charge du pilote", "ok": false, "why": "Le pilote mesure 1,1 seconde au même centile et à la même charge. La clause a de la marge."}
+      ],
+      "takeaway": "Teste chaque clause contre l'architecture : la plus ambitieuse en apparence peut être tenue par du code."
+    },
+    {
+      "id": "sla-02", "obj": ["A6.1"], "type": "single", "level": 2,
+      "stem": "Un client demande 99,9 % de disponibilité mensuelle. Chaque demande traverse une passerelle à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %, sans fallback. L'équipe commerciale veut signer tel quel. Quel est le meilleur conseil ?",
+      "options": [
+        {"t": "Signer, car deux des trois composants atteignent déjà 99,9 % et tirent la moyenne vers le haut", "ok": false, "why": "En série, les disponibilités se multiplient. La moyenne n'a pas de sens ici, et le produit tombe sous le plus faible des trois."},
+        {"t": "Ajouter un fallback et définir le service rendu, ou baisser le taux promis", "ok": true, "why": "Le produit donne environ 99,35 %. Il faut soit sortir des dépendances du chemin critique avec un mode dégradé, soit promettre ce que la chaîne permet."},
+        {"t": "Multiplier les tentatives automatiques sur l'API du modèle", "ok": false, "why": "Le retry absorbe les erreurs brèves. Pendant une panne longue il ne fait rien, et il ajoute de la charge."},
+        {"t": "Signer à 99,9 % et exclure du calcul toute panne d'un fournisseur, sans le signaler au client", "ok": false, "why": "Une exclusion peut se négocier, mais elle doit être visible. Cachée, elle laisse croire à un service que l'utilisateur n'aura pas."}
+      ],
+      "takeaway": "On ne promet pas plus que le produit des dépendances, sauf si l'architecture retire ces dépendances du chemin critique."
+    },
+    {
+      "id": "sla-03", "obj": ["A6.1"], "type": "single", "level": 2,
+      "stem": "Une banque écrit : « Deux clients avec le même dossier reçoivent la même décision d'éligibilité. » Aujourd'hui, Claude lit le dossier et rend la décision. Les tests montrent 97 % d'accord entre deux passages. L'exigence vient du service conformité. Que proposes-tu ?",
+      "options": [
+        {"t": "Réécrire la clause en « même décision dans au moins 97 % des cas » et garder le flux actuel", "ok": false, "why": "L'exigence est ferme : elle porte sur l'égalité de traitement. Un écart de 3 % entre dossiers identiques reste une non-conformité."},
+        {"t": "Laisser Claude extraire les faits et confier la décision à un moteur de règles", "ok": true, "why": "La décision devient déterministe à faits égaux. Il reste à mesurer la qualité d'extraction, qui est vérifiable champ par champ."},
+        {"t": "Régler `temperature` à 0 pour obtenir toujours la même sortie", "ok": false, "why": "Ce réglage n'a jamais garanti des sorties identiques, et les modèles récents refusent le paramètre."},
+        {"t": "Activer le prompt caching pour que le second client reçoive la réponse calculée pour le premier", "ok": false, "why": "Le prompt caching évite de relire le prompt. Il ne stocke pas la réponse et ne fige pas la décision."}
+      ],
+      "takeaway": "Une décision qui doit être identique se calcule dans du code. Le modèle prépare les faits."
+    },
+    {
+      "id": "sla-04", "obj": ["A6.1"], "type": "single", "level": 3,
+      "stem": "Un hôpital européen impose par contrat que l'inférence ait lieu dans l'Union européenne. L'architecture proposée appelle l'API Claude avec `inference_geo: \"global\"`. Vérification faite, ce paramètre n'offre aucune valeur européenne. L'architecte propose quatre corrections. Laquelle répond à l'exigence ?",
+      "options": [
+        {"t": "Passer `inference_geo` à `\"us\"` pour que la région d'inférence soit fixée et vérifiable dans `usage`", "ok": false, "why": "La région devient connue, mais elle est aux États-Unis. L'exigence demande l'Union européenne."},
+        {"t": "Interdire dans le system prompt de sortir les données de l'Union", "ok": false, "why": "Le modèle ne choisit pas l'endroit où il s'exécute. Une consigne n'a aucun effet sur le routage."},
+        {"t": "Déployer sur une plateforme cloud qui sert le modèle depuis une région européenne", "ok": true, "why": "La région d'inférence s'y choisit par le endpoint ou le profil d'inférence. On vérifie ensuite que le modèle et les fonctions prévues y sont offerts."},
+        {"t": "Chiffrer les données avec une clé gérée par l'hôpital avant de les stocker chez le fournisseur", "ok": false, "why": "Ce serait une réponse à une exigence sur le stockage. L'inférence se fait toujours sur du texte en clair, dans la mauvaise région."}
+      ],
+      "takeaway": "La résidence se règle par la surface et la région. Sépare toujours inférence et stockage."
+    },
+    {
+      "id": "sla-05", "obj": ["A6.1"], "type": "single", "level": 2,
+      "stem": "Quelle clause est vérifiable et tenable pour un assistant qui répond à partir d'une base documentaire ?",
+      "options": [
+        {"t": "L'assistant n'invente jamais d'information, car il ne répond qu'à partir de la base documentaire du client", "ok": false, "why": "L'ancrage réduit les inventions sans les supprimer. « Jamais » porte ici sur le comportement du modèle."},
+        {"t": "L'assistant offre un niveau de qualité équivalent à celui d'un conseiller expérimenté du client", "ok": false, "why": "Sans indicateur, sans taux de référence et sans méthode, personne ne pourra dire si la clause est respectée."},
+        {"t": "Au moins 95 % des réponses sont jugées correctes chaque mois, sur 1 000 échanges tirés au hasard, selon la grille annexée", "ok": true, "why": "L'indicateur, le seuil, la fenêtre, l'échantillon et la méthode sont écrits. Les deux parties peuvent refaire la mesure."},
+        {"t": "L'assistant répond correctement à 95 % des questions", "ok": false, "why": "Le taux est là, mais il manque la population, la fenêtre et la méthode. Chaque partie mesurera autre chose."}
+      ],
+      "takeaway": "Un taux seul ne suffit pas : il faut aussi la population, la fenêtre et la méthode de mesure."
+    },
+    {
+      "id": "sla-06", "obj": ["A6.1"], "type": "multi", "level": 2,
+      "stem": "Tu relis des notes de discovery et tu cherches les engagements que l'architecture ne peut pas garantir. L'agent appelle Claude sur la plateforme cloud imposée par le client et n'a accès qu'à des outils en lecture. La documentation du jour indique que cette plateforme n'offre ni la Files API ni l'exécution de code côté serveur. Lesquels faut-il corriger ? Choisis trois réponses.",
+      "options": [
+        {"t": "« Le modèle restera strictement le même pendant les cinq ans du contrat »", "ok": true, "why": "Les modèles sont retirés à une date donnée. Il faut une clause de migration avec réévaluation et préavis."},
+        {"t": "« L'agent ne modifiera aucune donnée du CRM »", "ok": false, "why": "Ses outils sont en lecture seule. La garantie vient des droits accordés, pas du modèle."},
+        {"t": "« Les traitements s'appuieront sur la Files API et l'exécution de code côté serveur d'Anthropic »", "ok": true, "why": "Ces fonctions ne sont pas offertes sur la surface imposée. Il faut changer de surface ou réaliser la fonction autrement."},
+        {"t": "« Un message d'attente s'affiche si aucune réponse n'est prête après 10 secondes »", "ok": false, "why": "Un timeout dans le code tient cette promesse, que le modèle réponde ou non."},
+        {"t": "« Les réponses de l'agent seront certifiées sans erreur avant publication automatique »", "ok": true, "why": "« Certifiées sans erreur » est un 100 % déguisé, et la publication automatique supprime le contrôle qui aurait pu le soutenir."}
+      ],
+      "takeaway": "Cherche les absolus déguisés, les fonctions absentes de la surface et les engagements plus longs que la vie d'un modèle."
+    },
+    {
+      "id": "sla-07", "obj": ["A6.1"], "type": "single", "level": 3,
+      "stem": "Une équipe a testé son extracteur sur 100 factures et obtenu 98 réponses correctes. Le client veut un engagement contractuel « au moins 98 % ». Que recommandes-tu avant de signer ?",
+      "options": [
+        {"t": "Accepter 98 %, le résultat mesuré sur des factures réelles", "ok": false, "why": "Sur 100 cas, le vrai taux peut être de plusieurs points plus bas. L'équipe aurait de fortes chances de manquer le seuil certains mois."},
+        {"t": "Refuser tout chiffre, car le comportement d'un modèle ne se prête pas à un engagement contractuel", "ok": false, "why": "Un taux mesuré avec une méthode écrite est un engagement valable. Refuser prive le client d'une protection légitime."},
+        {"t": "Élargir l'échantillon et s'engager sous la borne basse de l'intervalle", "ok": true, "why": "Un échantillon plus grand resserre l'intervalle. S'engager sous sa borne basse laisse une marge face à la variation normale."},
+        {"t": "Relancer le même test de 100 factures plusieurs fois et retenir le meilleur des résultats obtenus", "ok": false, "why": "Choisir le meilleur essai gonfle le chiffre. Répéter les mêmes 100 factures n'ajoute pas non plus de diversité."}
+      ],
+      "takeaway": "On ne promet pas la moyenne observée : on promet un seuil que l'incertitude statistique permet de tenir."
+    },
+    {
+      "id": "sla-08", "obj": ["A6.1"], "type": "single", "level": 2,
+      "stem": "Un client exige « une réponse en moins de 2 secondes ». Les réponses font environ 600 tokens et arrivent complètes en 7 secondes. Le premier token sort en 0,9 seconde. En discovery, le client explique que ses utilisateurs quittent la page quand rien ne s'affiche. Que fais-tu ?",
+      "options": [
+        {"t": "Réduire `max_tokens` à 100 pour finir la génération en 2 secondes", "ok": false, "why": "`max_tokens` coupe la sortie sans la résumer. Les utilisateurs recevraient des réponses tronquées."},
+        {"t": "Activer le streaming et engager le premier token sous 2 secondes au 95e centile", "ok": true, "why": "Le besoin réel est de voir quelque chose vite. Le premier token sort déjà en 0,9 seconde, donc la clause clarifiée répond au besoin."},
+        {"t": "Garder la clause et ajouter « réponds en moins de 2 secondes » aux consignes de l'assistant", "ok": false, "why": "Le modèle ne contrôle pas sa vitesse de génération. La consigne n'a pas d'effet sur le délai."},
+        {"t": "Mettre le prompt en cache pour ramener le temps total de 7 secondes sous la limite de 2 secondes", "ok": false, "why": "Le cache aiderait si l'attente du premier token était en cause. Elle est de 0,9 seconde : l'essentiel des 7 secondes vient de la génération."}
+      ],
+      "takeaway": "Demande quel délai compte pour l'utilisateur : premier token ou réponse complète. La clause suit."
+    },
+    {
+      "id": "sla-09", "obj": ["A6.1"], "type": "single", "level": 3,
+      "stem": "Un SLA promet 99,5 % de « requêtes réussies », définies comme les appels qui renvoient un HTTP 200. Le tableau de bord affiche 99,8 %. Pourtant, 4 % des utilisateurs reçoivent un texte coupé ou un refus. Quelle correction traite la cause ?",
+      "options": [
+        {"t": "Relever le seuil contractuel à 99,9 % pour alerter plus tôt", "ok": false, "why": "L'indicateur ne voit pas ces échecs. Un seuil plus haut sur la même mesure ne les verra pas davantage."},
+        {"t": "Redéfinir le succès : `stop_reason` attendu, schéma valide et délai respecté", "ok": true, "why": "Un refus et une sortie coupée arrivent avec un code 200. L'indicateur doit porter sur une réponse utilisable."},
+        {"t": "Ajouter une enquête de satisfaction mensuelle auprès des utilisateurs et l'annexer au contrat de service", "ok": false, "why": "L'enquête aide à comprendre, mais elle arrive tard et ne corrige pas un SLI qui compte des échecs comme des succès."},
+        {"t": "Basculer vers un second fournisseur dès que le taux de HTTP 200 passe sous le seuil contractuel", "ok": false, "why": "La bascule traiterait des pannes du fournisseur. Ici le taux de 200 est bon, elle ne se déclencherait jamais. Le problème est ce que l'on compte."}
+      ],
+      "takeaway": "Définis l'événement réussi avant de fixer le seuil. Un code 200 ne dit pas que la réponse est utilisable."
+    },
+    {
+      "id": "sla-10", "obj": ["A6.1"], "type": "single", "level": 1,
+      "stem": "Un prospect écrit : « L'IA ne se trompera pas, comme nos conseillers. » Quelle question de discovery fait le plus avancer la rédaction du SLA ?",
+      "options": [
+        {"t": "« Quel modèle Claude et quel niveau d'effort préférez-vous ? »", "ok": false, "why": "C'est une décision d'architecture, qui vient après le besoin. La réponse ne donne aucun seuil."},
+        {"t": "« Quel est le taux d'erreur mesuré de vos conseillers, et que coûte une erreur ? »", "ok": true, "why": "La question fait passer d'un absolu à une baseline et à un coût. On peut alors fixer un seuil et choisir les contrôles."},
+        {"t": "« Acceptez-vous que nous ajoutions une clause qui exclut toute responsabilité sur les réponses ? »", "ok": false, "why": "On déplace le risque sans comprendre le besoin ni améliorer l'engagement."},
+        {"t": "« Pouvez-vous nous envoyer l'ensemble de votre documentation interne pour l'ajouter au contexte ? »", "ok": false, "why": "Les documents seront utiles pour l'ancrage. Ils ne disent pas quel niveau d'erreur est acceptable."}
+      ],
+      "takeaway": "Compare au processus actuel mesuré, jamais à une perfection supposée."
+    }
+  ]
+}

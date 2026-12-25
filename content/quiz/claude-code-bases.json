@@ -1,0 +1,488 @@
+{
+  "cards": [
+    {
+      "q": "Dans quel ordre Claude Code évalue-t-il les règles de permission ?",
+      "a": "`deny`, puis `ask`, puis `allow`. La première correspondance gagne, sans tenir compte de la précision du motif."
+    },
+    {
+      "q": "Quel est l'ordre de priorité des settings ?",
+      "a": "Managed, ligne de commande, projet local (`settings.local.json`), projet partagé (`settings.json`), utilisateur."
+    },
+    {
+      "q": "Que devient une clé de type liste définie à plusieurs niveaux ?",
+      "a": "Les listes fusionnent. Un `deny` posé à n'importe quel niveau ne peut donc être levé par aucun autre."
+    },
+    {
+      "q": "Que fait le mode `dontAsk` d'un appel qui aurait provoqué une demande ?",
+      "a": "Il le refuse. Passent seulement les lectures du dossier, les commandes en lecture seule et ce que `allow` pré-approuve."
+    },
+    {
+      "q": "Quelles règles tiennent encore en `bypassPermissions` ?",
+      "a": "`deny` bloque, `ask` demande, les hooks `PreToolUse` bloquent. Les règles `allow` n'ont plus d'effet."
+    },
+    {
+      "q": "Un hook `PreToolUse` sort avec le code 1. Que se passe-t-il ?",
+      "a": "L'erreur est signalée et l'appel continue. Seul le code 2 bloque, ou un JSON `deny`, ou l'option `onFailure: \"block\"`."
+    },
+    {
+      "q": "Un hook renvoie `allow` et une règle `deny` correspond. Résultat ?",
+      "a": "L'appel est bloqué. Un hook peut ajouter une restriction, jamais en lever une."
+    },
+    {
+      "q": "Quelle est la différence entre `--tools` et `--allowedTools` ?",
+      "a": "`--tools` choisit les outils disponibles. `--allowedTools` choisit ceux qui passent sans demander, sans retirer les autres."
+    },
+    {
+      "q": "Que se passe-t-il pour les hooks et les règles `allow` d'un dépôt jamais approuvé, lancé avec `claude -p` ?",
+      "a": "Les hooks s'exécutent et les serveurs de `.mcp.json` se connectent. Les règles `allow` du dépôt sont ignorées."
+    },
+    {
+      "q": "Pourquoi `deny: Bash(curl *)` n'est-il pas une frontière réseau ?",
+      "a": "La règle lit la commande écrite. `sh -c 'curl …'`, un script Python ou `npm run fetch` lui échappent. La sandbox agit au niveau du système, y compris sur les processus enfants."
+    },
+    {
+      "q": "Quel effet a `deny: [\"WebFetch\"]` par rapport à `deny: [\"Bash(rm *)\"]` ?",
+      "a": "Le premier retire l'outil du contexte de Claude. Le second laisse Bash visible et refuse les appels qui correspondent."
+    },
+    {
+      "q": "Cite les six permission modes et ce que chacun laisse passer sans demander.",
+      "a": "`default` : lectures. `acceptEdits` : plus les éditions du dossier. `plan` : lectures, éditions bloquées. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : tout, sauf `deny` et `ask`."
+    },
+    {
+      "q": "Que se passe-t-il quand tu approuves un plan ?",
+      "a": "La session quitte `plan` et change de mode : `auto` ou `acceptEdits` si tu laisses faire, `default` si tu veux valider chaque édition."
+    },
+    {
+      "q": "Que peut faire un sous-agent défini sans champ `tools` ?",
+      "a": "Il hérite des outils du parent, `Bash` et `Edit` compris. Pour un relecteur, déclare `Read, Grep, Glob`."
+    }
+  ],
+  "questions": [
+    {
+      "id": "ccb-01",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe veut que Claude Code puisse lancer `aws s3 ls`, mais aucune autre commande AWS. Elle écrit `deny: [\"Bash(aws *)\"]` et `allow: [\"Bash(aws s3 ls)\"]`. Que se passe-t-il quand Claude lance `aws s3 ls` ?",
+      "options": [
+        {
+          "t": "La commande passe, parce que la règle `allow` est plus précise que la règle `deny`",
+          "ok": false,
+          "why": "La précision n'intervient pas. C'est le comportement de certains systèmes de routage, pas celui des permissions de Claude Code."
+        },
+        {
+          "t": "La commande est bloquée, car les règles `deny` sont évaluées avant les règles `allow`",
+          "ok": true,
+          "why": "L'ordre est deny, ask, allow. Une règle `allow` ne peut pas creuser une exception dans un `deny`."
+        },
+        {
+          "t": "Claude Code demande une confirmation, car les deux règles se contredisent",
+          "ok": false,
+          "why": "Une contradiction ne crée pas de demande. Seule une règle `ask` ou le mode en vigueur en provoque une."
+        },
+        {
+          "t": "Le résultat dépend du fichier de settings dans lequel chaque règle est écrite",
+          "ok": false,
+          "why": "Les listes de tous les niveaux fusionnent avant l'évaluation. Un `deny` bloque d'où qu'il vienne."
+        }
+      ],
+      "takeaway": "deny, ask, allow : l'ordre décide, pas la précision du motif."
+    },
+    {
+      "id": "ccb-02",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un hook `PreToolUse` doit empêcher toute commande visant le cluster de production. Le script détecte bien le cas, écrit un message sur stderr et se termine par `exit 1`. Les commandes partent quand même. Quelle correction traite la cause ?",
+      "options": [
+        {
+          "t": "Déplacer le même script vers l'événement `PostToolUse` pour qu'il voie le résultat réel",
+          "ok": false,
+          "why": "`PostToolUse` se déclenche après l'exécution. La commande aurait déjà touché la production."
+        },
+        {
+          "t": "Ajouter dans `CLAUDE.md` l'interdiction de viser la production",
+          "ok": false,
+          "why": "La consigne influence le modèle sans rien garantir, et le défaut du hook reste entier."
+        },
+        {
+          "t": "Terminer le script par `exit 2` quand le cas est détecté",
+          "ok": true,
+          "why": "Le code 2 est le seul code de sortie qui bloque l'appel. Les autres codes non nuls signalent une erreur et laissent continuer."
+        },
+        {
+          "t": "Augmenter le `timeout` du hook pour lui laisser le temps de finir",
+          "ok": false,
+          "why": "Le script se termine bien et détecte le cas. C'est son code de sortie qui ne bloque pas."
+        }
+      ],
+      "takeaway": "Dans un hook, seul le code 2 bloque. Un code 1 est une erreur non bloquante."
+    },
+    {
+      "id": "ccb-03",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un job de CI lance `claude -p` pour relire du code. Seuls `Read`, `Grep`, `git diff` et un linter interne sont prévus. Tout appel qui demanderait une approbation doit être refusé sur-le-champ, et la liste doit rester lisible dans le dépôt du pipeline. Quel réglage convient ?",
+      "options": [
+        {
+          "t": "`acceptEdits`, avec une règle `allow` pour `git diff` et une pour le linter",
+          "ok": false,
+          "why": "Ce mode approuve d'office les éditions du dossier, ce qui dépasse le besoin d'une relecture. Il conviendrait à un job qui corrige."
+        },
+        {
+          "t": "`plan`, parce qu'il bloque les outils d'édition pendant toute l'exploration",
+          "ok": false,
+          "why": "Il prépare un plan que quelqu'un approuve. Les commandes shell y passent par un classifieur ou une demande, pas par une liste fermée."
+        },
+        {
+          "t": "`bypassPermissions`, avec une règle `deny` pour chaque outil jugé dangereux",
+          "ok": false,
+          "why": "On obtient une denylist : tout ce qui a été oublié passe. Le besoin est une allowlist."
+        },
+        {
+          "t": "`dontAsk`, avec `git diff` et le linter dans la liste `allow`",
+          "ok": true,
+          "why": "Les lectures passent d'elles-mêmes, la liste ajoute les deux commandes, et tout ce qui demanderait est refusé."
+        }
+      ],
+      "takeaway": "`dontAsk` et une liste `allow` courte : l'allowlist fermée pour l'exécution sans surveillance."
+    },
+    {
+      "id": "ccb-04",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un workflow lance `claude -p` sur le code de pull requests externes, dans un dossier jamais approuvé. L'équipe se croit protégée, car les règles `allow` d'un dépôt ne s'appliquent pas sans confiance. Quel risque reste ouvert ?",
+      "options": [
+        {
+          "t": "Les hooks du dépôt s'exécutent quand même sur le runner",
+          "ok": true,
+          "why": "Sans interface, le dialogue de confiance n'apparaît jamais. Les hooks et le bloc `env` du projet sont pris en compte, seules les règles `allow` sont écartées."
+        },
+        {
+          "t": "Les règles `deny` du dépôt sont ignorées tant que le dossier n'est pas approuvé",
+          "ok": false,
+          "why": "Les règles `deny` et `ask` s'appliquent toujours, puisqu'elles ne font que restreindre."
+        },
+        {
+          "t": "Le dialogue de confiance bloque le job jusqu'à l'expiration du runner",
+          "ok": false,
+          "why": "`claude -p` n'affiche pas ce dialogue. Le job ne se bloque pas, il continue."
+        },
+        {
+          "t": "Les règles `allow` du dépôt remplacent celles des settings utilisateur du runner",
+          "ok": false,
+          "why": "Elles ne sont pas appliquées du tout ici. Et entre niveaux, les listes fusionnent au lieu de se remplacer."
+        }
+      ],
+      "takeaway": "Sur du code non fiable en CI, ne charge pas les settings du projet (`--setting-sources user`) et isole le runner."
+    },
+    {
+      "id": "ccb-05",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Une entreprise veut que Claude Code ne lise jamais les fichiers `.env` avec ses outils, et que ses commandes shell ne joignent aucun domaine inconnu, même depuis un script. Quelles mesures s'appliquent hors du modèle et couvrent chacune un des deux besoins ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Une règle `deny` sur la lecture de `.env` dans les managed settings",
+          "ok": true,
+          "why": "Le harness bloque l'outil de lecture, et aucun autre niveau de settings ne peut rouvrir l'accès."
+        },
+        {
+          "t": "Une section « Sécurité » en tête du `CLAUDE.md` managed",
+          "ok": false,
+          "why": "Même déployé par l'organisation, ce fichier reste une consigne lue par le modèle."
+        },
+        {
+          "t": "La sandbox rendue obligatoire, avec une liste courte de domaines autorisés",
+          "ok": true,
+          "why": "Elle agit sur la commande et ses processus enfants, donc aussi sur un script. Obligatoire, sinon une dépendance absente la désactive avec un simple avertissement."
+        },
+        {
+          "t": "Une règle `deny` sur `Bash(curl *)` et `Bash(wget *)` dans les managed settings",
+          "ok": false,
+          "why": "La règle lit la commande écrite. Un `sh -c`, un script Python ou une tâche `npm` ouvrent la connexion sans que son texte corresponde."
+        },
+        {
+          "t": "Une Skill qui décrit la politique réseau de l'entreprise",
+          "ok": false,
+          "why": "Une Skill est chargée à la demande et oriente le modèle. Elle n'interdit rien."
+        }
+      ],
+      "takeaway": "Règles pour les outils, sandbox pour ce que fait vraiment le shell. Un texte adressé au modèle n'est pas un contrôle."
+    },
+    {
+      "id": "ccb-06",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un développeur ajoute `\"defaultMode\": \"bypassPermissions\"` au `.claude/settings.json` versionné de l'équipe. Ses collègues récupèrent le fichier. Que constatent-ils ?",
+      "options": [
+        {
+          "t": "Leurs sessions démarrent en `bypassPermissions` après un message d'avertissement",
+          "ok": false,
+          "why": "Un dépôt pourrait alors lever les protections de quiconque le clone. Claude Code l'empêche."
+        },
+        {
+          "t": "Rien ne change, car un dépôt ne peut pas imposer cette valeur",
+          "ok": true,
+          "why": "`auto` et `bypassPermissions` sont ignorés dans les settings de projet et locaux. Il faut les settings utilisateur, managed ou l'option de lancement. `plan` ou `acceptEdits`, eux, auraient été pris en compte."
+        },
+        {
+          "t": "Le mode s'applique, sauf chez ceux qui ont un `settings.local.json`",
+          "ok": false,
+          "why": "Le fichier local l'emporterait pour une valeur ordinaire, mais ici la valeur du projet n'est même pas prise en compte."
+        },
+        {
+          "t": "Le mode s'applique une fois le dossier approuvé",
+          "ok": false,
+          "why": "La confiance débloque les règles `allow` du projet, pas ce changement de mode."
+        }
+      ],
+      "takeaway": "Un dépôt ne peut pas t'imposer un mode plus permissif."
+    },
+    {
+      "id": "ccb-07",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un hook `PreToolUse` approuve automatiquement les commandes `kubectl get`. Les managed settings contiennent `ask: [\"Bash(kubectl *)\"]`. Les développeurs se plaignent : la confirmation s'affiche toujours. Quelle explication est juste ?",
+      "options": [
+        {
+          "t": "Le hook s'exécute après l'affichage de la demande, donc sa réponse arrive trop tard",
+          "ok": false,
+          "why": "`PreToolUse` s'exécute avant la demande. L'ordre temporel n'est pas en cause."
+        },
+        {
+          "t": "Un hook défini par un développeur est toujours désactivé par les managed settings",
+          "ok": false,
+          "why": "Il faut une clé dédiée pour cela (`allowManagedHooksOnly`), et l'énoncé n'en parle pas."
+        },
+        {
+          "t": "Le hook doit renvoyer le code 2 pour que son approbation compte",
+          "ok": false,
+          "why": "Le code 2 bloque l'appel. Il ferait exactement l'inverse de l'effet recherché."
+        },
+        {
+          "t": "Une règle `ask` demande toujours, même si un hook a répondu `allow`",
+          "ok": true,
+          "why": "Les règles `deny` et `ask` sont évaluées quoi que réponde le hook. Il faut resserrer la règle `ask` aux verbes qui modifient."
+        }
+      ],
+      "takeaway": "Un hook ajoute des restrictions, il n'en lève pas."
+    },
+    {
+      "id": "ccb-08",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un `CLAUDE.md` de 900 lignes contient des conventions courtes et une procédure de release de 400 lignes, utilisée deux fois par mois. L'équipe trouve que Claude suit de moins en moins bien les conventions. Quel changement vise la cause ?",
+      "options": [
+        {
+          "t": "Déplacer la procédure de release dans une Skill, chargée seulement au besoin",
+          "ok": true,
+          "why": "Seule sa description reste en contexte. Le corps arrive quand la tâche le demande, et les conventions ne sont plus noyées."
+        },
+        {
+          "t": "Répéter les conventions les plus importantes à la fin du fichier en majuscules",
+          "ok": false,
+          "why": "On allonge encore un fichier trop long. Le bruit reste, et il est payé à chaque session."
+        },
+        {
+          "t": "Injecter le fichier par un hook `SessionStart`",
+          "ok": false,
+          "why": "Le même texte arriverait dans le contexte par un autre chemin. Le volume ne change pas."
+        },
+        {
+          "t": "Confier chaque convention à un sous-agent spécialisé",
+          "ok": false,
+          "why": "Un sous-agent isole une tâche volumineuse. Les conventions, elles, doivent s'appliquer dans la conversation principale."
+        }
+      ],
+      "takeaway": "Toujours utile : `CLAUDE.md`. Parfois utile et long : Skill."
+    },
+    {
+      "id": "ccb-09",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Pour un audit en lecture seule, un ingénieur lance `claude -p --permission-mode acceptEdits --allowedTools \"Read,Grep\"`. L'agent modifie pourtant trois fichiers. Quelle est la cause ?",
+      "options": [
+        {
+          "t": "`--allowedTools` a été ignoré, car cette option n'existe qu'en session interactive",
+          "ok": false,
+          "why": "L'option fonctionne aussi avec `claude -p`. Elle a juste un autre sens que celui supposé."
+        },
+        {
+          "t": "Un `CLAUDE.md` du projet a demandé des corrections et a priorité sur les options",
+          "ok": false,
+          "why": "Un `CLAUDE.md` ne donne aucun droit. Il a pu inspirer l'action, pas l'autoriser."
+        },
+        {
+          "t": "`--allowedTools` pré-approuve sans retirer les autres outils, et le mode accepte les éditions",
+          "ok": true,
+          "why": "`Edit` restait disponible et `acceptEdits` l'approuvait d'office. Il fallait limiter les outils avec `--tools` ou choisir `dontAsk`."
+        },
+        {
+          "t": "`Grep` peut écrire des fichiers quand il est lancé sans interface",
+          "ok": false,
+          "why": "`Grep` ne fait que chercher, quel que soit le mode de lancement."
+        }
+      ],
+      "takeaway": "`--allowedTools` veut dire « sans demander », pas « uniquement ceux-là »."
+    },
+    {
+      "id": "ccb-10",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Un agent de maintenance tourne la nuit sans personne pour répondre. Il doit ouvrir des pull requests, sans jamais pouvoir écrire sur `main`. Quelles mesures agissent sur la capacité elle-même ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Donner au runner un token sans droit d'écriture sur `main`",
+          "ok": true,
+          "why": "Même si l'agent contourne une règle de commande, le serveur Git refuse l'écriture."
+        },
+        {
+          "t": "Confier le `push` à une étape séparée du pipeline",
+          "ok": true,
+          "why": "L'agent n'a plus besoin de cette capacité. Une capacité absente n'a pas à être surveillée."
+        },
+        {
+          "t": "Demander à l'agent de confirmer la branche dans sa réponse finale",
+          "ok": false,
+          "why": "La vérification arrive après coup et repose sur la parole de l'agent."
+        },
+        {
+          "t": "Utiliser `dontAsk` avec une allowlist qui ne contient pas `git push`",
+          "ok": true,
+          "why": "Tout ce qui n'est pas listé est refusé sans attendre. Le job ne se bloque pas et n'élargit pas ses droits."
+        },
+        {
+          "t": "Passer en `bypassPermissions` et relire les journaux chaque matin",
+          "ok": false,
+          "why": "On donne la capacité puis on constate les dégâts. La lecture des journaux ne prévient rien."
+        }
+      ],
+      "takeaway": "Retirer le droit, retirer la capacité, fermer l'allowlist : trois couches qui ne dépendent pas du modèle."
+    },
+    {
+      "id": "ccb-11",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un architecte veut qu'un agent étudie un dépôt sensible et propose une migration. Il lance la session en mode `plan` et accepte les commandes shell proposées pendant l'étude. Aucun outil d'édition n'a servi, pourtant deux fichiers de configuration ont changé. Que s'est-il passé ?",
+      "options": [
+        {
+          "t": "Le mode `plan` a expiré après la première réponse et la session est repassée en `default`",
+          "ok": false,
+          "why": "Le mode ne change pas tout seul. Il change quand quelqu'un approuve le plan ou change de mode."
+        },
+        {
+          "t": "Une commande shell acceptée pendant l'étude a écrit dans ces fichiers",
+          "ok": true,
+          "why": "`plan` bloque les outils d'édition. Une commande shell approuvée par toi ou par le classifieur garde ses effets sur le disque."
+        },
+        {
+          "t": "Le plan a été approuvé d'office, car le dépôt contenait une règle `allow` sur `Edit`",
+          "ok": false,
+          "why": "Une règle `allow` n'approuve pas un plan. Et l'énoncé dit qu'aucun outil d'édition n'a servi."
+        },
+        {
+          "t": "Un sous-agent a hérité de `Edit` et a édité les fichiers dans un contexte séparé",
+          "ok": false,
+          "why": "Un sous-agent peut hériter des outils du parent, mais l'énoncé exclut les outils d'édition. Il reste le shell."
+        }
+      ],
+      "takeaway": "`plan` retient les éditions, pas les effets du shell. Pour une lecture seule stricte, retire `Bash` ou monte le dépôt en lecture seule."
+    },
+    {
+      "id": "ccb-12",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une session interactive tourne en `default`. Elle délègue une relecture à un sous-agent défini avec `description`, un prompt « ne modifie rien » et `permissionMode: acceptEdits`, repris d'un modèle trouvé en ligne. Le sous-agent corrige le code sans rien demander. Quel changement retire la capacité ?",
+      "options": [
+        {
+          "t": "Écrire dans son prompt que toute modification doit d'abord être confirmée",
+          "ok": false,
+          "why": "Le prompt l'interdisait déjà. Une consigne ne retire pas l'outil."
+        },
+        {
+          "t": "Mettre `permissionMode: plan` à la place",
+          "ok": false,
+          "why": "C'est mieux, mais ce champ ne tient pas toujours : sous un parent en `acceptEdits`, c'est le mode du parent qui s'applique."
+        },
+        {
+          "t": "Déclarer `tools: Read, Grep, Glob` dans la définition du sous-agent",
+          "ok": true,
+          "why": "Sans ce champ, il hérite des outils du parent. Avec lui, `Edit` et `Bash` n'existent plus, quel que soit le mode."
+        },
+        {
+          "t": "Limiter son nombre de tours, pour qu'il s'arrête plus tôt",
+          "ok": false,
+          "why": "Une édition peut arriver au premier tour. La limite borne la durée, pas les droits."
+        }
+      ],
+      "takeaway": "Un sous-agent se restreint par ses `tools`. Son mode et son prompt ne suffisent pas."
+    },
+    {
+      "id": "ccb-13",
+      "obj": [
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une migration de code prend deux heures sur le poste d'une développeuse, présente mais occupée ailleurs. Confirmer chaque commande n'est pas tenable. Le poste porte ses identifiants cloud. Un push sur `main` déclenche un déploiement. Quel réglage est le plus défendable ?",
+      "options": [
+        {
+          "t": "`auto`, avec une règle `deny` sur `git push` et une branche protégée côté serveur",
+          "ok": true,
+          "why": "Le classifieur absorbe les confirmations courantes. L'irréversible est retiré hors du modèle, à deux endroits."
+        },
+        {
+          "t": "`bypassPermissions`, avec une revue du diff complet à la fin de la migration",
+          "ok": false,
+          "why": "Le poste porte de vrais identifiants. Ce mode suppose un conteneur jetable, et le diff ne montre pas les effets externes."
+        },
+        {
+          "t": "`dontAsk`, avec une règle `allow: Bash(*)` pour ne bloquer aucune commande",
+          "ok": false,
+          "why": "Une allowlist qui contient tout n'en est plus une. `dontAsk` vaut par la brièveté de sa liste."
+        },
+        {
+          "t": "`auto` seul, puisque son classifieur bloque déjà les actions en production",
+          "ok": false,
+          "why": "C'est un jugement de modèle. Il peut laisser passer un push ordinaire sur `main`, qui déclenche ici un déploiement."
+        }
+      ],
+      "takeaway": "`auto` réduit les interruptions. L'irréversible se ferme ailleurs : règle, droit, protection de branche."
+    }
+  ]
+}

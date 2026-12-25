@@ -1,0 +1,379 @@
+{
+  "cards": [
+    {
+      "q": "Dans quel ordre l'API rend-elle le prompt ?",
+      "a": "`tools`, puis `system`, puis `messages`. Un breakpoint sur le dernier bloc `system` couvre donc aussi les outils."
+    },
+    {
+      "q": "Combien de breakpoints `cache_control` au maximum par requête ?",
+      "a": "Quatre."
+    },
+    {
+      "q": "Quels sont les coefficients d'écriture du cache ?",
+      "a": "1,25 fois le prix d'entrée pour 5 minutes, 2 fois pour 1 heure."
+    },
+    {
+      "q": "À partir de combien de requêtes le cache de 5 minutes est-il rentable ?",
+      "a": "Deux : 1,25 + 0,1 = 1,35 au lieu de 2."
+    },
+    {
+      "q": "Quand choisir la durée d'une heure ?",
+      "a": "Quand l'écart entre deux requêtes qui partagent le préfixe est compris entre 5 minutes et 1 heure. En dessous, chaque lecture garde déjà l'entrée de 5 minutes en vie."
+    },
+    {
+      "q": "Comment calculer la taille réelle du prompt à partir de `usage` ?",
+      "a": "`input_tokens` + `cache_creation_input_tokens` + `cache_read_input_tokens`."
+    },
+    {
+      "q": "Coût d'entrée et time to first token montent ensemble après un déploiement. Première piste ?",
+      "a": "Une régression de cache : un élément variable est apparu dans le préfixe."
+    },
+    {
+      "q": "Comment ajouter une consigne en pleine conversation sans perdre le cache ?",
+      "a": "Ajouter un message `role: \"system\"` à la fin de `messages` sur les modèles compatibles, sans toucher au `system` de tête."
+    },
+    {
+      "q": "Pourquoi le cache automatique est-il mauvais quand le prompt finit par une question unique ?",
+      "a": "Le breakpoint tombe après le contenu unique : chaque requête paie une écriture jamais relue. Il faut un breakpoint explicite à la fin de la partie partagée."
+    },
+    {
+      "q": "Comment reconnaître une boucle d'agent dont le cache est sain ?",
+      "a": "À chaque tour, `cache_read_input_tokens` couvre tout le passé et `cache_creation_input_tokens` vaut à peu près un tour."
+    },
+    {
+      "q": "Quel contenu va dans une Skill plutôt que dans le préfixe en cache ?",
+      "a": "Un contenu stable mais utile à peu de requêtes. Un contenu stable et utile à presque toutes va dans le préfixe."
+    }
+  ],
+  "questions": [
+    {
+      "id": "caching-01",
+      "obj": [
+        "A2.5"
+      ],
+      "type": "single",
+      "level": 1,
+      "stem": "Un service envoie les mêmes 12 000 tokens de consignes à chaque requête, suivis d'une question différente. Le prompt commence par `Date et heure : {maintenant}`. `cache_read_input_tokens` vaut toujours 0 malgré un `cache_control` à la fin des consignes. Que faire ?",
+      "options": [
+        {
+          "t": "Ajouter trois breakpoints supplémentaires répartis dans les consignes",
+          "ok": false,
+          "why": "Tous les breakpoints sont situés après l'horodatage. Chacun ferme un préfixe qui commence par une valeur différente à chaque appel."
+        },
+        {
+          "t": "Déplacer la date après les consignes, dans le message utilisateur",
+          "ok": true,
+          "why": "Le préfixe redevient identique d'un appel à l'autre, donc les 12 000 tokens peuvent être relus depuis le cache."
+        },
+        {
+          "t": "Passer la durée de vie du cache de 5 minutes à 1 heure",
+          "ok": false,
+          "why": "La durée n'est pas en cause : l'entrée n'est jamais retrouvée parce que son préfixe change. On paierait seulement l'écriture plus cher."
+        },
+        {
+          "t": "Réduire les consignes à 4 000 tokens pour alléger chaque écriture",
+          "ok": false,
+          "why": "On perd du contenu utile et la date reste en tête, donc toujours aucune lecture. Alléger les consignes a du sens quand une partie ne sert pas, ce que rien n'indique ici."
+        }
+      ],
+      "takeaway": "Avant de toucher aux breakpoints ou à la durée, vérifie que rien ne varie en tête de prompt."
+    },
+    {
+      "id": "caching-02",
+      "obj": [
+        "A4.6",
+        "D6.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Après un déploiement, le coût d'entrée d'un chatbot est multiplié par sept et le time to first token triple. Le nombre de tokens de sortie, la qualité et le modèle sont inchangés. Quelle mesure confirme le plus vite l'hypothèse principale ?",
+      "options": [
+        {
+          "t": "Le nombre de tokens de sortie par réponse sur les sept derniers jours",
+          "ok": false,
+          "why": "L'énoncé dit que la sortie est stable, et elle n'agit pas sur le coût d'entrée."
+        },
+        {
+          "t": "Le taux d'erreurs 429 et le nombre de tentatives par requête",
+          "ok": false,
+          "why": "Des nouvelles tentatives allongeraient la latence totale. Une requête refusée n'est pas facturée, donc elles n'expliquent pas un coût d'entrée multiplié par sept."
+        },
+        {
+          "t": "Le rapport entre `cache_read_input_tokens` et `cache_creation_input_tokens`",
+          "ok": true,
+          "why": "Coût d'entrée et premier token qui se dégradent ensemble désignent la lecture du prompt. Si les lectures tombent à zéro au profit d'écritures, c'est une régression de cache."
+        },
+        {
+          "t": "Le score de pertinence des documents renvoyés par le moteur de recherche",
+          "ok": false,
+          "why": "Un problème de retrieval abîmerait la qualité, qui n'a pas bougé."
+        }
+      ],
+      "takeaway": "Coût d'entrée et premier token qui montent ensemble, sortie stable : regarde le cache en premier."
+    },
+    {
+      "id": "caching-03",
+      "obj": [
+        "A2.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une application pose des questions indépendantes sur le même contrat de 60 000 tokens. Chaque requête contient le contrat, puis une question unique. L'équipe active le cache automatique au niveau de la requête et voit une écriture complète à chaque appel, sans aucune lecture. Quelle correction est la plus adaptée ?",
+      "options": [
+        {
+          "t": "Garder le cache automatique et envoyer deux fois chaque question",
+          "ok": false,
+          "why": "La deuxième requête lirait bien le cache, mais on double les appels sans rien partager entre questions différentes."
+        },
+        {
+          "t": "Mettre la question avant le contrat pour que le modèle la lise d'abord",
+          "ok": false,
+          "why": "La question unique se retrouverait en tête et rendrait tout le contrat impossible à relire depuis le cache."
+        },
+        {
+          "t": "Désactiver le cache, car les questions sont toutes différentes",
+          "ok": false,
+          "why": "Le contrat, lui, est identique : c'est la plus grosse partie du prompt et elle peut être partagée."
+        },
+        {
+          "t": "Poser un `cache_control` explicite à la fin du contrat, avant la question",
+          "ok": true,
+          "why": "Le préfixe mis en cache s'arrête à la partie partagée. Chaque question relit le contrat et ne paie plein tarif que ses propres tokens."
+        }
+      ],
+      "takeaway": "Quand la fin du prompt est unique, le breakpoint va à la fin de la partie partagée, pas à la fin du prompt."
+    },
+    {
+      "id": "caching-04",
+      "obj": [
+        "D6.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant interne reçoit une requête toutes les 20 minutes environ, avec un préfixe commun de 30 000 tokens. Avec le cache de 5 minutes, le taux de lecture est presque nul. Quelle option réduit le coût d'entrée ?",
+      "options": [
+        {
+          "t": "Utiliser la durée d'une heure sur le préfixe commun",
+          "ok": true,
+          "why": "L'écart de 20 minutes dépasse 5 minutes mais reste sous 1 heure. Chaque lecture prolonge l'entrée, donc l'écriture à 2 fois le prix est vite amortie."
+        },
+        {
+          "t": "Répartir le préfixe sur quatre breakpoints de 5 minutes",
+          "ok": false,
+          "why": "Les quatre entrées expirent toutes avant la requête suivante. On paie toujours des écritures sans lecture."
+        },
+        {
+          "t": "Répartir les requêtes sur plusieurs workspaces pour lisser la charge",
+          "ok": false,
+          "why": "Sur l'API Claude, le cache est isolé par workspace. Diviser le trafic espace encore plus les requêtes qui partagent une entrée."
+        },
+        {
+          "t": "Augmenter `max_tokens` pour garder la requête ouverte plus longtemps",
+          "ok": false,
+          "why": "`max_tokens` borne la sortie. Il ne prolonge pas la vie d'une entrée de cache."
+        }
+      ],
+      "takeaway": "La durée d'une heure sert quand l'écart entre requêtes se situe entre 5 minutes et 1 heure."
+    },
+    {
+      "id": "caching-05",
+      "obj": [
+        "A2.4",
+        "A2.5"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Tu audites le code qui construit un prompt et tu cherches ce qui invalide le cache sans prévenir. Quelles constructions sont en cause ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "La liste d'outils est construite à partir d'un `set` Python sans tri",
+          "ok": true,
+          "why": "L'ordre d'un `set` peut varier d'un processus à l'autre. Les outils sont rendus en premier, donc tout le cache est perdu."
+        },
+        {
+          "t": "Le nom de l'utilisateur est inséré dans la première phrase du system prompt",
+          "ok": true,
+          "why": "Chaque utilisateur a son propre préfixe et ne partage rien avec les autres."
+        },
+        {
+          "t": "Un identifiant de requête est ajouté en tête du premier message",
+          "ok": true,
+          "why": "Tout ce qui suit cet identifiant dans `messages` devient unique à chaque appel."
+        },
+        {
+          "t": "La question de l'utilisateur est placée après le dernier breakpoint",
+          "ok": false,
+          "why": "C'est le bon endroit pour du contenu variable : il ne touche pas au préfixe."
+        },
+        {
+          "t": "Les réponses de Claude sont ajoutées à la suite de l'historique",
+          "ok": false,
+          "why": "Ajouter à la fin conserve le préfixe existant. C'est le fonctionnement normal d'une conversation."
+        }
+      ],
+      "takeaway": "Cherche dans le préfixe tout ce qui varie : dates, identifiants, noms, ordre non déterministe."
+    },
+    {
+      "id": "caching-06",
+      "obj": [
+        "A2.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un agent de longue durée tourne depuis 60 tours sur un modèle récent. L'opérateur passe le projet en lecture seule. Le harness bloque déjà toute écriture. Il reste à prévenir l'agent, avec l'autorité de l'opérateur, pour qu'il cesse de tenter des modifications, sans repayer les 60 tours au prix fort. Quelle approche convient ?",
+      "options": [
+        {
+          "t": "Modifier le system prompt de tête et continuer la même conversation",
+          "ok": false,
+          "why": "Le `system` est rendu avant les messages : les 60 tours seraient tous retraités au prix fort. C'est le bon endroit pour les conversations à venir."
+        },
+        {
+          "t": "Retirer les outils d'écriture du tableau `tools` dès le tour suivant",
+          "ok": false,
+          "why": "Le tableau `tools` est rendu en tout premier : le modifier invalide le cache des 60 tours. Ce serait un bon choix au démarrage d'une nouvelle conversation."
+        },
+        {
+          "t": "Ajouter un message `role: \"system\"` à la suite de l'historique",
+          "ok": true,
+          "why": "Le préfixe reste intact et la règle garde l'autorité de l'opérateur. La garantie, elle, vient du blocage déjà posé dans le harness."
+        },
+        {
+          "t": "Résumer les 60 tours dans une nouvelle conversation avec la règle en tête",
+          "ok": false,
+          "why": "Cela fonctionne, mais jette le cache et une partie du détail, alors qu'un simple ajout suffit."
+        }
+      ],
+      "takeaway": "Une nouvelle consigne se pose à la fin de l'historique. On n'édite jamais ce qui est déjà en cache."
+    },
+    {
+      "id": "caching-07",
+      "obj": [
+        "A2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un tableau de bord affiche une moyenne de 900 `input_tokens` par requête. L'architecte en conclut que le contexte est petit et qu'il reste beaucoup de place. Qu'est-ce qui manque à ce raisonnement ?",
+      "options": [
+        {
+          "t": "`input_tokens` inclut déjà la sortie du tour précédent, donc le contexte est plus petit",
+          "ok": false,
+          "why": "La sortie est comptée à part, dans `output_tokens`. Renvoyée au tour suivant, elle redevient de l'entrée et agrandit le contexte."
+        },
+        {
+          "t": "`input_tokens` ne compte que le dernier tour, car l'API garde l'historique en mémoire",
+          "ok": false,
+          "why": "L'API est sans état : l'historique est renvoyé à chaque requête. S'il n'apparaît pas dans `input_tokens`, c'est qu'il a été lu ou écrit en cache, et d'autres compteurs le portent."
+        },
+        {
+          "t": "`input_tokens` ne compte que les messages, jamais les outils ni le system",
+          "ok": false,
+          "why": "Outils et system comptent bien dans l'entrée quand ils ne viennent pas du cache."
+        },
+        {
+          "t": "`input_tokens` ne compte que la partie qui n'a été ni lue ni écrite en cache",
+          "ok": true,
+          "why": "Il faut ajouter `cache_read_input_tokens` et `cache_creation_input_tokens`. Le contexte réel peut dépasser 100 000 tokens derrière un `input_tokens` de 900."
+        }
+      ],
+      "takeaway": "Taille du prompt = entrée non cachée + écritures + lectures."
+    },
+    {
+      "id": "caching-08",
+      "obj": [
+        "D6.1",
+        "A2.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Pour économiser, une équipe veut que son agent passe d'Opus à Haiku pour les tours faciles, puis revienne à Opus, dans la même conversation de 150 000 tokens. Quel est le principal problème de coût ?",
+      "options": [
+        {
+          "t": "Haiku doit recevoir l'historique dans un autre format, ce qui demande une conversion à chaque bascule",
+          "ok": false,
+          "why": "Le format des messages est le même. Le surcoût vient du cache, pas de la conversion."
+        },
+        {
+          "t": "Le cache est propre à chaque modèle, donc chaque bascule risque de relire l'historique au prix fort",
+          "ok": true,
+          "why": "Les 150 000 tokens doivent être écrits dans le cache de l'autre modèle, puis rattrapés au retour. Mieux vaut confier la sous-tâche facile à un sous-agent, qui part d'un contexte court."
+        },
+        {
+          "t": "Les tokens de sortie de Haiku sont facturés au tarif d'Opus dans une conversation mixte",
+          "ok": false,
+          "why": "Chaque requête est facturée au tarif du modèle qui l'a traitée."
+        },
+        {
+          "t": "Le changement de modèle oblige à renvoyer le system prompt, qui ne l'était plus",
+          "ok": false,
+          "why": "L'API est sans état : le system prompt est de toute façon renvoyé à chaque requête."
+        }
+      ],
+      "takeaway": "Un modèle, un cache. Pour utiliser un modèle moins cher, isole la sous-tâche dans un sous-agent."
+    },
+    {
+      "id": "caching-09",
+      "obj": [
+        "A2.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant interne sert 40 équipes. Son system prompt contient 3 000 tokens de règles communes, puis 60 procédures de 2 000 tokens, une par métier. Une demande n'utilise jamais plus d'une procédure, mais Claude confond parfois deux procédures proches. Le cache fonctionne bien. Quel emballage corrige le problème ?",
+      "options": [
+        {
+          "t": "Garder les 60 procédures dans le system prompt et poser un breakpoint après chaque groupe de quinze",
+          "ok": false,
+          "why": "Quatre breakpoints au plus, et tout reste dans le contexte. Le cache baisse le prix de ces tokens, il ne retire pas les procédures qui sèment la confusion."
+        },
+        {
+          "t": "Garder les règles communes dans le system prompt et faire de chaque procédure une Skill",
+          "ok": true,
+          "why": "Seuls les noms et descriptions restent présents. La procédure utile est chargée à la demande, à la fin du contexte, donc le préfixe commun reste en cache et les 59 autres ne gênent plus."
+        },
+        {
+          "t": "Construire le system prompt à la volée, avec la seule procédure du métier demandé en première position",
+          "ok": false,
+          "why": "Le contexte rétrécit, mais la partie variable passe devant : chaque métier a son préfixe et les règles communes ne sont plus partagées. Placée après les règles communes, l'idée devient défendable."
+        },
+        {
+          "t": "Résumer les 60 procédures en une seule de 5 000 tokens, commune à toutes les équipes",
+          "ok": false,
+          "why": "Le contexte est plus court, mais les étapes propres à chaque métier disparaissent, alors que chaque demande a besoin d'une procédure exacte."
+        }
+      ],
+      "takeaway": "Stable et utile à tous : préfixe en cache. Stable et utile à peu de requêtes : Skill chargée à la demande."
+    },
+    {
+      "id": "caching-10",
+      "obj": [
+        "D6.1",
+        "A2.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Chaque matin, un service compare un rapport de 80 000 tokens à 50 grilles d'analyse courtes, avec 50 requêtes lancées en même temps. Le rapport est en tête, identique partout, suivi d'un breakpoint. Pourtant `usage` montre 50 écritures de 80 000 tokens et aucune lecture. Les résultats sont attendus dans le quart d'heure. Quelle correction supprime presque toutes les écritures ?",
+      "options": [
+        {
+          "t": "Passer le breakpoint à la durée d'une heure pour couvrir les 50 requêtes",
+          "ok": false,
+          "why": "L'entrée n'a pas le temps d'expirer : les requêtes partent ensemble. On paierait seulement les 50 écritures plus cher. La durée d'une heure aide quand les requêtes sont espacées."
+        },
+        {
+          "t": "Ajouter un second breakpoint à la fin de chaque grille d'analyse",
+          "ok": false,
+          "why": "Les grilles sont toutes différentes. On ajoute des écritures jamais relues, sans changer le sort du rapport."
+        },
+        {
+          "t": "Lancer une requête, attendre son premier token, puis envoyer les 49 autres",
+          "ok": true,
+          "why": "Une entrée de cache devient lisible quand la première réponse commence à arriver. Les 49 suivantes lisent le rapport au lieu de le réécrire, pour quelques secondes d'attente."
+        },
+        {
+          "t": "Répartir les 50 requêtes entre cinq workspaces pour paralléliser les écritures",
+          "ok": false,
+          "why": "Sur l'API Claude, le cache est isolé par workspace. On garantirait au moins cinq écritures, et le départ simultané resterait le problème."
+        }
+      ],
+      "takeaway": "Des requêtes identiques parties ensemble écrivent toutes. Laisse la première ouvrir le cache."
+    }
+  ]
+}

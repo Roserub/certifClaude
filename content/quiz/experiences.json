@@ -1,0 +1,128 @@
+{
+  "cards": [
+    {"q": "Quel est l'intervalle de confiance d'un score de 80 % sur 100 cas ?", "a": "Environ ± 8 points : 1,96 × racine(0,8 × 0,2 / 100) = 7,8 points."},
+    {"q": "Pourquoi une comparaison appariée demande-t-elle moins de cas ?", "a": "A et B passent les mêmes cas. La difficulté de chaque cas s'annule dans la différence, et seuls les cas discordants portent l'information."},
+    {"q": "Quelle formule donne le nombre de cas appariés ?", "a": "n = 7,85 × Var(d) / δ², pour un risque de 5 % et une puissance de 80 %. δ est le plus petit écart qui changerait la décision."},
+    {"q": "Que devient le nombre de cas si on veut détecter un écart deux fois plus petit ?", "a": "Il est multiplié par quatre, car δ est au carré."},
+    {"q": "À budget égal, plus de cas ou plus d'essais par cas ?", "a": "Plus de cas. Les essais répétés réduisent seulement le bruit d'essai. On répète quand les cas sont rares, ou pour mesurer la constance d'un agent."},
+    {"q": "20 variantes comparées à 5 % : quel risque d'une fausse gagnante ?", "a": "1 − 0,95^20 = 64 %. On durcit le seuil et on confirme la gagnante sur un lot neuf."},
+    {"q": "Comment prouver qu'un modèle moins cher ne fait pas pire ?", "a": "Par une non-infériorité : fixer une marge avant (par exemple 2 points) et vérifier que tout l'intervalle de l'écart reste au-dessus de −2."},
+    {"q": "Shadow, canary, A/B : à quoi sert chacun ?", "a": "Shadow : observer la candidate sur de vraies entrées sans effet visible. Canary : limiter les dégâts d'un déploiement. A/B : mesurer l'effet sur un résultat métier."},
+    {"q": "Quelle unité tirer au sort dans un A/B sur un assistant conversationnel ?", "a": "L'utilisateur (ou la session), par hachage stable. Par requête, une conversation changerait de version en cours de route."},
+    {"q": "Qu'est-ce que l'interleaving ?", "a": "On mélange les résultats de deux classements dans une seule liste et on attribue chaque choix à sa source. C'est sensible, mais réservé aux listes."},
+    {"q": "Pourquoi garder un échantillon uniforme à côté de l'échantillon ciblé ?", "a": "Seul l'uniforme permet d'estimer un taux. Le ciblé (pouces baissés, refus) sert à trouver des problèmes."}
+  ],
+  "questions": [
+    {
+      "id": "exp-01", "obj": ["A4.4"], "type": "single", "level": 2,
+      "stem": "Un nouveau prompt obtient 86 % sur 50 cas, contre 82 % pour l'actuel, avec un essai par cas. Le chef de produit veut livrer aujourd'hui. Quelle réponse est la plus juste ?",
+      "options": [
+        {"t": "Livrer, car les deux prompts ont passé exactement les mêmes 50 cas et la comparaison est donc équitable", "ok": false, "why": "L'appariement rend la comparaison équitable, mais pas assez précise : 4 points représentent ici deux cas."},
+        {"t": "L'écart tient dans le bruit : il faut plus de cas, en nombre calculé, avant de trancher", "ok": true, "why": "Deux cas d'écart sur 50 peuvent s'inverser au prochain lancement. On calcule le nombre de cas à partir de l'écart qui compte."},
+        {"t": "Relancer le nouveau prompt trois fois sur les 50 cas et garder son meilleur score", "ok": false, "why": "Garder le meilleur score gonfle le résultat d'un seul des deux bras."},
+        {"t": "Refuser, car un gain inférieur à 5 points n'a jamais d'intérêt pour un produit en production", "ok": false, "why": "L'intérêt d'un écart dépend du métier. Ici, on ne sait même pas si l'écart existe."}
+      ],
+      "takeaway": "Un petit écart sur peu de cas n'est ni une victoire ni une défaite : c'est une mesure trop courte."
+    },
+    {
+      "id": "exp-02", "obj": ["A4.4"], "type": "single", "level": 3,
+      "stem": "Tu as un budget de 1 000 exécutions pour comparer deux configurations d'un agent. Tu disposes de 2 000 cas labellisés, et tu veux savoir laquelle réussit le plus souvent. Quel plan donne l'estimation la plus précise ?",
+      "options": [
+        {"t": "50 cas, 10 essais par cas et par configuration, afin de moyenner le hasard de chaque agent", "ok": false, "why": "Le bruit d'essai baisse, mais l'estimation repose sur 50 cas seulement. La variation entre cas domine."},
+        {"t": "1 000 cas différents, 500 pour chaque configuration, afin de couvrir le plus de situations", "ok": false, "why": "On perd l'appariement. La différence de difficulté entre les deux lots s'ajoute au bruit."},
+        {"t": "500 cas, un essai par cas et par configuration, avec exactement les mêmes cas des deux côtés", "ok": true, "why": "Le budget va aux cas distincts et l'appariement retire la difficulté des cas. C'est la variance la plus faible pour 1 000 exécutions."},
+        {"t": "100 cas, 5 essais par cas et par configuration, le compromis habituel entre variété et répétition", "ok": false, "why": "C'est mieux que 50 cas, mais ce compromis n'a d'intérêt que si les cas sont rares. Ici, il y en a 2 000."}
+      ],
+      "takeaway": "Quand les cas ne manquent pas, dépense le budget en cas appariés, pas en répétitions."
+    },
+    {
+      "id": "exp-03", "obj": ["A4.4"], "type": "single", "level": 2,
+      "stem": "Une équipe a essayé 25 variantes de prompt sur le même lot de 200 cas. La meilleure dépasse l'actuel de 6 points, avec un intervalle à 95 % qui exclut zéro. Quelle étape manque avant de publier ce gain ?",
+      "options": [
+        {"t": "Confirmer cette variante seule contre l'actuel, sur un lot de cas qui n'a jamais servi à choisir", "ok": true, "why": "Parmi 25 essais, une fausse gagnante est probable. Le lot neuf donne un chiffre que la sélection n'a pas gonflé."},
+        {"t": "Refaire le même calcul avec un intervalle à 99 %, sur les mêmes sorties et les mêmes cas", "ok": false, "why": "Durcir le seuil aide un peu, mais le chiffre publié resterait celui du meilleur tirage parmi 25."},
+        {"t": "Combiner les cinq meilleures variantes en un seul prompt, puis annoncer la somme de leurs gains", "ok": false, "why": "Les gains ne s'additionnent pas, et chacun contient déjà une part de chance."},
+        {"t": "Rien ne manque, puisque l'intervalle de confiance exclut zéro au niveau habituel de 95 %", "ok": false, "why": "Ce niveau vaut pour une seule comparaison prévue d'avance, pas pour la meilleure de 25."}
+      ],
+      "takeaway": "Le meilleur de N essais se confirme sur un lot neuf avant d'être annoncé."
+    },
+    {
+      "id": "exp-04", "obj": ["A4.4"], "type": "single", "level": 3,
+      "stem": "Pour réduire la facture, une équipe veut remplacer son modèle par un modèle moins cher. Sur 120 cas appariés, l'écart est de −1 point, avec un intervalle de −6 à +4. Le métier accepte une perte de 2 points au plus. Que conclure ?",
+      "options": [
+        {"t": "Les deux modèles se valent, car l'intervalle contient zéro et la différence n'est pas significative", "ok": false, "why": "L'intervalle contient aussi −6. Le test est trop court pour démontrer l'équivalence."},
+        {"t": "Le modèle moins cher est acceptable, car la perte observée de 1 point reste sous la limite de 2 points", "ok": false, "why": "On compare la marge à toute la plage plausible, pas au seul point central."},
+        {"t": "Le modèle moins cher est à rejeter, car il est moins bon sur les cas testés", "ok": false, "why": "Une perte de 1 point dans une plage de −6 à +4 ne prouve pas qu'il soit moins bon."},
+        {"t": "On ne peut pas encore conclure : une perte de 6 points reste plausible, il faut plus de cas", "ok": true, "why": "La non-infériorité exige que tout l'intervalle reste au-dessus de −2. Il faut le resserrer avec davantage de cas."}
+      ],
+      "takeaway": "Pour montrer « pas pire », c'est la borne basse de l'intervalle qui doit respecter la marge."
+    },
+    {
+      "id": "exp-05", "obj": ["D5.3"], "type": "single", "level": 2,
+      "stem": "Avant de remplacer le modèle d'un agent qui crée des commandes chez des fournisseurs, tu veux observer la candidate sur le vrai trafic pendant une semaine, sans aucun risque pour les clients. Quel montage convient ?",
+      "options": [
+        {"t": "Un A/B test à 50/50 par utilisateur, avec un rollback si le taux d'erreur dépasse un seuil", "ok": false, "why": "La moitié des clients serait exposée dès le premier jour. Ce n'est pas « sans risque »."},
+        {"t": "Un canary à 1 % du trafic, avec une surveillance renforcée des commandes créées", "ok": false, "why": "L'exposition est faible mais réelle : de vraies commandes seraient passées par une version non éprouvée."},
+        {"t": "Un shadow où la candidate reçoit une copie des requêtes, avec des outils d'écriture simulés", "ok": true, "why": "Les entrées sont réelles, l'utilisateur ne voit que la version actuelle, et aucun outil n'agit deux fois."},
+        {"t": "Un shadow où la candidate reçoit une copie des requêtes et appelle les mêmes outils que la production", "ok": false, "why": "Chaque commande serait passée deux fois. Le shadow n'est sans risque que si les effets sont coupés."}
+      ],
+      "takeaway": "Un shadow d'agent exige de simuler les outils qui agissent."
+    },
+    {
+      "id": "exp-06", "obj": ["D5.3"], "type": "single", "level": 2,
+      "stem": "Une équipe estime la qualité de son assistant à partir des pouces : 40 % des votes sont négatifs. La direction s'alarme. Seuls 1,5 % des utilisateurs votent. Quelle mesure donne un taux d'erreur fiable ?",
+      "options": [
+        {"t": "Rendre le vote obligatoire à la fin de chaque conversation, pour que tous les utilisateurs soient représentés", "ok": false, "why": "Un vote forcé produit des réponses au hasard et dégrade l'usage. L'échantillon change de biais sans disparaître."},
+        {"t": "Noter un échantillon de conversations tiré uniformément, avec un juge calibré et une relecture humaine", "ok": true, "why": "Le tirage uniforme représente tout le trafic. Les votes restent utiles pour trouver des cas à lire."},
+        {"t": "Relire toutes les conversations avec un vote négatif, et en déduire la part de vraies erreurs", "ok": false, "why": "Cette relecture explique les plaintes, mais ne dit rien des 98,5 % d'utilisateurs silencieux."},
+        {"t": "Diviser le taux de votes négatifs par deux, car les mécontents votent plus souvent que les autres", "ok": false, "why": "Le biais existe, mais sa taille est inconnue. Un facteur choisi à la main n'est pas une mesure."}
+      ],
+      "takeaway": "Les votes trouvent des problèmes. Seul un échantillon uniforme mesure un taux."
+    },
+    {
+      "id": "exp-07", "obj": ["D5.3", "A4.4"], "type": "multi", "level": 3,
+      "stem": "Un A/B test compare deux versions d'un assistant conversationnel. L'analyse montre un gain significatif au quatrième jour, alors que la durée prévue était de 14 jours. Quels éléments remettent en cause ce résultat ? Choisis trois réponses.",
+      "options": [
+        {"t": "L'équipe consulte le résultat chaque matin et voulait arrêter dès le premier jour significatif", "ok": true, "why": "Chaque coup d'œil est une nouvelle chance de fausse victoire. Avec dix coups d'œil, le risque monte vers 19 %."},
+        {"t": "La version est tirée au sort à chaque requête, donc une conversation peut mélanger les deux", "ok": true, "why": "L'effet de A se retrouve dans des conversations comptées pour B. L'unité de tirage doit être l'utilisateur ou la session."},
+        {"t": "La répartition visée était 50/50, et l'on observe 54/46 sur 80 000 conversations", "ok": true, "why": "Un tel déséquilibre ne vient pas du hasard à ce volume. Le tirage ou la collecte est cassé, donc les groupes ne sont pas comparables."},
+        {"t": "La métrique principale a été choisie et écrite avant l'ouverture du test", "ok": false, "why": "C'est la bonne pratique : elle empêche de choisir après coup la métrique qui a bougé."},
+        {"t": "Un garde-fou coupe automatiquement la candidate si la latence p95 dépasse un plafond", "ok": false, "why": "Un garde-fou protège les utilisateurs. Il ne fabrique pas de fausse victoire sur la métrique principale."}
+      ],
+      "takeaway": "Durée fixée, tirage par utilisateur et répartition contrôlée : sans ces trois points, un A/B ne prouve rien."
+    },
+    {
+      "id": "exp-08", "obj": ["D5.3"], "type": "single", "level": 2,
+      "stem": "Une équipe hésite entre deux moteurs de recherche documentaire. L'outil affiche une liste de dix passages, dans laquelle l'utilisateur choisit. Le trafic est modeste : 300 recherches par jour. Quelle méthode en ligne départage les moteurs le plus vite ?",
+      "options": [
+        {"t": "Un A/B test par utilisateur sur le taux de clic, avec 150 recherches par jour dans chaque bras", "ok": false, "why": "La méthode est valable, mais la différence entre groupes ajoute du bruit. À ce volume, voir un écart fin prendrait des semaines."},
+        {"t": "Un canary à 5 % sur le nouveau moteur, prolongé tant que le taux d'erreur reste stable", "ok": false, "why": "Quinze recherches par jour révèlent une panne, pas une préférence entre deux classements."},
+        {"t": "Un sondage hebdomadaire qui demande aux utilisateurs lequel des deux moteurs ils préfèrent", "ok": false, "why": "Les gens ne savent pas quel moteur a répondu, et les répondants ne représentent pas l'ensemble."},
+        {"t": "L'interleaving des deux listes, en attribuant chaque passage choisi au moteur qui l'a fourni", "ok": true, "why": "Chaque recherche compare les deux moteurs chez la même personne. Il faut donc nettement moins de trafic."}
+      ],
+      "takeaway": "Deux classements et peu de trafic : on mélange les listes et on attribue les choix."
+    },
+    {
+      "id": "exp-09", "obj": ["D5.3"], "type": "single", "level": 3,
+      "stem": "Un assistant rédige des réponses que des conseillers relisent avant envoi. Tu cherches une métrique en ligne qui reflète la qualité des brouillons, sans demander de travail supplémentaire. Laquelle retenir ?",
+      "options": [
+        {"t": "Le nombre de brouillons générés par conseiller et par jour, qui traduit l'adoption de l'outil", "ok": false, "why": "L'usage peut être imposé, ou monter parce que les conseillers régénèrent de mauvais brouillons."},
+        {"t": "La part du brouillon conservée dans la réponse que le conseiller envoie, suivie par type de demande", "ok": true, "why": "Chaque modification est un jugement d'expert, recueilli sans effort. Le suivi par type de demande évite de mélanger des tâches différentes."},
+        {"t": "La longueur moyenne des brouillons, car un texte complet demande moins d'ajouts au conseiller", "ok": false, "why": "La longueur n'indique pas la qualité. Un brouillon long peut demander beaucoup de coupes."},
+        {"t": "Une note de 1 à 5 saisie par le conseiller avant chaque envoi, pour obtenir un signal explicite", "ok": false, "why": "C'est un travail de plus à chaque envoi. Les notes deviennent vite rares ou automatiques."}
+      ],
+      "takeaway": "Un bon signal implicite est une décision que l'expert prend déjà dans son travail."
+    },
+    {
+      "id": "exp-10", "obj": ["A4.4"], "type": "single", "level": 2,
+      "stem": "Pour gagner du temps, une équipe lance un test où la candidate a un nouveau prompt, un effort plus élevé et un outil supplémentaire. Elle gagne 9 points, un écart solide, mais coûte 60 % de plus. La direction demande ce qui justifie ce coût. Quel est le défaut du plan ?",
+      "options": [
+        {"t": "Le nombre de cas était trop faible pour mesurer à la fois la qualité et le coût des deux configurations", "ok": false, "why": "L'énoncé dit que l'écart est solide. Le problème porte sur sa cause, pas sur sa précision."},
+        {"t": "Le coût aurait dû être la métrique principale, et la qualité un simple garde-fou", "ok": false, "why": "Le choix est possible, mais il n'explique toujours pas quelle modification apporte le gain."},
+        {"t": "Trois changements dans un seul bras : on ne peut attribuer à aucun d'eux ni le gain ni le coût", "ok": true, "why": "Le gain peut venir du prompt seul et le coût de l'effort seul. Un bras par modification aurait permis de garder l'une sans l'autre."},
+        {"t": "Le test aurait dû se faire en ligne, car la qualité mesurée hors ligne ne prédit pas le coût réel", "ok": false, "why": "Le coût par tâche se mesure très bien hors ligne. Le trafic réel n'aiderait pas à séparer les trois changements."}
+      ],
+      "takeaway": "Une différence par bras : sinon, tu sais que ça marche, mais pas pourquoi."
+    }
+  ]
+}

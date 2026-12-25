@@ -1,0 +1,420 @@
+---
+id: telemetrie
+title: Télémétrie et instrumentation
+summary: Rendre chaque décision d'un agent reconstituable après coup, sans copier les données des utilisateurs dans ton observabilité.
+minutes: 35
+objectives: [D3.1, A3.4]
+sources:
+  - title: OpenTelemetry tracing for the Claude API (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/opentelemetry
+  - title: Cache diagnostics (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics
+  - title: Thinking (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/thinking
+  - title: Observability with OpenTelemetry (Agent SDK)
+    url: https://code.claude.com/docs/en/agent-sdk/observability
+  - title: Monitoring (Claude Code)
+    url: https://code.claude.com/docs/en/monitoring-usage
+  - title: Semantic conventions for generative AI (OpenTelemetry)
+    url: https://github.com/open-telemetry/semantic-conventions-genai
+---
+
+## En une minute
+
+- Une trace d'agent suit une **tâche**, pas une requête HTTP. La racine est la tâche, chaque tour de boucle et chaque outil est un span enfant.
+- Deux sources complémentaires : le **SDK** trace ce qui se passe chez toi, l'**API** trace ce qui se passe côté serveur (server tools, compaction, tours de Managed Agents).
+- Le header `traceparent` relie les deux. S'il est perdu, le sous-agent devient une trace orpheline.
+- Compte chaque token **une seule fois** : dans les spans, l'entrée inclut déjà le cache.
+- Par défaut, exporte des **métadonnées**. Le contenu s'active exprès, avec masquage, accès restreint et durée de vie courte.
+- Le Zero Data Retention d'Anthropic ne couvre pas ton backend d'observabilité.
+
+## Ce que ton APM ne voit pas
+
+Un agent de support répond à un client en 14 secondes. Ton APM affiche un appel sortant vers l'API, statut 200, et tout est vert. Pourtant l'agent a cherché trois fois le mauvais numéro de commande, un outil a renvoyé une erreur que Claude a contournée, et la réponse finale invente une date de livraison.
+
+Dans un microservice, le code est fixe : une trace te dit où le temps est passé. Dans un agent, **le chemin lui-même est une sortie du modèle**. Il change à chaque exécution. La trace doit donc répondre à d'autres questions :
+
+- Quel outil Claude a-t-il choisi, avec quels arguments, et qu'a-t-il reçu ?
+- Pourquoi la boucle s'est-elle arrêtée : réponse finie, limite de tokens, refus, budget de tours ?
+- Quels documents étaient sous ses yeux quand il a affirmé quelque chose ?
+- Quelle version du prompt, des outils et du modèle était en service ?
+
+::: key
+L'unité à tracer est la **tâche de bout en bout**. Une trace qui s'arrête à la requête HTTP ne peut pas expliquer un échec d'agent.
+:::
+
+## Anatomie d'une trace d'agent
+
+```flow
+title: Une tâche, une trace : le sous-agent est une branche, pas une trace à part
+caption: Chaque flèche va d'un span parent vers un span enfant.
+dir: TB
+node root "Tâche « remboursement »\nid de tâche, version du prompt" code
+node m1 "Appel modèle 1\ntokens, stop_reason" claude
+node t1 "Outil get_order\ndurée, erreur, taille" data
+node sub "Outil « déléguer »\nlance le sous-agent" code
+node m2 "Appel modèle 2\nréponse finale" claude
+node sm "Appel modèle\ndu sous-agent" claude
+node st "Outil search_policy\nids des documents" data
+root -> m1
+root -> t1
+root -> sub
+root -> m2
+sub -> sm
+sub -> st
+```
+
+Quatre familles de spans suffisent : la **tâche** (racine), l'**appel modèle**, l'**appel d'outil** et l'**étape de contexte** (retrieval, compaction). Voici les attributs qui servent vraiment pendant une enquête.
+
+| Span | Attributs à poser | Question à laquelle ils répondent |
+|---|---|---|
+| Tâche | id de tâche et de conversation, tenant (id opaque), version du prompt et des outils, issue finale | Quelle cohorte est touchée, et depuis quel déploiement ? |
+| Appel modèle | modèle demandé **et** modèle qui a répondu, `stop_reason`, effort, tokens par type, `request_id`, numéro de tour | Coupure, refus, fallback ou réponse normale ? |
+| Outil | nom, id d'appel, durée, succès, type d'erreur, taille du résultat | L'outil a-t-il échoué, ou Claude a-t-il mal lu un bon résultat ? |
+| Retrieval | identifiants et versions des documents, scores, nombre de résultats | La bonne source était-elle disponible ? |
+
+Deux oublis coûtent cher. Le premier est le `stop_reason` : sans lui, une réponse coupée par `max_tokens` ressemble à une réponse complète. Le second est la **taille du résultat d'outil** : un résultat vide ou tronqué renvoyé avec succès est une des causes les plus fréquentes de réponse inventée.
+
+### Les conventions sémantiques GenAI
+
+OpenTelemetry définit un vocabulaire commun, préfixé `gen_ai.`, pour que ton backend comprenne les spans sans mapping. Les SDK d'Anthropic et l'API l'utilisent.
+
+| Attribut | Sens |
+|---|---|
+| `gen_ai.operation.name` | Type d'opération : `chat`, `invoke_agent`, `execute_tool`, `retrieval` |
+| `gen_ai.request.model`, `gen_ai.response.model` | Modèle demandé, modèle qui a servi |
+| `gen_ai.conversation.id` | Relie les appels d'une même conversation |
+| `gen_ai.tool.name`, `gen_ai.tool.call.id` | Outil et appel précis |
+| `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokens, cache **inclus** dans l'entrée |
+| `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` | Part de l'entrée lue ou écrite dans le cache, noms des spans d'Anthropic |
+| `anthropic.message.stop_reason`, `anthropic.message.stop_details.category` | Fin de réponse et catégorie de refus (préfixe propre à Anthropic) |
+| `gen_ai.input.messages`, `gen_ai.output.messages` | Contenu, **opt-in** |
+
+Ces conventions bougent encore, et les noms divergent déjà. Pour les écritures de cache, les spans d'Anthropic disent `cache_write` là où le registre OpenTelemetry a publié `gen_ai.usage.cache_creation.input_tokens`. Un tableau de bord préfabriqué affiche alors zéro écriture sans signaler d'erreur. Fige la version de ton SDK et normalise les noms dans ton collecteur, pour que tes alertes ne dépendent pas d'un renommage.
+
+## Deux points d'observation
+
+Le SDK voit ton processus. L'API voit ce qui se passe derrière elle. Aucun des deux ne voit tout.
+
+| Ce que tu veux voir | Tracing du SDK | Tracing de l'API |
+|---|---|---|
+| Requête Messages, tokens | oui | oui |
+| Chaque passage du modèle à l'intérieur d'une requête | non | oui |
+| Server tools et outils du connecteur MCP | non | oui |
+| Tours d'une session Managed Agents | non | oui |
+| Tes propres outils, lancés par le tool runner | oui | non |
+| Marche sur Bedrock, Vertex AI et Foundry | oui | non |
+
+Le tracing du SDK se met dans le code. Celui de l'API se configure par un administrateur, qui ajoute une **destination** OTLP. Les deux sont en bêta à la date de rédaction. Une même requête produit donc deux spans du même nom, `anthropic.messages.create`.
+
+```flow
+title: Une requête, deux spans du même nom, reliés par traceparent
+caption: En vert, ce que voit le SDK dans ton processus. En bleu, ce que seule l'API voit. Compter les deux spans messages.create double les tokens.
+dir: TB
+node t "Ton span de tâche" code
+node k "Span du SDK\nmessages.create, CLIENT" code
+node o "Tes outils\nexécutés chez toi" code
+node v "Span de l'API\nmessages.create, SERVER" claude
+node m "Passage du modèle\nmodel_request" claude
+node w "Server tools\nrecherche web, connecteur MCP" claude
+t -> k
+t -> o
+k -> v "traceparent"
+v -> m
+v -> w
+```
+
+```python
+from anthropic import Anthropic
+from opentelemetry import trace
+from opentelemetry.trace import StatusCode
+
+tracer = trace.get_tracer("agent-support")
+client = Anthropic()   # émet un span par requête dès qu'un tracer provider est enregistré
+
+def run_task(task_id, messages):
+    with tracer.start_as_current_span("invoke_agent support") as task:
+        task.set_attribute("gen_ai.operation.name", "invoke_agent")
+        task.set_attribute("app.task.id", task_id)
+        task.set_attribute("app.prompt.version", PROMPT_VERSION)
+        for turn in range(MAX_TURNS):
+            r = client.messages.create(model=MODEL, max_tokens=16000,
+                                       tools=TOOLS, messages=messages)
+            messages.append({"role": "assistant", "content": r.content})
+            if r.stop_reason != "tool_use":
+                task.set_attribute("app.outcome", r.stop_reason)  # end_turn, refusal, max_tokens
+                return r
+            results = []
+            for b in (b for b in r.content if b.type == "tool_use"):
+                with tracer.start_as_current_span(f"execute_tool {b.name}") as s:
+                    s.set_attribute("gen_ai.tool.name", b.name)
+                    s.set_attribute("gen_ai.tool.call.id", b.id)
+                    text, is_error = run_tool(b.name, b.input)
+                    s.set_attribute("app.tool.result_chars", len(text))  # la taille, pas le texte
+                    if is_error:
+                        s.set_status(StatusCode.ERROR)
+                    results.append({"type": "tool_result", "tool_use_id": b.id,
+                                    "content": text, "is_error": is_error})
+            messages.append({"role": "user", "content": results})
+        task.set_attribute("app.outcome", "turn_budget_exhausted")
+```
+
+Remarque la dernière ligne : l'épuisement du nombre de tours est une issue à part entière. Si tu ne l'écris pas, la tâche abandonnée n'existe dans aucun tableau de bord.
+
+## Propager le contexte jusqu'aux sous-agents
+
+Un orchestrateur lance trois sous-agents en parallèle. Si le contexte de trace ne les suit pas, tu obtiens quatre traces sans lien, et l'erreur du troisième sous-agent n'est rattachée à rien. C'est le même problème qu'un `traceparent` perdu entre deux services dans un mesh, avec des frontières différentes.
+
+```seq
+title: Le contexte doit traverser chaque frontière à la main
+actor o "Orchestrateur" code
+actor q "File de messages" data
+actor w "Sous-agent" code
+actor a "API Claude" claude
+o -> o "ouvre le span de tâche"
+o -> q "job + traceparent"
+q -> w "job + traceparent"
+w -> w "reprend le contexte"
+w -> a "requête + traceparent"
+a --> w "réponse, même trace"
+note w,a "sans injection : trace orpheline" danger
+```
+
+| Frontière | Ce qui casse le contexte | Ce qu'il faut faire |
+|---|---|---|
+| Threads | Un pool de threads ne copie pas le contexte courant | Copier le contexte et lancer la fonction dedans |
+| File de messages | Aucun header HTTP | Mettre `traceparent` dans les métadonnées du message |
+| Traitement différé ou fan-in | Le parent est déjà terminé | Utiliser un **span link** au lieu d'un parent |
+| Client HTTP maison vers l'API | Le header n'est pas ajouté | Injecter `traceparent` avec le propagateur W3C |
+| Agent SDK | Rien : le SDK injecte le contexte dans le processus qu'il lance | Appeler `query()` depuis un span actif |
+
+Deux détails propres à Claude :
+
+- **Le drapeau d'échantillonnage compte.** Si `traceparent` arrive avec le drapeau `sampled` à zéro, l'API n'émet aucun span pour cette requête. Un échantillonnage à 10 % dans ton application supprime donc aussi 90 % des spans de l'API.
+- **Une session Managed Agents peut s'étaler sur plusieurs traces**, parce que chaque requête tardive peut partir d'une nouvelle racine. Regroupe par `anthropic.session.id` pour toute la session, ou par `gen_ai.conversation.id` pour un seul thread.
+
+## Tokens, coût et cache
+
+### Compter une seule fois
+
+L'usage est répété à plusieurs niveaux de l'arbre. Une requête peut avoir un span SDK **et** un span API. Et surtout, la convention OpenTelemetry et l'API ne définissent pas l'entrée de la même façon.
+
+::: trap Deux définitions de « input tokens »
+Dans la réponse de l'API Messages, `usage.input_tokens` **exclut** le cache. Dans les spans, `gen_ai.usage.input_tokens` **inclut** les lectures et les écritures de cache. Additionner les attributs de cache à cette valeur les compte deux fois.
+:::
+
+Prends une requête de 10 000 tokens, dont 9 000 lus depuis le cache. L'API renvoie `input_tokens` = 1 000 et `cache_read_input_tokens` = 9 000. Le span porte `gen_ai.usage.input_tokens` = 10 000. Voici ce que deux erreurs courantes en font.
+
+```stack
+title: Deux doubles comptages multiplient la facture affichée par presque quatre
+caption: La même requête de 10 000 tokens, vue par trois tableaux de bord.
+row "Juste : l'entrée du span, une seule source"
+seg "10 000" 10 ok
+seg "" 28 plain
+row "Première erreur : lectures de cache ajoutées à l'entrée"
+seg "10 000" 10 ok
+seg "+ 9 000" 9 danger
+seg "" 19 plain
+row "Deuxième erreur en plus : span du SDK et span de l'API"
+seg "10 000" 10 ok
+seg "+ 9 000" 9 danger
+seg "+ 19 000" 19 danger
+```
+
+La règle tient en trois points :
+
+- **une seule source** par requête, les spans de l'API s'ils existent ;
+- **un seul niveau** de l'arbre : côté SDK, `anthropic.messages.create` ; côté API, les spans `anthropic.model_request`, sans leur parent, qui répète les mêmes tokens ;
+- **déduplication** par trace id et span id, car une destination peut recevoir deux fois le même span.
+
+La compaction échappe à ces compteurs : ses tokens sont dans des attributs `anthropic.usage.compaction.*` ou sur un span à part. Oublie-les et tu sous-estimes les longues conversations.
+
+Pour le coût, repars des quatre compteurs et de la grille de prix : tokens non cachés, écritures, lectures, sortie, chacun à son tarif. Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Les spans sont livrés au mieux et peuvent se perdre : pour la **facturation** ou la recherche d'une clé volée, sers-toi des rapports d'usage de l'Admin API.
+
+### Métrique ou span
+
+Tu connais le piège de cardinalité de Prometheus. Il arrive vite ici, car tout le monde veut le coût par conversation.
+
+| Besoin | Où le mettre |
+|---|---|
+| Coût par modèle, par fonctionnalité, par version de prompt | Label de métrique, peu de valeurs |
+| Coût par tenant | Label si tu as des dizaines de tenants, sinon événements agrégés |
+| Coût par conversation ou par utilisateur | Attribut de span ou d'événement, jamais un label |
+| Lien entre un pic et un cas concret | Exemplar (un identifiant de trace attaché à un point de la métrique) |
+
+### Diagnostics de cache
+
+`cache_read_input_tokens` qui tombe à zéro dit **que** le cache est perdu, pas **pourquoi**. L'objet `diagnostics` compare ta requête à la précédente et nomme le premier point de divergence. Tu l'envoies à **chaque** tour, avec `previous_message_id` à `null` au premier, puis l'`id` de la réponse précédente. L'API garde seulement une empreinte (hashes et estimations de tokens), pas ton texte.
+
+| `cache_miss_reason.type` | Cause typique |
+|---|---|
+| `model_changed` | Routeur, A/B test ou fallback vers un autre modèle |
+| `tools_changed` | Outil ajouté, ordre ou sérialisation instable |
+| `system_changed` | Date ou identifiant injecté dans le system prompt |
+| `messages_changed` | Historique tronqué ou réécrit |
+| `previous_message_not_found`, `unavailable` | Aucune comparaison faite : ne conclus rien |
+
+Lis toujours ce résultat à côté de `usage`. Des diagnostics à `null` avec zéro lecture veulent dire que la requête est identique mais que l'entrée a **expiré**, ou que le préfixe est trop court. La disponibilité dépend de la plateforme : vérifie-la avant de bâtir une alerte dessus. Les corrections sont dans [le prompt caching](#/m/prompt-caching).
+
+## Tracer l'ancrage et le raisonnement
+
+### L'ancrage
+
+Un client conteste une réponse : « votre assistant m'a promis 60 jours de retour ». Pour trancher, il te faut ce que Claude **avait sous les yeux** à ce moment-là, pas ce que l'index contient aujourd'hui. Enregistre donc la requête de recherche, les identifiants des passages avec leur **version ou leur hash**, leurs scores, ceux qui ont été gardés après reranking, et les citations de la réponse.
+
+```flow
+title: L'identifiant du bon passage dit où l'ancrage a cassé
+caption: On suit un seul identifiant dans la trace. La première étape où il disparaît est l'étape fautive.
+dir: TB
+node a "Passages trouvés\nid, version, score" data
+node b "Passages gardés\nid après reranking" data
+node c "Réponse\nid cités" claude
+node fa "Panne de retrieval" danger
+node fb "Panne de reranking" danger
+node fc "Panne de génération" danger
+a -> b
+b -> c
+a --> fa "id absent"
+b --> fb "id éliminé"
+c --> fc "id présent, ignoré"
+```
+
+La méthode complète est dans [le diagnostic](#/m/diagnostic).
+
+### Le raisonnement
+
+Le thinking ne revient jamais en clair. Un bloc `thinking` contient au mieux un **résumé**, et par défaut un texte vide sur les modèles récents. La `signature` est une copie chiffrée que Claude relit au tour suivant.
+
+| Ce que tu fais | Ce que tu obtiens |
+|---|---|
+| Rien (défaut) | Bloc vide avec signature, tokens facturés |
+| `display: "summarized"` | Un résumé lisible, au même prix |
+| Demander à Claude d'écrire tout son raisonnement dans la réponse | Risque de refus de catégorie `reasoning_extraction` |
+| Demander une courte justification avec les sources utilisées | Un texte utile à l'utilisateur, mais produit après coup |
+
+::: key
+Un résumé de thinking est un **indice** pour orienter une enquête. La **preuve** de ce que l'agent a fait, ce sont les appels d'outils, leurs résultats et les documents fournis. Construis ta piste d'audit sur ces faits observables.
+:::
+
+## Événements structurés
+
+Un span décrit une durée. Un événement décrit un fait daté qu'on veut compter et filtrer : un refus, une décision de permission, un résultat d'évaluation, un clic sur « réponse inutile ». Donne-lui un nom stable, le `trace_id`, et des champs typés.
+
+```json
+{
+  "event": "agent.tool_decision",
+  "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "tool_name": "refund_order",
+  "decision": "reject",
+  "decided_by": "policy_hook",
+  "reason_code": "amount_above_limit",
+  "prompt_version": "support-41",
+  "tenant_id": "t_8841"
+}
+```
+
+Écris un `reason_code` choisi dans une liste fermée. Un texte libre comme « montant trop élevé pour ce client » ne s'agrège pas, et finit toujours par contenir une donnée personnelle.
+
+## Capturer le contenu sans créer une fuite
+
+Le contenu des prompts est ce qui aide le plus à déboguer, et ce qui expose le plus. OpenTelemetry recommande de ne rien capturer par défaut, et décrit trois niveaux.
+
+```flow
+title: Les métadonnées et le contenu prennent deux chemins
+caption: Le backend, ouvert à beaucoup de monde, ne garde qu'une référence. Le texte masqué vit ailleurs, peu de temps.
+dir: TB
+node app "Application" code
+node col "Collecteur\nretire tout contenu oublié" code
+node red "Masquage\nPII et secrets retirés" ok
+node obs "Backend d'observabilité\nmétadonnées, accès large" data
+node store "Coffre de contenu\nchiffré, 7 jours, accès tracé" data
+app -> col "métadonnées"
+app -> red "contenu, sur échantillon"
+col -> obs
+red -> store
+```
+
+1. **Métadonnées seules** (le défaut). Durées, tokens, statuts, noms d'outils. Couvre la majorité des alertes.
+2. **Contenu dans les spans.** Acceptable en préproduction avec des données de test.
+3. **Contenu dans un stockage séparé**, avec une simple référence dans le span. C'est le modèle de production : droits d'accès, chiffrement et durée de conservation distincts.
+
+Le **masquage** des PII et des secrets (**redaction** en anglais) se fait le plus tôt possible, dans ton processus. Si tu le fais seulement dans le collecteur, le texte brut a déjà circulé sur le réseau et dans les tampons. Un collecteur qui supprime les attributs `gen_ai.*.messages` reste utile comme deuxième barrière, au cas où une équipe activerait le contenu par erreur.
+
+::: trap « On est en ZDR, donc on peut tout logger »
+Le Zero Data Retention limite ce qu'**Anthropic** conserve. Il ne limite pas le mode de contenu des spans. Dès que tu exportes les prompts vers ton backend, c'est toi qui les stockes, sous les règles d'accès et de rétention de ce backend. Tu viens de recréer la rétention que le contrat voulait éviter.
+:::
+
+Reste utile même sans contenu : longueur, langue détectée, hash salé pour repérer les doublons, scores d'évaluation calculés en ligne puis dont on jette le texte. L'identité de l'utilisateur est toujours un identifiant opaque, jamais une adresse e-mail. Les obligations elles-mêmes sont dans [la conformité](#/m/conformite).
+
+## Claude Code et l'Agent SDK
+
+L'Agent SDK lance Claude Code comme sous-processus. C'est ce processus qui exporte, et tu le règles par variables d'environnement. La télémétrie est éteinte tant que `CLAUDE_CODE_ENABLE_TELEMETRY=1` n'est pas posé.
+
+| Signal | Contenu | Activation |
+|---|---|---|
+| Métriques | Tokens, coût estimé, sessions, décisions sur les outils | `OTEL_METRICS_EXPORTER` |
+| Événements (logs) | Prompt soumis, requête API, erreur, refus, résultat et décision d'outil | `OTEL_LOGS_EXPORTER` |
+| Traces (bêta) | Spans `claude_code.interaction`, `claude_code.llm_request`, `claude_code.tool` | `OTEL_TRACES_EXPORTER` et `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
+
+Les spans d'un sous-agent se rangent sous le span de l'outil qui l'a lancé, donc la délégation se lit en une seule trace. Le span `claude_code.tool` a un enfant `blocked_on_user` : tu peux ainsi séparer l'attente d'une approbation humaine du temps d'exécution réel.
+
+Le contenu s'ajoute par des variables `OTEL_LOG_*`, toutes éteintes au départ. Elles ne sont **pas indépendantes** :
+
+- `OTEL_LOG_USER_PROMPTS` exporte le texte des prompts, **et aussi les réponses de Claude**, sauf si tu poses `OTEL_LOG_ASSISTANT_RESPONSES=0`.
+- `OTEL_LOG_TOOL_DETAILS` exporte les commandes, les noms MCP et les arguments d'outils. Un argument peut contenir un secret.
+- `OTEL_LOG_TOOL_CONTENT` exporte les sorties d'outils. Il lui faut les traces.
+- `OTEL_LOG_RAW_API_BODIES` exporte les requêtes et réponses complètes, historique compris. Elle révèle donc tout ce que les autres révèlent.
+
+**Pour un audit de sécurité**, l'événement `tool_decision` dit si un appel a été accepté ou refusé, et par qui : règle de configuration, hook ou utilisateur. Il a deux limites. Il ne nomme pas la règle qui a refusé, et la plupart des lectures ou écritures bloquées par une règle d'interdiction n'en produisent pas. Pour une piste plus complète, ajoute un hook qui enregistre chaque tentative et garde les logs du système cible, voir [l'identité et les secrets](#/m/identite-secrets).
+
+Quatre pièges d'exploitation :
+
+- L'échec d'export est **silencieux** : l'agent continue et la télémétrie est jetée. Surveille l'absence de données comme une alerte.
+- N'utilise pas l'exporteur `console` à travers le SDK : il écrit sur la sortie standard, qui sert de canal de messages.
+- Un conteneur tué avant la fin perd le dernier lot. Réduis les intervalles d'export pour les tâches courtes.
+- Par défaut, les attributs d'identité désignent la clé de ton service. Pour une piste par utilisateur final, ajoute `enduser.id` et `tenant.id` dans `OTEL_RESOURCE_ATTRIBUTES` à chaque appel.
+
+::: case Le sous-agent invisible
+**Situation.** Une plateforme de recherche juridique lance un orchestrateur et quatre sous-agents, chacun dans un worker alimenté par une file. Depuis deux semaines, une réponse sur vingt omet la jurisprudence. Toutes les requêtes API sont en 200, la latence est normale. Le client interdit de stocker le texte des dossiers.
+
+**Ce qu'on élimine.** Activer la capture complète montrerait tout, mais viole la contrainte. Ajouter des consignes au prompt de l'orchestrateur corrige un symptôme supposé, sans preuve. Augmenter la rétention des logs HTTP n'apporte rien : ils disent 200.
+
+**Ce qu'on constate.** Les traces des workers existent, sans parent. Personne ne peut dire quel sous-agent manquait à quelle réponse. Le worker de jurisprudence a bien un taux de `max_tokens` de 5 %, mais ce chiffre n'était relié à aucune tâche.
+
+**Décision.** Mettre `traceparent` dans les métadonnées de la file, pour que les workers rejoignent la trace de la tâche. Poser sur chaque span de sous-agent son `stop_reason`, le nombre et les identifiants des décisions trouvées. Sur le span de synthèse, noter combien de sous-agents ont rendu un résultat complet. Tout cela reste des métadonnées.
+
+**Résultat.** La cohorte apparaît tout de suite : les réponses incomplètes sont celles où un sous-agent a fini en `max_tokens` et où l'orchestrateur a synthétisé quand même.
+
+**Ce qu'on n'a pas fait.** On n'a pas stocké le contenu des dossiers, et on n'a pas demandé à Claude d'expliquer pourquoi il manquait des décisions : il n'avait aucun moyen de le savoir.
+:::
+
+## Pièges d'examen
+
+- **« Capturer tous les prompts et toutes les réponses »** est faux dès que l'énoncé pose une contrainte de confidentialité. Cherche l'option qui trace des métadonnées, des identifiants de documents et des codes de raison.
+- **« Le ZDR nous protège »** confond la rétention d'Anthropic et la tienne.
+- **« Journaliser la chaîne de pensée comme preuve d'audit »** est un distracteur : tu n'as qu'un résumé, et il ne prouve pas ce que l'agent a fait.
+- Quand un énoncé dit « on ne sait pas quel agent a échoué », la réponse est la **propagation du contexte**, pas un volume de logs plus grand.
+- Quand les coûts affichés dépassent la facture, pense **double comptage** (SDK et API, ou cache ajouté à une entrée qui l'inclut déjà).
+- Un attribut comme l'id de conversation dans un label de métrique est une erreur de conception, même si l'option paraît la plus précise.
+
+## Fiche de révision
+
+| À savoir | Valeur ou règle |
+|---|---|
+| Racine de la trace | La tâche, avec son issue finale |
+| Attributs indispensables | `stop_reason`, modèle servi, version du prompt, taille du résultat d'outil |
+| SDK et API | Processus local d'un côté, server tools et tours de session de l'autre |
+| Lien entre les deux | `traceparent` W3C ; drapeau `sampled` à zéro : aucun span API |
+| Compter les tokens | Une source par requête, un niveau de l'arbre |
+| Session Managed Agents | Regrouper par `anthropic.session.id`, pas par trace |
+| Entrée dans les spans | Inclut lectures et écritures de cache, pas la compaction |
+| Entrée dans `usage` de l'API | Exclut le cache |
+| Facturation | Rapports d'usage, car les spans sont livrés au mieux |
+| Cache perdu | `diagnostics` à chaque tour, lu avec `usage` |
+| Ancrage | Id et version des passages, scores, citations |
+| Thinking | Résumé au mieux, jamais le brut ; facturé quand même |
+| Contenu | Opt-in, masqué à la source, stocké à part, durée courte |
+| ZDR | Ne couvre pas ton backend |
+| Claude Code | Éteint par défaut ; `OTEL_LOG_*` ajoute le contenu, et certaines variables en activent d'autres |
+
+**Le réflexe** : avant d'ajouter des logs, demande quelle question l'enquêteur ne peut pas trancher aujourd'hui, puis pose l'attribut qui y répond.

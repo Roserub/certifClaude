@@ -1,0 +1,12 @@
+[
+  {"id":"p0","title":"Le socle","intro":"Ce que les guides supposent déjà acquis (niveau Foundations).","modules":["modeles","messages-api","tool-use","mcp-bases","claude-code-bases","sdk-managed-agents"]},
+  {"id":"p1","title":"Concevoir","intro":"Choisir la bonne architecture avant d'écrire du code.","modules":["delegation","patterns","multi-agents","surfaces-runtimes","architecture-valeur","execution-durable"]},
+  {"id":"p2","title":"Prompt et contexte","intro":"Ce que Claude voit, dans quel ordre et à quel prix.","modules":["choix-modele-effort","prompts","prompt-caching","contexte-memoire","decouverte-progressive"]},
+  {"id":"p3","title":"Intégrer","intro":"Brancher Claude sur tes systèmes et tenir en production.","modules":["connexions","rag","ancrage","outils-moindre-privilege","identite-secrets","fiabilite","debit-capacite","mcp-prod-changements"]},
+  {"id":"p4","title":"Évaluer","intro":"Savoir si c'est bon, et si c'est mieux qu'avant.","modules":["evals","juge-llm","experiences","migration-modele"]},
+  {"id":"p5","title":"Observer et réparer","intro":"Voir ce qui se passe, trouver la cause, apprendre de la panne.","modules":["telemetrie","monitoring","diagnostic","incidents"]},
+  {"id":"p6","title":"Coût et latence","intro":"Trouver la contrainte principale et la lever.","modules":["cout","latence"]},
+  {"id":"p7","title":"Sécurité et gouvernance","intro":"Limiter ce qui peut mal tourner, et pouvoir le prouver.","modules":["garde-fous","injection-menaces","risques","hitl","conformite","biais"]},
+  {"id":"p8","title":"Communiquer et passer la main","intro":"Promettre ce qui est tenable et laisser un système exploitable.","modules":["exigences-sla","adr-handoff"]},
+  {"id":"p9","title":"Claude Code à l'échelle","intro":"Équiper des équipes et faire tourner des flottes d'agents.","modules":["plugins-distribution","config-entreprise","flotte-parallele","revue-responsabilite","sans-surveillance"]}
+]

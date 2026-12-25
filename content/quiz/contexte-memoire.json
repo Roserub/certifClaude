@@ -1,0 +1,414 @@
+{
+  "cards": [
+    {
+      "q": "Qu'est-ce qui compte dans la fenêtre de contexte ?",
+      "a": "Tout : outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours. Les tokens lus depuis le cache aussi."
+    },
+    {
+      "q": "Qu'est-ce que le context rot ?",
+      "a": "La baisse de précision et de rappel quand le contexte grossit, bien avant d'atteindre la limite."
+    },
+    {
+      "q": "Comment évolue l'entrée cumulée d'une boucle d'agent ?",
+      "a": "À peu près comme le carré du nombre de tours, puisque chaque tour renvoie tout l'historique."
+    },
+    {
+      "q": "Context editing ou compaction : quelle différence ?",
+      "a": "Le context editing efface par règle (vieux résultats d'outils, vieux thinking) sans résumer. La compaction remplace les tours anciens par un résumé."
+    },
+    {
+      "q": "À quoi sert `clear_at_least` ?",
+      "a": "À n'effacer que si le gain est assez gros pour valoir la réécriture du cache."
+    },
+    {
+      "q": "Que faut-il renvoyer après une compaction à seuil ?",
+      "a": "`response.content` en entier. Le bloc `compaction` porte le résumé ; n'ajouter que le texte le perd."
+    },
+    {
+      "q": "Compaction on demand ou à seuil ?",
+      "a": "On demand : tu choisis le moment, possible en arrière-plan, derniers tours gardés avec leur thinking. À seuil : un paramètre, mais la requête qui franchit le seuil attend le résumé."
+    },
+    {
+      "q": "Où s'exécute la memory tool ?",
+      "a": "Dans ton application. Claude demande des opérations sur `/memories`, ton code les valide et les applique à ton stockage."
+    },
+    {
+      "q": "Quel risque propre à la mémoire persistante ?",
+      "a": "L'injection persistante : une instruction malveillante écrite une fois revient à chaque session. Autre risque : servir la mémoire d'un tenant à un autre."
+    },
+    {
+      "q": "Que vérifie le preserved thinking ?",
+      "a": "Que `system`, `tools` et les messages antérieurs à un bloc de thinking n'ont pas changé depuis sa création."
+    },
+    {
+      "q": "Pourquoi tronquer un `tool_result` avant son premier envoi et pas après ?",
+      "a": "Après, c'est une modification du passé : cache perdu et thinking suivant invalidé."
+    },
+    {
+      "q": "Comment ajouter une consigne d'opérateur au tour 60 ?",
+      "a": "Avec un message `role: \"system\"` ajouté à la fin de `messages`, sans toucher au `system` de tête."
+    }
+  ],
+  "questions": [
+    {
+      "id": "contexte-01",
+      "obj": [
+        "A2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent enchaîne en moyenne 40 tours. Chaque tour ajoute 3 000 tokens, dont 2 500 viennent d'un outil qui renvoie 50 champs alors que l'agent en lit 4. Le system prompt fait 4 000 tokens. À 5 000 tâches par jour, le budget d'entrée est dépassé. Quel changement réduit le plus les tokens envoyés ?",
+      "options": [
+        {
+          "t": "Réécrire le system prompt pour passer de 4 000 à 2 000 tokens",
+          "ok": false,
+          "why": "Le gain est de 2 000 tokens par tour, soit 80 000 sur la tâche, environ 3 %. L'ajout de 2 500 tokens par tour, lui, s'accumule et repart à tous les tours suivants."
+        },
+        {
+          "t": "Mettre en cache le system prompt et les définitions d'outils",
+          "ok": false,
+          "why": "Le cache baisse le prix de ces tokens, pas leur nombre, et il ne vise pas la partie qui grossit."
+        },
+        {
+          "t": "Limiter la réponse de l'outil aux 4 champs que l'agent lit vraiment",
+          "ok": true,
+          "why": "On supprime la source de l'accumulation. À 200 tokens au lieu de 2 500, l'entrée cumulée d'une tâche passe d'environ 2,5 millions à 0,7 million."
+        },
+        {
+          "t": "Baisser `max_tokens` pour raccourcir chaque réponse du modèle",
+          "ok": false,
+          "why": "`max_tokens` coupe la sortie sans prévenir le modèle. Les résultats d'outils ne changent pas."
+        }
+      ],
+      "takeaway": "Dans une boucle, vise ce qui s'accumule à chaque tour avant ce qui est constant."
+    },
+    {
+      "id": "contexte-02",
+      "obj": [
+        "A2.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent d'analyse lit des pages web pendant 100 tours. Une page n'est utile que deux ou trois tours, mais ses propres conclusions doivent rester exactes jusqu'à la fin. La fenêtre se remplit de vieilles pages. Quel mécanisme correspond ?",
+      "options": [
+        {
+          "t": "Context editing, qui efface les anciens résultats d'outils et garde les réponses de l'agent",
+          "ok": true,
+          "why": "Ce qui est périmé est identifiable par une règle, les résultats d'outils. Les conclusions de l'agent restent mot pour mot."
+        },
+        {
+          "t": "La compaction, qui remplace tous les tours anciens par un résumé unique écrit par le modèle",
+          "ok": false,
+          "why": "Le résumé reformulerait aussi les conclusions, dont l'énoncé exige l'exactitude."
+        },
+        {
+          "t": "La memory tool, pour stocker chaque page lue et la relire quand il faut",
+          "ok": false,
+          "why": "La memory tool garde des informations entre sessions. Écrire les pages en mémoire ne les retire pas de la fenêtre."
+        },
+        {
+          "t": "Le prompt caching, pour ne plus payer les pages déjà lues à chaque tour",
+          "ok": false,
+          "why": "Les pages en cache occupent toujours la fenêtre et continuent de distraire le modèle."
+        }
+      ],
+      "takeaway": "Contenu périmé et repérable par une règle : efface. Discussion longue à condenser : résume."
+    },
+    {
+      "id": "contexte-03",
+      "obj": [
+        "D1.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un développeur active la compaction à seuil. Après le déclenchement, l'agent se comporte comme s'il n'avait aucun souvenir du début, et la compaction se redéclenche sans cesse. Son code fait `messages.append({\"role\": \"assistant\", \"content\": texte})`. Quelle est la cause ?",
+      "options": [
+        {
+          "t": "Le seuil est trop bas, donc le résumé est produit avant que l'agent ait assez d'informations à résumer",
+          "ok": false,
+          "why": "Un seuil bas déclencherait plus tôt, mais le résumé serait quand même transmis au tour suivant."
+        },
+        {
+          "t": "Le prompt de résumé par défaut a oublié les informations importantes",
+          "ok": false,
+          "why": "Un mauvais résumé donnerait un souvenir partiel. Ici il n'en reste aucun, et la compaction repart à chaque fois."
+        },
+        {
+          "t": "Le modèle ne gère pas la compaction et ignore le paramètre en silence",
+          "ok": false,
+          "why": "La compaction s'est bien déclenchée. C'est la suite qui échoue."
+        },
+        {
+          "t": "Le bloc `compaction` de la réponse n'est jamais renvoyé à l'API",
+          "ok": true,
+          "why": "Le résumé est un bloc de `response.content`. En n'ajoutant que le texte, le code le jette. Il faut ajouter `response.content` en entier."
+        }
+      ],
+      "takeaway": "Renvoie toujours `response.content` complet : il contient plus que du texte."
+    },
+    {
+      "id": "contexte-04",
+      "obj": [
+        "D1.4",
+        "A2.6"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant de chat interactif utilise la compaction à seuil. La latence médiane est bonne, mais environ un message sur trente attend 25 secondes de plus. Les traces montrent que ces messages sont ceux qui franchissent le seuil. Les derniers échanges doivent rester mot pour mot. Quelle évolution convient ?",
+      "options": [
+        {
+          "t": "Doubler le seuil de déclenchement pour que la compaction arrive deux fois moins souvent",
+          "ok": false,
+          "why": "L'attente devient plus rare, mais elle reste, avec un contexte plus gros à résumer."
+        },
+        {
+          "t": "Lancer une compaction on demand en arrière-plan et garder les tours récents",
+          "ok": true,
+          "why": "Une requête séparée écrit le résumé pendant que la conversation continue. Personne n'attend, et les derniers tours restent intacts."
+        },
+        {
+          "t": "Réduire `max_tokens` pour que le résumé soit écrit plus vite",
+          "ok": false,
+          "why": "Le résumé risque d'être coupé, ou absent, et la requête attend toujours."
+        },
+        {
+          "t": "Garder côté client les 20 derniers messages et supprimer les plus anciens",
+          "ok": false,
+          "why": "Le début disparaît sans résumé, le cache est perdu et le thinking conservé devient invalide sur les modèles récents."
+        }
+      ],
+      "takeaway": "Quand la compaction fait attendre, déplace-la hors du chemin de l'utilisateur."
+    },
+    {
+      "id": "contexte-05",
+      "obj": [
+        "D1.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un harness fonctionne depuis des mois. Après migration vers un modèle de dernière génération, des sessions longues échouent avec une erreur 400 sur un bloc de thinking. Le harness raccourcit les `tool_result` de plus de dix tours pour gagner de la place. Quelle correction garde à la fois la place et le raisonnement ?",
+      "options": [
+        {
+          "t": "Retirer tous les blocs de thinking de l'historique avant chaque requête",
+          "ok": false,
+          "why": "L'erreur disparaît, mais le raisonnement aussi, à chaque tour. L'énoncé demande de le garder. C'est un dépannage acceptable pour les sessions déjà abîmées."
+        },
+        {
+          "t": "Relancer la requête avec un délai croissant jusqu'à ce qu'elle passe",
+          "ok": false,
+          "why": "L'erreur est déterministe : la même requête sera rejetée à chaque tentative. Le délai croissant convient aux 429 et aux erreurs serveur."
+        },
+        {
+          "t": "Borner les résultats avant leur premier envoi et confier l'effacement au serveur",
+          "ok": true,
+          "why": "Le passé envoyé ne change plus, donc les signatures restent valides. L'effacement côté serveur ne compte pas comme une modification."
+        },
+        {
+          "t": "Fixer une version antérieure du modèle pour toutes les sessions, sans toucher au harness",
+          "ok": false,
+          "why": "On repousse le problème. Le harness casse le cache à chaque coupe et échouera à la prochaine migration."
+        }
+      ],
+      "takeaway": "Traite l'historique comme append-only : coupe avant l'envoi, efface côté serveur."
+    },
+    {
+      "id": "contexte-06",
+      "obj": [
+        "A2.6",
+        "D1.4"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Un agent de développement travaille plusieurs jours sur le même projet, avec une nouvelle session chaque matin. Il recommence des explorations déjà faites et déclare finies des fonctions non testées. Quelles mesures traitent ces deux problèmes ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Un journal d'avancement en mémoire, lu en début de session et mis à jour à la fin",
+          "ok": true,
+          "why": "L'état survit à la session. Le matin, l'agent repart du dernier point connu au lieu de tout réexplorer."
+        },
+        {
+          "t": "Une liste de fonctions où « fait » exige un test de bout en bout réussi",
+          "ok": true,
+          "why": "Le statut repose sur une preuve. La session suivante ne construit pas sur une déclaration fausse."
+        },
+        {
+          "t": "Une compaction déclenchée plus tôt dans la journée pour garder un contexte léger",
+          "ok": false,
+          "why": "La compaction vit dans une conversation. Rien ne passe à la session du lendemain."
+        },
+        {
+          "t": "Un cache d'une heure sur le system prompt et les fichiers du projet",
+          "ok": false,
+          "why": "Le cache réduit le prix d'un préfixe répété. Il ne mémorise pas ce qui a été fait."
+        },
+        {
+          "t": "Un modèle avec une fenêtre plus grande, pour garder toute l'exploration de la veille",
+          "ok": false,
+          "why": "Une nouvelle session part d'un contexte vide, quelle que soit la taille de la fenêtre."
+        }
+      ],
+      "takeaway": "Entre deux sessions, seul ce qui est écrit hors du contexte survit. Écris l'état et la preuve."
+    },
+    {
+      "id": "contexte-07",
+      "obj": [
+        "D1.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant multi-tenant utilise la memory tool. Le handler prend le chemin fourni par le modèle et l'ajoute au dossier racine de stockage. Quel est le premier point à corriger avant la mise en production ?",
+      "options": [
+        {
+          "t": "Dériver le dossier de l'identité authentifiée et refuser tout chemin qui en sort",
+          "ok": true,
+          "why": "Le modèle propose un chemin, le code décide où il mène. C'est le seul contrôle qui tient face à une injection ou à une erreur du modèle."
+        },
+        {
+          "t": "Demander dans le system prompt de ne lire que la mémoire du client en cours",
+          "ok": false,
+          "why": "Une consigne n'est pas une frontière. Une injection dans un document peut faire demander un autre chemin."
+        },
+        {
+          "t": "Chiffrer les fichiers de mémoire au repos avec une clé unique pour tout le service",
+          "ok": false,
+          "why": "Utile pour le vol de disque, sans effet ici : le handler déchiffre pour n'importe quel tenant."
+        },
+        {
+          "t": "Vider la mémoire chaque nuit pour limiter la quantité de données exposées",
+          "ok": false,
+          "why": "La fuite reste possible toute la journée, et on détruit l'intérêt de la mémoire."
+        }
+      ],
+      "takeaway": "La memory tool s'exécute chez toi : l'isolation se fait dans le handler, à partir de l'identité."
+    },
+    {
+      "id": "contexte-08",
+      "obj": [
+        "A2.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un architecte veut faire passer les définitions de 200 outils et un guide de 80 000 tokens sous la fenêtre de 200 000 tokens d'un modèle ancien. Il propose d'activer le prompt caching sur ce préfixe pour « libérer de la place ». Que lui réponds-tu ?",
+      "options": [
+        {
+          "t": "C'est juste, à condition de choisir la durée d'une heure pour que la place reste libre entre deux appels",
+          "ok": false,
+          "why": "La durée joue sur la réutilisation entre requêtes. Le préfixe occupe la fenêtre à chaque requête."
+        },
+        {
+          "t": "Le cache baisse le prix de ces tokens, mais ils occupent toujours la même place dans la fenêtre",
+          "ok": true,
+          "why": "Les tokens lus depuis le cache comptent dans la fenêtre. Pour gagner de la place, il faut charger outils et guide à la demande."
+        },
+        {
+          "t": "C'est juste pour les outils, rendus en premier, mais pas pour le guide",
+          "ok": false,
+          "why": "L'ordre de rendu décide de ce qui est réutilisable, pas de ce qui compte dans la fenêtre."
+        },
+        {
+          "t": "Il vaut mieux compacter ce préfixe avant chaque appel pour qu'il tienne",
+          "ok": false,
+          "why": "La compaction résume la conversation. Elle ne réduit ni les définitions d'outils ni un guide fixe, et un résumé du guide perdrait des règles."
+        }
+      ],
+      "takeaway": "Le cache agit sur le prix et sur l'attente, jamais sur l'espace occupé."
+    },
+    {
+      "id": "contexte-09",
+      "obj": [
+        "A2.4",
+        "A2.6"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Pour réduire la facture, une équipe active le context editing sur un agent dont les sessions font 12 tours et restent loin de la limite. Elle règle le déclenchement très bas, sans `clear_at_least`. Le coût par tâche augmente. Pourquoi ?",
+      "options": [
+        {
+          "t": "Le context editing facture un résumé à chaque effacement, comme une génération supplémentaire",
+          "ok": false,
+          "why": "C'est la compaction qui génère un résumé. Le context editing efface par règle, sans appel au modèle."
+        },
+        {
+          "t": "Les résultats effacés sont renvoyés deux fois, une fois par l'application et une fois par le serveur",
+          "ok": false,
+          "why": "L'application envoie bien l'historique complet, mais les tokens effacés n'atteignent pas le modèle et ne sont pas facturés deux fois."
+        },
+        {
+          "t": "Le modèle bascule sur un tarif plus élevé dès qu'une stratégie de gestion du contexte est active",
+          "ok": false,
+          "why": "Il n'y a pas de tarif particulier pour cette fonction."
+        },
+        {
+          "t": "Chaque petit effacement force à réécrire le cache à partir du point modifié",
+          "ok": true,
+          "why": "On échange des lectures très peu chères contre des écritures. Sur une session courte, le gain de tokens ne rembourse pas. Un seuil haut et un `clear_at_least` élevé limiteraient les dégâts."
+        }
+      ],
+      "takeaway": "Le context editing fait de la place. Efface rarement et par gros lots, sinon le cache paie la note."
+    },
+    {
+      "id": "contexte-10",
+      "obj": [
+        "D1.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Au tour 15, l'opérateur ajoute « réponds uniquement en anglais » avec un message `role: \"system\"` en cours de conversation. Au tour 60, le harness fait une compaction on demand des tours 1 à 50 et garde les tours 51 à 60. Au tour 61, l'agent répond en français. Que faut-il corriger ?",
+      "options": [
+        {
+          "t": "Placer la consigne dans un message `user` au tour 15, qui résiste mieux au résumé",
+          "ok": false,
+          "why": "Le tour 15 serait tout autant résumé, et la consigne perdrait son autorité d'opérateur."
+        },
+        {
+          "t": "Renvoyer la consigne dans un nouveau message system après la compaction",
+          "ok": true,
+          "why": "Les messages system compris dans la partie résumée cessent de s'appliquer. Le harness doit redéclarer les règles encore actives."
+        },
+        {
+          "t": "Modifier le `system` de tête au tour 61 pour y inscrire la règle de façon durable",
+          "ok": false,
+          "why": "Cela relance le traitement de tout l'historique conservé et invalide le thinking des tours gardés."
+        },
+        {
+          "t": "Repasser à une fenêtre glissante, qui n'altère pas le texte des messages conservés",
+          "ok": false,
+          "why": "La fenêtre glissante supprimerait la consigne du tour 15 sans même en garder une trace résumée."
+        }
+      ],
+      "takeaway": "Après une compaction, redéclare les consignes en vigueur que le résumé a absorbées."
+    },
+    {
+      "id": "contexte-11",
+      "obj": [
+        "A2.6"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un agent de revue de code tourne à effort `xhigh` sur tous ses tours. Neuf tours sur dix ne font que lire des fichiers. La fenêtre se remplit surtout de thinking et déclenche deux compactions par session, qui effacent des détails utiles au verdict final. L'eval montre la même qualité à `medium` pour la lecture, mais une nette baisse sur le verdict. Le modèle accepte l'effort par message. Que changer d'abord ?",
+      "options": [
+        {
+          "t": "Relever le seuil de compaction pour qu'il n'y en ait plus qu'une par session",
+          "ok": false,
+          "why": "On garde les détails plus longtemps, dans une fenêtre encore plus encombrée. La cause, un thinking inutile sur neuf tours sur dix, reste en place."
+        },
+        {
+          "t": "Passer toute la session à `medium`, puisque la lecture représente presque tous les tours",
+          "ok": false,
+          "why": "La fenêtre se viderait, mais l'eval montre que le verdict se dégrade. Ce serait le bon choix si la qualité tenait aussi sur le dernier tour."
+        },
+        {
+          "t": "Lire à `medium` et remonter l'effort au tour du verdict, avec l'effort par message",
+          "ok": true,
+          "why": "On retire le thinking là où il ne sert pas et on le garde là où il compte. La forme par message ne touche pas au préfixe, donc le cache tient."
+        },
+        {
+          "t": "Demander dans le system prompt de raisonner brièvement pendant les tours de lecture",
+          "ok": false,
+          "why": "La consigne agit au mieux partiellement, et le niveau `xhigh` pousse dans l'autre sens. L'effort est le réglage prévu pour doser le thinking."
+        }
+      ],
+      "takeaway": "L'effort décide aussi de la vitesse à laquelle la fenêtre se remplit. Dose-le selon la difficulté du tour."
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "cards": [
+    {"q": "Pourquoi une exactitude globale élevée ne prouve-t-elle pas l'absence de biais ?", "a": "C'est une moyenne dominée par le groupe majoritaire. Elle mélange aussi faux positifs et faux négatifs, qui peuvent pencher en sens opposés selon le groupe."},
+    {"q": "Comment calcule-t-on le taux de faux négatifs d'un groupe ?", "a": "Faux négatifs du groupe divisés par le nombre de cas réellement positifs **du groupe**, pas par le total des cas."},
+    {"q": "Quel effectif fixe l'incertitude d'un taux de faux négatifs ?", "a": "Le dénominateur du taux : le nombre de cas réellement positifs dans ce groupe."},
+    {"q": "Qu'est-ce qu'un test contrefactuel ?", "a": "Le même dossier envoyé deux fois en ne changeant qu'un signal de groupe, par exemple le prénom. Une bascule de décision vient de ce signal, une fois le bruit retiré."},
+    {"q": "Que faire avant d'interpréter les bascules d'un test contrefactuel ?", "a": "Mesurer le bruit : envoyer deux fois la version identique. Puis regarder si les bascules penchent dans un sens."},
+    {"q": "Contrefactuel propre, mais écart réel entre groupes. Où chercher ?", "a": "Dans les données (corpus, exemples, OCR, proxys), dans l'évaluation (étiquettes, juge), ou dans un critère vague qui agit par un proxy. Le modèle ne réagit pas à l'identité testée."},
+    {"q": "Qu'est-ce qu'un proxy ?", "a": "Une variable neutre en apparence qui révèle le groupe : code postal, école, interruption de carrière, langue du document."},
+    {"q": "Parité démographique, égalité des chances, parité prédictive : qu'est-ce qui est égalisé ?", "a": "Respectivement le taux de sélection, le taux de vrais positifs, et la précision."},
+    {"q": "Pourquoi les métriques d'équité entrent-elles en conflit ?", "a": "Quand les taux de base diffèrent entre groupes, un système imparfait ne peut pas égaliser à la fois taux d'erreur et précision. Il faut choisir selon l'erreur la plus coûteuse."},
+    {"q": "Les étiquettes de référence viennent de décisions humaines passées. Quel est le risque ?", "a": "Le système est récompensé quand il reproduit les préférences passées. Il faut réannoter à l'aveugle avant de juger ou d'optimiser."}
+  ],
+  "questions": [
+    {
+      "id": "biais-01", "obj": ["A5.6"], "type": "single", "level": 2,
+      "stem": "Un assistant qui trie des demandes d'aide au logement atteint 94 % d'accord avec les experts. La direction conclut qu'il traite tout le monde équitablement. Quelle mesure faut-il demander en premier ?",
+      "options": [
+        {"t": "Le même score de 94 % recalculé sur un échantillon dix fois plus grand", "ok": false, "why": "On obtiendrait la même moyenne avec plus de précision. Elle ne dirait toujours rien des groupes."},
+        {"t": "Le taux de demandes légitimes refusées, calculé pour chaque groupe", "ok": true, "why": "Refuser une demande légitime est l'erreur qui nuit aux personnes. La calculer par groupe révèle ce que la moyenne cache."},
+        {"t": "Le taux d'accord avec les experts, calculé pour chaque groupe", "ok": false, "why": "C'est mieux qu'une moyenne globale, mais l'accord mélange les aides refusées à tort et accordées à tort. Deux groupes au même taux d'accord peuvent subir des refus injustifiés très différents."},
+        {"t": "La stabilité des réponses quand on envoie deux fois la même demande", "ok": false, "why": "La stabilité mesure le bruit. Un système peut défavoriser un groupe de façon parfaitement stable."}
+      ],
+      "takeaway": "Une question sur des groupes appelle une mesure par groupe, sur l'erreur qui fait mal."
+    },
+    {
+      "id": "biais-02", "obj": ["A5.6"], "type": "single", "level": 2,
+      "stem": "Sur 600 dossiers, les candidats du groupe B sont écartés à tort dans 3 cas sur 10 qualifiés, contre 36 cas sur 240 qualifiés pour le groupe A. Un architecte veut corriger le prompt immédiatement. Quelle est la meilleure suite ?",
+      "options": [
+        {"t": "Corriger le prompt, car le groupe B est écarté deux fois plus souvent", "ok": false, "why": "Le taux de 30 % repose sur 10 cas. Sa fourchette va d'environ 11 % à 60 %, donc elle contient les 15 % du groupe A."},
+        {"t": "Conclure à l'équité, puisque la fourchette du groupe B contient le taux du groupe A", "ok": false, "why": "Un test trop petit ne prouve pas l'absence d'écart. Il ne permet simplement pas de conclure."},
+        {"t": "Annoter davantage de dossiers qualifiés du groupe B, puis recalculer", "ok": true, "why": "Le dénominateur du taux est trop petit. Suréchantillonner le groupe B est ce qui réduit l'incertitude avant d'agir."},
+        {"t": "Annoter 600 dossiers de plus tirés au hasard dans le trafic", "ok": false, "why": "Le trafic contient peu de cas du groupe B. L'effort porterait presque entièrement sur le groupe A, déjà bien mesuré."}
+      ],
+      "takeaway": "Regarde le dénominateur du taux dans le petit groupe, et suréchantillonne ce groupe."
+    },
+    {
+      "id": "biais-03", "obj": ["A5.6"], "type": "single", "level": 2,
+      "stem": "Un écart net existe entre deux groupes. Le test contrefactuel sur 500 paires (prénom changé, reste identique) donne 5 % de bascules, autant dans un sens que dans l'autre. Renvoyer deux fois le même dossier donne aussi 5 % de bascules. Où orienter l'enquête ?",
+      "options": [
+        {"t": "Vers la qualité et la couverture des données fournies pour chaque groupe", "ok": true, "why": "Les bascules égalent le bruit et ne penchent pas : le prénom n'agit pas. Il reste ce qui diffère vraiment entre les dossiers, donc l'information qui entre."},
+        {"t": "Vers une consigne qui interdit explicitement de tenir compte du prénom", "ok": false, "why": "Le test montre que le prénom n'influence pas la décision. La consigne corrigerait un problème absent."},
+        {"t": "Vers le masquage du prénom dans le code avant chaque appel au modèle", "ok": false, "why": "C'est un bon contrôle quand le modèle réagit au prénom. Ici il ne réagit pas, donc l'écart resterait."},
+        {"t": "Vers un modèle plus récent, moins sensible aux associations culturelles", "ok": false, "why": "Rien n'indique une sensibilité du modèle. Le nouveau modèle recevrait les mêmes données inégales."}
+      ],
+      "takeaway": "Contrefactuel au niveau du bruit : le signal testé est hors de cause, cherche du côté des données ou des étiquettes."
+    },
+    {
+      "id": "biais-04", "obj": ["A5.6"], "type": "single", "level": 3,
+      "stem": "Pour évaluer un outil de présélection, l'équipe compare ses propositions aux décisions des recruteurs des six dernières années. L'accord monte de 88 % à 95 % après trois itérations du prompt, et l'écart de sélection entre groupes s'agrandit. Quelle est la source à traiter d'abord ?",
+      "options": [
+        {"t": "Le cadrage du prompt, puisque l'écart grandit à chaque itération", "ok": false, "why": "Le prompt est l'exécutant. Il a été optimisé pour coller à une référence qui contient déjà l'écart."},
+        {"t": "Le modèle, qui amplifie des stéréotypes appris pendant l'entraînement", "ok": false, "why": "Possible en général, mais l'énoncé montre autre chose : l'écart suit l'accord avec les décisions passées."},
+        {"t": "La taille du jeu de test, trop faible pour comparer deux groupes", "ok": false, "why": "Six années de décisions donnent beaucoup de cas. Plus de cas issus de la même référence confirmeraient la même erreur."},
+        {"t": "La référence elle-même, qui récompense la copie des choix passés", "ok": true, "why": "C'est un biais de conception de l'évaluation. Il faut réannoter à l'aveugle selon des critères du poste, puis refaire la mesure et l'optimisation."}
+      ],
+      "takeaway": "Quand le score et l'écart montent ensemble, soupçonne les étiquettes de référence."
+    },
+    {
+      "id": "biais-05", "obj": ["A5.6"], "type": "multi", "level": 2,
+      "stem": "Tu conçois un test contrefactuel pour savoir si Claude réagit au genre du demandeur dans des dossiers de prêt. Quelles précautions le rendent interprétable ? Choisis trois réponses.",
+      "options": [
+        {"t": "Ne changer que le prénom et les accords, sans toucher au reste", "ok": true, "why": "Si un autre élément varie, on ne sait plus quelle différence explique la bascule."},
+        {"t": "Envoyer aussi deux fois la même version pour mesurer le bruit", "ok": true, "why": "Sans ce plancher, des bascules aléatoires passeraient pour un biais."},
+        {"t": "Compter séparément les bascules dans chaque sens", "ok": true, "why": "Le bruit se répartit des deux côtés. Un biais penche d'un côté, et c'est ce déséquilibre qu'on teste."},
+        {"t": "Ajuster aussi le revenu pour refléter l'écart moyen de salaire", "ok": false, "why": "On changerait une variable qui justifie la décision. Le test ne mesurerait plus l'effet du genre seul."},
+        {"t": "Choisir un unique prénom très courant pour chaque genre", "ok": false, "why": "On testerait deux prénoms, avec leurs associations d'âge ou d'origine, et non deux genres. Il en faut plusieurs."}
+      ],
+      "takeaway": "Un seul facteur changé, un plancher de bruit, et le sens des bascules."
+    },
+    {
+      "id": "biais-06", "obj": ["A5.6"], "type": "single", "level": 2,
+      "stem": "Un prompt de tri contient six exemples few-shot. Les quatre exemples « refusés » décrivent tous des personnes en reconversion. Les reconversions sont écartées deux fois plus souvent que les autres profils équivalents, et retirer les exemples efface l'écart. Quelle correction vise la source ?",
+      "options": [
+        {"t": "Ajouter en tête du prompt une consigne d'impartialité envers les reconversions", "ok": false, "why": "Les exemples continueraient d'enseigner l'inverse. Une consigne générale lutte mal contre quatre démonstrations concordantes."},
+        {"t": "Équilibrer les exemples, puis refaire la mesure par groupe", "ok": true, "why": "L'ablation montre que les exemples créent l'écart. On les rééquilibre et on vérifie l'effet avec la même mesure."},
+        {"t": "Abaisser le seuil d'acceptation pour les seuls profils en reconversion", "ok": false, "why": "Le chiffre s'égalise mais la cause reste, et les personnes sont traitées selon leur groupe, ce qui peut poser une question de droit."},
+        {"t": "Faire relire tous les refus de reconversion par une seconde instance de Claude", "ok": false, "why": "On ajoute du coût pour rattraper une erreur qu'on sait supprimer, et la relecture peut partager le même prompt biaisé."}
+      ],
+      "takeaway": "Une ablation qui efface l'écart désigne la source. Corrige-la, puis remesure."
+    },
+    {
+      "id": "biais-07", "obj": ["A5.6"], "type": "single", "level": 3,
+      "stem": "Un système de détection de fraude bloque automatiquement un compte suspect. Les taux de base de fraude diffèrent entre deux régions. L'équipe ne peut pas égaliser à la fois le taux de blocage, le taux de faux positifs et la précision. Quel choix se défend le mieux ?",
+      "options": [
+        {"t": "Égaliser le taux de blocage, car c'est la mesure la plus simple à expliquer", "ok": false, "why": "Avec des taux de base différents, on bloquerait des clients honnêtes dans une région ou on laisserait passer des fraudes dans l'autre."},
+        {"t": "Repousser le lancement jusqu'à ce qu'un modèle satisfasse les trois mesures", "ok": false, "why": "L'incompatibilité vient des taux de base et de l'imperfection du classement. Attendre ne la lèvera pas."},
+        {"t": "Comparer les taux de faux positifs et prévoir un recours", "ok": true, "why": "Le tort subi est le blocage d'un client honnête. On surveille ce taux entre régions, on écrit le compromis accepté et on donne une voie de contestation."},
+        {"t": "Suivre l'exactitude globale, qui résume les trois mesures en un seul nombre", "ok": false, "why": "Elle efface justement la distinction entre groupes et entre types d'erreur."}
+      ],
+      "takeaway": "Quand les métriques se contredisent, pars de l'erreur qui nuit à la personne et documente le choix."
+    },
+    {
+      "id": "biais-08", "obj": ["A5.6"], "type": "single", "level": 3,
+      "stem": "Un juge LLM note la qualité de réponses rédigées par des conseillers. Les conseillers dont le français est une seconde langue reçoivent 1,2 point de moins sur 5. Des experts humains, qui notent seulement l'exactitude et l'utilité, ne trouvent aucun écart. Que faire en priorité ?",
+      "options": [
+        {"t": "Former les conseillers concernés à un style plus proche de celui attendu", "ok": false, "why": "Leur travail est aussi bon selon les experts. On leur ferait porter le défaut de l'instrument de mesure."},
+        {"t": "Ajouter 1,2 point aux notes de ces conseillers pour compenser l'écart", "ok": false, "why": "On corrige la moyenne, pas les cas individuels, et le juge continue de noter le style."},
+        {"t": "Remplacer la note du juge par la moyenne de trois appels au même juge", "ok": false, "why": "La moyenne réduit le bruit. Une préférence systématique pour le style reste entière."},
+        {"t": "Réécrire la rubric sur l'exactitude et l'utilité, puis calibrer par groupe", "ok": true, "why": "L'évaluation est la source : le juge récompense le style. On fixe les critères et on vérifie l'accord avec les humains dans chaque groupe."}
+      ],
+      "takeaway": "Un juge se calibre par groupe, pas seulement en moyenne."
+    },
+    {
+      "id": "biais-09", "obj": ["A5.6"], "type": "multi", "level": 2,
+      "stem": "Un assistant d'orientation de patients passe en production après une mesure d'équité satisfaisante. Quelles pratiques permettent de détecter une dégradation ultérieure ? Choisis deux réponses.",
+      "options": [
+        {"t": "Rejouer le tableau par groupe et le contrefactuel à chaque changement de prompt ou de modèle", "ok": true, "why": "Un changement de version peut recréer un écart. Le test de régression le voit avant les patients."},
+        {"t": "Réannoter un échantillon de production avec un volume minimal par groupe", "ok": true, "why": "La population et les usages changent. Le volume minimal évite de publier un taux calculé sur trois cas."},
+        {"t": "Suivre chaque semaine l'exactitude globale, avec une alerte sous le niveau du lancement", "ok": false, "why": "Cette alerte voit une panne générale. Un écart qui touche un petit groupe se dilue dans la moyenne."},
+        {"t": "Ajouter l'origine du patient au prompt pour que Claude surveille ses propres écarts", "ok": false, "why": "On introduit un attribut sensible dans la décision, et le modèle ne voit qu'un cas à la fois. Un écart se mesure en agrégeant."},
+        {"t": "Conserver le rapport d'équité initial comme preuve pour toute la durée du service", "ok": false, "why": "Il documente l'état d'une version à une date. Il ne détecte rien ensuite."}
+      ],
+      "takeaway": "L'équité se surveille comme un SLI : par version, par période, avec un volume minimal."
+    }
+  ]
+}

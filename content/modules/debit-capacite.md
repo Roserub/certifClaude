@@ -1,0 +1,350 @@
+---
+id: debit-capacite
+title: Débit, quotas et planification de capacité
+summary: Trouver la limite qui bloque en premier, la lever au moindre coût, et empêcher un tenant d'épuiser le quota des autres.
+minutes: 40
+objectives: [D2.2, A3.3]
+sources:
+  - title: Rate limits (Claude Docs)
+    url: https://platform.claude.com/docs/en/api/rate-limits
+  - title: Batch processing (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/batch-processing
+  - title: Workspaces (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/workspaces
+  - title: Rate Limits API (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/rate-limits-api
+---
+
+## En une minute
+
+- Trois **rate limits** (limites par minute) s'appliquent en parallèle à chaque groupe de modèles : requêtes (**RPM**), tokens d'entrée (**ITPM**) et tokens de sortie (**OTPM**). La première atteinte te bloque, même si les deux autres sont loin.
+- Les tokens **lus depuis le cache ne comptent pas** dans l'ITPM. Un bon taux de cache, la part de l'entrée lue depuis le cache, augmente ton débit sans changer de limite.
+- Avant d'optimiser, calcule laquelle des limites **lie**. Un levier qui agit sur une autre ne sert à rien.
+- Les limites appartiennent à l'**organisation**. Sans quota par **tenant** (une entité cliente de ta plateforme) dans ta gateway, un seul tenant peut bloquer tous les autres.
+- Tout ce qui peut attendre passe par **Message Batches** : moitié prix, limites séparées, mais jusqu'à 24 heures et des résultats dans le désordre.
+
+## Les compteurs
+
+Ton application envoie 300 requêtes par minute, pour une limite de 4 000. Pourtant elle reçoit des 429. En regardant de près, chaque requête embarque 12 000 tokens d'entrée non cachée : 300 × 12 000 = 3,6 millions par minute, pour une limite de 2 millions. Le compteur de requêtes est presque vide, celui des tokens déborde.
+
+| Compteur | Ce qui compte | Ce qui ne compte pas |
+|---|---|---|
+| RPM | Chaque requête, y compris celles qui finissent en refus | |
+| ITPM | `input_tokens` + `cache_creation_input_tokens` | `cache_read_input_tokens` |
+| OTPM | Les tokens réellement générés, thinking compris | La valeur de `max_tokens` |
+
+La dernière ligne surprend. Baisser `max_tokens` « pour économiser du quota » ne libère rien : seuls les tokens produits comptent. Tu gagnes seulement des réponses coupées.
+
+### Un seau, pas une fenêtre
+
+L'API utilise l'algorithme du **token bucket** : un seau se remplit en continu et chaque requête y puise. (Ici « token » désigne une unité du seau, pas un morceau de texte.)
+
+```flow
+title: Le seau se remplit en continu, une rafale le vide d'un coup
+dir: LR
+node r "Remplissage\nlimite ÷ 60\nchaque seconde" data
+node s "Seau\nune réserve bornée :\nplein, il ne monte plus" code
+node ok "Requête acceptée\nil restait assez" ok
+node ko "429\nseau vide, attendre\nretry-after" danger
+r -> s
+s -> ok
+s -> ko
+```
+
+Une limite de 60 requêtes par minute peut donc s'appliquer comme une requête par seconde. Soixante requêtes envoyées à la même seconde provoquent des 429, même si la minute entière reste sous la limite. Le **lissage** compte autant que la moyenne.
+
+Une quatrième limite s'ajoute, la **ramp limit** : la vitesse à laquelle ton usage d'un modèle peut grandir. À chaque minute, tu peux dépasser ton pic récent d'un certain pas, pas davantage. Un job qui passe de zéro à plein régime en dix secondes peut recevoir un 429 alors qu'il est loin de ses quotas. Le code d'erreur est `ramp_limit_exceeded`, et le remède est une montée par étapes. Les tokens lus depuis le cache n'y comptent pas non plus.
+
+### Où sont posées les limites
+
+Le **palier d'usage** (usage tier) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Les valeurs exactes changent : lis les tiennes dans la Console, ou par la Rate Limits API pour que ta gateway ne garde pas des chiffres périmés en dur.
+
+Un **workspace** peut recevoir une limite plus basse que celle de l'organisation. Deux propriétés à retenir :
+
+- Une limite de workspace **plafonne**, elle ne réserve pas. Elle protège les autres workspaces de celui-ci, jamais l'inverse.
+- Elle ne peut pas dépasser celle de l'organisation. Créer dix workspaces ne donne pas dix fois le quota.
+
+Pour protéger la production, on plafonne donc l'autre workspace :
+
+```stack
+title: C'est le plafond de l'un qui garantit la part de l'autre
+caption: Une organisation avec 2 millions d'ITPM. Seul le workspace d'expérimentation a une limite, à 500 000.
+row "L'expérimentation tourne à fond"
+seg "Expérimentation" 50 data "500 000, son plafond"
+seg "Production" 150 ok "au moins 1 500 000, garantis"
+row "L'expérimentation est à l'arrêt"
+seg "Production" 200 ok "jusqu'à 2 000 000"
+```
+
+## Trouver la limite qui lie
+
+Pour chaque compteur, calcule le nombre maximal de requêtes par minute qu'il autorise : la limite divisée par ce qu'une requête consomme. Le plus petit résultat est ta capacité réelle. Prends une requête avec 2 000 tokens d'entrée non cachée et 800 tokens de sortie.
+
+```stack
+title: La capacité est la plus courte des trois barres
+caption: Requêtes par minute autorisées par chaque limite. Ici la sortie lie : 500, quoi qu'on fasse sur les deux autres.
+row "RPM : 4 000"
+seg "4 000 requêtes par minute" 4000 plain
+row "ITPM ÷ entrée non cachée : 2 000 000 ÷ 2 000 = 1 000"
+seg "1 000" 1000 data
+seg "" 3000 plain
+row "OTPM ÷ sortie : 400 000 ÷ 800 = 500"
+seg "500" 500 danger
+seg "" 3500 plain
+```
+
+Améliorer le cache ferait passer la deuxième barre de 1 000 à 2 000, et la capacité resterait à 500.
+
+Règle les curseurs, trouve un réglage où chaque limite lie à son tour, puis regarde ce qui se passe quand le taux de cache tombe à zéro.
+
+::: lab ratelimit
+:::
+
+Une autre contrainte se cache parfois dans **ton** code : le nombre d'appels simultanés. Il vaut le débit multiplié par la durée. À 20 requêtes par seconde et 15 secondes de génération, il faut 300 appels en vol. Un pool de 50 connexions te limite à 3,3 requêtes par seconde, sans un seul 429. Un temps d'attente qui monte **sans** 429 désigne ce goulot.
+
+## Lever la contrainte au moindre coût
+
+Une contrainte peut être un débit, une latence, un coût ou une qualité. Quatre familles de leviers existent, et chacune n'agit que sur certaines contraintes.
+
+| Levier | Agit sur | N'agit pas sur | Ce que tu risques |
+|---|---|---|---|
+| **Prompt caching** | ITPM, coût d'entrée, time to first token (TTFT) | OTPM, durée de génération | Rien sur la qualité |
+| **Profondeur de retrieval** (passer de 20 à 5 passages, avec un reranker qui les trie) | ITPM, coût, TTFT | OTPM | Perdre le bon passage |
+| **Sortie plus courte, effort plus bas** | OTPM, latence totale, coût de sortie | ITPM | Un raisonnement moins poussé |
+| **Modèle plus léger** sur une partie du trafic | Coût, latence, et quota s'il a ses propres limites | | La qualité des cas difficiles |
+| **Mode d'appel : batch** | Coût, tous les quotas de l'API Messages | Latence, qui devient imprévisible | L'interactivité |
+| **Mode d'appel : streaming** | Attente perçue | Débit, coût, latence totale | |
+| **Palier d'usage supérieur** | RPM, ITPM, OTPM | Latence, coût par requête, erreurs 529 (surcharge du service) | Délai d'obtention |
+
+Lis ce tableau dans l'ordre des coûts. Le cache d'abord, car il ne touche pas à la qualité. Puis ce qui est inutile : passages jamais cités, sorties bavardes. Puis le déplacement du travail différable. Le changement de modèle et la réduction du retrieval viennent après, avec un eval à l'appui.
+
+```flow
+title: Le compteur plein désigne le levier
+caption: Un seul levier à la fois, puis on recalcule : la contrainte peut avoir changé de place.
+dir: TB
+node q "Que montre la pointe ?" plain
+node i "ITPM plein\ntrop d'entrée" data
+node o "OTPM plein\ntrop de sortie" data
+node r "RPM plein\ntrop de requêtes" data
+node l "Aucun plein\nmais ça attend" data
+node ia "Lire moins\ncache, puis\nmoins de passages" ok
+node oa "Écrire moins\nréponse courte,\neffort, modèle" ok
+node ra "Appeler moins\nregrouper,\nbatch" ok
+node la "Voir ton code\npool de connexions,\noutils en série" code
+q -> i
+q -> o
+q -> r
+q -> l
+i -> ia
+o -> oa
+r -> ra
+l -> la
+```
+
+::: trap Le levier juste sur la mauvaise contrainte
+L'énoncé dit : « OTPM à 98 %, ITPM à 35 %, taux de cache de 20 % ». Le taux de cache saute aux yeux, et le remonter ferait baisser la facture. Il ne ferait pas disparaître un seul 429. La bonne réponse agit sur la sortie.
+:::
+
+Le détail de chaque levier est dans [le coût](#/m/cout) et [la latence](#/m/latence), et le réglage du retrieval dans [le RAG](#/m/rag).
+
+## Files, backpressure et priorités
+
+Quand la demande dépasse la capacité, quelque chose doit céder. Si tu ne décides pas quoi, ce sera l'utilisateur, par un timeout. Le schéma d'ensemble ressemble à un API gateway classique, avec une différence : on compte en **tokens**, pas en requêtes, car deux requêtes peuvent différer d'un facteur mille.
+
+```flow
+title: Un quota par tenant, deux files, un seul limiteur devant l'API
+caption: Le limiteur est commun à tous les réplicas. Sinon chacun croit disposer du quota entier.
+dir: TB
+node cl "Tenants A, B, C" human
+group gw "Gateway" code
+node ad "Admission\nquota de tokens par tenant" code
+node hi "File interactive\ncourte, prioritaire" data
+node lo "File de fond\nlongue" data
+node lim "Limiteur global\nRPM, ITPM, OTPM" code
+end
+node api "API Messages" claude
+node bat "Message Batches\nlimites séparées" claude
+cl <-> ad "requête, ou 429"
+ad -> hi
+ad -> lo
+hi -> lim
+lo -> lim "s'il reste du quota"
+lo -> bat "peut attendre"
+lim <-> api "en-têtes de quota"
+```
+
+**File bornée.** Une file sans limite cache le problème : elle grandit, et chaque requête est servie trop tard. Donne-lui une taille maximale et une échéance par message. Une demande de chat vieille de 60 secondes ne mérite plus d'appel, son auteur est parti.
+
+**Backpressure.** C'est le ralentissement qui remonte vers la source. Quand la file est pleine, réponds tout de suite « réessaie dans 20 secondes » au lieu d'accepter. Pour un producteur interne, cesse de lire la file amont. La saturation doit être visible à l'entrée, pas au fond du système.
+
+**Priorités.** Ne compte pas sur l'API pour classer tes requêtes. Son Priority Tier est un engagement commercial de capacité, que les modèles récents ne prennent pas en charge. L'ordre de passage est donc **ta** responsabilité. Réserve une part du quota à l'interactif, et garde un filet pour le trafic de fond, sinon il n'avance jamais.
+
+**Pilotage par les en-têtes.** Chaque réponse indique ce qui reste, par exemple `anthropic-ratelimit-output-tokens-remaining`. Le limiteur estime le coût d'une requête avant l'envoi, puis se corrige avec `usage` après la réponse. Il ralentit avant le 429 au lieu de le subir. Quand un 429 arrive quand même, suis les règles de [la fiabilité](#/m/fiabilite).
+
+## Message Batches
+
+Un batch est une liste de requêtes Messages traitées en arrière-plan. Tu déposes, tu interroges l'état, tu récupères un fichier de résultats.
+
+| Propriété | Conséquence pour ta conception |
+|---|---|
+| Moitié prix sur l'entrée et la sortie | Le premier levier de coût pour tout travail différable |
+| La plupart finissent en moins d'une heure, expiration à 24 heures | Aucune promesse de délai : ne mets pas de SLA d'une heure dessus |
+| Limites séparées, sans ramp limit | Un gros job ne prend rien au trafic interactif |
+| 100 000 requêtes ou 256 Mo par batch | Découper les gros volumes |
+| Résultats **dans le désordre** | Relier par `custom_id`, jamais par le rang |
+| Résultats téléchargeables 29 jours | Copier les résultats chez toi. Incompatible avec le zero data retention |
+| Paramètres validés pendant le traitement | Tester une requête sur l'API Messages avant d'en déposer 80 000 |
+
+Le batch refuse le streaming et le server-side fallback. Le cache y fonctionne au mieux, sans garantie, et la durée d'une heure y est plus adaptée. L'API n'existe pas sur toutes les plateformes cloud, voir [les surfaces](#/m/surfaces-runtimes).
+
+### La reprise partielle
+
+Un batch terminé n'est pas un batch réussi. Chaque ligne porte son propre résultat, et l'échec de l'une ne touche pas les autres. On reprend donc **seulement ce qui manque**, comme on relance les pods en échec d'un Job et pas le Job entier.
+
+```flow
+title: Chaque ligne du batch a son sort : ranger, corriger ou relancer
+caption: En haut, le résultat porté par la ligne. En bas, ce que fait ton code.
+dir: TB
+node s "succeeded" plain
+node e "errored" plain
+node x "expired, canceled" plain
+node a1 "Ranger\nupsert par custom_id" ok
+node a2 "Corriger d'abord\npuis redéposer" danger
+node a3 "Relancer telle quelle" code
+s -> a1 "end_turn"
+s -> a2 "coupée ou refusée"
+e -> a2 "requête invalide"
+e -> a3 "erreur serveur"
+x -> a3 "jamais traitée"
+```
+
+```python
+def trier(client, batch_id, magasin):
+    a_relancer, a_corriger = [], []
+    for ligne in client.messages.batches.results(batch_id):   # ordre quelconque
+        cid, res = ligne.custom_id, ligne.result
+        if res.type == "succeeded":
+            if res.message.stop_reason == "end_turn":
+                magasin.upsert(cid, res.message)               # rejouable sans doublon
+            else:
+                a_corriger.append((cid, res.message.stop_reason))
+        elif res.type in ("expired", "canceled"):
+            a_relancer.append(cid)                             # non facturée
+        elif res.error.error.type == "invalid_request_error":
+            a_corriger.append((cid, "requête invalide"))
+        else:
+            a_relancer.append(cid)                             # erreur serveur
+    return a_relancer, a_corriger
+```
+
+L'écriture est un *upsert* par `custom_id` : relire le fichier deux fois ne crée pas de doublon. Et un `succeeded` peut contenir une réponse coupée ou un refus, d'où la lecture de `stop_reason`.
+
+::: example Tenir une échéance avec un batch
+Des rapports doivent être prêts à 8 h. Le batch peut prendre 24 heures, et il faut 2 heures pour rejouer les lignes expirées sur l'API Messages. Le dépôt a donc lieu au plus tard à **6 h la veille**. Si les données n'arrivent qu'à minuit, le batch seul ne tient pas la promesse. Tu peux déposer le batch, l'annuler à 5 h et traiter le reste en direct, à condition d'avoir le quota pour ce reste.
+:::
+
+## Plusieurs tenants, un seul quota
+
+Tous tes tenants partagent les limites de ton organisation. Un tenant qui importe 30 000 documents peut remplir l'ITPM à lui seul, et les 400 autres reçoivent des 429. C'est le **noisy neighbor**, le voisin bruyant.
+
+| Mécanisme | Ce qu'il apporte | Sa limite |
+|---|---|---|
+| Token bucket par tenant dans la gateway | Isole vraiment, réglable par contrat | À construire, avec un compteur partagé |
+| File équitable (chaque tenant à tour de rôle, avec un poids) | Le gros tenant n'affame personne et utilise la capacité libre | Ajoute une attente au gros tenant |
+| Workspace par environnement ou par produit | Plafond posé par la plateforme, coût lisible | Plafonne sans réserver ; sur l'API Claude, le cache est séparé par workspace |
+| Budget de dépense par tenant | Arrête une boucle d'agent qui s'emballe | N'aide pas sur la minute |
+| Import en masse vers Batches | Retire le bruit du chemin interactif | Délai |
+
+Compte les quotas en tokens et par type : un quota de « 100 requêtes par minute » laisse passer 100 requêtes de 150 000 tokens. Et annonce au tenant **son** quota, avec un 429 et un délai de ta part, plutôt que de lui laisser voir le tien.
+
+Un workspace par tenant semble propre et devient lourd dès quelques dizaines de tenants. Il fragmente le cache d'un préfixe commun et ne garantit rien, sauf si la somme des plafonds reste sous la limite de l'organisation. Garde-le pour les cas où l'isolation est exigée par contrat, voir [la conformité](#/m/conformite).
+
+## Planifier la capacité : un calcul complet
+
+Un assistant de support doit ouvrir à toute la clientèle dans six semaines.
+
+**1. Le trafic à la pointe.** 90 000 conversations par jour, 5 tours chacune : 450 000 requêtes. L'heure la plus chargée en reçoit 15 %, soit 67 500, donc 1 125 par minute en moyenne. À l'intérieur de l'heure, la minute la plus forte vaut 1,6 fois la moyenne : **1 800 requêtes par minute**.
+
+**2. Le profil d'une requête**, mesuré sur le pilote et non estimé : 9 000 tokens d'entrée, dont 7 500 lus depuis le cache, et 450 tokens de sortie.
+
+**3. La demande contre les limites**, avec des valeurs d'exemple. L'entrée non cachée vaut 9 000 − 7 500 = 1 500 tokens.
+
+| Compteur | Demande à la pointe | Limite actuelle | Taux | Palier d'usage suivant | Taux |
+|---|---|---|---|---|---|
+| RPM | 1 800 | 4 000 | 45 % | 10 000 | 18 % |
+| ITPM | 1 800 × 1 500 = 2,7 M | 2 M | **135 %** | 5 M | 54 % |
+| OTPM | 1 800 × 450 = 810 000 | 400 000 | **203 %** | 1 M | **81 %** |
+
+**4. La marge.** On vise 70 % au plus, pour absorber les relances et une croissance imprévue. Au palier d'usage suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
+
+**5. La concurrence.** 1 800 par minute font 30 par seconde. À 9 secondes par réponse, il faut 270 appels simultanés : c'est la taille du pool.
+
+**6. Le scénario dégradé.** Un déploiement casse le cache. L'entrée non cachée passe de 1 500 à 9 000 tokens, soit 16,2 M par minute : 324 % de la nouvelle limite. Le service tombe en 429 en quelques secondes, sans un utilisateur de plus.
+
+```stack
+title: Après le plan, chaque compteur reste sous 70 % à la pointe
+caption: Nouvelle limite et réponses raccourcies. La sortie reste la contrainte qui lie : c'est elle qu'on surveille d'abord.
+row "RPM"
+seg "18 %" 18 ok
+seg "libre" 52 plain
+mark "objectif : 70 %"
+seg "marge" 30 plain
+row "ITPM"
+seg "54 %" 54 ok
+seg "libre" 16 plain
+mark "objectif : 70 %"
+seg "marge" 30 plain
+row "OTPM"
+seg "63 %" 63 data
+seg "" 7 plain
+mark "objectif : 70 %"
+seg "marge" 30 plain
+```
+
+**Décision.** Demander le palier d'usage suivant dès maintenant, car l'obtenir prend du temps. Raccourcir les sorties. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le taux de cache.
+
+::: key Le taux de cache est un indicateur de capacité
+On le suit d'habitude pour la facture. Dans ce calcul, il sépare 54 % d'usage d'une panne complète.
+:::
+
+::: case Un import qui bloque 400 tenants
+**Situation.** Une plateforme SaaS analyse des contrats. Mardi à 10 h, tous les tenants voient des erreurs. Les tableaux de bord montrent : 429 sur 40 % des requêtes, ITPM à 100 %, OTPM à 30 %, RPM à 8 %, taux de cache normal. Un tenant vient de lancer l'import de 30 000 contrats par l'interface. Son contrat promet un traitement « sous 48 heures ».
+
+**Ce qu'on élimine.** Pas une surcharge du service : ce sont des 429, pas des 529. Pas une régression de cache : le taux n'a pas bougé. Le RPM presque vide montre que le nombre de requêtes n'est pas en cause, ce sont de gros documents. Un seul tenant produit la saturation : c'est un défaut d'isolation, pas un manque de capacité.
+
+**Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches : les 48 heures promises dépassent les 24 heures d'expiration, la facture est divisée par deux et l'interactif retrouve son quota. Enfin, poser un token bucket par tenant, compté en tokens d'entrée, avec une file équitable.
+
+**Ce qu'on n'a pas fait.** Demander un palier d'usage supérieur : le prochain import le remplira aussi. Augmenter les retries : 400 tenants relanceraient dans un quota déjà plein. Créer 400 workspaces : chacun plafonnerait sans rien réserver, et le cache commun serait fragmenté. Limiter par nombre de requêtes : le tenant fautif en faisait peu.
+:::
+
+## Pièges d'examen
+
+- **« Baisser `max_tokens` pour moins consommer d'OTPM »** : la limite compte les tokens générés, pas le plafond.
+- **« Améliorer le cache »** est faux quand la sortie lie, et juste quand l'entrée lie.
+- **« Créer plusieurs clés ou workspaces pour multiplier le quota »** : la limite est celle de l'organisation.
+- **« Utiliser un batch »** est faux dès que l'énoncé fixe une réponse en minutes ou en quelques heures sans filet.
+- **« Associer les résultats du batch par leur ordre »** mélange les dossiers en silence.
+- **« Relancer le batch entier »** repaie ce qui a réussi. On relance les lignes `expired` et les erreurs serveur.
+- **« La moyenne est sous la limite »** : regarde la pointe à la minute, et même à la seconde.
+- Quand un seul tenant sature, l'examen attend un **quota par tenant**, pas plus de capacité.
+
+## Fiche de révision
+
+| À savoir | Règle |
+|---|---|
+| Capacité | Le minimum de RPM, ITPM ÷ entrée non cachée, OTPM ÷ sortie |
+| ITPM | Entrée non cachée + écritures de cache ; lectures exclues |
+| OTPM | Tokens générés, thinking compris ; `max_tokens` sans effet |
+| Algorithme | Token bucket, remplissage continu, les rafales sont punies |
+| `ramp_limit_exceeded` | Hausse trop rapide : augmenter par étapes |
+| Portée | Organisation, par groupe de modèles ; le workspace plafonne sans réserver |
+| Appels simultanés | Débit × durée |
+| Entrée saturée | Cache, puis retrieval plus court |
+| Sortie saturée | Réponses courtes, effort, autre modèle, palier d'usage |
+| Travail différable | Message Batches |
+| Batch | Moitié prix, 24 h maximum, `custom_id`, désordre, 29 jours |
+| Reprise | `expired` et erreurs serveur à relancer, invalides à corriger, `stop_reason` à lire |
+| Multi-tenant | Token bucket par tenant, compté en tokens, file équitable, import en batch |
+| Plan | Pointe, profil mesuré, taux par compteur, 70 % de marge, panne de cache |
+
+**Le réflexe** : avant de proposer un levier, dis à voix haute quel compteur est plein. Si le levier ne le vide pas, ce n'est pas le bon.

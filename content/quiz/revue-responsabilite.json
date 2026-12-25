@@ -1,0 +1,449 @@
+{
+  "cards": [
+    {
+      "q": "Qu'est-ce que le shadow mode pour une revue IA ?",
+      "a": "Elle tourne sur les vraies PR, mais ses commentaires restent cachés aux auteurs et aux relecteurs. On compare ensuite à une vérité arbitrée."
+    },
+    {
+      "q": "Précision et rappel d'une revue IA ?",
+      "a": "Précision = vraies alertes ÷ alertes émises. Rappel = vrais défauts trouvés ÷ tous les vrais défauts, y compris ceux qui ont échappé à tout le monde."
+    },
+    {
+      "q": "Pourquoi la revue humaine seule ne suffit-elle pas comme vérité de référence ?",
+      "a": "Elle rate aussi des défauts. Un vrai bug trouvé par l'IA seule serait compté comme une fausse alerte. Il faut arbitrer à l'aveugle humains + IA + défauts échappés."
+    },
+    {
+      "q": "Que mesure le taux de commentaires acceptés, et quand existe-t-il ?",
+      "a": "La part des commentaires visibles qui entraînent une modification. Il n'existe qu'en phase consultative, et il reflète aussi le comportement des auteurs."
+    },
+    {
+      "q": "Quelle statistique utiliser pour autoriser un blocage ?",
+      "a": "La borne basse de l'intervalle de confiance de la précision, sur une classe étroite de problèmes, avec assez de cas arbitrés."
+    },
+    {
+      "q": "Un fichier CODEOWNERS seul empêche-t-il un merge ?",
+      "a": "Non, il sollicite des relecteurs. Il faut exiger la revue des code owners dans la règle de la branche protégée."
+    },
+    {
+      "q": "Quel réglage ferme le trou « approuvé, puis l'agent pousse un nouveau commit » ?",
+      "a": "Annuler les approbations à chaque push, et exiger une approbation par quelqu'un d'autre que le dernier pousseur."
+    },
+    {
+      "q": "L'attribution « Co-Authored-By » règle-t-elle la responsabilité ?",
+      "a": "Non. Elle informe sur l'outil utilisé. La responsabilité vient d'un propriétaire humain nommé qui accepte le changement."
+    },
+    {
+      "q": "Que faire de la calibration après un changement du modèle de revue ?",
+      "a": "La refaire, et repasser le check en consultatif en attendant."
+    },
+    {
+      "q": "Comment vérifier qu'un contrôle n'est pas une façade ?",
+      "a": "Semer des défauts connus et compter ceux qu'il arrête, regarder s'il a déjà dit non, et vérifier qu'il est requis et non contournable."
+    },
+    {
+      "q": "L'agent ouvre la PR sous sa propre identité. Quelle faille cela ouvre-t-il ?",
+      "a": "L'auteur est le bot, donc la personne qui a lancé l'agent peut approuver son propre travail. Sur le risque élevé, il faut un second humain."
+    },
+    {
+      "q": "Quelles quatre conditions rendent une approbation valable ?",
+      "a": "Elle vient d'une personne, extérieure au changement, qui a vu le dernier commit et qui est code owner des chemins touchés."
+    }
+  ],
+  "questions": [
+    {
+      "id": "revue-01",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Après un mois en shadow mode, une revue IA affiche une précision de 42 % et un rappel de 68 % sur les défauts importants. Sur la seule classe « contrôle d'accès », la précision est de 96 % avec 210 cas arbitrés. La direction veut la rendre bloquante. Que recommandes-tu ?",
+      "options": [
+        {
+          "t": "Bloquer sur tous les défauts importants, puisque deux vrais défauts sur trois seront arrêtés",
+          "ok": false,
+          "why": "La précision est de 42 % : près de six blocages sur dix seraient injustifiés, et les équipes contourneraient le check en quelques jours. Le rappel ne dit rien du coût des faux blocages."
+        },
+        {
+          "t": "Bloquer sur la classe « contrôle d'accès » et afficher les autres commentaires sans qu'ils arrêtent le merge",
+          "ok": true,
+          "why": "La classe est étroite, sa précision est démontrée sur un volume suffisant, et les autres commentaires restent utiles sans arrêter personne."
+        },
+        {
+          "t": "Rester en shadow mode jusqu'à ce que la précision globale dépasse 95 % sur toutes les catégories",
+          "ok": false,
+          "why": "Une moyenne qui mélange les classes n'atteindra peut-être jamais ce seuil, et on se prive d'une classe déjà prête. Rester en shadow mode serait juste si aucune classe n'était prouvée."
+        },
+        {
+          "t": "Remplacer un des deux relecteurs humains par la revue IA, dont le rappel est proche du leur",
+          "ok": false,
+          "why": "Un rappel voisin ne veut pas dire les mêmes défauts. C'est la combinaison des deux qui apporte."
+        }
+      ],
+      "takeaway": "Le pouvoir de blocage se donne classe par classe, à précision prouvée."
+    },
+    {
+      "id": "revue-02",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une équipe calcule la précision de sa revue IA en comptant comme vrais uniquement les commentaires qu'un relecteur humain avait aussi faits. Elle obtient 26 % et veut abandonner. Quel est le défaut de cette mesure ?",
+      "options": [
+        {
+          "t": "Elle devrait compter les PR et non les commentaires, puisqu'une PR peut en recevoir plusieurs",
+          "ok": false,
+          "why": "L'unité change le détail du calcul, pas le biais. La référence reste incomplète."
+        },
+        {
+          "t": "Elle devrait mesurer l'exactitude globale, qui tient compte des PR saines correctement ignorées",
+          "ok": false,
+          "why": "Comme presque toutes les PR sont saines, un relecteur muet aurait un excellent score."
+        },
+        {
+          "t": "Elle classe en fausses alertes les vrais défauts que l'IA est seule à avoir trouvés",
+          "ok": true,
+          "why": "La référence doit être arbitrée : défauts humains, défauts de l'IA confirmés et défauts découverts après coup."
+        },
+        {
+          "t": "Elle aurait dû afficher les commentaires aux relecteurs, pour qu'ils puissent les confirmer pendant leur revue",
+          "ok": false,
+          "why": "L'humain influencé n'est plus une référence indépendante. La confirmation doit venir après, à l'aveugle."
+        }
+      ],
+      "takeaway": "Le jugement humain non arbitré n'est pas la vérité : il rate aussi des défauts."
+    },
+    {
+      "id": "revue-03",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une revue IA consultative affiche un taux de commentaires acceptés de 71 %. L'équipe en conclut que 71 % de ses alertes sont vraies et propose de la rendre bloquante. Quelle est la meilleure réponse ?",
+      "options": [
+        {
+          "t": "Faire arbitrer un échantillon de commentaires, suivis ou non, avant de décider du blocage",
+          "ok": true,
+          "why": "L'acceptation mesure ce que font les auteurs. Seul un arbitrage dit si l'alerte était vraie."
+        },
+        {
+          "t": "Attendre que le taux dépasse 90 %, qui correspond au seuil habituel d'un check bloquant",
+          "ok": false,
+          "why": "On garde la mauvaise mesure et on lui ajoute un seuil. Des auteurs pressés peuvent accepter des remarques inutiles."
+        },
+        {
+          "t": "Demander aux auteurs de justifier chaque refus, ce qui rendra le taux plus fiable",
+          "ok": false,
+          "why": "Refuser devient plus coûteux qu'accepter, donc le taux monte sans que les alertes soient plus justes."
+        },
+        {
+          "t": "Réduire le nombre de commentaires par PR, pour que chacun soit lu avec attention",
+          "ok": false,
+          "why": "Bonne idée contre la fatigue des auteurs, mais elle ne dit pas si les alertes sont vraies."
+        }
+      ],
+      "takeaway": "Taux d'acceptation et précision sont deux mesures différentes. On bloque sur la seconde."
+    },
+    {
+      "id": "revue-04",
+      "obj": [
+        "A7.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un développeur approuve la PR d'un agent. L'agent pousse ensuite un correctif après un check rouge, puis la file de merge fusionne. Le défaut en production vient de ce dernier commit. Quel contrôle répond à la cause ?",
+      "options": [
+        {
+          "t": "Exiger deux approbations humaines au lieu d'une à l'ouverture de chaque PR d'agent",
+          "ok": false,
+          "why": "Deux personnes auraient approuvé le premier commit, et le second serait passé de la même façon. Deux approbations servent quand le risque du changement le justifie."
+        },
+        {
+          "t": "Ajouter une mention « généré par IA » sur chaque commit pour alerter le relecteur",
+          "ok": false,
+          "why": "Le relecteur n'a jamais été rappelé après le second commit. La mention ne change rien à cela."
+        },
+        {
+          "t": "Demander à l'agent de prévenir le relecteur quand il pousse après une approbation",
+          "ok": false,
+          "why": "C'est une consigne que l'agent peut oublier, et le merge resterait possible sans nouvelle lecture."
+        },
+        {
+          "t": "Annuler les approbations existantes à chaque nouveau push sur la branche de la PR",
+          "ok": true,
+          "why": "Le merge exige alors une approbation de l'état réellement fusionné. Le contrôle est imposé par la plateforme, pas par l'agent."
+        }
+      ],
+      "takeaway": "Une approbation porte sur un état du code. Quand le code change, elle doit tomber."
+    },
+    {
+      "id": "revue-05",
+      "obj": [
+        "A7.3"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "La règle de branche exige « au moins une approbation ». Un agent ouvre les PR sous l'identité `dev-bot`, un autre les relit et les approuve sous `review-bot`. L'audit découvre 300 merges sans lecture humaine. Quelle correction garde la vitesse sur le risque faible et rétablit la responsabilité ?",
+      "options": [
+        {
+          "t": "Donner aux deux agents des modèles de fournisseurs différents, pour que leurs erreurs soient indépendantes",
+          "ok": false,
+          "why": "La qualité technique peut monter, mais aucune personne ne répond toujours du changement."
+        },
+        {
+          "t": "Interdire toute approbation par un bot et faire relire chaque PR par un humain, sans distinction",
+          "ok": false,
+          "why": "On rétablit la responsabilité, mais une file unique pousse à tamponner. L'énoncé demande de garder la vitesse sur le risque faible."
+        },
+        {
+          "t": "Écrire une politique signée par un humain : bot admis sur des chemins listés, code owner exigé ailleurs",
+          "ok": true,
+          "why": "L'exception devient explicite, limitée et signée. Partout ailleurs, seule une personne peut satisfaire la règle."
+        },
+        {
+          "t": "Faire signer les commits des deux agents afin de prouver leur origine lors du prochain audit",
+          "ok": false,
+          "why": "On saura mieux quel bot a agi. L'audit reproche l'absence de lecture humaine."
+        }
+      ],
+      "takeaway": "Dans une règle d'approbation, demande qui compte, pas seulement combien."
+    },
+    {
+      "id": "revue-06",
+      "obj": [
+        "A7.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe ajoute un fichier CODEOWNERS qui désigne les experts du module de paiement. Deux semaines plus tard, une PR d'agent touchant ce module est fusionnée avec l'approbation d'un stagiaire d'une autre équipe. Que manque-t-il ?",
+      "options": [
+        {
+          "t": "Une consigne dans `CLAUDE.md` demandant à l'agent d'attendre les experts du paiement",
+          "ok": false,
+          "why": "La consigne dépend du modèle, et elle ne s'applique pas à la personne qui fusionne."
+        },
+        {
+          "t": "L'exigence d'une revue des code owners dans la règle de protection de la branche",
+          "ok": true,
+          "why": "Sans elle, le fichier sollicite les experts, mais n'importe quelle approbation valide satisfait la règle."
+        },
+        {
+          "t": "Une revue IA spécialisée dans le paiement, avec des consignes écrites par les experts",
+          "ok": false,
+          "why": "Utile en complément. Elle ne garantit toujours pas qu'un code owner a accepté le changement."
+        },
+        {
+          "t": "Un second fichier CODEOWNERS dans le dossier du module, plus précis que celui de la racine",
+          "ok": false,
+          "why": "Le bon expert était déjà désigné. Un fichier plus précis aiderait si la mauvaise équipe avait été sollicitée. Ici, c'est l'obligation qui manque."
+        }
+      ],
+      "takeaway": "CODEOWNERS désigne. C'est la règle de branche qui oblige."
+    },
+    {
+      "id": "revue-07",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un même agent écrit le code, les tests et la revue de chaque PR, dans la même session. Tout est vert depuis six semaines, et le taux de rollback a doublé. Quelle modification attaque la cause ?",
+      "options": [
+        {
+          "t": "Séparer les rôles : tests tirés du besoin, relecteur en contexte neuf, tests qui échouent sur l'ancien code",
+          "ok": true,
+          "why": "Les trois étages partageaient la même incompréhension. On restaure des vérifications qui peuvent contredire l'auteur."
+        },
+        {
+          "t": "Relever le seuil de couverture de 70 % à 90 % pour obliger l'agent à écrire davantage de tests sur chaque changement",
+          "ok": false,
+          "why": "Le même agent écrira plus de tests qui confirment sa propre lecture. Le seuil aiderait si du code n'était pas testé du tout."
+        },
+        {
+          "t": "Passer l'agent à un effort de raisonnement plus élevé pour qu'il détecte ses propres erreurs avant d'ouvrir la PR",
+          "ok": false,
+          "why": "Il relira avec les mêmes hypothèses. Le défaut est un manque d'indépendance."
+        },
+        {
+          "t": "Demander à l'agent une seconde relecture dans la même session, avec une liste de contrôle détaillée",
+          "ok": false,
+          "why": "Le contexte contient déjà ses justifications. Une relecture de plus par le même auteur reste corrélée."
+        }
+      ],
+      "takeaway": "Des contrôles empilés ne protègent que s'ils peuvent se tromper différemment."
+    },
+    {
+      "id": "revue-08",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Trois relecteurs reçoivent 110 PR d'agents par jour et approuvent en moyenne en 50 secondes. Quelles mesures réduisent réellement le risque sans bloquer la livraison ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Classer chaque PR par des règles sur les chemins, la taille et les tests modifiés",
+          "ok": true,
+          "why": "Le temps humain va aux changements risqués, et l'auteur ne choisit pas son niveau."
+        },
+        {
+          "t": "Refuser les PR au-delà d'une taille fixée, hors code généré",
+          "ok": true,
+          "why": "Une petite PR peut être lue, et un agent redécoupe sans difficulté."
+        },
+        {
+          "t": "Relire un échantillon des PR classées à faible risque",
+          "ok": true,
+          "why": "On vérifie que le classement reste juste, pour un coût faible."
+        },
+        {
+          "t": "Imposer au moins dix minutes de lecture par PR, mesurées par l'outil de revue",
+          "ok": false,
+          "why": "110 PR à dix minutes font plus de 18 heures par jour pour trois personnes. La file se bloque, ou l'onglet reste ouvert sans être lu."
+        },
+        {
+          "t": "Laisser l'agent auteur proposer un niveau de risque plus bas, avec sa justification",
+          "ok": false,
+          "why": "L'entité contrôlée fixerait le niveau de son propre contrôle. Un modèle peut relever le niveau, jamais l'abaisser."
+        }
+      ],
+      "takeaway": "Le temps de relecture est un budget : on réduit la taille, on route par risque, on échantillonne le reste."
+    },
+    {
+      "id": "revue-09",
+      "obj": [
+        "D8.2",
+        "A7.3"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Un auditeur veut savoir quels contrôles d'une chaîne de livraison assistée par IA sont de façade. Lesquels désignes-tu ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Un script ajoute `Reviewed-by` avec le nom du responsable à chaque commit de merge",
+          "ok": true,
+          "why": "La ligne est produite sans lecture. Elle ne prouve aucune action de cette personne."
+        },
+        {
+          "t": "Le check de sécurité s'affiche en rouge, mais il n'est pas requis pour fusionner",
+          "ok": true,
+          "why": "Un résultat négatif n'a aucun effet sur le merge. C'est un voyant, pas une barrière."
+        },
+        {
+          "t": "La revue IA bloque uniquement la classe « secret exposé », avec dérogation humaine enregistrée",
+          "ok": false,
+          "why": "Le périmètre est étroit, l'effet est réel et le contournement laisse une trace."
+        },
+        {
+          "t": "Les PR qui touchent `.github/workflows` exigent l'approbation de l'équipe plateforme",
+          "ok": false,
+          "why": "C'est une vraie protection : l'agent ne peut pas modifier seul les règles qui le contrôlent."
+        },
+        {
+          "t": "Chaque mois, des défauts connus sont introduits et l'on compte ceux que chaque étage arrête",
+          "ok": false,
+          "why": "C'est justement la mesure qui révèle les façades : elle montre quel étage dit non."
+        }
+      ],
+      "takeaway": "Un contrôle réel peut dire non, et ce non a un effet que l'auteur ne peut pas annuler."
+    },
+    {
+      "id": "revue-10",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une revue IA bloque depuis trois mois la classe « perte de données », avec 3 % de dérogations. Le fournisseur retire le modèle utilisé et l'équipe bascule sur son successeur. La semaine suivante, les dérogations atteignent 19 %. Que faire en premier ?",
+      "options": [
+        {
+          "t": "Supprimer la possibilité de dérogation, car les équipes en abusent depuis la bascule",
+          "ok": false,
+          "why": "La hausse coïncide avec le changement de modèle. On retirerait la seule issue en cas de fausse alerte."
+        },
+        {
+          "t": "Relever le seuil de gravité du check jusqu'à retrouver un taux de dérogation proche de 3 %",
+          "ok": false,
+          "why": "On règle un cadran sans savoir ce que le nouveau modèle voit ou rate : le taux peut baisser parce qu'il se tait. Ce réglage vient après la calibration."
+        },
+        {
+          "t": "Élargir le blocage à d'autres classes, pour diluer les fausses alertes sur un plus grand nombre de PR",
+          "ok": false,
+          "why": "On étend un pouvoir qui n'est plus calibré."
+        },
+        {
+          "t": "Repasser le check en consultatif et refaire la calibration avec le nouveau modèle",
+          "ok": true,
+          "why": "La précision démontrée appartenait à l'ancien modèle. Le pouvoir de blocage se prouve à nouveau."
+        }
+      ],
+      "takeaway": "Un juge changé est un juge non calibré : il perd son pouvoir de blocage jusqu'à preuve du contraire."
+    },
+    {
+      "id": "revue-11",
+      "obj": [
+        "D8.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "La règle de l'équipe autorise le blocage d'une classe si la borne basse de l'intervalle de confiance de sa précision atteint 85 %. Après arbitrage, « secret exposé » compte 19 alertes vraies sur 20 (95 %), et « contrôle d'accès » 186 sur 200 (93 %). Que décider ?",
+      "options": [
+        {
+          "t": "Bloquer sur « secret exposé », dont la précision mesurée est la plus haute des deux",
+          "ok": false,
+          "why": "95 % sur 20 cas est compatible avec une précision réelle inférieure à 80 %. Le taux le plus haut est ici le moins prouvé."
+        },
+        {
+          "t": "Bloquer sur les deux classes, puisque chacune dépasse largement le seuil de 85 %",
+          "ok": false,
+          "why": "La règle porte sur la borne basse, pas sur la moyenne. La première classe ne la satisfait pas."
+        },
+        {
+          "t": "Bloquer sur « contrôle d'accès » et continuer le shadow mode sur « secret exposé »",
+          "ok": true,
+          "why": "200 cas resserrent l'intervalle : sa borne basse est proche de 89 %. Avec 20 cas, elle tombe vers 76 %, donc il faut plus d'exemples."
+        },
+        {
+          "t": "Fusionner les deux classes, ce qui donne 205 vraies alertes sur 220 et un intervalle plus étroit",
+          "ok": false,
+          "why": "On cache une classe mal connue derrière une classe bien mesurée. La précision se prouve pour chaque classe qui bloque."
+        }
+      ],
+      "takeaway": "Un taux sans la taille de l'échantillon ne prouve rien : on décide sur la borne basse, classe par classe."
+    },
+    {
+      "id": "revue-12",
+      "obj": [
+        "A7.3"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Pour la traçabilité, une banque fait ouvrir les PR de ses agents par l'identité `dev-agent`. La règle exige une approbation humaine et annule les approbations périmées. L'audit relève que 70 % des changements sur les virements ont été approuvés par la personne qui avait lancé l'agent. Quelle correction répond au constat ?",
+      "options": [
+        {
+          "t": "Faire ouvrir les PR sous le compte du développeur, qui ne pourra plus les approuver lui-même",
+          "ok": false,
+          "why": "L'auto-approbation disparaît, mais on perd la distinction entre l'agent et la personne, et l'agent hérite des droits du développeur."
+        },
+        {
+          "t": "Exiger sur ces chemins l'approbation d'un code owner différent du commanditaire",
+          "ok": true,
+          "why": "La séparation des tâches est rétablie là où le risque le justifie, et l'identité propre de l'agent est conservée."
+        },
+        {
+          "t": "Ajouter une revue IA indépendante, qui signale les défauts avant l'approbation humaine",
+          "ok": false,
+          "why": "La qualité technique peut monter, mais la même personne commande et accepte toujours le changement."
+        },
+        {
+          "t": "Inscrire le nom du commanditaire dans chaque commit pour que l'audit puisse le retrouver",
+          "ok": false,
+          "why": "L'audit l'a déjà retrouvé. Une trace constate le cumul des rôles, elle ne l'empêche pas."
+        }
+      ],
+      "takeaway": "Une identité d'agent séparée améliore la trace, et oblige à vérifier que celui qui commande n'est pas celui qui accepte."
+    }
+  ]
+}
