@@ -1,291 +1,205 @@
-/* Son du cours. Aucun fichier audio, aucune bibliothèque : chaque son est calculé ici, puis joué par Web Audio.
+/* Son du cours : un piano à queue, des cordes et des cuivres, joués par Web Audio à partir d'enregistrements libres (src/sons).
    L'interface parle à ce module par un seul événement :
    document.dispatchEvent(new CustomEvent('cc:sfx', { detail: { name: 'answer-right', streak: 3 } }))
    Les événements : quiz-start, question, answer-right, answer-wrong, quiz-end, quiz-leave, exam-final, confetti, door, flip, window.
-   Tout est accordé : l'interface joue en fa majeur, la musique des QCM en ré mineur, donc une bonne réponse résout la tension. */
+   Tout est en ré mineur. L'orchestre grandit de deux façons : avec la lumière de la ville, et tant qu'une question reste ouverte. */
 (() => {
 'use strict';
 const SR = 44100, TAU = 2 * Math.PI;
-const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const zero = (sec) => new Float32Array(Math.ceil(sec * SR));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-/* ---------- Outils de synthèse ---------- */
-
-/* Courbe par points [temps, valeur], adoucie entre deux points. */
-const curve = (pts) => (t) => {
-  if (t <= pts[0][0]) return pts[0][1];
-  for (let i = 1; i < pts.length; i++) if (t < pts[i][0]) { const [a, x] = pts[i - 1], [b, y] = pts[i], u = (t - a) / (b - a); return x + (y - x) * u * u * (3 - 2 * u); }
-  return pts[pts.length - 1][1];
-};
-/* Synthèse modale : une somme de résonances [rapport, amplitude, durée à -60 dB], comme une lame ou un verre qu'on frappe. */
-const modal = (out, f, parts, gain = 1, t0 = 0) => {
-  for (const [ratio, amp, t60] of parts) {
-    const w = (TAU * f * ratio) / SR; if (w > 2.7) continue;
-    const r = 10 ** (-3 / (t60 * SR)), c = 2 * r * Math.cos(w), r2 = r * r; let a = 0, b = r * Math.sin(w) * amp * gain;
-    for (let i = Math.floor(t0 * SR); i < out.length; i++) { out[i] += a; const n = c * b - r2 * a; a = b; b = n; }
+/* ---------- Enregistrements ---------- */
+/* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
+const banque = {};
+/* Les bruitages d'abord : ils doivent être prêts au premier clic. */
+const ORDRE = ['piano-doux', 'pizz', 'harpe', 'piano-fort', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+async function load(list) {
+  const dec = new OfflineAudioContext(1, 1, SR), rang = (x) => { const k = ORDRE.indexOf(x.i); return k < 0 ? 99 : k; };
+  for (const x of [...list].sort((a, b) => rang(a) - rang(b))) {
+    const s = atob(x.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    const b = await dec.decodeAudioData(u.buffer).catch(() => null); if (!b) continue;
+    /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
+    const d = b.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.015) on++;
+    (banque[x.i] ??= []).push({ m: x.m, c: x.c || 0, b, on: Math.max(0, on / SR - 0.003) });
   }
-  return out;
-};
-/* Filtre à variables d'état, stable quand la coupure bouge. */
-const filter = () => {
-  let z1 = 0, z2 = 0, f0 = -1, g = 0; const o = { lp: 0, bp: 0, hp: 0 };
-  return (x, f, q) => {
-    if (f !== f0) { g = Math.tan((Math.PI * clamp(f, 20, 19000)) / SR); f0 = f; }
-    const k = 1 / q, v1 = (z1 + g * (x - z2)) / (1 + g * (g + k)), v2 = z2 + g * v1; z1 = 2 * v1 - z1; z2 = 2 * v2 - z2;
-    o.lp = v2; o.bp = v1 * k; o.hp = x - k * v1 - v2; return o;
-  };
-};
-/* Dent de scie sans repliement audible. */
-const saw = (p = 0) => (f) => {
-  const d = f / SR; p += d; if (p >= 1) p -= 1; let v = 2 * p - 1;
-  if (p < d) { const t = p / d; v -= t + t - t * t - 1; } else if (p > 1 - d) { const t = (p - 1) / d; v -= t * t + t + t + 1; }
-  return v;
-};
-/* Souffle filtré, ajouté à partir de t0. */
-const noise = (out, { t0 = 0, dur, lo, hi, q = 0.7, gain = 1, env, seed = 1 }) => {
-  const r = rng(seed), h = filter(), l = filter(), n = Math.min(out.length, Math.floor((t0 + dur) * SR)), s = Math.floor(t0 * SR);
-  for (let i = s; i < n; i++) { const t = (i - s) / SR, u = t / dur; const x = l(h(2 * r() - 1, typeof lo === 'function' ? lo(t) : lo, q).hp, typeof hi === 'function' ? hi(t) : hi, q).lp; out[i] += x * gain * (env ? env(t) : (1 - u) ** 3); }
-  return out;
-};
-/* Corde pincée (Karplus-Strong), accordée au centième d'échantillon. */
-const pluck = (f, dur, { t60, soft, pos = 0.18, bright = 0.5, seed = 7 }) => {
-  const out = zero(dur), P = SR / f, n = Math.floor(P), r = rng(seed), exc = new Float32Array(n + 1), l = filter();
-  for (let i = 0; i <= n; i++) exc[i] = l(2 * r() - 1, soft, 0.6).lp;
-  const mean = exc.reduce((a, b) => a + b, 0) / exc.length, g = 10 ** ((-3 * P) / (t60 * SR)), D = P - bright, k = Math.floor(D), fr = D - k, off = Math.max(1, Math.round(pos * P));
-  const past = (i) => (i < 0 ? 0 : out[i]);
-  for (let i = 0; i < out.length; i++) {
-    const x = i <= n ? exc[i] - mean - (i >= off ? exc[i - off] - mean : 0) : 0, a = i - k;
-    const y0 = past(a) * (1 - fr) + past(a - 1) * fr, y1 = past(a - 1) * (1 - fr) + past(a - 2) * fr;
-    out[i] = x + g * ((1 - bright) * y0 + bright * y1);
-  }
-  return out;
-};
-/* Résonance de caisse : quelques bosses qui donnent du bois aux cordes. */
-const body = (out, peaks) => {
-  const fs = peaks.map(([f, q, g]) => [filter(), f, q, g]);
-  for (let i = 0; i < out.length; i++) { const x = out[i]; let y = x; for (const [fl, f, q, g] of fs) y += fl(x, f, q).bp * g; out[i] = y; }
-  return out;
-};
-/* Voix, cuivre, sifflet : une source dont tous les réglages suivent une courbe, relue toutes les 32 échantillons. */
-const drive = (dur, at, tone) => {
-  const out = zero(dur); let c = at(0);
-  for (let i = 0; i < out.length; i++) { if (i % 32 === 0) c = at(i / SR); out[i] = tone(c, i / SR); }
-  return out;
-};
-/* Niveau de crête fixé, début et fin sans clic. */
-const finish = (out, peak = 0.9, warm = 0) => {
-  let m = 0;
-  if (warm) for (let i = 0; i < out.length; i++) out[i] = Math.tanh(out[i] * warm);
-  for (const x of out) m = Math.max(m, Math.abs(x));
-  const g = m ? peak / m : 0, tail = Math.min(out.length, Math.floor(0.012 * SR));
-  for (let i = 0; i < out.length; i++) out[i] *= g * Math.min(1, i / 20, (out.length - 1 - i) / tail);
-  return out;
-};
-
-/* ---------- Instruments ---------- */
-const LAME = [[1, 1, 1.1], [2.01, 0.12, 0.45], [5.42, 0.2, 0.16], [8.6, 0.05, 0.07]];
-const VERRE = [[1, 1, 1.5], [1.0035, 0.5, 1.3], [2.76, 0.28, 0.7], [5.4, 0.1, 0.3], [8.93, 0.04, 0.15]];
-const wah = (dur, f, cut, amp, q = 2.6) => { const s = saw(), l = filter(), m = filter(); return drive(dur, (t) => ({ f: f(t), c: cut(t), a: amp(t) }), (c) => { const x = l(s(c.f), c.c, q).lp; return m(x, 260, 0.7).hp * c.a; }); };
-/* Petite créature : trois résonances de bouche posées sur une source de voix. */
-const mouth = (dur, f, amp, F1, F2, air = 0.05, seed = 3) => {
-  const s = saw(), a = filter(), b = filter(), c3 = filter(), sm = filter(), r = rng(seed);
-  return drive(dur, (t) => ({ f: f(t), a: amp(t), p: F1(t), q: F2(t) }), (c) => { const x = sm(s(c.f), 2400, 0.7).lp + (2 * r() - 1) * air; return (a(x, c.p, 5).bp + b(x, c.q, 7).bp * 0.7 + c3(x, 3300, 6).bp * 0.16) * c.a; });
-};
-const I = {
-  /* Doigt sur du bois tendre. */
-  tap: (m) => { const o = zero(0.26); modal(o, hz(m), [[1, 1, 0.17], [2.71, 0.26, 0.06], [5.2, 0.08, 0.03]]); noise(o, { dur: 0.007, lo: 300, hi: 2200, gain: 0.5, seed: m }); return finish(o, 0.9, 1.2); },
-  kalimba: (m) => { const o = zero(1.25); modal(o, hz(m), LAME); modal(o, 190, [[1, 0.25, 0.09]]); noise(o, { dur: 0.012, lo: 1400, hi: 4200, gain: 0.32, seed: m }); return finish(o, 0.9, 1.5); },
-  verre: (m) => finish(modal(zero(1.7), hz(m), VERRE), 0.9),
-  marimba: (m) => { const o = zero(0.55); modal(o, hz(m), [[1, 1, 0.42], [3.93, 0.28, 0.1], [9.6, 0.07, 0.04]]); noise(o, { dur: 0.008, lo: 400, hi: 2600, gain: 0.3, seed: m }); return finish(o, 0.9, 1.3); },
-  /* Vibraphone de film noir : le trémolo tourne à 5,2 Hz. */
-  vibra: (m) => { const o = modal(zero(1.8), hz(m), [[1, 1, 1.6], [4, 0.16, 0.5], [10.1, 0.03, 0.1]]); for (let i = 0; i < o.length; i++) o[i] *= 0.78 + 0.22 * Math.cos((TAU * 5.2 * i) / SR); return finish(o, 0.9); },
-  pizz: (m) => finish(body(pluck(hz(m), 0.6, { t60: 0.38, soft: 3200, bright: 0.45, seed: m }), [[290, 3, 0.9], [480, 4, 0.7], [1250, 3, 0.3]]), 0.9),
-  basse: (m) => { const o = pluck(hz(m), 1.1, { t60: 1.2, soft: 1500, bright: 0.5, pos: 0.23, seed: m }); modal(o, hz(m), [[1, 0.5, 0.7]]); noise(o, { dur: 0.012, lo: 500, hi: 1800, gain: 0.18, seed: m }); return finish(body(o, [[105, 2, 0.8], [210, 3, 0.8], [620, 3, 0.45]]), 0.9, 1.1); },
-  /* Horloge : deux coups différents, « tic » et « tac ». */
-  tic: () => { const o = zero(0.12); modal(o, 2350, [[1, 0.7, 0.03], [1.62, 0.5, 0.022], [2.9, 0.25, 0.012]]); modal(o, 640, [[1, 0.9, 0.045]]); return finish(o, 0.9); },
-  tac: () => { const o = zero(0.12); modal(o, 1780, [[1, 0.7, 0.034], [1.71, 0.4, 0.02], [3.1, 0.2, 0.012]]); modal(o, 470, [[1, 1, 0.055]]); return finish(o, 0.9); },
-  shaker: (n) => finish(noise(zero(0.09), { dur: 0.085, lo: 4800, hi: 9500, seed: 40 + n, env: curve([[0, 0], [0.018, 1], [0.04, 0.3], [0.085, 0]]) }), 0.9),
-  coeur: () => { let p = 0; const o = drive(0.34, (t) => ({ f: 46 + 62 * Math.exp(-t * 32), a: Math.min(1, t * 300) * Math.exp(-t * 13) }), (c) => { p += (TAU * c.f) / SR; return Math.sin(p) * c.a; }); return finish(o, 0.9, 2.2); },
-  /* Cordes en trémolo, quatre pupitres un peu désaccordés. */
-  cordes: (m) => { const v = [-0.09, -0.02, 0.07].map((d, i) => ({ s: saw(i * 0.23), f: hz(m + d), w: 6.1 + i * 0.41, i, g: 0 })), l = filter(), a = curve([[0, 0], [1.1, 1], [2.1, 0.9], [2.9, 0]]);
-    return finish(body(drive(2.9, (t) => { for (const x of v) x.g = 0.55 + 0.45 * Math.sin(TAU * x.w * t + x.i); const e = a(t); return { e, c: 900 + 900 * e }; }, (c) => { let x = 0; for (const o of v) x += o.s(o.f) * o.g; return l(x, c.c, 0.7).lp * c.e; }), [[460, 3, 0.5], [2600, 2, 0.25]]), 0.9); },
-  /* Accord de cuivres doux, pour les victoires. */
-  cuivre: (m) => { const v = [saw(0), saw(0.4)], l = filter(), a = curve([[0, 0], [0.09, 1], [0.5, 0.75], [1.5, 0]]); return finish(drive(1.5, (t) => ({ a: a(t), c: 320 + 1500 * a(t) }), (c) => l(v[0](hz(m - 0.04)) + v[1](hz(m + 0.05)), c.c, 0.8).lp * c.a), 0.9); },
-  bouchon: () => { let p = 0; const o = drive(0.16, (t) => ({ f: 260 + 900 * (1 - Math.exp(-t * 42)), a: Math.min(1, t * 900) * Math.exp(-t * 34) }), (c) => { p += (TAU * c.f) / SR; return Math.sin(p) * c.a; }); noise(o, { dur: 0.03, lo: 700, hi: 5200, gain: 0.5, seed: 9 }); return finish(o, 0.9, 1.3); },
-  papier: (n) => { const o = zero(0.2); noise(o, { dur: 0.07, lo: 900, hi: curve([[0, 2400], [0.07, 6800]]), seed: 60 + n, env: curve([[0, 0], [0.05, 1], [0.07, 0]]) }); noise(o, { t0: 0.075, dur: 0.05, lo: 500, hi: 3600, gain: 1.3, seed: 70 + n }); modal(o, 210, [[1, 0.35, 0.05]], 1, 0.075); return finish(o, 0.9); },
-  /* Pluie de confettis : beaucoup de petits froissements de plus en plus rares. */
-  froufrou: () => { const o = zero(1.5), r = rng(5); for (let i = 0; i < 46; i++) { const t = 1.35 * r() ** 1.7; noise(o, { t0: t, dur: 0.02 + 0.03 * r(), lo: 1800 + 2500 * r(), hi: 7000, gain: (1 - t / 1.5) * (0.3 + 0.7 * r()), seed: 100 + i }); } return finish(o, 0.9); },
-  souffle: () => finish(noise(zero(0.55), { dur: 0.55, lo: 140, hi: curve([[0, 260], [0.3, 1500], [0.55, 500]]), seed: 21, env: curve([[0, 0], [0.22, 1], [0.55, 0]]) }), 0.9),
-  loquet: () => { const o = zero(0.2); modal(o, 1320, [[1, 0.4, 0.04], [2.31, 0.3, 0.025]]); modal(o, 330, [[1, 1, 0.07]], 1, 0.03); modal(o, 1750, [[1, 0.35, 0.03]], 1, 0.045); return finish(o, 0.9); },
-
-  /* Les moqueries. Une seule note de chaque, assemblées plus bas. */
-  sourdine: (m) => wah(0.3, (t) => hz(m) * (1 + 0.012 * Math.sin(TAU * 6.5 * t)), curve([[0, 380], [0.07, 1500], [0.16, 900], [0.3, 380]]), curve([[0, 0], [0.025, 1], [0.17, 0.8], [0.28, 0]])),
-  plainte: (m) => wah(1.15, (t) => hz(m - 1.6 * clamp((t - 0.35) / 0.8, 0, 1) ** 1.6) * (1 + 0.022 * clamp(t * 2, 0, 1) * Math.sin(TAU * 5.4 * t)), (t) => 520 + 850 * Math.max(0, Math.sin(TAU * 2.7 * t + 0.4)) * (1 - t / 1.4), curve([[0, 0], [0.04, 1], [0.8, 0.75], [1.12, 0]])),
-  ohoh: () => mouth(0.8, curve([[0, 372], [0.16, 392], [0.23, 300], [0.34, 296], [0.7, 247]]), curve([[0, 0], [0.03, 1], [0.13, 0.9], [0.17, 0], [0.25, 0], [0.29, 1], [0.5, 0.8], [0.76, 0]]), curve([[0, 820], [0.2, 800], [0.26, 560], [0.7, 470]]), curve([[0, 1500], [0.2, 1400], [0.26, 1000], [0.7, 860]])),
-  hihi: () => { const k = 6, w = 0.118, one = (t) => { const u = (t % w) / w; return t < k * w ? Math.sin(Math.PI * clamp(u / 0.72, 0, 1)) ** 0.7 * (1 - (0.55 * t) / (k * w)) : 0; }; return mouth(k * w + 0.05, (t) => 560 - 26 * Math.floor(t / w) + 70 * Math.sin(Math.PI * ((t % w) / w)), one, () => 430, () => 2350, 0.16); },
-  degonfle: () => { let p = 0; const r = rng(8), b = filter(), f = curve([[0, 880], [0.1, 1080], [0.95, 210]]), a = curve([[0, 0], [0.05, 1], [0.75, 0.8], [0.95, 0]]); return drive(0.95, (t) => ({ f: f(t) * (1 + 0.035 * Math.sin(TAU * (7 + 9 * t) * t)), a: a(t) }), (c) => { p += (TAU * c.f) / SR; return (Math.sin(p) + 0.22 * Math.sin(2 * p) + 0.1 * Math.sin(3 * p) + b(2 * r() - 1, c.f * 2, 3).bp * 0.5) * c.a; }); },
-  ressort: () => { const s = saw(), b = filter(); return drive(1.3, (t) => ({ f: 98 * (1 + 0.05 * Math.sin(TAU * 9 * t) * Math.exp(-t * 3)), c: 900 + 750 * Math.sin(TAU * (11 - 5 * t) * t) * Math.exp(-t * 2.2), a: Math.min(1, t * 400) * Math.exp(-t * 4.6) * clamp((1.3 - t) / 0.4, 0, 1) }), (c) => b(s(c.f), c.c, 6).bp * c.a); },
-  basson: (m) => { const s = saw(), a = filter(), b = filter(), l = filter(), e = curve([[0, 0], [0.02, 1], [0.12, 0.7], [0.24, 0]]); return drive(0.24, (t) => ({ a: e(t) }), (c) => { const x = s(hz(m)); return (a(x, 470, 3).bp + b(x, 1180, 4).bp * 0.4 + l(x, 420, 0.7).lp * 0.45) * c.a; }); },
-};
-for (const k of ['sourdine', 'plainte', 'ohoh', 'hihi', 'degonfle', 'ressort', 'basson']) { const f = I[k]; I[k] = (m) => finish(f(m), 0.9, 0); }
-const PITCHED = new Set(['tap', 'kalimba', 'verre', 'marimba', 'vibra', 'pizz', 'basse', 'cordes', 'cuivre', 'sourdine', 'plainte', 'basson']);
+}
 
 /* ---------- Table de mixage ---------- */
 function mixer(ctx, dest = ctx.destination) {
-  const cache = {}, live = new Set(); let key = 0;
+  const live = new Set(), tour = {};
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.knee.value = 12; comp.attack.value = 0.004; comp.release.value = 0.18;
-  const out = gain(0.9, dest), sum = gain(1, comp); comp.connect(out);
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; lp.Q.value = 0.5; lp.connect(sum);
-  const bus = { sfx: gain(1, sum), mus: gain(0, lp) };
-  /* Une petite pièce en bois plutôt qu'une cathédrale : 0,9 s, de plus en plus sourde. */
-  const conv = ctx.createConvolver(), ir = ctx.createBuffer(2, SR * 0.9, SR);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c), r = rng(90 + c), l = filter(); let f = 0, a = 0; for (let i = 0; i < d.length; i++) { const t = i / SR; if (i % 64 === 0) { f = 900 + 6200 * Math.exp(-t * 7); a = Math.exp(-t * 7.2) * 0.5; } d[i] = t < 0.011 ? 0 : l(2 * r() - 1, f, 0.7).lp * a; } for (const [ms, g] of [[13, 0.5], [21, 0.36], [34, 0.24]]) d[Math.floor(((ms + c * 2.3) * SR) / 1000)] += g * 0.4; }
-  conv.normalize = true; conv.buffer = ir;
-  const send = { sfx: gain(1, conv), mus: gain(1, conv) }; conv.connect(gain(0.9, sum)); const wetMus = send.mus; bus.mus.connect(wetMus); wetMus.gain.value = 0.16;
-  const buffer = (name, arg) => { const id = name + ':' + arg; if (!cache[id]) { const d = I[name](arg), b = ctx.createBuffer(1, d.length, SR); b.copyToChannel(d, 0); cache[id] = b; } return cache[id]; };
-  const play = (name, arg, t, vol = 0.5, { pan = 0, wet = 0.25, to = 'sfx', rate = 1 } = {}) => {
-    const b = buffer(name, PITCHED.has(name) ? arg + key : arg || 0), s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner();
-    s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = pan; s.connect(g).connect(p).connect(bus[to]);
-    if (to === 'sfx' && wet) { const w = ctx.createGain(); w.gain.value = wet; p.connect(w).connect(send.sfx); }
-    const n = { s, t, end: t + b.duration / rate, to }; live.add(n); s.start(t);
-    for (const x of live) if (x.end < t - 1) live.delete(x);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.knee.value = 14; comp.attack.value = 0.008; comp.release.value = 0.25;
+  const out = gain(0.92, dest), sum = gain(1, comp); comp.connect(out);
+  /* Une grande salle de pierre : 2,8 s de résonance, sourde dans l'aigu. */
+  const conv = ctx.createConvolver(), n = Math.floor(SR * 2.8), ir = ctx.createBuffer(2, n, SR);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c), r = rng(90 + c); let y = 0, k = 1, a = 0; for (let i = Math.floor(0.022 * SR); i < n; i++) { if (i % 64 === 0) { const t = i / SR; k = 0.1 + 0.5 * Math.exp(-t * 3.2); a = Math.exp(-t * 2.5) * Math.min(1, t * 14); } y += k * (2 * r() - 1 - y); d[i] = y * a; } }
+  conv.buffer = ir; conv.connect(gain(1.1, sum));
+  const bus = { sfx: gain(0.85, sum), mus: gain(0, sum) }, send = ctx.createBiquadFilter(); send.type = 'highpass'; send.frequency.value = 190; send.Q.value = 0.5; send.connect(conv); bus.mus.connect(gain(0.34, send)); /* les graves restent secs, sinon tout se noie */
+  const pick = (inst, m) => { const l = banque[inst]; if (!l) return null; if (l[0].m == null || m == null) return l[0]; let b = 99; for (const x of l) b = Math.min(b, Math.abs(x.m - m)); const c = l.filter((x) => Math.abs(x.m - m) === b); tour[inst] = (tour[inst] || 0) + 1; return c[tour[inst] % c.length]; };
+  /* v : force. d : durée tenue. a, r : attaque et relâche. sw : crescendo. lp : assourdi. off : entrée dans l'enregistrement. bend : [[temps, demi-tons]]. */
+  const play = (inst, m, t, v = 0.5, { d = 9, a = 0.004, r = 0.3, sw = 0, lp = 0, off = 0, bend, pan = 0, wet = 0.35, to = 'sfx', cents = 0 } = {}) => {
+    const x = pick(inst, m); if (!x) return null;
+    const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(), semi = (x.m == null || m == null ? 0 : m - x.m) + (cents - x.c) / 100, rate = 2 ** (semi / 12);
+    s.buffer = x.b; s.playbackRate.setValueAtTime(rate, t); if (bend) for (const [bt, st] of bend) s.playbackRate.linearRampToValueAtTime(rate * 2 ** (st / 12), t + bt);
+    const len = Math.max(0.05, (x.b.duration - x.on - off) / rate - 0.02), hold = Math.min(d, len), q = g.gain;
+    q.setValueAtTime(0.0001, t); if (sw) { q.linearRampToValueAtTime(v * 0.12, t + 0.03); q.linearRampToValueAtTime(v, t + Math.max(0.05, hold * sw)); } else q.linearRampToValueAtTime(v, t + a);
+    if (d < len) q.setTargetAtTime(0, t + hold, r / 3);
+    let head = s; if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 0.4; if (typeof lp === 'function') lp(f.frequency, t); else f.frequency.value = lp; s.connect(f); head = f; }
+    head.connect(g).connect(p); p.pan.value = pan; p.connect(bus[to]); if (to === 'sfx' && wet) p.connect(gain(wet, send));
+    const end = t + Math.min(len, d < len ? hold + r * 1.6 : len); s.start(t, x.on + off); s.stop(end + 0.02); const k = { s, t, end, to }; live.add(k); for (const y of live) if (y.end < t - 1) live.delete(y);
+    return k;
   };
-  return { ctx, play, buffer, bus, lp, live, out, setKey: (k) => { key = k; }, get key() { return key; } };
+  /* Le piano change de timbre avec la force : deux couches enregistrées, et un feutre qui s'ouvre. */
+  const piano = (m, t, v, o = {}) => { const fort = v > 0.44; return play(fort ? 'piano-fort' : 'piano-doux', m, t, fort ? v * 0.85 : v * 1.15, { r: 0.35, lp: 700 + 9500 * v * v + 6 * Math.max(0, m - 48) * 12, pan: clamp((m - 60) / 60, -0.4, 0.4), ...o }); };
+  /* Un archet ne tient que quatre secondes : au-delà, un deuxième prend le relais en fondu. */
+  const arco = (inst, m, t, v, d, o = {}) => { for (let k = 0; d > 0.1 && k < 6; k++, t += 2.7, d -= 2.7) play(inst, m, t, v, { a: k ? 0.7 : 0.28, r: 0.7, d: Math.min(d, 2.9), ...o }); };
+  /* Bruits de mécanique : feutre et papier, seuls sons calculés. */
+  const cache = {};
+  const bruit = (name, t, v, { pan = 0, wet = 0.1 } = {}) => {
+    const b = (cache[name] ??= (() => { const L = { feutre: 0.09, papier: 0.16 }[name], x = ctx.createBuffer(1, SR * L, SR), d = x.getChannelData(0), r = rng(7); let y = 0, z = 0; for (let i = 0; i < d.length; i++) { const u = i / SR, w = 2 * r() - 1; if (name === 'feutre') { y += 0.05 * (w - y); d[i] = (y * 2.4 + 0.5 * Math.sin(TAU * 92 * u)) * Math.exp(-u * 70) * Math.min(1, u * 900); } else { y += 0.4 * (w - y); z += 0.08 * (y - z); d[i] = (y - z) * (Math.sin(Math.PI * Math.min(1, u / 0.07)) ** 2 * 0.8 + (u > 0.075 ? Math.exp(-(u - 0.075) * 60) : 0)) * (1 - u / L); } } return x; })());
+    const s = ctx.createBufferSource(), g = gain(v, bus.sfx), p = ctx.createStereoPanner(); s.buffer = b; p.pan.value = pan; s.connect(p).connect(g); if (wet) g.connect(gain(wet, send)); s.start(t);
+  };
+  return { ctx, play, piano, arco, bruit, bus, live, out };
 }
 
 /* ---------- Bruitages de l'interface ---------- */
-const GAMME = [65, 67, 69, 72, 74, 77, 79, 81, 84, 86, 89, 91, 93];
+const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
+/* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
+const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
 function effects(mx) {
-  const { play } = mx, r = rng(Date.now() & 0xffff); let walk = 3, deck = [], last = '';
-  const wob = () => 0.86 + 0.28 * r(), side = () => (r() - 0.5) * 0.5;
-  /* Les clics se promènent dans la gamme : jamais deux fois la même note, jamais de fausse note. */
-  const stroll = () => { const s = r() < 0.5 ? -1 : 1; walk = clamp(walk + s * (r() < 0.75 ? 1 : 2), 0, 6); return GAMME[walk]; };
+  const { play, piano, arco, bruit } = mx, r = rng(Date.now() & 0xffff); let walk = 3, deck = [], last = '';
+  const wob = () => 0.88 + 0.24 * r();
+  const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
+  const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
+  const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
+  const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
+  /* Les moqueries, jouées très sérieusement par l'orchestre. Chacune rend sa durée. */
   const jokes = {
-    trompette: (t) => { [67, 66, 65].forEach((m, i) => play('sourdine', m - 5, t + i * 0.19, 0.34, { pan: 0.12, wet: 0.3 })); play('plainte', 59, t + 0.57, 0.36, { pan: 0.12, wet: 0.35 }); },
-    ohoh: (t) => { play('ohoh', 0, t, 0.42, { pan: -0.1, wet: 0.2 }); play('marimba', 53, t + 0.86, 0.3); },
-    rire: (t) => { play('basson', 50, t, 0.36); play('basson', 49, t + 0.15, 0.36); play('hihi', 0, t + 0.36, 0.36, { pan: 0.25, wet: 0.25 }); },
-    ballon: (t) => { play('degonfle', 0, t, 0.26, { pan: -0.15, wet: 0.3 }); play('tac', 0, t + 0.98, 0.5); play('marimba', 41, t + 1, 0.5); },
-    ressort: (t) => { play('pizz', 57, t, 0.4); play('pizz', 53, t + 0.12, 0.4); play('ressort', 0, t + 0.25, 0.5, { pan: 0.1, wet: 0.2 }); },
+    /* « Tan, tan, TAAAN », puis un petit plouc. */
+    drame: (t) => {
+      for (const [dt, m, v] of [[0, 38, 0.6], [0.27, 38, 0.6], [0.62, 32, 0.76]]) { const d = m === 32 ? 1.5 : 0.16; piano(m, t + dt, v, { d, wet: 0.5 }); piano(m + 12, t + dt, v, { d, wet: 0.5 }); piano(m + 24, t + dt, v * 0.7, { d }); arco('celli', m + 12, t + dt, 0.5 * v, d, { a: 0.03, r: 0.25 }); play('trombone', m + 12, t + dt, 0.4 * v, { d, r: 0.2, a: 0.02 }); play('timbales', m + 12, t + dt, 0.6 * v); }
+      play('crash', null, t + 0.62, 0.2); play('pizz', 50, t + 2.25, 0.55, { pan: 0.25 }); return 2.6;
+    },
+    /* Une marche funèbre pour ta réponse. */
+    marche: (t) => { for (const [dt, v] of [[0, 0.48], [0.52, 0.45], [0.9, 0.36], [1.04, 0.5]]) { [38, 45, 50, 53].forEach((m) => piano(m, t + dt, v, { d: dt === 1.04 ? 1 : 0.3, wet: 0.45 })); play('tambour-doux', null, t + dt, 0.5 * v); } play('basson', 38, t + 1.75, 0.5, { d: 0.42, r: 0.12, bend: [[0.2, 0], [0.5, -1]] }); return 2.4; },
+    trombone: (t) => { [58, 57, 56].forEach((m, i) => play('trombone', m, t + i * 0.27, 0.6, { d: 0.2, r: 0.09, a: 0.02, lp: wah })); play('trombone', 55, t + 0.81, 0.65, { d: 0.95, r: 0.3, a: 0.02, lp: (f, z) => { f.setValueAtTime(500, z); for (let k = 0; k < 5; k++) { f.linearRampToValueAtTime(2300 - 300 * k, z + 0.1 + k * 0.2); f.linearRampToValueAtTime(600, z + 0.2 + k * 0.2); } }, bend: [[0.35, 0], [1.1, -1.8]] }); return 2.1; },
+    /* Le pianiste entame le thème, se plante, et referme le couvercle. */
+    pianiste: (t) => { [69, 74, 76].forEach((m, i) => piano(m, t + i * 0.2, 0.5, { d: 0.24 })); [77, 78, 79, 66, 54].forEach((m) => piano(m, t + 0.62, 0.72, { d: 0.55, r: 0.2 })); play('tambour-doux', null, t + 1.5, 0.75, { wet: 0.5 }); bruit('feutre', t + 1.5, 0.8); return 1.9; },
+    basson: (t) => { [50, 48, 46, 45].forEach((m, i) => play('basson', m, t + i * 0.17, 0.6, { d: 0.08, r: 0.07, a: 0.01, wet: 0.3 })); play('basson', 38, t + 0.8, 0.7, { d: 0.6, r: 0.15, a: 0.02, bend: [[0.3, 0], [0.7, -0.8]] }); play('tuba', 26, t + 1.55, 0.6, { d: 0.22, r: 0.12 }); return 2; },
+    /* Tout l'orchestre glisse par terre. */
+    glissade: (t) => { for (const [i, m, v] of [['violons', 74, 0.3], ['violons', 69, 0.3], ['celli', 62, 0.4], ['celli', 57, 0.4]]) play(i, m, t, v, { d: 1.05, a: 0.05, r: 0.12, bend: [[0.15, 0], [1.1, -14]] }); play('tuba', 31, t + 1.22, 0.75, { d: 0.3, r: 0.15 }); play('tambour-doux', null, t + 1.22, 0.7); play('pizz', 62, t + 1.6, 0.45, { pan: 0.3 }); return 1.9; },
   };
-  const joke = (t) => { if (!deck.length) { deck = Object.keys(jokes).sort(() => r() - 0.5); if (deck[0] === last) deck.push(deck.shift()); } last = deck.shift(); jokes[last](t); return last; };
-  const run = (t, notes, gap, vol, inst = 'kalimba') => notes.forEach((m, i) => play(inst, m, t + i * gap, vol * (0.8 + (0.2 * i) / notes.length), { pan: -0.25 + (0.5 * i) / notes.length, wet: 0.35 }));
+  const joke = (t) => { if (!deck.length) { deck = Object.keys(jokes).sort(() => r() - 0.5); if (deck[0] === last) deck.push(deck.shift()); } last = deck.shift(); return jokes[last](t); };
+  /* Un accord d'orchestre : piano roulé, cordes qui gonflent, cuivres si demandé. */
+  const tutti = (t, c, v, d, { cor = 0, tb = 0, gap = 0.045 } = {}) => { roll(t, [c[0], ...c.slice(1)], v, gap, { d, r: 0.8 }); arco('celli', c[0] + 12, t, 0.42 * v, d, { a: 0.12 }); arco('celli', c[1], t, 0.3 * v, d, { a: 0.15, pan: 0.2 }); arco('violons', c[3], t + 0.06, 0.3 * v, d, { a: 0.2, pan: -0.35 }); arco('violons', c[4], t + 0.1, 0.36 * v, d, { a: 0.2, pan: -0.2 }); if (cor) { arco('cors', c[1], t + 0.04, cor * v, d, { a: 0.1, pan: 0.3 }); arco('cors', c[2], t + 0.04, cor * v, d, { a: 0.1, pan: 0.15 }); } if (tb) { play('timbales', c[0] + 7 > 46 ? c[0] : c[0] + 12, t, tb); play('tambour', null, t, tb * 0.7); } };
   return {
     jokes,
-    tap: (t) => play('tap', stroll(), t, 0.3 * wob(), { pan: side(), wet: 0.12 }),
-    nav: (t) => { play('tap', stroll() - 12, t, 0.4 * wob(), { wet: 0.15 }); play('papier', Math.floor(r() * 3), t + 0.015, 0.07, { wet: 0.1 }); },
-    primary: (t) => { const m = GAMME[3 + Math.floor(r() * 3)]; play('tap', m - 12, t, 0.42); play('kalimba', m, t + 0.045, 0.24, { wet: 0.3 }); },
-    /* Chaque réponse a sa note : A, B, C et D montent. */
-    option: (t, d) => play('marimba', GAMME[clamp((d.index || 0) + 2, 0, 9)], t, 0.36 * wob(), { pan: -0.2 + 0.13 * (d.index || 0), wet: 0.18 }),
-    open: (t) => { play('tap', 65, t, 0.3); play('tap', 72, t + 0.06, 0.26); },
-    close: (t) => { play('tap', 72, t, 0.26); play('tap', 65, t + 0.06, 0.3); },
-    door: (t) => { play('loquet', 0, t, 0.34); play('souffle', 0, t + 0.05, 0.3, { wet: 0.3 }); play('kalimba', 65, t + 0.17, 0.24, { pan: -0.15, wet: 0.45 }); play('kalimba', 72, t + 0.27, 0.27, { pan: 0.15, wet: 0.45 }); },
-    flip: (t) => { play('papier', Math.floor(r() * 3), t, 0.3 * wob(), { pan: side() }); play('tap', stroll(), t + 0.075, 0.14); },
-    window: (t) => { play('tac', 0, t, 0.16); play('verre', GAMME[5 + Math.floor(r() * 5)], t + 0.03, 0.17, { pan: side(), wet: 0.6 }); },
-    'answer-right': (t, d) => {
-      const n = Math.max(1, d.streak || 1), s = (n - 1) % 5, g = (i) => GAMME[clamp(s + i, 0, GAMME.length - 1)];
-      run(t, [g(0), g(2), g(3), g(5)], 0.072, 0.42); play('verre', g(5) + 12, t + 0.23, 0.1, { pan: 0.3, wet: 0.7 }); play('basse', 41, t, 0.34);
-      if (n >= 3) [65, 69, 72].forEach((m, i) => play('cuivre', m - 12, t + 0.2, 0.11, { pan: -0.3 + 0.3 * i, wet: 0.4 }));
-      if (n % 5 === 0) for (let i = 0; i < 7; i++) play('verre', GAMME[5 + ((i * 3) % 8)] + 12, t + 0.34 + i * 0.055, 0.06, { pan: side() * 1.8, wet: 0.8 });
-    },
-    /* Une belle série qui casse a droit à la trompette ; sinon les moqueries tournent sans se répéter. */
-    'answer-wrong': (t, d) => { if ((d.lost || 0) >= 3) { last = 'trompette'; jokes.trompette(t); } else joke(t); },
-    confetti: (t, d) => { if (!d.pluie) { play('bouchon', 0, t, 0.26, { wet: 0.3 }); play('froufrou', 0, t + 0.04, 0.05); return; } play('bouchon', 0, t, 0.5, { wet: 0.35 }); play('froufrou', 0, t + 0.05, 0.13, { wet: 0.2 }); for (let i = 0; i < 16; i++) play('verre', GAMME[4 + Math.floor(r() * 9)] + (r() < 0.4 ? 12 : 0), t + 0.09 + 1.2 * (i / 16) ** 1.4, 0.1 * (1 - i / 22), { pan: (r() - 0.5) * 1.6, wet: 0.6 }); },
-    'quiz-start': (t) => { [50, 53, 57, 61].forEach((m, i) => play('pizz', m, t + i * 0.12, 0.34 + 0.05 * i, { pan: -0.3 + 0.2 * i })); play('coeur', 0, t + 0.48, 0.5); },
+    tap: (t) => { bruit('feutre', t, 0.34 * wob()); piano(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
+    nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; piano(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); piano(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
+    primary: (t) => { bruit('feutre', t, 0.5); roll(t, [50, 57, [62, 65, 69][Math.floor(r() * 3)]], 0.36, 0.035, { d: 0.5, r: 0.6, wet: 0.6 }); },
+    /* Chaque réponse a sa note : A, B, C et D montent l'accord. */
+    option: (t, d) => { const m = [50, 53, 57, 60, 62, 65][clamp(d.index || 0, 0, 5)]; play('pizz', m, t, 0.55 * wob(), { pan: -0.2 + 0.13 * (d.index || 0), wet: 0.35 }); piano(m + 12, t, 0.12, { d: 0.2, wet: 0.4 }); },
+    open: (t) => { piano(62, t, 0.2, { d: 0.15 }); piano(69, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
+    close: (t) => { piano(69, t, 0.18, { d: 0.15 }); piano(62, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
+    door: (t) => { piano(38, t, 0.42, { d: 1.6, r: 1, wet: 0.7 }); piano(45, t, 0.3, { d: 1.6, r: 1, wet: 0.7 }); arco('celli', 50, t, 0.16, 1.3, { a: 0.5 }); harpe(t + 0.06, [57, 62, 64, 65, 69, 74], 0.42, 0.065); },
+    flip: (t) => { bruit('papier', t, 0.5 * wob()); piano(stroll(), t + 0.075, 0.2, { d: 0.25, r: 0.5, wet: 0.6 }); },
+    window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
+    'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
+    /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
+    'answer-wrong': (t, d) => { if ((d.lost || 0) >= 3) { last = 'drame'; return jokes.drame(t); } return joke(t); },
+    confetti: (t, d) => { if (!d.pluie) return harpe(t, [62, 66, 69, 74, 78], 0.2, 0.045); play('crash', null, t, 0.16, { wet: 0.5 }); harpe(t, [50, 57, 62, 66, 69, 74, 78, 81, 86], 0.42, 0.05); [86, 81, 90, 86].forEach((m, i) => piano(m, t + 0.55 + i * 0.17, 0.16, { d: 1, wet: 1 })); },
+    /* Roulement, cymbale qui monte, et l'octave grave tombe avec la première question. */
+    'quiz-start': (t) => { play('roulement', 38, t, 0.34, { d: 0.8, sw: 1, r: 0.2 }); play('cymbale', null, t, 0.26, { off: 2.35, d: 0.85, sw: 0.9, r: 0.35 }); arco('celli', 45, t, 0.3, 0.8, { sw: 1 }); },
     'quiz-end': (t, d) => {
       const s = d.score ?? 1;
-      if (s >= 0.8) { run(t, [65, 69, 72, 77, 81, 84], 0.085, 0.4); play('basse', 41, t, 0.45); play('basse', 36, t + 0.34, 0.4); play('basse', 41, t + 0.68, 0.5); [[53, 57, 60, 65], [55, 58, 60, 64], [53, 60, 65, 69]].forEach((c, k) => c.forEach((m, i) => play('cuivre', m, t + 0.02 + k * 0.33, k === 2 ? 0.17 : 0.1, { pan: -0.4 + 0.27 * i, wet: 0.4 }))); run(t + 0.72, [77, 81, 84, 89], 0.05, 0.14, 'verre'); }
-      else if (s >= 0.5) { run(t, [65, 69, 72], 0.13, 0.36); play('basse', 41, t, 0.4); play('basse', 36, t + 0.52, 0.4); [58, 60, 65].forEach((m, i) => play('cuivre', m, t + 0.5, 0.13, { pan: -0.3 + 0.3 * i, wet: 0.4 })); [57, 60, 65].forEach((m, i) => play('cuivre', m, t + 1.1, 0.13, { pan: -0.3 + 0.3 * i, wet: 0.4 })); play('basse', 41, t + 1.1, 0.4); play('kalimba', 77, t + 1.12, 0.26, { wet: 0.4 }); }
-      else { [57, 55, 53].forEach((m, i) => play('basson', m - 5, t + i * 0.27, 0.42)); play('basson', 45, t + 0.9, 0.44); play('basse', 33, t + 0.9, 0.45); play('ressort', 0, t + 1.12, 0.3); play('hihi', 0, t + 1.75, 0.2, { pan: 0.4, wet: 0.4 }); }
+      if (s >= 0.8) { play('cymbale', null, t, 0.34, { off: 2.0, d: 1.25, sw: 0.95, r: 0.4 }); tutti(t, CADENCE[0], 0.62, 0.55, { cor: 0.28, tb: 0.26 }); tutti(t + 0.62, CADENCE[1], 0.7, 0.55, { cor: 0.32, tb: 0.3 }); tutti(t + 1.24, CADENCE[4], 0.85, 3, { cor: 0.42, tb: 0.5 }); play('crash', null, t + 1.24, 0.42); arco('violons', 78, t + 1.3, 0.24, 2.8, { a: 0.3 }); harpe(t + 1.35, [62, 66, 69, 74, 78, 81, 86], 0.34, 0.07); }
+      else if (s >= 0.5) { tutti(t, CADENCE[0], 0.45, 0.8); tutti(t + 0.9, CADENCE[1], 0.45, 0.8); tutti(t + 1.8, [41, 57, 60, 65, 69], 0.42, 2.2, { gap: 0.08 }); }
+      else { jokes.marche(t); jokes.basson(t + 2.5); }
     },
   };
 }
 
 /* ---------- Musique des QCM ---------- */
-/* Ré mineur, contrebasse pincée, horloge et vibraphone : un casse, pas une alarme.
-   Elle gagne une couche de tension tant que la question reste ouverte. b : basse, f : quinte jouable, n : accord. */
-const ch = (b, f, ...n) => ({ b, f, n });
-const PART = {
-  A: [ch(38, 45, 62, 65, 69), ch(36, 45, 60, 65, 69), ch(34, 41, 62, 65, 70), ch(33, 40, 61, 64, 67), ch(38, 45, 62, 65, 69), ch(41, 48, 60, 65, 69), ch(43, 38, 62, 64, 70), ch(33, 40, 61, 64, 67)],
-  B: [ch(43, 38, 62, 67, 70), ch(41, 45, 62, 65, 69), ch(39, 46, 63, 67, 70), ch(33, 40, 61, 64, 67), ch(34, 41, 62, 65, 70), ch(36, 43, 60, 64, 67), ch(37, 40, 61, 64, 69), ch(33, 40, 62, 64, 69)],
-};
-/* Mélodie : par mesure, [double croche, note]. */
+/* Thème original en ré mineur, à 6/8. b : basse, f : quinte, n : neuvième, t : tierce, p : voix des violons. */
+const ac = (b, f, n, t, ...p) => ({ b, f, n, t, p });
+const Dm = ac(38, 45, 52, 53, 62, 69), Bb = ac(34, 41, 48, 50, 62, 65), F = ac(41, 48, 55, 57, 60, 69), C = ac(36, 43, 50, 52, 64, 67), Gm = ac(43, 50, 57, 58, 62, 70), As = ac(33, 40, 45, 50, 62, 69), A = ac(33, 40, 45, 49, 61, 69), DmC = ac(36, 45, 52, 53, 62, 69), CE = ac(40, 43, 50, 55, 64, 67);
+const PART = { A: [Dm, Dm, Bb, Bb, F, C, Gm, A], B: [Bb, C, Dm, DmC, Gm, Bb, As, A], C: [F, CE, Dm, Bb, F, C, Bb, C] };
+/* Mélodie : par mesure, [croche, note, durée en croches]. */
 const CHANT = {
-  A: [[[0, 62], [3, 65], [6, 69], [10, 68], [12, 69]], [[8, 65], [11, 64], [14, 62]], [[0, 70], [3, 69], [6, 65], [10, 62]], [[0, 61], [6, 64], [10, 67]], [[0, 62], [3, 65], [6, 69], [10, 72]], [[0, 72], [6, 69], [10, 65]], [[0, 70], [3, 67], [6, 64], [10, 62]], [[0, 61], [4, 64], [8, 57]]],
-  B: [[[0, 70], [8, 74]], [[0, 69], [10, 65]], [[0, 67], [6, 70], [12, 75]], [[0, 73], [8, 67]], [[0, 65], [3, 70], [6, 74]], [[0, 64], [3, 67], [6, 72]], [[0, 69], [6, 67], [10, 64]], [[0, 64], [4, 62], [8, 61]]],
+  A: [[[0, 69, 3], [3, 74, 2], [5, 76, 1]], [[0, 77, 2], [2, 76, 1], [3, 74, 3]], [[0, 77, 3], [3, 74, 2], [5, 72, 1]], [[0, 70, 6]], [[0, 69, 3], [3, 72, 2], [5, 77, 1]], [[0, 76, 2], [2, 74, 1], [3, 72, 3]], [[0, 74, 3], [3, 70, 3]], [[0, 69, 3], [3, 73, 3]]],
+  B: [[[0, 77, 3], [3, 82, 2], [5, 81, 1]], [[0, 79, 2], [2, 81, 1], [3, 79, 2], [5, 76, 1]], [[0, 77, 3], [3, 81, 3]], [[0, 81, 2], [2, 79, 1], [3, 77, 2], [5, 76, 1]], [[0, 74, 3], [3, 79, 2], [5, 77, 1]], [[0, 77, 2], [2, 76, 1], [3, 74, 3]], [[0, 76, 3], [3, 74, 3]], [[0, 73, 3], [3, 76, 2]]],
+  C: [[[0, 72, 3], [3, 77, 2], [5, 79, 1]], [[0, 79, 2], [2, 77, 1], [3, 76, 3]], [[0, 77, 3], [3, 74, 3]], [[0, 74, 2], [2, 72, 1], [3, 70, 3]], [[0, 69, 3], [3, 72, 2], [5, 74, 1]], [[0, 76, 3], [3, 79, 3]], [[0, 77, 3], [3, 74, 3]], [[0, 76, 3], [3, 72, 3]]],
 };
-const BASSE = [[[0, 'b'], [6, 'f'], [8, 'b'], [14, 'a']], [[0, 'b'], [3, 'b'], [8, 'f'], [11, 'f'], [14, 'a']], [[0, 'b'], [4, 'o'], [7, 'f'], [10, 'b'], [14, 'a']]];
-const LAMES = ['0.2.1.20.2.1.2.1', '0..1..2...1..2.1', '0.1.2.1.0.1.2.1.'];
-const VOL = 0.62;
-function music(mx) {
-  const { play, bus, lp, live } = mx, to = 'mus', r = rng(Date.now() >>> 3);
-  let on = false, mode = 'module', state = 'off', next = 0, step = 0, bar = 0, t0 = 0, idx = 0, total = 10, lvl = 0, bpm = 96, line = 0, lam = 0, fadeAt = Infinity;
+const CALME = [[F, CE, Dm, Bb, F, C, Bb, F], [Dm, Dm, Bb, Bb, F, C, Gm, A]];
+const GALOP = ['r', '', 'r', 'r', 'f', '', 'r', '', 'r', 'r', 't', 'f'];
+const VOL = 0.42;
+function music(mx, light = () => 0) {
+  const { play, piano, arco, bus, live } = mx, to = 'mus', r = rng(Date.now() >>> 3);
+  let on = false, mode = 'module', state = 'off', next = 0, step = 0, bar = 0, t0 = 0, idx = 0, total = 10, lvl = 0, E = 0.34, lum = 0, bright = false, fadeAt = Infinity;
   const fade = (v, t, tc) => { bus.mus.gain.cancelScheduledValues(t); bus.mus.gain.setTargetAtTime(v, t, tc); };
-  const tone = (f, t, tc) => { lp.frequency.cancelScheduledValues(t); lp.frequency.setTargetAtTime(f, t, tc); };
-  const cut = (t) => { for (const n of live) if (n.to === to && n.t > t) { n.s.stop(); live.delete(n); } };
-  /* 0 : horloge et basse. 1 : marimba. 2 : contretemps et vibraphone. 3 : cordes et battement de cœur. */
-  const tension = (t) => { if (state === 'final') return 3; const s = t - t0; return clamp((s > 4) + (s > 12) + (s > 26) + (total > 3 && idx / total > 0.7 ? 1 : 0), 0, 3); };
-  const section = () => 'AAB'[Math.floor(bar / 8 + idx) % 3];
-  const human = () => 0.88 + 0.24 * r();
-  function newBar(t) {
-    lvl = tension(t); bpm = 94 + 3 * lvl + 6 * (total ? Math.min(1, idx / total) : 0); if (bar % 2 === 0) { line = Math.floor(r() * 3); lam = Math.floor(r() * 3); }
+  const cut = (t, tail = 0.25) => { for (const n of live) if (n.to === to) { n.s.stop(n.t > t ? n.t : Math.min(n.end, t + tail)); live.delete(n); } };
+  const human = () => 0.9 + 0.2 * r(), late = () => 0.007 * r();
+  /* 0 : piano seul. 1 : mélodie et violoncelles. 2 : galop d'archets, tambour. 3 : violons, contrebasses, timbales. 4 : cors et octaves. 5 : tout. */
+  const tension = (t) => { if (state === 'final') return 4; return Math.floor(clamp(2.3 * Math.sqrt(lum) + clamp((t - t0) / 9, 0, 3) + (total > 3 && idx / total > 0.7 ? 0.7 : 0), 0, 5)); };
+  const part = () => { const l = lum > 0.5 ? 'CBA' : lum > 0.15 ? 'ACB' : 'AAB'; return l[Math.floor(bar / 8 + idx) % 3]; };
+  const O = (o) => ({ to, ...o });
+  /* Après la réponse, un nocturne : le piano reprend son souffle, clair si c'était juste, sombre sinon. */
+  function calme(t) {
+    if (step % 2) return; const i = bar % 8, c = (bright ? CALME[0] : CALME[1])[i], e = step / 2, B = E * 6;
+    if (e === 0) { piano(c.b, t, 0.3, O({ d: B * 1.1, r: 1.2 })); arco('celli', c.b < 38 ? c.b + 12 : c.b, t, 0.17, B, O({ a: 0.9, r: 1 })); if (lum > 0.15 || bar >= 8) c.p.forEach((m, j) => arco('violons', m, t, 0.1 + 0.08 * lum, B, O({ a: 1, r: 1, pan: -0.4 + 0.25 * j }))); }
+    else piano([0, c.f, c.n + 12, c.t + 12, c.n + 12, c.f + 12][e], t + late() * 2, (e === 3 ? 0.24 : 0.16) * human(), O({ d: E * 3, r: 0.9 }));
+    if (bar >= 2) for (const [p, m, d] of CHANT[bright ? 'C' : 'A'][i]) if (p === e && d > 1) piano(m, t + late() * 2, 0.36 * human(), O({ d: d * E * 1.2, r: 0.9 }));
   }
   function notes(t) {
-    const S = section(), i = bar % 8, c = PART[S][i], nx = PART[S][(i + 1) % 8], calm = state === 'reading';
-    if (calm) { if (step === 0) { play('basse', c.b, t, 0.34, { to }); play('vibra', c.n[1], t, 0.12, { to, pan: 0.25 }); } if (step === 8) play('vibra', c.n[2], t, 0.09, { to, pan: -0.25 }); return; }
-    if (step % 4 === 0) play(step % 8 ? 'tac' : 'tic', 0, t, (step % 8 ? 0.31 : step ? 0.21 : 0.25) + 0.02 * lvl, { to, pan: step % 8 ? 0.35 : -0.35 });
-    if (lvl >= 3 && step % 4 === 2) play('tic', 0, t, 0.12, { to, pan: 0.1 });
-    for (const [s, k] of BASSE[line]) if (s === step) { const m = k === 'b' ? c.b : k === 'f' ? c.f : k === 'o' ? c.b + 12 : nx.b + (nx.b > c.b ? -1 : 1); play('basse', m, t, (s ? 0.35 : 0.45) * human(), { to }); }
-    if (lvl >= 1) {
-      const k = LAMES[lam][step]; if (k !== '.') play('marimba', c.n[+k], t, 0.2 * human() * (step % 4 ? 0.8 : 1), { to, pan: -0.3 }); else if (lvl >= 3) play('marimba', c.n[0] - 12, t, 0.08, { to, pan: -0.3 });
-      if (step % 2 === 0 || lvl >= 2) play('shaker', step % 3, t, (step % 4 === 2 ? 0.15 : 0.07) * human(), { to, pan: 0.45 });
+    if (state === 'reading') return calme(t);
+    const S = part(), i = bar % 8, c = PART[S][i], e = step / 2, B = E * 6, end = i === 7;
+    if (step % 2 === 0) { const m = [c.b, c.f, c.n, c.t, c.n, c.f][e]; piano(m, t + late(), (e === 0 ? 0.42 : e === 3 ? 0.34 : 0.25) * human() * (1 + 0.07 * lvl), O({ d: e === 0 ? B * 0.95 : E * 1.6, r: 0.5 })); if (e === 0 && lvl >= 1) piano(c.b - 12 < 26 ? c.b : c.b - 12, t, 0.4, O({ d: B * 0.95, r: 0.5 })); }
+    /* Le battement grave, dès le début : c'est lui qui serre le ventre. */
+    if (step === 0) play('tambour-doux', null, t, 0.26 + 0.09 * lvl, O()); if (step === 2 && lvl < 3) play('tambour-doux', null, t, 0.14, O());
+    if (step % 2 === 0 && (lvl >= 1 || bar >= 4)) for (const [p, m, d] of CHANT[S][i]) if (p === e) {
+      const v = (0.4 + 0.05 * lvl) * (p === 0 ? 1.06 : 0.94) * human(); piano(m, t + late(), v, O({ d: d * E * 1.05, r: 0.5 })); if (lvl >= 3) piano(m - 12, t + late(), v * 0.8, O({ d: d * E, r: 0.4 }));
+      if (lvl >= 2) arco('celli', m - 12, t, 0.3 + 0.05 * lvl, d * E, O({ a: 0.09, r: 0.35, pan: 0.15 })); if (lvl >= 4) arco('cors', m - 12, t, 0.42 + 0.08 * (lvl - 4), d * E, O({ a: 0.07, r: 0.3, pan: 0.35 }));
     }
-    if (lvl >= 2) {
-      if (step === 4 || step === 12 || (step === 14 && bar % 4 === 3)) c.n.forEach((m, j) => play('pizz', m, t + j * 0.009, 0.26 * human(), { to, pan: 0.2 + 0.1 * j }));
-      for (const [s, m] of CHANT[S][i]) if (s === step) play('vibra', m, t, 0.36 * human(), { to, pan: 0.12 });
-    }
+    if (lvl >= 1 && step === 0) arco('celli', c.b < 43 ? c.b + 12 : c.b, t, 0.32 + 0.03 * lvl, B, O({ a: 0.25, pan: -0.15 }));
+    if (lvl >= 2) { const k = GALOP[step]; if (k) { const b = c.b < 40 ? c.b + 12 : c.b, m = k === 'r' ? b : k === 'f' ? (c.f < 45 ? c.f + 12 : c.f) : c.t; play('spic', m, t + late(), (step % 6 === 0 ? 0.34 : step % 2 ? 0.15 : 0.21) * human() * (0.8 + 0.1 * lvl), O({ d: 0.3, r: 0.15, pan: 0.25 })); } }
     if (lvl >= 3) {
-      if (step === 0) play('cordes', c.n[2] + 12, t, 0.15, { to, pan: -0.2 }); if (step === 0 && bar % 2) play('cordes', c.n[0] + 12, t, 0.12, { to, pan: 0.3 });
-      if (step === 0 || step === 3) play('coeur', 0, t, step ? 0.32 : 0.42, { to });
+      if (step === 0) { c.p.forEach((m, j) => arco('violons', m, t, 0.24 + 0.05 * (lvl - 3), B, O({ a: 0.35, pan: -0.45 + 0.2 * j }))); arco('basses', c.b < 36 ? c.b : c.b - 12 < 29 ? c.b : c.b - 12, t, 0.26, B, O({ a: 0.12 })); }
+      if (step === 0 && bar % 2 === 0) play('timbales', c.b < 38 ? c.b + 12 : c.b, t, 0.58, O()); if (step === 6) play('tambour-doux', null, t, 0.4, O()); if (end && step >= 6) play('timbales', 45, t, 0.2 + 0.06 * (step - 6), O());
+      if (end && step === 0) play('cymbale', null, t, 0.3, O({ off: Math.max(0, 3.2 - B), d: B, sw: 0.9, r: 0.3 }));
     }
+    if (lvl >= 4) { if (step === 0) play('tambour', null, t, 0.8, O()); if (step === 8 || step === 10) play('tambour', null, t, 0.36, O()); if (step === 0 && i === 0 && bar) play('crash', null, t, 0.26, O()); if (step === 0) arco('violons', c.p[1] + 12, t, 0.2 + 0.06 * (lvl - 4), B, O({ a: 0.4, pan: -0.2 })); }
   }
   const api = {
     get on() { return on; }, get level() { return lvl; }, get state() { return state; }, get mode() { return mode; }, set total(n) { total = n; },
-    start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; mx.setKey(0); api.question(t + (d.wait ?? 0.55), { index: 0 }); },
+    start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; api.question(t + (d.wait ?? 0.82), { index: 0 }); },
     question(t, d = {}) {
       if (!on) return; const again = d.index === idx && state === 'open'; idx = d.index ?? idx + 1; if (again || (mode === 'exam' && state !== 'off')) return;
-      /* Toutes les trois questions, tout monte d'un demi-ton. */
-      cut(t); mx.setKey(Math.min(3, Math.floor(idx / 3))); state = 'open'; t0 = t; next = t; step = 0; bar = 0; tone(9000, t, 0.05); fade(VOL, t, 0.06);
-      /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 40 s et revient pour la fin. */
-      fadeAt = mode === 'exam' ? t + 40 : Infinity;
+      cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fade(VOL, t, 0.03);
+      piano(26, t, 0.62, O({ d: 3, r: 1 })); piano(38, t, 0.5, O({ d: 3, r: 1 })); play('timbales', 38, t, 0.22, O());
+      /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 45 s et revient pour la fin. */
+      fadeAt = mode === 'exam' ? t + 45 : Infinity;
     },
-    final(t) { if (!on || state === 'final') return; state = 'final'; t0 = t; next = t; step = 0; fadeAt = Infinity; tone(9000, t, 0.05); fade(VOL * 0.8, t, 1.5); },
-    answered(t, ok) {
-      if (!on || mode === 'exam') return; cut(t);
-      if (ok) { fade(VOL * 0.18, t, 0.05); tone(700, t, 0.08); fade(VOL * 0.5, t + 1.1, 0.5); next = Math.max(next, t + 1.1); }
-      else { /* La bande déraille : tout ralentit et tombe. */
-        for (const n of live) if (n.to === to && n.t <= t && n.end > t) { const p = n.s.playbackRate; p.setValueAtTime(1, t); p.linearRampToValueAtTime(0.3, t + 0.42); n.end += 1; }
-        fade(0, t + 0.12, 0.12); tone(500, t, 0.15); fade(VOL * 0.42, t + 1.9, 0.6); next = t + 1.9; }
-      state = 'reading'; step = 0; bar = Math.ceil(bar / 8) * 8; fadeAt = t + 30;
-    },
+    final(t) { if (!on || state === 'final') return; state = 'final'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.7, t, 1.5); },
+    /* Juste : l'orchestre s'efface sous l'accord. Raté : il se tait net, et la moquerie entre dans le silence. */
+    answered(t, ok, wait = ok ? 1.9 : 2.6) { if (!on || mode === 'exam') return; cut(t, ok ? 0.7 : 0.2); fade(0, t, ok ? 0.16 : 0.025); api.nocturne(t + wait, ok); fadeAt = t + 60; },
+    nocturne(t, clair) { on = true; lum = clamp(light() || 0, 0, 1); bright = clair; state = 'reading'; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.75, t - 0.1, 0.25); },
     /* La question n'est plus à l'écran : silence, jusqu'à son retour. */
-    rest(t) { if (!on || state === 'quiet') return; cut(t); fade(0, t, 0.5); state = 'quiet'; },
-    stop(t, tc = 0.25) { if (!on) return; on = false; state = 'off'; cut(t); fade(0, t, tc); mx.setKey(0); },
+    rest(t) { if (!on || state === 'quiet') return; cut(t, 1.4); fade(0, t, 0.4); state = 'quiet'; },
+    stop(t, tc = 0.25) { if (!on) return; on = false; state = 'off'; cut(t, tc * 4); fade(0, t, tc); },
     /* Écrit la partition jusqu'à l'instant donné. */
     pump(until) {
       if (!on) return;
       while (next < until && state !== 'quiet') {
-        if (step === 0) newBar(next); if (next > fadeAt) { fade(0, next, 2.5); state = 'quiet'; return; }
-        const q = 15 / (state === 'reading' ? 72 : bpm); notes(next); next += q * (step % 2 ? 0.92 : 1.08); step = (step + 1) % 16; if (!step) bar++;
+        if (step === 0) { lvl = tension(next); E = state === 'reading' ? 0.46 : 0.345 - 0.009 * lvl; } if (next > fadeAt) { fade(0, next, 2.5); state = 'quiet'; return; }
+        notes(next); next += E / 2; step = (step + 1) % 12; if (!step) bar++;
       }
     },
   };
   return api;
 }
 
-const CORE = { SR, I, mixer, effects, music };
+const CORE = { SR, load, banque, mixer, effects, music };
 if (typeof document === 'undefined' || typeof window === 'undefined') { globalThis.CCSON = CORE; return; }
 window.CCSON = CORE;
 
@@ -297,21 +211,23 @@ const AC = window.AudioContext || window.webkitAudioContext;
 function boot() {
   if (mx || !AC) return !!mx;
   try { mx = mixer(new AC({ latencyHint: 'interactive' })); } catch { return false; }
-  fx = effects(mx); mu = music(mx); warm(); return true;
+  fx = effects(mx); mu = music(mx, lumiere); return true;
 }
-/* Les sons se préparent un par un quand la page est au repos, pour ne jamais bloquer une animation. */
-function warm() {
-  const todo = []; for (const m of [50, 53, 57, 61]) todo.push(['pizz', m]); todo.push(['basse', 41], ['basse', 38], ['cuivre', 53], ['cuivre', 57], ['cuivre', 60]);
-  for (const m of GAMME.slice(0, 7)) todo.push(['tap', m], ['tap', m - 12]); for (const m of GAMME.slice(2, 8)) todo.push(['marimba', m]); for (const m of GAMME) todo.push(['kalimba', m]);
-  for (const n of ['papier', 'shaker']) todo.push([n, 0], [n, 1], [n, 2]); for (const n of ['tic', 'tac', 'coeur', 'loquet', 'souffle', 'bouchon', 'froufrou', 'ohoh', 'hihi', 'degonfle', 'ressort']) todo.push([n, 0]);
-  for (const p of [...PART.A, ...PART.B]) { todo.push(['basse', p.b], ['basse', p.f]); for (const m of p.n) todo.push(['marimba', m], ['pizz', m], ['vibra', m]); }
-  for (const m of GAMME.slice(5)) todo.push(['verre', m], ['verre', m + 12]); for (const m of [62, 61, 60]) todo.push(['sourdine', m]); todo.push(['plainte', 59], ['basson', 50], ['basson', 49]); for (const p of PART.A) todo.push(['cordes', p.n[2] + 12]);
-  const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 6 }), 30));
-  const go = (d) => { do { const x = todo.shift(); if (!x) return; mx.buffer(...x); } while (d.timeRemaining() > 10); idle(go); }; idle(go);
+/* La lumière de la ville, de 0 à 1 : l'interface l'écrit sur la page, sinon on compte les bonnes réponses gardées. */
+function lumiere() {
+  const l = parseFloat(document.documentElement.dataset.lumiere); if (l >= 0) return l;
+  try { return Math.min(1, Object.values(JSON.parse(localStorage.getItem('certifclaude.v1')).q).filter((x) => x.last).length / 450); } catch { return 0; }
 }
+/* Les enregistrements suivent la page : on les décode au repos, et la table de mixage est prête avant le premier clic. */
+let charge = null;
+const prepare = () => (charge ??= new Promise((ok) => {
+  const go = () => { const s = document.getElementById('sons'); try { ok(load(JSON.parse(s.textContent)).then(boot)); } catch { ok(); } };
+  const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200)); document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', idle) : idle();
+}));
+if (AC && etat !== 'muet') prepare();
 const now = () => mx.ctx.currentTime + 0.012;
 /* Le navigateur n'autorise le son qu'après un geste : on ouvre l'audio au premier. */
-function ready() { if (etat === 'muet' || !boot()) return false; if (mx.ctx.state !== 'running') mx.ctx.resume(); return true; }
+function ready() { if (etat === 'muet' || !boot()) return false; prepare(); if (mx.ctx.state !== 'running') mx.ctx.resume(); return true; }
 for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { const first = !touched; touched = Date.now(); if (ready() && first && quiz && etat === 'tout' && !mu.on) { launch(quiz); if (fin) mu.final(now()); } }, { capture: true, passive: true });
 
 /* La question en cours est-elle à l'écran ? Sinon la musique se tait : on ne lit pas un cours sous pression. */
@@ -345,19 +261,19 @@ function sound(name, d = {}) {
   }
   if (name === 'question') { if (tout && quiz) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
   if (name === 'exam-final') { if (tout) { if (!mu.on) launch({ mode: 'exam', wait: 0 }); mu.final(t); } return; }
-  if (name === 'answer-right' || name === 'answer-wrong') { asked++; const ok = name === 'answer-right'; if (ok) lastRight = c; mu.answered(t + 0.05, ok); return fx[name](t + 0.06, { ...d, lost }); }
+  if (name === 'answer-right' || name === 'answer-wrong') { asked++; const ok = name === 'answer-right'; if (ok) lastRight = c; const s = t + (ok ? 0.05 : 0.38), len = fx[name](s, { ...d, lost }); mu.answered(t + 0.02, ok, ok ? 1.9 : 0.4 + len); return; }
   if (name === 'quiz-end') mu.stop(t, 0.08); if (name === 'quiz-leave') return mu.stop(t, 0.4);
-  /* La fenêtre s'allume et les confettis partent après l'arpège, pas dessus. */
-  if (name === 'window') return fx.window(t + (c - lastRight < 300 ? 0.62 : 0));
+  /* La fenêtre s'allume et les confettis partent après l'accord, pas dessus. */
+  if (name === 'window') return fx.window(t + (c - lastRight < 300 ? 0.7 : 0));
   if (name === 'confetti') {
-    if (conf++) return; return void setTimeout(() => { const right = Date.now() - lastRight < 300, pluie = conf > 1 || (!right && Date.now() - lastRain > 8000); conf = 0; if (pluie) lastRain = Date.now(); fx.confetti(now() + (right ? 0.36 : 0), { pluie }); }, 0);
+    if (conf++) return; return void setTimeout(() => { const right = Date.now() - lastRight < 300, pluie = conf > 1 || (!right && Date.now() - lastRain > 8000); conf = 0; if (pluie) lastRain = Date.now(); fx.confetti(now() + (right ? 0.3 : 0), { pluie }); }, 0);
   }
   if (Object.hasOwn(fx, name) && typeof fx[name] === 'function') fx[name](t, d);
 }
 const FORTS = new Set(['door', 'flip', 'quiz-start', 'quiz-end']); let forts = 0;
 document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail || {}; if (!name) return; if (FORTS.has(name)) forts++; sound(name, d); });
 
-/* L'horloge se met en marche quand la souris hésite au-dessus des réponses, avant même le premier clic. */
+/* La musique se lève quand la souris hésite au-dessus des réponses, avant même le premier clic. */
 let hover = 0;
 document.addEventListener('pointerover', (ev) => {
   const o = ev.pointerType === 'mouse' && ev.target.closest?.('#deck .opt:not(:disabled)'); if (!o) { if (!ev.target.closest?.('#deck')) clearTimeout(hover); return; }
@@ -386,7 +302,7 @@ const DIT = { tout: 'sons et musique', effets: 'sons sans musique', muet: 'muet'
 const b = document.createElement('button'); b.id = 'son'; b.type = 'button'; b.className = 'btn sm ghost ic';
 const dit = document.createElement('span'); dit.className = 'son-dit'; dit.setAttribute('role', 'status');
 let quiet = 0;
-const face = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[etat]}</svg>`; b.setAttribute('aria-label', `Son : ${DIT[etat]}. Changer`); b.title = `Son : ${DIT[etat]}`; };
+const face = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[etat]}</svg>`; b.setAttribute('aria-label', `Son : ${DIT[etat]}. Changer`); b.title = `Son : ${DIT[etat]}. Piano : Salamander Grand Piano, Alexander Holm, CC BY 3.0`; };
 b.onclick = () => {
   etat = ETATS[(ETATS.indexOf(etat) + 1) % 3]; try { localStorage.setItem(KEY, etat); } catch { /* stockage bloqué */ }
   if (etat === 'muet') { if (mx) { mu.stop(now(), 0.02); setTimeout(() => etat === 'muet' && mx.ctx.suspend(), 180); } }
