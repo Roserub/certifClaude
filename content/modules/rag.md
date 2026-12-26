@@ -157,6 +157,8 @@ def situer(document: str, passage: str) -> str:
     return next(b.text for b in r.content if b.type == "text")
 ```
 
+Certains modèles d'embedding calculent ce contexte eux-mêmes, sans phrase rédigée. Cela aide l'index de vecteurs, pas BM25.
+
 Le document est identique pour tous ses passages, donc le [prompt caching](#/m/prompt-caching) rend l'opération abordable. Personne n'attend le résultat : le mode batch convient aussi.
 
 Voici les gains publiés par Anthropic. La mesure est la part des passages pertinents **absents des 20 premiers** résultats, en moyenne sur plusieurs corpus.

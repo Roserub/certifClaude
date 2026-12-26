@@ -154,7 +154,7 @@ c <-> m
 - `sparsePaths` n'écrit sur disque que les dossiers listés, utile dans un gros monorepo.
 - `symlinkDirectories` partage un dossier lourd au lieu de le dupliquer. En échange, un agent qui installe un paquet modifie le dossier de tous les autres.
 
-« Distant » veut dire la copie locale d'`origin/main`, que Claude Code ne rafraîchit que de temps en temps. Un contrat fusionné il y a dix minutes peut donc manquer à l'appel.
+« Distant » veut dire la copie locale d'`origin/main`, que Claude Code ne rafraîchit que si le dernier `fetch` date de plus de 24 heures. Un contrat fusionné il y a dix minutes peut donc manquer à l'appel.
 
 ```seq
 title: Le contrat est fusionné, mais la vague 2 ne le voit pas

@@ -10,7 +10,7 @@
     {"q": "Quels champs enregistrer pour tracer l'ancrage d'une réponse ?", "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, ceux qui ont été gardés après reranking, et les citations."},
     {"q": "Le ZDR couvre-t-il les prompts exportés vers ton backend d'observabilité ?", "a": "Non. Il limite ce qu'Anthropic conserve. Ton backend applique ses propres règles d'accès et de rétention."},
     {"q": "Une réponse contestée date de trois semaines, et l'index a changé depuis. Que devait contenir la trace ?", "a": "L'identifiant et la version (ou le hash) de chaque passage fourni à Claude. L'identifiant seul mène au texte d'aujourd'hui, pas à celui de l'époque."},
-    {"q": "Pourquoi ne pas facturer tes clients à partir des spans ?", "a": "Leur livraison est au mieux : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise les rapports d'usage."},
+    {"q": "Pourquoi ne pas facturer tes clients à partir des spans ?", "a": "Leur livraison est au mieux : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise la Usage and Cost Analytics API."},
     {"q": "`diagnostics` vaut `null` et `cache_read_input_tokens` vaut 0 au troisième tour. Que conclure ?", "a": "La requête n'a pas divergé. L'entrée a expiré, ou le préfixe est sous la taille minimale."}
   ],
   "questions": [

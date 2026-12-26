@@ -1,0 +1,77 @@
+{
+ "embleme": "claude",
+ "minute": [
+  {
+   "dessin": "livre",
+   "devant": "Ancrée à sa source. Donc vraie ?"
+  },
+  {
+   "dessin": "feuille",
+   "devant": "Une citation de l'API : que garantit-elle ?"
+  },
+  {
+   "dessin": "jauge",
+   "devant": "« Sûr à 95 %. » Que vaut ce chiffre ?"
+  },
+  {
+   "dessin": "question",
+   "devant": "« Je ne sais pas » : échec ou réponse ?"
+  },
+  {
+   "dessin": "courbe",
+   "devant": "Le score global plonge. Que t'apprend-il ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Réponse fausse. Quelle piste suis-tu ?"
+  }
+ ],
+ "portes": {
+  "ancre-ne-veut-pas-dire-vrai": {
+   "dessin": "feuille",
+   "accroche": "Le lien est bon. La réponse est fausse."
+  },
+  "les-citations-de-l-api": {
+   "dessin": "puzzle",
+   "accroche": "L'API garantit un maillon sur trois"
+  },
+  "dire-ce-qu-on-ne-sait-pas": {
+   "dessin": "balance",
+   "accroche": "Passer la main : 4 euros. Se tromper : 40."
+  },
+  "une-metrique-par-etape": {
+   "dessin": "graphe",
+   "accroche": "Trois bons passages sur cinq : bien ou mal ?"
+  },
+  "diagnostiquer-suivre-le-bon-passage": {
+   "dessin": "claude",
+   "accroche": "Qui a vu le bon passage pour la dernière fois ?"
+  }
+ },
+ "indices": {
+  "ancrage-01": "une-metrique-par-etape",
+  "ancrage-02": "les-citations-de-l-api",
+  "ancrage-03": "ancre-ne-veut-pas-dire-vrai",
+  "ancrage-04": "diagnostiquer-suivre-le-bon-passage",
+  "ancrage-05": "dire-ce-qu-on-ne-sait-pas",
+  "ancrage-06": "diagnostiquer-suivre-le-bon-passage",
+  "ancrage-07": "diagnostiquer-suivre-le-bon-passage",
+  "ancrage-08": "une-metrique-par-etape",
+  "ancrage-09": "dire-ce-qu-on-ne-sait-pas",
+  "ancrage-10": "diagnostiquer-suivre-le-bon-passage",
+  "ancrage-11": "diagnostiquer-suivre-le-bon-passage"
+ },
+ "moqueries": [
+  "Citation introuvable. Et pour cause.",
+  "Affirmation sans pièce à conviction. Classée sans suite.",
+  "Confiance déclarée : 95 %. Exactitude observée : zéro.",
+  "S'abstenir était aussi une option.",
+  "Source de cette réponse : une sieste.",
+  "Passage fourni. Passage ignoré."
+ ],
+ "bravos": [
+  "Pièce à conviction acceptée.",
+  "Affirmation soutenue. Rien à redire.",
+  "Affaire classée, pour de vrai."
+ ]
+}

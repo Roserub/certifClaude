@@ -1,0 +1,83 @@
+{
+ "embleme": "prise",
+ "minute": [
+  {
+   "dessin": "prise",
+   "devant": "Que gagnes-tu à écrire ton serveur en MCP ?"
+  },
+  {
+   "dessin": "code",
+   "devant": "Quels sont les trois rôles, et qui contient qui ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Tool, resource, prompt : qui déclenche quoi ?"
+  },
+  {
+   "dessin": "camion",
+   "devant": "Processus local ou service distant : quel transport ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "Qu'est-ce qui a disparu avec la révision 2026-07-28 ?"
+  }
+ ],
+ "portes": {
+  "le-probleme-que-mcp-resout": {
+   "dessin": "prise",
+   "accroche": "40 branchements, ou seulement 14 ?"
+  },
+  "hote-client-serveur": {
+   "dessin": "code",
+   "accroche": "Claude ne parle jamais au serveur"
+  },
+  "les-primitives": {
+   "dessin": "outils",
+   "accroche": "Une seule question les départage : qui déclenche ?"
+  },
+  "le-cycle-d-une-requete-sans-etat": {
+   "dessin": "colis",
+   "accroche": "Plus de poignée de main. Que reste-t-il ?"
+  },
+  "les-deux-transports": {
+   "dessin": "insecte",
+   "accroche": "Un simple log peut casser le protocole"
+  },
+  "l-autorisation": {
+   "dessin": "cle",
+   "accroche": "Un token ne se prête pas, même entre amis"
+  },
+  "ou-mcp-se-branche-chez-claude": {
+   "dessin": "boussole",
+   "accroche": "Avant tout diagnostic : qui est le client ?"
+  },
+  "quand-un-appel-echoue": {
+   "dessin": "attention",
+   "accroche": "À qui s'adresse vraiment ton message d'erreur ?"
+  }
+ },
+ "indices": {
+  "mcpb-01": "les-primitives",
+  "mcpb-02": "ou-mcp-se-branche-chez-claude",
+  "mcpb-03": "l-autorisation",
+  "mcpb-04": "ou-mcp-se-branche-chez-claude",
+  "mcpb-05": "l-autorisation",
+  "mcpb-06": "le-cycle-d-une-requete-sans-etat",
+  "mcpb-07": "le-cycle-d-une-requete-sans-etat",
+  "mcpb-08": "ou-mcp-se-branche-chez-claude",
+  "mcpb-09": "quand-un-appel-echoue"
+ },
+ "moqueries": [
+  "La bonne prise, mais pas le courant.",
+  "isError: true. Le serveur reste poli.",
+  "Session inconnue. Réponse aussi.",
+  "Cette réponse est dépréciée. Ne l'adopte pas.",
+  "Capacité non annoncée : répondre juste.",
+  "-32602 : paramètres invalides. Les tiens."
+ ],
+ "bravos": [
+  "Branché du premier coup.",
+  "Tout le quartier s'allume.",
+  "Sur la liste. Tu peux entrer."
+ ]
+}

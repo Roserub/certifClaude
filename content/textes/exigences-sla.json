@@ -1,0 +1,76 @@
+{
+ "embleme": "horloge",
+ "minute": [
+  {
+   "dessin": "bouclier",
+   "devant": "Une promesse tient. Grâce à qui, au juste ?"
+  },
+  {
+   "dessin": "feu",
+   "devant": "Quelles promesses sentent déjà le brûlé ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Promesse intenable : quelles sont les deux réparations ?"
+  },
+  {
+   "dessin": "graphe",
+   "devant": "« 95 % de bonnes réponses » : que manque-t-il ?"
+  },
+  {
+   "dessin": "branche",
+   "devant": "Quatre services à 99,9 % en série : combien au total ?"
+  }
+ ],
+ "portes": {
+  "trois-sources-de-garantie": {
+   "dessin": "panneau",
+   "accroche": "Qui a le droit d'écrire « jamais » ?"
+  },
+  "les-sept-promesses-intenables": {
+   "dessin": "etoile",
+   "accroche": "Sept façons élégantes de promettre la lune"
+  },
+  "calculer-la-disponibilite-composee": {
+   "dessin": "pont",
+   "accroche": "Quatre services solides, et le total craque"
+  },
+  "ecrire-un-slo-probabiliste": {
+   "dessin": "jauge",
+   "accroche": "97 bonnes réponses sur 100 ne prouvent pas 97 %"
+  },
+  "les-questions-de-discovery": {
+   "dessin": "question",
+   "accroche": "« Instantané » : oui, mais instantané comment ?"
+  },
+  "clarifier-ou-changer-l-architecture": {
+   "dessin": "marteau",
+   "accroche": "Reformuler, reconstruire ou renoncer ?"
+  }
+ },
+ "indices": {
+  "sla-01": "trois-sources-de-garantie",
+  "sla-02": "calculer-la-disponibilite-composee",
+  "sla-03": "les-sept-promesses-intenables",
+  "sla-04": "clarifier-ou-changer-l-architecture",
+  "sla-05": "ecrire-un-slo-probabiliste",
+  "sla-06": "les-sept-promesses-intenables",
+  "sla-07": "ecrire-un-slo-probabiliste",
+  "sla-08": "les-sept-promesses-intenables",
+  "sla-09": "calculer-la-disponibilite-composee",
+  "sla-10": "les-questions-de-discovery"
+ },
+ "moqueries": [
+  "Promise en 2 minutes. Fausse en 2 secondes.",
+  "Cette réponse n'était garantie par personne.",
+  "Le client a signé. Le juriste a pâli.",
+  "Tu l'as promise très fort. Ça ne l'a pas rendue vraie.",
+  "Taux de réussite : 0 %. Échantillon : toi, à l'instant.",
+  "Cette clause n'aurait pas dû passer la relecture."
+ ],
+ "bravos": [
+  "Promis, livré, mesuré.",
+  "Celle-là, tu peux la mettre au contrat.",
+  "Bonne réponse, garantie par construction."
+ ]
+}

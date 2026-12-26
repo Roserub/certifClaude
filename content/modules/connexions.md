@@ -11,6 +11,8 @@ sources:
     url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
   - title: Bonnes pratiques pour les clients MCP
     url: https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices
+  - title: Spécification A2A 1.0 (a2a-protocol.org)
+    url: https://a2a-protocol.org/latest/specification/
   - title: A2A v1.0, découverte, tâches et clients (Agentic AI Foundation)
     url: https://aaif.io/blog/a2a-v1-0-a-builder-s-guide-part-1-discovery-tasks-and-clients
 ---
@@ -192,6 +194,8 @@ p --> w "même identifiant"
 ```
 
 Quand la task réclame un **accès**, ton code l'obtient auprès de la personne ou du système habilité. Le modèle ne l'improvise pas.
+
+Par défaut, un appel A2A **attend** que la task se termine ou se mette en pause. Pour un travail de plusieurs jours, demande un retour immédiat, puis suis la task par interrogation régulière, par streaming ou par webhook.
 
 Garde l'identifiant de la task dans une base, pas dans le contexte du modèle : un redémarrage de ton agent au deuxième jour ne perd pas un dossier qui en dure trois.
 

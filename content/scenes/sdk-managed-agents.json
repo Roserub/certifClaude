@@ -1,0 +1,42 @@
+{
+  "titre": "Chez toi, ou chez Anthropic ?",
+  "noeuds": {
+    "code": { "g": "code", "nom": "Ton code", "ord": [2, 2], "tel": [2, 1] },
+    "disque": { "g": "base", "c": "turq", "nom": "Ton disque", "ord": [1, 2], "tel": [1, 1] },
+    "outils": { "g": "terminal", "c": "turq", "nom": "Tes machines", "ord": [2, 3], "tel": [3, 1] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [3, 1], "tel": [1, 2] },
+    "service": { "g": "serveur", "c": "rose", "nom": "Managed Agents", "ord": [4, 2], "tel": [2, 3] },
+    "histo": { "g": "base", "c": "rose", "nom": "Historique", "ord": [5, 2], "tel": [1, 3] },
+    "nuage": { "g": "nuage", "c": "rose", "nom": "Conteneur cloud", "ord": [5, 3], "tel": [3, 3] }
+  },
+  "tubes": [
+    ["code", "claude", { "ord": "vh", "tel": "vh" }],
+    ["code", "disque"],
+    ["code", "outils"],
+    ["code", "service"],
+    ["service", "claude", { "ord": "vh", "tel": "vh" }],
+    ["service", "histo"],
+    ["service", "nuage", { "ord": "vh" }],
+    ["service", "outils", { "ord": "vh", "tel": "h" }]
+  ],
+  "etapes": [
+    { "leg": "Avec l'<b>Agent SDK</b>, la boucle tourne chez toi, avec ses outils et son historique. Seuls les appels au modèle partent chez Anthropic.",
+      "flux": [["code", "claude", "turq"], ["claude", "code", "rose", "tool_use"], ["code", "outils", "turq"], ["code", "disque", "turq"]], "on": ["code", "claude", "outils", "disque"],
+      "ecran": "[j]// Agent SDK, chez toi[/]\nquery({\n  prompt: \"Cause des 502 ?\",\n  options: {\n    cwd: [v]\"/work/logs\"[/],\n    tools: [\"Read\", \"Grep\"],\n    maxTurns: 40\n  }\n})" },
+    { "leg": "Héberger, c'est aussi tenir l'astreinte. <b>Le conteneur disparaît, l'historique avec lui</b>, sauf si sessionStore le copie ailleurs.",
+      "flux": [["code", "disque", "turq", "resume"], ["disque", "code", "rouge", "stop"]], "on": ["code", "disque"], "mal": ["disque"],
+      "ecran": "[j]// conteneur remplacé[/]\noptions: {\n  resume: \"5c1e…\"\n}\n\n[r]No conversation found with\nsession ID: 5c1e…[/]" },
+    { "leg": "Avec <b>Managed Agents</b>, la boucle passe chez Anthropic, avec le conteneur et l'historique. Ton code envoie un message et suit les events.",
+      "flux": [["code", "service", "turq", "user.message"], ["service", "claude", "rose"], ["claude", "service", "rose", "tool_use"], [["service", "nuage", "rose"], ["service", "histo", "rose"]], ["service", "code", "rose", "agent.message"]], "on": ["code", "service", "claude", "nuage", "histo"],
+      "ecran": "[j]// events de la session[/]\n[v]user.message[/]\nsession.status_running\nagent.tool_use\nagent.tool_result\nagent.message\nsession.status_idle\n  stop_reason : [v]end_turn[/]" },
+    { "leg": "Les fichiers ne doivent pas quitter tes machines ? Un environment <b>self_hosted</b> ramène les outils chez toi. La boucle, elle, ne bouge pas.",
+      "flux": [["code", "service", "turq", "user.message"], ["service", "claude", "rose"], ["claude", "service", "rose", "tool_use"], ["service", "outils", "rose"]], "on": ["code", "service", "claude", "outils"],
+      "ecran": "environments.create(\n  name=\"chez-nous\",\n  config={\n    \"type\": [v]\"self_hosted\"[/]\n  }\n)\n[j]# tes workers exécutent\n# read, grep, bash[/]" },
+    { "leg": "Le piège : <b>ce que l'outil a lu remonte dans la session</b>. L'historique reste chez Anthropic jusqu'à ce que tu l'effaces.",
+      "flux": [["outils", "service", "rouge", "contenu lu"], [["service", "claude", "rouge"], ["service", "histo", "rouge"]]], "on": ["service", "claude", "outils"], "mal": ["histo"],
+      "ecran": "[j]// events.list(session)[/]\nagent.tool_use\n  read config/prod.yaml\nagent.tool_result\n  [r]db_host: 10.2.0.14\n  db_user: facturation[/]\n\n[r]ni zero data retention\nni HIPAA[/]" },
+    { "leg": "Trois questions règlent le choix : où tourne la <b>boucle</b>, où tournent les <b>outils</b>, où dort l'<b>historique</b> ?",
+      "flux": [[["code", "claude", "turq"], ["service", "claude", "rose"]], [["code", "outils", "turq"], ["service", "nuage", "rose"]], [["code", "disque", "turq"], ["service", "histo", "rose"]]], "on": ["code", "claude", "outils", "disque", "service", "nuage", "histo"],
+      "ecran": "[j]            boucle outil hist.[/]\n\nAgent SDK   [v]toi    toi   toi[/]\n\ncloud       Anth.  Anth. Anth.\n\nself_hosted Anth.  [v]toi[/]   Anth." }
+  ]
+}

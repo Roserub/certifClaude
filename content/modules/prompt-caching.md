@@ -76,12 +76,12 @@ Deux autres gestes vident tout le cache : **modifier la liste d'outils**, puisqu
 | Définition d'un outil, ordre des outils | perdu | perdu | perdu |
 | Changement de modèle | perdu | perdu | perdu |
 | Texte du system prompt | gardé | perdu | perdu |
-| Passage en fast mode ou retour (`speed`), recherche web activée ou coupée | gardé | perdu | perdu |
+| Fast mode, recherche web ou citations, activés ou coupés | gardé | perdu | perdu |
 | `tool_choice`, ajout d'images | gardé | gardé | perdu |
 | `effort` ou réglage du thinking | selon le modèle | selon le modèle | perdu |
 | Nouveau message à la fin | gardé | gardé | gardé |
 
-Fixe donc l'effort, le thinking et la vitesse au début de la conversation.
+Changer le schéma de sortie (`output_config.format`) fait aussi perdre le cache de la conversation. Fixe donc l'effort, le thinking, la vitesse et ce schéma dès le début.
 
 ## Où placer les breakpoints
 
@@ -183,6 +183,8 @@ q -> b "de 5 minutes à 1 heure"
 q -> c "plus d'une heure"
 ```
 
+**Préchauffer**, c'est envoyer une requête avec `max_tokens: 0`, le même effort que le vrai trafic et un breakpoint explicite sur la partie commune. Le cache est écrit, aucune réponse n'est générée, et tu paies l'écriture.
+
 Le cache agit aussi sur le débit. Les tokens lus depuis le cache **ne comptent pas** dans l'ITPM, la limite de tokens d'entrée par minute. À limite égale, un bon taux de cache laisse donc passer plus de trafic. Le calcul est dans [le débit et la capacité](#/m/debit-capacite).
 
 ## Quand le cache ne marche pas
@@ -209,11 +211,11 @@ s -> d "un tour"
 
 | Cause fréquente | Comment tu la reconnais | Correction |
 |---|---|---|
-| Préfixe trop court | Aucun compteur ne bouge. Le minimum va de 512 à 4 096 tokens selon le modèle | Regrouper le contenu stable avant le breakpoint |
+| Préfixe trop court | Aucun compteur ne bouge. Le minimum est de 512 tokens sur la gamme actuelle et monte jusqu'à 4 096 sur des modèles plus anciens | Regrouper le contenu stable avant le breakpoint |
 | Valeur variable en tête (date, UUID, clés JSON sans ordre fixe) | Écriture complète à chaque appel | La déplacer après le breakpoint, trier les clés |
 | Déploiement qui touche au prompt ou aux outils | Lecture correcte, puis nulle d'un coup | Comparer deux requêtes consécutives, ajouter un test de non-régression |
 | Requêtes identiques lancées en même temps | Écritures en rafale au démarrage | En lancer une, attendre son premier token, puis envoyer les autres |
-| Tour qui ajoute plus de 20 blocs d'un coup | Lecture perdue après les gros tours seulement : la recherche en arrière s'arrête à 20 blocs | Ajouter un breakpoint intermédiaire |
+| Tour qui ajoute 20 blocs ou plus d'un coup | Lecture perdue après les gros tours seulement : la recherche en arrière couvre 20 blocs, celui du breakpoint compris | Ajouter un breakpoint intermédiaire |
 | Trafic réparti sur plusieurs workspaces, ou écarts de plus de 5 minutes | Bon en test, mauvais en production | Regrouper le trafic, revoir la durée |
 
 ::: trap `input_tokens` n'est pas la taille du prompt
@@ -224,7 +226,7 @@ Pour localiser la cause, compare le corps JSON de deux requêtes consécutives :
 
 ### Modifier une consigne sans perdre le cache
 
-En pleine conversation, éditer le `system` invalide tout l'historique. Sur les modèles récents, ajoute plutôt un message `{"role": "system"}` à la fin de `messages`. Le préfixe reste intact, et Claude traite ce texte comme une consigne d'opérateur, pas comme une parole d'utilisateur. Les règles de ce message sont dans [le contexte et la mémoire](#/m/contexte-memoire).
+En pleine conversation, éditer le `system` invalide tout l'historique. Sur les modèles récents, la requête peut même être rejetée par une erreur 400, parce que les blocs de thinking renvoyés sont liés à l'ancien texte. Ajoute plutôt un message `{"role": "system"}` à la fin de `messages`. Le préfixe reste intact, et Claude traite ce texte comme une consigne d'opérateur, pas comme une parole d'utilisateur. Les règles de ce message sont dans [le contexte et la mémoire](#/m/contexte-memoire).
 
 ## Emballer pour réutiliser
 
@@ -286,7 +288,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 | Boucle saine | Lecture de tout le passé, écriture du dernier tour |
 | Taille réelle du prompt | Somme des trois compteurs d'entrée |
 | Débit | Les lectures de cache ne comptent pas dans l'ITPM |
-| Isolation | Par modèle, par workspace sur l'API Claude, jamais partagé entre organisations |
+| Isolation | Par modèle ; par workspace sur l'API Claude, par organisation sur Bedrock et Vertex AI ; jamais partagé entre organisations |
 | Invalide tout | Outils modifiés, modèle changé, octet variable en tête |
 | Consigne en cours de route | Message `role: "system"` à la fin, pas d'édition du `system` |
 | Emballage | Stable et partagé : cache. Stable et rare : Skill. Variable : dernier message ou outil |

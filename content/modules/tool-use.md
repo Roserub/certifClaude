@@ -11,6 +11,10 @@ sources:
     url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools
   - title: Server tools (Claude Docs)
     url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools
+  - title: Programmatic tool calling (Claude Docs)
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling
+  - title: Code execution tool (Claude Docs)
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool
 ---
 
 ## En une minute
@@ -99,7 +103,7 @@ Compare les deux définitions.
 | Élément | Bonne pratique | Pourquoi |
 |---|---|---|
 | Nom | Verbe et objet, précis : `get_policy`, `create_refund` | Claude choisit d'abord sur le nom |
-| Description | Quand l'appeler, quand ne pas l'appeler, ce qui revient | C'est du prompt. Les modèles récents appellent moins volontiers un outil sans condition claire |
+| Description | Quand l'appeler, quand ne pas l'appeler, ce qui revient | C'est du prompt. Les modèles récents suivent les consignes à la lettre : une condition claire déclenche mieux qu'un simple résumé |
 | Paramètres | Décrits un par un, `enum` pour les valeurs fermées, `required` minimal | Rend l'appel faux impossible à exprimer |
 | Exemples | `input_examples` pour un format délicat | Moins ambigu qu'une phrase, pour une centaine de tokens |
 | Résultat | Champs utiles, limite et pagination | Tout ce qui revient reste dans le contexte |
@@ -177,9 +181,9 @@ Il entre dans le contexte. N'y mets ni trace complète, ni secret, ni chaîne de
 
 **Bash ou outil dédié ?** Bash donne à Claude une grande liberté avec une seule définition. Mais ton harness ne reçoit qu'une chaîne de caractères : distinguer `kubectl get` d'un `kubectl delete` caché dans un script est un pari. Un outil dédié (`restart_deployment(name)`) est un point d'accroche typé, que tu peux autoriser, afficher, journaliser et lancer en parallèle. Commence large dans une sandbox, puis sors en outil dédié chaque action à approuver ou à tracer. Le critère principal est la **réversibilité**.
 
-Avec les outils serveur, une seule requête peut contenir plusieurs recherches. Si la boucle interne atteint sa limite d'itérations, tu reçois `pause_turn`. Tu renvoies alors la réponse telle quelle en message `assistant`, avec les mêmes outils, **sans** ajouter « Continue ». Borne le nombre de reprises.
+Avec les outils serveur, une seule requête peut contenir plusieurs recherches. Si la boucle interne atteint sa limite d'itérations, tu reçois `pause_turn`. Tu renvoies alors la réponse telle quelle en message `assistant`, avec les mêmes outils, **sans** ajouter « Continue ». Borne le nombre de reprises. Si la réponse mêle un de tes outils et un outil serveur encore sans résultat, ton message `user` suivant ne doit contenir que des blocs `tool_result`.
 
-Un outil serveur change aussi la conformité. Le code s'exécute chez Anthropic, dans un conteneur qui garde ses fichiers d'une requête à l'autre. Vérifie donc deux points avant de l'adopter : la politique de rétention si tu travailles sous Zero Data Retention, et la disponibilité sur ta plateforme cloud, car certaines ne le proposent pas.
+Un outil serveur change aussi la conformité. L'exécution de code tourne chez Anthropic, dans un conteneur dont les données sont conservées jusqu'à 30 jours. Elle n'est donc pas compatible avec le Zero Data Retention, et le programmatic tool calling non plus, puisqu'il s'appuie dessus. Renvoie l'identifiant du conteneur pour retrouver tes fichiers à la requête suivante. Vérifie aussi la disponibilité sur ta plateforme cloud, car certaines ne proposent pas ces outils.
 
 ## Les outils lents et les longues chaînes
 

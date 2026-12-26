@@ -1,0 +1,80 @@
+{
+ "embleme": "tampon",
+ "minute": [
+  {
+   "dessin": "boussole",
+   "devant": "« Où » et « combien de temps » : quels noms ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Quelles trois colonnes rendent une obligation utile ?"
+  },
+  {
+   "dessin": "sablier",
+   "devant": "Sous ZDR, tout ce que tu appelles est-il couvert ?"
+  },
+  {
+   "dessin": "ok",
+   "devant": "La requête a réussi. Tu as prouvé quoi ?"
+  },
+  {
+   "dessin": "base",
+   "devant": "À part Claude, où la donnée se pose-t-elle ?"
+  }
+ ],
+ "portes": {
+  "traduire-une-obligation": {
+   "dessin": "liste",
+   "accroche": "Une phrase de juriste que personne ne peut configurer"
+  },
+  "residence-et-retention-deux-axes": {
+   "dessin": "boussole",
+   "accroche": "Au bon endroit, mais trente jours de trop"
+  },
+  "donnees-de-sante-hipaa-et-baa": {
+   "dessin": "dossier",
+   "accroche": "Un interrupteur qu'on n'éteint plus jamais"
+  },
+  "donnees-personnelles-detecter-et-reduire": {
+   "dessin": "filtre",
+   "accroche": "97 % trouvés, et cent noms dans la nature"
+  },
+  "le-journal-d-audit": {
+   "dessin": "livre",
+   "accroche": "Écrire pour quelqu'un qui ne te croit pas"
+  },
+  "isoler-les-tenants": {
+   "dessin": "mur",
+   "accroche": "Et si Claude se trompait de client ?"
+  },
+  "chiffrement-et-cmek": {
+   "dessin": "cle",
+   "accroche": "Une clé pour un coffre qui doit rester vide"
+  }
+ },
+ "indices": {
+  "conformite-01": "residence-et-retention-deux-axes",
+  "conformite-02": "residence-et-retention-deux-axes",
+  "conformite-03": "residence-et-retention-deux-axes",
+  "conformite-04": "residence-et-retention-deux-axes",
+  "conformite-05": "isoler-les-tenants",
+  "conformite-06": "chiffrement-et-cmek",
+  "conformite-07": "donnees-de-sante-hipaa-et-baa",
+  "conformite-08": "donnees-personnelles-detecter-et-reduire",
+  "conformite-09": "le-journal-d-audit",
+  "conformite-10": "donnees-personnelles-detecter-et-reduire"
+ },
+ "moqueries": [
+  "Ta réponse est partie sans erreur. Ça ne prouvait rien.",
+  "Durée de conservation de cette réponse : zéro jour.",
+  "L'auditeur a souri. Ce n'est jamais bon signe.",
+  "Erreur 400 : réponse hors de la zone autorisée.",
+  "Ta réponse sera pseudonymisée. Par égard pour toi.",
+  "On cherche encore la preuve que c'était une bonne idée."
+ ],
+ "bravos": [
+  "Conforme, tamponné, archivé.",
+  "Au bon endroit, pour la bonne durée.",
+  "Preuve versée au dossier."
+ ]
+}

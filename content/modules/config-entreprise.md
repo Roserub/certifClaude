@@ -91,6 +91,8 @@ seg "MDM" 20 ok "40 règles appliquées"
 
 Le remède : choisir un canal unique, ou mettre `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. Les listes s'additionnent alors et le verrou le plus strict gagne. Une exception à connaître : une allowlist de restriction, comme `allowedMcpServers`, vient entière du canal le plus haut qui la définit. Additionner deux listes d'autorisations élargirait la politique.
 
+Quelques clés de sécurité échappent à la règle du premier canal et sont lues dans **tous** les canaux gérés, même sans fusion : le verrou des domaines de la sandbox, `allowManagedMcpServersOnly`, `deniedMcpServers`, `maxEffortLevel`, `forceRemoteSettingsRefresh` et les variables du bloc `env`. Les règles `permissions.deny`, elles, n'en font pas partie.
+
 Pour diagnostiquer, deux commandes sur la machine concernée. `/status` nomme le canal retenu et les canaux écartés. `claude doctor` liste les entrées invalides et dit si la récupération distante a échoué.
 
 ### Ce que la console ne voit pas
@@ -98,13 +100,13 @@ Pour diagnostiquer, deux commandes sur la machine concernée. `/status` nomme le
 La politique de la console est un contrôle **côté client**, pas une frontière de sécurité. Le client la télécharge s'il parle à `api.anthropic.com` avec un identifiant de ton organisation. Elle manque donc dans trois cas fréquents :
 
 - la session passe par Bedrock, Vertex, Foundry ou une `ANTHROPIC_BASE_URL` personnalisée ;
-- la session utilise une clé API de la **Claude Console**, qui appartient à une autre organisation que ton offre Team ou Enterprise ;
-- c'est un premier lancement et la récupération échoue.
+- la session utilise une clé API de la **Claude Console**, qui appartient à une autre organisation que ton offre Team ou Enterprise, ou un identifiant fourni par `apiKeyHelper` ou par fédération, qui ne déclenche pas la récupération ;
+- la récupération échoue et la machine n'a pas de copie en cache de moins de 24 heures.
 
-Pour une CI, deux corrections existent : déposer un fichier géré dans l'image du runner, ou remplacer la clé par un token OAuth de ton organisation, créé avec `claude setup-token`. Le fichier est plus robuste : il s'applique quel que soit l'identifiant du job.
+Pour une CI, deux corrections existent : déposer un fichier géré dans l'image du runner, ou remplacer la clé par un token OAuth de ton organisation, créé avec `claude setup-token`. Le fichier est plus robuste : il s'applique quel que soit l'identifiant du job, alors que `--bare` ne lit pas ce token.
 
 ```seq
-title: Console injoignable : la clé locale décide si la session démarre
+title: Console injoignable, rien en cache : la clé locale décide du démarrage
 actor f "Politique du poste\nMDM ou fichier" data
 actor c "Claude Code" code
 actor s "Serveur de politique" ext
@@ -112,11 +114,11 @@ c -> f "lit la politique locale"
 f --> c "forceRemoteSettingsRefresh ?"
 c -> s "demande la politique distante"
 s --> c "échec réseau"
-note c "Clé absente : la session démarre sans politique distante" danger
+note c "Clé absente : la session peut démarrer sans politique distante" danger
 note c "Clé à true : Claude Code s'arrête" ok
 ```
 
-`forceRemoteSettingsRefresh: true` rend le démarrage **fail closed** : pas de politique fraîche, pas de session. Pose cette clé par MDM ou par fichier, sinon elle n'est pas là au moment où elle compte. Le prix est clair : si `api.anthropic.com` est injoignable, plus personne ne travaille. Une session qui ne consulte jamais la console, comme sur Bedrock, n'est pas concernée par cette clé.
+`forceRemoteSettingsRefresh: true` rend le démarrage **fail closed** : pas de politique fraîche, pas de session. Sans elle, le client continue sur sa copie en cache. Si la copie manque, une personne connectée avec un compte Team ou Enterprise est en général déjà bloquée, mais une session par clé ou par token peut partir sans politique. Pose cette clé par MDM ou par fichier, sinon elle n'est pas là au moment où elle compte. Le prix est clair : si `api.anthropic.com` est injoignable, plus personne ne travaille. Une session qui ne consulte jamais la console, comme sur Bedrock, n'est pas concernée par cette clé.
 
 ::: key
 Postes gérés : MDM. Sessions cloud et postes non gérés : console. Runners de CI et parcs sur un cloud tiers : fichier. Si tu combines, décide explicitement comment les canaux se composent.
@@ -149,14 +151,14 @@ Certaines clés gérées ne sont que des **valeurs de départ**. `model` se chan
 `permissions.disableBypassPermissionsMode: "disable"` retire `bypassPermissions` et neutralise l'option `--dangerously-skip-permissions`. `permissions.disableAutoMode: "disable"` retire `auto`. `defaultMode`, lui, choisit d'où l'on part, pas où l'on a le droit d'aller.
 
 ::: note Ce qui se passe quand on demande un mode interdit
-La session **démarre quand même**, en mode `default`. Aucune erreur n'arrête le job (vérifié sur Claude Code 2.1.358). En CI, la suite est trompeuse : personne ne répond, les appels à approuver sont refusés, et le job peut finir au vert sans avoir rien fait. Pour contrôler l'interdiction, lis le champ `permissionMode` du message `system/init` dans la sortie `stream-json`. Pour que le job travaille, donne-lui `dontAsk` et ses règles `allow`.
+La session **démarre quand même**, dans un autre mode : celui de `permissions.defaultMode` s'il est fixé, sinon `default` avec `claude -p`. Aucune erreur n'arrête le job (vérifié sur Claude Code 2.1.358). En CI, la suite est trompeuse en `default` : personne ne répond, les appels à approuver sont refusés, et le job peut finir au vert sans avoir rien fait. Pour contrôler l'interdiction, lis le champ `permissionMode` du message `system/init` dans la sortie `stream-json`. Pour que le job travaille, donne-lui `dontAsk` et ses règles `allow`.
 :::
 
 ### Hooks gérés
 
 Un hook géré sert à deux choses : **bloquer** avant l'action (`PreToolUse`, code de sortie 2) et **tracer** après (`PostToolUse`). Un utilisateur ne peut pas l'éteindre avec son propre `disableAllHooks`.
 
-`allowManagedHooksOnly` va plus loin : les hooks des utilisateurs et des dépôts ne tournent plus. Tu fermes ainsi la porte d'un dépôt cloné qui apporte un script exécutable. Tu casses aussi les automatisations locales, comme le formatage après édition. Prévois une voie : les hooks d'un plugin imposé par l'organisation continuent de tourner, comme expliqué dans [emballer et distribuer](#/m/plugins-distribution). Ce sont aussi les seuls que l'option `--bare` épargne : elle saute les hooks définis dans les settings.
+`allowManagedHooksOnly` va plus loin : les hooks des utilisateurs et des dépôts ne tournent plus. Tu fermes ainsi la porte d'un dépôt cloné qui apporte un script exécutable. Tu casses aussi les automatisations locales, comme le formatage après édition. Prévois une voie : les hooks d'un plugin imposé par l'organisation continuent de tourner, comme expliqué dans [emballer et distribuer](#/m/plugins-distribution). Méfie-toi enfin de `claude --bare`, qui saute les hooks : un audit qui repose sur eux ne doit pas passer par cette option.
 
 ## Empiler les contrôles
 
@@ -427,7 +429,7 @@ La politique elle-même se déploie comme du code : dans git, relue, d'abord sur
 - **« On ajoute la clé dans la console, le MDM complètera »** : par défaut, le premier canal non vide éteint les autres.
 - **« Notre allowlist gérée limite les développeurs »** : pas sans le verrou `allowManaged…Only`.
 - **« `defaultMode` interdit les autres modes »** : il choisit le départ. Interdire demande `disableBypassPermissionsMode` ou `disableAutoMode`.
-- **« Interdire `bypassPermissions` fait échouer le job »** : il démarre en `default`, et ses appels à approuver sont refusés.
+- **« Interdire `bypassPermissions` fait échouer le job »** : il démarre dans un autre mode, `default` le plus souvent, et ses appels à approuver sont refusés.
 - **« Un `deny` sur `curl` bloque la sortie réseau »** : il filtre un texte. Pour le réseau, pense sandbox avec domaines gérés, puis pare-feu.
 - **« La sandbox suffit pour du code hostile »** : non. Conteneur ou VM.
 - **« Autoriser le serveur MCP par son nom »** : c'est une étiquette. URL ou commande.
@@ -446,7 +448,7 @@ La politique elle-même se déploie comme du code : dans git, relue, d'abord sur
 | Démarrage fail closed | `forceRemoteSettingsRefresh`, posé par MDM ou fichier |
 | Console et CI | Une clé d'une autre organisation ne reçoit pas la politique |
 | Verrouiller une liste | `allowManagedPermissionRulesOnly`, `allowManagedHooksOnly`, `allowManagedMcpServersOnly`, `allowManagedDomainsOnly` |
-| Interdire un mode | `disableBypassPermissionsMode`, `disableAutoMode` ; la session retombe en `default` |
+| Interdire un mode | `disableBypassPermissionsMode`, `disableAutoMode` ; la session retombe sur `defaultMode`, sinon `default` en headless |
 | Valeur de départ seulement | `model`, `defaultMode`, `effortLevel` |
 | Sandbox obligatoire | `enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false` |
 | Hors sandbox | Hooks, serveurs MCP locaux, outils fichiers et web |

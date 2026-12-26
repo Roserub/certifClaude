@@ -213,16 +213,18 @@ volumes:
   },
   "target": {"type": "service_account", "service_account_id": "svac_..."},
   "workspace_id": "wrkspc_...",
-  "oauth_scope": "workspace:developer",
+  "oauth_scope": "workspace:inference",
   "token_lifetime_seconds": 600
 }
 ```
+
+Le scope suit lui aussi le moindre privilège. `workspace:inference` suffit à un service qui appelle seulement Messages. `workspace:developer`, la valeur par défaut, ouvre autant de droits qu'une clé de workspace.
 
 Quatre erreurs reviennent souvent :
 
 - **Une règle trop large.** `system:serviceaccount:*` laisse n'importe quel pod du cluster obtenir un token. Fixe le namespace et le compte.
 - **Pas d'audience.** La règle ne distingue plus le token dédié du token par défaut, que tous les pods possèdent.
-- **L'ancienne clé oubliée.** `ANTHROPIC_API_KEY` passe **avant** la fédération dans l'ordre de résolution du SDK. Si la variable traîne, tu crois être passé à WIF et tu utilises toujours la clé.
+- **L'ancienne clé oubliée.** `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` passent **avant** la fédération dans l'ordre de résolution du SDK. Si l'une des deux traîne, tu crois être passé à WIF et tu utilises toujours l'ancien secret.
 - **Un cluster privé.** Tu fournis ses clés publiques en ligne, et tu dois les mettre à jour quand le cluster change de clé de signature.
 
 ::: key
@@ -249,6 +251,7 @@ Attention au nom : un *vault* Managed Agents est une collection d'identifiants l
 |---|---|---|
 | `mcp_oauth` | Serveur MCP avec OAuth, renouvellement automatique | Rien |
 | `static_bearer` | Serveur MCP avec un token fixe | Rien |
+| `wag` (bêta, accès sur demande) | Serveur MCP appelé sous l'**identité propre de l'agent**, sans secret à stocker | Rien |
 | `environment_variable` | CLI, SDK ou API appelés depuis la sandbox | Un texte de remplacement opaque |
 
 ```seq
@@ -263,12 +266,13 @@ t --> s "réponse, non masquée"
 note s "Le secret n'est jamais ici"
 ```
 
-Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le secret peut être substitué. `injection_location` limite l'**endroit** : garde l'en-tête et coupe le corps, car le corps est souvent construit avec du contenu lu par l'agent. L'hôte doit aussi être ouvert dans l'environnement : la première liste dit où le secret peut servir, la seconde où la sandbox peut aller.
+Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le secret peut être substitué. `injection_location` limite l'**endroit** : garde l'en-tête et coupe le corps, car le corps est souvent construit avec du contenu lu par l'agent. Si tu ne précises rien, les deux sont ouverts. L'hôte doit aussi être ouvert dans l'environnement : la première liste dit où le secret peut servir, la seconde où la sandbox peut aller.
 
 Le mécanisme a des limites que l'examen peut exploiter :
 
 - Un client qui **signe** la requête avec le secret, comme AWS SigV4, signe le texte opaque et échoue.
 - Une réponse revient **telle quelle**. Si le code échange le secret contre un token de session, ce token arrive en clair dans la sandbox. Fais l'échange dehors et stocke le résultat.
+- Un vault appartient au **workspace**. Qui peut y créer une session peut utiliser ses vaults : sépare les niveaux de confiance en workspaces.
 - L'agent peut toujours **se servir** de la clé sur les hôtes autorisés. Réduis donc les droits de la clé chez son émetteur.
 - Ne donne jamais à l'agent une clé de l'API Claude, même dans un vault : le code de la sandbox pourrait lancer d'autres sessions, hors de tes budgets et de tes approbations.
 - Dans une sandbox que tu héberges, le type `environment_variable` n'est pas disponible. Passe par un outil exécuté par ton application, ou par ton propre proxy.
@@ -368,7 +372,7 @@ Relie les quatre avec un même identifiant de trace. Écris le journal **depuis 
 | Paramètre `resource` | Lie le token au serveur MCP visé |
 | Scope manquant | 403 `insufficient_scope`, puis step-up |
 | WIF | JWT du workload, règle, service account, token court |
-| Piège WIF | `ANTHROPIC_API_KEY` présente l'emporte |
+| Piège WIF | `ANTHROPIC_API_KEY` ou `ANTHROPIC_AUTH_TOKEN` présente l'emporte |
 | Clé inévitable | Compte de service, un workspace, expiration |
 | Fuite de clé | Couper d'abord, remplacer ensuite |
 | Vault Managed Agents | Substitution à la sortie, l'agent ne lit pas le secret |

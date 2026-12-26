@@ -1,0 +1,83 @@
+{
+ "embleme": "pont",
+ "minute": [
+  {
+   "dessin": "prise",
+   "devant": "Combien de façons de brancher Claude ?"
+  },
+  {
+   "dessin": "feuille",
+   "devant": "Une donnée sert à chaque fois. Quel outil ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Outil natif, MCP ou CLI : qui gagne quand ?"
+  },
+  {
+   "dessin": "claude",
+   "devant": "Quand faut-il un autre agent en face ?"
+  },
+  {
+   "dessin": "horloge",
+   "devant": "C'est lent. Le protocole est-il coupable ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "Qui dit au nom de qui Claude agit ?"
+  }
+ ],
+ "portes": {
+  "cinq-mecanismes-un-meme-besoin": {
+   "dessin": "colis",
+   "accroche": "Une commande perdue, cinq façons de la retrouver"
+  },
+  "decider-en-quatre-questions": {
+   "dessin": "boussole",
+   "accroche": "Quatre questions, et l'ordre change tout"
+  },
+  "les-six-criteres": {
+   "dessin": "balance",
+   "accroche": "C'est lent ? Le réseau a un alibi"
+  },
+  "chaque-mecanisme-son-bon-usage": {
+   "dessin": "ecran",
+   "accroche": "Pour ton harness, get et delete se ressemblent"
+  },
+  "securite-ou-vit-l-identifiant-au-nom-de-qui-on-agit": {
+   "dessin": "badge",
+   "accroche": "« Affiche aussi les factures du client 1007 »"
+  },
+  "six-situations-six-reponses": {
+   "dessin": "telephone",
+   "accroche": "Six scènes. Le même outil partout ? Raté."
+  },
+  "quand-changer-de-mecanisme": {
+   "dessin": "code",
+   "accroche": "Deux équipes ont recopié l'outil. Ça sent le serveur MCP."
+  }
+ },
+ "indices": {
+  "connex-01": "decider-en-quatre-questions",
+  "connex-02": "chaque-mecanisme-son-bon-usage",
+  "connex-03": "securite-ou-vit-l-identifiant-au-nom-de-qui-on-agit",
+  "connex-04": "les-six-criteres",
+  "connex-05": "chaque-mecanisme-son-bon-usage",
+  "connex-06": "securite-ou-vit-l-identifiant-au-nom-de-qui-on-agit",
+  "connex-07": "chaque-mecanisme-son-bon-usage",
+  "connex-08": "pieges-d-examen",
+  "connex-09": "six-situations-six-reponses"
+ },
+ "moqueries": [
+  "Mauvais branchement. Ta réponse n'est jamais arrivée.",
+  "Cinq façons de brancher Claude, et tu en inventes une sixième.",
+  "Le serveur MCP répond. La bonne réponse, non.",
+  "Un aller-retour de plus. Ça se paie en latence.",
+  "Branchement refusé. La prise ne rentre pas.",
+  "L'agent d'en face jure n'avoir rien reçu."
+ ],
+ "bravos": [
+  "Branché du premier coup.",
+  "Zéro aller-retour inutile.",
+  "Tâche acceptée, résultat reçu."
+ ]
+}

@@ -249,7 +249,7 @@ br "MCP connector" "Token passé à chaque requête. Même contrainte de réseau
 
 | Surface | Qui est le client | Serveurs acceptés | Où vit l'identifiant |
 |---|---|---|---|
-| **Claude Code** | Le CLI, sur le poste | stdio, HTTP, et SSE pour l'ancien | Trousseau du poste après `/mcp`, ou variable d'environnement |
+| **Claude Code** | Le CLI, sur le poste | stdio, HTTP, et SSE pour l'ancien | Trousseau ou fichier protégé du poste après `/mcp`, ou variable d'environnement |
 | **MCP connector** de la Messages API (bêta) | L'infrastructure d'Anthropic | HTTP, joignable publiquement ou par un tunnel, **tools seulement** | Tu passes `authorization_token` à chaque requête et tu le renouvelles |
 | **Agent SDK** | Ton processus | stdio, HTTP, SSE, ou serveur dans le processus avec `createSdkMcpServer` | Ton environnement, tes en-têtes |
 | **Managed Agents** | L'infrastructure d'Anthropic | HTTP streamable, déclaré sur l'agent | Un **vault** attaché à la session, avec renouvellement OAuth automatique |
@@ -276,7 +276,7 @@ response = client.beta.messages.create(
 
 Chaque serveur de `mcp_servers` doit être référencé par exactement un `mcp_toolset`. Sans `default_config`, tous les outils du serveur sont actifs.
 
-Trois limites du connector orientent souvent la bonne réponse : il n'atteint ni un serveur **stdio**, ni un serveur **privé** sans tunnel, il n'est pas couvert par la rétention zéro (**ZDR**), et il n'existe pas sur Amazon Bedrock ni sur Vertex AI opéré par Google. Dans ces cas, ton code devient le client, et Claude ne voit que des outils ordinaires.
+Trois limites du connector orientent souvent la bonne réponse : il n'atteint ni un serveur **stdio**, ni un serveur **privé** sans tunnel, il n'est pas couvert par la rétention zéro (**ZDR**), et il n'existe pas sur Amazon Bedrock ni sur Vertex AI opéré par Google. Dans ces cas, ton code devient le client, et Claude ne voit que des outils ordinaires. Ne confonds pas avec Managed Agents, qui existe en bêta sur Bedrock et y reçoit ses outils MCP par une gateway d'AWS.
 
 ### Dans Claude Code
 
@@ -286,7 +286,7 @@ Trois limites du connector orientent souvent la bonne réponse : il n'atteint ni
 - `project` : l'équipe, dans un fichier `.mcp.json` versionné avec le dépôt ;
 - `user` : toi, dans tous tes projets.
 
-En cas de doublon, l'ordre de priorité est local, puis project, puis user. Un serveur de `.mcp.json` demande une **approbation** avant de démarrer, car un dépôt cloné pourrait sinon lancer un programme sur ton poste. Le verrouillage par l'entreprise est traité dans [la configuration à l'échelle](#/m/config-entreprise).
+En cas de doublon, l'ordre de priorité est local, puis project, puis user. En session interactive, un serveur de `.mcp.json` demande une **approbation** avant de démarrer, car un dépôt cloné pourrait sinon lancer un programme sur ton poste. Avec `claude -p` ou l'Agent SDK, personne ne peut répondre, et ces serveurs se chargent **sans demander**. En CI, démarre donc avec `--strict-mcp-config` et ta propre liste dans `--mcp-config`. Le verrouillage par l'entreprise est traité dans [la configuration à l'échelle](#/m/config-entreprise).
 
 ::: case Le serveur qui oublie ses clients quand on passe à trois pods
 **Situation.** Un serveur MCP interne marche en test avec un seul pod. En production, un Deployment à trois réplicas derrière un Service renvoie « session inconnue » sur environ deux appels sur trois. Avec un seul réplica, l'erreur disparaît. Les clients utilisent une version récente du protocole ou une ancienne, selon les équipes.
@@ -355,8 +355,8 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 | HTTP streamable | Distant, un point d'entrée, OAuth, en-têtes `Mcp-Method` et `Mcp-Name` |
 | OAuth | Serveur = resource server. Token lié à l'audience. Pas de passthrough |
 | 401 ou 403 | Se reconnecter, ou élargir le scope |
-| Connector API | HTTP public ou tunnel, tools seulement, hors ZDR, absent de Bedrock et de Vertex AI |
+| Connector API | HTTP public ou tunnel, tools seulement, hors ZDR, absent de Bedrock et de Vertex AI opéré par Google |
 | Managed Agents | Serveur sur l'agent, identifiants dans un vault |
-| Claude Code | Scopes local, project (`.mcp.json`, approuvé), user |
+| Claude Code | Scopes local, project (`.mcp.json`, approuvé en session interactive seulement), user |
 
 **Le réflexe** : devant un problème MCP, demande d'abord **qui est le client**. La réponse dit d'où part le réseau, où vit le secret et quel contrôle tu peux poser.

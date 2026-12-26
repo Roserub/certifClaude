@@ -96,7 +96,7 @@
       "stem": "Un outil de virement a un schéma avec `strict: true` et un champ `montant` de type entier. L'équipe veut garantir un plafond de 500 euros. Où placer ce contrôle ?",
       "options": [
         {"t": "Dans la description du champ, en indiquant clairement le plafond autorisé", "ok": false, "why": "La description aide Claude à proposer un montant correct. Elle n'empêche rien."},
-        {"t": "Dans le schéma strict, avec `maximum: 50000` sur le champ en centimes", "ok": false, "why": "Ce mode tient les types et les `enum`, pas les bornes numériques. Et un plafond d'argent ne doit pas dépendre de la façon dont le modèle remplit ses arguments."},
+        {"t": "Dans le schéma strict, avec `maximum: 50000` sur le champ en centimes", "ok": false, "why": "Ce mode tient les types et les `enum`. Une borne numérique y provoque une erreur 400. Et un plafond d'argent ne doit pas dépendre de la façon dont le modèle remplit ses arguments."},
         {"t": "Dans un second appel à Claude qui relit le montant avant l'exécution", "ok": false, "why": "Un contrôle probabiliste pour une règle qu'une comparaison en une ligne garantit."},
         {"t": "Dans le code qui exécute l'outil, avant l'appel au service de paiement", "ok": true, "why": "Le code s'exécute à chaque fois et ne dépend ni du prompt, ni du schéma. C'est le seul endroit qui garantit la limite."}
       ],

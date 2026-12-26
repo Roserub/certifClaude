@@ -57,7 +57,7 @@ Une quatrième limite s'ajoute, la **ramp limit** : la vitesse à laquelle ton u
 
 ### Où sont posées les limites
 
-Le **palier d'usage** (usage tier) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Les valeurs exactes changent : lis les tiennes dans la Console, ou par la Rate Limits API pour que ta gateway ne garde pas des chiffres périmés en dur.
+Le **palier d'usage** (usage tier) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after` : attendre un peu n'y change rien. Les valeurs exactes changent : lis les tiennes dans la Console, ou par la Rate Limits API pour que ta gateway ne garde pas des chiffres périmés en dur.
 
 Un **workspace** peut recevoir une limite plus basse que celle de l'organisation. Deux propriétés à retenir :
 
@@ -177,7 +177,7 @@ lim <-> api "en-têtes de quota"
 
 **Backpressure.** C'est le ralentissement qui remonte vers la source. Quand la file est pleine, réponds tout de suite « réessaie dans 20 secondes » au lieu d'accepter. Pour un producteur interne, cesse de lire la file amont. La saturation doit être visible à l'entrée, pas au fond du système.
 
-**Priorités.** Ne compte pas sur l'API pour classer tes requêtes. Son Priority Tier est un engagement commercial de capacité, que les modèles récents ne prennent pas en charge. L'ordre de passage est donc **ta** responsabilité. Réserve une part du quota à l'interactif, et garde un filet pour le trafic de fond, sinon il n'avance jamais.
+**Priorités.** Ne compte pas sur l'API pour classer tes requêtes. Son Priority Tier, un engagement commercial de capacité, n'est plus vendu : seuls les contrats en cours vont à leur terme, sur des modèles plus anciens. Pour une capacité garantie, il faut passer par l'équipe commerciale d'Anthropic. L'ordre de passage est donc **ta** responsabilité. Réserve une part du quota à l'interactif, et garde un filet pour le trafic de fond, sinon il n'avance jamais.
 
 **Pilotage par les en-têtes.** Chaque réponse indique ce qui reste, par exemple `anthropic-ratelimit-output-tokens-remaining`. Le limiteur estime le coût d'une requête avant l'envoi, puis se corrige avec `usage` après la réponse. Il ralentit avant le 429 au lieu de le subir. Quand un 429 arrive quand même, suis les règles de [la fiabilité](#/m/fiabilite).
 
@@ -195,7 +195,7 @@ Un batch est une liste de requêtes Messages traitées en arrière-plan. Tu dép
 | Résultats téléchargeables 29 jours | Copier les résultats chez toi. Incompatible avec le zero data retention |
 | Paramètres validés pendant le traitement | Tester une requête sur l'API Messages avant d'en déposer 80 000 |
 
-Le batch refuse le streaming et le server-side fallback. Le cache y fonctionne au mieux, sans garantie, et la durée d'une heure y est plus adaptée. L'API n'existe pas sur toutes les plateformes cloud, voir [les surfaces](#/m/surfaces-runtimes).
+Le batch refuse le streaming, le fast mode et le server-side fallback. Les outils serveur y fonctionnent, mais un appel à ton propre outil demande une nouvelle requête : ce n'est pas l'endroit pour une boucle d'agent. Le cache y fonctionne au mieux, sans garantie, et la durée d'une heure y est plus adaptée. L'API n'existe pas sur toutes les plateformes cloud, voir [les surfaces](#/m/surfaces-runtimes).
 
 ### La reprise partielle
 

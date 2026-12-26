@@ -1,0 +1,38 @@
+{
+  "titre": "Une approbation, mais de qui, et sur quoi ?",
+  "noeuds": {
+    "agent": { "g": "claude", "nom": "Agent", "ord": [1, 1], "tel": [2, 1] },
+    "pr": { "type": "blocs", "c": "violet", "nom": "Commits de la PR", "ord": [2, 1], "tel": [2, 2] },
+    "votes": { "type": "afficheur", "c": "jaune", "nom": "Votes valables", "ord": [3, 1], "tel": [2, 3] },
+    "main": { "g": "branche", "c": "turq", "nom": "main", "ord": [4, 1], "tel": [3, 3] },
+    "dev": { "g": "toi", "nom": "Commanditaire", "ord": [1, 2], "tel": [1, 2] },
+    "owner": { "g": "toi", "nom": "Code owner", "ord": [2, 2], "tel": [3, 2] },
+    "ia": { "g": "loupe", "c": "rose", "nom": "Revue IA", "ord": [3, 2], "tel": [3, 1] }
+  },
+  "tubes": [["dev", "agent", { "tel": "vh" }], ["agent", "pr"], ["pr", "votes"], ["votes", "main"], ["owner", "pr"], ["ia", "pr", { "ord": "v", "tel": "h" }], ["dev", "pr", { "ord": "v" }]],
+  "etapes": [
+    { "leg": "Un agent ouvre une PR. La revue IA y signale un défaut sans pouvoir bloquer : <b>40 % seulement de ses alertes sont vraies</b>, elle reste consultative.",
+      "flux": [["dev", "agent", "orange", "demande"], ["agent", "pr", "rose", "commit 1"], ["ia", "pr", "rose", "commentaire"]], "on": ["dev", "agent", "pr", "ia"],
+      "blocs": { "pr": "v." }, "txt": { "votes": "0 sur 1" },
+      "ecran": "[j]// revue IA, shadow mode[/]\nalertes importantes   325\nvraies                130\nprécision            [r]40 %[/]\n\n[j]// classe critique seule[/]\nalertes                60\nvraies                 57\nprécision            [v]95 %[/]" },
+    { "leg": "Le code owner lit le premier commit et approuve. Le vote est enregistré, <b>la PR a le droit d'entrer dans main</b>.",
+      "flux": [["pr", "owner", "violet", "diff"], ["owner", "pr", "turq", "approuve"], ["pr", "votes", "turq"]], "on": ["pr", "owner", "votes"],
+      "blocs": { "pr": "t." }, "txt": { "votes": "1 sur 1" },
+      "ecran": "[j]// GET …/pulls/812/reviews[/]\n\"user\": {\n  \"login\": [v]\"nora\"[/]\n},\n\"state\": [v]\"APPROVED\"[/],\n\"commit_id\": [v]\"a1f3…\"[/]" },
+    { "leg": "L'agent pousse un second commit, qui modifie un test. L'ancien vote compte encore, et <b>du code que personne n'a lu</b> arrive dans main.",
+      "flux": [["agent", "pr", "rouge", "commit 2"], ["pr", "votes", "rouge"], ["votes", "main", "rouge", "merge"]], "on": ["agent", "pr", "votes"], "mal": ["main"],
+      "blocs": { "pr": "tx" },
+      "ecran": "[j]// ce qui a été approuvé[/]\n\"state\": \"APPROVED\",\n\"commit_id\": [v]\"a1f3…\"[/]\n\n[j]// ce qui a été fusionné[/]\n\"sha\": [r]\"9c27…\"[/]\n\"filename\":\n  [r]\"tests/arrondi.test.ts\"[/]" },
+    { "leg": "Premier réglage : <b>un nouveau push annule les votes</b>. Le même second commit remet le compteur à zéro, et le merge reste fermé.",
+      "flux": [["agent", "pr", "rose", "commit 2"], ["pr", "votes", "violet"], ["votes", "main", "rouge", "stop"]], "on": ["agent", "pr", "votes"],
+      "blocs": { "pr": "tv" }, "txt": { "votes": "0 sur 1" },
+      "ecran": "[j]// protection de main[/]\n\"dismiss_stale_reviews\": [v]true[/]\n\n[j]// le vote, après le push[/]\n\"user\": { \"login\": \"nora\" },\n\"state\": [r]\"DISMISSED\"[/],\n\"commit_id\": \"a1f3…\"" },
+    { "leg": "La PR est signée par le bot : celui qui l'a lancé peut donc <b>approuver son propre travail</b>. Exige la revue du code owner, et son vote ne suffit plus.",
+      "flux": [["dev", "pr", "orange", "approuve"], ["pr", "votes", "orange"], ["votes", "main", "rouge", "stop"]], "on": ["dev", "pr", "votes"],
+      "ecran": "[j]// le vote de sam[/]\nune personne ?          [v]oui[/]\nextérieure ?            [r]non[/]\ndernier commit ?        [v]oui[/]\ncode owner ?            [r]non[/]\n\n\"require_code_owner_reviews\":\n  [v]true[/]" },
+    { "leg": "Le code owner relit l'écart et approuve. Un vote compte s'il vient d'<b>une personne extérieure au changement, sur le dernier commit</b>.",
+      "flux": [["pr", "owner", "violet", "diff"], ["owner", "pr", "turq", "approuve"], ["pr", "votes", "turq"], ["votes", "main", "turq", "merge"]], "on": ["pr", "owner", "votes", "main"],
+      "blocs": { "pr": "tt" }, "txt": { "votes": "1 sur 1" },
+      "ecran": "[j]// le vote de nora[/]\nune personne ?          [v]oui[/]\nextérieure ?            [v]oui[/]\ndernier commit ?        [v]oui[/]\ncode owner ?            [v]oui[/]\n\n[j]// propriétaire : nora[/]" }
+  ]
+}

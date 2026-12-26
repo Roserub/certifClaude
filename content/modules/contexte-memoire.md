@@ -147,7 +147,7 @@ r = client.beta.messages.create(
 print(r.context_management.applied_edits)
 ```
 
-`clear_at_least` mérite l'attention. Chaque effacement change le contenu au milieu de l'historique, donc invalide le cache à partir de ce point. Effacer 2 000 tokens à chaque tour revient à réécrire le cache à chaque tour. Efface **rarement et beaucoup**. Et protège avec `exclude_tools` les résultats dont l'agent aura encore besoin : certains modèles ne sont pas prévenus avant l'effacement.
+Sans réglage, l'effacement commence à 100 000 tokens d'entrée et garde les 3 derniers appels d'outils. `clear_at_least` mérite l'attention. Chaque effacement change le contenu au milieu de l'historique, donc invalide le cache à partir de ce point. Effacer 2 000 tokens à chaque tour revient à réécrire le cache à chaque tour. Efface **rarement et beaucoup**. Et protège avec `exclude_tools` les résultats dont l'agent aura encore besoin : certains modèles ne sont pas prévenus avant l'effacement.
 
 ::: trap Le context editing n'est pas un outil d'économie
 Son but est de faire de la place et de garder le contexte propre. Dans les mesures publiées par Anthropic, l'activer sur une session courte a nettement augmenté le coût, à cause des réécritures de cache. Si l'énoncé parle seulement de facture, regarde d'abord le cache et la taille des résultats.
@@ -161,10 +161,10 @@ Il existe deux formes :
 
 | | Compaction **on demand** | Compaction **à un seuil de tokens** |
 |---|---|---|
-| Qui décide du moment | Toi, avec une requête dédiée | L'API, quand l'entrée atteint le seuil (150 000 par défaut) |
+| Qui décide du moment | Toi, avec une requête dédiée | L'API, quand l'entrée atteint le seuil (150 000 tokens par défaut, 50 000 au minimum) |
 | Paramètre | `compaction: {"type": "summarize"}` | Edit `compact_20260112` dans `context_management` |
 | Ce que tu renvoies ensuite | Le bloc en tête, à la place des messages résumés | La réponse entière, ajoutée comme d'habitude |
-| Garder les derniers tours mot à mot, avec leur thinking | Oui | Les tours oui, pas leur thinking |
+| Garder les derniers tours mot à mot, avec leur thinking | Oui | Les tours oui, avec une pause après le résumé, mais pas leur thinking |
 | En arrière-plan | Oui | Non : la requête qui franchit le seuil attend le résumé |
 | À choisir quand | Tu veux maîtriser le moment ou ne pas faire attendre l'utilisateur | Tu veux un seul paramètre et pas de code |
 
@@ -186,12 +186,13 @@ u -> h "message du tour 32"
 h -> c "bloc, tour 31, tour 32"
 ```
 
-Quatre erreurs reviennent en production :
+Cinq erreurs reviennent en production :
 
 1. **Garder seulement le texte de la réponse.** Avec la forme à seuil, le résumé est un bloc `compaction` dans `response.content`. Si tu n'ajoutes que le texte à l'historique, le résumé disparaît. Ajoute `response.content` en entier.
 2. **Écrire des `instructions` trop courtes.** Elles **remplacent** le prompt de résumé par défaut. Liste ce qui doit survivre : objectif, décisions prises, fichiers modifiés, contraintes, prochaines étapes.
 3. **Oublier les consignes données en route.** Un message `role: "system"` envoyé au tour 12 et avalé par le résumé on demand cesse de s'appliquer. Renvoie-le juste après le prochain message `user`.
 4. **Compter sur une image ou un document résumé.** Le résumé est du texte. Les images et les fichiers des tours remplacés ont disparu : renvoie ceux qui servent encore.
+5. **Fixer un `max_tokens` trop bas.** Il plafonne aussi le résumé. Avec la forme à seuil, un résumé coupé ou absent n'affiche aucune erreur. Sur Opus 5.6, prévois au moins 16 000 tokens.
 
 Le résumé est lui-même une génération facturée. Ses tokens apparaissent dans `usage.iterations`, pas dans les compteurs du haut de `usage`. Un suivi de coût qui l'ignore est faux.
 

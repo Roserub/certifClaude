@@ -1,0 +1,66 @@
+{
+ "embleme": "maison",
+ "minute": [
+  {
+   "dessin": "engrenage",
+   "devant": "La boucle tourne. Mais chez qui ?"
+  },
+  {
+   "dessin": "maison",
+   "devant": "Avec l'Agent SDK, que reçois-tu, et que te reste-t-il ?"
+  },
+  {
+   "dessin": "cle",
+   "devant": "tools, allowedTools : lequel retire vraiment un outil ?"
+  },
+  {
+   "dessin": "batiment",
+   "devant": "Managed Agents : quels quatre mots faut-il connaître ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Service hébergé : trois choses à vérifier avant de signer ?"
+  }
+ ],
+ "portes": {
+  "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle": {
+   "dessin": "marteau",
+   "accroche": "Une seule question départage six montages"
+  },
+  "l-agent-sdk": {
+   "dessin": "outils",
+   "accroche": "allowedTools n'a jamais rien interdit"
+  },
+  "managed-agents": {
+   "dessin": "horloge",
+   "accroche": "« idle » ne veut pas dire « fini »"
+  }
+ },
+ "indices": {
+  "sma-01": "l-agent-sdk",
+  "sma-02": "l-agent-sdk",
+  "sma-03": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-04": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-05": "managed-agents",
+  "sma-06": "l-agent-sdk",
+  "sma-07": "managed-agents",
+  "sma-08": "managed-agents",
+  "sma-09": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-10": "l-agent-sdk",
+  "sma-11": "l-agent-sdk",
+  "sma-12": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle"
+ },
+ "moqueries": [
+  "Ta réponse est idle. Elle n'est pas finie.",
+  "subtype : success. is_error : true. C'est bien ta réponse, ça.",
+  "La mettre dans allowedTools ne la rendait pas juste.",
+  "Réponse bâtie à la main. Le toit fuit déjà.",
+  "L'historique garde ta réponse. Pas de chance.",
+  "Cette version de ta réponse est immuable. Dommage."
+ ],
+ "bravos": [
+  "end_turn. Rien à ajouter.",
+  "Boucle, outils, historique : tout est bien rangé.",
+  "Session terminée, objectif atteint."
+ ]
+}

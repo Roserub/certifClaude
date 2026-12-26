@@ -1,0 +1,97 @@
+{
+ "embleme": "marteau",
+ "minute": [
+  {
+   "dessin": "balance",
+   "devant": "Tout montrer ou différer : quel risque de chaque côté ?"
+  },
+  {
+   "dessin": "etagere",
+   "devant": "Qu'est-ce qui mérite de rester chargé ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Quatre mécanismes, une même idée : lesquels ?"
+  },
+  {
+   "dessin": "cleplate",
+   "devant": "L'outil découvert se pose où, pour garder le cache ?"
+  },
+  {
+   "dessin": "feu",
+   "devant": "Un outil bien caché est-il hors de portée ?"
+  }
+ ],
+ "portes": {
+  "le-probleme-avec-des-chiffres": {
+   "dessin": "outils",
+   "accroche": "55 000 tokens avant le moindre mot"
+  },
+  "decider-taille-et-frequence": {
+   "dessin": "graphe",
+   "accroche": "Deux questions, et le tri est presque fait"
+  },
+  "tool-search-differer-les-outils": {
+   "dessin": "loupe",
+   "accroche": "140 outils déclarés, 5 sous les yeux"
+  },
+  "skills-differer-les-procedures": {
+   "dessin": "livre",
+   "accroche": "Quarante procédures, une seule ouverte"
+  },
+  "recherche-agentique-differer-les-documents": {
+   "dessin": "dossier",
+   "accroche": "Deux millions de tokens, trois fichiers ouverts"
+  },
+  "execution-de-code-differer-les-resultats": {
+   "dessin": "code",
+   "accroche": "Des milliers de lignes, une phrase au retour"
+  },
+  "comparer-les-quatre": {
+   "dessin": "puzzle",
+   "accroche": "Chacun a sa façon bien à lui de rater"
+  },
+  "l-effet-sur-le-cache": {
+   "dessin": "pile",
+   "accroche": "Un outil de plus au tour 12, et tout est relu"
+  },
+  "le-risque-de-ne-pas-trouver": {
+   "dessin": "etiquette",
+   "accroche": "L'outil existe. Claude jure que non"
+  },
+  "capability-bloat-quand-differer-cache-le-vrai-probleme": {
+   "dessin": "feu",
+   "accroche": "61 outils que personne n'a jamais appelés"
+  },
+  "nommer-la-contrainte-avant-le-remede": {
+   "dessin": "boussole",
+   "accroche": "Le bon remède, pour la mauvaise maladie"
+  }
+ },
+ "indices": {
+  "decouv-01": "decider-taille-et-frequence",
+  "decouv-02": "capability-bloat-quand-differer-cache-le-vrai-probleme",
+  "decouv-03": "l-effet-sur-le-cache",
+  "decouv-04": "le-risque-de-ne-pas-trouver",
+  "decouv-05": "decider-taille-et-frequence",
+  "decouv-06": "l-effet-sur-le-cache",
+  "decouv-07": "execution-de-code-differer-les-resultats",
+  "decouv-08": "capability-bloat-quand-differer-cache-le-vrai-probleme",
+  "decouv-09": "skills-differer-les-procedures",
+  "decouv-10": "recherche-agentique-differer-les-documents"
+ },
+ "moqueries": [
+  "Un marteau, pour une vis. Audacieux.",
+  "Mauvais outil. Il en restait 139.",
+  "La bonne réponse était différée. Tu ne l'as pas cherchée.",
+  "Recherche terminée : liste vide, aucune erreur affichée.",
+  "Trop d'options visibles, et voilà le résultat.",
+  "Description trop vague. Réponse aussi.",
+  "tool_references : vide. Comme cette piste."
+ ],
+ "bravos": [
+  "Bon outil, bon moment.",
+  "Trouvé à la première recherche.",
+  "55 000 tokens rangés, un point gagné."
+ ]
+}

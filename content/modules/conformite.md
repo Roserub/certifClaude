@@ -7,6 +7,10 @@ objectives: [A5.5]
 sources:
   - title: API and data retention (Claude Docs)
     url: https://platform.claude.com/docs/en/manage-claude/api-and-data-retention
+  - title: Enterprise Frontier Safeguards (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/overview
+  - title: Activity Feed de la Compliance API (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed
   - title: Data residency (Claude Docs)
     url: https://platform.claude.com/docs/en/manage-claude/data-residency
   - title: Workspaces (Claude Docs)
@@ -145,7 +149,7 @@ Sous un accord de ZDR (les docs disent aujourd'hui « Legacy ZDR »), Anthropic 
 2. Des exceptions subsistent : obligations légales et contenu signalé par les systèmes de sécurité, qui peut être gardé jusqu'à deux ans.
 3. Il ne couvre que certaines fonctions et certains modèles.
 
-Un arrangement plus récent, Enterprise Frontier Safeguards (EFS), est en bêta. Anthropic n'y garde rien non plus, mais des données de sûreté scellées partent dans **ton** stockage, et il n'est pas couvert par un BAA.
+Une variante de ZDR est en bêta : **Enterprise Frontier Safeguards** (EFS), qui ouvre les modèles les plus capables aux organisations éligibles sans qu'Anthropic garde prompts ni réponses. En échange, une copie chiffrée de ces échanges part dans **ton** bucket, ton équipe examine elle-même les cas signalés, et les PHI y sont interdites.
 
 | Fonction | ZDR | HIPAA | Pourquoi |
 |---|---|---|---|
@@ -179,10 +183,11 @@ s -> c "oui"
 
 Un piège de configuration : les versions récentes de la recherche web et de la lecture web filtrent les résultats avec de l'exécution de code, ce qui les fait sortir de la ZDR par défaut. Le réglage `"allowed_callers": ["direct"]` désactive ce filtrage.
 
-**Certains modèles exigent 30 jours de rétention.** Les docs les appellent *Covered Models* : à cette date, les familles Fable 5 et Mythos 5, et Claude Opus 5.6. Une organisation en ZDR qui migre vers l'un d'eux voit chaque requête échouer (erreur 400, ou 404 pour les Mythos), sauf si Anthropic l'a déclarée éligible. L'exigence vaut aussi sur les plateformes cloud : sur Bedrock et Google Cloud géré par Google, les données gardées restent chez le fournisseur cloud. Trois sorties possibles :
+**Certains modèles exigent 30 jours de rétention.** Les docs les appellent *Covered Models* : à cette date, les familles Fable 5 et Mythos 5, et Claude Opus 5.6. Une organisation en ZDR qui migre vers l'un d'eux voit chaque requête échouer (erreur 400, ou 404 pour les Mythos), sauf si Anthropic l'a déclarée éligible. L'exigence vaut aussi sur les plateformes cloud : sur Bedrock et Google Cloud géré par Google, les données gardées restent chez le fournisseur cloud. Quatre sorties possibles :
 
 - garder un modèle qui n'est pas concerné, comme Claude Sonnet 5.6 ;
-- demander l'éligibilité à Anthropic ;
+- demander à Anthropic l'éligibilité du modèle sous ta ZDR ;
+- passer un workspace en EFS, si ton organisation y est éligible ;
 - activer la rétention standard, donc 30 jours, sur **un workspace dédié**, si l'obligation le permet. Les autres workspaces gardent la ZDR, et ce réglage couvre toutes les requêtes du workspace, quel que soit le modèle.
 
 ::: key
@@ -198,7 +203,7 @@ Ce que l'examen peut tester :
 - **HIPAA et ZDR sont deux arrangements différents.** Le premier autorise une conservation protégée (chiffrement, contrôle d'accès, audit). Le second supprime la conservation. Une organisation qui traite des PHI utilise le premier, sans avoir besoin du second.
 - Le mode HIPAA s'applique à **toute l'organisation** et l'activation est définitive. Sépare donc les charges : une organisation pour les PHI, une autre pour le reste.
 - L'API refuse certaines fonctions non éligibles avec une erreur 400, mais une requête acceptée **ne prouve pas** la couverture. La référence est ton BAA.
-- Jamais de PHI dans la **définition** d'un schéma JSON : ni nom de propriété, ni valeur d'`enum`. Les schémas sont mis en cache à part, sans la même protection.
+- Jamais de PHI dans la **définition** d'un schéma JSON : ni nom de propriété, ni valeur d'`enum` ou de `const`, ni `pattern`. Les schémas sont mis en cache à part, sans la même protection.
 - Claude Code, les fonctions en bêta et l'usage dans la Console ne sont généralement pas couverts.
 - Sur Bedrock et Google Cloud géré par Google, le contrat pertinent est celui du fournisseur cloud.
 
@@ -285,7 +290,7 @@ row "Contenu : prompt et réponse, remplacés ensuite par une empreinte"
 seg "" 1 danger
 seg "Effacé après 1 mois" 35 plain
 ```
- Côté Anthropic, l'Activity Feed de la Compliance API garde l'activité de l'organisation pendant six ans. Ses points d'accès au contenu servent les produits Claude Enterprise, pas les échanges de ta propre application : pour une charge API, le journal reste ton travail.
+ Côté Anthropic, l'Activity Feed de la Compliance API garde l'activité de l'organisation pendant six ans. L'enregistrement commence à l'activation, sans rattrapage du passé. Ses points d'accès au contenu servent les produits Claude Enterprise, pas les échanges de ta propre application : pour une charge API, le journal reste ton travail.
 
 ## Isoler les tenants
 
@@ -332,9 +337,9 @@ Quatre conséquences à prévoir avant de l'attacher :
 - on ne peut **ni la retirer ni la remplacer** par une autre une fois attachée au workspace ;
 - elle ne protège que les données écrites **après** sa prise d'effet ;
 - si elle est supprimée, les données sont perdues pour tout le monde ;
-- sur Claude Platform, elle **ne se combine pas avec la Legacy ZDR** dans un même workspace.
+- sur Claude Platform, elle **ne se combine pas avec la Legacy ZDR** dans un même workspace. Avec EFS, si : elle chiffre alors la copie qui part dans ton bucket.
 
-Le dernier point est logique : une clé protège des données stockées, et la ZDR promet qu'il n'y en a pas. Exiger les deux au même endroit signale une obligation mal traduite. Demande laquelle des deux compte, ou sépare les charges dans deux workspaces.
+Le dernier point est logique : une clé protège des données stockées, et la Legacy ZDR promet qu'il n'y en a pas. Exiger les deux au même endroit signale une obligation mal traduite. Demande laquelle des deux compte, ou sépare les charges dans deux workspaces.
 
 ```flow
 title: CMEK ne couvre que la dernière étape

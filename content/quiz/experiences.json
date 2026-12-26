@@ -114,13 +114,14 @@
       "takeaway": "Un bon signal implicite est une décision que l'expert prend déjà dans son travail."
     },
     {
-      "id": "exp-10", "obj": ["A4.4"], "type": "single", "level": 2,
-      "stem": "Pour gagner du temps, une équipe lance un test où la candidate a un nouveau prompt, un effort plus élevé et un outil supplémentaire. Elle gagne 9 points, un écart solide, mais coûte 60 % de plus. La direction demande ce qui justifie ce coût. Quel est le défaut du plan ?",
+      "id": "exp-10", "obj": ["A4.4"], "type": "multi", "level": 2,
+      "stem": "Pour gagner du temps, une équipe lance un test où la candidate a un nouveau prompt, un effort plus élevé et un outil supplémentaire. Elle gagne 9 points, un écart solide, mais coûte 60 % de plus. La direction demande ce qui justifie ce coût. Quels plans de test permettent de lui répondre ? Choisis deux réponses.",
       "options": [
-        {"t": "Le nombre de cas était trop faible pour mesurer à la fois la qualité et le coût des deux configurations", "ok": false, "why": "L'énoncé dit que l'écart est solide. Le problème porte sur sa cause, pas sur sa précision."},
-        {"t": "Le coût aurait dû être la métrique principale, et la qualité un simple garde-fou", "ok": false, "why": "Le choix est possible, mais il n'explique toujours pas quelle modification apporte le gain."},
-        {"t": "Trois changements dans un seul bras : on ne peut attribuer à aucun d'eux ni le gain ni le coût", "ok": true, "why": "Le gain peut venir du prompt seul et le coût de l'effort seul. Un bras par modification aurait permis de garder l'une sans l'autre."},
-        {"t": "Le test aurait dû se faire en ligne, car la qualité mesurée hors ligne ne prédit pas le coût réel", "ok": false, "why": "Le coût par tâche se mesure très bien hors ligne. Le trafic réel n'aiderait pas à séparer les trois changements."}
+        {"t": "Rejouer les deux mêmes versions sur trois fois plus de cas", "ok": false, "why": "L'énoncé dit que l'écart est solide. Plus de cas le préciseraient, sans dire d'où viennent le gain et le coût."},
+        {"t": "Comparer la version en place à trois bras, avec une seule modification dans chacun", "ok": true, "why": "Chaque bras isole une modification, sur la qualité comme sur le coût. On peut alors garder l'une sans l'autre."},
+        {"t": "Prendre le coût comme métrique principale et la qualité comme simple garde-fou", "ok": false, "why": "Le choix est possible, mais il n'explique toujours pas quelle modification apporte le gain."},
+        {"t": "Refaire le même test en ligne, sur une partie du trafic réel", "ok": false, "why": "Le coût par tâche se mesure très bien hors ligne. Le trafic réel n'aiderait pas à séparer les trois changements."},
+        {"t": "Partir de la candidate complète et retirer une modification à la fois", "ok": true, "why": "Si le gain reste sans l'effort élevé, son coût n'était pas justifié. Ce plan convient quand les changements agissent ensemble."}
       ],
       "takeaway": "Une différence par bras : sinon, tu sais que ça marche, mais pas pourquoi."
     }

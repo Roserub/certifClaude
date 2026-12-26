@@ -1,0 +1,85 @@
+{
+ "embleme": "camion",
+ "minute": [
+  {
+   "dessin": "boussole",
+   "devant": "Workflow ou agent : quelle question les sépare ?"
+  },
+  {
+   "dessin": "echelle",
+   "devant": "Un appel, un workflow, un agent : par quoi commencer ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Workflow, agent : qu'est-ce que tu achètes avec chacun ?"
+  },
+  {
+   "dessin": "livre",
+   "devant": "Et la Skill, elle se range dans quelle case ?"
+  },
+  {
+   "dessin": "graphe",
+   "devant": "Trois mesures font changer de patron. Lesquelles ?"
+  }
+ ],
+ "portes": {
+  "le-point-de-depart-un-llm-augmente": {
+   "dessin": "ampoule",
+   "accroche": "Et si un seul appel suffisait ?"
+  },
+  "workflow-ou-agent-qui-tient-le-volant": {
+   "dessin": "camion",
+   "accroche": "Une boucle sans fin, avec une carte bancaire"
+  },
+  "les-cinq-workflows-un-par-un": {
+   "dessin": "branche",
+   "accroche": "Voter à trois, et se tromper à trois"
+  },
+  "l-agent-et-quand-il-se-justifie": {
+   "dessin": "de",
+   "accroche": "95 % à chaque étape. Vingt étapes. Aïe."
+  },
+  "ou-se-placent-les-skills": {
+   "dessin": "livre",
+   "accroche": "Elle montre comment faire. Elle n'oblige à rien."
+  },
+  "ce-que-chaque-choix-delegue": {
+   "dessin": "loupe",
+   "accroche": "Un auditeur demande : « Qui a décidé ça ? »"
+  },
+  "changer-de-patron-avec-des-donnees": {
+   "dessin": "graphe",
+   "accroche": "Cinq fois plus cher en tokens, et pourtant rentable"
+  },
+  "choisir-le-harness-le-framework-et-les-standards": {
+   "dessin": "prise",
+   "accroche": "Le jour où tu débranches tout, que reste-t-il ?"
+  }
+ },
+ "indices": {
+  "patterns-01": "les-cinq-workflows-un-par-un",
+  "patterns-02": "l-agent-et-quand-il-se-justifie",
+  "patterns-03": "changer-de-patron-avec-des-donnees",
+  "patterns-04": "changer-de-patron-avec-des-donnees",
+  "patterns-05": "ou-se-placent-les-skills",
+  "patterns-06": "ou-se-placent-les-skills",
+  "patterns-07": "les-cinq-workflows-un-par-un",
+  "patterns-08": "choisir-le-harness-le-framework-et-les-standards",
+  "patterns-09": "changer-de-patron-avec-des-donnees",
+  "patterns-10": "ou-se-placent-les-skills",
+  "patterns-11": "les-cinq-workflows-un-par-un"
+ },
+ "moqueries": [
+  "Un taxi pour traverser la rue. Belle réponse.",
+  "Mauvais aiguillage. Le reste du trajet était parfait.",
+  "Essai 1 : critiqué. La boucle continue.",
+  "Coût par réponse réussie : en hausse.",
+  "Le gate a arrêté ta réponse. C'est son métier.",
+  "Trois votes pour ta réponse. Les trois de toi."
+ ],
+ "bravos": [
+  "Arrivé du premier coup, sans détour.",
+  "Contrôle passé. Étape suivante.",
+  "Le plus simple, et ça suffisait."
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "embleme": "balance",
+ "minute": [
+  {
+   "dessin": "trophee",
+   "devant": "81 % justes en moyenne. Que cache ce beau chiffre ?"
+  },
+  {
+   "dessin": "graphe",
+   "devant": "Un écart apparaît. Qu'est-ce qui le rend crédible ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Trois suspects derrière un écart. Lesquels ?"
+  },
+  {
+   "dessin": "dossier",
+   "devant": "Comment savoir si le prénom change la décision ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Peut-on être équitable selon toutes les métriques ?"
+  }
+ ],
+ "portes": {
+  "ce-qu-on-appelle-un-biais-ici": {
+   "dessin": "oeil",
+   "accroche": "Lire dix réponses ne te montrera rien"
+  },
+  "lire-les-preuves": {
+   "dessin": "graphe",
+   "accroche": "3 cas sur 10 : scandale, ou hasard ?"
+  },
+  "les-trois-sources-et-comment-les-reconnaitre": {
+   "dessin": "loupe",
+   "accroche": "Claude est un suspect parmi d'autres"
+  },
+  "le-test-contrefactuel": {
+   "dessin": "dossier",
+   "accroche": "Le même dossier, deux prénoms. Et si ça bascule ?"
+  },
+  "du-constat-a-la-parade": {
+   "dessin": "cleplate",
+   "accroche": "Le score monte, et le biais monte avec lui"
+  },
+  "choisir-une-metrique-d-equite": {
+   "dessin": "balance",
+   "accroche": "Trois définitions du juste, et il faut choisir"
+  },
+  "tenir-dans-le-temps-et-etre-transparent": {
+   "dessin": "courbe",
+   "accroche": "Équitable en janvier, et en juin ?"
+  }
+ },
+ "indices": {
+  "biais-01": "lire-les-preuves",
+  "biais-02": "lire-les-preuves",
+  "biais-03": "le-test-contrefactuel",
+  "biais-04": "du-constat-a-la-parade",
+  "biais-05": "le-test-contrefactuel",
+  "biais-06": "du-constat-a-la-parade",
+  "biais-07": "choisir-une-metrique-d-equite",
+  "biais-08": "du-constat-a-la-parade",
+  "biais-09": "tenir-dans-le-temps-et-etre-transparent"
+ },
+ "moqueries": [
+  "Un beau faux positif : elle avait vraiment l'air juste.",
+  "On a refait le test en changeant ton prénom. Toujours faux.",
+  "Écart entre ta réponse et la bonne : significatif.",
+  "La balance a penché. Pas de ton côté.",
+  "Ta moyenne cachera cette erreur. C'est tout le problème des moyennes.",
+  "Un seul essai ? Échantillon trop petit. Recommence."
+ ],
+ "bravos": [
+  "Juste, et pas seulement en moyenne.",
+  "Même un juge à l'aveugle dirait oui.",
+  "Écart avec la bonne réponse : zéro."
+ ]
+}

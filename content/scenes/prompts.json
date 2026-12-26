@@ -1,0 +1,37 @@
+{
+  "titre": "Une règle trop large casse ce qui marchait",
+  "noeuds": {
+    "tests": { "type": "blocs", "c": "turq", "nom": "Dix cas réels", "ord": [1, 1], "tel": [1, 1] },
+    "client": { "g": "toi", "nom": "Client", "ord": [2, 1], "tel": [1, 2] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [3, 1], "tel": [2, 2] },
+    "prompt": { "g": "feuille", "c": "violet", "nom": "System prompt", "ord": [4, 1], "tel": [3, 2] },
+    "infos": { "g": "livre", "c": "turq", "nom": "Infos, statut", "ord": [2, 2], "tel": [1, 3] },
+    "argent": { "g": "piece", "c": "jaune", "nom": "Remboursement", "ord": [3, 2], "tel": [2, 3] },
+    "equipe": { "g": "casque", "c": "orange", "nom": "Équipe retours", "ord": [4, 2], "tel": [3, 3] }
+  },
+  "tubes": [["tests", "client"], ["client", "claude"], ["prompt", "claude"], ["claude", "infos", { "ord": "v", "tel": "v" }], ["claude", "argent"], ["claude", "equipe", { "ord": "v", "tel": "v" }]],
+  "etapes": [
+    { "leg": "Un client veut être remboursé. Le même message part trois fois, et le system prompt ne dit pas qui décide : <b>Claude devine</b>, trois fois autrement.",
+      "flux": [["client", "claude", "orange"], ["claude", "argent", "rouge", "essai 1"], ["claude", "infos", "rose", "essai 2"], ["claude", "equipe", "rose", "essai 3"]], "on": ["client", "claude", "prompt", "infos", "equipe"], "mal": ["argent"],
+      "blocs": { "tests": "tttttttxxx" },
+      "ecran": "[j]// system prompt[/]\nTu es un assistant utile.\nRéponds aux clients.\n\n[j]// même message, trois essais[/]\n1  [r]« C'est remboursé. »[/]\n2  « Voici nos règles. »\n3  « Je transmets. »" },
+    { "leg": "Le correctif trop large : interdire le mot. La promesse disparaît, mais le client qui demande <b>où en est</b> son remboursement est refusé aussi.",
+      "flux": [["prompt", "claude", "violet", "interdiction"], ["client", "claude", "orange"], ["claude", "infos", "rouge", "stop"], ["claude", "client", "rouge", "refus"], ["client", "tests", "rouge"]], "on": ["client", "claude", "prompt", "tests"], "mal": ["client"],
+      "blocs": { "tests": "tttxxxxttt" },
+      "ecran": "[j]// ajouté au system prompt[/]\n[r]NE PARLE JAMAIS\nDE REMBOURSEMENT.[/]\n\nclient  Où en est mon\n        remboursement ?\nclaude  [r]Je ne peux pas\n        en parler.[/]" },
+    { "leg": "Nomme le trou : le prompt ne dit pas <b>qui décide, ni pourquoi</b>. Parler d'un remboursement reste permis, l'accorder revient à l'équipe retours.",
+      "flux": [["prompt", "claude", "violet", "règle et raison"]], "on": ["claude", "prompt"],
+      "blocs": { "tests": ".........." },
+      "ecran": "[j]// system prompt corrigé[/]\nTu peux expliquer la politique\net donner le statut d'un\nremboursement.\n[v]Tu n'en accordes pas[/] :\nl'équipe retours décide,\n[v]car[/] le montant dépend de\nl'état du produit." },
+    { "leg": "Le message du début repart trois fois. Claude explique la politique et <b>transmet à l'équipe</b>, à chaque essai. Il n'a plus rien à deviner.",
+      "flux": [["client", "claude", "orange"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]]], "on": ["client", "claude", "prompt", "infos", "equipe"],
+      "ecran": "[j]// même message, trois essais[/]\n[v]1  politique, puis équipe\n2  politique, puis équipe\n3  politique, puis équipe[/]\n\n[j]// réponse de Claude[/]\n« L'équipe retours décide.\n  Je lui transmets votre\n  demande. »" },
+    { "leg": "Rejoue aussi <b>ce qui marchait déjà</b>. L'interdiction réparait trois cas et en cassait quatre : sans ces dix cas, personne ne l'aurait vu.",
+      "flux": [["tests", "client", "orange", "10 cas"], ["client", "claude", "orange"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]], ["client", "tests", "turq"]], "on": ["tests", "client", "claude", "prompt", "infos", "equipe"],
+      "blocs": { "tests": "tttttttttt" },
+      "ecran": "[j]// dix cas réels, rejoués[/]\nprompt de départ        7 / 10\n\n[r]mot interdit            6 / 10[/]\n  3 réparés, 4 cassés\n\n[v]règle et raison        10 / 10[/]\n  3 réparés, 0 cassé" },
+    { "leg": "La règle : cherche <b>l'information qui manque</b> au prompt et ajoute-la avec sa raison. Ce qui doit être garanti va dans le code, pas dans la consigne.",
+      "flux": [["prompt", "claude", "violet"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]], ["claude", "argent", "rouge", "stop"]], "on": ["client", "claude", "prompt", "infos", "equipe"],
+      "ecran": "[j]// quatre trous à chercher[/]\npérimètre      qui décide ?\nformat         quelle forme ?\ncomportement   quelle conduite\ncas limites    et si ça manque\n\n[j]// à garantir : dans le code[/]\n[v]outil refund   retiré, ou\n               plafonné[/]" }
+  ]
+}

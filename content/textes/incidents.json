@@ -1,0 +1,84 @@
+{
+ "embleme": "feu",
+ "minute": [
+  {
+   "dessin": "ecran",
+   "devant": "Un incident sans une seule erreur technique, c'est possible ?"
+  },
+  {
+   "dessin": "feu",
+   "devant": "Ça brûle. Tu éteins, ou tu cherches l'allumette ?"
+  },
+  {
+   "dessin": "jauge",
+   "devant": "À quoi se mesure la gravité d'un incident ?"
+  },
+  {
+   "dessin": "guichet",
+   "devant": "Remettre le vieux prompt, et lui seul. Où est le piège ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Que faut-il pour écrire « incident clos » ?"
+  }
+ ],
+ "portes": {
+  "ce-qui-change-avec-un-systeme-llm": {
+   "dessin": "piece",
+   "accroche": "Trois heures de remises folles, tableau tout vert"
+  },
+  "detecter": {
+   "dessin": "alarme",
+   "accroche": "L'alerte la plus parlante ne lit pas une seule phrase"
+  },
+  "trier": {
+   "dessin": "balance",
+   "accroche": "0,3 % d'erreurs, 600 personnes"
+  },
+  "mitiger-avant-la-cause-racine": {
+   "dessin": "prise",
+   "accroche": "Un interrupteur jamais essayé est une hypothèse"
+  },
+  "communiquer": {
+   "dessin": "telephone",
+   "accroche": "« Nous enquêtons. » Et le client, il fait quoi ?"
+  },
+  "un-incident-complet-minute-par-minute": {
+   "dessin": "horloge",
+   "accroche": "31 minutes, 312 bons, une phrase de trop"
+  },
+  "le-runbook-type": {
+   "dessin": "livre",
+   "accroche": "Écrit à froid, suivi à 3 heures du matin"
+  },
+  "apprendre": {
+   "dessin": "trophee",
+   "accroche": "Un test qui passe toujours ne teste rien"
+  }
+ },
+ "indices": {
+  "incidents-01": "mitiger-avant-la-cause-racine",
+  "incidents-02": "mitiger-avant-la-cause-racine",
+  "incidents-03": "communiquer",
+  "incidents-04": "trier",
+  "incidents-05": "apprendre",
+  "incidents-06": "apprendre",
+  "incidents-07": "mitiger-avant-la-cause-racine",
+  "incidents-08": "mitiger-avant-la-cause-racine",
+  "incidents-09": "detecter",
+  "incidents-10": "communiquer"
+ },
+ "moqueries": [
+  "Tu viens de couper le mauvais outil.",
+  "Rollback conseillé sur cette réponse.",
+  "Le tableau de bord était vert. Ta réponse, moins.",
+  "Postmortem sans blâme : la réponse était fausse, voilà tout.",
+  "Gravité : SEV3. Seul ton score est touché.",
+  "Kill switch actionné sur ton dernier clic."
+ ],
+ "bravos": [
+  "Dommage arrêté, zéro bon émis.",
+  "Rien à déclarer au postmortem.",
+  "Tableau vert, et on a vérifié."
+ ]
+}

@@ -121,7 +121,7 @@ const options = {
 };
 ```
 
-Côté Managed Agents, le toolset intégré active ses huit outils par défaut, `bash` compris, et les exécute sans demander. Inverse la logique : tout éteint, puis une allowlist. Un outil ajouté plus tard par le fournisseur d'un serveur MCP reste alors éteint.
+Côté Managed Agents, le toolset intégré active ses huit outils par défaut, `bash` compris, et les exécute sans demander. Un `mcp_toolset` active aussi tous ses outils, mais chaque appel **attend une approbation** tant que tu n'écris pas de politique. Inverse la logique : tout éteint, puis une allowlist. Un outil ajouté plus tard par le fournisseur d'un serveur MCP reste alors éteint.
 
 ```json
 [
@@ -132,7 +132,8 @@ Côté Managed Agents, le toolset intégré active ses huit outils par défaut, 
      {"name": "write", "enabled": true, "permission_policy": {"type": "auto"}}]},
   {"type": "mcp_toolset", "mcp_server_name": "tickets",
    "default_config": {"enabled": false},
-   "configs": [{"name": "get_ticket", "enabled": true}]}
+   "configs": [
+     {"name": "get_ticket", "enabled": true, "permission_policy": {"type": "auto"}}]}
 ]
 ```
 
@@ -146,7 +147,7 @@ La séparation permet aussi d'utiliser **deux identités** : un compte en lectur
 
 ### Borner les paramètres
 
-Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, l'API tient les types et les `enum`, mais **pas les bornes numériques** : `minimum` et `maximum` ne sont pas pris en charge par ce mode. Une limite métier se vérifie donc toujours côté serveur.
+Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, l'API tient les types et les `enum`, mais **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. Une longueur maximale est acceptée, sans être vérifiée. Une limite métier se vérifie donc toujours côté serveur.
 
 ```python
 OUTIL = {

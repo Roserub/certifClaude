@@ -174,12 +174,12 @@ Un arrêt annoncé se prépare. Sur `SIGTERM`, l'agent n'appelle plus le modèle
 |---|---|---|
 | Conversation | JSONL local, `resume: sessionId` | Conservée côté serveur, il suffit de l'identifiant. Si tu héberges le serveur toi-même, c'est ta base PostgreSQL qui la porte |
 | Perte du disque | `sessionStore` (alpha) copie vers ton stockage | Sans objet |
-| Fichiers | À toi : volume ou branche Git | Conteneur de la session |
-| Configuration | Celle que tu repasses à la reprise | Version de l'agent figée à la création |
+| Fichiers | À toi : volume ou branche Git | Conteneur de la session, gardé 30 jours au plus après sa création. Au-delà : une branche Git ou un export |
+| Configuration | System prompt enregistré au premier appel. Outils et options : ceux que tu repasses | Version de l'agent figée à la création |
 | Ton client tombe | L'agent tombe avec lui | La session continue, relis `events.list()` |
 | Effets externes | À toi | À toi, y compris pour les outils custom |
 
-Trois précisions sur le SDK. `sessionStore` ne copie que la **conversation** : ni les fichiers de travail, ni les fichiers mémoire. Il écrit d'abord en local, puis copie. Si la copie échoue, le lot est perdu, la session continue et un message système `mirror_error` le signale : pose une alerte dessus. Ensuite, `enableFileCheckpointing` et `rewindFiles()` ramènent les **fichiers** à un état antérieur, sans rien annuler à l'extérieur. Enfin, un hook `SessionStart` se déclenche aussi à la reprise : s'il crée une branche ou envoie une notification, il doit supporter d'être rejoué.
+Trois précisions sur le SDK. `sessionStore` ne copie que la **conversation** : ni les fichiers de travail, ni les fichiers mémoire. Il écrit d'abord en local, puis copie. Si la copie échoue, le lot est perdu, la session continue et un message système `mirror_error` le signale : pose une alerte dessus. Ensuite, `enableFileCheckpointing` et `rewindFiles()` ramènent les **fichiers** édités par `Write` et `Edit` à un état antérieur. Ils n'annulent ni ce qu'une commande Bash a écrit, ni rien à l'extérieur. Enfin, un hook `SessionStart` se déclenche aussi à la reprise : s'il crée une branche ou envoie une notification, il doit supporter d'être rejoué.
 
 Avec Managed Agents, la dernière ligne du tableau est la plus oubliée. Un outil custom s'exécute dans **ton** application. Si elle meurt pendant l'appel, elle le retrouvera en attente au redémarrage. Enregistre l'identifiant de l'événement avant de commencer, et le résultat avant de l'envoyer.
 
@@ -198,7 +198,7 @@ Un bloc de **thinking** porte une signature. Sur les modèles récents, elle est
 | Lien | Ce qui le rompt | Effet |
 |---|---|---|
 | **Modèle** | Passer à un modèle qui ne sait pas lire ces blocs | Requête acceptée, blocs écartés en silence |
-| **Compte** | Rejouer depuis une autre organisation ou un autre cloud, sans lien entre eux | Requête acceptée, blocs écartés |
+| **Compte** | Rejouer depuis une autre organisation ou un autre cloud, sans lien entre eux | Requête acceptée, blocs écartés. Claude Code et l'Agent SDK peuvent, eux, répondre 403 |
 | **Préfixe** (`system`, `tools`, messages précédents) | Modifier un élément antérieur au bloc | Erreur 400, toujours sur les modèles les plus récents |
 
 ```flow
@@ -230,7 +230,7 @@ Les règles en découlent :
 - **En changeant de modèle, garde l'historique intact.** N'enlève pas les blocs « par précaution » : un modèle plus récent sait souvent lire ceux de l'ancien, et un retour au premier modèle les retrouve.
 - **Écris les décisions en clair.** Une décision notée dans un fichier d'avancement survit à la perte du thinking. Un raisonnement caché n'y survit pas.
 
-Claude Code et Managed Agents gèrent cet historique pour toi. L'Agent SDK aussi, tant que tu lui repasses le même system prompt.
+Claude Code et Managed Agents gèrent cet historique pour toi. L'Agent SDK aussi : il enregistre le system prompt au premier appel et le réutilise à la reprise, jusqu'à la compaction. Un nouveau texte passé avec `resume` reste donc sans effet d'ici là. Repasse-lui les mêmes outils.
 
 ### Trois stratégies de déploiement
 

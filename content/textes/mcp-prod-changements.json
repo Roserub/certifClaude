@@ -1,0 +1,93 @@
+{
+ "embleme": "canari",
+ "minute": [
+  {
+   "dessin": "serveur",
+   "devant": "Serveur MCP en production : ses trois obligations ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Le tunnel ouvre un chemin. Que n'ouvre-t-il pas ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Trois mots retouchés dans une description : grave ?"
+  },
+  {
+   "dessin": "engrenage",
+   "devant": "Nouvelle version d'un outil : où va l'ancienne ?"
+  },
+  {
+   "dessin": "telephone",
+   "devant": "Qu'est-ce qu'on déploie : une requête, ou plus que ça ?"
+  },
+  {
+   "dessin": "horloge",
+   "devant": "Rollback en une minute : à quelle condition ?"
+  }
+ ],
+ "portes": {
+  "ce-qui-change-quand-mcp-passe-en-production": {
+   "dessin": "serveur",
+   "accroche": "Hier un outil perso, demain des centaines de gens"
+  },
+  "atteindre-un-serveur-prive": {
+   "dessin": "porte",
+   "accroche": "Aucun port ouvert, et ça passe quand même"
+  },
+  "qui-a-le-droit-trois-allowlists": {
+   "dessin": "etiquette",
+   "accroche": "« github » n'est qu'une étiquette"
+  },
+  "voir-ce-qui-se-passe": {
+   "dessin": "oeil",
+   "accroche": "Zéro erreur, zéro appel : là, inquiète-toi"
+  },
+  "changer-un-outil-sans-casser-les-agents": {
+   "dessin": "piece",
+   "accroche": "Des euros devenus centimes, et tout reste vert"
+  },
+  "versionner-ce-qui-fait-le-comportement": {
+   "dessin": "horloge",
+   "accroche": "Qui tournait, mardi à 14 h ?"
+  },
+  "deployer-progressivement": {
+   "dessin": "claude",
+   "accroche": "Cinq pour cent partent en éclaireurs"
+  },
+  "gateway-routage-et-parite-entre-plateformes": {
+   "dessin": "prise",
+   "accroche": "Même modèle en face, mais pas les mêmes fonctions"
+  },
+  "tests-de-migration": {
+   "dessin": "liste",
+   "accroche": "Cinq tests, et le dernier fait marche arrière"
+  }
+ },
+ "indices": {
+  "mcpp-01": "atteindre-un-serveur-prive",
+  "mcpp-02": "voir-ce-qui-se-passe",
+  "mcpp-03": "changer-un-outil-sans-casser-les-agents",
+  "mcpp-04": "deployer-progressivement",
+  "mcpp-05": "deployer-progressivement",
+  "mcpp-06": "deployer-progressivement",
+  "mcpp-07": "qui-a-le-droit-trois-allowlists",
+  "mcpp-08": "gateway-routage-et-parite-entre-plateformes",
+  "mcpp-09": "qui-a-le-droit-trois-allowlists",
+  "mcpp-10": "tests-de-migration",
+  "mcpp-11": "tests-de-migration"
+ },
+ "moqueries": [
+  "Description ambiguë. Réponse aussi.",
+  "Le schéma est valide. La réponse, non.",
+  "Tes clients réclament un rollback.",
+  "Arrêtée au premier gate.",
+  "Aucune erreur affichée, et pourtant.",
+  "Seuil d'arrêt dépassé dès le canary."
+ ],
+ "bravos": [
+  "Compatible, et personne n'a rien remarqué.",
+  "Seuils tenus, on passe à 100 %.",
+  "Bascule faite, zéro appel perdu."
+ ]
+}

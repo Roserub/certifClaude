@@ -115,9 +115,9 @@ Les plateformes n'offrent pas toutes les mêmes fonctions. Un cahier des charges
 
 ### 6. « Les données restent dans l'Union européenne »
 
-Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface. Aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par le endpoint ou le profil d'inférence, comme Bedrock ou Vertex AI, et vérifier que le modèle voulu y est servi.
+Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface. Aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par le endpoint ou le profil d'inférence, comme Bedrock ou Vertex AI, et vérifier que le modèle voulu y est servi. Le piège est réel : au 25 décembre 2026, Bedrock sert Opus 5.5 et Sonnet 5.5 avec un profil `eu`, mais pas encore Opus 5.6 ni Sonnet 5.6.
 
-Même logique pour la rétention. Certains modèles exigent 30 jours de conservation et refusent les appels d'une organisation réglée sur zero data retention (ZDR), sauf autorisation expresse. « ZDR » et « le modèle le plus puissant » peuvent s'exclure. Voir [conformité](#/m/conformite).
+Même logique pour la rétention. Certains modèles, dont Opus 5.6, exigent 30 jours de conservation et refusent les appels d'une organisation réglée sur zero data retention (ZDR), sauf autorisation d'Anthropic. L'exigence vaut aussi sur les plateformes cloud. « ZDR » et « le modèle le plus puissant » peuvent s'exclure. Voir [conformité](#/m/conformite).
 
 ### 7. « Le comportement ne changera pas pendant cinq ans »
 
@@ -282,7 +282,7 @@ a -> re "non"
 
 **Ce qu'on élimine.** Le point 1 ne promet aucune exactitude. Le point 2 est tenu par construction si le paiement exige une approbation côté serveur. Le point 3 a de la marge. Le point 4 porte sur la prise en charge, et la file absorbe la panne du modèle.
 
-**Décision.** Le point 5 est contredit par l'architecture. `global` autorise n'importe quelle région, et cette surface n'offre pas de valeur européenne. L'obligation est légale, donc on ne la reformule pas : on change de surface pour un endpoint régional européen. On vérifie ensuite que le modèle et les fonctions prévues y sont disponibles, et on refait les mesures de latence.
+**Décision.** Le point 5 est contredit par l'architecture. `global` autorise n'importe quelle région, et cette surface n'offre pas de valeur européenne. L'obligation est légale, donc on ne la reformule pas : on change de surface pour un endpoint limité à l'Union (profil `eu` sur Bedrock, multi-région `eu` sur Vertex AI). On vérifie ensuite que le modèle et les fonctions prévues y sont disponibles, et on refait les mesures de latence.
 
 **Ce qu'on n'a pas fait.** On n'a pas basculé sur `inference_geo: "us"` : c'est plus précis, mais ce n'est pas l'Union. On n'a pas demandé à Claude de « ne pas transférer les données » : le modèle ne choisit pas où il s'exécute. On n'a pas non plus retouché les quatre autres clauses, qui tiennent.
 :::

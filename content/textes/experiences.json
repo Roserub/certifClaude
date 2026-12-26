@@ -1,0 +1,80 @@
+{
+ "embleme": "de",
+ "minute": [
+  {
+   "dessin": "de",
+   "devant": "Un écart de 5 points : à quoi le comparer ?"
+  },
+  {
+   "dessin": "guichet",
+   "devant": "Quels cas pour A, et quels cas pour B ?"
+  },
+  {
+   "dessin": "cible",
+   "devant": "Cible deux fois plus fine : combien de cas en plus ?"
+  },
+  {
+   "dessin": "pile",
+   "devant": "Budget fixe : plus de cas, ou plus d'essais ?"
+  },
+  {
+   "dessin": "oeil",
+   "devant": "Shadow, canary, A/B : qui fait quoi ?"
+  }
+ ],
+ "portes": {
+  "85-contre-80-ne-dit-encore-rien": {
+   "dessin": "trophee",
+   "accroche": "5 points d'avance. Et si tu relançais ?"
+  },
+  "une-experience-propre": {
+   "dessin": "engrenage",
+   "accroche": "Tu changes deux choses ? Tu ne sais plus laquelle a agi"
+  },
+  "la-comparaison-appariee": {
+   "dessin": "balance",
+   "accroche": "85 cas sur 100 ne disent rien de l'écart"
+  },
+  "combien-de-cas": {
+   "dessin": "cible",
+   "accroche": "Deux fois plus fin, quatre fois plus de cas"
+  },
+  "comparaisons-multiples": {
+   "dessin": "etoile",
+   "accroche": "La meilleure de 20 variantes a surtout eu de la chance ?"
+  },
+  "passer-en-ligne": {
+   "dessin": "piece",
+   "accroche": "Un client, deux remboursements : un shadow mal coupé"
+  },
+  "echantillonner-et-ecouter-le-trafic": {
+   "dessin": "loupe",
+   "accroche": "Un pouce baissé signale. Il ne mesure rien."
+  }
+ },
+ "indices": {
+  "exp-01": "85-contre-80-ne-dit-encore-rien",
+  "exp-02": "combien-de-cas",
+  "exp-03": "comparaisons-multiples",
+  "exp-04": "la-comparaison-appariee",
+  "exp-05": "passer-en-ligne",
+  "exp-06": "echantillonner-et-ecouter-le-trafic",
+  "exp-07": "passer-en-ligne",
+  "exp-08": "passer-en-ligne",
+  "exp-09": "echantillonner-et-ecouter-le-trafic",
+  "exp-10": "une-experience-propre"
+ },
+ "moqueries": [
+  "Pile : raté. Face : raté aussi.",
+  "Ta réponse tient dans le bruit.",
+  "Un cas discordant : toi d'un côté, la bonne réponse de l'autre.",
+  "Relancer jusqu'à gagner, ça ne compte pas.",
+  "Conclu trop tôt. Il manquait 1 753 cas.",
+  "La variante d'en face gagne, et c'est significatif."
+ ],
+ "bravos": [
+  "Significatif, et même confirmé.",
+  "L'intervalle exclut la chance.",
+  "Gagné sur les mêmes cas, à budget égal."
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "embleme": "jauge",
+ "minute": [
+  {
+   "dessin": "jauge",
+   "devant": "Trois limites en parallèle. Laquelle te bloque ?"
+  },
+  {
+   "dessin": "etagere",
+   "devant": "Quels tokens d'entrée passent sans être comptés ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Que calculer avant d'optimiser quoi que ce soit ?"
+  },
+  {
+   "dessin": "batiment",
+   "devant": "À qui sont les limites, et qui peut les épuiser seul ?"
+  },
+  {
+   "dessin": "claude",
+   "devant": "Ça peut attendre demain : par où passer, et à quel prix ?"
+  }
+ ],
+ "portes": {
+  "les-compteurs": {
+   "dessin": "jauge",
+   "accroche": "300 requêtes sur 4 000, et pourtant : 429"
+  },
+  "trouver-la-limite-qui-lie": {
+   "dessin": "graphe",
+   "accroche": "La plus petite des trois décide pour toutes"
+  },
+  "lever-la-contrainte-au-moindre-cout": {
+   "dessin": "cleplate",
+   "accroche": "Bon levier, mauvaise jauge : il ne se passe rien"
+  },
+  "files-backpressure-et-priorites": {
+   "dessin": "sablier",
+   "accroche": "Une file sans fin, c'est un refus qui traîne"
+  },
+  "message-batches": {
+   "dessin": "colis",
+   "accroche": "Moitié prix, dans le désordre, sans heure promise"
+  },
+  "plusieurs-tenants-un-seul-quota": {
+   "dessin": "camion",
+   "accroche": "Un voisin importe 30 000 documents. Toi, tu attends."
+  },
+  "planifier-la-capacite-un-calcul-complet": {
+   "dessin": "courbe",
+   "accroche": "Six semaines avant l'ouverture, on sort la calculette"
+  }
+ },
+ "indices": {
+  "debit-01": "lever-la-contrainte-au-moindre-cout",
+  "debit-02": "les-compteurs",
+  "debit-03": "message-batches",
+  "debit-04": "message-batches",
+  "debit-05": "plusieurs-tenants-un-seul-quota",
+  "debit-06": "lever-la-contrainte-au-moindre-cout",
+  "debit-07": "planifier-la-capacite-un-calcul-complet",
+  "debit-08": "trouver-la-limite-qui-lie",
+  "debit-09": "les-compteurs",
+  "debit-10": "lever-la-contrainte-au-moindre-cout",
+  "debit-11": "files-backpressure-et-priorites"
+ },
+ "moqueries": [
+  "429. Cette réponse ne passe pas.",
+  "Quota épuisé, et pas par un voisin.",
+  "Mauvaise jauge. La file te salue.",
+  "Réponse partie en batch. Reviens demain.",
+  "Arrivée dans le désordre, celle-là.",
+  "12 000 tokens pour en arriver là."
+ ],
+ "bravos": [
+  "Sous la limite, ça passe.",
+  "Passée sans faire la queue.",
+  "Toutes les jauges au vert."
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "titre": "Un remboursement, six décisions",
+  "noeuds": {
+    "etapes": { "type": "blocs", "c": "violet", "nom": "Remboursement", "ord": [1, 1], "tel": [1, 1] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [2, 1], "tel": [2, 1] },
+    "code": { "g": "code", "nom": "Ton code", "ord": [3, 1], "tel": [3, 1] },
+    "virement": { "g": "piece", "c": "jaune", "nom": "Virement", "ord": [4, 1], "tel": [3, 2] },
+    "humain": { "g": "toi", "nom": "Gestionnaire", "ord": [3, 2], "tel": [2, 2] },
+    "charge": { "type": "jauge", "c": "orange", "nom": "Relecture", "ord": [2, 2], "tel": [1, 2] }
+  },
+  "tubes": [["etapes", "claude"], ["claude", "code"], ["code", "virement"], ["code", "humain", { "tel": "v" }], ["humain", "charge"]],
+  "etapes": [
+    { "leg": "Tu confies tout à Claude. Il lit 240 € comme 2 400 €, et <b>le virement part</b>. Cet argent-là ne revient pas tout seul.",
+      "flux": [["etapes", "claude", "rose"], ["claude", "code", "rose", "tool_use"], ["code", "virement", "rouge", "2 400 €"]], "on": ["etapes", "claude", "code"], "mal": ["virement"],
+      "blocs": { "etapes": "rrrrrr" }, "val": { "charge": 0 },
+      "ecran": "\"type\": [v]\"tool_use\"[/],\n\"name\": \"rembourser\",\n\"input\": {\n  \"dossier\": \"R-812\",\n  \"montant\": [r]2400[/]\n}\n\n[j]// montant payé : 240 €[/]" },
+    { "leg": "Alors une personne approuve tout. Il faudrait 100 heures par jour, l'équipe en a 22 : <b>la validation devient un clic</b>.",
+      "flux": [["claude", "code", "rose", "2 000 dossiers"], ["code", "humain", "orange"], ["humain", "charge", "rouge"], ["humain", "code", "rouge", "OK"], ["code", "virement", "rouge"]], "on": ["claude", "code", "humain"], "mal": ["charge", "virement"],
+      "blocs": { "etapes": "oooooo" }, "val": { "charge": 1 }, "nom": { "charge": "Relecture 100 h" },
+      "ecran": "dossiers par jour      2 000\nrelecture sérieuse     3 min\nheures à fournir       [r]100 h[/]\néquipe de trois         22 h\n\n[j]// temps réel par dossier[/]\n                       [r]40 s[/]" },
+    { "leg": "Découpe le métier en <b>étapes</b>. Claude lit et rédige, ton code calcule et paie, une personne tranche ce qui sort de la règle.",
+      "flux": [["etapes", "claude", "rose", "lire"], ["claude", "code", "turq", "délai"], ["code", "humain", "orange", "hors règle"]], "on": ["etapes", "claude", "code", "humain"],
+      "blocs": { "etapes": "rtrotr" }, "val": { "charge": 0 }, "nom": { "etapes": "Six étapes", "charge": "Relecture" },
+      "ecran": "1 lire la demande     Claude\n2 vérifier le délai     [v]code[/]\n3 juger la photo      Claude\n4 geste hors règle  [j]personne[/]\n5 virer l'argent        [v]code[/]\n6 écrire au client    Claude" },
+    { "leg": "Petit montant, règle respectée : <b>ton code paie, sous un plafond</b>. Une personne relit un échantillon après coup.",
+      "flux": [["claude", "code", "rose", "payer 38 €"], ["code", "virement", "turq"], ["code", "humain", "orange", "5 % relus"], ["humain", "charge", "orange"]], "on": ["claude", "code", "virement", "humain", "charge"],
+      "val": { "charge": 0.2 }, "nom": { "charge": "Relecture 5 h" },
+      "ecran": "[j]// dans l'outil,\n// pas dans le prompt[/]\nif (montant > [v]PLAFOND[/])\n  return demanderAccord(id)\n\npayer(id, montant, {\n  idempotencyKey: id\n})" },
+    { "leg": "Au-dessus du plafond, <b>le virement attend un accord</b>. La personne a le temps de lire, voit l'erreur et refuse.",
+      "flux": [["claude", "code", "rose", "payer 2 400 €"], ["code", "virement", "rouge", "stop"], ["code", "humain", "orange", "accord ?"], ["humain", "charge", "orange"], ["humain", "code", "orange", "refusé"]], "on": ["claude", "code", "humain", "charge"],
+      "val": { "charge": 0.66 }, "nom": { "charge": "Relecture 15 h" },
+      "ecran": "200 gros montants\n  × 3 min              10 h\n1 800 petits, 5 % relus\n  × 3 min             4 h 30\n\nrelecture utile     [v]14 h 30[/]\néquipe de trois         22 h" },
+    { "leg": "À chaque étape, deux questions : <b>peut-on annuler, et que coûte une erreur ?</b> La réponse désigne Claude, ton code ou une personne.",
+      "flux": [["etapes", "claude", "rose"], ["claude", "code", "turq"], [["code", "virement", "turq", "plafond"], ["code", "humain", "orange", "accord"]]], "on": ["etapes", "claude", "code", "virement", "humain"],
+      "ecran": "[j]Enjeu faible[/]\n réversible     Claude seul\n irréversible   [v]plafond[/]\n\n[j]Enjeu fort[/]\n réversible     Claude, puis\n                contrôle\n irréversible   [v]une personne[/]" }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+ "embleme": "outils",
+ "minute": [
+  {
+   "dessin": "outils",
+   "devant": "Qu'est-ce qui prend de la place dans la fenêtre ?"
+  },
+  {
+   "dessin": "pile",
+   "devant": "Il reste de la place : faut-il l'occuper ?"
+  },
+  {
+   "dessin": "courbe",
+   "devant": "Deux fois plus de tours, combien de tokens en plus ?"
+  },
+  {
+   "dessin": "aimant",
+   "devant": "Quatre gestes pour l'alléger : dans quel ordre ?"
+  },
+  {
+   "dessin": "cadenas",
+   "devant": "A-t-on le droit de retoucher l'historique ?"
+  }
+ ],
+ "portes": {
+  "ce-qui-remplit-la-fenetre": {
+   "dessin": "outils",
+   "accroche": "117 000 tokens que personne n'a écrits"
+  },
+  "le-budget-tokens-fois-volume": {
+   "dessin": "courbe",
+   "accroche": "127 000 tokens à l'arrivée, 2,7 millions envoyés"
+  },
+  "reduire-a-la-source": {
+   "dessin": "filtre",
+   "accroche": "Le token le moins cher n'entre jamais"
+  },
+  "effacer-ou-resumer-ce-qui-reste-dans-la-fenetre": {
+   "dessin": "balance",
+   "accroche": "L'un garde les mots, l'autre gagne la place"
+  },
+  "effacer-context-editing": {
+   "dessin": "aimant",
+   "accroche": "Souvent et par miettes : la pire façon de faire"
+  },
+  "resumer-compaction": {
+   "dessin": "dossier",
+   "accroche": "Le résumé était là, et le code le jetait"
+  },
+  "se-souvenir-memory-tool": {
+   "dessin": "etagere",
+   "accroche": "Claude demande, ton code ouvre le fichier"
+  },
+  "isoler-sous-agents": {
+   "dessin": "claude",
+   "accroche": "90 000 tokens lus, 300 rapportés"
+  },
+  "changer-une-consigne-sans-casser-l-historique": {
+   "dessin": "cadenas",
+   "accroche": "Toucher au tour 10, abîmer les trente suivants"
+  },
+  "quel-mecanisme-pour-quel-probleme": {
+   "dessin": "boussole",
+   "accroche": "Huit problèmes, et chacun son geste"
+  }
+ },
+ "indices": {
+  "contexte-01": "reduire-a-la-source",
+  "contexte-02": "effacer-context-editing",
+  "contexte-03": "resumer-compaction",
+  "contexte-04": "resumer-compaction",
+  "contexte-05": "changer-une-consigne-sans-casser-l-historique",
+  "contexte-06": "se-souvenir-memory-tool",
+  "contexte-07": "se-souvenir-memory-tool",
+  "contexte-08": "ce-qui-remplit-la-fenetre",
+  "contexte-09": "effacer-context-editing",
+  "contexte-10": "resumer-compaction",
+  "contexte-11": "quel-mecanisme-pour-quel-probleme"
+ },
+ "moqueries": [
+  "Context rot. C'était pourtant dans la fenêtre.",
+  "Ton résumé a perdu le détail qui comptait.",
+  "Encore 40 000 tokens pour rien.",
+  "La consigne du début ? Noyée au tour 40.",
+  "Rien dans /memories. Il fallait prendre des notes.",
+  "Réponse effacée. Par gros lot, au moins.",
+  "append-only : celle-là, elle reste dans l'historique."
+ ],
+ "bravos": [
+  "Fenêtre légère, mémoire intacte.",
+  "À garder dans /memories, celle-là.",
+  "Léger, et tu te souviens de tout."
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "embleme": "loupe",
+ "minute": [
+  {
+   "dessin": "livre",
+   "devant": "RAG : que se passe-t-il avant la réponse ?"
+  },
+  {
+   "dessin": "filtre",
+   "devant": "Deux recherches, puis un tri : lesquels ?"
+  },
+  {
+   "dessin": "feuille",
+   "devant": "« +3 % sur le trimestre. » De qui ? De quand ?"
+  },
+  {
+   "dessin": "dossier",
+   "devant": "Quand peut-on se passer de RAG ?"
+  },
+  {
+   "dessin": "claude",
+   "devant": "Une trouvaille en appelle une autre. Qui cherche ?"
+  },
+  {
+   "dessin": "cadenas",
+   "devant": "Où filtrer les documents interdits ?"
+  },
+  {
+   "dessin": "question",
+   "devant": "La recherche revient les mains vides. Et après ?"
+  }
+ ],
+ "portes": {
+  "le-probleme-claude-ne-connait-pas-tes-documents": {
+   "dessin": "de",
+   "accroche": "Un chiffre plausible, poli, et faux"
+  },
+  "le-pipeline-etape-par-etape": {
+   "dessin": "pile",
+   "accroche": "Un coup de ciseaux, et l'exception disparaît"
+  },
+  "la-recherche-hybride": {
+   "dessin": "loupe",
+   "accroche": "ERR-4471 ou ERR-4417 ? Le sens s'y perd"
+  },
+  "contextual-retrieval": {
+   "dessin": "feuille",
+   "accroche": "Le passage qui a oublié d'où il vient"
+  },
+  "trois-architectures-une-decision": {
+   "dessin": "boussole",
+   "accroche": "Et si la meilleure recherche, c'était aucune ?"
+  },
+  "les-droits-d-acces-par-document": {
+   "dessin": "cle",
+   "accroche": "Claude ne tient jamais la clé des dossiers"
+  },
+  "quand-la-recherche-ne-trouve-rien": {
+   "dessin": "cible",
+   "accroche": "Un moteur qui répond toujours, même à côté"
+  },
+  "lever-la-contrainte-qui-bloque": {
+   "dessin": "sablier",
+   "accroche": "Tu accélères l'index. Personne ne remarque."
+  }
+ },
+ "indices": {
+  "rag-01": "trois-architectures-une-decision",
+  "rag-02": "la-recherche-hybride",
+  "rag-03": "contextual-retrieval",
+  "rag-04": "les-droits-d-acces-par-document",
+  "rag-05": "lever-la-contrainte-qui-bloque",
+  "rag-06": "trois-architectures-une-decision",
+  "rag-07": "quand-la-recherche-ne-trouve-rien",
+  "rag-08": "lever-la-contrainte-qui-bloque",
+  "rag-09": "le-pipeline-etape-par-etape",
+  "rag-10": "trois-architectures-une-decision",
+  "rag-11": "quand-la-recherche-ne-trouve-rien"
+ },
+ "moqueries": [
+  "Ta réponse ne figure dans aucun passage.",
+  "Le reranker l'a lue. Il l'a classée dernière.",
+  "Non trouvé. Enfin si : une erreur, bien visible.",
+  "Même la recherche vectorielle n'y aurait pas cru.",
+  "Proche par le sens. Loin de la réponse.",
+  "Vingt passages sous les yeux, et tu cites le vingt et unième."
+ ],
+ "bravos": [
+  "Premier rang, sans reranker.",
+  "Bon passage, bonne réponse.",
+  "Trouvé, cité, rangé."
+ ]
+}

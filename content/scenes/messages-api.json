@@ -1,0 +1,39 @@
+{
+  "titre": "Un 200 ne dit pas que c'est fini",
+  "noeuds": {
+    "code": { "g": "code", "nom": "Ton code", "ord": [3, 1], "tel": [1, 1] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [4, 1], "tel": [2, 1] },
+    "sortie": { "type": "blocs", "c": "orange", "nom": "Plafond : 4 000", "ord": [5, 1], "tel": [3, 1] },
+    "http": { "type": "afficheur", "c": "jaune", "nom": "Statut HTTP", "ord": [5, 2], "tel": [3, 2] },
+    "stop": { "type": "afficheur", "c": "jaune", "nom": "stop_reason", "ord": [3, 2], "tel": [1, 2] },
+    "base": { "g": "base", "c": "violet", "nom": "Ta base", "ord": [1, 2], "tel": [1, 3] },
+    "secours": { "g": "claude", "c": "violet", "nom": "Autre modèle", "ord": [1, 1], "tel": [3, 3] }
+  },
+  "tubes": [["code", "claude"], ["claude", "sortie"], ["sortie", "http"], ["http", "stop"], ["stop", "base"], ["stop", "secours", { "ord": "h", "tel": "v" }]],
+  "etapes": [
+    { "leg": "Tu extrais des contrats en JSON. Le statut dit que l'appel est passé, et <b>stop_reason dit que Claude a fini</b> : tu enregistres.",
+      "flux": [["code", "claude", "turq", "contrat"], ["claude", "sortie", "rose"], ["sortie", "http", "rose"], ["http", "stop", "rose"], ["stop", "base", "turq"]], "on": ["code", "claude", "sortie", "http", "stop", "base"],
+      "blocs": { "sortie": "vvoooo.." }, "txt": { "http": "200", "stop": "end_turn" },
+      "ecran": "HTTP [v]200[/]\n\"stop_reason\": [v]\"end_turn\"[/],\n\"usage\": {\n  \"output_tokens\": 3000\n}\n\n[j]// sortie, max_tokens 4000[/]\n[j]// violet : thinking[/]\n[j]// orange : le JSON[/]" },
+    { "leg": "Un contrat plus long. Le thinking remplit le plafond, le JSON est coupé, <b>et le statut reste 200</b>. Un dossier cassé part en base.",
+      "flux": [["code", "claude", "turq", "contrat long"], ["claude", "sortie", "rose"], ["sortie", "http", "rose"], ["http", "stop", "rouge"], ["stop", "base", "rouge"]], "on": ["code", "claude", "sortie", "http", "stop", "base"], "mal": ["stop", "base"],
+      "blocs": { "sortie": "vvvvvvvx" }, "txt": { "http": "200", "stop": "max_tokens" },
+      "ecran": "HTTP [v]200[/]\n\"text\": [r]\"{\\\"client\\\": \\\"Labo\"[/]\n\"stop_reason\": [r]\"max_tokens\"[/]\n\"usage\": {\n  \"output_tokens\": [r]4000[/],\n  \"output_tokens_details\": {\n    \"thinking_tokens\": 3500\n  }\n}" },
+    { "leg": "Réessayer à l'identique couperait au même endroit. Le remède d'une troncature : <b>relever max_tokens</b>, ou baisser l'effort.",
+      "flux": [["code", "claude", "turq", "contrat long"], ["claude", "sortie", "rose"], ["sortie", "http", "rose"], ["http", "stop", "rose"], ["stop", "base", "turq"]], "on": ["code", "claude", "sortie", "http", "stop", "base"],
+      "blocs": { "sortie": "vvvvvvvoooo." }, "txt": { "http": "200", "stop": "end_turn" }, "nom": { "sortie": "Plafond : 6 000" },
+      "ecran": "max_tokens = [r]4000[/]\n  essai 1   [r]\"max_tokens\"[/]\n  essai 2   [r]\"max_tokens\"[/]\n\nmax_tokens = [v]6000[/]\n  essai 1   [v]\"end_turn\"[/]\n  \"output_tokens\": 5500" },
+    { "leg": "Un classifieur de sûreté refuse, encore en 200. Insister ne sert à rien : tu passes à <b>un autre modèle déjà évalué</b>, ou à un humain.",
+      "flux": [["code", "claude", "turq", "contrat"], ["claude", "sortie", "rouge"], ["sortie", "http", "rouge"], ["http", "stop", "rouge"], ["stop", "secours", "violet", "fallback"]], "on": ["code", "claude", "sortie", "http", "stop", "secours"], "mal": ["stop"],
+      "blocs": { "sortie": "............" }, "txt": { "http": "200", "stop": "refusal" },
+      "ecran": "HTTP [v]200[/]\n\"content\": [],\n\"stop_reason\": [r]\"refusal\"[/],\n\"stop_details\": {\n  \"type\": \"refusal\",\n  \"category\": [r]\"bio\"[/]\n},\n\"usage\": {\n  \"output_tokens\": 0 }" },
+    { "leg": "Un 529 est une erreur du service, surchargé : pas de réponse, donc pas de stop_reason. Ici, <b>attendre puis réessayer</b> est juste.",
+      "flux": [["code", "claude", "rouge", "stop"], ["code", "claude", "rouge", "stop"], ["code", "claude", "turq", "après l'attente"]], "on": ["code", "claude"], "mal": ["http"],
+      "txt": { "http": "529", "stop": "aucun" },
+      "ecran": "HTTP [r]529[/]\n{\n  \"type\": \"error\",\n  \"error\": {\n    \"type\": [r]\"overloaded_error\"[/]\n  }\n}\n[j]// par défaut, le SDK[/]\n[j]// réessaie déjà 2 fois[/]" },
+    { "leg": "Le réflexe, à chaque appel : <b>le statut HTTP, puis stop_reason, puis le contenu</b>. Chaque arrêt a son propre remède.",
+      "flux": [["code", "claude", "turq"], ["claude", "sortie", "rose"], ["sortie", "http", "rose"], ["http", "stop", "rose"], ["stop", "base", "turq"]], "on": ["code", "claude", "sortie", "http", "stop", "base"],
+      "blocs": { "sortie": "vvvoooooo..." }, "txt": { "http": "200", "stop": "end_turn" },
+      "ecran": "match r.stop_reason:\n  case [v]\"end_turn\"[/]:\n    enregistrer(r)\n  case [r]\"max_tokens\"[/]:\n    relever_le_plafond()\n  case [r]\"refusal\"[/]:\n    autre_modele()\n  case _:\n    s_arreter()" }
+  ]
+}

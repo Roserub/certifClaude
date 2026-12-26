@@ -26,7 +26,7 @@
     },
     {
       "q": "Pourquoi CMEK et Legacy ZDR ne vont-elles pas ensemble dans un workspace ?",
-      "a": "Une clé chiffre des données stockées, et la ZDR promet qu'il n'y en a pas. Un workspace avec une clé doit conserver ses données."
+      "a": "Une clé chiffre des données stockées, et la Legacy ZDR promet qu'il n'y en a pas. Avec la variante EFS, la clé chiffre la copie qui part dans ton bucket."
     },
     {
       "q": "Pseudonymiser suffit-il à sortir une donnée du champ des données personnelles ?",
@@ -213,7 +213,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client exige, pour le même workspace, une clé de chiffrement qu'il contrôle (CMEK) **et** l'absence totale de conservation (ZDR). Comment traiter cette demande ?",
+      "stem": "Un client exige, pour le même workspace, une clé de chiffrement qu'il contrôle (CMEK) **et** l'absence totale de conservation (Legacy ZDR). Comment traiter cette demande ?",
       "options": [
         {
           "t": "Attacher la clé d'abord, puis demander l'activation de la ZDR sur le workspace",

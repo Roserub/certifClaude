@@ -135,7 +135,7 @@ Un juriste demande : « les données restent-elles en Europe ? ». Sépare la qu
 
 **Rétention.** Un accord **ZDR** s'obtient auprès d'Anthropic et s'active organisation par organisation. Aucun paramètre de requête ne le déclenche. Il ne couvre que certaines fonctions : l'API Messages y est éligible, l'exécution de code non, ni le service Managed Agents, puisque ses sessions gardent un historique jusqu'à ce que tu l'effaces. Seule exception : le serveur Managed Agents que tu héberges entièrement, où les transcriptions restent chez toi.
 
-Il ne couvre pas non plus tous les modèles. Les **Covered Models** exigent une rétention de 30 jours, sauf dérogation : fin 2026, c'est le cas des modèles Fable et d'Opus 5.6. Une organisation en ZDR reçoit alors une erreur 400. La parade d'architecture est un **workspace** à part, avec la rétention standard, réservé aux données qui le permettent. Le reste de l'organisation garde son accord.
+Il ne couvre pas non plus tous les modèles. Les **Covered Models** exigent une rétention de 30 jours, sauf dérogation : fin 2026, c'est le cas des modèles Fable, des modèles Mythos et d'Opus 5.6. Une organisation en ZDR reçoit alors une erreur 400. La parade d'architecture est un **workspace** à part, avec la rétention standard, réservé aux données qui le permettent. Le reste de l'organisation garde son accord.
 
 L'accord ne suit pas une migration : l'offre Google Cloud gérée par Anthropic crée une nouvelle organisation, sans l'accord de l'ancienne. Et sur Bedrock ou Vertex AI, c'est la politique du fournisseur cloud qui s'applique.
 

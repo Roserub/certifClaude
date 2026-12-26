@@ -1,0 +1,76 @@
+{
+ "embleme": "pont",
+ "minute": [
+  {
+   "dessin": "usine",
+   "devant": "Une architecture se lit en quatre temps. Lesquels ?"
+  },
+  {
+   "dessin": "filtre",
+   "devant": "Qui fixe la vitesse de tout le système ?"
+  },
+  {
+   "dessin": "compteur",
+   "devant": "Comment trouver le goulot sans deviner ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Avec Claude, qui cède souvent en premier ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Plusieurs options. Quel geste d'abord, lequel ensuite ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Quel chiffre compte plus que le prix du token ?"
+  }
+ ],
+ "portes": {
+  "lire-la-chaine-de-bout-en-bout": {
+   "dessin": "cadenas",
+   "accroche": "Le salaire du voisin s'affiche. Où était la porte ?"
+  },
+  "trouver-ce-qui-casse-en-premier": {
+   "dessin": "pont",
+   "accroche": "Le coupable n'est pas celui qu'on regarde"
+  },
+  "la-maintenance-ou-ce-qui-casse-dans-six-mois": {
+   "dessin": "horloge",
+   "accroche": "Personne ne le répare, tout le monde s'en sert"
+  },
+  "choisir-par-la-valeur": {
+   "dessin": "balance",
+   "accroche": "Le meilleur score a perdu. Le moins cher aussi"
+  },
+  "un-roi-qui-resiste-aux-questions": {
+   "dessin": "graphe",
+   "accroche": "380 % sur le papier, 13 % pour de vrai"
+  }
+ },
+ "indices": {
+  "archi-01": "trouver-ce-qui-casse-en-premier",
+  "archi-02": "trouver-ce-qui-casse-en-premier",
+  "archi-03": "lire-la-chaine-de-bout-en-bout",
+  "archi-04": "lire-la-chaine-de-bout-en-bout",
+  "archi-05": "choisir-par-la-valeur",
+  "archi-06": "choisir-par-la-valeur",
+  "archi-07": "un-roi-qui-resiste-aux-questions",
+  "archi-08": "choisir-par-la-valeur",
+  "archi-09": "trouver-ce-qui-casse-en-premier",
+  "archi-10": "trouver-ce-qui-casse-en-premier"
+ },
+ "moqueries": [
+  "Tu viens de doubler le mauvais quota. La file te remercie.",
+  "Capacité de cette réponse : zéro demande par minute.",
+  "ROI de ce clic : négatif, même dans le dossier optimiste.",
+  "Le goulot, cette fois, c'était la case cochée.",
+  "Testé avec un seul utilisateur, j'imagine.",
+  "Valeur nette calculée. Il vaut mieux ne pas l'afficher."
+ ],
+ "bravos": [
+  "Goulot trouvé, sans rien acheter.",
+  "Sous le plafond, dans les délais, et juste.",
+  "Rentable dès le premier clic."
+ ]
+}

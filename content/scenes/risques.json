@@ -1,0 +1,37 @@
+{
+  "titre": "Le plus gros risque change de ligne",
+  "noeuds": {
+    "facture": {"g": "enveloppe", "c": "violet", "nom": "Facture piégée", "ord": [1, 1], "tel": [1, 1]},
+    "ja": {"type": "blocs", "c": "jaune", "nom": "Brut : ?", "ord": [2, 1], "tel": [2, 1]},
+    "ca": {"g": "bouclier", "c": "turq", "nom": "Contrôle", "ord": [3, 1], "tel": [3, 1]},
+    "valid": {"g": "toi", "nom": "Validation", "ord": [1, 2], "tel": [1, 2]},
+    "jb": {"type": "blocs", "c": "jaune", "nom": "Brut : ?", "ord": [2, 2], "tel": [2, 2]},
+    "cb": {"g": "bouclier", "c": "turq", "nom": "Contrôle", "ord": [3, 2], "tel": [3, 2]}
+  },
+  "tubes": [["facture", "ja"], ["ca", "ja"], ["valid", "jb"], ["cb", "jb"]],
+  "etapes": [
+    { "leg": "« Injection : risque élevé » ne se classe pas. Écris <b>la source, l'événement et la conséquence</b> : là, tu peux donner une note.",
+      "flux": [["facture", "ja", "rouge", "IBAN modifié"]], "on": ["facture", "ja"], "mal": ["ja"],
+      "blocs": {"ja": "xxxxxxxx....", "jb": "............"}, "nom": {"ja": "Brut : 80"},
+      "ecran": "[j]source[/]\n  facture d'un fournisseur\n[j]événement[/]\n  l'agent remplace l'IBAN\n[j]conséquence[/]\n  [r]40 000 € virés ailleurs,\n  sans retour possible[/]" },
+    { "leg": "On note de 1 à 5 : <b>probabilité × impact × détectabilité</b>. Une comptable qui valide sans lire obtient 64. La facture reste première.",
+      "flux": [["valid", "jb", "rouge", "clic réflexe"]], "on": ["facture", "ja", "valid", "jb"], "mal": ["ja"],
+      "blocs": {"jb": "jjjjjj......"}, "nom": {"jb": "Brut : 64"},
+      "ecran": "             P   I   D\nfacture      4 × 5 × 4  [r]80[/]\nvalidation   4 × 4 × 4  [j]64[/]\n\n[j]// un bloc : 10 points,[/]\n[j]// maximum 125[/]\n[j]// notes sans aucun contrôle[/]" },
+    { "leg": "Un contrôle prévu pour le trimestre prochain n'arrête rien aujourd'hui. <b>Le score ne bouge pas</b>.",
+      "flux": [["ca", "ja", "turq", "stop"], ["facture", "ja", "rouge"]], "on": ["facture", "ja", "valid", "jb"], "mal": ["ca", "ja"],
+      "blocs": {"ja": "xxxxxxxx...."}, "nom": {"ca": "Contrôle prévu", "cb": "Aucun contrôle"},
+      "ecran": "[j]// registre, ligne « facture »[/]\ncontrôle  IBAN lu dans\n          le référentiel\nstatut    [r]prévu au trimestre\n          prochain[/]\ntesté     [r]non[/]\nscore     4 × 5 × 4  [r]80[/]" },
+    { "leg": "Les deux contrôles sont en place et testés. Le score <b>résiduel</b> renverse le classement : la facture tombe à 10, la validation reste à 24.",
+      "flux": [["ca", "ja", "turq", "testé"], ["cb", "jb", "turq", "testé"]], "on": ["ca", "ja", "cb", "jb"], "mal": ["jb"],
+      "blocs": {"ja": "j...........", "jb": "xx.........."}, "nom": {"ca": "Contrôle testé", "cb": "Contrôle testé", "ja": "Résiduel : 10", "jb": "Résiduel : 24"},
+      "ecran": "             P   I   D\nfacture      1 × 5 × 2  [j]10[/]\n  [v]IBAN lu au référentiel[/]\nvalidation   2 × 4 × 3  [r]24[/]\n  [v]seules les exceptions\n  lui sont soumises[/]" },
+    { "leg": "Ton prochain effort va donc sur la validation. Des <b>factures erronées connues</b>, glissées dans la file, disent si quelqu'un lit vraiment.",
+      "flux": [["valid", "jb", "rouge", "clic réflexe"], ["cb", "jb", "turq", "témoins"]], "on": ["valid", "jb", "cb"], "mal": ["jb"],
+      "ecran": "[j]// dommages irréversibles,[/]\n[j]// du plus haut résiduel[/]\n[r]24  validation machinale[/]\n15  fuite entre clients\n10  facture piégée\n\n[j]// indicateur suivi[/]\nfactures témoins [v]repérées[/]" },
+    { "leg": "La règle : l'irréversible d'abord, puis <b>le plus gros résiduel</b>. Et une capacité inutile se retire : sa ligne quitte le registre.",
+      "flux": [["facture", "ja", "rouge", "stop"], ["cb", "jb", "turq"]], "on": ["valid", "jb", "cb"], "mal": ["jb"],
+      "blocs": {"ja": "............"}, "nom": {"ja": "Ligne retirée"},
+      "ecran": "[j]// un traitement par risque[/]\n[v]éviter[/]      retirer l'outil\n[v]réduire[/]     contrôle testé\n[v]transférer[/]  contrat, assurance\n[v]accepter[/]    signé, à revoir" }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+ "embleme": "mur",
+ "minute": [
+  {
+   "dessin": "feuille",
+   "devant": "Une consigne dans le prompt : garde-fou ou conseil ?"
+  },
+  {
+   "dessin": "carte",
+   "devant": "Où poser le contrôle sur le chemin ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Cinq défenses : laquelle essayer en premier ?"
+  },
+  {
+   "dessin": "tampon",
+   "devant": "Ça ne se rattrape pas. Filtre ou règle ?"
+  },
+  {
+   "dessin": "filtre",
+   "devant": "Quatre chiffres pour régler un filtre. Lesquels ?"
+  },
+  {
+   "dessin": "code",
+   "devant": "Le gardien plante. Qu'aurait-il fallu décider avant ?"
+  }
+ ],
+ "portes": {
+  "le-garde-fou-commence-hors-du-prompt": {
+   "dessin": "panneau",
+   "accroche": "Cent tests parfaits, puis 2 000 euros partent"
+  },
+  "partir-du-chemin-d-abus": {
+   "dessin": "carte",
+   "accroche": "Mêmes mots, mauvaise personne"
+  },
+  "les-couches-et-ce-qu-elles-valent": {
+   "dessin": "mur",
+   "accroche": "Douze fois 95 euros : le plafond n'a rien vu"
+  },
+  "regler-un-filtre-avec-un-calcul": {
+   "dessin": "filtre",
+   "accroche": "95 % de détection, quatre blocages sur cinq injustes"
+  },
+  "quand-le-garde-fou-tombe-en-panne": {
+   "dessin": "porte",
+   "accroche": "Le vigile s'évanouit. La porte s'ouvre ou se ferme ?"
+  },
+  "la-latence-d-un-garde-fou": {
+   "dessin": "sablier",
+   "accroche": "Le contrôle qui ne fait attendre presque personne"
+  },
+  "refus-et-fallback": {
+   "dessin": "croix",
+   "accroche": "HTTP 200, et pourtant c'est non"
+  }
+ },
+ "indices": {
+  "garde-fous-01": "partir-du-chemin-d-abus",
+  "garde-fous-02": "regler-un-filtre-avec-un-calcul",
+  "garde-fous-03": "quand-le-garde-fou-tombe-en-panne",
+  "garde-fous-04": "les-couches-et-ce-qu-elles-valent",
+  "garde-fous-05": "regler-un-filtre-avec-un-calcul",
+  "garde-fous-06": "quand-le-garde-fou-tombe-en-panne",
+  "garde-fous-07": "la-latence-d-un-garde-fou",
+  "garde-fous-08": "les-couches-et-ce-qu-elles-valent",
+  "garde-fous-09": "les-couches-et-ce-qu-elles-valent",
+  "garde-fous-10": "refus-et-fallback"
+ },
+ "moqueries": [
+  "Refusée à la porte, sans recours.",
+  "Filtre contourné. La règle, elle, a tenu.",
+  "Le mur a tenu. Pas ta réponse.",
+  "deny. Et c'est le plus strict qui gagne.",
+  "Vrai positif : cette réponse était bien suspecte.",
+  "Exception levée. Fail closed, heureusement."
+ ],
+ "bravos": [
+  "allow. Rien à signaler.",
+  "Vérifié, puis exécuté. Dans cet ordre.",
+  "Dans le plafond, du premier coup."
+ ]
+}

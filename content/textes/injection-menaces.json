@@ -1,0 +1,80 @@
+{
+ "embleme": "colis",
+ "minute": [
+  {
+   "dessin": "feuille",
+   "devant": "Comment un simple texte devient-il un ordre ?"
+  },
+  {
+   "dessin": "colis",
+   "devant": "L'utilisateur attaque, ou un document : quels deux noms ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Trois côtés réunis. Combien faut-il en retirer ?"
+  },
+  {
+   "dessin": "bouclier",
+   "devant": "Claude résiste bien. Est-ce une garantie ?"
+  },
+  {
+   "dessin": "cible",
+   "devant": "Cinquante attaques ratées. Affaire classée ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-c-est-possible": {
+   "dessin": "feuille",
+   "accroche": "L'ordre et la donnée entrent par la même porte"
+  },
+  "la-surface-tout-ce-que-claude-lit": {
+   "dessin": "oeil",
+   "accroche": "Qui peut écrire là-dedans ?"
+  },
+  "la-lethal-trifecta": {
+   "dessin": "puzzle",
+   "accroche": "Trois outils banals, un vol complet"
+  },
+  "quand-l-agent-se-met-en-danger-sans-attaquant": {
+   "dessin": "cle",
+   "accroche": "Aucun attaquant, et pourtant des dégâts"
+  },
+  "la-defense-en-profondeur": {
+   "dessin": "bouclier",
+   "accroche": "Et si Claude obéissait à l'attaquant ?"
+  },
+  "tester-comme-un-adversaire": {
+   "dessin": "cible",
+   "accroche": "200 e-mails gratuits, 87 % de chances de passer"
+  },
+  "les-referentiels-a-connaitre": {
+   "dessin": "livre",
+   "accroche": "Deux listes de dix dangers, quatre verbes"
+  }
+ },
+ "indices": {
+  "injection-01": "la-lethal-trifecta",
+  "injection-02": "la-lethal-trifecta",
+  "injection-03": "la-defense-en-profondeur",
+  "injection-04": "la-defense-en-profondeur",
+  "injection-05": "tester-comme-un-adversaire",
+  "injection-06": "la-surface-tout-ce-que-claude-lit",
+  "injection-07": "la-defense-en-profondeur",
+  "injection-08": "la-defense-en-profondeur",
+  "injection-09": "les-referentiels-a-connaitre",
+  "injection-10": "la-lethal-trifecta"
+ },
+ "moqueries": [
+  "Belle page, mauvais contenu.",
+  "Le distracteur a donné un ordre. Tu as obéi.",
+  "Un attaquant n'aurait pas choisi mieux.",
+  "Retour à l'envoyeur, cette réponse.",
+  "Texte non fiable, pris pour un ordre.",
+  "Le texte disait « clique ici ». Bien essayé."
+ ],
+ "bravos": [
+  "Contenu lu, ordre ignoré.",
+  "Rien n'a fui. Pas même une image.",
+  "Droits respectés, attaque sans effet."
+ ]
+}

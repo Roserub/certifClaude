@@ -26,7 +26,7 @@
     },
     {
       "q": "Que restaure `rewindFiles()` dans l'Agent SDK ?",
-      "a": "Les fichiers modifiés, à un point antérieur. Jamais les effets externes comme une PR ou un e-mail."
+      "a": "Les fichiers édités par `Write` et `Edit`, à un point antérieur. Ni les écritures d'une commande Bash, ni les effets externes comme une PR ou un e-mail."
     },
     {
       "q": "Que devient le thinking si l'on change de modèle en gardant l'historique intact ?",

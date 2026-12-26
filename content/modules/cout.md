@@ -63,7 +63,7 @@ puis   + outils serveur (recherche web à l'unité, exécution de code au temps)
        + temps de session, pour Managed Agents
 ```
 
-Le facteur `r` dépend du modèle, de 0,025 à 0,1. Ces coefficients sont ceux de décembre 2026 : l'examen teste la structure, pas les valeurs. Retiens que la sortie coûte **cinq fois** l'entrée sur la gamme actuelle, et que la lecture de cache est presque gratuite.
+Le facteur `r` dépend du modèle, de 0,025 à 0,1. Un seuil peut aussi changer le prix de base : sur Haiku 5.5, une requête dont le prompt dépasse 100 000 tokens, cache compris, coûte cinq fois plus par token. Ces coefficients sont ceux de décembre 2026 : l'examen teste la structure, pas les valeurs. Retiens que la sortie coûte **cinq fois** l'entrée sur la gamme actuelle, et que la lecture de cache est presque gratuite.
 
 Pour passer à la flotte :
 
@@ -219,7 +219,7 @@ br "Temps réel" "Une requête courte, avec le préfixe en cache" claude
 |---|---|---|
 | Prix | 50 % sur tous les tokens | Plein tarif |
 | Délai | Souvent moins d'une heure, 24 heures au maximum avant expiration | Immédiat |
-| Boucle d'outils | Non : une requête, une réponse | Oui |
+| Boucle avec tes outils | Non : ton résultat demanderait une nouvelle requête. Les outils serveur, eux, fonctionnent | Oui |
 | Lecture de cache | Au mieux, car les requêtes partent ensemble | Fiable en séquence |
 | Bon pour | Evals, rattrapage, classification de nuit, enrichissement | Tout ce qu'un utilisateur attend |
 
@@ -365,7 +365,7 @@ Le coût moyen tombe à 0,4 × 0,04 + 0,6 × 0,10 = **0,076 $** par contrat, soi
 | Cinq compteurs | Entrée non cachée, écriture 5 min, écriture 1 h, lecture, sortie |
 | Thinking | Facturé en sortie, puis en entrée s'il reste dans l'historique |
 | Sortie | Environ cinq fois le prix de l'entrée |
-| Batch | Moitié prix, 24 heures au maximum, pas de boucle d'outils ; se cumule avec le cache |
+| Batch | Moitié prix, 24 heures au maximum, pas de boucle avec tes outils ; se cumule avec le cache |
 | Leviers gratuits | Cache, tokens inutiles, batch |
 | Compromis | Effort, budgets, modèle, avec eval |
 | Premier compromis | L'effort, avant le modèle |

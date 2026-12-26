@@ -1,0 +1,76 @@
+{
+ "embleme": "ampoule",
+ "minute": [
+  {
+   "dessin": "filtre",
+   "devant": "Quelle limite chercher avant toutes les autres ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Vanter le gagnant, est-ce que ça suffit ?"
+  },
+  {
+   "dessin": "jauge",
+   "devant": "Quel bouton tourner avant de changer de modèle ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Le prix du token ne décide de rien. Alors, quoi ?"
+  },
+  {
+   "dessin": "trophee",
+   "devant": "Routeur ou cascade : qui faut-il battre pour entrer ?"
+  }
+ ],
+ "portes": {
+  "trouver-la-contrainte-qui-lie": {
+   "dessin": "filtre",
+   "accroche": "Cinq candidats, un seul survivant"
+  },
+  "compter-par-tache-reussie": {
+   "dessin": "piece",
+   "accroche": "Dix fois moins cher, et deux fois plus coûteux"
+  },
+  "l-effort-avant-l-architecture": {
+   "dessin": "jauge",
+   "accroche": "Trois fausses économies qui finissent cher"
+  },
+  "quand-plusieurs-modeles-valent-le-coup": {
+   "dessin": "claude",
+   "accroche": "« Sûr à 95 % », dit le modèle qui se trompe"
+  },
+  "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre": {
+   "dessin": "sablier",
+   "accroche": "Deux heures de travail, quatre façons de caler"
+  },
+  "justifier-le-choix": {
+   "dessin": "liste",
+   "accroche": "Quatre phrases à tenir devant la direction"
+  }
+ },
+ "indices": {
+  "choix-01": "trouver-la-contrainte-qui-lie",
+  "choix-02": "compter-par-tache-reussie",
+  "choix-03": "l-effort-avant-l-architecture",
+  "choix-04": "quand-plusieurs-modeles-valent-le-coup",
+  "choix-05": "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre",
+  "choix-06": "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre",
+  "choix-07": "quand-plusieurs-modeles-valent-le-coup",
+  "choix-08": "justifier-le-choix",
+  "choix-09": "l-effort-avant-l-architecture"
+ },
+ "moqueries": [
+  "Tu as changé de modèle. L'effort était juste là.",
+  "Un échec de plus à reprendre à la main.",
+  "Réponse rendue à effort low. Remonte d'un cran.",
+  "Éliminée. Elle n'a même pas vu la finale.",
+  "Coût par bonne réponse : en hausse.",
+  "Ton p95 vient de prendre un coup.",
+  "Limite dure dépassée. Elle ne se négocie pas."
+ ],
+ "bravos": [
+  "Retenue. Les autres options pleurent.",
+  "Du premier coup, zéro reprise humaine.",
+  "Bon réglage, bonne lumière."
+ ]
+}

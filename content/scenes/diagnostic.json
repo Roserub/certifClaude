@@ -1,0 +1,37 @@
+{
+  "titre": "Remonter à la première étape fausse",
+  "noeuds": {
+    "contrat": { "type": "blocs", "c": "violet", "nom": "Le contrat", "ord": [1, 1], "tel": [1, 1] },
+    "outil": { "g": "cleplate", "c": "violet", "nom": "read_contract", "ord": [2, 1], "tel": [2, 1] },
+    "code": { "g": "code", "nom": "Harness", "ord": [3, 1], "tel": [3, 1] },
+    "recu": { "type": "blocs", "c": "violet", "nom": "Reçu par Claude", "ord": [3, 2], "tel": [3, 2] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [4, 1], "tel": [2, 2] },
+    "rep": { "type": "afficheur", "c": "jaune", "nom": "Préavis annoncé", "ord": [5, 1], "tel": [1, 2] },
+    "taux": { "type": "jauge", "c": "rouge", "nom": "Échecs : 22/30", "ord": [5, 2], "tel": [1, 3] }
+  },
+  "tubes": [["contrat", "outil"], ["outil", "code"], ["code", "recu"], ["recu", "claude", { "ord": "hv" }], ["claude", "rep"]],
+  "etapes": [
+    { "leg": "Le contrat dit 90 jours (en jaune), la réponse dit 30. Rejouée 30 fois, elle est fausse 22 fois. Premier réflexe : <b>accuser Claude</b>.",
+      "flux": [["claude", "rep", "rouge"]], "on": ["contrat", "claude", "rep", "taux"], "mal": ["rep"],
+      "blocs": { "contrat": "vvvj", "recu": "...." }, "txt": { "rep": "30 jours" }, "val": { "taux": 0.73 },
+      "ecran": "[j]// réponse[/]\n\"Préavis : [r]30 jours[/].\"\n\n[j]// fin du contrat, avenant[/]\n\"Le préavis est porté\n à [v]90 jours[/].\"" },
+    { "leg": "Avant de juger la réponse, lis ce que Claude a reçu. L'avenant n'y est pas. <b>Avec ce texte, un expert répondrait aussi 30 jours.</b>",
+      "flux": [["code", "recu", "violet"], ["recu", "claude", "violet"], ["claude", "rep", "rouge"]], "on": ["code", "recu", "claude", "rep", "taux"], "mal": ["recu"],
+      "blocs": { "recu": "v..." },
+      "ecran": "\"type\": [v]\"tool_result\"[/],\n\"content\": \"Conditions\n générales. Préavis de\n [r]30 jours[/]. (...)\"\n\n[j]// aucun avenant dans la\n// requête envoyée[/]" },
+    { "leg": "Remonte la trace. Le harness a transmis tel quel, le contrat est complet : <b>la première étape fausse est l'outil</b>. Il a coupé sans le dire.",
+      "flux": [["recu", "code", "jaune"], ["code", "outil", "jaune"], ["outil", "contrat", "jaune"]], "on": ["recu", "code", "contrat"], "mal": ["outil"],
+      "ecran": "[j]// caractères, étape par étape[/]\nreçu par Claude   [r]20 000[/]\nharness           [r]20 000[/]\nread_contract     [r]20 000[/]\ncontrat           [v]80 000[/]\n\n[r]texte coupé, aucun signal[/]" },
+    { "leg": "Vérifie en changeant une seule pièce. Un <b>modèle plus fort</b> avec le même texte coupé se trompe 21 fois sur 30 : le modèle n'y est pour rien.",
+      "flux": [["recu", "claude", "violet"], ["claude", "rep", "rouge"]], "on": ["recu", "claude", "rep", "taux"], "mal": ["rep"],
+      "val": { "taux": 0.7 }, "nom": { "claude": "Modèle supérieur", "taux": "Échecs : 21/30" },
+      "ecran": "[j]// 30 rejeux par ligne[/]\nrequête d'origine   [r]22 échecs[/]\nmodèle supérieur    [r]21 échecs[/]" },
+    { "leg": "Reprends le modèle d'origine et place <b>le texte complet à la main</b> : zéro échec sur 30. La pièce qui répare désigne la cause.",
+      "flux": [["code", "recu", "turq", "texte complet"], ["recu", "claude", "turq"], ["claude", "rep", "turq"]], "on": ["code", "recu", "claude", "rep"],
+      "blocs": { "recu": "vvvj" }, "txt": { "rep": "90 jours" }, "val": { "taux": 0 }, "nom": { "claude": "Claude", "taux": "Échecs : 0/30" },
+      "ecran": "[j]// 30 rejeux par ligne[/]\nrequête d'origine   [r]22 échecs[/]\nmodèle supérieur    [r]21 échecs[/]\ntexte complet        [v]0 échec[/]" },
+    { "leg": "Répare l'outil, garde le cas dans les tests. La règle : <b>cherche la première étape fausse</b>, et accuse le modèle en dernier.",
+      "flux": [["contrat", "outil", "turq"], ["outil", "code", "turq", "page 1 sur 4"], ["code", "recu", "turq"], ["recu", "claude", "turq"], ["claude", "rep", "turq"]], "on": ["contrat", "outil", "code", "recu", "claude", "rep"],
+      "ecran": "\"content\": \"[v]page 1 sur 4,\n suite disponible[/] (...)\"\n\n[j]// ordre de vérification[/]\n1. harness  2. outil\n3. données  4. modèle" }
+  ]
+}

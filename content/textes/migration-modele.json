@@ -1,0 +1,80 @@
+{
+ "embleme": "camion",
+ "minute": [
+  {
+   "dessin": "sablier",
+   "devant": "Combien de jours de préavis, au minimum ?"
+  },
+  {
+   "dessin": "nuage",
+   "devant": "Le même préavis sur toutes les plateformes ?"
+  },
+  {
+   "dessin": "lampadaire",
+   "devant": "Pire qu'une erreur 400 : quoi ?"
+  },
+  {
+   "dessin": "boussole",
+   "devant": "Le modèle s'en va. Quelles sont tes quatre options ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Quel duo ne change jamais en même temps ?"
+  }
+ ],
+ "portes": {
+  "le-cycle-de-vie-d-un-modele": {
+   "dessin": "sablier",
+   "accroche": "Ton modèle a une date de fin. Tu la connais ?"
+  },
+  "faire-l-inventaire": {
+   "dessin": "code",
+   "accroche": "Quelque part, un script que tout le monde a oublié"
+  },
+  "ce-qui-casse-et-ce-qui-change-sans-bruit": {
+   "dessin": "lampadaire",
+   "accroche": "L'erreur 400, c'est la bonne nouvelle"
+  },
+  "preparer-la-bascule": {
+   "dessin": "camion",
+   "accroche": "Tour 40 : raisonnement perdu, et code 200"
+  },
+  "figer-retoucher-refaire-la-baseline-ou-reporter": {
+   "dessin": "boussole",
+   "accroche": "Rester, retoucher, recompter ou reporter ?"
+  },
+  "quand-le-juge-change-aussi": {
+   "dessin": "claude",
+   "accroche": "88 devient 83, et pourtant le modèle a progressé"
+  },
+  "d-une-plateforme-a-l-autre": {
+   "dessin": "maison",
+   "accroche": "Changer de modèle et d'adresse le même jour ?"
+  }
+ },
+ "indices": {
+  "migr-01": "figer-retoucher-refaire-la-baseline-ou-reporter",
+  "migr-02": "ce-qui-casse-et-ce-qui-change-sans-bruit",
+  "migr-03": "quand-le-juge-change-aussi",
+  "migr-04": "preparer-la-bascule",
+  "migr-05": "preparer-la-bascule",
+  "migr-06": "figer-retoucher-refaire-la-baseline-ou-reporter",
+  "migr-07": "le-cycle-de-vie-d-un-modele",
+  "migr-08": "preparer-la-bascule",
+  "migr-09": "preparer-la-bascule",
+  "migr-10": "le-cycle-de-vie-d-un-modele"
+ },
+ "moqueries": [
+  "Erreur 400 : cette réponse ne passe pas la porte.",
+  "404. La bonne réponse a déménagé.",
+  "Vieux réglage, nouveau modèle : refusé.",
+  "Réponse dépréciée. Remplaçant recommandé : une autre.",
+  "Rollback conseillé, tant qu'il existe encore.",
+  "Régression détectée. Cette fois, le juge n'a pas bougé."
+ ],
+ "bravos": [
+  "Migré, et rien de cassé.",
+  "Baseline refaite, et elle monte.",
+  "Même le script oublié a suivi."
+ ]
+}

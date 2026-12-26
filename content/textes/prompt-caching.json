@@ -1,0 +1,74 @@
+{
+ "embleme": "etagere",
+ "minute": [
+  {
+   "dessin": "livre",
+   "devant": "Un octet change. Qu'est-ce que tu perds ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Dans quel ordre Claude lit-il ?"
+  },
+  {
+   "dessin": "drapeau",
+   "devant": "Combien de marques, au maximum ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Écrire, relire : qui coûte quoi ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "La seule preuve que ça marche ?"
+  }
+ ],
+ "portes": {
+  "le-probleme-que-ca-resout": {
+   "dessin": "pile",
+   "accroche": "8 000 tokens pour dire bonjour"
+  },
+  "la-regle-du-prefixe": {
+   "dessin": "liste",
+   "accroche": "Un seul octet peut tout casser"
+  },
+  "ou-placer-les-breakpoints": {
+   "dessin": "drapeau",
+   "accroche": "Quatre breakpoints, pas un de plus"
+  },
+  "combien-ca-rapporte": {
+   "dessin": "piece",
+   "accroche": "Rentable dès la deuxième lecture ?"
+  },
+  "quand-le-cache-ne-marche-pas": {
+   "dessin": "horloge",
+   "accroche": "Le coupable est presque toujours une horloge"
+  },
+  "emballer-pour-reutiliser": {
+   "dessin": "colis",
+   "accroche": "Un paquet que toute l'équipe réutilise"
+  }
+ },
+ "indices": {
+  "caching-01": "la-regle-du-prefixe",
+  "caching-02": "quand-le-cache-ne-marche-pas",
+  "caching-03": "ou-placer-les-breakpoints",
+  "caching-04": "combien-ca-rapporte",
+  "caching-05": "quand-le-cache-ne-marche-pas",
+  "caching-06": "la-regle-du-prefixe",
+  "caching-07": "quand-le-cache-ne-marche-pas",
+  "caching-08": "quand-le-cache-ne-marche-pas",
+  "caching-09": "emballer-pour-reutiliser",
+  "caching-10": "combien-ca-rapporte"
+ },
+ "moqueries": [
+  "Ta réponse a invalidé tout le préfixe.",
+  "Relecture au prix fort. Pour toi aussi.",
+  "cache_read_input_tokens : 0. Comme tes points.",
+  "Tu as mis l'horloge devant. Encore.",
+  "Un octet de travers, et tout est à relire."
+ ],
+ "bravos": [
+  "Lue depuis le cache, celle-là.",
+  "Préfixe stable, réponse stable."
+ ]
+}

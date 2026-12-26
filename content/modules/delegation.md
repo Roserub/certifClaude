@@ -194,7 +194,7 @@ Si une erreur coûte 5 000 €, passer au palier 3 avec 50 dossiers propres revi
 
 ### Où ça se règle dans les outils Claude
 
-L'autonomie se règle **par action**, pas pour l'agent entier. Avec les Managed Agents, chaque outil reçoit une politique : `always_allow` exécute sans demander, `always_ask` met la session en pause jusqu'à ta réponse, et `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre. Le mode `auto` n'est pas un contrôle humain : un appel jugé sûr part avant que quiconque l'ait vu. Pour une action qu'une personne doit voir, choisis `always_ask`. Claude Code et l'Agent SDK offrent des permission modes et des règles par outil, vus dans [les bases de Claude Code](#/m/claude-code-bases). Le placement précis des validations est traité dans [le module HITL](#/m/hitl).
+L'autonomie se règle **par action**, pas pour l'agent entier. Avec les Managed Agents, chaque outil reçoit une politique : `always_allow` exécute sans demander, `always_ask` met la session en pause jusqu'à ta réponse, et `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre. Le mode `auto` n'est pas un contrôle humain : un appel jugé sûr part avant que quiconque l'ait vu. Pour une action qu'une personne doit voir, choisis `always_ask`. Écris ce choix toi-même : sur l'API Claude, les outils intégrés et les outils custom partent par défaut en `always_allow`, et les outils MCP en `always_ask`. Claude Code et l'Agent SDK offrent des permission modes et des règles par outil, vus dans [les bases de Claude Code](#/m/claude-code-bases). Le placement précis des validations est traité dans [le module HITL](#/m/hitl).
 
 ## Choisir la répartition qui rapporte le plus
 

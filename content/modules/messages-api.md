@@ -173,11 +173,11 @@ Une requête réussie au sens HTTP peut s'être terminée de huit façons, qui n
 | `stop_sequence` | Une de tes séquences d'arrêt est sortie | Lire le champ `stop_sequence` pour savoir laquelle |
 | `max_tokens` | Le plafond de la requête est atteint | Relever le plafond, baisser l'effort ou faire continuer. **Ne pas exécuter** un `tool_use` coupé |
 | `model_context_window_exceeded` | La fenêtre du modèle est pleine | Traiter comme tronqué, puis réduire le contexte. Relever `max_tokens` n'y change rien |
-| `pause_turn` | La boucle d'outils serveur a atteint sa limite d'itérations | Renvoyer la réponse telle quelle en `assistant`, sans ajouter de message `user` |
-| `refusal` | Un classifieur de sûreté a décliné | Lire `stop_details.category`, ne rien exécuter, router vers un modèle de fallback (secours) ou un humain |
-| `schema_enforcement_failed` | La sortie n'a jamais respecté le schéma | Jeter la réponse, réessayer une fois, puis revoir le schéma et le prompt |
+| `pause_turn` | La boucle d'outils serveur a atteint sa limite d'itérations | Renvoyer la réponse telle quelle en `assistant`, avec les mêmes outils et le même `container` s'il y en a un, sans ajouter de message `user` |
+| `refusal` | Un classifieur de sûreté a décliné | Lire `stop_details.category` (parfois `null`), ne rien exécuter, router vers un modèle de fallback (secours) ou un humain |
+| `schema_enforcement_failed` | La sortie n'a jamais respecté le schéma | Jeter la réponse, n'exécuter aucun outil, réessayer une fois, puis revoir le schéma et le prompt |
 
-La liste s'allonge avec le temps. Prévois toujours une branche par défaut qui s'arrête proprement et journalise la valeur inconnue.
+La liste s'allonge avec le temps. Une neuvième valeur existe déjà en bêta : `server_timeout`, une réponse coupée par la limite de temps du serveur. Prévois toujours une branche par défaut qui s'arrête proprement et journalise la valeur inconnue.
 
 ```flow
 title: D'abord le statut HTTP, ensuite stop_reason
@@ -229,6 +229,7 @@ Après des résultats d'outils, Claude peut rendre une réponse sans contenu. La
 |---|---|---|---|
 | 400 | `invalid_request_error` | Ta requête | Corriger. Réessayer à l'identique échouera toujours |
 | 401, 403 | `authentication_error`, `permission_error` | Tes droits | Corriger l'identifiant ou l'accès |
+| 402 | `billing_error` | Ta facturation | Régler le moyen de paiement |
 | 404 | `not_found_error` | ID ou accès | Modèle retiré, mal écrit ou non ouvert à ton organisation |
 | 413 | `request_too_large` | Taille en octets | Réduire images et documents |
 | 429 | `rate_limit_error` | Ton débit | Attendre `retry-after`, puis lisser |
@@ -238,7 +239,7 @@ Après des résultats d'outils, Claude peut rendre une réponse sans contenu. La
 Trois subtilités qui font la différence :
 
 - **Le SDK réessaie déjà.** Par défaut, deux tentatives de plus sur les erreurs réseau, 408, 409, 429 et 5xx, en respectant `retry-after`. Si ton code et ton maillage Istio réessaient aussi, les étages se multiplient. Garde un seul étage de retry, avec un plafond.
-- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, c'est un plafond de dépense mensuel. Attendre quelques secondes n'y changera rien.
+- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, c'est un plafond de dépense mensuel. Attendre quelques secondes n'y changera rien. Une limite de dépense que tu as fixée toi-même renvoie, elle, un 400.
 - **Dépasser la fenêtre dès l'entrée donne un 400** (« prompt is too long »). La dépasser pendant la génération donne un 200 avec `model_context_window_exceeded`.
 
 ```flow
@@ -314,20 +315,25 @@ class Facture(BaseModel):
     montant_ttc: float
     echeance: str | None      # une place prévue pour « absent du document »
 
-r = client.messages.parse(
-    model="claude-sonnet-5-6", max_tokens=4000,
-    messages=[{"role": "user", "content": texte_facture}],
-    output_format=Facture,
-)
-if r.stop_reason == "end_turn":
-    enregistrer(r.parsed_output)
+try:
+    r = client.messages.parse(
+        model="claude-sonnet-5-6", max_tokens=4000,
+        messages=[{"role": "user", "content": texte_facture}],
+        output_format=Facture,
+    )
+except ValidationError:       # pydantic : le JSON a été coupé ou ne suit pas le schéma
+    mettre_de_cote(texte_facture)
+else:
+    if r.stop_reason == "end_turn":
+        enregistrer(r.parsed_output)
 ```
 
 Ce que le schéma ne fait pas :
 
 - Il ne garantit pas que la valeur est **vraie**. Un montant faux au bon format passe.
-- Il n'impose pas tout : bornes numériques et longueurs de chaînes se vérifient dans ton code.
-- Il ne protège pas d'une réponse coupée (`max_tokens`) ou refusée. Vérifie `stop_reason` **avant** de parser.
+- Il n'impose pas tout. Une longueur de chaîne est acceptée mais pas contrôlée. Une borne numérique (`minimum`, `maximum`) dans un schéma brut donne un 400. Vérifie les deux dans ton code.
+- Il ne protège pas d'une réponse coupée (`max_tokens`) ou refusée. Vérifie `stop_reason` **avant** de parser. `messages.parse()` parse pour toi, donc attrape son exception, ou passe par `create()`.
+- Il peut, rarement, ne pas être respecté. Les modèles postérieurs à la génération 5.5 le signalent par `schema_enforcement_failed`. Les autres, dont Haiku 5.5, ne disent rien : valide la sortie dans ton code.
 - Sans place pour `null`, il pousse Claude à inventer un champ manquant.
 
 Le premier appel avec un nouveau schéma paie un temps de compilation. Garde donc des schémas stables, et n'en génère pas un par requête.
@@ -338,15 +344,15 @@ Le premier appel avec un nouveau schéma paie un temps de compilation. Garde don
 
 **Incompatibilité à retenir** : citations et `output_config.format` ensemble donnent un 400, parce que les citations s'intercalent dans le texte. Si tu veux des champs **et** leur source, demande une ligne par champ avec citation, puis parse les lignes dans ton code.
 
-**PDF.** Un PDF passe dans un bloc `document`. Chaque page est aussi convertie en image côté serveur, à une taille que tu ne choisis pas. Une page de scan presque vide coûte donc des tokens : compte avant d'envoyer. Claude peut citer le texte d'un PDF, pas ses images.
+**PDF.** Un PDF passe dans un bloc `document`. Chaque page est aussi convertie en image côté serveur, à une taille que tu ne choisis pas. Une page de scan presque vide coûte donc des tokens : compte avant d'envoyer. Claude peut citer le texte d'un PDF, pas ses images : un scan sans texte extractible ne donne aucune citation.
 
-**Images.** Le coût dépend de la surface, pas du contenu : environ un token par carré de 28 × 28 pixels. Une capture en 1280 × 720 coûte autour de 1 200 tokens, une capture en 1920 × 1080 autour de 2 700. Réduis l'image à la résolution dont la tâche a besoin.
+**Images.** Le coût dépend de la surface, pas du contenu : environ un token par carré de 28 × 28 pixels. Une capture en 1280 × 720 coûte autour de 1 200 tokens, une capture en 1920 × 1080 autour de 2 700. Au-delà de 4 784 tokens, 1 568 sur les modèles antérieurs à la génération 4.7, l'API réduit elle-même l'image. Réduis l'image à la résolution dont la tâche a besoin.
 
 ## Compter avant d'envoyer, ou envoyer plus tard
 
 `POST /v1/messages/count_tokens` prend le même corps de requête et renvoie le nombre de tokens d'entrée **sans lancer le modèle**. Sers-t'en comme d'un admission controller : tu comptes un document fourni par un utilisateur, et tu refuses, découpes ou routes avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras.
 
-La **Message Batches API** traite les mêmes requêtes en différé, dans les 24 heures, à moitié prix et sans boucle d'outils : voir [débit et capacité](#/m/debit-capacite).
+La **Message Batches API** traite les mêmes requêtes en différé, dans les 24 heures, à moitié prix. Les outils serveur y fonctionnent. Un appel à **ton** outil demande une nouvelle requête, donc pas de boucle d'agent : voir [débit et capacité](#/m/debit-capacite).
 
 ::: case Zéro erreur affichée, 6 % de dossiers vides
 **Situation.** Un service extrait des données de contrats avec un schéma de sortie. Le tableau de bord affiche 100 % de HTTP 200. Pourtant, 6 % des dossiers arrivent vides en base. L'équipe a ajouté trois tentatives quand le parsing échoue. Le coût a monté de 15 %, et le taux de dossiers vides n'a presque pas bougé.
@@ -387,7 +393,7 @@ La **Message Batches API** traite les mêmes requêtes en différé, dans les 24
 | `refusal` | HTTP 200 ; `stop_details.category` ; fallback évalué ou humain |
 | 429, 5xx | Réessayer. Le SDK le fait déjà deux fois. Un seul étage de retry |
 | Panne qui dure | Circuit breaker, puis fallback évalué, puis dégradation annoncée |
-| 400, 401, 403, 404, 413 | Corriger, ne pas réessayer |
+| 400 à 404, 413 | Corriger, ne pas réessayer |
 | Erreur en plein stream | Après un 200, non réessayée par le SDK |
 | Schéma de sortie | Forme garantie si `end_turn`, pas la vérité |
 | Citations + schéma JSON | Incompatibles, 400 |

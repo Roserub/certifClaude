@@ -5,8 +5,8 @@ summary: Découper un travail entre plusieurs Claude, garder le contrôle de ce 
 minutes: 45
 objectives: [A1.4, D1.1]
 sources:
-  - title: "Multi-agent systems: when to use them (Claude)"
-    url: https://claude.com/blog/building-multi-agent-systems-when-and-how-to-use-them
+  - title: "Building multi-agent systems: When and how to use them (Claude)"
+    url: https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them
   - title: How we built our multi-agent research system (Anthropic)
     url: https://www.anthropic.com/engineering/multi-agent-research-system
   - title: Patterns and problems in multiagent systems (Anthropic)
@@ -109,7 +109,7 @@ seg "attente" 50 data "50 s"
 seg "temps rendu à l'utilisateur" 210 plain "210 s"
 ```
 
-**Combien de niveaux ?** Un seul, sauf raison solide. Chaque niveau ajoute un résumé de résumé. Les Managed Agents n'autorisent d'ailleurs qu'un niveau de délégation, et refusent la configuration qui en demande deux.
+**Combien de niveaux ?** Un seul, sauf raison solide. Chaque niveau ajoute un résumé de résumé. Les Managed Agents n'autorisent d'ailleurs qu'un niveau de délégation, et refusent la configuration qui en demande deux. Claude Code en accepte trois par défaut : règle `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à `1` pour interdire l'imbrication.
 
 ## Où couper
 
@@ -147,7 +147,7 @@ La **vérification** est une bonne frontière parce qu'elle a peu besoin de cont
 
 ## Le brief d'un sous-agent
 
-Un sous-agent démarre avec une page blanche. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit bien les fichiers `CLAUDE.md` du projet, mais rien de ce qui vient d'être dit. Un bon brief contient six éléments.
+Un sous-agent démarre avec une page blanche. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet, mais rien de ce qui vient d'être dit. Les sous-agents intégrés Explore et Plan démarrent même sans ces fichiers. Un bon brief contient six éléments.
 
 | Élément | Ce qu'il évite |
 |---|---|

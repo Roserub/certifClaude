@@ -1,0 +1,38 @@
+{
+  "titre": "Une requête acceptée ne prouve rien",
+  "noeuds": {
+    "client": {"g": "toi", "nom": "Client", "ord": [1, 1], "tel": [1, 1]},
+    "gw": {"g": "code", "nom": "Ton gateway", "ord": [2, 1], "tel": [2, 1]},
+    "claude": {"g": "claude", "nom": "Claude", "ord": [3, 1], "tel": [3, 1]},
+    "logs": {"type": "blocs", "c": "violet", "nom": "Tes logs", "ord": [2, 2], "tel": [1, 2]},
+    "batch": {"g": "pile", "c": "violet", "nom": "Batch", "ord": [3, 2], "tel": [2, 2]},
+    "duree": {"type": "afficheur", "c": "jaune", "nom": "Chez Anthropic", "ord": [4, 2], "tel": [3, 2]}
+  },
+  "tubes": [["client", "gw"], ["gw", "claude"], ["gw", "logs", {"tel": "v"}], ["gw", "batch"], ["batch", "duree"]],
+  "etapes": [
+    { "leg": "Où la donnée est-elle traitée, et combien de temps est-elle gardée ? Ce sont <b>deux réglages</b> : inference_geo pour le lieu, la ZDR pour la durée.",
+      "flux": [["client", "gw", "orange", "dossier"], ["gw", "claude", "orange"]], "on": ["client", "gw", "claude"],
+      "blocs": {"logs": "........"}, "txt": {"duree": "0 jour"},
+      "ecran": "[j]// requête[/]\n\"inference_geo\": [v]\"us\"[/]\n\n[j]// réponse, usage[/]\n\"inference_geo\": [v]\"us\"[/]\n\n[j]// accord ZDR : rien au repos,[/]\n[j]// sauf loi et sécurité[/]" },
+    { "leg": "Tu passes au traitement par lot, et la requête réussit. Pourtant, <b>Batch garde les résultats 29 jours</b> : cette fonction sort de la ZDR.",
+      "flux": [["client", "gw", "orange", "dossiers"], ["gw", "batch", "orange"], ["batch", "duree", "rouge"]], "on": ["client", "gw", "batch", "duree"], "mal": ["batch"],
+      "txt": {"duree": "29 jours"},
+      "ecran": "POST /v1/messages/batches\n[v]200 OK[/]\n\"processing_status\":\n  \"in_progress\"\n\n[j]// aucun avertissement[/]\n[r]// hors ZDR[/]" },
+    { "leg": "Une fonction qui garde un état sort de la ZDR. Ton gateway n'ouvre donc que <b>les fonctions couvertes</b>, par classe de données.",
+      "flux": [["gw", "batch", "rouge", "stop"], ["gw", "claude", "orange"]], "on": ["client", "gw", "claude"],
+      "txt": {"duree": "0 jour"},
+      "ecran": "[j]# gateway, données clients[/]\nautorise:\n  - /v1/messages\nbloque:\n  - [r]/v1/messages/batches[/]\n  - [r]/v1/files[/]" },
+    { "leg": "Claude n'est qu'un des endroits où la donnée se pose. <b>Tes propres logs</b> gardent le nom et l'IBAN en clair.",
+      "flux": [["client", "gw", "orange"], [["gw", "claude", "orange"], ["gw", "logs", "rouge", "copie"]]], "on": ["client", "gw", "claude", "logs"], "mal": ["logs"],
+      "blocs": {"logs": "xvvxvvxv"},
+      "ecran": "[j]// log de ton application[/]\n\"prompt\": \"Réclamation de\n  [r]Léa Martin[/],\n  IBAN [r]FR76 3000 4000…[/] :\n  débit contesté.\"" },
+    { "leg": "Ton gateway remplace noms et IBAN <b>avant la première copie</b>. Claude et tes logs ne voient que des pseudonymes, la table reste chez toi.",
+      "flux": [["client", "gw", "orange"], [["gw", "claude", "turq"], ["gw", "logs", "turq"]]], "on": ["client", "gw", "claude", "logs"],
+      "blocs": {"logs": "tvvtvvtv"},
+      "ecran": "[j]// même texte pour Claude[/]\n[j]// et pour tes logs[/]\n\"prompt\": \"Réclamation de\n  [v][PERSONNE_1][/],\n  IBAN [v][IBAN_1][/] :\n  débit contesté.\"" },
+    { "leg": "La règle : une obligation, un contrôle, <b>une preuve</b>. Le journal d'audit garde longtemps qui, quand, où et quelle règle. Le contenu, presque pas.",
+      "flux": [["claude", "gw", "turq", "usage"], ["gw", "logs", "jaune"]], "on": ["gw", "logs", "claude"],
+      "blocs": {"logs": "jjjj...."}, "nom": {"logs": "Journal d'audit"},
+      "ecran": "\"request_id\": \"req_01…\",\n\"date\": \"2026-12-25\",\n\"inference_geo\": [v]\"us\"[/],\n\"regle\": [v]\"sans-batch\"[/],\n\"approbateur\": \"m.diallo\"\n\n[j]// exemple de durées[/]\nmétadonnées  [v]36 mois[/]\ncontenu       [v]1 mois[/]" }
+  ]
+}

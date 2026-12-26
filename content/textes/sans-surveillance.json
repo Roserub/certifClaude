@@ -1,0 +1,86 @@
+{
+ "embleme": "horloge",
+ "minute": [
+  {
+   "dessin": "cle",
+   "devant": "Personne pour cliquer. Que régler avant le départ ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Qui enquête, et qui agit ?"
+  },
+  {
+   "dessin": "enveloppe",
+   "devant": "Et si l'événement arrive deux fois, ou jamais ?"
+  },
+  {
+   "dessin": "ok",
+   "devant": "« Exécution terminée ». Le travail est fait ?"
+  },
+  {
+   "dessin": "feuille",
+   "devant": "L'événement est signé. Peut-on croire son texte ?"
+  },
+  {
+   "dessin": "telephone",
+   "devant": "Quand a-t-on le droit de réveiller quelqu'un ?"
+  }
+ ],
+ "portes": {
+  "ce-qui-change-quand-personne-ne-regarde": {
+   "dessin": "oeil",
+   "accroche": "Le garde-fou, c'était ton clic"
+  },
+  "choisir-le-mecanisme": {
+   "dessin": "horloge",
+   "accroche": "Le cron de 2 h 30 qui a sauté une nuit"
+  },
+  "un-declencheur-livre-deux-fois": {
+   "dessin": "alarme",
+   "accroche": "Une panne, deux alarmes, combien d'agents ?"
+  },
+  "droits-et-sandbox": {
+   "dessin": "cadenas",
+   "accroche": "Ce qu'il n'a pas, on ne peut pas le lui voler"
+  },
+  "objectif-arret-reprise": {
+   "dessin": "jauge",
+   "accroche": "« Success » peut cacher une erreur"
+  },
+  "prevenir-sans-faire-de-bruit": {
+   "dessin": "alarme",
+   "accroche": "L'alerte la plus grave est parfois un silence"
+  },
+  "le-cas-complet-la-ci-casse-a-3-h-du-matin": {
+   "dessin": "usine",
+   "accroche": "03 h 02, tout est rouge, et on laisse dormir"
+  }
+ },
+ "indices": {
+  "unattended-01": "un-declencheur-livre-deux-fois",
+  "unattended-02": "droits-et-sandbox",
+  "unattended-03": "droits-et-sandbox",
+  "unattended-04": "choisir-le-mecanisme",
+  "unattended-05": "prevenir-sans-faire-de-bruit",
+  "unattended-06": "droits-et-sandbox",
+  "unattended-07": "un-declencheur-livre-deux-fois",
+  "unattended-08": "objectif-arret-reprise",
+  "unattended-09": "le-cas-complet-la-ci-casse-a-3-h-du-matin",
+  "unattended-10": "objectif-arret-reprise",
+  "unattended-11": "objectif-arret-reprise",
+  "unattended-12": "un-declencheur-livre-deux-fois"
+ },
+ "moqueries": [
+  "L'astreinte s'est réveillée pour ça.",
+  "subtype : success. is_error : true. Ta réponse, en somme.",
+  "Réponse livrée au moins une fois. Une fois de trop.",
+  "Le disjoncteur a sauté avant la fin de ta phrase.",
+  "Échec journalisé à 03:02. Personne ne dort plus.",
+  "À relancer. Mais pas en boucle, le plafond veille."
+ ],
+ "bravos": [
+  "Réglé dans la nuit, personne réveillé.",
+  "Effet réel vérifié. Le repère avance.",
+  "Une alarme, une réponse, zéro doublon."
+ ]
+}

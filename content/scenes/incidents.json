@@ -1,0 +1,42 @@
+{
+  "titre": "Arrêter le dommage avant de comprendre",
+  "noeuds": {
+    "version": { "type": "blocs", "c": "orange", "nom": "Version 42", "ord": [1, 1], "tel": [1, 1] },
+    "claude": { "g": "claude", "nom": "Agent", "ord": [2, 1], "tel": [2, 1] },
+    "bons": { "type": "afficheur", "c": "jaune", "nom": "Taux de bons", "ord": [3, 1], "tel": [3, 1] },
+    "stop": { "g": "drapeau", "c": "jaune", "nom": "Kill switch", "ord": [1, 2], "tel": [1, 2] },
+    "code": { "g": "code", "nom": "Harness", "ord": [2, 2], "tel": [2, 2] },
+    "outil": { "g": "etiquette", "c": "violet", "nom": "issue_voucher", "ord": [3, 2], "tel": [3, 2] }
+  },
+  "tubes": [["version", "claude"], ["claude", "code"], ["stop", "code"], ["code", "outil"], ["outil", "bons"]],
+  "etapes": [
+    { "leg": "La version 42 part à 100 %. L'agent émet alors un bon d'achat dans 9 % des conversations, au lieu de 2 %. <b>Aucune erreur technique.</b>",
+      "flux": [["version", "claude", "orange"], ["claude", "code", "rose", "tool_use"], ["code", "outil", "rouge"], ["outil", "bons", "rouge"]], "on": ["version", "claude", "code", "bons"], "mal": ["outil", "bons"],
+      "blocs": { "version": "ooooo" }, "txt": { "bons": "9 %" },
+      "ecran": "14 h 00  version 42 à 100 %\n14 h 21  alerte bons : [r]9 %[/]\n\nerreurs HTTP   [v]0[/]\nlatence        [v]normale[/]" },
+    { "leg": "Chercher la cause d'abord ? Pendant ce temps, les bons partent par courriel : 312 en 31 minutes. <b>Un bon envoyé ne se reprend pas.</b>",
+      "flux": [["claude", "code", "rose"], [["claude", "code", "rose"], ["code", "outil", "rouge"]], [["claude", "code", "rose"], ["code", "outil", "rouge"], ["outil", "bons", "rouge"]], [["code", "outil", "rouge"], ["outil", "bons", "rouge"]], ["outil", "bons", "rouge"]], "on": ["version", "claude", "code", "bons"], "mal": ["outil", "bons"],
+      "txt": { "bons": "312" }, "nom": { "bons": "Bons émis" },
+      "ecran": "bons émis      [r]312[/]\nbons attendus   [v]68[/]\ncoût en trop   [r]env. 14 600 €[/]\n\n[j]// cause : toujours inconnue[/]" },
+    { "leg": "Le premier geste arrête le dommage. Le <b>kill switch</b> coupe l'outil dans le harness, sans déploiement et sans connaître la cause.",
+      "flux": [["stop", "code", "jaune", "outil coupé"], ["claude", "code", "rose", "tool_use"], ["code", "outil", "rouge", "stop"], ["code", "claude", "turq", "tool_result"]], "on": ["stop", "code", "claude", "version"],
+      "txt": { "bons": "0" }, "nom": { "bons": "Depuis 14 h 31" },
+      "ecran": "agent.tools.issue_voucher\n  = [v]off[/]\n\n[j]// résultat rendu à Claude[/]\n\"Indisponible, transmets\n à un conseiller.\"" },
+    { "leg": "Ensuite, le rollback. Remettre <b>le prompt seul</b> peut créer une panne neuve : il parle d'un outil que la version 42 n'a plus.",
+      "flux": [["version", "claude", "rouge"]], "on": ["stop", "version"], "mal": ["claude"],
+      "blocs": { "version": "voooo" }, "nom": { "version": "Prompt 41 seul" },
+      "ecran": "prompt     [v]version 41[/]\nmodèle     version 42\noutils     [r]version 42[/]\nréglages   version 42\nindex      version 42\n\n[r]prompt et outils en désaccord[/]" },
+    { "leg": "Reviens à <b>la version entière</b> : prompt, modèle, outils, réglages, index. Après 30 rejeux sains, l'outil rouvre sur 5 % du trafic.",
+      "flux": [["version", "claude", "violet"], ["stop", "code", "jaune", "rouvre à 5 %"], ["claude", "code", "rose"], ["code", "outil", "turq"], ["outil", "bons", "turq"]], "on": ["version", "claude", "stop", "code", "outil", "bons"],
+      "blocs": { "version": "vvvvv" }, "txt": { "bons": "2 %" }, "nom": { "version": "Version 41", "bons": "Taux de bons" },
+      "ecran": "14 h 38  rollback complet\n15 h 10  30 rejeux [v]sains[/]\n15 h 20  outil à [v]5 %[/] du trafic\n         plafond : 50 €\n16 h 00  outil à [v]100 %[/]" },
+    { "leg": "Le calme revenu, cherche la cause. Au rejeu, <b>une seule phrase ajoutée au prompt</b> fait passer le taux de 2 à 9 %.",
+      "flux": [["version", "claude", "rouge", "une phrase"]], "on": ["version", "claude"], "mal": ["version"],
+      "blocs": { "version": "xvvvv" }, "txt": { "bons": "9 %" }, "nom": { "version": "41 + la phrase", "bons": "Taux au rejeu" },
+      "ecran": "[j]// une pièce changée à la fois[/]\nversion 41             [v]2 %[/]\n+ description d'outil  [v]2 %[/]\n+ phrase du prompt     [r]9 %[/]\n\n[r]« plus généreux avec les\n  clients mécontents »[/]" },
+    { "leg": "La règle : <b>arrête, rétablis, puis comprends</b>. L'incident se ferme avec un test qui échoue sur la version fautive et une alerte sur les bons.",
+      "flux": [["version", "claude", "turq"], ["claude", "code", "rose"], ["code", "outil", "turq"], ["outil", "bons", "turq"]], "on": ["version", "claude", "code", "outil", "bons"],
+      "blocs": { "version": "tvvvv" }, "txt": { "bons": "2 %" }, "nom": { "version": "Version réparée", "bons": "Taux de bons" },
+      "ecran": "[j]// cas de régression[/]\nversion 42         [r]échoue[/]\nversion réparée    [v]passe[/]\n\n[j]// alerte[/]\nbons > [v]3 fois[/] la moyenne\nsur 15 minutes" }
+  ]
+}

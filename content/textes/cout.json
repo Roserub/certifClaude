@@ -1,0 +1,77 @@
+{
+ "embleme": "camion",
+ "minute": [
+  {
+   "dessin": "camion",
+   "devant": "Moitié prix au token, un échec sur deux : bonne affaire ?"
+  },
+  {
+   "dessin": "compteur",
+   "devant": "Que compte-t-on, et où se cache le thinking ?"
+  },
+  {
+   "dessin": "graphe",
+   "devant": "Que regarder avant de choisir un levier ?"
+  },
+  {
+   "dessin": "colis",
+   "devant": "Gratuit ou compromis : lequel passe devant ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "Ton tableau de bord affiche le budget. Qui arrête l'appel ?"
+  }
+ ],
+ "portes": {
+  "le-cout-par-tache-reussie": {
+   "dessin": "balance",
+   "accroche": "Le moins cher des deux coûte presque six fois plus"
+  },
+  "la-formule-complete": {
+   "dessin": "compteur",
+   "accroche": "Un cache cassé, et aucune erreur ne s'affiche"
+  },
+  "trouver-ou-se-concentre-la-depense": {
+   "dessin": "loupe",
+   "accroche": "5 % des tâches, la moitié de la facture ?"
+  },
+  "les-leviers-dans-l-ordre": {
+   "dessin": "liste",
+   "accroche": "Trois leviers gratuits avant de toucher au modèle"
+  },
+  "routage-et-cascades": {
+   "dessin": "echelle",
+   "accroche": "La cascade qui coûte plus que le grand modèle"
+  },
+  "budgets-par-tenant": {
+   "dessin": "alarme",
+   "accroche": "L'alerte est partie samedi, à 2 heures"
+  }
+ },
+ "indices": {
+  "cout-01": "le-cout-par-tache-reussie",
+  "cout-02": "trouver-ou-se-concentre-la-depense",
+  "cout-03": "routage-et-cascades",
+  "cout-04": "budgets-par-tenant",
+  "cout-05": "les-leviers-dans-l-ordre",
+  "cout-06": "les-leviers-dans-l-ordre",
+  "cout-07": "budgets-par-tenant",
+  "cout-08": "la-formule-complete",
+  "cout-09": "routage-et-cascades",
+  "cout-10": "trouver-ou-se-concentre-la-depense",
+  "cout-11": "routage-et-cascades"
+ },
+ "moqueries": [
+  "Le compteur a tourné pendant ta réponse.",
+  "Appel facturé, tâche ratée.",
+  "Pas cher, ce clic. Pas réussi non plus.",
+  "Ton coût par bonne réponse vient de monter.",
+  "Escalade vers le grand modèle conseillée.",
+  "Cette réponse, même à moitié prix, on la rend."
+ ],
+ "bravos": [
+  "Réussi du premier coup. Garde la monnaie.",
+  "Coût par bonne réponse : en baisse.",
+  "Même le compteur approuve."
+ ]
+}

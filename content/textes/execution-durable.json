@@ -1,0 +1,78 @@
+{
+ "embleme": "drapeau",
+ "minute": [
+  {
+   "dessin": "drapeau",
+   "devant": "Il tombe, puis reprend au lieu de recommencer. Pourquoi ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "L'état d'un agent tient en quatre morceaux. Lesquels ?"
+  },
+  {
+   "dessin": "enveloppe",
+   "devant": "Qu'est-ce qu'aucune sauvegarde ne peut annuler ?"
+  },
+  {
+   "dessin": "carte",
+   "devant": "Nouvelle configuration : que font les conversations en cours ?"
+  },
+  {
+   "dessin": "ampoule",
+   "devant": "Changer de modèle en route : que risque-t-on de perdre ?"
+  }
+ ],
+ "portes": {
+  "un-agent-est-un-pod-pas-un-deployment": {
+   "dessin": "serveur",
+   "accroche": "Mort au 23e dépôt sur 60. Et maintenant ?"
+  },
+  "trois-moyens-de-sauver-l-etat": {
+   "dessin": "liste",
+   "accroche": "Une photo, un journal, ou un moteur"
+  },
+  "la-fenetre-dangereuse-entre-l-effet-et-la-note": {
+   "dessin": "cle",
+   "accroche": "Fait, mais pas noté : l'instant qui coûte double"
+  },
+  "reprendre-avec-l-agent-sdk-et-managed-agents": {
+   "dessin": "sablier",
+   "accroche": "Attendre une signature deux jours, sans rester debout"
+  },
+  "survivre-a-un-changement-de-version": {
+   "dessin": "carte",
+   "accroche": "200 conversations tournent. Tu changes le prompt"
+  },
+  "memoire-etat-conversation-ne-pas-les-melanger": {
+   "dessin": "dossier",
+   "accroche": "Trois tiroirs, et une fuite si tu les confonds"
+  }
+ },
+ "indices": {
+  "exd-01": "la-fenetre-dangereuse-entre-l-effet-et-la-note",
+  "exd-02": "survivre-a-un-changement-de-version",
+  "exd-03": "survivre-a-un-changement-de-version",
+  "exd-04": "reprendre-avec-l-agent-sdk-et-managed-agents",
+  "exd-05": "trois-moyens-de-sauver-l-etat",
+  "exd-06": "reprendre-avec-l-agent-sdk-et-managed-agents",
+  "exd-07": "memoire-etat-conversation-ne-pas-les-melanger",
+  "exd-08": "la-fenetre-dangereuse-entre-l-effet-et-la-note",
+  "exd-09": "survivre-a-un-changement-de-version",
+  "exd-10": "reprendre-avec-l-agent-sdk-et-managed-agents",
+  "exd-11": "un-agent-est-un-pod-pas-un-deployment",
+  "exd-12": "memoire-etat-conversation-ne-pas-les-melanger"
+ },
+ "moqueries": [
+  "Crash. Le dernier checkpoint est loin derrière.",
+  "Cette réponse ne survivrait pas à un redémarrage.",
+  "Rien noté, rien sauvé. Tout est à repayer.",
+  "Le pod a relu ta réponse. Il s'est arrêté tout seul.",
+  "SIGTERM. Tu avais pourtant quelques secondes.",
+  "Le journal indique : une demande, aucun résultat."
+ ],
+ "bravos": [
+  "Noté dans le journal, avec sa clé.",
+  "Même après un crash, celle-là reste juste.",
+  "Repris au dernier checkpoint, sans doublon."
+ ]
+}

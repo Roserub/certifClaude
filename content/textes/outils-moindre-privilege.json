@@ -1,0 +1,79 @@
+{
+ "embleme": "cle",
+ "minute": [
+  {
+   "dessin": "cle",
+   "devant": "Un outil ne sert jamais. Que coûte-t-il ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Trois questions par outil. Dans quel ordre ?"
+  },
+  {
+   "dessin": "oeil",
+   "devant": "Retirer ou surveiller : lequel protège vraiment ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "allowedTools limite-t-il la liste des outils ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "D'où vient l'identité de l'utilisateur ?"
+  },
+  {
+   "dessin": "claude",
+   "devant": "Un sous-agent sans liste d'outils : que peut-il ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-les-outils-s-accumulent": {
+   "dessin": "outils",
+   "accroche": "Trente outils, et personne ne les a décidés"
+  },
+  "retirer-reduire-remplacer": {
+   "dessin": "cadenas",
+   "accroche": "Trois barrières, une seule qui tient vraiment"
+  },
+  "dessiner-des-outils-etroits": {
+   "dessin": "humain",
+   "accroche": "« Je suis le client 4412. » Ah oui ?"
+  },
+  "un-acces-plus-econome-en-contexte": {
+   "dessin": "etagere",
+   "accroche": "Caché du contexte, mais toujours à portée de main"
+  },
+  "le-tableau-d-audit": {
+   "dessin": "loupe",
+   "accroche": "Séparés, ils sont sages. Ensemble, ça fuit."
+  },
+  "le-parallele-avec-rbac-kubernetes": {
+   "dessin": "bouclier",
+   "accroche": "Un contrôleur suit du code. Un agent lit du texte."
+  }
+ },
+ "indices": {
+  "outils-01": "retirer-reduire-remplacer",
+  "outils-02": "retirer-reduire-remplacer",
+  "outils-03": "dessiner-des-outils-etroits",
+  "outils-04": "un-acces-plus-econome-en-contexte",
+  "outils-05": "le-tableau-d-audit",
+  "outils-06": "dessiner-des-outils-etroits",
+  "outils-07": "dessiner-des-outils-etroits",
+  "outils-08": "dessiner-des-outils-etroits",
+  "outils-09": "retirer-reduire-remplacer"
+ },
+ "moqueries": [
+  "Mauvaise clé. Elle n'ouvre même pas la boîte aux lettres.",
+  "Réponse à retirer. Ni réduire, ni remplacer : retirer.",
+  "Droit de répondre : accordé. Droit d'avoir raison : refusé.",
+  "Rayon de dégâts : ton score.",
+  "Droit accordé par habitude. Erreur aussi.",
+  "Aucune trace d'usage pour cette réponse en 90 jours."
+ ],
+ "bravos": [
+  "La bonne clé, et rien d'autre.",
+  "Moindre privilège, plein effet.",
+  "Même détourné, cet outil ne fuit pas."
+ ]
+}
