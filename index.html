@@ -23876,7 +23876,7 @@ Session : lien. Dépense : 1,10 $.
 <h3 id="auto-evaluation--termes">Termes</h3>
 <p><em>Un seul mot par notion, expliqué, dans une langue simple ?</em> 10 contrôles ratés sur 120.</p>
 <h3 id="auto-evaluation--usage">Usage</h3>
-<p><em>Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?</em> Toutes les pages s'ouvrent sans erreur ni débordement, aucun schéma n'est coupé, le contrôle automatique d'accessibilité ne relève rien sur les 11 pages testées, et 20 tâches réussissent sur un téléphone Android simulé, dont l'installation et l'ouverture hors ligne. Ces contrôles sont automatiques et ne jugent ni le confort ni le son : la musique des QCM était en panne sans qu'ils le voient, elle a été réparée depuis.</p>
+<p><em>Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?</em> Toutes les pages s'ouvrent sans erreur ni débordement, aucun schéma n'est coupé, le contrôle automatique d'accessibilité ne relève rien sur les 11 pages testées, et 20 tâches réussissent sur un téléphone Android simulé, dont l'installation et l'ouverture hors ligne. Ces contrôles sont automatiques et ne jugent ni le confort ni le son : un défaut de son peut leur échapper.</p>
 <aside class="box trap"><p class="box-t"><span>Piège</span> Cette note ne prouve pas que tu réussiras</p>
 <p>Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge reste ton résultat aux examens blancs, puis à l'examen.</p>
 </aside>
@@ -25381,7 +25381,7 @@ let prev = null;
 function render() {
   const r = route(); if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
   cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => flash(D.mods[r[1]] ? r[1] : null), fiches: sheets, glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
-  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent; document.title = r[0] ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
+  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
 render();
