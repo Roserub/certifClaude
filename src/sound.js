@@ -37,7 +37,8 @@ function mixer(ctx, dest = ctx.destination) {
   const live = new Set(), tour = {};
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; };
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.knee.value = 14; comp.attack.value = 0.008; comp.release.value = 0.25;
-  const out = gain(0.92, dest), sum = gain(1, comp); comp.connect(out);
+  /* Le volume général : on révise avec, il doit rester en retrait. C'est ici qu'on monte ou baisse tout d'un coup. */
+  const out = gain(0.41, dest), sum = gain(1, comp); comp.connect(out);
   /* Une grande salle de pierre : 2,8 s de résonance, sourde dans l'aigu. */
   /* Sa réponse doit avoir la fréquence de la carte son (souvent 48 kHz sous Windows), sinon le navigateur refuse et tout le site reste muet. */
   const hz = ctx.sampleRate, conv = ctx.createConvolver(), n = Math.floor(hz * 2.8), ir = ctx.createBuffer(2, n, hz);
@@ -46,8 +47,9 @@ function mixer(ctx, dest = ctx.destination) {
   const bus = { sfx: gain(0.85, sum), mus: gain(0, sum), piste: gain(0, sum) }, send = ctx.createBiquadFilter(); send.type = 'highpass'; send.frequency.value = 190; send.Q.value = 0.5; send.connect(conv); bus.mus.connect(gain(0.34, send)); /* les graves restent secs, sinon tout se noie */
   const pick = (inst, m) => { const l = banque[inst]; if (!l) return null; if (l[0].m == null || m == null) return l[0]; let b = 99; for (const x of l) b = Math.min(b, Math.abs(x.m - m)); const c = l.filter((x) => Math.abs(x.m - m) === b); tour[inst] = (tour[inst] || 0) + 1; return c[tour[inst] % c.length]; };
   /* v : force. d : durée tenue. a, r : attaque et relâche. sw : crescendo. lp : assourdi. off : entrée dans l'enregistrement. bend : [[temps, demi-tons]]. */
+  let dose = 1; const doser = (k) => { dose = k; };
   const play = (inst, m, t, v = 0.5, { d = 9, a = 0.004, r = 0.3, sw = 0, lp = 0, off = 0, bend, pan = 0, wet = 0.35, to = 'sfx', cents = 0 } = {}) => {
-    const x = pick(inst, m); if (!x) return null;
+    const x = pick(inst, m); if (!x) return null; v *= dose;
     const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(), semi = (x.m == null || m == null ? 0 : m - x.m) + (cents - x.c) / 100, rate = 2 ** (semi / 12);
     s.buffer = x.b; s.playbackRate.setValueAtTime(rate, t); if (bend) for (const [bt, st] of bend) s.playbackRate.linearRampToValueAtTime(rate * 2 ** (st / 12), t + bt);
     const len = Math.max(0.05, (x.b.duration - x.on - off) / rate - 0.02), hold = Math.min(d, len), q = g.gain;
@@ -74,7 +76,7 @@ function mixer(ctx, dest = ctx.destination) {
     const b = (cache[name] ??= (() => { const L = { feutre: 0.09, papier: 0.16 }[name], x = ctx.createBuffer(1, SR * L, SR), d = x.getChannelData(0), r = rng(7); let y = 0, z = 0; for (let i = 0; i < d.length; i++) { const u = i / SR, w = 2 * r() - 1; if (name === 'feutre') { y += 0.05 * (w - y); d[i] = (y * 2.4 + 0.5 * Math.sin(TAU * 92 * u)) * Math.exp(-u * 70) * Math.min(1, u * 900); } else { y += 0.4 * (w - y); z += 0.08 * (y - z); d[i] = (y - z) * (Math.sin(Math.PI * Math.min(1, u / 0.07)) ** 2 * 0.8 + (u > 0.075 ? Math.exp(-(u - 0.075) * 60) : 0)) * (1 - u / L); } } return x; })());
     const s = ctx.createBufferSource(), g = gain(v, bus.sfx), p = ctx.createStereoPanner(); s.buffer = b; p.pan.value = pan; s.connect(p).connect(g); if (wet) g.connect(gain(wet, send)); s.start(t);
   };
-  return { ctx, play, boucle, piano, arco, bruit, bus, live, out };
+  return { ctx, play, doser, boucle, piano, arco, bruit, bus, live, out };
 }
 
 /* ---------- Bruitages de l'interface ---------- */
@@ -107,7 +109,7 @@ function effects(mx) {
   const joke = (t) => { if (!deck.length) { deck = Object.keys(jokes).sort(() => r() - 0.5); if (deck[0] === last) deck.push(deck.shift()); } last = deck.shift(); return jokes[last](t); };
   /* Un accord d'orchestre : piano roulé, cordes qui gonflent, cuivres si demandé. */
   const tutti = (t, c, v, d, { cor = 0, tb = 0, gap = 0.045 } = {}) => { roll(t, [c[0], ...c.slice(1)], v, gap, { d, r: 0.8 }); arco('celli', c[0] + 12, t, 0.42 * v, d, { a: 0.12 }); arco('celli', c[1], t, 0.3 * v, d, { a: 0.15, pan: 0.2 }); arco('violons', c[3], t + 0.06, 0.3 * v, d, { a: 0.2, pan: -0.35 }); arco('violons', c[4], t + 0.1, 0.36 * v, d, { a: 0.2, pan: -0.2 }); if (cor) { arco('cors', c[1], t + 0.04, cor * v, d, { a: 0.1, pan: 0.3 }); arco('cors', c[2], t + 0.04, cor * v, d, { a: 0.1, pan: 0.15 }); } if (tb) { play('timbales', c[0] + 7 > 46 ? c[0] : c[0] + 12, t, tb); play('tambour', null, t, tb * 0.7); } };
-  return {
+  const fx = {
     jokes,
     tap: (t) => { bruit('feutre', t, 0.34 * wob()); piano(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
     nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; piano(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); piano(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
@@ -133,7 +135,11 @@ function effects(mx) {
       else { jokes.marche(t); jokes.basson(t + 2.5); }
     },
   };
+  /* L'orchestre des réactions écrasait tout le reste : on le joue en retrait. */
+  for (const n of ['answer-right', 'answer-wrong', 'quiz-end']) { const jouer = fx[n]; fx[n] = (...a) => { mx.doser(0.55); try { return jouer(...a); } finally { mx.doser(1); } }; }
+  return fx;
 }
+
 
 /* ---------- Musique des QCM ---------- */
 /* La boucle : l est sa durée, huit mesures à 4/4 ; un accord toutes les deux mesures, dont voici les basses.
