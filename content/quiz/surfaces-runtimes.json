@@ -25,7 +25,7 @@
       "a": "La résidence dit où les données sont traitées ou stockées. La rétention dit combien de temps elles sont conservées. ZDR ne porte que sur la seconde."
     },
     {
-      "q": "Managed Agents est-il compatible avec le zero data retention ?",
+      "q": "Managed Agents est-il compatible avec la zero data retention ?",
       "a": "Le service hébergé, non : ses sessions gardent un historique. Le serveur auto-hébergé, oui dans son principe, car tu gardes toi-même les transcriptions."
     },
     {

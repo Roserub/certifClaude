@@ -206,17 +206,17 @@ Et « zéro hallucination sur 300 cas testés » ne prouve pas zéro. La **règl
 title: Avec 100 cas, promettre 95 % est un pari. Avec 1 000 cas, il y a de la marge
 caption: Chaque barre va de 90 à 100 % de bonnes réponses. La zone colorée est l'intervalle de confiance à 95 %, en rouge sous le SLA.
 row "97 bonnes réponses sur 100"
-seg "" 13.7 plain
-seg "dès 91,5 %" 36.1 danger
+seg "" 15 plain
+seg "dès 91,5 %" 35 danger
 mark "SLA à 95 %"
-seg "jusqu'à 99 %" 41.9 ok
-seg "" 8 plain
+seg "jusqu'à 99 %" 40 ok
+seg "" 10 plain
 row "970 bonnes réponses sur 1 000"
-seg "" 53.9 plain
+seg "" 50 plain
 mark "SLA à 95 %"
-seg "" 3.5 plain
-seg "95,7 à 97,9 %" 22.2 ok
-seg "" 20.4 plain
+seg "" 7 plain
+seg "95,7 à 97,9 %" 22 ok
+seg "" 21 plain
 ```
 
 ## Les questions de discovery

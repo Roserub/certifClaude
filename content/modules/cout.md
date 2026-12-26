@@ -292,7 +292,7 @@ br "Temps réel" "Une seule requête, avec le début du prompt en cache" claude
 | Lecture de cache | Possible, mais sans garantie, car les requêtes partent ensemble | Fiable quand les requêtes se suivent |
 
 - **Le délai n'est pas une promesse.** Au bout de 24 heures, une requête non traitée **expire**. Un rapport dû à 7 heures peut partir en batch la veille à 18 heures, à condition de relancer en temps réel, à 5 heures, les requêtes non finies.
-- **Ce qu'il exclut.** Il ne se combine ni avec le fast mode, ni avec les sessions Managed Agents. Il n'est pas compatible avec le zero data retention, car ses résultats sont conservés 29 jours.
+- **Ce qu'il exclut.** Il ne se combine ni avec le fast mode, ni avec les sessions Managed Agents. Il n'est pas compatible avec la zero data retention, car ses résultats sont conservés 29 jours.
 - **Où il existe.** Il existe sur l'API Claude et sur les offres AWS et Google Cloud gérées par Anthropic, pas sur Microsoft Foundry. Bedrock et Vertex AI ont leur propre offre batch.
 
 Le batch sert aussi à gagner du débit : voir [le débit et la capacité](#/m/debit-capacite).

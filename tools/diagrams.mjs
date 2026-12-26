@@ -39,7 +39,11 @@ function wrap(text, max, size, weight) {
 
 export const ROLES = ['claude', 'code', 'human', 'data', 'danger', 'ok', 'ext', 'plain'];
 const Q = '"((?:[^"\\\\]|\\\\.)*)"';
-const unq = (s) => (s ?? '').replace(/\\"/g, '"');
+// Espaces insécables : milliers, ponctuation double, guillemets, unités.
+const nb = (t) => t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/ (?=[?!:;»%])|(?<=«) /g, '\u00a0').replace(/(\d) (?=(?:€|\$|ms|s|min|h|j|jours?|ans?|Ko|Mo|Go|tokens?)(?![\wÀ-ÿ]))/g, '$1\u00a0');
+const unq = (s) => nb((s ?? '').replace(/\\"/g, '"'));
+// En HTML, le navigateur coupe après un tiret : un nom de paramètre ou de modèle reste entier s'il est court.
+const html = (t) => esc(t).replace(/(?<![\w&-])(?:--)?[\w.]+(?:-[\w.]+)+/g, (m) => (/^--|\d|_/.test(m) && m.length < 20 ? `<span class="ent">${m}</span>` : m));
 class DiagramError extends Error {}
 const fail = (m, l) => { throw new DiagramError(l ? `${m} — ligne : ${l}` : m); };
 
@@ -49,7 +53,7 @@ function common(src) {
     const l = raw.trim();
     if (!l || l.startsWith('#') || l.startsWith('%%')) continue;
     const m = l.match(/^(title|dir|caption):\s*(.*)$/);
-    if (m) meta[m[1]] = m[2].replace(/^"|"$/g, ''); else lines.push(l);
+    if (m) meta[m[1]] = nb(m[2].replace(/^"|"$/g, '')); else lines.push(l);
   }
   if (!meta.title) fail('Un schéma doit avoir une ligne "title:"');
   return { meta, lines };
@@ -57,7 +61,7 @@ function common(src) {
 const role = (r, l) => { if (r && !ROLES.includes(r)) fail(`rôle inconnu "${r}" (rôles : ${ROLES.join(', ')})`, l); return r || 'plain'; };
 
 function figure(meta, inner, kind) {
-  return `<figure class="dg dg-${kind}"><div class="dg-scroll" role="group" aria-label="${esc(meta.title)}">${inner}</div><figcaption><b>${esc(meta.title)}</b>${meta.caption ? ` ${esc(meta.caption)}` : ''}</figcaption></figure>`;
+  return `<figure class="dg dg-${kind}"><div class="dg-scroll" role="group" aria-label="${esc(meta.title)}">${inner}</div><figcaption><b>${esc(meta.title)}</b>${meta.caption ? ` <span>${esc(meta.caption)}</span>` : ''}</figcaption></figure>`;
 }
 
 const FS = 14, LH = 18, LFS = 12.5, LLH = 16;
@@ -176,7 +180,7 @@ async function trace({ title, nodes, edges: E0, top }, o) {
   }
   const gp = serre ? 9 : 16;
   const toElk = (n) => n.group
-    ? { id: n.id, children: n.children.map(toElk), layoutOptions: { 'elk.padding': `[top=34,left=${gp},bottom=${gp},right=${gp}]`, 'elk.nodeSize.constraints': 'MINIMUM_SIZE', 'elk.nodeSize.minimum': `(${Math.ceil(textWidth(n.label, 13, 600) + 2 * gp)},40)` } }
+    ? { id: n.id, children: n.children.map(toElk), layoutOptions: { 'elk.padding': `[top=34,left=${gp},bottom=${gp},right=${gp}]`, 'elk.nodeSize.constraints': 'MINIMUM_SIZE', 'elk.nodeSize.minimum': `(${Math.ceil(textWidth(n.label, 13, 600) + 28)},40)` } }
     : { id: n.id, width: S.get(n.id).width, height: S.get(n.id).height };
   const g = await elk.layout({
     id: 'root',
@@ -198,7 +202,18 @@ async function trace({ title, nodes, edges: E0, top }, o) {
         labels: lab ? [{ text: e.label, width: Math.ceil(Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10), height: lab.length * LLH + 4, layoutOptions: { 'elk.edgeLabels.inline': 'true', 'elk.edgeLabels.placement': 'CENTER' } }] : [] };
     }),
   });
-  const W = Math.ceil(g.width), H = Math.ceil(g.height);
+  // Un cadre s'arrête juste sous son contenu : ELK y laisse parfois une rangée vide.
+  const dedans = (n) => (n.children ?? []).flatMap((c) => [c.id, ...dedans(c)]);
+  const serrer = (n) => {
+    if (!n.children?.length) return;
+    n.children.forEach(serrer);
+    const S1 = new Set(dedans(n)), ys = n.children.map((c) => c.y + c.height);
+    g.edges.forEach((e, i) => { if (S1.has(edges[i].from) && S1.has(edges[i].to)) { for (const x of e.sections ?? []) ys.push(...[x.startPoint, ...(x.bendPoints ?? []), x.endPoint].map((q) => q.y)); for (const l of e.labels ?? []) ys.push(l.y + l.height); } });
+    n.height = Math.min(n.height, Math.max(...ys) + gp - n.y);
+  };
+  g.children.forEach(serrer);
+  const fond = Math.max(...g.children.map((n) => n.y + n.height), ...g.edges.flatMap((e) => [...(e.sections ?? []).flatMap((x) => [x.startPoint, ...(x.bendPoints ?? []), x.endPoint].map((q) => q.y)), ...(e.labels ?? []).map((l) => l.y + l.height)]));
+  const W = Math.ceil(g.width), H = Math.ceil(Math.min(g.height, fond + (serre ? 4 : 6)));
   let boxes = '', groups = '', paths = '', labels = '';
   // Le titre d'un cadre se décale si une flèche traverse son coin gauche.
   const traits = g.edges.flatMap((e) => (e.sections ?? []).flatMap((x) => { const p = [x.startPoint, ...(x.bendPoints ?? []), x.endPoint]; return p.slice(1).map((b, i) => [p[i], b]); }));
@@ -342,11 +357,14 @@ function stackBar(src) {
   }
   if (!rows.length) fail('schéma stack vide');
   // Sur téléphone, la barre garde les proportions exactes et le texte passe dans une légende.
-  const legende = (r) => { const L = r.items.filter((s) => s.mark || s.t.trim() || s.sub); return L.length ? `<ul class="st-t">${L.map((s) => (s.mark ? `<li class="rep"><i></i><span>${esc(s.mark)}</span></li>` : `<li class="r-${s.role}"><i></i><span><b>${esc(s.t)}</b>${s.sub ? ` ${esc(s.sub)}` : ''}</span></li>`)).join('')}</ul>` : ''; };
-  const html = rows.map((r) => `<div class="st-row">${r.label ? `<div class="st-l">${esc(r.label)}</div>` : ''}<div class="st-b">${r.items.map((s) => s.mark
-    ? `<div class="st-m"><span>${esc(s.mark)}</span></div>`
-    : `<div class="st-s r-${s.role}" style="flex:${s.w} 1 0"><b>${esc(s.t)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</div>`).join('')}</div>${legende(r)}</div>`).join('');
-  return { html: figure(meta, `<div class="st">${html}</div>`, 'stack'), width: 0, height: 0 };
+  const legende = (r) => { const L = r.items.filter((s) => s.mark || s.t.trim() || s.sub); return L.length ? `<ul class="st-t">${L.map((s) => (s.mark ? `<li class="rep"><i></i><span>${html(s.mark)}</span></li>` : `<li class="r-${s.role}"><i></i><span><b>${html(s.t)}</b>${s.sub ? ` ${html(s.sub)}` : ''}</span></li>`)).join('')}</ul>` : ''; };
+  // Un mot plus large que son segment serait coupé : la barre passe alors en légende, sur grand écran aussi.
+  const etroit = (r) => { const S = r.items.filter((x) => !x.mark), tot = S.reduce((a, x) => a + x.w, 0), larg = 640 - 4 * r.items.length; return S.some((x) => Math.max(0, ...x.t.split(/[ \n]+/).map((m) => textWidth(m, 14.2, 600)), ...x.sub.split(/[ \n]+/).map((m) => textWidth(m, 13.6, 400))) + 12 > (x.w / tot) * larg && x.t + x.sub); };
+  const E = rows.map(etroit), presque = E.filter(Boolean).length * 2 > E.length;
+  const corps = rows.map((r, i) => `<div class="st-row${E[i] || presque ? ' lg' : ''}">${r.label ? `<div class="st-l">${html(r.label)}</div>` : ''}<div class="st-b">${r.items.map((s) => s.mark
+    ? `<div class="st-m"><span>${html(s.mark)}</span></div>`
+    : `<div class="st-s r-${s.role}" style="flex:${s.w} 1 0"><b>${html(s.t)}</b>${s.sub ? `<small>${html(s.sub)}</small>` : ''}</div>`).join('')}</div>${legende(r)}</div>`).join('');
+  return { html: figure(meta, `<div class="st">${corps}</div>`, 'stack'), width: 0, height: 0 };
 }
 
 function matrix(src) {
@@ -359,9 +377,15 @@ function matrix(src) {
   }
   for (const k of ['tl', 'tr', 'bl', 'br']) if (!c[k]) fail(`case "${k}" manquante`);
   if (!ax.x || !ax.y) fail('axes "x" et "y" obligatoires : x "Nom" "bas" "haut"');
-  const cell = (k) => `<div class="mx-c r-${c[k].role}"><b>${esc(c[k].t)}</b><span>${esc(c[k].d)}</span></div>`;
-  const html = `<div class="mx"><div class="mx-y"><span>${esc(ax.y[2])}</span><b>${esc(ax.y[0])}</b><span>${esc(ax.y[1])}</span></div><div class="mx-g">${cell('tl')}${cell('tr')}${cell('bl')}${cell('br')}</div><div class="mx-x"><span>${esc(ax.x[1])}</span><b>${esc(ax.x[0])}</b><span>${esc(ax.x[2])}</span></div></div>`;
-  return { html: figure(meta, html, 'matrix'), width: 0, height: 0 };
+  const cell = (k) => `<div class="mx-c r-${c[k].role}"><b>${html(c[k].t)}</b><span>${html(c[k].d)}</span></div>`;
+  // Largeur de l'axe vertical : autant de lignes qu'il en faut pour la hauteur des cases, sur téléphone puis sur grand écran.
+  const lignes = (larg, fs, haut) => {
+    const h = (k) => 18 + wrap(c[k].t, larg, fs * 1.05, 600).length * fs * 1.3 + wrap(c[k].d, larg, fs, 400).length * fs * 1.38;
+    const H = Math.max(haut, h('tl'), h('tr')) + Math.max(haut, h('bl'), h('br')) + 8, tot = ax.y.reduce((n, t, i) => n + textWidth(t, fs * 0.98, i ? 400 : 600), 0) + 18;
+    return Math.min(3, Math.ceil(tot / (H * 0.86)));
+  };
+  const corps = `<div class="mx" style="--yt:${lignes(124, 12.4, 0)};--yp:${lignes(270, 15, 108)}"><div class="mx-y"><span>${html(ax.y[2])}</span><b>${html(ax.y[0])}</b><span>${html(ax.y[1])}</span></div><div class="mx-g">${cell('tl')}${cell('tr')}${cell('bl')}${cell('br')}</div><div class="mx-x"><span>${html(ax.x[1])}</span><b>${html(ax.x[0])}</b><span>${html(ax.x[2])}</span></div></div>`;
+  return { html: figure(meta, corps, 'matrix'), width: 0, height: 0 };
 }
 
 export const KINDS = { flow, seq, stack: stackBar, matrix };

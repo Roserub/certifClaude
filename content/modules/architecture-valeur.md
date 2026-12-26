@@ -133,24 +133,24 @@ Le système cède à 50 demandes par minute, chez les conseillers. Un rate limit
 title: À la pointe, seule la revue humaine dépasse sa capacité
 caption: Charge de chaque composant à 120 demandes par minute. Le trait marque 100 % de la capacité. À sa gauche, le segment plein est la part utilisée. Les requêtes et la recherche, sous 25 %, ne sont pas dessinées.
 row "Revue humaine : 240 %"
-seg "capacité" 298 ok
+seg "capacité" 100 ok
 mark "100 %"
-seg "la file grossit" 424 danger "140 % de trop"
+seg "la file grossit" 140 danger "140 % de trop"
 row "Tokens d'entrée : 72 %"
-seg "utilisé" 211 claude
-seg "" 73 plain
+seg "utilisé" 72 claude
+seg "" 28 plain
 mark "100 %"
-seg "" 424 plain
+seg "" 140 plain
 row "Tokens de sortie : 48 %"
-seg "utilisé" 135 claude
-seg "" 148 plain
+seg "utilisé" 48 claude
+seg "" 52 plain
 mark "100 %"
-seg "" 424 plain
+seg "" 140 plain
 row "CRM : 15 %"
-seg "" 32 ext
-seg "" 258 plain
+seg "utilisé" 15 ext
+seg "" 85 plain
 mark "100 %"
-seg "" 424 plain
+seg "" 140 plain
 ```
 
 La ligne du CRM applique la **loi de Little** (*Little's law*) : connexions occupées = demandes par seconde × durée d'un appel. Cette loi explique une panne fréquente. Le CRM passe de 1,5 à 12 secondes par appel, et sa capacité tombe de 800 à 100 demandes par minute, sous la pointe de 120. Rien n'a changé chez Claude, et pourtant la file s'allonge sans fin.
@@ -283,11 +283,11 @@ v -> w "le maximum"
 title: L'option la moins chère par appel est presque la plus chère une fois les échecs repris
 caption: Coût moyen d'une demande. En turquoise, à gauche, le coût du système. En rouge, la reprise des échecs par une personne, à 3,50 € chacun.
 row "Appel simple : 0,02 € + 1,33 € = 1,35 €"
-seg "" 2 code
+seg "système" 2 code "0,02 €"
 seg "échecs" 133 danger "1,33 €"
 seg "" 10 plain
 row "Workflow : 0,09 € + 0,67 € = 0,76 €"
-seg "" 9 code
+seg "système" 9 code "0,09 €"
 seg "échecs" 67 danger "0,67 €"
 seg "" 69 plain
 row "Agent : 0,30 € + 0,42 € = 0,72 €"

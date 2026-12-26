@@ -48,6 +48,12 @@
   "m": "sdk-managed-agents"
  },
  {
+  "term": "Agent team",
+  "fr": "équipe d'agents",
+  "def": "Sessions Claude Code qui travaillent ensemble, partagent une liste de tâches et s'écrivent directement.",
+  "m": "flotte-parallele"
+ },
+ {
   "term": "Agentic search",
   "fr": "recherche agentique",
   "def": "Claude cherche par étapes avec des outils (grep, API, SQL) au lieu de recevoir des passages choisis d'avance par un index.",
@@ -58,6 +64,12 @@
   "fr": "consignes communes aux agents de code",
   "def": "Fichier de consignes que plusieurs agents de code savent lire. Claude Code lit `CLAUDE.md`, qui peut l'importer.",
   "m": "claude-code-bases"
+ },
+ {
+  "term": "Alert fatigue",
+  "fr": "fatigue d'alerte",
+  "def": "Quand trop d'alertes sont inutiles, les gens cessent de les lire, y compris les bonnes.",
+  "m": "monitoring"
  },
  {
   "term": "Alert storm",
@@ -150,10 +162,28 @@
   "m": "outils-moindre-privilege"
  },
  {
+  "term": "BM25",
+  "fr": "recherche par mots exacts",
+  "def": "Algorithme classique qui classe des textes selon les mots partagés avec la question. Il trouve bien un code ou un nom propre.",
+  "m": "rag"
+ },
+ {
   "term": "Bottleneck",
   "fr": "goulot d'étranglement",
   "def": "Étape la plus lente d'une chaîne : c'est elle qui fixe le débit de l'ensemble.",
   "m": "flotte-parallele"
+ },
+ {
+  "term": "Breaking change",
+  "fr": "changement incompatible",
+  "def": "Modification qui casse les programmes déjà branchés, par exemple un paramètre renommé.",
+  "m": "mcp-prod-changements"
+ },
+ {
+  "term": "Brief",
+  "fr": "consignes données à un sous-agent",
+  "def": "Texte complet qu'un orchestrateur donne à un sous-agent : but, contexte utile, limites et format attendu.",
+  "m": "multi-agents"
  },
  {
   "term": "Burn rate",
@@ -190,6 +220,12 @@
   "fr": "déploiement canary",
   "def": "Exposer une petite part du trafic à la nouvelle version, mesurer, puis élargir ou revenir en arrière.",
   "m": "mcp-prod-changements"
+ },
+ {
+  "term": "Canary token",
+  "fr": "leurre détectable",
+  "def": "Fausse donnée sensible posée comme un piège. Si elle apparaît quelque part, on sait qu'une fuite a eu lieu.",
+  "m": "injection-menaces"
  },
  {
   "term": "Capability bloat",
@@ -240,6 +276,18 @@
   "m": "ancrage"
  },
  {
+  "term": "Claim",
+  "fr": "information portée par un token",
+  "def": "Champ d'un JWT, par exemple l'utilisateur, l'audience ou la date d'expiration.",
+  "m": "identite-secrets"
+ },
+ {
+  "term": "Classifier",
+  "fr": "classifieur",
+  "def": "Modèle, souvent petit et rapide, qui range un texte dans une catégorie, par exemple « autorisé » ou « à bloquer ».",
+  "m": "garde-fous"
+ },
+ {
   "term": "Claude Managed Agents",
   "fr": "Managed Agents",
   "def": "Service où Anthropic héberge la boucle d'agent, la session et la sandbox.",
@@ -274,6 +322,12 @@
   "fr": "contrôle compensatoire",
   "def": "Protection de remplacement tant que le contrôle prévu manque.",
   "m": "config-entreprise"
+ },
+ {
+  "term": "Composite availability",
+  "fr": "disponibilité composée",
+  "def": "Quand tous les composants sont nécessaires, leurs disponibilités se multiplient : quatre composants à 99,9 % donnent 99,6 %.",
+  "m": "exigences-sla"
  },
  {
   "term": "Confidence interval",
@@ -330,6 +384,12 @@
   "m": "rag"
  },
  {
+  "term": "Correlated failure",
+  "fr": "pannes liées",
+  "def": "Composants qui tombent ensemble parce qu'ils dépendent de la même chose. Leur redondance ne protège alors de rien.",
+  "m": "flotte-parallele"
+ },
+ {
   "term": "Counterfactual test",
   "fr": "test contrefactuel",
   "def": "Changer un seul attribut, comme un prénom, et vérifier que la réponse ne change pas.",
@@ -358,6 +418,12 @@
   "fr": "défense en profondeur",
   "def": "Plusieurs contrôles indépendants, pour que l'échec d'un seul ne suffise pas.",
   "m": "garde-fous"
+ },
+ {
+  "term": "Delegation boundary",
+  "fr": "limite de délégation",
+  "def": "Frontière écrite entre ce que Claude décide seul, ce qu'il propose et ce qui reste à une personne.",
+  "m": "patterns"
  },
  {
   "term": "Denial of wallet",
@@ -390,6 +456,12 @@
   "m": "execution-durable"
  },
  {
+  "term": "Dynamic workflow",
+  "fr": "workflow dynamique",
+  "def": "Script écrit par Claude qui répartit un grand travail entre de nombreux sous-agents, avec boucles et contrôles.",
+  "m": "flotte-parallele"
+ },
+ {
   "term": "Effort",
   "fr": "effort",
   "def": "Réglage de la profondeur de travail de Claude : plus haut, plus de thinking et de vérifications, plus de tokens.",
@@ -412,6 +484,18 @@
   "fr": "budget d'erreur",
   "def": "Part d'échecs que le SLO autorise sur une période. Quand il est épuisé, on arrête de prendre des risques en production.",
   "m": "monitoring"
+ },
+ {
+  "term": "Error propagation",
+  "fr": "propagation d'erreur",
+  "def": "Une erreur faite à une étape passe aux suivantes, qui raisonnent juste sur une donnée fausse.",
+  "m": "multi-agents"
+ },
+ {
+  "term": "Escalation rate",
+  "fr": "taux d'escalade",
+  "def": "Part des demandes transmises à un humain ou à un modèle plus fort.",
+  "m": "cout"
  },
  {
   "term": "Escaped defect",
@@ -486,6 +570,12 @@
   "m": "latence"
  },
  {
+  "term": "Fencing token",
+  "fr": "numéro de tour",
+  "def": "Numéro qui augmente à chaque prise de verrou. Le système refuse une écriture qui porte un numéro plus ancien que le dernier vu.",
+  "m": "execution-durable"
+ },
+ {
   "term": "Few-shot",
   "fr": "quelques exemples",
   "def": "Donner des exemples dans le prompt pour montrer le format ou le jugement attendu.",
@@ -528,6 +618,12 @@
   "m": "evals"
  },
  {
+  "term": "Ground truth",
+  "fr": "vérité de référence",
+  "def": "Bonne réponse connue et vérifiée, à laquelle on compare une sortie.",
+  "m": "biais"
+ },
+ {
   "term": "Groundedness",
   "fr": "ancrage dans les sources",
   "def": "Part des affirmations soutenues par les documents fournis. Une réponse peut être ancrée et fausse si la source l'est.",
@@ -552,6 +648,12 @@
   "m": "adr-handoff"
  },
  {
+  "term": "Hard constraint",
+  "fr": "contrainte ferme",
+  "def": "Exigence qui élimine une option, même excellente ailleurs, par exemple une région imposée par la loi.",
+  "m": "adr-handoff"
+ },
+ {
   "term": "Harness",
   "fr": "harness",
   "def": "Le code autour du modèle : boucle, outils, droits, contexte, limites et journal.",
@@ -568,6 +670,24 @@
   "fr": "sans interface",
   "def": "Lancer Claude Code avec `claude -p`, sans terminal interactif, par exemple en CI.",
   "m": "claude-code-bases"
+ },
+ {
+  "term": "Hedged request",
+  "fr": "requête doublée",
+  "def": "Seconde requête identique, envoyée si la première tarde. On garde la première réponse arrivée, au prix de quelques appels en plus.",
+  "m": "latence"
+ },
+ {
+  "term": "Hidden dependency",
+  "fr": "dépendance cachée",
+  "def": "Lien entre deux tâches qu'on croyait indépendantes, par exemple un fichier ou un compte commun.",
+  "m": "plugins-distribution"
+ },
+ {
+  "term": "Holdout set",
+  "fr": "lot réservé",
+  "def": "Cas de test qu'on ne regarde pas pendant la mise au point, pour vérifier à la fin que le gain est réel.",
+  "m": "evals"
  },
  {
   "term": "Hook",
@@ -678,6 +798,12 @@
   "m": "incidents"
  },
  {
+  "term": "Loi de Little",
+  "fr": "Little's law",
+  "def": "Nombre de demandes en cours = demandes par seconde × durée d'une demande. Elle sert à dimensionner des connexions ou des relecteurs.",
+  "m": "architecture-valeur"
+ },
+ {
   "term": "Managed settings",
   "fr": "réglages gérés",
   "def": "Configuration de Claude Code imposée par l'organisation, que l'utilisateur ne peut pas contourner.",
@@ -696,10 +822,28 @@
   "m": "mcp-bases"
  },
  {
+  "term": "MCP connector",
+  "fr": "connecteur MCP de l'API",
+  "def": "Fonction de l'API Messages qui appelle un serveur MCP public à ta place, sans client à écrire.",
+  "m": "mcp-bases"
+ },
+ {
   "term": "MCP host",
   "fr": "hôte MCP",
   "def": "L'application qui contient le modèle et ouvre un client MCP par serveur, par exemple Claude Code. C'est elle qui décide quels serveurs et quels outils sont permis.",
   "m": "mcp-bases"
+ },
+ {
+  "term": "MCP tunnel",
+  "fr": "tunnel MCP",
+  "def": "Liaison sortante qui donne à Anthropic l'accès à un serveur MCP privé, sans ouvrir de port entrant.",
+  "m": "mcp-bases"
+ },
+ {
+  "term": "MDM (Mobile Device Management)",
+  "fr": "gestion des postes",
+  "def": "Outil avec lequel une entreprise installe des réglages sur tous ses ordinateurs.",
+  "m": "config-entreprise"
  },
  {
   "term": "Memory poisoning",
@@ -759,6 +903,18 @@
   "term": "Observability",
   "fr": "observabilité",
   "def": "Pouvoir expliquer ce qui s'est passé à partir des traces, métriques et logs.",
+  "m": "telemetrie"
+ },
+ {
+  "term": "On-behalf-of",
+  "fr": "au nom de l'utilisateur",
+  "def": "Appel fait par un agent avec une identité déléguée : le service voit l'agent et la personne, et n'accorde que les droits communs aux deux.",
+  "m": "identite-secrets"
+ },
+ {
+  "term": "OpenTelemetry",
+  "fr": "standard de télémétrie",
+  "def": "Standard ouvert pour produire des traces, des métriques et des logs, puis les envoyer à l'outil de ton choix.",
   "m": "telemetrie"
  },
  {
@@ -840,6 +996,12 @@
   "m": "incidents"
  },
  {
+  "term": "Power",
+  "fr": "puissance statistique",
+  "def": "Probabilité qu'un test détecte un effet qui existe vraiment. Elle monte avec le nombre de cas.",
+  "m": "experiences"
+ },
+ {
   "term": "Precision",
   "fr": "précision",
   "def": "Part des alertes qui sont justes. Une faible précision fatigue les relecteurs avec de fausses alertes.",
@@ -850,6 +1012,12 @@
   "fr": "début de réponse imposé",
   "def": "Début de réponse écrit à la place de Claude pour l'orienter. Les modèles récents le refusent : utilise les structured outputs.",
   "m": "messages-api"
+ },
+ {
+  "term": "Preserved thinking",
+  "fr": "raisonnement conservé",
+  "def": "Règle des modèles récents : un bloc de thinking ne reste valide que dans la conversation, inchangée, qui l'a produit.",
+  "m": "contexte-memoire"
  },
  {
   "term": "Programmatic tool calling",
@@ -966,6 +1134,12 @@
   "m": "patterns"
  },
  {
+  "term": "Rubber stamping",
+  "fr": "validation machinale",
+  "def": "Approuver sans vraiment regarder, parce qu'il y a trop de demandes ou qu'elles se ressemblent toutes.",
+  "m": "revue-responsabilite"
+ },
+ {
   "term": "Rubric",
   "fr": "rubric",
   "def": "Critères précis et observables qui guident la note d'un juge ou d'un humain.",
@@ -990,6 +1164,18 @@
   "m": "surfaces-runtimes"
  },
  {
+  "term": "Saga",
+  "fr": "suite d'étapes annulables",
+  "def": "Travail en plusieurs étapes où chacune a une action inverse, qu'on exécute dans l'ordre contraire si la suite échoue.",
+  "m": "fiabilite"
+ },
+ {
+  "term": "Sample ratio mismatch",
+  "fr": "répartition anormale",
+  "def": "Dans un A/B test, groupes dont la taille s'écarte trop de celle prévue. Le tirage est cassé, donc le résultat ne vaut rien.",
+  "m": "experiences"
+ },
+ {
   "term": "Sandbox",
   "fr": "sandbox",
   "def": "Environnement isolé qui limite ce qu'un agent peut lire, écrire ou joindre.",
@@ -1006,6 +1192,30 @@
   "fr": "détection de secrets",
   "def": "Contrôle automatique qui cherche des clés et des mots de passe dans un dépôt, un diff ou des logs.",
   "m": "identite-secrets"
+ },
+ {
+  "term": "Seeded errors",
+  "fr": "erreurs semées",
+  "def": "Erreurs placées exprès dans un lot à relire, pour mesurer combien les relecteurs en trouvent.",
+  "m": "hitl"
+ },
+ {
+  "term": "Semantic conflict",
+  "fr": "conflit de sens",
+  "def": "Deux changements que Git fusionne sans erreur, mais qui cassent le programme une fois réunis.",
+  "m": "flotte-parallele"
+ },
+ {
+  "term": "Sensitivity analysis",
+  "fr": "analyse de sensibilité",
+  "def": "Refaire le calcul en changeant une hypothèse à la fois, pour voir laquelle change la décision.",
+  "m": "architecture-valeur"
+ },
+ {
+  "term": "Separation of duties",
+  "fr": "séparation des tâches",
+  "def": "Règle qui interdit à une même personne, ou à un même agent, de préparer et d'approuver une action sensible.",
+  "m": "revue-responsabilite"
  },
  {
   "term": "Server tools",
@@ -1062,10 +1272,22 @@
   "m": "injection-menaces"
  },
  {
+  "term": "Stakeholder",
+  "fr": "partie prenante",
+  "def": "Personne ou équipe concernée par une décision : celle qui paie, celle qui utilise, celle qui en répond.",
+  "m": "adr-handoff"
+ },
+ {
   "term": "Stakes",
   "fr": "enjeu",
   "def": "Ce que l'on perd si l'étape se passe mal : argent, sécurité, droit, réputation. Avec la réversibilité, il fixe la place de l'humain.",
   "m": "delegation"
+ },
+ {
+  "term": "Standard error",
+  "fr": "erreur type",
+  "def": "Incertitude d'une moyenne ou d'un taux mesuré. Elle est divisée par deux quand on a quatre fois plus de cas.",
+  "m": "experiences"
  },
  {
   "term": "Stop reason",
@@ -1078,6 +1300,18 @@
   "fr": "critère d'arrêt",
   "def": "Condition écrite d'avance qui met fin à un pilote ou à une boucle, par exemple un taux d'erreur ou un budget.",
   "m": "architecture-valeur"
+ },
+ {
+  "term": "Straggler",
+  "fr": "retardataire",
+  "def": "Tâche parallèle nettement plus lente que les autres, et que tout le monde attend.",
+  "m": "multi-agents"
+ },
+ {
+  "term": "Streaming",
+  "fr": "envoi au fil de l'eau",
+  "def": "L'API envoie la réponse morceau par morceau. La durée totale ne change pas, mais la lecture commence plus tôt.",
+  "m": "latence"
  },
  {
   "term": "Structured outputs",
@@ -1098,10 +1332,28 @@
   "m": "prompts"
  },
  {
+  "term": "Tail latency",
+  "fr": "latence des requêtes lentes",
+  "def": "Durée des requêtes les plus lentes, souvent lue au p95 ou au p99. La moyenne la cache.",
+  "m": "latence"
+ },
+ {
   "term": "Tail sampling",
   "fr": "échantillonnage après coup",
   "def": "Décider de garder une trace une fois terminée, pour conserver les erreurs et les cas lents.",
   "m": "monitoring"
+ },
+ {
+  "term": "Taint tracking",
+  "fr": "suivi des données non fiables",
+  "def": "Marquer ce qui vient d'une source non fiable, et refuser les actions sensibles qui en dépendent.",
+  "m": "injection-menaces"
+ },
+ {
+  "term": "Task budget",
+  "fr": "budget de tâche",
+  "def": "Nombre de tokens annoncé au modèle pour toute une boucle d'agent, afin qu'il s'organise. C'est une indication, pas une coupure.",
+  "m": "cout"
  },
  {
   "term": "Tenant",
@@ -1168,6 +1420,24 @@
   "fr": "compromis",
   "def": "Ce que l'on accepte de perdre en choisissant une option.",
   "m": "adr-handoff"
+ },
+ {
+  "term": "Trajectory",
+  "fr": "trajectoire",
+  "def": "Suite complète des étapes d'un agent : ses appels d'outils, leurs résultats et ses décisions, jusqu'à la réponse.",
+  "m": "evals"
+ },
+ {
+  "term": "Underspecified prompt",
+  "fr": "prompt incomplet",
+  "def": "Prompt où il manque une information nécessaire. Le modèle comble le vide par une supposition, qui varie d'un appel à l'autre.",
+  "m": "prompts"
+ },
+ {
+  "term": "Usage tier",
+  "fr": "palier d'usage",
+  "def": "Niveau de ton organisation sur l'API Claude, qui fixe ses rate limits et son plafond de dépense.",
+  "m": "debit-capacite"
  },
  {
   "term": "Vault",

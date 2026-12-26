@@ -152,7 +152,7 @@ seg "40 % vrais" 40 ok
 seg "60 % fausses alertes" 60 danger
 row "Classe critique seule (60)"
 seg "95 % vrais" 95 ok
-seg "5 %" 5 danger
+seg "5 % fausses alertes" 5 danger
 ```
 
 **L'incertitude.** 60 commentaires forment un petit échantillon. L'intervalle de confiance à 95 % (*confidence interval*) va d'environ 86 % à 98 %. Si ta règle exige au moins 90 % de précision, tu ne l'as **pas** démontrée. Avec 190 vrais sur 200, le taux observé reste de 95 %, mais la borne basse de l'intervalle (*lower bound*) monte à 91 %.
@@ -160,19 +160,18 @@ seg "5 %" 5 danger
 ```stack
 title: Même taux de 95 %, mais seul le grand échantillon prouve 90 %
 caption: Les barres vont de 80 à 100 % de précision. En couleur, l'intervalle de confiance. En pointillé, les valeurs hors de l'intervalle.
-# Poids en pixels moins la marge intérieure (16), pour aligner les repères d'une ligne à l'autre
 row "57 sur 60 : de 86 à 98 %"
-seg "" 220.9 plain
-seg "sous le seuil" 123.1 danger
+seg "" 6 plain
+seg "sous le seuil" 4 danger
 mark "seuil : 90 %"
-seg "au-dessus" 296.1 ok
-seg "" 47.9 plain
+seg "au-dessus" 8 ok
+seg "" 2 plain
 row "190 sur 200 : de 91 à 97 %"
-seg "" 356 plain
+seg "" 10 plain
 mark "seuil : 90 %"
-seg "" 25.6 plain
-seg "au-dessus" 220.9 ok
-seg "" 85.5 plain
+seg "" 1 plain
+seg "au-dessus" 6 ok
+seg "" 3 plain
 ```
 
 Pour agrandir l'échantillon, prolonge le shadow mode ou rejoue d'anciennes PR de cette classe.
@@ -253,17 +252,16 @@ Les quatre relecteurs donnent chacun 2 heures par jour, soit 480 minutes en tout
 ```stack
 title: Le routage fait tenir 60 PR dans le temps disponible
 caption: Les deux barres vont de 0 à 1 200 minutes. La petite case vide, avant le repère, est la marge de 48 minutes.
-# Poids en pixels moins la marge intérieure (16), pour aligner les repères d'une ligne à l'autre
 row "Tout relire : 1 200 minutes"
-seg "480 min relues" 284.8 human
+seg "480 min relues" 480 human
 mark "480 min disponibles"
-seg "720 min manquent" 435.2 danger
+seg "720 min manquent" 720 danger
 row "Router par risque : 432 minutes"
-seg "faible et moyen : 252" 141.9 ok
-seg "élevé : 180" 96.8 human
-seg "" 14.1 plain
+seg "faible et moyen : 252" 252 ok
+seg "élevé : 180" 180 human
+seg "" 48 plain
 mark "480 min disponibles"
-seg "" 435.2 plain
+seg "" 720 plain
 ```
 
 L'échantillon du niveau faible vérifie que « faible » veut toujours dire faible.

@@ -315,7 +315,7 @@ Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-t�
 
 Sur Bedrock, AWS opère le service. Les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, les serveurs MCP passent par une gateway AWS, et la mémoire passe par des outils au lieu d'un dossier. Il y manque la recherche web intégrée, les vaults, les outcomes, les budgets, la planification et les webhooks.
 
-L'historique vit côté serveur jusqu'à ce que tu l'effaces. Le service n'est donc éligible ni au zero data retention (rien n'est conservé après la réponse), ni à la couverture HIPAA (la loi américaine sur les données de santé).
+L'historique vit côté serveur jusqu'à ce que tu l'effaces. Le service n'est donc éligible ni à la zero data retention (rien n'est conservé après la réponse), ni à la couverture HIPAA (la loi américaine sur les données de santé).
 
 **Héberger le serveur soi-même.** Une autre distribution te laisse exécuter le serveur Managed Agents, sa base PostgreSQL et ses workers dans ton infrastructure, avec l'inférence de ton choix : API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. L'API et ses objets restent les mêmes. L'historique vit chez toi, et l'astreinte aussi. Fin 2026, l'accès se demande à Anthropic. Ne confonds pas avec l'environnement `self_hosted`, qui ne déplace que les outils. Le module [surfaces et runtimes](#/m/surfaces-runtimes) compare ces formes sous contrainte.
 

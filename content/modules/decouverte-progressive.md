@@ -319,7 +319,7 @@ row "Après : 75 outils retirés, 60 différés, 5 chargés d'office"
 seg "jamais appelés" 61 plain "61"
 seg "doublons" 14 plain "14"
 seg "trouvés au besoin" 60 ok "60"
-seg "5" 5 claude
+seg "chargés d'office" 5 claude "5"
 ```
 
 ## Nommer la contrainte avant le remède

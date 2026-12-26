@@ -69,7 +69,7 @@ d -> f
 | Une action exécutée deux fois | ajoute une **clé d'idempotence** | allonge le timeout |
 | Un juge automatique douteux | le **calibre** sur des labels humains | prend un modèle plus gros |
 | Des validations humaines partout | garde le gate sur l'**irréversible** | supprime tout contrôle |
-| Une contrainte de résidence | choisit la **surface** en premier | propose le zero data retention |
+| Une contrainte de résidence | choisit la **surface** en premier | propose la zero data retention |
 | Un coût ou une latence en hausse | **mesure** où ça se concentre | change de modèle d'emblée |
 
 ### Les mots qui comptent

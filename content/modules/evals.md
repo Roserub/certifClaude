@@ -108,7 +108,7 @@ caption: La largeur donne la part des dossiers. En rouge, les dossiers critiques
 row "Trafic réel"
 seg "simples 80 %" 80 ok
 seg "complexes 15 %" 15 data
-seg "5 %" 5 danger
+seg "critiques 5 %" 5 danger
 row "Lot de test"
 seg "simples 40 %" 40 ok "réussis à 98 %"
 seg "complexes 30 %" 30 data "réussis à 80 %"

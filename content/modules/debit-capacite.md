@@ -199,7 +199,7 @@ Un batch est une liste de requêtes Messages traitées en arrière-plan. Tu dép
 | Limites séparées, sans ramp limit | Un gros job ne prend rien au trafic interactif. Mais le nombre de requêtes en attente de traitement est limité lui aussi |
 | 100 000 requêtes ou 256 Mo par batch | Découper les gros volumes |
 | Résultats **dans le désordre** | Relier par `custom_id`, jamais par le rang |
-| Résultats téléchargeables 29 jours | Copier les résultats chez toi. Incompatible avec le zero data retention |
+| Résultats téléchargeables 29 jours | Copier les résultats chez toi. Incompatible avec la zero data retention |
 | Paramètres validés seulement pendant le traitement | Tester une requête sur l'API Messages avant d'en déposer 80 000 |
 
 Le batch refuse quelques options, dont le streaming, le fast mode et le server-side fallback, qui confie une requête refusée à un autre modèle. Les outils serveur y fonctionnent, mais un appel à ton propre outil demande une nouvelle requête : un batch ne convient donc pas à une boucle d'agent. Le cache y fonctionne sans garantie (*best effort*). Choisis sa durée d'une heure, mieux adaptée à un traitement long. Message Batches n'existe pas sur toutes les plateformes cloud, comme l'explique [le module sur les surfaces](#/m/surfaces-runtimes).

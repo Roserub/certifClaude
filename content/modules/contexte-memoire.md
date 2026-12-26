@@ -36,7 +36,7 @@ title: Ce sont les résultats d'outils qui remplissent la fenêtre
 caption: Chiffres d'illustration, en milliers de tokens. La barre entière est une fenêtre de 200 000 tokens. « Fixe » : définitions d'outils et system prompt. Au tour 2, le 5 représente les premiers textes échangés. Dans une fenêtre d'un million, le tour 40 occuperait 13 %.
 row "Tour 2 : 13 000 tokens"
 seg "8" 8 claude "fixe"
-seg "5" 5 code
+seg "5" 5 code "textes"
 seg "187" 187 plain "libre"
 row "Tour 20 : 67 000 tokens"
 seg "8" 8 claude "fixe"

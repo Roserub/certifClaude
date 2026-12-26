@@ -169,10 +169,10 @@ row "Aucun seuil, 180 erreurs : 7 200 €"
 seg "Erreurs" 7200 danger "7 200 €"
 row "Seuil 0,5, 70 erreurs et 120 escalades : 3 280 €"
 seg "Erreurs" 2800 danger "2 800 €"
-seg "480 €" 480 human
+seg "Escalades" 480 human "480 €"
 seg "Économisé" 3920 plain "3 920 €"
 row "Seuil 0,8, 12 erreurs et 390 escalades : 2 040 €"
-seg "480 €" 480 danger
+seg "Erreurs" 480 danger "480 €"
 seg "Escalades" 1560 human "1 560 €"
 seg "Économisé" 5160 plain "5 160 €"
 ```

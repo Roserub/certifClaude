@@ -43,13 +43,13 @@ Avec p = 0,80 et n = 100, la marge vaut 7,8 points. Sur 20 cas, elle monterait �
 title: Les deux fourchettes se chevauchent : l'écart de 5 points peut n'être que du bruit
 caption: Sur 100 cas. L'axe va de 60 % à 100 % de réussite. En couleur, l'intervalle de confiance à 95 % : les valeurs plausibles du vrai score.
 row "Ancien prompt : 80 % mesurés"
-seg "" 30.5 plain
-seg "plausible : de 72 à 88 %" 39 data
-seg "" 30.5 plain
+seg "" 12 plain
+seg "plausible : de 72 à 88 %" 16 data
+seg "" 12 plain
 row "Nouveau prompt : 85 % mesurés"
-seg "" 45 plain
-seg "plausible : de 78 à 92 %" 35 claude
-seg "" 20 plain
+seg "" 18 plain
+seg "plausible : de 78 à 92 %" 14 claude
+seg "" 8 plain
 ```
 
 ::: key
@@ -111,21 +111,21 @@ L'intervalle contient zéro : B pourrait être meilleur, égal ou un peu moins b
 title: Un intervalle qui contient zéro ne permet pas de conclure
 caption: L'axe va de −4 à +14 points d'écart (B moins A). En rouge, B serait pire que A. En pointillé, les valeurs peu plausibles.
 row "100 cas, de −2,5 à +12,5 : on ne sait pas"
-seg "" 8 plain
+seg "" 1.5 plain
 mark "−2,5"
-seg "" 12.9 danger
+seg "" 2.5 danger
 mark "0"
-seg "B meilleur" 71.1 ok
+seg "B meilleur" 12.5 ok
 mark "+12,5"
-seg "" 8 plain
+seg "" 1.5 plain
 row "500 cas, de +1,6 à +8,4 : B est meilleur"
-seg "" 22.8 plain
+seg "" 4 plain
 mark "0"
-seg "" 7.6 plain
+seg "" 1.6 plain
 mark "+1,6"
-seg "B meilleur" 37.2 ok
+seg "B meilleur" 6.8 ok
 mark "+8,4"
-seg "" 32.4 plain
+seg "" 5.6 plain
 ```
 
 ::: trap « Pas significatif » ne veut pas dire « équivalent »
