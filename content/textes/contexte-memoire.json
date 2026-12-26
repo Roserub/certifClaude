@@ -25,43 +25,566 @@
  "portes": {
   "ce-qui-remplit-la-fenetre": {
    "dessin": "outils",
-   "accroche": "117 000 tokens que personne n'a écrits"
+   "accroche": "117 000 tokens que personne n'a écrits",
+   "lien": "Commence par regarder dedans : qu'est-ce qui occupe vraiment la place ?",
+   "voir": {
+    "q": "De 13 000 à 127 000 tokens. Qui grossit ?",
+    "jauges": [
+     "Fixe",
+     "Résultats d'outils",
+     "Thinking et textes"
+    ],
+    "note": "Chiffres d'illustration.",
+    "cas": [
+     {
+      "b": "Tour 2",
+      "s": "Fenêtre presque vide : définitions d'outils, system prompt et premiers échanges.",
+      "v": [
+       [
+        8,
+        "8 000"
+       ],
+       [
+        0,
+        ""
+       ],
+       [
+        5,
+        "5 000"
+       ]
+      ]
+     },
+     {
+      "b": "Tour 20",
+      "s": "Les résultats d'outils s'empilent un par un.",
+      "v": [
+       [
+        8,
+        "8 000"
+       ],
+       [
+        43,
+        "43 000"
+       ],
+       [
+        16,
+        "16 000"
+       ]
+      ]
+     },
+     {
+      "b": "Tour 40",
+      "s": "Les réponses deviennent vagues : ce sont surtout des résultats d'outils, pas des consignes.",
+      "v": [
+       [
+        8,
+        "8 000"
+       ],
+       [
+        88,
+        "88 000"
+       ],
+       [
+        31,
+        "31 000"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Tout compte dans la fenêtre : outils, system, messages, résultats, images, thinking et réponse. Le cache change le prix, pas la place.",
+     "Context rot : la précision baisse quand la fenêtre se remplit, bien avant la limite. Un modèle à plus grande fenêtre ne l'enlève pas.",
+     "Entrée trop grande : erreur 400. Limite atteinte en générant : model_context_window_exceeded. Renvoyer la même requête ne règle rien."
+    ],
+    "schema": true
+   }
   },
   "le-budget-tokens-fois-volume": {
    "dessin": "courbe",
-   "accroche": "127 000 tokens à l'arrivée, 2,7 millions envoyés"
+   "accroche": "127 000 tokens à l'arrivée, 2,7 millions envoyés",
+   "lien": "Et cette place, tu la repaies à chaque tour : fais le compte.",
+   "voir": {
+    "q": "Que réduit le plus le total envoyé ?",
+    "jauges": [
+     "Entrée cumulée"
+    ],
+    "note": "10 000 tokens au départ.",
+    "cas": [
+     {
+      "b": "40 tours, 3 000 par tour",
+      "s": "Claude relit tout à chaque tour : l'entrée cumulée atteint 2,74 millions de tokens.",
+      "v": [
+       [
+        100,
+        "2,74 M"
+       ]
+      ]
+     },
+     {
+      "b": "System prompt : 500 de moins",
+      "s": "Gain minime : la partie constante pèse peu face à ce qui s'accumule.",
+      "v": [
+       [
+        99,
+        "2,72 M"
+       ]
+      ]
+     },
+     {
+      "b": "Ajouter 1 000 par tour",
+      "s": "Ce qui s'ajoute à chaque tour est le bon levier : moins de la moitié.",
+      "v": [
+       [
+        43,
+        "1,18 M"
+       ]
+      ]
+     },
+     {
+      "b": "Deux fois moins de tours",
+      "s": "L'entrée croît comme le carré des tours : 20 tours donnent 0,77 million.",
+      "v": [
+       [
+        28,
+        "0,77 M"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Dans une boucle, vise d'abord ce qui s'accumule à chaque tour.",
+     "Le cache baisse le prix, pas le nombre de tokens : une coupe qui casse le cache peut coûter plus qu'elle n'économise."
+    ],
+    "schema": true
+   }
   },
   "reduire-a-la-source": {
    "dessin": "filtre",
-   "accroche": "Le token le moins cher n'entre jamais"
+   "accroche": "Le token le moins cher n'entre jamais",
+   "lien": "Le meilleur gain : que le superflu n'entre jamais.",
+   "voir": {
+    "q": "Qu'est-ce qui entre pour rien ?",
+    "signes": [
+     [
+      "Champs",
+      "filtre"
+     ],
+     [
+      "Tronquer",
+      "echelle"
+     ],
+     [
+      "Fichier",
+      "dossier"
+     ],
+     [
+      "Tool search",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "50 champs, 4 utiles",
+      "s": "Outil étroit : renvoie seulement les champs, les lignes ou la page demandés.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "3 200 lignes",
+      "s": "Tronque dans ton code et dis-le (« 40 lignes sur 3 200 »). Une coupe silencieuse fait croire à l'agent qu'il a tout vu.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un gros CSV",
+      "s": "Dépose-le dans une sandbox avec l'exécution de code : seuls le script et ce qu'il affiche entrent dans le contexte.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "300 outils déclarés",
+      "s": "Tool search : les outils rares (defer_loading: true) restent hors du contexte jusqu'à ce que Claude les cherche.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Mesure d'abord avec count_tokens : retire un bloc à la fois, réduis le plus lourd, puis rejoue l'eval."
+    ]
+   }
   },
   "effacer-ou-resumer-ce-qui-reste-dans-la-fenetre": {
    "dessin": "balance",
-   "accroche": "L'un garde les mots, l'autre gagne la place"
+   "accroche": "L'un garde les mots, l'autre gagne la place",
+   "lien": "Ce qui est déjà entré ne sort que de deux façons.",
+   "voir": {
+    "q": "Fenêtre à 127 000. Que reste-t-il après ?",
+    "jauges": [
+     "Résultats",
+     "Thinking et textes",
+     "Résumé et récents"
+    ],
+    "note": "Chiffres d'illustration.",
+    "cas": [
+     {
+      "b": "Effacer",
+      "s": "Context editing : les vieux résultats d'outils disparaissent, le reste demeure mot pour mot. 75 000 tokens libérés.",
+      "v": [
+       [
+        10,
+        "13 000"
+       ],
+       [
+        24,
+        "31 000"
+       ],
+       [
+        0,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Résumer",
+      "s": "Compaction : les vieux tours deviennent un résumé. On libère davantage (93 000), mais des détails se perdent.",
+      "v": [
+       [
+        0,
+        ""
+       ],
+       [
+        0,
+        ""
+       ],
+       [
+        20,
+        "26 000"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Résultats d'outils périmés, repérables par une règle : efface. Longue discussion à condenser : résume."
+    ],
+    "schema": true
+   }
   },
   "effacer-context-editing": {
    "dessin": "aimant",
-   "accroche": "Souvent et par miettes : la pire façon de faire"
+   "accroche": "Souvent et par miettes : la pire façon de faire",
+   "lien": "Regarde le premier geste de près : l'API peut effacer à ta place.",
+   "voir": {
+    "q": "Effacement activé. Bonne idée ?",
+    "signes": [
+     [
+      "Effacer",
+      "ok"
+     ],
+     [
+      "Protéger",
+      "bouclier"
+     ],
+     [
+      "Par lots",
+      "pile"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Vieilles pages déjà exploitées",
+      "s": "Oui : l'API remplace les plus anciens résultats par un court texte, et ton application garde l'historique complet.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Résultats encore utiles",
+      "s": "L'agent les redemande et le coût monte : protège-les avec exclude_tools ou fais noter l'essentiel en mémoire.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Effacer un peu, souvent",
+      "s": "Chaque effacement réécrit le cache : efface rarement et beaucoup, avec clear_at_least (minimum à libérer).",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Le context editing se fait côté serveur, sans résumer. Il sert surtout à garder le contexte propre, pas à réduire la facture."
+    ],
+    "schema": true
+   }
   },
   "resumer-compaction": {
    "dessin": "dossier",
-   "accroche": "Le résumé était là, et le code le jetait"
+   "accroche": "Le résumé était là, et le code le jetait",
+   "lien": "Quand effacer ne suffit plus, l'autre geste est de résumer.",
+   "voir": {
+    "q": "La compaction déraille. Pourquoi ?",
+    "signes": [
+     [
+      "Le bloc",
+      "colis"
+     ],
+     [
+      "Le moment",
+      "horloge"
+     ],
+     [
+      "Consignes",
+      "feuille"
+     ],
+     [
+      "La règle",
+      "regle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Elle se redéclenche sans fin",
+      "s": "Le code n'ajoute que le texte : le bloc compaction est perdu. Renvoie response.content en entier.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "L'utilisateur attend 25 s",
+      "s": "La compaction à seuil fait attendre. On demand (à la demande), elle tourne en arrière-plan quand tu le décides.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Une contrainte a disparu",
+      "s": "Tes instructions remplacent le prompt de résumé : liste ce qui doit survivre, puis teste sur de vraies conversations.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Règle donnée en route oubliée",
+      "s": "Si le résumé a avalé le message system, renvoie la règle après le prochain message user.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "La compaction permet de continuer au-delà de la fenêtre. Seuil au plus : fenêtre, moins max_tokens, moins le plus gros résultat d'outil, moins une marge.",
+     "Dans les instructions : ne perds d'abord aucune contrainte, raccourcis ensuite. Un résumé raté n'affiche aucune erreur."
+    ],
+    "schema": true
+   }
   },
   "se-souvenir-memory-tool": {
    "dessin": "etagere",
-   "accroche": "Claude demande, ton code ouvre le fichier"
+   "accroche": "Claude demande, ton code ouvre le fichier",
+   "lien": "Effacer et résumer restent dans la session ; demain, tout repart de zéro.",
+   "voir": {
+    "q": "Que doit faire ton code ?",
+    "signes": [
+     [
+      "Journal",
+      "livre"
+     ],
+     [
+      "Chemin",
+      "cadenas"
+     ],
+     [
+      "Entretien",
+      "outils"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Reprendre le lendemain",
+      "s": "La memory tool donne un dossier /memories. Un journal est lu au début et mis à jour à la fin ; « fait » après vérification.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "/memories/../client-42",
+      "s": "Path traversal : résous le chemin et vérifie qu'il reste dans le dossier du client authentifié.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Deux notes se contredisent",
+      "s": "Remplace la note au moment d'écrire la nouvelle : un fait, une date, une source.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "La memory tool est exécutée chez toi : stockage, isolation des tenants (clients) et sécurité sont à ta charge.",
+     "Pour garder une préférence ou un numéro exact au-delà d'une session, écris en mémoire, ne compte pas sur un résumé."
+    ],
+    "schema": true
+   }
   },
   "isoler-sous-agents": {
    "dessin": "claude",
-   "accroche": "90 000 tokens lus, 300 rapportés"
+   "accroche": "90 000 tokens lus, 300 rapportés",
+   "lien": "Autre façon de garder la fenêtre légère : lire ailleurs.",
+   "voir": {
+    "q": "60 fichiers à fouiller. Qui lit ?",
+    "jauges": [
+     "Fenêtre du parent"
+    ],
+    "cas": [
+     {
+      "b": "Le parent lit tout",
+      "s": "90 000 tokens de lectures restent dans sa fenêtre et reviennent à chaque tour.",
+      "v": [
+       [
+        100,
+        "90 000"
+       ]
+      ]
+     },
+     {
+      "b": "Un sous-agent lit",
+      "s": "Il travaille dans sa propre fenêtre et ne renvoie qu'un résumé de 300 tokens. Les lectures se paient quand même, une fois.",
+      "v": [
+       [
+        2,
+        "300"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Le sous-agent démarre en général sans rien savoir : sa consigne doit être complète.",
+     "Si le parent a besoin des détails pour juger, un résumé ne suffit pas."
+    ]
+   }
   },
   "changer-une-consigne-sans-casser-l-historique": {
    "dessin": "cadenas",
-   "accroche": "Toucher au tour 10, abîmer les trente suivants"
+   "accroche": "Toucher au tour 10, abîmer les trente suivants",
+   "lien": "Reste à changer une règle en route sans abîmer tout ce passé.",
+   "voir": {
+    "q": "Que peux-tu faire sans tout casser ?",
+    "signes": [
+     [
+      "Ajout",
+      "ok"
+     ],
+     [
+      "system",
+      "etiquette"
+     ],
+     [
+      "Retouche",
+      "plume"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Ajouter à la fin",
+      "s": "Un message role: \"system\", placé après un message user : le cache et le thinking conservé restent intacts.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Modifier le champ system",
+      "s": "Il précède tous les messages : tout l'historique est relu au prix fort.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Raccourcir un vieux résultat",
+      "s": "Cache perdu dès ce point, et thinking invalide : erreur 400 sur les modèles 5.6 et Fable 5.2.",
+      "non": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Historique append-only (ajout seul) : coupe les gros résultats avant leur premier envoi, puis laisse l'API effacer ou résumer.",
+     "Jamais le texte d'un tiers dans un message system : il recevrait l'autorité de l'opérateur."
+    ],
+    "schema": true
+   }
   },
   "quel-mecanisme-pour-quel-probleme": {
    "dessin": "boussole",
-   "accroche": "Huit problèmes, et chacun son geste"
+   "accroche": "Huit problèmes, et chacun son geste",
+   "lien": "Tu as tous les gestes en main : voici comment choisir.",
+   "voir": {
+    "q": "Quel geste pour ce problème ?",
+    "signes": [
+     [
+      "Réduire",
+      "filtre"
+     ],
+     [
+      "Effacer",
+      "poubelle"
+     ],
+     [
+      "Résumer",
+      "feuille"
+     ],
+     [
+      "Mémoire",
+      "ancre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Outil : 40 000 tokens",
+      "s": "Réduire à la source : filtre, pagination ou fichier.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Vieux résultats périmés",
+      "s": "Effacer avec le context editing, les décisions restent mot pour mot.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Session plus longue que prévu",
+      "s": "Résumer avec la compaction.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Un fait pour demain",
+      "s": "Écrire avec la memory tool.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Recherche volumineuse au résultat court : sous-agent. Catalogue d'outils énorme : tool search. Règle qui change : message system ajouté.",
+     "Un effort plus élevé remplit la fenêtre plus vite : mesure le niveau le plus bas qui tient la qualité.",
+     "Une action interdite se bloque dans le code : répéter la consigne ne garantit rien."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Les réponses fausses de ce thème confondent souvent place, bruit et mémoire."
   }
  },
  "indices": {

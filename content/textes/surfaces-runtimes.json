@@ -25,19 +25,238 @@
  "portes": {
   "deux-axes-a-decider-dans-l-ordre": {
    "dessin": "boussole",
-   "accroche": "Dans le mauvais ordre, tout est à refaire"
+   "accroche": "Dans le mauvais ordre, tout est à refaire",
+   "lien": "Avant de choisir, sépare deux questions qu'on mélange souvent.",
+   "voir": {
+    "q": "De quoi parle la demande ?",
+    "signes": [
+     [
+      "Surface",
+      "porte"
+     ],
+     [
+      "Runtime",
+      "engrenage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Contrat et rôles IAM AWS »",
+      "s": "Question de surface : le service par lequel tu appelles le modèle.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« Agent une heure sur un dépôt »",
+      "s": "Question de runtime : ce qui fait tourner la boucle d'agent.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Les deux mêlées",
+      "s": "Traite d'abord celle qui bloque : élimine des surfaces, puis choisis le runtime parmi ce qui reste.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Commence par les contraintes éliminatoires : résidence, contrat, conformité, fonction indispensable. Latence et confort ensuite."
+    ],
+    "schema": true
+   }
   },
   "les-surfaces": {
    "dessin": "guichet",
-   "accroche": "Même facture, pas le même sous-traitant"
+   "accroche": "Même facture, pas le même sous-traitant",
+   "lien": "La surface d'abord : demande toujours qui opère le service.",
+   "voir": {
+    "q": "Quelle surface répond à la demande ?",
+    "signes": [
+     [
+      "Anthropic",
+      "claude"
+     ],
+     [
+      "AWS",
+      "nuage"
+     ],
+     [
+      "Google",
+      "web"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "AWS seul sous-traitant",
+      "s": "Amazon Bedrock, opéré par AWS. Claude Platform on AWS est opéré par Anthropic.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Facture AWS et exécution de code",
+      "s": "Claude Platform on AWS : identité et facture AWS, presque toutes les fonctions de l'API Claude.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Recherche web absente",
+      "s": "Sur Bedrock, déclare ton propre outil ; sans MCP connector, fais tourner un client MCP dans ton service.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Vertex AI imposé",
+      "s": "Opéré par Google, au calendrier de Google : vérifie modèles et fonctions.",
+      "oui": [
+       2
+      ],
+      "non": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Ce que le modèle produit existe en général partout ; ce qu'un serveur exécute ou stocke pour toi manque souvent hors de l'API Claude.",
+     "Bedrock n'a ni recherche web, ni exécution de code, ni Files API, ni MCP connector. Une fonction absente se remplace parfois par ton code."
+    ],
+    "schema": true
+   }
   },
   "residence-retention-garde-a-chaque-question-son-controle": {
    "dessin": "carte",
-   "accroche": "« Ça reste en Europe ? » cache quatre questions"
+   "accroche": "« Ça reste en Europe ? » cache quatre questions",
+   "lien": "« Les données restent-elles chez nous ? » cache plusieurs questions.",
+   "voir": {
+    "q": "Quel contrôle répond ?",
+    "signes": [
+     [
+      "Résidence",
+      "carte"
+     ],
+     [
+      "Rétention",
+      "sablier"
+     ],
+     [
+      "Garde",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Calcul dans l'Union européenne",
+      "s": "Profil européen de Bedrock appelé depuis Francfort, ou endpoint eu de Vertex AI. inference_geo n'offre pas l'Europe.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Aucune conservation",
+      "s": "Accord ZDR avec Anthropic, selon la fonction et le modèle. Opus 5.6 exige 30 jours : workspace à part.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Fichiers gardés chez nous",
+      "s": "Ce que l'agent lit part quand même vers le modèle : masque ou ne monte pas les données interdites.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Modèle de secours en panne",
+      "s": "Le fallback garde la même zone, la même rétention et le même contrat, sinon file d'attente ou conseiller.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Résidence (lieu), rétention (durée) et garde (ce qui reste chez toi) sont distinctes. Un endpoint global ne garantit aucune région.",
+     "ZDR : API Messages oui ; exécution de code, Files API, Batches et Managed Agents hébergé non. Il ne suit pas un changement d'organisation.",
+     "Refuse les autres endpoints par une politique IAM."
+    ],
+    "schema": true
+   }
   },
   "les-runtimes": {
    "dessin": "telephone",
-   "accroche": "Qui sera réveillé cette nuit ?"
+   "accroche": "Qui sera réveillé cette nuit ?",
+   "lien": "La surface choisie, reste à savoir qui fait tourner la boucle.",
+   "voir": {
+    "q": "Quel runtime pour ce besoin ?",
+    "signes": [
+     [
+      "Messages",
+      "code"
+     ],
+     [
+      "Agent SDK",
+      "boite"
+     ],
+     [
+      "Managed",
+      "nuage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Chat rapide, deux outils",
+      "s": "Boucle Messages API en streaming : ni sous-processus ni conteneur.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Vertex AI et agent long",
+      "s": "Agent SDK dans tes conteneurs, sessions copiées ailleurs : Managed Agents hébergé n'y existe pas.",
+      "oui": [
+       1
+      ],
+      "non": [
+       2
+      ]
+     },
+     {
+      "b": "Pas d'équipe d'exploitation",
+      "s": "Managed Agents hébergé, si rien ne le bloque. Pas compatible ZDR.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Historique dans notre base",
+      "s": "Agent SDK, ou serveur Managed Agents auto-hébergé. L'environnement self_hosted ne suffit pas.",
+      "oui": [
+       1
+      ],
+      "non": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Managed Agents : cloud (tout chez Anthropic), self_hosted (outils chez toi, historique chez Anthropic), serveur auto-hébergé (tout chez toi).",
+     "Demande qui sera réveillé la nuit, et ne bâtis pas un engagement contractuel sur une bêta."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Les erreurs les plus tentantes confondent nom du cloud, lieu de calcul et opérateur."
   }
  },
  "indices": {

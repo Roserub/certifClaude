@@ -25,23 +25,297 @@
  "portes": {
   "ce-qu-est-un-prompt-sous-specifie": {
    "dessin": "question",
-   "accroche": "Trois réponses, aucune absurde, une seule voulue"
+   "accroche": "Trois réponses, aucune absurde, une seule voulue",
+   "lien": "Avant de corriger, comprends d'où vient une sortie qui change à chaque essai.",
+   "voir": {
+    "q": "Quel trou laisse ce prompt ?",
+    "signes": [
+     [
+      "Périmètre",
+      "barriere"
+     ],
+     [
+      "Format",
+      "feuille"
+     ],
+     [
+      "Conduite",
+      "humain"
+     ],
+     [
+      "Cas limites",
+      "question"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Il sort de son sujet",
+      "s": "Trou de périmètre : dis ce que Claude traite, ne traite pas, et où il envoie le reste.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La longueur change sans cesse",
+      "s": "Trou de format : dis qui lit la sortie et sous quelle forme.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Le ton change",
+      "s": "Trou de comportement : nomme le public et sa situation (« des clients sur téléphone, souvent agacés »). « Sois chaleureux » aide peu.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Il invente une date",
+      "s": "Trou de cas limite : écris quoi faire quand la donnée manque. « N'invente rien » ne propose rien.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Sous-spécification : deux réponses incompatibles respectent toutes les deux le prompt, et Claude comble le vide lui-même.",
+     "Les quatre trous : périmètre, format, comportement, cas limites. Nomme le trou avant de réécrire."
+    ],
+    "schema": true
+   }
   },
   "la-methode-de-l-echec-au-correctif": {
    "dessin": "loupe",
-   "accroche": "Et si le prompt était innocent ?"
+   "accroche": "Et si le prompt était innocent ?",
+   "lien": "Tu sais reconnaître un trou ; voici l'ordre pour remonter d'un échec à son remède.",
+   "voir": {
+    "q": "Mauvaise réponse. Où est la cause ?",
+    "signes": [
+     [
+      "Contexte",
+      "base"
+     ],
+     [
+      "Consigne",
+      "feuille"
+     ],
+     [
+      "Technique",
+      "outils"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "La politique citée est périmée",
+      "s": "L'information fournie est fausse : corrige l'index ou la recherche (retrieval), pas le prompt.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Deux réponses la respectent",
+      "s": "Consigne ambiguë : ajoute la règle et sa raison.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Consigne claire, mal suivie",
+      "s": "Change de technique, en dernier.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : regroupe 10 à 30 échecs par motif, vérifie que l'information était dans le contexte, corrige un trou à la fois.",
+     "Rejoue les échecs et aussi les cas qui marchaient."
+    ],
+    "schema": true
+   }
   },
   "corriger-sans-bloquer-les-variations-valides": {
    "dessin": "barriere",
-   "accroche": "L'interdit qui fait fuir les bons clients"
+   "accroche": "L'interdit qui fait fuir les bons clients",
+   "lien": "Une fois le trou trouvé, reste à le boucher sans casser ce qui marchait.",
+   "voir": {
+    "q": "Remboursement promis à tort. Quelle règle ?",
+    "signes": [
+     [
+      "Interdire",
+      "croix"
+     ],
+     [
+      "Borner",
+      "barriere"
+     ],
+     [
+      "Principe",
+      "boussole"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« N'en parle jamais »",
+      "s": "La promesse disparaît, mais « où en est mon remboursement ? » reçoit un refus. La règle vise le mot, pas la limite.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "« L'équipe retours décide »",
+      "s": "Claude explique la politique et donne le statut ; seul l'accord lui est retiré.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Une règle par incident",
+      "s": "La liste se recouvre et rate le cas suivant. Garde le principe, deux ou trois exemples et la conduite par défaut.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Trace la limite au bon endroit, donne la raison et dis quoi faire, pas seulement quoi éviter.",
+     "Garde une règle au mot près quand un seul comportement est acceptable, comme une mention légale.",
+     "Le prompt oriente, le code impose : une action coûteuse se bloque dans le code."
+    ],
+    "schema": true
+   }
   },
   "choisir-la-technique-selon-l-echec": {
    "dessin": "outils",
-   "accroche": "Sept techniques, une seule répond à ta panne"
+   "accroche": "Sept techniques, une seule répond à ta panne",
+   "lien": "Si la consigne est complète et l'échec persiste, chaque motif a sa technique.",
+   "voir": {
+    "q": "Quel échec, quelle technique ?",
+    "signes": [
+     [
+      "Exemples",
+      "liste"
+     ],
+     [
+      "Effort",
+      "engrenage"
+     ],
+     [
+      "Schéma",
+      "filtre"
+     ],
+     [
+      "Balises",
+      "etiquette"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Frontière P2 ou P3 floue",
+      "s": "Few-shot (quelques exemples) variés, proches de la frontière, et équilibrés.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Calcul faux, condition oubliée",
+      "s": "Thinking natif : monte l'effort, ou mets le calcul dans du code.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "JSON cassé",
+      "s": "Structured outputs : un JSON Schema impose la forme, pas la vérité. Prévois null pour « la donnée manque ».",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Document pris pour un ordre",
+      "s": "Balises XML : une par partie, nommée dans la consigne. Ce n'est pas une frontière de sécurité.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Commence sans exemple (zero-shot). Étape sautée dans une tâche longue : découpe en plusieurs appels avec un contrôle entre deux.",
+     "Exemples fixes lus en cache : presque rien. Le thinking se paie en sortie à chaque appel.",
+     "Structured outputs avec citations : erreur 400. Lis stop_reason avant de parser."
+    ],
+    "schema": true
+   }
   },
   "ce-qui-change-avec-les-modeles-recents": {
    "dessin": "panneau",
-   "accroche": "CRITIQUE : tu DOIS arrêter les MAJUSCULES"
+   "accroche": "CRITIQUE : tu DOIS arrêter les MAJUSCULES",
+   "lien": "Attention : un bon remède d'hier peut nuire aux modèles d'aujourd'hui.",
+   "voir": {
+    "q": "Vieux prompt, modèle récent. Que faire ?",
+    "signes": [
+     [
+      "Garder",
+      "ok"
+     ],
+     [
+      "Reformuler",
+      "plume"
+     ],
+     [
+      "Remplacer",
+      "reprise"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Tu DOIS TOUJOURS chercher »",
+      "s": "Il cherche même sans besoin. Écris la condition : « quand la question porte sur une commande ».",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Script en 12 étapes",
+      "s": "La réponse devient rigide : donne le but, les contraintes et la façon de vérifier.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Commencer la réponse par {",
+      "s": "Ce prefill renvoie une erreur 400 depuis la génération 4.6 : utilise les structured outputs.",
+      "oui": [
+       2
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Migration de base à l'ordre fixe",
+      "s": "Ici un seul ordre est sûr : garde le script exact.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Moins de pression et de scripts, mais garde le contexte que toi seul connais, souvent il en faut plus.",
+     "Erreurs 400 : prefill, tool_choice forcé (any ou tool) sur les modèles récents, temperature avec la version d'API 2026-10-21."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Les réponses pièges ont un air de famille : plus fort, plus strict, plus d'exemples."
   }
  },
  "indices": {

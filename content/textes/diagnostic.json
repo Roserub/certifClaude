@@ -25,35 +25,443 @@
  "portes": {
   "pourquoi-c-est-plus-dur-qu-un-bug-ordinaire": {
    "dessin": "claude",
-   "accroche": "Claude a bien recopié. La donnée était fausse."
+   "accroche": "Claude a bien recopié. La donnée était fausse.",
+   "lien": "Une mauvaise réponse n'est que le symptôme. Commence par voir pourquoi on se trompe de coupable.",
+   "voir": {
+    "q": "La garantie annonce 2028 au lieu de 2027. Pourquoi ?",
+    "signes": [
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Outil",
+      "outils"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Claude a halluciné",
+      "s": "La trace montre que l'outil get_warranty a renvoyé 2028 : Claude a recopié fidèlement une donnée fausse.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "L'outil a renvoyé 2028",
+      "s": "La faute naît dans l'outil et se voit bien plus tard. Ajouter « vérifie les dates » au prompt ne change rien.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Cherche la cause première : la première étape qui dévie, pas la dernière.",
+     "Trois pièges : faute et symptôme séparés, Claude compense une panne, un même essai ne donne pas toujours le même résultat."
+    ]
+   }
   },
   "les-quatre-origines": {
    "dessin": "humain",
-   "accroche": "Le suspect le plus accusé passe en dernier"
+   "accroche": "Le suspect le plus accusé passe en dernier",
+   "lien": "Puisque le modèle n'est pas toujours fautif, qui peut l'être ? Quatre suspects.",
+   "voir": {
+    "q": "Quel suspect vérifier, dans l'ordre ?",
+    "signes": [
+     [
+      "Harness",
+      "code"
+     ],
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Données",
+      "base"
+     ],
+     [
+      "Modèle",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Claude a reçu autre chose",
+      "s": "Harness (ton code autour du modèle) : prompt mal assemblé, historique coupé, raison d'arrêt ignorée, cache.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Appel correct, résultat faux",
+      "s": "Outil : erreur, lenteur, troncature, description ambiguë.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Le bon fait manque",
+      "s": "Données : document absent, périmé, contradictoire ou mal retrouvé par la recherche.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Entrée bonne, sortie fausse",
+      "s": "Sortie du modèle : la plus longue à prouver et souvent la première accusée. On l'accuse en dernier.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Question de l'expert : avec exactement ce que Claude a reçu et les mêmes outils, un bon expert aurait-il réussi ? Sinon, la panne est en amont.",
+     "Cinquième cas, rare : le fournisseur. Rien n'a changé chez toi ni chez tes outils : page d'état, puis signale avec les identifiants de requête."
+    ],
+    "schema": true
+   }
   },
   "la-methode-etape-par-etape": {
    "dessin": "loupe",
-   "accroche": "Quarante étapes, cinq ou six questions, un coupable"
+   "accroche": "Quarante étapes, cinq ou six questions, un coupable",
+   "lien": "Les suspects listés, voici comment en disculper un à un.",
+   "voir": {
+    "q": "30 essais, 12 échecs. Qu'est-ce qui répare ?",
+    "jauges": [
+     "Échecs"
+    ],
+    "cas": [
+     {
+      "b": "Requête d'origine",
+      "s": "La requête exacte, rejouée 30 fois : 12 échecs.",
+      "v": [
+       [
+        40,
+        "12 / 30"
+       ]
+      ]
+     },
+     {
+      "b": "Modèle supérieur",
+      "s": "11 échecs : presque pas de changement, ce n'est sans doute pas une limite de capacité.",
+      "v": [
+       [
+        37,
+        "11 / 30"
+       ]
+      ]
+     },
+     {
+      "b": "Bon document placé à la main",
+      "s": "1 échec : la faute est dans le retrieval (la recherche) ou dans le corpus.",
+      "v": [
+       [
+        3,
+        "1 / 30"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Méthode : capturer la requête rendue (celle vraiment envoyée), mesurer un taux sur N essais, bissecter la trace, changer une seule pièce, verrouiller par un test de régression.",
+     "Zéro échec sur 30 laisse possible un taux d'environ 10 %. Trois ou quatre succès ne valident rien.",
+     "Requête reconstruite depuis les journaux d'outils toujours juste : l'assemblage est fautif. Associe les résultats par tool_use_id."
+    ],
+    "schema": true
+   }
   },
   "deux-axes-pour-s-orienter": {
    "dessin": "boussole",
-   "accroche": "Toujours ou parfois ? Ce n'est pas la même enquête"
+   "accroche": "Toujours ou parfois ? Ce n'est pas la même enquête",
+   "lien": "Avant même de bissecter, deux questions rangent la panne.",
+   "voir": {
+    "q": "Contexte correct ou faux ? Échec constant ou non ?",
+    "signes": [
+     [
+      "Amont",
+      "usine"
+     ],
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Constant",
+      "horloge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Contexte faux, constant",
+      "s": "Amont cassé : document absent, outil faux, historique tronqué. Lis la requête reçue.",
+      "oui": [
+       0,
+       2
+      ]
+     },
+     {
+      "b": "Contexte faux, intermittent",
+      "s": "Environnement instable : timeout, course entre appels, index en mise à jour, routage vers deux versions.",
+      "oui": [
+       0
+      ],
+      "non": [
+       2
+      ]
+     },
+     {
+      "b": "Contexte correct, constant",
+      "s": "Prompt ou capacité : consignes contradictoires ou tâche trop dure. Teste un niveau supérieur.",
+      "oui": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Contexte correct, parfois",
+      "s": "Variance du modèle : consigne ambiguë. Clarifie, monte l'effort, vérifie la sortie.",
+      "oui": [
+       1
+      ],
+      "non": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un contexte faux accuse l'amont, un contexte correct accuse le prompt ou le modèle."
+    ],
+    "schema": true
+   }
   },
   "symptome-hypotheses-test-correction": {
    "dessin": "ok",
-   "accroche": "« C'est fait. » Et rien n'est fait."
+   "accroche": "« C'est fait. » Et rien n'est fait.",
+   "lien": "Rangée ou non, chaque panne a un test qui départage les hypothèses.",
+   "voir": {
+    "q": "Quel test pour ce symptôme ?",
+    "signes": [
+     [
+      "Document",
+      "feuille"
+     ],
+     [
+      "État réel",
+      "loupe"
+     ],
+     [
+      "Cache",
+      "boite"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Fait inventé sans source",
+      "s": "Place le bon document à la main. Si ça répare, revois retrieval ou corpus. Sinon, exige des citations et permets « je ne sais pas ».",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« C'est fait », rien n'est fait",
+      "s": "Vérifie l'état réel. Rends l'erreur explicite (is_error: true), contrôle le résultat par du code.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Faux, puis juste plus tard",
+      "s": "Cache dont la clé oublie un paramètre : deux appels ne différant que par lui, avec puis sans cache.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Échec en parallèle seulement",
+      "s": "Course entre outils ou résultats intervertis : rejoue la même exécution en série.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Demande d'abord ce qui a changé : superpose la qualité et l'historique de déploiement, corpus et serveurs MCP compris.",
+     "Ton code peut faire passer Claude pour faible : arguments coupés par max_tokens, texte après un résultat d'outil, stop_reason ignoré.",
+     "Deux consignes contraires : écris laquelle passe avant et quand, pas une troisième règle."
+    ],
+    "schema": true
+   }
   },
   "le-refus-et-l-ancrage-rate": {
    "dessin": "croix",
-   "accroche": "Trois refus se ressemblent. L'un vient de ton code."
+   "accroche": "Trois refus se ressemblent. L'un vient de ton code.",
+   "lien": "Deux classes de panne sont souvent corrigées au mauvais endroit : le refus et l'ancrage.",
+   "voir": {
+    "q": "D'où vient ce refus ?",
+    "signes": [
+     [
+      "Classifieur",
+      "bouclier"
+     ],
+     [
+      "Claude",
+      "claude"
+     ],
+     [
+      "Garde-fou",
+      "barriere"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "stop_reason: refusal",
+      "s": "Classifieur de sûreté : lis stop_details.category. Une demande légitime passe souvent sur un autre modèle ; reasoning_extraction : change le prompt.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "end_turn, Claude décline",
+      "s": "Ses propres mots : relis d'abord ton system prompt, trop prudent ou trop vague.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Sortie bonne, bloquée après",
+      "s": "Ton garde-fou de sortie écarte à tort une réponse valide : c'est lui qu'il faut corriger.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Tout est refusé ensuite",
+      "s": "Le tour refusé reste dans l'historique : retire-le ou continue sur le modèle de fallback (sauf reasoning_extraction).",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Ancrage raté (réponse mal appuyée sur ses sources), quatre étapes : corpus, retrieval, génération, citation.",
+     "Pour trouver le déclencheur d'un refus, rejoue en retirant une seule pièce. Une erreur 400 ou 429 n'est pas un refus."
+    ]
+   }
   },
   "pannes-multi-tours-multi-agents-et-non-deterministes": {
    "dessin": "de",
-   "accroche": "Chacun a bien travaillé, et le résultat est faux"
+   "accroche": "Chacun a bien travaillé, et le résultat est faux",
+   "lien": "Plus la conversation ou le système grossit, plus la faute peut se cacher loin.",
+   "voir": {
+    "q": "Où l'information s'est-elle perdue ?",
+    "signes": [
+     [
+      "Multi-tours",
+      "reprise"
+     ],
+     [
+      "Délégation",
+      "lien"
+     ],
+     [
+      "Cohortes",
+      "graphe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Règle oubliée après 50 tours",
+      "s": "Cherche-la dans la requête du tour fautif et compare le résumé de compaction aux messages d'origine.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Sous-agent : « terminé »",
+      "s": "Lis la consigne, sa trace, son compte rendu, puis la synthèse. Exige des preuves : clause, page, chiffres.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "4 % d'échecs « au hasard »",
+      "s": "Regroupe en cohortes (modèle, version, région, longueur) : la panne est souvent constante sur une tranche.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "En multi-agents, la première étape où l'information disparaît est celle à corriger ; pense à l'attente circulaire et au sous-agent hors périmètre.",
+     "Une plainte sur « le modèle » se vérifie d'abord dans le harness, et par cohorte."
+    ],
+    "schema": true
+   }
   },
   "un-diagnostic-complet": {
    "dessin": "graphe",
-   "accroche": "0 % d'un côté, 71 % de l'autre : pas un hasard"
+   "accroche": "0 % d'un côté, 71 % de l'autre : pas un hasard",
+   "lien": "Voyons toute la méthode sur un cas complet.",
+   "voir": {
+    "q": "12 % de préavis faux. Qu'est-ce que tu fais ?",
+    "signes": [
+     [
+      "Journal",
+      "calendrier"
+     ],
+     [
+      "Cohortes",
+      "graphe"
+     ],
+     [
+      "Rejeu",
+      "reprise"
+     ],
+     [
+      "Modèle",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Qu'est-ce qui a changé ?",
+      "s": "La veille, read_contract s'est mis à couper à 20 000 caractères, sans le signaler.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Découper en cohortes",
+      "s": "0 % d'échecs sur les contrats courts, 71 % au-delà de 30 pages : la panne suit la longueur.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Rejouer avec le texte complet",
+      "s": "0 échec contre 22 sur 30 avec la coupure ; un modèle supérieur en laisse 21.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Passer à un modèle plus fort",
+      "s": "Effet nul pour un coût plus élevé : on pagine l'outil et on fait citer clause et page.",
+      "non": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Ajouter « lis bien les avenants » ne sert à rien : Claude ne peut pas lire un texte qu'il n'a pas reçu.",
+     "Termine par des cas de régression et une alerte sur les résultats tronqués."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, méfie-toi des remèdes tentés avant d'avoir lu la trace."
   }
  },
  "indices": {

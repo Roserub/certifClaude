@@ -29,23 +29,300 @@
  "portes": {
   "pourquoi-tes-tableaux-de-bord-restent-verts": {
    "dessin": "sablier",
-   "accroche": "Onze jours d'anciens tarifs, zéro alerte"
+   "accroche": "Onze jours d'anciens tarifs, zéro alerte",
+   "lien": "Commençons par la mauvaise surprise : tout est vert, et les clients reçoivent du faux.",
+   "voir": {
+    "q": "HTTP 200. Qu'est-ce qui cloche ?",
+    "signes": [
+     [
+      "Arrêt",
+      "panneau"
+     ],
+     [
+      "Fraîcheur",
+      "horloge"
+     ],
+     [
+      "Boucle",
+      "reprise"
+     ],
+     [
+      "Secours",
+      "bouclier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Réponses coupées ou refusées",
+      "s": "Suis la répartition des stop_reason (la raison d'arrêt) et compte les refus à part des erreurs.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Anciens tarifs cités",
+      "s": "La réponse est fidèle à un document périmé : surveille l'âge du document le plus récent et des sondes à réponse connue.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Agent qui boucle",
+      "s": "Chaque tour répond 200 : regarde les tours et le coût par tâche, au p99 (les 1 % les plus lourds).",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Modèle de secours permanent",
+      "s": "Disponibilité parfaite : mesure la part des réponses servies par le fallback (modèle de secours).",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "La panne typique d'un système LLM répond HTTP 200 : il faut un signal sur le contenu ou sur l'issue de la tâche.",
+     "La groundedness (ancrage sur les documents) mesure la fidélité à la source, pas sa fraîcheur."
+    ]
+   }
   },
   "choisir-ses-sli": {
    "dessin": "balance",
-   "accroche": "La configuration la moins chère coûte plus cher"
+   "accroche": "La configuration la moins chère coûte plus cher",
+   "lien": "Pour voir ces pannes, il faut définir ce que veut dire « bon » pour l'utilisateur.",
+   "voir": {
+    "q": "Quelle configuration coûte le moins ?",
+    "jauges": [
+     "Tâches réussies",
+     "Coût par réussite"
+    ],
+    "cas": [
+     {
+      "b": "A : 0,040 $, 70 % réussies",
+      "s": "Par tâche réussie, A revient à environ 0,057 $, sans même compter le travail humain sur ses échecs.",
+      "v": [
+       [
+        70,
+        "70 %"
+       ],
+       [
+        100,
+        "0,057 $"
+       ]
+      ]
+     },
+     {
+      "b": "B : 0,050 $, 95 % réussies",
+      "s": "Plus chère à l'appel, mais 0,053 $ par tâche réussie : c'est la moins chère.",
+      "v": [
+       [
+        95,
+        "95 %"
+       ],
+       [
+        93,
+        "0,053 $"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Un SLI (indicateur de service) = bons événements / événements valides, à plusieurs étages : service, réponse exploitable, tâche réussie, qualité, résultat métier.",
+     "Coût par tâche réussie = dépense totale / tâches réussies. Un refus ou une coupure n'est pas un succès."
+    ],
+    "schema": true
+   }
   },
   "slo-budget-d-erreur-et-burn-rate": {
    "dessin": "alarme",
-   "accroche": "Tout échoue, et cette alarme ne peut pas sonner"
+   "accroche": "Tout échoue, et cette alarme ne peut pas sonner",
+   "lien": "Tes indicateurs choisis, fixe un objectif et demande à quelle vitesse tu le rates.",
+   "voir": {
+    "q": "SLO à 99 % sur 30 jours. Que faire ?",
+    "jauges": [
+     "Burn rate",
+     "Budget tient"
+    ],
+    "cas": [
+     {
+      "b": "2 % d'échecs",
+      "s": "Burn rate 2 : le budget d'erreur tient 15 jours. Un ticket suffit.",
+      "v": [
+       [
+        14,
+        "2"
+       ],
+       [
+        50,
+        "15 jours"
+       ]
+      ]
+     },
+     {
+      "b": "14 % d'échecs",
+      "s": "Burn rate 14 : budget vide en un peu plus de 2 jours, on réveille quelqu'un. Juste sous 14,4, c'est l'alerte à 6 sur 6 h qui sonne.",
+      "v": [
+       [
+        96,
+        "14"
+       ],
+       [
+        7,
+        "2 jours"
+       ]
+      ]
+     },
+     {
+      "b": "1 % d'échecs",
+      "s": "Burn rate 1 : le budget dure exactement la période.",
+      "v": [
+       [
+        7,
+        "1"
+       ],
+       [
+        100,
+        "30 jours"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Burn rate = taux d'échec observé / taux autorisé. Seuils de départ : 14,4 sur 1 h et 6 sur 6 h (appel), 1 sur 3 jours (ticket).",
+     "Maximum : 1 / (1 − SLO), soit 10 pour un SLO de 90 % : un seuil à 14,4 n'y sonnerait jamais.",
+     "Qualité notée sur échantillon : fenêtre plus longue ou alerte sur l'intervalle de confiance, et ticket de jour sauf chute massive."
+    ],
+    "schema": true
+   }
   },
   "detecter-la-derive-et-la-regression": {
    "dessin": "courbe",
-   "accroche": "Trois points perdus, et rien n'est cassé"
+   "accroche": "Trois points perdus, et rien n'est cassé",
+   "lien": "Une courbe baisse : avant d'accuser ton système, cherche ce qui a bougé autour.",
+   "voir": {
+    "q": "Le score baisse. Que vérifier ?",
+    "signes": [
+     [
+      "Trafic",
+      "graphe"
+     ],
+     [
+      "Juge",
+      "balance"
+     ],
+     [
+      "Déploiement",
+      "colis"
+     ],
+     [
+      "Dérive",
+      "boussole"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le trafic a changé",
+      "s": "Plus de questions complexes : la moyenne passe de 91,7 à 88,4 % sans aucune régression. Compare segment par segment.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Le juge a changé",
+      "s": "Nouveau modèle ou rubric : recalibre sur un lot étalon noté par des humains.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un déploiement coïncide",
+      "s": "Régression : rollback (remettre la version d'avant), puis cherche la cause.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Rien de tout cela",
+      "s": "Dérive (drift) externe : index, outil tiers ou usages, sans que tu aies rien touché.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Petit segment (nouveau canal, pays) : donne-lui sa courbe et un seuil au-dessus de son propre bruit, car la moyenne le cache.",
+     "Changement de modèle : sondes fixes dans le vrai chemin, canary (petite part du trafic) comparé au même moment, baseline (référence) refaite.",
+     "Usage anormal, comparé à l'habitude du tenant (client) : boucle, limiter ; plusieurs signes de vol, couper la clé ; ambigu, enquêter. Plafond quotidien."
+    ],
+    "schema": true
+   }
   },
   "analyser-des-traces-a-grande-echelle": {
    "dessin": "graphe",
-   "accroche": "Présent dans la moitié des échecs, et innocent"
+   "accroche": "Présent dans la moitié des échecs, et innocent",
+   "lien": "Tu sais qu'il y a un problème ; les traces doivent dire où, et combien il pèse.",
+   "voir": {
+    "q": "Que peux-tu conclure ?",
+    "signes": [
+     [
+      "Taux",
+      "jauge"
+     ],
+     [
+      "Lift",
+      "loupe"
+     ],
+     [
+      "Priorité",
+      "trophee"
+     ],
+     [
+      "Racine",
+      "arbre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "48 % d'échecs en tail sampling",
+      "s": "Ce tri final garde les échecs : repondère chaque trace par l'inverse de sa probabilité de tirage, pour le vrai taux.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "L'outil X : moitié des échecs",
+      "s": "Il est aussi dans la moitié des tâches. Le lift (taux du groupe / taux global) proche de 1 ne le désigne pas.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Quel groupe réparer d'abord ?",
+      "s": "Échecs évitables = tâches × écart avec le taux du reste, puis × coût d'un cas. L'irréversible grave passe devant.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Des traces à trous",
+      "s": "Décide l'échantillonnage une seule fois, à la racine, et transmets la décision aux sous-agents.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois traces ne prouvent rien : compte par cohorte. Zéro défaut sur 200 laisse encore possible un taux de 1,5 % (3 / n).",
+     "Head sampling (au départ) : taux juste, échecs rares manqués. Tail sampling (à la fin) : pour un agent, allonge l'attente de 30 s par défaut.",
+     "Retire les données personnelles avant d'étiqueter une trace avec un modèle."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Dernier tour : les réflexes qui rassurent et ne détectent rien."
   }
  },
  "indices": {

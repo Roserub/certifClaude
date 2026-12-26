@@ -29,39 +29,506 @@
  "portes": {
   "du-bricolage-local-au-plugin": {
    "dessin": "pile",
-   "accroche": "Trois copies, trois versions, une seule corrigée"
+   "accroche": "Trois copies, trois versions, une seule corrigée",
+   "lien": "Tout commence par un dossier que d'autres équipes copient, chacune à sa façon.",
+   "voir": {
+    "q": "Ce workflow marche chez toi. Et ailleurs ?",
+    "signes": [
+     [
+      "Chemin",
+      "carte"
+     ],
+     [
+      "Token",
+      "cle"
+     ],
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Savoir",
+      "ampoule"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Chemin /home/lea/scripts",
+      "s": "Introuvable ailleurs : livre le script dans le plugin et appelle-le par ${CLAUDE_PLUGIN_ROOT}.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Token dans le shell de l'auteur",
+      "s": "Accès refusé, ou tout passe sous un seul nom : demande la valeur à chacun par userConfig, avec \"sensitive\": true.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "jq absent du poste",
+      "s": "Un script de contrôle peut tout laisser passer : vérifie l'outil au début et refuse s'il manque.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Règle jamais écrite",
+      "s": "Résultat faux sans aucune erreur : écris la règle dans la Skill avec un exemple. CLAUDE.md du dépôt d'origine : pareil.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois étapes : éprouver dans .claude/, emballer en plugin quand une deuxième équipe en a besoin, imposer seulement sécurité et conformité.",
+     "Pour trouver les dépendances cachées : poste neuf, dépôt d'une autre équipe, compte sans droits particuliers, tâche au résultat connu."
+    ]
+   }
   },
   "choisir-la-bonne-brique": {
    "dessin": "puzzle",
-   "accroche": "« Toujours » et « parfois » ne se rangent pas ensemble"
+   "accroche": "« Toujours » et « parfois » ne se rangent pas ensemble",
+   "lien": "Avant d'emballer, vérifie que chaque morceau est dans la bonne brique.",
+   "voir": {
+    "q": "Quelle brique pour ce besoin ?",
+    "signes": [
+     [
+      "Hook",
+      "barriere"
+     ],
+     [
+      "Skill",
+      "livre"
+     ],
+     [
+      "Sous-agent",
+      "ruche"
+     ],
+     [
+      "MCP",
+      "prise"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Toujours », sans exception",
+      "s": "Hook (ou règle de permission deny) : Claude Code l'exécute, le modèle ne décide pas.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Procédure longue, rare",
+      "s": "Skill : seule la description est là au départ, le corps se charge à la demande.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Gros journaux à lire en entier",
+      "s": "Sous-agent : il travaille dans son propre contexte et ne rend qu'un résumé.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Lire ou écrire dans un système",
+      "s": "Serveur MCP : outils typés, authentification et droits propres.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Une règle qui doit tenir à chaque fois ne va pas dans une Skill : hook PreToolUse ou règle deny. Une Skill reste un conseil.",
+     "Un raccourci tapé par une personne : Skill appelée par /nom. Un workflow qui combine plusieurs briques mérite un plugin."
+    ],
+    "schema": true
+   }
   },
   "anatomie-d-un-plugin": {
    "dessin": "dossier",
-   "accroche": "Un seul fichier a le droit d'entrer dans ce dossier"
+   "accroche": "Un seul fichier a le droit d'entrer dans ce dossier",
+   "lien": "Les briques choisies, voyons comment elles se rangent dans un plugin.",
+   "voir": {
+    "q": "Le plugin s'installe, mais ça ne marche pas. Pourquoi ?",
+    "signes": [
+     [
+      "Rangement",
+      "dossier"
+     ],
+     [
+      "Hook",
+      "barriere"
+     ],
+     [
+      "Cache",
+      "boite"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Skills dans .claude-plugin/",
+      "s": "Aucune Skill proposée : seul plugin.json va là. skills/, agents/ et hooks/ vont à la racine.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Le hook n'a rien bloqué",
+      "s": "Script introuvable ou trop lent : l'appel passe par défaut. \"onFailure\": \"block\" le refuse. Seul le code 2 bloque.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Script qui lit ../partage",
+      "s": "Le plugin installé est copié dans un cache : il n'y trouvera rien.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Consignes dans son CLAUDE.md",
+      "s": "Un CLAUDE.md à la racine d'un plugin n'est pas chargé : mets les consignes dans une Skill.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Seule clé obligatoire du manifeste : name, qui préfixe Skills et agents.",
+     "Hook de contrôle : refuser (code 2) si jq manque, et onFailure block. ${CLAUDE_PLUGIN_ROOT} change à chaque version ; ${CLAUDE_PLUGIN_DATA} persiste.",
+     "claude plugin validate --strict en CI."
+    ]
+   }
   },
   "distribuer-par-une-marketplace": {
    "dessin": "guichet",
-   "accroche": "Déclarer un plugin ne l'installe pas"
+   "accroche": "Déclarer un plugin ne l'installe pas",
+   "lien": "Le plugin est rangé. Comment arrive-t-il chez les autres ?",
+   "voir": {
+    "q": "Où mettre ce catalogue ?",
+    "signes": [
+     [
+      "Dépôt",
+      "dossier"
+     ],
+     [
+      "Interne",
+      "batiment"
+     ],
+     [
+      "Image",
+      "boite"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Une équipe, un dépôt",
+      "s": "Le dossier .claude/ du dépôt suffit : rien à distribuer.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Plusieurs équipes, interne",
+      "s": "Marketplace privée dans un dépôt git : chaque poste doit déjà avoir un identifiant git enregistré.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "CI ou réseau fermé",
+      "s": "Dossier de plugins copié dans l'image (seed), indiqué par CLAUDE_CODE_PLUGIN_SEED_DIR.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "enabledPlugins dans un dépôt",
+      "s": "Cela propose le plugin à l'équipe, sans l'installer d'office. Pour imposer : les managed settings.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Une marketplace est un catalogue (.claude-plugin/marketplace.json). Identifiant : plugin@marketplace.",
+     "Portées : user (toi), project (toute l'équipe, fichier versionné), local (toi, ce dépôt)."
+    ]
+   }
   },
   "versionner-epingler-revenir-en-arriere": {
    "dessin": "etiquette",
-   "accroche": "Le correctif est publié. Personne ne l'a reçu."
+   "accroche": "Le correctif est publié. Personne ne l'a reçu.",
+   "lien": "Une fois distribué, il faut maîtriser quelle version chacun exécute.",
+   "voir": {
+    "q": "Comment figer ou livrer cette version ?",
+    "signes": [
+     [
+      "version",
+      "etiquette"
+     ],
+     [
+      "sha",
+      "ancre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Correctif fusionné, sans effet",
+      "s": "La version 1.3.0 n'a pas bougé : la copie en cache reste. Incrémente-la ou retire le champ.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Plugin tiers relu",
+      "s": "Épingle par sha : un tag se déplace, un commit non. Une relecture ne vaut que pour un commit.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Canary avant tous",
+      "s": "Deux marketplaces, stable et latest, sur deux commits de versions différentes ou sans version.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Le champ version garde les utilisateurs sur la copie installée. Le sha fige le contenu (sha256 pour une archive).",
+     "Mise à jour automatique coupée par défaut pour un catalogue interne ajouté depuis un dépôt : active autoUpdate.",
+     "Rollback : pointe le catalogue vers le commit précédent, avec une version différente de celle en cache."
+    ],
+    "schema": true
+   }
   },
   "separer-l-impose-du-libre": {
    "dessin": "cadenas",
-   "accroche": "Un garde-fou que chacun peut couper, est-ce un garde-fou ?"
+   "accroche": "Un garde-fou que chacun peut couper, est-ce un garde-fou ?",
+   "lien": "Certaines choses ne se discutent pas : sépare ce que le centre impose du reste.",
+   "voir": {
+    "q": "Quelle clé ajouter aux managed settings ?",
+    "signes": [
+     [
+      "Connaître",
+      "carte"
+     ],
+     [
+      "Activer",
+      "ampoule"
+     ],
+     [
+      "Fermer",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Activer le plugin partout",
+      "s": "enabledPlugins à true installe et active de force, si le catalogue est enregistré et admis.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Faire connaître le catalogue",
+      "s": "extraKnownMarketplaces enregistre le catalogue sur chaque poste, sans interdire les autres.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Refuser les autres sources",
+      "s": "strictKnownMarketplaces n'admet que les sources listées, sans rien installer.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Imposer et fermer : extraKnownMarketplaces, enabledPlugins et strictKnownMarketplaces ensemble. disableSideloadFlags bloque --plugin-dir et consorts.",
+     "allowManagedHooksOnly : seuls les hooks gérés, ceux des plugins imposés et de l'Agent SDK. Les réglages du projet se coupent en local.",
+     "Au centre : sécurité, journalisation, sources admises. À l'équipe : Skills de métier et choix des plugins. Un plugin imposé reste petit."
+    ],
+    "schema": true
+   }
   },
   "securite-des-plugins-tiers": {
    "dessin": "intrus",
-   "accroche": "Installer, c'est accepter d'exécuter"
+   "accroche": "Installer, c'est accepter d'exécuter",
+   "lien": "Imposé ou choisi, un plugin tiers exécute du code avec tes droits.",
+   "voir": {
+    "q": "Qu'est-ce qui s'exécute sans que Claude décide ?",
+    "signes": [
+     [
+      "Seul",
+      "eclair"
+     ],
+     [
+      "Au chargem.",
+      "livre"
+     ],
+     [
+      "Contrôlé",
+      "bouclier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Hooks, monitors, mods, MCP",
+      "s": "Ils démarrent seuls, hors de la sandbox et sans les règles de permission : à relire en premier.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Ligne !`commande` d'une Skill",
+      "s": "Elle se lance au chargement, avant que Claude lise. Un hook PreToolUse ne la voit pas.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Appel d'outil par Claude",
+      "s": "Il reste soumis aux permissions, et à la sandbox pour Bash.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre de relecture : ce qui démarre seul, puis hooks et scripts, .mcp.json, exécutables, puis Skills et agents, enfin l'origine.",
+     "claude plugin validate et les evals ne remplacent pas un audit de sécurité.",
+     "Sans surveillance : conteneur jetable, identité de service, dontAsk, pannes provoquées, et pas de --bare si un hook protège."
+    ],
+    "schema": true
+   }
   },
   "mesurer-le-cout-et-l-effet": {
    "dessin": "graphe",
-   "accroche": "90 avec le plugin, 88 sans lui. Bravo ?"
+   "accroche": "90 avec le plugin, 88 sans lui. Bravo ?",
+   "lien": "Un plugin sûr peut encore être inutile : mesure ce qu'il coûte et ce qu'il apporte.",
+   "voir": {
+    "q": "Garder ce plugin ?",
+    "jauges": [
+     "Sans le plugin",
+     "Avec le plugin"
+    ],
+    "cas": [
+     {
+      "b": "55 sans lui, 90 avec lui",
+      "s": "Un écart de 35 points : le plugin apporte quelque chose.",
+      "v": [
+       [
+        55,
+        "55"
+       ],
+       [
+        90,
+        "90"
+       ]
+      ]
+     },
+     {
+      "b": "88 sans lui, 90 avec lui",
+      "s": "Les deux suites passent, mais 2 points d'écart coûtent du contexte et de la maintenance.",
+      "v": [
+       [
+        88,
+        "88"
+       ],
+       [
+        90,
+        "90"
+       ]
+      ]
+     },
+     {
+      "b": "La CI est verte",
+      "s": "Le seuil porte sur le score avec plugin : la CI verte ne dit rien de l'écart, elle doit le lire et décider.",
+      "v": [
+       [
+        88,
+        ""
+       ],
+       [
+        90,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Coût : claude plugin details (et /context pour les outils MCP). Les descriptions pèsent à chaque session, le corps d'une Skill à l'usage.",
+     "Effet : claude plugin eval compare avec et sans le plugin. Ajoute des cas où il ne doit pas se déclencher.",
+     "Au-delà de 1 % de la fenêtre pour la liste des Skills, des descriptions sont retirées et certaines ne se déclenchent plus."
+    ],
+    "note": "Scores d'exemple du module.",
+    "schema": true
+   }
   },
   "gouverner-le-catalogue": {
    "dessin": "badge",
-   "accroche": "Qui s'occupe du plugin que plus personne n'ouvre ?"
+   "accroche": "Qui s'occupe du plugin que plus personne n'ouvre ?",
+   "lien": "Dernière question : qui s'occupe du catalogue après le lancement ?",
+   "voir": {
+    "q": "Que faire à ce moment de la vie du plugin ?",
+    "signes": [
+     [
+      "Entrée",
+      "porte"
+     ],
+     [
+      "Vie",
+      "reprise"
+     ],
+     [
+      "Sortie",
+      "poubelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Entrée au catalogue",
+      "s": "Un propriétaire, une relecture de sécurité, des evals avec un écart positif.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Changement risqué",
+      "s": "Nouvelle version avec une note, d'abord au groupe pilote.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Retrait",
+      "s": "Annonce la date et le remplaçant. Les copies installées restent, sauf avec forceRemoveDeletedPlugins.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Nomme un propriétaire : une Skill que personne ne suit donne des consignes périmées avec la même assurance.",
+     "forceRemoveDeletedPlugins dans marketplace.json désinstalle, sauf les plugins imposés par les managed settings."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, repère les solutions qui n'imposent rien alors que l'énoncé dit « toujours »."
   }
  },
  "indices": {

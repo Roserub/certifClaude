@@ -25,35 +25,473 @@
  "portes": {
   "ce-qui-change-avec-un-systeme-llm": {
    "dessin": "piece",
-   "accroche": "Trois heures de remises folles, tableau tout vert"
+   "accroche": "Trois heures de remises folles, tableau tout vert",
+   "lien": "Avant les gestes d'urgence, vois pourquoi un incident avec un modèle ne ressemble pas aux autres.",
+   "voir": {
+    "q": "Tableau tout vert : y a-t-il un incident ?",
+    "signes": [
+     [
+      "Technique",
+      "serveur"
+     ],
+     [
+      "Qualité",
+      "loupe"
+     ],
+     [
+      "Action",
+      "eclair"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Panne classique",
+      "s": "Des erreurs 500 ou une latence qui explose : l'alerte technique la voit.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Remises trop généreuses",
+      "s": "Trois heures de dommage avec HTTP 200 partout : il faut aussi des signaux de qualité et d'action.",
+      "oui": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Courriels déjà envoyés",
+      "s": "Rétablir le service ne les efface pas : mémoire écrite et fiches modifiées restent aussi.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Aucun déploiement de code",
+      "s": "Le changement peut être un prompt, un index, une description d'outil, un serveur MCP tiers ou un modèle.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un incident LLM peut se dérouler sans aucune erreur technique.",
+     "La panne n'apparaît souvent que dans une part des essais : on la rejoue plusieurs fois, avec la trace complète."
+    ],
+    "schema": true
+   }
   },
   "detecter": {
    "dessin": "alarme",
-   "accroche": "L'alerte la plus parlante ne lit pas une seule phrase"
+   "accroche": "L'alerte la plus parlante ne lit pas une seule phrase",
+   "lien": "Puisque les erreurs HTTP ne suffisent pas, choisis d'autres alarmes.",
+   "voir": {
+    "q": "Quelle famille de signaux le voit ?",
+    "signes": [
+     [
+      "Technique",
+      "serveur"
+     ],
+     [
+      "Contenu",
+      "feuille"
+     ],
+     [
+      "Action",
+      "eclair"
+     ],
+     [
+      "Usage",
+      "compteur"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "429 et latence",
+      "s": "Signal technique : panne du fournisseur, quota ou réseau.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Réponses sans source",
+      "s": "Signal de contenu, comme un juge sur échantillon : il voit un agent qui répond de mémoire. Code HTTP, latence et coût restent normaux.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "4 fois plus de bons qu'hier",
+      "s": "Signal d'action, le plus parlant : un compteur métier n'a pas besoin de juger une phrase.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Tokens par tâche en hausse",
+      "s": "Signal d'usage : boucle d'agent, abus ou cache perdu.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Quatre familles : technique, contenu, action, usage, plus les retours d'utilisateurs. Au moins une alerte par famille.",
+     "Après un incident silencieux, demande quel nombre a bougé dès la première minute, par exemple la part de réponses sans appel à la recherche, et mets une alerte dessus."
+    ]
+   }
   },
   "trier": {
    "dessin": "balance",
-   "accroche": "0,3 % d'erreurs, 600 conversations par jour"
+   "accroche": "0,3 % d'erreurs, 600 conversations par jour",
+   "lien": "L'alerte a sonné. En cinq minutes, il faut décider à quel point c'est grave.",
+   "voir": {
+    "q": "Quelle gravité (SEV1 est la pire) ?",
+    "jauges": [
+     "Gravité"
+    ],
+    "cas": [
+     {
+      "b": "Virements à tort en masse",
+      "s": "Irréversible et étendu : SEV1, on coupe tout de suite.",
+      "v": [
+       [
+        100,
+        "SEV1"
+       ]
+      ]
+     },
+     {
+      "b": "Un solde montré à un tiers",
+      "s": "Une fuite de données est SEV1 dès le premier cas : coupe l'accès à ces données et préviens le juridique.",
+      "v": [
+       [
+        100,
+        "SEV1"
+       ]
+      ]
+     },
+     {
+      "b": "Fausses réponses en masse",
+      "s": "SEV2, à mitiger dans l'heure. Si des personnes ont pu agir d'après elles, traite le dommage comme irréversible.",
+      "v": [
+       [
+        66,
+        "SEV2"
+       ]
+      ]
+     },
+     {
+      "b": "Qualité dégradée, cas rare",
+      "s": "SEV3 : réversible et peu de personnes, on traite en journée.",
+      "v": [
+       [
+        30,
+        "SEV3"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Cinq questions : ça continue ? réversible ? qui est touché ? qu'est-ce qui a changé ? chez nous ou chez le fournisseur ?",
+     "La gravité suit l'irréversibilité et l'étendue, pas le taux d'erreurs : 0,3 % de 200 000 conversations font 600 réponses fausses."
+    ],
+    "schema": true
+   }
   },
   "mitiger-avant-la-cause-racine": {
    "dessin": "prise",
-   "accroche": "Un interrupteur jamais essayé est une hypothèse"
+   "accroche": "Un interrupteur jamais essayé est une hypothèse",
+   "lien": "La gravité est posée. Arrête le dommage avant même de savoir pourquoi.",
+   "voir": {
+    "q": "Quel premier geste ?",
+    "signes": [
+     [
+      "Kill switch",
+      "prise"
+     ],
+     [
+      "Rollback",
+      "reprise"
+     ],
+     [
+      "Lecture",
+      "oeil"
+     ],
+     [
+      "File",
+      "sablier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un seul outil nuit",
+      "s": "Kill switch de l'outil : lu par le harness à chaque appel, sans déploiement. Une phrase dans le prompt n'en est pas un.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Ça suit un déploiement",
+      "s": "Rollback de l'ensemble versionné : prompt, modèle, outils, réglages, index. Jamais le prompt seul.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Plusieurs actions, cause floue",
+      "s": "Passe en lecture seule (mode dégradé) : toutes les actions s'arrêtent, les réponses justes restent.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Fournisseur en panne",
+      "s": "Fallback seulement vers une cible déjà testée. Sinon file d'attente, surtout si personne n'attend le résultat.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Le plus petit geste qui arrête le dommage. Couper l'interface n'arrête pas les agents planifiés : coupe leurs déclencheurs et interromps les sessions.",
+     "Une session ouverte garde sa version après un rollback : interromps-la. Index faux : reviens à celui de la veille et suspends la reconstruction.",
+     "Répare les données déjà écrites (isolées par version, ou par auteur et heure) et préviens ceux qui ont lu une réponse fausse. Fige les preuves."
+    ],
+    "schema": true
+   }
   },
   "communiquer": {
    "dessin": "telephone",
-   "accroche": "« Nous enquêtons. » Et le client, il fait quoi ?"
+   "accroche": "« Nous enquêtons. » Et le client, il fait quoi ?",
+   "lien": "Pendant qu'on arrête le dommage, les personnes touchées doivent savoir quoi faire.",
+   "voir": {
+    "q": "Ce message aide-t-il le client ?",
+    "signes": [
+     [
+      "Envoyer",
+      "ok"
+     ],
+     [
+      "Réécrire",
+      "plume"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Nous enquêtons »",
+      "s": "Faible : ni effet vécu, ni consigne, ni heure du prochain point.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Effet, consigne, rendez-vous",
+      "s": "Utile : la plage horaire, ce que le client doit vérifier, et l'heure du prochain point. Rien n'y dépend de la cause.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La cause soupçonnée",
+      "s": "Ne spécule pas : écris « cause en cours de vérification » tant qu'elle n'est pas prouvée.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un bon message dit ce que l'utilisateur vit, ce qu'il doit faire et quand tu reparleras. Une seule source de faits, un seul porte-parole.",
+     "La page d'état du fournisseur confirme, elle ne détecte pas : une page verte n'écarte pas le fournisseur.",
+     "Données personnelles exposées : préviens le juridique dès le triage (RGPD, en principe 72 heures pour l'autorité)."
+    ]
+   }
   },
   "un-incident-complet-minute-par-minute": {
    "dessin": "horloge",
-   "accroche": "31 minutes, 312 bons, une phrase de trop"
+   "accroche": "31 minutes, 312 bons, une phrase de trop",
+   "lien": "Voici tous ces gestes dans l'ordre, sur un cas réel à 14 heures.",
+   "voir": {
+    "q": "Où est passé le temps, sur 31 minutes ?",
+    "jauges": [
+     "Durée"
+    ],
+    "note": "La dernière barre illustre le dommage réduit, pas une durée.",
+    "cas": [
+     {
+      "b": "Détection",
+      "s": "L'alerte métier part à 14 h 21, soit 21 minutes après le déploiement : c'est la plus grosse part.",
+      "v": [
+       [
+        68,
+        "21 min"
+       ]
+      ]
+     },
+     {
+      "b": "Triage",
+      "s": "Une personne décide : SEV1, car c'est de l'argent, envoyé par courriel, et ça continue.",
+      "v": [
+       [
+        19,
+        "6 min"
+       ]
+      ]
+     },
+     {
+      "b": "Arrêt",
+      "s": "Kill switch à 14 h 31, zéro bon depuis. Le rollback complet suit à 14 h 38, même sans preuve.",
+      "v": [
+       [
+        13,
+        "4 min"
+       ]
+      ]
+     },
+     {
+      "b": "Et avec un canary à 5 % ?",
+      "s": "Le dommage aurait été divisé par vingt environ, si l'alerte compare les versions : la moyenne générale noie l'écart.",
+      "v": [
+       [
+        5,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : détecter, trier, couper l'outil, vérifier, exporter les traces, rollback, communiquer, rouvrir par étapes (5 %, 25 %, 100 %).",
+     "Avant de rouvrir, rejoue les cas touchés ; cherche la cause en changeant une variable à la fois."
+    ],
+    "schema": true
+   }
   },
   "le-runbook-type": {
    "dessin": "livre",
-   "accroche": "Écrit à froid, suivi à 3 heures du matin"
+   "accroche": "Écrit à froid, suivi à 3 heures du matin",
+   "lien": "Tout le monde ne sera pas aussi calme à 3 heures : écris la marche à suivre à froid.",
+   "voir": {
+    "q": "Que faire face à ce symptôme ?",
+    "signes": [
+     [
+      "Appeler",
+      "telephone"
+     ],
+     [
+      "Ralentir",
+      "sablier"
+     ],
+     [
+      "Dire non",
+      "barriere"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "429, plafond de dépense",
+      "s": "enforced_spend_limit_reached, sans retry-after : arrête les retries et les lots, appelle qui peut relever le plafond.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "429 de débit",
+      "s": "Sans code de dépense, avec retry-after : attends, suspends les lots, baisse la concurrence de moitié.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Outil de suivi en panne",
+      "s": "Ton code renvoie is_error: true : l'agent dit qu'il ne peut pas, sans répondre de mémoire.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "529 en hausse",
+      "s": "API surchargée : retry borné, puis fallback testé ou file d'attente. La page d'état confirme.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Une fiche dit : déclencheur, vérification, action, rollback, seuil d'escalade et personne à joindre.",
+     "429 : lis le code d'erreur d'abord. Dépense, montée trop rapide, schémas ou débit appellent des gestes différents."
+    ],
+    "schema": true
+   }
   },
   "apprendre": {
    "dessin": "trophee",
-   "accroche": "Un test qui passe toujours ne teste rien"
+   "accroche": "Un test qui passe toujours ne teste rien",
+   "lien": "L'incident est fini. Il faut maintenant qu'il ne puisse plus revenir pareil.",
+   "voir": {
+    "q": "Cette action du postmortem tient-elle ?",
+    "signes": [
+     [
+      "Éviter",
+      "bouclier"
+     ],
+     [
+      "Détecter",
+      "alarme"
+     ],
+     [
+      "Limiter",
+      "barriere"
+     ],
+     [
+      "Rien",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Faire plus attention »",
+      "s": "Elle ne change rien au système. « Le modèle s'est trompé » n'est pas une cause exploitable non plus.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Evals puis canary",
+      "s": "Tout changement de prompt passe les evals, qui le bloquent, puis un canary, qui limite les clients touchés.",
+      "oui": [
+       0,
+       2
+      ]
+     },
+     {
+      "b": "Plafond dans l'outil",
+      "s": "Le code borne le montant : le dommage reste limité même avec un mauvais prompt.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Alerte sur les bons émis",
+      "s": "Un seuil et un destinataire : la panne est vue plus tôt.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un cas de régression doit échouer sur la version fautive et réussir sur la version corrigée, rejoué plusieurs fois avec un seuil.",
+     "Chaque action a un responsable unique, une date et une preuve de fin. Vise à éviter, détecter et limiter.",
+     "Ferme l'incident quand les personnes touchées sont informées et que test, alerte et actions existent."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les réflexes qui paraissent prudents mais laissent le dommage continuer."
   }
  },
  "indices": {

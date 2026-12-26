@@ -25,43 +25,532 @@
  "portes": {
   "qui-fait-quoi": {
    "dessin": "feuille",
-   "accroche": "Claude demande. Qui agit ?"
+   "accroche": "Claude demande. Qui agit ?",
+   "lien": "D'abord, mets chacun à sa place : Claude demande, ton code agit.",
+   "voir": {
+    "q": "Qui exécute la demande de Claude ?",
+    "signes": [
+     [
+      "Ton code",
+      "code"
+     ],
+     [
+      "Plateforme",
+      "nuage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "get_pod_events",
+      "s": "Claude émet un tool_use ; ton code vérifie, exécute et renvoie un tool_result.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Recherche web",
+      "s": "Outil serveur : la plateforme l'exécute, tu n'as aucun tool_result à renvoyer.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Interdire une action",
+      "s": "Un contrôle dans ton code bloque même quand Claude se trompe. Une consigne dans le prompt réduit seulement la fréquence.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Tout ce qui doit être garanti se place entre tool_use et l'exécution : autorisation, validation, plafond, approbation, journal.",
+     "Claude n'exécute pas tes outils, seuls les outils serveur tournent côté plateforme."
+    ],
+    "schema": true
+   }
   },
   "la-boucle-dans-le-detail": {
    "dessin": "engrenage",
-   "accroche": "Cinq règles, et un bug pour chaque oubli"
+   "accroche": "Cinq règles, et un bug pour chaque oubli",
+   "lien": "Demande, exécution, résultat : répétés, ces trois temps forment la boucle d'agent.",
+   "voir": {
+    "q": "La réponse arrive. Que fait ta boucle ?",
+    "signes": [
+     [
+      "Exécuter",
+      "outils"
+     ],
+     [
+      "Reprendre",
+      "reprise"
+     ],
+     [
+      "Rendre",
+      "ok"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "stop_reason : tool_use",
+      "s": "Exécute, puis renvoie le message assistant entier et tous les résultats dans un seul message user, avant tout texte.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "max_tokens ou refusal",
+      "s": "N'exécute rien : le dernier appel peut être incomplet, même s'il a l'air correct.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "pause_turn",
+      "s": "Outil serveur en pause : renvoie la réponse telle quelle et continue.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "end_turn",
+      "s": "La réponse est finie.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Chaque tool_use reçoit un tool_result avec le même tool_use_id.",
+     "Fixe une limite de tours dans le code. Le tool runner gère la boucle ; écris-la pour approuver, journaliser ou conditionner.",
+     "Des résultats répartis sur plusieurs messages poussent Claude à ne plus grouper ses appels."
+    ]
+   }
   },
   "ecrire-un-outil-que-claude-utilise-bien": {
    "dessin": "etiquette",
-   "accroche": "search(q), ou l'art de recevoir 200 lignes brutes"
+   "accroche": "search(q), ou l'art de recevoir 200 lignes brutes",
+   "lien": "La boucle tourne. Mais Claude n'utilise bien que des outils bien écrits.",
+   "voir": {
+    "q": "Que corriger dans cet outil ?",
+    "signes": [
+     [
+      "Description",
+      "texte"
+     ],
+     [
+      "Valeurs",
+      "etiquette"
+     ],
+     [
+      "Volume",
+      "filtre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "search(q) appelé pour tout",
+      "s": "Nom précis et description qui dit quand l'appeler, quand ne pas l'appeler et ce qu'il renvoie.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Date « 03/04/2026 »",
+      "s": "Ambiguë : renvoie AAAA-MM-JJ avec fuseau, montant avec devise, mesure avec unité. Corrige l'outil, pas la consigne.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "200 lignes brutes",
+      "s": "Seulement les champs utiles, nombre de lignes limité, pagination.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "La description fait partie du prompt et compte le plus : elle dit quand appeler l'outil.",
+     "Deux outils voisins : écris ce qui les sépare ou fusionne-les. Une action irréversible garde son propre outil."
+    ]
+   }
   },
   "choisir-l-outil-tenir-le-format": {
    "dessin": "aimant",
-   "accroche": "Forcer un outil ? Certains modèles répondent 400"
+   "accroche": "Forcer un outil ? Certains modèles répondent 400",
+   "lien": "Parfois tu veux imposer quel outil Claude appelle, et la forme de ses arguments.",
+   "voir": {
+    "q": "Que garantit ce réglage ?",
+    "signes": [
+     [
+      "Appel sûr",
+      "cible"
+     ],
+     [
+      "Forme",
+      "regle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "tool_choice auto",
+      "s": "Claude décide : nomme l'outil dans la consigne, vérifie dans ton code qu'il a été appelé, relance sinon.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "any sur Opus ou Sonnet 5.6",
+      "s": "Erreur 400 : forcer un outil n'est plus possible sur ces modèles (ni sur Fable et Mythos 5.1 et 5.2).",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "strict: true",
+      "s": "Il garantit la forme des arguments, pas le droit d'agir ni l'intention.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un customer_id bien formé peut être celui d'un autre client : la vérification métier reste dans ton code.",
+     "Pour obtenir du JSON, utilise un schéma de sortie plutôt que de forcer un outil."
+    ]
+   }
   },
   "appels-paralleles": {
    "dessin": "horloge",
-   "accroche": "Dix secondes, ou quatre. Même travail."
+   "accroche": "Dix secondes, ou quatre. Même travail.",
+   "lien": "Claude peut aussi demander plusieurs outils d'un coup, et gagner du temps.",
+   "voir": {
+    "q": "Faut-il les lancer en parallèle ?",
+    "jauges": [
+     "Durée"
+    ],
+    "cas": [
+     {
+      "b": "Trois lectures indépendantes",
+      "s": "Oui : 4 secondes au lieu de 10 dans l'exemple, si ton code les exécute vraiment ensemble.",
+      "v": [
+       [
+        40,
+        "4 s"
+       ]
+      ]
+     },
+     {
+      "b": "Les mêmes, une par une",
+      "s": "Deux allers-retours de plus avec Claude et des attentes qui s'ajoutent.",
+      "v": [
+       [
+        100,
+        "10 s"
+       ]
+      ]
+     },
+     {
+      "b": "Deux écritures liées",
+      "s": "Exécute-les l'une après l'autre.",
+      "v": [
+       [
+        100,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Parallèle pour les lectures indépendantes, pas pour deux modifications de la même ressource.",
+     "disable_parallel_tool_use: true limite à un appel par réponse."
+    ],
+    "note": "Durées hypothétiques du module ; la dernière barre est illustrative.",
+    "schema": true
+   }
   },
   "quand-un-outil-echoue": {
    "dessin": "croix",
-   "accroche": "Le pire message d'erreur est un résultat vide"
+   "accroche": "Le pire message d'erreur est un résultat vide",
+   "lien": "Et quand un appel échoue, ce que tu renvoies décide du tour suivant.",
+   "voir": {
+    "q": "La requête échoue. Que renvoies-tu ?",
+    "signes": [
+     [
+      "is_error",
+      "alarme"
+     ],
+     [
+      "Explication",
+      "texte"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Error 404 »",
+      "s": "Claude risque de réessayer au hasard.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "is_error + comment corriger",
+      "s": "« Namespace introuvable, voici les accessibles » : Claude corrige au tour suivant.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Accès refusé par la politique",
+      "s": "Dis « ne pas réessayer » : quand rien n'est à corriger, dis de ne pas insister.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Rien trouvé, ou donnée périmée",
+      "s": "Écris « 0 incident sur 30 jours ». Au-delà de l'âge maximal, renvoie is_error.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Une erreur d'outil se renvoie avec is_error: true et un message qui dit comment corriger ; jamais de résultat vide sans explication.",
+     "N'y mets ni secret ni chaîne de connexion. Sur 40 tours, lis ce que l'outil répond avant d'accuser le modèle."
+    ]
+   }
   },
   "ou-s-execute-l-outil": {
    "dessin": "serveur",
-   "accroche": "Chez toi, ou chez Anthropic ?"
+   "accroche": "Chez toi, ou chez Anthropic ?",
+   "lien": "Tous les outils ne s'exécutent pas au même endroit, et ça change ce que tu gères.",
+   "voir": {
+    "q": "Bash ou outil dédié ?",
+    "signes": [
+     [
+      "Bash",
+      "terminal"
+     ],
+     [
+      "Dédié",
+      "outils"
+     ],
+     [
+      "Serveur",
+      "serveur"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Explorer avec une commande",
+      "s": "Bash dans une sandbox : grande liberté, mais ton code ne reçoit qu'une chaîne.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Action à approuver ou tracer",
+      "s": "Outil dédié à arguments typés, surtout si l'action est irréversible.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Outil serveur avec pause",
+      "s": "pause_turn : renvoie la réponse sans ajouter « Continue », et le container s'il y en a un.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Client tools (les tiens, Bash, mémoire, computer use) : ton code exécute. Server tools : la plateforme.",
+     "L'exécution de code conserve des données jusqu'à 30 jours : incompatible avec la zero data retention."
+    ]
+   }
   },
   "les-outils-lents-et-les-longues-chaines": {
    "dessin": "sablier",
-   "accroche": "Quatre minutes de tests. Claude attend-il ?"
+   "accroche": "Quatre minutes de tests. Claude attend-il ?",
+   "lien": "Certains outils sont lents, d'autres appelés des dizaines de fois. Deux techniques aident.",
+   "voir": {
+    "q": "Comment traiter cette attente ou ce volume ?",
+    "signes": [
+     [
+      "Async",
+      "sablier"
+     ],
+     [
+      "Script",
+      "code"
+     ],
+     [
+      "Direct",
+      "ok"
+     ],
+     [
+      "Search",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Tests 4 min, autre travail",
+      "s": "Async tools : réponds status running, déclare l'outil wait, écris la boucle toi-même et fixe un délai.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Réponse en quelques secondes",
+      "s": "Reste au résultat ordinaire : pas besoin d'async tools.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "60 appels, résultats jetables",
+      "s": "Programmatic tool calling : un script lit les résultats, Claude reçoit la synthèse.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Plus de 30 à 50 outils",
+      "s": "Tool search : les définitions se chargent à la demande.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Programmatic tool calling : pas de strict: true, résultat en 4 minutes, identifiant du container ; allowed_callers ne bloque rien.",
+     "Async : seulement tes propres outils, sur modèles récents."
+    ],
+    "schema": true
+   }
   },
   "le-poids-des-outils-dans-le-contexte": {
    "dessin": "pile",
-   "accroche": "Un YAML au tour 3, relu à tous les suivants"
+   "accroche": "Un YAML au tour 3, relu à tous les suivants",
+   "lien": "Même bien écrits, les outils remplissent la fenêtre. Trouve d'abord ce qui pèse.",
+   "voir": {
+    "q": "Qu'est-ce qui prend la place ?",
+    "signes": [
+     [
+      "Résultats",
+      "filtre"
+     ],
+     [
+      "Historique",
+      "pile"
+     ],
+     [
+      "Définitions",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Résultats trop longs",
+      "s": "Filtre dans l'outil avant l'envoi : champs choisis, limite de lignes, sans effet sur le cache.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Vieux résultats inutiles",
+      "s": "Context editing (bêta) : l'API les efface. Compaction : un résumé remplace l'historique.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Définitions trop grosses",
+      "s": "Tool search : elles s'ajoutent à la suite, le cache est préservé.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Passer en lecture seule",
+      "s": "Garde tools identique et refuse l'appel dans ton code : changer tools casse tout le cache.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Mesure le poste dominant avant d'optimiser : définitions, résultats ou historique.",
+     "Memory tool pour garder du savoir entre sessions."
+    ],
+    "schema": true
+   }
   },
   "revoir-une-liste-d-outils-au-moindre-privilege": {
    "dessin": "cle",
-   "accroche": "Le premier geste : enlever"
+   "accroche": "Le premier geste : enlever",
+   "lien": "Dernier geste, et le premier d'une revue : retirer ce qui n'a rien à faire là.",
+   "voir": {
+    "q": "Que fais-tu de cet outil ?",
+    "signes": [
+     [
+      "Retirer",
+      "poubelle"
+     ],
+     [
+      "Réduire",
+      "filtre"
+     ],
+     [
+      "Protéger",
+      "bouclier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "admin_api inutile à la tâche",
+      "s": "Retire-le.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "run_sql générique",
+      "s": "Remplace-le par get_order, limité au client de la session par le code.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Remboursement irréversible",
+      "s": "Garde-le avec plafond, approbation et idempotence (le même appel deux fois n'agit qu'une fois).",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "customer_id en argument",
+      "s": "Le code le prend dans la session : Claude ne le remplit pas, une injection ne peut pas le détourner.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : retirer, puis réduire ou remplacer, puis protéger l'irréversible.",
+     "Un paramètre que ton code connaît (client, tenant, compte) n'est jamais un argument de Claude."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, repère ce qui ressemble à une protection sans en être une."
   }
  },
  "indices": {

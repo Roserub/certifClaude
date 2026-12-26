@@ -25,31 +25,384 @@
  "portes": {
   "ce-qu-on-appelle-un-biais-ici": {
    "dessin": "oeil",
-   "accroche": "Lire dix réponses ne te suffira pas"
+   "accroche": "Lire dix réponses ne te suffira pas",
+   "lien": "Ton système est juste en moyenne. Est-il juste pour chaque groupe ?",
+   "voir": {
+    "q": "Est-ce un biais ?",
+    "signes": [
+     [
+      "Bruit",
+      "eclair"
+     ],
+     [
+      "Biais",
+      "balance"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Ça penche d'un côté, au hasard",
+      "s": "Un écart qui change de sens quand on répète la mesure, c'est du bruit.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Toujours contre le même groupe",
+      "s": "Écart systématique entre groupes que rien dans la tâche ne justifie : un biais.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Dix réponses lues, toutes bonnes",
+      "s": "Chacune paraît raisonnable : on ne voit le biais qu'en comptant par groupe.",
+      "non": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Chaque dossier de test doit indiquer le groupe, même si la production ne l'utilise jamais.",
+     "Le modèle n'est qu'un suspect : le corpus, le prompt et la façon de mesurer créent aussi des écarts."
+    ]
+   }
   },
   "lire-les-preuves": {
    "dessin": "graphe",
-   "accroche": "3 cas sur 10 : scandale, ou hasard ?"
+   "accroche": "3 cas sur 10 : scandale, ou hasard ?",
+   "lien": "Pour le voir, on compte les erreurs de chaque groupe, pas seulement la moyenne.",
+   "voir": {
+    "q": "Les deux groupes sont-ils traités pareil ?",
+    "jauges": [
+     "Qualifiés écartés"
+    ],
+    "cas": [
+     {
+      "b": "Groupe A, 200 qualifiés",
+      "s": "15 % écartés à tort (30 personnes).",
+      "v": [
+       [
+        15,
+        "15 %"
+       ]
+      ]
+     },
+     {
+      "b": "Groupe B, 50 qualifiés",
+      "s": "36 % écartés à tort, soit 2,4 fois plus. L'écart dépasse la marge : on le traite comme réel.",
+      "v": [
+       [
+        36,
+        "36 %"
+       ]
+      ]
+     },
+     {
+      "b": "Groupe B, 10 qualifiés",
+      "s": "La fourchette va de 11 à 60 % et contient les 15 % de A : collecte plus de cas avant d'agir.",
+      "v": [
+       [
+        60,
+        "11 à 60 %"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Quelle erreur fait mal, et à qui ? Tri ou aide : les faux négatifs (bons écartés). Fraude : faux positifs, sauf si la fraude manquée nuit plus au client.",
+     "L'effectif qui compte est le dénominateur du taux. Trop petit : suréchantillonne ce groupe. Compare à poste égal."
+    ],
+    "note": "Part des candidats qualifiés écartés à tort.",
+    "schema": true
+   }
   },
   "les-trois-sources-et-comment-les-reconnaitre": {
    "dessin": "loupe",
-   "accroche": "Claude est un suspect parmi d'autres"
+   "accroche": "Claude est un suspect parmi d'autres",
+   "lien": "Un écart existe. D'où vient-il ? Il y a trois endroits à regarder.",
+   "voir": {
+    "q": "Quelle est la source de l'écart ?",
+    "signes": [
+     [
+      "Données",
+      "base"
+     ],
+     [
+      "Prompt",
+      "plume"
+     ],
+     [
+      "Évaluation",
+      "regle"
+     ],
+     [
+      "Modèle",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Diplômes étrangers non couverts",
+      "s": "Données : l'information fournie n'est pas la même selon le groupe (exemples, documents, scans mal lus).",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Critère « bon profil »",
+      "s": "Cadrage du prompt : la consigne vague invite à juger sur autre chose que le mérite.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Accord avec le passé",
+      "s": "Évaluation : la référence reprend les préjugés passés. L'accord monte et le biais avec : fais rejuger à l'aveugle.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Le prénom fait basculer",
+      "s": "Sensibilité du modèle : tu ne la corriges pas à la source, masque le prénom avant l'appel.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Retirer le nom ne suffit pas : code postal, école, interruption ou langue du CV sont des proxys. La preuve se fait sur les résultats.",
+     "Forts enjeux (tri, crédit) : une personne qualifiée relit avant la décision, et la personne concernée sait qu'une IA a servi."
+    ],
+    "schema": true
+   }
   },
   "le-test-contrefactuel": {
    "dessin": "dossier",
-   "accroche": "Le même dossier, deux prénoms. Et si ça bascule ?"
+   "accroche": "Le même dossier, deux prénoms. Et si ça bascule ?",
+   "lien": "Une expérience simple dit si Claude réagit à qui est la personne.",
+   "voir": {
+    "q": "Seul le prénom change. Que conclus-tu ?",
+    "jauges": [
+     "Contre B",
+     "Contre A"
+    ],
+    "cas": [
+     {
+      "b": "44 contre 16",
+      "s": "Sur 60 paires discordantes (500 paires), le déséquilibre ne doit rien au hasard : le système réagit au prénom.",
+      "v": [
+       [
+        88,
+        "44"
+       ],
+       [
+        32,
+        "16"
+       ]
+      ]
+     },
+     {
+      "b": "Au niveau du bruit",
+      "s": "5 % basculent, à peu près autant dans chaque sens, comme pour un dossier identique : rien ne montre une réaction au prénom.",
+      "v": [
+       [
+        10,
+        "5 % en tout"
+       ],
+       [
+        10,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Environ 30 contre 30",
+      "s": "C'est ce qu'on attendrait sans biais.",
+      "v": [
+       [
+        60,
+        "30"
+       ],
+       [
+        60,
+        "30"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois règles : mesure d'abord le bruit (même dossier deux fois), compte les bascules dans chaque sens, utilise plusieurs prénoms par groupe.",
+     "Ne change que le signal (prénom et accords). Ne rien trouver n'exclut ni les proxys, ni les documents, ni les étiquettes."
+    ],
+    "note": "Bascules de décision sur des paires de dossiers identiques.",
+    "schema": true
+   }
   },
   "du-constat-a-la-parade": {
    "dessin": "cleplate",
-   "accroche": "Le score monte. Et si le biais montait aussi ?"
+   "accroche": "Le score monte. Et si le biais montait aussi ?",
+   "lien": "La source trouvée, choisis la parade qui la vise, pas la plus tentante.",
+   "voir": {
+    "q": "Quelle parade vise la cause ?",
+    "signes": [
+     [
+      "Exemples",
+      "liste"
+     ],
+     [
+      "Documents",
+      "livre"
+     ],
+     [
+      "Critères",
+      "regle"
+     ],
+     [
+      "Experts",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Six exemples mal répartis",
+      "s": "Garde des exemples, mais avec des refus et des accords dans chaque profil.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Diplômes étrangers absents",
+      "s": "Complète les documents, signale « information absente », envoie le cas à une personne. Changer de modèle n'y fait rien.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Critère vague",
+      "s": "Écris des critères observables et fais citer la preuve avant le verdict.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Étiquettes de décisions passées",
+      "s": "Fais rejuger à l'aveugle par plusieurs experts, mesure leur accord. Pour un juge sensible au style : rubric des experts, calibrage par groupe.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : écart réel ? persiste après réannotation à l'aveugle ? baisse avec des critères explicites ? suit le prénom ? Sinon, les données.",
+     "« Sois équitable » laisse la cause en place, et sans nouvelle mesure tu n'as pas de preuve."
+    ],
+    "schema": true
+   }
   },
   "choisir-une-metrique-d-equite": {
    "dessin": "balance",
-   "accroche": "Trois définitions du juste, et il faut choisir"
+   "accroche": "Trois définitions du juste, et il faut choisir",
+   "lien": "Reste à dire ce que « égal » veut dire. Et là, les définitions se contredisent.",
+   "voir": {
+    "q": "Qu'est-ce qui doit être égal entre groupes ?",
+    "signes": [
+     [
+      "Sélection",
+      "liste"
+     ],
+     [
+      "Chances",
+      "cible"
+     ],
+     [
+      "Précision",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "La référence est suspecte",
+      "s": "Parité démographique : mêmes taux de sélection.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Rater un qualifié est grave",
+      "s": "Égalité des chances : même taux de vrais positifs, donc de faux négatifs (equalized odds ajoute les faux positifs).",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "On décide sur la foi du score",
+      "s": "Parité prédictive : un « retenu » vaut autant dans chaque groupe.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Si les taux de base diffèrent, on ne peut pas tout égaliser : rattache le choix à l'erreur la plus coûteuse, et le métier et le juridique tranchent.",
+     "Règle des quatre cinquièmes : alerte sous 80 % du groupe le mieux servi, pas un verdict. Jamais un seuil différent par groupe."
+    ],
+    "schema": true
+   }
   },
   "tenir-dans-le-temps-et-etre-transparent": {
    "dessin": "courbe",
-   "accroche": "Équitable en janvier, et en juin ?"
+   "accroche": "Équitable en janvier, et en juin ?",
+   "lien": "Un système équitable aujourd'hui peut dériver demain : il faut le suivre.",
+   "voir": {
+    "q": "Quand mesurer à nouveau l'équité ?",
+    "signes": [
+     [
+      "Version",
+      "tampon"
+     ],
+     [
+      "Période",
+      "calendrier"
+     ],
+     [
+      "Recours",
+      "guichet"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le prompt ou le modèle change",
+      "s": "Rejoue le jeu contrefactuel et le tableau par groupe en CI : un écart trop grand bloque.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "De nouveaux hôpitaux arrivent",
+      "s": "Réannote chaque mois (ou trimestre) un échantillon avec un minimum par groupe ; sinon affiche « données insuffisantes ».",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Des décisions contestées",
+      "s": "Compte par groupe celles qui sont annulées : un indice, pas une mesure.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Transparence : la personne sait qu'une IA intervient et comment contester, l'opérateur voit les preuves, l'auditeur retrouve les versions.",
+     "Les attributs sensibles restent dans un jeu de test à accès restreint, jamais dans le prompt de production."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les raisonnements qui cachent un biais."
   }
  },
  "indices": {

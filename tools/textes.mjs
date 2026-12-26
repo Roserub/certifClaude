@@ -21,6 +21,17 @@ async function verifie(id) {
   if (d.minute.length !== puces) bad(`minute : ${d.minute.length} cartes, le module a ${puces} puces`);
   d.minute.forEach((c, i) => { dessin(c.dessin, `minute ${i + 1}`); court(c.devant, 62, `minute ${i + 1}`); });
   for (const s of sections) if (!SANS_PORTE.includes(s)) { const p = d.portes[s]; if (!p) bad(`porte absente : ${s}`); else { dessin(p.dessin, `porte ${s}`); court(p.accroche, 58, `porte ${s}`); } }
+  /* Leçon en un seul fil : dès qu'une partie a un « voir », toutes en ont un, avec sa phrase de liaison. */
+  if (Object.values(d.portes).some((p) => p.voir)) for (const s of sections) {
+    if (s === 'en-une-minute' || s === 'fiche-de-revision') continue;
+    const p = d.portes[s] || {}, V = p.voir, w = `voir ${s}`; court(p.lien, 130, `lien ${s}`); if (s === 'pieges-d-examen') continue; if (!V) { bad(`${w} : absent`); continue; }
+    court(V.q, 80, `${w} question`); if (V.note) court(V.note, 160, `${w} note`); if (V.retenir) liste(V.retenir, 1, 3, `${w} retenir`, 230);
+    if (!V.signes && !V.jauges) bad(`${w} : il faut des signes, des jauges ou les deux`);
+    if (V.signes) { if (V.signes.length < 2 || V.signes.length > 4) bad(`${w} : 2 à 4 signes`); for (const [nom, g] of V.signes) { court(nom, 11, `${w} signe`); dessin(g, w); } }
+    if (V.jauges) { if (V.jauges.length > 4) bad(`${w} : 4 jauges au plus`); for (const j of V.jauges) court(j, 18, `${w} jauge`); }
+    if (!V.cas || V.cas.length < 2 || V.cas.length > 5) { bad(`${w} : 2 à 5 cas`); continue; }
+    for (const c of V.cas) { court(c.b, 32, `${w} bouton`); court(c.s, 220, `${w} phrase`); if (V.signes) { const k = [...(c.oui || []), ...(c.non || [])]; if (!k.length || k.some((i) => !(i >= 0 && i < V.signes.length))) bad(`${w} « ${c.b} » : oui ou non doit désigner des signes`); } if (V.jauges && (c.v?.length !== V.jauges.length || c.v.some(([n, t]) => !(n >= 0 && n <= 100) || typeof t !== 'string' || t.length > 12))) bad(`${w} « ${c.b} » : v = [[0 à 100, "12 car. max"]] par jauge`); }
+  }
   for (const s in d.portes) if (!sections.includes(s)) bad(`porte vers une section inconnue : ${s}`);
   for (const q of json(`content/quiz/${id}.json`).questions) if (!sections.includes(d.indices[q.id])) bad(`indices : ${q.id} doit viser une section parmi ${sections.join(', ')}`);
   liste(d.moqueries, 5, 7, 'moqueries', 90); liste(d.bravos, 2, 4, 'bravos', 70);

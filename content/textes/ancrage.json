@@ -29,23 +29,294 @@
  "portes": {
   "ancre-ne-veut-pas-dire-vrai": {
    "dessin": "feuille",
-   "accroche": "Le lien est bon. La réponse est fausse."
+   "accroche": "Le lien est bon. La réponse est fausse.",
+   "lien": "Ancrer une réponse, c'est la faire reposer sur un passage fourni. Cela suffit-il à la rendre vraie ?",
+   "voir": {
+    "q": "Congés faux : d'où vient le défaut ?",
+    "signes": [
+     [
+      "Ingestion",
+      "pile"
+     ],
+     [
+      "Génération",
+      "plume"
+     ],
+     [
+      "Source",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Passage de 2023",
+      "s": "Réponse parfaitement ancrée et fausse : le lien est bon, la source est périmée.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Rien dans les passages",
+      "s": "Hallucination : aucune phrase ne soutient la réponse. Corrige la génération.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Claude répond de mémoire",
+      "s": "Juste par chance, sans preuve à vérifier : exige une source.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Sépare deux questions : la réponse est-elle fidèle aux passages, et est-elle vraie ?",
+     "Source périmée ou fausse : corrige l'ingestion et le document d'origine, puis réindexe. Un contrôle réponse contre passage ne la voit pas."
+    ],
+    "schema": true
+   }
   },
   "les-citations-de-l-api": {
    "dessin": "puzzle",
-   "accroche": "L'API garantit une condition sur trois"
+   "accroche": "L'API garantit une condition sur trois",
+   "lien": "Pour vérifier un ancrage, il faut pouvoir ouvrir la preuve : les citations.",
+   "voir": {
+    "q": "Qui garantit quoi ?",
+    "signes": [
+     [
+      "L'API",
+      "cadenas"
+     ],
+     [
+      "Toi",
+      "toi"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le passage cité existe",
+      "s": "L'API extrait elle-même le texte : le pointeur est toujours valide.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Il prouve la phrase",
+      "s": "Non : Claude peut citer la règle des 25 euros et conclure mal pour un salon. Juge calibré ou humain.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Il est en vigueur",
+      "s": "Non : ton code compare date et version.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Citations + schéma JSON",
+      "s": "Sur tes documents, erreur 400 : demande une ligne par champ et construis le JSON en code, en vérifiant valeurs et citations.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Les citations garantissent le pointeur, pas la conclusion ni la fraîcheur.",
+     "Citations et structured outputs (schéma JSON) ne vont pas dans le même appel sur tes documents. Un bloc par paragraphe donne une preuve lisible."
+    ],
+    "schema": true
+   }
   },
   "dire-ce-qu-on-ne-sait-pas": {
    "dessin": "balance",
-   "accroche": "Passer la main : 4 euros. Se tromper : 40."
+   "accroche": "Passer la main : 4 euros. Se tromper : 40.",
+   "lien": "La preuve ne suffit pas toujours : un bon système sait aussi se taire.",
+   "voir": {
+    "q": "Quel seuil d'abstention coûte le moins ?",
+    "jauges": [
+     "Erreur à 40 €",
+     "Erreur à 10 €"
+    ],
+    "note": "Coût pour mille questions.",
+    "cas": [
+     {
+      "b": "Aucun seuil",
+      "s": "180 réponses fausses à 40 euros : 7 200 euros. Avec une erreur à 10 euros, 1 800.",
+      "v": [
+       [
+        100,
+        "7 200 €"
+       ],
+       [
+        100,
+        "1 800 €"
+       ]
+      ]
+     },
+     {
+      "b": "Seuil 0,5",
+      "s": "70 erreurs et 120 escalades (4 euros chacune) : 3 280 euros, ou 1 180 si une erreur coûte 10.",
+      "v": [
+       [
+        46,
+        "3 280 €"
+       ],
+       [
+        66,
+        "1 180 €"
+       ]
+      ]
+     },
+     {
+      "b": "Seuil 0,8",
+      "s": "12 erreurs et 390 escalades : 2 040 euros, le mieux si une erreur coûte cher, mais 1 680 sinon.",
+      "v": [
+       [
+        28,
+        "2 040 €"
+       ],
+       [
+        93,
+        "1 680 €"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Le seuil se choisit en comparant le coût des erreurs et celui des escalades (transmission à un humain) : c'est une décision métier.",
+     "La confiance déclarée par le modèle est souvent trop optimiste : mesure la calibration par tranche de score et ajoute un contrôle en code, comme chercher le montant dans cited_text."
+    ],
+    "schema": true
+   }
   },
   "une-metrique-par-etape": {
    "dessin": "graphe",
-   "accroche": "Trois bons passages sur cinq : bien ou mal ?"
+   "accroche": "Trois bons passages sur cinq : bien ou mal ?",
+   "lien": "Pour savoir où ça casse, chaque étape doit avoir sa propre mesure.",
+   "voir": {
+    "q": "Quelle métrique chute, quelle étape ?",
+    "signes": [
+     [
+      "Recherche",
+      "loupe"
+     ],
+     [
+      "Reranker",
+      "filtre"
+     ],
+     [
+      "Génération",
+      "plume"
+     ],
+     [
+      "Réponse",
+      "question"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Groundedness 0,95 à 0,78",
+      "s": "Les bons passages sont là mais les phrases les suivent moins : la génération.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Recall@150 en chute",
+      "s": "Des bons passages manquent aux candidats : recherche ou ingestion, le reranker ne les rattrapera pas.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "20 passages au lieu de 5",
+      "s": "La precision (part de bons passages envoyés) tombe : le reste distrait le modèle.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« Je ne trouve pas »",
+      "s": "Ancré mais sans réponse : lis answer relevance (a-t-on répondu ?) avec la groundedness.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Recall@k : bons passages trouvés / existants. Precision@k : bons / renvoyés. MRR : rang du premier bon. nDCG : ordre complet.",
+     "La métrique qui ne bouge pas met son étape hors de cause. Garde les passages candidats, envoyés et cités."
+    ],
+    "schema": true
+   }
   },
   "diagnostiquer-suivre-le-bon-passage": {
    "dessin": "claude",
-   "accroche": "Qui a vu le bon passage pour la dernière fois ?"
+   "accroche": "Qui a vu le bon passage pour la dernière fois ?",
+   "lien": "Les métriques désignent une zone. Suis maintenant le bon passage pour trouver l'étape.",
+   "voir": {
+    "q": "Où le bon passage a-t-il disparu ?",
+    "signes": [
+     [
+      "Ingestion",
+      "pile"
+     ],
+     [
+      "Recherche",
+      "loupe"
+     ],
+     [
+      "Reranking",
+      "filtre"
+     ],
+     [
+      "Génération",
+      "plume"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Candidat, mais pas envoyé",
+      "s": "Candidat mais pas envoyé : corrige le reranking ou le nombre de passages.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Tableaux vides dans l'index",
+      "s": "Le wiki les charge en JavaScript : répare l'extracteur, réindexe, contrôle la taille du texte.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Absent des 150 candidats",
+      "s": "Recherche ou droits : essaie les mots-clés (BM25), puis la recherche hybride.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Envoyé, réponse contraire",
+      "s": "Génération. Test du passage donné à la main : si la réponse devient juste, la cause est en amont.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Source, index, candidats, envoyé, génération : la première réponse « non » désigne l'étape. L'étape à réparer a une entrée juste et une sortie fausse.",
+     "« Hallucination » n'est pas un diagnostic final. Un outil qui déguise sa panne en succès doit renvoyer une erreur explicite. Deux changements : croise-les sur les mêmes cas."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les fausses garanties : une preuve citée n'est pas une réponse juste."
   }
  },
  "indices": {

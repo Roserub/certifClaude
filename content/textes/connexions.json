@@ -29,31 +29,434 @@
  "portes": {
   "cinq-mecanismes-un-meme-besoin": {
    "dessin": "colis",
-   "accroche": "Une commande perdue, cinq façons de la retrouver"
+   "accroche": "Une commande perdue, cinq façons de la retrouver",
+   "lien": "Partons d'une demande simple : où en est la commande 8841 ?",
+   "voir": {
+    "q": "Qui exécute la lecture ?",
+    "signes": [
+     [
+      "Ton code",
+      "engrenage"
+     ],
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Partagé",
+      "serveur"
+     ],
+     [
+      "Agent",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Code avant l'appel",
+      "s": "Ton application lit la commande à l'écran et l'ajoute au message : aucune décision du modèle.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Outil natif",
+      "s": "Claude demande get_order(id), défini dans ta requête, et ton code l'exécute.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "CLI ou serveur MCP",
+      "s": "Claude écrit une commande dans un shell de sandbox, ou un client MCP appelle un serveur partagé.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Autre agent",
+      "s": "Un autre modèle, avec ses outils et ses règles, prend la demande en charge.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Commence par le mécanisme le plus simple qui couvre le besoin : code, outil natif, CLI, MCP, puis autre agent. Descendre se justifie par un besoin réel."
+    ]
+   }
   },
   "decider-en-quatre-questions": {
    "dessin": "boussole",
-   "accroche": "Quatre questions, et l'ordre change tout"
+   "accroche": "Quatre questions, et l'ordre change tout",
+   "lien": "Pour choisir entre les cinq, pose quatre questions dans l'ordre.",
+   "voir": {
+    "q": "Quelle réponse désigne quel mécanisme ?",
+    "signes": [
+     [
+      "Toujours",
+      "reprise"
+     ],
+     [
+      "Jugement",
+      "balance"
+     ],
+     [
+      "Partage",
+      "lien"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Utile à chaque requête",
+      "s": "Ton code lit la donnée avant l'appel : un outil coûterait un tour et le modèle peut l'oublier.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "L'autre côté doit juger",
+      "s": "Autre agent : la deuxième question l'écarte le plus souvent, c'est le plus coûteux.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Plusieurs applications",
+      "s": "Serveur MCP, sinon la CLI si un shell isolé et une bonne commande existent déjà, sinon l'outil natif.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Bedrock, ZDR ou réseau privé",
+      "s": "Le MCP connector (l'API appelle le serveur) ne convient pas : fais tourner ton propre client MCP, ou un tunnel.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : donnée à chaque requête, jugement de l'autre côté, plusieurs applications, shell déjà là ; sinon outil natif.",
+     "Action irréversible : écarte la CLI au profit d'un outil dédié. MCP connector : ni Bedrock ni Google géré par Google, ni ZDR ni HIPAA."
+    ],
+    "schema": true
+   }
   },
   "les-six-criteres": {
    "dessin": "balance",
-   "accroche": "C'est lent ? Le réseau a un alibi"
+   "accroche": "C'est lent ? Le réseau a un alibi",
+   "lien": "La règle est donnée. Ces six critères expliquent pourquoi.",
+   "voir": {
+    "q": "Qu'est-ce qui gagne du temps ?",
+    "jauges": [
+     "Attente",
+     "Contexte"
+    ],
+    "note": "Les barres sans valeur montrent seulement le sens.",
+    "cas": [
+     {
+      "b": "4 appels par MCP",
+      "s": "8,7 s : chaque appel coûte une génération du modèle, plus la réponse finale.",
+      "v": [
+       [
+        100,
+        "8,7 s"
+       ],
+       [
+        60,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "4 appels natifs",
+      "s": "Changer de protocole gagne 0,4 s seulement : le modèle génère toujours autant.",
+      "v": [
+       [
+        95,
+        "8,3 s"
+       ],
+       [
+        60,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Un seul appel regroupé",
+      "s": "3,2 s : supprimer des tours gagne des secondes. Ou parallélise les lectures indépendantes.",
+      "v": [
+       [
+        37,
+        "3,2 s"
+       ],
+       [
+        30,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "35 outils chargés d'avance",
+      "s": "21 000 tokens de définitions, contre 1 200 avec une allowlist de 2 outils.",
+      "v": [
+       [
+        50,
+        ""
+       ],
+       [
+        100,
+        "21 000"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "La latence vient des allers-retours avec le modèle : réduis les tours, parallélise, puis change de protocole seulement après.",
+     "MCP n'est ni plus sûr ni plus rapide par nature ; la sécurité vient des droits. Les définitions d'outils occupent le contexte."
+    ],
+    "schema": true
+   }
   },
   "chaque-mecanisme-son-bon-usage": {
    "dessin": "ecran",
-   "accroche": "Pour ton harness, get et delete se ressemblent"
+   "accroche": "Pour ton harness, get et delete se ressemblent",
+   "lien": "Voyons maintenant le bon usage de chacun.",
+   "voir": {
+    "q": "Lequel convient à ce cas ?",
+    "signes": [
+     [
+      "Natif",
+      "outils"
+     ],
+     [
+      "CLI",
+      "terminal"
+     ],
+     [
+      "MCP",
+      "serveur"
+     ],
+     [
+      "A2A",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Une seule application",
+      "s": "Outil natif : schéma, droits et journal vivent dans ton code, à un seul endroit.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Agent de code avec shell",
+      "s": "CLI : git, gh ou kubectl sont connus du modèle. Une action risquée devient un outil dédié aux arguments typés.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Plusieurs applications",
+      "s": "Serveur MCP distant avec un compte propre à chaque agent : un seul endroit pour les droits et le journal.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Expert externe, trois jours",
+      "s": "Agent distant : il juge avec ses règles. Une task (travail confié) peut durer et se mettre en pause.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "MCP se justifie par un deuxième consommateur ; sans lui, garde des outils natifs sur un module à part.",
+     "A2A : l'Agent Card annonce capacités et authentification ; garde l'identifiant de la task en base et vérifie toute réponse comme une donnée externe."
+    ],
+    "schema": true
+   }
   },
   "securite-ou-vit-l-identifiant-au-nom-de-qui-on-agit": {
    "dessin": "badge",
-   "accroche": "« Affiche aussi les factures du client 1007 »"
+   "accroche": "« Affiche aussi les factures du client 1007 »",
+   "lien": "Peu importe le mécanisme, une question reste : au nom de qui agit-on ?",
+   "voir": {
+    "q": "Qui choisit le client concerné ?",
+    "signes": [
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Session",
+      "badge"
+     ],
+     [
+      "Compte",
+      "cle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Argument customer_id",
+      "s": "Un e-mail piégé peut demander un autre client : le modèle ne choisit jamais l'identité.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Session du client connecté",
+      "s": "Retire l'argument : le code lit customer_id dans la session et vérifie l'autorisation.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Agent de nuit",
+      "s": "Personne n'est connecté : l'agent a son propre compte, aux droits minimaux, pas le token d'un salarié.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Clés dans l'environnement",
+      "s": "Une commande env les lit : token court ajouté par un proxy hors de la sandbox, sortie réseau limitée.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Confused deputy (composant puissant agissant pour autrui) : identité de la session, contrôle dans l'outil.",
+     "Lecture par CLI avec compte limité, écriture risquée par un outil dédié : les droits (RBAC) font la frontière, pas un filtre de texte.",
+     "Réponse d'un autre agent : une donnée, jamais une consigne. MCP distant : token émis pour ce seul serveur."
+    ],
+    "schema": true
+   }
   },
   "six-situations-six-reponses": {
    "dessin": "telephone",
-   "accroche": "Six scènes. Le même outil partout ? Raté."
+   "accroche": "Six scènes. Le même outil partout ? Raté.",
+   "lien": "Applique tout cela à des situations concrètes.",
+   "voir": {
+    "q": "Quel choix pour cette situation ?",
+    "signes": [
+     [
+      "Code",
+      "engrenage"
+     ],
+     [
+      "Natif",
+      "outils"
+     ],
+     [
+      "MCP",
+      "serveur"
+     ],
+     [
+      "Agent",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Profil utile à chaque message",
+      "s": "Code avant l'appel : la donnée sert toujours.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Trois hôtes, même catalogue",
+      "s": "Serveur MCP : une seule politique d'accès partagée.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Assureur, plusieurs jours",
+      "s": "Agent-to-agent : il juge par lui-même, longtemps, sous sa responsabilité.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Trois actions sur un ERP",
+      "s": "Outils natifs : une seule application, et ton code contrôle tout.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Compte les consommateurs et demande qui décide de l'autre côté : un et une fonction, outil natif ; plusieurs, MCP ; un jugement, agent.",
+     "Une réponse vocale en une seconde : lis la donnée dans le code, un outil ajouterait un tour."
+    ]
+   }
   },
   "quand-changer-de-mecanisme": {
    "dessin": "code",
-   "accroche": "Deux équipes ont recopié l'outil. Ça sent le serveur MCP."
+   "accroche": "Deux équipes ont recopié l'outil. Ça sent le serveur MCP.",
+   "lien": "Un choix se révise quand les faits changent.",
+   "voir": {
+    "q": "Quel signal, quelle évolution ?",
+    "signes": [
+     [
+      "MCP",
+      "serveur"
+     ],
+     [
+      "Code",
+      "engrenage"
+     ],
+     [
+      "Outil",
+      "outils"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Deux copies qui divergent",
+      "s": "Passe à un serveur MCP.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Outil appelé à chaque requête",
+      "s": "Lis la donnée dans le code, avant l'appel.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Commande à valider",
+      "s": "Sors-la du shell et fais-en un outil dédié.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Agent distant réponse courte",
+      "s": "Remplace-le par une API ou un outil MCP.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Change sur des faits : duplication, usage quasi systématique, besoin de validation, outils inutilisés (pose alors une allowlist).",
+     "Ajoute MCP seulement quand un deuxième consommateur existe."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les choix qui ajoutent de la complexité sans régler la cause."
   }
  },
  "indices": {

@@ -29,31 +29,426 @@
  "portes": {
   "le-garde-fou-commence-hors-du-prompt": {
    "dessin": "panneau",
-   "accroche": "Cent tests parfaits, puis 2 000 euros partent"
+   "accroche": "Cent tests parfaits, puis 2 000 euros partent",
+   "lien": "Commence par une question simple : ta consigne empêche-t-elle vraiment quoi que ce soit ?",
+   "voir": {
+    "q": "2 000 euros partent malgré la règle : quel contrôle tient ?",
+    "signes": [
+     [
+      "Consigne",
+      "feuille"
+     ],
+     [
+      "Classifieur",
+      "filtre"
+     ],
+     [
+      "Règle",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Consigne dans le prompt",
+      "s": "Elle rend l'abus plus rare, mais passe par le même canal que l'attaque : du texte lu par un modèle probabiliste.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Classifieur",
+      "s": "Un modèle qui trie les textes : il est mesurable et gère les cas flous, mais laisse passer une part des cas.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Plafond dans l'API",
+      "s": "Une règle dans le code ou les droits s'applique quoi qu'ait lu Claude : c'est ce qu'il faut pour l'irréversible.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un garde-fou est un contrôle hors du modèle. Ordre de préférence : retirer la capacité, borner les droits, règle déterministe, classifieur, surveillance."
+    ]
+   }
   },
   "partir-du-chemin-d-abus": {
    "dessin": "carte",
-   "accroche": "Mêmes mots, mauvaise personne"
+   "accroche": "Mêmes mots, mauvaise personne",
+   "lien": "Tu sais qu'il faut un contrôle. Reste à choisir où le poser.",
+   "voir": {
+    "q": "Salaire d'un collègue : où contrôler ?",
+    "signes": [
+     [
+      "Mot",
+      "etiquette"
+     ],
+     [
+      "Sortie",
+      "porte"
+     ],
+     [
+      "Identité",
+      "badge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Mot interdit « salaire »",
+      "s": "Il bloque aussi « comment est calculé mon salaire pendant un congé ? », la question la plus fréquente.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Filtre de sortie sur montants",
+      "s": "Il abîme la réponse légitime, et un montant écrit en toutes lettres passe.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Identité dans l'outil",
+      "s": "get_payroll prend l'identifiant de la session : Claude ne le choisit plus. L'abus devient impossible, l'usage normal ne change pas.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Écris le chemin d'abus et l'usage légitime le plus proche, puis contrôle là où ils divergent, de la façon la plus déterministe possible.",
+     "Mêmes mots mais autre personne concernée : le contrôle porte sur l'identité, dans le code de l'outil."
+    ],
+    "schema": true
+   }
   },
   "les-couches-et-ce-qu-elles-valent": {
    "dessin": "mur",
-   "accroche": "Douze fois 95 euros : le plafond n'a rien vu"
+   "accroche": "Douze fois 95 euros : le plafond n'a rien vu",
+   "lien": "Une seule barrière ne suffit pas : empile des couches qui échouent pour des raisons différentes.",
+   "voir": {
+    "q": "Quelle couche arrête ce cas ?",
+    "signes": [
+     [
+      "Hook",
+      "barriere"
+     ],
+     [
+      "Sandbox",
+      "boite"
+     ],
+     [
+      "Service",
+      "serveur"
+     ],
+     [
+      "Classifieur",
+      "filtre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Écriture par Bash dans /infra",
+      "s": "Un hook sur Write ne voit pas Bash. Monte le dossier en lecture seule, ou retire les outils shell.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Douze fois 95 euros",
+      "s": "Un plafond par appel passe à chaque fois : le service de paiement compte le cumul par personne et par période.",
+      "oui": [
+       2
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Demande en portugais ou photo",
+      "s": "Un filtre d'entrée ne garde qu'une porte. Mets la règle au point de passage obligé : le service qui exécute l'action.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Abus découpé en messages",
+      "s": "Le classifieur doit lire la conversation entière et la réponse en préparation, pas le dernier message seul.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Sandbox : isole fichiers et réseau ensemble, garde la clé dans un proxy extérieur. Une injection trompe Claude : borne la lecture et les destinations.",
+     "PII (données personnelles) : pseudonymes stables avant Claude, résultats d'outils compris ; la vraie valeur est remise par le code de l'outil.",
+     "Choisis les couches d'après le pire cas réaliste de chaque système. Quand un raté coûte très cher, passe à une liste fermée de bénéficiaires."
+    ],
+    "schema": true
+   }
   },
   "regler-un-filtre-avec-un-calcul": {
    "dessin": "filtre",
-   "accroche": "95 % de détection, quatre blocages sur cinq injustes"
+   "accroche": "95 % de détection, quatre blocages sur cinq injustes",
+   "lien": "Si tu gardes un filtre, il se trompera dans les deux sens : chiffre-le.",
+   "voir": {
+    "q": "100 000 messages, 0,5 % d'abus : quel réglage ?",
+    "jauges": [
+     "Coût par jour",
+     "Précision"
+    ],
+    "note": "Une barre sans valeur montre seulement le sens.",
+    "cas": [
+     {
+      "b": "Aucun filtre",
+      "s": "Les 500 abus passent : 20 000 euros par jour.",
+      "v": [
+       [
+        100,
+        "20 000 €"
+       ],
+       [
+        0,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Seuil large",
+      "s": "95 % détectés, 2 % de faux positifs : la précision n'est que 19 %, car 475 blocages sont justes sur 2 465.",
+      "v": [
+       [
+        35,
+        "6 970 €"
+       ],
+       [
+        19,
+        "19 %"
+       ]
+      ]
+     },
+     {
+      "b": "Seuil strict",
+      "s": "80 % détectés, 0,2 % de faux positifs : moins de bloqués à tort, 4 597 euros par jour.",
+      "v": [
+       [
+        23,
+        "4 597 €"
+       ],
+       [
+        67,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Cascade avec second examen",
+      "s": "Un filtre large puis un examen plus coûteux sur les seuls signalés : 2 157 euros, le meilleur réglage.",
+      "v": [
+       [
+        11,
+        "2 157 €"
+       ],
+       [
+        70,
+        "70 %"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Précision = vrais abus / tous les bloqués ; elle s'effondre quand l'abus est rare. Seuil = coût d'un faux positif / somme des deux coûts.",
+     "Avant service : un lot d'attaques et un lot limite (demandes légitimes proches de l'abus). Puis observation, blocage partiel, général ; l'incertain part à une personne.",
+     "Si un raté coûte énorme, le filtre n'est pas le bon outil : retire la capacité ou pose une règle."
+    ],
+    "schema": true
+   }
   },
   "quand-le-garde-fou-tombe-en-panne": {
    "dessin": "porte",
-   "accroche": "Le vigile s'évanouit. La porte s'ouvre ou se ferme ?"
+   "accroche": "Le vigile s'évanouit. La porte s'ouvre ou se ferme ?",
+   "lien": "Ton filtre est réglé. Et le jour où il ne répond plus ?",
+   "voir": {
+    "q": "Le contrôle plante : l'action part-elle ?",
+    "signes": [
+     [
+      "Passe",
+      "porte"
+     ],
+     [
+      "Bloque",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Callback qui plante",
+      "s": "Par défaut l'appel continue. onFailure: \"block\" (on_failure en Python) le bloque.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Callback trop lent",
+      "s": "Un callback PreToolUse qui dépasse son délai bloque l'appel. Un script en ligne de commande, lui, le laisse continuer.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Exception attrapée, {} renvoyé",
+      "s": "Le hook n'est pas en échec, donc on_failure ne se déclenche pas : laisse l'erreur remonter.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Classifieur qui refuse",
+      "s": "stop_reason: \"refusal\" au lieu du JSON : compte ce refus comme « à bloquer », puis lis la catégorie.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Irréversible : fail closed (on bloque). Ton ou télémétrie : fail open (on laisse passer) avec alerte.",
+     "Teste la panne : coupe le service de vérification en préproduction et regarde si l'action part.",
+     "Script PreToolUse : seuls le code de sortie 2 ou un JSON deny bloquent."
+    ],
+    "schema": true
+   }
   },
   "la-latence-d-un-garde-fou": {
    "dessin": "sablier",
-   "accroche": "Le contrôle qui ne fait attendre presque personne"
+   "accroche": "Le contrôle qui ne fait attendre presque personne",
+   "lien": "Un garde-fou prend aussi du temps. Où le placer sans faire attendre ?",
+   "voir": {
+    "q": "Classifieur de 400 ms : en série ou en parallèle ?",
+    "jauges": [
+     "Attente",
+     "Tokens perdus"
+    ],
+    "note": "La barre des tokens perdus montre seulement le sens.",
+    "cas": [
+     {
+      "b": "En série",
+      "s": "L'utilisateur attend 1 300 ms, mais aucune génération n'est payée pour une demande bloquée.",
+      "v": [
+       [
+        100,
+        "1 300 ms"
+       ],
+       [
+        10,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "En parallèle",
+      "s": "900 ms avant le premier mot, mais tu retiens réponse et outils jusqu'au verdict, et tu paies les demandes bloquées.",
+      "v": [
+       [
+        69,
+        "900 ms"
+       ],
+       [
+        50,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Blocages fréquents",
+      "s": "En parallèle, tu paies les tokens des requêtes bloquées. S'il y en a beaucoup et que le délai tient en série, garde le classifieur en série.",
+      "v": [
+       [
+        100,
+        "1,3 s"
+       ],
+       [
+        10,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Parallèle si les blocages sont rares ; série quand les abus sont fréquents et que le délai tient.",
+     "Aucun effet externe ne part avant le verdict. En sortie, vérifie par morceaux."
+    ],
+    "schema": true
+   }
   },
   "refus-et-fallback": {
    "dessin": "croix",
-   "accroche": "HTTP 200, et pourtant c'est non"
+   "accroche": "HTTP 200, et pourtant c'est non",
+   "lien": "Dernier cas : c'est Claude, ou le classifieur d'Anthropic, qui refuse.",
+   "voir": {
+    "q": "stop_reason: \"refusal\" : que fais-tu ?",
+    "signes": [
+     [
+      "Lire",
+      "oeil"
+     ],
+     [
+      "Relancer",
+      "reprise"
+     ],
+     [
+      "Fallback",
+      "fourche"
+     ],
+     [
+      "Prompt",
+      "plume"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Lire la réponse partielle",
+      "s": "Jette-la et n'exécute aucun outil de ce tour, même si le bloc tool_use semble complet. C'est un HTTP 200.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Relancer cinq fois",
+      "s": "Le même modèle refusera le plus souvent encore : reformuler en boucle attaque ton propre garde-fou.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Un modèle de secours",
+      "s": "Si la demande est légitime, essaie un seul fallback (modèle choisi d'avance), sinon propose un humain.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Catégorie reasoning_extraction",
+      "s": "Change plutôt le prompt : il demande en général à Claude d'écrire son raisonnement interne.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Teste stop_reason avant de lire le contenu. Compte les refus à part, les taux d'erreur ne les voient pas.",
+     "Retire le tour refusé de l'historique. Prévois un mode dégradé."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les fausses protections qui sonnent rassurantes."
   }
  },
  "indices": {

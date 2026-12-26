@@ -25,27 +25,450 @@
  "portes": {
   "trouver-la-contrainte-limitante": {
    "dessin": "filtre",
-   "accroche": "Cinq candidats, un seul survivant"
+   "accroche": "Cinq candidats, un seul survivant",
+   "lien": "Devant plusieurs modèles, ne cherche pas le meilleur : cherche qui est éliminé.",
+   "voir": {
+    "q": "Qualité 92 %, p95 3 s, 0,010 $. Qui passe ?",
+    "signes": [
+     [
+      "Haiku",
+      "claude"
+     ],
+     [
+      "Sonnet",
+      "claude"
+     ],
+     [
+      "Opus",
+      "claude"
+     ]
+    ],
+    "jauges": [
+     "Qualité",
+     "p95",
+     "Coût"
+    ],
+    "note": "Chiffres illustratifs.",
+    "cas": [
+     {
+      "b": "Haiku, medium",
+      "s": "86 % : sous le seuil de qualité, rejeté.",
+      "non": [
+       0
+      ],
+      "v": [
+       [
+        86,
+        "86 %"
+       ],
+       [
+        12,
+        "1,1 s"
+       ],
+       [
+        7,
+        "0,001 $"
+       ]
+      ]
+     },
+     {
+      "b": "Sonnet, low",
+      "s": "93 %, 2,1 s, 0,006 $ : il passe les trois limites.",
+      "oui": [
+       1
+      ],
+      "v": [
+       [
+        93,
+        "93 %"
+       ],
+       [
+        23,
+        "2,1 s"
+       ],
+       [
+        46,
+        "0,006 $"
+       ]
+      ]
+     },
+     {
+      "b": "Sonnet, medium",
+      "s": "95 %, mais 3,4 s : le p95 (délai de 95 % des réponses) est dépassé. La qualité en plus ne rachète rien.",
+      "non": [
+       1
+      ],
+      "v": [
+       [
+        95,
+        "95 %"
+       ],
+       [
+        38,
+        "3,4 s"
+       ],
+       [
+        69,
+        "0,009 $"
+       ]
+      ]
+     },
+     {
+      "b": "Opus, low",
+      "s": "96 %, mais délai et coût dépassés.",
+      "non": [
+       2
+      ],
+      "v": [
+       [
+        96,
+        "96 %"
+       ],
+       [
+        43,
+        "3,9 s"
+       ],
+       [
+        100,
+        "0,013 $"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Élimine d'abord, compare ensuite : ce qui interdit (rétention, région, fonction), ce qui plafonne, puis ce qui se négocie.",
+     "Si rien ne passe, renégocie la limite avec son responsable, chiffres à l'appui."
+    ],
+    "schema": true
+   }
   },
   "compter-par-tache-reussie": {
    "dessin": "piece",
-   "accroche": "Dix fois moins cher, et deux fois plus coûteux"
+   "accroche": "Dix fois moins cher, et deux fois plus coûteux",
+   "lien": "Parmi les options restantes, le prix au token peut te tromper.",
+   "voir": {
+    "q": "Quel est le vrai coût par mois ?",
+    "jauges": [
+     "Facture API",
+     "Avec reprises"
+    ],
+    "note": "100 000 documents par mois.",
+    "cas": [
+     {
+      "b": "Modèle A",
+      "s": "Dix fois moins cher à l'appel, mais 90 % de réussite et des reprises humaines à 1,50 $.",
+      "v": [
+       [
+        2,
+        "200 $"
+       ],
+       [
+        100,
+        "15 200 $"
+       ]
+      ]
+     },
+     {
+      "b": "Modèle B",
+      "s": "2 000 $ d'API, 97 % de réussite : total plus de deux fois plus bas.",
+      "v": [
+       [
+        13,
+        "2 000 $"
+       ],
+       [
+        43,
+        "6 500 $"
+       ]
+      ]
+     },
+     {
+      "b": "Cascade A puis B",
+      "s": "Seulement si un contrôle fiable détecte les échecs de A.",
+      "v": [
+       [
+        3,
+        "400 $"
+       ],
+       [
+        32,
+        "4 900 $"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Coût total = coût du modèle + taux d'échec × coût d'un échec. Sans reprise humaine : coût d'un essai / taux de réussite.",
+     "Le bon effort dépend du coût d'un échec. Une option qui dépasse le plafond reste éliminée."
+    ],
+    "schema": true
+   }
   },
   "l-effort-avant-l-architecture": {
    "dessin": "jauge",
-   "accroche": "Trois fausses économies qui finissent cher"
+   "accroche": "Trois fausses économies qui finissent cher",
+   "lien": "Avant d'ajouter des composants, il existe un bouton tout simple : l'effort.",
+   "voir": {
+    "q": "La courbe de qualité selon l'effort ?",
+    "signes": [
+     [
+      "Niveau bas",
+      "ok"
+     ],
+     [
+      "Coût échec",
+      "balance"
+     ],
+     [
+      "Par tâche",
+      "fourche"
+     ]
+    ],
+    "jauges": [
+     "Effort bas",
+     "Effort haut"
+    ],
+    "note": "Barres : formes de courbe, pas des mesures.",
+    "cas": [
+     {
+      "b": "Elle reste plate",
+      "s": "Prends le niveau bas et cherche la limite ailleurs, par exemple un document périmé.",
+      "oui": [
+       0
+      ],
+      "v": [
+       [
+        80,
+        ""
+       ],
+       [
+        80,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Elle monte",
+      "s": "Tranche avec le coût d'un échec.",
+      "oui": [
+       1
+      ],
+      "v": [
+       [
+        60,
+        ""
+       ],
+       [
+        90,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Elle dépend de la tâche",
+      "s": "Règle l'effort par type de tâche.",
+      "oui": [
+       2
+      ],
+      "v": [
+       [
+        55,
+        ""
+       ],
+       [
+        75,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Qualité insuffisante : monte l'effort, puis le tier (niveau de gamme) à son effort par défaut. Coût trop haut : l'inverse.",
+     "max_tokens ne raccourcit pas le travail, il coupe. Changer de modèle ou d'effort en route peut perdre le cache."
+    ],
+    "schema": true
+   }
   },
   "quand-plusieurs-modeles-valent-le-coup": {
    "dessin": "claude",
-   "accroche": "« Sûr à 95 % », dit le modèle qui se trompe"
+   "accroche": "« Sûr à 95 % », dit le modèle qui se trompe",
+   "lien": "Et si un seul modèle bien réglé ne suffit pas ?",
+   "voir": {
+    "q": "Quel montage à plusieurs modèles ?",
+    "signes": [
+     [
+      "Routage",
+      "fourche"
+     ],
+     [
+      "Cascade",
+      "echelle"
+     ],
+     [
+      "Orchestre",
+      "ruche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Type connu par l'écran",
+      "s": "Routage : l'application appelle Haiku ou Opus selon l'écran, sans classifieur.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Des tests détectent les échecs",
+      "s": "Cascade : le petit essaie, le grand reprend. La part renvoyée fixe le coût et le p95.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Parts indépendantes, gros volume",
+      "s": "Orchestrateur : un grand modèle délègue à des petits.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "« Sûr de toi, de 0 à 100 ? »",
+      "s": "La confiance déclarée n'est pas un signal d'échec : un test, un schéma ou un total recalculé.",
+      "non": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un montage à plusieurs modèles doit battre un modèle unique bien réglé, sur tes données.",
+     "Cascade sans contrôle externe fiable : les erreurs partent en production sans que personne ne les voie."
+    ],
+    "schema": true
+   }
   },
   "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre": {
    "dessin": "sablier",
-   "accroche": "Deux heures de travail, quatre façons de caler"
+   "accroche": "Deux heures de travail, quatre façons de caler",
+   "lien": "Pour un agent qui dure des heures, d'autres réglages entrent en jeu.",
+   "voir": {
+    "q": "Quel problème, quel mécanisme ?",
+    "signes": [
+     [
+      "Editing",
+      "poubelle"
+     ],
+     [
+      "Compaction",
+      "feuille"
+     ],
+     [
+      "Mémoire",
+      "ancre"
+     ],
+     [
+      "Plafond",
+      "barriere"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Vieux résultats d'outils",
+      "s": "Context editing : il fait de la place, rarement et beaucoup à la fois. Ce n'est pas une économie.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Fenêtre bientôt pleine",
+      "s": "Compaction : un résumé remplace l'historique, les détails absents sont perdus.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Oubli entre deux sessions",
+      "s": "Memory tool : des fichiers qui survivent à la session.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Dépense à ne jamais dépasser",
+      "s": "Plafond dans le harness (ton code autour du modèle). L'effort et le task budget ne garantissent rien.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "max_tokens borne une réponse, le harness borne une tâche. L'effort est une tendance, le task budget (en bêta) une indication.",
+     "Une interdiction absolue se bloque dans le harness, même si elle est écrite dans le prompt."
+    ],
+    "schema": true
+   }
   },
   "justifier-le-choix": {
    "dessin": "liste",
-   "accroche": "Quatre phrases à tenir devant la direction"
+   "accroche": "Quatre phrases à tenir devant la direction",
+   "lien": "Ta décision prise, il faut pouvoir la défendre.",
+   "voir": {
+    "q": "« Opus, car il est meilleur. » Que manque-t-il ?",
+    "signes": [
+     [
+      "Retenu",
+      "ok"
+     ],
+     [
+      "Rejetés",
+      "croix"
+     ],
+     [
+      "Accepté",
+      "balance"
+     ],
+     [
+      "À revoir",
+      "horloge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Retenu",
+      "s": "Les limites respectées, avec les mesures, et le coût total le plus bas.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Rejetés",
+      "s": "Pour chaque autre option, la limite violée ou le surcoût.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Accepté",
+      "s": "Ce que tu perds, par exemple peu de marge de budget.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "À revoir si",
+      "s": "Le fait qui changerait la décision, comme un volume plus élevé.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Quatre phrases : retenu, rejetés, accepté, à revoir si. Recopie-les dans l'ADR (le document de décision)."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Voici les choix qui paraissent évidents et que l'énoncé élimine."
   }
  },
  "indices": {
