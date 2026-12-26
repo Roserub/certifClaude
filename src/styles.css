@@ -41,7 +41,7 @@ th,td{text-align:left;vertical-align:top;padding:.65rem .9rem .65rem 0;border-bo
 .top::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--rose) 18%,var(--orange) 50%,var(--violet) 82%,transparent);opacity:calc(.25 + var(--lum)*.6)}
 .accueil .top{position:fixed;inset:0 0 auto}.accueil .top:not(.pose){background:none}.accueil .top:not(.pose)::after{display:none}
 .brand{display:flex;align-items:center;gap:.6rem;font-weight:760;font-stretch:112%;font-size:1.1rem;text-decoration:none;margin-right:1rem;white-space:nowrap}.brand svg{width:28px;height:28px}
-.liens{display:flex;gap:.2rem}.liens a{text-decoration:none;font-weight:560;padding:.55rem .75rem;border-radius:10px;opacity:.86}.liens a:hover{opacity:1;background:rgb(180 146 255/.14)}.liens a[aria-current=page]{color:var(--lampe);opacity:1}.grow{flex:1}
+.liens{display:flex;gap:.2rem}.liens a,.top .btn{white-space:nowrap}.liens a{text-decoration:none;font-weight:560;padding:.55rem .75rem;border-radius:10px;opacity:.86}.liens a:hover{opacity:1;background:rgb(180 146 255/.14)}.liens a[aria-current=page]{color:var(--lampe);opacity:1}.grow{flex:1}
 .score{display:inline-flex;align-items:center;gap:.45rem;font-weight:660;font-variant-numeric:tabular-nums;padding:0 .7rem;white-space:nowrap}.score i{width:12px;height:16px;border-radius:2px;background:var(--lampe);box-shadow:0 0 14px 2px rgb(255 170 90/.8)}.score i.noir{background:#33224f;box-shadow:none}.score .neon{width:1.5rem;height:1.5rem;margin-left:.35rem}.score.plus i{animation:allume .9s linear}
 .side{position:fixed;inset:0 0 0 auto;z-index:40;width:min(23rem,92vw);background:var(--surface);overflow-y:auto;padding:calc(1.1rem + env(safe-area-inset-top,0px)) 1rem calc(2rem + env(safe-area-inset-bottom,0px));font-size:.98rem;line-height:1.35;overscroll-behavior:contain;transform:translateX(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility .32s;box-shadow:-20px 0 80px #0009}.side.open{transform:none;visibility:visible}
 .scrim{position:fixed;inset:0;z-index:35;background:rgb(6 3 16/.66);border:0}
@@ -172,7 +172,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* Bouton du son : l'état s'affiche un instant sous le bouton */
 #sound-slot{position:relative;display:inline-flex}.son-dit{position:absolute;top:calc(100% + .4rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:#fff0e2;color:#2b1040;font-size:.9rem;font-weight:640;line-height:1;padding:.55rem .8rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}.son-dit.la{opacity:1;translate:-50% 0}
 
-@media(max-width:1080px){.liens a:nth-child(n+4){display:none}}
+@media(max-width:1340px){.liens a{padding:.55rem .5rem}.titre p{max-width:24rem}}
+@media(max-width:1260px){.liens a:nth-child(5){display:none}}
+@media(max-width:1180px){.liens a:nth-child(n+4){display:none}}
+@media(max-width:1000px){.liens{display:none}}
 @media(max-width:900px){
   .liens{display:none}.jeu{grid-template-columns:minmax(0,1fr);gap:1.4rem}.facade{position:static}.fac.fl-h{display:none!important}.fac.fl-l{display:block!important;width:100%}.jouets{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -186,6 +189,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .map{flex-direction:column;gap:.9rem}.map-d{flex:none!important;width:100%!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(2.6rem,1fr))}.map-c{min-height:40px}.map-l{grid-column:1/-1;order:-1;margin:0}.map-l b{display:inline;margin-right:.35rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
 }
+@media(max-width:340px){.brand span{font-size:.92rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{
   :root{color-scheme:light;--ink:#000;--ink-2:#333;--line:#999;--line-strong:#666;--surface:#fff;--surface-2:#eee;--bg:#fff;--lampe:#000}html,body{background:#fff;color:#000;font-size:10pt}
