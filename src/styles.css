@@ -205,3 +205,6 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .coupure{display:flex;align-items:center;gap:1rem;text-align:center;margin:clamp(3.5rem,8vw,6rem) 0 1.6rem!important;font-size:clamp(1.2rem,1rem + 1vw,1.6rem)}.coupure::before,.coupure::after{content:"";flex:1;min-width:1.5rem;height:2px;background:linear-gradient(90deg,transparent,var(--lampe))}.coupure::after{transform:scaleX(-1)}
 .cmd .b:disabled{opacity:.35}
 .fc .sue{display:inline-block;margin-left:.4rem;font-weight:700;color:var(--lampe)}
+/* Les parties d'une leçon : une colonne, le contenu s'ouvre sous son titre. */
+.cours .porte{width:100%;margin-top:.8rem;min-height:5.4rem;scroll-margin-top:calc(var(--haut) + .8rem)}.cours .porte .ou{font-weight:700;color:var(--lampe)}.cours .porte+section{margin-top:1.2rem;position:relative}.cours .porte+section>h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.avance{margin:0;color:var(--ink-2)}.sortie .btn.pri{text-align:center}
+@media print{.cours .porte,.avance{display:none!important}}
