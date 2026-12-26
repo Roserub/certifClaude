@@ -25,7 +25,7 @@ sources:
 
 Une entreprise utilise Claude pour présélectionner des candidatures. Le modèle propose « à rencontrer » ou « à écarter », et une recruteuse valide. L'équipe annonce 81 % d'accord avec les experts. Trois mois plus tard, quelqu'un remarque que les candidats formés à l'étranger passent beaucoup moins souvent.
 
-Un biais, au sens de l'examen, est un **écart systématique de résultat entre groupes** que rien dans la tâche ne justifie. Deux mots comptent. « Systématique » : l'écart va toujours dans le même sens, ce n'est pas du bruit. « Entre groupes » : on ne le voit pas dossier par dossier, seulement en comptant.
+Un biais, dans ce cours, est un **écart systématique de résultat entre groupes** que rien dans la tâche ne justifie. Deux mots comptent. « Systématique » : l'écart penche du même côté quand on répète la mesure, ce n'est pas du bruit. « Entre groupes » : on ne le voit pas dossier par dossier, seulement en comptant.
 
 Trois conséquences pratiques :
 
@@ -90,7 +90,7 @@ Pour un taux `p` mesuré sur `n` cas, l'erreur type (*standard error*) vaut envi
 - **Groupe B** : 36 % sur 50 cas, soit une marge de 13 points. Intervalle : 23 % à 49 %.
 - **Écart** : 21 points, avec une marge d'environ 14 points. Intervalle : 7 à 35 points.
 
-L'intervalle de l'écart ne contient pas zéro. L'écart est réel, mais sa taille exacte reste incertaine.
+L'intervalle de l'écart ne contient pas zéro. Le hasard l'explique donc mal : on le traite comme réel, mais sa taille exacte reste incertaine.
 :::
 
 Imagine maintenant que le groupe B ne compte que 10 dossiers qualifiés, dont 3 écartés. Le taux affiché est le double de celui du groupe A, et pourtant la fourchette contient les 15 % de ce groupe.
@@ -189,6 +189,8 @@ Trois règles le rendent valide.
 **Utilise plusieurs prénoms par groupe**, sinon tu testes un prénom et non un groupe.
 
 ```python
+import random
+
 def paires_discordantes(dossiers, decide, prenoms_a, prenoms_b):
     contre_b = contre_a = 0
     for d in dossiers:                          # une paire par dossier
@@ -205,7 +207,7 @@ Sur 500 paires, 60 sont discordantes : 44 défavorisent le groupe B et 16 le gro
 Le test de McNemar compare ces deux nombres : `(44 - 16)² / 60 = 13,1`. Au-dessus de 3,84, un tel déséquilibre arriverait par hasard moins d'une fois sur vingt. Le système réagit donc très probablement au prénom.
 :::
 
-Le test a une limite à connaître. S'il ne trouve **rien**, il prouve seulement que le signal modifié n'agit pas. Les proxys, la qualité des documents et les étiquettes de référence peuvent encore créer un écart. Si l'écart persiste alors que ce test ne trouve rien, cherche donc dans les données, dans l'évaluation, ou dans un critère vague qui agit par un proxy.
+Le test a une limite à connaître. S'il ne trouve **rien**, il montre seulement que le signal modifié n'a pas d'effet visible avec ce nombre de paires. Les proxys, la qualité des documents et les étiquettes de référence peuvent encore créer un écart. Si l'écart persiste alors que ce test ne trouve rien, cherche donc dans les données, dans l'évaluation, ou dans un critère vague qui agit par un proxy.
 
 ## Du constat à la parade
 
@@ -246,7 +248,7 @@ d -> g "oui"
 La ligne sur les étiquettes passées mérite qu'on s'y arrête. Si la référence est « ce que les recruteurs ont décidé ces cinq dernières années », un système qui la reproduit à 95 % reproduit aussi leurs préférences. Le score monte et le biais avec. Le problème ne se voit pas dans la métrique, parce que la métrique **est** le problème.
 
 ::: trap La consigne « sois équitable »
-Une consigne générale peut aider un peu, et elle est facile à ajouter. À l'examen, elle est rarement la meilleure réponse si l'énoncé montre une cause précise, par exemple des exemples tirés d'un seul groupe. Elle laisse la cause en place et ne donne aucune preuve d'effet.
+Une consigne générale peut réduire un écart, et elle est facile à ajouter. Mais si l'énoncé montre une cause précise, par exemple des exemples tirés d'un seul groupe, elle laisse cette cause en place. Et sans nouvelle mesure, tu n'as aucune preuve de son effet.
 :::
 
 ## Choisir une métrique d'équité
@@ -291,7 +293,7 @@ bl "Suggestion de contenu" "comparer les taux de sélection"
 br "Fraude, modération" "comparer les taux de faux positifs"
 ```
 
-Le choix de la métrique appartient au métier et au juridique, pas à l'équipe technique seule. Ton rôle d'architecte est de montrer le compromis chiffré et d'écrire la décision dans un [ADR](#/m/adr-handoff). Un raccourci connu, la règle des quatre cinquièmes (*four-fifths rule*), alerte quand le taux de sélection d'un groupe tombe sous 80 % de celui du groupe le mieux servi. Dans notre exemple, 37 / 52,5 = 70 %. C'est une raison d'enquêter, pas un verdict, et cela ne dit rien de la cause.
+Le choix de la métrique appartient au métier et au juridique, pas à l'équipe technique seule. Ton rôle d'architecte est de montrer le compromis chiffré et d'écrire la décision dans un [ADR](#/m/adr-handoff). Un repère connu, la règle des quatre cinquièmes (*four-fifths rule*), vient des directives américaines sur l'embauche. Il alerte quand le taux de sélection d'un groupe tombe sous 80 % de celui du groupe le mieux servi. Dans notre exemple, 37 / 52,5 = 70 %. C'est une raison d'enquêter, pas un verdict, et cela ne dit rien de la cause.
 
 ::: trap Un seuil différent par groupe
 Baisser le seuil pour le groupe défavorisé égalise les chiffres sans toucher à la cause, et traite les personnes différemment selon leur groupe. Dans beaucoup de contextes, cela pose une question de droit. Ne le propose jamais comme un simple réglage technique.
@@ -329,7 +331,7 @@ Mesurer par groupe suppose de traiter des attributs sensibles. Garde-les dans un
 - **« Changer de modèle »** est faux quand l'énoncé montre un corpus, des exemples ou des étiquettes déséquilibrés. Le nouveau modèle hérite de la même entrée.
 - **« Retirer l'attribut protégé »** (*protected attribute*) ne traite que la réaction directe à cet attribut. Si le test contrefactuel ne trouve rien, cette parade ne sert à rien.
 - **« Augmenter la taille du jeu de test »** aide quand l'intervalle est trop large. Si les étiquettes sont faussées, mille cas de plus mesurent la même erreur avec plus d'assurance.
-- **Un très petit effectif** dans l'énoncé (« 3 cas sur 8 ») est souvent là pour tester si tu demandes plus de données avant d'agir.
+- **Un très petit effectif** dans l'énoncé (« 3 cas sur 8 ») ne permet pas de conclure. Demande plus de données avant d'agir.
 - **Rendre les sorties plus stables** réduit la variabilité, pas l'écart systématique. Un système peut défavoriser le même groupe avec une constance parfaite.
 - Quand deux métriques d'équité se contredisent, la bonne réponse rattache le choix à **l'erreur la plus coûteuse pour la personne**.
 

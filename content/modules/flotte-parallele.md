@@ -79,7 +79,7 @@ Un **fichier chaud** (*hot file*) est un fichier que toutes les unités veulent 
 
 ### La fiche que reçoit chaque agent
 
-Un sous-agent part d'un contexte neuf. Il reçoit en général le `CLAUDE.md`, mais il ne connaît ni la discussion ni le travail des autres agents. Donne-lui une fiche complète (*task spec*), versionnée dans le dépôt. En voici une, dans un format à toi, que tes scripts savent lire :
+Un sous-agent part d'un contexte neuf, sauf un *fork*, qui copie la conversation. Il reçoit en général le `CLAUDE.md`, mais il ne connaît ni la discussion ni le travail des autres agents. Donne-lui une fiche complète (*task spec*), versionnée dans le dépôt. En voici une, dans un format à toi, que tes scripts savent lire :
 
 ```yaml
 id: billing-http-client
@@ -104,12 +104,23 @@ La fiche est une consigne, donc l'agent peut l'oublier. Ajoute deux contrôles i
 # Check requis : échoue si la PR sort du périmètre de son unité ($UNIT)
 # Le fichier .regex contient une ligne comme ^services/billing/
 git show "origin/main:.fleet/$UNIT.regex" > /tmp/scope || exit 1
+[ -s /tmp/scope ] || exit 1   # un périmètre vide laisserait tout passer
 # --no-renames : un fichier déplacé compte aussi à son ancien emplacement
 git diff --no-renames --name-only origin/main...HEAD > /tmp/files || exit 1
 if grep -vE -f /tmp/scope /tmp/files; then
   echo "Fichiers hors périmètre pour $UNIT" >&2; exit 1
 fi
 ```
+
+### Le pilote avant la flotte
+
+Une fiche fausse se paie autant de fois qu'il y a d'unités. Lance donc d'abord un **pilote** : deux ou trois unités représentatives, dont la plus tordue, pas les trois plus faciles. Relis leurs diffs en entier, puis corrige la fiche, les tests et le contrat. Lance le reste quand une unité neuve passe avec la fiche corrigée, sans retouche humaine.
+
+::: example Ce que rapporte un pilote de trois unités
+Pour 60 services, une unité coûte 1,50 $ et 10 minutes de revue. La fiche oublie le timeout du nouveau client. Sans pilote, l'oubli se découvre après 90 $ et 10 heures de revue, avec 60 PR à refaire. Avec un pilote, il coûte 4,50 $ et 30 minutes. (Montants d'exemple.)
+:::
+
+Le pilote donne aussi les vrais chiffres du dimensionnement : durée d'une unité, coût, temps de revue. Et il vérifie la **taille d'une unité**, qui se mesure au diff : une personne doit pouvoir le relire d'une traite, donc sous le plafond d'environ 400 lignes du [module sur la revue](#/m/revue-responsabilite). Au-dessus, coupe par dossier ou par étape. Si trois unités font 20 lignes chacune, regroupe-les : chaque PR paie un passage en CI et en revue.
 
 ## Isoler avec des worktrees
 
@@ -130,7 +141,7 @@ b <-> m
 |---|---|---|
 | Ports, serveurs de dev | Les tests d'un agent parlent au serveur d'un autre | Un port calculé à partir de l'identifiant d'unité |
 | Base de données, files de messages | Deux migrations se croisent, les données de test se mélangent | Une base ou un schéma par worktree |
-| Autorisations Claude Code | « Oui, ne plus demander » accepté dans un worktree vaut pour tous ceux du dépôt | Des droits fixés d'avance dans les réglages du projet |
+| Autorisations Claude Code | « Oui, ne plus demander » accepté dans un worktree vaut pour tous ceux du dépôt, sauf sous Windows | Des droits fixés d'avance dans les réglages du projet |
 | Réseau, identifiants, `$HOME` | Un agent agit avec les droits de tous | Une sandbox, un conteneur ou une session cloud par agent |
 
 À l'inverse, les fichiers ignorés par git (`.env`) **manquent** dans un worktree neuf, d'où des tests rouges sans raison apparente. Le fichier `.worktreeinclude`, au format de `.gitignore`, liste ceux que Claude Code doit copier. N'y mets que des secrets de test. Le reste du sujet est dans [l'exécution sans surveillance](#/m/sans-surveillance) et [les garde-fous](#/m/garde-fous).
@@ -181,8 +192,8 @@ Une question départage les options : **qui pilote ?** C'est Claude tour par tou
 | Sous-agents | Claude, dans la conversation | Un worktree chacun, si tu le demandes | Quelques tâches déléguées dont seul le résumé compte |
 | Agent team | Un agent chef (*lead*), avec une liste de tâches partagée | **Aucune** : à toi de répartir les fichiers | Les agents doivent échanger ou se contredire |
 | Dynamic workflow | Un script | Un worktree par agent, si le script le demande | Des dizaines d'unités se ressemblent, et l'opération se refera |
-| Sessions en arrière-plan et agent view | Toi | Un worktree par session | Des tâches sans lien se suivent depuis un seul écran |
-| Sessions cloud | Toi ou un déclencheur | Une machine par session | Le travail doit continuer sans ton ordinateur |
+| Sessions en arrière-plan et agent view | Toi | Un worktree par session, par défaut | Des tâches sans lien se suivent depuis un seul écran |
+| Sessions cloud, dont celles d'un projet Claude Code | Toi, un déclencheur, ou Claude dans un projet | Une machine par session | Le travail doit continuer sans ton ordinateur |
 
 ```matrix
 title: Le besoin d'échange et le nombre d'unités désignent le mécanisme
@@ -196,7 +207,7 @@ br "Agent team" "Les agents confrontent leurs idées. Exemple : trois théories
 
 **Sous-agents.** Chacun a son propre contexte et ne renvoie que son rapport. La limite est le contexte du parent, où cinquante rapports détaillés arrivent tous. La commande `/batch` applique ce mécanisme à un grand changement : elle le découpe en 5 à 30 unités, confiées chacune à un sous-agent dans son worktree.
 
-**Agent teams** (expérimental, désactivé par défaut). Un chef et des coéquipiers (*teammates*), tous des sessions complètes, se coordonnent par messages et par une liste de tâches avec dépendances. Les hooks `TaskCreated`, `TaskCompleted` et `TeammateIdle` peuvent refuser une transition en sortant avec le code 2 : par exemple, empêcher une tâche d'être marquée terminée tant que ses tests sont rouges. C'est l'équivalent d'un admission webhook sur le changement d'état. Chaque coéquipier est une session entière, donc le coût en tokens grimpe vite.
+**Agent teams** (expérimental, désactivé par défaut, absent de `claude -p`). Un chef et des coéquipiers (*teammates*), tous des sessions complètes, se coordonnent par messages et par une liste de tâches avec dépendances. Les hooks `TaskCreated`, `TaskCompleted` et `TeammateIdle` peuvent refuser une transition en sortant avec le code 2 : par exemple, empêcher une tâche d'être marquée terminée tant que ses tests sont rouges. C'est l'équivalent d'un admission webhook sur le changement d'état. Chaque coéquipier est une session entière, donc le coût en tokens grimpe vite.
 
 **Dynamic workflows.** Claude écrit un script JavaScript qui lance les agents. La boucle, les branches conditionnelles et les résultats intermédiaires sont dans le script, pas dans un contexte. C'est l'outil adapté à une migration répétitive.
 
@@ -232,7 +243,7 @@ return resultats.filter(Boolean)   // null : agent arrêté, ou en erreur défin
 
 ### Rendre la flotte rejouable
 
-Un orchestrateur peut s'arrêter : le portable se ferme, le quota est atteint, le script plante. S'il garde l'avancement dans sa mémoire, il refait tout ou oublie des unités. Traite-le comme un contrôleur GitOps : l'état voulu est dans les fiches, l'état observé se lit dans Git, et l'orchestrateur ne fait que réduire l'écart.
+Un orchestrateur peut s'arrêter : le portable se ferme, le quota est atteint, le script plante. S'il garde l'avancement dans sa mémoire, il refait tout ou oublie des unités. Un dynamic workflow enregistre ses résultats, mais il ne les retrouve que dans la même session. Traite-le comme un contrôleur GitOps : l'état voulu est dans les fiches, l'état observé se lit dans Git, et l'orchestrateur ne fait que réduire l'écart.
 
 ```flow
 title: L'avancement se lit dans Git, pas dans la mémoire de l'orchestrateur
@@ -278,13 +289,13 @@ q --> b "refusée"
 note m "jamais cassé" ok
 ```
 
-::: trap La file qui attend pour toujours
-La file crée ses propres commits de test, qui ne sont ceux d'aucune PR. Un check requis dont la CI ne se déclenche qu'à l'ouverture d'une PR n'y rend jamais de résultat, et plus rien ne se fusionne. Avant d'activer la file, vérifie que chaque check requis s'exécute aussi sur ses commits.
+::: trap La file qui ne fusionne plus rien
+La file crée ses propres commits de test, qui ne sont ceux d'aucune PR. Un check requis dont la CI ne se déclenche qu'à l'ouverture d'une PR n'y rend jamais de résultat. La file attend son délai maximal, puis refuse la PR, et la suivante aussi. Avant de l'activer, vérifie que chaque check requis s'exécute sur ses commits : dans GitHub Actions, c'est l'événement `merge_group`.
 :::
 
 **L'ordre.** Fusionne dans l'ordre des dépendances puis, à égalité, les petites PR et celles qui touchent un fichier chaud en premier. Une PR qui reste ouverte s'éloigne de `main` : chaque heure d'attente augmente son risque de conflit.
 
-**L'agent d'intégration** répare les branches refusées par la file. Son mandat est étroit : il a son propre worktree et le droit de résoudre le conflit, mais pas celui de changer le comportement ou le contrat.
+**L'agent d'intégration** répare les branches refusées par la file. Il reçoit **les deux fiches et les deux diffs**. Avec les seuls marqueurs de conflit, il verrait deux versions d'une ligne sans savoir ce que chacune cherchait, et il en effacerait une. Son mandat est étroit : il a son propre worktree et le droit de résoudre le conflit, mais pas celui de changer le comportement ou le contrat. Il relance ensuite les tests des deux unités.
 
 ```flow
 title: L'agent d'intégration résout le conflit, il ne tranche pas entre deux intentions
@@ -300,6 +311,16 @@ i -> o "d'intention"
 r -> ci "conflit résolu"
 r --> o "contrat à modifier"
 ```
+
+Résoudre n'est pas la seule voie. Tu peux aussi **jeter la branche et rejouer la tâche** sur la base à jour, puisque la fiche est dans le dépôt.
+
+| Situation | Choix |
+|---|---|
+| Conflit court, sur une unité longue à refaire | L'agent d'intégration résout |
+| Unité petite, conflit étendu, ou base qui a beaucoup changé | Jeter la branche, rejouer la fiche sur `main` à jour |
+| Le même fichier revient dans plusieurs conflits | Suspendre les départs et **redécouper** : ce fichier va à une seule unité, ou à l'intégration |
+
+La dernière ligne est un signal de découpage. Un modèle plus puissant ou un agent d'intégration de plus résoudrait le même conflit à chaque fusion, sans le faire disparaître.
 
 ::: note Intégrer au fil de l'eau
 Garder douze branches pour une fusion finale fait arriver tous les conflits d'un coup. Préfère des merges petits et fréquents, protégés par un feature flag si besoin. C'est encore plus vrai pour une flotte que pour une équipe humaine, parce qu'elle produit plus vite.
@@ -348,7 +369,7 @@ seg "190 paires" 190 danger
 Trois autres plafonds comptent :
 
 - **Les rate limits**, partagés par toute la flotte. Trente agents qui démarrent ensemble consomment le quota en rafale, puis ralentissent tous. Échelonne les départs et garde une marge pour la production (voir [débit et capacité](#/m/debit-capacite)).
-- **Le prompt caching.** Des agents qui ont le même modèle, les mêmes outils et le même dossier partagent un préfixe. Attends que le premier commence à répondre avant de lancer les autres. Un dynamic workflow, le script vu plus haut, le fait tout seul. Avec des worktrees, tu perds une partie de ce gain, puisque chacun est un dossier différent.
+- **Le prompt caching.** Des agents qui ont le même modèle, le même effort, les mêmes outils et le même dossier partagent un préfixe. Attends que le premier commence à répondre avant de lancer les autres. Un dynamic workflow, le script vu plus haut, le fait tout seul. Avec des worktrees, tu perds une partie de ce gain, puisque chacun est un dossier différent.
 - **La machine locale**, avec son CPU, sa mémoire, son disque et ses builds simultanés.
 
 ::: key
@@ -431,14 +452,16 @@ Le nombre de PR ouvertes, de lignes produites ou d'agents actifs ne mesure que l
 | Conditions du fan-out | Découpable, vérifiable, fusionnable |
 | Découpage | Un seul agent écrit chaque fichier, et le contrat est fusionné avant |
 | Fichiers chauds | Lockfile, registre et migrations sont retirés aux agents et traités à l'intégration |
+| Pilote | Deux ou trois unités variées, puis corriger la fiche, les tests et le contrat avant le reste |
+| Taille d'une unité | Un diff relu d'une traite, sous 400 lignes environ |
 | Worktree | Isole les fichiers et la branche, pas les ports, la base ni les droits |
 | Avant une vague | Fusionner le contrat, faire un `git fetch`, puis lancer |
 | Qui pilote | Sous-agents : Claude. Agent team : un agent chef. Dynamic workflow : un script. Agent view : toi |
 | Rejouer la flotte | L'état se lit dans Git, le nom de branche dérive de l'unité |
-| Conflits | Textuel (git le voit), sémantique (file de merge), d'intention (découpage et revue) |
-| Agent d'intégration | Il résout le conflit, repasse par la CI, et rend la main si le contrat est en cause |
+| Conflits | Textuel (git le voit), sémantique (file de merge), d'intention (découpage et revue). Leur nombre suit le carré des PR ouvertes |
+| Agent d'intégration | Il reçoit les deux fiches et les deux diffs, résout, relance les tests, et rend la main si le contrat est en cause |
+| Autre voie | Unité petite ou conflit étendu : rejouer la fiche sur la base à jour. Conflits répétés sur un fichier : redécouper |
 | Taille utile | Débit du goulot ÷ débit d'un agent |
-| Croissance des conflits | Ils suivent le nombre de paires, donc le carré du nombre de PR ouvertes |
 | Échec corrélé | Le même test est rouge partout : arrêter la flotte, réparer la base |
 | Métriques | Taux de merge, coût par PR fusionnée, durée en file, rebases, rollbacks |
 

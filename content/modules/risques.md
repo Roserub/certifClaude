@@ -71,14 +71,14 @@ Un service classique tombe en panne bruyamment, avec une erreur 500, un timeout 
 |---|---|---|
 | **Hallucination**, ou *confabulation* : un fait inventé, présenté avec assurance | Rien | Vérifier les citations et comparer à la source |
 | **Sortie tronquée** : la limite de sortie est atteinte | Un JSON incomplet, parfois encore lisible | Tester `stop_reason` avant d'utiliser la réponse |
-| **Refus** : le modèle décline la demande | Un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs |
+| **Refus** : la demande est déclinée | Un HTTP 200 avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs, et chercher les refus écrits en texte, qui finissent en `end_turn` |
 | **Action partielle** : trois appels d'outils sur cinq ont réussi | Un état incohérent dans tes systèmes | Rendre les outils idempotents et savoir annuler les étapes déjà faites |
 | **Boucle** : l'agent retente la même chose | Un coût qui monte, une latence qui s'étire | Plafonner les tours et le budget |
 | **Dérive** (*drift*) : la qualité baisse après un changement de modèle, de prompt ou de données | Rien, puis des plaintes | Évaluer en continu un échantillon des réponses |
-| **Cascade** : l'erreur d'un sous-agent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Valider ce qui passe d'un agent à l'autre |
-| **Excès de confiance humaine** (*automation bias*) : la personne valide sans lire | Un taux d'approbation de 99 % | Glisser des cas piégés et mesurer le temps de revue |
+| **Cascade** : l'erreur d'un sous-agent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Exiger la source de chaque fait transmis, et la vérifier avant de s'en servir |
+| **Excès de confiance humaine** (*automation bias*) : la personne valide sans lire | Un taux d'approbation de 99 %, qui ne prouve rien à lui seul | Glisser des cas piégés et mesurer le temps de revue |
 
-Un contrôle humain qui approuve tout figure dans l'architecture, mais ne réduit pas l'exposition. Inscris-le au registre comme un risque, pas comme un contrôle.
+Un contrôle humain qui approuve sans lire figure dans l'architecture, mais ne réduit pas l'exposition. Inscris-le au registre comme un risque, pas comme un contrôle.
 
 ::: key
 Demande pour chaque panne : **comment l'apprendrait-on, et combien de temps après ?** Si la réponse est « par un client, trois semaines plus tard », la détection est difficile et le risque monte dans le classement, même si la probabilité est faible.
@@ -107,17 +107,17 @@ seg "650" 650 danger "tours 11 à 15"
 seg "900" 900 danger "tours 16 à 20"
 ```
 
-Deux choses différentes peuvent s'épuiser, et l'examen joue sur la confusion :
+Deux choses différentes peuvent s'épuiser, et on les confond facilement :
 
 - **Ton budget** (*denial of wallet*) : le service fonctionne, mais la facture explose.
-- **Ton quota** (*quota exhaustion*) : les rate limits s'appliquent à toute l'organisation. Un tenant trop gourmand épuise les tokens par minute, et les autres reçoivent des 429. C'est le **voisin bruyant** (*noisy neighbor*), celui que les ResourceQuota de Kubernetes évitent.
+- **Ton quota** (*quota exhaustion*) : sur l'API Claude, les rate limits valent pour toute l'organisation. Un tenant trop gourmand épuise les tokens par minute, et les autres reçoivent des 429. C'est le **voisin bruyant** (*noisy neighbor*), celui que les ResourceQuota de Kubernetes évitent.
 
 | Contrôle | Protège contre | Où il s'applique |
 |---|---|---|
 | Une taille maximale d'entrée, vérifiée avec le comptage de tokens | Un document géant | Dans ton code, avant l'appel |
 | Un `max_tokens` adapté à la tâche | Une sortie sans fin | Dans la requête |
-| Un plafond de tours et de coût (`maxTurns`, `maxBudgetUsd` dans l'Agent SDK) | Une boucle d'agent | Dans le harness |
-| Un budget de session Managed Agents | Une session qui s'emballe | Sur la plateforme, qui arrête la session |
+| Un plafond de tours et de coût (`maxTurns`, `maxBudgetUsd` dans l'Agent SDK) | Une boucle d'agent | Dans le harness. Le coût est une estimation, et la dernière réponse peut dépasser un peu le plafond |
+| Un budget de session Managed Agents | Une session qui s'emballe | Sur la plateforme, qui met la session en pause |
 | Un quota de **tokens** par tenant, pas de requêtes | Un voisin bruyant | Dans ta gateway |
 | Des rate limits et une limite de dépense par workspace | Un environnement qui consomme tout | Dans la Console Claude |
 | Une alerte sur le coût par tenant et par tâche | Une hausse lente | Dans la [supervision](#/m/monitoring) |
@@ -163,7 +163,7 @@ bl "Même Claude, même opérateur" "un simple retry : ne couvre que l'incident 
 br "Autre modèle Claude, même opérateur" "couvre la saturation ou le retrait, pas la panne d'opérateur" code
 ```
 
-Changer de plateforme ne change pas toujours d'opérateur. Seuls Amazon Bedrock et Google Cloud géré par Google sont exploités par un autre qu'Anthropic. Claude Platform on AWS, Google Cloud géré par Anthropic et Foundry restent opérés par Anthropic : ils ne couvrent pas une panne d'Anthropic. Les fonctionnalités diffèrent aussi, comme le montre [le choix des surfaces](#/m/surfaces-runtimes).
+Changer de plateforme ne change pas toujours d'opérateur. Seuls Amazon Bedrock et Google Cloud géré par Google sont exploités par un autre qu'Anthropic. Claude Platform on AWS, Google Cloud géré par Anthropic et Foundry restent opérés par Anthropic. Ils peuvent aider quand l'API Claude est saturée, car Claude Platform on AWS a par exemple sa propre réserve de capacité, mais ils ne protègent pas d'une panne d'Anthropic. Les fonctionnalités diffèrent aussi, comme le montre [le choix des surfaces](#/m/surfaces-runtimes).
 
 Un plan B jamais testé n'est pas un contrôle : il compte zéro dans le calcul du risque résiduel. Garde aussi une solution sans LLM, comme une file d'attente, une réponse standard ou un traitement manuel.
 
@@ -180,6 +180,20 @@ Note chaque scénario de 1 à 5 sur trois axes. Écris l'échelle avant de noter
 | 5 | Toutes les semaines | Un dommage irréversible, ou une atteinte à des personnes | Un tiers le découvre, des mois après |
 
 Les notes 2 et 4 sont les cas intermédiaires.
+
+**La probabilité dépend de qui peut déclencher le scénario.** Ne la note pas seulement d'après les incidents passés, car un système neuf n'en a aucun. Un inconnu sans compte peut essayer cent fois, gratuitement, sans être reconnu : mets 4 ou 5, même sans incident. Un salarié authentifié, dont chaque action est journalisée à son nom, fait baisser la note. Elle ne tombe pas à zéro pour autant : il peut se tromper, ou se faire voler son compte.
+
+Compare deux agents, avec leurs notes résiduelles :
+
+| | Formulaire public | Console interne |
+|---|---|---|
+| Scénario | Un visiteur obtient de l'agent un remboursement indu | Un administrateur fait effacer l'index de recherche |
+| Qui peut le déclencher | N'importe qui, sans compte, autant de fois qu'il veut | Deux personnes nommées et authentifiées |
+| Probabilité | 4 | 1 |
+| Impact | 5, car l'argent parti ne revient pas | 3, car une sauvegarde testée rend l'index |
+| Probabilité × impact | **20** | **3** |
+
+Le second scénario fait plus peur en réunion. Le premier passe pourtant devant : il est ouvert à tous, et son effet ne s'annule pas. Commence donc par fermer l'accès, avec un compte obligatoire et un plafond par personne, ou retire le remboursement automatique.
 
 L'**exposition brute** vaut probabilité × impact × difficulté de détection, sans compter tes contrôles. L'**exposition résiduelle** est la même note, avec les contrôles **en place et testés**. Un contrôle prévu pour le trimestre prochain ne compte pas.
 
@@ -262,11 +276,12 @@ Un registre rempli une seule fois ne sert qu'à l'audit. Pour qu'il serve à l'e
 
 Révise-le quand l'agent gagne un outil, quand une nouvelle source de texte arrive, quand le modèle change, après un incident, et à date fixe. L'ajout d'un outil est le cas le plus oublié : trois risques anodins séparément peuvent se combiner en un chemin d'exfiltration le jour où l'agent reçoit l'accès au web.
 
-Le cadre de gestion des risques d'IA du NIST (*AI Risk Management Framework*) nomme quatre fonctions : **Govern** (qui décide, quel seuil est acceptable), **Map** (le contexte et les scénarios), **Measure** (les notes et les tests), **Manage** (traiter, suivre, répondre). S'il manque un seuil d'acceptation, c'est Govern qui a été oublié. S'il manque des tests, c'est Measure.
+Le cadre de gestion des risques d'IA du NIST (*AI Risk Management Framework*) nomme quatre fonctions : **Govern** (qui décide, selon quelles règles), **Map** (le contexte, les scénarios et le niveau de risque toléré), **Measure** (les notes et les tests), **Manage** (traiter, suivre, répondre). Si personne n'est responsable, c'est Govern qui a été oublié. S'il manque des tests, c'est Measure.
 
 ## Pièges d'examen
 
 - **Classer par la nouveauté du risque.** L'injection fait plus peur que le quota. L'énoncé donne des fréquences et des dommages : fie-toi à eux.
+- **Classer d'abord le scénario le plus spectaculaire.** Demande qui peut le déclencher, et si l'effet s'annule. Un accès ouvert à des inconnus passe devant un accès réservé à deux personnes.
 - **Compter un contrôle non testé** ou seulement prévu dans le risque résiduel. Un plan B jamais essayé vaut zéro.
 - **Limiter le nombre de requêtes** contre un denial of wallet. L'unité qui coûte est le token, et la boucle d'agent en multiplie le nombre.
 - **« Deux régions du même fournisseur »** ne traite pas le retrait d'un modèle ni la suspension du compte.
@@ -283,6 +298,7 @@ Le cadre de gestion des risques d'IA du NIST (*AI Risk Management Framework*) no
 | Exposition | Probabilité × impact × difficulté de détection |
 | Risque brut, risque résiduel | La note avant, puis après les contrôles en place **et testés** |
 | Exception au score | Un dommage irréversible et grave passe en premier |
+| Accès sans authentification | Probabilité haute (4 ou 5), même sans incident passé |
 | Quatre traitements | Éviter, réduire, transférer, accepter par écrit |
 | Panne typique d'un LLM | Elle est silencieuse : statut HTTP 200, ton assuré, contenu faux |
 | Denial of wallet | Une petite requête déclenche des millions de tokens |

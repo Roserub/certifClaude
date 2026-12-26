@@ -13,6 +13,8 @@ sources:
     url: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
   - title: Harnessing the Power of Interleaving and Counterfactual Evaluation for Airbnb Search Ranking (2025)
     url: https://arxiv.org/abs/2508.00751
+  - title: "Patterns of trustworthy experimentation: during-experiment stage (Microsoft Research)"
+    url: https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/
 ---
 
 ## En une minute
@@ -20,7 +22,7 @@ sources:
 - Deux lancements de la **même** configuration donnent deux scores différents. Un écart n'a de sens que comparé à ce bruit.
 - Fais passer **les mêmes cas** aux deux configurations et analyse les différences cas par cas. C'est la **comparaison appariée** (*paired comparison*).
 - Fixe l'écart qui changerait ta décision **avant** de lancer, puis calcule le nombre de cas. Diviser l'écart par deux demande **quatre fois** plus de cas.
-- À budget égal, plus de cas différents vaut mieux que plus d'essais sur les mêmes cas.
+- À budget fixe, cherche d'où vient le bruit. Si les cas diffèrent beaucoup entre eux, prends plus de cas. Si la **même** entrée réussit puis échoue, fais plus d'essais par cas.
 - Hors ligne (*offline*), tu apprends quelle version réussit le mieux ton lot de cas. En ligne (*online*), tu apprends ce qu'elle change pour les utilisateurs. Le **shadow** ne les expose pas, le **canary** limite les dégâts, l'**A/B test** mesure l'effet.
 
 ## 85 contre 80 ne dit encore rien
@@ -35,7 +37,7 @@ Relance l'ancien prompt sans rien changer : tu obtiendras peut-être 77, puis 83
 
 Pense à un sondage : interroger 100 personnes donne une fourchette, pas la vérité. Un score d'eval aussi. Cette fourchette s'appelle l'**intervalle de confiance** (*confidence interval*) **à 95 %**. Sa demi-largeur, la marge, se calcule ainsi : `1,96 × racine(p × (1 − p) / n)`, où p est le score et n le nombre de cas. Le 1,96 correspond au niveau de 95 %.
 
-Avec p = 0,80 et n = 100, la marge vaut 7,8 points. Sur 20 cas, elle monterait à 17,5 points.
+Avec p = 0,80 et n = 100, la marge vaut 7,8 points. Sur 20 cas, elle monterait à 17,5 points. Cette formule est une approximation : elle devient fausse avec très peu de cas, ou quand le score s'approche de 0 ou de 100 %.
 
 ```stack
 title: Les deux fourchettes se chevauchent : l'écart de 5 points peut n'être que du bruit
@@ -216,11 +218,23 @@ seg "cas 70 %" 70 data "répéter n'aide presque plus"
 seg "essais 30 %" 30 claude
 ```
 
-Répéter réduit le nombre de **cas**, mais augmente le nombre d'**exécutions**. Trois situations se présentent :
+Répéter réduit le nombre de **cas**, mais augmente le nombre d'**exécutions**. Un petit pilote te dit combien d'essais faire. Avec un seul essai par cas, tu ne verrais pas qu'un verdict change d'une fois à l'autre.
 
-- Si tes cas sont faciles à obtenir, prends beaucoup de cas et un seul essai.
-- S'ils sont rares ou coûteux à annoter, répète, en sachant que le gain ralentit vite.
-- Si tu mesures la constance d'un agent (pass^k, la chance de réussir k essais de suite), les essais répétés sont l'objet même de la mesure.
+1. **Joue 20 cas, 5 fois chacun**, avec chaque configuration.
+2. **Compte les cas instables**, ceux dont le verdict change d'un essai à l'autre. Ici, 4 cas sur 20 réussissent 3 fois sur 5, donc p = 0,6.
+3. **Calcule le bruit d'essai**, la moyenne de p × (1 − p) sur les 20 cas : 4 × 0,24 / 20 = 0,048. Multiplie par 5/4, car cinq essais sous-estiment un peu ce bruit. Tu obtiens 0,06 par configuration, donc le 0,12 de la formule.
+4. **Choisis K.** Presque aucun cas instable : K = 1. Beaucoup de cas instables : K = 3 à 5. Arrête-toi quand le bruit d'essai divisé par K passe sous la variance entre cas. Ici, 0,12 / 5 = 0,024, sous 0,0275 : aller au-delà de 5 apporte peu.
+
+Vingt cas donnent un ordre de grandeur, pas une valeur exacte. Cela suffit pour choisir entre 1, 3 et 5.
+
+**Un budget fixe se répartit selon la source du bruit.** Prenons 300 exécutions, soit 150 par configuration.
+
+| Ce que montre le pilote | 150 cas, 1 essai | 30 cas, 5 essais | Choix |
+|---|---|---|---|
+| Des cas très différents entre eux, aux verdicts stables (variance entre cas 0,10, bruit d'essai 0,02) | ± 5,5 points | ± 11,5 points | Plus de cas, un essai |
+| La même entrée réussit puis échoue (variance entre cas 0,01, bruit d'essai 0,30) | ± 8,9 points | ± 9,5 points | Plusieurs essais par cas |
+
+Sur la deuxième ligne, la précision est presque la même, avec cinq fois moins de cas à annoter, et tu vois quels cas sont instables. Choisis ce plan surtout si les cas sont rares, ou si la constance compte : la mesure pass^k (la chance de réussir k essais de suite) exige des essais répétés. À l'inverse, si tu disposes de cas nouveaux au même prix, en ajouter ne donne jamais une marge plus large que répéter.
 
 Dix essais sur 20 cas ne valent pas 200 cas : fais d'abord la moyenne **par cas**, puis calcule l'intervalle sur les cas. De même, quand plusieurs questions portent sur un même document, compte les documents, pas les questions.
 
@@ -234,7 +248,7 @@ Essaie : divise l'écart à détecter par deux et regarde le nombre de cas quadr
 928 exécutions à 0,04 $ (agent et juge compris) font environ 37 $. Un agent long à 2 $ l'exécution demanderait 1 856 $. Voici les leviers, du plus sain au plus risqué.
 
 1. **Prendre une métrique plus fine.** Compter les champs justes sur 12 donne plus d'information qu'un simple réussi ou raté. Comparer les réponses par paires aussi.
-2. **Traiter par lots.** La Message Batches API coûte moitié moins pour des requêtes à un seul tour, si tu ne mesures pas la latence.
+2. **Traiter par lots.** La Message Batches API coûte moitié moins. Elle convient si chaque cas tient en une requête, sans boucle d'outils, et si tu ne mesures pas la latence.
 3. **Accepter un écart plus grand.** « Je ne livrerai que si le gain dépasse 10 points » divise le nombre de cas par quatre.
 4. **Dire que la question n'a pas de réponse à ce prix.** C'est une conclusion valable. Lancer 50 cas et livrer sur 3 points d'écart n'en est pas une.
 
@@ -297,6 +311,7 @@ En shadow, la candidate reçoit une copie du trafic et sa réponse va dans un jo
 
 - **Tire au sort par utilisateur**, avec un hachage stable de son identifiant. Tirer par requête ferait changer de version au milieu d'une conversation.
 - **Calcule la taille avant.** Pour voir un taux de résolution passer de 70 % à 72 %, il faut environ 8 100 utilisateurs **par bras**. Les deux groupes sont différents, donc tu perds l'avantage de l'appariement.
+- **Couvre des cycles entiers.** Laisse tourner au moins une à deux semaines complètes, avec les jours ouvrés et le week-end, et la fin de mois si elle compte. Fais-le même si l'effectif est atteint avant. Les premiers jours peuvent tromper : la nouveauté attire des clics qui retombent ensuite. C'est l'**effet de nouveauté** (*novelty effect*). Regarde donc l'écart jour par jour : s'il fond, le gain ne durera pas.
 - **Contrôle la répartition.** Si tu visais 50/50 et que tu observes 53/47 sur un grand volume (*sample ratio mismatch*), le tirage ou la collecte est cassé. Arrête l'analyse.
 - **Méfie-toi du petit bras.** Avec 5 % du trafic, il trouve plus rarement ses données en cache. Il paraît plus lent et plus cher qu'il ne le serait à 100 %.
 
@@ -310,8 +325,10 @@ La méthode a deux limites. Elle ne vaut que pour des listes, car on ne peut pas
 
 Tu ne peux pas noter tout le trafic. Fais **deux échantillons**, et ne les mélange jamais.
 
-- **L'échantillon uniforme** contient par exemple 1 % des requêtes, tirées au hasard. Lui seul permet d'annoncer un taux.
-- **L'échantillon ciblé** contient les pouces baissés, les refus, les conversations longues ou trop chères. Il sert à **trouver** des problèmes. Un taux calculé sur lui n'a aucun sens.
+- **L'échantillon uniforme** contient par exemple 1 % des requêtes, tirées au hasard. C'est lui qui permet d'annoncer un taux.
+- **L'échantillon ciblé** contient les pouces baissés, les refus, les conversations longues ou trop chères. Il sert à **trouver** des problèmes. Le taux d'échec mesuré sur lui ne vaut pas pour l'ensemble du trafic.
+
+Note **en différé**, hors du chemin de réponse : l'utilisateur ne doit pas attendre le juge. La seule exception est un contrôle qui doit bloquer une mauvaise réponse avant son envoi. Masque aussi les données personnelles **avant** de stocker l'échantillon et de l'envoyer au juge ou au relecteur. Voir [la télémétrie](#/m/telemetrie).
 
 Les signaux des utilisateurs complètent la note.
 
@@ -341,6 +358,20 @@ h -> l
 h --> j "recalibre"
 ```
 
+### Le score hors ligne prédit-il le résultat en ligne ?
+
+Un échec vu en production suit un trajet complet : on le **trie**, on l'**étiquette** (cause et réponse attendue), on en fait un **cas** du lot hors ligne, on écrit le **correctif**, puis on **vérifie en ligne** que ce type d'échec recule. Sans cette dernière étape, tu sais seulement que le lot passe.
+
+Vérifie aussi le lot lui-même. À chaque version livrée, note l'écart hors ligne et l'écart en ligne, côte à côte.
+
+| Version | Écart hors ligne | Écart en ligne | Lecture |
+|---|---|---|---|
+| 2 | +6 points | +3 points | Même sens : le lot prédit |
+| 3 | +4 points | +2 points | Même sens, même ordre |
+| 4 | +5 points | −2 points | Le lot ne prédit plus |
+
+Les deux écarts n'ont pas besoin d'être égaux. Ils doivent aller dans le même sens, au-delà du bruit. S'ils divergent, cherche dans cet ordre : un type de demande absent du lot, un poids différent du trafic réel, un juge mal calibré, une métrique que l'utilisateur ne ressent pas. Tant que tu n'as pas corrigé, ce score ne doit pas servir de **gate** (le seuil qui bloque une livraison).
+
 ### La bonne métrique selon la tâche
 
 | Tâche | Hors ligne | En ligne |
@@ -358,6 +389,16 @@ Le nouveau prompt coûte 0,06 $ par conversation au lieu de 0,08 $. Il semble mo
 
 Une expérience en ligne expose des gens. Écris ses conditions d'arrêt avant de l'ouvrir : taux d'erreur, taux de refus, latence p95 (celle que 95 % des réponses ne dépassent pas), coût par tâche, incident de sécurité. Un dépassement coupe la candidate **automatiquement** et ramène tout le monde à la version stable. La métrique principale peut attendre la fin, les garde-fous (*guardrail metrics*) non.
 
+Les garde-fous servent encore à la fin, quand le résultat est ambigu. Fixe-les avant de lancer : un plafond de coût, une marge de recul par segment (langue, type de client), un plancher d'exactitude.
+
+| Résultat ambigu | Décision |
+|---|---|
+| La moyenne monte, mais un segment recule | Ne livre pas à ce segment si son recul dépasse la marge fixée. Garde-lui la version actuelle |
+| La satisfaction monte, mais l'exactitude baisse | Ne livre pas. Une réponse fausse et agréable plaît, puis coûte cher |
+| La qualité monte, mais le coût double | Compare le coût **par tâche réussie** au plafond fixé avant. Dessous, livre. Au-dessus, ne livre pas |
+
+Ne change jamais de métrique principale après avoir vu les chiffres. Une métrique choisie parce qu'elle arrange n'est qu'une hypothèse pour l'expérience suivante.
+
 ::: case Le prompt gagnant qui ne gagnait rien
 **Situation.** Une équipe essaie 12 prompts pour un agent de support sur 60 cas, un essai chacun. Le meilleur obtient 88 %, contre 80 % pour l'actuel. Il est livré à tous. Trois semaines plus tard, le taux de résolution n'a pas bougé et le coût par conversation a monté de 30 %.
 
@@ -367,16 +408,18 @@ Une expérience en ligne expose des gens. Écris ses conditions d'arrêt avant d
 
 **Décision.** On revient à l'ancien prompt. On compare seulement l'ancien et le gagnant, sur 464 cas appariés tirés du trafic et jamais utilisés pour choisir. Si l'écart tient, on ouvre un A/B par utilisateur, avec la résolution sans réouverture comme métrique principale et le coût par problème résolu comme garde-fou.
 
-**Ce qu'on n'a pas fait.** Refaire 10 essais sur les 60 mêmes cas aurait réduit le bruit d'essai, pas le risque que ces 60 cas soient peu représentatifs. Passer directement en A/B avec 12 bras aurait divisé le trafic par 12 et gardé le même problème.
+**Ce qu'on n'a pas fait.** Refaire 10 essais sur les 60 mêmes cas aurait réduit le bruit d'essai, pas le risque que ces 60 cas soient peu représentatifs. Passer directement en A/B avec les 12 prompts et l'actuel aurait partagé le trafic en 13 bras et gardé le même problème.
 :::
 
 ## Pièges d'examen
 
 - **« 85 contre 80, donc on livre »** : cherche le nombre de cas et le nombre d'essais dans l'énoncé.
-- **« Augmenter les essais par cas »** quand les cas sont peu nombreux et peu variés : ajoute d'abord des cas.
+- **« Augmenter les essais par cas »** quand les cas sont peu nombreux et peu variés : ajoute d'abord des cas. L'essai répété répond à un autre symptôme, la même entrée qui réussit puis échoue.
 - **« Pas de différence significative, donc on prend le moins cher »** : il faut une marge de non-infériorité.
 - **« Un canary à 2 % pour mesurer un gain de 1 point »** : un canary cherche les pannes, il manque de trafic pour un effet fin.
 - **« Tirer au sort par requête »** avec un assistant conversationnel : le tirage se fait par utilisateur ou par session.
+- **« L'effectif est atteint en trois jours, on arrête »** : il manque le week-end, et l'effet de nouveauté gonfle le début.
+- **« La satisfaction monte, donc on livre »** alors qu'un garde-fou est franchi : le garde-fou écrit avant l'emporte.
 - **« Estimer le taux d'erreur à partir des pouces baissés »** : l'échantillon est biaisé.
 - **« Lancer le shadow avec les vrais outils »** : les effets sont doublés.
 
@@ -389,14 +432,19 @@ Une expérience en ligne expose des gens. Écris ses conditions d'arrêt avant d
 | Nombre de cas | 7,85 × Var(d) / δ² |
 | Écart cherché deux fois plus petit | Il faut quatre fois plus de cas |
 | Répéter K fois | Cela réduit seulement le bruit d'essai. Fais d'abord la moyenne par cas |
-| À budget égal | Prends plus de cas plutôt que plus d'essais |
+| Budget fixe | Des cas très différents, aux verdicts stables : plus de cas. La même entrée réussit puis échoue : plus d'essais par cas |
+| Nombre d'essais K | Pilote de 20 cas joués 5 fois. Presque aucun cas instable : 1. Beaucoup : 3 à 5 |
 | 20 comparaisons à 5 % | Tu as 64 % de chances de voir une fausse victoire |
 | Non-infériorité | Fixe la marge avant, puis vérifie que tout l'intervalle reste au-dessus |
 | Shadow | L'utilisateur ne voit rien. Simule les outils et surveille le quota partagé |
 | Canary | Il vérifie la sûreté sur une petite part du trafic, avec un rollback prêt |
 | A/B test | Il mesure l'effet métier, avec un tirage par utilisateur et une durée fixée |
+| Durée d'un A/B | Une à deux semaines complètes au moins, à cause des cycles et de l'effet de nouveauté |
+| Résultat ambigu | On décide sur les garde-fous écrits avant, sans changer de métrique principale |
 | Interleaving | Il mélange deux classements dans une liste. Peu de trafic suffit, mais il ne dit pas de combien l'un gagne |
 | Échantillon uniforme | Il sert à annoncer un taux |
 | Échantillon ciblé | Il sert à trouver des problèmes |
+| Notation du trafic | En différé, après masquage des données personnelles |
+| Hors ligne contre en ligne | On compare les deux écarts à chaque version. S'ils divergent, on revoit le lot |
 
 **Le réflexe** : avant de lire un écart, demande combien de cas et combien d'essais l'ont produit.

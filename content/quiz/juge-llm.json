@@ -4,12 +4,14 @@
     {"q": "Comment un juge peut-il avoir 90 % d'accord et un kappa de 0 ?", "a": "Le lot contient 90 % de bonnes réponses et le juge dit « bonne » à tout. L'accord dû au hasard vaut aussi 90 %, donc le juge n'a rien gagné au-delà du hasard."},
     {"q": "Comment tester et corriger le biais de position ?", "a": "Rejuger les mêmes paires dans l'ordre inverse. Garder le verdict seulement s'il est stable, sinon compter une égalité."},
     {"q": "Quelle est la parade à l'auto-préférence ?", "a": "Prendre un juge différent du modèle évalué, ou un petit jury de modèles, et contrôler avec un panel humain."},
-    {"q": "Quelles sont les qualités d'une rubric calibrable ?", "a": "Un critère par question, une échelle courte, des bornes écrites avec exemples, une réponse « indécis », et une preuve citée."},
+    {"q": "Quelles sont les qualités d'une rubric calibrable ?", "a": "Un critère par question, une échelle courte, des bornes écrites avec exemples, une réponse « indécis », et une preuve citée avant le verdict."},
     {"q": "Quand préférer la comparaison par paires ?", "a": "Pour choisir entre deux versions quand la qualité est difficile à noter dans l'absolu. Elle est sensible, mais ne donne aucun niveau à comparer à un seuil."},
     {"q": "Quel est le plafond pratique de l'accord d'un juge ?", "a": "L'accord des experts entre eux. S'il est faible, la rubric est ambiguë : il faut la préciser avant de régler le juge."},
     {"q": "À quoi sert un lot étalon ?", "a": "Ce sont des sorties figées, avec leurs notes humaines, qu'on fait rejuger à chaque changement. Si l'accord bouge sur des sorties identiques, c'est le juge qui a dérivé."},
     {"q": "Pourquoi un bon juge peut-il bloquer surtout à tort ?", "a": "Si le défaut est rare, les faux positifs viennent d'une masse énorme de bonnes réponses. À 2 % de défauts, 90 % de détection et 5 % de faux positifs, 27 % seulement des blocages sont justifiés."},
-    {"q": "Dans quel ordre donne-t-on du pouvoir à un juge ?", "a": "Shadow, puis conseil, puis blocage critère par critère avec un recours. L'irréversible reste à une règle déterministe ou à un humain."}
+    {"q": "Dans quel ordre donne-t-on du pouvoir à un juge ?", "a": "Shadow, puis conseil, puis blocage critère par critère avec un recours. L'irréversible reste à une règle déterministe ou à un humain."},
+    {"q": "Pourquoi demander la justification avant la note, et jamais après ?", "a": "Le modèle écrit dans l'ordre. Placée avant, l'analyse prépare le verdict. Placée après, elle défend une note déjà choisie. Dans le schéma : extrait, courte justification, puis `verdict`, tous obligatoires."},
+    {"q": "Qu'est-ce qu'une paire de contrôle ?", "a": "Deux versions d'un même contenu où un seul facteur change : place, longueur, ton, mise en forme ou style. Si le verdict bouge au-delà du bruit habituel du juge, ce facteur est un biais."}
   ],
   "questions": [
     {
@@ -103,6 +105,16 @@
         {"t": "Mesurer l'accord du juge avec deux experts sur 200 e-mails", "ok": false, "why": "La mesure est utile, mais des e-mails ordinaires ne montrent pas cette faille. Bon choix avant de donner un pouvoir de blocage."}
       ],
       "takeaway": "La sortie à noter est une donnée non fiable : règles en code d'abord, juge avec preuve ensuite."
+    },
+    {
+      "id": "juge-10", "obj": ["A4.3", "D5.2"], "type": "single", "level": 3, "stem": "Un juge note l'exactitude de chaque réponse d'un assistant, une par une. Un nouveau prompt interdit à l'assistant d'écrire « je crois » ou « il me semble ». Les réponses gardent la même longueur, et la part jugée exacte passe de 71 % à 83 %. Une vérification humaine contre la documentation trouve 70 % de réponses exactes avant comme après. Quel test montre la cause de la hausse ?",
+      "options": [
+        {"t": "Lui faire noter les mêmes réponses, en version courte puis délayée", "ok": false, "why": "La longueur n'a pas changé entre les deux prompts. Bon test pour un biais de verbosité."},
+        {"t": "Lui faire noter à nouveau les réponses produites par l'ancien prompt", "ok": false, "why": "Le juge est le même, donc on retrouverait à peu près 71 %. Bon test si le juge avait changé entre les deux mesures."},
+        {"t": "Lui faire noter les mêmes réponses, en version hésitante puis assurée", "ok": true, "why": "Seul le ton varie dans chaque paire. Si la version assurée passe plus souvent, le juge récompense l'assurance, pas l'exactitude."},
+        {"t": "Lui faire comparer les réponses deux par deux, dans les deux ordres", "ok": false, "why": "Il note une réponse à la fois, donc aucune place ne peut l'influencer. Bon test pour un biais de position."}
+      ],
+      "takeaway": "Une paire de contrôle ne change qu'un facteur : si le verdict bouge, ce facteur est le biais."
     }
   ]
 }

@@ -13,6 +13,8 @@ sources:
     url: https://platform.claude.com/docs/en/build-with-claude/embeddings
   - title: Search results (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/search-results
+  - title: Pricing (Claude Docs)
+    url: https://platform.claude.com/docs/en/about-claude/pricing
   - title: Effective context engineering for AI agents (Anthropic Engineering)
     url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
 ---
@@ -60,7 +62,7 @@ rer -> gen
 
 **2. Chunking.** Tu découpes chaque document en passages (*chunks*), en général quelques centaines de tokens. La section suivante compare les stratégies.
 
-**3. Embeddings.** Un modèle d'embedding transforme un texte en **vecteur**, une liste de nombres qui place les textes de sens proche côte à côte. « Voiture en panne » tombe près de « véhicule immobilisé ». Anthropic ne propose pas de modèle d'embedding : tu en choisis un chez un fournisseur (la doc prend Voyage AI en exemple). Le même modèle doit servir aux documents et aux questions, sauf dans une famille conçue pour des vecteurs compatibles, comme Voyage 4. **En changer oblige donc à réindexer tout le corpus**, comme un changement de clé de partitionnement.
+**3. Embeddings.** Un modèle d'embedding transforme un texte en **vecteur**, une liste de nombres qui place les textes de sens proche côte à côte. « Voiture en panne » tombe près de « véhicule immobilisé ». Anthropic ne propose pas de modèle d'embedding : tu en choisis un chez un fournisseur (la doc prend Voyage AI en exemple). Le même modèle doit servir aux documents et aux questions, sauf dans une famille conçue pour des vecteurs compatibles, comme Voyage 4. **Changer de famille oblige donc à réindexer tout le corpus**, comme un changement de clé de partitionnement.
 
 **4. Index.** Pour chaque passage, tu stockes le vecteur, le texte et les métadonnées. Un index de mots classique complète l'ensemble.
 
@@ -179,18 +181,20 @@ def situer(document: str, passage: str) -> str:
         thinking={"type": "disabled"},                 # inutile pour une phrase
         messages=[{"role": "user", "content": [
             {"type": "text", "text": f"<document>\n{document}\n</document>",
-             "cache_control": {"type": "ephemeral"}},   # relu pour chaque passage
+             "cache_control": {"type": "ephemeral"}},   # relu au passage suivant
             {"type": "text", "text": f"<passage>\n{passage}\n</passage>\n"
              "Situe ce passage dans le document en une phrase, "
              "pour aider un moteur de recherche. Réponds par cette phrase seule."},
         ]}],
     )
+    if r.stop_reason != "end_turn":                    # coupure ou refus : ne rien indexer
+        raise RuntimeError(f"contexte non écrit : {r.stop_reason}")
     return r.content[0].text
 ```
 
 Certains modèles d'embedding tiennent compte du document entier, sans phrase rédigée. Cela aide l'index de vecteurs, pas BM25.
 
-Le document est identique pour tous ses passages, donc le [prompt caching](#/m/prompt-caching) rend l'opération abordable. Personne n'attend le résultat : le mode batch convient aussi.
+Le document est identique pour tous ses passages, donc le [prompt caching](#/m/prompt-caching) rend l'opération abordable, sauf pour un document trop court pour être mis en cache. Personne n'attend le résultat : le mode batch convient aussi.
 
 Voici les gains publiés par Anthropic. La mesure est la part des passages pertinents **absents des 20 premiers** résultats, en moyenne sur plusieurs corpus.
 
@@ -224,13 +228,13 @@ Prends un corpus de 150 000 tokens. Un RAG enverrait 20 passages de 500 tokens, 
 
 ```stack
 title: Le même corpus, du moins cher au plus cher selon le trafic
-caption: Coût d'entrée d'une question, en équivalent tokens au prix normal. Lecture du cache à 0,1, écriture à 1,25.
+caption: Coût d'entrée d'une question, en équivalent tokens au prix normal, sur Opus ou Sonnet 5.6. Lecture du cache à 0,05, écriture à 1,25.
+row "Corpus complet, cache chaud : 7 500"
+seg "" 7.5 ok
+seg "" 180 plain
 row "RAG, 20 passages : 10 000"
 seg "" 10 ok
 seg "" 177.5 plain
-row "Corpus complet, cache chaud : 15 000"
-seg "" 15 ok
-seg "" 172.5 plain
 row "Corpus complet, sans cache : 150 000"
 seg "15 fois le RAG" 150 danger
 seg "" 37.5 plain
@@ -238,7 +242,9 @@ row "Corpus complet, cache expiré avant chaque question : 187 500"
 seg "une écriture payée à chaque fois, jamais relue" 187.5 danger
 ```
 
-Avec des questions rapprochées, le corpus complet coûte à peu près le prix du RAG, sans pipeline à exploiter. Avec une question toutes les deux heures, c'est l'option la plus chère. Le **motif de requête** décide autant que la taille. Sur les modèles où la lecture du cache est à 0,05, le corpus complet à cache chaud descend même à 7 500, sous le RAG.
+Avec des questions rapprochées, le corpus complet coûte à peu près le prix du RAG, sans pipeline à exploiter. Avec une question toutes les deux heures, c'est l'option la plus chère. Le **motif de requête** décide autant que la taille.
+
+Refais ce calcul avec ton modèle : lire le cache coûte entre 0,025 et 0,1 fois le prix d'entrée. Un seuil peut aussi le renverser. Sur Haiku 5.5, au-delà de 100 000 tokens de prompt, cache compris, chaque token coûte cinq fois plus : le corpus complet revient alors à 75 000, bien plus que le RAG.
 
 ### RAG en une passe
 
@@ -338,7 +344,7 @@ Avec la recherche agentique, le filtre se place dans le **code de l'outil**, à 
 
 ## Quand la recherche ne trouve rien
 
-Sans seuil, un moteur vectoriel renvoie **toujours** k résultats, même absurdes : il classe, il ne juge pas. Claude reçoit alors 20 passages hors sujet et peut en tirer une réponse. Prévois donc un **fallback**, une suite d'actions décidée d'avance pour ce cas.
+Sans seuil, un moteur vectoriel renvoie les k passages les plus proches, **même absurdes** : il classe, il ne juge pas. Claude reçoit alors 20 passages hors sujet et peut en tirer une réponse. Prévois donc un **fallback**, une suite d'actions décidée d'avance pour ce cas.
 
 ```flow
 title: Le fallback s'arrête sur « non trouvé », jamais sur une invention

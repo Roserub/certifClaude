@@ -67,7 +67,9 @@
   "flotte-08": "isoler-avec-des-worktrees",
   "flotte-09": "decouper-par-fichiers-et-par-contrats",
   "flotte-10": "lire-les-pannes-de-flotte-dans-la-telemetrie",
-  "flotte-11": "choisir-le-bon-mecanisme"
+  "flotte-11": "choisir-le-bon-mecanisme",
+  "flotte-12": "decouper-par-fichiers-et-par-contrats",
+  "flotte-13": "integrer-l-ordre-la-file-l-agent-d-integration"
  },
  "moqueries": [
   "Ta réponse est verte toute seule, et rouge avec le reste.",

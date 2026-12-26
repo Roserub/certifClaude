@@ -9,6 +9,8 @@ sources:
     url: https://platform.claude.com/docs/en/build-with-claude/citations
   - title: Search results (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/search-results
+  - title: Reduce hallucinations (Claude Docs)
+    url: https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations
   - title: Contextual Retrieval (Anthropic Engineering)
     url: https://www.anthropic.com/engineering/contextual-retrieval
 ---
@@ -92,17 +94,17 @@ La réponse arrive découpée en blocs de texte, chacun avec ses citations :
    "search_result_index": 0, "start_block_index": 2, "end_block_index": 3}]}
 ```
 
-`cited_text` contient **tout** le bloc cité. Un bloc de deux pages donne donc une citation inutilisable, alors qu'un bloc par paragraphe donne une preuve lisible.
+Avec un `search_result` ou un document à contenu personnalisé, `cited_text` contient **tout** le bloc cité. Un bloc de deux pages donne donc une citation inutilisable, alors qu'un bloc par paragraphe donne une preuve lisible.
 
 ### Les limites à connaître
 
-- **Tout ou rien.** Dans une requête, tu actives les citations sur tous les `search_result` ou sur aucun. La même règle vaut pour les documents.
+- **Tout ou rien.** Dans une requête, tu actives les citations sur tous les `search_result` ou sur aucun. La même règle vaut pour les documents. Et si l'outil de recherche web est présent dans la requête, tes `search_result` doivent tous avoir les citations activées.
 - **Pas de mélange dans un résultat d'outil.** Un `tool_result` qui contient un `search_result` ne contient que ce type de bloc. Un bloc de texte à côté provoque une erreur.
-- **Incompatible avec les sorties structurées** (*structured outputs*). Demander `output_config.format` et des citations renvoie une erreur 400. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
+- **Incompatible avec les sorties structurées** (*structured outputs*). Demander `output_config.format` et des citations renvoie une erreur 400. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
 - **Un prompt « réponds seulement en JSON »** ne provoque pas d'erreur, mais les citations peuvent disparaître.
 - **Du texte seulement.** Un PDF scanné sans texte extractible ne peut pas être cité. Il faut d'abord en reconnaître les caractères (OCR).
 - **Dans Managed Agents**, les blocs `search_result` sont acceptés dans les résultats d'outils, mais les messages de l'agent ne portent pas de citations. Si l'utilisateur doit pouvoir ouvrir la preuve, la Messages API convient mieux.
-- **Un coût réduit.** `cited_text` ne compte pas dans les tokens de sortie.
+- **Un coût réduit.** `cited_text` ne compte pas dans les tokens de sortie, ni dans les tokens d'entrée quand tu renvoies la conversation. Activer les citations ajoute seulement un peu de tokens d'entrée.
 
 ::: trap Une citation exacte ne prouve pas la conclusion
 Claude peut citer la règle des 25 euros et en tirer une mauvaise conclusion pour un salon. Le pointeur est exact et la phrase est fausse. Pour contrôler ce lien, mesure la **groundedness** (la part des affirmations soutenues par un passage), à la main sur un échantillon ou avec un [juge calibré](#/m/juge-llm).
@@ -112,7 +114,7 @@ Claude peut citer la règle des 25 euros et en tirer une mauvaise conclusion pou
 
 Un système digne de confiance sépare trois choses dans sa réponse : ce que les sources disent, ce qu'il en déduit et ce qui manque. « La politique fixe 25 euros par repas. Elle ne mentionne pas les repas de client. Je ne peux pas confirmer ce cas. »
 
-Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'il ne sait pas. Demande-lui de n'utiliser que les passages fournis, et de signaler deux sources qui se contredisent au lieu de choisir en silence. Cela réduit les inventions, sans les supprimer. Pour décider de répondre ou non, il faut des signaux que ton code peut lire.
+Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'il ne sait pas. Demande-lui de n'utiliser que les passages fournis, et de signaler deux sources qui se contredisent au lieu de choisir en silence. Pour un document de plus de 20 000 tokens environ, demande-lui d'abord de recopier mot à mot les extraits utiles, puis de répondre à partir d'eux seuls. Tu peux aussi lui faire relire sa réponse et retirer chaque affirmation sans extrait à l'appui. Tout cela réduit les inventions, sans les supprimer. Pour décider de répondre ou non, il faut des signaux que ton code peut lire.
 
 ### Les signaux de confiance
 
@@ -177,7 +179,7 @@ Refais le calcul avec une erreur à 10 euros, et le meilleur seuil change :
 | 0,5 | 880 | 70 | 3 280 € | 480 + 700 = **1 180 €** |
 | 0,8 | 610 | 12 | **2 040 €** | 1 560 + 120 = 1 680 € |
 
-Le même système peut donc avoir deux bons seuils : un seuil haut pour un contrat, un seuil moyen pour la couleur d'un produit. C'est une **décision métier**, que tu chiffres et que tu documentes comme un SLO.
+Le même système peut donc avoir deux bons seuils : un seuil haut pour un contrat, un seuil moyen pour la couleur d'un produit. C'est une **décision métier**, que tu chiffres et que tu documentes comme un SLO. Refais ce calcul si tu changes de reranker, de modèle ou de corpus : une note de 0,5 n'a pas le même sens d'un reranker à l'autre.
 
 ## Une métrique par étape
 
@@ -218,7 +220,7 @@ b -> c "lecture"
 c -> d
 ```
 
-Le **recall** compte le plus avant le reranker, car un passage perdu à cette étape l'est pour de bon. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
+Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Seul un agent qui relance une autre recherche peut encore le trouver. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
 
 Groundedness et answer relevance se lisent ensemble. « Je ne trouve pas l'information » n'invente rien, mais ne répond pas à la question. Une réponse inventée peut répondre à la question sans être ancrée.
 
@@ -265,7 +267,7 @@ Tu fais la même chose quand tu suis un paquet réseau : tu cherches le dernier 
 | Claude répond sans aucun passage pertinent | Abstention | Lire la note du premier passage | Fixer un seuil sous lequel le système s'abstient |
 | La réponse suit une version périmée | Ingestion | Comparer la date citée et la date en vigueur | Retirer l'ancienne version si plus aucun cas ne l'utilise. Sinon, garder les deux avec leurs dates de validité et filtrer sur la date du cas |
 
-Le test du **passage donné à la main** (*oracle context*) est le plus rentable. Envoie seulement le bon passage, avec la même question et le même prompt. Si la réponse devient juste, le modèle et le prompt ne sont pas en cause : cherche en amont. Si elle reste fausse, la génération est à corriger.
+Le test du **passage donné à la main** (*oracle context*) est le plus rentable. Envoie seulement le bon passage, avec la même question et le même prompt. Si la réponse devient juste, Claude sait répondre avec ce prompt : cherche en amont. Soit le passage manquait dans le contexte, soit il était noyé parmi d'autres. Si elle reste fausse, la génération est à corriger.
 
 ### Quand la cause n'est pas le retrieval
 
@@ -289,7 +291,7 @@ br "Coupable" "L'erreur naît ici. Répare cette étape, et elle seule." danger
 | **Hallucination** | Ni passage ni résultat d'outil ne soutient l'affirmation | Comparer chaque affirmation aux entrées |
 | **Outil** | Les paramètres sont mauvais, ou l'outil renvoie un résultat faux sans erreur | Rejouer l'appel hors du modèle |
 | **Sous-agent** | Son contexte était bon, mais son résumé a perdu un fait | Comparer ce qu'il a lu et ce que l'orchestrateur a reçu |
-| **Modèle** | Le défaut commence à un changement de version, et rien d'autre n'a changé | Rejouer les mêmes entrées sur l'ancienne version |
+| **Modèle** | Le défaut commence à un changement de version, et rien d'autre n'a changé | Rejouer les mêmes entrées sur l'ancienne version, tant qu'elle est servie |
 
 Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **conséquence** d'un passage absent : le modèle invente ce que la recherche n'a pas fourni. Garde ce mot pour le cas où l'entrée était juste et complète. Pour les pannes sur plusieurs tours, la méthode est dans [diagnostic](#/m/diagnostic).
 
@@ -312,7 +314,7 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 - **« Groundedness élevée, donc le système va bien »** oublie les sources périmées et les passages manqués.
 - **« Améliorer le prompt »** ne corrige rien si le bon passage n'était pas dans le contexte.
 - **Citations et JSON strict dans le même appel** : erreur 400. Cherche l'option qui sépare les deux besoins.
-- Si l'énoncé donne deux métriques, regarde **laquelle n'a pas bougé** : son étape est hors de cause.
+- Si l'énoncé donne deux métriques, regarde **laquelle n'a pas bougé** : son étape est hors de cause, si le golden set ressemble bien aux questions réelles.
 
 ## Fiche de révision
 
@@ -323,6 +325,7 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 | Citations | L'API garantit le pointeur, pas la conclusion |
 | Taille des blocs | Fais un bloc par paragraphe, car le bloc entier est cité |
 | Citations et structured outputs | Les deux ensemble donnent une erreur 400 |
+| Long document | Claude recopie d'abord les extraits utiles, puis répond à partir d'eux |
 | Recall@k | Bons passages trouvés / bons passages existants. À surveiller avant le reranker |
 | Precision@k | Bons passages trouvés / passages renvoyés. À surveiller après le reranker |
 | MRR | Il mesure le rang du premier bon passage. Il convient quand une seule source est bonne |

@@ -273,6 +273,23 @@ L'échantillon du niveau faible vérifie que « faible » veut toujours dire fai
 
 Un modèle ne répond pas au téléphone la nuit et ne rend pas de comptes. Chaque changement a donc un **propriétaire** : une personne nommée, en général celle qui a demandé le travail, qui sait dire ce qu'il fait, pourquoi il existe et comment on l'annule. « L'équipe IA » n'est pas un propriétaire. Le code owner non plus : il relit un chemin du dépôt, il ne porte pas chaque changement.
 
+### Les preuves jointes à la PR
+
+Le propriétaire ne demande pas qu'on le croie sur parole. Il joint à la PR de quoi vérifier vite.
+
+| Preuve | Exemple |
+|---|---|
+| La commande de test et sa sortie | `pytest tests/facturation` : 48 réussis, dont 3 nouveaux qui échouent sur l'ancien code |
+| Une exécution réelle | Une capture, une réponse d'API, la même facture calculée avant et après |
+| Le périmètre annoncé | « Change l'arrondi des remises. Ne touche ni à la TVA ni aux avoirs » |
+| Ce qui n'a pas été vérifié | « Pas testé sur les factures en dollars » |
+
+Une sortie de test collée dans la description reste une affirmation. Le check de la CI, sur le même commit, fait foi. Le périmètre annoncé sert aussi de filtre : un fichier touché hors de ce périmètre se justifie ou se retire.
+
+Si le propriétaire ne sait pas expliquer le changement, la PR lui revient **sans relecture**. Sinon, le relecteur devient l'auteur à sa place. La même règle s'applique au-dessus du plafond de taille : on ne partage pas 1 500 lignes entre deux relecteurs, on renvoie la PR à découper.
+
+### Qui a le droit d'approuver
+
 Une règle qui demande « une approbation » compte des clics, sans regarder qui clique. Pose donc quatre questions. Une seule réponse négative, et le merge attend une autre personne.
 
 | Question | Faille typique | Réglage qui la ferme |
@@ -298,7 +315,7 @@ h -> gh "relit l'écart et approuve"
 gh -> gh "checks verts, merge"
 ```
 
-Ces réglages ne valent qu'à deux conditions. La protection de la branche s'applique aussi aux administrateurs et aux bots. Et les fichiers de contrôle (CODEOWNERS, workflows de CI, `REVIEW.md`, politiques) ont eux-mêmes un propriétaire humain, sinon l'agent réécrit ses propres règles.
+Ces réglages ne valent qu'à deux conditions. La protection de la branche s'applique aussi aux administrateurs et aux bots, ce qui se règle à part dans GitHub. Et les fichiers de contrôle (CODEOWNERS, workflows de CI, `REVIEW.md`, politiques) ont eux-mêmes un propriétaire humain, sinon l'agent réécrit ses propres règles.
 
 Laisser l'IA approuver seule des changements à faible risque peut être un choix raisonnable. Il doit alors être **écrit**, limité à des chemins précis, et signé par un responsable humain qui possède la politique. Le processus de validation humaine en général est traité dans [human-in-the-loop](#/m/hitl).
 
@@ -324,6 +341,8 @@ Claude Code ajoute par défaut une mention aux commits et aux PR (réglage `attr
 | Revue IA qui n'a jamais rien signalé d'utile | On ne sait pas si elle fonctionne | Des défauts semés exprès, pour mesurer son rappel |
 | « L'IA a relu » comme réponse à un audit | Aucune personne ne répond du changement | Propriétaire nommé, politique signée |
 | Seuil de couverture à 80 % | Des tests sans assertion le remplissent | Tests qui échouent sur l'ancien code |
+| Interdire l'IA à toute l'équipe | L'usage risque de continuer sans être déclaré, donc sans trace. Et un changement écrit à la main n'a pas plus de propriétaire | Usage permis et déclaré, mêmes contrôles pour tout le code, propriétaire nommé |
+| Suivre la part de code écrite par l'IA | Ce volume ne dit ni si le code est juste, ni qui en répond. Fixé comme objectif, il pousse à produire plus | Défauts échappés, rollbacks, part des PR avec propriétaire et preuves |
 
 Le test le plus simple : **sème des défauts**. Glisse chaque mois quelques bugs connus dans des PR contrôlées et compte ceux que chaque étage arrête. C'est un exercice d'incendie : il mesure les humains comme les machines.
 
@@ -347,6 +366,8 @@ Le test le plus simple : **sème des défauts**. Glisse chaque mois quelques bug
 - **« Ajouter CODEOWNERS »** ne suffit pas. Le fichier n'empêche rien tant que la branche n'exige pas la revue des code owners.
 - **« Exiger deux approbations »** ne protège pas si un bot ou la personne qui a lancé l'agent peut en fournir une. Demande qui a le droit d'approuver.
 - **« Ajouter la mention IA dans les commits »** ne règle pas la responsabilité. L'attribution informe, le propriétaire humain répond.
+- **« Interdire l'IA »** ou **« mesurer la part de code généré »** déplace la question. Aucune des deux mesures ne nomme une personne qui répond du changement.
+- **« Un second modèle approuve à la place de l'humain »** réduit parfois les erreurs, mais personne ne répond du changement.
 - **Tout faire relire par deux humains.** La file s'allonge, et les relecteurs approuvent sans lire. Route selon le risque.
 
 ## Fiche de révision
@@ -363,6 +384,8 @@ Le test le plus simple : **sème des défauts**. Glisse chaque mois quelques bug
 | Décider du blocage | On regarde la borne basse de l'intervalle, pas le taux observé |
 | Après un changement de modèle | On recalibre, et le check redevient consultatif en attendant |
 | Niveau de risque | Des règles déterministes le calculent, sur la branche de base. Un modèle peut le relever, jamais l'abaisser |
+| Preuves de l'auteur | Tests et leur sortie, exécution réelle, périmètre, ce qui n'est pas vérifié. Sans explication, la PR est renvoyée sans relecture |
+| Réponses qui esquivent | Mention « généré par IA », interdiction totale, second modèle seul approbateur, volume de code |
 | Approbation valable | Elle vient d'une personne extérieure au changement, code owner du chemin, qui a vu le dernier commit |
 | Failles classiques | Un commit suit l'approbation, un bot approuve, ou celui qui a lancé l'agent s'approuve |
 | Preuve d'un contrôle | Il arrête des défauts semés |

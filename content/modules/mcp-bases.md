@@ -11,6 +11,8 @@ sources:
     url: https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture
   - title: Autorisation dans MCP
     url: https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+  - title: Bonnes pratiques de sécurité MCP, détournement de référence
+    url: https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices
   - title: MCP connector (Claude Docs)
     url: https://platform.claude.com/docs/en/agents-and-tools/mcp-connector
   - title: MCP dans Claude Code
@@ -72,7 +74,7 @@ c1 <-> s1 "tools/call"
 c2 <-> s2 "tools/call"
 ```
 
-Ce découpage a une conséquence de sécurité. L'hôte est le **seul endroit** qui voit à la fois la demande du modèle, l'identité de l'utilisateur et tous les serveurs. C'est donc là que se placent les validations humaines, les allowlists et les règles qui empêchent la sortie d'un serveur d'alimenter une action dangereuse sur un autre.
+Ce découpage a une conséquence de sécurité. L'hôte est en général le **seul endroit** qui voit à la fois la demande du modèle, l'identité de l'utilisateur et tous les serveurs. C'est donc là que se placent les validations humaines, les allowlists et les règles qui empêchent la sortie d'un serveur d'alimenter une action dangereuse sur un autre.
 
 Pour Claude, un outil MCP est un outil comme un autre : un nom, une description, un schéma JSON. Tout ce que tu sais du [tool use](#/m/tool-use) s'applique, y compris le fait que la **description** guide le choix de l'outil.
 
@@ -88,7 +90,7 @@ Le serveur expose trois **primitives** : tool, resource et prompt. Une question 
 | **Resource** | L'application, qui lit une URI et l'ajoute au contexte | `crm://schema/customers` | `resources/list`, `resources/read` |
 | **Prompt** | L'utilisateur, qui choisit une demande toute prête dans un menu | « Préparer le bilan d'un client » | `prompts/list`, `prompts/get` |
 
-Une action qui modifie quelque chose (*side effect*) est toujours un tool. Une donnée stable que l'application veut fournir d'office, comme le schéma de la base, est une bonne resource : elle évite un aller-retour du modèle. Un prompt sert à distribuer une façon de faire validée par l'équipe.
+Une action qui modifie quelque chose (*side effect*) s'expose comme un tool. Une donnée stable que l'application veut fournir d'office, comme le schéma de la base, est une bonne resource : elle évite un aller-retour du modèle. Un prompt sert à distribuer une façon de faire validée par l'équipe.
 
 Un tool peut porter des **annotations** : `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`. Elles aident l'hôte à décider s'il demande une confirmation. Ce sont des **indications déclarées par le serveur**, pas des garanties. Un serveur malveillant peut annoncer `readOnlyHint: true` sur un tool qui supprime.
 
@@ -104,7 +106,7 @@ Un serveur a parfois besoin de demander quelque chose au client. Trois mécanism
 | **Sampling** | Faire générer un texte par le modèle de l'hôte | Déprécié : appelle directement l'API d'un fournisseur |
 | **Roots** | Connaître les dossiers dans lesquels travailler | Déprécié : passe-les en paramètre d'outil, en URI ou en configuration |
 
-Une fonction dépréciée marche encore, pendant au moins douze mois avant son retrait. Ne l'utilise simplement plus dans un nouveau serveur. L'envoi de logs par le protocole (*logging*) est déprécié lui aussi : écris sur `stderr` en stdio, ou utilise OpenTelemetry.
+Une fonction dépréciée marche encore, en général pendant au moins douze mois avant son retrait. Le délai peut être plus court si une faille est exploitée. Ne l'utilise simplement plus dans un nouveau serveur. L'envoi de logs par le protocole (*logging*) est déprécié lui aussi : écris sur `stderr` en stdio, ou utilise OpenTelemetry.
 
 L'elicitation par URL sert aux données sensibles. L'utilisateur saisit son mot de passe ou son numéro de carte sur une page du service, et le secret ne traverse ni le client ni le contexte du modèle.
 
@@ -151,7 +153,7 @@ c -> s "même appel, id 2, réponse + requestState"
 s --> c "résultat complet"
 ```
 
-`requestState` transporte l'état que le serveur aurait gardé en mémoire. Comme il passe par le client, le serveur doit le traiter comme une **entrée non fiable**. Il le signe, ou le chiffre avec un contrôle d'intégrité. Il y inscrit l'utilisateur, la requête d'origine et une expiration courte, comme dans un cookie de session signé.
+`requestState` transporte l'état que le serveur aurait gardé en mémoire. Comme il passe par le client, le serveur doit le traiter comme une **entrée non fiable**. Il le signe, ou le chiffre avec un contrôle d'intégrité. Il y inscrit l'utilisateur, la requête d'origine et une expiration courte, comme dans un cookie de session signé. Avant l'expiration, ce même état peut encore être renvoyé deux fois. Si l'action ne doit avoir lieu qu'une fois, comme un remboursement, le serveur le vérifie dans sa propre base.
 
 ::: deep Compatibilité entre l'ancien et le nouveau
 La spécification appelle **modern** les versions à partir de 2026-07-28, et **legacy** celles qui utilisent `initialize`.
@@ -179,7 +181,7 @@ Pendant une transition, rends donc **ton serveur** compatible avec les deux avan
 
 En HTTP, le serveur répond soit par un objet JSON, soit par un flux **SSE** (Server-Sent Events, une réponse envoyée par morceaux) limité à cette requête, avec des notifications de progression puis le résultat. Si le flux est coupé, la requête est perdue : le client en envoie une **nouvelle**. Un outil qui écrit doit donc être idempotent.
 
-Le client copie aussi la méthode et le nom de l'outil dans les en-têtes `Mcp-Method` et `Mcp-Name`. Ta **gateway**, le point de passage commun devant tes serveurs, peut router, limiter ou journaliser par outil **sans ouvrir le corps**. Le serveur doit rejeter une requête dont l'en-tête contredit le corps, sinon un attaquant annoncerait un outil autorisé et en appellerait un autre.
+Le client copie aussi la version, la méthode et le nom de l'outil dans les en-têtes `MCP-Protocol-Version`, `Mcp-Method` et `Mcp-Name`. Ta **gateway**, le point de passage commun devant tes serveurs, peut router, limiter ou journaliser par outil **sans ouvrir le corps**. Le serveur doit rejeter une requête dont l'en-tête contredit le corps, sinon un attaquant annoncerait un outil autorisé et en appellerait un autre. Les versions plus anciennes n'imposent pas ce contrôle : une gateway qui filtre sur ces en-têtes refuse donc une requête sans version, ou d'une version trop ancienne.
 
 ::: trap « HTTP+SSE » et « HTTP streamable » ne sont pas la même chose
 Le vieux transport **HTTP+SSE** (deux *endpoints*, un flux permanent) est déprécié. **HTTP streamable** utilise encore SSE, mais seulement pour diffuser la réponse d'une requête. Un énoncé qui propose de construire un nouveau serveur en « SSE » propose l'ancien.
@@ -211,7 +213,7 @@ Quatre règles à connaître :
 
 1. **Le token vise une audience précise**, c'est-à-dire le service pour lequel il a été émis. Le client envoie le paramètre `resource`, et le serveur refuse tout token émis pour un autre service.
 2. **Le token passthrough est interdit.** Le serveur ne transmet jamais à une API en aval le token reçu du client. Il obtient son propre token pour cette API. Sinon l'API ne sait plus qui l'appelle, et un token volé ouvre deux portes.
-3. **401 et 403 n'ont pas le même remède.** Un 401 signale un token absent ou invalide : le client se reconnecte. Un 403 avec `insufficient_scope` signale des droits trop étroits. Un **scope** est un droit nommé, comme `tickets:read`. Le client redemande une autorisation avec le scope qui manque, en plus de ceux déjà accordés.
+3. **401 et 403 n'ont pas le même remède.** Un 401 signale un token absent, expiré ou invalide : le client renouvelle son token ou se reconnecte. Un 403 avec `insufficient_scope` signale des droits trop étroits. Un **scope** est un droit nommé, comme `tickets:read`. Le client redemande une autorisation avec le scope qui manque, en plus de ceux déjà accordés.
 4. **Les scopes sont minimaux au départ**, et on les élargit quand une opération le demande.
 
 Un client déjà enregistré auprès de l'authorization server garde son identifiant. Quand les deux ne se connaissent pas, la méthode recommandée est le **Client ID Metadata Document** : l'identifiant du client est une URL HTTPS qui décrit ce client. L'enregistrement dynamique (DCR) est déprécié et gardé pour les anciens authorization servers.
@@ -233,9 +235,9 @@ br "MCP connector" "Il atteint les mêmes serveurs que Managed Agents" claude
 | Surface | Qui est le client | Serveurs acceptés | Où se trouve l'identifiant |
 |---|---|---|---|
 | **Claude Code** | Le CLI, sur le poste | stdio, HTTP, WebSocket, et SSE pour l'ancien | Dans le trousseau (*keychain*) ou un fichier protégé du poste, ou dans une variable d'environnement |
-| **MCP connector** de la Messages API (bêta) | L'infrastructure d'Anthropic | HTTP, joignable publiquement ou par un tunnel (*research preview*), **tools seulement** | Tu passes `authorization_token` à chaque requête et tu le renouvelles |
+| **MCP connector** de la Messages API (bêta) | L'infrastructure d'Anthropic | HTTP streamable, ou SSE pour l'ancien, joignable publiquement ou par un tunnel, **tools seulement** | Tu passes `authorization_token` à chaque requête et tu le renouvelles |
 | **Agent SDK** | Ton processus | stdio, HTTP, SSE, ou un serveur créé dans ton code avec `createSdkMcpServer` | Dans ton environnement ou tes en-têtes |
-| **Managed Agents** | L'infrastructure d'Anthropic, ou la tienne si tu héberges le service | HTTP streamable, déclaré sur l'agent | Dans un **vault** (coffre à secrets) attaché à la session, qui renouvelle le token OAuth |
+| **Managed Agents** | L'infrastructure d'Anthropic, ou la tienne si tu héberges le service | HTTP streamable, ou SSE pour l'ancien, déclaré sur l'agent | Dans un **vault** (coffre à secrets) attaché à la session, qui renouvelle le token OAuth |
 | **Ton propre client** | Ton code, avec les fonctions MCP du SDK | Tous, avec prompts et resources | Dans ton propre coffre à secrets |
 
 ```python
@@ -259,7 +261,7 @@ response = client.beta.messages.create(
 
 Chaque serveur de `mcp_servers` doit être référencé par exactement un `mcp_toolset`. Sans `default_config`, tous les outils du serveur sont actifs.
 
-Trois limites du connector décident souvent de la bonne réponse. Il n'atteint ni un serveur **stdio**, ni un serveur **privé** sans tunnel. Il n'est pas couvert par la *zero data retention* (**ZDR**). Il n'existe ni sur Amazon Bedrock, ni dans la version de Google Cloud gérée par Google. Dans ces cas, ton code devient le client, et Claude ne voit que des outils ordinaires. Ne confonds pas avec Managed Agents, en bêta sur Bedrock, qui y reçoit ses outils MCP par une gateway d'AWS.
+Trois limites du connector sont éliminatoires. Il n'atteint ni un serveur **stdio**, ni un serveur **privé** sans tunnel. Ces tunnels MCP sont en *research preview* : l'accès se demande, et ils n'existent que sur l'API Claude. Il n'est pas couvert par la *zero data retention* (**ZDR**). Il n'existe ni sur Amazon Bedrock, ni dans la version de Google Cloud gérée par Google. Dans ces cas, ton code devient le client, et Claude ne voit que des outils ordinaires. Ne confonds pas avec Managed Agents, en bêta sur Bedrock, qui y reçoit ses outils MCP par une gateway d'AWS.
 
 ### Dans Claude Code
 
@@ -269,7 +271,7 @@ Trois limites du connector décident souvent de la bonne réponse. Il n'atteint 
 - `project` : l'équipe, dans un fichier `.mcp.json` versionné avec le dépôt ;
 - `user` : toi, dans tous tes projets.
 
-En cas de doublon, l'ordre de priorité est local, puis project, puis user. En session interactive, un serveur de `.mcp.json` demande une **approbation** avant de démarrer, car un dépôt cloné pourrait sinon lancer un programme sur ton poste. Avec `claude -p` ou l'Agent SDK, personne ne peut répondre, et ces serveurs se chargent **sans demander**. En CI, démarre donc avec `--strict-mcp-config` et ta propre liste dans `--mcp-config`. Pour imposer une liste de serveurs à toute l'entreprise, vois [la configuration à l'échelle](#/m/config-entreprise).
+Si le même nom existe dans plusieurs de ces scopes, l'ordre de priorité est local, puis project, puis user. En session interactive, un serveur de `.mcp.json` demande une **approbation** avant de démarrer, car un dépôt cloné pourrait sinon lancer un programme sur ton poste. Avec `claude -p` ou l'Agent SDK, personne ne peut répondre, et ces serveurs se chargent **sans demander**. En CI, démarre donc avec `--strict-mcp-config` et ta propre liste dans `--mcp-config`. Pour imposer une liste de serveurs à toute l'entreprise, vois [la configuration à l'échelle](#/m/config-entreprise).
 
 ::: case Le serveur qui oublie ses clients quand on passe à trois pods
 **Situation.** Un serveur MCP interne marche en test avec un seul pod. En production, un Deployment à trois réplicas derrière un Service renvoie « session inconnue » sur environ deux appels sur trois. Avec un seul réplica, l'erreur disparaît. Les clients utilisent une version récente du protocole ou une ancienne, selon les équipes.
@@ -300,6 +302,19 @@ sb -> b1
 b1 -> b2
 ```
 
+### Une référence n'est pas un droit d'accès
+
+`panier_id` passe par le modèle, par le client et souvent par des logs. Il **désigne** un panier. Il ne prouve pas que celui qui le présente en est le propriétaire. Sans contrôle, un identifiant copié dans une conversation ouvre le panier de quelqu'un d'autre. La spécification appelle cette attaque *state handle hijacking*, le détournement de référence. Ton serveur applique donc quatre règles :
+
+| Règle | Ce qu'elle empêche |
+|---|---|
+| Enregistrer le panier avec son propriétaire, lu dans l'access token vérifié et non dans un argument | Se déclarer propriétaire à la place d'un autre |
+| Comparer ce propriétaire à l'utilisateur du token, **à chaque appel** | Utiliser un identifiant copié |
+| Tirer l'identifiant au hasard, par exemple un UUIDv4, plutôt que 1042 puis 1043 | Deviner le panier d'un autre |
+| Le faire expirer, et l'annoncer dans la description de l'outil qui crée le panier | Se servir longtemps d'un identifiant qui a fui |
+
+La deuxième règle est la principale. Les deux dernières réduisent le risque, mais elles n'arrêtent pas un identifiant copié il y a une minute. Si l'identifiant est inconnu ou expiré, l'outil renvoie un résultat avec `isError: true` qui le dit, et Claude peut créer un nouveau panier. Sur un serveur sans authentification, il n'y a aucun utilisateur à comparer : la référence y vaut une clé d'accès, et seuls le hasard et l'expiration la protègent.
+
 ## Quand un appel échoue
 
 Il existe plusieurs sortes d'erreurs, et elles ne se traitent pas au même endroit.
@@ -319,6 +334,7 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 - **« Se fier à `readOnlyHint` »** délègue ta sécurité au serveur. Utilise une allowlist d'outils et des identifiants en lecture seule.
 - **« Transmettre le token de l'utilisateur à l'API en aval »** est le token passthrough, interdit par la spécification.
 - **« Activer les sticky sessions »** masque le symptôme. Retire plutôt l'état du serveur.
+- **« L'identifiant est impossible à deviner, donc il suffit »** oublie la copie. Compare le propriétaire de l'état à l'utilisateur du token.
 - Si l'énoncé dit **serveur derrière un pare-feu** et **connector**, il manque un chemin réseau : tunnel, ou client dans ton réseau. Voir [MCP en production](#/m/mcp-prod-changements).
 - Si l'énoncé demande des **prompts** ou des **resources** par la Messages API, le connector ne suffit pas : il ne transporte que les tools.
 
@@ -331,12 +347,13 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 | Tool, resource, prompt | Déclenchés par le modèle, l'application, l'utilisateur |
 | Capacité client active | Elicitation (formulaire ou URL) |
 | Dépréciés en 2026-07-28 | Sampling, roots, logging, enregistrement dynamique OAuth |
-| État | Le protocole n'en garde aucun. Le serveur passe une référence explicite en argument d'outil |
+| État | Le protocole n'en garde aucun. Le serveur crée une référence explicite, reçue ensuite en argument d'outil |
+| Référence (`panier_id`) | Elle désigne, elle n'autorise pas : propriétaire comparé au token à chaque appel, valeur au hasard, expiration |
 | Découverte | `server/discover`, puis `tools/list` avec `ttlMs` |
 | Le serveur demande une information | Il répond `input_required`, puis le client refait l'appel avec `requestState` |
 | stdio | Local, un seul client, secrets dans l'environnement, logs sur `stderr` |
 | HTTP streamable | Distant, un seul *endpoint*, OAuth, en-têtes `Mcp-Method` et `Mcp-Name` |
-| OAuth | Le serveur MCP est un resource server. Il refuse un token émis pour un autre service et ne transmet jamais le sien |
+| OAuth | Le serveur MCP est un resource server. Il refuse un token émis pour un autre service et ne transmet jamais celui du client |
 | 401 ou 403 | Se reconnecter, ou élargir le scope |
 | MCP connector | Serveur HTTP public ou derrière un tunnel, tools seulement, sans ZDR, absent de Bedrock |
 | Managed Agents | Le serveur se déclare sur l'agent, les identifiants dans un vault |

@@ -24,7 +24,7 @@ sources:
 - Un outil retiré ne peut pas être détourné. Un outil seulement surveillé peut l'être.
 - **Disponible**, **approuvé** et **autorisé** sont trois barrières différentes. Dans l'Agent SDK, `allowedTools` approuve des outils d'avance. Il ne limite pas la liste des outils.
 - L'identité de l'utilisateur vient de la **session**, jamais d'un paramètre que Claude remplit.
-- Un sous-agent (*subagent*) sans liste `tools` **hérite** des outils du parent, y compris ceux qui agissent.
+- Dans l'Agent SDK, un sous-agent (*subagent*) sans liste `tools` **hérite** des outils du parent, y compris ceux qui agissent.
 
 ## Pourquoi les outils s'accumulent
 
@@ -61,7 +61,7 @@ q3 -> hum "oui"
 q3 -> ok "non"
 ```
 
-**Retirer** demande une preuve d'usage. Compte les appels des 90 derniers jours dans les traces, comme on écrit un Role Kubernetes à partir des logs d'audit. S'il n'y a aucun appel, retire l'outil. S'il y en a quelques-uns, regarde s'ils étaient utiles.
+**Retirer** demande une preuve d'usage. Compte les appels des 90 derniers jours dans les traces, comme on écrit un Role Kubernetes à partir des logs d'audit. S'il n'y a aucun appel, retire l'outil, sauf s'il répond à un besoin rare mais prévu, comme une clôture annuelle. S'il y a quelques appels, regarde s'ils étaient utiles. Vérifie enfin qu'aucun autre outil n'ouvre le même chemin : `bash`, avec le même token, refait ce que faisait l'outil retiré.
 
 **Réduire** garde la fonction et coupe l'excès : l'outil lit au lieu d'écrire, n'accède qu'à une ressource au lieu de toutes, ou respecte un plafond.
 
@@ -73,7 +73,7 @@ Après chaque coupe, rejoue tes [evals](#/m/evals). Un agent trop limité échou
 
 ### Disponible, approuvé, autorisé
 
-Un appel d'outil traverse trois barrières. Les questions d'examen jouent souvent sur leur confusion.
+Un appel d'outil traverse trois barrières. On les confond facilement, alors apprends ce que chacune règle.
 
 ```flow
 title: Trois barrières, et la dernière ne dépend pas du harness
@@ -84,7 +84,7 @@ node d "Disponible ?\nl'outil est dans la liste" code
 node a "Approuvé ?\npolitique, hook ou humain" code
 node z "Autorisé ?\ndroits du compte ou du token" data
 node x "L'action a lieu" ok
-node n1 "Inconnu de Claude\nzéro token, jamais appelé" plain
+node n1 "Inconnu de Claude\nzéro token, jamais exécuté" plain
 node n2 "Refusé par le harness\nmais ses tokens sont payés" plain
 node n3 "Refusé par le système cible\nmême si le harness est trompé" plain
 c -> d
@@ -104,6 +104,12 @@ z -> n3 "non"
 
 Un outil disponible mais toujours refusé coûte ses tokens, et Claude peut perdre des tours à l'essayer. Avec un token en lecture seule, l'écriture échoue, même si le harness l'a approuvée.
 
+Dans l'Agent SDK, quelques précisions évitent des surprises :
+
+- **Des appels partent sans figurer dans `allowedTools`.** C'est le cas des lectures dans le dossier de travail et des commandes `Bash` en lecture seule.
+- **En mode `bypassPermissions`, presque tout part sans demander**, même un outil absent de `allowedTools`. Une règle de `disallowedTools` reste valable dans ce mode.
+- **`disallowedTools` a deux effets.** Un nom seul, comme `Bash`, retire l'outil du contexte. Un motif, comme `Bash(rm *)`, laisse l'outil et refuse les commandes écrites ainsi, mais pas `/bin/rm`.
+
 ```ts
 const options = {
   tools: ["Read", "Grep", "Glob", "Agent"],       // outils intégrés qui existent
@@ -119,7 +125,9 @@ const options = {
 };
 ```
 
-Dans Managed Agents, le jeu d'outils intégré (*toolset*) active ses huit outils par défaut, `bash` compris, et les exécute sans demander. Un `mcp_toolset`, le jeu d'outils d'un serveur MCP, active aussi tous ses outils, mais chaque appel **attend une approbation** tant que tu n'écris pas de politique. Fais l'inverse : éteins tout, puis allume les outils utiles avec une allowlist. Un outil ajouté plus tard par le fournisseur d'un serveur MCP reste alors éteint.
+Dans Managed Agents, le jeu d'outils intégré (*toolset*) active ses huit outils par défaut, `bash` compris, et les exécute sans demander. Un `mcp_toolset`, le jeu d'outils d'un serveur MCP, active aussi tous ses outils, mais chaque appel **attend une approbation** tant que tu n'écris pas de politique. Sur Amazon Bedrock, les valeurs de départ changent : il n'y a pas d'outils web, et les deux jeux reçoivent la politique `auto` quand elle est disponible. Avec `auto`, le serveur juge chaque appel : il l'accepte, le refuse, ou te le soumet.
+
+Ne compte donc pas sur ces valeurs. Éteins tout, puis allume les outils utiles avec une allowlist, chacun avec sa politique. Un outil ajouté plus tard par le fournisseur d'un serveur MCP reste alors éteint.
 
 ```json
 [
@@ -143,9 +151,11 @@ Prends un outil `gerer_client(action, ...)`, où `action` vaut `lire`, `modifier
 
 La séparation permet aussi d'utiliser **deux identités** : un compte en lecture seule pour les outils de lecture, un autre, plus rare, pour l'écriture.
 
+La documentation d'Anthropic conseille pourtant de regrouper des actions proches dans un seul outil avec un paramètre `action`, pour que Claude hésite moins. Les deux conseils se complètent. **Regroupe** les actions qui ont le même risque et le même droit, comme trois recherches de tickets. **Sépare** dès que le droit ou l'approbation doit changer.
+
 ### Borner les paramètres
 
-Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, et si `stop_reason` vaut `tool_use`, l'API garantit les types et les valeurs d'un `enum` (à la casse près sur les modèles 5.5 et antérieurs). Elle ne garantit **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. `maxLength` est accepté, mais jamais vérifié. Une limite métier se vérifie donc dans ton code.
+Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, et si `stop_reason` vaut `tool_use`, l'API garantit les types, les champs requis et les valeurs d'un `enum` (à la casse près sur les modèles 5.5 et antérieurs). Après un autre arrêt, comme `max_tokens` ou `schema_enforcement_failed` (possible sur les modèles plus récents que 5.5), n'exécute aucun appel de la réponse. Elle ne garantit **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. `maxLength` est accepté, mais jamais vérifié. Une limite métier se vérifie donc dans ton code.
 
 ```python
 OUTIL = {
@@ -202,7 +212,7 @@ lead -> chk "champs du ticket"
 chk -> wr "champs validés"
 ```
 
-Une page peut piéger le lecteur, mais il n'a aucun outil d'action. Il peut encore faire fuiter ce qu'il sait par le choix des URL qu'il ouvre : ne lui confie aucune donnée sensible et limite les sites avec `allowed_domains`. Le rédacteur peut écrire, mais il ne voit jamais la page brute. Le passage entre les deux reste un point faible, car un résumé peut transporter une instruction cachée. Ton code impose donc un format fixe et vérifie chaque champ avant l'écriture.
+Une page peut piéger le lecteur, mais il n'a aucun outil d'action. Il peut encore faire fuiter ce qu'il sait, car une adresse ouverte peut transporter des données. L'outil `web_fetch` de l'API refuse une adresse que Claude est seul à avoir écrite, mais il accepte celles qu'une page lue lui a données. Ne confie donc aucune donnée sensible au lecteur, et limite les sites avec `allowed_domains`. Le rédacteur peut écrire, mais il ne voit jamais la page brute. Le passage entre les deux reste un point faible, car un résumé peut transporter une instruction cachée. Ton code impose donc un format fixe et vérifie chaque champ avant l'écriture.
 
 Attention à une limite : dans une session Managed Agents, les agents **partagent la sandbox et les identifiants du vault**, le coffre où sont rangés les secrets. Seuls leurs outils et leurs conversations sont séparés. Pour une vraie séparation, prends deux sessions, avec deux environnements et deux vaults.
 
@@ -222,7 +232,7 @@ Commence par `bash` quand la tâche est d'explorer, avec une sandbox (un environ
 
 ## Un accès plus économe en contexte
 
-On remplace parfois un outil pour économiser des tokens, et non pour réduire le danger. Ce tableau sépare les deux effets, car l'examen les mélange volontiers.
+On remplace parfois un outil pour économiser des tokens, et non pour réduire le danger. Ce tableau sépare les deux effets.
 
 | Remplacement | Tokens | Pouvoir de l'agent |
 |---|---|---|
@@ -235,7 +245,7 @@ On remplace parfois un outil pour économiser des tokens, et non pour réduire l
 | Skill au lieu d'un long mode d'emploi dans le prompt | Baisse | Inchangé |
 
 ```matrix
-title: Seule l'allowlist réduit à la fois le contexte et le pouvoir
+title: De ces quatre choix, seule l'allowlist réduit le contexte et le pouvoir
 caption: Exemple avec 30 outils. Contexte occupé avant la première question, dont 2 000 tokens de system prompt.
 x "Contexte occupé" "4 000 tokens" "14 000 tokens"
 y "Pouvoir" "5 outils" "30 outils"
@@ -248,7 +258,7 @@ br "Refus dans le harness" "14 000 tokens, 5 outils acceptés. Les définitions 
 Le **tool search** laisse Claude chercher un outil dans un catalogue et n'en charge que la définition utile. Il vaut la peine quand le catalogue est gros et que chaque tâche n'en utilise qu'une petite part. Mais un outil caché reste appelable : le tool search économise des tokens, il ne contrôle pas l'accès. Le module [découverte progressive](#/m/decouverte-progressive) détaille ces mécanismes.
 
 ::: note Retirer un outil en pleine conversation
-Modifier la liste `tools` entre deux requêtes invalide tout le [cache](#/m/prompt-caching). Pour couper un pouvoir tout de suite, bloque-le dans le harness ou côté serveur. Pour le retirer aussi du contexte sans perdre le cache, l'API propose un bloc `tool_removal`, à ajouter en fin de conversation. Il est en bêta à ce jour.
+Modifier la liste `tools` entre deux requêtes invalide tout le [cache](#/m/prompt-caching). Sur les modèles récents, cela peut aussi provoquer une erreur 400, parce que les blocs de réflexion renvoyés sont liés à cette liste. Pour couper un pouvoir tout de suite, bloque-le dans le harness ou côté serveur. Pour le retirer aussi du contexte sans perdre le cache, l'API propose un bloc `tool_removal`, à ajouter en fin de conversation. Il est en bêta à ce jour, sur certains modèles.
 :::
 
 ## Le tableau d'audit
@@ -270,7 +280,7 @@ On commence par `run_sql` et `send_email`, parce que leur **combinaison** ouvre 
 
 ```flow
 title: Texte piégé, lecture large, envoi libre : ensemble, ils font fuir les données
-caption: Couper une seule flèche suffit à fermer le chemin. La revue en coupe deux : la lecture et l'envoi.
+caption: Sans l'une de ces flèches, rien ne fuit. La revue en resserre deux : la lecture et l'envoi.
 dir: LR
 node t "Ticket piégé\nécrit par un inconnu" ext
 node a "Agent" claude
@@ -283,7 +293,7 @@ a -> m "envoie"
 m -> x
 ```
 
-`get_my_order` ne peut lire que les commandes du client qui a écrit le ticket. `save_reply_draft` prépare une réponse pour ce client seulement. Le module [injection](#/m/injection-menaces) développe ce point.
+`get_my_order` ne peut lire que les commandes du client qui a écrit le ticket. `save_reply_draft` prépare une réponse pour ce client seulement. Il faut les deux, car l'attaquant peut être l'auteur du ticket. Si l'agent lisait encore toute la base, une réponse envoyée au seul auteur suffirait à faire sortir les données des autres. Le module [injection](#/m/injection-menaces) développe ce point.
 
 ## Le parallèle avec RBAC Kubernetes
 
@@ -342,10 +352,12 @@ br "Limiter la portée" "Ouvre les données du seul utilisateur, et coupe le ré
 | Excessive agency (OWASP) | L'agent a trop de fonctions, de permissions ou d'autonomie |
 | `tools` (Agent SDK) | Cette option fixe les outils intégrés disponibles |
 | `allowedTools` | Cette option approuve d'avance, elle ne limite pas la liste |
-| `disallowedTools` | Cette option retire un outil du contexte |
-| Sous-agent sans `tools` | Il hérite des outils du parent |
-| Managed Agents | On met `default_config.enabled: false`, puis une allowlist |
-| `strict: true` | Si `stop_reason` vaut `tool_use`, l'API garantit les types et les `enum`, pas les bornes numériques |
+| `disallowedTools` | Un nom seul retire l'outil du contexte. Un motif refuse seulement les appels qui lui correspondent |
+| Mode `bypassPermissions` | `allowedTools` n'y limite rien, `disallowedTools` y reste valable |
+| Sous-agent sans `tools` (Agent SDK) | Il hérite des outils du parent, sauf quelques outils réservés à la conversation principale |
+| Managed Agents | On met `default_config.enabled: false`, puis une allowlist. Les politiques par défaut changent selon la plateforme |
+| Regrouper ou séparer | On regroupe les actions de même risque, on sépare dès que le droit ou l'approbation change |
+| `strict: true` | Si `stop_reason` vaut `tool_use`, l'API garantit les types, les champs requis et les `enum`, pas les bornes numériques |
 | Identité | Elle vient de la session, jamais d'un paramètre rempli par le modèle |
 | Bash | Il sert à explorer, dans une sandbox et sans secret puissant |
 | Outil dédié | Il sert à bloquer, approuver, auditer ou afficher une action |

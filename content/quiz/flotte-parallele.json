@@ -38,7 +38,7 @@
     },
     {
       "q": "Quel mandat donner à un agent d'intégration ?",
-      "a": "Résoudre le conflit dans son propre worktree, sans changer le comportement ni le contrat, repasser par la CI, et rendre la main s'il faut choisir entre deux intentions."
+      "a": "Il reçoit les deux fiches et les deux diffs, résout le conflit dans son propre worktree sans changer le contrat, relance les tests, et rend la main s'il faut choisir entre deux intentions."
     },
     {
       "q": "L'orchestrateur s'arrête au milieu de la flotte. Où lire l'avancement ?",
@@ -47,6 +47,14 @@
     {
       "q": "Une agent team isole-t-elle les fichiers de ses coéquipiers ?",
       "a": "Non. Il faut répartir les fichiers entre eux. Les sous-agents et les sessions peuvent, eux, recevoir chacun un worktree."
+    },
+    {
+      "q": "Que faire entre l'écriture de la fiche et le lancement de toute la flotte ?",
+      "a": "Un pilote : deux ou trois unités variées, dont la plus difficile. On relit leurs diffs, on corrige la fiche, les tests et le contrat, puis on lance le reste."
+    },
+    {
+      "q": "Quand rejouer une tâche plutôt que résoudre son conflit ?",
+      "a": "Quand l'unité est petite, le conflit étendu, ou la base très changée : on jette la branche et on rejoue la fiche sur `main` à jour. Si le même fichier revient, on redécoupe."
     }
   ],
   "questions": [
@@ -411,6 +419,70 @@
         }
       ],
       "takeaway": "Une flotte rejouable lit son état dans Git, comme un contrôleur GitOps, et ne garde rien d'essentiel en mémoire."
+    },
+    {
+      "id": "flotte-12",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe va migrer 80 composants avec une flotte. La fiche est écrite, le contrat est fusionné, et chaque unité a ses tests. Lors de la migration précédente, 70 PR sur 80 passaient leurs tests avec le même défaut, découvert le lendemain en revue. Quelle étape ajouter avant de lancer les 80 unités ?",
+      "options": [
+        {
+          "t": "Migrer les trois composants les plus simples, pour valider l'outillage et la CI",
+          "ok": false,
+          "why": "Des cas faciles passent même avec une fiche incomplète. Le défaut n'apparaîtrait qu'avec les 77 autres."
+        },
+        {
+          "t": "Migrer trois composants variés, relire leurs diffs, puis corriger la fiche",
+          "ok": true,
+          "why": "Le défaut commun vient de ce que les agents reçoivent tous. Trois diffs relus le montrent avant qu'il soit copié 80 fois."
+        },
+        {
+          "t": "Lancer les 80 unités, avec un arrêt automatique si un tiers des tests échoue",
+          "ok": false,
+          "why": "Les 70 PR fautives passaient leurs tests, donc rien ne se serait arrêté. Ce disjoncteur sert contre une base cassée."
+        },
+        {
+          "t": "Faire relire la fiche par un second agent, avec une liste de critères",
+          "ok": false,
+          "why": "Une relecture trouve les oublis visibles. Seule l'exécution montre ce que les agents font vraiment de la fiche."
+        }
+      ],
+      "takeaway": "Une erreur dans la fiche se multiplie par le nombre d'unités : pilote sur deux ou trois cas variés, corrige, puis lance."
+    },
+    {
+      "id": "flotte-13",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Deux PR sont en conflit sur `facture.ts`. La première arrondit chaque ligne, la seconde ajoute une remise. L'agent d'intégration reçoit le fichier avec ses marqueurs de conflit, garde la version de la seconde et lance les tests de la remise. Tout est vert, mais l'arrondi a disparu. Que faut-il changer ?",
+      "options": [
+        {
+          "t": "Lui donner un modèle plus puissant, et un niveau d'effort plus élevé",
+          "ok": false,
+          "why": "L'intention de la première PR n'est pas dans ce qu'il lit. Un meilleur modèle aide quand l'information est là et que le raisonnement échoue."
+        },
+        {
+          "t": "Lui donner le droit de changer le contrat, pour réunir les deux versions",
+          "ok": false,
+          "why": "Le contrat n'est pas en cause : l'arrondi et la remise peuvent coexister. Changer le contrat toucherait toutes les autres unités."
+        },
+        {
+          "t": "Fusionner la plus petite PR en premier, et laisser la file refuser la seconde",
+          "ok": false,
+          "why": "L'ordre change la PR refusée, pas la façon de résoudre. Le même agent, aussi mal informé, effacerait l'autre intention."
+        },
+        {
+          "t": "Lui donner les deux fiches et les deux diffs, puis lancer les deux suites",
+          "ok": true,
+          "why": "Il sait alors ce que chaque PR voulait obtenir. Les tests de l'arrondi auraient échoué, donc la perte aurait été vue."
+        }
+      ],
+      "takeaway": "Pour résoudre un conflit, il faut connaître les deux intentions, puis relancer les tests des deux côtés."
     }
   ]
 }

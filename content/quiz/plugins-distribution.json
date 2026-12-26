@@ -10,7 +10,9 @@
     {"q": "Que fait `strictKnownMarketplaces`, et que ne fait-il pas ?", "a": "Il limite les sources de marketplaces admises. Il n'enregistre aucun catalogue et n'installe rien."},
     {"q": "Les hooks d'un plugin s'exécutent-ils dans la sandbox de Claude Code ?", "a": "Non. Les hooks, les monitors et les serveurs MCP ou LSP tournent hors de la sandbox, avec les droits de la personne."},
     {"q": "Quel chiffre de `claude plugin eval` montre l'utilité d'un plugin ?", "a": "L'écart entre le score avec et sans le plugin. Il est rapporté, mais il ne change pas le code de sortie."},
-    {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, `stable` et `latest`, qui pointent sur deux commits des mêmes plugins. Un groupe pilote reçoit `latest`, les autres `stable`."}
+    {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, l'une stable, l'autre en avance, qui pointent sur deux commits des mêmes plugins. Les deux commits portent des versions différentes. Le groupe pilote reçoit le catalogue en avance."},
+    {"q": "Un workflow marche dans une équipe et casse dans les autres. Quelles dépendances cachées chercher ?", "a": "Un chemin personnel, un token personnel, un outil installé sur les postes, des droits, une règle du `CLAUDE.md` d'origine, un savoir jamais écrit."},
+    {"q": "Comment trouver les dépendances cachées d'un plugin avant de le distribuer ?", "a": "L'installer sur un poste neuf, dans le dépôt d'une autre équipe, avec un compte sans droits particuliers, et noter chaque erreur et chaque question."}
   ],
   "questions": [
     {
@@ -30,7 +32,7 @@
       "options": [
         {"t": "`extraKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle enregistre un catalogue sur les postes, et ils le connaissent déjà. Elle n'active aucun plugin."},
         {"t": "`strictKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle dit d'où un plugin peut venir, elle n'en active aucun. Bon choix contre des plugins installés d'ailleurs."},
-        {"t": "`enabledPlugins`, avec le nom du plugin à la valeur `true`", "ok": true, "why": "Au niveau géré, cette clé l'emporte sur tous les autres réglages. Personne ne peut plus couper le plugin depuis son poste."},
+        {"t": "`enabledPlugins`, avec le nom du plugin à la valeur `true`", "ok": true, "why": "Au niveau géré, cette clé l'emporte sur tous les autres réglages. Un `false` dans les réglages locaux n'a plus d'effet."},
         {"t": "`allowManagedHooksOnly`, pour tous les hooks, à la valeur `true`", "ok": false, "why": "Elle n'admet que les hooks gérés ou venus de plugins imposés. Celui-ci n'est pas imposé, donc son hook s'arrêterait partout. Bon choix contre des hooks ajoutés par chacun."}
       ],
       "takeaway": "Un contrôle obligatoire se déclare au niveau géré, pas dans un fichier que chacun peut surcharger."
@@ -123,6 +125,17 @@
         {"t": "Un serveur MCP, qui renvoie le journal page par page", "ok": false, "why": "Toutes les pages finiraient dans la conversation, puisque tout doit être lu. Bonne brique quand l'accès au système manque."}
       ],
       "takeaway": "Travail verbeux et conclusion courte : sous-agent."
+    },
+    {
+      "id": "plugins-11", "obj": ["A7.1"], "type": "single", "level": 2,
+      "stem": "Un hook de plugin refuse `DROP TABLE` sur les postes de l'équipe A, qui l'a écrit. Chez l'équipe B, la même version se déclenche à chaque commande Bash. Mais elle finit toujours avec le code 0, même pour un `DROP TABLE` écrit en toutes lettres. Les postes de B partent d'une image minimale. Que corriger d'abord ?",
+      "options": [
+        {"t": "Imposer le plugin à l'équipe B, par les managed settings", "ok": false, "why": "Le hook se déclenche déjà chez B, donc le plugin est actif. Bonne correction quand quelqu'un l'a coupé dans ses réglages."},
+        {"t": "Incrémenter la version du plugin, puis la publier de nouveau", "ok": false, "why": "Les deux équipes ont la même version. Bonne correction quand un correctif publié n'arrive pas sur les postes."},
+        {"t": "Élargir le motif du script, pour couvrir d'autres écritures", "ok": false, "why": "La commande est écrite en toutes lettres, donc le motif actuel la reconnaît chez A. Bonne correction quand une variante lui échappe."},
+        {"t": "Faire refuser la commande quand un outil du script manque", "ok": true, "why": "Le script compte sur un outil que A possède et que l'image minimale n'a pas, comme `jq`. Il ne lit plus la commande et laisse passer. Il doit vérifier l'outil et finir avec le code 2."}
+      ],
+      "takeaway": "Un contrôle qui perd un outil doit refuser, pas laisser passer. Essaie chaque plugin sur un poste neuf avant de le distribuer."
     }
   ]
 }

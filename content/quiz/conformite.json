@@ -14,7 +14,11 @@
     },
     {
       "q": "Quel type de fonction la ZDR ne couvre-t-elle pas ?",
-      "a": "Une fonction qui doit garder un état chez le fournisseur : Batch, Files, exécution de code, Skills par API, connecteur MCP, Managed Agents."
+      "a": "En général, une fonction qui garde un état chez le fournisseur : Batch, Files, message threads, exécution de code, Skills par API, connecteur MCP, Managed Agents."
+    },
+    {
+      "q": "Ton organisation est sous ZDR. Que devient un document envoyé à un serveur MCP tiers ?",
+      "a": "Il suit la rétention de ce tiers. La ZDR d'Anthropic s'arrête à Anthropic : lis le contrat du tiers, retire-le ou ne lui envoie qu'un texte pseudonymisé."
     },
     {
       "q": "Une requête acceptée par l'API prouve-t-elle qu'elle est couverte par la ZDR ou le BAA ?",

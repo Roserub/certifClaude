@@ -14,7 +14,7 @@
     },
     {
       "q": "Un identifiant de modèle sans date peut-il changer de version en silence ?",
-      "a": "Non. Chaque identifiant désigne une version figée, y compris les identifiants sans date depuis la génération 4.6. Seule l'infrastructure qui le sert peut causer de petits écarts."
+      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure qui le sert peut causer de petits écarts. Avant la 4.6, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente."
     },
     {
       "q": "Cite trois changements silencieux lors d'une migration.",
@@ -386,6 +386,38 @@
         }
       ],
       "takeaway": "Contraintes d'abord, evals ensuite : le remplaçant recommandé n'est qu'un candidat."
+    },
+    {
+      "id": "migr-11",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant propose une décision et son motif à un conseiller, qui lit les deux. Tu changes de modèle, sans toucher au prompt ni au lot de 200 cas. Le score passe de 90 % à 82 %. Le grader compare le motif au texte de référence, mot pour mot. Tu lis les 36 échecs : dans 30 d'entre eux, la décision et le motif sont justes, mais écrits avec d'autres mots. Que fais-tu en premier ?",
+      "options": [
+        {
+          "t": "Retoucher le prompt, pour retrouver les formules de l'ancien modèle",
+          "ok": false,
+          "why": "On plierait le modèle à un défaut de la mesure. Bon choix si la formule exacte était exigée, comme une mention légale."
+        },
+        {
+          "t": "Noter le sens du motif, et renoter les sorties du nouveau modèle",
+          "ok": false,
+          "why": "La correction est bonne, mais la comparaison serait faussée : l'ancien score de 90 % vient encore du grader rigide."
+        },
+        {
+          "t": "Noter le sens du motif, et renoter les sorties des deux modèles",
+          "ok": true,
+          "why": "Le grader refuse de bonnes réponses. Une fois corrigé, il s'applique aux deux modèles, et l'écart mesure enfin la qualité."
+        },
+        {
+          "t": "Reporter la migration, avec une condition de reprise et une date",
+          "ok": false,
+          "why": "Le report répond à une vraie baisse de qualité. Ici, 30 échecs sur 36 viennent de la notation."
+        }
+      ],
+      "takeaway": "Avant de parler de régression, lis les échecs. Un grader corrigé s'applique aux deux modèles."
     }
   ]
 }

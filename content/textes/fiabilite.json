@@ -59,7 +59,8 @@
   "fiabilite-08": "reessayer-correctement",
   "fiabilite-09": "reessayer-correctement",
   "fiabilite-10": "deux-familles-d-echec",
-  "fiabilite-11": "basculer-vers-un-autre-modele-ou-une-autre-plateforme"
+  "fiabilite-11": "basculer-vers-un-autre-modele-ou-une-autre-plateforme",
+  "fiabilite-12": "circuit-breaker-et-degradation"
  },
  "moqueries": [
   "529. Insister n'arrange rien.",

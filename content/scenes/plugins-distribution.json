@@ -27,7 +27,7 @@
       "on": ["depot", "mk", "a", "b"],
       "blocs": {"a": "xrvo", "b": "xrvo"},
       "ecran": "\"version\": [r]\"1.3.0\"[/]\n\n$ claude plugin update \\\n  revue-migrations@acme-outils\n\nrevue-migrations [r]is already\nat the latest version[/]\n(1.3.0)." },
-    { "leg": "Tu changes le numéro dans le manifeste. <b>Nouvelle version, nouvelle copie</b> : le correctif arrive chez tout le monde.",
+    { "leg": "Tu changes le numéro dans le manifeste. <b>Nouvelle version, nouvelle copie</b> : à la mise à jour, le correctif arrive partout.",
       "flux": [["depot", "mk", "turq", "1.3.1"], [["mk", "a", "turq"], ["mk", "b", "turq"]]],
       "on": ["depot", "mk", "a", "b"],
       "blocs": {"a": "trvo", "b": "trvo"},

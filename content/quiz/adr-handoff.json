@@ -1,15 +1,17 @@
 {
   "cards": [
     {"q": "Quelles sections compte un ADR complet ?", "a": "Statut, contexte et contraintes avec leur porteur, options, décision, preuves, compromis, risque résiduel, conditions de réouverture."},
-    {"q": "Quelle est la différence entre compromis (*trade-off*) et risque résiduel (*residual risk*) ?", "a": "Le compromis est certain : on en paie le prix dès maintenant. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."},
+    {"q": "Quelle est la différence entre compromis (*trade-off*) et risque résiduel (*residual risk*) ?", "a": "Le compromis est certain : on écrit ce qu'on gagne et ce qu'on perd, pour qui, avec un ordre de grandeur. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."},
     {"q": "Comment trouver la contrainte ignorée dans un ADR ?", "a": "Lister les parties prenantes, écrire une contrainte vérifiable pour chacune, puis chercher où l'ADR y répond ou l'accepte comme non satisfaite."},
     {"q": "Quelles sont les trois catégories d'affirmation sur un système Claude ?", "a": "Imposé par le code, mesuré par une eval datée, ou supposé. Chacune demande une preuve différente."},
     {"q": "Que fait-on quand une décision d'un ADR accepté change ?", "a": "On écrit un nouvel ADR qui remplace l'ancien. On ne réécrit pas l'ancien."},
-    {"q": "Quels signaux justifient de rouvrir un ADR sur le choix d'un modèle ?", "a": "Une date de retrait annoncée, un seuil de qualité ou de coût franchi, une règle qui change, une hausse d'autonomie."},
+    {"q": "Quels signaux justifient de rouvrir un ADR sur le choix d'un modèle ?", "a": "Une date de retrait annoncée, un prix qui change, une fonction qui arrive sur la plateforme choisie, un seuil de qualité ou de coût franchi, une règle qui change, une hausse d'autonomie."},
     {"q": "Quel est le test d'une passation opérationnelle complète ?", "a": "Une personne d'astreinte qui n'a jamais vu le projet peut diagnostiquer, exécuter un rollback et valider un changement sans appeler l'équipe d'origine."},
     {"q": "Que fige un manifeste de version pour un système Claude ?", "a": "Le modèle et son effort, les prompts, les outils et leurs schémas, les Skills, l'index de recherche, le jeu d'eval et le juge, plus la version de rollback."},
     {"q": "Quand l'absence d'un document est-elle bloquante ?", "a": "Quand l'équipe ne peut pas reconstruire l'information seule et qu'elle en aura besoin sous pression : incident, rotation, retrait de modèle."},
-    {"q": "Pourquoi figer l'identifiant du modèle ne suffit-il pas ?", "a": "Cela évite un changement involontaire, mais le modèle sera retiré un jour. Il faut la date, un propriétaire et une eval pour valider le remplaçant."}
+    {"q": "Pourquoi figer l'identifiant du modèle ne suffit-il pas ?", "a": "Cela évite un changement involontaire, mais le modèle sera retiré un jour. Il faut la date, un propriétaire et une eval pour valider le remplaçant."},
+    {"q": "Comment trouver les hypothèses que personne n'a écrites dans une passation ?", "a": "Pour chaque composant, demander ce qui doit rester vrai pour que cela marche : volume, langues, format des documents, fraîcheur de l'index, droits, relecture humaine. Noter ce qui casse sinon, et le signal qui le montre."},
+    {"q": "Que doit dire un dossier de passation sur les tableaux de bord et les problèmes connus ?", "a": "Pour chaque mesure : le lien, la valeur normale, le seuil et la personne qui reçoit l'alerte. Pour chaque défaut accepté : le contournement, pour que l'astreinte ne refasse pas l'enquête."}
   ],
   "questions": [
     {
@@ -113,6 +115,26 @@
         {"t": "« Rouvrir tous les six mois, avec les six scores ; le responsable support décide »", "ok": false, "why": "Une date fixe est utile en plus. Seule, elle laisserait un score de 85 % en place pendant des mois."}
       ],
       "takeaway": "Une condition de réouverture utile contient un seuil, une durée et un décideur."
+    },
+    {
+      "id": "adr-11", "obj": ["A6.2"], "type": "single", "level": 2, "stem": "Un ADR a retenu une sandbox maison pour exécuter du code, car la plateforme cloud choisie ne proposait pas cette fonction. L'ADR se rouvre si la qualité baisse, si le coût dépasse le plafond ou si le modèle est retiré. Un an plus tard, la plateforme propose la fonction depuis huit mois, et l'équipe entretient toujours sa sandbox. Quelle ligne manquait à l'ADR ?",
+      "options": [
+        {"t": "Un seuil de coût plus bas, pour que l'entretien de la sandbox déclenche la revue", "ok": false, "why": "Le coût de la sandbox n'a pas bougé, donc aucun seuil raisonnable ne signale l'arrivée de la fonction. Bon ajout quand une dépense dérive."},
+        {"t": "Une revue de qualité chaque mois, sur un échantillon des exécutions de code", "ok": false, "why": "La sandbox fonctionne, et sa qualité est stable. Cette revue ne dit rien des options qui apparaissent ailleurs."},
+        {"t": "Une date de revue liée à la raison du choix : la fonction absente de la plateforme", "ok": true, "why": "L'option avait été écartée faute de fonction. Cette raison peut disparaître sans qu'aucune mesure de l'équipe ne change, donc on la surveille à date fixe."},
+        {"t": "Une mise à jour régulière de l'ADR, pour y décrire l'état de la sandbox maison", "ok": false, "why": "On ne réécrit pas un ADR accepté, et décrire la sandbox ne fait pas découvrir la nouvelle option."}
+      ],
+      "takeaway": "Une option écartée faute de fonction, ou à cause de son prix, devient un déclencheur daté."
+    },
+    {
+      "id": "adr-12", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "Un ADR accepte un risque de réponse fausse, « car un conseiller relit chaque brouillon ». Deux ans après la passation, des clients reçoivent des erreurs. Le score de l'eval, le modèle et le prompt n'ont pas changé. Les journaux montrent que 99 % des brouillons sont envoyés sans modification, en moins de trois secondes. Que manquait-il au dossier de passation ?",
+      "options": [
+        {"t": "Un runbook qui dit comment corriger une réponse fausse déjà envoyée au client", "ok": false, "why": "Il aide une fois l'erreur partie. Il n'aurait pas montré que la relecture avait cessé."},
+        {"t": "Un seuil d'eval plus élevé, avec une exécution chaque nuit sur le même jeu", "ok": false, "why": "Le score n'a pas bougé, et il mesure le brouillon, pas la relecture. Bonne réponse si la qualité des brouillons avait baissé."},
+        {"t": "La liste des options écartées, avec la raison de garder une relecture humaine", "ok": false, "why": "L'ADR donne déjà cette raison. Le problème est que personne ne vérifie qu'elle reste vraie."},
+        {"t": "La relecture notée comme hypothèse, avec un signal qui montre si elle a lieu", "ok": true, "why": "Le risque était accepté parce qu'une personne relisait. La part de brouillons modifiés et le temps de relecture auraient montré que ce n'était plus le cas."}
+      ],
+      "takeaway": "Une protection qui repose sur une personne est une hypothèse : écris-la et donne-lui un signal."
     }
   ]
 }

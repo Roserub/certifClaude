@@ -27,7 +27,7 @@ sources:
 - Une réponse est une **liste de blocs** (`thinking`, `text`, `tool_use`…). Lis-la par type de bloc, jamais par position.
 - Un HTTP 200 ne veut pas dire que le travail est fait. Le champ **`stop_reason`** dit pourquoi Claude s'est arrêté, et chaque valeur a son propre remède.
 - **Ne confonds jamais trois sortes d'échec** : l'erreur HTTP (429, 529…), le refus (`refusal`, en HTTP 200) et la troncature, c'est-à-dire une réponse coupée (`max_tokens`, `model_context_window_exceeded`, en HTTP 200 aussi).
-- Les **structured outputs** (sorties structurées) garantissent la forme d'une réponse qui se termine normalement. Ils ne garantissent pas que son contenu est vrai, ni même qu'elle arrive.
+- Les **structured outputs** (sorties structurées) imposent la forme d'une réponse complète, à de rares exceptions près. Ils ne garantissent pas que son contenu est vrai, ni même qu'elle arrive.
 
 ## Une fonction sans mémoire
 
@@ -54,7 +54,7 @@ seg " " 14 human
 Il y a une bonne et une mauvaise conséquence. La bonne : n'importe quelle instance de ton service peut traiter le tour suivant, comme un backend HTTP classique, à condition que l'historique soit dans un stockage partagé. La mauvaise : le coût d'entrée cumulé d'une conversation augmente à peu près comme le **carré** du nombre de tours.
 
 ::: note Une exception en bêta
-Les *message threads* gardent la conversation côté serveur pendant une courte durée, pour t'éviter de la renvoyer. Ils ne changent ni le prix ni la taille du contexte, et ton code reste la source de vérité.
+Les *message threads* gardent la conversation côté serveur pendant une courte durée, pour t'éviter de la renvoyer. Ils ne changent ni le prix ni la taille du contexte. Ils expirent vite (compte 5 minutes) et n'existent pas sur toutes les plateformes, Bedrock par exemple : ton code garde toujours l'historique complet.
 :::
 
 ## Anatomie d'une requête
@@ -77,7 +77,7 @@ response = client.messages.create(
 
 | Champ | Rôle | À savoir |
 |---|---|---|
-| `model` | ID du modèle | Il désigne une version figée (*snapshot*), voir [les modèles](#/m/modeles) |
+| `model` | ID du modèle | Il désigne une version figée (*snapshot*), sauf les alias des anciens modèles, comme `claude-haiku-4-5`. Voir [les modèles](#/m/modeles) |
 | `max_tokens` | Plafond de sortie de **cette** requête | Obligatoire. Claude ne connaît pas ce plafond : sa réponse est coupée net |
 | `system` | Consignes de l'opérateur | Ce champ est à part, et Claude le lit avant `messages` |
 | `messages` | Historique complet | Deux messages de suite du même rôle sont fusionnés |
@@ -102,7 +102,7 @@ Avec des outils serveur (*server tools*, exécutés par Anthropic), une requête
 | Bloc | Qui l'écrit | Contenu |
 |---|---|---|
 | `text` | toi ou Claude | Du texte, avec des `citations` éventuelles |
-| `image`, `document` | toi | Image, PDF ou texte, en base64, par URL ou par `file_id` |
+| `image`, `document` | toi | Image, PDF ou texte, en base64, par URL ou par `file_id`. Bedrock et l'offre Google Cloud gérée par Google n'acceptent ni URL ni `file_id` |
 | `search_result` | toi | Extrait trouvé par ta recherche, que Claude peut citer |
 | `thinking` | Claude | Résumé du raisonnement ou texte vide, avec une `signature` chiffrée |
 | `tool_use` | Claude | Demande d'appel : `id`, `name`, `input` |
@@ -134,7 +134,7 @@ Avec le thinking actif, le premier bloc est souvent un bloc `thinking`. Ce racco
 Le contexte réel de cet appel est de 420 + 5 800 + 0 = **6 220 tokens** d'entrée. Sur 310 tokens de sortie facturés, 240 sont du thinking que l'utilisateur n'a pas vu. Un tableau de bord qui ne suit que `input_tokens` et la longueur du texte affiché rate l'essentiel.
 
 ::: example Budget d'une conversation, calcul complet
-Une conversation compte 20 tours. Les outils et le system prompt font 6 000 tokens, fixes. Chaque tour ajoute une question de 200 tokens et une réponse de 600.
+Une conversation compte 20 tours. Les outils et le system prompt font 6 000 tokens, fixes. Chaque tour ajoute une question de 200 tokens et une réponse de 600, thinking compris : les modèles récents gardent ces blocs dans l'historique.
 
 - **Outils et system prompt** : 20 × 6 000 = 120 000 tokens.
 - **Questions du tour courant** : 20 × 200 = 4 000 tokens.
@@ -179,7 +179,7 @@ Une requête en HTTP 200 peut se terminer de huit façons, et chacune demande un
 | `max_tokens` | Le plafond de la requête est atteint | Relever le plafond, baisser l'effort ou faire continuer. **Ne pas exécuter** un `tool_use` coupé |
 | `model_context_window_exceeded` | La fenêtre du modèle est pleine | Traiter la réponse comme tronquée, puis réduire le contexte. Relever `max_tokens` n'y change rien |
 | `pause_turn` | La boucle d'outils serveur a atteint sa limite d'itérations | Renvoyer la réponse telle quelle en `assistant`, avec les mêmes outils et le même `container` s'il y en a un, sans ajouter de message `user` |
-| `refusal` | Claude a refusé de répondre, pour raison de sûreté | Lire `stop_details.category` (parfois `null`), ne rien exécuter, passer à un modèle de fallback (secours) ou à un humain |
+| `refusal` | Claude a refusé de répondre, pour raison de sûreté | Lire `stop_details.category` (parfois `null`), ne rien exécuter, passer à un modèle de fallback (secours) ou à un humain. Pour `reasoning_extraction`, corriger plutôt le prompt, qui demande à Claude de recopier son raisonnement |
 | `schema_enforcement_failed` | La sortie ne respecte pas ton schéma, un cas rare | Jeter la réponse, n'exécuter aucun outil, réessayer une fois, puis revoir le schéma et le prompt |
 
 La liste s'allonge avec le temps. Une neuvième valeur existe déjà en bêta : `server_timeout`, pour une réponse coupée par la limite de temps du serveur. Prévois toujours une branche par défaut, qui s'arrête proprement et journalise la valeur inconnue.
@@ -218,6 +218,8 @@ match response.stop_reason:
         raise ContextePlein(response._request_id)
     case "refusal":
         raise Refus(response.stop_details.category)
+    case "schema_enforcement_failed":
+        raise SortieHorsSchema(response._request_id)   # jeter, réessayer une fois
     case autre:
         raise ArretInattendu(autre)
 ```
@@ -232,17 +234,17 @@ Après des résultats d'outils, Claude peut rendre une réponse sans contenu. La
 |---|---|---|---|
 | 400 | `invalid_request_error` | Ta requête | La corriger avant de la renvoyer |
 | 401, 403 | `authentication_error`, `permission_error` | Tes droits | Corriger l'identifiant ou l'accès |
-| 402 | `billing_error` | Ta facturation | Corriger le moyen de paiement |
+| 402 | `billing_error` | Ta facturation | Corriger le moyen de paiement (dans AWS Marketplace pour Claude Platform on AWS) |
 | 404 | `not_found_error` | L'ID ou l'accès | Vérifier que le modèle existe encore, qu'il est bien écrit et ouvert à ton organisation |
 | 413 | `request_too_large` | La taille en octets | Réduire les images et les documents |
-| 429 | `rate_limit_error` | Ton débit | Attendre la durée de `retry-after`, puis étaler les appels |
+| 429 | `rate_limit_error` | Ton débit, le plus souvent | Attendre la durée de `retry-after`, puis étaler les appels |
 | 500, 504 | `api_error`, `timeout_error` | Le service | Réessayer avec backoff ; passer en streaming pour les longues sorties |
 | 529 | `overloaded_error` | La capacité globale | Réessayer, puis changer de modèle ou dégrader le service |
 
 Retiens trois subtilités :
 
-- **Le SDK réessaie déjà.** Par défaut, il fait deux tentatives de plus après une erreur réseau, un 408, un 409, un 429 ou un 5xx, en respectant `retry-after`. Si ton code et ton maillage Istio réessaient aussi, les essais se multiplient d'un étage à l'autre. Garde un seul étage de retry, avec un plafond.
-- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, c'est un plafond de dépense mensuel. Attendre quelques secondes n'y changera rien. Une limite de dépense que tu as fixée toi-même renvoie plutôt un 400 (sauf sur le workspace Claude Code, où elle peut renvoyer un 429).
+- **Le SDK réessaie déjà.** Par défaut, il fait deux tentatives de plus après une erreur réseau, un 408, un 409, un 429 ou un 5xx, en respectant `retry-after`. Si la réponse porte l'en-tête `x-should-retry`, il suit d'abord cette consigne : fais de même sans SDK. Si ton code et ton maillage Istio réessaient aussi, les essais se multiplient d'un étage à l'autre. Garde un seul étage de retry, avec un plafond.
+- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, c'est le plafond de dépense mensuel de ton palier. Il arrive sans `retry-after`, et attendre quelques secondes n'y changera rien. Managed Agents renvoie le même 429 sans ce code, donc borne toujours tes tentatives. Une limite de dépense que tu as fixée toi-même renvoie plutôt un 400 (sauf sur le workspace Claude Code, où elle peut renvoyer un 429).
 - **Dépasser la fenêtre dès l'entrée donne un 400** (« prompt is too long »). La dépasser pendant la génération donne un 200 avec `model_context_window_exceeded`.
 
 ```flow
@@ -283,7 +285,7 @@ Un fallback est un changement de modèle en urgence. Le cache repart de zéro, u
 
 ## Le streaming
 
-En streaming, la réponse arrive par petits événements SSE (*server-sent events*). L'intérêt est double : l'utilisateur voit le premier mot sans attendre la fin, et un timeout de connexion inactive ne coupe plus les longues réponses. Le SDK refuse d'ailleurs un appel sans streaming s'il estime qu'il dépassera dix minutes.
+En streaming, la réponse arrive par petits événements SSE (*server-sent events*), sauf sur `bedrock-runtime`, un point d'accès de Bedrock qui a son propre format. L'intérêt est double : l'utilisateur voit le premier mot sans attendre la fin, et un timeout de connexion inactive ne coupe plus les longues réponses. Le SDK refuse d'ailleurs un appel sans streaming s'il estime qu'il dépassera dix minutes.
 
 ```seq
 title: En streaming, stop_reason n'arrive qu'à la fin
@@ -300,8 +302,8 @@ note c "n'agir qu'après stop_reason" danger
 ```
 
 - `stop_reason` n'est connu qu'à la fin, dans `message_delta`. Avant, tu ne sais pas si la réponse est complète.
-- Une erreur peut arriver **après** le HTTP 200, sous forme d'événement `error`. Le SDK ne réessaie pas dans ce cas : c'est à ton code de le faire.
-- Après une coupure réseau, sur les modèles récents, tu relances avec un message `user` qui contient le texte déjà reçu et demande de continuer. Un bloc `tool_use` ou `thinking` partiel ne se récupère pas. Une sortie structurée coupée se jette.
+- Une erreur peut arriver **après** le HTTP 200, sous forme d'événement `error`. Le SDK lève alors une exception sans réessayer : c'est à ton code de le faire.
+- Après une coupure réseau, à partir de la génération 4.6, tu relances avec un message `user` qui contient le texte déjà reçu et demande de continuer. Un bloc `tool_use` ou `thinking` partiel ne se récupère pas. Une sortie structurée coupée se jette.
 
 ## Obtenir une forme fiable : structured outputs
 
@@ -327,37 +329,53 @@ try:
         output_format=Facture,
     )
 except ValidationError:       # pydantic : le JSON a été coupé ou ne suit pas le schéma
-    mettre_de_cote(texte_facture)
+    mettre_de_cote(texte_facture, "json_invalide")
 else:
     if r.stop_reason == "end_turn":
         enregistrer(r.parsed_output)
+    else:                     # refus, coupure : parsed_output peut valoir None
+        mettre_de_cote(texte_facture, r.stop_reason)
 ```
 
 Ce que le schéma ne fait pas :
 
 - Il ne garantit pas que la valeur est **vraie**. Un montant faux au bon format passe.
-- Il n'impose pas tout. L'API accepte une longueur de chaîne mais ne la contrôle pas, et une borne numérique (`minimum`, `maximum`) dans un schéma brut donne un 400. Vérifie les deux dans ton code.
+- Il n'impose pas tout. L'API accepte une longueur de chaîne mais ne la contrôle pas, et une borne numérique (`minimum`, `maximum`) dans un schéma brut donne un 400. Vérifie les deux dans ton code. Avec Pydantic, le SDK le fait pour toi.
 - Il ne protège pas d'une réponse coupée (`max_tokens`) ou refusée. Vérifie `stop_reason` **avant** de lire le JSON. `messages.parse()` le lit pour toi, donc attrape son exception, ou passe par `create()`.
-- Il n'est pas respecté dans de rares cas. Les modèles postérieurs à la génération 5.5 le signalent par `schema_enforcement_failed`. Les autres, dont Haiku 5.5, ne disent rien : valide la sortie dans ton code.
-- S'il n'accepte pas `null`, il pousse Claude à inventer un champ manquant.
+- Il n'est pas respecté dans de rares cas. Les modèles postérieurs à la génération 5.5 peuvent le signaler par `schema_enforcement_failed`. Les autres, dont Haiku 5.5, ne disent rien, et peuvent changer la casse d'une valeur d'`enum` : valide la sortie dans ton code.
+- S'il n'accepte pas `null`, il peut pousser Claude à inventer un champ manquant.
+- **Il n'accepte pas toutes les structures.** Un schéma **récursif**, où un objet contient un objet du même type (un arbre de catégories), et un schéma **trop complexe** à compiler sont refusés.
 
-L'API compile le schéma avant de lancer Claude, ce qui peut ralentir la réponse, surtout avec un gros schéma modifié. Si tu envoies trop de schémas différents, l'API répond même par un 429. Garde donc des schémas stables, et n'en génère pas un par requête.
+Le code HTTP te dit où chercher. Un 400 vient de ta requête : il revient à chaque envoi, tant que tu ne l'as pas corrigée. Un refus ou une coupure arrive en HTTP 200, et se lit dans `stop_reason`.
+
+| Échec d'une sortie structurée | Où le voir | Remède |
+|---|---|---|
+| Schéma récursif | 400 en général, avant toute génération | Renvoyer une liste plate, où chaque élément nomme son parent, ou fixer une profondeur |
+| Schéma trop complexe (`Schema is too complex for compilation`) | 400, avant toute génération | Aplatir les objets imbriqués, réduire les champs facultatifs et les unions (`anyOf`), réserver `strict` aux outils sensibles, ou couper en deux appels |
+| Citations et `output_config.format` ensemble | 400, avant toute génération | Choisir l'un des deux, voir la section suivante |
+| Trop de schémas différents à compiler | 429, ou 529 sur Bedrock et sur l'offre gérée par Google | Réessayer plus tard, et garder des schémas stables |
+| Refus ou coupure | 200, `refusal` ou `max_tokens` | Autre modèle évalué ou humain ; plafond relevé |
+| Sortie hors du schéma | 200, `schema_enforcement_failed`, mais 400 sur Bedrock | Jeter, réessayer une fois, puis revoir le schéma |
+
+Prends un catalogue de produits : chaque catégorie contient des sous-catégories, sans limite de profondeur. Une liste `{"id", "nom", "parent_id"}` porte la même information, sans récursion, et ton code reconstruit l'arbre. Attention au remède « tout obligatoire, avec `null` permis » : jusqu'à la génération 5.5, l'API accepte au plus 16 champs à plusieurs types par requête.
+
+L'API compile le schéma avant de lancer Claude, ce qui peut ralentir la réponse, surtout avec un gros schéma modifié. N'en génère donc pas un par requête.
 
 ## Citations, PDF et images
 
-**Citations.** Avec `citations: {"enabled": true}` sur tes documents, chaque affirmation arrive avec un pointeur vers la source : une plage de caractères pour un texte, des pages pour un PDF. L'API extrait elle-même le passage cité, donc le pointeur renvoie toujours à un passage réel. L'activation vaut pour **tous** les documents de la requête ou pour aucun. Un pointeur valide ne prouve pas que la conclusion est juste, mais il rend la vérification possible. C'est un outil central de [l'ancrage](#/m/ancrage).
+**Citations.** Avec `citations: {"enabled": true}` sur tes documents, les affirmations tirées d'eux arrivent avec un pointeur vers la source : une plage de caractères pour un texte, des pages pour un PDF. L'API extrait elle-même le passage cité, donc un pointeur renvoie toujours à un passage réel. Elle ne garantit pas que chaque affirmation en porte un. L'activation vaut pour **tous** les documents de la requête ou pour aucun. Un pointeur valide ne prouve pas que la conclusion est juste, mais il rend la vérification possible. C'est un outil central de [l'ancrage](#/m/ancrage).
 
-**Incompatibilité à retenir** : citations et `output_config.format` ensemble donnent un 400, parce que les citations s'intercalent dans le texte. Si tu veux des champs **et** leur source, demande une ligne par champ avec citation, puis construis le JSON dans ton code.
+**Incompatibilité à retenir** : citations et `output_config.format` ensemble donnent un 400, parce que les citations s'intercalent dans le texte. Avec la recherche web, l'appel passe, mais le JSON n'a aucune citation. Si tu veux des champs **et** leur source, demande une ligne par champ avec citation, puis construis le JSON dans ton code et vérifie que chaque champ a la sienne.
 
 **PDF.** Un PDF se met dans un bloc `document`. L'API convertit aussi chaque page en image, à une taille que tu ne choisis pas. Même une page presque vide coûte donc des tokens : compte avant d'envoyer. Claude peut citer le texte d'un PDF, pas ses images : un document scanné sans texte extractible ne donne aucune citation.
 
-**Images.** Le coût dépend de la surface, pas du contenu : un token par carré de 28 × 28 pixels. Une capture en 1280 × 720 coûte environ 1 200 tokens, une capture en 1920 × 1080 environ 2 700. Au-delà de 4 784 tokens (1 568 sur les modèles antérieurs à la génération 4.7), l'API réduit elle-même l'image. Réduis-la d'abord à la résolution dont la tâche a besoin.
+**Images.** Le coût dépend de la surface, pas du contenu : un token par carré de 28 × 28 pixels. Une capture en 1280 × 720 coûte environ 1 200 tokens, une capture en 1920 × 1080 environ 2 700. Au-delà de 4 784 tokens ou de 2 576 pixels de long (1 568 pour les deux avant la génération 4.7), l'API réduit en général l'image elle-même. Réduis-la d'abord à la résolution dont la tâche a besoin.
 
 ## Compter avant d'envoyer, ou envoyer plus tard
 
-`POST /v1/messages/count_tokens` reçoit tes messages, ton system prompt et tes outils, et **estime** les tokens d'entrée **sans lancer le modèle**. Sers-t'en comme d'un admission controller : compte les tokens du document d'un utilisateur, puis refuse-le, découpe-le ou envoie-le vers un autre modèle avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras. Il y a deux limites : les images et les PDF doivent être en base64, et la plupart des outils serveur sont refusés.
+`POST /v1/messages/count_tokens` reçoit tes messages, ton system prompt et tes outils, et **estime** les tokens d'entrée **sans lancer le modèle**. Sers-t'en comme d'un admission controller : compte les tokens du document d'un utilisateur, puis refuse-le, découpe-le ou envoie-le vers un autre modèle avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras. Il y a deux limites : les images et les PDF doivent être en base64, et la plupart des outils serveur sont refusés, comme le connecteur MCP.
 
-La **Message Batches API** traite les mêmes requêtes en différé, dans les 24 heures, à moitié prix. Les outils serveur y fonctionnent. En revanche, chaque appel à **ton** outil demande une nouvelle requête, donc un batch ne convient pas à une boucle d'agent : voir [débit et capacité](#/m/debit-capacite).
+La **Message Batches API** traite presque toutes les mêmes requêtes en différé, à moitié prix. La plupart des lots finissent en moins d'une heure, et ce qui n'est pas traité en 24 heures expire. Elle existe sur l'API Claude, Claude Platform on AWS et l'offre Google Cloud gérée par Anthropic. Les outils serveur y fonctionnent. En revanche, chaque appel à **ton** outil demande une nouvelle requête, donc un batch ne convient pas à une boucle d'agent : voir [débit et capacité](#/m/debit-capacite).
 
 ::: case Zéro erreur affichée, 6 % de dossiers vides
 **Situation.** Un service extrait des données de contrats avec un schéma de sortie. Le tableau de bord affiche 100 % de HTTP 200. Pourtant, 6 % des dossiers arrivent vides en base. L'équipe a ajouté trois tentatives quand le parsing échoue. Le coût a monté de 15 %, et le taux de dossiers vides n'a presque pas bougé.
@@ -373,9 +391,9 @@ La **Message Batches API** traite les mêmes requêtes en différé, dans les 24
 
 ## Pièges d'examen
 
-- **« Ajouter un retry avec backoff »** est juste pour 429 et 5xx, faux pour `max_tokens`, `refusal` et 400.
+- **« Ajouter un retry avec backoff »** est juste pour un 429 de débit et un 5xx, faux pour `max_tokens`, `refusal` et 400.
 - **« Relever `max_tokens` »** est faux pour `model_context_window_exceeded` : la limite atteinte est celle du modèle. Il faut réduire le contexte.
-- **« Le schéma garantit l'exactitude »** est faux. Il ne garantit que la forme d'une réponse complète.
+- **« Le schéma garantit l'exactitude »** est faux. Il n'agit que sur la forme d'une réponse complète.
 - **« Basculer vers un autre modèle »** pendant une surcharge n'est juste que si ce modèle a été évalué avant.
 - **« Refus » et « erreur »** se ressemblent dans un énoncé. Un refus est un HTTP 200, invisible pour un SLI fondé sur les codes HTTP.
 - **Raccourcir les réponses** réduit aussi l'entrée des tours suivants. C'est souvent le levier oublié d'une question sur le coût d'une conversation.
@@ -400,7 +418,8 @@ La **Message Batches API** traite les mêmes requêtes en différé, dans les 24
 | Panne qui dure | Ouvre un circuit breaker, puis bascule vers un fallback évalué, puis dégrade le service en le disant |
 | 400 à 404, 413 | Corrige la requête, ne réessaie pas |
 | Erreur en plein stream | Elle arrive après un 200, et le SDK ne la réessaie pas |
-| Schéma de sortie | Il garantit la forme si `stop_reason` vaut `end_turn`, jamais la vérité |
+| Schéma de sortie | Il impose la forme quand `stop_reason` vaut `end_turn`, sauf rares exceptions, et jamais la vérité |
+| Schéma récursif ou trop complexe | 400 avant toute génération. Aplatis, réduis les champs facultatifs et les unions, ou coupe en deux appels |
 | Citations et schéma JSON | Ils sont incompatibles : l'API répond 400 |
 | Image | Elle coûte environ largeur × hauteur / 784 tokens |
 

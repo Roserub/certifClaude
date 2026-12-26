@@ -14,7 +14,7 @@
     },
     {
       "q": "Que montrent les traces du SDK que l'API ne voit pas ?",
-      "a": "Tes outils exécutés côté client. Elles existent aussi quand tu passes par Bedrock, Vertex AI et Foundry."
+      "a": "Tes outils, quand le tool runner du SDK les lance. Elles existent aussi quand tu passes par Bedrock, Foundry ou l'offre Vertex AI gérée par Google."
     },
     {
       "q": "Que se passe-t-il si `traceparent` arrive avec le drapeau `sampled` à zéro ?",
@@ -51,7 +51,9 @@
     {
       "q": "Pourquoi ne pas garder un span racine ouvert pendant toute une session de plusieurs jours ?",
       "a": "Un span n'est exporté qu'à sa **fermeture**. On crée une trace par demande, et le même identifiant de session sur chaque racine."
-    }
+    },
+    { "q": "Un job court crée ses spans, mais les derniers n'arrivent jamais, sans erreur. Pourquoi ?",
+      "a": "Les spans terminés attendent dans un tampon (*buffer*) et partent par lots. Il faut le vider (*flush*) avant la sortie : `shutdown()` à la fin d'un job et sur `SIGTERM`, `force_flush()` à chaque appel d'une fonction serverless." }
   ],
   "questions": [
     {
@@ -249,7 +251,7 @@
         {
           "t": "Le nombre de tentatives du SDK, sur le span d'appel modèle",
           "ok": false,
-          "why": "Les tentatives suivent des erreurs réseau, des 429 ou des 5xx. Une réponse en 200 n'en déclenche aucune."
+          "why": "Une tentative suit une erreur réseau ou un statut d'erreur, comme 429 ou 5xx. Une réponse en 200 n'en déclenche pas."
         }
       ],
       "takeaway": "Un HTTP 200 dit que l'API a répondu. Seuls `stop_reason` et l'issue de la tâche disent ce que ça valait."
@@ -419,6 +421,17 @@
         }
       ],
       "takeaway": "Session longue, traces courtes : une trace par demande et un identifiant commun."
+    },
+    {
+      "id": "telemetrie-12", "obj": ["D3.1"], "type": "single", "level": 2,
+      "stem": "Une fonction AWS Lambda appelle Claude et envoie ses spans par lots, avec le SDK OpenTelemetry pour Python. Les traces arrivent souvent en retard, pendant l'appel suivant. Celles du dernier appel avant une période calme n'arrivent jamais. Aucune erreur n'apparaît dans les logs. Que changer dans le code ?",
+      "options": [
+        {"t": "Régler l'envoi des lots à une seconde, au lieu de cinq par défaut", "ok": false, "why": "Entre deux appels, l'environnement est gelé, et cette minuterie avec lui. Ce réglage aide un conteneur qui continue de tourner."},
+        {"t": "Appeler `shutdown()` à la fin de chaque appel, après le span racine", "ok": false, "why": "Le provider arrêté n'exporte plus rien, alors que l'appel suivant peut réutiliser le même environnement. Bon choix à la fin d'un job court."},
+        {"t": "Appeler `force_flush()` à la fin de chaque appel, après le span racine", "ok": true, "why": "Le tampon part avant que l'environnement soit gelé, et le provider reste utilisable. La racine est fermée, donc elle part avec ses enfants."},
+        {"t": "Appeler `force_flush()` à la fin de chaque appel, dans le span racine", "ok": false, "why": "Seuls les spans terminés sont envoyés. Les enfants arriveraient, mais la racine, encore ouverte, resterait dans le processus."}
+      ],
+      "takeaway": "Un span terminé attend dans un tampon. Ferme la racine, puis vide le tampon avant que le processus s'arrête ou soit gelé."
     }
   ]
 }

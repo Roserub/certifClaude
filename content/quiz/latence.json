@@ -47,6 +47,14 @@
     {
       "q": "Comment comparer deux versions sur la latence ?",
       "a": "Dans la même campagne, en alternant, cache chaud, avec assez de tâches pour le percentile visé, et en lisant qualité et coût en même temps."
+    },
+    {
+      "q": "Un seul outil est lent. Quels leviers reste-t-il ?",
+      "a": "Garder son résultat en cache dans l'application, si la demande revient et si un peu de retard est accepté. Ou l'appeler de façon asynchrone, s'il dure des minutes et si Claude peut avancer sans lui."
+    },
+    {
+      "q": "Pourquoi un effort trop bas peut-il allonger une tâche ?",
+      "a": "Les erreurs, les reprises et les tours en plus dépassent le temps gagné par appel. L'effort est une orientation, pas un plafond. On mesure la durée par tâche réussie."
     }
   ],
   "questions": [
@@ -417,6 +425,39 @@
         }
       ],
       "takeaway": "Un bon time to first token n'exclut pas un écran vide : suis aussi le premier contenu visible."
+    },
+    {
+      "id": "latence-12",
+      "obj": [
+        "A4.6",
+        "A3.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant de réservation répond en 9 secondes : 1 seconde de Claude, 6 secondes pour l'unique outil, qui lit un tarif chez un partenaire, puis 2 secondes de Claude pour rédiger. Le partenaire n'ira pas plus vite. Trois demandes sur quatre portent sur un trajet et une date déjà vus depuis moins de cinq minutes, et un tarif de cinq minutes est accepté. Quel changement gagne le plus ?",
+      "options": [
+        {
+          "t": "Garder chaque tarif cinq minutes dans l'application, par trajet et date",
+          "ok": true,
+          "why": "Trois demandes sur quatre ne paient plus les 6 secondes, soit 4,5 secondes gagnées en moyenne. La clé contient tout ce qui change le tarif, et le retard est accepté."
+        },
+        {
+          "t": "Baisser l'effort du modèle, pour raccourcir ses deux passages",
+          "ok": false,
+          "why": "Claude ne pèse que 3 secondes en tout, donc le gain reste plus petit. Bon levier quand la génération domine."
+        },
+        {
+          "t": "Lancer l'outil en parallèle avec `asyncio.gather`, dans ton code",
+          "ok": false,
+          "why": "Il n'y a qu'un outil, donc rien à lancer en même temps que lui. Bon levier quand plusieurs lectures indépendantes s'additionnent."
+        },
+        {
+          "t": "Rendre l'outil asynchrone, pour que Claude avance sur autre chose",
+          "ok": false,
+          "why": "Toute la réponse dépend du tarif : Claude n'a rien d'autre à faire, et livrer le résultat plus tard demande un tour de plus. Bon levier pour un outil de plusieurs minutes."
+        }
+      ],
+      "takeaway": "Un seul outil lent : garde son résultat si la demande revient, ou rends-le asynchrone si Claude peut avancer sans lui."
     }
   ]
 }

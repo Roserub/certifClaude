@@ -9,6 +9,10 @@ sources:
     url: https://code.claude.com/docs/en/agent-sdk/user-input
   - title: Intercept and control agent behavior with hooks (Agent SDK)
     url: https://code.claude.com/docs/en/agent-sdk/hooks
+  - title: Configure permissions (Agent SDK)
+    url: https://code.claude.com/docs/en/agent-sdk/permissions
+  - title: Create custom subagents (Claude Code)
+    url: https://code.claude.com/docs/en/sub-agents
   - title: Permission policies (Claude Managed Agents)
     url: https://platform.claude.com/docs/en/managed-agents/permission-policies
   - title: Elicitation (spécification MCP 2026-07-28)
@@ -215,7 +219,7 @@ Un score peut servir à **trier** la relecture d'actions réversibles, après ca
 
 | Mécanisme | Quand l'utiliser | Limite à connaître |
 |---|---|---|
-| `canUseTool` (Agent SDK) | L'humain est présent et répond en quelques minutes | Il n'est pas appelé pour un outil déjà autorisé, ni en mode `dontAsk` |
+| `canUseTool` (Agent SDK) | L'humain est présent et répond en quelques minutes | En général, il n'est pas appelé pour un outil déjà autorisé, ni en mode `dontAsk` |
 | Hook `PreToolUse` avec `ask` ou `defer` | Le gate dépend des paramètres, ou l'attente est longue | Un hook qui plante ne bloque pas l'appel, qui suit alors le circuit normal des permissions. Règle `onFailure: "block"` pour le bloquer |
 | `always_ask` et `user.tool_confirmation` (Managed Agents) | La session est hébergée, et la réponse peut venir plus tard | L'accord porte sur les paramètres, pas sur l'état du système |
 | Elicitation MCP | Le **serveur** a besoin d'une précision | Elle ne vaut que si le serveur est honnête. Elle ne remplace pas ton gate |
@@ -276,7 +280,7 @@ La clé contient l'empreinte des paramètres. Si Claude change le montant, l'anc
 
 La politique de permission se fixe par **toolset** (un groupe d'outils), puis s'ajuste outil par outil. Écris-la toujours, car la valeur par défaut varie. Sur l'API Claude, les outils intégrés et les outils custom sont par défaut en `always_allow`, donc exécutés sans question, et les outils MCP en `always_ask`. Un outil custom tourne chez toi, donc ton application doit lire la décision avant de l'exécuter.
 
-Avec la politique `always_ask`, l'appel arrive avec `evaluated_permission: "ask"`, et la session s'arrête sur `requires_action`. Ton application répond par un événement.
+Avec la politique `always_ask`, l'appel arrive avec `evaluated_permission: "ask"`. Quand elle n'a plus rien d'autre à faire, la session s'arrête sur `requires_action`. Ton application répond par un événement, sans attendre cet arrêt.
 
 ```ts
 if (event.evaluated_permission === "ask") {
@@ -293,7 +297,23 @@ Teste la permission **évaluée**, pas celle que tu as configurée. Confirmer un
 
 ### Elicitation MCP
 
-Pendant un appel, un serveur MCP peut demander une information à l'utilisateur, par un formulaire simple ou par une URL à ouvrir. Trois réponses existent : `accept`, `decline` (l'utilisateur refuse) et `cancel` (il ferme sans choisir). Ne traite pas `cancel` comme un accord. Un secret ne passe jamais par le formulaire : la spécification impose le mode URL. Et accepter d'ouvrir une URL ne prouve pas que l'opération est terminée.
+Pendant un appel, un serveur MCP peut demander une information à l'utilisateur, si le client prend cette fonction en charge, par un formulaire simple ou par une URL à ouvrir. Trois réponses existent : `accept`, `decline` (l'utilisateur refuse) et `cancel` (il ferme sans choisir). Ne traite pas `cancel` comme un accord. Un secret ne passe jamais par le formulaire : la spécification impose le mode URL. Et accepter d'ouvrir une URL ne prouve pas que l'opération est terminée.
+
+### Chercher les chemins qui évitent le gate
+
+Un gate protège une **action**, mais tu le poses souvent sur un **outil**. Si l'action a un autre chemin, elle passe sans demande. Pour chaque action sensible, cherche ces cinq voies.
+
+| Voie | Pourquoi elle évite le gate | Comment la fermer |
+|---|---|---|
+| **Règle d'autorisation large** : `allowedTools`, règle `allow`, bouton « toujours autoriser » | L'appel est approuvé avant `canUseTool` | Gate dans un hook `PreToolUse`, avec `onFailure: "block"` |
+| **Outil équivalent** : Bash, second outil MCP, appel HTTP | Le gate surveille le nom d'un outil, pas l'effet | Contrôle dans le service qui agit, et identifiants hors de portée de l'agent |
+| **Sous-agent** | Sans liste `tools`, il hérite de presque tous les outils du parent. Sous un parent en mode `default`, son `permissionMode` peut être plus permissif, comme `acceptEdits` | Liste `tools` courte, et gate dans un hook, qui voit aussi les appels des sous-agents |
+| **Reprise automatique** : retry, session reprise | L'action repart avec l'ancien accord | Accord à usage unique, lié à l'empreinte, et clé d'idempotence |
+| **Changement de mode** en cours de session, avec `setPermissionMode` | `acceptEdits` ou `bypassPermissions` approuve ce que le mode précédent demandait | Règle `deny` ou hook, qui valent dans tous les modes, et droit de changer de mode réservé à ton code |
+
+La deuxième ligne est la plus oubliée. Un hook qui vise `mcp__billing__refund` ne voit pas un script Bash qui appelle la même API de paiement. Le service, lui, voit passer tous les chemins : s'il exige une preuve d'accord signée, que seul ton écran de validation délivre, l'appel sans accord échoue, d'où qu'il vienne. Le hook reste utile, car il arrête l'action plus tôt et l'explique à Claude.
+
+Finis par un test. En préproduction, force l'action par chacune des cinq voies : l'outil sous une règle `allow`, un script Bash, un sous-agent, une session reprise avec un accord déjà utilisé, un passage en `bypassPermissions`. Pour un remboursement de 1 €, tu dois compter cinq arrêts et zéro euro parti. Rejoue ce test à chaque nouvel outil, nouveau serveur MCP ou nouveau mode.
 
 ## Interrompre et reprendre
 
@@ -331,6 +351,7 @@ Voir aussi [l'exécution durable](#/m/execution-durable).
 - **« Ajouter des relecteurs »** augmente la capacité, mais laisse les demandes inutiles.
 - Un e-mail est irréversible, mais une **règle sur le destinataire** suffit souvent à écarter le risque.
 - Une validation humaine ne corrige pas des droits trop larges. Borne d'abord, demande ensuite. Voir [les garde-fous](#/m/garde-fous).
+- **« Le gate est posé sur l'outil, donc l'action est protégée »** : cherche dans l'énoncé un second outil, un Bash ou un sous-agent qui fait la même chose.
 - Le mode `auto` et les classifieurs réduisent les demandes. Ils ne sont pas un humain.
 
 ## Fiche de révision
@@ -348,7 +369,8 @@ Voir aussi [l'exécution durable](#/m/execution-durable).
 | Absence de réponse | La demande est escaladée à mi-délai, puis refusée à l'échéance |
 | Fatigue d'approbation | On la mesure par le taux d'accord, le temps de décision et des demandes témoins |
 | Confiance déclarée | Une fois calibrée, elle sert à trier la relecture d'actions réversibles, rien de plus |
-| `canUseTool` | Il passe en dernier, et n'est pas appelé si l'outil est déjà autorisé ou en mode `dontAsk` |
+| `canUseTool` | Il passe en dernier. En général, il n'est pas appelé si l'outil est déjà autorisé ou en mode `dontAsk` |
+| Voies qui évitent un gate | Règle large, outil équivalent, sous-agent, reprise, changement de mode. Contrôle dans le service qui agit, puis essaie chaque voie |
 | `defer` | Le tour s'arrête, le processus aussi, et la session reprend plus tard |
 | Managed Agents | Trois politiques : `always_allow`, `always_ask` et `auto`. Si `evaluated_permission` vaut `"ask"`, réponds par `user.tool_confirmation` |
 | Elicitation | Trois réponses : `accept`, `decline` et `cancel`. Un secret passe seulement par le mode URL |

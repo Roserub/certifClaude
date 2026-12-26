@@ -12,7 +12,10 @@
     {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle des 3/n). Pas qu'il est nul."},
     {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern est transversale aux trois autres."},
     {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
-    {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Enregistre un **niveau d'autorité** par source à l'ingestion. Pour une question à enjeu, ton code de recherche ne garde que les passages officiels."}
+    {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Enregistre un **niveau d'autorité** par source à l'ingestion. Pour une question à enjeu, ton code de recherche ne garde que les passages officiels."},
+    {"q": "Le petit modèle qui filtre un résultat d'outil répond `stop_reason: \"refusal\"`. Que fait ton code ?", "a": "Il traite ce refus comme une détection : texte retenu, `tool_result` neutre avec `is_error: true`, source journalisée. Même règle pour un JSON invalide ou un délai dépassé."},
+    {"q": "Comment un serveur MCP malveillant déclenche-t-il une SSRF dans ton client ?", "a": "Pendant la découverte OAuth, il fournit une adresse interne (métadonnées du cloud, `10.x`, `localhost`) que le client appelle. Parades : HTTPS, plages privées bloquées, redirections contrôlées, proxy de sortie."},
+    {"q": "Pourquoi un jeu d'attaques fixe surestime-t-il ta défense ?", "a": "Un vrai attaquant voit le blocage, change de formulation ou de canal, puis recommence. Un red team doit donc aussi mesurer des attaques adaptatives."}
   ],
   "questions": [
     {
@@ -126,6 +129,16 @@
         {"t": "Retirer les avis de clients de l'index, et ne garder que les fiches", "ok": false, "why": "Les avis servent à choisir un outil, et ce service serait perdu. Bon choix s'ils n'apportaient rien."}
       ],
       "takeaway": "Un texte faux n'a pas besoin de consigne pour nuire. Décide en code quelle source peut répondre à quoi."
+    },
+    {
+      "id": "injection-12", "obj": ["A5.2", "D7.2"], "type": "single", "level": 3, "stem": "Un agent de veille lit des pages web. Un petit modèle examine chaque page avant Claude et répond par un booléen. Le code retient la page si ce booléen vaut `true`, sinon il la transmet. Hier, une page piégée est passée. Le journal du filtre montre un HTTP 200, `stop_reason: \"refusal\"` et aucun booléen. Quelle correction choisir ?",
+      "options": [
+        {"t": "Relancer le filtre sur la même page, jusqu'à ce qu'il rende un booléen lisible", "ok": false, "why": "Le même contenu risque de déclencher le même refus, et l'agent attend pour rien. Une relance convient à une panne passagère, comme une erreur 529."},
+        {"t": "Transmettre la page seulement si le filtre a répondu `false`, et la retenir sinon", "ok": true, "why": "Le petit modèle peut décliner la demande de filtrage elle-même. Sans verdict, le code doit conclure au danger, pas à l'absence de danger."},
+        {"t": "Confier le filtre à un modèle plus capable, sans changer la condition du code", "ok": false, "why": "Un modèle plus capable peut refuser aussi, et le code lirait encore ce silence comme un feu vert. Bon choix si le filtre rendait de mauvais verdicts."},
+        {"t": "Rappeler à Claude, dans son system prompt, que les pages web ne donnent pas d'ordre", "ok": false, "why": "Cette règle rend l'attaque moins probable et mérite d'exister. Mais le filtre laisserait encore passer les pages les plus suspectes."}
+      ],
+      "takeaway": "Un filtre qui ne rend pas de verdict n'a rien autorisé : refus, JSON invalide et délai dépassé comptent comme une détection."
     }
   ]
 }

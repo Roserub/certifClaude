@@ -12,7 +12,7 @@
   },
   "tubes": [["code", "filtre"], ["filtre", "haiku", { "ord": "v" }], ["filtre", "sonnet"], ["filtre", "opus", { "ord": "v", "tel": "vh" }], ["filtre", "fable", { "ord": "v", "tel": "vh" }]],
   "etapes": [
-    { "leg": "Quatre tiers. De Haiku à Fable, le plafond d'intelligence monte, et <b>le prix et la latence montent avec lui</b>.",
+    { "leg": "Quatre tiers. De Haiku à Fable, le plafond d'intelligence monte, <b>le prix monte avec lui, et souvent la latence</b>.",
       "flux": [["code", "filtre", "turq"], ["filtre", "haiku", "turq"], ["filtre", "sonnet", "turq"], ["filtre", "opus", "turq"], ["filtre", "fable", "turq"]], "on": ["code", "filtre", "haiku", "sonnet", "opus", "fable"],
       "val": { "prix": 0, "score": 0 },
       "ecran": "[j]// sortie, par million[/]\n[j]// de tokens, et latence[/]\n\nHaiku 5.5   [v]0,50 $[/]  minimale\nSonnet 5.6    [v]10 $[/]  basse\nOpus 5.6      [v]20 $[/]  modérée\nFable 5.2     [v]40 $[/]  modérée" },

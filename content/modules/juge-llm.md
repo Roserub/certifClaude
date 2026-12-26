@@ -13,13 +13,17 @@ sources:
     url: https://arxiv.org/abs/2306.05685
   - title: Structured outputs (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+  - title: Are LLM-Judges Robust to Expressions of Uncertainty? (Lee et al., 2024)
+    url: https://arxiv.org/abs/2410.20774
+  - title: Humans or LLMs as the Judge? A Study on Judgement Biases (Chen et al., 2024)
+    url: https://arxiv.org/abs/2402.10669
 ---
 
 ## En une minute
 
 - Un **juge LLM** (*LLM-as-judge*) est un appel à Claude qui note la sortie d'un autre appel. Sers-t'en quand aucune règle exacte ne peut trancher.
 - Le juge note d'après une **rubric**, une grille de critères écrits. Une bonne rubric pose un critère vérifiable à la fois, et autorise la réponse « impossible à dire ».
-- Quatre biais reviennent à l'examen : **position**, **verbosité**, **auto-préférence**, **dérive**. Chacun a un test et une parade.
+- Le programme de l'examen nomme quatre biais : **position**, **verbosité**, **auto-préférence**, **dérive**. Le ton assuré et la mise en forme trompent aussi un juge. Chacun a un test et une parade.
 - L'accord brut trompe quand presque tout est bon. Le **kappa de Cohen** retire la part d'accord due au hasard, et la matrice 2x2 montre où le juge se trompe.
 - Un juge gagne son pouvoir par étapes : il observe, il conseille, puis il bloque, une fois calibré sur des notes données par des humains (*human labels*).
 
@@ -42,10 +46,16 @@ Voici deux consignes pour le même besoin.
 La seconde fonctionne pour cinq raisons.
 
 1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas. Ce n'est pas une loi : pour son système de recherche, Anthropic a trouvé qu'un seul appel couvrant plusieurs critères était le plus cohérent et le plus proche des avis humains. Si tu regroupes des critères, vérifie d'abord sur tes données que le juge reste d'accord avec les humains.
-2. **Une échelle courte.** `oui` ou `non` se compare facilement à un humain. Une échelle de 1 à 10 ajoute surtout du bruit. Si tu as besoin de degrés, prends 3 ou 4 niveaux, chacun décrit par une phrase.
+2. **Une échelle courte.** `oui` ou `non` se compare facilement à un humain. Une échelle de 1 à 10 ajoute souvent du bruit. Si tu as besoin de degrés, prends 3 ou 4 niveaux, chacun décrit par une phrase.
 3. **Des bornes écrites.** Chaque valeur a une définition et un exemple limite.
 4. **Le droit de ne pas savoir.** Sans `indecis`, le juge invente un avis quand l'information manque. Publie la part d'indécis à côté du score : si elle grimpe, c'est la rubric ou l'entrée qui pose problème.
-5. **Une preuve demandée.** Le juge cite l'extrait qui fonde son verdict. Un humain peut le relire en dix secondes.
+5. **La preuve avant le verdict.** Le juge cite l'extrait qui fonde son avis, le justifie en une phrase, et donne son verdict en dernier. Un humain relit l'extrait en dix secondes.
+
+L'ordre du cinquième point compte, car le modèle écrit du début à la fin. Ce qu'il a déjà écrit oriente la suite. Placée avant, la justification prépare le verdict. Demandée après la note, elle ne fait que défendre une note déjà choisie. Trois réglages en découlent.
+
+- Dans le schéma, place `verdict` en dernier et rends tous les champs obligatoires. Les champs obligatoires sortent dans l'ordre du schéma, un champ facultatif peut sortir n'importe où.
+- Garde le thinking activé : le juge réfléchit alors avant d'écrire.
+- Demande une **courte justification**, pas « tout ton raisonnement ». Un champ `reasoning`, ou un raisonnement exigé mot pour mot, peut déclencher un refus de catégorie `reasoning_extraction`.
 
 ```python
 import json
@@ -54,7 +64,7 @@ import anthropic
 client = anthropic.Anthropic()
 
 RUBRIC_ACTION_CLAIRE = """La réponse indique-t-elle l'étape que le client doit faire maintenant ?
-Cite d'abord l'extrait qui fonde ton verdict.
+Cite l'extrait qui fonde ton avis, justifie-le en une phrase, puis donne ton verdict.
 oui : une action précise est nommée.
 non : elle renvoie seulement vers une page d'aide.
 indecis : la demande du client est incompréhensible."""
@@ -62,10 +72,11 @@ indecis : la demande du client est incompréhensible."""
 SCHEMA = {
     "type": "object",
     "properties": {
-        "extrait": {"type": "string"},      # la preuve, avant le verdict
-        "verdict": {"type": "string", "enum": ["oui", "non", "indecis"]},
+        "extrait": {"type": "string"},        # 1. la preuve
+        "justification": {"type": "string"},  # 2. une phrase
+        "verdict": {"type": "string", "enum": ["oui", "non", "indecis"]},  # 3. en dernier
     },
-    "required": ["extrait", "verdict"],
+    "required": ["extrait", "justification", "verdict"],
     "additionalProperties": False,
 }
 
@@ -107,20 +118,22 @@ Pour une comparaison par paires, ajoute trois verdicts à « A » et « B » : �
 
 ## Les biais et leurs parades
 
-Un biais fait bouger le verdict alors que la qualité n'a pas changé. La place, la longueur et le style faussent chaque verdict dès aujourd'hui. La dérive se voit seulement dans le temps : elle rend incomparables deux scores pris à deux dates.
+Un biais fait bouger le verdict alors que la qualité n'a pas changé. La place, la longueur, la présentation et le style peuvent fausser un verdict dès aujourd'hui. La dérive se voit seulement dans le temps : elle rend incomparables deux scores pris à deux dates.
 
 ```flow
-title: Trois biais sont des préférences du juge, le quatrième vient d'un juge qui change
+title: Un juge a des préférences, et il peut aussi changer
 caption: La qualité des réponses est la même partout. Seul le verdict bouge.
 dir: TB
 node p "Position\nla place" danger
 node l "Verbosité\nla longueur" danger
+node f "Ton et mise en forme\nla présentation" danger
 node a "Auto-préférence\nle style" danger
 node j "Juge d'aujourd'hui" claude
 node d "Dérive : juge modifié\nmodèle, rubric, effort" danger
 node v "Le verdict bouge" data
 p -> j
 l -> j
+f -> j
 a -> j
 j -> v
 d -> v "plus tard"
@@ -130,10 +143,24 @@ d -> v "plus tard"
 |---|---|---|---|
 | **Position** (*position bias*) | Il préfère la réponse placée en premier, ou en second | Rejuger les mêmes paires dans l'ordre inverse | Juger dans les deux ordres, et garder le verdict seulement s'il est stable |
 | **Verbosité** (*verbosity bias*) | Il préfère la réponse la plus longue | Faire noter une réponse et sa version délayée | Noter un contenu précis, écrire que la longueur ne compte pas, et suivre la longueur moyenne |
-| **Auto-préférence** (*self-preference*) | Il préfère les textes qui ressemblent aux siens | Comparer ses choix à ceux d'un panel humain | Prendre un autre modèle que celui évalué, si possible d'un autre fournisseur, ou un petit jury de modèles |
+| **Ton assuré** | Il préfère la réponse qui affirme, même fausse, à celle qui hésite | Faire noter la même réponse, hésitante puis assurée | Comparer chaque fait à une source, et écrire que l'assurance ne compte pas |
+| **Mise en forme** | Il préfère les titres, les listes et le gras | Faire noter le même texte, brut puis mis en forme | Retirer la mise en forme avant de juger, si elle n'est pas un critère |
+| **Auto-préférence** (*self-preference*) | Il préfère les textes qui ressemblent aux siens, ou qui viennent de sa famille de modèles | Comparer ses choix à ceux d'un panel humain | Prendre un autre modèle que celui évalué, si possible d'un autre fournisseur, ou un petit jury de modèles |
 | **Dérive** (*judge drift*) | Il juge autrement qu'avant | Rejuger un lot étalon figé | Figer la version du juge, et le recalibrer à chaque changement |
 
-Dans l'étude de 2023 qui a popularisé la méthode, GPT-4 ne gardait le même verdict que dans 65 % des cas quand on inversait l'ordre. Les modèles ont changé depuis, donc retiens la méthode de mesure, pas le chiffre.
+Dans l'étude de 2023 qui a popularisé la méthode, GPT-4 jugeait des paires de réponses proches. Avec le prompt de départ, il ne gardait le même verdict que dans 65 % des cas quand on inversait l'ordre. Les modèles ont changé depuis, donc retiens la méthode de mesure, pas le chiffre.
+
+### Les paires de contrôle
+
+Tous ces tests suivent la même méthode, la **paire de contrôle** (*control pair*) : deux versions d'un même contenu, où **un seul facteur** change. Le facteur est la place, la longueur, l'assurance, la mise en forme ou le style. Un juge juste rend deux fois le même verdict. S'il change d'avis, ce facteur est le biais.
+
+::: example Le ton assuré fait passer une erreur
+Le délai réel de remboursement est de 14 jours. Tu écris deux réponses fausses : « Je crois que le remboursement prend 5 jours, à vérifier » et « Le remboursement prend 5 jours ». Un juge d'exactitude doit refuser les deux.
+
+Sur 50 paires de ce type, il accepte 4 réponses hésitantes et 19 réponses assurées. L'écart de 15 vient du ton, puisque rien d'autre n'a changé.
+:::
+
+Prends deux précautions. Fais relire les paires par une personne, car une réécriture change parfois le fond. Fais aussi noter deux fois la **même** version : les verdicts qui bougent alors sont du bruit, et le biais est ce qui dépasse ce bruit.
 
 ::: example Démasquer un biais de position
 Tu compares A et B sur 100 paires. A est toujours présenté en premier, et A gagne 58 fois. Conclusion tentante : A est meilleur.
@@ -258,9 +285,9 @@ Calcule l'accord **par segment** : langue, type de demande, longueur. Un juge ca
 
 ## L'accord entre annotateurs
 
-Avant d'accuser le juge, vérifie que les humains sont d'accord **entre eux**. L'examen parle d'*inter-rater reliability* ou d'*inter-annotator agreement*. Deux experts qui notent les mêmes 100 sorties donnent un kappa, calculé de la même façon.
+Avant d'accuser le juge, vérifie que les humains sont d'accord **entre eux**. En anglais, cela s'appelle *inter-rater reliability* ou *inter-annotator agreement*. Deux experts qui notent les mêmes 100 sorties donnent un kappa, calculé de la même façon.
 
-Ce chiffre sert de plafond pratique. Si tes experts obtiennent 0,45 entre eux, un juge à 0,45 fait déjà aussi bien qu'un expert. Un juge qui atteint 0,90 avec l'un des deux a surtout appris les goûts de cette personne. Un accord humain faible désigne presque toujours une **rubric ambiguë**. Réunis les annotateurs, tranche les cas limites, ajoute-les en exemples, puis recommence.
+Ce chiffre sert de plafond pratique. Si tes experts obtiennent 0,45 entre eux, un juge à 0,45 fait déjà aussi bien qu'un expert. Un juge qui atteint 0,90 avec l'un des deux a peut-être surtout appris les goûts de cette personne. Un accord humain faible désigne le plus souvent une **rubric ambiguë**. Réunis les annotateurs, tranche les cas limites, ajoute-les en exemples, puis recommence.
 
 Deux précisions utiles. Pour une échelle ordonnée de 1 à 5, le kappa **pondéré** (*weighted kappa*) pénalise moins un écart d'un point qu'un écart de quatre. Au-delà de deux annotateurs, on emploie le kappa de Fleiss ou l'alpha de Krippendorff.
 
@@ -302,7 +329,7 @@ C'est la même progression que pour une policy Kubernetes : `audit`, puis `warn`
 
 ## La dérive du juge
 
-Un identifiant de modèle Claude désigne des poids figés. Le modèle du juge ne change donc pas tout seul. Ses scores peuvent bouger quand même, pour cinq raisons :
+Un identifiant de modèle Claude désigne des poids figés. Le modèle du juge ne change donc pas tout seul, sauf si tu utilises un alias court d'un ancien modèle, comme `claude-haiku-4-5`. Ses scores peuvent bouger quand même, pour cinq raisons :
 
 - quelqu'un change le modèle du juge, ou l'ancien est retiré ;
 - quelqu'un retouche la rubric, les exemples ou l'`effort` ;
@@ -349,7 +376,8 @@ Une note du juge v1 ne se compare **jamais** directement à une note du juge v2.
 - **« Prendre le modèle évalué comme juge, puisqu'il connaît la tâche »** : c'est l'auto-préférence.
 - **« Demander au juge d'être impartial »** ne corrige pas un biais de position. Il faut inverser l'ordre.
 - **« Le score a baissé après le changement de juge, donc le système a régressé »** : rejuge les anciennes sorties avant de conclure.
-- **« Passer à une échelle de 1 à 100 pour plus de finesse »** ajoute du bruit. Les critères binaires séparés sont plus fiables.
+- **« Passer à une échelle de 1 à 100 pour plus de finesse »** ajoute du bruit. Des critères binaires séparés se calibrent mieux.
+- **« Demander la note, puis sa justification »** : la justification défend alors une note déjà choisie. Mets la preuve d'abord et le verdict en dernier.
 - **« Donner le blocage au juge et retirer l'humain »** le jour même où le juge arrive : la calibration vient d'abord.
 
 ## Fiche de révision
@@ -357,12 +385,14 @@ Une note du juge v1 ne se compare **jamais** directement à une note du juge v2.
 | À savoir | Règle |
 |---|---|
 | Quand prendre un juge | Aucune règle exacte ne suffit, et deux experts s'accordent avec la rubric |
-| Rubric | Elle pose un critère par question, sur une échelle courte aux bornes écrites. Elle accepte `indecis` et exige un extrait cité |
+| Rubric | Elle pose un critère par question, sur une échelle courte aux bornes écrites. Elle accepte `indecis`. L'extrait et une courte justification viennent avant le verdict |
 | Comparaison par paires | Elle voit de petits écarts, mais ne donne aucun niveau et craint le biais de position |
 | Note absolue | Elle se compare à un seuil, mais elle est moins sensible et change avec le juge |
 | Position | Juge dans les deux ordres, et garde le verdict s'il est stable |
 | Verbosité | Note un contenu précis, et teste avec une réponse délayée |
+| Ton assuré, mise en forme | Teste la même réponse hésitante puis assurée, brute puis mise en forme |
 | Auto-préférence | Prends un juge différent du modèle évalué |
+| Paire de contrôle | Même contenu, un seul facteur change : si le verdict bouge, c'est un biais |
 | Dérive | Rejoue un lot étalon figé, et affiche la version du juge |
 | Kappa | (observé − hasard) / (1 − hasard) |
 | Kappa = 0 | Le juge ne fait pas mieux que le hasard, même à 90 % d'accord brut |

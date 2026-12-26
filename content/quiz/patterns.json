@@ -11,7 +11,10 @@
     {"q": "91 % des trajectoires d'un agent suivent la même séquence. Que faire ?", "a": "Écrire cette séquence en workflow et garder l'agent pour les cas qui sortent du chemin."},
     {"q": "Une Skill peut-elle rendre une étape obligatoire ?", "a": "Non. Elle guide Claude. Une étape obligatoire s'impose dans le code ou dans les droits de l'outil."},
     {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se gardent, la logique écrite dans le framework se refait."},
-    {"q": "Que contient un LLM augmenté ?", "a": "Un appel à Claude, avec une recherche de documents, des outils et une mémoire. C'est la brique de tous les autres patrons."}
+    {"q": "Que contient un LLM augmenté ?", "a": "Un appel à Claude, avec une recherche de documents, des outils et une mémoire. C'est la brique de tous les autres patrons."},
+    {"q": "Où une approbation humaine peut-elle s'insérer dans un workflow, et dans un agent ?", "a": "Dans un workflow, entre deux étapes au choix. Dans un agent, sur un appel d'outil ou sur le résultat final, car aucune étape n'est connue d'avance. Une approbation « avant l'étape 4 » demande un patron où l'étape 4 existe dans le code."},
+    {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils en lecture, des plafonds, une condition d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
+    {"q": "Que vérifier avant d'adopter un framework tiers ?", "a": "Qu'on peut lire la requête exacte envoyée au modèle, faire passer un champ récent de l'API, et que les blocs de thinking reviennent intacts avec les résultats d'outils."}
   ],
   "questions": [
     {
@@ -136,6 +139,29 @@
         {"t": "Garder deux essais au plus, puis confier à une personne ce qui échoue encore", "ok": true, "why": "Le gain se concentre sur le deuxième essai. Une fiche sous le seuil après deux essais demande un autre regard, pas un tour de plus."}
       ],
       "takeaway": "Une boucle de critique se règle avec la courbe des essais : garde les tours qui font monter la mesure, coupe les autres."
+    },
+    {
+      "id": "patterns-12", "obj": ["A1.3"], "type": "single", "level": 3,
+      "stem": "Chez un voyagiste, un agent instruit les réclamations : il enquête, estime un montant, puis envoie une proposition au client. L'enquête suit un chemin différent à chaque dossier, et l'agent la réussit bien. La direction exige maintenant qu'une personne valide chaque estimation avant l'envoi, avec une preuve pour chaque dossier. Que changer ?",
+      "options": [
+        {"t": "Demander à l'agent, dans son system prompt, d'attendre l'accord d'une personne après l'estimation", "ok": false, "why": "Une consigne est suivie presque toujours, et elle ne laisse aucune preuve. Elle suffirait pour une simple préférence."},
+        {"t": "Soumettre à une personne chaque appel d'outil de l'agent, au fur et à mesure de l'enquête", "ok": false, "why": "La personne approuverait surtout des lectures sans risque, et finirait par cliquer sans lire. Ce contrôle se réserve aux outils sensibles."},
+        {"t": "Écrire l'estimation, l'accord et l'envoi dans le code, et garder l'agent pour l'enquête", "ok": true, "why": "L'accord se place entre deux étapes que le code connaît, et chaque passage laisse une trace. L'agent garde la seule étape dont le chemin varie."},
+        {"t": "Écrire toute l'instruction en workflow, avec une branche pour chaque forme d'enquête connue", "ok": false, "why": "L'enquête change à chaque dossier, donc les branches ne finiraient jamais. Bon choix si les enquêtes suivaient quelques chemins fixes."}
+      ],
+      "takeaway": "Une approbation obligatoire se pose entre deux étapes écrites dans le code. L'agent garde l'étape ouverte, pas le parcours."
+    },
+    {
+      "id": "patterns-13", "obj": ["A1.3"], "type": "multi", "level": 2,
+      "stem": "Un workflow traite des sinistres en six étapes. Une seule, la recherche des circonstances, est confiée à un agent, avec des outils en lecture. Hier, cet agent a tourné deux heures. Le code a ensuite rangé son brouillon comme un résultat, avec le nom d'un témoin qui n'apparaît nulle part dans le dossier. Quelles protections manquaient autour de cette étape ? Choisis trois réponses.",
+      "options": [
+        {"t": "Un plafond de tours et de dépense, propre à cette étape", "ok": true, "why": "Une étape ouverte n'a pas de fin naturelle. Le plafond borne sa durée et son coût."},
+        {"t": "Un effort plus élevé, pour une enquête plus approfondie", "ok": false, "why": "Il peut réduire les erreurs, mais il n'arrête pas un agent et ne vérifie rien. Bon levier quand le raisonnement est trop court."},
+        {"t": "Un contrôle en code, qui cherche chaque nom cité dans le dossier", "ok": true, "why": "Le témoin inventé aurait été trouvé avant l'étape suivante. Ce contrôle est exact et peu coûteux."},
+        {"t": "Un seul agent pour les six étapes, qui garde tout le contexte", "ok": false, "why": "Cinq étapes fixes perdraient leur ordre garanti, et la même erreur irait plus loin. Bon choix quand aucune étape n'est connue d'avance."},
+        {"t": "Une branche vers un gestionnaire, quand l'agent n'a pas terminé", "ok": true, "why": "Sans issue prévue pour une enquête incomplète, le code prend le brouillon pour un résultat."}
+      ],
+      "takeaway": "Un agent dans un workflow se borne comme un service externe : plafond, contrôle au retour, issue prévue en cas d'arrêt."
     }
   ]
 }

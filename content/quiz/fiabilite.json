@@ -47,6 +47,10 @@
     {
       "q": "Trois services à réserver ensemble, sans transaction commune : que faire ?",
       "a": "Poser des options à durée limitée, puis tout confirmer d'un coup. Sans option possible : l'irréversible en dernier, et une action d'annulation par étape. C'est une **saga**."
+    },
+    {
+      "q": "Que fait un circuit breaker que le retry ne fait pas ?",
+      "a": "Il cesse d'appeler une cible en panne et échoue en quelques millisecondes, donc on bascule sans attendre un timeout. Il s'ouvre sur un taux d'échec, avec un minimum d'appels, puis teste la reprise avec peu de requêtes."
     }
   ],
   "questions": [
@@ -414,6 +418,38 @@
         }
       ],
       "takeaway": "Même modèle ne veut pas dire mêmes fonctions. Un fallback se teste avec les requêtes réelles."
+    },
+    {
+      "id": "fiabilite-12",
+      "obj": [
+        "D2.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent de voyage appelle Claude et quatre outils externes. L'API d'un loueur de voitures est en panne depuis une heure, et chaque appel y attend son timeout de 20 secondes. Un seul circuit breaker compte ensemble les échecs de Claude et des outils. Il vient de s'ouvrir, et plus aucun client n'obtient de réponse, même pour un vol. Quelle correction convient ?",
+      "options": [
+        {
+          "t": "Relever le seuil du circuit, pour que le loueur ne suffise plus à l'ouvrir",
+          "ok": false,
+          "why": "L'agent répondrait de nouveau, mais chaque demande de voiture attendrait encore 20 secondes. Ce réglage aide quand le circuit s'ouvre sur quelques échecs isolés."
+        },
+        {
+          "t": "Donner un circuit à chaque outil, et un autre à chaque modèle de Claude",
+          "ok": true,
+          "why": "Le circuit du loueur s'ouvre seul. Claude apprend aussitôt que cet outil est indisponible, et continue avec les vols et les hôtels."
+        },
+        {
+          "t": "Retirer le circuit, et réessayer trois fois l'appel au loueur avec un backoff",
+          "ok": false,
+          "why": "Trois timeouts font une minute d'attente par demande, pour une API en panne depuis une heure. Le retry convient à un échec de quelques secondes."
+        },
+        {
+          "t": "Basculer l'agent vers un autre modèle dès que le circuit s'ouvre",
+          "ok": false,
+          "why": "Claude répond normalement, et le nouveau modèle appellerait le même loueur. Ce choix convient quand les échecs viennent du modèle, comme une série de 529."
+        }
+      ],
+      "takeaway": "Un circuit par cible qui peut tomber seule : un outil en panne coupe cet outil, pas l'agent."
     }
   ]
 }

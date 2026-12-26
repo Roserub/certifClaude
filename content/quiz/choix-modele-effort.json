@@ -11,7 +11,8 @@
     {"q": "Quand un orchestrateur bat-il un modèle unique ?", "a": "Quand le travail est volumineux et indépendant, ou trop gros pour une fenêtre. Sur une chaîne d'étapes dépendantes, un modèle unique bien réglé gagne."},
     {"q": "Que valent les points de qualité au-dessus du seuil exigé ?", "a": "Rien s'ils font violer une limite dure. Sinon, ils valent le coût des échecs évités, à comparer à leur prix."},
     {"q": "Pourquoi éviter « réfléchis étape par étape » avec les modèles actuels ?", "a": "Le thinking adaptatif a déjà son espace, dosé par l'effort. Le redemander dans la réponse allonge la sortie et mélange brouillon et résultat."},
-    {"q": "Que faire si aucune option ne respecte toutes les limites ?", "a": "Présenter le compromis chiffré au propriétaire de la limite. On ne viole pas un SLA ou un budget en silence."}
+    {"q": "Que faire si aucune option ne respecte toutes les limites ?", "a": "Présenter le compromis chiffré au propriétaire de la limite. On ne viole pas un SLA ou un budget en silence."},
+    {"q": "L'effort est-il un plafond de tokens ?", "a": "Non. C'est une tendance sur le thinking, le texte et les appels d'outils. À `low`, un cas dur peut encore coûter cher. La limite ferme est `max_tokens` pour une réponse, et un budget dans le harness pour une tâche."}
   ],
   "questions": [
     {
@@ -106,6 +107,20 @@
         {"t": "Garder `high`, et tester les mêmes cas sur le tier supérieur", "ok": false, "why": "Un modèle plus capable lirait les mêmes documents périmés. Bonne suite si les faits étaient bons et la conclusion fausse."}
       ],
       "takeaway": "Courbe plate : prends le bas, et cherche la limite ailleurs."
+    },
+    {
+      "id": "choix-10",
+      "obj": ["A2.6"],
+      "type": "single",
+      "level": 2,
+      "stem": "Un service résume des tickets avec Opus. Une règle interne interdit qu'une réponse dépasse 2 000 tokens de sortie, thinking compris. Un collègue passe l'effort à `low`. Sur 500 tickets, la médiane tombe à 400 tokens, mais trois réponses dépassent 3 000. Quel réglage fait respecter la règle ?",
+      "options": [
+        {"t": "Garder `low`, et demander dans le prompt une réponse de 2 000 tokens au plus", "ok": false, "why": "La consigne raccourcit le texte visible, mais elle ne borne ni ce texte ni le thinking. Bon complément pour éviter les coupures."},
+        {"t": "Garder `low`, et ajouter un task budget réglé au minimum accepté", "ok": false, "why": "Ce minimum est de 20 000 tokens, dix fois la limite, et il reste indicatif. Il aide un agent à se rythmer sur plusieurs tours."},
+        {"t": "Garder `low`, fixer `max_tokens` à 2 000 et prévoir les réponses coupées", "ok": true, "why": "L'effort baisse la tendance, `max_tokens` borne chaque réponse, thinking compris. Les rares coupures arrivent avec `stop_reason: \"max_tokens\"`, que ton code doit traiter."},
+        {"t": "Quitter Opus pour Haiku, et garder le même effort sur tous les tickets", "ok": false, "why": "Changer de modèle déplace la moyenne, pas le maximum. À essayer si le coût moyen posait problème."}
+      ],
+      "takeaway": "L'effort est une tendance. `max_tokens` borne une réponse, ton harness borne une tâche."
     }
   ]
 }

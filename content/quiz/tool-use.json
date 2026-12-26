@@ -6,7 +6,7 @@
     {"q": "Que garantit `strict: true` sur un outil, et que ne garantit-il pas ?", "a": "Il garantit que les arguments d'un appel terminé (`stop_reason: \"tool_use\"`) respectent le schéma. Il ne dit rien de leur légitimité : un identifiant bien formé peut viser le mauvais client."},
     {"q": "Comment renvoyer l'échec d'un outil ?", "a": "Avec `is_error: true` et un message qui permet de corriger : la limite dépassée, les valeurs possibles, ou « ne pas réessayer ». Jamais un résultat vide."},
     {"q": "Comment obtenir un appel d'outil certain sur un modèle qui refuse `any` et `tool` ?", "a": "Garder `auto`, nommer l'outil dans la consigne, vérifier l'appel dans le code et relancer s'il manque. Pour du simple JSON, utiliser un schéma de sortie."},
-    {"q": "Que faire sur `pause_turn` ?", "a": "Renvoyer la réponse telle quelle en message `assistant`, avec les mêmes outils, sans message « Continue ». Borner le nombre de reprises."},
+    {"q": "Que faire sur `pause_turn` ?", "a": "Renvoyer la réponse telle quelle en message `assistant`, avec les mêmes outils et l'identifiant du `container` s'il y en a un, sans message « Continue ». Borner le nombre de reprises."},
     {"q": "À quoi servent les async tools ?", "a": "À ne pas bloquer Claude sur un appel de plusieurs minutes. On répond `status: \"running\"`, Claude avance, et le résultat final arrive plus tard sous le même `tool_use_id`."},
     {"q": "Quand le programmatic tool calling est-il rentable ?", "a": "Quand il y a beaucoup d'appels et que Claude n'a pas à lire chaque résultat. Un script les lit à sa place, et seule la synthèse entre dans le contexte."},
     {"q": "Quel est l'ordre des gestes dans une revue d'outils ?", "a": "Retirer ce qui ne sert pas, réduire ou remplacer par un accès plus étroit, puis protéger par un garde-fou ce qui est irréversible."},
@@ -47,11 +47,11 @@
       "takeaway": "Une erreur utile dit comment corriger. Quand rien n'est à corriger, elle dit de ne pas insister."
     },
     {
-      "id": "tools-04", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Pendant qu'un outil s'exécute, l'utilisateur peut taper un commentaire. Le harness construit alors un message `user` avec ce commentaire, suivi d'un `tool_result` par appel. Ces requêtes sont rejetées avec une erreur 400. Sans commentaire, tout passe, même avec deux outils demandés à la fois. Que corriger ?",
+      "id": "tools-04", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Pendant qu'un outil s'exécute, l'utilisateur peut taper un commentaire. Le harness construit alors un message `user` avec ce commentaire, suivi d'un `tool_result` par appel. Ces requêtes sont rejetées avec une erreur 400. Sans commentaire, tout passe, même avec deux outils demandés à la fois. Claude doit lire le commentaire dès ce tour. Que corriger ?",
       "options": [
         {"t": "Le nombre de résultats : chaque `tool_use` doit recevoir le sien", "ok": false, "why": "Il y en a déjà un par appel, et les tours à deux outils passent. Ce serait la cause si l'erreur suivait le nombre d'appels."},
         {"t": "L'ordre des blocs : les résultats d'abord, le commentaire ensuite", "ok": true, "why": "Dans ce message, les `tool_result` doivent précéder tout texte. Le commentaire placé en tête suffit à faire rejeter la requête."},
-        {"t": "Le rôle du commentaire : il doit partir dans un message `system`", "ok": false, "why": "Le texte d'un utilisateur reste dans un message `user`. Ce rôle convient à une consigne de l'opérateur."},
+        {"t": "Le moment de l'envoi : le commentaire doit attendre la fin de la tâche", "ok": false, "why": "Il peut partir dès ce tour, après les résultats. Bon choix si un outil serveur attendait encore son résultat : le message ne doit alors contenir que des `tool_result`."},
         {"t": "Les identifiants : chaque résultat doit reprendre celui de son appel", "ok": false, "why": "Un mauvais `tool_use_id` ferait échouer aussi les tours sans commentaire."}
       ],
       "takeaway": "Un seul message `user`, tous les `tool_result` en tête, le texte après."
@@ -61,7 +61,7 @@
       "options": [
         {"t": "Les appels parallèles : les 80 demandes partent dans une seule réponse", "ok": false, "why": "Le délai baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte. Bon choix si l'attente était le problème."},
         {"t": "Le context editing : l'API efface les résultats déjà lus", "ok": false, "why": "Chaque résultat entre d'abord dans le contexte, puis en sort. Bon choix quand Claude doit lire lui-même chaque résultat."},
-        {"t": "Le tool search : seules les définitions utiles sont chargées", "ok": false, "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs centaines d'outils."},
+        {"t": "Le tool search : seules les définitions utiles sont chargées", "ok": false, "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs dizaines d'outils."},
         {"t": "Le programmatic tool calling : un script lit les résultats et rend la liste", "ok": true, "why": "La règle est une simple comparaison. Les résultats bruts vont au script, et Claude ne lit que la synthèse."}
       ],
       "takeaway": "Beaucoup d'appels et des résultats jetables : le script lit, Claude reçoit la synthèse."
@@ -92,7 +92,7 @@
         {"t": "Écrire dans chaque description ce que l'outil contient et quand l'appeler", "ok": false, "why": "Plus rien ne sépare les deux outils, donc aucune description ne peut les départager. Bon choix s'ils lisaient des sources différentes."},
         {"t": "Garder une seule recherche, et retirer l'autre de la liste d'outils", "ok": true, "why": "Deux outils pour les mêmes pages coûtent une définition et un tour de trop. En revue d'outils, on retire d'abord."},
         {"t": "Exécuter les deux recherches en parallèle, et dédoublonner en code", "ok": false, "why": "Le temps baisserait, mais chaque question paierait deux recherches identiques. Bon choix si les deux sources se complétaient."},
-        {"t": "Charger les deux définitions à la demande, avec tool search", "ok": false, "why": "Deux définitions pèsent peu, et le doublon resterait. Bon choix avec des centaines d'outils."}
+        {"t": "Charger les deux définitions à la demande, avec tool search", "ok": false, "why": "Deux définitions pèsent peu, et le doublon resterait. Bon choix avec des dizaines d'outils."}
       ],
       "takeaway": "Deux outils voisins : écris ce qui les sépare. Si rien ne les sépare, garde-en un seul."
     },
@@ -100,7 +100,7 @@
       "id": "tools-09", "obj": ["A3.1", "D1.4"], "type": "multi", "level": 3, "stem": "Un agent d'exploitation remplit sa fenêtre avant la fin de ses sessions de 60 tours. Au tour 50, le contexte contient 12 000 tokens de définitions d'outils et 140 000 tokens d'anciens résultats, surtout des YAML complets dont Claude utilise quelques lignes. Quelles actions s'attaquent au poste dominant ? Choisis deux réponses.",
       "options": [
         {"t": "Ajouter aux outils un choix des champs et une limite de lignes", "ok": true, "why": "Chaque résultat maigrit avant d'entrer dans le contexte, où il serait relu à tous les tours suivants."},
-        {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Les définitions pèsent moins d'un dixième du total. Bon choix pour un catalogue de plusieurs centaines d'outils."},
+        {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Les définitions pèsent moins d'un dixième du total. Bon choix pour un catalogue de plusieurs dizaines d'outils."},
         {"t": "Grouper les lectures d'un même tour en appels parallèles", "ok": false, "why": "Le délai baisse, mais les mêmes résultats entrent dans le contexte. Bon choix si les sessions étaient trop lentes."},
         {"t": "Effacer les anciens résultats avec le context editing", "ok": true, "why": "Les vieux YAML ne servent plus au raisonnement. Les retirer libère la fenêtre."},
         {"t": "Mettre les définitions d'outils en cache pour une heure", "ok": false, "why": "Le cache baisse un prix. Il ne libère aucune place dans la fenêtre."}

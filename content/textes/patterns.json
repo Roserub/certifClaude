@@ -67,7 +67,9 @@
   "patterns-08": "choisir-le-harness-le-framework-et-les-standards",
   "patterns-09": "changer-de-patron-avec-des-donnees",
   "patterns-10": "ou-se-placent-les-skills",
-  "patterns-11": "les-cinq-workflows-un-par-un"
+  "patterns-11": "les-cinq-workflows-un-par-un",
+  "patterns-12": "ce-que-chaque-choix-delegue",
+  "patterns-13": "changer-de-patron-avec-des-donnees"
  },
  "moqueries": [
   "Un taxi pour traverser la rue. Belle réponse.",

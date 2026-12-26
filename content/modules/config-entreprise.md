@@ -2,7 +2,7 @@
 id: config-entreprise
 title: Déployer Claude Code dans une organisation
 summary: Imposer une politique que personne ne contourne par accident, choisir où passe le trafic vers le modèle, mesurer l'usage, cadrer la CI et l'Agent SDK, et gouverner ce que les équipes partagent.
-minutes: 45
+minutes: 50
 objectives: [A7.2, D8.4]
 sources:
   - title: Set up Claude Code for your organization (Claude Code Docs)
@@ -74,7 +74,7 @@ dev -> eff "complète les listes"
 ```
 
 ::: trap Une clé anodine qui désactive tout le reste
-Le MDM livre quarante règles depuis un an. Un collègue ajoute une seule clé dans la console : la version minimale de Claude Code. Dès la synchronisation suivante, la console devient le premier canal non vide, et les quarante règles du MDM cessent de s'appliquer. Seul `/status` le montre.
+Le MDM livre quarante règles de permission depuis un an. Un collègue ajoute une seule clé dans la console : la version minimale de Claude Code. Dès la synchronisation suivante, la console devient le premier canal non vide, et les quarante règles du MDM cessent de s'appliquer. Claude Code n'affiche aucun avertissement : il faut lancer `/status` pour le voir.
 :::
 
 Il y a deux remèdes : choisir un canal unique, ou fusionner les canaux en mettant `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. Les listes s'additionnent alors, et le verrou le plus strict gagne. Une exception est à connaître : les allowlists qui restreignent, comme `allowedMcpServers` (les serveurs MCP permis), ne s'additionnent pas. Chacune vient entière du canal le plus haut qui la définit.
@@ -87,7 +87,7 @@ Pour diagnostiquer, lance deux commandes sur la machine concernée. `/status` no
 
 La politique de la console est un contrôle **côté client**, pas une frontière de sécurité (*security boundary*). C'est Claude Code qui la télécharge, s'il parle à `api.anthropic.com` avec un identifiant de ton organisation. Elle manque donc dans quatre cas fréquents :
 
-- la session passe par Bedrock, Vertex AI (renommé Gemini platform), Foundry ou une `ANTHROPIC_BASE_URL` personnalisée ;
+- la session passe par Bedrock, Vertex AI (renommé Agent Platform, puis Gemini platform), Foundry, Claude Platform on AWS ou une `ANTHROPIC_BASE_URL` personnalisée ;
 - la session utilise une clé API de la Claude Console : cette clé appartient à une autre organisation que ton offre Team ou Enterprise ;
 - l'identifiant vient d'un script `apiKeyHelper` ou d'une fédération d'identité, qui ne déclenchent pas le téléchargement ;
 - le téléchargement échoue, et la machine n'a pas de copie en cache de moins de 24 heures.
@@ -115,7 +115,7 @@ Choisis le MDM pour les postes gérés, la console pour les sessions cloud et le
 
 ## Ce que le développeur peut encore changer
 
-Quand un réglage contient une **valeur simple**, la valeur gérée l'emporte. Quand il contient une **liste**, les entrées de la politique, du projet et de l'utilisateur s'additionnent, sauf pour quelques listes de modèles comme `availableModels`. L'erreur est fréquente : tu livres `permissions.allow` avec dix commandes sûres, un développeur en ajoute une onzième dans ses réglages, et elle passe.
+Quand un réglage contient une **valeur simple**, la valeur gérée l'emporte. Quelques clés de sécurité font exception, dans un seul sens : une valeur plus stricte du développeur compte encore, comme un `maxEffortLevel` plus bas. Quand un réglage contient une **liste**, les entrées de la politique, du projet et de l'utilisateur s'additionnent, sauf pour quelques listes de modèles comme `availableModels`. L'erreur est fréquente : tu livres `permissions.allow` avec dix commandes sûres, un développeur en ajoute une onzième dans ses réglages, et elle passe.
 
 | Tu veux | Liste à livrer | Verrou à ajouter |
 |---|---|---|
@@ -124,9 +124,9 @@ Quand un réglage contient une **valeur simple**, la valeur gérée l'emporte. Q
 | Seuls nos serveurs MCP approuvés se connectent | `allowedMcpServers` | `allowManagedMcpServersOnly` |
 | Seuls nos domaines sont joignables depuis Bash | `sandbox.network.allowedDomains` | `sandbox.network.allowManagedDomainsOnly` |
 
-`allowManagedPermissionRulesOnly` a deux effets de bord. Il écarte toutes les règles écrites par le développeur, y compris ses `deny` utiles : recopie celles-ci dans la politique. Il ignore aussi l'option `--allowedTools`. Un job de CI qui comptait sur elle perd son allowlist : place-la dans le fichier géré du runner.
+`allowManagedPermissionRulesOnly` a deux effets de bord. Il écarte les règles écrites dans les fichiers du développeur et du dépôt, y compris leurs `deny` utiles : recopie celles-ci dans la politique. Il ignore aussi l'option `--allowedTools` (mais pas `--disallowedTools`, qui ne peut que restreindre). Un job de CI qui comptait sur elle perd son allowlist : place-la dans le fichier géré du runner.
 
-Une brèche reste ouverte quand la sandbox est active. Les règles d'autorisation `WebFetch(domain:...)` et `Edit` du développeur élargissent encore ce que les commandes peuvent joindre et écrire. `allowManagedDomainsOnly` ferme la partie réseau.
+Une brèche reste ouverte quand la sandbox est active. Les règles d'autorisation `WebFetch(domain:...)` et `Edit` du développeur élargissent encore ce que les commandes peuvent joindre et écrire. `allowManagedDomainsOnly` ferme la partie réseau. Rien ne ferme la partie écriture pour les règles `Edit` de ses réglages personnels.
 
 Certains réglages gérés ne sont que des **valeurs de départ**. `model` se change avec `/model`, et `permissions.defaultMode` se change en cours de session. Pour limiter vraiment le choix, ajoute `availableModels` et `enforceAvailableModels` pour les modèles, `maxEffortLevel` pour l'effort, et les deux clés de la section suivante pour les modes.
 
@@ -139,7 +139,7 @@ Certains réglages gérés ne sont que des **valeurs de départ**. `model` se ch
 | CI | `dontAsk` et une allowlist courte | `bypassPermissions` | Personne ne répond : tout ce qui n'est pas prévu doit être refusé |
 | Conteneur jetable, sans secret | `bypassPermissions` toléré | Aucun | Le conteneur limite les dégâts |
 
-`permissions.disableBypassPermissionsMode: "disable"` retire `bypassPermissions` et neutralise l'option `--dangerously-skip-permissions`. `permissions.disableAutoMode: "disable"` retire `auto`. `defaultMode` choisit seulement le mode de départ : il n'interdit pas d'en changer. S'il est absent, un terminal récent démarre en `auto`, et `claude -p` en `default`.
+`permissions.disableBypassPermissionsMode: "disable"` retire `bypassPermissions` et neutralise l'option `--dangerously-skip-permissions`. `permissions.disableAutoMode: "disable"` retire `auto`. `defaultMode` choisit seulement le mode de départ : il n'interdit pas d'en changer. S'il est absent, un terminal récent démarre en `auto` quand ce mode est disponible, et `claude -p` en `default`.
 
 ::: note Ce qui se passe quand on demande un mode interdit
 La session **démarre quand même**, dans un autre mode. Si `bypassPermissions` est interdit, elle prend le mode de `permissions.defaultMode`. S'il n'est pas défini, elle prend le mode de départ intégré, qui est `default` avec `claude -p`. Si c'est `auto` qui est interdit, elle démarre en `default`. Aucune erreur n'arrête le job (vérifié sur Claude Code 2.1.358). En CI, le résultat est trompeur : en `default`, personne n'approuve, les appels sont refusés, et le job peut finir au vert sans avoir rien fait. Pour contrôler l'interdiction, lis le champ `permissionMode` du message `system/init` dans la sortie `stream-json`. Pour que le job travaille, donne-lui `dontAsk` et ses règles `allow`.
@@ -149,7 +149,7 @@ La session **démarre quand même**, dans un autre mode. Si `bypassPermissions` 
 
 Un hook géré sert surtout à **bloquer** une action avant qu'elle ait lieu (`PreToolUse`, code de sortie 2) ou à la **tracer** après coup (`PostToolUse`). Un utilisateur ne peut pas le désactiver avec son propre `disableAllHooks`.
 
-`allowManagedHooksOnly` va plus loin : les hooks des utilisateurs et des dépôts ne tournent plus. Un dépôt cloné ne peut donc plus lancer son propre script sur le poste. Mais les automatisations locales, comme le formatage après édition, cessent aussi. Pour les garder, place-les dans un plugin imposé par l'organisation : ses hooks continuent de tourner, comme expliqué dans [emballer et distribuer](#/m/plugins-distribution). Méfie-toi enfin de `claude --bare`, qui ne lance pas les hooks : un job dont l'audit repose sur eux ne doit pas utiliser cette option.
+`allowManagedHooksOnly` va plus loin : les hooks des utilisateurs et des dépôts ne tournent plus. Un dépôt cloné ne peut donc plus lancer son propre script sur le poste par ce moyen. Restent les hooks gérés et ceux qu'une application enregistre par l'Agent SDK. Mais les automatisations locales, comme le formatage après édition, cessent aussi. Pour les garder, place-les dans un plugin imposé par l'organisation : ses hooks continuent de tourner, comme expliqué dans [emballer et distribuer](#/m/plugins-distribution). Méfie-toi enfin de `claude --bare`, qui ne lance pas les hooks : un job dont l'audit repose sur eux ne doit pas utiliser cette option.
 
 ## Empiler les contrôles
 
@@ -243,7 +243,7 @@ Chaque liste de cet exemple a son verrou, sinon un développeur pourrait la comp
 
 ## Router vers le modèle
 
-Claude Code peut appeler l'API d'Anthropic, Amazon Bedrock, Google Cloud (Vertex AI) ou Microsoft Foundry. Regarde d'abord où tes contrats, ta conformité et ta facturation sont déjà en place. `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` et `CLAUDE_CODE_USE_FOUNDRY` sélectionnent le fournisseur.
+Claude Code peut appeler l'API d'Anthropic, Amazon Bedrock, Google Cloud (Vertex AI), Microsoft Foundry ou Claude Platform on AWS. Regarde d'abord où tes contrats, ta conformité et ta facturation sont déjà en place. Des variables comme `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` ou `CLAUDE_CODE_USE_FOUNDRY` sélectionnent le fournisseur.
 
 Une **LLM gateway** est un service que tu opères entre les postes et le fournisseur. Chaque poste s'identifie auprès d'elle et ne détient jamais la clé du fournisseur.
 
@@ -291,7 +291,7 @@ Dernier point : ces réglages ne s'appliquent qu'à Claude Code. Un script qui a
 | Tu passes par | Dépense | Plafond | Détail par personne |
 |---|---|---|---|
 | Team ou Enterprise | Rapport de dépense | Limites dans les réglages d'organisation | Export CSV, API d'analytics sur Enterprise |
-| Claude Console | Page de coût | Limites d'organisation et de workspace | Claude Code Analytics API |
+| Claude Console | Page de coût | Limites d'organisation et de workspace | Tableau de bord Claude Code de la Console, Claude Code Analytics API |
 | Bedrock, Vertex AI, Foundry | Facturation du cloud | Budgets du cloud | **OpenTelemetry** ou gateway |
 
 Les tableaux de bord d'Anthropic ne couvrent pas l'usage qui passe par un cloud tiers. **OpenTelemetry**, le standard ouvert des métriques, des logs et des traces, fonctionne avec tous les fournisseurs et alimente tes propres outils.
@@ -308,13 +308,25 @@ Les tableaux de bord d'Anthropic ne couvrent pas l'usage qui passe par un cloud 
 }
 ```
 
-Tu reçois des métriques comme `claude_code.token.usage`, `claude_code.cost.usage` ou `claude_code.commit.count`, et des événements comme `claude_code.tool_result`. Prends trois précautions :
+Tu reçois des métriques comme `claude_code.token.usage`, `claude_code.cost.usage` ou `claude_code.commit.count`, et des événements comme `claude_code.tool_result`.
+
+**Ventiler par équipe.** Ces données ne connaissent pas ton organigramme. Ajoute-le toi-même avec `OTEL_RESOURCE_ATTRIBUTES`, dans le bloc `env` des managed settings de **chaque groupe** : une configuration par groupe dans la console Enterprise, ou un profil MDM différent. Fixée là, l'étiquette passe devant celle que le développeur mettrait dans ses réglages.
+
+```json
+{ "env": { "OTEL_RESOURCE_ATTRIBUTES": "department=paiements,team.id=checkout" } }
+```
+
+Chaque clé devient un label sur chaque série de métriques. Quarante équipes, c'est sans danger ; un numéro de ticket ferait exploser le stockage. Une valeur ne contient ni espace ni virgule.
+
+**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un appel d'outil a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lu par équipe, il corrige ta politique. Si l'équipe checkout approuve à la main 300 fois par semaine le même `npm test`, il manque une règle `allow`. Si les refus de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne nomme pas la règle qui a refusé, et la plupart des lectures ou écritures bloquées par une règle `deny` n'en envoient pas.
+
+Prends trois précautions :
 
 - **Le coût est une estimation**, calculée au tarif public. Le réglage `modelPricing` y applique tes tarifs négociés. La facture reste la référence.
-- **Le contenu est masqué par défaut.** `OTEL_LOG_USER_PROMPTS` ajoute le texte des prompts et, si tu ne règles rien d'autre, celui des réponses. `OTEL_LOG_ASSISTANT_RESPONSES` à `0` garde les réponses masquées. `OTEL_LOG_TOOL_DETAILS` ajoute les commandes et les paramètres des outils. N'active que ce que tu as le droit de conserver, et relis [la conformité](#/m/conformite).
+- **Le contenu est masqué par défaut.** `OTEL_LOG_USER_PROMPTS` ajoute le texte des prompts et, si tu ne règles rien d'autre, celui des réponses. `OTEL_LOG_ASSISTANT_RESPONSES` à `0` garde les réponses masquées. `OTEL_LOG_TOOL_DETAILS` ajoute les commandes et les paramètres des outils. Laisse tout cela éteint par défaut. Pour l'activer, il te faut une base légale (*legal basis*, la raison que la loi admet pour traiter ces données), un accès limité à quelques personnes nommées et une conservation courte, quelques jours par exemple. Le détail est dans [la conformité](#/m/conformite).
 - **Un dépôt ne peut pas détourner la télémétrie** : il ne peut ni l'activer, ni choisir sa destination. Il peut encore couper un signal avec la valeur `none`, sauf si les managed settings fixent cette variable. C'est donc bien au centre de la configurer.
 
-Mesure l'adoption et le résultat, pas seulement le volume. Une forte consommation de tokens peut venir d'une équipe productive, ou de sessions dont personne ne vide jamais le contexte.
+Ne juge pas une équipe sur son seul volume. Une forte consommation de tokens peut venir d'une équipe productive, ou de sessions dont personne ne vide jamais le contexte.
 
 ## Headless et CI
 
@@ -333,12 +345,12 @@ claude -p "Relis le diff de cette branche. Rends les défauts bloquants." \
 | Risque en CI | Garde-fou |
 |---|---|
 | L'agent tente une action que personne n'a prévue | `dontAsk` et une allowlist courte |
-| Le dépôt apporte ses hooks et ses serveurs MCP | `--setting-sources user`, ou `--bare` |
-| L'agent tourne en boucle et la dépense monte | `--max-budget-usd` et le délai maximal du job |
+| Le dépôt apporte ses hooks et ses serveurs MCP | `--setting-sources user`, ou `--bare`, qui lit encore les règles et le bloc `env` du dépôt |
+| L'agent tourne en boucle et la dépense monte | `--max-budget-usd`, un plafond calculé sur une estimation, et le délai maximal du job |
 | Une pull request externe fait sortir un secret | Un premier job analyse sans secret, avec un token en lecture. Un second publie |
 | Quelqu'un ajoute `--dangerously-skip-permissions` au workflow | `managed-settings.json` dans l'image du runner |
 
-Un auteur de workflow peut défaire les quatre premiers garde-fous. Le cinquième est dans l'image, hors de sa portée. Le découpage en deux jobs est détaillé dans [sans surveillance](#/m/sans-surveillance).
+Un auteur de workflow peut défaire les quatre premiers garde-fous. Le cinquième est dans l'image, hors de sa portée tant qu'il ne choisit pas l'image. Le découpage en deux jobs est détaillé dans [sans surveillance](#/m/sans-surveillance).
 
 ### La même politique dans l'Agent SDK
 
@@ -373,7 +385,7 @@ Retiens quatre points pour l'examen :
 
 - `settingSources: []` écarte les réglages utilisateur, projet et local. Il **n'écarte pas** les managed settings : la politique de la machine s'applique aussi à ton service. Claude Code lit aussi toujours `~/.claude.json` et l'auto memory, les notes qu'il prend d'une session à l'autre. Ce n'est donc **pas une isolation entre clients** : donne à chaque client son propre système de fichiers, et ajoute `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
 - Si tu omets cette option, tout est chargé, hooks du dépôt compris. Si tu as besoin du `CLAUDE.md`, ajoute `"project"` en connaissance de cause.
-- `allowedTools` approuve d'avance, `tools` limite ce qui existe. Le premier sans le second laisse Bash visible.
+- `allowedTools` approuve d'avance, `tools` limite les outils intégrés qui existent. Le premier sans le second laisse Bash visible. Aucun des deux ne retire un outil MCP : pour cela, il y a `disallowedTools` avec `mcp__*`.
 - `bypassPermissions` va de pair avec `allowDangerouslySkipPermissions: true`. Si tu vois l'un ou l'autre en revue de code, demande où est l'isolation.
 
 ## Gouverner ce qui est partagé
@@ -394,7 +406,22 @@ Le cycle est le même pour les trois :
 4. **Revue périodique.** On lit l'usage dans la télémétrie et on relance les evals à chaque changement de modèle. Un objet sans propriétaire ou sans usage est retiré.
 5. **Dépréciation.** On annonce une date et un remplaçant, puis on bloque techniquement. Sans blocage, l'ancien objet reste utilisé.
 
-Retirer un plugin de la marketplace ne suffit pas : la copie déjà installée continue de tourner. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json` pour que Claude Code la désinstalle des postes.
+Retirer un plugin de la marketplace ne suffit pas : la copie déjà installée continue de tourner. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json` pour que Claude Code la désinstalle des postes, une fois leur copie de la marketplace à jour.
+
+**L'exception.** Une équipe a parfois une bonne raison de ne pas suivre la règle. Refuser toujours la pousse vers un outil non déclaré. Accepter à l'oral vide la règle de son sens. Écris donc une exception (*waiver*), avec six champs :
+
+| Champ | Exemple |
+|---|---|
+| Demandeur | L'équipe mobile |
+| Raison | Le serveur MCP de tests sur appareils n'a pas fini sa revue |
+| Propriétaire | Une personne nommée, qui répond du risque |
+| Date de fin | Dans 30 jours. Ce jour-là, l'entrée quitte l'allowlist sans nouvelle décision |
+| Contrôle compensatoire (*compensating control*), qui réduit le risque pendant l'écart | Lecture seule, et un projet de test seulement |
+| Revue | Au bout de 15 jours, avec les appels réels sous les yeux |
+
+Une exception sans date de fin est une nouvelle règle que personne n'a relue. Si dix équipes demandent la même, c'est la règle qu'il faut changer.
+
+**Mesurer le résultat, pas seulement l'adoption.** L'adoption dit que l'outil sert, pas qu'il aide. Suis à côté les défauts échappés (*escaped defects*, trouvés après la mise en production), le délai de livraison (*lead time*) et le taux de rollback, et compare le groupe pilote à une équipe semblable. Prends un pilote où 85 % des développeurs utilisent une Skill de revue : le délai passe de 5 à 4 jours, mais les défauts échappés passent de 2 à 5 pour cent changements. On ne généralise pas. On corrige la Skill, puis on mesure de nouveau.
 
 ```matrix
 title: Imposer, borner, proposer ou laisser libre
@@ -406,7 +433,7 @@ bl "Proposer un défaut" "Modèle de départ, format des commits" ok
 br "Laisser libre" "Skills métier, sous-agents, style de travail" plain
 ```
 
-La case « Borner » est la plus utile. Si tu imposes tout, les gens passent à des outils que tu ne vois plus.
+La case « Borner » est souvent la plus utile. Si tu imposes tout, les gens passent à des outils que tu ne vois plus.
 
 La politique se déploie comme du code : versionnée dans git, relue, puis essayée sur un groupe pilote. Sur une offre Enterprise, la console accepte une configuration par groupe. Attention, ces configurations **ne fusionnent pas** : un membre en reçoit une seule, la mieux classée. Une interdiction commune doit donc figurer dans chacune, et dans la configuration générale qui sert aux autres.
 
@@ -451,9 +478,13 @@ La politique se déploie comme du code : versionnée dans git, relue, puis essay
 | Serveur MCP bloqué | `deniedMcpServers` l'emporte toujours. Vise l'URL ou la commande |
 | Route obligatoire | `allowedProviders` et l'adresse de la gateway dans `env`, ensemble, par MDM ou par fichier |
 | Cloud tiers | Épingle les modèles et mesure l'usage avec OpenTelemetry |
-| Contenu des prompts et des réponses | Il est absent de la télémétrie par défaut |
+| Usage par équipe | `OTEL_RESOURCE_ATTRIBUTES` (`department`, `team.id`), fixé dans les managed settings de chaque groupe |
+| Décisions de permission | Événement `claude_code.tool_decision` : `decision` et `source`, sans le nom de la règle |
+| Contenu des prompts et des réponses | Il est absent de la télémétrie par défaut. L'activer demande une base légale, un accès limité et une conservation courte |
 | CI | `dontAsk`, allowlist courte, réglages du dépôt ignorés, budget, politique dans l'image |
 | SDK | `settingSources: []` écarte les réglages utilisateur, projet et local. Les managed settings, `~/.claude.json` et l'auto memory restent lus : ce n'est pas une isolation entre clients |
 | Sous-agent | Sans `tools`, il hérite de tous les outils ouverts aux sous-agents, MCP compris. Quelques-uns, comme `AskUserQuestion`, sont toujours retirés |
 | Objet partagé | Un propriétaire, des evals, une revue, une version, une date de retrait, une désinstallation |
+| Exception | Demandeur, raison, propriétaire, date de fin, contrôle compensatoire, revue |
+| Preuve que ça aide | Défauts échappés, délai de livraison et taux de rollback, à côté de l'adoption |
 | Configurations par groupe | Un membre en reçoit une seule, sans fusion |

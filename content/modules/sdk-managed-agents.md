@@ -46,11 +46,11 @@ Un runtime a trois responsabilités : faire tourner la boucle, exécuter les out
 
 L'appel au modèle part toujours. Avec Managed Agents hébergé, la recherche web, la lecture d'URL et les connexions aux serveurs MCP partent aussi d'Anthropic, même en `self_hosted`.
 
-Le choix dépend aussi des outils fournis et de la façon de faire valider un appel par un humain. Seul Managed Agents fournit une sandbox. Dans les trois autres cas, tu la construis.
+Le choix dépend aussi des outils fournis et de la façon de faire valider un appel par un humain. Managed Agents fournit un conteneur par session, pour le shell et les fichiers. Dans les trois autres cas, c'est à toi d'isoler les commandes que tu exécutes.
 
 | Runtime | Outils fournis | Validation humaine | Quand le choisir |
 |---|---|---|---|
-| Boucle sur la Messages API | Recherche web, lecture d'URL et code, exécutés par Anthropic. Bash, éditeur de texte et mémoire, à exécuter toi-même | Où tu veux dans ta boucle | Tu veux contrôler chaque appel au modèle |
+| Boucle sur la Messages API | Recherche web, lecture d'URL et code, exécutés par Anthropic selon la plateforme. Bash, éditeur de texte et mémoire, à exécuter toi-même | Où tu veux dans ta boucle | Tu veux contrôler chaque appel au modèle |
 | Tool Runner | Les mêmes | Dans la fonction de l'outil | Tu as quelques fonctions métier |
 | Agent SDK | Shell, fichiers, web, sous-agents | Avec `canUseTool`, des hooks ou des règles | L'agent manipule des fichiers et un shell chez toi |
 | Managed Agents | Shell, fichiers, web | Avec l'événement `user.tool_confirmation` | La tâche est longue, et tu ne veux pas gérer d'infrastructure |
@@ -109,7 +109,7 @@ for await (const m of query({
 }
 ```
 
-`query()` renvoie un flux de messages. Un message de type `result` clôt la boucle, mais quelques événements système peuvent le suivre : lis le flux jusqu'au bout. Son `subtype` distingue une réussite d'un arrêt par limite de tours, par budget, par erreur d'exécution, ou par échec répété du schéma de sortie. Vérifie aussi `is_error` : quand l'API est injoignable ou refuse la requête, `subtype` vaut encore `success` et seul `is_error` passe à `true`. Un service qui ignore l'un de ces champs prend une panne pour un résultat. Après un `result` en erreur, la boucle `for await` lève aussi une exception : entoure-la d'un `try`.
+`query()` renvoie un flux de messages. Un message de type `result` clôt la boucle, mais quelques événements système peuvent le suivre : lis le flux jusqu'au bout. Son `subtype` distingue une réussite d'un arrêt par limite de tours, par budget, par erreur d'exécution, ou par échec répété du schéma de sortie. Vérifie aussi `is_error` : quand l'API est injoignable ou refuse la requête, `subtype` vaut encore `success` et seul `is_error` passe à `true`. Un service qui ignore l'un de ces champs prend une panne pour un résultat. Lis enfin `stop_reason` : `max_tokens` signale une réponse coupée, `refusal` un refus du modèle. Après un `result` en erreur, la boucle `for await` lève aussi une exception : entoure-la d'un `try`.
 
 ### Les options qui piègent
 
@@ -199,11 +199,11 @@ Le SDK lance Claude Code en sous-processus, **un par session**. Tout le dimensio
 
 | Question | Conséquence |
 |---|---|
-| Combien de sessions par hôte ? | La mémoire décide. Point de départ de la doc : 1 Gio de RAM et 1 CPU par agent, à mesurer sur tes sessions réelles |
+| Combien de sessions par hôte ? | La mémoire décide. Point de départ de la doc : 1 Gio de RAM, 5 Gio de disque et 1 CPU par agent, à mesurer sur tes sessions réelles |
 | Que devient l'état ? | Il vit sur le disque local et disparaît avec le conteneur : `sessionStore` pour la conversation, un volume pour les fichiers |
 | Qui arrête une session trop longue ? | Personne par défaut : fixe `maxTurns` et ton propre délai |
 | Comment isoler les clients ? | Un conteneur par client, sans secret de production monté |
-| Comment réduire l'attente du premier message ? | `startup()` prépare le processus d'avance |
+| Comment réduire l'attente du premier message ? | En TypeScript, `startup()` prépare le processus d'avance |
 
 En Kubernetes, cela donne un pod ou un Job par session, un volume pour le travail et une NetworkPolicy qui n'ouvre que l'API et les dépendances. L'option `sandbox` isole en plus les commandes Bash, sans remplacer le conteneur. Une fonction serverless limitée à 30 secondes convient mal.
 
@@ -242,7 +242,7 @@ C'est l'erreur à éviter en premier (*anti-pattern*). Les agents inutilisés s'
 ### Suivre une session sans se bloquer
 
 ```seq
-title: Le premier idle attend ta réponse, seul le second termine
+title: Le premier idle attend ta réponse, le second clôt le tour
 actor app "Ton client" code
 actor ma "Managed Agents" claude
 actor h "Astreinte" human
@@ -256,7 +256,21 @@ ma --> app "agent.message"
 ma --> app "status_idle, end_turn"
 ```
 
-`status_idle` ne veut pas dire « fini ». Lis `stop_reason` : `requires_action` signifie que la session t'attend, `end_turn` qu'elle a terminé, `budget_reached` qu'elle est en pause sur son plafond, `retries_exhausted` qu'elle a échoué. Un client qui quitte au premier `idle` abandonne une session bloquée.
+`status_idle` ne veut pas dire « fini ». Un client qui quitte au premier `idle` abandonne une session bloquée. Devant un agent arrêté, pose deux questions : attend-il quelque chose, et peut-on le reprendre ?
+
+| État | Ce que cela veut dire | Que faire |
+|---|---|---|
+| `idle`, `requires_action` | Un appel attend ton accord, ou le résultat d'un outil personnalisé. Il vient parfois d'un sous-agent | Réponds à chaque appel listé dans `stop_reason` |
+| `idle`, `end_turn` | Le tour est fini, ou tu l'as interrompu | Envoie un `user.message` s'il reste du travail |
+| `idle`, `budget_reached` | Le plafond de la session est atteint. L'historique et le conteneur sont gardés | Relève le plafond ou retire-le, et la session repart seule. Un `user.message` serait refusé |
+| `idle`, `retries_exhausted` | Le tour a échoué sur une erreur | Lis `session.error`, corrige la cause, puis envoie un message |
+| `rescheduling` | Une erreur passagère | Rien : la nouvelle tentative est automatique |
+| `terminated` | Une erreur irrécupérable, ou une session archivée | C'est **définitif** : ouvre une nouvelle session |
+| Agent SDK, `error_max_turns` ou `error_max_budget_usd` | L'exécution a atteint ta limite. La conversation est gardée | Rappelle `query()` avec `resume` et une limite plus haute |
+
+Une session qui a fini son travail est donc `idle`, pas `terminated`. Tant qu'un sous-agent travaille, elle reste `running`.
+
+Avant de relever une limite, lis les derniers tours : un agent qui tourne en rond brûlera aussi la nouvelle. Le plafond d'une session Managed Agents se compare au coût total déjà consommé. Une session arrêtée à 20,30 $ sur 20 $ ne repart pas avec 20,25 $, mais repart avec 30 $. Dans l'Agent SDK, `maxBudgetUsd` ne compte que l'appel en cours : additionne toi-même les reprises.
 
 Le flux SSE **ne rejoue rien**. Après une coupure, ouvre un nouveau flux, relis l'historique avec `events.list()`, puis dédoublonne par identifiant d'événement.
 
@@ -276,11 +290,11 @@ Les **vaults** gardent les identifiants hors de la sandbox. Le token d'un serveu
 | **Scheduled deployment** | Un cron qui crée une session à chaque déclenchement | Un déclenchement manqué pendant une pause n'est pas rattrapé |
 | **Session budget** | Un plafond en dollars, fixé à la création de la session ou dans le scheduled deployment | Au plafond, la session se met en pause et peut reprendre |
 
-Une exécution planifiée n'a personne devant elle. Si un outil est en `always_ask`, la session attend sans fin. Tu as trois solutions : un webhook qui déclenche la réponse, `always_allow` si l'outil est sans danger, ou le retrait de l'outil. Voir [agents sans surveillance](#/m/sans-surveillance).
+Une exécution planifiée n'a personne devant elle. Si un outil est en `always_ask`, la session attend sans fin. Trois solutions courantes : un webhook qui déclenche la réponse, `always_allow` si l'outil est sans danger, ou le retrait de l'outil. Voir [agents sans surveillance](#/m/sans-surveillance).
 
 ### Limites et statut
 
-Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, et il manque la recherche web intégrée, les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI (renommé Gemini platform) ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
+Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, les serveurs MCP passent par une gateway AWS, et la mémoire par des outils au lieu d'un dossier. Il y manque la recherche web intégrée, les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI (renommé Gemini platform) ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
 
 **Héberger le serveur soi-même.** Une autre distribution te laisse exécuter le serveur Managed Agents, sa base PostgreSQL et ses workers dans ton infrastructure, avec l'inférence de ton choix : API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. L'API et ses objets restent les mêmes. L'historique vit chez toi, et l'astreinte aussi. Fin 2026, l'accès se demande à Anthropic. Ne confonds pas avec l'environnement `self_hosted`, qui ne déplace que les outils. Le module [surfaces et runtimes](#/m/surfaces-runtimes) compare ces formes sous contrainte.
 
@@ -301,7 +315,8 @@ Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-t�
 - **« L'Agent SDK tourne chez Anthropic »** est faux. Seuls les appels au modèle partent. La boucle et les outils s'exécutent chez toi.
 - **« Avec une sandbox `self_hosted`, tout reste chez nous »** est faux. Les outils shell et fichiers s'exécutent chez toi, mais la boucle, l'historique et les résultats d'outils passent par Anthropic. La recherche web et les connexions MCP en partent.
 - **« Tout nouvel agent doit commencer par Managed Agents »** oublie la plateforme et la conformité. Vérifie d'abord si le service y est disponible.
-- **« Modifier l'agent corrige les sessions en cours »** est faux. Elles gardent leur version.
+- **« Modifier l'agent corrige les sessions en cours »** est faux. Elles gardent leur version. Sur une session `idle`, tu peux seulement changer les outils et les serveurs MCP.
+- **« Limite atteinte, il faut tout relancer »** est faux. Une limite de tours ou de budget se relève et se reprend. Seul `terminated` impose une nouvelle session.
 - **« `canUseTool` audite tous les appels »** est faux. Il ne reçoit que ce qui n'a pas été tranché avant.
 - **« `subtype` vaut `success`, donc c'est bon »** est faux. Lis aussi `is_error`.
 - **« Le session budget est comme un `max_tokens` »** est faux. C'est un plafond en dollars sur toute la session, vérifié avant chaque requête au modèle.
@@ -322,6 +337,7 @@ Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-t�
 | Agent modifié | Il reçoit une nouvelle version, et les sessions en cours gardent la leur |
 | Politiques par défaut | `always_allow` pour les outils intégrés et personnalisés, `always_ask` pour les outils MCP |
 | Statut `idle` | Lis `stop_reason` avant de conclure |
+| Agent arrêté | Attente : réponds. Limite atteinte : relève-la et reprends. `terminated` : nouvelle session |
 | Coupure du flux | Le flux ne rejoue rien : appelle `events.list()`, puis dédoublonne |
 | Secrets | Ils vont dans un vault, jamais dans le prompt ni dans la mémoire |
 | Statut du service hébergé | Il est en bêta, garde l'historique côté serveur, et n'existe ni sur Vertex AI ni sur Foundry |

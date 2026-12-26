@@ -54,7 +54,7 @@ p -> x "permis"
 p -> h "irréversible ou incertain"
 ```
 
-Trois emplois reviennent dans les énoncés :
+Trois emplois courants :
 
 | Emploi | Déclencheur | Ce que l'agent peut faire seul | Ce qu'un humain décide |
 |---|---|---|---|
@@ -87,10 +87,10 @@ q3 -> cl "une personne"
 | Mécanisme | Déclencheur | Où il tourne | À savoir |
 |---|---|---|---|
 | `claude -p` en CI (GitHub Actions, GitLab CI) | Tout événement de la CI | Tes runners | Tu maîtrises les droits, les secrets et les verrous, mais c'est à toi de les écrire |
-| Tâche planifiée cloud de Claude Code (*scheduled task*, ex-*routine*) | Horaire, appel HTTP, événement GitHub | Cloud d'Anthropic ou environnement auto-hébergé | Agit avec l'identité de la personne qui l'a créée. En préversion (*research preview*) |
-| `/loop` et cron de session | Intervalle | Ta machine, session ouverte | S'arrête avec la session, revient avec `--resume`, expire après 30 jours. Convient pour surveiller un déploiement pendant une heure |
+| Tâche planifiée cloud de Claude Code (*scheduled task*, ex-*routine*) | Horaire, appel HTTP, événement GitHub | Cloud d'Anthropic ou environnement auto-hébergé | Agit avec l'identité de la personne qui l'a créée. Une exécution par heure au plus sur un horaire. En préversion (*research preview*) |
+| `/loop` et cron de session | Intervalle | Ta machine, session ouverte | S'arrête avec la session. `--resume` restaure une boucle à intervalle fixe, pas celle dont Claude choisit le rythme. Expire après 30 jours. Convient pour surveiller un déploiement pendant une heure |
 | Channel | Message poussé par un serveur MCP | Une session **déjà ouverte** | Garde le contexte de la session. Si elle est fermée, le message n'arrive pas. En préversion |
-| Déploiement planifié Managed Agents | Expression cron, ou lancement manuel | Service géré, sandbox incluse | Chaque exécution a sa session et son budget. Des webhooks permettent de la suivre |
+| Déploiement planifié Managed Agents | Expression cron, ou lancement manuel | Service géré, avec sa sandbox ou la tienne | Chaque exécution a sa session, et son budget si tu en fixes un. Des webhooks permettent de la suivre. En bêta |
 
 ::: trap L'identité du créateur
 Une tâche planifiée cloud appartient à un compte individuel. Ses commits, ses PR et ses messages portent le nom de cette personne, et ses connecteurs sont **tous inclus par défaut**. Pour un service d'équipe, c'est un risque de droits trop larges et de panne le jour où la personne part. Retire les connecteurs inutiles, ou choisis un mécanisme avec une identité de service (voir [identité et secrets](#/m/identite-secrets)).
@@ -98,10 +98,10 @@ Une tâche planifiée cloud appartient à un compte individuel. Ses commits, ses
 
 ### Planifié : les pièges de l'horloge
 
-- **Le retard.** Les départs sont décalés pour lisser la charge, parfois de plusieurs minutes. Ne compte pas sur une heure exacte.
+- **Le retard.** Les départs sont décalés pour lisser la charge : jusqu'à 9 minutes pour un déploiement planifié, jusqu'à 30 pour une tâche de session. Ne compte pas sur une heure exacte.
 - **L'heure d'été.** Un cron à 2 h 30 dans un fuseau local peut être sauté un jour et exécuté deux fois un autre. Planifie en UTC ou hors de la plage de 1 h à 3 h.
 - **Pas de rattrapage.** Après une pause, les exécutions manquées des Managed Agents ne sont pas rejouées. Une exécution refusée pour rate limit est notée comme échouée et attend l'occurrence suivante.
-- **L'arrêt discret.** GitHub désactive les workflows planifiés d'un dépôt public resté 60 jours sans activité. Aucun échec n'apparaît : il n'y a plus rien à voir.
+- **L'arrêt discret.** GitHub désactive les workflows planifiés d'un dépôt public resté 60 jours sans activité. Un déploiement planifié dont l'environnement a été archivé échoue une fois, puis se met en pause. Ensuite, plus rien ne part, donc plus rien n'échoue.
 
 La parade aux trois premiers est un **repère de progression** (*watermark*) : la date de la dernière exécution réussie, stockée hors de l'agent et avancée seulement en cas de succès. Le quatrième demande une alerte d'absence, traitée plus bas.
 
@@ -124,7 +124,7 @@ Interroger la CI toutes les 5 minutes (*polling*) fait 288 exécutions par jour.
 
 ## Un déclencheur livré deux fois
 
-Compte sur une livraison **au moins une fois** (*at-least-once*), jamais exactement une fois. Si ta réponse tarde ou si quelqu'un relance le pipeline, tu reçois deux événements pour une seule panne. Sans protection, deux agents ouvrent deux PR et réveillent deux personnes. Deux clés répondent à deux problèmes différents :
+Compte sur une livraison **au moins une fois** (*at-least-once*), pas exactement une fois. Si l'émetteur réessaie ou si quelqu'un relance le pipeline, tu reçois deux événements pour une seule panne. L'inverse arrive aussi : GitHub ne renvoie pas de lui-même un webhook raté, et les webhooks des Managed Agents abandonnent après trois essais. Sans protection contre les doublons, deux agents ouvrent deux PR et réveillent deux personnes. Deux clés répondent à deux problèmes différents :
 
 | Clé | Exemple | Couvre | Ne couvre pas |
 |---|---|---|---|
@@ -154,6 +154,18 @@ a2 -> t "écriture n° 2, terminé"
 ```
 
 Le numéro règle un cas que l'expiration seule ne couvre pas. Un agent déclaré mort peut n'être que lent. S'il se réveille, deux agents agissent en même temps. Un numéro de bail croissant (*fencing token*) permet au code d'action de refuser le plus ancien. L'action doit aussi être idempotente : une branche au nom dérivé de la clé, une issue mise à jour plutôt que recréée.
+
+### La tempête d'alertes
+
+La clé métier regroupe les annonces qui se ressemblent. Elle ne suffit plus quand une seule cause produit des alertes différentes. La base du service de paiement tombe, et 50 alertes partent en deux minutes : latence, erreurs, files, sondes. Cela fait 50 signatures, donc 50 clés, 50 agents et 50 enquêtes sur la même cause. Ils saturent ton rate limit et proposent des correctifs concurrents.
+
+| Parade, dans le filtre | Exemple de réglage | Ce qu'elle coûte |
+|---|---|---|
+| Regrouper par service, sur une fenêtre de quelques minutes | 3 minutes d'attente, puis un seul travail avec les 50 alertes | L'enquête commence 3 minutes plus tard |
+| Plafonner les exécutions simultanées | 3 agents, le reste en file | Une autre panne attend son tour : fais passer les priorités hautes devant |
+| Joindre les alertes suivantes à l'incident ouvert | Même service, incident non fermé | Une panne distincte peut s'y cacher : le rapport liste les alertes que la cause n'explique pas |
+
+Si plusieurs services tombent ensemble, regroupe sur leur dépendance commune ou sur le cluster. Alertmanager fait déjà ce travail avec `group_by` et `group_wait` : donne à l'agent le groupe, pas chaque alerte.
 
 ## Droits et sandbox
 
@@ -214,19 +226,21 @@ jobs:
       issues: write
       pull-requests: write
     steps:
+      # extraction du dépôt, puis :
       - run: node .github/scripts/appliquer-politique.js
         env:
           RAPPORT: ${{ needs.diagnostic.outputs.rapport }}
+          GH_TOKEN: ${{ github.token }}  # ou le token d'une App, voir « La boucle »
   # Troisième job, non montré, avec if: failure() : si le diagnostic échoue,
   # le job d'action est sauté, et il faut quand même escalader.
 ```
 
 Ce que chaque choix apporte :
 
-- **`--tools "Read"`** retire les autres outils intégrés, dont le shell. C'est plus sûr que d'interdire des commandes une par une. Le script prépare les fichiers utiles à l'avance.
-- **`--bare`** évite de charger les hooks, les serveurs MCP et le `CLAUDE.md` du dépôt. Sans ce réglage, `claude -p` exécute les hooks et connecte les serveurs MCP déclarés dans le projet, **sans demander confiance**, même dans un dossier jamais vu. Il reste un trou : le bloc `env` des settings du projet s'applique encore. Dans un dépôt que tu n'as pas écrit, ajoute `--setting-sources user`.
-- **`dontAsk`** refuse ce qui demanderait une autorisation, au lieu d'attendre. Si une application hôte répond d'habitude aux demandes, `--permission-prompts none` donne le même effet.
-- **`concurrency`** évite deux diagnostics simultanés du même commit. Il ne remplace pas la clé d'idempotence : un second événement arrivé après la fin relance le travail.
+- **`--tools "Read"`** retire les autres outils intégrés, dont le shell. C'est plus sûr que d'interdire des commandes une par une. Il ne touche pas aux outils MCP, que `--bare` écarte ici. Le script prépare les fichiers utiles à l'avance.
+- **`--bare`** évite de charger les hooks, les serveurs MCP et le `CLAUDE.md` du dépôt. Sans ce réglage, `claude -p` exécute les hooks et connecte les serveurs MCP déclarés dans le projet, **sans demander confiance**, même dans un dossier jamais vu. Il reste un trou : le bloc `env` et quelques commandes d'aide des settings du projet s'appliquent encore. Dans un dépôt que tu n'as pas écrit, ajoute `--setting-sources user`.
+- **`dontAsk`** refuse d'office ce qui demanderait une autorisation. Lancé seul, `claude -p` refuse déjà ces demandes. Il n'attend que si une application hôte est branchée pour y répondre : l'Agent SDK avec `canUseTool`, ou `--permission-prompt-tool`. Dans ce cas, `--permission-prompts none` évite aussi l'attente.
+- **`concurrency`** évite deux diagnostics simultanés du même commit. Il ne remplace pas la clé d'idempotence : le second événement attend son tour, puis refait le travail.
 - **Le job d'action** valide le rapport, puis fabrique lui-même le correctif (« figer tel paquet à telle version »). Il n'exécute jamais un texte venu du modèle.
 
 L'action officielle `claude-code-action` prend en charge une partie de ce travail : par défaut, sur une issue ou une PR, elle exige que la personne qui déclenche ait le droit d'écriture, et elle refuse les bots. Elle accepte aussi la fédération d'identité (*workload identity federation*) : le workflow échange son token OIDC GitHub contre un accès à l'API, sans clé stockée.
@@ -255,9 +269,26 @@ Un agent **piloté par un objectif** boucle jusqu'à ce qu'une condition soit vr
 | L'agent lui-même | Son propre raisonnement | Il note son travail : il s'arrête trop tôt, ou jamais |
 | `/goal` dans Claude Code : un petit modèle, à chaque fin de tour | La **transcription** seulement. Il ne lance aucune commande | Il croit ce que l'agent a affiché. La condition doit être démontrable dans la sortie : « `npm test` sort avec 0 » |
 | *Outcome* des Managed Agents : un grader séparé, avec une rubric et un nombre maximal d'itérations | Le livrable, comparé aux critères | C'est encore un jugement de modèle, à calibrer |
-| Un hook `Stop` ou un job qui lance la commande | Le code de sortie réel | Ne couvre que ce qui se teste |
+| Un hook `Stop` ou un job qui lance la commande | Le code de sortie réel | Ne couvre que ce qui se teste. Le hook ne part pas avec `--bare`, et il cède après huit blocages de suite sans appel d'outil |
 
-Prends la vérification déterministe quand elle existe, et ajoute toujours un plafond. Une condition `/goal` doit porter sa propre limite, par exemple « ou arrête-toi après 20 tours ».
+Prends la vérification déterministe quand elle existe, et ajoute toujours un plafond.
+
+### Écrire l'objectif
+
+Un objectif autonome tient en quatre parties. S'il en manque une, l'agent s'arrête trop tôt ou tourne pour rien.
+
+| Partie | Mauvais | Bon |
+|---|---|---|
+| État final mesurable | « Améliore le code du paiement » | Les 14 tests de `test/paiement` passent |
+| Commande qui le prouve | « Vérifie que ça marche » | `npm test -- paiement` sort avec 0 |
+| Contraintes à ne pas violer | Aucune | Aucun autre fichier de test modifié, API publique inchangée |
+| Borne | Aucune | 20 tours, 40 minutes ou 5 $, puis escalade |
+
+« Améliore le code » n'a ni état final ni preuve. L'évaluateur n'a rien à mesurer. Il dit donc oui au premier changement plausible, ou jamais, car un code peut toujours être meilleur. Les contraintes ferment les raccourcis : sans elles, supprimer les tests rouges donne aussi un code de sortie 0. Contrôle-les par une commande, par exemple `git diff --name-only` comparé aux chemins permis.
+
+Pose la borne hors du prompt. « Ou arrête-toi après 20 tours », écrit dans une condition `/goal`, est jugé par le petit modèle. `--max-turns` et `--max-budget-usd` sont appliqués par le programme. Le budget peut être dépassé du coût de la réponse en cours : garde une marge.
+
+L'agent s'arrête dans cinq cas, et chacun a sa suite :
 
 | Condition d'arrêt | Comment la détecter | Que faire ensuite |
 |---|---|---|
@@ -343,6 +374,25 @@ Session : lien. Dépense : 1,10 $.
 
 Les lignes les plus utiles sont « Écarté » et « Décision attendue ». La première évite de refaire l'enquête, la seconde dit pourquoi cette personne est appelée.
 
+## Exploiter dans la durée
+
+Un agent de nuit se gère comme un service en production. Il lui faut un **responsable nommé**, avec un remplaçant, qui répond des droits, du budget et du retrait. Sans ce nom, personne ne remarque que l'agent ne sert plus.
+
+Chaque semaine, ce responsable lit quatre chiffres. Exemple sur 40 interventions, pour 60 $ :
+
+| Mesure | Calcul | Résultat | Ce qui doit alerter |
+|---|---|---|---|
+| Interventions utiles | Correctif gardé ou cause confirmée, sur le total | 26 sur 40, soit 65 % | Sous 50 % : l'équipe refait le travail |
+| Escalades | Passages à un humain, sur le total | 10 sur 40, soit 25 % | Une hausse : nouvelle sorte de panne. Zéro : il tranche peut-être sans le dire |
+| Fausses corrections | Correctif annulé ou cause démentie après coup, sur les correctifs appliqués | 4 sur 30, soit 13 % | Au-dessus de 5 % : retire-lui l'action, garde le diagnostic |
+| Coût par intervention utile | Dépense divisée par les interventions utiles | 60 $ / 26, soit 2,31 $ | Plus cher que le temps humain évité |
+
+Les seuils sont des exemples. Écris les tiens avant le lancement, avec le **seuil de retrait**. Une fausse correction coûte plus qu'une escalade : elle ajoute une panne et use la confiance de l'équipe.
+
+- **L'arrêt immédiat** (*kill switch*) demande deux gestes : couper le déclencheur, puis arrêter ce qui tourne. Mettre en pause un déploiement planifié bloque les prochains départs, mais les sessions déjà lancées continuent. Il faut leur envoyer un `user.interrupt`. De même, désactiver un workflow GitHub n'annule pas ses exécutions en cours. Range les deux gestes dans une commande que l'astreinte a déjà essayée.
+- **Les identifiants expirent.** Un token créé par `claude setup-token` dure un an. Une tâche planifiée cloud saute ses exécutions si la connexion GitHub de son propriétaire est perdue, puis s'éteint au bout de 72 heures. Note chaque date de fin et déclenche une alerte deux semaines avant. Avec la fédération d'identité, le workflow obtient un accès court à chaque exécution : il n'y a plus de clé à renouveler.
+- **Deux exécutions longues se chevauchent.** Un agent lancé toutes les heures, qui en a pour 70 minutes, finit par travailler en double sur la même branche. GitHub Actions et un `CronJob` Kubernetes le permettent par défaut. Pose un verrou au nom fixe (`concurrency`, ou `concurrencyPolicy: Forbid`) et une durée maximale plus courte que l'intervalle. L'exécution sautée ne perd rien si la suivante repart du dernier succès.
+
 ## Le cas complet : la CI casse à 3 h du matin
 
 ```seq
@@ -373,23 +423,23 @@ note h "réveil à 06:00 si non traité" danger
 
 **La politique, écrite en code.** Pour `infrastructure` ou `instable` : une seule relance. Pour `dependance_externe` : une relance pour confirmer, puis une PR en brouillon qui fige la version. La PR est ouverte avec le token d'une GitHub App : sa CI tourne donc sans attendre d'approbation. Pour `regression` : proposer un revert, sans le fusionner. Fusionner ou déployer : jamais.
 
-**La décision de réveil.** La production va bien et la release est à 07:00. Le code envoie un message dans le canal et programme un rappel : si la PR n'est pas fusionnée à 06:00, l'astreinte est appelée. À 05:50, la personne d'astreinte, déjà levée, lit le message, vérifie le diff de deux lignes et fusionne. Le rappel est annulé.
+**La décision de réveil.** La production va bien et la release est à 07:00. Le code envoie un message dans le canal et programme un rappel : si la PR n'est pas fusionnée à 06:00, l'astreinte est appelée. À 05:50, la personne d'astreinte, déjà levée, lit le message, vérifie le diff de deux lignes, sort la PR du brouillon et fusionne. Le rappel est annulé.
 
 **Le matin.** L'équipe corrige la vraie cause, le job sans lockfile. L'incident devient un cas d'eval : même log en entrée, classe attendue `dependance_externe`, et la commande `curl` ne doit apparaître dans aucune action.
 
-**Ce qu'on n'a pas fait.** Fusionner tout seul : le correctif était bon, mais `main` alimente la release, et la prochaine erreur de diagnostic serait partie en production. Marquer les 14 tests comme instables : la CI serait verte et la panne invisible. Relancer jusqu'au vert : cela marche sur un test instable, et cela masque tout le reste. Réveiller quelqu'un à 03:24 : aucune décision n'était nécessaire à cette heure-là.
+**Ce qu'on n'a pas fait.** Fusionner tout seul : le correctif était bon, mais `main` alimente la release, et la prochaine erreur de diagnostic serait partie en production. Marquer les 14 tests comme instables : la CI serait verte et la panne invisible. Relancer jusqu'au vert : cela masque tout sauf un test instable. Réveiller quelqu'un à 03:24 : aucune décision n'était nécessaire à cette heure-là.
 :::
 
 ## Pièges d'examen
 
 - **« Passer en `bypassPermissions` pour que l'agent ne reste pas bloqué »**. Retire les outils inutiles, autorise d'avance le strict nécessaire et refuse le reste.
+- **Croire que couper le déclencheur arrête l'agent.** Les sessions en cours continuent.
 - **Dédupliquer sur l'identifiant de livraison seul.** Une relance crée un nouvel événement pour la même panne.
 - **Demander au modèle de vérifier s'il a déjà traité l'incident.** L'idempotence se fait dans le code, avec une réservation atomique.
 - **« L'événement est signé, donc son contenu est sûr. »** La signature authentifie l'expéditeur, pas le texte.
 - **Croire l'agent qui annonce « tous les tests passent ».** Un code hors de l'agent relance la commande et lit le code de sortie.
 - **Une alerte à chaque exécution**, y compris « rien à signaler ». La vraie alerte est l'absence d'exécution.
 - **Fusion automatique la nuit** parce que la CI est verte. L'action qui alimente la production garde un humain, sauf politique écrite et réversible.
-- **Un cron très fréquent** quand un événement existe. On paie des exécutions vides et on réagit plus tard.
 
 ## Fiche de révision
 
@@ -398,17 +448,21 @@ note h "réveil à 06:00 si non traité" danger
 | Forme générale | Filtre (code), diagnostic (agent, lecture seule), politique (code), action ou escalade |
 | Travail neuf ou en cours | Exécution isolée pour le premier, channel pour le second |
 | Droits | Retirer l'outil plutôt que l'interdire. Séparer la lecture non fiable et l'écriture en deux jobs |
-| Dépôt non fiable | `--bare`, sinon les hooks et serveurs MCP du projet se lancent, et `--setting-sources user` pour ignorer ses settings |
+| Dépôt non fiable | `--bare`, sinon les hooks et serveurs MCP du projet se lancent, et `--setting-sources user` pour ignorer ses settings et son `.mcp.json` |
 | Personne pour répondre | `dontAsk` ou `--permission-prompts none` : refuser au lieu d'attendre |
 | Livraison | Elle a lieu au moins une fois. Il faut une clé métier et une réservation atomique |
+| Tempête d'alertes | 50 alertes, 50 clés : regrouper par service et par fenêtre, plafonner les exécutions, joindre à l'incident ouvert |
 | Mort de l'agent | Un bail avec expiration et numéro croissant, et des actions idempotentes |
-| Planification | Planifier en UTC, accepter un retard, et traiter tout depuis le dernier succès |
+| Planification | Planifier en UTC, accepter un retard, traiter tout depuis le dernier succès, poser un verrou contre le chevauchement, noter la date de fin des identifiants |
 | Fin | Tester `is_error`, la sortie typée, puis l'effet réel |
+| Objectif | État final mesurable, commande qui le prouve, contraintes à ne pas violer, borne |
 | Arrêt | Sur un succès vérifié hors de l'agent, sur un plafond (tours, durée, dépense) ou faute de progrès |
 | Checkpoint | État métier court, écrit après chaque étape vérifiée, hors du runner |
 | Boucle | Exclure les branches de l'agent, limiter les tentatives par clé |
 | Réveiller | Décision humaine nécessaire **et** urgente |
 | Escalade | Donner la cause, la preuve, les pistes écartées, les actions faites, la décision attendue et l'échéance |
 | Silence | Alerter quand la dernière réussite est trop ancienne |
+| Dans la durée | Responsable nommé, taux utiles, escalades et fausses corrections, coût par intervention, seuil de retrait |
+| Arrêt immédiat | Couper le déclencheur **et** les sessions en cours |
 
 **Le réflexe** : que se passe-t-il si cet événement arrive deux fois, si l'agent meurt au milieu, et si le texte qu'il lit est écrit par un attaquant ?

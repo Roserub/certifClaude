@@ -30,7 +30,7 @@
     },
     {
       "q": "Que devient le thinking si l'on change de modèle en gardant l'historique intact ?",
-      "a": "La requête passe. L'API écarte sans erreur les blocs que le nouveau modèle ne sait pas lire."
+      "a": "L'API écarte sans erreur les blocs que le nouveau modèle ne sait pas lire. Vérifie à part le réglage `thinking` : un type que ce modèle refuse donne une erreur 400."
     },
     {
       "q": "Une reprise après déploiement renvoie une erreur 400 sur les blocs de thinking. Cause probable ?",
@@ -47,6 +47,14 @@
     {
       "q": "Un hook répond `defer` sur un appel. Comment ton code voit-il que l'agent attend ?",
       "a": "Par `stop_reason: \"tool_deferred\"` dans le résultat. Le `subtype` vaut quand même `success`, donc il ne suffit pas."
+    },
+    {
+      "q": "Pourquoi un agent déclare-t-il un long projet fini trop tôt, et comment l'éviter ?",
+      "a": "Il voit beaucoup de code, et rien ne lui dit ce qui manque. La session d'initialisation écrit donc une liste en JSON où chaque fonction reste à `false` tant qu'un test ne l'a pas validée."
+    },
+    {
+      "q": "Projet sur plusieurs sessions : que fait chaque session avant de coder, puis avant de s'arrêter ?",
+      "a": "Avant : lire la progression, l'historique Git et la liste, puis tester l'application. À la fin : une seule fonction faite et testée, un commit, la progression à jour."
     }
   ],
   "questions": [
@@ -443,6 +451,38 @@
         }
       ],
       "takeaway": "Session pour la conversation, base pour les faits qui engagent, mémoire pour les habitudes."
+    },
+    {
+      "id": "exd-13",
+      "obj": [
+        "D1.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent construit un outil interne de 40 écrans, en plusieurs sessions qui se suivent la nuit. Chaque session repart du dépôt et d'un résumé de la précédente. Au matin, l'agent annonce que le projet est terminé. Or 12 écrans n'ont jamais été commencés, et deux écrans livrés plus tôt ne s'affichent plus depuis trois sessions. Quelle organisation corrige les deux défauts ?",
+      "options": [
+        {
+          "t": "Un résumé plus riche entre les sessions, avec les écrans faits et les décisions prises",
+          "ok": false,
+          "why": "Il décrit le passé, pas les écrans qui manquent, et personne ne teste les anciens. Ce résumé aide à garder le fil d'un raisonnement."
+        },
+        {
+          "t": "Un modèle à plus grande fenêtre, pour faire tenir les 40 écrans dans une seule session",
+          "ok": false,
+          "why": "Rien ne dirait mieux ce qui manque, et un crash coûterait tout le travail non enregistré. Une grande fenêtre aide à lire beaucoup de code à la fois."
+        },
+        {
+          "t": "Une liste des 40 écrans à cocher après test, et un contrôle de l'existant à chaque départ",
+          "ok": true,
+          "why": "La liste montre les 12 écrans encore à `false`. Le contrôle au départ révèle un écran cassé dès la session suivante, avant de bâtir dessus."
+        },
+        {
+          "t": "Un commit par écran avec un message clair, et un fichier de progression à chaque arrêt",
+          "ok": false,
+          "why": "Ces traces disent ce qui a été fait, pas ce qui reste ni ce qui est cassé. Elles complètent la liste et le contrôle, sans les remplacer."
+        }
+      ],
+      "takeaway": "La liste dit ce qui manque, le test de départ dit ce qui est cassé."
     }
   ]
 }

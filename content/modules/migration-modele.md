@@ -21,7 +21,7 @@ sources:
 
 ## En une minute
 
-- Un modèle passe par quatre états : **Active, Legacy, Deprecated, Retired**. Après le retrait, les requêtes échouent. Anthropic annonce au moins **60 jours** à l'avance pour un modèle public.
+- Quatre états décrivent la vie d'un modèle : **Active, Legacy, Deprecated, Retired**. Après le retrait, les requêtes échouent. Anthropic annonce au moins **60 jours** à l'avance pour un modèle public.
 - Ce préavis vaut sur les plateformes opérées par Anthropic. Amazon Bedrock et Google Cloud (géré par Google) ont **leurs propres dates**.
 - Certains changements renvoient une erreur 400. Les plus dangereux ne déclenchent aucune erreur : l'effort par défaut, le comptage des tokens, la longueur des réponses, l'usage des outils.
 - Quatre décisions sont possibles : **figer** (*pin*), **retoucher** les prompts (*re-tune*), **refaire la baseline** (*re-baseline*) ou **reporter** (*defer*). Les résultats d'eval, les contraintes et la date de retrait tranchent.
@@ -48,9 +48,9 @@ d -> r "60 jours au moins"
 - **Deprecated** : fonctionne encore, avec un remplaçant recommandé et une date de retrait. La fiabilité peut baisser.
 - **Retired** : indisponible. L'API Claude répond **404 `not_found_error`**.
 
-Un identifiant de modèle désigne une **version figée**, y compris les identifiants sans date utilisés depuis la génération 4.6. Les poids du modèle ne changent donc pas dans ton dos. L'infrastructure qui le sert (routeur, classifieurs de sécurité, échantillonnage) peut évoluer, et causer parfois de petits écarts sous le même identifiant.
+Un identifiant de modèle désigne une **version figée**, y compris les identifiants sans date utilisés depuis la génération 4.6. Les poids du modèle ne changent donc pas dans ton dos. Avant la 4.6, l'identifiant porte une date, et un nom court comme `claude-haiku-4-5` n'est qu'un alias vers la version datée la plus récente : en production, écris la date. L'infrastructure qui le sert (routeur, classifieurs de sécurité, échantillonnage) peut évoluer, et causer parfois de petits écarts sous le même identifiant.
 
-Claude Code fait exception : ses **alias** `opus`, `sonnet` ou `haiku` avancent avec les sorties de modèles, et ne pointent pas partout vers la même version. C'est pratique sur un poste, risqué dans un pipeline. En CI, donne l'identifiant complet, ou fixe l'alias avec une variable comme `ANTHROPIC_DEFAULT_OPUS_MODEL`.
+Claude Code a aussi ses **alias** : `opus`, `sonnet` ou `haiku` avancent avec les sorties de modèles, et ne pointent pas partout vers la même version. C'est pratique sur un poste, risqué dans un pipeline. En CI, donne l'identifiant complet, ou fixe l'alias avec une variable comme `ANTHROPIC_DEFAULT_OPUS_MODEL`.
 
 La page des dépréciations liste aussi une date « pas avant le » pour chaque modèle actif. Note-la dans ton calendrier. C'est une date au plus tôt, pas une date de retrait : un modèle peut rester actif plus longtemps.
 
@@ -98,10 +98,10 @@ Ils sont pénibles, mais honnêtes : une erreur 400 au premier appel. Voici ceux
 | Ce que faisait ton code | Sur les modèles récents | Remplacement |
 |---|---|---|
 | `temperature`, `top_p` ou `top_k` | 400 si la valeur n'est pas celle par défaut. Avec la version d'API `2026-10-21`, 400 dans tous les cas et sur tous les modèles | Retire-les et guide Claude par le prompt |
-| Réponse pré-remplie (prefill) | 400 | Structured outputs avec `output_config.format` |
+| Réponse pré-remplie (prefill) | 400 depuis la génération 4.6 | Structured outputs avec `output_config.format` |
 | `budget_tokens` | 400 | Thinking adaptatif, réglé par `effort` |
-| `tool_choice` qui force un outil | 400 sur les derniers Opus et Sonnet | `auto`, avec une consigne dans le prompt et un contrôle que l'appel a eu lieu |
-| Thinking désactivé | 400 sur les derniers Opus et Sonnet | `effort` à `low` |
+| `tool_choice` qui force un outil | 400 sur Opus et Sonnet 5.5 et 5.6, Fable 5.1 et 5.2 | `auto`, avec une consigne dans le prompt et un contrôle que l'appel a eu lieu |
+| Thinking désactivé | 400 sur Opus et Sonnet 5.5 et 5.6, et sur les modèles Fable | `effort` à `low` |
 | Historique réécrit entre deux tours | 400 possible si un bloc de thinking suit la modification | Historique append-only : on ajoute à la fin, sans rien réécrire |
 
 **La rétention des données peut bloquer aussi.** Certains modèles récents, comme Opus 5.6, exigent une rétention de 30 jours. Une organisation en ZDR (zero data retention) qui n'a pas obtenu d'exception reçoit une erreur 400 sur l'API Claude. L'exigence suit le modèle sur les plateformes cloud. Sur l'API Claude, la rétention peut s'activer pour un seul workspace, si ta conformité l'accepte. Vérifie en même temps que la région et les fonctions dont tu as besoin existent pour la cible.
@@ -112,7 +112,7 @@ Ceux-là passent les tests unitaires et se voient en production.
 
 - **L'effort par défaut.** Si ton code omet `effort`, il hérite du défaut de la cible. Il est passé de `high` à `medium` entre deux générations voisines, chez Opus comme chez Sonnet. Et le même nom ne représente pas la même quantité de réflexion d'un modèle à l'autre.
 - **Le thinking toujours actif.** Sur Opus 5.6 et Sonnet 5.6, une requête sans paramètre `thinking` réfléchit quand même, alors que les modèles 4.x ne le faisaient pas. La réponse peut commencer par un bloc `thinking` : un code qui lit `content[0].text` casse. Ces tokens comptent dans `max_tokens` et se paient en sortie.
-- **Le tokenizer.** Depuis Opus 4.7, le même texte compte environ 30 % de tokens en plus que sur les modèles précédents. L'écart dépend du contenu.
+- **Le tokenizer.** Depuis Opus 4.7, le même texte compte environ 30 % de tokens en plus que sur les modèles précédents. L'écart dépend du contenu : pour Opus 5.6, le guide de migration parle de 35 % environ dans le pire cas.
 - **Le comportement.** La longueur, le ton et le nombre d'appels d'outils changent, comme la façon de prendre une consigne à la lettre. Une consigne en majuscules écrite pour réveiller un ancien modèle peut faire sur-réagir le nouveau.
 - **La formulation exacte.** Un code qui cherche « Dossier validé » dans le texte casse dès que le nouveau modèle écrit « Le dossier est validé ». Remplace la recherche de texte par un champ structuré **avant** la migration.
 - **Les nouvelles fins de réponse.** Le `stop_reason` vaut plus souvent `refusal` dans un domaine sensible, ou `schema_enforcement_failed`, toujours avec un code HTTP 200. Un programme qui ne lit que le texte les prend pour une réponse.
@@ -218,7 +218,7 @@ Si le temps manque, il reste deux moyens : commencer avant l'annonce, grâce à 
 
 Le canary classique répartit les **requêtes**. Avec Claude, répartis les **conversations**, et n'envoie à la candidate que les nouvelles. Il y a trois raisons :
 
-- **Le raisonnement se perd au retour.** Dans une même gamme, un nouveau modèle lit en général les blocs de thinking du précédent. L'inverse est faux : aucun autre modèle ne lit ceux d'Opus 5.6. Une conversation qui revient à l'ancien modèle, par hasard, par rollback ou par fallback, continue donc sans ce raisonnement. L'API retire les blocs illisibles, la requête réussit, et aucune erreur ne te prévient.
+- **Le raisonnement se perd au retour.** Dans une même gamme, un nouveau modèle lit en général les blocs de thinking du précédent. L'inverse est faux : aucun autre modèle ne lit ceux d'Opus 5.6. Une conversation qui revient à l'ancien modèle, par hasard, par rollback ou par fallback, continue donc sans ce raisonnement. L'API ignore les blocs illisibles, la requête réussit, et aucune erreur ne te prévient. Laisse ces blocs dans l'historique : le modèle qui les a écrits les relira s'il reprend la conversation.
 - **Le cache est propre à chaque modèle.** Si une conversation change de modèle au tour 40, tout son historique est relu au prix fort.
 - **Le rate limit change de compteur.** Selon les modèles, l'ancien et le nouveau partagent un quota ou en ont chacun un. Vérifie-le avant le palier de 50 %. Chaque modèle a aussi sa limite de montée en charge (ramp limit) : un trafic qui bondit peut recevoir des 429, même sous le quota.
 
@@ -233,7 +233,7 @@ u -> n "tour 40, envoyé au canary"
 note n "aucun cache : tout l'historique est relu au prix fort" danger
 n --> u "réponse et blocs de thinking"
 u -> a "tour 41, retour à l'ancien modèle"
-note a "blocs du tour 40 illisibles : retirés" danger
+note a "blocs du tour 40 illisibles : ignorés" danger
 a --> u "code 200, contexte appauvri"
 ```
 
@@ -273,6 +273,25 @@ br "Reporter et retoucher" "Condition de reprise et date écrites." human
 
 Une fois la date de retrait annoncée, « figer » n'est plus une option. Tu choisis entre plusieurs cibles **actives**, pas entre migrer et rester.
 
+### La réponse est-elle fausse, ou seulement écrite autrement ?
+
+Le score baisse, alors que le lot et le grader (ce qui note) n'ont pas changé. Avant de décider, lis dix à vingt échecs du nouveau modèle, et classe chacun.
+
+| Ce que tu lis | Diagnostic | Ce que tu fais |
+|---|---|---|
+| Le fait, le montant ou la décision est faux | Vraie régression | Retoucher, ou reporter |
+| Le fond est juste, seuls les mots, l'ordre ou la longueur changent | Grader trop rigide : il compare le texte exact | Noter le champ ou le sens, puis refaire la baseline |
+
+Dans le second cas, fais **renoter les sorties des deux modèles** par le grader corrigé. Sinon, tu compares deux notes prises avec deux règles différentes.
+
+::: example Huit points perdus, dont sept de formulation
+Sur 200 cas, le score passe de 92 % à 84 %. L'équipe relit les 32 échecs du nouveau modèle. Dans 14 cas, soit 7 points, la réponse est juste : « 1 200 euros » au lieu de « 1 200 € ». Elle corrige le grader, qui compare maintenant le montant, puis renote tout. Le nouveau modèle obtient 91 %. L'ancien passe à 93 %, car deux de ses bonnes réponses étaient refusées aussi. La vraie baisse est de 2 points, et non de 8.
+:::
+
+::: trap Assouplir un grader qui avait raison
+Parfois, la forme fait partie du contrat : un JSON lu par un programme, une mention légale à reproduire mot pour mot. Une réponse écrite autrement est alors une vraie régression. Garde le grader exact, et corrige le prompt ou impose un schéma de sortie.
+:::
+
 ## Quand le juge change aussi
 
 L'ancien juge est retiré le même mois que l'ancien modèle. Tu passes les deux d'un coup, et le score descend de 88 à 83. Est-ce une régression ?
@@ -302,7 +321,7 @@ La règle générale : migre d'abord le juge, recalibre-le, refais la baseline d
 
 **Ce qu'on élimine.** Attendre, ou figer : dans 40 jours, les requêtes échoueront. Une version suivante n'a ni date ni garantie.
 
-**Ce qu'on constate.** Les JSON illisibles ont tous `stop_reason: "max_tokens"`. Le plafond de 1 000 tokens était calé sur l'ancien comptage. Sans ces cas, l'exactitude remonte à 94 %. Les échecs restants se concentrent sur les constats manuscrits. Le coût vient d'un `effort` jamais fixé et d'une consigne « relis TOUJOURS trois fois », que le nouveau modèle applique à la lettre.
+**Ce qu'on constate.** Les JSON illisibles ont tous `stop_reason: "max_tokens"`. Le plafond de 1 000 tokens était calé sur l'ancien comptage. Sans ces cas, l'exactitude remonte à 93 %. Les échecs restants se concentrent sur les constats manuscrits. Le coût vient d'un `effort` jamais fixé et d'une consigne « relis TOUJOURS trois fois », que le nouveau modèle applique à la lettre.
 
 **Décision.** Relever `max_tokens`, fixer l'effort après avoir comparé plusieurs niveaux, retirer la consigne de relecture, puis rejouer la suite. Refaire la baseline de tokens et de coût. Envoyer les manuscrits en relecture humaine tant que leur gate n'est pas tenu. Shadow au jour 10, canary sur les nouveaux dossiers au jour 15, 100 % au jour 25. Il reste 15 jours pendant lesquels le rollback existe encore.
 
@@ -328,7 +347,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 - **Les fonctions disponibles.** Batch, Files API ou certains outils serveur ne sont pas partout.
 - **La forme des erreurs.** Une sortie qui ne respecte pas le schéma JSON donne un code 200 avec un `stop_reason` dédié sur l'API Claude, et une erreur sur Bedrock.
 - **Le calendrier.** Les dates de retrait ne sont pas les mêmes.
-- **Les conversations en cours.** Les blocs de thinking d'Opus 5.6 ne se lisent que dans le compte qui les a produits, ou un compte lié. Termine chaque conversation là où elle a commencé.
+- **Les conversations en cours.** Les blocs de thinking des modèles les plus récents, comme Opus 5.6, Sonnet 5.5 et 5.6 ou Haiku 5.5, ne se lisent que dans le compte qui les a produits, ou un compte lié. Termine chaque conversation là où elle a commencé.
 
 ## Pièges d'examen
 
@@ -338,6 +357,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 - **« Garder le même niveau d'effort, donc le même comportement »** : les noms ne se correspondent pas d'un modèle à l'autre.
 - **« Canary à 10 % des requêtes »** pour un agent à plusieurs tours : la répartition se fait par conversation.
 - **« Le score a baissé »** quand le juge a changé en même temps : rejuger les sorties archivées.
+- **« Le score a baissé, donc le modèle a régressé »** : lis d'abord les échecs. Un grader qui compare le texte exact refuse aussi de bonnes réponses.
 - **« Le nouveau modèle compte 30 % de tokens en plus, donc il coûte 30 % de plus »** : multiplie par le prix, puis regarde le coût par tâche.
 
 ## Fiche de révision
@@ -348,9 +368,9 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 | Préavis d'Anthropic | 60 jours au moins pour un modèle public |
 | Après retrait | 404 `not_found_error` sur l'API Claude |
 | Bedrock, Google Cloud géré par Google | Chaque plateforme fixe ses propres dates |
-| Identifiant | Version figée, même sans date. Les alias de Claude Code, eux, avancent |
+| Identifiant | Version figée, même sans date depuis la génération 4.6. Les alias avancent : noms courts avant la 4.6, `opus` ou `sonnet` dans Claude Code |
 | Inventaire | Export CSV de l'usage, code, configuration, juge, tableaux de bord |
-| Changements cassants | Erreur 400 pour `temperature`, prefill, `budget_tokens`, outil forcé, rétention de 30 jours refusée |
+| Changements cassants | Erreur 400 pour `temperature`, prefill, `budget_tokens`, thinking désactivé, outil forcé, rétention de 30 jours refusée |
 | Changements silencieux | Effort par défaut, thinking toujours actif, tokenizer, longueur, nouveaux `stop_reason` |
 | Première eval | Garder les prompts inchangés et relancer l'ancien modèle le même jour |
 | Figer | Quand le modèle est Active, sans échéance proche ni gain attendu |
@@ -361,6 +381,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 | Gel des mises en production | Retirer ces semaines du compte à rebours, en partant de la date de retrait |
 | Rollback | Revenir au lot complet, testé avant. Impossible après le retrait |
 | Remplaçant recommandé | Vérifier la génération et les contraintes, puis passer les evals |
+| Score en baisse | Lire dix à vingt échecs. Fond faux : régression. Mots différents : corriger le grader, puis renoter les deux modèles |
 | Juge et modèle | N'en changer qu'un à la fois. Sinon, faire rejuger les anciennes sorties |
 
 **Le réflexe** : devant un score qui baisse après une migration, demande tout ce qui a changé en même temps que le modèle.

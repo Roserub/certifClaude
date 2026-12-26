@@ -180,7 +180,7 @@ p3 --> p1 "incident, nouveau modèle"
 
 ### Combien de cas faut-il pour monter
 
-« Aucune erreur sur 50 dossiers » rassure à tort. Quand tu n'observes aucune erreur sur `n` cas, le vrai taux peut encore atteindre environ `3/n` avec 95 % de confiance. C'est la **règle des 3/n** (*rule of three*).
+« Aucune erreur sur 50 dossiers » rassure à tort. Quand tu n'observes aucune erreur sur `n` cas, le vrai taux peut encore atteindre environ `3/n` avec 95 % de confiance. C'est la **règle des 3/n** (*rule of three*). Elle vaut à partir d'une trentaine de cas, tirés au hasard du flux réel.
 
 | Cas observés sans erreur | Taux d'erreur encore possible |
 |---|---|
@@ -192,11 +192,11 @@ Si une erreur coûte 5 000 €, passer au palier 3 avec 50 dossiers propres revi
 
 ### Ce qui fait redescendre
 
-Quatre événements font redescendre : un taux de corrections au-dessus du seuil, un nouveau type de dossier, un incident, un changement de modèle ou de prompt. Un changement de modèle remet la preuve à zéro sur les cas sensibles, parce que tu avais mesuré l'ancien système.
+Quatre événements au moins font redescendre : un taux de corrections au-dessus du seuil, un nouveau type de dossier, un incident, un changement de modèle ou de prompt. Un changement de modèle remet la preuve à zéro sur les cas sensibles, parce que tu avais mesuré l'ancien système.
 
 ### Où ça se règle dans les outils Claude
 
-L'autonomie se règle **par action**, pas pour l'agent entier. Avec les Managed Agents, chaque outil reçoit une politique (*permission policy*) : `always_allow` exécute sans demander, `always_ask` met la session en pause jusqu'à ta réponse, et `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre. Le mode `auto` n'est pas un contrôle humain : un appel jugé sûr part avant que quiconque l'ait vu. Pour une action qu'une personne doit voir, choisis `always_ask`. Écris ce choix toi-même : sur l'API Claude, les outils intégrés et tes propres outils (*custom tools*) sont par défaut en `always_allow`, et les outils MCP en `always_ask`. Claude Code et l'Agent SDK offrent des modes de permission et des règles par outil, vus dans [les bases de Claude Code](#/m/claude-code-bases). Le placement précis des validations est traité dans [le module HITL](#/m/hitl).
+L'autonomie se règle **par action**, pas pour l'agent entier. Avec les Managed Agents, chaque outil reçoit une politique (*permission policy*) : `always_allow` exécute sans demander, `always_ask` retient l'appel jusqu'à ta réponse, et `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre. Le mode `auto` n'est pas un contrôle humain : un appel jugé sûr part avant que quiconque l'ait vu. Pour une action qu'une personne doit voir, choisis `always_ask`. Écris ce choix toi-même : sur l'API Claude, les outils intégrés et tes propres outils (*custom tools*) sont par défaut en `always_allow`, et les outils MCP en `always_ask`. Le défaut change sur Amazon Bedrock. Claude Code et l'Agent SDK offrent des modes de permission et des règles par outil, vus dans [les bases de Claude Code](#/m/claude-code-bases). Le placement précis des validations est traité dans [le module HITL](#/m/hitl).
 
 ## Choisir la répartition qui rapporte le plus
 
@@ -308,7 +308,7 @@ t -> c "rien d'anormal"
 | Validation utile | Il faut l'information, la compétence, le temps et le pouvoir de dire non |
 | Signes d'un simple tampon | Chaque validation prend quelques secondes, et presque tout est approuvé |
 | Paliers | Shadow mode, prépare, agit sur accord, agit dans des bornes, agit sous alerte |
-| Règle des 3/n | Zéro erreur sur `n` cas : le taux peut atteindre `3/n` |
+| Règle des 3/n | Zéro erreur sur `n` cas, dès 30 cas environ : le taux peut atteindre `3/n` |
 | Relecture trop chère | Rends chaque affirmation vérifiable en un clic, avant de changer de modèle |
 | Preuve | Elle vaut pour un segment, et se refait après un changement de modèle |
 | 4D | Delegation, Description, Discernment, Diligence |

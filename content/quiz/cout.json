@@ -43,6 +43,10 @@
     {
       "q": "Que faire d'une erreur 429 `enforced_spend_limit_reached` ?",
       "a": "Ne réessaie pas : c'est le plafond de dépense mensuel, pas un rate limit. Il faut relever le plafond ou passer en mode réduit."
+    },
+    {
+      "q": "Comment tester qu'une option tient sous un plafond mensuel ?",
+      "a": "Au mois de pointe : volume de pointe × coût par tâche, comparé au plafond. Le volume maximal vaut plafond / coût par tâche. S'il est dépassé : batch pour ce qui peut attendre, autre option, ou plafond renégocié, en refaisant le calcul."
     }
   ],
   "questions": [
@@ -409,6 +413,39 @@
         }
       ],
       "takeaway": "Un signal connu avant l'appel : routeur. Un échec détectable après l'appel : cascade. Ni l'un ni l'autre : le grand modèle."
+    },
+    {
+      "id": "cout-12",
+      "obj": [
+        "D6.1",
+        "A4.6"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant coûte 0,15 $ par demande. Le contrat fixe un plafond de 45 000 $ pour chaque mois. Le service reçoit 240 000 demandes par mois en moyenne, et 380 000 en novembre. 30 % des demandes sont des résumés d'une seule requête, lus le lendemain. Quelle conclusion présenter au client ?",
+      "options": [
+        {
+          "t": "L'option tient : 36 000 $ par mois, soit 20 % sous le plafond",
+          "ok": false,
+          "why": "C'est le mois moyen. Novembre coûte 380 000 × 0,15 = 57 000 $, bien au-dessus du plafond de chaque mois."
+        },
+        {
+          "t": "L'option tient, à condition de passer les résumés en batch",
+          "ok": false,
+          "why": "Novembre coûterait encore 380 000 × (0,7 × 0,15 + 0,3 × 0,075) = 48 450 $. Ce levier suffirait si la moitié du trafic pouvait attendre."
+        },
+        {
+          "t": "L'option tient sur l'année, car les mois creux compensent novembre",
+          "ok": false,
+          "why": "Le plafond vaut pour chaque mois, donc un mois creux ne rachète rien. Bon raisonnement avec un plafond annuel."
+        },
+        {
+          "t": "L'option dépasse en novembre, même avec les résumés en batch",
+          "ok": true,
+          "why": "48 450 $ restent au-dessus de 45 000 $. Il faut descendre sous 0,118 $ par demande en moyenne, ou renégocier le plafond de novembre."
+        }
+      ],
+      "takeaway": "Un plafond mensuel se vérifie au volume de pointe, et chaque levier proposé se recalcule à ce volume."
     }
   ]
 }

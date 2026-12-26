@@ -6,7 +6,11 @@
     },
     {
       "q": "Baisser `max_tokens` libère-t-il du quota de sortie ?",
-      "a": "Non. L'OTPM compte les tokens réellement générés, thinking compris. Un plafond plus bas ne fait que couper des réponses."
+      "a": "Non, pas sur l'API Claude. L'OTPM compte les tokens réellement générés, thinking compris. Un plafond plus bas ne fait que couper des réponses."
+    },
+    {
+      "q": "Que change l'endpoint `bedrock-runtime` d'Amazon Bedrock pour `max_tokens` ?",
+      "a": "Il est déduit du quota au début de la requête, puis la part inutilisée est rendue. Un plafond trop haut réduit donc le nombre de requêtes simultanées."
     },
     {
       "q": "Comment calculer la capacité réelle en requêtes par minute ?",
@@ -55,6 +59,10 @@
     {
       "q": "RPM plein, tokens loin de leur limite, réponse attendue tout de suite : quel levier ?",
       "a": "**Regrouper** des éléments courts dans une requête, avec un identifiant pour chacun et un compte vérifié par code. Le batch convient seulement si personne n'attend."
+    },
+    {
+      "q": "Pourquoi un palier d'usage peut-il ne pas suffire alors que ses limites par minute conviennent ?",
+      "a": "Il a aussi un plafond de dépense mensuel. Une fois atteint, l'API renvoie des 429 sans `retry-after` jusqu'au mois suivant ou jusqu'à un palier plus haut."
     }
   ],
   "questions": [
@@ -458,6 +466,38 @@
         }
       ],
       "takeaway": "Regrouper soulage le RPM. Un identifiant par élément et un compte vérifié gardent le résultat juste."
+    },
+    {
+      "id": "debit-13",
+      "obj": [
+        "D2.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Le 20 du mois, une application reçoit des 429 sur toutes ses requêtes. Ces réponses n'ont pas d'en-tête `retry-after`. Juste avant, RPM, ITPM et OTPM étaient sous 40 %. Le trafic a triplé depuis l'ouverture au public, le 5. Les retries avec un délai croissant échouent depuis deux heures, même à une requête par minute. Que faire ?",
+      "options": [
+        {
+          "t": "Relever la limite de dépense que l'équipe a fixée dans la Console",
+          "ok": false,
+          "why": "Une limite fixée par l'équipe renvoie une erreur 400, pas un 429. Bonne action quand le message parle d'une limite que tu as définie."
+        },
+        {
+          "t": "Demander un palier d'usage dont le plafond de dépense convient",
+          "ok": true,
+          "why": "Un 429 sans `retry-after`, loin des limites par minute, désigne le plafond mensuel du palier. Il tient jusqu'au mois suivant, ou jusqu'à un palier plus haut."
+        },
+        {
+          "t": "Remonter le débit par étapes, avec un pas de plus chaque minute",
+          "ok": false,
+          "why": "La ramp limit laisserait passer une requête par minute. Bonne action quand un job démarre d'un coup sur un modèle peu utilisé."
+        },
+        {
+          "t": "Allonger le délai entre deux retries, jusqu'à dix minutes au plus",
+          "ok": false,
+          "why": "Aucune attente courte ne rouvre l'accès avant le mois suivant. Bonne action pour un compteur par minute ou une surcharge passagère."
+        }
+      ],
+      "takeaway": "Un 429 sans `retry-after`, avec des compteurs bas : regarde le plafond de dépense du mois."
     }
   ]
 }

@@ -65,7 +65,8 @@
   "risques-06": "famille-4-dependances-et-supply-chain",
   "risques-07": "famille-2-les-modes-de-panne-propres-aux-llm",
   "risques-08": "classer-la-methode",
-  "risques-09": "faire-vivre-le-registre"
+  "risques-09": "faire-vivre-le-registre",
+  "risques-10": "classer-la-methode"
  },
  "moqueries": [
   "HTTP 200, ton assuré, contenu faux. Une vraie panne de LLM.",

@@ -46,7 +46,7 @@
     },
     {
       "q": "Cite les six permission modes et ce que chacun laisse passer sans demander.",
-      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, modifications bloquées. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : tout, sauf `deny` et `ask`."
+      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, modifications bloquées. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : presque tout, sauf `deny`, `ask` et quelques gestes extrêmes."
     },
     {
       "q": "Que se passe-t-il quand tu approuves un plan ?",
@@ -144,7 +144,7 @@
         {
           "t": "`auto`, avec une règle `deny` sur les commandes de publication",
           "ok": false,
-          "why": "Le classifieur bloque un script téléchargé puis lancé, ce que fait ce job. Après plusieurs blocages, il rend la main à une personne absente. Il convient hors d'un conteneur jetable."
+          "why": "Le classifieur bloque un script téléchargé puis lancé, ce que fait ce job. Personne n'est là pour lever le blocage, donc ces étapes manqueraient. Il convient hors d'un conteneur jetable."
         },
         {
           "t": "`bypassPermissions`, avec une règle `deny` sur les commandes de publication",
@@ -193,7 +193,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une entreprise a deux exigences sur ses postes. Les outils de Claude ne doivent jamais lire un fichier `.env`. Une commande shell ne doit pas joindre un domaine inconnu sans l'accord d'une personne, même quand la connexion est ouverte par un script `npm`. Les sessions restent en mode `default`. Quelles mesures faut-il réunir ? Choisis deux réponses.",
+      "stem": "Une entreprise a deux exigences sur ses postes. L'outil de lecture de Claude ne doit jamais ouvrir un fichier `.env`. Une commande shell ne doit pas joindre un domaine inconnu sans l'accord d'une personne, même quand la connexion est ouverte par un script `npm`. Les sessions restent en mode `default`. Quelles mesures faut-il réunir ? Choisis deux réponses.",
       "options": [
         {
           "t": "Une règle `deny` sur la lecture des `.env`, dans les managed settings",

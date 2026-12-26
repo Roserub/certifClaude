@@ -43,7 +43,9 @@
     {
       "q": "Quel contenu va dans une Skill plutôt que dans le préfixe en cache ?",
       "a": "Un contenu stable mais utile à peu de requêtes. Un contenu stable et utile à presque toutes va dans le préfixe."
-    }
+    },
+    { "q": "Comment calculer le taux de lecture du cache, et quand s'inquiéter ?",
+      "a": "Lecture / (entrée hors cache + écriture + lecture), sur tous les tours. Sous 80 % environ sur une boucle d'agent assez longue, cherche ce qui casse le préfixe. Un taux bas est normal pour des requêtes isolées ou un premier tour." }
   ],
   "questions": [
     {
@@ -98,7 +100,7 @@
       "takeaway": "Cherche dans le préfixe tout ce qui varie : dates, identifiants, noms, ordre non déterministe."
     },
     {
-      "id": "caching-06", "obj": ["A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne depuis 60 tours, relus depuis le cache à chaque appel, et le budget en dépend. L'opérateur interdit désormais toute écriture. Le harness bloque déjà les outils concernés, mais l'agent perd des tours à les essayer. Il faut le prévenir avec l'autorité de l'opérateur. Quelle approche convient ?",
+      "id": "caching-06", "obj": ["A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne sur Opus 5.6 depuis 60 tours, relus depuis le cache à chaque appel, et le budget en dépend. L'opérateur interdit désormais toute écriture. Le harness bloque déjà les outils concernés, mais l'agent perd des tours à les essayer. Il faut le prévenir avec l'autorité de l'opérateur. Quelle approche convient ?",
       "options": [
         {"t": "Ajouter la règle au `system` placé en tête de la requête", "ok": false, "why": "Le `system` vient avant les messages, donc les 60 tours seraient relus au prix fort. Bon endroit pour les conversations à venir."},
         {"t": "Ajouter la règle au début du prochain message `user`", "ok": false, "why": "Le cache tient, mais Claude y lit la parole de l'utilisateur, pas celle de l'opérateur."},
@@ -111,7 +113,7 @@
       "id": "caching-07", "obj": ["A2.4"], "type": "single", "level": 2, "stem": "Le champ `usage` d'une réponse indique `input_tokens` : 900, `cache_creation_input_tokens` : 22 000, `cache_read_input_tokens` : 118 000 et `output_tokens` : 700. Un architecte veut savoir quelle place le prompt de cette requête occupe dans la fenêtre. Quelle taille retient-il ?",
       "options": [
         {"t": "Environ 900 tokens", "ok": false, "why": "C'est la seule partie qui n'a été ni lue ni écrite en cache. Le bon chiffre si les deux autres compteurs valaient zéro."},
-        {"t": "Environ 23 000 tokens", "ok": false, "why": "Ce total oublie la lecture. Les tokens relus du cache sortent du calcul de l'ITPM, mais ils occupent bien la fenêtre."},
+        {"t": "Environ 23 000 tokens", "ok": false, "why": "Ce total oublie la lecture. Sur l'API Claude, les tokens relus du cache sortent du calcul de l'ITPM, mais ils occupent bien la fenêtre."},
         {"t": "Environ 119 000 tokens", "ok": false, "why": "Ce total oublie l'écriture. Les tokens écrits en cache font partie du prompt de cette requête."},
         {"t": "Environ 141 000 tokens", "ok": true, "why": "La taille réelle est la somme des trois compteurs d'entrée : 900 + 22 000 + 118 000."}
       ],
@@ -121,7 +123,7 @@
       "id": "caching-08", "obj": ["D6.1", "A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne sur Opus, avec 150 000 tokens d'historique en cache. Un tour sur cinq consiste à reformater un extrait de 500 tokens, sans rapport avec le reste de l'historique. L'équipe veut faire baisser le coût de ces tours. Quelle conception convient ?",
       "options": [
         {"t": "Envoyer ces tours à Haiku, dans la même conversation", "ok": false, "why": "Le cache est propre à chaque modèle, donc Haiku paierait l'écriture des 150 000 tokens. Acceptable avec un historique très court."},
-        {"t": "Confier l'extrait à un sous-agent Haiku, sans l'historique", "ok": true, "why": "Le sous-agent ne lit que 500 tokens, à un tarif plus bas. La conversation principale garde son cache."},
+        {"t": "Confier l'extrait à un sous-agent Haiku, sans l'historique", "ok": true, "why": "Le sous-agent ne lit que ses consignes et 500 tokens, à un tarif plus bas. La conversation principale garde son cache."},
         {"t": "Résumer l'historique, puis continuer la conversation avec Haiku", "ok": false, "why": "Tous les autres tours passeraient aussi sur Haiku, avec des détails en moins. Bon choix si Opus n'était plus nécessaire."},
         {"t": "Garder Opus et baisser l'effort de la requête pour ces tours", "ok": false, "why": "L'historique serait encore relu au tarif d'Opus, et changer l'effort de la requête peut faire perdre le cache. Bon levier, par message, si ces tours dépendaient de l'historique."}
       ],
@@ -146,6 +148,17 @@
         {"t": "Déplacer le breakpoint après la grille d'analyse", "ok": false, "why": "Chaque préfixe finirait par une grille différente. Bon choix si chaque grille servait à plusieurs questions."}
       ],
       "takeaway": "Des requêtes identiques parties ensemble écrivent toutes. Laisse la première ouvrir le cache."
+    },
+    {
+      "id": "caching-11", "obj": ["A4.6"], "type": "single", "level": 2,
+      "stem": "Un tableau de bord affiche le taux de lecture du cache de quatre usages. Tous posent un breakpoint et dépassent la taille minimale à mettre en cache. Lequel signale le plus probablement un préfixe cassé ?",
+      "options": [
+        {"t": "Une boucle d'agent de deux tours, avec un taux de 45 %", "ok": false, "why": "Le premier tour écrit tout et ne relit rien, donc près de la moitié est normale. Ce taux inquiéterait sur une longue boucle."},
+        {"t": "Un rapport lancé une fois par jour, avec un taux de 0 %", "ok": false, "why": "L'entrée expire bien avant le lendemain, même avec une durée d'une heure. Le préfixe peut être intact."},
+        {"t": "Une boucle d'agent de quarante tours, avec un taux de 35 %", "ok": true, "why": "Chaque tour devrait relire tout le passé. Sous 80 % environ, un élément change dans le préfixe, ou le breakpoint suit un contenu variable."},
+        {"t": "Des résumés de documents tous différents, avec un taux de 4 %", "ok": false, "why": "Seules les consignes sont communes, et elles pèsent peu. Il n'y a presque rien à relire."}
+      ],
+      "takeaway": "Un taux de cache se lit avec l'usage : 80 % est un repère pour une boucle d'agent, pas pour des requêtes isolées."
     }
   ]
 }

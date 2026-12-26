@@ -32,7 +32,7 @@ Un agent de voyage doit changer un vol. Tu veux savoir s'il y arrive.
 | **Transcript** (trace, trajectoire) | Tout ce qui s'est passé : messages, appels d'outils, résultats |
 | **Outcome** (résultat) | L'état final : la ligne de la base porte-t-elle la nouvelle date ? |
 | **Grader** (ce qui note) | Le code, le modèle ou l'humain qui note un aspect de l'essai |
-| **Suite** | Un ensemble de tâches qui mesure une même capacité |
+| **Suite** | Un ensemble de tâches qui mesure une même capacité ou un même comportement |
 | **Evaluation harness** | L'infrastructure qui lance les essais, garde les traces et calcule les scores |
 | **Agent harness** | La boucle, les outils et les droits qui transforment le modèle en agent |
 
@@ -75,14 +75,26 @@ Prenons un assistant qui prépare le règlement des sinistres auto. La mauvaise 
 
 Un bon critère est **spécifique, mesurable, atteignable et relié à l'usage**. « Des réponses de qualité » n'en est pas un. « Montant exact sur 98 % des dossiers d'un lot de 300 » en est un : deux personnes qui appliquent le critère séparément arrivent au même verdict.
 
+### Un indicateur qui monte sans que le métier y gagne
+
+Un **indicateur indirect** (*proxy metric*) remplace ce que tu veux obtenir par ce qui est facile à compter. Avant d'en retenir un, demande-toi s'il peut monter alors que les dossiers restent mal réglés.
+
+| Indicateur | Comment il monte sans bénéfice |
+|---|---|
+| Longueur de la réponse, nombre de messages | Claude délaye, ou le client doit reposer sa question |
+| Satisfaction seule | Un ton aimable plaît même quand le montant est faux, et beaucoup de clients ne notent pas |
+| Score d'un test public (*benchmark*) | Ses tâches et ses données ne sont pas les tiennes, et ses réponses ont pu servir à entraîner le modèle |
+
+Exemple : la satisfaction passe de 4,1 à 4,5 sur 5, et les dossiers rouverts passent de 6 à 9 %. Le service s'est dégradé. Garde ces chiffres comme signal d'appoint, ou pour présélectionner deux ou trois modèles. N'en fais jamais le critère qui autorise une release.
+
 ### Le golden set et la distribution réelle
 
 Le **golden set** est ton lot de cas de référence, avec une réponse attendue vérifiée. Quatre règles le rendent crédible.
 
-1. **Commence petit, avec du vrai.** De 20 à 50 cas tirés de pannes, de tickets et de contrôles manuels suffisent pour démarrer. Les cas inventés à partir du prompt sont trop simples.
+1. **Commence petit, avec du vrai.** De 20 à 50 cas tirés de pannes, de tickets et de contrôles manuels suffisent pour démarrer. Les cas inventés à partir du prompt sont souvent trop simples.
 2. **Teste les deux sens.** Si tu vérifies que l'agent cherche sur le web quand il faut, vérifie aussi qu'il s'abstient quand il ne faut pas. Sinon « toujours chercher » obtient la note parfaite.
 3. **Prouve que chaque cas est faisable.** Passe une solution de référence dans le grader. Un cas à 0 % sur tous les essais est plus souvent un cas cassé qu'un cas difficile.
-4. **Note l'origine de la référence.** Si elle a été écrite par un modèle, tu mesures la ressemblance avec ce modèle.
+4. **Note l'origine de la référence.** Si un modèle l'a écrite et que personne ne l'a relue, tu mesures la ressemblance avec ce modèle.
 
 Vise un mélange de quatre familles : le cas courant, le cas limite (*edge case*, comme un constat illisible), le cas adverse (*adversarial*, comme un document piégé) et le cas où il faut s'abstenir ou escalader.
 
@@ -146,7 +158,7 @@ seg "rang 5" 20 danger "inutile"
 | **MRR** (mean reciprocal rank) | À quel rang arrive le premier passage utile ? C'est la moyenne de 1 / rang sur toutes les questions | 1 / 2 pour cette question |
 | **nDCG** (normalized discounted cumulative gain) | Les passages utiles sont-ils en haut de liste ? 1 est le classement idéal, et chaque rang perdu réduit la note | 0,41 |
 
-Avec un recall de 50 %, la réponse sera incomplète même si la génération est parfaite : regarde le recall en premier. Une précision faible coûte des tokens et distrait le modèle. MRR et nDCG jugent l'**ordre**, donc l'effet d'un reranking (un second classement, plus fin). La suite est dans [le module RAG](#/m/rag).
+Avec un recall de 50 %, la moitié des passages utiles n'arrive pas à Claude, et la réponse risque d'être incomplète même si la génération est parfaite : regarde le recall en premier. Une précision faible coûte des tokens et distrait le modèle. MRR et nDCG jugent l'**ordre**, donc l'effet d'un reranking (un second classement, plus fin). La suite est dans [le module RAG](#/m/rag).
 
 ## Choisir le grader
 
@@ -187,16 +199,19 @@ def lire_montant(texte):
     return float(m.group(1)) if m else None
 
 def un_essai(cas):
-    r = client.messages.create(
-        model=MODELE, max_tokens=16000, system=PROMPT,
-        messages=[{"role": "user", "content": cas["entree"]}],
-    )
+    try:
+        r = client.messages.create(
+            model=MODELE, max_tokens=16000, system=PROMPT,
+            messages=[{"role": "user", "content": cas["entree"]}],
+        )
+    except anthropic.APIError as e:           # 429, 529, réseau : le SDK a déjà réessayé
+        return {"id": cas["id"], "stop": type(e).__name__}
     texte = "".join(b.text for b in r.content if b.type == "text")
     return {"id": cas["id"], "modele": r.model, "stop": r.stop_reason, "texte": texte}
 
 def noter(cas, essai):
     if essai["stop"] != "end_turn":
-        return {"statut": essai["stop"]}      # tronqué ou refusé : compté à part
+        return {"statut": essai["stop"]}      # tronqué, refusé, en panne : compté à part
     return {
         "statut": "ok",
         "montant_exact": lire_montant(essai["texte"]) == cas["montant"],
@@ -204,7 +219,7 @@ def noter(cas, essai):
     }
 ```
 
-Deux détails comptent. Le code enregistre `r.model`, le modèle qui a **vraiment** répondu. Et une réponse coupée à `max_tokens` ou une erreur 429 n'est pas notée zéro : ce serait reprocher au modèle un réglage ou une panne d'infrastructure.
+Deux détails comptent. Le code enregistre `r.model`, le modèle qui a **vraiment** répondu : il peut différer du modèle demandé si un fallback a pris le relais. Et une réponse coupée à `max_tokens` ou une erreur 429 n'est pas notée zéro : ce serait reprocher au modèle un réglage ou une panne d'infrastructure.
 
 ## Capacité ou régression
 
@@ -290,7 +305,7 @@ La dernière étape est celle qu'on oublie. Une métrique écrite après un inci
 | Avertissement absent d'une traduction ou d'un résumé | Qualité des phrases produites | Les omissions | Part des éléments obligatoires de la **source** retrouvés dans la sortie, 100 % exigés |
 | Facture triplée, qualité stable | Exactitude | Le coût | Coût par tâche réussie, nombre de tours par tâche |
 
-Une omission ne se voit jamais en notant la sortie seule, puisqu'il n'y a rien à noter. Pars de la source : liste ce qui doit survivre (avertissements, montants, clauses), puis vérifie chaque élément dans le résultat.
+Une omission passe inaperçue quand tu notes la sortie seule, puisqu'il n'y a rien à noter. Pars de la source : liste ce qui doit survivre (avertissements, montants, clauses), puis vérifie chaque élément dans le résultat.
 
 ::: case Le tarif périmé que personne n'a vu
 **Situation.** Un opérateur télécom utilise Claude avec une recherche documentaire. Le lot de 300 questions donne 94 % d'exactitude, le p95 est stable, les pouces levés aussi. Trois semaines après un changement de tarifs, le service client découvre que l'assistant annonce encore les anciens prix.
@@ -308,6 +323,19 @@ Une omission ne se voit jamais en notant la sortie seule, puisqu'il n'y a rien �
 
 Une **release** est la mise en production d'une version. Une eval sans conséquence finit ignorée. Pense à un admission controller : la règle est connue d'avance, appliquée par la plateforme, et l'auteur du changement ne peut pas la négocier au moment du déploiement.
 
+### Quelle partie évaluer, selon la décision
+
+| Décision à prendre | Ce que tu évalues | Pourquoi |
+|---|---|---|
+| Changer un prompt | L'étape touchée, sur les cas concernés, avec une **comparaison appariée** (*paired* : les mêmes cas avec les deux versions) | Un seul élément bouge, et comparer cas par cas retire du bruit |
+| Changer l'index ou le reranker | Le retrieval seul d'abord | La génération n'a pas changé, et ses variations cacheraient l'effet |
+| Changer de modèle | Des tâches **de bout en bout** (*end-to-end*) | Tout peut bouger : choix des outils, longueur, refus, coût |
+| Autoriser une mise en production | La suite de régression, avec des seuils | On vérifie que rien d'important n'est cassé |
+
+Une eval ciblée réussie n'autorise pas un changement de modèle. Le nouveau modèle peut lire le montant à 99 % au lieu de 96 %, et sauter la vérification de la couverture dans 5 % des dossiers. Le test de lecture ne le montre pas, la tâche de bout en bout le montre.
+
+### Du test rapide au trafic réel
+
 | Moment | Durée | Ce qu'on teste |
 |---|---|---|
 | Pull request | Quelques minutes | 30 cas préparés, notés par du code |
@@ -317,6 +345,8 @@ Une **release** est la mise en production d'une version. Une eval sans conséque
 | Production | En continu | Un échantillon du trafic réel, noté chaque jour |
 
 Plus on approche du client, plus le test est long et réaliste. Chaque panne vue en production devient un cas de la suite de nuit.
+
+### Les gates
 
 Un **gate** est une porte : une condition chiffrée que la version doit remplir pour avancer. Range les gates du plus grave au moins grave, et ne commence jamais par la moyenne.
 
@@ -363,7 +393,7 @@ Trois choix méritent une explication.
 
 - **Tolérance zéro et moyenne ne se mélangent pas.** Une suppression non autorisée sur 500 essais donne 99,8 % de réussite, et reste inacceptable. Ces cas se jugent au pire essai, pas à la moyenne.
 - **Le seuil tient compte du bruit.** `borne_basse_ic95` est la pire perte plausible : la borne basse de l'intervalle de confiance à 95 % autour de l'écart mesuré. Sur 100 cas, un score de 80 % n'est déjà connu qu'à 8 points près. Bloquer une release pour 1 point perdu revient à tirer à pile ou face. La méthode complète est dans [le module sur les expériences](#/m/experiences).
-- **Zéro échec ne prouve pas zéro risque.** Retiens la règle « 3 divisé par n » : après 300 essais sans incident, le vrai taux peut encore approcher 3 / 300 = 1 %. Un contrôle imposé par le code reste nécessaire pour l'irréversible.
+- **Zéro échec ne prouve pas zéro risque.** Retiens la règle « 3 divisé par n » (*rule of three*) : après 300 essais indépendants sans incident, le vrai taux peut encore approcher 3 / 300 = 1 %, avec 95 % de confiance. Un contrôle imposé par le code reste nécessaire pour l'irréversible.
 
 ## Quand l'eval ment
 
@@ -378,14 +408,29 @@ Avant de conclure sur le modèle, lis une dizaine de transcripts. Dans un cas pu
 | **Saturation** | Toutes les versions font 99 % | Écrire des cas plus durs, garder l'ancien lot en régression |
 | **Trou de couverture** | Tout est vert et les utilisateurs se plaignent | Reprendre les six dimensions et les tranches |
 | **Référence périmée** | Une bonne réponse est notée fausse | Dater la révision de chaque cas |
+| **Configuration différente de la production** | Evals vertes et production mauvaise, sur les mêmes questions | Comparer les deux requêtes telles qu'elles partent : modèle servi, effort, `max_tokens`, version du prompt et des outils, index, filtres de droits. Puis évaluer le lot versionné qui sera déployé |
 | **Erreurs d'infra comptées comme échecs** | Le score suit les heures de pointe | Compter ces erreurs à part, et relancer avec backoff |
 | **Grader trop laxiste** | Une réponse vide passe | Tester le grader sur une réponse vide et sur une réponse fausse mais plausible |
 
 Contamination et surajustement ont le même effet, un score trop beau, mais pas la même origine. Dans le premier cas le modèle **voit** la réponse. Dans le second, c'est **toi** qui as réglé le système sur la question.
 
+L'état du cache compte aussi dans l'écart de configuration. Il change la latence et le coût, pas la réponse : une eval qui rejoue cent fois le même prompt lit un cache chaud, et annonce un p95 que la production n'aura pas.
+
 ### Faire vivre la suite
 
 Chaque incident laisse un cas de régression. Un propriétaire nommé relit la suite tous les trimestres : cas périmés, tranches dont la part du trafic a changé, evals saturées. Les experts métier écrivent les cas, l'équipe plateforme entretient l'evaluation harness. Enfin, l'eval automatique n'est qu'une couche : la surveillance de production, les tests en ligne et la relecture humaine attrapent ce qui passe au travers.
+
+### Les evals dans le standard d'équipe
+
+Quand plusieurs équipes construisent sur Claude, écris ce que le standard impose et ce qu'il laisse libre.
+
+| Imposé à toutes les applications | Laissé à l'équipe |
+|---|---|
+| Un client commun, avec **une seule couche de retry** : trois couches de trois essais font 27 appels pour une panne | Le texte des prompts |
+| Le traçage, un budget par application, des garde-fous | Le découpage en étapes |
+| Des evals de référence, des contrats d'outils, des critères écrits pour dire quand un agent se justifie | Le modèle, choisi dans une liste approuvée |
+
+Un patron ne devient un standard qu'après avoir fait ses preuves sur plusieurs cas d'usage. Imposé après un seul succès, il transmet les contraintes du premier projet à tous les autres. Voir aussi [le choix d'un harness commun](#/m/patterns).
 
 ## Pièges d'examen
 
@@ -395,6 +440,8 @@ Chaque incident laisse un cas de régression. Un propriétaire nommé relit la s
 - **« Score moyen supérieur au seuil, donc on livre »** alors qu'une tranche critique s'effondre ou qu'un cas irréversible a échoué.
 - **« pass@k »** pour un agent face au client : c'est pass^k qui décrit la constance.
 - **« Bloquer avec le juge tout de suite »** : un juge se calibre d'abord.
+- **« Le modèle est premier au benchmark public »** ou **« la satisfaction monte »** : ces indicateurs peuvent monter sans que le travail soit mieux fait.
+- **« L'eval du prompt est verte, donc on change de modèle »** : ce changement demande des tâches de bout en bout.
 
 ## Fiche de révision
 
@@ -414,7 +461,11 @@ Chaque incident laisse un cas de régression. Un propriétaire nommé relit la s
 | Saturation | Tout le monde réussit : écrire des cas plus durs, garder les anciens en régression |
 | Contamination | Le modèle voit la réponse, dans son contexte ou dans les restes d'un autre essai |
 | Gate | Zéro tolérance pour l'irréversible, minimum par tranche, non-régression avec marge, budget |
-| Zéro échec sur n essais | Le vrai taux peut encore atteindre 3 / n |
+| Quoi évaluer | Prompt : comparaison appariée ciblée. Index : retrieval seul. Modèle : bout en bout. Release : régression avec seuils |
+| Indicateur indirect | S'il peut monter pendant que les dossiers restent mal réglés, il ne décide pas |
+| Eval et production en désaccord | Comparer la requête envoyée des deux côtés, puis évaluer le lot versionné déployé |
+| Standard d'équipe | Imposer client, traces, budgets, evals et contrats d'outils. Laisser libres prompts et découpage. Prouver sur plusieurs cas avant d'imposer |
+| Zéro échec sur n essais | Le vrai taux peut encore atteindre environ 3 / n, à 95 % de confiance |
 | Unité de mesure | Le dossier entier accepté ou rejeté, pas la moyenne des champs |
 | Omission | Partir de la source et cocher chaque élément obligatoire |
 | Après une panne | Nommer la dimension manquante, puis rejouer la panne contre la nouvelle métrique |

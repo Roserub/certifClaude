@@ -24,7 +24,7 @@
       "flux": [["claude", "code", "rose", "tool_use"], ["code", "mails", "rose"], ["code", "claude", "violet", "tool_result"], ["claude", "code", "rose", "tool_use"], ["code", "factures", "rose"]], "on": ["claude", "code", "mails", "factures"],
       "blocs": { "parcours": "rrrrr" }, "val": { "reussite": 0.91 }, "txt": { "cout": "0,22 €" }, "nom": { "parcours": "Claude décide", "reussite": "Réussite : 91 %", "cout": "Par demande" },
       "ecran": "[j]# agent, tour par tour[/]\n1 factures(1340)        [r]rien[/]\n2 emails(client)   2 numéros\n3 factures(\"812\")      900 €\n4 factures(\"815\")      440 €\n5 total              [v]1 340 €[/]" },
-    { "leg": "Compte par <b>tâche réussie</b>. L'agent coûte cinq fois plus en tokens, mais il laisse deux fois moins de reprises humaines.",
+    { "leg": "Compte par <b>tâche réussie</b>. L'agent coûte 5,5 fois plus en tokens, mais il laisse deux fois moins de reprises humaines.",
       "flux": [["code", "claude", "violet"], ["claude", "code", "rose"], ["code", "claude", "violet"], ["claude", "code", "rose"], ["code", "humain", "orange", "90 reprises"]], "on": ["claude", "code", "humain"],
       "blocs": { "parcours": "rrrrrrrrr" }, "txt": { "cout": "760 €" }, "nom": { "cout": "1 000 demandes" },
       "ecran": "[j]# 1 000 demandes[/]\n           workflow    agent\nClaude         40 €    220 €\nreprises    1 080 €    540 €\ntotal       [r]1 120 €[/]    [v]760 €[/]" },

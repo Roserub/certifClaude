@@ -24,7 +24,7 @@ sources:
 - Un serveur MCP de production est un service HTTP **sans état**, qui vérifie lui-même les tokens d'accès et trace chaque appel.
 - Un **tunnel** donne un chemin réseau vers un serveur privé. Il ne donne aucune autorisation : les deux se règlent séparément.
 - Une **description d'outil se traite comme du code** : la modifier change le comportement de l'agent, même si le schéma de ses arguments reste identique.
-- On modifie un outil par **ajout**, jamais par remplacement : la nouvelle version cohabite avec l'ancienne, et une allowlist n'en montre qu'une à chaque agent.
+- Un changement qui casse les appels passe par un **ajout**, pas par un remplacement : la nouvelle version de l'outil cohabite avec l'ancienne, et une allowlist n'en montre qu'une à chaque agent.
 - L'unité de déploiement est la **conversation**, pas la requête. Une conversation finit sur la version où elle a commencé.
 - Un rollback n'existe que si l'ancienne version de **tout** (prompt, outils, modèle) est encore en service.
 
@@ -54,9 +54,9 @@ s --> o "trace"
 
 Tu sais déjà déployer un service HTTP. Voici ce qui est propre à MCP :
 
-- **Pas de session.** Depuis la révision 2026-07-28, n'importe quel réplica traite n'importe quelle requête. L'état métier passe par une référence explicite en argument. Le détail est dans [les bases de MCP](#/m/mcp-bases).
+- **Pas de session.** Depuis la révision 2026-07-28, le protocole n'a plus de session, donc n'importe quel réplica traite n'importe quelle requête. L'état métier passe par une référence explicite en argument. Un serveur qui accepte encore des clients plus anciens garde le comportement à session pour eux. Le détail est dans [les bases de MCP](#/m/mcp-bases).
 - **Un flux coupé perd la requête.** L'en-tête `Last-Event-ID`, qui servait à reprendre un flux SSE (*server-sent events*), n'existe plus. Le client doit renvoyer un nouvel appel. Laisse donc un délai d'arrêt suffisant aux pods, et rends les écritures **idempotentes** : une clé fournie en argument permet de reconnaître un appel déjà traité.
-- **Pas de tampon sur le chemin.** Un proxy qui met les réponses SSE en tampon bloque les notifications de progression. Le serveur envoie `X-Accel-Buffering: no`.
+- **Pas de tampon sur le chemin.** Un proxy qui met les réponses SSE en tampon retarde les notifications de progression. Le serveur envoie `X-Accel-Buffering: no`, un en-tête que nginx respecte.
 - **`Origin` vérifié.** Le serveur refuse par un 403 un en-tête `Origin` invalide, pour bloquer le DNS rebinding, une attaque où une page web fait passer ses requêtes pour locales.
 
 ## Atteindre un serveur privé
@@ -65,7 +65,7 @@ Le **MCP connector** est la fonction de l'API Messages qui appelle elle-même le
 
 Vérifie d'abord que le connector est possible. Il demande trois choses :
 
-- une plateforme qui le propose, donc ni Amazon Bedrock ni Vertex AI (renommé Gemini Enterprise Agent Platform, puis Gemini platform) ;
+- une plateforme qui le propose dans l'API Messages, donc ni Amazon Bedrock ni Vertex AI géré par Google (renommé Gemini Enterprise Agent Platform, puis Gemini platform) ;
 - un serveur joignable en **HTTP**, et non lancé en stdio, par l'entrée et la sortie standard d'un poste ;
 - aucune exigence de **zero data retention** (ZDR), l'engagement d'Anthropic de ne plus conserver tes prompts ni les réponses une fois la réponse renvoyée, sauf obligation légale ou lutte contre les abus. Il ne couvre pas le connector.
 
@@ -91,7 +91,7 @@ t -> o
 
 | Solution | Comment elle marche | Ce qui reste à ta charge |
 |---|---|---|
-| **Exposition publique** | Une URL HTTPS n'accepte que les adresses d'Anthropic | Un point d'entrée exposé aux attaques d'Internet |
+| **Exposition publique** | Une URL HTTPS n'accepte que les adresses de sortie d'Anthropic | Un point d'entrée exposé, et un filtre qui ne prouve rien seul : tous les clients d'Anthropic partagent ces adresses |
 | **Tunnel MCP** | La connexion part de ton réseau, sans port entrant | Les conteneurs du tunnel, ses certificats et son token de connexion |
 | **Client MCP chez toi** | Ton code appelle le serveur et passe les outils à Claude | La boucle d'outils et la gestion des tokens d'accès |
 
@@ -114,7 +114,7 @@ note s "vérifie le token OAuth" ok
 s --> a "réponse par le même chemin"
 ```
 
-Un second chiffrement TLS, dit interne, relie Anthropic à ton proxy. L'edge ne voit que des données chiffrées, parce que toi seul détiens la clé privée du certificat. Le proxy choisit le serveur d'après le nom d'hôte et n'appelle que des adresses d'une plage permise. Garde cette plage aussi étroite que possible : elle bloque une **SSRF** (*server-side request forgery*), une requête détournée vers une adresse interne.
+Un second chiffrement TLS, dit interne, relie Anthropic à ton proxy. L'edge ne lit ni les requêtes ni les réponses, parce que toi seul détiens la clé privée du certificat. Il voit quand même ton adresse de sortie, les horaires et les volumes. Le proxy choisit le serveur d'après le nom d'hôte et n'appelle que des adresses d'une plage permise. Garde cette plage aussi étroite que possible : elle bloque une **SSRF** (*server-side request forgery*), une requête détournée vers une adresse interne.
 
 Fin 2026, les tunnels sont disponibles dans Claude Enterprise et en research preview, donc sans garantie de service, sur Claude Platform. Ce statut peut changer : vérifie-le avant tout engagement. Sur Claude Platform, ils passent seulement par l'API Claude directe : ni Claude Platform on AWS ni l'offre Google Cloud ne les proposent.
 
@@ -132,11 +132,11 @@ Il faut trois listes, car chacune filtre autre chose : des serveurs, des outils 
 | **Agent** | Les outils visibles par le modèle | `mcp_toolset` avec `default_config: {"enabled": false}`, puis `enabled: true` dans `configs` pour chaque outil voulu |
 | **Réseau** | Les hôtes joignables | La politique de sortie réseau (*egress*), ou `allowed_hosts` dans un environnement Managed Agents en réseau `limited` |
 
-Dans Claude Code, identifie un serveur par `serverUrl` ou `serverCommand`. Une entrée `serverName` n'est **pas un contrôle de sécurité** : le nom est une étiquette choisie par l'utilisateur, qui peut appeler « github » n'importe quel serveur. Il existe aussi une denylist, `deniedMcpServers`, qui l'emporte toujours sur l'allowlist. La mise en place complète est dans [la configuration d'entreprise](#/m/config-entreprise).
+Dans Claude Code, identifie un serveur par `serverUrl` ou `serverCommand`. Une entrée `serverName` n'est **pas un contrôle de sécurité** : le nom est une étiquette choisie par l'utilisateur, qui peut appeler « github » n'importe quel serveur. Il existe aussi une denylist, `deniedMcpServers`, qui l'emporte sur l'allowlist. Les serveurs que l'organisation fournit elle-même (`managedMcpServers`) ne passent pas par l'allowlist. La mise en place complète est dans [la configuration d'entreprise](#/m/config-entreprise).
 
-Dans Managed Agents, un environnement créé par l'API a le réseau `unrestricted` par défaut. La liste `allowed_hosts` ne filtre rien tant que tu n'as pas choisi `limited`.
+Dans Managed Agents, un environnement créé par l'API a le réseau `unrestricted` par défaut. La liste `allowed_hosts` ne sert qu'en mode `limited`. Ajoutes-y l'hôte de chaque serveur MCP, ou active `allow_mcp_servers`, sinon la création de la session échoue en 400.
 
-Pour les outils, l'allowlist protège aussi d'un événement que personne ne surveille. Un serveur tiers se met à jour et ajoute `delete_project`. Avec la configuration par défaut, **tous les outils sont actifs**, donc ton agent vient de gagner un pouvoir de suppression sans aucun déploiement de ta part.
+Pour les outils, l'allowlist protège aussi d'un événement que personne ne surveille. Un serveur tiers se met à jour et ajoute `delete_project`. Avec la configuration par défaut, **tous les outils sont actifs**, donc ton agent vient de gagner un pouvoir de suppression sans aucun déploiement de ta part. Dans Managed Agents, chaque appel MCP demande par défaut une approbation (`always_ask`), mais l'outil est tout de même proposé au modèle.
 
 ::: key
 Refuse tout par défaut, puis autorise chaque outil par son nom exact. Un outil ajouté par un fournisseur doit rester invisible jusqu'à ta revue.
@@ -172,7 +172,7 @@ Une API a des clients écrits par des développeurs. Un outil a un client qui **
 |---|---|---|
 | Ajouter un paramètre **optionnel** | Faible | Déployer, avec des **evals** de sélection : des cas de test qui vérifient quel outil est choisi |
 | Reformuler la description | Le comportement change sans aucune erreur | La traiter comme un changement de prompt : evals, puis canary |
-| Ajouter un paramètre **obligatoire** | Les appels existants échouent | Nouvelle version de l'outil |
+| Ajouter un paramètre **obligatoire** | Les appels faits d'après l'ancien schéma échouent : conversations en cours, listes figées, code | Nouvelle version de l'outil |
 | Renommer ou retirer un outil, un champ, une valeur d'`enum` | Consignes, allowlists, hooks et code cessent de correspondre | Nouvelle version, puis retrait plus tard |
 | Changer le **sens** d'un champ : des euros deviennent des centimes, une date locale passe en UTC | **Panne silencieuse** : le schéma reste valide | Donner un nouveau nom au champ |
 
@@ -215,9 +215,9 @@ L'étape 2 est propre aux agents. Si tu montres `create_ticket` et `create_ticke
 
 ### Une conversation garde ses outils
 
-Changer la liste d'outils au milieu d'une conversation a deux coûts. D'abord, `tools` est placé en tête du prompt, donc **tout le cache est perdu** ([pourquoi](#/m/prompt-caching)). Ensuite, sur les modèles récents, les blocs de thinking déjà produits sont liés à l'historique et aux définitions d'outils qui les précédaient. Une seule description modifiée peut faire échouer la requête suivante avec une **erreur 400**.
+Changer la liste d'outils au milieu d'une conversation a deux coûts. D'abord, `tools` est placé en tête du prompt, donc **tout le cache est perdu** ([pourquoi](#/m/prompt-caching)). Ensuite, sur les modèles récents, les blocs de thinking déjà produits sont liés à l'historique et aux définitions d'outils qui les précédaient. Une seule description modifiée peut faire échouer la requête suivante avec une **erreur 400**. Pour offrir ou retirer un outil en cours de route, laisse `tools` intact et envoie un message `system` avec un bloc `tool_addition` ou `tool_removal` (*mid-conversation tool changes*, en bêta) : le cache et le thinking restent valides.
 
-Avec le MCP connector, un serveur distant peut provoquer cela sans te prévenir. Avec l'en-tête bêta `mcp-client-2026-11-21`, l'API enregistre donc la liste reçue dans un bloc `mcp_tool_listing`. Renvoie ce bloc tel quel, et la liste reste la même pour toute la conversation. Tu peux aussi **figer** la liste (*pin*) toi-même :
+Avec le MCP connector, un serveur distant peut provoquer cela sans te prévenir. Avec l'en-tête bêta `mcp-client-2026-11-21`, l'API enregistre donc la liste reçue dans un bloc `mcp_tool_listing`. Renvoie ce bloc tel quel, avec le même en-tête, et la liste reste la même pour toute la conversation. Tu peux aussi **figer** la liste (*pin*) toi-même :
 
 ```json
 {
@@ -239,6 +239,8 @@ Avec le MCP connector, un serveur distant peut provoquer cela sans te prévenir.
 }
 ```
 
+C'est le format de l'API Messages. Dans Managed Agents, `configs` est une liste d'objets qui portent chacun un `name`.
+
 Garde cette configuration dans Git. Elle devient un **lockfile**, comme celui d'un gestionnaire de paquets : une tâche planifiée compare la liste réelle à la liste figée et ouvre une demande de revue en cas d'écart. C'est aussi une défense contre un serveur tiers qui modifie une description pour y glisser une consigne.
 
 ## Versionner ce qui fait le comportement
@@ -246,9 +248,9 @@ Garde cette configuration dans Git. Elle devient un **lockfile**, comme celui d'
 Le comportement d'un agent dépend de cinq éléments : modèle, system prompt, outils, Skills, paramètres comme l'effort. Si tu ne versionnes que le code, tu ne sauras pas ce qui tournait mardi à 14 h.
 
 - **Prompt** : un fichier dans Git, avec revue. Son identifiant de version part dans chaque trace.
-- **Agent complet** : Managed Agents crée une version **immuable** à chaque modification. Une session en cours garde la sienne, et tu peux créer une session sur une version précise.
+- **Agent complet** : Managed Agents crée une version **immuable** à chaque modification. Une session en cours garde la sienne, et tu peux créer une session sur une version précise. Sans version, une nouvelle session prend la dernière.
 - **Skills** : référence une version précise en production. La valeur par défaut est `latest`, donc une Skill modifiée par une autre équipe change ton agent sans déploiement.
-- **API** : l'en-tête `anthropic-version` choisit, par une date, la version de l'API. Une version **majeure** du SDK peut changer cette date, donc traite-la comme un déploiement.
+- **API** : l'en-tête `anthropic-version` choisit, par une date, la version de l'API. Une version **majeure** du SDK peut changer cette date, donc traite-la comme un déploiement. La version 2 du SDK Python envoie `2026-10-21`, qui refuse `temperature` en 400.
 
 ```python
 import hashlib
@@ -294,7 +296,7 @@ k -> r "seuil d'arrêt dépassé"
 
 **Shadow mode.** La nouvelle version reçoit une copie du trafic réel, et ses réponses ne partent à personne. Les agents y ajoutent un piège : la copie **agit**. Sans précaution, elle envoie un deuxième mail et crée un deuxième ticket. Remplace chaque outil d'écriture par un simulateur qui enregistre l'appel et renvoie un résultat plausible. Tu compares alors les **intentions** des deux versions. Prévois aussi le prix : copier tout le trafic double la dépense pendant l'essai.
 
-**Canary.** Une petite part du trafic utilise vraiment la nouvelle version. Attribue la version par conversation ou par utilisateur, jamais par requête. Une conversation qui alterne entre deux versions perd son cache, peut échouer en 400 et rend la comparaison illisible.
+**Canary.** Une petite part du trafic utilise vraiment la nouvelle version. Attribue la version par conversation ou par utilisateur, jamais par requête. Une conversation qui alterne entre deux versions perd son cache, peut échouer en 400 et rend la comparaison illisible. Choisis la version une seule fois, au premier message, et enregistre-la : un calcul refait à chaque tour ferait basculer des conversations en cours le jour où tu passes de 5 à 25 %.
 
 ```stack
 title: On répartit des conversations, pas des requêtes
@@ -328,19 +330,20 @@ Deux gateways différentes portent le même nom. La **gateway MCP** se place dev
 
 Côté MCP, les en-têtes `Mcp-Method` et `Mcp-Name` permettent de router et de limiter par outil sans lire le corps. Vérifie aussi `MCP-Protocol-Version` : seules les versions qui imposent la cohérence entre en-têtes et corps rendent ces en-têtes fiables.
 
-Côté modèle, une gateway doit laisser passer ce qu'elle ne connaît pas : en-têtes bêta, nouveaux champs, nouveaux types de blocs. Un exemple réel de 2026 : les SDK récents envoient la clé dans `Authorization` au lieu de `X-Api-Key`. Une gateway qui ne lit que l'ancien en-tête renvoie 401 à toutes les applications le jour de la montée de version.
+Côté modèle, une gateway doit laisser passer ce qu'elle ne connaît pas : en-têtes bêta, nouveaux champs, nouveaux types de blocs. Un exemple réel de 2026 : les SDK récents envoient la clé dans `Authorization` au lieu de `X-Api-Key`. Une gateway qui ne lit que l'ancien en-tête renvoie 401 à chaque application qui passe à cette version majeure.
 
 Basculer vers une autre plateforme n'est sûr que si elle offre les **mêmes fonctions** : c'est la parité (*feature parity*). Voici l'état fin 2026, à revérifier avant chaque décision.
 
 | Fonction | API Claude et Claude Platform on AWS | Amazon Bedrock | Vertex AI, géré par Google | Foundry |
 |---|---|---|---|---|
 | Messages, outils, prompt caching | oui | oui | oui | oui |
-| Tool search | oui | oui | oui | oui |
+| Tool search | oui | oui, avec InvokeModel mais pas avec Converse | oui | oui |
 | MCP connector (API Messages) | bêta | non | non | bêta |
 | Code execution, Skills par l'API | oui | non | non | selon l'hébergement |
+| Managed Agents | bêta | bêta, avec d'autres outils MCP | non | non |
 | Message Batches | oui | non, mais Bedrock a ses propres lots | non, mais Google a ses propres lots | non |
 
-Une autre offre manque au tableau : Claude sur Google Cloud **géré par Anthropic**. Elle a le MCP connector en bêta, la code execution, les Skills et Message Batches, que Vertex AI n'a pas. Demande donc qui gère la plateforme, pas seulement quel cloud la facture.
+Une autre offre manque au tableau : Claude sur Google Cloud **géré par Anthropic**. Elle a le MCP connector et Managed Agents en bêta, la code execution, les Skills et Message Batches, que l'offre gérée par Google n'a pas. Demande donc qui gère la plateforme, pas seulement quel cloud la facture.
 
 Une seule fonction absente suffit à écarter une plateforme. Si ton agent dépend du MCP connector, Bedrock n'est pas un fallback valide, sauf si ton code sait être client MCP. Fais donc tourner le **même jeu de tests sur chaque plateforme** de fallback, avec les vrais outils, à chaque changement.
 
@@ -399,17 +402,17 @@ Un canary comparé à l'ancienne baseline de coût s'arrêterait à tort. Recalc
 | À savoir | Règle |
 |---|---|
 | Serveur MCP en production | Il est sans état, ses écritures sont idempotentes, et il vérifie lui-même le token |
-| MCP connector possible ? | Il faut une plateforme qui l'offre (ni Bedrock ni Vertex AI), un serveur HTTP et aucune exigence ZDR |
+| MCP connector possible ? | Il faut une plateforme qui l'offre (ni Bedrock ni Vertex AI géré par Google), un serveur HTTP et aucune exigence ZDR |
 | Tunnel MCP | La connexion est sortante et chiffrée jusqu'à ton proxy. Elle ne remplace pas OAuth |
 | Allowlists | Désigne les serveurs par URL ou commande, refuse les outils par défaut, limite les hôtes joignables |
 | Nom d'outil inconnu dans `configs` | L'API l'accepte sans erreur, donc vérifie la liste au démarrage |
 | Description d'outil | Se teste et se relit comme un prompt |
-| Changement cassant (*breaking change*) | Ajoute un outil `_v2`, bascule agent par agent, retire v1 quand plus rien ne l'appelle |
+| Changement qui casse les appels (*breaking change*) | Ajoute un outil `_v2`, bascule agent par agent, retire v1 quand plus rien ne l'appelle |
 | Changement de sens ou d'unité | Le champ change toujours de nom |
 | Liste d'outils dans une conversation | Fige-la, sinon le cache est perdu et la requête peut échouer en 400 |
 | Skills en production | Fixe une version précise, pas `latest` |
 | Shadow mode | Les écritures sont simulées, et la dépense double |
-| Canary | Chaque conversation garde sa version, et les seuils d'arrêt sont fixés avant |
+| Canary | La version est tirée au premier message et enregistrée, et les seuils d'arrêt sont fixés avant |
 | Rollback | Il est testé, et l'ancienne version de chaque élément est encore en service |
 | Nouveau modèle | Selon les tests et la date de retrait : figer, retoucher, refaire la baseline ou reporter |
 | En-têtes MCP | On route avec `Mcp-Method` et `Mcp-Name`, après avoir vérifié `MCP-Protocol-Version` |

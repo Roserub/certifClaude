@@ -30,7 +30,7 @@
     },
     {
       "q": "Qu'est-ce qui tourne hors de la sandbox Bash ?",
-      "a": "Les hooks, les serveurs MCP locaux et les outils fichiers et web de Claude. Chacun a son propre contrôle."
+      "a": "Entre autres : les hooks, les serveurs MCP locaux, les outils fichiers et web de Claude et les commandes de `excludedCommands`. Chacun a son propre contrôle."
     },
     {
       "q": "Pourquoi ne pas filtrer un serveur MCP par `serverName` ?",
@@ -51,7 +51,11 @@
     {
       "q": "La sandbox de Bash est-elle une frontière de sécurité ?",
       "a": "Non. Elle rattrape les erreurs et réduit les dégâts des commandes Bash. Pour du code hostile, la frontière est un conteneur ou une VM au réseau filtré."
-    }
+    },
+    { "q": "Que contient une exception (*waiver*) à une règle de l'organisation ?",
+      "a": "Un demandeur, une raison, un propriétaire, une date de fin, un contrôle compensatoire et une revue. Sans date de fin, c'est une nouvelle règle que personne n'a relue." },
+    { "q": "Comment obtenir l'usage de Claude Code par équipe dans OpenTelemetry ?",
+      "a": "Avec `OTEL_RESOURCE_ATTRIBUTES` (par exemple `team.id=checkout`), fixé dans les managed settings de chaque groupe. Peu de valeurs différentes, car chacune crée des séries." }
   ],
   "questions": [
     {
@@ -129,7 +133,7 @@
       "id": "config-08", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Les 80 développeurs d'une entreprise utilisent Claude Code en se connectant avec leur compte de la Claude Console. Rien n'a été configuré sur les postes pour suivre l'usage. La direction veut, pour demain, le coût estimé de chaque développeur sur le trimestre écoulé. Où prends-tu ces chiffres ?",
       "options": [
         {"t": "Dans la Claude Code Analytics API, jour par jour", "ok": true, "why": "Elle donne le détail par personne pour les organisations de la Claude Console, y compris pour les jours passés."},
-        {"t": "Dans l'export OpenTelemetry, avec `claude_code.cost.usage`", "ok": false, "why": "Il n'envoie rien tant qu'on ne l'a pas activé, donc le trimestre écoulé manque. Bon choix pour la suite, et le seul valable avec Bedrock."},
+        {"t": "Dans l'export OpenTelemetry, avec `claude_code.cost.usage`", "ok": false, "why": "Il n'envoie rien tant qu'on ne l'a pas activé, donc le trimestre écoulé manque. Bon choix pour la suite, et aussi avec Bedrock, que cette API ne couvre pas."},
         {"t": "Dans le rapport de dépense de claude.ai, exporté en CSV", "ok": false, "why": "Il couvre les offres Team et Enterprise, pas les comptes de la Claude Console."},
         {"t": "Dans la page de coût de la Claude Console, par workspace", "ok": false, "why": "Elle donne la dépense d'un workspace, pas celle de chaque personne. Bon choix pour suivre un total."}
       ],
@@ -187,6 +191,17 @@
         {"t": "Publier depuis un second job, seul à détenir la clé", "ok": true, "why": "Ce que l'agent ne détient pas ne peut pas fuiter. Le second job ne lance rien de ce qui vient du dépôt."}
       ],
       "takeaway": "Face à du code inconnu, on limite d'abord ce qui est accessible : le réseau, les fichiers et les secrets."
+    },
+    {
+      "id": "config-14", "obj": ["D8.4"], "type": "single", "level": 2,
+      "stem": "Un pilote de deux mois teste une Skill de revue de code dans une équipe de 40 développeurs. 85 % s'en servent chaque semaine, et le délai de livraison passe de 5 à 4 jours. Les défauts trouvés en production passent de 2 à 5 pour cent changements, alors qu'ils restent stables dans une équipe semblable, sans la Skill. La direction veut l'ouvrir aux 300 développeurs. Que recommandes-tu ?",
+      "options": [
+        {"t": "L'ouvrir à tous, puisque l'adoption et le délai progressent", "ok": false, "why": "L'adoption dit que la Skill sert, pas qu'elle aide. Bon choix si les défauts étaient restés stables."},
+        {"t": "Garder le pilote, corriger la Skill, puis remesurer les défauts", "ok": true, "why": "La qualité se dégrade seulement là où la Skill est utilisée. On généralise quand elle repasse le critère écrit avant le pilote."},
+        {"t": "L'ouvrir à tous, avec une formation obligatoire avant l'accès", "ok": false, "why": "Rien n'indique un mauvais usage, et tu étendrais le problème à 300 personnes. Bon choix si les défauts venaient des seuls débutants."},
+        {"t": "Retirer la Skill et bloquer toutes celles que tu n'as pas validées", "ok": false, "why": "Un pilote sert à corriger, et tout bloquer pousse vers des outils non déclarés. Bon choix si la Skill faisait fuiter des secrets."}
+      ],
+      "takeaway": "L'adoption dit qu'un outil sert. Les défauts, le délai et les rollbacks disent s'il aide."
     }
   ]
 }

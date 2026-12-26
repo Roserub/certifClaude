@@ -4,13 +4,16 @@
     {"q": "Pourquoi une comparaison appariée demande-t-elle moins de cas ?", "a": "A et B passent les mêmes cas. La difficulté de chaque cas s'annule dans la différence, et seuls les cas discordants portent l'information."},
     {"q": "Quelle formule donne le nombre de cas appariés ?", "a": "n = 7,85 × Var(d) / δ², pour un risque de 5 % et une puissance de 80 %. δ est le plus petit écart qui changerait la décision."},
     {"q": "Que devient le nombre de cas si on veut détecter un écart deux fois plus petit ?", "a": "Il est multiplié par quatre, car δ est au carré."},
-    {"q": "À budget égal, plus de cas ou plus d'essais par cas ?", "a": "Plus de cas. Les essais répétés réduisent seulement le bruit d'essai. On répète quand les cas sont rares, ou pour mesurer la constance d'un agent."},
+    {"q": "À budget fixe, plus de cas ou plus d'essais par cas ?", "a": "Plus de cas si les cas diffèrent beaucoup entre eux et que leurs verdicts sont stables. Plus d'essais si la même entrée réussit puis échoue, surtout quand les cas sont rares ou que la constance compte."},
+    {"q": "Comment un pilote donne-t-il le nombre d'essais par cas ?", "a": "On joue 20 cas, 5 fois chacun, et on compte ceux dont le verdict change. Presque aucun : un seul essai suffit. Beaucoup : 3 à 5 essais, pas plus quand le bruit entre cas domine."},
     {"q": "20 variantes comparées à 5 % : quel risque d'une fausse gagnante ?", "a": "1 − 0,95^20 = 64 %. On durcit le seuil et on confirme la gagnante sur un lot neuf."},
     {"q": "Comment prouver qu'un modèle moins cher ne fait pas pire ?", "a": "Par une non-infériorité : fixer une marge avant (par exemple 2 points) et vérifier que tout l'intervalle de l'écart reste au-dessus de −2."},
     {"q": "Shadow, canary, A/B : à quoi sert chacun ?", "a": "Shadow : observer la candidate sur de vraies entrées sans effet visible. Canary : limiter les dégâts d'un déploiement. A/B : mesurer l'effet sur un résultat métier."},
     {"q": "Quelle unité tirer au sort dans un A/B sur un assistant conversationnel ?", "a": "L'utilisateur (ou la session), par hachage stable. Par requête, une conversation changerait de version en cours de route."},
     {"q": "Qu'est-ce que l'interleaving ?", "a": "On mélange les résultats de deux classements dans une seule liste et on attribue chaque choix à sa source. C'est sensible, mais réservé aux listes."},
-    {"q": "Pourquoi garder un échantillon uniforme à côté de l'échantillon ciblé ?", "a": "Seul l'uniforme permet d'estimer un taux. Le ciblé (pouces baissés, refus) sert à trouver des problèmes."}
+    {"q": "Pourquoi garder un échantillon uniforme à côté de l'échantillon ciblé ?", "a": "L'uniforme permet d'estimer un taux pour tout le trafic. Le ciblé (pouces baissés, refus) sert à trouver des problèmes."},
+    {"q": "Combien de temps laisser tourner un A/B test ?", "a": "Au moins une à deux semaines complètes, même si l'effectif est atteint avant. Il faut couvrir le week-end et laisser retomber l'effet de nouveauté."},
+    {"q": "Quand un score hors ligne mérite-t-il de bloquer une livraison ?", "a": "Quand, version après version, son écart va dans le même sens que l'écart mesuré en ligne. S'ils divergent, on revoit d'abord le lot, ses poids, le juge et la métrique."}
   ],
   "questions": [
     {
@@ -72,12 +75,12 @@
       "id": "exp-06", "obj": ["D5.3"], "type": "single", "level": 2,
       "stem": "Chaque mois, un échantillon uniforme donne la part de mauvaises réponses d'un assistant : 4 %. L'équipe veut maintenant savoir quels défauts corriger ce trimestre. Une experte a le temps de lire 100 conversations. Peu d'utilisateurs votent, mais une relecture passée a confirmé un défaut dans la moitié des pouces baissés. Quelles conversations lui donner ?",
       "options": [
-        {"t": "100 conversations tirées au hasard dans tout le trafic du mois", "ok": false, "why": "Elle y trouverait environ 4 mauvaises réponses, trop peu pour classer les défauts. Le seul bon choix pour mesurer un taux."},
+        {"t": "100 conversations tirées au hasard dans tout le trafic du mois", "ok": false, "why": "Elle y trouverait environ 4 mauvaises réponses, trop peu pour classer les défauts. Bon choix pour mesurer un taux."},
         {"t": "100 conversations avec un vote, moitié pouces levés, moitié baissés", "ok": false, "why": "La moitié de la lecture irait à des réponses appréciées. Bon choix pour vérifier ce que vaut le pouce comme signal."},
         {"t": "100 conversations du lot hors ligne, rejouées avec la version actuelle", "ok": false, "why": "Ce lot ne contient que des cas déjà imaginés. Bon choix pour comparer deux versions sur les mêmes cas."},
         {"t": "100 conversations tirées au hasard parmi les pouces baissés du mois", "ok": true, "why": "Une cinquantaine contiendraient un vrai défaut. Cet échantillon ciblé sert à trouver des problèmes, et le taux vient toujours de l'autre."}
       ],
-      "takeaway": "Les votes trouvent des problèmes. Seul un échantillon uniforme mesure un taux."
+      "takeaway": "Les votes trouvent des problèmes. Pour mesurer un taux, tire au hasard dans tout le trafic."
     },
     {
       "id": "exp-07", "obj": ["D5.3", "A4.4"], "type": "multi", "level": 3,
@@ -124,6 +127,17 @@
         {"t": "Intercaler les essais des deux mêmes versions, avec un cache comparable", "ok": false, "why": "La comparaison de coût serait plus juste, mais toujours globale. Bon choix si l'une avait tourné le matin et l'autre le soir."}
       ],
       "takeaway": "Une différence par bras : sinon, tu sais que ça marche, mais pas pourquoi."
+    },
+    {
+      "id": "exp-11", "obj": ["D5.3"], "type": "single", "level": 3,
+      "stem": "Avant un A/B test, une équipe écrit ses règles. La métrique principale est le taux de résolution. Aucune langue ne doit perdre plus de 2 points, et un problème résolu doit coûter moins de 0,20 €. Après trois semaines, la moyenne gagne 3 points, avec un intervalle de +2 à +4. L'allemand perd 5 points, avec un intervalle de −7 à −3. Un problème résolu coûte 0,16 €, contre 0,09 € avant. Que décider ?",
+      "options": [
+        {"t": "Livrer dans toutes les langues, car la métrique principale gagne nettement", "ok": false, "why": "Le garde-fou par langue est franchi : même la borne haute, −3, dépasse la perte admise. Vrai si l'allemand était resté au-dessus de −2."},
+        {"t": "Livrer partout sauf en allemand, qui garde la version actuelle", "ok": true, "why": "Le gain est réel et le coût reste sous le plafond. Seul l'allemand franchit sa marge, donc lui seul attend un correctif."},
+        {"t": "Ne livrer dans aucune langue, car le coût par problème a presque doublé", "ok": false, "why": "0,16 € reste sous le plafond de 0,20 € fixé avant le test. Vrai si le coût dépassait ce plafond."},
+        {"t": "Prolonger le test jusqu'à ce que l'allemand repasse au-dessus de la marge", "ok": false, "why": "S'arrêter quand le chiffre plaît, c'est choisir une bonne série de hasard. Cela se défendrait si l'intervalle touchait la marge."}
+      ],
+      "takeaway": "Un résultat ambigu se tranche avec les garde-fous écrits avant, segment par segment."
     }
   ]
 }

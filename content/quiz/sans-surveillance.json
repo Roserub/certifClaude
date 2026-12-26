@@ -18,7 +18,7 @@
     },
     {
       "q": "Personne ne peut répondre aux demandes d'autorisation. Quel réglage ?",
-      "a": "`--permission-mode dontAsk`, ou `--permission-prompts none` si un hôte répond d'habitude : ce qui demanderait un accord est refusé et l'exécution continue."
+      "a": "`--permission-mode dontAsk`, ou `--permission-prompts none` si une application hôte répond d'habitude : ce qui demanderait un accord est refusé et l'exécution continue."
     },
     {
       "q": "Comment rendre une tâche planifiée insensible aux retards, sauts et doublons ?",
@@ -47,6 +47,14 @@
     {
       "q": "Quelle combinaison de capacités ne jamais réunir dans un même job ?",
       "a": "Lire du texte non fiable et détenir un droit d'écriture ou un secret de production. On sépare le diagnostic (agent) de l'action (code)."
+    },
+    {
+      "q": "Quelles sont les quatre parties d'un objectif autonome ?",
+      "a": "Un état final mesurable, la commande qui le prouve, les contraintes à ne pas violer (autres tests, API publique) et une borne en tours, en temps ou en budget. « Améliore le code » n'en a aucune."
+    },
+    {
+      "q": "Quels chiffres suivre pour garder ou retirer un agent sans surveillance ?",
+      "a": "Le taux d'interventions utiles, d'escalades et de fausses corrections, et le coût par intervention utile. Le responsable nommé fixe le seuil de retrait avant le lancement."
     }
   ],
   "questions": [
@@ -89,7 +97,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un job nocturne lance `claude -p` pour mettre à jour des dépendances, avec un token qui peut pousser des branches. Une nuit sur trois, il reste bloqué sur une demande d'autorisation, et aucune PR ne sort. Ces demandes portent sur des commandes annexes, dont la mise à jour pouvait se passer. L'équipe relit les PR à 8 h. Que changer ?",
+      "stem": "Un job nocturne met à jour des dépendances avec `claude -p`, et un token qui peut pousser des branches. Ses demandes d'autorisation partent vers un outil d'approbation interne, où une personne répond en journée. Une nuit sur trois, il reste bloqué sur une demande, et aucune PR ne sort. Ces demandes portent sur des commandes annexes, dont la mise à jour pouvait se passer. L'équipe relit les PR à 8 h. Que changer ?",
       "options": [
         {
           "t": "Envoyer chaque demande à l'astreinte, avec un délai pour répondre",
@@ -448,6 +456,70 @@
         }
       ],
       "takeaway": "Un bail expiré n'arrête pas son ancien détenteur : c'est le destinataire de l'écriture qui doit le refuser."
+    },
+    {
+      "id": "unattended-13",
+      "obj": [
+        "D8.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "À 2 h, la base du service de commandes ralentit. En trois minutes, la supervision émet 60 alertes de types différents : latence, erreurs, files pleines, sondes. Chaque alerte lance un agent, avec une clé d'idempotence tirée du service et de l'identifiant de l'alerte. Résultat : 60 enquêtes sur la même cause, et neuf PR concurrentes. Quel changement corrige le problème ?",
+      "options": [
+        {
+          "t": "Réserver chaque clé de façon atomique, avec une contrainte d'unicité en base",
+          "ok": false,
+          "why": "Les 60 clés sont vraiment différentes, donc les 60 réservations réussissent. Cette réservation protège contre deux livraisons de la même alerte."
+        },
+        {
+          "t": "Limiter à cinq agents simultanés, et mettre les autres alertes en file",
+          "ok": false,
+          "why": "Les 60 enquêtes ont quand même lieu, par paquets de cinq. Ce plafond complète un regroupement, il ne le remplace pas."
+        },
+        {
+          "t": "Regrouper les alertes du service pendant trois minutes, puis lancer un agent",
+          "ok": true,
+          "why": "Les 60 alertes deviennent un seul travail, avec toutes les preuves réunies. L'enquête part trois minutes plus tard."
+        },
+        {
+          "t": "Réduire la clé au nom du service, sans l'identifiant de l'alerte",
+          "ok": false,
+          "why": "La panne du mois prochain porterait la même clé, et serait ignorée comme un doublon. Une clé trop large cache les vraies nouvelles pannes."
+        }
+      ],
+      "takeaway": "Une clé dédoublonne la même alerte. Contre une tempête, on regroupe par service et par fenêtre de temps."
+    },
+    {
+      "id": "unattended-14",
+      "obj": [
+        "D8.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Chaque heure, un déploiement planifié des Managed Agents trie des tickets. À 10 h 05, sa responsable voit que l'agent ferme des tickets à tort. Elle met aussitôt le déploiement en pause. À 10 h 20, des tickets se ferment encore, et l'historique ne montre aucun nouveau départ. Quelle est la cause la plus probable ?",
+      "options": [
+        {
+          "t": "La pause est comptée en UTC, et ne prendra effet qu'à l'heure suivante",
+          "ok": false,
+          "why": "Une pause bloque les départs dès qu'elle est posée. Le fuseau compte pour l'expression cron, pas pour la pause."
+        },
+        {
+          "t": "La session partie à 10 h continue, car la pause ne bloque que les départs",
+          "ok": true,
+          "why": "La pause agit sur le déclencheur. Il faut aussi interrompre la session en cours, avec un `user.interrupt`."
+        },
+        {
+          "t": "Les exécutions manquées pendant la pause sont rejouées l'une après l'autre",
+          "ok": false,
+          "why": "Les départs manqués ne sont pas rejoués. Et une exécution rejouée apparaîtrait comme un nouveau départ dans l'historique."
+        },
+        {
+          "t": "Le webhook de départ a été livré deux fois, donc deux agents se suivent",
+          "ok": false,
+          "why": "Ici, une horloge lance l'agent, pas un webhook. Un second agent aurait aussi laissé un départ dans l'historique."
+        }
+      ],
+      "takeaway": "Un arrêt immédiat a deux moitiés : couper le déclencheur, puis arrêter les sessions en cours."
     }
   ]
 }

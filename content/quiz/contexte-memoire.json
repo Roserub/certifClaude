@@ -55,6 +55,14 @@
     {
       "q": "Comment éviter qu'une mémoire d'agent se contredise ?",
       "a": "Un fait par note, daté et sourcé. À l'écriture, on **remplace** l'ancienne note. On retire ce que rien n'a confirmé, et on ne charge au départ qu'un index court."
+    },
+    {
+      "q": "Comment trouver le bloc du prompt à réduire ?",
+      "a": "Avec `count_tokens` : compter la requête entière, retirer un bloc à la fois et recompter. On multiplie chaque poids par le nombre d'appels, on réduit un seul poste, puis on rejoue l'eval."
+    },
+    {
+      "q": "Comment valider une politique de compaction de bout en bout ?",
+      "a": "Donner une information, déclencher la compaction, puis confier une tâche qui en dépend. On compare le taux de réussite avec et sans compaction."
     }
   ],
   "questions": [
@@ -449,6 +457,38 @@
         }
       ],
       "takeaway": "Une mémoire s'entretient à l'écriture : un fait, une date, une source, une seule version."
+    },
+    {
+      "id": "contexte-13",
+      "obj": [
+        "D1.4"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent tourne sur un modèle dont la fenêtre fait 200 000 tokens, avec un `max_tokens` de 32 000. Un seul résultat d'outil peut peser 40 000 tokens. L'équipe veut aussi garder 10 000 tokens de marge. Elle a réglé la compaction à seuil sur 170 000, et des réponses s'arrêtent parfois avant la fin. Quel est le seuil le plus haut qui laisse assez de place ?",
+      "options": [
+        {
+          "t": "168 000 tokens, soit la fenêtre moins la sortie",
+          "ok": false,
+          "why": "Un résultat de 40 000 tokens ajouté après une réponse complète dépasserait la fenêtre. Ce calcul suffirait à un agent sans outil, si l'on renonce à la marge."
+        },
+        {
+          "t": "150 000 tokens, la valeur par défaut de l'API",
+          "ok": false,
+          "why": "150 000 + 40 000 + 32 000 font 222 000, plus que la fenêtre. La valeur par défaut ne connaît ni ta sortie ni tes outils."
+        },
+        {
+          "t": "118 000 tokens, une fois retirés la sortie, l'outil et la marge",
+          "ok": true,
+          "why": "200 000 − 32 000 − 40 000 − 10 000 = 118 000. Après une réponse complète et le plus gros résultat d'outil, l'entrée suivante tient encore dans la fenêtre."
+        },
+        {
+          "t": "50 000 tokens, le minimum accepté par l'API",
+          "ok": false,
+          "why": "La place suffirait largement, mais le résumé serait réécrit bien plus souvent, et payé à chaque fois. On demande ici le seuil le plus haut qui convient."
+        }
+      ],
+      "takeaway": "Seuil au plus : fenêtre, moins la sortie, moins le plus gros résultat d'outil, moins une marge."
     }
   ]
 }

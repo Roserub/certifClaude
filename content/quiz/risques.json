@@ -10,7 +10,9 @@
     {"q": "Pourquoi une limite en requêtes par minute ne suffit-elle pas ?", "a": "Une seule requête d'agent peut consommer des millions de tokens. Il faut un quota en tokens par tenant et un plafond par tâche."},
     {"q": "Que contient la chaîne d'approvisionnement (*supply chain*) d'un agent ?", "a": "Modèle, SDK et paquets, serveurs MCP, plugins, Skills et corpus documentaire. Plusieurs peuvent changer sans déploiement de ta part."},
     {"q": "Pourquoi le nom d'un serveur MCP n'est-il pas un bon critère d'allowlist ?", "a": "L'utilisateur choisit ce nom. Il faut autoriser par URL (`serverUrl`) ou par commande exacte (`serverCommand`)."},
-    {"q": "Que vaut un plan B jamais testé dans le registre ?", "a": "Rien. Il n'abaisse pas le risque résiduel tant qu'un exercice ne l'a pas validé."}
+    {"q": "Que vaut un plan B jamais testé dans le registre ?", "a": "Rien. Il n'abaisse pas le risque résiduel tant qu'un exercice ne l'a pas validé."},
+    { "q": "Un système neuf n'a connu aucun incident. Comment noter la probabilité d'un scénario ?",
+      "a": "D'après l'accès. Un inconnu sans compte, qui peut réessayer gratuitement, vaut 4 ou 5. Un salarié authentifié et journalisé fait baisser la note, sans la ramener à zéro." }
   ],
   "questions": [
     {
@@ -113,6 +115,17 @@
         {"t": "Un document de la base est périmé, et l'agent donne une consigne dépassée", "ok": false, "why": "Ce scénario ne dépend pas des nouveaux outils. Il relève de la fraîcheur du corpus existant."}
       ],
       "takeaway": "Un nouvel outil se juge avec les autres : c'est la combinaison qui crée le scénario."
+    },
+    {
+      "id": "risques-10", "obj": ["A5.3"], "type": "single", "level": 3,
+      "stem": "Une enseigne prépare deux agents et ne peut en sécuriser qu'un avant le lancement. L'agent du site public rembourse jusqu'à 80 euros sur un simple numéro de commande, sans compte, et l'argent parti ne se récupère pas. L'agent d'exploitation peut supprimer toute la base de recherche : deux administrateurs nommés y ont accès, et la restauration est testée chaque mois. Lequel passe d'abord ?",
+      "options": [
+        {"t": "L'agent public, car un inconnu peut recommencer sans fin et l'argent ne revient pas", "ok": true, "why": "L'accès ouvert donne une probabilité haute, et l'effet est irréversible. Une petite perte répétée des milliers de fois devient une grosse perte."},
+        {"t": "L'agent d'exploitation, car une base entière pèse plus lourd que 80 euros", "ok": false, "why": "La restauration testée rend la base, donc l'impact baisse. Bon choix si aucune sauvegarde n'avait été vérifiée."},
+        {"t": "L'agent d'exploitation, car un administrateur se trompe plus souvent qu'un client ne fraude", "ok": false, "why": "Deux personnes nommées ont bien moins d'occasions qu'un site ouvert à tous. L'argument compterait si toute l'entreprise avait cet accès."},
+        {"t": "Aucun des deux, car il faut un premier incident pour noter la probabilité", "ok": false, "why": "Un agent qui n'est pas lancé n'a pas d'historique. On note d'après l'accès, puis on corrige la note avec les incidents réels."}
+      ],
+      "takeaway": "Demande qui peut déclencher le scénario, et si l'effet s'annule. Un accès ouvert et un effet définitif passent devant un scénario plus spectaculaire."
     }
   ]
 }

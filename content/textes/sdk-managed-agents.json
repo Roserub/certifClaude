@@ -48,7 +48,8 @@
   "sma-09": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
   "sma-10": "l-agent-sdk",
   "sma-11": "l-agent-sdk",
-  "sma-12": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle"
+  "sma-12": "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle",
+  "sma-13": "managed-agents"
  },
  "moqueries": [
   "Ta réponse est idle. Elle n'est pas finie.",

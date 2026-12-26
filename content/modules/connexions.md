@@ -23,7 +23,7 @@ sources:
 - Une donnée nécessaire **à chaque fois** n'a pas besoin d'outil : ton code la lit et la met dans le prompt.
 - Prends un **outil natif** pour une seule application, **MCP** quand plusieurs applications partagent la capacité, une **CLI** quand l'agent a déjà un shell isolé et qu'une bonne commande existe.
 - Ne **passe la main à un autre agent** (*agent-to-agent*, *agent handoff*) que si l'autre côté a son propre jugement, ses propres outils et un autre responsable.
-- La latence vient surtout du **nombre d'allers-retours** avec le modèle, rarement du protocole.
+- La latence vient en général du **nombre d'allers-retours** avec le modèle, rarement du protocole.
 - Dans tous les cas, l'identité vient de la **session**, jamais d'un argument choisi par le modèle.
 
 ## Cinq mécanismes, un même besoin
@@ -70,9 +70,9 @@ q4 -> r4 "oui"
 q4 -> r5 "non"
 ```
 
-L'ordre des questions compte. La première élimine des outils inutiles : si la donnée sert à chaque requête, passer par un outil gaspille un aller-retour, et le modèle peut oublier de l'appeler. La deuxième écarte presque toujours l'agent-to-agent, le mécanisme le plus coûteux.
+L'ordre des questions compte. La première élimine des outils inutiles : si la donnée sert à chaque requête, passer par un outil gaspille un aller-retour, et le modèle peut oublier de l'appeler. La deuxième écarte le plus souvent l'agent-to-agent, le mécanisme le plus coûteux.
 
-Une contrainte stricte peut court-circuiter l'arbre. Si l'énoncé impose Bedrock ou la zero data retention (ZDR), le *MCP connector*, où l'API appelle elle-même tes serveurs MCP, est exclu. MCP ne l'est pas : ton propre client reste possible. Si l'action est irréversible, écarte la CLI, où Claude compose lui-même ses commandes, au profit d'un outil dédié.
+Une contrainte stricte peut court-circuiter l'arbre. Le *MCP connector*, où l'API appelle elle-même tes serveurs MCP, est exclu dans trois cas : l'énoncé impose Amazon Bedrock ou l'offre Google Cloud gérée par Google, il impose la zero data retention (ZDR), ou le serveur n'est joignable que depuis ton réseau privé. MCP, lui, ne l'est pas : ton propre client reste possible. Pour un serveur privé, les *MCP tunnels* ouvrent un passage depuis ton réseau, mais ils sont encore en aperçu (*research preview*) sur la plateforme développeur. Si l'action est irréversible, écarte la CLI, où Claude compose lui-même ses commandes, au profit d'un outil dédié.
 
 ## Les six critères
 
@@ -139,13 +139,13 @@ La sortie compte autant. Une API brute renvoie souvent 200 champs quand l'agent 
 
 ### Outil natif
 
-C'est le choix par défaut dans une application à toi. Le schéma, la validation, les droits et le journal vivent dans ton code, à un seul endroit. Tu maîtrises la forme du résultat. La limite apparaît quand une deuxième application copie le même outil : les deux versions divergent en quelques semaines.
+C'est le choix par défaut dans une application à toi. Le schéma, la validation, les droits et le journal vivent dans ton code, à un seul endroit. Tu maîtrises la forme du résultat. La limite apparaît quand une deuxième application copie le même outil : les deux versions finissent par diverger.
 
 Les outils serveur d'Anthropic (*server tools*), comme la recherche web, entrent dans la même case : tu les déclares, Anthropic les exécute.
 
 ### CLI
 
-La CLI convient aux agents qui ont **déjà** un shell isolé, comme les agents de code. `git`, `gh`, `kubectl`, `terraform` et `psql` sont très bien connus du modèle. Une commande peut en composer d'autres : `kubectl get pods -o json | jq ...` fait en un tour ce qui en demanderait trois.
+La CLI convient aux agents qui ont **déjà** un shell isolé, comme les agents de code. `git`, `gh`, `kubectl`, `terraform` et `psql` sont des commandes répandues, que le modèle connaît bien. Une commande peut en composer d'autres : `kubectl get pods -o json | jq ...` fait en un tour ce qui en demanderait trois.
 
 Son défaut est l'opacité. Pour ton harness, `kubectl get` et `kubectl delete` sont deux chaînes de texte. Filtrer du texte de shell est fragile : guillemets, sous-commandes, variables. Sors donc les actions sensibles du shell pour en faire des **outils dédiés**, aux arguments typés. Tu pourras y accrocher une validation, un rendu lisible et un journal.
 
@@ -184,7 +184,7 @@ Distingue deux situations. Un **sous-agent** appartient à ton système : tu cho
 Pour ce second cas, il existe un protocole ouvert, **A2A** (Agent2Agent), aujourd'hui en version 1.0. Deux notions suffisent à comprendre sa logique :
 
 - l'**Agent Card**, un fichier JSON que l'agent publie, en général à une adresse convenue de son domaine. Elle dit qui il est, ce qu'il sait faire, où le joindre et **comment s'authentifier**. Une fiche publique n'ouvre pas l'agent à tout le monde : elle annonce l'authentification qu'il exige ;
-- la **task**, l'unité de travail confiée. Un appel de fonction répond ou échoue. Une task peut aussi **attendre**, et c'est ton code qui la suit.
+- la **task**, l'unité de travail confiée. Un appel de fonction répond ou échoue. Une task peut aussi **attendre**, et c'est ton code qui la suit. Pour une demande simple, l'agent peut répondre par un message direct, sans créer de task.
 
 ```flow
 title: Une task peut attendre : ton code prévoit chaque issue
@@ -202,7 +202,7 @@ w -> k
 
 Quand la task réclame un **accès**, ton code l'obtient auprès de la personne ou du système habilité. Le modèle ne l'improvise pas.
 
-Par défaut, un appel A2A **attend** que la task se termine ou se mette en pause. Pour un travail de plusieurs jours, demande un retour immédiat, puis suis la task par interrogation régulière (*polling*), par streaming ou par webhook.
+Par défaut, un appel A2A **attend** que la task se termine ou se mette en pause. Pour un travail de plusieurs jours, demande un retour immédiat, puis suis la task par interrogation régulière (*polling*), par streaming ou par webhook. Le polling marche toujours. Les deux autres demandent que l'Agent Card les annonce.
 
 Garde l'identifiant de la task dans une base, pas dans le contexte du modèle : un redémarrage de ton agent au deuxième jour ne perd pas un dossier qui en dure trois.
 
@@ -223,11 +223,11 @@ a -> a "vérifie : même envoi, statut connu"
 a --> u "réponse reformulée"
 ```
 
-Si le partenaire n'a besoin que d'une réponse courte et prévisible, une API ou un serveur MCP avec un outil `track_shipment` reste préférable. Deux modèles qui dialoguent consomment chacun des tokens, ajoutent de l'attente et multiplient les erreurs possibles. Si chacun réussit 95 % du temps, la chaîne réussit environ 90 % du temps.
+Si le partenaire n'a besoin que d'une réponse courte et prévisible, une API ou un serveur MCP avec un outil `track_shipment` reste préférable. Deux modèles qui dialoguent consomment chacun des tokens, ajoutent de l'attente et multiplient les erreurs possibles. Si chacun réussit 95 % du temps, indépendamment de l'autre, la chaîne réussit environ 90 % du temps.
 
 ## Sécurité : où vit l'identifiant, au nom de qui on agit
 
-Deux familles de risques reviennent partout. Avec l'**exposition d'identifiants** (*credential exposure*), un secret devient lisible ou circule là où il ne devrait pas. Avec l'**escalade de privilèges** (*privilege escalation*), quelqu'un obtient, à travers l'agent, plus que ses propres droits. L'examen demande de **nommer le risque et sa parade**, un par un.
+Deux familles de risques reviennent partout. Avec l'**exposition d'identifiants** (*credential exposure*), un secret devient lisible ou circule là où il ne devrait pas. Avec l'**escalade de privilèges** (*privilege escalation*), quelqu'un obtient, à travers l'agent, plus que ses propres droits. Entraîne-toi à **nommer le risque et sa parade**, un par un.
 
 | Mécanisme | Risque typique | Parade précise |
 |---|---|---|
@@ -235,7 +235,7 @@ Deux familles de risques reviennent partout. Avec l'**exposition d'identifiants*
 | CLI | **Identifiants lisibles** : une commande `env` ou la lecture d'un fichier suffit à les obtenir | Token court et limité, ajouté hors de la sandbox, à la sortie réseau. Egress limité à une allowlist |
 | MCP en stdio | Le serveur tourne avec **tous les droits de l'utilisateur** du poste | Source vérifiée, version épinglée, sandbox, approbation avant lancement |
 | MCP distant | **Token passthrough** (faire suivre un token émis pour un autre service), ou scopes trop larges | Token émis pour ce seul serveur (*audience*), autre token pour le service qu'il appelle, scopes minimaux |
-| Autre agent | **Délégation en chaîne** : l'agent distant agit avec plus de droits que l'utilisateur d'origine | Token propre à la task, droits qui ne se retransmettent pas, réponse traitée comme non fiable |
+| Autre agent | **Délégation en chaîne** : l'agent distant agit avec plus de droits que l'utilisateur d'origine | Token court, limité à cette task et utilisable par ce seul agent, réponse traitée comme non fiable |
 
 ### Le modèle ne choisit jamais l'identité
 
@@ -346,7 +346,7 @@ Un choix se révise sur des faits, pas sur une mode.
 | Plusieurs hôtes, politique commune, fournisseur qui le maintient | MCP |
 | Autre organisation, tâche longue, règles propres, *agent handoff* | Agent-to-agent, protocole A2A |
 | Même équipe, contexte à isoler | Sous-agent |
-| Bedrock, ZDR ou serveur privé, avec MCP | Ton propre client MCP |
+| Bedrock, ZDR ou serveur privé, avec MCP | Ton propre client MCP, car le MCP connector est exclu |
 | Latence trop haute | Réduire les tours, puis paralléliser, et seulement ensuite changer de protocole |
 | Trop de définitions | Allowlist, puis [découverte progressive](#/m/decouverte-progressive) |
 | Fuite entre clients | Identité prise dans la session, contrôle dans l'outil |

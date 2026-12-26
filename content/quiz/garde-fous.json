@@ -51,6 +51,22 @@
     {
       "q": "Pourquoi des pseudonymes stables plutôt que des étoiles pour les PII ?",
       "a": "`[CLIENT_1]` garde le lien entre deux mentions de la même personne, donc la tâche reste faisable. La table de correspondance reste chez toi."
+    },
+    {
+      "q": "Autre langue, texte encodé, image, appel direct de l'API : comment fermer toutes ces voies à la fois ?",
+      "a": "Mettre la règle au **point de passage commun** : le service qui exécute l'action, avec l'identité de la session. Un filtre par voie en oublie toujours une. Le filtre d'entrée reste un premier tri."
+    },
+    {
+      "q": "Pourquoi une sandbox doit-elle isoler les fichiers et le réseau ensemble ?",
+      "a": "Sans isolation du réseau, un fichier lu peut sortir. Sans isolation des fichiers, le code peut lire des secrets, ou modifier la configuration et rouvrir le réseau."
+    },
+    {
+      "q": "Comment un agent peut-il payer sur un IBAN qu'il n'a jamais lu ?",
+      "a": "Claude écrit `[IBAN_1]` dans l'appel. Le code de l'outil le remplace par le vrai IBAN juste avant d'appeler la banque, puis masque la réponse avec la même table."
+    },
+    {
+      "q": "Qu'est-ce que contourner un refus, et que fait-on à la place ?",
+      "a": "C'est reformuler en boucle, ou essayer les modèles un par un jusqu'à ce que l'un accepte. À la place : un seul fallback si la demande est légitime, sinon un message clair et un humain. On suit aussi les refus par utilisateur."
     }
   ],
   "questions": [
@@ -249,7 +265,7 @@
           "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict positif."
         }
       ],
-      "takeaway": "Toute réponse inattendue d'un classifieur vaut un blocage, et son refus est un signal fort."
+      "takeaway": "Toute réponse inattendue d'un classifieur de sûreté vaut un blocage, et son refus est un signal fort."
     },
     {
       "id": "garde-fous-07",
@@ -384,6 +400,75 @@
         }
       ],
       "takeaway": "Un refus est un résultat à traiter, pas une erreur à relancer."
+    },
+    {
+      "id": "garde-fous-11",
+      "obj": [
+        "A5.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une compagnie aérienne rembourse ses clients par un chatbot et par une application mobile. Les deux appellent le même service de remboursement. Au-delà de 150 euros, un responsable doit valider. Un filtre placé devant le chatbot bloque les demandes plus élevées. En un mois, des remboursements de 900 euros sont passés par une demande écrite en portugais, par une photo contenant la demande, et par des appels directs au service. Quelle correction ferme ces trois chemins ?",
+      "options": [
+        {
+          "t": "Ajouter au filtre la lecture des images, et des exemples de demandes en portugais",
+          "ok": false,
+          "why": "On ferme deux voies, jusqu'à la prochaine langue ou le prochain format. L'appel direct ne passe toujours pas par le filtre. Ce réglage améliore un premier tri."
+        },
+        {
+          "t": "Poser un hook `PreToolUse` sur l'outil de remboursement, avec `onFailure: \"block\"`",
+          "ok": false,
+          "why": "Le hook arrête l'agent dans toutes les langues, mais il ne voit pas les appels directs. Il conviendrait si l'agent était le seul à appeler ce service."
+        },
+        {
+          "t": "Faire refuser par le service tout montant au-delà du plafond sans validation",
+          "ok": true,
+          "why": "Chatbot, application et appels directs passent tous par ce service. La règle porte sur le montant, donc ni la langue ni le format ne la contournent."
+        },
+        {
+          "t": "Faire relire la conversation entière et la réponse par un classifieur plus capable",
+          "ok": false,
+          "why": "Il verrait mieux une demande découpée ou déguisée, avec une part d'erreurs. Un appel direct n'a pas de conversation à relire."
+        }
+      ],
+      "takeaway": "Ne pose pas un filtre par voie : mets la règle là où toutes les voies passent."
+    },
+    {
+      "id": "garde-fous-12",
+      "obj": [
+        "D7.1"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Un agent de paie prépare des virements. La politique interdit d'envoyer un IBAN à Claude, donc ton code remplace chaque IBAN du message par `[IBAN_1]`, `[IBAN_2]`, et garde la table. Deux défauts apparaissent. La banque rejette les virements, car l'outil lui transmet `[IBAN_1]`. Et la réponse de la banque, lue par Claude, contient des IBAN en clair. Quelles corrections respectent la politique ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Mettre la table de correspondance dans le system prompt, pour que Claude écrive le vrai IBAN",
+          "ok": false,
+          "why": "Les virements passeraient, mais tous les IBAN partiraient vers le modèle. La politique l'interdit."
+        },
+        {
+          "t": "Remplacer le pseudonyme par le vrai IBAN dans le code de l'outil, juste avant l'appel",
+          "ok": true,
+          "why": "Claude désigne le compte, ton code connaît son numéro. La vraie valeur ne passe jamais par le modèle."
+        },
+        {
+          "t": "Masquer les IBAN à l'export des journaux, et les laisser en clair dans le contexte",
+          "ok": false,
+          "why": "Les journaux seraient protégés, mais Claude lirait encore les IBAN. Cette mesure s'ajoute aux autres, elle ne les remplace pas."
+        },
+        {
+          "t": "Masquer la réponse de la banque avec la même table, avant que Claude la lise",
+          "ok": true,
+          "why": "Un résultat d'outil est une entrée du modèle comme une autre. La même table garde les mêmes pseudonymes d'un tour à l'autre."
+        },
+        {
+          "t": "Remplacer chaque IBAN par des étoiles, pour ne plus avoir de table à garder",
+          "ok": false,
+          "why": "L'outil ne saurait plus quel compte payer. Le masquage sans retour convient quand la donnée ne sert pas à la tâche."
+        }
+      ],
+      "takeaway": "Pseudonyme vers Claude, vraie valeur dans le code de l'outil, et le même masquage sur les résultats."
     }
   ]
 }

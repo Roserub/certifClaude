@@ -35,6 +35,12 @@ Ton application envoie 300 requêtes par minute, pour une limite de 4 000. Pourt
 
 La dernière ligne surprend. Baisser `max_tokens` « pour économiser du quota » ne libère rien en soi : seuls les tokens produits comptent. Un plafond trop bas réduit la sortie seulement parce qu'il coupe des réponses, qu'il faut souvent redemander.
 
+Ces règles sont celles de l'API Claude. Ailleurs, vérifie-les :
+
+- **Amazon Bedrock, endpoint `bedrock-runtime`** : `max_tokens` est déduit du quota **au début** de la requête, puis la part inutilisée est rendue à la fin. Là, un plafond trop haut réduit vraiment le nombre de requêtes simultanées. Un token de sortie peut aussi compter pour plusieurs, selon le modèle : c'est le *burndown rate*.
+- **Google Cloud (offre gérée par Google) et Microsoft Foundry** : les quotas sont ceux du fournisseur, et c'est à lui qu'on demande une hausse.
+- **Claude Platform on AWS** : les limites sont celles d'Anthropic, comme sur cette page, mais on ne peut pas régler de limite par minute pour un workspace.
+
 ### Un seau, pas une fenêtre
 
 L'API utilise l'algorithme du **token bucket** : un seau se remplit en continu et chaque requête y puise. (Ici « token » désigne une unité du seau, pas un morceau de texte.)
@@ -53,15 +59,15 @@ seg "vide" 6 plain
 
 Une limite de 60 requêtes par minute peut donc s'appliquer comme une requête par seconde. Une rafale provoque des 429, même si la minute entière reste sous la limite. **Étaler** les envois compte donc autant que respecter la moyenne.
 
-Une quatrième limite s'ajoute, la **ramp limit** : la vitesse à laquelle ton usage d'un modèle peut grandir. À chaque minute, tu peux dépasser ton pic récent d'un certain pas, pas davantage. Un job qui passe de zéro à plein régime en dix secondes peut recevoir un 429 alors qu'il est loin de ses quotas. Le code d'erreur est `ramp_limit_exceeded`, et le remède est une montée par étapes. Les tokens lus depuis le cache n'y comptent pas non plus.
+Une quatrième limite s'ajoute, la **ramp limit** : la vitesse à laquelle ton usage d'un modèle peut grandir. À chaque minute, tu peux dépasser ton pic récent d'un certain pas, pas davantage. Un job qui passe de zéro à plein régime en dix secondes peut recevoir un 429 alors qu'il est loin de ses quotas. Le type d'erreur reste `rate_limit_error`, et le détail `error.details.error_code` vaut `ramp_limit_exceeded`. Le remède est une montée par étapes. Les tokens lus depuis le cache n'y comptent pas non plus.
 
 ### Où sont posées les limites
 
-Le **palier d'usage** (*usage tier*) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after`, jusqu'au mois suivant ou jusqu'à un palier plus haut : attendre un peu n'y change rien. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie une erreur **400**. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, au lieu de les figer dans son code.
+Le **palier d'usage** (*usage tier*) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after`, avec le détail `enforced_spend_limit_reached`, jusqu'au mois suivant ou jusqu'à un palier plus haut : attendre un peu n'y change rien. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie une erreur **400**. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, au lieu de les figer dans son code.
 
 Un **workspace** peut recevoir une limite plus basse que celle de l'organisation. Retiens deux propriétés :
 
-- Une limite de workspace **plafonne**, elle ne réserve pas. Elle protège les autres workspaces de celui-ci, jamais l'inverse.
+- Une limite de workspace **plafonne**, elle ne réserve pas. Elle protège les autres workspaces de celui-ci. Elle ne protège pas celui-ci des autres.
 - Elle ne peut pas dépasser celle de l'organisation. Créer dix workspaces ne donne pas dix fois le quota.
 
 Pour protéger la production, on plafonne donc l'autre workspace :
@@ -104,7 +110,7 @@ Une autre contrainte se cache parfois dans **ton** code : le nombre d'appels sim
 
 ## Lever la contrainte au moindre coût
 
-Une contrainte peut être un débit, une latence, un coût ou une qualité. Quatre familles de leviers existent, et chacune n'agit que sur certaines contraintes.
+Une contrainte peut être un débit, une latence, un coût ou une qualité. Voici les principaux leviers. Chacun n'agit que sur certaines contraintes.
 
 | Levier | Agit sur | N'agit pas sur | Ce que tu risques |
 |---|---|---|---|
@@ -176,7 +182,7 @@ lim <-> api "en-têtes de quota"
 
 **Priorités.** Ne compte pas sur l'API pour classer tes requêtes. Son Priority Tier, un engagement commercial de capacité, n'est plus vendu : seuls les contrats en cours vont à leur terme, sur des modèles plus anciens. Pour une capacité garantie, il faut passer par l'équipe commerciale d'Anthropic. L'ordre de passage est donc **ta** responsabilité. Réserve une part du quota à l'interactif, et garde un débit minimal pour le trafic de fond, sinon il n'avance jamais (*starvation*).
 
-**Pilotage par les en-têtes.** Chaque réponse indique ce qui reste, par exemple `anthropic-ratelimit-output-tokens-remaining`. Le limiteur estime le coût d'une requête avant l'envoi, puis se corrige avec `usage` après la réponse. Il ralentit avant le 429 au lieu de le subir. Quand un 429 arrive quand même, suis les règles de [la fiabilité](#/m/fiabilite).
+**Pilotage par les en-têtes.** Chaque réponse de l'API Claude indique ce qui reste, par exemple `anthropic-ratelimit-output-tokens-remaining`. Foundry n'envoie pas ces en-têtes : là, le limiteur compte seul. Le limiteur estime le coût d'une requête avant l'envoi, puis se corrige avec `usage` après la réponse. Il ralentit avant le 429 au lieu de le subir. Quand un 429 arrive quand même, suis les règles de [la fiabilité](#/m/fiabilite).
 
 **Compteur partagé.** Un limiteur gardé dans la mémoire de chaque pod multiplie le débit autorisé par le nombre de pods. Dès que l'autoscaling agit, le total dépasse le quota. Range le compteur dans un stockage partagé.
 
@@ -194,7 +200,7 @@ Un batch est une liste de requêtes Messages traitées en arrière-plan. Tu dép
 | Résultats téléchargeables 29 jours | Copier les résultats chez toi. Incompatible avec le zero data retention |
 | Paramètres validés seulement pendant le traitement | Tester une requête sur l'API Messages avant d'en déposer 80 000 |
 
-Le batch refuse le streaming, le fast mode et le server-side fallback. Les outils serveur y fonctionnent, mais un appel à ton propre outil demande une nouvelle requête : ce n'est pas l'endroit pour une boucle d'agent. Le cache y fonctionne sans garantie (*best effort*) : choisis sa durée d'une heure, mieux adaptée. Message Batches n'existe pas sur toutes les plateformes cloud, comme l'explique [le module sur les surfaces](#/m/surfaces-runtimes).
+Le batch refuse quelques options, dont le streaming, le fast mode et le server-side fallback. Les outils serveur y fonctionnent, mais un appel à ton propre outil demande une nouvelle requête : ce n'est pas l'endroit pour une boucle d'agent. Le cache y fonctionne sans garantie (*best effort*) : choisis sa durée d'une heure, mieux adaptée. Message Batches n'existe pas sur toutes les plateformes cloud, comme l'explique [le module sur les surfaces](#/m/surfaces-runtimes).
 
 ### La reprise partielle
 
@@ -218,6 +224,8 @@ x -> a3 "jamais traitée"
 ```
 
 ```python
+PASSAGERES = {"api_error", "overloaded_error", "timeout_error", "rate_limit_error"}
+
 def trier(client, batch_id, magasin):
     a_relancer, a_corriger = [], []
     for ligne in client.messages.batches.results(batch_id):   # ordre quelconque
@@ -229,17 +237,17 @@ def trier(client, batch_id, magasin):
                 a_corriger.append((cid, res.message.stop_reason))
         elif res.type in ("expired", "canceled"):
             a_relancer.append(cid)                             # non facturée
-        elif res.error.error.type == "invalid_request_error":
-            a_corriger.append((cid, "requête invalide"))
-        else:
+        elif res.error.error.type in PASSAGERES:
             a_relancer.append(cid)                             # erreur serveur
+        else:
+            a_corriger.append((cid, res.error.error.type))     # requête invalide, droit, modèle
     return a_relancer, a_corriger
 ```
 
-L'écriture est un *upsert* par `custom_id` : relire le fichier deux fois ne crée pas de doublon. Et un `succeeded` peut contenir une réponse coupée ou un refus, d'où la lecture de `stop_reason`.
+L'écriture est un *upsert* par `custom_id` : relire le fichier deux fois ne crée pas de doublon. Et un `succeeded` peut contenir une réponse coupée ou un refus, d'où la lecture de `stop_reason`. Si tes requêtes utilisent des outils serveur, `pause_turn` indique un tour inachevé, à continuer dans une nouvelle requête.
 
 ::: example Tenir une échéance avec un batch
-Des rapports doivent être prêts à 8 h. Le batch peut prendre 24 heures, et il faut 2 heures pour rejouer les lignes expirées sur l'API Messages. Le dépôt a donc lieu au plus tard à **6 h la veille**. Si les données n'arrivent qu'à minuit, le batch seul ne tient pas la promesse. Tu peux déposer le batch, l'annuler à 5 h et traiter le reste en direct, à condition d'avoir le quota pour ce reste.
+Des rapports doivent être prêts à 8 h. Le batch peut prendre 24 heures, et il faut 2 heures pour rejouer les lignes expirées sur l'API Messages. Le dépôt a donc lieu au plus tard à **6 h la veille**. Si les données n'arrivent qu'à minuit, le batch seul ne tient pas la promesse. Tu peux déposer le batch, l'annuler à 5 h et traiter le reste en direct, à condition d'avoir le quota pour ce reste. L'annulation n'est pas immédiate : attends l'état `ended`, puis lis les résultats déjà prêts avant de relancer.
 :::
 
 ## Plusieurs tenants, un seul quota
@@ -280,7 +288,9 @@ Un assistant de support doit ouvrir à toute la clientèle dans six semaines.
 
 **5. Les appels simultanés** (*concurrency*)**.** 1 800 par minute font 30 par seconde. À 9 secondes par réponse, il en faut 270 : c'est la taille du pool.
 
-**6. Le scénario dégradé.** Un déploiement casse le cache. L'entrée hors cache passe de 1 500 à 9 000 tokens, soit 16,2 M par minute : 324 % de la nouvelle limite. Les 429 arrivent en quelques secondes, sans un utilisateur de plus.
+**6. La dépense du mois.** Un palier d'usage a aussi un plafond de dépense, séparé des limites par minute. À 450 000 requêtes par jour, un mois en compte 13,5 millions. À 0,7 centime de dollar la requête, cela fait environ 95 000 $. Un palier dont le plafond est de 1 000 $ s'arrêterait dès le premier jour, même avec des limites par minute suffisantes. Il faut donc un palier qui convient sur **les deux** plans.
+
+**7. Le scénario dégradé.** Un déploiement casse le cache. L'entrée hors cache passe de 1 500 à 9 000 tokens, soit 16,2 M par minute : 324 % de la nouvelle limite. Les 429 arrivent en quelques secondes, sans un utilisateur de plus.
 
 ```stack
 title: Après le plan, chaque compteur reste sous 70 % à la pointe
@@ -300,7 +310,7 @@ seg "libre" 7 plain
 seg "marge" 30 data
 ```
 
-**Décision.** Demander le palier d'usage suivant dès maintenant, car l'obtenir prend du temps. Raccourcir les sorties. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le taux de cache.
+**Décision.** Demander dès maintenant un palier dont les limites par minute **et** le plafond de dépense conviennent, car l'obtenir prend du temps. Raccourcir les sorties. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le taux de cache.
 
 ::: key Le taux de cache est un indicateur de capacité
 On le suit d'habitude pour la facture. Dans ce calcul, sa chute suffit à passer de 54 % d'usage à une panne complète.
@@ -311,21 +321,22 @@ On le suit d'habitude pour la facture. Dans ce calcul, sa chute suffit à passer
 
 **Ce qu'on élimine.** Ce n'est pas une surcharge du service, qui donnerait des 529. Ce n'est pas une régression de cache : le taux n'a pas bougé. Le RPM presque vide montre que la taille des requêtes est en cause, pas leur nombre. Un seul tenant produit la saturation : c'est un défaut d'isolation, pas un manque de capacité.
 
-**Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches : les 48 heures promises dépassent les 24 heures d'expiration, la facture est divisée par deux et l'interactif retrouve son quota. Enfin, donner à chaque tenant son token bucket, mesuré en tokens d'entrée, et une file équitable qui les sert à tour de rôle.
+**Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches : les 48 heures promises dépassent les 24 heures d'expiration, l'import coûte moitié moins et l'interactif retrouve son quota. Enfin, donner à chaque tenant son token bucket, mesuré en tokens d'entrée, et une file équitable qui les sert à tour de rôle.
 
 **Ce qu'on n'a pas fait.** Le prochain import aurait aussi rempli le palier d'usage supérieur. Des retries plus nombreux seraient tombés dans un quota déjà plein. Un workspace par tenant aurait limité chacun sans lui garantir de quota, et fragmenté le cache commun. Une limite en nombre de requêtes aurait laissé passer le tenant fautif, qui en faisait peu.
 :::
 
 ## Pièges d'examen
 
-- **« Baisser `max_tokens` pour moins consommer d'OTPM »** : la limite compte les tokens générés, pas le plafond.
+- **« Baisser `max_tokens` pour moins consommer d'OTPM »** : sur l'API Claude, la limite compte les tokens générés, pas le plafond. Sur l'endpoint `bedrock-runtime` d'Amazon Bedrock, ce plafond est réservé au départ.
 - **« Améliorer le cache »** est faux quand l'OTPM est plein, et juste quand c'est l'ITPM.
 - **« Créer plusieurs clés ou workspaces pour multiplier le quota »** : la limite est celle de l'organisation.
 - **« Utiliser un batch »** est faux dès que l'énoncé exige une réponse en minutes, ou en quelques heures sans solution de secours.
 - **« Associer les résultats du batch par leur ordre »** mélange les dossiers sans aucune erreur.
 - **« Relancer le batch entier »** repaie ce qui a réussi. On relance les lignes `expired` et les erreurs serveur.
 - **« La moyenne est sous la limite »** : regarde la pointe à la minute, et même à la seconde.
-- Quand un seul tenant sature, l'examen attend un **quota par tenant**, pas plus de capacité.
+- **« Passer au palier supérieur »** quand un seul tenant sature : il remplira aussi la nouvelle limite. Il faut un **quota par tenant**.
+- **« Les limites par minute suffisent, donc le palier convient »** : vérifie aussi son plafond de dépense mensuel.
 
 ## Fiche de révision
 
@@ -334,6 +345,7 @@ On le suit d'habitude pour la facture. Dans ce calcul, sa chute suffit à passer
 | Capacité | Le minimum de RPM, ITPM ÷ entrée hors cache, OTPM ÷ sortie |
 | ITPM | Compte l'entrée hors cache et les écritures de cache, pas les lectures |
 | OTPM | Compte les tokens générés, thinking compris, pas la valeur de `max_tokens` |
+| Quotas sur Bedrock | Avec `bedrock-runtime`, `max_tokens` est réservé au début de la requête, puis ajusté |
 | Algorithme | Le token bucket se remplit en continu, et une rafale le vide |
 | `ramp_limit_exceeded` | Hausse trop rapide : augmenter par étapes |
 | Plafond de dépense atteint | 429 sans `retry-after` pour celui du palier, 400 pour celui que tu as fixé |
@@ -347,6 +359,6 @@ On le suit d'habitude pour la facture. Dans ce calcul, sa chute suffit à passer
 | Reprise d'un batch | Relancer les lignes expirées et les erreurs serveur, corriger les invalides, lire `stop_reason` |
 | Plusieurs tenants | Un token bucket par tenant, compté en tokens, une file équitable, les imports en batch |
 | Quota inutilisé | Garantir une part à chaque tenant, puis prêter la capacité libre |
-| Plan de capacité | Partir de la pointe et d'un profil mesuré, viser 70 % au plus par compteur, simuler une panne de cache |
+| Plan de capacité | Partir de la pointe et d'un profil mesuré, viser 70 % au plus par compteur, vérifier le plafond de dépense du mois, simuler une panne de cache |
 
 **Le réflexe** : avant de proposer un levier, dis à voix haute quel compteur est plein. Si le levier ne le vide pas, ce n'est pas le bon.

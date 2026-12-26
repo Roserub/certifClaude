@@ -47,6 +47,14 @@
     {
       "q": "Quelles quatre conditions rendent une approbation valable ?",
       "a": "Elle vient d'une personne, extérieure au changement, qui a vu le dernier commit et qui est code owner des chemins touchés."
+    },
+    {
+      "q": "Quelles preuves l'auteur d'une PR générée joint-il ?",
+      "a": "La commande de test et sa sortie, une exécution réelle, le périmètre annoncé et ce qui n'a pas été vérifié. S'il ne sait pas expliquer le changement, la PR est renvoyée sans relecture."
+    },
+    {
+      "q": "Pourquoi ni l'interdiction de l'IA ni la part de code généré ne règlent-elles la responsabilité ?",
+      "a": "Interdite, l'IA risque de servir sans être déclarée. Et un volume ne dit ni si le code est juste, ni qui en répond. Il faut un propriétaire nommé et des contrôles réels."
     }
   ],
   "questions": [
@@ -62,7 +70,7 @@
         {
           "t": "Laisser la classe bloquer le merge, et retirer la relecture humaine",
           "ok": false,
-          "why": "La précision autorise le blocage, mais un défaut sur quatre dixièmes passerait sans personne pour le voir. Il faudrait un rappel proche de 100 %."
+          "why": "La précision autorise le blocage, mais quatre défauts sur dix passeraient sans personne pour les voir. Il faudrait un rappel proche de 100 %."
         },
         {
           "t": "Garder la classe en shadow mode, et maintenir la relecture humaine",
@@ -444,6 +452,70 @@
         }
       ],
       "takeaway": "Celui qui commande un changement risqué n'est pas celui qui l'accepte."
+    },
+    {
+      "id": "revue-13",
+      "obj": [
+        "A7.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un développeur ouvre une PR de 1 300 lignes, écrite par un agent. La description dit « tests verts, prêt à livrer ». Le relecteur demande pourquoi un verrou a été retiré dans le module de paiement. L'auteur répond qu'il ne sait pas, et que la livraison est prévue demain. Que fait le relecteur ?",
+      "options": [
+        {
+          "t": "Il partage la relecture avec un collègue, chacun la moitié des fichiers",
+          "ok": false,
+          "why": "Chacun lirait 650 lignes que l'auteur lui-même ne comprend pas. Bon choix pour une PR expliquée, qui touche deux domaines."
+        },
+        {
+          "t": "Il demande à la revue IA d'expliquer le verrou, puis il approuve",
+          "ok": false,
+          "why": "L'explication d'un modèle est une hypothèse, et personne ne répondrait du changement. Elle aide l'auteur à préparer la sienne."
+        },
+        {
+          "t": "Il renvoie la PR, à découper, à expliquer et à accompagner de preuves",
+          "ok": true,
+          "why": "L'auteur doit savoir dire ce que fait le changement et montrer qu'il marche. Sinon, le relecteur devient l'auteur à sa place."
+        },
+        {
+          "t": "Il approuve derrière un feature flag, et demande l'explication ensuite",
+          "ok": false,
+          "why": "Un verrou de paiement retiré peut faire des dégâts dès la première activation. Bon choix pour un changement compris, dont on teste l'effet."
+        }
+      ],
+      "takeaway": "Pas d'explication ni de preuve : pas de relecture. Un plafond de taille rend cette règle applicable."
+    },
+    {
+      "id": "revue-14",
+      "obj": [
+        "A7.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Après un incident, personne ne sait expliquer un changement écrit par un agent, ni dire qui l'a voulu. La direction reçoit quatre propositions. Laquelle garantit que quelqu'un répondra du prochain changement ?",
+      "options": [
+        {
+          "t": "Interdire les agents sur les dépôts de production, avec un audit par trimestre",
+          "ok": false,
+          "why": "L'usage risque de continuer sans être déclaré. Et un changement écrit à la main n'aurait pas plus de propriétaire."
+        },
+        {
+          "t": "Nommer un propriétaire par changement, et exiger l'accord d'une autre personne",
+          "ok": true,
+          "why": "Une personne sait ce que fait le changement et comment l'annuler, une autre l'accepte. L'outil qui a écrit le code n'y change rien."
+        },
+        {
+          "t": "Faire approuver chaque changement par un second modèle, d'un autre fournisseur",
+          "ok": false,
+          "why": "Les erreurs seraient moins corrélées, mais un modèle ne rend pas de comptes. Bon étage de contrôle avant une approbation humaine."
+        },
+        {
+          "t": "Marquer chaque commit écrit par un agent, et suivre leur part chaque mois",
+          "ok": false,
+          "why": "La mention et le volume informent. Ils ne désignent personne et ne disent pas si le code est juste."
+        }
+      ],
+      "takeaway": "Interdire, marquer, mesurer un volume ou ajouter un modèle : aucune de ces réponses ne nomme une personne responsable."
     }
   ]
 }

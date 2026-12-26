@@ -2,7 +2,7 @@
 id: telemetrie
 title: Télémétrie et instrumentation
 summary: Rendre chaque décision d'un agent reconstituable après coup, sans copier les données des utilisateurs dans ton outil d'observabilité.
-minutes: 35
+minutes: 40
 objectives: [D3.1, A3.4]
 sources:
   - title: OpenTelemetry tracing for the Claude API (Claude Docs)
@@ -66,7 +66,7 @@ sub -> sm
 sub -> st
 ```
 
-Quatre familles de spans suffisent : la **tâche** (racine), l'**appel modèle**, l'**appel d'outil** et l'**étape de contexte** (recherche de documents, compaction). Voici les attributs qui servent vraiment pendant une enquête.
+Quatre familles de spans couvrent l'essentiel : la **tâche** (racine), l'**appel modèle**, l'**appel d'outil** et l'**étape de contexte** (recherche de documents, compaction). Voici les attributs qui servent vraiment pendant une enquête.
 
 | Span | Attributs à poser | Question à laquelle ils répondent |
 |---|---|---|
@@ -83,7 +83,7 @@ OpenTelemetry définit un vocabulaire commun, préfixé `gen_ai.`, pour que ton 
 
 | Attribut | Sens |
 |---|---|
-| `gen_ai.operation.name` | Type d'opération : `chat`, `invoke_agent`, `execute_tool`, `retrieval` |
+| `gen_ai.operation.name` | Type d'opération, par exemple `chat`, `invoke_agent`, `execute_tool` ou `retrieval` |
 | `gen_ai.request.model`, `gen_ai.response.model` | Modèle demandé, modèle qui a répondu |
 | `gen_ai.conversation.id` | Relie les appels d'une même conversation |
 | `gen_ai.tool.name`, `gen_ai.tool.call.id` | Outil et appel précis |
@@ -105,9 +105,9 @@ Ni le SDK ni l'API ne voient tout.
 | Outils serveur et outils du connecteur MCP | non | oui |
 | Tours d'une session Managed Agents | non | oui |
 | Tes propres outils, lancés par le tool runner | oui | non |
-| Appels passés par Bedrock, Vertex AI et Foundry | oui | non |
+| Appels passés par Bedrock, Foundry ou l'offre Vertex AI gérée par Google | oui | non |
 
-Les traces du SDK s'activent dans ton code. Celles de l'API sont configurées par un administrateur, qui ajoute une **destination** OTLP (l'adresse où l'API envoie ses spans, au protocole d'OpenTelemetry). Si les deux sont actives, une même requête produit deux spans du même nom, `anthropic.messages.create`.
+Claude Platform on AWS et l'offre Google Cloud gérée par Anthropic, elles, ont aussi les traces de l'API. Les traces du SDK s'activent dans ton code. Celles de l'API sont configurées par un administrateur, qui ajoute une **destination** OTLP (l'adresse où l'API envoie ses spans, au protocole d'OpenTelemetry). Si les deux sont actives, une même requête produit deux spans du même nom, `anthropic.messages.create`.
 
 ```stack
 title: Une requête, deux spans du même nom, reliés par traceparent
@@ -177,6 +177,26 @@ def run_task(task_id, messages):
 
 Remarque la dernière ligne : l'épuisement du nombre de tours est une issue à part entière. Si tu ne l'écris pas, aucun tableau de bord ne compte les tâches abandonnées.
 
+### Vider les tampons avant la fin du processus
+
+En production, les spans terminés ne partent pas un par un. Le `BatchSpanProcessor` d'OpenTelemetry les garde dans un tampon (*buffer*, une zone d'attente en mémoire) et les envoie par lots, toutes les 5 secondes par défaut en Python. Si le processus disparaît entre deux envois, les derniers spans sont perdus **sans aucune erreur**. Ce sont souvent ceux de l'échec que tu cherches. Il faut donc vider le tampon (*flush*) avant de sortir. Dans le tableau, `provider` est ton *tracer provider*, l'objet d'OpenTelemetry qui crée les spans et les envoie.
+
+| Où tourne ton code | Ce que tu fais |
+|---|---|
+| Job court, étape de CI | Appelle `provider.shutdown()` une seule fois, à la toute fin. En Python, le SDK le fait seul quand le programme se termine normalement |
+| Pod que Kubernetes arrête | Intercepte `SIGTERM`, ferme les spans ouverts, puis appelle `shutdown()`. Tu as 30 secondes par défaut avant `SIGKILL`, qu'on ne peut pas intercepter |
+| Fonction *serverless*, comme AWS Lambda | Appelle `provider.force_flush()` à la fin de **chaque** appel, car l'environnement est gelé ensuite. N'appelle pas `shutdown()` : le prochain appel réutilise le même provider |
+
+```python
+import signal, sys
+
+# Sans cette ligne, SIGTERM tue Python sans vider le tampon.
+# sys.exit() ferme les spans ouverts par « with », puis le SDK appelle shutdown().
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+```
+
+`force_flush()` n'envoie que les spans **terminés**. Appelé à l'intérieur du span de tâche, il envoie les enfants et oublie la racine : ferme d'abord la tâche, vide ensuite.
+
 ## Propager le contexte jusqu'aux sous-agents
 
 Un orchestrateur lance trois sous-agents en parallèle. Si le contexte de trace (*trace context*, l'identifiant de la trace et du span parent) ne les suit pas, tu obtiens quatre traces sans lien, et l'erreur du troisième sous-agent n'est rattachée à rien. C'est le problème d'un `traceparent` perdu entre deux services d'un mesh, avec d'autres frontières.
@@ -201,12 +221,12 @@ note q,w "si le message l'oublie : trace orpheline" danger
 | Threads | En Python ou en Java, un pool de threads ne copie pas le contexte courant | Copie le contexte et lance la fonction dedans |
 | File de messages | Un message n'a pas d'en-têtes HTTP | Mets `traceparent` dans les métadonnées du message |
 | Traitement différé, ou réunion de plusieurs branches (*fan-in*) | Le parent est déjà terminé, ou il y en a plusieurs | Relie les spans par un **span link**, un lien sans parenté |
-| Client HTTP maison vers l'API | Personne n'ajoute l'en-tête, alors que le SDK d'Anthropic le fait seul | Injecte `traceparent` avec le propagateur W3C |
+| Appel HTTP vers l'API | Un client maison n'ajoute pas l'en-tête. Le SDK d'Anthropic l'ajoute, mais avec le propagateur (*propagator*, le composant qui écrit le contexte) de ton application | Injecte `traceparent` toi-même, ou enregistre le propagateur W3C. Python en a un par défaut. En TypeScript, en Go ou en Java, c'est en général à toi de le faire |
 | Agent SDK | Rien : le SDK injecte le contexte dans le processus qu'il lance | Appelle `query()` depuis un span actif |
 
 Deux détails propres à Claude :
 
-- **Le drapeau d'échantillonnage compte.** Échantillonner (*sampling*), c'est ne garder qu'une partie des traces. Si `traceparent` arrive avec le drapeau `sampled` à zéro, l'API n'émet aucun span pour cette requête. Garder 10 % des traces dans ton application supprime donc aussi 90 % des spans de l'API.
+- **Le drapeau d'échantillonnage compte.** Échantillonner (*sampling*), c'est ne garder qu'une partie des traces. Si `traceparent` arrive avec le drapeau `sampled` à zéro, l'API n'émet aucun span pour cette requête. Si ton application tire au sort 10 % des traces dès le départ (*head sampling*), elle supprime donc aussi 90 % des spans de l'API. Pour garder tous les échecs, émets tout et trie dans le collecteur, une fois la trace finie (*tail sampling*).
 - **Une session Managed Agents peut s'étaler sur plusieurs traces**, parce que chaque requête tardive peut partir d'une nouvelle racine. Regroupe par `anthropic.session.id` pour toute la session, ou par `gen_ai.conversation.id` pour le fil d'un seul agent.
 
 **Session longue, traces courtes.** Quand une conversation dure plusieurs jours, ne garde pas un span racine ouvert jusqu'à la fin. Un span n'est exporté qu'à sa fermeture : la racine manquerait dans ton outil pendant toute la session, et un pod redémarré la perdrait. Fais **une trace par demande de l'utilisateur**, fermée quand la réponse part, et pose le même identifiant de session sur chaque racine. Tu vois chaque demande tout de suite, et un filtre sur cet identifiant reconstitue la session.
@@ -280,7 +300,8 @@ Quand `cache_read_input_tokens` tombe à zéro, tu sais **que** le cache est per
 | `tools_changed` | Un outil a été ajouté, ou l'ordre des outils change d'une requête à l'autre |
 | `system_changed` | Une date ou un identifiant est injecté dans le system prompt |
 | `messages_changed` | L'historique a été tronqué ou réécrit |
-| `previous_message_not_found`, `unavailable` | Aucune comparaison n'a été faite : ne conclus rien |
+| `previous_message_not_found` | L'empreinte précédente n'existe pas : `diagnostics` oublié au tour d'avant, autre workspace, ou trop de temps écoulé |
+| `unavailable` | Pas de diagnostic. Vérifie quand même `tool_choice`, `thinking`, `output_config` et les en-têtes bêta : un changement là donne aussi cette valeur |
 
 Lis toujours ce résultat à côté de `usage`. Trois réponses sans divergence se ressemblent :
 
@@ -288,7 +309,7 @@ Lis toujours ce résultat à côté de `usage`. Trois réponses sans divergence 
 - **`null` aux tours suivants, avec zéro lecture**, veut dire que le préfixe est identique, mais que sa copie en cache a **expiré**, ou qu'il est trop court pour être mis en cache.
 - **`{"cache_miss_reason": null}`** veut dire que la comparaison n'était pas finie. Ne conclus rien et regarde le tour suivant.
 
-La disponibilité dépend de la plateforme : vérifie-la avant de bâtir une alerte dessus. Le remède à chaque cause est dans [le prompt caching](#/m/prompt-caching).
+Cet objet existe sur l'API Claude et sur l'offre Google Cloud gérée par Anthropic, pas sur les autres plateformes. Le remède à chaque cause est dans [le prompt caching](#/m/prompt-caching).
 
 ## Tracer l'ancrage et le raisonnement
 
@@ -321,7 +342,7 @@ Le raisonnement de Claude (*thinking*) ne revient jamais en clair. Un bloc `thin
 
 | Ce que tu fais | Ce que tu obtiens |
 |---|---|
-| Tu ne règles rien | Un bloc vide avec sa signature, et des tokens facturés |
+| Tu ne règles pas `display` | Sur un modèle récent, un bloc vide avec sa signature, et des tokens facturés |
 | Tu règles `display: "summarized"` | Un résumé lisible, au même prix |
 | Tu demandes à Claude d'écrire tout son raisonnement dans la réponse | Un risque de refus de catégorie `reasoning_extraction` |
 | Tu demandes une courte justification avec les sources utilisées | Un texte utile à l'utilisateur, mais écrit après coup |
@@ -383,7 +404,7 @@ Certaines mesures restent utiles sans le contenu : la longueur, la langue détec
 
 ## Claude Code et l'Agent SDK
 
-L'Agent SDK lance Claude Code comme sous-processus. C'est ce processus qui exporte les données, et tu le règles par des variables d'environnement. La télémétrie est éteinte tant que `CLAUDE_CODE_ENABLE_TELEMETRY=1` n'est pas posé.
+L'Agent SDK lance Claude Code comme sous-processus. C'est ce processus qui exporte les données, et tu le règles par des variables d'environnement. La télémétrie est éteinte tant que tu n'as pas posé `CLAUDE_CODE_ENABLE_TELEMETRY=1` **et** choisi un exporteur (*exporter*, le composant qui envoie les données) pour au moins un signal.
 
 | Signal | Contenu | Activation |
 |---|---|---|
@@ -397,7 +418,7 @@ Les spans d'un sous-agent se rangent sous le span de l'outil qui l'a lancé, don
 
 Le contenu s'ajoute par des variables `OTEL_LOG_*`, toutes éteintes au départ. Elles ne sont **pas indépendantes** :
 
-- `OTEL_LOG_USER_PROMPTS` exporte le texte des prompts, **et aussi les réponses de Claude**, sauf si tu poses `OTEL_LOG_ASSISTANT_RESPONSES=0`.
+- `OTEL_LOG_USER_PROMPTS` exporte le texte des prompts, **et aussi les réponses de Claude**, sauf si tu poses `OTEL_LOG_ASSISTANT_RESPONSES=0`. Dans les traces, elle ajoute les résultats d'outils joints à la requête.
 - `OTEL_LOG_TOOL_DETAILS` exporte les commandes, les noms MCP et les arguments d'outils. Un argument peut contenir un secret.
 - `OTEL_LOG_TOOL_CONTENT` exporte les sorties d'outils. Cette variable exige que les traces soient actives.
 - `OTEL_LOG_RAW_API_BODIES` exporte le corps des requêtes et des réponses, historique compris. Seul le thinking en est retiré. Cette variable révèle donc tout ce que les autres révèlent.
@@ -406,9 +427,9 @@ Le contenu s'ajoute par des variables `OTEL_LOG_*`, toutes éteintes au départ.
 
 Quatre pièges d'exploitation :
 
-- L'échec d'export est **silencieux** : l'agent continue et la télémétrie est jetée. Déclenche une alerte quand les données cessent d'arriver.
+- L'échec d'export est **silencieux** : l'agent continue et la télémétrie est jetée. Déclenche une alerte quand les données cessent d'arriver. Pour chercher la cause, `CLAUDE_CODE_OTEL_DIAG_STDERR=1` affiche les erreurs d'export.
 - N'utilise pas l'exporteur `console` à travers le SDK : il écrit sur la sortie standard, qui sert de canal de messages.
-- Un conteneur tué avant la fin perd le dernier lot. Réduis les intervalles d'export pour les tâches courtes.
+- Un conteneur tué avant la fin perd le dernier lot. Ici, le tampon appartient au sous-processus : tu ne peux pas appeler `force_flush()` dessus. Réduis les intervalles d'export pour les tâches courtes.
 - Par défaut, les attributs d'identité désignent la clé de ton service. Pour une piste par utilisateur final, ajoute `enduser.id` et `tenant.id` dans `OTEL_RESOURCE_ATTRIBUTES` à chaque appel.
 
 ::: case Le sous-agent invisible
@@ -429,7 +450,7 @@ Quatre pièges d'exploitation :
 
 - **« Capturer tous les prompts et toutes les réponses »** est faux dès que l'énoncé pose une contrainte de confidentialité. Cherche l'option qui trace des métadonnées, des identifiants de documents et des codes de raison.
 - **« Le ZDR nous protège »** confond la rétention d'Anthropic et la tienne.
-- **« Journaliser le raisonnement de Claude comme preuve d'audit »** est un distracteur : tu n'as qu'un résumé, et il ne prouve pas ce que l'agent a fait.
+- **« Journaliser le raisonnement de Claude comme preuve d'audit »** ne tient pas : tu n'as qu'un résumé, et il ne prouve pas ce que l'agent a fait.
 - Quand un énoncé dit « on ne sait pas quel agent a échoué », la réponse est la **propagation du contexte**, pas un volume de logs plus grand.
 - Quand les coûts affichés dépassent la facture, pense **double comptage** (SDK et API, ou cache ajouté à une entrée qui l'inclut déjà).
 - Un attribut comme l'id de conversation dans un label de métrique est une erreur de conception, même si l'option paraît la plus précise.
@@ -455,6 +476,7 @@ Quatre pièges d'exploitation :
 | Contenu | Active-le volontairement, masque-le à la source et stocke-le à part, peu de temps |
 | ZDR | Il ne couvre pas ton backend d'observabilité |
 | Session de plusieurs jours | Une trace par demande, avec un identifiant de session commun |
+| Processus court | Vide le tampon : `shutdown()` à la fin d'un job et sur `SIGTERM`, `force_flush()` à chaque appel serverless. Sinon, des spans perdus sans erreur |
 | Claude Code | La télémétrie est éteinte par défaut. Les variables `OTEL_LOG_*` ajoutent le contenu, et certaines en exposent plus que leur nom ne le dit |
 
 **Le réflexe** : avant d'ajouter des logs, demande-toi quelle question l'enquêteur ne peut pas trancher aujourd'hui, puis pose l'attribut qui y répond.

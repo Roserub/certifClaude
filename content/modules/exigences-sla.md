@@ -27,11 +27,11 @@ sources:
 
 Prends trois phrases d'un même cahier des charges :
 
-1. « L'agent ne remboursera jamais plus de 100 euros. »
+1. « Aucun remboursement de l'agent ne dépassera 100 euros. »
 2. « Les réponses sont exactes dans 97 % des cas. »
 3. « Le service est disponible 99,9 % du temps. »
 
-Elles se ressemblent, mais elles ne reposent pas sur la même chose. La première peut être vraie **à chaque fois**, parce que l'outil de remboursement refuse tout montant supérieur, quoi que demande le modèle. La deuxième ne sera vraie qu'**en moyenne**, sur un jeu de cas défini. La troisième dépend d'entreprises que tu ne diriges pas.
+Elles se ressemblent, mais elles ne reposent pas sur la même chose. La première peut être vraie **à chaque fois**, parce que l'outil de remboursement refuse tout montant supérieur, quoi que demande le modèle. Lis bien la phrase : trois remboursements de 90 euros la respectent. Si tu promets un total par client, ton code doit compter ce total. La deuxième ne sera vraie qu'**en moyenne**, sur un jeu de cas défini. La troisième dépend d'entreprises que tu ne diriges pas.
 
 | L'exigence s'appuie sur | Exemples | Tu peux écrire |
 |---|---|---|
@@ -51,7 +51,7 @@ La fraîcheur des données dépend, elle aussi, d'un tiers : la source. Un index
 
 ### 1. « 100 % d'exactitude » et « zéro hallucination »
 
-Le modèle produit le texte le plus plausible d'après son contexte. Donner les documents, demander des citations et autoriser « je ne sais pas » réduit nettement les inventions, sans les supprimer. Même avec une citation qui pointe vers un vrai passage, Claude peut mal l'interpréter. Le module [ancrage](#/m/ancrage) détaille ces techniques.
+Le modèle produit un texte plausible d'après son contexte. Donner les documents, demander des citations et autoriser « je ne sais pas » réduit nettement les inventions, sans les supprimer. Même avec une citation qui pointe vers un vrai passage, Claude peut mal l'interpréter. Le module [ancrage](#/m/ancrage) détaille ces techniques.
 
 Un client dit parfois « nos conseillers ne se trompent pas ». Mesure leur taux d'erreur. La bonne référence (*baseline*) est souvent le **processus actuel**, avec ses erreurs réelles.
 
@@ -72,11 +72,11 @@ Le [prompt caching](#/m/prompt-caching) n'aide pas ici : il garde la lecture du 
 
 ### 3. « Réponse complète en moins de 2 secondes, garanti »
 
-Le temps d'une tâche est la somme de trois durées : l'attente du premier token (**time to first token**, TTFT) à chaque appel, l'écriture des tokens de sortie, puis les outils et le réseau. Si le client promet moins que cette somme, aucune optimisation du prompt ne suffira.
+Le temps d'une tâche est la somme de trois durées : l'attente du premier token (**time to first token**, TTFT) à chaque appel, l'écriture des tokens de sortie, puis les outils et le réseau. Si la promesse est plus courte que cette somme, écrire « réponds vite » dans le prompt n'y change rien. Il faut réduire une de ces durées, ou promettre autre chose.
 
 ```stack
 title: Deux secondes suffisent pour le premier token, pas pour la réponse entière
-caption: Une demande typique, avec des valeurs d'exemple. En pointillé, Claude n'a encore rien écrit. La promesse d'origine est intenable, la promesse réécrite a un peu de marge.
+caption: Une demande parmi les plus lentes, au p95, avec des valeurs d'exemple. En pointillé, Claude n'a encore rien écrit. La promesse d'origine est intenable, la promesse réécrite a un peu de marge.
 row "Aujourd'hui : 8 s au total"
 seg "Index" 0.6 data "0,6 s"
 seg "Attente" 1.2 plain "1,2 s"
@@ -107,11 +107,11 @@ Les plateformes n'offrent pas toutes les mêmes fonctions. Un cahier des charges
 
 Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface, et aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par l'adresse appelée (*endpoint*) ou par le profil d'inférence, comme Bedrock ou Vertex AI. Vérifie aussi que le modèle voulu y est servi : au 25 décembre 2026, Bedrock sert Opus 5.5 et Sonnet 5.5 avec un profil `eu`, mais pas encore Opus 5.6 ni Sonnet 5.6.
 
-La rétention pose le même problème. Certains modèles, dont Opus 5.6, exigent 30 jours de conservation. Ils refusent les appels d'une organisation réglée sur zero data retention (ZDR), sauf si Anthropic l'a déclarée éligible. L'exigence vaut aussi sur les plateformes cloud. « ZDR » et « le modèle le plus puissant » peuvent donc s'exclure. Voir [conformité](#/m/conformite).
+La rétention pose le même problème. Certains modèles, dont Opus 5.6, exigent 30 jours de conservation. Ils refusent les appels d'une organisation réglée sur zero data retention (ZDR), sauf si elle accepte ces 30 jours dans un workspace, ou si son éligibilité a été confirmée. L'exigence vaut aussi sur les plateformes cloud. « ZDR » et « le modèle le plus puissant » peuvent donc s'exclure. Voir [conformité](#/m/conformite).
 
 ### 7. « Le comportement ne changera pas pendant cinq ans »
 
-Les modèles ont une date de retrait (*retirement*). Après cette date, l'appel échoue. Tu peux figer une version, mais pas la garder pour toujours. Un contrat long doit prévoir une procédure de migration : réévaluation, seuil d'acceptation, préavis. Voir [migrer de modèle](#/m/migration-modele).
+Les modèles ont une date de retrait (*retirement*). Après cette date, l'appel échoue. Anthropic l'annonce au moins 60 jours avant. Bedrock et Vertex AI fixent leurs propres dates. Tu peux figer une version, mais pas la garder pour toujours. Un contrat long doit prévoir une procédure de migration : réévaluation, seuil d'acceptation, préavis. Voir [migrer de modèle](#/m/migration-modele).
 
 ::: trap La promesse qui se cache dans une phrase banale
 Les notes de **discovery**, la phase où tu recueilles le besoin, ne disent pas toujours « 100 % ». Cherche les équivalents : « le bot *remplace* la validation du juriste », « aucune erreur *ne pourra* parvenir au client », « réponses *certifiées* », « en temps réel », « comme aujourd'hui, mais automatique ». Traduis chaque phrase en chiffre avant de la juger.
@@ -129,7 +129,7 @@ Quand une requête a besoin de **tous** les composants, leurs disponibilités se
 | API du modèle | 99,5 % |
 | **Produit** | **99,25 %** |
 
-0,9995 × 0,999 × 0,999 × 0,995 = 0,9925. C'est sept fois plus d'arrêt que n'en autorise un SLA à 99,9 %, sans le moindre bug.
+0,9995 × 0,999 × 0,999 × 0,995 = 0,9925. C'est sept fois plus d'arrêt que n'en autorise un SLA à 99,9 %, sans le moindre bug. Ce calcul suppose des pannes indépendantes. Si elles tombent en même temps, le résultat est un peu meilleur, mais il ne dépasse jamais le composant le plus faible.
 
 ```stack
 title: Même avec un modèle de secours, on reste à trois fois l'arrêt autorisé
@@ -179,7 +179,7 @@ Une réponse peut arriver avec un code 200 et être inutilisable : `stop_reason:
 
 Le **SLI** (*indicator*) est la mesure. Le **SLO** (*objective*) est l'objectif interne. Le **SLA** (*agreement*) est l'engagement envers le client, avec une conséquence. Le SLO doit être plus strict que le SLA, pour que tu réagisses avant de devoir payer.
 
-Un SLO sur le comportement d'un modèle comporte six éléments. S'il en manque un, il n'est pas vérifiable.
+Un SLO sur le comportement d'un modèle comporte six éléments. S'il en manque un, on ne peut plus le vérifier ou le faire respecter.
 
 | Élément | Question | Exemple |
 |---|---|---|
@@ -281,7 +281,7 @@ a -> re "non"
 
 ## Pièges d'examen
 
-- **Souvent, une seule clause est intenable.** Compare chaque ligne à l'architecture décrite. La plus ambitieuse en apparence est parfois tenue par du code.
+- **Une seule clause peut être intenable.** Compare chaque ligne à l'architecture décrite. La plus ambitieuse en apparence est parfois tenue par du code.
 - **« Ajouter une consigne au system prompt »** ne transforme jamais un taux en garantie.
 - **« Prendre le modèle le plus puissant »** améliore un taux, sans l'amener à 100 %. Et cela peut casser la latence ou la rétention.
 - **« Promettre et ajuster après la signature »** transforme un problème d'architecture en pénalité contractuelle.
@@ -303,4 +303,4 @@ a -> re "non"
 | Comportement figé | Chaque modèle est retiré un jour | Une clause de migration | Version figée et evals de non-régression |
 | Délai jour et nuit | Une personne signe aux heures ouvrées | Quels cas passent par elle ? | Un engagement par parcours |
 
-**Le réflexe** : pour chaque phrase, demande « sur quoi s'appuie cette promesse ? ». Si la réponse est « le modèle », écris un taux. Si c'est « un fournisseur », ne promets pas plus que lui. Si c'est « mon code », tu peux dire jamais.
+**Le réflexe** : pour chaque phrase, demande « sur quoi s'appuie cette promesse ? ». Si la réponse est « le modèle », écris un taux. Si c'est « un fournisseur », ne promets pas plus que lui, sauf si tu as prévu sa panne. Si c'est « mon code », tu peux dire jamais.

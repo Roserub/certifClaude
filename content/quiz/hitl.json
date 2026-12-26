@@ -37,8 +37,8 @@
       "a": "Il n'est pas calibré, il reste élevé quand le modèle est trompé, et une action irréversible sûre à 99 % fait encore un dégât sur cent."
     },
     {
-      "q": "Quand `canUseTool` n'est-il jamais appelé ?",
-      "a": "Quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
+      "q": "Quand `canUseTool` n'est-il pas appelé ?",
+      "a": "En général, quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
     },
     {
       "q": "À quoi sert la réponse `defer` d'un hook `PreToolUse` ?",
@@ -47,6 +47,10 @@
     {
       "q": "Comment confirme-t-on un appel dans les Managed Agents ?",
       "a": "On attend un événement avec `evaluated_permission: \"ask\"`, puis on envoie `user.tool_confirmation` avec l'id de cet événement et `allow` ou `deny`."
+    },
+    {
+      "q": "Quelles cinq voies peuvent éviter un gate posé sur un outil ?",
+      "a": "Une règle d'autorisation large, un outil équivalent (Bash, autre outil MCP), un sous-agent, une reprise avec l'ancien accord, un changement de mode. On contrôle dans le service qui agit, puis on teste chaque voie."
     }
   ],
   "questions": [
@@ -151,6 +155,16 @@
         {"t": "L'écart avec les paiements déjà faits au même fournisseur", "ok": true, "why": "Ton code calcule cet écart, sans passer par le modèle trompé. Un compte jamais vu saute aux yeux."}
       ],
       "takeaway": "L'humain décide sur des faits calculés hors du modèle, pas sur le plaidoyer de l'agent."
+    },
+    {
+      "id": "hitl-11", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, un hook `PreToolUse` attend l'accord d'une personne avant chaque appel de l'outil `mcp__crm__delete_contact`. Hier, 400 contacts ont disparu sans aucune demande. Les journaux montrent un script Python, écrit par l'agent et lancé avec Bash, qui appelle l'API du CRM. L'agent a besoin de Bash et de cette API pour ses autres tâches. Quel changement protège les contacts, quel que soit le chemin pris ?",
+      "options": [
+        {"t": "Étendre le hook à Bash, et chercher `delete` dans chaque commande", "ok": false, "why": "Le script peut cacher l'appel dans un fichier ou sous un autre nom. Bon complément, qui arrête plus tôt les cas simples."},
+        {"t": "Déplacer la demande d'accord dans `canUseTool`, pour tous les outils", "ok": false, "why": "`canUseTool` passe après les règles d'autorisation, donc il voit moins d'appels que le hook. Il convient quand aucune règle n'approuve l'outil d'avance."},
+        {"t": "Faire refuser par le CRM toute suppression sans preuve d'accord", "ok": true, "why": "Le script, l'outil MCP et un futur sous-agent finissent tous dans le CRM. Le contrôle y porte sur l'effet, pas sur le nom d'un outil."},
+        {"t": "Interdire dans le system prompt les suppressions par script", "ok": false, "why": "Une consigne oriente Claude sans rien bloquer. Utile pour qu'il choisisse l'outil prévu, en plus d'un vrai contrôle."}
+      ],
+      "takeaway": "Un gate sur un outil laisse les autres chemins ouverts. Contrôle l'effet, dans le service qui agit."
     }
   ]
 }

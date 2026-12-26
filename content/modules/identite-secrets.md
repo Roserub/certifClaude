@@ -15,6 +15,12 @@ sources:
     url: https://platform.claude.com/docs/en/manage-claude/wif-reference
   - title: Use WIF with Kubernetes (Claude Docs)
     url: https://platform.claude.com/docs/en/manage-claude/wif-providers/kubernetes
+  - title: Use WIF with GitHub Actions (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions
+  - title: OpenID Connect reference (GitHub Docs)
+    url: https://docs.github.com/en/actions/reference/security/oidc
+  - title: Remediating a leaked secret (GitHub Docs)
+    url: https://docs.github.com/en/code-security/secret-scanning/working-with-secret-scanning-and-push-protection/remediating-a-leaked-secret
   - title: Authenticate with vaults (Claude Docs)
     url: https://platform.claude.com/docs/en/managed-agents/vaults
   - title: Developer API keys (Claude Docs)
@@ -71,7 +77,7 @@ On est tenté de donner à l'agent un compte de service qui voit tout, puis de f
 
 ### La délégation, ou agir au nom de
 
-Avec le flux **on-behalf-of** (au nom de), l'agent n'emprunte pas le mot de passe de Marie et n'utilise pas son propre compte. Il obtient un token qui porte **les deux noms**. Le standard OAuth qui décrit cet échange est le *token exchange* (RFC 8693). Le token obtenu garde Marie comme sujet (`sub`) et ajoute l'acteur qui agit pour elle (`act`). Il nomme aussi le service auquel il est destiné, son **audience** (`aud`), et les droits accordés, ses **scopes**.
+Avec le flux **on-behalf-of** (au nom de), l'agent n'emprunte pas le mot de passe de Marie et n'utilise pas son propre compte. Il obtient un token qui porte **les deux noms**. Le standard OAuth qui décrit cet échange est le *token exchange* (RFC 8693). Le token obtenu garde Marie comme sujet (`sub`) et ajoute l'acteur qui agit pour elle (`act`). Certains fournisseurs d'identité rangent l'acteur ailleurs : Microsoft Entra ID, par exemple, met l'application dans `azp`. Le token nomme aussi le service auquel il est destiné, son **audience** (`aud`), et les droits accordés, ses **scopes**.
 
 ```seq
 title: Le serveur échange le token reçu, il ne le relaie pas
@@ -151,7 +157,7 @@ La correction utilise deux tokens. Le premier va du client au serveur MCP. Le se
 
 ## OAuth pour les serveurs MCP distants
 
-Pour un serveur MCP en HTTP, l'autorisation s'appuie sur OAuth 2.1. Le serveur MCP est la ressource protégée. Voici les étapes à connaître pour l'examen :
+Dans MCP, l'autorisation est facultative. Un serveur HTTP qui la met en place s'appuie en principe sur OAuth 2.1, où il joue le rôle de ressource protégée. Voici les étapes à connaître pour l'examen :
 
 1. Le client appelle sans token et reçoit un **401**. L'en-tête de la réponse donne en général l'adresse des métadonnées de la ressource. Sinon, le client les cherche à une adresse standard.
 2. Il y lit quel serveur d'autorisation utiliser, puis lance le flux avec **PKCE**, qui empêche un voleur de code d'obtenir le token.
@@ -171,6 +177,8 @@ Demande donc peu de scopes au départ. Un token `files:*` volé ouvre tout, et l
 ## Appeler l'API Claude sans clé statique
 
 Une clé `sk-ant-…` posée dans un Secret Kubernetes a les défauts que tu connais : elle dure, elle se copie, et personne ne sait qui l'utilise. **Workload Identity Federation** (WIF) la remplace. Ton pod possède déjà une identité signée par le cluster, un **JWT** (un token signé que chacun peut vérifier). Il l'échange contre un token Anthropic court : une heure par défaut, réglable d'une minute à 24 heures, sans dépasser deux fois la durée restante du JWT présenté.
+
+WIF vaut pour l'API Claude appelée en direct. Si tu passes par le point d'accès d'un cloud, comme Bedrock ou Google Cloud, tu utilises l'identité de ce cloud, par exemple un rôle IAM.
 
 ```seq
 title: Le pod échange son identité contre un token court, sans clé à stocker
@@ -226,9 +234,38 @@ Le scope suit lui aussi le moindre privilège. `workspace:inference` suffit à u
 Quatre erreurs reviennent souvent :
 
 - **Une règle trop large.** `system:serviceaccount:*` laisse n'importe quel pod du cluster obtenir un token. Fixe le namespace et le compte.
-- **Pas d'audience.** La règle ne distingue plus le token dédié du token par défaut, que tous les pods possèdent.
-- **L'ancienne clé oubliée.** `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` passent **avant** la fédération dans l'ordre de résolution du SDK. Si l'une des deux reste définie, tu crois être passé à WIF et tu utilises toujours l'ancien secret.
+- **Pas d'audience.** La règle ne distingue plus le token dédié du token par défaut, que chaque pod reçoit sauf réglage contraire.
+- **L'ancienne clé oubliée.** `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` passent **avant** la fédération dans l'ordre de résolution du SDK. Si l'une des deux reste définie, tu crois être passé à WIF et tu utilises toujours l'ancien secret. Supprime la variable au lieu de la vider : une valeur vide peut garder sa place dans cet ordre.
 - **Un cluster privé.** Anthropic ne peut pas y lire les clés publiques. Tu les colles dans la configuration de l'issuer, et tu les mets à jour quand le cluster change de clé de signature.
+
+### La même règle pour une CI GitHub Actions
+
+Un job GitHub Actions qui a la permission `id-token: write` reçoit lui aussi un JWT signé, par l'issuer `https://token.actions.githubusercontent.com`. Son sujet nomme le dépôt et ce qui a lancé le job. La règle étroite accepte **un dépôt et une branche** :
+
+```json
+{
+  "name": "notes-de-version",
+  "issuer_id": "fdis_...",
+  "match": {
+    "subject_prefix": "repo:org/depot:ref:refs/heads/main",
+    "audience": "https://api.anthropic.com"
+  },
+  "target": {"type": "service_account", "service_account_id": "svac_..."},
+  "workspace_id": "wrkspc_...",
+  "oauth_scope": "workspace:inference",
+  "token_lifetime_seconds": 600
+}
+```
+
+| Motif du sujet | Qui obtient le token |
+|---|---|
+| `repo:org/*` | Tous les dépôts de l'organisation, pull requests comprises |
+| `repo:org/depot:*` | Toutes les branches et les pull requests du dépôt, donc un simple contributeur |
+| `repo:org/depot:pull_request` | Une pull request, dont l'auteur a pu modifier le workflow avant toute relecture |
+| `repo:org/depot:ref:refs/heads/main` | Le code déjà fusionné dans `main`. Protège cette branche |
+| `repo:org/depot:environment:production` | Un job rattaché à cet *environment* GitHub, avec les relecteurs que tu y exiges |
+
+Si une règle doit accepter plusieurs déclencheurs, garde `repo:org/depot:*` et exige en plus le claim `ref` égal à `refs/heads/main`. Pour un dépôt créé après le 15 juillet 2026, le sujet contient aussi des identifiants numériques, comme `repo:org@123456/depot@456789:ref:refs/heads/main`. Décode donc un JWT réel et copie son `sub` exact. Ce JWT vit environ cinq minutes : par la règle du double, le token Anthropic dure dix minutes au plus, même si la règle autorise une heure.
 
 ::: key
 WIF supprime le secret à stocker. Il ne corrige pas une règle trop large : la sécurité dépend alors de ton fournisseur d'identité et des conditions de ta règle (sujet, audience, claims).
@@ -236,11 +273,19 @@ WIF supprime le secret à stocker. Il ne corrige pas une règle trop large : la 
 
 ### Quand il faut une clé
 
-Certains outils n'acceptent qu'une clé. Choisis alors une **clé de compte de service**, car une clé personnelle cesse de marcher au départ de la personne. Limite-la à **un workspace**, donne-lui une expiration, et range-la dans ton gestionnaire de secrets. Crée une clé par workload et par environnement : si l'une fuit, tu n'en coupes qu'une.
+Certains outils n'acceptent qu'une clé. Pour un outil partagé ou qui tourne sans personne, choisis une **clé de compte de service**, car une clé personnelle cesse de marcher au départ de la personne. Limite-la à **un workspace**, donne-lui une expiration, et range-la dans ton gestionnaire de secrets. Crée une clé par workload et par environnement : si l'une fuit, tu n'en coupes qu'une.
 
 Les workspaces servent de cloisons. Sépare la production du reste, et les workloads de niveaux de confiance différents. Une clé ou une règle limitée à un workspace ne voit pas les ressources des autres.
 
-**Rotation sans coupure** : crée la nouvelle clé, déploie-la, **désactive** l'ancienne, vérifie que tout passe, puis supprime-la. La désactivation est réversible, la suppression ne l'est pas. Pour une clé qui a fuité, l'ordre change : coupe d'abord, répare ensuite.
+**Rotation sans coupure** : crée la nouvelle clé, déploie-la, **désactive** l'ancienne, vérifie que tout passe, puis supprime-la. La désactivation est réversible, la suppression ne l'est pas.
+
+**Clé qui a fuité** : l'ordre change, tu coupes d'abord et tu répares ensuite.
+
+1. **Désactive** la clé tout de suite. Tant qu'elle marche, chaque minute d'enquête sert aussi au voleur. Seule exception défendable : un service vital, dont l'arrêt coûterait plus que l'abus, reçoit d'abord sa nouvelle clé.
+2. **Cherche son usage** depuis la date de la fuite. L'API *Usage and Cost Analytics*, groupée par `api_key_id` et par heure, montre les modèles et les volumes. Les données peuvent arriver avec quelques heures de retard. L'Activity Feed, présenté plus bas, donne l'adresse IP de chaque action qu'il enregistre. Pour la clé d'un autre service, lis les journaux de ce service.
+3. **Délimite** ce qu'elle ouvrait : workspace, scopes, fichiers. Une clé de l'API Claude permet aussi de créer des sessions avec les vaults de son workspace.
+4. **Fais tourner les secrets voisins**, ceux que le même processus, le même fichier ou le même journal contenait. Le voleur les a sans doute lus aussi.
+5. **Ferme la voie de fuite**, puis supprime la clé.
 
 ## Les secrets que l'agent doit utiliser
 
@@ -271,7 +316,7 @@ p -> x "non : texte opaque"
 t --> s "réponse telle quelle"
 ```
 
-Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le proxy ajoute le secret. `injection_location` limite l'**endroit** de la requête où il l'ajoute : autorise l'en-tête et interdis le corps, souvent construit avec du contenu lu par l'agent. Si tu ne précises rien dans l'API, l'en-tête et le corps sont autorisés. La Console, elle, n'autorise que l'en-tête. L'hôte doit aussi être ouvert dans les réglages réseau de la sandbox : `networking` dit où le secret peut servir, et ces réglages disent où la sandbox peut aller.
+Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le proxy ajoute le secret. `injection_location` limite l'**endroit** de la requête où il l'ajoute : autorise l'en-tête et interdis le corps, souvent construit avec du contenu lu par l'agent. Si tu ne précises rien dans l'API, l'en-tête et le corps sont autorisés. La Console, elle, n'autorise que l'en-tête par défaut. L'hôte doit aussi être ouvert dans les réglages réseau de la sandbox : `networking` dit où le secret peut servir, et ces réglages disent où la sandbox peut aller.
 
 Le mécanisme a des limites que l'examen peut exploiter :
 
@@ -280,15 +325,15 @@ Le mécanisme a des limites que l'examen peut exploiter :
 - Un vault appartient au **workspace**. Qui peut y créer une session peut utiliser ses vaults : sépare les niveaux de confiance en workspaces.
 - L'agent peut toujours **se servir** de la clé sur les hôtes autorisés. Réduis donc les droits de la clé chez son émetteur.
 - Ne donne jamais à l'agent une clé de l'API Claude, même dans un vault : le code de la sandbox pourrait lancer d'autres sessions, hors de tes budgets et de tes approbations.
-- Dans une sandbox que tu héberges, le type `environment_variable` n'est pas disponible. Passe par un outil exécuté par ton application, ou par ton propre proxy.
+- Dans une sandbox que tu héberges, le type `environment_variable` n'est pas encore disponible. Passe par un outil exécuté par ton application, ou par ton propre proxy.
 
 ### Avec HashiCorp Vault
 
 | Besoin | HashiCorp Vault | Vault Managed Agents |
 |---|---|---|
-| Produire un identifiant d'accès court, à la demande | Oui, avec les secrets dynamiques | Non, il stocke ce que tu lui donnes (sauf le type `wag`) |
+| Produire un identifiant d'accès court, à la demande | Oui, avec les secrets dynamiques | Non, il stocke ce que tu lui donnes. Il sait seulement renouveler un token `mcp_oauth`, et obtenir celui du type `wag` |
 | Cacher le secret au code du workload | Non avec l'agent injector : il écrit le secret dans un fichier du pod | Oui, le proxy l'ajoute hors de la sandbox |
-| Journaliser chaque lecture | Oui, avec les audit devices | Non, des webhooks signalent seulement la création, la suppression ou un échec de renouvellement |
+| Journaliser chaque lecture | Oui, dès qu'un *audit device* est activé | Non, des webhooks signalent seulement la création, l'archivage, la suppression ou un échec de renouvellement |
 
 Le piège est dans la deuxième ligne. Injecter un secret dans un fichier du pod est correct pour un service classique. Pour un agent qui a `bash`, ce fichier est **lisible par le modèle**. HashiCorp Vault reste la source, mais la lecture se fait à l'extérieur de la sandbox :
 
@@ -306,7 +351,7 @@ ag -> p "texte opaque"
 p -> crm "vrai secret"
 ```
 
-Quand le secret change dans le vault, les sessions en cours prennent le nouveau sans redémarrer.
+Quand le secret change dans le vault, les sessions en cours prennent le nouveau sans redémarrer, car le vault est relu régulièrement.
 
 ## Le journal d'audit
 
@@ -325,9 +370,11 @@ Après un incident, trois questions arrivent : qui a demandé, qui a exécuté, 
 | Ton serveur MCP, ou le code qui exécute tes outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
 | Traces de l'agent | L'ordre des appels, et la décision de permission de chacun (`evaluated_permission` dans Managed Agents) | L'effet dans le système cible |
 | Journal du système cible | L'effet, avec l'utilisateur (`sub`) et celui qui agit pour lui (`act`) si le token est délégué (*delegation*) | Le contexte de la conversation |
-| Activity Feed (flux des événements de l'organisation) de la Compliance API | Les connexions, les réglages et la gestion des clés | L'activité de tes utilisateurs finaux et de tes propres outils |
+| Activity Feed (flux des événements de l'organisation) de la Compliance API | Les connexions, les réglages, la gestion des clés et des ressources de la plateforme | Les prompts, les réponses et les actions métier de tes outils |
 
-Relie les quatre avec un même identifiant de trace. Écris le journal **depuis le code**, pas depuis un résumé de Claude. Envoie-le vers un stockage que l'agent ne peut pas modifier. N'y mets ni secret ni donnée personnelle, sauf l'identité du demandeur : un hash des arguments prouve l'appel sans les recopier. Le module [conformité](#/m/conformite) traite la durée de conservation.
+Le journal du fournisseur couvre donc l'administration et la plateforme. « Facture payée » n'y figure pas : seuls ton code et le système cible peuvent l'écrire. Active-le avant d'en avoir besoin, car l'Activity Feed ne remonte pas avant son activation.
+
+Relie les trois premières sources avec un même identifiant de trace. Écris le journal **depuis le code**, pas depuis un résumé de Claude. Envoie-le vers un stockage que l'agent ne peut pas modifier. N'y mets ni secret ni donnée personnelle, sauf l'identité du demandeur : un hash des arguments prouve l'appel sans les recopier. Le module [conformité](#/m/conformite) traite la durée de conservation.
 
 ## Risque et parade
 
@@ -337,12 +384,20 @@ Relie les quatre avec un même identifiant de trace. Écris le journal **depuis 
 | Clé statique partagée entre environnements | La même clé sert depuis plusieurs adresses IP | WIF, sinon une clé par workload et par workspace |
 | Compte de service trop large | L'agent lit ce que l'utilisateur ne peut pas voir | Délégation et peu de scopes |
 | Token passthrough | Le serveur relaie l'en-tête reçu | Vérifier `aud`, puis échanger le token |
+| Secret commité dans le dépôt (`.env`, `.mcp.json`, `CLAUDE.md`) | Un scanner de secrets (*secret scanning*) ou une relecture le trouve | Révoquer d'abord, puis mettre une référence comme `${CRM_TOKEN}` à la place de la valeur, et scanner en CI |
 | Secret lisible dans la sandbox | Il est dans un fichier monté ou une variable | L'ajouter à la sortie, par un proxy |
 | Secret utilisable partout | Le proxy l'ajoute vers n'importe quel hôte | Limiter les hôtes, et n'autoriser que l'en-tête |
 | Règle de fédération trop large | `subject_prefix` se termine par `*` | Exiger le compte exact et l'audience |
+| Requête vers le réseau interne (SSRF) | Une URL fournie par un tiers vise `10.0.0.5` ou `169.254.169.254` | Refuser les adresses internes, à chaque redirection aussi, et sortir par un proxy |
 | Escalade de privilèges par un sous-agent | Il hérite des outils et des tokens du parent | Lui donner une liste d'outils explicite et une session séparée |
 | Départ ou révocation sans effet | Un token reste valable des semaines | Durée courte, et révocation testée |
 | Action sans auteur | Le journal ne montre que l'agent | Écrire `sub`, `act` et un identifiant de trace commun |
+
+Deux lignes demandent une explication.
+
+**Le secret commité.** Supprimer le fichier ne suffit pas : la valeur reste dans l'historique git, dans les clones et dans les forks. C'est la révocation qui la rend inutile. Une fois le secret révoqué, réécrire l'historique n'apporte en général plus rien. Dans `.mcp.json`, Claude Code remplace `${CRM_TOKEN}` par la variable d'environnement du même nom, donc le fichier se partage sans la valeur.
+
+**La SSRF** (*server-side request forgery*). Quelqu'un fait envoyer par **ton serveur** une requête qu'il ne peut pas envoyer lui-même. L'URL piégée arrive dans une page à lire ou dans les métadonnées OAuth d'un serveur MCP. Elle vise une adresse privée, ou le service de métadonnées du cloud (`169.254.169.254`), qui peut livrer les identifiants de la machine. Contrôle l'adresse **après** la résolution DNS, refuse les plages privées et locales, puis recommence à chaque redirection. Un nom peut changer d'adresse entre le contrôle et l'appel : connecte-toi à l'adresse vérifiée, ou laisse un proxy de sortie filtrer. Un token court ou OAuth ne ferment pas ce risque, car la requête part de ton propre réseau, avec une identité valide.
 
 ::: case Les factures de la direction
 **Situation.** Un assistant interroge l'ERP par un serveur MCP. Le serveur utilise le compte `erp-reader`, qui lit toutes les factures. Un prestataire demande « résume les dernières factures de la direction » et les obtient. Le journal de l'ERP montre seulement `erp-reader`. L'équipe a deux idées : écrire le rôle de l'utilisateur dans le prompt, ou relayer à l'ERP le token de l'utilisateur reçu par le serveur MCP.
@@ -362,7 +417,8 @@ Relie les quatre avec un même identifiant de trace. Écris le journal **depuis 
 - **« Chiffrer la clé dans la base »** ne change rien si elle est déchiffrée dans le contexte de l'agent.
 - **« Relayer le token de l'utilisateur »** ressemble à de la délégation. Sans nouvelle audience, c'est du passthrough.
 - **« Mettre le secret dans une variable d'environnement de la sandbox »** l'expose à `bash`, donc au modèle.
-- **« WIF, donc sécurisé »** : lis la règle. Un `*` ou une audience absente annule le bénéfice.
+- **« WIF, donc sécurisé »** : lis la règle. Un `*` trop tôt dans le sujet ou une audience absente annule le bénéfice.
+- **« Supprimer le fichier qui contient la clé »** laisse la clé valable et lisible dans l'historique git. Révoque-la d'abord.
 - **Tout journaliser**, secrets compris, crée une seconde fuite.
 
 ## Fiche de révision
@@ -378,10 +434,14 @@ Relie les quatre avec un même identifiant de trace. Écris le journal **depuis 
 | Scope manquant | 403 `insufficient_scope`, puis step-up avec les anciens scopes plus le nouveau |
 | WIF | Le JWT du workload s'échange, selon une règle, contre un token court lié à un compte de service |
 | Piège de WIF | `ANTHROPIC_API_KEY` ou `ANTHROPIC_AUTH_TOKEN`, si elle est définie, l'emporte |
+| WIF en CI | Le sujet nomme un dépôt et une branche protégée, ou un environment. Ni `repo:org/*`, ni `pull_request` |
 | Clé inévitable | Une clé de compte de service, limitée à un workspace, avec une expiration |
-| Fuite de clé | On coupe d'abord, on remplace ensuite |
+| Fuite de clé | Couper, chercher l'usage, délimiter, faire tourner les secrets voisins, fermer la voie de fuite |
+| Secret dans un dépôt | On révoque d'abord : l'historique git le garde. Ensuite, une référence de variable et un scan en CI |
+| SSRF | On refuse les adresses internes après le DNS et à chaque redirection. Un token court n'y change rien |
 | Vault Managed Agents | Un proxy ajoute le secret à la sortie, et l'agent ne le lit pas |
 | Limites du vault | Il échoue avec les requêtes signées, et ne réduit pas les droits de la clé |
 | Journal d'audit | Il note l'utilisateur, l'agent, l'action, la décision, le résultat et la trace |
+| Journal du fournisseur | Il couvre l'administration et la plateforme, pas les actions métier de tes outils |
 
 **Le réflexe** : demande avec les droits de **qui** le système cible prend sa décision. Si la réponse est « ceux de l'agent » alors qu'une personne demande, tu as trouvé la faille.

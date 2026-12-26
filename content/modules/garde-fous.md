@@ -26,7 +26,7 @@ sources:
 - Un garde-fou est un contrôle **hors du modèle**. Une consigne dans le prompt oriente Claude, elle ne l'empêche de rien.
 - Pars du **chemin d'abus** (*abuse path*) : place le contrôle à l'endroit où l'usage abusif et l'usage légitime se séparent le plus nettement.
 - Préfère, dans cet ordre : retirer la capacité, borner les droits, poser une règle déterministe, ajouter un classifieur, surveiller.
-- Protège l'**irréversible** par une règle déterministe, qui donne toujours le même verdict. Un classifieur laisse passer une part des cas.
+- Protège l'**irréversible** par une règle déterministe, qui donne le même verdict pour la même action. Un classifieur laisse passer une part des cas.
 - Un filtre se règle avec quatre nombres : la part d'abus dans le trafic, le taux de détection, le taux de faux positifs et le coût de chaque erreur.
 - Décide d'avance ce qui se passe quand le garde-fou lui-même **tombe en panne**.
 
@@ -82,7 +82,7 @@ Un assistant RH répond aux questions sur les congés. Un salarié obtient le **
 
 - **Liste de mots interdits** à l'entrée, avec « salaire » : elle bloque aussi « comment est calculé mon salaire pendant un congé ? », la question la plus fréquente.
 - **Filtre de sortie** qui masque les montants : il casse la même réponse légitime, et un montant écrit en toutes lettres passe.
-- **Dans l'outil** `get_payroll` : l'identifiant du salarié vient de la session authentifiée, et l'argument disparaît du schéma. L'abus devient impossible, et l'usage légitime ne change pas.
+- **Dans l'outil** `get_payroll` : l'identifiant du salarié vient de la session authentifiée, et l'argument disparaît du schéma. L'abus devient impossible par cet outil, et l'usage légitime ne change pas.
 
 Les deux demandes ont les mêmes **mots**, mais pas la même **personne concernée** : le contrôle porte donc sur l'identité.
 :::
@@ -114,7 +114,7 @@ Le **profil de risque** du système décide des couches à mettre en place.
 | Agent qui écrit et envoie | Une action envoyée à tort à un client | Hook, plafonds, allowlist de destinataires, gate |
 | Agent de code | Une suppression, une fuite de secrets | Sandbox, réseau fermé, identité sans accès à la production |
 
-L'article d'Anthropic sur le confinement (*containment*) de Claude recommande de fixer d'abord les limites de l'**environnement**, puis d'orienter le modèle. Si un secret n'entre jamais dans la sandbox, aucun texte ne peut l'en faire sortir.
+Anthropic conseille de fixer d'abord les limites de l'**environnement** (*containment*), puis d'orienter le modèle. Si un secret n'entre jamais dans la sandbox, aucun texte ne peut l'en faire sortir.
 
 ### Hooks : la politique dans le code
 
@@ -159,11 +159,24 @@ Les hooks ont trois faiblesses :
 
 ### Sandbox : borner ce qui échappe aux règles
 
-La sandbox limite le système de fichiers et le réseau au niveau du système d'exploitation. Elle couvre ce que tu n'as pas prévu, puisqu'elle ne cherche pas à comprendre la commande.
+La sandbox limite les fichiers et le réseau par le système d'exploitation, un conteneur ou une machine virtuelle. Elle couvre ce que tu n'as pas prévu, puisqu'elle ne cherche pas à comprendre la commande.
 
-Elle soulage aussi les personnes qui approuvent. Dans son usage interne de Claude Code, Anthropic a mesuré 84 % de demandes d'autorisation en moins avec une sandbox qui limite l'écriture au projet et coupe le réseau par défaut. Un bon confinement **remplace** une partie des gates.
+Isole les **deux ensemble**, car chaque isolation protège l'autre. Sans isolation du réseau, un fichier lu, comme une clé SSH, peut partir dehors. Sans isolation des fichiers, le code peut lire des secrets, ou modifier la configuration qui ferme le réseau et le rouvrir.
 
-Attention à l'allowlist réseau : autoriser un domaine, c'est autoriser **toutes** ses fonctions. Si ton stockage cloud est joignable, un compte de l'attaquant sur ce même stockage l'est aussi.
+Vérifie aussi ce que la sandbox entoure. Dans Claude Code, celle de Bash ne limite que les commandes shell. Les outils Read, Edit et Write, les hooks et les serveurs MCP locaux tournent dehors, et Claude peut demander à relancer une commande hors de la sandbox. La documentation dit donc qu'elle évite des erreurs, sans être une frontière de sécurité. Face à un contenu hostile, mets l'agent entier dans un conteneur ou une machine virtuelle.
+
+La sandbox soulage enfin les personnes qui approuvent. Dans son usage interne de Claude Code, Anthropic a mesuré 84 % de demandes d'autorisation en moins, avec l'écriture limitée au projet et le réseau coupé par défaut. Un bon confinement **remplace** une partie des gates.
+
+::: example Le web et l'exécution de code, sans exposer la production
+Un agent analyse des ventes en Python et télécharge des taux de change.
+
+- **Environnement jetable** : un conteneur neuf par session, détruit à la fin.
+- **Données** : une copie masquée, montée en lecture seule. Jamais la base de production, même en lecture.
+- **Réseau** : coupé, sauf vers un proxy hors du conteneur, qui n'accepte que le domaine des taux de change.
+- **Identifiants** : la clé d'API reste dans ce proxy, qui l'ajoute à la requête. Le code ne la voit pas.
+:::
+
+Il reste une voie de fuite : autoriser un domaine, c'est autoriser **toutes** ses fonctions. Si ton stockage cloud est joignable, un compte de l'attaquant sur ce même stockage l'est aussi. Anthropic l'a constaté sur Claude Cowork : l'allowlist laissait passer `api.anthropic.com`, et un fichier piégé a fait envoyer des documents vers le compte d'un attaquant. Le proxy vérifie depuis que chaque requête porte le token de la session. Choisis donc des domaines étroits, et contrôle aussi le compte.
 
 ### Ce que le classifieur doit lire
 
@@ -188,6 +201,21 @@ seg "Réponse" 30 code "lue avant l'affichage"
 
 Donne donc au classifieur la **conversation entière et la réponse en préparation**. Sa question devient : « dans cette conversation, cette réponse aide-t-elle à se passer d'ordonnance ? ». Anthropic a remplacé deux classifieurs séparés, un pour l'entrée et un pour la sortie, par un seul qui lit l'échange. Lors de tests d'attaque menés par des humains (*red teaming*), les contournements réussis (*jailbreaks*) ont baissé de plus de moitié, pour 50 % de calcul en plus.
 
+Un classifieur qui juge des **actions** suit une autre règle. Dans l'auto mode de Claude Code, il approuve les actions à la place d'une personne. Il lit les messages de l'utilisateur et les appels d'outils, mais ni les textes de Claude ni les résultats d'outils. L'agent, ou une injection qu'il a lue, ne peut donc pas plaider sa cause.
+
+### Par où passe celui que le filtre arrête
+
+Un filtre d'entrée garde une seule porte. Prends un assistant dont le filtre bloque les demandes de remboursement au-dessus du plafond. Quatre autres voies mènent au même remboursement.
+
+| Voie | Exemple | Pourquoi le filtre ne la voit pas |
+|---|---|---|
+| Autre langue | La même demande en portugais | Il a été réglé sur des exemples en français |
+| Texte encodé | Du base64, ou des lettres remplacées par des chiffres | Il cherche des formes connues, alors que Claude sait souvent décoder |
+| Image ou document joint | La demande est écrite dans une photo ou un PDF | Il ne lit que le texte du message |
+| Appel direct | Un script ou un autre agent appelle l'API de remboursement | Rien ne passe par le chat |
+
+N'ajoute pas un filtre par voie, car il en viendra une cinquième. Mets la règle au **point de passage commun** (*chokepoint*), celui que toutes les voies traversent : le service qui exécute l'action, ici l'API de paiement, ou la base de données. Il vérifie le plafond et les droits avec l'identité de la session, quel que soit le texte de départ. Même un hook ne suffit pas ici, car il ne voit que les appels de son propre agent. Le filtre garde son rôle de premier tri : il écarte tôt les abus courants.
+
 ### PII : masquer au bon endroit
 
 Une **PII** (*personally identifiable information*) est une donnée qui identifie une personne : nom, e-mail, IBAN. On peut la masquer (*redaction*) à trois endroits, dans trois buts distincts.
@@ -198,7 +226,13 @@ Une **PII** (*personally identifiable information*) est une donnée qui identifi
 | En sortie | Ne pas montrer à un utilisateur la donnée d'un autre | Détecter la donnée, puis vérifier les droits de l'utilisateur |
 | Vers les logs | Ne pas y recréer une base de données personnelles | Masquer dans ton processus, avant l'export |
 
-Remplacer par un pseudonyme **stable** conserve le sens : Claude sait que `[CLIENT_1]` apparaît deux fois. Remplacer tout par `***` détruit souvent la tâche. Pour les formats réguliers (IBAN, carte bancaire), une expression régulière, suivie d'un calcul de la clé de contrôle, se trompe peu. Pour les noms et les adresses, il faut un modèle de reconnaissance d'entités nommées (*named entity recognition*, NER), et il en oublie. Ne promets donc jamais un masquage parfait, et ne l'appelle pas anonymisation : un pseudonyme reste réversible.
+Remplacer par un pseudonyme **stable** conserve le sens : Claude sait que `[CLIENT_1]` apparaît deux fois. Remplacer tout par `***` détruit souvent la tâche. Pour les formats réguliers (IBAN, carte bancaire), une expression régulière, suivie d'un calcul de la clé de contrôle, se trompe peu. Pour les noms et les adresses, il faut un modèle de reconnaissance d'entités nommées (*named entity recognition*, NER), et il en oublie. Ne promets donc jamais un masquage parfait, et ne l'appelle pas anonymisation : un pseudonyme reste réversible pour qui détient la table.
+
+**Rendre la vraie valeur au dernier moment.** Si l'agent doit agir, Claude écrit `create_transfer(iban="[IBAN_1]")`. Le code de l'outil cherche `[IBAN_1]` dans la table de la session et met le vrai IBAN juste avant d'appeler la banque. Un pseudonyme absent de la table fait échouer l'appel. Claude a désigné le bon compte sans jamais lire son numéro.
+
+**Masquer toutes les entrées, pas seulement le message.** Les résultats d'outils et les pièces jointes contiennent aussi des PII. Passe chaque résultat par le même masquage, avec la même table, avant que Claude le lise. Dans l'Agent SDK, `PostToolUse` le permet avec `updatedToolOutput`. Pour un PDF, masquer le texte ne suffit pas si tu joins le fichier, car l'API donne à Claude l'image **et** le texte de chaque page. Extrais le texte toi-même, par reconnaissance de caractères (*optical character recognition*, OCR) si la page est scannée, masque-le, et n'envoie que lui.
+
+**Mesurer les deux erreurs.** Sur un lot annoté qui contient 1 000 PII, ton détecteur masque 1 150 passages, dont 950 à raison. Il trouve 95 % des PII (*recall*) et en oublie 50. Mais seuls 950 masquages sur 1 150, soit 83 %, sont justifiés (*precision*). Les 200 autres cachent par exemple des numéros de commande. Ce **surmasquage** (*over-redaction*) fait rater des tâches sans bruit : compare donc aussi le taux de tâches réussies avec et sans masquage.
 
 ## Régler un filtre avec un calcul
 
@@ -218,9 +252,9 @@ Comptons 3 euros par client bloqué à tort, qui contacte le support, et 40 euro
 | Aucun filtre | 0 % | 0 % | 500 | 0 | 20 000 € |
 | Seuil large | 95 % | 2 % | 25 | 1 990 | 6 970 € |
 | Seuil strict | 80 % | 0,2 % | 100 | 199 | 4 597 € |
-| Large, puis second examen | 92 % | 0,2 % | 39 | 199 | 2 157 € |
+| Large, puis second examen | 92,2 % | 0,2 % | 39 | 199 | 2 157 € |
 
-Le meilleur réglage est la **cascade** : un premier filtre rapide et large, puis un examen plus coûteux sur les seuls 2 465 messages signalés.
+Le meilleur réglage est la **cascade** : un premier filtre rapide et large, puis un examen plus coûteux sur les seuls 2 465 messages signalés. À 5 centimes l'examen, il ajoute 123 euros par jour, et la cascade reste devant.
 :::
 
 ```stack
@@ -250,9 +284,9 @@ f2 -> ok "1 805 relâchés"
 f2 -> ko "660 confirmés"
 ```
 
-La règle générale : bloque quand la probabilité d'abus dépasse un seuil (*threshold*), égal au coût d'un faux positif divisé par la somme des coûts d'un faux positif et d'un faux négatif. Ici, 3 / 43, soit environ 7 %. Si un abus manqué coûte 5 000 euros, le seuil tombe à 0,06 %. La prévalence (0,5 %) le dépasse déjà, donc le calcul te dirait de bloquer tout le monde. C'est le signe qu'un classifieur n'est **pas le bon outil** : il faut retirer la capacité ou la soumettre à une règle déterministe.
+La règle générale : bloque quand la probabilité d'abus dépasse un seuil (*threshold*), égal au coût d'un faux positif divisé par la somme des coûts d'un faux positif et d'un faux négatif. Ici, 3 / 43, soit environ 7 %. Si un abus manqué coûte 5 000 euros, le seuil tombe à 0,06 %. Sans filtre, la prévalence (0,5 %) le dépasse déjà : le calcul dirait de bloquer tout le monde. Avec le filtre large, les 25 abus manqués coûtent encore 125 000 euros par jour. C'est le signe qu'un classifieur n'est **pas le bon outil** : il faut retirer la capacité ou la soumettre à une règle déterministe.
 
-La cascade a une contrepartie. Anthropic l'a mesurée sur l'auto mode de Claude Code, où des classifieurs approuvent les actions à la place d'une personne. Le second étage ramène les faux positifs de 8,5 % à 0,4 % sur le trafic réel. Mais le système complet laisse passer environ 17 % des actions que l'utilisateur n'avait pas demandées, sur un petit jeu de 52 cas. Il ne remplace donc pas une revue humaine sur les infrastructures sensibles.
+La cascade a une contrepartie. Anthropic l'a mesurée sur l'auto mode de Claude Code. Le second étage ramène les faux positifs de 8,5 % à 0,4 % sur le trafic réel. Mais le système complet laisse passer environ 17 % des actions que l'utilisateur n'avait pas demandées, sur un petit jeu de 52 cas. Il ne remplace donc pas une revue humaine sur les infrastructures sensibles.
 
 ### Mettre un filtre en service
 
@@ -277,12 +311,12 @@ Le service de vérification ne répond plus. L'action part-elle quand même ? En
 | Filtre de ton sur une FAQ | Open, avec alerte | Une réponse maladroite se corrige |
 | Export de télémétrie | Open, avec alerte | L'observabilité ne doit pas arrêter le service |
 
-Le danger est le **fail open par accident**. Dans l'Agent SDK, un callback `PreToolUse` qui lève une exception laisse par défaut l'appel continuer dans le flux normal. Un callback qui ne renvoie rien a le même effet. Ton application reçoit seulement un avertissement, `hook_callback_failed`. Pour un hook en ligne de commande, seul le code de sortie **2** bloque : un script qui plante avec le code 1 n'arrête rien, et un hook HTTP injoignable non plus. Pose donc `onFailure: "block"` (`on_failure` en Python) sur les contrôles qui protègent l'irréversible.
+Le danger est le **fail open par accident**. Dans l'Agent SDK, un callback `PreToolUse` qui lève une exception laisse par défaut l'appel continuer dans le flux normal. Un callback qui ne renvoie rien a le même effet. Ton application reçoit seulement un avertissement, `hook_callback_failed`. Un hook en ligne de commande bloque avec le code de sortie **2**, ou avec un JSON qui porte `deny`. Un script qui plante avec le code 1 n'arrête rien par défaut, et un hook HTTP injoignable non plus. Pose donc `onFailure: "block"` (`on_failure` en Python) sur les contrôles qui protègent l'irréversible.
 
 Le dépassement de délai (*timeout*) suit une autre règle. Un callback `PreToolUse` de l'Agent SDK bloque alors l'appel. Un hook en ligne de commande le laisse passer, sauf avec `onFailure: "block"`.
 
 ::: trap Le classifieur qui refuse de classer
-Un petit modèle qui classe les messages a ses propres classifieurs de sûreté. Sur un message vraiment dangereux, il peut répondre avec `stop_reason: "refusal"` au lieu de ton JSON. Si ton code traite l'absence de verdict comme « rien à signaler », le pire message passe. Traite ce refus comme un verdict **positif**.
+Le petit modèle qui classe tes messages peut avoir ses propres classifieurs de sûreté : c'est le cas de Claude Haiku 5.5. Sur un message vraiment dangereux, il peut répondre avec `stop_reason: "refusal"` au lieu de ton JSON. Si ton code traite l'absence de verdict comme « rien à signaler », le pire message passe. Traite ce refus comme un verdict **positif**.
 :::
 
 ```flow
@@ -326,12 +360,14 @@ En parallèle, les tokens des requêtes finalement bloquées sont perdus : ce ch
 
 ## Refus et fallback
 
-Claude peut refuser. L'API renvoie alors un HTTP 200 avec `stop_reason: "refusal"`, parfois au milieu d'une réponse.
+Un classifieur de sûreté d'Anthropic peut décliner une demande. L'API renvoie alors un HTTP 200 avec `stop_reason: "refusal"`, parfois au milieu d'une réponse.
 
-1. Teste `stop_reason` **avant** de lire le contenu. En cas de refus, jette toute réponse partielle.
-2. Ne relance pas la même requête sur le même modèle : il refusera le plus souvent encore. Un **fallback**, c'est-à-dire un modèle de secours, peut répondre quand le refus est un faux positif. Il y a une exception : si la catégorie du refus est `reasoning_extraction`, le prompt demande à Claude d'exposer son raisonnement interne, et c'est lui qu'il faut changer.
-3. Donne à l'utilisateur un message clair et une issue, comme un contact humain.
+1. Teste `stop_reason` **avant** de lire le contenu. En cas de refus, jette toute réponse partielle, et n'exécute aucun outil de ce tour, même si le bloc `tool_use` semble complet.
+2. Ne relance pas la même requête sur le même modèle : il refusera le plus souvent encore. Si la demande est légitime, essaie **un seul fallback**, c'est-à-dire un modèle de secours choisi d'avance. Il y a une exception : si la catégorie du refus est `reasoning_extraction`, le prompt demande à Claude d'exposer son raisonnement interne, et c'est lui qu'il faut changer.
+3. Sinon, donne à l'utilisateur un message clair et une issue, comme un contact humain.
 4. Compte les refus à part. Une hausse brutale signale une attaque, ou un prompt qui a mal vieilli.
+
+**Un refus ne se contourne pas.** Reformuler en boucle, ou essayer les modèles un par un jusqu'à ce que l'un accepte, revient à attaquer ton propre garde-fou. Tu peux préciser une fois un contexte vrai qui manquait. Si le refus tient, arrête-toi. Suis aussi les refus **par utilisateur** : quand l'un d'eux les accumule, préviens-le, ralentis ses demandes, puis suspends son accès. Et si les refus bloquent un métier légitime, comme la recherche de failles, demande l'accès prévu pour cela, ici le Cyber Verification Program d'Anthropic.
 
 Prévois aussi un **mode dégradé** (*graceful degradation*) : si la vérification des paiements est en panne, l'agent continue de répondre aux questions et met les remboursements en file.
 
@@ -367,7 +403,8 @@ Prévois aussi un **mode dégradé** (*graceful degradation*) : si la vérificat
 | Où placer le contrôle | Là où l'abus et l'usage légitime divergent |
 | Action irréversible | Règle déterministe, avant l'exécution, fail closed |
 | Couches | Elles sont utiles si elles échouent pour des raisons différentes |
-| Ce que lit un classifieur | La conversation entière et la réponse en préparation, jamais le dernier message seul |
+| Point de passage commun | Autre langue, encodage, pièce jointe, appel direct : la règle va dans le service qui exécute, le filtre n'est qu'un premier tri |
+| Ce que lit un classifieur | La conversation entière et la réponse en préparation, pas le dernier message seul |
 | Précision d'un filtre | Vrais abus / tous les messages bloqués. Elle s'effondre si l'abus est rare |
 | Seuil de blocage | Coût d'un faux positif / (coût d'un faux positif + coût d'un faux négatif) |
 | Cascade | Un filtre large et rapide, puis un examen des seuls messages signalés |
@@ -375,11 +412,12 @@ Prévois aussi un **mode dégradé** (*graceful degradation*) : si la vérificat
 | Conflit entre hooks | Le plus strict gagne : `deny`, puis `defer`, `ask`, `allow` |
 | Hook `PreToolUse` | Son `deny` l'emporte, même en `bypassPermissions` |
 | Panne d'un hook | L'appel passe par défaut. `onFailure: "block"` le bloque |
-| Hook en ligne de commande | Le code 2 bloque, le code 1 non. Un délai dépassé laisse passer |
+| Hook en ligne de commande | Le code 2 bloque. Par défaut, le code 1 et un délai dépassé laissent passer |
 | Denylist de commandes shell | Elle se contourne : préfère la sandbox et les droits |
+| Sandbox | Fichiers et réseau isolés ensemble, copie masquée des données, identifiants dans un proxy hors de la sandbox |
 | Domaine autorisé | Toutes ses fonctions deviennent un chemin de sortie |
-| PII | Des pseudonymes stables avant Claude, un masquage avant les logs |
+| PII | Des pseudonymes stables avant Claude, résultats d'outils et pièces jointes compris. La vraie valeur revient dans le code de l'outil. Mesure les oublis et le surmasquage |
 | Latence | Le classifieur tourne en parallèle, et aucun effet ne part avant le verdict |
-| Refus | HTTP 200 avec `stop_reason: "refusal"`. Essaie un autre modèle, pas le même |
+| Refus | HTTP 200 avec `stop_reason: "refusal"`. Aucun outil exécuté, un seul fallback si la demande est légitime, sinon un humain. Jamais de reformulation en boucle |
 
 **Le réflexe** : si Claude décidait d'essayer quand même, qu'est-ce qui l'en empêcherait physiquement ?

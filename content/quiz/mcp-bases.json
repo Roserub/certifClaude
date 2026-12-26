@@ -4,6 +4,7 @@
     {"q": "Tool, resource, prompt : qui déclenche chacun ?", "a": "Le modèle déclenche un tool. L'application lit une resource. L'utilisateur choisit un prompt."},
     {"q": "Quel est le changement principal de la révision MCP 2026-07-28 ?", "a": "Le protocole devient sans état : plus de `initialize`, plus de `Mcp-Session-Id`. Chaque requête porte sa version et les capacités du client dans `_meta`."},
     {"q": "Où ranger ce qu'un serveur MCP doit retenir entre deux appels ?", "a": "Dans un stockage partagé, avec une référence explicite créée par le serveur (`panier_id`) et passée comme argument ordinaire des outils suivants."},
+    {"q": "Quelqu'un présente un `panier_id` valide. Le serveur MCP peut-il le servir ?", "a": "Pas encore. La référence désigne un panier, elle ne prouve aucun droit. Le serveur compare d'abord le propriétaire enregistré à l'utilisateur du token, à chaque appel. Hasard et expiration viennent en plus."},
     {"q": "Comment un serveur demande-t-il une information à l'utilisateur depuis 2026-07-28 ?", "a": "Il répond `input_required` avec sa demande et un `requestState`. Le client recueille la réponse et renvoie la requête d'origine complétée."},
     {"q": "Quelles capacités du client sont dépréciées ?", "a": "Le sampling et les roots. Le logging par le protocole l'est aussi. L'elicitation reste active."},
     {"q": "stdio ou HTTP streamable ?", "a": "stdio pour un processus local avec un seul client. HTTP streamable pour un service distant, partagé et authentifié par token."},
@@ -112,6 +113,17 @@
         {"t": "Une erreur JSON-RPC, avec un code que le client sait traiter", "ok": true, "why": "La version est l'affaire du protocole, et Claude ne peut pas la changer. L'erreur s'adresse au code du client, qui peut reprendre avec une version acceptée."}
       ],
       "takeaway": "Demande-toi qui peut corriger. Le modèle lit un résultat avec `isError: true`, le code du client lit une erreur JSON-RPC."
+    },
+    {
+      "id": "mcpb-10", "obj": ["A3.6", "D2.3"], "type": "single", "level": 3,
+      "stem": "Un serveur MCP d'achats range les paniers dans une base commune. Il les désigne par un `panier_id` tiré au hasard, et vérifie l'access token à chaque appel. Un acheteur colle sa conversation avec Claude dans un ticket. Une minute plus tard, une collègue connectée avec son propre compte fait reprendre ce ticket par Claude, qui modifie le panier de l'acheteur. Que faut-il ajouter ?",
+      "options": [
+        {"t": "Une signature sur l'identifiant, pour refuser ceux que le serveur n'a pas créés", "ok": false, "why": "Cet identifiant a bien été créé par le serveur, donc sa signature serait valable. Utile contre un identifiant fabriqué, ce que le tirage au hasard évite déjà."},
+        {"t": "Un scope `paniers:write`, exigé dans le token pour toute modification", "ok": false, "why": "Un scope dit quel genre d'action est permis, pas sur quel panier. La collègue achète aussi, elle l'aurait donc. Bon choix pour bloquer un compte en lecture seule."},
+        {"t": "Le propriétaire du panier, comparé à l'utilisateur du token à chaque appel", "ok": true, "why": "Les deux comptes sont valides, mais un seul possède ce panier. L'identifiant dit de quel panier on parle, et le token dit qui parle : il faut rapprocher les deux."},
+        {"t": "Une expiration du panier après une heure, annoncée dans la description de l'outil", "ok": false, "why": "L'identifiant a servi au bout d'une minute. Bon complément contre un identifiant retrouvé des mois plus tard dans un log."}
+      ],
+      "takeaway": "Une référence d'état désigne, elle n'autorise pas : le serveur vérifie son propriétaire à chaque appel."
     }
   ]
 }

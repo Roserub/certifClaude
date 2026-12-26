@@ -14,7 +14,7 @@
     },
     {
       "q": "Peut-on combiner citations et structured outputs ?",
-      "a": "Non, l'API renvoie une erreur 400. On demande une ligne par champ et on construit le JSON dans le code, ou on sépare en deux appels."
+      "a": "Non, l'API renvoie une erreur 400. On demande une ligne par champ, on construit le JSON dans le code et on vérifie que chaque champ a sa citation. Ou on sépare en deux appels."
     },
     {
       "q": "Recall@k et precision@k ?",
@@ -38,11 +38,15 @@
     },
     {
       "q": "Qu'est-ce que le test du passage donné à la main ?",
-      "a": "On fournit le bon passage directement à Claude. Si la réponse devient juste, la panne est en amont (recherche, ingestion). Sinon, elle est dans la génération."
+      "a": "On fournit le bon passage directement à Claude. Si la réponse devient juste, la panne est en amont : le passage manquait, ou il était noyé parmi d'autres. Sinon, elle est dans la génération."
     },
     {
       "q": "Quelles listes garder dans les traces d'un RAG ?",
       "a": "Les identifiants des passages candidats, des passages envoyés et des passages cités."
+    },
+    {
+      "q": "Comment réduire les inventions sur un très long document ?",
+      "a": "Demander à Claude de recopier d'abord mot à mot les extraits utiles, puis de répondre à partir d'eux seuls. L'autoriser aussi à dire qu'il ne sait pas."
     }
   ],
   "questions": [

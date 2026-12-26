@@ -42,7 +42,7 @@
     },
     {
       "q": "Pourquoi un moteur vectoriel a-t-il besoin d'un seuil ?",
-      "a": "Sans seuil, il renvoie toujours k résultats, même quand aucun n'est pertinent. Un seuil sur la note du reranker permet de déclencher le fallback."
+      "a": "Sans seuil, il renvoie ses k passages les plus proches, même quand aucun n'est pertinent. Un seuil sur la note du reranker permet de déclencher le fallback."
     },
     {
       "q": "Pourquoi ne pas mélanger les vecteurs de deux modèles d'embedding ?",

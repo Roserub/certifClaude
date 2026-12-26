@@ -29,12 +29,12 @@ sources:
 
 - La **résidence** (*residency*) dit *où* la donnée est traitée et stockée. La **rétention** (*retention*) dit *combien de temps* elle est gardée. Ce sont deux obligations distinctes, avec des contrôles distincts.
 - Une obligation devient utile quand tu l'écris en trois colonnes : l'exigence vérifiable, le **contrôle** d'architecture et la **preuve**.
-- La **zero data retention** (ZDR) ne couvre ni toutes les fonctions ni tous les modèles. Une fonction qui garde un état (Batch, Files, exécution de code, Managed Agents) sort de cet accord.
+- La **zero data retention** (ZDR) ne couvre ni toutes les fonctions, ni tous les modèles, ni les services tiers que ton agent appelle. Une fonction qui garde un état (Batch, Files, exécution de code, Managed Agents) sort en général de cet accord.
 - Une requête qui réussit ne prouve pas qu'elle est couverte. L'API ne bloque pas toujours une fonction non éligible.
 - Claude n'est qu'un des endroits où la donnée est copiée. Tes logs, ton index vectoriel, ta mémoire d'agent et tes serveurs MCP comptent autant.
 
 ::: note Ce que ce module n'est pas
-Il traite d'architecture. Dire si une loi s'applique, ou si une mesure suffit, revient à ton juridique et à ton contrat. Les réglages cités ont été vérifiés le 25 décembre 2026 et ce domaine change vite : relis les pages officielles avant de t'engager.
+Il traite d'architecture. Dire si une loi s'applique, ou si une mesure suffit, revient à ton juridique et à ton contrat. Les réglages cités ont été vérifiés le 26 décembre 2026 et ce domaine change vite : relis les pages officielles avant de t'engager.
 :::
 
 ## Traduire une obligation
@@ -92,7 +92,7 @@ Une donnée traitée en Europe et gardée trente jours respecte peut-être la r�
 
 Sur l'API Claude, deux réglages séparés existent :
 
-- **`inference_geo`** fixe où tourne le modèle, requête par requête. Deux valeurs existent à ce jour : `"global"` (par défaut) et `"us"`, qui coûte un peu plus cher.
+- **`inference_geo`** fixe où tourne le modèle, requête par requête. Deux valeurs existent à ce jour : `"global"` (par défaut) et `"us"`, qui coûte 10 % de plus. Il faut un modèle de la génération 4.6 ou plus récent : un modèle plus ancien répond par une erreur 400.
 - **Workspace geo** fixe où les données sont stockées, et où tournent les traitements annexes comme l'exécution de code. Ce réglage se choisit à la création du workspace et **ne change plus ensuite**. Seule la valeur `"us"` existe aujourd'hui.
 
 Le workspace peut imposer la règle d'inférence avec deux champs, et la différence entre eux est un piège :
@@ -139,12 +139,12 @@ c -> f
 |---|---|---|
 | API Claude | Anthropic | `inference_geo` et workspace geo |
 | Claude Platform on AWS | Anthropic | `inference_geo`, workspace geo non configurable |
-| Google Cloud, géré par Anthropic | Anthropic | `inference_geo` à chaque requête, réglages du workspace en lecture seule |
+| Google Cloud, géré par Anthropic | Anthropic | `inference_geo` à chaque requête. Le workspace autorise toutes les zones et ce réglage est en lecture seule : le verrou se pose donc dans ta gateway |
 | Microsoft Foundry | Anthropic | Type de déploiement. `US Data Zone Standard` garde l'inférence aux États-Unis, mais il demande un modèle hébergé sur Azure. Sinon, seul `Global Standard` existe. Aucune zone n'est limitée à l'Union européenne, et `inference_geo` n'a pas d'effet |
-| Amazon Bedrock | AWS | Endpoint régional, ou profil d'inférence d'une géographie (UE par exemple) |
+| Amazon Bedrock | AWS | Endpoint régional, ou profil d'inférence d'une géographie (UE par exemple), si ton modèle y est proposé. Fin 2026, Opus 5.6 et Sonnet 5.6 n'ont pas de profil européen, Opus 5.5 et Sonnet 5.5 en ont un |
 | Google Cloud, géré par Google | Google | Endpoint d'un groupe de régions (`us` ou `eu`), ou d'une seule région pour les modèles plus anciens |
 
-Changer de surface a un prix : certaines fonctions n'y existent pas. À ce jour, Bedrock n'offre par exemple ni recherche web ni exécution de code côté serveur. C'est le compromis que l'examen attend : la résidence est la **contrainte principale**, donc on accepte de perdre la fonction ou de la reconstruire chez soi. Voir [les surfaces et runtimes](#/m/surfaces-runtimes).
+Changer de surface a un prix : certaines fonctions n'y existent pas. À ce jour, la Messages API de Bedrock n'offre par exemple ni recherche web ni exécution de code côté serveur. Quand la résidence est la **contrainte principale**, on accepte ce compromis : on perd la fonction, ou on la reconstruit chez soi. Voir [les surfaces et runtimes](#/m/surfaces-runtimes).
 
 ::: trap Le nom de la région ne suffit pas
 Bedrock et Google Cloud proposent plusieurs portées : une région, un groupe de régions, ou le monde entier. Avec la portée mondiale, une requête partie de Paris peut être traitée sur un autre continent. Vérifie le type d'endpoint, puis bloque les autres dans la politique IAM et dans l'allowlist réseau. La région de ton cluster ne dit rien de celle de l'inférence.
@@ -152,13 +152,16 @@ Bedrock et Google Cloud proposent plusieurs portées : une région, un groupe de
 
 ### La rétention
 
-Sous un accord de ZDR (la documentation dit aujourd'hui « Legacy ZDR »), Anthropic ne stocke ni les prompts ni les réponses une fois la réponse rendue. Cet accord a trois limites :
+Sous un accord de ZDR (la documentation dit aujourd'hui « Legacy ZDR »), Anthropic ne stocke ni les prompts ni les réponses une fois la réponse rendue. Cet accord a quatre limites :
 
-1. L'accord s'active **par organisation**. Une nouvelle organisation du même groupe n'en hérite pas.
+1. L'accord s'active **par organisation**, ou par abonnement Azure sur Foundry. Une nouvelle organisation du même groupe n'en hérite pas.
 2. Des exceptions subsistent : les obligations légales, et le contenu signalé par les systèmes de sécurité, qui peut être gardé jusqu'à deux ans.
 3. Il ne couvre que certaines fonctions et certains modèles.
+4. Il s'arrête à Anthropic. Un serveur MCP, un site ou un service **tiers** que l'agent appelle garde ce qu'il reçoit selon sa propre rétention.
 
-Une variante de ZDR est en bêta : **Enterprise Frontier Safeguards** (EFS), qui ouvre les modèles les plus capables aux organisations éligibles sans qu'Anthropic garde les prompts ni les réponses. En échange, une copie chiffrée de ces échanges part dans **ton** bucket, ton équipe examine elle-même les cas signalés, et les données de santé (PHI) y sont interdites.
+La quatrième limite se rate facilement, parce que l'appel part de ton agent « sous ZDR ». Imagine un agent qui envoie un contrat client à un outil de traduction externe. Anthropic ne garde rien, mais le traducteur garde le texte 90 jours, si ses conditions le prévoient. Le même raisonnement vaut pour ton outil d'observabilité. Avant de promettre « rien n'est conservé », fais donc deux listes : chaque **fonction** Claude, à comparer au tableau d'éligibilité, et chaque **destinataire** hors d'Anthropic, à vérifier dans son propre contrat. Un destinataire qui conserve trop se retire, ou ne reçoit qu'un texte pseudonymisé.
+
+Une variante de ZDR est en bêta : **Enterprise Frontier Safeguards** (EFS), qui ouvre les modèles les plus capables aux organisations éligibles sans qu'Anthropic garde les prompts ni les réponses. En échange, une copie de ces échanges part dans **ton** bucket, chiffrée dans un format que ton équipe ne peut pas lire. Ton équipe examine elle-même les cas signalés, et les données de santé (PHI) y sont interdites.
 
 | Fonction | ZDR | HIPAA | Pourquoi |
 |---|---|---|---|
@@ -168,19 +171,20 @@ Une variante de ZDR est en bêta : **Enterprise Frontier Safeguards** (EFS), qui
 | Memory tool, bash, éditeur de texte | oui | oui | Ces outils s'exécutent chez toi, et tu gères le stockage |
 | Compaction, context editing, tool search | oui | non | Rien n'est stocké, mais le mode HIPAA ne les couvre pas |
 | Batch | non | non | Les résultats sont gardés 29 jours |
+| Message threads (la conversation gardée côté serveur) | non | non | Le fil reste en mémoire jusqu'à une heure après son dernier usage |
 | Files API | non | non | Les fichiers sont gardés jusqu'à leur suppression ou leur expiration |
 | Exécution de code | non | non | Le conteneur est gardé jusqu'à 30 jours |
 | Agent Skills par l'API, connecteur MCP | non | non | La rétention standard s'applique |
 | Managed Agents | non | non | Les sessions sont gardées jusqu'à leur suppression. La version auto-hébergée fait exception pour la ZDR : tu y stockes toi-même les transcriptions |
 
-Ne retiens pas le tableau par cœur, retiens sa logique. **Une fonction qui doit se souvenir de quelque chose sort de la ZDR.**
+Ne retiens pas le tableau par cœur, retiens sa logique. **Une fonction qui garde tes échanges d'une requête à l'autre sort en général de la ZDR.** Le prompt caching y reste éligible, car il ne garde pas le texte : seulement une représentation en mémoire, effacée à l'expiration.
 
 ```flow
 title: Deux questions classent presque toutes les fonctions
 caption: Prédis d'abord, vérifie ensuite dans la page officielle et dans ton contrat.
 dir: TB
 node q "S'exécute chez toi ?\ntu fournis l'environnement" plain
-node s "Garde un état ?\nquelque chose survit à la réponse" plain
+node s "Garde un état ?\ntes échanges ou tes fichiers restent" plain
 node a "Hors du sujet ZDR\nmémoire, bash : à toi de gérer" ok
 node b "En général éligible\nMessages, citations, cache" ok
 node c "En général hors ZDR\nBatch, Files, exécution de code,\nManaged Agents" danger
@@ -207,14 +211,14 @@ Mets la liste des fonctions et des modèles autorisés dans ta **gateway**, par 
 
 Aux États-Unis, la loi HIPAA encadre les données de santé (PHI). Les confier à un prestataire demande un contrat, le **Business Associate Agreement** (BAA). Côté Claude, il faut le BAA signé **et** une organisation où le mode HIPAA est activé.
 
-Ce que l'examen peut tester :
+Six règles à connaître :
 
 - **Le mode HIPAA et la ZDR sont deux accords différents.** Le premier autorise une conservation protégée (chiffrement, contrôle d'accès, audit). Le second supprime la conservation. Une organisation qui traite des PHI utilise le premier, sans avoir besoin du second.
 - Le mode HIPAA s'applique à **toute l'organisation** et l'activation est définitive. Prévois donc une organisation pour les PHI, et une autre pour le reste.
 - L'API refuse certaines fonctions non éligibles avec une erreur 400, mais une requête acceptée **ne prouve pas** la couverture. La référence est ton BAA.
-- Jamais de PHI dans la **définition** d'un schéma JSON : ni nom de propriété, ni valeur d'`enum` ou de `const`, ni `pattern`. Les schémas sont mis en cache à part, sans la même protection.
+- Jamais de PHI dans la **définition** d'un schéma JSON : ni nom de propriété, ni valeur d'`enum` ou de `const`, ni `pattern`. La règle vaut pour les structured outputs et pour les outils en `strict: true` : leurs schémas sont mis en cache à part, sans la même protection.
 - Claude Code, les fonctions en bêta et l'usage dans la Console ne sont généralement pas couverts.
-- Sur Bedrock et Google Cloud géré par Google, le contrat pertinent est celui du fournisseur cloud.
+- Sur Bedrock et Google Cloud géré par Google, le contrat pertinent est celui du fournisseur cloud. Sur Foundry, il faut un BAA avec Anthropic et, si le déploiement est hébergé sur Azure, un autre avec Microsoft.
 
 ## Données personnelles : détecter et réduire
 
@@ -254,9 +258,14 @@ def resumer(dossier):
     r = client.messages.create(
         model="claude-sonnet-5-6", max_tokens=1000,
         messages=[{"role": "user", "content": CONSIGNE + texte}])
-    journal.ecrire(prompt=texte, request_id=r._request_id)   # déjà sans PII
-    return restaurer(r.content[0].text, table)               # la table reste chez toi
+    journal.ecrire(prompt=texte, request_id=r._request_id)   # déjà pseudonymisé
+    if r.stop_reason != "end_turn":                          # réponse coupée ou refusée
+        raise ResumeIncomplet(r.stop_reason)
+    resume = next(b.text for b in r.content if b.type == "text")
+    return restaurer(resume, table)                          # la table reste chez toi
 ```
+
+Le code cherche le premier bloc de **texte**, et non `content[0]` : Sonnet 5.6 réfléchit par défaut, donc sa réponse peut commencer par un bloc `thinking`.
 
 Mesure la détection **par type de donnée**, avec le *recall* (la part des vraies données personnelles que le détecteur trouve).
 
@@ -327,13 +336,13 @@ q -> c "rien de particulier"
 |---|---|---|
 | Clé d'API | Limitée à un workspace si tu le choisis | Rotation, une clé par service |
 | Fichiers, lots, Skills | Par workspace : **toute clé du workspace y accède** | Vérifier l'appartenance avant chaque accès |
-| Prompt caching | Par workspace sur l'API Claude, Claude Platform on AWS et Foundry ; par organisation sur Bedrock et Google Cloud | Rien, mais deux workspaces ne partagent pas leur cache |
+| Prompt caching | Par workspace sur l'API Claude, Claude Platform on AWS et Foundry ; par organisation sur Bedrock et Google Cloud géré par Google | Rien pour la sécurité. Mais là où l'isolation est par workspace, deux workspaces ne partagent pas leur cache |
 | Débit et dépense | Limites réglables par workspace | Quota par tenant si le workspace est partagé |
 | Mémoire d'agent | Un espace de mémoire (*memory store*) est partagé par toutes les sessions qui l'utilisent | Un espace par tenant, jamais d'espace commun en écriture |
 | Index vectoriel | Aucune, il est chez toi | Partition par tenant, filtre imposé côté serveur |
 | Traces | Aucune, elles sont chez toi | Étiquette de tenant et droits de lecture |
 
-Le nombre de workspaces par organisation est plafonné. Avec 20 000 petits clients, on regroupe donc par classe d'exigence et on isole dans l'application.
+Le nombre de workspaces par organisation est plafonné, à 1 000 par défaut. Avec 20 000 petits clients, on regroupe donc par classe d'exigence et on isole dans l'application.
 
 ::: trap Le filtre de tenant choisi par le modèle
 Donner à Claude un outil `rechercher(requete, tenant_id)` revient à lui confier l'isolation. Une erreur ou une injection suffit à changer l'identifiant. Le code doit prendre le tenant dans la session authentifiée et le paramètre ne doit pas exister dans le schéma de l'outil.
@@ -341,16 +350,16 @@ Donner à Claude un outil `rechercher(requete, tenant_id)` revient à lui confie
 
 ## Chiffrement et CMEK
 
-Les données stockées sont chiffrées sans que tu aies rien à demander. La question de conformité est : **qui tient la clé ?** Avec les *customer-managed encryption keys* (CMEK), tu crées la clé dans ton propre service de clés (AWS KMS, Google Cloud KMS ou Azure Key Vault), et Anthropic l'utilise pour chiffrer certaines données stockées. Tu peux auditer son usage et couper l'accès.
+Les données stockées sont chiffrées sans que tu aies rien à demander. La question de conformité est : **qui tient la clé ?** Avec les *customer-managed encryption keys* (CMEK), tu crées la clé dans ton propre service de clés (AWS KMS, Google Cloud KMS ou Azure Key Vault), et Anthropic l'utilise pour chiffrer certaines données stockées. Tu peux auditer son usage et couper l'accès. CMEK est réservé aux organisations éligibles et s'active avec ton contact chez Anthropic.
 
 Quatre conséquences à prévoir avant de l'attacher :
 
 - on ne peut **ni la retirer ni la remplacer** par une autre une fois attachée au workspace, mais tu peux en faire la rotation dans ton KMS ;
 - elle ne protège que les données écrites **après** sa prise d'effet, qui peut prendre un jour dans un workspace déjà utilisé ;
 - si tu la désactives, les requêtes échouent en une heure environ, et tu peux la réactiver. Si tu la supprimes, Anthropic ne peut plus récupérer les données ;
-- sur Claude Platform, elle **ne se combine pas avec la Legacy ZDR** dans un même workspace. Avec EFS, si : elle chiffre alors la copie qui part dans ton bucket.
+- sur Claude Platform, elle **ne se combine pas avec la Legacy ZDR** dans un même workspace : elle demande la rétention standard de 30 jours, que tu ne peux plus couper ensuite. Avec EFS, c'est possible : elle chiffre alors la copie qui part dans ton bucket.
 
-La clé ne couvre pas tout. L'Activity Feed, les informations de compte et les données gardées moins de 24 heures, comme le cache, restent sous la clé d'Anthropic.
+La clé ne couvre pas tout. Par exemple, l'Activity Feed, les informations de compte et les données gardées moins de 24 heures, comme le cache, restent sous la clé d'Anthropic.
 
 L'incompatibilité avec la Legacy ZDR est logique : une clé protège des données stockées, et la Legacy ZDR promet qu'il n'y en a pas. Exiger les deux au même endroit signale une obligation mal traduite. Demande laquelle des deux compte, ou sépare les données dans deux workspaces.
 
@@ -389,6 +398,7 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 - **`default_inference_geo` pris pour un verrou.** Seule la liste autorisée impose.
 - **« La requête a réussi, donc c'est couvert. »** Faux pour la ZDR comme pour HIPAA.
 - **« Nous sommes en ZDR »** alors que l'architecture utilise Batch, Files, l'exécution de code ou Managed Agents.
+- **Étendre la ZDR aux tiers.** Un serveur MCP externe ou un outil d'observabilité garde ses données selon son propre contrat.
 - **Oublier les composants autour du modèle.** Une inférence bien localisée avec des traces envoyées ailleurs viole quand même la résidence.
 - **CMEK comme réponse universelle.** Elle répond à la question « qui tient la clé ? », et à rien d'autre.
 - **Isoler par une consigne** (« ne montre que les données de ce client »). L'isolation se fait dans le code et les droits.
@@ -406,7 +416,8 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 | Preuve du lieu de stockage | Ton journal note chaque copie et sa région, par requête |
 | Workspace geo | Il se fixe à la création et ne change plus |
 | ZDR | L'accord vaut par organisation, avec des exceptions (loi, contenu signalé) |
-| Hors ZDR | Batch, Files, exécution de code, Skills par API, connecteur MCP, Managed Agents |
+| Hors ZDR | Batch, Files, message threads, exécution de code, Skills par API, connecteur MCP, Managed Agents |
+| Tiers appelés par l'agent | La ZDR d'Anthropic ne les couvre pas. Vérifie la rétention dans le contrat de chacun |
 | *Covered Models* | Ils exigent 30 jours de rétention : sous ZDR, la requête échoue sans éligibilité |
 | HIPAA | Il faut un BAA signé et une organisation dédiée. Ce n'est pas la ZDR |
 | PHI | On n'en met jamais dans un schéma JSON |

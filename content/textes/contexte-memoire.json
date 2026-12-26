@@ -76,7 +76,8 @@
   "contexte-09": "effacer-context-editing",
   "contexte-10": "resumer-compaction",
   "contexte-11": "quel-mecanisme-pour-quel-probleme",
-  "contexte-12": "se-souvenir-memory-tool"
+  "contexte-12": "se-souvenir-memory-tool",
+  "contexte-13": "resumer-compaction"
  },
  "moqueries": [
   "Context rot. C'était pourtant dans la fenêtre.",

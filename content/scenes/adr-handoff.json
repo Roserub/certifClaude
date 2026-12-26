@@ -20,7 +20,7 @@
       "flux": [["adr", "agent", "rouge", "stop"]],
       "on": ["juridique", "adr"],
       "mal": ["adr"],
-      "ecran": "# ADR-012\nStatut : accepté\nDécision : Claude Opus 5.6\n\nconservation des échanges\n  imposée    [r]30 jours[/]\n  permise    [v]0 jour[/]\n\n[j]// sauf accord d'Anthropic[/]" },
+      "ecran": "# ADR-012\nStatut : accepté\nDécision : Claude Opus 5.6\n\nconservation des échanges\n  imposée    [r]30 jours[/]\n  permise    [v]0 jour[/]\n\n[j]// sauf organisation admise[/]" },
     { "leg": "Une note en annexe ne suffit pas : <b>on change la décision</b>. Le nouvel ADR remplace l'ancien et répond à chacun.",
       "flux": [[["metier", "adr", "orange"], ["juridique", "adr", "violet"], ["finance", "adr", "jaune"]], ["adr", "agent", "turq"]],
       "on": ["metier", "juridique", "finance", "adr", "agent"],

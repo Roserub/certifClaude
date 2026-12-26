@@ -54,7 +54,9 @@
   "prompts-07": "la-methode-de-l-echec-au-correctif",
   "prompts-08": "choisir-la-technique-selon-l-echec",
   "prompts-09": "choisir-la-technique-selon-l-echec",
-  "prompts-10": "la-methode-de-l-echec-au-correctif"
+  "prompts-10": "la-methode-de-l-echec-au-correctif",
+  "prompts-11": "corriger-sans-bloquer-les-variations-valides",
+  "prompts-12": "choisir-la-technique-selon-l-echec"
  },
  "moqueries": [
   "Bien écrit. Mauvaise réponse.",

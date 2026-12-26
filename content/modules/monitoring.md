@@ -13,6 +13,12 @@ sources:
     url: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor
   - title: Alerting on SLOs (Google SRE Workbook)
     url: https://sre.google/workbook/alerting-on-slos/
+  - title: Monitoring Distributed Systems (Google SRE Book)
+    url: https://sre.google/sre-book/monitoring-distributed-systems/
+  - title: Sampling (OpenTelemetry)
+    url: https://opentelemetry.io/docs/concepts/sampling/
+  - title: "Clio, analyse de conversations sans exposer leur contenu (Anthropic)"
+    url: https://www.anthropic.com/research/clio
   - title: Monitoring (Claude Code)
     url: https://code.claude.com/docs/en/monitoring-usage
 ---
@@ -30,7 +36,7 @@ sources:
 
 Un matin, la synchronisation de l'index documentaire échoue. L'assistant continue de répondre, vite et sans erreur, à partir de documents qui ne sont plus à jour. La disponibilité est à 100 %, la latence p95 et le coût sont normaux. Les clients reçoivent les anciens tarifs pendant onze jours.
 
-Rien n'était cassé dans la surveillance : elle mesurait la **livraison** d'une réponse, pas sa **valeur**. Pour chaque panne passée inaperçue, pose la même question : quel signal aurait changé de valeur, et qui le mesurait ?
+La surveillance mesurait la **livraison** d'une réponse, pas sa **valeur**. Pour chaque panne passée inaperçue, demande : quel signal aurait changé de valeur, et qui le mesurait ?
 
 | Panne | Ce que montrait le tableau de bord | Le signal qui l'aurait vue |
 |---|---|---|
@@ -42,7 +48,7 @@ Rien n'était cassé dans la surveillance : elle mesurait la **livraison** d'une
 | Agent qui boucle | 200 à chaque tour | Tours et coût par tâche, en p99 |
 | Cache perdu | 200 | Part de l'entrée lue depuis le cache |
 
-Regarde la troisième ligne. La **groundedness** mesure l'ancrage : la réponse est-elle appuyée par les documents fournis ? Le juge donnait une excellente note, et il avait raison, car la réponse était fidèle à un document **périmé**. Un SLI de groundedness ne dit rien sur la fraîcheur ni sur l'exactitude de la source. Chaque métrique a un angle mort, donc il en faut plusieurs.
+Regarde la troisième ligne. La **groundedness** mesure l'ancrage : la réponse est-elle appuyée par les documents fournis ? Le juge donnait une excellente note, à raison : la réponse était fidèle à un document **périmé**. Chaque métrique a un angle mort, donc il en faut plusieurs.
 
 ## Choisir ses SLI
 
@@ -79,12 +85,12 @@ s5 --> b5
 | Time to first token | p95 du délai jusqu'au premier contenu **visible** | Le premier token peut être du thinking, invisible pour l'utilisateur |
 | Tâches réussies | Tâches dont l'état final vérifié est bon / tâches lancées | Demander au modèle s'il a réussi |
 | Groundedness | Réponses jugées appuyées par les sources / réponses jugées | Oublier la marge d'erreur de l'échantillon et la dérive du juge |
-| Refus | Réponses en `refusal` / réponses, par fonctionnalité | Ne suivre que les erreurs HTTP, qui n'en contiennent aucun |
+| Refus | Réponses en `refusal` / réponses, par fonctionnalité | Ne suivre que les erreurs HTTP : un `refusal` arrive en 200 |
 | Coût par tâche réussie | Dépense totale / tâches **réussies** | Diviser par toutes les tâches, ce qui récompense l'échec rapide |
 
 Le dernier mérite un calcul. La configuration A coûte 0,040 $ par tâche et réussit 70 % du temps. La B coûte 0,050 $ et réussit 95 % du temps. Par tâche réussie, A revient à 0,057 $ et B à 0,053 $. La « moins chère » est la plus chère, avant même de compter le travail humain sur les échecs.
 
-Pour les refus, suis deux compteurs : les refus et les réponses servies par un modèle de secours (*fallback*). L'**écart** entre les deux est ce que l'utilisateur a subi. Ajoute la catégorie de refus : une hausse de `cyber` sur une fonctionnalité de sécurité légitime pointe vers un faux positif, à traiter par un fallback et non par un appel à l'astreinte.
+Pour les refus, suis deux compteurs : les refus et les réponses servies par un modèle de secours (*fallback*). L'**écart** entre les deux est ce que l'utilisateur a subi. Ajoute la catégorie de refus : une hausse de `cyber` sur une fonctionnalité de sécurité légitime fait penser à des faux positifs, à traiter par un fallback plutôt que par un appel à l'astreinte. La catégorie `reasoning_extraction` fait exception : c'est le prompt qu'il faut corriger.
 
 ## SLO, budget d'erreur et burn rate
 
@@ -127,7 +133,7 @@ Le burn rate maximal vaut 1 / (1 − SLO), quand tout échoue. Il est de 100 pou
 
 La disponibilité se mesure sur 100 % du trafic. La groundedness se mesure sur un échantillon noté par un juge. Son bruit statistique est réel.
 
-Avec 200 réponses jugées par heure et un vrai taux de 95 %, l'écart-type vaut environ 1,5 point. Une mesure à 92 % peut donc être du hasard. Une alerte « sous 94 % sur une heure » sonnera environ une heure sur quatre, pour rien. Trois réglages corrigent ce défaut :
+Avec 200 réponses jugées par heure et un vrai taux de 95 %, l'écart-type vaut environ 1,5 point. Une mesure à 92 % peut donc être du hasard. Une alerte « sous 94 % sur une heure » sonnera environ une heure sur cinq, pour rien. Trois réglages corrigent ce défaut :
 
 - **allonger la fenêtre** : avec 2 400 réponses sur douze heures, l'écart-type tombe sous 0,5 point ;
 - **alerter sur la borne** de l'intervalle de confiance, pas sur la valeur centrale ;
@@ -136,7 +142,7 @@ Avec 200 réponses jugées par heure et un vrai taux de 95 %, l'écart-type vaut
 | Signal | Destination | Pourquoi |
 |---|---|---|
 | Burn rate élevé sur les tâches réussies | Appel immédiat | L'utilisateur souffre maintenant |
-| Dépense d'un tenant (une entreprise cliente) à dix fois sa normale | Coupure automatique, puis appel | Chaque minute coûte, et la cause peut être une clé volée |
+| Dépense d'un tenant (une entreprise cliente) à dix fois sa normale | Blocage automatique au plafond, puis appel | Chaque minute coûte, et la cause peut être une clé volée |
 | Taux de refus doublé après un déploiement | Appel si la fonctionnalité est critique | L'effet est immédiat, et un rollback est possible |
 | Groundedness en baisse de 2 points sur 12 heures | Ticket | Il faut enquêter, pas redémarrer |
 | Taux de lecture du cache en chute | Ticket prioritaire | Le service marche, mais la facture s'envole |
@@ -146,7 +152,19 @@ Avec 200 réponses jugées par heure et un vrai taux de 95 %, l'écart-type vaut
 Alerte sur ce que l'utilisateur subit et sur ce qui coûte sans limite. Garde les causes sur les tableaux de bord, pour l'enquête.
 :::
 
-Un tableau de bord utile se lit de haut en bas : budgets d'erreur, puis étages du SLI, puis coût par fonctionnalité et par tenant, puis causes. Trace une **ligne verticale à chaque changement** de prompt, de modèle, d'outil, d'index et de juge. Sans ces repères, tu dois retrouver de mémoire ce qui a changé ce jour-là.
+### Trois vues, et une décision derrière chaque alerte
+
+Un tableau de bord sert à décider. Sépare-le en trois vues, une par question :
+
+| Vue | Question | Ce qu'elle montre | Trace d'exemple à ouvrir |
+|---|---|---|---|
+| **Santé** | Les utilisateurs sont-ils servis en ce moment ? | Budget d'erreur restant, burn rate, trafic, erreurs, latence | Une tâche échouée de la dernière heure |
+| **Qualité** | Les réponses sont-elles bonnes ? | Tâches réussies, `stop_reason`, refus, groundedness, par segment | Une réponse mal notée du segment en baisse |
+| **Coût** | Où part l'argent ? | Coût par tâche réussie, par fonctionnalité et par tenant, part lue en cache | La tâche la plus chère du jour |
+
+Chaque courbe mène à une **trace d'exemple** (*exemplar*) : un point de la métrique garde l'identifiant d'une trace. Tu passes ainsi de « ça baisse » à « voici un cas » en un clic. Trace aussi une **ligne verticale à chaque changement** de prompt, de modèle, d'outil, d'index et de juge.
+
+Chaque alerte a un **responsable** (*owner*) et une procédure écrite (*runbook*), qui commence par le premier geste à faire. Une fois par trimestre, demande pour chaque alerte ce qu'elle a fait faire. Celle qui a sonné quarante fois sans aucune action se supprime, ou redevient une simple courbe : elle apprend à l'équipe à ne plus regarder. Celle qui protège d'un accident rare et grave n'a peut-être jamais sonné. Garde-la, et teste-la en provoquant la panne hors production.
 
 ## Détecter la dérive et la régression
 
@@ -210,7 +228,7 @@ Tu n'as pas besoin d'un juge pour voir qu'un système se comporte autrement. Ces
 - nombre de citations par réponse ;
 - part de l'entrée lue depuis le cache.
 
-Une réponse deux fois plus courte n'est pas forcément moins bonne. C'est un signal qui déclenche un examen, pas un verdict.
+Une réponse deux fois plus courte n'est pas forcément moins bonne : ce signal déclenche un examen, il ne juge pas.
 
 ### Autour d'un changement de modèle
 
@@ -235,7 +253,20 @@ Un taux n'a de sens qu'avec assez d'événements. Sur 12 dossiers dans l'heure, 
 
 ### Usage anormal
 
-Un abus ressemble rarement à une erreur. Compare chaque tenant ou chaque clé à **sa propre** habitude : tokens par heure, sorties inhabituellement longues, nouvelle région, rafale de refus, outil sensible appelé pour la première fois. Une détection sans action ne protège pas : elle va de pair avec un plafond de dépense par tenant dans ta gateway, et des rate limits et plafonds de dépense par workspace en dernier recours.
+Un abus ressemble rarement à une erreur. Compare chaque tenant, chaque clé et chaque agent à **sa propre** habitude (*baseline*), à la même heure de la semaine. Une moyenne globale cache tout : un petit client qui décuple son trafic déplace à peine le total. Surveille le volume, l'horaire, la région, le modèle demandé, les rafales de refus, le premier appel à un outil sensible, et le même appel répété en boucle.
+
+Les signes choisissent la réponse :
+
+| Ce que tu vois | Cause probable | Réponse |
+|---|---|---|
+| Le même appel, la même erreur, des centaines de fois | Boucle de retries, agent bloqué | **Limiter** : baisser le rate limit de ce tenant, plafonner les tentatives, prévenir son équipe |
+| Volume triplé, mais mêmes outils, horaires et modèle | Pic légitime | **Limiter** au plafond prévu, puis en parler au client |
+| Nouvelle région, la nuit, avec un modèle jamais utilisé | Clé volée | **Couper la clé** tout de suite, en donner une autre, puis lire ce qu'elle a fait |
+| Un seul signe faible, ou 5 % de plus chaque semaine | Encore inconnue | **Enquêter** : un ticket et quelques traces, sans rien bloquer |
+
+Un signe isolé ne suffit pas à couper un client qui paie. Plusieurs signes de vol ensemble suffisent : une clé désactivée par erreur se réactive, une donnée sortie ne revient pas.
+
+Une détection sans action automatique arrive trop tard la nuit. Pose donc un plafond de dépense par tenant dans ta gateway. En dernier recours, la Console Claude permet de fixer des rate limits et un plafond de dépense par workspace, mais ce plafond est **mensuel** : il n'arrête pas une nuit d'abus.
 
 ## Analyser des traces à grande échelle
 
@@ -268,13 +299,29 @@ Annoncer « 50 % d'échecs » à partir du tail serait absurde. Pour retrouver l
 
 En pratique, on combine trois couches : des **métriques sur 100 %** du trafic, un petit **tirage aléatoire** pour les taux de qualité, et un tirage **orienté échec** pour l'enquête.
 
+**Une seule décision par tâche.** Une trace à trous ne sert à rien, car la cause est souvent dans le morceau jeté : tu vois l'orchestrateur recevoir un résultat vide, et rien du sous-agent qui l'a produit. Décide donc une fois, à la racine, et fais suivre la décision à tous les services et sous-agents avec le drapeau `sampled` de [`traceparent`](#/m/telemetrie). Dans les SDK OpenTelemetry, c'est le rôle du sampler `ParentBased`, par exemple `OTEL_TRACES_SAMPLER=parentbased_traceidratio`.
+
+```stack
+title: Deux tirages séparés à 10 % ne laissent que 1 % de traces entières
+caption: Deux services, l'orchestrateur et les sous-agents. 0,1 × 0,1 = 0,01.
+row "Chaque service tire de son côté : 1 % de traces entières"
+seg "" 1 ok
+seg "18 % coupées" 18 danger
+seg "81 % jetées" 81 plain
+row "Une décision à la racine : 10 % de traces entières"
+seg "10 %" 10 ok
+seg "90 % jetées" 90 plain
+```
+
 ::: trap Le tail sampling coupe les longues tâches
-Dans le collecteur OpenTelemetry, le tail sampling attend 30 secondes par défaut (`decision_wait`) avant de décider. Une tâche d'agent dure souvent plusieurs minutes : la décision tombe sur une trace incomplète, avant l'échec. Allonge l'attente, prévois la mémoire, et envoie tous les spans d'une trace à la **même** instance du collecteur. Et comme la mauvaise note d'un juge ou d'un client arrive bien plus tard, conserve pour toutes les tâches un événement final léger, sans contenu, qu'on pourra étiqueter après coup.
+Dans le collecteur OpenTelemetry, le tail sampling attend 30 secondes par défaut (`decision_wait`) avant de décider. Une tâche d'agent dure souvent plusieurs minutes : la décision tombe sur une trace incomplète, avant l'échec, et les spans suivants héritent en général de cette décision. Allonge l'attente, prévois la mémoire, et envoie tous les spans d'une trace à la **même** instance du collecteur. Et comme la mauvaise note d'un juge ou d'un client arrive bien plus tard, conserve pour toutes les tâches un événement final léger, sans contenu, qu'on pourra étiqueter après coup.
 :::
 
 ### Étiqueter, puis compter par cohorte
 
-Pars d'une cinquantaine d'échecs lus à la main pour écrire une courte liste de types d'échec (*failure taxonomy*) : mauvais document, bon document ignoré, outil en erreur, résultat vide, coupure, consigne violée. Ensuite, un modèle peut étiqueter les milliers d'autres, à condition de vérifier son accord avec toi sur un lot commun.
+Pars d'une cinquantaine d'échecs lus à la main pour écrire une courte liste de types d'échec (*failure taxonomy*) : mauvais document, bon document ignoré, outil en erreur, résultat vide, coupure, consigne violée. Ensuite, un modèle peut étiqueter les milliers d'autres, si tu valides ses étiquettes. Une personne étiquette un échantillon, une centaine d'échecs avec au moins une vingtaine de cas par type, sans voir la réponse du modèle. Compare ensuite **type par type** : un accord global de 90 % peut cacher un type rare manqué une fois sur deux. Quand l'accord est faible, précise la définition ou fusionne deux types. Recommence dès que le modèle ou le prompt d'étiquetage change.
+
+**Sans exposer le contenu.** Retire les données personnelles **avant** d'envoyer la trace au modèle, demande une étiquette plutôt qu'un résumé, et ne garde qu'elle. Beaucoup de motifs se lisent même sans aucun texte : ordre des appels, nombre de tours, décision finale. N'affiche que des groupes assez grands, pour que personne ne s'y reconnaisse. Clio, l'outil d'analyse d'Anthropic, suit ces principes.
 
 Puis compte. La grandeur utile est le **lift** : taux d'échec de la cohorte divisé par le taux d'échec global.
 
@@ -319,6 +366,20 @@ Le lift dit où se trouve une cause. Le nombre d'échecs évitables dit laquelle
 
 Croise ensuite les dimensions, car deux cohortes peuvent se recouvrir. Si T17 n'envoie que des documents scannés, il n'a pas de problème à lui.
 
+### Ce qu'aucune trace ne montre seule
+
+Certains problèmes laissent chaque trace normale. Seule une agrégation (*aggregation*) les révèle.
+
+| Problème | Ce que tu vois trace par trace | L'agrégation qui le révèle |
+|---|---|---|
+| Appels redondants | Chaque appel réussit | Appels identiques (même outil, mêmes arguments) par tâche |
+| Coût concentré | Une tâche un peu longue | Part de la dépense prise par les 5 % de tâches les plus chères |
+| Léger recul après un déploiement | Un échec de plus, sans rien de spécial | Taux d'échec par version, à segment égal |
+| Sous-agents qui refont le même travail | Chacun a bien travaillé | Requêtes communes entre les sous-agents d'une même tâche |
+| Panne d'une seule route | Une erreur isolée | Taux d'échec par région, plateforme et modèle servi |
+
+En août 2025, une erreur de routage chez Anthropic a dégradé 0,8 % des requêtes d'un modèle, puis jusqu'à 16 % à la pire heure. Les plaintes semblaient se contredire, car les autres utilisateurs ne voyaient rien.
+
 ### Quantifier avant de conclure
 
 Trois traces montrent le même défaut. Est-ce systémique ? Tu ne le sais pas encore. Tire 200 tâches au hasard dans la cohorte et compte. Si 30 ont le défaut, il touche 15 % de la cohorte, à cinq points près environ. À l'inverse, zéro défaut sur 200 ne prouve pas l'absence : le vrai taux peut encore atteindre 1,5 %. C'est un repère statistique, la *rule of three* : 3 divisé par 200.
@@ -336,7 +397,7 @@ Un problème bien quantifié s'écrit en une phrase : « 15 % des dossiers scann
 
 **Ce qu'on n'a pas fait.** Un rollback complet aurait masqué la cause et perdu les gains sur les autres cohortes. Une consigne d'empathie dans le prompt aurait traité une impression.
 
-**Pourquoi c'était passé inaperçu.** Aucun signal ne séparait « réponse livrée » de « réponse complète ». Et la baisse de coût, lue comme une bonne nouvelle, a détourné l'attention.
+**Pourquoi c'était passé inaperçu.** Aucun signal ne séparait « réponse livrée » de « réponse complète ».
 :::
 
 ## Pièges d'examen
@@ -345,7 +406,7 @@ Un problème bien quantifié s'écrit en une phrase : « 15 % des dossiers scann
 - **« Lire davantage de traces »** est une réponse faible quand l'énoncé demande si le problème est systémique. Il faut un dénombrement par cohorte.
 - **« La plupart des échecs passent par l'outil X »** ne prouve rien sans la part de l'outil X dans le trafic total.
 - **« Revenir à l'ancien modèle »** est prématuré si l'énoncé signale un changement de clientèle, de documents ou de juge.
-- Un taux calculé sur un échantillon **orienté échec** est toujours faux tel quel.
+- Un taux calculé sur un échantillon **orienté échec** est biaisé tant que tu ne l'as pas repondéré.
 - Une bonne groundedness ne garantit ni une source à jour, ni une réponse complète.
 - « Surveillance » et « prévention » sont deux choses : une alerte voit un virement frauduleux, elle ne l'empêche pas. Pour cela, va voir [les garde-fous](#/m/garde-fous).
 
@@ -360,11 +421,17 @@ Un problème bien quantifié s'écrit en une phrase : « 15 % des dossiers scann
 | Burn rate | Taux d'erreur observé / taux d'erreur autorisé |
 | Seuils classiques, 30 jours | 14,4 sur 1 h, 6 sur 6 h (appel), 1 sur 3 j (ticket) |
 | Burn rate maximal | 1 / (1 − SLO) : 10 pour un SLO de 90 %, donc 14,4 est hors d'atteinte |
+| Tableau de bord | Trois vues, santé, qualité et coût. Chaque courbe mène à une trace d'exemple |
+| Alerte | Un responsable et une procédure. Si elle ne fait rien faire, elle se supprime |
 | Métrique jugée | Utilise l'intervalle de confiance et une fenêtre longue, et ouvre plutôt un ticket |
 | Baisse d'un score | Vérifie le mélange de trafic, puis le juge, puis les déploiements, puis la dérive externe |
 | Après un nouveau modèle | Compare avec un canary au même moment, garde des sondes fixes, refais la baseline et les seuils |
+| Usage anormal | Compare le tenant à sa propre habitude. Boucle ou pic : limiter. Plusieurs signes de vol : couper la clé. Écart ambigu : enquêter |
+| Traces entières | Une décision à la racine, suivie par tous. Deux tirages séparés à 10 % ne laissent que 1 % de traces entières |
 | Head sampling | Le taux n'est pas biaisé, mais presque tous les échecs rares manquent |
 | Tail sampling | Les échecs sont gardés, mais le taux est à repondérer. Pour un agent, allonge l'attente |
+| Étiquettes posées par un modèle | Mesure l'accord avec un humain, type par type, et refais-le si le modèle change |
+| Invisible trace par trace | Redondance, coût concentré, recul léger, travail en double, route en panne : il faut agréger |
 | Lift | Taux de la cohorte / taux global |
 | Échecs évitables | Tâches × (taux de la cohorte − taux du reste) : ce qui se répare en premier |
 | Petit segment | Donne-lui sa courbe et son seuil, car la moyenne le cache |

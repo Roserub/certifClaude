@@ -47,6 +47,10 @@
     {
       "q": "Dans l'Agent SDK, dans quel ordre un appel est-il tranché ?",
       "a": "`tools` (l'outil existe-t-il), hook `PreToolUse`, règles `deny`, règles `ask`, mode et `allowedTools`, puis `canUseTool` pour ce qui reste."
+    },
+    {
+      "q": "Un agent s'est arrêté. Quels arrêts se reprennent, et lequel est définitif ?",
+      "a": "Se reprennent : `requires_action` (répondre), `budget_reached` (relever le plafond), `error_max_turns` et `error_max_budget_usd` dans l'Agent SDK (`resume` avec une limite plus haute). Définitif : `terminated`, donc nouvelle session."
     }
   ],
   "questions": [
@@ -196,7 +200,7 @@
         {
           "t": "Le serveur MCP a échoué plusieurs fois, et la session a abandonné",
           "ok": false,
-          "why": "Un échec laisserait des erreurs d'outil et `retries_exhausted`. L'énoncé n'en signale aucune."
+          "why": "Un échec laisserait des erreurs d'outil ou un événement `session.error`. L'énoncé n'en signale aucun."
         },
         {
           "t": "La session attend une confirmation que le client n'envoie pas",
@@ -446,6 +450,39 @@
         }
       ],
       "takeaway": "Place chaque responsabilité : boucle, outils, historique. Une seule exigence de lieu suffit à éliminer un runtime."
+    },
+    {
+      "id": "sma-13",
+      "obj": [
+        "D1.2",
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Au matin, trois exécutions sont arrêtées, et leurs journaux montrent des progrès réguliers. A : un `query()` de l'Agent SDK a rendu `error_max_turns`. B : une session Managed Agents est `idle`, avec `budget_reached`. C : une autre session est `terminated`, après une erreur. Que fais-tu ?",
+      "options": [
+        {
+          "t": "Relancer A, B et C depuis le début, avec des limites deux fois plus hautes",
+          "ok": false,
+          "why": "A et B ont gardé leur conversation, et leur travail serait payé deux fois. Repartir de zéro se défend si l'agent tournait en rond."
+        },
+        {
+          "t": "Reprendre A avec `resume`, puis envoyer « continue » à B et à C",
+          "ok": false,
+          "why": "Au plafond, B refuse tout nouveau message. C n'accepte plus rien. Ce message conviendrait à une session `idle` avec `end_turn`."
+        },
+        {
+          "t": "Reprendre A avec plus de tours, relever le plafond de B, recréer C",
+          "ok": true,
+          "why": "Les limites de A et de B se relèvent, et le travail reprend où il s'était arrêté. Seul `terminated` impose une nouvelle session."
+        },
+        {
+          "t": "Reprendre A avec plus de tours, et attendre que B et C repartent seules",
+          "ok": false,
+          "why": "B ne repart qu'après un changement de plafond, et C ne repartira pas. L'attente convient au statut `rescheduling`, qui réessaie seul."
+        }
+      ],
+      "takeaway": "Arrêté ne veut dire ni fini ni perdu : une limite se relève, `terminated` se remplace."
     }
   ]
 }

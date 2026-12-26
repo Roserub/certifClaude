@@ -63,7 +63,8 @@
   "latence-08": "les-leviers-terme-par-terme",
   "latence-09": "lever-la-contrainte-limitante-au-moindre-cout",
   "latence-10": "mesurer-sans-se-tromper",
-  "latence-11": "nommer-l-attente"
+  "latence-11": "nommer-l-attente",
+  "latence-12": "lever-la-contrainte-limitante-au-moindre-cout"
  },
  "moqueries": [
   "Premier token rapide, réponse à refaire.",

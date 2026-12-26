@@ -59,7 +59,7 @@ Pose les mêmes trois questions à chaque temps.
 
 Sans retour, un système paraît stable alors que ses documents vieillissent et que les questions changent. Un feedback utile ferme une boucle précise (*feedback loop*) : une réponse corrigée par un conseiller devient un nouveau cas dans les evals, l'eval échoue, quelqu'un corrige l'index ou le prompt, l'eval passe. Si l'énoncé décrit des avis stockés dans une table que personne ne lit, il manque le quatrième temps.
 
-Méfie-toi de la boucle qui se nourrit d'elle-même. Si les réponses de Claude entrent dans l'index parce qu'un client a cliqué « utile », une erreur plausible devient une source, puis elle est citée pour justifier la suivante. Le score d'ancrage (*groundedness*) reste excellent, puisque la réponse cite bien sa source. Un clic sur « utile » mesure la satisfaction, pas l'exactitude. Fais valider le contenu par le propriétaire des documents avant qu'il entre dans l'index, avec sa provenance.
+Méfie-toi de la boucle qui se nourrit d'elle-même. Si les réponses de Claude entrent dans l'index parce qu'un client a cliqué « utile », une erreur plausible devient une source, puis elle est citée pour justifier la suivante. Le score d'ancrage (*groundedness*) peut rester excellent, puisque la réponse cite bien sa source. Un clic sur « utile » mesure la satisfaction, pas l'exactitude. Fais valider le contenu par le propriétaire des documents avant qu'il entre dans l'index, avec sa provenance.
 
 ### Le contrôle d'accès, où l'erreur est grave et peu visible
 
@@ -92,20 +92,20 @@ Ce que Claude ne reçoit pas, il ne peut pas le révéler. Le contrôle d'accès
 
 ## Trouver ce qui casse en premier
 
-Tu connais ce raisonnement pour une application classique. Voici ce qui change avec Claude.
+Voici la limite de chaque composant dans un système bâti avec Claude.
 
 | Composant | Sa limite | Ce qui consomme cette limite | Le signal |
 |---|---|---|---|
-| **Tokens d'entrée par minute** (ITPM) | Le quota de l'organisation, par modèle | Les longs contextes, les boucles d'agent, un cache cassé | Des erreurs 429, alors que le nombre de requêtes reste bas |
-| **Tokens de sortie par minute** (OTPM) | Le quota, par modèle | Les longues réponses, le thinking | Des erreurs 429 quand on rédige beaucoup |
+| **Tokens d'entrée par minute** (ITPM) | Le quota de l'organisation, par modèle ou groupe de modèles | Les longs contextes, les boucles d'agent, un cache cassé | Des erreurs 429, alors que le nombre de requêtes reste bas |
+| **Tokens de sortie par minute** (OTPM) | Le même type de quota, compté à part | Les longues réponses, le thinking | Des erreurs 429 quand on rédige beaucoup |
 | **Outil ou API interne** | Le nombre de connexions simultanées | La lenteur de l'outil, les appels en série | Une file d'attente et des délais dépassés, sans erreur 429 de Claude |
 | **Base vectorielle** (l'index de la recherche par le sens) | Les requêtes par seconde, la mémoire | La taille de l'index, les filtres coûteux | Une recherche lente, un processeur chargé |
 | **Fenêtre de contexte** | Le nombre de tokens par conversation | La durée de la session, les gros résultats d'outils | Une panne des **longues** sessions, même la nuit |
 | **Revue humaine** | Le nombre de personnes et leur temps | Le taux d'escalade, le volume | Une file qui grossit, des revues de plus en plus courtes |
 
-Lis aussi le détail d'un 429. L'API distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et le plafond de dépense mensuel de ton palier. À chaque cause son remède, vu dans [débit et capacité](#/m/debit-capacite).
+Lis aussi le détail d'un 429. L'API distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et, sur la plupart des paliers, le plafond de dépense mensuel. À chaque cause son remède, vu dans [débit et capacité](#/m/debit-capacite).
 
-Deux lignes méritent ton attention. La fenêtre de contexte ne dépend pas du trafic mais de la **longueur** des sessions : ajouter du quota n'y fait rien. Et la revue humaine est un composant comme un autre : sa capacité est faible, et elle ne s'étend pas en un clic.
+La fenêtre de contexte ne dépend pas du trafic mais de la **longueur** des sessions : ajouter du quota n'y fait rien. Et la revue humaine est un composant comme un autre : sa capacité est faible, et elle ne s'étend pas en un clic.
 
 ### Le calcul, pas à pas
 
@@ -160,19 +160,38 @@ Un calcul ne vaut que par ses hypothèses. Change-les une par une :
 
 - **Le cache tombe à zéro.** Sur l'API Claude, les limites par défaut ne comptent pas dans l'ITPM les tokens lus depuis le cache. Sans cache, la capacité passe de 167 à 42 demandes par minute. Une régression de [prompt caching](#/m/prompt-caching) est donc aussi une panne de capacité.
 - **L'escalade passe de 5 à 2 %.** Les conseillers absorbent 125 demandes par minute. Ils sont alors occupés à 96 %, donc la file s'allonge au moindre à-coup. Vise 70 à 80 % d'occupation.
-- **Un retry mal réglé** double les appels pendant une panne partielle. La charge monte au pire moment.
+- **Un retry mal réglé** peut doubler ou tripler les appels pendant une panne partielle. La charge monte au pire moment.
 
 Une fois le premier goulot levé, refais le tableau. Le suivant est déjà connu : ici, les tokens d'entrée. Le dimensionnement fin est dans [débit et capacité](#/m/debit-capacite).
 
 ::: trap Le composant le plus visible n'est pas le plus contraint
-« On va changer de base vectorielle avant le lancement. » Avec 8 % de charge, la recherche est le dernier problème de la liste. Quand un énoncé propose d'améliorer un composant, cherche d'abord dans les chiffres si c'est lui qui limite.
+« On va changer de base vectorielle avant le lancement. » Avec 8 % de charge, la recherche est le dernier problème de la liste. Cherche d'abord dans les chiffres si le composant qu'on veut améliorer est celui qui limite.
 :::
+
+### Et si la confiance change ?
+
+Un système sûr pour des collègues peut céder dès qu'on l'ouvre à d'autres, sans une demande de plus. Change une hypothèse de confiance à la fois.
+
+| Ce qui change | Ce qui cède d'abord | La parade |
+|---|---|---|
+| Le contenu lu était interne, il devient externe (mails, pages web) | **L'outil trop puissant** : un texte piégé peut le faire utiliser | Retirer l'outil, ou exiger un accord humain avant l'effet |
+| Un seul client, puis plusieurs | **L'index de recherche** et le **cache de réponses** communs | Un filtre par client posé par ton code, et le client dans la clé du cache |
+| Des droits identiques pour tous, puis des droits différents | **Le compte de service unique** | Appeler chaque outil avec les droits de la personne |
+| Des utilisateurs honnêtes, puis des malveillants | **La sortie exécutée sans validation** (SQL, HTML, commande) | La traiter comme une saisie non fiable : requête paramétrée, encodage, liste fermée |
+
+Le critère est le même partout : cède en premier le composant dont **les droits dépassent ceux de la personne servie**.
+
+::: example Un assistant interne ouvert à 40 clients
+L'index contient 12 000 documents, soit 300 par client. La recherche ne filtre pas. Pour chaque client, 11 700 documents sur 12 000, soit 97,5 %, appartiennent à quelqu'un d'autre. Un filtre par client ramène ce chiffre à zéro. Ajouter des serveurs n'y changerait rien.
+:::
+
+La dernière ligne du tableau porte un nom dans le classement de l'OWASP : Improper Output Handling (LLM10). Le contrôle à poser selon l'endroit où la réponse arrive est dans [l'injection et les menaces](#/m/injection-menaces).
 
 ## La maintenance, ou ce qui casse dans six mois
 
 Un système tombe rarement en panne d'un coup. Il se dégrade parce que personne n'entretient l'une de ses parties. Quatre questions révèlent le risque :
 
-1. **Combien d'endroits faut-il modifier** quand une règle métier change ? Un seul fichier versionné, ou trois prompts et une table ?
+1. **Combien d'endroits faut-il modifier** quand une règle métier change ?
 2. **Qui est prévenu** quand un document source change ? Si personne ne suit l'âge de l'index, l'assistant répond avec assurance des choses fausses.
 3. **Que se passe-t-il au prochain modèle** ? Sans jeu d'évaluation, chaque migration est un pari.
 4. **Quel composant n'est compris que par une personne** ?
@@ -195,9 +214,35 @@ Pour départager deux améliorations, calcule la valeur du gain : volume × poin
 
 Ne confonds pas les leviers. Relire 2 % des contrats deux fois plus vite, c'est de l'efficacité. Relire 100 % des contrats, ce que personne ne faisait, c'est de la transformation. Le second projet peut coûter dix fois plus cher et rester le meilleur choix.
 
+### Trouver le levier du décideur
+
+Un projet touche souvent plusieurs de ces leviers, aussi appelés piliers de valeur (*value pillars*). Celui qui compte est celui de la personne qui décide. L'énoncé le désigne par une phrase :
+
+| L'énoncé dit | Levier |
+|---|---|
+| « Réduire le coût par dossier » | Efficacité |
+| « Traiter plus de dossiers sans recruter » | Productivité |
+| « Offrir ce que personne ne fait » | Transformation |
+| « Le budget de fonctionnement est gelé » | Coût de la solution |
+| « Des pénalités contractuelles en cas de retard » | SLA de performance |
+
+L'efficacité garde le même volume et baisse la dépense. La productivité garde la même équipe et augmente le volume. Le même projet se défend donc de deux façons. Un assistant ramène un dossier de 30 à 20 minutes, pour 12 000 dossiers par an. Devant la finance, il libère 2 000 heures, soit 80 000 € à 40 € de l'heure, à condition que la dépense baisse vraiment. Devant le métier, la même équipe peut traiter 18 000 dossiers, et le retard se résorbe.
+
+La règle : le levier du décideur choisit la métrique, et les autres deviennent des contraintes.
+
 ### Filtrer, puis maximiser
 
 Une **contrainte** élimine : résidence des données, plafond de coût, délai promis. Un **objectif** classe ce qui reste. Ne mélange pas les deux dans une note pondérée : une option qui viole le SLA pourrait gagner grâce à son prix.
+
+Sur un système qui existe déjà, compare d'abord chaque exigence à la mesure actuelle, puis dépense sur celle qui manque.
+
+| Exigence | Demandé | Mesuré | Verdict |
+|---|---|---|---|
+| Délai (p95) | 3 s | 1 s | tenue avec marge |
+| Disponibilité | 99,5 % | 99,6 % | tenue de justesse : n'y touche pas |
+| Exactitude | 92 % | 86 % | **manquée** : le budget va ici |
+
+Descendre à 0,6 seconde ne crée aucune valeur, puisque 3 suffisent. La marge de 2 secondes, elle, peut servir de monnaie : un effort plus élevé répond plus lentement et peut gagner les points d'exactitude qui manquent. L'eval le confirme ou non.
 
 ::: example Quatre architectures pour 30 000 demandes par mois
 Plafond : 0,50 € par demande. SLA : p95 sous 10 secondes. Une demande résolue évite 3,50 € de traitement humain.
@@ -230,8 +275,6 @@ c2 -> x2 "non"
 c2 -> v "oui"
 v -> w "le maximum"
 ```
-
-Ce tableau donne trois enseignements. Un quatrième, la date, n'y figure pas.
 
 **L'option la moins chère par succès n'est pas toujours la meilleure.** L'appel simple revient à 0,03 € par tâche réussie, contre 0,11 € pour le workflow. Mais il laisse 38 % des demandes à une personne. Le **coût par tâche réussie** (*cost per successful task*) compare bien deux options qui réussissent autant. Sinon, ajoute le prix des échecs, ou raisonne en valeur nette.
 
@@ -287,8 +330,6 @@ Le ROI (*return on investment*, retour sur investissement) vaut (gain − coût)
 | **Coût** | **212 400 €** | **271 440 €** |
 | **ROI** | **380 %** | **13 %** |
 
-Les deux dossiers décrivent le même système.
-
 ```stack
 title: Le gain annoncé fond de plus des deux tiers avant qu'on ait compté le coût
 caption: Première année, en milliers d'euros. Le projet passe, avec 35 000 € de marge au lieu de 808 000 €.
@@ -314,6 +355,24 @@ Le second dossier reste bon, car la construction ne se paie qu'une fois et l'ado
 
 Finis par une **analyse de sensibilité** : quelle hypothèse, si elle est fausse, renverse la décision ? Ici, l'adoption. La bonne suite est donc un pilote qui mesure l'adoption, pas un comparatif de modèles. Pour la répartition du travail avec les humains, voir [le module délégation](#/m/delegation).
 
+### Pilote ou grand projet
+
+À valeur comparable, prends l'option que tu peux retirer. C'est la **réversibilité** (*reversibility*) : une erreur sur un petit périmètre se corrige, une erreur sur toute l'entreprise se subit. Une transformation large, dont personne n'a mesuré le bénéfice, n'est donc pas la bonne réponse, même si sa valeur annoncée est la plus haute.
+
+Un **pilote** (*pilot*) borne six choses, écrites avant de commencer. Dans le dossier défendable ci-dessus, le projet ne se rembourse la première année qu'à partir de 53 % d'adoption moyenne. Ce chiffre donne le seuil :
+
+| À écrire avant | Exemple |
+|---|---|
+| Population et durée | 200 salariés, 8 semaines |
+| Budget | 25 000 € |
+| Mesure | La part des salariés qui s'en servent chaque semaine |
+| Seuil de succès | 55 % à la semaine 8 : on étend |
+| **Critère d'arrêt** (*stop criterion*) | Moins de 30 % à la semaine 5 : on arrête |
+
+::: trap Le pilote qui ne finit jamais
+Sans critère d'arrêt écrit, un pilote moyen continue par habitude. Personne ne décide de l'étendre, et personne n'ose l'arrêter.
+:::
+
 ::: case Du pilote à toute l'entreprise
 **Situation.** Un assistant RH marche bien avec 200 salariés, 5 demandes par minute. On l'ouvre à 4 000, soit 100 par minute attendues. Au test de charge, le p95 passe de 6 à 40 secondes dès 40 demandes par minute. Il n'y a aucune erreur 429, 40 % du quota de tokens est utilisé, et la base vectorielle occupe 12 % de son processeur. L'API de paie accepte 8 connexions, chaque appel prend 4 secondes, et l'agent l'appelle trois fois par demande avec un compte administrateur. Le prompt dit de ne montrer que les données du demandeur. L'équipe propose d'augmenter le quota et de changer de base vectorielle.
 
@@ -321,7 +380,7 @@ Finis par une **analyse de sensibilité** : quelle hypothèse, si elle est fauss
 
 **Ce qu'on calcule.** 8 connexions ÷ 4 secondes = 2 appels par seconde, soit 120 par minute. À trois appels par demande, le plafond est de **40 demandes par minute**, exactement là où la courbe décroche.
 
-**Décision, dans cet ordre.** D'abord l'accès : le code vérifie l'identité du salarié et appelle l'API de paie avec ses droits. Sans cela, on ne lance pas. Ensuite la capacité : un seul appel groupé remplace les trois, ce qui porte le plafond à 120, et un cache de dix minutes par salarié ajoute de la marge. Enfin la protection : après 6 secondes sans réponse de la paie, l'assistant abandonne l'appel et répond sans cette donnée.
+**Décision, dans cet ordre.** D'abord l'accès : le code vérifie l'identité du salarié et appelle l'API de paie avec ses droits. Sans cela, on ne lance pas. Ensuite la capacité : un seul appel groupé remplace les trois, ce qui porte le plafond à 120 s'il ne dure pas plus longtemps que l'un d'eux, et un cache de dix minutes par salarié ajoute de la marge. Enfin la protection : après 6 secondes sans réponse de la paie, l'assistant abandonne l'appel et répond sans cette donnée.
 
 **Ce qu'on n'a pas fait.** On n'a pas acheté de capacité avant d'avoir trouvé la limite. On n'a pas non plus laissé la question d'accès pour la version suivante : elle ne ralentissait rien, donc aucun test de charge ne l'aurait montrée.
 :::
@@ -335,6 +394,8 @@ Finis par une **analyse de sensibilité** : quelle hypothèse, si elle est fauss
 - **Choisir l'option la plus précise** alors qu'elle dépasse le plafond ou le SLA. Deux points de qualité ne rachètent pas une contrainte violée.
 - **Choisir l'option la moins chère par appel** sans compter le coût des échecs.
 - **Accepter un ROI sans maintenance ni adoption.** Ces deux lignes suffisent souvent à changer la conclusion.
+- **Améliorer une exigence déjà tenue.** Passer de 1 à 0,6 seconde quand 3 suffisent ne vaut rien si l'exactitude manque.
+- **Lancer la grande transformation** sans avoir mesuré son bénéfice dans un pilote.
 - Une question qui demande de « maximiser la valeur sous un plafond » attend deux gestes : éliminer, puis comparer.
 
 ## Fiche de révision
@@ -350,11 +411,15 @@ Finis par une **analyse de sensibilité** : quelle hypothèse, si elle est fauss
 | Fenêtre de contexte | Elle dépend de la longueur des sessions, pas du trafic |
 | Cache cassé | Le coût, la latence et la capacité en tokens d'entrée se dégradent ensemble |
 | Contrôle d'accès | Filtre avant le contexte, avec l'identité de l'utilisateur |
+| La confiance change | Cède en premier le composant qui a plus de droits que la personne servie |
 | Feedback | Une correction devient un cas de test |
+| Levier du décideur | Il choisit la métrique. Les autres leviers deviennent des contraintes |
+| Exigence déjà tenue | On n'y dépense rien de plus. Le budget va à celle qui manque |
 | Choix entre options | Les contraintes d'abord, la valeur nette ensuite |
 | Valeur nette | Taux de réussite × valeur d'une réussite − coût |
 | ROI | Compte l'adoption, le temps vraiment réutilisé et la maintenance |
 | Analyse de sensibilité | Teste en premier l'hypothèse qui renverserait la décision |
+| Pilote | Population, durée, budget, mesure, seuil de succès et critère d'arrêt, écrits avant |
 | Échéance | Seule compte la valeur produite avant la date |
 | Choix entre deux améliorations | Volume × points gagnés × valeur d'une réussite |
 

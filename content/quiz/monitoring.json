@@ -12,7 +12,10 @@
     {"q": "À quoi servent des sondes à réponse connue en production ?", "a": "Leurs questions ne changent jamais. Si leur score bouge, c'est le système (modèle, index, outil) qui a changé, pas le trafic."},
     {"q": "Quel angle mort a un SLI de groundedness ?", "a": "Une réponse fidèle à un document périmé ou incomplet obtient une bonne note. Il faut aussi mesurer la fraîcheur des sources."},
     {"q": "Lift ou échecs évitables : lequel choisit la réparation à faire en premier ?", "a": "Les **échecs évitables** : tâches de la cohorte × (son taux d'échec − le taux du reste). Le lift dit où se cache une cause, pas combien elle pèse."},
-    {"q": "Un segment de 4 % du trafic perd la moitié de sa réussite. Que montre la moyenne ?", "a": "Presque rien : environ 2 points de moins. D'où une courbe, un seuil et assez de cas notés **par segment**, prêts avant l'ouverture."}
+    {"q": "Un segment de 4 % du trafic perd la moitié de sa réussite. Que montre la moyenne ?", "a": "Presque rien : environ 2 points de moins. D'où une courbe, un seuil et assez de cas notés **par segment**, prêts avant l'ouverture."},
+    {"q": "Une alerte a sonné quarante fois ce trimestre, et personne n'a rien eu à faire. Que décides-tu ?", "a": "La supprimer, ou en faire une simple courbe. Une alerte utile a un responsable, une procédure et une action."},
+    {"q": "Quelle agrégation révèle des sous-agents qui refont le même travail ?", "a": "Le nombre de requêtes communes entre les sous-agents d'une même tâche. Lue seule, chaque trace paraît normale."},
+    {"q": "Un modèle étiquette tes échecs. Comment valider ses étiquettes ?", "a": "Une personne étiquette un échantillon sans voir sa réponse, puis tu compares **type par type**. À refaire si le modèle ou le prompt change."}
   ],
   "questions": [
     {
@@ -135,6 +138,26 @@
         {"t": "Une alerte sur le taux du canal, dès 20 points de baisse", "ok": true, "why": "La chute de 35 points dépasse le seuil dès le premier jour, et la variation habituelle de 9 points reste loin en dessous."}
       ],
       "takeaway": "Un petit segment peut s'effondrer sans bouger la moyenne. Donne-lui sa courbe avant de l'ouvrir, et un seuil au-dessus de son propre bruit."
+    },
+    {
+      "id": "monitoring-13", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Un cabinet comptable utilise ta plateforme aux heures de bureau. À 3 h du matin, sa clé appelle depuis un pays nouveau un modèle qu'il n'a jamais demandé, et ouvre ses dossiers un par un. Les requêtes réussissent, et la dépense reste sous son plafond. Quelle réponse donner en premier ?",
+      "options": [
+        {"t": "Baisser son rate limit, puis ouvrir un ticket pour le matin", "ok": false, "why": "Les dossiers sortiraient encore, juste plus lentement. Bonne réponse à une boucle de retries ou à un pic légitime."},
+        {"t": "Désactiver sa clé, puis lire ce qu'elle a ouvert", "ok": true, "why": "Horaire, pays et modèle inhabituels ensemble désignent une clé volée. Une clé se réactive, un dossier sorti ne revient pas."},
+        {"t": "Comparer son volume à la moyenne des clients, puis décider", "ok": false, "why": "La moyenne globale ne dit rien de son habitude à lui, et la fuite continue pendant l'analyse."},
+        {"t": "Laisser agir son plafond de dépense, puis le prévenir au réveil", "ok": false, "why": "La dépense est sous le plafond, donc rien ne se déclencherait. Il protège la facture, pas les données."}
+      ],
+      "takeaway": "Une boucle ou un pic se limite. Plusieurs signes de vol réunis font couper la clé. Un écart ambigu s'examine d'abord."
+    },
+    {
+      "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses sous-agents tournent dans deux services. Chacun garde 20 % des traces, en tirant au sort de son côté. Sur la plupart des échecs gardés, on voit l'orchestrateur recevoir un résultat vide, sans aucun span du sous-agent. Quel réglage donne des traces entières, sans garder plus de spans ?",
+      "options": [
+        {"t": "Tirer au sort une fois, à la racine, et transmettre la décision", "ok": true, "why": "Avec le drapeau `sampled` de `traceparent`, les deux services gardent les mêmes tâches : 20 % de traces entières. Avec deux tirages séparés, il n'en reste que 4 %."},
+        {"t": "Garder toutes les traces des sous-agents, et 20 % de l'orchestrateur", "ok": false, "why": "Les branches seraient là, mais avec cinq fois plus de spans, dont la plupart sans la racine qui les explique."},
+        {"t": "Allonger l'attente du collecteur avant sa décision de garder la trace", "ok": false, "why": "Bon réglage quand un tail sampling juge trop tôt. Ici, chaque service jette ses spans avant le collecteur."},
+        {"t": "Multiplier chaque trace par l'inverse de sa probabilité de tirage", "ok": false, "why": "Ce calcul corrige un taux. Il ne fait pas revenir les spans qui ont été jetés."}
+      ],
+      "takeaway": "Une seule décision d'échantillonnage par tâche, prise à la racine et suivie par tous."
     }
   ]
 }

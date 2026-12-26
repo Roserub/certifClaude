@@ -51,6 +51,14 @@
     {
       "q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?",
       "a": "Multiplier la **couverture** par la **part du volume qui reste** avant l'échéance. Souvent, l'étroite part d'abord, puis on l'étend."
+    },
+    {
+      "q": "Que faut-il écrire avant de lancer un pilote ?",
+      "a": "La population, la durée, le budget, la mesure, le seuil de succès et le **critère d'arrêt**. Sans lui, un pilote moyen continue par habitude."
+    },
+    {
+      "q": "Efficacité ou productivité : quelle différence ?",
+      "a": "L'efficacité garde le même volume et baisse la dépense. La productivité garde la même équipe et augmente le volume. Le levier du décideur choisit la métrique."
     }
   ],
   "questions": [
@@ -416,6 +424,70 @@
         }
       ],
       "takeaway": "Multiplie la couverture par la part du volume qui reste après la mise en service."
+    },
+    {
+      "id": "archi-12",
+      "obj": [
+        "A1.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant documentaire sert une seule entreprise. Il lit tout son index avec un compte de service. Ses outils sont en lecture seule, et ses réponses s'affichent en texte brut. La direction veut l'ouvrir à 40 entreprises, avec un index commun. Le trafic attendu reste sous celui des tests de charge. Que corriges-tu avant l'ouverture ?",
+      "options": [
+        {
+          "t": "Le prompt, avec la consigne de ne citer que l'entreprise du demandeur",
+          "ok": false,
+          "why": "Les documents des autres entreprises seraient déjà dans le contexte, et une consigne peut être contournée. Elle peut compléter un filtre, pas le remplacer."
+        },
+        {
+          "t": "La recherche, avec un filtre sur l'entreprise vérifiée par ton code",
+          "ok": true,
+          "why": "L'index commun est le composant dont les droits dépassent ceux de la personne servie : 39 documents sur 40 en moyenne sont à quelqu'un d'autre. Le filtre agit avant le contexte."
+        },
+        {
+          "t": "Les outils, avec un accord humain demandé avant chacun des appels",
+          "ok": false,
+          "why": "Ils ne font que lire, donc il n'y a pas d'effet à valider. Ce serait la priorité si l'agent pouvait envoyer ou supprimer, et s'il lisait des contenus externes."
+        },
+        {
+          "t": "L'affichage, avec un encodage de tout le HTML produit par Claude",
+          "ok": false,
+          "why": "La réponse s'affiche en texte brut, donc rien ne s'exécute. Ce serait la priorité si une page web l'insérait telle quelle."
+        }
+      ],
+      "takeaway": "Quand la confiance change, cherche le composant qui a plus de droits que la personne servie."
+    },
+    {
+      "id": "archi-13",
+      "obj": [
+        "A1.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant de réclamations répond en 1 seconde au p95, et le contrat en demande 3. Il traite correctement 86 % des cas, et le contrat en exige 92 %. Il coûte 0,08 € par demande, pour un plafond de 0,20 €. Le budget ne permet qu'un seul chantier. Voici ce que chacun donnerait, d'après l'eval. Lequel choisis-tu ?",
+      "options": [
+        {
+          "t": "Le fast mode : 86 % de cas corrects, 0,6 seconde, 0,14 €",
+          "ok": false,
+          "why": "Le délai est déjà tenu avec 2 secondes de marge, donc ce gain ne vaut rien. Ce serait le bon chantier si le contrat demandait moins d'une seconde."
+        },
+        {
+          "t": "Un modèle plus petit : 84 % de cas corrects, 0,7 seconde, 0,03 €",
+          "ok": false,
+          "why": "Il améliore le délai et le coût, deux exigences déjà tenues, et éloigne de celle qui manque. Bon choix si l'exactitude avait de la marge."
+        },
+        {
+          "t": "Un effort plus élevé : 93 % de cas corrects, 2,2 secondes, 0,13 €",
+          "ok": true,
+          "why": "C'est le seul qui atteint l'exigence manquée. Il paie avec la marge du délai et celle du coût, sans violer aucune des deux."
+        },
+        {
+          "t": "Un système multi-agent : 96 % de cas corrects, 7 secondes, 0,19 €",
+          "ok": false,
+          "why": "Il a la meilleure exactitude, mais il viole le délai du contrat. Bon choix si personne n'attendait la réponse."
+        }
+      ],
+      "takeaway": "Dépense sur l'exigence manquée, et paie avec la marge de celles qui sont déjà tenues."
     }
   ]
 }

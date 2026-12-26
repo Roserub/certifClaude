@@ -42,7 +42,7 @@
     },
     {
       "q": "Pourquoi un changement de modèle est-il un test utile mais une mauvaise première correction ?",
-      "a": "S'il ne change pas le taux d'échec, il innocente le modèle. S'il l'améliore un peu, il peut masquer une cause en amont."
+      "a": "S'il ne change pas le taux d'échec, la capacité du modèle n'est sans doute pas en cause. S'il l'améliore un peu, il peut masquer une cause en amont."
     },
     {
       "q": "La requête reconstruite depuis les journaux des outils réussit toujours, la requête envoyée échoue. Où est la faute ?",
@@ -51,6 +51,14 @@
     {
       "q": "Un outil rend un résultat faux, puis juste une heure plus tard, pour le même appel. Première hypothèse ?",
       "a": "Un **cache** dont la clé oublie un paramètre (langue, région, tenant). On le prouve avec deux appels qui ne diffèrent que par ce paramètre, cache actif puis coupé."
+    },
+    {
+      "q": "Claude appelait trois outils à la fois, et n'en appelle plus qu'un. Que vérifier dans ton code ?",
+      "a": "Le format des résultats. Renvoyés dans plusieurs messages, ils apprennent à Claude à faire un appel à la fois. Mets tous les `tool_result` dans **un seul** message `user`, avant tout texte."
+    },
+    {
+      "q": "Comment trouver ce qui déclenche un refus ?",
+      "a": "Lire `stop_details.category`, puis rejouer en changeant une seule pièce : sans le document injecté, puis avec la question reformulée."
     }
   ],
   "questions": [
@@ -164,7 +172,7 @@
         {
           "t": "Rejouer la question avec le bon passage placé à la main",
           "ok": true,
-          "why": "Si la réponse devient juste, la génération est saine et le retrieval est en cause. Sinon, c'est l'inverse."
+          "why": "Si la réponse devient juste, la génération est saine et le retrieval est en cause. Sinon, la génération échoue même avec le bon passage."
         },
         {
           "t": "Rejouer la question avec un modèle d'un niveau supérieur",
@@ -419,6 +427,70 @@
         }
       ],
       "takeaway": "Une erreur qui disparaît toute seule après quelques minutes : pense au cache, et regarde ce que sa clé oublie."
+    },
+    {
+      "id": "diag-12",
+      "obj": [
+        "D4.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Au tour 8, un assistant de sécurité reçoit un `stop_reason: \"refusal\"`, catégorie `cyber`. L'utilisateur demande ensuite un résumé de réunion, puis une traduction. Chaque tour revient en `refusal`. Dans une conversation neuve, ces deux demandes passent. Que corriger dans le harness ?",
+      "options": [
+        {
+          "t": "Relancer trois fois chaque tour refusé, avec une attente croissante",
+          "ok": false,
+          "why": "Le même modèle, avec le même historique, décline presque toujours. Bon remède contre une erreur 429 ou 529."
+        },
+        {
+          "t": "Assouplir le system prompt, qui rend Claude trop prudent sur ces sujets",
+          "ok": false,
+          "why": "Un excès de prudence se lit dans un texte de Claude, en `end_turn`. Ici, un classifieur a décliné."
+        },
+        {
+          "t": "Enlever de l'historique le tour refusé avant d'envoyer la suite",
+          "ok": true,
+          "why": "Le tour refusé repart avec chaque question et fait décliner les suivantes. La conversation neuve le prouve : sans lui, tout passe."
+        },
+        {
+          "t": "Résumer l'historique à partir du tour 8, pour alléger chaque requête",
+          "ok": false,
+          "why": "La longueur n'est pas en cause, et ce résumé pourrait être refusé à son tour. Bon remède quand la fenêtre se remplit."
+        }
+      ],
+      "takeaway": "Un refus reste dans l'historique et se répète. Retire le tour refusé, ou continue sur le modèle qui a répondu."
+    },
+    {
+      "id": "diag-13",
+      "obj": [
+        "D4.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "À la même question, un assistant technique répond tantôt en deux lignes, tantôt en une page. Son system prompt dit « Sois bref » au début, et « Détaille chaque étape » à la fin. Sans la seconde consigne, 30 essais sur 30 sont brefs. Les deux besoins sont réels. Quelle correction choisir ?",
+      "options": [
+        {
+          "t": "Écrire « TRÈS IMPORTANT : sois bref » au début, et le répéter à la fin",
+          "ok": false,
+          "why": "Les deux consignes contraires restent en place. Les procédures perdraient aussi leurs étapes."
+        },
+        {
+          "t": "Demander en plus une longueur moyenne et constante à chaque réponse",
+          "ok": false,
+          "why": "Cela fait trois règles à concilier, et aucun des deux besoins n'est servi."
+        },
+        {
+          "t": "Prendre un modèle supérieur, qui suivra mieux les deux consignes",
+          "ok": false,
+          "why": "Aucun modèle ne peut être bref et détaillé à la fois. Bon essai quand une consigne claire est mal suivie."
+        },
+        {
+          "t": "Dire quand chacune s'applique : bref par défaut, détaillé pour une procédure",
+          "ok": true,
+          "why": "Le test a montré le conflit. Un ordre de priorité le supprime et garde les deux besoins."
+        }
+      ],
+      "takeaway": "Deux consignes contraires se règlent par une priorité écrite, pas par une troisième règle."
     }
   ]
 }

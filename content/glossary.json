@@ -24,10 +24,22 @@
   "m": "adr-handoff"
  },
  {
+  "term": "Advisor",
+  "fr": "modèle conseiller",
+  "def": "Modèle plus fort que le modèle principal consulte à quelques moments difficiles, au lieu de traiter toute la tâche avec lui.",
+  "m": "multi-agents"
+ },
+ {
   "term": "Agent",
   "fr": "agent",
   "def": "Système où le modèle choisit lui-même ses prochaines actions, en boucle, jusqu'à un critère d'arrêt.",
   "m": "patterns"
+ },
+ {
+  "term": "Agent Card",
+  "fr": "fiche d'un agent A2A",
+  "def": "Document où un agent A2A décrit ce qu'il sait faire, son adresse et sa façon de s'authentifier.",
+  "m": "connexions"
  },
  {
   "term": "Agent SDK",
@@ -40,6 +52,18 @@
   "fr": "recherche agentique",
   "def": "Claude cherche par étapes avec des outils (grep, API, SQL) au lieu de recevoir des passages choisis d'avance par un index.",
   "m": "rag"
+ },
+ {
+  "term": "AGENTS.md",
+  "fr": "consignes communes aux agents de code",
+  "def": "Fichier de consignes que plusieurs agents de code savent lire. Claude Code lit `CLAUDE.md`, qui peut l'importer.",
+  "m": "claude-code-bases"
+ },
+ {
+  "term": "Alert storm",
+  "fr": "tempête d'alertes",
+  "def": "Une seule panne qui déclenche des dizaines d'alertes, et donc des dizaines de réveils ou d'agents.",
+  "m": "sans-surveillance"
  },
  {
   "term": "Allowlist",
@@ -120,6 +144,12 @@
   "m": "debit-capacite"
  },
  {
+  "term": "Blast radius",
+  "fr": "rayon d'impact",
+  "def": "Étendue des dégâts possibles si un composant se trompe ou est compromis.",
+  "m": "outils-moindre-privilege"
+ },
+ {
   "term": "Bottleneck",
   "fr": "goulot d'étranglement",
   "def": "Étape la plus lente d'une chaîne : c'est elle qui fixe le débit de l'ensemble.",
@@ -132,9 +162,21 @@
   "m": "monitoring"
  },
  {
+  "term": "Burndown rate",
+  "fr": "poids d'un token dans le quota",
+  "def": "Nombre d'unités de quota que consomme un token, qui varie selon la plateforme, le modèle et le type de token.",
+  "m": "debit-capacite"
+ },
+ {
   "term": "Cache breakpoint",
   "fr": "breakpoint de cache",
   "def": "Marque `cache_control` qui ferme un préfixe réutilisable du prompt.",
+  "m": "prompt-caching"
+ },
+ {
+  "term": "Cache hit rate",
+  "fr": "taux de lecture du cache",
+  "def": "Part des tokens d'entrée relus depuis le cache au lieu d'être recalculés.",
   "m": "prompt-caching"
  },
  {
@@ -162,10 +204,22 @@
   "m": "cout"
  },
  {
+  "term": "Chain-of-thought",
+  "fr": "raisonnement par étapes",
+  "def": "Demander au modèle de raisonner étape par étape avant de répondre. Les modèles récents le font avec le thinking adaptatif.",
+  "m": "prompts"
+ },
+ {
   "term": "Checkpoint",
   "fr": "point de reprise",
   "def": "État enregistré à partir duquel un travail long peut repartir sans tout refaire.",
   "m": "execution-durable"
+ },
+ {
+  "term": "Chokepoint",
+  "fr": "point de passage obligé",
+  "def": "Endroit unique par lequel passent toutes les voies d'une action. C'est là qu'un contrôle est le plus sûr.",
+  "m": "garde-fous"
  },
  {
   "term": "Chunking",
@@ -192,6 +246,12 @@
   "m": "sdk-managed-agents"
  },
  {
+  "term": "CLAUDE.md",
+  "fr": "consignes du projet",
+  "def": "Fichier de consignes que Claude Code charge au début de chaque session : commandes, conventions, règles du dépôt. Il oriente le modèle, il ne bloque rien.",
+  "m": "claude-code-bases"
+ },
+ {
   "term": "CMEK",
   "fr": "clés de chiffrement gérées par le client",
   "def": "Chiffrement des données au repos avec une clé que tu contrôles et que tu peux révoquer (*customer-managed encryption keys*).",
@@ -210,6 +270,12 @@
   "m": "contexte-memoire"
  },
  {
+  "term": "Compensating control",
+  "fr": "contrôle compensatoire",
+  "def": "Protection de remplacement tant que le contrôle prévu manque.",
+  "m": "config-entreprise"
+ },
+ {
   "term": "Confidence interval",
   "fr": "intervalle de confiance",
   "def": "Fourchette de valeurs plausibles pour le vrai résultat, compte tenu du nombre de cas mesurés.",
@@ -222,6 +288,12 @@
   "m": "identite-secrets"
  },
  {
+  "term": "Confusion matrix",
+  "fr": "matrice de confusion",
+  "def": "Tableau qui croise le verdict du système et la vérité : vrais et faux positifs, vrais et faux négatifs.",
+  "m": "juge-llm"
+ },
+ {
   "term": "Context editing",
   "fr": "context editing",
   "def": "Effacer du contexte les anciens résultats d'outils ou blocs de thinking, sans résumer.",
@@ -232,6 +304,12 @@
   "fr": "isolation du contexte",
   "def": "Donner à un sous-agent son propre contexte pour que ses lectures n'encombrent pas l'orchestrateur.",
   "m": "multi-agents"
+ },
+ {
+  "term": "Context propagation",
+  "fr": "propagation du contexte de trace",
+  "def": "Transmettre l'identifiant de trace d'un service au suivant, pour que tous leurs spans forment une seule trace.",
+  "m": "telemetrie"
  },
  {
   "term": "Context rot",
@@ -294,6 +372,18 @@
   "m": "monitoring"
  },
  {
+  "term": "DNS rebinding",
+  "fr": "changement d'adresse après contrôle",
+  "def": "Attaque où un nom de domaine change d'adresse IP entre la vérification et l'appel.",
+  "m": "injection-menaces"
+ },
+ {
+  "term": "Domain fronting",
+  "fr": "destination cachée",
+  "def": "Cacher la vraie destination d'une requête derrière un domaine autorisé.",
+  "m": "injection-menaces"
+ },
+ {
   "term": "Durable execution",
   "fr": "exécution durable",
   "def": "Faire survivre un travail long aux pannes grâce à un état externe et à des étapes rejouables.",
@@ -324,6 +414,12 @@
   "m": "monitoring"
  },
  {
+  "term": "Escaped defect",
+  "fr": "défaut échappé",
+  "def": "Défaut que la revue et les tests ont laissé passer, trouvé en production.",
+  "m": "revue-responsabilite"
+ },
+ {
   "term": "Eval",
   "fr": "eval",
   "def": "Test automatique d'un système LLM : une entrée, une exécution, une note.",
@@ -346,6 +442,12 @@
   "fr": "pouvoir excessif",
   "def": "Agent doté de plus d'outils, de droits ou d'autonomie que sa tâche n'en demande. C'est l'un des risques de la liste OWASP.",
   "m": "outils-moindre-privilege"
+ },
+ {
+  "term": "Exemplar",
+  "fr": "exemple rattaché à une métrique",
+  "def": "Point de mesure qui garde l'identifiant d'une trace : on passe du graphique au cas concret.",
+  "m": "monitoring"
  },
  {
   "term": "Exfiltration",
@@ -394,6 +496,12 @@
   "fr": "réentraînement",
   "def": "Réentraîner un modèle sur ses propres exemples pour changer son comportement. À distinguer du prompt et du RAG, qui ne modifient pas le modèle.",
   "m": "rag"
+ },
+ {
+  "term": "Flush",
+  "fr": "vidage du tampon",
+  "def": "Envoyer les données de télémétrie encore en mémoire. Sans lui, un processus qui s'arrête perd ses derniers spans.",
+  "m": "telemetrie"
  },
  {
   "term": "Gate",
@@ -448,6 +556,12 @@
   "fr": "harness",
   "def": "Le code autour du modèle : boucle, outils, droits, contexte, limites et journal.",
   "m": "patterns"
+ },
+ {
+  "term": "Head sampling",
+  "fr": "échantillonnage à l'entrée",
+  "def": "Décider au début d'une trace si on la garde, donc avant de savoir si elle finira en erreur.",
+  "m": "telemetrie"
  },
  {
   "term": "Headless",
@@ -516,6 +630,12 @@
   "m": "juge-llm"
  },
  {
+  "term": "JWT (JSON Web Token)",
+  "fr": "token signé vérifiable",
+  "def": "Token qui porte des informations lisibles et une signature. Le destinataire vérifie la signature, l'émetteur, l'audience et la date d'expiration.",
+  "m": "identite-secrets"
+ },
+ {
   "term": "Kill switch",
   "fr": "coupe-circuit manuel",
   "def": "Interrupteur lu à chaque appel, qui désactive un outil ou une fonction sans déploiement.",
@@ -550,6 +670,12 @@
   "fr": "juge LLM",
   "def": "Un modèle qui note les sorties d'un autre selon une rubric.",
   "m": "juge-llm"
+ },
+ {
+  "term": "Load shedding",
+  "fr": "délestage",
+  "def": "Refuser ou différer le trafic le moins important pour protéger le reste quand le système sature.",
+  "m": "incidents"
  },
  {
   "term": "Managed settings",
@@ -624,6 +750,12 @@
   "m": "experiences"
  },
  {
+  "term": "Novelty effect",
+  "fr": "effet de nouveauté",
+  "def": "Gain observé les premiers jours parce que la fonction est nouvelle, et qui retombe ensuite.",
+  "m": "experiences"
+ },
+ {
   "term": "Observability",
   "fr": "observabilité",
   "def": "Pouvoir expliquer ce qui s'est passé à partir des traces, métriques et logs.",
@@ -636,6 +768,12 @@
   "m": "multi-agents"
  },
  {
+  "term": "Over-redaction",
+  "fr": "masquage excessif",
+  "def": "Masquer des données utiles qui n'étaient pas sensibles, au point de gêner la réponse ou l'enquête.",
+  "m": "garde-fous"
+ },
+ {
   "term": "OWASP Top 10 for LLM Applications",
   "fr": "OWASP LLM Top 10",
   "def": "Liste de référence des dix principaux risques des applications LLM.",
@@ -646,6 +784,12 @@
   "fr": "percentiles",
   "def": "Valeur sous laquelle tombent 50, 95 ou 99 % des mesures. Le p95 décrit les requêtes lentes, que la moyenne cache.",
   "m": "latence"
+ },
+ {
+  "term": "Paired comparison",
+  "fr": "comparaison appariée",
+  "def": "Comparer deux versions sur les mêmes cas, pour ne garder que l'écart entre elles.",
+  "m": "experiences"
  },
  {
   "term": "pass@k, pass^k",
@@ -736,6 +880,12 @@
   "fr": "prompt injection",
   "def": "Texte non fiable que le modèle prend pour une consigne. Directe si l'utilisateur l'écrit, indirecte si elle vient d'un document ou d'un outil.",
   "m": "injection-menaces"
+ },
+ {
+  "term": "Proxy metric",
+  "fr": "métrique indirecte",
+  "def": "Mesure facile qui remplace le vrai objectif, et qui peut monter sans que l'objectif progresse.",
+  "m": "evals"
  },
  {
   "term": "RAG",
@@ -852,6 +1002,12 @@
   "m": "identite-secrets"
  },
  {
+  "term": "Secret scanning",
+  "fr": "détection de secrets",
+  "def": "Contrôle automatique qui cherche des clés et des mots de passe dans un dépôt, un diff ou des logs.",
+  "m": "identite-secrets"
+ },
+ {
   "term": "Server tools",
   "fr": "outils serveur",
   "def": "Outils qu'Anthropic exécute pour toi, comme la recherche web. Ton code ne voit l'appel qu'une fois fait.",
@@ -900,10 +1056,28 @@
   "m": "telemetrie"
  },
  {
+  "term": "SSRF (Server-Side Request Forgery)",
+  "fr": "requête forcée côté serveur",
+  "def": "Pousser un serveur à appeler une adresse qu'il ne devrait pas joindre, par exemple un service interne.",
+  "m": "injection-menaces"
+ },
+ {
+  "term": "Stakes",
+  "fr": "enjeu",
+  "def": "Ce que l'on perd si l'étape se passe mal : argent, sécurité, droit, réputation. Avec la réversibilité, il fixe la place de l'humain.",
+  "m": "delegation"
+ },
+ {
   "term": "Stop reason",
   "fr": "raison d'arrêt",
   "def": "Champ `stop_reason` qui dit pourquoi Claude s'est arrêté. Il décide de la suite dans ton code.",
   "m": "messages-api"
+ },
+ {
+  "term": "Stopping criterion",
+  "fr": "critère d'arrêt",
+  "def": "Condition écrite d'avance qui met fin à un pilote ou à une boucle, par exemple un taux d'erreur ou un budget.",
+  "m": "architecture-valeur"
  },
  {
   "term": "Structured outputs",
@@ -1006,6 +1180,12 @@
   "fr": "biais de verbosité",
   "def": "Un juge qui préfère les réponses longues, à qualité égale.",
   "m": "juge-llm"
+ },
+ {
+  "term": "Waiver",
+  "fr": "dérogation",
+  "def": "Écart à une règle, approuvé par un responsable et limité dans le temps.",
+  "m": "config-entreprise"
  },
  {
   "term": "Workflow",

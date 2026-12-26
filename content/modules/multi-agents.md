@@ -13,6 +13,8 @@ sources:
     url: https://www.anthropic.com/research/multiagent-systems
   - title: Multiagent orchestration (Claude Docs)
     url: https://platform.claude.com/docs/en/managed-agents/multiagent-orchestration
+  - title: Advisor tool (Claude Docs)
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool
   - title: Subagents in the SDK (Claude Code Docs)
     url: https://code.claude.com/docs/en/agent-sdk/subagents
   - title: Agent teams (Claude Code Docs)
@@ -91,7 +93,15 @@ Quatre choix définissent le flux de contrôle (*control flow*).
 
 **Qui lance ?** Soit Claude décide quand déléguer et à qui, soit ton code lance les sous-agents, et Claude ne fait que le travail et la synthèse. Un lot est la part confiée à un sous-agent. Si la liste des lots est connue, laisse ton code la parcourir : il n'oublie jamais le lot 27.
 
-**Attendre ou non ?** Lancer plusieurs sous-agents d'un coup s'appelle un *fan-out*. En **synchrone**, l'orchestrateur attend ensuite tous les rapports. En **asynchrone**, il continue et traite chaque rapport à son arrivée. C'est plus rapide, mais plus difficile à prévoir : un rapport tardif peut contredire une décision déjà prise.
+**Attendre ou non ?** Lancer plusieurs sous-agents d'un coup s'appelle un *fan-out*. En **synchrone**, l'orchestrateur attend ensuite tous les rapports. En **asynchrone**, il continue et traite chaque rapport à son arrivée. Claude Code lance d'ailleurs ses sous-agents en arrière-plan par défaut.
+
+| | Synchrone | Asynchrone |
+|---|---|---|
+| Convient quand | La synthèse a besoin de tous les rapports | Chaque rapport sert seul, et les durées sont très inégales |
+| Ce que tu gagnes | Un seul point de contrôle, une trace simple à lire | Personne n'attend le plus lent |
+| Ce que tu paies | Le plus lent impose sa durée | Suivre l'état de chaque lot, traiter un rapport tardif, lire une trace entremêlée |
+
+Le prix caché de l'asynchrone est la **propagation d'erreurs** (*error propagation*). Si un rapport arrivé tôt est faux et que l'orchestrateur lance trois délégations à partir de lui, les trois sont à annuler ou à refaire. Note donc, pour chaque délégation, de quels rapports elle dépend. Dans l'ordre, essaie d'abord un timeout et des lots de taille égale. Passe à l'asynchrone si l'attente **mesurée** reste le goulot.
 
 **Que faire du retardataire (*straggler*) ?** En synchrone, le plus lent impose sa durée à tous. Choisis un timeout, puis une règle : relancer, continuer en signalant le lot manquant, ou abandonner.
 
@@ -107,7 +117,7 @@ mark "timeout possible : la synthèse part et signale le lot manquant"
 seg "travail qui retarde tout" 210 danger "210 s"
 ```
 
-**Combien de niveaux ?** Un seul, sauf raison solide. Chaque niveau de plus ajoute un résumé du résumé. Les Managed Agents n'autorisent d'ailleurs qu'un niveau de délégation, et refusent la configuration qui en demande deux. Claude Code en accepte trois par défaut : règle `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à `1` pour interdire l'imbrication (*nesting*).
+**Combien de niveaux ?** Un seul, sauf raison solide. Chaque niveau de plus ajoute un résumé du résumé. Les Managed Agents n'autorisent d'ailleurs qu'un niveau de délégation, et refusent la configuration qui en demande deux. Claude Code en accepte trois par défaut : règle la variable `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` à `1` pour interdire l'imbrication (*nesting*).
 
 ## Où couper
 
@@ -277,7 +287,7 @@ Ces moyennes mélangent des tâches différentes. À tâche égale, un système 
 
 Sur la vitesse, les sources d'Anthropic ne disent pas toutes la même chose, et c'est instructif. Dans son système de recherche, le parallélisme a réduit la durée jusqu'à 90 % sur des questions complexes. Un autre article prévient que le temps total est souvent plus long qu'avec un seul agent. Tout dépend du découpage : mesure sur ta tâche.
 
-Le parallélisme a aussi un effet sur la réussite. Si chaque sous-agent réussit à 95 %, dix sous-agents réussissent **tous** dans 60 % des cas seulement. L'échec partiel devient le cas normal, donc prévois-le.
+Le parallélisme a aussi un effet sur la réussite. Si chaque sous-agent réussit à 95 %, et que leurs échecs sont indépendants, dix sous-agents réussissent **tous** dans 60 % des cas seulement. L'échec partiel devient le cas normal, donc prévois-le.
 
 ## Quand rester à un seul agent
 
@@ -287,6 +297,19 @@ Le parallélisme a aussi un effet sur la réussite. Si chaque sous-agent réussi
 - La valeur du résultat ne couvre pas un coût multiplié par cinq ou dix.
 - L'utilisateur attend une réponse en deux secondes.
 
+Un seul agent peut quand même manquer de jugement sur deux ou trois décisions. Donne-lui alors un **conseiller** (*advisor*) : l'agent, un modèle rapide et moins cher, fait tout le travail, et consulte un modèle plus fort aux moments difficiles. Le conseiller lit la conversation, rend un plan ou une correction, puis l'agent continue. Sur une migration de 60 étapes dont trois décisions délicates, le modèle fort travaille 3 fois au lieu de 60.
+
+La forme du travail désigne donc l'architecture :
+
+| Forme du travail | Architecture | Elle perd quand |
+|---|---|---|
+| Des parties indépendantes, qui lisent beaucoup | Orchestrateur et sous-agents, un contexte chacun | Les parties dépendent l'une de l'autre |
+| Des étapes ou des lots connus d'avance | Un workflow, écrit dans ton code | La suite dépend de ce qu'on découvre |
+| Des étapes dépendantes, ou le même fichier | Un seul agent | Il lit trop pour son contexte |
+| Un travail en série, avec quelques points durs | Un seul agent et un conseiller | Il ne sait pas reconnaître un point dur, ou chaque étape en est un. Dans ce dernier cas, prends le modèle fort seul |
+
+Ne confonds pas les deux duos. L'orchestrateur **délègue** à des sous-agents qui travaillent en parallèle, chacun dans son contexte. L'exécutant **demande un avis** et garde le travail, dans un contexte unique que le conseiller relit à chaque consultation. L'API propose ce conseiller comme un outil en bêta, `advisor`, sur la Messages API et dans les Managed Agents, mais pas sur toutes les plateformes cloud.
+
 ## Les outils actuels
 
 | Outil | Qui coordonne | Particularités | Prends-le pour |
@@ -294,7 +317,7 @@ Le parallélisme a aussi un effet sur la réussite. Si chaque sous-agent réussi
 | **Sous-agents** (Claude Code, Agent SDK) | Claude, dans sa conversation | Chacun a son contexte, ses outils et son modèle. Seul le rapport revient | Recherche, relecture, lecture lourde |
 | **Agent teams** (Claude Code, expérimental, désactivé par défaut) | Une session principale (lead) et des coéquipiers (teammates) | Chaque coéquipier est une session complète. Ils partagent une liste de tâches et s'écrivent directement | Une enquête où les agents doivent se parler ou se contredire |
 | **Dynamic workflows** (Claude Code, Managed Agents) | Un programme écrit par Claude | La boucle, les branches et les résultats intermédiaires sont dans le script, que l'on peut relancer | Des dizaines ou des centaines de lots semblables |
-| **Sous-agents** (Managed Agents) | L'agent principal de la session | Chaque agent a son thread. Ils partagent les fichiers et le budget, pas la conversation | Des agents hébergés, en production |
+| **Sous-agents** (Managed Agents) | L'agent principal de la session | Chaque agent a son thread. Ils partagent les fichiers, les identifiants d'accès et le budget de la session, pas la conversation | Des agents hébergés, en production |
 
 La colonne à retenir est la deuxième. Avec les sous-agents et les agent teams, Claude décide tour après tour. Avec un dynamic workflow, un **script** décide, donc le même enchaînement se rejoue. Ces fonctions évoluent vite, et les Managed Agents sont en bêta : vérifie les limites du moment avant de dimensionner.
 
@@ -306,7 +329,7 @@ for await (const m of query({
   options: {
     allowedTools: ["Read", "Grep", "Glob", "Agent"],
     maxTurns: 40,
-    maxBudgetUsd: 5,                       // coupe tout, sous-agents compris
+    maxBudgetUsd: 5,                       // sous-agents compris, léger dépassement possible
     agents: {
       "lecteur-contrat": {
         description: "Lit UN contrat et en extrait les clauses. Donner le chemin exact.",
@@ -325,7 +348,7 @@ for await (const m of query({
 La `description` aide l'orchestrateur à choisir le bon sous-agent, et le `prompt` devient le system prompt du sous-agent. Si tu omets `tools`, le sous-agent hérite de presque tous les outils du parent, MCP compris. Seuls quelques-uns, comme `AskUserQuestion`, lui sont toujours retirés. Pense au moindre privilège.
 
 ::: trap Compter le mauvais total
-Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Les tokens des sous-agents sont dans `modelUsage` et dans `total_cost_usd`. Un tableau de bord branché sur `usage` montre un coût stable pendant que la facture triple.
+Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Le travail des sous-agents est compté dans `modelUsage` et dans `total_cost_usd`, une estimation à comparer à ta facture. Un tableau de bord branché sur `usage` montre un coût stable pendant que la facture triple.
 :::
 
 ## Les pannes entre agents
@@ -370,7 +393,7 @@ Le premier endroit où l'information disparaît est la cause. Changer de modèle
 
 ### Reprendre sans tout refaire
 
-Une exécution à vingt sous-agents finira par s'interrompre. Relancer l'ensemble double la facture et peut répéter une action déjà faite. Trois habitudes l'évitent :
+Une exécution à vingt sous-agents s'interrompra un jour ou l'autre. Relancer l'ensemble double la facture et peut répéter une action déjà faite. Trois habitudes l'évitent :
 
 - **enregistrer chaque rapport dès son arrivée**, avec l'identifiant du lot, pour ne relancer que les lots manquants ;
 - **changer quelque chose avant de relancer** : une panne passagère se retente, un brief défaillant se corrige, un `max_tokens` se règle en réduisant la sortie demandée ;
@@ -410,6 +433,7 @@ Ce dernier message n'est pas toujours le rapport. En mode `auto`, la plupart des
 - **« Le modèle de synthèse est trop faible »** quand l'énoncé dit que le rapport du sous-agent était déjà faux ou vide.
 - **Une approbation donnée par l'orchestrateur** à la place de la personne. Un message d'agent n'est jamais un consentement.
 - **« Passer au multi-agent pour réduire le coût »**. C'est faux par défaut, et vrai seulement si beaucoup de lecture part vers un modèle nettement moins cher.
+- **« Passer en asynchrone »** quand la synthèse a besoin de tous les rapports. L'attente reste la même, et la coordination s'ajoute.
 - Quand l'énoncé dit « modifient les mêmes fichiers », il décrit un travail à garder ensemble ou à isoler, pas à paralléliser tel quel.
 
 ## Fiche de révision
@@ -430,6 +454,8 @@ Ce dernier message n'est pas toujours le rapport. En mode `auto`, la plupart des
 | Reprise | Relancer les seuls lots manquants, avec une clé d'idempotence |
 | Diagnostic | Chercher où l'information disparaît : brief, sous-agent, rapport ou synthèse |
 | Parallèle ou en série | Un sous-agent qui a besoin du résultat d'un autre part après lui |
+| Synchrone ou asynchrone | Asynchrone si chaque rapport sert seul. D'abord un timeout et des lots égaux |
+| Conseiller (*advisor*) | Travail en série, un seul contexte, quelques décisions dures confiées à un modèle plus fort |
 | Agent SDK | `modelUsage` et `total_cost_usd` incluent les sous-agents, `usage` non |
 | Garde-fous | Plafonds de tours, d'agents et de budget dans le code |
 

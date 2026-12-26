@@ -53,7 +53,7 @@ br "Haiku" "Classification, extraction, routage" ok
 | Fenêtre de contexte | 1M tokens | 1M tokens | 1M tokens | 1M tokens |
 | Sortie maximale | 128K tokens | 128K tokens | 128K tokens | 128K tokens |
 | Thinking | Toujours actif | Toujours actif | Toujours actif | Actif ; désactivable si l'effort ne dépasse pas `high` |
-| Effort par défaut | `high` | `medium` | `medium` | `medium` |
+| Effort par défaut (API Messages) | `high` | `medium` | `medium` | `medium` |
 | Rétention de 30 jours exigée | Oui, sauf exception ou EFS (voir plus bas) | Oui, sauf exception ou EFS | Non | Non |
 | Prix entrée / sortie par million de tokens | 8 $ / 40 $ | 4 $ / 20 $ | 2 $ / 10 $ | à partir de 0,10 $ / 0,50 $ |
 
@@ -121,7 +121,7 @@ Quand tu passes d'un ancien modèle à un récent, par exemple de Haiku 4.5 à H
 - un `max_tokens` réglé sans marge coupe des réponses qui passaient avant ;
 - un seuil exprimé en tokens (découpage de documents, quota par client) correspond à moins de texte, sans aucune erreur visible.
 
-Recompte avec l'endpoint `count_tokens`, en donnant **l'ID du modèle cible**. N'utilise pas `tiktoken` : c'est le tokenizer d'OpenAI. Il compte moins de tokens que Claude, surtout sur le code et les langues autres que l'anglais.
+Recompte avec l'endpoint `count_tokens`, en donnant **l'ID du modèle cible**. N'utilise pas `tiktoken` : c'est le tokenizer d'OpenAI, et ses comptes ne valent pas pour Claude.
 
 La **fenêtre de contexte** (*context window*) contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, plus Claude perd en précision et en rappel (*recall*), sa capacité à retrouver ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
 
@@ -131,13 +131,13 @@ Sans thinking, les premiers mots générés sont déjà la réponse : le modèle
 
 Le thinking est **adaptatif** (*adaptive*) : Claude décide lui-même combien réfléchir. Il ne réfléchit presque pas pour une question factuelle, et longuement pour un bug difficile. Il peut aussi réfléchir entre deux appels d'outils (*interleaved thinking*). Les modèles récents refusent l'ancien mode à budget fixe (`budget_tokens`).
 
-L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Il agit sur **toute** la sortie : thinking, texte et appels d'outils. À effort bas, Claude réfléchit moins et fait moins d'appels d'outils. La longueur de la réponse change peu sur certains modèles, comme Fable 5.2 : règle-la dans le prompt.
+L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Les modèles depuis Claude 4.7 les acceptent toutes, les plus anciens non. L'effort agit sur **toute** la sortie : thinking, texte et appels d'outils. À effort bas, Claude réfléchit moins et fait moins d'appels d'outils. La longueur de la réponse change peu sur certains modèles, comme Fable 5.2 : règle-la dans le prompt.
 
 Trois faits surprennent en production :
 
 1. **Le thinking est facturé comme de la sortie.** C'est vrai même si l'API ne te renvoie pas son texte, ce qui est le cas par défaut.
 2. **Il compte dans `max_tokens`.** Une limite trop basse peut être atteinte avant le premier mot de la réponse.
-3. **Un même niveau ne donne pas le même résultat d'un modèle à l'autre.** La valeur par défaut change aussi : `high` sur Fable 5.2, `medium` sur Opus 5.6. Indique donc l'effort dans ta requête, et refais la mesure à chaque migration.
+3. **Un même niveau ne donne pas le même résultat d'un modèle à l'autre.** La valeur par défaut change aussi : `high` sur Fable 5.2, `medium` sur Opus 5.6. Un autre produit, comme Managed Agents, peut avoir la sienne. Indique donc l'effort dans ta requête, et refais la mesure à chaque migration.
 
 Le choix du niveau est traité dans [choisir le modèle et l'effort](#/m/choix-modele-effort).
 
@@ -178,7 +178,7 @@ Ces six lignes changeront avec les générations : lis la page « What's new » 
 
 ### Rétention et ZDR
 
-**ZDR** (Zero Data Retention) est un accord avec Anthropic : ni les prompts ni les réponses ne sont conservés après l'appel, sauf obligation légale ou lutte contre les abus. Les **Covered Models** exigent au contraire 30 jours de conservation, sauf si l'organisation a obtenu une exception ou **EFS** (Enterprise Frontier Safeguards, en bêta). Avec EFS, Anthropic ne conserve rien : les données de sûreté, chiffrées, vont dans ton propre bucket. Les données de santé y sont interdites. La règle vaut aussi sur les clouds, mais l'erreur peut changer : sur Google Cloud géré par Google, Opus 5.6 répond 403 tant que le partage de données n'est pas activé.
+**ZDR** (Zero Data Retention) est un accord avec Anthropic : ni les prompts ni les réponses ne sont conservés après l'appel, sauf obligation légale ou lutte contre les abus. Il ne couvre que les fonctions éligibles : l'API Batch, l'API Files ou Managed Agents gardent des données. Les **Covered Models** exigent au contraire 30 jours de conservation, sauf si l'organisation a obtenu une exception ou **EFS** (Enterprise Frontier Safeguards, en bêta). Avec EFS, Anthropic ne conserve rien : les données de sûreté, chiffrées, vont dans ton propre bucket. Les données de santé y sont interdites, et seule l'API Messages est couverte. La règle vaut aussi sur les clouds, mais l'erreur peut changer : sur Google Cloud géré par Google, Opus 5.6 répond 403 tant que le partage de données n'est pas activé.
 
 ```flow
 title: Sous ZDR, un Covered Model demande une exception, EFS ou un workspace à part. Sinon, change de modèle
@@ -221,9 +221,9 @@ l -> d
 d -> r "au moins 60 jours"
 ```
 
-Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Après cette date, l'API répond **404 `not_found_error`**, sans rediriger vers le successeur. Amazon Bedrock et Google Cloud géré par Google fixent **leurs propres** calendriers : une date lue dans la documentation d'Anthropic ne vaut pas pour ces plateformes.
+Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Après cette date, l'API répond **404 `not_found_error`**, sans rediriger vers le successeur. Amazon Bedrock et Google Cloud géré par Google fixent **leurs propres** calendriers : une date lue dans la documentation d'Anthropic ne vaut pas pour ces plateformes. Microsoft Foundry, lui, suit les dates d'Anthropic.
 
-Pour trouver qui appelle encore un vieux modèle, exporte la page Usage de la Console : le fichier CSV détaille l'usage par clé d'API et par modèle. Pour lire les capacités d'un modèle sans les écrire en dur, interroge la Models API :
+Pour trouver qui appelle encore un vieux modèle, exporte la page Usage de la Console : le fichier CSV détaille l'usage par clé d'API et par modèle. Pour lire les capacités d'un modèle sans les écrire en dur, interroge la Models API. Elle existe sur les plateformes opérées par Anthropic, pas sur Bedrock, Google Cloud géré par Google ni Foundry :
 
 ```python
 from anthropic import Anthropic
@@ -253,7 +253,7 @@ Au démarrage du service, ou en CI, appelle `models.retrieve` avec l'ID configur
 
 ## Pièges d'examen
 
-- **« Prendre le modèle le plus capable »** n'est la bonne réponse que si l'énoncé montre un échec malgré un effort élevé. Sinon, ce choix dépasse souvent la limite de latence ou de coût.
+- **« Prendre le modèle le plus capable »** demande une preuve dans l'énoncé : un échec d'Opus malgré un effort élevé, ou un raisonnement très exigeant. Sinon, ce choix dépasse souvent la limite de latence ou de coût.
 - **Une grande fenêtre de contexte n'est pas un argument de qualité.** Toute la gamme actuelle a 1M tokens, donc la fenêtre ne départage plus les tiers.
 - **« L'ID sans date suit la dernière version »** est faux. C'est un snapshot figé.
 - **« Désactiver le thinking pour gagner en latence »** échoue sur les modèles où il est toujours actif. Baisse plutôt l'effort.
@@ -271,12 +271,12 @@ Au démarrage du service, ou en CI, appelle `models.retrieve` avec l'ID configur
 | Fenêtre et sortie | Toute la gamme actuelle a 1M tokens de contexte et 128K tokens de sortie |
 | Prix | La sortie coûte cinq fois l'entrée |
 | Tokenizer récent | Il produit environ 30 % de tokens en plus pour le même texte |
-| Comptage | Utilise `count_tokens` avec l'ID cible, jamais `tiktoken` |
+| Comptage | Utilise `count_tokens` avec l'ID cible, pas `tiktoken` |
 | Thinking | Il est adaptatif, facturé comme de la sortie et compté dans `max_tokens` |
 | Effort | `low`, `medium`, `high`, `xhigh` ou `max`. Il agit sur toute la sortie |
 | Covered Models | Ils exigent 30 jours de rétention. Sous ZDR, sans exception ni EFS, l'API Claude répond 400, ou 404 pour Mythos |
 | ID de modèle | Il désigne un snapshot figé, même sans date |
 | Retrait | Il est annoncé au moins 60 jours avant. Ensuite, l'API répond 404 |
-| Bedrock, Google Cloud géré par Google | Ces plateformes fixent leurs propres dates de retrait |
+| Bedrock, Google Cloud géré par Google | Ces plateformes fixent leurs propres dates de retrait. Foundry suit celles d'Anthropic |
 
 **Le réflexe** : filtre d'abord (accès, rétention, plateforme, paramètres), note ensuite (qualité, latence, coût).

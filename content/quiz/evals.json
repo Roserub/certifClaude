@@ -13,7 +13,9 @@
     {"q": "Un cas échoue à 0 % sur tous les essais et toutes les versions. Première hypothèse ?", "a": "Le cas ou le grader est cassé. Passe une solution de référence dans le grader avant d'accuser le modèle."},
     {"q": "`recall@20` excellent, `recall@3` médiocre : où est le défaut du retrieval ?", "a": "Dans l'ordre. Le bon passage est trouvé mais mal classé. MRR et nDCG le montrent aussi, et un reranking est la correction naturelle."},
     {"q": "Un document a 12 champs, justes à 97 % chacun. Combien de documents sont entièrement justes ?", "a": "Environ 69 %, si les erreurs sont indépendantes (0,97 puissance 12). Si un seul champ faux fait rejeter le document, c'est ce chiffre qui pilote."},
-    {"q": "Comment mesurer ce qui manque dans un résumé ou une traduction ?", "a": "Partir de la **source** : lister les éléments obligatoires, puis compter ceux que l'on retrouve. Noter seulement la sortie ne montre jamais une omission."}
+    {"q": "Comment mesurer ce qui manque dans un résumé ou une traduction ?", "a": "Partir de la **source** : lister les éléments obligatoires, puis compter ceux que l'on retrouve. Noter seulement la sortie laisse passer les omissions."},
+    {"q": "Comment reconnaître un indicateur indirect (*proxy metric*) qui trompe ?", "a": "Il peut monter alors que les dossiers restent mal réglés : longueur des réponses, satisfaction seule, score d'un benchmark public. Il sert de signal d'appoint, jamais de critère de release."},
+    {"q": "Evals vertes et production mauvaise, sur les mêmes questions. Que comparer d'abord ?", "a": "Les deux requêtes telles qu'elles partent : modèle servi, effort, `max_tokens`, version du prompt et des outils, index, filtres de droits. Ensuite, évaluer le lot versionné qui sera déployé."}
   ],
   "questions": [
     {
@@ -130,7 +132,7 @@
     },
     {
       "id": "evals-11", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, `recall@20` vaut 96 % et `recall@3` vaut 94 %. Pourtant, 63 % des réponses seulement sont justes. Les autres citent la règle et oublient souvent l'exception écrite deux lignes plus bas. Quelle étape corriger en premier ?",
+      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, avec un seul passage utile chacune, `recall@20` vaut 96 % et `recall@3` vaut 94 %. Pourtant, 63 % des réponses seulement sont justes. Les autres citent la règle et oublient souvent l'exception, écrite deux lignes plus bas dans le même passage. Quelle étape corriger en premier ?",
       "options": [
         {"t": "Le classement des candidats, avec un reranker avant la coupure", "ok": false, "why": "Entre 20 et 3 passages, le recall ne perd que 2 points : le classement est bon. Bonne action si `recall@3` tombait à 50 %."},
         {"t": "La rédaction de la réponse, avec une consigne sur l'usage des passages", "ok": true, "why": "Le bon passage arrive 94 fois sur 100, et la réponse est juste 63 fois. La perte se produit après la recherche."},
@@ -160,6 +162,17 @@
         {"t": "La part des phrases sur lesquelles deux juges sont d'accord", "ok": false, "why": "Deux juges d'accord sur des phrases justes ne voient pas ce qui manque. Bonne métrique pour calibrer un juge."}
       ],
       "takeaway": "Une omission ne se voit qu'en partant de la source. Pour un élément de sécurité, le seuil est 100 %."
+    },
+    {
+      "id": "evals-14", "obj": ["A4.2", "D5.1"], "type": "single", "level": 2,
+      "stem": "Un agent de commande lit un bon, vérifie le stock avec un outil, puis réserve. L'équipe veut remplacer son modèle par une version plus récente. Sur 400 bons, la lecture passe de 95 % à 98 % de champs justes, avec le même prompt. Le chef de projet veut basculer sur ce résultat. Que faut-il évaluer avant de décider ?",
+      "options": [
+        {"t": "La lecture seule, sur un lot plus grand, pour resserrer l'intervalle de confiance", "ok": false, "why": "Le gain de lecture serait mieux connu, et le reste de l'agent toujours inconnu. Bon choix pour décider d'un changement du prompt de lecture."},
+        {"t": "Des commandes entières, du bon reçu jusqu'à la réservation écrite en base", "ok": true, "why": "Un nouveau modèle peut changer le choix des outils, les refus et la longueur des réponses. Seule une tâche de bout en bout montre qu'il vérifie encore le stock."},
+        {"t": "Le rang des deux modèles, sur un benchmark public d'agents à outils", "ok": false, "why": "Ses tâches et ses outils ne sont pas les tiens. Bon choix pour présélectionner deux ou trois modèles à essayer."},
+        {"t": "La recherche du stock seule, avec le recall et la précision de l'outil", "ok": false, "why": "L'outil n'a pas changé, c'est le modèle qui l'appelle. Bon choix après un changement d'index ou de reranker."}
+      ],
+      "takeaway": "Un prompt se juge sur l'étape touchée. Un modèle se juge sur la tâche entière, car tout son comportement peut bouger."
     }
   ]
 }

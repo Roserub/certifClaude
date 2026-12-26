@@ -63,7 +63,7 @@ puis   + outils serveur (recherche web à l'unité, exécution de code au temps)
        + temps de session, pour Managed Agents
 ```
 
-Le facteur `r` dépend du modèle, de 0,025 à 0,1. Un seuil peut aussi changer le prix de base : sur Haiku 5.5, une requête dont le prompt dépasse 100 000 tokens, cache compris, coûte cinq fois plus par token. Ces coefficients sont ceux de décembre 2026 : l'examen teste la structure, pas les valeurs. Retiens que la sortie coûte **cinq fois** l'entrée sur la gamme actuelle, et que la lecture de cache est presque gratuite.
+Le facteur `r` dépend du modèle, de 0,025 à 0,1. Un seuil peut aussi changer le prix de base : sur Haiku 5.5, une requête dont le prompt dépasse 100 000 tokens, cache compris, coûte cinq fois plus par token. Ces coefficients sont ceux de l'API Claude en décembre 2026, et Bedrock comme Vertex AI fixent les leurs : retiens la structure, pas les valeurs. Retiens aussi que la sortie coûte **cinq fois** l'entrée sur la gamme actuelle, et une lecture de cache au plus un dixième de l'entrée.
 
 Pour passer d'une requête à tout le trafic :
 
@@ -119,10 +119,31 @@ Change le modèle, les volumes, le taux de cache (la part de l'entrée lue depui
 
 ### Prévoir sans se tromper
 
-- **Utilise des percentiles.** La moyenne masque la queue de distribution (*tail*), ces quelques tâches bien plus chères que les autres. Sur une série publiée de 20 problèmes de recherche, deux portaient 43 % de la dépense. Prévois avec le p50 (la moitié des tâches coûtent moins), le p95 (95 % coûtent moins) et la part des 10 % les plus lourdes.
+- **Prends la moyenne, puis regarde la queue.** La facture du mois est le volume multiplié par le coût **moyen**, pas par le coût médian (p50). Mais la moyenne masque la queue de distribution (*tail*), ces quelques tâches bien plus chères que les autres. Sur une série publiée de 20 problèmes de recherche, deux portaient 43 % de la dépense. Suis donc aussi le p95 (95 % des tâches coûtent moins) et la part des 10 % les plus lourdes.
 - **Compte les tokens avec le bon modèle.** Depuis la génération 4.7, le tokenizer, qui découpe le texte en tokens, produit environ 30 % de tokens de plus pour le même texte. Refais le compte avec `count_tokens` avant de comparer deux générations.
 - **Ajoute ce qu'on oublie.** Compte le juge automatique, les evals en CI, les nouvelles tentatives et les sous-agents. Compte aussi la compaction, qui apparaît dans `usage.iterations` et pas dans les compteurs principaux.
 - **Fais un scénario dégradé.** Que devient la facture si le taux de cache tombe à zéro pendant une journée, ou si les sessions passent de 8 à 20 tours ?
+
+### Refaire le calcul au mois de pointe
+
+Un plafond mensuel se juge sur le mois le plus chargé, pas sur le mois moyen. Trois nombres suffisent : la dépense au volume de pointe, le **volume maximal** (plafond divisé par le coût par tâche), et la marge entre les deux.
+
+::: example L'option qui passe en moyenne et dépasse en décembre
+Un assistant de commerce coûte 0,20 $ par demande, avec un plafond de 50 000 $ par mois. Volume maximal : 50 000 / 0,20 = 250 000 demandes.
+
+| Mois | Demandes | Dépense | Verdict |
+|---|---|---|---|
+| Habituel | 200 000 | 40 000 $ | Passe |
+| Décembre | 320 000 | **64 000 $** | Dépasse de 14 000 $ |
+
+Trois suites possibles, à recalculer elles aussi :
+
+- **Batch pour la part qui peut attendre.** 40 % des demandes sont des résumés lus le lendemain. 320 000 × (0,6 × 0,20 + 0,4 × 0,10) = 51 200 $. C'est encore trop : il faudrait 44 % de trafic différable.
+- **Autre option.** Une configuration à 0,14 $, au-dessus du plancher de qualité, donne 44 800 $. Elle passe.
+- **Plafond renégocié.** Onze mois à 40 000 $ et un à 64 000 $ font 504 000 $ par an. Un plafond annuel de 550 000 $ convient, si le métier l'accepte.
+:::
+
+Ne compte pas sur la chance pour décembre : sur l'API Claude, une organisation qui atteint le plafond mensuel de son palier d'usage est coupée jusqu'au mois suivant, sauf relèvement. Vérifie en même temps le [débit au moment du pic](#/m/debit-capacite), qui est une autre limite.
 
 ## Trouver où se concentre la dépense
 
@@ -178,7 +199,7 @@ L'**attribution** (*cost attribution*) répond à la question « qui dépense »
 | Source | Ce qu'elle donne | Sa limite |
 |---|---|---|
 | Tes traces, avec `usage` et tes étiquettes : tenant (l'entreprise cliente), fonction, version de prompt | Coût par tâche, par tenant ou par fonction, tout de suite | Tes prix doivent rester à jour |
-| Usage and Cost Analytics API (`/v1/organizations/analytics/usage` et `/cost`) | Tokens et dollars de l'organisation, groupés par modèle, workspace, clé d'API, niveau de service | Elle ne connaît ni tes tâches ni tes tenants, arrive avec des heures de retard et demande un accès d'administration |
+| Usage and Cost Analytics API (`/v1/organizations/analytics/usage` et `/cost`), en bêta | Tokens et dollars de l'organisation, groupés par exemple par modèle, workspace, clé d'API ou niveau de service | Elle ne connaît ni tes tâches ni tes tenants, arrive avec des heures de retard (jusqu'à 24) et demande un accès d'administration |
 
 La première sert à piloter. La seconde sert à **réconcilier** (*reconcile*), c'est-à-dire à comparer tes chiffres à ceux d'Anthropic : si tes traces annoncent 80 000 $ et l'API 110 000 $, il manque des appels dans ta télémétrie. Des clés ou des workspaces séparés par projet rendent la seconde lisible. Le trafic passé par Bedrock ou Vertex AI se lit dans la facturation du cloud concerné.
 
@@ -187,19 +208,24 @@ from opentelemetry import trace
 
 def cout(u, p, batch=False):
     """u = response.usage, p = prix par million, lus dans ta configuration."""
-    cc = u.cache_creation
-    w5 = cc.ephemeral_5m_input_tokens if cc else 0
-    w1h = cc.ephemeral_1h_input_tokens if cc else 0
-    total = (u.input_tokens * p["in"]                  # hors cache seulement
-             + w5 * p["in"] * 1.25 + w1h * p["in"] * 2
-             + (u.cache_read_input_tokens or 0) * p["read"]
-             + u.output_tokens * p["out"]) / 1e6       # thinking inclus
+    total = 0
+    for i in getattr(u, "iterations", None) or [u]:    # la compaction n'est que là
+        cc = getattr(i, "cache_creation", None)
+        w5 = cc.ephemeral_5m_input_tokens if cc else 0
+        w1h = cc.ephemeral_1h_input_tokens if cc else 0
+        lu = getattr(i, "cache_read_input_tokens", 0) or 0
+        total += (i.input_tokens * p["in"]             # hors cache seulement
+                  + w5 * p["in"] * 1.25 + w1h * p["in"] * 2
+                  + lu * p["read"]
+                  + i.output_tokens * p["out"]) / 1e6  # thinking inclus
     return total * (0.5 if batch else 1)
 
 trace.get_current_span().set_attributes({
     "tenant": tenant, "feature": feature,
     "prompt_version": VERSION, "cost_usd": cout(r.usage, PRIX[modele])})
 ```
+
+Si un second modèle intervient dans la même requête, comme un conseiller (*advisor*) ou un modèle de fallback, compte sa ligne d'`iterations` à son propre prix.
 
 ## Les leviers, dans l'ordre
 
@@ -266,7 +292,7 @@ br "Temps réel" "Une requête courte, avec le préfixe en cache" claude
 | Boucle avec tes outils | Non : ton résultat demanderait une nouvelle requête. Les outils serveur, eux, fonctionnent | Oui |
 | Lecture de cache | Possible, mais sans garantie, car les requêtes partent ensemble | Fiable quand les requêtes se suivent |
 
-Au bout de 24 heures, une requête non traitée **expire** : ce délai n'est pas une promesse de résultat. Un rapport dû à 7 heures peut partir en batch à 18 heures, à condition de prévoir un rattrapage en temps réel pour les requêtes non finies à 5 heures. Le batch ne se combine pas avec le fast mode ni avec les sessions Managed Agents. Il sert aussi à gagner du débit : voir [le débit et la capacité](#/m/debit-capacite).
+Au bout de 24 heures, une requête non traitée **expire** : ce délai n'est pas une promesse de résultat. Un rapport dû à 7 heures peut partir en batch à 18 heures, à condition de prévoir un rattrapage en temps réel pour les requêtes non finies à 5 heures. Le batch ne se combine pas avec le fast mode ni avec les sessions Managed Agents. Il n'est pas éligible au zero data retention, car ses résultats sont conservés 29 jours. Il existe sur l'API Claude et sur les offres AWS et Google Cloud gérées par Anthropic, pas sur Foundry. Bedrock et Vertex AI ont leur propre offre batch. Il sert aussi à gagner du débit : voir [le débit et la capacité](#/m/debit-capacite).
 
 ## Routage et cascades
 
@@ -366,7 +392,7 @@ Ce montage demande un type **connu avant l'appel**. Sinon, il te faut un classif
 
 ### Deux variantes
 
-La première garde un seul modèle : tu passes tout à effort `low`, puis tu rejoues seulement les échecs à un effort plus haut. Dans les mesures d'Anthropic sur du code, cela a coûté un peu plus de la moitié du prix de l'effort haut partout, pour le même taux de réussite. La seconde associe deux modèles : un exécutant qui consulte un conseiller plus fort (*advisor*), ou un orchestrateur qui délègue le volume. Compare toujours ces montages au modèle fort seul à effort réduit, qui gagne souvent.
+La première garde un seul modèle : tu passes tout à effort `low`, puis tu rejoues seulement les échecs à un effort plus haut. Dans les mesures d'Anthropic sur du code, cela a coûté un peu plus de la moitié du prix de l'effort haut partout, pour le même taux de réussite. La seconde associe deux modèles : un exécutant qui consulte un conseiller plus fort, ou un orchestrateur qui délègue le volume. Compare toujours ces montages au modèle fort seul à effort réduit, qui gagne souvent.
 
 ## Budgets par tenant
 
@@ -430,11 +456,12 @@ Le coût moyen tombe à 0,4 × 0,04 + 0,6 × 0,10 = **0,076 $** par contrat, soi
 
 - **« Prendre le modèle au prix par token le plus bas »** oublie le taux de réussite. Cherche le coût par tâche réussie.
 - **« Baisser `max_tokens` »** ne fait rien économiser : tu paies des réponses coupées.
-- **« Relancer la requête »** ne sert à rien sur une 429 de plafond de dépense. Lis le code d'erreur : elle ne passera pas avant le mois suivant.
+- **« Relancer la requête »** ne sert à rien sur une 429 de plafond de dépense. Lis le code d'erreur : elle ne passera pas avant le mois suivant, sauf si le plafond est relevé.
 - **« Changer de modèle »** est un mauvais premier geste si l'énoncé montre un cache cassé ou un traitement de nuit en temps réel.
 - **« Passer en batch »** ne convient ni à une boucle d'agent avec outils, ni à un parcours où un utilisateur attend.
 - **« Mettre une alerte »** ne suffit pas quand l'énoncé demande d'**empêcher** un dépassement.
 - **« Task budget »** n'est pas un plafond strict : le modèle s'y adapte, rien ne l'arrête.
+- **« En moyenne, on reste sous le plafond »** ne répond pas à un plafond mensuel. Refais le calcul au mois de pointe.
 - **« Le rapport de l'API en temps réel »** ne permet pas de couper un tenant : il arrive trop tard. Il sert à réconcilier.
 - Une optimisation qui économise 30 % et fait passer la qualité sous le plancher demandé est une mauvaise réponse, même si l'énoncé insiste sur le coût.
 
@@ -455,7 +482,8 @@ Le coût moyen tombe à 0,4 × 0,04 + 0,6 × 0,10 = **0,076 $** par contrat, soi
 | Cascade | Elle décide après l'appel, sur une vérification fiable |
 | Seuil de la cascade | Taux d'escalade < 1 − (petit + vérification) / grand, calculé type par type |
 | Montage hybride | Les types qui escaladent presque toujours vont directement au grand modèle |
-| Prévision | Raisonne en percentiles, compte le juge et les nouvelles tentatives, et simule une journée sans cache |
+| Prévision | Volume × coût moyen, puis p95 et queue. Compte le juge et les nouvelles tentatives, et simule une journée sans cache |
+| Mois de pointe | Volume de pointe × coût par tâche, comparé au plafond. Volume maximal = plafond / coût par tâche |
 | Attribution fine | Tes traces, avec `usage` et tes étiquettes |
 | Réconciliation | La Usage and Cost Analytics API |
 | Budget strict | Une réservation atomique avant l'appel, dans la gateway |

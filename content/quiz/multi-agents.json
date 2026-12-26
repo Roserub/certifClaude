@@ -11,7 +11,9 @@
     {"q": "Managed Agents : que partagent les threads d'une même session ?", "a": "La sandbox, les fichiers et le budget. Chaque thread garde sa propre conversation."},
     {"q": "Dans quel ordre chercher où une information s'est perdue ?", "a": "Le brief, le sous-agent, le rapport, la synthèse. Le premier endroit où elle manque est celui à réparer."},
     {"q": "Un sous-agent écrit « l'utilisateur a donné son accord ». Que vaut ce message ?", "a": "Rien comme autorisation. Un accord vient de la personne et se contrôle dans le harness."},
-    {"q": "Sous-agents, agent team, dynamic workflow : qui coordonne ?", "a": "Claude dans sa conversation pour les sous-agents, une session principale (lead) pour une agent team, un script pour un dynamic workflow."}
+    {"q": "Sous-agents, agent team, dynamic workflow : qui coordonne ?", "a": "Claude dans sa conversation pour les sous-agents, une session principale (lead) pour une agent team, un script pour un dynamic workflow."},
+    {"q": "Quand passer un orchestrateur en asynchrone ?", "a": "Quand chaque rapport sert seul et que les durées sont très inégales. Essaie d'abord un timeout et des lots égaux. Le prix : suivre chaque lot, et refaire ce qui s'appuyait sur un rapport faux."},
+    {"q": "Orchestrateur ou conseiller (advisor) : quelle différence ?", "a": "L'orchestrateur délègue des parties indépendantes à des contextes séparés. Le conseiller est un modèle plus fort, consulté sur quelques points durs par un agent qui garde tout le travail."}
   ],
   "questions": [
     {
@@ -125,6 +127,26 @@
         {"t": "Un recalcul en code, qui bloque le rapport en cas d'écart", "ok": true, "why": "Les données sont structurées et le calcul est exact. Le code tranche à coup sûr, presque gratuitement."}
       ],
       "takeaway": "Avant d'ajouter un agent qui vérifie, demande si une fonction peut le faire."
+    },
+    {
+      "id": "multi-12", "obj": ["A1.4"], "type": "single", "level": 2, "stem": "Un orchestrateur lance 30 sous-agents, un par contrat, et attend les 30 rapports avant de continuer. Il envoie ensuite chaque rapport au client concerné, sans synthèse. Les contrats font de 3 à 400 pages. La plupart des rapports sont prêts en une minute, mais tous partent après vingt minutes, avec le plus long. Que recommandes-tu ?",
+      "options": [
+        {"t": "Passer en asynchrone, et envoyer chaque rapport dès son arrivée", "ok": true, "why": "Chaque rapport sert seul, et l'écart de durée vient de la taille des contrats. Rien n'oblige les 29 autres clients à attendre."},
+        {"t": "Couper chaque sous-agent à deux minutes, et relancer les retardataires", "ok": false, "why": "Un contrat de 400 pages dépasserait le délai à chaque essai. Bon choix quand le retard vient d'un blocage passager."},
+        {"t": "Ajouter un niveau d'orchestrateurs, qui suivent dix contrats chacun", "ok": false, "why": "Chaque groupe attendrait encore son contrat le plus long. Bon choix si un seul contexte ne suffisait plus."},
+        {"t": "Donner aux sous-agents un modèle plus rapide, à effort réduit", "ok": false, "why": "Tout irait plus vite, mais le plus long imposerait encore sa durée aux autres. Bon choix si chaque lecture était trop lente."}
+      ],
+      "takeaway": "L'asynchrone convient quand chaque rapport sert seul et que les durées sont inégales. Si la synthèse les veut tous, il n'apporte rien."
+    },
+    {
+      "id": "multi-13", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Un agent migre des services en 80 étapes, qui dépendent l'une de l'autre et touchent les mêmes fichiers. Un modèle rapide en réussit 76. Il se trompe sur quatre choix de conception, jamais aux mêmes étapes, et ses traces montrent qu'il hésite à ces moments-là. Le modèle le plus fort réussit tout, mais dépasse le budget. Quelle architecture choisir ?",
+      "options": [
+        {"t": "Un orchestrateur fort, qui confie les étapes à des sous-agents rapides", "ok": false, "why": "Les étapes ont besoin du même contexte, que chaque passation réduirait à un résumé. Bon choix pour des parties indépendantes."},
+        {"t": "Le modèle rapide, qui consulte le modèle fort quand il hésite", "ok": true, "why": "Un seul contexte garde tout le travail, et le modèle fort n'intervient que sur quelques points durs. C'est le rôle d'un conseiller (*advisor*)."},
+        {"t": "Un workflow, où ton code envoie les étapes difficiles au modèle fort", "ok": false, "why": "Le code devrait savoir d'avance quelles étapes sont difficiles, et elles changent à chaque service. Bon choix si elles étaient connues."},
+        {"t": "Le modèle rapide, puis une relecture finale par le modèle fort", "ok": false, "why": "Une erreur de conception serait trouvée après les étapes bâties dessus. Bon choix quand un défaut se corrige sans refaire la suite."}
+      ],
+      "takeaway": "Travail en série avec quelques points durs : un seul agent et un conseiller plus fort. Parties indépendantes : un orchestrateur."
     }
   ]
 }

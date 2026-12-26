@@ -14,6 +14,10 @@
    "devant": "Numéro ou empreinte : lequel fige vraiment le contenu ?"
   },
   {
+   "dessin": "loupe",
+   "devant": "Ça marche chez toi. Grâce à quoi, au juste ?"
+  },
+  {
    "dessin": "cadenas",
    "devant": "Où ranger une règle que personne ne doit pouvoir couper ?"
   },
@@ -70,7 +74,8 @@
   "plugins-07": "anatomie-d-un-plugin",
   "plugins-08": "separer-l-impose-du-libre",
   "plugins-09": "securite-des-plugins-tiers",
-  "plugins-10": "choisir-la-bonne-brique"
+  "plugins-10": "choisir-la-bonne-brique",
+  "plugins-11": "du-bricolage-local-au-plugin"
  },
  "moqueries": [
   "Réponse mise en cache. Dans sa mauvaise version.",
