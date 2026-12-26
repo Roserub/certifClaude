@@ -2,7 +2,7 @@
   "cards": [
     {"q": "Quelles sont les trois raisons valables de passer à plusieurs agents ?", "a": "Protéger le contexte, paralléliser des parties indépendantes, spécialiser quand les outils ou les consignes se gênent."},
     {"q": "Selon quoi faut-il découper le travail entre agents ?", "a": "Selon le contexte nécessaire. Deux travaux qui ont besoin des mêmes informations restent ensemble."},
-    {"q": "Que voit un sous-agent de la conversation de l'orchestrateur ?", "a": "Rien. Il ne connaît que ses propres consignes et le brief qu'on lui envoie."},
+    {"q": "Que voit un sous-agent de la conversation de l'orchestrateur ?", "a": "Rien. Il part de ses propres consignes et du brief qu'on lui envoie. Dans Claude Code, seul un fork hérite de toute la conversation."},
     {"q": "Quels sont les six éléments d'un bon brief ?", "a": "Objectif, contexte utile, périmètre, outils et sources, format du rapport avec un statut, critère d'arrêt."},
     {"q": "Pourquoi un statut est-il obligatoire dans le rapport d'un sous-agent ?", "a": "Pour distinguer « rien trouvé » de « pas pu chercher ». Sans lui, une erreur d'outil devient un résultat vide crédible."},
     {"q": "Dix sous-agents réussissent chacun à 95 %. Quelle chance qu'ils réussissent tous ?", "a": "Environ 60 %. L'échec partiel est le cas normal et doit être prévu."},
@@ -15,125 +15,114 @@
   ],
   "questions": [
     {
-      "id": "multi-01", "obj": ["A1.4"], "type": "single", "level": 1,
-      "stem": "Un agent de support cherche souvent dans l'historique complet d'un client, soit plusieurs milliers de tokens, pour en tirer une seule information : la date du dernier retour. Après dix échanges, il devient lent et confond des commandes. Quelle évolution traite la cause ?",
+      "id": "multi-01", "obj": ["A1.4"], "type": "single", "level": 1, "stem": "Un agent de support relit souvent l'historique d'un client, plusieurs milliers de tokens de texte libre, pour y trouver une seule date de retour. Après dix échanges, il devient lent et confond des commandes. Quelle évolution traite la cause ?",
       "options": [
-        {"t": "Confier la recherche à un sous-agent qui ne rend que la date", "ok": true, "why": "La sous-tâche lit beaucoup et rend peu. L'historique brut reste dans un contexte qu'on jette, et la conversation reste propre."},
-        {"t": "Créer un agent par étape de la conversation : accueil, diagnostic, solution, clôture", "ok": false, "why": "Ces étapes ont besoin du même contexte. Chaque passation perdrait des détails sans alléger la recherche."},
-        {"t": "Lancer trois agents identiques et garder la réponse majoritaire", "ok": false, "why": "Les trois traîneraient le même historique et feraient souvent la même confusion, pour trois fois le prix."},
-        {"t": "Demander à l'agent d'ignorer les commandes qui ne concernent pas la question", "ok": false, "why": "Les tokens restent dans le contexte, donc la lenteur et le bruit aussi."}
+        {"t": "Mettre l'historique en cache pour le relire à prix réduit", "ok": false, "why": "Le prix baisse, mais les tokens restent dans le contexte, et la confusion aussi. Bon choix si seule la facture posait problème."},
+        {"t": "Confier la recherche à un sous-agent qui ne rend que la date", "ok": true, "why": "La sous-tâche lit beaucoup et rend peu. L'historique brut reste dans un contexte qu'on jette."},
+        {"t": "Confier chaque étape de la conversation à un agent différent", "ok": false, "why": "Accueil, diagnostic et solution ont besoin des mêmes informations. Bon découpage pour des parties indépendantes."},
+        {"t": "Demander à l'outil de ne renvoyer que le champ « retour »", "ok": false, "why": "L'historique est un texte libre, sans champ à extraire. Ce serait la solution la plus simple avec des données structurées."}
       ],
       "takeaway": "Lire beaucoup pour rendre peu : c'est le meilleur cas d'usage d'un sous-agent."
     },
     {
-      "id": "multi-02", "obj": ["A1.4"], "type": "single", "level": 2,
-      "stem": "Une équipe construit une fonctionnalité avec quatre agents : planificateur, développeur, testeur, relecteur. Les corrections font des allers-retours, chaque agent redécouvre le code, et le coût est six fois celui d'un agent seul pour une qualité égale. Quelle est la cause principale ?",
+      "id": "multi-02", "obj": ["A1.4"], "type": "single", "level": 2, "stem": "Une équipe construit une fonctionnalité avec quatre agents : planificateur, développeur, testeur, relecteur. Chacun rend un livrable distinct, décrit dans un brief précis. Mais chacun relit d'abord tout le dépôt et les décisions déjà prises. Le coût vaut six fois celui d'un agent seul, pour une qualité égale. Quelle est la cause principale ?",
       "options": [
-        {"t": "Les quatre agents utilisent le même modèle et partagent donc les mêmes angles morts", "ok": false, "why": "Des erreurs corrélées dégraderaient la qualité. Ici le problème est le coût et les passations."},
-        {"t": "Le découpage suit des rôles, alors que les quatre travaux demandent le même contexte", "ok": true, "why": "Chaque passation transmet un résumé, et chaque agent doit relire le code. On paie la coordination sans rien isoler."},
-        {"t": "Les agents travaillent en série, et il suffirait de les lancer en parallèle", "ok": false, "why": "On ne teste pas un code qui n'est pas écrit. Les étapes dépendent l'une de l'autre."},
-        {"t": "L'orchestrateur n'envoie pas l'historique complet de chaque agent aux trois autres", "ok": false, "why": "Tout partager ferait disparaître les pertes, mais aussi l'isolation. On aurait quatre fois le même contexte à payer."}
+        {"t": "Les quatre agents partagent le même modèle, donc les mêmes angles morts", "ok": false, "why": "Des erreurs communes feraient baisser la qualité, qui est égale ici. Bon diagnostic si tous validaient le même défaut."},
+        {"t": "Les briefs laissent les périmètres se recouvrir, donc le travail se répète", "ok": false, "why": "Chaque livrable est distinct et décrit avec précision. Bon diagnostic devant deux rapports presque identiques."},
+        {"t": "Les agents se suivent au lieu de travailler en même temps", "ok": false, "why": "On ne teste pas un code qui n'est pas écrit. Et le parallélisme réduit la durée, pas le coût."},
+        {"t": "Les quatre travaux demandent le même contexte, que le découpage sépare", "ok": true, "why": "Chaque agent doit reconstruire ce que le précédent savait déjà. On paie la coordination sans rien isoler."}
       ],
       "takeaway": "Découpe selon le contexte nécessaire. Un organigramme n'est pas une architecture."
     },
     {
-      "id": "multi-03", "obj": ["D1.1"], "type": "single", "level": 2,
-      "stem": "Un orchestrateur lance huit sous-agents, un par base documentaire. La synthèse affirme qu'une base ne contient rien sur le sujet, alors que c'est faux. La trace du sous-agent montre un délai dépassé sur son outil, puis la phrase « aucun document pertinent ». Quelle correction est la plus solide ?",
+      "id": "multi-03", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Un orchestrateur lance huit sous-agents, un par base documentaire, et reçoit huit rapports. La synthèse affirme qu'une base ne contient rien sur le sujet, ce qui est faux. Le rapport de ce sous-agent disait « aucun document pertinent », alors que son outil avait dépassé son délai. Quelle correction rend cette panne visible ?",
       "options": [
-        {"t": "Demander à l'orchestrateur de relire avec méfiance les rapports qui paraissent trop courts", "ok": false, "why": "Il ne voit que la phrase, qui est crédible. Rien ne lui permet de savoir que l'outil a échoué."},
-        {"t": "Lancer deux sous-agents par base et comparer leurs rapports", "ok": false, "why": "Le coût double, et les deux peuvent tomber sur le même délai dépassé. Le défaut est dans le format du rapport."},
-        {"t": "Imposer un statut dans le rapport et faire contrôler par le code les échecs d'outil", "ok": true, "why": "« Vide » et « échec » deviennent deux valeurs distinctes. Le code relance ou signale le trou, sans dépendre d'une interprétation."},
-        {"t": "Passer l'orchestrateur sur un modèle plus grand pour qu'il repère les incohérences entre bases", "ok": false, "why": "Le rapport était déjà faux en arrivant. Un meilleur lecteur d'une information fausse conclut toujours faux."}
+        {"t": "Comparer, dans le code, les rapports reçus aux huit attendus", "ok": false, "why": "Les huit rapports sont arrivés, donc le compte est bon. Ce contrôle attrape un sous-agent qui n'a rien rendu."},
+        {"t": "Imposer dans le rapport un statut : complet, partiel ou échec", "ok": true, "why": "« Rien trouvé » et « pas pu chercher » deviennent deux valeurs distinctes. Le code peut relancer ou signaler le trou."},
+        {"t": "Allonger le délai de l'outil sur cette base documentaire", "ok": false, "why": "La panne devient plus rare, mais la prochaine restera cachée. Bon réglage si la base est lente et que l'échec se voit."},
+        {"t": "Faire citer la source de chaque affirmation de la synthèse", "ok": false, "why": "Une absence de document n'a pas de source à citer. Bon remède quand la synthèse déforme un rapport juste."}
       ],
       "takeaway": "Une erreur d'outil doit rester une erreur jusqu'à la synthèse. Le schéma du rapport s'en charge."
     },
     {
-      "id": "multi-04", "obj": ["D1.1"], "type": "single", "level": 2,
-      "stem": "Trois sous-agents enquêtent sur la même hausse de latence. Deux d'entre eux ont analysé les mêmes logs de la base de données, et personne n'a regardé le réseau. Leur brief commun était : « Trouve pourquoi la latence a augmenté. » Que changer en premier ?",
+      "id": "multi-04", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Trois sous-agents enquêtent sur une hausse de latence avec le même brief : « Trouve pourquoi la latence a augmenté. Rends la cause, la preuve et ta certitude. » Deux d'entre eux ont analysé les mêmes logs de base de données. Personne n'a regardé le réseau. Que changer en premier ?",
       "options": [
-        {"t": "Permettre aux trois sous-agents d'échanger des messages pendant l'enquête", "ok": false, "why": "Les messages directs servent quand les agents doivent confronter leurs hypothèses. Ici ils passeraient du temps à se répartir un travail que l'orchestrateur aurait dû répartir."},
-        {"t": "Augmenter le nombre de sous-agents pour couvrir davantage de pistes", "ok": false, "why": "Avec le même brief, les nouveaux venus suivraient aussi la piste la plus évidente."},
-        {"t": "Baisser l'effort de raisonnement pour que chaque enquête soit plus courte", "ok": false, "why": "On obtient le même doublon en moins cher, et le réseau n'est toujours pas examiné."},
-        {"t": "Donner à chacun un périmètre distinct et lui dire ce que les autres couvrent", "ok": true, "why": "Travail en double et trou de couverture ont la même cause : un brief sans frontière."}
+        {"t": "Le format : imposer à tous un rapport structuré et comparable", "ok": false, "why": "Le brief demande déjà cause, preuve et certitude. Bon remède quand les rapports sont impossibles à fusionner."},
+        {"t": "Le nombre : lancer trois sous-agents de plus sur la même question", "ok": false, "why": "Avec le même brief, ils suivraient aussi la piste la plus évidente. Bon choix si des pistes déjà réparties restaient sans agent."},
+        {"t": "Le périmètre : donner une piste à chacun et nommer celles des autres", "ok": true, "why": "Le doublon et le trou ont la même cause : rien ne dit qui regarde quoi."},
+        {"t": "La communication : laisser les sous-agents s'écrire pendant l'enquête", "ok": false, "why": "Ils passeraient du temps à se répartir le travail. Bon choix quand des hypothèses doivent se contredire."}
       ],
       "takeaway": "Doublon et trou sont les deux faces d'un même défaut : un périmètre absent du brief."
     },
     {
-      "id": "multi-05", "obj": ["D1.1"], "type": "single", "level": 3,
-      "stem": "Un système traite 200 dossiers avec un sous-agent par dossier, lancé par l'orchestrateur Claude au fil de sa conversation. Le livrable contient 193 dossiers et rien ne signale les sept manquants. Tous les sous-agents lancés ont réussi. Quelle est la meilleure correction ?",
+      "id": "multi-05", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Un orchestrateur Claude traite 200 dossiers, listés dans un fichier. Il lance un sous-agent par dossier, au fil de sa conversation. Le livrable contient 193 dossiers, et rien ne signale les sept autres. Les traces montrent 193 lancements, tous réussis. Quelle est la meilleure correction ?",
       "options": [
-        {"t": "Faire parcourir la liste des dossiers par ton code, qui lance les sous-agents et compare attendus et reçus", "ok": true, "why": "La liste est connue d'avance, donc sa gestion revient au code. Il n'oublie aucun dossier et sait dire ce qui manque."},
-        {"t": "Rappeler dans le system prompt qu'il faut traiter les 200 dossiers sans exception, puis vérifier", "ok": false, "why": "La consigne aide sans garantir. Compter jusqu'à 200 dans une longue conversation reste fragile."},
-        {"t": "Ajouter un sous-agent chargé de relire le livrable et de chercher les oublis", "ok": false, "why": "Un modèle ferait, plus cher et moins sûrement, la soustraction de deux ensembles que le code fait exactement."},
-        {"t": "Réduire à 50 le nombre de dossiers par exécution pour soulager l'orchestrateur", "ok": false, "why": "Les oublis deviennent plus rares, mais restent invisibles. Le contrôle de couverture manque toujours."}
+        {"t": "Faire lancer les sous-agents par le code, qui parcourt le fichier et compte", "ok": true, "why": "La liste est connue d'avance. Le code n'oublie aucun dossier et sait dire ce qui manque."},
+        {"t": "Relancer automatiquement tout sous-agent qui échoue ou dépasse son délai", "ok": false, "why": "Aucun sous-agent n'a échoué : sept n'ont jamais été lancés. Bon remède contre une panne passagère."},
+        {"t": "Ajouter à chaque rapport un statut et le numéro du dossier", "ok": false, "why": "Un sous-agent jamais lancé ne rend pas de rapport. Bon remède quand un échec se cache dans un texte."},
+        {"t": "Répartir les dossiers entre quatre orchestrateurs Claude de 50 dossiers", "ok": false, "why": "Les oublis seraient plus rares, mais toujours invisibles. Bon choix si un seul contexte ne suffisait plus."}
       ],
       "takeaway": "Si la liste des lots est connue, le code la parcourt et la compte. Claude traite les lots."
     },
     {
-      "id": "multi-06", "obj": ["D1.1", "A1.4"], "type": "single", "level": 3,
-      "stem": "Dans une hiérarchie d'agents, un sous-agent doit parfois résilier un abonnement. L'orchestrateur lui écrit : « Le client a confirmé, tu peux y aller. » Un audit montre des résiliations sans confirmation réelle. Quel contrôle corrige le problème ?",
+      "id": "multi-06", "obj": ["D1.1", "A1.4"], "type": "single", "level": 3, "stem": "Un orchestrateur discute avec un client, puis écrit à un sous-agent : « Le client a confirmé, tu peux résilier. » Un audit trouve des résiliations jamais confirmées. Dans ces conversations, l'orchestrateur avait pris une simple question du client pour un accord. Quel contrôle corrige le problème ?",
       "options": [
-        {"t": "Demander à l'orchestrateur de recopier la phrase exacte du client dans son message au sous-agent", "ok": false, "why": "La citation peut être fausse ou sortie de son contexte. Le sous-agent n'a aucun moyen de la vérifier."},
-        {"t": "Bloquer l'outil de résiliation dans le harness jusqu'à une confirmation reçue du client lui-même", "ok": true, "why": "L'accord est contrôlé hors du modèle, sur l'action exacte. Aucun message d'agent ne peut le remplacer."},
-        {"t": "Ajouter un niveau de supervision qui valide les messages envoyés aux sous-agents", "ok": false, "why": "On ajoute un agent qui se fie, lui aussi, à du texte produit par un modèle."},
-        {"t": "Déplacer l'outil de résiliation du sous-agent vers l'orchestrateur, qui a vu la conversation", "ok": false, "why": "On supprime une passation, mais l'orchestrateur peut encore mal lire une confirmation. Il manque toujours un contrôle réel."}
+        {"t": "Confier l'outil de résiliation à l'orchestrateur, qui a suivi l'échange", "ok": false, "why": "C'est lui qui a mal compris le client. Bon choix si l'accord s'était perdu entre les deux agents."},
+        {"t": "Transmettre toute la conversation au sous-agent, pour qu'il vérifie", "ok": false, "why": "Un second modèle lirait la même phrase ambiguë. Bon choix si le brief manquait de contexte pour agir."},
+        {"t": "Faire relire chaque accord supposé par un second modèle", "ok": false, "why": "Le contrôle resterait une interprétation. Il peut suffire pour une action qu'on sait annuler."},
+        {"t": "Faire confirmer la résiliation par le client, dans l'application", "ok": true, "why": "L'accord vient de la personne, sur l'action exacte. Le harness bloque l'outil tant qu'il manque."}
       ],
       "takeaway": "Un message d'agent n'est jamais un consentement. L'accord se vérifie dans le harness."
     },
     {
-      "id": "multi-07", "obj": ["A1.4"], "type": "multi", "level": 2,
-      "stem": "Tu évalues cinq projets. Lesquels gagnent vraiment à utiliser plusieurs agents ? Choisis deux réponses.",
+      "id": "multi-07", "obj": ["A1.4"], "type": "multi", "level": 2, "stem": "Cinq équipes te demandent un système à plusieurs agents pour une tâche longue, qu'un agent seul finit en plusieurs heures. Quels projets y gagnent vraiment ? Choisis deux réponses.",
       "options": [
-        {"t": "Lire 60 rapports annuels et extraire les mêmes huit indicateurs de chacun", "ok": true, "why": "Des lots indépendants, beaucoup de lecture, peu de résultat : contexte protégé et parallélisme réel."},
-        {"t": "Rechercher dans six sources distinctes les prises de position publiques d'un concurrent", "ok": true, "why": "Chaque source se fouille seule. Les rapports sont courts et se fusionnent facilement."},
-        {"t": "Corriger un bug dont la cause est connue et tient dans un fichier", "ok": false, "why": "Quelques appels d'outils suffisent. Le brief et la passation coûteraient plus que la correction."},
-        {"t": "Rédiger un contrat dont chaque clause dépend des définitions des autres", "ok": false, "why": "Toutes les clauses partagent le même contexte. Les séparer produit des contradictions."},
-        {"t": "Répondre en direct à un client en moins de deux secondes", "ok": false, "why": "Un aller-retour de délégation dépasse ce délai à lui seul."}
+        {"t": "Modifier douze fichiers qui partagent le même schéma de données", "ok": false, "why": "Chaque changement touche les autres fichiers. Bon candidat si une interface stable séparait les parties."},
+        {"t": "Extraire les huit mêmes indicateurs de 60 rapports annuels", "ok": true, "why": "Des lots indépendants, beaucoup de lecture et peu de résultat : le contexte est protégé et le parallélisme est réel."},
+        {"t": "Rédiger un contrat de 40 pages, aux clauses liées entre elles", "ok": false, "why": "Toutes les clauses demandent le même contexte. Les séparer produit des contradictions."},
+        {"t": "Chercher les déclarations d'un concurrent dans six sources distinctes", "ok": true, "why": "Chaque source se fouille seule, et les rapports courts se fusionnent facilement."},
+        {"t": "Planifier, coder puis tester une fonctionnalité de bout en bout", "ok": false, "why": "Ce sont les phases d'un même travail. Chaque passation perdrait une partie de ce que la précédente savait."}
       ],
       "takeaway": "Cherche des lots indépendants qui lisent beaucoup et rendent peu."
     },
     {
-      "id": "multi-08", "obj": ["D1.1"], "type": "single", "level": 2,
-      "stem": "Après l'ajout de sous-agents avec l'Agent SDK, la facture triple. Le tableau de bord, alimenté par le champ `usage` du message de résultat, montre une consommation stable. Que faut-il corriger d'abord ?",
+      "id": "multi-08", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Après l'ajout de sous-agents avec l'Agent SDK, la facture triple. Le tableau de bord est branché sur le champ `usage` du message de résultat, et ce chiffre n'a pas bougé. Le trafic est stable. Que faire d'abord ?",
       "options": [
-        {"t": "Baisser `maxTurns` sur l'agent principal jusqu'à retrouver l'ancienne facture", "ok": false, "why": "On coupe à l'aveugle, sans savoir quel agent consomme. Des tâches utiles s'arrêteront en route."},
-        {"t": "Passer tous les sous-agents sur le modèle le moins cher de la gamme", "ok": false, "why": "C'est peut-être une bonne idée plus tard. Sans mesure par agent, on ne peut ni la justifier ni vérifier la qualité."},
-        {"t": "Alimenter le tableau de bord avec `modelUsage` et `total_cost_usd`", "ok": true, "why": "Ces deux champs comptent les sous-agents, alors que `usage` ne couvre que la boucle principale. On répare d'abord la mesure, puis on optimise."},
-        {"t": "Vérifier le taux de cache de la boucle principale, première cause de hausse des coûts d'entrée", "ok": false, "why": "Une régression de cache dans la boucle principale serait visible dans `usage`, or ce champ est stable."}
+        {"t": "Baisser `maxTurns` sur l'agent principal, qui boucle trop", "ok": false, "why": "Une boucle principale plus longue se verrait dans `usage`. Bon réglage si ce champ montait avec le nombre de tours."},
+        {"t": "Vérifier le taux de cache de l'agent principal, qui a pu tomber", "ok": false, "why": "Une perte de cache dans la boucle principale se verrait dans `usage`. Bonne piste si ce champ montrait plus d'écritures."},
+        {"t": "Lire `modelUsage`, qui compte aussi les tokens des sous-agents", "ok": true, "why": "`usage` ne couvre que la boucle principale. Avec la bonne mesure, on saura quel agent coûte cher."},
+        {"t": "Passer les sous-agents sur un modèle moins cher, puis comparer", "ok": false, "why": "C'est peut-être le bon levier, mais rien ne dit encore quel agent consomme. À décider une fois la mesure réparée."}
       ],
       "takeaway": "Avec des sous-agents, vérifie ce que compte ta métrique avant de chercher à la réduire."
     },
     {
-      "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3,
-      "stem": "Dix sous-agents analysent chacun un marché, en mode synchrone. La durée médiane d'un sous-agent est de 45 secondes, mais la demande complète prend souvent 5 minutes, parce qu'un sous-agent traîne. L'utilisateur accepte un rapport incomplet s'il est signalé. Quelle solution convient ?",
+      "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Dix sous-agents analysent chacun un marché, et l'orchestrateur les attend tous. Neuf finissent en 45 secondes. Le dixième, jamais le même, prend parfois 5 minutes. L'utilisateur attend 90 secondes au plus et accepte un rapport incomplet, si les trous sont signalés. Le budget ne peut pas augmenter. Quelle solution convient ?",
       "options": [
-        {"t": "Passer à vingt sous-agents, avec deux fois moins de travail pour chacun", "ok": false, "why": "Avec plus de sous-agents, la chance qu'au moins un traîne augmente. Le plus lent fixe toujours la durée."},
-        {"t": "Donner un modèle plus rapide à l'orchestrateur pour accélérer la synthèse", "ok": false, "why": "La synthèse n'est pas le goulot. L'attente vient du sous-agent le plus lent."},
-        {"t": "Lancer chaque marché en double et garder la première réponse", "ok": false, "why": "Le doublement réduit vraiment la durée des cas les plus lents. Il se justifierait si le rapport devait être complet. Ici le coût double pour rien."},
-        {"t": "Fixer un délai par sous-agent et nommer les marchés manquants", "ok": true, "why": "La durée devient bornée. Le trou est annoncé au lieu d'être caché, ce que l'utilisateur accepte."}
+        {"t": "Fixer un délai par sous-agent et nommer les marchés manquants", "ok": true, "why": "La durée devient bornée, et le trou est annoncé, ce que l'utilisateur accepte."},
+        {"t": "Lancer chaque marché en double et garder la première réponse", "ok": false, "why": "Le rapport serait complet et plus rapide, mais le coût doublerait. Bon choix si aucun trou n'était permis."},
+        {"t": "Couper chaque marché en deux, pour des sous-agents plus courts", "ok": false, "why": "Avec vingt sous-agents, il y a plus de chances que l'un d'eux traîne. Bon choix si tous étaient lents."},
+        {"t": "Passer l'orchestrateur sur un modèle rapide, pour la synthèse", "ok": false, "why": "L'attente vient du dixième sous-agent. Bon choix si la synthèse occupait l'essentiel du temps."}
       ],
       "takeaway": "En fan-out synchrone, le plus lent commande. Décide d'avance du délai et du sort des retardataires."
     },
     {
-      "id": "multi-10", "obj": ["A1.4", "D1.1"], "type": "multi", "level": 3,
-      "stem": "Un système multi-agent donne parfois de mauvaises réponses, et l'équipe ne sait pas quel agent est en cause. Quelles données permettent de localiser l'origine sans relancer la demande ? Choisis trois réponses.",
+      "id": "multi-10", "obj": ["A1.4", "D1.1"], "type": "multi", "level": 3, "stem": "Hier, un système multi-agent a donné une réponse fausse à un client. La bonne information existait dans une des sources. L'équipe veut trouver quel maillon l'a perdue, sans relancer la demande. Quelles données consulter ? Choisis trois réponses.",
       "options": [
-        {"t": "Le brief exact envoyé à chaque sous-agent, relié à l'identifiant de la demande", "ok": true, "why": "Il dit si l'information manquait dès le départ, donc si la faute revient à l'orchestrateur."},
-        {"t": "La raison d'arrêt et les erreurs d'outils de chaque sous-agent", "ok": true, "why": "Elles révèlent un résultat tronqué, un refus ou un échec transformé en réponse vide."},
-        {"t": "Le rapport rendu par chaque sous-agent, à côté de la synthèse finale", "ok": true, "why": "La comparaison montre si l'information s'est perdue dans le rapport ou dans la synthèse."},
-        {"t": "La latence moyenne de l'ensemble des demandes de la semaine", "ok": false, "why": "Une moyenne globale ne dit rien d'une demande précise ni d'un agent précis."},
-        {"t": "Une explication demandée après coup à l'orchestrateur sur son erreur", "ok": false, "why": "Il produit un récit plausible, sans accès au travail réel des sous-agents. Ce n'est pas une preuve."}
+        {"t": "Le brief envoyé à chaque sous-agent", "ok": true, "why": "Il dit si l'information était demandée. Sinon, la faute revient à l'orchestrateur."},
+        {"t": "La durée et le nombre de tokens de chaque sous-agent", "ok": false, "why": "Un rapport faux peut avoir une durée et un coût normaux. Bonnes données pour une lenteur ou une facture."},
+        {"t": "Les appels d'outils et la raison d'arrêt de chaque sous-agent", "ok": true, "why": "Ils révèlent une source jamais lue, une erreur d'outil ou un résultat tronqué."},
+        {"t": "Le rapport de chaque sous-agent, à côté de la synthèse", "ok": true, "why": "La comparaison montre si l'information manque déjà dans le rapport, ou si la synthèse l'a oubliée."},
+        {"t": "Le score d'eval de chaque sous-agent sur le dernier mois", "ok": false, "why": "Une moyenne ne dit rien de cette demande. Bonne donnée pour repérer un agent qui faiblit."}
       ],
-      "takeaway": "Brief, arrêt, rapport, synthèse : avec ces quatre traces, on trouve l'endroit où l'information disparaît."
+      "takeaway": "Brief, trace, rapport, synthèse : avec ces quatre étapes, on trouve l'endroit où l'information disparaît."
     },
     {
-      "id": "multi-11", "obj": ["A1.4"], "type": "single", "level": 2,
-      "stem": "Pour assurer la qualité d'un rapport financier, une équipe propose un agent vérificateur. Le risque principal est une erreur dans les totaux et les pourcentages, calculés à partir de tableaux connus. Que recommandes-tu ?",
+      "id": "multi-11", "obj": ["A1.4"], "type": "single", "level": 2, "stem": "Un agent rédige 300 rapports financiers par jour. Les erreurs trouvées portent toutes sur des totaux et des pourcentages, que Claude calcule à partir de tableaux CSV. L'équipe propose d'ajouter un agent vérificateur. Que recommandes-tu à la place ?",
       "options": [
-        {"t": "Un agent vérificateur avec un contexte neuf et une liste précise de contrôles à faire", "ok": false, "why": "Ce vérificateur conviendrait pour un jugement, comme la clarté d'une analyse. Refaire une addition ne demande pas de modèle."},
-        {"t": "Un recalcul en code à partir des tableaux, qui bloque le rapport en cas d'écart", "ok": true, "why": "Le contrôle est exact, gratuit ou presque, et il ne peut pas déclarer victoire trop tôt."},
-        {"t": "Trois agents vérificateurs et une décision à la majorité", "ok": false, "why": "Trois fois le coût pour un résultat encore probable, là où le code donne une certitude."},
-        {"t": "Une seconde passe du rédacteur, avec la consigne de vérifier chaque chiffre", "ok": false, "why": "Il relit dans le même contexte ce qu'il vient d'écrire. Il manquera facilement sa propre erreur."}
+        {"t": "Une relecture humaine de tous les passages chiffrés", "ok": false, "why": "À 300 rapports par jour, personne ne lira vraiment. Bon choix pour quelques rapports à fort enjeu."},
+        {"t": "Une citation de la cellule source à côté de chaque chiffre", "ok": false, "why": "Un total se calcule à partir de plusieurs cellules, et la citation ne refait pas l'addition. Bon choix pour des chiffres recopiés."},
+        {"t": "Une seconde passe du même agent, avec une liste de contrôles", "ok": false, "why": "Il relirait ses propres calculs dans le même contexte. Une liste de contrôles aide pour un critère de forme ou de clarté."},
+        {"t": "Un recalcul en code, qui bloque le rapport en cas d'écart", "ok": true, "why": "Les données sont structurées et le calcul est exact. Le code tranche à coup sûr, presque gratuitement."}
       ],
       "takeaway": "Avant d'ajouter un agent qui vérifie, demande si une fonction peut le faire."
     }

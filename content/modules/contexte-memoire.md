@@ -33,27 +33,28 @@ Un agent de support démarre avec 10 000 tokens. Au tour 40, il en porte 127 000
 
 ```stack
 title: Ce sont les résultats d'outils qui remplissent la fenêtre
-caption: Chiffres d'illustration, même échelle partout. « Fixe » regroupe les définitions d'outils et le system prompt. Le liseré du tour 2, ce sont les premiers échanges.
+caption: Chiffres d'illustration, en milliers de tokens. La barre entière vaut 200, la fenêtre des modèles les plus anciens. Avec un million, la même session en occuperait 13 %. « Fixe » : définitions d'outils et system prompt. Le 5 du tour 2 : les premiers échanges.
 row "Tour 2 : 13 000 tokens"
-seg "Fixe" 8 claude "8 000"
-seg "" 5 code
-seg "pas encore utilisé" 114 plain
+seg "8" 8 claude "fixe"
+seg "5" 5 code
+seg "187" 187 plain "libre"
 row "Tour 20 : 67 000 tokens"
-seg "Fixe" 8 claude "8 000"
-seg "Résultats d'outils" 43 danger "43 000"
-seg "Thinking et textes" 16 code "16 000"
-seg "pas encore utilisé" 60 plain
+seg "8" 8 claude "fixe"
+seg "43" 43 danger "résultats d'outils"
+seg "16" 16 code "thinking et textes"
+seg "133" 133 plain "libre"
 row "Tour 40 : 127 000 tokens"
-seg "Fixe" 8 claude "8 000"
-seg "Résultats d'outils" 88 danger "88 000"
-seg "Thinking et textes" 31 code "31 000"
+seg "8" 8 claude "fixe"
+seg "88" 88 danger "résultats d'outils"
+seg "31" 31 code "thinking et textes"
+seg "73" 73 plain "libre"
 ```
 
 Trois précisions souvent mal connues :
 
 - **Le thinking compte.** Sur les modèles récents (Opus depuis 4.5, Sonnet depuis 4.6, Haiku 5.5, les Fable), les blocs de thinking des tours passés restent dans le contexte. Tu les as payés en sortie, tu les repaies ensuite en entrée.
 - **Le cache ne libère rien.** Un préfixe lu depuis le cache occupe la même place. [Le prompt caching](#/m/prompt-caching) change le prix, pas la taille.
-- **Dépasser la fenêtre a deux visages.** Si l'entrée seule est trop grande, l'API répond une erreur 400. Si l'entrée tient mais que la génération atteint la limite, la réponse s'arrête avec `stop_reason: "model_context_window_exceeded"`. Aucun des deux ne se résout par une nouvelle tentative identique.
+- **Le dépassement se manifeste de deux façons.** Si l'entrée seule est trop grande, l'API répond une erreur 400. Si l'entrée tient mais que la génération atteint la limite, la réponse s'arrête avec `stop_reason: "model_context_window_exceeded"`. Aucun des deux ne se résout par une nouvelle tentative identique.
 
 La plupart des modèles actuels ont une fenêtre d'un million de tokens. Les plus anciens, comme Haiku 4.5, en ont 200 000.
 
@@ -192,9 +193,30 @@ Cinq erreurs reviennent en production :
 2. **Écrire des `instructions` trop courtes.** Elles **remplacent** le prompt de résumé par défaut. Liste ce qui doit survivre : objectif, décisions prises, fichiers modifiés, contraintes, prochaines étapes.
 3. **Oublier les consignes données en route.** Un message `role: "system"` envoyé au tour 12 et avalé par le résumé on demand cesse de s'appliquer. Renvoie-le juste après le prochain message `user`.
 4. **Compter sur une image ou un document résumé.** Le résumé est du texte. Les images et les fichiers des tours remplacés ont disparu : renvoie ceux qui servent encore.
-5. **Fixer un `max_tokens` trop bas.** Il plafonne aussi le résumé. Avec la forme à seuil, un résumé coupé ou absent n'affiche aucune erreur. Sur Opus 5.6, prévois au moins 16 000 tokens.
+5. **Fixer un `max_tokens` trop bas.** Il plafonne aussi le résumé. Avec la forme à seuil, un résumé coupé ou absent n'affiche aucune erreur. Sur Opus 5.6, prévois au moins 16 000 tokens, et au moins 64 000 à l'effort `xhigh` ou `max`.
 
 Le résumé est lui-même une génération facturée. Ses tokens apparaissent dans `usage.iterations`, pas dans les compteurs du haut de `usage`. Un suivi de coût qui l'ignore est faux.
+
+### Le prompt de résumé se teste
+
+Un mauvais résumé ne déclenche aucune erreur. L'agent continue, avec une contrainte en moins. Teste donc tes `instructions` comme n'importe quel prompt, sur de **vraies conversations longues**. Dans chacune, relève à la main ce qui doit survivre. Fais résumer, puis compte ce qui manque.
+
+Règle ensuite dans cet ordre :
+
+1. **Ne rien perdre.** Complète les instructions jusqu'à ce que chaque contrainte survive, même si le résumé est trop long.
+2. **Raccourcir.** Retire alors le superflu, et recompte les contraintes après chaque coupe.
+
+L'ordre vient du prix des erreurs. Un résumé trop long coûte des tokens. Une contrainte perdue ne revient pas.
+
+Prends une agence de voyages dont l'agent prépare des circuits. Au tour 4, une cliente signale une allergie aux crustacés. Au tour 70, après une compaction, l'agent lui réserve un plateau de fruits de mer. L'équipe reprend 30 conversations réelles et y relève 120 contraintes (chiffres d'exemple).
+
+| Version des `instructions` | Contraintes gardées | Longueur moyenne |
+|---|---|---|
+| « Résume la conversation » | 97 sur 120 | 800 tokens |
+| Plus : « recopie mot pour mot santé, budget, dates et refus du client » | 120 sur 120 | 2 600 tokens |
+| Plus : « laisse de côté les horaires déjà remplacés et les politesses » | 120 sur 120 | 1 400 tokens |
+
+La première version est la plus courte, et c'est la plus dangereuse. La troisième part en production, après un contrôle sur des conversations qui n'ont pas servi au réglage.
 
 ::: deep Un cas où le seuil par défaut coûte cher
 Le prix de Haiku 5.5 change quand le prompt dépasse 100 000 tokens, cache compris : au-delà, chaque token de la requête coûte plusieurs fois plus. Avec un seuil laissé à 150 000, un agent peut passer de longs moments dans la zone chère. Place alors le seuil sous cette limite, en retirant la plus grosse croissance d'un tour. La règle générale reste valable ailleurs : le seuil de compaction se choisit d'après le prix, la qualité mesurée et la fenêtre, jamais d'après la fenêtre seule. Ce tarif peut évoluer, vérifie la page des prix.
@@ -267,15 +289,15 @@ seg "Tours 1 à 40" 39 ok "lus depuis le cache, thinking valide"
 seg "ajout" 3 code
 ```
 
-Si ton harness retouche un ancien message, la requête est rejetée par une erreur 400 sur les modèles 5.6 et sur Fable 5.2. Une option permet de laisser l'API retirer les blocs concernés, au prix du raisonnement perdu.
+Si ton harness retouche un ancien message, la requête est rejetée par une erreur 400 sur les modèles 5.6 et sur Fable 5.2. Elle peut l'être aussi sur les modèles 5.5 et sur Fable 5.1. Une option permet de laisser l'API retirer les blocs concernés, au prix du raisonnement perdu.
 
 | Ce que fait le harness | Effet sur le cache | Effet sur le thinking conservé |
 |---|---|---|
 | Ajouter des messages à la fin | intact | intact |
 | Context editing ou compaction **côté serveur** | reconstruit à partir du point modifié | intact pour ce qui reste |
 | Tronquer d'anciens `tool_result` **côté client** | perdu à partir de ce point | invalide ensuite |
-| Fenêtre glissante (garder les N derniers messages) | perdu | invalide |
-| Mettre la date du jour dans le `system` | perdu | invalide |
+| Fenêtre glissante (garder les N derniers messages) | perdu pour les messages | invalide |
+| Changer la date écrite dans le `system` | perdu à partir du `system` | invalide |
 | Rappel injecté puis retiré au tour suivant | perdu à partir de ce point | invalide ensuite |
 
 ::: key
@@ -368,6 +390,7 @@ Un `effort` élevé produit plus de thinking et plus d'appels d'outils, donc une
 | Compaction à seuil | Un paramètre, la requête qui franchit le seuil attend |
 | À renvoyer | `response.content` complet, bloc `compaction` compris |
 | `instructions` de compaction | Remplacent le prompt de résumé par défaut |
+| Tester le prompt de résumé | Sur de vraies conversations longues : d'abord ne perdre aucune contrainte, ensuite raccourcir |
 | Memory tool | Entre sessions, exécutée par ton code, dossier `/memories` |
 | Mémoire qui grossit et se contredit | Index court au départ, faits datés, remplacés à l'écriture |
 | Sous-agent | Fenêtre séparée, renvoie une conclusion |

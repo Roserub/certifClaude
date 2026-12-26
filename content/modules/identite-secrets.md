@@ -109,20 +109,21 @@ Un *confused deputy* est un composant qui a plus de droits que celui qui lui par
 
 ```flow
 title: Même demande, même agent : seule change l'identité qui décide
-caption: Un prestataire demande les factures de la direction.
+caption: Un prestataire demande les factures de la direction. À gauche, le serveur utilise son propre compte. À droite, il agit au nom du prestataire.
 dir: TB
-node p1 "Prestataire" human
-node p2 "Prestataire" human
-node m1 "Serveur MCP\ncompte erp-reader" danger
-node m2 "Serveur MCP\ntoken échangé" code
-node e1 "ERP\nvérifie les droits d'erp-reader" data
-node e2 "ERP\nvérifie les droits du prestataire" data
+node p "Prestataire" human
+node a "Agent" code
+node m1 "Serveur MCP\navec son compte" danger
+node m2 "Serveur MCP\nau nom du prestataire" code
+node e1 "ERP\nvérifie erp-reader" data
+node e2 "ERP\nvérifie le prestataire" data
 node r1 "Factures livrées\nconfused deputy" danger
 node r2 "Refus\net journal exact" ok
-p1 -> m1
-p2 -> m2
-m1 -> e1 "erp-reader"
-m2 -> e2 "sub prestataire, act MCP"
+p -> a
+a -> m1
+a -> m2
+m1 -> e1 "compte erp-reader"
+m2 -> e2 "token échangé"
 e1 -> r1
 e2 -> r2
 ```
@@ -152,11 +153,11 @@ La correction garde deux tokens. Le premier va du client au serveur MCP. Le seco
 
 Pour un serveur MCP en HTTP, l'autorisation s'appuie sur OAuth 2.1. Le serveur MCP est la ressource protégée. Voici le déroulé utile à l'examen :
 
-1. Le client appelle sans token et reçoit un **401**, avec l'adresse des métadonnées de la ressource.
+1. Le client appelle sans token et reçoit un **401**. L'en-tête de la réponse donne en général l'adresse des métadonnées de la ressource. Sinon, le client les cherche à une adresse standard.
 2. Il y lit quel serveur d'autorisation utiliser, puis lance le flux avec **PKCE**, qui empêche un voleur de code d'obtenir le token.
 3. Il envoie le paramètre `resource`, qui nomme le serveur MCP visé. Le token est lié à cette audience.
 4. Le serveur valide le token à **chaque** requête.
-5. Un scope manque plus tard : **403** avec `insufficient_scope` et le scope demandé. Le client redemande un accord pour ce droit seulement. C'est le *step-up*.
+5. Un scope manque plus tard : **403** avec `insufficient_scope` et le scope demandé. Le client redemande un accord pour les scopes déjà obtenus **plus** celui qui manque, sinon il perdrait les premiers. C'est le *step-up*.
 
 Demande donc peu de scopes au départ. Un token `files:*` volé ouvre tout, et le journal ne dit plus quelle opération était voulue.
 
@@ -169,7 +170,7 @@ Demande donc peu de scopes au départ. Un token `files:*` volé ouvre tout, et l
 
 ## Appeler l'API Claude sans clé statique
 
-Une clé `sk-ant-…` posée dans un Secret Kubernetes a les défauts que tu connais : elle dure, elle se copie, et personne ne sait qui l'utilise. **Workload Identity Federation** (WIF) la remplace. Ton pod possède déjà une identité signée par le cluster. Il l'échange contre un token Anthropic qui expire en minutes.
+Une clé `sk-ant-…` posée dans un Secret Kubernetes a les défauts que tu connais : elle dure, elle se copie, et personne ne sait qui l'utilise. **Workload Identity Federation** (WIF) la remplace. Ton pod possède déjà une identité signée par le cluster. Il l'échange contre un token Anthropic de courte durée : une heure par défaut, réglable d'une minute à 24 heures.
 
 ```seq
 title: Le pod échange son identité contre un token court, sans clé à stocker
@@ -184,13 +185,13 @@ p -> a "messages.create"
 note p "Le SDK renouvelle seul"
 ```
 
-Trois objets se configurent chez Anthropic : un **issuer** (qui signe), un **service account** (au nom de qui on agit) et une **règle** (quels JWT correspondent à quel compte, dans quel workspace, pour combien de temps). Si tu pratiques HashiCorp Vault, tu connais déjà la mécanique, c'est celle de sa méthode d'authentification JWT :
+Trois objets se configurent chez Anthropic : un **issuer** (qui signe), un **compte de service** (*service account*, au nom de qui on agit) et une **règle** (quels JWT correspondent à quel compte, dans quel workspace, pour combien de temps). Si tu pratiques HashiCorp Vault, tu connais déjà la mécanique, c'est celle de sa méthode d'authentification JWT :
 
 | Vault, méthode d'auth JWT | WIF Anthropic |
 |---|---|
-| Configuration de l'issuer et de son JWKS | *Federation issuer* |
-| Rôle : `bound_audiences`, `bound_subject` | `audience`, `subject_prefix`, `claims` de la règle |
-| Policies attachées au rôle | Service account, scope et workspace |
+| Configuration de l'issuer et de ses clés publiques (JWKS) | *Federation issuer* |
+| Rôle : `bound_audiences`, `bound_subject`, `bound_claims` | `audience`, `subject_prefix`, `claims` de la règle |
+| Policies attachées au rôle | Compte de service, scope et workspace |
 | `token_ttl` | `token_lifetime_seconds` |
 
 ```yaml
@@ -225,17 +226,17 @@ Quatre erreurs reviennent souvent :
 - **Une règle trop large.** `system:serviceaccount:*` laisse n'importe quel pod du cluster obtenir un token. Fixe le namespace et le compte.
 - **Pas d'audience.** La règle ne distingue plus le token dédié du token par défaut, que tous les pods possèdent.
 - **L'ancienne clé oubliée.** `ANTHROPIC_API_KEY` et `ANTHROPIC_AUTH_TOKEN` passent **avant** la fédération dans l'ordre de résolution du SDK. Si l'une des deux traîne, tu crois être passé à WIF et tu utilises toujours l'ancien secret.
-- **Un cluster privé.** Tu fournis ses clés publiques en ligne, et tu dois les mettre à jour quand le cluster change de clé de signature.
+- **Un cluster privé.** Anthropic ne peut pas aller y lire les clés publiques. Tu les colles dans la configuration de l'issuer, et tu les mets à jour quand le cluster change de clé de signature.
 
 ::: key
-WIF supprime le secret à stocker. Il ne corrige pas une règle trop large : la sécurité devient celle de ton fournisseur d'identité et de tes conditions de correspondance.
+WIF supprime le secret à stocker. Il ne corrige pas une règle trop large : la sécurité dépend alors de ton fournisseur d'identité et des conditions de ta règle (sujet, audience, claims).
 :::
 
 ### Quand il faut une clé
 
 Certains outils n'acceptent qu'une clé. Choisis alors une **clé de compte de service**, pas une clé personnelle qui meurt au départ de la personne. Limite-la à **un workspace**, donne-lui une expiration, range-la dans ton gestionnaire de secrets. Une clé par workload et par environnement : si une seule fuit, tu en coupes une seule.
 
-Les **workspaces** servent de cloison. Sépare la production du reste, et les charges de niveaux de confiance différents. Une clé ou une règle limitée à un workspace ne voit pas les ressources des autres.
+Les **workspaces** servent de cloison. Sépare la production du reste, et les workloads de niveaux de confiance différents. Une clé ou une règle limitée à un workspace ne voit pas les ressources des autres.
 
 **Rotation sans coupure** : crée la nouvelle clé, déploie-la, **désactive** l'ancienne, vérifie que tout passe, puis supprime-la. La désactivation est réversible, la suppression ne l'est pas. Pour une clé qui a fuité, l'ordre change : coupe d'abord, répare ensuite.
 
@@ -249,7 +250,7 @@ Attention au nom : un *vault* Managed Agents est une collection d'identifiants l
 
 | Type d'identifiant | Pour | Ce que voit l'agent |
 |---|---|---|
-| `mcp_oauth` | Serveur MCP avec OAuth, renouvellement automatique | Rien |
+| `mcp_oauth` | Serveur MCP avec OAuth, renouvelé seul si tu fournis le refresh token | Rien |
 | `static_bearer` | Serveur MCP avec un token fixe | Rien |
 | `wag` (bêta, accès sur demande) | Serveur MCP appelé sous l'**identité propre de l'agent**, sans secret à stocker | Rien |
 | `environment_variable` | CLI, SDK ou API appelés depuis la sandbox | Un texte de remplacement opaque |
@@ -266,7 +267,7 @@ t --> s "réponse, non masquée"
 note s "Le secret n'est jamais ici"
 ```
 
-Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le secret peut être substitué. `injection_location` limite l'**endroit** : garde l'en-tête et coupe le corps, car le corps est souvent construit avec du contenu lu par l'agent. Si tu ne précises rien, les deux sont ouverts. L'hôte doit aussi être ouvert dans l'environnement : la première liste dit où le secret peut servir, la seconde où la sandbox peut aller.
+Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le secret peut être substitué. `injection_location` limite l'**endroit** : garde l'en-tête et coupe le corps, car le corps est souvent construit avec du contenu lu par l'agent. Si tu ne précises rien dans l'API, les deux sont ouverts. La Console, elle, n'ouvre que l'en-tête. L'hôte doit aussi être ouvert dans l'environnement : la première liste dit où le secret peut servir, la seconde où la sandbox peut aller.
 
 Le mécanisme a des limites que l'examen peut exploiter :
 
@@ -281,9 +282,9 @@ Le mécanisme a des limites que l'examen peut exploiter :
 
 | Besoin | HashiCorp Vault | Vault Managed Agents |
 |---|---|---|
-| Produire un identifiant court, à la demande | Oui, secrets dynamiques | Non, il stocke ce que tu lui donnes |
+| Produire un identifiant court, à la demande | Oui, secrets dynamiques | Non, il stocke ce que tu lui donnes (sauf le type `wag`) |
 | Cacher le secret au code du workload | Non avec l'agent injector : il écrit le secret dans un fichier du pod | Oui, substitution hors de la sandbox |
-| Journal de chaque lecture | Audit devices | Événements de session et webhooks de cycle de vie |
+| Journal de chaque lecture | Oui, audit devices | Non, des webhooks signalent seulement la création, la suppression ou un échec de renouvellement |
 
 Le piège est dans la deuxième ligne. Injecter un secret dans un fichier du pod est correct pour un service classique. Pour un agent qui a `bash`, ce fichier est **lisible par le modèle**. HashiCorp Vault reste la source, mais la lecture se fait à l'extérieur de la sandbox :
 
@@ -364,14 +365,14 @@ Relie les quatre avec un même identifiant de trace. Écris le journal **depuis 
 
 | À savoir | Règle |
 |---|---|
-| Agent pour une personne | Délégation : `sub` utilisateur, `act` agent |
+| Agent pour une personne | Délégation : `sub` utilisateur, `act` celui qui agit pour lui |
 | Agent sans personne | Identité dédiée, scopes étroits |
 | Droits effectifs | Intersection de l'utilisateur et de l'agent |
 | Confused deputy | Le système cible décide avec les droits du demandeur |
 | Token passthrough | Interdit : vérifier `aud`, obtenir un second token |
 | Paramètre `resource` | Lie le token au serveur MCP visé |
-| Scope manquant | 403 `insufficient_scope`, puis step-up |
-| WIF | JWT du workload, règle, service account, token court |
+| Scope manquant | 403 `insufficient_scope`, puis step-up : anciens scopes plus le nouveau |
+| WIF | JWT du workload, règle, compte de service, token court (une heure par défaut) |
 | Piège WIF | `ANTHROPIC_API_KEY` ou `ANTHROPIC_AUTH_TOKEN` présente l'emporte |
 | Clé inévitable | Compte de service, un workspace, expiration |
 | Fuite de clé | Couper d'abord, remplacer ensuite |

@@ -82,7 +82,7 @@ Un **fichier chaud** est un fichier que toutes les unités veulent modifier. Il 
 
 ### La fiche que reçoit chaque agent
 
-Un sous-agent part d'un contexte vide. Il ne connaît ni la discussion ni les autres agents. Donne-lui une fiche complète, versionnée dans le dépôt :
+Un sous-agent part d'un contexte neuf. Il reçoit en général le `CLAUDE.md`, mais il ne connaît ni la discussion ni le travail des autres agents. Donne-lui une fiche complète, versionnée dans le dépôt :
 
 ```yaml
 id: billing-http-client
@@ -120,13 +120,11 @@ Un **worktree** git est un second dossier de travail, sur sa propre branche, qui
 title: Un worktree sépare les fichiers, tout le reste est encore commun
 caption: Comme deux pods sur un même nœud avec un hostPath commun : ce n'est pas une frontière de sécurité.
 dir: TB
-node a "Worktree A\nses fichiers, sa branche" ok
-node b "Worktree B\nses fichiers, sa branche" ok
-node c "Worktree C\nses fichiers, sa branche" ok
-node m "Commun à tous\ndossier .git, ports, base\nidentifiants, HOME, réseau" danger
+node a "Worktree A\nses fichiers\nsa branche" ok
+node b "Worktree B\nses fichiers\nsa branche" ok
+node m "Commun aux deux\ndossier .git, ports, base\nidentifiants, HOME, réseau" danger
 a <-> m
 b <-> m
-c <-> m
 ```
 
 | Ressource commune | Risque | Isolation |
@@ -144,14 +142,14 @@ c <-> m
 {
   "worktree": {
     "baseRef": "fresh",
-    "sparsePaths": ["services/billing", "libs/contracts"],
+    "sparsePaths": [".claude", ".fleet", "services/billing", "libs/contracts"],
     "symlinkDirectories": ["node_modules"]
   }
 }
 ```
 
 - `baseRef: "fresh"` (défaut) part de la branche par défaut du dépôt distant. `"head"` part de ton `HEAD` local, avec tes commits non poussés.
-- `sparsePaths` n'écrit sur disque que les dossiers listés, utile dans un gros monorepo.
+- `sparsePaths` n'écrit sur disque que les dossiers listés et les fichiers de la racine, utile dans un gros monorepo. Liste aussi `.claude` et le dossier des fiches, sinon l'agent n'a ni ses règles ni sa mission.
 - `symlinkDirectories` partage un dossier lourd au lieu de le dupliquer. En échange, un agent qui installe un paquet modifie le dossier de tous les autres.
 
 « Distant » veut dire la copie locale d'`origin/main`, que Claude Code ne rafraîchit que si le dernier `fetch` date de plus de 24 heures. Un contrat fusionné il y a dix minutes peut donc manquer à l'appel.
@@ -229,7 +227,7 @@ return resultats.filter(Boolean)   // null : agent arrêté ou en échec défini
 
 `pipeline()` fait avancer chaque unité à son rythme. `parallel()` lance un lot et attend **tout le monde**, donc le plus lent fixe la durée. Le runtime plafonne le nombre d'agents simultanés et le total par exécution.
 
-**Sessions en arrière-plan.** `claude --bg "…"` lance une session, `claude agents` ouvre l'**agent view**, l'écran qui montre laquelle travaille, laquelle attend une réponse et laquelle a fini. `claude agents --json` donne la même liste à un script de supervision.
+**Sessions en arrière-plan.** `claude --bg "…"` lance une session. `claude agents` ouvre l'**agent view** (en *research preview*), l'écran qui montre laquelle travaille, laquelle attend une réponse et laquelle a fini. `claude agents --json` donne la même liste à un script de supervision.
 
 ### Rendre la flotte rejouable
 
@@ -365,7 +363,7 @@ Quand la revue est l'étape qui limite, on n'ajoute pas d'agents. On réduit la 
 
 ## Lire les pannes de flotte dans la télémétrie
 
-Regarder un seul agent ne montre pas une panne de flotte. Mets un identifiant de flotte et d'unité sur chaque trace, puis pose toujours la même première question : **combien d'unités sont touchées ?**
+Regarder un seul agent ne montre pas une panne de flotte. Mets un identifiant de flotte et d'unité sur chaque trace. Une session Claude Code les prend dans la variable `OTEL_RESOURCE_ATTRIBUTES`. Pose ensuite toujours la même première question : **combien d'unités sont touchées ?**
 
 ```flow
 title: Le nombre d'unités touchées oriente vers la cause

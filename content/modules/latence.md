@@ -36,7 +36,7 @@ title: Le premier token n'est pas toujours ce que l'utilisateur voit en premier
 caption: Une réponse, de l'envoi à la fin. Durées d'illustration. La fin de la barre est la latence totale.
 seg "Lecture du prompt" 18 data "0,9 s"
 mark "premier token (TTFT)"
-seg "Thinking" 32 plain "1,6 s, rien à lire"
+seg "Thinking" 32 danger "1,6 s, rien à lire"
 mark "premier contenu visible"
 seg "Texte de la réponse" 50 claude "2,5 s"
 ```
@@ -95,7 +95,7 @@ Le TTFT comprend un plancher propre au modèle, plus la lecture de la partie **n
 
 - **[Prompt caching](#/m/prompt-caching)**, contenu stable en tête. Le gain grandit avec la taille du préfixe. Sur un prompt court, il peut être invisible en secondes, même quand il est réel en dollars.
 - **Moins d'entrée non cachée.** Passages de recherche moins nombreux, images à la bonne taille, outils chargés à la demande.
-- **Préchauffage** (pre-warming). La première requête après un creux relit tout à froid. Une requête avec `max_tokens=0` écrit le cache avant l'arrivée de l'utilisateur, sans générer de réponse. Elle est facturée comme une écriture. N'y pense que si le trafic a des creux et si quelqu'un attend cette première réponse.
+- **Préchauffage** (pre-warming). La première requête après un creux relit tout à froid. Une requête avec `max_tokens=0` écrit le cache avant l'arrivée de l'utilisateur, sans générer de réponse. Elle est facturée comme une écriture. L'entrée expire après 5 minutes sans lecture, ou une heure avec l'option longue : préchauffe donc juste avant l'arrivée du trafic. N'y pense que si le trafic a des creux et si quelqu'un attend cette première réponse.
 
 ```python
 client.messages.create(                       # au démarrage du service, avant l'ouverture
@@ -212,7 +212,9 @@ Quand un système a plusieurs défauts, une seule contrainte empêche de tenir l
 
 Dans un [RAG](#/m/rag), le nombre de passages transmis (`k`) règle trois choses à la fois. Un `k` élevé augmente la chance d'avoir la bonne information, allonge la lecture (ces passages changent à chaque question, donc le cache ne les couvre pas) et ajoute du bruit qui peut dégrader la réponse.
 
-La démarche : mesure le rappel (la part des bonnes sources retrouvées) et la qualité de réponse pour plusieurs valeurs de `k`, puis prends le plus petit `k` qui tient le plancher. Un **reranker**, un second tri plus fin des passages, ajoute quelques centaines de millisecondes, mais permet souvent de passer de 40 passages à 8 sans perdre la bonne source. Une recherche agentique, où le modèle relance plusieurs requêtes, multiplie les allers-retours : garde-la pour les questions qui en ont besoin.
+La démarche : mesure le recall@k (la part des bonnes sources présentes dans les `k` passages) et la qualité de réponse pour plusieurs valeurs de `k`, puis prends le plus petit `k` qui tient le plancher. Un **reranker**, un second tri plus fin des passages, ajoute quelques centaines de millisecondes, mais permet souvent de passer de 40 passages à 8 sans perdre la bonne source. Une recherche agentique, où le modèle relance plusieurs requêtes, multiplie les allers-retours : garde-la pour les questions qui en ont besoin.
+
+Avant de réduire un bloc du prompt, demande lequel pèse vraiment. Prenons l'assistant d'un hôtel. Il envoie 18 000 tokens de consignes, lus depuis le cache, et 6 000 tokens d'avis de voyageurs, différents à chaque question. Le plus gros bloc est celui des consignes, mais une lecture de cache coûte au plus 0,1 fois le prix d'entrée : 1 800 tokens en équivalent plein tarif, contre 6 000 pour les avis. Ce sont aussi les avis qui allongent le plus la lecture. On réduit donc les avis. Le module sur le coût donne la méthode complète, le [coût pondéré](#/m/cout).
 
 ### Le mode d'appel
 
@@ -237,12 +239,12 @@ Compare les requêtes lentes aux requêtes médianes. La différence désigne le
 title: Trois causes d'un mauvais p99, trois remèdes différents
 dir: TB
 node q "Qu'ont de différent\nles requêtes lentes ?" plain
-node a "Travail plus long\nplus d'appels et de tokens" data
-node b "Variance\nmême travail, lente une fois,\nrapide la suivante" data
-node c "Blocage\nmême travail, une attente\nlocalisée hors génération" danger
-node a2 "Raccourcir et plafonner\ntours et durée maximale" ok
-node b2 "Doubler la requête\naprès un délai,\nsi elle est sans effet" ok
-node c2 "Retirer l'attente\ntimeout d'outil, préchauffage,\nmarge de débit" ok
+node a "Travail long\nplus d'appels,\nplus de tokens" data
+node b "Variance\nmême travail,\ndurée au hasard" data
+node c "Blocage\nune attente hors\ngénération" danger
+node a2 "Raccourcir\nplafond de tours\net de durée" ok
+node b2 "Doubler\naprès un délai,\nsi lecture seule" ok
+node c2 "Débloquer\ntimeout, cache,\nmarge de débit" ok
 q -> a
 q -> b
 q -> c
@@ -265,7 +267,7 @@ Un plafond ne suffit pas toujours. Un arrêt sec à 30 secondes rend une tâche 
 
 - Enregistre par appel : envoi, premier token, premier contenu visible, fin, `usage`, `stop_reason`, nombre de tentatives. Et par tâche : nombre d'appels, temps d'outils, durée totale.
 - Compare les deux versions **dans la même campagne**, en alternant. La vitesse du service varie d'une heure à l'autre, une mesure d'hier ne sert pas de référence.
-- Chauffe le cache des deux versions avant de chronométrer.
+- Préchauffe le cache des deux versions avant de chronométrer.
 - Un percentile a besoin de données : de l'ordre de 100 tâches pour lire un p90, de 1 000 pour un p99.
 - Lis toujours secondes, qualité et coût ensemble. Une version plus rapide qui passe sous le plancher de qualité est rejetée. La méthode est dans [les expériences](#/m/experiences).
 
@@ -274,11 +276,11 @@ Un plafond ne suffit pas toujours. Un arrêt sec à 30 secondes rend une tâche 
 
 **Le profil.** Recherche 0,35 s. Reranking 0,6 s. TTFT 1,9 s, pour 40 000 tokens lus : 40 passages de 500 tokens, puis 20 000 tokens de consignes et d'outils. `cache_read_input_tokens` vaut 0. La génération dure 4 secondes, après le premier token.
 
-**Ce qu'on élimine.** La génération : elle vient après ce qu'on attend, donc le fast mode paierait deux fois le prix pour rien. Le streaming : déjà en place. Le modèle plus petit : il descend à 86 % sur l'eval, sous le plancher.
+**Ce qu'on élimine.** La génération : elle vient après ce qu'on attend, donc le fast mode (sortie plus rapide, tokens deux fois plus chers) coûterait le double pour rien. Le streaming : déjà en place. Le modèle plus petit : il descend à 86 % sur l'eval, sous le plancher.
 
 **Décision.**
 1. Consignes et outils **avant** les passages, avec un breakpoint. La moitié du prompt devient lisible depuis le cache.
-2. Garder le reranking, et ne transmettre que les 8 meilleurs passages. Le rappel mesuré reste le même, la partie non cachée tombe à 4 000 tokens.
+2. Garder le reranking, et ne transmettre que les 8 meilleurs passages. Le recall@8 mesuré vaut l'ancien recall@40, et les passages, seule partie non cachée, tombent à 4 000 tokens.
 3. Préchauffer le cache à l'ouverture du centre d'appels et après la pause de midi, car les premières requêtes froides pèsent sur le p95.
 
 ```stack
@@ -304,7 +306,7 @@ seg "gagné" 1.4 plain "1,4 s"
 - **« Activer le cache »** quand la sortie fait 80 % du temps.
 - **« Fast mode »** pour un premier token lent dû à un long prompt : il accélère la sortie.
 - **« Prendre le plus petit modèle »** sans regarder le plancher de qualité ni la durée de la tâche complète.
-- **« Augmenter `k` »** pour la qualité alors que la latence est la contrainte et que le rappel est déjà bon.
+- **« Augmenter `k` »** pour la qualité alors que la latence est la contrainte et que le recall est déjà bon.
 - **« Paralléliser »** des outils dont l'un dépend de l'autre, ou qui écrivent.
 - **« La moyenne est bonne »** quand l'engagement porte sur le p99.
 - **« Baisser `max_tokens` »** pour aller plus vite : la réponse est coupée, pas plus concise.

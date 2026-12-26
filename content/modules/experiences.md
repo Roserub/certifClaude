@@ -104,19 +104,23 @@ L'intervalle contient zéro : B pourrait être meilleur, égal ou un peu moins b
 
 ```stack
 title: L'intervalle qui touche zéro ne permet pas de conclure
-caption: L'axe va de −10 à +15 points d'écart (B moins A). Blanc : valeurs peu plausibles.
+caption: L'axe va de −4 à +14 points d'écart (B moins A). Pointillé, « hors » : valeurs hors de l'intervalle, donc peu plausibles.
 row "100 cas, de −2,5 à +12,5 : on ne sait pas"
-seg "exclu" 30.4 plain
-seg "B pire" 8.5 danger
-mark "zéro"
-seg "B meilleur" 52.6 ok
-seg "exclu" 8.5 plain
+seg "hors" 5.6 plain
+mark "−2,5"
+seg "B pire" 11.6 danger
+mark "0"
+seg "B meilleur" 77.2 ok
+mark "+12,5"
+seg "hors" 5.6 plain
 row "500 cas, de +1,6 à +8,4 : B est meilleur"
-seg "exclu" 41.4 plain
-mark "zéro"
-seg "" 4.5 plain
-seg "B meilleur" 27.5 ok
-seg "exclu" 26.6 plain
+seg "hors" 22.1 plain
+mark "0"
+seg "hors" 5.2 plain
+mark "+1,6"
+seg "B meilleur" 40.0 ok
+mark "+8,4"
+seg "hors" 32.6 plain
 ```
 
 ::: trap « Pas significatif » ne veut pas dire « équivalent »
@@ -125,21 +129,27 @@ Avec 100 cas, ton test ne pouvait pas voir un écart de 5 points. L'absence de p
 
 ```stack
 title: Pour prouver « pas pire », la borne basse doit rester au-dessus de la marge
-caption: L'axe va de −4 à +6 points (modèle moins cher comparé au modèle actuel). Perte acceptée : 2 points. Blanc : valeurs peu plausibles.
+caption: L'axe va de −4 à +6 points (modèle moins cher comparé au modèle actuel). Perte acceptée : 2 points. Pointillé, « hors » : valeurs hors de l'intervalle, donc peu plausibles.
 row "De −1 à +3 : non-infériorité démontrée"
-seg "exclu" 19.8 plain
+seg "hors" 20.4 plain
 mark "marge −2"
-seg "exclu" 8.7 plain
-seg "un peu pire" 8.7 ok
-seg "meilleur" 31.4 ok
-seg "exclu" 31.4 plain
+seg "hors" 6.9 plain
+mark "−1"
+seg "pire" 7.5 ok "toléré"
+mark "0"
+seg "meilleur" 32.3 ok
+mark "+3"
+seg "hors" 32.9 plain
 row "De −3 à +2 : pas démontrée, il faut plus de cas"
-seg "exclu" 8.5 plain
-seg "trop bas" 8.7 danger
+seg "hors" 7.9 plain
+mark "−3"
+seg "trop bas" 7.4 danger
 mark "marge −2"
-seg "un peu pire" 20 ok
-seg "meilleur" 20 ok
-seg "exclu" 42.7 plain
+seg "pire" 19.8 ok "toléré"
+mark "0"
+seg "meilleur" 19.8 ok
+mark "+2"
+seg "hors" 45.1 plain
 ```
 
 ## Combien de cas
@@ -160,18 +170,18 @@ Var(d) = la variance des différences B - A : leur dispersion entre cas
 Pour des réussites et des échecs avec un essai par cas, `Var(d) = part de cas discordants − δ²`. Un petit pilote donne cette part. Ici, 15 % de cas discordants et δ = 5 points :
 
 1. Var(d) = 0,15 − 0,0025 = 0,1475.
-2. n = 7,85 × 0,1475 / 0,0025 = **464 cas**.
+2. n = 7,85 × 0,1475 / 0,0025 = 463,2, arrondi au-dessus : **464 cas**.
 3. Exécutions : 464 × 2 configurations = 928.
 
 ```stack
 title: Chercher un écart deux fois plus petit demande quatre fois plus de cas
 caption: Cas appariés, un essai par cas, Var(d) = 0,1475.
 row "Écart de 10 points"
-seg "116" 4 ok
-seg "1 737 cas de moins" 96 plain
+seg "116" 6.3 ok
+seg "1 737 cas de moins" 93.7 plain
 row "Écart de 5 points"
-seg "464 cas" 23.7 data
-seg "1 389 cas de moins" 76.3 plain
+seg "464 cas" 25 data
+seg "1 389 cas de moins" 75 plain
 row "Écart de 2,5 points"
 seg "1 853 cas" 100 danger
 ```
@@ -181,7 +191,7 @@ Sans appariement, avec deux lots de cas différents, il faudrait 903 cas **par**
 Retourne la formule pour connaître l'**effet minimal détectable** de ton lot actuel : `δ = 2,8 × racine(Var(d) / n)`. Avec 100 cas, δ = 10,8 points. Ton lot de 100 cas ne sert donc qu'à repérer de gros écarts.
 
 ::: note Une règle de poche
-Pour un taux de réussite, l'intervalle de l'écart fait environ `1 / racine(cas × essais)`. Soit ± 14 points pour 25 cas et 2 essais, et ± 7 points pour 100 cas et 2 essais. Elle est optimiste dès que les essais d'un même cas se ressemblent.
+Pour un taux de réussite, l'intervalle de l'écart fait environ `1 / racine(cas × essais)`. Soit ± 14 points pour 25 cas et 2 essais, et ± 7 points pour 100 cas et 2 essais. C'est un ordre de grandeur. Elle devient trop optimiste quand tu répètes beaucoup : les essais d'un même cas se ressemblent, et la règle les compte comme des cas nouveaux.
 :::
 
 ### Répéter les essais, ou ajouter des cas
@@ -202,7 +212,7 @@ Var(d) = variance entre cas + (bruit d'essai de A + bruit d'essai de B) / K
 
 ```stack
 title: Répéter les essais aide au début, puis seuls des cas nouveaux aident
-caption: Composition du bruit restant après K essais par cas. La part due au choix des cas ne baisse jamais, donc elle finit par dominer.
+caption: Composition du bruit restant après K essais par cas. Répéter ne réduit pas le bruit dû au choix des cas, donc il finit par dominer.
 row "K = 1"
 seg "cas 19 %" 19 data
 seg "essais 81 %" 81 claude "répéter aide beaucoup"

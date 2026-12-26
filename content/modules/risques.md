@@ -19,9 +19,9 @@ sources:
 
 - Un risque s'écrit comme un **scénario** : une source, un événement, une conséquence. « Hallucination » seul désigne un mécanisme : il manque qui subit quoi.
 - L'**exposition** combine la probabilité, l'impact et la difficulté à détecter. On la note deux fois : avant les contrôles (risque brut) et après (risque **résiduel**).
-- Les pannes propres aux LLM sont souvent **silencieuses** : HTTP 200, ton assuré, contenu faux. La détectabilité pèse donc plus lourd qu'ailleurs.
+- Les pannes propres aux LLM sont souvent **silencieuses** : HTTP 200, ton assuré, contenu faux. La difficulté de détection pèse donc plus lourd qu'ailleurs.
 - L'**épuisement de tokens** (denial of wallet) se joue sur une asymétrie : une requête minuscule peut déclencher des millions de tokens.
-- La **supply chain** d'un agent inclut le modèle, le SDK, les serveurs MCP, les plugins et les Skills. Une description d'outil modifiée à distance change le comportement de ton agent sans aucun déploiement de ta part.
+- La **chaîne d'approvisionnement** (*supply chain*) d'un agent inclut le modèle, le SDK, les serveurs MCP, les plugins et les Skills. Une description d'outil modifiée à distance change le comportement de ton agent sans aucun déploiement de ta part.
 - On traite en premier ce qui est grave et irréversible, même si un autre risque a un meilleur score arithmétique.
 
 ## Écrire un risque qu'on peut classer
@@ -84,7 +84,7 @@ Un service classique tombe en panne bruyamment : erreur 500, timeout, alerte. Un
 La dernière ligne surprend souvent. Un contrôle humain qui approuve tout figure dans l'architecture, mais ne réduit pas l'exposition. Il faut le noter comme un risque, pas comme une parade acquise.
 
 ::: key
-Demande pour chaque panne : **comment l'apprendrait-on, et combien de temps après ?** Si la réponse est « par un client, trois semaines plus tard », la détectabilité est mauvaise et le risque monte dans le classement, même si la probabilité est faible.
+Demande pour chaque panne : **comment l'apprendrait-on, et combien de temps après ?** Si la réponse est « par un client, trois semaines plus tard », la détection est difficile et le risque monte dans le classement, même si la probabilité est faible.
 :::
 
 ## Famille 3 : l'épuisement de tokens et de quota
@@ -120,7 +120,7 @@ Il y a deux victimes différentes, et l'examen aime les confondre :
 | `max_tokens` adapté à la tâche | Une sortie sans fin | Requête |
 | Plafond de tours et de coût (`maxTurns`, `maxBudgetUsd` dans l'Agent SDK) | Une boucle d'agent | Harness |
 | Budget de session Managed Agents | Une session qui s'emballe | Plateforme, plafond ferme |
-| Quota de **tokens** par tenant, pas de requêtes | Un voisin glouton | Ton gateway |
+| Quota de **tokens** par tenant, pas de requêtes | Un voisin glouton | Ta gateway |
 | Rate limits et limite de dépense par workspace | Un environnement qui consomme tout | Console Claude |
 | Alerte sur le coût par tenant et par tâche | Une dérive lente | [Supervision](#/m/monitoring) |
 
@@ -132,14 +132,14 @@ Une limite de dépense mensuelle sur l'organisation arrête l'hémorragie, et co
 
 ## Famille 4 : dépendances et supply chain
 
-Un agent dépend de composants que tu n'as pas écrits, et plusieurs d'entre eux peuvent changer **sans que tu déploies quoi que ce soit**.
+La chaîne d'approvisionnement (*supply chain*) d'un agent regroupe tous les composants que tu n'as pas écrits. Plusieurs d'entre eux peuvent changer **sans que tu déploies quoi que ce soit**.
 
 | Dépendance | Ce qui peut changer ou nuire | Contrôle |
 |---|---|---|
 | **Modèle** | Retrait annoncé, comportement différent d'une version à l'autre | Identifiant de version explicite, evals avant bascule, calendrier de retrait suivi |
 | **SDK et paquets** | Version compromise, paquet au nom presque identique | Lockfile, empreintes, miroir interne, revue des mises à jour |
 | **Serveur MCP distant** | Nouvel outil, description réécrite, service racheté ou piraté | Allowlist par URL, liste d'outils figée, comparaison des définitions |
-| **Serveur MCP local** | Un binaire exécuté avec les droits de l'utilisateur | Commande exacte autorisée, sandbox |
+| **Serveur MCP local** | Un binaire exécuté avec les droits de l'utilisateur | Commande exacte autorisée, version figée, sandbox |
 | **Plugin** | Regroupe Skills, hooks, serveurs MCP : du code qui s'exécute | Marketplace interne, version figée |
 | **Skill** | Des instructions suivies comme les tiennes, parfois des scripts | Lecture complète avant installation, dépôt interne |
 | **Corpus documentaire** | Contenu modifié ou empoisonné | Provenance, droits d'écriture, revue des ajouts |
@@ -159,10 +159,10 @@ title: Chaque plan B couvre une panne précise, pas toutes
 caption: Relis l'énoncé : est-ce l'opérateur ou le modèle qui disparaît ?
 x "Modèle de secours" "le même" "un autre"
 y "Opérateur de secours" "le même" "un autre"
-tl "Même Claude, autre plateforme" "couvre la panne d'opérateur, pas le retrait du modèle" code
+tl "Même Claude, autre opérateur" "couvre la panne d'opérateur, pas le retrait du modèle" code
 tr "Autre modèle, autre opérateur" "couvre les deux, coûte le plus : prompts et evals en double" ok
-bl "Simple retry" "ne couvre que l'incident bref" danger
-br "Autre modèle Claude" "couvre la saturation ou le retrait, pas la panne d'opérateur" code
+bl "Même Claude, même opérateur" "un simple retry : ne couvre que l'incident bref" danger
+br "Autre modèle Claude, même opérateur" "couvre la saturation ou le retrait, pas la panne d'opérateur" code
 ```
 
 Le même modèle existe sur plusieurs surfaces : API Claude, Bedrock, Google Cloud, Foundry. Les fonctionnalités n'y sont pas identiques, comme le montre [le choix des surfaces](#/m/surfaces-runtimes). Un plan B jamais testé n'est pas un contrôle : il compte zéro dans le calcul du risque résiduel. Garde aussi une option sans LLM : file d'attente, réponse standard, traitement manuel.
@@ -173,7 +173,7 @@ La concentration n'est pas forcément à éliminer. Pour un outil interne qui pe
 
 Note chaque scénario de 1 à 5 sur trois axes. Écris l'échelle avant de noter, sinon chacun aura la sienne.
 
-| Note | Probabilité | Impact | Détectabilité |
+| Note | Probabilité | Impact | Difficulté de détection |
 |---|---|---|---|
 | 1 | Presque jamais | Gêne mineure, réparable en minutes | Bloqué ou signalé avant l'effet |
 | 3 | Quelques fois par an | Client affecté, réparable en jours | Vu le lendemain dans un tableau de bord |
@@ -181,7 +181,7 @@ Note chaque scénario de 1 à 5 sur trois axes. Écris l'échelle avant de noter
 
 Les notes 2 et 4 sont les cas intermédiaires.
 
-**Exposition brute** = probabilité × impact × détectabilité, sans compter tes contrôles. **Exposition résiduelle** = la même note, avec les contrôles **en place et testés**. Un contrôle prévu pour le trimestre prochain ne compte pas.
+**Exposition brute** = probabilité × impact × difficulté de détection, sans compter tes contrôles. **Exposition résiduelle** = la même note, avec les contrôles **en place et testés**. Un contrôle prévu pour le trimestre prochain ne compte pas.
 
 ```flow
 title: L'irréversible passe avant le score
@@ -213,7 +213,7 @@ Chaque risque reçoit ensuite un seul traitement : **éviter** (retirer la capac
 ::: case Le registre d'un agent de factures fournisseurs
 **Situation.** Une plateforme SaaS sert 120 entreprises. L'agent lit les factures reçues par e-mail, les rapproche des commandes via un serveur MCP tiers branché sur l'ERP, puis prépare le paiement. Une comptable valide. L'équipe a listé huit risques et peut en traiter deux ce mois-ci.
 
-**Le registre**, noté P × I × D (probabilité, impact, détectabilité) :
+**Le registre**, noté P × I × D (probabilité, impact, difficulté de détection) :
 
 | Scénario | Brut | Contrôles en place et testés | Résiduel |
 |---|---|---|---|
@@ -273,15 +273,15 @@ Le vocabulaire du NIST aide à répartir le travail : **Govern** (qui décide, q
 | À savoir | Règle |
 |---|---|
 | Forme d'un risque | Source, événement, conséquence |
-| Exposition | Probabilité × impact × détectabilité |
+| Exposition | Probabilité × impact × difficulté de détection |
 | Risque brut, risque résiduel | Avant et après les contrôles en place **et testés** |
 | Exception au score | Irréversible et grave passe en premier |
 | Quatre traitements | Éviter, réduire, transférer, accepter par écrit |
-| Panne typique d'un LLM | Silencieuse : 200, assurée, fausse |
+| Panne typique d'un LLM | Silencieuse : statut HTTP 200, ton assuré, contenu faux |
 | Denial of wallet | Asymétrie : peu en entrée, des millions de tokens derrière |
 | Bon quota | En tokens, par tenant, plafond ferme au plus près de la source |
 | Rate limits | Partagés par l'organisation, à découper par workspace et par tenant |
-| Supply chain d'un agent | Modèle, SDK, serveurs MCP, plugins, Skills, corpus |
+| Chaîne d'approvisionnement (*supply chain*) d'un agent | Modèle, SDK, serveurs MCP, plugins, Skills, corpus |
 | Allowlist MCP utile | Par URL ou commande exacte, jamais par nom |
 | Concentration | Panne corrélée ; un plan B se teste ou ne compte pas |
 | Validation machinale | Risque à inscrire au registre, pas contrôle acquis |

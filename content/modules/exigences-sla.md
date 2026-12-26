@@ -98,8 +98,8 @@ mark "premier token : 1,8 s"
 seg "Génération" 5 claude "5 s"
 seg "Écriture CRM" 1.2 ext "1,2 s"
 row "Promesse d'origine : réponse complète en 2 s"
-seg "Budget" 2 danger "2 s"
-seg "il manque 6 s" 6 plain
+seg "Budget" 2 data "2 s"
+seg "il manque 6 s" 6 danger
 row "Promesse réécrite : premier token en 2 s, puis streaming"
 seg "Tenu" 2 ok "1,8 s sur 2"
 seg "le texte s'affiche au fil de l'eau" 6 claude
@@ -218,19 +218,25 @@ Et « zéro hallucination sur 300 cas testés » ne prouve pas zéro. La **règl
 
 ```stack
 title: Avec 100 cas, promettre 95 % est un pari ; avec 1 000 cas, c'est une marge
-caption: Échelle de 90 % à 100 %. La zone colorée est l'intervalle où le vrai taux peut se trouver.
+caption: La zone colorée est l'intervalle de confiance à 95 %. En rouge, sa partie sous le SLA.
+row "Échelle du taux de bonnes réponses"
+seg "90 à 92 %" 20 plain
+seg "92 à 94 %" 20 plain
+seg "94 à 96 %" 20 plain
+seg "96 à 98 %" 20 plain
+seg "98 à 100 %" 20 plain
 row "97 bonnes réponses sur 100"
-seg "" 98 plain
-seg "le vrai taux peut être ici" 248 danger "SLA manqué"
+seg "" 13.7 plain
+seg "dès 91,5 %" 36.1 danger
 mark "SLA à 95 %"
-seg "ou ici" 286 ok "SLA tenu"
-seg "" 60 plain
+seg "jusqu'à 99 %" 41.9 ok
+seg "" 8 plain
 row "970 bonnes réponses sur 1 000"
-seg "" 346 plain
+seg "" 53.9 plain
 mark "SLA à 95 %"
-seg "" 23 plain
-seg "le vrai taux" 135 ok "SLA tenu"
-seg "" 128 plain
+seg "" 3.5 plain
+seg "95,7 à 97,9 %" 22.2 ok
+seg "" 20.4 plain
 ```
 
 ## Les questions de discovery
@@ -268,7 +274,7 @@ a -> re "non"
 
 | Situation | Réparation | Pourquoi pas l'autre |
 |---|---|---|
-| « 100 % exact » pour un brouillon relu par un agent | Clarifier : taux de brouillons acceptés sans correction | Le contrôle humain existe déjà |
+| « 100 % exact » pour un brouillon relu par un conseiller | Clarifier : taux de brouillons acceptés sans correction | Le contrôle humain existe déjà |
 | « Aucun virement au-dessus du plafond » | Changer : le service de paiement vérifie le plafond | Un taux de 99 % serait inacceptable |
 | « Inférence dans l'Union », exigé par la loi, sur l'API Claude | Changer : surface avec région européenne | Reformuler ne rend pas l'obligation négociable |
 | « 99,9 % » avec un seul fournisseur à 99,5 % | Les deux : fallback, et service rendu redéfini | Une seule des deux ne suffit pas |

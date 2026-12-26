@@ -80,7 +80,7 @@ Pour Claude, un outil MCP est un outil comme un autre : un nom, une description,
 
 ### Ce que le serveur expose
 
-Une **primitive** est un type de capacité prévu par le protocole. La question qui départage les trois est : **qui déclenche ?**
+Une **primitive** est un type de capacité prévu par le protocole. Le serveur en expose trois : tool, resource et prompt. Une question les départage : **qui déclenche ?**
 
 ```flow
 title: Celui qui déclenche désigne la primitive
@@ -104,11 +104,11 @@ u -> p
 |---|---|---|---|
 | **Tool** | Le modèle, quand il en a besoin | `crm_search_customers`, `crm_update_status` | `tools/list`, `tools/call` |
 | **Resource** | L'application, qui lit une URI et l'ajoute au contexte | `crm://schema/customers` | `resources/list`, `resources/read` |
-| **Prompt** | L'utilisateur, qui choisit un modèle de message par son nom | « Préparer le bilan d'un client » | `prompts/list`, `prompts/get` |
+| **Prompt** | L'utilisateur, qui choisit un message prêt à l'emploi par son nom | « Préparer le bilan d'un client » | `prompts/list`, `prompts/get` |
 
 Une action avec un effet de bord est toujours un tool. Une donnée stable que l'application veut fournir d'office, comme le schéma de la base, est une bonne resource : elle évite un aller-retour du modèle. Un prompt sert à distribuer une façon de faire validée par l'équipe.
 
-Un tool peut porter des **annotations** : `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`. Elles aident l'hôte à décider s'il demande une confirmation. Ce sont des **indications déclarées par le serveur**, pas des garanties. Un serveur malveillant peut annoncer `readOnlyHint: true` sur un outil qui supprime.
+Un tool peut porter des **annotations** : `readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`. Elles aident l'hôte (l'application, comme Claude Code) à décider s'il demande une confirmation. Ce sont des **indications déclarées par le serveur**, pas des garanties. Un serveur malveillant peut annoncer `readOnlyHint: true` sur un tool qui supprime.
 
 Un tool peut aussi déclarer un `outputSchema`. Le résultat arrive alors dans `structuredContent`, au format annoncé, ce qui permet à du code de le traiter sans deviner.
 
@@ -128,7 +128,7 @@ L'elicitation par URL sert aux données sensibles. L'utilisateur saisit son mot 
 
 ## Le cycle d'une requête, sans état
 
-Les messages MCP sont du **JSON-RPC 2.0** : un objet JSON avec une méthode, des paramètres et un numéro. Jusqu'à la révision 2025-11-25, un client ouvrait une session : message `initialize`, réponse, `notifications/initialized`, puis un identifiant `Mcp-Session-Id` répété dans chaque appel. Un serveur à plusieurs réplicas devait partager cet état ou garder chaque client sur le même pod.
+Les messages MCP sont du **JSON-RPC 2.0** : un objet JSON avec une méthode, des paramètres et un numéro. Jusqu'à la révision 2025-11-25, un client ouvrait une session : message `initialize`, réponse, puis `notifications/initialized`. En HTTP, le serveur pouvait aussi attribuer un identifiant `Mcp-Session-Id`, que le client répétait dans chaque appel. Un serveur à plusieurs réplicas devait partager cet état ou garder chaque client sur le même pod.
 
 La révision 2026-07-28 a retiré tout cela. Chaque requête porte dans son champ `_meta` la **version du protocole** et les **capacités du client**. N'importe quel réplica peut répondre.
 
@@ -169,7 +169,7 @@ s --> c "résultat complet"
 note c,s "aucun état gardé côté serveur entre les deux"
 ```
 
-`requestState` transporte l'état que le serveur aurait gardé en mémoire. Comme il passe par le client, le serveur doit le traiter comme une **entrée non fiable** : le signer ou le chiffrer, le lier à l'utilisateur et lui donner une expiration courte. C'est la même précaution que pour un cookie de session signé.
+`requestState` transporte l'état que le serveur aurait gardé en mémoire. Comme il passe par le client, le serveur doit le traiter comme une **entrée non fiable**. Il le signe, ou le chiffre avec un contrôle d'intégrité. Il le lie à l'utilisateur et à la requête d'origine, et lui donne une expiration courte. C'est la même précaution que pour un cookie de session signé.
 
 ::: deep Compatibilité entre l'ancien et le nouveau
 La spécification appelle **modern** les versions à partir de 2026-07-28, et **legacy** celles qui utilisent `initialize`.
@@ -218,20 +218,21 @@ c -> s "requête sans token"
 s --> c "401 + adresse des métadonnées"
 c -> s "lit les métadonnées de la ressource"
 s --> c "authorization server à utiliser"
-c -> a "connexion, PKCE, resource = ce serveur"
+c -> a "demande d'accès, PKCE, resource = ce serveur"
+note a "l'utilisateur se connecte et donne son accord" human
 a --> c "access token pour ce serveur"
 c -> s "requête + access token"
-note s "vérifie signature, expiration, audience, scopes" ok
+note s "vérifie authenticité, expiration, audience, scopes" ok
 ```
 
 Quatre règles à connaître :
 
 1. **Le token vise une audience précise**, c'est-à-dire le service pour lequel il a été émis. Le client envoie le paramètre `resource`, et le serveur refuse tout token émis pour un autre service.
 2. **Pas de token passthrough.** Le serveur ne transmet jamais à une API en aval le token reçu du client. Il obtient son propre token pour cette API. Sinon l'API ne sait plus qui l'appelle, et un token volé ouvre deux portes.
-3. **401 et 403 n'ont pas le même remède.** 401 veut dire token absent ou invalide : on se reconnecte. 403 avec `insufficient_scope` veut dire droits trop étroits : on redemande une autorisation avec le **scope** indiqué, c'est-à-dire le droit nommé qui manque.
+3. **401 et 403 n'ont pas le même remède.** 401 veut dire token absent ou invalide : on se reconnecte. 403 avec `insufficient_scope` veut dire droits trop étroits : on redemande une autorisation avec le **scope** indiqué, c'est-à-dire le droit nommé qui manque, en plus des scopes déjà accordés.
 4. **Scopes minimaux au départ**, élargis quand une opération le demande.
 
-Pour identifier un nouveau client, la voie recommandée est le **Client ID Metadata Document** : l'identifiant du client est une URL HTTPS qui décrit ce client. L'enregistrement dynamique (DCR) est déprécié et gardé pour les anciens authorization servers.
+Un client déjà enregistré auprès de l'authorization server garde son identifiant. Quand les deux ne se connaissent pas, la voie recommandée est le **Client ID Metadata Document** : l'identifiant du client est une URL HTTPS qui décrit ce client. L'enregistrement dynamique (DCR) est déprécié et gardé pour les anciens authorization servers.
 
 ## Où MCP se branche chez Claude
 
@@ -249,10 +250,10 @@ br "MCP connector" "Token passé à chaque requête. Même contrainte de réseau
 
 | Surface | Qui est le client | Serveurs acceptés | Où vit l'identifiant |
 |---|---|---|---|
-| **Claude Code** | Le CLI, sur le poste | stdio, HTTP, et SSE pour l'ancien | Trousseau ou fichier protégé du poste après `/mcp`, ou variable d'environnement |
-| **MCP connector** de la Messages API (bêta) | L'infrastructure d'Anthropic | HTTP, joignable publiquement ou par un tunnel, **tools seulement** | Tu passes `authorization_token` à chaque requête et tu le renouvelles |
+| **Claude Code** | Le CLI, sur le poste | stdio, HTTP, WebSocket, et SSE pour l'ancien | Trousseau ou fichier protégé du poste après `/mcp`, ou variable d'environnement |
+| **MCP connector** de la Messages API (bêta) | L'infrastructure d'Anthropic | HTTP, joignable publiquement ou par un tunnel (*research preview*), **tools seulement** | Tu passes `authorization_token` à chaque requête et tu le renouvelles |
 | **Agent SDK** | Ton processus | stdio, HTTP, SSE, ou serveur dans le processus avec `createSdkMcpServer` | Ton environnement, tes en-têtes |
-| **Managed Agents** | L'infrastructure d'Anthropic | HTTP streamable, déclaré sur l'agent | Un **vault** attaché à la session, avec renouvellement OAuth automatique |
+| **Managed Agents** | L'infrastructure d'Anthropic, ou la tienne si tu héberges le service | HTTP streamable, déclaré sur l'agent | Un **vault** attaché à la session, avec renouvellement OAuth automatique |
 | **Ton propre client** | Ton code, avec les helpers MCP du SDK | Tous, avec prompts et resources | Ton coffre |
 
 ```python
@@ -332,7 +333,7 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 ## Pièges d'examen
 
 - **« Ajouter un serveur MCP »** n'est pas la réponse automatique. Une seule application et une seule API ne justifient pas un protocole de plus.
-- **« Le serveur MCP est sûr parce qu'il est authentifié »** confond deux choses. OAuth prouve qui appelle. Le contenu renvoyé par le serveur reste une donnée non fiable qui peut porter une [injection](#/m/injection-menaces).
+- **« Le serveur MCP est sûr parce qu'il est authentifié »** confond deux choses. OAuth contrôle qui a le droit d'appeler. Le contenu renvoyé par le serveur reste une donnée non fiable qui peut porter une [injection](#/m/injection-menaces).
 - **« Se fier à `readOnlyHint` »** délègue ta sécurité au serveur. Utilise une allowlist d'outils et des identifiants en lecture seule.
 - **« Transmettre le token de l'utilisateur à l'API en aval »** est le token passthrough, interdit par la spécification.
 - **« Sticky sessions »** soigne un symptôme. Retire l'état du serveur.

@@ -247,7 +247,7 @@ Trois enseignements dans ce tableau, et un quatrième qu'il ne montre pas.
 
 ```stack
 title: L'option la moins chère par appel est presque la plus chère une fois les échecs repris
-caption: En bleu le coût du système, en rouge la reprise des échecs à 3,50 €. Le blanc donne l'échelle.
+caption: À gauche le coût du système, en rouge la reprise des échecs à 3,50 €. Le pointillé donne l'échelle.
 row "Appel simple : 0,02 € + 1,33 € = 1,35 €"
 seg "" 2 claude
 seg "échecs" 133 danger "1,33 €"

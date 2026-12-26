@@ -122,13 +122,13 @@ Ce qu'il faut savoir pour s'en servir :
 - **Au moins un outil non différé.** Tout différer renvoie une erreur 400.
 - **Ta propre recherche est possible.** Un outil à toi renvoie des blocs `tool_reference`, par exemple après une recherche par embeddings (par le sens plutôt que par les mots) ou un filtre sur les droits de l'utilisateur.
 - **La recherche intégrée tourne chez Anthropic**, dans la même requête. Tu paies une étape de génération en plus. Une recherche maison ajoute un aller-retour complet avec ton code.
-- **Pas partout.** Fin 2026, toutes les plateformes de la Messages API annoncent la recherche intégrée. Sur Bedrock, elle passe par InvokeModel, pas par Converse. Dans Managed Agents, la configuration d'un outil MCP n'a pas de champ `defer_loading` : réduis par allowlist et par sous-agents.
+- **Pas partout.** Fin 2026, presque toutes les plateformes de la Messages API ont la recherche intégrée. Sur le service `bedrock-runtime` d'AWS, elle passe par InvokeModel, pas par Converse. Managed Agents ne la propose pas : réduis par allowlist et par sous-agents.
 
 ::: example Quand l'étape en plus coûte trop cher
 Un assistant vocal doit commencer à répondre en moins de deux secondes. 90 % des demandes visent trois outils sur quarante. Différer les quarante impose une recherche à presque chaque appel, donc une attente que l'utilisateur entend. Charger ces trois outils et différer les trente-sept autres garde neuf réponses sur dix sans étape supplémentaire. La latence est ici la contrainte qui décide, pas le contexte.
 :::
 
-Dans Claude Code et l'Agent SDK, les outils MCP sont différés par défaut quand la recherche d'outils est active. `alwaysLoad: true` sur un serveur les garde présents.
+Dans Claude Code et l'Agent SDK, la recherche d'outils est active par défaut et diffère les outils MCP. `alwaysLoad: true` sur un serveur les garde présents.
 
 ::: trap `defer_loading` n'allège pas la requête HTTP
 Tu envoies toujours toutes les définitions à chaque appel : l'API en a besoin pour chercher. Ce qui diminue est ce qui entre **dans le contexte du modèle**. Retirer une définition de `tools` pour « alléger » provoque une erreur dès que l'historique y fait référence.
@@ -218,7 +218,7 @@ Cette voie a un prix. Elle demande une **sandbox**, un environnement isolé sans
 - **La sortie d'un serveur est une entrée non fiable pour un autre.** Le modèle ne voit plus passer les données, donc il ne peut plus rien remarquer.
 - **Un script interrompu laisse des effets partiels.** Il faut des écritures idempotentes et un compte rendu de ce qui est déjà fait.
 
-Sur l'API Claude, cette idée s'appelle **programmatic tool calling**. Elle s'appuie sur l'outil code execution, et tu ouvres chaque outil au script avec `allowed_callers`. Ce champ guide Claude, il n'interdit rien : garde tes contrôles dans le code de l'outil. Un outil fourni par le **MCP connector** ne peut pas être appelé ainsi : passe par ton propre client MCP. Fin 2026, la fonction n'existe ni sur Amazon Bedrock ni sur Vertex AI opéré par Google.
+Sur l'API Claude, cette idée s'appelle **programmatic tool calling**. Elle s'appuie sur l'outil code execution, et tu ouvres chaque outil au script avec `allowed_callers`. Ce champ guide Claude, il n'interdit rien : garde tes contrôles dans le code de l'outil. Un outil fourni par le **MCP connector** ne peut pas être appelé ainsi : passe par ton propre client MCP. Fin 2026, la fonction n'existe ni dans Managed Agents, ni sur Amazon Bedrock, ni sur Vertex AI opéré par Google, ni sur Foundry hébergé par Azure.
 
 ## Comparer les quatre
 

@@ -49,7 +49,7 @@ seg "documents" 26 data "changent chaque jour"
 mark "breakpoint 2"
 seg "historique" 22 code "grandit à chaque tour"
 mark "breakpoint 3"
-seg "question" 12 plain "unique"
+seg "question" 12 human "unique"
 ```
 
 La place d'une seule ligne variable décide donc de tout. `Nous sommes le 25/12/2026 à 20:41:07` change à chaque requête :
@@ -60,11 +60,11 @@ caption: Même contenu, même taille. Seul l'ordre change.
 row "Date en tête du system prompt"
 seg "Date" 9 danger "change"
 seg "Consignes identiques, mais retraitées au prix fort" 79 danger "elles suivent un octet différent"
-seg "Question" 12 plain
+seg "Question" 12 human
 row "Date dans le dernier message"
 seg "Consignes relues depuis le cache" 79 ok "préfixe identique d'une requête à l'autre"
-seg "Date" 9 plain
-seg "Question" 12 plain
+seg "Date" 9 human
+seg "Question" 12 human
 ```
 
 Deux autres gestes vident tout le cache : **modifier la liste d'outils**, puisque `tools` est rendu en premier, et **changer de modèle**, car une entrée de cache appartient à un seul modèle.
@@ -78,10 +78,13 @@ Deux autres gestes vident tout le cache : **modifier la liste d'outils**, puisqu
 | Texte du system prompt | gardé | perdu | perdu |
 | Fast mode, recherche web ou citations, activés ou coupés | gardé | perdu | perdu |
 | `tool_choice`, ajout d'images | gardé | gardé | perdu |
-| `effort` ou réglage du thinking | selon le modèle | selon le modèle | perdu |
+| Réglage du thinking | selon le modèle | selon le modèle | perdu |
+| `effort` au niveau de la requête | selon le modèle | selon le modèle | peut être perdu |
 | Nouveau message à la fin | gardé | gardé | gardé |
 
-Changer le schéma de sortie (`output_config.format`) fait aussi perdre le cache de la conversation. Fixe donc l'effort, le thinking, la vitesse et ce schéma dès le début.
+Changer le schéma de sortie (`output_config.format`) fait aussi perdre le cache de la conversation. Fixe donc le thinking, la vitesse et ce schéma dès le début.
+
+Pour changer l'**effort** en cours de conversation sans perdre le cache, laisse le réglage de la requête tel quel et passe par l'**effort par message** (en bêta). C'est un message `role: "system"` sans texte, avec son propre `output_config`, ajouté à la fin de `messages`. Il marche sur les modèles qui l'acceptent.
 
 ## Où placer les breakpoints
 
@@ -106,6 +109,22 @@ fin -> mix "une boucle d'agent"
 **Cache automatique.** Tu mets `cache_control` au niveau de la requête. L'API pose le breakpoint sur le dernier bloc possible et l'avance à chaque tour. C'est le bon choix par défaut pour une conversation.
 
 **Breakpoint explicite.** Tu poses `cache_control` sur un bloc précis. C'est nécessaire quand le prompt se termine par du contenu unique : des lignes issues d'une recherche, une question isolée. Avec le cache automatique, le breakpoint tomberait après ce contenu unique et chaque requête paierait une écriture que personne ne relira.
+
+**La recherche en arrière.** Si rien ne correspond au breakpoint, l'API recule bloc par bloc, sur 20 blocs au plus. Elle ne cherche pas du contenu stable : elle cherche une **entrée déjà écrite** par une requête précédente, et une entrée ne s'écrit qu'à l'endroit d'un breakpoint.
+
+Prends une étude de notaires. Chaque requête contient un acte en cinq blocs, puis un sixième bloc avec l'heure et la question. L'acte ne change jamais.
+
+```stack
+title: L'API recule, mais ne trouve que ce qu'un breakpoint a écrit
+caption: Deuxième requête sur le même acte. Seule la place du breakpoint change.
+row "Breakpoint après le bloc 6 : rien n'est relu"
+seg "Acte, blocs 1 à 5" 80 danger "identique, mais aucune entrée écrite ici"
+seg "Heure, question" 20 human "bloc 6, breakpoint ici"
+row "Breakpoint après le bloc 5 : l'acte est relu"
+seg "Acte, blocs 1 à 5" 80 ok "entrée écrite par la première requête"
+mark "breakpoint"
+seg "Heure, question" 20 human "bloc 6"
+```
 
 ```python
 client.messages.create(
@@ -215,7 +234,7 @@ s -> d "un tour"
 | Valeur variable en tête (date, UUID, clés JSON sans ordre fixe) | Écriture complète à chaque appel | La déplacer après le breakpoint, trier les clés |
 | Déploiement qui touche au prompt ou aux outils | Lecture correcte, puis nulle d'un coup | Comparer deux requêtes consécutives, ajouter un test de non-régression |
 | Requêtes identiques lancées en même temps | Écritures en rafale au démarrage | En lancer une, attendre son premier token, puis envoyer les autres |
-| Tour qui ajoute 20 blocs ou plus d'un coup | Lecture perdue après les gros tours seulement : la recherche en arrière couvre 20 blocs, celui du breakpoint compris | Ajouter un breakpoint intermédiaire |
+| Tour qui ajoute 20 blocs ou plus d'un coup | Lecture perdue après les gros tours seulement : la recherche en arrière couvre 20 blocs, celui du breakpoint compris | Poser dès le début un breakpoint intermédiaire, pour qu'une entrée y soit déjà écrite |
 | Trafic réparti sur plusieurs workspaces, ou écarts de plus de 5 minutes | Bon en test, mauvais en production | Regrouper le trafic, revoir la durée |
 
 ::: trap `input_tokens` n'est pas la taille du prompt
@@ -282,6 +301,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 | Principe | Correspondance exacte du préfixe |
 | Ordre de rendu | `tools`, `system`, `messages` |
 | Breakpoints | 4 au maximum, à la fin d'un bloc stable |
+| Recherche en arrière | 20 blocs au plus, et seulement vers des entrées déjà écrites à un breakpoint |
 | Durées (TTL) | 5 minutes par défaut ; 1 heure si l'écart entre requêtes est de 5 à 60 minutes |
 | Rentabilité | 2 requêtes avec la durée de 5 minutes, 3 avec celle d'une heure |
 | Preuve | `cache_read_input_tokens > 0` |
@@ -291,6 +311,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 | Isolation | Par modèle ; par workspace sur l'API Claude, par organisation sur Bedrock et Vertex AI ; jamais partagé entre organisations |
 | Invalide tout | Outils modifiés, modèle changé, octet variable en tête |
 | Consigne en cours de route | Message `role: "system"` à la fin, pas d'édition du `system` |
+| Effort en cours de route | Effort par message, pas le réglage de la requête |
 | Emballage | Stable et partagé : cache. Stable et rare : Skill. Variable : dernier message ou outil |
 
 **Le réflexe** : coût d'entrée et premier token montent ensemble, sortie inchangée, donc regarde le cache avant tout le reste.

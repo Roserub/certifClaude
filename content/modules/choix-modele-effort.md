@@ -91,11 +91,11 @@ seg "reprises humaines" 15000 danger "15 000 $"
 row "Modèle B : 2 000 $ d'API"
 seg "API" 2000 claude
 seg "reprises" 4500 danger "4 500 $"
-seg "8 700 $ de moins que A" 8700 ok
+seg "8 700 $ de moins que A" 8700 plain
 row "Cascade : 400 $ d'API"
 seg "" 400 claude
 seg "reprises" 4500 danger "4 500 $"
-seg "10 300 $ de moins que A" 10300 ok
+seg "10 300 $ de moins que A" 10300 plain
 ```
 
 Le modèle « dix fois moins cher » coûte plus du double. La troisième colonne montre l'intérêt d'une cascade, et sa condition : le **validateur**. S'il ne repère que la moitié des échecs de A, 5 000 documents faux partent en production sans que personne ne les voie.
@@ -118,15 +118,15 @@ seg "échecs" 100.8 danger
 row "medium : 0,79 $"
 seg "modèle" 21 claude
 seg "échecs" 57.6 danger
-seg "économisé" 33.2 plain
+seg "gagné" 33.2 plain
 row "high : 0,67 $"
 seg "modèle" 29 claude
 seg "échecs" 37.6 danger
-seg "économisé" 45.2 ok
+seg "gagné" 45.2 plain
 row "xhigh : 1,00 $"
 seg "modèle" 74 claude
 seg "échecs" 26.4 danger
-seg "économisé" 11.4 plain
+seg "gagné" 11.4 plain
 ```
 
 Même modèle, même courbe, trois réponses différentes. Le bon effort dépend du **coût d'un échec pour le métier**. Voilà ce que veut dire « maximiser un résultat métier mesurable sous plafond » : la valeur du dernier point de qualité doit dépasser ce qu'il coûte, et le total doit rester sous le plafond. Une option qui rapporte plus mais dépasse le plafond reste éliminée.
@@ -165,7 +165,7 @@ Quand la qualité manque, monte l'effort, puis passe au tier suivant **en repart
 
 **Changer de modèle en pleine conversation.** Le cache est propre à chaque modèle. Le raisonnement déjà produit ne suit pas toujours : selon le couple de modèles, l'API retire sans erreur les blocs que le nouveau ne sait pas lire. Isole plutôt le travail dans un sous-agent.
 
-**Changer l'effort global à chaque tour.** Ça invalide le cache des messages, et parfois celui des outils et du system prompt selon le modèle. Fixe-le au début de la session. Sur les modèles récents, un réglage d'effort par message (en bêta) évite cette perte. Autre voie, si quelques tours seulement sont difficiles : garde un effort fixe dans la session principale et confie ces tours à un sous-agent réglé plus haut. Il travaille dans son propre contexte, donc le cache de la conversation principale reste valide.
+**Changer l'effort global à chaque tour.** Ça peut invalider le cache des messages, et aussi celui des outils et du system prompt selon le modèle. Fixe-le au début de la session. Sur les modèles récents, un réglage d'effort par message (en bêta) évite cette perte. Autre voie, si quelques tours seulement sont difficiles : garde un effort fixe dans la session principale et confie ces tours à un sous-agent réglé plus haut. Il travaille dans son propre contexte, donc le cache de la conversation principale reste valide.
 :::
 
 ### Thinking natif ou « réfléchis étape par étape »
@@ -259,7 +259,7 @@ Trois limites se ressemblent et n'agissent pas au même endroit.
 | **Task budget** (en bêta) | Toute la boucle d'agent | Oui, avec un décompte | Indicatif : Claude se rythme et conclut |
 | Plafond dans le harness | Ce que tu veux : tours, dollars, durée | Non, sauf si tu le dis | Arrêt garanti |
 
-Un task budget évite l'agent qui explore sans fin, car Claude sait combien il lui reste. Il ne garantit rien : le vrai plafond de dépense reste dans ton code. Mesure d'abord la consommation de tokens par tâche sans budget, puis pars de son 99e centile. Trop serré, il pousse Claude à bâcler ou à s'arrêter tôt.
+Un task budget évite l'agent qui explore sans fin, car Claude sait combien il lui reste. Il ne garantit rien : le vrai plafond de dépense reste dans ton code. Mesure d'abord la consommation de tokens par tâche sans budget, puis pars de son 99e centile. Trop serré, il pousse Claude à réduire la tâche, à s'arrêter tôt, ou à la refuser. Ce réglage n'existe ni dans Claude Code ni dans Managed Agents. Managed Agents a son propre **budget de session**, qui est un vrai plafond : la session se met en pause quand il est atteint.
 
 ::: case Le contrôle de factures sous trois limites
 **Situation.** 60 000 dossiers par mois. Une réponse est attendue en 10 s au p95, car un agent patiente devant l'écran. Le budget modèle est de 6 000 $ par mois. Une erreur coûte 4 $ de reprise. Mesures (illustratives) sur 3 000 dossiers réels :

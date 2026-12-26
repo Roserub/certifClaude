@@ -35,7 +35,7 @@ Tu demandes à Claude « Quelle est la capitale du Pérou ? », puis « Et sa po
 
 ```stack
 title: À chaque tour, tu renvoies tout ce qui précède
-caption: Q pour question, R pour réponse. La partie fixe revient à chaque fois et l'historique s'allonge. Le blanc sert d'échelle.
+caption: Q pour question, R pour réponse. La partie fixe revient à chaque fois et l'historique s'allonge. La zone en pointillé sert d'échelle.
 row "Tour 1"
 seg "tools + system" 30 claude "fixe"
 seg "question 1" 12 human
@@ -77,10 +77,12 @@ response = client.messages.create(
 | `model` | ID du modèle | Snapshot figé, voir [les modèles](#/m/modeles) |
 | `max_tokens` | Plafond de sortie de **cette** requête | Obligatoire. Le modèle ne le voit pas : il est coupé, il ne se dépêche pas |
 | `system` | Consignes de l'opérateur | Hors de `messages`, rendu avant lui |
-| `messages` | L'historique complet | Le premier message est `user` |
+| `messages` | L'historique complet | Deux messages de suite du même rôle sont fusionnés |
 | `tools`, `tool_choice` | Outils disponibles | Voir [les outils](#/m/tool-use) |
-| `output_config` | `effort` et `format` (schéma de sortie) | Le changer en route casse le cache |
+| `output_config` | `effort` et `format` (schéma de sortie) | Changer `format` en route casse le cache. Changer `effort` peut le casser aussi |
 | `stream` | Réponse au fil de l'eau | À utiliser dès que la sortie peut être longue |
+
+Avec des outils serveur, une requête peut appeler le modèle plusieurs fois. `max_tokens` borne alors chaque appel, et la sortie totale facturée peut le dépasser.
 
 ### Les rôles
 
@@ -182,23 +184,25 @@ La liste s'allonge avec le temps. Une neuvième valeur existe déjà en bêta : 
 ```flow
 title: D'abord le statut HTTP, ensuite stop_reason
 dir: TB
-node r "Réponse reçue" claude
 node h "Statut HTTP ?" plain
-node e4 "400, 401, 403, 404, 413\ncorriger, sans réessayer" danger
+node e4 "400 à 404, 413\ncorriger, sans réessayer" danger
 node e5 "429 et 5xx\nattendre puis réessayer" data
 node s "stop_reason ?" plain
 node fin "Terminé\nend_turn\nstop_sequence" ok
 node cont "À poursuivre\ntool_use\npause_turn" code
-node tronc "Tronqué\nmax_tokens\nfenêtre pleine" danger
-node ref "Inexploitable\nrefusal\nschéma non tenu" danger
-r -> h
+node non "Rien à exploiter\nn'exécuter aucun outil" danger
+node tronc "Tronqué\nmax_tokens\nfenêtre pleine" data
+node ref "À jeter\nrefusal\nschéma non tenu" data
+node inc "Valeur inconnue\ns'arrêter, journaliser" human
 h -> e4 "ta requête"
 h -> e5 "débit ou service"
 h -> s "200"
 s -> fin
 s -> cont
-s -> tronc
-s -> ref
+s -> non "tout le reste"
+non -> tronc
+non -> ref
+non -> inc "par défaut"
 ```
 
 ```python
@@ -239,7 +243,7 @@ Après des résultats d'outils, Claude peut rendre une réponse sans contenu. La
 Trois subtilités qui font la différence :
 
 - **Le SDK réessaie déjà.** Par défaut, deux tentatives de plus sur les erreurs réseau, 408, 409, 429 et 5xx, en respectant `retry-after`. Si ton code et ton maillage Istio réessaient aussi, les étages se multiplient. Garde un seul étage de retry, avec un plafond.
-- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, c'est un plafond de dépense mensuel. Attendre quelques secondes n'y changera rien. Une limite de dépense que tu as fixée toi-même renvoie, elle, un 400.
+- **Un 429 n'est pas toujours un problème de débit.** S'il porte le code d'erreur `enforced_spend_limit_reached`, c'est un plafond de dépense mensuel. Attendre quelques secondes n'y changera rien. Une limite de dépense que tu as fixée toi-même renvoie, elle, un 400 (sauf sur le workspace Claude Code, où elle peut renvoyer un 429).
 - **Dépasser la fenêtre dès l'entrée donne un 400** (« prompt is too long »). La dépasser pendant la génération donne un 200 avec `model_context_window_exceeded`.
 
 ```flow
@@ -336,7 +340,7 @@ Ce que le schéma ne fait pas :
 - Il peut, rarement, ne pas être respecté. Les modèles postérieurs à la génération 5.5 le signalent par `schema_enforcement_failed`. Les autres, dont Haiku 5.5, ne disent rien : valide la sortie dans ton code.
 - Sans place pour `null`, il pousse Claude à inventer un champ manquant.
 
-Le premier appel avec un nouveau schéma paie un temps de compilation. Garde donc des schémas stables, et n'en génère pas un par requête.
+L'API compile le schéma avant de lancer Claude, ce qui peut ralentir la réponse, surtout avec un gros schéma modifié. Trop de schémas différents finissent même en 429. Garde donc des schémas stables, et n'en génère pas un par requête.
 
 ## Citations, PDF et images
 
@@ -350,7 +354,7 @@ Le premier appel avec un nouveau schéma paie un temps de compilation. Garde don
 
 ## Compter avant d'envoyer, ou envoyer plus tard
 
-`POST /v1/messages/count_tokens` prend le même corps de requête et renvoie le nombre de tokens d'entrée **sans lancer le modèle**. Sers-t'en comme d'un admission controller : tu comptes un document fourni par un utilisateur, et tu refuses, découpes ou routes avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras.
+`POST /v1/messages/count_tokens` reçoit tes messages, ton system prompt et tes outils, et **estime** les tokens d'entrée **sans lancer le modèle**. Sers-t'en comme d'un admission controller : tu comptes un document fourni par un utilisateur, et tu refuses, découpes ou routes avant de payer. Le compte dépend du modèle, donc passe l'ID que tu utiliseras. Deux limites : images et PDF doivent être en base64, et la plupart des outils serveur sont refusés.
 
 La **Message Batches API** traite les mêmes requêtes en différé, dans les 24 heures, à moitié prix. Les outils serveur y fonctionnent. Un appel à **ton** outil demande une nouvelle requête, donc pas de boucle d'agent : voir [débit et capacité](#/m/debit-capacite).
 
@@ -391,7 +395,7 @@ La **Message Batches API** traite les mêmes requêtes en différé, dans les 24
 | `max_tokens` | Relever ou baisser l'effort ; jamais à l'identique |
 | `model_context_window_exceeded` | Réduire le contexte |
 | `refusal` | HTTP 200 ; `stop_details.category` ; fallback évalué ou humain |
-| 429, 5xx | Réessayer. Le SDK le fait déjà deux fois. Un seul étage de retry |
+| 429, 5xx | Réessayer, sauf plafond de dépense. Le SDK le fait déjà deux fois. Un seul étage de retry |
 | Panne qui dure | Circuit breaker, puis fallback évalué, puis dégradation annoncée |
 | 400 à 404, 413 | Corriger, ne pas réessayer |
 | Erreur en plein stream | Après un 200, non réessayée par le SDK |

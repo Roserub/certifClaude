@@ -114,7 +114,7 @@ title: Où tombe la coupe décide de la réponse
 caption: Politique de frais. Question posée : « mon repas à 40 euros sur un salon est-il remboursé ? »
 row "Taille fixe : la recherche ramène la règle, sans son exception"
 seg "Passage 12, trouvé" 50 danger "« repas remboursés jusqu'à 25 euros »"
-seg "Passage 13, manqué" 50 plain "« ne s'applique pas aux salons »"
+seg "Passage 13, manqué" 50 data "« ne s'applique pas aux salons »"
 row "Par section : la règle et l'exception arrivent ensemble"
 seg "Section « Repas », trouvée" 100 ok "« jusqu'à 25 euros […] ne s'applique pas aux salons »"
 ```

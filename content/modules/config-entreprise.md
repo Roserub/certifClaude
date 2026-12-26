@@ -54,6 +54,8 @@ Prends 300 développeurs. Tu veux que personne n'utilise `bypassPermissions` et 
 | MDM | Préférences gérées macOS, registre `HKLM` sous Windows | Par ton outil de gestion de parc | Protégé par les droits administrateur, vaut pour tout fournisseur | N'atteint pas les sessions cloud hébergées par Anthropic |
 | Fichier | `managed-settings.json` dans un dossier système (`/etc/claude-code/` sous Linux) | Dès que le fichier change | Se glisse dans une image de runner ou de poste | Un administrateur local peut le modifier |
 
+Sous Windows, une politique peut aussi vivre dans le registre `HKCU`. L'utilisateur peut y écrire : c'est une valeur par défaut commode, pas un contrôle.
+
 ```flow
 title: Un seul canal géré gagne, le développeur ne fait que compléter
 caption: Comportement par défaut. Le rang 1 non vide écarte les rangs 2 et 3.
@@ -76,17 +78,17 @@ Le MDM livre quarante règles depuis un an. Un collègue ajoute dans la console 
 :::
 
 ```stack
-title: Une clé ajoutée en haut, quarante règles perdues en bas
-caption: Lis de haut en bas. Seule la dernière ligne garde les deux canaux.
+title: Une clé dans la console éteint quarante règles du MDM
+caption: Le même poste à trois moments. La console passe toujours avant le MDM.
 row "Hier"
 seg "Console" 10 plain "vide"
-seg "MDM" 20 ok "40 règles appliquées"
-row "Aujourd'hui"
+seg "MDM" 10 ok "40 règles appliquées"
+row "Aujourd'hui, sans fusion"
 seg "Console" 10 ok "1 clé appliquée"
-seg "MDM" 20 danger "40 règles ignorées"
-row "Avec fusion"
+seg "MDM" 10 danger "40 règles ignorées"
+row "Aujourd'hui, avec fusion"
 seg "Console" 10 ok "1 clé appliquée"
-seg "MDM" 20 ok "40 règles appliquées"
+seg "MDM" 10 ok "40 règles appliquées"
 ```
 
 Le remède : choisir un canal unique, ou mettre `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. Les listes s'additionnent alors et le verrou le plus strict gagne. Une exception à connaître : une allowlist de restriction, comme `allowedMcpServers`, vient entière du canal le plus haut qui la définit. Additionner deux listes d'autorisations élargirait la politique.
@@ -118,15 +120,15 @@ note c "Clé absente : la session peut démarrer sans politique distante" danger
 note c "Clé à true : Claude Code s'arrête" ok
 ```
 
-`forceRemoteSettingsRefresh: true` rend le démarrage **fail closed** : pas de politique fraîche, pas de session. Sans elle, le client continue sur sa copie en cache. Si la copie manque, une personne connectée avec un compte Team ou Enterprise est en général déjà bloquée, mais une session par clé ou par token peut partir sans politique. Pose cette clé par MDM ou par fichier, sinon elle n'est pas là au moment où elle compte. Le prix est clair : si `api.anthropic.com` est injoignable, plus personne ne travaille. Une session qui ne consulte jamais la console, comme sur Bedrock, n'est pas concernée par cette clé.
+`forceRemoteSettingsRefresh: true` rend le démarrage **fail closed** : pas de politique fraîche, pas de session. Sans elle, le client continue sur sa copie en cache. Si la copie manque, une personne connectée avec un compte Team ou Enterprise est en général déjà bloquée, mais une session par clé ou par token peut partir sans politique. Pose cette clé par MDM ou par fichier, sinon elle n'est pas là au moment où elle compte. Le prix est clair : si `api.anthropic.com` est injoignable, plus aucune de ces sessions ne démarre. Une session qui ne consulte jamais la console, comme sur Bedrock, n'est pas concernée par cette clé.
 
 ::: key
-Postes gérés : MDM. Sessions cloud et postes non gérés : console. Runners de CI et parcs sur un cloud tiers : fichier. Si tu combines, décide explicitement comment les canaux se composent.
+Postes gérés : MDM. Sessions cloud et postes non gérés : console. Runners de CI : fichier dans l'image. Parcs sur un cloud tiers : MDM ou fichier. Si tu combines, décide explicitement comment les canaux se composent.
 :::
 
 ## Ce que le développeur peut encore changer
 
-Un réglage géré l'emporte sur une **valeur simple**. Sur une **liste**, les niveaux s'additionnent. C'est la source d'erreur la plus fréquente : tu livres `permissions.allow` avec dix commandes sûres, un développeur en ajoute une onzième chez lui, et elle marche.
+Un réglage géré l'emporte sur une **valeur simple**. Sur une **liste**, les niveaux s'additionnent, sauf pour quelques listes de modèles comme `availableModels`. C'est une source d'erreur fréquente : tu livres `permissions.allow` avec dix commandes sûres, un développeur en ajoute une onzième chez lui, et elle marche.
 
 | Tu veux | La liste seule ne suffit pas | Le verrou |
 |---|---|---|
@@ -135,7 +137,9 @@ Un réglage géré l'emporte sur une **valeur simple**. Sur une **liste**, les n
 | Seuls nos serveurs MCP approuvés se connectent | `allowedMcpServers` | `allowManagedMcpServersOnly` |
 | Seuls nos domaines sont joignables depuis Bash | `sandbox.network.allowedDomains` | `sandbox.network.allowManagedDomainsOnly` |
 
-Deux effets de bord. `allowManagedPermissionRulesOnly` ignore **toutes** les règles des fichiers du développeur, y compris ses `deny` utiles : recopie les bonnes au centre. Il ignore aussi l'option `--allowedTools`. Un job de CI qui comptait sur elle perd son allowlist : place-la dans le fichier géré du runner.
+Deux effets de bord. `allowManagedPermissionRulesOnly` écarte les règles des fichiers du développeur, y compris ses `deny` utiles : recopie les bonnes au centre. Il ignore aussi l'option `--allowedTools`. Un job de CI qui comptait sur elle perd son allowlist : place-la dans le fichier géré du runner.
+
+Une brèche reste ouverte quand la sandbox est active. Les règles `WebFetch(domain:...)` et `Edit` du développeur élargissent encore ce que les commandes peuvent joindre et écrire. `allowManagedDomainsOnly` ferme la partie réseau.
 
 Certaines clés gérées ne sont que des **valeurs de départ**. `model` se change avec `/model`, `permissions.defaultMode` se change en session. Pour limiter vraiment, ajoute la clé qui ferme : `availableModels` avec `enforceAvailableModels` pour les modèles, `maxEffortLevel` pour l'effort, les deux clés ci-dessous pour les modes.
 
@@ -148,10 +152,10 @@ Certaines clés gérées ne sont que des **valeurs de départ**. `model` se chan
 | CI | `dontAsk` et une allowlist courte | `bypassPermissions` | Personne ne répond, le refus doit être la règle |
 | Conteneur jetable, sans secret | `bypassPermissions` toléré | Rien de plus | L'isolation porte le risque |
 
-`permissions.disableBypassPermissionsMode: "disable"` retire `bypassPermissions` et neutralise l'option `--dangerously-skip-permissions`. `permissions.disableAutoMode: "disable"` retire `auto`. `defaultMode`, lui, choisit d'où l'on part, pas où l'on a le droit d'aller.
+`permissions.disableBypassPermissionsMode: "disable"` retire `bypassPermissions` et neutralise l'option `--dangerously-skip-permissions`. `permissions.disableAutoMode: "disable"` retire `auto`. `defaultMode`, lui, choisit d'où l'on part, pas où l'on a le droit d'aller. Sans lui, un terminal récent démarre en `auto`, et `claude -p` en `default`.
 
 ::: note Ce qui se passe quand on demande un mode interdit
-La session **démarre quand même**, dans un autre mode : celui de `permissions.defaultMode` s'il est fixé, sinon `default` avec `claude -p`. Aucune erreur n'arrête le job (vérifié sur Claude Code 2.1.358). En CI, la suite est trompeuse en `default` : personne ne répond, les appels à approuver sont refusés, et le job peut finir au vert sans avoir rien fait. Pour contrôler l'interdiction, lis le champ `permissionMode` du message `system/init` dans la sortie `stream-json`. Pour que le job travaille, donne-lui `dontAsk` et ses règles `allow`.
+La session **démarre quand même**, dans un autre mode. Si `bypassPermissions` est interdit, elle prend celui de `permissions.defaultMode`, sinon le mode de départ intégré, qui est `default` avec `claude -p`. Si c'est `auto` qui est interdit, elle démarre en `default`. Aucune erreur n'arrête le job (vérifié sur Claude Code 2.1.358). En CI, la suite est trompeuse en `default` : personne ne répond, les appels à approuver sont refusés, et le job peut finir au vert sans avoir rien fait. Pour contrôler l'interdiction, lis le champ `permissionMode` du message `system/init` dans la sortie `stream-json`. Pour que le job travaille, donne-lui `dontAsk` et ses règles `allow`.
 :::
 
 ### Hooks gérés
@@ -193,7 +197,7 @@ Alors pourquoi garder les trois premières lignes ? Parce qu'elles servent à au
 
 ### La sandbox comme condition de démarrage
 
-La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manque, Claude Code affiche un avertissement puis exécute les commandes sans elle. Trois clés changent cela :
+La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manque, Claude Code refuse la première commande, avec un message qui dit que la sandbox est coupée pour la session. Il exécute ensuite les suivantes sans elle. Trois clés changent cela :
 
 - `sandbox.enabled: true` l'active ;
 - `sandbox.failIfUnavailable: true` refuse de démarrer si elle ne peut pas fonctionner ;
@@ -320,8 +324,8 @@ La dernière ligne revient en examen. Les tableaux de bord d'Anthropic ne couvre
 Tu reçois des métriques comme `claude_code.token.usage`, `claude_code.cost.usage` ou `claude_code.commit.count`, et des événements comme `claude_code.tool_result`. Trois précautions :
 
 - **Le coût est une estimation**, calculée au tarif public. `modelPricing` permet d'y mettre tes tarifs négociés. La facture reste la référence.
-- **Le contenu est masqué par défaut.** `OTEL_LOG_USER_PROMPTS` ajoute le texte des prompts, `OTEL_LOG_TOOL_DETAILS` les commandes et les noms d'outils. N'active que ce que tu as le droit de conserver, et relis [la conformité](#/m/conformite).
-- **Un dépôt ne peut pas détourner la télémétrie** : ses variables d'export sont ignorées. C'est donc bien au centre de la configurer.
+- **Le contenu est masqué par défaut.** `OTEL_LOG_USER_PROMPTS` ajoute le texte des prompts et, si tu ne règles rien d'autre, celui des réponses. `OTEL_LOG_ASSISTANT_RESPONSES` à `0` garde les réponses masquées. `OTEL_LOG_TOOL_DETAILS` ajoute les commandes et les paramètres des outils. N'active que ce que tu as le droit de conserver, et relis [la conformité](#/m/conformite).
+- **Un dépôt ne peut pas détourner la télémétrie** : il ne peut ni l'activer, ni choisir sa destination. Il peut encore couper un signal avec la valeur `none`, sauf si les managed settings fixent cette variable. C'est donc bien au centre de la configurer.
 
 Mesure l'adoption et le résultat, pas le volume seul. Beaucoup de tokens peut signaler une équipe productive ou des sessions jamais vidées.
 
@@ -365,7 +369,7 @@ const revue = query({
       securite: {
         description: "Cherche les failles dans un diff",
         prompt: "Tu ne signales que des failles démontrables.",
-        tools: ["Read", "Grep"],                        // sinon il hérite de tout
+        tools: ["Read", "Grep"],                        // sinon il hérite des outils de la session
         maxTurns: 15,
       },
     },
@@ -377,10 +381,10 @@ const revue = query({
 
 Quatre lectures d'examen :
 
-- `settingSources: []` coupe les fichiers utilisateur, projet et local. Il **ne coupe pas** les managed settings : la politique de la machine s'applique aussi à ton service. Il ne coupe pas non plus l'auto memory : pour un service partagé entre clients, ajoute `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` et un `CLAUDE_CONFIG_DIR` par client.
+- `settingSources: []` coupe les réglages utilisateur, projet et local. Il **ne coupe pas** les managed settings : la politique de la machine s'applique aussi à ton service. `~/.claude.json` et l'auto memory restent lus aussi. Ce n'est donc **pas une isolation entre clients** : donne à chaque client son propre système de fichiers, et ajoute `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
 - L'option omise charge tout, hooks du dépôt compris. Si tu as besoin du `CLAUDE.md`, ajoute `"project"` en connaissance de cause.
 - `allowedTools` approuve d'avance, `tools` limite ce qui existe. Le premier sans le second laisse Bash visible.
-- `bypassPermissions` exige `allowDangerouslySkipPermissions: true`. Si tu lis cette ligne en revue de code, demande où est l'isolation.
+- `bypassPermissions` va de pair avec `allowDangerouslySkipPermissions: true`. Si tu lis l'un ou l'autre en revue de code, demande où est l'isolation.
 
 ## Gouverner ce qui est partagé
 
@@ -389,7 +393,7 @@ Un prompt copié dans douze dépôts devient douze prompts. Une Skill sans propr
 | Objet | Barre de qualité | Barre de sûreté | Contrôle à la sortie |
 |---|---|---|---|
 | Prompt ou `CLAUDE.md` commun | Un cas d'usage, des exemples testés, une version | Aucun secret, aucune règle qui devrait être un hook | Retiré du dépôt source |
-| Skill | Evals avec et sans la Skill | Relecture des scripts embarqués | Retirée de la marketplace |
+| Skill | Evals avec et sans la Skill | Relecture des scripts embarqués | Retirée de la marketplace **et** désinstallée des postes |
 | Serveur MCP | Outils nommés sans ambiguïté, erreurs exploitables | Lecture seule d'abord, moindre privilège, identité par personne, journal | Entrée dans `deniedMcpServers` |
 
 Le cycle est le même pour les trois :
@@ -399,6 +403,8 @@ Le cycle est le même pour les trois :
 3. **Généralisation.** Version épinglée, notes de version, rollback testé.
 4. **Revue périodique.** Usage lu dans la télémétrie, evals rejouées au changement de modèle. Sans propriétaire ou sans usage, l'objet sort.
 5. **Dépréciation.** Annonce, remplaçant, date, puis blocage technique. Une annonce sans blocage ne finit jamais.
+
+Retirer un plugin de la marketplace ne suffit pas : la copie déjà installée continue de tourner. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json` pour que Claude Code la désinstalle des postes.
 
 ```matrix
 title: Imposer, borner, proposer ou laisser libre
@@ -448,7 +454,8 @@ La politique elle-même se déploie comme du code : dans git, relue, d'abord sur
 | Démarrage fail closed | `forceRemoteSettingsRefresh`, posé par MDM ou fichier |
 | Console et CI | Une clé d'une autre organisation ne reçoit pas la politique |
 | Verrouiller une liste | `allowManagedPermissionRulesOnly`, `allowManagedHooksOnly`, `allowManagedMcpServersOnly`, `allowManagedDomainsOnly` |
-| Interdire un mode | `disableBypassPermissionsMode`, `disableAutoMode` ; la session retombe sur `defaultMode`, sinon `default` en headless |
+| Interdire `bypassPermissions` | `disableBypassPermissionsMode` ; la session retombe sur `defaultMode`, sinon sur le mode de départ intégré (`default` en headless) |
+| Interdire `auto` | `disableAutoMode` ; une session qui devait démarrer en `auto` démarre en `default` |
 | Valeur de départ seulement | `model`, `defaultMode`, `effortLevel` |
 | Sandbox obligatoire | `enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false` |
 | Hors sandbox | Hooks, serveurs MCP locaux, outils fichiers et web |
@@ -457,9 +464,9 @@ La politique elle-même se déploie comme du code : dans git, relue, d'abord sur
 | MCP bloqué | `deniedMcpServers` gagne toujours ; viser l'URL ou la commande |
 | Route obligatoire | `allowedProviders` et l'URL dans le `env` du même canal, par MDM ou fichier |
 | Cloud tiers | Épingler les modèles, mesurer par OpenTelemetry |
-| Contenu des prompts | Absent de la télémétrie par défaut |
+| Contenu des prompts et des réponses | Absent de la télémétrie par défaut |
 | CI | `dontAsk`, allowlist, réglages du dépôt ignorés, budget, politique dans l'image |
-| SDK | `settingSources: []` isole, les managed settings restent |
-| Sous-agent | Sans `tools`, il hérite de tout |
-| Objet partagé | Propriétaire, evals, revue, version, date de sortie |
+| SDK | `settingSources: []` coupe les réglages utilisateur, projet et local. Managed settings, `~/.claude.json` et auto memory restent lus : ce n'est pas une isolation entre clients |
+| Sous-agent | Sans `tools`, il hérite de tous les outils ouverts aux sous-agents, MCP compris. Quelques-uns, comme `AskUserQuestion`, sont toujours retirés |
+| Objet partagé | Propriétaire, evals, revue, version, date de sortie, désinstallation |
 | Configurations par groupe | Une seule par membre, sans fusion |

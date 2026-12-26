@@ -145,7 +145,7 @@ r -> b "panne"
 r --> c "incertain"
 ```
 
-**Motif** : des catégories nettes, à traiter différemment. On y gagne en qualité (un prompt par métier) ou en coût (les questions simples vont au petit modèle). **Risque** : un mauvais aiguillage condamne la suite. Un routeur juste à 90 % plafonne tout le système à 90 %, quelle que soit la qualité des branches.
+**Motif** : des catégories nettes, à traiter différemment. On y gagne en qualité (un prompt par métier) ou en coût (les questions simples vont au petit modèle). **Risque** : un mauvais aiguillage condamne la suite. Si chaque demande mal aiguillée échoue, un routeur juste à 90 % plafonne tout le système à 90 %, quelle que soit la qualité des branches.
 
 ### 3. Parallelization : plusieurs appels en même temps
 
@@ -209,7 +209,7 @@ b -> s
 c --> s
 ```
 
-**Motif** : le nombre et la nature des sous-tâches dépendent de ce qu'on découvre. C'est la seule différence avec la parallelization, et elle suffit à trancher : si ton **code** connaît les morceaux, c'est de la parallelization ; si **Claude** les trouve, c'est un orchestrateur. **Risque** : des morceaux qui se recouvrent, ou un trou que personne ne signale. Le [module multi-agents](#/m/multi-agents) lui est consacré.
+**Motif** : le nombre et la nature des sous-tâches dépendent de ce qu'on découvre. C'est la différence clé avec la parallelization, et elle suffit à trancher : si ton **code** connaît les morceaux, c'est de la parallelization ; si **Claude** les trouve, c'est un orchestrateur. **Risque** : des morceaux qui se recouvrent, ou un trou que personne ne signale. Le [module multi-agents](#/m/multi-agents) lui est consacré.
 
 ### 5. Evaluator-optimizer : produire, critiquer, recommencer
 
@@ -303,6 +303,31 @@ Une Skill décrit l'étape « faire valider par la conformité ». Claude la sui
 
 Une erreur fréquente consiste à créer un agent par métier (facturation, livraison, technique) avec un routeur devant. Si ces agents lisent les mêmes données et sont souvent appelés ensemble, un seul agent avec une Skill par métier fait mieux : pas d'aiguillage à rater, pas de contexte perdu à la passation (handoff).
 
+### Une Skill par domaine, un propriétaire par Skill
+
+Découper par domaine change aussi **qui met à jour quoi**. Prends un transporteur dont l'assistant suit trois procédures : la douane, les matières dangereuses et les litiges. Dans un seul grand system prompt, chaque changement de règle passe par l'équipe de l'application, et toute la suite de tests est à refaire. Avec trois Skills, chaque service tient la sienne.
+
+```flow
+title: La douane change sa règle, le reste ne bouge pas
+caption: Seule la Skill de la douane change de version. L'application n'est pas redéployée.
+dir: TB
+node d "Service douane\npublie la version 7" human
+node m "Service sécurité\nne change rien" human
+node l "Service litiges\nne change rien" human
+node sd "Skill douane\nversion 6, puis 7" ok
+node sm "Skill matières\nversion 3" data
+node sl "Skill litiges\nversion 11" data
+node a "Assistant\nmême code" claude
+d -> sd
+m -> sm
+l -> sl
+sd -> a
+sm -> a
+sl -> a
+```
+
+En production, l'application lit un **numéro de version figé** dans sa configuration. Le service douane publie la version 7, fait passer les evals, puis change ce numéro. Sans version figée, l'API prend la dernière version : une publication change aussitôt le comportement de l'agent, sans test.
+
 ## Ce que chaque choix délègue
 
 Chaque patron trace une **frontière de délégation**, c'est-à-dire la ligne entre ce que Claude décide et ce que tu as fixé. Elle détermine où peut se glisser une erreur, et ce que tu pourras expliquer à un auditeur.
@@ -315,7 +340,7 @@ Chaque patron trace une **frontière de délégation**, c'est-à-dire la ligne e
 | Agent | Les étapes, les outils, l'arrêt | Les outils, les droits, les limites | Trace complète, eval du résultat final |
 | Skill (en plus) | Quand la charger, comment l'appliquer | Quelles Skills existent, leur version | Un propriétaire, une revue, une version figée |
 
-La **réutilisation** suit la même ligne. Une Skill, un outil ou une description de sous-agent se partagent entre équipes et se versionnent comme une image de conteneur. Une chaîne de prompts codée dans un service se partage mal. Quand un énoncé insiste sur « dix équipes » et « une seule source de vérité », pense Skill ou serveur MCP commun, avec un propriétaire. Quand il insiste sur « processus réglementé » et « chaque étape prouvée », pense workflow.
+La **réutilisation** suit la même ligne. Une Skill, un outil ou une description de sous-agent se partagent entre équipes et se versionnent comme une image de conteneur. Une chaîne de prompts codée dans un service se partage mal. Quand un énoncé insiste sur « dix équipes » et « une seule source de vérité », pense Skill ou serveur MCP commun, avec un propriétaire. Pour un « processus réglementé », cherche ce que la règle exige. Si l'**ordre des étapes** doit être imposé ou prouvé, c'est un workflow. Si c'est la **procédure écrite** qui doit être versionnée, relue et approuvée, c'est une Skill. Les deux se combinent : le code tient l'ordre, et la Skill porte la méthode de chaque étape.
 
 ```flow
 title: Choisir le patron : quatre questions, dans cet ordre
@@ -382,7 +407,7 @@ a -> h "90 restantes"
 
 ```stack
 title: Le coût total baisse quand l'agent ne traite que les échecs
-caption: Pour 1 000 demandes, avec une reprise humaine à 6 €. En bleu, les appels à Claude : 40 €, 220 €, puis 80 €.
+caption: Pour 1 000 demandes, avec une reprise humaine à 6 €. En rose, les appels à Claude : 40 €, 220 €, puis 80 €.
 row "Workflow seul : 1 120 €"
 seg "" 40 claude
 seg "reprises humaines" 1080 danger "1 080 €"
@@ -465,7 +490,9 @@ Le choix de la surface et du runtime a son propre [module](#/m/surfaces-runtimes
 | Critères clairs, la critique améliore | Evaluator-optimizer, avec limite d'essais |
 | Chemin imprévisible, retours vérifiables | Agent, avec limites |
 | Savoir-faire partagé entre équipes | Skill versionnée, avec un propriétaire |
-| Processus réglementé, parcours prouvé | Workflow |
+| Règles d'un seul domaine qui changent souvent | Une Skill par domaine, mise à jour par son service |
+| Processus réglementé, ordre des étapes imposé ou prouvé | Workflow |
+| Processus réglementé, procédure à versionner et à relire | Skill, version figée en production |
 | 90 % des trajectoires identiques | De l'agent vers le workflow |
 | Branches et exceptions qui se multiplient | Du workflow vers l'agent |
 | Échecs concentrés sur les cas rares | Hybride : workflow, puis agent sur les échecs |

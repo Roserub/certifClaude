@@ -111,7 +111,7 @@ Le tracing du SDK se met dans le code. Celui de l'API se configure par un admini
 
 ```flow
 title: Une requête, deux spans du même nom, reliés par traceparent
-caption: En vert, ce que voit le SDK dans ton processus. En bleu, ce que seule l'API voit. Compter les deux spans messages.create double les tokens.
+caption: En turquoise, ce que voit le SDK dans ton processus. En rose, ce que seule l'API voit. Compter les deux spans messages.create double les tokens.
 dir: TB
 node t "Ton span de tâche" code
 node k "Span du SDK\nmessages.create, CLIENT" code
@@ -184,9 +184,9 @@ note w,a "sans injection : trace orpheline" danger
 
 | Frontière | Ce qui casse le contexte | Ce qu'il faut faire |
 |---|---|---|
-| Threads | Un pool de threads ne copie pas le contexte courant | Copier le contexte et lancer la fonction dedans |
+| Threads | En Python ou en Java, un pool de threads ne copie pas le contexte courant | Copier le contexte et lancer la fonction dedans |
 | File de messages | Aucun header HTTP | Mettre `traceparent` dans les métadonnées du message |
-| Traitement différé ou fan-in | Le parent est déjà terminé | Utiliser un **span link** au lieu d'un parent |
+| Traitement différé ou fan-in | Le parent est déjà terminé, ou il y en a plusieurs | Utiliser un **span link** au lieu d'un parent |
 | Client HTTP maison vers l'API | Le header n'est pas ajouté | Injecter `traceparent` avec le propagateur W3C |
 | Agent SDK | Rien : le SDK injecte le contexte dans le processus qu'il lance | Appeler `query()` depuis un span actif |
 
@@ -210,16 +210,16 @@ Dans la réponse de l'API Messages, `usage.input_tokens` **exclut** le cache. Da
 Prends une requête de 10 000 tokens, dont 9 000 lus depuis le cache. L'API renvoie `input_tokens` = 1 000 et `cache_read_input_tokens` = 9 000. Le span porte `gen_ai.usage.input_tokens` = 10 000. Voici ce que deux erreurs courantes en font.
 
 ```stack
-title: Deux doubles comptages multiplient la facture affichée par presque quatre
-caption: La même requête de 10 000 tokens, vue par trois tableaux de bord.
-row "Juste : l'entrée du span, une seule source"
+title: Deux doubles comptages multiplient les tokens d'entrée affichés par presque quatre
+caption: Tokens d'entrée de la même requête, vus par trois tableaux de bord. En rouge, les tokens comptés en trop.
+row "Juste, l'entrée du span seule : 10 000"
 seg "10 000" 10 ok
 seg "" 28 plain
-row "Première erreur : lectures de cache ajoutées à l'entrée"
+row "Lectures de cache ajoutées : 19 000"
 seg "10 000" 10 ok
 seg "+ 9 000" 9 danger
 seg "" 19 plain
-row "Deuxième erreur en plus : span du SDK et span de l'API"
+row "Et spans du SDK et de l'API additionnés : 38 000"
 seg "10 000" 10 ok
 seg "+ 9 000" 9 danger
 seg "+ 19 000" 19 danger
@@ -231,9 +231,17 @@ La règle tient en trois points :
 - **un seul niveau** de l'arbre : côté SDK, `anthropic.messages.create` ; côté API, les spans `anthropic.model_request`, `anthropic.compaction` et `anthropic.session.outcome_evaluation`, sans leur parent, qui répète les mêmes tokens ;
 - **déduplication** par trace id et span id, car une destination peut recevoir deux fois le même span.
 
-La compaction échappe aux compteurs habituels. Côté API, elle a son propre span. Côté SDK, ses tokens sont dans des attributs `anthropic.usage.compaction.*`. Oublie-les et tu sous-estimes les longues conversations.
+La compaction échappe aux compteurs habituels. Côté API, elle a son span `anthropic.compaction`, mais ses tokens sont sur les spans `anthropic.model_request` placés dessous. Côté SDK, ses tokens sont dans des attributs `anthropic.usage.compaction.*`. Oublie-les et tu sous-estimes les longues conversations.
 
-Pour le coût, repars des quatre compteurs et de la grille de prix : tokens non cachés, écritures, lectures, sortie, chacun à son tarif. Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Les spans sont livrés au mieux et peuvent se perdre : pour la **facturation** ou la recherche d'une clé volée, sers-toi de la **Usage and Cost Analytics API**. Elle compte aussi les requêtes sans span, en général en moins de 4 heures, et peut grouper par clé.
+Pour le coût, repars de cinq compteurs, chacun à son tarif :
+
+- les tokens d'entrée non cachés ;
+- les écritures de cache à 5 minutes, à 1,25 fois le prix d'entrée ;
+- les écritures de cache à 1 heure, à 2 fois le prix d'entrée ;
+- les lectures de cache ;
+- la sortie.
+
+Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Les spans sont livrés au mieux et peuvent se perdre : pour la **facturation** ou la recherche d'une clé volée, sers-toi de la **Usage and Cost Analytics API**. Elle compte aussi les requêtes sans span, en général en moins de 4 heures, et peut grouper par clé.
 
 ### Métrique ou span
 
@@ -242,9 +250,11 @@ Tu connais le piège de cardinalité de Prometheus. Il arrive vite ici, car tout
 | Besoin | Où le mettre |
 |---|---|
 | Coût par modèle, par fonctionnalité, par version de prompt | Label de métrique, peu de valeurs |
-| Coût par tenant | Label si tu as des dizaines de tenants, sinon événements agrégés |
+| Coût par tenant | Label si la liste est bornée (jusqu'à quelques centaines, voire un millier) et les autres labels peu nombreux ; sinon, événements agrégés |
 | Coût par conversation ou par utilisateur | Attribut de span ou d'événement, jamais un label |
 | Lien entre un pic et un cas concret | Exemplar (un identifiant de trace attaché à un point de la métrique) |
+
+Ce qui compte est le **produit** des labels, car chaque combinaison de valeurs crée une série. Une chaîne de 400 hôtels suit son coût par hôtel, pour 3 modèles et 5 fonctionnalités : 400 × 3 × 5 = 6 000 séries, c'est tenable. Avec 20 versions de prompt en plus, le même compteur passe à 120 000 séries. Et un label « numéro de réservation » n'a aucune borne : il grossit chaque jour. La documentation de Prometheus conseille de chercher une autre solution dès qu'une métrique dépasse une centaine de combinaisons. Prends-le comme un signal pour faire ce calcul, pas comme une limite technique.
 
 ### Diagnostics de cache
 
@@ -258,7 +268,13 @@ Tu connais le piège de cardinalité de Prometheus. Il arrive vite ici, car tout
 | `messages_changed` | Historique tronqué ou réécrit |
 | `previous_message_not_found`, `unavailable` | Aucune comparaison faite : ne conclus rien |
 
-Lis toujours ce résultat à côté de `usage`. Des diagnostics à `null` avec zéro lecture veulent dire que la requête est identique mais que l'entrée a **expiré**, ou que le préfixe est trop court. La disponibilité dépend de la plateforme : vérifie-la avant de bâtir une alerte dessus. Les corrections sont dans [le prompt caching](#/m/prompt-caching).
+Lis toujours ce résultat à côté de `usage`. Trois réponses sans divergence se ressemblent :
+
+- **`null` au premier tour** est normal : il n'y a rien à comparer.
+- **`null` aux tours suivants, avec zéro lecture**, veut dire que le préfixe est identique, mais que l'entrée a **expiré** ou que le préfixe est trop court.
+- **`{"cache_miss_reason": null}`** veut dire que la comparaison n'était pas finie. Ne conclus rien et regarde le tour suivant.
+
+La disponibilité dépend de la plateforme : vérifie-la avant de bâtir une alerte dessus. Les corrections sont dans [le prompt caching](#/m/prompt-caching).
 
 ## Tracer l'ancrage et le raisonnement
 
@@ -362,14 +378,14 @@ L'Agent SDK lance Claude Code comme sous-processus. C'est ce processus qui expor
 
 Attention au comptage : ici, `input_tokens` **exclut** le cache, à l'inverse des spans de l'API Claude. L'entrée totale vaut `input_tokens` + `cache_read_tokens` + `cache_creation_tokens`.
 
-Les spans d'un sous-agent se rangent sous le span de l'outil qui l'a lancé, donc la délégation se lit en une seule trace. Le span `claude_code.tool` a un enfant `blocked_on_user` : tu peux ainsi séparer l'attente d'une approbation humaine du temps d'exécution réel.
+Les spans d'un sous-agent se rangent sous le span de l'outil qui l'a lancé, donc la délégation se lit en une seule trace. Le span `claude_code.tool` a un enfant `claude_code.tool.blocked_on_user` : tu peux ainsi séparer l'attente d'une approbation humaine du temps d'exécution réel.
 
 Le contenu s'ajoute par des variables `OTEL_LOG_*`, toutes éteintes au départ. Elles ne sont **pas indépendantes** :
 
 - `OTEL_LOG_USER_PROMPTS` exporte le texte des prompts, **et aussi les réponses de Claude**, sauf si tu poses `OTEL_LOG_ASSISTANT_RESPONSES=0`.
 - `OTEL_LOG_TOOL_DETAILS` exporte les commandes, les noms MCP et les arguments d'outils. Un argument peut contenir un secret.
 - `OTEL_LOG_TOOL_CONTENT` exporte les sorties d'outils. Il lui faut les traces.
-- `OTEL_LOG_RAW_API_BODIES` exporte les requêtes et réponses complètes, historique compris. Elle révèle donc tout ce que les autres révèlent.
+- `OTEL_LOG_RAW_API_BODIES` exporte le corps des requêtes et des réponses, historique compris. Seul le thinking en est retiré. Elle révèle donc tout ce que les autres révèlent.
 
 **Pour un audit de sécurité**, l'événement `tool_decision` dit si un appel a été accepté ou refusé, et par qui : règle de configuration, hook ou utilisateur. Il a deux limites. Il ne nomme pas la règle qui a refusé, et la plupart des lectures ou écritures bloquées par une règle d'interdiction n'en produisent pas. Pour une piste plus complète, ajoute un hook qui enregistre chaque tentative et garde les logs du système cible, voir [l'identité et les secrets](#/m/identite-secrets).
 
@@ -412,11 +428,13 @@ Quatre pièges d'exploitation :
 | SDK et API | Processus local d'un côté, server tools et tours de session de l'autre |
 | Lien entre les deux | `traceparent` W3C ; drapeau `sampled` à zéro : aucun span API |
 | Compter les tokens | Une source par requête, un niveau de l'arbre |
+| Calculer un coût | Cinq compteurs : entrée non cachée, écritures à 5 minutes, écritures à 1 heure, lectures, sortie |
+| Label par tenant | Liste bornée et produit des labels raisonnable ; jamais un identifiant sans borne |
 | Session Managed Agents | Regrouper par `anthropic.session.id`, pas par trace |
 | Entrée dans les spans | Inclut lectures et écritures de cache, pas la compaction |
 | Entrée dans `usage` de l'API et dans la télémétrie de Claude Code | Exclut le cache |
 | Facturation | Usage and Cost Analytics API, car les spans sont livrés au mieux |
-| Cache perdu | `diagnostics` à chaque tour, lu avec `usage` |
+| Cache perdu | `diagnostics` à chaque tour, lu avec `usage` ; `null` et zéro lecture après le premier tour : entrée expirée ou préfixe trop court |
 | Ancrage | Id et version des passages, scores, citations |
 | Thinking | Résumé au mieux, jamais le brut ; facturé quand même |
 | Contenu | Opt-in, masqué à la source, stocké à part, durée courte |

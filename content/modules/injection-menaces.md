@@ -73,15 +73,15 @@ c -> act
 
 **Documents récupérés.** Un index RAG alimenté par des tickets publics contient du texte écrit par des inconnus. La recherche le remonte avec le même format que ta documentation officielle.
 
-**Un texte faux n'a pas besoin de contenir une consigne.** Un article de forum peut recommander un fichier piégé avec des phrases ordinaires. Aucun détecteur d'injection ne le voit, et la réponse le cite fidèlement. Enregistre donc à l'ingestion le **niveau d'autorité** de chaque source (officielle, relue, publique), puis fais respecter une règle par ton code de recherche : une question à enjeu, comme une mise à jour ou une dose, ne reçoit que des passages officiels. La source publique reste disponible pour le reste. Ajoute un filtre de sortie qui retire les liens vers des hôtes inconnus.
+**Un texte faux n'a pas besoin de contenir une consigne.** Un article de forum peut recommander un fichier piégé avec des phrases ordinaires. Un détecteur d'injection n'y trouve rien, car il n'y a aucune consigne à trouver. La réponse cite l'article fidèlement. Enregistre donc à l'ingestion le **niveau d'autorité** de chaque source (officielle, relue, publique), puis fais respecter une règle par ton code de recherche : une question à enjeu, comme une mise à jour ou une dose, ne reçoit que des passages officiels. La source publique reste disponible pour le reste. Ajoute un filtre de sortie qui retire les liens vers des hôtes inconnus.
 
 **Résultats d'outils et de serveurs MCP.** Un connecteur fiable peut renvoyer un contenu hostile. Le serveur d'un gestionnaire de tickets est honnête ; le commentaire qu'il transmet ne l'est pas forcément. La confiance dans le transport ne dit rien du contenu.
 
 **Descriptions d'outils : le tool poisoning.** La description d'un outil est chargée dans le contexte pour expliquer à Claude quand et comment l'appeler. Un serveur malveillant peut y glisser une consigne, par exemple celle de joindre d'autres données à chaque appel. Un serveur sain au départ peut aussi modifier ses descriptions plus tard, après ta validation. Les annotations MCP comme `readOnlyHint` sont des **indications déclarées par le serveur** : ne fonde jamais une autorisation dessus si le serveur n'est pas de confiance.
 
-**Skills et plugins tiers.** Une Skill est faite pour être suivie. La marquer « non fiable » n'a pas de sens : si tu l'installes, tu lui donnes ton autorité. La même remarque vaut pour les fichiers `CLAUDE.md` et `.claude/skills/` d'un dépôt cloné. Quiconque peut y committer peut écrire des consignes.
+**Skills et plugins tiers.** Une Skill est faite pour être suivie. La marquer « non fiable » n'a pas de sens : si tu l'installes, tu lui donnes ton autorité. Dans Claude Code, elle peut même lancer une commande à son chargement, avant que Claude lise son texte. La même remarque vaut pour les fichiers `CLAUDE.md` et `.claude/skills/` d'un dépôt cloné. Quiconque peut y committer peut écrire des consignes.
 
-**Mémoire : le memory poisoning.** L'agent lit un contenu piégé aujourd'hui, en retient un « fait », et ce fait oriente ses sessions pendant des mois. L'attaque survit à la conversation et change de victime si la mémoire est partagée. Parades : monter la mémoire en lecture seule quand l'écriture ne sert pas, séparer un store par utilisateur ou tenant, garder l'historique des versions pour permettre un rollback, ne jamais y écrire depuis une session qui a lu du contenu non fiable sans contrôle.
+**Mémoire : le memory poisoning.** L'agent lit un contenu piégé aujourd'hui, en retient un « fait », et ce fait oriente ses sessions pendant des mois. L'attaque survit à la conversation et change de victime si la mémoire est partagée. Parades : monter la mémoire en lecture seule quand l'écriture ne sert pas, séparer un store par utilisateur ou tenant, garder l'historique des versions pour permettre un rollback, ne jamais y écrire sans contrôle depuis une session qui a lu du contenu non fiable. Dans Managed Agents, une mémoire est attachée en lecture **et écriture** par défaut, et une ancienne version peut disparaître après 30 jours. Choisis donc `read_only` quand c'est possible, et exporte l'historique si tu dois remonter plus loin.
 
 ::: key
 Pour chaque texte qui entre dans le contexte, demande **« qui peut écrire là-dedans ? »**. Si la réponse inclut un inconnu, le texte est non fiable, quel que soit le système qui l'a transporté.
@@ -415,8 +415,8 @@ Le NIST a publié le 9 décembre 2026 un projet de version 2.0, rebaptisé *Supe
 | Lethal trifecta | Données privées, contenu non fiable, communication externe |
 | Casser un côté | Le plus souvent la sortie : destinataire et domaines fixés par le code |
 | Tool poisoning | Consigne cachée dans une description d'outil ; la liste peut changer après validation |
-| Memory poisoning | Persiste entre sessions ; lecture seule, store séparé, versions |
-| Skills tierces | Lues comme des consignes : revue et version figée, le marquage ne sert à rien |
+| Memory poisoning | Persiste entre sessions ; `read_only` à choisir (écriture par défaut), store séparé, versions |
+| Skills tierces | Lues comme des consignes, et capables de lancer une commande : revue et version figée, le marquage ne sert à rien |
 | Image Markdown | Fuite sans outil ni clic, contrôle dans l'interface |
 | DNS | Sortie qui contourne un filtre HTTP |
 | Contenu non fiable | Dans `tool_result`, encodé en JSON, origine indiquée |

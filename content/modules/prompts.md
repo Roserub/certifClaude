@@ -200,7 +200,7 @@ br "Ajouter la règle et sa raison" "Cas limites, conduite à tenir quand une do
 
 Commence sans exemple. Ajoute des exemples quand la forme attendue se montre mieux qu'elle ne se dit : un résumé « à la façon de l'équipe », une étiquette « urgent » qui a un sens maison.
 
-Un exemple est le signal le plus fort du prompt. Claude en copie la longueur, le ton et la structure, y compris ce que tu ne voulais pas transmettre. D'où trois règles : trois à cinq exemples **variés**, au moins un **cas limite**, et une mention qu'ils sont illustratifs.
+Un exemple est l'un des signaux les plus forts du prompt. Claude en copie la longueur, le ton et la structure, y compris ce que tu ne voulais pas transmettre. D'où trois règles : trois à cinq exemples **variés**, au moins un **cas limite**, et une mention qu'ils sont illustratifs.
 
 Claude peut aussi reprendre une **valeur** de l'exemple. Un e-mail modèle qui promet une livraison « sous 48 heures » peut faire réapparaître ces 48 heures chez un vrai client. Mets dans les exemples des valeurs impossibles à confondre, comme `[DÉLAI]`. Et quand une valeur est inexpliquée, cherche-la mot pour mot dans tout ce que Claude a reçu, exemples compris, avant d'accuser le retrieval ou le modèle.
 
@@ -272,7 +272,7 @@ Trois limites à connaître :
 
 - Le schéma garantit la **forme**, jamais la **vérité**. Une priorité fausse reste une priorité valide.
 - Prévois une place pour « je ne sais pas ». Sans `null` ni valeur `inconnu`, un champ obligatoire pousse Claude à inventer.
-- Vérifie `stop_reason` avant de lire. Un refus ou une coupure à `max_tokens` peut laisser un JSON incomplet, et les modèles 5.6 ont un arrêt dédié, `schema_enforcement_failed`.
+- Vérifie `stop_reason` avant de lire. Un refus ou une coupure à `max_tokens` peut laisser un JSON incomplet, et les modèles sortis après les Claude 5.5 ont un arrêt dédié, `schema_enforcement_failed`.
 
 Pour des paramètres d'outil, l'équivalent est `strict: true` sur la définition de l'outil.
 
@@ -312,7 +312,8 @@ Un prompt écrit il y a dix-huit mois contient des béquilles pour un modèle qu
 | Script imposé en 12 étapes pour une tâche de jugement | Réponse rigide, moins bonne que le plan que le modèle aurait fait | Le but, les contraintes, la façon de vérifier |
 | « Vérifie deux fois », « sois le plus exhaustif possible » | Tours et tokens en plus, souvent sans gain mesurable | Un contrôle précis (« lance les tests ») ou rien |
 | « Si possible, ajoute un résumé » alors qu'il est requis | Pris au mot : résumé parfois absent | « Ajoute un résumé » |
-| Prefill, `tool_choice` forcé, `temperature` | Erreur 400 sur les modèles qui ne les acceptent plus | Voir ci-dessous |
+| Prefill, `tool_choice` forcé | Erreur 400 sur les modèles qui ne les acceptent plus | Prefill : voir ci-dessous. Outil : `auto` et une consigne |
+| `temperature`, `top_p`, `top_k` | Erreur 400 sur tous les modèles avec la version d'API `2026-10-21`, même à la valeur par défaut | Les retirer, guider par le prompt |
 
 Le **prefill** consistait à commencer la réponse à la place de Claude, par exemple avec `{`, pour forcer du JSON. Sur Opus et Sonnet depuis la génération 4.6, sur Haiku 5.5 et sur les Fable 5, un dernier message `assistant` renvoie une erreur 400. Les remplaçants dépendent de l'usage : structured outputs pour le JSON, une consigne « réponds sans introduction » pour supprimer un préambule, un message utilisateur pour reprendre une réponse interrompue. Des tours `assistant` **au milieu** de l'historique restent permis.
 
@@ -390,7 +391,7 @@ Le premier dicte une méthode et met la pression. Le second donne le contexte, l
 | Balises XML | Séparer consignes, documents, question ; pas une sécurité |
 | Rôle | Une phrase, jamais à la place du contexte |
 | Découpage | Étapes à contrôler séparément, contre de la latence |
-| Modèles récents | Moins de pression et de scripts, plus de contexte ; prefill et `tool_choice` forcé en erreur 400 |
+| Modèles récents | Moins de pression et de scripts, plus de contexte ; erreur 400 pour prefill, `tool_choice` forcé et, dès la version d'API `2026-10-21`, `temperature` |
 | À garder | Contexte métier, raisons, scripts des opérations fragiles |
 
 **Le réflexe** : l'information était-elle là ? Le prompt était-il clair ? Sinon, quelle technique répond à cet échec précis ?

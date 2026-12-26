@@ -62,12 +62,13 @@ L'exactitude globale vaut 407 / 500 = 81,4 %. Elle rassure, et elle trompe. Rega
 
 ```stack
 title: Un candidat qualifié du groupe B est écarté à tort 2,4 fois plus souvent
+caption: En rouge, des candidats qualifiés, donc écartés à tort.
 row "Groupe A : 200 candidats qualifiés"
 seg "proposés 85 %" 85 ok "170 personnes"
 seg "écartés 15 %" 15 danger "30"
 row "Groupe B : 50 candidats qualifiés"
 seg "proposés 64 %" 64 ok "32 personnes"
-seg "écartés à tort 36 %" 36 danger "18"
+seg "écartés 36 %" 36 danger "18"
 ```
 
 L'exactitude par groupe, elle, n'alerte pas beaucoup (82,5 contre 77). Le système se trompe presque autant pour les deux groupes, mais **pas dans le même sens** : il est trop généreux avec A et trop sévère avec B. Seule la séparation des deux types d'erreur le montre.

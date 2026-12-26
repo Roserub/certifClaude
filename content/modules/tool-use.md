@@ -102,14 +102,36 @@ Compare les deux définitions.
 
 | Élément | Bonne pratique | Pourquoi |
 |---|---|---|
-| Nom | Verbe et objet, précis : `get_policy`, `create_refund` | Claude choisit d'abord sur le nom |
-| Description | Quand l'appeler, quand ne pas l'appeler, ce qui revient | C'est du prompt. Les modèles récents suivent les consignes à la lettre : une condition claire déclenche mieux qu'un simple résumé |
-| Paramètres | Décrits un par un, `enum` pour les valeurs fermées, `required` minimal | Rend l'appel faux impossible à exprimer |
+| Nom | Précis : `get_policy`. Avec plusieurs services, un préfixe : `github_list_prs` | Deux outils ne se confondent pas quand la liste s'allonge |
+| Description | Quand l'appeler, quand ne pas l'appeler, ce qui revient | C'est le facteur qui compte le plus. Les modèles récents suivent les consignes à la lettre : une condition claire déclenche mieux qu'un simple résumé |
+| Paramètres | Décrits un par un, `enum` pour les valeurs fermées, `required` minimal | Rend les appels invalides plus rares. Avec `strict: true`, Claude ne peut plus en former |
 | Exemples | `input_examples` pour un format délicat | Moins ambigu qu'une phrase, pour une centaine de tokens |
-| Résultat | Champs utiles, limite et pagination | Tout ce qui revient reste dans le contexte |
+| Résultat | Champs utiles, limite, pagination, valeurs à lecture unique | Tout ce qui revient reste dans le contexte, et Claude le prend au mot |
 | Périmètre | Accès étroit plutôt qu'export complet | `get_policy(claim_id)` bat `get_all_policies()` en coût et en risque |
 
 Deux outils aux descriptions voisines créent des erreurs de choix. Fusionne-les, ou écris dans chacun la frontière avec l'autre.
+
+### Renvoyer des valeurs qui n'ont qu'une lecture
+
+Un outil peut répondre juste et tromper quand même. Un port de commerce donne à Claude l'outil `get_container(id)` pour prévenir les transporteurs.
+
+```json
+{"arrivee": "03/04/2026 14:00", "poids": 24, "frais": 850}
+```
+
+Claude annonce une arrivée le 4 mars. Le navire arrive le 3 avril. Rien dans ce résultat ne permettait de trancher, et chaque champ a le même défaut.
+
+| Champ | Ce qui reste ouvert | Valeur à lecture unique |
+|---|---|---|
+| `arrivee` | Jour ou mois en premier ? Quelle heure locale ? | `"2026-04-03T14:00+02:00"` |
+| `poids` | Tonnes, ou milliers de livres ? | `"poids_kg": 24000` |
+| `frais` | Euros ou dollars ? Taxes comprises ? | `"frais_ht": {"montant": 850, "devise": "EUR"}` |
+
+La règle tient en une ligne : date en AAAA-MM-JJ, heure avec son fuseau, montant avec sa devise, mesure avec son unité. Mets l'unité dans le nom du champ ou juste à côté, car Claude lit les deux ensemble.
+
+::: key Ton outil, ou le document d'un autre ?
+Si la valeur ambiguë sort de **ton** outil, corrige l'outil. Tu le fais une fois, et tous les prompts qui l'appellent en profitent. Ajouter « les dates sont au format jour/mois » dans la consigne laisse le défaut en place pour le prochain agent. Si la valeur vient d'un **document extérieur** que tu ne maîtrises pas, écris la convention de lecture dans la consigne : voir [les prompts](#/m/prompts).
+:::
 
 ## Choisir l'outil, tenir le format
 
@@ -123,10 +145,10 @@ Deux outils aux descriptions voisines créent des erreurs de choix. Fusionne-les
 | `none` | Aucun outil |
 
 ::: trap Forcer un outil n'est plus possible partout
-Les modèles Fable, Opus et Sonnet actuels refusent `any` et `tool` avec un 400. Avec `auto`, l'appel n'est jamais **garanti**. Nomme l'outil dans la consigne, vérifie dans ton code qu'il a été appelé, et relance sinon. Si tu forçais un outil seulement pour obtenir du JSON, utilise un schéma de sortie : voir [l'API Messages](#/m/messages-api).
+Fable 5.1 et 5.2, Opus 5.5 et 5.6, Sonnet 5.5 et 5.6 refusent `any` et `tool` avec un 400. Haiku 5.5, Fable 5, Opus 5 et Sonnet 5 les acceptent. Avec `auto`, l'appel n'est jamais **garanti**. Nomme l'outil dans la consigne, vérifie dans ton code qu'il a été appelé, et relance sinon. Si tu forçais un outil seulement pour obtenir du JSON, utilise un schéma de sortie : voir [l'API Messages](#/m/messages-api).
 :::
 
-`strict: true` sur un outil contraint ses arguments au schéma : plus de champ manquant ni de type faux. C'est une garantie de **forme**. Un `customer_id` bien formé peut quand même être celui d'un autre client. La vérification métier reste dans ton code.
+`strict: true` sur un outil contraint ses arguments au schéma : plus de champ manquant ni de type faux, à condition que `stop_reason` vaille `tool_use`. C'est une garantie de **forme**. Un `customer_id` bien formé peut quand même être celui d'un autre client. La vérification métier reste dans ton code.
 
 ## Appels parallèles
 
@@ -185,7 +207,7 @@ Il entre dans le contexte. N'y mets ni trace complète, ni secret, ni chaîne de
 
 Avec les outils serveur, une seule requête peut contenir plusieurs recherches. Si la boucle interne atteint sa limite d'itérations, tu reçois `pause_turn`. Tu renvoies alors la réponse telle quelle en message `assistant`, avec les mêmes outils, **sans** ajouter « Continue ». Borne le nombre de reprises. Si la réponse mêle un de tes outils et un outil serveur encore sans résultat, ton message `user` suivant ne doit contenir que des blocs `tool_result`.
 
-Un outil serveur change aussi la conformité. L'exécution de code tourne chez Anthropic, dans un conteneur dont les données sont conservées jusqu'à 30 jours. Elle n'est donc pas compatible avec le Zero Data Retention, et le programmatic tool calling non plus, puisqu'il s'appuie dessus. Renvoie l'identifiant du conteneur pour retrouver tes fichiers à la requête suivante. Vérifie aussi la disponibilité sur ta plateforme cloud, car certaines ne proposent pas ces outils.
+Un outil serveur change aussi la conformité. L'exécution de code tourne chez Anthropic, dans un conteneur dont les données sont conservées jusqu'à 30 jours. Elle n'est donc pas compatible avec le Zero Data Retention, et le programmatic tool calling non plus, puisqu'il s'appuie dessus. Les versions récentes de web search et de web fetch s'en servent aussi par défaut : le réglage qui l'évite est dans [la conformité](#/m/conformite). Renvoie l'identifiant du conteneur pour retrouver tes fichiers à la requête suivante. Vérifie aussi la disponibilité sur ta plateforme cloud, car certaines ne proposent pas ces outils.
 
 ## Les outils lents et les longues chaînes
 
@@ -205,13 +227,13 @@ t --> c "3 tests en échec"
 c --> a "résultat final, même tool_use_id"
 ```
 
-Tu déclares aussi l'outil `wait`, que Claude appelle quand il n'a plus rien à faire. Deux conséquences : la boucle ne s'arrête plus à `end_turn` tant qu'un appel est ouvert, et le tool runner ne convient pas. Pour un outil qui répond en quelques secondes, reste au résultat ordinaire.
+Tu déclares aussi l'outil `wait`, que Claude appelle quand il n'a plus rien à faire. Deux conséquences : la boucle ne s'arrête plus à `end_turn` tant qu'un appel est ouvert, et le tool runner (la boucle d'outils fournie par le SDK) ne convient pas. Pour un outil qui répond en quelques secondes, reste au résultat ordinaire.
 
 **Programmatic tool calling.** « Trouve les dépassements de budget parmi 60 employés » demande 60 appels, dont Claude lit chaque résultat pour n'en garder qu'une ligne. Avec le programmatic tool calling, Claude écrit un script qui appelle tes outils dans un conteneur. Les résultats vont au script, pas au contexte. Seule la sortie finale revient à Claude. Tu l'autorises outil par outil, avec le champ `allowed_callers`.
 
 ```stack
 title: 60 appels : par script, Claude ne lit que la synthèse
-caption: Hypothèse : 1 500 tokens par résultat. Le trait étroit en bas est ce que Claude écrit et lit, le script et sa synthèse.
+caption: Hypothèse : 1 500 tokens par résultat. Le petit segment de la seconde barre est ce qui passe par Claude : le script qu'il écrit et la synthèse qu'il lit.
 row "Appels classiques : 90 000 tokens dans le contexte"
 seg "60 résultats bruts" 90 danger
 row "Par script : environ 1 300 tokens dans le contexte"
@@ -221,7 +243,7 @@ seg "résultats lus par le script, hors du contexte" 88.7 ok
 
 C'est rentable quand les appels sont nombreux et les résultats intermédiaires jetables. C'est inutile pour deux ou trois petits appels, ou quand chaque étape demande un jugement sur le résultat précédent.
 
-**Tool search.** Avec des centaines d'outils, les définitions noient le contexte et le choix se dégrade. Tool search ne charge que les définitions utiles à la demande. Le seuil et l'arbitrage sont dans [découverte progressive](#/m/decouverte-progressive).
+**Tool search.** Avec des centaines d'outils, les définitions noient le contexte et le choix se dégrade. Tool search ne charge que les définitions dont Claude a besoin, au moment où il les cherche. Le seuil et l'arbitrage sont dans [découverte progressive](#/m/decouverte-progressive).
 
 ## Le poids des outils dans le contexte
 
@@ -238,7 +260,7 @@ row "Outils avec choix des champs et limite : 50 000 tokens"
 seg "définitions, system" 15 claude "15"
 seg "échanges" 15 human "15"
 seg "résultats" 20 data "20"
-seg "libéré" 70 ok
+seg "libéré" 70 plain
 ```
 
 Identifie ce qui gonfle avant de choisir le mécanisme. Les réglages sont dans [contexte et mémoire](#/m/contexte-memoire).
@@ -272,6 +294,7 @@ q1 -> ret "non"
 q1 -> q2 "oui"
 q2 -> red "oui"
 q2 -> q3 "non"
+red -> q3 "ce qui reste"
 q3 -> gate "oui"
 q3 -> keep "non"
 ```
@@ -320,9 +343,10 @@ Regarde le `customer_id`. Un paramètre que ton code connaît déjà (client, te
 | Ne rien exécuter | `max_tokens`, `refusal`, `schema_enforcement_failed` |
 | Résultats | Un seul message `user`, `tool_result` avant le texte, tous les ID couverts |
 | Description | Quand appeler, quand ne pas appeler, ce qui revient |
+| Valeurs renvoyées | AAAA-MM-JJ, fuseau, devise, unité. Ambiguïté de ton outil : corrige l'outil, pas la consigne |
 | Erreur | `is_error: true` avec un texte qui permet de corriger |
-| `strict: true` | Forme des arguments, pas leur légitimité |
-| Outil forcé | Refusé (400) par les Fable, Opus et Sonnet actuels |
+| `strict: true` | Forme des arguments si `stop_reason` vaut `tool_use`, pas leur légitimité |
+| Outil forcé | Refusé (400) par Fable 5.1 et 5.2, Opus 5.5 et 5.6, Sonnet 5.5 et 5.6. Accepté par Haiku 5.5 et par Fable 5, Opus 5 et Sonnet 5 |
 | Parallèle | Lectures indépendantes oui, écritures liées non |
 | Async tools | `status: "running"`, outil `wait`, boucle écrite à la main |
 | Programmatic tool calling | Beaucoup d'appels, résultats intermédiaires jetables |

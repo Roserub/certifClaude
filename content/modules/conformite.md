@@ -59,8 +59,8 @@ d -> e
 
 | Obligation | Contrôle d'architecture | Preuve |
 |---|---|---|
-| Inférence aux États-Unis seulement | `allowed_inference_geos: ["us"]` sur le workspace | `usage.inference_geo` dans chaque réponse |
-| Aucune conservation par le fournisseur | ZDR, fonctions à état bloquées dans le gateway, modèle compatible | Contrat, règle du gateway, inventaire des appels |
+| Inférence aux États-Unis seulement | `allowed_inference_geos: ["us"]` et `default_inference_geo: "us"` sur le workspace | `usage.inference_geo` dans chaque réponse |
+| Aucune conservation par le fournisseur | ZDR, fonctions à état bloquées dans la gateway, modèle compatible | Contrat, règle de la gateway, inventaire des appels |
 | Données de santé américaines (PHI) | BAA signé, organisation HIPAA séparée, fonctions éligibles seulement | BAA, configuration, allowlist des fonctions |
 | Effacer une personne sur demande | Inventaire des copies, identifiant stable par personne, suppression par API | Journal des suppressions |
 | Un client ne voit jamais un autre | Workspace, clé, index et mémoire séparés | Tests d'accès croisés en CI |
@@ -98,6 +98,10 @@ Le workspace peut imposer la règle d'inférence avec deux champs, et la différ
 | `default_inference_geo` | Valeur utilisée si la requête ne dit rien | Non, une requête peut demander une autre valeur autorisée |
 | `allowed_inference_geos` | Liste fermée, une autre valeur reçoit une erreur 400 | Oui |
 
+**Avec une liste réduite à `us`, faut-il aussi régler la valeur par défaut ?** Oui. La valeur par défaut doit faire partie de la liste, donc elle ne peut valoir que `us`. À la création d'un workspace par l'Admin API, une valeur par défaut omise vaut `global` : envoie les deux champs ensemble. Une requête qui ne précise rien prend ensuite la valeur par défaut. Elle est calculée aux États-Unis et ne renvoie pas d'erreur.
+
+Prenons un bureau d'études qui répond à un appel d'offres fédéral américain. Son workspace a la liste `["us"]` et la valeur par défaut `us`. Un vieux script de calcul, qui n'envoie jamais `inference_geo`, continue de marcher, et chaque réponse indique `us`. Un prototype qui demande `global` reçoit un 400.
+
 ```python
 r = client.messages.create(
     model="claude-sonnet-5-6",
@@ -131,7 +135,7 @@ c -> f
 | API Claude | Anthropic | `inference_geo` et workspace geo |
 | Claude Platform on AWS | Anthropic | `inference_geo`, workspace geo non configurable |
 | Google Cloud, géré par Anthropic | Anthropic | `inference_geo` à chaque requête, réglages du workspace en lecture seule |
-| Microsoft Foundry | Anthropic | Type de déploiement, `inference_geo` sans effet |
+| Microsoft Foundry | Anthropic | Type de déploiement : `US Data Zone Standard` garde l'inférence aux États-Unis, seulement pour un modèle hébergé sur Azure. Hébergé chez Anthropic, il n'y a que `Global Standard`. Pas de zone UE. `inference_geo` sans effet |
 | Amazon Bedrock | AWS | Endpoint régional, ou profil d'inférence d'une géographie (UE par exemple) |
 | Google Cloud, géré par Google | Google | Endpoint d'un groupe de régions (`us` ou `eu`), ou d'une seule région pour les modèles plus anciens |
 
@@ -191,7 +195,7 @@ Un piège de configuration : les versions récentes de la recherche web et de la
 - activer la rétention standard, donc 30 jours, sur **un workspace dédié**, si l'obligation le permet. Les autres workspaces gardent la ZDR, et ce réglage couvre toutes les requêtes du workspace, quel que soit le modèle.
 
 ::: key
-Mets la liste des fonctions et des modèles autorisés dans ton **gateway**, par classe de données. L'API accepte souvent une requête qui sort de ton accord. Personne ne t'avertira.
+Mets la liste des fonctions et des modèles autorisés dans ta **gateway**, par classe de données. L'API accepte souvent une requête qui sort de ton accord. Personne ne t'avertira.
 :::
 
 ## Données de santé : HIPAA et BAA
@@ -212,7 +216,7 @@ Ce que l'examen peut tester :
 La donnée la mieux protégée est celle que tu n'envoies pas. Avant de chiffrer ou de négocier, demande si la tâche a besoin du nom. Résumer une réclamation n'en a pas besoin.
 
 ```flow
-title: Les extraits de l'index contournent le filtre du gateway
+title: Les extraits de l'index contournent le filtre de la gateway
 caption: Chaque copie a sa propre durée de vie. Le masquage se place avant la première.
 dir: TB
 node u "Utilisateur" human
@@ -337,12 +341,14 @@ Le chiffrement au repos existe sans rien demander. La question de conformité es
 
 Quatre conséquences à prévoir avant de l'attacher :
 
-- on ne peut **ni la retirer ni la remplacer** par une autre une fois attachée au workspace ;
-- elle ne protège que les données écrites **après** sa prise d'effet ;
-- si elle est supprimée, les données sont perdues pour tout le monde ;
+- on ne peut **ni la retirer ni la remplacer** par une autre une fois attachée au workspace, mais tu peux la faire tourner dans ton KMS ;
+- elle ne protège que les données écrites **après** sa prise d'effet, qui peut prendre un jour dans un workspace déjà utilisé ;
+- si tu la désactives, les requêtes échouent en une heure environ, et tu peux la réactiver. Si tu la supprimes, Anthropic ne peut plus récupérer les données ;
 - sur Claude Platform, elle **ne se combine pas avec la Legacy ZDR** dans un même workspace. Avec EFS, si : elle chiffre alors la copie qui part dans ton bucket.
 
-Le dernier point est logique : une clé protège des données stockées, et la Legacy ZDR promet qu'il n'y en a pas. Exiger les deux au même endroit signale une obligation mal traduite. Demande laquelle des deux compte, ou sépare les charges dans deux workspaces.
+La clé ne couvre pas tout. L'Activity Feed, les informations de compte et les données gardées moins de 24 heures, comme le cache, restent sous la clé d'Anthropic.
+
+L'incompatibilité avec la Legacy ZDR est logique : une clé protège des données stockées, et la Legacy ZDR promet qu'il n'y en a pas. Exiger les deux au même endroit signale une obligation mal traduite. Demande laquelle des deux compte, ou sépare les charges dans deux workspaces.
 
 ```flow
 title: CMEK ne couvre que la dernière étape
@@ -366,7 +372,7 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 2. Créer une organisation séparée, avec BAA et mode HIPAA, réservée à ces charges.
 3. Remplacer Files et Batch par des appels directs à la Messages API, PDF joints dans la requête, cadencés par une file de messages.
 4. Régler `allowed_inference_geos` sur `us` seulement et journaliser `usage.inference_geo`.
-5. Bloquer dans le gateway toute fonction absente de la liste du BAA, et vérifier qu'aucun schéma JSON ne contient de donnée patient.
+5. Bloquer dans la gateway toute fonction absente de la liste du BAA, et vérifier qu'aucun schéma JSON ne contient de donnée patient.
 
 **Compromis accepté.** Le tarif réduit des lots est perdu, et l'inférence américaine coûte un peu plus cher. L'obligation est la contrainte principale, le coût suit.
 
@@ -391,7 +397,7 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 |---|---|
 | Résidence | Où : `inference_geo`, workspace geo, ou région du cloud |
 | Rétention | Combien de temps : politique standard, ZDR, réglage par workspace |
-| Verrou de lieu | `allowed_inference_geos`, erreur 400 sinon |
+| Verrou de lieu | `allowed_inference_geos`, erreur 400 sinon. La valeur par défaut doit être dans la liste |
 | Preuve de lieu | `usage.inference_geo` |
 | Preuve de stockage | Ton journal : chaque copie et sa région, par requête |
 | Workspace geo | Fixé à la création, non modifiable |
@@ -406,6 +412,6 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 | Audit | Écrit par le harness, ajout seul, métadonnées séparées du contenu |
 | Fichiers et lots | Visibles par toute clé du workspace |
 | Tenant | Pris dans la session authentifiée, jamais choisi par le modèle |
-| CMEK | Clé au client, irréversible, incompatible avec la Legacy ZDR dans un même workspace |
+| CMEK | Clé au client, attachement irréversible, ne couvre pas tout, incompatible avec la Legacy ZDR dans un même workspace |
 
 **Le réflexe** : quelle donnée, où se pose-t-elle, combien de temps, qui le prouve. Puis cherche le réglage, et s'il n'existe pas, change de surface.

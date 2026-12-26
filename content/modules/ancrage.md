@@ -156,7 +156,7 @@ Plus tu exiges de confiance, moins tu réponds, et plus tes réponses sont juste
 
 ```stack
 title: Le bon seuil minimise la somme des erreurs et des escalades
-caption: Coût pour 1 000 questions. En rouge les erreurs, en jaune les escalades.
+caption: Coût pour 1 000 questions. En rouge les erreurs, à côté les escalades, en pointillé ce qu'on économise.
 row "Aucun seuil, 180 erreurs : 7 200 €"
 seg "Erreurs" 7200 danger "7 200 €"
 row "Seuil 0,5, 70 erreurs et 120 escalades : 3 280 €"
@@ -187,10 +187,10 @@ Prends une question dont tu connais les bons passages. Le corpus en contient **4
 title: La precision se lit sur la première barre, le recall sur la seconde
 caption: En vert, les bons passages trouvés.
 row "Les 5 passages renvoyés : 3 sont bons, precision 0,60"
-seg "Rang 1" 1 plain "hors sujet"
+seg "Rang 1" 1 data "hors sujet"
 seg "Rang 2" 1 ok "bon"
 seg "Rang 3" 1 ok "bon"
-seg "Rang 4" 1 plain "hors sujet"
+seg "Rang 4" 1 data "hors sujet"
 seg "Rang 5" 1 ok "bon"
 row "Les 4 bons passages du corpus : 3 sont trouvés, recall 0,75"
 seg "Trouvé" 1 ok

@@ -44,25 +44,25 @@ Raisonne en **rayon de dégâts** (*blast radius*). Suppose que l'agent exécute
 
 ```flow
 title: Retire d'abord, réduis ensuite, remplace enfin
-caption: Quatre questions, dans cet ordre, pour chaque outil de chaque agent.
+caption: Trois questions pour chaque outil de chaque agent. Un outil réduit ou remplacé passe aussi par la dernière.
 dir: TB
 node q1 "Utile à cet agent ?\npreuve : ses appels dans les traces" plain
 node rem "Retirer\nle risque disparaît" ok
-node q2 "Trop large ?\nplus que la tâche ne demande" plain
-node red "Réduire\nlecture, bornes, portée" code
-node q3 "Accès plus étroit ?\nou moins coûteux en tokens" plain
+node q2 "Trop large ou trop cher ?\npour ce que la tâche demande" plain
+node red "Réduire\nmême outil, moins de portée" code
 node rep "Remplacer\noutil dédié, vue, Skill" code
-node q4 "Effet irréversible ?\nou envoi vers l'extérieur" plain
+node q3 "Dégât irréversible ?\nau-delà du plafond accepté" plain
 node hum "Garder\n+ validation humaine" human
-node ok "Garder\n+ journal" plain
+node ok "Garder\n+ journal" code
 q1 -> rem "non"
 q1 -> q2 "oui"
-q2 -> red "oui"
+q2 -> red "oui, à borner"
+q2 -> rep "oui, à refaire"
 q2 -> q3 "non"
-q3 -> rep "oui"
-q3 -> q4 "non"
-q4 -> hum "oui"
-q4 -> ok "non"
+red -> q3
+rep -> q3
+q3 -> hum "oui"
+q3 -> ok "non"
 ```
 
 **Retirer** demande une preuve d'usage. Compte les appels des 90 derniers jours dans les traces, comme on dérive un Role Kubernetes à partir des logs d'audit. Zéro appel : retire. Quelques appels : regarde s'ils étaient utiles.
@@ -70,6 +70,8 @@ q4 -> ok "non"
 **Réduire** garde la fonction et coupe l'excès : lecture au lieu d'écriture, une ressource au lieu de toutes, un plafond, un seul client.
 
 **Remplacer** change la forme de l'accès. `run_sql` devient `get_order(order_id)`. Quinze outils d'un serveur MCP deviennent une allowlist de deux.
+
+Un outil réduit ou remplacé passe encore par la dernière question. Un remboursement plafonné à 50 € peut partir seul, parce que la perte est bornée. Au-delà du plafond, un humain valide.
 
 Après chaque coupe, rejoue tes [evals](#/m/evals). Un agent trop bridé échoue ou pousse les gens à le contourner. Le but est le **plus petit jeu qui réussit la tâche**.
 
@@ -237,7 +239,7 @@ Commence par `bash` quand l'exploration est la tâche, avec une sandbox (un envi
 | Skill au lieu d'un long mode d'emploi dans le prompt | Baisse | Inchangé |
 
 ```stack
-title: Tool search et allowlist libèrent autant de contexte, mais pas le même pouvoir
+title: Tool search et allowlist libèrent presque autant de contexte, mais pas le même pouvoir
 caption: Tokens occupés avant la première question. Largeur totale : 14 000 tokens.
 row "30 outils toujours chargés, 30 appelables"
 seg "Définitions d'outils" 12000 danger "12 000"
@@ -267,7 +269,7 @@ Voici la revue d'un agent de support client. Il lit un ticket, consulte la comma
 | `get_ticket` | 41 000 | Texte écrit par un inconnu | Garder | Contenu marqué non fiable |
 | `run_sql` | 38 000 | Toutes les tables, en écriture | **Remplacer** | `get_my_order(order_id)`, lecture seule |
 | `search_help_center` | 22 000 | Faible | Garder | Résultats limités à 5 passages |
-| `send_email` | 9 500 | Exfiltration, envoi irréversible | **Réduire** | `save_reply_draft`, destinataire fixé par le ticket |
+| `send_email` | 9 500 | Exfiltration, envoi irréversible | **Remplacer** | `save_reply_draft`, destinataire fixé par le ticket |
 | `issue_refund` | 1 200 | Argent | **Réduire** | Plafond, idempotence, humain au-delà |
 | `update_customer` | 14 | Modification de compte | **Retirer** | Escalade vers un humain |
 | `delete_customer` | 0 | Destructif | **Retirer** | Aucun besoin démontré |
@@ -343,7 +345,7 @@ br "Limiter la portée" "Données du seul utilisateur, aucune sortie réseau."
 
 | À savoir | Règle |
 |---|---|
-| Ordre de la revue | Retirer, réduire, remplacer, puis garder avec contrôle |
+| Ordre de la revue | Retirer, réduire, remplacer ; puis un humain valide tout dégât irréversible, même sur un outil réduit |
 | Trois barrières | Disponible (liste), approuvé (politique), autorisé (token) |
 | Capability bloat | Outils accumulés sans besoin démontré |
 | Excessive agency (OWASP) | Trop de fonctions, de permissions ou d'autonomie |

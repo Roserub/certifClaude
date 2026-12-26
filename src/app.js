@@ -261,10 +261,19 @@ function dress(id, F) {
     const b = document.createElement('button'); b.className = 'fold'; const set = (o) => { hid.forEach((x) => { x.hidden = !o; }); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Replier le détail' : `Lire le détail (${Math.max(1, Math.round(words / 180))} min)`; }; b.onclick = () => { const o = b.getAttribute('aria-expanded') === 'true'; set(!o); if (o) sec.scrollIntoView(); }; b.set = set; sec.append(b); set(S.mode === 'txt'); }
   $$('.dg', main).forEach(move);
 }
+/* Un tableau, un code ou un schéma ne prend le focus que s'il défile vraiment. La taille change aussi à l'ouverture d'une porte ou d'un détail. */
+const DEFILE = '.tw,pre.code,.dg-scroll,.log', taille = new ResizeObserver((es) => es.forEach(({ target: x }) => {
+  const long = x.clientWidth > 0 && (x.scrollWidth > x.clientWidth + 1 || (x.matches('.log') && x.scrollHeight > x.clientHeight + 1)); if (long === x.hasAttribute('tabindex')) return;
+  if (long) { x.tabIndex = 0; if (!x.matches('[role],.log')) { x.setAttribute('role', 'group'); x.setAttribute('aria-label', x.matches('pre') ? 'Code à faire défiler' : 'Tableau à faire défiler'); } } else x.removeAttribute('tabindex');
+}));
+new MutationObserver((l) => l.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType !== 1 || n.ownerSVGElement) return; if (n.matches(DEFILE)) taille.observe(n); $$(DEFILE, n).forEach((x) => taille.observe(x)); }))).observe(main, { childList: true, subtree: true });
 const NS = 'http://www.w3.org/2000/svg';
+/* Un schéma large a deux dessins, « pc » et « tel » : seul celui qui s'affiche est animé. */
+const ETROIT = matchMedia('(max-width:640px)'), vu = (fig) => (ETROIT.matches && $('svg.tel', fig)) || $('svg', fig), anime = (fig) => { const s = vu(fig); if (s && !s.dataset.neon) { s.dataset.neon = 1; neonise(fig, s); } return s; };
+ETROIT.addEventListener('change', () => $$('.dg', main).forEach((f) => { $$('svg', f).forEach((s) => s.pauseAnimations?.()); const s = anime(f); if (f.classList.contains('go')) s?.unpauseAnimations?.(); }));
 function move(fig) {
-  const svg = $('svg', fig); if (svg) neonise(fig, svg);
-  if (calm()) return; DGIO ??= new IntersectionObserver((es) => es.forEach((x) => { const s = $('svg', x.target); if (x.isIntersecting) { x.target.classList.add('go'); s?.unpauseAnimations?.(); } else s?.pauseAnimations?.(); }), { threshold: 0.2 });
+  const svg = anime(fig);
+  if (calm()) return; DGIO ??= new IntersectionObserver((es) => es.forEach((x) => { const s = vu(x.target); if (x.isIntersecting) { x.target.classList.add('go'); s?.unpauseAnimations?.(); } else s?.pauseAnimations?.(); }), { threshold: 0.2 });
   if (!svg) { fig.classList.add('pre'); $$('.mx-c', fig).forEach((c, i) => c.style.setProperty('--i', i)); }
   svg?.pauseAnimations?.(); DGIO.observe(fig);
 }

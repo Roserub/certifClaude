@@ -45,23 +45,21 @@ Trois propriétés rendent ces pannes trompeuses.
 L'ordre du tableau est aussi l'ordre de vérification. Les trois premières lignes se lisent directement dans la trace. La dernière est la plus longue à prouver, et la plus souvent accusée en premier.
 
 ```flow
-title: Trois questions à la trace, quatre origines possibles
-caption: On répond en lisant la trace, sans rien réexécuter. Le modèle n'est accusé qu'en dernier.
+title: Trois suspects à innocenter avant d'accuser le modèle
+caption: Lis la trace, sans rien réexécuter, et pose les trois questions de gauche à droite. Le premier « non » désigne l'origine, juste au-dessus.
 dir: TB
-node s "Première étape fautive" plain
-node q1 "Entrée reçue\nidentique à l'entrée prévue ?" plain
 node h "Harness\nassemblage, historique, routage" danger
-node q2 "Résultats d'outils\nexacts et complets ?" plain
 node o "Outil\nerreur, troncature, valeur fausse" danger
-node q3 "Le fait utile\nest-il dans le contexte ?" plain
 node d "Données\ncorpus ou retrieval" danger
+node q1 "1. Entrée reçue\nidentique à l'entrée prévue ?" plain
+node q2 "2. Résultats d'outils\nexacts et complets ?" plain
+node q3 "3. Le fait utile\nest-il dans le contexte ?" plain
 node m "Modèle ou prompt\ncontexte bon, sortie fausse" claude
-s -> q1
-q1 -> h "non"
-q1 -> q2 "oui"
-q2 -> o "non"
-q2 -> q3 "oui"
-q3 -> d "non"
+h -> q1
+o -> q2
+d -> q3
+q1 -> m "oui"
+q2 -> m "oui"
 q3 -> m "oui"
 ```
 
@@ -73,7 +71,7 @@ Imprime la requête finale telle que l'API l'a reçue. Donne-la à une personne 
 
 ### 1. Capturer les entrées exactes
 
-Il te faut la requête **rendue** : `system`, `tools`, `messages`, identifiant du modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête de l'API. Le modèle de prompt dans Git ne suffit pas, car la panne se cache souvent dans ce que le code y a inséré. L'API est sans état : cette requête contient tout ce que Claude a su. Ce que la trace doit garder est décrit dans [la télémétrie](#/m/telemetrie).
+Il te faut la requête **rendue** : `system`, `tools`, `messages`, identifiant du modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête de l'API. Le modèle de prompt dans Git ne suffit pas, car la panne se cache souvent dans ce que le code y a inséré. L'API est sans état : cette requête contient ce que Claude savait au départ. Les résultats des outils serveur, comme la recherche web, arrivent pendant la requête : tu les lis dans la réponse. Ce que la trace doit garder est décrit dans [la télémétrie](#/m/telemetrie).
 
 Cherche d'abord un trou dans le texte inséré : `Le client a l'offre  et parle .` montre que deux champs étaient vides. Claude a répondu sans cette information, et aucun changement de modèle ou de consigne ne la lui rendra. Le remède est dans le code qui remplit le prompt : un champ obligatoire vide arrête la construction de la requête et lève une erreur visible.
 
@@ -105,11 +103,11 @@ seg "21 à 40" 20 danger "suspectes"
 row "Étape 30 : état déjà faux"
 seg "1 à 20" 20 ok "saines"
 seg "21 à 30" 10 danger "suspectes"
-seg "31 à 40" 10 plain "conséquences"
+seg "31 à 40" 10 data "conséquences"
 row "Étape 25 : état encore correct"
 seg "1 à 25" 25 ok "saines"
 seg "26 à 30" 5 danger "suspectes"
-seg "31 à 40" 10 plain "conséquences"
+seg "31 à 40" 10 data "conséquences"
 ```
 
 Pour confirmer, **répare et repars** : remplace le contenu fautif à l'étape suspecte par la bonne valeur, et laisse la suite se dérouler. Si le résultat final devient juste, tu as trouvé la cause. S'il reste faux, il existe une deuxième faute en aval.
@@ -125,7 +123,8 @@ Chaque test échange une pièce contre une version connue comme bonne. Le reste 
 | Tout l'historique | Un résumé propre des faits utiles | L'accumulation de contexte |
 | Le system prompt complet | La seule consigne concernée | Un conflit entre consignes |
 | Le modèle ou l'effort | Un niveau au-dessus | Une limite de capacité |
-| L'exécution parallèle | La même, en série | Une course entre outils |
+| L'exécution parallèle | La même, en série | Une course entre outils, ou des résultats échangés |
+| La requête envoyée | La même, reconstruite depuis les journaux des outils | L'assemblage des messages, dans ton harness |
 | Le cache d'un outil ou d'une gateway | Le même appel, cache désactivé | Une clé de cache incomplète |
 
 Un résultat faux qui redevient juste une heure plus tard fait penser à un cache. La clé oublie souvent un paramètre : la langue, la région, le tenant. Pour le prouver, fais deux appels qui ne diffèrent que par ce paramètre, à quelques secondes d'intervalle, avec le cache puis sans. Tu testes l'outil seul, sans passer par Claude.
@@ -159,6 +158,31 @@ row "Avec le bon document placé à la main : 1 échec sur 30"
 seg "" 1 danger
 seg "réussites" 29 ok
 ```
+
+**Le test qui accuse le harness.** Remplacer le modèle ou un outil ne dit rien de ton propre code, celui qui range les résultats dans les messages. Pour le tester, reconstruis la requête à partir des **journaux des outils** : l'identifiant de chaque appel, ses arguments, et le résultat que l'outil a vraiment rendu. Rejoue-la 30 fois. Si elle réussit à chaque fois, alors que la requête envoyée échoue, le modèle et les outils sont hors de cause. Il ne reste que l'assemblage des messages. Compare alors les deux requêtes, bloc par bloc.
+
+La panne typique : deux résultats parallèles rattachés au mauvais appel.
+
+```seq
+title: Lille répond en premier, et son stock est attribué à Lyon
+actor c "Claude" claude
+actor h "Harness" code
+actor o "Outil stock" ext
+c -> h "A : stock de Lyon, B : stock de Lille"
+h -> o "A et B en parallèle"
+o --> h "B arrive d'abord : 140"
+o --> h "A arrive ensuite : 0"
+note h "rangés par ordre d'arrivée" danger
+h -> c "A : 140, B : 0"
+```
+
+::: example Un colis expédié depuis un entrepôt vide
+Un assistant logistique choisit l'entrepôt d'où part un colis. Il demande deux stocks en parallèle, Lyon et Lille. Une fois sur six, il choisit un entrepôt vide.
+
+On prend un cas en échec. Le journal de l'outil est juste : 0 pièce à Lyon, 140 à Lille. La requête envoyée échoue 29 fois sur 30. La requête reconstruite réussit 30 fois sur 30. La comparaison montre la faute : dans la requête envoyée, l'appel de Lyon porte la réponse « 140 ». L'API n'a rien signalé, car chaque appel avait bien un résultat.
+
+La correction associe chaque résultat à son appel par `tool_use_id`, jamais par son ordre d'arrivée. Le test de régression force le second outil à répondre en premier.
+:::
 
 **Deux changements livrés ensemble** se séparent avec quatre mesures : ancien et nouveau modèle, chacun avec l'ancien et le nouveau harness, sur les mêmes cas. Si l'échec passe de 6 à 15 % quand le harness change, et reste stable quand le modèle change, le harness est en cause. Si seule la combinaison des deux est mauvaise, ils interagissent. Garde alors ce qui est innocent, reviens sur le coupable, et compare les requêtes que chaque harness envoie.
 
@@ -292,6 +316,8 @@ Ce qu'on en tire : une plainte sur « le modèle » se vérifie d'abord dans le 
 | Isoler | Une seule pièce remplacée par une version connue comme bonne |
 | Bon document placé à la main répare | Retrieval en cause |
 | Modèle supérieur ne répare pas | Le modèle n'est pas en cause |
+| Requête reconstruite depuis les journaux d'outils : toujours juste | Modèle et outils hors de cause, l'assemblage des messages est fautif |
+| Résultats d'outils parallèles | Associés par `tool_use_id`, jamais par ordre d'arrivée |
 | Intermittent | Découper en cohortes, chercher ce qui varie hors du modèle |
 | Refus | `stop_reason`, texte de Claude ou garde-fou à toi : trois causes |
 | Ancrage raté | Corpus, retrieval, génération ou citation |

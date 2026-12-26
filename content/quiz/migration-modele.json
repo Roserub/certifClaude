@@ -1,127 +1,389 @@
 {
   "cards": [
-    {"q": "Quels sont les quatre états d'un modèle Claude ?", "a": "Active (recommandé), Legacy (plus de mises à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."},
-    {"q": "Quel préavis Anthropic donne-t-il avant un retrait ?", "a": "Au moins 60 jours pour un modèle public, sur les plateformes qu'Anthropic opère. Bedrock et Google Cloud géré par Google suivent leurs propres dates."},
-    {"q": "Que renvoie l'API Claude pour un modèle retiré ?", "a": "Une erreur 404 `not_found_error`."},
-    {"q": "Un identifiant de modèle sans date peut-il changer de version en silence ?", "a": "Non. Chaque identifiant désigne une version figée, y compris les identifiants sans date depuis la génération 4.6. Seule l'infrastructure qui le sert peut causer de petits écarts."},
-    {"q": "Cite trois changements silencieux lors d'une migration.", "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, littéralité, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."},
-    {"q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?", "a": "Pour isoler l'effet du modèle. Si on retouche le prompt en même temps, on ne sait plus lequel des deux explique l'écart."},
-    {"q": "Quand refaire la baseline ?", "a": "Quand la qualité tient mais que les chiffres de référence ont bougé : tokens, coût, latence ou juge. Les seuils et les alertes sont alors recalculés."},
-    {"q": "Pourquoi faire un canary par conversation et pas par requête ?", "a": "Le cache est propre à chaque modèle : une bascule en cours de route relit tout au prix fort. Et si la conversation revient à l'ancien modèle, il ne peut souvent pas lire les blocs de thinking du nouveau."},
-    {"q": "Quelle est la date d'expiration d'un rollback ?", "a": "Le retrait de l'ancien modèle. Selon la plateforme, un ancien modèle resté inutilisé peut même se fermer plus tôt : vérifie sa politique."},
-    {"q": "Le modèle et le juge changent ensemble et le score baisse. Que faire ?", "a": "Rejuger les sorties archivées pour remplir les quatre cases (deux modèles, deux juges), puis comparer à juge égal."},
-    {"q": "Le nouveau modèle compte 30 % de tokens en plus. Coûte-t-il 30 % de plus ?", "a": "Pas forcément : multiplie par le prix du nouveau modèle, puis compare le coût par tâche réussie. Revois aussi `max_tokens` et les seuils."}
+    {
+      "q": "Quels sont les quatre états d'un modèle Claude ?",
+      "a": "Active (recommandé), Legacy (plus de mises à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."
+    },
+    {
+      "q": "Quel préavis Anthropic donne-t-il avant un retrait ?",
+      "a": "Au moins 60 jours pour un modèle public, sur les plateformes qu'Anthropic opère. Bedrock et Google Cloud géré par Google suivent leurs propres dates."
+    },
+    {
+      "q": "Que renvoie l'API Claude pour un modèle retiré ?",
+      "a": "Une erreur 404 `not_found_error`."
+    },
+    {
+      "q": "Un identifiant de modèle sans date peut-il changer de version en silence ?",
+      "a": "Non. Chaque identifiant désigne une version figée, y compris les identifiants sans date depuis la génération 4.6. Seule l'infrastructure qui le sert peut causer de petits écarts."
+    },
+    {
+      "q": "Cite trois changements silencieux lors d'une migration.",
+      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, littéralité, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."
+    },
+    {
+      "q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?",
+      "a": "Pour isoler l'effet du modèle. Si on retouche le prompt en même temps, on ne sait plus lequel des deux explique l'écart."
+    },
+    {
+      "q": "Quand refaire la baseline ?",
+      "a": "Quand la qualité tient mais que les chiffres de référence ont bougé : tokens, coût, latence ou juge. Les seuils et les alertes sont alors recalculés."
+    },
+    {
+      "q": "Pourquoi faire un canary par conversation et pas par requête ?",
+      "a": "Le cache est propre à chaque modèle : une bascule en cours de route relit tout au prix fort. Et si la conversation revient à l'ancien modèle, il ne peut souvent pas lire les blocs de thinking du nouveau."
+    },
+    {
+      "q": "Un gel des mises en production tombe avant le retrait du modèle. Comment compter le temps qui reste ?",
+      "a": "On part de la date de retrait, on remonte le calendrier et on retire les semaines gelées. Le gel arrête les déploiements, pas les evals hors production ni le réglage des prompts."
+    },
+    {
+      "q": "Quelle est la date d'expiration d'un rollback ?",
+      "a": "Le retrait de l'ancien modèle. Selon la plateforme, un ancien modèle resté inutilisé peut même se fermer plus tôt : vérifie sa politique."
+    },
+    {
+      "q": "Le modèle et le juge changent ensemble et le score baisse. Que faire ?",
+      "a": "Rejuger les sorties archivées pour remplir les quatre cases (deux modèles, deux juges), puis comparer à juge égal."
+    },
+    {
+      "q": "Le nouveau modèle compte 30 % de tokens en plus. Coûte-t-il 30 % de plus ?",
+      "a": "Pas forcément : multiplie par le prix du nouveau modèle, puis compare le coût par tâche réussie. Revois aussi `max_tokens` et les seuils."
+    }
   ],
   "questions": [
     {
-      "id": "migr-01", "obj": ["A4.7"], "type": "multi", "level": 2,
-      "stem": "Un modèle utilisé en production sur l'API Claude vient de passer à l'état Deprecated, avec un retrait dans 60 jours. La candidate passe tous les gates critiques, mais les tokens par requête montent de 28 % et les alertes de coût se déclenchent. Quelles actions conviennent ? Choisis deux réponses.",
+      "id": "migr-01",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "multi",
+      "level": 2,
+      "stem": "Un modèle utilisé en production sur l'API Claude passe à l'état Deprecated, avec un retrait dans 60 jours. La candidate tient tous les gates critiques. Sur les mêmes requêtes, elle compte 28 % de tokens en plus, l'alerte de coût sonne, et quelques réponses longues arrivent coupées. Que décides-tu ? Choisis deux réponses.",
       "options": [
-        {"t": "Figer l'ancien modèle jusqu'à ce que l'équipe ait optimisé le nouveau à coût identique", "ok": false, "why": "La date de retrait est fixée. Figer repousse le travail vers le moment où les requêtes échoueront."},
-        {"t": "Migrer, puis refaire la baseline de tokens et de coût avec ses seuils d'alerte", "ok": true, "why": "La qualité tient. Ce sont les chiffres de référence qui sont périmés, car le comptage des tokens dépend du modèle."},
-        {"t": "Reporter la migration, car une alerte de coût équivaut à un gate critique en échec", "ok": false, "why": "L'alerte est calée sur l'ancien tokenizer. Il faut d'abord calculer le coût réel par tâche."},
-        {"t": "Recalculer `max_tokens` et le seuil de compaction avec `count_tokens` sur la candidate", "ok": true, "why": "Ces plafonds étaient calés sur l'ancien comptage. Sans nouveau calcul, des réponses se coupent et la compaction part trop tôt."},
-        {"t": "Raccourcir le prompt de 28 % afin de retrouver le nombre de tokens de l'ancien modèle", "ok": false, "why": "On risque de perdre des consignes utiles pour atteindre un chiffre qui n'a plus de sens."}
+        {
+          "t": "Figer l'ancien modèle, et noter sa date « pas avant le »",
+          "ok": false,
+          "why": "Une date de retrait est tombée, donc figer n'est plus possible. Cette décision convient à un modèle Active, sans échéance proche."
+        },
+        {
+          "t": "Migrer, puis refaire la baseline de tokens, de coût et d'alertes",
+          "ok": true,
+          "why": "La qualité tient. Seuls les chiffres de référence sont périmés, car le comptage des tokens dépend du modèle."
+        },
+        {
+          "t": "Reporter la migration, avec une condition de reprise et une date",
+          "ok": false,
+          "why": "Aucun gate critique n'échoue. Le report se justifie quand la qualité ne tient pas, ou quand une contrainte exclut la candidate."
+        },
+        {
+          "t": "Raccourcir les prompts, jusqu'à retrouver l'ancien nombre de tokens",
+          "ok": false,
+          "why": "L'ancien nombre vient d'un autre tokenizer, il n'a plus de sens. On retouche un prompt pour corriger un comportement observé."
+        },
+        {
+          "t": "Recalculer `max_tokens` et le seuil de compaction sur la candidate",
+          "ok": true,
+          "why": "Ces plafonds étaient calés sur l'ancien comptage, d'où les réponses coupées. `count_tokens` donne les nouvelles valeurs."
+        }
       ],
       "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline et les plafonds, on ne rabote pas le prompt."
     },
     {
-      "id": "migr-02", "obj": ["A4.7"], "type": "single", "level": 2,
-      "stem": "Une équipe change seulement l'identifiant du modèle. Aucune erreur, mais les réponses sont moins fouillées et la latence a baissé. Le code n'envoie pas de paramètre `effort`. Quelle est la première hypothèse à vérifier ?",
+      "id": "migr-02",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe change seulement l'identifiant du modèle. Son code envoie quatre champs : `model`, `max_tokens`, `system` et `messages`. Les réponses arrivent plus vite, mais elles sont moins fouillées. Chaque requête est indépendante. `response.model` affiche bien la cible, et `stop_reason` vaut `end_turn` partout. Quelle hypothèse vérifies-tu en premier ?",
       "options": [
-        {"t": "Le nouveau modèle est moins capable, donc il faut viser la gamme au-dessus", "ok": false, "why": "C'est possible, mais plus de vitesse et moins de profondeur désignent d'abord un réglage de réflexion."},
-        {"t": "Le cache de l'ancien modèle est encore utilisé et renvoie des réponses plus courtes", "ok": false, "why": "Le cache est propre à chaque modèle et ne change pas la réponse."},
-        {"t": "L'effort par défaut de la cible est plus bas que celui dont héritait l'ancien modèle", "ok": true, "why": "Un paramètre omis hérite du défaut de la cible. On le fixe explicitement, puis on compare plusieurs niveaux."},
-        {"t": "Le system prompt est ignoré, car son format a changé entre les deux générations de modèles", "ok": false, "why": "Le format du system prompt n'a pas changé, et un prompt ignoré produirait des écarts bien plus visibles."}
+        {
+          "t": "La gateway a basculé une partie des requêtes vers un modèle plus petit",
+          "ok": false,
+          "why": "`response.model` nomme le modèle qui a répondu, et c'est la cible. Ce serait la première piste s'il affichait un autre nom."
+        },
+        {
+          "t": "Le même texte compte plus de tokens, et `max_tokens` coupe la réponse",
+          "ok": false,
+          "why": "Une réponse coupée porterait `stop_reason: \"max_tokens\"`. À vérifier quand les réponses s'arrêtent au milieu d'une phrase."
+        },
+        {
+          "t": "L'effort par défaut est plus bas sur la cible que sur l'ancien modèle",
+          "ok": true,
+          "why": "Le code n'envoie aucun `effort`, donc il hérite du défaut de la cible. Plus de vitesse et moins de profondeur vont dans ce sens."
+        },
+        {
+          "t": "Les blocs de thinking de l'ancien modèle ne sont pas lus par la cible",
+          "ok": false,
+          "why": "Chaque requête est indépendante, donc aucun bloc n'est renvoyé. Ce point compte pour une conversation qui change de modèle en route."
+        }
       ],
       "takeaway": "Un paramètre que tu n'envoies pas peut changer de valeur avec le modèle : fixe l'effort."
     },
     {
-      "id": "migr-03", "obj": ["A4.7", "D2.3"], "type": "single", "level": 3,
-      "stem": "Lors d'une migration, l'équipe change le modèle évalué et le modèle du juge. Le score passe de 91 à 84. Les sorties de l'ancien modèle ont été archivées. Quelle action départage les causes au moindre coût ?",
+      "id": "migr-03",
+      "obj": [
+        "A4.7",
+        "D2.3"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une équipe remplace le même jour le modèle évalué et le modèle du juge, car les deux anciens viennent d'être retirés. Sur le même lot de cas, le score passe de 91 à 84. Les anciennes sorties sont archivées. Comment savoir si le nouveau modèle a régressé ?",
       "options": [
-        {"t": "Revenir à l'ancien modèle et à l'ancien juge, puis recommencer la migration dans un trimestre", "ok": false, "why": "On perd du temps sans apprendre lequel des deux explique la baisse."},
-        {"t": "Relancer la candidate cinq fois avec le nouveau juge pour vérifier que le score de 84 est stable", "ok": false, "why": "On confirmerait le chiffre, sans savoir s'il vient du modèle ou du juge."},
-        {"t": "Retoucher le prompt de la candidate jusqu'à retrouver un score de 91 avec le nouveau juge", "ok": false, "why": "La cible de 91 vient d'un autre instrument. On réglerait le système sur un seuil sans valeur."},
-        {"t": "Faire noter les sorties archivées de l'ancien modèle par le nouveau juge, puis comparer à 84", "ok": true, "why": "Les deux modèles sont alors notés par le même juge. Aucun appel à l'ancien modèle n'est nécessaire."}
+        {
+          "t": "Relancer l'ancien modèle avec le harness d'aujourd'hui, puis comparer",
+          "ok": false,
+          "why": "L'ancien modèle ne répond plus. C'est la bonne méthode quand il existe encore et que le harness a changé."
+        },
+        {
+          "t": "Faire noter les sorties archivées par le nouveau juge, puis comparer",
+          "ok": true,
+          "why": "Les deux modèles sont alors notés par le même instrument. Il suffit de relancer le juge sur l'archive."
+        },
+        {
+          "t": "Faire noter les nouvelles sorties par l'ancien juge, puis comparer",
+          "ok": false,
+          "why": "La comparaison serait valable, mais l'ancien juge est retiré. À faire quand il est encore disponible."
+        },
+        {
+          "t": "Relancer cinq fois la candidate et son juge, puis prendre la moyenne",
+          "ok": false,
+          "why": "On connaîtrait mieux le score de 84, sans savoir d'où vient l'écart. Utile quand le score varie beaucoup d'un essai à l'autre."
+        }
       ],
       "takeaway": "Deux changements, un seul chiffre : rejuge les anciennes sorties pour comparer à instrument égal."
     },
     {
-      "id": "migr-04", "obj": ["D2.3"], "type": "single", "level": 3,
-      "stem": "Un agent de support mène des conversations de 30 à 60 tours. L'équipe prévoit un canary qui envoie au hasard 10 % des **requêtes** au nouveau modèle. Quel est le défaut principal de ce plan ?",
+      "id": "migr-04",
+      "obj": [
+        "D2.3"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un agent de support mène des conversations de 30 à 60 tours, qui durent parfois plusieurs jours. Le shadow s'est bien passé, et l'équipe ouvre le premier palier du canary, à 10 %. À quoi applique-t-elle ces 10 % ?",
       "options": [
-        {"t": "Une même conversation alternera entre deux modèles et y perdra du cache et du raisonnement", "ok": true, "why": "Le cache est propre à chaque modèle. Et au retour, l'ancien ne sait souvent pas lire les blocs de thinking du nouveau. On mesure alors un mélange qui n'existera jamais en production."},
-        {"t": "La part de 10 % est trop faible pour un canary, il faut commencer à 50 % pour obtenir assez de données", "ok": false, "why": "Un canary commence petit pour limiter les dégâts. Le problème est l'unité de répartition, pas sa taille."},
-        {"t": "Le nouveau modèle renverra une erreur dès qu'il reçoit un historique écrit par un autre modèle que lui", "ok": false, "why": "La requête aboutit en général, et les blocs illisibles sont retirés. C'est justement ce qui rend la perte discrète."},
-        {"t": "Un canary interdit toute comparaison avec l'ancien modèle, il faudrait donc un shadow à la place", "ok": false, "why": "Un shadow est utile avant, mais il ne remplace pas une exposition progressive bien répartie."}
+        {
+          "t": "À toutes les requêtes, tirées au hasard à chaque tour",
+          "ok": false,
+          "why": "Une conversation alternerait entre deux modèles, avec un cache et un raisonnement perdus. Ce tirage convient à des requêtes indépendantes."
+        },
+        {
+          "t": "À toutes les conversations, y compris celles en cours",
+          "ok": false,
+          "why": "Une conversation déjà longue relirait tout son historique au prix fort en changeant de modèle. On mesurerait aussi un mélange des deux."
+        },
+        {
+          "t": "À une copie du trafic, sans montrer les réponses aux clients",
+          "ok": false,
+          "why": "C'est la définition du shadow, déjà terminé. Il ne montre pas comment les clients réagissent."
+        },
+        {
+          "t": "Aux nouvelles conversations, jusqu'à leur dernier tour",
+          "ok": true,
+          "why": "Chaque conversation reste entière sur un modèle, avec son cache et son raisonnement. La mesure compare deux populations nettes."
+        }
       ],
       "takeaway": "Pour un agent à plusieurs tours, l'unité de déploiement est la conversation."
     },
     {
-      "id": "migr-05", "obj": ["D2.3"], "type": "multi", "level": 2,
-      "stem": "Tu prépares le plan de rollback d'une migration. Quels éléments sont nécessaires pour qu'il fonctionne le jour venu ? Choisis trois réponses.",
-      "options": [
-        {"t": "Un lot versionné qui réunit modèle, prompt, outils, effort et analyseur de sortie", "ok": true, "why": "Revenir au modèle seul créerait une combinaison jamais testée avec le nouveau prompt."},
-        {"t": "Des seuils de déclenchement écrits avant le canary, avec une personne qui décide", "ok": true, "why": "Sans seuil fixé d'avance, l'équipe débat pendant que l'incident dure."},
-        {"t": "La vérification que l'ancien modèle sera encore disponible pendant toute la période", "ok": true, "why": "Après le retrait, le rollback échoue. Sur certaines plateformes, un modèle Legacy inutilisé peut même se fermer plus tôt."},
-        {"t": "La suppression de l'ancien prompt, pour éviter que deux versions coexistent dans le dépôt", "ok": false, "why": "C'est exactement ce dont le rollback a besoin."},
-        {"t": "Une bascule automatique vers la dernière version publiée en cas d'erreur 500", "ok": false, "why": "C'est un fallback vers une version non validée, pas un rollback vers un état connu."}
+      "id": "migr-05",
+      "obj": [
+        "D2.3"
       ],
-      "takeaway": "Un rollback est un lot complet, avec un seuil, et une cible qui existe encore."
+      "type": "multi",
+      "level": 2,
+      "stem": "Tu migres un service sur Amazon Bedrock. L'ancien modèle y est déjà à l'état Legacy, et sa fin de vie tombe dans trois mois. La bascule complète est prévue dans deux semaines, avec un nouveau prompt et un nouvel analyseur de sortie. Que faut-il pour qu'un rollback marche encore dans un mois ? Choisis trois réponses.",
+      "options": [
+        {
+          "t": "Garder le lot précédent entier : modèle, prompt, outils, effort, analyseur",
+          "ok": true,
+          "why": "On revient à un état qui a déjà tourné. L'ancien modèle avec le nouveau prompt serait une combinaison jamais testée."
+        },
+        {
+          "t": "Remettre l'ancien modèle sous le nouveau prompt, plus soigné que l'ancien",
+          "ok": false,
+          "why": "Personne n'a testé cette combinaison, et le nouvel analyseur attend une autre sortie. Le prompt se retouche avant la bascule."
+        },
+        {
+          "t": "Envoyer un peu de trafic à l'ancien modèle, pour en garder l'accès",
+          "ok": true,
+          "why": "Sur Bedrock, un client qui n'utilise pas un modèle Legacy pendant 15 jours peut perdre son accès. Le rollback échouerait alors."
+        },
+        {
+          "t": "Régler un fallback vers l'ancien modèle sur les erreurs 529",
+          "ok": false,
+          "why": "Une surcharge n'est pas une baisse de qualité, et une régression ne lève aucune erreur. Le fallback couvre les pannes."
+        },
+        {
+          "t": "Écrire avant le canary les seuils qui déclenchent le retour",
+          "ok": true,
+          "why": "Sans seuil décidé à froid, l'équipe débat pendant que l'incident dure."
+        },
+        {
+          "t": "Demander à Anthropic de prolonger le modèle au-delà des 60 jours",
+          "ok": false,
+          "why": "Sur Bedrock, c'est AWS qui fixe les dates. Et un mois tient largement dans les trois qui restent."
+        }
+      ],
+      "takeaway": "Un rollback est un lot complet, avec un seuil, et une cible encore accessible."
     },
     {
-      "id": "migr-06", "obj": ["A4.7"], "type": "single", "level": 3,
-      "stem": "Une banque sous ZDR veut migrer vers le dernier modèle d'une gamme. Les evals sont excellentes, mais ce modèle exige une rétention des données de 30 jours. Le modèle actuel est Active, sans date de retrait proche. Quelle recommandation est la plus solide ?",
+      "id": "migr-06",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une banque utilise Claude sans aucune conservation des données (ZDR). La candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le service conformité refuse toute rétention cette année et réexaminera la question en janvier prochain. Le modèle en place est Active, sans date de retrait. Que recommandes-tu ?",
       "options": [
-        {"t": "Migrer, car le gain de qualité mesuré justifie une rétention limitée à un mois", "ok": false, "why": "Une obligation de conformité ne se compense pas par un score. Ce n'est pas à l'équipe technique d'y renoncer."},
-        {"t": "Migrer seulement les requêtes jugées non sensibles par un classifieur placé en amont", "ok": false, "why": "Un classifieur se trompe, et une demande sensible mal aiguillée serait conservée 30 jours. Un workspace séparé avec rétention est possible, mais c'est à la conformité d'en décider."},
-        {"t": "Rester sur le modèle actuel, avec une condition et une date de réexamen écrites", "ok": true, "why": "La contrainte qui décide est la rétention. Rien ne presse, donc on reporte, et l'on étudie en parallèle une cible active compatible."},
-        {"t": "Migrer vers une autre plateforme cloud, où les exigences du fournisseur ne s'appliquent plus", "ok": false, "why": "L'exigence peut suivre le modèle sur les plateformes cloud. On ajouterait une seconde migration sans avoir vérifié ce point."}
+        {
+          "t": "Migrer, en activant la rétention dans un seul workspace",
+          "ok": false,
+          "why": "Ce montage existe sur l'API Claude, mais la conformité refuse toute rétention cette année. Il conviendrait si elle l'acceptait pour ce périmètre."
+        },
+        {
+          "t": "Migrer sur une autre plateforme cloud, avec la même candidate",
+          "ok": false,
+          "why": "L'exigence de rétention suit le modèle sur les plateformes cloud. On changerait de plateforme sans lever l'obstacle."
+        },
+        {
+          "t": "Reporter, avec une condition de reprise en janvier",
+          "ok": true,
+          "why": "Une contrainte exclut la candidate, et rien ne presse. Le gain mesuré mérite une date de reprise écrite."
+        },
+        {
+          "t": "Figer le modèle en place, et fermer le dossier de la candidate",
+          "ok": false,
+          "why": "Figer convient quand la candidate n'apporte rien. Ici, elle réduit nettement les erreurs, donc le dossier doit rester ouvert."
+        }
       ],
       "takeaway": "Une contrainte de gouvernance peut exclure un modèle excellent : on reporte, avec une condition de reprise."
     },
     {
-      "id": "migr-07", "obj": ["A4.7", "D2.3"], "type": "single", "level": 2,
-      "stem": "Une équipe exploite le même modèle sur l'API Claude et sur Amazon Bedrock pour sa continuité de service. La page des dépréciations d'Anthropic annonce un retrait dans deux mois. Que faut-il en déduire pour Bedrock ?",
+      "id": "migr-07",
+      "obj": [
+        "A4.7",
+        "D2.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Ton service appelle un modèle sur l'API Claude, et le même modèle sur Amazon Bedrock en secours. L'e-mail d'Anthropic annonce son retrait pour le 22 janvier. Quelle date inscris-tu pour le secours ?",
       "options": [
-        {"t": "Rien ne change sur Bedrock, car un modèle y reste disponible tant qu'un client l'utilise", "ok": false, "why": "Bedrock retire aussi des modèles, selon son propre calendrier."},
-        {"t": "La date peut différer : il faut lire celle que publie AWS et gérer deux calendriers", "ok": true, "why": "Les plateformes opérées par un partenaire fixent leurs dates. Le fallback peut disparaître avant ou après le modèle principal."},
-        {"t": "La même date s'applique, puisque le modèle est développé et retiré par Anthropic", "ok": false, "why": "Cela vaut pour les plateformes qu'Anthropic opère, pas pour Bedrock."},
-        {"t": "Bedrock basculera automatiquement les requêtes vers le modèle remplaçant recommandé", "ok": false, "why": "La migration n'est pas automatique : après la fin de vie, les requêtes échouent."}
+        {
+          "t": "Le 22 janvier, car le modèle vient du même éditeur",
+          "ok": false,
+          "why": "C'est vrai sur les plateformes qu'Anthropic opère, comme Claude Platform on AWS. Bedrock suit le calendrier d'AWS."
+        },
+        {
+          "t": "Le 22 janvier plus six mois, soit la durée de l'état Legacy",
+          "ok": false,
+          "why": "Cette durée court à partir de l'annonce d'AWS, pas du retrait chez Anthropic. Et certains modèles n'ont que 45 jours."
+        },
+        {
+          "t": "Aucune, car Bedrock garde un modèle tant qu'un client l'appelle",
+          "ok": false,
+          "why": "Un usage régulier garde l'accès pendant l'état Legacy, mais la fin de vie arrive quand même. Les requêtes échouent ensuite."
+        },
+        {
+          "t": "Celle que donne AWS, sur la fiche du modèle",
+          "ok": true,
+          "why": "AWS fixe ses propres dates. Le secours peut disparaître avant ou après le modèle principal, donc tu tiens deux calendriers."
+        }
       ],
       "takeaway": "Deux plateformes, deux calendriers de retrait : inventorie les deux."
     },
     {
-      "id": "migr-08", "obj": ["A4.7"], "type": "single", "level": 2,
-      "stem": "Après migration, un agent appelle l'outil de recherche à chaque message, même pour dire bonjour. Le system prompt contient « CRITIQUE : tu DOIS TOUJOURS utiliser la recherche en cas de doute », ajouté deux ans plus tôt pour un modèle qui cherchait trop peu. Quelle correction essayer en premier ?",
+      "id": "migr-08",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Pendant les tests d'une migration, l'agent appelle l'outil de recherche à chaque message, même pour « bonjour ». Baisser l'effort n'y a rien changé. Son system prompt a deux ans. On y lit : « CRITIQUE : tu DOIS TOUJOURS utiliser la recherche en cas de doute. » L'ancien modèle cherchait trop peu. Quelle correction essaies-tu en premier ?",
       "options": [
-        {"t": "Retirer l'outil de recherche des conversations qui commencent par une salutation", "ok": false, "why": "On ajoute une règle fragile autour du symptôme, et l'agent cherchera quand même au message suivant."},
-        {"t": "Ajouter une consigne « ne cherche JAMAIS inutilement » juste après la première", "ok": false, "why": "Deux consignes criées qui se contredisent rendent le comportement moins prévisible."},
-        {"t": "Revenir à l'ancien modèle, dont le comportement convenait à cette consigne", "ok": false, "why": "Le comportement est gouverné par le prompt. On renoncerait à la migration pour une phrase."},
-        {"t": "Remplacer la consigne par une condition simple : chercher si la réponse dépend de données internes", "ok": true, "why": "La phrase compensait une faiblesse disparue. Une condition claire suffit au modèle récent, et la suite d'evals confirme dans les deux sens."}
+        {
+          "t": "Ajouter des exemples de messages qui ne demandent aucune recherche",
+          "ok": false,
+          "why": "La consigne criée resterait au-dessus des exemples et les contredirait. Des exemples aident quand la règle est juste mais mal comprise."
+        },
+        {
+          "t": "Remplacer cette ligne par une condition simple et précise",
+          "ok": true,
+          "why": "La ligne compensait une faiblesse de l'ancien modèle, et le nouveau l'applique à la lettre. On retire d'abord, puis on rejoue la suite."
+        },
+        {
+          "t": "Garder l'ancien modèle pour cet agent, avec une date de nouvel essai",
+          "ok": false,
+          "why": "Le prompt gouverne ce comportement, donc une retouche suffit sans doute. On reporte quand un gate critique échoue malgré les retouches."
+        },
+        {
+          "t": "Forcer `tool_choice` à `none` sur le premier message",
+          "ok": false,
+          "why": "L'agent chercherait encore à chaque message suivant. Ce réglage convient à une étape qui ne doit jamais appeler d'outil."
+        }
       ],
       "takeaway": "Après une migration, commence par retirer les béquilles écrites pour l'ancien modèle."
     },
     {
-      "id": "migr-09", "obj": ["A4.7"], "type": "single", "level": 3,
-      "stem": "Une équipe veut savoir si la candidate fait mieux que le modèle en place. Elle dispose d'un score de 92 % obtenu il y a huit mois pour l'ancien modèle, et d'un score de 89 % obtenu hier pour la candidate. Depuis, le lot de cas et les outils de l'agent ont évolué. Que faire avant de conclure ?",
+      "id": "migr-09",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Tu compares une candidate au modèle en place, toujours disponible. Il a obtenu 92 % il y a huit mois, et la candidate 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot et remplacé deux outils de l'agent. Que fais-tu avant de conclure ?",
       "options": [
-        {"t": "Relancer l'ancien modèle aujourd'hui, avec le lot de cas et le harness actuels, puis comparer", "ok": true, "why": "Les deux scores ne mesurent pas la même chose. Il faut une baseline du même jour, puis une comparaison appariée."},
-        {"t": "Retirer du lot les cas ajoutés depuis huit mois, afin de comparer sur la même base", "ok": false, "why": "Les outils ont changé aussi, et l'on perdrait les cas issus des pannes récentes."},
-        {"t": "Rejeter la candidate, car trois points de moins dépassent la marge habituelle de deux points", "ok": false, "why": "L'écart mélange le modèle, le lot et les outils. Il ne dit rien de la candidate seule."},
-        {"t": "Relancer la candidate dix fois et retenir la moyenne, plus stable qu'un score unique", "ok": false, "why": "On précise un seul des deux chiffres. La référence reste vieille de huit mois."}
+        {
+          "t": "Relancer la candidate dix fois, et garder la moyenne",
+          "ok": false,
+          "why": "On précise un seul des deux chiffres, et la référence reste vieille de huit mois. Utile quand l'écart est de l'ordre du bruit."
+        },
+        {
+          "t": "Relancer la candidate sur le lot d'il y a huit mois",
+          "ok": false,
+          "why": "Les deux outils ont changé aussi, donc l'écart mélangerait encore deux causes. Cela suffirait si seul le lot avait bougé."
+        },
+        {
+          "t": "Relancer le modèle en place sur le lot et les outils d'aujourd'hui",
+          "ok": true,
+          "why": "Les deux modèles passent alors les mêmes cas dans les mêmes conditions. L'écart mesure enfin le modèle, et lui seul."
+        },
+        {
+          "t": "Retoucher le prompt de la candidate, puis la relancer",
+          "ok": false,
+          "why": "On corrigerait une baisse qui vient peut-être des 60 cas difficiles. La retouche vient après une comparaison à conditions égales."
+        }
       ],
       "takeaway": "La baseline se mesure le même jour, avec le même lot et le même harness que la candidate."
     },
     {
-      "id": "migr-10", "obj": ["A4.7"], "type": "single", "level": 2,
-      "stem": "Une annonce de dépréciation cite un modèle de remplacement. Ton équipe extrait des clauses de contrats, avec une suite de 400 cas et une règle interne stricte sur la conservation des données. Le retrait est dans 58 jours. Comment choisir la cible ?",
+      "id": "migr-10",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Ton modèle est retiré dans 58 jours. Une règle interne interdit toute conservation des données. Ton gate est de 93 % sur 400 contrats. Le remplaçant cité dans l'annonce obtient 96 % et exige 30 jours de rétention. Les autres n'exigent rien. Le modèle précédent de la même gamme, Active, obtient 94 %. Le petit modèle récent, Active, obtient 88 %. Un modèle Legacy obtient 95 %. Lequel choisis-tu ?",
       "options": [
-        {"t": "Prendre le remplaçant cité, puisque le fournisseur l'a validé pour les usages de l'ancien modèle", "ok": false, "why": "Le fournisseur ne connaît ni tes contrats ni ta règle interne. Sa recommandation sert de point de départ, pas de validation."},
-        {"t": "Écarter les modèles incompatibles avec la règle de conservation, puis départager les autres sur les 400 cas", "ok": true, "why": "La contrainte non négociable élimine d'abord, à coût nul. Les evals départagent ensuite ce qui reste, sur ton propre usage."},
-        {"t": "Prendre le modèle le plus récent de la gamme supérieure, pour repousser au maximum la prochaine migration", "ok": false, "why": "Une date de retrait lointaine est un bon critère secondaire. Elle ne dit rien de la règle de conservation, du coût ni de la qualité sur tes contrats."},
-        {"t": "Lancer les 400 cas sur tous les modèles actifs, puis demander une dérogation si le meilleur viole la règle", "ok": false, "why": "On paie des evals pour des modèles qu'on ne peut pas utiliser, et on place la conformité en dernier alors que le temps est compté."}
+        {
+          "t": "Le remplaçant cité dans l'annonce",
+          "ok": false,
+          "why": "Il a le meilleur score, mais sa rétention de 30 jours viole la règle interne. L'annonce ne connaît pas tes contraintes."
+        },
+        {
+          "t": "Le modèle Legacy",
+          "ok": false,
+          "why": "Un point de plus ne vaut pas une seconde migration : l'état Legacy précède la dépréciation. À garder en dernier recours si aucun modèle Active ne passait."
+        },
+        {
+          "t": "Le modèle précédent de la même gamme",
+          "ok": true,
+          "why": "Il respecte la règle, tient le gate de 93 % et reste Active. C'est le seul à réunir les trois conditions."
+        },
+        {
+          "t": "Le petit modèle récent",
+          "ok": false,
+          "why": "À 88 %, il rate le gate. Il gagnerait si un score plus bas suffisait et si le coût décidait."
+        }
       ],
       "takeaway": "Contraintes d'abord, evals ensuite : le remplaçant recommandé n'est qu'un candidat."
     }

@@ -270,6 +270,12 @@
   "m": "fiabilite"
  },
  {
+  "term": "Fast mode",
+  "fr": "mode rapide",
+  "def": "Option de l'API qui sort les tokens du même modèle jusqu'à 2,5 fois plus vite, à un prix plus élevé. Elle n'avance pas le premier token et n'existe que sur certains modèles.",
+  "m": "latence"
+ },
+ {
   "term": "Few-shot",
   "fr": "quelques exemples",
   "def": "Donner des exemples dans le prompt pour montrer le format ou le jugement attendu.",
@@ -280,6 +286,12 @@
   "fr": "gate",
   "def": "Point où l'exécution s'arrête en attendant une condition, un test ou une personne.",
   "m": "hitl"
+ },
+ {
+  "term": "Gateway",
+  "fr": "la gateway, passerelle",
+  "def": "Point de passage unique entre tes applications et l'API ou tes serveurs MCP. On y applique identité, quotas, routage et journal, une fois pour toutes les équipes.",
+  "m": "debit-capacite"
  },
  {
   "term": "Golden set",
@@ -405,6 +417,12 @@
   "term": "MCP (Model Context Protocol)",
   "fr": "MCP",
   "def": "Protocole ouvert qui relie une application LLM à des outils et des données par des serveurs standard.",
+  "m": "mcp-bases"
+ },
+ {
+  "term": "MCP host",
+  "fr": "hôte MCP",
+  "def": "L'application qui contient le modèle et ouvre un client MCP par serveur, par exemple Claude Code. C'est elle qui décide quels serveurs et quels outils sont permis.",
   "m": "mcp-bases"
  },
  {
@@ -588,6 +606,12 @@
   "m": "adr-handoff"
  },
  {
+  "term": "Runtime",
+  "fr": "runtime",
+  "def": "Ce qui fait tourner la boucle d'agent : ton code, l'Agent SDK ou Managed Agents. À distinguer de la surface, la porte par laquelle on appelle le modèle.",
+  "m": "surfaces-runtimes"
+ },
+ {
   "term": "Sandbox",
   "fr": "sandbox",
   "def": "Environnement isolé qui limite ce qu'un agent peut lire, écrire ou joindre.",
@@ -604,6 +628,12 @@
   "fr": "Skill",
   "def": "Dossier avec un fichier `SKILL.md` : sa description est toujours visible, son contenu se charge au besoin.",
   "m": "decouverte-progressive"
+ },
+ {
+  "term": "Slice",
+  "fr": "tranche",
+  "def": "Sous-groupe de cas qui partagent un trait, comme une langue ou un type de client. Une bonne moyenne peut cacher une tranche en échec, donc on note chaque tranche critique à part.",
+  "m": "evals"
  },
  {
   "term": "SLI, SLO, SLA",
@@ -670,6 +700,12 @@
   "fr": "empoisonnement d'outil",
   "def": "Description ou résultat d'outil qui cache une consigne pour le modèle.",
   "m": "injection-menaces"
+ },
+ {
+  "term": "Tool runner",
+  "fr": "tool runner",
+  "def": "Aide en bêta des SDK Anthropic qui fait tourner la boucle d'outils à ta place : elle appelle tes fonctions et renvoie leurs résultats à Claude. À distinguer de l'Agent SDK, qui apporte aussi ses propres outils et ses permissions.",
+  "m": "tool-use"
  },
  {
   "term": "Tool search",

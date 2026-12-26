@@ -71,7 +71,7 @@ Prends 100 défauts, des tests qui en arrêtent 60 %, une revue IA 50 % et un hu
 
 ```stack
 title: Sur 100 défauts, trois étages indépendants en laissent passer 8
-caption: En rouge, ce qui atteint l'étage suivant. En blanc, ce qui est déjà arrêté.
+caption: En rouge, ce qui atteint l'étage suivant. En pointillé, ce qui est déjà arrêté.
 row "Après les tests (60 % arrêtés)"
 seg "40 restent" 40 danger
 seg "60 arrêtés" 60 plain
@@ -131,7 +131,7 @@ ar -> ref
 ref -> m
 ```
 
-L'historique git permet de démarrer plus vite : rejoue la revue sur d'anciennes PR qui ont introduit un bug connu, et sur des PR saines pour mesurer le bruit. La commande `/eval-builder` (bêta) automatise ce principe pour la commande locale `/code-review`. Elle mesure le rappel et le bruit, garde un tiers des cas de côté pour vérifier qu'une règle ajoutée à `REVIEW.md` ne marche pas seulement sur les bugs qui l'ont inspirée, et ses scores ne valent pas tels quels pour le service Code Review qui commente les PR.
+L'historique git permet de démarrer plus vite : rejoue la revue sur d'anciennes PR qui ont introduit un bug connu, et sur des PR saines pour mesurer le bruit. La commande `/eval-builder` (bêta) automatise ce principe pour la commande locale `/code-review`. Elle mesure le rappel et le bruit. À partir de 20 PR fautives, elle garde environ un tiers des cas de côté : tu vois ainsi si une règle ajoutée à `REVIEW.md` marche aussi sur des bugs qui ne l'ont pas inspirée. Ses scores ne valent pas tels quels pour le service Code Review, qui commente les PR.
 
 ### Lire les chiffres
 
@@ -153,12 +153,13 @@ L'IA est donc très utile en complément et inutilisable comme barrière génér
 
 ```stack
 title: La même revue est trop bruyante en général, et fiable sur une classe
+caption: En vert, les vraies alertes. En rouge, les fausses.
 row "Tous les commentaires importants (325)"
 seg "40 % vrais" 40 ok
 seg "60 % fausses alertes" 60 danger
 row "Classe critique seule (60)"
 seg "95 % vrais" 95 ok
-seg "5" 5 danger
+seg "5 %" 5 danger
 ```
 
 **L'incertitude.** 57 sur 60 est un petit échantillon. L'intervalle de confiance à 95 % va d'environ 86 % à 98 %. Si ta règle exige au moins 90 % de précision, tu ne l'as **pas** démontrée. Avec 190 sur 200, même taux, la borne basse passe à 91 %.
@@ -191,18 +192,26 @@ Pour grossir l'échantillon, continue le shadow ou rejoue d'anciennes PR de cett
 
 ## Quand la laisser bloquer un merge
 
+Deux chiffres donnent deux droits différents. La **précision** autorise la revue à bloquer : presque toutes ses alertes sont vraies. Le **rappel** autorise à retirer l'humain : presque aucun défaut ne lui échappe. L'un ne remplace jamais l'autre.
+
+::: example La caméra d'une ligne de flacons
+Dans une usine pharmaceutique, une caméra repère les flacons mal bouchés. Sur 100 flacons qu'elle rejette, 98 sont vraiment mal bouchés : sa précision est de 98 %. Elle peut donc éjecter un flacon sans demander d'avis.
+
+Mais sur 100 flacons mal bouchés, elle n'en voit que 70 : son rappel est de 70 %. Si l'on retire l'inspecteur, 30 flacons défectueux sur 100 partent chez les patients. La caméra bloque seule, et l'inspecteur reste.
+:::
+
 | Critère | Exemple de seuil à fixer toi-même | Pourquoi |
 |---|---|---|
 | Classe étroite | Secrets, contrôle d'accès, perte de données | La précision varie beaucoup d'une classe à l'autre |
 | Précision prouvée | Borne basse de l'intervalle ≥ 90 % | Un faux blocage coûte du temps et de la confiance |
-| Volume | Au moins 100 à 200 cas arbitrés | Sinon l'intervalle est trop large |
+| Volume | Environ 150 cas arbitrés pour prouver 90 % quand on observe 95 % | Avec 100 cas, la borne basse reste à 89 % |
 | Dérogation | Un humain passe outre, avec une raison enregistrée | Un blocage sans issue sera contourné ou désactivé |
 | Panne du relecteur | Décidé d'avance, comme `failurePolicy` d'un admission webhook : fermé sur le risque élevé, ouvert avec un marqueur ailleurs | Une API indisponible ne doit pas arrêter toute l'entreprise |
 | Rollback du pouvoir | Le check redevient consultatif si les dérogations dépassent 10 % | La dérogation est une mesure continue des fausses alertes |
 
 Après la mise en service, arbitre chaque semaine un échantillon de commentaires **et** de PR sans commentaire. Un nouveau modèle, de nouvelles consignes de revue ou un nouveau type de code remettent la calibration à zéro : le check repasse en consultatif le temps de vérifier.
 
-**Côté produit.** Le service Code Review commente et publie un check, mais **n'approuve ni ne bloque** une PR à lui seul. Un second mécanisme, Claude Approvals (bêta au moment d'écrire), traduit une politique versionnée en un check qui dit qui doit encore approuver. Il ne bloque que si tu le rends requis dans GitHub, et il démarre lui aussi en observation :
+**Côté produit.** Le service Code Review commente et publie un check, mais **n'approuve ni ne bloque** une PR à lui seul. Un second mécanisme, Claude Approvals (bêta au moment d'écrire), traduit une politique versionnée en un check qui dit qui doit encore approuver. Il ne bloque que si la politique est appliquée et si tu rends le check requis dans GitHub. Commence lui aussi en observation, avec `mode: observe` : sans cette ligne, la politique s'applique tout de suite.
 
 ```yaml
 # .claude/approvals.yml, lu sur la branche par défaut
@@ -372,8 +381,8 @@ Le test le plus simple : **sème des défauts**. Glisse chaque mois quelques bug
 | Ordre des étages | Du moins cher au plus rare : statique, tests, sécurité, evals, IA, humain |
 | Condition de l'empilement | Des étages qui se trompent différemment |
 | Trois phases | Shadow (caché), consultatif (visible), bloquant (classe étroite) |
-| Précision | Vraies alertes ÷ alertes émises. Fixe le coût des faux blocages |
-| Rappel | Vrais défauts trouvés ÷ tous les vrais défauts, échappés compris |
+| Précision | Vraies alertes ÷ alertes émises. Autorise à bloquer |
+| Rappel | Vrais défauts trouvés ÷ tous les vrais défauts, échappés compris. Autorise à retirer l'humain |
 | Référence | Humains + IA + défauts échappés, arbitrés à l'aveugle |
 | Taux d'acceptation | Signal de bruit en phase consultative, inexistant en shadow mode |
 | Décider du blocage | Borne basse de l'intervalle, pas la moyenne |

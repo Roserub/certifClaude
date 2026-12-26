@@ -35,7 +35,7 @@ Prenons un besoin concret : lire un ticket, chercher dans les logs, proposer un 
 
 ```stack
 title: Trois responsabilités, six façons de les répartir
-caption: Vert d'eau : dans ton infrastructure. Bleu : chez Anthropic. L'appel au modèle, lui, part toujours.
+caption: Les cases « Anthropic » tournent chez Anthropic, toutes les autres dans ton infrastructure. L'appel au modèle, lui, part toujours. La recherche web, la lecture d'URL et les connexions aux serveurs MCP partent d'Anthropic, même avec un environnement self_hosted.
 row "Boucle écrite sur la Messages API"
 seg "Ton code" 10 code "boucle"
 seg "Ton code" 10 code "outils"
@@ -54,7 +54,7 @@ seg "Tes workers" 10 code "outils"
 seg "Ta base PostgreSQL" 10 code "historique"
 row "Managed Agents hébergé, environnement self_hosted"
 seg "Anthropic" 10 claude "boucle"
-seg "Tes machines" 10 code "outils"
+seg "Tes machines" 10 code "outils shell, fichiers et personnalisés"
 seg "Anthropic" 10 claude "historique"
 row "Managed Agents hébergé, environnement cloud"
 seg "Anthropic" 10 claude "boucle"
@@ -64,9 +64,9 @@ seg "Anthropic" 10 claude "historique"
 
 | | Boucle Messages API | Tool Runner | Agent SDK | Managed Agents |
 |---|---|---|---|---|
-| Outils fournis | Aucun à exécuter chez toi | Aucun | Bash, Read, Edit, Grep, sous-agents | Bash, fichiers, web |
+| Outils fournis | Exécutés par Anthropic : recherche web, lecture d'URL, exécution de code. À exécuter toi-même : schémas bash, éditeur de texte, mémoire | Les mêmes | Bash, Read, Write, Edit, web, sous-agents | Bash, fichiers, web |
 | Sandbox | À construire | À construire | À construire (conteneur, VM) | Fournie, ou la tienne |
-| Validation humaine | Où tu veux | Dans la fonction de l'outil | `canUseTool`, hooks, règles | Événement `user.tool_confirmation` |
+| Validation humaine | Où tu veux | Dans la fonction de l'outil, ou passer à la boucle manuelle | `canUseTool`, hooks, règles | Événement `user.tool_confirmation` |
 | Quand | Contrôle total, transport particulier | Quelques fonctions métier | Agent qui manipule fichiers et shell chez toi | Longues tâches asynchrones sans infra à gérer |
 
 ```flow
@@ -87,7 +87,7 @@ q2 -> ma "oui"
 q2 -> sdk "non"
 ```
 
-**Tool Runner ou boucle manuelle.** Le Tool Runner appelle tes fonctions et renvoie leurs résultats jusqu'à la réponse finale. Il exécute la fonction quoi qu'il arrive. Une validation humaine se place donc **dans la fonction** (« si non approuvé, retourner *user declined* »), ou bien tu écris la boucle toi-même. Le module [tool use](#/m/tool-use) montre cette boucle.
+**Tool Runner ou boucle manuelle.** Le Tool Runner appelle tes fonctions et renvoie leurs résultats jusqu'à la réponse finale. Dès qu'un humain doit valider des appels, la documentation conseille d'écrire la boucle toi-même. Le module [tool use](#/m/tool-use) montre cette boucle. Si tu gardes le Tool Runner, mets le contrôle **dans la fonction** (« si non approuvé, retourner *user declined* ») : cela marche dans tous les SDK. En TypeScript, C#, PHP, Java et Ruby, tu peux aussi refuser depuis la boucle, en ajoutant toi-même le `tool_result`. En Python et en Go, la fonction s'exécute quand même.
 
 **Agent SDK ou `claude -p`.** C'est le même moteur. `claude -p` suffit dans un pipeline. Le SDK sert quand un programme doit réagir en cours de route : approuver un appel, changer de mode, afficher la progression.
 
@@ -104,7 +104,7 @@ for await (const m of query({
     tools: ["Read", "Grep", "Glob", "Bash"],              // ce qui EXISTE
     allowedTools: ["Read", "Grep", "Glob"],               // ce qui passe sans demander
     permissionMode: "default",
-    canUseTool: async (name, input) =>                    // le reste arrive ici
+    canUseTool: async (name, input) =>                    // ce qui demande un accord arrive ici
       (await demanderApprobation(name, input))
         ? { behavior: "allow" }
         : { behavior: "deny", message: "Refusé par l'astreinte" },
@@ -122,7 +122,7 @@ for await (const m of query({
 }
 ```
 
-`query()` renvoie un flux de messages. Le dernier est de type `result`. Son `subtype` distingue une réussite d'un arrêt par limite de tours, par budget, par erreur d'exécution, ou par échec répété du schéma de sortie. Vérifie aussi `is_error` : quand l'API est injoignable ou refuse la requête, `subtype` vaut encore `success` et seul `is_error` passe à `true`. Un service qui ignore ces deux champs prend une panne pour un résultat.
+`query()` renvoie un flux de messages. Le dernier est de type `result`. Son `subtype` distingue une réussite d'un arrêt par limite de tours, par budget, par erreur d'exécution, ou par échec répété du schéma de sortie. Vérifie aussi `is_error` : quand l'API est injoignable ou refuse la requête, `subtype` vaut encore `success` et seul `is_error` passe à `true`. Un service qui ignore ces deux champs prend une panne pour un résultat. Après un `result` en erreur, la boucle `for await` lève aussi une exception : entoure-la d'un `try`.
 
 ### Les options qui piègent
 
@@ -130,13 +130,15 @@ for await (const m of query({
 |---|---|---|
 | `allowedTools` | Limite l'agent à ces outils | Les approuve d'avance, les autres restent disponibles |
 | `tools` | Synonyme de la précédente | Fixe l'ensemble des outils intégrés disponibles, `[]` les retire tous |
-| `disallowedTools` | Refuse l'appel | Retire l'outil du contexte |
+| `disallowedTools` | Refuse l'appel | Avec un nom, comme `Bash`, retire l'outil du contexte. Avec un motif, comme `Bash(rm *)`, refuse seulement ces appels |
 | `settingSources` absent | Aucun fichier chargé | **Tous** chargés : utilisateur, projet, local, hooks compris |
-| `env` | S'ajoute à l'environnement | **Remplace** tout l'environnement du processus |
+| `env` | S'ajoute à l'environnement | En TypeScript, **remplace** tout l'environnement du processus. En Python, s'y ajoute |
 | `systemPrompt` | S'ajoute au prompt de Claude Code | Un texte le remplace, et sans l'option tu n'as qu'un prompt minimal. Pour ajouter : `preset: "claude_code"` et `append` |
 | `permissionMode` absent | Le mode le plus prudent | Le `defaultMode` d'un fichier chargé, sinon `default` : écris-le |
 
-`settingSources` mérite un arrêt. Un service multi-tenant qui l'oublie charge le `.claude/settings.json` du dépôt analysé, avec ses hooks. Du code du client s'exécute alors dans ton service. Avec `settingSources: []`, ces fichiers ne sont plus lus. Deux choses passent quand même : la politique gérée de la machine, et l'auto memory, qu'on coupe avec `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. Dans un hôte partagé, donne aussi à chaque tenant son `CLAUDE_CONFIG_DIR` et son `cwd`. À l'inverse, si tu veux le `CLAUDE.md` du projet, il faut inclure `"project"`.
+`settingSources` mérite un arrêt. Un service multi-tenant qui l'oublie charge le `.claude/settings.json` du dépôt analysé, avec ses hooks. Du code du client s'exécute alors dans ton service. Avec `settingSources: []`, ces fichiers ne sont plus lus. D'autres entrées passent quand même : la politique gérée de l'organisation, la configuration globale `~/.claude.json`, et l'auto memory, qu'on coupe avec `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. Dans un hôte partagé, donne aussi à chaque tenant son `CLAUDE_CONFIG_DIR` et son `cwd`. À l'inverse, si tu veux le `CLAUDE.md` du projet, il faut inclure `"project"`.
+
+`Grep` et `Glob` surprennent aussi. Sous macOS, Linux et WSL, ils sont absents par défaut : Claude cherche avec `grep` et `find` dans `Bash`. Ils reviennent si tu les nommes dans `tools` ou `allowedTools`.
 
 ### Permissions et hooks dans le SDK
 
@@ -224,7 +226,7 @@ Ici, tu n'héberges plus la boucle. Tu décris un agent, Anthropic l'exécute, e
 
 ```flow
 title: Managed Agents : ce qui vit chez Anthropic, ce qui peut vivre chez toi
-caption: La boucle tourne chez Anthropic. Le conteneur n'exécute que les outils.
+caption: La boucle tourne chez Anthropic. Le conteneur exécute les outils shell et fichiers. Le web et les serveurs MCP sont appelés depuis Anthropic.
 dir: TB
 node app "Ton application" code
 group anth "Anthropic" claude
@@ -275,32 +277,32 @@ Le flux SSE **ne rejoue rien**. Après une coupure, ouvre un nouveau flux, relis
 
 Chaque outil porte une **permission policy** : `always_allow`, `always_ask` ou `auto` (le serveur évalue l'appel et l'exécute, le refuse ou te le soumet). Les défauts diffèrent : `always_allow` pour les outils intégrés et tes outils custom, `always_ask` pour les outils MCP. Un `bash` laissé au défaut s'exécute donc sans te demander. La doc conseille `auto` pour la plupart des outils. Ces défauts peuvent différer sur une autre plateforme, comme Bedrock : écris la politique de chaque outil sensible.
 
-Les **vaults** gardent les identifiants hors de la sandbox. Un token OAuth de serveur MCP est ajouté par un proxy après la sortie du conteneur. Pour une clé d'API classique, le conteneur ne voit qu'un marqueur, remplacé à la sortie et seulement vers les hôtes autorisés. Compare avec l'agent injector de Vault, qui dépose le secret dans le pod : ici, le secret reste dans le proxy de sortie, comme avec une egress gateway qui ajoute l'en-tête d'authentification. Même une **prompt injection** réussie (un texte lu par l'agent qui lui dicte des ordres) ne lit pas la clé. Limite à retenir : la substitution des variables d'environnement n'existe pas en `self_hosted`, puisque la sortie réseau est alors la tienne.
+Les **vaults** gardent les identifiants hors de la sandbox. Le token d'un serveur MCP n'entre pas dans le conteneur : Anthropic se connecte au serveur et ajoute le token à ce moment-là. Pour une clé d'API classique, le conteneur ne voit qu'un marqueur, remplacé à la sortie et seulement vers les hôtes autorisés. Compare avec l'agent injector de Vault, qui dépose le secret dans le pod : ici, le secret reste dans le proxy de sortie, comme avec une egress gateway qui ajoute l'en-tête d'authentification. Même une **prompt injection** réussie (un texte lu par l'agent qui lui dicte des ordres) ne lit pas la clé. Elle peut en revanche s'en servir vers ces hôtes : garde la liste courte. Limite à retenir : la substitution des variables d'environnement n'existe pas en `self_hosted`, puisque la sortie réseau est alors la tienne.
 
 ### Outcomes, mémoire, multiagent, planification
 
 | Capacité | Ce que c'est | À retenir |
 |---|---|---|
-| **Outcome** | Une tâche avec une **rubric**, sa grille de critères. Un **grader** séparé note, l'agent corrige | Critères vérifiables un par un, nombre d'itérations borné |
-| **Memory store** | Documents montés dans `/mnt/memory/`, conservés entre sessions, avec historique des versions | S'attache à la création. `read_only` pour une référence partagée. Jamais de secret |
+| **Outcome** | Une tâche avec une **rubric**, sa grille de critères. Un **grader** séparé note, l'agent corrige | Critères vérifiables un par un. 3 itérations par défaut, 20 au plus |
+| **Memory store** | Documents montés dans `/mnt/memory/`, conservés entre sessions, avec historique des versions | S'attache à la création de la session. `read_only` pour une référence partagée. Jamais de secret |
 | **Multiagent** | Un coordinateur délègue à des agents déclarés. Contextes séparés, **système de fichiers partagé** | Pas d'isolation des fichiers entre agents |
 | **Scheduled deployment** | Un cron qui crée une session à chaque déclenchement | Un déclenchement manqué pendant une pause n'est pas rattrapé |
 | **Session budget** | Plafond en dollars, posé à la création | La session se met en pause, elle ne meurt pas |
 
-Une exécution planifiée n'a personne devant elle. Si un outil est en `always_ask`, la session attend sans fin. Il faut soit un webhook qui traite la demande, soit retirer l'outil. Voir [agents sans surveillance](#/m/sans-surveillance).
+Une exécution planifiée n'a personne devant elle. Si un outil est en `always_ask`, la session attend sans fin. Trois issues : un webhook qui déclenche la réponse, `always_allow` si l'outil est sans danger, ou le retrait de l'outil. Voir [agents sans surveillance](#/m/sans-surveillance).
 
 ### Limites et statut
 
-Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, et il manque les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
+Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, et il manque la recherche web intégrée, les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
 
-**Héberger le serveur soi-même.** Une autre distribution te laisse exécuter le serveur Managed Agents, sa base PostgreSQL et ses workers dans ton infrastructure, avec l'inférence de ton choix : API Claude, Bedrock, Vertex AI, Foundry ou ton gateway. Tu gardes l'API et ses objets, et tu récupères l'historique avec l'astreinte. Fin 2026, l'accès se demande à Anthropic. Ne confonds pas avec l'environnement `self_hosted`, qui ne déplace que les outils. Le module [surfaces et runtimes](#/m/surfaces-runtimes) compare ces formes sous contrainte.
+**Héberger le serveur soi-même.** Une autre distribution te laisse exécuter le serveur Managed Agents, sa base PostgreSQL et ses workers dans ton infrastructure, avec l'inférence de ton choix : API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. Tu gardes l'API et ses objets, et tu récupères l'historique avec l'astreinte. Fin 2026, l'accès se demande à Anthropic. Ne confonds pas avec l'environnement `self_hosted`, qui ne déplace que les outils. Le module [surfaces et runtimes](#/m/surfaces-runtimes) compare ces formes sous contrainte.
 
 ::: case Un assistant d'analyse de dépôts pour 300 clients
 **Situation.** Une plateforme lance un agent sur le dépôt Git de chaque client. Première version avec l'Agent SDK : un seul service, un seul conteneur, `allowedTools: ["Read","Grep"]`, `settingSources` non renseigné. Un audit constate que l'agent a exécuté un script et que des transcriptions de deux clients sont dans le même dossier.
 
 **Ce qu'on élimine.** Renforcer le system prompt (« n'exécute rien ») ne retire aucune capacité. Remplacer `allowedTools` par une liste plus courte ne change rien non plus, puisque cette option ne restreint pas.
 
-**Les deux causes.** Les hooks du dépôt client ont été chargés faute de `settingSources: []`. Et `Bash` restait disponible faute de `tools`.
+**Les deux causes.** Les hooks du dépôt client ont été chargés faute de `settingSources: []`, et l'un d'eux a lancé le script. `Bash` restait aussi disponible faute de `tools` : seul le refus d'approbation le retenait.
 
 **Décision.** Fixer `tools: ["Read","Grep","Glob"]` et `settingSources: []`, puis isoler chaque client dans son propre conteneur avec son propre répertoire de sessions. L'équipe évalue aussi Managed Agents : un conteneur par session, une session par client, un vault par client. C'est moins de code à maintenir, mais certains clients imposent que leur code ne quitte pas leur cloud. Pour eux, le SDK auto-hébergé reste.
 
@@ -310,7 +312,7 @@ Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-t�
 ## Pièges d'examen
 
 - **« L'Agent SDK tourne chez Anthropic »** est faux. Seuls les appels au modèle partent. La boucle et les outils s'exécutent chez toi.
-- **« Avec une sandbox `self_hosted`, tout reste chez nous »** est faux. L'exécution des outils est chez toi, mais la boucle, l'historique et les résultats d'outils passent par Anthropic.
+- **« Avec une sandbox `self_hosted`, tout reste chez nous »** est faux. Les outils shell et fichiers s'exécutent chez toi, mais la boucle, l'historique et les résultats d'outils passent par Anthropic. La recherche web et les connexions MCP en partent.
 - **« Tout nouvel agent doit commencer par Managed Agents »** oublie la plateforme et la conformité. Vérifie d'abord si le service y est disponible.
 - **« Modifier l'agent corrige les sessions en cours »** est faux. Elles gardent leur version.
 - **« `canUseTool` audite tous les appels »** est faux. Il ne reçoit que ce qui n'a pas été tranché avant.
@@ -321,7 +323,7 @@ Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-t�
 
 | À savoir | Règle |
 |---|---|
-| Tool Runner | Boucle dans ton processus, validation dans la fonction |
+| Tool Runner | Boucle dans ton processus. Pour une validation humaine : boucle manuelle, ou contrôle dans la fonction |
 | Agent SDK | Claude Code en bibliothèque, hébergé par toi |
 | Restreindre | `tools`, `disallowedTools` |
 | Pré-approuver | `allowedTools` |
@@ -336,6 +338,6 @@ Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-t�
 | Coupure du flux | Pas de relecture : `events.list()` puis dédoublonner |
 | Secrets | Vault, jamais dans le prompt ni en mémoire |
 | Statut du service hébergé | Bêta, état côté serveur, pas sur Vertex AI ni Foundry |
-| `self_hosted` ou serveur auto-hébergé | Le premier déplace les outils, le second tout le service |
+| `self_hosted` ou serveur auto-hébergé | Le premier déplace les outils shell, fichiers et personnalisés, le second tout le service |
 
 **Le réflexe** : demande-toi où tourne la boucle, où tournent les outils et où dort l'historique. Ces trois réponses éliminent en général deux options sur quatre.

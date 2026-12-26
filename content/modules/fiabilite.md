@@ -116,7 +116,7 @@ Un bon retry a quatre propriétés : il attend de plus en plus longtemps (**back
 
 `retry-after` ne dispense pas du jitter. Si 1 200 clients reçoivent la même valeur et attendent exactement 20 secondes, ils reviennent tous ensemble et provoquent la vague suivante. Attends la durée indiquée **plus** un court délai aléatoire, jamais moins. Et si les départs sont planifiés, étale-les : une file lissée évite la première vague.
 
-Les SDK officiels font déjà tout cela. Par défaut, ils réessaient **deux fois**, soit trois tentatives en tout, sur les erreurs de connexion, les timeouts, et les codes 408, 409, 429 et 500 et plus. Ils suivent `retry-after`, et sinon attendent entre 0,5 et 8 secondes avec du jitter. Un en-tête `x-should-retry` du serveur a le dernier mot.
+Les SDK officiels font déjà presque tout cela. Par défaut, ils réessaient **deux fois**, soit trois tentatives en tout, sur les erreurs de connexion, les timeouts, et les codes 408, 409, 429 et 500 et plus. Si `retry-after` est présent, ils attendent exactement cette durée, sans jitter. Sinon, ils attendent entre 0,5 et 8 secondes, avec du jitter. Avec beaucoup de clients, c'est donc à ta file d'étaler les reprises. Un en-tête `x-should-retry` du serveur a le dernier mot.
 
 ```python
 import anthropic
@@ -140,7 +140,7 @@ def appeler(**requete):
         return r
     if r.stop_reason == "pause_turn":
         suite = requete["messages"] + [{"role": "assistant", "content": r.content}]
-        return appeler(**{**requete, "messages": suite})  # à borner en production
+        return appeler(**{**requete, "messages": suite})  # à borner ; renvoyer aussi l'ID du container
     raise ReponseInutilisable(r.stop_reason)              # coupée, refusée, hors schéma, inconnue
 ```
 
@@ -249,12 +249,12 @@ Un fallback est un changement de version en urgence, au pire moment. Il échoue 
 | Qualité et ton | Oui, le prompt a été réglé pour l'autre | Très proche |
 | Paramètres acceptés | Souvent : effort, thinking, `tool_choice` forcé | Fonctions bêta, versions d'outils |
 | Fonctionnalités | Presque identiques | À vérifier une par une |
-| Quota | Celui du modèle de secours, avec sa propre montée progressive | Un quota séparé, à négocier à l'avance |
+| Quota | Parfois le même : Opus 5.6 et Opus 5.5 partagent une limite | Un quota séparé, à négocier à l'avance |
 | Cache | Repart de zéro, une entrée appartient à un modèle | Repart de zéro |
 | Identité et réseau | Inchangés | Autres identifiants, autre IAM, autre identifiant de modèle |
 | Conformité | Durée de rétention exigée par le modèle | Région de traitement, contrat |
 
-**La parité de fonctionnalités** est le point qui surprend. Les appels Messages, le streaming, les outils et le cache existent partout. En revanche, à la date de rédaction, l'API Message Batches, la Files API, l'exécution de code et la recherche web côté serveur ne sont pas proposées sur Amazon Bedrock, et le connecteur MCP n'existe ni sur Bedrock ni sur Vertex AI. Le server-side fallback, vu plus bas, manque sur Bedrock, Vertex AI et Foundry. Ces listes bougent, donc vérifie-les pour ta cible et écris un test d'intégration par plateforme. Regarde aussi la rétention : certains modèles récents exigent que l'organisation accepte 30 jours de conservation, et un compte en Zero Data Retention (aucune conservation) y reçoit un 400, sauf autorisation d'Anthropic. La comparaison complète est dans [les surfaces et runtimes](#/m/surfaces-runtimes).
+**La parité de fonctionnalités** est le point qui surprend. Les appels Messages, le streaming, les outils et le cache existent partout. En revanche, à la date de rédaction, l'API Message Batches, la Files API, l'exécution de code et la recherche web côté serveur ne sont pas proposées sur Amazon Bedrock, et le connecteur MCP n'existe ni sur Bedrock ni sur Vertex AI. Le server-side fallback, vu plus bas, n'existe que sur l'API Claude et sur Google Cloud géré par Anthropic. Ces listes bougent, donc vérifie-les pour ta cible et écris un test d'intégration par plateforme. Regarde aussi la rétention : certains modèles récents exigent que l'organisation accepte 30 jours de conservation, et un compte en Zero Data Retention (aucune conservation) y reçoit une erreur, sauf autorisation d'Anthropic. La comparaison complète est dans [les surfaces et runtimes](#/m/surfaces-runtimes).
 
 **Le cache perdu** transforme une panne en deuxième panne. Les tokens relus depuis le cache ne comptent pas dans la limite d'entrée par minute de la plupart des modèles. Après le changement de modèle, tout l'historique compte.
 
@@ -268,21 +268,21 @@ row "Modèle de secours, cache vide"
 seg "150 000 tokens comptés dans la limite d'entrée" 150 danger "risque de 429 en chaîne"
 ```
 
-Dimensionne le quota de secours **sans cache**, et déplace le trafic par paliers.
+Dimensionne le quota de secours **sans cache**, et déplace le trafic par paliers : chaque modèle a sa propre montée progressive. Vérifie aussi que la limite n'est pas commune. Les limites se comptent par groupe de modèles. Après un 429 sur Opus 5.6, basculer vers Opus 5.5 ne libère aucun quota, car les deux puisent dans la même réserve.
 
-**Les blocs de thinking** appartiennent au modèle qui les a produits. Si un autre modèle ne sait pas les lire, l'API les retire sans erreur et sans les facturer : la conversation continue, mais le raisonnement passé est perdu. Renvoie-les inchangés, ne les nettoie pas toi-même. Ensuite, garde la conversation sur le modèle qui a répondu : chaque aller-retour coûte un cache et une partie du raisonnement.
+**Les blocs de thinking** ne passent pas toujours d'un modèle à l'autre. Si le nouveau modèle ne sait pas les lire, l'API les écarte de la requête, sans erreur et sans les facturer. Il répond alors sans ce raisonnement. Renvoie-les quand même inchangés : si tu reviens au premier modèle, il les relira. Le raisonnement n'est perdu pour de bon que si ton code l'efface. Garde ensuite la conversation sur le modèle qui a répondu, car chaque changement coûte un cache.
 
 **La région** n'est pas toujours un levier de capacité. Sur l'API Claude, passer `inference_geo` de `us` à `global` ne donne aucun quota supplémentaire, car les deux valeurs puisent dans la même réserve. Sur les clouds, les endpoints régionaux et globaux sont des cibles distinctes, et le choix engage la résidence des données.
 
 ::: note Dans Claude Code et l'Agent SDK
-L'option `fallbackModel` accepte une liste de modèles à essayer quand le principal est surchargé ou indisponible. Le modèle principal est retenté au début de chaque tour de l'utilisateur, donc une panne courte ne rétrograde pas la session pour toujours.
+L'option `fallbackModel` accepte jusqu'à trois modèles à essayer quand le principal est surchargé ou indisponible. Le modèle principal est retenté au début de chaque tour de l'utilisateur, donc une panne courte ne rétrograde pas la session pour toujours.
 :::
 
 ## Les refus ont leur propre mécanisme
 
 Un refus arrive en HTTP 200, donc ni le retry du SDK ni le circuit breaker ne le voient. Renvoyer la même requête au même modèle donne le plus souvent le même refus. Chaque modèle a ses propres protections, donc un autre peut répondre à une demande légitime.
 
-Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé.
+Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé. Certaines catégories de refus n'ont pas de modèle de secours : le refus te revient alors.
 
 ```python
 r = client.beta.messages.create(
@@ -347,12 +347,19 @@ dir: TB
 node q "Réserver sans\ns'engager ?" plain
 node h "Poser les options\nvol, hôtel, voiture" code
 node s "L'annulable d'abord\nl'irréversible en dernier" code
-node ok "Tout confirmer\nou tout libérer" ok
-node comp "Une étape échoue ?\ndéfaire les précédentes" danger
+node a "Toutes accordées ?" plain
+node e "Toutes réussies ?" plain
+node l "Libérer les options\nrien n'est payé" danger
+node ok "Voyage confirmé" ok
+node d "Défaire les étapes\ndéjà faites" danger
 q -> h "oui"
 q -> s "non"
-h -> ok
-s -> comp
+h -> a
+s -> e
+a -> l "non"
+a -> ok "oui"
+e -> ok "oui"
+e -> d "non"
 ```
 
 ### Bien choisir la clé
@@ -423,10 +430,10 @@ L'appel à Claude, lui, n'est pas idempotent non plus. Rejoué, il produit une n
 | `schema_enforcement_failed` | Jeter, une seule nouvelle tentative, puis revoir le schéma ou passer à un humain |
 | Valeur inconnue | Écarter la réponse, ne pas la croire complète |
 | Exécuter un outil | Seulement si `stop_reason` vaut `tool_use` |
-| SDK par défaut | 2 retries (3 tentatives), `retry-after`, sinon 0,5 à 8 s avec jitter ; rien au milieu d'un stream |
+| SDK par défaut | 2 retries (3 tentatives), `retry-after` sans jitter, sinon 0,5 à 8 s avec jitter ; rien au milieu d'un stream |
 | Retry | Une seule couche, un budget de temps global |
 | Circuit breaker | Par plateforme et modèle ; ni refus ni 400 |
-| Fallback | Parité, conformité, quota sans cache, thinking perdu, rester sur le modèle qui a répondu |
+| Fallback | Parité, conformité, quota distinct et calculé sans cache, blocs de thinking parfois illisibles, rester sur le modèle qui a répondu |
 | Effet de bord | Clé d'intention métier, faite par le code, vérifiée par le service |
 | Plusieurs services, tout ou rien | Options posées puis confirmées ensemble, sinon compensation par étape (saga) |
 

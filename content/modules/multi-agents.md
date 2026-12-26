@@ -70,11 +70,12 @@ title: Les sous-agents lisent, le code compte, un seul acteur écrit
 caption: L'humain n'intervient que sur l'action qui engage.
 dir: TB
 node u "Demande" human
-node o "Orchestrateur\nplan, délégation, synthèse" claude
-node a "Sous-agent A\nlot 1, lecture seule" claude
-node b "Sous-agent B\nlot 2, lecture seule" claude
-node c "Sous-agent C\nlot 3, lecture seule" claude
+node o "Orchestrateur\ndécoupe et délègue" claude
+node a "Sous-agent A\nlit le lot 1" claude
+node b "Sous-agent B\nlit le lot 2" claude
+node c "Sous-agent C\nlit le lot 3" claude
 node m "Contrôle du code\nattendus, reçus, statuts" code
+node s "Le même orchestrateur\nsynthèse, trous signalés" claude
 node h "Approbation" human
 node x "Action\nun seul acteur écrit" code
 u -> o
@@ -84,8 +85,8 @@ o -> c "brief"
 a -> m
 b -> m
 c -> m
-m --> o "rapports et trous"
-m -> h "dossier complet"
+m -> s "rapports et trous"
+s -> h "action proposée"
 h -> x
 ```
 
@@ -151,7 +152,11 @@ La **vérification** est une bonne frontière parce qu'elle a peu besoin de cont
 
 ## Le brief d'un sous-agent
 
-Un sous-agent démarre avec une page blanche. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet, mais rien de ce qui vient d'être dit. Les sous-agents intégrés Explore et Plan démarrent même sans ces fichiers. Un bon brief contient six éléments.
+Un sous-agent démarre avec une page blanche. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet, mais rien de ce qui vient d'être dit. Les sous-agents intégrés Explore et Plan démarrent même sans ces fichiers.
+
+Claude Code a une exception, le **fork**. Ce sous-agent-là hérite de toute la conversation et ne rend que son résultat. Il évite un long brief, mais il emporte aussi tout le bruit du parent.
+
+Pour les autres, un bon brief contient six éléments.
 
 | Élément | Ce qu'il évite |
 |---|---|
@@ -265,7 +270,7 @@ row "Système multi-agent : environ 15"
 seg "15" 15 claude
 ```
 
-Ces moyennes mélangent des tâches différentes. À tâche égale, un système multi-agent consomme en général 3 à 10 fois plus qu'un agent seul. Chaque sous-agent relit consignes et outils, réexplore ce que d'autres savent, rédige un rapport, et l'orchestrateur relit tout. Un sous-agent a ses propres consignes et ses propres outils, donc son préfixe diffère de celui du parent et il ne profite pas de son [cache](#/m/prompt-caching).
+Ces moyennes mélangent des tâches différentes. À tâche égale, un système multi-agent consomme en général 3 à 10 fois plus qu'un agent seul. Chaque sous-agent relit consignes et outils, réexplore ce que d'autres savent, rédige un rapport, et l'orchestrateur relit tout. Un sous-agent ordinaire a ses propres consignes et ses propres outils, donc son préfixe diffère de celui du parent et il ne profite pas de son [cache](#/m/prompt-caching).
 
 | Ce que tu gagnes | Quand c'est vrai |
 |---|---|
@@ -320,7 +325,7 @@ for await (const m of query({
 }
 ```
 
-La `description` sert à l'orchestrateur pour choisir, le `prompt` devient le system prompt du sous-agent. Si tu omets `tools`, le sous-agent hérite de tous les outils du parent : pense au moindre privilège.
+La `description` sert à l'orchestrateur pour choisir, le `prompt` devient le system prompt du sous-agent. Si tu omets `tools`, le sous-agent hérite de presque tous les outils du parent, MCP compris. Seuls quelques-uns, comme `AskUserQuestion`, lui sont toujours retirés. Pense au moindre privilège.
 
 ::: trap Compter le mauvais total
 Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Les tokens des sous-agents sont dans `modelUsage` et dans `total_cost_usd`. Un tableau de bord branché sur `usage` montre un coût stable pendant que la facture triple.
@@ -384,7 +389,9 @@ Traite l'exécution comme une trace distribuée. Un identifiant pour la demande,
 - **tokens par demande**, avec le p95 (la valeur que 95 % des demandes ne dépassent pas), et nombre d'agents lancés ;
 - **taux d'arrêts anormaux** par type de sous-agent.
 
-L'Agent SDK fournit les attaches : les messages des sous-agents portent `parent_tool_use_id`, et les hooks `SubagentStart` et `SubagentStop` donnent l'identifiant, le type et le dernier message de l'agent. La suite est dans [le module télémétrie](#/m/telemetrie).
+L'Agent SDK fournit les attaches : les messages des sous-agents portent `parent_tool_use_id`, et les hooks `SubagentStart` et `SubagentStop` donnent l'identifiant et le type de l'agent. Seul `SubagentStop` ajoute son dernier message.
+
+Ce dernier message n'est pas toujours le rapport. En mode `auto`, la plupart des sous-agents le rendent par un appel d'outil, `SubagentHandback`. Un hook `PostToolUse` sur cet appel le lit dans `tool_input.message`. La suite est dans [le module télémétrie](#/m/telemetrie).
 
 ::: case Trois pays disparus de la veille réglementaire
 **Situation.** Un système suit la réglementation dans 14 pays, avec un sous-agent par pays. Le rapport de novembre indique « aucune évolution » pour trois d'entre eux. Un juriste découvre qu'un texte important est paru dans l'un des trois. Le rapport ne contenait aucune erreur visible, et le coût du mois est normal.
@@ -414,7 +421,7 @@ L'Agent SDK fournit les attaches : les messages des sous-agents portent `parent_
 |---|---|
 | Raisons valables | Contexte à protéger, parties parallèles, spécialisation réelle |
 | Où couper | Selon le contexte nécessaire, jamais selon l'organigramme |
-| Ce que voit un sous-agent | Son system prompt et son brief, pas la conversation |
+| Ce que voit un sous-agent | Son system prompt, son brief et souvent le `CLAUDE.md`, pas la conversation (sauf un fork) |
 | Ce que voit l'orchestrateur | Le rapport, pas le travail |
 | Brief | Objectif, contexte, périmètre, outils, format, arrêt |
 | Rapport | Statut, sources, résultat, référence vers le détail |

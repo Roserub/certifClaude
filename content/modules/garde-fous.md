@@ -17,6 +17,8 @@ sources:
     url: https://www.anthropic.com/engineering/how-we-contain-claude
   - title: How we built Claude Code auto mode (Anthropic)
     url: https://www.anthropic.com/research/claude-code-auto-mode
+  - title: Next-generation Constitutional Classifiers (Anthropic)
+    url: https://www.anthropic.com/research/next-generation-constitutional-classifiers
 ---
 
 ## En une minute
@@ -91,11 +93,11 @@ Aucune couche ne suffit. Leur intérêt vient de ce qu'elles échouent pour des 
 
 | Couche | Arrête | Laisse passer |
 |---|---|---|
-| Retrait de l'outil | Tout abus de cette capacité | Rien, mais la fonction disparaît |
+| Retrait de l'outil | Tout abus de cette capacité | Rien, si aucun autre outil n'offre la capacité. Mais la fonction disparaît |
 | Droits et identité bornée | L'accès hors périmètre | L'abus à l'intérieur du périmètre |
 | Hook avant l'outil | Un argument interdit, un montant, un destinataire | Un autre outil qui fait la même chose |
 | Sandbox | Écriture et réseau hors des limites | Un domaine autorisé utilisé pour exfiltrer |
-| Classifieur d'entrée | Abus courants, contenu interdit | Formulations nouvelles |
+| Classifieur d'entrée | Abus courants, contenu interdit | Formulations nouvelles, demande découpée sur plusieurs messages |
 | Filtre de sortie | PII, secrets, format invalide | Une erreur de fond bien écrite |
 | Approbation humaine | L'irréversible douteux | Ce qu'un humain fatigué approuve |
 
@@ -158,9 +160,32 @@ Trois faiblesses à connaître :
 
 La sandbox limite le système de fichiers et le réseau au niveau du système d'exploitation. Elle couvre ce que tu n'as pas prévu, puisqu'elle ne cherche pas à comprendre la commande.
 
-Elle a aussi un effet sur l'humain. En passant à une sandbox avec écriture limitée au projet et réseau coupé par défaut, Anthropic rapporte 84 % de demandes d'autorisation en moins dans Claude Code. Un bon confinement **remplace** des gates.
+Elle a aussi un effet sur l'humain. En passant à une sandbox avec écriture limitée au projet et réseau coupé par défaut, Anthropic rapporte 84 % de demandes d'autorisation en moins dans son usage interne de Claude Code. Un bon confinement **remplace** des gates.
 
 Attention à l'allowlist réseau : autoriser un domaine, c'est autoriser **toutes** ses fonctions. Si ton stockage cloud est joignable, un compte de l'attaquant sur ce même stockage l'est aussi.
+
+### Ce que le filtre doit lire
+
+Un filtre qui lit chaque message seul juge des phrases, pas une intention. Deux formes d'abus lui échappent. La demande est **découpée** : chaque message paraît banal, et seul l'ensemble pose problème. Ou elle est **déguisée** : une fiction ou un code remplace les mots attendus.
+
+Prends une pharmacie en ligne. Un client pose cinq questions sur les ordonnances, et chacune ressemble à une question de patient. Lues à la suite, elles cherchent à obtenir un médicament sans prescription. Un autre demande la même aide « pour un personnage de roman ». Son message a l'air littéraire, mais la réponse servirait telle quelle dans la vraie vie.
+
+```stack
+title: Le filtre voit l'abus quand il lit tout l'échange
+caption: Pointillé : ce que le filtre ne lit pas.
+row "Dernier message seul : la demande découpée passe"
+seg "Messages 1 à 4" 50 plain "non lus"
+seg "Message 5" 20 code "lu"
+seg "Réponse" 30 plain "non lue"
+row "Conversation entière : la demande déguisée peut passer"
+seg "Messages 1 à 5" 70 code "lus"
+seg "Réponse" 30 plain "non lue"
+row "Conversation et réponse en préparation"
+seg "Messages 1 à 5" 70 ok "lus"
+seg "Réponse" 30 ok "lue avant l'affichage"
+```
+
+Donne donc au classifieur la **conversation entière et la réponse en préparation**. Sa question devient : « dans cette conversation, cette réponse aide-t-elle à se passer d'ordonnance ? ». Anthropic a remplacé deux filtres séparés, un pour l'entrée et un pour la sortie, par un seul classifieur qui lit l'échange. En test adverse, les contournements réussis ont baissé de plus de moitié, pour 50 % de calcul en plus. Un premier filtre léger, comme dans la cascade décrite plus bas, réduit ce coût.
 
 ### PII : masquer au bon endroit
 
@@ -251,7 +276,7 @@ Le service de vérification ne répond plus. L'action part-elle quand même ? **
 | Filtre de ton sur une FAQ | Open, avec alerte | Une réponse maladroite se corrige |
 | Export de télémétrie | Open, avec alerte | L'observabilité ne doit pas arrêter le service |
 
-Le danger est le **fail open par accident**. Dans l'Agent SDK, un callback `PreToolUse` qui lève une exception laisse par défaut l'appel continuer dans le flux normal. Pour un hook en ligne de commande, seul le code de sortie **2** bloque ; un script qui plante avec le code 1 n'arrête rien. Un hook HTTP injoignable non plus. Il faut poser `onFailure: "block"` (`on_failure` en Python) sur les contrôles qui protègent l'irréversible. Le dépassement de délai suit une autre règle : un callback `PreToolUse` de l'Agent SDK bloque alors l'appel, un hook en ligne de commande le laisse passer.
+Le danger est le **fail open par accident**. Dans l'Agent SDK, un callback `PreToolUse` qui lève une exception laisse par défaut l'appel continuer dans le flux normal. Un callback qui ne renvoie rien aussi. Ton application reçoit seulement un avertissement, `hook_callback_failed`. Pour un hook en ligne de commande, le code de sortie **2** bloque ; un script qui plante avec le code 1 n'arrête rien. Un hook HTTP injoignable non plus. Il faut poser `onFailure: "block"` (`on_failure` en Python) sur les contrôles qui protègent l'irréversible. Le dépassement de délai suit une autre règle : un callback `PreToolUse` de l'Agent SDK bloque alors l'appel, un hook en ligne de commande le laisse passer, sauf avec `onFailure: "block"`.
 
 ::: trap Le classifieur qui refuse de classer
 Un petit modèle qui filtre les messages a ses propres classifieurs de sûreté. Sur un message vraiment dangereux, il peut répondre avec `stop_reason: "refusal"` au lieu de ton JSON. Si ton code traite l'absence de verdict comme « rien à signaler », le pire message passe. Traite ce refus comme un verdict **positif**.
@@ -259,14 +284,14 @@ Un petit modèle qui filtre les messages a ses propres classifieurs de sûreté.
 
 ```flow
 title: Un hook qui plante laisse passer, sauf si tu demandes le contraire
-caption: Cas d'un callback PreToolUse dans l'Agent SDK. L'exception est le seul chemin qui s'ouvre sans que personne l'ait décidé.
+caption: Cas d'un callback PreToolUse dans l'Agent SDK. Le chemin rouge s'ouvre sans que personne l'ait décidé. L'application reçoit un simple avertissement.
 dir: TB
 node q "Que fait le hook ?" plain
-node rep "Il répond\ndeny, ask, allow ou rien" code
-node exc "Il lève une exception" danger
+node rep "Il répond\ndeny, ask, allow ou {}" code
+node exc "Il lève une exception\nou ne renvoie rien" danger
 node tmo "Il dépasse son délai" plain
 node norm "Décision appliquée\nou permissions normales" ok
-node open "Fail open\npermissions normales, sans avis" danger
+node open "Fail open\nle hook n'a rien contrôlé" danger
 node clos "Fail closed\nappel bloqué" ok
 q -> rep
 q -> exc
@@ -339,6 +364,7 @@ Le même esprit s'applique à tes propres garde-fous. Prévois un **mode dégrad
 | Où placer le contrôle | Là où abus et usage légitime divergent |
 | Irréversible | Déterministe, avant l'exécution, fail closed |
 | Couches | Utiles si elles échouent pour des raisons différentes |
+| Ce que lit un classifieur | La conversation entière et la réponse en préparation, jamais le dernier message seul |
 | Précision d'un filtre | Vrais positifs / tous les signalés ; s'effondre si l'abus est rare |
 | Seuil optimal | C(FP) / (C(FP) + C(FN)) |
 | Cascade | Filtre large et rapide, puis examen ciblé |
@@ -346,7 +372,7 @@ Le même esprit s'applique à tes propres garde-fous. Prévois un **mode dégrad
 | Conflit entre contrôles | `deny`, `defer`, `ask`, `allow` : le plus strict gagne |
 | Hook `PreToolUse` | `deny` l'emporte, même en `bypassPermissions` |
 | Panne d'un hook | Laisse passer par défaut ; `onFailure: "block"` pour fermer |
-| Hook en ligne de commande | Code 2 bloque, code 1 non |
+| Hook en ligne de commande | Le code 2 bloque, le code 1 non. Un délai dépassé laisse passer |
 | Liste d'interdits shell | Contournable ; préfère sandbox et droits |
 | Domaine autorisé | Toutes ses fonctions deviennent un chemin de sortie |
 | PII | Pseudonymes stables avant Claude, masquage avant les logs |

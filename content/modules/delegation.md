@@ -44,7 +44,7 @@ La bonne unité de décision est l'étape. Si une étape mélange un jugement et
 
 | Critère | La question à poser | Pousse vers Claude seul | Pousse vers l'humain |
 |---|---|---|---|
-| Réversibilité | Peut-on annuler, à quel prix, dans quel délai ? | Brouillon, étiquette, branche Git | Virement, e-mail envoyé, suppression, résiliation |
+| Réversibilité | Peut-on annuler, à quel prix, dans quel délai ? | Brouillon, label posé sur un ticket, branche Git | Virement, e-mail envoyé, suppression, résiliation |
 | Enjeu | Que coûte une erreur, et à qui ? | Quelques minutes perdues | Santé, droits, emploi, sommes importantes, réputation |
 | Responsabilité | Qui répond de la décision devant un juge, un client, un régulateur ? | Personne d'extérieur n'est affecté | Une loi ou un contrat exige une personne nommée |
 | Vérifiabilité | Peut-on savoir vite et pour peu cher si c'est juste ? | Tests, schéma, rapprochement comptable | Seul un expert peut juger, et longtemps après |
@@ -70,7 +70,7 @@ br "Claude agit dans des bornes" "plafond, cas autorisés, clé d'idempotence" c
 ```
 
 ::: trap Le score de confiance de Claude comme critère de délégation
-« Claude agit seul quand il se dit sûr à plus de 90 %. » Une confiance déclarée par le modèle n'est pas une probabilité calibrée. Tant que tu ne l'as pas comparée à des cas étiquetés, elle ne dit rien du taux d'erreur réel. Route plutôt sur des faits vérifiables par ton code : montant, type de dossier, pièce manquante, client protégé.
+« Claude agit seul quand il se dit sûr à plus de 90 %. » Une confiance déclarée par le modèle n'est pas une probabilité calibrée. Tant que tu ne l'as pas comparée à des cas étiquetés, elle ne dit rien du taux d'erreur réel. Décide plutôt d'après des faits que ton code vérifie : montant, type de dossier, pièce manquante, client protégé.
 :::
 
 ## Ce que « les deux » veut dire
@@ -89,11 +89,11 @@ La première forme paraît la plus sûre. Elle ne l'est que si la revue tient la
 ```stack
 title: Une validation ne protège que si l'équipe a le temps de la faire
 caption: 2 000 dossiers par jour, 3 minutes de relecture chacun, une équipe de trois.
-row "Relecture nécessaire : 100 heures par jour"
-seg "lire, comparer, décider" 100 human "treize personnes"
-row "Relecture possible : 22 heures par jour"
-seg "vraiment relu" 22 ok "22 h"
-seg "approuvé d'un clic" 78 danger "78 h qui manquent"
+row "Il faudrait 100 heures : 3 minutes par dossier"
+seg "lire, comparer, décider" 100 human "plus de treize personnes"
+row "L'équipe a 22 heures : 40 secondes par dossier"
+seg "22 h" 22 human
+seg "78 heures qui manquent" 78 danger "chaque validation devient un clic"
 ```
 
 Avec trois personnes, chaque dossier reçoit 40 secondes et la validation devient un clic. C'est l'effet qu'on appelle **automation bias** : on fait confiance à la machine parce qu'on n'a pas les moyens de vérifier.
@@ -217,7 +217,7 @@ La dernière ligne demande 200 heures de relecture par mois, contre 667 pour la 
 
 ```stack
 title: L'attention humaine rapporte le plus quand elle vise les cas complexes
-caption: Coût par dossier. En bleu, Claude, à 0,30 €. La partie blanche est l'économie face à l'humain seul.
+caption: Coût par dossier. La tranche fine de gauche est Claude, à 0,30 €. Le pointillé est l'économie face à l'humain seul.
 row "Humain seul : 11,00 €"
 seg "travail" 800 human "8,00 €"
 seg "erreurs" 300 danger "3,00 €"

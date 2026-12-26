@@ -141,9 +141,9 @@ Un motif de texte se contourne : une variable ou un script suffit à cacher la c
 Quelques règles qui évitent des heures de recherche :
 
 - **`${CLAUDE_PLUGIN_ROOT}`** désigne le dossier installé. Il **change à chaque version**. Ce qui doit survivre à une mise à jour va dans `${CLAUDE_PLUGIN_DATA}`.
-- Un plugin installé est **copié** dans un cache. Un script qui lit `../partage` ne trouvera rien.
+- Un plugin installé est **copié** dans un cache. Un script qui lit `../partage` ne trouvera rien. Exception : un plugin à chemin relatif, dans un catalogue ajouté depuis un dossier local, est chargé sur place. Ton test local passe alors, et l'installation réelle échoue.
 - Un fichier `CLAUDE.md` à la racine d'un plugin **n'est pas chargé**. Mets les consignes dans une Skill.
-- Une valeur propre à chaque personne, comme un token d'accès, se déclare dans `userConfig` avec `"sensitive": true`. Elle est stockée dans le coffre d'identifiants, pas dans le fichier de réglages.
+- Une valeur propre à chaque personne, comme un token d'accès, se déclare dans `userConfig` avec `"sensitive": true`. Elle va dans le trousseau de macOS, ou dans le fichier `~/.claude/.credentials.json` sur les autres systèmes, jamais dans `settings.json`.
 - `claude plugin validate --strict` échoue sur les avertissements. Mets-le dans la CI du dépôt.
 
 ## Distribuer par une marketplace
@@ -198,12 +198,12 @@ Un `enabledPlugins` dans le `.claude/settings.json` d'un dépôt **propose** le 
 
 ## Versionner, épingler, revenir en arrière
 
-Claude Code calcule une version pour chaque plugin et ne met à jour que si elle change. L'ordre de recherche est : `version` du manifeste, puis `version` de l'entrée de marketplace, puis l'empreinte de la source, par exemple le commit.
+Claude Code calcule une version pour chaque plugin et ne met à jour que si elle change. L'ordre de recherche est : `version` du manifeste, puis `version` de l'entrée de marketplace, puis une valeur tirée de la source. Cette valeur est le commit pour une source Git et l'empreinte SHA-256 pour une archive. Pour npm, c'est toujours `unknown` : déclare donc un champ `version`, sinon Claude Code ne voit pas la mise à jour.
 
 | Stratégie | Effet | Convient à |
 |---|---|---|
 | `version` dans `plugin.json` | Les utilisateurs restent sur cette version tant que la chaîne ne change pas | Un plugin publié avec des notes de version |
-| Aucun champ `version` | Chaque commit est une nouvelle version | Un outil interne qui évolue vite |
+| Aucun champ `version`, source Git | Chaque commit est une nouvelle version | Un outil interne qui évolue vite |
 | `ref` sur un tag | On suit le tag, qui peut être **déplacé** | Une dépendance de confiance |
 | `sha` sur un commit | Le contenu ne peut plus changer | Un plugin tiers, un environnement réglementé |
 
@@ -211,6 +211,8 @@ C'est la même histoire que les images de conteneurs : un tag se déplace, un di
 
 ::: trap Le correctif que personne ne reçoit
 Tu corriges un hook, tu fusionnes, et rien ne change chez les utilisateurs. Le manifeste dit toujours `"version": "1.3.0"`, donc Claude Code garde la copie en cache. Incrémente la version à chaque publication, ou retire le champ pour suivre les commits. `claude plugin tag` crée le tag git correspondant et vérifie que le manifeste et le catalogue sont d'accord.
+
+Vérifie aussi la mise à jour automatique : elle est **coupée** par défaut pour un catalogue interne ajouté depuis un dépôt. Active `autoUpdate` sur ce catalogue, ou demande à chacun de lancer `claude plugin update`.
 :::
 
 ### Canary et rollback
@@ -313,40 +315,46 @@ Un plugin **imposé** doit être petit, stable et sans surprise. Si un plugin m�
 
 ## Sécurité des plugins tiers
 
-Installer un plugin, c'est accepter d'exécuter son code avec les droits de la personne. Ses hooks et ses serveurs MCP locaux tournent sur le poste, avec ses fichiers et ses tokens d'accès.
+Installer un plugin, c'est accepter d'exécuter son code avec les droits de la personne. Ses hooks et ses serveurs MCP locaux tournent sur le poste, avec ses fichiers et ses tokens d'accès. Deux autres briques démarrent aussi toutes seules : les **monitors**, des commandes lancées en arrière-plan, et les **mods**, du JavaScript exécuté dans Claude Code.
 
-Les règles de permission et la [sandbox](#/m/garde-fous) ne suffisent pas. Elles couvrent les appels d'outils décidés par Claude. Un hook ou un serveur MCP démarre **hors de la sandbox**, sans passer par ces règles.
+Les règles de permission et la [sandbox](#/m/garde-fous) ne suffisent pas. Elles couvrent les appels d'outils décidés par Claude. Un hook, un monitor ou un serveur démarre **hors de la sandbox**, sans passer par ces règles.
 
 ```flow
-title: Le texte passe par les contrôles, le code les évite
+title: Claude passe par les contrôles, le code qui démarre seul les évite
 dir: TB
 node p "Plugin installé" data
-node s "Skills et agents\ndu texte pour Claude" claude
-node h "Hooks, serveurs MCP\ndu code qui démarre seul" danger
-node g "Permissions et sandbox\nchaque appel d'outil" ok
+node s "Appels de Claude\nBash, outils MCP, bin/" claude
+node h "Code qui démarre seul\nhooks, monitors, mods, serveurs" danger
+node g "Permissions\nsandbox pour Bash" ok
 node m "Poste du développeur\nfichiers, tokens d'accès, réseau" human
 p -> s
 p -> h
-s -> g "Claude demande"
+s -> g "chaque appel"
 g -> m "si autorisé"
 h -> m "directement"
 ```
 
 Une fois le serveur MCP lancé, l'appel de l'un de ses outils reste soumis aux permissions. Un exécutable de `bin/` appelé depuis Bash aussi.
 
-Les Skills apportent un autre risque : du texte qui entre dans le contexte et qui peut contenir des consignes cachées.
+Une Skill est surtout du **texte**, qui entre dans le contexte et peut contenir des consignes cachées. Mais elle peut aussi exécuter du code, de deux façons :
+
+- Une ligne !`commande` dans son corps se lance au chargement de la Skill, avant que Claude lise le texte. Il suffit que les permissions l'acceptent, et la Skill peut les accorder elle-même avec `allowed-tools`.
+- Son en-tête peut déclarer des `hooks`.
+
+Le réglage `disableSkillShellExecution` coupe les commandes de la première sorte.
 
 Relis dans cet ordre, du plus dangereux au moins dangereux :
 
-1. `hooks/hooks.json` et chaque script appelé : que fait-il, à quel événement, vers quel réseau ?
-2. `.mcp.json` : quel binaire ou quelle URL, quels identifiants ?
-3. `bin/` et `scripts/` : code lisible, ou binaire opaque ?
-4. `SKILL.md` et agents : quels outils sont préapprouvés, y a-t-il des consignes sans rapport avec la tâche ?
-5. L'origine : propriétaire, historique, licence.
+1. `plugin.json` (il peut déclarer hooks, serveurs MCP, serveurs LSP et monitors en ligne), `monitors/monitors.json`, `.lsp.json` et les mods (clé `modules` de `hooks/hooks.json`) : ce code démarre tout seul, hors de la sandbox, comme les hooks.
+2. `hooks/hooks.json` et chaque script appelé : que fait-il, à quel événement, vers quel réseau ?
+3. `.mcp.json` : quel binaire ou quelle URL, quels identifiants ?
+4. `bin/` et `scripts/` : code lisible, ou binaire opaque ?
+5. `SKILL.md` et agents : quelles lignes !`commande`, quels `hooks`, quel `allowed-tools` ? Y a-t-il des consignes sans rapport avec la tâche ?
+6. L'origine : propriétaire, historique, licence.
 
 Ensuite, copie le plugin dans ton catalogue ou épingle-le par `sha`. Une relecture ne vaut que pour le commit relu. Si le catalogue suit une branche externe, l'auteur peut changer le code après ton accord.
 
-`claude plugin validate` vérifie la forme du manifeste. Ce n'est pas un audit de sécurité, et une suite d'evals réussie n'en est pas un non plus.
+`claude plugin validate` vérifie la forme du manifeste et des composants (Skills, agents, commandes, hooks, serveurs MCP). Ce n'est pas un audit de sécurité, et une suite d'evals réussie n'en est pas un non plus.
 
 ## Mesurer le coût et l'effet
 
@@ -364,8 +372,8 @@ seg "Corps de SKILL.md" 48 data
 seg "Reste" 30 plain
 ```
 
-- `claude plugin details <nom>` affiche l'inventaire du plugin et son coût prévu en tokens.
-- Deux descriptions qui se ressemblent provoquent le mauvais déclenchement. Une description précise coûte moins et marche mieux qu'une longue.
+- `claude plugin details <nom>` affiche l'inventaire du plugin et son coût prévu en tokens. Les outils de ses serveurs MCP n'y sont pas comptés : regarde `/context` dans une session.
+- Deux descriptions qui se ressemblent provoquent le mauvais déclenchement. Une description précise et courte coûte moins. Trop courte, elle ne déclenche plus la Skill : vérifie-la par une eval.
 - `claude plugin eval` lance des cas de test. Un cas est un dossier de `evals/` avec un `prompt.md` et au moins un **grader**, le contrôle qui note le résultat, par une règle fixe (motif, outil appelé, fichier créé) ou par un modèle. Chaque cas tourne trois fois par défaut, **avec** le plugin puis **sans** lui. Les vrais serveurs MCP du plugin ne démarrent pas : la suite utilise des réponses simulées, sauf demande explicite.
 
 ```bash
@@ -451,13 +459,15 @@ Le propriétaire est la ligne la plus importante. Une Skill sans propriétaire c
 | Autres dossiers | À la racine : `skills/`, `agents/`, `hooks/hooks.json`, `.mcp.json` |
 | Catalogue | `.claude-plugin/marketplace.json` |
 | Chemins | `${CLAUDE_PLUGIN_ROOT}` change par version, `${CLAUDE_PLUGIN_DATA}` persiste |
-| Version | Manifeste, puis entrée du catalogue, puis commit |
+| Version | Manifeste, puis entrée du catalogue, puis commit pour une source Git (empreinte SHA-256 pour une archive, `unknown` pour npm) |
+| Mise à jour automatique | Coupée par défaut pour un catalogue interne : `autoUpdate` |
 | Épingler le contenu | `sha`, pas un tag |
 | Imposer | `enabledPlugins: true` et `extraKnownMarketplaces` en managed settings |
 | Limiter les sources | `strictKnownMarketplaces`, plus `disableSideloadFlags` |
 | Hooks gérés seulement | `allowManagedHooksOnly` |
 | Coût | `claude plugin details` |
 | Effet | `claude plugin eval`, écart avec et sans plugin |
-| Relecture | Hooks, MCP, exécutables, puis texte ; valable pour un seul commit |
+| Relecture | Ce qui démarre seul (`plugin.json`, hooks, monitors, mods, serveurs), exécutables, puis Skills ; valable pour un seul commit |
+| Skill | Du texte, mais !`commande` et `hooks` exécutent du code |
 
 **Le réflexe** : demande d'abord si la règle doit tenir quand quelqu'un ne le veut pas. Si oui, elle va au centre, petite et imposée. Sinon, elle va dans le catalogue, et l'équipe choisit.

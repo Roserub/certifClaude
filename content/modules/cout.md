@@ -33,7 +33,7 @@ Deux configurations traitent des tickets. La première coûte 0,04 $ par essai e
 
 ```stack
 title: L'échec coûte plus cher que les tokens
-caption: Coût moyen par ticket traité. À gauche, en bleu, l'appel au modèle : 0,04 $ puis 0,09 $.
+caption: Coût moyen par ticket traité. À gauche, la tranche fine est l'appel au modèle : 0,04 $ puis 0,09 $.
 row "Configuration 1 : 0,04 $ + 45 % d'échecs × 3 $ = 1,39 $"
 seg "" 4 claude
 seg "Reprise humaine" 135 danger "1,35 $"
@@ -129,12 +129,48 @@ Le profil décide du levier. Sépare d'abord les **classes de trafic**, c'est-à
 | Ce que montre le profil | Levier qui agit dessus | Levier qui n'y fera presque rien |
 |---|---|---|
 | Entrée non cachée élevée, préfixe commun | Prompt caching | Réduire l'effort |
-| Lectures correctes, écritures énormes | Chercher ce qui casse le préfixe | Allonger la durée du cache |
+| Écritures énormes alors que les requêtes sont rapprochées | Chercher ce qui casse le préfixe | Allonger la durée du cache |
 | Résultats d'outils qui s'accumulent | Outils bornés, [gestion du contexte](#/m/contexte-memoire) | Raccourcir le system prompt |
 | Sortie dominée par le thinking | Effort plus bas | Demander des réponses plus courtes |
 | Sortie dominée par le texte | Forme de sortie imposée | Prompt caching |
 | Trafic que personne n'attend | Batch | Fast mode |
 | 5 % des tâches font la moitié de la facture | Analyser ces tâches, plafonner la boucle | Optimiser la tâche médiane |
+
+### Classer les blocs par coût, pas par taille
+
+Dans une requête, le plus gros bloc est rarement le plus cher. Multiplie chaque bloc par son coefficient avant de choisir quoi réduire : 0,1 au plus pour une lecture de cache, 1 pour l'entrée au plein tarif, 5 pour la sortie. Tu obtiens un **coût pondéré**, exprimé en tokens d'entrée.
+
+::: example L'assistant de rendez-vous d'un hôpital
+Une requête contient trois blocs. Le modèle lit le cache à 0,1 fois le prix d'entrée.
+
+| Bloc | Tokens | Coefficient | Coût pondéré |
+|---|---|---|---|
+| Définitions des outils, lues depuis le cache | 24 000 | 0,1 | 2 400 |
+| Dossier du patient, différent à chaque requête | 6 000 | 1 | **6 000** |
+| Réponse | 800 | 5 | 4 000 |
+
+Les outils font 78 % des tokens et 19 % du coût. Le dossier est quatre fois plus petit et coûte deux fois et demie plus.
+
+- **Retirer la moitié des outils** économise 1 200 sur 12 400, soit 10 %.
+- **N'envoyer que la moitié utile du dossier** économise 3 000, soit 24 %.
+:::
+
+```stack
+title: Le plus gros bloc de la requête est le moins cher des trois
+caption: La même requête, mesurée deux fois. Chaque barre représente 100 %. Dans la première, le petit segment de droite est la réponse, 3 %.
+row "En tokens : 30 800"
+seg "Outils en cache" 78 ok "78 %"
+seg "Dossier" 19 danger "19 %"
+seg "" 3 claude
+row "En coût pondéré : 12 400"
+seg "Outils en cache" 19.4 ok "19 %"
+seg "Dossier" 48.4 danger "48 %"
+seg "Réponse" 32.2 claude "32 %"
+```
+
+Le classement s'inverse si le cache casse : les outils reviennent au coefficient 1 et pèsent 24 000. Refais donc le calcul avec les compteurs réels de `usage`, pas avec la taille des fichiers.
+
+### Savoir qui dépense
 
 L'**attribution** répond à « qui dépense ». Deux sources, à utiliser ensemble :
 
@@ -143,7 +179,7 @@ L'**attribution** répond à « qui dépense ». Deux sources, à utiliser ensem
 | Tes traces, avec `usage` et tes étiquettes (tenant, fonction, version de prompt) | Coût par tâche, par tenant, par fonction, à la seconde | Tes prix doivent rester à jour |
 | Usage and Cost Analytics API (`/v1/organizations/analytics/usage` et `/cost`) | Tokens et dollars de l'organisation, groupés par modèle, workspace, clé d'API, niveau de service | Ne connaît ni tes tâches ni tes tenants, arrive avec des heures de retard, demande un accès d'administration |
 
-La première sert à piloter, la seconde à **réconcilier** : si tes traces annoncent 80 000 $ et l'API 110 000 $, il manque des appels dans ta télémétrie. Des clés ou des workspaces séparés par projet rendent la seconde lisible. L'appel de ces rapports ne consomme aucun token. Le trafic passé par Bedrock ou Vertex AI se lit dans la facturation du cloud concerné.
+La première sert à piloter, la seconde à **réconcilier** : si tes traces annoncent 80 000 $ et l'API 110 000 $, il manque des appels dans ta télémétrie. Des clés ou des workspaces séparés par projet rendent la seconde lisible. Le trafic passé par Bedrock ou Vertex AI se lit dans la facturation du cloud concerné.
 
 ```python
 def cout(u, p, batch=False):
@@ -167,7 +203,7 @@ L'ordre compte. Un levier gratuit ne touche pas à la qualité, donc il se justi
 
 ```flow
 title: D'abord ce qui ne touche pas à la qualité, ensuite ce qui l'échange
-caption: En vert, les leviers gratuits. En bleu, les compromis, chacun jugé par un eval avant et après.
+caption: En vert, les leviers gratuits. En rose, les compromis, chacun jugé par un eval avant et après.
 dir: TB
 node m "Profil mesuré\npar classe de trafic" data
 node g1 "1. Prompt caching" ok
@@ -199,7 +235,7 @@ t2 --> v "eval"
 
 **4. Effort et budgets.** Baisse l'effort sur le **même** modèle avant de changer de modèle. Teste deux ou trois niveaux dans des sessions séparées.
 
-**5. Modèle.** En dernier, car il fixe le plafond d'intelligence. Regarde aussi vers le haut : une version plus récente à effort bas coûte parfois moins par tâche réussie.
+**5. Modèle.** En dernier, car changer de modèle déplace le plafond d'intelligence. Une seule exception passe avant l'effort : si ton modèle a une version plus récente, teste-la d'abord. Dans les tests de code d'Anthropic, la plupart de ces mises à jour coûtent moins par tâche réussie.
 
 ::: trap `max_tokens` n'est pas un levier de coût
 Claude ne voit pas `max_tokens`. Une limite basse coupe la réponse au milieu. Tu paies les tokens écrits, tu jettes le résultat, et la nouvelle tentative au même plafond échoue pareil. Pour dépenser moins, change la forme demandée ou l'effort. Garde `max_tokens` comme disjoncteur, avec de la marge pour le thinking.
@@ -287,7 +323,45 @@ seg "Escalades" 18 danger "0,18 $"
 - **Latence serrée.** Les demandes escaladées attendent les deux appels. Le p50 s'améliore, le p99 se dégrade.
 - **Bascule en pleine conversation.** Le cache appartient à un modèle. Choisis le modèle par conversation, ou confie la sous-tâche à un sous-agent.
 
-Deux variantes à connaître. La première garde un seul modèle : tout passer à effort `low`, puis rejouer les seuls échecs à effort plus haut. Dans les mesures d'Anthropic sur du code, cela a coûté un peu plus de la moitié du prix de l'effort haut partout, pour le même taux de réussite. La seconde associe deux modèles : un exécutant qui consulte un conseiller plus fort (**advisor**), ou un orchestrateur qui délègue le volume. Compare toujours ces montages au modèle fort seul à effort réduit, qui gagne souvent.
+### Appliquer le seuil type par type
+
+Un taux d'escalade global est une moyenne, et une moyenne cache les extrêmes. Calcule le taux **par type de demande**, puis compare chaque type au seuil. Sous le seuil, la cascade reste. Au-dessus, le type va droit au grand modèle.
+
+::: example Le service client d'un transporteur
+Mêmes prix que plus haut : petit modèle et vérification à 0,04 $, grand modèle à 0,20 $, seuil à 80 %. Le taux d'escalade global est de 44 %, donc la cascade paraît saine.
+
+| Type | Part | Escalades | Coût en cascade | Décision |
+|---|---|---|---|---|
+| Suivi de colis | 60 % | 10 % | 0,04 + 0,10 × 0,20 = 0,06 $ | Garder la cascade |
+| Litige douanier | 40 % | 95 % | 0,04 + 0,95 × 0,20 = 0,23 $ | Droit au grand modèle, 0,20 $ |
+
+- **Cascade partout** : 0,6 × 0,06 + 0,4 × 0,23 = **0,128 $** par demande.
+- **Montage hybride** : 0,6 × 0,06 + 0,4 × 0,20 = **0,116 $** par demande.
+
+Pour 10 000 demandes, la facture passe de 1 280 $ à 1 160 $, soit 9 % de moins. Les litiges gagnent aussi du temps : ils n'attendent plus un premier essai presque toujours perdu.
+:::
+
+```stack
+title: Le montage hybride retire la cascade là où elle perd
+caption: Coût moyen par demande, même échelle pour les trois barres.
+row "Grand modèle pour tout : 0,20 $"
+seg "Colis" 120 code "0,12 $"
+seg "Litiges" 80 claude "0,08 $"
+row "Cascade partout : 0,128 $"
+seg "Colis" 36 code "0,036 $"
+seg "Litiges" 92 danger "0,092 $"
+seg "économisé" 72 plain
+row "Hybride : 0,116 $"
+seg "Colis" 36 code "0,036 $"
+seg "Litiges" 80 claude "0,08 $"
+seg "économisé" 84 plain
+```
+
+Ce montage demande un type **connu avant l'appel**. Sinon, il te faut un classifieur, dont le prix s'ajoute au calcul.
+
+### Deux variantes
+
+La première garde un seul modèle : tout passer à effort `low`, puis rejouer les seuls échecs à effort plus haut. Dans les mesures d'Anthropic sur du code, cela a coûté un peu plus de la moitié du prix de l'effort haut partout, pour le même taux de réussite. La seconde associe deux modèles : un exécutant qui consulte un conseiller plus fort (**advisor**), ou un orchestrateur qui délègue le volume. Compare toujours ces montages au modèle fort seul à effort réduit, qui gagne souvent.
 
 ## Budgets par tenant
 
@@ -324,7 +398,7 @@ Trois détails font la différence :
 
 - **Réserve avant, régularise après.** Estime l'entrée avec `count_tokens` et prends `max_tokens` pour la sortie. Vérifier le solde sans réserver laisse passer 50 requêtes simultanées qui voient toutes le même reste.
 - **Prévois la suite d'un refus.** À 80 % du budget, préviens. À 100 %, bascule sur un mode réduit (modèle plus léger, batch) ou renvoie une erreur explicite. Le comportement se décide avec le métier, avant l'incident.
-- **Garde la limite de dépense de la plateforme en dernier filet**, et reconnais ses deux erreurs. Le plafond mensuel lié à ton palier d'usage renvoie une 429 avec le code `enforced_spend_limit_reached`, sans en-tête `retry-after`. Une limite que tu as fixée toi-même, sur l'organisation ou un workspace, renvoie une 400. Dans les deux cas, une nouvelle tentative échoue aussi, contrairement à un [rate limit](#/m/fiabilite).
+- **Garde la limite de dépense de la plateforme en dernier filet**, et reconnais ses deux erreurs. Le plafond mensuel lié à ton palier d'usage renvoie une 429 avec le code `enforced_spend_limit_reached`, sans en-tête `retry-after`. Une limite que tu as fixée toi-même, sur l'organisation ou un workspace, renvoie une 400, sauf sur le workspace Claude Code, où elle peut renvoyer une 429. Dans les deux cas, une nouvelle tentative échoue aussi, contrairement à un [rate limit](#/m/fiabilite).
 
 ::: note Un workspace par tenant ?
 C'est tentant : limites et rapports séparés sans code. Mais sur l'API Claude, le cache est isolé par workspace. Mille tenants dans mille workspaces, ce sont mille écritures du même préfixe. Réserve cette séparation aux tenants qui l'exigent pour leur isolation, et attribue les autres dans ta gateway.
@@ -335,7 +409,7 @@ C'est tentant : limites et rapports séparés sans code. Mais sur l'API Claude, 
 
 **Ce que dit le calcul.** 0,04 + 0,05 + 0,78 × 0,20 = **0,246 $**, soit 23 % de plus que le grand modèle seul. Le seuil était de 55 % d'escalades : 1 − 0,09 / 0,20.
 
-**Ce qu'on observe.** 40 % des contrats sont des formulaires standards, connus dès le dépôt. Sur eux, le petit modèle a raison 96 fois sur 100, mais le juge rejette quatre bonnes analyses sur dix.
+**Ce qu'on observe.** 40 % des contrats sont des formulaires standards, connus dès le dépôt. Sur eux, le petit modèle a raison 96 fois sur 100, mais le juge rejette six bonnes analyses sur dix.
 
 **Décision.**
 1. **Batch d'abord.** Personne n'attend la réponse à la minute. Le grand modèle passe de 0,20 à 0,10 $, sans toucher à la qualité.
@@ -370,10 +444,12 @@ Le coût moyen tombe à 0,4 × 0,04 + 0,6 × 0,10 = **0,076 $** par contrat, soi
 | Batch | Moitié prix, 24 heures au maximum, pas de boucle avec tes outils ; se cumule avec le cache |
 | Leviers gratuits | Cache, tokens inutiles, batch |
 | Compromis | Effort, budgets, modèle, avec eval |
-| Premier compromis | L'effort, avant le modèle |
+| Premier compromis | L'effort, avant le modèle. Si une version plus récente existe, la tester d'abord |
+| Quel bloc réduire | Le plus grand coût pondéré (tokens × coefficient), pas le plus gros |
 | Routeur | Décide avant, sur un signal connu |
 | Cascade | Décide après, sur une vérification fiable |
-| Seuil de la cascade | Taux d'escalade < 1 − (petit + vérification) / grand |
+| Seuil de la cascade | Taux d'escalade < 1 − (petit + vérification) / grand, calculé type par type |
+| Montage hybride | Les types qui escaladent presque toujours vont droit au grand modèle |
 | Prévision | Percentiles, queue, retries, juge, scénario sans cache |
 | Attribution fine | Tes traces, avec `usage` et étiquettes |
 | Réconciliation | Usage and Cost Analytics API |

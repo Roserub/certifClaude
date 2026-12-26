@@ -32,7 +32,7 @@ sources:
 Pense aux versions de Kubernetes : tu peux rester un moment en arrière, mais le support a une date de fin, et la mise à niveau est plus facile si tu la prépares.
 
 ```flow
-title: Entre l'annonce et l'échec des requêtes, tu as au moins 60 jours
+title: Chez Anthropic, au moins 60 jours entre l'annonce et l'échec des requêtes
 dir: LR
 node a "Active\nrecommandé" ok
 node l "Legacy\nplus de mises à jour" plain
@@ -104,6 +104,8 @@ Ils sont pénibles, mais honnêtes : une erreur 400 au premier appel. Voici ceux
 | Thinking désactivé | 400 sur les derniers Opus et Sonnet | `effort` à `low` |
 | Historique réécrit entre deux tours | 400 si un bloc de thinking suit la modification | Historique en ajout seul |
 
+**La rétention des données peut bloquer aussi.** Certains modèles récents, comme Opus 5.6, exigent une rétention de 30 jours. Une organisation en ZDR (zero data retention) qui n'a pas obtenu d'exception reçoit une erreur 400 sur l'API Claude. L'exigence suit le modèle sur les plateformes cloud. Sur l'API Claude, la rétention peut s'activer pour un seul workspace, si ta conformité l'accepte. Vérifie en même temps que la région et les fonctions dont tu as besoin existent pour la cible.
+
 ### Les changements silencieux
 
 Ceux-là passent les tests unitaires et se voient en production.
@@ -114,7 +116,6 @@ Ceux-là passent les tests unitaires et se voient en production.
 - **Le comportement.** Longueur, ton, nombre d'appels d'outils, littéralité. Une consigne en majuscules écrite pour réveiller un ancien modèle peut faire sur-réagir le nouveau.
 - **La formulation exacte.** Un code qui cherche « Dossier validé » dans le texte casse dès que le nouveau modèle écrit « Le dossier est validé ». Remplace la recherche de texte par un champ structuré **avant** la migration.
 - **Les nouvelles fins de réponse.** Par exemple un `stop_reason` `refusal` plus fréquent dans un domaine sensible, ou `schema_enforcement_failed` avec un code 200. Un code qui ne lit que le texte les prend pour une réponse.
-- **Les conditions d'accès.** Rétention des données, régions, fonctions disponibles. Certains modèles récents exigent une rétention de 30 jours, ce qui les exclut par défaut d'une organisation en ZDR (zero data retention). L'exigence suit le modèle sur les plateformes cloud. Sur l'API Claude, la rétention peut s'activer pour un seul workspace, si ta conformité l'accepte.
 
 ### Recompter avec `count_tokens`
 
@@ -189,13 +190,37 @@ evals: { suite: sinistres@31, juge: juge-clarte@6 }
 rollback_vers: sinistres-13      # encore disponible jusqu'au 22/01
 ```
 
+### Compter à rebours, sans les semaines gelées
+
+Beaucoup d'entreprises gèlent leurs mises en production à certaines dates : fêtes, soldes, clôture comptable. Ces semaines ne comptent pas dans ta fenêtre. Pars de la date de retrait, remonte le calendrier, et retire-les.
+
+::: example Soixante jours annoncés, trente-huit utilisables
+Une centrale de réservation de stations de ski utilise Opus 4.5. Le retrait est annoncé le 23 novembre 2026 pour le 22 janvier 2027, soit 60 jours. La centrale gèle ses mises en production du 14 décembre au 4 janvier, soit 22 jours. Il en reste 21 avant le gel et 17 après.
+
+L'équipe prévoyait 10 jours de corrections, 5 de shadow et 10 de canary d'affilée. Le canary aurait donc commencé le 8 décembre, et le gel l'aurait arrêté après six jours. Elle le place après le gel, du 5 au 14 janvier. Il ne reste que 7 jours de rollback possible avant le retrait.
+
+Le gel arrête les déploiements, pas la préparation. Pendant ces 22 jours, l'équipe rejoue la suite d'evals hors production et règle les prompts.
+:::
+
+```stack
+title: Sur 60 jours annoncés, le gel en retire 22
+caption: Du 23 novembre au 22 janvier. Le trait marque la bascule complète.
+seg "corriger, shadow" 21 code "21 jours"
+seg "gel : evals seulement" 22 human "22 jours"
+seg "canary" 10 data "10 jours"
+mark "100 %"
+seg "rollback" 7 ok "7 jours"
+```
+
+Si le compte ne tient pas, il reste deux moyens. Commence avant l'annonce, grâce à la date « pas avant le ». Ou fais accepter par écrit une exception au gel pour cette migration.
+
 ### Déployer par paliers, avec les pièges de Claude
 
 Le canary classique répartit les **requêtes**. Avec Claude, répartis les **conversations**, et place les nouvelles seulement sur la candidate. Trois raisons :
 
 - **Le raisonnement se perd au retour.** En général, un nouveau modèle lit les blocs de thinking de ses prédécesseurs. L'inverse est faux : aucun autre modèle ne lit ceux d'Opus 5.6. Une conversation qui revient à l'ancien modèle, par hasard, par rollback ou par fallback, continue donc sans ce raisonnement. L'API retire les blocs illisibles, la requête réussit, et aucune erreur ne te prévient.
 - **Le cache est propre à chaque modèle.** Une bascule au tour 40 relit tout l'historique au prix fort.
-- **Le rate limit change de compteur.** Selon les modèles, l'ancien et le nouveau partagent un quota ou en ont chacun un. Vérifie-le avant le palier de 50 %. Chaque modèle a aussi sa limite de montée en charge (ramp limit) : un trafic qui bondit reçoit des 429, même sous le quota.
+- **Le rate limit change de compteur.** Selon les modèles, l'ancien et le nouveau partagent un quota ou en ont chacun un. Vérifie-le avant le palier de 50 %. Chaque modèle a aussi sa limite de montée en charge (ramp limit) : un trafic qui bondit peut recevoir des 429, même sous le quota.
 
 ```seq
 title: Une conversation qui alterne perd son cache à l'aller et du raisonnement au retour
@@ -321,7 +346,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 | Bedrock, Google géré par Google | Leurs propres dates |
 | Identifiant | Version figée, même sans date. Les alias de Claude Code, eux, avancent |
 | Inventaire | Export CSV de l'usage, code, configuration, juge, tableaux de bord |
-| Cassant | Erreur 400 : sampling, prefill, `budget_tokens`, outil forcé |
+| Cassant | Erreur 400 : sampling, prefill, `budget_tokens`, outil forcé, rétention de 30 jours refusée |
 | Silencieux | Effort par défaut, thinking toujours actif, tokenizer, longueur, `stop_reason` nouveaux |
 | Première eval | Prompts inchangés, ancien modèle relancé le même jour |
 | Figer | Modèle actif, pas d'échéance proche |
@@ -329,6 +354,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 | Refaire la baseline | Qualité tenue, chiffres de référence périmés |
 | Reporter | Gate critique en échec, du temps, une date de reprise |
 | Canary | Par conversation, nouvelles conversations seulement |
+| Gel des mises en production | À retirer du compte à rebours, en partant de la date de retrait |
 | Rollback | Lot complet, testé avant, impossible après le retrait |
 | Remplaçant recommandé | Point de départ : vérifier la génération, les contraintes, puis les evals |
 | Juge et modèle | Un seul change à la fois, sinon les quatre cases |

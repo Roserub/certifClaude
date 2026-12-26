@@ -58,25 +58,25 @@ L'enjeu dépend aussi des **paramètres**. Un remboursement de 8 euros et un de 
 
 ## L'exemple officiel : six étapes, un seul gate
 
-Le guide de l'examen Architecte propose un cas type. Un agent d'opérations traite des demandes de clients en six étapes, et l'équipe a mis une validation sur **chaque** appel d'outil. Les demandes attendent des heures.
+Le guide de l'examen Architecte propose un cas type. Un agent d'opérations traite des demandes de clients en six étapes : lire la demande, consulter le compte, rédiger le plan, changer les coordonnées, changer l'abonnement, envoyer la confirmation. L'équipe a mis une validation sur **chaque** appel d'outil. Les demandes attendent des heures.
 
 ```flow
-title: Six étapes, un seul gate, juste avant la facturation
-caption: En vert, aucun effet. En bleu, un journal ou une règle suffit. Seule l'étape 5 attend une personne.
+title: Trois questions trient les six étapes, une seule garde un gate
+caption: Chaque étape descend jusqu'à la réponse qui la libère. L'abonnement est la seule qu'aucune réponse ne libère.
 dir: TB
-node a "1. Lire la demande\nlecture" ok
-node b "2. Consulter le compte\nlecture" ok
-node c "3. Rédiger le plan\nbrouillon" ok
-node d "4. Changer les coordonnées\nréversible par le journal" code
-node g "Gate humain\navant l'exécution" human
-node e "5. Changer l'abonnement\nfacturation immédiate" danger
-node f "6. Envoyer la confirmation\nadresse du dossier seulement" code
-a -> b
-b -> c
-c -> d
-d -> g
-g -> e "approuvé"
-e -> f
+node q1 "L'étape a-t-elle\nun effet réel ?" plain
+node a "Étapes 1, 2 et 3\navancent seules" ok
+node q2 "On peut annuler ?" plain
+node b "Étape 4, coordonnées\njournal, relecture après" code
+node q3 "Une règle ferme\nle risque ?" plain
+node c "Étape 6, confirmation\nadresse du dossier" code
+node d "Étape 5, abonnement\ngate avant la facturation" human
+q1 -> a "non"
+q1 -> q2 "oui"
+q2 -> b "oui"
+q2 -> q3 "non"
+q3 -> c "oui"
+q3 -> d "non"
 ```
 
 Le raisonnement, étape par étape :
@@ -217,7 +217,7 @@ Un score peut servir à **trier** la relecture d'actions réversibles, après ca
 | Mécanisme | Quand l'utiliser | Limite à connaître |
 |---|---|---|
 | `canUseTool` (Agent SDK) | L'humain est présent, réponse en minutes | Jamais appelé pour un outil déjà autorisé, ni en mode `dontAsk` |
-| Hook `PreToolUse` avec `ask` ou `defer` | Le gate dépend des arguments, ou l'attente est longue | Une exception laisse passer, sauf avec `onFailure: "block"` |
+| Hook `PreToolUse` avec `ask` ou `defer` | Le gate dépend des arguments, ou l'attente est longue | Un hook qui plante ne bloque pas : l'appel suit le circuit normal des permissions, sauf avec `onFailure: "block"` |
 | `always_ask` et `user.tool_confirmation` (Managed Agents) | Session hébergée, réponse plus tard | L'accord couvre les paramètres, pas l'état du monde |
 | Elicitation MCP | Le **serveur** a besoin d'une précision | Dépend d'un serveur honnête ; ne remplace pas ton gate |
 
@@ -226,8 +226,8 @@ Un score peut servir à **trier** la relecture d'actions réversibles, après ca
 `canUseTool` met l'agent en pause pendant que ton application interroge quelqu'un. L'humain peut approuver, **modifier** les paramètres ou refuser avec un message que Claude lira.
 
 ```ts
-const canUseTool = async (tool, input, { signal, title }) => {
-  const d = await askReviewer({ tool, title, input, diff: await diffOf(input) }, signal);
+const canUseTool = async (tool, input, { signal, decisionReason }) => {
+  const d = await askReviewer({ tool, decisionReason, input, diff: await diffOf(input) }, signal);
   return d.ok
     ? { behavior: "allow", updatedInput: d.input ?? input }
     : { behavior: "deny", message: d.reason };   // Claude s'adapte à la raison
@@ -273,7 +273,7 @@ La clé contient l'empreinte des paramètres : si Claude change le montant, l'an
 
 ### Managed Agents : la confirmation par événement
 
-Écris la politique de chaque outil au lieu de compter sur la valeur par défaut. À la date de ce cours, elle n'est pas la même partout : les outils intégrés et les outils custom partent en `always_allow`, donc sans aucune question, et les outils MCP en `always_ask`.
+La politique se fixe par **toolset** (un groupe d'outils), puis s'ajuste outil par outil. Écris-la toujours, car la valeur par défaut varie. Sur l'API Claude, les outils intégrés et les outils custom partent en `always_allow`, donc sans aucune question, et les outils MCP en `always_ask`. Un outil custom tourne chez toi : c'est ton application qui doit lire la décision avant de l'exécuter.
 
 Avec la politique `always_ask`, l'appel arrive avec `evaluated_permission: "ask"`, et la session s'arrête sur `requires_action`. Ton application répond par un événement.
 
@@ -349,7 +349,7 @@ La mécanique complète est dans [l'exécution durable](#/m/execution-durable).
 | Confiance déclarée | Trier le réversible après calibration, rien de plus |
 | `canUseTool` | Dernier maillon ; ignoré si l'outil est déjà autorisé ou en mode `dontAsk` |
 | `defer` | Suspend le tour, le processus peut s'arrêter, reprise plus tard |
-| Managed Agents | Politique écrite outil par outil ; `evaluated_permission: "ask"`, puis `user.tool_confirmation` |
+| Managed Agents | Politique par toolset, ajustable outil par outil (`always_allow`, `always_ask`, `auto`) ; `evaluated_permission: "ask"`, puis `user.tool_confirmation` |
 | Elicitation | `accept`, `decline`, `cancel` ; secrets en mode URL seulement |
 | Interruption | Vérifier l'état réel, clé d'idempotence, puis reprendre |
 

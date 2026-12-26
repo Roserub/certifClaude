@@ -3,7 +3,7 @@
     {"q": "Qui exécute un outil personnalisé demandé par Claude ?", "a": "Ton code. Claude émet un bloc `tool_use` (nom et arguments). Le harness valide, autorise, exécute, puis renvoie un `tool_result`."},
     {"q": "Quelles sont les règles d'envoi des résultats d'un tour à plusieurs appels ?", "a": "Un seul message `user`, un `tool_result` par `tool_use_id`, tous placés avant le moindre texte. Un appel sans réponse fait rejeter la requête suivante."},
     {"q": "Que doit dire la description d'un outil ?", "a": "Quand l'appeler, quand ne pas l'appeler, et ce qui revient. Elle fait partie du prompt et guide le choix de Claude."},
-    {"q": "Que garantit `strict: true` sur un outil, et que ne garantit-il pas ?", "a": "Il garantit que les arguments respectent le schéma. Il ne dit rien de leur légitimité : un identifiant bien formé peut viser le mauvais client."},
+    {"q": "Que garantit `strict: true` sur un outil, et que ne garantit-il pas ?", "a": "Il garantit que les arguments d'un appel terminé (`stop_reason: \"tool_use\"`) respectent le schéma. Il ne dit rien de leur légitimité : un identifiant bien formé peut viser le mauvais client."},
     {"q": "Comment renvoyer l'échec d'un outil ?", "a": "Avec `is_error: true` et un message qui permet de corriger : la limite dépassée, les valeurs possibles, ou « ne pas réessayer ». Jamais un résultat vide."},
     {"q": "Comment obtenir un appel d'outil certain sur un modèle qui refuse `any` et `tool` ?", "a": "Garder `auto`, nommer l'outil dans la consigne, vérifier l'appel dans le code et relancer s'il manque. Pour du simple JSON, utiliser un schéma de sortie."},
     {"q": "Que faire sur `pause_turn` ?", "a": "Renvoyer la réponse telle quelle en message `assistant`, avec les mêmes outils, sans message « Continue ». Borner le nombre de reprises."},
@@ -15,105 +15,105 @@
   ],
   "questions": [
     {
-      "id": "tools-01", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent répond aux clients sur l'état de leurs commandes, en lecture seule. Il dispose de `run_sql(query)` avec un compte limité à SELECT, et son prompt lui interdit de lire les commandes d'autres clients. Un audit montre qu'une demande habile a renvoyé la commande d'un tiers. Quelle correction traite la cause ?",
+      "id": "tools-01", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent renseigne les clients sur leurs commandes avec `run_sql(query)`. En un mois, les traces montrent 40 000 lectures de commandes et aucune écriture. Deux de ces lectures ont renvoyé la commande d'un autre client. La session du client est authentifiée. Quel changement empêche cette fuite sans arrêter le service ?",
       "options": [
-        {"t": "Renforcer l'interdiction dans le system prompt avec des exemples de demandes à refuser", "ok": false, "why": "La fuite prouve déjà que la consigne ne tient pas. Un prompt baisse la probabilité, il ne ferme pas l'accès."},
-        {"t": "Remplacer l'outil par `get_order(order_id)`, filtré par le code sur le client de la session", "ok": true, "why": "La requête hors périmètre ne peut plus être exprimée, et le filtre s'applique hors du modèle avec l'identité authentifiée."},
-        {"t": "Ajouter `strict: true` à `run_sql` pour contraindre la forme des requêtes envoyées par Claude", "ok": false, "why": "Le schéma garantit que `query` est une chaîne. Il ne sait pas si la requête vise le bon client."},
-        {"t": "Passer à un modèle de tier supérieur, plus résistant aux demandes de contournement", "ok": false, "why": "Un modèle plus robuste échoue moins souvent, mais l'accès aux données des tiers reste ouvert."}
+        {"t": "Limiter le compte SQL à la lecture, sur les seules tables de commandes", "ok": false, "why": "Les deux fuites sont des lectures dans la table des commandes. Bon changement si le risque était une écriture ou une autre table."},
+        {"t": "Remplacer `run_sql` par un outil qui lit une commande du client connecté", "ok": true, "why": "Le code filtre sur le client de la session. Une requête vers la commande d'un autre ne peut plus être exprimée."},
+        {"t": "Retirer `run_sql` et transmettre ces demandes à un conseiller", "ok": false, "why": "L'agent sert à cela 40 000 fois par mois. Bon choix pour un outil que la tâche n'utilise presque jamais."},
+        {"t": "Masquer les adresses et les téléphones dans les résultats de `run_sql`", "ok": false, "why": "La commande d'un autre client resterait lisible, avec ses articles et son montant. Bon choix si l'outil renvoyait trop de champs au bon client."}
       ],
       "takeaway": "Remplace l'accès générique par un accès étroit dont le périmètre est imposé par le code."
     },
     {
-      "id": "tools-02", "obj": ["A3.1"], "type": "multi", "level": 3, "stem": "Un agent traite des remboursements de moins de 50 €. Ses outils : `create_refund(customer_id, amount)`, `get_all_customers()`, `get_order(order_id)`, `delete_customer(customer_id)`. Quelles modifications appliquent le moindre privilège sans empêcher la tâche ? Choisis trois réponses.",
+      "id": "tools-02", "obj": ["A3.1"], "type": "multi", "level": 3, "stem": "Un agent rembourse seul les litiges de moins de 50 €, environ 900 par jour, pour des clients connectés. Ses outils : `create_refund(customer_id, amount)`, `get_all_customers()`, `delete_customer(customer_id)` et `get_order(order_id)`, déjà filtré sur le client de la session. Quelles modifications appliquent le moindre privilège ? Choisis trois réponses.",
       "options": [
-        {"t": "Retirer `delete_customer`, qui ne sert à aucune étape de la tâche décrite", "ok": true, "why": "Une capacité inutile et irréversible se supprime. C'est le geste le plus fort et il ne coûte rien."},
-        {"t": "Injecter le client depuis la session au lieu de laisser Claude remplir `customer_id`", "ok": true, "why": "Le code connaît déjà le client. Une injection ne peut plus rediriger le remboursement vers un autre compte."},
-        {"t": "Vérifier le plafond de 50 € dans le code qui exécute `create_refund`", "ok": true, "why": "Le plafond devient une règle imposée hors du modèle, vraie pour tous les appels."},
-        {"t": "Faire approuver par un humain chaque appel, y compris `get_order`", "ok": false, "why": "La lecture d'une commande est sans danger. Tout valider noie les approbations utiles et bloque l'automatisation."},
-        {"t": "Garder `get_all_customers` et demander à Claude de n'en lire que la ligne utile", "ok": false, "why": "L'export complet entre quand même dans le contexte : coût en tokens et exposition de données inutiles."},
-        {"t": "Fusionner les quatre outils en `customer_api(action, params)` pour alléger les définitions", "ok": false, "why": "Un outil fourre-tout empêche de filtrer, plafonner et auditer chaque action séparément."}
+        {"t": "Retirer `delete_customer` et `get_all_customers` de la liste d'outils", "ok": true, "why": "Aucune étape de la tâche n'en a besoin. Une capacité inutile se supprime, et son risque avec elle."},
+        {"t": "Faire valider chaque remboursement par un conseiller avant l'envoi", "ok": false, "why": "Les montants sont bornés et il y en a 900 par jour. Bon choix pour les remboursements au-dessus du plafond."},
+        {"t": "Prendre le client dans la session, et non dans les arguments de `create_refund`", "ok": true, "why": "Le code connaît déjà le client. Un texte piégé ne peut plus envoyer l'argent sur un autre compte."},
+        {"t": "Filtrer `get_order` sur le client de la session", "ok": false, "why": "C'est déjà le cas dans l'énoncé. Ce serait la première correction si l'outil lisait toutes les commandes."},
+        {"t": "Refuser, dans le code de `create_refund`, tout montant de 50 € ou plus", "ok": true, "why": "Le plafond est imposé hors du modèle et vaut pour tous les appels."},
+        {"t": "Donner à tous les outils un compte en lecture seule", "ok": false, "why": "Un remboursement est une écriture, donc la tâche échouerait. Bon choix pour un agent qui renseigne sans agir."}
       ],
       "takeaway": "Retirer l'inutile, injecter ce que le code sait déjà, plafonner dans le code."
     },
     {
-      "id": "tools-03", "obj": ["A3.1"], "type": "single", "level": 3, "stem": "Un agent de diagnostic appelle `query_logs` jusqu'à 30 fois par session avec de petites variantes. Chaque appel renvoie « Error: bad request ». Les logs du backend montrent un refus des plages de plus de 24 heures. Que corriger en premier ?",
+      "id": "tools-03", "obj": ["A3.1"], "type": "single", "level": 3, "stem": "Un agent de diagnostic relance `query_logs` jusqu'à 30 fois par session, avec des plages de 2 à 30 jours. L'outil répond chaque fois « Error: bad request ». Les logs du backend montrent un refus de toute plage supérieure à 24 heures. Une plage de 24 heures suffit au diagnostic. Que corriger en premier ?",
       "options": [
-        {"t": "Le plafond de tours, à abaisser à 10 pour limiter le coût des sessions en échec", "ok": false, "why": "La borne est utile comme filet, mais l'agent échouera toujours, seulement plus tôt."},
-        {"t": "Le system prompt, en y ajoutant de ne jamais relancer une requête qui a échoué", "ok": false, "why": "L'agent abandonnerait le diagnostic alors qu'une plage plus courte aurait suffi."},
-        {"t": "Le message d'erreur et la description, qui doivent annoncer la limite de 24 heures", "ok": true, "why": "Claude ne peut pas deviner la contrainte. Une fois la limite dite, il corrige sa requête au tour suivant."},
-        {"t": "Le niveau d'effort, à augmenter pour que Claude raisonne mieux sur la cause de l'erreur", "ok": false, "why": "Réfléchir plus longtemps ne révèle pas une information que l'outil a cachée."}
+        {"t": "Le harness, pour couper la session après trois échecs identiques", "ok": false, "why": "C'est un bon filet contre le coût, à poser ensuite. Seul, il arrête l'agent plus tôt sans lui permettre de réussir."},
+        {"t": "Le backend, pour accepter les plages de 30 jours que l'agent demande", "ok": false, "why": "Une plage de 24 heures suffit au diagnostic. Bon choix si l'analyse avait vraiment besoin d'un mois de logs."},
+        {"t": "L'outil, pour annoncer la limite de 24 heures dans son erreur", "ok": true, "why": "Claude ne peut pas deviner une contrainte que l'outil lui cache. Une fois informé, il corrige sa plage au tour suivant. Écris aussi la limite dans la description."},
+        {"t": "Le modèle, pour passer au tier qui analyse mieux les erreurs", "ok": false, "why": "Aucun modèle ne trouve la limite dans « bad request ». Bon choix si le message l'expliquait et que Claude l'ignorait encore."}
       ],
       "takeaway": "Quand l'agent tourne en rond, lis d'abord ce que l'outil lui répond."
     },
     {
-      "id": "tools-04", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Après un ajout d'outils, une requête sur dix est rejetée avec une erreur 400 qui signale un `tool_use` sans `tool_result`. Cela n'arrive que lorsque Claude demande deux outils dans la même réponse. Où est le défaut ?",
+      "id": "tools-04", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Pendant qu'un outil s'exécute, l'utilisateur peut taper un commentaire. Le harness construit alors un message `user` avec ce commentaire, suivi d'un `tool_result` par appel. Ces requêtes sont rejetées avec une erreur 400. Sans commentaire, tout passe, même avec deux outils demandés à la fois. Que corriger ?",
       "options": [
-        {"t": "Le harness ne traite que le premier appel et laisse le second sans réponse", "ok": true, "why": "Chaque `tool_use` exige un `tool_result` au même identifiant. Un appel oublié rend l'historique invalide."},
-        {"t": "Claude produit un historique incohérent, qu'une nouvelle tentative identique suffit à réparer", "ok": false, "why": "Un 400 décrit une requête mal construite. La renvoyer telle quelle échouera de la même façon."},
-        {"t": "Les deux outils sont trop lents et le second dépasse le délai autorisé par l'API", "ok": false, "why": "L'API ne chronomètre pas tes outils. Elle vérifie seulement la structure de `messages`."},
-        {"t": "Il manque `strict: true`, donc les arguments du second appel ne respectent pas le schéma", "ok": false, "why": "Des arguments faux feraient échouer ton outil. L'erreur porte ici sur l'absence de résultat."}
+        {"t": "Le nombre de résultats : chaque `tool_use` doit recevoir le sien", "ok": false, "why": "Il y en a déjà un par appel, et les tours à deux outils passent. Ce serait la cause si l'erreur suivait le nombre d'appels."},
+        {"t": "L'ordre des blocs : les résultats d'abord, le commentaire ensuite", "ok": true, "why": "Dans ce message, les `tool_result` doivent précéder tout texte. Le commentaire placé en tête suffit à faire rejeter la requête."},
+        {"t": "Le rôle du commentaire : il doit partir dans un message `system`", "ok": false, "why": "Le texte d'un utilisateur reste dans un message `user`. Ce rôle convient à une consigne de l'opérateur."},
+        {"t": "Les identifiants : chaque résultat doit reprendre celui de son appel", "ok": false, "why": "Un mauvais `tool_use_id` ferait échouer aussi les tours sans commentaire."}
       ],
-      "takeaway": "Autant de `tool_result` que de `tool_use`, dans un seul message."
+      "takeaway": "Un seul message `user`, tous les `tool_result` en tête, le texte après."
     },
     {
-      "id": "tools-05", "obj": ["A3.1", "D1.4"], "type": "single", "level": 3, "stem": "Un agent de contrôle appelle `get_expenses(employee_id)` pour 80 employés, reçoit environ 2 000 tokens à chaque fois et doit sortir la liste des dépassements, une règle arithmétique simple. Le coût explose et la fenêtre se remplit. Aucune contrainte de rétention ne s'applique. Quelle option vise la cause ?",
+      "id": "tools-05", "obj": ["A3.1", "D1.4"], "type": "single", "level": 3, "stem": "Un agent contrôle les notes de frais de 80 employés. Il appelle `get_expenses` pour chacun, reçoit environ 2 000 tokens à chaque fois, et rend la liste des dépassements du plafond mensuel. La fenêtre se remplit et le coût explose. L'entreprise n'a pas de contrainte sur la conservation des données. Quelle évolution retire le plus de tokens du contexte ?",
       "options": [
-        {"t": "Demander les 80 appels en parallèle dans une même réponse pour réduire les allers-retours", "ok": false, "why": "La latence baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte."},
-        {"t": "Passer par tool search, pour ne charger que les définitions d'outils nécessaires", "ok": false, "why": "Il n'y a qu'un outil. Ce sont les résultats qui pèsent, pas les définitions."},
-        {"t": "Choisir un modèle à plus grande fenêtre et activer le prompt caching sur l'historique", "ok": false, "why": "On paie moins cher des données que Claude n'a pas besoin de lire. L'accumulation reste."},
-        {"t": "Utiliser le programmatic tool calling, pour qu'un script agrège et ne rende que la liste", "ok": true, "why": "Les résultats bruts vont au script. Claude ne reçoit que la synthèse, et le calcul devient déterministe."}
+        {"t": "Les appels parallèles : les 80 demandes partent dans une seule réponse", "ok": false, "why": "Le délai baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte. Bon choix si l'attente était le problème."},
+        {"t": "Le context editing : l'API efface les résultats déjà lus", "ok": false, "why": "Chaque résultat entre d'abord dans le contexte, puis en sort. Bon choix quand Claude doit lire lui-même chaque résultat."},
+        {"t": "Le tool search : seules les définitions utiles sont chargées", "ok": false, "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs centaines d'outils."},
+        {"t": "Le programmatic tool calling : un script lit les résultats et rend la liste", "ok": true, "why": "La règle est une simple comparaison. Les résultats bruts vont au script, et Claude ne lit que la synthèse."}
       ],
       "takeaway": "Beaucoup d'appels et des résultats jetables : le script lit, Claude reçoit la synthèse."
     },
     {
-      "id": "tools-06", "obj": ["D1.4"], "type": "single", "level": 3, "stem": "Au tour 25 d'une session longue, un agent d'infrastructure doit passer en lecture seule. L'équipe retire `apply_change` du tableau `tools`. Le coût par tour quadruple aussitôt. Quelle conception garde la garantie sans ce surcoût ?",
+      "id": "tools-06", "obj": ["D1.4"], "type": "single", "level": 3, "stem": "Au tour 25 d'une session, un agent d'infrastructure doit passer en lecture seule. Il a encore besoin de ses outils de lecture. L'équipe retire `apply_change` du tableau `tools` : plus aucune écriture n'est possible, mais tout l'historique en cache est réécrit au prix fort. Quelle conception garde la garantie sans ce surcoût ?",
       "options": [
-        {"t": "Laisser `apply_change` dans `tools` et demander à Claude, en message système, de ne plus l'appeler", "ok": false, "why": "Le cache est préservé, mais plus rien ne garantit le mode lecture seule si Claude appelle l'outil."},
-        {"t": "Garder `tools` identique, annoncer le mode en fin de conversation et refuser l'appel dans le harness", "ok": true, "why": "Le préfixe ne change pas, donc le cache tient. Le refus en code donne la garantie, l'annonce évite les essais inutiles."},
-        {"t": "Retirer l'outil comme prévu et allonger la durée de vie du cache pour amortir la réécriture", "ok": false, "why": "Un TTL plus long ne sauve pas un préfixe qui a changé. Le cache est perdu dès la modification."},
-        {"t": "Démarrer une nouvelle session sans l'outil et y recopier l'historique complet des 25 tours", "ok": false, "why": "La garantie est là, mais tout l'historique est relu sans cache, ce qui recrée le surcoût."}
+        {"t": "Garder `tools` identique et passer `tool_choice` à `none` jusqu'à la fin", "ok": false, "why": "L'agent perdrait aussi ses outils de lecture. Bon réglage pour un dernier tour où il rédige seulement une synthèse."},
+        {"t": "Garder `tools` identique et ajouter la consigne de lecture seule en fin de conversation", "ok": false, "why": "Le cache tient, mais rien ne garantit que Claude suivra la consigne. Bon complément une fois l'appel refusé par le code."},
+        {"t": "Garder `tools` identique et refuser `apply_change` dans le harness", "ok": true, "why": "Le préfixe ne change pas, donc le cache tient. Le refus vient du code, donc la garantie aussi."},
+        {"t": "Retirer `apply_change` et passer le cache à une durée d'une heure", "ok": false, "why": "Le préfixe change quand même, donc tout est réécrit, et l'écriture coûte plus cher. Cette durée aide quand les tours sont espacés."}
       ],
       "takeaway": "Liste d'outils stable, consigne à la fin, interdiction dans le harness."
     },
     {
-      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. Pendant ce temps il ne fait rien, alors qu'il pourrait rédiger la documentation. La boucle est écrite à la main. Quelle évolution convient ?",
+      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. En attendant, il pourrait rédiger la documentation, qui ne dépend pas des tests. La boucle est écrite à la main. Que doit renvoyer ton code au premier appel ?",
       "options": [
-        {"t": "Répondre tout de suite que l'appel est en cours, puis fournir le résultat final plus tard sous le même identifiant", "ok": true, "why": "C'est le principe des async tools : l'appel reste ouvert, Claude avance sur le reste et reçoit le résultat quand il existe."},
-        {"t": "Renvoyer un `tool_result` vide pour débloquer Claude, puis lui écrire le résultat dans un message ordinaire", "ok": false, "why": "Un résultat vide se lit comme « rien à signaler ». Claude peut conclure que les tests passent."},
-        {"t": "Laisser l'appel sans réponse et poursuivre la conversation tant que les tests tournent", "ok": false, "why": "Un `tool_use` sans `tool_result` rend la requête suivante invalide."},
-        {"t": "Déclarer la suite de tests comme outil serveur, afin qu'Anthropic l'exécute en arrière-plan", "ok": false, "why": "Les outils serveur sont fournis par Anthropic. Tu ne peux pas y placer ton propre outil."}
+        {"t": "Un `tool_result` avec `is_error: true` et la consigne de rappeler dans six minutes", "ok": false, "why": "Rien n'a échoué, et un nouvel appel relancerait toute la suite. Bonne réponse d'un service momentanément indisponible."},
+        {"t": "Un `tool_result` « en cours », puis le rapport sous le même identifiant", "ok": true, "why": "C'est le principe des async tools. L'appel reste ouvert, Claude avance sur la documentation et reçoit la fin plus tard."},
+        {"t": "Un `tool_result` avec le rapport complet, une fois les tests terminés", "ok": false, "why": "C'est le fonctionnement normal : Claude attend six minutes sans rien faire. Bon choix pour un outil qui répond en quelques secondes."},
+        {"t": "Un `tool_result` vide, puis le rapport dans un message `user` ordinaire", "ok": false, "why": "Claude lit un résultat vide comme « rien à signaler ». Un message ordinaire convient à une information qui ne répond à aucun appel."}
       ],
       "takeaway": "Appel de plusieurs minutes et travail disponible à côté : outil asynchrone."
     },
     {
-      "id": "tools-08", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent dispose de `search_docs` (documentation publique) et de `search_kb` (procédures internes). Les traces montrent qu'il se trompe de source une fois sur trois. Les deux descriptions disent « Recherche des informations ». Quel est le premier geste ?",
+      "id": "tools-08", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de support dispose de `search_docs` (documentation publique, qu'il peut citer au client) et de `search_kb` (procédures internes, à ne jamais citer). Les deux descriptions disent « Recherche des informations ». Il se trompe d'outil une fois sur trois. Les passages renvoyés sont pertinents. Quel est le premier geste ?",
       "options": [
-        {"t": "Appeler systématiquement les deux outils et laisser Claude trier les résultats obtenus", "ok": false, "why": "Le coût double à chaque question et l'ambiguïté se déplace vers le tri."},
-        {"t": "Ajouter un classifieur en amont, qui choisit la source avant l'appel à Claude", "ok": false, "why": "C'est un composant de plus, avec ses propres erreurs, alors que la cause est un texte à corriger."},
-        {"t": "Écrire dans chaque description son contenu, quand l'appeler et la frontière avec l'autre", "ok": true, "why": "Claude choisit d'après le nom et la description. Deux textes identiques ne lui laissent aucun critère."},
-        {"t": "Augmenter l'effort du modèle, pour qu'il compare mieux les deux outils avant chaque appel", "ok": false, "why": "Aucun raisonnement ne fait apparaître une différence que les descriptions ne contiennent pas."}
+        {"t": "Fusionner les deux outils en une seule recherche sur les deux sources", "ok": false, "why": "Les deux sources n'ont pas la même règle de citation, donc il faut les distinguer. Bon choix si elles servaient aux mêmes questions."},
+        {"t": "Appeler les deux outils à chaque question et comparer les passages", "ok": false, "why": "Le coût double, et des procédures internes entrent dans chaque réponse. Bon choix si une question demandait souvent les deux."},
+        {"t": "Écrire dans chaque description ce que l'outil contient et quand l'appeler", "ok": true, "why": "Claude choisit d'après le nom et la description. Deux textes identiques ne lui laissent presque aucun critère."},
+        {"t": "Régler l'index de chaque outil pour mieux classer les passages", "ok": false, "why": "Les passages sont déjà pertinents. Bon choix si Claude prenait la bonne source et recevait de mauvais extraits."}
       ],
       "takeaway": "La description est du prompt : elle doit rendre le choix évident."
     },
     {
-      "id": "tools-09", "obj": ["A3.1", "D1.4"], "type": "multi", "level": 3, "stem": "Un agent d'exploitation enchaîne des sessions de 60 tours. La trace d'un tour type montre 12 000 tokens de définitions d'outils servis depuis le cache, et 140 000 tokens d'anciens résultats, dont beaucoup de sorties YAML complètes. Quelles actions s'attaquent au poste dominant ? Choisis deux réponses.",
+      "id": "tools-09", "obj": ["A3.1", "D1.4"], "type": "multi", "level": 3, "stem": "Un agent d'exploitation remplit sa fenêtre avant la fin de ses sessions de 60 tours. Au tour 50, le contexte contient 12 000 tokens de définitions d'outils et 140 000 tokens d'anciens résultats, surtout des YAML complets dont Claude utilise quelques lignes. Quelles actions s'attaquent au poste dominant ? Choisis deux réponses.",
       "options": [
-        {"t": "Ajouter aux outils des paramètres de champs et de limite, pour ne renvoyer que l'utile", "ok": true, "why": "Le filtrage à la source réduit chaque résultat avant qu'il ne soit relu à tous les tours suivants."},
-        {"t": "Effacer les résultats anciens devenus inutiles avec le context editing", "ok": true, "why": "Les vieilles sorties ne servent plus au raisonnement. Les retirer libère la fenêtre."},
-        {"t": "Raccourcir les descriptions des outils à une seule ligne chacune", "ok": false, "why": "Ce poste est petit et déjà en cache. On perdrait surtout en qualité de choix."},
-        {"t": "Charger les outils avec tool search pour alléger le début de chaque requête", "ok": false, "why": "Tool search traite les définitions. Elles pèsent ici moins d'un dixième du total."},
-        {"t": "Activer `strict: true` pour éviter les appels mal formés et les tentatives qui en découlent", "ok": false, "why": "Rien n'indique des appels mal formés. Le volume vient de résultats valides et trop longs."}
+        {"t": "Ajouter aux outils un choix des champs et une limite de lignes", "ok": true, "why": "Chaque résultat maigrit avant d'entrer dans le contexte, où il serait relu à tous les tours suivants."},
+        {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Les définitions pèsent moins d'un dixième du total. Bon choix pour un catalogue de plusieurs centaines d'outils."},
+        {"t": "Grouper les lectures d'un même tour en appels parallèles", "ok": false, "why": "Le délai baisse, mais les mêmes résultats entrent dans le contexte. Bon choix si les sessions étaient trop lentes."},
+        {"t": "Effacer les anciens résultats avec le context editing", "ok": true, "why": "Les vieux YAML ne servent plus au raisonnement. Les retirer libère la fenêtre."},
+        {"t": "Mettre les définitions d'outils en cache pour une heure", "ok": false, "why": "Le cache baisse un prix. Il ne libère aucune place dans la fenêtre."}
       ],
       "takeaway": "Mesure le poste qui pèse avant d'optimiser : définitions ou résultats."
     },
     {
-      "id": "tools-10", "obj": ["D1.4"], "type": "single", "level": 3, "stem": "Un assistant interne expose 180 outils venus de six équipes, tous légitimes. Une demande en utilise au plus quatre. Les sessions sont courtes, les définitions pèsent 35 000 tokens et Claude choisit souvent un outil voisin du bon. Quelle évolution vise la cause ?",
+      "id": "tools-10", "obj": ["D1.4"], "type": "single", "level": 3, "stem": "Un assistant interne expose 180 outils de six équipes, tous appelés chaque semaine. Une demande en utilise quatre au plus. Les sessions durent trois tours et les résultats sont courts. Mais les définitions pèsent 35 000 tokens, et Claude choisit souvent un outil voisin du bon. Quelle évolution vise la cause ?",
       "options": [
-        {"t": "Déclencher la compaction plus tôt, pour garder de la place à côté des définitions", "ok": false, "why": "La compaction résume l'historique, court ici. Les 180 définitions resteraient chargées. Elle répond à une session longue."},
-        {"t": "Différer les définitions avec tool search et garder chargés les outils courants", "ok": true, "why": "Seules les définitions utiles entrent dans le contexte. Le choix se fait entre quelques outils, et le début du prompt reste stable."},
-        {"t": "Recalculer le tableau `tools` à chaque tour selon les mots de la demande", "ok": false, "why": "Le contexte maigrit, mais le cache tombe à chaque tour et un tri par mots-clés peut cacher l'outil nécessaire."},
-        {"t": "Regrouper les 180 outils derrière un seul `run(action, params)` documenté en ligne", "ok": false, "why": "La définition est courte, mais Claude doit deviner les actions, et le harness ne peut plus filtrer ni approuver par outil."}
+        {"t": "Retirer les outils les moins appelés", "ok": false, "why": "Tous servent chaque semaine, donc une coupe casserait des demandes. Bon premier geste si certains n'avaient aucun appel."},
+        {"t": "Charger les définitions avec tool search", "ok": true, "why": "Seules les définitions utiles entrent dans le contexte, et Claude choisit entre quelques outils."},
+        {"t": "Déclencher la compaction plus tôt", "ok": false, "why": "La compaction résume l'historique, qui est court ici. Bon choix pour une session longue."},
+        {"t": "Limiter les champs renvoyés par les outils", "ok": false, "why": "Les résultats sont déjà courts. Bon choix si c'étaient eux qui remplissaient la fenêtre."}
       ],
       "takeaway": "Trop de définitions : tool search. Trop de résultats : filtrage et context editing. Trop d'historique : compaction."
     }

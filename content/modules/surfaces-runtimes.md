@@ -56,22 +56,22 @@ x "Qui traite les données" "Anthropic" "le fournisseur cloud"
 y "Identité et facture" "Anthropic" "le cloud"
 tl "Claude Platform on AWS, Google Cloud géré par Anthropic, Foundry" "IAM et facture du cloud, traitement par Anthropic" claude
 tr "Amazon Bedrock, Vertex AI" "AWS ou Google traite, avec ses fonctions et son calendrier" data
-bl "API Claude" "Clé ou identité fédérée, contrat Anthropic, tout arrive ici en premier" claude
+bl "API Claude" "Clé ou identité fédérée, contrat Anthropic, la surface de référence" claude
 br "Aucune offre" "Personne ne vend cette combinaison" plain
 ```
 
 | Surface | Qui opère | Identité et facture | Fonctions |
 |---|---|---|---|
-| **API Claude** | Anthropic | Clé d'API ou identité fédérée, contrat Anthropic | Référence, tout arrive ici en premier |
+| **API Claude** | Anthropic | Clé d'API ou identité fédérée, contrat Anthropic | La référence, à laquelle on compare les autres |
 | **Claude Platform on AWS** | Anthropic | IAM (signature SigV4), AWS Marketplace | Parité avec l'API Claude, à quelques exceptions |
 | **Amazon Bedrock** | AWS | IAM, facture AWS | Sous-ensemble, calendrier propre à AWS |
 | **Claude sur Google Cloud, géré par Anthropic** | Anthropic | IAM Google, Google Cloud Marketplace | Proche de l'API Claude |
-| **Vertex AI** (Claude sur Google Cloud, géré par Google) | Google | IAM Google, facture Google | Sous-ensemble, calendrier propre à Google |
+| **Vertex AI**, renommé Agent Platform (Claude sur Google Cloud, géré par Google) | Google | IAM Google, facture Google | Sous-ensemble, calendrier propre à Google |
 | **Microsoft Foundry** | Anthropic traite les données, calcul chez Anthropic ou sur Azure selon le déploiement | Identité et facture Azure | Varie entre « Hosted on Anthropic » et « Hosted on Azure » |
 
 Trois pièges se cachent dans ce tableau.
 
-**Deux portes par cloud.** Sur AWS et sur Google Cloud, il existe une offre opérée par Anthropic et une offre opérée par le fournisseur. Une clause « AWS est notre seul sous-traitant » mène à Bedrock, pas à Claude Platform on AWS. Sur Google Cloud, le choix touche aussi la résidence : fin 2026, l'offre gérée par Anthropic n'a qu'une localisation, `global`. Pour un endpoint régional, il faut celle de Google.
+**Deux portes par cloud.** Sur AWS et sur Google Cloud, il existe une offre opérée par Anthropic et une offre opérée par le fournisseur. Une clause « AWS est notre seul sous-traitant » mène à Bedrock, pas à Claude Platform on AWS. Sur Google Cloud, le choix touche aussi la résidence. Fin 2026, l'offre gérée par Anthropic peut limiter l'inférence aux États-Unis, avec `inference_geo`, et à aucune autre zone. Pour l'Union européenne, il faut l'endpoint `eu` de l'offre gérée par Google.
 
 **Le mode d'hébergement de Foundry.** Un déploiement « Hosted on Azure » et un déploiement « Hosted on Anthropic » ne traitent pas les prompts au même endroit. Dans les deux cas, c'est Anthropic qui opère le service et traite les données. L'exécution de code, l'API Skills et l'API Files demandent le second, comme certains modèles récents. Exiger Azure, c'est donc aussi réduire le choix du modèle.
 
@@ -88,7 +88,7 @@ La disponibilité bouge. Le tableau reflète la documentation de fin 2026 : appr
 | Compaction, context editing (bêta) | Oui | Oui | Oui | Oui |
 | Tool search | Oui | Oui | Oui | Oui |
 | Recherche web côté serveur | Oui | Non | Version de base | Oui, version de base si Hosted on Azure |
-| Web fetch côté serveur | Oui | Non | Non | Oui |
+| Web fetch côté serveur | Oui | Non | Non | Oui, version de base si Hosted on Azure |
 | Exécution de code, Skills par API, Files API | Oui | Non | Non | Hosted on Anthropic |
 | MCP connector (bêta) | Oui | Non | Non | Oui |
 | Message Batches | Oui | Non | Non | Non |
@@ -135,7 +135,7 @@ Un juriste demande : « les données restent-elles en Europe ? ». Sépare la qu
 
 **Rétention.** Un accord **ZDR** s'obtient auprès d'Anthropic et s'active organisation par organisation. Aucun paramètre de requête ne le déclenche. Il ne couvre que certaines fonctions : l'API Messages y est éligible, l'exécution de code non, ni le service Managed Agents, puisque ses sessions gardent un historique jusqu'à ce que tu l'effaces. Seule exception : le serveur Managed Agents que tu héberges entièrement, où les transcriptions restent chez toi.
 
-Il ne couvre pas non plus tous les modèles. Les **Covered Models** exigent une rétention de 30 jours, sauf dérogation : fin 2026, c'est le cas des modèles Fable, des modèles Mythos et d'Opus 5.6. Une organisation en ZDR reçoit alors une erreur 400. La parade d'architecture est un **workspace** à part, avec la rétention standard, réservé aux données qui le permettent. Le reste de l'organisation garde son accord.
+Il ne couvre pas non plus tous les modèles. Les **Covered Models** exigent une rétention de 30 jours, sauf dérogation : fin 2026, c'est le cas des modèles Fable, des modèles Mythos et d'Opus 5.6. Sur l'API Claude, une organisation en ZDR reçoit alors une erreur : 400, ou 404 pour Mythos. La parade d'architecture est un **workspace** à part, avec la rétention standard, réservé aux données qui le permettent. Le reste de l'organisation garde son accord.
 
 L'accord ne suit pas une migration : l'offre Google Cloud gérée par Anthropic crée une nouvelle organisation, sans l'accord de l'ancienne. Et sur Bedrock ou Vertex AI, c'est la politique du fournisseur cloud qui s'applique.
 
@@ -153,7 +153,7 @@ Le module [conformité](#/m/conformite) détaille ces contrôles et la preuve à
 
 ```stack
 title: Ce qui quitte ton réseau, du plus gardé au plus délégué
-caption: Le contexte part dans tous les cas. Les trois barres ont la même longueur : seule la part bleue change.
+caption: Le contexte part dans tous les cas. Les trois barres ont la même longueur : seule la part gardée chez toi change.
 row "Agent SDK, boucle Messages API ou Managed Agents auto-hébergé"
 seg "Fichiers" 20 ok "chez toi"
 seg "Exécution" 20 ok "chez toi"
@@ -173,24 +173,24 @@ seg "Contexte" 30 claude "chez Anthropic"
 
 ## Les runtimes
 
-Le module [Agent SDK et Managed Agents](#/m/sdk-managed-agents) les décrit. Ici, on les compare sous contrainte.
+Un **runtime** est ce qui fait tourner la boucle d'agent. Le module [Agent SDK et Managed Agents](#/m/sdk-managed-agents) décrit chacun d'eux. Ici, on les compare sous contrainte.
 
 | Critère | Boucle Messages API | Agent SDK ou Claude Code headless | Managed Agents hébergé |
 |---|---|---|---|
 | Surfaces possibles | Toutes | Toutes, l'appel au modèle est configurable | API Claude, Claude Platform on AWS, Google Cloud géré par Anthropic, Bedrock (réduit) |
 | État de session | Ta base | Fichiers locaux, à externaliser | Fourni |
-| Sandbox | À construire si besoin | Tes conteneurs | Fournie, ou la tienne |
-| Astreinte sur la boucle | Toi | Toi | Anthropic, avec dépendance à une bêta |
-| Délai du premier token | Le plus court | Démarrage d'un sous-processus | Provision du conteneur au premier besoin |
+| Sandbox | À construire si besoin | Tes conteneurs | Fournie, ou la tienne. Sur Bedrock, toujours la tienne |
+| Astreinte sur la boucle | Toi | Toi | Anthropic, ou AWS sur Bedrock, avec dépendance à une bêta |
+| Délai du premier token | Le plus court | Démarrage d'un sous-processus | Conteneur préparé dès la création de la session |
 | Éligible ZDR | Oui, selon modèle et fonctions | Dépend des fonctions utilisées, transcriptions chez toi | Non |
 | Effort de construction | Élevé dès qu'il y a fichiers et reprise | Moyen | Faible |
 
 ::: note Trois sens de « auto-hébergé » avec Managed Agents
 1. **Environnement `cloud`** : tout tourne chez Anthropic.
 2. **Environnement `self_hosted`** : les outils tournent chez toi, la boucle et l'historique restent chez Anthropic.
-3. **Serveur auto-hébergé** : tu héberges aussi le service, avec sa base PostgreSQL et ses workers. L'inférence peut passer par l'API Claude, Bedrock, Vertex AI, Foundry ou ton gateway. Fin 2026, l'accès se demande à Anthropic.
+3. **Serveur auto-hébergé** : tu héberges aussi le service, avec sa base PostgreSQL et ses workers. L'inférence peut passer par l'API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. Fin 2026, l'accès se demande à Anthropic.
 
-Le troisième cas échange l'astreinte contre la garde des données. Sans précision dans un énoncé, « Managed Agents » désigne le service hébergé, et `self_hosted` le deuxième cas.
+Dans le troisième cas, tu gardes les données et tu prends l'astreinte. Sans précision dans un énoncé, « Managed Agents » désigne le service hébergé, et `self_hosted` le deuxième cas.
 :::
 
 
@@ -208,24 +208,24 @@ Essaie maintenant : coche une obligation européenne et un agent long, regarde c
 ::: case Un assureur européen et son agent de sinistres
 **Situation.** Un assureur veut un agent qui lit des dossiers (PDF, photos, courriers), vérifie des garanties et prépare une décision. Contraintes : l'inférence doit se faire dans l'Union européenne, l'entreprise est sur AWS avec un contrat cadre, un dossier prend 20 à 40 minutes avec reprise possible le lendemain. L'architecte propose Managed Agents sur Claude Platform on AWS, « puisque nous sommes sur AWS ».
 
-**Ce qu'on élimine.** Claude Platform on AWS est opéré par Anthropic, et `inference_geo` n'y propose pas l'Europe. La contrainte dure n'est pas satisfaite, quel que soit le confort. Une sandbox `self_hosted` ne change rien : elle déplace les outils, pas l'inférence. L'API Claude tombe pour la même raison.
+**Ce qu'on élimine.** Claude Platform on AWS est opéré par Anthropic, et `inference_geo` n'y propose pas l'Europe. La contrainte dure n'est pas satisfaite, quel que soit le confort. Une sandbox `self_hosted` ne change rien : elle déplace les outils, pas l'inférence. L'API Claude est écartée pour la même raison.
 
 **Décision.** Amazon Bedrock avec un endpoint régional de l'Union européenne, après vérification que le modèle retenu y est offert. Cette vérification peut changer le choix : un modèle sorti le mois dernier n'a pas toujours son endpoint européen, et l'équipe prend alors la version précédente, qui passe déjà ses evals. Pour le runtime, l'Agent SDK dans l'EKS de l'assureur : un pod par dossier, session copiée vers un stockage externe, fichiers sur un volume chiffré. Le PDF et le tool use existent sur Bedrock. La recherche web côté serveur manque, mais l'agent n'en a pas besoin.
 
 **Ce qu'on n'a pas fait.** Managed Agents sur Bedrock existe dans des régions de l'Union européenne. C'est l'alternative sérieuse. L'équipe l'écarte aujourd'hui : il est en bêta, avec moins de fonctions, et elle veut garder l'historique des dossiers dans sa propre base. Le serveur Managed Agents auto-hébergé tiendrait les deux contraintes, au prix d'un service de plus à exploiter. Enfin, aucune bascule automatique vers l'API Claude n'est prévue en cas de panne : elle violerait la contrainte au pire moment.
 :::
 
-::: trap Le failover qui sort de la conformité
-Un plan de secours hérite de toutes les contraintes du chemin principal. Une bascule vers une autre région, une autre surface ou un autre modèle doit respecter la résidence, la rétention et le contrat. Sinon, mieux vaut dégrader le service. C'est la même règle que pour un cluster de reprise dans une région non autorisée.
+::: trap Le fallback qui sort de la conformité
+Un fallback hérite de toutes les contraintes du chemin principal. Une bascule vers une autre région, une autre surface ou un autre modèle doit respecter la résidence, la rétention et le contrat. Sinon, mieux vaut dégrader le service. C'est la même règle que pour un cluster de reprise dans une région non autorisée.
 :::
 
 ```flow
-title: Le secours reste dans la zone autorisée, ou le service se dégrade
+title: Le fallback reste dans la zone autorisée, ou le service se dégrade
 dir: TB
 node p "Endpoint principal\nen panne, zone européenne" danger
 node q "Un autre endpoint\ndans la zone autorisée ?" plain
 node a "Basculer\nmême contrat, même rétention" ok
-node d "Se dégrader\nfile d'attente ou agent humain" human
+node d "Se dégrader\nfile d'attente ou conseiller" human
 node x "API Claude\nautre opérateur, autre zone" danger
 p -> q
 q -> a "oui"
@@ -254,7 +254,7 @@ q --> x "interdit"
 | « Inférence aux États-Unis » sur l'API Claude | `inference_geo: "us"` |
 | « Aucune rétention » | ZDR, API Messages, vérifier modèle et fonctions, pas le service Managed Agents |
 | « Exécution de code hébergée », « Skills par API » | API Claude, Claude Platform on AWS, Google Cloud géré par Anthropic, Foundry Hosted on Anthropic |
-| « Batches de l'API » | API Claude ou une plateforme opérée par Anthropic |
+| « Batches de l'API » | API Claude, Claude Platform on AWS ou Google Cloud géré par Anthropic. Pas Foundry |
 | « Vertex AI imposé » et agent long | Agent SDK dans tes conteneurs, ou serveur Managed Agents auto-hébergé |
 | « Historique dans notre base » | Agent SDK ou serveur auto-hébergé, pas l'environnement `self_hosted` |
 | « Pas d'équipe d'exploitation », aucune contrainte bloquante | Managed Agents |

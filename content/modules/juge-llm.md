@@ -41,7 +41,7 @@ Voici deux consignes pour le même besoin.
 
 La seconde fonctionne pour cinq raisons.
 
-1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas. Ce n'est pas une loi : pour son système de recherche, Anthropic a trouvé qu'un seul appel couvrant plusieurs critères était le plus cohérent. Si tu regroupes, prouve-le sur ton lot.
+1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas. Ce n'est pas une loi : pour son système de recherche, Anthropic a trouvé qu'un seul appel couvrant plusieurs critères était le plus cohérent et le plus proche des avis humains. Si tu regroupes, prouve-le sur ton lot.
 2. **Une échelle courte.** `oui` ou `non` se compare facilement à un humain. Une échelle de 1 à 10 ajoute surtout du bruit. Si tu as besoin de degrés, prends 3 ou 4 niveaux, chacun décrit par une phrase.
 3. **Des bornes écrites.** Chaque valeur a une définition et un exemple limite.
 4. **Une sortie de secours.** Sans `indecis`, le juge invente un avis quand l'information manque. Publie la part d'indécis à côté du score : si elle grimpe, c'est la rubric ou l'entrée qui pose problème.
@@ -96,24 +96,23 @@ Pour une comparaison par paires, autorise trois verdicts de plus que « A » et 
 
 ## Les biais et leurs parades
 
+Un biais fait bouger le verdict alors que la qualité n'a pas changé. Trois biais sont des préférences du juge : pour une place, pour une longueur, pour un style. Le quatrième, la dérive, apparaît quand le juge lui-même change avec le temps.
+
 ```flow
-title: Deux biais viennent de ce qu'on montre au juge, deux du juge lui-même
+title: Trois biais sont des préférences du juge, le quatrième vient d'un juge qui change
+caption: La qualité des réponses est la même partout. Seul le verdict bouge.
 dir: TB
-node s "Sorties à noter" data
-node j "Juge LLM\nmodèle, rubric, effort" claude
-node v "Verdicts" plain
-node h "Labels humains\nl'étalon" human
-node k "Accord mesuré" ok
-node p "Position, verbosité\nordre et longueur" danger
-node a "Auto-préférence\nmême modèle que l'évalué" danger
-node d "Dérive\nle juge a changé" danger
-p --> s
-a --> j
-d --> j
-s -> j
+node p "Position\nla place" danger
+node l "Verbosité\nla longueur" danger
+node a "Auto-préférence\nle style" danger
+node j "Juge d'aujourd'hui" claude
+node d "Dérive : juge modifié\nmodèle, rubric, effort" danger
+node v "Le verdict bouge" data
+p -> j
+l -> j
+a -> j
 j -> v
-v -> k
-h -> k
+d -> v "plus tard"
 ```
 
 | Biais | Ce que fait le juge | Test | Parade |
@@ -186,11 +185,11 @@ Les totaux servent au calcul. Le juge dit « bonne » 70 + 12 = 82 fois. L'humai
 title: Le kappa ne compte que le chemin parcouru au-delà du hasard
 caption: En vert, ce que le juge gagne. En rouge, ce qui lui manque. Le kappa est la part de vert dans vert + rouge.
 row "Notre juge : 85 % d'accord, kappa 0,57"
-seg "dû au hasard 64,7" 64.7 plain
+seg "dû au hasard 64,7" 64.7 data
 seg "gagné 20,3" 20.3 ok
 seg "manque 15" 15 danger
 row "Un juge qui dit toujours « bonne », sur un lot à 90 % de bonnes : 90 % d'accord, kappa 0"
-seg "dû au hasard 90" 90 plain
+seg "dû au hasard 90" 90 data
 seg "manque 10" 10 danger
 ```
 

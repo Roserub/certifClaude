@@ -25,7 +25,7 @@ sources:
 - L'état a plusieurs parties : conversation, fichiers, effets déjà produits, configuration. Une reprise qui en oublie une donne un agent qui se trompe avec assurance.
 - La conversation se restaure. **Un effet externe ne se restaure pas** : un e-mail parti est parti. D'où l'idempotence et la vérification de l'état réel avant d'agir.
 - Une conversation démarrée garde son modèle, son `system` et ses `tools`. La nouvelle configuration va aux nouvelles conversations.
-- Changer de modèle en route ne casse pas la requête, mais peut faire perdre le raisonnement passé, car les blocs de thinking sont liés au modèle et au compte.
+- Changer de modèle en route ne casse pas la requête, mais peut faire perdre le raisonnement passé, car les blocs de thinking sont liés au modèle, et parfois au compte.
 
 ## Un agent est un pod, pas un Deployment
 
@@ -35,14 +35,14 @@ Un agent migre 60 dépôts. Au 23e, le nœud est drainé et le pod meurt. Kubern
 title: Un crash au 23e dépôt sur 60 : ce qu'il faut refaire selon la méthode
 row "Rien de sauvé"
 seg "22 refaits" 22 danger "et autant de doublons"
-seg "38 à faire" 38 plain "dont le 23e, à moitié modifié"
+seg "38 à faire" 38 data "dont le 23e, à moitié modifié"
 row "Checkpoint tous les 15 dépôts"
 seg "15 acquis" 15 ok
 seg "7 refaits" 7 danger
-seg "38 à faire" 38 plain "dont le 23e, à moitié modifié"
+seg "38 à faire" 38 data "dont le 23e, à moitié modifié"
 row "Journal écrit à chaque étape"
 seg "22 acquis" 22 ok
-seg "38 à faire" 38 plain "le 23e est signalé, donc vérifié d'abord"
+seg "38 à faire" 38 data "le 23e est signalé, donc vérifié d'abord"
 ```
 
 La règle de Kubernetes s'applique : un pod est jetable, donc l'état vit ailleurs. Un agent a simplement plus de sortes d'état qu'un service web.
@@ -173,13 +173,17 @@ Un arrêt annoncé se prépare. Sur `SIGTERM`, l'agent n'appelle plus le modèle
 | | Agent SDK | Managed Agents |
 |---|---|---|
 | Conversation | JSONL local, `resume: sessionId` | Conservée côté serveur, il suffit de l'identifiant. Si tu héberges le serveur toi-même, c'est ta base PostgreSQL qui la porte |
-| Perte du disque | `sessionStore` (alpha) copie vers ton stockage | Sans objet |
+| Perte du disque | `sessionStore` copie vers ton stockage | Sans objet |
 | Fichiers | À toi : volume ou branche Git | Conteneur de la session, gardé 30 jours au plus après sa création. Au-delà : une branche Git ou un export |
-| Configuration | System prompt enregistré au premier appel. Outils et options : ceux que tu repasses | Version de l'agent figée à la création |
+| Configuration | System prompt enregistré au premier appel. Outils et options : ceux que tu repasses | Modèle et system prompt figés à la création. Seuls les outils et les serveurs MCP peuvent changer en cours de session |
 | Ton client tombe | L'agent tombe avec lui | La session continue, relis `events.list()` |
 | Effets externes | À toi | À toi, y compris pour les outils custom |
 
-Trois précisions sur le SDK. `sessionStore` ne copie que la **conversation** : ni les fichiers de travail, ni les fichiers mémoire. Il écrit d'abord en local, puis copie. Si la copie échoue, le lot est perdu, la session continue et un message système `mirror_error` le signale : pose une alerte dessus. Ensuite, `enableFileCheckpointing` et `rewindFiles()` ramènent les **fichiers** édités par `Write` et `Edit` à un état antérieur. Ils n'annulent ni ce qu'une commande Bash a écrit, ni rien à l'extérieur. Enfin, un hook `SessionStart` se déclenche aussi à la reprise : s'il crée une branche ou envoie une notification, il doit supporter d'être rejoué.
+Trois précisions sur le SDK.
+
+- **`sessionStore` ne copie que la conversation**, ni les fichiers de travail, ni les fichiers mémoire. Il écrit d'abord en local, puis copie. Si la copie échoue trois fois, le lot est perdu et la session continue. Un message système `mirror_error` le signale : pose une alerte dessus.
+- **`enableFileCheckpointing` et `rewindFiles()` ne ramènent que des fichiers**, ceux que l'agent principal a édités avec `Write`, `Edit` ou `NotebookEdit`. Ils n'annulent ni ce qu'une commande Bash a écrit, ni rien à l'extérieur. `enableFileCheckpointing` ne se combine pas avec `sessionStore` : le SDK renvoie une erreur au démarrage.
+- **Un hook `SessionStart` se déclenche aussi à la reprise.** S'il crée une branche ou envoie une notification, il doit supporter d'être rejoué.
 
 Avec Managed Agents, la dernière ligne du tableau est la plus oubliée. Un outil custom s'exécute dans **ton** application. Si elle meurt pendant l'appel, elle le retrouvera en attente au redémarrage. Enregistre l'identifiant de l'événement avant de commencer, et le résultat avant de l'envoyer.
 
@@ -193,13 +197,17 @@ Tu déploies un nouveau prompt pendant que 200 conversations tournent. C'est une
 
 ### Ce qui est lié à quoi
 
-Un bloc de **thinking** porte une signature. Sur les modèles récents, elle est liée à trois choses.
+Un bloc de **thinking** porte une signature. Sur les modèles récents, elle peut être liée à trois choses.
 
 | Lien | Ce qui le rompt | Effet |
 |---|---|---|
 | **Modèle** | Passer à un modèle qui ne sait pas lire ces blocs | Requête acceptée, blocs écartés en silence |
-| **Compte** | Rejouer depuis une autre organisation ou un autre cloud, sans lien entre eux | Requête acceptée, blocs écartés. Claude Code et l'Agent SDK peuvent, eux, répondre 403 |
-| **Préfixe** (`system`, `tools`, messages précédents) | Modifier un élément antérieur au bloc | Erreur 400, toujours sur les modèles les plus récents |
+| **Compte** | Rejouer depuis une autre organisation ou un autre cloud, sans lien entre eux | Requête acceptée, blocs écartés |
+| **Préfixe** (`system`, `tools`, messages précédents) | Modifier un élément antérieur au bloc | Erreur 400 ou blocs écartés, selon le modèle et le réglage |
+
+Le lien au compte ne concerne que Fable 5.2, Mythos 5.2, Opus 5.6, Sonnet 5.6, Sonnet 5.5 et Haiku 5.5. Dans Claude Code et l'Agent SDK, reprendre la conversation d'une autre organisation peut renvoyer une erreur 403.
+
+Pour le préfixe, l'erreur 400 est le comportement par défaut de Fable 5.2, Mythos 5.2, Mythos 5.1, Opus 5.6 et Sonnet 5.6. Elle est possible sur Fable 5.1, Opus 5.5, Sonnet 5.5 et Haiku 5.5. Avec `prefix_mismatch_behavior: "drop_block"` (bêta), l'API écarte les blocs au lieu d'échouer.
 
 ```flow
 title: Reprendre une conversation après un déploiement
@@ -224,9 +232,9 @@ x -> e
 
 Les règles en découlent :
 
-- **Stocke les octets échangés**, pas une version reconstruite. Un ORM qui réordonne des champs ou perd la signature modifie l'historique.
+- **Stocke les octets échangés**, pas une version reconstruite. Un ORM qui supprime, réordonne, fusionne ou découpe des blocs modifie l'historique. Perdre la signature aussi. L'ordre des clés JSON ne déclenche pas l'erreur 400, mais il peut faire perdre le cache.
 - **Range avec la session** l'identifiant exact du modèle, le `system` et les `tools` envoyés. Une date régénérée dans le prompt suffit à changer le préfixe, et vide aussi le [cache](#/m/prompt-caching).
-- **Ajoute au lieu de modifier.** Une consigne nouvelle pour une conversation en cours s'ajoute en fin d'historique, dans un message `system`.
+- **Ajoute au lieu de modifier.** Une consigne nouvelle pour une conversation en cours s'ajoute en fin d'historique, dans un message `system` placé juste après un message `user`, résultats d'outils compris. Mal placé, il renvoie une erreur 400. Le modèle doit accepter ces messages : c'est le cas d'Opus 4.8 et de la génération 5, sauf Sonnet 5.
 - **En changeant de modèle, garde l'historique intact.** N'enlève pas les blocs « par précaution » : un modèle plus récent sait souvent lire ceux de l'ancien, et un retour au premier modèle les retrouve.
 - **Écris les décisions en clair.** Une décision notée dans un fichier d'avancement survit à la perte du thinking. Un raisonnement caché n'y survit pas.
 
@@ -236,9 +244,11 @@ Claude Code et Managed Agents gèrent cet historique pour toi. L'Agent SDK aussi
 
 | Stratégie | Quand | Coût |
 |---|---|---|
-| **Drainer** : les anciennes sessions finissent sur l'ancienne version | Par défaut, sessions de quelques heures | Deux versions en parallèle |
+| **Drainer** : les anciennes sessions finissent sur l'ancienne version | Par défaut, dès qu'on peut attendre la fin des sessions sans risque | Deux versions en parallèle |
 | **Basculer** à une frontière : fin de tâche, résumé, nouvelle conversation | Sessions longues, modèle bientôt retiré | Perte de détail, cache vide |
 | **Changer à chaud** le modèle, historique intact | Panne ou retrait imminent | Raisonnement parfois perdu, comportement à retester |
+
+La durée des sessions n'est pas le critère. La question est : que risque-t-on à laisser l'ancienne version finir ? Prends un assistant qui suit des dossiers de sinistre chez un assureur. Chaque conversation dure quatre jours, et le nouveau prompt améliore seulement le ton des courriers. On draine, car rien ne presse. Si le nouveau prompt corrige une règle d'indemnisation fausse, attendre quatre jours coûte de l'argent aux clients. On bascule alors chaque dossier à la fin de l'étape en cours.
 
 Les outils aussi ont une version. Si `create_ticket` change de paramètres, l'ancienne session appelle encore l'ancien schéma. Garde l'ancien contrat actif jusqu'au dernier client, comme une API versionnée.
 
@@ -284,10 +294,10 @@ La **compaction** résume la conversation, donc un identifiant de PR peut y disp
 | `tool_use` sans résultat | Vérifier l'état réel, puis fournir un `tool_result` |
 | Deux exécutants | Bail et numéro de version |
 | Attente humaine longue | Enregistrer (`defer`), arrêter, reprendre, revérifier |
-| Déploiement de prompt | Anciennes sessions sur l'ancienne version |
+| Déploiement de prompt | Anciennes sessions sur l'ancienne version, si attendre leur fin est sans risque |
 | Changement de modèle | Historique intact, décisions écrites en clair |
 | Erreur 400 après reprise | Préfixe modifié : restaurer `system`, `tools`, messages |
-| Bascule vers un autre compte ou cloud | Thinking perdu, cache vide |
+| Bascule vers un autre compte ou cloud | Thinking perdu sur les modèles liés au compte, cache vide |
 | Compaction | Avancement tenu hors de la conversation |
 | Moteur de workflow | Code déterministe, appels au modèle et outils en activités |
 | Budget | Compteur persistant, pas remis à zéro à la reprise |

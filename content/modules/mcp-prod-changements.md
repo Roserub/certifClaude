@@ -61,12 +61,20 @@ Tu sais déjà déployer un service HTTP. Voici ce qui est propre à MCP :
 
 ## Atteindre un serveur privé
 
-Avec le MCP connector ou Managed Agents, la connexion part de l'infrastructure d'Anthropic. Un serveur dans ton VPC est invisible. Trois solutions existent.
+Avec le MCP connector, ou avec Managed Agents hébergé par Anthropic, la connexion part de l'infrastructure d'Anthropic. Un serveur dans ton VPC est invisible pour elle.
+
+Vérifie d'abord que le connector est possible. Il demande trois choses :
+
+- une plateforme qui le propose, donc ni Amazon Bedrock ni Vertex AI ;
+- un serveur joignable en **HTTP**, et non lancé en stdio sur un poste ;
+- aucune exigence de **zero data retention** (ZDR), l'engagement de ne garder aucune donnée, car le connector n'y est pas éligible.
+
+Selon les réponses, trois chemins s'ouvrent.
 
 ```flow
 title: Trois chemins vers un serveur privé, et OAuth au bout de chacun
 dir: TB
-node q1 "Le connector est-il possible ?\nplateforme, ZDR, serveur HTTP" plain
+node q1 "Le MCP connector\nest-il possible ?" plain
 node c "Client MCP chez toi\nton code appelle le serveur" code
 node q2 "Un point d'entrée public\nest-il permis ?" plain
 node p "Exposition publique\nadresses filtrées" ext
@@ -109,7 +117,7 @@ s --> a "réponse par le même chemin"
 
 Un second TLS, dit interne, relie Anthropic à ton proxy. Le transporteur ne voit que du chiffré, parce que toi seul détiens la clé privée du certificat. Le proxy choisit le serveur d'après le nom d'hôte et n'accepte que des adresses d'une plage permise. Garde cette plage aussi étroite que possible : c'est elle qui bloque une **SSRF**, une requête détournée vers une adresse interne qu'elle ne devrait pas atteindre.
 
-Le statut est instable : les tunnels sont disponibles dans Claude Enterprise et en research preview sur Claude Platform fin 2026. Vérifie-le avant de bâtir un engagement dessus.
+Le statut est instable : les tunnels sont disponibles dans Claude Enterprise et en research preview sur Claude Platform fin 2026. Vérifie-le avant de bâtir un engagement dessus. Sur Claude Platform, ils passent seulement par l'API Claude directe : ni Claude Platform on AWS ni l'offre Google Cloud ne les proposent.
 
 ::: trap « Le tunnel est chiffré, donc le serveur est protégé »
 Le tunnel répond à « comment y aller ». Il ne répond pas à « qui appelle, et a-t-il le droit ». La documentation d'Anthropic demande d'ailleurs OAuth sur **chaque** serveur placé derrière un tunnel : c'est lui qui permet d'autoriser utilisateur par utilisateur. Retirer cette vérification est la même erreur que retirer l'authentification d'une API parce qu'elle est derrière un VPN.
@@ -123,14 +131,16 @@ Une seule liste ne suffit pas, car elles filtrent des choses différentes.
 |---|---|---|
 | **Poste de développeur** | Les serveurs que Claude Code peut charger | `allowedMcpServers` avec `allowManagedMcpServersOnly`, dans les managed settings |
 | **Agent** | Les outils visibles par le modèle | `mcp_toolset` avec `default_config: {"enabled": false}`, puis chaque outil voulu |
-| **Réseau** | Les hôtes joignables | Politique d'egress, ou `allowed_hosts` de l'environnement Managed Agents |
+| **Réseau** | Les hôtes joignables | Politique d'egress, ou `allowed_hosts` de l'environnement Managed Agents en réseau `limited` |
 
 Dans Claude Code, identifie un serveur par `serverUrl` ou `serverCommand`. Une entrée `serverName` n'est **pas un contrôle de sécurité** : le nom est une étiquette choisie par l'utilisateur, qui peut appeler « github » n'importe quel serveur. La denylist l'emporte toujours sur l'allowlist. La mise en place complète est dans [la configuration d'entreprise](#/m/config-entreprise).
+
+Dans Managed Agents, un environnement créé par l'API a le réseau `unrestricted` par défaut. La liste `allowed_hosts` ne filtre rien tant que tu n'as pas choisi `limited`.
 
 Pour les outils, l'allowlist protège aussi d'un événement que personne ne surveille. Un serveur tiers se met à jour et ajoute `delete_project`. Avec la configuration par défaut, **tous les outils sont actifs**, donc ton agent vient de gagner un pouvoir de suppression sans aucun déploiement de ta part.
 
 ::: key
-Refuse par défaut, autorise par nom. Un outil ajouté par un fournisseur doit rester invisible jusqu'à ta revue.
+Refuse tout par défaut, puis autorise chaque outil par son nom exact. Un outil ajouté par un fournisseur doit rester invisible jusqu'à ta revue.
 :::
 
 Un détail à tester : l'API **accepte un nom d'outil inconnu** dans `configs`, puisque les outils d'un serveur peuvent changer. Une faute de frappe dans l'allowlist ne produit donc aucune erreur. L'outil manque, et l'agent se débrouille sans. Compare au démarrage la liste attendue et la liste reçue.
@@ -139,7 +149,7 @@ Un détail à tester : l'API **accepte un nom d'outil inconnu** dans `configs`, 
 
 Un appel MCP traverse l'agent, la gateway, le serveur et l'API métier. Propage le contexte W3C `traceparent` d'un bout à l'autre : MCP réserve cette clé dans `_meta`. Tu obtiens une seule trace, de la question de l'utilisateur à la requête SQL.
 
-Pour chaque appel, enregistre : l'identité appelante, la version de l'agent, le nom **et la version** de l'outil, la durée, la taille du résultat, et `isError`. Masque les arguments sensibles. Dans Claude Code, `OTEL_LOG_TOOL_DETAILS=1` ajoute les noms de serveurs et d'outils à la télémétrie.
+Pour chaque appel, enregistre : l'identité appelante, la version de l'agent, le nom **et la version** de l'outil, la durée, la taille du résultat, et `isError`. Masque les arguments sensibles. Dans Claude Code, `OTEL_LOG_TOOL_DETAILS=1` ajoute les noms de serveurs et d'outils à la télémétrie. Attention, cette variable ajoute aussi les **arguments** des appels et les commandes Bash. Filtre-les dans ton collecteur avant de les stocker.
 
 Les signaux qui préviennent d'une casse :
 
@@ -149,7 +159,7 @@ Les signaux qui préviennent d'une casse :
 | Appels à un outil qui tombent à zéro sans erreur | Outil renommé, retiré, ou description devenue floue |
 | Taille moyenne du résultat qui double | Pagination perdue, coût en contexte en hausse |
 | Hausse de 401 au même instant partout | Rotation de clé, ou gateway qui ne lit plus le bon en-tête |
-| Écritures de cache à chaque tour | Liste d'outils qui change pendant les conversations |
+| Tout le préfixe réécrit en cache à chaque tour, sans lecture | Liste d'outils qui change pendant les conversations |
 
 Le deuxième signal est le plus trompeur : aucune erreur, juste une absence. Mets une alerte sur la **disparition** d'un outil habituel, pas seulement sur ses échecs. La mise en place est dans [la télémétrie](#/m/telemetrie).
 
@@ -191,7 +201,7 @@ row "L'agent facturation voit"
 seg "v1" 55 code
 seg "v2" 45 claude
 row "Appels à v1"
-seg "en baisse" 55 plain
+seg "en baisse" 55 code
 seg "zéro, surveillé" 25 ok
 seg "v1 retirée" 20 danger
 ```
@@ -239,7 +249,7 @@ Le comportement d'un agent dépend de cinq éléments : modèle, system prompt, 
 - **Prompt** : un fichier dans Git, avec revue. Son identifiant de version part dans chaque trace.
 - **Agent complet** : Managed Agents crée une version **immuable** à chaque modification. Une session en cours garde la sienne, et tu peux créer une session sur une version précise.
 - **Skills** : référence une version précise en production. La valeur par défaut est `latest`, donc une Skill modifiée par une autre équipe change ton agent sans déploiement.
-- **API** : `anthropic-version` date le contrat de l'API. Monter le SDK peut changer cette date, donc traite-le comme un déploiement.
+- **API** : `anthropic-version` date le contrat de l'API. Une nouvelle version **majeure** du SDK peut changer cette date, donc traite-la comme un déploiement.
 
 ```python
 VERSION_STABLE, VERSION_CANARY = 7, 8
@@ -255,7 +265,7 @@ session = client.beta.sessions.create(
 )
 ```
 
-Pour du GitOps, `ant apply` décrit agents, environnements et Skills dans des fichiers. Le plan s'affiche sur la pull request, l'application se fait au merge, et l'outil s'arrête s'il détecte une modification faite hors du dépôt. Sur la pull request, `--dry-run` rend un code de succès même quand le plan est bloqué : lis le plan, pas seulement la couleur de la CI.
+Pour du GitOps, `ant apply` décrit agents, environnements et Skills dans des fichiers. Ta CI affiche le plan sur la pull request, puis applique au merge. La commande s'arrête si elle détecte une modification faite hors du dépôt. Sur la pull request, `--dry-run` rend un code de succès même quand le plan est bloqué : lis le plan, pas seulement la couleur de la CI.
 
 ## Déployer progressivement
 
@@ -327,8 +337,8 @@ Router vers une autre plateforme n'est sûr que si elle offre les **mêmes fonct
 | Fonction | API Claude et Claude Platform on AWS | Amazon Bedrock | Vertex AI (Google) | Foundry |
 |---|---|---|---|---|
 | Messages, outils, prompt caching | oui | oui | oui | oui |
-| Tool search | oui | oui | oui | oui, à tester si Azure héberge |
-| MCP connector | bêta | non | non | bêta |
+| Tool search | oui | oui | oui | oui |
+| MCP connector (API Messages) | bêta | non | non | bêta |
 | Code execution, Skills par l'API | oui | non | non | selon l'hébergement |
 | Message Batches | oui | non | non | non |
 
@@ -391,6 +401,7 @@ Un canary comparé à l'ancienne baseline de coût s'arrêterait à tort. Recalc
 | À savoir | Règle |
 |---|---|
 | Serveur MCP en production | Sans état, idempotent, token vérifié par le serveur lui-même |
+| MCP connector possible ? | Plateforme qui l'offre (ni Bedrock ni Vertex AI), serveur HTTP, aucune exigence ZDR |
 | Tunnel MCP | Connexion sortante, chiffré jusqu'à ton proxy, ne remplace pas OAuth |
 | Allowlist | Serveurs par URL ou commande, outils refusés par défaut, egress limité |
 | Nom d'outil inconnu dans `configs` | Accepté sans erreur : à vérifier au démarrage |

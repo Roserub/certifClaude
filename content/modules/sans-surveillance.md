@@ -208,13 +208,16 @@ jobs:
     needs: diagnostic
     runs-on: ubuntu-latest
     permissions:
-      contents: write                # pousser une branche, jamais main
+      actions: write                 # relancer le pipeline, une seule fois
+      contents: write                # pousser une branche ; une règle protège main
       issues: write
       pull-requests: write
     steps:
       - run: node .github/scripts/appliquer-politique.js
         env:
           RAPPORT: ${{ needs.diagnostic.outputs.rapport }}
+  # Troisième job, non montré, avec if: failure() : si le diagnostic échoue,
+  # le job d'action est sauté, et il faut quand même escalader.
 ```
 
 Ce que chaque choix achète :
@@ -367,7 +370,7 @@ note h "réveil à 06:00 si non traité" danger
 
 **Le diagnostic.** L'agent lit le log, le dernier commit et la différence entre les versions installées cette nuit et la veille. Il hésite entre quatre classes : test instable, infrastructure, dépendance externe, régression du code. Le dernier commit ne touche que la doc. Une dépendance a changé de version à 02:41 dans un job qui ignore le lockfile. Il rend un rapport typé : classe `dependance_externe`, confiance haute, preuves, correctif proposé. La phrase avec `curl` reste une ligne de log : il n'a pas de shell.
 
-**La politique, écrite en code.** Pour `infrastructure` ou `instable` : une seule relance. Pour `dependance_externe` : une relance pour confirmer, puis une PR en brouillon qui fige la version. Pour `regression` : proposer un revert, sans le fusionner. Fusionner ou déployer : jamais.
+**La politique, écrite en code.** Pour `infrastructure` ou `instable` : une seule relance. Pour `dependance_externe` : une relance pour confirmer, puis une PR en brouillon qui fige la version. La PR est ouverte avec le token d'une GitHub App : sa CI tourne donc sans attendre d'approbation. Pour `regression` : proposer un revert, sans le fusionner. Fusionner ou déployer : jamais.
 
 **La décision de réveil.** La production va bien et la release est à 07:00. Le code envoie un message dans le canal et programme un rappel : si la PR n'est pas fusionnée à 06:00, l'astreinte est appelée. À 05:50, la personne d'astreinte, déjà levée, lit le message, vérifie le diff de deux lignes et fusionne. Le rappel est annulé.
 

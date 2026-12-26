@@ -34,14 +34,14 @@ Prends deux tâches. La première range 200 000 tickets par jour dans huit caté
 Un **tier** est une position sur ce compromis. Le nom (Fable, Opus, Sonnet, Haiku) indique le tier. Le numéro (5.2, 5.6) indique la génération. Compare toujours les deux : un Sonnet récent peut dépasser un Opus plus ancien sur ta tâche.
 
 ```matrix
-title: Plus la tâche est dure, plus on monte ; plus le volume est fort, plus on descend
+title: Une tâche difficile appelle un tier plus capable, un gros volume un tier plus léger
 caption: C'est un point de départ pour tes evals (tests de qualité rejouables). La mesure sur ta tâche tranche.
 x "Volume et pression de latence" "faible" "forte"
 y "Difficulté de la tâche" "faible" "forte"
-tl "Fable ou Opus" "raisonnement exigeant, agents de plusieurs heures" claude
-tr "Opus ou Sonnet" "agents et code en production, effort réglé au plus juste" claude
-bl "Sonnet" "analyse, rédaction, code bien cadré" ok
-br "Haiku" "classification, extraction, routage, sous-agents" ok
+tl "Fable ou Opus" "Difficile, peu de requêtes : raisonnement exigeant, agents de plusieurs heures" claude
+tr "Opus ou Sonnet" "Difficile, beaucoup de requêtes : agents et code en production" claude
+bl "Sonnet" "Bien cadré, peu de requêtes : analyse, rédaction, petites corrections de code" ok
+br "Haiku" "Simple, très gros volume, réponse rapide : classification, extraction, routage" ok
 ```
 
 ### La gamme au 25 décembre 2026
@@ -72,10 +72,10 @@ seg "10 $" 10 claude
 seg "quart de Fable" 30 plain
 row "Haiku : 0,50 $"
 seg "" 0.5 claude
-seg "vingt fois moins que Sonnet" 39.5 ok
+seg "vingt fois moins que Sonnet" 39.5 plain
 ```
 
-Au-delà de 100 000 tokens de prompt, Haiku 5.5 passe à un tarif cinq fois plus élevé. Un « petit modèle pas cher » nourri de très longs documents n'est donc plus si loin de Sonnet.
+Au-delà de 100 000 tokens de prompt, Haiku 5.5 passe à un tarif cinq fois plus élevé. Sur de très longs documents, il ne coûte donc plus que quatre fois moins que Sonnet, au lieu de vingt.
 
 **Mythos 5.2** est le même modèle que Fable 5.2, avec les mêmes capacités et le même prix. Il n'est ouvert qu'aux organisations vérifiées par un programme d'Anthropic, par exemple le Cyber Verification Program. Si l'énoncé ne dit pas que l'organisation a cet accès, une réponse qui s'appuie sur Mythos est fausse.
 
@@ -137,7 +137,7 @@ Trois faits surprennent en production :
 
 1. **Le thinking est facturé comme de la sortie**, même quand son texte ne t'est pas renvoyé (c'est le comportement par défaut).
 2. **Il compte dans `max_tokens`.** Une limite trop basse peut être consommée avant le premier mot de la réponse.
-3. **Un niveau n'a pas la même valeur d'un modèle à l'autre.** `medium` sur Opus 5.6 ne donne pas la même quantité de réflexion que `medium` sur Opus 5.5, et la valeur par défaut change aussi. Fixe l'effort explicitement et refais la mesure à chaque migration.
+3. **Un niveau n'a pas la même valeur d'un modèle à l'autre.** `medium` sur Opus 5.6 ne donne pas la même quantité de réflexion que `medium` sur Opus 5.5, et la valeur par défaut dépend du modèle : `high` sur Fable 5.2, `medium` sur Opus 5.6. Fixe l'effort explicitement et refais la mesure à chaque migration.
 
 Le choix du bon niveau, avec la méthode et les chiffres, est traité dans [choisir le modèle et l'effort](#/m/choix-modele-effort).
 
@@ -167,18 +167,18 @@ f -> c "oui"
 
 | Particularité (modèles actuels) | Ce qui se passe | Conséquence |
 |---|---|---|
-| **Rétention de 30 jours exigée** : Fable, Mythos, Opus 5.6 | 400 `invalid_request_error` sur toutes les requêtes si la rétention est désactivée | Sous ZDR (aucune conservation, voir plus bas), prendre Sonnet 5.6, Haiku 5.5 ou Opus 5.5, ou changer l'arrangement |
+| **Rétention de 30 jours exigée** : Fable, Mythos, Opus 5.6 | 400 `invalid_request_error` (404 pour Mythos) sur toutes les requêtes si la rétention est désactivée | Sous ZDR (aucune conservation, voir plus bas), prendre Sonnet 5.6, Haiku 5.5 ou Opus 5.5, ou changer l'arrangement |
 | **Thinking toujours actif** : Fable, Opus, Sonnet | `thinking: {"type": "disabled"}` renvoie 400 | Baisser l'effort au lieu de couper |
 | **Pas de prefill** (début de réponse imposé dans un message `assistant` final) : depuis la génération 4.6 | 400 | Utiliser les structured outputs |
 | **Pas d'outil forcé** (`tool_choice` à `any` ou `tool`) : Fable, Opus et Sonnet actuels | 400 | `auto`, consigne dans le prompt, vérification côté code |
-| **Plus de `temperature`, `top_p`, `top_k`** | 400 sur la version d'API `2026-10-21` | Guider par le prompt |
+| **Plus de `temperature`, `top_p`, `top_k`** | 400 avec la version d'API `2026-10-21`. Avec l'ancienne, 400 aussi sur les modèles récents, sauf valeur par défaut | Guider par le prompt |
 | **Classifieurs de sûreté** | HTTP 200 avec `stop_reason: "refusal"` | Gérer ce cas et prévoir un fallback (modèle de secours) |
 
 Ces six lignes changeront avec les générations. La méthode, elle, reste : lire la page « What's new » du modèle et son guide de migration avant de mettre un ID dans un fichier de configuration.
 
 ### Rétention et ZDR
 
-**ZDR** (Zero Data Retention) est un arrangement contractuel : Anthropic ne conserve ni les prompts ni les réponses après l'appel. Certains modèles sont des **Covered Models**. Anthropic y exige 30 jours de conservation, sauf si l'organisation a été reconnue éligible à une exception.
+**ZDR** (Zero Data Retention) est un arrangement contractuel : Anthropic ne conserve ni les prompts ni les réponses après l'appel, sauf obligation légale ou lutte contre les abus. Certains modèles sont des **Covered Models**. Ils exigent 30 jours de conservation, sauf si l'organisation a été reconnue éligible à une exception. La règle vaut aussi sur les clouds, avec une autre erreur : sur Google Cloud géré par Google, Opus 5.6 répond 403 tant que le partage de données n'est pas activé.
 
 ```flow
 title: Sous ZDR, un Covered Model demande une exception, un workspace à part ou un autre choix
@@ -271,7 +271,7 @@ Au démarrage du service, ou en CI, appelle `models.retrieve` avec l'ID configur
 | Compter | `count_tokens` avec l'ID cible, jamais `tiktoken` |
 | Thinking | Adaptatif, facturé en sortie, inclus dans `max_tokens` |
 | Effort | `low`, `medium`, `high`, `xhigh`, `max` ; agit sur toute la sortie |
-| Covered Models | 30 jours de rétention exigés : 400 sous ZDR, sauf exception accordée |
+| Covered Models | 30 jours de rétention exigés. Sous ZDR : 400 sur l'API Claude, 404 pour Mythos, sauf exception accordée |
 | ID de modèle | Snapshot figé, y compris sans date |
 | Retrait | 60 jours de préavis minimum, puis 404 |
 | Bedrock, Google Cloud géré par Google | Calendriers de retrait propres |

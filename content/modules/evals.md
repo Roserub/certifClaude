@@ -294,13 +294,13 @@ Une omission ne se voit jamais en notant la sortie seule, puisqu'il n'y a rien �
 
 ## Des evals qui bloquent une release
 
-Une eval sans conséquence finit ignorée. Pense à un admission controller : la règle est connue d'avance, appliquée par la plateforme, et l'auteur du changement ne peut pas la négocier au moment du déploiement.
+Une **release** est la mise en production d'une version. Une eval sans conséquence finit ignorée. Pense à un admission controller : la règle est connue d'avance, appliquée par la plateforme, et l'auteur du changement ne peut pas la négocier au moment du déploiement.
 
 ```flow
 title: Plus on approche du client, plus le test est long et réaliste
 dir: TB
 node pr "Pull request\ngraders en code, 30 cas" code
-node nuit "Chaque nuit\nrégression complète + juge" code
+node nuit "Chaque nuit\ntous les cas de régression\n+ juge" code
 node rel "Avant release\nessais répétés, sécurité" code
 node can "Canary\nmesures sur trafic réel" ext
 node prod "Production\néchantillon noté en continu" ok
@@ -308,11 +308,11 @@ node back "Échecs relus\nnouveaux cas de régression" data
 pr -> nuit "merge"
 nuit -> rel "version candidate"
 rel -> can "gates tenus"
-can -> prod "garde-fous tenus"
+can -> prod "seuils tenus"
 prod --> back "chaque semaine"
 ```
 
-Un **gate** est une porte : une condition chiffrée que la version doit remplir pour avancer. Un bon gate pose ses questions dans l'ordre de gravité, et la moyenne ne passe jamais en premier.
+Un **gate** est une porte : une condition chiffrée que la version doit remplir pour avancer. Range les gates du plus grave au moins grave, et ne commence jamais par la moyenne.
 
 ```flow
 title: La décision de release, de l'inacceptable au négociable
@@ -356,7 +356,7 @@ release_gates:
 Trois choix méritent une explication.
 
 - **Tolérance zéro et moyenne ne se mélangent pas.** Une suppression non autorisée sur 500 essais donne 99,8 % de réussite, et reste inacceptable. Ces cas se jugent au pire essai, pas à la moyenne.
-- **Le seuil tient compte du bruit.** `borne_basse_ic95` est le bas de la fourchette plausible, pas le score affiché. Sur 100 cas à 80 %, cette fourchette fait environ ± 8 points. Bloquer une release pour 1 point perdu revient à tirer à pile ou face. La méthode complète est dans [le module sur les expériences](#/m/experiences).
+- **Le seuil tient compte du bruit.** `borne_basse_ic95` est la borne basse de l'intervalle de confiance à 95 %, pas le score affiché. Sur 100 cas à 80 %, cet intervalle fait environ ± 8 points. Bloquer une release pour 1 point perdu revient à tirer à pile ou face. La méthode complète est dans [le module sur les expériences](#/m/experiences).
 - **Zéro échec ne prouve pas zéro risque.** Retiens la règle « 3 divisé par n » : après 300 essais sans incident, le vrai taux peut encore approcher 3 / 300 = 1 %. Un contrôle imposé par le code reste nécessaire pour l'irréversible.
 
 ## Quand l'eval ment

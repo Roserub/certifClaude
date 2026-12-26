@@ -43,7 +43,7 @@ Un composant à base de modèle ajoute trois difficultés.
 | Contexte | Le besoin, et une ligne par contrainte avec son **porteur** | Une contrainte connue est oubliée |
 | Options | Deux ou trois options crédibles, avec ce qui les élimine | Un seul choix et un épouvantail |
 | Décision | Une phrase à la voix active | On ne sait pas ce qui est décidé |
-| Preuves | Jeu d'eval, version, date, nombre de cas, intervalle | « Les tests sont bons » |
+| Preuves | Jeu de test, version, date, nombre de cas, intervalle de confiance | « Les tests sont bons » |
 | Compromis | Ce qu'on **perd** en choisissant cette option | Seulement des avantages |
 | Risque résiduel | Ce qui reste possible malgré les contrôles, avec détection et propriétaire | « Aucun risque identifié » |
 | Réouverture | Signaux et dates qui obligent à revoir la décision | Absente |
@@ -100,8 +100,8 @@ Classe chaque affirmation sur le système dans l'une de ces trois catégories, e
 | Catégorie | On peut écrire | Preuve attendue |
 |---|---|---|
 | **Imposé** | « L'outil refuse tout remboursement au-dessus de 100 euros » | Test du code, droits, politique |
-| **Mesuré** | « 92 % de réponses correctes sur 400 tickets, le 3 décembre » | Jeu, version, date, intervalle |
-| **Supposé** | « Nous supposons que le mélange de demandes restera proche du pilote » | Signal de surveillance qui invaliderait l'hypothèse |
+| **Mesuré** | « 92 % de réponses correctes sur 400 tickets, le 3 décembre » | Jeu de test, version, date, intervalle de confiance |
+| **Supposé** | « Nous supposons que la répartition des types de demandes restera proche de celle du pilote » | Signal de surveillance qui invaliderait l'hypothèse |
 
 Les phrases à corriger ressemblent à ceci :
 
@@ -170,7 +170,7 @@ Nous utilisons Sonnet 5.6. L'agent rédige et envoie les réponses de
 niveau 1. Il propose les remboursements ; une personne les approuve.
 
 ## Preuves
-Jeu support-v7, 400 tickets de novembre, un passage par ticket,
+Jeu de test support-v7, 400 tickets de novembre, un passage chacun,
 juge calibré sur 120 cas humains. Mesuré le 3 décembre 2026.
 Intervalle à 95 % pour l'option B : de 89 à 94 % environ.
 
@@ -224,7 +224,7 @@ Une passation (*operational handoff*) transfère la capacité d'exploiter, pas s
 | Hypothèses et ADR | Volumes, langues, types de demandes, ce qui est hors périmètre | On ne sait pas si un comportement est anormal |
 | Dépendances | API, serveurs MCP, bases, avec version, propriétaire et SLA | Impossible d'isoler la panne |
 | Configuration figée | Identifiant du modèle, effort, prompts, Skills, schémas d'outils | Aucun rollback fiable |
-| Evals et seuils | Jeu, juge, commande de lancement, seuil d'acceptation | Aucun changement ne peut être validé |
+| Evals et seuils | Jeu de test, juge, commande de lancement, seuil d'acceptation | Aucun changement ne peut être validé |
 | Runbooks | Symptôme, vérification, action, escalade | On improvise pendant l'incident |
 | Secrets et accès | Emplacement, rotation, qui peut accorder ; **jamais la valeur** | La prochaine rotation coupe le service |
 | Limites et quotas | Rate limits, plafond de dépense, part de chaque tenant | Une montée de charge devient une panne |
@@ -294,25 +294,21 @@ br "Confort" "Historique des réunions, schémas plus jolis"
 
 Ensuite, joue quatre scénarios sur le dossier. Celui qui s'arrête faute d'information désigne le trou. Voici le résultat pour le dossier du cas qui suit.
 
-```flow
-title: Jouer quatre scénarios révèle le trou du dossier
-caption: Deux scénarios s'arrêtent au même endroit : aucune eval rejouable, aucun seuil.
-dir: TB
-node d "Dossier de passation" human
-node a "Panne la nuit\nrunbook, contacts" plain
-node b "Clé à renouveler\nemplacement, autorité" plain
-node c "Modèle retiré\nevals, seuils, date" plain
-node e "Prompt à modifier\nlancer l'eval, valider" plain
-node ok "L'équipe agit seule" ok
-node ko "Elle doit t'appeler\nl'élément manquant est là" danger
-d -> a
-d -> b
-d -> c
-d -> e
-a -> ok
-b -> ok
-c -> ko
-e -> ko
+```stack
+title: Quatre scénarios joués, deux s'arrêtent faute d'évaluation
+caption: Vert : présent dans le dossier. Rouge : absent, l'équipe doit t'appeler.
+row "Panne la nuit"
+seg "Runbook" 10 ok
+seg "Contacts" 10 ok
+row "Clé à renouveler"
+seg "Emplacement" 10 ok
+seg "Procédure" 10 ok
+row "Modèle retiré"
+seg "Eval rejouable" 10 danger
+seg "Seuil chiffré" 10 danger
+row "Prompt à modifier"
+seg "Eval rejouable" 10 danger
+seg "Seuil chiffré" 10 danger
 ```
 
 ::: case Le modèle retiré dans cinq semaines
@@ -320,7 +316,7 @@ e -> ko
 
 **Ce qu'on élimine.** Les accès, les limites et les pannes courantes sont couverts. Le schéma pourrait être plus détaillé, mais l'équipe peut lire le code. L'ADR existe.
 
-**Ce qui bloque.** Dans cinq semaines, il faudra changer de modèle. L'équipe n'a ni jeu d'évaluation, ni juge, ni seuil : « validée par le métier » ne se relance pas. Elle ne pourra pas dire si le nouveau modèle convient.
+**Ce qui bloque.** Dans cinq semaines, il faudra changer de modèle. L'équipe n'a ni jeu de test, ni juge, ni seuil : « validée par le métier » ne se relance pas. Elle ne pourra pas dire si le nouveau modèle convient.
 
 **Décision.** Avant la signature de la passation, l'équipe projet livre le jeu de contrats annotés, la commande qui lance l'eval, le résultat de référence du modèle actuel, le seuil d'acceptation et la personne du métier qui tranche les cas limites. Elle ajoute la date de retrait, avec un propriétaire et un rappel. Puis l'exploitation lance l'eval **elle-même**, une fois, pendant que l'équipe projet est encore là.
 
@@ -380,7 +376,7 @@ note p,e "signature seulement si plus aucune question" ok
 | Compromis | Certain, payé tout de suite |
 | Risque résiduel | Événement, effet, limite, détection, personne qui l'accepte |
 | Certitude | Imposé, mesuré ou supposé |
-| Preuve | Jeu, version, date, nombre de cas, intervalle |
+| Preuve | Jeu de test, version, date, nombre de cas, intervalle de confiance |
 | Réouverture | Retrait, seuil franchi, coût, règle, changement d'autonomie |
 | Test de passation | L'astreinte agit seule à 3 heures du matin |
 | Manifeste | Modèle, effort, prompts, outils, Skills, index, juge |

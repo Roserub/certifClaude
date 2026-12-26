@@ -15,5 +15,6 @@
   {"re": "\\brubriques? d'évaluation\\b", "use": "rubric"},
   {"re": "\\bre-?ranking\\b(?<!reranking)", "use": "reranking"},
   {"re": "\\bcanari\\b", "use": "canary"},
-  {"re": "\\bmode fantôme\\b", "use": "shadow mode"}
+  {"re": "\\bmode fantôme\\b", "use": "shadow mode"},
+  {"re": "\\b(un|le|ton|du|au|ce) gateway\\b", "use": "gateway est féminin : la gateway, ta gateway"}
 ]

@@ -57,7 +57,7 @@ Une quatrième limite s'ajoute, la **ramp limit** : la vitesse à laquelle ton u
 
 ### Où sont posées les limites
 
-Le **palier d'usage** (usage tier) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after` : attendre un peu n'y change rien. Les valeurs exactes changent : lis les tiennes dans la Console, ou par la Rate Limits API pour que ta gateway ne garde pas des chiffres périmés en dur.
+Le **palier d'usage** (usage tier) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after`, jusqu'au mois suivant ou jusqu'à un palier plus haut : attendre un peu n'y change rien. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie une erreur **400**. Les valeurs exactes changent : lis les tiennes dans la Console, ou par la Rate Limits API pour que ta gateway ne garde pas des chiffres périmés en dur.
 
 Un **workspace** peut recevoir une limite plus basse que celle de l'organisation. Deux propriétés à retenir :
 
@@ -67,11 +67,11 @@ Un **workspace** peut recevoir une limite plus basse que celle de l'organisation
 Pour protéger la production, on plafonne donc l'autre workspace :
 
 ```stack
-title: C'est le plafond de l'un qui garantit la part de l'autre
+title: C'est le plafond de l'un qui protège la part de l'autre
 caption: Une organisation avec 2 millions d'ITPM. Seul le workspace d'expérimentation a une limite, à 500 000.
 row "L'expérimentation tourne à fond"
 seg "Expérimentation" 50 data "500 000, son plafond"
-seg "Production" 150 ok "au moins 1 500 000, garantis"
+seg "Production" 150 ok "au moins 1 500 000"
 row "L'expérimentation est à l'arrêt"
 seg "Production" 200 ok "jusqu'à 2 000 000"
 ```
@@ -194,7 +194,7 @@ Un batch est une liste de requêtes Messages traitées en arrière-plan. Tu dép
 |---|---|
 | Moitié prix sur l'entrée et la sortie | Le premier levier de coût pour tout travail différable |
 | La plupart finissent en moins d'une heure, expiration à 24 heures | Aucune promesse de délai : ne mets pas de SLA d'une heure dessus |
-| Limites séparées, sans ramp limit | Un gros job ne prend rien au trafic interactif |
+| Limites séparées, sans ramp limit | Un gros job ne prend rien au trafic interactif. La file des requêtes en attente a aussi sa limite |
 | 100 000 requêtes ou 256 Mo par batch | Découper les gros volumes |
 | Résultats **dans le désordre** | Relier par `custom_id`, jamais par le rang |
 | Résultats téléchargeables 29 jours | Copier les résultats chez toi. Incompatible avec le zero data retention |
@@ -290,22 +290,20 @@ Un assistant de support doit ouvrir à toute la clientèle dans six semaines.
 
 ```stack
 title: Après le plan, chaque compteur reste sous 70 % à la pointe
-caption: Nouvelle limite et réponses raccourcies. La sortie reste la contrainte qui lie : c'est elle qu'on surveille d'abord.
+caption: Nouvelle limite et réponses raccourcies. La sortie, en rouge, passe à 7 points du plafond : on la surveille d'abord.
 row "RPM"
 seg "18 %" 18 ok
 seg "libre" 52 plain
-mark "objectif : 70 %"
-seg "marge" 30 plain
+mark "plafond : 70 %"
+seg "marge" 30 data
 row "ITPM"
 seg "54 %" 54 ok
 seg "libre" 16 plain
-mark "objectif : 70 %"
-seg "marge" 30 plain
+seg "marge" 30 data
 row "OTPM"
-seg "63 %" 63 data
-seg "" 7 plain
-mark "objectif : 70 %"
-seg "marge" 30 plain
+seg "63 %" 63 danger
+seg "libre" 7 plain
+seg "marge" 30 data
 ```
 
 **Décision.** Demander le palier d'usage suivant dès maintenant, car l'obtenir prend du temps. Raccourcir les sorties. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le taux de cache.
@@ -344,6 +342,7 @@ On le suit d'habitude pour la facture. Dans ce calcul, il sépare 54 % d'usage d
 | OTPM | Tokens générés, thinking compris ; `max_tokens` sans effet |
 | Algorithme | Token bucket, remplissage continu, les rafales sont punies |
 | `ramp_limit_exceeded` | Hausse trop rapide : augmenter par étapes |
+| Plafond de dépense atteint | 429 sans `retry-after` pour celui du palier, 400 pour celui que tu as fixé |
 | Portée | Organisation, par groupe de modèles ; le workspace plafonne sans réserver |
 | Appels simultanés | Débit × durée |
 | Entrée saturée | Cache, puis retrieval plus court |
@@ -354,6 +353,6 @@ On le suit d'habitude pour la facture. Dans ce calcul, il sépare 54 % d'usage d
 | Multi-tenant | Token bucket par tenant, compté en tokens, file équitable, import en batch |
 | Quota qui dort | Part garantie par tenant, puis emprunt de la capacité libre |
 | RPM plein, tokens libres | Regrouper des éléments courts, un identifiant chacun, compte vérifié |
-| Plan | Pointe, profil mesuré, taux par compteur, 70 % de marge, panne de cache |
+| Plan | Pointe, profil mesuré, taux par compteur sous un plafond de 70 %, panne de cache |
 
 **Le réflexe** : avant de proposer un levier, dis à voix haute quel compteur est plein. Si le levier ne le vide pas, ce n'est pas le bon.

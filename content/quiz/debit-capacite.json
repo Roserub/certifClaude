@@ -66,27 +66,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une application reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le taux de lecture du cache est de 35 %. Les réponses font 900 tokens en moyenne, alors que l'interface n'en affiche que les 300 premiers. Quelle action supprime les 429 au moindre coût ?",
+      "stem": "Une application documentaire reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le taux de lecture du cache est de 35 %, avec 20 passages par question. Les réponses font 900 tokens en moyenne, et l'interface n'en affiche que les 300 premiers. Quelle action supprime les 429 ?",
       "options": [
         {
-          "t": "Réorganiser le prompt pour porter le taux de lecture du cache à 90 %",
+          "t": "Réordonner le prompt, pour porter le taux de lecture du cache à 90 %",
           "ok": false,
-          "why": "Le cache réduit l'entrée comptée, qui n'est qu'à 41 %. La facture baisse, les 429 restent."
+          "why": "Le cache réduit l'entrée comptée, qui n'est qu'à 41 %. La facture baisserait, les 429 resteraient."
         },
         {
-          "t": "Demander des réponses de la longueur affichée, et le vérifier sur l'eval",
+          "t": "Abaisser `max_tokens` à 300, la longueur que l'interface affiche",
+          "ok": false,
+          "why": "L'OTPM compte les tokens générés, pas ce plafond. Tu obtiendrais des textes coupés au milieu d'une phrase."
+        },
+        {
+          "t": "Demander des réponses de 300 tokens dans la consigne, et relancer l'eval",
           "ok": true,
-          "why": "La sortie est la limite pleine. Passer de 900 à 300 tokens triple presque la capacité, sans perte pour l'utilisateur."
+          "why": "La sortie est le compteur plein. Passer de 900 à 300 tokens triple presque la capacité."
         },
         {
-          "t": "Abaisser `max_tokens` à 300 pour que chaque requête réserve moins de quota",
+          "t": "Réduire le retrieval de 20 à 5 passages, avec un reranker qui les trie",
           "ok": false,
-          "why": "L'OTPM ne réserve pas `max_tokens`. On obtiendrait des textes coupés au lieu de réponses courtes."
-        },
-        {
-          "t": "Réduire de 20 à 5 le nombre de passages envoyés par le retrieval",
-          "ok": false,
-          "why": "Cela allège l'entrée, qui ne lie pas, et risque de perdre le bon passage."
+          "why": "On allège l'entrée, qui n'est pas la limite atteinte. Ce serait un bon levier avec l'ITPM à 100 %."
         }
       ],
       "takeaway": "Agis sur le compteur plein. Les autres optimisations, même bonnes, ne débloquent rien."
@@ -98,27 +98,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes, avec le code `ramp_limit_exceeded`. Les compteurs RPM, ITPM et OTPM sont sous 15 %. Que faire ?",
+      "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles, sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes, avec le code `ramp_limit_exceeded`. Les compteurs RPM, ITPM et OTPM sont sous 15 %. Que faire pour les prochains jours ?",
       "options": [
         {
-          "t": "Demander une hausse des limites de tokens pour ce modèle",
+          "t": "Demander le palier d'usage suivant, pour avoir de plus hautes limites",
           "ok": false,
-          "why": "Les quotas sont loin d'être atteints. Une limite plus haute ne change pas la vitesse de montée admise."
+          "why": "Les trois compteurs sont sous 15 %. Un palier plus haut répond à des quotas pleins, pas à une hausse trop brutale."
         },
         {
-          "t": "Réessayer immédiatement avec davantage de connexions parallèles",
+          "t": "Attendre la durée indiquée, puis relancer les 200 requêtes ensemble",
           "ok": false,
-          "why": "On accentue la hausse brutale qui a déclenché l'erreur."
+          "why": "La même hausse brutale provoquerait le même refus. L'attente suffit quand un seau s'est simplement vidé."
         },
         {
-          "t": "Démarrer à faible débit, puis augmenter par étapes chaque minute",
+          "t": "Répartir les 200 requêtes entre deux workspaces de l'organisation",
+          "ok": false,
+          "why": "L'usage est compté pour l'organisation. Un second workspace sert à plafonner un usage ou à lire son coût."
+        },
+        {
+          "t": "Lancer quelques requêtes, puis augmenter le débit minute par minute",
           "ok": true,
-          "why": "Cette limite porte sur la croissance de l'usage. Un démarrage progressif, ou un batch, évite le refus."
-        },
-        {
-          "t": "Répartir les 200 requêtes entre plusieurs clés d'API de l'organisation",
-          "ok": false,
-          "why": "L'usage est compté pour l'organisation. Changer de clé ne cache pas la hausse."
+          "why": "Cette limite porte sur la croissance de l'usage. Une montée par étapes reste sous le pas autorisé."
         }
       ],
       "takeaway": "Être sous le quota ne suffit pas : la montée en charge doit aussi être progressive."
@@ -130,27 +130,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une entreprise dépose chaque nuit à 23 h un batch de 60 000 résumés. Le contrat exige la livraison à 6 h. Le plus souvent tout est prêt à minuit, mais deux fois en un mois des lignes ont expiré le lendemain soir. Quelle conception tient l'engagement ?",
+      "stem": "Une entreprise reçoit 60 000 avis chaque soir à 19 h, et dépose un batch de résumés à 23 h. Le contrat exige la livraison à 6 h. D'habitude, tout est prêt à minuit. Deux fois ce mois-ci, des lignes ont expiré au bout de 24 heures. Quelle conception tient l'engagement ?",
       "options": [
         {
-          "t": "Découper en six batches de 10 000 requêtes pour que chacun termine plus vite",
+          "t": "Déposer le batch dès 19 h, pour gagner quatre heures de marge",
           "ok": false,
-          "why": "Chaque batch garde la même fenêtre de 24 heures. Le découpage aide à gérer un volume qui dépasse la taille maximale, pas à garantir l'heure."
+          "why": "Une ligne peut encore expirer 24 heures plus tard, donc après 6 h. Cette avance suffirait avec des données prêtes deux jours plus tôt."
         },
         {
-          "t": "Interroger l'état du batch chaque minute au lieu de chaque quart d'heure",
-          "ok": false,
-          "why": "On apprend plus vite que c'est en retard, sans rien accélérer."
-        },
-        {
-          "t": "Déposer un second batch identique à 2 h, par sécurité, et garder le premier fini",
-          "ok": false,
-          "why": "Le second a la même absence de garantie, et on paie deux fois une grande partie du travail."
-        },
-        {
-          "t": "Fixer une heure limite d'annulation, puis traiter le reste en direct avec un quota prévu",
+          "t": "Annuler le batch à 3 h, et traiter le reste en direct avec un quota prévu",
           "ok": true,
-          "why": "Le batch n'offre pas de délai garanti avant 24 heures. Un filet synchrone, dimensionné d'avance, couvre les nuits lentes."
+          "why": "Le batch ne garantit rien avant 24 heures. Un filet synchrone, dimensionné d'avance, couvre les nuits lentes."
+        },
+        {
+          "t": "Découper le dépôt en six batches de 10 000 avis, envoyés ensemble",
+          "ok": false,
+          "why": "Chaque batch garde la même fenêtre de 24 heures. Le découpage sert quand le volume dépasse la taille maximale."
+        },
+        {
+          "t": "Mettre les consignes en cache une heure, pour que chaque ligne aille plus vite",
+          "ok": false,
+          "why": "L'attente vient de la file du batch, pas de la lecture des consignes. Ce réglage réduit surtout la facture."
         }
       ],
       "takeaway": "Un batch qui finit vite d'habitude n'est pas un batch qui finit à l'heure. Prévois le filet."
@@ -162,32 +162,37 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un batch de 80 000 requêtes vient de se terminer. Tu écris le code qui range les résultats et prépare la reprise. Quelles règles appliques-tu ? Choisis trois réponses.",
+      "stem": "Un batch de 80 000 requêtes se termine : 78 900 lignes `succeeded`, 700 `expired` et 400 en `invalid_request_error`. Les réponses serviront à des contrôles pendant un an. Tu écris le code qui range les résultats et prépare la reprise. Quelles règles appliques-tu ? Choisis trois réponses.",
       "options": [
         {
-          "t": "Relier chaque ligne à sa requête par `custom_id`",
+          "t": "Relier chaque résultat à son dossier par son `custom_id`",
           "ok": true,
           "why": "L'ordre des résultats n'est pas garanti. Le rang associerait des réponses aux mauvais dossiers."
         },
         {
-          "t": "Lire `stop_reason` même quand le résultat est `succeeded`",
-          "ok": true,
-          "why": "Une réponse coupée ou un refus est compté comme réussi par le batch."
-        },
-        {
-          "t": "Redéposer seulement les lignes `expired` et les erreurs serveur",
-          "ok": true,
-          "why": "Elles n'ont pas été facturées et peuvent réussir telles quelles. Le reste est déjà acquis."
-        },
-        {
-          "t": "Redéposer telles quelles les lignes en `invalid_request_error`",
+          "t": "Relancer telles quelles les 400 lignes en erreur",
           "ok": false,
-          "why": "La même requête sera refusée pour la même raison. Il faut d'abord la corriger."
+          "why": "Une requête invalide sera refusée pour la même raison. On relance telles quelles les erreurs serveur."
         },
         {
-          "t": "Compter sur l'API pour conserver les résultats un an",
+          "t": "Lire `stop_reason` sur les 78 900 lignes réussies",
+          "ok": true,
+          "why": "Une réponse coupée ou un refus compte aussi comme `succeeded`."
+        },
+        {
+          "t": "Garder l'identifiant du batch, pour relire les résultats au besoin",
           "ok": false,
-          "why": "Ils sont téléchargeables 29 jours après la création du batch. On les copie dans son propre stockage."
+          "why": "Les résultats ne se téléchargent que pendant 29 jours, et les contrôles durent un an. On les copie chez soi."
+        },
+        {
+          "t": "Relancer telles quelles les 700 lignes expirées",
+          "ok": true,
+          "why": "Elles n'ont jamais été traitées ni facturées, et leur contenu n'est pas en cause."
+        },
+        {
+          "t": "Redéposer les 80 000 requêtes, et écraser les anciens résultats",
+          "ok": false,
+          "why": "On repaierait 78 900 lignes déjà acquises. Un nouveau dépôt complet se justifie si le prompt a changé."
         }
       ],
       "takeaway": "On reprend ligne par ligne, avec une clé stable et une lecture de `stop_reason`."
@@ -199,27 +204,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Dans une plateforme de 250 tenants, un seul lance des analyses massives et tous reçoivent des 429. La direction veut une solution qui empêche la récidive, y compris avec un futur tenant plus gros. Laquelle ?",
+      "stem": "Une plateforme d'analyse de contrats sert 250 tenants. Hier, l'un d'eux a lancé des analyses de 150 000 tokens chacune, et tous ont reçu des 429. Le trafic des autres est stable. Un tenant encore plus gros arrive le mois prochain. Quelle solution empêche la récidive ?",
       "options": [
         {
-          "t": "Un quota de tokens par tenant dans la gateway, avec une file équitable",
+          "t": "Le palier d'usage suivant, avec une marge de 50 % au-dessus de la pointe",
+          "ok": false,
+          "why": "Le prochain gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
+        },
+        {
+          "t": "Un quota de 60 requêtes par minute et par tenant, dans la gateway",
+          "ok": false,
+          "why": "Soixante analyses de 150 000 tokens font 9 millions de tokens par minute. Ce quota suffirait avec des requêtes de taille proche."
+        },
+        {
+          "t": "Un quota de tokens par minute et par tenant, dans la gateway",
           "ok": true,
-          "why": "Chaque tenant a sa part, et le plus gros attend son tour sans toucher les autres, quelle que soit sa taille."
+          "why": "Chaque tenant a sa part, quelle que soit la taille de ses requêtes. Une file équitable y ajoute le partage de la capacité libre."
         },
         {
-          "t": "Un palier d'usage supérieur, avec une marge de 50 % au-dessus de la pointe",
+          "t": "Un workspace par tenant, plafonné chacun à la moitié de la limite",
           "ok": false,
-          "why": "Le même tenant, ou un plus gros, remplira la nouvelle marge. Le défaut est l'absence d'isolation. Un palier plus haut répondrait à une croissance de tous les tenants."
-        },
-        {
-          "t": "Une limite de 60 requêtes par minute et par tenant dans la gateway",
-          "ok": false,
-          "why": "Soixante requêtes de 150 000 tokens suffisent à saturer. Le quota doit compter des tokens."
-        },
-        {
-          "t": "Des retries plus espacés, avec jitter, pour tous les tenants",
-          "ok": false,
-          "why": "Le quota reste plein du même trafic. On étale les erreurs, on ne protège personne. L'espacement aide contre une saturation brève, pas contre un import de plusieurs heures."
+          "why": "Deux gros tenants suffiraient encore à remplir la limite commune. Un workspace dédié convient à un contrat qui exige l'isolation."
         }
       ],
       "takeaway": "Contre un voisin bruyant, on isole. Ajouter de la capacité ne fait que reporter le problème."
@@ -231,27 +236,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant documentaire doit produire son premier token en moins de 2 secondes. Il en met 5. Il envoie 40 passages (30 000 tokens) choisis à chaque question, après 2 000 tokens de consignes déjà en cache. Une étude montre que 96 % des bonnes réponses s'appuient sur les 8 premiers passages après reranking. Quel changement vise la contrainte principale ?",
+      "stem": "Un assistant documentaire doit afficher son premier mot en moins de 2 secondes. Il en met 5, streaming activé. Chaque question envoie 2 000 tokens de consignes, lues depuis le cache, puis 40 passages choisis pour elle, soit 30 000 tokens. Les passages 9 à 40 ne servent que dans 4 % des bonnes réponses. Que changer d'abord ?",
       "options": [
         {
-          "t": "Placer un breakpoint de cache après les 40 passages pour ne plus les relire",
+          "t": "Mettre aussi les 40 passages en cache, avec un breakpoint après le dernier",
           "ok": false,
-          "why": "Les passages changent à chaque question. On paierait une écriture que personne ne relira."
+          "why": "Les passages changent à chaque question, donc personne ne relirait cette écriture. Ce serait le bon geste si le même document servait à toute la conversation."
         },
         {
-          "t": "Envoyer les 8 premiers passages après reranking, et mesurer la perte sur l'eval",
+          "t": "Raccourcir les réponses de 600 à 200 tokens, et suivre l'effet sur l'eval",
+          "ok": false,
+          "why": "La réponse finirait plus tôt, mais commencerait au même moment. Ce levier vise la durée totale."
+        },
+        {
+          "t": "Répartir les questions entre deux modèles, selon leur difficulté, avec un routeur",
+          "ok": false,
+          "why": "Le routeur ajoute une étape, et l'entrée à lire resterait la même. Il aide surtout à réduire le coût d'un trafic mélangé."
+        },
+        {
+          "t": "Envoyer les 8 premiers passages après reranking, et suivre l'effet sur l'eval",
           "ok": true,
-          "why": "La lecture de l'entrée retarde le premier token. On retire surtout du contenu inutile, avec une perte mesurable et faible."
-        },
-        {
-          "t": "Raccourcir les réponses de 600 à 200 tokens pour finir plus vite",
-          "ok": false,
-          "why": "Cela réduit la durée totale. Le premier token arrive toujours après la lecture des 30 000 tokens."
-        },
-        {
-          "t": "Passer les questions par Message Batches pour sortir des rate limits",
-          "ok": false,
-          "why": "Un batch ne promet aucun délai court. La contrainte est la latence interactive."
+          "why": "La lecture de 30 000 tokens non cachés retarde le premier mot. On en retire l'essentiel, avec une perte faible et mesurée."
         }
       ],
       "takeaway": "Si le premier token est lent et l'entrée variable, réduis ce que le modèle doit lire."
@@ -263,27 +268,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un service utilise 55 % de son ITPM à la pointe, avec 10 000 tokens d'entrée par requête, dont un system prompt de 9 000 lu depuis le cache. Un déploiement ajoute un identifiant de session au début du system prompt. Trafic et modèle sont inchangés. Que se passe-t-il à la pointe suivante ?",
+      "stem": "Un service utilise 55 % de son ITPM à la pointe. Chaque requête compte 10 000 tokens d'entrée, dont un system prompt de 9 000 lu depuis le cache. Un déploiement écrit un identifiant unique de requête sur la première ligne du system prompt. Le trafic et le modèle ne changent pas. Que se passe-t-il à la pointe suivante ?",
       "options": [
         {
-          "t": "L'ITPM monte à environ 60 %, à cause des quelques tokens ajoutés",
-          "ok": false,
-          "why": "L'identifiant est petit, mais il change le préfixe. Tout ce qui le suit cesse d'être relu depuis le cache."
-        },
-        {
-          "t": "Rien pour le débit, seulement une facture d'entrée plus élevée",
-          "ok": false,
-          "why": "Les écritures de cache et l'entrée non cachée comptent dans l'ITPM. Le débit est touché aussi."
-        },
-        {
-          "t": "L'OTPM sature, car le modèle doit régénérer le contenu perdu du cache",
-          "ok": false,
-          "why": "Le cache concerne la lecture du prompt. Il ne change pas le nombre de tokens générés."
-        },
-        {
-          "t": "Des 429 en masse, car l'entrée comptée est multipliée par dix",
+          "t": "L'ITPM déborde, car le system prompt compte à nouveau en entier",
           "ok": true,
-          "why": "Elle passe de 1 000 à 10 000 tokens par requête, donc de 55 % à 550 % de la limite."
+          "why": "Le préfixe change à chaque requête, donc rien n'est relu. L'entrée comptée passe de 1 000 à 10 000 tokens, soit environ 550 % de la limite."
+        },
+        {
+          "t": "L'ITPM monte à 60 % environ, car l'identifiant ajoute peu de tokens",
+          "ok": false,
+          "why": "L'identifiant est court, mais tout ce qui le suit cesse d'être relu. Ce serait vrai s'il était placé après le contenu caché."
+        },
+        {
+          "t": "L'ITPM reste à 55 %, et seule la facture d'entrée augmente",
+          "ok": false,
+          "why": "Les écritures de cache et l'entrée non cachée comptent dans l'ITPM. La facture et le débit bougent ensemble."
+        },
+        {
+          "t": "L'OTPM déborde, car le modèle régénère ce que le cache fournissait",
+          "ok": false,
+          "why": "Le cache évite de relire l'entrée. Il ne contient pas de réponses, donc la sortie ne change pas."
         }
       ],
       "takeaway": "Une régression de cache est une panne de capacité, pas seulement une hausse de facture."
@@ -295,27 +300,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Des utilisateurs attendent de plus en plus longtemps à la pointe. L'API ne renvoie aucun 429 ni 529, chaque appel dure 18 secondes comme d'habitude, et les en-têtes montrent 60 % de quota libre. Le service tourne avec 5 réplicas de 20 connexions et reçoit 8 requêtes par seconde. Où est le goulot ?",
+      "stem": "À la pointe, des utilisateurs attendent de plus en plus longtemps. L'API ne renvoie ni 429 ni 529, chaque appel dure 18 secondes comme d'habitude, et les en-têtes montrent 60 % de quota libre. Le service reçoit 8 requêtes par seconde, sur 5 réplicas de 20 connexions. Où est le goulot ?",
       "options": [
         {
-          "t": "Dans les appels simultanés : il en faudrait 144, le pool en permet 100",
+          "t": "Dans les requêtes par minute, qui montent à 480 avec les cinq réplicas",
+          "ok": false,
+          "why": "Il reste 60 % de quota, et une limite atteinte donnerait des 429. Ce serait la piste avec un compteur plein."
+        },
+        {
+          "t": "Dans les réponses de Claude, qui s'allongent quand la demande augmente",
+          "ok": false,
+          "why": "Chaque appel dure 18 secondes comme d'habitude. Il faudrait voir cette durée monter à la pointe."
+        },
+        {
+          "t": "Dans les appels simultanés, limités à 100 par les cinq réplicas",
           "ok": true,
-          "why": "Débit × durée = 8 × 18 = 144. Au-delà de 100, les requêtes attendent dans l'application, sans erreur de l'API."
+          "why": "Débit × durée : 8 × 18 = 144 appels en vol. Au-delà de 100, les requêtes attendent dans l'application, sans erreur de l'API."
         },
         {
-          "t": "Dans la limite de requêtes par minute, atteinte par les 5 réplicas réunis",
+          "t": "Dans les retries du SDK, qui cachent une surcharge du service",
           "ok": false,
-          "why": "480 requêtes par minute avec 60 % de quota libre : la limite n'est pas atteinte, et on verrait des 429."
-        },
-        {
-          "t": "Dans une surcharge du service Claude, masquée par les retries du SDK",
-          "ok": false,
-          "why": "La durée des appels est normale. Des retries l'allongeraient, et on verrait des 529 dans les traces."
-        },
-        {
-          "t": "Dans le token bucket, qui ralentit les réponses au lieu de les refuser",
-          "ok": false,
-          "why": "Le dépassement d'une limite produit un 429. L'API ne ralentit pas les réponses pour lisser."
+          "why": "L'API ne renvoie pas de 529, et des retries allongeraient les appels. Cette piste vaut quand les traces montrent des tentatives répétées."
         }
       ],
       "takeaway": "De l'attente sans 429 : cherche la limite dans ton propre pool avant d'accuser le quota."
@@ -327,7 +332,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une organisation dispose de 2 millions d'ITPM sur un modèle. Elle veut garantir au moins 1,4 million au workspace de production, quoi que fassent les équipes de recherche. Que configurer ?",
+      "stem": "Une organisation dispose de 2 millions d'ITPM sur un modèle, avec deux workspaces : production et recherche. La production doit toujours pouvoir utiliser au moins 1,4 million, quoi que fassent les équipes de recherche. Que configurer ?",
       "options": [
         {
           "t": "Une limite de 1,4 million sur le workspace de production",
@@ -335,19 +340,19 @@
           "why": "On plafonne la production sans rien lui réserver. La recherche peut toujours prendre les 2 millions."
         },
         {
-          "t": "Un second workspace de production pour doubler la capacité disponible",
+          "t": "Une limite de 1 million sur chacun des deux workspaces",
           "ok": false,
-          "why": "Les deux puisent dans la même limite d'organisation. Le quota ne se multiplie pas."
+          "why": "La production serait bloquée à 1 million, sous les 1,4 demandés. Ce partage convient à deux usages égaux."
         },
         {
-          "t": "Une limite de 600 000 sur l'ensemble du trafic de recherche",
+          "t": "Un second workspace de production, pour répartir ses appels",
+          "ok": false,
+          "why": "Les trois workspaces puiseraient dans la même limite d'organisation. Un workspace de plus ne crée pas de quota."
+        },
+        {
+          "t": "Une limite de 600 000 sur le workspace de recherche",
           "ok": true,
-          "why": "C'est le plafond des autres qui garantit le reste. La production garde 1,4 million, et davantage quand la recherche est calme."
-        },
-        {
-          "t": "Une priorité haute sur les clés d'API de production",
-          "ok": false,
-          "why": "Une clé d'API ne porte pas de priorité. L'ordre de passage se gère dans ta gateway."
+          "why": "C'est le plafond de l'un qui protège l'autre. La production garde 1,4 million, et davantage quand la recherche est calme."
         }
       ],
       "takeaway": "Une limite de workspace plafonne. Pour protéger un usage, limite les autres."
@@ -360,32 +365,32 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un service partage un même quota entre un chat interactif et 50 000 classifications quotidiennes, livrables le surlendemain. À midi, ITPM à 100 % et latence du chat instable. Les classifications partagent un long guide de 6 000 tokens, renvoyé sans cache. Quelles mesures soulagent la contrainte sans dégrader la qualité ? Choisis deux réponses.",
+      "stem": "Un même quota sert un chat et 50 000 classifications par jour, à livrer le surlendemain. À midi, l'ITPM est à 100 %, l'OTPM à 30 %, et le chat devient instable. Chaque classification renvoie un guide de 6 000 tokens, sans cache, dont toutes les règles servent. Quelles mesures libèrent le compteur plein ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Envoyer les classifications par Message Batches",
+          "t": "Demander des réponses plus courtes au chat, et vérifier la qualité sur l'eval",
+          "ok": false,
+          "why": "Ce levier libère l'OTPM, qui n'est qu'à 30 %. Il serait le premier si la sortie était pleine."
+        },
+        {
+          "t": "Envoyer les classifications par Message Batches, avec leurs identifiants",
           "ok": true,
-          "why": "Le délai de deux jours le permet. Le batch a ses propres limites et coûte moitié moins, donc le chat récupère son quota."
+          "why": "Le délai de deux jours le permet. Le batch a ses propres limites, donc le chat récupère son quota."
         },
         {
-          "t": "Mettre en cache le guide partagé, en tête du prompt",
+          "t": "Créer un workspace pour les classifications, avec ses propres clés d'API",
+          "ok": false,
+          "why": "Les deux workspaces partageraient la même limite d'organisation. Il aiderait à lire le coût, ou à poser un plafond."
+        },
+        {
+          "t": "Mettre le guide en cache, au début du prompt de chaque classification",
           "ok": true,
-          "why": "Un contenu long et identique se prête au cache. Les lectures ne comptent pas dans l'ITPM et coûtent moins."
+          "why": "Le guide est long et identique partout. Ses lectures depuis le cache ne comptent pas dans l'ITPM."
         },
         {
-          "t": "Tronquer le guide de 6 000 à 1 500 tokens",
+          "t": "Activer le streaming sur le chat, pour raccourcir l'attente à l'écran",
           "ok": false,
-          "why": "On soulage l'entrée au prix de règles manquantes, alors que deux leviers sans perte existent."
-        },
-        {
-          "t": "Activer le streaming sur les classifications",
-          "ok": false,
-          "why": "Le streaming change l'attente perçue. Il ne réduit aucun compteur."
-        },
-        {
-          "t": "Baisser l'effort du chat pour libérer des tokens d'entrée",
-          "ok": false,
-          "why": "L'effort agit sur la sortie et le raisonnement. L'entrée resterait saturée."
+          "why": "L'attente paraît plus courte, mais aucun compteur ne baisse et les 429 restent."
         }
       ],
       "takeaway": "Épuise d'abord les leviers qui ne coûtent rien en qualité : déplacer le différable, cacher le stable."
@@ -397,27 +402,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À la pointe, un assistant reçoit deux fois plus de demandes qu'il ne peut en envoyer à l'API. Il les empile dans une file sans limite. Il n'y a plus aucun 429, mais au bout de vingt minutes les réponses arrivent avec huit minutes de retard, à des utilisateurs déjà partis. Aucune hausse de quota n'est possible avant un mois. Que changer en premier ?",
+      "stem": "À la pointe, un chat reçoit deux fois plus de demandes que son quota ne le permet, et aucune hausse n'est possible avant un mois. Il les empile dans une file sans limite. Les 429 ont disparu, mais au bout de vingt minutes, les réponses arrivent avec huit minutes de retard, à des clients déjà partis. Que changer en premier ?",
       "options": [
         {
-          "t": "Ajouter des workers qui vident la file plus vite, jusqu'à résorber le retard",
+          "t": "Ajouter des workers, pour vider la file deux fois plus vite",
           "ok": false,
-          "why": "Le goulot est le quota de l'API. Plus de workers le rempliraient plus tôt et ramèneraient les 429. C'est le bon geste quand le quota est libre et le pool trop petit."
+          "why": "Le goulot est le quota : plus de workers ramèneraient les 429. C'est le bon geste quand le quota est libre et le pool trop petit."
         },
         {
-          "t": "Rendre la file persistante, pour ne perdre aucune demande si un réplica tombe",
-          "ok": false,
-          "why": "La durabilité protège d'une panne, pas d'un excès de demande. On garderait avec soin des requêtes que plus personne n'attend."
-        },
-        {
-          "t": "Borner la file, dater chaque demande et refuser tôt avec un délai d'attente",
+          "t": "Limiter la taille de la file, et refuser l'excédent dès l'arrivée",
           "ok": true,
-          "why": "La saturation devient visible à l'entrée et le quota sert des utilisateurs encore présents. C'est le backpressure : mieux vaut un refus immédiat qu'une réponse périmée."
+          "why": "La saturation devient visible à l'entrée. Le client sait tout de suite qu'il doit réessayer, et le quota sert des personnes encore présentes."
         },
         {
-          "t": "Traiter les demandes les plus récentes d'abord, sans changer la taille de la file",
+          "t": "Rendre la file persistante, pour ne perdre aucune demande",
           "ok": false,
-          "why": "Les derniers arrivés sont servis vite, mais les autres attendent sans fin et sans être prévenus. La file continue de grandir."
+          "why": "On garderait avec soin des demandes que plus personne n'attend. La persistance protège d'une panne, pour un travail qui doit être fait."
+        },
+        {
+          "t": "Envoyer la file à Message Batches, qui a ses propres limites",
+          "ok": false,
+          "why": "Un batch peut prendre 24 heures, et le client attend devant son écran. Ce serait le bon choix pour un travail de fond."
         }
       ],
       "takeaway": "Une file sans limite transforme une saturation en retard. Borne-la et refuse tôt."
@@ -429,27 +434,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un service de modération saturait ses requêtes par minute. Il envoie maintenant 25 commentaires par requête et rend toujours son verdict en moins d'une minute. La limite est respectée, mais certains commentaires reçoivent le verdict d'un autre. Que corriger ?",
+      "stem": "Un service de modération recevait trois fois plus de commentaires que sa limite de requêtes par minute. Il en envoie maintenant 25 par requête, et rend son verdict en moins d'une minute, comme promis. La limite est respectée, mais certains commentaires reçoivent le verdict d'un autre. Que corriger ?",
       "options": [
         {
-          "t": "Revenir à un commentaire par requête, car un regroupement mélange toujours les réponses",
+          "t": "Envoyer un commentaire par requête, en lissant les envois sur la minute",
           "ok": false,
-          "why": "La saturation reviendrait. Le mélange vient de l'absence de repère, pas du regroupement."
+          "why": "Le trafic vaut trois fois la limite, donc le lissage ne suffirait pas. Il convient quand seule la rafale dépasse, pas la moyenne."
         },
         {
-          "t": "Monter l'effort, pour que Claude suive mieux l'ordre des commentaires dans la liste",
+          "t": "Passer à Message Batches, qui relie chaque résultat à un `custom_id`",
           "ok": false,
-          "why": "Les erreurs deviendraient plus rares, sans que ton code puisse en détecter une seule."
+          "why": "Un batch peut prendre jusqu'à 24 heures, et le service promet une minute. Il conviendrait à une modération faite le lendemain."
         },
         {
-          "t": "Donner un identifiant à chaque commentaire, l'exiger dans la sortie et vérifier le compte",
+          "t": "Donner un identifiant à chaque commentaire, et compter les verdicts rendus",
           "ok": true,
-          "why": "Le code associe chaque verdict par identifiant et relance seulement ce qui manque."
+          "why": "Le code associe chaque verdict par identifiant, et relance ce qui manque. Le regroupement reste possible."
         },
         {
-          "t": "Passer à l'API Message Batches, qui associe chaque réponse à sa requête d'origine",
+          "t": "Réduire les groupes à 10 commentaires, et monter l'effort du modèle",
           "ok": false,
-          "why": "Un lot peut prendre jusqu'à 24 heures. Le service promet moins d'une minute."
+          "why": "Les erreurs deviendraient plus rares, mais le code n'en verrait toujours aucune. Des groupes plus petits aident si la qualité du verdict baisse."
         }
       ],
       "takeaway": "Regrouper soulage le RPM. Un identifiant par élément et un compte vérifié gardent le résultat juste."

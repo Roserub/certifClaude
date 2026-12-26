@@ -34,7 +34,7 @@ Rien n'était cassé dans la surveillance : elle mesurait la **livraison** d'une
 
 | Panne | Ce que montrait le tableau de bord | Le signal qui l'aurait vue |
 |---|---|---|
-| Réponses coupées par `max_tokens` | 200, latence plutôt basse | Répartition des `stop_reason` |
+| Réponses coupées par `max_tokens` | 200, latence normale | Répartition des `stop_reason` |
 | Refus après un changement de modèle | 200, coût en baisse | Taux de refus, compté à part des erreurs |
 | Index documentaire périmé | 200, groundedness excellente | Âge du document le plus récent, sondes à réponse connue |
 | Outil qui renvoie une liste vide | 200, appel d'outil réussi | Taux de résultats vides par outil |
@@ -321,13 +321,13 @@ Un problème bien quantifié s'écrit en une phrase : « 15 % des dossiers scann
 
 **Ce qu'on élimine.** Le mélange de trafic est stable, segment par segment. Le juge et sa rubric n'ont pas changé. Cinq conversations choisies parce qu'elles étaient mauvaises ne mesurent rien.
 
-**Ce qu'on constate.** La répartition des `stop_reason` montre que `max_tokens` est passé de 0,3 % à 6 % des réponses. Par cohorte, le lift atteint 9 sur les demandes avec pièces jointes et effort élevé, et reste sous 1 partout ailleurs. La baisse de coût venait en partie de là : des réponses coupées, donc plus courtes.
+**Ce qu'on constate.** La répartition des `stop_reason` montre que `max_tokens` est passé de 0,3 % à 6 % des réponses. Par cohorte, le lift atteint 9 sur les demandes avec pièces jointes et effort élevé, et reste sous 1 partout ailleurs. La baisse de coût ne vient pas de là : une réponse coupée se paie jusqu'au plafond. Le nouveau modèle est simplement moins cher au token.
 
 **Décision.** Relever `max_tokens` sur cette route, puisque le nouveau modèle y consacre plus de tokens de thinking. Traiter `max_tokens` comme un échec dans le SLI de réponse exploitable. Ajouter une sonde avec pièce jointe et une alerte sur la répartition des `stop_reason` après tout déploiement.
 
 **Ce qu'on n'a pas fait.** Un rollback complet aurait masqué la cause et perdu les gains sur les autres cohortes. Une consigne d'empathie dans le prompt aurait traité une impression.
 
-**Pourquoi c'était passé inaperçu.** Aucun signal ne séparait « réponse livrée » de « réponse complète ». Et la baisse de coût, lue comme une bonne nouvelle, était un symptôme.
+**Pourquoi c'était passé inaperçu.** Aucun signal ne séparait « réponse livrée » de « réponse complète ». Et la baisse de coût, lue comme une bonne nouvelle, a détourné l'attention.
 :::
 
 ## Pièges d'examen

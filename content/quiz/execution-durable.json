@@ -26,7 +26,7 @@
     },
     {
       "q": "Que restaure `rewindFiles()` dans l'Agent SDK ?",
-      "a": "Les fichiers édités par `Write` et `Edit`, à un point antérieur. Ni les écritures d'une commande Bash, ni les effets externes comme une PR ou un e-mail."
+      "a": "Les fichiers édités par `Write`, `Edit` et `NotebookEdit`, à un point antérieur. Ni les écritures d'une commande Bash, ni les effets externes comme une PR ou un e-mail."
     },
     {
       "q": "Que devient le thinking si l'on change de modèle en gardant l'historique intact ?",
@@ -57,27 +57,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent rembourse des clients. Le pod est tué juste après l'appel au service de paiement, avant l'écriture du résultat. À la reprise, le client est remboursé deux fois. Quelle correction traite la cause ?",
+      "stem": "Un agent rembourse des clients. Il note chaque demande dans un journal externe, appelle le service de paiement, puis note le résultat. Un pod est tué pour dépassement de mémoire juste après l'appel. À la reprise, l'agent relit la demande, rappelle le service, et le client est remboursé deux fois. Quelle correction traite la cause ?",
       "options": [
         {
-          "t": "Sauvegarder la conversation deux fois plus souvent, à chaque message",
+          "t": "Envoyer au service une clé UUID, créée à chaque tentative d'appel",
           "ok": false,
-          "why": "La fenêtre entre l'effet et l'écriture rétrécit, mais elle existe toujours."
+          "why": "La seconde tentative porterait une autre clé, donc le service paierait encore. Un UUID convient s'il est créé une fois et rangé avec la demande."
         },
         {
-          "t": "Ajouter au prompt de vérifier l'historique avant chaque remboursement",
+          "t": "Noter la réponse du modèle avant d'exécuter l'outil, et pas après",
           "ok": false,
-          "why": "L'historique ne contient justement pas ce remboursement. Et une consigne ne garantit rien."
+          "why": "L'agent le fait déjà : la demande était dans le journal. Ce serait la bonne correction si la reprise rappelait le modèle."
         },
         {
-          "t": "Envoyer une clé d'idempotence dérivée de la demande de remboursement",
+          "t": "Envoyer au service une clé déduite du numéro de remboursement",
           "ok": true,
-          "why": "La seconde tentative porte la même clé. Le service renvoie le premier résultat au lieu de payer encore."
+          "why": "Les deux tentatives portent la même clé. Le service renvoie le premier résultat au lieu de payer encore."
         },
         {
-          "t": "Allonger `terminationGracePeriodSeconds` pour laisser finir l'appel",
+          "t": "Allonger `terminationGracePeriodSeconds` au-delà de l'appel le plus long",
           "ok": false,
-          "why": "Cela aide pour un arrêt annoncé. Un OOM ou une panne de nœud ne prévient pas."
+          "why": "Un dépassement de mémoire tue sans préavis. Ce délai aide lors d'un arrêt annoncé, comme le drainage d'un nœud."
         }
       ],
       "takeaway": "La persistance sauve la conversation. Seule l'idempotence protège l'effet."
@@ -89,27 +89,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une équipe déploie un nouveau system prompt. Les conversations en cours, reprises depuis la base avec la configuration du jour, renvoient une erreur 400 : les blocs de thinking appartiennent à un autre préfixe. Les nouvelles conversations fonctionnent. Que faire ?",
+      "stem": "Une équipe déploie un system prompt au ton plus chaleureux, sans changer de modèle. Les conversations en cours, qui durent quatre jours, sont reprises avec ce nouveau prompt et renvoient une erreur 400 : les blocs de thinking viennent d'un autre préfixe. L'équipe tient à ce que Claude garde le raisonnement déjà fait. Que faire ?",
       "options": [
         {
-          "t": "Renvoyer à ces conversations le `system` et les `tools` de leur début",
+          "t": "Activer `prefix_mismatch_behavior: \"drop_block\"` sur les conversations en cours",
+          "ok": false,
+          "why": "Les requêtes passeraient, mais l'API écarterait les blocs, donc le raisonnement. Cette option convient quand on accepte cette perte."
+        },
+        {
+          "t": "Résumer chaque conversation en cours, et en ouvrir une nouvelle avec le résumé",
+          "ok": false,
+          "why": "Un résumé perd du détail et tout le thinking. Cette bascule se justifie quand la nouvelle version est urgente, pas pour un ton."
+        },
+        {
+          "t": "Reprendre les conversations en cours sur une version plus ancienne du modèle",
+          "ok": false,
+          "why": "Le modèle n'a pas changé, c'est le préfixe qui diffère. La requête échouerait encore."
+        },
+        {
+          "t": "Reprendre les conversations en cours avec le `system` et les `tools` de leur début",
           "ok": true,
-          "why": "Les blocs sont liés au préfixe qui les a produits. L'ancien préfixe les rend valides, et la nouvelle version sert les nouvelles conversations."
-        },
-        {
-          "t": "Ajouter des retries avec backoff exponentiel sur les erreurs 400",
-          "ok": false,
-          "why": "La même requête échouera toujours de la même façon. Un 400 signale une requête à corriger."
-        },
-        {
-          "t": "Réduire l'effort pour que le modèle produise moins de thinking",
-          "ok": false,
-          "why": "Les blocs déjà présents dans l'historique restent invalides, quel que soit l'effort du prochain tour."
-        },
-        {
-          "t": "Vider le prompt cache des anciennes conversations avant de reprendre",
-          "ok": false,
-          "why": "Le cache n'intervient pas dans cette vérification. Elle porte sur le contenu envoyé."
+          "why": "Le préfixe d'origine rend les blocs valides, donc le raisonnement reste. Le nouveau prompt sert les nouvelles conversations."
         }
       ],
       "takeaway": "Une conversation garde le préfixe avec lequel elle a commencé."
@@ -121,27 +121,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Pendant une panne, un agent bascule en cours de tâche vers un autre modèle, avec l'historique intact. Les requêtes réussissent, mais l'agent revient sur des choix qu'il avait écartés. Quelle explication est la plus probable ?",
+      "stem": "Pendant une panne, un agent bascule en pleine tâche d'un modèle à un autre, dans la même organisation. Le service renvoie l'historique, le `system` et les `tools` à l'identique. Les requêtes réussissent, mais l'agent revient sur des pistes qu'il avait écartées. Quelle cause est la plus probable ?",
       "options": [
         {
-          "t": "Le cache de l'ancien modèle a servi des réponses périmées au nouveau",
+          "t": "Une compaction a résumé l'historique, et les pistes écartées ont disparu",
           "ok": false,
-          "why": "Le prompt caching ne stocke pas de réponses, et un cache n'est pas partagé entre modèles."
+          "why": "L'historique est renvoyé à l'identique. Une compaction serait suspecte dans une longue session tenue par le SDK."
         },
         {
-          "t": "Le nouveau modèle a une fenêtre plus petite, donc l'API a coupé le début",
-          "ok": false,
-          "why": "L'API ne tronque pas l'historique sans le dire. Un dépassement se signale."
-        },
-        {
-          "t": "Les blocs de thinking ont été rejetés avec une erreur, masquée par le client",
-          "ok": false,
-          "why": "Un changement de modèle ne fait pas échouer la requête. Le symptôme décrit d'ailleurs des succès."
-        },
-        {
-          "t": "Les blocs de thinking illisibles pour ce modèle ont été écartés en silence",
+          "t": "Les blocs de thinking sont illisibles pour ce modèle, et l'API les a écartés",
           "ok": true,
-          "why": "Le raisonnement passé disparaît sans erreur. Des décisions notées en clair dans l'historique ou un fichier auraient survécu."
+          "why": "Le raisonnement passé disparaît sans erreur quand le nouveau modèle ne sait pas le lire. Des décisions écrites en clair auraient survécu."
+        },
+        {
+          "t": "Les blocs de thinking sont liés au compte, et l'API les a écartés",
+          "ok": false,
+          "why": "La bascule reste dans la même organisation. Ce lien jouerait en passant à un autre compte ou à un autre cloud."
+        },
+        {
+          "t": "Le préfixe ne correspond plus aux blocs de thinking, et l'API les a écartés",
+          "ok": false,
+          "why": "Le `system`, les `tools` et les messages sont identiques. Ce serait la piste après un changement de prompt, le plus souvent avec une erreur 400."
         }
       ],
       "takeaway": "Changer de modèle peut coûter le raisonnement passé. Écris les décisions importantes en clair."
@@ -153,27 +153,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent bâti sur l'Agent SDK tourne dans un pod sans volume. Après la perte d'un nœud, sa session est introuvable. L'équipe copie alors les transcriptions vers une base externe. La reprise marche, mais l'agent cite des fichiers absents. Que manque-t-il ?",
+      "stem": "Un agent bâti sur l'Agent SDK modifie un dépôt dans un pod sans volume. L'équipe a branché un `sessionStore` vers une base externe. Après la perte d'un nœud, la reprise retrouve toute la conversation, mais l'agent cite des fichiers qui n'existent plus. Que faut-il ajouter ?",
       "options": [
         {
-          "t": "`forkSession`, pour repartir d'une copie propre de la conversation",
+          "t": "Une table d'avancement, écrite par le code des outils à chaque étape",
           "ok": false,
-          "why": "On obtiendrait une seconde conversation qui cite les mêmes fichiers absents."
+          "why": "L'agent saurait quelles étapes sont faites, mais les fichiers manqueraient toujours. Cette table sert à ne pas refaire une étape."
         },
         {
-          "t": "La persistance du répertoire de travail, par un volume ou une branche Git",
+          "t": "Le checkpoint de fichiers du SDK, avec un appel à `rewindFiles()` au réveil",
+          "ok": false,
+          "why": "Il annule des éditions sur le disque local, qui a disparu avec le nœud. En plus, il ne se combine pas avec `sessionStore`."
+        },
+        {
+          "t": "Une alerte sur `mirror_error`, qui signale les copies de session perdues",
+          "ok": false,
+          "why": "La conversation est revenue entière, donc la copie a marché. Cette alerte est utile quand il manque des messages à la reprise."
+        },
+        {
+          "t": "Une branche Git, où l'agent pousse son travail à intervalles réguliers",
           "ok": true,
-          "why": "La session contient la conversation, pas les fichiers. Les deux doivent survivre ensemble."
-        },
-        {
-          "t": "`continue: true`, qui recharge aussi l'état du dossier",
-          "ok": false,
-          "why": "Cette option choisit la session la plus récente du dossier. Elle ne restaure aucun fichier."
-        },
-        {
-          "t": "Une limite `maxTurns` plus haute, pour laisser l'agent recréer les fichiers perdus",
-          "ok": false,
-          "why": "L'agent refait du travail au hasard, sans savoir ce qui manque. La cause reste."
+          "why": "La session contient la conversation, pas les fichiers. Une branche poussée, ou un volume persistant, les fait survivre aussi."
         }
       ],
       "takeaway": "Restaurer une session, c'est restaurer la conversation **et** l'espace de travail."
@@ -185,27 +185,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une équipe place son agent dans un moteur de workflow durable. Elle appelle Claude directement dans le code du workflow. Après un redémarrage, le workflow prend une autre branche et échoue. Quelle est la correction ?",
+      "stem": "Une équipe place son agent dans un moteur de workflow durable. Le code du workflow appelle Claude, lit sa réponse et choisit la branche suivante. Un nœud redémarre, sans nouveau déploiement. Le moteur rejoue le code, qui prend une autre branche et échoue. Quelle est la correction ?",
       "options": [
         {
-          "t": "Fixer la température à zéro pour rendre l'appel déterministe",
+          "t": "Épingler la version du modèle et du prompt dans l'état du workflow",
           "ok": false,
-          "why": "Une température basse ne garantit pas une sortie identique. Et certains modèles récents n'acceptent plus ce réglage."
+          "why": "Rien n'a été déployé entre les deux exécutions. Même à version fixe, le modèle peut répondre autrement. L'épinglage protège lors d'un déploiement."
         },
         {
-          "t": "Augmenter le nombre de tentatives du workflow après un redémarrage",
-          "ok": false,
-          "why": "Chaque tentative rejoue le même code avec une réponse différente. Le désaccord revient."
-        },
-        {
-          "t": "Placer l'appel à Claude dans une activité, dont le résultat est enregistré",
+          "t": "Placer l'appel à Claude dans une activité du workflow",
           "ok": true,
-          "why": "Au rejeu, le moteur relit le résultat enregistré. Le code du workflow redevient déterministe."
+          "why": "Le moteur enregistre le résultat d'une activité et le relit au rejeu. Le code du workflow redevient déterministe."
         },
         {
-          "t": "Activer le prompt caching, afin que l'appel rejoué renvoie la même réponse que la première fois",
+          "t": "Ajouter une clé d'idempotence stable à l'appel à Claude",
           "ok": false,
-          "why": "Le cache réutilise le calcul du préfixe. La génération, elle, est refaite."
+          "why": "Cette clé évite de produire deux fois un effet externe, comme un paiement. Ici, le problème est une réponse qui change au rejeu."
+        },
+        {
+          "t": "Garder la transcription de l'agent sur un volume persistant",
+          "ok": false,
+          "why": "Le code rejoué ne lit pas cette transcription : il rappelle Claude. Un volume convient à une session de l'Agent SDK, sans moteur."
         }
       ],
       "takeaway": "Dans un moteur durable, tout ce qui n'est pas déterministe va dans une activité."
@@ -217,27 +217,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent attend une approbation humaine avant une opération sensible. Le délai moyen est de deux jours. Aujourd'hui, le pod reste actif et la demande se perd à chaque mise à jour du cluster. Quelle conception convient ?",
+      "stem": "Un agent de trésorerie propose des virements en devises, dont le montant n'est connu qu'en fin d'analyse. Une directrice les approuve, en deux jours en moyenne, pendant que le taux de change bouge. Aujourd'hui, le pod reste actif, et chaque mise à jour du cluster perd la demande. Quelle conception convient ?",
       "options": [
         {
-          "t": "Enregistrer la demande, arrêter le processus, puis reprendre à la réponse et revérifier les faits",
+          "t": "Enregistrer la demande, arrêter le processus, puis l'exécuter telle quelle après accord",
+          "ok": false,
+          "why": "La demande survit, mais le taux a pu changer en deux jours. Cela suffit quand rien ne bouge pendant l'attente."
+        },
+        {
+          "t": "Garder le pod actif, avec un PodDisruptionBudget et une sauvegarde chaque heure",
+          "ok": false,
+          "why": "Il limite les évictions volontaires, mais une panne de nœud perd encore la demande. Il convient à une tâche courte qu'on ne veut pas couper."
+        },
+        {
+          "t": "Enregistrer la demande, arrêter le processus, puis revérifier le taux après accord",
           "ok": true,
-          "why": "Rien ne dépend plus d'un processus vivant. La vérification protège contre un contexte qui a changé en deux jours."
+          "why": "Rien ne dépend plus d'un processus vivant. La vérification protège d'un contexte qui a changé depuis la demande."
         },
         {
-          "t": "Protéger le pod par un PodDisruptionBudget pendant toute l'attente de la réponse",
+          "t": "Demander l'accord avant de lancer l'analyse, puis exécuter le virement sans attendre",
           "ok": false,
-          "why": "Il limite les évictions volontaires. Une panne de nœud ou un OOM perd toujours la demande."
-        },
-        {
-          "t": "Approuver d'office après une heure, puis notifier la personne responsable",
-          "ok": false,
-          "why": "On supprime le contrôle au lieu de le rendre durable, sur une opération qualifiée de sensible."
-        },
-        {
-          "t": "Demander à l'agent de relancer la personne toutes les dix minutes dans la même session",
-          "ok": false,
-          "why": "La session consomme des tokens pour attendre, et le pod reste le point de défaillance."
+          "why": "Le montant n'est connu qu'en fin d'analyse, donc la directrice approuverait à l'aveugle. C'est une bonne idée quand l'opération est connue d'avance."
         }
       ],
       "takeaway": "Une attente longue se stocke, elle ne se tient pas en mémoire. À la reprise, revérifie."
@@ -249,27 +249,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent traite 300 tickets dans une seule longue session. Après une compaction, il traite à nouveau des tickets déjà fermés. Quelle modification règle le problème durablement ?",
+      "stem": "Un agent traite 300 tickets dans une seule longue session, car il compare les tickets entre eux. Après une compaction, il traite à nouveau des tickets déjà fermés, et des clients reçoivent deux réponses. Quelle modification garantit qu'un ticket fermé le reste aux yeux de l'agent ?",
       "options": [
         {
-          "t": "Désactiver la compaction et choisir la plus grande fenêtre de contexte disponible",
-          "ok": false,
-          "why": "On repousse la limite, le coût grimpe, et un crash effacerait toujours l'avancement."
-        },
-        {
-          "t": "Écrire l'avancement dans une table, par le code de l'outil",
+          "t": "L'outil de fermeture inscrit chaque ticket dans une table, relue avant d'agir",
           "ok": true,
-          "why": "Le fait « ticket fermé » vit hors de la conversation. Ni la compaction ni un crash ne l'effacent."
+          "why": "Le fait « ticket fermé » vit hors de la conversation, écrit par du code. Ni la compaction ni un crash ne l'effacent."
         },
         {
-          "t": "Demander dans le prompt de compaction de ne rien oublier d'important",
+          "t": "L'agent inscrit chaque ticket fermé dans sa mémoire, relue après une compaction",
           "ok": false,
-          "why": "Un résumé reste une perte choisie par le modèle. Il peut omettre des identifiants."
+          "why": "Le modèle peut oublier une ligne, et un seul oubli suffit pour écrire deux fois à un client. La mémoire convient aux conventions et aux leçons."
         },
         {
-          "t": "Stocker chaque ticket fermé dans la mémoire à long terme de l'agent",
+          "t": "La compaction reçoit une consigne : garder la liste des tickets déjà fermés",
           "ok": false,
-          "why": "La mémoire dépend de ce que le modèle pense à écrire. Elle sert aux conventions et aux leçons, pas à un registre exact."
+          "why": "Le résumé reste rédigé par le modèle, donc un numéro peut y manquer. Une telle consigne aide à garder le fil d'une analyse."
+        },
+        {
+          "t": "La transcription complète est copiée vers une base externe avec `sessionStore`",
+          "ok": false,
+          "why": "La copie protège de la perte du pod. L'agent, lui, continue de travailler avec le résumé."
         }
       ],
       "takeaway": "La conversation est compressible. L'avancement ne l'est pas : tiens-le dehors, par du code."
@@ -281,25 +281,25 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un superviseur relance toute session silencieuse depuis cinq minutes. Un pod seulement ralenti continue pourtant à travailler. Deux pods écrivent dans la même session et le journal devient incohérent. Que mettre en place ?",
+      "stem": "Un superviseur relance toute session silencieuse depuis cinq minutes. Hier, un nœud surchargé a figé un pod pendant six minutes, puis le pod a continué son travail. Deux pods ont écrit dans la même session, et le journal mêle deux suites de décisions. Que mettre en place ?",
       "options": [
         {
-          "t": "Porter le délai de silence à trente minutes avant toute relance",
+          "t": "Une clé d'idempotence par action, déduite de la session et de l'étape",
           "ok": false,
-          "why": "Les vrais crashs seront repris plus tard, et un pod très lent posera le même problème."
+          "why": "Elle évite un effet en double sur un service externe. Deux pods continueraient d'écrire deux suites de décisions."
         },
         {
-          "t": "Fusionner les deux journaux par horodatage au prochain redémarrage de la session",
+          "t": "Un signal de vie toutes les trente secondes, lu par le superviseur",
           "ok": false,
-          "why": "Les deux suites de décisions sont contradictoires. Un tri par date ne donne pas une conversation valide."
+          "why": "Un pod figé n'envoie plus rien, donc il aurait été relancé aussi. Ce signal aide à reconnaître un pod qui travaille en silence."
         },
         {
-          "t": "Donner à chaque pod sa propre copie de la session, puis garder la plus longue",
+          "t": "Un journal en ajout seul, qui permet de recalculer l'état à tout moment",
           "ok": false,
-          "why": "Les effets externes des deux pods auront tous eu lieu. Choisir une copie ne les annule pas."
+          "why": "Il conserverait fidèlement deux suites contradictoires. Il sert à l'audit et au retour à un point donné."
         },
         {
-          "t": "Un bail par session, avec un numéro de version vérifié à chaque écriture",
+          "t": "Un bail par session, avec un numéro de version contrôlé à l'écriture",
           "ok": true,
           "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, devenue périmée, est refusée."
         }
@@ -313,32 +313,32 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Tu dois changer le modèle d'un agent alors que des conversations longues sont en cours. Quelles pratiques limitent les dégâts ? Choisis deux réponses.",
+      "stem": "Une équipe passe à un nouveau modèle. Des conversations d'une semaine sont en cours, et l'ancien modèle reste servi six mois. L'équipe craint aussi qu'une panne la force un jour à basculer en pleine conversation. Quelles pratiques perdent le moins de contexte ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Laisser finir les sessions en cours sur la version de modèle qu'elles ont enregistrée",
+          "t": "Résumer chaque conversation en cours, puis la rouvrir sur le nouveau modèle",
+          "ok": false,
+          "why": "Rien ne presse : l'ancien modèle est servi six mois. Un résumé perd du détail, ce qui se justifie avant un retrait imminent."
+        },
+        {
+          "t": "Laisser les conversations en cours sur le modèle enregistré à leur début",
           "ok": true,
-          "why": "Tant que l'ancien modèle est servi, c'est le chemin sans perte. Les nouvelles sessions prennent le nouveau."
+          "why": "Elles finissent en une semaine, bien avant le retrait. C'est le chemin sans perte."
         },
         {
-          "t": "Retirer tous les blocs de thinking de l'historique avant le premier appel au nouveau modèle",
+          "t": "Retirer les blocs de thinking de l'historique au moment d'une bascule",
           "ok": false,
-          "why": "On perd ce que le nouveau modèle aurait pu lire. L'API écarte seule les blocs illisibles."
+          "why": "L'API écarte seule ce qu'elle ne peut pas lire. Les retirer toi-même perd aussi les blocs que l'autre modèle aurait lus."
         },
         {
-          "t": "Noter les décisions et l'avancement en clair, hors du thinking",
+          "t": "Faire inscrire les décisions prises dans un fichier d'avancement lisible",
           "ok": true,
-          "why": "Du texte ou un fichier se lit avec n'importe quel modèle. Le raisonnement signé, pas toujours."
+          "why": "N'importe quel modèle lit du texte. Si une panne force la bascule, les décisions survivent à la perte du thinking."
         },
         {
-          "t": "Réécrire les anciens messages dans le style attendu par le nouveau modèle",
+          "t": "Adapter au nouveau modèle le system prompt des conversations en cours",
           "ok": false,
-          "why": "Modifier l'historique invalide les blocs qui suivent et vide le cache."
-        },
-        {
-          "t": "Utiliser un alias de modèle mobile, pour que toutes les sessions suivent la mise à jour",
-          "ok": false,
-          "why": "Les sessions en cours changeraient de comportement sans décision ni trace."
+          "why": "Modifier le préfixe invalide les blocs de thinking et vide le cache. Un prompt adapté sert aux nouvelles conversations."
         }
       ],
       "takeaway": "Épingler, drainer, écrire en clair. Et ne jamais réécrire l'historique."
@@ -350,32 +350,32 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un client Managed Agents exécute des outils custom dans ton cluster. Le pod client redémarre pendant un appel d'outil. Quelles mesures rendent la reprise correcte ? Choisis deux réponses.",
+      "stem": "Un client Managed Agents exécute des outils custom dans ton cluster. Son pod redémarre pendant un appel qui crée une facture. La session continue côté serveur. Quelles mesures rendent la reprise correcte ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Rouvrir le flux, puis relire la liste des événements en dédoublonnant par identifiant",
+          "t": "Recharger la conversation depuis un `sessionStore`, puis ouvrir une session",
+          "ok": false,
+          "why": "La conversation est conservée côté serveur, et une nouvelle session doublerait le travail. C'est la démarche avec l'Agent SDK."
+        },
+        {
+          "t": "Rouvrir le flux, puis relire `events.list()` en écartant les doublons",
           "ok": true,
           "why": "Le flux ne rejoue rien. La liste donne ce qui s'est passé pendant l'absence du client."
         },
         {
-          "t": "Créer une nouvelle session et lui renvoyer le message de départ",
+          "t": "Rouvrir le flux à partir de l'identifiant du dernier événement reçu",
           "ok": false,
-          "why": "La session d'origine existe toujours et attend. On doublerait le travail et ses effets."
+          "why": "Le flux SSE d'une session ne rejoue pas les événements manqués. Il faut relire la liste."
         },
         {
-          "t": "Attendre que la session réexécute elle-même l'outil dans son conteneur",
+          "t": "Monter un volume persistant dans le conteneur où tourne la session",
           "ok": false,
-          "why": "Un outil custom s'exécute dans ton application. La session attend ton résultat."
+          "why": "Les fichiers de la session n'ont pas été touchés : c'est ton client qui est tombé. Un volume sert quand l'agent tourne dans ton pod."
         },
         {
-          "t": "Enregistrer l'identifiant de l'appel avant de l'exécuter, et le résultat avant de l'envoyer",
+          "t": "Noter l'identifiant de l'appel avant de l'exécuter, et le résultat avant l'envoi",
           "ok": true,
-          "why": "Au redémarrage, le client sait quels appels ont commencé et lesquels ont déjà un résultat à renvoyer."
-        },
-        {
-          "t": "Augmenter le budget de la session pour couvrir les appels répétés",
-          "ok": false,
-          "why": "Le budget borne la dépense. Il ne dit rien des effets exécutés deux fois."
+          "why": "Au redémarrage, le client sait si la facture était en cours, et s'il a déjà un résultat à renvoyer."
         }
       ],
       "takeaway": "La boucle survit chez Anthropic, l'outil custom reste sous ta responsabilité."
@@ -387,27 +387,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de migration est plafonné à 5 $ par appel au SDK. Il tourne sur des nœuds préemptibles et un superviseur le relance après chaque arrêt, en reprenant la même session. Une tâche estimée à 4 $ en a coûté 38. Les journaux montrent neuf reprises. Quelle correction traite la cause ?",
+      "stem": "Un agent de migration reçoit `maxBudgetUsd: 5` à chaque appel au SDK. Un superviseur reprend la même session après chaque arrêt. Une tâche estimée à 4 $ en a coûté 38. Les journaux montrent neuf reprises : deux après la perte d'un nœud, sept après l'arrêt de l'agent sur son plafond. Quelle correction traite la cause ?",
       "options": [
-        {
-          "t": "Baisser le plafond à 1 $ par appel, pour que neuf reprises restent abordables",
-          "ok": false,
-          "why": "Une tâche normale à 4 $ s'arrêterait en route, puis serait relancée. Le nombre de reprises reste libre."
-        },
         {
           "t": "Quitter les nœuds préemptibles, pour que l'agent ne soit plus interrompu",
           "ok": false,
-          "why": "Les interruptions deviennent rares, pas impossibles. Et une erreur répétée relancerait l'agent sans fin."
+          "why": "Sept reprises sur neuf suivent le plafond, pas la perte d'un nœud. Ce changement aiderait si les nœuds causaient les arrêts."
         },
         {
-          "t": "Tenir la dépense cumulée hors du processus et la vérifier avant chaque reprise",
-          "ok": true,
-          "why": "Le plafond appartient à la tâche. Le superviseur additionne, compare, puis suspend et alerte au lieu de relancer."
-        },
-        {
-          "t": "Ajouter au prompt le budget restant, pour que l'agent économise ses tokens",
+          "t": "Ajouter `maxTurns: 40` à chaque appel, pour borner aussi la durée",
           "ok": false,
-          "why": "Le modèle peut en tenir compte, mais rien ne l'arrête. Et il ne connaît pas les reprises précédentes."
+          "why": "Cette limite repart à zéro à chaque reprise, comme le plafond. Elle borne bien une exécution qui n'est pas relancée."
+        },
+        {
+          "t": "Cumuler la dépense dans une base, que le superviseur lit avant de reprendre",
+          "ok": true,
+          "why": "Le plafond appartient à la tâche, pas à l'appel. Le superviseur voit 5 $ dépensés, suspend et alerte."
+        },
+        {
+          "t": "Découper la migration en sessions plus courtes, avec un plafond de 1 $ chacune",
+          "ok": false,
+          "why": "Le superviseur relancerait aussi ces sessions sur leur plafond. Le découpage limite le travail perdu après un crash."
         }
       ],
       "takeaway": "Un compteur en mémoire renaît à zéro. Budget et tentatives sont de l'état durable, comme l'avancement."
@@ -419,27 +419,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant interne aide des analystes sur plusieurs semaines. Il doit retrouver leurs conventions de rédaction, reprendre une analyse interrompue la veille et savoir quels rapports ont déjà été publiés. L'équipe veut tout mettre dans la mémoire de l'agent. Quelle répartition proposes-tu ?",
+      "stem": "Un assistant suit des analystes pendant des mois. Il doit retrouver les habitudes de rédaction de chacun, reprendre une analyse interrompue la veille, et savoir quels rapports sont déjà partis chez les clients. Où ranger ces trois informations ?",
       "options": [
         {
-          "t": "Conventions en mémoire, conversation dans la session, rapports publiés dans une table",
+          "t": "Habitudes en mémoire, analyse dans la session, rapports envoyés en mémoire",
+          "ok": false,
+          "why": "La mémoire est écrite par le modèle, donc elle peut manquer un envoi. Un registre d'envois doit être exact."
+        },
+        {
+          "t": "Habitudes dans la session, analyse dans la session, rapports envoyés dans une table",
+          "ok": false,
+          "why": "Une nouvelle analyse ouvre une nouvelle session, et les habitudes seraient à répéter. Cela suffit pour un assistant d'un seul jour."
+        },
+        {
+          "t": "Habitudes en mémoire, analyse dans la session, rapports envoyés dans une table",
           "ok": true,
-          "why": "Trois durées, trois garants : des fichiers relus au démarrage, un journal, et une base écrite par le code qui publie."
+          "why": "Trois durées, trois garants : des fichiers relus au démarrage, un journal, et une base écrite par le code qui envoie."
         },
         {
-          "t": "Tout dans la session, avec la plus grande fenêtre de contexte disponible",
+          "t": "Habitudes en mémoire, analyse en mémoire, rapports envoyés dans une table",
           "ok": false,
-          "why": "La session se compacte et ne sert qu'une analyse. Les conventions seraient à répéter à chaque nouvelle conversation."
-        },
-        {
-          "t": "Tout en mémoire, avec une consigne qui demande d'y noter chaque publication",
-          "ok": false,
-          "why": "Le modèle peut oublier une ligne. Un registre de publications doit être exact, donc écrit par du code."
-        },
-        {
-          "t": "Conventions et rapports publiés en mémoire, conversation dans une base",
-          "ok": false,
-          "why": "La liste des rapports publiés engage un effet externe. La mémoire, écrite par le modèle, ne fait pas foi."
+          "why": "Reprendre une analyse demande ses messages et ses résultats, donc la session. La mémoire garde des leçons, pas une conversation."
         }
       ],
       "takeaway": "Mémoire pour les habitudes, session pour la conversation, base pour les faits qui engagent."

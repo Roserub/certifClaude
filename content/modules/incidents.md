@@ -134,7 +134,7 @@ v -> g "non"
 
 ### Ce qu'un kill switch doit être
 
-Un drapeau lu par le harness **à chaque appel**, modifiable sans déploiement, par outil et par client. Le contrôle est dans le code : l'outil n'est plus exécuté, et Claude reçoit un résultat clair, par exemple « indisponible, transmets à un conseiller ». Une phrase dans le prompt (« n'utilise plus cet outil ») n'est pas un kill switch.
+Un interrupteur lu par le harness **à chaque appel**, modifiable sans déploiement, par outil et par client. Le contrôle est dans le code : l'outil n'est plus exécuté, et Claude reçoit un résultat clair, par exemple « indisponible, transmets à un conseiller ». Une phrase dans le prompt (« n'utilise plus cet outil ») n'est pas un kill switch.
 
 Un interrupteur jamais essayé est une hypothèse. Actionne-le lors d'un exercice trimestriel, en production, à une heure calme.
 
@@ -211,18 +211,20 @@ RUNBOOK  Agent de support : actions anormales
 Déclencheur   bons émis > 3 fois la moyenne du même créneau, sur 15 min
 Tableau       lien direct, filtré par version déployée
 
-1. ARRÊTER   drapeau agent.tools.issue_voucher = off   (effet < 1 min)
+1. ARRÊTER   interrupteur agent.tools.issue_voucher = off   (effet < 1 min)
    Vérifier  compteur de bons à 0 pendant 2 min
 2. SITUER    a) déploiement dans les 24 h ? (prompt, modèle, outils, index)
              b) page du fournisseur, taux de 429 / 529 / 5xx
              c) cohorte : version, client, langue, modèle servi
 3. DÉCIDER   déploiement récent  : rollback de l'ensemble, version N-1
              fournisseur en panne : fallback, puis file d'attente
-             contenu douteux      : geler mémoire et index
+             contenu douteux      : bloquer les écritures en mémoire
+                                    et dans l'index
              rien de clair        : mode lecture seule
 4. PRÉSERVER export des traces touchées, version, horodatages
 5. PRÉVENIR  conseillers, clients, juridique si données personnelles
-6. ROUVRIR   30 rejeux sains, puis 5 %, 25 %, 100 % avec palier de 20 min
+6. ROUVRIR   30 cas rejoués sans action anormale, puis 5 %, 25 %, 100 %
+             avec un palier de 20 min
 Escalade     SEV1 : directeur d'astreinte et sécurité, immédiatement
 ```
 
@@ -257,17 +259,21 @@ Une action a un **responsable unique, une date et une preuve de fin**. Mélange 
 
 ```flow
 title: Chaque incident laisse un test, un canary et une alerte derrière lui
+caption: Les trois effets à combiner. Le test évite, l'alerte détecte, le canary limite.
 dir: TB
 node i "Traces de l'incident" danger
-node c "Cas de régression\nanonymisé, avec variantes" data
-node g "Gate de CI\néchoue sur la version fautive" code
-node k "Canary\npetit pourcentage du trafic" code
-node p "Production\nalerte sur l'action" ok
+node c "ÉVITER\ncas de régression" code
+node p "DÉTECTER\nalerte sur les bons émis" data
+node k "LIMITER\ncanary, 5 % du trafic" human
+node g "Gate de CI\nbloque la version fautive" code
+node q "Astreinte prévenue\nen quelques minutes" data
+node s "Un client sur vingt\nexposé au plus" human
 i -> c
+i -> p
+i -> k
 c -> g
-g -> k
-k -> p
-p --> i "prochain écart, vu plus tôt"
+p -> q
+k -> s
 ```
 
 ::: deep Ce qu'Anthropic a changé après ses propres incidents
@@ -311,10 +317,10 @@ Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system 
 | Après un déploiement | Rollback de l'ensemble : prompt, modèle, outils, réglages, index |
 | Fournisseur en panne | Fallback testé, file, puis page d'état pour confirmer |
 | Cause inconnue | Mode dégradé, lecture seule |
-| Données contaminées | Geler les écritures, copier, mettre en quarantaine |
+| Données contaminées | Bloquer les écritures en mémoire et dans l'index, copier, mettre en quarantaine |
 | Sessions en cours | Gardent leur version : les interrompre à part |
 | Message | Impact, consigne, prochain rendez-vous, aucune spéculation |
-| Retour | Rejeux sains, puis paliers de trafic |
+| Retour | Cas rejoués sans action anormale, puis paliers de trafic |
 | Données déjà écrites | Isoler par numéro de version, recalculer, chercher qui les a lues |
 | Rollback rapide | Version lue dans la configuration à l'exécution, sans nouveau build |
 | Cas de régression | Échoue sur la version fautive, passe sur la correction |

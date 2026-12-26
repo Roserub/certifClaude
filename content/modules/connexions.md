@@ -22,7 +22,7 @@ sources:
 - Cinq façons de relier Claude à un système : **ton code avant l'appel**, un **outil natif**, une **CLI** dans un shell, un **serveur MCP**, un **autre agent**.
 - Une donnée nécessaire **à chaque fois** n'a pas besoin d'outil : ton code la lit et la met dans le prompt.
 - **Outil natif** pour une seule application. **MCP** quand plusieurs applications partagent la capacité. **CLI** quand l'agent a déjà un shell isolé et qu'une bonne commande existe.
-- **Agent-to-agent** seulement quand l'autre côté a son propre jugement, ses propres outils et un autre responsable.
+- **Passer la main à un autre agent** (*agent-to-agent*, *agent handoff* dans un énoncé en anglais) seulement quand l'autre côté a son propre jugement, ses propres outils et un autre responsable.
 - La latence vient surtout du **nombre d'allers-retours** avec le modèle, rarement du protocole.
 - Dans tous les cas, l'identité vient de la **session**, jamais d'un argument choisi par le modèle.
 
@@ -83,7 +83,7 @@ Une contrainte dure peut court-circuiter l'arbre. Si l'énoncé impose Bedrock, 
 | **État** | Dans ton application | Fichiers de la sandbox | Référence explicite en argument | Une **task** avec un cycle de vie |
 | **Réutilisation** | Une application | Tout agent qui a un shell | Tout hôte compatible MCP | Tout client du protocole |
 | **Gouvernance** | Revue de code de l'application | Sandbox, egress (la sortie réseau), règles de commande | Allowlist, gateway et journal communs | Contrat entre équipes ou entreprises |
-| **Coût en contexte** | Quelques définitions choisies | Presque rien au départ, l'aide se lit au besoin | Toutes les définitions du serveur, sauf filtrage | Une demande et une réponse |
+| **Coût en contexte** | Quelques définitions choisies | Presque rien au départ, l'aide se lit au besoin | Toutes les définitions du serveur, sauf filtrage ou chargement à la demande | Une demande et une réponse |
 
 ### Latence : compte les allers-retours
 
@@ -91,7 +91,7 @@ Un appel d'outil se compose de trois temps : le modèle rédige l'appel, l'outil
 
 ```stack
 title: Changer de protocole gagne des dixièmes, supprimer des tours gagne des secondes
-caption: Exemple. Les blocs bleus sont des générations de 1,5 s, les tranches fines l'exécution des outils.
+caption: Exemple. Les blocs larges sont des générations de 1,5 s, les tranches fines l'exécution des outils.
 row "MCP, 4 appels : 8,7 s"
 seg "tour 1" 15 claude
 seg "" 3 ext
@@ -128,7 +128,7 @@ Avant de changer de protocole, regroupe donc les appels, lance en parallèle les
 
 Exemple : tu as besoin de lire une issue GitHub et de commenter.
 
-- **Serveur MCP complet**, 35 outils à 600 tokens : 21 000 tokens de définitions.
+- **Serveur MCP complet**, 35 outils à 600 tokens, tous chargés d'avance : 21 000 tokens de définitions. Claude Code évite ce coût par défaut : il ne charge d'abord que les noms des outils et les consignes du serveur.
 - **Le même serveur avec une allowlist** de 2 outils : 1 200 tokens.
 - **`gh` dans un shell** : aucune définition. Claude connaît déjà cette commande et lit `--help` s'il hésite.
 - **Deux outils natifs** : 1 200 tokens, avec une sortie réduite aux champs utiles.
@@ -161,6 +161,14 @@ Le choix n'est pas définitif si la logique est bien rangée. Mets l'accès au s
 
 Ici, l'autre côté n'exécute pas une fonction : il **poursuit un objectif**. Tu lui dis quoi obtenir, pas comment faire. Il a son modèle, ses outils, ses données et ses règles, et il ne te les montre pas.
 
+En anglais, *agent-to-agent* désigne deux agents qui se parlent, et *agent handoff* le moment où l'un passe la main à l'autre. Prenons une agence de voyages. Son agent apprend qu'un vol est annulé, mais seul l'agent de la compagnie aérienne peut replacer le passager. Il lui passe la main avec trois éléments :
+
+- **le dossier** : le numéro de réservation ;
+- **les contraintes** : arriver à Lisbonne avant 18 h, avec un bagage en soute ;
+- **le résultat attendu** : un nouveau vol confirmé, ou un refus motivé.
+
+Il ne transmet ni toute la conversation, ni les données de paiement. Ne confonds pas avec l'*operational handoff*, la [passation d'un système à une équipe](#/m/adr-handoff).
+
 ```matrix
 title: L'agent-to-agent commence quand l'autre côté raisonne et répond de ses actes
 x "Qui s'en sert" "une application" "plusieurs équipes"
@@ -175,7 +183,7 @@ Distingue deux situations. Un **sous-agent** appartient à ton système : tu cho
 
 Pour ce second cas, il existe un protocole ouvert, **A2A** (Agent2Agent), aujourd'hui en version 1.0. Deux notions suffisent à comprendre sa logique :
 
-- l'**Agent Card**, un fichier JSON que l'agent publie à une adresse convenue de son domaine. Elle dit qui il est, ce qu'il sait faire, où le joindre et **comment s'authentifier**. La fiche est publique, le point d'entrée ne l'est pas ;
+- l'**Agent Card**, un fichier JSON que l'agent publie, en général à une adresse convenue de son domaine. Elle dit qui il est, ce qu'il sait faire, où le joindre et **comment s'authentifier**. Une fiche publique n'ouvre pas l'agent à tout le monde : elle annonce l'authentification qu'il exige ;
 - la **task**, l'unité de travail confiée. Un appel de fonction répond ou échoue. Une task peut aussi **attendre**, et c'est ton code qui la suit.
 
 ```flow
@@ -275,12 +283,12 @@ Même raisonnement pour les secrets. Un token d'accès placé dans le prompt fin
 | Un agent de code doit ouvrir des pull requests | CLI `gh`, token limité au dépôt | Shell déjà isolé, commande connue, sorties composables |
 | Le chatbot, Claude Code et l'agent support interrogent tous le catalogue produit | Serveur MCP | Trois consommateurs, une seule politique d'accès |
 | L'assureur partenaire instruit un sinistre en plusieurs jours, avec ses propres règles | Agent-to-agent | Autonomie, durée, autre responsable |
-| Un poste vocal doit donner un solde en une seconde | Code avant l'appel ou un outil natif | La latence est la contrainte qui décide |
+| Un poste vocal doit donner un solde en une seconde | Code avant l'appel | Un outil ajouterait un tour de modèle, et la seconde serait dépensée |
 
 ::: case L'agent d'astreinte et le kubeconfig administrateur
 **Situation.** Un agent aide l'astreinte sur Kubernetes. Il a un shell et un kubeconfig `cluster-admin` monté dans son conteneur. Il doit lire l'état du cluster et, parfois, redémarrer un Deployment. Un ingénieur propose de remplacer `kubectl` par un serveur MCP Kubernetes de 60 outils, « plus sûr parce que standard ». Aucune autre application n'en a besoin.
 
-**Ce qu'on élimine.** Le serveur MCP ne règle pas le problème s'il garde le même compte `cluster-admin` : le protocole change, les droits restent. Il ajoute environ 36 000 tokens de définitions (60 outils à 600 tokens) et un service à exploiter, pour un seul consommateur. Confier l'incident à un autre agent ajouterait de l'attente au pire moment.
+**Ce qu'on élimine.** Le serveur MCP ne règle pas le problème s'il garde le même compte `cluster-admin` : le protocole change, les droits restent. Il ajoute jusqu'à 36 000 tokens de définitions (60 outils à 600 tokens, chargés d'avance) et un service à exploiter, pour un seul consommateur. Confier l'incident à un autre agent ajouterait de l'attente au pire moment.
 
 **Décision.** Séparer lecture et écriture.
 
@@ -336,7 +344,7 @@ Un choix se révise sur des faits, pas sur une mode.
 | Une application, contrôle fin, action sensible | Outil natif |
 | Agent de code, sandbox déjà en place, commande connue | CLI avec un compte limité |
 | Plusieurs hôtes, politique commune, fournisseur qui le maintient | MCP |
-| Autre organisation, tâche longue, règles propres | Agent-to-agent, protocole A2A |
+| Autre organisation, tâche longue, règles propres, *agent handoff* | Agent-to-agent, protocole A2A |
 | Même équipe, contexte à isoler | Sous-agent |
 | Bedrock, ZDR ou serveur privé, avec MCP | Ton propre client MCP |
 | Latence trop haute | Moins de tours, puis parallélisme, puis protocole |
@@ -348,7 +356,7 @@ Un choix se révise sur des faits, pas sur une mode.
 |---|---|
 | **Confused deputy** | Un composant puissant agit pour quelqu'un qui n'a pas ses droits |
 | **Token passthrough** | Faire suivre un token à un service pour lequel il n'a pas été émis |
-| **Agent Card** | Fiche publique d'un agent distant : capacités, adresse, authentification |
+| **Agent Card** | Fiche publiée par un agent distant : capacités, adresse, authentification |
 | **Task** | Travail confié à un agent. Elle finit, échoue, est refusée ou annulée, ou attend une précision ou une autorisation |
 
 **Le réflexe** : demande « combien de consommateurs, et qui décide de l'autre côté ? ». Un consommateur et une fonction : outil natif. Plusieurs : MCP. Quelqu'un qui juge à ta place : agent.
