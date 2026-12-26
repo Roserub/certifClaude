@@ -1,0 +1,36 @@
+{
+  "titre": "Un gate partout, et plus personne ne lit",
+  "noeuds": {
+    "claude": {"g": "claude", "nom": "Claude", "ord": [1, 1], "tel": [1, 1]},
+    "code": {"g": "code", "nom": "Ton code", "ord": [2, 1], "tel": [2, 1]},
+    "dossier": {"g": "base", "c": "violet", "nom": "Dossier client", "ord": [3, 1], "tel": [3, 1]},
+    "relecteur": {"g": "toi", "nom": "Relecteur", "ord": [1, 2], "tel": [1, 2]},
+    "file": {"type": "blocs", "c": "orange", "nom": "File d'attente", "ord": [2, 2], "tel": [2, 2]},
+    "facture": {"g": "piece", "c": "jaune", "nom": "Facturation", "ord": [3, 2], "tel": [3, 2]}
+  },
+  "tubes": [["claude", "code"], ["code", "dossier"], ["code", "file"], ["file", "relecteur"], ["code", "facture", {"tel": "v"}]],
+  "etapes": [
+    { "leg": "Un gate, c'est une action qui attend une décision humaine. Ici, il y en a un <b>à chaque étape</b>, même pour lire un dossier.",
+      "flux": [["claude", "code", "violet", "tool_use"], ["code", "file", "violet"], ["file", "relecteur", "violet"]], "on": ["claude", "code", "file", "relecteur"],
+      "blocs": {"file": "vvvvvvvjvvvv"}, "nom": {"file": "1 200 par jour"},
+      "ecran": "1 lire la demande      [j]gate[/]\n2 consulter le compte  [j]gate[/]\n3 rédiger le plan      [j]gate[/]\n4 changer le contact   [j]gate[/]\n5 changer l'abonnement [j]gate[/]\n6 confirmer par e-mail [j]gate[/]\n\n[r]15 h à valider par jour,\n12 h de relecture disponibles[/]" },
+    { "leg": "Plus on demande, moins on lit. Le relecteur accepte tout, et le changement qui <b>débite le client</b> passe avec le reste.",
+      "flux": [["relecteur", "file", "orange", "accepté"], ["file", "code", "rouge"], ["code", "facture", "rouge"]], "on": ["code", "file", "facture"], "mal": ["relecteur"],
+      "ecran": "taux d'accord       [r]99 %[/]\ndécision médiane    [r]3 s[/]\ndiff à lire         40 lignes\n\nallow  consulter_compte\nallow  rediger_plan\n[r]allow  changer_abonnement[/]\nallow  changer_contact" },
+    { "leg": "On trie. Ce qui ne change rien ou <b>s'annule</b> part sans attendre, et un journal garde l'ancienne valeur. La file se vide.",
+      "flux": [["claude", "code", "violet", "tool_use"], ["code", "dossier", "violet"]], "on": ["claude", "code", "dossier"],
+      "blocs": {"file": "............"}, "nom": {"file": "50 par jour"},
+      "ecran": "1 lire la demande      [v]auto[/]\n2 consulter le compte  [v]auto[/]\n3 rédiger le plan      [v]auto[/]\n4 changer le contact   [v]journal[/]\n5 changer l'abonnement [j]gate[/]\n6 confirmer par e-mail [v]règle[/]\n\n[j]1 h 40 à valider par jour[/]" },
+    { "leg": "Le changement d'abonnement facture tout de suite : lui attend. Le relecteur voit <b>l'action exacte</b>, calculée par ton code.",
+      "flux": [["claude", "code", "jaune", "tool_use"], ["code", "file", "jaune"], ["file", "relecteur", "jaune"]], "on": ["claude", "code", "file", "relecteur"],
+      "blocs": {"file": "j..........."},
+      "ecran": "[j]changer_abonnement[/]\navant    Essentiel\naprès    [v]Pro[/]\ndébit    [v]142 €[/] aujourd'hui\npreuve   e-mail du client\n\napprouver, modifier, refuser" },
+    { "leg": "À mi-délai, la demande passe à un second relecteur. À l'échéance, <b>le silence vaut refus</b> : rien n'est débité.",
+      "flux": [["file", "relecteur", "jaune", "relance"], ["code", "facture", "rouge", "stop"]], "on": ["code", "file", "relecteur"],
+      "ecran": "10:00  demande envoyée\n12:00  [j]second relecteur[/]\n14:00  échéance, [r]sans réponse[/]\n\n\"permissionDecision\": [r]\"deny\"[/]\n\n[j]// l'agent rend le reste[/]\n[j]// et signale ce qui manque[/]" },
+    { "leg": "Avec un accord, l'action exacte part. La règle : un gate pour <b>l'irréversible à fort enjeu</b>, et le reste avance.",
+      "flux": [["relecteur", "file", "orange", "approuvé"], ["file", "code", "orange"], ["code", "facture", "jaune"], ["claude", "code", "violet"], ["code", "dossier", "violet"]], "on": ["claude", "code", "file", "relecteur", "facture", "dossier"],
+      "blocs": {"file": "............"},
+      "ecran": "[j]// revérifié avant d'agir[/]\nempreinte   [v]identique[/]\nexpiration  [v]dans 3 h[/]\ncompte      [v]inchangé[/]\n\n\"permissionDecision\": [v]\"allow\"[/]" }
+  ]
+}

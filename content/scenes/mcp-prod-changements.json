@@ -1,0 +1,41 @@
+{
+  "titre": "Changer un outil sans casser l'agent",
+  "noeuds": {
+    "conv": { "type": "blocs", "c": "orange", "nom": "3 conversations", "ord": [1, 1], "tel": [1, 1] },
+    "code": { "g": "code", "nom": "Ton code", "ord": [2, 1], "tel": [2, 1] },
+    "a7": { "g": "claude", "nom": "Agent v7", "ord": [3, 1], "tel": [1, 2] },
+    "a8": { "g": "claude", "nom": "Agent v8", "ord": [3, 2], "tel": [3, 2] },
+    "o1": { "g": "piece", "c": "violet", "nom": "refund_order", "ord": [4, 1], "tel": [1, 3] },
+    "o2": { "g": "piece", "c": "jaune", "nom": "refund_order_v2", "ord": [4, 2], "tel": [3, 3] },
+    "part": { "type": "jauge", "c": "jaune", "nom": "Trafic en v8", "ord": [1, 2], "tel": [3, 1] }
+  },
+  "tubes": [["conv", "code"], ["code", "a7", { "tel": "v" }], ["code", "a8", { "tel": "v" }], ["a7", "o1"], ["a8", "o2"]],
+  "etapes": [
+    { "leg": "Pour choisir un outil, Claude lit <b>sa description</b>. Ici, elle est claire : il rembourse quand il le faut.",
+      "flux": [["conv", "code", "violet"], ["code", "a7", "violet"], ["a7", "o1", "violet"]], "on": ["conv", "code", "a7", "o1"],
+      "blocs": { "conv": "vvv.vvv.vvv" }, "val": { "part": 0 },
+      "ecran": "\"name\": [v]\"refund_order\"[/],\n\"description\":\n  [v]\"Rembourse une commande.\"[/]\n\n[j]// cette semaine[/]\nisError          0\nremboursements   [v]31 %[/]" },
+    { "leg": "L'équipe paiement « clarifie » le texte. Schéma identique, aucune erreur, et pourtant Claude <b>n'appelle plus l'outil</b>.",
+      "flux": [["conv", "code", "violet"], ["code", "a7", "violet"]], "on": ["conv", "code", "a7"], "mal": ["o1"],
+      "ecran": "\"description\":\n  [r]\"Crée un avoir comptable\n  après validation du\n  service financier.\"[/]\n\ninput_schema     inchangé\nisError          0\nremboursements   [r]4 %[/]" },
+    { "leg": "On revient à l'ancien texte, puis on ajoute une v2 <b>à côté</b>. L'allowlist de chaque agent ne lui montre qu'une seule version.",
+      "flux": [[["a7", "o1", "violet"], ["a8", "o2", "jaune"]]], "on": ["a7", "o1", "a8", "o2"],
+      "ecran": "\"default_config\":\n  { \"enabled\": [v]false[/] }\n\n[j]// configs, agent v7[/]\n\"refund_order\":\n  { \"enabled\": [v]true[/] }\n[j]// configs, agent v8[/]\n\"refund_order_v2\":\n  { \"enabled\": [v]true[/] }" },
+    { "leg": "Répartir <b>requête par requête</b> fait alterner les versions dans une même conversation : cache perdu, et parfois une erreur 400.",
+      "flux": [["conv", "code", "rouge"], [["code", "a7", "rouge"], ["code", "a8", "rouge"]]], "on": ["conv", "code"], "mal": ["a7", "a8"],
+      "blocs": { "conv": "vjv.jvj.vjv" }, "val": { "part": 0.5 },
+      "ecran": "[j]// une conversation[/]\ntour 1  v7\ntour 2  v8  [r]cache perdu[/]\ntour 3  v7  [r]HTTP 400[/]\n\n\"error\": { \"type\":\n  [r]\"invalid_request_error\"[/] }" },
+    { "leg": "Le <b>canary</b> répartit des conversations entières. 5 % partent en v8 et y finissent, les autres restent en v7.",
+      "flux": [["conv", "code", "turq"], [["code", "a7", "violet"], ["code", "a8", "jaune"]], [["a7", "o1", "violet"], ["a8", "o2", "jaune"]]], "on": ["conv", "code", "a7", "a8", "o1", "o2"],
+      "blocs": { "conv": "vvv.jjj.vvv" }, "val": { "part": 0.05 },
+      "ecran": "[j]# empreinte stable, 0 à 99[/]\nseau = empreinte(\n    conversation_id) % 100\n\nversion = 8 if seau < [v]5[/] else 7\n\n[j]# puis 25, puis 100[/]" },
+    { "leg": "Seuil d'arrêt dépassé : <b>rollback</b>. Les nouvelles conversations repartent en v7, et cela marche car l'ancien outil est encore en service.",
+      "flux": [["conv", "code", "violet"], [["code", "a8", "rouge", "stop"], ["code", "a7", "violet"]], ["a7", "o1", "violet"]], "on": ["conv", "code", "a7", "o1"], "mal": ["a8"],
+      "blocs": { "conv": "vvv.vvv.jjj" }, "val": { "part": 0 },
+      "ecran": "[j]# seuil fixé avant[/]\nisError   max 2 %\n  v7      1 %\n  v8      [r]6 %[/]\n\nversion = 8 if seau < [v]0[/] else 7\n\n[j]# v7 et v1 : en service[/]" },
+    { "leg": "Corrigée, la v8 monte par paliers jusqu'à 100 %. L'ancien outil part <b>en dernier</b>, après une longue période sans aucun appel.",
+      "flux": [["conv", "code", "jaune"], ["code", "a8", "jaune"], ["a8", "o2", "jaune"]], "on": ["conv", "code", "a8", "o2"],
+      "blocs": { "conv": "jjj.jjj.jjj" }, "val": { "part": 1 },
+      "ecran": "[j]// appels, 30 derniers jours[/]\nrefund_order_v2  38 400\nrefund_order          [v]0[/]\n\n1. ajouter\n2. basculer\n3. mesurer\n4. retirer" }
+  ]
+}

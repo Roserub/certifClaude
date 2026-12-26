@@ -1,0 +1,38 @@
+{
+  "titre": "Régler l'effort avant de changer de modèle",
+  "noeuds": {
+    "code": { "g": "code", "nom": "Ton code", "ord": [1, 1], "tel": [1, 1] },
+    "claude": { "g": "claude", "nom": "Haiku", "ord": [2, 1], "tel": [2, 1] },
+    "effort": { "type": "jauge", "c": "jaune", "nom": "Effort : medium", "ord": [3, 1], "tel": [3, 1] },
+    "echecs": { "type": "blocs", "c": "turq", "nom": "Échecs, max 8 %", "ord": [1, 2], "tel": [1, 2] },
+    "p95": { "type": "blocs", "c": "turq", "nom": "p95, max 3 s", "ord": [2, 2], "tel": [2, 2] },
+    "cout": { "type": "blocs", "c": "turq", "nom": "Coût, max 0,01 $", "ord": [3, 2], "tel": [3, 2] }
+  },
+  "tubes": [["code", "claude"], ["effort", "claude"], ["claude", "echecs", { "ord": "v", "tel": "v" }], ["claude", "p95"], ["claude", "cout", { "ord": "v", "tel": "v" }]],
+  "etapes": [
+    { "leg": "Trois limites à tenir. Haiku répond vite et coûte peu, mais il se trompe <b>14 fois sur 100</b> quand le maximum est 8. Il est éliminé.",
+      "flux": [["code", "claude", "turq"], [["claude", "echecs", "rouge"], ["claude", "p95", "turq"], ["claude", "cout", "turq"]]], "on": ["code", "claude", "effort", "p95", "cout"], "mal": ["echecs"],
+      "val": { "effort": 0.4 }, "blocs": { "echecs": "tttttxxxx.", "p95": "tt........", "cout": "t........." },
+      "ecran": "model: \"claude-haiku-5-5\",\noutput_config: {\n  effort: [j]\"medium\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   [r]86 %[/]\np95        1,1 s\ncoût       0,001 $" },
+    { "leg": "Le réflexe : prendre le plus puissant. Fable ne se trompe presque plus, mais il répond en 9 secondes et coûte <b>cinq fois le plafond</b>. Éliminé.",
+      "flux": [["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "rouge"], ["claude", "cout", "rouge"]]], "on": ["code", "claude", "effort", "echecs"], "mal": ["p95", "cout"],
+      "val": { "effort": 0.6 }, "blocs": { "echecs": "tt........", "p95": "tttttxxxxx", "cout": "tttttxxxxx" }, "nom": { "claude": "Fable", "effort": "Effort : high" },
+      "ecran": "model: \"claude-fable-5-2\",\noutput_config: {\n  effort: [j]\"high\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   97 %\np95        [r]9 s[/]\ncoût       [r]0,050 $[/]" },
+    { "leg": "Sonnet, entre les deux. Les échecs et le coût passent, le p95 dépasse de <b>quatre dixièmes de seconde</b>. Une limite dure ne se négocie pas : éliminé aussi.",
+      "flux": [["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "rouge"], ["claude", "cout", "turq"]]], "on": ["code", "claude", "effort", "echecs", "cout"], "mal": ["p95"],
+      "val": { "effort": 0.4 }, "blocs": { "echecs": "tttt......", "p95": "tttttx....", "cout": "ttttt....." }, "nom": { "claude": "Sonnet", "effort": "Effort : medium" },
+      "ecran": "model: \"claude-sonnet-5-6\",\noutput_config: {\n  effort: [j]\"medium\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   95 %\np95        [r]3,4 s[/]\ncoût       0,009 $" },
+    { "leg": "Garde le modèle et <b>baisse l'effort d'un cran</b>. Sonnet réfléchit moins, répond en 2,1 secondes, et les trois limites tiennent enfin.",
+      "flux": [["effort", "claude", "jaune", "effort low"], ["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "turq"], ["claude", "cout", "turq"]]], "on": ["code", "claude", "effort", "echecs", "p95", "cout"],
+      "val": { "effort": 0.2 }, "blocs": { "echecs": "ttttt.....", "p95": "tttt......", "cout": "ttt......." }, "nom": { "effort": "Effort : low" },
+      "ecran": "model: \"claude-sonnet-5-6\",\noutput_config: {\n  effort: [v]\"low\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   [v]93 %[/]\np95        [v]2,1 s[/]\ncoût       [v]0,006 $[/]" },
+    { "leg": "La tentation : Opus réussit 96 fois sur 100, trois de mieux. Mais il est trop lent et trop cher, donc <b>ces trois points ne valent rien</b>.",
+      "flux": [["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "rouge"], ["claude", "cout", "rouge"]]], "on": ["code", "claude", "effort", "echecs"], "mal": ["p95", "cout"],
+      "blocs": { "echecs": "ttt.......", "p95": "tttttxx...", "cout": "tttttxx..." }, "nom": { "claude": "Opus" },
+      "ecran": "model: \"claude-opus-5-6\",\noutput_config: {\n  effort: [j]\"low\"[/]\n}\n\n[j]// sur le jeu de test[/]\nréussite   96 %\np95        [r]3,9 s[/]\ncoût       [r]0,013 $[/]" },
+    { "leg": "La règle : <b>élimine d'abord, compare ensuite</b>. S'il reste plusieurs options, prends le coût total le plus bas, échecs compris.",
+      "flux": [["code", "claude", "turq"], [["claude", "echecs", "turq"], ["claude", "p95", "turq"], ["claude", "cout", "turq"]]], "on": ["code", "claude", "effort", "echecs", "p95", "cout"],
+      "blocs": { "echecs": "ttttt.....", "p95": "tttt......", "cout": "ttt......." }, "nom": { "claude": "Sonnet" },
+      "ecran": "[j]// limite dépassée[/]\nHaiku   medium   [r]échecs[/]\nSonnet  medium   [r]p95[/]\nOpus    low      [r]p95, coût[/]\nFable   high     [r]p95, coût[/]\n\n[j]// aucune[/]\nSonnet  low      [v]retenu[/]" }
+  ]
+}

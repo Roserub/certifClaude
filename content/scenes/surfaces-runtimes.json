@@ -1,0 +1,35 @@
+{
+  "titre": "Trois portes, une seule tient la contrainte",
+  "noeuds": {
+    "agent": { "g": "code", "nom": "Ton agent", "ord": [1, 1], "tel": [2, 1] },
+    "chez": { "type": "blocs", "c": "turq", "nom": "Chez toi", "ord": [1, 2], "tel": [1, 1] },
+    "api": { "g": "porte", "c": "rose", "nom": "API Claude", "ord": [2, 2], "tel": [1, 2] },
+    "cpa": { "g": "porte", "c": "rose", "nom": "Platform on AWS", "ord": [3, 2], "tel": [2, 2] },
+    "bed": { "g": "porte", "c": "jaune", "nom": "Amazon Bedrock", "ord": [4, 2], "tel": [3, 2] },
+    "hors": { "g": "web", "c": "violet", "nom": "Hors zone UE", "ord": [5, 1], "tel": [2, 3] },
+    "ue": { "g": "carte", "c": "violet", "nom": "Zone UE", "ord": [5, 2], "tel": [3, 3] }
+  },
+  "tubes": [["agent", "api", { "ord": "hv", "tel": "v" }], ["agent", "cpa", { "ord": "hv", "tel": "v" }], ["agent", "bed", { "ord": "hv", "tel": "v" }], ["bed", "ue"], ["bed", "hors", { "tel": "v" }]],
+  "etapes": [
+    { "leg": "Trois <b>surfaces</b> mènent au même modèle. Deux passent par ton compte AWS. Demande plutôt <b>qui opère</b> : Anthropic en rose, AWS en jaune.",
+      "flux": [[["agent", "api", "turq"], ["agent", "cpa", "turq"], ["agent", "bed", "turq"]]], "on": ["agent", "api", "cpa", "bed"],
+      "blocs": { "chez": "...." },
+      "ecran": "[j]surface          opérée par[/]\nAPI Claude       Anthropic\nClaude Platform\n  on AWS         Anthropic\nAmazon Bedrock   [v]AWS[/]" },
+    { "leg": "Contrainte dure : calculer dans l'Union européenne. <b>Deux portes tombent</b>, car leur réglage ne propose que les États-Unis ou le monde entier.",
+      "flux": [[["agent", "api", "rouge", "stop"], ["agent", "cpa", "rouge", "stop"], ["agent", "bed", "turq"]]], "on": ["agent", "bed"], "mal": ["api", "cpa"],
+      "ecran": "[j]// API Claude et\n// Claude Platform on AWS[/]\n\"inference_geo\": \"us\"\n\"inference_geo\": \"global\"\n\n[r]aucune valeur pour l'UE[/]" },
+    { "leg": "Bedrock reste, mais son nom ne garantit rien. Avec un endpoint <b>global</b>, le calcul peut partir hors d'Europe, sans la moindre erreur.",
+      "flux": [["agent", "bed", "turq"], ["bed", "hors", "rouge"]], "on": ["agent", "bed"], "mal": ["hors"],
+      "ecran": "aws_region = \"eu-west-1\"\nmodel = \"[r]global[/].anthropic.\n         claude-sonnet-5\"\n\n[j]// lieu du calcul[/]\n[r]toute région disponible[/]" },
+    { "leg": "C'est <b>l'endpoint choisi</b> qui garantit le lieu : une région, ou le profil multi-région de l'UE. Une politique IAM interdit l'endpoint global.",
+      "flux": [["agent", "bed", "turq"], ["bed", "ue", "jaune"], ["bed", "hors", "rouge", "stop"]], "on": ["agent", "bed", "ue"],
+      "ecran": "model = \"[v]eu[/].anthropic.\n         claude-sonnet-5\"\n\n[j]// politique IAM[/]\n\"Effect\": [r]\"Deny\"[/],\n\"Resource\": \"arn:…:\n  inference-profile/[r]global.*[/]\"" },
+    { "leg": "Reste le <b>runtime</b>. L'Agent SDK garde chez toi les fichiers, l'exécution et la boucle. Le contexte part toujours vers le modèle.",
+      "flux": [["agent", "bed", "jaune", "contexte"], ["bed", "ue", "jaune"]], "on": ["agent", "chez", "bed", "ue"],
+      "blocs": { "chez": "tttj" }, "nom": { "agent": "Agent SDK" },
+      "ecran": "[j]// Agent SDK, tes conteneurs[/]\nfichiers         [v]chez toi[/]\nexécution        [v]chez toi[/]\nboucle, état     [v]chez toi[/]\ncontexte         [j]envoyé[/]" },
+    { "leg": "L'endpoint tombe en panne ? Basculer vers l'API Claude viole la contrainte. <b>Le secours hérite du même contrat</b>, ou bien le service attend.",
+      "flux": [["agent", "api", "rouge", "stop"], ["agent", "bed", "turq", "secours"], ["bed", "ue", "jaune"]], "on": ["agent", "bed", "ue"], "mal": ["api"],
+      "ecran": "eu-central-1     [r]en panne[/]\neu-west-1        [v]secours[/]\nAPI Claude       [r]interdite[/]\n\n[j]1.[/] contrainte dure\n[j]2.[/] fonctions indispensables\n[j]3.[/] latence, confort" }
+  ]
+}

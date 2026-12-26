@@ -1,0 +1,34 @@
+{
+  "titre": "Qui fait l'appel au serveur MCP ?",
+  "noeuds": {
+    "claude": { "g": "claude", "nom": "Claude", "ord": [2, 2], "tel": [2, 2] },
+    "connector": { "g": "prise", "c": "rose", "nom": "MCP connector", "ord": [2, 1], "tel": [2, 1] },
+    "public": { "g": "serveur", "c": "violet", "nom": "Serveur public", "ord": [1, 1], "tel": [1, 1] },
+    "mur": { "g": "mur", "c": "orange", "nom": "Pare-feu", "ord": [3, 1], "tel": [3, 1] },
+    "crm": { "g": "base", "c": "jaune", "nom": "CRM interne", "ord": [4, 1], "tel": [3, 2] },
+    "hote": { "g": "code", "nom": "Ton application", "ord": [3, 2], "tel": [2, 3] },
+    "client": { "g": "prise", "c": "turq", "nom": "Client MCP", "ord": [4, 2], "tel": [3, 3] },
+    "qui": { "type": "afficheur", "c": "jaune", "nom": "Où est le client", "ord": [1, 2], "tel": [1, 2] }
+  },
+  "tubes": [["claude", "connector"], ["connector", "public"], ["connector", "mur"], ["mur", "crm"], ["claude", "hote"], ["hote", "client"], ["client", "crm"]],
+  "etapes": [
+    { "leg": "Claude ne se connecte jamais lui-même à un serveur MCP. Il demande un outil, et <b>un client MCP fait l'appel</b>. Ici, celui d'Anthropic.",
+      "flux": [["hote", "claude", "turq", "mcp_servers"], ["claude", "connector", "rose"], ["connector", "public", "rose", "tools/call"], ["public", "connector", "violet"], ["connector", "claude", "violet"]], "on": ["hote", "claude", "connector", "public"],
+      "txt": { "qui": "Anthropic" },
+      "ecran": "\"mcp_servers\": [{\n  \"type\": \"url\",\n  \"name\": \"docs\",\n  \"url\":\n    [v]\"https://mcp.exemple.com\"[/],\n  \"authorization_token\": \"...\"\n}]\n[j]// + un mcp_toolset dans tools[/]" },
+    { "leg": "Tu vises maintenant ton CRM interne. L'appel part de chez Anthropic, donc de l'extérieur : <b>ton pare-feu l'arrête</b>.",
+      "flux": [["hote", "claude", "turq", "mcp_servers"], ["claude", "connector", "rose"], ["connector", "mur", "rouge", "tools/call"], ["mur", "crm", "rouge", "stop"]], "on": ["hote", "claude", "mur"], "mal": ["connector"],
+      "ecran": "\"mcp_servers\": [{\n  \"type\": \"url\",\n  \"name\": \"crm\",\n  \"url\":\n    [r]\"https://crm.interne/mcp\"[/]\n}]\n\n[j]// adresse privée : aucun[/]\n[j]// chemin depuis Anthropic[/]" },
+    { "leg": "Ton application devient l'hôte, avec un client par serveur. <b>L'appel part de ton réseau</b>, et le secret y reste.",
+      "flux": [["claude", "hote", "rose", "tool_use"], ["hote", "client", "turq"], ["client", "crm", "turq", "tools/call"], ["crm", "client", "jaune"], [["client", "hote", "jaune"], ["hote", "claude", "jaune"]]], "on": ["claude", "hote", "client", "crm"],
+      "txt": { "qui": "chez toi" },
+      "ecran": "POST [v]https://crm.interne/mcp[/]\nAuthorization: Bearer ...\nMcp-Method: tools/call\nMcp-Name: [v]crm_search[/]\n\n{ \"jsonrpc\": \"2.0\", \"id\": 3,\n  \"method\": \"tools/call\",\n  \"params\": { ... } }" },
+    { "leg": "L'hôte voit passer chaque demande : c'est là que se pose le contrôle. Hors de ton allowlist, <b>l'appel ne part pas</b>.",
+      "flux": [["claude", "hote", "rose", "crm_delete"], ["hote", "client", "rouge", "stop"], ["hote", "claude", "jaune", "refusé"]], "on": ["claude", "hote"],
+      "ecran": "[j]// ton application[/]\nconst permis = new Set([\n  [v]\"crm_search\"[/]\n])\nif (!permis.has(nom))\n  return {\n    is_error: [v]true[/],\n    content: [r]\"Refusé\"[/]\n  }" },
+    { "leg": "Devant un problème MCP, demande d'abord <b>qui est le client</b>. Tu sauras d'où part l'appel, où vit le secret et où poser le contrôle.",
+      "flux": [[["claude", "connector", "rose"], ["claude", "hote", "rose"]], [["connector", "public", "rose"], ["hote", "client", "turq"]], ["client", "crm", "turq"]], "on": ["claude", "connector", "public", "hote", "client", "crm"],
+      "txt": { "qui": "à vérifier" },
+      "ecran": "[j]Où tourne le client MCP ?[/]\n\nClaude Code      [v]ton poste[/]\nAgent SDK        [v]ton code[/]\nton client MCP   [v]ton code[/]\n\nMCP connector    [r]Anthropic[/]\nManaged Agents   [r]Anthropic[/]" }
+  ]
+}

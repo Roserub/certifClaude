@@ -1,0 +1,33 @@
+{
+  "titre": "Payer la relecture une seule fois",
+  "noeuds": {
+    "code": { "g": "code", "nom": "Ton code", "ord": [1, 1], "tel": [1, 1] },
+    "requete": { "type": "blocs", "c": "violet", "nom": "La requête", "ord": [2, 1], "tel": [2, 1] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [3, 1], "tel": [3, 1] },
+    "cache": { "g": "base", "c": "jaune", "nom": "Cache", "ord": [3, 2], "tel": [3, 2] },
+    "prix": { "type": "afficheur", "c": "jaune", "nom": "Prix du préfixe", "ord": [2, 2], "tel": [1, 2] }
+  },
+  "tubes": [["code", "requete"], ["requete", "claude"], ["claude", "cache"]],
+  "etapes": [
+    { "leg": "Claude n'a pas de mémoire entre deux requêtes. À chaque question, il <b>relit tout</b> depuis la première ligne.",
+      "flux": [["code", "requete", "turq"], ["requete", "claude", "violet"]], "on": ["code", "requete", "claude"],
+      "blocs": { "requete": "ttvvvo" }, "txt": { "prix": "× 1" },
+      "ecran": "tools     [v]2 000[/] tokens\nsystem    [v]8 000[/] tokens\nquestion     [j]40[/] tokens\n\n[j]// relu à chaque tour[/]" },
+    { "leg": "Avec le <b>prompt caching</b>, le début déjà lu est gardé côté Anthropic. L'écriture coûte un peu plus cher, une seule fois.",
+      "flux": [["code", "requete", "turq"], ["requete", "claude", "violet"], ["claude", "cache", "jaune", "écriture"]], "on": ["code", "requete", "claude", "cache"],
+      "blocs": { "requete": "jjjjjo" }, "txt": { "prix": "× 1,25" },
+      "ecran": "\"cache_control\": {\n  \"type\": [v]\"ephemeral\"[/]\n}\n\n[j]// réponse, usage[/]\n\"cache_creation_\n  input_tokens\": [v]10000[/]" },
+    { "leg": "À la question suivante, le préfixe est relu tel quel. Son prix tombe à <b>une petite fraction</b>, et la réponse part plus vite.",
+      "flux": [["code", "requete", "turq"], ["cache", "claude", "turq", "lecture"], ["requete", "claude", "orange"]], "on": ["code", "requete", "claude", "cache"],
+      "blocs": { "requete": "tttttr" }, "txt": { "prix": "× 0,1" },
+      "ecran": "[j]// réponse, usage[/]\n\"cache_read_\n  input_tokens\": [v]10000[/],\n\"input_tokens\": [v]40[/]" },
+    { "leg": "Une date glissée au début change l'octet qui compte. Tout ce qui suit est <b>relu et réécrit au prix fort</b>.",
+      "flux": [["code", "requete", "rouge", "date"], [["cache", "claude", "rouge", "stop"], ["requete", "claude", "violet"]]], "on": ["code", "requete", "claude"], "mal": ["cache"],
+      "blocs": { "requete": "xvvvvo" }, "txt": { "prix": "× 1,25" },
+      "ecran": "system = [r]f\"Il est {heure}.\"[/]\n       + consignes\n\n[j]// réponse, usage[/]\n\"cache_read_\n  input_tokens\": [r]0[/]" },
+    { "leg": "La règle : <b>le stable devant</b>, un breakpoint pour marquer la fin du préfixe, et ce qui varie derrière.",
+      "flux": [["code", "requete", "turq"], ["cache", "claude", "turq", "lecture"], ["requete", "claude", "orange"]], "on": ["code", "requete", "claude", "cache"],
+      "blocs": { "requete": "tttttx" }, "txt": { "prix": "× 0,1" }, "nom": { "requete": "Date à la fin" },
+      "ecran": "tools\nsystem  [v]cache_control[/]\n[j]// au-dessus : stable[/]\nmessages\n  [r]Il est 14 h 32.[/]\n  La question" }
+  ]
+}

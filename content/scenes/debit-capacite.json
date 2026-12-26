@@ -1,0 +1,39 @@
+{
+  "titre": "Trois jauges, une seule te bloque",
+  "noeuds": {
+    "tenants": { "g": "batiment", "c": "orange", "nom": "Tes tenants", "ord": [1, 2], "tel": [1, 1] },
+    "gw": { "type": "blocs", "c": "turq", "nom": "Ta gateway", "ord": [2, 2], "tel": [2, 1] },
+    "itpm": { "type": "jauge", "c": "violet", "nom": "ITPM, entrée", "ord": [3, 1], "tel": [1, 2] },
+    "rpm": { "type": "jauge", "c": "violet", "nom": "RPM, requêtes", "ord": [3, 2], "tel": [2, 2] },
+    "otpm": { "type": "jauge", "c": "violet", "nom": "OTPM, sortie", "ord": [3, 3], "tel": [3, 2] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [4, 2], "tel": [2, 3] },
+    "batch": { "g": "calendrier", "c": "jaune", "nom": "Message Batches", "ord": [2, 3], "tel": [3, 1] }
+  },
+  "tubes": [["tenants", "gw"], ["gw", "itpm", { "tel": "v" }], ["gw", "rpm"], ["gw", "otpm", { "tel": "v" }], ["itpm", "claude", { "tel": "v" }], ["rpm", "claude"], ["otpm", "claude", { "tel": "v" }], ["gw", "batch"]],
+  "etapes": [
+    { "leg": "Trois limites par minute s'appliquent en parallèle : tokens d'entrée, requêtes, tokens de sortie. <b>Une seule pleine suffit</b> : 429.",
+      "flux": [["tenants", "gw", "turq"], [["gw", "itpm", "rouge", "stop"], ["gw", "rpm", "turq"], ["gw", "otpm", "turq"]]], "on": ["tenants", "gw", "rpm", "otpm"], "mal": ["itpm"],
+      "blocs": { "gw": "jtvjtvjtvjtv" }, "val": { "rpm": 0.08, "itpm": 1, "otpm": 0.3 },
+      "ecran": "[j]// 300 requêtes par minute[/]\n[j]// de 12 000 tokens d'entrée[/]\n\nITPM    [r]3,6 M / 2 M[/]\nRPM       300 / 4 000\nOTPM  120 000 / 400 000\n\nHTTP [r]429[/]" },
+    { "leg": "Tu raccourcis les réponses de moitié. La jauge de sortie baisse, mais c'est l'entrée qui bloque : <b>pas un 429 de moins</b>.",
+      "flux": [["tenants", "gw", "turq"], [["gw", "itpm", "rouge", "stop"], ["gw", "rpm", "turq"], ["gw", "otpm", "turq"]]], "on": ["tenants", "gw", "rpm", "otpm"], "mal": ["itpm"],
+      "val": { "otpm": 0.15 },
+      "ecran": "[j]// réponses deux fois[/]\n[j]// plus courtes[/]\n\nITPM    [r]3,6 M / 2 M[/]\nRPM       300 / 4 000\nOTPM   [v]60 000[/] / 400 000\n\nHTTP [r]429[/]" },
+    { "leg": "Tu mets le début commun en cache. Les tokens <b>lus depuis le cache ne comptent pas</b> dans l'ITPM : la jauge pleine se vide, tout passe.",
+      "flux": [["tenants", "gw", "turq"], [["gw", "itpm", "turq"], ["gw", "rpm", "turq"], ["gw", "otpm", "turq"]], [["itpm", "claude", "turq"], ["rpm", "claude", "turq"], ["otpm", "claude", "turq"]]], "on": ["tenants", "gw", "rpm", "itpm", "otpm", "claude"],
+      "val": { "itpm": 0.3 },
+      "ecran": "[j]// usage d'une requête[/]\n\"cache_read_\n  input_tokens\": [v]10000[/],\n\"input_tokens\": [v]2000[/]\n\n[j]// 300 × 2 000 tokens[/]\nITPM  [v]600 000[/] / 2 M" },
+    { "leg": "Un seul tenant, en orange, importe 30 000 contrats. Il remplit l'ITPM, et tous les autres reçoivent des 429 : c'est le <b>noisy neighbor</b>.",
+      "flux": [["tenants", "gw", "orange", "30 000 contrats"], [["gw", "itpm", "rouge", "stop"], ["gw", "rpm", "turq"], ["gw", "otpm", "turq"]]], "on": ["tenants", "gw", "rpm", "otpm"], "mal": ["itpm"],
+      "blocs": { "gw": "jtoooooooooo" }, "val": { "itpm": 1, "otpm": 0.3 },
+      "ecran": "[j]// mardi, 10 h[/]\nITPM  [r]100 %[/]\nRPM     8 %\nOTPM   30 %\n\n1 tenant    30 000 contrats\n400 autres  [r]HTTP 429[/]" },
+    { "leg": "Un <b>quota par tenant</b>, compté en tokens, limite chacun dans ta gateway. L'import peut attendre : il part en batch, sur des limites séparées.",
+      "flux": [["gw", "batch", "orange", "import"], ["tenants", "gw", "turq"], [["gw", "itpm", "turq"], ["gw", "rpm", "turq"], ["gw", "otpm", "turq"]], [["itpm", "claude", "turq"], ["rpm", "claude", "turq"], ["otpm", "claude", "turq"]]], "on": ["tenants", "gw", "batch", "rpm", "itpm", "otpm", "claude"],
+      "blocs": { "gw": "jtvjtvjtvjtv" }, "val": { "itpm": 0.3 },
+      "ecran": "[j]// un seau par tenant[/]\nif (![v]seau[tenant][/].prend(n))\n  return 429\n\n[j]// l'import, promis sous 48 h[/]\nawait client.messages.batches\n  .create({ requests })" },
+    { "leg": "Un autre jour, la sortie est pleine : le cache n'y changerait rien. <b>Nomme la jauge pleine</b> avant de choisir ton levier.",
+      "flux": [["tenants", "gw", "turq"], [["gw", "itpm", "turq"], ["gw", "rpm", "turq"], ["gw", "otpm", "rouge", "stop"]]], "on": ["tenants", "gw", "rpm", "itpm"], "mal": ["otpm"],
+      "val": { "itpm": 0.35, "otpm": 0.98 },
+      "ecran": "ITPM plein\n  [v]cache, moins de passages[/]\nOTPM plein\n  [v]réponses courtes, effort[/]\nRPM plein\n  [v]regrouper, batch[/]\naucun plein, mais ça attend\n  [v]pool de connexions[/]" }
+  ]
+}

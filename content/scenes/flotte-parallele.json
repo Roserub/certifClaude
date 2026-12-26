@@ -1,0 +1,40 @@
+{
+  "titre": "Vertes séparément, rouges ensemble",
+  "noeuds": {
+    "orch": { "g": "code", "nom": "Orchestrateur", "ord": [1, 1], "tel": [2, 1] },
+    "contrat": { "g": "feuille", "c": "jaune", "nom": "Contrat", "ord": [1, 2], "tel": [2, 2] },
+    "a": { "g": "claude", "nom": "Agent A", "ord": [2, 1], "tel": [1, 2] },
+    "b": { "g": "claude", "nom": "Agent B", "ord": [2, 2], "tel": [3, 2] },
+    "revue": { "g": "toi", "nom": "Revue", "ord": [3, 1], "tel": [2, 3] },
+    "stock": { "type": "blocs", "c": "orange", "nom": "PR en attente", "ord": [3, 2], "tel": [1, 3] },
+    "file": { "type": "blocs", "c": "violet", "nom": "File de merge", "ord": [4, 1], "tel": [3, 3] },
+    "main": { "g": "branche", "c": "turq", "nom": "main", "ord": [5, 1], "tel": [3, 4] }
+  },
+  "tubes": [["orch", "a", { "tel": "hv" }], ["orch", "b", { "tel": "hv" }], ["orch", "contrat"], ["contrat", "a"], ["contrat", "b"], ["a", "revue", { "tel": "v" }], ["b", "revue", { "tel": "v" }], ["revue", "file"], ["file", "main"]],
+  "etapes": [
+    { "leg": "Deux agents, un <b>worktree</b> chacun : ses fichiers, sa branche. Personne n'écrase le travail de l'autre, et les deux PR sont vertes.",
+      "flux": [[["orch", "a", "turq"], ["orch", "b", "turq"]], [["a", "revue", "rose"], ["b", "revue", "rose"]]], "on": ["orch", "a", "b", "revue"],
+      "blocs": { "stock": "............", "file": "...." },
+      "ecran": "claude --worktree service-a\nclaude --worktree service-b\n\nisolé   [v]fichiers, branche[/]\ncommun  [r]ports, base,\n        identifiants[/]" },
+    { "leg": "On fusionne les deux, et main casse. L'une renomme une fonction, l'autre l'appelle encore : <b>vertes séparément, rouges ensemble</b>. Git n'a rien vu.",
+      "flux": [["revue", "file", "rose"], ["file", "main", "rouge"]], "on": ["revue", "file"], "mal": ["main"],
+      "blocs": { "file": "rr.." }, "nom": { "file": "Fusion directe" },
+      "ecran": "PR 1  renomme total()  [v]verte[/]\nPR 2  appelle total()  [v]verte[/]\nconflit git            [v]aucun[/]\n\n[j]// main, PR 1 + PR 2[/]\n[r]TypeError: panier.total is\n  not a function[/]" },
+    { "leg": "La <b>file de merge</b> teste chaque PR sur main plus celles qui la précèdent. La seconde est refusée avant de toucher main.",
+      "flux": [["revue", "file", "rose", "PR 1"], ["file", "main", "turq"], ["revue", "file", "rose", "PR 2"], ["file", "main", "rouge", "stop"]], "on": ["revue", "file", "main"],
+      "blocs": { "file": "tx.." }, "nom": { "file": "File de merge" },
+      "ecran": "main + PR 1            [v]vert[/]\nPR 1                   [v]fusionnée[/]\n\nmain + PR 1 + PR 2     [r]rouge[/]\nPR 2                   [r]sortie[/]" },
+    { "leg": "Mieux vaut éviter le conflit : le <b>contrat partagé est fusionné avant</b> le départ. Après un git fetch, les deux agents partent de la même base.",
+      "flux": [["orch", "contrat", "jaune", "fusionné"], [["contrat", "a", "jaune"], ["contrat", "b", "jaune"]], [["a", "revue", "rose"], ["b", "revue", "rose"]], ["revue", "file", "rose"], ["file", "main", "turq"]], "on": ["orch", "contrat", "a", "b", "revue", "file", "main"],
+      "blocs": { "file": "tt.." },
+      "ecran": "[j]# vague 1 : le contrat[/]\ngh pr merge 101 --squash\n[v]git fetch origin[/]\n\n[j]# vague 2 : les unités[/]\nclaude --worktree service-a\nclaude --worktree service-b" },
+    { "leg": "On passe à 12 agents. Ils ouvrent 18 PR par heure, la revue en lit 12 : <b>la file grossit de 6 PR par heure</b>, et les PR vieillissent.",
+      "flux": [[["a", "revue", "rose"], ["b", "revue", "rose"]], ["revue", "file", "turq"], ["file", "main", "turq"]], "on": ["a", "b", "file", "main"], "mal": ["revue"],
+      "blocs": { "stock": "xxxxxxxxxxxx", "file": "tttt" }, "nom": { "a": "Agents 1 à 6", "b": "Agents 7 à 12" },
+      "ecran": "12 agents × 1,5     18 PR/h\nCI                  20 PR/h\nrevue               [r]12 PR/h[/]\nfile de merge       16 PR/h\n\n[j]// au bout de 8 heures[/]\nen attente          [r]48 PR[/]" },
+    { "leg": "<b>L'étape la plus lente fixe le débit</b>. Huit agents suffisent à occuper la revue, et rien ne s'accumule. Un agent de plus n'ajouterait que de l'attente.",
+      "flux": [[["a", "revue", "rose"], ["b", "revue", "rose"]], ["revue", "file", "turq"], ["file", "main", "turq"]], "on": ["a", "b", "revue", "file", "main"],
+      "blocs": { "stock": "............", "file": "ttt." }, "nom": { "a": "Agents 1 à 4", "b": "Agents 5 à 8" },
+      "ecran": "revue               12 PR/h\nun agent           1,5 PR/h\n\n12 ÷ 1,5 =         [v]8 agents[/]\n\n[j]// au bout de 8 heures[/]\nen attente           [v]0 PR[/]" }
+  ]
+}

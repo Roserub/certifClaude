@@ -1,0 +1,40 @@
+{
+  "titre": "Filtrer d'abord, noter ensuite",
+  "noeuds": {
+    "code": { "g": "code", "nom": "Ton code", "ord": [1, 1], "tel": [2, 1] },
+    "filtre": { "g": "filtre", "c": "jaune", "nom": "Filtre", "ord": [2, 1], "tel": [2, 2] },
+    "prix": { "type": "jauge", "c": "orange", "nom": "Prix", "ord": [3, 1], "tel": [1, 1] },
+    "score": { "type": "jauge", "c": "turq", "nom": "Evals", "ord": [4, 1], "tel": [3, 1] },
+    "haiku": { "g": "claude", "nom": "Haiku", "ord": [1, 2], "tel": [1, 2] },
+    "sonnet": { "g": "claude", "nom": "Sonnet", "ord": [2, 2], "tel": [3, 2] },
+    "opus": { "g": "claude", "nom": "Opus", "ord": [3, 2], "tel": [1, 3] },
+    "fable": { "g": "claude", "nom": "Fable", "ord": [4, 2], "tel": [3, 3] }
+  },
+  "tubes": [["code", "filtre"], ["filtre", "haiku", { "ord": "v" }], ["filtre", "sonnet"], ["filtre", "opus", { "ord": "v", "tel": "vh" }], ["filtre", "fable", { "ord": "v", "tel": "vh" }]],
+  "etapes": [
+    { "leg": "Quatre tiers. De Haiku à Fable, le plafond d'intelligence monte, et <b>le prix et la latence montent avec lui</b>.",
+      "flux": [["code", "filtre", "turq"], ["filtre", "haiku", "turq"], ["filtre", "sonnet", "turq"], ["filtre", "opus", "turq"], ["filtre", "fable", "turq"]], "on": ["code", "filtre", "haiku", "sonnet", "opus", "fable"],
+      "val": { "prix": 0, "score": 0 },
+      "ecran": "[j]// sortie, par million[/]\n[j]// de tokens, et latence[/]\n\nHaiku 5.5   [v]0,50 $[/]  minimale\nSonnet 5.6    [v]10 $[/]  basse\nOpus 5.6      [v]20 $[/]  modérée\nFable 5.2     [v]40 $[/]  modérée" },
+    { "leg": "200 000 tickets à trier chaque jour. Par réflexe, tu prends <b>le plus capable</b>. Le tri est bon, la facture est au plafond.",
+      "flux": [["code", "filtre", "turq", "200 000 tickets"], ["filtre", "fable", "turq"]], "on": ["code", "filtre", "fable"], "mal": ["prix"],
+      "val": { "prix": 1, "score": 0.97 }, "nom": { "prix": "Prix : 40 $", "score": "Evals : 97 %" },
+      "ecran": "Fable 5.2, une journée\n\nentrée 100 M ×  8 $ = 800 $\nsortie   4 M × 40 $ = 160 $\ntotal                 [r]960 $[/]\n\n[j]// 500 tokens par ticket,[/]\n[j]// thinking non compté[/]" },
+    { "leg": "Même tri avec Haiku. Les evals bougent à peine, <b>le prix s'effondre</b> : tâche simple, gros volume, résultat facile à vérifier.",
+      "flux": [["code", "filtre", "turq", "200 000 tickets"], ["filtre", "haiku", "turq"]], "on": ["code", "filtre", "haiku"],
+      "val": { "prix": 0.0125, "score": 0.96 }, "nom": { "prix": "Prix : 0,50 $", "score": "Evals : 96 %" },
+      "ecran": "Haiku 5.5, même journée\n\nentrée 100 M × 0,10 $ = 10 $\nsortie   4 M × 0,50 $ =  2 $\ntotal                   [v]12 $[/]\n\n[j]// 80 fois moins cher[/]\n[j]// scores d'evals : exemple[/]" },
+    { "leg": "Un contrat interdit toute conservation (ZDR). Opus 5.6 et Fable exigent 30 jours de rétention : <b>éliminés avant toute note</b>.",
+      "flux": [["code", "filtre", "turq", "sous ZDR"], [["filtre", "opus", "rouge", "stop"], ["filtre", "fable", "rouge", "stop"]], [["filtre", "haiku", "turq"], ["filtre", "sonnet", "turq"]]], "on": ["code", "filtre", "haiku", "sonnet"], "mal": ["opus", "fable"],
+      "val": { "prix": 0, "score": 0 }, "nom": { "prix": "Prix", "score": "Evals" },
+      "ecran": "[j]// même requête, sous ZDR[/]\n\nclaude-fable-5-2     [r]400[/]\nclaude-opus-5-6      [r]400[/]\n  [r]invalid_request_error[/]\n\nclaude-sonnet-5-6    [v]200[/]\nclaude-haiku-5-5     [v]200[/]" },
+    { "leg": "Sans cette contrainte, une tâche dure : deux heures de refactoring. Opus passe le filtre, mais <b>échoue aux evals, même à effort élevé</b>.",
+      "flux": [["code", "filtre", "turq", "refactoring"], ["filtre", "opus", "turq"]], "on": ["code", "filtre", "opus"], "mal": ["score"],
+      "val": { "prix": 0.5, "score": 0.58 }, "nom": { "prix": "Prix : 20 $", "score": "Evals : 58 %" },
+      "ecran": "[j]// seuil fixé avant : 90 %[/]\n\nOpus 5.6\n  effort medium      41 %\n  effort high        52 %\n  effort xhigh       [r]58 %[/]\n\n[j]// scores d'evals : exemple[/]" },
+    { "leg": "Là, Fable se justifie. La règle : tu filtres, tu notes, et tu gardes <b>le moins cher de ceux qui passent tes evals</b>.",
+      "flux": [["code", "filtre", "turq", "refactoring"], ["filtre", "fable", "turq"]], "on": ["code", "filtre", "fable"],
+      "val": { "prix": 1, "score": 0.93 }, "nom": { "prix": "Prix : 40 $", "score": "Evals : 93 %" },
+      "ecran": "[j]1. Filtrer[/]\n   accès, rétention,\n   plateforme, paramètres\n[j]2. Noter[/]\n   qualité, latence, coût\n\nseuil                90 %\nOpus 5.6             [r]58 %[/]\nFable 5.2            [v]93 %[/]" }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "titre": "Trouver le composant qui cède en premier",
+  "noeuds": {
+    "salaries": { "g": "toi", "nom": "Salariés", "ord": [1, 1], "tel": [1, 1] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [2, 1], "tel": [2, 1] },
+    "file": { "type": "blocs", "c": "orange", "nom": "File d'attente", "ord": [3, 1], "tel": [3, 1] },
+    "conseillers": { "g": "casque", "c": "violet", "nom": "Conseillers", "ord": [4, 1], "tel": [3, 2] },
+    "demande": { "type": "afficheur", "c": "orange", "nom": "Demande", "ord": [1, 2], "tel": [1, 2] },
+    "tokens": { "type": "afficheur", "c": "rose", "nom": "Capacité tokens", "ord": [2, 2], "tel": [2, 2] },
+    "revue": { "type": "afficheur", "c": "violet", "nom": "Capacité revue", "ord": [4, 2], "tel": [3, 3] }
+  },
+  "tubes": [["salaries", "claude"], ["claude", "file"], ["file", "conseillers"], ["salaries", "demande"], ["claude", "tokens"], ["conseillers", "revue"]],
+  "etapes": [
+    { "leg": "En pilote, 40 demandes par minute. Claude répond, et <b>une demande sur vingt</b> part chez un conseiller. Tout tient, donc personne ne calcule rien.",
+      "flux": [["salaries", "claude", "orange"], ["claude", "salaries", "rose", "réponse"], ["claude", "file", "orange", "5 %"], ["file", "conseillers", "orange"]], "on": ["salaries", "claude", "file", "conseillers", "demande"],
+      "blocs": { "file": "o........." }, "txt": { "demande": "40 / min", "tokens": "?", "revue": "?" },
+      "ecran": "[j]// par demande[/]\nappels à Claude        [v]4[/]\nrecherches             [v]2[/]\nappel au CRM           [v]1[/]\nrevue humaine        [v]5 %[/]\n\n[j]// l'équipe de revue[/]\n10 conseillers\n4 minutes par dossier" },
+    { "leg": "Ouverture à toute l'entreprise : 120 demandes par minute. L'API ne renvoie aucune erreur, et pourtant <b>la file ne fait que grandir</b>.",
+      "flux": [["demande", "salaries", "orange"], ["salaries", "claude", "orange"], ["claude", "file", "orange", "5 %"], ["file", "conseillers", "rouge", "stop"]], "on": ["salaries", "claude", "file", "conseillers", "demande"], "mal": ["conseillers"],
+      "blocs": { "file": "oooxxx...." }, "txt": { "demande": "120 / min" },
+      "ecran": "[j]// file des conseillers[/]\n09:00      0 dossier\n09:10     [r]35[/] dossiers\n09:20     [r]70[/] dossiers\n09:30    [r]105[/] dossiers\n\n[j]// API Claude[/]\nerreurs 429      [v]0[/]" },
+    { "leg": "Le réflexe : doubler le quota de tokens. Claude n'était pas saturé, alors <b>rien ne change</b>. La file grandit au même rythme.",
+      "flux": [["tokens", "claude", "rose", "quota × 2"], ["claude", "file", "orange", "5 %"], ["file", "conseillers", "rouge", "stop"]], "on": ["salaries", "claude", "file", "conseillers", "demande", "tokens"], "mal": ["conseillers"],
+      "blocs": { "file": "oooxxxxxxx" }, "txt": { "tokens": "× 2" },
+      "ecran": "[j]// tokens d'entrée par minute[/]\navant      2 000 000\naprès      [v]4 000 000[/]\n\n[j]// file des conseillers[/]\n09:40    [r]140[/] dossiers\n09:50    [r]175[/] dossiers\n10:00    [r]210[/] dossiers" },
+    { "leg": "Calcule au lieu de deviner : chaque limite, divisée par ce qu'une demande consomme. <b>La revue cède à 50</b>, bien avant les tokens. Voilà le goulot.",
+      "flux": [[["claude", "tokens", "rose"], ["conseillers", "revue", "rouge"]]], "on": ["claude", "conseillers", "demande", "tokens", "revue"], "mal": ["conseillers", "revue"],
+      "txt": { "tokens": "333 / min", "revue": "50 / min" },
+      "ecran": "[j]// capacité, demandes / min[/]\nrevue humaine       [r]50[/]\ntokens d'entrée    [v]167[/]\n  quota doublé     [v]333[/]\nCRM                [v]800[/]\nrecherche        [v]1 500[/]\n\n[j]// demande à tenir : 120[/]" },
+    { "leg": "Claude règle plus de cas seul, et la revue passe de 5 à 2 % des demandes. Sa capacité monte à <b>125 demandes par minute</b> : la file se vide.",
+      "flux": [["salaries", "claude", "orange"], ["claude", "salaries", "rose", "réponse"], ["claude", "file", "orange", "2 %"], ["file", "conseillers", "orange"], ["conseillers", "revue", "violet"]], "on": ["salaries", "claude", "file", "conseillers", "demande", "tokens", "revue"],
+      "blocs": { "file": "oooo......" }, "txt": { "revue": "125 / min" },
+      "ecran": "[j]// capacité de la revue[/]\navant   10 ÷ (5 % × 4 min)\n        = [r]50[/] par minute\naprès   10 ÷ (2 % × 4 min)\n        = [v]125[/] par minute\n\n[j]// occupation à 120 : 96 %[/]\n[j]// c'est encore trop juste[/]" },
+    { "leg": "La règle : <b>la plus petite capacité commande</b>, humains compris. Trouve-la avant d'acheter, puis vise 70 à 80 % d'occupation.",
+      "flux": [["salaries", "claude", "orange"], [["claude", "salaries", "rose"], ["claude", "file", "orange", "2 %"]], ["file", "conseillers", "orange"], ["conseillers", "revue", "violet"]], "on": ["salaries", "claude", "file", "conseillers", "demande", "tokens", "revue"],
+      "blocs": { "file": "o........." }, "txt": { "revue": "162 / min" }, "nom": { "conseillers": "13 conseillers" },
+      "ecran": "[j]// occupation à 120 / min[/]\nrevue humaine     [v]74 %[/]\ntokens d'entrée   [v]36 %[/]\nCRM               [v]15 %[/]\nrecherche          [v]8 %[/]\n\n[j]// revue, 13 conseillers[/]\n13 ÷ (2 % × 4 min) = 162" }
+  ]
+}

@@ -19,7 +19,7 @@ export function css() {
     face('Atkinson Hyperlegible Next Variable', `${A}-normal.woff2`, '200 800'), face('Atkinson Hyperlegible Next Variable', `${A}-italic.woff2`, '200 800', 'italic'),
     face('Gabarito Variable', `${N}-variable/gabarito/files/gabarito-latin-wght-normal.woff2`, '400 900'),
     face('JetBrains Mono', `${N}/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2`, '400 500'),
-    read('src/styles.css'), read('src/diagrams.css'),
+    read('src/styles.css'), read('src/scene.css'), read('src/diagrams.css'),
   ].join('\n');
 }
 const renderQ = (q) => ({ ...q, stem: inline(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })) });

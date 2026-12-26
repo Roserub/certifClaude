@@ -1,0 +1,37 @@
+{
+  "titre": "Mourir en route sans rien faire deux fois",
+  "noeuds": {
+    "journal": { "type": "blocs", "c": "jaune", "nom": "Pas de journal", "ord": [1, 1], "tel": [2, 1] },
+    "pod1": { "g": "code", "nom": "Agent, pod 1", "ord": [2, 1], "tel": [1, 2] },
+    "git": { "g": "branche", "c": "violet", "nom": "API Git", "ord": [3, 1], "tel": [2, 3] },
+    "prs": { "type": "blocs", "c": "violet", "nom": "PR ouvertes", "ord": [4, 1], "tel": [3, 3] },
+    "pod2": { "g": "code", "nom": "Agent, pod 2", "ord": [2, 2], "tel": [3, 2] }
+  },
+  "tubes": [["pod1", "journal", { "tel": "vh" }], ["pod1", "git", { "tel": "vh" }], ["git", "prs"], ["pod2", "journal", { "ord": "hv", "tel": "vh" }], ["pod2", "git", { "ord": "hv", "tel": "hv" }]],
+  "etapes": [
+    { "leg": "Un agent migre huit dépôts et ouvre une pull request par dépôt. Quatre sont faites, mais son avancement <b>n'existe que dans la mémoire du pod</b>.",
+      "flux": [["pod1", "git", "turq", "ouvrir la PR"], ["git", "prs", "violet"]], "on": ["pod1", "git", "prs"],
+      "blocs": { "journal": "........", "prs": "vvvv...." },
+      "ecran": "[j]// mémoire du pod 1[/]\nfacturation     [v]fait[/]\ncatalogue       [v]fait[/]\ncomptes         [v]fait[/]\nlivraison       [v]fait[/]\npaie            à faire\n\n[j]// copie hors du pod[/]\n[r]aucune[/]" },
+    { "leg": "Le pod meurt. Un autre démarre, <b>il ne sait rien</b>, et il repart du premier dépôt. Les quatre pull requests existent maintenant en double.",
+      "flux": [["git", "pod1", "rouge", "stop"], ["pod2", "git", "rouge", "ouvrir la PR"], ["git", "prs", "rouge"]], "on": ["pod2", "git", "prs"], "mal": ["pod1"],
+      "blocs": { "prs": "vvvvxxxx" },
+      "ecran": "[j]// pods[/]\nagent-1       [r]OOMKilled[/]\nagent-2       [v]Running[/]\n\n[j]// PR ouvertes par dépôt[/]\nfacturation   [r]2[/]\ncatalogue     [r]2[/]\ncomptes       [r]2[/]\nlivraison     [r]2[/]" },
+    { "leg": "On recommence, avec un <b>journal hors du pod</b>. L'agent y écrit sa demande avant d'agir, puis le résultat dès qu'il l'obtient.",
+      "flux": [["pod1", "journal", "orange", "demande"], ["pod1", "git", "turq", "ouvrir la PR"], ["git", "prs", "violet"], ["pod1", "journal", "jaune", "résultat"]], "on": ["pod1", "journal", "git", "prs"],
+      "blocs": { "journal": "jjjj....", "prs": "vvvv...." }, "nom": { "journal": "Journal" },
+      "ecran": "[j]// journal[/]\ncomptes     demande\ncomptes     [v]PR 510[/]\nlivraison   demande\nlivraison   [v]PR 511[/]" },
+    { "leg": "Le pire moment pour mourir : la cinquième pull request est ouverte, <b>mais le résultat n'est pas noté</b>. Le journal et la réalité ne disent plus la même chose.",
+      "flux": [["pod1", "journal", "orange", "demande"], ["pod1", "git", "turq", "ouvrir la PR"], ["git", "prs", "violet"], ["git", "pod1", "rouge", "stop"]], "on": ["journal", "git", "prs", "pod1"], "mal": ["pod1"],
+      "blocs": { "journal": "jjjjo...", "prs": "vvvvv..." },
+      "ecran": "[j]// journal[/]\nlivraison   demande\nlivraison   [v]PR 511[/]\npaie        demande\npaie        [r]aucun résultat[/]\n\n[j]// API Git[/]\npaie        [v]PR 512, ouverte[/]" },
+    { "leg": "Le pod 2 lit le journal et voit une demande sans résultat. Il ne rejoue pas : <b>il interroge l'API avec la même clé</b>, puis note la réponse.",
+      "flux": [["journal", "pod2", "orange"], ["pod2", "git", "turq", "clé connue ?"], ["git", "pod2", "violet", "oui, PR 512"], ["pod2", "journal", "jaune", "résultat"]], "on": ["pod2", "journal", "git", "prs"],
+      "blocs": { "journal": "jjjjj..." },
+      "ecran": "cle = [v]\"migration-ci/paie\"[/]\n\npr = chercher_pr(cle)\nif pr is None:\n    pr = ouvrir_pr(cle)\n\njournal.noter(cle, pr.numero)\n[j]# PR 512, déjà ouverte[/]" },
+    { "leg": "Huit dépôts, huit pull requests, malgré un crash. La règle : <b>note la demande, agis avec une clé stable, note le résultat</b>.",
+      "flux": [["pod2", "journal", "orange", "demande"], ["pod2", "git", "turq", "avec sa clé"], ["git", "prs", "violet"], ["pod2", "journal", "jaune", "résultat"]], "on": ["pod2", "journal", "git", "prs"],
+      "blocs": { "journal": "jjjjjjjj", "prs": "vvvvvvvv" },
+      "ecran": "[j]# 1. avant tout effet[/]\njournal.ajouter(demande)\n\n[j]# 2. la même clé à la reprise[/]\nexecuter(appel, cle)\n\n[j]# 3. avant le tour suivant[/]\njournal.ajouter(resultat)" }
+  ]
+}
