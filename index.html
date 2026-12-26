@@ -21948,6 +21948,8 @@ function music(mx, light = () => 0) {
     final(t) { if (!on || state === 'final') return; cut(t, 1.5); state = 'final'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.7, t, 1.5); },
     /* Juste : l'orchestre s'efface sous l'accord. Raté : il se tait net, et la moquerie entre dans le silence. */
     answered(t, ok, wait = ok ? 1.9 : 2.6) { if (!on || mode === 'exam') return; cut(t, ok ? 0.7 : 0.2); fade(0, t, ok ? 0.16 : 0.025); api.nocturne(t + wait, ok); fadeAt = t + 60; },
+    /* Raté, mais la question reste ouverte : la musique se tait le temps de la moquerie, puis reprend où elle en était. */
+    duck(t, wait) { if (!on || mode === 'exam') return; fade(0, t, 0.03); for (const { gain } of [bus.mus, bus.piste]) gain.setTargetAtTime(VOL, t + wait, 0.6); },
     nocturne(t, clair) { on = true; lum = clamp(light() || 0, 0, 1); bright = clair; state = 'reading'; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.75, t - 0.1, 0.25); },
     /* La question n'est plus à l'écran : silence, jusqu'à son retour. */
     rest(t) { if (!on || state === 'quiet') return; cut(t, 1.4); fade(0, t, 0.4); state = 'quiet'; },
@@ -21997,6 +21999,8 @@ function ready() { if (etat === 'muet' || !boot()) return false; prepare(); if (
 for (const ev of ['pointerdown', 'keydown']) document.addEventListener(ev, () => { const first = !touched; touched = Date.now(); if (ready() && first && quiz && etat === 'tout' && !mu.on) { launch(quiz); if (fin) mu.final(now()); } }, { capture: true, passive: true });
 
 /* La question en cours est-elle à l'écran ? Sinon la musique se tait : on ne lit pas un cours sous pression. */
+/* La question en cours attend-elle encore une réponse ? */
+const ouverte = () => !!document.querySelector(document.querySelector('#jeu[open]') ? '#jeu .opt:not(:disabled)' : '#deck .opt:not(:disabled),#t .opt:not(:disabled),#zone .opt:not(:disabled)');
 const shown = () => { const q = document.querySelector('#jeu[open] .q') || document.querySelector('#deck .q,#t .q,#zone .q'); if (!q) return false; const b = q.getBoundingClientRect(); return b.height > 0 && b.bottom > 90 && b.top < innerHeight - 90; };
 let gone = 0, seenAt = 0, index = 0;
 function loop() {
@@ -22004,7 +22008,10 @@ function loop() {
   const c = Date.now();
   if (c - seenAt > 400) {
     seenAt = c; gone = shown() ? 0 : gone || c;
-    if (mu.mode !== 'exam') { if (gone && c - gone > 900) { mu.rest(now()); away = true; } else if (!gone && away) { away = false; if (document.querySelector('.opt:not(:disabled)')) mu.question(now(), { index }); } }
+    if (mu.mode !== 'exam') {
+      if (gone && c - gone > 900) { mu.rest(now()); away = true; } else if (!gone && away) { away = false; if (ouverte()) mu.question(now(), { index }); }
+      else if (!gone && mu.state === 'open' && !ouverte()) mu.answered(now(), false, 0.3); /* « Montre-moi la réponse » */
+    }
     if (c - touched > 240e3 && mu.mode !== 'exam') mu.rest(now());
   }
   mu.pump(mx.ctx.currentTime + 0.25);
@@ -22027,7 +22034,13 @@ function sound(name, d = {}) {
   }
   if (name === 'question') { if (tout && quiz) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
   if (name === 'exam-final') { if (tout) { if (!mu.on) launch({ mode: 'exam', wait: 0 }); mu.final(t); } return; }
-  if (name === 'answer-right' || name === 'answer-wrong') { asked++; const ok = name === 'answer-right'; if (ok) lastRight = c; const s = t + (ok ? 0.05 : 0.38), len = fx[name](s, { ...d, lost }); mu.answered(t + 0.02, ok, ok ? 1.9 : 0.4 + len); return; }
+  if (name === 'answer-right' || name === 'answer-wrong') { asked++; const ok = name === 'answer-right'; if (ok) lastRight = c; const s = t + (ok ? 0.05 : 0.38), len = fx[name](s, { ...d, lost });
+    if (ok) return mu.answered(t + 0.02, true, 1.9);
+    /* La page ne ferme les réponses qu'après cet événement : on regarde juste après si la question se rejoue. */
+    return void setTimeout(() => {
+      const w = 0.4 + len; if (!ouverte()) return mu.answered(now(), false, w); if (!tout) return;
+      if (mu.on && mu.state === 'open') mu.duck(now(), w); else if (mu.on) mu.question(now() + w, { index }); else launch({ ...(quiz || { total: 10 }), wait: w });
+    }, 0); }
   if (name === 'quiz-end') mu.stop(t, 0.08); if (name === 'quiz-leave') return mu.stop(t, 0.4);
   /* La fenêtre s'allume et les confettis partent après l'accord, pas dessus. */
   if (name === 'window') return fx.window(t + (c - lastRight < 300 ? 0.7 : 0));
@@ -22039,13 +22052,14 @@ function sound(name, d = {}) {
 const FORTS = new Set(['door', 'flip', 'quiz-start', 'quiz-end']); let forts = 0;
 document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail || {}; if (!name) return; if (FORTS.has(name)) forts++; sound(name, d); });
 
-/* La musique se lève quand la souris hésite au-dessus des réponses, avant même le premier clic. */
-let hover = 0;
-document.addEventListener('pointerover', (ev) => {
-  const o = ev.pointerType === 'mouse' && ev.target.closest?.('#deck .opt:not(:disabled)'); if (!o) { if (!ev.target.closest?.('#deck')) clearTimeout(hover); return; }
-  if (!touched || etat !== 'tout' || mu?.on) return; clearTimeout(hover); hover = setTimeout(() => { if (o.isConnected && !o.disabled && ready() && !mu.on) launch({ total: 10, wait: 0 }); }, 450);
-}, { passive: true });
-window.addEventListener('hashchange', () => { clearTimeout(hover); if (mu?.on && !quiz) mu.stop(now(), 0.4); });
+/* La musique se lève dès que les réponses d'un QCM de module sont à l'écran, sans attendre qu'on en ait choisi une.
+   (Le navigateur exige seulement d'avoir cliqué une fois quelque part.) */
+setInterval(() => {
+  if (!touched || etat !== 'tout' || document.hidden || mu?.on || Date.now() - touched > 240e3) return;
+  const o = document.querySelector('#deck .ops'); if (!o?.querySelector('.opt:not(:disabled)')) return;
+  const q = o.getBoundingClientRect(); if (q.height > 0 && q.top < innerHeight - 120 && q.bottom > 120 && ready() && !mu.on) launch({ total: 10, wait: 0 });
+}, 600);
+window.addEventListener('hashchange', () => { if (mu?.on && !quiz) mu.stop(now(), 0.4); });
 
 /* Les clics ordinaires, reconnus à ce qu'on touche. data-sfx="none" rend muet, data-sfx="flip" force un son. */
 document.addEventListener('click', (ev) => {
