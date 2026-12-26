@@ -24200,7 +24200,7 @@ globalThis.SCENE = (() => {
     const boucle = (n) => { if (!vu || document.hidden) { der = 0; return; } const d = der ? Math.min(0.1, (n - der) / 1000) : 0.0001; der = n; temps += d; av = Math.min(2, av + d / duree()); trace(d); requestAnimationFrame(boucle); };
     const pars = () => { if (!der && vu && !document.hidden && !calme() && auto) requestAnimationFrame(boucle); };
     pas.forEach((b, i) => { b.onclick = () => va(i); }); prec.onclick = () => va(et - 1); suiv.onclick = () => va(et === E.length - 1 ? 0 : et + 1);
-    const io = new IntersectionObserver(([z]) => { vu = z.isIntersecting; pars(); }, { threshold: 0.15 }); io.observe(sc); const ro = new ResizeObserver(() => { installe(); if (calme() || !auto) fige(); }); ro.observe(sc); document.addEventListener('visibilitychange', pars); va(0);
+    const io = new IntersectionObserver(([z]) => { vu = z.isIntersecting; pars(); }); io.observe(el); const ro = new ResizeObserver(() => { installe(); if (calme() || !auto) fige(); }); ro.observe(sc); document.addEventListener('visibilitychange', pars); va(0);
     return { va, arrete() { vu = false; io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', pars); }, plan: () => P };
   }
   return { monte, plan, partition, nu, LET, mur, jalons, bulle };
