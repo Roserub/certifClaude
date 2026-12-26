@@ -58,7 +58,8 @@
   "sla-07": "ecrire-un-slo-probabiliste",
   "sla-08": "les-sept-promesses-intenables",
   "sla-09": "calculer-la-disponibilite-composee",
-  "sla-10": "les-questions-de-discovery"
+  "sla-10": "les-questions-de-discovery",
+  "sla-11": "les-sept-promesses-intenables"
  },
  "moqueries": [
   "Promise en 2 minutes. Fausse en 2 secondes.",

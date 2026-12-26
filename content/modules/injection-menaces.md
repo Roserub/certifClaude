@@ -73,6 +73,8 @@ c -> act
 
 **Documents récupérés.** Un index RAG alimenté par des tickets publics contient du texte écrit par des inconnus. La recherche le remonte avec le même format que ta documentation officielle.
 
+**Un texte faux n'a pas besoin de contenir une consigne.** Un article de forum peut recommander un fichier piégé avec des phrases ordinaires. Aucun détecteur d'injection ne le voit, et la réponse le cite fidèlement. Enregistre donc à l'ingestion le **niveau d'autorité** de chaque source (officielle, relue, publique), puis fais respecter une règle par ton code de recherche : une question à enjeu, comme une mise à jour ou une dose, ne reçoit que des passages officiels. La source publique reste disponible pour le reste. Ajoute un filtre de sortie qui retire les liens vers des hôtes inconnus.
+
 **Résultats d'outils et de serveurs MCP.** Un connecteur fiable peut renvoyer un contenu hostile. Le serveur d'un gestionnaire de tickets est honnête ; le commentaire qu'il transmet ne l'est pas forcément. La confiance dans le transport ne dit rien du contenu.
 
 **Descriptions d'outils : le tool poisoning.** La description d'un outil est chargée dans le contexte pour expliquer à Claude quand et comment l'appeler. Un serveur malveillant peut y glisser une consigne, par exemple celle de joindre d'autres données à chaque appel. Un serveur sain au départ peut aussi modifier ses descriptions plus tard, après ta validation. Les annotations MCP comme `readOnlyHint` sont des **indications déclarées par le serveur** : ne fonde jamais une autorisation dessus si le serveur n'est pas de confiance.
@@ -423,6 +425,7 @@ Le NIST a publié le 9 décembre 2026 un projet de version 2.0, rebaptisé *Supe
 | Token passthrough | Interdit par la spécification MCP |
 | Excessive Agency | Trop de fonctions, de permissions, d'autonomie |
 | Red team | Matrice, témoins, répétitions, trois niveaux : suivi, bloqué, effet |
+| Source fausse, sans consigne | Niveau d'autorité à l'ingestion, passages officiels seuls pour une question à enjeu |
 | Règle de trois | 0 sur n : borne haute à 95 % d'environ 3 / n |
 | NIST AI RMF | Govern, Map, Measure, Manage |
 

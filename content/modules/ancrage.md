@@ -267,7 +267,7 @@ C'est le même réflexe que suivre un paquet : tu cherches le dernier saut où i
 | Candidat présent, absent de l'envoi | Reranking | Comparer le rang avant et après | Autre reranker, k final un peu plus large |
 | Passage envoyé, réponse contraire | Génération | Envoyer ce passage **seul** | Consignes, ordre des passages, moins de bruit, modèle |
 | Réponse sans aucun passage pertinent | Fallback | Lire la note du premier passage | Seuil et abstention |
-| Réponse fidèle à une vieille version | Ingestion | Comparer la date citée et la date en vigueur | Retirer l'ancienne version, filtrer par date |
+| Réponse fidèle à une vieille version | Ingestion | Comparer la date citée et la date en vigueur | Retirer l'ancienne version si plus aucun cas ne l'utilise. Sinon garder les deux avec leurs dates de validité, et filtrer sur la date du cas |
 
 Le test du **passage seul** (*oracle context*) est le plus rentable. Donne à la main le bon passage, avec la même question et le même prompt. Si la réponse devient juste, le modèle et le prompt savent faire : la faute est en amont. Si elle reste fausse, inutile de toucher à la recherche.
 

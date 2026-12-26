@@ -114,6 +114,8 @@ La même plainte, « c'est lent et parfois ça échoue », cache des causes diff
 
 Un bon retry a quatre propriétés : il attend de plus en plus longtemps (**backoff exponentiel**), il ajoute une part de hasard pour que mille clients ne reviennent pas à la même seconde (**jitter**), il obéit à `retry-after` quand l'en-tête est là, et il s'arrête.
 
+`retry-after` ne dispense pas du jitter. Si 1 200 clients reçoivent la même valeur et attendent exactement 20 secondes, ils reviennent tous ensemble et provoquent la vague suivante. Attends la durée indiquée **plus** un court délai aléatoire, jamais moins. Et si les départs sont planifiés, étale-les : une file lissée évite la première vague.
+
 Les SDK officiels font déjà tout cela. Par défaut, ils réessaient **deux fois**, soit trois tentatives en tout, sur les erreurs de connexion, les timeouts, et les codes 408, 409, 429 et 500 et plus. Ils suivent `retry-after`, et sinon attendent entre 0,5 et 8 secondes avec du jitter. Un en-tête `x-should-retry` du serveur a le dernier mot.
 
 ```python
@@ -330,6 +332,29 @@ Essaie avec et sans clé : augmente le taux de timeouts, puis le nombre de tenta
 ::: lab retry
 :::
 
+### Plusieurs services, tout ou rien
+
+Un voyage demande un vol, un hôtel et une voiture chez trois fournisseurs. Aucune transaction ne les couvre ensemble : si l'hôtel refuse après le paiement du vol, le client a un billet inutile. Une clé d'idempotence n'aide pas, car elle évite les doublons et pas les lots incomplets.
+
+Regarde d'abord si chaque service sait **réserver sans engager** : une option gratuite avec une date d'expiration, souvent appelée *hold*. Ton code pose toutes les options, les confirme seulement si elles sont toutes accordées, et libère les autres sinon.
+
+Si l'option n'existe pas, exécute d'abord les étapes faciles à annuler et garde l'irréversible pour la fin. Prévois aussi une **compensation** par étape, c'est-à-dire l'action qui la défait : annuler, rembourser. Cette suite d'étapes compensables s'appelle une **saga**. Elle s'écrit dans le code, jamais dans une consigne à l'agent.
+
+```flow
+title: Tout confirmer d'un coup, ou savoir tout défaire
+caption: Les deux chemins vivent dans ton code. Claude demande le voyage, il ne choisit pas l'ordre.
+dir: TB
+node q "Réserver sans\ns'engager ?" plain
+node h "Poser les options\nvol, hôtel, voiture" code
+node s "L'annulable d'abord\nl'irréversible en dernier" code
+node ok "Tout confirmer\nou tout libérer" ok
+node comp "Une étape échoue ?\ndéfaire les précédentes" danger
+q -> h "oui"
+q -> s "non"
+h -> ok
+s -> comp
+```
+
 ### Bien choisir la clé
 
 C'est le détail qui sépare une bonne réponse d'une réponse presque bonne.
@@ -403,5 +428,6 @@ L'appel à Claude, lui, n'est pas idempotent non plus. Rejoué, il produit une n
 | Circuit breaker | Par plateforme et modèle ; ni refus ni 400 |
 | Fallback | Parité, conformité, quota sans cache, thinking perdu, rester sur le modèle qui a répondu |
 | Effet de bord | Clé d'intention métier, faite par le code, vérifiée par le service |
+| Plusieurs services, tout ou rien | Options posées puis confirmées ensemble, sinon compensation par étape (saga) |
 
 **Le réflexe** : avant de choisir un remède, demande si la même requête, renvoyée à l'identique dans une minute, a une raison de réussir.

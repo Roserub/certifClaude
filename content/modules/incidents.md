@@ -80,6 +80,8 @@ Cinq questions, en cinq minutes, dans cet ordre.
 4. **Qu'est-ce qui a changé ?** Prompt, modèle, outil, index, configuration, trafic.
 5. **Chez nous ou chez le fournisseur ?** Compare tes erreurs avec la page d'état.
 
+Pour savoir si le fournisseur est en cause, la page d'état ne suffit pas. Deux comparaisons l'isolent. Regarde d'abord la durée des **seuls appels au modèle**, avant et après le début du problème : si elle n'a pas bougé, l'attente vient d'ailleurs, par exemple de la recherche ou d'un outil. Regarde ensuite le **même modèle dans un autre service** qui ne partage pas tes composants : s'il est lent aussi, le modèle ou la plateforme est en cause. Le temps de réponse total, lui, mélange tout et ne désigne personne.
+
 ```matrix
 title: La gravité suit l'irréversibilité d'abord, l'étendue ensuite
 x "Le dommage est" "réversible" "irréversible"
@@ -140,11 +142,15 @@ Un interrupteur jamais essayé est une hypothèse. Actionne-le lors d'un exercic
 
 Prompt, identifiant du modèle, définitions d'outils, réglages et version de l'index forment **une seule version**. Si tu reviens au prompt 41 en gardant les outils de la version 42, le prompt parle d'un outil qui n'existe plus. La préparation de cet ensemble est dans [le changement en production](#/m/mcp-prod-changements).
 
+**La durée du retour compte.** Si le prompt est compilé dans l'image, revenir en arrière demande un build et un déploiement, souvent une heure. Range les versions publiées dans une configuration que le service lit à l'exécution : le rollback devient un changement de numéro de version. Garde la revue et les evals à la publication, pas au moment du retour vers une version déjà validée.
+
 Trois effets de bord à prévoir :
 
 - **Les sessions en cours gardent leur configuration.** Avec Managed Agents, une session est attachée à une version de l'agent à sa création. Revenir en arrière protège les nouvelles sessions. Les anciennes doivent être interrompues à part.
 - **Le cache repart de zéro**, donc la consommation d'entrée monte pendant quelques minutes. Vérifie ta marge de quota avant de déplacer tout le trafic.
 - **Les données écrites restent.** Mémoire, fiches et courriels demandent leur propre réparation.
+
+Pour des **données fausses déjà écrites**, trois gestes avant de clore. Retrouve les lignes écrites par la version fautive grâce à son numéro de version dans les traces, exporte-les, puis mets-les en quarantaine et recalcule-les. Cherche ensuite **qui les a lues** : une règle d'accès ou un autre agent a pu agir dessus, et cet effet se corrige à part. Évite de restaurer toute la base : tu effacerais aussi le travail correct fait par d'autres pendant l'incident.
 
 Enfin, **fige les preuves** avant de nettoyer : traces des cas touchés, version déployée, extrait de la mémoire. Purger trop vite supprime la cause avec le symptôme.
 
@@ -309,6 +315,8 @@ Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system 
 | Sessions en cours | Gardent leur version : les interrompre à part |
 | Message | Impact, consigne, prochain rendez-vous, aucune spéculation |
 | Retour | Rejeux sains, puis paliers de trafic |
+| Données déjà écrites | Isoler par numéro de version, recalculer, chercher qui les a lues |
+| Rollback rapide | Version lue dans la configuration à l'exécution, sans nouveau build |
 | Cas de régression | Échoue sur la version fautive, passe sur la correction |
 | Action | Un responsable, une date, une preuve ; éviter, détecter, limiter |
 

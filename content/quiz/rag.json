@@ -43,6 +43,14 @@
     {
       "q": "Pourquoi un moteur vectoriel a-t-il besoin d'un seuil ?",
       "a": "Il renvoie toujours k résultats, même quand aucun n'est pertinent. Un seuil sur la note du reranker permet de déclencher le fallback."
+    },
+    {
+      "q": "Pourquoi ne pas mélanger les vecteurs de deux modèles d'embedding ?",
+      "a": "Ils ne se comparent pas, même à taille égale. On construit un **second index complet**, on écrit les nouveaux documents dans les deux, on compare, puis on bascule d'un coup."
+    },
+    {
+      "q": "Deux versions d'un document restent valables selon le cas. Comment citer la bonne ?",
+      "a": "Stocker la période ou le public de chaque version en **métadonnée**, puis filtrer par code sur le cas traité. La similarité ne les distingue pas."
     }
   ],
   "questions": [
@@ -410,6 +418,71 @@
         }
       ],
       "takeaway": "Un fallback se choisit avant la panne, avec une mesure, et il se voit quand il s'active."
+    },
+    {
+      "id": "rag-12",
+      "obj": [
+        "A3.5",
+        "D2.4"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Une équipe change de modèle d'embedding. Le nouveau produit des vecteurs de la même taille, donc elle réindexe au fil de l'eau : un document modifié reçoit un vecteur du nouveau modèle, les autres gardent l'ancien. Après une semaine, la recherche rend des résultats incohérents. Pourquoi, et que faire ?",
+      "options": [
+        {
+          "t": "L'index contient des doublons : supprimer les anciens vecteurs des documents modifiés",
+          "ok": false,
+          "why": "Même sans doublon, l'index mélangerait encore deux modèles. Le classement resterait faux."
+        },
+        {
+          "t": "Les vecteurs des deux modèles ne se comparent pas : construire un second index complet, puis basculer",
+          "ok": true,
+          "why": "Chaque modèle place les textes dans son propre espace. Une question ne se compare qu'aux vecteurs du même modèle."
+        },
+        {
+          "t": "Le reranker était réglé pour l'ancien modèle : en choisir un autre avant de poursuivre la réindexation",
+          "ok": false,
+          "why": "Le reranker lit du texte, pas des vecteurs. Il ne peut trier que les passages que la recherche lui apporte."
+        },
+        {
+          "t": "La réindexation est trop lente : l'accélérer pour que le mélange ne dure qu'une journée",
+          "ok": false,
+          "why": "Le service serait faux pendant une journée au lieu d'une semaine, sans retour en arrière possible."
+        }
+      ],
+      "takeaway": "Changer d'embedding, c'est changer d'index : second index complet, double écriture, bascule d'un coup."
+    },
+    {
+      "id": "rag-13",
+      "obj": [
+        "A3.5"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une école laisse Claude répondre sur le règlement des études. Chaque promotion garde le règlement de son année d'entrée. Trois versions presque identiques sont dans l'index, et la réponse cite souvent la mauvaise. Quelle correction convient ?",
+      "options": [
+        {
+          "t": "Retirer les deux anciennes versions, pour que seule la plus récente puisse être trouvée",
+          "ok": false,
+          "why": "Les anciennes versions s'appliquent encore aux promotions en cours. Leurs étudiants recevraient une réponse fausse."
+        },
+        {
+          "t": "Ajouter un reranker, qui remontera la version la plus pertinente pour la question posée",
+          "ok": false,
+          "why": "Les trois textes répondent aussi bien à la question. Le reranker ne connaît pas la promotion de l'étudiant."
+        },
+        {
+          "t": "Passer de 5 à 15 passages, pour que la bonne version soit toujours dans le contexte",
+          "ok": false,
+          "why": "Les trois versions seraient présentes, sans rien pour dire à Claude laquelle s'applique."
+        },
+        {
+          "t": "Noter les promotions concernées en métadonnée, et filtrer par code sur celle de l'étudiant",
+          "ok": true,
+          "why": "La bonne version dépend d'un fait connu de ton code. Il filtre avant la recherche, sans rien laisser deviner."
+        }
+      ],
+      "takeaway": "Plusieurs versions valables : des métadonnées de validité et un filtre en code, jamais le score de similarité."
     }
   ]
 }

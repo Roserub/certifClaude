@@ -11,7 +11,8 @@
     {"q": "Le ZDR couvre-t-il les prompts exportés vers ton backend d'observabilité ?", "a": "Non. Il limite ce qu'Anthropic conserve. Ton backend applique ses propres règles d'accès et de rétention."},
     {"q": "Une réponse contestée date de trois semaines, et l'index a changé depuis. Que devait contenir la trace ?", "a": "L'identifiant et la version (ou le hash) de chaque passage fourni à Claude. L'identifiant seul mène au texte d'aujourd'hui, pas à celui de l'époque."},
     {"q": "Pourquoi ne pas facturer tes clients à partir des spans ?", "a": "Leur livraison est au mieux : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise la Usage and Cost Analytics API."},
-    {"q": "`diagnostics` vaut `null` et `cache_read_input_tokens` vaut 0 au troisième tour. Que conclure ?", "a": "La requête n'a pas divergé. L'entrée a expiré, ou le préfixe est sous la taille minimale."}
+    {"q": "`diagnostics` vaut `null` et `cache_read_input_tokens` vaut 0 au troisième tour. Que conclure ?", "a": "La requête n'a pas divergé. L'entrée a expiré, ou le préfixe est sous la taille minimale."},
+    {"q": "Pourquoi ne pas garder un span racine ouvert pendant toute une session de plusieurs jours ?", "a": "Un span n'est exporté qu'à sa **fermeture**. On crée une trace par demande, et le même identifiant de session sur chaque racine."}
   ],
   "questions": [
     {
@@ -125,6 +126,17 @@
         {"t": "Le nombre de tokens d'entrée manque, donc on ignore si le passage a été coupé", "ok": false, "why": "Un total de tokens ne dit pas quel passage a été coupé, et le passage indiquerait toujours une durée ou une autre."}
       ],
       "takeaway": "Pour prouver un ancrage après coup, trace l'identifiant et la version de chaque source."
+    },
+    {
+      "id": "telemetrie-11", "obj": ["D3.1"], "type": "single", "level": 2,
+      "stem": "Un agent juridique suit un dossier pendant trois semaines. L'équipe ouvre un span racine au premier message et le ferme à la clôture du dossier. Dans l'outil de traces, aucun dossier en cours n'a de racine, et certains n'en ont jamais. Que changer ?",
+      "options": [
+        {"t": "Ouvrir une trace par demande, et mettre l'identifiant du dossier sur chaque racine", "ok": true, "why": "Chaque racine se ferme en quelques minutes et part aussitôt. L'identifiant commun reconstitue le dossier."},
+        {"t": "Exporter plus souvent, en réglant l'envoi du collecteur sur une seconde", "ok": false, "why": "Un span n'est exporté qu'une fois fermé. Envoyer plus vite ne fait pas partir un span ouvert."},
+        {"t": "Monter l'échantillonnage à 100 %, car les traces longues sont souvent écartées", "ok": false, "why": "Les racines ne sont pas écartées, elles ne sont pas encore fermées. Et un redémarrage les perd."},
+        {"t": "Allonger la durée de conservation, pour garder les dossiers de trois semaines", "ok": false, "why": "La conservation s'applique à ce qui est arrivé. Ici, la racine n'arrive pas."}
+      ],
+      "takeaway": "Session longue, traces courtes : une trace par demande et un identifiant commun."
     }
   ]
 }

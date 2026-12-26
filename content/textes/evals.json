@@ -71,7 +71,9 @@
   "evals-08": "evaluer-un-agent",
   "evals-09": "quand-l-eval-ment",
   "evals-10": "trouver-le-trou-de-couverture",
-  "evals-11": "six-dimensions-a-couvrir"
+  "evals-11": "six-dimensions-a-couvrir",
+  "evals-12": "partir-du-metier",
+  "evals-13": "trouver-le-trou-de-couverture"
  },
  "moqueries": [
   "Joli transcript. Base vide.",

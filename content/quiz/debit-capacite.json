@@ -51,6 +51,10 @@
     {
       "q": "Que répondre quand la file interne est pleine ?",
       "a": "Un refus immédiat avec un délai (« réessaie dans 20 secondes »). C'est la backpressure : la saturation se voit à l'entrée, au lieu de vieillir dans la file."
+    },
+    {
+      "q": "RPM plein, tokens loin de leur limite, réponse attendue tout de suite : quel levier ?",
+      "a": "**Regrouper** des éléments courts dans une requête, avec un identifiant pour chacun et un compte vérifié par code. Le batch convient seulement si personne n'attend."
     }
   ],
   "questions": [
@@ -417,6 +421,38 @@
         }
       ],
       "takeaway": "Une file sans limite transforme une saturation en retard. Borne-la et refuse tôt."
+    },
+    {
+      "id": "debit-12",
+      "obj": [
+        "D2.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un service de modération saturait ses requêtes par minute. Il envoie maintenant 25 commentaires par requête et rend toujours son verdict en moins d'une minute. La limite est respectée, mais certains commentaires reçoivent le verdict d'un autre. Que corriger ?",
+      "options": [
+        {
+          "t": "Revenir à un commentaire par requête, car un regroupement mélange toujours les réponses",
+          "ok": false,
+          "why": "La saturation reviendrait. Le mélange vient de l'absence de repère, pas du regroupement."
+        },
+        {
+          "t": "Monter l'effort, pour que Claude suive mieux l'ordre des commentaires dans la liste",
+          "ok": false,
+          "why": "Les erreurs deviendraient plus rares, sans que ton code puisse en détecter une seule."
+        },
+        {
+          "t": "Donner un identifiant à chaque commentaire, l'exiger dans la sortie et vérifier le compte",
+          "ok": true,
+          "why": "Le code associe chaque verdict par identifiant et relance seulement ce qui manque."
+        },
+        {
+          "t": "Passer à l'API Message Batches, qui associe chaque réponse à sa requête d'origine",
+          "ok": false,
+          "why": "Un lot peut prendre jusqu'à 24 heures. Le service promet moins d'une minute."
+        }
+      ],
+      "takeaway": "Regrouper soulage le RPM. Un identifiant par élément et un compte vérifié gardent le résultat juste."
     }
   ]
 }

@@ -75,6 +75,8 @@ Imprime la requête finale telle que l'API l'a reçue. Donne-la à une personne 
 
 Il te faut la requête **rendue** : `system`, `tools`, `messages`, identifiant du modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête de l'API. Le modèle de prompt dans Git ne suffit pas, car la panne se cache souvent dans ce que le code y a inséré. L'API est sans état : cette requête contient tout ce que Claude a su. Ce que la trace doit garder est décrit dans [la télémétrie](#/m/telemetrie).
 
+Cherche d'abord un trou dans le texte inséré : `Le client a l'offre  et parle .` montre que deux champs étaient vides. Claude a répondu sans cette information, et aucun changement de modèle ou de consigne ne la lui rendra. Le remède est dans le code qui remplit le prompt : un champ obligatoire vide arrête la construction de la requête et lève une erreur visible.
+
 ### 2. Mesurer un taux, pas un exemple
 
 Rejoue la requête N fois et compte les échecs. Sur les modèles récents, `temperature` n'est plus réglable, donc tu ne peux pas « figer » la réponse. Tu mesures une fréquence, comme un taux d'erreur de service.
@@ -124,6 +126,9 @@ Chaque test échange une pièce contre une version connue comme bonne. Le reste 
 | Le system prompt complet | La seule consigne concernée | Un conflit entre consignes |
 | Le modèle ou l'effort | Un niveau au-dessus | Une limite de capacité |
 | L'exécution parallèle | La même, en série | Une course entre outils |
+| Le cache d'un outil ou d'une gateway | Le même appel, cache désactivé | Une clé de cache incomplète |
+
+Un résultat faux qui redevient juste une heure plus tard fait penser à un cache. La clé oublie souvent un paramètre : la langue, la région, le tenant. Pour le prouver, fais deux appels qui ne diffèrent que par ce paramètre, à quelques secondes d'intervalle, avec le cache puis sans. Tu testes l'outil seul, sans passer par Claude.
 
 Changer de modèle est ici un **test**, pas une correction. Et si tu modifies trois choses à la fois et que ça marche, tu ne sais pas laquelle garder.
 
@@ -154,6 +159,8 @@ row "Avec le bon document placé à la main : 1 échec sur 30"
 seg "" 1 danger
 seg "réussites" 29 ok
 ```
+
+**Deux changements livrés ensemble** se séparent avec quatre mesures : ancien et nouveau modèle, chacun avec l'ancien et le nouveau harness, sur les mêmes cas. Si l'échec passe de 6 à 15 % quand le harness change, et reste stable quand le modèle change, le harness est en cause. Si seule la combinaison des deux est mauvaise, ils interagissent. Garde alors ce qui est innocent, reviens sur le coupable, et compare les requêtes que chaque harness envoie.
 
 ::: note Rejouer un historique modifié
 Les modèles récents lient leurs blocs de thinking à la conversation qui les a produits. Si tu modifies un message passé, renvoyer les blocs qui suivent peut donner une erreur 400. Retire-les à partir du point modifié. Et coupe les vrais effets de bord : un rejeu utilise des résultats d'outils enregistrés, jamais l'API de paiement.
@@ -288,6 +295,8 @@ Ce qu'on en tire : une plainte sur « le modèle » se vérifie d'abord dans le 
 | Intermittent | Découper en cohortes, chercher ce qui varie hors du modèle |
 | Refus | `stop_reason`, texte de Claude ou garde-fou à toi : trois causes |
 | Ancrage raté | Corpus, retrieval, génération ou citation |
+| Erreur qui disparaît seule | Cache dont la clé oublie un paramètre |
+| Deux changements livrés ensemble | Quatre mesures : chaque modèle avec chaque harness |
 | Multi-agents | Consigne, trace du sous-agent, compte rendu, synthèse |
 | Fin | Cas de régression et mesure avant et après |
 

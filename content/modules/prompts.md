@@ -202,6 +202,8 @@ Commence sans exemple. Ajoute des exemples quand la forme attendue se montre mie
 
 Un exemple est le signal le plus fort du prompt. Claude en copie la longueur, le ton et la structure, y compris ce que tu ne voulais pas transmettre. D'où trois règles : trois à cinq exemples **variés**, au moins un **cas limite**, et une mention qu'ils sont illustratifs.
 
+Claude peut aussi reprendre une **valeur** de l'exemple. Un e-mail modèle qui promet une livraison « sous 48 heures » peut faire réapparaître ces 48 heures chez un vrai client. Mets dans les exemples des valeurs impossibles à confondre, comme `[DÉLAI]`. Et quand une valeur est inexpliquée, cherche-la mot pour mot dans tout ce que Claude a reçu, exemples compris, avant d'accuser le retrieval ou le modèle.
+
 ```text
 <exemples>
 Ces exemples montrent où passe la frontière, pas une longueur à imiter.
@@ -273,6 +275,8 @@ Trois limites à connaître :
 - Vérifie `stop_reason` avant de lire. Un refus ou une coupure à `max_tokens` peut laisser un JSON incomplet, et les modèles 5.6 ont un arrêt dédié, `schema_enforcement_failed`.
 
 Pour des paramètres d'outil, l'équivalent est `strict: true` sur la définition de l'outil.
+
+Une valeur fausse dans un schéma valide se corrige souvent dans la consigne. « 03/04/2026 » veut dire 3 avril à Paris et 4 mars à New York, et un champ de type date accepte les deux lectures. Écris la convention : à quoi on reconnaît chaque notation (pays, langue, en-tête du document), avec deux ou trois exemples tirés de vrais documents. Monter l'effort ou changer de modèle ne donne pas à Claude une règle que personne n'a écrite.
 
 ### Structurer : balises XML et rôle
 

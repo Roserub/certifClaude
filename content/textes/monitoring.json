@@ -58,7 +58,9 @@
   "monitoring-07": "slo-budget-d-erreur-et-burn-rate",
   "monitoring-08": "analyser-des-traces-a-grande-echelle",
   "monitoring-09": "detecter-la-derive-et-la-regression",
-  "monitoring-10": "slo-budget-d-erreur-et-burn-rate"
+  "monitoring-10": "slo-budget-d-erreur-et-burn-rate",
+  "monitoring-11": "analyser-des-traces-a-grande-echelle",
+  "monitoring-12": "detecter-la-derive-et-la-regression"
  },
  "moqueries": [
   "Réponse livrée en 200. Dans le mur, mais en 200.",

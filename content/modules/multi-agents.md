@@ -143,6 +143,10 @@ l0 <-> l2 "brief, rapport"
 | Une vérification « boîte noire », avec le livrable et les critères | Un relecteur à qui il faut raconter toute l'histoire |
 | Un lot de documents par sous-agent | Un état partagé que tous modifient |
 
+**Une dépendance de données impose un ordre.** Avant de lancer des sous-agents en parallèle, demande pour chacun de quoi il a besoin pour commencer. Si le chiffrage d'une migration utilise l'inventaire des serveurs, il part après l'inventaire et reçoit son rapport dans le brief. Lancé en même temps, il devine, puis contredit la source. Un relecteur ajouté à la fin détecte la contradiction sans en supprimer la cause.
+
+**Le défaut cherché doit tenir dans un lot.** Une faille de sécurité naît souvent quand une donnée lue dans un fichier devient dangereuse trois fichiers plus loin. Un sous-agent par fichier déclare alors chaque morceau correct. Coupe par entrée externe : chaque sous-agent suit une donnée de son point d'arrivée jusqu'à son dernier usage, à travers les fichiers qu'elle traverse.
+
 La **vérification** est une bonne frontière parce qu'elle a peu besoin de contexte : le livrable, les critères, les outils pour tester. Son défaut connu est la victoire précoce, quand le vérificateur lance deux tests et déclare que tout va bien. Donne-lui une liste fermée de contrôles, avec des cas qui doivent échouer.
 
 ## Le brief d'un sous-agent
@@ -421,6 +425,7 @@ L'Agent SDK fournit les attaches : les messages des sous-agents portent `parent_
 | Dix sous-agents à 95 % | Tous réussissent dans 60 % des cas |
 | Reprise | Relancer les seuls lots manquants, avec une clé d'idempotence |
 | Diagnostic | Brief, sous-agent, rapport, synthèse : où l'information disparaît-elle ? |
+| Parallèle ou en série | Un sous-agent qui a besoin du résultat d'un autre part après lui |
 | Agent SDK | `modelUsage` et `total_cost_usd` incluent les sous-agents, `usage` non |
 | Garde-fous | Plafonds de tours, d'agents et de budget dans le code |
 

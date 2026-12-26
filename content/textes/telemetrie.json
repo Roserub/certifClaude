@@ -74,7 +74,8 @@
   "telemetrie-07": "tokens-cout-et-cache",
   "telemetrie-08": "propager-le-contexte-jusqu-aux-sous-agents",
   "telemetrie-09": "claude-code-et-l-agent-sdk",
-  "telemetrie-10": "tracer-l-ancrage-et-le-raisonnement"
+  "telemetrie-10": "tracer-l-ancrage-et-le-raisonnement",
+  "telemetrie-11": "propager-le-contexte-jusqu-aux-sous-agents"
  },
  "moqueries": [
   "Ta réponse est une trace orpheline : aucun lien avec la question.",

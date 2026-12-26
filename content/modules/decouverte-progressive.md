@@ -280,6 +280,8 @@ C'est le défaut propre à la découverte, et il est **silencieux**. Une recherc
 
 Mesure la découverte **séparément** du reste, comme l'étape de recherche d'un RAG. Prends 50 demandes réelles, note l'outil attendu, et compte combien de fois il apparaît dans les résultats. Si ce rappel est de 80 %, aucune amélioration du prompt ne fera dépasser 80 % de réussite.
 
+Quand beaucoup d'équipes publient des outils, fais de cette mesure une **condition de publication**. L'équipe fournit quelques demandes réelles avec son outil, et la CI vérifie qu'il sort dans les premiers résultats, au milieu de **tout** le catalogue. Le test voit aussi l'outil nouveau qui en cache un ancien. Une équipe centrale qui réécrit les descriptions à la main ne suit pas la croissance.
+
 ## Capability bloat : quand différer cache le vrai problème
 
 Le **capability bloat** (l'excès de capacités) est l'accumulation de capacités « au cas où ». Chaque équipe ajoute un serveur, personne n'en retire. Tool search rend cette accumulation supportable pour le contexte, et c'est son danger : on cesse de la voir.

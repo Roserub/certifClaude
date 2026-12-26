@@ -70,6 +70,32 @@ rer -> gen
 
 **7. Génération.** Claude reçoit la question et les passages retenus, et répond en les citant. Le module [ancrage et citations](#/m/ancrage) traite cette dernière étape.
 
+### Quand les documents changent
+
+**Plusieurs versions valables.** Une convention collective de 2023 s'applique encore à un litige né en 2023. Stocke le début et la fin de validité de chaque version, et laisse ton code filtrer sur la date du cas. La recherche ne peut pas le deviner : deux versions presque identiques obtiennent la même note, et un reranker ne lit pas une date absente du passage.
+
+**Un document à retirer.** Le délai se lit dans le contrat, et il choisit le mécanisme. Une reconstruction chaque nuit laisse un document interdit en ligne jusqu'à 24 heures. Si l'exigence est de 30 minutes, l'événement « document retiré » déclenche la suppression dans l'index, et ton code revérifie le statut du passage à la source juste avant de l'envoyer à Claude. Une liste d'exclusion dans le prompt ne suffit pas : le passage est déjà dans le contexte.
+
+**Un nouveau modèle d'embedding.** Les vecteurs de deux modèles ne se comparent pas, même s'ils ont la même taille : un index mélangé classe au hasard. Pour changer sans coupure, procède comme pour un déploiement blue-green. Construis un second index complet pendant que l'ancien répond, et écris chaque nouveau document dans les deux. Compare le rappel sur les mêmes questions étiquetées, puis bascule toutes les recherches d'un coup, avec un réglage. Garde l'ancien index à jour quelques semaines : le retour en arrière prend alors une minute, au lieu d'une nouvelle indexation.
+
+```flow
+title: Deux index côte à côte, une seule bascule
+caption: Les questions ne vont jamais dans un index à moitié construit.
+dir: TB
+node d "Nouveau document\nécrit dans les deux" data
+node a "Ancien index\nrépond aux questions" ok
+node b "Nouvel index\nse remplit à part" claude
+node c "Comparer le rappel\nmêmes questions étiquetées" code
+node s "Basculer d'un coup\nun réglage" ok
+node g "Ancien index à jour\nretour en une minute" plain
+d -> a
+d -> b
+a -> c
+b -> c
+c -> s
+s --> g "si ça tourne mal"
+```
+
 ### Découper sans casser le sens
 
 Un passage trop court perd son contexte. Un passage trop long noie l'information et brouille son vecteur, qui devient la moyenne de plusieurs sujets.
@@ -411,6 +437,8 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 | Droits | Filtre dans la recherche, à partir de la session |
 | Fallback, rien de pertinent | Seuil calibré, une reformulation, puis « non trouvé » et humain |
 | Fallback, moteur en panne | Erreur explicite, jamais une liste vide |
-| Changer d'embedding | Réindexer tout le corpus |
+| Changer d'embedding | Second index complet, double écriture, bascule d'un coup, ancien index gardé |
+| Versions encore valables | Dates de validité en métadonnées, filtre par code sur la date du cas |
+| Retrait sous délai | Suppression sur événement, statut revérifié à la source avant l'appel |
 
 **Le réflexe** : demande d'abord si le bon passage était dans le contexte. Non : c'est la recherche. Oui : c'est la génération.

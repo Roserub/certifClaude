@@ -55,6 +55,8 @@ h -> rh
 
 Tu connais déjà cette distinction. Un admission controller **refuse** un pod non conforme : c'est une propriété par construction. Un SLO de latence décrit une distribution. Un SLA de fournisseur cloud est hérité. Ce qui change avec un LLM, c'est qu'une grande partie du comportement métier passe de la première catégorie à la deuxième. Beaucoup de clients, et beaucoup de juristes, écrivent encore comme si tout était dans la première.
 
+La fraîcheur suit la même règle. Elle est héritée de la source : un index reconstruit chaque nuit ne tiendra jamais une promesse « à la minute près ». Si la promesse compte, ton code lit la donnée à la source au moment de répondre.
+
 ::: key
 « Jamais » et « toujours » sont réservés à ce que ton code impose. Dès que la phrase parle de ce que le modèle va répondre, il faut un taux.
 :::
@@ -104,6 +106,8 @@ seg "le texte s'affiche au fil de l'eau" 6 claude
 ```
 
 La promesse devient tenable si elle change d'objet : premier token visible en 2 secondes au 95e centile (p95), avec du streaming. Ou si l'architecture change : modèle plus rapide, sortie plus courte, traitement asynchrone avec notification. Tu peux aussi **borner l'attente** par construction : à 10 secondes, un timeout dans ton code coupe et sert une réponse de **fallback**, une réponse de secours prévue d'avance. Tu garantis alors que l'utilisateur obtient quelque chose, pas que Claude a répondu.
+
+**Une promesse de délai inclut les humains de la chaîne.** Une banque veut promettre « tout virement contesté est traité en une heure, jour et nuit ». Claude prépare le dossier en trois minutes, mais le remboursement attend la signature d'un analyste présent de 9 h à 17 h. Une contestation du samedi soir attend lundi, à chaque fois. Un modèle plus rapide n'y change rien. Un taux de 95 % serait trompeur, car le retard touche toujours la même catégorie de demandes. Sépare l'engagement par parcours : ce que le code fait seul est promis à toute heure, ce qu'une personne signe est promis dans ses horaires.
 
 ### 4. « Disponibilité supérieure à celle des dépendances »
 
@@ -201,6 +205,8 @@ Un SLO sur le comportement d'un modèle comporte six éléments. S'il en manque 
 | Conséquence | Que se passe-t-il en dessous ? | Rollback vers la version précédente, revue sous 5 jours |
 
 Sépare aussi les erreurs selon leur gravité. Un taux global de 97 % est acceptable si les 3 % restants sont des formulations maladroites. Il ne l'est pas si ce sont de mauvais montants. Écris un seuil par **classe d'erreur**, et sors du modèle celles qui doivent être à zéro : un calcul, un plafond, un droit d'accès.
+
+Un taux ne vaut que pour la population mesurée. 95 % en français ne promet rien en finnois. Engage-toi langue par langue, et ajoute une langue au contrat quand elle a été testée.
 
 ::: example Combien de cas pour oser un chiffre
 Ton évaluation donne 97 bonnes réponses sur 100. L'intervalle de confiance à 95 % va d'environ 91,5 % à 99 %. Promettre 97 % serait parier à pile ou face.
@@ -309,5 +315,6 @@ a -> re "non"
 | Fonction absente | Matrice des surfaces | Retirer du périmètre | Changer de surface, ou réaliser la fonction soi-même |
 | Résidence, ZDR | Régions et rétention du modèle | Inférence ou stockage ? | Surface régionale, autre modèle |
 | Comportement figé | Modèles retirés un jour | Clause de migration | Version figée et evals de non-régression |
+| Délai jour et nuit | Une personne signe aux heures ouvrées | Quels cas passent par elle ? | Un engagement par parcours |
 
 **Le réflexe** : pour chaque phrase, demande « qu'est-ce qui rend cela vrai à chaque fois ? ». Si la réponse est « le modèle », écris un taux. Si c'est « un fournisseur », ne promets pas plus que lui. Si c'est « mon code », tu peux dire jamais.

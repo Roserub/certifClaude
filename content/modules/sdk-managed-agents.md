@@ -202,6 +202,8 @@ Chaque exécution écrit une transcription JSONL sur le disque local, nettoyée 
 
 Une session contient la **conversation**, pas les fichiers. Reprendre une session sur un autre nœud sans le répertoire de travail donne un agent qui se souvient d'avoir modifié un fichier qui n'existe plus. Le module [exécution durable](#/m/execution-durable) traite ce cas.
 
+Même chose pour un **fork** : `forkSession` duplique la conversation, pas les fichiers. Trois forks lancés dans le même dossier s'écrasent les uns les autres. Pour comparer trois pistes depuis un même point, fais trois forks **et** trois copies du répertoire, par exemple trois worktrees. La session d'origine reste intacte.
+
 ### Héberger
 
 Le SDK lance Claude Code en sous-processus, **un par session**. Tout le dimensionnement en découle.

@@ -9,7 +9,8 @@
     {"q": "Zéro erreur sur 300 cas testés : quel taux d'erreur réel reste plausible ?", "a": "Jusqu'à environ 1 %, par la règle de trois : 3 divisé par le nombre de cas."},
     {"q": "Quelle est la différence entre SLI, SLO et SLA ?", "a": "Le SLI est la mesure, le SLO l'objectif interne, le SLA l'engagement contractuel avec une conséquence. Le SLO est plus strict que le SLA."},
     {"q": "Quelles sont les deux réparations honnêtes d'une promesse intenable ?", "a": "Clarifier l'exigence, ou changer l'architecture. Si aucune ne marche, on retire l'engagement et on l'écrit."},
-    {"q": "Pourquoi un taux de réponses HTTP 200 ne suffit-il pas comme SLI ?", "a": "Une réponse 200 peut être un refus, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir l'événement réussi."}
+    {"q": "Pourquoi un taux de réponses HTTP 200 ne suffit-il pas comme SLI ?", "a": "Une réponse 200 peut être un refus, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir l'événement réussi."},
+    {"q": "Un délai est promis jour et nuit, mais une étape attend une signature humaine. Que faire ?", "a": "Séparer l'engagement par parcours : à toute heure pour ce que le code fait seul, en heures ouvrées pour ce qu'une personne signe."}
   ],
   "questions": [
     {
@@ -122,6 +123,17 @@
         {"t": "« Pouvez-vous nous envoyer l'ensemble de votre documentation interne pour l'ajouter au contexte ? »", "ok": false, "why": "Les documents seront utiles pour l'ancrage. Ils ne disent pas quel niveau d'erreur est acceptable."}
       ],
       "takeaway": "Compare au processus actuel mesuré, jamais à une perfection supposée."
+    },
+    {
+      "id": "sla-11", "obj": ["A6.1"], "type": "single", "level": 2,
+      "stem": "Un loueur de voitures veut écrire au contrat : « toute caution est débloquée en dix minutes ». Claude analyse les photos du retour en une minute. S'il voit une rayure, un expert doit confirmer, et les experts ne travaillent pas le dimanche. Au pilote, 93 % des cautions tiennent le délai. Que faire de cette clause ?",
+      "options": [
+        {"t": "La remplacer par « 93 % des cautions en dix minutes », puisque le pilote a mesuré ce taux", "ok": false, "why": "Les 7 % ne sont pas dus au hasard : ce sont toujours les voitures rayées. Le taux cache un parcours qui ne tient jamais le délai le dimanche."},
+        {"t": "La garder, et passer à un modèle plus rapide pour gagner du temps sur l'analyse", "ok": false, "why": "L'analyse prend une minute sur dix. L'attente vient de l'expert, et aucun modèle ne le fait travailler le dimanche."},
+        {"t": "La garder, et sauter la confirmation de l'expert quand Claude se dit très sûr", "ok": false, "why": "On retire un contrôle pour sauver un chiffre. La confiance que Claude déclare n'est pas une preuve face à un client facturé."},
+        {"t": "La couper en deux : dix minutes sans rayure, un délai en heures ouvrées avec expert", "ok": true, "why": "Chaque parcours reçoit la promesse que ses étapes peuvent tenir, humains compris."}
+      ],
+      "takeaway": "Une promesse de délai inclut les humains de la chaîne. Un engagement par parcours, pas une moyenne."
     }
   ]
 }

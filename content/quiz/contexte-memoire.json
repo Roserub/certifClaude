@@ -47,6 +47,10 @@
     {
       "q": "Comment ajouter une consigne d'opérateur au tour 60 ?",
       "a": "Avec un message `role: \"system\"` ajouté à la fin de `messages`, sans toucher au `system` de tête."
+    },
+    {
+      "q": "Comment éviter qu'une mémoire d'agent se contredise ?",
+      "a": "Un fait par note, daté et sourcé. À l'écriture, on **remplace** l'ancienne note. On retire ce que rien n'a confirmé, et on ne charge au départ qu'un index court."
     }
   ],
   "questions": [
@@ -409,6 +413,38 @@
         }
       ],
       "takeaway": "L'effort décide aussi de la vitesse à laquelle la fenêtre se remplit. Dose-le selon la difficulté du tour."
+    },
+    {
+      "id": "contexte-12",
+      "obj": [
+        "A2.6"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent d'achats garde une mémoire par fournisseur. Pour l'un d'eux, une note dit « livraison en 10 jours » et une autre, plus loin, « livraison en 3 semaines ». L'agent cite tantôt l'une, tantôt l'autre. Quelle correction traite la cause ?",
+      "options": [
+        {
+          "t": "Ajouter au system prompt la consigne de toujours préférer la note la plus récente",
+          "ok": false,
+          "why": "Les notes n'ont pas de date. Claude ne peut pas savoir laquelle est la plus récente."
+        },
+        {
+          "t": "Remplacer l'ancienne note au moment d'écrire, avec la date et la source du nouveau fait",
+          "ok": true,
+          "why": "La contradiction disparaît là où elle naît. La date et la source permettent ensuite de vérifier le fait."
+        },
+        {
+          "t": "Choisir un modèle à plus grande fenêtre, pour charger toutes les notes à chaque session",
+          "ok": false,
+          "why": "Les deux notes sont déjà lues. En charger davantage ajoute d'autres contradictions possibles."
+        },
+        {
+          "t": "Activer la compaction, pour que les deux notes soient résumées en une seule phrase",
+          "ok": false,
+          "why": "La compaction agit dans une conversation, pas dans la mémoire. Et un résumé ne sait pas laquelle des deux est vraie."
+        }
+      ],
+      "takeaway": "Une mémoire s'entretient à l'écriture : un fait, une date, une source, une seule version."
     }
   ]
 }

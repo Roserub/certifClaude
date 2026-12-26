@@ -102,6 +102,8 @@ Une vérification a donc un prix, et la délégation rapporte seulement si ce pr
 
 > gain = temps humain sans Claude − temps de relecture − coût des erreurs restantes
 
+Quand la relecture coûte autant que le travail, regarde à quoi elle passe avant de toucher au modèle. Un juriste relit une synthèse de contrat en vingt minutes, dont quinze à retrouver chaque clause citée. Le remède est un lien de chaque affirmation vers la clause qui la justifie. Un modèle un peu plus exact ne raccourcit presque pas cette relecture, car il faut toujours tout vérifier.
+
 ## Découper un processus, pas à pas
 
 Voici la méthode sur un exemple d'assurance : traiter une déclaration de dégât des eaux.
@@ -305,6 +307,7 @@ t -> d "soupçon"
 | Signe d'un tampon | Quelques secondes par validation, presque 100 % d'accords |
 | Paliers | Shadow mode, prépare, agit sur accord, agit dans des bornes, agit sous alerte |
 | Règle de trois | Zéro erreur sur `n` cas : le taux peut atteindre `3/n` |
+| Relecture trop chère | Rendre chaque affirmation vérifiable en un clic, avant de changer de modèle |
 | Preuve | Par segment, et à refaire après un changement de modèle |
 | 4D | Delegation, Description, Discernment, Diligence |
 

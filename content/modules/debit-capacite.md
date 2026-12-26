@@ -113,10 +113,13 @@ Une contrainte peut être un débit, une latence, un coût ou une qualité. Quat
 | **Sortie plus courte, effort plus bas** | OTPM, latence totale, coût de sortie | ITPM | Un raisonnement moins poussé |
 | **Modèle plus léger** sur une partie du trafic | Coût, latence, et quota s'il a ses propres limites | | La qualité des cas difficiles |
 | **Mode d'appel : batch** | Coût, tous les quotas de l'API Messages | Latence, qui devient imprévisible | L'interactivité |
+| **Regrouper plusieurs éléments par requête** | RPM, et l'entrée si les consignes ne sont pas en cache | OTPM, puisque chaque élément garde sa réponse | Un élément oublié ou mal rangé |
 | **Mode d'appel : streaming** | Attente perçue | Débit, coût, latence totale | |
 | **Palier d'usage supérieur** | RPM, ITPM, OTPM | Latence, coût par requête, erreurs 529 (surcharge du service) | Délai d'obtention |
 
 Lis ce tableau dans l'ordre des coûts. Le cache d'abord, car il ne touche pas à la qualité. Puis ce qui est inutile : passages jamais cités, sorties bavardes. Puis le déplacement du travail différable. Le changement de modèle et la réduction du retrieval viennent après, avec un eval à l'appui.
+
+Si le RPM est plein alors que les tokens sont loin de leur limite, tes requêtes sont trop petites. Mets 20 éléments courts dans un seul appel, avec un identifiant pour chacun, et vérifie par code que 20 réponses reviennent. Le batch lève aussi cette limite, mais seulement si personne n'attend.
 
 ```flow
 title: Le compteur plein désigne le levier
@@ -180,6 +183,8 @@ lim <-> api "en-têtes de quota"
 **Priorités.** Ne compte pas sur l'API pour classer tes requêtes. Son Priority Tier, un engagement commercial de capacité, n'est plus vendu : seuls les contrats en cours vont à leur terme, sur des modèles plus anciens. Pour une capacité garantie, il faut passer par l'équipe commerciale d'Anthropic. L'ordre de passage est donc **ta** responsabilité. Réserve une part du quota à l'interactif, et garde un filet pour le trafic de fond, sinon il n'avance jamais.
 
 **Pilotage par les en-têtes.** Chaque réponse indique ce qui reste, par exemple `anthropic-ratelimit-output-tokens-remaining`. Le limiteur estime le coût d'une requête avant l'envoi, puis se corrige avec `usage` après la réponse. Il ralentit avant le 429 au lieu de le subir. Quand un 429 arrive quand même, suis les règles de [la fiabilité](#/m/fiabilite).
+
+**Compteur partagé.** Un limiteur gardé dans la mémoire de chaque pod multiplie le débit autorisé par le nombre de pods. Dès que l'autoscaling agit, le total dépasse le quota. Range le compteur dans un stockage partagé.
 
 ## Message Batches
 
@@ -254,6 +259,8 @@ Tous tes tenants partagent les limites de ton organisation. Un tenant qui import
 | Workspace par environnement ou par produit | Plafond posé par la plateforme, coût lisible | Plafonne sans réserver ; sur l'API Claude, le cache est séparé par workspace |
 | Budget de dépense par tenant | Arrête une boucle d'agent qui s'emballe | N'aide pas sur la minute |
 | Import en masse vers Batches | Retire le bruit du chemin interactif | Délai |
+
+Une limite fixe par tenant protège les autres, mais gaspille : un tenant peut être freiné alors que la moitié du quota dort. Distingue la **part garantie** et le **plafond**. Chaque tenant a une part toujours disponible. Au-delà, il emprunte la capacité libre, que la gateway lui reprend dès qu'un propriétaire en a besoin. Tu connais l'idée : ce sont les `requests` et les `limits` de Kubernetes.
 
 Compte les quotas en tokens et par type : un quota de « 100 requêtes par minute » laisse passer 100 requêtes de 150 000 tokens. Et annonce au tenant **son** quota, avec un 429 et un délai de ta part, plutôt que de lui laisser voir le tien.
 
@@ -345,6 +352,8 @@ On le suit d'habitude pour la facture. Dans ce calcul, il sépare 54 % d'usage d
 | Batch | Moitié prix, 24 h maximum, `custom_id`, désordre, 29 jours |
 | Reprise | `expired` et erreurs serveur à relancer, invalides à corriger, `stop_reason` à lire |
 | Multi-tenant | Token bucket par tenant, compté en tokens, file équitable, import en batch |
+| Quota qui dort | Part garantie par tenant, puis emprunt de la capacité libre |
+| RPM plein, tokens libres | Regrouper des éléments courts, un identifiant chacun, compte vérifié |
 | Plan | Pointe, profil mesuré, taux par compteur, 70 % de marge, panne de cache |
 
 **Le réflexe** : avant de proposer un levier, dis à voix haute quel compteur est plein. Si le levier ne le vide pas, ce n'est pas le bon.

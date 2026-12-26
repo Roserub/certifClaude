@@ -191,6 +191,8 @@ t2 --> v "eval"
 
 **2. Tokens inutiles.** Outils bavards, documents collés que personne ne consulte, schémas de 200 outils, consignes d'un ancien modèle comme « vérifie deux fois ». Côté sortie, décris la forme attendue : une réponse d'une ligne et un mémo en six sections peuvent avoir la même justesse et un rapport de coût de un à trois.
 
+**Le juge aussi se paie.** Un juge qui note chaque réponse peut coûter plus cher que la génération. Demande à quoi sert la note. Si elle bloque la réponse, il faut tout noter. Si elle alimente un taux hebdomadaire, un échantillon tiré au hasard suffit : avec 1 000 réponses notées à 95 %, la marge est d'environ 1,4 point, que le trafic soit de 10 000 ou de 1 million. Arrêter le juge parce que le score est stable revient à couper l'alarme quand tout va bien.
+
 **Réponse stockée.** Pour une question fréquente dont la réponse est la même pour tous, comme les horaires, sers une réponse validée depuis ta propre base et n'appelle pas Claude. C'est différent du prompt caching, qui relance toujours une génération. Trois conditions : la clé contient la langue, le tenant et la version des sources, la réponse expire, et rien de personnel n'y entre.
 
 **3. Batch.** Moitié prix sur tous les tokens, cache compris.
@@ -376,6 +378,7 @@ Le coût moyen tombe à 0,4 × 0,04 + 0,6 × 0,10 = **0,076 $** par contrat, soi
 | Attribution fine | Tes traces, avec `usage` et étiquettes |
 | Réconciliation | Usage and Cost Analytics API |
 | Budget strict | Réservation atomique avant l'appel, dans la gateway |
+| Juge en production | Tout noter si la note bloque, un échantillon si elle mesure |
 | Dernier filet | Limite de dépense du workspace ou de l'organisation ; ne pas réessayer |
 
 **Le réflexe** : mesurer où part l'argent, prendre ce qui est gratuit, puis payer chaque compromis avec un eval.

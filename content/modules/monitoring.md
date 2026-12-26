@@ -194,6 +194,8 @@ f -> h "non"
 
 L'étape du juge surprend souvent. Si le modèle qui note change de version, ou si quelqu'un retouche la rubric, la courbe bouge alors que le produit est le même. Fige le juge et surveille-le lui-même sur un petit lot noté par des humains, comme dans [le juge LLM](#/m/juge-llm).
 
+L'inverse arrive aussi : un segment s'effondre et la moyenne ne bouge pas. Un nouveau pays pèse 4 % des conversations. Si son taux de résolution tombe de 88 % à 44 %, le taux global perd moins de 2 points et une alerte réglée à 3 points reste muette. Avant d'ouvrir un pays, une langue ou un canal, donne-lui sa propre courbe, son propre seuil et assez de cas notés pour qu'un écart se voie en quelques jours.
+
 ### Des signaux de comportement, peu chers et rapides
 
 Tu n'as pas besoin d'un juge pour voir qu'un système se comporte autrement. Ces distributions se calculent sur 100 % du trafic, avec les seules métadonnées :
@@ -284,6 +286,18 @@ Puis compte. La grandeur utile est le **lift** : taux d'échec de la cohorte div
 `search_v2` apparaît dans la moitié des échecs. Il apparaît aussi dans la moitié des tâches : il n'y est pour rien. Les documents scannés échouent six fois plus que la moyenne **et** expliquent plus du tiers des échecs. C'est là qu'on creuse. Le tenant T17 a un lift élevé mais un petit volume : à traiter, sans en faire la priorité.
 :::
 
+Pour choisir **quoi réparer en premier**, le lift ne suffit pas. Calcule les **échecs évitables** : le nombre de tâches de la cohorte multiplié par l'écart entre son taux d'échec et celui du reste du trafic. Une cohorte de 1 500 tâches qui échoue à 40 % au lieu de 3 % donne 555 échecs évitables par jour. Une cohorte de 45 000 tâches qui échoue à 7 % au lieu de 3 % en donne 1 800. La seconde a un lift bien plus faible et rapporte trois fois plus. Le lift dit où se trouve une cause. Le nombre d'échecs évitables dit laquelle corriger d'abord, et si la correction suffit pour atteindre l'objectif.
+
+```stack
+title: La cohorte la plus malade n'est pas toujours la première à soigner
+caption: Échecs évités par jour si chaque cohorte revenait au taux du reste du trafic, 3 %.
+row "1 500 tâches qui échouent à 40 %"
+seg "évités" 555 data "555"
+seg "1 245 de moins que l'autre" 1245 plain
+row "45 000 tâches qui échouent à 7 %"
+seg "évités, à corriger d'abord" 1800 ok "1 800"
+```
+
 ```matrix
 title: Le lift désigne le coupable, le volume fixe la priorité
 x "Part de tous les échecs" "petite" "grande"
@@ -343,6 +357,8 @@ Un problème bien quantifié s'écrit en une phrase : « 15 % des dossiers scann
 | Head | Taux non biaisé, échecs rares manqués |
 | Tail | Échecs gardés, taux à repondérer, attente à allonger pour les agents |
 | Lift | Taux de la cohorte / taux global |
+| Échecs évitables | Tâches × (taux de la cohorte − taux du reste) : ce qui se répare en premier |
+| Petit segment | Sa propre courbe et son propre seuil, la moyenne le cache |
 | Zéro défaut sur n | Le vrai taux peut atteindre 3 / n |
 | Problème systémique | Cohorte + fréquence + coût, pas une anecdote |
 

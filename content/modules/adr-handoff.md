@@ -113,6 +113,8 @@ Les phrases à corriger ressemblent à ceci :
 
 L'excès inverse est aussi un défaut. « Le modèle peut toujours se tromper » n'aide personne à décider. Un bon risque résiduel nomme l'événement, son effet, ce qui le limite, ce qui le détecte et **qui l'accepte**.
 
+Un score appartient enfin à la configuration mesurée. Si le modèle ou le prompt change après la mesure, le chiffre ne prouve plus rien. Relance l'eval, et note les versions à côté du résultat.
+
 ## Un ADR complet, avant et après
 
 Contexte de l'exemple. Une entreprise veut un agent qui répond aux tickets de niveau 1 et propose des remboursements. Les notes de réunion disent : le juridique exige qu'aucun échange ne soit conservé chez le fournisseur ; la finance plafonne à 0,15 euro par ticket ; l'exploitation n'a pas d'astreinte la nuit. Les scores et les coûts sont fictifs : ils montrent la forme, pas la valeur des modèles.
@@ -229,6 +231,8 @@ Une passation (*operational handoff*) transfère la capacité d'exploiter, pas s
 | Coûts | Coût par unité de travail, budget, seuil d'alerte | Une dérive se découvre sur la facture |
 | Contacts | Métier, sécurité, fournisseur, avec l'autorité de chacun | Personne ne peut décider d'arrêter |
 | Dates | Retrait du modèle, fin de bêta, expiration des clés | Le système casse un jour connu d'avance |
+| Tâches récurrentes | Rafraîchissement de l'index, exports, scripts : où ils tournent, à quelle heure, quelle alerte si l'un d'eux manque | Les données vieillissent sans erreur le jour où une machine personnelle s'éteint |
+| Boucle de retour | Où arrivent les réponses signalées comme fausses, qui les trie, comment elles deviennent des cas d'eval | Les signalements se perdent et la qualité baisse sans que personne le voie |
 
 ### Figer ce qui définit le comportement
 
@@ -268,6 +272,9 @@ Les runbooks classiques couvrent les 5xx et la latence. Ajoute les pannes que to
 | Hausse de `refusal` | Nouveau type de demande, prompt ou modèle changé | Rollback, ou routage vers un humain |
 | Coût par ticket en hausse | Taux de lecture du cache, nombre de tours | Rollback, ou plafond de tours abaissé |
 | Qualité en baisse sans erreur | Déploiement, index, dérive des demandes | Lancer l'eval, ouvrir un incident |
+| L'agent fait une action nuisible | Quel outil, depuis quand, combien de clients | Actionner le [kill switch](#/m/incidents) de cet outil, déjà testé, avec un droit accordé d'avance |
+
+Un interrupteur ne doit couper que ce qui est en cause. Si l'agent utilise un compte de service partagé avec la facturation, le désactiver arrête aussi la facturation, et personne n'osera le faire. Donne à l'agent sa propre identité avant la passation.
 
 Voir [incidents](#/m/incidents) pour le déroulé complet.
 

@@ -237,6 +237,8 @@ Comme c'est ton code qui exécute, la sécurité est à toi :
 - **Se méfier du contenu.** Une instruction malveillante écrite en mémoire revient à chaque session. C'est une injection persistante, voir [l'injection et les menaces](#/m/injection-menaces).
 - **Limiter la taille et la durée de vie** des fichiers, et ne pas y stocker de secrets.
 
+**Entretenir les faits.** Une mémoire qui ne fait que grossir finit par se contredire. Range un fait par note, avec sa date et sa source. Quand un contrat change, **remplace** la note au moment d'écrire, au lieu d'en ajouter une seconde à côté. Une note que rien n'a confirmée depuis un délai fixé se vérifie à la source ou se retire. Au démarrage, charge seulement un index d'une ligne par note, et laisse l'agent ouvrir celles que la tâche demande. Écrire dans le prompt « préfère la note la plus récente » ne suffit pas : sans date, Claude ne sait pas laquelle c'est.
+
 ## Isoler : sous-agents
 
 Une recherche dans 60 fichiers produit 90 000 tokens de lectures pour une conclusion de 300 tokens. Confie-la à un **sous-agent** : il a sa propre fenêtre, absorbe les lectures et renvoie la conclusion. Le parent reste léger.
@@ -367,6 +369,7 @@ Un `effort` élevé produit plus de thinking et plus d'appels d'outils, donc une
 | À renvoyer | `response.content` complet, bloc `compaction` compris |
 | `instructions` de compaction | Remplacent le prompt de résumé par défaut |
 | Memory tool | Entre sessions, exécutée par ton code, dossier `/memories` |
+| Mémoire qui grossit et se contredit | Index court au départ, faits datés, remplacés à l'écriture |
 | Sous-agent | Fenêtre séparée, renvoie une conclusion |
 | Nouvelle consigne | Message `role: "system"` à la fin |
 | Preserved thinking | Le passé (`system`, `tools`, messages) ne change plus, sinon 400 ou raisonnement perdu |

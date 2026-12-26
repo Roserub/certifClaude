@@ -276,6 +276,9 @@ Un log sert à déboguer. Un journal d'audit sert à **répondre à une question
 | Décision d'autorisation et règle appliquée | Prouver que le contrôle a joué |
 | Approbateur et horodatage | Attribuer la responsabilité |
 | Lieu d'inférence | Prouver la résidence |
+| Lieux de stockage de chaque copie | Prouver l'autre moitié de la résidence |
+
+La résidence demande donc deux preuves par requête. Sur l'API Claude, le lieu d'inférence se lit dans la réponse, avec `usage.inference_geo`. Le lieu de stockage ne s'y trouve pas : note toi-même, avec le même identifiant de requête, chaque magasin qui a reçu une copie (index, traces, sauvegarde) et sa région. Une capture des réglages le jour de l'audit montre l'état du jour, pas celui des douze mois passés.
 
 Écris-le en ajout seul, dans un stockage que l'agent et ses développeurs ne peuvent pas modifier. Écris-le **depuis le harness** : un journal rédigé par le modèle raconte ce que le modèle croit avoir fait.
 
@@ -390,6 +393,7 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 | Rétention | Combien de temps : politique standard, ZDR, réglage par workspace |
 | Verrou de lieu | `allowed_inference_geos`, erreur 400 sinon |
 | Preuve de lieu | `usage.inference_geo` |
+| Preuve de stockage | Ton journal : chaque copie et sa région, par requête |
 | Workspace geo | Fixé à la création, non modifiable |
 | ZDR | Par organisation, exceptions légales et sécurité |
 | Hors ZDR | Batch, Files, exécution de code, Skills par API, connecteur MCP, Managed Agents |
