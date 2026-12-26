@@ -57,30 +57,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe le contrat de mutuelle, définitif, puis crée le compte informatique et commande le badge. Dans 3 % des cas, le fabricant refuse le badge et le dossier reste à moitié fait. Le compte et le badge s'annulent en un appel. Aucun des trois services ne sait réserver sans engager. Quelle conception choisis-tu ?",
+      "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe son contrat de mutuelle, puis commande son véhicule, puis paie une formation. Dans 3 % des cas, un des trois fournisseurs refuse, et le dossier reste à moitié fait. Une commande ferme ne s'annule chez aucun des trois. Tous acceptent aussi une demande provisoire, gratuite et valable 48 heures. Quelle conception choisis-tu ?",
       "options": [
         {
-          "t": "Poser une option sur les trois services, puis les confirmer ensemble si tout est accordé",
-          "ok": false,
-          "why": "C'est la meilleure voie quand chaque service sait réserver sans engager. Ici, aucun ne le propose."
-        },
-        {
-          "t": "Envoyer une clé d'idempotence à chaque service, puis relancer les appels en échec",
-          "ok": false,
-          "why": "La clé évite deux badges pour la même personne après un timeout. Un refus du fabricant ne cède pas à une relance."
-        },
-        {
-          "t": "Créer le compte, commander le badge, signer en dernier, et annuler si une étape échoue",
+          "t": "Poser une option chez les trois, puis les confirmer ensemble si tout est accordé",
           "ok": true,
-          "why": "Le définitif passe à la fin, et les deux étapes précédentes ont leur action d'annulation. C'est une saga, écrite dans ton code."
+          "why": "Un refus arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
         },
         {
-          "t": "Garder l'ordre actuel, et ouvrir un ticket pour un humain quand le badge est refusé",
+          "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refus",
           "ok": false,
-          "why": "Le contrat reste signé pour un dossier incomplet. Le ticket conviendrait si aucune étape n'était définitive."
+          "why": "Aucune des trois commandes ne s'annule, donc un refus ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
+        },
+        {
+          "t": "Envoyer une clé d'idempotence à chaque fournisseur, puis relancer les demandes en échec",
+          "ok": false,
+          "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refus du fournisseur ne cède pas à une relance."
+        },
+        {
+          "t": "Enregistrer chaque étape dans un journal, puis reprendre le dossier à l'étape refusée",
+          "ok": false,
+          "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refus, avec un contrat déjà signé."
         }
       ],
-      "takeaway": "Plusieurs services sans transaction commune : l'irréversible en dernier, et une compensation par étape."
+      "takeaway": "Plusieurs services sans transaction commune : des options confirmées ensemble si elles existent. Sinon, l'irréversible en dernier et une compensation par étape."
     },
     {
       "id": "fiabilite-02",
@@ -223,30 +223,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque utilise Claude sur un cloud, dans une région de l'Union européenne. Son contrat impose que les données y restent. Son contrôle interne n'a validé qu'un seul modèle pour cette tâche. Les dossiers doivent être traités dans la journée. Comment le système doit-il réagir à une panne de la région ?",
+      "stem": "Une banque utilise Claude sur un cloud, dans la seule région de son pays. Son contrat interdit d'envoyer les données ailleurs. Son contrôle interne a validé deux modèles pour cette tâche, un principal et un second. Le client attend la réponse au guichet. Comment le système doit-il réagir si le modèle principal tombe en panne ?",
       "options": [
         {
-          "t": "Passer au même modèle sur l'endpoint global, puis revenir après la panne",
+          "t": "Essayer le même modèle dans une autre région, sinon mettre la demande en file",
           "ok": false,
-          "why": "Un routage global peut traiter les données hors de l'Union. C'est une bonne cible quand aucune règle n'impose le lieu."
+          "why": "Une autre région sort du pays, ce que le contrat interdit, et le client attend au guichet. Ce serait juste pour un dossier à rendre le soir, avec deux régions permises."
         },
         {
-          "t": "Passer à un autre modèle dans une région voisine de l'Union",
+          "t": "Essayer le même modèle dans une autre région, sinon passer la main à un conseiller",
           "ok": false,
-          "why": "Ce modèle n'a pas été validé pour la tâche. Ce cran convient quand le second modèle a déjà passé les mêmes contrôles."
+          "why": "Le conseiller est une bonne fin, mais une autre région sort du pays. Ce cran convient quand le contrat permet plusieurs régions."
         },
         {
-          "t": "Répondre par un message fixe et confier chaque dossier à un conseiller",
+          "t": "Essayer le second modèle dans la même région, sinon mettre la demande en file",
           "ok": false,
-          "why": "C'est le dernier cran, quand l'attente est impossible. Ici, les dossiers ont la journée."
+          "why": "Le second modèle est permis, mais une file ne répond pas à un client qui attend. Elle convient quand la réponse peut arriver dans la journée."
         },
         {
-          "t": "Passer au même modèle dans une autre région de l'Union, sinon mettre en file",
+          "t": "Essayer le second modèle dans la même région, sinon passer la main à un conseiller",
           "ok": true,
-          "why": "Le lieu et le modèle validé sont respectés. La journée de délai permet d'attendre si la seconde région tombe aussi."
+          "why": "Les données restent dans le pays, et le second modèle est validé pour la tâche. S'il tombe aussi, le client ne peut pas attendre : une personne prend le relais."
         }
       ],
-      "takeaway": "Les contraintes désignent les crans permis. On perd du délai avant de perdre la conformité."
+      "takeaway": "Les contraintes désignent les crans permis : le lieu, les modèles validés, le délai. Saute ceux qu'une contrainte interdit."
     },
     {
       "id": "fiabilite-07",

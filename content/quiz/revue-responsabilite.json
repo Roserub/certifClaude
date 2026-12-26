@@ -92,24 +92,24 @@
       "stem": "Une équipe teste une revue IA en shadow mode sur 800 PR. Un commentaire compte comme vrai si un relecteur humain avait signalé le même défaut. La précision obtenue est de 26 %, et l'équipe veut abandonner. Que proposes-tu avant de trancher ?",
       "options": [
         {
-          "t": "Rejouer la revue sur 5 000 PR de plus, pour resserrer l'intervalle",
+          "t": "Calculer la précision de chaque classe de défauts, et garder celles qui passent 90 %",
           "ok": false,
-          "why": "Le chiffre serait plus précis, avec le même défaut de méthode. À faire quand la référence est saine et l'échantillon petit."
+          "why": "Chaque classe serait jugée avec la même référence incomplète. C'est l'étape suivante, une fois les vrais défauts arbitrés."
         },
         {
-          "t": "Faire arbitrer à l'aveugle les commentaires que les humains n'avaient pas faits",
+          "t": "Faire arbitrer à l'aveugle les commentaires sans équivalent chez les relecteurs",
           "ok": true,
           "why": "Un vrai défaut vu par l'IA seule compte aujourd'hui comme une fausse alerte. La précision réelle est peut-être bien plus haute."
         },
         {
-          "t": "Montrer les commentaires aux relecteurs, pour qu'ils les confirment en relisant",
+          "t": "Rejouer la revue sur d'anciennes PR fautives, et compter les bugs qu'elle retrouve",
           "ok": false,
-          "why": "Un humain qui a lu l'avis de l'IA n'est plus une référence indépendante. C'est l'étape suivante, la phase consultative."
+          "why": "Ce test mesure le rappel, et c'est la précision qui fait douter l'équipe. À faire pour savoir ce que la revue laisse passer."
         },
         {
-          "t": "Compter comme vrais les commentaires que les auteurs auraient suivis",
+          "t": "Montrer les commentaires aux auteurs pendant un mois, et compter ceux qu'ils suivent",
           "ok": false,
-          "why": "Un auteur peut suivre une remarque inutile. Et en shadow mode, personne ne voit les commentaires."
+          "why": "Un auteur peut suivre une remarque inutile et ignorer un vrai bug. Ce taux aide à suivre le bruit, en phase consultative."
         }
       ],
       "takeaway": "Le jugement humain non arbitré n'est pas la vérité : il rate aussi des défauts."
@@ -249,27 +249,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent écrit le code, puis les tests, puis relit la PR, dans la même session. Tout est vert depuis six semaines, mais les rollbacks ont doublé. Les postmortems se ressemblent. Dans le dernier, le ticket demandait des montants hors taxes, le code calculait TTC, et les tests attendaient du TTC. La couverture est de 88 %. Que changes-tu ?",
+      "stem": "Un agent écrit le code, puis les tests, puis relit la PR, dans la même session. Il classe aussi chaque PR selon son risque. Tout est vert depuis six semaines, mais les rollbacks ont doublé. Les postmortems se ressemblent. Dans le dernier, le ticket demandait des montants hors taxes, le code calculait TTC, et les tests attendaient du TTC. Que mets-tu en place ?",
       "options": [
         {
-          "t": "Relever le seuil de couverture à 95 %, et bloquer les PR en dessous",
+          "t": "Un humain relit les PR classées à risque, et un échantillon de 10 % des autres",
           "ok": false,
-          "why": "Les tests couvrent déjà le code, ils vérifient la mauvaise chose. Ce seuil aide quand du code part sans aucun test."
+          "why": "L'agent fait ce classement avec la même lecture du ticket, donc une erreur qu'il ne voit pas passe pour anodine. Bon montage si des règles fixes calculent le risque."
         },
         {
-          "t": "Ajouter une analyse statique et un scan des dépendances avant la revue",
+          "t": "Chaque test ajouté échoue sur l'ancien code, et la couverture atteint 95 %",
           "ok": false,
-          "why": "Ces contrôles voient des motifs connus. Une mauvaise lecture du ticket donne du code propre et bien typé."
+          "why": "Un test qui attend du TTC échoue sur l'ancien code et passe sur le nouveau. Cette règle écarte les tests qui ne vérifient rien."
         },
         {
-          "t": "Donner à l'agent un effort plus élevé et une liste de contrôle pour sa relecture",
+          "t": "Une session neuve écrit les tests d'après le ticket, et une autre relit le diff",
+          "ok": true,
+          "why": "Les trois étapes partageaient la même erreur. Des tests tirés du ticket et un relecteur neuf peuvent contredire l'auteur."
+        },
+        {
+          "t": "L'agent relit le diff à effort élevé, avec une liste de contrôle tirée des postmortems",
           "ok": false,
           "why": "Il relirait avec la même lecture du ticket. Cela aide quand il commet des oublis, pas quand il part d'une idée fausse."
-        },
-        {
-          "t": "Écrire les tests depuis le ticket, et confier la revue à un contexte neuf",
-          "ok": true,
-          "why": "Les trois étapes partagent la même erreur. Des tests tirés du ticket et un relecteur neuf peuvent contredire l'auteur."
         }
       ],
       "takeaway": "Des contrôles empilés ne protègent que s'ils peuvent se tromper différemment."
@@ -423,24 +423,24 @@
       "stem": "Dans une banque, les agents ouvrent leurs PR sous l'identité `dev-agent`, pour que l'audit distingue leur travail. Un code owner humain doit approuver le dernier commit. L'audit conteste deux changements sur les virements. PR 812 : agent lancé par Karim, approbation de Karim. PR 815 : agent lancé par Lina, approbation de Lina. Que corriges-tu ?",
       "options": [
         {
-          "t": "Annuler les approbations à chaque nouveau push de l'agent",
+          "t": "Annuler l'approbation sur ces chemins à chaque nouveau push",
           "ok": false,
           "why": "L'approbation porte déjà sur le dernier commit. Cette règle ferme le trou d'un correctif poussé après la revue."
         },
         {
-          "t": "Exiger sur ces chemins un code owner qui n'a pas lancé l'agent",
+          "t": "Exiger la revue d'un code owner sur ces chemins",
+          "ok": false,
+          "why": "Karim et Lina sont déjà code owners. Ce réglage ferme le cas où n'importe quelle approbation suffit."
+        },
+        {
+          "t": "Exclure de l'approbation les comptes de script et de bot",
+          "ok": false,
+          "why": "Les deux approbations viennent de personnes. Cette règle ferme le cas d'un agent approuvé par un autre agent."
+        },
+        {
+          "t": "Exiger l'approbation d'une seconde personne sur ces chemins",
           "ok": true,
-          "why": "La même personne commandait et acceptait le changement. On sépare les deux rôles là où le risque est élevé, et l'identité de l'agent reste visible."
-        },
-        {
-          "t": "Ouvrir les PR sous le compte du développeur qui lance l'agent",
-          "ok": false,
-          "why": "GitHub ne compterait plus son approbation. Mais l'audit ne distinguerait plus l'agent de la personne, et l'agent aurait ses droits."
-        },
-        {
-          "t": "Ajouter le nom de la personne qui a lancé l'agent dans chaque commit",
-          "ok": false,
-          "why": "L'audit connaît déjà ce nom. Il aide à reconstituer un incident, sans empêcher la personne de s'approuver."
+          "why": "Dans les deux PR, la même personne commandait et acceptait le changement. Une seconde personne sépare les deux rôles, et l'identité de l'agent reste visible."
         }
       ],
       "takeaway": "Celui qui commande un changement risqué n'est pas celui qui l'accepte."

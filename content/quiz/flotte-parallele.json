@@ -121,27 +121,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Seize agents ouvrent 20 PR par heure. La CI peut en traiter 30, les relecteurs 9 et la file de merge 14. Une PR verte attend deux jours avant d'être fusionnée, et les conflits augmentent. La direction veut livrer plus vite. Que changer d'abord ?",
+      "stem": "Douze agents ouvrent 18 PR par heure. Chaque PR demande un job de CI de 20 minutes, et quatre jobs peuvent tourner à la fois. Quatre relecteurs passent chacun 10 minutes par PR. La file de merge absorbe 20 PR par heure. Une PR attend un jour avant d'être fusionnée, et les conflits augmentent. La direction veut livrer plus vite. Que changer d'abord ?",
       "options": [
         {
-          "t": "Doubler les jobs de CI, et partager le cache des dépendances",
+          "t": "Réserver les relecteurs aux PR risquées, et automatiser le reste",
           "ok": false,
-          "why": "La CI traite 30 PR par heure pour 20 qui arrivent. Bon choix si les PR attendaient un résultat de test."
+          "why": "Quatre relecteurs traitent 24 PR par heure, et il en arrive 12. Bon choix si la revue était l'étape la plus lente."
         },
         {
-          "t": "Agrandir les lots de la file de merge, et la confier à un agent d'intégration",
+          "t": "Agrandir les lots de la file de merge, et y mettre un agent d'intégration",
           "ok": false,
-          "why": "La file peut passer 14 PR par heure et n'en reçoit que 9. Bon choix si les PR relues s'y accumulaient."
+          "why": "La file peut passer 20 PR par heure et n'en reçoit que 12. Bon choix si les PR relues s'y accumulaient."
         },
         {
-          "t": "Passer à 24 agents, et découper les unités plus finement",
+          "t": "Ajouter des agents, et découper les unités plus finement",
           "ok": false,
-          "why": "Le stock devant les relecteurs grandirait plus vite, avec plus de conflits. Bon choix si les relecteurs attendaient du travail."
+          "why": "Le stock devant la CI grandirait plus vite, avec plus de conflits. Bon choix si la CI et les relecteurs attendaient du travail."
         },
         {
-          "t": "Lancer moins d'agents, et réserver les relecteurs aux PR risquées",
+          "t": "Ajouter des jobs de CI, et mettre les dépendances en cache",
           "ok": true,
-          "why": "La revue plafonne à 9 PR par heure. On arrête de grossir le stock, puis on automatise la revue des changements simples."
+          "why": "Quatre jobs de 20 minutes traitent 12 PR par heure, pour 18 qui arrivent. C'est l'étape la plus lente, donc celle qui fixe le débit."
         }
       ],
       "takeaway": "Le débit de la flotte est celui de son goulot d'étranglement. Agir ailleurs ne change rien."
@@ -390,24 +390,24 @@
       "stem": "Une flotte migre 60 dépôts. L'orchestrateur note l'avancement dans une base, juste après chaque fusion. Il s'arrête en pleine nuit. Au redémarrage, deux unités fusionnées sont encore « à faire » dans la base, et leurs agents repartent. L'équipe veut pouvoir relancer à tout moment, sans refaire ni oublier une unité. Que changer ?",
       "options": [
         {
-          "t": "Noter l'avancement dans la base juste avant chaque fusion",
+          "t": "Noter chaque unité « en cours » à son départ, puis « faite » après la fusion",
           "ok": false,
-          "why": "Un arrêt au mauvais moment noterait « fait » une unité jamais fusionnée, donc oubliée. On remplace un risque de doublon par un risque d'oubli."
+          "why": "Un arrêt juste après la fusion laisserait l'unité « en cours » : impossible de savoir s'il faut la refaire. Bon choix pour afficher l'avancement."
         },
         {
-          "t": "Copier la base chaque minute sur une seconde machine",
+          "t": "Poser un bail sur chaque unité, que son agent renouvelle tant qu'il travaille",
           "ok": false,
-          "why": "La copie contiendrait la même erreur. Bon choix si la base avait été perdue avec sa machine."
+          "why": "Le bail expirerait, et l'unité déjà fusionnée repartirait. Bon choix pour reprendre le travail d'un agent mort."
         },
         {
-          "t": "Lire l'avancement dans les branches et les PR, nommées d'après l'unité",
+          "t": "Relire à chaque démarrage les branches et les PR, nommées d'après l'unité",
           "ok": true,
           "why": "Git sait déjà ce qui est fusionné. L'orchestrateur compare avec les fiches, et le nom de branche montre les unités déjà lancées."
         },
         {
-          "t": "Faire tourner un second orchestrateur, prêt à prendre le relais",
+          "t": "Répliquer la base sur une seconde machine, avec une bascule automatique",
           "ok": false,
-          "why": "Il lirait la même base fausse. Bon choix pour réduire le temps d'arrêt."
+          "why": "La copie contiendrait la même erreur. Bon choix si la base avait été perdue avec sa machine."
         }
       ],
       "takeaway": "Une flotte rejouable lit son état dans Git, comme un contrôleur GitOps, et ne garde rien d'essentiel en mémoire."

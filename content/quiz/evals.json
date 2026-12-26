@@ -40,12 +40,12 @@
     },
     {
       "id": "evals-03", "obj": ["A4.2", "D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant reçoit 90 % de demandes simples et 10 % de demandes sensibles, où une erreur finit en litige. Le lot de test contient 50 cas de chaque type. La version candidate réussit 98 % des cas simples et 72 % des cas sensibles. Quels chiffres présenter au comité qui décide de la release ?",
+      "stem": "L'assistant d'une boutique reçoit 80 % de demandes sur des commandes et 20 % sur des retours, où une erreur finit en litige. Le lot de test contient 60 cas de commandes et 40 de retours. La version candidate réussit 95 % des premiers et 70 % des seconds. Quels sont les deux chiffres les plus utiles au comité qui décide de la release ?",
       "options": [
-        {"t": "85 % au global, et 98 % sur les demandes simples", "ok": false, "why": "85 % suppose que la moitié du trafic est sensible. Et la tranche où l'erreur coûte cher reste cachée."},
-        {"t": "85 % au global, et 72 % sur les demandes sensibles", "ok": false, "why": "La tranche est la bonne, le global est faux : le lot a grossi exprès les cas sensibles. Juste si le trafic était moitié-moitié."},
-        {"t": "95,4 % au global, et 98 % sur les demandes simples", "ok": false, "why": "Le global est bien repondéré, mais le comité ne voit pas que plus d'un quart des demandes sensibles échoue."},
-        {"t": "95,4 % au global, et 72 % sur les demandes sensibles", "ok": true, "why": "0,90 × 98 + 0,10 × 72 = 95,4 : c'est ce que vit le trafic. La tranche sensible garde son propre seuil et peut bloquer seule la release."}
+        {"t": "90 % au global, et 70 % sur les retours", "ok": true, "why": "0,80 × 95 + 0,20 × 70 = 90 : c'est ce que vit le trafic. Les retours gardent leur propre minimum, et peuvent bloquer seuls la release."},
+        {"t": "85 % au global, et 70 % sur les retours", "ok": false, "why": "La tranche est la bonne, le global est faux : le lot a grossi exprès les retours. Juste si 40 % du trafic portait sur des retours."},
+        {"t": "90 % au global, à 5 points près", "ok": false, "why": "Le global est bien repondéré, mais le comité ne voit pas que trois retours sur dix échouent. Cette marge suffit quand aucune tranche n'est critique."},
+        {"t": "85 % au global, à 7 points près", "ok": false, "why": "C'est la moyenne brute du lot, pas celle du trafic, et la tranche qui coûte cher reste cachée. Juste pour un lot tiré au hasard dans le trafic."}
       ],
       "takeaway": "Score global repondéré par le trafic, et un minimum par tranche critique."
     },
@@ -85,14 +85,14 @@
     },
     {
       "id": "evals-07", "obj": ["A4.1", "D5.1"], "type": "single", "level": 2,
-      "stem": "Un assistant documentaire cite toujours une source, et le moteur ramène les bons documents. Pourtant, 8 % des réponses sont contestées, presque toujours juste après que l'utilisateur a ouvert la page citée. La suite vérifie l'exactitude sur 100 questions connues et la présence d'une citation. Quelle métrique ajouter en premier ?",
+      "stem": "Un assistant documentaire aide les agents d'une mairie. Sa suite mesure l'exactitude sur 100 questions tirées du corpus, et la fidélité de chaque phrase au passage cité : 96 % et 98 %. Pourtant, 8 % des réponses sont contestées. Presque toutes portent sur des démarches transférées à la région : l'assistant décrit alors, fidèlement, la démarche municipale la plus proche. Quelle métrique ajouter en premier ?",
       "options": [
-        {"t": "La part des affirmations soutenues par le passage qu'elles citent", "ok": true, "why": "C'est la groundedness, la dimension absente. La présence d'une citation ne dit rien de son contenu."},
-        {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Le moteur ramène déjà les bons documents. Bonne métrique quand la réponse souffre d'un passage manquant."},
-        {"t": "La part des réponses qui portent au moins une citation par phrase", "ok": false, "why": "Elle compte des citations sans les lire, comme la suite actuelle. Bonne métrique quand des phrases arrivent sans source."},
-        {"t": "La part des questions sans réponse où l'assistant s'abstient", "ok": false, "why": "Elle vise les questions hors corpus, pas le lien entre une phrase et son passage. Bonne métrique quand il répond à tout."}
+        {"t": "La part des questions hors corpus où l'assistant s'abstient", "ok": true, "why": "La suite ne contient que des questions qui ont une réponse. Personne ne mesure ce que fait l'assistant quand il n'y en a pas."},
+        {"t": "La part des affirmations soutenues par le passage cité", "ok": false, "why": "Elle est déjà mesurée, à 98 %, et ces réponses décrivent fidèlement leur source. Bonne métrique quand la citation ne dit pas ce que dit la phrase."},
+        {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Aucun passage utile n'existe pour ces questions. Bonne métrique quand la réponse est dans le corpus et que le moteur la manque."},
+        {"t": "La part des réponses tirées de la dernière version du document", "ok": false, "why": "Les fiches municipales sont justes, elles répondent à une autre question. Bonne métrique quand un ancien tarif reste dans l'index."}
       ],
-      "takeaway": "Une citation présente n'est pas une citation fidèle : mesure le soutien de chaque affirmation."
+      "takeaway": "Une suite faite seulement de questions qui ont une réponse ne voit jamais l'assistant répondre à côté : mesure aussi l'abstention."
     },
     {
       "id": "evals-08", "obj": ["D5.1"], "type": "single", "level": 2,
@@ -130,14 +130,14 @@
     },
     {
       "id": "evals-11", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, `recall@20` vaut 95 % et `recall@3` vaut 48 %. Quand le bon passage est envoyé, la réponse est juste 97 fois sur 100. Quelle action a le plus de chances d'améliorer l'exactitude ?",
+      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, `recall@20` vaut 96 % et `recall@3` vaut 94 %. Pourtant, 63 % des réponses seulement sont justes. Les autres citent la règle et oublient souvent l'exception écrite deux lignes plus bas. Quelle étape corriger en premier ?",
       "options": [
-        {"t": "Préciser dans le prompt comment exploiter les passages reçus", "ok": false, "why": "Claude réussit déjà à 97 % quand il a le bon passage. Bonne action si le recall était haut et l'exactitude basse."},
-        {"t": "Ajouter un reranker, qui reclasse les 20 candidats avant la coupure", "ok": true, "why": "Le bon passage est presque toujours trouvé, mais mal classé. Le reranker agit sur l'étape fautive."},
-        {"t": "Redécouper les textes par article, puis réindexer tout le corpus", "ok": false, "why": "`recall@20` à 95 % montre que le moteur trouve les passages. Bonne action si `recall@20` était bas lui aussi."},
-        {"t": "Ajouter une recherche par mots-clés à la recherche par le sens", "ok": false, "why": "Elle ramène des candidats absents, or ils sont déjà là dans 95 % des cas. Bonne action pour des références exactes ratées."}
+        {"t": "Le classement des candidats, avec un reranker avant la coupure", "ok": false, "why": "Entre 20 et 3 passages, le recall ne perd que 2 points : le classement est bon. Bonne action si `recall@3` tombait à 50 %."},
+        {"t": "La rédaction de la réponse, avec une consigne sur l'usage des passages", "ok": true, "why": "Le bon passage arrive 94 fois sur 100, et la réponse est juste 63 fois. La perte se produit après la recherche."},
+        {"t": "La recherche des candidats, avec des mots-clés en plus du sens", "ok": false, "why": "Les bons passages sont déjà trouvés dans 96 % des cas. Bonne action pour des références exactes que le sens ne ramène pas."},
+        {"t": "Le découpage des textes, avec un passage court pour chaque alinéa", "ok": false, "why": "L'exception est aujourd'hui dans le passage envoyé, et ce découpage l'en séparerait. Bonne action quand un passage mélange plusieurs sujets."}
       ],
-      "takeaway": "Compare le recall large et le recall étroit : un grand écart désigne le classement, pas l'index."
+      "takeaway": "Note le retrieval à part : si le bon passage arrive et que la réponse est fausse, corrige la génération."
     },
     {
       "id": "evals-12", "obj": ["A4.2"], "type": "single", "level": 2,

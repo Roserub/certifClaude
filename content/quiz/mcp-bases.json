@@ -104,14 +104,14 @@
     },
     {
       "id": "mcpb-09", "obj": ["A3.6"], "type": "single", "level": 2,
-      "stem": "Un utilisateur demande les factures du 25 décembre. Claude appelle l'outil MCP avec la date « 25/12/26 ». Le serveur lève une exception et répond par l'erreur JSON-RPC « Internal error ». Le client arrête la tâche. Que doit renvoyer le serveur pour que Claude aille au bout ?",
+      "stem": "Après une mise à jour, un client MCP envoie ses appels d'outils avec une version du protocole que le serveur ne prend pas en charge. Le serveur répond par un résultat d'outil ordinaire, qui explique le problème. Claude lit ce texte, change les arguments et rappelle l'outil, dix fois de suite. Que doit renvoyer le serveur à la place ?",
       "options": [
-        {"t": "Une erreur JSON-RPC avec un code précis et le nom du champ", "ok": false, "why": "Une erreur de protocole s'adresse au code du client, qui arrête encore la tâche. Bon choix pour une méthode inconnue ou une version refusée."},
-        {"t": "Un résultat vide, conforme à l'`outputSchema` de l'outil", "ok": false, "why": "Claude annoncerait qu'il n'y a aucune facture ce jour-là. Bon choix quand la recherche a eu lieu et n'a rien trouvé."},
-        {"t": "Une réponse `input_required`, qui demande la date à l'utilisateur", "ok": false, "why": "L'utilisateur a déjà donné la date, seul le format est faux. Bon choix quand l'information manque vraiment."},
-        {"t": "Un résultat avec `isError: true` et le format de date attendu", "ok": true, "why": "Le message arrive à Claude comme un résultat d'outil. Il corrige la date et rappelle l'outil."}
+        {"t": "Un résultat avec `isError: true`, et un message qui dit quoi corriger", "ok": false, "why": "Ce message arrive encore à Claude, qui ne choisit pas la version. Bon choix pour une date au mauvais format : Claude la corrige et rappelle l'outil."},
+        {"t": "Une réponse `input_required`, et la question à poser à l'utilisateur", "ok": false, "why": "L'utilisateur n'a rien à préciser. Bon choix quand il manque une information que lui seul connaît."},
+        {"t": "Un code HTTP 403, et le nom du scope qui manque au token", "ok": false, "why": "Aucun droit ne manque, donc une nouvelle autorisation ne changerait rien. Bon choix quand l'accès est refusé."},
+        {"t": "Une erreur JSON-RPC, avec un code que le client sait traiter", "ok": true, "why": "La version est l'affaire du protocole, et Claude ne peut pas la changer. L'erreur s'adresse au code du client, qui peut reprendre avec une version acceptée."}
       ],
-      "takeaway": "Une erreur d'outil est un message adressé au modèle : dis ce qui ne va pas et comment corriger."
+      "takeaway": "Demande-toi qui peut corriger. Le modèle lit un résultat avec `isError: true`, le code du client lit une erreur JSON-RPC."
     }
   ]
 }

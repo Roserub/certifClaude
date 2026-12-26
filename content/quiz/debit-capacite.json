@@ -204,30 +204,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une plateforme d'analyse de contrats sert 250 tenants. Hier, l'un d'eux a lancé des analyses de 150 000 tokens chacune, et tous ont reçu des 429. Le trafic des autres est stable. Un tenant encore plus gros arrive le mois prochain. Quelle solution empêche la récidive ?",
+      "stem": "Une plateforme d'analyse de contrats sert 250 tenants. Hier, le plus gros a lancé 400 analyses de 150 000 tokens, et tous ont reçu des 429. Le reste du temps, la moitié du quota de l'organisation est libre, et le contrat de ce tenant lui permet d'en profiter. Les petits, eux, ne doivent plus attendre derrière lui. Quelle solution convient ?",
       "options": [
         {
-          "t": "Le palier d'usage suivant, avec une marge de 50 % au-dessus de la pointe",
+          "t": "Un même quota de tokens par minute pour chaque tenant, dans la gateway",
           "ok": false,
-          "why": "Le prochain gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
+          "why": "Les petits seraient protégés, mais le gros tenant resterait freiné alors que la moitié du quota est libre. Ce quota suffirait sans cette clause du contrat."
         },
         {
-          "t": "Un quota de 60 requêtes par minute et par tenant, dans la gateway",
+          "t": "Un quota de requêtes par minute pour chaque tenant, selon son contrat",
           "ok": false,
-          "why": "Soixante analyses de 150 000 tokens font 9 millions de tokens par minute. Ce quota suffirait avec des requêtes de taille proche."
+          "why": "Quelques dizaines de requêtes de 150 000 tokens remplissent déjà la limite. Cette unité irait à des requêtes de taille proche."
         },
         {
-          "t": "Un quota de tokens par minute et par tenant, dans la gateway",
+          "t": "Une file équitable dans la gateway, qui sert les tenants à tour de rôle",
           "ok": true,
-          "why": "Chaque tenant a sa part, quelle que soit la taille de ses requêtes. Une file équitable y ajoute le partage de la capacité libre."
+          "why": "Quand les autres sont calmes, le gros tenant prend la capacité libre. Dès qu'un petit arrive, son tour vient avant la suite des 400 analyses."
         },
         {
-          "t": "Un workspace par tenant, plafonné chacun à la moitié de la limite",
+          "t": "Un palier d'usage plus haut, avec une marge de 50 % sur la pointe d'hier",
           "ok": false,
-          "why": "Deux gros tenants suffiraient encore à remplir la limite commune. Un workspace dédié convient à un contrat qui exige l'isolation."
+          "why": "La prochaine rafale du gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
         }
       ],
-      "takeaway": "Contre un voisin bruyant, on isole. Ajouter de la capacité ne fait que reporter le problème."
+      "takeaway": "Un plafond fixe protège les petits tenants, mais gaspille la capacité libre. Une file équitable fait les deux."
     },
     {
       "id": "debit-06",
@@ -402,27 +402,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À la pointe, un chat reçoit deux fois plus de demandes que son quota ne le permet, et aucune hausse n'est possible avant un mois. Depuis hier, il met en attente tout ce qui dépasse. Les 429 ont disparu. Mais au bout de vingt minutes, 9 000 demandes attendent, et les réponses arrivent avec huit minutes de retard, à des clients déjà partis. Que changer en premier ?",
+      "stem": "À la pointe, le chat d'un musée, ouvert sans compte, reçoit deux fois plus de questions que son quota ne le permet. Aucune hausse n'est possible avant un mois. Depuis hier, il met en attente tout ce qui dépasse. Les 429 ont disparu. Mais au bout de vingt minutes, 9 000 questions attendent, et les réponses arrivent avec huit minutes de retard, à des visiteurs déjà partis. Que changer en premier ?",
       "options": [
         {
-          "t": "Ajouter des workers, pour vider la file deux fois plus vite",
+          "t": "Donner une taille maximale à la file, et refuser le surplus dès l'arrivée",
+          "ok": true,
+          "why": "La saturation devient visible à l'entrée. Le visiteur sait tout de suite qu'il doit réessayer, et le quota sert des personnes encore présentes."
+        },
+        {
+          "t": "Donner une priorité à chaque client, et réserver une part du quota aux abonnés",
+          "ok": false,
+          "why": "Le chat est ouvert sans compte : rien ne distingue un visiteur d'un autre. Bon réglage quand un trafic payant partage le quota avec un trafic gratuit."
+        },
+        {
+          "t": "Donner la file à Message Batches, et afficher chaque réponse à son arrivée",
+          "ok": false,
+          "why": "Un batch peut prendre 24 heures, et les visiteurs partent après quelques minutes. Ce serait le bon choix pour un travail de fond."
+        },
+        {
+          "t": "Donner plus de workers à la file, et relancer les 429 avec un délai croissant",
           "ok": false,
           "why": "Le goulot est le quota : plus de workers ramèneraient les 429. C'est le bon geste quand le quota est libre et le pool trop petit."
-        },
-        {
-          "t": "Limiter la taille de la file, et refuser l'excédent dès l'arrivée",
-          "ok": true,
-          "why": "La saturation devient visible à l'entrée. Le client sait tout de suite qu'il doit réessayer, et le quota sert des personnes encore présentes."
-        },
-        {
-          "t": "Rendre la file persistante, pour ne perdre aucune demande",
-          "ok": false,
-          "why": "On garderait avec soin des demandes que plus personne n'attend. La persistance protège d'une panne, pour un travail qui doit être fait."
-        },
-        {
-          "t": "Envoyer la file à Message Batches, qui a ses propres limites",
-          "ok": false,
-          "why": "Un batch peut prendre 24 heures, et le client attend devant son écran. Ce serait le bon choix pour un travail de fond."
         }
       ],
       "takeaway": "Une file sans limite transforme une saturation en retard. Borne-la et refuse tôt."

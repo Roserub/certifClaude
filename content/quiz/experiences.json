@@ -70,12 +70,12 @@
     },
     {
       "id": "exp-06", "obj": ["D5.3"], "type": "single", "level": 2,
-      "stem": "Un assistant reçoit 40 % de pouces baissés, mais seulement 1,5 % des utilisateurs votent. La direction veut annoncer la part de mauvaises réponses à son comité. Un juge calibré sur des notes humaines est disponible. Que faire ?",
+      "stem": "Chaque mois, un échantillon uniforme donne la part de mauvaises réponses d'un assistant : 4 %. L'équipe veut maintenant savoir quels défauts corriger ce trimestre. Une experte a le temps de lire 100 conversations. Peu d'utilisateurs votent, mais une relecture passée a confirmé un défaut dans la moitié des pouces baissés. Quelles conversations lui donner ?",
       "options": [
-        {"t": "Noter 500 conversations tirées au hasard parmi les votes négatifs", "ok": false, "why": "On saurait combien de plaintes sont fondées, pas combien de réponses sont mauvaises. Bon choix pour trouver des défauts à corriger."},
-        {"t": "Noter les 500 conversations les plus longues de la semaine", "ok": false, "why": "Une longue conversation signale souvent un problème, donc le taux serait gonflé. Bon choix pour chercher des cas difficiles."},
-        {"t": "Noter 500 conversations tirées au hasard dans tout le trafic", "ok": true, "why": "Chaque conversation a la même chance d'être notée, y compris celles des 98,5 % qui ne votent pas."},
-        {"t": "Demander un vote à la fin de chaque conversation pendant une semaine", "ok": false, "why": "Il y aurait plus de votes, mais toujours de ceux qui ont envie de répondre. Bon choix pour récolter des commentaires."}
+        {"t": "100 conversations tirées au hasard dans tout le trafic du mois", "ok": false, "why": "Elle y trouverait environ 4 mauvaises réponses, trop peu pour classer les défauts. Le seul bon choix pour mesurer un taux."},
+        {"t": "100 conversations avec un vote, moitié pouces levés, moitié baissés", "ok": false, "why": "La moitié de la lecture irait à des réponses appréciées. Bon choix pour vérifier ce que vaut le pouce comme signal."},
+        {"t": "100 conversations du lot hors ligne, rejouées avec la version actuelle", "ok": false, "why": "Ce lot ne contient que des cas déjà imaginés. Bon choix pour comparer deux versions sur les mêmes cas."},
+        {"t": "100 conversations tirées au hasard parmi les pouces baissés du mois", "ok": true, "why": "Une cinquantaine contiendraient un vrai défaut. Cet échantillon ciblé sert à trouver des problèmes, et le taux vient toujours de l'autre."}
       ],
       "takeaway": "Les votes trouvent des problèmes. Seul un échantillon uniforme mesure un taux."
     },

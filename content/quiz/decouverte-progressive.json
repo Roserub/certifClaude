@@ -86,30 +86,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 serveurs MCP. Le taux de lecture du cache atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Les logs montrent que 70 outils n'ont reçu aucun appel en 90 jours. Par quoi commences-tu ?",
+      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 serveurs MCP. Le taux de lecture du cache atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Le mois dernier, l'équipe a retiré les outils sans usage et fusionné les doublons. Chaque outil restant sert au moins une fois par semaine. Par quoi commences-tu ?",
       "options": [
         {
-          "t": "Différer les 160 outils, et laisser Claude les chercher",
+          "t": "Retirer les outils les moins appelés, puis mesurer les erreurs",
           "ok": false,
-          "why": "Même les outils les plus fréquents demanderaient alors une recherche, et les 70 outils sans usage resteraient trouvables et appelables. On trie d'abord, et on garde les plus fréquents chargés d'office."
+          "why": "Chaque outil sert au moins une fois par semaine, donc des tâches échoueraient. C'est la première étape tant qu'il reste des outils sans usage."
         },
         {
-          "t": "Passer à un modèle dont la fenêtre est cinq fois plus grande",
-          "ok": false,
-          "why": "La compaction reculerait, mais les 160 outils resteraient en concurrence. À envisager quand seule la place manque."
-        },
-        {
-          "t": "Retirer les outils jamais appelés, puis différer les plus rares",
+          "t": "Différer les outils, sauf les cinq plus appelés",
           "ok": true,
-          "why": "Moins de choix visibles répond aux erreurs, et moins de définitions libère la place. Les 70 outils inutiles disparaissent au lieu d'être cachés."
+          "why": "Le tri est fait : ce qui reste est utile, mais rare. Moins d'outils visibles répond aux erreurs de choix, et moins de définitions libère la place."
         },
         {
-          "t": "Allonger la durée du cache, pour amortir les définitions",
+          "t": "Décrire dans le system prompt quand choisir chaque serveur",
           "ok": false,
-          "why": "Le cache fonctionne déjà, et il agit sur le prix. Une durée plus longue sert quand les tours sont espacés de plus de cinq minutes."
+          "why": "Ce guide prendrait encore de la place, et les 160 outils resteraient en concurrence. Il aide quand deux ou trois outils se confondent."
+        },
+        {
+          "t": "Porter la durée du cache à une heure, pour toutes les définitions",
+          "ok": false,
+          "why": "Le cache fonctionne déjà, et il agit sur le prix, pas sur la place. Une durée plus longue sert quand les tours sont espacés de plus de cinq minutes."
         }
       ],
-      "takeaway": "Contre l'excès d'outils : retirer, fusionner, cloisonner, et seulement ensuite différer."
+      "takeaway": "Contre l'excès d'outils : retirer, fusionner, cloisonner, puis différer ce qui reste utile mais rare."
     },
     {
       "id": "decouv-03",
@@ -291,30 +291,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond aux questions des clients sur leurs factures. Un audit trouve `user_delete` et `export_all_records` parmi ses 90 outils différés. Ils viennent d'un serveur MCP branché en bloc. Les logs ne montrent aucun appel en un an, et le support supprime les comptes depuis une autre application. L'équipe produit répond que Claude ne voit pas ces outils au départ. Que demandes-tu ?",
+      "stem": "Un agent répond aux clients sur leurs factures. Un audit trouve `user_delete` et `export_all_records` parmi ses 90 outils différés. En un an, le premier a servi une trentaine de fois, pour des clients qui fermaient leur compte. Le second n'a jamais servi. L'équipe produit répond que Claude ne voit pas ces outils au départ. Que demandes-tu ?",
       "options": [
         {
-          "t": "Une validation humaine avant chaque appel à ces deux outils",
+          "t": "Retirer les deux outils, et les droits qui vont avec",
           "ok": false,
-          "why": "Elle convient à une action dangereuse dont l'agent a parfois besoin. Ici, aucune tâche n'en dépend, donc il n'y a rien à valider."
+          "why": "L'agent ne pourrait plus fermer un compte, alors qu'on le lui demande deux ou trois fois par mois. Ce serait juste si aucun des deux ne servait."
         },
         {
-          "t": "Le retrait de ces deux outils et des droits qui vont avec",
+          "t": "Retirer `user_delete`, et faire valider chaque `export_all_records`",
+          "ok": false,
+          "why": "C'est l'inverse de ce que montrent les logs : on retirerait l'outil utile et on garderait celui qui n'a jamais servi."
+        },
+        {
+          "t": "Garder les deux outils, et faire valider chaque appel",
+          "ok": false,
+          "why": "Aucune tâche ne demande d'exporter toute la base. Une validation protège une action utile, elle ne justifie pas une capacité inutile."
+        },
+        {
+          "t": "Retirer `export_all_records`, et faire valider chaque `user_delete`",
           "ok": true,
-          "why": "Un outil différé reste trouvable et appelable, par exemple après une injection dans un document. Une capacité inutile se retire."
-        },
-        {
-          "t": "Un sous-agent d'administration, seul à disposer de ces outils",
-          "ok": false,
-          "why": "Le cloisonnement sert quand un autre rôle en a besoin. L'agent de facturation n'a aucune tâche d'administration à confier."
-        },
-        {
-          "t": "Une alerte sur ces deux outils, revue chaque jour par la sécurité",
-          "ok": false,
-          "why": "L'alerte arrive après la suppression ou l'export. Elle complète une capacité nécessaire, elle ne justifie pas une capacité inutile."
+          "why": "Un outil différé reste trouvable et appelable, par exemple après une injection. Ce qui ne sert pas se retire, ce qui sert rarement passe par une personne."
         }
       ],
-      "takeaway": "Différer allège le contexte. Seul le retrait réduit la surface d'attaque."
+      "takeaway": "Différer allège le contexte, sans réduire la surface d'attaque. Retire l'outil inutile, et place l'outil rare et dangereux derrière une approbation."
     },
     {
       "id": "decouv-09",
@@ -356,30 +356,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de code travaille sur un dépôt de 3 millions de tokens, modifié toute la journée par trente personnes. Une tâche typique suit un appel de fonction à travers cinq ou six fichiers. Les conventions de l'équipe tiennent en 2 pages et s'appliquent à chaque modification. Quelle stratégie de contexte choisis-tu ?",
+      "stem": "Un agent de code travaille sur un dépôt de 3 millions de tokens, modifié toute la journée par trente personnes. Le guide de l'API interne fait 400 pages, dont une ou deux servent à une tâche donnée. Le journal des décisions tient en 2 pages, et chaque modification doit les respecter. Que charges-tu d'office ?",
       "options": [
         {
-          "t": "Charger les conventions et un résumé du dépôt refait chaque nuit",
+          "t": "Le guide de l'API ; Claude cherche dans le journal et le dépôt",
           "ok": false,
-          "why": "Le résumé est faux dès le matin et ne contient pas le code à suivre. Il conviendrait à un dépôt stable, pour une vue d'ensemble."
+          "why": "400 pages seraient relues à chaque requête pour en utiliser une ou deux. Le guide serait à charger s'il était court et utile à chaque tâche."
         },
         {
-          "t": "Charger les conventions et les dix passages les plus proches de la demande",
+          "t": "Le journal et le guide de l'API ; Claude cherche dans le dépôt",
           "ok": false,
-          "why": "Une recherche unique ne suit pas un appel de fichier en fichier. Elle répond plus vite quand un seul passage contient la réponse."
+          "why": "Le journal a sa place, mais les 400 pages du guide rempliraient le contexte pour rien. Ce choix convient à deux textes courts et toujours utiles."
         },
         {
-          "t": "Charger les conventions et laisser Claude chercher dans le dépôt",
+          "t": "Le journal des décisions ; Claude cherche dans le guide et le dépôt",
           "ok": true,
-          "why": "Les 2 pages servent toujours, donc elles sont présentes. Claude ouvre les fichiers dans leur état du moment et suit l'appel d'un fichier à l'autre."
+          "why": "Les 2 pages servent à chaque fois, donc elles sont présentes. Le guide et le dépôt sont gros et peu utiles à chaque tâche : Claude ouvre ce qu'il lui faut, dans l'état du moment."
         },
         {
-          "t": "Laisser Claude chercher dans le dépôt, conventions comprises",
+          "t": "Aucun des trois ; Claude cherche dans le journal, le guide et le dépôt",
           "ok": false,
-          "why": "Rien ne lui signale ces règles au moment d'écrire, alors qu'elles valent à chaque modification. À réserver à un guide rarement utile."
+          "why": "Rien ne signale les décisions à Claude au moment d'écrire, alors qu'elles valent à chaque modification. Ce choix convient si aucun texte ne sert à toutes les tâches."
         }
       ],
-      "takeaway": "La stratégie hybride gagne souvent : un petit socle d'office, le reste au besoin."
+      "takeaway": "La stratégie hybride gagne souvent : un petit socle d'office, le reste au besoin. La taille et la fréquence d'usage décident du socle."
     }
   ]
 }

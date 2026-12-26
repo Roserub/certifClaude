@@ -16,20 +16,20 @@
     {
       "id": "mcpp-01", "obj": ["D2.3"], "type": "single", "level": 2, "stem": "Une équipe appelle l'API Claude avec le MCP connector et ne veut pas écrire de boucle d'outils. Elle ajoute un serveur MCP placé dans son réseau, où aucun flux entrant n'est permis. Chaque utilisateur ne doit voir que ses dossiers. Quel montage choisir ?",
       "options": [
-        {"t": "Une URL publique filtrée sur les adresses d'Anthropic, avec OAuth vérifié par le serveur", "ok": false, "why": "Même filtrée, une URL publique reçoit un flux entrant. Bon montage quand le réseau accepte un point d'entrée."},
-        {"t": "Un tunnel MCP ouvert depuis le réseau interne, avec OAuth vérifié par le serveur", "ok": true, "why": "Le lien part de l'intérieur, donc aucun flux entrant. OAuth dit qui appelle, ce qui permet de limiter chacun à ses dossiers."},
-        {"t": "Un tunnel MCP ouvert depuis le réseau interne, avec une plage d'adresses très étroite", "ok": false, "why": "La plage limite les serveurs que le proxy peut joindre. Elle ne dit pas quel utilisateur appelle, donc tous verraient les mêmes dossiers."},
-        {"t": "Un client MCP placé dans l'application, avec les outils passés à Claude par ton code", "ok": false, "why": "Il respecte le réseau, mais demande d'écrire la boucle d'outils. C'est le bon chemin sur Bedrock ou sous zero data retention."}
+        {"t": "Une URL publique ouverte aux seules adresses d'Anthropic, et OAuth vérifié par le serveur", "ok": false, "why": "Même filtrée, une URL publique reçoit un flux entrant. Bon montage quand le réseau accepte un point d'entrée."},
+        {"t": "Un tunnel MCP ouvert depuis le réseau, et OAuth vérifié par le serveur", "ok": true, "why": "Le lien part de l'intérieur, donc aucun flux entrant. OAuth dit qui appelle, ce qui permet de limiter chacun à ses dossiers."},
+        {"t": "Un client MCP placé dans l'application, et OAuth vérifié par le serveur", "ok": false, "why": "Il respecte le réseau, mais demande d'écrire la boucle d'outils. C'est le bon chemin sur Bedrock ou sous zero data retention."},
+        {"t": "Un client MCP placé dans l'application, et une clé de service gardée dans un coffre", "ok": false, "why": "Il faudrait écrire la boucle d'outils, et la clé ne dit pas quel utilisateur appelle. Bon montage pour un outil interne aux données communes à tous."}
       ],
       "takeaway": "Le tunnel règle le chemin réseau. L'autorisation reste au serveur."
     },
     {
-      "id": "mcpp-02", "obj": ["D2.3"], "type": "single", "level": 3, "stem": "En une nuit, la part de conversations où un agent crée un ticket tombe de 40 % à 3 %. Tu n'as rien déployé. Aucun appel d'outil n'est en erreur et la latence est stable. L'agent propose maintenant un formulaire. Le serveur MCP appartient à une autre équipe. Que regarder en premier ?",
+      "id": "mcpp-02", "obj": ["D2.3"], "type": "single", "level": 3, "stem": "En une nuit, la part de conversations où un agent crée un ticket tombe de 40 % à 3 %, pour les mêmes demandes. Ton équipe n'a rien déployé. Aucun appel d'outil n'est en erreur et la latence est stable. L'agent propose maintenant un formulaire. Le serveur MCP appartient à une autre équipe. Que regarder en premier ?",
       "options": [
-        {"t": "Le dernier changement du system prompt de l'agent", "ok": false, "why": "Tu n'as rien déployé cette nuit-là, donc le prompt n'a pas bougé. Première piste si la chute suivait une de tes mises en production."},
-        {"t": "Les droits du compte qui crée les tickets", "ok": false, "why": "Un droit retiré laisserait des appels en erreur. Ici, les appels disparaissent sans aucune erreur."},
-        {"t": "La liste d'outils reçue, comparée à celle de la veille", "ok": true, "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Son propriétaire a pu le changer sans te prévenir."},
-        {"t": "Le quota d'appels fixé par la gateway MCP", "ok": false, "why": "Un quota dépassé renverrait des refus visibles. Il ne pousserait pas l'agent à proposer un formulaire."}
+        {"t": "Le dernier déploiement de l'agent, à côté du précédent", "ok": false, "why": "Ton équipe n'a rien déployé, donc ni le prompt ni le modèle n'ont bougé. Première piste si la chute suivait une de tes mises en production."},
+        {"t": "Les appels en erreur, classés par code et par client", "ok": false, "why": "Il n'y en a aucun : les appels disparaissent sans échouer. Première piste si un droit avait été retiré."},
+        {"t": "La liste d'outils reçue, à côté de celle de la veille", "ok": true, "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Son propriétaire a pu le changer sans te prévenir."},
+        {"t": "Les demandes de la nuit, classées par type et par langue", "ok": false, "why": "Les demandes sont les mêmes qu'avant. Première piste si le mélange de trafic avait changé."}
       ],
       "takeaway": "Disparition d'appels sans erreur : compare les définitions d'outils avant de toucher au prompt."
     },

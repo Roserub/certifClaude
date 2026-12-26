@@ -61,27 +61,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "L'assistant d'une banque commente les relevés avec l'outil `get_transactions(account_id)`, qui lit n'importe quel compte. Une cliente connectée a obtenu les dépenses de son ex-conjoint en se disant cotitulaire. La banque tient à jour la liste des titulaires de chaque compte. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
+      "stem": "L'assistant d'une banque commente les relevés avec l'outil `get_transactions(account_id)`, qui lit n'importe quel compte. Une cliente connectée a obtenu les dépenses de son ex-conjoint en se disant cotitulaire. La moitié des clients suivent ici plusieurs comptes, parfois partagés avec un proche. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
       "options": [
         {
-          "t": "Un classifieur, qui lit toute la conversation et repère les demandes sur un tiers",
+          "t": "Retirer `account_id` des arguments, et lire le compte principal dans la session",
           "ok": false,
-          "why": "Une demande bien tournée passe encore, et une question sur un virement familial peut être bloquée. Un classifieur convient quand seul le sens du texte trahit l'abus."
+          "why": "Les clients perdraient l'accès à leurs autres comptes et aux comptes partagés. C'est la bonne parade quand chaque client n'a qu'un seul dossier."
         },
         {
-          "t": "Une authentification renforcée, demandée avant chaque lecture d'un compte",
+          "t": "Demander une authentification renforcée, avant chaque lecture d'un compte",
           "ok": false,
           "why": "La cliente est bien elle-même : c'est son droit sur ce compte qui manque. Ce contrôle répond à une session volée."
         },
         {
-          "t": "Une vérification dans l'outil, qui compare le compte aux titulaires connus",
+          "t": "Comparer, dans l'outil, le compte demandé aux droits du client qui est connecté",
           "ok": true,
-          "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle compare la session à la liste de la banque, sans passer par Claude."
+          "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle s'applique dans le code, sans dépendre de ce que Claude a cru."
         },
         {
-          "t": "Un filtre de sortie, qui masque les montants et les noms avant l'affichage",
+          "t": "Faire lire la conversation à un classifieur, qui bloque les demandes sur un tiers",
           "ok": false,
-          "why": "Un relevé sans montants ne se commente plus. Le masquage convient quand la donnée est inutile à la tâche."
+          "why": "Une demande bien tournée passe encore, et une question sur un compte partagé peut être bloquée. Un classifieur convient quand seul le sens du texte trahit l'abus."
         }
       ],
       "takeaway": "Place le contrôle là où l'abus et l'usage légitime diffèrent, ici l'identité et non le texte."
@@ -258,30 +258,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un chatbot public ajoute un classifieur d'entrée de 500 ms avant l'appel à Claude, et le premier mot arrive maintenant trop tard. Les réponses sont déjà diffusées en streaming. Moins de 1 % des messages sont bloqués, et l'agent peut créer des tickets. Quelle architecture respecte l'objectif et garde la protection ?",
+      "stem": "Un chatbot public passe chaque message dans un classifieur d'entrée de 400 ms, avant d'appeler Claude. Le premier mot arrive en 1,3 seconde, pour un objectif de 2 secondes. Depuis un défi lancé sur un réseau social, 45 % des messages sont des abus, que le classifieur bloque bien. La facture inquiète la direction, et l'agent peut créer des tickets. Quelle architecture retenir ?",
       "options": [
         {
-          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
+          "t": "Lancer le classifieur d'abord, et n'appeler Claude qu'une fois le verdict favorable rendu",
           "ok": true,
-          "why": "Le classifieur se termine pendant que Claude prépare son premier mot. Rien ne sort avant le verdict, et moins de 1 % des générations sont perdues."
+          "why": "L'objectif est déjà tenu, et près d'une génération sur deux est évitée. Aucun ticket ne part avant le verdict."
         },
         {
-          "t": "Lancer classifieur et génération ensemble, et effacer la réponse après un mauvais verdict",
+          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
+          "ok": false,
+          "why": "On paierait des générations perdues sur 45 % des messages, pour un délai qui convient déjà. Bon choix si les blocages étaient rares et le premier mot trop lent."
+        },
+        {
+          "t": "Lancer classifieur et génération ensemble, et effacer la réponse si le verdict est mauvais",
           "ok": false,
           "why": "Un ticket a pu être créé, et il ne s'efface pas avec l'écran. Ce choix se discute pour un outil interne sans effet externe."
         },
         {
-          "t": "Contrôler la réponse entière avant de l'afficher, à la place du classifieur d'entrée",
+          "t": "Lancer la génération d'abord, et contrôler la réponse par morceaux avant de l'afficher",
           "ok": false,
-          "why": "Le premier mot attendrait la fin de la réponse. Ce contrôle convient quand le danger est dans la sortie et que la latence compte peu."
-        },
-        {
-          "t": "Garder le classifieur en série, et réduire l'effort de Claude pour finir plus tôt",
-          "ok": false,
-          "why": "Les 500 ms du classifieur s'ajoutent toujours au premier mot. Baisser l'effort aide surtout la durée totale."
+          "why": "Claude travaillerait sur chaque abus avant tout contrôle. Ce montage convient quand le danger est dans la sortie, pas dans l'entrée."
         }
       ],
-      "takeaway": "Un classifieur en parallèle ne coûte presque rien si aucun effet externe ne précède le verdict."
+      "takeaway": "Un classifieur en parallèle fait gagner du temps, mais paie les générations bloquées. Avec beaucoup d'abus et du temps devant soi, garde-le en série."
     },
     {
       "id": "garde-fous-08",

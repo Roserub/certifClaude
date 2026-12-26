@@ -89,27 +89,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un job nocturne lance `claude -p` pour mettre à jour des dépendances, avec un token qui peut pousser des branches. Une nuit sur trois, une demande d'autorisation reste sans réponse jusqu'à l'expiration du runner, et aucune PR ne sort. Que changer ?",
+      "stem": "Un job nocturne lance `claude -p` pour mettre à jour des dépendances, avec un token qui peut pousser des branches. Une nuit sur trois, il reste bloqué sur une demande d'autorisation, et aucune PR ne sort. Ces demandes portent sur des commandes annexes, dont la mise à jour pouvait se passer. L'équipe relit les PR à 8 h. Que changer ?",
       "options": [
         {
-          "t": "Envoyer chaque demande dans le canal de l'équipe, avec un délai de réponse",
+          "t": "Envoyer chaque demande à l'astreinte, avec un délai pour répondre",
           "ok": false,
-          "why": "Personne ne lit le canal la nuit, donc le job attendrait encore. Ce circuit convient à un agent lancé en journée."
+          "why": "On réveillerait quelqu'un pour une commande annexe, alors que rien n'est urgent. Bon circuit pour une décision qui ne peut pas attendre."
         },
         {
-          "t": "Approuver d'avance les commandes utiles, et refuser les autres demandes",
+          "t": "Suspendre la session à chaque demande, et la reprendre au matin",
+          "ok": false,
+          "why": "La PR sortirait après la relecture de 8 h, pour une commande dont l'agent pouvait se passer. Bon choix quand une personne doit vraiment trancher."
+        },
+        {
+          "t": "Autoriser toutes les commandes, dans un conteneur jetable",
+          "ok": false,
+          "why": "L'agent lit des changelogs écrits par des inconnus, avec un token qui peut pousser. Ce choix demande un conteneur sans secret."
+        },
+        {
+          "t": "Refuser d'office chaque demande, et laisser l'agent continuer",
           "ok": true,
-          "why": "Le travail prévu passe, et une demande imprévue devient un refus immédiat, avec `--permission-prompts none`. L'agent continue ou s'arrête."
-        },
-        {
-          "t": "Accorder toutes les commandes, dans le conteneur jetable de ce job",
-          "ok": false,
-          "why": "Plus rien n'attend, mais l'agent lit des changelogs écrits par des inconnus, avec un token qui peut pousser. Ce choix demande un conteneur sans secret."
-        },
-        {
-          "t": "Couper le job après vingt minutes, et le relancer la nuit suivante",
-          "ok": false,
-          "why": "Le runner est libéré plus tôt, mais la même demande bloquera la nuit suivante. Un délai protège contre un agent qui tourne en rond."
+          "why": "Avec `dontAsk` ou `--permission-prompts none`, une demande devient un refus immédiat. Ces commandes sont annexes, donc la PR sort quand même."
         }
       ],
       "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refus immédiat."
@@ -153,30 +153,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une tâche planifiée chaque nuit à 2 h 30, heure locale, doit « résumer les tickets créés hier ». Après quelques mois, l'équipe constate un jour sans résumé et un jour en double, aux deux changements d'heure. Il manque aussi les tickets d'un jour où l'API est restée en panne toute la nuit. Quelle conception corrige l'ensemble ?",
+      "stem": "Une tâche part chaque nuit à 2 h 30, heure locale, et résume « les tickets créés hier ». Aux deux changements d'heure, un résumé a manqué et un autre est sorti en double. Il manque aussi les tickets d'un jour où l'API est restée en panne toute la nuit. Dès le mois prochain, l'export des tickets n'ouvrira que de 5 h à 6 h, heure locale. Quelle conception corrige l'ensemble ?",
       "options": [
         {
-          "t": "Planifier en UTC, et résumer les tickets créés depuis le dernier succès",
+          "t": "À heure fixe en UTC, sur les tickets créés depuis le dernier succès",
+          "ok": false,
+          "why": "Une heure UTC fixe se décale d'une heure en local entre l'hiver et l'été, donc elle sort de la fenêtre de 5 h à 6 h. Le choix le plus simple sans cette contrainte."
+        },
+        {
+          "t": "À 5 h 15 en heure locale, sur les tickets créés depuis le dernier succès",
           "ok": true,
-          "why": "L'UTC ignore le changement d'heure. Le repère du dernier succès reprend les tickets de la nuit manquée."
+          "why": "L'heure change avant 3 h, donc 5 h 15 n'est ni sautée ni répétée, et l'export est ouvert. Le repère du dernier succès reprend les tickets de la nuit manquée."
         },
         {
-          "t": "Planifier en UTC, et relancer trois fois une exécution qui a échoué",
+          "t": "À 5 h 15 en heure locale, sur les tickets de la veille, avec trois essais",
           "ok": false,
-          "why": "La panne a duré toute la nuit, donc les trois essais échouent aussi. Le lendemain, « hier » désigne déjà un autre jour."
+          "why": "L'horaire convient, mais la panne a duré toute la nuit, donc les trois essais échouent aussi. Le lendemain, « la veille » désigne déjà un autre jour."
         },
         {
-          "t": "Planifier à 5 h, heure locale, et résumer les tickets créés la veille",
+          "t": "À heure fixe en UTC, sur les tickets des dernières 24 heures, avec trois essais",
           "ok": false,
-          "why": "Cette heure évite le saut et le doublon. Les tickets de la nuit en panne restent oubliés."
-        },
-        {
-          "t": "Planifier chaque heure, et résumer les tickets créés pendant l'heure écoulée",
-          "ok": false,
-          "why": "Une heure manquée est perdue de la même façon, et l'équipe reçoit 24 messages. Ce rythme convient à une surveillance, avec un repère."
+          "why": "Les tickets de la nuit en panne restent oubliés, et l'heure UTC sort de la fenêtre une partie de l'année. Convient à un résumé dont on peut perdre un jour."
         }
       ],
-      "takeaway": "Une tâche planifiée se définit par « depuis le dernier succès », pas par « hier »."
+      "takeaway": "Une tâche planifiée se définit par « depuis le dernier succès », pas par « hier ». Planifie en UTC, ou en heure locale hors de la plage de 1 h à 3 h."
     },
     {
       "id": "unattended-05",
@@ -424,27 +424,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent a un bail de 20 minutes sur une panne. Son nœud se fige au milieu d'une étape, le bail expire, un second agent reprend et ouvre une PR. Une minute plus tard, le premier nœud repart, et l'agent termine son étape : il écrase le message d'incident avec un état périmé. Quelle protection empêche cette écriture ?",
+      "stem": "Un agent a un bail de 20 minutes sur une panne. Il vérifie son bail, puis son nœud se fige juste avant d'écrire. Le bail expire, un second agent reprend et publie le bon état. Une minute plus tard, le premier nœud repart et termine son écriture : le message d'incident revient à un état périmé. Quelle protection empêche cette écriture ?",
       "options": [
         {
-          "t": "Un numéro de bail croissant, contrôlé par le code qui reçoit l'écriture",
-          "ok": true,
-          "why": "Le numéro 2 est déjà en cours, donc l'écriture du numéro 1 est refusée, quel que soit le moment du réveil."
-        },
-        {
-          "t": "Un renouvellement du bail chaque minute, tant que l'agent travaille",
+          "t": "Un renouvellement du bail chaque minute, pendant toute l'étape",
           "ok": false,
           "why": "Un agent figé cesse de renouveler, perd son bail, puis se réveille quand même. Ce signal aide à détecter vite une mort."
         },
         {
-          "t": "Un contrôle du bail par l'agent, au début de chacune de ses étapes",
+          "t": "Un verrou sur le message d'incident, pris pour chaque écriture",
           "ok": false,
-          "why": "Le nœud s'est figé au milieu d'une étape, donc après ce contrôle. Il évite seulement de commencer une étape sans bail."
+          "why": "Le second agent a fini et rendu le verrou, donc le premier le prend à son réveil. Bon choix contre deux écritures simultanées."
         },
         {
-          "t": "Un nom de branche déduit de la panne, commun aux deux agents",
+          "t": "Un numéro croissant par bail, contrôlé à chaque écriture",
+          "ok": true,
+          "why": "Le code qui reçoit l'écriture connaît déjà le numéro 2, donc il refuse le numéro 1, quel que soit le moment du réveil."
+        },
+        {
+          "t": "Une relecture du bail par l'agent, juste avant chaque écriture",
           "ok": false,
-          "why": "Il évite deux branches pour une même panne. Le message d'incident serait encore écrasé par un état périmé."
+          "why": "Le nœud s'est figé après ce contrôle, et cela peut se reproduire. La relecture évite seulement de commencer une étape sans bail."
         }
       ],
       "takeaway": "Un bail expiré n'arrête pas son ancien détenteur : c'est le destinataire de l'écriture qui doit le refuser."

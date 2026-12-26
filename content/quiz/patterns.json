@@ -49,23 +49,23 @@
     },
     {
       "id": "patterns-04", "obj": ["D1.3"], "type": "single", "level": 2,
-      "stem": "Un agent de support tourne depuis deux mois. Dans 88 % des conversations, il appelle les trois mêmes outils dans le même ordre. Les 12 % restants prennent chacun un chemin différent, parfois long, et sont bien résolus. L'équipe veut réduire le coût et la latence sans perdre en réussite. Quelle évolution choisir ?",
+      "stem": "Un agent de support tourne depuis deux mois. Dans ses traces, aucune séquence d'outils ne domine, quel que soit le type de demande. Une conversation coûte 0,10 € en médiane, et 4 € au p95. Jusqu'à 25 tours, 86 % des demandes sont résolues. Au-delà, presque aucune : un conseiller finit par les reprendre. L'équipe veut réduire le coût sans perdre en réussite. Quelle évolution choisir ?",
       "options": [
-        {"t": "Écrire un workflow pour tout, et confier les cas hors séquence à une personne", "ok": false, "why": "On perdrait les 12 % que l'agent résout bien. Bon choix si un auditeur exigeait un parcours identique pour tous."},
-        {"t": "Garder l'agent pour tout, et abaisser ses limites de tours et de coût", "ok": false, "why": "Les chemins longs sont bien résolus, donc un plafond plus bas en couperait. Bon choix quand les cas longs échouent quand même."},
-        {"t": "Écrire la séquence courante en workflow, et garder l'agent pour le reste", "ok": true, "why": "Le cas courant devient rapide et prévisible. L'agent garde la partie dont on ne connaît pas le chemin."},
-        {"t": "Garder l'agent pour tout, et décrire la séquence courante dans une Skill", "ok": false, "why": "Il suit déjà la séquence, et chaque tour de décision resterait facturé. Bon choix pour transmettre une méthode qu'il applique mal."}
+        {"t": "Écrire la séquence courante en workflow, et garder l'agent pour le reste", "ok": false, "why": "Aucune séquence ne domine, donc il n'y a rien à écrire d'avance. Bon choix quand neuf conversations sur dix suivent le même chemin."},
+        {"t": "Décrire la séquence courante dans une Skill, et en figer la version", "ok": false, "why": "Il n'y a pas de séquence courante à décrire. Bon choix pour transmettre une méthode que l'agent applique mal."},
+        {"t": "Abaisser la limite de tours, et passer la main plus tôt à un conseiller", "ok": true, "why": "Les cas longs coûtent le plus cher et finissent déjà chez un conseiller. Les arrêter à 25 tours économise sans rien perdre."},
+        {"t": "Placer un routeur devant l'agent, et écrire un prompt par type de demande", "ok": false, "why": "Le chemin varie à l'intérieur de chaque type, et les conversations longues resteraient. Bon choix quand des catégories nettes se traitent différemment."}
       ],
-      "takeaway": "Une trajectoire qui se répète est un workflow que l'agent a découvert pour toi."
+      "takeaway": "Regarde ce que rapportent les cas longs. S'ils ne réussissent pas mieux, un plafond plus bas coûte moins cher et ne perd rien."
     },
     {
       "id": "patterns-05", "obj": ["A1.3"], "type": "single", "level": 2,
       "stem": "Huit équipes rédigent leurs réponses aux appels d'offres avec un prompt de 6 000 tokens, que chacune a copié puis modifié. Les règles juridiques n'y sont plus à jour partout. Chaque équipe tient à garder son application et son propre ordre de travail. Que mettre en commun ?",
       "options": [
-        {"t": "Un serveur MCP, qui ouvre aux équipes la base des offres passées", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
-        {"t": "Une Skill versionnée, tenue par le juridique et chargée par les équipes", "ok": true, "why": "Une source unique, un propriétaire et une version. Chaque application la charge quand la tâche l'appelle, sans changer son ordre de travail."},
-        {"t": "Un workflow en code, qui impose les étapes de rédaction aux équipes", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
-        {"t": "Un sous-agent de relecture, qui vérifie chaque offre dans son propre contexte", "ok": false, "why": "Il lui faudrait lui aussi des règles à jour. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
+        {"t": "Un serveur MCP, qui ouvre la base des offres passées avec les droits de chacun", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
+        {"t": "Une Skill, qui décrit la méthode et se charge quand la tâche l'appelle", "ok": true, "why": "Une source unique, avec un propriétaire et une version. Chaque application la charge sans changer son ordre de travail."},
+        {"t": "Un workflow, qui enchaîne extraction, rédaction et contrôle dans un ordre fixe", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
+        {"t": "Un sous-agent, qui relit chaque offre dans un contexte neuf et rend ses remarques", "ok": false, "why": "Les règles copiées resteraient périmées dans chaque prompt de rédaction. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
       ],
       "takeaway": "Un savoir-faire partagé demande une source unique et versionnée : c'est le rôle d'une Skill."
     },
@@ -73,10 +73,10 @@
       "id": "patterns-06", "obj": ["A1.3"], "type": "single", "level": 3,
       "stem": "Pour des demandes de crédit, le régulateur veut la preuve que chaque dossier est passé par les mêmes contrôles, dans le même ordre, avant toute décision. Un prototype d'agent suit une Skill qui décrit cette procédure. Il respecte l'ordre dans 99,2 % des dossiers. Que fais-tu ?",
       "options": [
-        {"t": "Figer la version de la Skill, et faire approuver chaque changement", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
-        {"t": "Garder l'agent, et faire valider chaque décision finale par un analyste crédit", "ok": false, "why": "L'analyste voit le dossier final, pas l'ordre des contrôles. Bonne mesure quand la loi réserve la décision à une personne."},
-        {"t": "Garder l'agent, et rejouer le soir les dossiers dont la trace s'écarte", "ok": false, "why": "L'écart serait trouvé après la décision, alors que la preuve est exigée avant. Bonne mesure quand une correction différée suffit."},
-        {"t": "Écrire l'ordre des contrôles en code, et garder Claude dans chaque étape", "ok": true, "why": "Le code garantit l'ordre et en laisse la preuve. Claude garde ce qui demande de l'interprétation."}
+        {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
+        {"t": "Enregistrer la trace de chaque dossier, et en auditer un échantillon chaque mois", "ok": false, "why": "L'écart serait trouvé après la décision, et sur quelques dossiers seulement. Bonne mesure quand une correction différée suffit."},
+        {"t": "Faire valider chaque refus par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refus à une personne."},
+        {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre et en laisse la preuve. Claude garde ce qui demande de l'interprétation."}
       ],
       "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."
     },
@@ -105,12 +105,12 @@
     },
     {
       "id": "patterns-09", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Un workflow rédige des rapports en six appels, avec une relecture après chacun. Il a été conçu pour un modèle plus ancien de deux générations. Après la migration, la note de qualité est la même, le coût a monté, et les relectures ne corrigent presque plus rien. Tous les rapports suivent le même plan. Que faire ?",
+      "stem": "Un workflow rédige des rapports en six appels, avec une relecture après chacun. Il a été réglé pour un modèle plus ancien de deux générations, qui sera retiré dans trois mois. Avec le nouveau, la note des experts est la même, le coût a monté, et les relectures ne corrigent presque plus rien. Tous les rapports suivent le même plan. Que faire ?",
       "options": [
-        {"t": "Remplacer les six appels par un agent, et comparer les deux en shadow mode", "ok": false, "why": "Le plan est toujours le même, donc rien n'est à découvrir en route. Bon choix quand les exceptions et les branches se multiplient."},
-        {"t": "Retirer les étapes une par une, et mesurer la qualité et le coût à chaque fois", "ok": true, "why": "Chaque étape repose sur une hypothèse à propos de l'ancien modèle. La mesure dit lesquelles sont devenues inutiles, sans pari global."},
-        {"t": "Revenir au modèle précédent, et garder le découpage qui a été réglé pour lui", "ok": false, "why": "La qualité tient avec le nouveau modèle, et l'ancien sera retiré un jour. Bon rollback quand la migration fait baisser la note."},
-        {"t": "Durcir les critères des relectures, et suivre le nombre de corrections", "ok": false, "why": "La qualité n'a pas bougé : les relectures trouvent peu parce qu'il reste peu à corriger. Bon choix quand des erreurs passent."}
+        {"t": "Confier le rapport à un agent, et le comparer au workflow en shadow mode", "ok": false, "why": "Le plan est toujours le même, donc rien n'est à découvrir en route. Bon choix quand les exceptions et les branches se multiplient."},
+        {"t": "Supprimer les relectures l'une après l'autre, tant que la note se maintient", "ok": true, "why": "Chaque relecture repose sur une hypothèse à propos de l'ancien modèle. La mesure dit lesquelles sont devenues inutiles."},
+        {"t": "Revenir à l'ancien modèle, et relancer la migration avec un canary de 5 %", "ok": false, "why": "La note tient avec le nouveau modèle, et l'ancien part dans trois mois. Bon rollback quand la migration fait baisser la qualité."},
+        {"t": "Revoir les critères des relectures, et les recalibrer sur des notes d'experts", "ok": false, "why": "Les experts donnent la même note : les relectures trouvent peu parce qu'il reste peu à corriger. Bon choix quand des erreurs passent."}
       ],
       "takeaway": "Une béquille écrite pour un ancien modèle se retire après mesure, une à la fois."
     },

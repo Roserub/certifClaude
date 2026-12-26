@@ -233,30 +233,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque utilise Claude sans aucune conservation des données (ZDR). La candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le service conformité refuse toute rétention, sur tous les périmètres, tant que son audit n'est pas terminé. Le modèle en place est Active, sans date de retrait. Que recommandes-tu ?",
+      "stem": "Une banque appelle l'API Claude en zero data retention (ZDR), car la loi lui interdit d'y laisser des données de clients. L'un de ses services résume des textes réglementaires publics. Sur ces résumés, la candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le modèle en place est Active, sans date de retrait. Que recommandes-tu pour ce service ?",
       "options": [
         {
-          "t": "Migrer, en activant la rétention dans un seul workspace",
+          "t": "Reporter, avec une condition de reprise et une date de nouvel essai",
           "ok": false,
-          "why": "Ce montage existe sur l'API Claude, mais la conformité refuse la rétention sur tous les périmètres. Il conviendrait si elle l'acceptait pour celui-ci."
+          "why": "Rien ne bloque ce service : il ne traite aucune donnée de client. Bon choix si l'interdiction couvrait tous les périmètres."
         },
         {
-          "t": "Migrer sur une autre plateforme cloud, avec la même candidate",
+          "t": "Migrer, dans un workspace réservé où la rétention est activée",
+          "ok": true,
+          "why": "La rétention s'active pour un seul workspace. Ces textes sont publics, donc ils peuvent y être conservés, et les autres services restent en ZDR."
+        },
+        {
+          "t": "Migrer, sur une plateforme cloud où la banque garde son ZDR",
           "ok": false,
           "why": "L'exigence de rétention suit le modèle sur les plateformes cloud. On changerait de plateforme sans lever l'obstacle."
         },
         {
-          "t": "Reporter, avec une condition de reprise et une date",
-          "ok": true,
-          "why": "Une contrainte exclut la candidate, et rien ne presse. Le gain mesuré mérite une nouvelle décision, écrite pour la fin de l'audit."
-        },
-        {
-          "t": "Figer le modèle en place, et fermer le dossier de la candidate",
+          "t": "Figer le modèle en place, avec une revue planifiée dans six mois",
           "ok": false,
-          "why": "Figer convient quand la candidate n'apporte rien. Ici, elle réduit nettement les erreurs, donc le dossier doit rester ouvert."
+          "why": "Figer convient quand la candidate n'apporte rien. Ici, elle réduit nettement les erreurs."
         }
       ],
-      "takeaway": "Une contrainte de gouvernance peut exclure un modèle excellent : on reporte, avec une condition de reprise."
+      "takeaway": "Une contrainte de gouvernance se lit avec son périmètre exact. Elle peut exclure un modèle pour un service et pas pour un autre."
     },
     {
       "id": "migr-07",
@@ -298,30 +298,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Pendant les tests d'une migration, l'agent appelle l'outil de recherche à chaque message, même pour « bonjour ». Baisser l'effort n'y a rien changé. Son system prompt a deux ans. On y lit : « CRITIQUE : tu DOIS TOUJOURS utiliser la recherche en cas de doute. » L'ancien modèle cherchait trop peu. Quelle correction essaies-tu en premier ?",
+      "stem": "Pendant les tests d'une migration, l'agent appelle l'outil de recherche à chaque message, même pour « bonjour ». Le résultat est le même aux efforts `medium` et `low`. Son system prompt, réécrit le mois dernier, fixe le ton et la langue. L'outil est décrit ainsi depuis deux ans, car l'ancien modèle cherchait trop peu : « Recherche interne. À appeler avant toute réponse. » Quelle correction essaies-tu en premier ?",
       "options": [
         {
-          "t": "Ajouter des exemples de messages qui ne demandent aucune recherche",
+          "t": "Retirer du system prompt les consignes écrites pour l'ancien modèle",
           "ok": false,
-          "why": "La consigne criée resterait au-dessus des exemples et les contredirait. Des exemples aident quand la règle est juste mais mal comprise."
+          "why": "Il vient d'être réécrit et ne parle pas de recherche. Bon premier geste quand la vieille consigne se trouve là."
         },
         {
-          "t": "Remplacer cette ligne par une condition simple et précise",
+          "t": "Baisser l'effort d'un niveau, puis comparer le nombre d'appels",
+          "ok": false,
+          "why": "Deux niveaux ont déjà donné le même résultat. Bon essai quand l'agent multiplie les vérifications sans qu'un texte le demande."
+        },
+        {
+          "t": "Réécrire la description de l'outil, pour dire quand l'appeler",
           "ok": true,
-          "why": "La ligne compensait une faiblesse de l'ancien modèle, et le nouveau l'applique à la lettre. On retire d'abord, puis on rejoue la suite."
+          "why": "Cette description compensait une faiblesse de l'ancien modèle, et le nouveau l'applique à la lettre. Une condition précise la remplace."
         },
         {
-          "t": "Garder l'ancien modèle pour cet agent, avec une date de nouvel essai",
+          "t": "Ajouter au system prompt des exemples de messages sans recherche",
           "ok": false,
-          "why": "Le prompt gouverne ce comportement, donc une retouche suffit sans doute. On reporte quand un gate critique échoue malgré les retouches."
-        },
-        {
-          "t": "Forcer `tool_choice` à `none` sur le premier message",
-          "ok": false,
-          "why": "L'agent chercherait encore à chaque message suivant. Ce réglage convient à une étape qui ne doit jamais appeler d'outil."
+          "why": "La vieille description resterait en place et les contredirait. Retire d'abord, ajoute ensuite ce qui manque encore."
         }
       ],
-      "takeaway": "Après une migration, commence par retirer les béquilles écrites pour l'ancien modèle."
+      "takeaway": "Après une migration, commence par retirer les béquilles de l'ancien modèle, y compris dans les descriptions d'outils."
     },
     {
       "id": "migr-09",
@@ -330,30 +330,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu compares une candidate au modèle en place, toujours disponible. Il a obtenu 92 % il y a huit mois, et la candidate 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot et remplacé deux outils de l'agent. Que fais-tu avant de conclure ?",
+      "stem": "Il y a huit mois, l'ancien modèle a obtenu 92 % sur ton lot de cas. Il est retiré depuis novembre. La candidate a obtenu 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot. Le prompt, les outils et le juge n'ont pas changé. Que fais-tu avant de conclure ?",
       "options": [
         {
-          "t": "Relancer la candidate dix fois, et garder la moyenne",
-          "ok": false,
-          "why": "On précise un seul des deux chiffres, et la référence reste vieille de huit mois. Utile quand l'écart est de l'ordre du bruit."
-        },
-        {
-          "t": "Relancer la candidate sur le lot d'il y a huit mois",
-          "ok": false,
-          "why": "Les deux outils ont changé aussi, donc l'écart mélangerait encore deux causes. Cela suffirait si seul le lot avait bougé."
-        },
-        {
-          "t": "Relancer le modèle en place sur le lot et les outils d'aujourd'hui",
+          "t": "Relancer la candidate sur le lot tel qu'il était il y a huit mois",
           "ok": true,
-          "why": "Les deux modèles passent alors les mêmes cas dans les mêmes conditions. L'écart mesure enfin le modèle, et lui seul."
+          "why": "Seul le lot a changé. Sur les mêmes cas, l'écart avec 92 % mesure enfin le modèle, et lui seul."
         },
         {
-          "t": "Retoucher le prompt de la candidate, puis la relancer",
+          "t": "Relancer l'ancien modèle sur le lot tel qu'il est aujourd'hui",
           "ok": false,
-          "why": "On corrigerait une baisse qui vient peut-être des 60 cas difficiles. La retouche vient après une comparaison à conditions égales."
+          "why": "C'est le meilleur geste tant que l'ancien modèle répond. Il est retiré, donc l'appel échouerait."
+        },
+        {
+          "t": "Relancer la candidate dix fois sur le lot d'aujourd'hui, et faire la moyenne",
+          "ok": false,
+          "why": "Le chiffre serait plus précis, mais les 60 cas difficiles pèseraient toujours. Utile quand l'écart est de l'ordre du bruit."
+        },
+        {
+          "t": "Retoucher le prompt de la candidate, puis la relancer sur les 60 nouveaux cas",
+          "ok": false,
+          "why": "On corrigerait une baisse qui vient peut-être du lot. La retouche vient après une comparaison à conditions égales."
         }
       ],
-      "takeaway": "La baseline se mesure le même jour, avec le même lot et le même harness que la candidate."
+      "takeaway": "Compare à conditions égales : même lot, même harness, même juge. Relance l'ancien modèle tant qu'il existe, sinon reprends son lot d'origine."
     },
     {
       "id": "migr-10",

@@ -44,24 +44,24 @@
       "stem": "A payments team restricts a Claude agent to named tools of an MCP server, through the `configs` of its toolset. After a cleanup of that file, the agent stops sending invoice copies and tells customers that the feature does not exist. There is no API error and no tool error. The server is healthy, has not changed for months, and still exposes `send_invoice_copy`. The file now says `send_invoice_copies`. What would best prevent this class of incident?",
       "options": [
         {
-          "t": "Compare the expected tool names with the list received at startup, and stop on any gap",
+          "t": "At startup, compare the allowed names with the list received, and stop on a gap",
           "ok": true,
-          "why": "Un nom inconnu dans `configs` ne produit aucune erreur. Seule cette comparaison révèle l'outil manquant."
+          "why": "Un nom inconnu dans `configs` ne produit aucune erreur. Seule cette comparaison révèle l'outil manquant avant qu'un client ne le découvre."
         },
         {
-          "t": "Pin the version of the MCP server, and review the changes in its tool list at each upgrade",
+          "t": "At each upgrade, compare the tool descriptions with the last copy, and review a change",
           "ok": false,
-          "why": "Le serveur n'a pas changé depuis des mois. Bon choix si le fournisseur avait renommé l'outil."
+          "why": "Le serveur n'a pas changé depuis des mois. Bon choix si le fournisseur avait renommé ou redécrit l'outil."
         },
         {
-          "t": "Probe the MCP server every minute, and page the team when it no longer answers in time",
+          "t": "At each call, compare the arguments with the tool's schema, and return a clear error",
           "ok": false,
-          "why": "Le serveur est sain et répond. Bon choix contre une panne du serveur."
+          "why": "L'outil n'est plus jamais appelé, donc il n'y a rien à valider. Bon choix si les appels partaient avec de mauvais arguments."
         },
         {
-          "t": "Track the error rate of each tool, and alert when it leaves its usual range for the hour",
+          "t": "At each release, compare the agent's rights with those its tools need, and fix a gap",
           "ok": false,
-          "why": "L'outil n'est plus jamais appelé, donc son taux d'erreur reste à zéro. Bon choix si les appels partaient et échouaient."
+          "why": "Un droit manquant donnerait des erreurs d'outil, et il n'y en a aucune. Bon choix si le serveur refusait les appels."
         }
       ],
       "takeaway": "Une allowlist mal orthographiée échoue en silence. Au démarrage, compare la liste attendue et la liste reçue, et refuse de partir si elles diffèrent."
@@ -73,27 +73,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A ticket-routing agent works well in short chats but often picks the wrong team around turn 40. The team suspects the length of the history. An engineer replays one failing request 20 times per variant, changing a single element each time. Original: 17 failures. Larger model: 16. Early turns condensed into a short state: 16. Tool results checked and corrected by hand: 17. Descriptions of the billing and refund tools rewritten to separate their roles: 2. What should the team do next?",
+      "stem": "A ticket-routing agent works well in short chats but often picks the wrong team around turn 40. The team suspects the length of the history. An engineer replays one failing request 20 times per variant, changing a single element each time. Original: 17 failures. Larger model: 16. Early turns condensed into a short state: 16. Descriptions of the billing and refund tools rewritten: 17. Result of the customer lookup, made at turn 38, replaced by the values of the CRM: 2. What should the team repair first?",
       "options": [
         {
-          "t": "Adopt the condensed history, and replay a wider set of long conversations",
+          "t": "The tool descriptions, so that billing and refund no longer overlap",
           "ok": false,
-          "why": "16 échecs contre 17 : la longueur suspectée n'est pas la cause. Bon choix si cette variante avait fait tomber les échecs."
+          "why": "Les descriptions réécrites donnent encore 17 échecs. Bon choix si l'agent confondait deux outils proches."
         },
         {
-          "t": "Adopt the larger model, and replay a wider set of long conversations",
+          "t": "The compaction, so that the facts of the early turns survive",
+          "ok": false,
+          "why": "16 échecs contre 17 : la longueur suspectée n'est pas la cause. Bon choix si l'historique condensé avait fait tomber les échecs."
+        },
+        {
+          "t": "The customer lookup, so that it returns what the CRM holds",
+          "ok": true,
+          "why": "Seule cette variante fait tomber les échecs, de 17 à 2. L'outil rend une donnée fausse, et l'agent la suit."
+        },
+        {
+          "t": "The model choice, so that long conversations go to a larger one",
           "ok": false,
           "why": "16 échecs contre 17 sur 20 essais relèvent du bruit. Bon choix si le grand modèle avait nettement mieux réussi."
-        },
-        {
-          "t": "Adopt the rewritten tool descriptions, and replay a wider set of requests",
-          "ok": true,
-          "why": "Seule cette variante fait tomber les échecs, de 17 à 2. Un cas ne suffit pas, donc on vérifie sur d'autres demandes."
-        },
-        {
-          "t": "Adopt a correction of the tool results, and replay a wider set of requests",
-          "ok": false,
-          "why": "Des résultats corrigés à la main donnent encore 17 échecs. Bon choix si les données des outils étaient fausses."
         }
       ],
       "takeaway": "Le moment où une panne apparaît n'est pas sa cause. Remplace une seule pièce à la fois et rejoue assez souvent : la pièce qui fait tomber les échecs est la bonne."
@@ -105,30 +105,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "The bill of a SaaS vendor's support agent doubled after quality monitoring was added. A large judge model scores all 90,000 conversations of the month in batch mode, with one call for each of five criteria. It agrees with people in 91% of cases. In tests, a smaller judge reached 61%, and a single call for the five criteria reached 64%. The scores feed a monthly report on the success rate, for which 6,000 conversations would give a margin of error of about one point. What should the team do first?",
+      "stem": "The bill of a SaaS vendor's support agent doubled after quality monitoring was added. A large judge model scores all 90,000 conversations of the month in batch mode, with one call for each of five criteria. Each failed criterion opens a ticket, and a person calls the customer back within two days. Few customers rate their conversation. On 600 conversations also scored by people, the current judge agrees with them in 91% of cases, a smaller judge in 61%, and one call of the large judge for the five criteria together in 90%. What should the team change first?",
       "options": [
         {
-          "t": "Judge 6,000 conversations drawn at random each month, with the current judge and its five calls",
+          "t": "Score the five criteria in one call, for all the conversations",
           "ok": true,
-          "why": "Le rapport veut un taux à un point près, et 6,000 cas suffisent. Le coût est divisé par quinze, avec le juge fiable."
+          "why": "L'accord reste à 90 % contre 91 %, et il y a cinq fois moins d'appels. Chaque client mécontent est encore repéré."
         },
         {
-          "t": "Judge the 6,000 conversations with the worst customer ratings, with the current judge",
+          "t": "Score a random sample of 6,000 conversations, with the current five calls",
           "ok": false,
-          "why": "Ce tirage est biaisé, alors que le rapport suit un taux de réussite. Bon choix pour trouver des défauts à corriger."
+          "why": "Chaque défaut déclenche un rappel : un client hors de l'échantillon ne serait jamais rappelé. Bon choix si les notes servaient à un taux mensuel."
         },
         {
-          "t": "Judge every conversation with the smaller model, and send its low scores to the large one",
+          "t": "Score all the conversations with the smaller judge, and check some by hand",
           "ok": false,
-          "why": "Le petit juge n'atteint que 61 % d'accord, donc il laisse passer trop de défauts. Bon choix s'il était fiable."
+          "why": "Le petit juge n'atteint que 61 % d'accord, donc beaucoup de rappels seraient oubliés ou inutiles. Bon choix s'il était aussi fiable que le grand."
         },
         {
-          "t": "Judge every conversation with the large model, and group the five criteria in one call",
+          "t": "Score the conversations that customers rated badly, with the current five calls",
           "ok": false,
-          "why": "Un appel groupé tombe à 64 % d'accord. Bon choix si les tests avaient montré la même qualité."
+          "why": "Peu de clients notent leur conversation, donc la plupart des défauts échapperaient au juge. Bon choix pour enquêter sur des plaintes."
         }
       ],
-      "takeaway": "Un juge coûteux travaille sur un échantillon tiré au hasard, dimensionné pour la décision. On ne baisse pas le coût avec un juge qui se trompe."
+      "takeaway": "Un échantillon suffit pour mesurer un taux, pas pour agir sur chaque cas. Regrouper les critères du juge est permis si l'accord avec les humains, mesuré, ne baisse pas."
     },
     {
       "id": "d1-005",
@@ -273,27 +273,27 @@
       "stem": "An agent that audits suppliers uses the web search server tool, within a single API request. On the longest audits, it stops in the middle of its research, and customers receive half a report. The log of a failing run, on a model with a 200,000-token window, shows 61,000 input tokens, 3,000 output tokens, a `max_tokens` of 32,000, HTTP 200 and `stop_reason: \"pause_turn\"`. The application displays each response that arrives without an error. Which change addresses the cause?",
       "options": [
         {
-          "t": "Raise `max_tokens` to 64,000, and stream the response to avoid a timeout",
+          "t": "Run the tool call that ends the response, and send its result back",
+          "ok": false,
+          "why": "La recherche web s'exécute chez Anthropic : ton code n'a aucun outil à lancer. Bon choix avec `stop_reason: \"tool_use\"`."
+        },
+        {
+          "t": "Raise `max_tokens`, and stream the response until its last event",
           "ok": false,
           "why": "La réponse s'arrête à 3 000 tokens, bien avant la limite de 32 000. Bon choix avec `stop_reason: \"max_tokens\"`."
         },
         {
-          "t": "Clear the old search results, and leave more of the window to the report",
-          "ok": false,
-          "why": "61 000 tokens occupent moins d'un tiers de la fenêtre. Bon choix avec `model_context_window_exceeded`."
-        },
-        {
-          "t": "Send the partial response back unchanged, and let Claude resume its turn",
+          "t": "Send the partial response back as it is, with the same tools",
           "ok": true,
           "why": "La boucle d'outils côté serveur a atteint son nombre maximal d'étapes. Renvoyer le contenu tel quel la fait continuer."
         },
         {
-          "t": "Discard the partial response, and send the request to a fallback model",
+          "t": "Clear the oldest search results, and send the request again",
           "ok": false,
-          "why": "Rien n'a été refusé, et tu perdrais les recherches déjà faites. Bon choix avec `stop_reason: \"refusal\"`."
+          "why": "61 000 tokens occupent moins d'un tiers de la fenêtre. Bon choix avec `model_context_window_exceeded`."
         }
       ],
-      "takeaway": "Chaque `stop_reason` a son remède : `max_tokens` se corrige en sortie, `model_context_window_exceeded` en entrée, `refusal` par un autre modèle, et `pause_turn` en renvoyant la réponse pour continuer."
+      "takeaway": "Chaque `stop_reason` a son remède : `max_tokens` se corrige en sortie, `model_context_window_exceeded` en entrée, `tool_use` par le résultat de l'outil, et `pause_turn` en renvoyant la réponse pour continuer."
     },
     {
       "id": "d1-010",
@@ -334,30 +334,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A recruitment SaaS checks the 4,000 emails that its agent sends to candidates each day. A hook runs after the `send_email` tool, detects salary data of other people, and raises an alert. Last month it raised three alerts, each within one second of the email. All three were justified, and the emails had already reached the candidates. The check takes 80 milliseconds, and its false alarms are very rare. The agent needs this salary data to prepare its offers. What should the team change?",
+      "stem": "A recruitment SaaS checks the 4,000 emails that its agent sends to candidates each day. A hook runs after the `send_email` tool, and raises an alert when it finds other people's salary data. Of last month's 40 alerts, 12 were justified, and those emails had already reached the candidates. The other 28 were proper offers: the check had mistaken the candidate's own salary for someone else's. The agent needs the salary grid to write its offers, and an offer sent a day late is often lost. Recruiters work in the application all day. What should the team change?",
       "options": [
         {
-          "t": "Run the same check before the tool call, and deny the call when it finds such data",
+          "t": "Pause a flagged email before the call, until a recruiter releases or rejects it",
           "ok": true,
-          "why": "Le contrôle est rapide et fiable. Il lui manque seulement d'arriver avant l'envoi."
+          "why": "Le contrôle arrive avant l'envoi, qu'on ne peut pas annuler. Il se trompe 28 fois sur 40, donc une personne tranche, pour une à deux alertes par jour."
         },
         {
-          "t": "Mask the salary data in the files, and give the agent the masked version of them",
+          "t": "Deny a flagged email before the call, so that the agent writes another one",
           "ok": false,
-          "why": "L'agent a besoin de ces données pour préparer ses offres. Bon choix si elles ne lui servaient pas."
+          "why": "Les 28 offres correctes seraient refusées aussi, et leur salaire doit y figurer. Bon choix si les fausses alertes étaient très rares."
         },
         {
-          "t": "Hold each email for a recruiter, and send it when that person has approved the text",
+          "t": "Mask the salaries in a flagged email before the call, so that it can still leave",
           "ok": false,
-          "why": "4 000 lectures par jour, alors qu'un contrôle automatique fiable existe. Bon choix pour un petit volume et un contrôle douteux."
+          "why": "Les 28 offres correctes partiraient sans leur salaire. Bon choix si aucun email n'avait à contenir de salaire."
         },
         {
-          "t": "Send each alert to the engineer on call, and recall the email within a few minutes",
+          "t": "Remove the salary grid from the agent's files, so that it has nothing to disclose",
           "ok": false,
-          "why": "L'email est déjà chez le candidat quand l'alerte part. Bon choix pour une action qu'on peut annuler."
+          "why": "L'agent en a besoin pour préparer ses offres. Bon choix si cette donnée ne lui servait pas."
         }
       ],
-      "takeaway": "Un hook après l'outil constate, un hook avant l'outil empêche. Pour une action qu'on ne peut pas annuler, seul le second protège."
+      "takeaway": "Une action qu'on ne peut pas annuler se contrôle avant l'appel. Si le contrôle est fiable, il refuse. S'il se trompe souvent, il met en attente et une personne tranche."
     },
     {
       "id": "d1-012",
@@ -627,27 +627,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A DevOps vendor runs long Claude Code jobs. A `SessionStart` hook creates a Git branch for the job, checks it out, and announces it in the team's channel. The job pushes a commit after each step. When a runner is lost, the job resumes its session on a new one, which starts from a fresh clone of the main branch. This week, the work of a single job was spread over five branches, each announced in the channel. Its conversation history is complete. What is the right fix?",
+      "stem": "A DevOps vendor runs long Claude Code jobs. A `SessionStart` hook creates a Git branch for the job, checks it out, and announces it in the team's channel. The job pushes a commit after each step, and opens its pull request at the end. When a runner is lost, the job resumes its session on a new one, which starts from a fresh clone of the main branch. This week, the work of a single job was spread over five branches, each announced in the channel. Its conversation history is complete. What should the hook do before it checks out a branch?",
       "options": [
         {
-          "t": "Have the hook write a marker file on the runner, and do nothing when this file exists",
+          "t": "Look for the job's open pull request, and create a branch when there is none",
           "ok": false,
-          "why": "Le disque du nouveau runner est vide, donc le marqueur a disparu. Bon choix si le job reprenait sur la même machine."
+          "why": "Le job n'ouvre sa pull request qu'à la fin : à la reprise il n'y en a pas, et une branche de plus naîtrait. Bon choix si elle était ouverte dès le premier commit."
         },
         {
-          "t": "Limit the hook to the `startup` source, so that it does nothing when a job resumes",
+          "t": "Look for a lock with the job's name, and create a branch when it is free",
           "ok": false,
-          "why": "Le nouveau runner part d'un clone de la branche principale : sans ce hook, le job n'y retrouve ni sa branche ni ses commits. Bon choix si le disque survivait à la reprise."
+          "why": "Un seul runner travaille à la fois. Libre à la reprise, le verrou laisse créer une branche de plus ; resté pris, il laisse le job sans branche. Bon choix si deux runners partaient ensemble."
         },
         {
-          "t": "Move the creation and the announcement to a hook that runs at the end of the session",
+          "t": "Look at the source of the session, and create a branch when it is `startup`",
           "ok": false,
-          "why": "Le job a besoin de sa branche dès le début, et un runner perdu n'a pas de fin propre. Bon choix pour un compte rendu final."
+          "why": "À la reprise, le hook ne créerait rien, mais le job resterait sur la branche principale, sans ses commits. Bon choix si le disque survivait à la reprise."
         },
         {
-          "t": "Have the hook fetch the job's branch if it exists, or else create it and announce it",
+          "t": "Look for the job's branch on the remote, and create one when there is none",
           "ok": true,
-          "why": "La reprise déclenche aussi ce hook, qui crée chaque fois une branche. Il doit récupérer celle du job, et ne créer ou annoncer que si elle n'existe pas."
+          "why": "La reprise déclenche aussi ce hook, qui crée chaque fois une branche. Les commits sont poussés, donc le dépôt distant dit si celle du job existe déjà."
         }
       ],
       "takeaway": "Un hook de démarrage s'exécute aussi à la reprise. Tout ce qu'il crée doit être idempotent, et l'état se lit hors du runner."
@@ -1026,25 +1026,25 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A DevOps vendor's agent works for hours on Terraform refactors. Most of its context is discussion with the user, not tool results. To save tokens, an engineer set custom compaction `instructions`: “Summarize the conversation in five sentences.” Since then, after each compaction, the agent reopens decisions already settled with the user and edits modules it had finished. Before this change, sessions with as many compactions went well. What is the best fix?",
+      "stem": "A DevOps vendor's agent works for hours on Terraform refactors. Most of its context is discussion with the user, not tool results. To save tokens, an engineer set custom compaction `instructions`: “Summarize the conversation in five sentences.” Since then, after each compaction, the agent reopens decisions already settled with the user and edits modules it had finished. Each summary ends normally, and it is present in the next request. Before this change, sessions with as many compactions went well. What is the best fix?",
       "options": [
         {
-          "t": "Raise the threshold that triggers compaction, so that it happens less often",
+          "t": "Raise `max_tokens`, so that the summary is no longer cut",
           "ok": false,
-          "why": "Avec autant de compactions, tout allait bien avant. Bon choix si chaque compaction coûtait un peu de qualité."
+          "why": "Chaque résumé se termine normalement. Bon choix si le résumé s'arrêtait au milieu, car ce plafond le limite aussi."
         },
         {
-          "t": "Clear the old tool results by context editing in place of the compaction",
+          "t": "Send back the whole response, with its `compaction` block",
           "ok": false,
-          "why": "Le contexte contient surtout des échanges, pas des résultats d'outils. Bon choix si ceux-ci remplissaient la fenêtre."
+          "why": "Le résumé figure déjà dans la requête suivante. Bon choix si le code ne gardait que le texte de la réponse."
         },
         {
-          "t": "Repeat the user's first request as a new message after each compaction",
+          "t": "Clear the old tool results first, to compact less often",
           "ok": false,
-          "why": "Le but n'est pas perdu : ce sont les décisions et les modules finis. Bon choix si l'agent oubliait sa mission."
+          "why": "Le contexte contient surtout des échanges, et autant de compactions ne gênaient pas avant. Bon choix si les résultats d'outils remplissaient la fenêtre."
         },
         {
-          "t": "Rewrite the instructions as a list of what the summary has to contain",
+          "t": "List in the `instructions` what the summary has to keep",
           "ok": true,
           "why": "Elles remplacent le prompt de résumé par défaut. Cinq phrases n'exigent ni les décisions ni les modules finis."
         }
@@ -1093,27 +1093,27 @@
       "stem": "A legal assistant moves to a newer model. Scores on the golden set, made of short questions, are equal. In production, users now say that it “forgets” what they asked early in the conversation. The code removes old messages above 100,000 input tokens, as reported in `usage`. The team chose this limit after quality tests on the old model. The same archived conversation counts 92,000 tokens on the old model and 120,000 on the new one; on others, the difference goes from 10 to 40%. What should the team do to fix the cause?",
       "options": [
         {
-          "t": "Multiply the limit by 1.3, the ratio between the two counts on this conversation",
+          "t": "Set the limit at 130,000 tokens, from the counts of the archived conversation",
           "ok": false,
           "why": "L'écart va de 10 à 40 % selon la conversation : un ratio unique coupe trop tôt ou trop tard. Bon choix si le ratio était constant."
         },
         {
-          "t": "Choose the limit again for the new model, with quality tests on long conversations",
+          "t": "Set the limit again, from the former quality tests run on the new model",
           "ok": true,
-          "why": "Le même texte compte plus de tokens, donc la coupure arrive plus tôt. La limite venait de tests qui sont à refaire."
+          "why": "Le même texte compte plus de tokens, donc la coupure arrive plus tôt. La limite venait de tests de qualité, qui sont à refaire."
         },
         {
-          "t": "Raise the limit to the context window of the new model, minus the room for an answer",
+          "t": "Set the limit just under the new model's window, from the longest answers seen",
           "ok": false,
           "why": "La limite vient de tests de qualité, pas de la taille de la fenêtre. Bon choix si elle servait seulement à éviter un débordement."
         },
         {
-          "t": "Copy the user's first messages into the system prompt, which is never truncated",
+          "t": "Set a higher effort on the new model, from a comparison on the golden set",
           "ok": false,
-          "why": "Tu contournes un effet, et le reste est toujours coupé trop tôt. Bon choix pour quelques consignes fixes."
+          "why": "Les premiers messages ont été retirés : aucun effort ne les retrouve. Bon choix si les réponses manquaient d'analyse depuis la migration."
         }
       ],
-      "takeaway": "Un seuil en tokens dépend du modèle. À chaque migration, recompte-le sur de vraies conversations, et ajoute des cas longs au golden set."
+      "takeaway": "Un seuil en tokens dépend du modèle. À chaque migration, refais les tests qui l'ont fixé, et ajoute des conversations longues au golden set."
     },
     {
       "id": "d1-035",
@@ -1575,27 +1575,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Jobs in a private Kubernetes cluster call Claude through workload identity federation, with no static key. The cluster cannot be reached from outside. Its control plane was rebuilt on Saturday, and since then every job gets an authentication error. Jobs in a public cloud cluster, under a similar rule, still work. A decoded token from the private cluster shows the same issuer, audience, service account name and lifetime as before. What is the most likely fix?",
+      "stem": "Jobs in a private Kubernetes cluster call Claude through workload identity federation, with no static key. The cluster cannot be reached from outside. Its control plane was rebuilt on Saturday, and since then every job gets an authentication error. Jobs in a public cloud cluster, under a similar rule, still work. A decoded token from the private cluster shows the same issuer, audience, service account name and lifetime as before. What does the team most likely have to update?",
       "options": [
         {
-          "t": "Have the federation issuer fetch the keys again from the cluster's address",
+          "t": "The issuer address stored in the federation issuer",
           "ok": false,
-          "why": "Rien ne peut joindre ce cluster de l'extérieur. Bon choix pour un cluster dont l'adresse est publique."
+          "why": "Le token décodé porte le même issuer qu'avant. Bon choix si le cluster avait changé d'adresse d'émission."
         },
         {
-          "t": "Upload the cluster's new public signing keys to the federation issuer",
+          "t": "The signing keys stored in the federation issuer",
           "ok": true,
-          "why": "La reconstruction a changé les clés de signature. Un cluster privé les fournit en ligne, donc la copie est périmée."
+          "why": "La reconstruction a changé les clés de signature. Anthropic ne peut pas les lire dans un cluster privé, donc la copie est périmée."
         },
         {
-          "t": "Change the service account names that the federation rule accepts",
+          "t": "The audience expected by the federation rule",
           "ok": false,
-          "why": "Le token décodé porte le même nom qu'avant. Bon choix si les jobs avaient changé de service account."
+          "why": "L'audience n'a pas changé non plus. Bon choix si les tokens visaient désormais un autre service."
         },
         {
-          "t": "Change the audience that the cluster writes in the tokens of these jobs",
+          "t": "The service account accepted by the federation rule",
           "ok": false,
-          "why": "L'audience n'a pas changé non plus. Bon choix si les tokens visaient un autre service."
+          "why": "Le token porte le même nom de service account. Bon choix si les jobs en avaient changé."
         }
       ],
       "takeaway": "Avec un cluster privé, les clés publiques de l'issuer sont une copie. Toute rotation des clés de signature demande de mettre cette copie à jour."
@@ -1671,30 +1671,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A ticketing platform sends its external calls through a shared client, which includes a circuit breaker. Chat requests call Claude alone; document requests also call an old archive service. Every afternoon, for about twenty minutes, both kinds of requests are refused with the message `circuit open`. In the minutes before, the archive's response time goes from 2 to 30 seconds, while Claude's error rate stays at 0.1%. The rest of the day, both services answer normally. What should the team change?",
+      "stem": "A ticketing platform calls Claude and an old archive service through one shared client, which holds 40 connections. Each service has its own circuit breaker, which opens after ten errors in a row. Chat requests call Claude alone; document requests also call the archive. Every afternoon, for about twenty minutes, chat requests wait up to 25 seconds inside the client before they leave. Over that time, the archive answers in 30 seconds instead of 2, without a single error, and both breakers stay closed. Claude's own response time does not move. What should the team change?",
       "options": [
         {
-          "t": "Give each external service its own breaker, and count its errors separately",
+          "t": "Cut the archive calls after 5 seconds, and count each cut as an error",
           "ok": true,
-          "why": "L'archive ralentit et Claude va bien, pourtant le chat est coupé aussi : les deux services partagent un compteur. Avec un breaker par service, seuls les appels à l'archive s'arrêtent."
+          "why": "L'archive est lente sans échouer, donc son breaker ne voit rien et ses appels occupent les connexions. Le timeout les libère et ouvre le breaker."
         },
         {
-          "t": "Send the chat requests to a fallback model as long as the breaker stays open",
+          "t": "Track each service with a separate breaker, and count its errors apart",
           "ok": false,
-          "why": "Claude répond normalement : c'est le breaker commun qui refuse le chat. Bon choix si Claude lui-même était en panne."
+          "why": "C'est déjà le cas, et aucune erreur n'est comptée. Bon choix si l'archive ouvrait un breaker commun qui coupe aussi le chat."
         },
         {
-          "t": "Raise the number of errors that opens it, and ignore the shorter slowdowns",
+          "t": "Send the chat requests to a fallback model, once they have waited 5 seconds",
           "ok": false,
-          "why": "L'archive reste lente vingt minutes, donc le breaker s'ouvrirait un peu plus tard. Bon choix contre des erreurs isolées."
+          "why": "Claude répond normalement : l'attente a lieu dans le client, avant l'appel. Bon choix si Claude lui-même était lent ou en panne."
         },
         {
-          "t": "Keep the breaker open for twenty minutes, and let the archive recover first",
+          "t": "Close the archive's breaker in steps, with 1% then 10% of its requests",
           "ok": false,
-          "why": "Le chat serait refusé tout aussi longtemps. Bon choix si le breaker se refermait trop tôt sur un service unique."
+          "why": "Ce breaker ne s'ouvre jamais, donc rien n'est à refermer. Bon choix si l'archive retombait à chaque reprise du trafic."
         }
       ],
-      "takeaway": "Un breaker surveille une cible, pas toute la plateforme. Avec un seul compteur, le service le plus fragile coupe les autres."
+      "takeaway": "Un breaker ne réagit qu'aux échecs qu'il compte. Un timeout court change une lenteur en échec visible, et libère les connexions pour les autres services."
     },
     {
       "id": "d1-053",
@@ -1735,27 +1735,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A maker of payment software requires an AI review before each merge, on all of its 300 repositories. Last Tuesday, the model API was degraded for three hours. About 90 pull requests had to wait, including an urgent fix to a sales report. In the 40 repositories that handle card data, the security audit accepts no merge without a prior review. In the others, teams deploy several times a day, and can undo a change within minutes. Which policy should the company adopt for the next outage?",
+      "stem": "A maker of payment software requires an AI review before each merge, on all of its 300 repositories. Last Tuesday, the model API was degraded for three hours. About 90 pull requests had to wait, including an urgent fix to a sales report. In the 40 repositories that handle card data, the security audit accepts no merge without a prior review. In the others, teams deploy several times a day, and can undo a change within minutes. How should the company sort the pull requests during the next outage?",
       "options": [
         {
-          "t": "Hold every pull request until the API is back, and have a person read the urgent ones",
+          "t": "By size: the large changes wait for the API, the small ones merge with a label",
           "ok": false,
-          "why": "Dans 260 dépôts, un changement s'annule en quelques minutes : tout bloquer coûte plus que le risque. Bon choix si chaque dépôt touchait aux cartes."
+          "why": "Dix lignes dans un dépôt de paiement exigent aussi une revue préalable. Bon choix si le risque dépendait surtout de la taille."
         },
         {
-          "t": "Let every pull request merge with a label, and review them all once the API is back",
+          "t": "By urgency: the ordinary changes wait for the API, the fixes merge with a label",
           "ok": false,
-          "why": "Dans 40 dépôts, l'audit refuse toute fusion sans revue préalable. Bon choix si aucun dépôt ne touchait aux cartes."
+          "why": "Un correctif sur les cartes exige aussi une revue, et 260 dépôts attendraient pour rien. Bon choix si aucun audit ne l'interdisait et si un rollback était long."
         },
         {
-          "t": "Hold the pull requests above 200 lines, and let the smaller ones merge with a label",
+          "t": "By waiting time: each change waits one hour for the API, then merges with a label",
           "ok": false,
-          "why": "Dix lignes dans un dépôt de paiement exigent aussi une revue. Bon choix si le risque dépendait surtout de la taille."
+          "why": "Dans 40 dépôts, l'audit refuse toute fusion sans revue, même après une heure. Bon choix pour des pannes courtes, sans dépôt réglementé."
         },
         {
-          "t": "Hold the pull requests that touch card data, and let the others merge with a label",
+          "t": "By repository: the listed ones wait for the API, the others merge with a label",
           "ok": true,
-          "why": "On reste fermé là où l'audit l'exige, et ouvert là où un rollback suffit. L'étiquette permet de relire ces changements après la panne."
+          "why": "On reste fermé dans les 40 dépôts où l'audit l'exige, et ouvert là où un rollback suffit. L'étiquette permet de relire ces changements après la panne."
         }
       ],
       "takeaway": "Décide d'avance ce qui se passe quand le relecteur IA est en panne : fermé pour le risque élevé, ouvert avec un marqueur pour le reste, et une revue après coup."
@@ -2070,30 +2070,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An e-health team asks a judge model to place each answer on a scale of four levels, and each level sends the answer to a different follow-up team. The prompt contains the names of the levels, from “reassuring” to “urgent”, and the answer to rate. The same 100 archived answers are judged twice: 23 of them change level, nearly always to a neighbouring one. Two doctors who handle these cases every day choose the same level for 94 answers; the judge agrees with them on about 60. A larger judge model changes level just as often. What is the best correction?",
+      "stem": "An e-health team asks a judge model to place each answer on a scale of four levels, from “reassuring” to “urgent”. Each level is defined in the prompt, with two examples. The same 100 archived answers are judged twice: 23 of them change level, nearly always to a neighbouring one. Two doctors wrote the definitions and revised them three times; they still choose the same level for only 61 answers. They agree on 97 when asked if the patient must be called back today, and the application uses the level only to decide this call. A larger judge gives the same figures. What is the best correction?",
       "options": [
         {
-          "t": "Replace the scale with a yes-or-no criterion, and write it with the two doctors",
+          "t": "Rewrite the definition of each level, with borderline cases from the doctors",
           "ok": false,
-          "why": "Quatre équipes de suivi dépendent des quatre niveaux. Bon choix si l'on devait seulement accepter ou refuser."
+          "why": "Après trois révisions, leurs auteurs ne s'accordent que sur 61 réponses. Bon choix si les niveaux n'avaient qu'un nom et que les médecins s'accordaient."
         },
         {
-          "t": "Keep the scale and the prompt, and use the average of five judgments per answer",
+          "t": "Run the judge five times on each answer, and keep the median level",
           "ok": false,
-          "why": "Le juge ne rejoint les médecins que six fois sur dix : une moyenne stabiliserait une note souvent fausse. Bon choix si les niveaux étaient définis et le bruit faible."
+          "why": "La médiane réduit le bruit, mais le juge viserait une cible que les médecins ne partagent pas. Bon choix si leur accord était fort."
         },
         {
-          "t": "Define each of the four levels in the prompt, and add examples from the doctors",
+          "t": "Ask the judge for a yes or no on the call back, in place of a level",
           "ok": true,
-          "why": "Les médecins s'accordent sur 94 réponses, donc la frontière entre les niveaux existe. Le prompt n'en donne que les noms, et le juge devine le reste."
+          "why": "Les médecins s'accordent sur 97 réponses à cette question, contre 61 sur les niveaux. Et c'est la seule dont l'application se sert."
         },
         {
-          "t": "Keep the scale and the prompt, and give them to the most capable judge available",
+          "t": "Ask the judge to quote the passage that decides, before it gives a level",
           "ok": false,
-          "why": "Un juge plus grand change de niveau aussi souvent : il lui manque la même information. Bon choix si l'essai l'avait montré plus stable."
+          "why": "Une preuve citée ne trace pas la frontière entre deux niveaux voisins. Bon choix si le juge notait sans s'appuyer sur la réponse."
         }
       ],
-      "takeaway": "Une échelle vaut par la définition de ses niveaux. Si les experts savent les expliquer, écris-les avec un exemple ; s'ils ne savent pas, passe à des critères par oui ou non."
+      "takeaway": "Une échelle vaut par l'accord des experts qui la définissent. S'ils savent séparer les niveaux, écris-les avec des exemples. Sinon, pose la question par oui ou non dont dépend l'action."
     },
     {
       "id": "d1-065",

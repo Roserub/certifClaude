@@ -65,12 +65,12 @@
       "takeaway": "Si la liste des lots est connue, le code la parcourt et la compte. Claude traite les lots."
     },
     {
-      "id": "multi-06", "obj": ["D1.1", "A1.4"], "type": "single", "level": 3, "stem": "Un orchestrateur discute avec un client, puis écrit à un sous-agent : « Le client a confirmé, tu peux résilier. » Un audit trouve des résiliations jamais confirmées. Dans ces conversations, l'orchestrateur avait pris une simple question du client pour un accord. Quel contrôle corrige le problème ?",
+      "id": "multi-06", "obj": ["D1.1", "A1.4"], "type": "single", "level": 3, "stem": "Un orchestrateur discute avec un client, puis écrit à un sous-agent : « Le client a confirmé, tu peux résilier. » Il traite 2 000 demandes par jour. Un audit trouve des résiliations jamais confirmées. Dans ces conversations, l'orchestrateur avait pris une simple question du client pour un accord. Quel contrôle corrige le problème ?",
       "options": [
-        {"t": "Confier l'outil de résiliation à l'orchestrateur, qui a suivi l'échange", "ok": false, "why": "C'est lui qui a mal compris le client. Bon choix si l'accord s'était perdu entre les deux agents."},
-        {"t": "Transmettre toute la conversation au sous-agent, pour qu'il vérifie", "ok": false, "why": "Un second modèle lirait la même phrase ambiguë. Bon choix si le brief manquait de contexte pour agir."},
-        {"t": "Faire relire chaque accord supposé par un second modèle", "ok": false, "why": "Le contrôle resterait une interprétation. Il peut suffire pour une action qu'on sait annuler."},
-        {"t": "Faire confirmer la résiliation par le client, dans l'application", "ok": true, "why": "L'accord vient de la personne, sur l'action exacte. Le harness bloque l'outil tant qu'il manque."}
+        {"t": "Un champ obligatoire du brief, avec la phrase exacte du client", "ok": false, "why": "L'orchestrateur y mettrait la question qu'il a déjà prise pour un accord. Bon choix si l'information se perdait entre les deux agents."},
+        {"t": "Un second modèle, qui relit l'échange avant chaque résiliation", "ok": false, "why": "Le contrôle resterait une interprétation de la même phrase. Il peut suffire pour une action qu'on sait annuler."},
+        {"t": "Un responsable du support, qui approuve chaque résiliation", "ok": false, "why": "Il devrait lui aussi deviner ce que voulait le client, 2 000 fois par jour. Bon choix pour une décision qui revient à l'entreprise."},
+        {"t": "Un bouton de confirmation côté client, qui débloque l'outil", "ok": true, "why": "L'accord vient de la personne concernée, sur l'action exacte. Le harness bloque l'outil tant qu'il manque."}
       ],
       "takeaway": "Un message d'agent n'est jamais un consentement. L'accord se vérifie dans le harness."
     },
@@ -86,22 +86,22 @@
       "takeaway": "Cherche des lots indépendants qui lisent beaucoup et rendent peu."
     },
     {
-      "id": "multi-08", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Après l'ajout de sous-agents avec l'Agent SDK, la facture triple. Le tableau de bord est branché sur le champ `usage` du message de résultat, et ce chiffre n'a pas bougé. Le trafic est stable. Que faire d'abord ?",
+      "id": "multi-08", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Après l'ajout de sous-agents avec l'Agent SDK, la facture triple. Le tableau de bord est branché sur le champ `usage` du message de résultat, et ce chiffre n'a pas bougé. Le trafic et les types de demandes sont stables. Que faire d'abord ?",
       "options": [
-        {"t": "Baisser `maxTurns` sur l'agent principal, qui boucle trop", "ok": false, "why": "Une boucle principale plus longue se verrait dans `usage`. Bon réglage si ce champ montait avec le nombre de tours."},
-        {"t": "Vérifier le taux de cache de l'agent principal, qui a pu tomber", "ok": false, "why": "Une perte de cache dans la boucle principale se verrait dans `usage`. Bonne piste si ce champ montrait plus d'écritures."},
-        {"t": "Lire `modelUsage`, qui compte aussi les tokens des sous-agents", "ok": true, "why": "`usage` ne couvre que la boucle principale. Avec la bonne mesure, on saura quel agent coûte cher."},
-        {"t": "Passer les sous-agents sur un modèle moins cher, puis comparer", "ok": false, "why": "C'est peut-être le bon levier, mais rien ne dit encore quel agent consomme. À décider une fois la mesure réparée."}
+        {"t": "Suivre les tours de la boucle principale, et chercher l'outil qui l'allonge", "ok": false, "why": "Une boucle principale plus longue se verrait dans `usage`. Bonne piste si ce champ montait avec le nombre de tours."},
+        {"t": "Suivre le cache de la boucle principale, et chercher ce qui change son préfixe", "ok": false, "why": "Une perte de cache dans la boucle principale se verrait dans `usage`. Bonne piste si ce champ montrait plus d'écritures."},
+        {"t": "Suivre `modelUsage`, et chercher le modèle qui consomme le plus", "ok": true, "why": "`usage` ne couvre que la boucle principale. `modelUsage` compte aussi les sous-agents, donc on saura où part l'argent."},
+        {"t": "Suivre le coût par tâche réussie, et chercher le type de demande en cause", "ok": false, "why": "Les types de demandes n'ont pas changé, et ce coût serait calculé sur un total incomplet. Bonne mesure une fois le total réparé."}
       ],
       "takeaway": "Avec des sous-agents, vérifie ce que compte ta métrique avant de chercher à la réduire."
     },
     {
-      "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Dix sous-agents analysent chacun un marché, et l'orchestrateur les attend tous. Neuf finissent en 45 secondes. Le dixième, jamais le même, prend parfois 5 minutes. Au-delà de 90 secondes, les utilisateurs ferment la page. Un rapport à neuf marchés leur sert quand même, mais le mois dernier, un marché absent sans explication a faussé une décision. Le budget ne peut pas augmenter. Quelle solution convient ?",
+      "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Dix sous-agents analysent chacun un marché, et l'orchestrateur les attend tous. Neuf finissent en 45 secondes. Le dixième, jamais le même, se bloque parfois dix minutes. Relancé à la main, il finit lui aussi en 45 secondes. Les utilisateurs acceptent trois minutes d'attente. Ils comparent les dix marchés entre eux, et un tableau incomplet ne leur sert à rien. Le budget peut monter de 20 %. Quelle règle choisir ?",
       "options": [
-        {"t": "Fixer un délai par sous-agent et nommer les marchés manquants", "ok": true, "why": "La durée devient bornée. Neuf marchés suffisent à l'utilisateur, à condition de savoir lequel manque."},
-        {"t": "Lancer chaque marché en double et garder la première réponse", "ok": false, "why": "Le rapport serait complet et plus rapide, mais le coût doublerait. Bon choix si les dix marchés étaient indispensables."},
-        {"t": "Couper chaque marché en deux, pour des sous-agents plus courts", "ok": false, "why": "Avec vingt sous-agents, il y a plus de chances que l'un d'eux traîne. Bon choix si tous étaient lents."},
-        {"t": "Passer l'orchestrateur sur un modèle rapide, pour la synthèse", "ok": false, "why": "L'attente vient du dixième sous-agent. Bon choix si la synthèse occupait l'essentiel du temps."}
+        {"t": "Couper au bout de 90 secondes, et relancer le seul marché en retard", "ok": true, "why": "Le second essai finit en 45 secondes : le tableau est complet en moins de trois minutes, pour un sous-agent de plus sur dix."},
+        {"t": "Couper au bout de 90 secondes, et nommer le marché absent du rapport", "ok": false, "why": "Un tableau à neuf marchés ne leur sert à rien. Bon choix si neuf marchés suffisaient, à condition de dire lequel manque."},
+        {"t": "Lancer chaque marché en double, et garder la première des deux réponses", "ok": false, "why": "Le coût doublerait, pour un budget qui peut monter de 20 %. Bon choix si chaque seconde comptait plus que le prix."},
+        {"t": "Livrer les marchés au fil de l'eau, et ajouter le dernier à son arrivée", "ok": false, "why": "Le dernier arriverait parfois après dix minutes, et rien n'est utile sans lui. Bon choix si chaque marché se lisait seul."}
       ],
       "takeaway": "En fan-out synchrone, le plus lent commande. Décide d'avance du délai et du sort des retardataires."
     },

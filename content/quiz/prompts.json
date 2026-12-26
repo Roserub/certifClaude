@@ -93,14 +93,14 @@
     },
     {
       "id": "prompts-08", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un seul appel lit un appel d'offres, extrait les exigences, note la conformité, puis rédige la réponse, attendue le lendemain. Sur les dossiers perdus, des exigences manquaient dès l'extraction. La réponse était pourtant bien écrite, et l'équipe ne l'a compris qu'en relisant l'appel d'offres. À l'effort `xhigh`, les oublis restent presque aussi fréquents. Que faire ?",
+      "stem": "Un seul appel lit un appel d'offres, en extrait les exigences, puis rédige la réponse. Aucune exigence ne manque, et la forme est bonne. Mais dans un dossier sur dix, la réponse obéit à une phrase du document destinée aux services de l'acheteur, comme « joindre l'avis du service juridique ». À l'effort `xhigh`, le défaut reste aussi fréquent. Que faire ?",
       "options": [
-        {"t": "Confier la tâche à un agent, avec une limite de tours et de budget", "ok": false, "why": "Les étapes et leur ordre sont connus. Bon choix quand le chemin dépend de ce qu'on découvre."},
-        {"t": "Donner une balise XML à chaque étape, et la citer dans la consigne", "ok": false, "why": "Il n'y aurait toujours aucun contrôle entre l'extraction et la suite. Bon choix quand Claude confond consignes et documents."},
-        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": true, "why": "Une exigence oubliée est repérée avant la rédaction. Les allers-retours ajoutés sont acceptables pour une réponse attendue le lendemain."},
-        {"t": "Passer à un modèle plus grand, comparé sur les dossiers en échec", "ok": false, "why": "Il oublierait peut-être moins, mais ses oublis resteraient invisibles. Bon choix quand chaque étape est claire et mesurée, et reste ratée."}
+        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": false, "why": "L'extraction est complète, donc ce contrôle ne trouverait rien. Bon choix quand une étape est sautée ou fausse la suite."},
+        {"t": "Mettre chaque partie dans une balise XML, et la nommer dans la consigne", "ok": true, "why": "Claude prend un passage du document pour un ordre. Avec un début, une fin et un nom, le document redevient une source à lire."},
+        {"t": "Donner trois à cinq réponses en exemple, dont un cas limite", "ok": false, "why": "Des exemples montrent un style ou une frontière difficile à décrire. Ici, la forme est déjà bonne."},
+        {"t": "Imposer un schéma de sortie, avec un champ pour chaque exigence", "ok": false, "why": "Le schéma impose la forme et laisserait passer la phrase en trop. Bon choix quand un programme lit une sortie mal formée."}
       ],
-      "takeaway": "Découpe quand une étape intermédiaire mérite d'être vérifiée avant la suite."
+      "takeaway": "Pars de l'échec observé. Un ordre confondu avec une donnée appelle des balises, une étape sautée un découpage."
     },
     {
       "id": "prompts-09", "obj": ["A2.3"], "type": "single", "level": 3,

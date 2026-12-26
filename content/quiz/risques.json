@@ -26,12 +26,12 @@
     },
     {
       "id": "risques-02", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent documentaire est ouvert à des visiteurs anonymes, limités à 10 requêtes par minute. En une nuit, la facture est multipliée par trente, avec un nombre de requêtes normal. Les traces montrent des messages de 50 tokens, qui déclenchent chacun 40 à 60 tours d'outils. Les clients payants partagent le même workspace. Quel contrôle agit sur la cause ?",
+      "stem": "Un agent documentaire est ouvert à des visiteurs anonymes, limités à 10 requêtes par minute. En une nuit, la facture est multipliée par trente, avec un nombre de requêtes normal. Les traces montrent des messages de 50 tokens, venus chacun d'un visiteur différent, qui déclenchent 40 à 60 tours d'outils. Une question ordinaire en demande cinq. Quel contrôle agit sur la cause ?",
       "options": [
-        {"t": "Une limite de requêtes plus basse par visiteur, appliquée par la gateway", "ok": false, "why": "Le nombre de requêtes est normal, et une seule suffit à provoquer 60 tours. Bon contrôle contre un robot qui envoie des milliers de messages."},
-        {"t": "Une taille maximale de message, vérifiée par le code avant l'appel", "ok": false, "why": "Les messages font 50 tokens. Bon contrôle contre un document géant."},
-        {"t": "Une limite de dépense mensuelle sur le workspace, fixée dans la Console", "ok": false, "why": "Elle couperait aussi les clients payants, une fois l'argent dépensé. Bon dernier recours, derrière un plafond plus proche de la source."},
-        {"t": "Un plafond de tours et de tokens par demande, appliqué par le harness", "ok": true, "why": "L'amplification vient de la boucle. Un plafond ferme, hors du modèle, borne le coût de chaque demande."}
+        {"t": "Une limite de messages par visiteur et par jour, tenue par la gateway", "ok": false, "why": "Chaque visiteur n'envoie qu'un message, et un seul suffit à provoquer 60 tours. Bon contrôle contre un robot qui en envoie des milliers."},
+        {"t": "Un quota de tokens par minute pour tous les visiteurs, tenu par la gateway", "ok": false, "why": "Quelques demandes gonflées le rempliraient, et les visiteurs ordinaires seraient refusés. Bon partage entre un agent public et des clients payants."},
+        {"t": "Une limite de dépense par mois, sur un workspace réservé à l'agent", "ok": false, "why": "Elle couperait l'agent pour tout le monde, une fois l'argent dépensé. Bon dernier recours, derrière un plafond plus proche de la source."},
+        {"t": "Un plafond de tours pour chaque demande, tenu par le harness", "ok": true, "why": "L'amplification vient de la boucle. Un plafond ferme, hors du modèle, borne le coût de chaque demande et laisse passer les questions ordinaires."}
       ],
       "takeaway": "Contre un denial of wallet, borne la consommation de chaque demande, pas seulement leur nombre."
     },
@@ -82,14 +82,14 @@
     },
     {
       "id": "risques-07", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent rédige des synthèses médicales. Un médecin les relit et en approuve 99,6 %, en moins de huit secondes chacune. Le registre indique : « revue humaine en place, risque résiduel faible ». Quelle preuve faut-il pour écrire cela ?",
+      "stem": "Un agent rédige des synthèses médicales. Un médecin les relit et en approuve 99,6 %. Un auditeur veut rayer cette relecture des contrôles. Le mois dernier, l'équipe a glissé 60 synthèses faussées dans la file, sans prévenir : le médecin en a arrêté 57. Une étude indépendante trouve une erreur dans 0,5 % des synthèses ordinaires. Que doit dire le registre des risques ?",
       "options": [
-        {"t": "Un taux d'approbation stable, suivi sur les six derniers mois", "ok": false, "why": "Il montre que le médecin accepte, pas qu'il compare à la source. Une chute de ce taux serait en revanche un bon signal d'alerte."},
-        {"t": "Une seconde signature, donnée par un autre médecin au même rythme", "ok": false, "why": "Deux validations rapides restent deux validations rapides, et chacun compte sur l'autre. Utile quand chaque lecture est réelle."},
-        {"t": "L'absence de plainte des patients et des services, sur un an", "ok": false, "why": "Une erreur dans une synthèse peut rester invisible des mois. Ce silence ne dit rien d'une panne difficile à détecter."},
-        {"t": "Un taux de détection, mesuré avec des erreurs glissées dans la file", "ok": true, "why": "Un contrôle compte dans le résiduel s'il est testé. Des erreurs connues mesurent ce que la revue attrape réellement."}
+        {"t": "Contrôle testé : la relecture abaisse le risque résiduel, et le test sera refait", "ok": true, "why": "Un contrôle compte dans le résiduel s'il est en place et testé. Il arrête 95 % des erreurs glissées, et les synthèses sont rarement fausses, d'où ce taux d'approbation."},
+        {"t": "Validation machinale : la relecture devient un risque, et le résiduel reste au niveau brut", "ok": false, "why": "Un médecin qui valide sans lire n'arrêterait pas 57 erreurs sur 60. Bonne conclusion si le test en avait laissé passer la plupart."},
+        {"t": "Contrôle à prouver : la relecture comptera après six mois d'approbations stables", "ok": false, "why": "Un taux d'approbation stable montre que le médecin accepte, pas qu'il compare à la source. Une chute de ce taux serait en revanche une bonne alerte."},
+        {"t": "Contrôle partiel : la relecture comptera quand un second médecin signera chaque synthèse", "ok": false, "why": "Une seconde signature ne prouve rien de plus, et chacun peut compter sur l'autre. Utile quand une erreur isolée serait très grave."}
       ],
-      "takeaway": "Une validation humaine se mesure. Sans preuve de détection, elle n'abaisse pas le risque résiduel."
+      "takeaway": "Un taux d'approbation ne prouve rien, ni dans un sens ni dans l'autre. Des erreurs glissées dans la file disent si la relecture compte."
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,

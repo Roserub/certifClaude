@@ -51,56 +51,56 @@
     },
     {
       "id": "messages-04", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Un assistant de recherche en biologie, sans outils, vient de changer de modèle. Depuis, il affiche parfois un écran vide, toujours sur des questions de virologie, même courtes. Poser la question à nouveau n'y change rien. Le SLO de 99,9 % de réponses 2xx est tenu, et les réponses restent loin du plafond de sortie. Que mettre en place ?",
+      "stem": "Un assistant de recherche en biologie, sans outils, vient de changer de modèle. Depuis, il affiche parfois un écran vide, toujours sur des questions de virologie, même courtes et posées dès le premier message. Poser la question à nouveau n'y change rien. Le SLO de 99,9 % de réponses 2xx est tenu, et les réponses restent loin du plafond de sortie. Que mettre en place ?",
       "options": [
-        {"t": "Compter les 529 à part, et ouvrir un circuit breaker quand ils se répètent", "ok": false, "why": "Un 529 ferait baisser le taux de réponses 2xx, qui est tenu. Bonne mesure quand un modèle est surchargé."},
-        {"t": "Compter les `refusal` à part, et router ces questions vers un fallback évalué", "ok": true, "why": "Un sujet précis, un échec répétable et un HTTP 200 : un classifieur a décliné. Il faut mesurer cette issue et lui donner un autre chemin."},
-        {"t": "Compter les `max_tokens` à part, et relever le plafond de sortie pour ces questions", "ok": false, "why": "Les réponses restent loin du plafond. Bonne mesure quand les réponses vides ou coupées suivent la longueur de la tâche."},
-        {"t": "Compter les `end_turn` vides à part, et corriger l'ordre des blocs après les outils", "ok": false, "why": "L'assistant n'a pas d'outils, et la panne suit un sujet. Bonne piste quand un texte est ajouté juste après les `tool_result`."}
+        {"t": "Compter les `max_tokens`, et relever le plafond de ces réponses", "ok": false, "why": "Les réponses restent loin du plafond. Bonne mesure quand les réponses vides ou coupées suivent la longueur de la tâche."},
+        {"t": "Compter les `refusal`, et confier ces questions à un autre modèle", "ok": true, "why": "Un sujet précis, un échec répétable et un HTTP 200 : un classifieur a décliné. Il faut mesurer cette issue et lui donner un autre chemin, évalué avant."},
+        {"t": "Compter les `end_turn` vides, et corriger l'ordre des blocs envoyés", "ok": false, "why": "L'assistant n'a pas d'outils, et la panne suit un sujet. Bonne piste quand un texte est ajouté juste après les `tool_result`."},
+        {"t": "Compter les `model_context_window_exceeded`, et résumer l'historique", "ok": false, "why": "La panne touche des questions courtes, dès le premier message. Bonne mesure quand de longues conversations finissent par remplir la fenêtre."}
       ],
       "takeaway": "Un SLI fondé sur les codes HTTP ne voit ni les refus ni les troncatures. Mesure `stop_reason`."
     },
     {
       "id": "messages-05", "obj": ["A2.4", "D2.1"], "type": "single", "level": 2,
-      "stem": "Un parseur lit `response.content[0].text`. Depuis l'activation du thinking adaptatif, une partie des réponses s'affiche vide ou lève une exception. `stop_reason` vaut `end_turn`, et les logs bruts contiennent bien chaque réponse complète, avec ses citations. Quelle correction est la bonne ?",
+      "stem": "Un service appelle Claude sans streaming et lit `response.content[0].text`. Depuis l'activation du thinking adaptatif, une partie des réponses s'affiche vide ou lève une exception. `stop_reason` vaut `end_turn`, et les logs bruts contiennent bien chaque réponse complète, avec ses citations. Quelle correction est la bonne ?",
       "options": [
-        {"t": "Lire `content[1].text`, puisque le thinking occupe la première place", "ok": false, "why": "Avec le thinking adaptatif, le bloc n'est pas toujours là. L'index fixe échouera sur les réponses sans thinking, qui marchent aujourd'hui."},
-        {"t": "Lire le dernier bloc de `content`, puisque la réponse vient après le thinking", "ok": false, "why": "Avec des citations, la réponse est répartie sur plusieurs blocs `text`. Le dernier n'en donne que la fin."},
-        {"t": "Retirer le texte ajouté après les `tool_result`, qui provoque des réponses vides", "ok": false, "why": "Les logs contiennent la réponse complète, donc Claude a bien répondu. Bon remède quand `content` lui-même est vide."},
-        {"t": "Parcourir `content`, et assembler tous les blocs dont le type est `text`", "ok": true, "why": "Lire par type reste juste avec ou sans thinking, et quel que soit le nombre de blocs `text`."}
+        {"t": "Renvoyer `content` en entier au tour suivant, blocs `thinking` compris", "ok": false, "why": "C'est la bonne façon de tenir l'historique, mais la réponse est déjà complète dans les logs. Bon remède quand Claude perd son raisonnement d'un tour à l'autre."},
+        {"t": "Lire `stop_reason` d'abord, et écarter les réponses qui n'ont pas fini", "ok": false, "why": "Il vaut `end_turn`, donc ces réponses sont terminées. Bon remède quand des réponses coupées ou refusées s'affichent."},
+        {"t": "Attendre la fin du flux, et lire le message reconstitué par le SDK", "ok": false, "why": "Le service n'utilise pas le streaming, et les logs contiennent la réponse entière. Bon remède quand un affichage au fil de l'eau s'arrête trop tôt."},
+        {"t": "Assembler les blocs de type `text`, où qu'ils soient dans `content`", "ok": true, "why": "Un bloc `thinking` occupe parfois la première place, et les citations répartissent la réponse sur plusieurs blocs `text`. Lire par type reste juste dans tous les cas."}
       ],
       "takeaway": "Une réponse est une liste de blocs typés. On lit par type, pas par position."
     },
     {
       "id": "messages-06", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Une équipe extrait des champs de contrats en JSON, avec le passage exact qui appuie chaque valeur. Son logiciel lit les champs, et l'auditeur refuse toute source rédigée par le modèle. Le budget permet un seul appel par contrat. Activer les citations et `output_config.format` ensemble renvoie un 400. Que faire ?",
+      "stem": "Une équipe extrait des champs de contrats. Son logiciel attend du JSON, avec le passage exact qui appuie chaque valeur. L'auditeur n'accepte que des passages extraits par l'API, jamais recopiés par le modèle. Le budget permet un seul appel par contrat. Activer les citations et `output_config.format` ensemble renvoie un 400. Que faire ?",
       "options": [
-        {"t": "Garder les citations, demander une ligne par champ, et construire le JSON en code", "ok": true, "why": "Chaque valeur arrive avec un pointeur extrait par l'API. Ton code assemble le JSON et vérifie que chaque champ a une citation."},
-        {"t": "Garder le schéma, et y ajouter un champ `page` que Claude remplit avec la valeur", "ok": false, "why": "Ce numéro serait généré par le modèle, ce que l'auditeur refuse. Suffisant quand la page n'est qu'une aide à la lecture."},
-        {"t": "Garder les deux, avec un appel pour le schéma et un second pour les citations", "ok": false, "why": "Le budget permet un seul appel par contrat. Piste possible quand on peut payer deux lectures et relier leurs résultats."},
-        {"t": "Garder les citations, et transmettre au logiciel le texte cité à la place du JSON", "ok": false, "why": "Le logiciel lit des champs, pas une réponse rédigée. Bon choix quand seul un juriste lit le résultat."}
+        {"t": "Activer les citations, demander une ligne par champ, et assembler le JSON en code", "ok": true, "why": "Chaque valeur arrive avec un passage extrait par l'API. Ton code assemble le JSON et vérifie que chaque champ a une citation."},
+        {"t": "Imposer un schéma, y prévoir un champ « extrait », et le retrouver en code dans le contrat", "ok": false, "why": "L'extrait serait recopié par le modèle, ce que l'auditeur refuse. Bon choix quand un contrôle après coup lui suffit."},
+        {"t": "Faire un appel avec le schéma, un autre avec les citations, et les relier en code", "ok": false, "why": "Le budget permet un seul appel par contrat. Piste possible quand on peut payer deux lectures."},
+        {"t": "Définir un outil `strict`, avec un argument pour chaque champ et pour chaque extrait", "ok": false, "why": "Les arguments suivent le schéma, mais c'est le modèle qui écrit les extraits. Bon choix quand le logiciel n'a besoin que des champs."}
       ],
       "takeaway": "Citations et schéma JSON s'excluent. On garde la garantie qui vient de l'API et on structure en code."
     },
     {
-      "id": "messages-07", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Un service entoure chaque appel du SDK d'une boucle de cinq essais. Le SDK garde ses réglages par défaut, et Istio fait trois essais. Pendant une surcharge de vingt secondes, avec des 529 immédiats, le trafic sortant a été multiplié par quarante. Que corriger en premier ?",
+      "id": "messages-07", "obj": ["D2.1"], "type": "single", "level": 2,
+      "stem": "Un service relance lui-même un appel en échec : il fait quatre essais au plus. Il passe par le SDK d'Anthropic, laissé à ses réglages par défaut. Derrière le SDK, Istio envoie chaque requête deux fois au plus. Pendant une surcharge, toutes les réponses sont des 529. Combien de requêtes un seul appel du service peut-il envoyer à l'API ?",
       "options": [
-        {"t": "Ajouter un backoff exponentiel avec du jitter à chacun des trois étages", "ok": false, "why": "Les requêtes seraient étalées, mais un appel pourrait toujours en produire 5 × 3 × 3 = 45. Bon réglage pour l'étage unique qui restera."},
-        {"t": "Garder un seul étage de retry, avec un plafond, et désactiver les deux autres", "ok": true, "why": "Les essais se multiplient d'un étage à l'autre : 5 × 3 × 3 = 45. Avec un seul étage, le plafond est celui que tu as écrit."},
-        {"t": "Ouvrir un circuit breaker, et basculer vers un second modèle évalué à l'avance", "ok": false, "why": "La surcharge n'a duré que vingt secondes, et l'empilement resterait en place sur le second modèle. Bon mécanisme quand la panne dure."},
-        {"t": "Allonger le timeout du SDK, pour que moins d'appels lents soient relancés", "ok": false, "why": "Les 529 arrivent tout de suite, donc aucun timeout n'est atteint. Bon réglage quand des réponses longues sont coupées puis relancées."}
+        {"t": "9 requêtes", "ok": false, "why": "C'est la somme 4 + 3 + 2. Or chaque essai d'un étage déclenche tous ceux de l'étage suivant, donc les essais se multiplient."},
+        {"t": "24 requêtes", "ok": true, "why": "Le SDK relance deux fois par défaut, soit trois essais. Chaque essai d'un étage déclenche tous ceux de l'étage suivant : 4 × 3 × 2 = 24."},
+        {"t": "16 requêtes", "ok": false, "why": "C'est 4 × 2 × 2, avec deux essais pour le SDK. Il relance deux fois après le premier essai, donc il en fait trois."},
+        {"t": "8 requêtes", "ok": false, "why": "C'est 4 × 2, sans les essais du SDK. Or il relance de lui-même deux fois, sans aucun réglage de ta part."}
       ],
-      "takeaway": "Les retries se multiplient d'un étage à l'autre. Un seul étage décide."
+      "takeaway": "Les essais se multiplient d'un étage à l'autre. Garde un seul étage de retry, avec un plafond, et désactive les autres."
     },
     {
       "id": "messages-08", "obj": ["A2.4"], "type": "single", "level": 2,
-      "stem": "Dans un assistant, chaque utilisateur dépose un fichier de taille libre, pose une question et attend la réponse à l'écran. Certains appels échouent avec « prompt is too long ». D'autres passent, mais coûtent vingt fois la moyenne. Que mettre en place en premier ?",
+      "stem": "Dans un assistant, chaque utilisateur dépose un fichier de taille libre, attend à l'écran une synthèse de l'ensemble, puis ferme la page. Certains appels échouent avec « prompt is too long ». D'autres passent, mais coûtent vingt fois la moyenne. Que mettre en place en premier ?",
       "options": [
-        {"t": "Mettre chaque fichier en cache, pour que les questions suivantes coûtent moins", "ok": false, "why": "Il n'y a qu'une question par fichier, donc rien ne serait relu. Bon levier quand un même document reçoit plusieurs questions."},
-        {"t": "Envoyer les gros fichiers par la Message Batches API, à moitié prix", "ok": false, "why": "L'utilisateur attend à l'écran, et un batch peut prendre 24 heures. Bon choix pour un traitement de nuit."},
-        {"t": "Compter les tokens de chaque fichier, puis refuser, découper ou router", "ok": true, "why": "`count_tokens` donne la taille sans lancer le modèle. On décide avant de payer, pour les fichiers trop longs comme pour les fichiers trop chers."},
-        {"t": "Attraper l'erreur 400, puis renvoyer le fichier découpé en plusieurs appels", "ok": false, "why": "Les fichiers qui passent en coûtant vingt fois la moyenne ne déclenchent pas d'erreur. Suffisant si seuls les rejets posaient problème."}
+        {"t": "Mettre le fichier en cache, et le relire à prix réduit aux questions suivantes", "ok": false, "why": "Il n'y a qu'une demande par fichier, donc rien ne serait relu. Bon levier quand un même document reçoit plusieurs questions."},
+        {"t": "Indexer le fichier par passages, et n'envoyer que les plus proches de la question", "ok": false, "why": "La synthèse porte sur l'ensemble du fichier, pas sur quelques passages. Bon choix pour des questions précises."},
+        {"t": "Compter les tokens du fichier, et choisir son traitement d'après sa taille", "ok": true, "why": "`count_tokens` donne la taille sans lancer le modèle. On refuse, on découpe ou on route avant de payer, pour les fichiers trop longs comme pour les trop chers."},
+        {"t": "Confier les gros fichiers à la Message Batches API, et les payer moitié prix", "ok": false, "why": "L'utilisateur attend à l'écran, et un batch peut prendre 24 heures. Bon choix pour un traitement de nuit."}
       ],
       "takeaway": "Mesure la taille à l'entrée du système, avant de payer l'appel."
     },

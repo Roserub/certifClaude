@@ -96,12 +96,12 @@
       "takeaway": "Ce que l'utilisateur ne peut pas lire n'entre ni dans le contexte, ni dans un cache partagé."
     },
     {
-      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Un assistant doit répondre en moins de 2,5 s au p95. Trace d'une requête lente typique : recherche 120 ms, reranking 300 ms, lecture d'un prompt de 50 passages 2 100 ms, génération 900 ms. Sur l'eval, 98 % des bonnes réponses s'appuient sur un passage que le reranker classe au 12e rang ou mieux. Que changer en premier ?",
+      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Une application affiche d'un bloc les réponses d'un assistant RAG. Il lui faut chaque réponse en moins de 2,5 s au p95. Trace d'une requête lente typique : recherche 120 ms, reranking de 150 candidats 300 ms, lecture d'un prompt de 50 passages 600 ms, génération de 300 mots 2 400 ms. Les utilisateurs lisent surtout les premières phrases. Que changer en premier ?",
       "options": [
-        {"t": "Placer un breakpoint de cache après les 50 passages", "ok": false, "why": "Les passages changent à chaque question, donc le cache ne serait jamais relu. Bon levier quand le début du prompt reste identique."},
-        {"t": "Garder le reranker, et n'envoyer que 12 passages à Claude", "ok": true, "why": "La lecture du prompt prend 2 100 ms sur 3 420. Avec quatre fois moins de passages, la cible devient accessible, et l'eval montre que la réponse y est."},
-        {"t": "Se passer du reranker, et envoyer à Claude les 12 premiers passages de la recherche", "ok": false, "why": "Le gain est de 300 ms de plus, mais les 98 % sont mesurés après reranking. Sans lui, rien ne dit que la réponse est dans ces 12 passages."},
-        {"t": "Demander à Claude des réponses deux fois plus courtes", "ok": false, "why": "On gagne environ 450 ms sur les 920 à trouver. Bon levier quand la génération domine la trace."}
+        {"t": "Envoyer à Claude 12 passages au lieu de 50", "ok": false, "why": "La lecture prend 600 ms sur 3 420, et il faut en gagner 920. Bon levier quand elle domine la trace."},
+        {"t": "Donner au reranker 50 candidats au lieu de 150", "ok": false, "why": "On gagne 200 ms environ, et un bon passage peut manquer. Bon levier quand le reranking domine la trace."},
+        {"t": "Demander à Claude 100 mots au lieu de 300", "ok": true, "why": "La génération prend 2 400 ms, c'est le plus gros poste. Avec trois fois moins de mots, on gagne environ 1 600 ms, et la cible est tenue."},
+        {"t": "Mettre en cache les consignes placées avant les passages", "ok": false, "why": "Le cache réduit seulement la lecture, qui prend 600 ms en tout. Bon levier quand un long début de prompt identique retarde le premier mot."}
       ],
       "takeaway": "Mesure par étape, attaque la plus grosse, et vérifie avec l'eval que la qualité tient."
     },
@@ -116,24 +116,24 @@
       "takeaway": "Quand une recherche dépend du résultat de la précédente, laisse Claude enchaîner."
     },
     {
-      "id": "rag-07", "obj": ["A3.5", "D2.4"], "type": "single", "level": 2, "stem": "Un chatbot RAG invente des réponses quand le sujet est absent du corpus, soit une question sur dix. Les traces montrent alors dix passages sans rapport, dont la note de pertinence ne dépasse pas 0,2. Quand le sujet existe, les bons passages arrivent en tête, avec plus de 0,7. Quelle correction choisir ?",
+      "id": "rag-07", "obj": ["A3.5", "D2.4"], "type": "single", "level": 2, "stem": "Un chatbot RAG répond sur les contrats d'un assureur. Une question sur dix porte sur un produit que l'entreprise ne vend pas, et le chatbot invente alors une réponse. Les traces montrent dans ce cas dix passages sans rapport, notés 0,2 au plus par le reranker. Quand le produit existe, les bons passages arrivent en tête, avec plus de 0,7. Quelle correction choisir ?",
       "options": [
-        {"t": "Fixer une note minimale du reranker, et répondre « non trouvé » en dessous", "ok": true, "why": "Les notes séparent déjà les deux cas. Ton code décide alors de ne rien envoyer, au lieu de laisser Claude s'appuyer sur du hors-sujet."},
-        {"t": "Chercher 150 candidats au lieu de 50, et garder les dix mieux notés", "ok": false, "why": "Le sujet est absent du corpus, donc chercher plus loin ne le fera pas apparaître. Bon levier quand le bon passage est mal classé."},
-        {"t": "Envoyer les trois passages les mieux notés, au lieu de dix", "ok": false, "why": "Le moteur classe toujours quelque chose : Claude recevrait trois passages sans rapport. Bon levier quand la lecture du prompt est trop lente."},
-        {"t": "Renvoyer une erreur explicite quand l'index ne répond pas", "ok": false, "why": "L'index répond ici, mais il n'a rien d'utile. Cette erreur évite de prendre une panne pour un document qui n'existe pas."}
+        {"t": "Ajouter une recherche BM25, et fusionner les deux listes par rang", "ok": false, "why": "Le produit est absent du corpus, donc une autre recherche ne le trouverait pas non plus. Bon levier pour des codes que les vecteurs confondent."},
+        {"t": "Écarter les passages mal notés, et accepter de n'en envoyer aucun", "ok": true, "why": "Les notes séparent les deux cas : 0,2 au plus d'un côté, plus de 0,7 de l'autre. Ton code applique un seuil, et l'assistant répond « non trouvé » au lieu de s'appuyer sur du hors-sujet."},
+        {"t": "Faire reformuler la question par Claude, et relancer la recherche une fois", "ok": false, "why": "Aucune formulation ne fait apparaître un produit que l'entreprise ne vend pas. Bon levier quand l'utilisateur emploie d'autres mots que les documents."},
+        {"t": "Situer chaque passage par une phrase en tête, et refaire l'index", "ok": false, "why": "Quand le produit existe, le bon passage arrive déjà en tête. Bon levier quand un passage isolé a perdu son contexte."}
       ],
       "takeaway": "Une recherche vectorielle classe toujours quelque chose. C'est à ton code de décider si c'est pertinent."
     },
     {
-      "id": "rag-08", "obj": ["A3.3"], "type": "single", "level": 3, "stem": "Chaque nuit, Claude enrichit 200 000 fiches produit. Chaque appel contient le même guide de 30 000 tokens, dont toutes les règles servent. L'équipe lit les résultats le lendemain. Le coût dépasse le budget de 60 %, et la qualité est tout juste au minimum accepté. Quelle combinaison choisir ?",
+      "id": "rag-08", "obj": ["A3.3"], "type": "single", "level": 3, "stem": "Quand un vendeur enregistre une fiche produit, Claude l'enrichit, et le vendeur attend le résultat pour la publier. Il y a 200 000 fiches par jour. Chaque appel contient le même guide de 30 000 tokens, dont toutes les règles servent. Le coût dépasse le budget de 60 %. Le métier exige 90 % de fiches justes. L'eval donne 96 % avec le modèle actuel, et 94 % avec un modèle plus petit. Quelle combinaison choisir ?",
       "options": [
-        {"t": "Un modèle plus petit, et le guide mis en cache en tête du prompt", "ok": false, "why": "La qualité est déjà au minimum, un modèle plus petit risque de passer dessous. Bonne piste avec de la marge en qualité."},
-        {"t": "Le mode batch, et le guide mis en cache en tête du prompt", "ok": true, "why": "Personne n'attend, donc le mode batch s'applique. Le guide identique est relu à bas prix, et Claude reçoit exactement le même texte."},
-        {"t": "Le streaming, et le guide mis en cache en tête du prompt", "ok": false, "why": "Le streaming fait patienter une personne devant un écran, et il ne change pas le prix. Ici, personne ne regarde."},
-        {"t": "Le mode batch, et une recherche des cinq règles utiles à chaque fiche", "ok": false, "why": "Toutes les règles du guide servent, et la qualité n'a pas de marge. Bonne piste quand une fiche ne dépend que de quelques règles."}
+        {"t": "Le mode batch, et le guide mis en cache en tête du prompt", "ok": false, "why": "Le vendeur attend son résultat, et un lot peut prendre des heures. La meilleure combinaison quand on lit les résultats le lendemain."},
+        {"t": "Un modèle plus petit, et les seules règles du guide utiles à la fiche", "ok": false, "why": "Toutes les règles du guide servent, donc en retirer ferait baisser la qualité. Bonne piste quand une fiche ne dépend que de quelques règles."},
+        {"t": "Le mode batch, et un modèle plus petit pour toutes les fiches", "ok": false, "why": "Les deux prix baissent, mais le vendeur attendrait la fin du lot. Bonne piste pour un travail de nuit, avec de la marge en qualité."},
+        {"t": "Un modèle plus petit, et le guide mis en cache en tête du prompt", "ok": true, "why": "Le guide identique est relu à bas prix, et 94 % restent au-dessus du minimum de 90 %. Le vendeur a son résultat tout de suite."}
       ],
-      "takeaway": "Coût trop haut et personne n'attend : change le mode d'appel et réutilise le préfixe avant de toucher au modèle."
+      "takeaway": "Le mode batch demande que personne n'attende. Sinon, réutilise le préfixe, puis prends la marge de qualité que l'eval a mesurée."
     },
     {
       "id": "rag-09", "obj": ["D2.4"], "type": "multi", "level": 3, "stem": "Tu indexes 3 000 politiques internes en Markdown. Elles ont des titres, des tableaux de plafonds et une partie « Exceptions » sous chaque règle. Quand une politique est remplacée, l'ancienne reste consultable. Quelles pratiques réduisent les réponses fausses ? Choisis trois réponses.",
@@ -147,12 +147,12 @@
       "takeaway": "Une découpe réussie garde la règle, son exception et sa date ensemble."
     },
     {
-      "id": "rag-10", "obj": ["A3.5", "A3.3"], "type": "single", "level": 2, "stem": "Un assistant logistique répond à partir d'un index reconstruit chaque nuit. Ses réponses sur les 8 000 pages de procédures sont justes et rapides. Ses réponses sur le stock sont souvent fausses : les quantités changent chaque minute dans un logiciel qui a une API. Quel changement choisir ?",
+      "id": "rag-10", "obj": ["A3.5", "A3.3"], "type": "single", "level": 2, "stem": "Un assistant de transport répond à partir d'un index reconstruit chaque nuit. Ses réponses sur les 8 000 pages de procédures sont justes et rapides. Ses réponses sur les tarifs sont souvent fausses : ils changent plusieurs fois par heure, dans un logiciel qui a une API. Quel changement choisir ?",
       "options": [
-        {"t": "Reconstruire l'index toutes les heures, stock et procédures compris", "ok": false, "why": "Le stock aurait encore jusqu'à une heure de retard. Bon rythme pour des documents qui changent quelques fois par jour."},
-        {"t": "Remplacer l'index par deux outils, un pour le stock, un pour les procédures", "ok": false, "why": "Les procédures répondent déjà bien avec l'index. On perdrait la recherche par le sens pour des textes stables."},
-        {"t": "Garder l'index pour les procédures, et lire le stock avec un outil", "ok": true, "why": "Le stock change plus vite que l'index, et une API donne la valeur du moment. Les procédures n'ont pas besoin de changer."},
-        {"t": "Garder l'index pour tout, et afficher l'heure de sa dernière construction", "ok": false, "why": "L'heure avertit le lecteur sans corriger la quantité. Solution honnête quand il n'existe aucune source en direct."}
+        {"t": "Garder l'index pour les procédures, et réindexer les tarifs toutes les heures", "ok": false, "why": "Un tarif peut changer plusieurs fois entre deux passages. Bon rythme pour des documents qui changent quelques fois par jour."},
+        {"t": "Garder l'index pour les procédures, et lire les tarifs avec un outil", "ok": true, "why": "Les tarifs changent plus vite que l'index, et l'API donne la valeur du moment. Les procédures n'ont pas besoin de changer."},
+        {"t": "Garder l'index pour les deux, et filtrer les tarifs sur leur date de validité", "ok": false, "why": "L'index ne contient que les tarifs de la nuit, donc celui du moment n'y est pas. Bon choix quand plusieurs versions valables sont indexées."},
+        {"t": "Mettre les procédures entières dans le prompt, et lire les tarifs avec un outil", "ok": false, "why": "8 000 pages sont trop longues pour chaque question, et l'index y répond déjà bien. Bon choix pour un corpus petit et stable."}
       ],
       "takeaway": "Une donnée qui change plus vite que l'index se lit à la source, avec un outil."
     },
@@ -177,14 +177,14 @@
       "takeaway": "Changer d'embedding, c'est changer d'index : second index complet, double écriture, bascule d'un coup."
     },
     {
-      "id": "rag-13", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Une école laisse Claude répondre sur le règlement des études. Chaque promotion garde le règlement de son année d'entrée. Trois versions presque identiques sont donc dans l'index, et la réponse cite souvent la mauvaise. Les étudiants posent leur question depuis leur compte, sans préciser leur promotion. Quelle correction choisir ?",
+      "id": "rag-13", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Une école ouvre un assistant sur son site public, sans connexion. Il répond sur le règlement des études. Chaque promotion garde le règlement de son année d'entrée, donc trois versions presque identiques sont dans l'index. L'assistant cite souvent la mauvaise, car rien dans la question ne dit de quelle promotion il s'agit. Quelle correction choisir ?",
       "options": [
-        {"t": "Retirer de l'index les deux règlements les plus anciens", "ok": false, "why": "Ils s'appliquent encore aux promotions en cours. Bon choix quand la nouvelle version remplace l'ancienne pour tout le monde."},
-        {"t": "Écrire l'année du règlement en tête de chaque passage", "ok": false, "why": "La question ne contient pas l'année, donc le classement ne changerait pas. Utile si l'étudiant la précisait."},
-        {"t": "Envoyer les trois règlements, et demander à Claude de choisir", "ok": false, "why": "Rien dans la question ni dans les trois textes ne dit à Claude lequel s'applique à cet étudiant."},
-        {"t": "Filtrer par code sur l'année d'entrée inscrite au compte", "ok": true, "why": "Le fait qui départage les versions est connu avant la recherche. Le code l'applique, sans rien laisser deviner."}
+        {"t": "Lire l'année d'entrée dans le compte, puis filtrer la recherche", "ok": false, "why": "Le site est public, et personne ne s'y connecte. Le meilleur choix quand l'étudiant pose sa question depuis son compte."},
+        {"t": "Garder dans l'index le règlement le plus récent, puis retirer les autres", "ok": false, "why": "Les autres s'appliquent encore aux promotions en cours. Bon choix quand la nouvelle version remplace l'ancienne pour tout le monde."},
+        {"t": "Écrire l'année en tête de chaque passage, puis refaire l'index", "ok": false, "why": "La question ne contient pas l'année, donc le classement ne changerait pas. Utile si l'étudiant la précisait."},
+        {"t": "Demander l'année d'entrée, puis filtrer la recherche", "ok": true, "why": "Le fait qui départage les versions n'est connu nulle part, donc il faut le demander. Le code filtre ensuite, sans rien laisser deviner."}
       ],
-      "takeaway": "Plusieurs versions valables : des métadonnées de validité et un filtre en code, jamais le score de similarité."
+      "takeaway": "Plusieurs versions valables : des métadonnées de validité et un filtre en code, jamais le score de similarité. Si le fait qui les départage manque, demande-le."
     }
   ]
 }

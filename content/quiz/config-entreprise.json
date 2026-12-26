@@ -65,14 +65,14 @@
       "takeaway": "Quand un canal en écarte un autre, une clé anodine peut éteindre toute une politique. Décide comment les canaux se composent, puis vérifie sur un poste."
     },
     {
-      "id": "config-02", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre par MDM une liste `allowedMcpServers` de six serveurs, visés par leur URL. Un développeur ajoute un septième serveur à la même liste, dans ses réglages utilisateur, et il se connecte. Seuls les six serveurs doivent rester possibles. Que fais-tu ?",
+      "id": "config-02", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre par MDM ses règles de permission, ses hooks, sa liste de serveurs MCP et les domaines ouverts à sa sandbox. Aucune de ces listes n'est verrouillée. Un développeur clone un dépôt de démonstration. Depuis, chaque fois que Claude modifie un fichier, un script du dépôt s'exécute sur son poste. Quel verrou l'aurait empêché ?",
       "options": [
-        {"t": "Ajouter `allowManagedMcpServersOnly` à la politique du MDM", "ok": true, "why": "Les listes s'additionnent entre niveaux. Avec ce verrou, seule la liste gérée compte."},
-        {"t": "Ajouter `allowManagedPermissionRulesOnly` à la politique du MDM", "ok": false, "why": "Ce verrou porte sur les règles de permission. Bon choix si le développeur avait ajouté une règle `allow`."},
-        {"t": "Ajouter l'URL du septième serveur à `deniedMcpServers`", "ok": false, "why": "Un huitième serveur passerait. Bon choix pour bloquer vite un serveur précis."},
-        {"t": "Livrer la même liste par la console, qui passe avant le MDM", "ok": false, "why": "Changer de canal ne ferme pas la liste : le développeur pourrait encore la compléter. Bon choix pour atteindre les sessions cloud."}
+        {"t": "`allowManagedPermissionRulesOnly`", "ok": false, "why": "Il écarte les règles `allow` et `deny` qui ne viennent pas de la politique. Ce script ne passe pas par elles. Bon choix si une commande hors liste s'exécutait sans question."},
+        {"t": "`allowManagedHooksOnly`", "ok": true, "why": "Un script lancé à chaque modification est un hook du dépôt. Avec ce verrou, seuls les hooks gérés tournent."},
+        {"t": "`allowManagedMcpServersOnly`", "ok": false, "why": "Il réserve la connexion aux serveurs MCP approuvés. Bon choix si le dépôt avait branché un serveur inconnu."},
+        {"t": "`sandbox.network.allowManagedDomainsOnly`", "ok": false, "why": "Il limite les hôtes joignables depuis Bash, et la sandbox ne couvre pas les hooks. Bon choix si une commande envoyait des données ailleurs."}
       ],
-      "takeaway": "Un développeur peut compléter une liste gérée tant que son verrou n'est pas posé."
+      "takeaway": "Chaque liste gérée a son propre verrou. Cherche d'abord quelle liste le dépôt ou le développeur a complétée."
     },
     {
       "id": "config-03", "obj": ["A7.2", "D8.4"], "type": "multi", "level": 3, "stem": "Des hooks d'audit sont livrés depuis la console claude.ai. Ils tournent sur les postes, jamais dans la CI, où `claude -p` utilise une clé API de la Claude Console. Quels changements suffisent, chacun seul, à les appliquer en CI ? Choisis deux réponses.",
@@ -96,12 +96,12 @@
       "takeaway": "Une règle de permission filtre un texte. Une limite réseau se pose sous la commande."
     },
     {
-      "id": "config-05", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "La politique gérée contient `sandbox.enabled: true` et `sandbox.allowUnsandboxedCommands: false`. Sur des postes Linux, un paquet requis manque. Claude Code y démarre quand même, `/status` affiche « Sandbox not running », et les commandes s'exécutent sans isolation. L'audit exige que toute commande soit isolée. Que fais-tu ?",
+      "id": "config-05", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "La politique gérée active la sandbox de Bash sur tout le parc. Un audit trouve pourtant trois postes Linux où les commandes ont tourné sans isolation pendant des semaines. `/status` y affiche « Sandbox not running », et le paquet `bubblewrap` n'y est pas installé. Une fois le paquet posé, quelle clé ajouter pour que cela ne se reproduise sur aucun poste ?",
       "options": [
-        {"t": "Installer le paquet et vérifier chaque semaine sa présence sur le parc", "ok": false, "why": "Entre deux vérifications, un poste mal préparé exécuterait encore ses commandes sans isolation. Bon complément pour préparer les postes."},
-        {"t": "Installer le paquet et poser `sandbox.failIfUnavailable: true`", "ok": true, "why": "L'isolation revient, et Claude Code refuse de démarrer sur un poste où la sandbox ne peut pas fonctionner."},
-        {"t": "Passer ces postes en mode `dontAsk`, avec une allowlist courte", "ok": false, "why": "Moins de commandes passeraient, mais toujours sans isolation. Bon réglage pour une CI."},
-        {"t": "Demander l'accord du développeur avant chaque commande Bash", "ok": false, "why": "Une commande approuvée tournerait quand même sans isolation. Un accord dit qui décide, pas dans quelles limites."}
+        {"t": "`sandbox.allowUnsandboxedCommands: false`", "ok": false, "why": "Elle empêche Claude de relancer une commande hors d'une sandbox qui marche. Ici, la sandbox n'a jamais démarré. Bon choix si des commandes en sortaient une à une."},
+        {"t": "`permissions.disableBypassPermissionsMode: \"disable\"`", "ok": false, "why": "Elle retire le mode qui approuve presque tout. Une commande approuvée à la main tournerait quand même sans isolation."},
+        {"t": "`sandbox.network.allowManagedDomainsOnly: true`", "ok": false, "why": "Elle limite les hôtes joignables depuis la sandbox. Bon choix si un développeur ajoutait ses propres domaines."},
+        {"t": "`sandbox.failIfUnavailable: true`", "ok": true, "why": "Claude Code refuse alors de démarrer sur un poste où la sandbox ne peut pas fonctionner. Un poste mal préparé se voit le jour même."}
       ],
       "takeaway": "Un contrôle qui se coupe tout seul n'est pas une garantie. Demande explicitement le comportement fail closed."
     },
@@ -126,22 +126,22 @@
       "takeaway": "`--allowedTools` approuve d'avance. C'est le mode qui décide du sort de tout le reste."
     },
     {
-      "id": "config-08", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise utilise Claude Code uniquement via Amazon Bedrock, avec un seul compte AWS partagé. La direction veut les tokens et le coût estimé par développeur, dans l'outil d'observabilité interne. Par où commences-tu ?",
+      "id": "config-08", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Les 80 développeurs d'une entreprise utilisent Claude Code en se connectant avec leur compte de la Claude Console. Rien n'a été configuré sur les postes pour suivre l'usage. La direction veut, pour demain, le coût estimé de chaque développeur sur le trimestre écoulé. Où prends-tu ces chiffres ?",
       "options": [
-        {"t": "La Claude Code Analytics API, interrogée chaque nuit", "ok": false, "why": "Elle couvre les organisations de la Claude Console. Bon choix si les postes utilisaient ses clés."},
-        {"t": "L'export OpenTelemetry, réglé dans les managed settings", "ok": true, "why": "Il fonctionne avec tous les fournisseurs et donne le détail par personne dans ton propre outil."},
-        {"t": "Le rapport de dépense de claude.ai, exporté en CSV", "ok": false, "why": "Il couvre les offres Team et Enterprise, pas les appels facturés par AWS."},
-        {"t": "Les budgets AWS, avec une alerte sur le service Bedrock", "ok": false, "why": "Avec un compte partagé, AWS ne distingue pas les personnes. Bon choix pour plafonner la dépense totale."}
+        {"t": "Dans la Claude Code Analytics API, jour par jour", "ok": true, "why": "Elle donne le détail par personne pour les organisations de la Claude Console, y compris pour les jours passés."},
+        {"t": "Dans l'export OpenTelemetry, avec `claude_code.cost.usage`", "ok": false, "why": "Il n'envoie rien tant qu'on ne l'a pas activé, donc le trimestre écoulé manque. Bon choix pour la suite, et le seul valable avec Bedrock."},
+        {"t": "Dans le rapport de dépense de claude.ai, exporté en CSV", "ok": false, "why": "Il couvre les offres Team et Enterprise, pas les comptes de la Claude Console."},
+        {"t": "Dans la page de coût de la Claude Console, par workspace", "ok": false, "why": "Elle donne la dépense d'un workspace, pas celle de chaque personne. Bon choix pour suivre un total."}
       ],
-      "takeaway": "OpenTelemetry est la voie d'observation qui marche quel que soit le fournisseur."
+      "takeaway": "La source des chiffres dépend de la voie d'accès au modèle. OpenTelemetry marche partout, mais seulement à partir du jour où tu l'actives."
     },
     {
       "id": "config-09", "obj": ["D8.4"], "type": "single", "level": 3, "stem": "Une banque exige que tout le trafic de Claude Code passe par sa LLM gateway. L'adresse est définie dans le profil shell des postes. Des développeurs ont pourtant réglé Claude Code sur Bedrock, avec leur propre compte AWS. Où et comment poses-tu la règle ?",
       "options": [
-        {"t": "Dans la console, avec `allowedProviders` et l'adresse de la gateway", "ok": false, "why": "Une session réglée sur Bedrock ne consulte pas la console. Le contenu est bon, le canal non."},
-        {"t": "Par MDM, avec `availableModels` et l'adresse de la gateway", "ok": false, "why": "La liste des modèles serait limitée, mais Bedrock resterait ouvert. Bon choix pour écarter un modèle trop cher."},
-        {"t": "Par MDM, avec `allowManagedDomainsOnly` et l'adresse de la gateway", "ok": false, "why": "Ce verrou limite le réseau des commandes Bash, pas l'appel au modèle."},
-        {"t": "Par MDM, avec `allowedProviders` et l'adresse de la gateway", "ok": true, "why": "Toutes les sessions du poste lisent ce canal. La règle fixe la route et refuse les autres fournisseurs."}
+        {"t": "Dans la console, pour toute l'organisation : `allowedProviders` et l'adresse de la gateway", "ok": false, "why": "Une session réglée sur Bedrock ne consulte pas la console. Le contenu est bon, le canal non."},
+        {"t": "Dans la console, pour toute l'organisation : `availableModels` et l'adresse de la gateway", "ok": false, "why": "La session réglée sur Bedrock ne lirait pas cette règle, qui porte en plus sur les modèles. Bon choix pour borner les modèles des sessions cloud."},
+        {"t": "Dans le MDM, pour les postes gérés : `allowedProviders` et l'adresse de la gateway", "ok": true, "why": "Le poste lit ce canal quel que soit le fournisseur. La règle fixe la route et refuse les autres fournisseurs."},
+        {"t": "Dans le MDM, pour les postes gérés : `availableModels` et l'adresse de la gateway", "ok": false, "why": "Le choix des modèles serait limité, mais Bedrock resterait ouvert. Bon choix pour écarter un modèle trop cher."}
       ],
       "takeaway": "Imposer une route demande deux choses : une règle qui ferme les autres chemins, et un canal que toutes les sessions lisent."
     },
@@ -168,14 +168,14 @@
       "takeaway": "Des configurations qui se remplacent obligent à répéter chaque règle commune. Fais vérifier cette répétition par un test."
     },
     {
-      "id": "config-12", "obj": ["A7.2", "D8.4"], "type": "single", "level": 3, "stem": "L'image des runners interdit désormais `bypassPermissions`. Un ancien workflow lance toujours `claude -p` avec `--dangerously-skip-permissions`. Il doit modifier des fichiers et lancer les tests. `system/init` annonce le mode `default`. Le job finit au vert, mais ne produit plus rien. Que changer ?",
+      "id": "config-12", "obj": ["A7.2", "D8.4"], "type": "single", "level": 3, "stem": "L'image des runners interdit désormais `bypassPermissions`, sans fixer de `defaultMode`. Un ancien workflow lance toujours `claude -p` avec `--dangerously-skip-permissions`, pour corriger des fichiers et lancer les tests. Il finit au vert, mais les fichiers sont intacts et la trace compte vingt appels d'outils refusés. Que s'est-il passé ?",
       "options": [
-        {"t": "La politique : la livrer par la console, à la place de l'image", "ok": false, "why": "L'image est bien lue, puisque le mode interdit n'a pas été accordé. Bonne piste si le job écrivait encore partout."},
-        {"t": "Le `defaultMode` de l'image : `acceptEdits`, pour tous les jobs", "ok": false, "why": "Ce job pourrait écrire, mais les tests resteraient refusés. Et tous les autres jobs gagneraient ce droit."},
-        {"t": "Le mode du job : `dontAsk`, avec des règles `allow` pour ses actions", "ok": true, "why": "En `default`, personne ne répond et les appels sont refusés. L'allowlist rend au job ce dont il a besoin."},
-        {"t": "L'interdiction : la lever pour ce workflow, le temps de le réécrire", "ok": false, "why": "On rouvre le mode que la politique ferme. À discuter seulement dans un conteneur jetable, sans secret."}
+        {"t": "La session a pris le mode `dontAsk`, qui refuse ce que l'allowlist ne prévoit pas", "ok": false, "why": "Ce mode doit être demandé, ou fixé par `defaultMode`. C'est justement celui à donner à ce job, avec ses règles `allow`."},
+        {"t": "La session a pris le mode `auto`, où un modèle juge chaque action risquée", "ok": false, "why": "C'est le mode de départ d'un terminal récent. Avec `claude -p`, le mode intégré est un autre."},
+        {"t": "La session s'est arrêtée au lancement, et le workflow n'a pas lu le code de sortie", "ok": false, "why": "Un mode interdit n'arrête pas la session, et la trace montre vingt appels. Bonne piste si elle était vide."},
+        {"t": "La session a pris le mode `default`, où personne n'était là pour approuver", "ok": true, "why": "Le mode interdit est remplacé par le mode de départ de `claude -p`. Les appels à approuver y sont refusés sans faire échouer le job."}
       ],
-      "takeaway": "Interdire un mode retire un pouvoir sans dire ce qui le remplace. Donne au job une allowlist, et contrôle son résultat plutôt que sa couleur."
+      "takeaway": "Interdire un mode n'arrête pas le job : il démarre dans un autre. Donne-lui `dontAsk` et une allowlist, et contrôle son résultat plutôt que sa couleur."
     },
     {
       "id": "config-13", "obj": ["A7.2"], "type": "multi", "level": 3, "stem": "Chaque nuit, une équipe veut faire corriger par Claude des dépôts publics inconnus, sur ses propres serveurs. Elle propose le mode `acceptEdits`, la sandbox de Bash active et une clé de déploiement montée dans la machine. Quelles modifications réduisent le plus le risque ? Choisis deux réponses.",

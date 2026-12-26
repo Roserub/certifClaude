@@ -76,10 +76,10 @@
     {
       "id": "juge-07", "obj": ["D5.2"], "type": "single", "level": 2, "stem": "Deux experts juridiques notent séparément 120 clauses, avec la consigne « la clause est-elle satisfaisante ? ». Leur kappa vaut 0,31. Chacun juge mauvaises près de la moitié des clauses, mais souvent pas les mêmes. Le juge LLM obtient 0,30 avec chacun d'eux. Que corriger en premier ?",
       "options": [
-        {"t": "Le lot, en y ajoutant plus de mauvaises clauses", "ok": false, "why": "Les deux classes sont déjà équilibrées. Bon choix pour un lot presque entièrement conforme."},
-        {"t": "Le juge, en prenant un modèle plus puissant", "ok": false, "why": "Il est déjà d'accord avec les experts autant qu'ils le sont entre eux. Bon choix si leur kappa valait 0,80."},
-        {"t": "La référence, en ne gardant que l'expert le plus expérimenté", "ok": false, "why": "Le désaccord serait caché, et le juge apprendrait les goûts d'une personne."},
-        {"t": "La rubric, en partant des clauses où les experts divergent", "ok": true, "why": "Le mot « satisfaisante » laisse trop de place à l'avis de chacun. Aucun juge ne se calibre sur un critère flou."}
+        {"t": "Le lot, à compléter avec des clauses que les experts jugent mauvaises", "ok": false, "why": "Chaque expert juge déjà mauvaises près de la moitié des clauses. Bon choix pour un lot presque entièrement conforme."},
+        {"t": "Le juge, à régler sur les clauses où il contredit les experts", "ok": false, "why": "Il est déjà d'accord avec chaque expert autant qu'ils le sont entre eux. Bon choix si leur kappa valait 0,80."},
+        {"t": "La référence, à fixer par un troisième expert sur les clauses disputées", "ok": false, "why": "Il trancherait selon son propre avis, avec la même consigne floue. Bon choix quand la consigne est claire et les désaccords rares."},
+        {"t": "La consigne, à réécrire à partir des clauses où les experts divergent", "ok": true, "why": "Le mot « satisfaisante » laisse trop de place à l'avis de chacun. Aucun juge ne se calibre sur un critère flou."}
       ],
       "takeaway": "Si les humains ne sont pas d'accord entre eux, c'est la rubric qu'il faut corriger."
     },

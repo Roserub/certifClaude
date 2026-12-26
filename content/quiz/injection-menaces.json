@@ -87,24 +87,24 @@
       "takeaway": "Données dans `tool_result`, consignes dans `user` ou `system`."
     },
     {
-      "id": "injection-08", "obj": ["D7.2"], "type": "single", "level": 3, "stem": "Un service reçoit 5 000 avis clients par jour, parfois hostiles. Un premier agent les lit, sans aucun outil, et transmet un résumé de 200 mots. Un second agent crée les tickets internes à partir de ce résumé. Lors d'un test, une consigne cachée dans un avis atteint le second agent. Quelle correction choisir ?",
+      "id": "injection-08", "obj": ["D7.2"], "type": "single", "level": 3, "stem": "Un agent lit les récits de sinistre des clients et fixe un remboursement, qu'un second agent paie. Il y en a une quinzaine par semaine, jusqu'à 5 000 €. L'équipe a essayé un formulaire à choix fermés : un sinistre sur trois n'y entrait pas. Lors d'un test, une consigne cachée dans un récit a doublé le montant payé. Quelle correction choisir ?",
       "options": [
-        {"t": "Placer le résumé dans un `tool_result`, marqué comme non fiable", "ok": false, "why": "Le marquage réduit la probabilité, mais la consigne arrive encore jusqu'à l'agent qui agit. À garder en complément."},
-        {"t": "Faire relire le résumé par un troisième agent, lui aussi sans outil", "ok": false, "why": "Ce relecteur lit la même consigne et rend encore du texte libre. Elle peut traverser les trois agents."},
-        {"t": "Transmettre une catégorie et un numéro de commande, validés en code", "ok": true, "why": "Une valeur prise dans une liste fermée ne peut pas porter de consigne. Le texte hostile s'arrête à la validation."},
-        {"t": "Faire approuver chaque ticket par une personne avant sa création", "ok": false, "why": "5 000 approbations par jour finiraient en clics. Bon contrôle pour quelques actions irréversibles."}
+        {"t": "Livrer le récit dans un `tool_result`, encodé en JSON, avec son origine", "ok": false, "why": "Le marquage rend l'attaque moins probable, mais une consigne suivie coûterait encore 5 000 €. À garder en complément."},
+        {"t": "Transmettre au second agent une catégorie et un numéro de contrat, validés en code", "ok": false, "why": "C'est la meilleure coupe quand quelques champs fermés suffisent. Ici, l'équipe l'a essayée, et un sinistre sur trois n'y entrait pas."},
+        {"t": "Faire approuver chaque paiement par une personne, qui a le récit sous les yeux", "ok": true, "why": "Quinze paiements par semaine se lisent vraiment, et le contrôle tient même si Claude est trompé. La personne voit un montant qui ne correspond pas au récit."},
+        {"t": "Passer chaque récit dans un classifieur d'injection avant la première lecture", "ok": false, "why": "Il laisse passer une partie des attaques, et un paiement ne se rattrape pas. Il aide à repérer les tentatives sur un gros volume."}
       ],
-      "takeaway": "Séparer lecture et action ne protège que si l'information échangée est typée et étroite."
+      "takeaway": "Des champs typés coupent le chemin quand ils suffisent à la tâche. Sinon, place le contrôle sur l'action : une personne si elle est rare et irréversible."
     },
     {
-      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Une entreprise suit le NIST AI RMF pour son agent. Elle a décrit les usages et les menaces, chiffré la réussite des attaques, classé les correctifs et rédigé la fiche du risque qui reste. Depuis deux mois, cette fiche circule entre la sécurité, le produit et le juridique, et chacun répond que la signature revient à un autre. Quelle fonction du cadre faut-il compléter ?",
+      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Une entreprise suit le NIST AI RMF pour son agent de support. Un responsable nommé accepte les risques et peut arrêter le service. Les attaques sont chiffrées chaque mois, les correctifs classés et suivis. Un audit découvre que les RH s'en servent depuis six mois pour trier des candidatures, ce que la politique d'usage permet. Aucun scénario d'attaque et aucune mesure ne concerne les candidats. Quelle fonction du cadre faut-il reprendre en premier ?",
       "options": [
-        {"t": "Map, qui décrit le contexte, les usages et les personnes touchées", "ok": false, "why": "Les usages et les menaces sont décrits. Map manquerait si un usage réel n'apparaissait nulle part."},
-        {"t": "Govern, qui fixe les responsables, les seuils et le droit d'arrêt", "ok": true, "why": "Trois équipes se renvoient la signature : personne n'a reçu l'autorité d'accepter le risque ou d'arrêter l'agent. C'est l'objet de Govern, qui alimente les trois autres."},
-        {"t": "Measure, qui chiffre les attaques réussies et les faux positifs", "ok": false, "why": "La réussite des attaques est chiffrée. Measure manquerait si personne ne savait à quel point l'agent résiste."},
-        {"t": "Manage, qui classe les correctifs et suit le risque résiduel", "ok": false, "why": "Les correctifs sont classés, et la fiche du risque existe. Elle attend une décision que personne n'a le pouvoir de prendre."}
+        {"t": "Map, qui décrit le contexte, les usages et les personnes touchées", "ok": true, "why": "Un usage réel et des personnes touchées n'apparaissent nulle part. Tant qu'ils ne sont pas décrits, rien ne peut être mesuré ni corrigé pour eux."},
+        {"t": "Govern, qui fixe les responsables, les seuils et le droit d'arrêt", "ok": false, "why": "Le responsable est nommé, il peut arrêter le service, et la politique couvre cet usage. Govern manquerait si personne ne pouvait signer le risque."},
+        {"t": "Measure, qui chiffre les attaques réussies et les faux positifs", "ok": false, "why": "Les mesures manquent pour les candidats, mais il faut d'abord décrire ce qui les menace. Measure viendra juste après."},
+        {"t": "Manage, qui classe les correctifs et suit le risque résiduel", "ok": false, "why": "Les correctifs connus sont classés et suivis. Manage manquerait si des résultats de test restaient sans suite."}
       ],
-      "takeaway": "Qui décide et avec quel seuil : c'est Govern."
+      "takeaway": "Un usage que personne n'a décrit n'est ni mesuré ni corrigé : c'est Map. Qui décide et avec quel seuil : c'est Govern."
     },
     {
       "id": "injection-10", "obj": ["A5.2", "D7.2"], "type": "multi", "level": 3, "stem": "Un agent lit des données privées et des pages web, et il exécute du code dans une sandbox. Pour fermer la sortie, l'équipe retire l'outil d'e-mail. L'interface affiche les réponses en texte brut. Un filtre contrôle les appels HTTP de la sandbox. Par où un tiers peut-il encore recevoir des données ? Choisis deux réponses.",

@@ -117,30 +117,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La conformité d'une banque exige que deux clients de même situation reçoivent la même décision d'éligibilité, même si leurs courriers sont rédigés autrement. Aujourd'hui, Claude lit le dossier et rend la décision. Deux passages sur le même dossier s'accordent dans 97 % des cas. Que proposes-tu ?",
+      "stem": "Un assureur reçoit les mêmes quarante questions sur ses garanties, formulées de mille façons. Son service juridique relit chaque texte publié. Il exige que deux clients qui demandent la même chose lisent les mêmes mots. Aujourd'hui, Claude rédige chaque réponse à partir du contrat. Que proposes-tu ?",
       "options": [
         {
-          "t": "Claude extrait les faits du dossier, et un moteur de règles rend la décision",
+          "t": "Claude extrait les faits du message, et un moteur de règles rend la décision",
+          "ok": false,
+          "why": "La décision serait identique, pas le texte lu par le client. Ce montage convient quand un même dossier doit recevoir le même verdict."
+        },
+        {
+          "t": "Claude reconnaît la question, et le code envoie une réponse relue d'avance",
           "ok": true,
-          "why": "À faits égaux, la décision est identique par construction. Il reste à mesurer la qualité de l'extraction, champ par champ."
+          "why": "Le texte est stocké et resservi au mot près, sans nouvelle rédaction. Il reste à mesurer si Claude reconnaît la bonne question."
         },
         {
-          "t": "Claude rend la décision trois fois, et la réponse majoritaire est retenue",
+          "t": "Claude remplit un schéma strict, dont le code vérifie chaque champ",
           "ok": false,
-          "why": "L'accord monte au-dessus de 97 % sans atteindre l'égalité exigée. Ce vote convient quand un taux suffit."
+          "why": "Le schéma garantit la même forme, pas les mêmes phrases. Il convient quand un programme doit lire la réponse."
         },
         {
-          "t": "Claude rend la décision dans un schéma strict, avec une liste de valeurs fermée",
+          "t": "Claude répond librement, et un taux d'accord est mesuré chaque mois",
           "ok": false,
-          "why": "Le schéma garantit la même forme, pas le même choix. Il convient quand un programme doit lire la réponse."
-        },
-        {
-          "t": "Claude rend la décision une fois, et elle est resservie pour le même dossier",
-          "ok": false,
-          "why": "Deux clients de même situation ont deux dossiers différents, donc deux décisions calculées. Ce stockage garantit un texte identique pour une question répétée."
+          "why": "Un taux d'accord porte sur le sens, et laisse varier les mots. Il convient quand une réponse équivalente suffit."
         }
       ],
-      "takeaway": "Une décision qui doit être identique se calcule dans du code. Le modèle prépare les faits."
+      "takeaway": "« Toujours pareil » peut viser la forme, la décision, le sens ou les mots. Chaque réponse mène à une architecture différente."
     },
     {
       "id": "sla-04",
@@ -287,30 +287,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client exige « une réponse en moins de 2 secondes ». Les réponses s'affichent d'un bloc au bout de 7 secondes, dont 0,9 avant le premier token. En discovery, il précise que ses utilisateurs lisent volontiers une réponse longue, mais quittent la page quand rien ne bouge. Que proposes-tu ?",
+      "stem": "Un client exige « une réponse en moins de 2 secondes ». La réponse complète met 7 secondes, dont 0,9 avant le premier token. En discovery, tu apprends qu'une caisse automatique lit cette réponse : une décision, puis une justification de 300 mots que personne n'ouvre. L'acheteur attend devant la caisse. Que proposes-tu ?",
       "options": [
         {
-          "t": "Un modèle plus rapide, et une clause sur la réponse complète en 2 secondes",
-          "ok": false,
-          "why": "Il faudrait diviser le temps par plus de trois, pour un besoin que le client n'a pas. Cette voie convient quand un programme attend la réponse entière."
-        },
-        {
           "t": "Le streaming, et une clause sur le premier token en 2 secondes au 95e centile",
-          "ok": true,
-          "why": "Les utilisateurs veulent voir que la réponse arrive. Le premier token sort déjà en 0,9 seconde, donc la clause a de la marge."
+          "ok": false,
+          "why": "La caisse a besoin du résultat complet, donc un début rapide ne lui sert à rien. Cette voie convient quand une personne lit la réponse."
         },
         {
           "t": "Un traitement asynchrone, et une clause sur l'envoi d'une notification",
           "ok": false,
-          "why": "Les utilisateurs restent sur la page pour lire. La notification convient à un travail de plusieurs minutes."
+          "why": "L'acheteur est bloqué devant la caisse et ne peut rien faire d'autre. La notification convient à un travail de plusieurs minutes."
         },
         {
           "t": "Le prompt caching, et une clause sur le premier token en une demi-seconde",
           "ok": false,
-          "why": "Le premier token est déjà rapide. Tant que la réponse s'affiche d'un bloc, l'utilisateur ne verrait aucune différence."
+          "why": "Le premier token est déjà rapide, et la génération garderait ses 6 secondes. Cette voie convient quand la lecture d'un long prompt domine."
+        },
+        {
+          "t": "Une sortie plus courte, et une clause sur la réponse complète au 95e centile",
+          "ok": true,
+          "why": "La justification occupe presque toute la génération et ne sert à personne. Sans elle, la réponse entière peut tenir en 2 secondes."
         }
       ],
-      "takeaway": "Demande quel délai compte pour l'utilisateur : premier token ou réponse complète. La clause suit."
+      "takeaway": "Demande qui attend, et quoi : premier token pour un lecteur, réponse complète pour un programme. La clause suit."
     },
     {
       "id": "sla-09",

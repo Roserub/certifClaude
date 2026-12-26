@@ -129,30 +129,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Chaque nuit, un job lance `claude -p` pour corriger les fautes de la documentation. Il lit le dépôt, modifie des fichiers de `docs/` et lance un linter. Une modification ailleurs doit être refusée, et personne n'est là pour répondre. Le runner garde un token de déploiement. Quel réglage convient ?",
+      "stem": "Chaque nuit, un job lance `claude -p` pour essayer des montées de version sur une copie du dépôt. Claude télécharge et lance des scripts d'installation, et change de méthode selon les erreurs. Personne n'est là pour répondre. Tout se passe dans un conteneur sans secret, détruit au matin, dont le réseau ne mène qu'à l'API Claude et aux registres de paquets. Quel réglage convient ?",
       "options": [
         {
-          "t": "`acceptEdits`, avec le linter dans la liste `allow`",
+          "t": "`dontAsk`, avec les commandes d'installation dans la liste `allow`",
           "ok": false,
-          "why": "Ce mode accepte les modifications dans tout le dossier, pas seulement dans `docs/`. Il conviendrait si le job pouvait écrire partout et si quelqu'un relisait le diff."
+          "why": "Claude change de méthode selon les erreurs, donc la liste serait toujours incomplète, et chaque commande imprévue serait refusée. C'est le bon mode quand les actions sont connues d'avance."
         },
         {
-          "t": "`auto`, avec une règle `deny` sur le déploiement",
+          "t": "`acceptEdits`, avec les commandes d'installation dans la liste `allow`",
           "ok": false,
-          "why": "Le classifieur juge chaque action sans rien garantir sur `docs/`. Il convient quand les actions sont impossibles à lister d'avance."
+          "why": "Toute commande hors liste demanderait un accord que personne ne peut donner. Ce mode convient quand tu relis le diff après coup."
         },
         {
-          "t": "`dontAsk`, avec `Edit(./docs/**)` et le linter dans la liste `allow`",
+          "t": "`auto`, avec une règle `deny` sur les commandes de publication",
+          "ok": false,
+          "why": "Le classifieur bloque un script téléchargé puis lancé, ce que fait ce job. Après plusieurs blocages, il rend la main à une personne absente. Il convient hors d'un conteneur jetable."
+        },
+        {
+          "t": "`bypassPermissions`, avec une règle `deny` sur les commandes de publication",
           "ok": true,
-          "why": "Les actions utiles sont connues, donc on les liste. Les lectures passent d'elles-mêmes, et tout le reste est refusé sans attendre de réponse."
-        },
-        {
-          "t": "`bypassPermissions`, avec une règle `deny` sur le déploiement",
-          "ok": false,
-          "why": "Tout ce que la règle oublie passerait, avec un token de déploiement à portée. Ce mode suppose un conteneur jetable et sans secret."
+          "why": "Les actions ne se listent pas d'avance, et le conteneur est jetable, sans secret, au réseau filtré : c'est le cas prévu pour ce mode. La règle `deny` tient encore."
         }
       ],
-      "takeaway": "Personne pour répondre et actions connues d'avance : `dontAsk` et une liste `allow` courte."
+      "takeaway": "Personne pour répondre : `dontAsk` si les actions sont connues d'avance. Sinon, `bypassPermissions` dans un conteneur jetable et sans secret, `auto` partout ailleurs."
     },
     {
       "id": "ccb-04",
@@ -235,30 +235,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Le `.claude/settings.json` du dépôt fixe `model` sur Sonnet, `defaultMode` sur `bypassPermissions` et `deny: [\"Bash(git push *)\"]`. Ton `settings.local.json` fixe `model` sur Opus et `allow: [\"Bash(git push *)\"]`. Aucun autre fichier n'existe. Tu lances `claude` sans option, dans sa version de fin 2026. Que constates-tu ?",
+      "stem": "Le `.claude/settings.json` du dépôt fixe `model` sur Sonnet, `defaultMode` sur `plan` et `allow: [\"Bash(git push *)\"]`. Ton `settings.local.json` fixe `model` sur Opus et `defaultMode` sur `acceptEdits`. Ton `~/.claude/settings.json` contient `deny: [\"Bash(git push *)\"]`. Tu as approuvé le dossier, et tu lances `claude` sans option. Que constates-tu ?",
       "options": [
         {
-          "t": "Opus, en mode `bypassPermissions`, avec `git push` bloqué",
+          "t": "Sonnet, en mode `plan`, avec `git push` bloqué",
           "ok": false,
-          "why": "Le modèle et le `deny` sont justes. Mais `bypassPermissions` est ignoré dans les settings d'un dépôt depuis la version 2.1.257 : il faudrait le demander au lancement ou dans tes settings utilisateur."
+          "why": "Seul le `deny` est bien lu. Le fichier local passe avant celui du projet pour `model` et pour `defaultMode`, qui sont des valeurs simples."
         },
         {
-          "t": "Opus, en mode `default`, avec `git push` bloqué",
+          "t": "Opus, en mode `plan`, avec `git push` autorisé",
+          "ok": false,
+          "why": "Le modèle est juste. Mais `defaultMode` suit la même règle que `model`, et l'`allow` du projet ne lève pas ton `deny`."
+        },
+        {
+          "t": "Opus, en mode `acceptEdits`, avec `git push` bloqué",
           "ok": true,
-          "why": "Pour une valeur simple, le fichier local l'emporte sur le projet. Le mode venu du dépôt est ignoré, donc la session démarre en `default`. Un `deny` ne s'annule depuis aucun niveau."
+          "why": "Pour une valeur simple, le fichier local l'emporte sur le projet. Les listes de permissions s'additionnent, et un `deny` gagne, même posé au niveau le plus faible."
         },
         {
-          "t": "Sonnet, en mode `bypassPermissions`, avec `git push` bloqué",
+          "t": "Sonnet, en mode `acceptEdits`, avec `git push` autorisé",
           "ok": false,
-          "why": "Seul le `deny` est bien lu. Le fichier local passe avant celui du projet pour `model`, et ce mode est ignoré dans les settings d'un dépôt."
-        },
-        {
-          "t": "Opus, en mode `default`, avec `git push` autorisé",
-          "ok": false,
-          "why": "Le modèle et le mode sont justes. Mais les listes de permissions s'additionnent, donc ton `allow` ne lève pas le `deny` du projet."
+          "why": "Le mode est juste. Mais `model` vient aussi du fichier local, et un `deny` ne s'annule depuis aucun niveau."
         }
       ],
-      "takeaway": "Une valeur simple se remplace, une liste s'additionne, et un dépôt n'impose pas `bypassPermissions`."
+      "takeaway": "Une valeur simple se remplace, une liste s'additionne, et un `deny` gagne d'où qu'il vienne."
     },
     {
       "id": "ccb-07",
@@ -437,30 +437,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu travailles en `acceptEdits` et tu veux continuer à modifier le code. Tu délègues la relecture à un sous-agent, dont la définition contient une `description`, `permissionMode: plan` et le prompt « Relis sans rien modifier ». Il corrige pourtant deux fichiers avec `Edit`. Quel changement l'en empêche ?",
+      "stem": "Tu travailles en `acceptEdits`. Un sous-agent écrit des tests dans `tests/` avec `Edit`. Sa définition contient `permissionMode: default` et le prompt « Ne touche pas à `migrations/` ». Il y corrige pourtant deux fichiers avec `Edit`. Ces migrations sont déjà passées en production, et plus personne dans l'équipe ne doit les modifier. Quel changement l'en empêche ?",
       "options": [
         {
-          "t": "Remplacer `permissionMode: plan` par `permissionMode: dontAsk`",
+          "t": "Déclarer `tools: Read, Grep, Glob` dans sa définition",
+          "ok": false,
+          "why": "Il ne pourrait plus écrire les tests non plus. C'est le bon réglage pour un relecteur, qui n'a rien à modifier."
+        },
+        {
+          "t": "Passer `permissionMode` à `dontAsk` dans sa définition",
           "ok": false,
           "why": "Sous un parent en `acceptEdits`, le mode du parent s'applique, quel que soit celui du sous-agent. Ce champ compte surtout sous un parent en `default`."
         },
         {
-          "t": "Ajouter une règle `deny` sur `Edit` dans les settings du projet",
-          "ok": false,
-          "why": "Elle arrêterait le sous-agent, mais aussi tes propres modifications. Elle convient quand personne ne doit rien changer dans la session."
-        },
-        {
-          "t": "Préciser dans sa `description` qu'il relit sans modifier",
-          "ok": false,
-          "why": "La `description` dit à Claude quand lui confier une tâche. On la corrige quand il est appelé au mauvais moment."
-        },
-        {
-          "t": "Déclarer `tools: Read, Grep, Glob` dans sa définition",
+          "t": "Ajouter `deny: [\"Edit(./migrations/**)\"]` aux settings du projet",
           "ok": true,
-          "why": "Sans ce champ, il hérite de tes outils, `Edit` compris. Avec cette liste, l'outil n'existe plus pour lui, et toi tu le gardes."
+          "why": "Les règles `deny` s'appliquent aussi aux sous-agents, dans tous les modes. Celle-ci te bloque également, ce que l'équipe demande."
+        },
+        {
+          "t": "Ajouter `allow: [\"Edit(./tests/**)\"]` aux settings du projet",
+          "ok": false,
+          "why": "Une règle `allow` approuve d'avance, elle n'interdit rien ailleurs. Elle sert de liste fermée quand la session est en `dontAsk`."
         }
       ],
-      "takeaway": "Un sous-agent se restreint par ses `tools`. Son mode et son prompt ne suffisent pas."
+      "takeaway": "Une règle `deny` vaut aussi pour les sous-agents. Pour leur retirer un outil entier, limite leurs `tools`. Leur mode et leur prompt ne suffisent pas."
     },
     {
       "id": "ccb-13",

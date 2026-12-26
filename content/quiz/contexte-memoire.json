@@ -264,30 +264,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant partagé par 60 entreprises utilise la memory tool. Le handler remplace `/memories` par `/data/memoires/<client>`, puis ouvre le chemin demandé par Claude. Pendant un test, un document piégé fait demander `/memories/../client-42/notes.md`, et les notes d'un autre client reviennent. Que corriger dans le handler ?",
+      "stem": "Un assistant partagé par 60 entreprises utilise la memory tool. Le handler lit l'identité du client dans la session, et remplace `/memories` par `/data/memoires/<client>`. Il résout ensuite le chemin, et refuse tout ce qui sort de `/data/memoires`. Pendant un test, un document piégé fait demander `/memories/../client-42/notes.md`, et les notes d'un autre client reviennent. Que corriger dans le handler ?",
       "options": [
         {
-          "t": "Chiffrer les fichiers au repos avec une clé du KMS de l'entreprise",
+          "t": "Prendre l'identité du client dans la session, et non dans les arguments de Claude",
           "ok": false,
-          "why": "Le handler déchiffrerait aussi les notes de l'autre client. Bon choix contre le vol d'un disque."
+          "why": "Il le fait déjà, et le chemin sort quand même du bon dossier. Bonne correction si Claude choisissait lui-même le client."
         },
         {
-          "t": "Refuser l'écriture d'une note qui contient des instructions",
-          "ok": false,
-          "why": "Ici, c'est une lecture qui fuit. Bon choix contre une injection qui revient à chaque session."
-        },
-        {
-          "t": "Résoudre le chemin et refuser tout ce qui sort du dossier du client",
+          "t": "Vérifier que le chemin obtenu reste dans le dossier du client de la session",
           "ok": true,
-          "why": "Le `..` a fait quitter le dossier. Claude propose un chemin, et ton code décide où il mène, à partir de l'identité authentifiée."
+          "why": "Le contrôle actuel s'arrête à la racine commune, et le dossier du client 42 est dessous. La limite est le dossier du client, pas celui de tous."
         },
         {
-          "t": "Limiter la taille et la durée de vie des fichiers de chaque client",
+          "t": "Résoudre le chemin avant de le contrôler, pour faire disparaître les `..`",
           "ok": false,
-          "why": "Les notes récentes de l'autre client resteraient lisibles. Bon choix contre une mémoire qui grossit sans fin."
+          "why": "C'est déjà l'ordre suivi. Bonne correction si le contrôle portait sur le texte demandé, où le `..` passe inaperçu."
+        },
+        {
+          "t": "Refuser les demandes d'accès qui ne commencent pas par `/memories/`",
+          "ok": false,
+          "why": "Celle du test commence bien ainsi. Ce contrôle arrête un chemin absolu comme `/etc/passwd`, pas un `..`."
         }
       ],
-      "takeaway": "La memory tool s'exécute chez toi : l'isolation se fait dans le handler, à partir de l'identité."
+      "takeaway": "La memory tool s'exécute chez toi. Un chemin résolu se compare au dossier du client authentifié, jamais à la racine commune."
     },
     {
       "id": "contexte-08",
@@ -329,30 +329,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Pour réduire la facture, une équipe active le context editing sur un agent. Ses sessions font 12 tours, avec un déclenchement réglé à 10 000 tokens et sans `clear_at_least`. Le coût par tâche augmente de 40 %. Le nombre d'appels d'outils et les tokens de sortie n'ont pas changé. Quelle est la cause ?",
+      "stem": "Une équipe active le context editing sur un agent qui croise dix contrats. Un seul effacement a lieu par session, et la réécriture de cache qui le suit pèse 3 % du coût. Pourtant, le coût par tâche augmente de 40 %. Les traces montrent 36 appels d'outils par tâche au lieu de 22, et des réponses aussi longues qu'avant. Quelle est la cause principale ?",
       "options": [
         {
-          "t": "Chaque effacement fait écrire un résumé, facturé comme une génération",
+          "t": "L'effacement oblige à réécrire le cache à partir du point modifié",
           "ok": false,
-          "why": "C'est la compaction qui écrit un résumé. Le context editing efface par règle, sans appel au modèle."
+          "why": "C'est vrai, mais cela ne pèse que 3 %. Ce serait la cause avec un seuil bas et un effacement presque à chaque tour."
         },
         {
-          "t": "Chaque effacement pousse l'agent à refaire l'appel dont il a perdu le résultat",
+          "t": "L'effacement fait écrire un résumé, facturé comme une génération",
           "ok": false,
-          "why": "Le nombre d'appels d'outils n'a pas bougé. À chercher si les mêmes recherches revenaient dans les traces."
+          "why": "C'est la compaction qui écrit un résumé. Le context editing efface selon une règle, sans appel au modèle."
         },
         {
-          "t": "Chaque effacement oblige à réécrire le cache à partir du point modifié",
+          "t": "L'effacement a retiré des résultats dont l'agent se sert encore",
           "ok": true,
-          "why": "Des lectures très peu chères deviennent des écritures, presque à chaque tour. Un seuil haut et un gros `clear_at_least` espacent ces réécritures."
+          "why": "L'agent refait les lectures perdues : c'est ce que montrent les 14 appels de plus. Protège les contrats avec `exclude_tools`."
         },
         {
-          "t": "Chaque effacement retire du thinking, que Claude doit alors produire à nouveau",
+          "t": "L'effacement a retiré du thinking, que Claude produit une seconde fois",
           "ok": false,
-          "why": "Les tokens de sortie n'ont pas bougé, et le thinking se paie en sortie. À chercher si la sortie avait grimpé."
+          "why": "Le thinking se paie en sortie, et les réponses n'ont pas grossi. À chercher si la sortie avait grimpé."
         }
       ],
-      "takeaway": "Le context editing fait de la place. Efface rarement et par gros lots, sinon le cache paie la note."
+      "takeaway": "Avant d'effacer, protège ce qui servira encore. Un résultat perdu trop tôt se paie une deuxième fois."
     },
     {
       "id": "contexte-10",
@@ -393,30 +393,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`, sur Claude Opus 5.6. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, la lecture tient à `medium`, le verdict non. L'historique est presque entièrement lu depuis le cache, et doit le rester pour tenir le budget. Que changer ?",
+      "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`, sur Claude Opus 5.6. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, 94 % des verdicts sont justes avec toute la session à `xhigh`, 93 % à `medium`, et 81 % si la lecture descend à `low`. L'historique doit rester lu depuis le cache. Que changer ?",
       "options": [
+        {
+          "t": "Lire à `low`, puis fixer `xhigh` au verdict avec l'effort par message",
+          "ok": false,
+          "why": "Le cache tiendrait, mais 13 points de verdicts justes sont perdus. Bon choix si l'eval supportait une lecture à `low`."
+        },
         {
           "t": "Lire à `medium`, puis passer le paramètre `effort` de la requête à `xhigh`",
           "ok": false,
-          "why": "Changer l'effort au niveau de la requête invalide le cache des messages, et tout l'historique est réécrit au prix fort. Bon choix avec un modèle sans effort par message."
+          "why": "Changer l'effort de la requête invalide le cache des messages, pour un point qui peut venir du hasard. Bon choix en début de session."
         },
         {
-          "t": "Garder `xhigh`, et relever le seuil de compaction jusqu'au verdict",
+          "t": "Garder `xhigh` partout, et relever le seuil de compaction jusqu'au verdict",
           "ok": false,
-          "why": "La fenêtre se remplirait encore plus de thinking inutile. Bon choix si la lecture avait besoin de `xhigh`."
+          "why": "La fenêtre se remplirait encore plus de thinking inutile. Bon choix si la qualité chutait à `medium`."
         },
         {
-          "t": "Lire à `medium`, puis fixer `xhigh` au verdict avec l'effort par message",
+          "t": "Passer toute la session à `medium`, et garder la compaction telle quelle",
           "ok": true,
-          "why": "Le thinking disparaît là où il ne sert pas. L'effort par message, qu'Opus 5.6 accepte, ne modifie pas le préfixe, donc le cache reste valable."
-        },
-        {
-          "t": "Passer toute la session à `medium`, et exclure les lectures de l'effacement",
-          "ok": false,
-          "why": "L'eval montre que le verdict se dégrade à `medium`. Bon choix si la qualité tenait aussi sur le dernier tour."
+          "why": "La qualité tient, le thinking remplit moins vite la fenêtre, et l'effort ne change pas en route, donc le cache reste valable."
         }
       ],
-      "takeaway": "L'effort décide aussi de la vitesse à laquelle la fenêtre se remplit. Dose-le selon la difficulté du tour."
+      "takeaway": "L'effort décide aussi de la vitesse à laquelle la fenêtre se remplit. Mesure le niveau le plus bas qui tient la qualité."
     },
     {
       "id": "contexte-12",

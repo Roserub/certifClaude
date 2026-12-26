@@ -59,10 +59,10 @@
     {
       "id": "caching-02", "obj": ["A4.6", "D6.2"], "type": "single", "level": 2, "stem": "Après un déploiement, le coût d'entrée d'un chatbot est multiplié par sept, et l'attente du premier token triple. Le trafic, le modèle, la taille totale des prompts et la longueur des réponses n'ont pas changé. Quelle mesure regarder en premier ?",
       "options": [
-        {"t": "Le nombre de requêtes relancées après une erreur 429 ou 529", "ok": false, "why": "Des relances allongent l'attente, mais une requête refusée n'est pas facturée. Bonne mesure si le délai montait sans le coût."},
-        {"t": "Le nombre de passages que la recherche ajoute à chaque prompt", "ok": false, "why": "La taille des prompts n'a pas changé. Bonne mesure si le contexte avait grossi."},
-        {"t": "Le niveau d'effort et les tokens de réflexion de chaque réponse", "ok": false, "why": "Ils jouent sur la sortie, qui est stable. Bonne mesure si la réponse complète mettait plus de temps à se terminer."},
-        {"t": "Les tokens lus et écrits en cache, avant et après le déploiement", "ok": true, "why": "À taille égale, seul le prix de lecture du prompt a pu changer. Des lectures tombées à zéro confirment une régression de cache."}
+        {"t": "Le nombre de requêtes relancées après une erreur 429", "ok": false, "why": "Des relances allongent l'attente, mais une requête refusée n'est pas facturée. Bonne mesure si le délai montait sans le coût."},
+        {"t": "Le nombre de passages que la recherche ajoute au prompt", "ok": false, "why": "La taille des prompts n'a pas changé. Bonne mesure si le contexte avait grossi."},
+        {"t": "Le nombre de tokens de réflexion dans chaque réponse", "ok": false, "why": "Ils jouent sur la sortie, qui est stable. Bonne mesure si la réponse complète mettait plus de temps à se terminer."},
+        {"t": "Le nombre de tokens d'entrée lus depuis le cache", "ok": true, "why": "À taille égale, seul le prix de lecture du prompt a pu changer. Des lectures tombées à zéro confirment une régression de cache."}
       ],
       "takeaway": "Coût d'entrée et premier token qui montent ensemble, sortie stable : regarde le cache en premier."
     },

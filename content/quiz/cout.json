@@ -85,30 +85,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent lit 91 % de son entrée depuis le cache. La sortie fait 70 % de la dépense, dont les trois quarts en thinking. Ses réponses finales tiennent en dix lignes. Une eval solide existe. Quel levier essayer en premier ?",
+      "stem": "Un agent lit 91 % de son entrée depuis le cache. La sortie fait 70 % de la dépense, dont un quart en thinking. Chaque réponse reprend le dossier sur trois pages, puis conclut en dix lignes. Une eval solide existe. Quel levier essayer en premier ?",
       "options": [
         {
-          "t": "Demander des réponses plus courtes, et vérifier la qualité sur l'eval",
+          "t": "Imposer une réponse plus courte, et vérifier la qualité sur l'eval",
+          "ok": true,
+          "why": "Le texte visible fait la moitié de la dépense, et trois pages répètent un dossier déjà connu. Retirer ces tokens passe avant tout compromis."
+        },
+        {
+          "t": "Baisser l'effort d'un cran, et vérifier la qualité sur l'eval",
           "ok": false,
-          "why": "Le texte visible n'est qu'un quart de la sortie, et il est déjà bref. Bon choix si les réponses faisaient quatre pages."
+          "why": "Le thinking pèse moins d'un cinquième de la dépense. Bon choix s'il dominait la sortie."
         },
         {
           "t": "Passer à un modèle moins cher, et vérifier la qualité sur l'eval",
           "ok": false,
-          "why": "Changer de modèle modifie ce que l'agent sait réussir. Ce levier vient après l'effort, s'il reste un écart."
+          "why": "Changer de modèle modifie ce que l'agent sait réussir. Ce levier vient en dernier, s'il reste un écart."
         },
         {
           "t": "Allonger la durée du cache à une heure, et suivre le taux de lecture",
           "ok": false,
           "why": "L'entrée pèse peu et le cache est déjà sain. Bon choix si des pauses faisaient expirer le préfixe."
-        },
-        {
-          "t": "Baisser l'effort d'un cran, et vérifier la qualité sur l'eval",
-          "ok": true,
-          "why": "Le thinking fait la moitié de la dépense, et l'effort agit directement dessus, à modèle inchangé."
         }
       ],
-      "takeaway": "Le levier suit le poste dominant : thinking élevé, regarde l'effort."
+      "takeaway": "Le levier suit le poste dominant : si le texte domine, change la forme demandée ; si le thinking domine, regarde l'effort."
     },
     {
       "id": "cout-03",
@@ -149,30 +149,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une plateforme promet que chaque tenant dépassera son budget de 1 % au plus. Sa gateway lit le solde avant chaque appel, puis retire le coût réel à la fin de l'appel. Vendredi, un script a lancé 200 requêtes à la fois, et le tenant a dépassé son budget de 40 %. Que changer dans la gateway ?",
+      "stem": "Une plateforme promet que chaque tenant dépassera son budget de 1 % au plus. Sa gateway lit le solde avant chaque appel, puis retire le coût réel à la fin. Selon sa taille, une requête coûte de 0,01 à 0,4 % du budget. Vendredi, un script en a lancé 200 à la fois, et le tenant a dépassé son budget de 40 %. Quel changement tient la promesse ?",
       "options": [
         {
-          "t": "Prévenir le tenant à 80 % du budget, puis passer à un modèle plus léger",
-          "ok": false,
-          "why": "Les 200 requêtes sont parties ensemble, avant toute alerte. Bonne suite à donner quand le budget approche de la fin."
-        },
-        {
-          "t": "Donner à chaque agent un task budget égal au solde du tenant",
-          "ok": false,
-          "why": "Chacune des 200 requêtes recevrait le solde entier, et le modèle s'y adapte sans être arrêté. Bon choix pour qu'un agent dose son travail."
-        },
-        {
-          "t": "Réserver le coût maximal avant l'appel, puis le remplacer par le coût réel",
+          "t": "Retirer du solde, avant l'appel, un prix calculé sur `max_tokens`, puis corriger",
           "ok": true,
-          "why": "Les 200 requêtes voyaient le même solde. Avec une réservation atomique, chacune réduit le solde de la suivante."
+          "why": "Chaque requête réduit tout de suite le solde que voit la suivante. Comme la réserve couvre le pire cas, le total ne passe pas au-dessus du budget."
         },
         {
-          "t": "Lire le solde dans la Usage and Cost Analytics API, au lieu de tes traces",
+          "t": "Retirer du solde, avant l'appel, le prix moyen d'une requête, puis corriger",
           "ok": false,
-          "why": "Ce rapport arrive avec des heures de retard et ne connaît pas tes tenants. Bon choix pour vérifier tes traces chaque mois."
+          "why": "Une grosse requête coûte bien plus que la moyenne. Dix d'entre elles, acceptées en fin de budget, suffisent à passer 1 %. Cette réserve irait à des requêtes de taille proche."
+        },
+        {
+          "t": "Limiter chaque tenant à dix requêtes simultanées, puis relire le solde entre deux",
+          "ok": false,
+          "why": "Dix requêtes à 0,4 % font encore 4 % de dépassement. Cette limite protège surtout les rate limits."
+        },
+        {
+          "t": "Bloquer le tenant à 95 % du budget, puis laisser finir les appels en cours",
+          "ok": false,
+          "why": "Les appels déjà partis ont coûté 40 % du budget, bien plus que cette marge. Bon seuil pour prévenir un tenant dont l'usage est régulier."
         }
       ],
-      "takeaway": "Un plafond strict se vérifie avant l'appel, avec une réservation atomique."
+      "takeaway": "Un plafond strict se vérifie avant l'appel, avec une réservation atomique du coût maximal."
     },
     {
       "id": "cout-05",
@@ -219,27 +219,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La facture d'un assistant de voyage double en trois mois, comme son trafic. Toutes ses requêtes partagent un préfixe de 20 000 tokens, et `cache_read_input_tokens` vaut zéro. Les voyageurs attendent la réponse à l'écran. Il n'existe aucune eval. Par quoi commencer ?",
+      "stem": "La facture d'un assistant de voyage double en trois mois, comme son trafic. Il rédige des propositions d'itinéraire, envoyées aux clients sous trois jours. Chacune tient en une requête, et les prompts n'ont que 300 tokens en commun. Il n'existe aucune eval. Par quoi commencer ?",
       "options": [
+        {
+          "t": "Mettre le préfixe en cache, puis comparer `usage` avant et après",
+          "ok": false,
+          "why": "300 tokens communs, c'est moins que le minimum accepté dans le cache. Bon choix avec un long préfixe partagé par toutes les requêtes."
+        },
         {
           "t": "Baisser l'effort d'un cran, puis comparer les tokens de sortie",
           "ok": false,
           "why": "C'est un compromis sur la qualité, et sans eval personne n'en verrait l'effet. Bon choix ensuite, si le thinking domine."
         },
         {
-          "t": "Passer au modèle inférieur, puis comparer le coût par conversation",
+          "t": "Passer au modèle inférieur, puis comparer le coût par proposition",
           "ok": false,
-          "why": "Le coût baisserait peut-être en livrant de moins bonnes réponses, sans que rien le montre. Ce levier vient en dernier."
+          "why": "Le coût baisserait peut-être en livrant de moins bonnes propositions, sans que rien le montre. Ce levier vient en dernier."
         },
         {
           "t": "Passer les requêtes en batch, puis comparer la facture du mois",
-          "ok": false,
-          "why": "Le prix baisserait de moitié, mais un voyageur attend. Bon choix pour des traitements de nuit."
-        },
-        {
-          "t": "Mettre le préfixe en cache, puis comparer `usage` avant et après",
           "ok": true,
-          "why": "20 000 tokens sont payés plein tarif à chaque requête. Le cache ne change pas les réponses, donc il n'attend pas d'eval."
+          "why": "Le prix baisse de moitié sur tous les tokens, et le modèle comme le prompt restent les mêmes. Trois jours de délai dépassent largement les 24 heures d'un batch."
         }
       ],
       "takeaway": "Leviers gratuits d'abord. Un compromis attend une eval."
@@ -353,30 +353,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "À nombre de tâches égal, la facture a doublé. Chaque fonction a sa clé d'API, et le rapport de coût désigne la fonction « devis ». Trois versions de son prompt tournent en parallèle, et une tâche prend de 4 à 30 tours. Que mettre en place pour trouver la cause ?",
+      "stem": "À nombre de tâches égal, la facture passe de 41 000 à 78 000 $ en un mois. Chaque appel du service enregistre `usage`, avec la fonction, la tâche et la version du prompt. Un script applique les prix du mois, et ces traces donnent 40 000 $, comme le mois dernier. Plusieurs équipes partagent l'organisation Claude. Par quoi commencer ?",
       "options": [
         {
-          "t": "Un suivi du rapport de coût par clé d'API, jour par jour",
-          "ok": false,
-          "why": "Les trois versions partagent la même clé, donc leurs coûts resteraient mélangés. Bon choix pour savoir quelle fonction dépense."
-        },
-        {
-          "t": "Un enregistrement de `usage` par appel, avec tes propres étiquettes",
+          "t": "Comparer les traces au rapport de coût, clé d'API par clé d'API",
           "ok": true,
-          "why": "Étiqueté avec la tâche et la version du prompt, chaque appel donne le coût par tâche de chaque version, tours compris. Une alerte devient possible à la prochaine dérive."
+          "why": "Les traces n'ont pas bougé, donc la hausse vient d'appels que personne ne trace. Le rapport d'Anthropic les compte, et la clé dit d'où ils partent."
         },
         {
-          "t": "Un comptage des tokens des trois prompts avec `count_tokens`",
+          "t": "Comparer le coût par tâche des versions du prompt, à partir des traces",
           "ok": false,
-          "why": "Il mesure la taille du prompt, pas le nombre de tours ni la sortie. Bon choix pour comparer deux prompts en un seul appel."
+          "why": "Ce que les traces voient n'a pas changé. Bon point de départ quand leur total monte comme la facture."
         },
         {
-          "t": "Une limite de dépense sur un workspace réservé à cette fonction",
+          "t": "Comparer la taille des prompts avec `count_tokens`, d'un mois à l'autre",
           "ok": false,
-          "why": "Elle couperait la fonction sans dire quelle version coûte cher. Bon filet, une fois la cause trouvée."
+          "why": "Un prompt plus long ferait monter `usage`, donc le total des traces. Bon choix pour prévoir l'effet d'un nouveau prompt."
+        },
+        {
+          "t": "Comparer les tâches les plus longues à la médiane, puis plafonner leurs tours",
+          "ok": false,
+          "why": "Les tours en trop seraient dans les traces, et leur total est stable. Bon levier quand quelques tâches font la moitié de la dépense."
         }
       ],
-      "takeaway": "Sans attribution par fonction et par version, un doublement de facture reste inexplicable."
+      "takeaway": "Tes traces servent à piloter, le rapport de coût sert à réconcilier. Un écart entre les deux signale des appels non tracés."
     },
     {
       "id": "cout-11",

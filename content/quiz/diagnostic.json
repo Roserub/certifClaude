@@ -62,30 +62,30 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "Un assistant RH annonce 30 jours de congé à une salariée de Lyon. Elle conteste : le « Règlement Lyon » en prévoit 25, et ce fichier est bien dans l'index. Dans la trace, la recherche rend cinq passages du « Règlement Nantes ». La requête envoyée à Claude contient ces cinq passages, et la réponse en cite un. D'où vient la panne ?",
+      "stem": "Un assistant RH annonce 30 jours de congé à une salariée de Lyon. Le « Règlement Lyon » en prévoit 25. Dans la trace, la recherche rend cinq passages, tous tirés du « Règlement Lyon ». La requête envoyée à Claude contient cinq passages du « Règlement Nantes », ceux de la question précédente. La réponse cite l'un d'eux. D'où vient la panne ?",
       "options": [
         {
-          "t": "Du corpus : il faut y ajouter le règlement de la filiale",
+          "t": "Du retrieval : il faut filtrer la recherche par filiale",
           "ok": false,
-          "why": "Ce règlement est déjà dans l'index. Bon diagnostic quand le document n'existe nulle part."
+          "why": "La recherche a bien rendu le règlement de Lyon. Bon diagnostic quand elle ramène celui d'une autre filiale."
         },
         {
-          "t": "Du retrieval : il faut filtrer la recherche par filiale",
+          "t": "Du harness : il faut corriger l'assemblage de la requête",
           "ok": true,
-          "why": "Claude a répondu fidèlement à ce qu'il a reçu. Le bon règlement existait, et la recherche en a ramené un autre."
+          "why": "La recherche a rendu les bons passages, et Claude en a reçu d'autres. L'erreur est entre les deux, dans ton code."
+        },
+        {
+          "t": "Du corpus : il faut retirer les règlements périmés",
+          "ok": false,
+          "why": "Le règlement de Lyon est dans l'index, avec le bon chiffre. Bon diagnostic quand deux versions se contredisent."
         },
         {
           "t": "De la génération : il faut exiger une citation par chiffre",
           "ok": false,
-          "why": "Claude pourrait citer sans erreur le mauvais règlement. Bon diagnostic quand le bon passage est là et que la réponse dit autre chose."
-        },
-        {
-          "t": "Du harness : il faut transmettre tous les passages trouvés",
-          "ok": false,
-          "why": "Les cinq passages trouvés sont dans la requête. Bon diagnostic quand la requête envoyée diffère de ce que tu crois envoyer."
+          "why": "Claude a cité sans erreur un passage du mauvais règlement. Bon diagnostic quand le bon passage est là et que la réponse dit autre chose."
         }
       ],
-      "takeaway": "Avant de parler d'hallucination, cherche le fait dans le contexte. S'il y est, remonte vers la donnée."
+      "takeaway": "Avant de parler d'hallucination, compare ce que la recherche a rendu et ce que Claude a reçu. Si les deux diffèrent, la faute est dans ton code."
     },
     {
       "id": "diag-02",
@@ -229,30 +229,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur envoie au sous-agent la consigne « résume les risques du contrat ». Le sous-agent lit les 40 pages et rend un résumé exact, avec clause et page, des risques du client. L'orchestrateur le transmet. Quelle étape corriger en premier ?",
+      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur transmet la question, le rôle du lecteur et le fichier. Dans sa trace, le sous-agent lit les 40 pages et relève six risques, dont une pénalité de 5 % par jour de retard. Il rend : « Analyse terminée, risques modérés. » L'orchestrateur envoie cette phrase au fournisseur. Quelle étape corriger en premier ?",
       "options": [
         {
-          "t": "Le compte rendu : exiger une preuve, clause et page, pour chaque risque",
+          "t": "La consigne : imposer le but, le lecteur et les limites du travail",
           "ok": false,
-          "why": "Ces preuves figurent déjà dans le résumé. Bonne correction quand un sous-agent rend un simple « terminé »."
+          "why": "La question et le rôle du lecteur ont été transmis. Bonne correction quand une contrainte de la demande manque dans la consigne."
         },
         {
-          "t": "L'outil de lecture : rendre le contrat par pages et signaler toute coupure",
+          "t": "La lecture : rendre le contrat par pages, et signaler toute coupure",
           "ok": false,
           "why": "Les 40 pages ont été lues. Bonne correction quand la clause utile se trouve après une troncature."
         },
         {
-          "t": "Le sous-agent : lui donner un modèle supérieur ou un effort plus élevé",
+          "t": "Le sous-agent : monter son effort, et rejouer trente fois la demande",
           "ok": false,
-          "why": "Son travail est exact, pour la consigne reçue. Bonne correction quand il se trompe avec une consigne complète."
+          "why": "Son travail est bon, puisque la pénalité figure dans sa trace. Bonne correction quand il rate un risque avec une consigne complète."
         },
         {
-          "t": "La délégation : imposer une consigne avec le but, le lecteur et les limites",
+          "t": "Le compte rendu : exiger la liste des risques, avec clause et page",
           "ok": true,
-          "why": "Le point de vue du fournisseur s'est perdu entre la demande et la consigne. Un format obligatoire empêche l'oubli."
+          "why": "Le sous-agent a trouvé les six risques, et ils disparaissent quand il rend son travail. Un format obligatoire les fait remonter."
         }
       ],
-      "takeaway": "En multi-agents, compare ce que l'utilisateur a dit et ce que le sous-agent a reçu."
+      "takeaway": "En multi-agents, suis l'information d'un agent à l'autre. La première étape où elle disparaît est celle à corriger."
     },
     {
       "id": "diag-07",
@@ -261,25 +261,25 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Depuis lundi, un agent échoue sur 5 % des tâches. Les dix traces déjà lues montrent dix erreurs différentes. Ton équipe n'a rien déployé depuis deux semaines. L'agent utilise trois serveurs MCP tenus par d'autres équipes, et bascule parfois vers un modèle de fallback. Quelle démarche a le plus de chances de révéler la cause ?",
+      "stem": "Depuis lundi, un agent échoue sur 5 % des tâches. Dix traces déjà lues montrent dix erreurs différentes, et ces tâches réussissent presque toujours quand on les relance. Ton équipe n'a rien déployé depuis deux semaines. L'agent utilise trois serveurs MCP tenus par d'autres équipes, et bascule parfois vers un modèle de fallback. Quelle démarche a le plus de chances de révéler la cause ?",
       "options": [
         {
-          "t": "Couper en deux la trace d'un échec, jusqu'à la première étape fautive",
+          "t": "Couper la trace d'un échec en deux, jusqu'à la première étape fautive",
           "ok": false,
           "why": "Dix traces ont déjà donné dix erreurs, il manque ce qui les relie. Bonne démarche pour comprendre un cas précis."
         },
         {
-          "t": "Comparer échecs et succès par modèle servi, version d'outil et client",
+          "t": "Regrouper échecs et succès par trait commun, et comparer les taux",
           "ok": true,
           "why": "Une panne diffuse est souvent constante sur une tranche. Un fallback ou un serveur MCP mis à jour lundi ressortirait ici."
         },
         {
-          "t": "Rejouer trente fois un échec avec le modèle supérieur, puis avec l'actuel",
+          "t": "Rejouer trente fois un échec, en remplaçant une pièce à chaque série",
           "ok": false,
-          "why": "Ce test mesure la capacité sur un seul cas. Bonne démarche quand le contexte est correct et l'échec constant."
+          "why": "Relancées, ces tâches réussissent, donc aucune série ne montrerait d'écart. Bonne démarche quand un même cas échoue souvent."
         },
         {
-          "t": "Remettre en service la version d'avant lundi, puis comparer les taux",
+          "t": "Remettre en service la version d'avant lundi, et comparer les taux",
           "ok": false,
           "why": "Rien n'a été déployé de ton côté, donc c'est la même version. Bonne démarche quand la baisse suit un déploiement."
         }

@@ -377,30 +377,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A travel site receives 100,000 customer reviews a day, of which about 500 are abusive. A fast filter catches 98% of the abuse, and wrongly flags 6% of legitimate reviews. Claude catches 95% of the abuse; it wrongly flags 4% of all legitimate reviews, and 10% of those that the filter has flagged. National law requires a person to decide each rejection. The moderation team can examine 2,000 reviews a day. Which design should be chosen?",
+   "stem": "A travel site receives 100,000 customer reviews a day, of which about 500 are abusive. It has promised the regulator that moderators will see at least 95% of the abuse, and they alone decide on a rejection. The team can examine 2,000 reviews a day. In tests, a fast filter catches 98% of the abuse and flags 1% of legitimate reviews. Claude catches 97% of the abuse and flags 4% of legitimate reviews. When Claude re-examines what the filter has flagged, it confirms 95% of the abuse and 10% of the rest. Which design should be chosen?",
    "options": [
     {
-     "t": "The filter screens every review, Claude checks those flagged, and moderators decide on those it confirms",
+     "t": "The filter screens every review, and moderators decide on each one that it flags",
      "ok": true,
-     "why": "Le filtre signale environ 6 460 avis, et Claude en confirme à peu près 1 060 : 465 abus et 597 erreurs. L'équipe a la place de les lire, et une personne décide de chaque rejet."
+     "why": "Le filtre envoie 490 abus et 995 avis légitimes, soit 1 485 examens pour 2 000 possibles. Les modérateurs voient 98 % des abus."
     },
     {
-     "t": "The filter screens every review, Claude rejects the abuse that it confirms, and moderators handle the appeals",
+     "t": "The filter screens every review, Claude checks those flagged, and moderators decide on those it confirms",
      "ok": false,
-     "why": "La loi réserve chaque rejet à une personne, avant tout recours. Cette cascade conviendrait dans un pays qui admet un rejet automatique."
+     "why": "0,98 × 0,95 = 93 % des abus seulement arrivent aux modérateurs, sous les 95 % promis. Cet étage de plus servirait si le filtre seul débordait l'équipe."
     },
     {
      "t": "Claude screens every review, and moderators decide on each one that it flags",
      "ok": false,
-     "why": "4 % des 99 500 avis légitimes font déjà 3 980 signalements, le double de ce que l'équipe peut lire. Ce montage irait à un site trois fois plus petit."
+     "why": "485 abus et 3 980 avis légitimes font 4 465 examens, plus du double de la capacité. Ce montage irait à un site trois fois plus petit."
     },
     {
-     "t": "The filter screens every review, and moderators decide on each one that it flags",
+     "t": "The filter and Claude both screen every review, and moderators decide on each one that either flags",
      "ok": false,
-     "why": "490 abus et 5 970 avis légitimes font environ 6 460 examens, pour 2 000 possibles. Ce montage suffirait avec un filtre bien plus précis."
+     "why": "Presque tous les abus seraient vus, mais les signalements de Claude dépassent à eux seuls 4 400 par jour. Ce montage conviendrait avec une équipe bien plus nombreuse."
     }
    ],
-   "takeaway": "Chaque étage retire des faux positifs avant le suivant. Calcule ce qui arrive aux humains, et garde-leur la décision que la loi leur réserve."
+   "takeaway": "Un étage de plus retire des faux positifs, mais aussi de vrais abus. Calcule le volume et la détection de chaque montage avant d'en ajouter un."
   },
   {
    "id": "a2-013",
@@ -672,30 +672,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An online learning company plans two Claude features. A tutor chat must show its first words within a second, calls two internal functions and touches no files; a prototype on Managed Agents needed over two seconds. A course builder runs for about an hour, executes scripts, edits dozens of files and may pause overnight. The company has nobody to operate containers, and no residency or retention rule applies. What should the architect recommend?",
+   "stem": "An online learning company plans two Claude features. A tutor chat must show its first words within a second, calls two internal functions and touches no files; prototypes on the Agent SDK and on Managed Agents both needed over two seconds. A course builder runs for about an hour, executes scripts, edits dozens of files and may pause overnight. Contracts with schools require session histories to stay in the company's own database, although prompts may go to the model provider. A platform team runs the company's Kubernetes clusters day and night. What should the architect recommend?",
    "options": [
     {
-     "t": "A Messages API loop for both features, in the company's own service",
+     "t": "A Messages API loop for the chat, and hosted Managed Agents for the course builder",
      "ok": false,
-     "why": "L'équipe devrait construire et exploiter une sandbox, l'édition de fichiers et la reprise. Cette boucle suffirait si la création de cours tenait en quelques appels."
+     "why": "Le service hébergé garde l'historique des sessions chez lui, et les contrats l'interdisent. Ce serait le bon choix sans cette clause, surtout sans équipe d'exploitation."
     },
     {
-     "t": "Managed Agents for both features, in two separate environments",
-     "ok": false,
-     "why": "Le prototype du chat dépasse deux secondes, pour un objectif d'une seconde. Ce choix unique irait à un chat sans exigence de vitesse."
-    },
-    {
-     "t": "A Messages API loop for the chat, and the Agent SDK in containers for the courses",
-     "ok": false,
-     "why": "Personne dans l'entreprise n'exploite de conteneurs. L'Agent SDK serait le bon choix si une règle imposait de garder l'historique chez soi."
-    },
-    {
-     "t": "A Messages API loop for the chat, and Managed Agents for the course builder",
+     "t": "A Messages API loop for the chat, and the Agent SDK in containers for the course builder",
      "ok": true,
-     "why": "Chaque charge a sa contrainte : la latence pour le chat, une sandbox et un état long sans équipe d'exploitation pour les cours."
+     "why": "La boucle directe tient la seconde. L'Agent SDK apporte l'édition de fichiers et la reprise, dans des conteneurs que l'équipe sait exploiter, avec un historique gardé chez elle."
+    },
+    {
+     "t": "The Agent SDK in containers for both features, with one shared set of tools",
+     "ok": false,
+     "why": "Le prototype du chat dépasse deux secondes, pour un objectif d'une seconde. Un seul runtime irait à un chat sans exigence de vitesse."
+    },
+    {
+     "t": "Hosted Managed Agents for both features, with one environment for each",
+     "ok": false,
+     "why": "Le chat serait trop lent, et l'historique des cours quitterait la base de l'entreprise. Ce choix irait à deux tâches longues, sans contrainte de garde."
     }
    ],
-   "takeaway": "Un runtime par contrainte, pas un runtime par entreprise."
+   "takeaway": "Un runtime par contrainte : la latence choisit celui du chat, la garde de l'historique celui de l'agent long."
   },
   {
    "id": "a2-022",
@@ -902,30 +902,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An online bookseller will open its assistant to a sixth country, expected to bring 4% of conversations, or about 300 a day. Today, one monitoring view shows the resolution rate for all countries together, with an alert if it falls by 3 points. The team wants to know within days if the assistant answers badly in the new country. What should be added before the opening?",
+   "stem": "A parcel carrier will open its customer assistant to a sixth country, expected to bring about 1,000 conversations an hour out of 25,000. Today, one monitoring view shows the hourly resolution rate for all countries together, around 85%, with an alert if it falls by 3 points. If the assistant answers badly in the new country, the team wants to send its customers back to the call centre within two hours. What should be added before the opening?",
    "options": [
     {
-     "t": "A resolution rate for each country, with a separate alert threshold",
+     "t": "The new country's resolution rate, with an alert when an hour falls 10 points below the others",
      "ok": true,
-     "why": "À 4 % du trafic, même un effondrement local bouge à peine le taux global. Une courbe à part le montre, et 300 conversations par jour suffisent."
+     "why": "La courbe à part montre ce que la moyenne cache. Sur 1 000 conversations, le hasard fait bouger le taux d'environ 1 point : 10 points d'écart en une heure sont un vrai signal."
     },
     {
-     "t": "An alert on the overall resolution rate at 1 point instead of 3",
+     "t": "The new country's resolution rate, with an alert when a day falls 10 points below the others",
      "ok": false,
-     "why": "Une baisse de 20 points dans ce pays ne ferait que 0,8 point au global. Ce seuil servirait si le pays pesait la moitié du trafic."
+     "why": "L'alerte arriverait le lendemain, et l'équipe veut agir en deux heures. Cette fenêtre convient à un pays qui n'apporte que quelques centaines de conversations par jour."
     },
     {
-     "t": "An alert on the number of conversations in the new country",
+     "t": "The resolution rate of all countries, with an alert when an hour falls by 1 point instead of 3",
+     "ok": false,
+     "why": "Le pays pèse 4 % : une chute locale de 20 points ne fait que 0,8 point au global. Ce seuil servirait si le pays pesait la moitié du trafic."
+    },
+    {
+     "t": "The new country's number of conversations, with an alert when an hour falls 30% below forecast",
      "ok": false,
      "why": "Le volume dit si les clients viennent, pas s'ils obtiennent leur réponse. Il répond à une question d'adoption."
-    },
-    {
-     "t": "A daily review of 100 conversations drawn from all countries",
-     "ok": false,
-     "why": "Environ quatre conversations sur cent viendraient du nouveau pays. Cette revue convient pour suivre la qualité générale."
     }
    ],
-   "takeaway": "Une moyenne cache un petit segment : suis chaque nouvelle cohorte avec sa propre métrique."
+   "takeaway": "Une moyenne cache un petit segment : donne-lui sa propre courbe, avec une fenêtre réglée sur son volume et sur le délai voulu."
   },
   {
    "id": "a2-029",
@@ -966,27 +966,27 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A freight forwarder reviews the design of a customs assistant before launch. The forecast peak is 240 requests a minute. Each request holds one connection to the tariff service for 4 seconds, and that service accepts 12 connections. Half of the tariff lookups repeat one made in the past hour. The Claude rate limit covers 500 such requests a minute. About 3% of requests go to a desk of 40 specialists, at 4 minutes each. What should the team change first?",
+   "stem": "A freight forwarder reviews the design of a customs assistant before launch. The forecast peak is 240 requests a minute. Each request holds one connection to the tariff service for 4 seconds, and that service accepts 12 connections. Half of the tariff lookups repeat one made in the past hour. The Claude rate limit covers 500 such requests a minute. In the pilot, responses took 9 seconds, for a target of 15. About 3% of requests go to a desk of 40 specialists, at 4 minutes each. What should the team change first?",
    "options": [
     {
-     "t": "Add specialists to the review desk before the peak season",
-     "ok": false,
-     "why": "3 % de 240 font environ 7 dossiers par minute, et 40 personnes en traitent 10. Ce poste limiterait si le taux d'escalade passait 5 %."
-    },
-    {
-     "t": "Cache the result of each tariff lookup for one hour",
+     "t": "Cache tariff results for an hour, so that fewer connections are held at the peak",
      "ok": true,
      "why": "240 demandes par minute tenues 4 secondes occupent 16 connexions, et il y en a 12. Avec la moitié des appels en cache, il en faut 8."
     },
     {
-     "t": "Request a Claude rate limit twice as high as today's",
+     "t": "Cache the stable part of the prompt, so that fewer input tokens count at the peak",
      "ok": false,
-     "why": "La limite couvre 500 demandes par minute, le double de la pointe. Elle compterait si le trafic doublait encore."
+     "why": "La limite de Claude couvre déjà 500 demandes par minute, le double de la pointe. Ce levier compterait si les tokens d'entrée saturaient."
     },
     {
-     "t": "Move each request to a faster model tier",
+     "t": "Move simple requests to a smaller model, so that responses end sooner at the peak",
      "ok": false,
-     "why": "L'appel tarifaire dure 4 secondes quel que soit le modèle. Ce changement répondrait à une génération trop lente."
+     "why": "Une réponse prend 9 secondes pour un objectif de 15, et l'appel tarifaire garde ses 4 secondes. Ce changement répondrait à une génération trop lente."
+    },
+    {
+     "t": "Sort escalated files by risk, so that specialists spend less time on each at the peak",
+     "ok": false,
+     "why": "3 % de 240 font environ 7 dossiers par minute, et 40 personnes en traitent 10. Ce poste limiterait si le taux d'escalade passait 5 %."
     }
    ],
    "takeaway": "Calcule la capacité de chaque composant. Connexions nécessaires = débit × durée."
@@ -1469,30 +1469,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An open-source e-learning project wants Claude to review pull requests in CI, then post its findings as a comment on each one. Posting needs a token that can write to the repository. About 60 pull requests arrive each day from unknown contributors, and two volunteers maintain the project. The review reads code and text written by the contributor. The workflow already ignores the settings and hooks found in the pull request. Which CI design should the maintainers choose?",
+   "stem": "An open-source e-learning project wants Claude to review pull requests in CI, then post its findings as a comment on each one. Posting needs a token that can write to the repository. About 60 pull requests arrive each day from unknown contributors, and two volunteers maintain the project. The review reads the contributor's code and text, and runs the test suite on it. The workflow already ignores the settings and hooks found in the pull request. Which CI design should the maintainers choose?",
    "options": [
     {
-     "t": "One job that reviews with a read-only token, and leaves its findings in the job log",
-     "ok": false,
-     "why": "Le token ne risque rien, mais les constats doivent paraître en commentaire. Ce montage suffirait pour un usage interne aux mainteneurs."
-    },
-    {
-     "t": "One job that reviews and comments, started when a maintainer has read the request",
-     "ok": false,
-     "why": "Deux volontaires ne liront pas 60 demandes par jour avant chaque lancement. Ce contrôle irait à un petit projet."
-    },
-    {
-     "t": "One job that reviews without the write token, and another that posts its findings",
+     "t": "Claude and the tests in a job without the write token, and a script that posts in another",
      "ok": true,
-     "why": "Le job qui lit du contenu hostile n'a pas de quoi écrire dans le dépôt. Celui qui a le token ne traite qu'un résultat au format fixé."
+     "why": "Le job qui lit et exécute du contenu hostile n'a pas de quoi écrire dans le dépôt. Celui qui a le token ne traite qu'un résultat au format fixé."
     },
     {
-     "t": "One job that reviews and comments, with an allowlist limited to the comment command",
+     "t": "Claude and the comment in a job with the write token, and the tests in another without it",
      "ok": false,
-     "why": "Le token resterait à portée d'un agent qui lit le texte d'inconnus. Ce réglage se défend avec des contributeurs de confiance."
+     "why": "Les tests sont isolés, mais Claude lit le texte d'un inconnu avec le token d'écriture à portée. Ce montage se défend avec des contributeurs de confiance."
+    },
+    {
+     "t": "Claude and the tests in a job without the write token, and a second Claude that rechecks and posts",
+     "ok": false,
+     "why": "Le second Claude relit le contenu de l'inconnu, et il a le token d'écriture. Cette relecture se défend si elle reste, elle aussi, sans token."
+    },
+    {
+     "t": "Claude, the tests and the comment in one job, started by a label that a maintainer adds after reading",
+     "ok": false,
+     "why": "Deux volontaires ne liront pas 60 demandes par jour avant chaque lancement. Ce contrôle irait à un projet qui en reçoit deux ou trois."
     }
    ],
-   "takeaway": "Sépare la lecture non fiable du droit d'écrire : deux jobs, un seul token, du bon côté."
+   "takeaway": "Sépare la lecture non fiable du droit d'écrire : deux jobs, un seul token d'écriture, du bon côté."
   },
   {
    "id": "a2-046",
@@ -1565,27 +1565,27 @@
    ],
    "type": "single",
    "level": 1,
-   "stem": "An online store's assistant receives three kinds of request: order tracking, product advice and refund claims. Each kind needs its own instructions, tools and tone, and each message contains only one. With a single prompt, every improvement to one kind makes another worse. Within a kind, the steps are always the same. On 1,000 real messages, a short classification call names the right kind 99% of the time. Which pattern should the team choose?",
+   "stem": "An online store's assistant receives three kinds of request: order tracking, product advice and refund claims. Each kind needs its own instructions, tools and tone, and each message contains only one. With a single prompt, every improvement to one kind makes another worse. Within a kind, the steps are always the same. Two employees who sorted 1,000 real messages by hand agreed on the kind 99% of the time. Which pattern should the team choose?",
    "options": [
     {
-     "t": "Parallelization: three specialised prompts answer, and a last call merges the results",
+     "t": "Parallelization: several calls work at the same time, and code merges their results",
      "ok": false,
-     "why": "Chaque message ne contient qu'une demande, donc deux réponses sur trois seraient jetées. Ce patron irait à des messages qui mêlent plusieurs besoins."
+     "why": "Chaque message ne contient qu'une demande, donc il n'y a rien à fusionner. Ce patron irait à un document coupé en parties indépendantes."
     },
     {
-     "t": "Prompt chaining: each message goes through the three specialised prompts in order",
+     "t": "Prompt chaining: each call works on the result of the one before, with a check in between",
      "ok": false,
-     "why": "Un message ne concerne qu'une seule catégorie. Une chaîne convient quand chaque étape prépare la suivante."
+     "why": "Un message ne concerne qu'une seule catégorie, et les trois traitements ne se suivent pas. Une chaîne convient quand chaque étape prépare la suivante."
     },
     {
-     "t": "Autonomous agent: Claude receives all the tools, and decides how to treat each message",
+     "t": "Orchestrator-workers: one Claude splits the work, hands out the parts, and sums up",
      "ok": false,
-     "why": "Les étapes sont connues dans chaque catégorie, et les consignes se gêneraient dans un seul contexte. Un agent irait à un parcours imprévisible."
+     "why": "Il n'y a rien à découper : une demande par message, des étapes connues. Un orchestrateur irait à une tâche dont on découvre les morceaux en route."
     },
     {
-     "t": "Routing: a first call names the kind, and the message goes to one specialised prompt",
+     "t": "Routing: a first step classifies the input, and a single branch then handles it",
      "ok": true,
-     "why": "Les catégories sont nettes, le tri est juste 99 fois sur 100, et chaque prompt évolue sans abîmer les autres."
+     "why": "Les catégories sont nettes, puisque deux personnes les trient de la même façon. Chaque branche a son prompt, qui évolue sans abîmer les autres."
     }
    ],
    "takeaway": "Catégories nettes, traitements différents : routing, avec une étape de tri mesurée à part."
@@ -1699,30 +1699,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An online maths tutor is being prepared for the new school year. Its system prompt says: \"Help students with their homework.\" In the pilot, some students received a complete solution at once, and others received only questions, even when they had finished and wanted to check their result. Teachers want students to try first and never to receive a solution they have not worked out, but they also want finished work to be confirmed. Which revision best fixes the system prompt?",
+   "stem": "An online maths tutor is being prepared for the new school year. Its system prompt says: \"Help students with their homework.\" In the pilot, some students received a complete solution at once. Others received only questions, and a third of those gave up before the end. Teachers want each student to try first. They also want everyone to come to class with the solution of the set exercise in hand, because the next lesson starts from it. Which revision best fixes the system prompt?",
    "options": [
     {
-     "t": "Reply with a question that leads to the next step, and leave the result to the student",
+     "t": "Ask for an attempt, confirm it or point to its first error, and leave the solution to the teacher",
      "ok": false,
-     "why": "L'élève qui a fini n'aurait jamais sa confirmation. Cette consigne irait à une séance où le professeur corrige ensuite."
+     "why": "L'élève bloqué arriverait en classe sans la solution, alors que la leçon part d'elle. Cette consigne irait à un devoir corrigé ensemble en classe."
     },
     {
-     "t": "Ask for the student's attempt, then confirm it or point to its first error",
+     "t": "Ask for an attempt, give up to two hints, then show the solution if the student is still stuck",
      "ok": true,
-     "why": "La consigne trace la frontière voulue : essayer d'abord, puis faire confirmer un travail terminé."
+     "why": "L'élève essaie d'abord, et personne n'arrive en classe sans la solution. La consigne trace les deux limites que les enseignants ont en tête."
     },
     {
-     "t": "Show the complete solution, then ask the student to explain each of its steps",
+     "t": "Show a solved exercise of the same type, then ask for an attempt and point to its first error",
      "ok": false,
-     "why": "L'élève recevrait une solution sans avoir essayé. Cette méthode convient à un cours fondé sur des exemples résolus."
+     "why": "L'élève verrait la méthode avant d'avoir essayé, et resterait sans la solution de l'exercice demandé. Cette règle irait à la découverte d'une notion nouvelle."
     },
     {
-     "t": "Give two hints on each exercise, then show the solution if the student is still stuck",
+     "t": "Ask one question at a time that leads to the next step, and end when the student finds the result",
      "ok": false,
-     "why": "Les enseignants refusent une solution que l'élève n'a pas trouvée. Cette règle irait à des devoirs où débloquer prime."
+     "why": "C'est ce que le pilote a montré : un tiers des élèves abandonne avant la fin. Cette méthode convient à une séance suivie par un professeur."
     }
    ],
-   "takeaway": "Une bonne correction trace la frontière que les experts ont en tête, sans interdire les variations valides."
+   "takeaway": "Une bonne correction trace la frontière que les experts ont en tête : ce qui vient d'abord, et ce qui se passe quand cela ne suffit pas."
   },
   {
    "id": "a2-053",
@@ -1865,17 +1865,17 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A university tests Claude for the first sorting of applications, before any real use. The prompt lists explicit criteria, with a scale for each. In 600 pairs of files that differ only by the applicant's first name, the rating drops for names associated with one origin in 9% of pairs, and rises in 1%. Sending the same file twice changes the rating in 1% of cases, in no particular direction. Experts confirm that the reference ratings are sound. Which measure addresses the source of this gap?",
+   "stem": "A university tests Claude for the first sorting of applications, before any real use. The reference is the rating given by admissions officers over the past five years. On 400 files, Claude matches it for 91% of local applicants, but for only 74% of applicants from one region; there, it nearly always gives a higher rating than the officers did. Both groups have 200 files, equally complete. The prompt lists explicit criteria, with a scale for each. Swapping the name and every sign of origin changes 1% of ratings, in both directions, as does sending the same file twice. Which measure addresses the most likely source of this gap?",
    "options": [
     {
      "t": "Have a panel rate the reference files again, without seeing the names",
-     "ok": false,
-     "why": "Les experts jugent la référence saine, et la comparaison des paires ne l'utilise pas. Cette parade vise un biais d'évaluation."
+     "ok": true,
+     "why": "Claude ne réagit pas à l'origine, les dossiers et les critères sont sains. Reste la référence : d'anciennes notes, données par des personnes qui voyaient l'origine."
     },
     {
-     "t": "Add files from the group that is rated lower to the test set",
+     "t": "Collect more files from the group concerned, to narrow the margin of error",
      "ok": false,
-     "why": "Les deux dossiers d'une paire contiennent les mêmes informations. Cette parade vise un biais de données, avec un groupe trop peu couvert."
+     "why": "Sur 200 dossiers par groupe, 17 points dépassent largement la marge d'erreur. Cette mesure s'impose quand un groupe ne compte que dix dossiers."
     },
     {
      "t": "Write in the prompt the criteria that a reviewer should apply to each file",
@@ -1884,11 +1884,11 @@
     },
     {
      "t": "Remove names and other signs of origin from the files before the call",
-     "ok": true,
-     "why": "Un seul signal changé fait baisser la note bien au-delà du bruit, et dans un seul sens. C'est une réaction directe à l'origine : on retire le signal, puis on remesure."
+     "ok": false,
+     "why": "L'échange des signes d'origine ne change rien au-delà du bruit. Masquer convient quand la note bascule dans un seul sens."
     }
    ],
-   "takeaway": "Contrefactuel qui bascule dans un seul sens : réaction directe à l'attribut. Masque-le, puis remesure."
+   "takeaway": "Test contrefactuel muet, critères clairs, dossiers complets : soupçonne la référence, et fais-la refaire à l'aveugle."
   },
   {
    "id": "a2-058",
@@ -2297,30 +2297,30 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "An e-learning vendor is about to sign a contract that promises \"the same quality of feedback in all 18 languages\". Its evaluations cover French, English and Spanish, with 94% to 96% of feedback graded correct. The other languages have never been measured. In the first year, the client will open four countries, where pupils write in these three languages. It wants to sign this month. What should the architect propose?",
+   "stem": "An e-learning vendor is about to sign a contract that promises \"the same quality of feedback in all 18 languages\". Its evaluations cover French, English and Spanish, with 94% to 96% of feedback graded correct. The other languages have never been measured. The client, a public body, opens the service in all 18 languages on the same day, in seven months. Its rules set a penalty for a missed rate, and require the same commitment for every pupil. The contract must be signed within three months. The vendor has teachers for each language, and testing one takes a week. What should the architect propose?",
    "options": [
     {
-     "t": "One rate of 90% for the 18 languages, a few points below the measured results",
+     "t": "Sign now with a rate for the three measured languages, and add the others once tested",
      "ok": false,
-     "why": "Quinze langues n'ont jamais été mesurées, donc la marge ne repose sur rien. Un taux commun irait à 18 langues déjà évaluées."
+     "why": "Le client doit le même engagement à chaque élève, et tout ouvre le même jour. Cette clause irait à une ouverture langue par langue."
     },
     {
-     "t": "The clause as it stands, with a monthly review of feedback in each language",
+     "t": "Sign now with one rate for the 18 languages, set a few points below the measured results",
      "ok": false,
-     "why": "La revue montrerait l'écart après la signature, sans rendre la promesse tenable. Elle complète un engagement déjà chiffré."
+     "why": "Quinze langues n'ont jamais été mesurées, donc la marge ne repose sur rien, et une pénalité suit. Un taux commun irait à 18 langues déjà évaluées."
     },
     {
-     "t": "A rate for the three measured languages, and a clause to add others once tested",
+     "t": "Test the fifteen other languages first, then sign with a rate that each of them reaches",
      "ok": true,
-     "why": "L'engagement s'appuie sur des mesures, là où le client en a besoin la première année. Les autres langues entrent avec leur propre chiffre."
+     "why": "Les tests prennent quelques semaines, et la signature peut attendre trois mois. L'engagement commun s'appuie alors sur une mesure dans chaque langue."
     },
     {
-     "t": "A signature postponed until the fifteen other languages have been evaluated",
+     "t": "Sign now with a quality target for the 18 languages, and set the rate after a year of use",
      "ok": false,
-     "why": "Les trois langues mesurées couvrent la première année, et le client veut signer ce mois-ci. Ce report irait à une ouverture dans les 18 langues."
+     "why": "Les règles du client demandent un taux et une pénalité dès la signature. Un objectif sans taux irait à un partenariat de recherche."
     }
    ],
-   "takeaway": "Un engagement de qualité porte un taux, une population et une méthode, pour chaque segment promis."
+   "takeaway": "Un taux ne vaut que pour la population mesurée. S'il doit être commun, mesure chaque segment avant de signer."
   }
  ]
 }

@@ -26,14 +26,14 @@
       "takeaway": "La groundedness mesure la fidélité à la source, pas la fraîcheur de la source."
     },
     {
-      "id": "monitoring-02", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Un service vise 98 % de tâches réussies sur 30 jours. Une heure après un déploiement, 30 % des tâches échouent, et rien n'indique que cela va s'arrêter. Le trafic est régulier. Comment lire la situation ?",
+      "id": "monitoring-02", "obj": ["D3.2"], "type": "single", "level": 2, "stem": "Un service vise 95 % de tâches réussies sur 30 jours. Le premier jour de la période, un déploiement fait échouer 30 % des tâches, et rien n'indique que cela va s'arrêter. Le trafic est régulier. Quel est le burn rate, et combien de temps tiendra le budget d'erreur ?",
       "options": [
-        {"t": "Burn rate de 30 : le budget sera vide en un jour, on appelle l'astreinte", "ok": false, "why": "30 est le taux d'échec en pour cent. Il faut le diviser par les 2 % autorisés. Ce serait juste avec un objectif de 99 %."},
-        {"t": "Burn rate de 15 : le budget sera vide en deux jours, on appelle l'astreinte", "ok": true, "why": "30 % d'échecs pour 2 % autorisés font 15. Le budget de 30 jours est vide en 30 / 15, soit 2 jours."},
-        {"t": "Burn rate de 1,5 : le budget sera vide en vingt jours, on ouvre un ticket", "ok": false, "why": "Ce serait le cas avec 3 % d'échecs. À 30 %, le budget part dix fois plus vite."},
-        {"t": "Burn rate de 0,3 : le budget tiendra le mois, on suit la courbe", "ok": false, "why": "Un burn rate sous 1 veut dire moins d'échecs que prévu. Ici, il y en a quinze fois plus."}
+        {"t": "Un burn rate de 30, et un budget vide en un jour", "ok": false, "why": "30 est le taux d'échec en pour cent. Il faut le diviser par les 5 % autorisés. Ce serait juste avec un objectif de 99 %."},
+        {"t": "Un burn rate de 15, et un budget vide en deux jours", "ok": false, "why": "Ce serait juste avec un objectif de 98 %, qui n'autorise que 2 % d'échecs. Ici, 5 % sont autorisés."},
+        {"t": "Un burn rate de 6, et un budget vide en cinq jours", "ok": true, "why": "30 % d'échecs pour 5 % autorisés font 6. Le budget de 30 jours est vide en 30 / 6, soit 5 jours."},
+        {"t": "Un burn rate de 3, et un budget vide en dix jours", "ok": false, "why": "Ce serait le cas avec 15 % d'échecs. À 30 %, le budget part deux fois plus vite."}
       ],
-      "takeaway": "Burn rate = taux d'échec observé / taux d'échec autorisé."
+      "takeaway": "Burn rate = taux d'échec observé / taux d'échec autorisé. Le budget tient la période divisée par ce nombre."
     },
     {
       "id": "monitoring-03", "obj": ["D3.2"], "type": "single", "level": 3, "stem": "Le taux de réussite d'un assistant passe de 92 % à 88 % en une semaine. Le dernier déploiement date de deux mois. Le modèle et le juge n'ont pas changé. La même semaine, une campagne commerciale a fait doubler la part des questions sur les contrats d'entreprise. Que faire en premier ?",
@@ -117,24 +117,24 @@
       "takeaway": "Burn rate maximal = 1 / (1 − SLO). Un seuil copié d'une API à 99,9 % peut être muet pour un agent."
     },
     {
-      "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Une plateforme connaît 2 % d'échecs, sauf dans quatre groupes de tâches. Fichiers chiffrés : 800 par jour, 52 % d'échecs. Client Norval : 2 000 par jour, 12 %. Demandes en polonais : 8 000 par jour, 6 %. Ancien catalogue : 40 000 par jour, 5 %. L'équipe ne corrigera qu'un groupe ce mois-ci, et veut supprimer le plus d'échecs. Lequel choisir ?",
+      "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Une plateforme connaît 2 % d'échecs, sauf dans quatre groupes de tâches. Fichiers chiffrés : 800 par jour, 52 % d'échecs. Client Norval : 2 000 par jour, 12 %. Commandes groupées : 9 000 par jour, 6 %. Demandes en polonais : 30 000 par jour, 5 %. L'équipe ne corrigera qu'un groupe ce mois-ci, et veut supprimer le plus d'échecs. Lequel choisir ?",
       "options": [
         {"t": "Les fichiers chiffrés", "ok": false, "why": "Le taux est le plus haut, mais 800 × 50 % ne font que 400 échecs évitables par jour."},
         {"t": "Le client Norval", "ok": false, "why": "2 000 × 10 % font 200 échecs évitables par jour. Un contrat ou un enjeu particulier pourrait changer la priorité."},
-        {"t": "Les demandes en polonais", "ok": false, "why": "8 000 × 4 % font 320 échecs évitables par jour."},
-        {"t": "L'ancien catalogue", "ok": true, "why": "40 000 × 3 % font 1 200 échecs évitables par jour, trois fois plus que les fichiers chiffrés, malgré un taux bien plus bas."}
+        {"t": "Les demandes en polonais", "ok": true, "why": "30 000 × 3 % font 900 échecs évitables par jour, plus du double des fichiers chiffrés, malgré un taux dix fois plus bas."},
+        {"t": "Les commandes groupées", "ok": false, "why": "9 000 × 4 % font 360 échecs évitables par jour."}
       ],
       "takeaway": "Échecs évitables : volume multiplié par l'écart avec le taux du reste. Le lift désigne une cause, ce nombre désigne la priorité."
     },
     {
-      "id": "monitoring-12", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2, "stem": "Un assistant de réservation vient d'ouvrir un nouveau canal, qui fait 6 % des échanges. Un défaut y fait tomber les réservations abouties de 70 % à 35 %, sans rien changer ailleurs. L'alerte sonne quand le taux global perd 4 points. Ce taux varie d'environ 2 points d'un jour à l'autre. Quel réglage montre la panne en une journée ?",
+      "id": "monitoring-12", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2, "stem": "Un assistant de réservation a ouvert un nouveau canal, qui fait 6 % des échanges. D'un jour à l'autre, le taux de réservations abouties varie de 2 points au total, et de 9 points sur ce petit canal. Un défaut y fait tomber ce taux de 70 % à 35 %, sans rien changer ailleurs. Quelle alerte quotidienne signale la panne, sans sonner pour rien les autres jours ?",
       "options": [
-        {"t": "Baisser le seuil de l'alerte globale de 4 points à 1 point", "ok": false, "why": "Le taux global varie déjà de 2 points sans panne, donc l'alerte sonnerait presque chaque jour, sans dire où chercher."},
-        {"t": "Suivre ce canal à part, avec sa courbe et son seuil", "ok": true, "why": "35 points perdus sur 6 % des échanges font 2 points au total, noyés dans la variation normale. Sur le canal, la chute saute aux yeux."},
-        {"t": "Comparer le taux global à celui du même jour de la semaine passée", "ok": false, "why": "La comparaison retire l'effet du jour de la semaine. La panne reste diluée dans 94 % d'échanges sains."},
-        {"t": "Allonger la fenêtre de l'alerte globale à une semaine", "ok": false, "why": "Une fenêtre longue réduit le bruit, mais retarde la réponse. Et la baisse globale resterait de 2 points, sous le seuil."}
+        {"t": "Une alerte sur le taux global, dès 2 points de baisse", "ok": false, "why": "Le taux global varie déjà de 2 points sans panne, donc l'alerte sonnerait souvent, sans dire où chercher."},
+        {"t": "Une alerte sur le taux global, dès 4 points de baisse", "ok": false, "why": "35 points perdus sur 6 % des échanges font 2 points au total : l'alerte resterait muette. Ce réglage voit une panne qui touche tous les canaux."},
+        {"t": "Une alerte sur le taux du canal, dès 5 points de baisse", "ok": false, "why": "Le segment est le bon, mais son taux varie de 9 points sans panne : l'alerte sonnerait pour du bruit. Ce seuil conviendrait à un canal bien plus fréquenté."},
+        {"t": "Une alerte sur le taux du canal, dès 20 points de baisse", "ok": true, "why": "La chute de 35 points dépasse le seuil dès le premier jour, et la variation habituelle de 9 points reste loin en dessous."}
       ],
-      "takeaway": "Un petit segment peut s'effondrer sans bouger la moyenne. Donne-lui sa courbe et son seuil avant de l'ouvrir."
+      "takeaway": "Un petit segment peut s'effondrer sans bouger la moyenne. Donne-lui sa courbe avant de l'ouvrir, et un seuil au-dessus de son propre bruit."
     }
   ]
 }

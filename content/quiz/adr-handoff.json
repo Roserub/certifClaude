@@ -64,24 +64,24 @@
       "takeaway": "Un ADR accepté ne se réécrit pas. Une nouvelle décision donne un nouvel ADR."
     },
     {
-      "id": "adr-06", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation contient les runbooks d'erreurs, la rotation des clés, les quotas et le coût par tâche. Il donne l'ID figé du modèle et sa date de retrait, dans deux mois. Sur la qualité, il dit : « validée par le métier au lancement ». L'équipe projet part vendredi. Que réclamer en priorité ?",
+      "id": "adr-06", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation contient les runbooks d'erreurs, la rotation des clés, les quotas et les contacts. Il donne l'ID figé du modèle et sa date de retrait, dans deux mois. Sur la qualité, il dit : « validée par le métier au lancement ». L'exploitation a accès au code et aux traces. L'équipe projet part vendredi et ne sera plus joignable. Que réclamer en priorité ?",
       "options": [
-        {"t": "Le schéma détaillé des échanges entre l'agent et ses outils", "ok": false, "why": "L'équipe peut le refaire en lisant le code, et il n'aide pas à changer de modèle."},
-        {"t": "Les modèles écartés au lancement, avec la raison de chaque rejet", "ok": false, "why": "Utile à recueillir avant vendredi, mais ces raisons datent du lancement. Elles ne valident pas un modèle d'aujourd'hui."},
-        {"t": "La date à laquelle les appels au modèle actuel échoueront", "ok": false, "why": "Le dossier la donne déjà. Elle serait prioritaire si l'ID figé était livré sans date de retrait."},
-        {"t": "Le jeu de test, la commande qui le lance et le seuil accepté", "ok": true, "why": "Dans deux mois, l'équipe devra valider un autre modèle. « Validée par le métier » ne se relance pas, et personne ne pourra refaire ce jeu seul."}
+        {"t": "La liste des dépendances, avec leur version et leur rôle", "ok": false, "why": "L'exploitation peut la refaire en lisant le code. À écrire vite, mais sans retenir l'équipe projet pour cela."},
+        {"t": "Le jeu de test, sa commande et le seuil accepté", "ok": true, "why": "Dans deux mois, l'exploitation devra valider un autre modèle. « Validée par le métier » ne se relance pas, et ni le code ni les traces ne disent ce que le métier accepte."},
+        {"t": "Le tableau de bord des refus, des coûts et de la latence", "ok": false, "why": "Ces mesures se tirent des traces, que l'exploitation peut lire. Il serait prioritaire si rien n'était tracé."},
+        {"t": "Les options écartées, avec la raison de chaque rejet", "ok": false, "why": "Bon à recueillir avant vendredi, mais personne n'en aura besoin sous pression. Elles servent le jour où l'on rouvre la décision."}
       ],
-      "takeaway": "Sans eval ni seuil, l'équipe qui reçoit ne peut rien changer, et un modèle finit toujours par changer."
+      "takeaway": "Réclame d'abord ce que l'équipe ne peut pas reconstruire et dont elle aura besoin à une échéance. Sans eval ni seuil, aucun changement de modèle n'est possible."
     },
     {
-      "id": "adr-07", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation a été envoyé par e-mail à trois équipes. On y lit : « Clé API de production : sk-ant-… ». L'exploitation reprend le service lundi. Elle devra renouveler cette clé chaque trimestre. Que demander ?",
+      "id": "adr-07", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation, envoyé par e-mail à trois équipes, dit : « Clé API de production, réservée à ce service : sk-ant-… Elle est rangée dans Vault, où l'exploitation a ses accès, et l'exploitation la renouvelle au début de chaque trimestre, voir annexe 2. » L'exploitation reprend le service lundi. Que demander en premier ?",
       "options": [
-        {"t": "Retirer la clé du dossier, puis y écrire où elle est rangée et qui la renouvelle", "ok": false, "why": "Le dossier devient correct, mais trois équipes ont encore une clé valide dans leurs e-mails."},
-        {"t": "Révoquer la clé, puis écrire où la nouvelle est rangée et qui la renouvelle", "ok": true, "why": "Une clé envoyée par e-mail est exposée. L'exploitation a besoin de l'emplacement et de la procédure, pas de la valeur."},
-        {"t": "Révoquer la clé, puis retirer du dossier tout ce qui concerne les secrets", "ok": false, "why": "La fuite est fermée, mais l'exploitation ne saura pas où trouver la nouvelle clé ni comment la renouveler."},
-        {"t": "Garder la clé, puis la déplacer dans une annexe chiffrée pour l'exploitation", "ok": false, "why": "Les trois e-mails contiennent encore cette clé. Et une valeur copiée dans un document sera fausse au prochain renouvellement."}
+        {"t": "Une clé propre à ce service, que l'on peut couper seule", "ok": false, "why": "La clé est déjà réservée à ce service. Ce serait la priorité si elle servait aussi à une autre application, qu'on couperait avec l'agent."},
+        {"t": "Une procédure de rotation, avec un responsable et une date précise", "ok": false, "why": "Tout y est : l'exploitation, au début du trimestre, avec l'annexe 2. Ce serait la priorité si le dossier donnait seulement l'emplacement."},
+        {"t": "Une nouvelle clé, dont le dossier donne seulement l'emplacement", "ok": true, "why": "Une clé envoyée par e-mail à trois équipes est exposée : on la remplace sans attendre le trimestre. Le dossier a besoin de l'emplacement, pas de la valeur."},
+        {"t": "Un nom, celui de la personne qui accorde l'accès au coffre", "ok": false, "why": "L'exploitation a déjà ses accès à Vault. Ce nom manquerait si elle ne pouvait pas ouvrir le coffre."}
       ],
-      "takeaway": "Un dossier référence les secrets sans les contenir : emplacement, rotation, autorité."
+      "takeaway": "Un dossier référence les secrets sans les contenir : emplacement, rotation, autorité. Une valeur qui y a figuré se remplace tout de suite."
     },
     {
       "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "À 2 h du matin, la part de réponses en `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. Le trafic est normal, et l'API ne renvoie ni 429 ni 529. Depuis 18 h, les traces portent l'étiquette `support-42`. Avant, elles portaient `support-41`. Qu'est-ce que l'astreinte doit trouver dans le dossier pour agir ?",

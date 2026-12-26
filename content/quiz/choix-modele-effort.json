@@ -15,12 +15,12 @@
   ],
   "questions": [
     {
-      "id": "choix-01", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant doit atteindre 90 % de réponses justes, 4 s au p95 et 0,02 $ par requête au plus. Haiku à `high` : 87 %, 1,5 s, 0,002 $. Sonnet à `medium` : 92 %, 3,2 s, 0,012 $. Sonnet à `xhigh` : 95 %, 5,8 s (3,1 s en moyenne), 0,018 $. Opus à `medium` : 97 %, 3,8 s, 0,045 $. Quelle configuration retenir ?",
+      "id": "choix-01", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant doit atteindre 95 % de réponses justes, 4,5 s au p95 et 0,06 $ par requête au plus. Haiku à `high` : 87 %, 1,5 s, 0,002 $. Sonnet à `medium` : 92 %, 3,2 s, 0,012 $. Sonnet à `xhigh` : 96 %, 5,8 s (3,1 s en moyenne), 0,018 $. Opus à `medium` : 97 %, 3,8 s, 0,045 $. Quelle configuration retenir ?",
       "options": [
-        {"t": "Haiku à `high`", "ok": false, "why": "Il est le plus rapide et le moins cher, mais 87 % reste sous les 90 % exigés. Il gagnerait avec un seuil de 85 %."},
-        {"t": "Sonnet à `medium`", "ok": true, "why": "Il est le seul sous les trois limites. Les 5 points de qualité laissés à Opus ne comptent plus une fois le seuil passé."},
-        {"t": "Sonnet à `xhigh`", "ok": false, "why": "Sa moyenne tient sous 4 s, mais la limite porte sur le p95, qui vaut 5,8 s. Il gagnerait si le délai était de 6 s."},
-        {"t": "Opus à `medium`", "ok": false, "why": "Il tient la qualité et la latence, mais coûte plus de deux fois le plafond. Il gagnerait avec un budget de 0,05 $."}
+        {"t": "Haiku à `high`", "ok": false, "why": "Il est le plus rapide et le moins cher, mais 87 % reste loin des 95 % exigés. Il gagnerait avec un seuil de 85 %."},
+        {"t": "Sonnet à `medium`", "ok": false, "why": "Il tient le délai et le budget, mais 92 % passe sous le seuil. Il gagnerait si 90 % suffisaient."},
+        {"t": "Sonnet à `xhigh`", "ok": false, "why": "Sa moyenne tient sous 4,5 s, mais la limite porte sur le p95, qui vaut 5,8 s. Il gagnerait si le délai était de 6 s."},
+        {"t": "Opus à `medium`", "ok": true, "why": "Il est le plus cher des quatre, mais le seul sous les trois limites. Un prix plus bas ne rachète pas une limite dépassée."}
       ],
       "takeaway": "Une limite dure élimine. On compare seulement ce qui reste."
     },

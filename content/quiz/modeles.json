@@ -34,14 +34,14 @@
       "takeaway": "La rétention exigée par un modèle est un filtre d'entrée. Elle passe avant la qualité."
     },
     {
-      "id": "modeles-03", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant RH annonce 25 jours de congé. Le règlement intérieur en prévoit 27 depuis dix jours. L'assistant cite pourtant un passage du règlement, mot pour mot. Il tourne sur Sonnet, à l'effort `medium`, et cherche dans un index construit il y a trois semaines. Quelle action corrige la réponse ?",
+      "id": "modeles-03", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant RH annonce 25 jours de congé. Le règlement intérieur en prévoit 27 depuis dix jours. L'assistant cite pourtant un passage du règlement, mot pour mot. À chaque question, il reçoit cinq passages, tirés d'un index construit il y a trois semaines. Quelle action corrige la réponse ?",
       "options": [
-        {"t": "Passer à Opus, plus fiable sur les règles d'entreprise", "ok": false, "why": "Opus lirait le même passage périmé. Monter de tier aide quand tous les faits sont là et que la conclusion reste fausse."},
-        {"t": "Passer à `high`, pour que Claude vérifie la date du règlement", "ok": false, "why": "Claude raisonne sur ce qu'il reçoit, et l'index ne contient que l'ancienne version. Bon réglage si les deux règlements étaient dans le contexte."},
-        {"t": "Reconstruire l'index, pour fournir le règlement en vigueur", "ok": true, "why": "Le règlement a changé il y a dix jours, après la construction de l'index. Claude a bien lu, mais il a lu l'ancienne version."},
-        {"t": "Passer à un modèle dont la date de coupure est plus récente", "ok": false, "why": "La date de coupure concerne des données publiques. Un règlement interne n'est dans l'entraînement d'aucun modèle."}
+        {"t": "Dater chaque passage de l'index, et dire à Claude de suivre le plus récent", "ok": false, "why": "Le passage le plus récent de l'index reste l'ancien règlement. Bonne correction si les deux versions y étaient."},
+        {"t": "Ajouter un reranker, réglé pour placer les textes récents en tête", "ok": false, "why": "Il trie ce que la recherche a trouvé, et le nouveau texte n'y est pas. Bonne correction si ce texte était trouvé mais mal classé."},
+        {"t": "Relancer l'indexation, à partir des règlements publiés sur l'intranet", "ok": true, "why": "Le règlement a changé après la construction de l'index. Claude a bien lu, mais il a lu l'ancienne version."},
+        {"t": "Envoyer vingt passages au lieu de cinq, pour que Claude compare les versions", "ok": false, "why": "Aucun des vingt ne donnerait 27 jours. Bonne correction si le nouveau texte arrivait au dixième rang."}
       ],
-      "takeaway": "Un problème d'information absente se règle dans le contexte, jamais en montant de tier."
+      "takeaway": "Un texte absent de l'index ne se rattrape ni par le tri, ni par la consigne, ni par le modèle. Apporte la source."
     },
     {
       "id": "modeles-04", "obj": ["A2.1"], "type": "multi", "level": 2, "stem": "Une équipe passe de Haiku 4.5 à Haiku 5.5, dont le tokenizer produit environ 30 % de tokens en plus pour le même texte. Elle garde son `max_tokens`, calé au plus juste, son découpage des documents tous les 1 000 tokens et sa limite de 50 requêtes par minute. Que va-t-elle observer, à textes égaux ? Choisis trois réponses.",
@@ -65,34 +65,34 @@
       "takeaway": "Un ID de modèle se comporte comme un digest d'image, pas comme un tag mobile."
     },
     {
-      "id": "modeles-06", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Un service appelle le même modèle sur l'API Claude et sur Amazon Bedrock. La documentation d'Anthropic annonce son retrait pour le 15 mars. L'équipe ne pourra basculer vers le successeur que le 20 mars, sur les deux plateformes. À quoi doit-elle s'attendre entre ces deux dates ?",
+      "id": "modeles-06", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Un service appelle un modèle sur l'API Claude, et le même sur Amazon Bedrock en secours. La documentation d'Anthropic annonce son retrait pour le 15 mars. La fiche du modèle chez AWS donne une fin de vie au 28 février. L'équipe basculera vers le successeur le 10 mars. À quoi doit-elle s'attendre le 5 mars ?",
       "options": [
-        {"t": "Des erreurs sur les deux, car Anthropic retire un modèle partout à la même date", "ok": false, "why": "Bedrock fixe son propre calendrier. La date d'Anthropic ne dit rien de ce qui s'y passera."},
-        {"t": "Des erreurs 404 sur l'API Claude, et une date de retrait à vérifier sur Bedrock", "ok": true, "why": "Après le retrait, l'API Claude répond 404 sans rediriger. La date de Bedrock se lit dans la documentation d'AWS."},
-        {"t": "Des réponses du successeur sur l'API Claude, et des erreurs 404 sur Bedrock", "ok": false, "why": "L'API Claude ne redirige pas vers le successeur. C'est à ton code de changer d'ID."},
-        {"t": "Des réponses normales sur les deux, car un modèle déprécié répond encore", "ok": false, "why": "C'est vrai entre l'annonce et le 15 mars. Après cette date, le modèle est retiré et les requêtes échouent."}
+        {"t": "L'API Claude renvoie une erreur 404, et Bedrock répond encore normalement", "ok": false, "why": "C'est l'inverse des deux dates données. Ce serait juste entre les deux retraits si Bedrock gardait le modèle plus longtemps."},
+        {"t": "L'API Claude répond encore normalement, et Bedrock refuse les appels", "ok": true, "why": "Un modèle déprécié fonctionne jusqu'à sa date de retrait, le 15 mars. Bedrock suit son propre calendrier, et le secours est déjà fermé."},
+        {"t": "Les deux répondent encore normalement, car le modèle est seulement déprécié", "ok": false, "why": "C'est vrai sur l'API Claude. Sur Bedrock, la date d'AWS est passée depuis cinq jours."},
+        {"t": "Les deux servent déjà le successeur, sous l'identifiant de l'ancien modèle", "ok": false, "why": "Un ID désigne une version figée, et aucun retrait ne redirige les appels. C'est à ton code de changer d'ID."}
       ],
-      "takeaway": "Vérifie la date de retrait plateforme par plateforme, et prévois la bascule toi-même."
+      "takeaway": "Vérifie la date de retrait plateforme par plateforme, et prévois la bascule avant la plus proche."
     },
     {
-      "id": "modeles-07", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un agent tourne sur Opus 5.6 à l'effort `high`. Il est juste, mais trop lent. Pour l'accélérer, un développeur envoie `thinking: {\"type\": \"disabled\"}` et reçoit un 400. Le client a validé ce modèle, qui doit rester en place. Une eval de 300 cas existe. Quelle est la suite ?",
+      "id": "modeles-07", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un agent tourne sur Opus 5.6 à l'effort `low`. Sur l'eval, il atteint 97 % pour un seuil de 90 %, mais il répond en 6 secondes au lieu des 3 exigées. Pour l'accélérer, un développeur envoie `thinking: {\"type\": \"disabled\"}` et reçoit un 400. Quelle est la suite ?",
       "options": [
-        {"t": "Remplacer ce champ par un `budget_tokens` de 1 024, puis relancer l'eval", "ok": false, "why": "Le budget fixe est l'ancien mode de thinking. Les modèles récents le refusent aussi avec un 400."},
+        {"t": "Retirer ce champ, baisser l'effort d'un niveau, puis relancer l'eval", "ok": false, "why": "`low` est déjà le niveau le plus bas. C'est le premier geste quand l'agent tourne à `medium` ou plus haut."},
         {"t": "Retirer ce champ, diviser `max_tokens` par deux, puis relancer l'eval", "ok": false, "why": "Claude ne voit pas `max_tokens`. Il réfléchirait autant, puis serait coupé avant la fin de sa réponse."},
-        {"t": "Retirer ce champ, essayer l'effort `medium` et `low`, puis relancer l'eval", "ok": true, "why": "Sur Opus 5.6, le thinking est toujours actif. L'effort est le réglage prévu pour le réduire, et l'eval dira si la qualité tient."},
-        {"t": "Garder ce champ, passer à Haiku 5.5 à `medium`, puis relancer l'eval", "ok": false, "why": "Haiku 5.5 accepte ce champ, mais le client a validé Opus. Bonne piste si le modèle était libre."}
+        {"t": "Remplacer ce champ par un `budget_tokens` de 1 024, puis relancer l'eval", "ok": false, "why": "Le budget fixe est l'ancien mode de thinking. Les modèles récents le refusent aussi avec un 400."},
+        {"t": "Retirer ce champ, essayer Sonnet 5.6 à `medium`, puis relancer l'eval", "ok": true, "why": "Le thinking d'Opus 5.6 ne se coupe pas et l'effort est au minimum. Il reste 7 points de marge pour descendre d'un tier plus rapide."}
       ],
-      "takeaway": "Quand le thinking ne se coupe pas, baisse l'effort pour gagner en latence et en coût."
+      "takeaway": "Quand le thinking ne se coupe pas, baisse l'effort. S'il est déjà au plus bas et que la qualité a de la marge, descends d'un tier."
     },
     {
-      "id": "modeles-08", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Un assistant envoie à Sonnet 5.6 tout un corpus de 900 000 tokens à chaque question. Sur 100 questions test, 22 réponses oublient un document pourtant envoyé. Quand ce document est envoyé seul, la réponse est juste. Un architecte veut passer à Opus « pour sa fenêtre d'un million de tokens ». Que lui répondre ?",
+      "id": "modeles-08", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Une équipe passe de Sonnet 4.6 à Sonnet 5.6 sans toucher à ses réglages. Son assistant lit 300 000 tokens de documents par question, et cite ceux qui répondent. Sur 100 questions test, 22 réponses oublient les derniers documents. Ces 22 réponses, et elles seules, s'arrêtent à 2 000 tokens de sortie, thinking compris. Un architecte veut passer à Opus « pour sa grande fenêtre ». Que faire d'abord ?",
       "options": [
-        {"t": "Passe à Opus : la fenêtre de Sonnet est trop petite pour lire la fin du corpus", "ok": false, "why": "Toute la gamme actuelle a une fenêtre d'un million de tokens. Le corpus entre en entier dans les deux modèles."},
-        {"t": "Garde Sonnet et augmente `max_tokens` : il n'a pas la place de tout citer", "ok": false, "why": "Il reste environ 100 000 tokens, largement assez pour une réponse. Une réponse coupée se verrait dans `stop_reason`, et ici les réponses sont complètes."},
-        {"t": "Garde Sonnet et monte l'effort : il ne raisonne pas assez pour un tel corpus", "ok": false, "why": "Le document envoyé seul donne une réponse juste, donc le raisonnement suffit. Bon réglage si la réponse restait fausse avec ce seul document."},
-        {"t": "Garde Sonnet et trie avant d'envoyer : un contexte trop plein nuit au rappel", "ok": true, "why": "Envoyé seul, le document est compris. Noyé dans 900 000 tokens, il est oublié. C'est le context rot. Opus a la même fenêtre et le même défaut."}
+        {"t": "Passer à Opus, pour que les documents et la réponse tiennent ensemble", "ok": false, "why": "Sonnet 5.6 a la même fenêtre d'un million de tokens, et elle est remplie à moins de la moitié. La place ne manque pas."},
+        {"t": "Trier les documents, pour n'envoyer que les passages utiles à la question", "ok": false, "why": "Les réponses qui vont au bout n'oublient rien, donc Claude retrouve ce qu'il a lu. Bon choix si des réponses complètes oubliaient des documents."},
+        {"t": "Monter l'effort, pour que Claude relise tous les documents avant de citer", "ok": false, "why": "Le thinking prendrait encore plus de place dans la même limite. Bon choix si les réponses complètes concluaient mal."},
+        {"t": "Relever la limite de sortie, réglée au plus juste pour l'ancien modèle", "ok": true, "why": "Le nouveau tokenizer compte environ 30 % de tokens en plus, et le thinking entre dans `max_tokens`. Les réponses sont coupées avant les dernières citations."}
       ],
-      "takeaway": "Une grande fenêtre est une capacité commune à la gamme. Elle ne justifie ni un tier ni un contexte plein."
+      "takeaway": "Une grande fenêtre est commune à toute la gamme. Avant de changer de tier, regarde si la réponse est mauvaise ou coupée."
     },
     {
       "id": "modeles-09", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Deux modèles extraient des clauses. Avec le premier, un essai coûte 0,06 $, il en faut deux par document en moyenne, et 8 % des documents finissent chez un juriste. Avec le second, un essai coûte 0,10 $, un seul suffit, et 1 % des documents finissent chez un juriste. Une reprise par un juriste coûte 5 $. Que conclure ?",

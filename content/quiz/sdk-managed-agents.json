@@ -358,27 +358,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un programme utilise l'Agent SDK avec `maxTurns: 10`, et enregistre le texte du dernier message comme diagnostic. Certains diagnostics s'arrêtent au milieu de l'enquête. D'autres ne contiennent qu'un message de connexion refusée par l'API. Quelle modification empêche d'enregistrer ces deux sortes de faux résultats ?",
+      "stem": "Un programme utilise l'Agent SDK avec `maxTurns: 40`, et enregistre le texte du message `result` comme diagnostic. Les enquêtes finissent toujours en moins de dix tours. Certains matins, pourtant, la base contient des « diagnostics » qui disent seulement que la connexion à l'API a été refusée. Quelle modification empêche de les enregistrer ?",
       "options": [
         {
-          "t": "Lire `subtype` et `is_error` dans le message `result` avant d'enregistrer",
+          "t": "Enregistrer seulement si `subtype` vaut `success`",
+          "ok": false,
+          "why": "Quand l'API est injoignable, `subtype` vaut encore `success`. Ce test écarte les arrêts par limite de tours ou par budget."
+        },
+        {
+          "t": "Enregistrer le dernier message de l'assistant, au lieu du `result`",
+          "ok": false,
+          "why": "Ce texte ne dit pas si l'enquête a abouti : seul le `result` porte les champs de fin. Utile pour garder la trace d'une conversation."
+        },
+        {
+          "t": "Enregistrer seulement si `is_error` vaut `false`",
           "ok": true,
-          "why": "`subtype` signale l'arrêt par limite de tours. `is_error` signale la panne de l'API, que `subtype` ne montre pas."
+          "why": "`is_error` passe à `true` quand l'API refuse la requête, alors que `subtype` n'en montre rien. Garde aussi le test de `subtype`, pour les arrêts par limite."
         },
         {
-          "t": "Lire `subtype` dans le message `result`, et ne garder que `success`",
+          "t": "Reprendre la session avec `resume`, avant de l'enregistrer",
           "ok": false,
-          "why": "L'arrêt à dix tours est bien écarté. Mais quand l'API est injoignable, `subtype` vaut encore `success`."
-        },
-        {
-          "t": "Porter `maxTurns` à 40, pour que l'enquête ait le temps d'aboutir",
-          "ok": false,
-          "why": "Moins d'enquêtes seront coupées, mais une panne de l'API sera toujours enregistrée. C'est un bon réglage une fois les arrêts détectés."
-        },
-        {
-          "t": "Poursuivre chaque session avec `resume`, pour que l'agent puisse conclure",
-          "ok": false,
-          "why": "Il faut d'abord savoir quelles sessions sont inachevées. La reprise convient ensuite aux enquêtes arrêtées par la limite de tours."
+          "why": "L'API refuserait encore la connexion, et rien ne dirait au programme que le texte est faux. Bon choix une fois l'échec détecté."
         }
       ],
       "takeaway": "Une fin de flux n'est pas une réussite. Lis `subtype` et `is_error`."
