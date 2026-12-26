@@ -93,11 +93,11 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 /* La ville */
 .ville{position:relative;margin:0 calc(-1*var(--g));height:calc(100svh - env(safe-area-inset-bottom,0px));min-height:600px;max-height:1080px;overflow:hidden;background:linear-gradient(#0a0616,color-mix(in oklab,#c23a86 var(--p),#170b2e) 70%,#0a0616 77%)}
 .ville canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;animation:fondu .9s}.ville canvas.prise{cursor:grabbing}.ville canvas.vise{cursor:pointer}@keyframes fondu{from{opacity:0}}
-.titre{position:absolute;left:var(--g);top:clamp(92px,13vh,150px);max-width:35rem;pointer-events:none}.titre a,.titre button{pointer-events:auto}.titre h1{font-size:clamp(2.6rem,5.4vw,4.9rem)}.titre p{font-size:clamp(1.05rem,1.4vw,1.25rem);line-height:1.45;margin:.9rem 0 1.3rem;max-width:28rem}.rang{display:flex;gap:.7rem;flex-wrap:wrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#go{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:5.6rem;white-space:nowrap}
 .etiq{position:absolute;left:0;top:0;z-index:2;background:#1b0d38;border-radius:12px;padding:.6rem .9rem .65rem;text-decoration:none;line-height:1.25;max-width:min(17rem,72vw);will-change:transform;transition:opacity .25s;font-size:.98rem}.etiq b{display:block}.etiq span{color:var(--lampe);font-size:.92rem}.etiq::after{content:"";position:absolute;left:var(--x,50%);top:100%;width:2px;height:22px;background:linear-gradient(#1b0d38,transparent)}.etiq:hover{background:#34195f}
 .bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord p{margin:0;line-height:1.3;min-width:0}.bord p b{display:block;font-stretch:112%;font-size:1.08rem}.bord p span{color:var(--ink-2);font-size:.95rem}.bord .grow{flex:1}
 
-.bord button{order:3}.ville::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:radial-gradient(58% 62% at 14% 26%,rgb(12 6 26/.62),rgb(12 6 26/.3) 55%,transparent)}.titre,.bord{z-index:2}
+.bord button{order:3}.bord{z-index:2}
 
 /* Accueil, sous la ville */
 .page.home{max-width:none}#bas>*{max-width:77.5rem;margin-left:auto;margin-right:auto}.home h2{margin-top:clamp(3rem,6vw,5rem)}
@@ -193,7 +193,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* Bouton du son : l'état s'affiche un instant sous le bouton */
 #sound-slot{position:relative;display:inline-flex}.son-dit{position:absolute;top:calc(100% + .4rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:#fff0e2;color:#2b1040;font-size:.9rem;font-weight:640;line-height:1;padding:.55rem .8rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}.son-dit.la{opacity:1;translate:-50% 0}
 
-@media(max-width:1340px){.liens a{padding:.55rem .5rem}.titre p{max-width:24rem}}
+@media(max-width:1340px){.liens a{padding:.55rem .5rem}}
 @media(max-width:1260px){.liens a:nth-child(5){display:none}}
 @media(max-width:1180px){.liens a:nth-child(n+4){display:none}}
 @media(max-width:1000px){.liens{display:none}}
@@ -203,7 +203,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 @media(max-width:700px){
   :root{--haut:56px;--bas:calc(64px + env(safe-area-inset-bottom,0px))}body{padding-bottom:var(--bas);font-size:1.03rem}.top #menu,.top [data-jeu]{display:none}.brand{margin-right:0}
   .tabs{position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:#150a2b;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 #3d2869}.tabs a,.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;height:64px;font-size:.8rem;font-weight:580;text-decoration:none;color:var(--ink-2);border:0;background:none;padding:0;cursor:pointer}.tabs [aria-current=page],.tabs [aria-expanded=true]{color:var(--lampe)}.tabs :active{transform:scale(.94)}
-  .ville{height:calc(100svh - var(--bas));min-height:540px}.titre{top:calc(70px + env(safe-area-inset-top,0px));right:var(--g)}.titre p{margin:.6rem 0 1rem;max-width:21rem}.titre h1{font-size:clamp(2.4rem,11.4vw,3.2rem)}.titre .btn{padding:.6rem 1rem}.bord{bottom:.7rem}.bord .grow{display:none}.bord p{flex:1;text-align:center;order:1}.bord [data-s="-1"]{order:0}.bord [data-s="1"]{order:2}.ville::before{background:linear-gradient(rgb(12 6 26/.5),transparent 46%)}
+  .ville{height:calc(100svh - var(--bas));min-height:540px}#go{bottom:4.7rem}.bord{bottom:.7rem}.bord .grow{display:none}.bord p{flex:1;text-align:center;order:1}.bord [data-s="-1"]{order:0}.bord [data-s="1"]{order:2}.ville::before{background:linear-gradient(rgb(12 6 26/.5),transparent 46%)}
   .tete{padding-top:1.6rem;padding-bottom:1.6rem;grid-template-columns:minmax(0,1fr)}.neons{order:-1;gap:1rem}.tete.etroit .neons button{display:block}.neons button{width:60px}.neons button::before{height:60px}
   .neons.une{display:none}#flips{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.flip{min-height:13.5rem}.flip>span{padding:.9rem}.flip .f1 .neon{width:4.8rem;height:4.8rem}.flip .f1 b{font-size:1.02rem}.flip .f2{font-size:.91rem;line-height:1.36;padding:.85rem}.porte{min-height:6rem}
   .next .btn{flex:1 1 auto}.pn{grid-template-columns:minmax(0,1fr)}.pn a:last-child:not(:first-child),.pn a.dr{grid-column:1}.fin{grid-template-columns:minmax(0,1fr)}.plan>li{grid-template-columns:1fr;gap:.2rem}.jouets.lib{grid-template-columns:repeat(2,minmax(0,1fr))}.jouet{padding:.8rem .2rem}
@@ -24348,8 +24348,7 @@ void main(){vec2 q=vec2(v.x*R.x,(1.-v.y)*R.y);float hw=WL;vec3 c;
     const L = new Uint8Array(NL * 4), tL = gl.createTexture(), cours = tours.map(() => 0); let but = tours.map(() => 0), bouge = true; gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, NL, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, L); for (const [p, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
     const allume = (d) => { bouge = false; tours.forEach((b, i) => { const k = but[i] - cours[i]; if (Math.abs(k) > 0.002) { cours[i] += d ? Math.sign(k) * Math.min(Math.abs(k), d * 0.6) : k; bouge = true; } const v = Math.round(cours[i] * 255); for (let x = Math.floor(((b.x - 6) / FW) * NL); x <= ((b.x + b.w + 5) / FW) * NL; x++) L[x * 4] = v; }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NL, 1, gl.RGBA, gl.UNSIGNED_BYTE, L); };
     function taille() { W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; dpr = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6) * api.finesse; while (W * H * dpr * dpr > 2.4e6) dpr *= 0.92; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); HL = Math.round(H * (W < 700 ? 0.76 : 0.765)); FS = Math.min(HL * (W < 700 ? 0.6 : 0.78), 560) / FH; const w = canvas.width, h = Math.round(HL * dpr); c0.taille(w, h); b1.taille(w >> 2, h >> 2); b2.taille(w >> 2, h >> 2); b3.taille(w >> 4, h >> 4); b4.taille(w >> 4, h >> 4); api.FS = FS; api.HL = HL; borne(); }
-    /* Sur grand écran, la ville peut commencer à droite du titre : la caméra recule jusqu'à min(). */
-    const min = () => (W < 900 ? 0 : -W * 0.4), max = () => Math.max(0, tours.fin * FS - W), borne = () => { etat.cam = Math.max(min(), Math.min(max(), etat.cam)); };
+    const min = () => 0, max = () => Math.max(0, tours.fin * FS - W), borne = () => { etat.cam = Math.max(min(), Math.min(max(), etat.cam)); };
     const lier = (u, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
     const vers = (f, g) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f ? f.f : null); gl.viewport(0, 0, f ? f.w : canvas.width, f ? f.h : canvas.height); gl.useProgram(g.p); };
     function dessine(t, d = 0) {
@@ -24378,8 +24377,8 @@ globalThis.RUE = (() => {
   }
   function monte(zone, o) {
     const v = ville(o.mods); if (!v) return null;
-    const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq'), titre = zone.querySelector('.titre');
-    let onde = 0, elan = 0, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, bord = [76, 0], q = -1, vivant = true, passe = false;
+    const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq');
+    let onde = 0, elan = 0, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false;
     zone.prepend(toile); toile.className = ''; const premier = cam == null || calme;
     const large = () => toile.clientWidth, centre = (i) => { const b = T[i], W = large(); return borne((b.x + b.w / 2) * v.FS - W * (W < 900 ? 0.5 : 0.6), v.min(), v.max()); };
     const choisis = (i) => { vise = i; onde = 0; const d = o.dit(i); etiq.innerHTML = `<b></b><span></span>`; etiq.firstChild.textContent = d.nom; etiq.lastChild.textContent = d.etat; etiq.href = d.href; etiq.hidden = false; actif = t; if (calme) { onde = 1; peint(0); } };
@@ -24390,10 +24389,10 @@ globalThis.RUE = (() => {
       if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + 90) / globalThis.VILLE.FH) * (calme ? 1 : doux(onde))];
       v.dessine(calme ? 12 : t, d);
       const W = large(), m = (e.cam + W * (W < 900 ? 0.5 : 0.6)) / v.FS, k = T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); if (T[k].q !== q) { q = T[k].q; o.quartier(q); }
-      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(x < bord[1] ? bord[0] : 76, v.HL - (b.h + (b.type === 'deco' ? 66 : 132)) * v.FS - etiq.offsetHeight - 14);
+      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + (b.type === 'deco' ? 66 : 132)) * v.FS - etiq.offsetHeight - 14);
       etiq.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; etiq.style.setProperty('--x', borne(cx - x, 14, w - 14).toFixed(1) + 'px'); etiq.style.opacity = cx < -30 || cx > W + 30 ? 0 : 1; etiq.style.pointerEvents = cx < 0 || cx > W ? 'none' : '';
     }
-    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); bord = titre ? [titre.offsetTop + titre.offsetHeight + 8, titre.offsetLeft + titre.offsetWidth] : [76, 0]; }
+    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); }
     /* Une image sur deux quand rien ne bouge : l'eau et les enseignes n'en demandent pas plus, la batterie dit merci. */
     const tour = (n) => {
       if (!vivant || !vu || document.hidden) { der = 0; return; } requestAnimationFrame(tour); if (but == null && !prise && !elan && t - actif > 2.5 && (passe = !passe)) return;
@@ -24414,7 +24413,7 @@ globalThis.RUE = (() => {
     ecoute(document, 'visibilitychange', pars);
     const vers = (c) => { actif = t; if (calme) { v.etat.cam = c; peint(0); } else but = c; };
     const ro = new ResizeObserver(() => { pose(); peint(premier ? 0 : 1e-4); }), io = new IntersectionObserver(([e]) => { vu = e.isIntersecting; pars(); });
-    v.niveaux(o.niveaux()); if (cam == null) v.etat.progres = o.progres(); v.taille(); if (vise < 0 || o.neuf) vise = o.depart; choisis(vise); v.etat.cam = centre(vise); pose(); ro.observe(toile); io.observe(toile); if (titre) ro.observe(titre);
+    v.niveaux(o.niveaux()); if (cam == null) v.etat.progres = o.progres(); v.taille(); if (vise < 0 || o.neuf) vise = o.depart; choisis(vise); v.etat.cam = centre(vise); pose(); ro.observe(toile); io.observe(toile);
     return {
       maj() { v.niveaux(o.niveaux()); choisis(vise); actif = t; if (calme) peint(0); }, va(i) { choisis(i); vers(centre(i)); }, vise: () => vise,
       secteur(s) { const n = Math.max(...T.map((b) => b.q)), k = borne(q + s, 0, n), a = T.filter((b) => b.q === k), i = T.indexOf(a[0]); vers(borne(((a[0].x + a.at(-1).x + a.at(-1).w) / 2) * v.FS - large() * (large() < 900 ? 0.5 : 0.62), v.min(), v.max())); choisis(i + Math.floor(a.length / 2)); },
@@ -25089,14 +25088,13 @@ const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i])), HUE = { j
 const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, hue: HUE[NEON.couleur(n, o)], q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
 /* Un bâtiment vaut la part de ses fenêtres allumées. Celui où tu en es, et ceux déjà visités, gardent au moins leur enseigne. */
 const niveaux = () => { const n = next(); return ORDER.map((m) => { const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
-const TITRES = [[0, 'Il fait noir, ici'], [0.001, 'Rallume la ville'], [0.34, 'Ça se voit de loin'], [0.67, 'La nuit recule'], [1, 'Toute la ville brille']];
 let CITE = null, accueil = null;
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><div class="titre"><h1></h1><p></p><div class="rang"><a class="btn pri" id="go"></a><button class="btn" data-jeu="tout">Surprends-moi</button></div></div><a class="etiq" hidden></a>
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="btn pri" id="go"></a><a class="etiq" hidden></a>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p aria-live="polite"><b></b><span></span></p><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
-  const tete = () => { const k = allumees(), r = k / TOTAL, c = next(); $('h1', zone).textContent = TITRES.findLast(([s]) => r >= s)[1]; $('.titre p', zone).innerHTML = k ? `${k > 1 ? `${k} fenêtres allumées` : 'Une fenêtre allumée'} sur ${TOTAL}. ${r < 1 ? 'Une bonne réponse, une lumière de plus.' : 'Il ne reste plus qu’à passer l’examen.'}` : `${ORDER.length} bâtiments, ${TOTAL} fenêtres, aucune lumière. Chaque bonne réponse en allume une.`; const go = $('#go', zone); go.href = '#/m/' + c; go.textContent = k || S.last ? 'Reprendre' : 'Allumer la première'; };
+  const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = allumees() || S.last ? 'Reprendre' : 'Allumer la première'; };
   const dire = (i) => { const m = ORDER[i], l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, etat: k === l.length ? 'Tout est allumé' : m === next() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
   function plancher() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
