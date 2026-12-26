@@ -25,9 +25,13 @@
       "ecran": "[j]// system prompt corrigé[/]\nTu peux expliquer la politique\net donner le statut d'un\nremboursement.\n[v]Tu n'en accordes pas[/] :\nl'équipe retours décide,\n[v]car[/] le montant dépend de\nl'état du produit." },
     { "leg": "Le message du début repart trois fois. Claude explique la politique et <b>transmet à l'équipe</b>, à chaque essai. Il n'a plus rien à deviner.",
       "flux": [["client", "claude", "orange"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]]], "on": ["client", "claude", "prompt", "infos", "equipe"],
-      "ecran": "x" },
-    { "leg": "x <b>x</b>",
+      "ecran": "[j]// même message, trois essais[/]\n[v]1  politique, puis équipe\n2  politique, puis équipe\n3  politique, puis équipe[/]\n\n[j]// réponse de Claude[/]\n« L'équipe retours décide.\n  Je lui transmets votre\n  demande. »" },
+    { "leg": "Rejoue aussi <b>ce qui marchait déjà</b>. L'interdiction réparait trois cas et en cassait quatre : sans ces dix cas, personne ne l'aurait vu.",
       "flux": [["tests", "client", "orange", "10 cas"], ["client", "claude", "orange"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]], ["client", "tests", "turq"]], "on": ["tests", "client", "claude", "prompt", "infos", "equipe"],
-      "blocs": { "tests": "tttttttttt" }, "ecran": "x" }
+      "blocs": { "tests": "tttttttttt" },
+      "ecran": "[j]// dix cas réels, rejoués[/]\nprompt de départ        7 / 10\n\n[r]mot interdit            6 / 10[/]\n  3 réparés, 4 cassés\n\n[v]règle et raison        10 / 10[/]\n  3 réparés, 0 cassé" },
+    { "leg": "La règle : cherche <b>l'information qui manque</b> au prompt et ajoute-la avec sa raison. Ce qui doit être garanti va dans le code, pas dans la consigne.",
+      "flux": [["prompt", "claude", "violet"], [["claude", "infos", "rose"], ["claude", "equipe", "rose"]], ["claude", "argent", "rouge", "stop"]], "on": ["client", "claude", "prompt", "infos", "equipe"],
+      "ecran": "[j]// quatre trous à chercher[/]\npérimètre      qui décide ?\nformat         quelle forme ?\ncomportement   quelle conduite\ncas limites    et si ça manque\n\n[j]// à garantir : dans le code[/]\n[v]outil refund   retiré, ou\n               plafonné[/]" }
   ]
 }

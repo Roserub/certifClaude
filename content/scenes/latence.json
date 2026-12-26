@@ -17,7 +17,7 @@
       "blocs": { "barre": "jjrrrrrrrrvv" }, "txt": { "total": "46 s" },
       "ecran": "6 appels × 1,2 s       [v]7,2 s[/]\n1 800 tokens ÷ 60/s     [v]30 s[/]\noutils, l'un après      [v]9 s[/]\n  l'autre\ntotal                 [r]46,2 s[/]" },
     { "leg": "Le réflexe habituel, c'est le prompt caching. Il n'agit que sur l'attente du premier token : <b>3 secondes gagnées sur 46</b>.",
-      "flux": [["code", "claude", "jaune", "préfixe en cache"], ["claude", "code", "rose"]], "on": ["code", "claude"],
+      "flux": [["code", "claude", "jaune", "prompt caching"], ["claude", "code", "rose"]], "on": ["code", "claude"],
       "blocs": { "barre": "jrrrrrrrrvv." }, "txt": { "total": "43 s" },
       "ecran": "[j]// attente du premier token[/]\navant   6 × 1,2 s = 7,2 s\naprès   6 × 0,7 s = [v]4,2 s[/]\n\n[j]// écriture et outils[/]\ninchangés" },
     { "leg": "Claude demande trois outils dans la même réponse. Si ton code les lance <b>l'un après l'autre</b>, leurs attentes s'additionnent.",

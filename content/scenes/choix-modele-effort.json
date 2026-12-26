@@ -4,9 +4,9 @@
     "code": { "g": "code", "nom": "Ton code", "ord": [1, 1], "tel": [1, 1] },
     "claude": { "g": "claude", "nom": "Haiku", "ord": [2, 1], "tel": [2, 1] },
     "effort": { "type": "jauge", "c": "jaune", "nom": "Effort : medium", "ord": [3, 1], "tel": [3, 1] },
-    "echecs": { "type": "blocs", "c": "turq", "nom": "Échecs, max 8 %", "ord": [1, 2], "tel": [1, 2] },
-    "p95": { "type": "blocs", "c": "turq", "nom": "p95, max 3 s", "ord": [2, 2], "tel": [2, 2] },
-    "cout": { "type": "blocs", "c": "turq", "nom": "Coût, max 0,01 $", "ord": [3, 2], "tel": [3, 2] }
+    "echecs": { "type": "blocs", "c": "turq", "nom": "Échecs max 8 %", "ord": [1, 2], "tel": [1, 2] },
+    "p95": { "type": "blocs", "c": "turq", "nom": "p95 max 3 s", "ord": [2, 2], "tel": [2, 2] },
+    "cout": { "type": "blocs", "c": "turq", "nom": "Coût max 0,01 $", "ord": [3, 2], "tel": [3, 2] }
   },
   "tubes": [["code", "claude"], ["effort", "claude"], ["claude", "echecs", { "ord": "v", "tel": "v" }], ["claude", "p95"], ["claude", "cout", { "ord": "v", "tel": "v" }]],
   "etapes": [

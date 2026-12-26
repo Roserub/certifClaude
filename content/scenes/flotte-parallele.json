@@ -23,7 +23,7 @@
     { "leg": "La <b>file de merge</b> teste chaque PR sur main plus celles qui la précèdent. La seconde est refusée avant de toucher main.",
       "flux": [["revue", "file", "rose", "PR 1"], ["file", "main", "turq"], ["revue", "file", "rose", "PR 2"], ["file", "main", "rouge", "stop"]], "on": ["revue", "file", "main"],
       "blocs": { "file": "tx.." }, "nom": { "file": "File de merge" },
-      "ecran": "main + PR 1            [v]vert[/]\nPR 1                   [v]fusionnée[/]\n\nmain + PR 1 + PR 2     [r]rouge[/]\nPR 2                   [r]sortie[/]" },
+      "ecran": "main + PR 1            [v]vert[/]\nPR 1                 [v]fusionnée[/]\n\nmain + PR 1 + PR 2     [r]rouge[/]\nPR 2                   [r]sortie[/]" },
     { "leg": "Mieux vaut éviter le conflit : le <b>contrat partagé est fusionné avant</b> le départ. Après un git fetch, les deux agents partent de la même base.",
       "flux": [["orch", "contrat", "jaune", "fusionné"], [["contrat", "a", "jaune"], ["contrat", "b", "jaune"]], [["a", "revue", "rose"], ["b", "revue", "rose"]], ["revue", "file", "rose"], ["file", "main", "turq"]], "on": ["orch", "contrat", "a", "b", "revue", "file", "main"],
       "blocs": { "file": "tt.." },

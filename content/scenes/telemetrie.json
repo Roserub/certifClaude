@@ -4,7 +4,7 @@
     "agent": {"g": "code", "nom": "Orchestrateur", "ord": [1, 1], "tel": [1, 1]},
     "sous": {"g": "claude", "nom": "Sous-agent", "ord": [2, 1], "tel": [2, 1]},
     "dossier": {"g": "dossier", "c": "orange", "nom": "Dossier client", "ord": [3, 1], "tel": [3, 1]},
-    "trace": {"type": "blocs", "c": "turq", "nom": "Trace de la tâche", "ord": [1, 2], "tel": [2, 3]},
+    "trace": {"type": "blocs", "c": "turq", "nom": "La trace", "ord": [1, 2], "tel": [2, 3]},
     "spans": {"type": "blocs", "c": "rose", "nom": "Ses spans", "ord": [2, 2], "tel": [2, 2]},
     "bord": {"type": "afficheur", "c": "jaune", "nom": "Tableau de bord", "ord": [4, 2], "tel": [3, 3]}
   },

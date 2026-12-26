@@ -30,7 +30,7 @@
       "ecran": "[j]# 1 000 demandes[/]\n           workflow    agent\nClaude         40 €    220 €\nreprises    1 080 €    540 €\ntotal       [r]1 120 €[/]    [v]760 €[/]" },
     { "leg": "Mieux encore, l'hybride : ton code traite le cas courant, et <b>l'agent ne reprend que les échecs</b>, sous un plafond.",
       "flux": [["code", "factures", "turq", "820 réussies"], ["code", "claude", "turq", "180 échecs"], ["claude", "code", "rose", "90 rattrapées"], ["code", "humain", "orange", "90 reprises"]], "on": ["code", "factures", "claude", "humain"],
-      "blocs": { "parcours": "tttrrr" }, "txt": { "cout": "620 €" }, "nom": { "parcours": "Code, puis agent" },
+      "blocs": { "parcours": "tttrrr" }, "txt": { "cout": "620 €" }, "nom": { "parcours": "Code puis agent" },
       "ecran": "[j]# hybride[/]\nr = workflow(demande)\nif not controle(r):\n    r = agent(demande,\n        max_tours=[v]15[/],\n        budget_eur=[v]1[/])\nif not controle(r):\n    reprise_humaine()" },
     { "leg": "Commence par <b>un seul appel</b> bien outillé. S'il ne suffit pas, demande qui doit décider de la suite : ton code, ou Claude.",
       "flux": [["code", "claude", "turq", "un appel"], ["claude", "code", "rose", "la réponse"]], "on": ["code", "claude"],

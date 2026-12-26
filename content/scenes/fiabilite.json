@@ -21,7 +21,7 @@
       "ecran": "ton code     3 tentatives\nSDK        × 3\ngateway    × 3\n\ntotal       [r]27 appels[/]\n\n[j]// pour une seule demande[/]" },
     { "leg": "Garde <b>une seule couche</b> de retry, celle du SDK. Elle attend de plus en plus longtemps (backoff), avec une part de hasard (jitter).",
       "flux": [["code", "sdk", "turq"], ["sdk", "gw", "turq"], ["gw", "claude", "rouge", "stop"], ["gw", "http", "rouge"]], "on": ["code", "sdk", "gw", "http"], "mal": ["claude"],
-      "blocs": { "essais": "x.x...x....." }, "nom": { "code": "Ton code", "sdk": "SDK × 3", "gw": "Gateway", "essais": "3 appels espacés" },
+      "blocs": { "essais": "x.x...x....." }, "nom": { "code": "Ton code", "sdk": "SDK × 3", "gw": "Gateway", "essais": "3 appels" },
       "ecran": "client = anthropic.Anthropic(\n    max_retries=[v]2[/]\n)\n\n[j]# 1 appel + 2 retries[/]\n[j]# retry-after s'il existe,[/]\n[j]# sinon de 0,5 à 8 s[/]" },
     { "leg": "Toujours 529 ? Le <b>circuit breaker</b> s'ouvre : la gateway n'appelle plus cette cible et bascule vers un autre modèle, déjà évalué.",
       "flux": [["code", "sdk", "turq"], ["sdk", "gw", "turq"], ["gw", "secours", "violet", "fallback"], ["gw", "http", "turq"]], "on": ["code", "sdk", "gw", "secours", "http"],

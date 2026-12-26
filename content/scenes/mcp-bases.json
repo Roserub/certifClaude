@@ -8,7 +8,7 @@
     "crm": { "g": "base", "c": "jaune", "nom": "CRM interne", "ord": [4, 1], "tel": [3, 2] },
     "hote": { "g": "code", "nom": "Ton application", "ord": [3, 2], "tel": [2, 3] },
     "client": { "g": "prise", "c": "turq", "nom": "Client MCP", "ord": [4, 2], "tel": [3, 3] },
-    "qui": { "type": "afficheur", "c": "jaune", "nom": "Où est le client", "ord": [1, 2], "tel": [1, 2] }
+    "qui": { "type": "afficheur", "c": "jaune", "nom": "Lieu du client", "ord": [1, 2], "tel": [1, 2] }
   },
   "tubes": [["claude", "connector"], ["connector", "public"], ["connector", "mur"], ["mur", "crm"], ["claude", "hote"], ["hote", "client"], ["client", "crm"]],
   "etapes": [

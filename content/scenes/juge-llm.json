@@ -5,7 +5,7 @@
     "juge": {"g": "claude", "nom": "Juge LLM", "ord": [2, 1], "tel": [2, 1]},
     "vj": {"type": "blocs", "c": "rose", "nom": "Avis du juge", "ord": [3, 1], "tel": [3, 1]},
     "experts": {"g": "toi", "nom": "Experts", "ord": [2, 2], "tel": [2, 2]},
-    "vh": {"type": "blocs", "c": "orange", "nom": "Avis des experts", "ord": [3, 2], "tel": [3, 2]},
+    "vh": {"type": "blocs", "c": "orange", "nom": "Avis d'experts", "ord": [3, 2], "tel": [3, 2]},
     "accord": {"type": "afficheur", "c": "jaune", "nom": "Accord brut", "ord": [4, 1], "tel": [2, 3]},
     "kappa": {"type": "afficheur", "c": "turq", "nom": "Kappa", "ord": [4, 2], "tel": [3, 3]}
   },
