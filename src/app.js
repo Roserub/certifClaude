@@ -187,7 +187,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok); const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? (ok ? 'Allumer la suivante' : 'Me venger') : 'Voir le résultat'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Ouvrir la porte qui l'explique</button>` : ''}</div>`);
+      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok); const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? (ok ? 'Allumer la suivante' : 'Me venger') : 'Voir le résultat'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.ver', el).append(r); b.focus({ preventScroll: true }); } });
     el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
   const finish = () => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false; box.innerHTML = `<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="row">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`; suivre(box.firstElementChild); $('[data-z]', box).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); }; };
@@ -218,12 +218,23 @@ function moduleView(id, anchor) {
   const face = (x) => { const k = key(x), P = (F.portes || {})[k] || {}, R = REST[k] || []; return { d: P.dessin || R[0] || 'livre', a: P.accroche || R[1] || '', t: ($('h2>span', x) || $('h2', x)).textContent }; };
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
-  const enter = (x, go, discret) => { tais(); open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
-  rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
-  const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => glisse($('.coupure')); rooms.at(-1)?.append(fin);
+  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (x.hidden) $('.plus').click(); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
+  if (suivi) parcours();
+  else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
+  if (!suivi) { const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => glisse($('.coupure')); rooms.at(-1)?.append(fin); }
+  function parcours() {
+    const fiche = rooms.find((x) => key(x) === 'fiche-de-revision'), fil = rooms.filter((x) => x !== fiche);
+    $('.cours>.row').hidden = true; $('.cours').classList.add('suivi');
+    fil.forEach((x, k) => { const P = (F.portes || {})[key(x)] || {}; $('h2', x).before(h(`<p class="etape">${k + 1} sur ${fil.length}</p>`)); if (P.lien) $('h2', x).after(h(`<p class="lien">${e(P.lien)}</p>`)); });
+    if (fiche) { const b = h('<button class="fold plus" aria-expanded="false">En plus : la fiche de révision</button>').firstElementChild; b.onclick = () => { fiche.hidden = !fiche.hidden; b.setAttribute('aria-expanded', !fiche.hidden); }; fiche.before(b); fiche.hidden = S.mode !== 'txt'; }
+    /* Les cartes reprennent la notion : elles viennent après le parcours, pas avant. */
+    const r = $('.retourne'); $('h2', r).textContent = 'Récapitule : retourne les cartes'; $('.cours').after(r);
+    const vu = new IntersectionObserver((es) => es.forEach((z) => { if (z.isIntersecting) { seen()[key(z.target.parentElement)] = 1; save(); vu.unobserve(z.target); } })); fil.forEach((x) => vu.observe($('.etape', x)));
+  }
   $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); $$('.fold', body).forEach((f) => f.set(S.mode === 'txt')); enter(S.mode === 'txt' ? rooms[0] : null); };
   $$('.lab', main).forEach((l) => window.LABS[l.dataset.lab]?.(l));
-  const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); enter(null);
+  const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null, tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
@@ -264,13 +275,14 @@ addEventListener('hashchange', tais);
 
 /* Une notion à toucher : des cas en boutons ; des enseignes et des jauges répondent, avec une phrase. Décrit dans content/textes (« voir »). */
 function voir(V) {
-  const el = h(`<div class="voir"><p class="vq">${e(V.q)}</p><div class="cas">${V.cas.map((c, k) => `<button aria-pressed="false" data-k="${k}" data-sfx="suite">${e(c.b)}</button>`).join('')}</div>${V.signes ? `<div class="voyants">${V.signes.map(([nom, g]) => `<span class="v">${signe(g, { off: 1 })}<b>${e(nom)}</b><small></small></span>`).join('')}</div>` : ''}${V.jauges ? `<div class="jauges">${V.jauges.map((n) => `<div><span>${e(n)}</span><i><u></u></i><b></b></div>`).join('')}</div>` : ''}<p class="dit-v" aria-live="polite">${e(V.avant || 'Touche un cas.')}</p>${V.note ? `<p class="note-v">${e(V.note)}</p>` : ''}<button class="btn sm ecoute" hidden>Écouter</button></div>`).firstElementChild;
-  ecoute($('.ecoute', el), [V.q, ...V.cas.map((c) => `${c.b}. ${c.s}`)]);
+  const el = h(`<div class="voir"><p class="vq">${e(V.q)}</p><div class="cas">${V.cas.map((c, k) => `<button aria-pressed="false" data-k="${k}" data-sfx="suite">${e(c.b)}</button>`).join('')}</div>${V.signes ? `<div class="voyants">${V.signes.map(([nom, g]) => `<span class="v">${signe(g, { off: 1 })}<b>${e(nom)}</b><small></small></span>`).join('')}</div>` : ''}${V.jauges ? `<div class="jauges">${V.jauges.map((n) => `<div><span>${e(n)}</span><i><u></u></i><b></b></div>`).join('')}</div>` : ''}<p class="dit-v" aria-live="polite"></p>${V.retenir ? `<ul class="retenir">${V.retenir.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : ''}${V.note ? `<p class="note-v">${e(V.note)}</p>` : ''}<button class="btn sm ecoute" hidden>Écouter</button></div>`).firstElementChild;
+  ecoute($('.ecoute', el), [V.q, ...V.cas.map((c) => `${c.b}. ${c.s}`), ...(V.retenir || [])]);
   const voyants = $$('.v', el), jauges = $$('.jauges>div', el);
   $$('.cas button', el).forEach((b) => { b.onclick = () => { const c = V.cas[+b.dataset.k]; $$('.cas button', el).forEach((x) => x.setAttribute('aria-pressed', x === b));
     voyants.forEach((v, k) => { const non = (c.non || []).includes(k), oui = (c.oui || []).includes(k); $('svg', v).outerHTML = signe(V.signes[k][1], non ? { c: 'rouge' } : { off: oui ? 0 : 1 }); v.classList.toggle('on', oui); v.classList.toggle('non', non); $('small', v).textContent = non ? 'éliminé' : oui ? 'ici' : ''; });
     jauges.forEach((j, k) => { const [n, t] = c.v[k]; $('u', j).style.width = n + '%'; $('b', j).textContent = t; });
     $('.dit-v', el).textContent = c.s; }; });
+  $('.cas button', el).onclick();
   return el;
 }
 
@@ -284,7 +296,7 @@ function dress(id, F) {
     for (const x of V ? [] : [...sec.children]) { if (/^H[234]$/.test(x.tagName)) { lead = 0; open = false; continue; } const pic = x.matches('.dg,.lab,.box.key,.box.trap,.box.case,.box.example'); if (pic) { open = false; continue; }
       if (!lead || open) { lead++; open = x.tagName === 'P' && /[:\u00a0 ]:$|:$/.test(x.textContent.trim()); continue; } hid.push(x); }
     const words = hid.reduce((n, x) => n + x.textContent.split(/\s+/).length, 0); if (!V && words < 45) continue; hid.forEach((x) => x.classList.add('more'));
-    const b = document.createElement('button'); b.className = 'fold'; const set = (o) => { hid.forEach((x) => { x.hidden = !o; }); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Replier le détail' : `${V ? 'Tout le texte' : 'Lire le détail'} (${Math.max(1, Math.round(words / 180))} min)`; }; b.onclick = () => { const o = b.getAttribute('aria-expanded') === 'true'; set(!o); if (o) sec.scrollIntoView(); }; b.set = set; sec.append(b); set(S.mode === 'txt'); }
+    const b = document.createElement('button'); b.className = 'fold'; const set = (o) => { hid.forEach((x) => { x.hidden = !o; }); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Replier le détail' : `${V ? 'En plus : texte complet' : 'Lire le détail'} (${Math.max(1, Math.round(words / 180))} min)`; }; b.onclick = () => { const o = b.getAttribute('aria-expanded') === 'true'; set(!o); if (o) sec.scrollIntoView(); }; b.set = set; sec.append(b); set(S.mode === 'txt'); }
   $$('.dg', main).forEach(move);
 }
 /* Un tableau, un code ou un schéma ne prend le focus que s'il défile vraiment. La taille change aussi à l'ouverture d'une porte ou d'un détail. */
