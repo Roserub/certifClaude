@@ -24650,6 +24650,9 @@ async function load(list) {
 /* Les autres musiques de stress ne sont pas dans la page : elles se chargent à la demande (et le service worker les garde pour le hors-ligne).
    l : durée de la boucle ; g : correction de niveau. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
 const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }, { i: 'qcm-tambours', n: 'Tambours', l: 28.1173, g: 1.08 }, { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05 }, { i: 'qcm-neon', n: 'Néon', l: 42.4139, g: 1.2 }, { i: 'qcm-cathedrale', n: 'Cathédrale', l: 61.9943, g: 1.33 }, { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25 }];
+/* Les passages calmes de l'examen blanc. */
+const CALMES = [{ i: 'qcm-calme', n: 'Piano nocturne', l: 26.3007, g: 1.15 }, { i: 'qcm-ville', n: "Ville qui s'allume", l: 29.8684, g: 1.18 }];
+const prete = (p) => p.i === 'qcm' || !!banque[p.i];
 const demandes = {};
 const charger = (p) => (p.i === 'qcm' || banque[p.i] ? Promise.resolve() : (demandes[p.i] ??= fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
   .then((o) => ajoute(new OfflineAudioContext(1, 1, SR), { i: p.i, m: null, l: p.l }, o)).catch(() => { delete demandes[p.i]; /* pas de réseau : la piste de la page suffit */ })));
@@ -24783,6 +24786,22 @@ function music(mx, light = () => 0) {
   const fade = (v, t, tc) => { for (const { gain } of [bus.mus, bus.piste]) { gain.cancelScheduledValues(t); gain.setTargetAtTime(v, t, tc); } };
   const cut = (t, tail = 0.25) => { for (const n of live) if (n.to === to) { if (n.g) { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, tail / 6); } n.s.stop(n.t > t ? n.t : Math.min(n.end, t + tail)); live.delete(n); } piste = null; };
   const human = () => 0.9 + 0.2 * r(), late = () => 0.007 * r();
+  /* Examen blanc : deux heures de musique sans lasser. Les dix pistes de stress passent dans le désordre, 3 à 4 minutes chacune, sans redite avant
+     la fin du tour ; toutes les deux pistes, une minute et demie de calme. On passe de l'une à l'autre en fondu, et sans orchestre. */
+  let tour = [], calmes = [], apres = null, fin = 0, joues = 0, presse = false, essais = 0;
+  const tirer = (liste, sac) => { if (!sac.length) sac.push(...[...liste].sort(() => r() - 0.5)); if (sac.length > 1 && sac[0] === air) sac.push(sac.shift()); return sac.shift(); };
+  const annoncer = () => { apres = !presse && joues % 3 === 2 ? tirer(CALMES, calmes) : tirer(PISTES.filter((p) => p !== air), tour); charger(apres); };
+  function enchainer(t) {
+    if (!apres) annoncer();
+    if (piste && !prete(apres)) { charger(apres); fin = t + 5; if (++essais < 4) return; const la = [...PISTES, ...CALMES].filter((p) => prete(p) && p !== air); apres = la[Math.floor(r() * la.length)]; if (!apres) return; }
+    const p = piste ? apres : air, calme = CALMES.includes(p), vieux = piste, avant = air;
+    if (vieux) { vieux.g.gain.setTargetAtTime(0, t, 1.8); vieux.s.stop(t + 9); live.delete(vieux); }
+    piste = boucle(p.i, t, 0, 0); if (!piste) return; piste.g.gain.cancelScheduledValues(t); piste.g.gain.setValueAtTime(0, t); piste.g.gain.linearRampToValueAtTime((calme ? 0.42 : 0.52) * p.g, t + (vieux ? 6 : 0.5));
+    air = p; essais = 0; joues++; fin = t + (calme ? 90 : 190 + 50 * r());
+    /* On ne garde pas en mémoire treize musiques décodées sur un téléphone. */
+    if (avant !== p && avant !== PISTES[0]) { delete banque[avant.i]; delete demandes[avant.i]; }
+    annoncer();
+  }
   /* 0 : la boucle seule. 1 : un cœur qui bat. 2 : violoncelles. 3 : le cœur s'emballe, archets et timbales. 4 : cors et tambour. 5 : violons. */
   const tension = (t) => { if (state === 'final') return 4; return Math.floor(clamp(2.3 * Math.sqrt(lum) + clamp((t - t0) / 9, 0, 3) + (total > 3 && idx / total > 0.7 ? 0.7 : 0), 0, 5)); };
   const O = (o) => ({ to, ...o });
@@ -24810,16 +24829,15 @@ function music(mx, light = () => 0) {
   }
   const api = {
     get on() { return on; }, set air(p) { air = p || PISTES[0]; }, get air() { return air; }, get level() { return lvl; }, get state() { return state; }, get mode() { return mode; }, set total(n) { total = n; },
-    start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; api.question(t + (d.wait ?? 0.82), { index: 0 }); },
+    start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; apres = null; joues = 0; presse = false; api.question(t + (d.wait ?? 0.82), { index: 0 }); },
     question(t, d = {}) {
       if (!on) return; const again = d.index === idx && state === 'open'; idx = d.index ?? idx + 1; if (again || (mode === 'exam' && state !== 'off')) return;
       cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; fade(VOL, t, 0.45);
       /* Une question sur deux entre par le milieu de la boucle, en fa : on n'entend pas dix fois la même première mesure. */
-      bar = idx % 2 ? 4 : 0; if (air === PISTES[0]) piano(PISTE.basses[bar >> 1] - 12, t, mode === 'exam' ? 0.2 : 0.08, O({ d: 3, r: 1 }));
-      /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 45 s et revient pour la fin. */
-      fadeAt = mode === 'exam' ? t + 45 : Infinity;
+      bar = idx % 2 ? 4 : 0; if (air === PISTES[0] && mode !== 'exam') piano(PISTE.basses[bar >> 1] - 12, t, 0.08, O({ d: 3, r: 1 }));
+      fadeAt = Infinity;
     },
-    final(t) { if (!on || state === 'final') return; cut(t, 1.5); state = 'final'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.7, t, 1.5); },
+    final(t) { if (!on || state === 'final') return; if (mode === 'exam') { if (!presse) { presse = true; apres = null; fin = t; } return; } cut(t, 1.5); state = 'final'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.7, t, 1.5); },
     /* Juste : l'orchestre s'efface sous l'accord. Raté : il se tait net, et la moquerie entre dans le silence. */
     answered(t, ok, wait = ok ? 1.9 : 2.6) { if (!on || mode === 'exam') return; cut(t, ok ? 0.7 : 0.2); fade(0, t, ok ? 0.16 : 0.025); api.nocturne(t + wait, ok); fadeAt = t + 60; },
     /* Raté, mais la question reste ouverte : la musique se tait le temps de la moquerie, puis reprend où elle en était. */
@@ -24831,6 +24849,7 @@ function music(mx, light = () => 0) {
     /* Écrit la partition jusqu'à l'instant donné. */
     pump(until) {
       if (!on) return;
+      if (mode === 'exam') { if (state !== 'quiet' && (!piste || until >= fin)) enchainer(Math.max(until - 0.2, mx.ctx.currentTime)); return; }
       while (next < until && state !== 'quiet') {
         const lit = state === 'reading'; if (step === 0) { lvl = tension(next); E = lit ? 0.46 : air.l / 64; } if (next > fadeAt) { fade(0, next, 2.5); cut(next, 10); state = 'quiet'; return; }
         /* La boucle n'attend pas : après un à-coup de la page, on saute les notes en retard au lieu de les lâcher d'un bloc. */
@@ -24841,7 +24860,7 @@ function music(mx, light = () => 0) {
   return api;
 }
 
-const CORE = { PISTES, charger, SR, load, banque, mixer, effects, music };
+const CORE = { PISTES, CALMES, charger, SR, load, banque, mixer, effects, music };
 if (typeof document === 'undefined' || typeof window === 'undefined') { globalThis.CCSON = CORE; return; }
 window.CCSON = CORE;
 
@@ -24955,7 +24974,7 @@ document.addEventListener('click', (ev) => {
   const n = forts; setTimeout(() => { if (n === forts) sound(name); }, 0);
 }, true);
 
-document.addEventListener('visibilitychange', () => { if (!mx) return; if (document.hidden) mx.ctx.suspend(); else if (etat !== 'muet') mx.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (!mx) return; if (document.hidden) mx.ctx.suspend(); else if (etat !== 'muet') { mx.ctx.resume(); if (fin && mu.on) mu.final(now()); } });
 
 /* Un seul bouton, trois états : tout, sans musique, muet. */
 const HP = '<path d="M3.5 9.5v5h3.3l4.7 4v-13l-4.7 4z"/>';
