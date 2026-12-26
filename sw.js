@@ -1,6 +1,6 @@
 /* Garde le cours sur l'appareil : il s'ouvre tout de suite, même sans réseau.
    La page gardée est servie d'abord, puis comparée à celle du site ; si elle a changé, la nouvelle prend sa place et la page ouverte est prévenue. */
-const CACHE = 'certif-claude', PAGE = './', RESTE = ['manifest.webmanifest', 'icons/icone-192.png', 'icons/icone-512.png', ...['sombre', 'violoncelle', 'epique', 'rebours', 'tambours', 'poursuite', 'neon', 'cathedrale', 'horloge'].map((n) => `src/sons/qcm-${n}.mp3`)];
+const CACHE = 'certif-claude', PAGE = './', RESTE = ['manifest.webmanifest', 'icons/icone-192.png', 'icons/icone-512.png', ...['sombre', 'violoncelle', 'epique', 'rebours', 'tambours', 'poursuite', 'neon', 'cathedrale', 'horloge', 'calme', 'ville'].map((n) => `src/sons/qcm-${n}.mp3`)];
 const marque = (r) => r.headers.get('etag') || r.headers.get('last-modified');
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, ...RESTE])).then(() => self.skipWaiting())));
