@@ -35,14 +35,14 @@
       "takeaway": "La rétention exigée par un modèle est un filtre d'entrée. Elle passe avant la qualité."
     },
     {
-      "id": "modeles-03", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant RH annonce 25 jours de congé. Le règlement intérieur en prévoit 27 depuis dix jours. L'assistant cite pourtant un passage du règlement, mot pour mot. À chaque question, il reçoit cinq passages, tirés d'un index construit il y a trois semaines. Quelle action corrige la réponse ?",
+      "id": "modeles-03", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un assistant technique affirme que la dernière version de l'API interne d'une entreprise est la v2. La v3 est en service depuis un mois, et sa documentation n'est jamais envoyée au modèle. Un développeur propose de passer au modèle le plus puissant de la gamme. Que faire ?",
       "options": [
-        {"t": "Dater chaque passage de l'index, et dire à Claude de suivre le plus récent", "ok": false, "why": "Le passage le plus récent de l'index reste l'ancien règlement. Bonne correction si les deux versions y étaient."},
-        {"t": "Ajouter un reranker, réglé pour placer les textes récents en tête", "ok": false, "why": "Il trie ce que la recherche a trouvé, et le nouveau texte n'y est pas. Bonne correction si ce texte était trouvé mais mal classé."},
-        {"t": "Relancer l'indexation, à partir des règlements publiés sur l'intranet", "ok": true, "why": "Le règlement a changé après la construction de l'index. Claude a bien lu, mais il a lu l'ancienne version."},
-        {"t": "Envoyer vingt passages au lieu de cinq, pour que Claude compare les versions", "ok": false, "why": "Aucun des vingt ne donnerait 27 jours. Bonne correction si le nouveau texte arrivait au dixième rang."}
+        {"t": "Passer au modèle le plus puissant, qui en sait davantage sur les sujets techniques", "ok": false, "why": "Aucun modèle n'a vu la documentation interne d'une entreprise, quel que soit son tier."},
+        {"t": "Monter l'effort, pour que le modèle retrouve la v3 dans ses connaissances", "ok": false, "why": "L'effort fait raisonner davantage sur ce que le modèle sait. Il n'ajoute aucune connaissance."},
+        {"t": "Fournir la documentation de la v3 dans le contexte, et garder le modèle actuel", "ok": true, "why": "L'information manque : il faut l'apporter. Le modèle n'est pas en cause."},
+        {"t": "Écrire dans le system prompt de toujours annoncer la version la plus récente", "ok": false, "why": "Le modèle ne sait pas que la v3 existe, ni comment elle s'utilise. La consigne n'a rien sur quoi s'appuyer."}
       ],
-      "takeaway": "Un texte absent de l'index ne se rattrape ni par le tri, ni par la consigne, ni par le modèle. Apporte la source."
+      "takeaway": "Ce que le modèle n'a jamais vu ne vient ni d'un plus gros modèle, ni de plus d'effort. Fournis la source."
     },
     {
       "id": "modeles-04", "obj": ["A2.1"], "type": "multi", "level": 2, "stem": "Une équipe passe de Haiku 4.5 à Haiku 5.5, dont le tokenizer produit environ 30 % de tokens en plus pour le même texte. Elle garde son `max_tokens`, calé au plus juste, son découpage des documents tous les 1 000 tokens et sa limite de 50 requêtes par minute. Que va-t-elle observer, à textes égaux ? Choisis trois réponses.",
