@@ -64,7 +64,7 @@
  "moqueries": [
   "529. Insister n'arrange rien.",
   "HTTP 200, contenu inutilisable.",
-  "La renvoyer à l'identique ne la rendra pas juste.",
+  "Renvoyée à l'identique, ta réponse restera fausse.",
   "Erreur 400 : ce n'est pas le réseau, c'est la réponse.",
   "Réponse écartée. Le stop_reason est formel.",
   "Circuit coupé. Une sonde, puis on rouvre.",

@@ -33,15 +33,15 @@
   },
   "decouper-par-fichiers-et-par-contrats": {
    "dessin": "dossier",
-   "accroche": "Un fichier, un seul stylo"
+   "accroche": "Un fichier, un seul agent pour l'écrire"
   },
   "isoler-avec-des-worktrees": {
    "dessin": "porte",
    "accroche": "Chacun sa chambre, mais une seule cuisine"
   },
-  "choisir-la-bonne-machinerie": {
+  "choisir-le-bon-mecanisme": {
    "dessin": "engrenage",
-   "accroche": "Qui tient le plan ? Pas toujours toi"
+   "accroche": "Qui pilote ? Pas toujours toi"
   },
   "integrer-l-ordre-la-file-l-agent-d-integration": {
    "dessin": "branche",
@@ -63,11 +63,11 @@
   "flotte-04": "integrer-l-ordre-la-file-l-agent-d-integration",
   "flotte-05": "lire-les-pannes-de-flotte-dans-la-telemetrie",
   "flotte-06": "lire-les-pannes-de-flotte-dans-la-telemetrie",
-  "flotte-07": "choisir-la-bonne-machinerie",
+  "flotte-07": "choisir-le-bon-mecanisme",
   "flotte-08": "isoler-avec-des-worktrees",
   "flotte-09": "decouper-par-fichiers-et-par-contrats",
   "flotte-10": "lire-les-pannes-de-flotte-dans-la-telemetrie",
-  "flotte-11": "choisir-la-bonne-machinerie"
+  "flotte-11": "choisir-le-bon-mecanisme"
  },
  "moqueries": [
   "Ta réponse est verte toute seule, et rouge avec le reste.",

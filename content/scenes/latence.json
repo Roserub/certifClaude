@@ -28,7 +28,7 @@
       "flux": [["claude", "code", "rose", "3 tool_use"], [["code", "stock", "violet"], ["code", "prix", "violet"], ["code", "livraison", "violet"]], ["code", "claude", "turq", "3 tool_result"]], "on": ["code", "claude", "stock", "prix", "livraison"],
       "blocs": { "barre": "jrrrrrrrrv.." }, "txt": { "total": "38 s" },
       "ecran": "[j]// ton code, en parallèle[/]\nsorties = [v]await gather[/](\n    *(executer(b)\n      for b in appels))\n\n[j]// outils :[/] [v]4 s, le plus lent[/]" },
-    { "leg": "Reste le plus gros terme : ce que Claude écrit. Une décision et deux raisons au lieu d'un mémo, et <b>12 secondes disparaissent</b>.",
+    { "leg": "Reste le plus gros terme : ce que Claude écrit. Une décision et deux raisons au lieu d'une longue note, et <b>12 secondes disparaissent</b>.",
       "flux": [["code", "claude", "turq", "réponse courte"], ["claude", "code", "rose"]], "on": ["code", "claude"],
       "blocs": { "barre": "jrrrrrv....." }, "txt": { "total": "26 s" },
       "ecran": "[j]// tokens écrits[/]\navant   1 800 ÷ 60/s = 30 s\naprès   1 080 ÷ 60/s = [v]18 s[/]\n\n[j]// leviers[/]\nforme de sortie, effort" },

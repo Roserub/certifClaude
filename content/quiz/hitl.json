@@ -10,7 +10,7 @@
     },
     {
       "q": "Quelles techniques rendent une action réversible ?",
-      "a": "Brouillon, délai d'effet avec notification, suppression douce et déploiement progressif. Le rollback doit être testé."
+      "a": "Le brouillon, le délai avant effet avec notification, la suppression réversible (*soft delete*) et le déploiement progressif. Le rollback doit être testé."
     },
     {
       "q": "Qu'est-ce qu'une validation asynchrone ?",
@@ -26,7 +26,7 @@
     },
     {
       "q": "Comment savoir si un gate est encore lu ?",
-      "a": "Croiser le taux d'accord, le temps de décision et des demandes témoins volontairement fautives. Un taux d'accord élevé, seul, reste ambigu."
+      "a": "On croise le taux d'accord, le temps de décision et des demandes témoins, fautives mais sans effet réel. Un taux d'accord élevé, seul, reste ambigu."
     },
     {
       "q": "Que fait un gate sans réponse à l'échéance ?",
@@ -51,333 +51,104 @@
   ],
   "questions": [
     {
-      "id": "hitl-01",
-      "obj": [
-        "A5.4"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent RH traite les départs : il lit le dossier, prépare une liste de tâches, rédige un message au manager, planifie la restitution du matériel, puis supprime définitivement la boîte mail. Chaque étape attend une validation, et un départ prend trois jours. Quel changement réduit l'attente sans perdre la protection utile ?",
+      "id": "hitl-01", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un agent RH traite les départs. Il suspend le compte, met la boîte mail à la corbeille, planifie le retour du matériel, puis vire le solde dû au salarié. Un compte ou une boîte se restaure en une minute pendant 30 jours. Chaque étape attend une validation, et un départ prend trois jours. Où garder un gate ?",
       "options": [
-        {
-          "t": "Supprimer toutes les validations et relire un échantillon de départs chaque vendredi",
-          "ok": false,
-          "why": "La relecture par échantillon convient au réversible. Une boîte supprimée le lundi reste perdue le vendredi."
-        },
-        {
-          "t": "Garder la validation sur la suppression de la boîte et journaliser les autres étapes",
-          "ok": true,
-          "why": "Lecture, brouillon et planification se corrigent facilement. Seule la suppression définitive ne se reprend pas : c'est là que l'attention humaine change l'issue."
-        },
-        {
-          "t": "Garder toutes les validations et doubler le nombre de relecteurs pendant la journée",
-          "ok": false,
-          "why": "La capacité augmente, mais les relecteurs passent toujours l'essentiel de leur temps sur des étapes sans danger."
-        },
-        {
-          "t": "Valider seulement les étapes où Claude annonce une confiance inférieure à 85 %",
-          "ok": false,
-          "why": "Un modèle trompé ou mal informé peut être sûr de lui. La suppression partirait alors sans regard humain."
-        }
+        {"t": "Avant la mise à la corbeille de la boîte mail", "ok": false, "why": "Elle se restaure en une minute pendant 30 jours. Bon endroit si la suppression était définitive."},
+        {"t": "Avant la première étape, sur le plan complet du départ", "ok": false, "why": "Approuver un plan ne vaut pas accord sur chaque action : le montant du virement peut changer ensuite."},
+        {"t": "Avant le virement du solde sur le compte du salarié", "ok": true, "why": "L'argent parti ne se reprend pas facilement. C'est la seule étape où l'attention d'une personne change l'issue."},
+        {"t": "Avant la suspension du compte informatique", "ok": false, "why": "Une suspension par erreur se corrige en une minute. Un journal et une relecture suffisent."}
       ],
       "takeaway": "Classe chaque étape par réversibilité, puis garde le gate sur la seule que rien ne répare."
     },
     {
-      "id": "hitl-02",
-      "obj": [
-        "A5.4"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une équipe veut un gate humain sur la suppression de fichiers par un agent d'archivage, soit 600 demandes par jour. Le stockage propose une corbeille avec 30 jours de rétention, déjà utilisée et testée par d'autres équipes. Que recommandes-tu ?",
+      "id": "hitl-02", "obj": ["A5.4"], "type": "single", "level": 3, "stem": "Un agent d'archivage supprime 600 fichiers par jour. Environ une fois par mois, un service découvre, une semaine après, qu'il lui manque un fichier encore utile, et personne ne peut le lui rendre. L'équipe veut un contrôle. Que recommandes-tu ?",
       "options": [
-        {
-          "t": "Demander à un second modèle d'approuver chaque suppression à la place d'un humain",
-          "ok": false,
-          "why": "Un second modèle pourrait trier une file de relecture. Ici il pose un contrôle probabiliste sur une action encore définitive."
-        },
-        {
-          "t": "Garder le gate pour les gros fichiers, et laisser les petits partir définitivement",
-          "ok": false,
-          "why": "La taille ne dit rien de la valeur. Un petit fichier de clés ou un contrat court peut être le plus grave à perdre."
-        },
-        {
-          "t": "Faire passer les suppressions par la corbeille et interdire la purge à l'agent",
-          "ok": true,
-          "why": "L'action devient réversible, donc le gate perd sa raison d'être. Interdire la purge ferme le seul chemin qui restait définitif."
-        },
-        {
-          "t": "Garder le gate et regrouper les demandes en lots de cent pour aller plus vite",
-          "ok": false,
-          "why": "Une ligne fautive parmi cent sera rarement vue. On garde le coût humain sans la protection, alors qu'une solution technique existe."
-        }
+        {"t": "Un gate sur chaque suppression, avec un aperçu du fichier", "ok": false, "why": "À 600 demandes par jour, l'accord devient un réflexe. Bon choix pour quelques suppressions sans retour possible."},
+        {"t": "Une corbeille de 30 jours, avec une purge que l'agent ne peut pas lancer", "ok": true, "why": "Les erreurs se découvrent en une semaine, donc 30 jours suffisent pour restaurer. L'action devient réversible, et l'agent peut avancer seul."},
+        {"t": "Un gate par lot de cent fichiers, avec les exceptions en tête", "ok": false, "why": "Une erreur parmi cent serait souvent manquée. Bon choix pour des actions semblables qu'on ne peut pas rendre réversibles."},
+        {"t": "Une relecture, chaque lendemain, d'un échantillon de suppressions", "ok": false, "why": "L'erreur serait vue plus tôt, mais le fichier serait déjà perdu. Bon contrôle une fois la suppression réversible."}
       ],
       "takeaway": "Avant de placer un gate, cherche à rendre l'action réversible."
     },
     {
-      "id": "hitl-03",
-      "obj": [
-        "D7.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent construit avec l'Agent SDK demande une validation dans `canUseTool` pour l'outil `mcp__billing__refund`. En production, des remboursements partent sans qu'aucune demande n'apparaisse. La configuration contient `allowedTools: [\"mcp__billing__*\"]`. Quelle correction est la plus solide ?",
+      "id": "hitl-03", "obj": ["D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, une équipe demande l'accord d'une personne dans `canUseTool` pour l'outil `mcp__billing__refund`. En production, des remboursements partent sans aucune demande. La configuration contient `allowedTools: [\"mcp__billing__*\"]`. Quel changement garantit que chaque remboursement passe par le contrôle ?",
       "options": [
-        {
-          "t": "Passer l'agent en mode `bypassPermissions` pour que la fonction reçoive tout",
-          "ok": false,
-          "why": "Ce mode fait l'inverse : il approuve les appels avant d'arriver à la fonction."
-        },
-        {
-          "t": "Indiquer dans la description de l'outil qu'un remboursement exige un accord humain",
-          "ok": false,
-          "why": "Claude lira la consigne, mais l'appel reste approuvé d'avance. Le défaut est dans l'ordre des permissions."
-        },
-        {
-          "t": "Relancer la fonction `canUseTool` depuis un hook `PostToolUse` sur le même outil",
-          "ok": false,
-          "why": "Le remboursement est déjà exécuté à ce moment-là. Une demande d'accord après l'effet ne protège plus rien."
-        },
-        {
-          "t": "Placer le contrôle dans un hook `PreToolUse` et retirer l'outil de `allowedTools`",
-          "ok": true,
-          "why": "Une règle d'autorisation tranche avant `canUseTool`, qui n'est donc jamais appelé. Le hook s'exécute en premier et voit chaque appel, même si la configuration change plus tard."
-        }
+        {"t": "Passer l'agent en mode `dontAsk`, plus strict que `default`", "ok": false, "why": "Ce mode refuse sans consulter personne, et l'outil reste approuvé d'avance. Bon réglage pour un job de CI."},
+        {"t": "Écrire le nom complet de l'outil dans `allowedTools`", "ok": false, "why": "L'outil resterait approuvé avant d'arriver à `canUseTool`. Utile pour limiter les accords d'avance à un seul outil."},
+        {"t": "Déplacer le contrôle dans un hook `PostToolUse`", "ok": false, "why": "Le remboursement est déjà parti à ce moment-là. Bon endroit pour journaliser ce qui a été fait."},
+        {"t": "Déplacer le contrôle dans un hook `PreToolUse`", "ok": true, "why": "Une règle d'autorisation tranche avant `canUseTool`. Le hook passe en premier et voit chaque appel."}
       ],
-      "takeaway": "`canUseTool` est le dernier maillon ; une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
+      "takeaway": "`canUseTool` passe en dernier. Une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
     },
     {
-      "id": "hitl-04",
-      "obj": [
-        "A5.4"
-      ],
-      "type": "multi",
-      "level": 3,
-      "stem": "Un relecteur approuve un paiement de 900 euros à un fournisseur. L'exécution a lieu deux heures plus tard. Entre-temps, l'agent a relu un document et changé le bénéficiaire, et le paiement est parti vers ce nouveau compte. Quelles mesures auraient empêché cet incident ? Choisis deux réponses.",
+      "id": "hitl-04", "obj": ["A5.4"], "type": "multi", "level": 3, "stem": "Un relecteur approuve un paiement de 900 euros à un fournisseur. L'agent lit ensuite un nouveau document et remplace le compte bancaire. Deux heures plus tard, le paiement part vers ce nouveau compte, sous l'accord déjà donné. Quelles mesures auraient bloqué ce paiement ? Choisis deux réponses.",
       "options": [
-        {
-          "t": "Exiger l'accord de deux relecteurs au moment de la demande initiale",
-          "ok": false,
-          "why": "Le double accord protège contre une erreur ou une fraude au moment de la demande. Ici la demande était correcte, et le changement se produit ensuite."
-        },
-        {
-          "t": "Lier l'accord à une empreinte de tous les paramètres de l'appel",
-          "ok": true,
-          "why": "Le changement de bénéficiaire donne une autre empreinte. L'ancien accord ne s'applique plus et une nouvelle demande est créée."
-        },
-        {
-          "t": "Faire comparer, par le code qui paie, le compte cible au compte approuvé",
-          "ok": true,
-          "why": "Le contrôle a lieu au moment de l'effet, hors du modèle. Un écart bloque le paiement."
-        },
-        {
-          "t": "Montrer au relecteur un résumé plus détaillé rédigé par l'agent",
-          "ok": false,
-          "why": "Au moment de l'accord, les informations étaient justes. L'écart est né après, et aucun résumé ne le montre."
-        },
-        {
-          "t": "Demander à l'agent de confirmer que rien n'a changé avant de payer",
-          "ok": false,
-          "why": "L'agent est justement le composant qui a changé d'avis après sa lecture. Son attestation ne vaut pas contrôle."
-        }
+        {"t": "Exiger l'accord de deux relecteurs indépendants", "ok": false, "why": "Les deux auraient vu une demande correcte, avant le changement. Bonne mesure contre une fraude dès la demande."},
+        {"t": "Lier l'accord à une empreinte des paramètres exacts", "ok": true, "why": "Le nouveau compte donne une autre empreinte. L'ancien accord ne s'applique plus."},
+        {"t": "Faire expirer chaque accord au bout de 24 heures", "ok": false, "why": "Le paiement est parti au bout de deux heures. Bonne mesure contre un accord oublié."},
+        {"t": "Comparer, au moment de payer, le compte cible au compte approuvé", "ok": true, "why": "Le contrôle a lieu au moment de l'effet, dans le code. L'écart bloque le paiement."},
+        {"t": "Donner à chaque paiement une clé d'idempotence", "ok": false, "why": "Le paiement n'est parti qu'une fois. Bonne mesure contre un doublon après une reprise."}
       ],
       "takeaway": "Un accord vaut pour des paramètres exacts, et on le vérifie au moment d'exécuter."
     },
     {
-      "id": "hitl-05",
-      "obj": [
-        "A5.4"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un gate affiche 99,5 % d'accords sur 8 000 demandes par mois, avec un temps de décision médian de 2 secondes. Le responsable y voit la preuve que l'agent est fiable et veut retirer le gate. Quelle démarche permet de trancher ?",
+      "id": "hitl-05", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un gate affiche 99,5 % d'accords sur 8 000 demandes par mois, avec un temps de décision médian de 2 secondes. Un responsable y voit un agent fiable. Un autre y voit des relecteurs qui ne lisent plus. Quelle démarche les départage ?",
       "options": [
-        {
-          "t": "Glisser des demandes témoins fautives et inertes, puis compter les refus",
-          "ok": true,
-          "why": "Un taux d'accord élevé peut venir d'un agent fiable ou de relecteurs qui ne lisent plus. Seul un cas dont on connaît la bonne réponse sépare les deux."
-        },
-        {
-          "t": "Retirer le gate, car le taux d'accord montre que l'agent fait très peu d'erreurs",
-          "ok": false,
-          "why": "Deux secondes par décision suggèrent des clics automatiques. Le taux mesure alors l'habitude des relecteurs."
-        },
-        {
-          "t": "Demander aux relecteurs s'ils estiment lire correctement chacune des demandes reçues",
-          "ok": false,
-          "why": "La réponse dépend de la perception et de l'enjeu personnel. Elle ne mesure pas ce qui passe réellement."
-        },
-        {
-          "t": "Imposer un délai minimal de 30 secondes avant que le bouton d'accord soit actif",
-          "ok": false,
-          "why": "Un délai freine les clics réflexes, mais attendre ne veut pas dire lire. Il ajoute plus de 60 heures par mois sans dire si l'agent est fiable."
-        }
+        {"t": "Imposer 30 secondes d'attente avant d'activer le bouton d'accord", "ok": false, "why": "L'attente freine les clics, sans prouver que quelqu'un lit. Elle ne dit rien non plus de la fiabilité de l'agent."},
+        {"t": "Remplacer les cas mécaniques par une règle, puis recompter les accords", "ok": false, "why": "Le volume baisse, mais un taux élevé resterait ambigu. Bon remède une fois la fatigue établie."},
+        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refus", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
+        {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refus sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
       ],
       "takeaway": "Un taux d'accord élevé est ambigu ; des cas témoins disent si le gate est encore lu."
     },
     {
-      "id": "hitl-06",
-      "obj": [
-        "D7.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, le callback `canUseTool` attend, et chaque redéploiement du service perd les demandes en cours. Quelle conception convient ?",
+      "id": "hitl-06", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, `canUseTool` attend, et chaque redéploiement du service fait perdre les demandes en cours. Quelle conception convient ?",
       "options": [
-        {
-          "t": "Approuver automatiquement au bout d'une heure, et prévenir le juriste par e-mail après coup",
-          "ok": false,
-          "why": "Le silence deviendrait un accord sur une action qui engage l'entreprise. L'absence de réponse doit mener au refus ou à l'escalade."
-        },
-        {
-          "t": "Refuser l'appel, puis demander à Claude de réessayer toutes les dix minutes jusqu'à l'accord",
-          "ok": false,
-          "why": "Chaque essai consomme des tokens et l'agent peut chercher un autre chemin. L'attente appartient à l'application, pas au modèle."
-        },
-        {
-          "t": "Répondre `defer` dans un hook `PreToolUse`, enregistrer la demande et reprendre la session ensuite",
-          "ok": true,
-          "why": "Le tour se termine proprement et l'état reste dans la session enregistrée. Aucun processus n'attend, donc un redéploiement ne perd rien."
-        },
-        {
-          "t": "Porter le délai du callback à 48 heures et interdire les redéploiements pendant l'attente",
-          "ok": false,
-          "why": "Attendre dans le callback convient à une réponse en minutes. Sur deux jours, une panne perd encore tout et l'exploitation est bloquée."
-        }
+        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, donc un redéploiement ne fait rien perdre."},
+        {"t": "Un hook `PreToolUse` qui répond `deny`, puis un nouvel essai chaque heure", "ok": false, "why": "Chaque essai consomme des tokens, et Claude peut chercher un autre chemin. Bon choix pour une action interdite."},
+        {"t": "Un `canUseTool` qui expire après une heure, puis une escalade", "ok": false, "why": "Un processus attend encore, et un redéploiement fait perdre la demande. Bon choix quand la réponse arrive en quelques minutes."},
+        {"t": "Un hook `PostToolUse` qui prévient le juriste, avec une annulation possible", "ok": false, "why": "La déclaration serait envoyée avant l'accord. Bon choix pour une action réversible, relue après coup."}
       ],
-      "takeaway": "Une attente longue se persiste : on suspend, on arrête le processus, on reprend."
+      "takeaway": "Une attente longue s'enregistre : on suspend la session, le processus s'arrête, puis on reprend."
     },
     {
-      "id": "hitl-07",
-      "obj": [
-        "D7.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Une application utilise les Managed Agents. L'outil de paiement est en `always_ask`, le reste en `auto`. L'application envoie une confirmation `allow` pour chaque appel d'outil reçu, et certaines requêtes échouent avec une erreur 400. Quelle est la bonne correction ?",
+      "id": "hitl-07", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Une application utilise les Managed Agents. L'outil de paiement est en `always_ask`, les autres en `auto`. L'application répond `allow` à chaque appel d'outil reçu. Les paiements passent, mais beaucoup de confirmations d'autres outils échouent avec une erreur 400. Que corriger ?",
       "options": [
-        {
-          "t": "Relancer la confirmation avec un backoff jusqu'à ce que la session l'accepte",
-          "ok": false,
-          "why": "Une erreur 400 signale une requête invalide. La répéter à l'identique donnera le même résultat."
-        },
-        {
-          "t": "Passer tous les outils en `always_ask` pour que chaque confirmation soit valide",
-          "ok": false,
-          "why": "L'erreur disparaît, mais chaque lecture attend désormais une réponse. On crée une file pour masquer un défaut de code."
-        },
-        {
-          "t": "Remplacer l'identifiant de l'événement par celui du bloc `tool_use` du modèle",
-          "ok": false,
-          "why": "C'est l'inverse : la confirmation attend l'identifiant de l'événement. Ce changement ferait échouer aussi les appels valides."
-        },
-        {
-          "t": "N'envoyer de confirmation que si `evaluated_permission` vaut `ask`",
-          "ok": true,
-          "why": "Confirmer un appel qui n'attend rien est une erreur. La permission évaluée dit ce que le serveur a réellement décidé pour cet appel."
-        }
+        {"t": "Confirmer seulement les appels de l'outil de paiement", "ok": false, "why": "En `auto`, le serveur peut aussi soumettre un appel, qui resterait sans réponse. Bon choix si les autres étaient en `always_allow`."},
+        {"t": "Confirmer avec l'identifiant du bloc `tool_use` de Claude", "ok": false, "why": "La confirmation attend l'identifiant de l'événement, et les paiements passent déjà avec lui."},
+        {"t": "Renvoyer chaque confirmation refusée avec un délai croissant", "ok": false, "why": "Une erreur 400 signale une requête invalide, qui échouera encore. Bon choix pour une erreur 429 ou 529."},
+        {"t": "Confirmer seulement si `evaluated_permission` vaut `ask`", "ok": true, "why": "Ce champ dit ce que le serveur a décidé pour cet appel. Confirmer un appel qui n'attend rien est une erreur."}
       ],
       "takeaway": "Réponds à la permission évaluée par le serveur, pas à la politique que tu crois avoir configurée."
     },
     {
-      "id": "hitl-08",
-      "obj": [
-        "A5.4"
-      ],
-      "type": "multi",
-      "level": 2,
-      "stem": "Un agent rédige et publie des mises à jour de catalogue. Un gate protège les changements de prix, et l'équipe se plaint que tout l'agent s'arrête pendant l'attente. Quelles pratiques raccourcissent l'attente sans affaiblir le gate ? Choisis deux réponses.",
+      "id": "hitl-08", "obj": ["A5.4"], "type": "multi", "level": 2, "stem": "Un agent met à jour 3 000 fiches de catalogue. Un changement de prix attend l'accord d'un responsable, car un prix faux engage l'entreprise dès la première commande. Pendant l'attente, tout l'agent s'arrête, et certaines demandes restent deux jours sans réponse. Quelles pratiques réduisent l'attente sans affaiblir le gate ? Choisis deux réponses.",
       "options": [
-        {
-          "t": "Publier le prix immédiatement et le corriger si le relecteur le refuse",
-          "ok": false,
-          "why": "Des clients peuvent commander au mauvais prix entre-temps. Le gate deviendrait une relecture après coup."
-        },
-        {
-          "t": "Considérer la demande comme acceptée après trente minutes de silence",
-          "ok": false,
-          "why": "Le silence indique que personne n'a regardé. En faire un accord supprime le gate les jours chargés."
-        },
-        {
-          "t": "Laisser Claude décider seul quand il se déclare certain du nouveau prix",
-          "ok": false,
-          "why": "La certitude déclarée n'est pas calibrée, et reste forte quand la source lue est fausse."
-        },
-        {
-          "t": "Laisser l'agent traiter les fiches qui ne dépendent pas du prix en attente",
-          "ok": true,
-          "why": "Seules les étapes dépendantes doivent attendre. Le travail indépendant avance sans prendre de risque."
-        },
-        {
-          "t": "Fixer une échéance, puis escalader à un second relecteur à mi-délai",
-          "ok": true,
-          "why": "Une demande oubliée trouve quelqu'un d'autre. La décision reste humaine, seule l'attente diminue."
-        }
+        {"t": "Publier le nouveau prix et le faire relire dans l'heure", "ok": false, "why": "Des clients peuvent commander au mauvais prix entre-temps. Bonne pratique pour une description, qu'on corrige sans dommage."},
+        {"t": "Laisser l'agent traiter les fiches sans changement de prix", "ok": true, "why": "Seules les étapes dépendantes attendent. Le reste avance sans risque."},
+        {"t": "Accepter une demande restée quatre heures sans réponse", "ok": false, "why": "Le silence veut dire que personne n'a regardé. Sans réponse, le défaut reste le refus."},
+        {"t": "Transmettre la demande à un second responsable à mi-délai", "ok": true, "why": "Une demande oubliée trouve quelqu'un d'autre. La décision reste humaine."},
+        {"t": "Laisser passer les prix que Claude juge sûrs à plus de 95 %", "ok": false, "why": "Ce score n'est pas calibré. Bien calibré, il peut servir à trier la relecture d'actions réversibles."}
       ],
-      "takeaway": "On réduit l'attente en découplant et en escaladant, jamais en changeant le sens du silence."
+      "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision et escalade. Un silence reste un refus."
     },
     {
-      "id": "hitl-09",
-      "obj": [
-        "A5.4",
-        "D7.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent de production a reçu l'accord pour créer une commande de 12 000 euros. L'opérateur clique sur « interrompre » pendant l'appel, puis demande à l'agent de reprendre une minute plus tard. Deux commandes identiques apparaissent chez le fournisseur. Quelle mesure traite la cause ?",
+      "id": "hitl-09", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Un opérateur interrompt un agent pendant l'envoi d'une commande de 12 000 euros, déjà approuvée. Il lui demande ensuite de reprendre. L'agent n'a jamais reçu le résultat du premier appel et relance la commande. Deux commandes identiques apparaissent chez le fournisseur. Quelle mesure évite ce doublon ?",
       "options": [
-        {
-          "t": "Ajouter au message de reprise une consigne qui demande à Claude de ne jamais commander deux fois",
-          "ok": false,
-          "why": "Claude n'a pas vu le résultat du premier appel, donc il ne sait pas qu'une commande existe. La protection doit être dans l'exécution."
-        },
-        {
-          "t": "Donner à l'opération une clé d'idempotence et lire l'état chez le fournisseur avant de relancer",
-          "ok": true,
-          "why": "L'interruption a arrêté l'agent, pas l'appel déjà parti. La clé rend le doublon impossible, et la lecture préalable dit ce qui a vraiment eu lieu."
-        },
-        {
-          "t": "Demander un second accord humain à chaque reprise d'une session interrompue par un opérateur",
-          "ok": false,
-          "why": "L'humain ignore lui aussi si l'appel a abouti. Il approuverait de bonne foi une commande déjà passée."
-        },
-        {
-          "t": "Interdire l'interruption tant qu'un appel d'outil approuvé est en cours d'exécution par l'agent",
-          "ok": false,
-          "why": "On retire un moyen d'arrêt utile, et une coupure réseau au même moment produirait le même doublon."
-        }
+        {"t": "Demander un nouvel accord humain à chaque reprise de session", "ok": false, "why": "La personne ignore aussi que le premier appel a abouti. Bonne mesure si les paramètres avaient changé."},
+        {"t": "Donner à la commande une clé d'idempotence, reprise à chaque essai", "ok": true, "why": "Le fournisseur reconnaît la même opération et ne crée qu'une commande, même si l'appel est rejoué."},
+        {"t": "Lier l'accord à une empreinte des paramètres de la commande", "ok": false, "why": "Les deux appels ont les mêmes paramètres, donc la même empreinte. Bonne mesure contre un montant modifié."},
+        {"t": "Relire l'historique de la conversation avant de relancer l'appel", "ok": false, "why": "L'historique ne contient aucun résultat. C'est le système du fournisseur qu'il faut interroger."}
       ],
       "takeaway": "Interrompre l'agent n'annule pas l'effet déjà parti : clé d'idempotence, puis vérification de l'état réel."
     },
     {
-      "id": "hitl-10",
-      "obj": [
-        "A5.4"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un écran d'approbation affiche un paragraphe où l'agent explique pourquoi le virement est légitime, avec les boutons « Accepter » et « Refuser ». Un relecteur a accepté un virement frauduleux dont la facture contenait des instructions cachées. Quelle évolution de l'écran aide le plus ?",
+      "id": "hitl-10", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un relecteur valide des virements à partir d'un paragraphe où l'agent explique sa demande. Il a accepté un virement frauduleux. La facture contenait des instructions cachées, que l'agent a suivies, et son explication paraissait solide. Qu'ajouter en priorité à cet écran ?",
       "options": [
-        {
-          "t": "Ajouter une case à cocher « j'ai vérifié ce virement » avant le bouton d'accord",
-          "ok": false,
-          "why": "La case déplace la responsabilité, pas l'information. Le relecteur n'a toujours rien de fiable à comparer."
-        },
-        {
-          "t": "Afficher le niveau de confiance de l'agent à côté de chaque demande de virement",
-          "ok": false,
-          "why": "Un modèle manipulé peut se déclarer sûr. Le chiffre renforcerait la mauvaise décision."
-        },
-        {
-          "t": "Afficher les paramètres exacts, l'écart avec l'habitude et l'extrait qui les justifie",
-          "ok": true,
-          "why": "Ces éléments viennent du code et des données, pas du modèle trompé. Un compte jamais vu saute aux yeux, même si l'explication est convaincante."
-        },
-        {
-          "t": "Demander à l'agent une explication plus longue, avec les risques qu'il a identifiés",
-          "ok": false,
-          "why": "L'agent a lu les instructions cachées. Une explication plus longue donne plus de place au même récit trompeur."
-        }
+        {"t": "Le compte et le montant exacts, comparés par le code aux paiements passés", "ok": true, "why": "Ces faits ne passent pas par le modèle trompé. Un compte jamais vu saute aux yeux."},
+        {"t": "Un résumé de la facture, rédigé par un second appel à Claude", "ok": false, "why": "Le second appel lirait les mêmes instructions cachées. Bon ajout pour un long document sans risque."},
+        {"t": "Le niveau de confiance de l'agent, avec un seuil d'alerte affiché en rouge", "ok": false, "why": "Un modèle trompé peut se dire très sûr. Le chiffre renforcerait la mauvaise décision."},
+        {"t": "Le nom du relecteur et une case « j'ai vérifié ce virement »", "ok": false, "why": "On saura qui a validé, sans lui donner un fait à vérifier. Bon ajout pour le journal d'audit."}
       ],
       "takeaway": "L'humain décide sur des faits calculés hors du modèle, pas sur le plaidoyer de l'agent."
     }

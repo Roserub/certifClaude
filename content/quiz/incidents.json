@@ -4,136 +4,125 @@
     {"q": "Quelles sont les cinq questions du triage ?", "a": "Est-ce que ça continue ? Est-ce réversible ? Qui est touché ? Qu'est-ce qui a changé ? Chez nous ou chez le fournisseur ?"},
     {"q": "Quelle famille de signaux détecte un agent qui agit trop sans produire d'erreur ?", "a": "Les compteurs d'action métier : remboursements, courriels, bons émis, par rapport à la normale du créneau."},
     {"q": "Que doit contenir une version que l'on peut annuler ?", "a": "Prompt, identifiant du modèle, définitions d'outils, réglages et version de l'index, ensemble."},
-    {"q": "Qu'est-ce qui distingue un vrai kill switch ?", "a": "Un drapeau lu par le harness à chaque appel, modifiable sans déploiement, par outil. Une phrase dans le prompt n'en est pas un."},
+    {"q": "Qu'est-ce qui distingue un vrai kill switch ?", "a": "Un interrupteur lu par le harness à chaque appel, modifiable sans déploiement, par outil. Une phrase dans le prompt n'en est pas un."},
     {"q": "Que devient une session Managed Agents en cours après un rollback de l'agent ?", "a": "Elle garde la version attachée à sa création. Il faut l'interrompre à part ; le rollback protège les nouvelles sessions."},
     {"q": "À quoi sert la page d'état du fournisseur pendant un incident ?", "a": "À confirmer une hypothèse. Elle est mise à jour après le constat du problème, donc ne lie pas ton fallback à son changement de couleur."},
     {"q": "Comment savoir qu'un cas de régression est valable ?", "a": "Il échoue sur la version fautive et passe sur la version corrigée, avec plusieurs essais et un seuil."},
-    {"q": "Que faire avant de purger une mémoire contaminée ?", "a": "Geler les écritures, copier les entrées suspectes pour l'enquête, puis les mettre en quarantaine."},
+    {"q": "Que faire avant de purger une mémoire contaminée ?", "a": "Bloquer les écritures, copier les entrées suspectes pour l'enquête, puis les mettre en quarantaine."},
     {"q": "Quelles sont les trois sortes d'actions d'un bon postmortem ?", "a": "Une qui évite, une qui détecte plus tôt, une qui limite le dommage. Chacune a un responsable, une date et une preuve de fin."},
     {"q": "Pourquoi un taux de 0,3 % peut-il être un SEV1 ?", "a": "On multiplie par le volume et par la gravité d'un cas. Une fuite de données ou une action irréversible compte dès la première."},
     {"q": "Après un rollback, que deviennent les données fausses déjà écrites ?", "a": "Elles restent. On les retrouve par le **numéro de version** dans les traces, on les isole, on les recalcule, puis on cherche **qui les a lues**."}
   ],
   "questions": [
     {
-      "id": "incidents-01", "obj": ["D4.2"], "type": "single", "level": 1,
-      "stem": "Un agent envoie depuis 20 minutes des courriels de résiliation à de mauvais clients. Les envois continuent. Un ingénieur a une hypothèse sur la cause et pense la confirmer en une demi-heure. Quel est le premier geste ?",
+      "id": "incidents-01", "obj": ["D4.2"], "type": "single", "level": 1, "stem": "Un agent envoie depuis 20 minutes des courriels de résiliation à de mauvais clients, et les envois continuent. Rien n'a été déployé ce mois-ci. Le reste de l'agent répond bien à 3 000 autres clients. Un ingénieur pense trouver la cause en une demi-heure. Quel est le premier geste ?",
       "options": [
-        {"t": "Laisser l'ingénieur confirmer la cause, pour appliquer directement le bon correctif", "ok": false, "why": "Pendant cette demi-heure, d'autres clients reçoivent un courriel qu'on ne peut pas rappeler."},
-        {"t": "Couper l'outil d'envoi avec le kill switch, puis reprendre l'analyse", "ok": true, "why": "L'action est irréversible et se poursuit. L'interrupteur l'arrête sans avoir besoin de la cause."},
-        {"t": "Ajouter au system prompt une règle qui impose de vérifier le destinataire", "ok": false, "why": "C'est un changement non testé, qui dépend du modèle, pendant un incident en cours."},
-        {"t": "Prévenir tous les clients par un message d'excuses avant toute action technique", "ok": false, "why": "La communication est nécessaire, mais elle n'arrête pas les envois."}
+        {"t": "Revenir à la version précédente de l'agent, outils compris", "ok": false, "why": "Rien n'a été déployé ce mois-ci, donc l'ancienne version ferait sans doute pareil. Bon geste juste après un déploiement."},
+        {"t": "Confirmer la cause, pour ne corriger l'agent qu'une fois", "ok": false, "why": "Pendant cette demi-heure, d'autres clients reçoivent un courriel qu'on ne peut pas rappeler. Bon ordre une fois les envois arrêtés."},
+        {"t": "Couper l'outil d'envoi et laisser tourner le reste de l'agent", "ok": true, "why": "C'est le plus petit geste qui arrête le dommage. Il ne demande pas de connaître la cause."},
+        {"t": "Arrêter tout l'agent pendant la durée de l'enquête", "ok": false, "why": "Le dommage s'arrête, mais 3 000 clients perdent un service sain. Bon geste si l'action fautive n'était pas identifiée."}
       ],
       "takeaway": "Dommage irréversible en cours : on coupe l'action d'abord."
     },
     {
-      "id": "incidents-02", "obj": ["D4.2"], "type": "single", "level": 2,
-      "stem": "La version 18 d'un agent a changé le system prompt et remplacé l'outil `search_orders` par `query_orders`. La qualité chute. L'astreinte remet en place le seul prompt de la version 17, et les appels d'outils échouent alors massivement. Quelle leçon retenir ?",
+      "id": "incidents-02", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "La version 18 d'un agent a changé le system prompt et remplacé l'outil `search_orders` par `query_orders`. La qualité chute. L'astreinte remet le prompt de la version 17, qui avait tourné un mois sans plainte, et presque tous les appels d'outils échouent. Que faire maintenant ?",
       "options": [
-        {"t": "Un rollback de prompt est trop risqué, il vaut mieux corriger vers l'avant", "ok": false, "why": "Le rollback est la mitigation la plus sûre quand il restaure un état complet et connu."},
-        {"t": "Il aurait fallu changer de modèle en même temps que le prompt", "ok": false, "why": "Le modèle n'a pas changé. Ajouter une variable aurait compliqué la situation."},
-        {"t": "Le prompt aurait dû mentionner les deux outils pour rester compatible", "ok": false, "why": "On alourdit chaque prompt pour contourner l'absence de version cohérente."},
-        {"t": "Prompt, outils, modèle et réglages forment une seule version à restaurer", "ok": true, "why": "L'ancien prompt citait un outil disparu. Ces pièces dépendent les unes des autres et se déploient ensemble."}
+        {"t": "Remettre le prompt de la version 18, puis corriger sa rédaction", "ok": false, "why": "On retrouve la mauvaise qualité, plus un changement à tester. Bon choix si aucune version saine n'existait."},
+        {"t": "Remettre aussi les outils et les réglages de la version 17", "ok": true, "why": "Le prompt cite un outil qui n'existe plus. L'ensemble de la version 17 est un état connu, qui fonctionnait."},
+        {"t": "Remplacer `search_orders` par `query_orders` dans l'ancien prompt", "ok": false, "why": "On crée une troisième version, jamais testée, pendant l'incident. Bonne piste pour la prochaine version, avec ses evals."},
+        {"t": "Couper les outils et répondre sans eux jusqu'au diagnostic", "ok": false, "why": "Le service serait dégradé alors qu'une version saine est prête. Bon geste quand la cause est inconnue et sans déploiement récent."}
       ],
       "takeaway": "On annule un ensemble versionné, jamais une pièce isolée."
     },
     {
-      "id": "incidents-03", "obj": ["D4.2"], "type": "single", "level": 2,
-      "stem": "À 10 h, le taux de 529 passe à 60 % pendant plusieurs minutes. Les retries du SDK sont épuisés. La page d'état du fournisseur est encore verte. Un fallback vers une autre plateforme existe et a été testé le mois dernier. Que fait le responsable d'incident ?",
+      "id": "incidents-03", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "À 10 h, la part d'erreurs 529 passe à 60 % et ne redescend pas. Les nouvelles tentatives du SDK sont épuisées. La page d'état du fournisseur reste verte. Ton dernier déploiement date de trois jours. Un fallback vers une autre plateforme a été testé le mois dernier. Que fait le responsable d'incident ?",
       "options": [
-        {"t": "Il attend la confirmation de la page d'état, pour ne pas changer de cible à tort", "ok": false, "why": "Une page d'état suit le constat d'un problème, avec un délai inconnu. Les mesures locales montrent déjà la panne, et l'attente la prolonge."},
-        {"t": "Il annule le dernier déploiement de prompt, qui date de trois jours", "ok": false, "why": "Un prompt ne provoque pas de surcharge côté service, et la date ne correspond pas."},
-        {"t": "Il lance le fallback d'après ses mesures, par paliers, et surveille le quota de secours", "ok": true, "why": "Les mesures locales suffisent à décider. Les paliers protègent la cible, dont le cache est vide."},
-        {"t": "Il augmente fortement le nombre de retries pour profiter des 40 % de succès", "ok": false, "why": "On ajoute du trafic à un service surchargé, et la latence devient inacceptable."}
+        {"t": "Il attend que la page d'état confirme la panne du fournisseur", "ok": false, "why": "Elle est mise à jour après le début du problème. Tes mesures suffisent pour agir, et la page confirmera ensuite."},
+        {"t": "Il revient à la version déployée avant celle d'il y a trois jours", "ok": false, "why": "Le problème a commencé à 10 h, sans déploiement. Bon geste si l'erreur était apparue avec la nouvelle version."},
+        {"t": "Il augmente le nombre de nouvelles tentatives par requête", "ok": false, "why": "On ajouterait du trafic à un service surchargé. Bon réglage pour des erreurs brèves et isolées."},
+        {"t": "Il bascule le trafic par paliers vers l'autre plateforme", "ok": true, "why": "Tes propres mesures montrent la panne, et la cible est testée. Les paliers protègent son quota et son cache vide."}
       ],
       "takeaway": "La page d'état confirme un diagnostic. Tes propres signaux déclenchent l'action."
     },
     {
-      "id": "incidents-04", "obj": ["D4.2"], "type": "single", "level": 2,
-      "stem": "Un assistant bancaire a montré à un client le solde d'un autre. Un seul cas est connu sur 90 000 conversations. Le défaut n'est pas identifié. Quelle gravité et quelle première mesure choisir ?",
+      "id": "incidents-04", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "Un assistant bancaire a montré à un client le solde d'un autre. C'est le seul cas connu sur 90 000 conversations, et sa cause est inconnue. L'assistant répond aussi à des questions générales, sans lire les comptes. Quelle première mesure prendre ?",
       "options": [
-        {"t": "Gravité maximale : suspendre l'accès aux comptes par l'assistant et prévenir le juridique", "ok": true, "why": "Une fuite entre clients est irréversible et sa cause est inconnue, donc elle peut se répéter. Un cas suffit."},
-        {"t": "Gravité faible : 1 cas sur 90 000 est sous le budget d'erreur, à traiter dans le sprint", "ok": false, "why": "Un budget d'erreur concerne des échecs tolérables. Une fuite de données n'en fait pas partie."},
-        {"t": "Gravité moyenne : ajouter une consigne de confidentialité et surveiller pendant une semaine", "ok": false, "why": "Une consigne ne remplace pas un contrôle d'accès, et l'exposition continue une semaine."},
-        {"t": "Gravité à définir : attendre un deuxième cas pour distinguer un bug d'un accident", "ok": false, "why": "Attendre une seconde victime n'est pas acceptable quand le dommage est irréversible."}
+        {"t": "Couper son accès aux comptes et prévenir le juridique", "ok": true, "why": "La fuite est irréversible et peut se répéter à tout moment. Les questions générales continuent, et le délai légal est suivi."},
+        {"t": "Chercher d'autres cas dans les traces, puis fixer la gravité", "ok": false, "why": "Un seul cas suffit pour la gravité maximale. Cette recherche est utile, une fois l'accès coupé."},
+        {"t": "Ajouter un filtre qui masque les montants dans les réponses", "ok": false, "why": "Un nom, un IBAN ou une opération passeraient encore. Bon complément quand la source de la fuite est connue."},
+        {"t": "Revenir à la version précédente et surveiller une journée", "ok": false, "why": "Rien ne relie la fuite à une version, et l'exposition continuerait. Bon geste après un déploiement suspect."}
       ],
       "takeaway": "La gravité suit la nature du dommage. Un taux minuscule ne rend pas une fuite bénigne."
     },
     {
-      "id": "incidents-05", "obj": ["D4.2"], "type": "multi", "level": 2,
-      "stem": "Après un incident causé par un changement de prompt déployé à 100 %, l'équipe rédige les actions du postmortem. Lesquelles réduisent vraiment le risque ou l'ampleur d'une récidive ? Choisis deux réponses.",
+      "id": "incidents-05", "obj": ["D4.2"], "type": "multi", "level": 2, "stem": "Un nouveau prompt, déployé à tous les clients sans essai, a fait accorder des remises trop fortes pendant trois heures. L'équipe choisit les actions du postmortem. Lesquelles protégeront les clients même si le prochain prompt est aussi mauvais ? Choisis deux réponses.",
       "options": [
-        {"t": "Faire passer tout changement de prompt par la suite d'evals, puis par un canary", "ok": true, "why": "Le contrôle est automatique et s'applique au prochain auteur, quel qu'il soit."},
-        {"t": "Borner dans l'outil le montant que l'agent peut accorder seul", "ok": true, "why": "Le dommage maximal est limité par le code, même si un futur prompt est mauvais."},
-        {"t": "Rappeler aux auteurs de prompts de relire avec plus d'attention", "ok": false, "why": "L'attention varie d'un jour à l'autre. Rien n'empêche la même erreur."},
-        {"t": "Désigner la personne qui a validé le changement comme responsable de l'incident", "ok": false, "why": "On perd les témoignages futurs et le processus fautif reste en place."},
-        {"t": "Interdire tout changement de prompt pendant les trois prochains mois", "ok": false, "why": "On bloque aussi les corrections, et le même défaut de processus attend la reprise."}
+        {"t": "Rappeler à l'équipe de relire chaque prompt avant la mise en ligne", "ok": false, "why": "Un rappel s'oublie un jour de fatigue. Une étape obligatoire bloque la version, que quelqu'un y pense ou non."},
+        {"t": "Soumettre tout changement de prompt aux evals, puis à un canary", "ok": true, "why": "Les evals peuvent bloquer la version fautive, et le canary réduit le nombre de clients touchés."},
+        {"t": "Ajouter au prompt la consigne de rester raisonnable sur les remises", "ok": false, "why": "Le prochain prompt peut l'effacer ou la contredire. Une consigne oriente le modèle, elle ne borne rien."},
+        {"t": "Plafonner dans l'outil la remise que l'agent accorde seul", "ok": true, "why": "Le dommage maximal est borné par le code, même avec un mauvais prompt."},
+        {"t": "Alerter sur les erreurs et la latence de l'agent, toutes les cinq minutes", "ok": false, "why": "L'agent répondait vite et sans erreur. Bonne action après une panne technique. Ici, il fallait compter les remises."}
       ],
       "takeaway": "Une bonne action modifie le système. Elle fonctionne même les jours où personne ne fait attention."
     },
     {
-      "id": "incidents-06", "obj": ["D4.2"], "type": "single", "level": 3,
-      "stem": "Après un incident, une équipe ajoute un cas de régression tiré de la trace. Le cas passe sur la version corrigée et la CI est verte. Deux mois plus tard, la même panne revient sans que la CI la signale. Quelle vérification manquait le plus probablement ?",
+      "id": "incidents-06", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Après un incident, une équipe ajoute à la CI un cas tiré de la trace. Il passe cinq fois sur cinq sur la version corrigée. Deux mois plus tard, la même panne revient en production, et le cas passe toujours. La CI utilise la configuration de production. Quelle vérification manquait le plus probablement ?",
       "options": [
-        {"t": "Que le cas soit exécuté avec un modèle plus puissant que celui de production", "ok": false, "why": "On testerait un autre système. Il faut la même configuration que la production."},
-        {"t": "Que le cas échoue bien sur la version fautive, avec plusieurs essais", "ok": true, "why": "Un cas qui n'a jamais échoué ne détecte peut-être rien. Et un seul essai peut réussir par chance."},
-        {"t": "Que le cas contienne la conversation d'origine complète, données personnelles comprises", "ok": false, "why": "L'anonymisation est nécessaire et ne fait pas perdre la panne si la structure est gardée."},
-        {"t": "Que le cas soit relu et approuvé par au moins deux ingénieurs de l'équipe", "ok": false, "why": "Une relecture ne prouve pas que le test détecte la panne. Seule l'exécution sur la version fautive le prouve."}
+        {"t": "Que le cas soit rejoué plusieurs fois, avec un seuil", "ok": false, "why": "Il a déjà passé cinq fois sur cinq. Bonne vérification si un seul essai avait réussi."},
+        {"t": "Que le cas utilise le modèle et les outils de production", "ok": false, "why": "C'est déjà le cas dans l'énoncé. Bonne vérification si la CI testait un modèle moins cher."},
+        {"t": "Que le cas échoue sur la version qui a causé l'incident", "ok": true, "why": "Un cas qui n'a jamais échoué ne détecte peut-être rien. Il fallait d'abord le voir rougir sur la version fautive."},
+        {"t": "Que le cas soit débarrassé des données personnelles du client", "ok": false, "why": "C'est nécessaire pour la confidentialité, mais cela n'aide pas à détecter la panne."}
       ],
       "takeaway": "Un test de régression doit d'abord rougir sur le bug, puis verdir sur le correctif."
     },
     {
-      "id": "incidents-07", "obj": ["D4.2"], "type": "single", "level": 3,
-      "stem": "Un agent sur Managed Agents donne de mauvais conseils depuis la mise à jour vers sa version 7. L'équipe fait repartir les nouvelles sessions sur la version 6. Une heure plus tard, des clients reçoivent encore les mauvais conseils. Quelle est l'explication la plus probable ?",
+      "id": "incidents-07", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Un agent hébergé sur Managed Agents donne de mauvais conseils depuis sa version 7. À 14 h, l'équipe fait partir toutes les nouvelles sessions sur la version 6, et ces sessions répondent bien. À 15 h, d'autres clients reçoivent encore les mauvais conseils. Que faire ?",
       "options": [
-        {"t": "Le cache de prompts sert encore les anciennes réponses pendant une heure", "ok": false, "why": "Le cache garde la lecture d'un préfixe, pas des réponses. Il ne rejoue jamais une sortie."},
-        {"t": "La version 6 contient le même défaut, car elle utilise le même modèle", "ok": false, "why": "Le défaut est apparu avec la version 7. L'hypothèse n'explique pas la chronologie."},
-        {"t": "Le fournisseur a mis à jour le modèle en même temps que l'agent", "ok": false, "why": "Rien ne l'indique, et les nouvelles sessions en version 6 seraient touchées aussi."},
-        {"t": "Les sessions déjà ouvertes sont restées attachées à la version 7", "ok": true, "why": "Une session garde la version fixée à sa création. Il faut interrompre ou remplacer celles qui sont en cours."}
+        {"t": "Vider le cache, qui sert encore les réponses de la version 7", "ok": false, "why": "Le cache garde la lecture d'un préfixe, jamais des réponses. Et les nouvelles sessions répondent bien."},
+        {"t": "Revenir à la version 5, car la version 6 a gardé le défaut", "ok": false, "why": "Les sessions en version 6 répondent bien. Bon geste si elles donnaient aussi de mauvais conseils."},
+        {"t": "Nettoyer la mémoire partagée, où ces conseils ont pu être écrits", "ok": false, "why": "Les nouvelles sessions liraient la même mémoire et seraient touchées. Bon geste si c'était le cas."},
+        {"t": "Interrompre les sessions ouvertes avant 14 h et les remplacer", "ok": true, "why": "Une session garde la version fixée à sa création. Celles d'avant 14 h tournent encore sur la version 7."}
       ],
       "takeaway": "Un rollback protège ce qui démarre. Demande-toi toujours ce qui tourne encore."
     },
     {
-      "id": "incidents-08", "obj": ["D4.2"], "type": "single", "level": 3,
-      "stem": "Un assistant documentaire cite depuis ce matin une procédure de sécurité erronée. Aucun déploiement cette semaine. L'index est reconstruit chaque nuit à partir d'un wiki ouvert à tous les employés. Quelle est la meilleure première mitigation ?",
+      "id": "incidents-08", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Depuis ce matin, un assistant documentaire cite une procédure de sécurité fausse. Le dernier déploiement date de deux semaines. L'index est reconstruit chaque nuit à partir d'un wiki ouvert à tous les employés. L'équipe n'a pas encore trouvé la page fautive. Quelle première mitigation choisir ?",
       "options": [
-        {"t": "Revenir à l'index de la veille et suspendre la reconstruction nocturne", "ok": true, "why": "Seules les données ont changé. On restaure le dernier état sain et on empêche la page fautive de revenir cette nuit."},
-        {"t": "Revenir à la version précédente du system prompt et des outils de l'assistant", "ok": false, "why": "Rien n'a été déployé cette semaine. On restaurerait la même configuration."},
-        {"t": "Basculer vers un modèle supérieur, mieux capable de repérer une procédure douteuse", "ok": false, "why": "Il lirait la même page fausse et n'a aucun moyen de connaître la bonne procédure."},
-        {"t": "Demander à l'assistant de préciser que ses réponses peuvent contenir des erreurs", "ok": false, "why": "Un avertissement laisse en ligne une consigne de sécurité fausse."}
+        {"t": "Revenir à la version précédente de l'agent, prompt et outils compris", "ok": false, "why": "L'agent n'a pas changé depuis deux semaines. Bon geste si l'erreur suivait un déploiement."},
+        {"t": "Revenir à l'index de la veille et suspendre la reconstruction nocturne", "ok": true, "why": "Seules les données ont changé cette nuit. On restaure le dernier état sain, et la page ne reviendra pas demain."},
+        {"t": "Corriger la page du wiki et relancer la reconstruction de l'index", "ok": false, "why": "La page fautive n'est pas encore trouvée, et l'erreur reste en ligne pendant la recherche. Bonne étape suivante."},
+        {"t": "Basculer vers un autre modèle, le temps de trouver la cause", "ok": false, "why": "Il lirait les mêmes passages faux. Bon geste pendant une panne du fournisseur."}
       ],
       "takeaway": "Pas de déploiement ne veut pas dire pas de changement. Les données aussi ont des versions."
     },
     {
-      "id": "incidents-09", "obj": ["D4.2"], "type": "multi", "level": 3,
-      "stem": "Un incident de qualité a duré quatre heures avant qu'un client ne le signale. Les alertes portaient sur les erreurs HTTP, la latence et le coût, tous normaux. L'agent avait cessé d'interroger la base et répondait de mémoire. Quels ajouts auraient réduit le délai de détection ? Choisis deux réponses.",
+      "id": "incidents-09", "obj": ["D4.2"], "type": "multi", "level": 3, "stem": "Pendant quatre heures, un assistant a répondu de mémoire au lieu d'interroger la base documentaire. Un client a donné l'alerte. Les alertes en place portaient sur les erreurs HTTP, la latence et le coût, tous restés normaux. Quels signaux auraient raccourci la détection ? Choisis deux réponses.",
       "options": [
-        {"t": "Une alerte sur la part de réponses produites sans appel à l'outil de recherche", "ok": true, "why": "Ce taux a changé dès la première minute. Il mesure directement le comportement perdu."},
-        {"t": "Un score de groundedness calculé en continu sur un échantillon du trafic réel", "ok": true, "why": "Il aurait montré des réponses sans source, que ni le code HTTP ni la latence ne révèlent."},
-        {"t": "Un seuil plus strict sur le taux d'erreurs HTTP et sur la latence", "ok": false, "why": "Ces signaux étaient normaux. Un seuil plus bas crée du bruit sans voir la panne."},
-        {"t": "Une page d'état publique avec abonnement par courriel", "ok": false, "why": "Elle informe les clients une fois l'incident connu. Elle ne le détecte pas."},
-        {"t": "Une durée de conservation des logs portée de 30 à 90 jours", "ok": false, "why": "Utile à l'enquête, sans effet sur le délai de détection."}
+        {"t": "Le taux d'erreurs renvoyées par l'outil de recherche", "ok": false, "why": "L'outil n'était plus appelé, donc il ne renvoyait aucune erreur. Bon signal si la base tombait en panne."},
+        {"t": "La part de réponses produites sans appel à la recherche", "ok": true, "why": "Ce chiffre a changé dès la première minute. Il mesure le comportement perdu."},
+        {"t": "L'attente avant le premier token, par version déployée", "ok": false, "why": "La latence est restée normale. Bon signal pour une régression de cache."},
+        {"t": "Le score d'ancrage dans les sources, sur un échantillon du trafic", "ok": true, "why": "Il aurait montré des réponses sans source, que le code HTTP ne révèle pas."},
+        {"t": "Le nombre de tours et de tokens par conversation", "ok": false, "why": "Le coût n'a pas bougé. Bon signal pour une boucle d'agent."}
       ],
       "takeaway": "Après un incident silencieux, demande quel nombre a bougé dès la première minute, puis mets une alerte dessus."
     },
     {
-      "id": "incidents-10", "obj": ["D4.2"], "type": "single", "level": 2,
-      "stem": "Un assistant de réservation a confirmé des vols à de mauvaises dates pendant 50 minutes. L'outil est coupé, la cause n'est pas trouvée. L'équipe a une hypothèse sur le dernier changement de prompt. Quel premier message envoyer aux clients touchés ?",
+      "id": "incidents-10", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "Un assistant de réservation a confirmé des vols à de mauvaises dates pendant 50 minutes. L'outil est coupé. L'équipe soupçonne le dernier prompt, sans preuve. Certains clients voyagent demain. Que contient le premier message aux clients touchés ?",
       "options": [
-        {"t": "L'hypothèse actuelle sur le prompt, avec la promesse d'un correctif dans la journée", "ok": false, "why": "La cause n'est pas prouvée et le délai non plus. Un démenti ultérieur coûterait plus de confiance que le silence sur ce point."},
-        {"t": "Une phrase générale sur un incident technique, sans détail tant que l'enquête dure", "ok": false, "why": "Le client ne sait pas s'il est concerné ni quoi faire de son billet. Le dommage continue de son côté."},
-        {"t": "Rien avant la cause racine, pour éviter d'envoyer deux messages contradictoires", "ok": false, "why": "Des clients vont voyager à la mauvaise date pendant l'enquête. L'effet est connu, il se communique sans la cause."},
-        {"t": "La plage horaire touchée, ce que le client doit vérifier et l'heure du prochain point", "ok": true, "why": "Le client sait s'il est concerné, comment limiter le dommage et quand il aura des nouvelles. Rien n'y dépend de la cause."}
+        {"t": "La plage horaire, la cause soupçonnée et la date du correctif", "ok": false, "why": "La cause n'est pas prouvée, et aucune date n'est sûre. Bon contenu pour le bilan, une fois la cause établie."},
+        {"t": "Des excuses, un geste commercial et le lien de la page d'état", "ok": false, "why": "Le client ne sait pas quoi faire de son billet pour demain. Bon complément, une fois son problème réglé."},
+        {"t": "La plage horaire, la vérification à faire et l'heure du prochain point", "ok": true, "why": "Le client sait s'il est concerné et comment limiter le dommage. Rien n'y dépend de la cause."},
+        {"t": "Le nombre de dossiers touchés, les mesures prises et le responsable", "ok": false, "why": "Ces éléments servent à la direction et au postmortem. Un client a besoin de savoir quoi faire."}
       ],
       "takeaway": "Un message d'incident donne l'effet, la consigne et le prochain rendez-vous. La cause attend d'être prouvée."
     },
     {
-      "id": "incidents-11", "obj": ["D4.2"], "type": "single", "level": 3,
-      "stem": "Pendant trois heures, une version fautive d'un agent a écrit de mauvais délais dans la table des commandes. Le rollback est fait. Pendant ces trois heures, des vendeurs ont aussi saisi des commandes dans la même table. Quelle est la meilleure suite ?",
+      "id": "incidents-11", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Pendant trois heures, une version fautive d'un agent a écrit de mauvais délais dans la table des commandes. Des vendeurs y ont aussi saisi 400 commandes justes. Le rollback est fait. Chaque écriture de l'agent laisse une trace, avec l'heure, la commande et la version en service. Quelle suite donner ?",
       "options": [
-        {"t": "Restaurer la sauvegarde d'avant l'incident, puis demander aux vendeurs de ressaisir le reste", "ok": false, "why": "On efface du travail correct pour corriger des lignes que l'on sait retrouver une par une."},
-        {"t": "Clore l'incident, car la version saine corrigera les délais à la prochaine mise à jour", "ok": false, "why": "Rien ne garantit que chaque commande sera relue. Les délais faux restent visibles et servent déjà à d'autres."},
-        {"t": "Demander à la version saine de relire toute la table et de corriger ce qui lui paraît faux", "ok": false, "why": "Un agent sans critère précis peut modifier des lignes justes. Et il ne prouve pas que tout a été traité."},
-        {"t": "Retrouver par le numéro de version les lignes écrites par l'agent, les isoler, puis les recalculer", "ok": true, "why": "Les traces donnent la liste exacte. On répare ces lignes et elles seules, puis on cherche qui les a lues."}
+        {"t": "Isoler les lignes écrites par cette version, puis les recalculer", "ok": true, "why": "Le numéro de version donne la liste exacte. Le travail des vendeurs reste intact. Cherche ensuite qui a lu ces lignes."},
+        {"t": "Restaurer la sauvegarde d'avant l'incident, puis reprendre les ventes", "ok": false, "why": "On effacerait aussi 400 commandes justes. Bon choix si l'agent avait été le seul à écrire."},
+        {"t": "Laisser la version saine corriger les délais au fil des mises à jour", "ok": false, "why": "Rien ne dit que chaque commande sera relue un jour. Bon choix si toute la table était recalculée chaque nuit."},
+        {"t": "Demander à la version saine de relire la table et de corriger les délais", "ok": false, "why": "Elle pourrait changer des lignes justes, sans critère sûr. À envisager si aucune trace ne disait qui a écrit quoi."}
       ],
       "takeaway": "Un rollback arrête les nouvelles erreurs. Les données déjà écrites se réparent à part, ligne par ligne."
     }

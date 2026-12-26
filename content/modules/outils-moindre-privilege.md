@@ -19,66 +19,64 @@ sources:
 
 ## En une minute
 
-- Chaque outil a deux prix : des **tokens** à chaque requête, et des **dégâts possibles** si l'agent se trompe ou se fait manipuler.
+- Chaque outil coûte deux fois : des **tokens** à chaque requête, et des **dégâts possibles** si l'agent se trompe ou se fait manipuler.
 - Pour chaque outil, pose trois questions dans l'ordre : peut-on le **retirer**, le **réduire**, le **remplacer** ?
-- Un outil retiré ne peut pas être détourné. Un outil surveillé, si.
-- **Disponible**, **approuvé** et **autorisé** sont trois barrières différentes. Dans l'Agent SDK, `allowedTools` approuve sans demander. Il ne limite pas la liste des outils.
+- Un outil retiré ne peut pas être détourné. Un outil seulement surveillé peut l'être.
+- **Disponible**, **approuvé** et **autorisé** sont trois barrières différentes. Dans l'Agent SDK, `allowedTools` approuve des outils d'avance. Il ne limite pas la liste des outils.
 - L'identité de l'utilisateur vient de la **session**, jamais d'un paramètre que Claude remplit.
-- Un sous-agent sans liste `tools` **hérite de tous** les outils du parent.
+- Un sous-agent (*subagent*) sans liste `tools` **hérite** des outils du parent, y compris ceux qui agissent.
 
 ## Pourquoi les outils s'accumulent
 
-Un agent de support démarre avec trois outils. Six mois plus tard il en a trente : un serveur MCP branché pour un seul besoin en a apporté vingt, un outil de test est resté, et `run_sql` « dépannera un jour ». Personne n'a décidé de donner ces pouvoirs. C'est le **capability bloat**, l'accumulation de capacités sans propriétaire.
+Un agent de support démarre avec trois outils. Six mois plus tard il en a trente : un serveur MCP branché pour un seul besoin en a apporté vingt, un outil de test est resté, et `run_sql` « dépannera un jour ». Personne n'a décidé de donner ces pouvoirs. C'est le **capability bloat** : des capacités s'accumulent, et personne n'en est responsable.
 
 Le coût se paie deux fois.
 
-**En qualité et en tokens.** Les définitions d'outils sont renvoyées à chaque requête. Trente outils à 400 tokens font 12 000 tokens avant la première question. Et quand deux outils se ressemblent, Claude choisit parfois le mauvais. Anthropic range les jeux d'outils trop larges ou ambigus parmi les échecs les plus fréquents des agents.
+**En qualité et en tokens.** Les définitions d'outils sont renvoyées à chaque requête. Trente outils à 400 tokens font 12 000 tokens avant la première question. Et quand deux outils se ressemblent, Claude choisit parfois le mauvais. Pour Anthropic, un jeu d'outils trop large ou ambigu est l'une des causes d'échec les plus fréquentes des agents.
 
-**En sécurité.** L'OWASP appelle ce risque **excessive agency** (un pouvoir d'agir excessif) et lui donne trois causes : trop de **fonctions**, trop de **permissions**, trop d'**autonomie**. La liste sert de grille de lecture. Un outil de lecture de mails qui sait aussi envoyer a trop de fonctions. Un compte de base de données en écriture pour un agent qui lit a trop de permissions. Un remboursement sans validation a trop d'autonomie.
+**En sécurité.** L'OWASP appelle ce risque **excessive agency** (un pouvoir d'agir excessif) et lui donne trois causes : trop de **fonctions**, trop de **permissions**, trop d'**autonomie**. Un outil qui lit les e-mails mais sait aussi en envoyer a trop de fonctions. Un agent qui lit une base avec un compte autorisé à écrire a trop de permissions. Un agent qui rembourse sans validation a trop d'autonomie.
 
 ::: key
-Raisonne en **rayon de dégâts** (*blast radius*). Suppose que l'agent exécute un jour la pire suite d'appels que ses outils permettent, à cause d'une erreur ou d'un texte piégé. Tout ce qui est inacceptable dans cette hypothèse doit être rendu impossible, pas déconseillé.
+Raisonne en **rayon de dégâts** (*blast radius*). Suppose que l'agent exécute un jour la pire suite d'appels que ses outils permettent, à cause d'une erreur ou d'un texte piégé. Tout ce qui est inacceptable dans cette hypothèse doit être rendu impossible. Le déconseiller dans le prompt ne suffit pas.
 :::
 
 ## Retirer, réduire, remplacer
 
 ```flow
 title: Retire d'abord, réduis ensuite, remplace enfin
-caption: Quatre questions, dans cet ordre, pour chaque outil de chaque agent.
+caption: Pose ces trois questions pour chaque outil de chaque agent.
 dir: TB
-node q1 "Utile à cet agent ?\npreuve : ses appels dans les traces" plain
+node q1 "1. L'agent s'en sert-il ?\nles traces le disent" plain
 node rem "Retirer\nle risque disparaît" ok
-node q2 "Trop large ?\nplus que la tâche ne demande" plain
-node red "Réduire\nlecture, bornes, portée" code
-node q3 "Accès plus étroit ?\nou moins coûteux en tokens" plain
-node rep "Remplacer\noutil dédié, vue, Skill" code
-node q4 "Effet irréversible ?\nou envoi vers l'extérieur" plain
-node hum "Garder\n+ validation humaine" human
-node ok "Garder\n+ journal" plain
+node q2 "2. En fait-il trop\npour cette tâche ?" plain
+node red "Réduire ou remplacer\npuis poser la question 3" code
+node q3 "3. Son pire dégât\nest-il irréversible ?" plain
+node hum "Garder\nun humain valide" human
+node ok "Garder\navec un journal" code
 q1 -> rem "non"
 q1 -> q2 "oui"
 q2 -> red "oui"
 q2 -> q3 "non"
-q3 -> rep "oui"
-q3 -> q4 "non"
-q4 -> hum "oui"
-q4 -> ok "non"
+q3 -> hum "oui"
+q3 -> ok "non"
 ```
 
-**Retirer** demande une preuve d'usage. Compte les appels des 90 derniers jours dans les traces, comme on dérive un Role Kubernetes à partir des logs d'audit. Zéro appel : retire. Quelques appels : regarde s'ils étaient utiles.
+**Retirer** demande une preuve d'usage. Compte les appels des 90 derniers jours dans les traces, comme on écrit un Role Kubernetes à partir des logs d'audit. S'il n'y a aucun appel, retire l'outil. S'il y en a quelques-uns, regarde s'ils étaient utiles.
 
-**Réduire** garde la fonction et coupe l'excès : lecture au lieu d'écriture, une ressource au lieu de toutes, un plafond, un seul client.
+**Réduire** garde la fonction et coupe l'excès : l'outil lit au lieu d'écrire, n'accède qu'à une ressource au lieu de toutes, ou respecte un plafond.
 
 **Remplacer** change la forme de l'accès. `run_sql` devient `get_order(order_id)`. Quinze outils d'un serveur MCP deviennent une allowlist de deux.
 
-Après chaque coupe, rejoue tes [evals](#/m/evals). Un agent trop bridé échoue ou pousse les gens à le contourner. Le but est le **plus petit jeu qui réussit la tâche**.
+Un outil réduit ou remplacé passe encore par la troisième question. Un remboursement plafonné à 50 € peut partir seul, parce que la perte est limitée. Au-delà du plafond, un humain valide.
+
+Après chaque coupe, rejoue tes [evals](#/m/evals). Un agent trop limité échoue, ou pousse les gens à le contourner. Le but est le **plus petit jeu d'outils qui réussit la tâche**.
 
 ### Disponible, approuvé, autorisé
 
-Un appel d'outil traverse trois barrières. L'examen aime les confondre.
+Un appel d'outil traverse trois barrières. Les questions d'examen jouent souvent sur leur confusion.
 
 ```flow
-title: Trois barrières, dont une seule hors de portée du harness
+title: Trois barrières, et la dernière ne dépend pas du harness
 caption: Si les deux premières sont mal réglées, seule la troisième arrête l'appel.
 dir: TB
 node c "Claude\nveut appeler un outil" claude
@@ -87,7 +85,7 @@ node a "Approuvé ?\npolitique, hook ou humain" code
 node z "Autorisé ?\ndroits du compte ou du token" data
 node x "L'action a lieu" ok
 node n1 "Inconnu de Claude\nzéro token, jamais appelé" plain
-node n2 "Refusé par le harness\nses tokens sont payés" plain
+node n2 "Refusé par le harness\nmais ses tokens sont payés" plain
 node n3 "Refusé par le système cible\nmême si le harness est trompé" plain
 c -> d
 d -> a "oui"
@@ -102,9 +100,9 @@ z -> n3 "non"
 |---|---|---|---|
 | Disponibilité | Claude voit-il l'outil ? | `tools`, `disallowedTools` | `enabled` |
 | Approbation | L'appel part-il sans demander ? | `allowedTools`, mode de permission, hooks | `permission_policy` : `always_allow`, `auto`, `always_ask` |
-| Autorisation | Le système cible accepte-t-il ? | Droits du compte ou du token | Droits du token |
+| Autorisation | Le système cible accepte-t-il ? | Les droits du compte ou du token utilisé | Les droits du token utilisé |
 
-Un outil disponible mais toujours refusé coûte ses tokens, et Claude peut perdre des tours à essayer. Un token en lecture seule n'écrit pas, quoi que dise le harness.
+Un outil disponible mais toujours refusé coûte ses tokens, et Claude peut perdre des tours à l'essayer. Avec un token en lecture seule, l'écriture échoue, même si le harness l'a approuvée.
 
 ```ts
 const options = {
@@ -115,13 +113,13 @@ const options = {
     redacteur: {
       description: "Rédige un brouillon de réponse à partir d'un résumé",
       prompt: "Tu rédiges un brouillon. Tu n'envoies rien.",
-      tools: ["Read", "mcp__tickets__save_draft"],  // sans cette ligne : hérite de tout
+      tools: ["Read", "mcp__tickets__save_draft"],  // sans cette ligne, il hérite des outils du parent
     },
   },
 };
 ```
 
-Côté Managed Agents, le toolset intégré active ses huit outils par défaut, `bash` compris, et les exécute sans demander. Un `mcp_toolset` active aussi tous ses outils, mais chaque appel **attend une approbation** tant que tu n'écris pas de politique. Inverse la logique : tout éteint, puis une allowlist. Un outil ajouté plus tard par le fournisseur d'un serveur MCP reste alors éteint.
+Dans Managed Agents, le jeu d'outils intégré (*toolset*) active ses huit outils par défaut, `bash` compris, et les exécute sans demander. Un `mcp_toolset`, le jeu d'outils d'un serveur MCP, active aussi tous ses outils, mais chaque appel **attend une approbation** tant que tu n'écris pas de politique. Fais l'inverse : éteins tout, puis allume les outils utiles avec une allowlist. Un outil ajouté plus tard par le fournisseur d'un serveur MCP reste alors éteint.
 
 ```json
 [
@@ -141,13 +139,13 @@ Côté Managed Agents, le toolset intégré active ses huit outils par défaut, 
 
 ### Séparer lecture et écriture
 
-Un outil `gerer_client(action, ...)` avec `action` valant `lire`, `modifier` ou `supprimer` ne se contrôle pas proprement : la même porte mène au consultatif et au destructif. Trois outils se règlent un par un. La lecture passe librement et peut tourner en parallèle. La modification demande une règle. La suppression disparaît.
+Prends un outil `gerer_client(action, ...)`, où `action` vaut `lire`, `modifier` ou `supprimer`. Il se contrôle mal : la même approbation couvre une lecture sans risque et une suppression. Avec trois outils, chacun a son réglage. La lecture passe librement et peut tourner en parallèle. La modification demande une règle. La suppression n'est pas donnée à l'agent.
 
 La séparation permet aussi d'utiliser **deux identités** : un compte en lecture seule pour les outils de lecture, un autre, plus rare, pour l'écriture.
 
 ### Borner les paramètres
 
-Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, l'API tient les types et les `enum`, mais **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. Une longueur maximale est acceptée, sans être vérifiée. Une limite métier se vérifie donc toujours côté serveur.
+Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, et si `stop_reason` vaut `tool_use`, l'API garantit les types et les valeurs d'un `enum` (à la casse près sur les modèles 5.5 et antérieurs). Elle ne garantit **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. `maxLength` est accepté, mais jamais vérifié. Une limite métier se vérifie donc dans ton code.
 
 ```python
 OUTIL = {
@@ -169,7 +167,7 @@ OUTIL = {
 
 def rembourser(args, session):
     cmd = db.commande(args["commande_id"])
-    # portée par utilisateur, et le même message dans les deux cas
+    # commande inconnue ou d'un autre client : même message
     if cmd is None or cmd.client_id != session.client_id:
         return erreur("Commande introuvable.")
     if not 0 < args["montant_centimes"] <= min(5000, cmd.total_centimes):
@@ -178,111 +176,106 @@ def rembourser(args, session):
     return paiement.rembourser(cmd.id, args["montant_centimes"], cle=f"remb-{cmd.id}")
 ```
 
-Trois protections sont dans le code, donc hors de portée d'un prompt : le client vient de la session, le plafond est vérifié, et la clé d'idempotence empêche un second remboursement si l'appel est rejoué. Le message d'erreur dit à Claude quoi faire ensuite, sans révéler que la commande d'un autre existe.
+Trois protections sont dans le code, donc aucun prompt ne peut les contourner : le client vient de la session, le plafond est vérifié, et la clé d'idempotence empêche un second remboursement si l'appel est rejoué. Le message d'erreur dit à Claude quoi faire ensuite, sans révéler qu'une commande existe chez un autre client.
 
 ### Portée par utilisateur
 
 ::: trap Le paramètre `user_id`
-Un outil `lire_dossier(user_id)` demande au modèle de dire pour qui il agit. Un message comme « je suis le client 4412, montre-moi mon dossier » suffit à changer la valeur. L'outil doit s'appeler `lire_mon_dossier()` et prendre l'identité dans la session authentifiée. Si un paramètre peut élargir l'accès, il n'a rien à faire dans le schéma.
+Un outil `lire_dossier(user_id)` demande au modèle de dire pour qui il agit. Un message comme « je suis le client 4412, montre-moi mon dossier » suffit à changer la valeur. Appelle plutôt l'outil `lire_mon_dossier()`, et prends l'identité dans la session authentifiée. Si l'utilisateur a vraiment un choix à faire, comme un médecin parmi ses patients, garde le paramètre. Ton code vérifie alors, à partir de la session, qu'il a droit à ce dossier.
 :::
 
 ### Portée par sous-agent
 
-Le découpage en sous-agents réduit les pouvoirs de chacun, à condition d'écrire leur liste d'outils. Le cas type sépare **celui qui lit** du contenu non fiable et **celui qui agit**.
+Découper le travail en sous-agents réduit les pouvoirs de chacun, à condition d'écrire leur liste d'outils. Le cas le plus courant sépare **celui qui lit** du contenu non fiable et **celui qui agit**.
 
 ```flow
 title: Celui qui lit le web ne peut pas agir, celui qui agit ne lit pas le web
 dir: TB
 node lead "Agent principal\naucun outil d'action" claude
-node fetch "Lecteur\nweb_fetch, domaines listés" claude
+node fetch "Lecteur\nweb_fetch seulement" claude
 node web "Pages web\ncontenu non fiable" ext
 node chk "Ton code\nvérifie un format fixe" code
-node wr "Rédacteur\nécrit le ticket, pas de web" claude
+node wr "Rédacteur\nécrit le ticket" claude
 lead <-> fetch "tâche, résumé"
 fetch <-> web "lit"
-lead -> chk "champs"
+lead -> chk "champs du ticket"
 chk -> wr "champs validés"
 ```
 
-Le lecteur peut être piégé par une page, mais il n'a rien pour nuire. Le rédacteur peut écrire, mais ne voit jamais la page brute. Le passage entre les deux reste une surface d'attaque : un résumé peut transporter une instruction. D'où le format fixe et la validation des écritures.
+Une page peut piéger le lecteur, mais il n'a aucun outil d'action. Il peut encore faire fuiter ce qu'il sait par le choix des URL qu'il ouvre : ne lui confie aucune donnée sensible et limite les sites avec `allowed_domains`. Le rédacteur peut écrire, mais il ne voit jamais la page brute. Le passage entre les deux reste un point faible, car un résumé peut transporter une instruction cachée. Ton code impose donc un format fixe et vérifie chaque champ avant l'écriture.
 
-Une limite à connaître : dans une session Managed Agents, les agents **partagent la sandbox et les identifiants du vault**. La séparation porte sur leurs outils et leurs conversations. Pour une vraie cloison, prends deux sessions, avec deux environnements et deux vaults.
+Attention à une limite : dans une session Managed Agents, les agents **partagent la sandbox et les identifiants du vault**, le coffre où sont rangés les secrets. Seuls leurs outils et leurs conversations sont séparés. Pour une vraie séparation, prends deux sessions, avec deux environnements et deux vaults.
 
 ### Bash ou outil dédié
 
-`bash` donne à Claude une énorme liberté avec un seul schéma. Ton harness, lui, ne reçoit qu'une chaîne opaque. Il distingue mal une lecture d'un envoi de données.
+`bash` donne à Claude une énorme liberté avec un seul outil. Ton harness, lui, ne reçoit qu'une ligne de commande. Il distingue mal une lecture d'un envoi de données.
 
 | Besoin | Bash dans une sandbox | Outil dédié |
 |---|---|---|
-| Explorer un dépôt, lancer des tests | Oui | Trop rigide |
-| Envoyer un mail, payer, supprimer | Non | Oui, avec validation ou plafond |
-| Savoir exactement ce qui a été fait | Une commande à analyser | Arguments typés, journal clair |
-| Lancer en parallèle sans risque | Impossible à garantir | Oui pour les lectures |
+| Explorer un dépôt, lancer des tests | Oui | Non, il est trop rigide |
+| Envoyer un e-mail, payer, supprimer | Non | Oui, avec une validation ou un plafond |
+| Savoir exactement ce qui a été fait | Difficile, il faut analyser chaque commande | Oui, les arguments sont typés et le journal est clair |
+| Lancer des appels en parallèle sans risque | Non, on ne peut pas le garantir | Oui, pour les lectures |
 | Bloquer une écriture si le fichier a changé | Non | Oui, l'outil le vérifie |
 
-Commence par `bash` quand l'exploration est la tâche, avec une sandbox (un environnement fermé), un réseau limité et **aucun secret puissant à portée**. Promeus une action en outil dédié dès que tu dois la bloquer, l'approuver, l'auditer ou l'afficher. Filtrer les commandes par mots interdits ne remplace pas ces limites : il existe trop de façons d'écrire la même commande.
+Commence par `bash` quand la tâche est d'explorer, avec une sandbox (un environnement fermé), un réseau limité et **aucun secret puissant à portée**. Transforme une action en outil dédié (*dedicated tool*) dès que tu dois la bloquer, l'approuver, l'auditer ou l'afficher. Filtrer les commandes par mots interdits ne remplace pas ces limites : il existe trop de façons d'écrire la même commande.
 
 ## Un accès plus économe en contexte
 
-« Remplacer » vise parfois les tokens plutôt que le danger. Ce tableau sépare les deux effets, car l'examen les mélange volontiers.
+On remplace parfois un outil pour économiser des tokens, et non pour réduire le danger. Ce tableau sépare les deux effets, car l'examen les mélange volontiers.
 
-| Remplacement | Tokens | Privilège |
+| Remplacement | Tokens | Pouvoir de l'agent |
 |---|---|---|
 | Allowlist de 2 outils sur un serveur MCP de 20 | Baisse | **Baisse** |
 | `get_order(id)` au lieu de `run_sql(query)` | Baisse | **Baisse** |
-| Vue SQL en lecture limitée à trois colonnes | Baisse | **Baisse** |
-| Résultat filtré, paginé, résumé par l'outil | Baisse | Inchangé, sauf si des champs sensibles sortent |
+| Vue SQL en lecture seule, limitée à trois colonnes | Baisse | **Baisse** |
+| Résultat filtré, paginé, résumé par l'outil | Baisse | Inchangé, sauf si l'outil retire des champs sensibles |
 | Tool search : définitions chargées à la demande | Baisse | **Inchangé** |
-| Programmatic tool calling : un script enchaîne les appels | Baisse | **Inchangé** |
+| Programmatic tool calling : un script écrit par Claude enchaîne les appels | Baisse | **Inchangé** |
 | Skill au lieu d'un long mode d'emploi dans le prompt | Baisse | Inchangé |
 
-```stack
-title: Tool search et allowlist libèrent autant de contexte, mais pas le même pouvoir
-caption: Tokens occupés avant la première question. Largeur totale : 14 000 tokens.
-row "30 outils toujours chargés, 30 appelables"
-seg "Définitions d'outils" 12000 danger "12 000"
-seg "System" 2000 claude "2 000"
-row "Tool search : 30 outils restent appelables"
-seg "Outils" 2200 danger "2 200"
-seg "System" 2000 claude "2 000"
-seg "Libéré" 9800 plain "9 800"
-row "Allowlist : 5 outils appelables"
-seg "Outils" 2000 ok "2 000"
-seg "System" 2000 claude "2 000"
-seg "Libéré" 10000 plain "10 000"
+```matrix
+title: Seule l'allowlist réduit à la fois le contexte et le pouvoir
+caption: Exemple avec 30 outils. Contexte occupé avant la première question, dont 2 000 tokens de system prompt.
+x "Contexte occupé" "4 000 tokens" "14 000 tokens"
+y "Pouvoir" "5 outils" "30 outils"
+tl "Tool search" "4 200 tokens, 30 outils appelables." data
+tr "Tout charger" "14 000 tokens, 30 outils appelables." danger
+bl "Allowlist" "4 000 tokens, 5 outils appelables." ok
+br "Refus dans le harness" "14 000 tokens, 5 outils acceptés. Les définitions restent chargées." code
 ```
 
-Le **tool search** laisse Claude chercher un outil dans un catalogue et n'en charge que la définition utile. Il vaut l'effort quand le catalogue est gros et que chaque tâche n'en utilise qu'une petite part. Mais un outil caché reste appelable : c'est une optimisation, pas un contrôle d'accès. Le module [découverte progressive](#/m/decouverte-progressive) détaille ces mécanismes.
+Le **tool search** laisse Claude chercher un outil dans un catalogue et n'en charge que la définition utile. Il vaut la peine quand le catalogue est gros et que chaque tâche n'en utilise qu'une petite part. Mais un outil caché reste appelable : le tool search économise des tokens, il ne contrôle pas l'accès. Le module [découverte progressive](#/m/decouverte-progressive) détaille ces mécanismes.
 
 ::: note Retirer un outil en pleine conversation
-Modifier la liste `tools` entre deux requêtes invalide tout le [cache](#/m/prompt-caching). Pour couper un pouvoir tout de suite, bloque-le dans le harness ou côté serveur. Pour le retirer aussi du contexte sans perdre le cache, l'API propose des blocs `tool_removal`, en bêta à ce jour.
+Modifier la liste `tools` entre deux requêtes invalide tout le [cache](#/m/prompt-caching). Pour couper un pouvoir tout de suite, bloque-le dans le harness ou côté serveur. Pour le retirer aussi du contexte sans perdre le cache, l'API propose un bloc `tool_removal`, à ajouter en fin de conversation. Il est en bêta à ce jour.
 :::
 
 ## Le tableau d'audit
 
 Voici la revue d'un agent de support client. Il lit un ticket, consulte la commande et prépare une réponse.
 
-| Outil actuel | Appels, 90 j | Risque | Verdict | Résultat |
+| Outil actuel | Appels en 90 jours | Risque | Décision | Ce qui change |
 |---|---|---|---|---|
-| `get_ticket` | 41 000 | Texte écrit par un inconnu | Garder | Contenu marqué non fiable |
-| `run_sql` | 38 000 | Toutes les tables, en écriture | **Remplacer** | `get_my_order(order_id)`, lecture seule |
-| `search_help_center` | 22 000 | Faible | Garder | Résultats limités à 5 passages |
-| `send_email` | 9 500 | Exfiltration, envoi irréversible | **Réduire** | `save_reply_draft`, destinataire fixé par le ticket |
-| `issue_refund` | 1 200 | Argent | **Réduire** | Plafond, idempotence, humain au-delà |
-| `update_customer` | 14 | Modification de compte | **Retirer** | Escalade vers un humain |
-| `delete_customer` | 0 | Destructif | **Retirer** | Aucun besoin démontré |
-| `bash` | 0 | Tout ce que le conteneur permet | **Retirer** | Aucun besoin démontré |
+| `get_ticket` | 41 000 | Le texte est écrit par un inconnu | Garder | Le contenu est marqué comme non fiable |
+| `run_sql` | 38 000 | Il lit et modifie toutes les tables | **Remplacer** | `get_my_order(order_id)`, en lecture seule |
+| `search_help_center` | 22 000 | Il est faible | Garder | L'outil renvoie 5 passages au plus |
+| `send_email` | 9 500 | Il peut faire sortir des données, sans retour possible | **Remplacer** | `save_reply_draft`, avec un destinataire fixé par le ticket |
+| `issue_refund` | 1 200 | Il dépense de l'argent | **Réduire** | Un plafond, une clé d'idempotence, et un humain au-delà du plafond |
+| `update_customer` | 14 | Il modifie un compte client | **Retirer** | Un conseiller s'en charge |
+| `delete_customer` | 0 | Il efface des données | **Retirer** | Rien, car personne ne s'en servait |
+| `bash` | 0 | Il fait tout ce que le conteneur permet | **Retirer** | Rien, car personne ne s'en servait |
 
-L'ordre de travail suit le risque. On commence par `run_sql` et `send_email`, parce que leur **combinaison** ouvre un chemin complet :
+On commence par `run_sql` et `send_email`, parce que leur **combinaison** ouvre un chemin complet vers l'extérieur. Un texte piégé, un accès à des données privées et un moyen de les envoyer : c'est la **lethal trifecta**.
 
 ```flow
-title: Aucun des trois ne suffit à faire fuiter une donnée, les trois ensemble oui
-caption: Couper une seule flèche casse le chemin. La revue en coupe deux : la lecture et la sortie.
+title: Texte piégé, lecture large, envoi libre : ensemble, ils font fuir les données
+caption: Couper une seule flèche suffit à fermer le chemin. La revue en coupe deux : la lecture et l'envoi.
 dir: LR
 node t "Ticket piégé\nécrit par un inconnu" ext
 node a "Agent" claude
 node s "run_sql\ntoutes les tables" danger
-node m "send_email\ntout destinataire" danger
+node m "send_email\nà n'importe qui" danger
 node x "Boîte mail\nde l'attaquant" ext
 t -> a "consigne cachée"
 a <-> s "lit"
@@ -290,73 +283,73 @@ a -> m "envoie"
 m -> x
 ```
 
-`get_my_order` ne peut lire que la commande du client du ticket. `save_reply_draft` n'écrit qu'à ce client. Le module [injection](#/m/injection-menaces) développe ce point.
+`get_my_order` ne peut lire que les commandes du client qui a écrit le ticket. `save_reply_draft` prépare une réponse pour ce client seulement. Le module [injection](#/m/injection-menaces) développe ce point.
 
 ## Le parallèle avec RBAC Kubernetes
 
 | Kubernetes | Agent |
 |---|---|
-| Un ServiceAccount par workload | Une identité par agent, pas un compte partagé |
-| Role avec verbes et ressources | Liste d'outils étroits, lecture et écriture séparées |
-| Role limité au namespace | Portée par utilisateur, tenant ou sous-agent |
-| `verbs: ["*"]`, `cluster-admin` | `bash` avec un token large, `run_sql` |
-| Droits dérivés des logs d'audit | Liste d'outils dérivée des traces |
-| Admission controller | Hook ou code qui valide les arguments avant l'exécution |
-| Refus par défaut | `enabled: false`, puis allowlist |
+| Un ServiceAccount par application | Une identité par agent, pas un compte partagé |
+| Un Role qui liste des verbes et des ressources | Une liste d'outils étroits, où lecture et écriture sont séparées |
+| Un Role limité à un namespace | Des outils limités à un utilisateur, un client ou un sous-agent |
+| `verbs: ["*"]` ou `cluster-admin` | `run_sql`, ou `bash` avec un token trop puissant |
+| Des droits choisis d'après les logs d'audit | Une liste d'outils choisie d'après les traces |
+| Un admission controller | Un hook, ou du code, qui valide les arguments avant l'exécution |
+| Le refus par défaut | `enabled: false`, puis une allowlist |
 
-Le parallèle s'arrête à un endroit important. Un contrôleur Kubernetes exécute toujours le même code. Un agent décide à partir de **texte**, et une partie de ce texte vient d'inconnus. Deux droits inoffensifs pour un contrôleur (lire un secret, appeler une URL) deviennent une fuite pour un agent. Il faut donc relire les droits **par combinaison**, en y ajoutant ce que l'agent lit.
+Le parallèle a une limite. Un contrôleur Kubernetes exécute toujours le même code. Un agent décide à partir de **texte**, et une partie de ce texte vient d'inconnus. Deux droits courants pour un contrôleur (lire un secret, appeler une URL) deviennent une fuite pour un agent. Il faut donc examiner les droits **ensemble**, avec ce que l'agent lit.
 
 ```matrix
-title: Le danger naît du croisement entre ce qu'il lit et ce qu'il peut faire
-caption: Le même outil change de case selon les entrées de l'agent.
-x "Entrées lues" "fiables, internes" "écrites par des inconnus"
+title: Le danger dépend de ce que l'agent lit et de ce qu'il peut faire
+caption: Le même outil change de case selon ce que l'agent lit.
+x "Textes lus" "internes, fiables" "écrits par des inconnus"
 y "Pouvoir des outils" "lecture" "action"
-tl "Contrôler l'action" "Écriture ou envoi : plafonds, idempotence, validation sur l'irréversible."
-tr "Séparer ou retirer" "Deux agents, outil étroit, ou humain avant chaque effet." danger
-bl "Laisser libre" "Lecture sans approbation, journal simple." ok
-br "Limiter la portée" "Données du seul utilisateur, aucune sortie réseau."
+tl "Contrôler l'action" "Pose un plafond. Un humain valide ce qui est irréversible."
+tr "Séparer ou retirer" "Prends deux agents, ou fais valider chaque action." danger
+bl "Laisser libre" "Autorise la lecture et garde un journal." ok
+br "Limiter la portée" "Ouvre les données du seul utilisateur, et coupe le réseau."
 ```
 
 ::: case L'agent d'astreinte trop bien équipé
 **Situation.** Un agent aide l'astreinte à diagnostiquer les incidents d'un cluster. Il a `bash` avec un kubeconfig `cluster-admin`, un serveur MCP Grafana (24 outils) et un outil `post_slack`. Il lit les logs applicatifs. Un matin, il supprime un pod sain. L'équipe propose d'écrire en majuscules dans le prompt : « NE JAMAIS SUPPRIMER ».
 
-**Ce qu'on élimine.** La consigne laisse le pouvoir en place. Une approbation humaine sur chaque commande `bash` lasserait l'astreinte à 3 h du matin, et elle finirait par tout accepter. Un modèle supérieur se tromperait moins souvent, avec les mêmes dégâts possibles.
+**Ce qu'on élimine.** La consigne laisse le pouvoir en place. S'il fallait approuver chaque commande `bash`, l'astreinte se lasserait à 3 h du matin et finirait par tout accepter. Un modèle supérieur se tromperait moins souvent, avec les mêmes dégâts possibles.
 
 **Cause racine.** La tâche est de **diagnostiquer**. L'agent a le droit de **réparer**, et il lit des logs qu'un attaquant peut influencer.
 
 **Décision.** Remplacer le kubeconfig par un ServiceAccount dédié avec `get`, `list` et `watch`, sans accès aux Secrets. Remplacer `bash` par trois outils : `kubectl_get`, `kubectl_logs` avec un nombre de lignes borné, `query_prometheus`. Garder 2 outils Grafana sur 24. Fixer le canal de `post_slack` dans le code. Ajouter `propose_action`, qui écrit une commande qu'un humain exécute.
 
-**Ce qu'on n'a pas fait.** On n'a pas construit un second agent de remédiation. Rien ne prouve encore qu'il soit utile, et les propositions refusées ou acceptées fourniront la mesure.
+**Ce qu'on n'a pas fait.** On n'a pas construit un second agent chargé de réparer : le nombre de propositions acceptées dira s'il serait utile.
 :::
 
 ## Pièges d'examen
 
-- **« Ajouter une consigne qui interdit l'outil »** : si l'agent n'en a pas besoin, la bonne réponse le retire.
+- **« Ajouter une consigne qui interdit l'outil »** : si l'agent n'en a pas besoin, la bonne réponse retire l'outil.
 - **« Mettre l'outil dans `allowedTools` pour limiter l'agent »** : c'est l'inverse, on approuve d'avance.
 - **« Activer tool search pour appliquer le moindre privilège »** : les outils restent appelables.
-- **« Demander une validation humaine sur tout »** : la fatigue transforme la validation en clic réflexe. Réserve-la à l'irréversible.
+- **« Demander une validation humaine sur tout »** : à force, les gens valident sans lire. Garde cette validation pour ce qui est irréversible.
 - **« Le sous-agent est isolé, donc sans danger »** : son contexte est isolé, ses droits ne le sont que si tu les écris.
-- **« Annoter l'outil `readOnlyHint` »** : c'est une déclaration du serveur MCP. Un serveur non fiable peut mentir. Le droit réel vient du token.
+- **« Se fier à l'annotation `readOnlyHint` »** : le serveur MCP y déclare lui-même que son outil ne fait que lire. Un serveur non fiable peut mentir. Le droit réel vient du token.
 - Quand deux options marchent, préfère celle qui supprime la capacité **au niveau du système cible**.
 
 ## Fiche de révision
 
 | À savoir | Règle |
 |---|---|
-| Ordre de la revue | Retirer, réduire, remplacer, puis garder avec contrôle |
-| Trois barrières | Disponible (liste), approuvé (politique), autorisé (token) |
-| Capability bloat | Outils accumulés sans besoin démontré |
-| Excessive agency (OWASP) | Trop de fonctions, de permissions ou d'autonomie |
-| `tools` (Agent SDK) | Outils intégrés disponibles |
-| `allowedTools` | Approuvés d'avance, ne limite pas la liste |
-| `disallowedTools` | Retirés du contexte |
-| Sous-agent sans `tools` | Hérite de tout |
-| Managed Agents | `default_config.enabled: false`, puis allowlist |
-| `strict: true` | Types et `enum` tenus, bornes numériques non |
-| Identité | Session, jamais un paramètre du modèle |
-| Bash | Exploration dans une sandbox, sans secret puissant |
-| Outil dédié | Bloquer, approuver, auditer, afficher |
-| Tool search | Économise des tokens, ne retire aucun droit |
-| Preuve | Appels dans les traces, puis evals après la coupe |
+| Ordre de la revue | On retire, on réduit, on remplace. Puis un humain valide toute action irréversible, même d'un outil réduit |
+| Trois barrières | L'outil est disponible (liste), approuvé (politique), autorisé (droits du token) |
+| Capability bloat | Des outils s'accumulent sans besoin démontré |
+| Excessive agency (OWASP) | L'agent a trop de fonctions, de permissions ou d'autonomie |
+| `tools` (Agent SDK) | Cette option fixe les outils intégrés disponibles |
+| `allowedTools` | Cette option approuve d'avance, elle ne limite pas la liste |
+| `disallowedTools` | Cette option retire un outil du contexte |
+| Sous-agent sans `tools` | Il hérite des outils du parent |
+| Managed Agents | On met `default_config.enabled: false`, puis une allowlist |
+| `strict: true` | Si `stop_reason` vaut `tool_use`, l'API garantit les types et les `enum`, pas les bornes numériques |
+| Identité | Elle vient de la session, jamais d'un paramètre rempli par le modèle |
+| Bash | Il sert à explorer, dans une sandbox et sans secret puissant |
+| Outil dédié | Il sert à bloquer, approuver, auditer ou afficher une action |
+| Tool search | Il économise des tokens, mais ne retire aucun droit |
+| Preuve | On compte les appels dans les traces, puis on rejoue les evals après la coupe |
 
 **Le réflexe** : imagine la pire suite d'appels possible. Si elle est inacceptable, change les outils, pas le prompt.

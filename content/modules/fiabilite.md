@@ -20,10 +20,10 @@ sources:
 ## En une minute
 
 - Un appel échoue de deux façons : une **erreur HTTP** (429, 529, 5xx, timeout) ou un **HTTP 200 inutilisable**, signalé par `stop_reason`. La seconde est invisible pour un tableau de bord qui compte les codes HTTP.
-- Chaque classe a son remède. Attendre soigne un 429. Attendre ne soigne ni un `max_tokens`, ni un refus, ni un plafond de dépense atteint.
+- Chaque classe d'échec a son remède. Attendre soigne un 429 de débit. Attendre ne soigne ni un `max_tokens`, ni un refus, ni un plafond de dépense atteint.
 - Les SDK officiels réessaient déjà, avec backoff, jitter et respect de `retry-after`. Ajouter ta propre boucle autour multiplie les appels.
-- Un **fallback** (la cible de secours, modèle ou plateforme) se prépare : fonctionnalités, quotas, cache, thinking et qualité changent.
-- Après un timeout, tu ne sais pas si l'action a eu lieu. Pour un outil à effet de bord, seule une **clé d'idempotence** vérifiée hors du modèle empêche le doublon.
+- Un **fallback** (la cible de secours, modèle ou plateforme) se prépare, car les fonctionnalités, les quotas, le cache, le thinking et la qualité changent.
+- Après un timeout, tu ne sais pas si l'action a eu lieu. Pour un outil à effet de bord (*side effect*), comme un paiement, c'est une **clé d'idempotence** (*idempotency key*), vérifiée hors du modèle, qui empêche le doublon.
 
 ## Deux familles d'échec
 
@@ -38,13 +38,13 @@ dir: TB
 node a "Appel à Claude" claude
 node h "Erreur HTTP ou réseau" danger
 node c "HTTP 200\nlire stop_reason" code
-node t "Passagère\n429 court, 529, 5xx, timeout" plain
+node t "Passagère\n429 de débit, 529, 5xx, timeout" plain
 node d "Durable\n400, 401, 403, 404,\nplafond de dépense" plain
 node k "Réponse coupée\nou en pause" plain
 node r "Réponse écartée\nrefus, schéma raté" plain
 node rt "Réessayer\npuis changer de cible" ok
 node dt "Corriger\nrequête, droit ou plafond" ok
-node kt "Continuer\nou changer la taille" ok
+node kt "Continuer\nou revoir la limite, l'entrée" ok
 node rr "Jeter\nautre modèle ou autre prompt" ok
 a -> h
 a -> c
@@ -62,25 +62,25 @@ r -> rr
 
 | Signal | Ce que ça veut dire | Remède | Ce qui ne sert à rien |
 |---|---|---|---|
-| 429 avec `retry-after` | **Ton** quota par minute est atteint | Attendre la durée indiquée, lisser, mettre en file | Réessayer tout de suite |
-| 429 `ramp_limit_exceeded` | Ton trafic a augmenté trop vite, même sous le quota | Monter par paliers | Demander un quota plus haut |
-| 429 `enforced_spend_limit_reached` | Plafond de dépense mensuel du palier, sans `retry-after` | Changer de palier ou attendre le retour de l'accès | Tout retry |
-| 529 `overloaded_error` | L'API est surchargée pour **tout le monde** | Backoff, puis fallback | Augmenter ton palier |
+| 429 avec `retry-after`, sans `ramp_limit_exceeded` | **Ton** quota est atteint, parfois par une rafale de quelques secondes | Attendre la durée indiquée, étaler les envois (lissage), mettre en file | Réessayer tout de suite |
+| 429 `ramp_limit_exceeded` | Ton trafic a augmenté trop vite, même sous le quota : c'est la limite de montée (*ramp limit*) | Attendre `retry-after`, puis augmenter par étapes | Demander un quota plus haut |
+| 429 `enforced_spend_limit_reached` | Le plafond de dépense mensuel (*spend cap*) de ton palier d'usage est atteint. Pas de `retry-after` | Demander un plafond plus haut, ou attendre le mois suivant | Réessayer, même longtemps après |
+| 529 `overloaded_error` | L'API est surchargée, quel que soit **ton** trafic | Backoff, puis fallback | Changer de palier d'usage |
 | 500, 504, coupure réseau | Panne passagère ou requête trop longue | Backoff ; streaming si la génération est longue | Une boucle sans limite |
 | 400, 401, 402, 403, 404, 413 | La requête, l'identité, la facturation ou la taille est en cause | Corriger | Réessayer à l'identique |
 
-La distinction la plus testée est **429 contre 529**. Un 429 parle de toi : ton organisation dépasse ses limites, et la solution est de ton côté (lissage, cache, quota). Un 529 parle du service : ton trafic peut être minuscule. Attends, ou change de cible.
+La distinction à ne jamais rater est **429 contre 529**. Un 429 parle de toi : ton organisation dépasse ses limites, et la solution est de ton côté (lissage, cache, quota). Un 529 parle du service, et il arrive même avec un trafic minuscule. Attends, ou change de cible.
 
-Les trois 429 du tableau partagent le type `rate_limit_error`. Le champ `error.details.error_code` les départage. Et le plafond de dépense que **tu** as fixé dans la Console renvoie, lui, un 400. Ne lis jamais le texte du message dans ton code, il peut changer.
+Les trois 429 du tableau partagent le type `rate_limit_error`. Sur l'API Messages, le champ `error.details.error_code` les départage : la limite de montée et le plafond ont chacun leur code. D'autres API, comme Managed Agents, n'ajoutent pas celui du plafond. Le plafond de dépense que **tu** as fixé dans la Console renvoie, lui, un 400. Dans ton code, ne te fie jamais au texte du message, car il peut changer.
 
 ### Les échecs dans un HTTP 200
 
 | `stop_reason` | Ce qui s'est passé | Remède |
 |---|---|---|
-| `max_tokens` | La sortie a atteint la limite que tu as fixée. Le thinking compte dedans | Relancer avec une limite plus haute, ou faire continuer |
+| `max_tokens` | La sortie, thinking compris, a atteint la limite que tu as fixée | Relancer avec une limite plus haute, ou faire continuer |
 | `model_context_window_exceeded` | Entrée et sortie remplissent la fenêtre de contexte | Réduire l'entrée : compaction, retrieval plus court, découpage |
 | `refusal` | Un classifieur de sûreté a décliné la requête | Jeter le contenu partiel, puis un autre modèle ou un autre prompt |
-| `pause_turn` | La boucle d'outils côté serveur (recherche web par exemple) a atteint son nombre d'itérations | Renvoyer le contenu de l'assistant tel quel, sans message ajouté |
+| `pause_turn` | La boucle d'outils côté serveur (recherche web par exemple) a atteint son nombre maximal d'itérations | Renvoyer le contenu de l'assistant tel quel, sans message ajouté |
 | `schema_enforcement_failed` | La sortie ne respecte pas le schéma demandé (modèles postérieurs à la génération 5.5) | Jeter, réessayer une seule fois, puis comparer prompt et schéma |
 
 Quatre précisions qui font la différence dans une question.
@@ -97,17 +97,17 @@ Quatre précisions qui font la différence dans une question.
 En streaming, le code 200 arrive avant le premier token. Une surcharge peut survenir ensuite, sous forme d'événement d'erreur dans le flux. Les SDK **ne réessaient pas** ce cas. Ton code doit vérifier que le flux s'est terminé normalement, sinon il affiche une moitié de réponse comme si elle était complète.
 :::
 
-### Lire la trace avant de choisir le contrôle
+### Lire la trace avant de choisir le remède
 
 La même plainte, « c'est lent et parfois ça échoue », cache des causes différentes. La trace et la courbe de débit les séparent.
 
-| Ce que tu lis | Ce que ça prouve | Contrôle |
+| Ce que tu lis | Ce que ça prouve | Remède |
 |---|---|---|
-| 429 en grappes, quota moyen à 40 % | Des rafales, pas un manque de quota | Lissage et file |
+| 429 en grappes, alors que 40 % du quota est utilisé en moyenne | Des rafales, pas un manque de quota | Lissage et file |
 | 529 sur un seul modèle, les autres répondent | Surcharge localisée | Circuit breaker et fallback |
-| p99 collé à 30,0 secondes exactement | Ton propre timeout coupe | Streaming, timeout revu |
+| p99 (le délai que 99 % des appels ne dépassent pas) à 30,0 secondes pile | Ton propre timeout coupe | Streaming, timeout plus long |
 | Deux exécutions d'outil, **même** identifiant `tool_use` | Le harness ou le client HTTP a relancé | Idempotence |
-| Deux exécutions, identifiants **différents**, après une erreur | Claude a redemandé l'action | Clé d'intention métier, erreur plus claire |
+| Deux exécutions, identifiants **différents**, après une erreur | Claude a redemandé l'action | Clé fondée sur l'intention métier, message d'erreur plus clair |
 | `output_tokens` égal à `max_tokens` | Réponse coupée | Limite de sortie |
 
 ## Réessayer correctement
@@ -116,15 +116,19 @@ Un bon retry a quatre propriétés : il attend de plus en plus longtemps (**back
 
 `retry-after` ne dispense pas du jitter. Si 1 200 clients reçoivent la même valeur et attendent exactement 20 secondes, ils reviennent tous ensemble et provoquent la vague suivante. Attends la durée indiquée **plus** un court délai aléatoire, jamais moins. Et si les départs sont planifiés, étale-les : une file lissée évite la première vague.
 
-Les SDK officiels font déjà tout cela. Par défaut, ils réessaient **deux fois**, soit trois tentatives en tout, sur les erreurs de connexion, les timeouts, et les codes 408, 409, 429 et 500 et plus. Ils suivent `retry-after`, et sinon attendent entre 0,5 et 8 secondes avec du jitter. Un en-tête `x-should-retry` du serveur a le dernier mot.
+Les SDK officiels font déjà presque tout cela. Par défaut, ils réessaient **deux fois**, soit trois tentatives en tout, sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Si `retry-after` est présent, ils attendent exactement cette durée, sans jitter. Sinon, ils attendent entre 0,5 et 8 secondes, avec du jitter. Avec beaucoup de clients, c'est donc à ta file d'étaler les reprises. Un en-tête `x-should-retry` du serveur a le dernier mot.
 
 ```python
 import anthropic
 
-# Une seule couche de retry : celle du SDK.
-client = anthropic.Anthropic(max_retries=4)
+class PlafondMensuel(Exception): pass
+class RemettreEnFile(Exception): pass
+class ChangerDeCible(Exception): pass
+class ReponseInutilisable(Exception): pass
 
-def appeler(**requete):
+client = anthropic.Anthropic(max_retries=4)               # une seule couche de retry : le SDK
+
+def appeler(pauses=5, **requete):
     try:
         r = client.messages.create(**requete)
     except anthropic.RateLimitError as e:                 # 429, après les retries du SDK
@@ -138,9 +142,11 @@ def appeler(**requete):
 
     if r.stop_reason in ("end_turn", "tool_use", "stop_sequence"):
         return r
-    if r.stop_reason == "pause_turn":
-        suite = requete["messages"] + [{"role": "assistant", "content": r.content}]
-        return appeler(**{**requete, "messages": suite})  # à borner en production
+    if r.stop_reason == "pause_turn" and pauses:
+        requete["messages"] = requete["messages"] + [{"role": "assistant", "content": r.content}]
+        if r.container:
+            requete["container"] = r.container.id         # garde les fichiers du tour
+        return appeler(pauses - 1, **requete)             # ne rend que la fin du tour : garde aussi r
     raise ReponseInutilisable(r.stop_reason)              # coupée, refusée, hors schéma, inconnue
 ```
 
@@ -181,7 +187,7 @@ seg "Les événements arrivent en continu" 45 ok "rien n'est coupé"
 seg "Temps gagné" 45 plain
 ```
 
-Passe en **streaming** et surveille le silence entre deux événements plutôt que la durée totale. Compte tous les événements, pas seulement le texte, car le modèle peut réfléchir longtemps sans rien afficher. Pour les travaux de fond, utilise [les batches](#/m/debit-capacite).
+Passe en **streaming** et surveille le silence entre deux événements plutôt que la durée totale. Surveille tous les événements, pas seulement le texte, car le modèle peut réfléchir longtemps sans rien afficher. Pour les travaux de fond, utilise [les batches](#/m/debit-capacite).
 
 ## Circuit breaker et dégradation
 
@@ -191,23 +197,21 @@ Le mécanisme est celui d'un service mesh comme Istio : après trop d'échecs, o
 title: Seule la santé du service ouvre le circuit
 caption: Un refus et un 400 dépendent de la demande, un 429 dépend de ton débit. Aucun des trois ne dit que Claude est en panne.
 dir: TB
-node a "Un appel échoue" danger
-node c "Compteur du circuit\nun par plateforme et modèle" code
-node l "Limiteur de débit\nenvoyer moins vite" code
-node b "Traitement par demande\nautre modèle, correction" code
+node a "Des appels échouent" danger
 node o "Circuit ouvert\néchelle de dégradation" danger
-node p "Sonde\npetite requête, sortie courte" plain
-a -> c "529, 5xx, timeout"
-a -> l "429"
-a -> b "refus, 400"
-c -> o "trop d'échecs"
+node b "Circuit fermé\nralentir ou corriger" code
+node p "Sonde\npetite requête" plain
+node k "Reprise\n1 %, 10 %, puis 100 %" ok
+a -> o "trop de 529, 5xx, timeouts"
+a -> b "429, refus, 400"
 o -> p "après un délai"
-p --> c "succès : 1 %, 10 %, puis 100 %"
+p --> o "échec"
+p -> k "succès"
 ```
 
-Le périmètre est le couple plateforme et modèle, car une panne d'Opus ne dit rien de Haiku. Si un refus ouvrait le circuit, un seul utilisateur aux demandes refusées couperait le service pour tous. Quand le circuit est ouvert, on suit l'échelle ci-dessous, décidée à froid et testée.
+Compte les échecs par plateforme et par modèle, car une panne d'Opus ne dit rien de Haiku. Si un refus ouvrait le circuit, un seul utilisateur dont les demandes sont refusées couperait le service pour tous. Quand le circuit est ouvert, on suit l'échelle de dégradation (*graceful degradation*) ci-dessous, décidée à froid et testée.
 
-**Refermer par paliers.** Une sonde réussie ne prouve pas que la cible supporte tout ton trafic. Laisse passer 1 % des requêtes, puis 10 %, puis tout, et rouvre au premier recul. C'est l'état half-open d'un circuit breaker classique.
+**Refermer par étapes.** Une sonde réussie ne prouve pas que la cible supporte tout ton trafic. Laisse passer 1 % des requêtes, puis 10 %, puis tout, et rouvre le circuit dès que les échecs reviennent. C'est l'état *half-open* d'un circuit breaker classique.
 
 **Garder le secours en vie.** Un fallback jamais utilisé tombe en panne le jour où tu en as besoin : quota jamais accordé, prompt jamais adapté, droits expirés. Envoie-lui en permanence 1 à 5 % du trafic réel, noté avec les mêmes evals, et vérifie que son quota couvre une bascule complète.
 
@@ -234,29 +238,29 @@ c3 --> n4
 c5 --> n6
 ```
 
-L'ordre dépend de la contrainte qui **lie** le système. Avec une résidence européenne, le cran 2 se limite aux autres cibles européennes.
+L'ordre dépend de la contrainte qui **lie** le système (*binding constraint*), celle qui décide vraiment. Si les données doivent rester en Europe, le cran 2 se limite aux autres cibles européennes.
 
 ::: key Dégrader dans le bon sens
-Une fonction de confort échoue ouverte : on affiche la page sans le résumé. Un **contrôle** échoue fermé : si Claude vérifie qu'un paiement n'est pas frauduleux et qu'il est injoignable, le paiement attend.
+Une fonction de confort échoue ouverte (*fail open*) : on affiche la page sans le résumé. Un **contrôle** échoue fermé (*fail closed*) : si Claude est injoignable alors qu'il doit vérifier un paiement, le paiement attend.
 :::
 
 ## Basculer vers un autre modèle ou une autre plateforme
 
-Un fallback est un changement de version en urgence, au pire moment. Il échoue sur ce qu'on n'a pas vérifié avant.
+Un fallback est un changement de version en urgence. Il échoue sur ce qu'on n'a pas vérifié avant.
 
 | Ce qui change | Autre modèle, même plateforme | Même modèle, autre plateforme |
 |---|---|---|
 | Qualité et ton | Oui, le prompt a été réglé pour l'autre | Très proche |
-| Paramètres acceptés | Souvent : effort, thinking, `tool_choice` forcé | Fonctions bêta, versions d'outils |
+| Paramètres acceptés | L'effort, le thinking et un `tool_choice` forcé changent souvent | Une fonction bêta ou une version d'outil peut manquer |
 | Fonctionnalités | Presque identiques | À vérifier une par une |
-| Quota | Celui du modèle de secours, avec sa propre montée progressive | Un quota séparé, à négocier à l'avance |
+| Quota | Parfois le même : Opus 5.6 et Opus 5.5 partagent une limite | Un quota séparé, à négocier à l'avance |
 | Cache | Repart de zéro, une entrée appartient à un modèle | Repart de zéro |
-| Identité et réseau | Inchangés | Autres identifiants, autre IAM, autre identifiant de modèle |
-| Conformité | Durée de rétention exigée par le modèle | Région de traitement, contrat |
+| Identité et réseau | Inchangés | Autres identifiants, autres droits IAM, autre nom de modèle |
+| Conformité | Le modèle peut exiger une durée de rétention | La région de traitement et le contrat changent |
 
-**La parité de fonctionnalités** est le point qui surprend. Les appels Messages, le streaming, les outils et le cache existent partout. En revanche, à la date de rédaction, l'API Message Batches, la Files API, l'exécution de code et la recherche web côté serveur ne sont pas proposées sur Amazon Bedrock, et le connecteur MCP n'existe ni sur Bedrock ni sur Vertex AI. Le server-side fallback, vu plus bas, manque sur Bedrock, Vertex AI et Foundry. Ces listes bougent, donc vérifie-les pour ta cible et écris un test d'intégration par plateforme. Regarde aussi la rétention : certains modèles récents exigent que l'organisation accepte 30 jours de conservation, et un compte en Zero Data Retention (aucune conservation) y reçoit un 400, sauf autorisation d'Anthropic. La comparaison complète est dans [les surfaces et runtimes](#/m/surfaces-runtimes).
+**La parité de fonctionnalités** (*feature parity*) est le point qui surprend. Les appels Messages, le streaming, les outils et le cache existent partout. En revanche, à la date de rédaction, l'API Message Batches, la Files API, l'exécution de code et la recherche web côté serveur ne sont pas proposées sur Amazon Bedrock, et le connecteur MCP n'existe ni sur Bedrock ni sur Vertex AI. Le server-side fallback, vu plus bas, n'existe que sur l'API Claude et sur Google Cloud dans la version gérée par Anthropic. Ces listes bougent, donc vérifie-les pour ta cible et écris un test d'intégration par plateforme. Regarde aussi la rétention : certains modèles récents exigent que l'organisation accepte 30 jours de conservation, et un compte en Zero Data Retention (aucune conservation) y reçoit une erreur, sauf autorisation d'Anthropic. La comparaison complète est dans [les surfaces et runtimes](#/m/surfaces-runtimes).
 
-**Le cache perdu** transforme une panne en deuxième panne. Les tokens relus depuis le cache ne comptent pas dans la limite d'entrée par minute de la plupart des modèles. Après le changement de modèle, tout l'historique compte.
+**Le cache perdu** transforme une panne en deuxième panne. Les tokens relus depuis le cache ne comptent pas dans la limite de tokens d'entrée par minute. Après un changement de modèle, tout l'historique compte à nouveau.
 
 ```stack
 title: Le fallback repart sans cache et consomme bien plus de quota
@@ -268,21 +272,21 @@ row "Modèle de secours, cache vide"
 seg "150 000 tokens comptés dans la limite d'entrée" 150 danger "risque de 429 en chaîne"
 ```
 
-Dimensionne le quota de secours **sans cache**, et déplace le trafic par paliers.
+Dimensionne le quota de secours **sans cache**, et déplace le trafic par étapes : chaque modèle a sa propre limite de montée. Vérifie aussi que les deux modèles n'ont pas une limite commune. Après un 429 sur Opus 5.6, basculer vers Opus 5.5 ne libère aucun quota, car les deux puisent dans la même réserve.
 
-**Les blocs de thinking** appartiennent au modèle qui les a produits. Si un autre modèle ne sait pas les lire, l'API les retire sans erreur et sans les facturer : la conversation continue, mais le raisonnement passé est perdu. Renvoie-les inchangés, ne les nettoie pas toi-même. Ensuite, garde la conversation sur le modèle qui a répondu : chaque aller-retour coûte un cache et une partie du raisonnement.
+**Les blocs de thinking** ne passent pas toujours d'un modèle à l'autre. Si le nouveau modèle ne sait pas les lire, l'API les écarte de la requête, sans erreur et sans les facturer. Le nouveau modèle répond alors sans ce raisonnement. Renvoie-les quand même inchangés : si tu reviens au premier modèle, il les relira. Le raisonnement n'est perdu pour de bon que si ton code l'efface. Garde ensuite la conversation sur le modèle qui a répondu, car chaque changement oblige à réécrire le cache.
 
 **La région** n'est pas toujours un levier de capacité. Sur l'API Claude, passer `inference_geo` de `us` à `global` ne donne aucun quota supplémentaire, car les deux valeurs puisent dans la même réserve. Sur les clouds, les endpoints régionaux et globaux sont des cibles distinctes, et le choix engage la résidence des données.
 
 ::: note Dans Claude Code et l'Agent SDK
-L'option `fallbackModel` accepte une liste de modèles à essayer quand le principal est surchargé ou indisponible. Le modèle principal est retenté au début de chaque tour de l'utilisateur, donc une panne courte ne rétrograde pas la session pour toujours.
+L'option `fallbackModel` accepte jusqu'à trois modèles à essayer quand le principal est surchargé, indisponible ou en erreur serveur. Le modèle principal est retenté au début de chaque tour de l'utilisateur, donc une panne courte ne rétrograde pas la session pour toujours.
 :::
 
 ## Les refus ont leur propre mécanisme
 
 Un refus arrive en HTTP 200, donc ni le retry du SDK ni le circuit breaker ne le voient. Renvoyer la même requête au même modèle donne le plus souvent le même refus. Chaque modèle a ses propres protections, donc un autre peut répondre à une demande légitime.
 
-Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé.
+Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé. Certaines catégories n'ont pas de modèle de secours : le refus te revient.
 
 ```python
 r = client.beta.messages.create(
@@ -296,18 +300,18 @@ servi_par = r.model          # le modèle qui a vraiment répondu : à tracer
 ```
 
 ::: trap Ce champ ne protège pas d'une panne
-Le server-side fallback se déclenche **uniquement** sur un refus. Un 429, un 529 ou une erreur serveur du premier modèle te revient tel quel. Pour ces cas, le fallback est dans ton code, ta gateway ou l'option du harness.
+Le server-side fallback se déclenche **uniquement** sur un refus. Un 429, un 529 ou une erreur serveur du premier modèle te revient tel quel. Pour ces cas, le fallback est dans ton code ou ta gateway. L'option de Claude Code n'agit pas sur un 429.
 :::
 
 Quand il n'est pas disponible sur ta plateforme, le SDK propose un middleware côté client qui fait la même chose avec une requête de plus. Les batches n'acceptent pas `fallbacks` : un refus y apparaît comme un résultat `succeeded` dont le message porte `stop_reason: "refusal"`, à renvoyer toi-même vers un autre modèle.
 
-Un cas échappe au changement de modèle : la catégorie `reasoning_extraction`. Elle vient d'un prompt, d'une Skill ou d'un champ JSON qui demande à Claude d'écrire son raisonnement mot pour mot. On corrige le **prompt** en demandant une courte justification.
+Sur Opus 5.6 et Sonnet 5.6, le server-side fallback ne relance jamais un refus `general_harms` ou `reasoning_extraction`, même si tu nommes des modèles. Le second vient d'un prompt ou d'une Skill qui demande à Claude d'écrire son raisonnement, mot pour mot ou dans un format imposé (balise `<thinking>`, champ JSON `reasoning`). On corrige alors le **prompt** : demande une courte justification.
 
-Compte les refus dans une métrique à part, avec le modèle qui a finalement servi. L'écart entre refus et réponses de secours est ce que tes utilisateurs subissent.
+Compte les refus dans une métrique à part, avec le modèle qui a finalement répondu. L'écart entre les refus et les réponses de secours est ce que tes utilisateurs subissent.
 
 ## L'effet en double après un timeout
 
-Un timeout ne dit pas « l'action a échoué ». Il dit « je ne sais pas ». Le paiement est peut-être passé, et seule la réponse s'est perdue. Relancer paie peut-être deux fois. Ne pas relancer ne paie peut-être jamais.
+Un timeout ne dit pas « l'action a échoué ». Il dit « je ne sais pas ». Le paiement est peut-être passé, et seule la réponse s'est perdue. Si tu relances, tu paies peut-être deux fois. Si tu ne relances pas, tu ne paies peut-être jamais.
 
 La **clé d'idempotence** lève le doute : un identifiant de l'intention, envoyé avec chaque tentative. Le service qui exécute garde la clé et le résultat. À la deuxième demande avec la même clé, il renvoie le résultat enregistré sans rien refaire.
 
@@ -334,7 +338,7 @@ Essaie avec et sans clé : augmente le taux de timeouts, puis le nombre de tenta
 
 ### Plusieurs services, tout ou rien
 
-Un voyage demande un vol, un hôtel et une voiture chez trois fournisseurs. Aucune transaction ne les couvre ensemble : si l'hôtel refuse après le paiement du vol, le client a un billet inutile. Une clé d'idempotence n'aide pas, car elle évite les doublons et pas les lots incomplets.
+Un voyage demande un vol, un hôtel et une voiture chez trois fournisseurs. Aucune transaction ne les couvre ensemble : si l'hôtel refuse après le paiement du vol, le client a un billet inutile. Une clé d'idempotence n'aide pas, car elle évite les doublons, pas les lots incomplets.
 
 Regarde d'abord si chaque service sait **réserver sans engager** : une option gratuite avec une date d'expiration, souvent appelée *hold*. Ton code pose toutes les options, les confirme seulement si elles sont toutes accordées, et libère les autres sinon.
 
@@ -344,31 +348,36 @@ Si l'option n'existe pas, exécute d'abord les étapes faciles à annuler et gar
 title: Tout confirmer d'un coup, ou savoir tout défaire
 caption: Les deux chemins vivent dans ton code. Claude demande le voyage, il ne choisit pas l'ordre.
 dir: TB
-node q "Réserver sans\ns'engager ?" plain
+node q "Peut-on réserver\nsans s'engager ?" plain
 node h "Poser les options\nvol, hôtel, voiture" code
-node s "L'annulable d'abord\nl'irréversible en dernier" code
-node ok "Tout confirmer\nou tout libérer" ok
-node comp "Une étape échoue ?\ndéfaire les précédentes" danger
+node s "Exécuter l'annulable d'abord\nl'irréversible en dernier" code
+node c "Tout confirmer" ok
+node l "Libérer les options\nrien n'est payé" danger
+node f "Voyage complet" ok
+node d "Compenser\ndéfaire les étapes faites" danger
 q -> h "oui"
 q -> s "non"
-h -> ok
-s -> comp
+h -> c "toutes accordées"
+h -> l "une refusée"
+s -> f "toutes réussies"
+s -> d "une échoue"
 ```
 
 ### Bien choisir la clé
 
 C'est le détail qui sépare une bonne réponse d'une réponse presque bonne.
 
-| Clé | Résiste à quoi | Où elle échoue |
+| Clé | Ce qu'elle arrête | Où elle échoue |
 |---|---|---|
-| UUID créé à chaque tentative | Rien | Chaque tentative semble nouvelle |
-| Identifiant du bloc `tool_use` | Le harness rejoue **le même** appel | Claude redemande l'action : nouvel identifiant, donc doublon |
-| Empreinte des arguments | Un rappel mot pour mot | Un libellé reformulé change l'empreinte |
-| **Intention métier** : opération + commande | Le réseau, le harness et Claude | Deux opérations légitimes sur la même commande : ajoute un numéro de rang |
+| UUID créé à chaque tentative | Aucun doublon | Chaque tentative semble nouvelle |
+| Identifiant du bloc `tool_use` | Le doublon du harness, qui rejoue **le même** appel | Claude redemande l'action : nouvel identifiant, donc doublon |
+| Empreinte (*hash*) des arguments | Le doublon d'un appel identique mot pour mot | Un libellé reformulé change l'empreinte |
+| **Intention métier** : opération + commande | Les doublons du réseau, du harness et de Claude | Deux opérations légitimes sur la même commande : ajoute un numéro de rang |
 
 La clé est fabriquée par **ton code** à partir de données métier, jamais demandée à Claude. Et elle est vérifiée par le système qui agit, avec une contrainte d'unicité, comme un admission controller qui refuse l'objet quoi qu'ait promis le client.
 
 ```python
+# paiement : le client de ton API de paiement ; Timeout : son exception
 def rembourser(commande_id: str, montant: int) -> dict:
     cle = f"remboursement:{commande_id}"
     try:
@@ -382,7 +391,7 @@ def rembourser(commande_id: str, montant: int) -> dict:
                 "is_error": True}
 ```
 
-Deux compléments. Si l'API distante n'accepte pas de clé, écris l'intention dans ta base avant l'appel, puis réconcilie. Et si l'outil lit seulement, la question ne se pose pas : relance librement. MCP a une annotation `idempotentHint` pour déclarer ce trait, mais c'est une **indication** du serveur, pas une garantie.
+Si l'API distante n'accepte pas de clé, écris l'intention dans ta base avant l'appel, puis réconcilie. Et si l'outil ne fait que lire, la question ne se pose pas : relance librement. MCP a une annotation `idempotentHint` pour déclarer ce trait, mais c'est une **indication** du serveur, pas une garantie.
 
 L'appel à Claude, lui, n'est pas idempotent non plus. Rejoué, il produit une nouvelle génération, avec de nouveaux identifiants d'outils. Sauvegarde donc la réponse du modèle **avant** d'exécuter ses outils : après un crash, tu reprends les mêmes appels au lieu d'en demander d'autres. C'est le sujet de [l'exécution durable](#/m/execution-durable).
 
@@ -391,7 +400,7 @@ L'appel à Claude, lui, n'est pas idempotent non plus. Rejoué, il produit une n
 
 **Ce qu'on élimine.** Ce n'est pas un problème de capacité côté Claude : pas de 429 ni de 529. Ce n'est pas une hallucination : chaque doublon suit un timeout de l'outil. Les traces montrent deux chemins. Dans 60 % des cas, le client HTTP a réessayé. Dans 40 %, Claude a reçu « timeout » et a refait l'appel avec un nouvel identifiant.
 
-**Décision.** Une clé d'idempotence construite par le harness, `remboursement:{commande}`, avec une contrainte d'unicité côté paiement. Après un timeout, l'outil interroge l'état au lieu de renvoyer une erreur sèche. Un test automatique coupe la réponse après exécution et vérifie qu'un seul remboursement existe.
+**Décision.** Une clé d'idempotence construite par le harness, `remboursement:{commande}`, avec une contrainte d'unicité côté paiement. Après un timeout, l'outil interroge l'état du paiement au lieu de renvoyer « timeout » à Claude. Un test automatique coupe la réponse après exécution et vérifie qu'un seul remboursement existe.
 
 **Ce qu'on n'a pas fait.** Durcir la consigne : elle existe déjà et ne couvre pas les retries HTTP. Monter le timeout à 30 secondes : les doublons deviennent plus rares, pas impossibles. Couper les retries : des clients ne seraient jamais remboursés. Utiliser l'identifiant `tool_use` comme clé : on aurait supprimé 60 % des doublons et gardé les 40 % décidés par Claude.
 :::
@@ -404,30 +413,30 @@ L'appel à Claude, lui, n'est pas idempotent non plus. Rejoué, il produit une n
 - **« Augmenter `max_tokens` »** ne répare pas `model_context_window_exceeded`.
 - **« Le server-side fallback couvre la surcharge »** est faux : refus seulement.
 - **« Interdire le double appel dans le prompt »** laisse passer les retries réseau. L'examen attend un contrôle hors du modèle.
-- **« Router vers l'endpoint global »** quand l'énoncé impose une résidence des données viole la contrainte qui lie.
+- **« Router vers l'endpoint global »** quand l'énoncé impose une résidence des données viole la contrainte limitante.
 - Un fallback jamais évalué n'est pas une protection. Cherche dans l'énoncé si le modèle de secours a été testé sur la tâche.
 
 ## Fiche de révision
 
 | À savoir | Règle |
 |---|---|
-| 429 | Ton quota : attendre `retry-after`, lisser, cacher, puis demander plus |
-| 429 sans `retry-after` et `enforced_spend_limit_reached` | Plafond mensuel, aucun retry |
+| 429 avec `retry-after` | Ton quota : attendre, lisser, mettre en cache, puis demander plus |
+| 429 `enforced_spend_limit_reached` | Plafond de dépense mensuel : ne pas réessayer |
 | 529 | Service surchargé : backoff, puis fallback |
-| 5xx, timeout | Backoff borné, streaming pour les réponses longues |
+| 5xx, timeout | Backoff borné, et streaming pour les réponses longues |
 | 400, 401, 403, 404 | Corriger, ne pas réessayer |
-| `max_tokens` | Monter la limite ou continuer |
+| `max_tokens` | Relever la limite, ou faire continuer |
 | `model_context_window_exceeded` | Réduire le contexte |
-| `refusal` | Jeter, autre modèle ; pour `reasoning_extraction`, autre prompt |
+| `refusal` | Jeter, puis changer de modèle ; pour `reasoning_extraction`, changer le prompt |
 | `pause_turn` | Renvoyer le contenu tel quel |
 | `schema_enforcement_failed` | Jeter, une seule nouvelle tentative, puis revoir le schéma ou passer à un humain |
 | Valeur inconnue | Écarter la réponse, ne pas la croire complète |
 | Exécuter un outil | Seulement si `stop_reason` vaut `tool_use` |
-| SDK par défaut | 2 retries (3 tentatives), `retry-after`, sinon 0,5 à 8 s avec jitter ; rien au milieu d'un stream |
+| SDK par défaut | 2 retries, soit 3 tentatives. Il suit `retry-after` sans jitter, sinon il attend de 0,5 à 8 s avec jitter. Il ne réessaie pas au milieu d'un stream |
 | Retry | Une seule couche, un budget de temps global |
-| Circuit breaker | Par plateforme et modèle ; ni refus ni 400 |
-| Fallback | Parité, conformité, quota sans cache, thinking perdu, rester sur le modèle qui a répondu |
-| Effet de bord | Clé d'intention métier, faite par le code, vérifiée par le service |
-| Plusieurs services, tout ou rien | Options posées puis confirmées ensemble, sinon compensation par étape (saga) |
+| Circuit breaker | Un par plateforme et modèle. Ni un refus, ni un 400, ni un 429 ne l'ouvre |
+| Fallback | Vérifier avant la panne la parité, la conformité et un quota distinct, calculé sans cache. Ensuite, rester sur le modèle qui a répondu |
+| Effet de bord | La clé vient de l'intention métier. Le code la fabrique, le service la vérifie |
+| Plusieurs services, tout ou rien | Poser des options puis les confirmer ensemble, sinon prévoir une compensation par étape (saga) |
 
 **Le réflexe** : avant de choisir un remède, demande si la même requête, renvoyée à l'identique dans une minute, a une raison de réussir.

@@ -49,7 +49,7 @@
   },
   "comparer-les-quatre": {
    "dessin": "puzzle",
-   "accroche": "Chacun a sa façon bien à lui de rater"
+   "accroche": "Chacun échoue à sa façon"
   },
   "l-effet-sur-le-cache": {
    "dessin": "pile",
@@ -82,7 +82,7 @@
  },
  "moqueries": [
   "Un marteau, pour une vis. Audacieux.",
-  "Mauvais outil. Il en restait 139.",
+  "Mauvais outil. Il en reste 139.",
   "La bonne réponse était différée. Tu ne l'as pas cherchée.",
   "Recherche terminée : liste vide, aucune erreur affichée.",
   "Trop d'options visibles, et voilà le résultat.",

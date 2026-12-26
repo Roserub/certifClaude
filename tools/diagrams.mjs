@@ -26,7 +26,7 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 function wrap(text, max, size, weight) {
   const out = [];
-  for (const para of text.split('\\n')) {
+  for (const para of text.replace(/ (?=[?!:;»%])|(?<=«) /g, '\u00a0').split('\\n')) {
     let line = '';
     for (const w of para.split(/ +/)) {
       const t = line ? line + ' ' + w : w;
@@ -57,7 +57,7 @@ function common(src) {
 const role = (r, l) => { if (r && !ROLES.includes(r)) fail(`rôle inconnu "${r}" (rôles : ${ROLES.join(', ')})`, l); return r || 'plain'; };
 
 function figure(meta, inner, kind) {
-  return `<figure class="dg dg-${kind}"><div class="dg-scroll" tabindex="0" role="group" aria-label="${esc(meta.title)}">${inner}</div><figcaption><b>${esc(meta.title)}</b>${meta.caption ? ` ${esc(meta.caption)}` : ''}</figcaption></figure>`;
+  return `<figure class="dg dg-${kind}"><div class="dg-scroll" role="group" aria-label="${esc(meta.title)}">${inner}</div><figcaption><b>${esc(meta.title)}</b>${meta.caption ? ` ${esc(meta.caption)}` : ''}</figcaption></figure>`;
 }
 
 const FS = 14, LH = 18, LFS = 12.5, LLH = 16;
@@ -74,10 +74,7 @@ async function flow(src, warn) {
     let m;
     if ((m = l.match(new RegExp(`^node\\s+([\\w-]+)\\s+${Q}(?:\\s+(\\w+))?$`)))) {
       const [first, ...rest] = unq(m[2]).split('\\n');
-      const head = wrap(first, 176, FS, 600), sub = rest.length ? wrap(rest.join('\\n'), 190, 12.5, 400) : [];
-      const w = Math.max(64, ...head.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + 28;
-      const h = head.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + 20;
-      const n = { id: m[1], width: Math.ceil(w), height: Math.ceil(h), head, sub, role: role(m[3], l) };
+      const n = { id: m[1], first, rest: rest.join('\\n'), role: role(m[3], l) };
       if (nodes.has(m[1])) fail(`nœud "${m[1]}" déclaré deux fois`, l);
       nodes.set(m[1], n); stack.at(-1).children.push(n);
     } else if ((m = l.match(new RegExp(`^group\\s+([\\w-]+)\\s+${Q}(?:\\s+(\\w+))?$`)))) {
@@ -94,35 +91,129 @@ async function flow(src, warn) {
   for (const e of edges) for (const x of [e.from, e.to]) if (!nodes.has(x)) fail(`flèche vers un nœud inconnu "${x}"`);
   const dir = (meta.dir || 'TB').toUpperCase();
   if (!['TB', 'LR'].includes(dir)) fail('dir doit valoir TB ou LR');
+  const spec = { title: meta.title, nodes, edges, top: stack[0].children };
+  const pc = await trace(spec, { dir, nw: 176, sw: 190, pad: 28, gap: 26, lab: 150 });
+  if (pc.W > 900) warn?.(`schéma "${meta.title}" large de ${pc.W}px (max conseillé 760) : passe en dir: TB ou réduis le nombre de nœuds par rangée`);
+  if (pc.W <= TEL) return { html: figure(meta, pc.svg, 'flow'), width: pc.W, height: pc.H };
+  // Écran étroit : on resserre d'abord le texte, puis on limite le nombre de boîtes par rangée.
+  let tel = null; const arbre = echelle(spec) || confluent(spec);
+  for (const o of ETROIT) {
+    if (arbre && tel && (o.rang || o.nw < 100)) { tel = arbre; break; } const x = await trace(spec, { dir: 'TB', ...o }); if (!tel || x.W < tel.W) tel = x; if (x.W <= TEL) { tel = x; break; } }
+  return { html: figure(meta, pc.svg.replace('<svg', '<svg class="pc"') + tel.svg.replace('<svg', '<svg class="tel"'), 'flow'), width: pc.W, height: pc.H, tel: tel.W };
+}
+const TEL = 322;
+/* Un arbre de décision trop large se lit de haut en bas : les réponses finales en retrait, la question suivante sur le même rail. */
+function echelle({ title, nodes, edges }) {
+  const sorties = new Map([...nodes.keys()].map((k) => [k, []])), entrees = new Map();
+  for (const n of nodes.values()) if (n.group) return null;
+  for (const e of edges) { if (entrees.has(e.to)) return null; entrees.set(e.to, e); sorties.get(e.from).push(e); }
+  const racines = [...nodes.keys()].filter((k) => !entrees.has(k)); if (racines.length !== 1) return null;
+  const taille = (k) => 1 + sorties.get(k).reduce((a, e) => a + taille(e.to), 0); if (taille(racines[0]) !== nodes.size) return null;
+  let y = 4, W = 0, paths = '', boxes = '', labels = ''; const RET = 32, RAIL = 17;
+  const place = (k, x, avant) => {
+    const d = nodes.get(k), max = TEL - x - 28, head1 = wrap(d.first, max, FS, 600), sub = d.rest ? wrap(d.rest, max, 12.5, 400) : [];
+    const w = Math.ceil(Math.max(64, ...head1.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + 24), h = Math.ceil(head1.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + 15);
+    let fleche = null;
+    if (avant) {
+      const { e, rail, bas, droit } = avant, lab = e.label ? wrap(e.label, max, LFS, 400) : [], lw = lab.length ? Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10 : 0, lh = lab.length * LLH + (lab.length ? 3 : 0);
+      const note = (cx) => { labels += `<rect class="lb" x="${(cx - lw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="4"/>` + textBlock(lab, cx, y + lh / 2, LFS, LLH, 'lt'); y += lh; };
+      if (droit) { y += lab.length ? 9 : 24; if (lab.length) { note(Math.max(lw / 2, rail)); y += 15; } fleche = () => [{ x: rail, y: bas }, { x: rail, y }]; }
+      else { y += lab.length ? 9 : 13; if (lab.length) { note(x + lw / 2 - 2); y += 4; } fleche = () => [{ x: rail, y: bas }, { x: rail, y: y + h / 2 }, { x, y: y + h / 2 }]; }
+      const p = fleche(); paths += `<path class="e${e.kind === '-->' ? ' dash' : ''}" d="${rounded(p)}"/>` + head(p.at(-2), p.at(-1)) + (e.kind === '<->' ? head(p[1], p[0]) : '');
+    }
+    boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(head1, x + w / 2, y + 7.5 + (head1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + head1.length * LH + (sub.length * 15.5) / 2, 12.5, 15.5, 'ns') : '');
+    W = Math.max(W, x + w); y += h; const bas = y, rail = x + RAIL, S = sorties.get(k), longs = S.filter((e) => sorties.get(e.to).length);
+    const suite = S.length === 1 ? S[0] : longs.length === 1 ? longs[0] : null;
+    for (const e of S) if (e !== suite) place(e.to, x + RET, { e, rail, bas });
+    if (suite) place(suite.to, x, { e: suite, rail, bas, droit: true });
+  };
+  place(racines[0], 3); W += 3; const H = Math.ceil(y + 5);
+  return { W, H, svg: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">${paths}${boxes}${labels}</svg>` };
+}
+const ETROIT = [
+  { nw: 140, sw: 144, pad: 22, gap: 14, lab: 110 }, { nw: 118, sw: 120, pad: 18, gap: 11, lab: 84 },
+  { nw: 128, sw: 130, pad: 20, gap: 12, lab: 90, rang: 2 }, { nw: 108, sw: 110, pad: 16, gap: 9, lab: 70, rang: 2 },
+  { nw: 92, sw: 94, pad: 14, gap: 8, lab: 62 }, { nw: 128, sw: 130, pad: 14, gap: 8, lab: 50, rang: 2 }, { nw: 82, sw: 84, pad: 14, gap: 8, lab: 62 }, { nw: 190, sw: 200, pad: 24, gap: 9, lab: 80, rang: 1 }, { nw: 150, sw: 156, pad: 18, gap: 7, lab: 60, rang: 1 },
+];
+/* Le cas inverse : plusieurs sources qui se rejoignent. Elles sont en retrait, au-dessus de ce qu'elles alimentent. */
+function confluent({ title, nodes, edges, top }) {
+  const vers = new Map(), de = new Map([...nodes.values()].filter((n) => !n.group).map((n) => [n.id, []]));
+  for (const e of edges) { if (vers.has(e.from) || !de.has(e.from) || !de.has(e.to)) return null; vers.set(e.from, e); de.get(e.to).push(e); }
+  const fins = [...de.keys()].filter((k) => !vers.has(k)); if (fins.length !== 1) return null;
+  const taille = (k) => 1 + de.get(k).reduce((a, e) => a + taille(e.from), 0); if (taille(fins[0]) !== de.size) return null;
+  const cadre = new Map();
+  for (const g of top.filter((n) => n.group)) { const cible = vers.get(g.children[0]?.id)?.to; if (!g.children.length || g.children.some((c) => c.group || de.get(c.id).length || vers.get(c.id)?.to !== cible)) return null; g.children.forEach((c) => cadre.set(c.id, g)); }
+  let y = 4, W = 0, paths = '', boxes = '', labels = '', groups = ''; const RET = 36, RAIL = 15;
+  const boite = (k, x) => {
+    const d = nodes.get(k), max = TEL - x - 34, t1 = wrap(d.first, max, FS, 600), sub = d.rest ? wrap(d.rest, max, 12.5, 400) : [];
+    const w = Math.ceil(Math.max(64, ...t1.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + 24), h = Math.ceil(t1.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + 15);
+    boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(t1, x + w / 2, y + 7.5 + (t1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + t1.length * LH + (sub.length * 15.5) / 2, 12.5, 15.5, 'ns') : '');
+    W = Math.max(W, x + w); y += h; return { haut: y - h, bas: y, w };
+  };
+  const place = (k, x) => {
+    const S = de.get(k), longs = S.filter((e) => de.get(e.from).length), suite = S.length === 1 ? S[0] : longs.length === 1 ? longs[0] : null, rail = x + RAIL, dep = [];
+    const etiquette = (e, cx, gauche) => { if (!e.label) return; const lab = wrap(e.label, TEL - x - 40, LFS, 400), lw = Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10, lh = lab.length * LLH + 3, c = gauche ? cx + lw / 2 : Math.max(lw / 2, cx); labels += `<rect class="lb" x="${(c - lw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="4"/>` + textBlock(lab, c, y + lh / 2, LFS, LLH, 'lt'); y += lh; };
+    if (suite) { const b = place(suite.from, x); dep.push([suite, { x: rail, y: b.bas }]); }
+    let ouvert = null, x0 = 0, large = 0; const ferme = () => { if (ouvert) { groups = `<rect class="g r-${ouvert.role}" x="${x0}" y="${ouvert.y0.toFixed(1)}" width="${Math.max(large + 18, textWidth(ouvert.label, 13, 600) + 26).toFixed(1)}" height="${(y + 9 - ouvert.y0).toFixed(1)}" rx="12"/><text class="gl" x="${x0 + 11}" y="${(ouvert.y0 + 19).toFixed(1)}" font-size="13">${esc(ouvert.label)}</text>` + groups; W = Math.max(W, x0 + large + 18, x0 + textWidth(ouvert.label, 13, 600) + 26); y += 9; ouvert = null; } };
+    for (const e of S) if (e !== suite) {
+      const g = cadre.get(e.from) || null; if (ouvert && ouvert.id !== g?.id) ferme();
+      if (g && !ouvert) { y += 12; ouvert = { ...g, y0: y }; x0 = x + RET - 9; large = 0; y += 18; }
+      y += 9; etiquette(e, x + RET, true); if (e.label) y += 4; const b = place(e.from, x + RET); large = Math.max(large, b.w); dep.push([e, { x: x + RET, y: (b.haut + b.bas) / 2 }, { x: rail, y: (b.haut + b.bas) / 2 }]);
+    }
+    ferme(); if (suite && suite.label) { y += 9; etiquette(suite, rail); y += 15; } else if (S.length) y += 24;
+    const b = boite(k, x); for (const [e, ...p] of dep) { const q = [...p, { x: rail, y: b.haut }]; paths += `<path class="e${e.kind === '-->' ? ' dash' : ''}" d="${rounded(q)}"/>` + head(q.at(-2), q.at(-1)) + (e.kind === '<->' ? head(q[1], q[0]) : ''); }
+    return b;
+  };
+  place(fins[0], 3); W = Math.ceil(W + 3); const H = Math.ceil(y + 5);
+  return { W, H, svg: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">${groups}${paths}${boxes}${labels}</svg>` };
+}
+async function trace({ title, nodes, edges: E0, top }, o) {
+  const edges = E0.map((e) => ({ ...e })), S = new Map(), serre = o.gap < 20;
+  for (const n of nodes.values()) if (!n.group) {
+    const head = wrap(n.first, o.nw, FS, 600), sub = n.rest ? wrap(n.rest, o.sw, 12.5, 400) : [];
+    const w = Math.max(serre ? 40 : 64, ...head.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + o.pad;
+    S.set(n.id, { head, sub, width: Math.ceil(w), height: Math.ceil(head.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + (serre ? 16 : 20)) });
+  }
+  const gp = serre ? 9 : 16;
   const toElk = (n) => n.group
-    ? { id: n.id, children: n.children.map(toElk), layoutOptions: { 'elk.padding': '[top=34,left=16,bottom=16,right=16]', 'elk.nodeSize.constraints': 'MINIMUM_SIZE', 'elk.nodeSize.minimum': `(${Math.ceil(textWidth(n.label, 13, 600) + 32)},40)` } }
-    : { id: n.id, width: n.width, height: n.height };
+    ? { id: n.id, children: n.children.map(toElk), layoutOptions: { 'elk.padding': `[top=34,left=${gp},bottom=${gp},right=${gp}]`, 'elk.nodeSize.constraints': 'MINIMUM_SIZE', 'elk.nodeSize.minimum': `(${Math.ceil(textWidth(n.label, 13, 600) + 2 * gp)},40)` } }
+    : { id: n.id, width: S.get(n.id).width, height: S.get(n.id).height };
   const g = await elk.layout({
     id: 'root',
     layoutOptions: {
-      'elk.algorithm': 'layered', 'elk.direction': dir === 'LR' ? 'RIGHT' : 'DOWN', 'elk.edgeRouting': 'ORTHOGONAL',
-      'elk.hierarchyHandling': 'INCLUDE_CHILDREN', 'elk.layered.spacing.nodeNodeBetweenLayers': edges.some((e) => e.label) ? '24' : '38', 'elk.spacing.nodeNode': '26',
-      'elk.spacing.edgeNode': '18', 'elk.spacing.edgeEdge': '14', 'elk.layered.spacing.edgeNodeBetweenLayers': '18', 'elk.spacing.edgeLabel': '4',
+      'elk.algorithm': 'layered', 'elk.direction': o.dir === 'LR' ? 'RIGHT' : 'DOWN', 'elk.edgeRouting': 'ORTHOGONAL',
+      'elk.hierarchyHandling': 'INCLUDE_CHILDREN', 'elk.layered.spacing.nodeNodeBetweenLayers': edges.some((e) => e.label) ? '24' : '38', 'elk.spacing.nodeNode': String(o.gap),
+      'elk.spacing.edgeNode': serre ? '9' : '18', 'elk.spacing.edgeEdge': serre ? '8' : '14', 'elk.layered.spacing.edgeNodeBetweenLayers': serre ? '14' : '18',
+      ...(o.rang ? { 'elk.layered.layering.strategy': 'COFFMAN_GRAHAM', 'elk.layered.layering.coffmanGraham.layerBound': String(o.rang) } : {}), 'elk.spacing.edgeLabel': '4',
       'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-      'elk.padding': '[top=6,left=6,bottom=6,right=6]', 'org.eclipse.elk.json.edgeCoords': 'ROOT', 'org.eclipse.elk.json.shapeCoords': 'ROOT',
+      'elk.padding': serre ? '[top=4,left=3,bottom=4,right=3]' : '[top=6,left=6,bottom=6,right=6]', 'org.eclipse.elk.json.edgeCoords': 'ROOT', 'org.eclipse.elk.json.shapeCoords': 'ROOT',
     },
-    children: stack[0].children.map(toElk),
+    children: top.map(toElk),
     edges: edges.map((e, i) => {
       // Une étiquette occupe une couche : on en donne une invisible aux flèches voisines pour garder les rangées alignées.
-      const sib = !e.label && edges.some((o) => o.label && (o.from === e.from || o.to === e.to));
+      const sib = !e.label && edges.some((x) => x.label && (x.from === e.from || x.to === e.to));
       if (sib) return { id: `e${i}`, sources: [e.from], targets: [e.to], labels: [{ text: '.', width: 2, height: LLH + 4, layoutOptions: { 'elk.edgeLabels.inline': 'true', 'elk.edgeLabels.placement': 'CENTER' } }] };
-      const lab = e.label ? wrap(e.label, 150, LFS, 400) : null; e.lab = lab;
+      const lab = e.label ? wrap(e.label, o.lab, LFS, 400) : null; e.lab = lab;
       return { id: `e${i}`, sources: [e.from], targets: [e.to],
         labels: lab ? [{ text: e.label, width: Math.ceil(Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10), height: lab.length * LLH + 4, layoutOptions: { 'elk.edgeLabels.inline': 'true', 'elk.edgeLabels.placement': 'CENTER' } }] : [] };
     }),
   });
   const W = Math.ceil(g.width), H = Math.ceil(g.height);
-  if (W > 900) warn?.(`schéma "${meta.title}" large de ${W}px (max conseillé 760) : passe en dir: TB ou réduis le nombre de nœuds par rangée`);
   let boxes = '', groups = '', paths = '', labels = '';
+  // Le titre d'un cadre se décale si une flèche traverse son coin gauche.
+  const traits = g.edges.flatMap((e) => (e.sections ?? []).flatMap((x) => { const p = [x.startPoint, ...(x.bendPoints ?? []), x.endPoint]; return p.slice(1).map((b, i) => [p[i], b]); }));
+  const titre = (n, label) => {
+    const w = textWidth(label, 13, 600), y1 = n.y + 6, y2 = n.y + 27, fin = n.x + n.width - w - 10;
+    const libre = (x) => !traits.some(([a, b]) => Math.max(a.x, b.x) > x - 5 && Math.min(a.x, b.x) < x + w + 5 && Math.max(a.y, b.y) > y1 && Math.min(a.y, b.y) < y2);
+    for (let x = n.x + 14; x <= fin; x += 4) if (libre(x)) return x;
+    return null; // aucune place libre : le titre passe devant la flèche, sur un fond
+  };
   const walk = (n) => {
-    const d = nodes.get(n.id);
+    const d = nodes.get(n.id)?.group ? nodes.get(n.id) : S.has(n.id) ? { ...nodes.get(n.id), ...S.get(n.id) } : null;
     if (d?.group) {
-      groups += `<rect class="g r-${d.role}" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.width.toFixed(1)}" height="${n.height.toFixed(1)}" rx="12"/><text class="gl" x="${(n.x + 14).toFixed(1)}" y="${(n.y + 21).toFixed(1)}" font-size="13">${esc(d.label)}</text>`;
+      const x = titre(n, d.label), t = (x) => `<text class="gl" x="${x.toFixed(1)}" y="${(n.y + 21).toFixed(1)}" font-size="13">${esc(d.label)}</text>`;
+      groups += `<rect class="g r-${d.role}" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.width.toFixed(1)}" height="${n.height.toFixed(1)}" rx="12"/>` + (x === null ? '' : t(x));
+      if (x === null) labels += `<rect class="lb" x="${(n.x + 8).toFixed(1)}" y="${(n.y + 7).toFixed(1)}" width="${(textWidth(d.label, 13, 600) + 12).toFixed(1)}" height="19" rx="4"/>` + t(n.x + 14);
     } else if (d) {
       boxes += `<rect class="n r-${d.role}" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.width}" height="${n.height}" rx="${d.role === 'human' ? n.height / 2 > 24 ? 24 : n.height / 2 : 7}"/>`;
       const cx = n.x + n.width / 2; const hh = d.head.length * LH; const sh = d.sub.length ? d.sub.length * 15.5 + 3 : 0;
@@ -144,8 +235,7 @@ async function flow(src, warn) {
       labels += `<rect class="lb" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" width="${l.width}" height="${l.height}" rx="4"/>` + textBlock(spec.lab, l.x + l.width / 2, l.y + l.height / 2, LFS, LLH, 'lt');
     }
   });
-  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.round(Math.min(W, Math.max(W * 0.82, 300)))}px" role="img" aria-label="${esc(meta.title)}">${groups}${paths}${boxes}${labels}</svg>`;
-  return { html: figure(meta, svg, 'flow'), width: W, height: H };
+  return { W, H, svg: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"${serre ? '' : ` style="min-width:${Math.round(Math.min(W, Math.max(W * 0.82, 300)))}px"`} role="img" aria-label="${esc(title)}">${groups}${paths}${boxes}${labels}</svg>` };
 }
 function rounded(p, r = 8) {
   let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
@@ -167,7 +257,7 @@ function seq(src, warn) {
   const actors = new Map(), steps = [];
   for (const l of lines) {
     let m;
-    if ((m = l.match(new RegExp(`^actor\\s+([\\w-]+)\\s+${Q}(?:\\s+(\\w+))?$`)))) actors.set(m[1], { i: actors.size, lab: wrap(unq(m[2]), 120, 13.5, 600), role: role(m[3], l) });
+    if ((m = l.match(new RegExp(`^actor\\s+([\\w-]+)\\s+${Q}(?:\\s+(\\w+))?$`)))) actors.set(m[1], { i: actors.size, nom: unq(m[2]), lab: wrap(unq(m[2]), 120, 13.5, 600), role: role(m[3], l) });
     else if ((m = l.match(new RegExp(`^([\\w-]+)\\s+(-->|->)\\s+([\\w-]+)\\s+${Q}$`)))) steps.push({ a: m[1], b: m[3], dash: m[2] === '-->', t: unq(m[4]) });
     else if ((m = l.match(new RegExp(`^note\\s+([\\w-]+)(?:\\s*,\\s*([\\w-]+))?\\s+${Q}(?:\\s+(\\w+))?$`)))) steps.push({ note: true, a: m[1], b: m[2] || m[1], t: unq(m[3]), role: role(m[4], l) });
     else fail('ligne non reconnue dans un schéma seq', l);
@@ -204,8 +294,38 @@ function seq(src, warn) {
     life += `<path class="life" d="M${cx} ${hh}V${H}"/>`;
     top += `<rect class="n r-${a.role}" x="${(cx - w / 2).toFixed(1)}" y="2" width="${w.toFixed(1)}" height="${hh - 4}" rx="7"/>` + textBlock(a.lab, cx, hh / 2, 13.5, 17, 'nt');
   }
-  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.round(W * 0.82)}px" role="img" aria-label="${esc(meta.title)}">${life}${body}${top}</svg>`;
-  return { html: figure(meta, svg, 'seq'), width: W, height: H };
+  const svg = `<svg class="pc" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="min-width:${Math.round(W * 0.82)}px" role="img" aria-label="${esc(meta.title)}">${life}${body}${top}</svg>`;
+  return { html: figure(meta, svg + seqTel(meta.title, A, steps, (k) => actors.get(k).i), 'seq'), width: W, height: H, tel: LT };
+}
+/* Écran étroit : le texte d'un message passe au-dessus de sa flèche et peut déborder sur les voisines, jamais du cadre. */
+const LT = 318;
+function seqTel(title, A, steps, idx) {
+  const n = A.length, gap = LT / n, X = (i) => gap * (i + 0.5), HS = 12.5, HL = 15.5, deux = n > 3;
+  const pose = (cx, w) => Math.min(LT - w / 2 - 1, Math.max(w / 2 + 1, cx)), large = (t, s, p) => Math.max(...t.map((q) => textWidth(q, s, p)));
+  const labs = A.map((a) => wrap(a.nom, deux ? gap * 1.9 - 26 : gap - 18, HS, 600)), hs = labs.map((t) => t.length * HL + 13);
+  const rang = (i) => (deux ? i % 2 : 0), h0 = Math.max(...hs.filter((_, i) => !rang(i))), h1 = Math.max(0, ...hs.filter((_, i) => rang(i))), bas = 2 + h0 + (deux ? h1 + 7 : 0);
+  let y = bas + 14, body = '', top = '', life = '';
+  const texte = (t, cx) => { const w = large(t, LFS, 400) + 10, h = t.length * LLH + 2, c = pose(cx, w); body += `<rect class="lb" x="${(c - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}"/>` + textBlock(t, c, y + h / 2, LFS, LLH, 'lt'); y += h + 6; };
+  for (const s of steps) {
+    const a = idx(s.a), b = idx(s.b), xa = X(a), xb = X(b);
+    if (s.note) {
+      const l = Math.min(LT - 2, Math.max(176, Math.abs(xb - xa) + gap * 0.7)), t = wrap(s.t, l - 18, LFS, 400), w = Math.min(l, large(t, LFS, 400) + 20), h = t.length * LLH + 12, c = pose((xa + xb) / 2, w);
+      body += `<rect class="n r-${s.role === 'plain' ? 'data' : s.role}" x="${(c - w / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="5"/>` + textBlock(t, c, y + h / 2, LFS, LLH, 'ns'); y += h + 14;
+    } else if (a === b) {
+      texte(wrap(s.t, 190, LFS, 400), xa); const dx = a < n - 1 ? 18 : -18;
+      body += `<path class="e" d="M${xa.toFixed(1)} ${y.toFixed(1)}h${dx}v16h${-dx}"/>` + head({ x: xa + dx, y: y + 16 }, { x: xa, y: y + 16 }); y += 30;
+    } else {
+      texte(wrap(s.t, Math.max(196, Math.abs(xb - xa) - 8), LFS, 400), (xa + xb) / 2); const e = xb > xa ? xb - 1 : xb + 1;
+      body += `<path class="e${s.dash ? ' dash' : ''}" d="M${xa.toFixed(1)} ${y.toFixed(1)}H${e.toFixed(1)}"/>` + head({ x: xa, y }, { x: e, y }); y += 15;
+    }
+  }
+  const H = Math.ceil(y + 4);
+  A.forEach((a, i) => {
+    const t = labs[i], w = large(t, HS, 600) + (deux ? 16 : 14), cx = X(i), c = pose(cx, w), y0 = rang(i) ? 2 + h0 + 7 : 2, h = rang(i) ? h1 : h0;
+    life += `<path class="life" d="M${cx.toFixed(1)} ${y0 + h}V${H}"/>`;
+    top += `<rect class="n r-${a.role}" x="${(c - w / 2).toFixed(1)}" y="${y0}" width="${w.toFixed(1)}" height="${h}" rx="7"/>` + textBlock(t, c, y0 + h / 2, HS, HL, 'nt');
+  });
+  return `<svg class="tel" viewBox="0 0 ${LT} ${H}" width="${LT}" height="${H}" role="img" aria-label="${esc(title)}">${life}${body}${top}</svg>`;
 }
 
 function stackBar(src) {
@@ -221,10 +341,11 @@ function stackBar(src) {
     } else fail('ligne non reconnue dans un schéma stack', l);
   }
   if (!rows.length) fail('schéma stack vide');
-  const total = (r) => r.items.reduce((a, x) => a + (x.w || 0), 0);
+  // Sur téléphone, la barre garde les proportions exactes et le texte passe dans une légende.
+  const legende = (r) => { const L = r.items.filter((s) => s.mark || s.t.trim() || s.sub); return L.length ? `<ul class="st-t">${L.map((s) => (s.mark ? `<li class="rep"><i></i><span>${esc(s.mark)}</span></li>` : `<li class="r-${s.role}"><i></i><span><b>${esc(s.t)}</b>${s.sub ? ` ${esc(s.sub)}` : ''}</span></li>`)).join('')}</ul>` : ''; };
   const html = rows.map((r) => `<div class="st-row">${r.label ? `<div class="st-l">${esc(r.label)}</div>` : ''}<div class="st-b">${r.items.map((s) => s.mark
     ? `<div class="st-m"><span>${esc(s.mark)}</span></div>`
-    : `<div class="st-s r-${s.role}" style="flex:${s.w} 1 0;--h:${Math.round((s.w / total(r)) * 200)}px"><b>${esc(s.t)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</div>`).join('')}</div></div>`).join('');
+    : `<div class="st-s r-${s.role}" style="flex:${s.w} 1 0"><b>${esc(s.t)}</b>${s.sub ? `<small>${esc(s.sub)}</small>` : ''}</div>`).join('')}</div>${legende(r)}</div>`).join('');
   return { html: figure(meta, `<div class="st">${html}</div>`, 'stack'), width: 0, height: 0 };
 }
 

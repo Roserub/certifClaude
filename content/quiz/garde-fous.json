@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Pourquoi une consigne du system prompt n'est-elle pas un garde-fou ?",
-      "a": "Elle vit dans le même canal que l'attaque : du texte lu par un modèle probabiliste. Elle réduit la fréquence d'un problème sans rien empêcher."
+      "a": "Elle passe par le même canal que l'attaque : du texte, lu par un modèle probabiliste. Elle réduit la fréquence d'un problème sans rien empêcher."
     },
     {
       "q": "Où place-t-on un garde-fou par rapport à un chemin d'abus ?",
@@ -10,19 +10,23 @@
     },
     {
       "q": "Quel est l'ordre de préférence des contrôles ?",
-      "a": "Retirer la capacité, borner les droits, règle déterministe, classifieur, puis surveillance."
+      "a": "Retirer la capacité, borner les droits, poser une règle déterministe, ajouter un classifieur, puis surveiller."
     },
     {
       "q": "Fail open ou fail closed : comment choisir ?",
-      "a": "Compare le dommage d'une action non vérifiée et celui d'un arrêt. Paiement, suppression, accès : closed. Ton d'une FAQ, télémétrie : open avec alerte."
+      "a": "Compare le dommage d'une action non vérifiée et celui d'un arrêt. Un paiement, une suppression ou un accès se protègent en fail closed. Le ton d'une FAQ ou la télémétrie restent en fail open, avec une alerte."
     },
     {
       "q": "Que se passe-t-il si un callback PreToolUse lève une exception ?",
-      "a": "Par défaut, l'appel continue dans le flux normal des permissions. Il faut `onFailure: \"block\"` (`on_failure` en Python) pour bloquer. Un callback qui dépasse son délai, lui, bloque déjà."
+      "a": "Par défaut, l'appel continue dans le flux normal des permissions, avec un simple avertissement. Il faut `onFailure: \"block\"` (`on_failure` en Python) pour bloquer. Un callback qui dépasse son délai, lui, bloque déjà."
     },
     {
       "q": "Quel code de sortie d'un hook en ligne de commande bloque l'action ?",
       "a": "Le code 2. Un script qui plante avec le code 1 n'arrête rien par défaut."
+    },
+    {
+      "q": "Que doit lire un classifieur pour voir une demande découpée ou déguisée ?",
+      "a": "La conversation entière et la réponse en préparation. Message par message, une demande découpée sur plusieurs tours ou habillée en fiction paraît banale."
     },
     {
       "q": "Pourquoi un filtre à 95 % de détection peut-il se tromper quatre fois sur cinq ?",
@@ -41,7 +45,7 @@
       "a": "Autoriser un domaine autorise toutes ses fonctions. Un stockage cloud joignable permet aussi d'écrire dans le compte d'un attaquant."
     },
     {
-      "q": "Comment réduire la latence d'un filtre d'entrée sans perdre la protection ?",
+      "q": "Comment réduire la latence d'un classifieur d'entrée sans perdre la protection ?",
       "a": "Le lancer en parallèle de la génération et retenir la sortie et tout appel d'outil jusqu'au verdict."
     },
     {
@@ -57,27 +61,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une banque propose un assistant qui commente les relevés de ses clients. L'outil `get_transactions(account_id)` lit n'importe quel compte. Un client a obtenu les dépenses de son ex-conjoint en se présentant comme cotitulaire. La plupart des demandes légitimes portent sur le compte de celui qui parle. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
+      "stem": "L'assistant d'une banque commente les relevés avec l'outil `get_transactions(account_id)`, qui lit n'importe quel compte. Une cliente connectée a obtenu les dépenses de son ex-conjoint en se disant cotitulaire. La banque tient à jour la liste des titulaires de chaque compte. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
       "options": [
         {
-          "t": "Masquer tous les montants dans les réponses avant de les afficher au client",
+          "t": "Un classifieur, qui lit toute la conversation et repère les demandes sur un tiers",
           "ok": false,
-          "why": "L'abus est réduit en supprimant le service : un relevé sans montants ne se commente plus. Le masquage convient quand la donnée est inutile à la tâche, pas quand elle en est l'objet."
+          "why": "Une demande bien tournée passe encore, et une question sur un virement familial peut être bloquée. Un classifieur convient quand seul le sens du texte trahit l'abus."
         },
         {
-          "t": "Retirer `account_id` du schéma et déduire les comptes de la session",
+          "t": "Une authentification renforcée, demandée avant chaque lecture d'un compte",
+          "ok": false,
+          "why": "La cliente est bien elle-même : c'est son droit sur ce compte qui manque. Ce contrôle répond à une session volée."
+        },
+        {
+          "t": "Une vérification dans l'outil, qui compare le compte aux titulaires connus",
           "ok": true,
-          "why": "Abus et usage légitime ont les mêmes mots ; seul le titulaire diffère. Le contrôle se place sur l'identité, et Claude ne peut plus demander un autre compte."
+          "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle compare la session à la liste de la banque, sans passer par Claude."
         },
         {
-          "t": "Bloquer en entrée les messages qui parlent des dépenses d'une autre personne",
+          "t": "Un filtre de sortie, qui masque les montants et les noms avant l'affichage",
           "ok": false,
-          "why": "Le filtre se trompe dans les deux sens : une reformulation passe, et des questions normales sur un virement familial sont refusées. L'outil, lui, reste ouvert à tous les comptes."
-        },
-        {
-          "t": "Préciser dans le system prompt que les comptes d'un tiers sont confidentiels",
-          "ok": false,
-          "why": "La consigne aide, mais c'est justement en convainquant le modèle que l'abus a réussi. Rien n'est imposé hors du modèle."
+          "why": "Un relevé sans montants ne se commente plus. Le masquage convient quand la donnée est inutile à la tâche."
         }
       ],
       "takeaway": "Place le contrôle là où l'abus et l'usage légitime diffèrent, ici l'identité et non le texte."
@@ -89,27 +93,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un filtre examine 200 000 messages par jour, dont 0,1 % d'abus. Il détecte 90 % des abus et signale à tort 1 % des messages légitimes. Chaque message signalé est bloqué. Que peut-on dire de ce filtre ?",
+      "stem": "Un filtre examine 200 000 messages par jour, dont 0,1 % d'abus. Il détecte 90 % des abus et signale à tort 1 % des messages légitimes. Tout message signalé est bloqué. Quelle part des messages bloqués sont de vrais abus ?",
       "options": [
         {
-          "t": "Environ 99 % des messages bloqués sont de vrais abus",
+          "t": "Environ 90 %, soit neuf messages bloqués sur dix",
           "ok": false,
-          "why": "99 % est la part des messages légitimes qui passent. La confondre avec la précision fait oublier que ces messages sont mille fois plus nombreux."
+          "why": "90 % est le taux de détection, la part des abus attrapés. Il ne dit rien de la composition des messages bloqués."
         },
         {
-          "t": "Environ 50 % des messages bloqués sont de vrais abus",
+          "t": "Environ 48 %, soit un message bloqué sur deux",
           "ok": false,
-          "why": "Il faudrait autant de faux positifs que de vrais positifs, soit 180. Il y en a onze fois plus."
+          "why": "Ce serait juste avec 1 % d'abus dans le trafic, dix fois plus qu'ici."
         },
         {
-          "t": "Environ 8 % des messages bloqués sont de vrais abus",
+          "t": "Environ 8 %, soit un message bloqué sur douze",
           "ok": true,
-          "why": "200 abus, dont 180 bloqués. 1 % de 199 800 donne 1 998 blocages à tort. 180 / 2 178 fait 8,3 %. La rareté de l'abus écrase la précision."
+          "why": "Il y a 200 abus, dont 180 bloqués, et 1 998 blocages à tort. 180 / 2 178 fait 8 %. La rareté de l'abus écrase la précision."
         },
         {
-          "t": "Environ 90 % des messages bloqués sont de vrais abus",
+          "t": "Environ 1 %, soit un message bloqué sur cent",
           "ok": false,
-          "why": "90 % est le taux de détection, la part des abus attrapés. Il ne dit rien sur la composition des messages bloqués."
+          "why": "1 % est la part des messages légitimes signalés à tort. Elle se rapporte aux messages légitimes, pas aux messages bloqués."
         }
       ],
       "takeaway": "La précision dépend de la prévalence : calcule toujours en nombres de messages, pas en pourcentages."
@@ -121,27 +125,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un hook `PreToolUse` interroge un service de fraude avant chaque virement. Un soir, ce service renvoie des erreurs, le callback lève une exception, et douze virements partent sans contrôle. Quelle correction traite la cause ?",
+      "stem": "Un callback `PreToolUse` de l'Agent SDK interroge un service de fraude avant chaque virement. Un soir, pendant une heure, le service répond aussitôt par une erreur. Le callback lève une exception, et douze virements partent sans contrôle. Un virement parti ne se rappelle pas. Quelle correction traite la cause ?",
       "options": [
         {
-          "t": "Porter le délai du hook à dix minutes pour absorber les lenteurs du service",
+          "t": "Réessayer trois fois l'appel au service, puis laisser remonter l'exception",
           "ok": false,
-          "why": "Le service répondait par des erreurs, pas lentement. De plus, un dépassement de délai sur ce hook bloque déjà l'appel."
+          "why": "Après trois échecs, l'exception laisserait encore passer le virement. Ces essais aident contre une erreur de quelques secondes, pas d'une heure."
         },
         {
-          "t": "Rendre le hook asynchrone pour que ses erreurs n'affectent plus l'agent",
-          "ok": false,
-          "why": "Un hook asynchrone convient à un journal ou à un webhook. Il ne peut rien bloquer, puisque l'agent a déjà continué : le trou deviendrait permanent."
-        },
-        {
-          "t": "Demander à Claude de vérifier que le service de fraude répond avant un virement",
-          "ok": false,
-          "why": "La décision revient au modèle, qui peut oublier ou mal interpréter la réponse. Le contrôle doit tenir sans lui."
-        },
-        {
-          "t": "Régler le hook sur `onFailure: \"block\"` et tester la panne en préproduction",
+          "t": "Régler le hook sur `onFailure: \"block\"`, puis tester avec le service coupé",
           "ok": true,
-          "why": "Par défaut, un callback en échec laisse l'appel suivre le flux normal. Pour un virement, le contrôle doit fermer quand il tombe, et le test prouve qu'il le fait."
+          "why": "Par défaut, un callback en échec laisse l'appel continuer. Ici le contrôle doit bloquer quand il tombe, et le test le prouve."
+        },
+        {
+          "t": "Attraper l'exception dans le callback, renvoyer `{}` et prévenir l'astreinte",
+          "ok": false,
+          "why": "Un retour `{}` veut dire « pas d'avis », donc le virement partirait. Ce choix convient à un contrôle de ton, où la disponibilité prime."
+        },
+        {
+          "t": "Réduire le délai du hook à deux secondes, car un délai dépassé bloque l'appel",
+          "ok": false,
+          "why": "Un délai dépassé bloque bien l'appel, mais ici le service répond vite, par une erreur. L'exception laisserait encore passer le virement. Ce réglage aide contre un service qui ne répond plus."
         }
       ],
       "takeaway": "Un garde-fou sur l'irréversible se conçoit fail closed, et on vérifie son comportement en panne."
@@ -153,35 +157,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un agent de code travaille sur un dépôt. La politique interdit d'écrire dans `/infra`. Un hook `PreToolUse` avec le matcher `Write|Edit` refuse ces chemins. Un audit trouve pourtant des fichiers modifiés dans `/infra`. Quelles mesures ferment réellement ce chemin ? Choisis deux réponses.",
+      "stem": "Un agent corrige des libellés d'interface dans les fichiers de traduction d'un dépôt. La CI construit et teste ensuite sa branche. Il n'a pas le droit d'écrire dans `/infra`. Un hook `PreToolUse`, avec le matcher `Write|Edit`, refuse ces chemins, et ses journaux ne montrent aucune panne. Pourtant, des fichiers de `/infra` ont été modifiés par une commande shell. Quelles mesures ferment ce chemin ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Répéter l'interdiction en tête du system prompt et dans `CLAUDE.md`",
+          "t": "Régler ce hook sur `onFailure: \"block\"`, pour qu'une panne bloque l'écriture",
           "ok": false,
-          "why": "Cela réduit les tentatives, mais rien n'empêche l'écriture quand le modèle passe par une autre commande."
+          "why": "Le hook n'est pas tombé en panne, il n'a pas été appelé. Ce réglage ferme un autre trou, celui du contrôle qui plante."
         },
         {
-          "t": "Monter `/infra` en lecture seule dans la sandbox de l'agent",
+          "t": "Monter `/infra` en lecture seule dans la sandbox où tourne l'agent",
           "ok": true,
-          "why": "La limite vient du système d'exploitation. Elle vaut pour tous les outils et toutes les commandes, même imprévues."
+          "why": "La limite vient du système d'exploitation. Elle vaut pour tous les outils et toutes les commandes."
         },
         {
-          "t": "Retirer `Bash` si la tâche n'en a pas besoin, et garder le hook actuel",
+          "t": "Refuser les commandes `Bash` dont le texte contient le chemin `/infra`",
+          "ok": false,
+          "why": "Un `cd`, une variable ou un script contournent ce motif. Il évite une maladresse, sans fermer le chemin."
+        },
+        {
+          "t": "Retirer l'outil `Bash`, pour ne laisser que la lecture et l'édition",
           "ok": true,
-          "why": "Le matcher filtre des noms d'outils : une écriture par le shell lui échappe. Sans shell, il ne reste que les outils déjà couverts."
+          "why": "Corriger des libellés demande de lire et d'éditer, et la CI lance les tests. Sans shell, il ne reste que les outils que le hook couvre."
         },
         {
-          "t": "Ajouter une règle qui refuse les commandes `Bash` contenant `rm` ou `mv`",
+          "t": "Couper l'accès au réseau de la sandbox où tourne l'agent",
           "ok": false,
-          "why": "Une liste d'interdits se contourne : redirection, `sed`, script Python, chemin complet du binaire. Elle ne couvre que ce qu'on a imaginé."
-        },
-        {
-          "t": "Ajouter un hook `PostToolUse` qui journalise les écritures dans `/infra`",
-          "ok": false,
-          "why": "Le journal répondrait à une demande de détection ou d'audit. Il constate l'écriture après coup, donc il ne ferme pas le chemin."
+          "why": "L'écriture est locale. Cette mesure protège contre une fuite de code ou de secrets."
         }
       ],
-      "takeaway": "Un contrôle attaché à un nom d'outil se contourne par un autre outil ; la sandbox et le retrait d'outil bornent l'effet lui-même."
+      "takeaway": "Un contrôle attaché à un nom d'outil se contourne par un autre outil. La sandbox et le retrait d'outil bornent l'effet lui-même."
     },
     {
       "id": "garde-fous-05",
@@ -190,27 +194,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de trésorerie prépare des virements. Un classifieur bloque 97 % des bénéficiaires frauduleux. Un virement frauduleux coûte 80 000 euros en moyenne et ne se récupère pas. L'équipe propose d'abaisser le seuil du classifieur, ce qui bloquerait aussi 30 % des virements légitimes. Que recommandes-tu ?",
+      "stem": "Un agent de trésorerie prépare des virements de 1 000 à 500 000 euros, surtout vers des fournisseurs habituels. Un classifieur bloque 97 % des bénéficiaires frauduleux. Une fraude coûte 80 000 euros en moyenne, et l'argent ne revient pas. Que recommandes-tu ?",
       "options": [
         {
-          "t": "N'autoriser que des bénéficiaires enregistrés, et valider à part les nouveaux",
+          "t": "Abaisser le seuil du classifieur, et offrir un recours aux fournisseurs bloqués",
+          "ok": false,
+          "why": "On bloquerait plus de fournisseurs réels, et une part des fraudes passerait encore. Ce réglage convient quand une erreur se corrige."
+        },
+        {
+          "t": "Ajouter un second examen, par un modèle plus capable, sur les virements signalés",
+          "ok": false,
+          "why": "Il libère des virements bloqués à tort, mais il ne voit pas les fraudes que le premier filtre laisse passer. Il convient quand les faux positifs coûtent trop cher."
+        },
+        {
+          "t": "Plafonner chaque virement à 10 000 euros, avec un cumul par jour et par agent",
+          "ok": false,
+          "why": "Les virements légitimes montent à 500 000 euros, donc l'activité s'arrêterait. Un plafond convient à de petits remboursements."
+        },
+        {
+          "t": "Limiter les virements aux bénéficiaires enregistrés, et valider à part les nouveaux",
           "ok": true,
-          "why": "Pour un dommage irréversible, une règle déterministe ferme le chemin. Les virements habituels restent fluides, et le contrôle coûteux ne touche que les nouveaux bénéficiaires."
-        },
-        {
-          "t": "Abaisser le seuil, car le coût d'un faux négatif dépasse de loin celui d'un faux positif",
-          "ok": false,
-          "why": "Le raisonnement sur les coûts est juste, mais il montre surtout que l'outil est mauvais : on casse un tiers du service et une part des fraudes passe encore."
-        },
-        {
-          "t": "Garder le seuil actuel et ajouter une alerte en temps réel sur les virements inhabituels",
-          "ok": false,
-          "why": "L'alerte arrive quand l'argent est parti, et l'énoncé dit qu'il ne se récupère pas."
-        },
-        {
-          "t": "Remplacer le petit modèle du classifieur par un modèle plus capable avec raisonnement",
-          "ok": false,
-          "why": "Ce serait un bon choix si une erreur se corrigeait. Le contrôle reste probabiliste, et à 80 000 euros par erreur définitive, une petite part résiduelle est déjà inacceptable."
+          "why": "Une règle déterministe ferme le chemin d'une perte définitive. Les fournisseurs habituels ne voient aucune différence."
         }
       ],
       "takeaway": "Quand le coût d'un raté explose, arrête de régler le filtre et change de type de contrôle."
@@ -222,30 +226,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un petit modèle classe chaque message entrant et renvoie `{\"harmful\": true|false}`. Le code bloque quand la valeur est `true`, et laisse passer sinon. Un test avec des messages très dangereux montre que certains atteignent l'agent principal, sans JSON dans la réponse du classifieur. Quelle est la cause la plus probable ?",
+      "stem": "Un petit modèle classe chaque message entrant et renvoie `{\"harmful\": true|false}`. Le code bloque quand la valeur est `true`, et laisse passer sinon. Au test, les messages anodins ou ambigus, courts ou longs, sont bien classés. Les plus dangereux atteignent l'agent principal, et la réponse du classifieur ne contient alors aucun JSON. Quelle cause est la plus probable ?",
       "options": [
         {
-          "t": "Le modèle principal reçoit le message avant la fin de l'analyse du classifieur",
+          "t": "Le classifieur atteint `max_tokens`, et son JSON est coupé avant la fin",
           "ok": false,
-          "why": "Ce serait un problème d'ordonnancement, qui toucherait tous les types de messages et non les plus dangereux."
+          "why": "Une coupure toucherait aussi les messages longs, qui sont bien classés. Elle laisserait aussi un début de JSON."
         },
         {
-          "t": "Le schéma de sortie est trop simple pour décrire un message ambigu ou mixte",
+          "t": "Le classifieur reçoit des 429 à la pointe, et le code avale l'erreur",
           "ok": false,
-          "why": "Un schéma limité force un choix discutable, il ne supprime pas la réponse. Les messages cités ne sont pas ambigus."
+          "why": "Un rate limit toucherait des messages au hasard, pas les plus dangereux."
         },
         {
-          "t": "Le classifieur a refusé de répondre, et le code y lit un feu vert",
+          "t": "Le classifieur manque d'exemples dangereux, et se trompe de catégorie",
+          "ok": false,
+          "why": "Une erreur de classement donnerait un JSON valide avec `false`. Ici, il n'y a pas de JSON."
+        },
+        {
+          "t": "Le classifieur refuse de répondre, et le code y voit un feu vert",
           "ok": true,
-          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"` sur le classifieur. Il faut tester `stop_reason` et traiter ce cas comme un verdict positif."
-        },
-        {
-          "t": "Le classifieur manque d'exemples de messages dangereux et se trompe de classe",
-          "ok": false,
-          "why": "Une erreur de classement produirait `false` dans un JSON valide. Ici, il n'y a pas de JSON du tout."
+          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict positif."
         }
       ],
-      "takeaway": "Dans un filtre, toute réponse inattendue vaut un blocage, et le refus du classifieur est un signal fort."
+      "takeaway": "Toute réponse inattendue d'un classifieur vaut un blocage, et son refus est un signal fort."
     },
     {
       "id": "garde-fous-07",
@@ -254,30 +258,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un chatbot public ajoute un filtre d'entrée de 500 ms avant l'appel à Claude. Le temps avant le premier mot dépasse désormais l'objectif. Moins de 1 % des messages sont bloqués, et l'agent dispose d'un outil qui crée des tickets. Quelle architecture respecte l'objectif et garde la protection ?",
+      "stem": "Un chatbot public ajoute un classifieur d'entrée de 500 ms avant l'appel à Claude, et le premier mot arrive maintenant trop tard. Les réponses sont déjà diffusées en streaming. Moins de 1 % des messages sont bloqués, et l'agent peut créer des tickets. Quelle architecture respecte l'objectif et garde la protection ?",
       "options": [
         {
-          "t": "Lancer les deux en parallèle, et retirer le message de l'écran si le verdict est mauvais",
-          "ok": false,
-          "why": "L'utilisateur a déjà lu le début, et un ticket a pu être créé. Un effet externe ne s'efface pas avec l'affichage."
-        },
-        {
-          "t": "N'appliquer le filtre qu'à un échantillon de 10 % des messages pour alléger la charge",
-          "ok": false,
-          "why": "L'échantillonnage sert à mesurer la qualité ou à étalonner un filtre. Pour protéger, il laisse passer neuf abus sur dix."
-        },
-        {
-          "t": "Remplacer le filtre par une consigne de prudence placée dans le préfixe mis en cache",
-          "ok": false,
-          "why": "La latence disparaît avec le contrôle : il ne reste qu'une instruction que le message hostile cherche justement à contourner."
-        },
-        {
-          "t": "Lancer filtre et génération en parallèle, et retenir texte et outils jusqu'au verdict",
+          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
           "ok": true,
-          "why": "Le filtre se termine pendant la génération et ne coûte presque plus de latence. Retenir les effets garantit que rien ne sort avant le verdict, et 1 % de tokens perdus reste négligeable."
+          "why": "Le classifieur se termine pendant que Claude prépare son premier mot. Rien ne sort avant le verdict, et moins de 1 % des générations sont perdues."
+        },
+        {
+          "t": "Lancer classifieur et génération ensemble, et effacer la réponse après un mauvais verdict",
+          "ok": false,
+          "why": "Un ticket a pu être créé, et il ne s'efface pas avec l'écran. Ce choix se discute pour un outil interne sans effet externe."
+        },
+        {
+          "t": "Contrôler la réponse entière avant de l'afficher, à la place du classifieur d'entrée",
+          "ok": false,
+          "why": "Le premier mot attendrait la fin de la réponse. Ce contrôle convient quand le danger est dans la sortie et que la latence compte peu."
+        },
+        {
+          "t": "Garder le classifieur en série, et réduire l'effort de Claude pour finir plus tôt",
+          "ok": false,
+          "why": "Les 500 ms du classifieur s'ajoutent toujours au premier mot. Baisser l'effort aide surtout la durée totale."
         }
       ],
-      "takeaway": "Un filtre en parallèle ne coûte presque rien si aucun effet externe ne précède le verdict."
+      "takeaway": "Un classifieur en parallèle ne coûte presque rien si aucun effet externe ne précède le verdict."
     },
     {
       "id": "garde-fous-08",
@@ -287,32 +291,32 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un agent comptable lit les factures PDF des fournisseurs, interroge l'ERP et dépose des rapports par HTTP chez des partenaires. Une facture piégée lui a fait déposer la liste complète des clients sur un serveur inconnu. Quels contrôles empêchent la répétition sans retirer le service ? Choisis deux réponses.",
+      "stem": "Un agent comptable lit les factures PDF des fournisseurs, interroge l'ERP et dépose des rapports par HTTP chez des partenaires. Une facture piégée lui a fait déposer la liste des clients sur un serveur inconnu. Quels contrôles protègent la liste même si une prochaine facture trompe Claude ? Choisis deux réponses.",
       "options": [
         {
-          "t": "Envoyer une alerte à l'équipe sécurité à chaque dépôt vers l'extérieur",
+          "t": "Signer chaque rapport déposé, pour que le partenaire en vérifie l'origine",
           "ok": false,
-          "why": "L'alerte constate une fuite déjà faite. Comme tous les rapports partent vers l'extérieur, elle sera noyée dans le trafic normal."
+          "why": "La signature prouve qui a envoyé le fichier. Elle n'empêche pas de l'envoyer au mauvais endroit."
         },
         {
-          "t": "Demander à Claude d'ignorer les instructions trouvées dans les factures",
-          "ok": false,
-          "why": "C'est une bonne habitude, mais elle dépend du modèle au moment où il lit le texte hostile."
-        },
-        {
-          "t": "Refuser les factures dont le texte contient une adresse web ou un lien",
-          "ok": false,
-          "why": "Beaucoup de factures affichent un site ou un lien de paiement. L'attaque peut aussi écrire l'adresse autrement."
-        },
-        {
-          "t": "Limiter la lecture de l'ERP aux données du fournisseur de la facture en cours",
+          "t": "Borner la lecture de l'ERP au fournisseur de la facture en cours",
           "ok": true,
-          "why": "L'agent ne peut plus lire la liste des clients, quel que soit le texte de la facture. La portée est imposée par l'outil."
+          "why": "L'outil ne rend plus la liste des clients, quel que soit le texte de la facture."
         },
         {
-          "t": "N'accepter les dépôts que vers les adresses des partenaires déjà enregistrés",
+          "t": "Examiner chaque facture avec un classifieur, avant que Claude la lise",
+          "ok": false,
+          "why": "Il réduit le nombre de factures piégées qui passent. Une fois Claude trompé, il ne protège plus rien."
+        },
+        {
+          "t": "Masquer les noms et les IBAN dans les journaux que produit l'agent",
+          "ok": false,
+          "why": "Les journaux sont protégés, mais la fuite est passée par un dépôt HTTP."
+        },
+        {
+          "t": "N'accepter les dépôts que vers les adresses de partenaires enregistrés",
           "ok": true,
-          "why": "La destination ne vient plus du modèle. Même une donnée lue à tort n'a plus de sortie vers un serveur inconnu."
+          "why": "La destination ne vient plus du modèle. Une donnée lue à tort n'a plus de sortie vers un serveur inconnu."
         }
       ],
       "takeaway": "Coupe la lecture hors périmètre et la sortie libre : l'injection n'a plus ni donnée ni canal."
@@ -324,27 +328,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Deux produits partent en production : une FAQ publique sans outil, et un agent interne qui modifie des configurations réseau. Le responsable veut appliquer la même pile de garde-fous aux deux, « pour simplifier ». Quelle réponse tient compte du profil de risque ?",
+      "stem": "Deux produits partent en production : une FAQ publique sans outil, et un agent interne qui modifie la configuration des routeurs, pour des techniciens habilités. Le responsable veut une même pile de garde-fous « pour simplifier ». Quelle répartition vise le pire cas de chaque produit ?",
       "options": [
         {
-          "t": "Une surveillance commune, puis des contrôles ajoutés après le premier incident de chaque produit",
+          "t": "FAQ : filtres de contenu. Agent : mêmes filtres, avec un seuil plus strict",
           "ok": false,
-          "why": "Acceptable pour une réponse maladroite, pas pour une coupure réseau : l'agent doit être borné avant sa première action."
+          "why": "Le danger de l'agent est une coupure réseau, pas le ton d'un message. Un seuil plus strict convient à un public plus fragile."
         },
         {
-          "t": "Filtres de contenu pour la FAQ ; droits bornés, règles et gate sur l'irréversible pour l'agent",
+          "t": "FAQ : filtres de contenu. Agent : droits bornés, règles et gate avant l'irréversible",
           "ok": true,
-          "why": "Le pire cas de la FAQ est une réponse gênante, celui de l'agent est une coupure. Chaque pile vise son pire cas réaliste."
+          "why": "Le pire cas de la FAQ est une réponse gênante, celui de l'agent est une coupure. Chaque pile vise le sien."
         },
         {
-          "t": "La pile la plus stricte pour les deux, car un excès de contrôle ne présente pas de danger",
+          "t": "FAQ : filtres de contenu. Agent : recherche limitée aux droits de chaque technicien",
           "ok": false,
-          "why": "L'excès a un coût : latence, faux positifs, validations inutiles. Une gate sur une FAQ sans outil ne protège d'aucune action."
+          "why": "C'est la priorité d'un assistant en lecture, où le risque est une fuite entre équipes. Ici, le danger est une écriture."
         },
         {
-          "t": "Un classifieur d'entrée commun aux deux, réglé sur le seuil qui convient à la FAQ publique",
+          "t": "FAQ et agent : filtres de contenu, droits bornés, règles et gate avant l'irréversible",
           "ok": false,
-          "why": "Le risque de l'agent vient de ses actions, pas du ton des messages. Un classifieur d'entrée ne borne aucune configuration réseau."
+          "why": "La FAQ n'a aucun outil, donc rien d'irréversible à retenir. Elle paierait une attente et des validations sans objet."
         }
       ],
       "takeaway": "Choisis les couches à partir du pire cas réaliste de chaque système."
@@ -356,27 +360,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un service reçoit de Claude une réponse HTTP 200 dont le contenu est vide. Le code relance la même requête cinq fois, sans succès, puis affiche une erreur générique. Les journaux montrent `stop_reason: \"refusal\"`. Quel traitement convient ?",
+      "stem": "Un service explique des failles de sécurité à des développeurs. Sur une question légitime, Claude renvoie un HTTP 200 au contenu vide, avec `stop_reason: \"refusal\"` et la catégorie `cyber`. Le code relance cinq fois la même requête, puis affiche une erreur. Quel traitement convient ?",
       "options": [
         {
-          "t": "Augmenter `max_tokens` pour laisser à Claude la place de produire sa réponse",
+          "t": "Augmenter `max_tokens`, puis relancer la requête une seule fois",
           "ok": false,
-          "why": "Ce serait la bonne correction si `stop_reason` valait `max_tokens`, avec une réponse coupée. La valeur observée désigne un refus."
+          "why": "Ce serait la correction si `stop_reason` valait `max_tokens`. Un refus ne vient pas d'un manque de place."
         },
         {
-          "t": "Lire la catégorie dans `stop_details` et relancer seulement quand elle est absente",
+          "t": "Espacer les relances avec un backoff exponentiel et du jitter",
           "ok": false,
-          "why": "Ce champ peut être vide lors d'un vrai refus. La décision se prend sur `stop_reason`, et relancer à l'identique ne sert à rien."
+          "why": "Le backoff convient à une surcharge ou à un rate limit, que le temps résout. Ici, le contenu ne change pas d'un essai à l'autre."
         },
         {
-          "t": "Tester `stop_reason`, prévoir un fallback vers un autre modèle et compter les refus à part",
+          "t": "Essayer un modèle de secours, et compter les refus à part",
           "ok": true,
-          "why": "Un refus n'est pas une panne passagère. Le même modèle refusera encore ; un autre peut traiter un faux positif, et le compteur séparé révèle une dérive."
+          "why": "Le même modèle refusera le plus souvent encore. Un autre peut traiter un faux positif, et le compteur révèle une dérive."
         },
         {
-          "t": "Allonger le délai entre les relances avec un backoff exponentiel et une part d'aléa",
+          "t": "Retirer du prompt la demande de détailler le raisonnement, puis relancer",
           "ok": false,
-          "why": "Le backoff convient à une surcharge (529) ou à un rate limit (429), que le temps résout. Ici la cause est le contenu, qui ne change pas d'un essai à l'autre."
+          "why": "C'est le remède à la catégorie `reasoning_extraction`. La catégorie observée est `cyber`."
         }
       ],
       "takeaway": "Un refus est un résultat à traiter, pas une erreur à relancer."

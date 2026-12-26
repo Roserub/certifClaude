@@ -47,7 +47,7 @@ Les exemples publiés dans les guides suivent la même logique. Un scénario don
 title: La méthode en quatre temps, environ 100 secondes
 dir: TB
 node a "1. Lis la dernière phrase\nque demande-t-on exactement ?" plain
-node b "2. Souligne la contrainte qui lie\nrésidence, coût, latence, irréversible" human
+node b "2. Souligne la contrainte limitante\nrésidence, coût, latence, irréversible" human
 node c "3. Nomme la cause\navant de lire les options" claude
 node d "4. Élimine\nsymptôme, trop tard, simple consigne" danger
 node e "Il en reste une\nréponds" ok

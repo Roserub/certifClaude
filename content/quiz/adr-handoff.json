@@ -1,7 +1,7 @@
 {
   "cards": [
     {"q": "Quelles sections compte un ADR complet ?", "a": "Statut, contexte et contraintes avec leur porteur, options, décision, preuves, compromis, risque résiduel, conditions de réouverture."},
-    {"q": "Quelle est la différence entre compromis et risque résiduel ?", "a": "Le compromis est certain : on en paie le prix dès maintenant. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."},
+    {"q": "Quelle est la différence entre compromis (*trade-off*) et risque résiduel (*residual risk*) ?", "a": "Le compromis est certain : on en paie le prix dès maintenant. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."},
     {"q": "Comment trouver la contrainte ignorée dans un ADR ?", "a": "Lister les parties prenantes, écrire une contrainte vérifiable pour chacune, puis chercher où l'ADR y répond ou l'accepte comme non satisfaite."},
     {"q": "Quelles sont les trois catégories d'affirmation sur un système Claude ?", "a": "Imposé par le code, mesuré par une eval datée, ou supposé. Chacune demande une preuve différente."},
     {"q": "Que fait-on quand une décision d'un ADR accepté change ?", "a": "On écrit un nouvel ADR qui remplace l'ancien. On ne réécrit pas l'ancien."},
@@ -13,114 +13,104 @@
   ],
   "questions": [
     {
-      "id": "adr-01", "obj": ["A6.2"], "type": "single", "level": 2,
-      "stem": "Un ADR choisit un modèle qui impose 30 jours de conservation des échanges. Il détaille le coût, la latence et les résultats d'eval. Les notes de réunion contiennent cette phrase du juridique : « aucun échange conservé chez le fournisseur ». L'ADR n'en parle pas. Quelle est la meilleure correction ?",
+      "id": "adr-01", "obj": ["A6.2"], "type": "single", "level": 2, "stem": "Un ADR compare trois modèles, tous au-dessus du plancher de qualité. Il retient le meilleur, qui impose 30 jours de conservation des échanges. Dans les notes de réunion, le juridique dit : « Nos contrats clients interdisent tout échange conservé chez un fournisseur. » L'ADR n'en parle pas. Quelle correction demander ?",
       "options": [
-        {"t": "Ajouter la phrase du juridique en annexe et garder le modèle, dont les résultats sont les meilleurs", "ok": false, "why": "La contradiction reste entière. L'ADR documenterait une non-conformité connue sans la traiter."},
-        {"t": "Reprendre le choix avec la conservation comme critère éliminatoire, et noter ce qu'on perd en qualité", "ok": true, "why": "La contrainte est ferme et élimine l'option. On change la décision, puis on écrit le compromis."},
-        {"t": "Compléter les preuves avec un jeu d'évaluation plus grand pour justifier le choix du modèle devant le juridique", "ok": false, "why": "Un jeu plus grand répondrait à un doute sur la qualité. Il ne répond pas à une exigence de conservation."},
-        {"t": "Masquer les noms des clients dans les prompts et conserver la décision telle qu'elle est écrite", "ok": false, "why": "Masquer des données réduit l'exposition, mais les échanges restent conservés 30 jours. La phrase du juridique vise tout échange."}
+        {"t": "Garder le modèle, et faire signer l'écart au juridique", "ok": false, "why": "Une demande négociable se règle ainsi. Celle-ci vient des contrats clients, donc le juridique ne peut pas l'accepter seul."},
+        {"t": "Garder le modèle, et écrire le contrôle qui respecte la demande", "ok": false, "why": "Ce modèle impose la conservation, donc aucun contrôle de ton côté ne la supprime. Bonne réponse quand l'option peut respecter la contrainte."},
+        {"t": "Changer de modèle, et écrire la perte de qualité comme compromis", "ok": true, "why": "La contrainte est ferme et l'option retenue ne peut pas la respecter. Les deux autres modèles passent le plancher."},
+        {"t": "Garder le modèle, et retirer les noms des clients des prompts", "ok": false, "why": "Les échanges resteraient conservés 30 jours, sans les noms. Les contrats interdisent la conservation de tout échange."}
       ],
       "takeaway": "Une contrainte ferme ignorée se répare en changeant la décision, pas en ajoutant une note."
     },
     {
-      "id": "adr-02", "obj": ["A6.2"], "type": "single", "level": 2,
-      "stem": "Quelle formulation d'un risque résiduel est la plus utile dans un ADR qui décrit un agent capable de lire des e-mails externes ?",
+      "id": "adr-02", "obj": ["A6.2"], "type": "single", "level": 2, "stem": "Un agent lit des e-mails externes. Dans son ADR, le risque résiduel dit : « En test, 4 e-mails piégés sur 200 ont orienté une réponse. Aucun n'a déclenché d'envoi, car une personne approuve chaque message. Le test est rejoué chaque mois. » Que manque-t-il pour que ce risque soit complet ?",
       "options": [
-        {"t": "« Claude reconnaît et ignore les instructions malveillantes, donc le risque est considéré comme traité. »", "ok": false, "why": "La phrase transforme un comportement probable en certitude et ferme la discussion."},
-        {"t": "« Tout modèle de langage peut se tromper ; les utilisateurs doivent rester vigilants à tout moment. »", "ok": false, "why": "C'est vrai de tout système. Ni l'événement, ni la limite, ni le responsable ne sont nommés."},
-        {"t": "« 4 e-mails piégés sur 200 ont orienté la réponse ; envoi soumis à accord ; test mensuel ; accepté par la sécurité. »", "ok": true, "why": "On y trouve l'événement mesuré, le contrôle qui limite l'effet, la détection et qui accepte. Un lecteur peut décider."},
-        {"t": "« Le risque d'injection est faible, car le system prompt interdit de suivre les consignes des e-mails. »", "ok": false, "why": "Une consigne dans le prompt n'est pas une garantie, et « faible » ne repose sur aucune mesure."}
+        {"t": "La mesure qui montre que l'événement arrive", "ok": false, "why": "Elle y est : 4 e-mails piégés sur 200. Elle manque dans une phrase comme « le risque d'injection est faible »."},
+        {"t": "Le contrôle qui limite l'effet de l'événement", "ok": false, "why": "Il y est : une personne approuve chaque message avant l'envoi."},
+        {"t": "Le moyen de voir que l'événement se reproduit", "ok": false, "why": "Il y est : le test est rejoué chaque mois."},
+        {"t": "La personne qui accepte que l'événement arrive", "ok": true, "why": "Le texte donne l'événement, sa limite et sa détection. Personne n'a encore accepté ce qui reste, donc personne n'en répond."}
       ],
       "takeaway": "Un risque résiduel utile nomme l'événement, la limite, la détection et la personne qui l'accepte."
     },
     {
-      "id": "adr-03", "obj": ["A6.2"], "type": "multi", "level": 2,
-      "stem": "Tu relis l'ADR d'un agent d'analyse de contrats. Quelles phrases surestiment ce que l'on sait du comportement du modèle ? Choisis deux réponses.",
+      "id": "adr-03", "obj": ["A6.2"], "type": "multi", "level": 2, "stem": "Un agent d'analyse a été testé sur 350 contrats en français : il a trouvé 91 % des clauses à risque. Le code du service refuse tout contrat de plus de 200 pages. Quelles phrases de l'ADR affirment plus que ce que l'équipe sait ? Choisis deux réponses.",
       "options": [
-        {"t": "« Le service refuse tout contrat de plus de 200 pages avant d'appeler le modèle. »", "ok": false, "why": "C'est une règle dans le code, vérifiable par un test. L'affirmation est une propriété imposée."},
-        {"t": "« Claude signalera toutes les clauses abusives, puisque la liste figure dans la Skill. »", "ok": true, "why": "Fournir la liste améliore le taux de détection. « Toutes » demande une garantie que le modèle ne donne pas."},
-        {"t": "« 91 % des clauses à risque détectées sur 350 contrats annotés, le 2 décembre. »", "ok": false, "why": "La mesure est datée et son périmètre est clair. On peut la refaire et la contester."},
-        {"t": "« Nous supposons que les contrats resteront en français ; une alerte suit la part des autres langues. »", "ok": false, "why": "L'hypothèse est annoncée comme telle, avec un signal qui permettrait de l'invalider."},
-        {"t": "« Le passage au modèle suivant ne changera pas les résultats, car il est plus récent. »", "ok": true, "why": "Un modèle plus récent peut se comporter autrement sur ta tâche. Seule une nouvelle évaluation permet de le dire."}
+        {"t": "« Aucun contrat de plus de 200 pages n'arrive jusqu'au modèle. »", "ok": false, "why": "Le ton est absolu, et c'est justifié : le code impose cette règle, et un test le vérifie."},
+        {"t": "« Sur les contrats en anglais, environ neuf clauses sur dix seront trouvées. »", "ok": true, "why": "Le test ne contenait que des contrats en français. Le taux ne se transporte pas à une autre langue."},
+        {"t": "« Sur les contrats testés, environ une clause à risque sur dix a été manquée. »", "ok": false, "why": "C'est la mesure, dite par son mauvais côté : 9 % des clauses à risque ont été manquées."},
+        {"t": "« Le modèle suivant trouvera au moins 91 % des clauses à risque. »", "ok": true, "why": "Le score appartient à la configuration mesurée. Un autre modèle demande une nouvelle eval."},
+        {"t": "« Nous supposons que les contrats resteront en français, et une alerte suit leur langue. »", "ok": false, "why": "La phrase s'annonce comme une hypothèse et donne le signal qui la contredirait."}
       ],
-      "takeaway": "Classe chaque affirmation : imposée, mesurée ou supposée. Les absolus sur le modèle sont les premiers suspects."
+      "takeaway": "Classe chaque affirmation : imposée, mesurée ou supposée. Une phrase peut être absolue et vraie si le code l'impose."
     },
     {
-      "id": "adr-04", "obj": ["A6.2"], "type": "single", "level": 3,
-      "stem": "Un ADR retient un agent autonome qui clôt des alertes la nuit. Le contexte cite les économies attendues et 93 % de bonnes décisions. L'exploitation avait prévenu en réunion : « personne n'est disponible entre 22 h et 6 h pour reprendre la main ». L'ADR prévoit « une escalade humaine en cas de doute ». Quel est le défaut principal ?",
+      "id": "adr-04", "obj": ["A6.2"], "type": "single", "level": 3, "stem": "Un ADR laisse un agent clore des alertes mineures, jour et nuit. L'agent prend 93 % de bonnes décisions sur 400 cas, pour un plancher de 90 %. En cas de doute, il passe la main à l'opérateur. Dans les notes, l'exploitation dit : « Personne ne prend la main entre 22 h et 6 h. » Quelle correction demander en premier ?",
       "options": [
-        {"t": "Le taux de 93 % est trop bas pour envisager une autonomie, quel que soit le type d'alerte", "ok": false, "why": "Le seuil acceptable dépend du coût d'une erreur, qui n'est pas donné. Ce n'est pas la contradiction visible dans l'énoncé."},
-        {"t": "L'ADR ne contient pas de schéma d'architecture qui montre le chemin d'escalade de nuit", "ok": false, "why": "Un schéma aiderait si le chemin d'escalade était ambigu. Il ne ferait pas apparaître une personne disponible à 3 heures."},
-        {"t": "L'escalade, seul contrôle prévu, repose sur une personne absente à ces heures-là", "ok": true, "why": "La contrainte de l'exploitation annule le garde-fou. Il faut un défaut sans humain, par exemple laisser l'alerte ouverte jusqu'au matin, ou financer une astreinte."},
-        {"t": "Les économies attendues ne sont pas ventilées par type d'alerte et par équipe concernée", "ok": false, "why": "Ce serait utile à la finance, mais sans effet sur la sûreté du fonctionnement de nuit."}
+        {"t": "Ajouter au taux de 93 % son intervalle de confiance", "ok": false, "why": "L'ADR y gagnerait en honnêteté, mais les doutes de la nuit iraient encore à une personne absente. À demander ensuite."},
+        {"t": "Laisser les alertes douteuses ouvertes jusqu'au matin", "ok": true, "why": "Le seul garde-fou prévu est une personne absente la nuit. Pour des alertes mineures, attendre 6 h est un défaut sûr."},
+        {"t": "Relever le plancher à 95 % pour les décisions de nuit", "ok": false, "why": "Un agent meilleur aurait encore des doutes, et personne pour les traiter. Utile si une erreur coûtait plus cher la nuit."},
+        {"t": "Élargir les cas de doute transmis à l'opérateur", "ok": false, "why": "Plus d'alertes partiraient vers un poste vide. Bon réglage aux heures où l'opérateur est là."}
       ],
       "takeaway": "Vérifie que chaque contrôle de l'ADR est compatible avec les contraintes de ceux qui doivent l'exécuter."
     },
     {
-      "id": "adr-05", "obj": ["A6.2"], "type": "single", "level": 2,
-      "stem": "Six mois après la mise en production, le coût par dossier a doublé et une date de retrait est annoncée pour le modèle choisi dans l'ADR-007. L'équipe veut changer de modèle. Que faire de l'ADR-007 ?",
+      "id": "adr-05", "obj": ["A6.2"], "type": "single", "level": 2, "stem": "Le modèle choisi dans l'ADR-007 sera retiré au printemps. L'équipe rejoue l'évaluation sur le même jeu de test. Un autre modèle fait mieux, pour un coût plus bas, et la direction valide le changement. Que faire de l'ADR-007 ?",
       "options": [
-        {"t": "Le modifier sur place pour qu'il reflète le nouveau modèle et reste la seule référence", "ok": false, "why": "On perdrait la raison du premier choix, dont on a besoin pour comprendre les données et les incidents passés."},
-        {"t": "Le supprimer du dépôt afin que personne n'applique par erreur une décision périmée", "ok": false, "why": "Un statut « remplacé » évite la confusion sans effacer l'historique."},
-        {"t": "Le garder tel quel et documenter le changement de modèle dans le message du commit", "ok": false, "why": "La décision, ses options et son risque résiduel seraient introuvables pour qui lit les ADR."},
-        {"t": "Écrire un nouvel ADR après réévaluation, et marquer l'ADR-007 comme remplacé", "ok": true, "why": "Le nouveau document porte ses propres preuves et compromis. Le lien entre les deux garde l'histoire lisible."}
+        {"t": "Le garder en vigueur, avec une note de revue datée", "ok": false, "why": "C'est la bonne suite quand la nouvelle évaluation confirme le choix. Ici, le modèle change."},
+        {"t": "Le mettre à jour avec le nouveau modèle et les nouveaux scores", "ok": false, "why": "On perdrait la décision telle qu'elle a été signée. Elle explique les données et les incidents de cette période."},
+        {"t": "Le marquer « remplacé », et écrire un ADR pour le nouveau choix", "ok": true, "why": "La décision change, donc elle a son propre ADR, avec ses preuves et ses compromis. L'ancien reste lisible."},
+        {"t": "Le garder en vigueur, et noter le nouveau modèle dans le manifeste", "ok": false, "why": "Le manifeste dit ce qui tourne, pas pourquoi. L'ADR en vigueur contredirait la production."}
       ],
       "takeaway": "Un ADR accepté ne se réécrit pas. Une nouvelle décision donne un nouvel ADR."
     },
     {
-      "id": "adr-06", "obj": ["A6.3"], "type": "single", "level": 2,
-      "stem": "Un dossier de passation contient le schéma, les runbooks, les accès, les quotas, le coût par tâche et l'identifiant figé du modèle. Ce modèle sera retiré dans deux mois. La qualité est décrite par « validée par le métier au lancement ». Quel ajout est le plus urgent ?",
+      "id": "adr-06", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation contient les runbooks d'erreurs, la rotation des clés, les quotas et le coût par tâche. Il donne l'ID figé du modèle et sa date de retrait, dans deux mois. Sur la qualité, il dit : « validée par le métier au lancement ». L'équipe projet part vendredi. Que réclamer en priorité ?",
       "options": [
-        {"t": "Un jeu d'évaluation rejouable, avec le score actuel, le seuil et la commande de lancement", "ok": true, "why": "L'équipe devra choisir et valider un remplaçant. Sans jeu ni seuil, elle ne peut pas dire si le nouveau modèle convient."},
-        {"t": "Un schéma plus détaillé des échanges entre l'agent, ses outils et les bases de données", "ok": false, "why": "L'équipe peut le reconstruire à partir du code. Cela n'aide pas à changer de modèle."},
-        {"t": "Un alias vers le modèle le plus récent, pour que le remplacement se fasse sans intervention", "ok": false, "why": "Le comportement changerait sans contrôle. L'échéance serait traitée, mais personne ne saurait si la qualité tient."},
-        {"t": "Une prolongation de six mois de l'astreinte tenue par l'équipe projet", "ok": false, "why": "Le trou est déplacé, pas comblé. Dans six mois, le dossier manquera toujours de la même information."}
+        {"t": "Le schéma détaillé des échanges entre l'agent et ses outils", "ok": false, "why": "L'équipe peut le refaire en lisant le code, et il n'aide pas à changer de modèle."},
+        {"t": "Les modèles écartés au lancement, avec la raison de chaque rejet", "ok": false, "why": "Utile à recueillir avant vendredi, mais ces raisons datent du lancement. Elles ne valident pas un modèle d'aujourd'hui."},
+        {"t": "La date à laquelle les appels au modèle actuel échoueront", "ok": false, "why": "Le dossier la donne déjà. Elle serait prioritaire si l'ID figé était livré sans date de retrait."},
+        {"t": "Le jeu de test, la commande qui le lance et le seuil accepté", "ok": true, "why": "Dans deux mois, l'équipe devra valider un autre modèle. « Validée par le métier » ne se relance pas, et personne ne pourra refaire ce jeu seul."}
       ],
       "takeaway": "Sans eval ni seuil, l'équipe qui reçoit ne peut rien changer, et un modèle finit toujours par changer."
     },
     {
-      "id": "adr-07", "obj": ["A6.3"], "type": "single", "level": 2,
-      "stem": "Dans un dossier de passation, tu trouves cette ligne : « Clé API de production : sk-ant-… (à garder confidentielle) ». Que demandes-tu ?",
+      "id": "adr-07", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation a été envoyé par e-mail à trois équipes. On y lit : « Clé API de production : sk-ant-… ». L'exploitation reprend le service lundi. Elle devra renouveler cette clé chaque trimestre. Que demander ?",
       "options": [
-        {"t": "Déplacer la ligne dans une annexe à accès restreint, réservée à l'équipe d'exploitation", "ok": false, "why": "La clé reste copiée dans un document, sans trace d'accès ni rotation simple."},
-        {"t": "Révoquer la clé, la recréer dans le coffre, et documenter l'emplacement et la rotation", "ok": true, "why": "Une clé écrite dans un document est considérée comme exposée. Le dossier doit dire où elle vit, qui l'accorde et comment on la renouvelle."},
-        {"t": "Remplacer la clé par celle d'un environnement de test, pour que le dossier reste utilisable", "ok": false, "why": "On garde l'habitude de copier des secrets, et l'exploitation ne sait toujours pas comment accéder à la production."},
-        {"t": "Supprimer la ligne, car les secrets n'ont pas leur place dans un dossier de passation", "ok": false, "why": "La valeur doit disparaître, mais l'emplacement, la rotation et l'autorité doivent y être. La clé exposée reste aussi valide."}
+        {"t": "Retirer la clé du dossier, puis y écrire où elle est rangée et qui la renouvelle", "ok": false, "why": "Le dossier devient correct, mais trois équipes ont encore une clé valide dans leurs e-mails."},
+        {"t": "Révoquer la clé, puis écrire où la nouvelle est rangée et qui la renouvelle", "ok": true, "why": "Une clé envoyée par e-mail est exposée. L'exploitation a besoin de l'emplacement et de la procédure, pas de la valeur."},
+        {"t": "Révoquer la clé, puis retirer du dossier tout ce qui concerne les secrets", "ok": false, "why": "La fuite est fermée, mais l'exploitation ne saura pas où trouver la nouvelle clé ni comment la renouveler."},
+        {"t": "Garder la clé, puis la déplacer dans une annexe chiffrée pour l'exploitation", "ok": false, "why": "Les trois e-mails contiennent encore cette clé. Et une valeur copiée dans un document sera fausse au prochain renouvellement."}
       ],
       "takeaway": "Un dossier référence les secrets sans les contenir : emplacement, rotation, autorité."
     },
     {
-      "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3,
-      "stem": "Une nuit, le taux de `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. L'astreinte voit dans le dossier un runbook pour les 5xx et les 429, le nom du modèle et le dépôt du code. Un prompt a été modifié l'après-midi par une autre équipe, directement dans la console d'administration du produit. Quelle information manquante l'empêche d'agir ?",
+      "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "À 2 h du matin, la part de réponses en `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. Le trafic est normal, et l'API ne renvoie ni 429 ni 529. Depuis 18 h, les traces portent l'étiquette `support-42`. Avant, elles portaient `support-41`. Qu'est-ce que l'astreinte doit trouver dans le dossier pour agir ?",
       "options": [
-        {"t": "La liste des options de modèle écartées lors de la conception de l'agent", "ok": false, "why": "Elle explique un choix passé. Elle ne dit pas comment remettre le service en état cette nuit."},
-        {"t": "Le volume de demandes attendu par heure et par canal pour chaque jour de la semaine", "ok": false, "why": "Le volume n'explique pas une hausse du taux de refus, et ne donne aucune action."},
-        {"t": "La version précédente du prompt et la procédure pour la remettre en service", "ok": true, "why": "Le changement de prompt est la cause probable. Comme il n'est ni versionné ni décrit, l'astreinte ne peut pas exécuter de rollback."},
-        {"t": "Le contrat de service du fournisseur du modèle et ses engagements de disponibilité", "ok": false, "why": "Un refus est une réponse valide de l'API, pas une indisponibilité. Le contrat n'aide pas ici."}
+        {"t": "La version précédente de la configuration, et la commande pour la remettre", "ok": true, "why": "La hausse suit un changement de version, quel que soit l'élément modifié. Un rollback rend le service cette nuit, et l'enquête attend le matin."},
+        {"t": "La page d'état du fournisseur, et la commande du mode dégradé", "ok": false, "why": "Un refus est une réponse valide de l'API, pas une panne. Bon runbook pour une hausse des 529."},
+        {"t": "Le compteur de rate limits, et la commande qui réduit la concurrence", "ok": false, "why": "Aucune requête n'est rejetée pour un quota. Bon runbook pour une hausse des 429."},
+        {"t": "La liste des outils de l'agent, et la commande qui coupe chacun", "ok": false, "why": "Un refus ne déclenche aucune action nuisible. Bon runbook quand l'agent abîme des données."}
       ],
-      "takeaway": "Le prompt fait partie de la configuration figée. Sans version ni rollback, l'astreinte est bloquée."
+      "takeaway": "Prompt, modèle et outils forment une configuration versionnée. Sans version précédente à remettre, l'astreinte est bloquée."
     },
     {
-      "id": "adr-09", "obj": ["A6.3"], "type": "multi", "level": 2,
-      "stem": "Tu veux vérifier qu'une passation fonctionne vraiment avant le départ de l'équipe projet. Quelles preuves sont convaincantes ? Choisis deux réponses.",
+      "id": "adr-09", "obj": ["A6.3"], "type": "multi", "level": 2, "stem": "L'équipe projet s'en va dans dix jours et ne sera plus joignable. Avant son départ, tu veux la preuve que l'exploitation saura changer une version et réagir à un incident. Quels constats le prouvent ? Choisis deux réponses.",
       "options": [
-        {"t": "L'équipe d'exploitation a lancé l'eval elle-même et retrouvé le score de référence", "ok": true, "why": "La commande, les accès et le jeu fonctionnent entre leurs mains. Elles sauront valider un changement."},
-        {"t": "L'équipe d'exploitation a signé le document après une présentation de deux heures", "ok": false, "why": "Une signature montre un accord. Elle ne montre pas que l'équipe sait agir."},
-        {"t": "Le dossier compte plus de cinquante pages et couvre chaque composant en détail", "ok": false, "why": "Le volume ne garantit pas la présence de l'information utile sous pression."},
-        {"t": "L'équipe d'exploitation a exécuté un retour à la version précédente sans aide", "ok": true, "why": "Le geste le plus important d'un incident a été pratiqué, avec les vrais accès."},
-        {"t": "L'équipe projet affirme rester joignable par messagerie pendant le premier trimestre", "ok": false, "why": "C'est rassurant, mais cela confirme que l'autonomie n'est pas acquise."}
+        {"t": "L'équipe projet a exécuté un rollback devant l'exploitation, qui a pris des notes", "ok": false, "why": "La procédure marche entre les mains de ses auteurs. Il reste à savoir si elle marche entre celles de l'exploitation."},
+        {"t": "L'exploitation a lancé l'eval elle-même et retrouvé le score de référence", "ok": true, "why": "Le jeu, la commande et les accès fonctionnent pour elle. Elle pourra valider un changement."},
+        {"t": "L'exploitation a relu tous les runbooks avec l'équipe projet, sans question restante", "ok": false, "why": "Une relecture montre que le texte est clair. Un accès manquant ne se découvre qu'en faisant le geste."},
+        {"t": "L'exploitation a remis en service la version précédente avec le seul dossier", "ok": true, "why": "Elle a fait le geste principal d'un incident, avec ses propres accès et sans aide."},
+        {"t": "L'exploitation a signé le dossier, après avoir fait corriger douze points", "ok": false, "why": "Le dossier est sûrement meilleur. Une signature montre un accord, pas une capacité."}
       ],
       "takeaway": "Une passation se prouve par des gestes exécutés par l'équipe qui reçoit."
     },
     {
-      "id": "adr-10", "obj": ["A6.2", "A6.3"], "type": "single", "level": 3,
-      "stem": "Un ADR indique : « à rouvrir si la qualité baisse ». Le dossier de passation renvoie à cet ADR. Six mois plus tard, l'équipe hésite : le score mensuel est passé de 93 % à 91 %. Quelle amélioration aurait évité cette hésitation ?",
+      "id": "adr-10", "obj": ["A6.2", "A6.3"], "type": "single", "level": 3, "stem": "Un ADR dit : « à rouvrir si la qualité baisse ». Le score mensuel passe de 93 % à 91 %, et l'équipe ne sait pas quoi faire. Ce score varie d'habitude de 2 points d'un mois à l'autre. Le métier refuse de rester sous 90 %. Quelle condition aurait donné une réponse claire, sans réouverture inutile ?",
       "options": [
-        {"t": "Un seuil chiffré, la durée de dépassement et la personne qui tranche", "ok": true, "why": "Avec « sous 90 % deux semaines de suite, décision du responsable support », l'équipe saurait que 91 % ne déclenche rien."},
-        {"t": "Une phrase qui rappelle que la qualité varie naturellement", "ok": false, "why": "L'avertissement est général. Il ne dit pas à partir de quand agir."},
-        {"t": "Une réévaluation complète de toutes les options de l'ADR à chaque relevé mensuel du score", "ok": false, "why": "Le coût est élevé et sans rapport avec le signal. Il manque toujours un critère de décision."},
-        {"t": "Une alerte automatique à la moindre baisse du score d'un mois sur l'autre", "ok": false, "why": "Une alerte immédiate convient à un indicateur stable. Ici, 2 points peuvent relever du bruit de mesure, et elle sonnerait souvent sans raison."}
+        {"t": "« Rouvrir après 2 points perdus en un mois ; le responsable support décide »", "ok": false, "why": "La règle est claire, mais le score varie déjà de 2 points sans panne. L'ADR serait rouvert pour rien, y compris à 91 %."},
+        {"t": "« Rouvrir sous 92 % deux mois de suite ; le responsable support décide »", "ok": false, "why": "La durée écarte la variation normale, mais le seuil est trop haut. Un score stable à 91 %, que le métier accepte, rouvrirait l'ADR."},
+        {"t": "« Rouvrir sous 90 % deux mois de suite ; le responsable support décide »", "ok": true, "why": "Le seuil reprend la limite du métier, et la durée écarte la variation normale. À 91 %, on ne rouvre pas."},
+        {"t": "« Rouvrir tous les six mois, avec les six scores ; le responsable support décide »", "ok": false, "why": "Une date fixe est utile en plus. Seule, elle laisserait un score de 85 % en place pendant des mois."}
       ],
       "takeaway": "Une condition de réouverture utile contient un seuil, une durée et un décideur."
     }

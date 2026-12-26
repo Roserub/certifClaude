@@ -1,142 +1,421 @@
 {
   "cards": [
-    {"q": "Quels sont les quatre temps d'une architecture à évaluer ?", "a": "Entrée, traitement, sortie, feedback."},
-    {"q": "Quelles trois questions poser à chaque composant ?", "a": "Tient-il la charge, qui le maintient, qui y a accès ?"},
-    {"q": "Comment calculer la capacité d'un composant en demandes par minute ?", "a": "Sa limite par minute divisée par ce qu'une demande consomme."},
-    {"q": "Dix relecteurs, 5 % d'escalade, 4 minutes par cas : quelle capacité ?", "a": "10 ÷ (0,05 × 4) = 50 demandes par minute, à pleine occupation."},
-    {"q": "Que dit la loi de Little pour un outil lent ?", "a": "Connexions occupées = appels par seconde × durée d'un appel. Si la durée est multipliée par huit, la capacité est divisée par huit."},
-    {"q": "Pourquoi une régression de cache peut-elle provoquer des 429 ?", "a": "Par défaut, les tokens lus depuis le cache ne comptent pas dans l'ITPM. Sans cache, ils y comptent tous."},
-    {"q": "Quel composant casse selon la longueur des sessions, et non selon le trafic ?", "a": "La fenêtre de contexte."},
-    {"q": "Où placer le contrôle d'accès aux documents ?", "a": "Dans la recherche et les outils, avec l'identité vérifiée de l'utilisateur, avant que la donnée entre dans le contexte."},
-    {"q": "Dans quel ordre choisir entre des architectures ?", "a": "Éliminer celles qui violent une contrainte, puis classer les autres par valeur nette."},
-    {"q": "Pourquoi le coût par tâche réussie peut-il tromper ?", "a": "Il ignore ce que coûtent les échecs. Une option très bon marché peut laisser beaucoup de travail à des humains."},
-    {"q": "Quelles trois lignes manquent souvent dans un ROI ?", "a": "L'adoption progressive, la part du temps libéré vraiment réutilisée, et la maintenance."},
-    {"q": "Un 429 vient-il toujours de la limite par minute ?", "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel. On lit le détail de l'erreur avant de choisir le remède."},
-    {"q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?", "a": "Multiplier la **couverture** par la **part du volume qui reste** avant l'échéance. Souvent, l'étroite part d'abord, puis on l'étend."}
+    {
+      "q": "Quels sont les quatre temps d'une architecture à évaluer ?",
+      "a": "Entrée, traitement, sortie, feedback."
+    },
+    {
+      "q": "Quelles trois questions poser à chaque composant ?",
+      "a": "Tient-il la charge, qui le maintient, qui y a accès ?"
+    },
+    {
+      "q": "Comment calculer la capacité d'un composant en demandes par minute ?",
+      "a": "Sa limite par minute divisée par ce qu'une demande consomme."
+    },
+    {
+      "q": "Dix relecteurs, 5 % d'escalade, 4 minutes par cas : quelle capacité ?",
+      "a": "10 ÷ (0,05 × 4) = 50 demandes par minute, à pleine occupation."
+    },
+    {
+      "q": "Que dit la loi de Little pour un outil lent ?",
+      "a": "Connexions occupées = appels par seconde × durée d'un appel. Si la durée est multipliée par huit, la capacité est divisée par huit."
+    },
+    {
+      "q": "Pourquoi une régression de cache peut-elle provoquer des 429 ?",
+      "a": "Par défaut, les tokens lus depuis le cache ne comptent pas dans l'ITPM. Sans cache, ils y comptent tous."
+    },
+    {
+      "q": "Quel composant casse selon la longueur des sessions, et non selon le trafic ?",
+      "a": "La fenêtre de contexte."
+    },
+    {
+      "q": "Où placer le contrôle d'accès aux documents ?",
+      "a": "Dans la recherche et les outils, avec l'identité vérifiée de l'utilisateur, avant que la donnée entre dans le contexte."
+    },
+    {
+      "q": "Dans quel ordre choisir entre des architectures ?",
+      "a": "Éliminer celles qui violent une contrainte, puis classer les autres par valeur nette."
+    },
+    {
+      "q": "Pourquoi le coût par tâche réussie peut-il tromper ?",
+      "a": "Il ignore ce que coûtent les échecs. Une option très bon marché peut laisser beaucoup de travail à des humains."
+    },
+    {
+      "q": "Quelles trois lignes manquent souvent dans un ROI ?",
+      "a": "L'adoption progressive, la part du temps libéré vraiment réutilisée, et la maintenance."
+    },
+    {
+      "q": "Un 429 vient-il toujours de la limite par minute ?",
+      "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel de ton palier. On lit le détail de l'erreur avant de choisir le remède."
+    },
+    {
+      "q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?",
+      "a": "Multiplier la **couverture** par la **part du volume qui reste** avant l'échéance. Souvent, l'étroite part d'abord, puis on l'étend."
+    }
   ],
   "questions": [
     {
-      "id": "archi-01", "obj": ["A1.2"], "type": "single", "level": 2,
-      "stem": "Un assistant reçoit 80 demandes par minute à la pointe. Une demande utilise 30 000 tokens d'entrée non cachés, pour une limite de 4 millions par minute. 10 % des demandes vont à des relecteurs, 3 minutes chacune, et ils sont 15. Quel composant cède en premier ?",
+      "id": "archi-01",
+      "obj": [
+        "A1.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant attend 120 demandes par minute à la pointe. Chaque demande fait 5 appels à Claude, de 10 000 tokens d'entrée chacun, dont 8 000 lus depuis le cache. Elle fait aussi un appel au CRM, de 2 secondes. 3 % des demandes partent chez un conseiller, pour 5 minutes. Limites par défaut de l'API Claude : 3 millions de tokens d'entrée par minute. Le CRM accepte 10 connexions, et 15 conseillers sont présents. Qu'est-ce qui cède en premier ?",
       "options": [
-        {"t": "La limite de tokens d'entrée, qui est dépassée à partir de 60 demandes par minute", "ok": false, "why": "4 000 000 ÷ 30 000 donne 133 demandes par minute. À 80, on en utilise 60 %."},
-        {"t": "La revue humaine, saturée à 50 demandes par minute", "ok": true, "why": "15 ÷ (0,10 × 3) = 50. À 80 demandes par minute, il faudrait 24 relecteurs."},
-        {"t": "Les deux en même temps, puisque tokens et relecteurs dépassent 80 % de charge à la pointe", "ok": false, "why": "Les tokens sont à 60 % et les relecteurs à 160 %. Un seul est saturé."},
-        {"t": "Aucun, car 10 % d'escalade reste faible pour quinze personnes", "ok": false, "why": "10 % de 80 font 8 cas par minute, soit 24 minutes de travail à fournir chaque minute, pour 15 personnes."}
+        {
+          "t": "Les conseillers du support",
+          "ok": true,
+          "why": "15 ÷ (3 % × 5 min) = 100 demandes par minute, sous la pointe de 120. Une petite part des demandes suffit à remplir la journée d'une équipe."
+        },
+        {
+          "t": "Les connexions au CRM",
+          "ok": false,
+          "why": "10 connexions ÷ 2 s × 60 = 300 demandes par minute. Il céderait le premier si son appel durait 10 secondes, avec 60 demandes par minute."
+        },
+        {
+          "t": "Les tokens d'entrée",
+          "ok": false,
+          "why": "La lecture du cache ne compte pas dans cette limite : 5 × 2 000 = 10 000 tokens par demande, donc 3 000 000 ÷ 10 000 = 300 demandes par minute. Sans cache, ils céderaient les premiers, à 60."
+        },
+        {
+          "t": "Aucun des trois composants",
+          "ok": false,
+          "why": "Le CRM et les tokens tiennent la pointe, mais les conseillers s'arrêtent à 100 demandes par minute. Ce serait vrai avec 20 conseillers."
+        }
       ],
       "takeaway": "Ramène chaque composant à la même unité. La plus petite capacité donne la limite du système."
     },
     {
-      "id": "archi-02", "obj": ["A1.2"], "type": "single", "level": 2,
-      "stem": "En pleine journée, un agent devient très lent. Aucune erreur 429, consommation de tokens normale, appels au modèle aussi rapides qu'hier. L'outil de facturation répond en 9 secondes au lieu de 1, avec 10 connexions disponibles. L'équipe veut augmenter son rate limit. Que réponds-tu ?",
-      "options": [
-        {"t": "D'accord, car un quota plus large laisse passer davantage de demandes en parallèle", "ok": false, "why": "Aucun 429 : le quota ne limite rien. Plus de demandes en parallèle rempliraient plus vite la file de l'outil."},
-        {"t": "Changer de modèle pour en prendre un plus rapide et compenser le temps perdu ailleurs", "ok": false, "why": "Ce serait une piste si les appels au modèle avaient ralenti. Ils sont inchangés : on gagnerait peu, et la file devant l'outil resterait la même."},
-        {"t": "Traiter l'outil : sa capacité a été divisée par neuf avec la durée d'appel", "ok": true, "why": "À 1 seconde, 10 connexions absorbent 600 appels par minute. À 9 secondes, il en reste 67. C'est là que la file se forme."},
-        {"t": "Réduire la longueur des réponses pour libérer des tokens de sortie", "ok": false, "why": "La consommation de tokens est normale et n'explique pas le ralentissement."}
+      "id": "archi-02",
+      "obj": [
+        "A1.2"
       ],
-      "takeaway": "Sans 429 et avec un modèle à sa vitesse habituelle, cherche dans les outils."
+      "type": "single",
+      "level": 2,
+      "stem": "Depuis ce matin, le p95 d'un agent est passé de 6 à 35 secondes, avec le trafic habituel de 100 demandes par minute. La trace d'une demande : quatre appels à Claude, aussi rapides qu'hier, et un appel à l'API de facturation, 9 secondes au lieu de 1. Cette API accepte 10 connexions. Aucune erreur 429. Que fais-tu en premier ?",
+      "options": [
+        {
+          "t": "Demander un rate limit plus élevé, pour absorber la pointe",
+          "ok": false,
+          "why": "Sans erreur 429, le quota ne freine rien. Ce serait utile si les appels à Claude étaient rejetés ou mis en attente."
+        },
+        {
+          "t": "Traiter la lenteur de la facturation, pour libérer ses connexions",
+          "ok": true,
+          "why": "À 9 secondes par appel, 10 connexions ne servent plus que 67 demandes par minute, contre 600 hier. La file se forme là."
+        },
+        {
+          "t": "Prendre un modèle plus rapide, pour raccourcir les quatre appels",
+          "ok": false,
+          "why": "Les appels à Claude durent autant qu'hier, et la file se trouve ailleurs. Bonne piste si la génération dominait la durée."
+        },
+        {
+          "t": "Compacter l'historique plus tôt, pour alléger les longues sessions",
+          "ok": false,
+          "why": "Un contexte trop long ralentirait les appels à Claude, or leur durée n'a pas bougé. À faire si seules les longues sessions souffraient."
+        }
+      ],
+      "takeaway": "Un outil lent réduit la capacité comme un quota : connexions occupées = débit × durée."
     },
     {
-      "id": "archi-03", "obj": ["A1.2"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique interroge un index commun à tous les clients d'un cabinet. La recherche utilise un compte de service qui voit tout. Le system prompt demande de n'utiliser que les documents du client en cours. Les tests sont bons et la charge est faible. Que dis-tu avant le lancement ?",
-      "options": [
-        {"t": "Lancer, et surveiller les réponses pour repérer une citation du mauvais client", "ok": false, "why": "On découvrirait la fuite après qu'elle a eu lieu. Le secret professionnel ne se répare pas après coup."},
-        {"t": "Ajouter un second appel à Claude qui vérifie que la réponse concerne le bon client", "ok": false, "why": "Un second appel aide à juger la qualité d'une réponse. Pour un droit d'accès, il réduit le risque sans le fermer : les documents interdits sont déjà dans le contexte."},
-        {"t": "Lancer d'abord avec un petit groupe de clients qui acceptent le risque", "ok": false, "why": "Le défaut existe dès le deuxième client. Réduire la population ne donne pas le droit d'exposer ses documents."},
-        {"t": "Bloquer le lancement : filtrer la recherche selon le client vérifié par le code", "ok": true, "why": "Le contrôle se place avant le contexte. Ce que Claude ne reçoit pas, il ne peut pas le citer."}
+      "id": "archi-03",
+      "obj": [
+        "A1.2"
       ],
-      "takeaway": "Un défaut d'accès bloque le lancement, même si la charge et la qualité sont bonnes."
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant RH filtre sa recherche avec l'identité vérifiée du salarié, et l'API de paie reçoit ses droits. Un stagiaire demande « quel est mon plafond de frais ? » et reçoit celui d'un directeur. La trace de sa demande dure 40 millisecondes en tout, et aucun token ne lui est facturé. Où est le défaut ?",
+      "options": [
+        {
+          "t": "Dans la recherche, qui lit l'index avec un compte trop large",
+          "ok": false,
+          "why": "C'est le défaut classique, mais ici la recherche est filtrée. Et Claude aurait dû lire les passages trouvés, donc consommer des tokens."
+        },
+        {
+          "t": "Dans le prompt caching, qui partage le préfixe entre salariés",
+          "ok": false,
+          "why": "Le prompt caching évite de relire un préfixe, il ne sert jamais une réponse toute faite. Et une lecture du cache se facture, même peu."
+        },
+        {
+          "t": "Dans l'appel à la paie, qui part avec les droits d'un compte de service",
+          "ok": false,
+          "why": "La paie reçoit les droits du salarié, et Claude aurait encore dû rédiger la réponse. Ce serait la cause avec un compte administrateur et des tokens facturés."
+        },
+        {
+          "t": "Dans le cache de réponses, qui a la question pour seule clé",
+          "ok": true,
+          "why": "Une réponse en 40 millisecondes, sans aucun token, sort toute faite d'un cache de ton application. Le directeur avait posé la même question, donc la clé doit porter aussi l'identité."
+        }
+      ],
+      "takeaway": "Le contrôle d'accès vaut pour tous les chemins de lecture, cache de réponses compris."
     },
     {
-      "id": "archi-04", "obj": ["A1.2"], "type": "multi", "level": 2,
-      "stem": "Un assistant de documentation marchait très bien au lancement. Neuf mois plus tard, les utilisateurs disent qu'il se trompe sur les produits récents. Aucune alerte ne s'est déclenchée. Quels manques de l'architecture expliquent cette situation ? Choisis deux réponses.",
-      "options": [
-        {"t": "Personne n'est responsable de la mise à jour de l'index quand un produit sort", "ok": true, "why": "C'est la cause directe : le corpus vieillit. Il faut un propriétaire et une date de fraîcheur."},
-        {"t": "Les corrections des utilisateurs ne reviennent ni dans les évaluations ni vers une équipe", "ok": true, "why": "Sans boucle de feedback, la dérive reste invisible jusqu'aux plaintes."},
-        {"t": "Le rate limit n'a pas suivi la croissance du nombre d'utilisateurs", "ok": false, "why": "Un quota trop bas donne des erreurs ou des lenteurs, pas de mauvaises réponses sur les produits récents."},
-        {"t": "La fenêtre de contexte est trop petite pour le nouveau catalogue", "ok": false, "why": "La recherche n'envoie que quelques passages. La taille totale du catalogue ne remplit pas le contexte."},
-        {"t": "Le modèle n'a pas été remplacé par une version plus récente", "ok": false, "why": "Aucun modèle ne connaît tes produits internes. L'information doit venir de l'index."}
+      "id": "archi-04",
+      "obj": [
+        "A1.2"
       ],
-      "takeaway": "Une qualité qui baisse lentement sans alerte désigne la maintenance et le feedback."
+      "type": "multi",
+      "level": 2,
+      "stem": "Neuf mois après son lancement, un assistant de documentation décrit aux clients des écrans qui n'existent plus. Ses réponses citent fidèlement leurs sources, des notices de l'an dernier. Les notices à jour sont en ligne depuis le printemps. Les clients cliquent souvent sur le pouce baissé, et l'équipe vient de l'apprendre par une plainte. Quels manques expliquent cette situation ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Personne n'est chargé de mettre à jour l'index quand une notice change",
+          "ok": true,
+          "why": "Les nouvelles notices existent, mais l'assistant cite les anciennes. Il manque un propriétaire et une date de fraîcheur."
+        },
+        {
+          "t": "Le contrôle de sortie ne vérifie pas que chaque réponse cite sa source",
+          "ok": false,
+          "why": "Les réponses citent bien leurs sources. Ce manque expliquerait des réponses inventées, pas des réponses fidèles à une vieille notice."
+        },
+        {
+          "t": "Les avis des clients ne mènent ni à une équipe, ni à un cas de test",
+          "ok": true,
+          "why": "Les pouces baissés existaient depuis des mois, et personne ne les lisait. Le quatrième temps, le feedback, n'est pas bouclé."
+        },
+        {
+          "t": "La recherche rend trop peu de passages pour couvrir la question",
+          "ok": false,
+          "why": "La bonne notice n'est pas dans l'index, donc plus de passages ne la feraient pas apparaître. À revoir si elle y était, mal classée."
+        },
+        {
+          "t": "Le modèle n'a pas suivi les versions sorties depuis le lancement",
+          "ok": false,
+          "why": "Aucun modèle ne connaît tes nouveaux écrans. Un modèle plus récent aiderait s'il lisait mal de bonnes sources."
+        }
+      ],
+      "takeaway": "Une qualité qui baisse sans alerte désigne la maintenance et le feedback."
     },
     {
-      "id": "archi-05", "obj": ["A1.5"], "type": "single", "level": 2,
-      "stem": "Tu dois maximiser les demandes résolues, avec un plafond de 0,25 € par demande et un p95 sous 8 secondes. Option 1 : 0,05 €, 70 %, 3 s. Option 2 : 0,18 €, 84 %, 7 s. Option 3 : 0,24 €, 89 %, 14 s. Option 4 : 0,60 €, 93 %, 7 s. Laquelle choisir ?",
-      "options": [
-        {"t": "L'option à 0,18 € et 84 %", "ok": true, "why": "C'est la seule, avec la première, qui respecte les deux contraintes, et elle résout 14 points de plus."},
-        {"t": "L'option à 0,24 € et 89 %", "ok": false, "why": "Le coût passe, mais le p95 de 14 secondes viole le SLA. Cinq points de réussite ne l'effacent pas."},
-        {"t": "L'option à 0,60 € et 93 %", "ok": false, "why": "Elle dépasse de plus du double le plafond de coût. Elle est éliminée avant toute comparaison."},
-        {"t": "L'option à 0,05 € et 70 %", "ok": false, "why": "Elle respecte tout et coûte peu, mais l'objectif est de résoudre le plus de demandes sous le plafond, pas de dépenser le moins."}
+      "id": "archi-05",
+      "obj": [
+        "A1.5"
       ],
-      "takeaway": "Élimine ce qui viole une contrainte, puis maximise l'objectif sur ce qui reste."
+      "type": "single",
+      "level": 2,
+      "stem": "Tu choisis une architecture. Plafond : 0,50 € par demande. SLA : p95 sous 20 secondes. Une demande résolue évite 4 € de traitement humain. Mesures de chaque option : coût, taux de réussite, p95. Appel simple : 0,03 €, 60 %, 2 s. Workflow : 0,10 €, 76 %, 7 s. Agent : 0,35 €, 92 %, 15 s. Multi-agent : 0,45 €, 95 %, 40 s. Laquelle retiens-tu ?",
+      "options": [
+        {
+          "t": "L'appel simple",
+          "ok": false,
+          "why": "Valeur nette : 60 % × 4 € − 0,03 € = 2,37 €. Il gagnerait si une réussite ne valait que quelques centimes."
+        },
+        {
+          "t": "Le workflow",
+          "ok": false,
+          "why": "Valeur nette : 76 % × 4 € − 0,10 € = 2,94 €. Il gagnerait avec un SLA de 10 secondes, qui écarterait l'agent."
+        },
+        {
+          "t": "Le multi-agent",
+          "ok": false,
+          "why": "Il tient le plafond de coût, mais 40 secondes violent le SLA. Une contrainte l'élimine avant toute comparaison."
+        },
+        {
+          "t": "L'agent",
+          "ok": true,
+          "why": "Il respecte le coût et le délai, et sa valeur nette est la plus haute : 92 % × 4 € − 0,35 € = 3,33 €."
+        }
+      ],
+      "takeaway": "Élimine ce qui viole une contrainte, puis compare la valeur nette de ce qui reste."
     },
     {
-      "id": "archi-06", "obj": ["A1.5"], "type": "single", "level": 3,
-      "stem": "Un appel simple coûte 0,02 € et réussit à 60 %. Un workflow coûte 0,12 € et réussit à 85 %. Chaque échec est repris par une personne pour 4 €. Un collègue défend l'appel simple : 0,033 € par tâche réussie contre 0,14 €. Que lui réponds-tu ?",
+      "id": "archi-06",
+      "obj": [
+        "A1.5"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un appel simple coûte 0,02 € et réussit dans 60 % des cas. Un workflow coûte 0,12 € et réussit dans 85 % des cas. Une réponse fausse n'est découverte que lorsque le client rappelle. Un conseiller reprend alors le dossier, pour 4 €. Que choisis-tu, et pourquoi ?",
       "options": [
-        {"t": "Il a raison : le coût par tâche réussie est la bonne mesure pour comparer deux architectures", "ok": false, "why": "Cette mesure ignore les échecs. Elle compare bien deux options dont le taux de réussite est proche."},
-        {"t": "Il a tort, car un taux de réussite de 60 % n'est jamais acceptable en production", "ok": false, "why": "Aucun taux n'est inacceptable en soi. Avec des échecs presque gratuits, l'appel simple serait le bon choix."},
-        {"t": "Avec les reprises, l'appel simple revient à 1,62 € par demande et le workflow à 0,72 €", "ok": true, "why": "0,02 + 40 % × 4 € = 1,62 €. 0,12 + 15 % × 4 € = 0,72 €. Le prix de l'échec renverse la conclusion."},
-        {"t": "Il a raison à condition de relancer automatiquement l'appel simple jusqu'à ce qu'il réussisse", "ok": false, "why": "Relancer suppose de détecter l'échec et que l'essai suivant soit indépendant. Rien dans l'énoncé ne le garantit."}
+        {
+          "t": "L'appel simple, car une demande réussie revient à 0,03 €, contre 0,14 €",
+          "ok": false,
+          "why": "Ce calcul oublie les 40 % de dossiers repris à 4 €. Il départage bien deux options qui réussissent autant."
+        },
+        {
+          "t": "Le workflow, car une demande revient à 0,72 € reprises comprises, contre 1,62 €",
+          "ok": true,
+          "why": "0,12 + 15 % × 4 = 0,72 €, contre 0,02 + 40 % × 4 = 1,62 €. Le prix d'un échec dépasse de loin celui des appels."
+        },
+        {
+          "t": "L'appel simple relancé après chaque échec, car il atteint 84 % de réussite pour environ 0,03 €",
+          "ok": false,
+          "why": "L'échec ne se voit qu'au rappel du client, donc rien ne déclenche la relance. Bonne idée si ton code détectait les échecs."
+        },
+        {
+          "t": "Un conseiller pour chaque demande, car on évite les reprises",
+          "ok": false,
+          "why": "À 4 € par demande, c'est plus de cinq fois le coût du workflow. Ce serait défendable si le workflow échouait presque toujours."
+        }
       ],
       "takeaway": "Quand les taux de réussite diffèrent, ajoute le prix des échecs avant de comparer."
     },
     {
-      "id": "archi-07", "obj": ["A1.5"], "type": "single", "level": 2,
-      "stem": "Un dossier annonce un ROI de 400 % la première année pour un assistant de rédaction : 2 000 salariés gagnent 20 minutes par jour, au coût horaire moyen, moins la facture d'API. Quelle est la faiblesse la plus grave de ce calcul ?",
-      "options": [
-        {"t": "Il suppose que tous l'utilisent dès le premier jour et que chaque minute gagnée devient de l'argent", "ok": true, "why": "L'adoption monte par paliers, et vingt minutes éparpillées ne réduisent aucune dépense sans réorganisation. Ces deux facteurs peuvent diviser le gain par cinq."},
-        {"t": "Il ne tient pas compte d'une baisse future du prix des tokens, qui améliorerait encore fortement le résultat annoncé", "ok": false, "why": "La facture d'API pèse peu face au coût horaire. Et cette correction irait dans le sens du dossier."},
-        {"t": "Il se fonde sur un coût horaire moyen au lieu du salaire exact de chacun", "ok": false, "why": "Une moyenne convient pour 2 000 personnes. L'erreur qu'elle introduit est mineure."},
-        {"t": "Il exprime le résultat en pourcentage et non en euros économisés", "ok": false, "why": "C'est un choix de présentation. Le chiffre serait aussi fragile en euros."}
+      "id": "archi-07",
+      "obj": [
+        "A1.5"
       ],
-      "takeaway": "Dans un ROI, attaque d'abord l'adoption et la conversion du temps en argent."
+      "type": "single",
+      "level": 2,
+      "stem": "Un dossier défend un assistant de rédaction, qui s'appuie sur des modèles de courriers modifiés chaque mois. La première année, il annonce 300 000 € de gain, avec 60 % d'adoption moyenne et la moitié du temps gagné. Il annonce 210 000 € de coût : 180 000 € de construction et 30 000 € d'appels à l'API. Quelle remarque menace le plus sa conclusion ?",
+      "options": [
+        {
+          "t": "L'adoption : une moyenne de 50 % serait plus prudente que 60 %",
+          "ok": false,
+          "why": "Le gain tomberait à 250 000 €, encore au-dessus du coût. Ce serait la première critique si le dossier supposait 100 % d'adoption."
+        },
+        {
+          "t": "Le temps gagné : en compter 45 % serait plus prudent que la moitié",
+          "ok": false,
+          "why": "Le gain tomberait à 270 000 €, encore au-dessus du coût. La remarque pèserait lourd si le dossier comptait chaque minute."
+        },
+        {
+          "t": "La maintenance : le suivi des courriers et les evals ne sont pas chiffrés",
+          "ok": true,
+          "why": "Aucune ligne ne la compte. Avec des courriers modifiés chaque mois, elle pèse vite plusieurs dizaines de milliers d'euros par an, et peut absorber presque toute la marge de 90 000 €."
+        },
+        {
+          "t": "Le prix de l'API : des courriers plus longs doubleraient la facture",
+          "ok": false,
+          "why": "Doublée, cette facture ajouterait 30 000 €, soit un tiers de la marge. À regarder d'abord si les appels dominaient le coût."
+        }
+      ],
+      "takeaway": "Dans un ROI, vérifie trois lignes : adoption, temps réutilisé, maintenance."
     },
     {
-      "id": "archi-08", "obj": ["A1.5"], "type": "single", "level": 3,
-      "stem": "Une société d'audit contrôle aujourd'hui 3 % des transactions de ses clients. Projet A : contrôler ces 3 % deux fois plus vite, pour 40 000 € par an. Projet B : contrôler 100 % des transactions, pour 300 000 € par an. La direction veut vendre une offre nouvelle à prix plus élevé. Quel raisonnement est juste ?",
-      "options": [
-        {"t": "A, car son coût est plus de sept fois plus faible et son gain de temps est certain", "ok": false, "why": "A optimise l'offre actuelle. Il ne crée rien que la direction puisse vendre comme nouveau."},
-        {"t": "B, car une couverture totale est toujours préférable à un échantillon en audit", "ok": false, "why": "Toujours, non. Sans client prêt à payer pour cette couverture, 300 000 € seraient perdus."},
-        {"t": "A d'abord, puis B l'année suivante avec les économies réalisées", "ok": false, "why": "Les deux projets ne se suivent pas techniquement, et l'objectif de la direction attendrait un an sans raison."},
-        {"t": "B, si le revenu attendu de la nouvelle offre dépasse son coût, à vérifier par un pilote", "ok": true, "why": "L'objectif est la transformation, mesurée en revenu nouveau. Le coût se compare à ce revenu, et le pilote teste l'hypothèse qui décide."}
+      "id": "archi-08",
+      "obj": [
+        "A1.5"
       ],
-      "takeaway": "Nomme le levier recherché avant de comparer les coûts : efficacité et transformation ne se mesurent pas pareil."
+      "type": "single",
+      "level": 3,
+      "stem": "Une société d'audit contrôle 3 % des transactions de ses clients. Projet A : les contrôler deux fois plus vite. Il coûte 40 000 € par an et en économise 90 000. Projet B : contrôler 100 % des transactions. Il coûte 300 000 € par an, et six clients se sont engagés à payer 80 000 € chacun dès cette année. Le budget de l'année est de 320 000 €, et la direction veut en tirer la plus grande valeur nette. Que recommandes-tu ?",
+      "options": [
+        {
+          "t": "Le projet A, qui rapporte plus de deux fois son coût",
+          "ok": false,
+          "why": "Le rapport entre gain et coût est meilleur que celui de B, mais A ne laisse que 50 000 € nets, contre 180 000 €. Bon choix si le budget ne suffisait pas pour B."
+        },
+        {
+          "t": "Le projet B, qui consomme presque tout le budget",
+          "ok": true,
+          "why": "Six clients à 80 000 € font 480 000 €, pour 300 000 € de coût : 180 000 € nets, sous le plafond. Contrôler toutes les transactions, ce que personne ne faisait, est une transformation."
+        },
+        {
+          "t": "Le projet A cette année, puis B avec les économies",
+          "ok": false,
+          "why": "L'année ne rapporterait que 50 000 € nets, alors que le budget suffit pour B. Cet ordre se défend quand l'argent manque pour commencer par B."
+        },
+        {
+          "t": "Les deux projets, car chacun est rentable",
+          "ok": false,
+          "why": "Ensemble, ils coûtent 340 000 €, au-dessus du budget. Ce serait le meilleur choix avec 20 000 € de plus."
+        }
+      ],
+      "takeaway": "Sous un budget fixe, compare la valeur nette. Un bon rapport entre gain et coût peut cacher un petit gain."
     },
     {
-      "id": "archi-09", "obj": ["A1.2"], "type": "single", "level": 3,
-      "stem": "Un service tenait 150 demandes par minute. Après un déploiement qui ajoute l'heure exacte au début du system prompt, des erreurs 429 apparaissent dès 45 demandes par minute. Le trafic, le modèle et la taille des prompts n'ont presque pas changé. Quelle explication est la plus probable ?",
-      "options": [
-        {"t": "L'heure allonge le prompt et le fait passer au-dessus de la limite de tokens par requête", "ok": false, "why": "Quelques tokens ne changent pas la taille. Et une requête trop longue donne une erreur de requête, pas un 429 qui dépend du trafic."},
-        {"t": "Le cache ne sert plus, donc des tokens qui n'étaient pas comptés dans la limite le sont", "ok": true, "why": "Le préfixe change à chaque appel. Les lectures du cache, exclues de l'ITPM par défaut, redeviennent des tokens d'entrée pleins."},
-        {"t": "Le modèle raisonne sur l'heure et produit plus de tokens de sortie par réponse", "ok": false, "why": "L'effet serait minime, sans rapport avec une capacité divisée par trois."},
-        {"t": "Le fournisseur a baissé le quota de l'organisation au moment du déploiement", "ok": false, "why": "La coïncidence est possible mais peu probable, et le déploiement donne une cause directe à vérifier d'abord."}
+      "id": "archi-09",
+      "obj": [
+        "A1.2"
       ],
-      "takeaway": "Le taux de cache fait partie de la capacité. Une ligne variable en tête peut la diviser."
+      "type": "single",
+      "level": 3,
+      "stem": "Un service tenait 150 demandes par minute. Depuis le déploiement de mardi, des erreurs 429 sur les tokens d'entrée apparaissent dès 45 demandes par minute. Le trafic, le modèle et le nombre d'appels par demande sont stables. Le déploiement a ajouté au system prompt trois lignes de contexte : la langue du salarié, son site, la date et l'heure. Quel chiffre regardes-tu en premier ?",
+      "options": [
+        {
+          "t": "Le nombre de tentatives par appel, qui trahirait des retries en double",
+          "ok": false,
+          "why": "Le nombre d'appels par demande n'a pas bougé. Ce serait le bon chiffre si le déploiement avait touché à la gestion des erreurs."
+        },
+        {
+          "t": "Les tokens lus depuis le cache, absents de la limite",
+          "ok": true,
+          "why": "L'heure change le system prompt à chaque minute, donc ce qui la suit ne se relit plus depuis le cache. Des tokens que la limite ignorait sont de nouveau comptés."
+        },
+        {
+          "t": "Les tokens de sortie par réponse, qui ont leur propre limite",
+          "ok": false,
+          "why": "Les 429 citent les tokens d'entrée. À regarder si le déploiement avait demandé des réponses plus longues."
+        },
+        {
+          "t": "La pente du trafic, qui peut déclencher une limite de montée",
+          "ok": false,
+          "why": "Le trafic est stable. Cette limite explique des 429 après un bond soudain des demandes, même sous le quota."
+        }
+      ],
+      "takeaway": "Le taux de cache fait partie de la capacité. Une ligne qui varie dans le system prompt peut la diviser."
     },
     {
-      "id": "archi-10", "obj": ["A1.2", "A1.5"], "type": "multi", "level": 3,
-      "stem": "La revue humaine est le goulot d'un système : 8 % d'escalade, 5 minutes par cas, une file qui grossit. La moitié des escalades a pour motif « pièce jointe illisible ». Quelles actions soulagent la situation sans relâcher le contrôle des cas à risque ? Choisis trois réponses.",
+      "id": "archi-10",
+      "obj": [
+        "A1.2",
+        "A1.5"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Dans un service d'assurance, 8 % des demandes partent chez un conseiller, et la file grossit chaque jour. La moitié de ces cas arrive avec le motif « pièce jointe illisible ». Un conseiller passe trois de ses cinq minutes à rassembler les pièces. Les cas graves attendent leur tour comme les autres. Quelles actions améliorent le service sans relâcher le contrôle ? Choisis trois réponses.",
       "options": [
-        {"t": "Redemander automatiquement une pièce lisible au client avant toute escalade", "ok": true, "why": "La moitié des escalades n'a pas besoin de jugement humain. Les retirer double le trafic que l'équipe peut absorber."},
-        {"t": "Préparer pour le relecteur un dossier avec les faits, les sources et le point de doute", "ok": true, "why": "Réduire la durée par cas augmente la capacité dans la même proportion, sans changer qui décide."},
-        {"t": "Placer les cas à risque élevé en tête de file, avec un délai garanti", "ok": true, "why": "La file existe encore, mais elle ne retarde plus les cas qui comptent. Le contrôle est renforcé là où il est utile."},
-        {"t": "Laisser Claude trancher seul les cas qui attendent depuis plus d'une heure", "ok": false, "why": "L'attente ne rend pas un cas moins risqué. On retire le contrôle au moment où le système est saturé."},
-        {"t": "Augmenter la limite de tokens par minute de l'organisation", "ok": false, "why": "Utile si des 429 apparaissaient. Ici le modèle ne limite pas le débit, et la file humaine grossirait encore plus vite."}
+        {
+          "t": "Relever le seuil de doute, pour n'escalader que 4 % des demandes",
+          "ok": false,
+          "why": "On vide la file en laissant passer des cas douteux. Ce serait défendable si un audit montrait que ces escalades étaient inutiles."
+        },
+        {
+          "t": "Redemander au client une pièce lisible avant d'escalader",
+          "ok": true,
+          "why": "La moitié des escalades n'attend aucun jugement humain. Les retirer double presque ce que l'équipe peut absorber."
+        },
+        {
+          "t": "Joindre à chaque cas un dossier avec les pièces et le point de doute",
+          "ok": true,
+          "why": "Le conseiller récupère trois minutes sur cinq. Il décide toujours lui-même, mais plus vite."
+        },
+        {
+          "t": "Limiter chaque cas à deux minutes, pour que la file avance plus vite",
+          "ok": false,
+          "why": "Rassembler les pièces en prend déjà trois, donc la décision serait bâclée. Une limite se défend quand le conseiller reçoit un dossier complet."
+        },
+        {
+          "t": "Traiter les cas graves en premier, avec un délai garanti",
+          "ok": true,
+          "why": "L'ordre d'arrivée retarde les cas qui comptent le plus. Une priorité protège les personnes concernées pendant que la file se vide."
+        }
       ],
       "takeaway": "Un goulot humain se lève par moins de cas inutiles, des cas plus courts et un ordre de priorité."
     },
     {
-      "id": "archi-11", "obj": ["A1.5"], "type": "single", "level": 3,
-      "stem": "Une mairie veut absorber les demandes d'inscription scolaire, réparties également sur mars, avril et mai. Une version étroite couvre 40 % des demandes et sera prête le 1er mars. Une version complète en couvre 85 % et sera prête le 1er mai. Le but est d'alléger cette saison. Que recommander ?",
-      "options": [
-        {"t": "La version complète : 85 % de couverture vaut plus que 40 %, quelle que soit la date de sortie", "ok": false, "why": "Elle ne sert qu'un mois sur trois. 85 % d'un tiers du volume font 28 % de la saison."},
-        {"t": "Aucune des deux avant d'avoir comparé leur qualité pendant une saison entière", "ok": false, "why": "La saison serait perdue. Un pilote et un lot d'evals suffisent à vérifier le seuil de qualité avant mars."},
-        {"t": "La version complète, avec des renforts recrutés en mars et avril pour tenir jusqu'à sa sortie", "ok": false, "why": "Les renforts sont le coût que la mairie veut éviter. Cette option paie deux fois."},
-        {"t": "La version étroite en mars, puis l'extension : 40 % de la saison valent mieux que 85 % d'un mois", "ok": true, "why": "40 % des trois mois, contre 28 % pour la version complète. L'extension garde tout son intérêt pour l'année suivante."}
+      "id": "archi-11",
+      "obj": [
+        "A1.5"
       ],
-      "takeaway": "La date fait partie de la contrainte : couverture multipliée par la part du volume qui reste avant l'échéance."
+      "type": "single",
+      "level": 3,
+      "stem": "Une mairie reçoit ses demandes d'inscription scolaire entre mars et mai : 10 % en mars, 20 % en avril, 70 % en mai. L'équipe peut suivre un seul des plans ci-dessous. Lequel traite le plus de demandes cette saison ?",
+      "options": [
+        {
+          "t": "Un assistant qui couvre 40 % des demandes, prêt le 1er mars",
+          "ok": false,
+          "why": "Il traite 40 % du total. Il gagnerait si l'essentiel des demandes arrivait en mars."
+        },
+        {
+          "t": "Un assistant qui couvre 40 % des demandes le 1er mars, puis 60 % à partir du 1er mai",
+          "ok": false,
+          "why": "40 % de 30 %, puis 60 % de 70 %, font 54 % de la saison. Livrer en deux temps gagnerait si l'extension couvrait 75 % des demandes."
+        },
+        {
+          "t": "Un assistant qui couvre 55 % des demandes, prêt le 1er avril",
+          "ok": false,
+          "why": "55 % de 90 % font environ 50 % de la saison. Il gagnerait si le gros des demandes arrivait en avril."
+        },
+        {
+          "t": "Un assistant qui couvre 85 % des demandes, prêt le 1er mai",
+          "ok": true,
+          "why": "85 % de 70 % font environ 60 % de la saison. Il arrive juste avant le gros du volume."
+        }
+      ],
+      "takeaway": "Multiplie la couverture par la part du volume qui reste après la mise en service."
     }
   ]
 }

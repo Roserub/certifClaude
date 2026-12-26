@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelle différence entre surface et runtime ?",
-      "a": "La surface est la porte par laquelle tu appelles le modèle (API Claude, Bedrock, Vertex AI, Foundry). Le runtime est ce qui fait tourner la boucle d'agent."
+      "a": "La surface est le service par lequel tu appelles le modèle (API Claude, Bedrock, Vertex AI, Foundry). Le runtime est ce qui fait tourner la boucle d'agent."
     },
     {
       "q": "Claude Platform on AWS et Amazon Bedrock : qui opère chacun ?",
@@ -10,15 +10,15 @@
     },
     {
       "q": "Quelle règle simple prédit les fonctions absentes sur Bedrock et Vertex AI ?",
-      "a": "Ce que le modèle produit est partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files, Batches, Skills par API."
+      "a": "Ce que le modèle produit lui-même existe partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files API, Batches, Skills par API."
     },
     {
       "q": "Pourquoi `inference_geo` ne suffit-il pas pour une obligation européenne ?",
-      "a": "Fin 2026, il accepte `us` et `global`. Il faut un endpoint régional ou multi-région de Bedrock ou de Vertex AI."
+      "a": "Fin 2026, il accepte seulement `us` et `global`. Il faut le profil d'inférence européen de Bedrock, ou l'endpoint `eu` de Vertex AI."
     },
     {
       "q": "Choisir Bedrock ou Vertex AI garantit-il la région d'inférence ?",
-      "a": "Non. Un endpoint global peut router ailleurs. La garantie vient de l'endpoint régional choisi, avec une politique qui interdit les autres."
+      "a": "Non. Un endpoint global peut envoyer la requête dans une autre zone. Il faut choisir l'endpoint de la zone, avec une politique qui interdit les autres."
     },
     {
       "q": "Quelle différence entre résidence et rétention ?",
@@ -33,7 +33,7 @@
       "a": "Héberger l'Agent SDK dans ses propres conteneurs, ou le serveur Managed Agents. Le service Managed Agents hébergé n'y est pas offert."
     },
     {
-      "q": "Quelles contraintes un chemin de secours doit-il respecter ?",
+      "q": "Quelles contraintes un fallback doit-il respecter ?",
       "a": "Les mêmes que le chemin principal : résidence, rétention, contrat, modèle autorisé. Sinon, on dégrade le service."
     },
     {
@@ -57,27 +57,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une entreprise veut payer Claude sur sa facture AWS et gérer les accès par IAM. Son produit dépend de l'exécution de code hébergée et de l'API Files, deux fonctions que le catalogue de Bedrock n'offre pas. Aucune clause ne limite les sous-traitants. Quelle surface choisir ?",
+      "stem": "Un éditeur veut payer Claude sur son contrat AWS et garder ses rôles IAM. Son produit dépose des tableurs par la Files API et les analyse avec l'exécution de code hébergée. Ses contrats clients citent déjà Anthropic parmi les sous-traitants. Quelle surface choisir ?",
       "options": [
         {
-          "t": "Amazon Bedrock, en réécrivant ces deux fonctions côté client",
+          "t": "Amazon Bedrock, avec un endpoint régional",
           "ok": false,
-          "why": "C'est faisable, et ce serait le bon choix si AWS devait être le seul sous-traitant. Ici, rien n'impose ce coût."
+          "why": "Bedrock n'offre ni la Files API ni l'exécution de code hébergée. Bon choix si AWS devait être le seul sous-traitant."
         },
         {
-          "t": "Claude Platform on AWS, opéré par Anthropic et facturé par AWS",
+          "t": "L'API Claude, avec une identité fédérée",
+          "ok": false,
+          "why": "Les fonctions sont là, mais ni la facture AWS ni les rôles IAM. Bon choix sans contrainte d'achat."
+        },
+        {
+          "t": "Claude Platform on AWS, avec des rôles IAM",
           "ok": true,
-          "why": "On garde IAM et AWS Marketplace, avec les fonctions de l'API Claude."
+          "why": "On garde IAM et la facture AWS, avec les fonctions de l'API Claude. Anthropic opère le service, ce que les contrats acceptent."
         },
         {
-          "t": "L'API Claude, avec des clés rangées dans AWS Secrets Manager",
+          "t": "Bedrock pour le modèle, l'API Claude pour les fichiers",
           "ok": false,
-          "why": "Les fonctions sont là, mais la facturation AWS et le contrôle par IAM manquent."
-        },
-        {
-          "t": "Bedrock pour le modèle, avec l'API Claude pour les fichiers et le code",
-          "ok": false,
-          "why": "Deux contrats, deux identités et un contexte coupé en deux, alors qu'une seule surface répond à tout."
+          "why": "Deux contrats et deux identités, et un fichier déposé d'un côté n'est pas lisible de l'autre. Une seule surface répond à tout."
         }
       ],
       "takeaway": "« Sur AWS » a deux réponses. Demande qui opère et quelles fonctions sont indispensables."
@@ -90,27 +90,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une obligation impose que l'inférence se fasse dans l'Union européenne. L'équipe utilise Bedrock et pense être conforme. Un contrôle montre des requêtes traitées hors d'Europe. Quelle est la cause la plus probable ?",
+      "stem": "Une banque appelle Claude par Amazon Bedrock. Son contrat impose l'inférence dans l'Union européenne. Les pods, la base et le client Bedrock sont configurés sur la région de Francfort. Pourtant, CloudTrail montre 12 % d'appels calculés aux États-Unis, à toute heure et sans erreur. Quelle correction retenir ?",
       "options": [
         {
-          "t": "Le prompt caching réplique les préfixes entre toutes les régions",
+          "t": "Ajouter un client Bedrock dans une deuxième région européenne, et répartir les appels",
           "ok": false,
-          "why": "Le cache réutilise un préfixe déjà calculé. Il ne décide pas du lieu de l'inférence."
+          "why": "La région du client dit où l'appel entre, pas où il est calculé. Bon choix si Francfort manquait de capacité."
         },
         {
-          "t": "Bedrock transmet toujours les requêtes à Anthropic aux États-Unis",
+          "t": "Passer `inference_geo` dans chaque requête, et refuser les autres valeurs dans la gateway",
           "ok": false,
-          "why": "Bedrock est opéré par AWS. Le lieu de calcul dépend de l'endpoint choisi."
+          "why": "Ce paramètre n'existe pas sur Bedrock, et il ne propose pas l'Europe. Bon choix sur l'API Claude pour imposer les États-Unis."
         },
         {
-          "t": "Le paramètre `inference_geo` est resté sur sa valeur par défaut",
-          "ok": false,
-          "why": "Ce paramètre appartient à l'API Claude et à Claude Platform on AWS. Il n'existe pas sur Bedrock."
-        },
-        {
-          "t": "L'application appelle un endpoint global, qui peut router vers d'autres régions",
+          "t": "Appeler le profil d'inférence de l'Union européenne, et refuser les autres par IAM",
           "ok": true,
-          "why": "Le choix du cloud ne fixe pas la région. Il faut un endpoint européen et une politique qui refuse les autres."
+          "why": "Des appels entrés à Francfort et calculés ailleurs, sans erreur : c'est le routage normal d'un profil mondial. Le profil européen fixe la zone, et IAM empêche d'en sortir."
+        },
+        {
+          "t": "Signer un accord de ZDR, et retirer les fonctions que l'accord ne couvre pas",
+          "ok": false,
+          "why": "La ZDR traite la durée de conservation. Bon choix si le contrat interdisait de garder les échanges."
         }
       ],
       "takeaway": "La résidence se joue sur l'endpoint, pas sur le nom du cloud."
@@ -122,27 +122,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un hôpital dispose d'un accord de zero data retention pour l'API Messages. Une équipe propose le service Managed Agents, avec une sandbox `self_hosted`, pour analyser des dossiers. La boucle et l'historique des sessions restent alors chez Anthropic. L'équipe affirme que l'accord couvre ce nouveau service. Quel est le vrai problème ?",
+      "stem": "Un hôpital a un accord de zero data retention et utilise l'API Messages. Sa politique interdit qu'un fournisseur conserve des données de patients. Une équipe propose Managed Agents hébergé, avec un environnement `self_hosted` dans le réseau de l'hôpital, pour analyser des dossiers pendant une heure. Que réponds-tu ?",
       "options": [
         {
-          "t": "Le service conserve un historique de session, ce que l'accord exclut",
+          "t": "Oui : l'environnement `self_hosted` garde les dossiers sur place",
+          "ok": false,
+          "why": "Les fichiers et les commandes restent sur place, mais pas l'historique. Bon argument si seule la garde des fichiers comptait."
+        },
+        {
+          "t": "Oui : l'accord s'applique à toute l'organisation, donc à ce service",
+          "ok": false,
+          "why": "L'accord s'active par organisation, mais il ne couvre que certaines fonctions. Managed Agents n'en fait pas partie."
+        },
+        {
+          "t": "Non : l'historique des sessions serait conservé chez Anthropic",
           "ok": true,
-          "why": "L'éligibilité s'apprécie fonction par fonction. La sandbox locale ne change pas le lieu où dort l'historique."
+          "why": "La boucle et l'historique restent dans le service hébergé, jusqu'à ce que tu les effaces. C'est ce que la politique interdit."
         },
         {
-          "t": "La sandbox `self_hosted` écrit des fichiers temporaires sur les disques de l'hôpital",
+          "t": "Non : le lieu de l'inférence ne serait pas garanti",
           "ok": false,
-          "why": "Ces fichiers restent sous le contrôle de l'hôpital. Ils n'ont pas de rapport avec la rétention chez le fournisseur."
-        },
-        {
-          "t": "Il faut signer l'accord une seconde fois pour chaque nouvel agent créé",
-          "ok": false,
-          "why": "L'accord ne se découpe pas par agent. C'est le service lui-même qui n'est pas éligible."
-        },
-        {
-          "t": "L'accord impose une région, et Managed Agents ne permet pas d'en choisir une",
-          "ok": false,
-          "why": "La rétention et la résidence sont deux sujets. Un accord ZDR ne fixe pas de région."
+          "why": "La politique parle de conservation, pas de lieu. Bon argument face à une obligation de résidence."
         }
       ],
       "takeaway": "Un accord ZDR ne s'étend pas aux services qui gardent un état. Vérifie fonction par fonction."
@@ -154,30 +154,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une entreprise impose Vertex AI géré par Google, où ni le service Managed Agents hébergé ni l'exécution de code côté serveur ne sont offerts. Une équipe veut un agent qui travaille 45 minutes sur un dépôt, lance des tests et reprend après une pause. Quel runtime retenir ?",
+      "stem": "Une entreprise n'autorise Claude que par Vertex AI, opéré par Google. Une équipe exploite déjà des services sur GKE. Elle veut un agent qui travaille 45 minutes sur un dépôt, lance les tests et reprend après une pause. Quel runtime retenir ?",
       "options": [
         {
-          "t": "Managed Agents hébergé, appelé hors de Vertex AI pour cet agent seulement",
+          "t": "Managed Agents hébergé, avec un environnement `cloud`",
           "ok": false,
-          "why": "On contourne la contrainte de plateforme pour un confort. Une exception doit se négocier, pas s'installer dans le code."
+          "why": "Ce service n'est pas offert sur Vertex AI. Bon choix sur l'API Claude, pour une équipe qui ne veut rien exploiter."
         },
         {
-          "t": "Un seul appel Messages avec un `max_tokens` très élevé et un effort maximal",
+          "t": "Managed Agents hébergé, avec un environnement `self_hosted`",
           "ok": false,
-          "why": "Un appel unique ne lance pas les tests et n'observe aucun résultat."
+          "why": "Les outils tourneraient dans GKE, mais la boucle reste un service absent de Vertex AI. Bon choix sur l'API Claude, pour garder les fichiers chez soi."
         },
         {
-          "t": "L'Agent SDK dans des conteneurs de l'entreprise, avec sessions externalisées",
+          "t": "Une boucle Messages API, avec les tests déclarés en tool use",
+          "ok": false,
+          "why": "Elle marche sur Vertex AI, mais il faudrait écrire soi-même la gestion des fichiers et la reprise. Bon choix pour des échanges courts sans fichier."
+        },
+        {
+          "t": "L'Agent SDK dans des conteneurs, avec les sessions copiées ailleurs",
           "ok": true,
-          "why": "Le SDK sait appeler Claude par Vertex AI. L'équipe fournit le conteneur et le stockage de session."
-        },
-        {
-          "t": "Une boucle Messages avec l'outil d'exécution de code hébergé",
-          "ok": false,
-          "why": "L'énoncé dit qu'il n'existe pas sur cette surface. Et il ne garderait pas une session de travail sur un dépôt."
+          "why": "Le SDK appelle Claude par Vertex AI et sait déjà travailler sur un dépôt. L'équipe fournit les pods et le stockage des sessions."
         }
       ],
-      "takeaway": "La surface imposée filtre d'abord les runtimes. Sans Managed Agents, on héberge l'Agent SDK."
+      "takeaway": "La surface imposée filtre d'abord les runtimes. Sans Managed Agents hébergé, on héberge l'Agent SDK."
     },
     {
       "id": "sur-05",
@@ -186,27 +186,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de support doit afficher le début de sa réponse en moins d'une seconde. Il appelle deux fonctions internes et ne touche à aucun fichier. L'équipe hésite entre plusieurs runtimes. Lequel convient ?",
+      "stem": "Un assistant de support affiche ses réponses au fil de l'eau. Le contrat demande que le texte commence en moins d'une seconde. L'assistant consulte deux fonctions internes, la commande et le stock, et une conversation dure cinq ou six messages. Quel runtime retenir ?",
       "options": [
         {
-          "t": "Managed Agents, avec une session ouverte par message",
+          "t": "Managed Agents hébergé, avec une session par conversation",
           "ok": false,
-          "why": "La provision d'une session et d'un conteneur ajoute une latence que rien ne justifie ici."
+          "why": "Il faudrait préparer un conteneur pour deux appels de fonction. Bon choix pour un agent long, avec des fichiers."
         },
         {
-          "t": "L'Agent SDK, avec tous ses outils intégrés désactivés",
-          "ok": false,
-          "why": "On paierait un sous-processus et un harness pour deux fonctions que la boucle appelle directement."
-        },
-        {
-          "t": "Claude Code headless, lancé par une file de messages",
-          "ok": false,
-          "why": "Une file et un démarrage de processus par demande vont à l'encontre de la contrainte de latence."
-        },
-        {
-          "t": "Une boucle Messages API en streaming, avec les deux fonctions en tool use",
+          "t": "Une boucle Messages API en streaming, avec deux outils",
           "ok": true,
-          "why": "Le chemin est le plus court : pas de sous-processus, pas de conteneur, et le premier token s'affiche dès qu'il est produit."
+          "why": "Ni sous-processus ni conteneur : le premier token part dès qu'il est produit. Deux fonctions sans fichier ne demandent rien de plus."
+        },
+        {
+          "t": "L'Agent SDK dans un pod, avec un processus par conversation",
+          "ok": false,
+          "why": "Le démarrage du sous-processus pèse sur la première réponse. Bon choix quand l'agent lit et modifie des fichiers."
+        },
+        {
+          "t": "Claude Code headless derrière une file, avec un serveur MCP",
+          "ok": false,
+          "why": "La file et le démarrage consomment la seconde disponible. Bon choix pour un traitement de nuit sur un dépôt."
         }
       ],
       "takeaway": "Latence serrée, peu d'outils, aucun fichier : la boucle la plus simple gagne."
@@ -219,30 +219,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un service traite des données de santé par un endpoint européen de Bedrock. Pour tenir son objectif de disponibilité, l'équipe ajoute une bascule automatique vers l'API Claude en cas d'erreurs répétées. Que faut-il corriger en priorité ?",
+      "stem": "Un service analyse des dossiers médicaux par un endpoint européen d'Amazon Bedrock. Le contrat impose l'inférence dans l'Union européenne, avec AWS comme seul sous-traitant. Une panne de deux heures vient d'arrêter le service. Quel chemin de secours préparer ?",
       "options": [
         {
-          "t": "La bascule doit rester dans le périmètre autorisé, sinon le service se dégrade",
+          "t": "L'API Claude avec le même modèle, puis un retour dès la fin de l'incident",
+          "ok": false,
+          "why": "Ce chemin change d'opérateur et de lieu de calcul. Bon choix pour un service sans contrainte de résidence ni de sous-traitant."
+        },
+        {
+          "t": "Le profil mondial de Bedrock, puis un retour dès la fin de l'incident",
+          "ok": false,
+          "why": "AWS reste seul sous-traitant, mais l'inférence peut sortir d'Europe. Bon choix si le contrat ne parlait que du sous-traitant."
+        },
+        {
+          "t": "Un autre endpoint européen de Bedrock, puis une file d'attente s'il échoue",
           "ok": true,
-          "why": "Le chemin de secours change d'opérateur et de lieu de calcul. Une autre région européenne autorisée ou un mode dégradé respecte l'obligation."
+          "why": "Les deux étapes respectent la zone et le sous-traitant. Le service ralentit au lieu de sortir du contrat."
         },
         {
-          "t": "Le seuil d'erreurs doit monter pour que la bascule soit plus rare",
+          "t": "Claude Platform on AWS avec les mêmes rôles IAM, puis une file d'attente",
           "ok": false,
-          "why": "Une violation rare reste une violation, et elle arrive au moment où personne ne regarde."
-        },
-        {
-          "t": "Le prompt doit être réécrit, car les deux surfaces n'ont pas le même format d'identifiant de modèle",
-          "ok": false,
-          "why": "C'est un détail d'implémentation. Il ne traite pas la sortie du périmètre de conformité."
-        },
-        {
-          "t": "Les réponses issues du secours doivent être marquées dans les journaux",
-          "ok": false,
-          "why": "La trace est utile, mais elle documente la violation sans l'empêcher."
+          "why": "Le compte est chez AWS, mais Anthropic opère le service, et `inference_geo` ne propose pas l'Europe."
         }
       ],
-      "takeaway": "Un secours hérite de toutes les contraintes du chemin principal."
+      "takeaway": "Un fallback hérite de toutes les contraintes du chemin principal."
     },
     {
       "id": "sur-07",
@@ -251,27 +251,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un responsable sécurité accepte l'Agent SDK auto-hébergé parce que « le code source confidentiel ne quittera pas notre réseau ». L'agent lit des fichiers de ce code. Quelle réponse est exacte ?",
+      "stem": "Un agent bâti sur l'Agent SDK tourne dans le réseau d'une entreprise, sur un dépôt confidentiel de 4 000 fichiers. Il appelle Claude par l'API Claude. Pour corriger un bug, il a ouvert 30 fichiers et en a modifié deux. Le responsable sécurité demande quel code est sorti du réseau. Que réponds-tu ?",
       "options": [
         {
-          "t": "C'est exact, car la boucle et les outils s'exécutent sur nos serveurs",
+          "t": "Aucun : la boucle et les commandes tournent sur vos serveurs",
           "ok": false,
-          "why": "L'exécution est locale, mais le modèle ne l'est pas."
+          "why": "La boucle est locale, pas le modèle. Vrai seulement si l'agent n'avait ouvert aucun fichier."
         },
         {
-          "t": "C'est exact si `persistSession` est désactivé pour éviter les transcriptions",
+          "t": "Les 2 fichiers modifiés, envoyés au modèle avec le diff final",
           "ok": false,
-          "why": "Cette option évite une écriture locale. Elle ne change rien aux requêtes envoyées."
+          "why": "Le modèle a dû lire avant de choisir quoi modifier. Les lectures comptent autant que les écritures."
         },
         {
-          "t": "C'est inexact : les extraits lus partent dans le contexte envoyé au modèle",
+          "t": "Ce qu'il a lu dans les 30 fichiers, envoyé dans le contexte",
           "ok": true,
-          "why": "Un fichier lu devient un résultat d'outil, puis une partie de la requête. Il faut limiter ce que l'agent peut lire et choisir la surface en conséquence."
+          "why": "Chaque lecture devient un résultat d'outil, puis une partie de la requête envoyée au modèle."
         },
         {
-          "t": "C'est inexact : le SDK téléverse le dépôt entier au démarrage",
+          "t": "Les 4 000 fichiers, envoyés au démarrage de la session",
           "ok": false,
-          "why": "Aucun téléversement global n'a lieu. Seul ce que l'agent lit entre dans le contexte."
+          "why": "Le SDK ne téléverse pas le dépôt. Vrai si tu copiais tout le dépôt dans une sandbox hébergée par Anthropic."
         }
       ],
       "takeaway": "Auto-héberger le runtime ne garde pas le contexte chez soi. Ce que l'agent lit part au modèle."
@@ -283,35 +283,35 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Une entreprise ne peut utiliser que Bedrock. Son prototype sur l'API Claude s'appuie sur la recherche web exécutée par Anthropic, le prompt caching, le MCP connector (l'API se connecte elle-même au serveur MCP) et des structured outputs. Bedrock sert le modèle, sans exécuter d'outils à la place du client. Quels éléments faut-il refaire côté client ? Choisis deux réponses.",
+      "stem": "Un prototype sur l'API Claude s'appuie sur cinq fonctions : la recherche web côté serveur, le MCP connector, le prompt caching, les structured outputs et la compaction. Le premier client impose Amazon Bedrock. Quelles fonctions dois-tu refaire dans ton service ? Choisis deux réponses.",
       "options": [
         {
-          "t": "La recherche web, à déclarer comme un outil que le service exécute",
+          "t": "Le prompt caching, avec un cache de réponses dans ta base",
+          "ok": false,
+          "why": "Il existe sur Bedrock. Un cache de réponses répond à un autre besoin : servir plusieurs fois la même réponse."
+        },
+        {
+          "t": "La recherche web, avec un outil que ton service exécute",
           "ok": true,
-          "why": "L'outil hébergé n'existe pas sur Bedrock. Un outil client avec un moteur de recherche le remplace."
+          "why": "Un serveur devait lancer la recherche pour toi, et Bedrock ne le fait pas. Ton outil appelle un moteur de recherche."
         },
         {
-          "t": "Le prompt caching, à remplacer par un cache de réponses",
+          "t": "La compaction, avec un résumé que ton service demande et range",
           "ok": false,
-          "why": "Le prompt caching existe sur Bedrock. Un cache de réponses répond d'ailleurs à un autre besoin."
+          "why": "Elle est disponible sur Bedrock. Claude écrit le résumé, aucun outil hébergé n'est nécessaire."
         },
         {
-          "t": "Le MCP connector, à remplacer par un client MCP dans le service",
+          "t": "Les structured outputs, avec une validation et un nouvel essai",
+          "ok": false,
+          "why": "Ils sont disponibles sur Bedrock, car le modèle produit lui-même la sortie."
+        },
+        {
+          "t": "Le MCP connector, avec un client MCP dans ton service",
           "ok": true,
-          "why": "Le connecteur est exécuté par Anthropic et n'est pas offert sur Bedrock. Le service se connecte lui-même et expose les outils au modèle."
-        },
-        {
-          "t": "Les structured outputs, à remplacer par un parseur tolérant",
-          "ok": false,
-          "why": "Ils existent sur Bedrock. Un parseur tolérant serait une régression."
-        },
-        {
-          "t": "Le tool use, à réécrire en texte avec un format maison",
-          "ok": false,
-          "why": "Le tool use est disponible sur toutes les surfaces, puisque ton code exécute l'outil."
+          "why": "Le connector est exécuté par Anthropic et n'existe pas sur Bedrock. Ton client se connecte et déclare les outils au modèle."
         }
       ],
-      "takeaway": "Ce qu'un serveur exécutait pour toi se remplace côté client. Ce que le modèle produit reste."
+      "takeaway": "Ce qu'un serveur exécutait pour toi se remplace dans ton code. Ce que le modèle produit reste."
     },
     {
       "id": "sur-09",
@@ -321,35 +321,35 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une équipe compare l'Agent SDK dans ses conteneurs et le service Managed Agents hébergé pour un agent long. Quels faits plaident pour l'Agent SDK ? Choisis deux réponses.",
+      "stem": "Une équipe veut un agent qui révise des contrats pendant une heure. Elle compare l'Agent SDK dans ses propres conteneurs et le service Managed Agents hébergé. Quels éléments de son dossier l'obligent à prendre l'Agent SDK ? Choisis deux réponses.",
       "options": [
         {
-          "t": "L'historique complet des sessions doit rester dans la base de l'entreprise",
-          "ok": true,
-          "why": "Avec le service hébergé, l'historique vit chez Anthropic. Avec le SDK, les transcriptions sont chez toi."
-        },
-        {
-          "t": "Personne dans l'équipe ne peut exploiter de conteneurs",
+          "t": "Les fichiers des contrats doivent rester dans son réseau",
           "ok": false,
-          "why": "C'est l'argument principal en faveur de Managed Agents."
+          "why": "Managed Agents sait le faire avec un environnement `self_hosted`. Dans les deux cas, ce que l'agent lit part vers le modèle."
         },
         {
-          "t": "L'agent doit s'arrêter au-delà d'un budget en dollars",
-          "ok": false,
-          "why": "Les deux savent borner une dépense. Ce fait ne départage pas."
-        },
-        {
-          "t": "La plateforme cloud imposée n'offre pas ce service",
+          "t": "L'historique des sessions doit rester dans sa base",
           "ok": true,
-          "why": "C'est éliminatoire. Le SDK, lui, peut appeler le modèle par plusieurs fournisseurs."
+          "why": "Le service hébergé garde l'historique chez Anthropic. Avec le SDK, les transcriptions sont chez toi."
         },
         {
           "t": "L'agent a besoin d'un shell et d'un système de fichiers",
           "ok": false,
-          "why": "Les deux runtimes les fournissent. Ce critère sépare plutôt ces deux options d'une boucle simple."
+          "why": "Les deux runtimes les fournissent. Ce critère les sépare plutôt d'une simple boucle Messages API."
+        },
+        {
+          "t": "Son groupe impose Vertex AI, opéré par Google",
+          "ok": true,
+          "why": "Managed Agents hébergé n'y est pas offert. Le SDK, lui, peut appeler Claude par Vertex AI."
+        },
+        {
+          "t": "Personne n'est d'astreinte la nuit sur des conteneurs",
+          "ok": false,
+          "why": "C'est l'argument principal en faveur de Managed Agents, où Anthropic exploite la boucle."
         }
       ],
-      "takeaway": "Garde de l'historique et plateforme imposée départagent. Shell et budget, non."
+      "takeaway": "Garde de l'historique et plateforme imposée départagent. Shell, fichiers et durée, non."
     },
     {
       "id": "sur-10",
@@ -358,27 +358,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une société utilise l'API Claude avec un accord de zero data retention. Elle passe à l'offre Claude sur Google Cloud gérée par Anthropic pour consolider sa facture. La mise en service crée une nouvelle organisation Anthropic. Que faut-il régler avant de migrer le trafic ?",
+      "stem": "Une société traite des données clients par l'API Claude, sous un accord de zero data retention. Pour regrouper ses factures, elle passe à l'offre Claude sur Google Cloud gérée par Anthropic. La recette technique est terminée. Que doit-elle obtenir avant d'y envoyer ses données clients ?",
       "options": [
         {
-          "t": "Réécrire les requêtes, car le tool use n'a pas le même format sur cette offre",
+          "t": "La politique de rétention de Google, relue par son juridique",
           "ok": false,
-          "why": "Le corps des requêtes est celui de l'API Claude, tool use compris."
+          "why": "Anthropic opère cette offre, pas Google. Bon choix pour Vertex AI, où la politique du fournisseur cloud s'applique."
         },
         {
-          "t": "Suivre le calendrier de retrait de Google, qui devient l'opérateur du modèle",
-          "ok": false,
-          "why": "Ce serait vrai de Vertex AI. Cette offre est opérée par Anthropic."
-        },
-        {
-          "t": "Copier les clés d'API existantes dans Secret Manager, puis les faire tourner",
-          "ok": false,
-          "why": "Cette offre utilise les identités Google Cloud. Les anciennes clés n'y servent pas."
-        },
-        {
-          "t": "Faire activer l'accord sur la nouvelle organisation, car il est attaché à l'ancienne",
+          "t": "L'activation de l'accord sur sa nouvelle organisation",
           "ok": true,
-          "why": "Accord, workspaces, réglages et fichiers restent dans l'ancienne organisation. Sans cette étape, le premier jour de trafic sort de l'accord."
+          "why": "Cette offre crée une nouvelle organisation Anthropic. L'accord est attaché à l'ancienne et ne suit pas."
+        },
+        {
+          "t": "Un endpoint limité à la zone où vivent ses clients",
+          "ok": false,
+          "why": "Son engagement porte sur la conservation, pas sur le lieu. Bon choix face à une obligation de résidence."
+        },
+        {
+          "t": "Un workspace à part, en rétention standard, pour ce trafic",
+          "ok": false,
+          "why": "Ses données clients seraient alors conservées. Bon choix pour des textes publics et un modèle qui exige 30 jours."
         }
       ],
       "takeaway": "Changer de porte peut changer d'organisation. Les accords et les réglages ne suivent pas seuls."
@@ -391,27 +391,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une société a un accord de zero data retention pour toute son organisation. Une équipe marketing veut un nouveau modèle qui exige 30 jours de rétention, pour rédiger des textes publics. Ses premiers appels reçoivent une erreur 400. Les autres équipes traitent des données clients. Quelle solution respecte tout le monde ?",
+      "stem": "Une société a un accord de zero data retention sur son organisation, car plusieurs équipes traitent des données clients. Le marketing veut Claude Opus 5.6 pour des textes publics : c'est le seul modèle qui réussit son eval de style. Ses appels reçoivent une erreur 400 sur la rétention. Que faire ?",
       "options": [
         {
-          "t": "Passer toute l'organisation en rétention standard, le temps que le modèle soit exempté",
+          "t": "Masquer les données personnelles des textes avant chaque appel",
           "ok": false,
-          "why": "Les données clients seraient conservées pour un besoin de rédaction. On abaisse la protection de tous pour un seul usage."
+          "why": "L'exigence vient du modèle, pas du contenu envoyé, et ces textes sont publics. Bon réflexe pour des données clients."
         },
         {
-          "t": "Créer un workspace en rétention standard, réservé à ces textes publics",
+          "t": "Passer l'organisation en rétention standard, avec 30 jours de conservation",
+          "ok": false,
+          "why": "Les données clients des autres équipes seraient conservées aussi. Acceptable si aucune équipe n'avait besoin de l'accord."
+        },
+        {
+          "t": "Ajouter `inference_geo: \"us\"` aux requêtes du marketing",
+          "ok": false,
+          "why": "Ce paramètre fixe le lieu du calcul, pas la durée de conservation. Bon choix pour une exigence de résidence américaine."
+        },
+        {
+          "t": "Passer un workspace réservé au marketing en rétention standard",
           "ok": true,
-          "why": "Le réglage suit la sensibilité des données. Les autres workspaces gardent l'accord, et l'isolement par clé empêche le mélange."
-        },
-        {
-          "t": "Ajouter des retries sur l'erreur 400, car le contrôle de rétention est intermittent",
-          "ok": false,
-          "why": "Un 400 signale une requête refusée pour ce qu'elle est. La même requête échouera encore."
-        },
-        {
-          "t": "Masquer les données personnelles, ce qui rend l'exigence de rétention sans objet",
-          "ok": false,
-          "why": "Le masquage réduit le risque, mais l'exigence vient du modèle et ne dépend pas du contenu envoyé."
+          "why": "Opus 5.6 exige 30 jours de rétention. Des textes publics le permettent, et les autres workspaces gardent l'accord."
         }
       ],
       "takeaway": "Rétention : raisonne par modèle, par fonction et par workspace. Isole l'exception au lieu d'abaisser la règle."
@@ -424,27 +424,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un opérateur télécom veut l'API et les objets de Managed Agents. Son régulateur exige que l'historique complet des sessions reste dans ses centres de données, mais admet que l'inférence se fasse chez un fournisseur cloud agréé. Il dispose d'une équipe Kubernetes. Que réponds-tu à l'architecte qui propose l'environnement `self_hosted` du service hébergé ?",
+      "stem": "Quatre applications d'un opérateur télécom utilisent en production le service Managed Agents hébergé. Un audit exige que tout ce que les agents gardent d'une session soit stocké dans les centres de données de l'opérateur. Il accepte que le modèle tourne chez un fournisseur cloud agréé. La mise en conformité doit être finie dans six semaines. Réécrire les appels à l'API Managed Agents prendrait quatre mois. Quel montage retenir ?",
       "options": [
         {
-          "t": "C'est suffisant, puisque les commandes et les fichiers restent dans ses centres",
+          "t": "Le service hébergé, avec un environnement `self_hosted`",
           "ok": false,
-          "why": "L'exécution reste sur place, mais l'historique de session vit chez Anthropic. L'exigence porte justement sur lui."
+          "why": "Les fichiers et les commandes seraient sur place, mais l'historique resterait chez Anthropic. Bon choix si l'audit ne visait que les fichiers."
         },
         {
-          "t": "C'est suffisant si le réseau de la sandbox n'a aucune sortie vers Internet",
-          "ok": false,
-          "why": "La sortie réseau de la sandbox ne change pas le trajet des résultats d'outils, ni le lieu où la session est stockée."
-        },
-        {
-          "t": "Il faut héberger le serveur Managed Agents lui-même, avec sa base de données",
+          "t": "Le serveur Managed Agents auto-hébergé, avec sa base",
           "ok": true,
-          "why": "Boucle, base et workers tournent alors chez lui, avec l'inférence chez le fournisseur agréé. L'équipe Kubernetes porte l'exploitation."
+          "why": "La boucle, l'historique et les workers tournent chez l'opérateur, et les quatre applications gardent la même API. Il reste à demander l'accès à Anthropic et à exploiter ce serveur."
         },
         {
-          "t": "Il faut renoncer à Managed Agents et écrire une boucle sur la Messages API",
+          "t": "L'Agent SDK dans des conteneurs, avec sa base de sessions",
           "ok": false,
-          "why": "Le contrôle serait le même, au prix de tout reconstruire. Ce serait le choix sans accès au serveur auto-hébergé, et l'Agent SDK passerait avant."
+          "why": "L'historique serait sur place, mais l'Agent SDK a une autre API : il faudrait réécrire les quatre applications. Bon choix en partant de zéro."
+        },
+        {
+          "t": "Le service Managed Agents de Bedrock, avec ses propres machines",
+          "ok": false,
+          "why": "Le modèle tournerait chez un fournisseur agréé, mais AWS garderait les sessions hors des centres de l'opérateur. Bon choix si l'audit acceptait ce stockage."
         }
       ],
       "takeaway": "« Auto-hébergé » ne suffit pas : demande si ce sont les outils, l'historique ou les deux qui restent chez toi."

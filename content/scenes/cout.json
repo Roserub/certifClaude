@@ -31,9 +31,9 @@
       "flux": [[["code", "petit", "jaune", "40 %"], ["code", "grand", "rose", "60 %"]], [["petit", "juge", "jaune"], ["grand", "livre", "turq"]], ["juge", "livre", "turq"]], "on": ["code", "petit", "juge", "grand", "livre"],
       "blocs": { "facture": "jrrr........" }, "txt": { "cout": "0,076 $" }, "nom": { "code": "Routeur", "juge": "Règle en code", "cout": "Moyenne" },
       "ecran": "formulaires  [v]40 %[/] × 0,04 $\nles autres   [v]60 %[/] × 0,10 $\nmoyenne      [v]0,076 $[/]\n\n[j]// facture du mois[/]\ncascade      [r]7 380 $[/]\nrouteur      [v]2 280 $[/]" },
-    { "leg": "La règle : compte <b>le coût par tâche réussie</b>. Prends d'abord les leviers gratuits, puis juge chaque compromis avec un eval.",
+    { "leg": "La règle : compte <b>le coût par tâche réussie</b>. Prends d'abord les leviers gratuits, puis juge chaque compromis avec une eval.",
       "flux": [[["code", "petit", "jaune"], ["code", "grand", "rose"]], [["petit", "juge", "jaune"], ["grand", "livre", "turq"]], ["juge", "livre", "turq"]], "on": ["code", "petit", "juge", "grand", "livre"],
       "txt": { "cout": "0,079 $" }, "nom": { "cout": "Tâche réussie" },
-      "ecran": "0,076 $ / 96 % = [v]0,079 $[/]\n\n[j]// gratuits[/]\ncache, tokens inutiles, batch\n\n[j]// compromis, avec un eval[/]\neffort, budgets, modèle" }
+      "ecran": "0,076 $ / 96 % = [v]0,079 $[/]\n\n[j]// gratuits[/]\ncache, tokens inutiles, batch\n\n[j]// compromis, avec une eval[/]\neffort, budgets, modèle" }
   ]
 }

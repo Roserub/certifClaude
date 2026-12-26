@@ -4,8 +4,8 @@
     {"q": "Quels sont les cinq workflows décrits par Anthropic ?", "a": "Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer."},
     {"q": "Sectioning ou voting : quelle différence ?", "a": "Sectioning : des morceaux différents en même temps, pour la vitesse. Voting : le même travail plusieurs fois, pour la fiabilité. Les deux sont de la parallelization."},
     {"q": "Parallelization ou orchestrator-workers ?", "a": "Si le code connaît les morceaux avant l'exécution, c'est de la parallelization. Si Claude les découvre, c'est un orchestrateur."},
-    {"q": "Quelles sont les trois conditions pour justifier un agent ?", "a": "Un chemin imprévisible, un environnement qui donne un retour vrai, une erreur supportable."},
-    {"q": "Qu'est-ce qu'un gate dans une chaîne de prompts ?", "a": "Un contrôle entre deux étapes, écrit en code si possible, qui arrête la chaîne avant qu'une erreur se propage."},
+    {"q": "Quelles sont les trois conditions pour justifier un agent ?", "a": "Un chemin imprévisible, un environnement qui donne un retour réel à chaque action, une erreur supportable."},
+    {"q": "Qu'est-ce qu'un gate dans une chaîne de prompts ?", "a": "C'est un contrôle entre deux étapes, écrit en code si possible, qui arrête la chaîne avant qu'une erreur se propage."},
     {"q": "Quand la boucle evaluator-optimizer vaut-elle son prix ?", "a": "Quand les critères s'écrivent clairement et que la critique améliore le résultat de façon mesurable. Toujours avec une limite d'essais."},
     {"q": "Quelle mesure compare honnêtement un workflow et un agent ?", "a": "Le coût par tâche réussie, reprise humaine des échecs comprise."},
     {"q": "91 % des trajectoires d'un agent suivent la même séquence. Que faire ?", "a": "Écrire cette séquence en workflow et garder l'agent pour les cas qui sortent du chemin."},
@@ -16,124 +16,124 @@
   "questions": [
     {
       "id": "patterns-01", "obj": ["A1.3"], "type": "single", "level": 1,
-      "stem": "Un éditeur veut traduire des fiches produit : traduire, vérifier que les unités et références sont intactes, puis adapter le ton au pays. Les trois étapes sont les mêmes pour chaque fiche. Quel patron convient ?",
+      "stem": "Un éditeur traduit ses fiches produit en trois temps : traduire, vérifier que les unités et les références sont intactes, puis adapter le ton au pays. Les étapes sont les mêmes pour toutes les fiches, et chacune part du résultat de la précédente. Quel patron convient ?",
       "options": [
-        {"t": "Un agent doté d'outils de traduction et de recherche, limité à dix tours", "ok": false, "why": "Le chemin est connu d'avance. Laisser Claude le redécouvrir à chaque fiche ajoute du coût et de la variance."},
-        {"t": "Un orchestrateur qui délègue à un sous-agent par langue cible et assemble les textes", "ok": false, "why": "Les langues sont connues : une boucle dans le code suffit. Un orchestrateur sert quand le découpage est à découvrir."},
-        {"t": "Une chaîne de prompts, avec un contrôle exact des références entre deux étapes", "ok": true, "why": "Étapes fixes et contrôle simple à écrire en code : c'est le motif du prompt chaining."},
-        {"t": "Un vote entre trois traductions, avec choix de la version majoritaire", "ok": false, "why": "Trois traductions d'un texte libre ne coïncident jamais mot pour mot, donc la majorité n'a pas de sens ici. Et le coût triple."}
+        {"t": "Un routing, qui envoie chaque fiche vers le prompt de sa catégorie", "ok": false, "why": "Toutes les fiches suivent les mêmes étapes, il n'y a rien à aiguiller. Bon patron pour des catégories nettes, traitées différemment."},
+        {"t": "Un sectioning, qui lance les trois étapes en parallèle puis assemble", "ok": false, "why": "Chaque étape attend le résultat de la précédente. Bon patron pour des morceaux indépendants, comme trois chapitres."},
+        {"t": "Un prompt chaining, avec un contrôle en code après la traduction", "ok": true, "why": "Des étapes fixes, qui se suivent, avec une vérification simple à coder entre deux : c'est le cas type du prompt chaining."},
+        {"t": "Un orchestrator-workers, qui découpe chaque fiche en sous-tâches", "ok": false, "why": "Le découpage est déjà connu et ne change pas. Bon patron quand Claude doit d'abord découvrir les morceaux."}
       ],
       "takeaway": "Étapes identiques à chaque fois : écris-les dans le code, avec un contrôle entre elles."
     },
     {
       "id": "patterns-02", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Une équipe SRE veut que Claude cherche la cause d'incidents variés. Selon les premiers indices, il faut lire des logs, comparer des déploiements ou interroger une base de métriques. Les accès sont en lecture seule. Quel patron convient ?",
+      "stem": "Une équipe SRE veut que Claude cherche la cause de ses incidents. Elle a relu ses trente dernières enquêtes : l'une a tenu en deux requêtes de logs, une autre a comparé quatre déploiements, une troisième a demandé onze requêtes de métriques. Aucune ne ressemble aux autres. Les logs pèsent plusieurs téraoctets. Les accès sont en lecture seule. Quel patron convient ?",
       "options": [
-        {"t": "Un agent avec des outils de lecture et une limite de tours et de budget", "ok": true, "why": "Le chemin dépend de ce qu'on trouve, chaque requête donne un retour vrai, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
-        {"t": "Une chaîne fixe : logs, puis déploiements, puis métriques, puis synthèse par Claude", "ok": false, "why": "L'ordre utile change à chaque incident. La chaîne lirait tout, tout le temps, et ne suivrait pas une piste inattendue."},
-        {"t": "Un routeur qui classe l'incident et l'envoie vers un des douze scénarios écrits à l'avance", "ok": false, "why": "Au moment de l'aiguillage, on ne connaît pas encore la cause. Et les incidents nouveaux n'ont pas de scénario."},
-        {"t": "Un seul appel avec tous les logs de la dernière heure dans le contexte", "ok": false, "why": "Le volume noie les indices, et Claude ne peut pas demander la donnée qui lui manque."}
+        {"t": "Un agent, avec des outils de lecture et une limite de tours", "ok": true, "why": "Le nombre et l'ordre des requêtes changent à chaque fois, chaque requête donne un retour réel, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
+        {"t": "Un prompt chaining : logs, déploiements, métriques, puis synthèse", "ok": false, "why": "Les trente enquêtes ont suivi trente parcours différents. Bon patron si elles passaient toujours par les mêmes étapes."},
+        {"t": "Un routing, avec un scénario écrit pour chaque type d'incident", "ok": false, "why": "Aucune enquête ne ressemble aux autres, donc aucun type ne se dégage. Bon patron quand quelques pannes connues reviennent sans cesse."},
+        {"t": "Un sectioning : les trois sources lues en parallèle, puis une synthèse", "ok": false, "why": "Des téraoctets de logs ne se lisent pas d'un coup, et on ne sait quoi y chercher qu'après les premiers indices. Bon patron quand on sait d'avance quoi lire."}
       ],
       "takeaway": "Chemin imprévisible, retours vérifiables, erreur sans dégât : c'est le terrain d'un agent."
     },
     {
       "id": "patterns-03", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Sur 1 000 demandes, un workflow coûte 0,05 € par demande et réussit à 85 %. Un agent coûte 0,35 € et réussit à 93 %. Chaque échec est repris par un technicien pour 3 €. Que recommandes-tu ?",
+      "stem": "Sur 1 000 demandes, un workflow coûte 0,05 € par demande et réussit à 85 %. Un agent coûte 1,25 € et réussit à 93 %. Rien ne signale une demande difficile, ni un échec, avant que le client rappelle. Un technicien règle alors le problème pendant l'appel. Geste commercial compris, un échec revient à 8 €. Que recommandes-tu ?",
       "options": [
-        {"t": "L'agent, car huit points de réussite en plus compensent largement le surcoût en tokens", "ok": false, "why": "Il faut compter : l'agent revient à 350 + 70 × 3 = 560 €. Le workflow revient à 50 + 150 × 3 = 500 €."},
-        {"t": "Le workflow, car il est sept fois moins cher par appel que l'agent", "ok": false, "why": "La conclusion est bonne, le raisonnement est faux. Avec une reprise à 6 €, l'agent gagnerait malgré ce rapport de sept."},
-        {"t": "Le workflow, tant qu'une reprise coûte moins de 3,75 €", "ok": true, "why": "Le seuil vaut (0,35 − 0,05) ÷ (0,93 − 0,85) = 3,75 €. À 3 € la reprise, le workflow revient à 500 €, contre 560 € pour l'agent."},
-        {"t": "L'agent, avec un modèle moins cher pour ramener son coût au niveau du workflow", "ok": false, "why": "Un autre modèle change aussi le taux de réussite. On ne peut pas garder 93 % en supposant un coût divisé par sept."}
+        {"t": "L'agent pour tout, car les échecs qu'il évite remboursent ses tokens en plus", "ok": false, "why": "L'agent coûte 1 250 + 70 × 8 = 1 810 €, contre 50 + 150 × 8 = 1 250 € pour le workflow. Vrai si un échec coûtait plus de 15 €."},
+        {"t": "Le workflow, puis l'agent sur les demandes que le workflow a ratées", "ok": false, "why": "L'échec n'est connu que pendant l'appel, et le technicien le règle sur-le-champ. L'agent n'aurait rien à reprendre. Bon choix avec un contrôle exact en sortie."},
+        {"t": "Un routeur, puis l'agent sur les seules demandes difficiles", "ok": false, "why": "Rien ne distingue une demande difficile à l'entrée. Bon choix quand un champ ou une catégorie l'annonce."},
+        {"t": "Le workflow pour tout, car éviter un échec coûterait plus que le reprendre", "ok": true, "why": "Avec l'agent, éviter un échec coûte (1,25 − 0,05) ÷ (0,93 − 0,85) = 15 € de tokens. Un échec n'en coûte que 8."}
       ],
       "takeaway": "Calcule le prix d'un échec qui rend les deux options égales, puis compare-le au prix réel."
     },
     {
       "id": "patterns-04", "obj": ["D1.3"], "type": "single", "level": 2,
-      "stem": "Un agent de support tourne depuis deux mois. Dans 88 % des conversations, il appelle les trois mêmes outils dans le même ordre. Les 12 % restants sont variés et bien résolus. L'équipe veut réduire le coût et la latence. Quelle évolution choisir ?",
+      "stem": "Un agent de support tourne depuis deux mois. Dans 88 % des conversations, il appelle les trois mêmes outils dans le même ordre. Les 12 % restants prennent chacun un chemin différent, parfois long, et sont bien résolus. L'équipe veut réduire le coût et la latence sans perdre en réussite. Quelle évolution choisir ?",
       "options": [
-        {"t": "Tout réécrire en workflow, puisque la grande majorité des cas suit un chemin unique", "ok": false, "why": "Bon choix si le parcours devait être identique pour tous, par exemple sous audit. Ici, on perdrait les 12 % que l'agent résout bien."},
-        {"t": "Coder le chemin courant en workflow et envoyer à l'agent ce qui en sort", "ok": true, "why": "Le cas courant devient rapide et prévisible. L'agent garde la partie dont on ne connaît pas le chemin."},
-        {"t": "Décrire le chemin courant dans le system prompt pour que l'agent le suive plus vite", "ok": false, "why": "Il le suit déjà. Chaque tour de décision reste facturé et attendu, avec une consigne de plus à lire."},
-        {"t": "Confier chacun des trois outils à un sous-agent et les lancer en parallèle", "ok": false, "why": "Le parallélisme aide quand les appels sont indépendants. Ici ils se suivent dans un ordre, donc ils dépendent probablement l'un de l'autre."}
+        {"t": "Écrire un workflow pour tout, et confier les cas hors séquence à une personne", "ok": false, "why": "On perdrait les 12 % que l'agent résout bien. Bon choix si un auditeur exigeait un parcours identique pour tous."},
+        {"t": "Garder l'agent pour tout, et abaisser ses limites de tours et de coût", "ok": false, "why": "Les chemins longs sont bien résolus, donc un plafond plus bas en couperait. Bon choix quand les cas longs échouent quand même."},
+        {"t": "Écrire la séquence courante en workflow, et garder l'agent pour le reste", "ok": true, "why": "Le cas courant devient rapide et prévisible. L'agent garde la partie dont on ne connaît pas le chemin."},
+        {"t": "Garder l'agent pour tout, et décrire la séquence courante dans une Skill", "ok": false, "why": "Il suit déjà la séquence, et chaque tour de décision resterait facturé. Bon choix pour transmettre une méthode qu'il applique mal."}
       ],
       "takeaway": "Une trajectoire qui se répète est un workflow que l'agent a découvert pour toi."
     },
     {
       "id": "patterns-05", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Huit équipes utilisent Claude pour rédiger des réponses aux appels d'offres. Chacune a copié et modifié le même prompt de 6 000 tokens. Les versions divergent et les règles juridiques ne sont plus à jour partout. Quelle solution traite la cause ?",
+      "stem": "Huit équipes rédigent leurs réponses aux appels d'offres avec un prompt de 6 000 tokens, que chacune a copié puis modifié. Les règles juridiques n'y sont plus à jour partout. Chaque équipe tient à garder son application et son propre ordre de travail. Que mettre en commun ?",
       "options": [
-        {"t": "Un agent central qui reçoit toutes les demandes des huit équipes et rédige à leur place", "ok": false, "why": "On crée un goulot et une dépendance forte pour un problème de partage de contenu."},
-        {"t": "Un workflow en code dans chaque équipe, avec le texte juridique en dur", "ok": false, "why": "Un workflow convient pour imposer un ordre d'étapes. Ici les copies continueraient de diverger : on a déplacé le texte du prompt vers le code."},
-        {"t": "Une revue mensuelle des huit prompts par le service juridique", "ok": false, "why": "On surveille la divergence sans la supprimer. Entre deux revues, les règles périmées continuent de sortir."},
-        {"t": "Une Skill versionnée, tenue par le juridique et distribuée aux équipes", "ok": true, "why": "Une source unique, un propriétaire, une version, et un chargement seulement quand la tâche l'appelle."}
+        {"t": "Un serveur MCP, qui ouvre aux équipes la base des offres passées", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
+        {"t": "Une Skill versionnée, tenue par le juridique et chargée par les équipes", "ok": true, "why": "Une source unique, un propriétaire et une version. Chaque application la charge quand la tâche l'appelle, sans changer son ordre de travail."},
+        {"t": "Un workflow en code, qui impose les étapes de rédaction aux équipes", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
+        {"t": "Un sous-agent de relecture, qui vérifie chaque offre dans son propre contexte", "ok": false, "why": "Il lui faudrait lui aussi des règles à jour. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
       ],
       "takeaway": "Un savoir-faire partagé demande une source unique et versionnée : c'est le rôle d'une Skill."
     },
     {
       "id": "patterns-06", "obj": ["A1.3"], "type": "single", "level": 3,
-      "stem": "Une banque traite des demandes de crédit. Le régulateur veut que chaque dossier passe par les mêmes contrôles, dans le même ordre, avec une preuve. Un prototype d'agent, guidé par une Skill qui décrit la procédure, la respecte dans 99,2 % des dossiers. Que fais-tu ?",
+      "stem": "Pour des demandes de crédit, le régulateur veut la preuve que chaque dossier est passé par les mêmes contrôles, dans le même ordre, avant toute décision. Un prototype d'agent suit une Skill qui décrit cette procédure. Il respecte l'ordre dans 99,2 % des dossiers. Que fais-tu ?",
       "options": [
-        {"t": "Déplacer l'ordre des contrôles dans un workflow en code, et garder Claude pour l'analyse à chaque étape", "ok": true, "why": "Le code garantit l'ordre et produit la preuve. Claude garde ce qui demande de l'interprétation."},
-        {"t": "Renforcer la Skill avec des consignes plus fermes et des exemples jusqu'à dépasser 99,9 %", "ok": false, "why": "Une consigne améliore un taux, elle ne donne pas de garantie. Le régulateur demande tous les dossiers."},
-        {"t": "Ajouter un second agent qui relit les traces et signale les dossiers non conformes chaque soir", "ok": false, "why": "On détecte les écarts après la décision de crédit. L'exigence porte sur le parcours lui-même."},
-        {"t": "Conserver l'agent et faire valider chaque dossier final par un analyste crédit", "ok": false, "why": "La validation finale est utile pour une décision sensible, mais l'analyste voit le résultat, pas la suite des contrôles que le régulateur exige."}
+        {"t": "Figer la version de la Skill, et faire approuver chaque changement", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
+        {"t": "Garder l'agent, et faire valider chaque décision finale par un analyste crédit", "ok": false, "why": "L'analyste voit le dossier final, pas l'ordre des contrôles. Bonne mesure quand la loi réserve la décision à une personne."},
+        {"t": "Garder l'agent, et rejouer le soir les dossiers dont la trace s'écarte", "ok": false, "why": "L'écart serait trouvé après la décision, alors que la preuve est exigée avant. Bonne mesure quand une correction différée suffit."},
+        {"t": "Écrire l'ordre des contrôles en code, et garder Claude dans chaque étape", "ok": true, "why": "Le code garantit l'ordre et en laisse la preuve. Claude garde ce qui demande de l'interprétation."}
       ],
       "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."
     },
     {
       "id": "patterns-07", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Tu fais rechercher des failles d'injection dans du code avant chaque mise en production. Rater une faille coûte très cher, une fausse alerte coûte dix minutes. Un seul appel en rate encore trop. Quelle modification vise ce problème ?",
+      "stem": "Avant chaque mise en production, un appel à Claude cherche des failles d'injection dans le changement. Les changements sont courts, et l'analyse prend une minute. Elle rate encore trop de failles. Une faille en production coûte très cher, une fausse alerte prend dix minutes à un développeur. Que modifier ?",
       "options": [
-        {"t": "Découper le code en sections analysées en parallèle, une par fichier modifié", "ok": false, "why": "Le sectioning répond à un problème de durée. Ici chaque section reste lue une seule fois, et une faille répartie sur deux fichiers devient plus dure à voir."},
-        {"t": "Lancer plusieurs relectures sous des angles différents et remonter toute alerte", "ok": true, "why": "C'est du voting avec la règle « une alerte suffit » : elle réduit les oublis et accepte des faux positifs, ce que l'énoncé autorise."},
-        {"t": "Lancer trois relectures identiques et ne remonter que les alertes vues par au moins deux", "ok": false, "why": "Cette règle convient quand les fausses alertes coûtent cher. Ici elle écarterait des failles vues par un seul lecteur."},
-        {"t": "Faire noter la relecture par un évaluateur et recommencer jusqu'à une note de 9 sur 10", "ok": false, "why": "L'évaluateur ne sait pas quelles failles manquent. Une bonne note ne prouve pas l'absence d'oubli."}
+        {"t": "Trois relectures sous des angles différents, où une seule alerte bloque", "ok": true, "why": "C'est du voting avec la règle « une alerte suffit ». Elle réduit les oublis et accepte des fausses alertes, qui coûtent peu ici."},
+        {"t": "Trois relectures sous des angles différents, où deux alertes bloquent", "ok": false, "why": "Une faille vue par un seul lecteur passerait. Bonne règle quand les fausses alertes coûtent plus cher que les oublis."},
+        {"t": "Une relecture par fichier modifié, lancées en parallèle puis assemblées", "ok": false, "why": "Le changement est court et la durée ne gêne personne. Chaque ligne resterait lue une seule fois. Bon choix pour un gros volume."},
+        {"t": "Une relecture, puis une seconde qui confirme chaque alerte avant de bloquer", "ok": false, "why": "La seconde lecture ne regarde que les alertes, donc les failles ratées le restent. Bon choix quand les fausses alertes fatiguent l'équipe."}
       ],
       "takeaway": "La règle de vote se choisit selon l'erreur qui coûte le plus cher."
     },
     {
       "id": "patterns-08", "obj": ["D1.3"], "type": "multi", "level": 3,
-      "stem": "Une plateforme interne choisit un harness commun pour douze équipes. Quels critères protègent le mieux contre un choix qu'on regrettera dans deux ans ? Choisis trois réponses.",
+      "stem": "Une plateforme interne choisit un harness commun pour douze équipes, qui ont déjà leurs conteneurs et leurs sandboxes. Elle veut pouvoir diagnostiquer un mauvais résultat, et changer de harness dans deux ans sans tout réécrire. Quels critères répondent à ces deux besoins ? Choisis trois réponses.",
       "options": [
-        {"t": "On peut lire la requête et la réponse brutes de chaque appel au modèle", "ok": true, "why": "Sans cette transparence, le diagnostic d'un mauvais résultat s'arrête aux abstractions du framework."},
-        {"t": "Les outils sont exposés en MCP et les procédures en Skills, hors du framework", "ok": true, "why": "Ce qui a de la valeur reste utilisable si on change de harness. Le coût de sortie baisse."},
-        {"t": "Le harness émet des traces dans un format standard comme OpenTelemetry", "ok": true, "why": "Les douze équipes partagent le même outillage de diagnostic, même si le harness change."},
-        {"t": "Le harness fournit le plus grand nombre de patrons multi-agents prêts à l'emploi", "ok": false, "why": "Un catalogue de patrons pousse à compliquer. Le besoin réel couvre souvent un ou deux cas."},
-        {"t": "Le harness masque les prompts pour que les équipes se concentrent sur le métier", "ok": false, "why": "Le prompt fait partie du métier. Le cacher empêche de comprendre et de corriger les erreurs."}
+        {"t": "La requête et la réponse brutes de chaque appel au modèle sont lisibles", "ok": true, "why": "Sans cette transparence, le diagnostic s'arrête aux abstractions du framework."},
+        {"t": "La boucle, les sessions et la sandbox sont hébergées par le fournisseur", "ok": false, "why": "Les équipes ont déjà de quoi exécuter, et ce choix ajoute une dépendance. Bon critère quand on veut déléguer l'exploitation."},
+        {"t": "Les outils passent par MCP, et les procédures sont écrites en Skills", "ok": true, "why": "Ces deux formats restent utilisables avec un autre harness. Le coût de sortie baisse."},
+        {"t": "Les patrons multi-agents courants sont fournis, prêts à configurer", "ok": false, "why": "Une logique écrite dans les patrons d'un framework est à refaire quand on en change. Bon critère pour prototyper vite."},
+        {"t": "Les traces sortent dans un format standard, comme celui d'OpenTelemetry", "ok": true, "why": "Les douze équipes gardent le même outillage de diagnostic, même si le harness change."}
       ],
       "takeaway": "Un bon harness est transparent, et laisse sortir tes outils, tes procédures et tes traces."
     },
     {
       "id": "patterns-09", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Un workflow de rédaction de rapports découpe le travail en six appels, avec une relecture à chaque étape. Il a été conçu pour un modèle d'il y a deux générations. Après migration, la qualité n'a pas bougé, mais le coût a augmenté. Quelle démarche est la meilleure ?",
+      "stem": "Un workflow rédige des rapports en six appels, avec une relecture après chacun. Il a été conçu pour un modèle plus ancien de deux générations. Après la migration, la note de qualité est la même, le coût a monté, et les relectures ne corrigent presque plus rien. Tous les rapports suivent le même plan. Que faire ?",
       "options": [
-        {"t": "Revenir à l'ancien modèle, pour lequel le découpage en six appels a été réglé", "ok": false, "why": "On fige l'architecture sur un modèle qui sera retiré, sans savoir si le découpage est encore utile."},
-        {"t": "Remplacer aussitôt les six appels par un agent unique, plus adapté aux modèles récents", "ok": false, "why": "C'est peut-être la bonne cible. Mais tout changer d'un coup empêche de savoir quelle étape comptait, et la qualité actuelle est bonne."},
-        {"t": "Ajouter une septième étape qui compare la version finale au plan de départ", "ok": false, "why": "La qualité n'est pas le problème signalé. On alourdit une chaîne déjà trop chère."},
-        {"t": "Retirer les étapes une par une et mesurer qualité et coût à chaque retrait", "ok": true, "why": "Chaque étape encode une hypothèse sur l'ancien modèle. La mesure dit laquelle est devenue inutile, sans pari global."}
+        {"t": "Remplacer les six appels par un agent, et comparer les deux en shadow mode", "ok": false, "why": "Le plan est toujours le même, donc rien n'est à découvrir en route. Bon choix quand les exceptions et les branches se multiplient."},
+        {"t": "Retirer les étapes une par une, et mesurer la qualité et le coût à chaque fois", "ok": true, "why": "Chaque étape repose sur une hypothèse à propos de l'ancien modèle. La mesure dit lesquelles sont devenues inutiles, sans pari global."},
+        {"t": "Revenir au modèle précédent, et garder le découpage qui a été réglé pour lui", "ok": false, "why": "La qualité tient avec le nouveau modèle, et l'ancien sera retiré un jour. Bon rollback quand la migration fait baisser la note."},
+        {"t": "Durcir les critères des relectures, et suivre le nombre de corrections", "ok": false, "why": "La qualité n'a pas bougé : les relectures trouvent peu parce qu'il reste peu à corriger. Bon choix quand des erreurs passent."}
       ],
       "takeaway": "Une béquille écrite pour un ancien modèle se retire après mesure, une à la fois."
     },
     {
       "id": "patterns-10", "obj": ["A1.3", "D1.3"], "type": "multi", "level": 2,
-      "stem": "Un système comporte un routeur qui classe les demandes, puis quatre agents spécialisés. La réussite globale stagne à 76 %. Les traces montrent que 15 % des demandes partent vers le mauvais agent, et que beaucoup concernent deux domaines à la fois. Quelles actions visent la cause ? Choisis deux réponses.",
+      "stem": "Un routeur classe les demandes, puis quatre agents spécialisés les traitent. La réussite globale stagne à 76 %. Les traces montrent que 15 % des demandes partent vers le mauvais agent, et que beaucoup touchent deux domaines à la fois. Une demande bien aiguillée réussit neuf fois sur dix. L'équipe veut comparer deux corrections possibles sur des demandes réelles, puis garder la meilleure. Lesquelles visent la cause ? Choisis deux réponses.",
       "options": [
-        {"t": "Fusionner les quatre agents en un seul, avec une Skill par domaine", "ok": true, "why": "Il n'y a plus d'aiguillage à rater, et une demande à cheval sur deux domaines charge les deux Skills."},
-        {"t": "Évaluer le routeur à part, avec une sortie « plusieurs domaines » ou « incertain »", "ok": true, "why": "Si on garde le routage, il faut mesurer son taux d'erreur et lui permettre de ne pas forcer un choix unique."},
-        {"t": "Donner à chaque agent spécialisé un modèle plus grand", "ok": false, "why": "Un excellent agent de facturation répond toujours mal à une question de livraison. L'erreur est en amont."},
-        {"t": "Augmenter la limite de tours de chaque agent spécialisé", "ok": false, "why": "Plus de tours ne donne pas à l'agent les outils ni la procédure du bon domaine."},
-        {"t": "Ajouter un cinquième agent pour les demandes à deux domaines", "ok": false, "why": "Le routeur aurait une catégorie de plus à confondre, et les combinaisons de domaines se multiplient."}
+        {"t": "Donner à chaque agent un modèle plus grand, évalué sur son domaine", "ok": false, "why": "Une demande bien aiguillée réussit déjà neuf fois sur dix. Bonne action quand les échecs viennent des branches."},
+        {"t": "Réunir les quatre agents en un seul, avec une Skill pour chaque domaine", "ok": true, "why": "Il n'y a plus d'aiguillage à rater, et une demande à cheval sur deux domaines charge les deux Skills."},
+        {"t": "Écrire le parcours de chaque agent en workflow, avec un contrôle en code", "ok": false, "why": "Une demande mal aiguillée suivrait le mauvais workflow. Bonne action quand les trajectoires se répètent à l'identique."},
+        {"t": "Évaluer le routeur à part, et lui permettre de signaler deux domaines", "ok": true, "why": "Son erreur plafonne tout le système. Il faut la mesurer, et ne plus le forcer à choisir un seul domaine."},
+        {"t": "Faire critiquer chaque réponse par un évaluateur, avec deux essais au plus", "ok": false, "why": "Le mauvais agent n'a ni les outils ni la procédure pour faire mieux au second essai. Bonne action pour une qualité de rédaction inégale."}
       ],
       "takeaway": "Quand l'échec est à l'aiguillage, corrige ou supprime l'aiguillage. Les branches n'y sont pour rien."
     },
     {
       "id": "patterns-11", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Une boucle evaluator-optimizer améliore des fiches médicales grand public. Un juge calibré note chaque essai. Moyennes mesurées sur 400 fiches : essai 1, 71 sur 100 ; essai 2, 86 ; essai 3, 87 ; essai 4, 86 ; essai 5, 87. La boucle fait toujours cinq essais. Le seuil de publication est de 85. Que changer ?",
+      "stem": "Une boucle evaluator-optimizer améliore des fiches médicales grand public. Un juge, calibré sur des notes de médecins, évalue chaque essai. Moyennes sur 400 fiches : 71 sur 100 au premier essai, 86 au deuxième, puis 87, 86 et 87. La boucle fait toujours cinq essais. Le seuil de publication est de 85. Que changer ?",
       "options": [
-        {"t": "Garder cinq essais et publier la version la mieux notée des cinq", "ok": false, "why": "Les essais 3 à 5 ne montent que d'un point, dans le bruit de la mesure. On paie trois tours pour un gain que personne ne peut distinguer du hasard."},
-        {"t": "Supprimer la boucle et publier le premier essai, bien moins cher", "ok": false, "why": "Le premier essai est à 71, sous le seuil de 85. Le deuxième tour apporte quinze points : c'est lui qui justifie la boucle."},
-        {"t": "Sortir dès que le seuil est atteint, avec deux essais au plus puis une escalade", "ok": true, "why": "Le gain se concentre sur le deuxième essai. La boucle s'arrête quand le critère est rempli, et une fiche qui échoue deux fois part vers une personne."},
-        {"t": "Fusionner l'évaluateur et le générateur dans un seul appel plus long", "ok": false, "why": "On économiserait un appel, au prix d'un modèle qui se relit dans son propre contexte. Le problème mesuré est le nombre de tours, pas la séparation des rôles."}
+        {"t": "Garder les cinq essais, puis publier celui que le juge a le mieux noté", "ok": false, "why": "Après le deuxième essai, la moyenne ne bouge que d'un point. On paierait trois tours pour rien. Bon choix si la courbe montait encore."},
+        {"t": "Garder un seul essai, puis faire relire un échantillon de fiches publiées", "ok": false, "why": "Le premier essai est à 71, sous le seuil de 85. Bon choix si la critique n'apportait presque rien."},
+        {"t": "Garder les cinq essais, puis recalibrer le juge sur de nouvelles notes", "ok": false, "why": "Le juge est déjà calibré, et le plateau dit que la critique n'aide plus. Bon choix si ses notes s'éloignaient de celles des médecins."},
+        {"t": "Garder deux essais au plus, puis confier à une personne ce qui échoue encore", "ok": true, "why": "Le gain se concentre sur le deuxième essai. Une fiche sous le seuil après deux essais demande un autre regard, pas un tour de plus."}
       ],
       "takeaway": "Une boucle de critique se règle avec la courbe des essais : garde les tours qui font monter la mesure, coupe les autres."
     }
