@@ -25,31 +25,389 @@
  "portes": {
   "un-agent-est-un-pod-pas-un-deployment": {
    "dessin": "serveur",
-   "accroche": "Mort au 23e dépôt sur 60. Et maintenant ?"
+   "accroche": "Mort au 23e dépôt sur 60. Et maintenant ?",
+   "lien": "Ton agent meurt au milieu de 60 dépôts. Que sait le suivant ? Rien, sauf ce que tu as noté.",
+   "voir": {
+    "q": "Crash au 23e dépôt : qu'est-ce qui est refait ?",
+    "jauges": [
+     "Déjà acquis",
+     "À refaire"
+    ],
+    "cas": [
+     {
+      "b": "Rien n'est sauvé",
+      "s": "Les 22 finis sont refaits, avec des doublons, et le 23e est à moitié modifié.",
+      "v": [
+       [
+        0,
+        "0"
+       ],
+       [
+        37,
+        "22"
+       ]
+      ]
+     },
+     {
+      "b": "Checkpoint tous les 15",
+      "s": "15 acquis, 7 refaits : on perd ce qui suit la dernière photo.",
+      "v": [
+       [
+        25,
+        "15"
+       ],
+       [
+        12,
+        "7"
+       ]
+      ]
+     },
+     {
+      "b": "Journal à chaque étape",
+      "s": "22 acquis. Le 23e est noté en cours, donc vérifié d'abord.",
+      "v": [
+       [
+        37,
+        "22"
+       ],
+       [
+        0,
+        "0"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "L'état se range hors du pod : conversation, fichiers, effets externes, avancement, configuration, compteurs.",
+     "Un effet externe ne revient pas en arrière seul. maxBudgetUsd ne compte que l'appel en cours : cumule la dépense dans une base."
+    ],
+    "note": "Barres en nombre de dépôts, sur 60.",
+    "schema": true
+   }
   },
   "trois-moyens-de-sauver-l-etat": {
    "dessin": "liste",
-   "accroche": "Une photo, un journal, ou un moteur"
+   "accroche": "Une photo, un journal, ou un moteur",
+   "lien": "Alors comment garder cet état ? Il y a trois grands moyens.",
+   "voir": {
+    "q": "Quel moyen pour ce besoin ?",
+    "signes": [
+     [
+      "Checkpoint",
+      "drapeau"
+     ],
+     [
+      "Journal",
+      "liste"
+     ],
+     [
+      "Workflow",
+      "engrenage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Retour à un point, audit",
+      "s": "Event sourcing : un journal où l'on ajoute des lignes sans les modifier, et l'état se recalcule.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Attentes de plusieurs jours",
+      "s": "Un moteur de workflow durable, avec compensations. L'appel à Claude va dans une activité, car il n'est pas déterministe.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Simple photo à un moment sûr",
+      "s": "Un checkpoint : simple, mais le travail depuis la photo est perdu ou refait.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Tâche courte sans effet externe : rien à sauver. Sans équipe pour exploiter : Managed Agents.",
+     "Dans un moteur, le code du workflow est rejoué : les appels au modèle et aux outils sont des activités, et leurs effets idempotents."
+    ],
+    "schema": true
+   }
   },
   "la-fenetre-dangereuse-entre-l-effet-et-la-note": {
    "dessin": "cle",
-   "accroche": "Fait, mais pas noté : l'instant qui coûte double"
+   "accroche": "Fait, mais pas noté : l'instant qui coûte double",
+   "lien": "Reste un trou : le crash peut tomber entre l'action et sa note.",
+   "voir": {
+    "q": "Une demande sans résultat : que fais-tu ?",
+    "signes": [
+     [
+      "Interroger",
+      "loupe"
+     ],
+     [
+      "Rejouer",
+      "reprise"
+     ],
+     [
+      "Humain",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le système peut répondre",
+      "s": "Interroge-le avec la clé, puis note sa réponse.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Il ignore les doublons",
+      "s": "Rejoue l'appel avec la même clé.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Il exécute tout en double",
+      "s": "Interroge d'abord, et ne renvoie l'appel que si rien n'a abouti.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Irréversible et invérifiable",
+      "s": "Suspends et demande à un humain.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Écris la réponse du modèle avant d'exécuter l'outil, puis le résultat. Chaque tool_use exige un tool_result (en erreur si l'état est inconnu).",
+     "La clé d'idempotence décrit l'intention, pas un UUID au hasard. Un seul pod par session : un bail avec un numéro de version vérifié à chaque écriture."
+    ],
+    "schema": true
+   }
   },
   "reprendre-avec-l-agent-sdk-et-managed-agents": {
    "dessin": "sablier",
-   "accroche": "Attendre une signature deux jours, sans rester debout"
+   "accroche": "Attendre une signature deux jours, sans rester debout",
+   "lien": "Claude propose déjà des outils de reprise. Vois ce qu'ils gardent, et ce qu'ils oublient.",
+   "voir": {
+    "q": "Que reste-t-il à faire ?",
+    "signes": [
+     [
+      "Parole",
+      "texte"
+     ],
+     [
+      "Fichiers",
+      "dossier"
+     ],
+     [
+      "Effets",
+      "enveloppe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "sessionStore, nœud perdu",
+      "s": "Il ne copie que la conversation : ajoute une branche Git poussée régulièrement pour les fichiers.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Managed Agents, ton appli tombe",
+      "s": "La session continue : rouvre le flux, relis events.list() en écartant les doublons, et donne l'identifiant d'appel comme clé.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Humain qui répond en 2 jours",
+      "s": "Enregistre la demande (hook defer), arrête le processus, reprends à la réponse et revérifie les faits (un taux a pu changer).",
+      "oui": [
+       0,
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Teste la reprise : tue l'agent au milieu d'un outil, relance-le sur un autre nœud au disque vide, vérifie conversation, fichiers, avancement et effets.",
+     "Avec defer, lis stop_reason « tool_deferred » : subtype dit success quand même."
+    ]
+   }
   },
   "survivre-a-un-changement-de-version": {
    "dessin": "carte",
-   "accroche": "200 conversations tournent. Tu changes le prompt"
+   "accroche": "200 conversations tournent. Tu changes le prompt",
+   "lien": "La coupure peut aussi venir de toi : un déploiement pendant que des conversations tournent.",
+   "voir": {
+    "q": "Un changement en pleine conversation : que se passe-t-il ?",
+    "signes": [
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "system",
+      "tampon"
+     ],
+     [
+      "Historique",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Nouveau system sur l'ancien",
+      "s": "Erreur 400 ou raisonnement perdu (le thinking est lié au préfixe). Reprends l'ancien system.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Mention obligatoire urgente",
+      "s": "Ajoute-la dans un message system en fin d'historique, après un message user : l'ancien préfixe reste intact.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Autre modèle en pleine tâche",
+      "s": "La requête passe, mais un modèle qui ne sait pas lire les blocs de thinking les voit écartés : il revient sur des pistes écartées.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Rien ne presse",
+      "s": "Draine : les conversations finissent sur la version enregistrée, les nouvelles prennent la nouvelle.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Range avec la session le modèle, le system et les tools, et stocke les messages tels quels. Ne retire pas les blocs de thinking.",
+     "Écris les décisions en clair dans un fichier d'avancement. Le thinking est aussi lié au compte sur les modèles récents."
+    ],
+    "schema": true
+   }
   },
   "un-travail-plus-long-qu-une-fenetre": {
    "dessin": "horloge",
-   "accroche": "80 fonctions, et un agent qui se dit déjà fini"
+   "accroche": "80 fonctions, et un agent qui se dit déjà fini",
+   "lien": "Et quand le travail dépasse une seule fenêtre de contexte, sur plusieurs jours ?",
+   "voir": {
+    "q": "L'agent se dit « fini ». Comment le savoir ?",
+    "signes": [
+     [
+      "Liste",
+      "liste"
+     ],
+     [
+      "Test",
+      "ok"
+     ],
+     [
+      "Notes",
+      "feuille"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Des fonctions manquent",
+      "s": "Une liste JSON de toutes les fonctions à « passes: false » : seul le test la coche, et le code qui lance les sessions la lit.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Du code déjà cassé",
+      "s": "Chaque session teste l'existant au départ et répare d'abord, puis fait une seule fonction et un commit.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Session de plusieurs heures",
+      "s": "Note hors conversation à chaque étape, efface les vieux résultats d'outils, puis résume en dernier recours.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "La compaction résume mais ne dit ni ce qui manque ni ce qui marche : elle ne suffit pas pour un projet de plusieurs jours.",
+     "Session d'initialisation (liste, fichier de progression, init.sh, premier commit), puis une fonction à la fois."
+    ]
+   }
   },
   "memoire-etat-conversation-ne-pas-les-melanger": {
    "dessin": "dossier",
-   "accroche": "Trois tiroirs, et une fuite si tu les confonds"
+   "accroche": "Trois tiroirs, et une fuite si tu les confonds",
+   "lien": "Pour finir, range chaque information à sa place : toutes n'ont pas la même durée de vie.",
+   "voir": {
+    "q": "Où ranges-tu cette information ?",
+    "signes": [
+     [
+      "Journal",
+      "liste"
+     ],
+     [
+      "Base",
+      "base"
+     ],
+     [
+      "Mémoire",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Les messages et résultats",
+      "s": "La session enregistrée, le journal.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Quels tickets sont fermés",
+      "s": "Une base écrite par le code qui exécute l'outil : un résumé peut effacer un numéro.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Les habitudes de rédaction",
+      "s": "La mémoire de l'agent, relue d'une session à l'autre.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "La compaction peut faire disparaître un numéro de PR : l'avancement est écrit par le code, pas confié au modèle ni à la mémoire.",
+     "Le memory tool de l'API s'exécute chez toi : le stockage durable est à ta charge."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les affirmations rassurantes qui sont fausses."
   }
  },
  "indices": {

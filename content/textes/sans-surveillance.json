@@ -29,35 +29,460 @@
  "portes": {
   "ce-qui-change-quand-personne-ne-regarde": {
    "dessin": "oeil",
-   "accroche": "Le garde-fou, c'était ton clic"
+   "accroche": "Le garde-fou, c'était ton clic",
+   "lien": "Commence par ce qui disparaît quand tu n'es plus devant l'écran : ton clic pour dire non.",
+   "voir": {
+    "q": "Une demande d'autorisation arrive à 3 h. Que se passe-t-il ?",
+    "signes": [
+     [
+      "Attendre",
+      "sablier"
+     ],
+     [
+      "Tout ouvrir",
+      "porte"
+     ],
+     [
+      "Limites",
+      "barriere"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "L'agent attend ton clic",
+      "s": "Personne ne répond : le travail reste bloqué. C'est le premier réglage à éviter.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "On lui permet tout",
+      "s": "Il n'attend plus, mais une erreur ou un texte piégé peut tout faire. C'est le second réglage à éviter.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Limites fixées avant le départ",
+      "s": "Droits, budget et arrêt sont posés hors du prompt. L'agent diagnostique en lecture seule, et du code applique la politique.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Forme générale : déclencheur, filtre (code), diagnostic (agent en lecture seule), politique (code), action réversible ou escalade à une personne.",
+     "Sans humain, chaque garde-fou qui comptait sur un clic disparaît."
+    ],
+    "schema": true
+   }
   },
   "choisir-le-mecanisme": {
    "dessin": "horloge",
-   "accroche": "Le cron de 2 h 30 qui a sauté une nuit"
+   "accroche": "Le cron de 2 h 30 qui a sauté une nuit",
+   "lien": "Les limites posées, il faut choisir ce qui fait partir l'agent.",
+   "voir": {
+    "q": "Qu'est-ce qui doit piloter l'agent ?",
+    "signes": [
+     [
+      "Objectif",
+      "cible"
+     ],
+     [
+      "Planning",
+      "calendrier"
+     ],
+     [
+      "Événement",
+      "alarme"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Vider un stock de 2 000 tickets",
+      "s": "Objectif : une commande ou un test peut prouver la fin (« plus aucun ticket sans étiquette »), mais la durée est inconnue.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Bilan de chaque lundi",
+      "s": "Planning : le travail revient à date fixe. Un planning qui guette une panne tourne à vide et la découvre tard.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "La CI échoue",
+      "s": "Événement : un système annonce le travail. Protège-toi des doublons.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Événement ou planning décide quand partir, objectif décide quand s'arrêter. Travail lié au dépôt : claude -p en CI. Informer une session ouverte : channel. /goal ne démarre pas seul.",
+     "Tâche planifiée cloud : identité d'un individu, connecteurs tous inclus par défaut. Pour un service d'équipe : identité de service, comme un déploiement planifié Managed Agents.",
+     "Horloge : retards, heure d'été (planifie en UTC), pas de rattrapage, arrêts discrets. Traite tout « depuis le dernier succès », jamais « hier »."
+    ],
+    "schema": true
+   }
   },
   "un-declencheur-livre-deux-fois": {
    "dessin": "alarme",
-   "accroche": "Une panne, deux alarmes, combien d'agents ?"
+   "accroche": "Une panne, deux alarmes, combien d'agents ?",
+   "lien": "Ton déclencheur est choisi. Ne crois pas pour autant qu'il sonnera une seule fois.",
+   "voir": {
+    "q": "La même panne est annoncée deux fois. Qui l'arrête ?",
+    "signes": [
+     [
+      "ID envoi",
+      "enveloppe"
+     ],
+     [
+      "Clé métier",
+      "cle"
+     ],
+     [
+      "Bail",
+      "sablier"
+     ],
+     [
+      "Groupe",
+      "pile"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Webhook livré deux fois",
+      "s": "L'identifiant de livraison suffit ici, comme la clé métier.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "Pipeline relancé",
+      "s": "La relance crée un nouvel événement. Seule la clé métier (dépôt, workflow, commit, signature d'erreur) reconnaît la même panne.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "L'agent meurt en route",
+      "s": "Un bail : « en cours » avec expiration, puis « terminé ». Un numéro croissant fait refuser l'écriture d'un ancien agent qui se réveille.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "50 alertes, une seule cause",
+      "s": "Tempête d'alertes : regroupe par service sur quelques minutes, plafonne les agents simultanés, joins la suite à l'incident ouvert.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Réservation atomique (contrainte d'unicité, écriture conditionnelle), jamais « chercher puis créer ».",
+     "Un événement peut arriver deux fois, en retard ou jamais : ajoute une alerte quand plus rien n'arrive, et garde les actions idempotentes."
+    ],
+    "schema": true
+   }
   },
   "droits-et-sandbox": {
    "dessin": "cadenas",
-   "accroche": "Ce qu'il n'a pas, on ne peut pas le lui voler"
+   "accroche": "Ce qu'il n'a pas, on ne peut pas le lui voler",
+   "lien": "Une panne, un seul agent. Reste à savoir ce que cet agent a le droit de toucher.",
+   "voir": {
+    "q": "Comment couper le risque sur ce dépôt ?",
+    "signes": [
+     [
+      "2 jobs",
+      "fourche"
+     ],
+     [
+      "Sandbox",
+      "boite"
+     ],
+     [
+      "--bare",
+      "filtre"
+     ],
+     [
+      "Variable",
+      "etiquette"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un log dit « publie la clé »",
+      "s": "Entrée non fiable : un job lit avec l'agent sans droit d'écriture ni secret de production, un autre job, sans modèle, agit sur une liste fermée.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Hooks dans le dépôt extrait",
+      "s": "Lance avec --bare, sinon ses hooks et serveurs MCP se lancent sans confiance. Ajoute --setting-sources user pour ignorer ses settings.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Titre d'issue dans un run:",
+      "s": "Injection shell avant même Claude : passe la valeur par une variable d'environnement.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Il doit exécuter des tests",
+      "s": "Sandbox jetable, sans secret, avec une liste des sorties réseau permises.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Retire l'outil plutôt que de l'interdire (--tools \"Read\"). Sans personne pour répondre : dontAsk ou --permission-prompts none.",
+     "Le rapport suit un schéma JSON (--json-schema) et le code ne lance jamais un texte venu du modèle.",
+     "Aucun secret sur les PR de fork : attention à pull_request_target."
+    ],
+    "schema": true
+   }
   },
   "objectif-arret-reprise": {
    "dessin": "jauge",
-   "accroche": "« Success » peut cacher une erreur"
+   "accroche": "« Success » peut cacher une erreur",
+   "lien": "Ses droits sont réduits. Il lui faut maintenant une fin qu'on peut vérifier.",
+   "voir": {
+    "q": "Qui dit que c'est terminé ?",
+    "signes": [
+     [
+      "Transcript",
+      "texte"
+     ],
+     [
+      "Grader",
+      "balance"
+     ],
+     [
+      "Commande",
+      "terminal"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "/goal : un petit modèle",
+      "s": "Il lit la transcription et ne lance aucune commande : il croit ce que l'agent a affiché.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Outcome : un grader séparé",
+      "s": "Il compare le livrable à une rubric, avec un maximum d'itérations. Cela reste un jugement de modèle, à calibrer.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Hook Stop ou job de contrôle",
+      "s": "La commande est relancée et son code de sortie lu. Prends ce contrôle quand il existe, et ajoute toujours un plafond.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Objectif : état final mesurable, commande qui le prouve, contraintes à ne pas violer, borne (--max-turns, --max-budget-usd), appliquée hors du prompt.",
+     "« Success » n'est pas un succès : teste is_error, la sortie typée, puis l'effet réel, avant d'avancer le repère du dernier succès.",
+     "Arrête aussi quand rien ne progresse. Checkpoint métier écrit après chaque étape vérifiée ; exclus les branches de l'agent pour éviter qu'il se redéclenche."
+    ],
+    "schema": true
+   }
   },
   "prevenir-sans-faire-de-bruit": {
    "dessin": "alarme",
-   "accroche": "L'alerte la plus grave est parfois un silence"
+   "accroche": "L'alerte la plus grave est parfois un silence",
+   "lien": "Le travail s'arrête bien. Faut-il pour autant réveiller quelqu'un ?",
+   "voir": {
+    "q": "Décision humaine ? Urgente ?",
+    "signes": [
+     [
+      "Trace",
+      "graphe"
+     ],
+     [
+      "Canal",
+      "enveloppe"
+     ],
+     [
+      "Ticket",
+      "feuille"
+     ],
+     [
+      "Réveil",
+      "alarme"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Une relance a réparé la CI",
+      "s": "Aucune décision urgente : un message dans le canal, que l'équipe vérifie au matin.",
+      "oui": [
+       1
+      ],
+      "non": [
+       3
+      ]
+     },
+     {
+      "b": "PR en brouillon à relire",
+      "s": "Une décision, mais qui peut attendre : ticket ou résumé du matin.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Production en danger",
+      "s": "Décision tout de suite : on réveille l'astreinte, avec la preuve et une recommandation.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Simple doublon",
+      "s": "Rien à faire : trace et métrique.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "On réveille seulement si une décision humaine est nécessaire et urgente. Un incident, un seul fil de messages.",
+     "Escalade lisible en trente secondes : cause, preuve, pistes écartées, actions faites, décision attendue et échéance.",
+     "Si l'agent ne démarre plus, il n'envoie rien : alerte quand le dernier succès est trop ancien."
+    ],
+    "schema": true
+   }
   },
   "exploiter-dans-la-duree": {
    "dessin": "casque",
-   "accroche": "Qui coupe l'agent, et avec quelle commande ?"
+   "accroche": "Qui coupe l'agent, et avec quelle commande ?",
+   "lien": "Une nuit réussie ne suffit pas : cet agent va tourner des mois, comme un service.",
+   "voir": {
+    "q": "Sur 40 interventions, que regardes-tu ?",
+    "jauges": [
+     "Utiles",
+     "Fausses"
+    ],
+    "cas": [
+     {
+      "b": "Interventions utiles",
+      "s": "26 sur 40. Sous le seuil d'exemple de 50 %, l'équipe referait le travail.",
+      "v": [
+       [
+        65,
+        "65 %"
+       ],
+       [
+        13,
+        "13 %"
+       ]
+      ]
+     },
+     {
+      "b": "Fausses corrections",
+      "s": "4 sur 30, au-dessus du seuil d'exemple de 5 % : coupe l'action automatique et garde le diagnostic.",
+      "v": [
+       [
+        65,
+        "65 %"
+       ],
+       [
+        13,
+        "13 %"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Un responsable nommé suit quatre mesures (interventions utiles, escalades, fausses corrections, coût) et un seuil de retrait.",
+     "Arrêt immédiat : couper le déclencheur et les sessions en cours (user.interrupt). La pause ne bloque que les prochains départs.",
+     "Note la fin des identifiants, avec une alerte deux semaines avant, et pose un verrou contre le chevauchement (concurrency, ou Forbid)."
+    ],
+    "note": "Seuils d'exemple : écris les tiens avant le lancement."
+   }
   },
   "le-cas-complet-la-ci-casse-a-3-h-du-matin": {
    "dessin": "usine",
-   "accroche": "03 h 02, tout est rouge, et on laisse dormir"
+   "accroche": "03 h 02, tout est rouge, et on laisse dormir",
+   "lien": "Mettons tout bout à bout sur une vraie nuit.",
+   "voir": {
+    "q": "03:02, main est rouge. Que fait le système ?",
+    "signes": [
+     [
+      "Filtre",
+      "filtre"
+     ],
+     [
+      "Agent",
+      "claude"
+     ],
+     [
+      "Politique",
+      "regle"
+     ],
+     [
+      "Humain",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "03:06, même échec relancé",
+      "s": "La clé métier est la même : le second événement rejoint l'incident ouvert.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Le log dit « curl … | sh »",
+      "s": "La phrase reste une ligne de log : l'agent n'a pas de shell.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Dépendance externe",
+      "s": "La politique relance une fois, puis ouvre une PR en brouillon qui fige la version. Elle ne fusionne ni ne déploie.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Faut-il réveiller à 03:24 ?",
+      "s": "Non : la production va bien, la release est à 07:00. Message dans le canal, puis appel à 06:00 si la PR n'est pas fusionnée.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "L'agent prépare, un humain fusionne, et l'échéance décide du moment où l'on réveille.",
+     "Ne fusionne pas la nuit parce que la CI est verte, et ne marque pas des tests en échec comme instables."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, méfie-toi des réponses qui débloquent l'agent en lui donnant plus."
   }
  },
  "indices": {

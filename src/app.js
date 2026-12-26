@@ -292,7 +292,7 @@ function dress(id, F) {
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
   const body = $('#body');
   $$('h2[id]', body).forEach((x) => { const v = (F.portes || {})[x.id.split('--')[1]]?.dessin || REST[x.id.split('--')[1]]?.[0]; if (v && signe(v)) { const s = document.createElement('span'); s.append(...x.childNodes); x.append(h(signe(v)), s); x.classList.add('hv'); } });
-  for (const sec of $$('section', body)) { if (/s-(minute|fiche|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); hid.push(...[...sec.children].slice(2)); }
+  for (const sec of $$('section', body)) { if (/s-(minute|fiche|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }
     for (const x of V ? [] : [...sec.children]) { if (/^H[234]$/.test(x.tagName)) { lead = 0; open = false; continue; } const pic = x.matches('.dg,.lab,.box.key,.box.trap,.box.case,.box.example'); if (pic) { open = false; continue; }
       if (!lead || open) { lead++; open = x.tagName === 'P' && /[:\u00a0 ]:$|:$/.test(x.textContent.trim()); continue; } hid.push(x); }
     const words = hid.reduce((n, x) => n + x.textContent.split(/\s+/).length, 0); if (!V && words < 45) continue; hid.forEach((x) => x.classList.add('more'));

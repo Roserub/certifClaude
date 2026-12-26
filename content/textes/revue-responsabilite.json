@@ -29,27 +29,348 @@
  "portes": {
   "le-probleme-ecrire-coute-peu-relire-coute-toujours-autant": {
    "dessin": "pile",
-   "accroche": "Soixante PR à relire, quatre paires d'yeux"
+   "accroche": "Soixante PR à relire, quatre paires d'yeux",
+   "lien": "Le point de départ : les agents écrivent quatre fois plus, l'équipe relit autant qu'avant.",
+   "voir": {
+    "q": "Qui attrape ce défaut au moindre coût ?",
+    "signes": [
+     [
+      "Linter",
+      "regle"
+     ],
+     [
+      "Revue IA",
+      "claude"
+     ],
+     [
+      "Humain",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Erreur mécanique ou de format",
+      "s": "Types et linters, pour presque rien.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Cas limite, code voisin",
+      "s": "La revue IA, avec un contexte neuf : la demande et le diff, sans la justification de l'auteur.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« Faut-il ce changement ? »",
+      "s": "Seul l'humain le voit : intention, architecture. On lui laisse ce que le risque justifie.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Le même agent fait tout",
+      "s": "Sa mauvaise compréhension traverse le code, les tests et la revue : les étages ne sont plus indépendants.",
+      "non": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Empiler des contrôles protège seulement s'ils se trompent différemment : contexte neuf, tests écrits depuis la demande, qui échouent sur l'ancien code.",
+     "Demande au relecteur de réfuter, avec une preuve. L'agent auteur ne peut pas modifier les tests d'acceptation (deny, check requis en CI).",
+     "Test affaibli : assertion élargie, skip, seuil baissé, mock. La CI reste verte."
+    ],
+    "schema": true
+   }
   },
   "calibrer-une-revue-ia-en-shadow-mode": {
    "dessin": "claude",
-   "accroche": "Elle juge tout le monde, et personne ne l'entend"
+   "accroche": "Elle juge tout le monde, et personne ne l'entend",
+   "lien": "La revue IA est un juge : mesure-la avant de lui donner le moindre pouvoir.",
+   "voir": {
+    "q": "La revue IA est-elle fiable ?",
+    "jauges": [
+     "Précision",
+     "Rappel"
+    ],
+    "cas": [
+     {
+      "b": "Tous les commentaires",
+      "s": "325 commentaires, 130 vrais : précision de 40 %. Trop bruyante pour bloquer.",
+      "v": [
+       [
+        40,
+        "40 %"
+       ],
+       [
+        65,
+        "65 %"
+       ]
+      ]
+     },
+     {
+      "b": "Classe critique seule",
+      "s": "57 vrais sur 60 : 95 %, mais la borne basse est à 86 % : 90 % n'est pas démontré.",
+      "v": [
+       [
+        95,
+        "95 %"
+       ],
+       [
+        65,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "190 vrais sur 200",
+      "s": "Même taux de 95 %, mais la borne basse monte à 91 % : démontré.",
+      "v": [
+       [
+        95,
+        "95 %"
+       ],
+       [
+        65,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Shadow mode : commentaires cachés, comparés à une référence humains + IA + défauts échappés, arbitrée à l'aveugle.",
+     "Précision : part des alertes vraies. Rappel : part des vrais défauts vus. Regarde par classe, pas l'exactitude globale.",
+     "Le taux de commentaires acceptés mesure les auteurs, pas la justesse."
+    ],
+    "note": "Le rappel affiché est celui de toute la revue IA, sur 200 défauts."
+   }
   },
   "quand-laisser-la-revue-ia-bloquer-un-merge": {
    "dessin": "barriere",
-   "accroche": "95 % d'alertes vraies, et pourtant c'est non"
+   "accroche": "95 % d'alertes vraies, et pourtant c'est non",
+   "lien": "La précision est prouvée. Quel droit ça donne, exactement ?",
+   "voir": {
+    "q": "Que peut faire la revue sur cette classe ?",
+    "signes": [
+     [
+      "Bloquer",
+      "barriere"
+     ],
+     [
+      "Humain",
+      "humain"
+     ],
+     [
+      "Conseil",
+      "texte"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Précision 98 %, rappel 70 %",
+      "s": "La précision autorise à bloquer. Mais 30 défauts sur 100 échappent : l'inspecteur humain reste.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "57 vrais sur 60",
+      "s": "95 % observés, mais la borne basse (86 %) reste sous 90 % : la revue reste consultative.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Nouveau modèle ou consignes",
+      "s": "La calibration repart de zéro : le check repasse en consultatif le temps de vérifier.",
+      "oui": [
+       2
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Le service Code Review seul",
+      "s": "Il commente et finit en neutral, compté comme réussi : il n'approuve ni ne bloque rien.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "La précision donne le droit de bloquer ; le rappel, celui de se passer de la relecture humaine.",
+     "Bloquer : classe étroite, borne basse à 90 % (exemple), dérogation tracée, retour en consultatif au-delà de 10 % de dérogations.",
+     "Consignes lues sur la branche de base, relecteur en lecture seule et sans secret."
+    ],
+    "schema": true
+   }
   },
   "router-la-revue-selon-le-risque": {
    "dessin": "dossier",
-   "accroche": "Tout relire, c'est ne rien lire"
+   "accroche": "Tout relire, c'est ne rien lire",
+   "lien": "Même avec une revue IA, l'humain ne peut pas tout lire. Trie selon le risque.",
+   "voir": {
+    "q": "Qui relit cette PR ?",
+    "signes": [
+     [
+      "Auto",
+      "engrenage"
+     ],
+     [
+      "1 humain",
+      "humain"
+     ],
+     [
+      "2 humains",
+      "badge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Documentation, tests ajoutés",
+      "s": "Locale et facile à annuler : contrôles automatiques, plus un échantillon relu.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Service appelé, feature flag",
+      "s": "Portée large mais retour facile : un code owner.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Paiement, droits, schéma",
+      "s": "Portée sensible et retour difficile : deux humains, dont un code owner.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Deux questions : que touche une erreur, peut-on l'annuler ? Des règles déterministes fixent le niveau ; un modèle peut le relever, jamais l'abaisser.",
+     "Plafonne la taille des PR, par exemple 400 lignes hors code généré. Ce qu'aucune règle ne couvre est risqué."
+    ],
+    "schema": true
+   }
   },
   "un-humain-proprietaire": {
    "dessin": "telephone",
-   "accroche": "Trois heures du matin : qui décroche ?"
+   "accroche": "Trois heures du matin : qui décroche ?",
+   "lien": "Une fois la revue routée, reste à savoir qui répond du changement.",
+   "voir": {
+    "q": "Cette approbation est-elle valable ?",
+    "signes": [
+     [
+      "Personne",
+      "humain"
+     ],
+     [
+      "Extérieur",
+      "porte"
+     ],
+     [
+      "Dernier",
+      "horloge"
+     ],
+     [
+      "Owner",
+      "badge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un second bot approuve",
+      "s": "Personne n'a lu : réserve l'approbation à une liste de personnes.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Celui qui a lancé l'agent",
+      "s": "Il approuve son propre travail : exige une seconde personne sur le risque élevé.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Approbation, puis commit 2",
+      "s": "Elle portait sur l'ancien code : annule les approbations à chaque push qui change le diff.",
+      "non": [
+       2
+      ]
+     },
+     {
+      "b": "Code owner non sollicité",
+      "s": "CODEOWNERS désigne, mais seule la règle de branche oblige : exige la revue des code owners.",
+      "non": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Chaque changement a un propriétaire humain nommé, qui joint ses preuves. S'il ne sait pas l'expliquer, la PR lui revient sans relecture.",
+     "Approbation valable : une personne extérieure au changement, code owner, qui a vu le dernier commit.",
+     "La mention « généré par IA » informe, elle n'attribue aucune responsabilité."
+    ],
+    "schema": true
+   }
   },
   "reconnaitre-les-faux-controles": {
    "dessin": "tampon",
-   "accroche": "Approuvé en vingt secondes, neuf cents lignes"
+   "accroche": "Approuvé en vingt secondes, neuf cents lignes",
+   "lien": "Des règles peuvent exister sur le papier et ne rien arrêter. Apprends à les repérer.",
+   "voir": {
+    "q": "Ce contrôle peut-il dire non ?",
+    "signes": [
+     [
+      "Façade",
+      "feuille"
+     ],
+     [
+      "Réel",
+      "bouclier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Check requis en neutral",
+      "s": "GitHub le compte comme réussi : fais échouer explicitement le cas « non évalué ».",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Reviewed-by par script",
+      "s": "N'importe qui écrit cette ligne : exige une approbation enregistrée par la plateforme.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Défauts semés exprès",
+      "s": "On glisse des bugs connus et on compte ce que chaque étage arrête : la preuve qu'un contrôle marche.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un contrôle qui ne peut jamais dire non est décoratif.",
+     "Interdire l'IA, mesurer la part de code généré ou ajouter un second modèle ne nomme personne qui répond du changement.",
+     "Demande qui peut contourner chaque contrôle et quand il a dit non pour la dernière fois."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, repère les propositions qui ne nomment personne ni ne prouvent rien."
   }
  },
  "indices": {

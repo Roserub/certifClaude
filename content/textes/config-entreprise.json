@@ -29,31 +29,379 @@
  "portes": {
   "d-ou-vient-la-politique": {
    "dessin": "panneau",
-   "accroche": "Une clé ajoutée en haut, quarante règles désactivées"
+   "accroche": "Une clé ajoutée en haut, quarante règles désactivées",
+   "lien": "Première question : où écrire une règle pour qu'elle atteigne toutes les machines ?",
+   "voir": {
+    "q": "Plusieurs canaux livrent une politique. Lequel s'applique ?",
+    "signes": [
+     [
+      "Console",
+      "nuage"
+     ],
+     [
+      "MDM",
+      "usine"
+     ],
+     [
+      "Fichier",
+      "dossier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "La console livre une clé",
+      "s": "Elle passe devant : le MDM et le fichier sont écartés en bloc, sans avertissement. Seule la fusion (\"merge\") garde les deux.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Session via Bedrock ou clé API",
+      "s": "La politique de la console ne l'atteint pas. Utilise le MDM ou le fichier.",
+      "oui": [
+       1,
+       2
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Une CI avec clé API",
+      "s": "Dépose managed-settings.json dans l'image du runner, ou remplace la clé par un token de ton organisation claude.ai.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : console (server-managed), puis MDM, puis fichier. Le premier non vide gagne, sauf managedSourcesBehavior à \"merge\" dans le plus haut.",
+     "Postes gérés : MDM. Sessions cloud et postes non gérés : console. CI : fichier dans l'image. /status montre le canal retenu."
+    ],
+    "note": "forceRemoteSettingsRefresh bloque le démarrage sans politique fraîche (fail closed).",
+    "schema": true
+   }
   },
   "ce-que-le-developpeur-peut-encore-changer": {
    "dessin": "cadenas",
-   "accroche": "Ta liste est fermée ? Il vient d'y ajouter une ligne"
+   "accroche": "Ta liste est fermée ? Il vient d'y ajouter une ligne",
+   "lien": "La politique arrive. Mais le développeur peut-il encore la compléter ou la contourner ?",
+   "voir": {
+    "q": "Que faut-il ajouter pour que la règle tienne ?",
+    "signes": [
+     [
+      "Verrou",
+      "cadenas"
+     ],
+     [
+      "Interdire",
+      "barriere"
+     ],
+     [
+      "Hook",
+      "oeil"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Il ajoute une commande permise",
+      "s": "Les listes s'additionnent : ajoute allowManagedPermissionRulesOnly (ou le verrou allowManaged…Only de la liste).",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Un dépôt lance son script",
+      "s": "allowManagedHooksOnly : seuls les hooks gérés (et ceux d'une appli via l'Agent SDK ou d'un plugin imposé) tournent.",
+      "oui": [
+       0,
+       2
+      ]
+     },
+     {
+      "b": "Il passe en bypassPermissions",
+      "s": "disableBypassPermissionsMode à \"disable\" retire le mode. La session démarre quand même, dans un autre mode.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Valeur simple : la politique gagne. Liste : tout s'additionne, sauf verrou. defaultMode choisit le mode de départ, il n'interdit rien.",
+     "Interdire bypass ne fait pas échouer un job : en default, les appels à approuver sont refusés. En CI, mets dontAsk (refuse le reste) et une allowlist courte."
+    ]
+   }
   },
   "empiler-les-controles": {
    "dessin": "bouclier",
-   "accroche": "Quatre façons de faire sortir le même fichier"
+   "accroche": "Quatre façons de faire sortir le même fichier",
+   "lien": "Une règle ne suffit pas seule : regarde jusqu'où chaque contrôle arrête une fuite.",
+   "voir": {
+    "q": "Un fichier veut sortir par 4 chemins. Combien sont fermés ?",
+    "jauges": [
+     "Chemins fermés"
+    ],
+    "cas": [
+     {
+      "b": "Deny sur curl",
+      "s": "1 chemin sur 4 : un script Python ou un serveur MCP passe.",
+      "v": [
+       [
+        25,
+        "1 sur 4"
+       ]
+      ]
+     },
+     {
+      "b": "Sandbox, domaines gérés",
+      "s": "3 sur 4. Elle ne couvre ni les hooks ni les serveurs MCP locaux.",
+      "v": [
+       [
+        75,
+        "3 sur 4"
+       ]
+      ]
+     },
+     {
+      "b": "Conteneur, réseau filtré",
+      "s": "4 sur 4 : la vraie frontière pour du code hostile (conteneur jetable ou VM).",
+      "v": [
+       [
+        100,
+        "4 sur 4"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "La sandbox n'est pas active par défaut. Pour l'exiger : enabled, failIfUnavailable (sinon elle est sautée si une dépendance manque), allowUnsandboxedCommands à false.",
+     "Serveurs MCP : filtre par serverUrl ou serverCommand, jamais par serverName, que l'utilisateur choisit."
+    ],
+    "note": "Les chemins : curl, curl caché dans sh -c, script Python, serveur MCP local.",
+    "schema": true
+   }
   },
   "router-vers-le-modele": {
    "dessin": "pont",
-   "accroche": "Une gateway obligatoire, ou une panne de plus ?"
+   "accroche": "Une gateway obligatoire, ou une panne de plus ?",
+   "lien": "Les actions sont bornées. Reste le chemin que prend le trafic jusqu'au modèle.",
+   "voir": {
+    "q": "Comment imposer la route vers le modèle ?",
+    "signes": [
+     [
+      "Profil",
+      "feuille"
+     ],
+     [
+      "MDM",
+      "usine"
+     ],
+     [
+      "Gateway",
+      "pont"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Adresse dans le profil shell",
+      "s": "ANTHROPIC_BASE_URL dans le profil propose un chemin sans l'imposer : on peut passer par Bedrock à la place.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Liste des fournisseurs gérée",
+      "s": "allowedProviders et l'adresse de la gateway, livrés par MDM ou fichier : une autre session est refusée au démarrage.",
+      "oui": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Besoin de budgets et d'audit",
+      "s": "Une gateway garde les clés côté serveur, mais ajoute de la latence et un service critique de plus.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Sur un cloud tiers, épingle les versions de modèle pour décider toi-même du jour du changement.",
+     "Ces réglages ne valent que pour Claude Code : un script qui appelle l'API se contrôle par les clés et le réseau."
+    ],
+    "schema": true
+   }
   },
   "voir-l-usage-et-le-cout": {
    "dessin": "graphe",
-   "accroche": "Ce que le tableau de bord ne te montrera jamais"
+   "accroche": "Ce que le tableau de bord ne te montrera jamais",
+   "lien": "Une fois la route en place, il faut voir qui consomme quoi.",
+   "voir": {
+    "q": "Où trouves-tu le chiffre ?",
+    "signes": [
+     [
+      "Console",
+      "ecran"
+     ],
+     [
+      "OTel",
+      "graphe"
+     ],
+     [
+      "Gateway",
+      "pont"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Coût par développeur (Console)",
+      "s": "La Claude Code Analytics API et le tableau de bord de la Console donnent le détail, même sans rien avoir configuré sur les postes.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Sur Bedrock ou Vertex AI",
+      "s": "Les tableaux de bord d'Anthropic ne les couvrent pas : OpenTelemetry (standard de métriques et logs) ou gateway.",
+      "oui": [
+       1,
+       2
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Coût par équipe",
+      "s": "OpenTelemetry avec OTEL_RESOURCE_ATTRIBUTES fixé dans les managed settings de chaque groupe.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Le coût affiché est une estimation au tarif public ; la facture reste la référence.",
+     "Le contenu des prompts est masqué par défaut : avant de l'enregistrer, base légale, accès limité, conservation courte."
+    ]
+   }
   },
   "headless-et-ci": {
    "dessin": "code",
-   "accroche": "Le job est vert. Il n'a rien fait."
+   "accroche": "Le job est vert. Il n'a rien fait.",
+   "lien": "Sur un runner, personne ne répond aux questions : tout se décide avant le lancement.",
+   "voir": {
+    "q": "Quel risque en CI, quel garde-fou ?",
+    "signes": [
+     [
+      "dontAsk",
+      "barriere"
+     ],
+     [
+      "Sans dépôt",
+      "filtre"
+     ],
+     [
+      "2 jobs",
+      "fourche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Des fichiers sont réécrits",
+      "s": "acceptEdits les accepte. Passe en dontAsk avec la même allowlist courte.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Le dépôt apporte un hook",
+      "s": "--setting-sources user, ou settingSources: [] dans l'Agent SDK, ignore ses réglages. Les managed settings restent.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Une PR externe vole un secret",
+      "s": "Un premier job analyse avec un token en lecture et le seul accès au modèle ; un second, qui détient la clé, publie.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Ajoute --max-budget-usd et un délai. Le verrou hors de portée de l'auteur du workflow : managed-settings.json dans l'image, sans root.",
+     "Agent SDK : allowedTools approuve, tools limite les outils intégrés ; settingSources: [] n'isole pas des clients entre eux. Un sous-agent sans tools hérite."
+    ]
+   }
   },
   "gouverner-ce-qui-est-partage": {
    "dessin": "sablier",
-   "accroche": "Tout objet partagé devrait avoir une date de retrait"
+   "accroche": "Tout objet partagé devrait avoir une date de retrait",
+   "lien": "Dernier sujet : les Skills, prompts et serveurs MCP que tout le monde réutilise.",
+   "voir": {
+    "q": "Cette demande, comment la traiter ?",
+    "signes": [
+     [
+      "Imposer",
+      "tampon"
+     ],
+     [
+      "Borner",
+      "liste"
+     ],
+     [
+      "Piloter",
+      "boussole"
+     ],
+     [
+      "Exception",
+      "horloge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Protéger les secrets",
+      "s": "Grave et identique pour tous : impose. Dans des groupes Enterprise, répète l'interdiction partout, ils ne fusionnent pas.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Serveurs MCP ou modèles",
+      "s": "Besoins différents mais écart grave : liste approuvée. Un serveur MCP demande un propriétaire, une date de revue, une identité par personne.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Skill : plus vite, plus de bugs",
+      "s": "Ne généralise pas sur l'adoption seule : garde le pilote, corrige, remesure les défauts échappés.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Une équipe veut déroger",
+      "s": "Exception écrite : raison, propriétaire, date de fin, contrôle compensatoire, revue. Sans date de fin, elle devient la règle.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Entrée avec propriétaire, pilote, version épinglée, revue, puis retrait avec blocage technique (deniedMcpServers, forceRemoveDeletedPlugins).",
+     "Mesure le résultat : défauts échappés, délai de livraison, taux de rollback."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les idées fausses sur la politique d'entreprise."
   }
  },
  "indices": {

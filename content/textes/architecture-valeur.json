@@ -29,23 +29,337 @@
  "portes": {
   "lire-la-chaine-de-bout-en-bout": {
    "dessin": "cadenas",
-   "accroche": "Le salaire du voisin s'affiche. Où était la porte ?"
+   "accroche": "Le salaire du voisin s'affiche. Où était la porte ?",
+   "lien": "Avant de dimensionner quoi que ce soit, lis le système en quatre temps.",
+   "voir": {
+    "q": "Où est le défaut dans la chaîne ?",
+    "signes": [
+     [
+      "Entrée",
+      "porte"
+     ],
+     [
+      "Traitement",
+      "engrenage"
+     ],
+     [
+      "Sortie",
+      "boite"
+     ],
+     [
+      "Feedback",
+      "reprise"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Avis clients jamais lus",
+      "s": "Le quatrième temps manque : un avis corrigé doit devenir un cas d'eval, puis corriger l'index ou le prompt.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Compte de service qui voit tout",
+      "s": "Une consigne ne protège pas : ton code filtre la recherche avec l'identité vérifiée, avant le contexte de Claude.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Réponse d'un cache par question",
+      "s": "La clé du cache ne porte que la question : un stagiaire reçoit la réponse destinée à un directeur. Ajoute l'identité.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Quatre temps : entrée, traitement, sortie, feedback. À chacun : charge, maintenance, accès.",
+     "Le contrôle d'accès se fait dans la recherche, les outils et les caches, pas dans le prompt.",
+     "Ne verse pas les réponses de Claude dans l'index sur un clic « utile » sans validation."
+    ],
+    "schema": true
+   }
   },
   "trouver-ce-qui-casse-en-premier": {
    "dessin": "pont",
-   "accroche": "Le coupable n'est pas celui qu'on regarde"
+   "accroche": "Le coupable n'est pas celui qu'on regarde",
+   "lien": "La chaîne est dessinée : trouve maintenant le maillon qui cède le premier.",
+   "voir": {
+    "q": "120 demandes par minute : qui cède ?",
+    "jauges": [
+     "Charge",
+     "Capacité"
+    ],
+    "note": "Barres à l'échelle du cas.",
+    "cas": [
+     {
+      "b": "Conseillers : 10 personnes",
+      "s": "5 % des demandes à 4 minutes : 50 demandes par minute. C'est le goulot, à 240 % de charge.",
+      "v": [
+       [
+        100,
+        "240 %"
+       ],
+       [
+        50,
+        "50/min"
+       ]
+      ]
+     },
+     {
+      "b": "Tokens d'entrée",
+      "s": "167 demandes par minute, soit 72 % de charge. Le cache lu ne compte pas dans la limite : sans lui, 42.",
+      "v": [
+       [
+        30,
+        "72 %"
+       ],
+       [
+        84,
+        "167/min"
+       ]
+      ]
+     },
+     {
+      "b": "CRM : 20 connexions",
+      "s": "1,5 s par appel, donc 800 par minute. À 12 s, il n'en traite plus que 100 : la file s'allonge sans 429.",
+      "v": [
+       [
+        6,
+        "15 %"
+       ],
+       [
+        100,
+        "800/min"
+       ]
+      ]
+     },
+     {
+      "b": "Cache perdu",
+      "s": "Une ligne variable dans le system prompt, comme l'heure, casse le cache : les tokens sont de nouveau comptés dans la limite.",
+      "v": [
+       [
+        72,
+        ""
+       ],
+       [
+        25,
+        "42/min"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Divise la limite de chaque composant par la consommation d'une demande : la plus petite capacité donne le goulot.",
+     "Outil lent : connexions occupées = appels par seconde × durée (loi de Little). Sans 429, ne demande pas plus de quota.",
+     "Vise 70 à 80 % d'occupation des humains. Escalade : moins de cas inutiles, des cas plus courts, un ordre de priorité."
+    ],
+    "schema": true
+   }
   },
   "la-maintenance-ou-ce-qui-casse-dans-six-mois": {
    "dessin": "horloge",
-   "accroche": "Personne ne le répare, tout le monde s'en sert"
+   "accroche": "Personne ne le répare, tout le monde s'en sert",
+   "lien": "Ça tient au lancement. La vraie question est : et dans six mois ?",
+   "voir": {
+    "q": "Qu'est-ce qui lâche avec le temps ?",
+    "signes": [
+     [
+      "Index",
+      "livre"
+     ],
+     [
+      "Evals",
+      "graphe"
+     ],
+     [
+      "Personne",
+      "humain"
+     ],
+     [
+      "Coût",
+      "piece"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Documents périmés cités",
+      "s": "Si personne ne suit l'âge de l'index, l'assistant affirme des choses fausses avec assurance : il faut un responsable.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Prochain modèle",
+      "s": "Sans evals, chaque migration est un pari.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Composant compris par un seul",
+      "s": "Une personne part et personne ne sait réparer.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Un agent de plus",
+      "s": "Chaque composant ajouté a un coût : compte par exemple une demi-journée d'entretien par mois.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Une qualité qui baisse sans alerte désigne la maintenance et le feedback.",
+     "Demande : combien d'endroits modifier, qui est prévenu, que se passe-t-il au prochain modèle, qui seul comprend."
+    ]
+   }
   },
   "choisir-par-la-valeur": {
    "dessin": "balance",
-   "accroche": "Le meilleur score a perdu. Le moins cher aussi"
+   "accroche": "Le meilleur score a perdu. Le moins cher aussi",
+   "lien": "Le système tient la charge. Reste à choisir l'option qui vaut le plus.",
+   "voir": {
+    "q": "Plafond 0,50 €, p95 sous 10 s : laquelle ?",
+    "jauges": [
+     "Valeur nette",
+     "p95"
+    ],
+    "cas": [
+     {
+      "b": "Appel simple",
+      "s": "0,02 €, 62 % de réussite, 2 s : possible, mais il laisse 38 % des demandes à une personne.",
+      "v": [
+       [
+        77,
+        "2,15 €"
+       ],
+       [
+        10,
+        "2 s"
+       ]
+      ]
+     },
+     {
+      "b": "Workflow avec recherche",
+      "s": "0,09 €, 81 %, 6 s : respecte tout et a la plus haute valeur nette des options restantes.",
+      "v": [
+       [
+        98,
+        "2,75 €"
+       ],
+       [
+        30,
+        "6 s"
+       ]
+      ]
+     },
+     {
+      "b": "Agent",
+      "s": "Valeur nette 2,78 €, mais p95 de 19 s : il viole le SLA (délai promis), donc éliminé avant le classement.",
+      "v": [
+       [
+        100,
+        "2,78 €"
+       ],
+       [
+        95,
+        "19 s"
+       ]
+      ]
+     },
+     {
+      "b": "Multi-agent",
+      "s": "1,10 € dépasse le plafond et 45 s dépassent le SLA.",
+      "v": [
+       [
+        73,
+        "2,05 €"
+       ],
+       [
+        100,
+        "45 s"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Les contraintes éliminent d'abord, la valeur nette (réussite × valeur d'une réussite − coût) classe ensuite.",
+     "Le levier du décideur choisit la métrique (efficacité, productivité, transformation, coût, SLA). Sur un système existant, dépense sur l'exigence manquée.",
+     "Sous budget fixe, compare la valeur nette ; compte la valeur produite avant l'échéance : couverture × volume restant."
+    ],
+    "schema": true
+   }
   },
   "un-roi-qui-resiste-aux-questions": {
    "dessin": "graphe",
-   "accroche": "380 % sur le papier, 13 % pour de vrai"
+   "accroche": "380 % sur le papier, 13 % pour de vrai",
+   "lien": "La valeur annoncée est belle. Elle va devoir survivre aux questions.",
+   "voir": {
+    "q": "Ce ROI, première année, tient-il ?",
+    "jauges": [
+     "Gain",
+     "Coût"
+    ],
+    "note": "En milliers d'euros (k€), même échelle.",
+    "cas": [
+     {
+      "b": "Dossier optimiste",
+      "s": "Tous l'utilisent, chaque minute rapporte, maintenance oubliée : 380 % annoncés.",
+      "v": [
+       [
+        100,
+        "1 021 k€"
+       ],
+       [
+        21,
+        "212 k€"
+       ]
+      ]
+     },
+     {
+      "b": "Dossier défendable",
+      "s": "60 % d'adoption, moitié du temps réutilisé, 72 000 € de maintenance : ROI de 13 %.",
+      "v": [
+       [
+        30,
+        "306 k€"
+       ],
+       [
+        27,
+        "271 k€"
+       ]
+      ]
+     },
+     {
+      "b": "Sensibilité",
+      "s": "Le gain ne couvre plus le coût si l'adoption tombe sous 53 % ou le temps réutilisé sous 44 % : mesure-les dans un pilote.",
+      "v": [
+       [
+        27,
+        ""
+       ],
+       [
+        27,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "ROI = (gain − coût) ÷ coût. Vérifie trois lignes : adoption, temps réellement réutilisé, maintenance.",
+     "À valeur comparable, prends l'option réversible. Un pilote écrit d'avance population, durée, budget, mesure, seuil de succès et critère d'arrêt."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les achats et les calculs qui ne touchent pas le vrai problème."
   }
  },
  "indices": {

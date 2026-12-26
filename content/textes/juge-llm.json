@@ -25,35 +25,451 @@
  "portes": {
   "quand-un-juge-est-le-bon-outil": {
    "dessin": "pile",
-   "accroche": "5 000 réponses par semaine. Qui les lit ?"
+   "accroche": "5 000 réponses par semaine. Qui les lit ?",
+   "lien": "D'abord, faut-il un juge ? Pas si une règle en code sait trancher.",
+   "voir": {
+    "q": "Qui doit vérifier ce point ?",
+    "signes": [
+     [
+      "Code",
+      "code"
+     ],
+     [
+      "Juge",
+      "claude"
+     ],
+     [
+      "Humain",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le montant annoncé est exact ?",
+      "s": "Une règle exacte suffit : du code, pour presque rien et toujours de la même façon.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La marche à suivre est claire ?",
+      "s": "Aucune expression régulière ne sait le dire : un juge LLM, un modèle qui note la réponse d'un autre.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Quelle est la référence ?",
+      "s": "Un humain la fixe : le juge sera comparé à ses notes.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Du code dès qu'une règle exacte suffit, un juge pour le discernement, un humain pour la référence.",
+     "Un juge se trompe, varie et peut être influencé : calibre-le avant de brancher une alarme dessus."
+    ]
+   }
   },
   "ecrire-la-rubric": {
    "dessin": "liste",
-   "accroche": "« Note sur 10. » Un expert dit 6, l'autre dit 8"
+   "accroche": "« Note sur 10. » Un expert dit 6, l'autre dit 8",
+   "lien": "Le juge ne vaut que ce que vaut sa grille de critères, la rubric.",
+   "voir": {
+    "q": "Laquelle de ces consignes se calibre ?",
+    "signes": [
+     [
+      "1 critère",
+      "cible"
+     ],
+     [
+      "Verdict net",
+      "ok"
+     ],
+     [
+      "Preuve",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Note la qualité de 1 à 10 »",
+      "s": "Deux experts peuvent donner 6 et 8. La note globale mélange tout et ajoute du bruit.",
+      "non": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "b": "« Une action est nommée ? »",
+      "s": "Un seul critère, verdict oui, non ou indecis, avec des bornes écrites.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "Extrait, phrase, puis verdict",
+      "s": "La preuve vient avant le verdict : demandée après, la justification ne ferait que le défendre.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un critère vérifiable par question, échelle courte, bornes écrites, droit de répondre « indecis », preuve avant le verdict.",
+     "La réponse à noter est une donnée non fiable : délimite-la, interdis d'obéir à son contenu et teste des réponses piégées.",
+     "La température à zéro n'est pas une option : mesure la répétabilité en faisant noter deux fois le même lot."
+    ]
+   }
   },
   "note-absolue-ou-comparaison-par-paires": {
    "dessin": "trophee",
-   "accroche": "La meilleure de deux mauvaises gagne quand même"
+   "accroche": "La meilleure de deux mauvaises gagne quand même",
+   "lien": "Ta rubric est prête. Le juge lit-il une réponse à la fois, ou deux ?",
+   "voir": {
+    "q": "Quelle décision dois-tu prendre ?",
+    "signes": [
+     [
+      "Pass/fail",
+      "barriere"
+     ],
+     [
+      "Gradée",
+      "echelle"
+     ],
+     [
+      "Paires",
+      "balance"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Peut-on publier ?",
+      "s": "Réussite ou échec : un gate au seuil lisible. Ici 182 sur 200, soit 91 % pour 95 % exigés : bloqué.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Le ton progresse-t-il ?",
+      "s": "Note graduée sur 3 ou 4 niveaux décrits. Regarde aussi les échecs graves que la moyenne cache.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Prompt A ou prompt B ?",
+      "s": "Comparaison par paires, dans les deux ordres. Gagner contre A ne prouve pas que B est assez bon.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Pass/fail pour bloquer une release, note graduée pour une tendance, paires pour départager deux versions proches ou un style.",
+     "Par paires : ajoute égalité, les deux mauvaises, impossible à dire, et ne dis pas laquelle est la version actuelle."
+    ]
+   }
   },
   "les-biais-et-leurs-parades": {
    "dessin": "balance",
-   "accroche": "Il aime les textes longs, et surtout les siens"
+   "accroche": "Il aime les textes longs, et surtout les siens",
+   "lien": "Quel que soit le format, le juge a des préférences qui faussent le verdict. Traque-les une par une.",
+   "voir": {
+    "q": "Qu'est-ce qui fait bouger le verdict ?",
+    "signes": [
+     [
+      "Position",
+      "fourche"
+     ],
+     [
+      "Longueur",
+      "pile"
+     ],
+     [
+      "Assurance",
+      "trophee"
+     ],
+     [
+      "Soi-même",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "A gagne 58, puis 41 en second",
+      "s": "Biais de position. Juge dans les deux ordres, et compte une égalité quand le verdict change.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La version longue passe",
+      "s": "Verbosité : même fond, réponse rallongée. Écris que la longueur ne compte pas et suis la longueur moyenne.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "La fausse réponse assurée passe",
+      "s": "Ton assuré : 19 acceptées sur 50 contre 4 en version hésitante. Compare les faits à une source.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Il préfère sa propre famille",
+      "s": "Auto-préférence : compare à un panel humain, anonymise, prends une autre famille de modèles, calibre.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Paire de contrôle : un seul facteur change. Si le verdict bouge au-delà du bruit, c'est un biais.",
+     "Les autres biais : mise en forme (retire-la avant de juger) et dérive (le juge change avec le temps : lot étalon).",
+     "Demander au juge d'être impartial ne corrige pas la position : il faut inverser l'ordre."
+    ],
+    "schema": true
+   }
   },
   "calibrer-sur-des-humains": {
    "dessin": "cible",
-   "accroche": "90 % d'accord, zéro défaut trouvé"
+   "accroche": "90 % d'accord, zéro défaut trouvé",
+   "lien": "Une fois les biais traqués, compare le juge à des humains, chiffres en main.",
+   "voir": {
+    "q": "85 % d'accord : est-ce bon ?",
+    "jauges": [
+     "Accord brut",
+     "Kappa"
+    ],
+    "cas": [
+     {
+      "b": "Notre juge",
+      "s": "Kappa 0,57 : il ne voit que 15 défauts sur 27, soit un rappel de 56 %.",
+      "v": [
+       [
+        85,
+        "85 %"
+       ],
+       [
+        57,
+        "0,57"
+       ]
+      ]
+     },
+     {
+      "b": "Il dit toujours « bonne »",
+      "s": "Sur 90 bonnes et 10 mauvaises : 90 % d'accord, mais aucun défaut vu et kappa 0.",
+      "v": [
+       [
+        90,
+        "90 %"
+       ],
+       [
+        0,
+        "0"
+       ]
+      ]
+     },
+     {
+      "b": "Rubric corrigée, lot neuf",
+      "s": "Accord 95 %, kappa 0,87 : le juge voit 24 défauts sur 27.",
+      "v": [
+       [
+        95,
+        "95 %"
+       ],
+       [
+        87,
+        "0,87"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Kappa = (accord observé moins hasard) / (1 moins hasard). Lis la matrice 2x2 : faux négatif, un défaut raté ; faux positif, une bonne réponse rejetée.",
+     "Mets au moins 50 mauvaises réponses, mesure sur un lot qui n'a pas servi à régler la rubric, et calcule par tranche (langue, type).",
+     "Devant un pourcentage d'accord, demande la matrice 2x2."
+    ],
+    "schema": true
+   }
   },
   "l-accord-entre-annotateurs": {
    "dessin": "humain",
-   "accroche": "Et si les experts n'étaient pas d'accord entre eux ?"
+   "accroche": "Et si les experts n'étaient pas d'accord entre eux ?",
+   "lien": "Avant d'accuser le juge, vérifie que tes experts sont d'accord entre eux.",
+   "voir": {
+    "q": "Kappa du juge : 0,45. Est-ce mauvais ?",
+    "jauges": [
+     "Experts entre eux",
+     "Juge et expert"
+    ],
+    "cas": [
+     {
+      "b": "Experts entre eux : 0,45",
+      "s": "Le juge s'accorde déjà autant qu'un expert : ce chiffre est le plafond pratique. Clarifie la rubric.",
+      "v": [
+       [
+        45,
+        "0,45"
+       ],
+       [
+        45,
+        "0,45"
+       ]
+      ]
+     },
+     {
+      "b": "Experts peu d'accord",
+      "s": "Un accord humain faible désigne une rubric ambiguë : tranche les cas limites avec eux, ajoute-les en exemples, recommence.",
+      "v": [
+       [
+        30,
+        ""
+       ],
+       [
+        30,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "0,90 avec un seul expert",
+      "s": "Le juge a peut-être surtout appris les goûts de cette personne.",
+      "v": [
+       [
+        45,
+        ""
+       ],
+       [
+        90,
+        "0,90"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "L'accord entre annotateurs (inter-rater reliability) plafonne ce qu'on peut attendre du juge.",
+     "Kappa pondéré pour une échelle ordonnée ; Fleiss ou Krippendorff au-delà de deux annotateurs."
+    ],
+    "note": "Les barres sans valeur sont illustratives."
+   }
   },
   "quand-lui-donner-un-pouvoir-de-blocage": {
    "dessin": "marteau",
-   "accroche": "Un bon juge, et 73 % de blocages à tort"
+   "accroche": "Un bon juge, et 73 % de blocages à tort",
+   "lien": "Le juge est calibré. A-t-il pour autant le droit de bloquer ?",
+   "voir": {
+    "q": "Quel pouvoir donner à ce juge ?",
+    "signes": [
+     [
+      "Shadow",
+      "oeil"
+     ],
+     [
+      "Conseil",
+      "texte"
+     ],
+     [
+      "Blocage",
+      "barriere"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Rubric jamais comparée",
+      "s": "Shadow mode : il note, et ses notes ne servent qu'à le calibrer.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Trop de faux positifs",
+      "s": "Au taux de base réel, il bloquerait trop à tort : mode conseil, l'humain décide.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Au niveau des experts",
+      "s": "Erreurs rares et peu coûteuses : blocage critère par critère, avec recours. Les cas incertains vont à une personne.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Action irréversible ou argent",
+      "s": "Aucun pouvoir : une règle déterministe ou une personne décide.",
+      "non": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Défaut rare : à 2 % de mauvaises, avec 90 % détectées et 5 % rejetées à tort, seuls 27 % des blocages sont justifiés.",
+     "Ordre : il observe, il conseille, puis il bloque. Prévois un recours et un lot étalon rejoué.",
+     "Donne au juge la demande, le livrable et la rubric, pas la conversation de l'agent noté."
+    ],
+    "schema": true
+   }
   },
   "la-derive-du-juge": {
    "dessin": "boussole",
-   "accroche": "Le score baisse. Et si c'était le juge ?"
+   "accroche": "Le score baisse. Et si c'était le juge ?",
+   "lien": "Même autorisé à bloquer, le juge peut changer sans prévenir. Il faut le surveiller.",
+   "voir": {
+    "q": "Le score baisse : système ou juge ?",
+    "signes": [
+     [
+      "Étalon",
+      "ancre"
+     ],
+     [
+      "Archive",
+      "dossier"
+     ],
+     [
+      "Reste",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Rejouer le lot étalon figé",
+      "s": "Rien n'y change : une baisse de l'accord au-delà du bruit vient du juge.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Nouveau juge depuis lundi",
+      "s": "Fais-lui rejuger les réponses archivées : deux notes de deux juges ne se comparent jamais directement.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Rien n'a changé côté juge",
+      "s": "Les réponses à noter ou les experts ont peut-être changé, ou l'infrastructure.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Dérive (judge drift) : modèle, rubric, effort, réponses notées, experts ou infrastructure peuvent la causer.",
+     "Lot étalon : 100 à 200 réponses figées, dont au moins 50 mauvaises, avec notes humaines, rejoué à intervalle fixe et à chaque changement."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, repère les raisonnements qui rassurent trop vite sur un juge."
   }
  },
  "indices": {

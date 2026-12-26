@@ -29,39 +29,481 @@
  "portes": {
   "ce-que-ton-apm-ne-voit-pas": {
    "dessin": "code",
-   "accroche": "Statut 200, et une date de livraison inventée"
+   "accroche": "Statut 200, et une date de livraison inventée",
+   "lien": "Ton agent répond, tout est en 200, et pourtant il s'est trompé. Pourquoi ne le vois-tu pas ?",
+   "voir": {
+    "q": "Que dois-tu pouvoir lire dans la trace ?",
+    "signes": [
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Arrêt",
+      "drapeau"
+     ],
+     [
+      "Documents",
+      "feuille"
+     ],
+     [
+      "Version",
+      "tampon"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Mauvais numéro cherché",
+      "s": "Quel outil Claude a choisi, avec quels arguments, et ce qu'il a reçu.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Réponse coupée",
+      "s": "Pourquoi la boucle s'est arrêtée : réponse finie, limite de tokens, refus ou nombre maximal de tours.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Date inventée",
+      "s": "Quels documents Claude avait reçus quand il l'a affirmée.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Depuis un déploiement",
+      "s": "Quelle version du prompt, des outils et du modèle était en service.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Dans un microservice, le chemin est dans le code. Dans un agent, c'est le modèle qui le choisit à chaque exécution : la trace doit le raconter."
+    ]
+   }
   },
   "anatomie-d-une-trace-d-agent": {
    "dessin": "loupe",
-   "accroche": "Deux oublis coûtent cher"
+   "accroche": "Deux oublis coûtent cher",
+   "lien": "La réponse à ces questions, c'est une trace découpée en étapes, les spans.",
+   "voir": {
+    "q": "Quel span porte l'information ?",
+    "signes": [
+     [
+      "Tâche",
+      "dossier"
+     ],
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Documents",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Coupure ou refus ?",
+      "s": "Le span d'appel modèle : stop_reason, modèle demandé et modèle qui a répondu, tokens.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Résultat vide en succès",
+      "s": "Le span d'outil : la taille du résultat, sinon Claude peut inventer ce qui manque.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Depuis quel déploiement ?",
+      "s": "Le span de tâche, la racine : version du prompt et des outils, tenant (entreprise cliente) opaque, issue finale.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La bonne source était là ?",
+      "s": "Le span de recherche : id et version des documents, scores, nombre de résultats.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Une tâche, une trace : le sous-agent est une branche, pas une trace à part.",
+     "Sans stop_reason, une réponse coupée ressemble à une complète. Une issue finale dans une liste fermée permet d'alerter."
+    ],
+    "schema": true
+   }
   },
   "deux-points-d-observation": {
    "dessin": "oeil",
-   "accroche": "Même nom, deux spans : lequel est de trop ?"
+   "accroche": "Même nom, deux spans : lequel est de trop ?",
+   "lien": "Qui écrit ces spans ? Deux observateurs, qui ne voient pas la même chose.",
+   "voir": {
+    "q": "Qui peut voir cela ?",
+    "signes": [
+     [
+      "SDK",
+      "boite"
+     ],
+     [
+      "API",
+      "nuage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Ton propre outil",
+      "s": "Lancé par le tool runner du SDK : seul le SDK le voit.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Une recherche web serveur",
+      "s": "Seule l'API voit ce qui se passe de son côté : outils serveur, chaque passage du modèle, tours Managed Agents.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Via Bedrock ou Foundry",
+      "s": "Seul le SDK le trace.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Une requête Messages",
+      "s": "Les deux la voient : deux spans du même nom, anthropic.messages.create, reliés par traceparent.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Vide le tampon avant la fin du processus : shutdown() pour un job ou sur SIGTERM, force_flush() à chaque appel sur AWS Lambda, après la fermeture du span racine."
+    ],
+    "note": "Sans ce vidage, les derniers spans sont perdus sans aucune erreur.",
+    "schema": true
+   }
   },
   "propager-le-contexte-jusqu-aux-sous-agents": {
    "dessin": "claude",
-   "accroche": "Quatre traces, aucun lien, une erreur en fuite"
+   "accroche": "Quatre traces, aucun lien, une erreur en fuite",
+   "lien": "Pour que ces spans se relient, un identifiant doit voyager avec le travail.",
+   "voir": {
+    "q": "Que devient la trace à cette frontière ?",
+    "signes": [
+     [
+      "Relié",
+      "lien"
+     ],
+     [
+      "Orphelin",
+      "intrus"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "File sans traceparent",
+      "s": "Le sous-agent ouvre une trace orpheline, sans lien avec la tâche. Mets traceparent dans les métadonnées du message.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Drapeau sampled à zéro",
+      "s": "L'API n'émet aucun span : échantillonner 10 % au départ perd aussi ces spans. Trie plutôt dans le collecteur, une fois la trace finie.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Conversation de 3 semaines",
+      "s": "Une trace par demande, fermée quand la réponse part, avec le même identifiant de session sur chaque racine.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "« On ne sait pas quel agent a échoué » : la réponse est la propagation du contexte, pas plus de logs.",
+     "Frontières à surveiller : threads, files de messages, clients HTTP maison. Session Managed Agents : regroupe par anthropic.session.id."
+    ],
+    "schema": true
+   }
   },
   "tokens-cout-et-cache": {
    "dessin": "compteur",
-   "accroche": "Des tokens d'entrée comptés presque quatre fois"
+   "accroche": "Des tokens d'entrée comptés presque quatre fois",
+   "lien": "Avec des spans reliés, tu peux compter. Attention à ne pas compter deux fois.",
+   "voir": {
+    "q": "10 000 tokens d'entrée, dont 9 000 en cache. Qu'affiche le tableau ?",
+    "jauges": [
+     "Tokens affichés"
+    ],
+    "cas": [
+     {
+      "b": "L'entrée du span seule",
+      "s": "10 000 : juste. Dans les spans, l'entrée inclut déjà le cache.",
+      "v": [
+       [
+        26,
+        "10 000"
+       ]
+      ]
+     },
+     {
+      "b": "Entrée plus lectures de cache",
+      "s": "19 000 : le cache est compté deux fois.",
+      "v": [
+       [
+        50,
+        "19 000"
+       ]
+      ]
+     },
+     {
+      "b": "SDK et API additionnés",
+      "s": "38 000 : prends une seule source par requête et un seul niveau de l'arbre.",
+      "v": [
+       [
+        100,
+        "38 000"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Dans usage de l'API et la télémétrie de Claude Code, input_tokens exclut le cache ; dans gen_ai.usage, il l'inclut. Facturation : Usage and Cost API ou facture du cloud.",
+     "Peu de valeurs en label de métrique (équipe, client), beaucoup en attribut de span (campagne, conversation).",
+     "Envoie diagnostics à chaque tour : lecture à zéro et null veut dire cache expiré (essaie la durée d'une heure) ou préfixe trop court."
+    ],
+    "schema": true
+   }
   },
   "tracer-l-ancrage-et-le-raisonnement": {
    "dessin": "claude",
-   "accroche": "Le récit du modèle n'est pas une preuve"
+   "accroche": "Le récit du modèle n'est pas une preuve",
+   "lien": "Un client conteste une réponse : il faut savoir ce que Claude avait sous les yeux.",
+   "voir": {
+    "q": "Que garder pour trancher ?",
+    "signes": [
+     [
+      "Passage",
+      "feuille"
+     ],
+     [
+      "Hash",
+      "badge"
+     ],
+     [
+      "Résumé",
+      "ampoule"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« 60 jours » contesté",
+      "s": "Garde l'identifiant du passage et sa version ou son hash : l'index d'aujourd'hui peut dire 30 jours.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "Refus sous une politique",
+      "s": "Garde l'id et la version du texte que l'outil a renvoyé.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "Le résumé du thinking",
+      "s": "Un indice pour orienter l'enquête, pas une preuve d'audit : ne fonde rien dessus.",
+      "non": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Piste d'audit : des faits observables (appels d'outils, résultats, documents fournis), pas le raisonnement, chiffré ou résumé.",
+     "Demander à Claude tout son raisonnement risque un refus reasoning_extraction."
+    ],
+    "schema": true
+   }
   },
   "evenements-structures": {
    "dessin": "liste",
-   "accroche": "« Montant trop élevé » : personne ne pourra le compter"
+   "accroche": "« Montant trop élevé » : personne ne pourra le compter",
+   "lien": "Certains faits ne durent pas : un refus, une décision, un clic. On les enregistre autrement.",
+   "voir": {
+    "q": "Comment noter le motif d'une décision ?",
+    "signes": [
+     [
+      "Liste",
+      "liste"
+     ],
+     [
+      "Texte libre",
+      "plume"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un code dans une liste fermée",
+      "s": "Il se compte et se filtre, comme amount_above_limit.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Une phrase libre",
+      "s": "Elle ne se compte pas et finit souvent par contenir une donnée personnelle.",
+      "non": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un span décrit une durée, un événement décrit un fait daté : nom stable, trace_id et champs typés."
+    ]
+   }
   },
   "capturer-le-contenu-sans-creer-une-fuite": {
    "dessin": "outils",
-   "accroche": "Et si la fuite venait de tes propres logs ?"
+   "accroche": "Et si la fuite venait de tes propres logs ?",
+   "lien": "Le contenu aide à déboguer, mais c'est là que les données fuient.",
+   "voir": {
+    "q": "Données sensibles : que peux-tu tracer ?",
+    "signes": [
+     [
+      "Métadonnées",
+      "etiquette"
+     ],
+     [
+      "Contenu",
+      "texte"
+     ],
+     [
+      "Coffre",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Production, par défaut",
+      "s": "Métadonnées seules : ids opaques des documents, tailles, stop_reason, durées, noms d'outils.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Contenu vraiment requis",
+      "s": "Masque-le dans ton processus, range-le à part (chiffré, accès restreint, peu de temps) et ne laisse qu'une référence.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "« On est en ZDR »",
+      "s": "La rétention zéro d'Anthropic ne couvre pas ton backend d'observabilité : exporter les prompts recrée la rétention.",
+      "non": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Masque le plus tôt possible : dans un collecteur distant, le texte brut a déjà circulé.",
+     "Désigne l'utilisateur par un identifiant opaque, jamais par une adresse e-mail."
+    ],
+    "schema": true
+   }
   },
   "claude-code-et-l-agent-sdk": {
    "dessin": "cadenas",
-   "accroche": "Une variable en allume une autre, sans le dire"
+   "accroche": "Une variable en allume une autre, sans le dire",
+   "lien": "Dernier cas : Claude Code et l'Agent SDK exportent eux-mêmes leurs données.",
+   "voir": {
+    "q": "Tu poses cette variable. Qu'est-ce qui sort ?",
+    "signes": [
+     [
+      "Prompts",
+      "texte"
+     ],
+     [
+      "Réponses",
+      "claude"
+     ],
+     [
+      "Arguments",
+      "outils"
+     ],
+     [
+      "Identité",
+      "badge"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "OTEL_LOG_USER_PROMPTS",
+      "s": "Les prompts, et aussi les réponses de Claude, sauf OTEL_LOG_ASSISTANT_RESPONSES=0.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "OTEL_LOG_TOOL_DETAILS",
+      "s": "Les commandes et les arguments d'outils, qui peuvent contenir un secret.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Logs seuls, sans OTEL_LOG_*",
+      "s": "Décisions sur les outils sans le contenu. Ajoute enduser.id et tenant.id opaques dans OTEL_RESOURCE_ATTRIBUTES.",
+      "oui": [
+       3
+      ],
+      "non": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "L'export est éteint tant que CLAUDE_CODE_ENABLE_TELEMETRY=1 et un exporteur ne sont pas posés. Un échec d'export est silencieux : alerte si les données cessent.",
+     "tool_decision dit accepté ou refusé et qui a tranché, pas quelle règle, et manque la plupart des fichiers bloqués."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les fausses bonnes idées sur les logs."
   }
  },
  "indices": {

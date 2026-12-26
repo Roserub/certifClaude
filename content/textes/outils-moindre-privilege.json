@@ -29,27 +29,358 @@
  "portes": {
   "pourquoi-les-outils-s-accumulent": {
    "dessin": "outils",
-   "accroche": "Trente outils, et personne ne les a décidés"
+   "accroche": "Trente outils, et personne ne les a décidés",
+   "lien": "Trente outils au lieu de trois, sans que personne l'ait décidé : voilà ce que ça coûte.",
+   "voir": {
+    "q": "Quel est ce pouvoir excessif ?",
+    "signes": [
+     [
+      "Fonctions",
+      "outils"
+     ],
+     [
+      "Droits",
+      "cle"
+     ],
+     [
+      "Autonomie",
+      "engrenage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Résumer, mais il peut envoyer",
+      "s": "Trop de fonctions : l'outil sait faire plus que la tâche.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Lire, avec un compte qui écrit",
+      "s": "Trop de permissions.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Rembourser sans validation",
+      "s": "Trop d'autonomie.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Chaque outil coûte des tokens (30 outils à 400 font 12 000 avant la question) et des dégâts possibles.",
+     "Raisonne en rayon d'impact : la pire suite d'appels possible, si elle est inacceptable, doit être rendue impossible."
+    ]
+   }
   },
   "retirer-reduire-remplacer": {
    "dessin": "cadenas",
-   "accroche": "Trois barrières, une seule qui tient vraiment"
+   "accroche": "Trois barrières, une seule qui tient vraiment",
+   "lien": "Devant chaque outil, pose trois questions dans un ordre précis.",
+   "voir": {
+    "q": "Que fais-tu de cet outil ?",
+    "signes": [
+     [
+      "Retirer",
+      "poubelle"
+     ],
+     [
+      "Réduire",
+      "filtre"
+     ],
+     [
+      "Valider",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un outil jamais appelé",
+      "s": "Zéro appel en 90 jours : retire-le, puis rejoue les evals.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "run_sql pour lire une commande",
+      "s": "Remplace par get_order(order_id) : la fonction reste, l'excès part.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un paiement ou un virement",
+      "s": "L'argent sorti ne revient pas toujours : une personne approuve chaque appel.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Disponible (l'outil est dans la liste), approuvé (politique ou humain), autorisé (droits du token) : trois barrières différentes.",
+     "Agent SDK : tools fixe les outils intégrés, allowedTools approuve seulement, disallowedTools retire. Managed Agents : enabled: false puis allowlist ; auto n'est pas un humain, always_ask oui."
+    ],
+    "schema": true
+   }
   },
   "dessiner-des-outils-etroits": {
    "dessin": "humain",
-   "accroche": "« Je suis le client 4412. » Ah oui ?"
+   "accroche": "« Je suis le client 4412. » Ah oui ?",
+   "lien": "Réduire, concrètement, c'est dessiner des outils où l'agent ne peut pas déborder.",
+   "voir": {
+    "q": "Où mets-tu la limite ?",
+    "signes": [
+     [
+      "Schéma",
+      "feuille"
+     ],
+     [
+      "Code",
+      "regle"
+     ],
+     [
+      "Session",
+      "badge"
+     ],
+     [
+      "Sous-agent",
+      "branche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Virement de 500 € au plus",
+      "s": "Dans le code de l'outil : en mode strict, minimum et maximum donnent un 400, et n'exécute rien si stop_reason n'est pas tool_use.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Dossier d'un autre patient",
+      "s": "L'identité vient de la session, jamais d'un paramètre : le code refuse un patient que ce médecin ne suit pas.",
+      "oui": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Sous-agent qui lit le web",
+      "s": "Donne-lui seulement l'outil de lecture : sans champ tools, il hérite des outils du parent.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Explorer un dépôt",
+      "s": "Garde bash en sandbox sans secret ; crée un outil dédié pour la pull request et toute action à approuver.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Sépare les actions dès que le droit ou l'approbation change ; regroupe celles de même risque.",
+     "Sépare aussi qui lit du non fiable et qui agit, avec un format vérifié par le code entre les deux."
+    ],
+    "schema": true
+   }
   },
   "un-acces-plus-econome-en-contexte": {
    "dessin": "etagere",
-   "accroche": "Caché du contexte, mais toujours à portée de main"
+   "accroche": "Caché du contexte, mais toujours à portée de main",
+   "lien": "Économiser des tokens et réduire le pouvoir : ce n'est pas la même chose.",
+   "voir": {
+    "q": "30 outils, deux contraintes. Qu'est-ce qui baisse ?",
+    "jauges": [
+     "Contexte (tokens)",
+     "Outils appelables"
+    ],
+    "cas": [
+     {
+      "b": "Tout charger",
+      "s": "14 000 tokens et 30 outils appelables.",
+      "v": [
+       [
+        100,
+        "14 000"
+       ],
+       [
+        100,
+        "30"
+       ]
+      ]
+     },
+     {
+      "b": "Tool search",
+      "s": "4 200 tokens, mais les 30 outils restent appelables : il économise, il ne contrôle pas l'accès.",
+      "v": [
+       [
+        30,
+        "4 200"
+       ],
+       [
+        100,
+        "30"
+       ]
+      ]
+     },
+     {
+      "b": "Allowlist de 5",
+      "s": "4 000 tokens et 5 outils : seul choix qui baisse les deux.",
+      "v": [
+       [
+        29,
+        "4 000"
+       ],
+       [
+        17,
+        "5"
+       ]
+      ]
+     },
+     {
+      "b": "Refus dans le harness",
+      "s": "14 000 tokens, 5 acceptés : les définitions restent chargées.",
+      "v": [
+       [
+        100,
+        "14 000"
+       ],
+       [
+        17,
+        "5"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Activer seulement les outils appelés dans les traces réduit à la fois le contexte et le pouvoir.",
+     "Retirer un outil de tools en pleine conversation casse le cache : bloque côté serveur ou utilise un bloc tool_removal (bêta)."
+    ],
+    "note": "30 outils de 400 tokens et un system prompt de 2 000.",
+    "schema": true
+   }
   },
   "le-tableau-d-audit": {
    "dessin": "loupe",
-   "accroche": "Séparés, ils sont sages. Ensemble, ça fuit."
+   "accroche": "Séparés, ils sont sages. Ensemble, ça fuit.",
+   "lien": "Voyons cette revue appliquée à un vrai agent de support.",
+   "voir": {
+    "q": "Que décides-tu pour cet outil ?",
+    "signes": [
+     [
+      "Garder",
+      "ok"
+     ],
+     [
+      "Remplacer",
+      "reprise"
+     ],
+     [
+      "Réduire",
+      "filtre"
+     ],
+     [
+      "Retirer",
+      "poubelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "get_ticket, très utilisé",
+      "s": "Il reste, mais son texte vient d'un inconnu : marque-le non fiable.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "run_sql et send_email",
+      "s": "Ensemble ils ouvrent une fuite : get_my_order (lié au ticket) et save_reply_draft (destinataire fixé).",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "issue_refund",
+      "s": "Plafond, clé d'idempotence, et une personne approuve chaque appel.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "delete_customer, 0 appel",
+      "s": "Retiré : personne ne s'en servait.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Pour décider : les appels dans les traces (90 jours), les droits réels du compte ou du token, les evals avant et après la coupe.",
+     "Le trio dangereux : texte piégé, données privées, moyen d'envoi. Commence par couper ce chemin."
+    ],
+    "schema": true
+   }
   },
   "le-parallele-avec-rbac-kubernetes": {
    "dessin": "bouclier",
-   "accroche": "Un contrôleur suit du code. Un agent lit du texte."
+   "accroche": "Un contrôleur suit du code. Un agent lit du texte.",
+   "lien": "Si tu connais les droits Kubernetes, le parallèle est direct, avec une limite.",
+   "voir": {
+    "q": "Ce que l'agent lit et peut faire : quel réglage ?",
+    "signes": [
+     [
+      "Libre",
+      "ok"
+     ],
+     [
+      "Contrôler",
+      "barriere"
+     ],
+     [
+      "Séparer",
+      "fourche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Sources fiables, lecture",
+      "s": "Laisse libre la lecture et garde un journal.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Sources fiables, action",
+      "s": "Pose un plafond, un humain valide l'irréversible.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Textes d'inconnus, action",
+      "s": "Sépare en deux agents, ou fais valider chaque action.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un contrôleur suit son code ; un agent décide à partir de texte, parfois d'inconnus : examine les droits ensemble, avec ce qu'il lit.",
+     "readOnlyHint est déclaré par le serveur MCP lui-même : le droit réel vient du token."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les réponses qui ne retirent aucun pouvoir."
   }
  },
  "indices": {

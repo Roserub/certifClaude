@@ -13,7 +13,7 @@ Site indépendant, sans lien avec Anthropic. Les questions sont originales : auc
 | `content/modules/` | Un fichier Markdown par module |
 | `content/quiz/` | QCM et flashcards de chaque module |
 | `content/scenes/` | Schéma animé de chaque module : enseignes, tubes, lumières et écran |
-| `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module |
+| `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module ; `lien` et `voir` (objet à toucher de chaque partie) |
 | `content/exams/` | Examens blancs |
 | `content/pages/` | Pages « L'examen en clair » et « Auto-évaluation » |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |

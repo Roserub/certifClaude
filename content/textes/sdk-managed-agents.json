@@ -25,15 +25,188 @@
  "portes": {
   "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle": {
    "dessin": "marteau",
-   "accroche": "Une seule question départage six montages"
+   "accroche": "Une seule question départage six montages",
+   "lien": "Commence par la seule question qui sépare les runtimes : qui fait tourner la boucle ?",
+   "voir": {
+    "q": "Quel runtime pour ce besoin ?",
+    "signes": [
+     [
+      "Messages",
+      "code"
+     ],
+     [
+      "Agent SDK",
+      "outils"
+     ],
+     [
+      "Managed",
+      "nuage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Quelques fonctions métier",
+      "s": "Tool runner ou boucle sur la Messages API : la boucle tourne dans ton code.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Fichiers et shell, chez toi",
+      "s": "Agent SDK : la boucle tourne dans un harness que tu héberges ; dépôt et historique restent chez toi.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Tâche longue, pas d'équipe infra",
+      "s": "Managed Agents : boucle et historique chez Anthropic, si le stockage côté serveur est accepté.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Valider des appels à la main",
+      "s": "La doc conseille la boucle manuelle. Avec le tool runner, place le contrôle dans la fonction de l'outil.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois responsabilités : boucle, outils, historique. Demande où chacune vit.",
+     "Environnement self_hosted : seuls les outils shell et fichiers passent chez toi ; boucle et historique restent chez Anthropic, avec le web et MCP.",
+     "Étapes connues d'avance : un workflow en code. claude -p suffit dans un pipeline ; le SDK quand le programme doit réagir en route."
+    ],
+    "schema": true
+   }
   },
   "l-agent-sdk": {
    "dessin": "outils",
-   "accroche": "allowedTools n'a jamais rien interdit"
+   "accroche": "allowedTools n'a jamais rien interdit",
+   "lien": "Tu héberges la boucle toi-même avec l'Agent SDK : quelques options y piègent beaucoup.",
+   "voir": {
+    "q": "Que fait vraiment ce réglage ?",
+    "signes": [
+     [
+      "Restreint",
+      "cadenas"
+     ],
+     [
+      "Approuvé",
+      "ok"
+     ],
+     [
+      "Hooks",
+      "filtre"
+     ],
+     [
+      "Réussite",
+      "drapeau"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "allowedTools: Read, Grep",
+      "s": "Il pré-approuve ces outils ; les autres restent disponibles. Seul tools restreint : retire la capacité.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "settingSources absent",
+      "s": "Tous les fichiers de réglages sont chargés, hooks du dépôt compris. Sur un dépôt non fiable : settingSources: [].",
+      "non": [
+       2
+      ]
+     },
+     {
+      "b": "canUseTool comme journal",
+      "s": "Il ne reçoit que les appels que rien n'a tranchés. Pour tout voir et bloquer : hook PreToolUse (onFailure: \"block\").",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "result success",
+      "s": "Lis subtype ET is_error : une panne d'API peut finir en success avec is_error true.",
+      "non": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "tools restreint, allowedTools pré-approuve. Sans humain : dontAsk, avec les seuls effets prévus dans allowedTools.",
+     "Une session garde la conversation, pas les fichiers : resume continue, forkSession copie (copie aussi le répertoire).",
+     "Un sous-processus par session : isole les clients par conteneur, fixe maxTurns et un délai."
+    ],
+    "schema": true
+   }
   },
   "managed-agents": {
    "dessin": "horloge",
-   "accroche": "« idle » ne veut pas dire « fini »"
+   "accroche": "« idle » ne veut pas dire « fini »",
+   "lien": "Dernière option : ne plus héberger la boucle du tout, avec Managed Agents.",
+   "voir": {
+    "q": "La session est idle. Est-elle finie ?",
+    "signes": [
+     [
+      "Fini",
+      "drapeau"
+     ],
+     [
+      "En pause",
+      "pause"
+     ],
+     [
+      "Perdu",
+      "poubelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "requires_action",
+      "s": "Non : un appel attend ton accord ou le résultat d'un outil personnalisé. Réponds à chaque appel de stop_reason.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "end_turn",
+      "s": "Le tour est fini : envoie un user.message s'il reste du travail.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "budget_reached",
+      "s": "Relève ou retire le plafond : la session repart seule. Un user.message serait refusé.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "terminated",
+      "s": "Définitif : ouvre une nouvelle session.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "L'agent se crée une fois (versionné), la session à chaque exécution ; jamais agents.create() à chaque requête. Une session garde sa version.",
+     "Par défaut sur l'API Claude : always_allow pour les outils intégrés et personnalisés, always_ask pour MCP. Sans client, un always_ask attend sans fin.",
+     "Bêta, historique côté serveur (ni zero data retention ni HIPAA), ni sur Google Cloud géré par Google ni sur Foundry. Le flux ne rejoue rien : events.list()."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, repère les affirmations trompeuses sur ce qui tourne chez qui."
   }
  },
  "indices": {

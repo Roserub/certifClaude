@@ -33,35 +33,477 @@
  "portes": {
   "le-probleme-claude-ne-connait-pas-tes-documents": {
    "dessin": "de",
-   "accroche": "Un chiffre plausible, poli, et faux"
+   "accroche": "Un chiffre plausible, poli, et faux",
+   "lien": "Tout part d'un constat : tes documents, Claude ne les a jamais lus.",
+   "voir": {
+    "q": "Il ignore ton plafond de repas. Quel remède ?",
+    "signes": [
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Fine-tune",
+      "marteau"
+     ],
+     [
+      "RAG",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un modèle plus fort",
+      "s": "Rien ne change : il manque un document. Claude peut dire qu'il ne sait pas, ou produire un chiffre plausible et faux.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Le fine-tuning",
+      "s": "Ce réentraînement apprend surtout un style, se refait à chaque changement et ne dit pas d'où vient un fait.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Le RAG",
+      "s": "Ton code cherche les bons passages et les donne à Claude avec la question. Il répond à partir d'eux.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un fait qui manque se règle en mettant le texte dans le contexte, pas en changeant de modèle ni en faisant du fine-tuning."
+    ]
+   }
   },
   "le-pipeline-etape-par-etape": {
    "dessin": "pile",
-   "accroche": "Un coup de ciseaux, et l'exception disparaît"
+   "accroche": "Un coup de ciseaux, et l'exception disparaît",
+   "lien": "Reste à choisir quel texte lui donner : c'est le travail du pipeline.",
+   "voir": {
+    "q": "La réponse est fausse. Que corriger ?",
+    "signes": [
+     [
+      "Découpage",
+      "puzzle"
+     ],
+     [
+      "Métadonnées",
+      "etiquette"
+     ],
+     [
+      "Index",
+      "base"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Règle sans son exception",
+      "s": "Coupe à taille fixe : la citation est exacte, la réponse fausse. Coupe par section, ou cherche petit puis envoie la section entière (parent et enfant).",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Plusieurs versions valables",
+      "s": "Stocke les dates de validité et filtre en code sur la date du cas. S'il manque, demande le fait qui les départage.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Nouveau modèle d'embedding",
+      "s": "Les vecteurs de deux modèles ne se comparent pas : second index complet, écriture dans les deux, comparaison du rappel, bascule.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Retrait en 30 minutes",
+      "s": "Un index reconstruit la nuit ne suffit pas : supprime dès l'événement et revérifie le statut à la source avant l'envoi.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : ingestion, chunking (découpage en passages), embeddings (texte en vecteurs), index, recherche, reranking (nouveau tri), génération.",
+     "Coupe d'abord selon la structure et garde un tableau avec ses en-têtes. L'overlap répète la fin d'un passage au début du suivant.",
+     "Changer d'embedding : garde l'ancien index à jour quelques semaines pour pouvoir revenir en arrière par le même réglage."
+    ],
+    "schema": true
+   }
   },
   "la-recherche-hybride": {
    "dessin": "loupe",
-   "accroche": "ERR-4471 ou ERR-4417 ? Le sens s'y perd"
+   "accroche": "ERR-4471 ou ERR-4417 ? Le sens s'y perd",
+   "lien": "Parmi ces étapes, la recherche a un angle mort, et il en faut deux pour le couvrir.",
+   "voir": {
+    "q": "Qui retrouve le bon passage ?",
+    "signes": [
+     [
+      "BM25",
+      "texte"
+     ],
+     [
+      "Vecteurs",
+      "puzzle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« voiture en panne »",
+      "s": "Le texte dit « véhicule immobilisé » : les vecteurs saisissent le sens, BM25 (recherche par mots) ne voit rien.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Code ERR-4471",
+      "s": "BM25 récompense le mot rare exact. Les vecteurs peuvent confondre ce code avec un voisin.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Les deux classent bien B",
+      "s": "La fusion par rangs (RRF) additionne 1 / (60 + rang) par liste : B, 3e partout, passe devant un passage premier dans une seule liste.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Références, codes d'erreur ou numéros de contrat dans l'énoncé : ajoute BM25 aux vecteurs.",
+     "Les scores ne sont pas sur la même échelle : on fusionne les rangs. Garde assez de candidats pour que le reranker remonte un code exact."
+    ],
+    "schema": true
+   }
   },
   "contextual-retrieval": {
    "dessin": "feuille",
-   "accroche": "Le passage qui a oublié d'où il vient"
+   "accroche": "Le passage qui a oublié d'où il vient",
+   "lien": "Même avec deux recherches, un passage découpé peut avoir perdu le nom de son sujet.",
+   "voir": {
+    "q": "« Progression de 3 % » : de qui ? Ajoute les étages",
+    "jauges": [
+     "Passages ratés"
+    ],
+    "note": "Mesures d'Anthropic en 2024 sur la recherche (20 premiers résultats), pas sur les réponses.",
+    "cas": [
+     {
+      "b": "Embeddings seuls",
+      "s": "Le passage ne dit ni l'entreprise ni le trimestre : une question sur ACME a peu de chances de le retrouver.",
+      "v": [
+       [
+        100,
+        "5,7 %"
+       ]
+      ]
+     },
+     {
+      "b": "+ contexte écrit",
+      "s": "Un petit modèle écrit 50 à 100 tokens qui situent chaque passage, collés en tête avant l'indexation : 35 % d'échecs en moins.",
+      "v": [
+       [
+        65,
+        "3,7 %"
+       ]
+      ]
+     },
+     {
+      "b": "+ BM25 contextualisé",
+      "s": "Le passage complété entre dans les deux index, vecteurs et BM25 : 49 % de moins.",
+      "v": [
+       [
+        51,
+        "2,9 %"
+       ]
+      ]
+     },
+     {
+      "b": "+ reranking",
+      "s": "Le reranker relit les candidats : 67 % d'échecs en moins qu'avec les embeddings seuls.",
+      "v": [
+       [
+        33,
+        "1,9 %"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Passage orphelin de son document : écris son contexte en tête, puis réindexe.",
+     "Le document identique est relu depuis le prompt cache : traite un passage, puis les autres en parallèle. Le batch (réponse différée) convient aussi."
+    ],
+    "schema": true
+   }
   },
   "trois-architectures-une-decision": {
    "dessin": "boussole",
-   "accroche": "Et si la meilleure recherche, c'était aucune ?"
+   "accroche": "Et si la meilleure recherche, c'était aucune ?",
+   "lien": "La recherche est au point ; encore faut-il décider qui la lance, et s'il en faut une.",
+   "voir": {
+    "q": "Ton cas. Quelle architecture ?",
+    "signes": [
+     [
+      "Tout donner",
+      "dossier"
+     ],
+     [
+      "Une passe",
+      "loupe"
+     ],
+     [
+      "Agentique",
+      "claude"
+     ],
+     [
+      "En direct",
+      "prise"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Petit, stable, partagé",
+      "s": "Questions rapprochées : mets tout le corpus dans le prompt avec le cache. Aucun passage n'est manqué.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Gros corpus, peu de temps",
+      "s": "RAG en une passe : ton code cherche une fois. Coût et latence prévisibles, mais pas de seconde chance.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Recherches en chaîne",
+      "s": "Recherche agentique : Claude tient l'outil et décide de la suite, avec un nombre d'appels limité par ton code.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Wiki avec une bonne recherche",
+      "s": "Délai large : donne ce moteur à Claude comme outil, avec l'identité de l'utilisateur. Beaucoup de questions et 2 s : un index dédié.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Stock ou prix qui bouge",
+      "s": "La donnée change plus vite que l'index : un outil lit la source (API ou SQL) au moment de la question.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Le rythme des questions compte autant que la taille : cache expiré à chaque question, le corpus complet devient l'option la plus chère.",
+     "La vraie question : qui décide de la prochaine recherche, ton code ou Claude ?"
+    ],
+    "schema": true
+   }
   },
   "les-droits-d-acces-par-document": {
    "dessin": "cle",
-   "accroche": "Claude ne tient jamais la clé des dossiers"
+   "accroche": "Claude ne tient jamais la clé des dossiers",
+   "lien": "Quelle que soit l'architecture, tout le monde ne doit pas lire la même chose.",
+   "voir": {
+    "q": "Où mettre le filtre des droits ?",
+    "signes": [
+     [
+      "Prompt",
+      "texte"
+     ],
+     [
+      "Après",
+      "filtre"
+     ],
+     [
+      "Pendant",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Dans le prompt",
+      "s": "« Ne révèle pas les documents RH » laisse le texte confidentiel dans le contexte, à la merci d'une reformulation habile.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Après la recherche",
+      "s": "Sur 20 résultats, il peut n'en rester que 3 lisibles, alors que l'index contient d'autres passages autorisés.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Pendant la recherche",
+      "s": "Ton code lit les groupes dans la session et filtre dans le moteur, ou dans le code de l'outil. Claude ne choisit jamais le filtre.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un passage que l'utilisateur ne peut pas lire n'entre jamais dans le contexte.",
+     "Cache commun de réponses : mets les droits, par exemple les groupes, dans la clé du cache.",
+     "Les droits changent : répercute vite le retrait dans l'index, et revérifie à la source pour un contenu très sensible."
+    ],
+    "schema": true
+   }
   },
   "quand-la-recherche-ne-trouve-rien": {
    "dessin": "cible",
-   "accroche": "Un moteur qui répond toujours, même à côté"
+   "accroche": "Un moteur qui répond toujours, même à côté",
+   "lien": "Et si le filtre et le moteur ne ramènent rien d'utile, il faut l'avoir prévu.",
+   "voir": {
+    "q": "Que fait ton système ?",
+    "signes": [
+     [
+      "Outil",
+      "prise"
+     ],
+     [
+      "Non trouvé",
+      "question"
+     ],
+     [
+      "Dégradé",
+      "attention"
+     ],
+     [
+      "Erreur",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Tous les passages mal notés",
+      "s": "Écarte-les avec un seuil sur la note du reranker, reformule une fois, puis dis « non trouvé » et propose un humain.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Plusieurs sauts, doc récent",
+      "s": "Si le délai le permet, passe à un outil de recherche ou à la source, avec un nombre d'appels limité.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Reranker en panne",
+      "s": "Garde l'ordre de la fusion et signale le mode dégradé, si l'eval (le test de qualité) a montré que cela reste acceptable.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Index en panne",
+      "s": "Renvoie une erreur explicite (is_error: true). Une liste vide ferait dire à Claude que le document n'existe pas.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un moteur vectoriel classe toujours quelque chose, même absurde : le seuil se règle sur des questions étiquetées, dont certaines sans réponse.",
+     "Élargir ne touche jamais les filtres de droits ni de validité. Un document interdit reçoit le même « non trouvé » qu'un document absent."
+    ],
+    "schema": true
+   }
   },
   "lever-la-contrainte-qui-bloque": {
    "dessin": "sablier",
-   "accroche": "Tu accélères l'index. Personne ne remarque."
+   "accroche": "Tu accélères l'index. Personne ne remarque.",
+   "lien": "Ton système répond juste ; s'il est trop lent ou trop cher, mesure avant de toucher.",
+   "voir": {
+    "q": "Cible 2 500 ms. Où couper ?",
+    "jauges": [
+     "Recherche",
+     "Lecture du prompt",
+     "Génération"
+    ],
+    "cas": [
+     {
+      "b": "Avant : 60 passages",
+      "s": "La lecture du prompt domine dans un total de 3 700 ms : c'est la contrainte limitante, celle qui bloque.",
+      "v": [
+       [
+        25,
+        "500 ms"
+       ],
+       [
+        100,
+        "2 000 ms"
+       ],
+       [
+        60,
+        "1 200 ms"
+       ]
+      ]
+     },
+     {
+      "b": "Accélérer l'index",
+      "s": "Au mieux 150 ms de gagnés sur 3 700 : la cible reste loin.",
+      "v": [
+       [
+        18,
+        "350 ms"
+       ],
+       [
+        100,
+        "2 000 ms"
+       ],
+       [
+        60,
+        "1 200 ms"
+       ]
+      ]
+     },
+     {
+      "b": "15 passages après reranking",
+      "s": "1 300 ms gagnés, total 2 400 ms. À confirmer par l'eval : les bons passages doivent rester dans les 15.",
+      "v": [
+       [
+        25,
+        "500 ms"
+       ],
+       [
+        35,
+        "700 ms"
+       ],
+       [
+        60,
+        "1 200 ms"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Deux réglages distincts : plus de candidats avant le reranker pour ne rien rater, moins de passages après pour aller vite.",
+     "Attaque la plus grosse étape. Si c'est la génération, demande une réponse plus courte. Début de prompt identique : prompt caching. Batch seulement si personne n'attend.",
+     "Bon passage absent du prompt : corrige la recherche. Présent mais réponse fausse : corrige le prompt, puis l'effort ou le modèle."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant l'examen, voici les réflexes qui font choisir la mauvaise réponse."
   }
  },
  "indices": {

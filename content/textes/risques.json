@@ -29,31 +29,430 @@
  "portes": {
   "ecrire-un-risque-qu-on-peut-classer": {
    "dessin": "enveloppe",
-   "accroche": "40 000 euros partis avec une pièce jointe"
+   "accroche": "40 000 euros partis avec une pièce jointe",
+   "lien": "Avant de classer des risques, il faut savoir en écrire un.",
+   "voir": {
+    "q": "Cette ligne de registre est-elle utile ?",
+    "signes": [
+     [
+      "Utile",
+      "ok"
+     ],
+     [
+      "À réécrire",
+      "plume"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Injection : élevé »",
+      "s": "On ne sait ni par où l'attaque entre, ni ce qu'elle touche, ni si le contrôle la bloque.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Facture piégée, IBAN remplacé",
+      "s": "Source (pièce jointe non fiable), événement (donnée modifiée), conséquence (40 000 euros perdus) : on voit où couper.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« Hallucination »",
+      "s": "C'est un mécanisme : on ne sait ni qui le subit, ni ce qu'il coûte.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Un risque s'écrit comme un scénario : source, événement, conséquence. Tous vont dans un registre des risques.",
+     "Cherche dans quatre familles : surface d'attaque, modes de panne, épuisement, dépendances."
+    ],
+    "schema": true
+   }
   },
   "famille-1-la-surface-d-attaque": {
    "dessin": "boite",
-   "accroche": "Qui a le droit d'écrire à ton agent ? Tout le monde"
+   "accroche": "Qui a le droit d'écrire à ton agent ? Tout le monde",
+   "lien": "Première famille : par où un inconnu peut-il écrire à ton agent ?",
+   "voir": {
+    "q": "Qui peut glisser un ordre ici ?",
+    "signes": [
+     [
+      "Externe",
+      "enveloppe"
+     ],
+     [
+      "Outil",
+      "prise"
+     ],
+     [
+      "Mémoire",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "E-mail ou page web",
+      "s": "N'importe qui : que se passe-t-il si le texte contient des ordres ?",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Résultat d'un serveur MCP",
+      "s": "Le service tiers et ceux qui l'alimentent : un champ libre peut être hostile.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Mémoire persistante",
+      "s": "Indirectement ses lectures : une écriture d'aujourd'hui agit sur les sessions de demain.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Ajout web + e-mails",
+      "s": "Avec des données internes, ces deux outils complètent un chemin d'exfiltration (fuite vers l'extérieur) et permettent d'épuiser le quota.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "La surface d'attaque couvre les textes lus et les actions permises. Chaque entrée où un inconnu peut écrire mérite un scénario.",
+     "Un nouvel outil se juge avec les autres : c'est la combinaison qui crée le scénario."
+    ]
+   }
   },
   "famille-2-les-modes-de-panne-propres-aux-llm": {
    "dessin": "ok",
-   "accroche": "Tout est vert, et la réponse est fausse"
+   "accroche": "Tout est vert, et la réponse est fausse",
+   "lien": "Deuxième famille : les pannes qui viennent de l'agent lui-même.",
+   "voir": {
+    "q": "Comment l'apprendrait-on ?",
+    "signes": [
+     [
+      "Code",
+      "cadenas"
+     ],
+     [
+      "Test piégé",
+      "cible"
+     ],
+     [
+      "Source",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Hallucination",
+      "s": "Rien ne l'annonce : vérifie les citations et compare à la source.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Sortie tronquée",
+      "s": "La réponse est coupée : teste stop_reason avant de t'en servir.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Validation machinale",
+      "s": "99 % d'approbations ne prouvent rien : glisse des cas piégés et mesure le temps de revue.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Erreur qui passe entre agents",
+      "s": "Chaque étape paraît correcte : exige la source de chaque fait et vérifie-la.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Les pannes LLM sont souvent silencieuses (HTTP 200, ton assuré, contenu faux) : la difficulté de détection pèse plus lourd.",
+     "Une approbation sans lecture est un risque à inscrire, pas un contrôle."
+    ]
+   }
   },
   "famille-3-l-epuisement-de-tokens-et-de-quota": {
    "dessin": "piece",
-   "accroche": "50 tokens posés, 2 millions de tokens relus"
+   "accroche": "50 tokens posés, 2 millions de tokens relus",
+   "lien": "Troisième famille : une toute petite demande qui coûte très cher.",
+   "voir": {
+    "q": "Quel plafond agit sur la cause ?",
+    "signes": [
+     [
+      "Tours",
+      "reprise"
+     ],
+     [
+      "Global",
+      "barriere"
+     ],
+     [
+      "Par client",
+      "humain"
+     ],
+     [
+      "Requêtes",
+      "enveloppe"
+     ]
+    ],
+    "jauges": [
+     "Tokens d'entrée"
+    ],
+    "note": "La barre illustre la consommation d'une demande ou d'un client.",
+    "cas": [
+     {
+      "b": "10 requêtes par minute",
+      "s": "Elle autorise 21 millions de tokens : un message de 50 tokens peut déclencher 20 tours.",
+      "non": [
+       3
+      ],
+      "v": [
+       [
+        100,
+        "21 M"
+       ]
+      ]
+     },
+     {
+      "b": "Plafond de tours par demande",
+      "s": "Ferme et hors du modèle : il borne le coût de chaque demande, et les questions ordinaires passent.",
+      "oui": [
+       0
+      ],
+      "v": [
+       [
+        26,
+        "à 10 tours"
+       ]
+      ]
+     },
+     {
+      "b": "Limite mensuelle seule",
+      "s": "Elle coupe tous les clients : l'attaquant obtient un déni de service avec ton propre garde-fou.",
+      "non": [
+       1
+      ],
+      "v": [
+       [
+        60,
+        ""
+       ]
+      ]
+     },
+     {
+      "b": "Quota de tokens par tenant",
+      "s": "Contre le voisin bruyant (noisy neighbor) : un client ne consomme plus la part des autres.",
+      "oui": [
+       2
+      ],
+      "v": [
+       [
+        40,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Denial of wallet : la facture explose ; épuisement de quota : les autres reçoivent des 429. Borne en tokens, au plus près de la source.",
+     "Plafond ferme (code ou plateforme) contre budget indicatif : seul le premier est un contrôle."
+    ],
+    "schema": true
+   }
   },
   "famille-4-dependances-et-supply-chain": {
    "dessin": "prise",
-   "accroche": "Ton agent a changé cette nuit. Tu dormais"
+   "accroche": "Ton agent a changé cette nuit. Tu dormais",
+   "lien": "Quatrième famille : ce que tu n'as pas écrit et qui peut changer sans toi.",
+   "voir": {
+    "q": "Quel contrôle bloque ce changement ?",
+    "signes": [
+     [
+      "Allowlist",
+      "liste"
+     ],
+     [
+      "Revue",
+      "loupe"
+     ],
+     [
+      "Migration",
+      "fourche"
+     ],
+     [
+      "Plan B",
+      "echelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Outil ajouté hier par MCP",
+      "s": "Active des outils nommés sur le serveur MCP et relis chaque ajout : le nouvel outil reste inactif.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Skill d'un dépôt public",
+      "s": "Lis tout, publie une copie relue à version figée, et confine l'agent : un texte hostile échappe aux scanners.",
+      "oui": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Modèle retiré",
+      "s": "Prépare la migration : successeur évalué à l'avance et prompts portables. Une version figée ne protège pas du retrait.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Panne du fournisseur",
+      "s": "Un plan B jamais testé vaut zéro. Seuls Bedrock et Google géré par Google sont exploités par un autre qu'Anthropic.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Traite Skill, plugin ou serveur MCP tiers comme une image de conteneur : provenance, revue, version figée.",
+     "Vérifie que le plan B couvre le scénario : panne d'opérateur et retrait de modèle sont distincts. Accepter un risque par écrit est possible."
+    ],
+    "schema": true
+   }
   },
   "classer-la-methode": {
    "dessin": "balance",
-   "accroche": "Le plus gros score perd sa première place"
+   "accroche": "Le plus gros score perd sa première place",
+   "lien": "Les scénarios sont trouvés. Il faut maintenant décider lequel traiter d'abord.",
+   "voir": {
+    "q": "Lequel passe devant ?",
+    "jauges": [
+     "Risque A",
+     "Risque B"
+    ],
+    "note": "Scores des exemples ; la première carte utilise probabilité × impact.",
+    "cas": [
+     {
+      "b": "Public contre admin",
+      "s": "Remboursement ouvert à tous : 4 × 5 = 20. Effacement par deux admins, avec sauvegarde testée : 1 × 3 = 3. L'accès ouvert passe devant.",
+      "v": [
+       [
+        100,
+        "20"
+       ],
+       [
+        15,
+        "3"
+       ]
+      ]
+     },
+     {
+      "b": "Grave mais mieux noté ailleurs",
+      "s": "Un dommage irréversible et grave passe en premier, même avec un score plus bas : 1 × 5 × 4 et 5 × 2 × 2 valent 20, mais le premier est une catastrophe.",
+      "v": [
+       [
+        100,
+        "20"
+       ],
+       [
+        100,
+        "20"
+       ]
+      ]
+     },
+     {
+      "b": "Trois irréversibles",
+      "s": "Entre eux, le résiduel départage : validation machinale 30, fuite entre clients 15, facture piégée 10, pourtant première au brut (80).",
+      "v": [
+       [
+        100,
+        "30"
+       ],
+       [
+        50,
+        "15"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Exposition = probabilité × impact × difficulté de détection, brute puis résiduelle. Seuls les contrôles en place et testés comptent. Inconnu sans compte : probabilité 4 ou 5.",
+     "Quatre traitements : éviter, réduire, transférer, accepter par écrit avec une date. Retirer une capacité inutile supprime le risque.",
+     "Un dommage grave et irréversible passe en premier, même avec un score plus bas."
+    ],
+    "schema": true
+   }
   },
   "faire-vivre-le-registre": {
    "dessin": "arbre",
-   "accroche": "Un registre jamais relu est un herbier"
+   "accroche": "Un registre jamais relu est un herbier",
+   "lien": "Un registre écrit une fois ne protège personne : fais-le vivre.",
+   "voir": {
+    "q": "Quand revoir le registre ?",
+    "signes": [
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Qui",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Nouvel outil",
+      "s": "Un accès web ajouté à un agent qui lit des données privées et des e-mails crée une exfiltration.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Modèle ou source nouveaux",
+      "s": "Un nouveau modèle ou une nouvelle source de texte, et aussi après un incident.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Personne ne répond",
+      "s": "C'est la fonction Govern du NIST (qui décide) qui manque ; des tests manquants, c'est Measure.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Chaque ligne a un responsable, un indicateur et un déclencheur de révision.",
+     "NIST AI RMF : Govern, Map, Measure, Manage."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les classements qui suivent la peur au lieu des faits."
   }
  },
  "indices": {

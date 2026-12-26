@@ -25,31 +25,388 @@
  "portes": {
   "nommer-l-attente": {
    "dessin": "oeil",
-   "accroche": "Premier token reçu, écran toujours vide"
+   "accroche": "Premier token reçu, écran toujours vide",
+   "lien": "« C'est lent » ne suffit pas : demande d'abord ce que l'utilisateur attend.",
+   "voir": {
+    "q": "Qui attend, et quoi ?",
+    "signes": [
+     [
+      "1er visible",
+      "oeil"
+     ],
+     [
+      "Fin",
+      "sablier"
+     ],
+     [
+      "Différé",
+      "colis"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Conseiller en appel",
+      "s": "Il attend le premier contenu visible : le thinking peut précéder le texte et laisser l'écran vide.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Programme qui attend un JSON",
+      "s": "Il attend la fin : c'est la latence totale qui compte.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Personne n'attend",
+      "s": "Le batch (envoi par lots) coûte moins cher ; la latence ne compte pas.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "TTFT (time to first token) : attente du premier token, même de thinking. Le premier contenu visible peut arriver bien après.",
+     "Un bon TTFT n'exclut pas un écran vide : suis les deux mesures."
+    ],
+    "schema": true
+   }
   },
   "decomposer-une-tache": {
    "dessin": "graphe",
-   "accroche": "Le réflexe habituel gagne 3 secondes sur 46"
+   "accroche": "Le réflexe habituel gagne 3 secondes sur 46",
+   "lien": "Une fois l'attente nommée, découpe-la pour voir quel morceau pèse.",
+   "voir": {
+    "q": "46 s pour une tâche. Quel levier ?",
+    "jauges": [
+     "TTFT",
+     "Génération",
+     "Outils"
+    ],
+    "note": "Chiffres d'exemple.",
+    "cas": [
+     {
+      "b": "Avant",
+      "s": "6 appels à 1,2 s, 1 800 tokens à 60 par seconde, 9 s d'outils : 46,2 s.",
+      "v": [
+       [
+        24,
+        "7,2 s"
+       ],
+       [
+        100,
+        "30 s"
+       ],
+       [
+        30,
+        "9 s"
+       ]
+      ]
+     },
+     {
+      "b": "Cache seul",
+      "s": "Il ne touche que le TTFT : 3 s gagnées sur 46.",
+      "v": [
+       [
+        14,
+        "4,2 s"
+       ],
+       [
+        100,
+        "30 s"
+       ],
+       [
+        30,
+        "9 s"
+       ]
+      ]
+     },
+     {
+      "b": "Trois leviers",
+      "s": "Cache, outils en parallèle et sortie plus courte : 26 s.",
+      "v": [
+       [
+        14,
+        "4,2 s"
+       ],
+       [
+        60,
+        "18 s"
+       ],
+       [
+        13,
+        "4 s"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Durée = appels × TTFT + tokens de sortie ÷ vitesse + le reste (outils, réseau, files).",
+     "Le gain maximal d'un levier est la taille du terme qu'il touche."
+    ],
+    "schema": true
+   }
   },
   "les-leviers-terme-par-terme": {
    "dessin": "outils",
-   "accroche": "Demander zéro token, et payer quand même"
+   "accroche": "Demander zéro token, et payer quand même",
+   "lien": "Chaque terme de l'équation a ses propres leviers.",
+   "voir": {
+    "q": "Quel morceau vises-tu ?",
+    "signes": [
+     [
+      "1er token",
+      "eclair"
+     ],
+     [
+      "Génération",
+      "plume"
+     ],
+     [
+      "Appels",
+      "reprise"
+     ],
+     [
+      "Outils",
+      "outils"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Long préfixe identique",
+      "s": "Prompt caching pour le premier token. Après un creux, préchauffe avec max_tokens=0, ou prends la durée d'une heure.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Réponse trop longue",
+      "s": "Décris une sortie plus courte, baisse l'effort, ou fast mode (jusqu'à 2,5 fois plus vite, prix doublé, TTFT inchangé).",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "12 appels à la suite",
+      "s": "Précharge les données, regroupe les outils, confie au code ce qui n'a pas besoin du modèle.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Trois outils indépendants",
+      "s": "Ton code les lance en parallèle et rend tous les résultats dans un seul message : l'attente tombe au plus lent.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un seul outil lent : cache de son résultat (clé complète, durée courte), ou appel asynchrone s'il dure des minutes.",
+     "L'effort n'est pas un plafond (max_tokens l'est). Trop bas, ou modèle plus petit : mesure des secondes par tâche réussie.",
+     "Retire d'abord de la sortie ce que personne ne lit."
+    ],
+    "schema": true
+   }
   },
   "ce-que-l-utilisateur-ressent": {
    "dessin": "telephone",
-   "accroche": "Onze secondes qui paraissent en durer une"
+   "accroche": "Onze secondes qui paraissent en durer une",
+   "lien": "Parfois le temps total reste le même, et l'attente paraît pourtant plus courte.",
+   "voir": {
+    "q": "11 s de réponse. Avec le streaming ?",
+    "jauges": [
+     "Écran vide",
+     "Durée totale"
+    ],
+    "cas": [
+     {
+      "b": "Sans streaming",
+      "s": "Écran vide jusqu'au bout.",
+      "v": [
+       [
+        100,
+        "11 s"
+       ],
+       [
+        100,
+        "11 s"
+       ]
+      ]
+     },
+     {
+      "b": "Avec streaming",
+      "s": "Le texte s'affiche pendant qu'il s'écrit : 1 s d'attente, mais la réponse dure toujours 11 s.",
+      "v": [
+       [
+        9,
+        "1 s"
+       ],
+       [
+        100,
+        "11 s"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Le streaming réduit l'attente ressentie, pas la durée. Il n'aide pas un programme qui attend le JSON entier.",
+     "Écran vide pendant le thinking : affiche un résumé (display: \"summarized\"), un message de l'application, ou baisse l'effort."
+    ],
+    "schema": true
+   }
   },
   "lever-la-contrainte-limitante-au-moindre-cout": {
    "dessin": "cadenas",
-   "accroche": "Un seul verrou bloque tout. Lequel ?"
+   "accroche": "Un seul verrou bloque tout. Lequel ?",
+   "lien": "Plusieurs défauts à la fois ? Traite d'abord celui qui empêche de tenir l'exigence.",
+   "voir": {
+    "q": "Quel levier pour cette contrainte ?",
+    "signes": [
+     [
+      "Sortie",
+      "plume"
+     ],
+     [
+      "Entrée",
+      "filtre"
+     ],
+     [
+      "Mode",
+      "fourche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Rapport de 4 min, proxy à 30 s",
+      "s": "Change de mode : accusé de réception, tâche en file, notification à la fin, étape en cours affichée.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "60 passages, 1er token lent",
+      "s": "Envoie moins de passages : le plus petit k (profondeur de retrieval) qui tient le plancher de qualité.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Génération domine",
+      "s": "La forme de sortie, l'effort, puis le fast mode. Le cache n'y fait rien.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "La contrainte limitante d'abord, avec le levier qui sacrifie le moins, sans passer sous le plancher de qualité (le minimum accepté).",
+     "Compte aussi le temps du reranker. Modes : synchrone, streaming, asynchrone, batch (personne n'attend)."
+    ],
+    "schema": true
+   }
   },
   "p50-p99-et-la-queue": {
    "dessin": "courbe",
-   "accroche": "Une requête sur cent gâche la fête"
+   "accroche": "Une requête sur cent gâche la fête",
+   "lien": "Tout peut aller bien en moyenne, et mal pour une requête sur cent.",
+   "voir": {
+    "q": "Pourquoi ces requêtes sont lentes ?",
+    "signes": [
+     [
+      "Raccourcir",
+      "echelle"
+     ],
+     [
+      "Doubler",
+      "reprise"
+     ],
+     [
+      "Débloquer",
+      "cle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Plus d'appels et de tokens",
+      "s": "Travail long : plafonne les tours et la durée, en demandant au modèle de conclure au dernier tour.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Même travail, durée au hasard",
+      "s": "Variance : lance une seconde requête après un délai et garde la plus rapide, en lecture seule.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un outil bloque 40 s",
+      "s": "Blocage : timeout court puis nouvel essai. Cache froid, retry et compaction bloquent aussi.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "p50 : la médiane. p99 : le délai qu'une requête sur cent dépasse. Compare lentes et médianes pour trouver le remède.",
+     "Par défaut, le SDK Python attend jusqu'à 10 minutes et réessaie deux fois : règle timeout et tentatives sur ta promesse."
+    ],
+    "schema": true
+   }
   },
   "mesurer-sans-se-tromper": {
    "dessin": "balance",
-   "accroche": "Un chrono relevé hier ne prouve rien"
+   "accroche": "Un chrono relevé hier ne prouve rien",
+   "lien": "Reste à prouver que ta correction a marché.",
+   "voir": {
+    "q": "« 15 % plus rapide au p99 ». Crédible ?",
+    "jauges": [
+     "Tâches mesurées"
+    ],
+    "cas": [
+     {
+      "b": "Sur 80 tâches",
+      "s": "Trop peu : il faut une dizaine de mesures au-delà du percentile lu.",
+      "v": [
+       [
+        8,
+        "80"
+       ]
+      ]
+     },
+     {
+      "b": "Pour un p90",
+      "s": "Environ 100 tâches.",
+      "v": [
+       [
+        10,
+        "100"
+       ]
+      ]
+     },
+     {
+      "b": "Pour un p99",
+      "s": "Environ 1 000 tâches.",
+      "v": [
+       [
+        100,
+        "1 000"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Compare les deux versions dans la même campagne, en alternant, cache chaud.",
+     "Regarde ensemble les secondes, la qualité et le coût : sous le plancher de qualité, la version est rejetée."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Voici les leviers proposés à contretemps que l'examen aime glisser."
   }
  },
  "indices": {

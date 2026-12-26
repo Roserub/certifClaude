@@ -29,39 +29,491 @@
  "portes": {
   "deux-questions-pour-placer-un-gate": {
    "dessin": "balance",
-   "accroche": "Deux questions, et trois barrières sur quatre tombent"
+   "accroche": "Deux questions, et trois barrières sur quatre tombent",
+   "lien": "Où arrêter l'agent pour demander un accord ? Deux questions suffisent.",
+   "voir": {
+    "q": "Que fais-tu de cette action ?",
+    "signes": [
+     [
+      "Auto",
+      "ok"
+     ],
+     [
+      "Règle",
+      "barriere"
+     ],
+     [
+      "Relire",
+      "oeil"
+     ],
+     [
+      "Gate",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Lire un dossier",
+      "s": "Rien à annuler, faible enjeu : automatique, avec des droits limités.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Modifier une adresse",
+      "s": "Réversible si tu gardes l'ancienne valeur : exécute, journalise, relis.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Envoyer un rappel",
+      "s": "Irréversible mais faible enjeu : une règle sur les destinataires et le volume.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Virer un solde",
+      "s": "Irréversible à fort enjeu : un humain décide avant l'exécution.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Gate (point d'arrêt) seulement si c'est irréversible et à fort enjeu. L'enjeu dépend aussi des paramètres : ton code calcule la condition.",
+     "Un outil destructeur inutile à la tâche se retire à l'agent."
+    ],
+    "schema": true
+   }
   },
   "l-exemple-officiel-six-etapes-un-seul-gate": {
    "dessin": "barriere",
-   "accroche": "Six étapes. Une seule mérite un humain"
+   "accroche": "Six étapes. Une seule mérite un humain",
+   "lien": "Voici la question type de l'examen : six étapes, et combien de gates ?",
+   "voir": {
+    "q": "Quelle étape mérite un gate ?",
+    "signes": [
+     [
+      "Lire",
+      "oeil"
+     ],
+     [
+      "Modifier",
+      "plume"
+     ],
+     [
+      "Facturer",
+      "piece"
+     ],
+     [
+      "E-mail",
+      "enveloppe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Lire, consulter, rédiger",
+      "s": "Aucun effet : pas de gate. Un gate sur le plan seul retarde tout, et l'exécution peut s'en écarter.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Changer les coordonnées",
+      "s": "Ça se corrige : le journal garde l'ancienne valeur.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Changer l'abonnement",
+      "s": "Facturé tout de suite, rien ne l'annule : le gate reste ici, avant l'exécution.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Envoyer la confirmation",
+      "s": "Le risque vient du destinataire : une règle suffit (adresse du dossier).",
+      "non": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un gate à chaque étape use les relecteurs : avec un seul, chaque décision reçoit plus de temps et le contrôle devient plus sûr."
+    ],
+    "schema": true
+   }
   },
   "rendre-l-action-reversible-plutot-que-la-bloquer": {
    "dessin": "sablier",
-   "accroche": "Le meilleur gate est parfois celui qu'on enlève"
+   "accroche": "Le meilleur gate est parfois celui qu'on enlève",
+   "lien": "Le meilleur gate est parfois celui que tu supprimes, en rendant l'action annulable.",
+   "voir": {
+    "q": "Comment rendre cette action annulable ?",
+    "signes": [
+     [
+      "Brouillon",
+      "feuille"
+     ],
+     [
+      "Délai",
+      "horloge"
+     ],
+     [
+      "Corbeille",
+      "poubelle"
+     ],
+     [
+      "Progressif",
+      "fourche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Un e-mail à un client",
+      "s": "Claude prépare un brouillon, un humain l'envoie : l'agent n'a pas l'outil d'envoi.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Un virement",
+      "s": "Il part dans 30 minutes, annulable d'ici là, et quelqu'un est prévenu.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "600 fichiers supprimés par jour",
+      "s": "Corbeille de 30 jours, avec une purge que l'agent ne peut pas lancer.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Modifier beaucoup d'objets",
+      "s": "1 % d'abord, puis le reste ; un indicateur dégradé arrête tout.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un délai dont personne n'est prévenu, ou un rollback jamais testé, ne protège pas.",
+     "Validation asynchrone : seules les étapes qui dépendent de la décision attendent, l'agent avance sur le reste."
+    ],
+    "schema": true
+   }
   },
   "ce-que-l-humain-doit-voir": {
    "dessin": "ecran",
-   "accroche": "« Autoriser ? » Oui, mais autoriser quoi ?"
+   "accroche": "« Autoriser ? » Oui, mais autoriser quoi ?",
+   "lien": "Si tu gardes un gate, l'humain doit avoir de quoi vraiment décider.",
+   "voir": {
+    "q": "Cet écran permet-il de décider ?",
+    "signes": [
+     [
+      "Action",
+      "engrenage"
+     ],
+     [
+      "Avant/après",
+      "balance"
+     ],
+     [
+      "Preuve",
+      "loupe"
+     ],
+     [
+      "Anomalie",
+      "drapeau"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Autoriser update_plan ? »",
+      "s": "Non : ni l'action exacte, ni la conséquence, ni la preuve.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1,
+       2,
+       3
+      ]
+     },
+     {
+      "b": "Le résumé écrit par Claude",
+      "s": "Une injection peut tromper le modèle, puis l'humain : action, diff et conséquence viennent de ton code.",
+      "non": [
+       2
+      ]
+     },
+     {
+      "b": "Un virement inhabituel",
+      "s": "Montre l'écart avec les paiements déjà faits à ce fournisseur, calculé par le code.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Accord à 10 h, payé à 10 h 20",
+      "s": "Lie l'accord à une empreinte des paramètres, fais-le expirer, revérifie l'état avant d'agir.",
+      "oui": [
+       0,
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Six éléments : action exacte, avant/après, conséquence, preuve, anomalies, options (approuver, modifier, refuser avec raison).",
+     "L'accord porte sur les paramètres, pas sur l'état du système au moment d'exécuter."
+    ]
+   }
   },
   "la-fatigue-d-approbation": {
    "dessin": "tampon",
-   "accroche": "La main clique avant l'œil"
+   "accroche": "La main clique avant l'œil",
+   "lien": "Trop de demandes, et plus personne ne les lit.",
+   "voir": {
+    "q": "Ton gate est-il encore lu ?",
+    "signes": [
+     [
+      "Lu ?",
+      "oeil"
+     ],
+     [
+      "Moins",
+      "filtre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Accords à 99 %",
+      "s": "Ambigu : le gate est peut-être inutile, ou plus personne ne lit. Les utilisateurs de Claude Code acceptent déjà 93 % des demandes.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Des demandes témoins",
+      "s": "Glisse des demandes fautives sans effet réel : si les relecteurs les acceptent, le gate laisse trop passer.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Une sandbox à la place",
+      "s": "Chez Anthropic, confiner l'agent a réduit de 84 % les demandes d'autorisation de Claude Code.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Remède : moins de demandes, mieux choisies (retirer, confiner, remplacer par une règle, regrouper avec les exceptions en tête).",
+     "Mesures : taux d'accord, temps de décision, demandes témoins."
+    ]
+   }
   },
   "delais-silence-et-escalade": {
    "dessin": "horloge",
-   "accroche": "Qui ne dit mot ne consent pas"
+   "accroche": "Qui ne dit mot ne consent pas",
+   "lien": "Et si personne ne répond ? Prévois-le avant.",
+   "voir": {
+    "q": "Sans réponse, que se passe-t-il ?",
+    "signes": [
+     [
+      "Escalade",
+      "echelle"
+     ],
+     [
+      "Refus",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "À mi-délai",
+      "s": "La demande passe à un second relecteur, puis à l'astreinte.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "À l'échéance",
+      "s": "L'action n'a pas lieu : le silence ne vaut jamais accord. L'agent rend un résultat partiel et le signale.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Fixe par type d'action l'échéance, le défaut (refus), l'escalade et la fin de l'attente.",
+     "Le demandeur n'approuve pas son paiement ; l'agent ne détient jamais les identifiants qui approuvent."
+    ]
+   }
   },
   "la-confiance-declaree-ne-fait-pas-un-gate": {
    "dessin": "jauge",
-   "accroche": "Se tromper avec une confiance de 0,9"
+   "accroche": "Se tromper avec une confiance de 0,9",
+   "lien": "Une fausse bonne idée revient : laisser Claude dire quand il doute.",
+   "voir": {
+    "q": "Que déclenche un gate ?",
+    "signes": [
+     [
+      "Score",
+      "jauge"
+     ],
+     [
+      "Signaux",
+      "regle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Score du modèle sous 0,8",
+      "s": "Non calibré, sûr de lui quand il est piégé, et il ignore l'enjeu.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Montant, bénéficiaire nouveau",
+      "s": "Des signaux calculés hors du modèle : champ manquant, désaccord entre sources.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Trier la relecture",
+      "s": "Un score calibré sur des cas étiquetés peut trier des actions réversibles, rien de plus.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Un score de confiance ne remplace jamais un gate sur l'irréversible."
+    ]
+   }
   },
   "les-implementations": {
    "dessin": "cleplate",
-   "accroche": "Le gate est posé. Il n'est jamais appelé"
+   "accroche": "Le gate est posé. Il n'est jamais appelé",
+   "lien": "Comment brancher ce gate dans ton code ? Attention aux chemins qui le contournent.",
+   "voir": {
+    "q": "Comment poser le gate ?",
+    "signes": [
+     [
+      "Hook",
+      "barriere"
+     ],
+     [
+      "canUseTool",
+      "boite"
+     ],
+     [
+      "Service",
+      "serveur"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Il doit voir chaque appel",
+      "s": "Hook PreToolUse (onFailure: \"block\") : canUseTool passe en dernier et un outil déjà autorisé le saute.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Réponse en 2 jours",
+      "s": "Le hook répond defer, le processus s'arrête, la session reprend ensuite, sans nouveau message.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Un script appelle l'API",
+      "s": "Outil équivalent : le service qui agit doit exiger une preuve d'accord que seul ton écran délivre.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Managed Agents",
+      "s": "Ne réponds que si evaluated_permission vaut « ask », par user.tool_confirmation. La politique auto n'est pas un humain.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Cinq voies qui évitent un gate : règle large, outil équivalent, sous-agent, reprise, changement de mode. Essaie chacune.",
+     "Elicitation MCP : accept, decline, cancel ; elle vaut si le serveur est honnête, un secret passe par le mode URL."
+    ],
+    "note": "Managed Agents : les outils personnalisés sont en always_allow par défaut sur l'API Claude.",
+    "schema": true
+   }
   },
   "interrompre-et-reprendre": {
    "dessin": "alarme",
-   "accroche": "Tu cries stop. Et si c'était déjà parti ?"
+   "accroche": "Tu cries stop. Et si c'était déjà parti ?",
+   "lien": "Dernier geste : pouvoir arrêter l'agent, puis le relancer sans doublon.",
+   "voir": {
+    "q": "Que vérifies-tu avant de reprendre ?",
+    "signes": [
+     [
+      "État réel",
+      "loupe"
+     ],
+     [
+      "Clé",
+      "cle"
+     ],
+     [
+      "Historique",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Envoi coupé en vol",
+      "s": "L'action a pu aboutir : interroge le système cible avant de relancer.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Commande relancée",
+      "s": "Une clé d'idempotence reprise à chaque essai évite le doublon.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Après une reconnexion",
+      "s": "Relis l'historique : la décision a peut-être déjà été envoyée.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "interrupt() (Agent SDK, en streaming) ou user.interrupt (Managed Agents) arrêtent l'agent ; un outil en cours peut retarder l'arrêt."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les gates qui rassurent sans protéger."
   }
  },
  "indices": {

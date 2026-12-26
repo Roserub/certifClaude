@@ -25,31 +25,385 @@
  "portes": {
   "traduire-une-obligation": {
    "dessin": "liste",
-   "accroche": "Une phrase de juriste que personne ne peut configurer"
+   "accroche": "Une phrase de juriste que personne ne peut configurer",
+   "lien": "Commence par la phrase du juriste : personne ne peut la configurer telle quelle.",
+   "voir": {
+    "q": "Cette réponse est-elle un vrai contrôle ?",
+    "signes": [
+     [
+      "Contrôle",
+      "cadenas"
+     ],
+     [
+      "Écart",
+      "attention"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Le prompt interdit les PII »",
+      "s": "PII : données personnelles. Une consigne ne produit aucune preuve : ce n'est pas un contrôle de conformité.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Liste des zones autorisées",
+      "s": "Exigence : l'inférence reste aux États-Unis. Contrôle : allowed_inference_geos. Preuve : usage.inference_geo dans chaque réponse.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Aucun contrôle possible",
+      "s": "C'est un écart : change de surface (la porte par laquelle tu appelles Claude) ou renégocie, au lieu de promettre.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Traduis chaque obligation en trois colonnes : exigence vérifiable, contrôle d'architecture, preuve.",
+     "Claude n'est qu'un endroit où la donnée est copiée : logs, index, mémoire et serveurs MCP comptent aussi."
+    ],
+    "schema": true
+   }
   },
   "residence-et-retention-deux-axes": {
    "dessin": "boussole",
-   "accroche": "Au bon endroit, mais trente jours de trop"
+   "accroche": "Au bon endroit, mais trente jours de trop",
+   "lien": "Deux questions se cachent derrière la phrase : où va la donnée, et combien de temps elle reste.",
+   "voir": {
+    "q": "Lieu, durée : quel réglage ?",
+    "signes": [
+     [
+      "Lieu",
+      "carte"
+     ],
+     [
+      "Durée",
+      "sablier"
+     ],
+     [
+      "Surface",
+      "nuage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Inférence aux États-Unis",
+      "s": "Liste allowed_inference_geos réduite à us, avec la valeur par défaut. default_inference_geo seul n'est pas une garantie.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Rien ne doit être conservé",
+      "s": "Zero data retention (ZDR). Fonctions à état comme Batch, Files, exécution de code, Skills par API ou Managed Agents : hors accord.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Europe exigée",
+      "s": "inference_geo n'a pas de valeur européenne : choisis Bedrock ou Google Cloud géré par Google, avec un endpoint limité à la zone.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Modèle à 30 jours imposés",
+      "s": "Sous ZDR, la requête échoue (400, ou 404 pour les Mythos) : reviens au modèle précédent, puis demande l'éligibilité, EFS ou un workspace à part.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Résidence : où. Rétention : combien de temps. Une requête qui réussit ne prouve pas la couverture : impose tes fonctions et modèles autorisés dans ta gateway.",
+     "La ZDR s'arrête à Anthropic : outils tiers et tes traces gardent leurs copies. Covered Models (Fable, Mythos 5 à 5.2, Opus 5.6) : 30 jours.",
+     "Sur Bedrock, certaines fonctions comme la recherche web manquent : quand la résidence prime, reconstruis-les chez toi."
+    ],
+    "schema": true
+   }
   },
   "donnees-de-sante-hipaa-et-baa": {
    "dessin": "dossier",
-   "accroche": "Un interrupteur qu'on n'éteint plus jamais"
+   "accroche": "Un interrupteur qu'on n'éteint plus jamais",
+   "lien": "Certaines données ont leur propre régime : aux États-Unis, la santé.",
+   "voir": {
+    "q": "Peux-tu confier ces dossiers patients ?",
+    "signes": [
+     [
+      "Conforme",
+      "ok"
+     ],
+     [
+      "À corriger",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "ZDR mais aucun BAA",
+      "s": "Non : il faut le contrat BAA signé et une organisation en mode HIPAA. La ZDR et le mode HIPAA sont deux accords différents.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "BAA et organisation dédiée",
+      "s": "Oui : le mode HIPAA vaut pour toute l'organisation et est définitif, donc une organisation à part pour les données de santé (PHI).",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Liste de patients en enum",
+      "s": "Non : jamais de PHI dans la définition d'un schéma JSON, qui est mis en cache sans la même protection.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Il faut un BAA signé et une organisation en mode HIPAA ; bloque dans la gateway les fonctions absentes du BAA.",
+     "Batch et Files ne sont pas couverts. Claude Code, la Console et les bêtas non listées non plus."
+    ]
+   }
   },
   "donnees-personnelles-detecter-et-reduire": {
    "dessin": "filtre",
-   "accroche": "97 % trouvés, et cent noms dans la nature"
+   "accroche": "97 % trouvés, et cent noms dans la nature",
+   "lien": "La meilleure protection est de ne pas envoyer la donnée : regarde ce que la tâche exige vraiment.",
+   "voir": {
+    "q": "Où la donnée fuit-elle encore ?",
+    "signes": [
+     [
+      "Détecteur",
+      "filtre"
+     ],
+     [
+      "Index",
+      "pile"
+     ],
+     [
+      "Traces",
+      "liste"
+     ],
+     [
+      "Table",
+      "cle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Traces d'observabilité",
+      "s": "La ZDR ne dit rien de tes copies : une réponse où les vrais noms sont remis part dans ton outil d'observabilité.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Extraits de l'index",
+      "s": "Ils contournent le filtre de la gateway : nettoie les documents au moment de l'indexation.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Détecteur à 97 %",
+      "s": "Ce chiffre global peut cacher des noms ratés à 20 % alors que les IBAN sont trouvés à 99,4 %. Mesure le rappel par type.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Pseudonymisation",
+      "s": "Étiquette stable, table chez toi : le texte reste une donnée personnelle, mais ton code peut rendre la vraie valeur.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Filtre avant la première copie, pour messages et documents. Fais l'inventaire des copies : traces, index, mémoire, outils tiers.",
+     "Masquer est irréversible ; pseudonymiser garde la table chez toi. Évalue le détecteur par type (rappel)."
+    ],
+    "schema": true
+   }
   },
   "le-journal-d-audit": {
    "dessin": "livre",
-   "accroche": "Écrire pour quelqu'un qui ne te croit pas"
+   "accroche": "Écrire pour quelqu'un qui ne te croit pas",
+   "lien": "Protéger ne suffit pas : on te demandera, plus tard, qui a fait quoi.",
+   "voir": {
+    "q": "Que garder pour répondre au régulateur ?",
+    "signes": [
+     [
+      "Métadonnées",
+      "etiquette"
+     ],
+     [
+      "Contenu",
+      "dossier"
+     ],
+     [
+      "Harness",
+      "cadenas"
+     ],
+     [
+      "Lieu",
+      "carte"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Qui a approuvé, quelle règle",
+      "s": "Ces métadonnées se gardent longtemps : elles suffisent à répondre dix-huit mois plus tard.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Prompt et réponse",
+      "s": "Le contenu expose les personnes : efface-le vite et garde seulement son empreinte (hash).",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Journal écrit par le modèle",
+      "s": "Il raconte ce qu'il croit avoir fait. C'est le harness qui écrit, en ajout seul, hors de portée de l'agent.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Capture des réglages du jour",
+      "s": "Elle ne dit rien des douze mois passés : note à chaque requête le lieu d'inférence et le lieu de chaque copie.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Écris le journal depuis le harness, en ajout seul, et sépare métadonnées et contenu : audit et minimisation se concilient.",
+     "L'Activity Feed d'Anthropic ne contient pas les échanges de ton application : ce journal, c'est à toi de le tenir."
+    ],
+    "schema": true
+   }
   },
   "isoler-les-tenants": {
    "dessin": "mur",
-   "accroche": "Et si Claude se trompait de client ?"
+   "accroche": "Et si Claude se trompait de client ?",
+   "lien": "Le journal dit qui a agi. Encore faut-il qu'un client ne puisse jamais voir un autre.",
+   "voir": {
+    "q": "Qui choisit le client consulté ?",
+    "signes": [
+     [
+      "Modèle",
+      "claude"
+     ],
+     [
+      "Code",
+      "engrenage"
+     ],
+     [
+      "Workspace",
+      "dossier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Claude via tenant_id",
+      "s": "Une erreur ou une injection suffit à changer l'identifiant : c'est confier l'isolation au modèle.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "La session authentifiée",
+      "s": "Retire tenant_id du schéma : ton code lit le client dans l'identité vérifiée de l'utilisateur.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Contrat à réglage propre",
+      "s": "Un workspace par client : clé, limites, rétention, CMEK. Le nombre est plafonné (1 000 par défaut).",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Mémoire d'agent partagée",
+      "s": "Donne un espace de mémoire par tenant, jamais d'espace commun en écriture. Index et traces, chez toi, se filtrent côté serveur.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "L'identifiant de tenant vient de la session, jamais du modèle ni d'une consigne.",
+     "Un workspace sépare les ressources chez Anthropic, pas ton index ni tes traces : ajoute tes propres contrôles et un test en CI."
+    ],
+    "schema": true
+   }
   },
   "chiffrement-et-cmek": {
    "dessin": "cle",
-   "accroche": "Une clé pour un coffre qui doit rester vide"
+   "accroche": "Une clé pour un coffre qui doit rester vide",
+   "lien": "Dernière question sur les données stockées : qui tient la clé ?",
+   "voir": {
+    "q": "Clé CMEK : répond-elle à la demande ?",
+    "signes": [
+     [
+      "CMEK",
+      "cle"
+     ],
+     [
+      "ZDR",
+      "poubelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Couper l'accès à des fichiers",
+      "s": "Oui : le client gère la clé dans son KMS et coupe l'accès à ce qui est stocké chez Anthropic.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Ne rien conserver",
+      "s": "Non : c'est la ZDR. CMEK ne se combine pas avec la Legacy ZDR dans un même workspace.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Garder l'inférence en Europe",
+      "s": "Non : CMEK ne règle ni le lieu ni l'envoi de la donnée.",
+      "non": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "CMEK (clé que tu gères) chiffre ce qui est stocké. Attachée à un workspace, elle ne se retire ni ne se remplace ; si tu la supprimes, les données sont perdues.",
+     "Elle n'est pas rétroactive et ne couvre pas tout (cache et données de moins de 24 heures restent sous la clé d'Anthropic)."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les confusions classiques entre lieu, durée et preuve."
   }
  },
  "indices": {

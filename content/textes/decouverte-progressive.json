@@ -25,47 +25,591 @@
  "portes": {
   "le-probleme-avec-des-chiffres": {
    "dessin": "outils",
-   "accroche": "55 000 tokens avant le moindre mot"
+   "accroche": "55 000 tokens avant le moindre mot",
+   "lien": "Regardons d'abord ce que coûte le fait de tout charger.",
+   "voir": {
+    "q": "Cinq serveurs MCP : combien avant le premier mot ?",
+    "jauges": [
+     "Pris",
+     "Libre"
+    ],
+    "cas": [
+     {
+      "b": "Tout charger",
+      "s": "Environ 55 000 tokens d'outils, plus 5 000 de system prompt, relus à chaque tour.",
+      "v": [
+       [
+        30,
+        "60 k"
+       ],
+       [
+        70,
+        "140 k"
+       ]
+      ]
+     },
+     {
+      "b": "Découverte progressive",
+      "s": "8 000 tokens d'outils : environ 47 000 tokens libérés.",
+      "v": [
+       [
+        7,
+        "13 k"
+       ],
+       [
+        94,
+        "187 k"
+       ]
+      ]
+     },
+     {
+      "b": "Fenêtre plus grande",
+      "s": "Plus de place, mais Claude hésite toujours entre les mêmes outils : au-delà de 30 à 50 visibles, il choisit moins bien.",
+      "v": [
+       [
+        30,
+        "60 k"
+       ],
+       [
+        100,
+        ""
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Découverte progressive (progressive disclosure) : on échange un coût certain, tout relire, contre un risque, ne pas trouver.",
+     "Trois gênes : coût et attente, place (compaction plus tôt), précision."
+    ],
+    "note": "Fenêtre de 200 000 tokens. La barre libre du dernier cas est illustrative.",
+    "schema": true
+   }
   },
   "decider-taille-et-frequence": {
    "dessin": "graphe",
-   "accroche": "Deux questions, et le tri est presque fait"
+   "accroche": "Deux questions, et le tri est presque fait",
+   "lien": "Alors, quoi différer ? Deux questions règlent la plupart des cas.",
+   "voir": {
+    "q": "Ce contenu : charger ou différer ?",
+    "signes": [
+     [
+      "Charger",
+      "livre"
+     ],
+     [
+      "Différer",
+      "pile"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "140 outils, 3 ou 4 par tâche",
+      "s": "Gros et rare : différer, sauf les 3 à 5 plus fréquents.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "6 outils, tous utilisés",
+      "s": "Petit et fréquent : charger. Une recherche n'économiserait presque rien.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Règle « pas de conseil médical »",
+      "s": "Elle doit s'appliquer à coup sûr : dans le system prompt, avec un garde-fou, jamais derrière une recherche.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Contrat lu cent fois par heure",
+      "s": "Chaque question en a besoin : charger, avec un breakpoint de cache.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Charge ce qui est petit, presque toujours utilisé ou obligatoire. Diffère ce qui est gros et rare.",
+     "Tool search (outil qui cherche les outils) devient intéressant dès une dizaine d'outils, 10 000 tokens de définitions, ou des erreurs de choix."
+    ],
+    "schema": true
+   }
   },
   "tool-search-differer-les-outils": {
    "dessin": "loupe",
-   "accroche": "140 outils déclarés, 5 sous les yeux"
+   "accroche": "140 outils déclarés, 5 sous les yeux",
+   "lien": "Premier mécanisme : pour les outils, c'est tool search.",
+   "voir": {
+    "q": "Que se passe-t-il avec defer_loading ?",
+    "signes": [
+     [
+      "D'office",
+      "ampoule"
+     ],
+     [
+      "Différé",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Outils fréquents",
+      "s": "Chargés d'office. Au moins un outil ne doit pas être différé, et l'outil de recherche ne l'est jamais : sinon erreur 400.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Outils rares",
+      "s": "Claude les cherche ; au plus cinq résultats par défaut, et la définition s'ajoute à la fin de la conversation.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "La requête HTTP",
+      "s": "Elle n'est pas allégée : toutes les définitions sont envoyées. Seul le contexte du modèle diminue.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "Vocal, moins de 2 secondes",
+      "s": "Charge les 3 outils de 90 % des demandes et diffère les autres : la contrainte est ici la latence.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Variantes regex (expression) et bm25 (langage naturel) : noms, descriptions et arguments.",
+     "defer_loading: true sur les outils qui peuvent attendre. Retirer de tools un outil déjà découvert donne une erreur 400.",
+     "Pas disponible partout : ni Converse sur bedrock-runtime, ni Managed Agents."
+    ],
+    "schema": true
+   }
   },
   "skills-differer-les-procedures": {
    "dessin": "livre",
-   "accroche": "Quarante procédures, une seule ouverte"
+   "accroche": "Quarante procédures, une seule ouverte",
+   "lien": "Deuxième mécanisme : pour les procédures, les Skills.",
+   "voir": {
+    "q": "40 procédures de 4 000 tokens. Que paies-tu ?",
+    "jauges": [
+     "Tokens"
+    ],
+    "cas": [
+     {
+      "b": "Dans le system prompt",
+      "s": "160 000 tokens présents à chaque requête.",
+      "v": [
+       [
+        100,
+        "160 k"
+       ]
+      ]
+     },
+     {
+      "b": "En Skills, au repos",
+      "s": "40 descriptions d'environ 100 tokens.",
+      "v": [
+       [
+        3,
+        "4 k"
+       ]
+      ]
+     },
+     {
+      "b": "Une procédure ouverte",
+      "s": "Les descriptions plus la procédure utile.",
+      "v": [
+       [
+        5,
+        "8 k"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois niveaux : nom et description, puis SKILL.md, puis fichiers et scripts. Un script exécuté sans être lu ne coûte que sa sortie.",
+     "La description décide : écris ce que fait la Skill et quand l'utiliser.",
+     "Dans Claude Code, la liste tient dans 1 % de la fenêtre ; au-delà, les Skills peu utilisées perdent leur description."
+    ],
+    "schema": true
+   }
   },
   "recherche-agentique-differer-les-documents": {
    "dessin": "dossier",
-   "accroche": "Deux millions de tokens, trois fichiers ouverts"
+   "accroche": "Deux millions de tokens, trois fichiers ouverts",
+   "lien": "Troisième mécanisme : pour les documents et le code, laisser Claude chercher.",
+   "voir": {
+    "q": "Que charges-tu d'office ?",
+    "signes": [
+     [
+      "Socle",
+      "ancre"
+     ],
+     [
+      "Chercher",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Règles de 2 pages",
+      "s": "Elles valent pour toute la session : chargées au départ, comme CLAUDE.md.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Dépôt de 3 millions de tokens",
+      "s": "Impossible à charger : Claude liste, cherche un motif et lit les lignes utiles.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Guide de 400 pages",
+      "s": "Une ou deux pages par tâche : il est cherché au besoin.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Recherche agentique : le contexte garde des références (chemins, titres), le contenu n'entre que quand il sert.",
+     "Stratégie hybride : un petit socle d'office, le reste au besoin. Chaque recherche ajoute un tour d'attente."
+    ]
+   }
   },
   "execution-de-code-differer-les-resultats": {
    "dessin": "code",
-   "accroche": "Des milliers de lignes, une phrase au retour"
+   "accroche": "Des milliers de lignes, une phrase au retour",
+   "lien": "Quatrième mécanisme : cette fois, ce sont les résultats d'outils qu'on garde dehors.",
+   "voir": {
+    "q": "Des milliers de logs à trier. Comment faire ?",
+    "jauges": [
+     "Résultats lus"
+    ],
+    "cas": [
+     {
+      "b": "Appels directs",
+      "s": "Claude reçoit toutes les lignes, les relit à chaque tour et appelle un outil par ticket : plus de 100 000 tokens.",
+      "v": [
+       [
+        100,
+        "100 000+"
+       ]
+      ]
+     },
+     {
+      "b": "Exécution de code",
+      "s": "Claude écrit un script ; les lignes restent dans la sandbox, il lit un résumé.",
+      "v": [
+       [
+        3,
+        "script court"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Exécution de code : un script d'environ 200 tokens et une ligne de résumé au lieu de gros résultats.",
+     "Chaque appel reste soumis aux droits, la sortie d'un serveur reste non fiable, et il faut des écritures idempotentes.",
+     "allowed_callers guide Claude sans rien interdire."
+    ],
+    "schema": true
+   }
   },
   "comparer-les-quatre": {
    "dessin": "puzzle",
-   "accroche": "Chacun échoue à sa façon"
+   "accroche": "Chacun échoue à sa façon",
+   "lien": "Quatre mécanismes : voici comment les reconnaître par leur point faible.",
+   "voir": {
+    "q": "Quel échec va avec quel mécanisme ?",
+    "signes": [
+     [
+      "Tool search",
+      "loupe"
+     ],
+     [
+      "Skills",
+      "livre"
+     ],
+     [
+      "Recherche",
+      "carte"
+     ],
+     [
+      "Code",
+      "code"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le mot cherché manque",
+      "s": "Tool search : ni le nom ni la description ne contiennent le mot.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Skill jamais ouverte",
+      "s": "Sa description est vague.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Cherche au mauvais endroit",
+      "s": "Recherche agentique : mauvais endroit, ou arrêt trop tôt.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Erreur cachée dans les données",
+      "s": "Exécution de code : Claude n'a pas lu les données.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Tool search diffère des outils, les Skills des procédures, la recherche agentique des documents, l'exécution de code des résultats."
+    ]
+   }
   },
   "l-effet-sur-le-cache": {
    "dessin": "pile",
-   "accroche": "Un outil de plus au tour 12, et tout est relu"
+   "accroche": "Un outil de plus au tour 12, et tout est relu",
+   "lien": "Un détail peut ruiner le gain : le cache, qui exige un début de requête identique.",
+   "voir": {
+    "q": "Le cache survit-il ?",
+    "signes": [
+     [
+      "Intact",
+      "ok"
+     ],
+     [
+      "Perdu",
+      "poubelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Outil différé découvert",
+      "s": "Sa définition s'ajoute à la fin : préfixe intact.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Outil ajouté au tour 12",
+      "s": "Un outil ordinaire dans tools : tout le cache est perdu, et erreur 400 possible avec les blocs de thinking.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Liste d'outils par tour",
+      "s": "Ton application change tools selon la question : l'historique n'est jamais en cache, la facture monte.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Ajouter un droit en route",
+      "s": "Un message system final avec un bloc tool_addition (bêta) offre l'outil sans toucher au début.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "L'outil découvert s'ajoute à la fin. Pas de cache_control sur un outil différé (erreur 400).",
+     "Tool search sert à découvrir ; tool_addition et tool_removal à contrôler.",
+     "Découvrir gagne si les tokens évités coûtent plus que les recherches et si l'étape tient dans le délai."
+    ]
+   }
   },
   "le-risque-de-ne-pas-trouver": {
    "dessin": "etiquette",
-   "accroche": "L'outil existe. Claude jure que non"
+   "accroche": "L'outil existe. Claude jure que non",
+   "lien": "Différer a un défaut propre : on peut ne pas trouver, et rien ne le signale.",
+   "voir": {
+    "q": "L'agent dit ne pas savoir, mais l'outil existe.",
+    "signes": [
+     [
+      "Prompt",
+      "texte"
+     ],
+     [
+      "Fiche outil",
+      "etiquette"
+     ],
+     [
+      "D'office",
+      "ampoule"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Claude ne cherche pas",
+      "s": "Écris dans le system prompt quelles catégories d'outils il peut chercher.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La liste est vide",
+      "s": "Ajoute à la description les mots des utilisateurs, préfixe les noms par service.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Toujours le même outil cherché",
+      "s": "La réponse est juste mais lente : charge cet outil d'office.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Une recherche sans résultat renvoie une liste vide, pas une erreur.",
+     "Mesure le rappel de la découverte sur des demandes réelles, à part du reste ; en CI à la publication d'un outil."
+    ]
+   }
   },
   "capability-bloat-quand-differer-cache-le-vrai-probleme": {
    "dessin": "feu",
-   "accroche": "61 outils que personne n'a jamais appelés"
+   "accroche": "61 outils que personne n'a jamais appelés",
+   "lien": "Et si le problème n'était pas la place, mais des outils qui ne devraient pas exister ?",
+   "voir": {
+    "q": "Que fais-tu de ces 140 outils ?",
+    "signes": [
+     [
+      "Retirer",
+      "poubelle"
+     ],
+     [
+      "Fusionner",
+      "lien"
+     ],
+     [
+      "Cloisonner",
+      "mur"
+     ],
+     [
+      "Différer",
+      "pile"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Aucun appel en 90 jours",
+      "s": "Retire-le : différé, il reste appelable, par exemple après une injection.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Quasi-doublons",
+      "s": "Fusionne-les : un search_issues avec un paramètre status en remplace trois.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Utiles à un seul métier",
+      "s": "Cloisonne par rôle : un sous-agent de facturation n'a que ses outils.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Utiles mais rares",
+      "s": "Diffère-les, une fois le tri fait.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Capability bloat (excès de capacités) : ordre retirer, fusionner, cloisonner, puis différer.",
+     "Différer allège le contexte sans réduire la surface d'attaque ; pour interdire, on retire."
+    ],
+    "schema": true
+   }
   },
   "nommer-la-contrainte-avant-le-remede": {
    "dessin": "boussole",
-   "accroche": "Le bon remède, pour la mauvaise maladie"
+   "accroche": "Le bon remède, pour la mauvaise maladie",
+   "lien": "Pour conclure, nomme la gêne avant de choisir le remède.",
+   "voir": {
+    "q": "Qu'est-ce qui gêne vraiment ?",
+    "signes": [
+     [
+      "Cache",
+      "base"
+     ],
+     [
+      "Différer",
+      "pile"
+     ],
+     [
+      "Retirer",
+      "poubelle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Le prix ou l'attente",
+      "s": "Mets en cache. Les outils restent dans le contexte : le choix ne s'améliore pas.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "La place ou le choix d'outil",
+      "s": "Diffère. Un outil destructeur reste appelable.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Une action non voulue",
+      "s": "Retire l'outil ; s'il sert parfois, garde-le derrière une approbation.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Contre le prix, le cache. Pour la place ou la précision, différer. Pour la sécurité, retirer.",
+     "Un petit catalogue très utilisé se charge et se met en cache."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, vérifie que le remède proposé vise bien la gêne décrite."
   }
  },
  "indices": {

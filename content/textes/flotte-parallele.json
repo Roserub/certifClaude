@@ -29,31 +29,420 @@
  "portes": {
   "quand-le-fan-out-vaut-le-coup": {
    "dessin": "claude",
-   "accroche": "Soixante services à migrer : dix agents, ou un seul ?"
+   "accroche": "Soixante services à migrer : dix agents, ou un seul ?",
+   "lien": "Avant de lancer vingt agents, demande-toi si le travail se découpe vraiment.",
+   "voir": {
+    "q": "Tu lances des agents en parallèle ?",
+    "signes": [
+     [
+      "Flotte",
+      "ruche"
+     ],
+     [
+      "Un agent",
+      "claude"
+     ],
+     [
+      "Test avant",
+      "ok"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "60 services presque identiques",
+      "s": "Chaque service a ses tests et ses fichiers : oui au fan-out, c'est-à-dire distribuer les unités à plusieurs agents en même temps.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Refonte du modèle de données",
+      "s": "Chaque choix dépend du précédent : dix agents feraient dix schémas incompatibles. Un seul agent avec un bon plan.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Pas de test par unité",
+      "s": "Écris le test d'abord : sans lui, aucun agent ne sait dire « fini » sans humain.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Une flotte n'accélère qu'un travail découpable, vérifiable et fusionnable.",
+     "Si une unité ne peut pas entrer seule dans main sans la casser : feature flag (interrupteur) ou couche de compatibilité."
+    ]
+   }
   },
   "decouper-par-fichiers-et-par-contrats": {
    "dessin": "dossier",
-   "accroche": "Un fichier, un seul agent pour l'écrire"
+   "accroche": "Un fichier, un seul agent pour l'écrire",
+   "lien": "Si le travail se découpe, il faut décider qui écrit quoi.",
+   "voir": {
+    "q": "Qu'est-ce qui cloche dans le découpage ?",
+    "signes": [
+     [
+      "Contrat",
+      "feuille"
+     ],
+     [
+      "Hot file",
+      "feu"
+     ],
+     [
+      "Périmètre",
+      "barriere"
+     ],
+     [
+      "Pilote",
+      "boussole"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Service et client, sans contrat",
+      "s": "Fichiers distincts mais champs et codes d'erreur devinés. Fige le contrat et fusionne-le avant de lancer les agents.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Tous modifient le lockfile",
+      "s": "Fichier chaud (voulu par toutes les unités) : retire-le aux agents, une seule étape le régénère.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un agent touche au contrat",
+      "s": "Hook plus check de CI requis qui compare le diff au périmètre lu sur main : il voit aussi les écritures du shell.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "La fiche a une erreur",
+      "s": "Elle se répète dans chaque unité. Un pilote de 2 ou 3 unités variées la révèle avant la flotte.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un seul agent écrit un fichier à un instant donné, et le contrat partagé est fusionné avant le fan-out.",
+     "La fiche de chaque agent dit ce qu'il peut écrire, ce qui est interdit, quand c'est fini et quoi faire s'il bloque.",
+     "Un diff doit se relire d'une traite, par exemple moins de 400 lignes."
+    ],
+    "schema": true
+   }
   },
   "isoler-avec-des-worktrees": {
    "dessin": "porte",
-   "accroche": "Chacun sa chambre, mais une seule cuisine"
+   "accroche": "Chacun sa chambre, mais une seule cuisine",
+   "lien": "Le partage des fichiers est réglé ; reste à éviter que les agents se marchent dessus.",
+   "voir": {
+    "q": "Le worktree suffit-il ?",
+    "signes": [
+     [
+      "Worktree",
+      "branche"
+     ],
+     [
+      "Sandbox",
+      "cadenas"
+     ],
+     [
+      "Installer",
+      "colis"
+     ],
+     [
+      "git fetch",
+      "reprise"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Écraser un fichier non commité",
+      "s": "Oui : chaque agent a son dossier de travail et sa branche.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Même port, même base",
+      "s": "Non : ports, base, identifiants et caches restent communs. Donne un port et un schéma par worktree, ou un conteneur.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Il manque .env et node_modules",
+      "s": "Le worktree neuf n'a que les fichiers suivis par git : liste .env dans .worktreeinclude, installe depuis le lockfile.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "La vague 2 réinvente les types",
+      "s": "La base peut être une copie périmée d'origin/main : fusionne le contrat, fais un git fetch, puis lance.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Un worktree isole les fichiers et la branche, pas les ports, la base ni les droits, et il n'évite pas les conflits au merge.",
+     "Par défaut (baseRef « fresh »), l'agent part de la branche par défaut du dépôt distant : des commits locaux non poussés n'y sont pas."
+    ],
+    "schema": true
+   }
   },
   "choisir-le-bon-mecanisme": {
    "dessin": "engrenage",
-   "accroche": "Qui pilote ? Pas toujours toi"
+   "accroche": "Qui pilote ? Pas toujours toi",
+   "lien": "Tes agents sont isolés : qui va les piloter ?",
+   "voir": {
+    "q": "Quel mécanisme ?",
+    "signes": [
+     [
+      "Sous-agents",
+      "claude"
+     ],
+     [
+      "Agent team",
+      "ruche"
+     ],
+     [
+      "Workflow",
+      "engrenage"
+     ],
+     [
+      "Agent view",
+      "ecran"
+     ]
+    ],
+    "note": "Les sessions cloud, elles, continuent sans ton ordinateur.",
+    "cas": [
+     {
+      "b": "Explorer trois modules",
+      "s": "Sous-agents : Claude délègue et ne reçoit que leurs rapports.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Trois théories à confronter",
+      "s": "Agent team : un agent chef et des coéquipiers s'écrivent. Aucune isolation des fichiers, et le coût grimpe vite.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "180 composants à migrer",
+      "s": "Dynamic workflow : un script lance les agents, un worktree chacun si tu le demandes, et l'opération se rejoue.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Suivre des tâches sans lien",
+      "s": "Sessions en arrière-plan (claude --bg) et agent view (claude agents) : c'est toi qui pilotes.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "La question qui départage : qui pilote ? Claude, un agent chef, un script ou toi.",
+     "Rejouer la flotte : l'état voulu est dans les fiches, l'état réel se lit dans Git, et la branche porte le nom de l'unité."
+    ],
+    "schema": true
+   }
   },
   "integrer-l-ordre-la-file-l-agent-d-integration": {
    "dessin": "branche",
-   "accroche": "Deux branches vertes peuvent faire du rouge"
+   "accroche": "Deux branches vertes peuvent faire du rouge",
+   "lien": "Les agents ont fini : il faut maintenant tout faire entrer dans main.",
+   "voir": {
+    "q": "Quel conflit, quelle parade ?",
+    "signes": [
+     [
+      "File",
+      "pile"
+     ],
+     [
+      "Intégrateur",
+      "outils"
+     ],
+     [
+      "Revue",
+      "loupe"
+     ],
+     [
+      "Redécouper",
+      "fourche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Vertes seules, rouges ensemble",
+      "s": "Conflit sémantique, invisible pour git : la merge queue (file de merge) teste chaque PR avec celles qui la précèdent.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Mêmes lignes modifiées",
+      "s": "L'agent d'intégration reçoit les deux fiches et les deux diffs, puis relance les tests des deux unités.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Deux solutions, tout est vert",
+      "s": "Conflit d'intention : la revue le trouve, et l'orchestrateur ou un humain choisit.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Toujours le même fichier",
+      "s": "Suspends les départs et redécoupe : ce fichier va à une seule unité, ou à l'intégration.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Fusion directe dans main par défaut. Branche d'intégration courte seulement si l'ensemble n'a de sens que complet.",
+     "Suis les dépendances, puis les petites PR. Petite unité en gros conflit : jette la branche et rejoue la fiche."
+    ],
+    "schema": true
+   }
   },
   "dimensionner-la-flotte": {
    "dessin": "graphe",
-   "accroche": "Douze agents, dont quatre pour rien"
+   "accroche": "Douze agents, dont quatre pour rien",
+   "lien": "Plus d'agents ne veut pas dire plus de livraisons : cherche l'étape lente.",
+   "voir": {
+    "q": "Combien d'agents sont utiles ?",
+    "jauges": [
+     "Agents produisent",
+     "Revue absorbe",
+     "S'accumule"
+    ],
+    "cas": [
+     {
+      "b": "12 agents",
+      "s": "18 PR/h produites, mais la revue n'en absorbe que 12 : 6 PR de plus attendent chaque heure et entrent en conflit.",
+      "v": [
+       [
+        100,
+        "18 PR/h"
+       ],
+       [
+        67,
+        "12 PR/h"
+       ],
+       [
+        33,
+        "6 PR/h"
+       ]
+      ]
+     },
+     {
+      "b": "8 agents",
+      "s": "8 × 1,5 = 12 PR/h : la revue est alimentée, rien ne s'accumule, et on livre autant.",
+      "v": [
+       [
+        67,
+        "12 PR/h"
+       ],
+       [
+        67,
+        "12 PR/h"
+       ],
+       [
+        0,
+        "0"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Le débit est celui du goulot (l'étape la plus lente), souvent la CI ou la revue. Agents utiles = débit du goulot ÷ débit d'un agent.",
+     "Les conflits suivent les paires de PR ouvertes : 10 PR font 45 paires, 20 PR en font 190.",
+     "Revue saturée : réduis les PR et automatise. Quota commun (rate limits) : échelonne les départs."
+    ],
+    "schema": true
+   }
   },
   "lire-les-pannes-de-flotte-dans-la-telemetrie": {
    "dessin": "alarme",
-   "accroche": "Vingt agents tombent d'un coup : un seul coupable"
+   "accroche": "Vingt agents tombent d'un coup : un seul coupable",
+   "lien": "Une fois la flotte lancée, ses traces te disent ce qui déraille.",
+   "voir": {
+    "q": "Que montrent les traces ?",
+    "signes": [
+     [
+      "Boucle",
+      "reprise"
+     ],
+     [
+      "Bloqué",
+      "pause"
+     ],
+     [
+      "Corrélé",
+      "feu"
+     ],
+     [
+      "Doublon",
+      "intrus"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Même appel répété",
+      "s": "Boucle : les tokens montent, le diff ne change pas. Coupe après N répétitions et corrige le critère de fin.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Silence, état blocked",
+      "s": "Agent bloqué sur une autorisation ou une dépendance. Lis son dernier événement avant de relancer : lent n'est pas bloqué.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Même test rouge partout",
+      "s": "Échec corrélé : main est cassé ou le contrat est faux. Arrête la flotte, répare la base, puis repars.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Deux diffs presque identiques",
+      "s": "Travail en double : une seule unité par fichier, et une tâche marquée « prise » avant de commencer.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Demande combien d'unités sont touchées. Un diff hors fiche est une dérive de périmètre (scope creep).",
+     "Mesure le taux de merge, le coût par PR fusionnée (unités jetées comprises), la durée en file et les rollbacks à 14 jours, pas les PR ouvertes."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Voici les raccourcis tentants que l'examen glisse parmi les réponses."
   }
  },
  "indices": {

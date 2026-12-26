@@ -25,35 +25,462 @@
  "portes": {
   "le-point-de-depart-un-llm-augmente": {
    "dessin": "ampoule",
-   "accroche": "Et si un seul appel suffisait ?"
+   "accroche": "Et si un seul appel suffisait ?",
+   "lien": "Avant tout patron, regarde la brique de base qui les compose tous.",
+   "voir": {
+    "q": "Cette demande, il lui faut quoi ?",
+    "signes": [
+     [
+      "Un appel",
+      "claude"
+     ],
+     [
+      "Outils",
+      "outils"
+     ],
+     [
+      "Agent",
+      "boussole"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Classer un ticket et répondre",
+      "s": "Un seul appel, avec les trois articles d'aide les plus proches et deux bons exemples, fait le travail.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Chercher un document à jour",
+      "s": "Claude demande l'outil, ton code l'exécute et lui rend le résultat dans un second appel. La brique reste la même.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Enchaîner jusqu'à un objectif",
+      "s": "Quand Claude enchaîne les actions jusqu'à un objectif, c'est déjà un agent.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un LLM (grand modèle de langage) augmenté, c'est Claude avec recherche, outils et mémoire à portée. Souvent, un seul appel bien préparé suffit.",
+     "Si deux options atteignent l'objectif, prends la plus simple. N'ajoute de la complexité que si elle améliore un résultat mesuré."
+    ],
+    "schema": true
+   }
   },
   "workflow-ou-agent-qui-tient-le-volant": {
    "dessin": "camion",
-   "accroche": "Une boucle sans fin, avec une carte bancaire"
+   "accroche": "Une boucle sans fin, avec une carte bancaire",
+   "lien": "Quand un seul appel ne suffit plus, une question départage les suites : qui choisit l'étape d'après ?",
+   "voir": {
+    "q": "Qui décide de la prochaine étape ?",
+    "signes": [
+     [
+      "Ton code",
+      "code"
+     ],
+     [
+      "Claude",
+      "claude"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Étapes écrites d'avance",
+      "s": "Ton code enchaîne les appels : c'est un workflow. Tu bornes son coût d'avance, tu testes chaque étape, un auditeur lit le parcours.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Claude choisit à chaque tour",
+      "s": "C'est un agent : il réagit à un cas imprévu, mais peut partir dans une mauvaise direction.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Agent : qui l'arrête ?",
+      "s": "Ton code. Il fixe la liste d'outils, les droits, les plafonds de tours, de budget et de durée, et le critère d'arrêt.",
+      "oui": [
+       0,
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Workflow : ton code décide, pour la prévisibilité. Agent : Claude décide, pour la souplesse, avec en général plus de coût, de durée et de variation.",
+     "Un agent reste borné par ton code : sans plafond de tours, rien ne l'arrête."
+    ],
+    "schema": true
+   }
   },
   "les-cinq-workflows-un-par-un": {
    "dessin": "branche",
-   "accroche": "Voter à trois, et se tromper à trois"
+   "accroche": "Voter à trois, et se tromper à trois",
+   "lien": "Côté workflow, Anthropic en décrit cinq : apprends à les reconnaître au signe dans l'énoncé.",
+   "voir": {
+    "q": "Quel signe lis-tu dans l'énoncé ?",
+    "signes": [
+     [
+      "Chaining",
+      "lien"
+     ],
+     [
+      "Routing",
+      "fourche"
+     ],
+     [
+      "Parallèle",
+      "ruche"
+     ],
+     [
+      "Orchestre",
+      "branche"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Étapes fixes qui se suivent",
+      "s": "Prompt chaining, avec un gate (contrôle en code) entre deux appels, sinon une erreur du début se propage.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Catégories nettes à traiter",
+      "s": "Routing : on classe puis on aiguille, avec une sortie « je ne sais pas ». Le routeur s'évalue à part, car une erreur d'aiguillage condamne la suite.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Morceaux connus ou avis croisés",
+      "s": "Parallelization. Sectioning : un morceau différent par appel. Voting : le même travail pour tous, quand une erreur coûte cher.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Morceaux découverts en route",
+      "s": "Orchestrator-workers : Claude découpe, des workers traitent, Claude synthétise. Si ton code connaissait les morceaux, ce serait de la parallelization.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Evaluator-optimizer, le cinquième : un appel produit, un autre juge selon des critères écrits, la critique sert à l'essai suivant. Toujours une limite d'essais, et la boucle doit améliorer un résultat mesuré.",
+     "Voting : une seule alerte suffit pour rater moins de failles, deux sur trois pour avoir moins de fausses alertes. Varie l'angle des lectures.",
+     "Un routeur juste à 90 %, dont chaque erreur fait échouer la demande, plafonne tout le système à 90 %."
+    ],
+    "schema": true
+   }
   },
   "l-agent-et-quand-il-se-justifie": {
    "dessin": "de",
-   "accroche": "95 % à chaque étape. Vingt étapes. Aïe."
+   "accroche": "95 % à chaque étape. Vingt étapes. Aïe.",
+   "lien": "Ces workflows ont un chemin tracé. Reste le cas où personne ne peut le tracer : l'agent.",
+   "voir": {
+    "q": "Faut-il un agent ici ?",
+    "signes": [
+     [
+      "Imprévu",
+      "carte"
+     ],
+     [
+      "Retour réel",
+      "insecte"
+     ],
+     [
+      "Erreur ok",
+      "bouclier"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Agent de code",
+      "s": "Chemin imprévisible, tests qui répondent, erreur corrigeable : les trois conditions sont là.",
+      "oui": [
+       0,
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Courrier juridique automatique",
+      "s": "Rien ne lui dit qu'il a tort et le courrier est déjà parti : ni retour réel, ni erreur supportable.",
+      "non": [
+       1,
+       2
+      ]
+     },
+     {
+      "b": "Enquête sur un débit contesté",
+      "s": "L'enquête change à chaque dossier : un agent en lecture seule, borné à 12 tours et 0,50 €, dans une étape du workflow.",
+      "oui": [
+       0,
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois signes réunis justifient un agent : chemin imprévisible, environnement qui donne un retour réel à chaque action, erreur supportable.",
+     "Les erreurs s'accumulent : à 95 % de réussite par étape, 20 étapes sans correction ne réussissent que 36 % du temps.",
+     "Soigne la description des outils : un outil ambigu peut provoquer la même erreur à chaque tour."
+    ],
+    "schema": true
+   }
   },
   "ou-se-placent-les-skills": {
    "dessin": "livre",
-   "accroche": "Elle montre comment faire. Elle n'oblige à rien."
+   "accroche": "Elle montre comment faire. Elle n'oblige à rien.",
+   "lien": "Tu sais qui décide. Une Skill, elle, ne décide rien : elle apporte un savoir-faire.",
+   "voir": {
+    "q": "Tu veux ajouter une capacité. Avec quoi ?",
+    "signes": [
+     [
+      "Skill",
+      "livre"
+     ],
+     [
+      "Outil",
+      "outils"
+     ],
+     [
+      "Sous-agent",
+      "ruche"
+     ],
+     [
+      "Workflow",
+      "code"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Méthode partagée par des équipes",
+      "s": "Une Skill : un dossier avec SKILL.md, versionné, chargé seulement quand la tâche l'appelle.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Action avec des droits",
+      "s": "Un outil ou un serveur MCP : le code contrôle les arguments et les accès.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Gros travail, seul le résultat",
+      "s": "Un sous-agent : il a son propre contexte et ne rend que sa réponse finale.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Ordre d'étapes obligatoire",
+      "s": "Un workflow en code. Une Skill qui l'écrit est suivie le plus souvent, sans garantie : elle guide, le harness impose.",
+      "oui": [
+       3
+      ],
+      "non": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Une Skill n'impose rien. Une étape obligatoire se met dans le code ou dans les droits de l'outil.",
+     "Une Skill par domaine, avec son propriétaire. En production, fige la version (pinned version) et ne change l'identifiant qu'après les tests.",
+     "Avant un agent par métier avec routeur, essaie un seul agent avec une Skill par métier si les données sont partagées."
+    ],
+    "schema": true
+   }
   },
   "ce-que-chaque-choix-delegue": {
    "dessin": "loupe",
-   "accroche": "Un auditeur demande : « Qui a décidé ça ? »"
+   "accroche": "Un auditeur demande : « Qui a décidé ça ? »",
+   "lien": "Chaque choix laisse à Claude plus ou moins de décisions, et donc plus ou moins de prise pour contrôler.",
+   "voir": {
+    "q": "La règle impose ceci. Quel patron ?",
+    "signes": [
+     [
+      "Workflow",
+      "code"
+     ],
+     [
+      "Skill",
+      "livre"
+     ],
+     [
+      "Agent",
+      "boussole"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Accord avant l'étape 4",
+      "s": "Un patron où l'étape 4 existe dans ton code. Dans un agent, on peut exiger un accord avant un outil, pas avant une étape.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Ordre des contrôles prouvé",
+      "s": "Un workflow : ton code tient le parcours, car un agent ou une Skill ne garantit pas le parcours.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Procédure écrite et approuvée",
+      "s": "Une Skill à version figée, relue et publiée. Elle se combine avec un workflow qui tient l'ordre.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Seule l'enquête est libre",
+      "s": "Écris l'estimation, l'accord et l'envoi dans le code, et garde l'agent pour l'enquête.",
+      "oui": [
+       0,
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un point d'arrêt ne se pose qu'à un endroit que ton code connaît.",
+     "« Dix équipes » et « une seule source de vérité » : Skill ou serveur MCP commun, avec un propriétaire.",
+     "Choix de départ : un appel outillé, sinon workflow si les étapes sont connues, sinon agent si Claude peut vérifier ce qu'il fait."
+    ],
+    "schema": true
+   }
   },
   "changer-de-patron-avec-des-donnees": {
    "dessin": "graphe",
-   "accroche": "Cinq fois plus cher en tokens, et pourtant rentable"
+   "accroche": "Cinq fois plus cher en tokens, et pourtant rentable",
+   "lien": "Ce premier choix n'est qu'une hypothèse : en production, ce sont les chiffres qui tranchent.",
+   "voir": {
+    "q": "1 000 demandes, reprise à 6 €. Lequel coûte le moins ?",
+    "jauges": [
+     "Coût total"
+    ],
+    "cas": [
+     {
+      "b": "Workflow seul",
+      "s": "40 € d'appels, mais 180 échecs à 6 € : 1 120 € au total.",
+      "v": [
+       [
+        100,
+        "1 120 €"
+       ]
+      ]
+     },
+     {
+      "b": "Agent seul",
+      "s": "Il coûte 5,5 fois plus en appels (220 €), mais échoue moitié moins : 760 € au total.",
+      "v": [
+       [
+        68,
+        "760 €"
+       ]
+      ]
+     },
+     {
+      "b": "Hybride",
+      "s": "Le workflow traite tout, un contrôle repère les échecs, un agent les reprend : 620 €, s'il en rattrape un sur deux.",
+      "v": [
+       [
+        55,
+        "620 €"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Compare le coût par tâche réussie (reprise humaine comprise), le taux de réussite par tranche et la variance. Ici, sous 2 € la reprise, garde le workflow.",
+     "Trajectoire presque toujours identique : écris-la en workflow. Cas longs qui ne réussissent pas mieux : baisse les plafonds. Nouveau modèle : retire les contrôles devenus inutiles, après mesure.",
+     "Agent dans une seule étape : plafonds, contrôle en code au retour, branche prévue s'il n'a pas fini. Bascule par shadow mode puis canary."
+    ],
+    "note": "Exemple du module : workflow à 0,04 € et 82 % de réussite, agent à 0,22 € et 91 %.",
+    "schema": true
+   }
   },
   "choisir-le-harness-le-framework-et-les-standards": {
    "dessin": "prise",
-   "accroche": "Le jour où tu débranches tout, que reste-t-il ?"
+   "accroche": "Le jour où tu débranches tout, que reste-t-il ?",
+   "lien": "Le patron choisi, il reste à écrire ou adopter le code qui entoure le modèle : le harness.",
+   "voir": {
+    "q": "Quel harness pour ce besoin ?",
+    "signes": [
+     [
+      "API directe",
+      "prise"
+     ],
+     [
+      "Agent SDK",
+      "outils"
+     ],
+     [
+      "Managed",
+      "nuage"
+     ],
+     [
+      "Framework",
+      "boite"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Workflow simple, tout contrôler",
+      "s": "Appels directs à la Messages API : tu écris la boucle entière.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Fichiers et commandes, chez toi",
+      "s": "Claude Agent SDK : tu écris la configuration et les hooks.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Déléguer boucle et sessions",
+      "s": "Managed Agents (bêta) : tu écris la définition de l'agent.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Framework qui cache les prompts",
+      "s": "Essaie avant d'adopter : requête exacte visible, champ récent transmis, blocs de thinking intacts. Sinon, réserve-le aux prototypes.",
+      "non": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois critères pour un harness commun : transparence (lire requête et réponse brutes), coût de sortie (outils en MCP, Skills, evals), standards (MCP, Skills, JSON Schema, OpenTelemetry).",
+     "Un framework change la plomberie, il ne corrige ni le prompt ni les outils. Retirer des blocs de thinking peut causer une erreur 400 ou dégrader la qualité sans erreur."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de répondre, repère les fausses bonnes idées que l'examen glisse dans les options."
   }
  },
  "indices": {

@@ -29,31 +29,390 @@
  "portes": {
   "trois-sources-de-garantie": {
    "dessin": "panneau",
-   "accroche": "Qui a le droit d'écrire « jamais » ?"
+   "accroche": "Qui a le droit d'écrire « jamais » ?",
+   "lien": "Avant d'écrire une promesse, demande-toi sur quoi elle s'appuie.",
+   "voir": {
+    "q": "Sur quoi s'appuie cette promesse ?",
+    "signes": [
+     [
+      "Ton code",
+      "cadenas"
+     ],
+     [
+      "Mesure",
+      "jauge"
+     ],
+     [
+      "Un tiers",
+      "nuage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Remboursement jamais > 100 €",
+      "s": "L'outil refuse tout montant supérieur : tu peux écrire « jamais ». Mais trois remboursements de 90 € la respectent.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Exactes à 97 %",
+      "s": "Le modèle est probabiliste : un taux sur des cas définis, avec sa méthode de mesure.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Disponible 99,9 %",
+      "s": "Ça dépend de l'API, du cloud, du CRM : au mieux ce qu'ils promettent, sauf si tu prévois leur panne.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "« Jamais » et « toujours » sont réservés à ce que ton code impose. Sur ce que le modèle répond, il faut un taux.",
+     "Une réponse publiée sans relecture ne peut pas garantir qu'elle ne déforme pas la source, même citée."
+    ]
+   }
   },
   "les-sept-promesses-intenables": {
    "dessin": "etoile",
-   "accroche": "Sept façons élégantes de promettre la lune"
+   "accroche": "Sept façons élégantes de promettre la lune",
+   "lien": "Certaines phrases reviennent dans les cahiers des charges et ne tiennent jamais telles quelles.",
+   "voir": {
+    "q": "Le client dit ça. Que proposes-tu ?",
+    "signes": [
+     [
+      "Réécrire",
+      "plume"
+     ],
+     [
+      "Changer",
+      "engrenage"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Toujours les mêmes mots »",
+      "s": "Le texte identique vient d'une réponse validée, stockée et resservie : Claude reconnaît la question, le code envoie.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« Moins de 2 secondes »",
+      "s": "Promets le premier token à 95 % des demandes avec streaming, ou raccourcis la sortie (une caisse lit la réponse entière).",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "« Données dans l'UE » (loi)",
+      "s": "Sur l'API Claude, inference_geo n'accepte que us et global : passe par une plateforme cloud avec profil régional.",
+      "oui": [
+       1
+      ],
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "« Figé pendant 5 ans »",
+      "s": "Chaque modèle est retiré un jour (préavis d'au moins 60 jours) : écris une clause de migration.",
+      "oui": [
+       0
+      ]
+     }
+    ],
+    "retenir": [
+     "Intenables : 100 % exact, réponse identique, délai trop court, plus disponible que les dépendances, fonction absente de la plateforme, région non garantie, comportement figé.",
+     "Une promesse de délai inclut les humains de la chaîne : un engagement par parcours (code à toute heure, signature aux heures ouvrées)."
+    ],
+    "note": "Sous ZDR (rien conservé), les modèles qui exigent 30 jours sont refusés par défaut.",
+    "schema": true
+   }
   },
   "deux-exigences-qui-s-excluent": {
    "dessin": "echelle",
-   "accroche": "Chacune est raisonnable. Ensemble, impossibles."
+   "accroche": "Chacune est raisonnable. Ensemble, impossibles.",
+   "lien": "Parfois chaque clause tient seule, mais pas les deux ensemble.",
+   "voir": {
+    "q": "Ces deux exigences sont-elles compatibles ?",
+    "signes": [
+     [
+      "Stockage",
+      "base"
+     ],
+     [
+      "Région",
+      "carte"
+     ],
+     [
+      "Délai",
+      "sablier"
+     ],
+     [
+      "Format",
+      "filtre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "ZDR et traitement par lots",
+      "s": "Non : un lot garde les données 29 jours. Appels ordinaires au plein tarif, ou lots réservés aux données conservables.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Région imposée et un modèle",
+      "s": "La plateforme peut ne pas servir ce modèle dans la région : autre modèle évalué ou autre plateforme.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "1er mot en 1 s et long thinking",
+      "s": "Le thinking passe avant le texte, même en streaming : effort plus bas, message d'attente ou deux temps.",
+      "non": [
+       2
+      ]
+     },
+     {
+      "b": "Citations et JSON strict",
+      "s": "Erreur 400 ensemble : une ligne par champ avec citation, puis le JSON dans ton code, ou deux appels.",
+      "non": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Tu ne tranches pas : le porteur de chaque exigence décide, une fois chaque voie chiffrée, et par écrit avant la signature.",
+     "Sous ZDR, l'API peut accepter une fonction qui stocke : bloque-la dans ta gateway."
+    ],
+    "schema": true
+   }
   },
   "calculer-la-disponibilite-composee": {
    "dessin": "pont",
-   "accroche": "Quatre services solides, et le total craque"
+   "accroche": "Quatre services solides, et le total craque",
+   "lien": "Une promesse de disponibilité se calcule. Regarde ce que valent quatre services à la suite.",
+   "voir": {
+    "q": "Minutes d'arrêt par mois : combien ?",
+    "jauges": [
+     "Minutes d'arrêt"
+    ],
+    "cas": [
+     {
+      "b": "Tout en série",
+      "s": "Les disponibilités se multiplient : 99,25 %, soit 323 minutes.",
+      "v": [
+       [
+        100,
+        "323 min"
+       ]
+      ]
+     },
+     {
+      "b": "Avec un modèle de secours",
+      "s": "99,70 %, soit 130 minutes : la bascule échoue parfois et les chemins partagent ton code.",
+      "v": [
+       [
+        40,
+        "130 min"
+       ]
+      ]
+     },
+     {
+      "b": "Autorisé par un SLA à 99,9 %",
+      "s": "43 minutes. Sors des dépendances du chemin critique et définis le service rendu.",
+      "v": [
+       [
+        13,
+        "43 min"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Des dépendances en série se multiplient. Une file qui rend un ticket juste après la gateway permet de promettre « une réponse ou un ticket » à 99,9 %.",
+     "Un HTTP 200 n'est pas un succès : compte stop_reason, schéma et délai."
+    ],
+    "note": "Mois de 30 jours. Gateway 99,95 %, base vectorielle et CRM 99,9 %, modèle 99,5 %.",
+    "schema": true
+   }
   },
   "ecrire-un-slo-probabiliste": {
    "dessin": "jauge",
-   "accroche": "97 bonnes réponses sur 100 ne prouvent pas 97 %"
+   "accroche": "97 bonnes réponses sur 100 ne prouvent pas 97 %",
+   "lien": "Puisque le modèle ne promet qu'un taux, apprends à l'écrire sans te piéger.",
+   "voir": {
+    "q": "Que peux-tu promettre avec ces résultats ?",
+    "jauges": [
+     "Borne basse"
+    ],
+    "cas": [
+     {
+      "b": "97 justes sur 100",
+      "s": "Le vrai taux peut descendre à 91,5 % : promettre 97 % est un pari.",
+      "v": [
+       [
+        15,
+        "91,5 %"
+       ]
+      ]
+     },
+     {
+      "b": "970 justes sur 1 000",
+      "s": "La borne basse est à 95,7 % : un SLA à 95 % tient, pour la même population (ici les questions françaises).",
+      "v": [
+       [
+        57,
+        "95,7 %"
+       ]
+      ]
+     },
+     {
+      "b": "0 erreur sur 300 cas",
+      "s": "Cela ne prouve pas zéro : le vrai taux peut atteindre environ 1 %, soit 500 erreurs sur 50 000 échanges.",
+      "v": [
+       [
+        90,
+        "99 %"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Un SLO complet : indicateur, population, seuil, fenêtre, méthode (juge, nombre de cas), conséquence. Et un seuil par classe d'erreur.",
+     "0 erreur sur 300 ne prouve pas zéro (règle des 3/n : jusqu'à environ 1 %). Langue non testée, pas de promesse."
+    ],
+    "note": "Intervalle de confiance à 95 %. Barres de 90 à 100 %.",
+    "schema": true
+   }
   },
   "les-questions-de-discovery": {
    "dessin": "question",
-   "accroche": "« Instantané » : oui, mais instantané comment ?"
+   "accroche": "« Instantané » : oui, mais instantané comment ?",
+   "lien": "Une promesse intenable vient souvent d'une question que personne n'a posée.",
+   "voir": {
+    "q": "Le client dit ceci. Que lui demandes-tu ?",
+    "signes": [
+     [
+      "Erreur",
+      "croix"
+     ],
+     [
+      "Pareil",
+      "balance"
+     ],
+     [
+      "Vite",
+      "sablier"
+     ],
+     [
+      "Experts",
+      "humain"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "« Aucune erreur »",
+      "s": "Qui voit une réponse fausse, en combien de temps, et peut-on la rattraper ?",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "« Toujours pareil »",
+      "s": "Même forme, même décision, même sens ou mêmes mots ?",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "« Instantané »",
+      "s": "Premier token ou réponse complète ? À quel centile, à quelle charge ?",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "« Comme nos experts »",
+      "s": "Quel est leur taux d'erreur mesuré ? Il devient la référence (baseline).",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "« L'IA ne devra jamais se tromper » : demande le taux d'erreur actuel des conseillers. « Toujours disponible » : que fait l'utilisateur pendant une panne ?"
+    ]
+   }
   },
   "clarifier-ou-changer-l-architecture": {
    "dessin": "marteau",
-   "accroche": "Reformuler, reconstruire ou renoncer ?"
+   "accroche": "Reformuler, reconstruire ou renoncer ?",
+   "lien": "Tu as trouvé la promesse qui casse. Il te reste trois issues.",
+   "voir": {
+    "q": "Que fais-tu de cette promesse ?",
+    "signes": [
+     [
+      "Clarifier",
+      "plume"
+     ],
+     [
+      "Changer",
+      "engrenage"
+     ],
+     [
+      "Retirer",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "100 % exact, mais relu",
+      "s": "Le besoin n'est pas ferme : promets un taux de brouillons acceptés sans correction.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Aucun virement > plafond",
+      "s": "Besoin ferme : le service de paiement vérifie le plafond.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "99,9 %, fournisseur à 99,5 %",
+      "s": "Les deux : une file rend un ticket et le contrat redéfinit le service rendu.",
+      "oui": [
+       0,
+       1
+      ]
+     },
+     {
+      "b": "Aucune architecture ne le peut",
+      "s": "Retire l'engagement et dis-le au client.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Besoin ferme : loi, sécurité ou argent. Une obligation légale ne se reformule pas, on change d'architecture.",
+     "Durcir le prompt n'est pas une réparation."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant de finir, les réponses qui promettent trop."
   }
  },
  "indices": {
