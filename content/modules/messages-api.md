@@ -39,7 +39,7 @@ caption: Q veut dire question, R réponse. Les outils et le system prompt revien
 row "Tour 1"
 seg "outils et system prompt" 30 claude
 seg "question du tour" 14 human
-seg "" 36 plain
+seg "place des tours suivants" 36 plain
 row "Tour 2"
 seg " " 30 claude
 seg "Q1 + R1" 18 data

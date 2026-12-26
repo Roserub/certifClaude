@@ -34,7 +34,7 @@ Le coût se paie deux fois.
 
 **En qualité et en tokens.** Les définitions d'outils sont renvoyées à chaque requête. Trente outils à 400 tokens font 12 000 tokens avant la première question. Et quand deux outils se ressemblent, Claude choisit parfois le mauvais. Pour Anthropic, un jeu d'outils trop large ou ambigu est l'une des causes d'échec les plus fréquentes des agents.
 
-**En sécurité.** L'OWASP appelle ce risque **excessive agency** (un pouvoir d'agir excessif) et lui donne trois causes : trop de **fonctions**, trop de **permissions**, trop d'**autonomie**. Cette liste t'aide à examiner chaque outil. Un outil qui lit les e-mails mais sait aussi en envoyer a trop de fonctions. Un agent qui lit une base avec un compte autorisé à écrire a trop de permissions. Un agent qui rembourse sans validation a trop d'autonomie.
+**En sécurité.** L'OWASP appelle ce risque **excessive agency** (un pouvoir d'agir excessif) et lui donne trois causes : trop de **fonctions**, trop de **permissions**, trop d'**autonomie**. Un outil qui lit les e-mails mais sait aussi en envoyer a trop de fonctions. Un agent qui lit une base avec un compte autorisé à écrire a trop de permissions. Un agent qui rembourse sans validation a trop d'autonomie.
 
 ::: key
 Raisonne en **rayon de dégâts** (*blast radius*). Suppose que l'agent exécute un jour la pire suite d'appels que ses outils permettent, à cause d'une erreur ou d'un texte piégé. Tout ce qui est inacceptable dans cette hypothèse doit être rendu impossible. Le déconseiller dans le prompt ne suffit pas.
@@ -145,7 +145,7 @@ La séparation permet aussi d'utiliser **deux identités** : un compte en lectur
 
 ### Borner les paramètres
 
-Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, l'API garantit les types et les valeurs d'un `enum`, mais **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. Une longueur maximale (`maxLength`) est acceptée, mais jamais vérifiée. Une limite métier se vérifie donc toujours dans ton code.
+Le schéma aide Claude à bien appeler. Ton code garantit que l'appel est acceptable. Avec `strict: true`, et si `stop_reason` vaut `tool_use`, l'API garantit les types et les valeurs d'un `enum` (à la casse près sur les modèles 5.5 et antérieurs). Elle ne garantit **pas les bornes numériques** : `minimum` et `maximum` provoquent une erreur 400. `maxLength` est accepté, mais jamais vérifié. Une limite métier se vérifie donc dans ton code.
 
 ```python
 OUTIL = {
@@ -202,7 +202,7 @@ lead -> chk "champs du ticket"
 chk -> wr "champs validés"
 ```
 
-Une page peut piéger le lecteur, mais il n'a aucun outil pour nuire. Le rédacteur peut écrire, mais il ne voit jamais la page brute. Le passage entre les deux reste un point faible, car un résumé peut transporter une instruction cachée. C'est pourquoi ton code impose un format fixe et vérifie chaque champ avant l'écriture.
+Une page peut piéger le lecteur, mais il n'a aucun outil d'action. Il peut encore faire fuiter ce qu'il sait par le choix des URL qu'il ouvre : ne lui confie aucune donnée sensible et limite les sites avec `allowed_domains`. Le rédacteur peut écrire, mais il ne voit jamais la page brute. Le passage entre les deux reste un point faible, car un résumé peut transporter une instruction cachée. Ton code impose donc un format fixe et vérifie chaque champ avant l'écriture.
 
 Attention à une limite : dans une session Managed Agents, les agents **partagent la sandbox et les identifiants du vault**, le coffre où sont rangés les secrets. Seuls leurs outils et leurs conversations sont séparés. Pour une vraie séparation, prends deux sessions, avec deux environnements et deux vaults.
 
@@ -234,20 +234,15 @@ On remplace parfois un outil pour économiser des tokens, et non pour réduire l
 | Programmatic tool calling : un script écrit par Claude enchaîne les appels | Baisse | **Inchangé** |
 | Skill au lieu d'un long mode d'emploi dans le prompt | Baisse | Inchangé |
 
-```stack
-title: Tool search et allowlist libèrent presque autant de contexte, mais seule l'allowlist retire du pouvoir
-caption: Tokens occupés avant la première question. Chaque barre représente 14 000 tokens.
-row "Tout charger : 30 outils appelables"
-seg "Définitions d'outils" 12000 danger "12 000"
-seg "System prompt" 2000 claude "2 000"
-row "Tool search : 30 outils restent appelables"
-seg "Outils" 2200 danger "2 200"
-seg "System prompt" 2000 claude "2 000"
-seg "Libéré" 9800 plain "9 800"
-row "Allowlist : 5 outils appelables"
-seg "Outils" 2000 ok "2 000"
-seg "System prompt" 2000 claude "2 000"
-seg "Libéré" 10000 plain "10 000"
+```matrix
+title: Seule l'allowlist réduit à la fois le contexte et le pouvoir
+caption: Exemple avec 30 outils. Contexte occupé avant la première question, dont 2 000 tokens de system prompt.
+x "Contexte occupé" "4 000 tokens" "14 000 tokens"
+y "Pouvoir" "5 outils" "30 outils"
+tl "Tool search" "4 200 tokens, 30 outils appelables." data
+tr "Tout charger" "14 000 tokens, 30 outils appelables." danger
+bl "Allowlist" "4 000 tokens, 5 outils appelables." ok
+br "Refus dans le harness" "14 000 tokens, 5 outils acceptés. Les définitions restent chargées." code
 ```
 
 Le **tool search** laisse Claude chercher un outil dans un catalogue et n'en charge que la définition utile. Il vaut la peine quand le catalogue est gros et que chaque tâche n'en utilise qu'une petite part. Mais un outil caché reste appelable : le tool search économise des tokens, il ne contrôle pas l'accès. Le module [découverte progressive](#/m/decouverte-progressive) détaille ces mécanismes.
@@ -271,7 +266,7 @@ Voici la revue d'un agent de support client. Il lit un ticket, consulte la comma
 | `delete_customer` | 0 | Il efface des données | **Retirer** | Rien, car personne ne s'en servait |
 | `bash` | 0 | Il fait tout ce que le conteneur permet | **Retirer** | Rien, car personne ne s'en servait |
 
-On traite d'abord le plus risqué. On commence par `run_sql` et `send_email`, parce que leur **combinaison** ouvre un chemin complet vers l'extérieur. Un texte piégé, un accès à des données privées et un moyen de les envoyer : c'est la **lethal trifecta**.
+On commence par `run_sql` et `send_email`, parce que leur **combinaison** ouvre un chemin complet vers l'extérieur. Un texte piégé, un accès à des données privées et un moyen de les envoyer : c'est la **lethal trifecta**.
 
 ```flow
 title: Texte piégé, lecture large, envoi libre : ensemble, ils font fuir les données
@@ -302,7 +297,7 @@ m -> x
 | Un admission controller | Un hook, ou du code, qui valide les arguments avant l'exécution |
 | Le refus par défaut | `enabled: false`, puis une allowlist |
 
-Le parallèle s'arrête à un endroit important. Un contrôleur Kubernetes exécute toujours le même code. Un agent décide à partir de **texte**, et une partie de ce texte vient d'inconnus. Deux droits courants pour un contrôleur (lire un secret, appeler une URL) deviennent une fuite pour un agent. Il faut donc examiner les droits **ensemble**, avec ce que l'agent lit.
+Le parallèle a une limite. Un contrôleur Kubernetes exécute toujours le même code. Un agent décide à partir de **texte**, et une partie de ce texte vient d'inconnus. Deux droits courants pour un contrôleur (lire un secret, appeler une URL) deviennent une fuite pour un agent. Il faut donc examiner les droits **ensemble**, avec ce que l'agent lit.
 
 ```matrix
 title: Le danger dépend de ce que l'agent lit et de ce qu'il peut faire
@@ -324,7 +319,7 @@ br "Limiter la portée" "Ouvre les données du seul utilisateur, et coupe le ré
 
 **Décision.** Remplacer le kubeconfig par un ServiceAccount dédié avec `get`, `list` et `watch`, sans accès aux Secrets. Remplacer `bash` par trois outils : `kubectl_get`, `kubectl_logs` avec un nombre de lignes borné, `query_prometheus`. Garder 2 outils Grafana sur 24. Fixer le canal de `post_slack` dans le code. Ajouter `propose_action`, qui écrit une commande qu'un humain exécute.
 
-**Ce qu'on n'a pas fait.** On n'a pas construit un second agent chargé de réparer. Rien ne prouve encore qu'il serait utile. Le nombre de propositions acceptées ou refusées le dira.
+**Ce qu'on n'a pas fait.** On n'a pas construit un second agent chargé de réparer : le nombre de propositions acceptées dira s'il serait utile.
 :::
 
 ## Pièges d'examen
@@ -350,7 +345,7 @@ br "Limiter la portée" "Ouvre les données du seul utilisateur, et coupe le ré
 | `disallowedTools` | Cette option retire un outil du contexte |
 | Sous-agent sans `tools` | Il hérite des outils du parent |
 | Managed Agents | On met `default_config.enabled: false`, puis une allowlist |
-| `strict: true` | L'API garantit les types et les `enum`, pas les bornes numériques |
+| `strict: true` | Si `stop_reason` vaut `tool_use`, l'API garantit les types et les `enum`, pas les bornes numériques |
 | Identité | Elle vient de la session, jamais d'un paramètre rempli par le modèle |
 | Bash | Il sert à explorer, dans une sandbox et sans secret puissant |
 | Outil dédié | Il sert à bloquer, approuver, auditer ou afficher une action |

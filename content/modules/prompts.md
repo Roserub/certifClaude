@@ -186,7 +186,7 @@ Quand la consigne est complète et que la sortie reste mauvaise, tu changes de t
 | Des étapes sont sautées dans une tâche longue, ou une erreur du début fausse la fin | **Découpage** en plusieurs appels (*prompt chaining*) | Chaque appel a un but unique et vérifiable |
 
 ```matrix
-title: Compléter la consigne d'abord, changer de technique ensuite
+title: Une consigne incomplète se complète, une consigne complète demande une autre technique
 caption: Si l'information manque dans le contexte, aucune de ces cases ne convient : corrige le retrieval ou l'outil.
 x "Ce qui est raté" "la forme" "le fond"
 y "Consigne" "incomplète" "complète"

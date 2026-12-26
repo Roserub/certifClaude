@@ -213,21 +213,21 @@ Avec Managed Agents, tu n'héberges plus la boucle. Tu décris un agent, Anthrop
 
 ```flow
 title: Managed Agents : ce qui vit chez Anthropic, ce qui peut vivre chez toi
-caption: La boucle tourne chez Anthropic. Le conteneur exécute les outils shell et fichiers. Le web et les serveurs MCP sont appelés depuis Anthropic.
+caption: Le conteneur exécute le shell et les fichiers. Il ne voit jamais le secret du vault, ajouté seulement à la sortie.
 dir: TB
 node app "Ton application" code
 group anth "Anthropic" claude
-node ag "Agent, version 7\nmodèle, prompt, outils, Skills" data
-node ses "Session\nboucle, historique, events" claude
-node vau "Vault\nidentifiants" data
-node mem "Memory store\nmémoire entre sessions" data
+node mem "Memory store" data
+node ses "Session\nboucle, historique,\nagent en version 7" claude
+node vau "Vault" data
 end
 node env "Environment\nconteneur cloud ou self_hosted" code
+node ext "Web, serveurs MCP" ext
 app <-> ses "events"
-ag --> ses "configuration figée"
-vau --> ses "ajouté à la sortie"
-mem --> ses "monté en fichiers"
-ses <-> env "appels d'outils"
+mem --> env "monté en fichiers"
+ses <-> env "shell, fichiers"
+ses -> ext "requêtes"
+vau --> ext "secret ajouté"
 ```
 
 - **Agent** : il réunit le modèle, le system prompt, les outils, les serveurs MCP et les Skills. Il se crée **une fois**, comme un Deployment. Chaque modification crée une version immuable, et une session garde la version avec laquelle elle a démarré. Tu peux donc fixer une version, en comparer deux, ou faire un rollback.
@@ -280,7 +280,7 @@ Une exécution planifiée n'a personne devant elle. Si un outil est en `always_a
 
 ### Limites et statut
 
-Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, et il manque la recherche web intégrée, les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI (renommé Agent Platform) ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
+Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête requis. Il est offert sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Sur Bedrock, AWS opère le service : les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, et il manque la recherche web intégrée, les vaults, les outcomes, les budgets, la planification et les webhooks. Fin 2026, il n'existe ni sur Vertex AI (renommé Gemini platform) ni sur Microsoft Foundry. L'historique vit côté serveur jusqu'à ce que tu l'effaces : ce service n'est éligible ni au zero data retention, ni à la couverture HIPAA.
 
 **Héberger le serveur soi-même.** Une autre distribution te laisse exécuter le serveur Managed Agents, sa base PostgreSQL et ses workers dans ton infrastructure, avec l'inférence de ton choix : API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. L'API et ses objets restent les mêmes. L'historique vit chez toi, et l'astreinte aussi. Fin 2026, l'accès se demande à Anthropic. Ne confonds pas avec l'environnement `self_hosted`, qui ne déplace que les outils. Le module [surfaces et runtimes](#/m/surfaces-runtimes) compare ces formes sous contrainte.
 

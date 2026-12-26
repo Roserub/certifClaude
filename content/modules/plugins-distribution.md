@@ -29,7 +29,7 @@ sources:
 
 ## Du bricolage local au plugin
 
-Une équipe a mis au point une bonne façon de relire ses migrations SQL. Tout vit dans son dossier `.claude/` : une Skill, un hook, un sous-agent. Une deuxième équipe copie le dossier, puis une troisième. Six mois plus tard, il existe trois versions, et la correction d'une faille n'a atteint qu'une seule d'entre elles.
+Une équipe a mis au point une bonne façon de relire ses migrations SQL. Tout est dans son dossier `.claude/` : une Skill, un hook, un sous-agent. Une deuxième équipe copie le dossier, puis une troisième. Six mois plus tard, il existe trois versions, et la correction d'une faille n'en a atteint qu'une.
 
 Tu as déjà vécu cela avec des manifestes Kubernetes copiés de dépôt en dépôt, avant Helm. Le remède est le même : un paquet, une version, un catalogue, une politique d'admission.
 
@@ -39,7 +39,7 @@ Trois étapes, dans cet ordre :
 2. **Emballer** quand une deuxième équipe en a besoin.
 3. **Imposer** seulement la petite partie qui relève de la sécurité ou de la conformité.
 
-Emballer trop tôt fige une idée qui bouge encore. Imposer trop de choses transforme un outil utile en contrainte que les équipes contournent.
+Emballer trop tôt fige une idée qui bouge encore. Trop imposer crée une contrainte que les équipes contournent.
 
 ## Choisir la bonne brique
 
@@ -138,7 +138,7 @@ fi
 
 Un motif de texte se contourne : une variable ou un script suffit à cacher la commande. Ce hook arrête l'erreur courante. La dernière barrière reste le droit accordé au compte sur la base.
 
-Quelques règles qui évitent des heures de recherche :
+Quelques règles t'éviteront des heures de recherche :
 
 - **`${CLAUDE_PLUGIN_ROOT}`** désigne le dossier installé. Il **change à chaque version**. Ce qui doit survivre à une mise à jour va dans `${CLAUDE_PLUGIN_DATA}`.
 - Un plugin installé est **copié** dans un cache. Un script qui lit `../partage` ne trouvera rien. Une exception peut te tromper : si tu ajoutes le catalogue depuis un dossier local, un plugin à chemin relatif est chargé sur place. Ton test local passe, puis l'installation réelle échoue.
@@ -148,7 +148,7 @@ Quelques règles qui évitent des heures de recherche :
 
 ## Distribuer par une marketplace
 
-Une marketplace est un fichier `.claude-plugin/marketplace.json` qui liste des plugins et dit où les trouver.
+Une marketplace est un catalogue de plugins. Son fichier `.claude-plugin/marketplace.json` les liste et dit où les trouver.
 
 ```json
 {
@@ -174,26 +174,26 @@ Une marketplace est un fichier `.claude-plugin/marketplace.json` qui liste des p
 }
 ```
 
-Le premier plugin vit dans le même dépôt que le catalogue. Le second vient d'un autre dépôt, figé sur un commit. D'autres sources sont possibles : l'URL d'un dépôt git, un sous-dossier de dépôt, un paquet npm, une archive.
+Le premier plugin se trouve dans le même dépôt que le catalogue. Le second vient d'un autre dépôt, figé sur un commit. D'autres sources sont possibles : l'URL d'un dépôt git, un sous-dossier de dépôt, un paquet npm, une archive.
 
 | Choix | Quand | Ce qu'il faut prévoir |
 |---|---|---|
 | Fichiers dans `.claude/` du dépôt | Une seule équipe travaille dans un seul dépôt | Il n'y a rien à distribuer, mais personne d'autre n'en profite |
 | Marketplace privée, dans un dépôt git interne | Plusieurs équipes partagent un contenu interne | Chaque poste a besoin de droits de lecture sur ce dépôt |
-| Marketplace publique | L'outil est utile à tous, sans secret ni nom interne | Il faut une relecture, une licence et un support |
-| Dossier de plugins copié dans l'image du conteneur (*seed*) | La CI ou le réseau fermé ne peut rien télécharger | Indique-le par `CLAUDE_CODE_PLUGIN_SEED_DIR`, et reconstruis-le à chaque version |
+| Marketplace publique | Le plugin est utile à tous et ne contient ni secret ni nom interne | Il faut une relecture, une licence et un support |
+| Dossier de plugins copié dans l'image du conteneur (*seed*) | La CI, ou un poste sur un réseau fermé, ne peut rien télécharger | Indique-le par `CLAUDE_CODE_PLUGIN_SEED_DIR`, et reconstruis-le à chaque version |
 
-Une personne ajoute le catalogue, puis installe :
+Chacun ajoute la marketplace, puis installe le plugin :
 
 ```bash
 claude plugin marketplace add acme/claude-plugins
 claude plugin install revue-migrations@acme-outils --scope project
 ```
 
-L'identifiant complet est toujours `plugin@marketplace`. Les portées sont `user` (moi, partout), `project` (tout le dépôt, versionné) et `local` (moi, dans ce dépôt).
+L'identifiant complet est toujours `plugin@marketplace`. Les portées d'installation (*scopes*) sont `user` (toi seul, dans tous tes projets), `project` (toute l'équipe, par un fichier versionné) et `local` (toi seul, dans ce dépôt).
 
 ::: note Déclarer n'est pas installer
-La clé `enabledPlugins`, dans le `.claude/settings.json` d'un dépôt, **propose** le plugin à l'équipe. Chaque personne doit encore approuver le dossier et installer le plugin. Pour l'installer et l'activer d'office chez tout le monde, il faut les managed settings.
+La clé `enabledPlugins`, dans le `.claude/settings.json` d'un dépôt, **propose** le plugin à l'équipe. Chacun doit encore déclarer le dossier du projet fiable (*trust*) et installer le plugin. Pour l'imposer à tous, il faut les managed settings.
 :::
 
 ## Versionner, épingler, revenir en arrière
@@ -205,7 +205,7 @@ Claude Code calcule une version pour chaque plugin et ne le met à jour que si e
 | Stratégie | Effet | Convient à |
 |---|---|---|
 | `version` dans `plugin.json` | Les utilisateurs restent sur cette version tant que le champ ne change pas | Un plugin publié avec des notes de version |
-| Aucun champ `version`, source Git | Chaque commit est une nouvelle version | Un outil interne qui évolue vite |
+| Aucun champ `version`, source Git | Chaque commit est une nouvelle version | Un plugin interne qui évolue vite |
 | `ref` sur un tag | Le plugin suit le tag, qui peut être **déplacé** | Une dépendance de confiance |
 | `sha` sur un commit | Le contenu ne peut plus changer | Un plugin tiers, un environnement réglementé |
 
@@ -429,7 +429,7 @@ Un catalogue interne se gère comme un registre de paquets.
 | Changement risqué | Livrer au groupe pilote, puis à tous |
 | Sortie | Annoncer la date et le remplaçant, puis retirer le plugin du catalogue |
 
-Le plus important est de nommer un propriétaire. Sans lui, une Skill continue de donner des consignes périmées avec la même assurance.
+Nomme surtout un propriétaire. Sans lui, une Skill continue de donner des consignes périmées avec la même assurance.
 
 ## Pièges d'examen
 

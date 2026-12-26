@@ -118,7 +118,7 @@ function echelle({ title, nodes, edges }) {
       const { e, rail, bas, droit } = avant, lab = e.label ? wrap(e.label, max, LFS, 400) : [], lw = lab.length ? Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10 : 0, lh = lab.length * LLH + (lab.length ? 3 : 0);
       const note = (cx) => { labels += `<rect class="lb" x="${(cx - lw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="4"/>` + textBlock(lab, cx, y + lh / 2, LFS, LLH, 'lt'); y += lh; };
       if (droit) { y += lab.length ? 9 : 24; if (lab.length) { note(Math.max(lw / 2, rail)); y += 15; } fleche = () => [{ x: rail, y: bas }, { x: rail, y }]; }
-      else { y += lab.length ? 9 : 13; if (lab.length) note(x + lw / 2 - 2); fleche = () => [{ x: rail, y: bas }, { x: rail, y: y + h / 2 }, { x, y: y + h / 2 }]; }
+      else { y += lab.length ? 9 : 13; if (lab.length) { note(x + lw / 2 - 2); y += 4; } fleche = () => [{ x: rail, y: bas }, { x: rail, y: y + h / 2 }, { x, y: y + h / 2 }]; }
       const p = fleche(); paths += `<path class="e${e.kind === '-->' ? ' dash' : ''}" d="${rounded(p)}"/>` + head(p.at(-2), p.at(-1)) + (e.kind === '<->' ? head(p[1], p[0]) : '');
     }
     boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(head1, x + w / 2, y + 7.5 + (head1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + head1.length * LH + (sub.length * 15.5) / 2, 12.5, 15.5, 'ns') : '');
@@ -158,7 +158,7 @@ function confluent({ title, nodes, edges, top }) {
     for (const e of S) if (e !== suite) {
       const g = cadre.get(e.from) || null; if (ouvert && ouvert.id !== g?.id) ferme();
       if (g && !ouvert) { y += 12; ouvert = { ...g, y0: y }; x0 = x + RET - 9; large = 0; y += 18; }
-      y += 9; etiquette(e, x + RET, true); const b = place(e.from, x + RET); large = Math.max(large, b.w); dep.push([e, { x: x + RET, y: (b.haut + b.bas) / 2 }, { x: rail, y: (b.haut + b.bas) / 2 }]);
+      y += 9; etiquette(e, x + RET, true); if (e.label) y += 4; const b = place(e.from, x + RET); large = Math.max(large, b.w); dep.push([e, { x: x + RET, y: (b.haut + b.bas) / 2 }, { x: rail, y: (b.haut + b.bas) / 2 }]);
     }
     ferme(); if (suite && suite.label) { y += 9; etiquette(suite, rail); y += 15; } else if (S.length) y += 24;
     const b = boite(k, x); for (const [e, ...p] of dep) { const q = [...p, { x: rail, y: b.haut }]; paths += `<path class="e${e.kind === '-->' ? ' dash' : ''}" d="${rounded(q)}"/>` + head(q.at(-2), q.at(-1)) + (e.kind === '<->' ? head(q[1], q[0]) : ''); }

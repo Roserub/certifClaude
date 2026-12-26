@@ -22,7 +22,7 @@
     },
     {
       "q": "Comment calculer le nombre d'agents utiles ?",
-      "a": "Débit de l'étape la plus lente (CI, revue, merge) divisé par le débit d'un agent."
+      "a": "Débit du goulot d'étranglement (CI, revue ou merge) divisé par le débit d'un agent."
     },
     {
       "q": "Pourquoi les conflits quadruplent-ils presque quand on double la flotte ?",
@@ -144,7 +144,7 @@
           "why": "La revue plafonne à 9 PR par heure. On arrête de grossir le stock, puis on automatise la revue des changements simples."
         }
       ],
-      "takeaway": "Le débit de la flotte est celui de l'étape la plus lente. Agir ailleurs ne change rien."
+      "takeaway": "Le débit de la flotte est celui de son goulot d'étranglement. Agir ailleurs ne change rien."
     },
     {
       "id": "flotte-04",

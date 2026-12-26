@@ -25,7 +25,7 @@ sources:
 
 ## Ce que Claude change dans un ADR
 
-Tu as sans doute déjà écrit des ADR. Michael Nygard en a posé la forme courte : un fichier par décision, versionné avec le code, jamais réécrit après coup. Une décision qui change donne un nouvel ADR qui remplace l'ancien.
+Michael Nygard a posé la forme courte de l'ADR : un fichier par décision, versionné avec le code, jamais réécrit après coup. Une décision qui change donne un nouvel ADR qui remplace l'ancien.
 
 Un composant qui repose sur un modèle ajoute trois difficultés.
 
@@ -39,7 +39,7 @@ Un composant qui repose sur un modèle ajoute trois difficultés.
 
 | Section | Ce qu'on y met | Défaut habituel |
 |---|---|---|
-| Statut | Proposé, accepté, remplacé par l'ADR n | Il reste « proposé » alors que le système est en production |
+| Statut | Proposé, accepté, remplacé (*superseded*) par l'ADR n | Il reste « proposé » alors que le système est en production |
 | Contexte | Le besoin, et une ligne par contrainte avec son **porteur**, la partie prenante qui l'exige | Une contrainte connue est oubliée |
 | Options | Deux ou trois options crédibles, avec ce qui les élimine | Il n'y a qu'un vrai choix, et une option faite pour perdre |
 | Décision | Une phrase à la voix active | On ne sait pas ce qui est décidé |
@@ -194,17 +194,17 @@ Intervalle à 95 % pour l'option B : de 89 à 94 % environ.
 - on veut supprimer l'approbation des remboursements.
 ```
 
-La borne basse de l'intervalle passe un peu sous le plancher de 90 %. L'ADR le laisse voir au lieu de le masquer, et la première condition de réouverture surveille exactement ce point. C'est ce que l'examen attend : énoncer un risque sans surestimer la certitude.
+La borne basse de l'intervalle passe un peu sous le plancher de 90 %. L'ADR le laisse voir au lieu de le masquer, et la première condition de réouverture surveille exactement ce point. C'est ce que l'examen attend : énoncer un risque sans se dire plus sûr que les mesures ne le permettent.
 
 ```flow
-title: Un signal prévu d'avance rouvre l'ADR
+title: Un signal défini à l'avance rouvre la décision
 caption: Dans les deux cas, l'ADR d'origine reste lisible tel qu'il a été signé.
 dir: TB
 node d "Décision acceptée\navec preuves datées" ok
 node h "Hypothèses et seuils\nrepris dans la supervision" code
 node s "Signal\nretrait, dérive, coût, règle" danger
 node r "Nouvelle évaluation\nmême jeu, mêmes seuils" claude
-node n "Nouvel ADR\nl'ancien passe à « remplacé »" human
+node n "Nouvel ADR\nl'ancien passe au statut\n« remplacé » (superseded)" human
 node k "Même décision\nnote de revue datée" ok
 d -> h
 h -> s "seuil atteint ou date annoncée"

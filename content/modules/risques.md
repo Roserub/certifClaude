@@ -78,7 +78,7 @@ Un service classique tombe en panne bruyamment, avec une erreur 500, un timeout 
 | **Cascade** : l'erreur d'un sous-agent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Valider ce qui passe d'un agent à l'autre |
 | **Excès de confiance humaine** (*automation bias*) : la personne valide sans lire | Un taux d'approbation de 99 % | Glisser des cas piégés et mesurer le temps de revue |
 
-La dernière ligne surprend souvent. Un contrôle humain qui approuve tout figure dans l'architecture, mais ne réduit pas l'exposition. Inscris-le au registre comme un risque, pas comme un contrôle.
+Un contrôle humain qui approuve tout figure dans l'architecture, mais ne réduit pas l'exposition. Inscris-le au registre comme un risque, pas comme un contrôle.
 
 ::: key
 Demande pour chaque panne : **comment l'apprendrait-on, et combien de temps après ?** Si la réponse est « par un client, trois semaines plus tard », la détection est difficile et le risque monte dans le classement, même si la probabilité est faible.
@@ -98,11 +98,12 @@ Le facteur d'amplification dépasse 40 000. Une limite de « 10 requêtes par ut
 
 ```stack
 title: Les cinq derniers tours coûtent six fois plus que les cinq premiers
-caption: Tokens lus en entrée, en milliers, par tranche de cinq tours. Un plafond à 10 tours éviterait presque les trois quarts de la dépense.
+caption: Tokens lus en entrée, en milliers. En rouge, ce qu'un plafond à 10 tours éviterait : presque les trois quarts de la dépense.
 row "Une seule demande : 2 100 milliers de tokens"
 seg "150" 150 claude "tours 1 à 5"
 seg "400" 400 claude "tours 6 à 10"
-seg "650" 650 data "tours 11 à 15"
+mark "plafond : 10 tours"
+seg "650" 650 danger "tours 11 à 15"
 seg "900" 900 danger "tours 16 à 20"
 ```
 

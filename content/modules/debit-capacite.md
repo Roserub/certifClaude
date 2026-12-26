@@ -25,7 +25,7 @@ sources:
 
 ## Les compteurs
 
-Ton application envoie 300 requêtes par minute, pour une limite de 4 000. Pourtant elle reçoit des 429. Regarde de près : chaque requête contient 12 000 tokens d'entrée hors cache (*uncached*). Cela fait 300 × 12 000 = 3,6 millions de tokens par minute, pour une limite de 2 millions. Le compteur de requêtes est presque vide, celui des tokens déborde.
+Ton application envoie 300 requêtes par minute, pour une limite de 4 000. Pourtant elle reçoit des 429, car chaque requête contient 12 000 tokens d'entrée hors cache (*uncached*). Cela fait 300 × 12 000 = 3,6 millions de tokens par minute, pour une limite de 2 millions. Le compteur de requêtes est presque vide, celui des tokens déborde.
 
 | Compteur | Ce qui compte | Ce qui ne compte pas |
 |---|---|---|
@@ -39,25 +39,25 @@ La dernière ligne surprend. Baisser `max_tokens` « pour économiser du quota �
 
 L'API utilise l'algorithme du **token bucket** : un seau se remplit en continu et chaque requête y puise. (Ici « token » désigne une unité du seau, pas un morceau de texte.)
 
-```flow
-title: Le seau se remplit en continu, une rafale le vide d'un coup
-dir: LR
-node r "Remplissage\nlimite ÷ 60\nchaque seconde" data
-node s "Seau\nune réserve limitée :\nplein, il ne monte plus" code
-node ok "Requête acceptée\nil restait assez" ok
-node ko "429\nseau vide, attendre\nretry-after" danger
-r -> s
-s -> ok
-s -> ko
+```stack
+title: Une rafale vide le seau d'un coup, il se remplit d'une requête par seconde
+caption: Exemple avec 60 requêtes par minute et un seau de 10. Il est de nouveau plein après 10 secondes, puis ne monte plus.
+row "Avant la rafale : 10 requêtes en réserve"
+seg "seau plein" 10 data
+row "60 requêtes d'un coup : 10 passent, 50 reçoivent un 429"
+seg "seau vide" 10 plain
+row "4 secondes plus tard : 4 requêtes peuvent passer"
+seg "rempli" 4 data
+seg "vide" 6 plain
 ```
 
-Une limite de 60 requêtes par minute peut donc s'appliquer comme une requête par seconde. Soixante requêtes envoyées à la même seconde provoquent des 429, même si la minute entière reste sous la limite. **Étaler** les envois compte donc autant que respecter la moyenne.
+Une limite de 60 requêtes par minute peut donc s'appliquer comme une requête par seconde. Une rafale provoque des 429, même si la minute entière reste sous la limite. **Étaler** les envois compte donc autant que respecter la moyenne.
 
 Une quatrième limite s'ajoute, la **ramp limit** : la vitesse à laquelle ton usage d'un modèle peut grandir. À chaque minute, tu peux dépasser ton pic récent d'un certain pas, pas davantage. Un job qui passe de zéro à plein régime en dix secondes peut recevoir un 429 alors qu'il est loin de ses quotas. Le code d'erreur est `ramp_limit_exceeded`, et le remède est une montée par étapes. Les tokens lus depuis le cache n'y comptent pas non plus.
 
 ### Où sont posées les limites
 
-Le **palier d'usage** (usage tier) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after`, jusqu'au mois suivant ou jusqu'à un palier plus haut : attendre un peu n'y change rien. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie une erreur **400**. Les valeurs exactes changent : lis les tiennes dans la Console. Ta gateway, elle, peut les lire par la Rate Limits API, au lieu de garder des chiffres périmés dans son code.
+Le **palier d'usage** (*usage tier*) de l'organisation fixe les valeurs et un plafond de dépense mensuel. Il monte avec l'historique d'usage, ou sur demande. Une fois ce plafond atteint, l'API renvoie un 429 sans `retry-after`, jusqu'au mois suivant ou jusqu'à un palier plus haut : attendre un peu n'y change rien. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie une erreur **400**. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, au lieu de les figer dans son code.
 
 Un **workspace** peut recevoir une limite plus basse que celle de l'organisation. Retiens deux propriétés :
 
@@ -117,7 +117,7 @@ Une contrainte peut être un débit, une latence, un coût ou une qualité. Quat
 | **Mode d'appel : streaming** | Attente perçue | Débit, coût, latence totale | |
 | **Palier d'usage supérieur** | RPM, ITPM, OTPM | Latence, coût par requête, erreurs 529 (surcharge du service) | Délai d'obtention |
 
-Commence par les leviers qui coûtent le moins. Le cache vient d'abord, car il ne touche pas à la qualité. Retire ensuite ce qui est inutile, comme les passages jamais cités et les sorties bavardes. Déplace vers le batch ce qui peut attendre. Ne change de modèle ou ne réduis le retrieval qu'après, avec une eval à l'appui.
+Commence par le cache, car il ne touche pas à la qualité. Retire ensuite ce qui est inutile, comme les passages jamais cités et les sorties bavardes. Déplace vers le batch ce qui peut attendre. Ne change de modèle ou ne réduis le retrieval qu'après, avec une eval à l'appui.
 
 Si le RPM est plein alors que les tokens sont loin de leur limite, tes requêtes sont trop petites. Mets 20 éléments courts dans un seul appel, avec un identifiant pour chacun, et vérifie par code que 20 réponses reviennent. Le batch lève aussi cette limite, mais seulement si personne n'attend.
 
@@ -254,7 +254,7 @@ Tous tes tenants partagent les limites de ton organisation. Un tenant qui import
 | Budget de dépense par tenant | Arrête une boucle d'agent qui s'emballe | Ne protège pas les limites par minute |
 | Import en masse vers Message Batches | Sort l'import du quota interactif | Réponse différée, jusqu'à 24 h |
 
-Une limite fixe par tenant protège les autres, mais gaspille : un tenant peut être freiné alors que la moitié du quota reste libre. Distingue la **part garantie** et le **plafond**. Chaque tenant a une part toujours disponible. Au-delà, il emprunte la capacité libre, que la gateway lui reprend dès qu'un autre tenant réclame sa part. Tu connais l'idée : ce sont les `requests` et les `limits` de Kubernetes.
+Une limite fixe par tenant protège les autres, mais gaspille : un tenant peut être freiné alors que la moitié du quota reste libre. Distingue la **part garantie** et le **plafond**. Chaque tenant a une part toujours disponible. Au-delà, il emprunte la capacité libre, que la gateway lui reprend dès qu'un autre tenant réclame sa part. C'est l'idée des `requests` et des `limits` de Kubernetes.
 
 Compte les quotas en tokens et par type : un quota de « 100 requêtes par minute » laisse passer 100 requêtes de 150 000 tokens. Quand un tenant dépasse son quota, renvoie-lui ton propre 429 avec un `retry-after`. Ne lui transmets pas celui d'Anthropic.
 
@@ -276,19 +276,19 @@ Un assistant de support doit ouvrir à toute la clientèle dans six semaines.
 | ITPM | 1 800 × 1 500 = 2,7 M | 2 M | **135 %** | 5 M | 54 % |
 | OTPM | 1 800 × 450 = 810 000 | 400 000 | **203 %** | 1 M | **81 %** |
 
-**4. La marge.** On vise 70 % au plus, pour absorber les relances et une croissance imprévue. Au palier d'usage suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
+**4. La marge.** On vise 70 % au plus, pour absorber les nouvelles tentatives (*retries*) et une croissance imprévue. Au palier d'usage suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
 
-**5. La concurrence.** 1 800 par minute font 30 par seconde. À 9 secondes par réponse, il faut 270 appels simultanés : c'est la taille du pool.
+**5. Les appels simultanés** (*concurrency*)**.** 1 800 par minute font 30 par seconde. À 9 secondes par réponse, il en faut 270 : c'est la taille du pool.
 
 **6. Le scénario dégradé.** Un déploiement casse le cache. L'entrée hors cache passe de 1 500 à 9 000 tokens, soit 16,2 M par minute : 324 % de la nouvelle limite. Les 429 arrivent en quelques secondes, sans un utilisateur de plus.
 
 ```stack
 title: Après le plan, chaque compteur reste sous 70 % à la pointe
-caption: Avec les nouvelles limites et des réponses raccourcies. La sortie, en rouge, n'est qu'à 7 points du plafond : on la surveille en premier.
+caption: Avec les nouvelles limites et des réponses raccourcies. La sortie, en rouge, n'est qu'à 7 points de la cible : on la surveille en premier.
 row "RPM"
 seg "18 %" 18 ok
 seg "libre" 52 plain
-mark "plafond : 70 %"
+mark "cible : 70 %"
 seg "marge" 30 data
 row "ITPM"
 seg "54 %" 54 ok
@@ -303,17 +303,17 @@ seg "marge" 30 data
 **Décision.** Demander le palier d'usage suivant dès maintenant, car l'obtenir prend du temps. Raccourcir les sorties. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le taux de cache.
 
 ::: key Le taux de cache est un indicateur de capacité
-On le suit d'habitude pour la facture. Dans ce calcul, il sépare 54 % d'usage d'une panne complète.
+On le suit d'habitude pour la facture. Dans ce calcul, sa chute suffit à passer de 54 % d'usage à une panne complète.
 :::
 
 ::: case Un import qui bloque 400 tenants
-**Situation.** Une plateforme SaaS analyse des contrats. Mardi à 10 h, tous les tenants voient des erreurs. Les tableaux de bord montrent : 429 sur 40 % des requêtes, ITPM à 100 %, OTPM à 30 %, RPM à 8 %, taux de cache normal. Un tenant vient de lancer l'import de 30 000 contrats par l'interface. Son contrat promet un traitement « sous 48 heures ».
+**Situation.** Une plateforme SaaS analyse des contrats. Mardi à 10 h, tous les tenants voient des erreurs. Les tableaux de bord montrent : 429 sur 40 % des requêtes, ITPM à 100 %, OTPM à 30 %, RPM à 8 %, taux de cache normal. Un tenant vient de lancer l'import de 30 000 contrats par l'interface. Son accord de service (*SLA*) promet un traitement « sous 48 heures ».
 
 **Ce qu'on élimine.** Ce n'est pas une surcharge du service, qui donnerait des 529. Ce n'est pas une régression de cache : le taux n'a pas bougé. Le RPM presque vide montre que la taille des requêtes est en cause, pas leur nombre. Un seul tenant produit la saturation : c'est un défaut d'isolation, pas un manque de capacité.
 
-**Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches : les 48 heures promises dépassent les 24 heures d'expiration, la facture est divisée par deux et l'interactif retrouve son quota. Enfin, poser un token bucket par tenant, compté en tokens d'entrée, avec une file équitable.
+**Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches : les 48 heures promises dépassent les 24 heures d'expiration, la facture est divisée par deux et l'interactif retrouve son quota. Enfin, donner à chaque tenant son token bucket, mesuré en tokens d'entrée, et une file équitable qui les sert à tour de rôle.
 
-**Ce qu'on n'a pas fait.** Demander un palier d'usage supérieur : le prochain import le remplira aussi. Augmenter les retries : 400 tenants relanceraient dans un quota déjà plein. Créer 400 workspaces : chacun plafonnerait sans rien réserver, et le cache commun serait fragmenté. Limiter par nombre de requêtes : le tenant fautif en faisait peu.
+**Ce qu'on n'a pas fait.** Le prochain import aurait aussi rempli le palier d'usage supérieur. Des retries plus nombreux seraient tombés dans un quota déjà plein. Un workspace par tenant aurait limité chacun sans lui garantir de quota, et fragmenté le cache commun. Une limite en nombre de requêtes aurait laissé passer le tenant fautif, qui en faisait peu.
 :::
 
 ## Pièges d'examen

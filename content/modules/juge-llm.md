@@ -130,7 +130,7 @@ d -> v "plus tard"
 |---|---|---|---|
 | **Position** (*position bias*) | Il préfère la réponse placée en premier, ou en second | Rejuger les mêmes paires dans l'ordre inverse | Juger dans les deux ordres, et garder le verdict seulement s'il est stable |
 | **Verbosité** (*verbosity bias*) | Il préfère la réponse la plus longue | Faire noter une réponse et sa version délayée | Noter un contenu précis, écrire que la longueur ne compte pas, et suivre la longueur moyenne |
-| **Auto-préférence** (*self-preference*) | Il préfère les textes qui ressemblent aux siens | Comparer ses choix à ceux d'un panel humain | Prendre un autre modèle que celui évalué, ou un petit jury de modèles |
+| **Auto-préférence** (*self-preference*) | Il préfère les textes qui ressemblent aux siens | Comparer ses choix à ceux d'un panel humain | Prendre un autre modèle que celui évalué, si possible d'un autre fournisseur, ou un petit jury de modèles |
 | **Dérive** (*judge drift*) | Il juge autrement qu'avant | Rejuger un lot étalon figé | Figer la version du juge, et le recalibrer à chaque changement |
 
 Dans l'étude de 2023 qui a popularisé la méthode, GPT-4 ne gardait le même verdict que dans 65 % des cas quand on inversait l'ordre. Les modèles ont changé depuis, donc retiens la méthode de mesure, pas le chiffre.

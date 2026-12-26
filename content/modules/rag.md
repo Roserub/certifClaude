@@ -300,7 +300,7 @@ q2 -> rag "non"
 
 ## Les droits d'accès par document
 
-Un index unique qui sert toute l'entreprise contient des documents que tout le monde ne doit pas voir. Écrire dans le prompt « ne révèle pas les documents RH » laisse le texte confidentiel dans le contexte, à la merci d'une reformulation habile. La règle est simple : **un passage que l'utilisateur ne peut pas lire n'entre jamais dans le contexte.**
+Un index unique qui sert toute l'entreprise contient des documents réservés à une partie des employés. Il faut donc un contrôle d'accès par document (*document-level access control*). Écrire dans le prompt « ne révèle pas les documents RH » laisse le texte confidentiel dans le contexte, à la merci d'une reformulation habile. **Un passage que l'utilisateur ne peut pas lire n'entre jamais dans le contexte.**
 
 ```seq
 title: Le filtre vient de la session, pas du modèle
@@ -313,11 +313,11 @@ c -> c "groupes = {finance}"
 c -> i "question, filtre groupes"
 i --> c "passages autorisés"
 c -> m "question + passages"
-m --> u "réponse citée"
+m --> u "réponse avec citations"
 note c,i "Claude ne choisit jamais le filtre"
 ```
 
-Le filtre s'applique **pendant** la recherche. Si tu retires les passages interdits après coup, il peut ne plus rien rester d'utile :
+Le filtre s'applique **pendant** la recherche (*pre-filtering*), pas après (*post-filtering*). Retirés après coup, les passages interdits laissent parfois une liste presque vide :
 
 ```stack
 title: Filtrer après la recherche vide la liste
@@ -329,10 +329,10 @@ row "Filtre pendant la recherche : 20 sur 20"
 seg "20 passages, tous lisibles par l'utilisateur" 20 ok
 ```
 
-Deux autres fuites se cachent autour du filtre :
+Deux autres fuites existent :
 
 - **Les droits changent.** Un retrait d'accès doit vite atteindre l'index. Pour un contenu très sensible, revérifie le droit à la source juste avant l'envoi.
-- **Un cache peut contourner le filtre.** Si ton application garde les réponses dans un cache commun, une réponse réservée peut être servie à un autre. Mets les groupes dans la clé du cache.
+- **Un cache peut contourner le filtre.** Si ton application garde les réponses dans un cache commun, une réponse tirée de documents réservés peut être servie à un utilisateur qui n'y a pas droit. Mets les groupes dans la clé du cache.
 
 Avec la recherche agentique, le filtre se place dans le **code de l'outil**, à partir de la session. Si le modèle remplissait un paramètre `groupes`, une question bien tournée suffirait à le changer.
 
@@ -345,18 +345,16 @@ title: Le fallback s'arrête sur « non trouvé », jamais sur une invention
 dir: TB
 node r "Recherche + reranking" code
 node s "Passage pertinent ?\nnote du reranker au-dessus du seuil" plain
-node ok "Réponse citée" ok
+node ok "Réponse avec citations" ok
 node w "Reformuler une fois\nou élargir le filtre de date" code
 node s2 "Pertinent, cette fois ?" plain
-node no "Dire « non trouvé »\nproposer un humain" human
-node log "Journaliser la question\ntrou dans le corpus" data
+node no "Dire « non trouvé »\nproposer un humain,\njournaliser la question" human
 r -> s
 s -> ok "oui"
 s -> w "non"
 w -> s2
 s2 -> ok "oui"
 s2 -> no "non"
-no -> log
 ```
 
 Le seuil porte sur la note du **reranker**, plus parlante qu'une distance entre vecteurs. Il se règle sur des questions étiquetées, dont certaines **sans réponse** dans le corpus.

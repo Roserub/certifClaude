@@ -231,17 +231,18 @@ Quand il faut à la fois lire des textes hostiles et agir, **sépare lecture et 
 
 ```flow
 title: Le texte hostile s'arrête à la validation des champs
-caption: Un résumé en texte libre à la place des champs typés laisserait l'instruction passer d'un agent à l'autre.
+caption: En pointillé, le raccourci à interdire : un résumé libre porterait l'instruction jusqu'à l'agent qui agit.
 dir: TB
 node t "Texte non fiable\navis, e-mail, page" danger
 node l "Agent lecteur\naucun outil" claude
 node v "Validation par le code\ncatégorie fermée, format contrôlé" ok
 node a "Agent acteur\noutils, jamais le texte brut" claude
-node x "Texte libre refusé" danger
+node x "Champ rejeté\nrien n'est transmis" danger
 t -> l
 l -> v "champs typés"
 v -> a "valide"
 v -> x "hors format"
+l --> a "résumé libre : interdit"
 ```
 
 ### Configurer MCP sans s'exposer

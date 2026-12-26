@@ -30,10 +30,10 @@ Il faut donc séparer deux questions : la réponse est-elle fidèle aux passages
 
 ```matrix
 title: Fidèle à la source ne veut pas dire vrai
-caption: Chaque case appelle une correction différente.
+caption: Les trois défauts appellent chacun une correction différente.
 x "Fidèle aux passages fournis" "non" "oui"
 y "Vrai dans la réalité" "faux" "vrai"
-tl "Juste par chance" "Claude a répondu de mémoire. Personne ne peut vérifier : c'est un défaut."
+tl "Juste par chance" "Claude a répondu de mémoire, sans preuve à vérifier. Exige une source."
 tr "La cible" "Le passage est bon et la réponse le suit." ok
 bl "Hallucination" "Rien dans les passages ne soutient la phrase. Corrige la génération." danger
 br "Source fausse ou périmée" "Le modèle a bien lu un mauvais document. Corrige l'ingestion." danger

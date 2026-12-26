@@ -275,7 +275,7 @@
           "why": "Une réponse incomplète peut être parfaitement ancrée dans les deux hypothèses. Bon test quand on soupçonne des inventions."
         }
       ],
-      "takeaway": "Le bon contexte donné à la main sépare une panne de recherche d'une panne de génération."
+      "takeaway": "Le bon contexte donné à la main sépare une erreur de recherche d'une erreur de génération."
     },
     {
       "id": "ancrage-08",

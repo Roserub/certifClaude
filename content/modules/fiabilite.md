@@ -197,18 +197,16 @@ Le mécanisme est celui d'un service mesh comme Istio : après trop d'échecs, o
 title: Seule la santé du service ouvre le circuit
 caption: Un refus et un 400 dépendent de la demande, un 429 dépend de ton débit. Aucun des trois ne dit que Claude est en panne.
 dir: TB
-node a "Un appel échoue" danger
-node c "Compteur du circuit\nun par plateforme et modèle" code
-node l "Limiteur de débit\nenvoyer moins vite" code
-node b "Traitement par demande\nautre modèle, correction" code
+node a "Des appels échouent" danger
 node o "Circuit ouvert\néchelle de dégradation" danger
-node p "Sonde\npetite requête, sortie courte" plain
-a -> c "529, 5xx, timeout"
-a -> l "429"
-a -> b "refus, 400"
-c -> o "trop d'échecs"
+node b "Circuit fermé\nralentir ou corriger" code
+node p "Sonde\npetite requête" plain
+node k "Reprise\n1 %, 10 %, puis 100 %" ok
+a -> o "trop de 529, 5xx, timeouts"
+a -> b "429, refus, 400"
 o -> p "après un délai"
-p --> c "succès : 1 %, 10 %, puis 100 %"
+p --> o "échec"
+p -> k "succès"
 ```
 
 Compte les échecs par plateforme et par modèle, car une panne d'Opus ne dit rien de Haiku. Si un refus ouvrait le circuit, un seul utilisateur dont les demandes sont refusées couperait le service pour tous. Quand le circuit est ouvert, on suit l'échelle de dégradation (*graceful degradation*) ci-dessous, décidée à froid et testée.
@@ -248,7 +246,7 @@ Une fonction de confort échoue ouverte (*fail open*) : on affiche la page sans 
 
 ## Basculer vers un autre modèle ou une autre plateforme
 
-Un fallback est un changement de version en urgence, au pire moment. Il échoue sur ce qu'on n'a pas vérifié avant.
+Un fallback est un changement de version en urgence. Il échoue sur ce qu'on n'a pas vérifié avant.
 
 | Ce qui change | Autre modèle, même plateforme | Même modèle, autre plateforme |
 |---|---|---|
@@ -281,14 +279,14 @@ Dimensionne le quota de secours **sans cache**, et déplace le trafic par étape
 **La région** n'est pas toujours un levier de capacité. Sur l'API Claude, passer `inference_geo` de `us` à `global` ne donne aucun quota supplémentaire, car les deux valeurs puisent dans la même réserve. Sur les clouds, les endpoints régionaux et globaux sont des cibles distinctes, et le choix engage la résidence des données.
 
 ::: note Dans Claude Code et l'Agent SDK
-L'option `fallbackModel` accepte jusqu'à trois modèles à essayer quand le principal est surchargé ou indisponible. Le modèle principal est retenté au début de chaque tour de l'utilisateur, donc une panne courte ne rétrograde pas la session pour toujours.
+L'option `fallbackModel` accepte jusqu'à trois modèles à essayer quand le principal est surchargé, indisponible ou en erreur serveur. Le modèle principal est retenté au début de chaque tour de l'utilisateur, donc une panne courte ne rétrograde pas la session pour toujours.
 :::
 
 ## Les refus ont leur propre mécanisme
 
 Un refus arrive en HTTP 200, donc ni le retry du SDK ni le circuit breaker ne le voient. Renvoyer la même requête au même modèle donne le plus souvent le même refus. Chaque modèle a ses propres protections, donc un autre peut répondre à une demande légitime.
 
-Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé. Certaines catégories de refus n'ont pas de modèle de secours : le refus te revient alors.
+Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé. Certaines catégories n'ont pas de modèle de secours : le refus te revient.
 
 ```python
 r = client.beta.messages.create(
@@ -302,12 +300,12 @@ servi_par = r.model          # le modèle qui a vraiment répondu : à tracer
 ```
 
 ::: trap Ce champ ne protège pas d'une panne
-Le server-side fallback se déclenche **uniquement** sur un refus. Un 429, un 529 ou une erreur serveur du premier modèle te revient tel quel. Pour ces cas, le fallback est dans ton code, ta gateway ou l'option du harness.
+Le server-side fallback se déclenche **uniquement** sur un refus. Un 429, un 529 ou une erreur serveur du premier modèle te revient tel quel. Pour ces cas, le fallback est dans ton code ou ta gateway. L'option de Claude Code n'agit pas sur un 429.
 :::
 
 Quand il n'est pas disponible sur ta plateforme, le SDK propose un middleware côté client qui fait la même chose avec une requête de plus. Les batches n'acceptent pas `fallbacks` : un refus y apparaît comme un résultat `succeeded` dont le message porte `stop_reason: "refusal"`, à renvoyer toi-même vers un autre modèle.
 
-Un cas échappe au changement de modèle : la catégorie `reasoning_extraction`. Elle vient d'un prompt, d'une Skill ou d'un champ JSON qui demande à Claude d'écrire son raisonnement mot pour mot. On corrige le **prompt** en demandant une courte justification.
+Sur Opus 5.6 et Sonnet 5.6, le server-side fallback ne relance jamais un refus `general_harms` ou `reasoning_extraction`, même si tu nommes des modèles. Le second vient d'un prompt ou d'une Skill qui demande à Claude d'écrire son raisonnement, mot pour mot ou dans un format imposé (balise `<thinking>`, champ JSON `reasoning`). On corrige alors le **prompt** : demande une courte justification.
 
 Compte les refus dans une métrique à part, avec le modèle qui a finalement répondu. L'écart entre les refus et les réponses de secours est ce que tes utilisateurs subissent.
 

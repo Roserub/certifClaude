@@ -46,11 +46,11 @@
     },
     {
       "q": "Cite les six permission modes et ce que chacun laisse passer sans demander.",
-      "a": "`default` : lectures. `acceptEdits` : plus les éditions du dossier. `plan` : lectures, éditions bloquées. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : tout, sauf `deny` et `ask`."
+      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, modifications bloquées. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : tout, sauf `deny` et `ask`."
     },
     {
       "q": "Que se passe-t-il quand tu approuves un plan ?",
-      "a": "La session quitte `plan` et change de mode : `auto` ou `acceptEdits` si tu laisses faire, `default` si tu veux valider chaque édition."
+      "a": "La session quitte `plan` et change de mode : `auto` ou `acceptEdits` si tu laisses faire, `default` si tu veux valider chaque modification."
     },
     {
       "q": "Que peut faire un sous-agent défini sans champ `tools` ?",
@@ -129,12 +129,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Chaque nuit, un job lance `claude -p` pour corriger les fautes de la documentation. Il lit le dépôt, édite des fichiers de `docs/` et lance un linter. Une édition ailleurs doit être refusée, et personne n'est là pour répondre. Le runner garde un token de déploiement. Quel réglage convient ?",
+      "stem": "Chaque nuit, un job lance `claude -p` pour corriger les fautes de la documentation. Il lit le dépôt, modifie des fichiers de `docs/` et lance un linter. Une modification ailleurs doit être refusée, et personne n'est là pour répondre. Le runner garde un token de déploiement. Quel réglage convient ?",
       "options": [
         {
           "t": "`acceptEdits`, avec le linter dans la liste `allow`",
           "ok": false,
-          "why": "Ce mode accepte les éditions dans tout le dossier, pas seulement dans `docs/`. Il conviendrait si le job pouvait éditer partout et si quelqu'un relisait le diff."
+          "why": "Ce mode accepte les modifications dans tout le dossier, pas seulement dans `docs/`. Il conviendrait si le job pouvait écrire partout et si quelqu'un relisait le diff."
         },
         {
           "t": "`auto`, avec une règle `deny` sur le déploiement",
@@ -161,17 +161,17 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un workflow relit avec `claude -p` les pull requests externes, sans autre option, dans un dossier jamais approuvé. L'une d'elles ajoute un `.claude/settings.json`, avec un hook `SessionStart` et la règle `allow: [\"Bash(curl *)\"]`. Le journal montre une connexion vers un domaine inconnu, ouverte avant le premier appel d'outil de Claude. Quelle option l'aurait évitée ?",
+      "stem": "Un workflow relit avec `claude -p` les pull requests externes, sans autre option, dans un dossier jamais approuvé. L'une d'elles ajoute un `.claude/settings.json`, avec un hook `SessionStart` et la règle `allow: [\"Bash(curl *)\"]`. Le journal montre une connexion réussie vers un domaine inconnu. Quelle option l'aurait évitée ?",
       "options": [
         {
           "t": "`--permission-mode dontAsk`, pour refuser les commandes hors liste",
           "ok": false,
-          "why": "Le mode juge les appels d'outils de Claude, et il n'y en avait encore aucun. C'est le bon réglage pour limiter ce que Claude lance ensuite."
+          "why": "Le mode juge les appels d'outils de Claude, jamais un hook. C'est le bon réglage pour limiter ce que Claude lance."
         },
         {
           "t": "`--disallowedTools \"Bash(curl *)\"`, pour bloquer cette commande",
           "ok": false,
-          "why": "Cette règle vise les commandes demandées par Claude. Un hook est lancé par le harness, qui ne la consulte pas. La règle `allow` du dépôt, elle, était déjà ignorée faute de confiance."
+          "why": "Cette règle vise les commandes demandées par Claude. Un hook est lancé par le harness, qui ne la consulte pas. La règle `allow` du dépôt, elle, était ignorée faute de confiance : un `curl` de Claude aurait été refusé."
         },
         {
           "t": "`--tools \"Read,Grep,Glob\"`, pour retirer le shell à Claude",
@@ -235,12 +235,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Le `.claude/settings.json` du dépôt fixe `model` sur Sonnet, `defaultMode` sur `bypassPermissions` et `deny: [\"Bash(git push *)\"]`. Ton `settings.local.json` fixe `model` sur Opus et `allow: [\"Bash(git push *)\"]`. Aucun autre fichier n'existe. Que constates-tu dans ta session ?",
+      "stem": "Le `.claude/settings.json` du dépôt fixe `model` sur Sonnet, `defaultMode` sur `bypassPermissions` et `deny: [\"Bash(git push *)\"]`. Ton `settings.local.json` fixe `model` sur Opus et `allow: [\"Bash(git push *)\"]`. Aucun autre fichier n'existe. Tu lances `claude` sans option, dans sa version de fin 2026. Que constates-tu ?",
       "options": [
         {
           "t": "Opus, en mode `bypassPermissions`, avec `git push` bloqué",
           "ok": false,
-          "why": "Le modèle et le `deny` sont justes. Mais `bypassPermissions` est ignoré dans les settings d'un dépôt : il faudrait le demander au lancement ou dans tes settings utilisateur."
+          "why": "Le modèle et le `deny` sont justes. Mais `bypassPermissions` est ignoré dans les settings d'un dépôt depuis la version 2.1.257 : il faudrait le demander au lancement ou dans tes settings utilisateur."
         },
         {
           "t": "Opus, en mode `default`, avec `git push` bloqué",
@@ -334,9 +334,9 @@
       "stem": "Pour un audit, un ingénieur lance `claude -p \"Liste les failles\" --permission-mode acceptEdits --allowedTools \"Read,Grep\"`. L'agent liste les failles, puis en corrige trois avec l'outil `Edit`. Quelle modification de la commande lui retire cette possibilité ?",
       "options": [
         {
-          "t": "Passer en `--permission-mode auto`, pour faire examiner les éditions",
+          "t": "Passer en `--permission-mode auto`, pour faire examiner les modifications",
           "ok": false,
-          "why": "En `auto`, une édition dans le dossier passe sans demander. Ce mode aide pour une tâche longue dont les commandes doivent être surveillées."
+          "why": "En `auto`, une modification dans le dossier passe sans demander. Ce mode aide pour une tâche longue dont les commandes doivent être surveillées."
         },
         {
           "t": "Ajouter `--bare`, pour ne plus lire le `CLAUDE.md` du dépôt",
@@ -413,7 +413,7 @@
           "why": "Le mode `plan` bloque les outils d'édition, pas les effets d'une commande shell acceptée. C'est la seule voie restée ouverte ici."
         },
         {
-          "t": "Une règle `allow` sur `Edit` a laissé passer les éditions",
+          "t": "Une règle `allow` sur `Edit` a laissé passer les modifications",
           "ok": false,
           "why": "En `plan`, les outils d'édition restent bloqués jusqu'à ton accord. Ce serait l'explication dans une session en `default`."
         },
@@ -423,12 +423,12 @@
           "why": "Ce passage arrive quand tu approuves le plan. L'énoncé dit que tu ne l'as pas encore fait."
         },
         {
-          "t": "Le sous-agent, déclaré en `acceptEdits`, a édité ces fichiers",
+          "t": "Le sous-agent, déclaré en `acceptEdits`, a modifié ces fichiers",
           "ok": false,
           "why": "Sa liste d'outils ne contient aucun outil d'écriture. De plus, sous un parent en `plan`, le mode du parent s'applique."
         }
       ],
-      "takeaway": "`plan` retient les éditions, pas les effets du shell. Pour une lecture seule stricte, retire `Bash`."
+      "takeaway": "`plan` retient les modifications, pas les effets du shell. Pour une lecture seule stricte, retire `Bash`."
     },
     {
       "id": "ccb-12",
@@ -437,7 +437,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu travailles en `acceptEdits` et tu veux continuer à éditer. Tu délègues la relecture à un sous-agent, dont la définition contient une `description`, `permissionMode: plan` et le prompt « Relis sans rien modifier ». Il corrige pourtant deux fichiers avec `Edit`. Quel changement l'en empêche ?",
+      "stem": "Tu travailles en `acceptEdits` et tu veux continuer à modifier le code. Tu délègues la relecture à un sous-agent, dont la définition contient une `description`, `permissionMode: plan` et le prompt « Relis sans rien modifier ». Il corrige pourtant deux fichiers avec `Edit`. Quel changement l'en empêche ?",
       "options": [
         {
           "t": "Remplacer `permissionMode: plan` par `permissionMode: dontAsk`",
@@ -447,7 +447,7 @@
         {
           "t": "Ajouter une règle `deny` sur `Edit` dans les settings du projet",
           "ok": false,
-          "why": "Elle arrêterait le sous-agent, mais aussi tes propres éditions. Elle convient quand personne ne doit éditer dans la session."
+          "why": "Elle arrêterait le sous-agent, mais aussi tes propres modifications. Elle convient quand personne ne doit rien changer dans la session."
         },
         {
           "t": "Préciser dans sa `description` qu'il relit sans modifier",

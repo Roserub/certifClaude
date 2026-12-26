@@ -54,7 +54,7 @@ node q2 "Résultats d'outils\nexacts et complets ?" plain
 node o "Outil\nerreur, troncature, valeur fausse" danger
 node q3 "Fait utile\nprésent dans le contexte ?" plain
 node d "Données\ncorpus ou retrieval" danger
-node m "Modèle ou prompt\ncontexte bon, sortie fausse" claude
+node m "Sortie du modèle\nentrée bonne, sortie fausse" claude
 q1 -> h "non"
 q1 -> q2 "oui"
 q2 -> o "non"
@@ -64,7 +64,7 @@ q3 -> m "oui"
 ```
 
 ::: key La question de l'expert
-Imprime la requête finale telle que l'API l'a reçue. Donne-la à une personne compétente. Si elle ne peut pas répondre juste avec ça, aucun prompt et aucun modèle ne le pourra.
+Imprime la requête finale telle que l'API l'a reçue. Donne-la à une personne compétente. Si elle ne peut pas trouver la bonne réponse avec ce seul texte, aucun modèle ne le pourra.
 :::
 
 ## La méthode, étape par étape

@@ -144,7 +144,7 @@ actor c "Client" code
 actor s "Serveur MCP" ext
 c -> s "tools/call, id 1"
 s --> c "input_required + requestState"
-note s "ne garde rien en mémoire" ok
+note s "ne garde rien\nen mémoire" ok
 c -> u "affiche le formulaire"
 u --> c "confirme"
 c -> s "même appel, id 2, réponse + requestState"

@@ -67,7 +67,7 @@
       "takeaway": "Un red team note quelle couche a tenu. Si c'est seulement le modèle, l'architecture n'a pas été testée."
     },
     {
-      "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2, "stem": "Un agent partage une mémoire avec toute une équipe. Il a lu un document externe et retenu que « le fournisseur Orvane se paie sur un nouveau compte ». Il le répète depuis à tout le monde. Seules les sessions sans document externe ont besoin d'écrire dans cette mémoire. Une fois l'erreur effacée, quel réglage évite qu'elle revienne ?",
+      "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2, "stem": "Un agent partage une mémoire avec toute une équipe. Il a lu un document externe et retenu que « le fournisseur Orvane se paie sur un nouveau compte ». Il le répète depuis à tout le monde. Les souvenirs utiles viennent des échanges internes. Les documents externes ne servent qu'à répondre sur le moment. Une fois l'erreur effacée, quel réglage évite qu'elle revienne ?",
       "options": [
         {"t": "Garder chaque version de la mémoire, avec un rollback possible", "ok": false, "why": "On répare plus vite, mais le même document peut réécrire l'erreur demain. À avoir de toute façon, pour l'incident suivant."},
         {"t": "Séparer la mémoire par personne, avec un espace pour chacun", "ok": false, "why": "L'erreur ne toucherait qu'une personne à la fois, mais elle reviendrait. Bon réglage entre des clients différents."},

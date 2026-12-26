@@ -393,12 +393,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`, sur Claude Opus 5.6. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, la lecture tient à `medium`, le verdict non. L'historique est presque entièrement lu depuis le cache. Que changer ?",
+      "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`, sur Claude Opus 5.6. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, la lecture tient à `medium`, le verdict non. L'historique est presque entièrement lu depuis le cache, et doit le rester pour tenir le budget. Que changer ?",
       "options": [
         {
           "t": "Lire à `medium`, puis passer le paramètre `effort` de la requête à `xhigh`",
           "ok": false,
-          "why": "Changer l'effort au niveau de la requête invalide le cache des messages, juste quand l'historique est le plus long. Bon choix avec un modèle sans effort par message."
+          "why": "Changer l'effort au niveau de la requête invalide le cache des messages, et tout l'historique est réécrit au prix fort. Bon choix avec un modèle sans effort par message."
         },
         {
           "t": "Garder `xhigh`, et relever le seuil de compaction jusqu'au verdict",
@@ -406,7 +406,7 @@
           "why": "La fenêtre se remplirait encore plus de thinking inutile. Bon choix si la lecture avait besoin de `xhigh`."
         },
         {
-          "t": "Lire à `medium`, puis demander `xhigh` dans le message du verdict",
+          "t": "Lire à `medium`, puis fixer `xhigh` au verdict avec l'effort par message",
           "ok": true,
           "why": "Le thinking disparaît là où il ne sert pas. L'effort par message, qu'Opus 5.6 accepte, ne modifie pas le préfixe, donc le cache reste valable."
         },

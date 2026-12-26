@@ -76,10 +76,10 @@ Le temps d'une tâche est la somme de trois durées : l'attente du premier token
 
 ```stack
 title: Deux secondes suffisent pour le premier token, pas pour la réponse entière
-caption: Une demande typique, avec des valeurs d'exemple. La promesse d'origine est intenable, la promesse réécrite a un peu de marge.
+caption: Une demande typique, avec des valeurs d'exemple. En pointillé, Claude n'a encore rien écrit. La promesse d'origine est intenable, la promesse réécrite a un peu de marge.
 row "Aujourd'hui : 8 s au total"
 seg "Index" 0.6 data "0,6 s"
-seg "Attente" 1.2 claude "1,2 s"
+seg "Attente" 1.2 plain "1,2 s"
 mark "premier token : 1,8 s"
 seg "Génération" 5 claude "5 s"
 seg "Écriture CRM" 1.2 ext "1,2 s"

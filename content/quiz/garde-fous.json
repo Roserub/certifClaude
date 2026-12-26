@@ -45,7 +45,7 @@
       "a": "Autoriser un domaine autorise toutes ses fonctions. Un stockage cloud joignable permet aussi d'écrire dans le compte d'un attaquant."
     },
     {
-      "q": "Comment réduire la latence d'un filtre d'entrée sans perdre la protection ?",
+      "q": "Comment réduire la latence d'un classifieur d'entrée sans perdre la protection ?",
       "a": "Le lancer en parallèle de la génération et retenir la sortie et tout appel d'outil jusqu'au verdict."
     },
     {
@@ -249,7 +249,7 @@
           "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict positif."
         }
       ],
-      "takeaway": "Dans un filtre, toute réponse inattendue vaut un blocage, et le refus du classifieur est un signal fort."
+      "takeaway": "Toute réponse inattendue d'un classifieur vaut un blocage, et son refus est un signal fort."
     },
     {
       "id": "garde-fous-07",
@@ -258,30 +258,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un chatbot public ajoute un filtre d'entrée de 500 ms avant l'appel à Claude, et le premier mot arrive maintenant trop tard. Les réponses sont déjà diffusées en streaming. Moins de 1 % des messages sont bloqués, et l'agent peut créer des tickets. Quelle architecture respecte l'objectif et garde la protection ?",
+      "stem": "Un chatbot public ajoute un classifieur d'entrée de 500 ms avant l'appel à Claude, et le premier mot arrive maintenant trop tard. Les réponses sont déjà diffusées en streaming. Moins de 1 % des messages sont bloqués, et l'agent peut créer des tickets. Quelle architecture respecte l'objectif et garde la protection ?",
       "options": [
         {
-          "t": "Lancer filtre et génération ensemble, et retenir texte et outils jusqu'au verdict",
+          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
           "ok": true,
-          "why": "Le filtre se termine pendant que Claude prépare son premier mot. Rien ne sort avant le verdict, et moins de 1 % des générations sont perdues."
+          "why": "Le classifieur se termine pendant que Claude prépare son premier mot. Rien ne sort avant le verdict, et moins de 1 % des générations sont perdues."
         },
         {
-          "t": "Lancer filtre et génération ensemble, et effacer la réponse après un mauvais verdict",
+          "t": "Lancer classifieur et génération ensemble, et effacer la réponse après un mauvais verdict",
           "ok": false,
           "why": "Un ticket a pu être créé, et il ne s'efface pas avec l'écran. Ce choix se discute pour un outil interne sans effet externe."
         },
         {
-          "t": "Contrôler la réponse entière avant de l'afficher, à la place du filtre d'entrée",
+          "t": "Contrôler la réponse entière avant de l'afficher, à la place du classifieur d'entrée",
           "ok": false,
           "why": "Le premier mot attendrait la fin de la réponse. Ce contrôle convient quand le danger est dans la sortie et que la latence compte peu."
         },
         {
-          "t": "Garder le filtre en série, et réduire l'effort de Claude pour finir plus tôt",
+          "t": "Garder le classifieur en série, et réduire l'effort de Claude pour finir plus tôt",
           "ok": false,
-          "why": "Les 500 ms du filtre s'ajoutent toujours au premier mot. Baisser l'effort aide surtout la durée totale."
+          "why": "Les 500 ms du classifieur s'ajoutent toujours au premier mot. Baisser l'effort aide surtout la durée totale."
         }
       ],
-      "takeaway": "Un filtre en parallèle ne coûte presque rien si aucun effet externe ne précède le verdict."
+      "takeaway": "Un classifieur en parallèle ne coûte presque rien si aucun effet externe ne précède le verdict."
     },
     {
       "id": "garde-fous-08",

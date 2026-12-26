@@ -290,30 +290,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une société d'audit contrôle 3 % des transactions de ses clients. Projet A : les contrôler deux fois plus vite. Il coûte 40 000 € par an et en économise 90 000. Projet B : contrôler 100 % des transactions. Il coûte 300 000 € par an, et six clients se sont engagés à 80 000 € par an chacun. La direction veut une offre nouvelle cette année, avec 320 000 € de budget. Que recommandes-tu ?",
+      "stem": "Une société d'audit contrôle 3 % des transactions de ses clients. Projet A : les contrôler deux fois plus vite. Il coûte 40 000 € par an et en économise 90 000. Projet B : contrôler 100 % des transactions. Il coûte 300 000 € par an, et six clients se sont engagés à payer 80 000 € chacun dès cette année. Le budget de l'année est de 320 000 €, et la direction veut en tirer la plus grande valeur nette. Que recommandes-tu ?",
       "options": [
         {
           "t": "Le projet A, qui rapporte plus de deux fois son coût",
           "ok": false,
-          "why": "Le rapport est meilleur que celui de B. Mais A améliore l'offre actuelle, et la direction en veut une nouvelle. Bon choix si le but était de réduire les coûts."
+          "why": "Le rapport entre gain et coût est meilleur que celui de B, mais A ne laisse que 50 000 € nets, contre 180 000 €. Bon choix si le budget ne suffisait pas pour B."
         },
         {
           "t": "Le projet B, qui consomme presque tout le budget",
           "ok": true,
-          "why": "Six clients à 80 000 € font 480 000 €, pour 300 000 € de coût, sous le plafond. C'est le seul projet qui crée l'offre demandée."
+          "why": "Six clients à 80 000 € font 480 000 €, pour 300 000 € de coût : 180 000 € nets, sous le plafond. Contrôler toutes les transactions, ce que personne ne faisait, est une transformation."
         },
         {
           "t": "Le projet A cette année, puis B avec les économies",
           "ok": false,
-          "why": "Le budget suffit pour B, et la direction attendrait un an. Cet ordre se défend quand l'argent manque pour commencer par B."
+          "why": "L'année ne rapporterait que 50 000 € nets, alors que le budget suffit pour B. Cet ordre se défend quand l'argent manque pour commencer par B."
         },
         {
-          "t": "Aucun des deux avant une étude de marché",
+          "t": "Les deux projets, car chacun est rentable",
           "ok": false,
-          "why": "Six engagements de clients répondent déjà à la question de l'étude. Elle serait utile si personne ne s'était engagé."
+          "why": "Ensemble, ils coûtent 340 000 €, au-dessus du budget. Ce serait le meilleur choix avec 20 000 € de plus."
         }
       ],
-      "takeaway": "Nomme le levier recherché avant de comparer : efficacité et transformation ne se mesurent pas pareil."
+      "takeaway": "Sous un budget fixe, compare la valeur nette. Un bon rapport entre gain et coût peut cacher un petit gain."
     },
     {
       "id": "archi-09",
@@ -400,7 +400,7 @@
           "why": "Il traite 40 % du total. Il gagnerait si l'essentiel des demandes arrivait en mars."
         },
         {
-          "t": "Le même assistant prêt le 1er mars, étendu à 60 % des demandes le 1er mai",
+          "t": "Un assistant qui couvre 40 % des demandes le 1er mars, puis 60 % à partir du 1er mai",
           "ok": false,
           "why": "40 % de 30 %, puis 60 % de 70 %, font 54 % de la saison. Livrer en deux temps gagnerait si l'extension couvrait 75 % des demandes."
         },

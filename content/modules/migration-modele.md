@@ -277,19 +277,23 @@ Une fois la date de retrait annoncée, « figer » n'est plus une option. Tu cho
 
 L'ancien juge est retiré le même mois que l'ancien modèle. Tu passes les deux d'un coup, et le score descend de 88 à 83. Est-ce une régression ?
 
-Impossible à dire : deux choses ont bougé. Tu as archivé les sorties, donc tu peux les faire rejuger et remplir les quatre cases.
+Impossible à dire : deux choses ont bougé. Tu as archivé les sorties, donc tu peux faire noter les quatre combinaisons.
 
-```matrix
-title: À juge égal, le nouveau modèle gagne 2 points. C'est le juge qui en retire 7
-x "Juge" "ancien" "nouveau"
-y "Sorties" "ancien modèle" "nouveau modèle"
-tl "90" "nouveau modèle, ancien juge" ok
-tr "83" "nouveau modèle, nouveau juge : le score affiché" ok
-bl "88" "ancien modèle, ancien juge : le score de départ"
-br "81" "ancien modèle, nouveau juge"
+```flow
+title: Le nouveau modèle ajoute 2 points, le nouveau juge en retire 7
+caption: Les deux chemins mènent du score de départ au score affiché. Chaque flèche ne change qu'une chose.
+dir: TB
+node a "88, au départ\nancien modèle\nancien juge" plain
+node b "90\nnouveau modèle\nancien juge" ok
+node c "81\nancien modèle\nnouveau juge" danger
+node d "83, affiché\nnouveau modèle\nnouveau juge" data
+a -> b "modèle : +2"
+a -> c "juge : −7"
+b -> d "juge : −7"
+c -> d "modèle : +2"
 ```
 
-Compare **de bas en haut**, avec le même juge : 88 à 90, puis 81 à 83. Le nouveau modèle gagne 2 points dans les deux cas. Compare **de gauche à droite**, sur les mêmes sorties : le nouveau juge est plus sévère de 7 points. La baisse venait du juge, pas du modèle. Il reste à vérifier, sur des cas notés par des humains, que ce nouveau juge est d'accord avec eux, comme dans [le module sur le juge](#/m/juge-llm).
+Avec le même juge, le nouveau modèle gagne 2 points : de 88 à 90, ou de 81 à 83. Sur les mêmes sorties, le nouveau juge est plus sévère de 7 points. La baisse venait du juge, pas du modèle. Il reste à vérifier, sur des cas notés par des humains, que ce nouveau juge est d'accord avec eux, comme dans [le module sur le juge](#/m/juge-llm).
 
 La règle générale : migre d'abord le juge, recalibre-le, refais la baseline de l'ancien modèle, puis migre le modèle.
 

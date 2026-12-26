@@ -159,7 +159,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant RAG annonce un délai de livraison faux, à chaque essai. La trace n'a gardé que la question et la réponse, pas les passages envoyés. Le bon délai figure dans un document de l'index. Quel test sépare le mieux une panne de retrieval d'une panne de génération ?",
+      "stem": "Un assistant RAG annonce un délai de livraison faux, à chaque essai. La trace n'a gardé que la question et la réponse, pas les passages envoyés. Le bon délai figure dans un document de l'index. Quel test sépare le mieux une erreur de retrieval d'une erreur de génération ?",
       "options": [
         {
           "t": "Rejouer la question avec le bon passage placé à la main",

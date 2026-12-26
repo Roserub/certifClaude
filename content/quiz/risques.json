@@ -93,12 +93,12 @@
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Quatre agents, une seule correction possible ce mois-ci. Le score résiduel multiplie probabilité, impact et difficulté de détection. Horaires : il en annonce parfois d'anciens, corrigés le jour même (4×3×2 = 24). Paie : il peut effacer un exercice qui n'a aucune copie, et on le verrait à la clôture (1×5×4 = 20). Relances : il en envoie en double, avec excuses au client (3×3×2 = 18). Devis : sa mise en page saute, à refaire en minutes (5×1×2 = 10). Lequel corriges-tu ?",
+      "stem": "Quatre agents, une seule correction possible ce mois-ci. Le registre classe par score résiduel (probabilité × impact × difficulté de détection), mais un dommage grave et irréversible passe devant. Horaires : l'agent en annonce parfois d'anciens, corrigés le jour même (4×3×2 = 24). Dossiers : il peut joindre la fiche médicale d'un salarié à un message externe, et on l'apprendrait des semaines plus tard (1×5×4 = 20). Relances : il en envoie en double, avec excuses au client (3×3×2 = 18). Paie : il peut effacer un exercice entier, que la sauvegarde de la nuit restitue (2×4×2 = 16). Lequel corriges-tu ?",
       "options": [
         {"t": "L'agent des horaires", "ok": false, "why": "Il a le score le plus haut, mais son erreur se répare le jour même. Bon choix si les quatre dommages étaient réparables."},
-        {"t": "L'agent des devis", "ok": false, "why": "Son défaut est fréquent, visible et réparé en quelques minutes. C'est le plus faible score des quatre."},
-        {"t": "L'agent de paie", "ok": true, "why": "Les données seraient perdues pour de bon. Un dommage grave et irréversible passe devant le score, même quand il est peu probable."},
-        {"t": "L'agent des relances", "ok": false, "why": "Un doublon gêne le client et se rattrape par un message. Rien n'est perdu pour de bon."}
+        {"t": "L'agent de paie", "ok": false, "why": "Perdre un exercice serait grave, mais la sauvegarde le rend : le dommage se répare. Sans copie, il serait irréversible lui aussi."},
+        {"t": "L'agent des dossiers", "ok": true, "why": "Une donnée de santé partie à l'extérieur ne se rattrape pas. Un dommage grave et irréversible passe devant le score, même quand il est peu probable."},
+        {"t": "L'agent des relances", "ok": false, "why": "Un message parti ne se rappelle pas, mais un doublon gêne sans nuire. Il faut les deux critères : grave et irréversible."}
       ],
       "takeaway": "L'irréversible et grave passe d'abord, même avec un score plus bas."
     },

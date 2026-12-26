@@ -308,24 +308,15 @@ Une omission ne se voit jamais en notant la sortie seule, puisqu'il n'y a rien �
 
 Une **release** est la mise en production d'une version. Une eval sans conséquence finit ignorée. Pense à un admission controller : la règle est connue d'avance, appliquée par la plateforme, et l'auteur du changement ne peut pas la négocier au moment du déploiement.
 
-```stack
-title: Plus on approche du client, plus le test est long et réaliste
-caption: Longueur = durée, sans échelle exacte. En turquoise, des cas préparés. En vert, du trafic réel. Chaque panne vue en production devient un cas de la suite de nuit.
-row "Pull request : quelques minutes"
-seg "30 cas, code" 16 code
-seg "" 84 plain
-row "Chaque nuit : quelques heures"
-seg "toute la régression, avec un juge" 36 code
-seg "" 64 plain
-row "Avant la release : une journée"
-seg "essais répétés, attaques" 56 code
-seg "" 44 plain
-row "Canary : quelques jours"
-seg "petite part du trafic" 78 ok
-seg "" 22 plain
-row "Production : en continu"
-seg "échantillon du trafic, noté chaque jour" 100 ok
-```
+| Moment | Durée | Ce qu'on teste |
+|---|---|---|
+| Pull request | Quelques minutes | 30 cas préparés, notés par du code |
+| Chaque nuit | Quelques heures | Toute la régression, avec un juge |
+| Avant la release | Une journée | Des essais répétés et des attaques |
+| Canary | Quelques jours | Une petite part du trafic réel |
+| Production | En continu | Un échantillon du trafic réel, noté chaque jour |
+
+Plus on approche du client, plus le test est long et réaliste. Chaque panne vue en production devient un cas de la suite de nuit.
 
 Un **gate** est une porte : une condition chiffrée que la version doit remplir pour avancer. Range les gates du plus grave au moins grave, et ne commence jamais par la moyenne.
 

@@ -85,7 +85,7 @@ Pour savoir si le fournisseur est en cause, la page d'état ne suffit pas. Deux 
 La gravité se note de SEV1, la pire, à SEV3 (*severity*).
 
 ```matrix
-title: Un dommage irréversible ou étendu est un SEV2, les deux à la fois font un SEV1
+title: Irréversible ou étendu : SEV2. Les deux à la fois, ou une fuite de données : SEV1
 x "Le dommage est" "réversible" "irréversible"
 y "Il touche" "peu de monde" "beaucoup de monde"
 tl "SEV2" "Réponses fausses à grande échelle. Mitiger dans l'heure." human

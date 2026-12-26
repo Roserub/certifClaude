@@ -50,7 +50,7 @@ Anthropic conseille de commencer par la solution la plus simple et de n'ajouter 
 
 ## Workflow ou agent : qui tient le volant
 
-Regarde ces deux programmes. Le premier est un workflow.
+Voici d'abord un workflow.
 
 ```python
 # Workflow : la suite des étapes est écrite dans TON code
@@ -61,7 +61,7 @@ risques = analyser(faits)                   # appel 2
 return rediger_note(risques)                # appel 3
 ```
 
-Le second est un agent. Chaque passage dans sa boucle est un **tour** (*turn*).
+Et voici un agent. Chaque passage dans sa boucle est un **tour** (*turn*).
 
 ```python
 # Agent : Claude choisit l'outil suivant, ton code tient la boucle et les limites
@@ -105,7 +105,7 @@ Ton code garde la main sur quatre choses : la liste d'outils, les droits, les li
 
 ## Les cinq workflows, un par un
 
-Anthropic décrit cinq workflows. Pour chacun, retiens le dessin, le **signe** qui l'annonce dans un énoncé, et le risque qui lui est propre.
+Anthropic décrit cinq workflows. Pour chacun, retiens le dessin, le **signe** qui l'annonce dans un énoncé, et son risque propre.
 
 ### 1. Prompt chaining : des étapes en série
 
@@ -125,7 +125,7 @@ b -> c
 g --> x "non"
 ```
 
-**Signe** : la tâche se découpe toujours en sous-tâches identiques. **Risque** : une erreur du début contamine la suite. Sans gate, elle se propage aux trois appels. Écris-le en code chaque fois que c'est possible : toutes les parties sont-elles nommées, le total correspond-il, le JSON est-il complet ? La chaîne est plus lente qu'un appel unique, mais plus juste.
+**Signe** : la tâche se découpe toujours de la même façon, en sous-tâches fixées d'avance. **Risque** : sans gate, une erreur du premier appel se propage aux deux suivants. Écris ce gate en code chaque fois que c'est possible : toutes les parties sont-elles nommées, le total correspond-il, le JSON est-il complet ? La chaîne est plus lente qu'un appel unique, mais plus juste.
 
 ### 2. Routing : classer, puis aiguiller
 
@@ -150,7 +150,7 @@ r --> c "incertain"
 
 ### 3. Parallelization : plusieurs appels en même temps
 
-Deux variantes portent ce nom, et l'examen essaie de te les faire confondre. Le **sectioning** donne à chaque appel un morceau **différent**. Le **voting** donne à chaque appel le **même** travail.
+Deux variantes portent ce nom, et l'examen joue sur la confusion. Le **sectioning** donne à chaque appel un morceau **différent**. Le **voting** donne à chaque appel le **même** travail.
 
 ```flow
 title: Sectioning pour aller vite, voting pour moins se tromper
@@ -186,7 +186,7 @@ v1 -> vf
 
 **Signe du sectioning** : des parties indépendantes, connues d'avance. Autre usage courant : un appel répond pendant qu'un second vérifie que la demande est acceptable. **Signe du voting** : une erreur coûte cher et un seul avis ne suffit pas.
 
-La règle de vote dépend de l'erreur que tu redoutes. Par rapport à un avis unique, « une seule alerte suffit » réduit les oublis et augmente les faux positifs. « Deux sur trois » réduit les deux, mais laisse passer plus d'oublis que la première règle. **Risque** : ce calcul suppose des erreurs indépendantes, or le même modèle avec le même prompt se trompe souvent trois fois au même endroit. Varie l'angle de chaque lecture.
+La règle de vote dépend de l'erreur que tu redoutes. Par rapport à un avis unique, « une seule alerte suffit » réduit les oublis et augmente les faux positifs. « Deux sur trois » réduit les deux tant que chaque avis se trompe moins d'une fois sur deux, mais laisse passer plus d'oublis que la première règle. **Risque** : ce calcul suppose des erreurs indépendantes, or le même modèle avec le même prompt se trompe souvent trois fois au même endroit. Varie l'angle de chaque lecture.
 
 ### 4. Orchestrator-workers : le découpage se décide en route
 
@@ -461,7 +461,7 @@ Le choix de la surface et du runtime a son propre [module](#/m/surfaces-runtimes
 
 **Ce qu'on élimine.** Un modèle moins cher réduirait la facture, mais laisserait la variance et la question des auditeurs. Ajouter « suis toujours les mêmes étapes » au prompt n'impose rien. Revenir au script ferait perdre les six points de réussite, qui viennent des cas atypiques.
 
-**Décision.** Écrire la séquence des quatre outils en workflow, avec un seul appel à Claude pour lire les libellés ambigus et un contrôle exact sur les montants. Les paiements qui ne passent pas le contrôle, environ 9 %, partent vers l'agent, limité à 15 tours et 1 € par cas. Ce que l'agent ne résout pas va à un comptable. C'est l'hybride dessiné plus haut.
+**Décision.** Écrire la séquence des quatre outils en workflow, avec un seul appel à Claude pour lire les libellés ambigus et un contrôle exact sur les montants. Les paiements qui ne passent pas le contrôle, environ 9 %, partent vers l'agent, limité à 15 tours et 1 € par cas. Ce que l'agent ne résout pas va à un comptable.
 
 **Ce qu'on vérifie avant de basculer.** On rejoue un mois de paiements. Les deux versions sont comparées sur le taux de réussite, le coût par rapprochement réussi et le p95, tranche par tranche.
 

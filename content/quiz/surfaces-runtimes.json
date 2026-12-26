@@ -424,7 +424,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Quatre applications d'un opérateur télécom utilisent en production le service Managed Agents hébergé. Un audit exige que tout ce que les agents gardent d'une session soit stocké dans les centres de données de l'opérateur. Il accepte que le modèle tourne chez un fournisseur cloud agréé. La mise en conformité doit être finie dans six semaines. Quel montage retenir ?",
+      "stem": "Quatre applications d'un opérateur télécom utilisent en production le service Managed Agents hébergé. Un audit exige que tout ce que les agents gardent d'une session soit stocké dans les centres de données de l'opérateur. Il accepte que le modèle tourne chez un fournisseur cloud agréé. La mise en conformité doit être finie dans six semaines. Réécrire les appels à l'API Managed Agents prendrait quatre mois. Quel montage retenir ?",
       "options": [
         {
           "t": "Le service hébergé, avec un environnement `self_hosted`",
@@ -434,12 +434,12 @@
         {
           "t": "Le serveur Managed Agents auto-hébergé, avec sa base",
           "ok": true,
-          "why": "La boucle, l'historique et les workers tournent chez l'opérateur, et les quatre applications gardent la même API. Il reste à exploiter ce serveur."
+          "why": "La boucle, l'historique et les workers tournent chez l'opérateur, et les quatre applications gardent la même API. Il reste à demander l'accès à Anthropic et à exploiter ce serveur."
         },
         {
           "t": "L'Agent SDK dans des conteneurs, avec sa base de sessions",
           "ok": false,
-          "why": "L'historique serait sur place, mais il faudrait réécrire quatre applications en six semaines. Bon choix en partant de zéro."
+          "why": "L'historique serait sur place, mais l'Agent SDK a une autre API : il faudrait réécrire les quatre applications. Bon choix en partant de zéro."
         },
         {
           "t": "Le service Managed Agents de Bedrock, avec ses propres machines",

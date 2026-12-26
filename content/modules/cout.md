@@ -33,14 +33,12 @@ Deux configurations traitent des tickets. La première coûte 0,04 $ par essai e
 
 ```stack
 title: L'échec coûte plus cher que les tokens
-caption: Coût moyen par ticket traité. La reprise est faite par un humain, à 3 $ l'échec.
+caption: Coût moyen par ticket. En violet, le modèle. En rouge, la reprise par un humain, à 3 $ l'échec.
 row "Configuration 1 : 0,04 $ + 45 % d'échecs × 3 $ = 1,39 $"
-seg "" 4 claude
-mark "modèle : 0,04 $"
+seg "" 4 data
 seg "Reprise humaine" 135 danger "1,35 $"
 row "Configuration 2 : 0,09 $ + 5 % d'échecs × 3 $ = 0,24 $"
-seg "" 9 claude
-mark "modèle : 0,09 $"
+seg "" 9 data
 seg "Reprise" 15 danger "0,15 $"
 seg "économisé" 115 plain "1,15 $"
 ```

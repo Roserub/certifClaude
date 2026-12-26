@@ -37,7 +37,7 @@
       "a": "Le nom est une étiquette choisie par l'utilisateur. On filtre par `serverUrl` ou par `serverCommand`."
     },
     {
-      "q": "Comment suivre l'usage par personne sur Bedrock, Vertex ou Foundry ?",
+      "q": "Comment suivre l'usage par personne sur Bedrock, Vertex AI ou Foundry ?",
       "a": "Avec l'export OpenTelemetry de Claude Code ou avec une gateway. Les tableaux de bord d'Anthropic ne couvrent pas cet usage."
     },
     {
@@ -96,7 +96,7 @@
       "takeaway": "Une règle de permission filtre un texte. Une limite réseau se pose sous la commande."
     },
     {
-      "id": "config-05", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "La politique gérée contient `sandbox.enabled: true` et `sandbox.allowUnsandboxedCommands: false`. Sur des postes Linux, un paquet requis manque. Claude Code y refuse une première commande, annonce que la sandbox est coupée pour la session, puis exécute les suivantes sans elle. L'audit exige que toute commande soit isolée. Que fais-tu ?",
+      "id": "config-05", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "La politique gérée contient `sandbox.enabled: true` et `sandbox.allowUnsandboxedCommands: false`. Sur des postes Linux, un paquet requis manque. Claude Code y démarre quand même, `/status` affiche « Sandbox not running », et les commandes s'exécutent sans isolation. L'audit exige que toute commande soit isolée. Que fais-tu ?",
       "options": [
         {"t": "Installer le paquet et vérifier chaque semaine sa présence sur le parc", "ok": false, "why": "Entre deux vérifications, un poste mal préparé exécuterait encore ses commandes sans isolation. Bon complément pour préparer les postes."},
         {"t": "Installer le paquet et poser `sandbox.failIfUnavailable: true`", "ok": true, "why": "L'isolation revient, et Claude Code refuse de démarrer sur un poste où la sandbox ne peut pas fonctionner."},

@@ -23,7 +23,7 @@ sources:
 - Le découpage suit les **frontières de fichiers et de contrats** : un seul agent écrit un fichier donné, et l'interface partagée est fusionnée **avant** le lancement en parallèle (*fan-out*).
 - Un worktree isole les fichiers. Il n'isole ni les ports, ni la base de données, ni les identifiants.
 - L'intégration est un travail à part entière : elle suit l'ordre des dépendances, passe par une file de merge et teste le résultat **combiné**.
-- Le nombre d'agents utiles est fixé par l'étape la plus lente (*bottleneck*), le plus souvent la CI ou la revue. Au-delà, tu fabriques une file d'attente.
+- Le nombre d'agents utiles est fixé par le goulot d'étranglement (*bottleneck*), l'étape la plus lente : le plus souvent la CI ou la revue. Au-delà, tu fabriques une file d'attente.
 - Une flotte se surveille comme un système distribué. Ses pannes typiques sont le travail en double, la boucle, la dérive de périmètre (*scope creep*), l'agent bloqué et l'échec corrélé (*correlated failure*).
 
 ## Quand le fan-out vaut le coup
@@ -307,7 +307,7 @@ Garder douze branches pour une fusion finale fait arriver tous les conflits d'un
 
 ## Dimensionner la flotte
 
-Le débit (*throughput*) d'une chaîne est celui de son étape la plus lente. Fais le calcul avant de lancer.
+Le débit (*throughput*) d'une chaîne est celui de son goulot d'étranglement. Fais le calcul avant de lancer.
 
 ::: example Combien d'agents sont vraiment utiles ?
 Une unité occupe un agent 40 minutes, soit 1,5 PR par heure et par agent. Avec 12 agents :
@@ -319,7 +319,7 @@ Une unité occupe un agent 40 minutes, soit 1,5 PR par heure et par agent. Avec 
 | Revue (10 min, 2 personnes) | **12 PR/h** | 2 × 6 |
 | File de merge (un lot de 4 à la fois, 15 min) | 16 PR/h | 4 × 4 |
 
-La revue est l'étape qui limite. Le débit réel est de 12 PR par heure, que **8 agents** suffisent à alimenter (12 ÷ 1,5). Avec 12 agents, 6 PR de plus attendent chaque heure, vieillissent et entrent en conflit.
+La revue est le goulot. Le débit réel est de 12 PR par heure, que **8 agents** suffisent à alimenter (12 ÷ 1,5). Avec 12 agents, 6 PR de plus attendent chaque heure, vieillissent et entrent en conflit.
 :::
 
 ```stack
@@ -333,7 +333,7 @@ seg "96 relues" 96 ok
 seg "48 en attente" 48 danger
 ```
 
-Les conflits, eux, croissent avec le nombre de **paires** de PR ouvertes, donc avec le carré de la flotte. Si deux PR ont une chance sur vingt de se gêner, 10 PR forment 45 paires et donnent 2,25 conflits en moyenne. Avec 20 PR, on passe à 190 paires et 9,5 conflits.
+Les conflits, eux, croissent avec le nombre de **paires** de PR ouvertes, donc à peu près avec le carré du nombre de PR. Si deux PR ont une chance sur vingt de se gêner, 10 PR forment 45 paires et donnent 2,25 conflits en moyenne. Avec 20 PR, on passe à 190 paires et 9,5 conflits.
 
 ```stack
 title: Deux fois plus de PR ouvertes, quatre fois plus de conflits possibles
@@ -348,11 +348,11 @@ seg "190 paires" 190 danger
 Trois autres plafonds comptent :
 
 - **Les rate limits**, partagés par toute la flotte. Trente agents qui démarrent ensemble consomment le quota en rafale, puis ralentissent tous. Échelonne les départs et garde une marge pour la production (voir [débit et capacité](#/m/debit-capacite)).
-- **Le prompt caching.** Des agents qui ont le même modèle, les mêmes outils et le même dossier partagent un préfixe. Attends que le premier commence à répondre avant de lancer les autres, ce qu'un dynamic workflow fait tout seul. Avec des worktrees, tu perds une partie de ce gain, puisque chacun est un dossier différent.
+- **Le prompt caching.** Des agents qui ont le même modèle, les mêmes outils et le même dossier partagent un préfixe. Attends que le premier commence à répondre avant de lancer les autres. Un dynamic workflow, le script vu plus haut, le fait tout seul. Avec des worktrees, tu perds une partie de ce gain, puisque chacun est un dossier différent.
 - **La machine locale**, avec son CPU, sa mémoire, son disque et ses builds simultanés.
 
 ::: key
-Quand la revue est l'étape qui limite, on n'ajoute pas d'agents. On réduit la taille des PR, on réserve la revue humaine aux changements risqués et on automatise le reste, comme le montre [le module sur la revue](#/m/revue-responsabilite).
+Quand la revue est le goulot, on n'ajoute pas d'agents. On réduit la taille des PR, on réserve la revue humaine aux changements risqués et on automatise le reste, comme le montre [le module sur la revue](#/m/revue-responsabilite).
 :::
 
 ## Lire les pannes de flotte dans la télémétrie
@@ -416,7 +416,7 @@ Le nombre de PR ouvertes, de lignes produites ou d'agents actifs ne mesure que l
 
 ## Pièges d'examen
 
-- **« Ajouter des agents »** alors que l'énoncé décrit une file d'attente en CI, en revue ou au merge. Cherche l'étape qui limite avant de toucher à la taille de la flotte.
+- **« Ajouter des agents »** alors que l'énoncé décrit une file d'attente en CI, en revue ou au merge. Cherche le goulot avant de toucher à la taille de la flotte.
 - **« Les worktrees évitent les conflits »** : ils évitent l'écrasement pendant le travail. Les conflits reviennent au merge si deux unités écrivent le même fichier.
 - **« Chaque branche est verte, donc on peut fusionner »** : le conflit sémantique n'apparaît que sur le résultat combiné, donc dans une file de merge.
 - **« Demander aux agents de se coordonner »** pour un fichier partagé. Mieux vaut supprimer le partage : fusionner le contrat avant, donner chaque fichier à une seule unité, générer le reste à l'intégration.
@@ -437,8 +437,8 @@ Le nombre de PR ouvertes, de lignes produites ou d'agents actifs ne mesure que l
 | Rejouer la flotte | L'état se lit dans Git, le nom de branche dérive de l'unité |
 | Conflits | Textuel (git le voit), sémantique (file de merge), d'intention (découpage et revue) |
 | Agent d'intégration | Il résout le conflit, repasse par la CI, et rend la main si le contrat est en cause |
-| Taille utile | Débit de l'étape la plus lente ÷ débit d'un agent |
-| Croissance des conflits | Ils suivent le nombre de paires de PR, donc le carré de la flotte |
+| Taille utile | Débit du goulot ÷ débit d'un agent |
+| Croissance des conflits | Ils suivent le nombre de paires, donc le carré du nombre de PR ouvertes |
 | Échec corrélé | Le même test est rouge partout : arrêter la flotte, réparer la base |
 | Métriques | Taux de merge, coût par PR fusionnée, durée en file, rebases, rollbacks |
 

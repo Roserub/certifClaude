@@ -46,7 +46,7 @@ Ce module suppose connus les settings, les permission modes et les hooks, vus da
 
 ## D'où vient la politique
 
-Prends 300 développeurs. Tu veux que personne n'utilise `bypassPermissions`, le mode qui approuve tout, et que `.env` ne soit jamais lu. Un `.claude/settings.json` par dépôt ne suffit pas : il manquera toujours un dépôt. Il te faut l'équivalent d'un admission controller : une politique définie au centre et évaluée sur chaque machine.
+Prends 300 développeurs. Tu veux que personne n'utilise `bypassPermissions`, le mode qui approuve presque tout sans demander (les règles `deny` s'y appliquent encore), et que `.env` ne soit jamais lu. Un `.claude/settings.json` par dépôt ne suffit pas : il manquera toujours un dépôt. Il te faut l'équivalent d'un admission controller : une politique définie au centre et évaluée sur chaque machine.
 
 | Canal | Où il vit | Mise à jour | Son point fort | Sa limite |
 |---|---|---|---|---|
@@ -77,20 +77,6 @@ dev -> eff "complète les listes"
 Le MDM livre quarante règles depuis un an. Un collègue ajoute une seule clé dans la console : la version minimale de Claude Code. Dès la synchronisation suivante, la console devient le premier canal non vide, et les quarante règles du MDM cessent de s'appliquer. Seul `/status` le montre.
 :::
 
-```stack
-title: Une clé dans la console désactive quarante règles du MDM
-caption: Le même poste hier, puis aujourd'hui, selon que la fusion des canaux est activée ou non.
-row "Hier"
-seg "Console" 10 plain "vide"
-seg "MDM" 10 ok "40 règles appliquées"
-row "Aujourd'hui, sans fusion"
-seg "Console" 10 ok "1 clé appliquée"
-seg "MDM" 10 danger "40 règles ignorées"
-row "Aujourd'hui, avec fusion"
-seg "Console" 10 ok "1 clé appliquée"
-seg "MDM" 10 ok "40 règles appliquées"
-```
-
 Il y a deux remèdes : choisir un canal unique, ou fusionner les canaux en mettant `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. Les listes s'additionnent alors, et le verrou le plus strict gagne. Une exception est à connaître : les allowlists qui restreignent, comme `allowedMcpServers` (les serveurs MCP permis), ne s'additionnent pas. Chacune vient entière du canal le plus haut qui la définit.
 
 Quelques clés échappent à la règle du premier canal. Claude Code les lit dans **tous** les canaux gérés, même sans fusion. C'est le cas du verrou des domaines de la sandbox, de `allowManagedMcpServersOnly`, `deniedMcpServers`, `maxEffortLevel`, `forceRemoteSettingsRefresh` et des variables du bloc `env`. Ce n'est pas le cas des règles `permissions.deny`.
@@ -101,7 +87,7 @@ Pour diagnostiquer, lance deux commandes sur la machine concernée. `/status` no
 
 La politique de la console est un contrôle **côté client**, pas une frontière de sécurité (*security boundary*). C'est Claude Code qui la télécharge, s'il parle à `api.anthropic.com` avec un identifiant de ton organisation. Elle manque donc dans quatre cas fréquents :
 
-- la session passe par Bedrock, Vertex, Foundry ou une `ANTHROPIC_BASE_URL` personnalisée ;
+- la session passe par Bedrock, Vertex AI (renommé Gemini platform), Foundry ou une `ANTHROPIC_BASE_URL` personnalisée ;
 - la session utilise une clé API de la Claude Console : cette clé appartient à une autre organisation que ton offre Team ou Enterprise ;
 - l'identifiant vient d'un script `apiKeyHelper` ou d'une fédération d'identité, qui ne déclenchent pas le téléchargement ;
 - le téléchargement échoue, et la machine n'a pas de copie en cache de moins de 24 heures.
@@ -194,11 +180,11 @@ seg "arrêté" 10 ok "script Python"
 seg "arrêté" 10 ok "serveur MCP"
 ```
 
-Garde quand même les trois premiers contrôles : ils ne servent pas qu'au réseau. La règle `deny` protège un fichier ou une commande précise et explique le refus au modèle. Le hook journalise et vérifie une condition métier. La sandbox limite aussi les écritures. Un cinquième contrôle agit hors de la machine : les **droits du token** d'accès au dépôt. Un token en lecture seule ne peut rien écrire, même si tout le reste a cédé.
+Garde quand même les trois premiers contrôles : ils ne servent pas qu'au réseau. La règle `deny` interdit aux outils de Claude un fichier, ou une commande telle qu'il l'écrit, et lui explique le refus. Seule, elle n'arrête ni un script ni un serveur MCP qui ouvre ce fichier. Le hook journalise et vérifie une condition métier. La sandbox limite aussi les écritures. Un cinquième contrôle agit hors de la machine : les **droits du token** d'accès au dépôt. Un token en lecture seule ne peut rien écrire, même si tout le reste a cédé.
 
 ### La sandbox comme condition de démarrage
 
-La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manque, Claude Code refuse la première commande, annonce que la sandbox est désactivée pour la session, puis exécute les commandes suivantes sans elle. Trois clés changent cela :
+La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manque, comme `bubblewrap` sous Linux, Claude Code exécute les commandes sans elle : seul `/status` affiche « Sandbox not running ». Trois clés changent cela :
 
 - `sandbox.enabled: true` l'active ;
 - `sandbox.failIfUnavailable: true` refuse de démarrer si elle ne peut pas fonctionner ;
@@ -252,12 +238,12 @@ Teste sur chaque système avant de généraliser. Sous Windows natif, la sandbox
   }
 }
 ```
-Chaque liste a son verrou, sinon un développeur pourrait la compléter.
+Chaque liste de cet exemple a son verrou, sinon un développeur pourrait la compléter. Rien ne verrouille en revanche ses règles `Edit`, qui élargissent les écritures de la sandbox, ni ses `excludedCommands`.
 :::
 
 ## Router vers le modèle
 
-Claude Code peut appeler l'API d'Anthropic, Amazon Bedrock, Google Cloud (Vertex) ou Microsoft Foundry. Prends d'abord en compte tes contraintes : chez qui tes contrats, ta conformité et ta facturation sont-ils déjà en place ? `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` et `CLAUDE_CODE_USE_FOUNDRY` sélectionnent le fournisseur.
+Claude Code peut appeler l'API d'Anthropic, Amazon Bedrock, Google Cloud (Vertex AI) ou Microsoft Foundry. Regarde d'abord où tes contrats, ta conformité et ta facturation sont déjà en place. `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` et `CLAUDE_CODE_USE_FOUNDRY` sélectionnent le fournisseur.
 
 Une **LLM gateway** est un service que tu opères entre les postes et le fournisseur. Chaque poste s'identifie auprès d'elle et ne détient jamais la clé du fournisseur.
 
@@ -269,7 +255,7 @@ node ci "Runner de CI\nidentité de service" code
 node gw "LLM gateway\nclés, budgets, audit" code
 node ant "API Anthropic" ext
 node bed "Bedrock" ext
-node ver "Vertex ou Foundry" ext
+node ver "Vertex AI ou Foundry" ext
 dev -> gw
 ci -> gw
 gw -> ant
@@ -306,7 +292,7 @@ Dernier point : ces réglages ne s'appliquent qu'à Claude Code. Un script qui a
 |---|---|---|---|
 | Team ou Enterprise | Rapport de dépense | Limites dans les réglages d'organisation | Export CSV, API d'analytics sur Enterprise |
 | Claude Console | Page de coût | Limites d'organisation et de workspace | Claude Code Analytics API |
-| Bedrock, Vertex, Foundry | Facturation du cloud | Budgets du cloud | **OpenTelemetry** ou gateway |
+| Bedrock, Vertex AI, Foundry | Facturation du cloud | Budgets du cloud | **OpenTelemetry** ou gateway |
 
 Les tableaux de bord d'Anthropic ne couvrent pas l'usage qui passe par un cloud tiers. **OpenTelemetry**, le standard ouvert des métriques, des logs et des traces, fonctionne avec tous les fournisseurs et alimente tes propres outils.
 
@@ -422,7 +408,7 @@ br "Laisser libre" "Skills métier, sous-agents, style de travail" plain
 
 La case « Borner » est la plus utile. Si tu imposes tout, les gens passent à des outils que tu ne vois plus.
 
-La politique elle-même se déploie comme du code : elle est versionnée dans git, relue, puis essayée sur un groupe pilote. Sur une offre Enterprise, la console accepte une configuration par groupe. Attention, ces configurations **ne fusionnent pas** : un membre en reçoit une seule, la mieux classée. Une interdiction commune doit donc figurer dans chacune, et dans la configuration générale qui sert aux autres.
+La politique se déploie comme du code : versionnée dans git, relue, puis essayée sur un groupe pilote. Sur une offre Enterprise, la console accepte une configuration par groupe. Attention, ces configurations **ne fusionnent pas** : un membre en reçoit une seule, la mieux classée. Une interdiction commune doit donc figurer dans chacune, et dans la configuration générale qui sert aux autres.
 
 ::: case La règle qui valait partout, sauf en CI
 **Situation.** Une entreprise de 300 développeurs interdit `bypassPermissions` depuis la console claude.ai. Sur les postes, `/status` confirme la politique. Un audit trouve pourtant quatorze workflows de CI qui tournent avec `--dangerously-skip-permissions`. Les runners utilisent une clé API de la Claude Console.

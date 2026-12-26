@@ -66,10 +66,8 @@ br "Aucune offre" "Personne ne vend cette combinaison." plain
 | **Claude Platform on AWS** | Anthropic | IAM (signature SigV4), AWS Marketplace | Presque toutes. Il manque par exemple le fast mode et les tunnels MCP |
 | **Amazon Bedrock** | AWS | IAM, facture AWS | Une partie, au calendrier d'AWS |
 | **Claude sur Google Cloud, géré par Anthropic** | Anthropic | IAM Google, Google Cloud Marketplace | Presque toutes |
-| **Vertex AI**, renommé Agent Platform (Claude sur Google Cloud, géré par Google) | Google | IAM Google, facture Google | Une partie, au calendrier de Google |
+| **Vertex AI**, renommé Gemini platform (Claude sur Google Cloud, géré par Google) | Google | IAM Google, facture Google | Une partie, au calendrier de Google |
 | **Microsoft Foundry** | Anthropic, sur ses serveurs ou sur ceux d'Azure selon le déploiement | Identité et facture Azure | Une partie, plus large en « Hosted on Anthropic » |
-
-Trois pièges se cachent dans ce tableau.
 
 **Deux offres par cloud.** AWS et Google Cloud proposent chacun une offre opérée par Anthropic et une offre qu'ils opèrent eux-mêmes. Une clause « AWS est notre seul sous-traitant » (*data processor*) mène à Bedrock, pas à Claude Platform on AWS. Sur Google Cloud, le choix touche aussi la résidence. Fin 2026, l'offre gérée par Anthropic peut limiter l'inférence aux États-Unis, avec `inference_geo`, et à aucune autre zone. Pour l'Union européenne, il faut l'endpoint `eu` de l'offre gérée par Google.
 
@@ -193,7 +191,7 @@ Le module [Agent SDK et Managed Agents](#/m/sdk-managed-agents) décrit chaque r
 ::: note Managed Agents : « auto-hébergé » peut désigner le cas 2 ou le cas 3
 1. **L'environnement `cloud`** : tout tourne chez Anthropic.
 2. **L'environnement `self_hosted`** : les outils tournent chez toi, la boucle et l'historique restent chez Anthropic.
-3. **Le serveur auto-hébergé** : tu héberges aussi le service, avec sa base PostgreSQL et ses workers. L'inférence peut passer par l'API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. Fin 2026, l'accès se demande à Anthropic.
+3. **Le serveur auto-hébergé** : tu héberges aussi le service, avec la même API, sa base PostgreSQL et ses workers. L'inférence peut passer par l'API Claude, Bedrock, Vertex AI, Foundry ou ta gateway. Fin 2026, l'accès se demande à Anthropic.
 
 Dans le troisième cas, tu gardes les données, mais c'est ton équipe qui répond des pannes. Sans précision dans un énoncé, « Managed Agents » désigne le service hébergé, et `self_hosted` le deuxième cas.
 :::
@@ -216,25 +214,21 @@ Essaie maintenant : coche une obligation européenne et un agent long, regarde c
 
 **Décision.** La surface est Amazon Bedrock, avec le profil d'inférence de l'Union européenne. L'équipe voulait Opus 5.6, mais il n'y est pas offert : elle prend Opus 5.5, qui réussit déjà ses evals. Le runtime est l'Agent SDK, dans le cluster Kubernetes de l'assureur sur AWS (EKS). Chaque dossier a son pod, sa session est copiée vers un stockage externe, et ses fichiers sont sur un volume chiffré. Le PDF et le tool use existent sur Bedrock. La recherche web côté serveur manque, mais l'agent n'en a pas besoin.
 
-**Ce qu'on n'a pas fait.** Managed Agents existe aussi sur Bedrock, dans des régions de l'Union européenne. L'équipe l'écarte aujourd'hui : il est en bêta, avec moins de fonctions, et elle veut garder l'historique des dossiers dans sa propre base. Le serveur Managed Agents auto-hébergé respecterait les deux contraintes, mais ce serait un service de plus à exploiter. Enfin, l'équipe ne prévoit aucune bascule automatique vers l'API Claude en cas de panne : les données sortiraient de la zone au pire moment.
+**Ce qu'on n'a pas fait.** Managed Agents existe aussi sur Bedrock, dans des régions de l'Union européenne. L'équipe l'écarte aujourd'hui : il est en bêta, avec moins de fonctions, et elle veut garder l'historique des dossiers dans sa propre base. Le serveur Managed Agents auto-hébergé respecterait les deux contraintes, mais ce serait un service de plus à exploiter.
 :::
 
 ::: trap Le fallback qui sort de la conformité
-Un fallback hérite de toutes les contraintes du chemin principal. S'il change de région, de surface ou de modèle, il doit encore respecter la résidence, la rétention et le contrat. Sinon, mieux vaut un service dégradé. Tu n'installerais pas non plus un cluster de reprise dans une région interdite.
+Un fallback hérite de toutes les contraintes du chemin principal. S'il change de région, de surface ou de modèle, il doit encore respecter la résidence, la rétention et le contrat. Sinon, mieux vaut un service dégradé : une file d'attente ou un conseiller.
 :::
 
-```flow
-title: Le fallback reste dans la zone autorisée, ou le service se dégrade
-caption: L'API Claude ne peut pas servir de secours à l'assureur : elle changerait d'opérateur et de zone.
-dir: TB
-node p "Panne\nde l'endpoint européen" danger
-node q "Secours\nautre endpoint dans la zone ?" plain
-node a "Bascule\nmême contrat, même rétention" ok
-node d "Service dégradé\nfile d'attente ou conseiller" human
-p -> q
-q -> a "oui"
-q -> d "non"
-```
+Voici les secours possibles pour l'assureur, si Opus 5.5 ne répond plus dans le profil européen de Bedrock :
+
+| Secours | Zone | Contrat et rétention | Retenu ? |
+|---|---|---|---|
+| Autre modèle, même profil européen | Union européenne | Rétention à vérifier pour ce modèle | Oui, s'il réussit les evals |
+| Même modèle, profil global de Bedrock | Aucune région garantie | Inchangés | Non |
+| Vertex AI, endpoint `eu` | Union européenne | Google devient sous-traitant | Non, sauf nouveau contrat |
+| API Claude | États-Unis ou monde entier | Anthropic devient sous-traitant | Non |
 
 ## Pièges d'examen
 

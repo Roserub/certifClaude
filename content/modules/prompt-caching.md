@@ -126,11 +126,14 @@ title: L'API recule, mais ne trouve que ce qu'un breakpoint a écrit
 caption: Deuxième requête sur le même acte. Seule la place du breakpoint change.
 row "Breakpoint après le bloc 6 : rien n'est relu"
 seg "Acte, blocs 1 à 5" 80 danger "identique, mais aucune entrée écrite ici"
-seg "Heure, question" 20 human "bloc 6, breakpoint ici"
+seg "Heure, question" 20 human "bloc 6"
+mark "breakpoint"
+seg "Réponse" 12 plain
 row "Breakpoint après le bloc 5 : l'acte est relu"
 seg "Acte, blocs 1 à 5" 80 ok "entrée écrite par la première requête"
 mark "breakpoint"
 seg "Heure, question" 20 human "bloc 6"
+seg "Réponse" 12 plain
 ```
 
 ```python

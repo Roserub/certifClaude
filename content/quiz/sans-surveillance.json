@@ -323,7 +323,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À 3 h, la CI de `main` casse. L'agent identifie une dépendance externe avec une confiance haute, prépare une PR qui fige l'ancienne version, et la CI de cette PR est verte. La production va bien. Une release attendue par un client part de `main` à 7 h, sauf si la CI est rouge. Toute fusion sur `main` demande une relecture humaine. Que doit faire le code ensuite ?",
+      "stem": "À 3 h, la CI de `main` casse. L'agent identifie une dépendance externe avec une confiance haute, prépare une PR qui fige l'ancienne version, et la CI de cette PR est verte. La production va bien. Une release attendue par un client part de `main` à 7 h, sauf si la CI est rouge. Relire une telle PR prend 10 minutes, et la CI de `main` 15. Toute fusion sur `main` demande une relecture humaine. Que doit faire le code ensuite ?",
       "options": [
         {
           "t": "Fusionner la PR, puis prévenir l'équipe dans le canal avec le lien du diff",
@@ -338,7 +338,7 @@
         {
           "t": "Prévenir dans le canal, puis réveiller l'astreinte à 6 h si rien n'a bougé",
           "ok": true,
-          "why": "La fusion garde un humain. L'interruption n'a lieu que si l'échéance de 7 h approche sans décision."
+          "why": "La fusion garde un humain, et une heure suffit pour relire et relancer la CI. L'interruption n'a lieu que si l'échéance approche sans décision."
         },
         {
           "t": "Laisser la PR en brouillon, et la signaler dans le résumé envoyé à 9 h",

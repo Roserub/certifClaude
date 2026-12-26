@@ -97,24 +97,26 @@ Imagine maintenant que le groupe B ne compte que 10 dossiers qualifiés, dont 3 
 
 ```stack
 title: Avec 10 cas, la fourchette de B contient le taux de A : on ne peut rien conclure
-caption: L'axe va de 0 à 70 % de faux négatifs. La zone colorée est la fourchette, le trait marque les 15 % du groupe A.
-row "Groupe A, 30 sur 200, fourchette de 10 à 20 %"
+caption: Taux de faux négatifs. En vert, le taux du groupe A. En rouge et en violet, la fourchette du groupe B.
+row "Échelle : une case vaut 10 points, de 0 à 70 %"
 seg "" 10 plain
-seg "" 5 ok
-mark "15 %"
-seg "" 5 ok
-seg "" 50 plain
-row "Groupe B, 18 sur 50, fourchette de 23 à 49 %"
-seg "" 15 plain
-mark "15 %, hors de la fourchette"
-seg "" 8 plain
+seg "" 10 plain
+seg "" 10 plain
+seg "" 10 plain
+seg "" 10 plain
+seg "" 10 plain
+seg "" 10 plain
+row "Groupe A : 15 %"
+seg "" 13.5 plain
+seg "" 1.5 ok
+seg "" 55 plain
+row "Groupe B, 50 cas : 23 à 49 %, sans les 15 %"
+seg "" 23 plain
 seg "" 26 danger
 seg "" 21 plain
-row "Groupe B réduit, 3 sur 10, fourchette de 11 à 60 %"
+row "Groupe B, 10 cas : 11 à 60 %, avec les 15 %"
 seg "" 11 plain
-seg "" 4 data
-mark "15 %, dans la fourchette"
-seg "" 45 data
+seg "" 49 data
 seg "" 10 plain
 ```
 

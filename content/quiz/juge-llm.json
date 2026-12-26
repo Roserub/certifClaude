@@ -47,8 +47,8 @@
       "options": [
         {"t": "Tirer au sort, pour chaque paire, l'ordre des deux résumés", "ok": false, "why": "Inverser l'ordre ne change rien ici. Bon remède contre un biais de position."},
         {"t": "Écrire dans la rubric que la longueur ne doit pas compter", "ok": false, "why": "Les paires ont la même longueur. Bon remède contre un biais de verbosité."},
-        {"t": "Confier les 400 comparaisons à Claude Sonnet 5.6", "ok": true, "why": "Le juge favorise les textes écrits dans son propre style, celui d'Opus. Un modèle absent de la comparaison retire ce lien. Vérifie ensuite son accord avec le panel."},
-        {"t": "Porter le lot de 400 à 2 000 textes, avec le même panel", "ok": false, "why": "Le volume réduit le bruit, pas un biais. Bon choix si l'écart avec le panel était faible."}
+        {"t": "Confier les 400 comparaisons à un modèle d'un autre fournisseur", "ok": true, "why": "Le juge favorise les textes écrits dans son propre style, celui d'Opus. Un modèle sans parenté avec les deux candidats retire ce lien. Vérifie ensuite son accord avec le panel."},
+        {"t": "Porter le lot de 400 à 2 000 textes, relus par le même panel humain", "ok": false, "why": "Le volume réduit le bruit, pas un biais. Bon choix si l'écart avec le panel était faible."}
       ],
       "takeaway": "Évite de faire noter un modèle par lui-même, et garde des humains comme point de contrôle."
     },

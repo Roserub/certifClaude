@@ -10,6 +10,8 @@
 .dg .mv{color:var(--lampe)}.dg .mv .m1{fill:currentColor;opacity:.2}.dg .mv .m2{fill:currentColor;opacity:.45}.dg .mv .m3{fill:#fff6ee}
 .st{display:grid;gap:1rem}.st-l{font-size:.93rem;font-weight:640;margin-bottom:.35rem}.st-b{display:flex;align-items:stretch;min-height:62px;padding-top:26px;gap:4px}
 .st-s{min-width:0;background:color-mix(in oklab,var(--rs) 17%,#120a26);box-shadow:inset 0 0 0 1.8px color-mix(in oklab,var(--rs) 80%,#fff),0 0 0 4px color-mix(in oklab,var(--rs) 13%,transparent);border-radius:6px;padding:.45rem .5rem;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:.86rem;font-weight:560;line-height:1.22;overflow-wrap:anywhere}.st-s small{color:var(--ink-2);font-size:.82rem;font-weight:400;margin-top:.15rem}
+/* Un segment sans texte garde sa largeur exacte. */
+.st-s:has(>b:empty:last-child){padding-inline:0;min-width:4px}
 .st-t,.dg svg.tel{display:none}.st-s.r-plain{background:none;box-shadow:none;border:1.6px dashed #6d52a0;color:var(--ink-2)}
 .st-m{width:0;position:relative;border-left:2.5px solid var(--lampe);margin:-8px 1px 0;z-index:1}.st-m span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);font-size:.82rem;font-weight:640;white-space:nowrap;background:#0e0820;padding:0 .3rem;color:var(--lampe)}
 .mx{display:grid;grid-template-columns:auto 1fr;gap:.6rem .7rem}.mx-g{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.mx-c{min-height:108px;background:color-mix(in oklab,var(--rs) 15%,#120a26);box-shadow:inset 0 0 0 1.8px color-mix(in oklab,var(--rs) 78%,#fff),0 0 0 4px color-mix(in oklab,var(--rs) 12%,transparent);border-radius:10px;padding:.85rem .95rem;display:flex;flex-direction:column;gap:.25rem;font-size:.94rem;line-height:1.4}.mx-c span{color:var(--ink-2)}

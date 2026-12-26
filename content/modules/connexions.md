@@ -209,7 +209,7 @@ Garde l'identifiant de la task dans une base, pas dans le contexte du modèle : 
 MCP et A2A se **complètent**. L'agent logistique peut utiliser MCP pour atteindre ses propres systèmes, et A2A pour recevoir les demandes de ton agent.
 
 ```seq
-title: Déléguer un objectif, puis traiter la réponse comme une donnée externe
+title: Déléguer un objectif, puis vérifier la réponse comme toute donnée externe
 actor u "Client" human
 actor a "Ton agent support" claude
 actor l "Agent du transporteur" ext
@@ -217,10 +217,10 @@ u -> a "où est mon colis ?"
 a -> l "task : localiser l'envoi 8841"
 l -> l "ses outils, ses règles"
 l --> a "précision demandée : code postal"
-a -> l "75011"
+a -> l "75011, lu dans la commande"
 l --> a "résultat : bloqué en douane"
-note a "traité comme une donnée externe" danger
-a --> u "réponse vérifiée et reformulée"
+a -> a "vérifie : même envoi, statut connu"
+a --> u "réponse reformulée"
 ```
 
 Si le partenaire n'a besoin que d'une réponse courte et prévisible, une API ou un serveur MCP avec un outil `track_shipment` reste préférable. Deux modèles qui dialoguent consomment chacun des tokens, ajoutent de l'attente et multiplient les erreurs possibles. Si chacun réussit 95 % du temps, la chaîne réussit environ 90 % du temps.

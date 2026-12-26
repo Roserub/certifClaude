@@ -5,7 +5,7 @@
     {"q": "Agent SDK : différence entre `tools` et `allowedTools` ?", "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance, sans demande de permission. Il ne restreint pas la liste."},
     {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient."},
     {"q": "Comment partir d'un refus par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
-    {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
+    {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`, si `stop_reason` vaut `tool_use`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
     {"q": "D'où vient l'identité de l'utilisateur dans un appel d'outil ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
     {"q": "Quand transformer une action `bash` en outil dédié ?", "a": "Quand il faut la bloquer, l'approuver, l'auditer, l'afficher ou la lancer en parallèle sans risque."},
     {"q": "Tool search réduit-il les privilèges ?", "a": "Non. Il réduit les tokens en chargeant les définitions à la demande. Un outil caché reste appelable."},

@@ -275,12 +275,14 @@ node p "Claude prépare\n1 400 dossiers" claude
 node e "Échantillon relu\n5 %, 13 h par jour" human
 node t "L'analyste tranche\n3 min chacun, 70 h par jour" human
 node d "Bloquer, déclarer\nsignature nominative" human
+node c "Dossier clos\npar l'analyste" ok
 a -> r
 r -> s "simple"
 r -> p "à juger"
 s -> e
 p -> t
 t -> d "soupçon"
+t -> c "rien d'anormal"
 ```
 
 ## Pièges d'examen

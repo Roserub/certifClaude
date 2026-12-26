@@ -105,7 +105,7 @@ Tu connais ce raisonnement pour une application classique. Voici ce qui change a
 
 Lis aussi le détail d'un 429. L'API distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et le plafond de dépense mensuel de ton palier. À chaque cause son remède, vu dans [débit et capacité](#/m/debit-capacite).
 
-Deux lignes du tableau méritent ton attention. La fenêtre de contexte ne dépend pas du trafic mais de la **longueur** des sessions : ajouter du quota n'y fait rien. Et la revue humaine est un composant comme un autre : sa capacité est faible, et elle ne s'étend pas en un clic.
+Deux lignes méritent ton attention. La fenêtre de contexte ne dépend pas du trafic mais de la **longueur** des sessions : ajouter du quota n'y fait rien. Et la revue humaine est un composant comme un autre : sa capacité est faible, et elle ne s'étend pas en un clic.
 
 ### Le calcul, pas à pas
 
@@ -214,13 +214,13 @@ Valeur nette = réussite × 3,50 € − coût.
 
 ```flow
 title: Les contraintes éliminent, la valeur nette classe ce qui reste
-caption: L'agent a la meilleure valeur nette, 2,78 €. Il est éliminé quand même, car il viole le SLA.
+caption: L'agent gagnerait le classement. Il n'y entre pas, car il viole le SLA.
 dir: TB
 node o "Quatre options" plain
 node c1 "Coût sous 0,50 € ?" code
-node x1 "Multi-agent éliminé\n1,10 €" danger
+node x1 "Multi-agent éliminé\ncoût : 1,10 €\nvaleur nette : 2,05 €" danger
 node c2 "p95 sous 10 s ?" code
-node x2 "Agent éliminé\n19 s" danger
+node x2 "Agent éliminé\np95 : 19 s\nvaleur nette : 2,78 €" danger
 node v "Comparer la valeur nette\nappel simple : 2,15 €\nworkflow : 2,75 €" plain
 node w "Workflow retenu" ok
 o -> c1
@@ -273,7 +273,7 @@ br "Réduire le coût" "Petit modèle, cache, traitement par lots, workflow." co
 
 ## Un ROI qui résiste aux questions
 
-Le ROI (*return on investment*, retour sur investissement) vaut (gain − coût) ÷ coût. La formule est simple, mais les dossiers se trompent souvent sur les mêmes lignes. Reprenons le workflow retenu.
+Le ROI (*return on investment*, retour sur investissement) vaut (gain − coût) ÷ coût. Les dossiers se trompent souvent sur les mêmes lignes. Reprenons le workflow retenu.
 
 | Ligne, première année | Dossier optimiste | Dossier défendable |
 |---|---|---|

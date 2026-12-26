@@ -127,27 +127,21 @@ seg " " 32.6 plain
 
 ```stack
 title: Pour prouver « pas pire », la borne basse doit rester au-dessus de la marge
-caption: L'axe va de −4 à +6 points (modèle moins cher moins modèle actuel). Le métier accepte de perdre 2 points. En pointillé, les valeurs peu plausibles.
+caption: L'axe va de −4 à +6 points (modèle moins cher moins modèle actuel). Le trait est la marge : le métier accepte de perdre 2 points. En pointillé, les valeurs peu plausibles.
 row "De −1 à +3 : non-infériorité démontrée"
-seg " " 20.4 plain
+seg " " 19.6 plain
 mark "marge −2"
-seg " " 6.9 plain
-mark "−1"
-seg "pire" 7.5 ok "toléré"
-mark "0"
-seg "meilleur" 32.3 ok
-mark "+3"
-seg " " 32.9 plain
+seg " " 7.5 plain
+seg "pire" 8.7 data "toléré"
+seg "meilleur" 32.2 ok
+seg " " 32 plain
 row "De −3 à +2 : pas démontrée, il faut plus de cas"
-seg " " 7.9 plain
-mark "−3"
-seg "trop bas" 7.4 danger
+seg " " 8.6 plain
+seg "trop bas" 8.4 danger
 mark "marge −2"
-seg "pire" 19.8 ok "toléré"
-mark "0"
-seg "meilleur" 19.8 ok
-mark "+2"
-seg " " 45.1 plain
+seg "pire" 19.1 data "toléré"
+seg "meilleur" 20.3 ok
+seg " " 43.6 plain
 ```
 
 ## Combien de cas
@@ -189,7 +183,7 @@ Sans appariement, avec deux lots de cas différents, il faudrait 903 cas **par**
 Inverse la formule pour connaître l'**effet minimal détectable** (*minimum detectable effect*) de ton lot actuel : `δ = 2,8 × racine(Var(d) / n)`. Avec 100 cas, δ = 10,8 points. Ton lot de 100 cas ne sert donc qu'à repérer de gros écarts.
 
 ::: note Un calcul de tête
-Pour un taux de réussite, la marge de l'écart vaut environ `1 / racine(cas × essais)` : ± 14 points pour 25 cas et 2 essais, ± 7 points pour 100 cas et 2 essais. Ce calcul devient trop optimiste quand tu répètes beaucoup : les essais d'un même cas se ressemblent, et il les compte comme des cas nouveaux.
+Vers 85 % de réussite et sans appariement, la marge de l'écart vaut environ `1 / racine(cas × essais)` : ± 14 points pour 25 cas et 2 essais, ± 7 points pour 100 cas et 2 essais. Vers 50 %, compte 1,4 fois plus : ± 20 et ± 10 points. Ce calcul devient trop optimiste quand tu répètes beaucoup, car les essais d'un même cas se ressemblent.
 :::
 
 ### Répéter les essais, ou ajouter des cas

@@ -123,7 +123,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un programme appelle Claude et attend un objet JSON complet, avec une échéance de 6 secondes. Presque toutes les réponses prennent entre 7 et 8 secondes : 0,6 seconde avant le premier token, puis la génération de 30 champs. Le programme en lit 12, tous courts. Les 18 autres sont des résumés et des citations, qu'affichait une page retirée du site en mars. Que changes-tu ?",
+      "stem": "Un programme appelle Claude et attend un objet JSON complet, avec une échéance de 6 secondes. Presque toutes les réponses prennent entre 7 et 8 secondes : 0,6 seconde avant le premier token, puis la génération. Le schéma demande 12 valeurs courtes, qui partent en facturation, et 18 résumés et citations, ajoutés l'an dernier pour une page du site fermée depuis. Que changes-tu ?",
       "options": [
         {
           "t": "Streamer l'objet vers le programme",
@@ -136,9 +136,9 @@
           "why": "Toutes les requêtes sont lentes, parce qu'elles écrivent trop. La seconde le serait autant. Ce levier vise une durée qui varie au hasard."
         },
         {
-          "t": "Réduire à 12 le nombre de champs du schéma",
+          "t": "Retirer du schéma les résumés et les citations",
           "ok": true,
-          "why": "La génération prend presque tout le temps, et la plus grande part n'est lue par personne. On enlève du travail sans toucher au modèle."
+          "why": "La génération prend presque tout le temps, et ces longs textes ne servent plus à rien. On enlève du travail sans toucher au modèle."
         },
         {
           "t": "Mettre en cache le schéma et les consignes",

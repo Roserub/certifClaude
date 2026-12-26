@@ -294,7 +294,7 @@ La disponibilité dépend de la plateforme : vérifie-la avant de bâtir une ale
 
 ### L'ancrage
 
-L'ancrage (*grounding*) relie chaque affirmation de la réponse à un document fourni. Un client conteste une réponse : « votre assistant m'a promis 60 jours de retour ». Pour trancher, il te faut ce que Claude **avait sous les yeux** à ce moment-là, pas ce que l'index contient aujourd'hui. Enregistre donc la requête de recherche, les identifiants des passages avec leur **version ou leur hash**, leurs scores, la liste de ceux que le reranking a gardés, et les citations de la réponse.
+L'ancrage (*grounding*) relie chaque affirmation de la réponse à un document fourni. Un client conteste une réponse : « votre assistant m'a promis 60 jours de retour ». Pour trancher, il te faut ce que Claude **avait sous les yeux** à ce moment-là, pas ce que l'index contient aujourd'hui. Enregistre donc la requête de recherche, les identifiants des passages avec leur **version ou leur hash**, leurs scores, la liste des passages gardés par le reranking, et les citations de la réponse.
 
 ```flow
 title: L'identifiant du bon passage dit où l'ancrage a cassé
@@ -303,9 +303,9 @@ dir: TB
 node a "Passages trouvés\nid, version, score" data
 node b "Passages gardés\nid après reranking" data
 node c "Réponse\nid cités" claude
-node fa "Panne de recherche" danger
-node fb "Panne de reranking" danger
-node fc "Panne de génération" danger
+node fa "Erreur de recherche\nretrieval" danger
+node fb "Erreur de reranking" danger
+node fc "Erreur de génération" danger
 a -> b
 b -> c
 a --> fa "id absent"
@@ -317,7 +317,7 @@ La méthode complète est dans [le diagnostic](#/m/diagnostic).
 
 ### Le raisonnement
 
-Le thinking ne revient jamais en clair. Un bloc `thinking` contient au mieux un **résumé**, et par défaut un texte vide sur les modèles récents. La `signature` est une copie chiffrée que Claude relit au tour suivant.
+Le raisonnement de Claude (*thinking*) ne revient jamais en clair. Un bloc `thinking` contient au mieux un **résumé**, et par défaut un texte vide sur les modèles récents. La `signature` contient le raisonnement complet, chiffré, que Claude relit au tour suivant.
 
 | Ce que tu fais | Ce que tu obtiens |
 |---|---|
@@ -355,13 +355,13 @@ Le contenu des prompts est ce qui aide le plus à déboguer, et ce qui expose le
 
 ```flow
 title: Les métadonnées et le contenu prennent deux chemins
-caption: Le backend, ouvert à beaucoup de monde, ne garde qu'une référence. Le texte masqué vit ailleurs, peu de temps.
+caption: Le backend, ouvert à beaucoup de monde, ne garde qu'une référence. En vert, le contenu : masqué, puis gardé à part, peu de temps.
 dir: TB
 node app "Application" code
 node col "Collecteur\nretire tout contenu oublié" code
 node red "Masquage\nPII et secrets retirés" ok
 node obs "Backend d'observabilité\nmétadonnées, accès large" data
-node store "Coffre de contenu\nchiffré, 7 jours, accès tracé" data
+node store "Coffre de contenu\nchiffré, 7 jours, accès restreint" ok
 app -> col "métadonnées"
 app -> red "contenu, sur échantillon"
 col -> obs
@@ -429,7 +429,7 @@ Quatre pièges d'exploitation :
 
 - **« Capturer tous les prompts et toutes les réponses »** est faux dès que l'énoncé pose une contrainte de confidentialité. Cherche l'option qui trace des métadonnées, des identifiants de documents et des codes de raison.
 - **« Le ZDR nous protège »** confond la rétention d'Anthropic et la tienne.
-- **« Journaliser la chaîne de pensée comme preuve d'audit »** est un distracteur : tu n'as qu'un résumé, et il ne prouve pas ce que l'agent a fait.
+- **« Journaliser le raisonnement de Claude comme preuve d'audit »** est un distracteur : tu n'as qu'un résumé, et il ne prouve pas ce que l'agent a fait.
 - Quand un énoncé dit « on ne sait pas quel agent a échoué », la réponse est la **propagation du contexte**, pas un volume de logs plus grand.
 - Quand les coûts affichés dépassent la facture, pense **double comptage** (SDK et API, ou cache ajouté à une entrée qui l'inclut déjà).
 - Un attribut comme l'id de conversation dans un label de métrique est une erreur de conception, même si l'option paraît la plus précise.

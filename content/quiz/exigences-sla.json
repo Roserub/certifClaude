@@ -85,7 +85,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client demande 99,9 % de disponibilité par mois. Pendant une panne, un numéro de ticket suffit à ses utilisateurs. Chaque réponse traverse une passerelle à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %. L'équipe peut ajouter, juste après la passerelle, une file disponible à 99,99 %. Quel engagement peut-elle tenir ?",
+      "stem": "Un client demande 99,9 % de disponibilité par mois. Ses utilisateurs acceptent d'être rappelés après une panne. Chaque réponse traverse une passerelle à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %. L'équipe peut ajouter, juste après la passerelle, une file disponible à 99,99 %, qui garde la demande et rend un numéro de ticket. Quel engagement peut-elle tenir ?",
       "options": [
         {
           "t": "99,9 % des demandes reçoivent une réponse, grâce à un modèle de secours",
@@ -98,12 +98,12 @@
           "why": "En série, les taux se multiplient : la chaîne donne environ 99,35 %, sous le plus faible des trois."
         },
         {
-          "t": "99,8 % des demandes reçoivent une réponse, la moyenne des trois composants",
+          "t": "99,99 % des demandes reçoivent une réponse ou un ticket, le taux de la file",
           "ok": false,
-          "why": "Une demande a besoin des trois composants à la fois. Leurs taux se multiplient, la moyenne n'a pas de sens."
+          "why": "Une demande traverse d'abord la passerelle, à 99,95 %. Les deux ensemble donnent 99,94 %, pas mieux."
         },
         {
-          "t": "99,9 % des demandes reçoivent une réponse ou un ticket en moins de 10 secondes",
+          "t": "99,9 % des demandes reçoivent une réponse ou un ticket, grâce à la file",
           "ok": true,
           "why": "Le ticket ne dépend que de la passerelle et de la file, qui donnent ensemble 99,94 %. La panne du modèle retarde la réponse sans casser l'engagement."
         }

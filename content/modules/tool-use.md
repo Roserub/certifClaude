@@ -20,7 +20,7 @@ sources:
 ## En une minute
 
 - Claude **n'exécute rien**. Il émet une demande structurée (`tool_use`), ton code décide, exécute et renvoie un `tool_result`. Toute la sécurité se joue dans cet intervalle.
-- Un agent est une **boucle** : appeler Claude, exécuter les outils demandés, ajouter les résultats à `messages`, recommencer tant que `stop_reason` vaut `tool_use`.
+- Un agent est une **boucle agentique** (*agentic loop*) : appeler Claude, exécuter les outils demandés, ajouter les résultats à `messages`, recommencer tant que `stop_reason` vaut `tool_use`.
 - La **description** d'un outil fait partie du prompt. Elle doit dire quand l'appeler, pas seulement ce qu'il fait.
 - Une erreur d'outil se renvoie avec `is_error: true` et un message qui dit **comment corriger**.
 - Chaque outil coûte trois fois : en tokens de définition, en tokens de résultats et en surface d'attaque. Le premier geste d'une revue est d'en **retirer**.
@@ -57,7 +57,7 @@ Tout ce qui doit être garanti se place entre `tool_use` et l'exécution : autor
 ```python
 messages = [{"role": "user", "content": question}]
 
-for _ in range(MAX_TOURS):                       # borne dure, hors du modèle
+for _ in range(MAX_TOURS):                       # limite stricte, imposée par le code
     r = client.messages.create(model=MODELE, max_tokens=16000,
                                tools=TOOLS, messages=messages)
     if r.stop_reason == "end_turn":
@@ -65,7 +65,7 @@ for _ in range(MAX_TOURS):                       # borne dure, hors du modèle
     if r.stop_reason not in ("tool_use", "pause_turn"):
         raise ArretInattendu(r.stop_reason)      # tronqué ou refusé : ne rien exécuter
 
-    messages.append({"role": "assistant", "content": r.content})   # bloc entier
+    messages.append({"role": "assistant", "content": r.content})   # message entier
     if r.stop_reason == "pause_turn":
         continue                                 # outil serveur en cours : on relance
 
@@ -75,7 +75,7 @@ for _ in range(MAX_TOURS):                       # borne dure, hors du modèle
 raise BudgetDeToursEpuise()
 ```
 
-Avance pas à pas dans le simulateur et regarde le tableau `messages` grandir à chaque tour : tout ce qui s'y ajoute sera relu, et payé, à l'appel suivant.
+Avance pas à pas dans le simulateur et regarde le tableau `messages` grandir à chaque tour : tout ce qui s'y ajoute sera relu, et payé, à la requête suivante.
 
 ::: lab agent-loop
 :::
@@ -154,22 +154,21 @@ Fable 5.1 et 5.2, Opus 5.5 et 5.6, Sonnet 5.5 et 5.6 refusent `any` et `tool` av
 
 Claude peut demander plusieurs outils dans la même réponse, par exemple les événements, les logs et les métriques d'un pod. Tu gagnes deux fois : les lectures se font en même temps, et deux allers-retours avec le modèle disparaissent.
 
-```stack
+```flow
 title: Trois lectures demandées ensemble : 4 secondes au lieu de 10
-caption: Hypothèse : chaque lecture prend 2 secondes, et chaque passage par Claude 1 seconde.
-row "Une lecture par réponse : 10 s"
-seg "Claude" 1 claude
-seg "une lecture" 2 ext
-seg " " 1 claude
-seg " " 2 ext
-seg " " 1 claude
-seg " " 2 ext
-seg " " 1 claude
-row "Trois lectures dans la même réponse : 4 s"
-seg " " 1 claude
-seg "les trois lectures" 2 ext
-seg " " 1 claude
-seg "6 s gagnées" 6 plain
+caption: Hypothèse : chaque lecture prend 2 secondes, et chaque passage par Claude 1 seconde. Une par une, il faudrait trois lectures et quatre passages, soit 10 secondes.
+dir: LR
+node a "Claude demande\nles trois lectures : 1 s" claude
+node e "Événements\n2 s" ext
+node l "Logs\n2 s" ext
+node m "Métriques\n2 s" ext
+node b "Claude lit\nles trois résultats : 1 s" claude
+a -> e
+a -> l
+a -> m
+e -> b
+l -> b
+m -> b
 ```
 
 Le gain n'existe que si **ton code** les exécute réellement en parallèle. Les outils qui écrivent demandent plus de prudence : exécute l'une après l'autre deux modifications de la même ressource. Pour limiter Claude à un appel par réponse, ajoute `disable_parallel_tool_use: true` dans `tool_choice`.

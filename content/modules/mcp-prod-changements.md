@@ -65,9 +65,9 @@ Le **MCP connector** est la fonction de l'API Messages qui appelle elle-même le
 
 Vérifie d'abord que le connector est possible. Il demande trois choses :
 
-- une plateforme qui le propose, donc ni Amazon Bedrock ni Vertex AI (renommé Agent Platform) ;
+- une plateforme qui le propose, donc ni Amazon Bedrock ni Vertex AI (renommé Gemini Enterprise Agent Platform, puis Gemini platform) ;
 - un serveur joignable en **HTTP**, et non lancé en stdio, par l'entrée et la sortie standard d'un poste ;
-- aucune exigence de **zero data retention** (ZDR), l'engagement de ne garder aucune donnée, car le connector n'est pas couvert par cet engagement.
+- aucune exigence de **zero data retention** (ZDR), l'engagement d'Anthropic de ne plus conserver tes prompts ni les réponses une fois la réponse renvoyée, sauf obligation légale ou lutte contre les abus. Il ne couvre pas le connector.
 
 Selon les réponses, trois chemins s'ouvrent.
 
@@ -97,11 +97,11 @@ t -> o
 
 ### Le tunnel, pas à pas
 
-Le tunnel sépare deux directions qu'on confond souvent. La **connexion** est sortante : le composant `cloudflared`, installé chez toi, ouvre le lien vers l'*edge* du tunnel, un relais du réseau de Cloudflare. Les **requêtes** voyagent ensuite dans l'autre sens, d'Anthropic vers ton réseau, à travers ce lien.
+Le tunnel sépare deux directions qu'on confond souvent. La **connexion** est sortante. Sur Claude Platform, le composant `cloudflared`, installé chez toi, ouvre le lien vers l'*edge* du tunnel, un relais du réseau de Cloudflare. Dans Claude Enterprise, c'est `tunnel-client` qui ouvre la connexion vers Anthropic. Les **requêtes** voyagent ensuite dans l'autre sens, d'Anthropic vers ton réseau, à travers ce lien.
 
 ```seq
 title: Le tunnel ouvre un chemin, le serveur décide qui passe
-caption: Les échanges entre Anthropic et ton proxy traversent l'edge, qui ne peut pas les lire.
+caption: Sur Claude Platform. Les échanges entre Anthropic et ton proxy traversent l'edge, qui ne peut pas les lire.
 actor a "Anthropic" claude
 actor p "cloudflared et proxy, chez toi" code
 actor s "Serveur MCP privé" data
@@ -116,7 +116,7 @@ s --> a "réponse par le même chemin"
 
 Un second chiffrement TLS, dit interne, relie Anthropic à ton proxy. L'edge ne voit que des données chiffrées, parce que toi seul détiens la clé privée du certificat. Le proxy choisit le serveur d'après le nom d'hôte et n'appelle que des adresses d'une plage permise. Garde cette plage aussi étroite que possible : elle bloque une **SSRF** (*server-side request forgery*), une requête détournée vers une adresse interne.
 
-Leur statut peut changer. Fin 2026, les tunnels sont disponibles dans Claude Enterprise et en research preview, donc sans garantie de service, sur Claude Platform. Vérifie-le avant de prendre un engagement. Sur Claude Platform, ils passent seulement par l'API Claude directe : ni Claude Platform on AWS ni l'offre Google Cloud ne les proposent.
+Fin 2026, les tunnels sont disponibles dans Claude Enterprise et en research preview, donc sans garantie de service, sur Claude Platform. Ce statut peut changer : vérifie-le avant tout engagement. Sur Claude Platform, ils passent seulement par l'API Claude directe : ni Claude Platform on AWS ni l'offre Google Cloud ne les proposent.
 
 ::: trap « Le tunnel est chiffré, donc le serveur est protégé »
 Le tunnel règle le chemin. Il ne dit pas qui appelle, ni si cette personne en a le droit. La documentation d'Anthropic demande d'ailleurs OAuth sur **chaque** serveur placé derrière un tunnel : cette vérification permet d'autoriser utilisateur par utilisateur. La retirer revient à supprimer l'authentification d'une API parce qu'elle est derrière un VPN.
@@ -298,22 +298,16 @@ k -> r "seuil d'arrêt dépassé"
 
 ```stack
 title: On répartit des conversations, pas des requêtes
-caption: Deux conversations de quatre tours, A et B. La version 7 est stable, la version 8 est le canary.
+caption: Deux conversations de quatre tours, A et B, de gauche à droite. La version 7 (v7) est stable, la version 8 (v8) est le canary.
 row "Par requête, A alterne : cache perdu, risque d'erreur 400"
-seg "tour 1 : v7" 25 code
-seg "tour 2 : v8" 25 danger
-seg "tour 3 : v7" 25 code
-seg "tour 4 : v8" 25 danger
-row "Par conversation, A reste en version 7"
-seg "tour 1 : v7" 25 code
-seg "tour 2 : v7" 25 code
-seg "tour 3 : v7" 25 code
-seg "tour 4 : v7" 25 code
-row "Par conversation, B reste en version 8"
-seg "tour 1 : v8" 25 ok
-seg "tour 2 : v8" 25 ok
-seg "tour 3 : v8" 25 ok
-seg "tour 4 : v8" 25 ok
+seg "v7" 25 code
+seg "v8" 25 claude
+seg "v7" 25 code
+seg "v8" 25 claude
+row "Par conversation, A finit comme elle a commencé"
+seg "v7 aux quatre tours" 100 code
+row "Par conversation, B aussi"
+seg "v8 aux quatre tours" 100 claude
 ```
 
 **Seuils d'arrêt.** Fixe-les avant de démarrer, pour le taux de tâches réussies, le taux de `isError`, les refus, le coût par tâche et la latence p95. Un canary à 5 % sur 2 000 conversations par jour voit 100 cas par jour. Une panne qui touche 1 % des cas n'y apparaît qu'une fois par jour en moyenne : garde le palier plusieurs jours, ou augmente la part. Le calcul est dans [les expériences](#/m/experiences).
@@ -338,7 +332,7 @@ Côté modèle, une gateway doit laisser passer ce qu'elle ne connaît pas : en-
 
 Basculer vers une autre plateforme n'est sûr que si elle offre les **mêmes fonctions** : c'est la parité (*feature parity*). Voici l'état fin 2026, à revérifier avant chaque décision.
 
-| Fonction | API Claude et Claude Platform on AWS | Amazon Bedrock | Vertex AI (renommé Agent Platform), géré par Google | Foundry |
+| Fonction | API Claude et Claude Platform on AWS | Amazon Bedrock | Vertex AI, géré par Google | Foundry |
 |---|---|---|---|---|
 | Messages, outils, prompt caching | oui | oui | oui | oui |
 | Tool search | oui | oui | oui | oui |

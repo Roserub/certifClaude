@@ -100,16 +100,16 @@ Chaque décision reçoit presque trois fois plus de temps, et la file disparaît
 
 ```stack
 title: Six gates dépassent la capacité des relecteurs, un seul en occupe un septième
-caption: Minutes de validation demandées chaque jour. Les deux relecteurs disponibles peuvent en traiter 720.
+caption: Minutes de validation demandées chaque jour. Les deux relecteurs disponibles peuvent en traiter 720. Un cadre vide veut dire aucun retard.
 row "Six gates : 900 minutes demandées"
 seg "720 traitées" 720 human
 mark "capacité : 720"
 seg "180 en retard" 180 danger "chaque jour"
 row "Un gate : 100 minutes demandées"
 seg "100 lues" 100 human
-seg "620 libres" 620 plain "pour lire vraiment"
+seg "620 libres" 620 ok "pour lire vraiment"
 mark "capacité : 720"
-seg "Aucun retard" 180 ok
+seg " " 180 plain
 ```
 
 ## Rendre l'action réversible plutôt que la bloquer

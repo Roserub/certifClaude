@@ -30,7 +30,7 @@
     },
     {
       "q": "Quels champs enregistrer pour tracer l'ancrage d'une réponse ?",
-      "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, la liste de ceux que le reranking a gardés, et les citations."
+      "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, la liste des passages gardés par le reranking, et les citations."
     },
     {
       "q": "Le ZDR couvre-t-il les prompts exportés vers ton backend d'observabilité ?",
@@ -293,7 +293,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une application garde 5 % des traces, tirées au sort dès l'arrivée de la demande, et appelle Claude avec le SDK d'Anthropic. L'équipe active les traces de l'API pour étudier tous les échecs. La destination fonctionne, mais la plupart des requêtes n'y ont aucun span. Quelle est la cause la plus probable ?",
+      "stem": "Dès l'arrivée d'une demande, une application décide si elle en garde la trace : elle en garde 5 %. Elle appelle Claude avec le SDK d'Anthropic. L'équipe active les traces de l'API pour étudier tous les échecs. La destination fonctionne, mais la plupart des requêtes n'y ont aucun span. Quelle est la cause la plus probable ?",
       "options": [
         {
           "t": "La destination ne reçoit que les métadonnées, sans le contenu des messages",
@@ -311,9 +311,9 @@
           "why": "Il n'y aurait aucun span du tout. Cette cause explique une destination vide, par exemple avec Bedrock."
         },
         {
-          "t": "L'API suit le tirage au sort, transmis dans l'en-tête `traceparent`",
+          "t": "L'API suit le drapeau `sampled`, que l'en-tête `traceparent` lui transmet",
           "ok": true,
-          "why": "Quand le drapeau `sampled` est à zéro, l'API n'émet rien. Pour garder tous les échecs, il faut tout émettre et trier dans le collecteur."
+          "why": "Le drapeau est à zéro pour les 95 % de traces écartées, et l'API n'émet alors aucun span. Pour garder tous les échecs, il faut tout émettre et trier dans le collecteur."
         }
       ],
       "takeaway": "Un échantillonnage décidé au départ se propage jusqu'à l'API. Pour garder les échecs, décide une fois la trace finie."

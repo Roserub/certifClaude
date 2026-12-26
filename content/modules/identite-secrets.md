@@ -38,7 +38,7 @@ sources:
 
 ## Trois identités dans une seule requête
 
-Marie demande à un assistant : « Quelles factures sont en retard ? » Derrière cette phrase, trois identités se croisent : Marie, ton application, et le serveur d'outils qui interroge la comptabilité.
+Marie demande à un assistant : « Quelles factures sont en retard ? » Derrière cette phrase, trois identités se croisent : Marie, ton application, et le serveur MCP qui interroge la comptabilité.
 
 ```flow
 title: Chaque saut présente son propre token
@@ -67,7 +67,7 @@ Claude n'est aucune de ces identités. Il propose un appel, et ton code l'exécu
 | Pour une équipe, sans personne précise | Celle de l'agent, **dédiée** et avec peu de droits | Trier les tickets entrants | Le compte est partagé ou a trop de droits |
 | Pour une personne, sur une action sensible | Celle de l'utilisateur, par délégation, **et** une approbation | Valider un paiement | Une instruction injectée déclenche l'action |
 
-On est tenté de donner à l'agent un compte de service qui voit tout, puis de filtrer après. C'est rapide à livrer, mais un seul filtre oublié montre tout à tout le monde.
+On est tenté de donner à l'agent un compte de service qui voit tout, puis de filtrer après. Un seul filtre oublié montre alors tout à tout le monde.
 
 ### La délégation, ou agir au nom de
 
@@ -138,7 +138,7 @@ La spécification impose au proxy de demander un consentement **par client**, av
 
 ## Le token passthrough, interdit par MCP
 
-Le raccourci est tentant : le serveur MCP reçoit le token de Marie et le transmet tel quel à la comptabilité. Une ligne de code, et tout marche. La spécification l'interdit deux fois : un serveur MCP doit vérifier que le token a été **émis pour lui** (son audience, `aud`), et il ne doit **jamais relayer** un token reçu.
+Le raccourci est tentant : le serveur MCP reçoit le token de Marie et le transmet tel quel à la comptabilité. La spécification l'interdit deux fois : un serveur MCP doit vérifier que le token a été **émis pour lui** (son audience, `aud`), et il ne doit **jamais relayer** un token reçu.
 
 | Ce que casse le passthrough | Conséquence |
 |---|---|
@@ -170,7 +170,7 @@ Demande donc peu de scopes au départ. Un token `files:*` volé ouvre tout, et l
 
 ## Appeler l'API Claude sans clé statique
 
-Une clé `sk-ant-…` posée dans un Secret Kubernetes a les défauts que tu connais : elle dure, elle se copie, et personne ne sait qui l'utilise. **Workload Identity Federation** (WIF) la remplace. Ton pod possède déjà une identité signée par le cluster, un **JWT** (un token signé que chacun peut vérifier). Il l'échange contre un token Anthropic de courte durée : une heure par défaut, réglable d'une minute à 24 heures.
+Une clé `sk-ant-…` posée dans un Secret Kubernetes a les défauts que tu connais : elle dure, elle se copie, et personne ne sait qui l'utilise. **Workload Identity Federation** (WIF) la remplace. Ton pod possède déjà une identité signée par le cluster, un **JWT** (un token signé que chacun peut vérifier). Il l'échange contre un token Anthropic court : une heure par défaut, réglable d'une minute à 24 heures, sans dépasser deux fois la durée restante du JWT présenté.
 
 ```seq
 title: Le pod échange son identité contre un token court, sans clé à stocker
@@ -185,7 +185,7 @@ p -> a "messages.create"
 note p "Le SDK renouvelle seul"
 ```
 
-Trois objets se configurent chez Anthropic : un **issuer** (qui signe), un **compte de service** (*service account*, au nom de qui on agit) et une **règle** (quels JWT correspondent à quel compte, dans quel workspace, pour combien de temps). Un **workspace** est un espace isolé de ton organisation Claude. Si tu utilises HashiCorp Vault, tu connais déjà ce mécanisme : c'est celui de sa méthode d'authentification JWT.
+Trois objets se configurent chez Anthropic : un **issuer** (qui signe), un **compte de service** (*service account*, au nom de qui on agit) et une **règle** (quels JWT correspondent à quel compte, dans quel workspace, pour combien de temps). Un **workspace** est un espace isolé de ton organisation Claude. L'ensemble fonctionne comme la méthode d'authentification JWT de HashiCorp Vault.
 
 | Vault, méthode d'auth JWT | WIF Anthropic |
 |---|---|
@@ -208,6 +208,8 @@ volumes:
 
 ```json
 {
+  "name": "support-assistant",
+  "issuer_id": "fdis_...",
   "match": {
     "subject_prefix": "system:serviceaccount:support:assistant",
     "audience": "https://api.anthropic.com"
@@ -242,7 +244,7 @@ Les workspaces servent de cloisons. Sépare la production du reste, et les workl
 
 ## Les secrets que l'agent doit utiliser
 
-Un agent doit parfois appeler GitHub ou un CRM. La règle est simple : l'agent peut **utiliser** le secret, jamais le **lire**. Un secret lu entre dans le contexte et dans les traces, et peut sortir par une réponse : c'est l'exposition d'identifiants d'accès (*credential exposure*). Un proxy placé hors de la sandbox ajoute donc le secret au moment où la requête part.
+Un agent doit parfois appeler GitHub ou un CRM. L'agent peut **utiliser** le secret, jamais le **lire**. Un secret lu entre dans le contexte et dans les traces, et peut sortir par une réponse : c'est l'exposition d'identifiants d'accès (*credential exposure*). Un proxy placé hors de la sandbox ajoute donc le secret au moment où la requête part.
 
 ### Les vaults de Managed Agents
 
@@ -255,16 +257,18 @@ Attention au nom : un *vault* Managed Agents est une collection d'identifiants d
 | `wag` (bêta, accès sur demande) | Un serveur MCP appelé sous l'**identité propre de l'agent**, sans secret à stocker | Rien |
 | `environment_variable` | Une CLI, un SDK ou une API appelés depuis la sandbox | Un texte de remplacement opaque |
 
-```seq
+```flow
 title: Le vrai secret n'apparaît qu'après la sortie
-actor s "Code dans la sandbox" code
-actor p "Proxy de sortie" claude
-actor t "api.github.com" ext
-s -> p "Authorization : texte opaque"
-p -> p "l'hôte est-il autorisé ?"
-p -> t "Authorization : vrai secret"
-t --> s "réponse, non masquée"
-note s "Le secret n'est jamais ici"
+caption: La réponse n'est pas filtrée : si le service y met un secret, l'agent le lit.
+dir: TB
+node s "Code dans la sandbox\nne voit qu'un texte opaque" code
+node p "Proxy de sortie\nl'hôte est-il autorisé ?" claude
+node t "api.github.com" ext
+node x "Autre hôte\nl'appel échoue" ext
+s -> p "texte opaque"
+p -> t "oui : vrai secret"
+p -> x "non : texte opaque"
+t --> s "réponse telle quelle"
 ```
 
 Deux réglages réduisent l'exposition. `networking` limite les **hôtes** vers lesquels le proxy ajoute le secret. `injection_location` limite l'**endroit** de la requête où il l'ajoute : autorise l'en-tête et interdis le corps, souvent construit avec du contenu lu par l'agent. Si tu ne précises rien dans l'API, l'en-tête et le corps sont autorisés. La Console, elle, n'autorise que l'en-tête. L'hôte doit aussi être ouvert dans les réglages réseau de la sandbox : `networking` dit où le secret peut servir, et ces réglages disent où la sandbox peut aller.
@@ -318,12 +322,12 @@ Après un incident, trois questions arrivent : qui a demandé, qui a exécuté, 
 
 | Source | Ce qu'elle prouve | Ce qui lui manque |
 |---|---|---|
-| Ton serveur d'outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
+| Ton serveur MCP, ou le code qui exécute tes outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
 | Traces de l'agent | L'ordre des appels, et la décision de permission de chacun (`evaluated_permission` dans Managed Agents) | L'effet dans le système cible |
-| Journal du système cible | L'effet, avec `sub` et `act` si tu délègues | Le contexte de la conversation |
-| Activity Feed de la Compliance API | Les connexions, les réglages et la gestion des clés | L'activité de tes utilisateurs finaux et de tes propres outils |
+| Journal du système cible | L'effet, avec l'utilisateur (`sub`) et celui qui agit pour lui (`act`) si le token est délégué (*delegation*) | Le contexte de la conversation |
+| Activity Feed (flux des événements de l'organisation) de la Compliance API | Les connexions, les réglages et la gestion des clés | L'activité de tes utilisateurs finaux et de tes propres outils |
 
-Relie les quatre avec un même identifiant de trace. Écris le journal **depuis le code**, pas depuis un résumé de Claude. Envoie-le vers un stockage que l'agent ne peut pas modifier. N'y mets ni secret ni contenu personnel : un hash des arguments prouve l'appel sans le recopier. Le module [conformité](#/m/conformite) traite la durée de conservation.
+Relie les quatre avec un même identifiant de trace. Écris le journal **depuis le code**, pas depuis un résumé de Claude. Envoie-le vers un stockage que l'agent ne peut pas modifier. N'y mets ni secret ni donnée personnelle, sauf l'identité du demandeur : un hash des arguments prouve l'appel sans les recopier. Le module [conformité](#/m/conformite) traite la durée de conservation.
 
 ## Risque et parade
 

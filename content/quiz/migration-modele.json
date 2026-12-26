@@ -42,7 +42,7 @@
     },
     {
       "q": "Le modèle et le juge changent ensemble et le score baisse. Que faire ?",
-      "a": "Rejuger les sorties archivées pour remplir les quatre cases (deux modèles, deux juges), puis comparer à juge égal."
+      "a": "Rejuger les sorties archivées pour noter les quatre combinaisons (deux modèles, deux juges), puis comparer à juge égal."
     },
     {
       "q": "Le nouveau modèle compte 30 % de tokens en plus. Coûte-t-il 30 % de plus ?",
@@ -362,7 +362,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Ton modèle est retiré dans 58 jours, et ton organisation est en ZDR, sans exception. Ton gate est de 93 % sur 400 contrats. Le remplaçant que cite l'annonce, Claude Opus 5.6, obtient 96 % depuis un compte d'essai. Le modèle précédent de la même gamme, Active, obtient 94 %. Un petit modèle récent obtient 88 % pour un dixième du prix. Un modèle à l'état Legacy obtient 95 %. Lequel choisis-tu ?",
+      "stem": "Ton modèle est retiré dans 58 jours, et ton organisation est en ZDR, sans exception. Ton gate est de 93 % sur 400 contrats. Le remplaçant que cite l'annonce, Claude Opus 5.6, obtient 96 % depuis un compte d'essai. Sa documentation exige 30 jours de rétention des données. Le modèle précédent de la même gamme, Active, obtient 94 %. Un petit modèle récent obtient 88 % pour un dixième du prix. Un modèle à l'état Legacy obtient 95 %. Lequel choisis-tu ?",
       "options": [
         {
           "t": "Le remplaçant cité dans l'annonce",

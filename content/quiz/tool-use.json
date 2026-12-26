@@ -77,7 +77,7 @@
       "takeaway": "Liste d'outils stable, consigne à la fin, interdiction dans le harness."
     },
     {
-      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. En attendant, il pourrait rédiger la documentation, qui ne dépend pas des tests. Ta boucle est écrite à la main et déclare l'outil `wait`. Que doit renvoyer ton code quand Claude lance les tests ?",
+      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. En attendant, il pourrait rédiger la documentation, qui ne dépend pas des tests. Ta boucle, écrite à la main, gère les outils asynchrones (*async tools*) et déclare l'outil `wait`. Que doit renvoyer ton code quand Claude lance les tests ?",
       "options": [
         {"t": "Un `tool_result` avec `is_error: true` et la consigne de rappeler dans six minutes", "ok": false, "why": "Rien n'a échoué, et un nouvel appel relancerait toute la suite. Bonne réponse d'un service momentanément indisponible."},
         {"t": "Un `tool_result` avec `status: \"running\"`, puis le rapport sous le même identifiant", "ok": true, "why": "C'est le principe des async tools, que l'outil `wait` accompagne. L'appel reste ouvert, Claude avance sur la documentation et reçoit la fin plus tard."},
