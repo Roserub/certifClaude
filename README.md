@@ -29,6 +29,6 @@ node tools/sound.mjs /tmp/sons   # contrôle les sons et les écrit en WAV pour 
 npm test        # contrôle, construction, puis test de toutes les pages dans Chromium
 ```
 
-Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). Détails dans `src/sons/SOURCES.md`.
+Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). La boucle de piano des QCM est générée par IA avec [Soundza](https://soundza.com/). Détails dans `src/sons/SOURCES.md`.
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`.

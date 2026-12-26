@@ -2,7 +2,8 @@
    L'interface parle à ce module par un seul événement :
    document.dispatchEvent(new CustomEvent('cc:sfx', { detail: { name: 'answer-right', streak: 3 } }))
    Les événements : quiz-start, question, answer-right, answer-wrong, quiz-end, quiz-leave, exam-final, confetti, door, flip, window.
-   Tout est en ré mineur. L'orchestre grandit de deux façons : avec la lumière de la ville, et tant qu'une question reste ouverte. */
+   Tout est en ré mineur. Pendant un QCM, une boucle de piano à suspense tourne, et l'orchestre s'y ajoute de deux façons :
+   avec la lumière de la ville, et tant qu'une question reste ouverte. */
 (() => {
 'use strict';
 const SR = 44100, TAU = 2 * Math.PI;
@@ -13,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['piano-doux', 'pizz', 'harpe', 'piano-fort', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function load(list) {
   const dec = new OfflineAudioContext(1, 1, SR), rang = (x) => { const k = ORDRE.indexOf(x.i); return k < 0 ? 99 : k; };
   for (const x of [...list].sort((a, b) => rang(a) - rang(b))) {
@@ -21,7 +22,7 @@ async function load(list) {
     const b = await dec.decodeAudioData(u.buffer).catch(() => null); if (!b) continue;
     /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
     const d = b.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.015) on++;
-    (banque[x.i] ??= []).push({ m: x.m, c: x.c || 0, b, on: Math.max(0, on / SR - 0.003) });
+    (banque[x.i] ??= []).push({ m: x.m, c: x.c || 0, l: x.l, b, on: Math.max(0, on / SR - 0.003) });
   }
 }
 
@@ -35,7 +36,7 @@ function mixer(ctx, dest = ctx.destination) {
   const conv = ctx.createConvolver(), n = Math.floor(SR * 2.8), ir = ctx.createBuffer(2, n, SR);
   for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c), r = rng(90 + c); let y = 0, k = 1, a = 0; for (let i = Math.floor(0.022 * SR); i < n; i++) { if (i % 64 === 0) { const t = i / SR; k = 0.1 + 0.5 * Math.exp(-t * 3.2); a = Math.exp(-t * 2.5) * Math.min(1, t * 14); } y += k * (2 * r() - 1 - y); d[i] = y * a; } }
   conv.buffer = ir; conv.connect(gain(1.1, sum));
-  const bus = { sfx: gain(0.85, sum), mus: gain(0, sum) }, send = ctx.createBiquadFilter(); send.type = 'highpass'; send.frequency.value = 190; send.Q.value = 0.5; send.connect(conv); bus.mus.connect(gain(0.34, send)); /* les graves restent secs, sinon tout se noie */
+  const bus = { sfx: gain(0.85, sum), mus: gain(0, sum), piste: gain(0, sum) }, send = ctx.createBiquadFilter(); send.type = 'highpass'; send.frequency.value = 190; send.Q.value = 0.5; send.connect(conv); bus.mus.connect(gain(0.34, send)); /* les graves restent secs, sinon tout se noie */
   const pick = (inst, m) => { const l = banque[inst]; if (!l) return null; if (l[0].m == null || m == null) return l[0]; let b = 99; for (const x of l) b = Math.min(b, Math.abs(x.m - m)); const c = l.filter((x) => Math.abs(x.m - m) === b); tour[inst] = (tour[inst] || 0) + 1; return c[tour[inst] % c.length]; };
   /* v : force. d : durée tenue. a, r : attaque et relâche. sw : crescendo. lp : assourdi. off : entrée dans l'enregistrement. bend : [[temps, demi-tons]]. */
   const play = (inst, m, t, v = 0.5, { d = 9, a = 0.004, r = 0.3, sw = 0, lp = 0, off = 0, bend, pan = 0, wet = 0.35, to = 'sfx', cents = 0 } = {}) => {
@@ -50,6 +51,12 @@ function mixer(ctx, dest = ctx.destination) {
     const end = t + Math.min(len, d < len ? hold + r * 1.6 : len); s.start(t, x.on + off); s.stop(end + 0.02); const k = { s, t, end, to }; live.add(k); for (const y of live) if (y.end < t - 1) live.delete(y);
     return k;
   };
+  /* Une boucle, prise à pos secondes de son début. Le fichier déborde d'un morceau de reprise : le raccord se fait en pleine matière. */
+  const boucle = (inst, t, v, pos = 0) => {
+    const x = pick(inst); if (!x) return null; const z = Math.max(t, ctx.currentTime), s = ctx.createBufferSource(), g = gain(0, bus.piste);
+    s.buffer = x.b; s.loop = true; s.loopStart = x.on + 0.4; s.loopEnd = x.on + 0.4 + x.l; s.connect(g); g.gain.setValueAtTime(0, z); g.gain.linearRampToValueAtTime(v, z + 0.012); s.start(z, x.on + (pos + z - t) % x.l);
+    const k = { s, g, t: z, end: Infinity, to: 'mus' }; live.add(k); return k;
+  };
   /* Le piano change de timbre avec la force : deux couches enregistrées, et un feutre qui s'ouvre. */
   const piano = (m, t, v, o = {}) => { const fort = v > 0.44; return play(fort ? 'piano-fort' : 'piano-doux', m, t, fort ? v * 0.85 : v * 1.15, { r: 0.35, lp: 700 + 9500 * v * v + 6 * Math.max(0, m - 48) * 12, pan: clamp((m - 60) / 60, -0.4, 0.4), ...o }); };
   /* Un archet ne tient que quatre secondes : au-delà, un deuxième prend le relais en fondu. */
@@ -60,7 +67,7 @@ function mixer(ctx, dest = ctx.destination) {
     const b = (cache[name] ??= (() => { const L = { feutre: 0.09, papier: 0.16 }[name], x = ctx.createBuffer(1, SR * L, SR), d = x.getChannelData(0), r = rng(7); let y = 0, z = 0; for (let i = 0; i < d.length; i++) { const u = i / SR, w = 2 * r() - 1; if (name === 'feutre') { y += 0.05 * (w - y); d[i] = (y * 2.4 + 0.5 * Math.sin(TAU * 92 * u)) * Math.exp(-u * 70) * Math.min(1, u * 900); } else { y += 0.4 * (w - y); z += 0.08 * (y - z); d[i] = (y - z) * (Math.sin(Math.PI * Math.min(1, u / 0.07)) ** 2 * 0.8 + (u > 0.075 ? Math.exp(-(u - 0.075) * 60) : 0)) * (1 - u / L); } } return x; })());
     const s = ctx.createBufferSource(), g = gain(v, bus.sfx), p = ctx.createStereoPanner(); s.buffer = b; p.pan.value = pan; s.connect(p).connect(g); if (wet) g.connect(gain(wet, send)); s.start(t);
   };
-  return { ctx, play, piano, arco, bruit, bus, live, out };
+  return { ctx, play, boucle, piano, arco, bruit, bus, live, out };
 }
 
 /* ---------- Bruitages de l'interface ---------- */
@@ -121,66 +128,61 @@ function effects(mx) {
 }
 
 /* ---------- Musique des QCM ---------- */
-/* Thème original en ré mineur, à 6/8. b : basse, f : quinte, n : neuvième, t : tierce, p : voix des violons. */
+/* La boucle : l est sa durée, huit mesures à 4/4 ; un accord toutes les deux mesures, dont voici les basses.
+   L'orchestre s'en tient à la basse et à sa quinte, pour ne jamais contredire le piano. */
+const PISTE = { l: 27.42875, basses: [38, 33, 41, 42] };
+/* Le nocturne de la correction, original, à 6/8. b : basse, f : quinte, n : neuvième, t : tierce, p : voix des violons. */
 const ac = (b, f, n, t, ...p) => ({ b, f, n, t, p });
-const Dm = ac(38, 45, 52, 53, 62, 69), Bb = ac(34, 41, 48, 50, 62, 65), F = ac(41, 48, 55, 57, 60, 69), C = ac(36, 43, 50, 52, 64, 67), Gm = ac(43, 50, 57, 58, 62, 70), As = ac(33, 40, 45, 50, 62, 69), A = ac(33, 40, 45, 49, 61, 69), DmC = ac(36, 45, 52, 53, 62, 69), CE = ac(40, 43, 50, 55, 64, 67);
-const PART = { A: [Dm, Dm, Bb, Bb, F, C, Gm, A], B: [Bb, C, Dm, DmC, Gm, Bb, As, A], C: [F, CE, Dm, Bb, F, C, Bb, C] };
+const Dm = ac(38, 45, 52, 53, 62, 69), Bb = ac(34, 41, 48, 50, 62, 65), F = ac(41, 48, 55, 57, 60, 69), C = ac(36, 43, 50, 52, 64, 67), Gm = ac(43, 50, 57, 58, 62, 70), A = ac(33, 40, 45, 49, 61, 69), CE = ac(40, 43, 50, 55, 64, 67);
+const CALME = { clair: [F, CE, Dm, Bb, F, C, Bb, F], sombre: [Dm, Dm, Bb, Bb, F, C, Gm, A] };
 /* Mélodie : par mesure, [croche, note, durée en croches]. */
 const CHANT = {
-  A: [[[0, 69, 3], [3, 74, 2], [5, 76, 1]], [[0, 77, 2], [2, 76, 1], [3, 74, 3]], [[0, 77, 3], [3, 74, 2], [5, 72, 1]], [[0, 70, 6]], [[0, 69, 3], [3, 72, 2], [5, 77, 1]], [[0, 76, 2], [2, 74, 1], [3, 72, 3]], [[0, 74, 3], [3, 70, 3]], [[0, 69, 3], [3, 73, 3]]],
-  B: [[[0, 77, 3], [3, 82, 2], [5, 81, 1]], [[0, 79, 2], [2, 81, 1], [3, 79, 2], [5, 76, 1]], [[0, 77, 3], [3, 81, 3]], [[0, 81, 2], [2, 79, 1], [3, 77, 2], [5, 76, 1]], [[0, 74, 3], [3, 79, 2], [5, 77, 1]], [[0, 77, 2], [2, 76, 1], [3, 74, 3]], [[0, 76, 3], [3, 74, 3]], [[0, 73, 3], [3, 76, 2]]],
-  C: [[[0, 72, 3], [3, 77, 2], [5, 79, 1]], [[0, 79, 2], [2, 77, 1], [3, 76, 3]], [[0, 77, 3], [3, 74, 3]], [[0, 74, 2], [2, 72, 1], [3, 70, 3]], [[0, 69, 3], [3, 72, 2], [5, 74, 1]], [[0, 76, 3], [3, 79, 3]], [[0, 77, 3], [3, 74, 3]], [[0, 76, 3], [3, 72, 3]]],
+  sombre: [[[0, 69, 3], [3, 74, 2]], [[0, 77, 2], [3, 74, 3]], [[0, 77, 3], [3, 74, 2]], [[0, 70, 6]], [[0, 69, 3], [3, 72, 2]], [[0, 76, 2], [3, 72, 3]], [[0, 74, 3], [3, 70, 3]], [[0, 69, 3], [3, 73, 3]]],
+  clair: [[[0, 72, 3], [3, 77, 2]], [[0, 79, 2], [3, 76, 3]], [[0, 77, 3], [3, 74, 3]], [[0, 74, 2], [3, 70, 3]], [[0, 69, 3], [3, 72, 2]], [[0, 76, 3], [3, 79, 3]], [[0, 77, 3], [3, 74, 3]], [[0, 76, 3], [3, 72, 3]]],
 };
-const CALME = [[F, CE, Dm, Bb, F, C, Bb, F], [Dm, Dm, Bb, Bb, F, C, Gm, A]];
-const GALOP = ['r', '', 'r', 'r', 'f', '', 'r', '', 'r', 'r', 't', 'f'];
 const VOL = 0.42;
 function music(mx, light = () => 0) {
-  const { play, piano, arco, bus, live } = mx, to = 'mus', r = rng(Date.now() >>> 3);
-  let on = false, mode = 'module', state = 'off', next = 0, step = 0, bar = 0, t0 = 0, idx = 0, total = 10, lvl = 0, E = 0.34, lum = 0, bright = false, fadeAt = Infinity;
-  const fade = (v, t, tc) => { bus.mus.gain.cancelScheduledValues(t); bus.mus.gain.setTargetAtTime(v, t, tc); };
-  const cut = (t, tail = 0.25) => { for (const n of live) if (n.to === to) { n.s.stop(n.t > t ? n.t : Math.min(n.end, t + tail)); live.delete(n); } };
+  const { play, boucle, piano, arco, bus, live } = mx, to = 'mus', r = rng(Date.now() >>> 3);
+  let on = false, mode = 'module', state = 'off', next = 0, step = 0, bar = 0, t0 = 0, idx = 0, total = 10, lvl = 0, E = 0.34, lum = 0, bright = false, piste = null, fadeAt = Infinity;
+  const fade = (v, t, tc) => { for (const { gain } of [bus.mus, bus.piste]) { gain.cancelScheduledValues(t); gain.setTargetAtTime(v, t, tc); } };
+  const cut = (t, tail = 0.25) => { for (const n of live) if (n.to === to) { if (n.g) { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, tail / 6); } n.s.stop(n.t > t ? n.t : Math.min(n.end, t + tail)); live.delete(n); } piste = null; };
   const human = () => 0.9 + 0.2 * r(), late = () => 0.007 * r();
-  /* 0 : piano seul. 1 : mélodie et violoncelles. 2 : galop d'archets, tambour. 3 : violons, contrebasses, timbales. 4 : cors et octaves. 5 : tout. */
+  /* 0 : la boucle seule. 1 : un cœur qui bat. 2 : violoncelles. 3 : le cœur s'emballe, archets et timbales. 4 : cors et tambour. 5 : violons. */
   const tension = (t) => { if (state === 'final') return 4; return Math.floor(clamp(2.3 * Math.sqrt(lum) + clamp((t - t0) / 9, 0, 3) + (total > 3 && idx / total > 0.7 ? 0.7 : 0), 0, 5)); };
-  const part = () => { const l = lum > 0.5 ? 'CBA' : lum > 0.15 ? 'ACB' : 'AAB'; return l[Math.floor(bar / 8 + idx) % 3]; };
   const O = (o) => ({ to, ...o });
   /* Après la réponse, un nocturne : le piano reprend son souffle, clair si c'était juste, sombre sinon. */
   function calme(t) {
-    if (step % 2) return; const i = bar % 8, c = (bright ? CALME[0] : CALME[1])[i], e = step / 2, B = E * 6;
+    if (step % 2) return; const i = bar % 8, ton = bright ? 'clair' : 'sombre', c = CALME[ton][i], e = step / 2, B = E * 6;
     if (e === 0) { piano(c.b, t, 0.3, O({ d: B * 1.1, r: 1.2 })); arco('celli', c.b < 38 ? c.b + 12 : c.b, t, 0.17, B, O({ a: 0.9, r: 1 })); if (lum > 0.15 || bar >= 8) c.p.forEach((m, j) => arco('violons', m, t, 0.1 + 0.08 * lum, B, O({ a: 1, r: 1, pan: -0.4 + 0.25 * j }))); }
     else piano([0, c.f, c.n + 12, c.t + 12, c.n + 12, c.f + 12][e], t + late() * 2, (e === 3 ? 0.24 : 0.16) * human(), O({ d: E * 3, r: 0.9 }));
-    if (bar >= 2) for (const [p, m, d] of CHANT[bright ? 'C' : 'A'][i]) if (p === e && d > 1) piano(m, t + late() * 2, 0.36 * human(), O({ d: d * E * 1.2, r: 0.9 }));
+    if (bar >= 2) for (const [p, m, d] of CHANT[ton][i]) if (p === e) piano(m, t + late() * 2, 0.36 * human(), O({ d: d * E * 1.2, r: 0.9 }));
   }
   function notes(t) {
     if (state === 'reading') return calme(t);
-    const S = part(), i = bar % 8, c = PART[S][i], e = step / 2, B = E * 6, end = i === 7;
-    if (step % 2 === 0) { const m = [c.b, c.f, c.n, c.t, c.n, c.f][e]; piano(m, t + late(), (e === 0 ? 0.42 : e === 3 ? 0.34 : 0.25) * human() * (1 + 0.07 * lvl), O({ d: e === 0 ? B * 0.95 : E * 1.6, r: 0.5 })); if (e === 0 && lvl >= 1) piano(c.b - 12 < 26 ? c.b : c.b - 12, t, 0.4, O({ d: B * 0.95, r: 0.5 })); }
-    /* Le battement grave, dès le début : c'est lui qui serre le ventre. */
-    if (step === 0) play('tambour-doux', null, t, 0.26 + 0.09 * lvl, O()); if (step === 2 && lvl < 3) play('tambour-doux', null, t, 0.14, O());
-    if (step % 2 === 0 && (lvl >= 1 || bar >= 4)) for (const [p, m, d] of CHANT[S][i]) if (p === e) {
-      const v = (0.4 + 0.05 * lvl) * (p === 0 ? 1.06 : 0.94) * human(); piano(m, t + late(), v, O({ d: d * E * 1.05, r: 0.5 })); if (lvl >= 3) piano(m - 12, t + late(), v * 0.8, O({ d: d * E, r: 0.4 }));
-      if (lvl >= 2) arco('celli', m - 12, t, 0.3 + 0.05 * lvl, d * E, O({ a: 0.09, r: 0.35, pan: 0.15 })); if (lvl >= 4) arco('cors', m - 12, t, 0.42 + 0.08 * (lvl - 4), d * E, O({ a: 0.07, r: 0.3, pan: 0.35 }));
-    }
-    if (lvl >= 1 && step === 0) arco('celli', c.b < 43 ? c.b + 12 : c.b, t, 0.32 + 0.03 * lvl, B, O({ a: 0.25, pan: -0.15 }));
-    if (lvl >= 2) { const k = GALOP[step]; if (k) { const b = c.b < 40 ? c.b + 12 : c.b, m = k === 'r' ? b : k === 'f' ? (c.f < 45 ? c.f + 12 : c.f) : c.t; play('spic', m, t + late(), (step % 6 === 0 ? 0.34 : step % 2 ? 0.15 : 0.21) * human() * (0.8 + 0.1 * lvl), O({ d: 0.3, r: 0.15, pan: 0.25 })); } }
+    const b = PISTE.basses[(bar % 8) >> 1], B = E * 16, neuf = step === 0 && bar % 2 === 0, haut = b < 38 ? b + 12 : b;
+    if (step === 0) { const v = 0.56 + 0.05 * lvl; if (piste) piste.g.gain.setTargetAtTime(v, t, 0.8); else piste = boucle('qcm', t, v, (bar % 8) * E * 8); }
+    /* Le battement grave : c'est lui qui serre le ventre. Il double quand la question traîne. */
+    if (lvl >= 1) { const k = step % (lvl >= 3 ? 2 : 4); if (k === 0) play('tambour-doux', null, t, (0.3 + 0.06 * lvl) * human(), O()); if (k === 1 && lvl < 3) play('tambour-doux', null, t, 0.16, O()); }
+    if (lvl >= 2 && neuf) { arco('celli', haut, t, 0.3 + 0.04 * lvl, B, O({ a: 0.6, pan: -0.15 })); arco('celli', haut + 7, t, 0.2 + 0.03 * lvl, B, O({ a: 0.9, pan: 0.2 })); }
     if (lvl >= 3) {
-      if (step === 0) { c.p.forEach((m, j) => arco('violons', m, t, 0.24 + 0.05 * (lvl - 3), B, O({ a: 0.35, pan: -0.45 + 0.2 * j }))); arco('basses', c.b < 36 ? c.b : c.b - 12 < 29 ? c.b : c.b - 12, t, 0.26, B, O({ a: 0.12 })); }
-      if (step === 0 && bar % 2 === 0) play('timbales', c.b < 38 ? c.b + 12 : c.b, t, 0.58, O()); if (step === 6) play('tambour-doux', null, t, 0.4, O()); if (end && step >= 6) play('timbales', 45, t, 0.2 + 0.06 * (step - 6), O());
-      if (end && step === 0) play('cymbale', null, t, 0.3, O({ off: Math.max(0, 3.2 - B), d: B, sw: 0.9, r: 0.3 }));
+      play('spic', step === 3 || step === 6 ? haut + 7 : haut, t + late(), (step % 4 === 0 ? 0.48 : step % 2 ? 0.26 : 0.34) * human(), O({ d: 0.3, r: 0.15, pan: 0.25 }));
+      if (neuf) { arco('basses', b < 36 ? b : b - 12 < 29 ? b : b - 12, t, 0.26, B, O({ a: 0.12 })); play('timbales', haut, t, 0.5, O()); } if (bar % 8 === 7 && step >= 4) play('timbales', 45, t, 0.12 + 0.07 * (step - 4), O());
     }
-    if (lvl >= 4) { if (step === 0) play('tambour', null, t, 0.8, O()); if (step === 8 || step === 10) play('tambour', null, t, 0.36, O()); if (step === 0 && i === 0 && bar) play('crash', null, t, 0.26, O()); if (step === 0) arco('violons', c.p[1] + 12, t, 0.2 + 0.06 * (lvl - 4), B, O({ a: 0.4, pan: -0.2 })); }
+    if (lvl >= 4 && neuf) { arco('cors', haut, t, 0.42 + 0.06 * (lvl - 4), B, O({ a: 0.5, pan: 0.35 })); arco('cors', haut + 7, t + B / 2, 0.44, B / 2, O({ a: 0.6, pan: 0.25 })); play('tambour', null, t, 0.6, O()); }
+    if (lvl >= 5 && neuf) { arco('violons', haut + 24, t, 0.2, B, O({ a: 1.2, pan: -0.4 })); arco('violons', haut + 31, t + B / 2, 0.16, B / 2, O({ a: 1, pan: -0.2 })); if (bar % 8 === 0 && bar) play('crash', null, t, 0.22, O()); }
   }
   const api = {
     get on() { return on; }, get level() { return lvl; }, get state() { return state; }, get mode() { return mode; }, set total(n) { total = n; },
     start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; api.question(t + (d.wait ?? 0.82), { index: 0 }); },
     question(t, d = {}) {
       if (!on) return; const again = d.index === idx && state === 'open'; idx = d.index ?? idx + 1; if (again || (mode === 'exam' && state !== 'off')) return;
-      cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fade(VOL, t, 0.03);
-      piano(26, t, 0.62, O({ d: 3, r: 1 })); piano(38, t, 0.5, O({ d: 3, r: 1 })); play('timbales', 38, t, 0.22, O());
+      cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; fade(VOL, t, 0.03);
+      /* Une question sur deux entre par le milieu de la boucle, en fa : on n'entend pas dix fois la même première mesure. */
+      bar = idx % 2 ? 4 : 0; const b = PISTE.basses[bar >> 1]; piano(b - 12, t, 0.5, O({ d: 3, r: 1 })); play('timbales', b, t, 0.22, O());
       /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 45 s et revient pour la fin. */
       fadeAt = mode === 'exam' ? t + 45 : Infinity;
     },
-    final(t) { if (!on || state === 'final') return; state = 'final'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.7, t, 1.5); },
+    final(t) { if (!on || state === 'final') return; cut(t, 1.5); state = 'final'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.7, t, 1.5); },
     /* Juste : l'orchestre s'efface sous l'accord. Raté : il se tait net, et la moquerie entre dans le silence. */
     answered(t, ok, wait = ok ? 1.9 : 2.6) { if (!on || mode === 'exam') return; cut(t, ok ? 0.7 : 0.2); fade(0, t, ok ? 0.16 : 0.025); api.nocturne(t + wait, ok); fadeAt = t + 60; },
     nocturne(t, clair) { on = true; lum = clamp(light() || 0, 0, 1); bright = clair; state = 'reading'; next = t; step = 0; bar = 0; fadeAt = Infinity; fade(VOL * 0.75, t - 0.1, 0.25); },
@@ -191,8 +193,9 @@ function music(mx, light = () => 0) {
     pump(until) {
       if (!on) return;
       while (next < until && state !== 'quiet') {
-        if (step === 0) { lvl = tension(next); E = state === 'reading' ? 0.46 : 0.345 - 0.009 * lvl; } if (next > fadeAt) { fade(0, next, 2.5); state = 'quiet'; return; }
-        notes(next); next += E / 2; step = (step + 1) % 12; if (!step) bar++;
+        const lit = state === 'reading'; if (step === 0) { lvl = tension(next); E = lit ? 0.46 : PISTE.l / 64; } if (next > fadeAt) { fade(0, next, 2.5); cut(next, 10); state = 'quiet'; return; }
+        /* La boucle n'attend pas : après un à-coup de la page, on saute les notes en retard au lieu de les lâcher d'un bloc. */
+        if (next > mx.ctx.currentTime - 0.1 || step === 0) notes(next); next += lit ? E / 2 : E; step = (step + 1) % (lit ? 12 : 8); if (!step) bar++;
       }
     },
   };
@@ -302,7 +305,7 @@ const DIT = { tout: 'sons et musique', effets: 'sons sans musique', muet: 'muet'
 const b = document.createElement('button'); b.id = 'son'; b.type = 'button'; b.className = 'btn sm ghost ic';
 const dit = document.createElement('span'); dit.className = 'son-dit'; dit.setAttribute('role', 'status');
 let quiet = 0;
-const face = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[etat]}</svg>`; b.setAttribute('aria-label', `Son : ${DIT[etat]}. Changer`); b.title = `Son : ${DIT[etat]}. Piano : Salamander Grand Piano, Alexander Holm, CC BY 3.0`; };
+const face = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[etat]}</svg>`; b.setAttribute('aria-label', `Son : ${DIT[etat]}. Changer`); b.title = `Son : ${DIT[etat]}. Piano : Salamander Grand Piano, Alexander Holm, CC BY 3.0. Musique des QCM : générée par IA avec Soundza`; };
 b.onclick = () => {
   etat = ETATS[(ETATS.indexOf(etat) + 1) % 3]; try { localStorage.setItem(KEY, etat); } catch { /* stockage bloqué */ }
   if (etat === 'muet') { if (mx) { mu.stop(now(), 0.02); setTimeout(() => etat === 'muet' && mx.ctx.suspend(), 180); } }
