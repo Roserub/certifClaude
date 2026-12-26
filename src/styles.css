@@ -208,3 +208,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* Les parties d'une leçon : une colonne, le contenu s'ouvre sous son titre. */
 .cours .porte{width:100%;margin-top:.8rem;min-height:5.4rem;scroll-margin-top:calc(var(--haut) + .8rem)}.cours .porte .ou{font-weight:700;color:var(--lampe)}.cours .porte+section{margin-top:1.2rem;position:relative}.cours .porte+section>h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}.avance{margin:0;color:var(--ink-2)}.sortie .btn.pri{text-align:center}
 @media print{.cours .porte,.avance{display:none!important}}
+/* Une notion à toucher */
+.voir{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-radius:18px;padding:1rem 1rem 1.1rem;margin:0 0 1rem}.voir p{margin:0}.vq{font-weight:700;margin-bottom:.7rem!important}.cas{display:flex;flex-wrap:wrap;gap:.5rem}.cas button{border:1px solid var(--line-strong);background:var(--surface-2);border-radius:999px;padding:.5rem .9rem;min-height:44px;cursor:pointer;text-align:left}.cas button[aria-pressed=true]{background:var(--lampe);border-color:var(--lampe);color:#2b1040;font-weight:700}
+.voyants{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin-top:1rem;text-align:center}.voyants svg{width:100%;max-width:4.6rem;height:auto}.voyants b{display:block;font-size:.9rem;line-height:1.2}.voyants small{display:block;min-height:1.3em;color:var(--lampe);font-weight:700}.voyants .non small{color:#ff8b98}.voyants .non b{text-decoration:line-through}
+.jauges{margin-top:1rem;display:grid;gap:.55rem}.jauges>div{display:grid;grid-template-columns:minmax(0,7.5rem) minmax(0,1fr) minmax(4.5rem,auto);gap:.6rem;align-items:center;font-size:.92rem}.jauges i{height:14px;border-radius:7px;background:#0a0618;overflow:hidden}.jauges u{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(90deg,#8d6bff,#ff6fb0,#ffb26b);transition:width .35s}.jauges b{font-variant-numeric:tabular-nums;text-align:right}
+.voir .dit-v{margin-top:.9rem;min-height:3em;font-size:1.05rem}.voir .note-v{margin-top:.5rem;font-size:.88rem;color:var(--ink-2)}
+.cours .porte.apres{margin-top:2rem;box-shadow:inset 0 0 0 2px var(--lampe)}
+.voir .ecoute{margin-top:.6rem}
+@media print{.voir{display:none!important}}
