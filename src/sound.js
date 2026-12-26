@@ -314,7 +314,8 @@ function sound(name, d = {}) {
   if (name === 'quiz-start') {
     /* Un premier clic qui répond aussitôt n'a pas besoin de fanfare : on attend de voir si une réponse suit. */
     const id = ++asked; if (mu.on) { mu.total = d.total || 10; return; }
-    return void setTimeout(() => { if (id !== asked || !quiz) return; fx['quiz-start'](now(), d); if (tout) launch(d); }, 0);
+    /* La question surprise annonce son départ avant d'ouvrir sa fenêtre : c'est seulement maintenant qu'on sait si l'on est resté dans une leçon. */
+    return void setTimeout(() => { if (petit()) quiz = null; else quiz ??= d; if (id !== asked || !quiz) return; fx['quiz-start'](now(), d); if (tout) launch(d); }, 0);
   }
   if (name === 'question') { if (tout && quiz && !petit()) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
   if (name === 'exam-final') { if (tout) { if (!mu.on) launch({ mode: 'exam', wait: 0 }); mu.final(t); } return; }
