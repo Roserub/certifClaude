@@ -93,9 +93,9 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 /* La ville */
 .ville{position:relative;margin:0 calc(-1*var(--g));height:calc(100svh - env(safe-area-inset-bottom,0px));min-height:600px;max-height:1080px;overflow:hidden;background:linear-gradient(#0a0616,color-mix(in oklab,#c23a86 var(--p),#170b2e) 70%,#0a0616 77%)}
 .ville canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;animation:fondu .9s}.ville canvas.prise{cursor:grabbing}.ville canvas.vise{cursor:pointer}@keyframes fondu{from{opacity:0}}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#go{position:absolute;z-index:2;left:50%;translate:-50% 0;bottom:5.6rem;white-space:nowrap}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#go{order:-1;white-space:nowrap;background:#121c46;border:1px solid #2b3c7e;color:#c3d0ff;box-shadow:none}#go:hover{background:#182559;border-color:#43599f}
 .etiq{position:absolute;left:0;top:0;z-index:2;background:#1b0d38;border-radius:12px;padding:.6rem .9rem .65rem;text-decoration:none;line-height:1.25;max-width:min(17rem,72vw);will-change:transform;transition:opacity .25s;font-size:.98rem}.etiq b{display:block}.etiq span{color:var(--lampe);font-size:.92rem}.etiq::after{content:"";position:absolute;left:var(--x,50%);top:100%;width:2px;height:22px;background:linear-gradient(#1b0d38,transparent)}.etiq:hover{background:#34195f}
-.bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord p{margin:0;line-height:1.3;min-width:0}.bord p b{display:block;font-stretch:112%;font-size:1.08rem}.bord p span{color:var(--ink-2);font-size:.95rem}.bord .grow{flex:1}
+.bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord .grow{flex:1}
 
 .bord button{order:3}.bord{z-index:2}
 
@@ -203,7 +203,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 @media(max-width:700px){
   :root{--haut:56px;--bas:calc(64px + env(safe-area-inset-bottom,0px))}body{padding-bottom:var(--bas);font-size:1.03rem}.top #menu,.top [data-jeu]{display:none}.brand{margin-right:0}
   .tabs{position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:#150a2b;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 #3d2869}.tabs a,.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;height:64px;font-size:.8rem;font-weight:580;text-decoration:none;color:var(--ink-2);border:0;background:none;padding:0;cursor:pointer}.tabs [aria-current=page],.tabs [aria-expanded=true]{color:var(--lampe)}.tabs :active{transform:scale(.94)}
-  .ville{height:calc(100svh - var(--bas));min-height:540px}#go{bottom:4.7rem}.bord{bottom:.7rem}.bord .grow{display:none}.bord p{flex:1;text-align:center;order:1}.bord [data-s="-1"]{order:0}.bord [data-s="1"]{order:2}.ville::before{background:linear-gradient(rgb(12 6 26/.5),transparent 46%)}
+  .ville{height:calc(100svh - var(--bas));min-height:540px}.bord{bottom:.7rem}.bord .grow{display:none}.bord #go{order:1;margin:0 auto}.bord [data-s="-1"]{order:0}.bord [data-s="1"]{order:2}.ville::before{background:linear-gradient(rgb(12 6 26/.5),transparent 46%)}
   .tete{padding-top:1.6rem;padding-bottom:1.6rem;grid-template-columns:minmax(0,1fr)}.neons{order:-1;gap:1rem}.tete.etroit .neons button{display:block}.neons button{width:60px}.neons button::before{height:60px}
   .neons.une{display:none}#flips{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.flip{min-height:13.5rem}.flip>span{padding:.9rem}.flip .f1 .neon{width:4.8rem;height:4.8rem}.flip .f1 b{font-size:1.02rem}.flip .f2{font-size:.91rem;line-height:1.36;padding:.85rem}.porte{min-height:6rem}
   .next .btn{flex:1 1 auto}.pn{grid-template-columns:minmax(0,1fr)}.pn a:last-child:not(:first-child),.pn a.dr{grid-column:1}.fin{grid-template-columns:minmax(0,1fr)}.plan>li{grid-template-columns:1fr;gap:.2rem}.jouets.lib{grid-template-columns:repeat(2,minmax(0,1fr))}.jouet{padding:.8rem .2rem}
@@ -25090,8 +25090,8 @@ const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] =
 const niveaux = () => { const n = next(); return ORDER.map((m) => { const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
 let CITE = null, accueil = null;
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="btn pri" id="go"></a><a class="etiq" hidden></a>
-    <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p aria-live="polite"><b></b><span></span></p><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
+    <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
   const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = allumees() || S.last ? 'Reprendre' : 'Allumer la première'; };
@@ -25121,7 +25121,7 @@ function home() {
     if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(ORDER.indexOf(next())); };
   CITE = RUE.monte(zone, { mods: VMODS, niveaux, progres: () => allumees() / TOTAL, depart: ORDER.indexOf(next()), dit: dire, entre: (i) => { location.hash = '#/m/' + ORDER[i]; }, quartier: (k) => { q = k; secteur(); } });
-  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => CITE.secteur(+b.dataset.s); }); else $('.bord', zone).hidden = true;
+  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => CITE.secteur(+b.dataset.s); }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
   secteur(); reveal(); cleanup = () => { CITE?.quitte(); CITE = null; accueil = null; };
 }
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
