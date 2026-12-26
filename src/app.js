@@ -361,13 +361,17 @@ function training() {
 
 /* Flashcards, boîtes de Leitner */
 const GAP = [0, 1, 3, 7, 16, 35];
-const allCards = (m) => (m ? [m] : ORDER.filter(inFilter)).flatMap((k) => (D.cards[k] || []).map((c, i) => ({ ...c, id: `${k}#${i}`, m: k })));
+/* Une même question posée dans deux modules ne fait qu'une carte : elle prend l'identifiant de la première, et garde le meilleur des deux acquis. */
+const UNE = {};
+for (const k of ORDER) (D.cards[k] || []).forEach((c, i) => { (UNE[c.q] ??= []).push(`${k}#${i}`); });
+const carte = (c, i, k) => { const [id, ...autres] = UNE[c.q]; for (const ancien of autres) { const a = S.cards[ancien]; if (!a) continue; if (!S.cards[id] || a.b > S.cards[id].b) S.cards[id] = a; delete S.cards[ancien]; } return { ...c, id, m: k }; };
+const allCards = (m) => { const l = (m ? [m] : ORDER.filter(inFilter)).flatMap((k) => (D.cards[k] || []).map((c, i) => carte(c, i, k))); return [...new Map(l.map((c) => [c.id, c])).values()]; };
 function flash(m) {
   const now = Date.now(); let list = allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, m ? 99 : 20); let i = 0, back = false, known = 0;
   const p = page(`<h1>Flashcards</h1><p class="lead">${m ? e(D.mods[m].t) : 'Réponds de tête, retourne la carte, puis juge-toi honnêtement. Plus tu la sais, moins elle revient.'}</p><div id="f"></div>`);
   const z = $('#f', p); const draw = () => {
     if (i >= list.length) { z.innerHTML = `<div class="verdict"><b>Série finie : ${known} sues sur ${list.length}.</b> <a href="#/flashcards" data-re>${list.length ? 'Nouvelle série' : ''}</a></div>${list.length ? '' : `<p>Tu peux réviser un module précis :</p><p>${ORDER.filter(inFilter).map((k) => `<a href="#/flashcards/${k}">${e(D.mods[k].t)}</a>`).join(', ')}</p>`}`; $('[data-re]', z).onclick = (ev) => { ev.preventDefault(); flash(m); }; return; }
-    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}, ${e(D.mods[c.m].t)}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row"><button class="btn" data-k="0" style="flex:1">Pas sue</button><button class="btn pri" data-k="1" style="flex:1">Sue</button><span class="crumb" style="margin:0;flex-basis:100%">Au clavier : 1 pour pas sue, 2 pour sue.</span></div>` : ''}`;
+    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}, ${e(D.mods[c.m].t)}${S.cards[c.id]?.b > 0 ? ' <b class="sue">✓ déjà sue</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row"><button class="btn" data-k="0" style="flex:1">Pas sue</button><button class="btn pri" data-k="1" style="flex:1">Sue</button><span class="crumb" style="margin:0;flex-basis:100%">Au clavier : 1 pour pas sue, 2 pour sue.</span></div>` : ''}`;
     $('.fc button', z).onclick = () => { back = !back; sfx('flip'); draw(); }; $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); };
   const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); if (ok) { known++; party($('.fc', z)); } i++; back = false; draw(); };
   const key = (ev) => { if (back && (ev.key === '1' || ev.key === '2')) rate(ev.key === '2'); }; addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key); draw();
