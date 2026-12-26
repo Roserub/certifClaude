@@ -41,7 +41,9 @@ async function main() {
     mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id, src: meta.sources, toc: r.toc };
     tpl.push(`<template id="m-${id}">${wrapSections(r.html)}</template>`);
     const q = json(`content/quiz/${id}.json`);
-    quiz[id] = q.questions.map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));
+    /* Les questions suivent l'ordre des parties du cours qui les enseignent. */
+    const ou = json(`content/textes/${id}.json`).indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
+    quiz[id] = [...q.questions].sort((a, b) => rang(a) - rang(b)).map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));
   }
   const lit = (d) => Object.fromEntries(Object.keys(mods).filter((id) => fs.existsSync(`content/${d}/${id}.json`) || console.warn(`${d} : il manque ${id}`)).map((id) => [id, json(`content/${d}/${id}.json`)]));
   const textes = lit('textes'), scenes = lit('scenes');

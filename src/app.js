@@ -201,10 +201,10 @@ function moduleView(id, anchor) {
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${chips(m.o)}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
     ${scene ? `<section class="animee"><p class="intro">${e(m.i)}</p><h2 class="sc-t">${e(scene.titre)}</h2><div id="film"></div></section>` : ''}
-    <h2 class="coupure">Vérifie que tu as compris</h2>
-    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
     <section class="retourne"><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"><div class="row between"><h2>Ouvre une porte</h2><button class="btn sm" id="tout"></button></div><div class="portes" id="portes"></div><article class="page" id="body"></article></section>
+    <h2 class="coupure">Vérifie que tu as compris</h2>
+    <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
     <div class="page" style="margin-top:0"><p class="row"><a class="btn" href="#/flashcards/${id}">${signe('pile', { c: 'violet' })}${pl(D.cards[id].length, 'flashcard')} sur ce module</a></p>
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <div class="pn">${i > 0 ? voisin(list[i - 1]) : ''}${nx ? voisin(nx, 1) : ''}</div>${FOOT}</div></div>`));
@@ -219,7 +219,7 @@ function moduleView(id, anchor) {
   const paint = () => { $$('button', grid).forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); }); $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
   const enter = (x, go, discret) => { open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(x); } paint(); };
   grid.replaceChildren(...rooms.map((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><b>${e(c.a || c.t)}</b>${c.a ? `<small>${e(c.t)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); return b; }));
-  rooms.forEach((x, k) => { const r = h(`<div class="row sortie"><button class="btn sm" data-u>Retour aux portes</button>${rooms[k + 1] ? '<button class="btn sm pri" data-v data-sfx="suite">Porte suivante</button>' : ''}</div>`); $('[data-u]', r).onclick = () => { if (S.mode !== 'txt') enter(null); glisse($('.cours')); }; const v = $('[data-v]', r); if (v) v.onclick = () => enter(rooms[k + 1], true, true); x.append(r); });
+  rooms.forEach((x, k) => { const r = h(`<div class="row sortie"><button class="btn sm" data-u>Retour aux portes</button>${rooms[k + 1] ? '<button class="btn sm pri" data-v data-sfx="suite">Porte suivante</button>' : '<button class="btn sm pri" data-q data-sfx="suite">Aux questions</button>'}</div>`); $('[data-u]', r).onclick = () => { if (S.mode !== 'txt') enter(null); glisse($('.cours')); }; const v = $('[data-v]', r); if (v) v.onclick = () => enter(rooms[k + 1], true, true); const f = $('[data-q]', r); if (f) f.onclick = () => glisse($('.coupure')); x.append(r); });
   $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); $$('.fold', body).forEach((f) => f.set(S.mode === 'txt')); enter(S.mode === 'txt' ? rooms[0] : null); };
   $$('.lab', main).forEach((l) => window.LABS[l.dataset.lab]?.(l));
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); enter(null);
