@@ -8,7 +8,7 @@
     {"q": "Comment obtenir un appel d'outil certain sur un modèle qui refuse `any` et `tool` ?", "a": "Garder `auto`, nommer l'outil dans la consigne, vérifier l'appel dans le code et relancer s'il manque. Pour du simple JSON, utiliser un schéma de sortie."},
     {"q": "Que faire sur `pause_turn` ?", "a": "Renvoyer la réponse telle quelle en message `assistant`, avec les mêmes outils, sans message « Continue ». Borner le nombre de reprises."},
     {"q": "À quoi servent les async tools ?", "a": "À ne pas bloquer Claude sur un appel de plusieurs minutes. On répond `status: \"running\"`, Claude avance, et le résultat final arrive plus tard sous le même `tool_use_id`."},
-    {"q": "Quand le programmatic tool calling est-il rentable ?", "a": "Quand il y a beaucoup d'appels et que les résultats intermédiaires sont jetables. Un script les lit à la place de Claude, seule la synthèse entre dans le contexte."},
+    {"q": "Quand le programmatic tool calling est-il rentable ?", "a": "Quand il y a beaucoup d'appels et que Claude n'a pas à lire chaque résultat. Un script les lit à sa place, et seule la synthèse entre dans le contexte."},
     {"q": "Quel est l'ordre des gestes dans une revue d'outils ?", "a": "Retirer ce qui ne sert pas, réduire ou remplacer par un accès plus étroit, puis protéger par un garde-fou ce qui est irréversible."},
     {"q": "Pourquoi ne pas laisser Claude remplir `customer_id` ?", "a": "Parce que le code le connaît déjà par la session. Un paramètre injecté par le harness ne peut pas être détourné par une prompt injection."},
     {"q": "Quel est l'effet d'un changement du tableau `tools` en pleine conversation ?", "a": "Le cache tombe en entier, car les outils sont rendus en premier. Mieux vaut garder la liste stable et refuser l'appel dans le harness."}
@@ -25,12 +25,12 @@
       "takeaway": "Remplace l'accès générique par un accès étroit dont le périmètre est imposé par le code."
     },
     {
-      "id": "tools-02", "obj": ["A3.1"], "type": "multi", "level": 3, "stem": "Un agent rembourse seul les litiges de moins de 50 €, environ 900 par jour, pour des clients connectés. Ses outils : `create_refund(customer_id, amount)`, `get_all_customers()`, `delete_customer(customer_id)` et `get_order(order_id)`, déjà filtré sur le client de la session. Quelles modifications appliquent le moindre privilège ? Choisis trois réponses.",
+      "id": "tools-02", "obj": ["A3.1"], "type": "multi", "level": 3, "stem": "Un agent rembourse seul les litiges de moins de 50 €, environ 900 par jour, pour des clients connectés. Il juge un litige d'après l'état, la date et le montant de la commande. Ses outils : `create_refund(customer_id, amount)`, `get_all_customers()`, `delete_customer(customer_id)` et `get_order(order_id)`, qui renvoie ces trois champs pour une commande du client connecté. Quelles modifications appliquent le moindre privilège ? Choisis trois réponses.",
       "options": [
         {"t": "Retirer `delete_customer` et `get_all_customers` de la liste d'outils", "ok": true, "why": "Aucune étape de la tâche n'en a besoin. Une capacité inutile se supprime, et son risque avec elle."},
         {"t": "Faire valider chaque remboursement par un conseiller avant l'envoi", "ok": false, "why": "Les montants sont bornés et il y en a 900 par jour. Bon choix pour les remboursements au-dessus du plafond."},
         {"t": "Prendre le client dans la session, et non dans les arguments de `create_refund`", "ok": true, "why": "Le code connaît déjà le client. Un texte piégé ne peut plus envoyer l'argent sur un autre compte."},
-        {"t": "Filtrer `get_order` sur le client de la session", "ok": false, "why": "C'est déjà le cas dans l'énoncé. Ce serait la première correction si l'outil lisait toutes les commandes."},
+        {"t": "Réduire `get_order` à l'état de la commande, sans date ni montant", "ok": false, "why": "L'agent juge le litige avec ces trois champs, donc il ne pourrait plus décider. Bon choix s'il renseignait seulement sur l'avancement."},
         {"t": "Refuser, dans le code de `create_refund`, tout montant de 50 € ou plus", "ok": true, "why": "Le plafond est imposé hors du modèle et vaut pour tous les appels."},
         {"t": "Donner à tous les outils un compte en lecture seule", "ok": false, "why": "Un remboursement est une écriture, donc la tâche échouerait. Bon choix pour un agent qui renseigne sans agir."}
       ],
@@ -57,7 +57,7 @@
       "takeaway": "Un seul message `user`, tous les `tool_result` en tête, le texte après."
     },
     {
-      "id": "tools-05", "obj": ["A3.1", "D1.4"], "type": "single", "level": 3, "stem": "Un agent contrôle les notes de frais de 80 employés. Il appelle `get_expenses` pour chacun, reçoit environ 2 000 tokens à chaque fois, et rend la liste des dépassements du plafond mensuel. La fenêtre se remplit et le coût explose. L'entreprise n'a pas de contrainte sur la conservation des données. Quelle évolution retire le plus de tokens du contexte ?",
+      "id": "tools-05", "obj": ["A3.1", "D1.4"], "type": "single", "level": 3, "stem": "Un agent contrôle les notes de frais de 80 employés. Il appelle `get_expenses` pour chacun, reçoit environ 2 000 tokens à chaque fois, et rend la liste des dépassements du plafond mensuel. La fenêtre se remplit et le coût explose. Quelle évolution retire le plus de tokens du contexte ?",
       "options": [
         {"t": "Les appels parallèles : les 80 demandes partent dans une seule réponse", "ok": false, "why": "Le délai baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte. Bon choix si l'attente était le problème."},
         {"t": "Le context editing : l'API efface les résultats déjà lus", "ok": false, "why": "Chaque résultat entre d'abord dans le contexte, puis en sort. Bon choix quand Claude doit lire lui-même chaque résultat."},
@@ -77,22 +77,22 @@
       "takeaway": "Liste d'outils stable, consigne à la fin, interdiction dans le harness."
     },
     {
-      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. En attendant, il pourrait rédiger la documentation, qui ne dépend pas des tests. La boucle est écrite à la main. Que doit renvoyer ton code au premier appel ?",
+      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. En attendant, il pourrait rédiger la documentation, qui ne dépend pas des tests. Ta boucle est écrite à la main et déclare l'outil `wait`. Que doit renvoyer ton code quand Claude lance les tests ?",
       "options": [
         {"t": "Un `tool_result` avec `is_error: true` et la consigne de rappeler dans six minutes", "ok": false, "why": "Rien n'a échoué, et un nouvel appel relancerait toute la suite. Bonne réponse d'un service momentanément indisponible."},
-        {"t": "Un `tool_result` « en cours », puis le rapport sous le même identifiant", "ok": true, "why": "C'est le principe des async tools. L'appel reste ouvert, Claude avance sur la documentation et reçoit la fin plus tard."},
+        {"t": "Un `tool_result` avec `status: \"running\"`, puis le rapport sous le même identifiant", "ok": true, "why": "C'est le principe des async tools, que l'outil `wait` accompagne. L'appel reste ouvert, Claude avance sur la documentation et reçoit la fin plus tard."},
         {"t": "Un `tool_result` avec le rapport complet, une fois les tests terminés", "ok": false, "why": "C'est le fonctionnement normal : Claude attend six minutes sans rien faire. Bon choix pour un outil qui répond en quelques secondes."},
-        {"t": "Un `tool_result` vide, puis le rapport dans un message `user` ordinaire", "ok": false, "why": "Claude lit un résultat vide comme « rien à signaler ». Un message ordinaire convient à une information qui ne répond à aucun appel."}
+        {"t": "Un `tool_result` vide, puis le rapport dans un message `user` ordinaire", "ok": false, "why": "Ce résultat clôt l'appel, et Claude le lit comme « rien à signaler ». Un message ordinaire convient à une information qui ne répond à aucun appel."}
       ],
       "takeaway": "Appel de plusieurs minutes et travail disponible à côté : outil asynchrone."
     },
     {
-      "id": "tools-08", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de support dispose de `search_docs` (documentation publique, qu'il peut citer au client) et de `search_kb` (procédures internes, à ne jamais citer). Les deux descriptions disent « Recherche des informations ». Il se trompe d'outil une fois sur trois. Les passages renvoyés sont pertinents. Quel est le premier geste ?",
+      "id": "tools-08", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de support a deux outils : `search_docs` (« Recherche dans la documentation ») et `search_kb` (« Recherche dans la base de connaissances »). Le premier lit des pages publiques, à citer au client. Le second lit des procédures internes, à ne jamais citer. Une fois sur trois, l'agent interroge le mauvais. Quand un testeur impose le bon outil, la réponse est juste. Quel est le premier geste ?",
       "options": [
         {"t": "Fusionner les deux outils en une seule recherche sur les deux sources", "ok": false, "why": "Les deux sources n'ont pas la même règle de citation, donc il faut les distinguer. Bon choix si elles servaient aux mêmes questions."},
         {"t": "Appeler les deux outils à chaque question et comparer les passages", "ok": false, "why": "Le coût double, et des procédures internes entrent dans chaque réponse. Bon choix si une question demandait souvent les deux."},
-        {"t": "Écrire dans chaque description ce que l'outil contient et quand l'appeler", "ok": true, "why": "Claude choisit d'après le nom et la description. Deux textes identiques ne lui laissent presque aucun critère."},
-        {"t": "Régler l'index de chaque outil pour mieux classer les passages", "ok": false, "why": "Les passages sont déjà pertinents. Bon choix si Claude prenait la bonne source et recevait de mauvais extraits."}
+        {"t": "Écrire dans chaque description ce que l'outil contient et quand l'appeler", "ok": true, "why": "Claude choisit d'après le nom et la description. Ces deux textes ne disent ni ce qui est public, ni quand préférer l'un à l'autre."},
+        {"t": "Régler l'index de chaque outil pour mieux classer les passages", "ok": false, "why": "Avec le bon outil, la réponse est juste, donc les passages conviennent. Bon choix si Claude prenait la bonne source et recevait de mauvais extraits."}
       ],
       "takeaway": "La description est du prompt : elle doit rendre le choix évident."
     },

@@ -1,8 +1,8 @@
 {
   "cards": [
     {
-      "q": "Une donnée est utile à chaque requête. Quel branchement ?",
-      "a": "Ton code la lit avant l'appel et la met dans le prompt. Un outil appelé à 100 % est un aller-retour gaspillé."
+      "q": "Une donnée est utile à chaque requête. Quel mécanisme ?",
+      "a": "Ton code la lit avant l'appel et la met dans le prompt. Passer par un outil gaspillerait un aller-retour, et le modèle pourrait l'oublier."
     },
     {
       "q": "Outil natif ou serveur MCP ?",
@@ -189,7 +189,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "L'agent d'un assureur doit faire instruire un sinistre par un cabinet d'expertise. Le cabinet garde pour lui ses données et ses règles. L'instruction dure trois jours, et son propre agent réclame parfois une pièce en cours de route. Quel mécanisme convient ?",
+      "stem": "L'agent d'un assureur doit faire instruire un sinistre par un cabinet d'expertise. Le cabinet instruit avec ses propres modèles et ses propres règles, qu'il ne montre pas. Le rapport arrive sous trois jours, et un dossier sur quatre revient entre-temps avec une demande de pièce. Quel mécanisme convient ?",
       "options": [
         {
           "t": "Un serveur MCP du cabinet, avec un outil `estimer_sinistre` appelé par l'agent",
@@ -264,7 +264,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une startup n'a qu'un produit, un chatbot sans shell, et veut ouvrir à Claude deux actions de son propre backend. Une application mobile est évoquée « un jour », sans date. L'architecte compare quatre branchements. Lequel lui conseilles-tu ?",
+      "stem": "Une startup n'a qu'un produit, un chatbot web, et veut ouvrir à Claude deux actions de son propre backend. Le directeur parle d'une application mobile pour « plus tard », et demande à l'architecte de choisir en pensant à la suite. Quel mécanisme lui conseilles-tu ?",
       "options": [
         {
           "t": "Un serveur MCP distant avec OAuth, que l'application mobile pourra réutiliser",
@@ -279,7 +279,7 @@
         {
           "t": "Une petite CLI, que Claude lance dans un shell isolé",
           "ok": false,
-          "why": "Le chatbot n'a pas de shell, et en ouvrir un pour deux actions élargit la surface d'attaque. Elle conviendrait à un agent de code."
+          "why": "Un chatbot web n'a pas de shell, et en ouvrir un pour deux actions élargit la surface d'attaque. Elle conviendrait à un agent de code."
         },
         {
           "t": "Deux outils natifs, dont la logique vit dans un module à part",

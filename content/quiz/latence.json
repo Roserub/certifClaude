@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelle équation décompose la durée d'une tâche d'agent ?",
-      "a": "Nombre d'appels × time to first token, plus tokens de sortie ÷ vitesse de sortie, plus le reste : outils, réseau, files, compaction, retries."
+      "a": "Nombre d'appels × time to first token, plus tokens de sortie ÷ vitesse de sortie, plus le reste : outils, réseau, files d'attente, compaction, retries."
     },
     {
       "q": "Quelle différence entre time to first token et premier contenu visible ?",
@@ -34,7 +34,7 @@
     },
     {
       "q": "Comment choisir la profondeur de retrieval ?",
-      "a": "Mesurer recall@k et qualité pour plusieurs valeurs de `k`, puis prendre la plus petite qui tient le plancher. Un reranker aide à la réduire."
+      "a": "Mesurer recall@k et qualité pour plusieurs valeurs de `k`, puis prendre la plus petite qui respecte le plancher de qualité. Un reranker aide à la réduire."
     },
     {
       "q": "Quelles sont les trois causes d'un mauvais p99 ?",
@@ -58,7 +58,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent traite un dossier en 47 secondes, et il faut passer sous 32. La trace donne 10 appels au modèle, avec 3 secondes avant le premier token de chacun. Elle donne aussi 9 secondes de génération en tout, et 8 secondes d'outils. Chaque appel relit 45 000 tokens identiques, et `cache_read_input_tokens` vaut 0. Quel levier choisis-tu d'abord ?",
+      "stem": "Un agent traite un dossier en 47 secondes, et il faut passer sous 32. La trace donne 10 appels au modèle, avec 3 secondes avant le premier token de chacun. Elle donne aussi 9 secondes de génération en tout, et 8 secondes d'outils. Le prompt fait environ 45 000 tokens, dont 40 000 de consignes et de définitions d'outils, et `input_tokens` vaut environ 45 000 à chaque appel. Quel levier choisis-tu d'abord ?",
       "options": [
         {
           "t": "Raccourcir la sortie et baisser l'effort",
@@ -71,9 +71,9 @@
           "why": "Même ramenés à zéro, les outils ne rendent que 8 secondes. C'est un bon second levier, s'ils sont indépendants."
         },
         {
-          "t": "Mettre en cache les tokens identiques",
+          "t": "Mettre en cache le début du prompt",
           "ok": true,
-          "why": "L'attente du premier token fait 30 secondes sur 47, et elle vient de la lecture. Une attente divisée par deux suffit déjà à passer sous 32."
+          "why": "L'attente du premier token fait 30 secondes sur 47. Or `input_tokens` ne compte que ce qui n'est pas lu en cache : tout est relu à chaque fois. Diviser cette attente par deux suffit à passer sous 32."
         },
         {
           "t": "Passer en fast mode",
@@ -90,7 +90,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Les utilisateurs d'un chat interne se plaignent d'un écran figé. Une réponse type compte 500 tokens. La trace montre le premier token de texte à 0,8 seconde, et le dernier à 9 secondes. L'interface affiche la réponse à 9 secondes. Quel changement répond le mieux à la plainte ?",
+      "stem": "Les utilisateurs d'un chat interne disent que l'écran reste vide « une dizaine de secondes », puis que toute la réponse surgit d'un coup. La trace d'une réponse type donne 500 tokens, sans thinking, un time to first token de 0,8 seconde et une durée totale de 9 secondes. Quel changement répond le mieux à la plainte ?",
       "options": [
         {
           "t": "Mettre le préfixe en cache",
@@ -100,7 +100,7 @@
         {
           "t": "Baisser l'effort du modèle",
           "ok": false,
-          "why": "Le texte commence déjà à 0,8 seconde, donc le modèle réfléchit à peine. Ce levier vise un long silence avant le premier texte."
+          "why": "Le modèle ne réfléchit pas, et le texte commence déjà à 0,8 seconde. Ce levier vise un long silence avant le premier texte."
         },
         {
           "t": "Passer en fast mode",
@@ -110,7 +110,7 @@
         {
           "t": "Afficher la réponse en streaming",
           "ok": true,
-          "why": "Le texte existe dès 0,8 seconde, mais personne ne le voit avant 9. L'afficher au fil de l'eau supprime presque toute l'attente ressentie."
+          "why": "Le texte existe dès 0,8 seconde, mais personne ne le voit avant 9. L'afficher à mesure qu'il arrive supprime presque toute l'attente ressentie."
         }
       ],
       "takeaway": "Quand le premier texte arrive vite et l'écran reste vide, le problème est l'affichage."
@@ -123,12 +123,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un programme appelle Claude et attend un objet JSON complet, avec une échéance de 6 secondes. Presque toutes les réponses prennent entre 7 et 8 secondes : 0,6 seconde avant le premier token, puis la génération de 30 champs. Le programme en lit 12. Les 18 autres, des résumés et des citations, étaient prévus pour une page abandonnée. Que changes-tu ?",
+      "stem": "Un programme appelle Claude et attend un objet JSON complet, avec une échéance de 6 secondes. Presque toutes les réponses prennent entre 7 et 8 secondes : 0,6 seconde avant le premier token, puis la génération de 30 champs. Le programme en lit 12, tous courts. Les 18 autres sont des résumés et des citations, qu'affichait une page retirée du site en mars. Que changes-tu ?",
       "options": [
         {
           "t": "Streamer l'objet vers le programme",
           "ok": false,
-          "why": "Le programme a besoin de l'objet entier, donc de la fin. Le streaming aide une personne qui lit au fil de l'eau."
+          "why": "Le programme a besoin de l'objet entier, donc de la fin. Le streaming aide une personne qui lit le texte à mesure."
         },
         {
           "t": "Doubler les requêtes qui dépassent 5 secondes",
@@ -136,7 +136,7 @@
           "why": "Toutes les requêtes sont lentes, parce qu'elles écrivent trop. La seconde le serait autant. Ce levier vise une durée qui varie au hasard."
         },
         {
-          "t": "Retirer du schéma les champs abandonnés",
+          "t": "Réduire à 12 le nombre de champs du schéma",
           "ok": true,
           "why": "La génération prend presque tout le temps, et la plus grande part n'est lue par personne. On enlève du travail sans toucher au modèle."
         },
@@ -225,7 +225,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond en 7 secondes au p50 et en 48 secondes au p99. Les requêtes lentes ont autant d'appels et de tokens que les autres, et chacune redevient rapide quand on la rejoue. Leurs traces montrent 30 à 40 secondes passées dans l'outil qui lit les contrats. Que mets-tu en place ?",
+      "stem": "Un agent répond en 7 secondes au p50 et en 48 secondes au p99. Les requêtes lentes ont autant d'appels et de tokens que les autres, et chacune redevient rapide quand on la rejoue. Dans leurs traces, un seul appel d'outil, la lecture d'un contrat, prend 30 à 40 secondes au lieu d'une. Que mets-tu en place ?",
       "options": [
         {
           "t": "Un plafond de tours, avec une demande de conclure au dernier",
@@ -238,14 +238,14 @@
           "why": "L'attente n'est pas dans le modèle. Doubler l'appel aide quand la durée de génération varie au hasard, à travail égal."
         },
         {
-          "t": "Un timeout court sur la lecture des contrats, puis un nouvel essai",
+          "t": "Un timeout court sur les outils de lecture, puis un nouvel essai",
           "ok": true,
           "why": "L'attente est dans cet outil et ne se répète pas. Une lecture n'a pas d'effet de bord, donc on peut la relancer."
         },
         {
-          "t": "Un effort plus bas, pour raccourcir le travail de chaque appel",
+          "t": "Des lectures de contrats lancées en parallèle, avec `asyncio.gather`",
           "ok": false,
-          "why": "Le p50 baisserait un peu, et les 30 à 40 secondes resteraient. Ce levier vise des requêtes lentes qui écrivent davantage."
+          "why": "Une seule lecture prend tout ce temps, donc il n'y a rien à lancer en même temps qu'elle. Ce levier vise plusieurs lectures qui s'additionnent."
         }
       ],
       "takeaway": "Même travail et attente localisée : c'est un blocage, donc un timeout."

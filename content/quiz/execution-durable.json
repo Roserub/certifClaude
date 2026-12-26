@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelles sortes d'état une reprise d'agent doit-elle retrouver ?",
-      "a": "Conversation, fichiers de travail, effets externes déjà produits, avancement, configuration et compteurs de budget."
+      "a": "La conversation, les fichiers de travail, les effets externes déjà produits, l'avancement, la configuration et les compteurs de budget."
     },
     {
       "q": "Pourquoi enregistrer la réponse du modèle avant d'exécuter l'outil ?",
@@ -14,11 +14,11 @@
     },
     {
       "q": "De quoi se compose une bonne clé d'idempotence ?",
-      "a": "De l'intention métier, stable entre deux tentatives. Un UUID tiré à chaque essai ne déduplique rien."
+      "a": "De l'intention métier, stable entre deux tentatives. Un UUID tiré au hasard à chaque essai n'évite aucun doublon."
     },
     {
       "q": "Quelle différence entre checkpoint et event sourcing ?",
-      "a": "Le checkpoint est une photo de l'état. L'event sourcing garde un journal en ajout seul et recalcule l'état en le relisant."
+      "a": "Le checkpoint est une photo de l'état. L'event sourcing ajoute chaque fait à un journal, sans rien modifier, et recalcule l'état en le relisant."
     },
     {
       "q": "Pourquoi un appel à Claude se place-t-il dans une activité d'un moteur de workflow ?",
@@ -26,11 +26,11 @@
     },
     {
       "q": "Que restaure `rewindFiles()` dans l'Agent SDK ?",
-      "a": "Les fichiers édités par `Write`, `Edit` et `NotebookEdit`, à un point antérieur. Ni les écritures d'une commande Bash, ni les effets externes comme une PR ou un e-mail."
+      "a": "Les fichiers édités par `Write`, `Edit` et `NotebookEdit`, à un point antérieur. Ni les fichiers modifiés seulement par Bash ou par un sous-agent, ni les effets externes comme une pull request ou un e-mail."
     },
     {
       "q": "Que devient le thinking si l'on change de modèle en gardant l'historique intact ?",
-      "a": "La requête passe. Les blocs que le nouveau modèle ne sait pas lire sont écartés en silence."
+      "a": "La requête passe. L'API écarte sans erreur les blocs que le nouveau modèle ne sait pas lire."
     },
     {
       "q": "Une reprise après déploiement renvoie une erreur 400 sur les blocs de thinking. Cause probable ?",
@@ -217,7 +217,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent de trésorerie propose des virements en devises, dont le montant n'est connu qu'en fin d'analyse. Une directrice les approuve, en deux jours en moyenne, pendant que le taux de change bouge. Aujourd'hui, le pod reste actif, et chaque mise à jour du cluster perd la demande. Quelle conception convient ?",
+      "stem": "Un agent de trésorerie propose des virements en devises, dont le montant n'est connu qu'en fin d'analyse. Une directrice les approuve, en deux jours en moyenne. Aujourd'hui, le pod reste actif pendant ce temps, et chaque mise à jour du cluster perd la demande. Quelle conception convient ?",
       "options": [
         {
           "t": "Enregistrer la demande, arrêter le processus, puis l'exécuter telle quelle après accord",
@@ -281,7 +281,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un superviseur relance toute session silencieuse depuis cinq minutes. Hier, un nœud surchargé a figé un pod pendant six minutes, puis le pod a continué son travail. Deux pods ont écrit dans la même session, et le journal mêle deux suites de décisions. Que mettre en place ?",
+      "stem": "Un superviseur relance sur un autre pod toute session silencieuse depuis cinq minutes. Hier, un nœud surchargé a figé un pod pendant six minutes, puis le pod a continué son travail. Deux pods ont écrit dans la même session, et le journal mêle deux suites de décisions. Que mettre en place ?",
       "options": [
         {
           "t": "Une clé d'idempotence par action, déduite de la session et de l'étape",
@@ -350,7 +350,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un client Managed Agents exécute des outils custom dans ton cluster. Son pod redémarre pendant un appel qui crée une facture. La session continue côté serveur. Quelles mesures rendent la reprise correcte ? Choisis deux réponses.",
+      "stem": "Une application cliente de Managed Agents exécute des outils personnalisés dans ton cluster. Son pod redémarre pendant un appel qui crée une facture. La session continue côté serveur. Quelles mesures permettent de reprendre sans rater d'événement ni créer deux factures ? Choisis deux réponses.",
       "options": [
         {
           "t": "Recharger la conversation depuis un `sessionStore`, puis ouvrir une session",
@@ -373,12 +373,12 @@
           "why": "Les fichiers de la session n'ont pas été touchés : c'est ton client qui est tombé. Un volume sert quand l'agent tourne dans ton pod."
         },
         {
-          "t": "Noter l'identifiant de l'appel avant de l'exécuter, et le résultat avant l'envoi",
+          "t": "Donner l'identifiant de l'appel comme clé d'idempotence au service de facturation",
           "ok": true,
-          "why": "Au redémarrage, le client sait si la facture était en cours, et s'il a déjà un résultat à renvoyer."
+          "why": "La session attend toujours la réponse à cet appel, avec le même identifiant. Le client peut le rejouer : le service reconnaît la clé et ne crée pas de seconde facture."
         }
       ],
-      "takeaway": "La boucle survit chez Anthropic, l'outil custom reste sous ta responsabilité."
+      "takeaway": "La boucle survit chez Anthropic. L'outil personnalisé reste sous ta responsabilité."
     },
     {
       "id": "exd-11",
@@ -390,7 +390,7 @@
       "stem": "Un agent de migration reçoit `maxBudgetUsd: 5` à chaque appel au SDK. Un superviseur reprend la même session après chaque arrêt. Une tâche estimée à 4 $ en a coûté 38. Les journaux montrent neuf reprises : deux après la perte d'un nœud, sept après l'arrêt de l'agent sur son plafond. Quelle correction traite la cause ?",
       "options": [
         {
-          "t": "Quitter les nœuds préemptibles, pour que l'agent ne soit plus interrompu",
+          "t": "Quitter les nœuds spot, pour que l'agent ne soit plus interrompu",
           "ok": false,
           "why": "Sept reprises sur neuf suivent le plafond, pas la perte d'un nœud. Ce changement aiderait si les nœuds causaient les arrêts."
         },
@@ -419,7 +419,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant suit des analystes pendant des mois. Il doit retrouver les habitudes de rédaction de chacun, reprendre une analyse interrompue la veille, et savoir quels rapports sont déjà partis chez les clients. Où ranger ces trois informations ?",
+      "stem": "Un assistant suit des analystes pendant des mois. Il doit retrouver les habitudes de rédaction de chacun, reprendre une analyse interrompue la veille avec tous ses échanges et ses résultats d'outils, et savoir quels rapports sont déjà partis chez les clients. Où ranger ces trois informations ?",
       "options": [
         {
           "t": "Habitudes en mémoire, analyse dans la session, rapports envoyés en mémoire",
@@ -434,12 +434,12 @@
         {
           "t": "Habitudes en mémoire, analyse dans la session, rapports envoyés dans une table",
           "ok": true,
-          "why": "Trois durées, trois garants : des fichiers relus au démarrage, un journal, et une base écrite par le code qui envoie."
+          "why": "Chaque information a la durée qu'il lui faut : des fichiers relus au démarrage, la conversation enregistrée, et une base écrite par le code qui envoie."
         },
         {
           "t": "Habitudes en mémoire, analyse en mémoire, rapports envoyés dans une table",
           "ok": false,
-          "why": "Reprendre une analyse demande ses messages et ses résultats, donc la session. La mémoire garde des leçons, pas une conversation."
+          "why": "La mémoire garde des notes choisies par le modèle, pas tous les échanges ni tous les résultats. Elle suffirait pour reprendre à partir d'un simple résumé."
         }
       ],
       "takeaway": "Mémoire pour les habitudes, session pour la conversation, base pour les faits qui engagent."

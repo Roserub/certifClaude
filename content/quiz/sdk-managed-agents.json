@@ -42,7 +42,7 @@
     },
     {
       "q": "Quelles politiques de permission s'appliquent par défaut dans Managed Agents ?",
-      "a": "`always_allow` pour les outils intégrés et custom, `always_ask` pour les outils MCP."
+      "a": "`always_allow` pour les outils intégrés et personnalisés, `always_ask` pour les outils MCP."
     },
     {
       "q": "Dans l'Agent SDK, dans quel ordre un appel est-il tranché ?",
@@ -112,7 +112,7 @@
           "why": "Aucun outil d'exécution n'est disponible, donc il n'y a rien à approuver. Une règle comme `Bash(*)` serait suspecte si `Bash` figurait dans `tools`."
         }
       ],
-      "takeaway": "Sur du code non fiable : `settingSources: []`. Les hooks d'un dépôt sont du code qui s'exécute."
+      "takeaway": "Les hooks d'un dépôt sont du code qui s'exécute. Sur un dépôt non fiable, mets `settingSources: []`."
     },
     {
       "id": "sma-03",
@@ -144,7 +144,7 @@
           "why": "La boucle, le conteneur et l'historique sont fournis. Les deux conditions sont réunies : plateforme disponible et stockage accepté."
         }
       ],
-      "takeaway": "Tâche longue avec shell, sans équipe d'exploitation, stockage côté serveur accepté : Managed Agents."
+      "takeaway": "Managed Agents convient à une tâche longue avec shell, sans équipe d'exploitation, si le stockage côté serveur est accepté."
     },
     {
       "id": "sma-04",
@@ -274,7 +274,7 @@
           "why": "L'agent est une configuration versionnée : un seul objet, aucune création dans la requête, et un rollback par numéro de version."
         }
       ],
-      "takeaway": "Agent une fois, session à chaque exécution. Pense Deployment et Pod."
+      "takeaway": "L'agent se crée une fois, la session à chaque exécution, comme un Deployment et ses Pods."
     },
     {
       "id": "sma-08",
@@ -287,9 +287,9 @@
       "stem": "Un rapport hebdomadaire passe en scheduled deployment dans Managed Agents. L'agent lit les ventes par un serveur MCP interne, puis rédige. Personne n'a touché aux politiques de permission, et aucun client n'est connecté la nuit. L'équipe veut éviter une session qui attend sans fin et une dépense sans plafond. Choisis deux réponses.",
       "options": [
         {
-          "t": "Poser un budget en dollars, à la création de chaque session",
+          "t": "Fixer un budget en dollars dans la configuration du déploiement",
           "ok": true,
-          "why": "La plateforme vérifie ce plafond avant chaque requête au modèle, et met la session en pause quand il est atteint."
+          "why": "Le déploiement copie ce plafond sur chaque session qu'il crée. Quand il est atteint, la session se met en pause."
         },
         {
           "t": "Épingler la version de l'agent que le déploiement utilise chaque semaine",
@@ -321,7 +321,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une entreprise a choisi l'Agent SDK pour tous ses agents. Cinq équipes demandent une exception pour écrire leur propre boucle sur la Messages API. Quelles demandes sont justifiées ? Choisis deux réponses.",
+      "stem": "Une entreprise a choisi l'Agent SDK pour tous ses agents. Cinq équipes demandent à s'en passer, pour appeler la Messages API avec le Tool Runner ou avec leur propre boucle. Quelles demandes sont justifiées ? Choisis deux réponses.",
       "options": [
         {
           "t": "Un agent de livraison doit faire approuver chaque `git push` par un humain",
@@ -336,7 +336,7 @@
         {
           "t": "Un agent de migration doit reprendre sa conversation après une panne",
           "ok": false,
-          "why": "Le SDK écrit ses sessions et les reprend avec `resume`. Avec une boucle à soi, cette persistance serait à construire."
+          "why": "Le SDK écrit ses sessions et les reprend avec `resume`. Sans lui, cette persistance serait à construire."
         },
         {
           "t": "Un agent d'analyse de logs doit rendre un diagnostic conforme à un schéma",
@@ -349,7 +349,7 @@
           "why": "Il faut placer chaque appel dans une étape séparée. Un harness qui boucle seul ne se découpe pas ainsi."
         }
       ],
-      "takeaway": "Boucle à soi pour peu d'outils métier ou un contrôle étape par étape. SDK dès qu'il y a fichiers et shell."
+      "takeaway": "La Messages API convient à quelques outils métier ou à un contrôle étape par étape. L'Agent SDK convient dès qu'il faut des fichiers et un shell."
     },
     {
       "id": "sma-10",

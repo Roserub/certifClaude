@@ -5,7 +5,7 @@
     {"q": "pass@k ou pass^k pour un agent face au client ?", "a": "pass^k : la probabilité de réussir à chaque fois sur k essais. À 75 % par essai, pass^3 vaut 42 %, alors que pass@3 vaut 98 %."},
     {"q": "Quelle différence entre eval de capacité et eval de régression ?", "a": "La capacité part d'un taux bas et montre une marge de progrès. La régression reste proche de 100 % et une baisse déclenche une alerte."},
     {"q": "Que faire d'une eval saturée ?", "a": "La garder dans la suite de régression et écrire des tâches plus dures pour retrouver un signal."},
-    {"q": "Pourquoi repondérer le score d'un golden set ?", "a": "Les cas rares et graves y sont sur-représentés pour être mesurables. Le score global se recalcule avec les parts réelles du trafic, et chaque tranche se publie à part."},
+    {"q": "Pourquoi repondérer le score d'un golden set ?", "a": "Les cas rares et graves y sont surreprésentés pour être mesurables. Le score global se recalcule avec les parts réelles du trafic, et chaque tranche se publie à part."},
     {"q": "Quand noter la trajectoire d'un agent ?", "a": "Quand une règle de processus existe (demander une approbation, ne pas lire un secret) ou pour comprendre un échec. Sinon, on note l'outcome."},
     {"q": "Contamination ou surajustement ?", "a": "Contamination : le modèle peut voir la réponse (few-shot, fichier, historique d'un essai précédent). Surajustement : l'équipe a réglé le prompt sur les cas qui servent à annoncer le score."},
     {"q": "Quelles sont les six dimensions à passer en revue après une panne non détectée ?", "a": "Exactitude, groundedness, latence, coût, sûreté, sécurité. Puis les tranches de trafic et la forme d'interaction."},
@@ -85,7 +85,7 @@
     },
     {
       "id": "evals-07", "obj": ["A4.1", "D5.1"], "type": "single", "level": 2,
-      "stem": "Un assistant documentaire cite toujours une source, et le moteur ramène les bons documents. Des utilisateurs signalent pourtant que les passages cités ne disent pas ce que la réponse affirme. La suite vérifie l'exactitude sur 100 questions connues et la présence d'une citation. Quelle métrique ajouter en premier ?",
+      "stem": "Un assistant documentaire cite toujours une source, et le moteur ramène les bons documents. Pourtant, 8 % des réponses sont contestées, presque toujours juste après que l'utilisateur a ouvert la page citée. La suite vérifie l'exactitude sur 100 questions connues et la présence d'une citation. Quelle métrique ajouter en premier ?",
       "options": [
         {"t": "La part des affirmations soutenues par le passage qu'elles citent", "ok": true, "why": "C'est la groundedness, la dimension absente. La présence d'une citation ne dit rien de son contenu."},
         {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Le moteur ramène déjà les bons documents. Bonne métrique quand la réponse souffre d'un passage manquant."},
@@ -112,7 +112,7 @@
         {"t": "Élargir la marge du gate, d'après l'intervalle de confiance du lot", "ok": false, "why": "On masquerait un défaut de mesure, et une vraie perte de 8 points passerait ensuite. Bon réglage face au bruit des réponses."},
         {"t": "Réviser les réponses attendues, et dater chaque cas du lot", "ok": false, "why": "Claude n'a rien répondu, donc la référence n'est pas en cause. Bon réflexe quand une bonne réponse est notée fausse."},
         {"t": "Repartir d'un environnement neuf, et rejouer tous les cas", "ok": false, "why": "Les transcripts montrent des 429, pas des fichiers laissés par un autre essai. Bon réflexe contre une fuite entre essais."},
-        {"t": "Compter ces essais à part du score, et les relancer avec backoff", "ok": true, "why": "Une panne de plomberie ne doit pas entrer dans la note du modèle. Le nombre d'erreurs se publie à côté du score."}
+        {"t": "Compter ces essais à part du score, et les relancer avec backoff", "ok": true, "why": "Une panne d'infrastructure ne doit pas entrer dans la note du modèle. Le nombre d'erreurs se publie à côté du score."}
       ],
       "takeaway": "Sépare toujours l'échec du modèle de l'échec du banc de test."
     },
@@ -141,7 +141,7 @@
     },
     {
       "id": "evals-12", "obj": ["A4.2"], "type": "single", "level": 2,
-      "stem": "Claude remplit des fiches de paie de huit lignes. Une seule ligne fausse oblige à refaire la fiche. L'évaluation, faite par du code, annonce 98 % de lignes justes, avec des erreurs réparties au hasard. Le service paie dit pourtant refaire une fiche sur sept. Que changer dans l'évaluation ?",
+      "stem": "Claude remplit des fiches de paie de huit lignes. L'évaluation, faite par du code, annonce 98 % de lignes justes, avec des erreurs réparties au hasard. Le service paie dit pourtant refaire une fiche sur sept. Que changer dans l'évaluation ?",
       "options": [
         {"t": "Compter les lignes justes par rubrique, avec un minimum pour chacune", "ok": false, "why": "Les erreurs sont réparties au hasard, donc aucune rubrique ne ressortirait. Bon changement quand elles se concentrent quelque part."},
         {"t": "Compter les lignes justes sur un lot plus grand, tiré au hasard", "ok": false, "why": "0,98 puissance 8 = 0,85 : le lot actuel prédit déjà une fiche refaite sur sept. Bon changement quand la marge d'erreur est large."},

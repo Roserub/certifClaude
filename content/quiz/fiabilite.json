@@ -6,7 +6,7 @@
     },
     {
       "q": "Que fait le SDK par défaut quand un appel échoue ?",
-      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts et les codes 408, 409, 429 et 500 et plus. Il attend la durée de `retry-after`, sans jitter, sinon de 0,5 à 8 secondes avec du jitter."
+      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend de 0,5 à 8 secondes, avec du jitter."
     },
     {
       "q": "Quel cas d'échec le SDK ne réessaie-t-il jamais, bien qu'il soit passager ?",
@@ -89,7 +89,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Depuis 25 minutes, ton service reçoit des erreurs 529 sur Opus. Haiku répond normalement. Tes en-têtes `anthropic-ratelimit-*` montrent 70 % de quota restant. Le SDK épuise ses tentatives sur chaque requête. Quelle action a le plus de chances de rétablir le service ?",
+      "stem": "Depuis 25 minutes, ton service reçoit des erreurs 529 sur Opus. Haiku, qui passe tes evals sur cette tâche, répond normalement. Tes en-têtes `anthropic-ratelimit-*` montrent 70 % de quota restant. Le SDK épuise ses tentatives sur chaque requête. Quelle action a le plus de chances de rétablir le service ?",
       "options": [
         {
           "t": "Demander un palier d'usage supérieur, avec un quota plus large",
@@ -107,9 +107,9 @@
           "why": "Quelques secondes de plus couvrent une surcharge brève. Celle-ci dure depuis 25 minutes, donc on ajoute surtout du trafic perdu."
         },
         {
-          "t": "Router vers un autre modèle, déjà évalué sur la tâche",
+          "t": "Envoyer les requêtes à Haiku tant que la panne dure",
           "ok": true,
-          "why": "Un 529 vient de la capacité du service, sur un modèle précis. Un autre modèle répond : c'est le moment de basculer."
+          "why": "Un 529 vient de la capacité du service, ici sur un modèle précis. Un autre modèle répond et ses evals sont bonnes : c'est le moment de basculer."
         }
       ],
       "takeaway": "429 : agis sur ton débit. 529 qui dure : change de cible."
@@ -159,7 +159,7 @@
         {
           "t": "Un 429 avec le code `enforced_spend_limit_reached`",
           "ok": false,
-          "why": "C'est le plafond de dépense mensuel. Attendre quelques secondes ne change rien : il faut changer de palier ou attendre le retour de l'accès."
+          "why": "C'est le plafond de dépense mensuel. Attendre quelques secondes ne change rien : il faut demander un plafond plus haut ou attendre le mois suivant."
         },
         {
           "t": "Un 429 avec l'en-tête `retry-after: 12`",
@@ -333,9 +333,9 @@
           "why": "3 × 3 × 3 font les 27 appels. Une seule couche bornée ramène la demande à trois."
         },
         {
-          "t": "Demander un palier supérieur, pour absorber les nouvelles tentatives",
+          "t": "Demander un palier d'usage supérieur, pour absorber les tentatives",
           "ok": false,
-          "why": "Un 529 ne dépend pas de ton quota. Un palier plus haut laisserait passer encore plus d'appels perdus."
+          "why": "Un 529 ne dépend pas de ton quota. Un palier d'usage plus haut laisserait passer encore plus d'appels perdus."
         },
         {
           "t": "Joindre une clé d'idempotence à chaque appel des trois couches",
@@ -357,12 +357,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un extracteur lit des formulaires avec un schéma qui rend tous les champs obligatoires. 4 % des formulaires finissent en `stop_reason: \"schema_enforcement_failed\"`, et une seconde tentative échoue de la même façon. Ce sont tous des formulaires d'entreprise, où la date de naissance n'est jamais remplie. Quelle correction convient ?",
+      "stem": "Un extracteur lit des formulaires avec un schéma qui rend tous les champs obligatoires. Sur les formulaires d'entreprise, la case « date de naissance » est toujours vide. La plupart reviennent pourtant avec une date. Les autres finissent en `stop_reason: \"schema_enforcement_failed\"`, et une seconde tentative n'y change rien. Quelle correction convient ?",
       "options": [
         {
           "t": "Autoriser `null` pour la date de naissance dans le schéma",
           "ok": true,
-          "why": "Le schéma exige une valeur que ces formulaires n'ont pas. Le modèle pourra dire qu'elle manque au lieu d'échouer."
+          "why": "Le schéma exige une valeur que ces formulaires n'ont pas. Le modèle l'invente ou échoue. Avec `null`, il peut dire qu'elle manque."
         },
         {
           "t": "Relancer une troisième fois, avec un effort plus élevé",
@@ -390,7 +390,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de veille utilise la recherche web exécutée côté serveur. Sa plateforme tombe, et ton routeur envoie le trafic vers un autre cloud, avec le même modèle. Toutes ses requêtes y reviennent en 400, alors qu'un simple test « bonjour » passait chaque semaine. Quelle préparation aurait évité cette deuxième panne ?",
+      "stem": "Un agent de veille utilise la recherche web exécutée côté serveur. Sa plateforme tombe, et ton routeur envoie le trafic vers un autre cloud, avec le même modèle. Toutes ses requêtes y reviennent en 400, alors que le contrôle hebdomadaire de cette cible était au vert. Quelle préparation aurait évité cette deuxième panne ?",
       "options": [
         {
           "t": "Négocier sur l'autre cloud un quota calculé sans cache",

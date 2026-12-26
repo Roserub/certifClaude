@@ -1,12 +1,12 @@
 {
   "cards": [
-    {"q": "Qu'est-ce que la contrainte qui lie (binding constraint) ?", "a": "La limite qui réduit vraiment la liste des options. Si on la retirait, la réponse changerait. On la cherche avant de comparer la qualité."},
+    {"q": "Qu'est-ce que la contrainte limitante (*binding constraint*) ?", "a": "La limite qui réduit vraiment la liste des options. Si on la retirait, la réponse changerait. On la cherche avant de comparer la qualité."},
     {"q": "Comment comparer le coût de deux modèles quand un échec coûte de l'argent ?", "a": "Coût du modèle + taux d'échec × coût d'un échec, parmi les options qui respectent les limites dures."},
-    {"q": "La qualité est insuffisante et tous les faits sont dans le contexte. Dans quel ordre agir ?", "a": "Monter l'effort, puis passer au tier supérieur en repartant de son effort par défaut. Refaire la mesure à chaque étape."},
+    {"q": "La qualité est insuffisante et tous les faits sont dans le contexte. Dans quel ordre agir ?", "a": "Monter l'effort, puis passer au niveau de gamme (*tier*) supérieur, en repartant de son effort par défaut. Refaire la mesure à chaque étape."},
     {"q": "Quelle condition rend une cascade de modèles valable ?", "a": "Un signal d'échec fiable et bon marché, externe au modèle : test, schéma, total recalculé. Et un délai qui supporte deux passages."},
-    {"q": "Pourquoi baisser `max_tokens` n'économise-t-il pas ?", "a": "Claude ne voit pas cette limite. Il est coupé au milieu de son travail : tu paies l'échec, puis un nouvel essai."},
+    {"q": "Pourquoi baisser `max_tokens` ne fait-il rien économiser ?", "a": "Claude ne voit pas cette limite. Il est coupé au milieu de son travail : tu paies l'échec, puis un nouvel essai."},
     {"q": "Quelle est la différence entre `max_tokens`, un task budget et un plafond dans le harness ?", "a": "`max_tokens` coupe une réponse sans prévenir Claude. Le task budget est indicatif, visible par Claude, sur toute la boucle. Le plafond du harness garantit l'arrêt."},
-    {"q": "Context editing, compaction, memory tool : à quoi sert chacun ?", "a": "Context editing efface d'anciens résultats. La compaction résume quand la fenêtre se remplit. Le memory tool garde un savoir d'une session à l'autre."},
+    {"q": "Context editing, compaction, memory tool : à quoi sert chacun ?", "a": "Le context editing efface d'anciens résultats. La compaction résume quand la fenêtre se remplit. La memory tool garde un savoir d'une session à l'autre."},
     {"q": "Le context editing fait-il baisser la facture ?", "a": "Pas de façon fiable. Chaque passage réécrit du cache. Il sert à faire de la place, donc on efface rarement et par gros lots."},
     {"q": "Quand un orchestrateur bat-il un modèle unique ?", "a": "Quand le travail est volumineux et indépendant, ou trop gros pour une fenêtre. Sur une chaîne d'étapes dépendantes, un modèle unique bien réglé gagne."},
     {"q": "Que valent les points de qualité au-dessus du seuil exigé ?", "a": "Rien s'ils font violer une limite dure. Sinon, ils valent le coût des échecs évités, à comparer à leur prix."},

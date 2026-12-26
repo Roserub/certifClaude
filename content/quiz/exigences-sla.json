@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelles sont les trois sources possibles d'une garantie ?",
-      "a": "La construction (code, droits, schéma), la mesure (un taux observé sur le comportement du modèle) et un tiers (API, cloud, CRM)."
+      "a": "Ton code (garantie par construction), une mesure du modèle (un taux) et un tiers (API, cloud, CRM)."
     },
     {
       "q": "Quand a-t-on le droit d'écrire « jamais » dans un SLA ?",
@@ -10,7 +10,7 @@
     },
     {
       "q": "Quels sont les six éléments d'un SLO sur la qualité ?",
-      "a": "Indicateur, population, seuil, fenêtre, méthode de mesure et conséquence."
+      "a": "L'indicateur, la population, le seuil, la fenêtre, la méthode de mesure et la conséquence."
     },
     {
       "q": "Comment calcule-t-on la disponibilité de composants tous nécessaires à une requête ?",
@@ -26,7 +26,7 @@
     },
     {
       "q": "Zéro erreur sur 300 cas testés : quel taux d'erreur réel reste plausible ?",
-      "a": "Jusqu'à environ 1 %, par la règle de trois : 3 divisé par le nombre de cas."
+      "a": "Jusqu'à environ 1 %, par la règle des 3/n : 3 divisé par le nombre de cas."
     },
     {
       "q": "Quelle est la différence entre SLI, SLO et SLA ?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Pourquoi un taux de réponses HTTP 200 ne suffit-il pas comme SLI ?",
-      "a": "Une réponse 200 peut être un refus, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir l'événement réussi."
+      "a": "Une réponse 200 peut être un refus, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir ce qu'est un succès."
     },
     {
       "q": "Un délai est promis jour et nuit, mais une étape attend une signature humaine. Que faire ?",
@@ -85,7 +85,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client demande 99,9 % de disponibilité par mois. Pendant une panne, un numéro de ticket suffit à ses utilisateurs. Chaque réponse traverse une passerelle à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %. L'équipe peut ajouter une file juste après la passerelle. Quel engagement peut-elle tenir ?",
+      "stem": "Un client demande 99,9 % de disponibilité par mois. Pendant une panne, un numéro de ticket suffit à ses utilisateurs. Chaque réponse traverse une passerelle à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %. L'équipe peut ajouter, juste après la passerelle, une file disponible à 99,99 %. Quel engagement peut-elle tenir ?",
       "options": [
         {
           "t": "99,9 % des demandes reçoivent une réponse, grâce à un modèle de secours",
@@ -105,7 +105,7 @@
         {
           "t": "99,9 % des demandes reçoivent une réponse ou un ticket en moins de 10 secondes",
           "ok": true,
-          "why": "Le ticket ne dépend que de la passerelle, à 99,95 %, et de la file. La panne du modèle retarde la réponse sans casser l'engagement."
+          "why": "Le ticket ne dépend que de la passerelle et de la file, qui donnent ensemble 99,94 %. La panne du modèle retarde la réponse sans casser l'engagement."
         }
       ],
       "takeaway": "On ne promet pas plus que le produit des dépendances, sauf si l'architecture en retire du chemin critique."
@@ -342,7 +342,7 @@
           "why": "Le taux est à 99,8 %, donc la bascule ne se déclencherait pas. Elle protège d'une panne du fournisseur."
         }
       ],
-      "takeaway": "Définis l'événement réussi avant de fixer le seuil. Un code 200 ne dit pas que la réponse est utilisable."
+      "takeaway": "Définis ce qu'est un succès avant de fixer le seuil. Un code 200 ne dit pas que la réponse est utilisable."
     },
     {
       "id": "sla-10",
@@ -351,12 +351,12 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "Un prospect veut un assistant qui répond à ses assurés. Il écrit : « L'IA ne devra pas se tromper, comme nos conseillers. » Quelle question de discovery fait le plus avancer la rédaction de cette clause ?",
+      "stem": "Un prospect veut un assistant qui répond à ses assurés, à la place d'un centre d'appels. Il écrit : « L'IA ne devra jamais se tromper. » Quelle question de discovery fait le plus avancer la rédaction de cette clause ?",
       "options": [
         {
-          "t": "« Que fait un assuré quand le service est en panne ? »",
+          "t": "« Accepteriez-vous 99 % de réponses exactes ? »",
           "ok": false,
-          "why": "La réponse sert à définir un mode dégradé. C'est la bonne question face à « toujours disponible »."
+          "why": "Le client répondrait au jugé : personne ne sait si 99 % fait mieux ou moins bien qu'aujourd'hui. C'est une bonne question une fois la référence connue."
         },
         {
           "t": "« Deux assurés doivent-ils lire exactement les mêmes mots ? »",
@@ -364,9 +364,9 @@
           "why": "La réponse sert à choisir entre un schéma, une règle et un texte stocké. C'est la bonne question face à « toujours pareil »."
         },
         {
-          "t": "« Attendez-vous le premier mot ou la réponse complète ? »",
+          "t": "« Êtes-vous prêt à payer le modèle le plus puissant ? »",
           "ok": false,
-          "why": "La réponse décide du streaming et du modèle. C'est la bonne question face à « instantané »."
+          "why": "Un modèle plus puissant se trompe moins souvent, mais jamais zéro fois. La question sert quand le seuil est fixé et que les evals le manquent."
         },
         {
           "t": "« Quel est le taux d'erreur mesuré de vos conseillers ? »",
@@ -374,7 +374,7 @@
           "why": "La question remplace un absolu par une référence chiffrée. On peut alors fixer un seuil et choisir les contrôles."
         }
       ],
-      "takeaway": "Compare au processus actuel mesuré, jamais à une perfection supposée."
+      "takeaway": "Compare au processus actuel, mesuré, et non à une perfection supposée."
     },
     {
       "id": "sla-11",

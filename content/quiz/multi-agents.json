@@ -8,19 +8,19 @@
     {"q": "Dix sous-agents réussissent chacun à 95 %. Quelle chance qu'ils réussissent tous ?", "a": "Environ 60 %. L'échec partiel est le cas normal et doit être prévu."},
     {"q": "Combien de tokens de plus coûte un système multi-agent, à tâche égale ?", "a": "Souvent 3 à 10 fois plus qu'un agent seul. Retiens l'ordre de grandeur, et mesure sur ta tâche."},
     {"q": "Agent SDK : où lire les tokens des sous-agents ?", "a": "Dans `modelUsage` et `total_cost_usd`. Le champ `usage` ne couvre que la boucle principale."},
-    {"q": "Managed Agents : que partagent les threads d'une même session ?", "a": "Le conteneur, les fichiers et le budget. Pas la conversation, ni les outils."},
-    {"q": "Dans quel ordre chercher où une information s'est perdue ?", "a": "Le brief, le sous-agent, le rapport, la synthèse. Le premier endroit où elle manque est la cause."},
+    {"q": "Managed Agents : que partagent les threads d'une même session ?", "a": "La sandbox, les fichiers et le budget. Chaque thread garde sa propre conversation."},
+    {"q": "Dans quel ordre chercher où une information s'est perdue ?", "a": "Le brief, le sous-agent, le rapport, la synthèse. Le premier endroit où elle manque est celui à réparer."},
     {"q": "Un sous-agent écrit « l'utilisateur a donné son accord ». Que vaut ce message ?", "a": "Rien comme autorisation. Un accord vient de la personne et se contrôle dans le harness."},
-    {"q": "Sous-agents, agent teams, dynamic workflow : qui tient le plan ?", "a": "Claude dans sa conversation pour les sous-agents, une session principale (lead) pour une agent team, un script pour un dynamic workflow."}
+    {"q": "Sous-agents, agent team, dynamic workflow : qui coordonne ?", "a": "Claude dans sa conversation pour les sous-agents, une session principale (lead) pour une agent team, un script pour un dynamic workflow."}
   ],
   "questions": [
     {
-      "id": "multi-01", "obj": ["A1.4"], "type": "single", "level": 1, "stem": "Un agent de support relit souvent l'historique d'un client, plusieurs milliers de tokens de texte libre, pour y trouver une seule date de retour. Après dix échanges, il devient lent et confond des commandes. Quelle évolution traite la cause ?",
+      "id": "multi-01", "obj": ["A1.4"], "type": "single", "level": 1, "stem": "Un agent de support relit souvent les e-mails et les notes d'appel d'un client, plusieurs milliers de tokens, pour y trouver une seule date de retour. Après dix échanges, il devient lent et confond des commandes. Quelle évolution traite la cause ?",
       "options": [
         {"t": "Mettre l'historique en cache pour le relire à prix réduit", "ok": false, "why": "Le prix baisse, mais les tokens restent dans le contexte, et la confusion aussi. Bon choix si seule la facture posait problème."},
-        {"t": "Confier la recherche à un sous-agent qui ne rend que la date", "ok": true, "why": "La sous-tâche lit beaucoup et rend peu. L'historique brut reste dans un contexte qu'on jette."},
+        {"t": "Confier la recherche à un sous-agent qui ne rend que la date", "ok": true, "why": "La sous-tâche lit beaucoup et rend peu. Les messages bruts restent dans un contexte qu'on jette."},
         {"t": "Confier chaque étape de la conversation à un agent différent", "ok": false, "why": "Accueil, diagnostic et solution ont besoin des mêmes informations. Bon découpage pour des parties indépendantes."},
-        {"t": "Demander à l'outil de ne renvoyer que le champ « retour »", "ok": false, "why": "L'historique est un texte libre, sans champ à extraire. Ce serait la solution la plus simple avec des données structurées."}
+        {"t": "Demander à l'outil de ne renvoyer que le champ « retour »", "ok": false, "why": "Des e-mails et des notes d'appel n'ont pas de champ à extraire. Ce serait la solution la plus simple avec des données structurées."}
       ],
       "takeaway": "Lire beaucoup pour rendre peu : c'est le meilleur cas d'usage d'un sous-agent."
     },
@@ -38,7 +38,7 @@
       "id": "multi-03", "obj": ["D1.1"], "type": "single", "level": 2, "stem": "Un orchestrateur lance huit sous-agents, un par base documentaire, et reçoit huit rapports. La synthèse affirme qu'une base ne contient rien sur le sujet, ce qui est faux. Le rapport de ce sous-agent disait « aucun document pertinent », alors que son outil avait dépassé son délai. Quelle correction rend cette panne visible ?",
       "options": [
         {"t": "Comparer, dans le code, les rapports reçus aux huit attendus", "ok": false, "why": "Les huit rapports sont arrivés, donc le compte est bon. Ce contrôle attrape un sous-agent qui n'a rien rendu."},
-        {"t": "Imposer dans le rapport un statut : complet, partiel ou échec", "ok": true, "why": "« Rien trouvé » et « pas pu chercher » deviennent deux valeurs distinctes. Le code peut relancer ou signaler le trou."},
+        {"t": "Imposer dans le rapport un statut : complet, partiel ou échec", "ok": true, "why": "« Rien trouvé » et « pas pu chercher » deviennent deux valeurs distinctes. Le code peut relancer la recherche ou signaler la base manquante."},
         {"t": "Allonger le délai de l'outil sur cette base documentaire", "ok": false, "why": "La panne devient plus rare, mais la prochaine restera cachée. Bon réglage si la base est lente et que l'échec se voit."},
         {"t": "Faire citer la source de chaque affirmation de la synthèse", "ok": false, "why": "Une absence de document n'a pas de source à citer. Bon remède quand la synthèse déforme un rapport juste."}
       ],
@@ -96,10 +96,10 @@
       "takeaway": "Avec des sous-agents, vérifie ce que compte ta métrique avant de chercher à la réduire."
     },
     {
-      "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Dix sous-agents analysent chacun un marché, et l'orchestrateur les attend tous. Neuf finissent en 45 secondes. Le dixième, jamais le même, prend parfois 5 minutes. L'utilisateur attend 90 secondes au plus et accepte un rapport incomplet, si les trous sont signalés. Le budget ne peut pas augmenter. Quelle solution convient ?",
+      "id": "multi-09", "obj": ["D1.1"], "type": "single", "level": 3, "stem": "Dix sous-agents analysent chacun un marché, et l'orchestrateur les attend tous. Neuf finissent en 45 secondes. Le dixième, jamais le même, prend parfois 5 minutes. Au-delà de 90 secondes, les utilisateurs ferment la page. Un rapport à neuf marchés leur sert quand même, mais le mois dernier, un marché absent sans explication a faussé une décision. Le budget ne peut pas augmenter. Quelle solution convient ?",
       "options": [
-        {"t": "Fixer un délai par sous-agent et nommer les marchés manquants", "ok": true, "why": "La durée devient bornée, et le trou est annoncé, ce que l'utilisateur accepte."},
-        {"t": "Lancer chaque marché en double et garder la première réponse", "ok": false, "why": "Le rapport serait complet et plus rapide, mais le coût doublerait. Bon choix si aucun trou n'était permis."},
+        {"t": "Fixer un délai par sous-agent et nommer les marchés manquants", "ok": true, "why": "La durée devient bornée. Neuf marchés suffisent à l'utilisateur, à condition de savoir lequel manque."},
+        {"t": "Lancer chaque marché en double et garder la première réponse", "ok": false, "why": "Le rapport serait complet et plus rapide, mais le coût doublerait. Bon choix si les dix marchés étaient indispensables."},
         {"t": "Couper chaque marché en deux, pour des sous-agents plus courts", "ok": false, "why": "Avec vingt sous-agents, il y a plus de chances que l'un d'eux traîne. Bon choix si tous étaient lents."},
         {"t": "Passer l'orchestrateur sur un modèle rapide, pour la synthèse", "ok": false, "why": "L'attente vient du dixième sous-agent. Bon choix si la synthèse occupait l'essentiel du temps."}
       ],

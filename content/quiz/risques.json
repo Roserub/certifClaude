@@ -44,7 +44,7 @@
         {"t": "Un rate limit plus élevé pour l'organisation, et une alerte à 80 %", "ok": false, "why": "L'import suivant peut absorber aussi cette nouvelle limite. Bon choix quand tous les clients grandissent en même temps."},
         {"t": "Une clé d'API par client, et un suivi de la dépense de chaque clé", "ok": false, "why": "Des clés séparées partagent toujours le même rate limit. Bon choix pour attribuer les coûts ou révoquer un accès."}
       ],
-      "takeaway": "Un quota partagé sans découpage par tenant est un risque de voisin glouton."
+      "takeaway": "Un quota partagé, sans part réservée à chaque tenant, crée un risque de voisin bruyant (*noisy neighbor*)."
     },
     {
       "id": "risques-04", "obj": ["A5.3"], "type": "single", "level": 3,
@@ -93,11 +93,11 @@
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Quatre agents, une seule correction possible ce mois-ci. Horaires : il en annonce parfois d'anciens, corrigés le jour même (score résiduel 24). Paie : il peut effacer un exercice sans sauvegarde, et on le verrait à la clôture (20). Relances : il en envoie en double, avec excuses au client (18). Devis : sa mise en page saute, à refaire en minutes (15). Lequel corriger ?",
+      "stem": "Quatre agents, une seule correction possible ce mois-ci. Le score résiduel multiplie probabilité, impact et difficulté de détection. Horaires : il en annonce parfois d'anciens, corrigés le jour même (4×3×2 = 24). Paie : il peut effacer un exercice qui n'a aucune copie, et on le verrait à la clôture (1×5×4 = 20). Relances : il en envoie en double, avec excuses au client (3×3×2 = 18). Devis : sa mise en page saute, à refaire en minutes (5×1×2 = 10). Lequel corriges-tu ?",
       "options": [
         {"t": "L'agent des horaires", "ok": false, "why": "Il a le score le plus haut, mais son erreur se répare le jour même. Bon choix si les quatre dommages étaient réparables."},
         {"t": "L'agent des devis", "ok": false, "why": "Son défaut est fréquent, visible et réparé en quelques minutes. C'est le plus faible score des quatre."},
-        {"t": "L'agent de paie", "ok": true, "why": "Le score sert à trier, pas à décider seul. Un dommage grave et irréversible passe devant, et retirer le droit d'effacer coûte peu."},
+        {"t": "L'agent de paie", "ok": true, "why": "Les données seraient perdues pour de bon. Un dommage grave et irréversible passe devant le score, même quand il est peu probable."},
         {"t": "L'agent des relances", "ok": false, "why": "Un doublon gêne le client et se rattrape par un message. Rien n'est perdu pour de bon."}
       ],
       "takeaway": "L'irréversible et grave passe d'abord, même avec un score plus bas."

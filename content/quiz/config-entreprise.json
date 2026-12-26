@@ -55,24 +55,24 @@
   ],
   "questions": [
     {
-      "id": "config-01", "obj": ["D8.4"], "type": "single", "level": 3, "stem": "Le MDM d'une entreprise livre quarante règles, dont un `deny` sur `.env`. Hier, un administrateur a ajouté un message d'accueil dans la console, vide jusque-là. Ce matin, Claude lit de nouveau `.env` sur tous les postes. L'entreprise veut garder les deux canaux. Que fais-tu ?",
+      "id": "config-01", "obj": ["D8.4"], "type": "single", "level": 3, "stem": "Le MDM d'une entreprise livre quarante règles, dont un `deny` sur `.env`. Hier, un administrateur a ajouté un message d'accueil dans la console, vide jusque-là. Ce matin, Claude lit de nouveau `.env` sur tous les postes, et `/status` classe le MDM parmi les sources ignorées. L'entreprise veut garder les deux canaux. Que fais-tu ?",
       "options": [
         {"t": "Poser `forceRemoteSettingsRefresh: true` dans le MDM", "ok": false, "why": "La politique distante arrive bien. Bon réglage si des sessions démarraient sans elle après une panne réseau."},
-        {"t": "Mettre `managedSourcesBehavior` à `\"merge\"` dans le MDM", "ok": false, "why": "La fusion se demande dans le canal le plus haut. La console passe devant et n'en dit rien."},
+        {"t": "Mettre `managedSourcesBehavior` à `\"merge\"` dans le MDM", "ok": false, "why": "Le MDM est ignoré, donc cette clé le serait aussi. La fusion se demande dans le canal le plus haut."},
         {"t": "Mettre `managedSourcesBehavior` à `\"merge\"` dans la console", "ok": true, "why": "Par défaut, le premier canal non vide écarte les autres. La console est le plus haut, donc la fusion se demande là. Vérifie ensuite avec `/status`."},
         {"t": "Recopier dans la console la règle `deny` sur `.env`", "ok": false, "why": "Une règle revient, les trente-neuf autres restent éteintes. Tout recopier irait pour un canal unique."}
       ],
       "takeaway": "Quand un canal en écarte un autre, une clé anodine peut éteindre toute une politique. Décide comment les canaux se composent, puis vérifie sur un poste."
     },
     {
-      "id": "config-02", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre par MDM une liste `allowedMcpServers` de six serveurs, visés par leur URL. Un développeur ajoute un septième serveur à la même liste, dans ses réglages utilisateur, et il se connecte. Seuls les six serveurs doivent rester possibles. Quelle clé gérée ajouter ?",
+      "id": "config-02", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre par MDM une liste `allowedMcpServers` de six serveurs, visés par leur URL. Un développeur ajoute un septième serveur à la même liste, dans ses réglages utilisateur, et il se connecte. Seuls les six serveurs doivent rester possibles. Que fais-tu ?",
       "options": [
-        {"t": "`allowManagedMcpServersOnly`, à `true`", "ok": true, "why": "Les listes s'additionnent entre niveaux. Avec ce verrou, seule la liste gérée compte."},
-        {"t": "`allowManagedPermissionRulesOnly`, à `true`", "ok": false, "why": "Ce verrou porte sur les règles de permission. Bon choix si le développeur avait ajouté une règle `allow`."},
-        {"t": "`deniedMcpServers`, avec l'URL de ce septième serveur", "ok": false, "why": "Un huitième serveur passerait. Bon choix pour bloquer vite un serveur précis."},
-        {"t": "`managedMcpServers`, avec les six serveurs approuvés", "ok": false, "why": "Cette clé fournit des serveurs à tous, en plus des leurs. Elle n'en retire aucun."}
+        {"t": "Ajouter `allowManagedMcpServersOnly` à la politique du MDM", "ok": true, "why": "Les listes s'additionnent entre niveaux. Avec ce verrou, seule la liste gérée compte."},
+        {"t": "Ajouter `allowManagedPermissionRulesOnly` à la politique du MDM", "ok": false, "why": "Ce verrou porte sur les règles de permission. Bon choix si le développeur avait ajouté une règle `allow`."},
+        {"t": "Ajouter l'URL du septième serveur à `deniedMcpServers`", "ok": false, "why": "Un huitième serveur passerait. Bon choix pour bloquer vite un serveur précis."},
+        {"t": "Livrer la même liste par la console, qui passe avant le MDM", "ok": false, "why": "Changer de canal ne ferme pas la liste : le développeur pourrait encore la compléter. Bon choix pour atteindre les sessions cloud."}
       ],
-      "takeaway": "Une liste gérée se complète par le bas tant que son verrou n'est pas posé."
+      "takeaway": "Un développeur peut compléter une liste gérée tant que son verrou n'est pas posé."
     },
     {
       "id": "config-03", "obj": ["A7.2", "D8.4"], "type": "multi", "level": 3, "stem": "Des hooks d'audit sont livrés depuis la console claude.ai. Ils tournent sur les postes, jamais dans la CI, où `claude -p` utilise une clé API de la Claude Console. Quels changements suffisent, chacun seul, à les appliquer en CI ? Choisis deux réponses.",
@@ -98,7 +98,7 @@
     {
       "id": "config-05", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "La politique gérée contient `sandbox.enabled: true` et `sandbox.allowUnsandboxedCommands: false`. Sur des postes Linux, un paquet requis manque. Claude Code y refuse une première commande, annonce que la sandbox est coupée pour la session, puis exécute les suivantes sans elle. L'audit exige que toute commande soit isolée. Que fais-tu ?",
       "options": [
-        {"t": "Installer le paquet et poser `allowManagedDomainsOnly: true`", "ok": false, "why": "Cette clé verrouille la liste des domaines. Le prochain poste mal préparé exécuterait encore ses commandes sans isolation."},
+        {"t": "Installer le paquet et vérifier chaque semaine sa présence sur le parc", "ok": false, "why": "Entre deux vérifications, un poste mal préparé exécuterait encore ses commandes sans isolation. Bon complément pour préparer les postes."},
         {"t": "Installer le paquet et poser `sandbox.failIfUnavailable: true`", "ok": true, "why": "L'isolation revient, et Claude Code refuse de démarrer sur un poste où la sandbox ne peut pas fonctionner."},
         {"t": "Passer ces postes en mode `dontAsk`, avec une allowlist courte", "ok": false, "why": "Moins de commandes passeraient, mais toujours sans isolation. Bon réglage pour une CI."},
         {"t": "Demander l'accord du développeur avant chaque commande Bash", "ok": false, "why": "Une commande approuvée tournerait quand même sans isolation. Un accord dit qui décide, pas dans quelles limites."}
@@ -155,14 +155,14 @@
         {"t": "Une entrée `serverUrl` dans l'allowlist gérée", "ok": true, "why": "L'URL identifie le service approuvé et écarte les copies."},
         {"t": "Un compte de service unique, limité aux tickets", "ok": false, "why": "Le journal ne dirait plus qui a agi. Bon choix pour une tâche planifiée, sans utilisateur derrière."}
       ],
-      "takeaway": "Plus un objet partagé peut agir, plus la barre monte : propriétaire, identité, moindre privilège, approbation vérifiable."
+      "takeaway": "Plus un objet partagé peut agir, plus les conditions sont strictes : propriétaire, identité, moindre privilège, approbation vérifiable."
     },
     {
-      "id": "config-11", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Sur une offre Enterprise, la configuration générale de la console interdit `bypassPermissions`. Une configuration de groupe « Plateforme » règle les domaines de la sandbox pour cette équipe et ne parle pas des modes. Une semaine après, ses ingénieurs peuvent encore utiliser ce mode. Quelle correction convient ?",
+      "id": "config-11", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre toute sa politique par la console, sur une offre Enterprise. La configuration générale interdit `bypassPermissions`. Une configuration de groupe « Plateforme » règle les domaines de la sandbox, dont cette équipe a besoin, et ne parle pas des modes. Une semaine après, ses ingénieurs peuvent encore utiliser ce mode. Quelle correction convient ?",
       "options": [
         {"t": "Retirer « Plateforme », pour que la configuration générale s'applique", "ok": false, "why": "L'interdiction reviendrait, mais l'équipe perdrait ses domaines. Bon choix si ce groupe n'avait aucun besoin propre."},
         {"t": "Écrire l'interdiction dans « Plateforme », en plus de la générale", "ok": true, "why": "Un membre reçoit une seule configuration, sans fusion. Une règle commune doit donc figurer dans chacune."},
-        {"t": "Mettre `managedSourcesBehavior` à `\"merge\"` dans la générale", "ok": false, "why": "Cette clé fusionne des canaux, comme la console et le MDM. Elle ne fusionne pas les groupes de la console."},
+        {"t": "Mettre `managedSourcesBehavior` à `\"merge\"` dans la générale", "ok": false, "why": "Cette clé fusionne des canaux, comme la console et le MDM. Ici, il n'y en a qu'un, et ses configurations de groupe ne fusionnent pas."},
         {"t": "Redémarrer Claude Code sur les postes, pour relancer la synchronisation", "ok": false, "why": "La console est relue chaque heure, et une semaine a passé. Bon réflexe juste après une modification."}
       ],
       "takeaway": "Des configurations qui se remplacent obligent à répéter chaque règle commune. Fais vérifier cette répétition par un test."

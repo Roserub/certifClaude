@@ -9,12 +9,12 @@
       "a": "Dans le span, l'entrée **inclut** les lectures et écritures de cache. Dans la réponse de l'API, elle les **exclut**."
     },
     {
-      "q": "Que voit le tracing de l'API que le SDK ne voit pas ?",
-      "a": "Chaque passage du modèle dans une requête, les server tools, les outils du connecteur MCP et les tours d'une session Managed Agents."
+      "q": "Que montrent les traces de l'API que le SDK ne voit pas ?",
+      "a": "Chaque passage du modèle dans une requête, les outils serveur (*server tools*), les outils du connecteur MCP et les tours d'une session Managed Agents."
     },
     {
-      "q": "Que voit le tracing du SDK que l'API ne voit pas ?",
-      "a": "Tes outils exécutés côté client. Il fonctionne aussi sur Bedrock, Vertex AI et Foundry."
+      "q": "Que montrent les traces du SDK que l'API ne voit pas ?",
+      "a": "Tes outils exécutés côté client. Elles existent aussi quand tu passes par Bedrock, Vertex AI et Foundry."
     },
     {
       "q": "Que se passe-t-il si `traceparent` arrive avec le drapeau `sampled` à zéro ?",
@@ -22,7 +22,7 @@
     },
     {
       "q": "Comment reconstituer une session Managed Agents répartie sur plusieurs traces ?",
-      "a": "Regrouper par `anthropic.session.id` pour la session entière, ou par `gen_ai.conversation.id` pour un seul thread."
+      "a": "Regrouper par `anthropic.session.id` pour la session entière, ou par `gen_ai.conversation.id` pour le fil d'un seul agent."
     },
     {
       "q": "Que peut-on voir du thinking ?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "Quels champs enregistrer pour tracer l'ancrage d'une réponse ?",
-      "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, ceux qui ont été gardés après reranking, et les citations."
+      "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, la liste de ceux que le reranking a gardés, et les citations."
     },
     {
       "q": "Le ZDR couvre-t-il les prompts exportés vers ton backend d'observabilité ?",
@@ -42,11 +42,11 @@
     },
     {
       "q": "Pourquoi ne pas facturer tes clients à partir des spans ?",
-      "a": "Leur livraison est au mieux : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise la Usage and Cost Analytics API."
+      "a": "Ils sont livrés sans garantie (*best effort*) : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise la Usage and Cost Analytics API."
     },
     {
       "q": "`diagnostics` vaut `null` et `cache_read_input_tokens` vaut 0 au troisième tour. Que conclure ?",
-      "a": "La requête n'a pas divergé. L'entrée a expiré, ou le préfixe est sous la taille minimale. Au premier tour, `null` serait normal. Et `{\"cache_miss_reason\": null}` voudrait dire que la comparaison n'était pas finie."
+      "a": "La requête n'a pas divergé. La copie en cache a expiré, ou le préfixe est sous la taille minimale. Au premier tour, `null` serait normal. Et `{\"cache_miss_reason\": null}` voudrait dire que la comparaison n'était pas finie."
     },
     {
       "q": "Pourquoi ne pas garder un span racine ouvert pendant toute une session de plusieurs jours ?",
@@ -77,7 +77,7 @@
         {
           "t": "Transporter `traceparent` dans les métadonnées de chaque message de la file",
           "ok": true,
-          "why": "Une file n'a pas de headers HTTP, donc le contexte s'y perd. Le worker l'extrait, et ses spans rejoignent la trace de la tâche."
+          "why": "Une file n'a pas d'en-têtes HTTP, donc le contexte s'y perd. Le worker l'extrait, et ses spans rejoignent la trace de la tâche."
         },
         {
           "t": "Passer l'échantillonnage des workers à 100 %, et garder les traces plus longtemps",
@@ -94,12 +94,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un tableau de bord additionne `gen_ai.usage.input_tokens` et `gen_ai.usage.cache_read.input_tokens` sur les spans `anthropic.messages.create`. Seul le tracing de l'API est actif. Le total dépasse le rapport d'usage officiel, et l'écart est égal au volume lu depuis le cache. Quelle correction donne le bon chiffre ?",
+      "stem": "Un tableau de bord additionne `gen_ai.usage.input_tokens` et `gen_ai.usage.cache_read.input_tokens` sur les spans `anthropic.messages.create`. Seules les traces de l'API sont actives. Le tableau affiche 19 millions de tokens d'entrée. Le rapport d'usage officiel en compte 10 millions, dont 9 millions lus depuis le cache. Quelle correction donne le bon chiffre ?",
       "options": [
         {
           "t": "Garder une seule source, car le SDK et l'API tracent la même requête",
           "ok": false,
-          "why": "Le tracing du SDK n'est pas actif, donc il n'y a qu'une source. Avec les deux, l'écart serait bien plus grand."
+          "why": "Les traces du SDK ne sont pas actives, donc il n'y a qu'une source. Avec les deux, le tableau afficherait 38 millions."
         },
         {
           "t": "Compter `gen_ai.usage.input_tokens` seul, car il contient déjà le cache",
@@ -107,9 +107,9 @@
           "why": "Dans les spans, l'entrée inclut les lectures et les écritures de cache. Les ajouter les compte deux fois."
         },
         {
-          "t": "Dédupliquer par trace id et span id, car un span peut arriver deux fois",
+          "t": "Dédupliquer les spans par identifiant, car un span peut arriver deux fois",
           "ok": false,
-          "why": "Un doublon de livraison gonflerait toute l'entrée. Ici, l'écart est exactement celui des lectures de cache."
+          "why": "Un doublon de livraison gonflerait aussi l'entrée hors cache. Ici, les 9 millions en trop sont exactement les lectures de cache."
         },
         {
           "t": "Compter aussi les spans `anthropic.model_request`, où se trouve la compaction",
@@ -127,12 +127,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un hôpital utilise Claude sous Zero Data Retention. 3 % des synthèses oublient un traitement. L'équipe veut savoir si le document manquait, si la réponse a été coupée ou si Claude l'a ignoré. La règle interne interdit de copier un texte de patient hors du dossier médical, même masqué. Que tracer ?",
+      "stem": "Un hôpital utilise Claude sous Zero Data Retention. 3 % des synthèses oublient un traitement. L'équipe veut savoir si le document manquait, si la réponse a été coupée ou si Claude l'a ignoré. Selon la règle interne, aucune donnée de santé ne sort du dossier médical. Que tracer ?",
       "options": [
         {
-          "t": "Les prompts masqués, dans un coffre chiffré et purgé après sept jours",
+          "t": "Les prompts sans le nom du patient, dans un coffre chiffré pendant sept jours",
           "ok": false,
-          "why": "La règle exclut toute copie, même masquée. Ce serait le bon modèle de production si une conservation courte était admise."
+          "why": "Sans le nom, il reste les traitements et le diagnostic, donc des données de santé. Ce coffre convient quand une conservation courte est admise."
         },
         {
           "t": "Les prompts complets, dans des spans couverts par l'accord avec Anthropic",
@@ -145,7 +145,7 @@
           "why": "Ce résumé reprend des données du patient, et il oriente sans prouver. Il peut aider sur des données de test."
         },
         {
-          "t": "Les identifiants des documents fournis, leur taille et le `stop_reason`",
+          "t": "Les identifiants opaques des documents, leur taille et le `stop_reason`",
           "ok": true,
           "why": "Ces métadonnées séparent les trois causes : document absent, réponse coupée, ou source présente et ignorée."
         }
@@ -293,7 +293,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une application garde 5 % des traces, tirées au sort dès l'arrivée de la demande, et appelle Claude avec le SDK d'Anthropic. L'équipe active le tracing de l'API pour étudier tous les échecs. La destination fonctionne, mais la plupart des requêtes n'y ont aucun span. Quelle est la cause la plus probable ?",
+      "stem": "Une application garde 5 % des traces, tirées au sort dès l'arrivée de la demande, et appelle Claude avec le SDK d'Anthropic. L'équipe active les traces de l'API pour étudier tous les échecs. La destination fonctionne, mais la plupart des requêtes n'y ont aucun span. Quelle est la cause la plus probable ?",
       "options": [
         {
           "t": "La destination ne reçoit que les métadonnées, sans le contenu des messages",
@@ -301,9 +301,9 @@
           "why": "Ce mode retire des attributs, pas des spans. Il explique un span présent, mais sans texte."
         },
         {
-          "t": "Le header `traceparent` se perd entre l'application et l'API",
+          "t": "L'en-tête `traceparent` se perd entre l'application et l'API",
           "ok": false,
-          "why": "L'API émettrait alors ses spans dans des traces séparées. Le SDK d'Anthropic transmet ce header lui-même."
+          "why": "L'API émettrait alors ses spans dans des traces séparées. Le SDK d'Anthropic transmet cet en-tête lui-même."
         },
         {
           "t": "L'application passe par un cloud où l'API n'émet pas de spans",
@@ -311,12 +311,12 @@
           "why": "Il n'y aurait aucun span du tout. Cette cause explique une destination vide, par exemple avec Bedrock."
         },
         {
-          "t": "L'API suit le tirage au sort, transmis dans le header `traceparent`",
+          "t": "L'API suit le tirage au sort, transmis dans l'en-tête `traceparent`",
           "ok": true,
           "why": "Quand le drapeau `sampled` est à zéro, l'API n'émet rien. Pour garder tous les échecs, il faut tout émettre et trier dans le collecteur."
         }
       ],
-      "takeaway": "Un échantillonnage décidé en tête se propage jusqu'à l'API. Pour garder les échecs, décide en queue."
+      "takeaway": "Un échantillonnage décidé au départ se propage jusqu'à l'API. Pour garder les échecs, décide une fois la trace finie."
     },
     {
       "id": "telemetrie-09",

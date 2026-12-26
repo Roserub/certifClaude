@@ -27,7 +27,7 @@
    "dessin": "jauge",
    "accroche": "300 requêtes sur 4 000, et pourtant : 429"
   },
-  "trouver-la-limite-qui-lie": {
+  "trouver-la-limite-atteinte-en-premier": {
    "dessin": "graphe",
    "accroche": "La plus petite des trois décide pour toutes"
   },
@@ -60,7 +60,7 @@
   "debit-05": "plusieurs-tenants-un-seul-quota",
   "debit-06": "lever-la-contrainte-au-moindre-cout",
   "debit-07": "planifier-la-capacite-un-calcul-complet",
-  "debit-08": "trouver-la-limite-qui-lie",
+  "debit-08": "trouver-la-limite-atteinte-en-premier",
   "debit-09": "les-compteurs",
   "debit-10": "lever-la-contrainte-au-moindre-cout",
   "debit-11": "files-backpressure-et-priorites",

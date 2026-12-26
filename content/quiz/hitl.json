@@ -10,7 +10,7 @@
     },
     {
       "q": "Quelles techniques rendent une action réversible ?",
-      "a": "Brouillon, délai d'effet avec notification, suppression douce et déploiement progressif. Le rollback doit être testé."
+      "a": "Le brouillon, le délai avant effet avec notification, la suppression réversible (*soft delete*) et le déploiement progressif. Le rollback doit être testé."
     },
     {
       "q": "Qu'est-ce qu'une validation asynchrone ?",
@@ -26,7 +26,7 @@
     },
     {
       "q": "Comment savoir si un gate est encore lu ?",
-      "a": "Croiser le taux d'accord, le temps de décision et des demandes témoins volontairement fautives. Un taux d'accord élevé, seul, reste ambigu."
+      "a": "On croise le taux d'accord, le temps de décision et des demandes témoins, fautives mais sans effet réel. Un taux d'accord élevé, seul, reste ambigu."
     },
     {
       "q": "Que fait un gate sans réponse à l'échéance ?",
@@ -61,12 +61,12 @@
       "takeaway": "Classe chaque étape par réversibilité, puis garde le gate sur la seule que rien ne répare."
     },
     {
-      "id": "hitl-02", "obj": ["A5.4"], "type": "single", "level": 3, "stem": "Un agent d'archivage supprime définitivement 600 fichiers par jour. L'équipe craint une erreur et veut un contrôle. Le stockage propose une corbeille de 30 jours, dont la restauration est testée chaque mois. Que recommandes-tu ?",
+      "id": "hitl-02", "obj": ["A5.4"], "type": "single", "level": 3, "stem": "Un agent d'archivage supprime 600 fichiers par jour. Environ une fois par mois, un service découvre, une semaine après, qu'il lui manque un fichier encore utile, et personne ne peut le lui rendre. L'équipe veut un contrôle. Que recommandes-tu ?",
       "options": [
         {"t": "Un gate sur chaque suppression, avec un aperçu du fichier", "ok": false, "why": "À 600 demandes par jour, l'accord devient un réflexe. Bon choix pour quelques suppressions sans retour possible."},
-        {"t": "La mise à la corbeille, et la purge retirée à l'agent", "ok": true, "why": "L'action devient réversible, donc elle peut avancer seule. Sans la purge, l'agent n'a plus de geste définitif."},
+        {"t": "Une corbeille de 30 jours, avec une purge que l'agent ne peut pas lancer", "ok": true, "why": "Les erreurs se découvrent en une semaine, donc 30 jours suffisent pour restaurer. L'action devient réversible, et l'agent peut avancer seul."},
         {"t": "Un gate par lot de cent fichiers, avec les exceptions en tête", "ok": false, "why": "Une erreur parmi cent serait souvent manquée. Bon choix pour des actions semblables qu'on ne peut pas rendre réversibles."},
-        {"t": "Une relecture, chaque lendemain, d'un échantillon de suppressions", "ok": false, "why": "Le fichier serait déjà perdu. Bon contrôle une fois la suppression réversible."}
+        {"t": "Une relecture, chaque lendemain, d'un échantillon de suppressions", "ok": false, "why": "L'erreur serait vue plus tôt, mais le fichier serait déjà perdu. Bon contrôle une fois la suppression réversible."}
       ],
       "takeaway": "Avant de placer un gate, cherche à rendre l'action réversible."
     },
@@ -78,7 +78,7 @@
         {"t": "Déplacer le contrôle dans un hook `PostToolUse`", "ok": false, "why": "Le remboursement est déjà parti à ce moment-là. Bon endroit pour journaliser ce qui a été fait."},
         {"t": "Déplacer le contrôle dans un hook `PreToolUse`", "ok": true, "why": "Une règle d'autorisation tranche avant `canUseTool`. Le hook passe en premier et voit chaque appel."}
       ],
-      "takeaway": "`canUseTool` est le dernier maillon ; une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
+      "takeaway": "`canUseTool` passe en dernier. Une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
     },
     {
       "id": "hitl-04", "obj": ["A5.4"], "type": "multi", "level": 3, "stem": "Un relecteur approuve un paiement de 900 euros à un fournisseur. L'agent lit ensuite un nouveau document et remplace le compte bancaire. Deux heures plus tard, le paiement part vers ce nouveau compte, sous l'accord déjà donné. Quelles mesures auraient bloqué ce paiement ? Choisis deux réponses.",
@@ -96,20 +96,20 @@
       "options": [
         {"t": "Imposer 30 secondes d'attente avant d'activer le bouton d'accord", "ok": false, "why": "L'attente freine les clics, sans prouver que quelqu'un lit. Elle ne dit rien non plus de la fiabilité de l'agent."},
         {"t": "Remplacer les cas mécaniques par une règle, puis recompter les accords", "ok": false, "why": "Le volume baisse, mais un taux élevé resterait ambigu. Bon remède une fois la fatigue établie."},
-        {"t": "Glisser des demandes fautives et inertes dans la file, et compter les refus", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
+        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refus", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
         {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refus sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
       ],
       "takeaway": "Un taux d'accord élevé est ambigu ; des cas témoins disent si le gate est encore lu."
     },
     {
-      "id": "hitl-06", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, `canUseTool` attend, et chaque redéploiement du service perd les demandes en cours. Quelle conception convient ?",
+      "id": "hitl-06", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, `canUseTool` attend, et chaque redéploiement du service fait perdre les demandes en cours. Quelle conception convient ?",
       "options": [
-        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, donc un redéploiement ne perd rien."},
+        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, donc un redéploiement ne fait rien perdre."},
         {"t": "Un hook `PreToolUse` qui répond `deny`, puis un nouvel essai chaque heure", "ok": false, "why": "Chaque essai consomme des tokens, et Claude peut chercher un autre chemin. Bon choix pour une action interdite."},
-        {"t": "Un `canUseTool` qui expire après une heure, puis une escalade", "ok": false, "why": "Un processus attend encore, et un redéploiement perd la demande. Bon choix quand la réponse arrive en quelques minutes."},
+        {"t": "Un `canUseTool` qui expire après une heure, puis une escalade", "ok": false, "why": "Un processus attend encore, et un redéploiement fait perdre la demande. Bon choix quand la réponse arrive en quelques minutes."},
         {"t": "Un hook `PostToolUse` qui prévient le juriste, avec une annulation possible", "ok": false, "why": "La déclaration serait envoyée avant l'accord. Bon choix pour une action réversible, relue après coup."}
       ],
-      "takeaway": "Une attente longue se persiste : on suspend, on arrête le processus, on reprend."
+      "takeaway": "Une attente longue s'enregistre : on suspend la session, le processus s'arrête, puis on reprend."
     },
     {
       "id": "hitl-07", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Une application utilise les Managed Agents. L'outil de paiement est en `always_ask`, les autres en `auto`. L'application répond `allow` à chaque appel d'outil reçu. Les paiements passent, mais beaucoup de confirmations d'autres outils échouent avec une erreur 400. Que corriger ?",
@@ -130,7 +130,7 @@
         {"t": "Transmettre la demande à un second responsable à mi-délai", "ok": true, "why": "Une demande oubliée trouve quelqu'un d'autre. La décision reste humaine."},
         {"t": "Laisser passer les prix que Claude juge sûrs à plus de 95 %", "ok": false, "why": "Ce score n'est pas calibré. Bien calibré, il peut servir à trier la relecture d'actions réversibles."}
       ],
-      "takeaway": "On réduit l'attente en découplant et en escaladant, jamais en changeant le sens du silence."
+      "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision et escalade. Un silence reste un refus."
     },
     {
       "id": "hitl-09", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Un opérateur interrompt un agent pendant l'envoi d'une commande de 12 000 euros, déjà approuvée. Il lui demande ensuite de reprendre. L'agent n'a jamais reçu le résultat du premier appel et relance la commande. Deux commandes identiques apparaissent chez le fournisseur. Quelle mesure évite ce doublon ?",

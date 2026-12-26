@@ -174,7 +174,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A travel agency reviews the risk register of a booking agent. Exposure (probability × impact × difficulty of detection) is scored before any control. A booking repeated after a network retry scores 60; a replay test has shown that the booking service rejects duplicates. One client using up the quota that all clients share scores 48; a limit per client is approved for next quarter. Outdated baggage rules score 45; the agent now quotes the airline's page, and the evaluation finds ten times fewer errors. A change in the tools of a weather MCP server scores 8, and nothing has been done about it. All four kinds of damage can be repaired. Which risk should be treated first?",
+   "stem": "A travel agency reviews the risk register of a booking agent. Exposure (probability × impact × difficulty of detection) is scored before any control. A booking repeated after a network retry, which the agency refunds, scores 60; in a replay test, the booking service rejected the duplicates. One client using up the quota that all clients share scores 48; a limit per client is approved for next quarter. Outdated baggage rules, whose fees the agency reimburses, score 45; the agent now quotes the airline's page, and the evaluation finds ten times fewer errors. A change in the tools of a read-only weather MCP server scores 8, and nothing has been done about it. Which risk should be treated first?",
    "options": [
     {
      "t": "The repeated booking, which would charge a customer twice for the same trip",
@@ -184,7 +184,7 @@
     {
      "t": "The weather server, whose tools may change without any release by the agency",
      "ok": false,
-     "why": "Il n'a aucun contrôle, mais son exposition n'est que de 8. Il viendrait en premier si ce serveur pouvait modifier des réservations."
+     "why": "Il n'a aucun contrôle, mais son exposition n'est que de 8, et ce serveur ne fait que lire. Il viendrait en premier s'il pouvait modifier des réservations."
     },
     {
      "t": "The shared quota, which would stop bookings for all clients at the same time",
@@ -1407,9 +1407,9 @@
      "why": "La fonction manque dès le premier jour et le travail est à faire. C'est un prix certain de ce choix, que le dossier passe sous silence."
     },
     {
-     "t": "An outage of the region would leave the plants without the assistant",
+     "t": "A rare defect could be missed, and a faulty part would reach a customer",
      "ok": false,
-     "why": "La panne peut arriver ou non. Elle va dans les risques résiduels, avec un mode dégradé et un responsable."
+     "why": "Cela peut arriver ou non, et sur n'importe quelle plateforme. C'est un risque résiduel, à écrire avec sa détection et la personne qui l'accepte."
     },
     {
      "t": "The group requires that personal data is processed in the European Union",

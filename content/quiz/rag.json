@@ -26,7 +26,7 @@
     },
     {
       "q": "Quand choisir la recherche agentique ?",
-      "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, et que la latence le permet. Le nombre d'appels est borné par le code."
+      "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, et que la latence le permet. Ton code limite le nombre d'appels."
     },
     {
       "q": "Où filtrer les droits d'accès par document ?",
@@ -42,11 +42,11 @@
     },
     {
       "q": "Pourquoi un moteur vectoriel a-t-il besoin d'un seuil ?",
-      "a": "Il renvoie toujours k résultats, même quand aucun n'est pertinent. Un seuil sur la note du reranker permet de déclencher le fallback."
+      "a": "Sans seuil, il renvoie toujours k résultats, même quand aucun n'est pertinent. Un seuil sur la note du reranker permet de déclencher le fallback."
     },
     {
       "q": "Pourquoi ne pas mélanger les vecteurs de deux modèles d'embedding ?",
-      "a": "Ils ne se comparent pas, même à taille égale. On construit un **second index complet**, on écrit les nouveaux documents dans les deux, on compare, puis on bascule d'un coup."
+      "a": "En général, ils ne se comparent pas, même à taille égale. On construit un **second index complet**, on écrit les nouveaux documents dans les deux, on compare, puis on bascule d'un coup."
     },
     {
       "q": "Deux versions d'un document restent valables selon le cas. Comment citer la bonne ?",
@@ -96,11 +96,11 @@
       "takeaway": "Ce que l'utilisateur ne peut pas lire n'entre ni dans le contexte, ni dans un cache partagé."
     },
     {
-      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Un assistant doit répondre en moins de 2,5 s au p95. Trace d'une requête lente typique : recherche 120 ms, reranking 300 ms, lecture d'un prompt de 50 passages 2 100 ms, génération 900 ms. L'eval montre que la bonne réponse est dans les 12 premiers passages après reranking dans 98 % des cas. Que changer en premier ?",
+      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Un assistant doit répondre en moins de 2,5 s au p95. Trace d'une requête lente typique : recherche 120 ms, reranking 300 ms, lecture d'un prompt de 50 passages 2 100 ms, génération 900 ms. Sur l'eval, 98 % des bonnes réponses s'appuient sur un passage que le reranker classe au 12e rang ou mieux. Que changer en premier ?",
       "options": [
         {"t": "Placer un breakpoint de cache après les 50 passages", "ok": false, "why": "Les passages changent à chaque question, donc le cache ne serait jamais relu. Bon levier quand le début du prompt reste identique."},
-        {"t": "Envoyer à Claude les 12 premiers passages après reranking", "ok": true, "why": "La lecture du prompt prend 2 100 ms sur 3 420. Avec quatre fois moins de passages, la cible devient accessible, et l'eval montre que la réponse y est."},
-        {"t": "Envoyer à Claude les 12 premiers passages de la recherche, sans reranking", "ok": false, "why": "Le gain est de 300 ms de plus, mais les 98 % sont mesurés après reranking. Sans lui, rien ne dit que la réponse est dans ces 12 passages."},
+        {"t": "Garder le reranker, et n'envoyer que 12 passages à Claude", "ok": true, "why": "La lecture du prompt prend 2 100 ms sur 3 420. Avec quatre fois moins de passages, la cible devient accessible, et l'eval montre que la réponse y est."},
+        {"t": "Se passer du reranker, et envoyer à Claude les 12 premiers passages de la recherche", "ok": false, "why": "Le gain est de 300 ms de plus, mais les 98 % sont mesurés après reranking. Sans lui, rien ne dit que la réponse est dans ces 12 passages."},
         {"t": "Demander à Claude des réponses deux fois plus courtes", "ok": false, "why": "On gagne environ 450 ms sur les 920 à trouver. Bon levier quand la génération domine la trace."}
       ],
       "takeaway": "Mesure par étape, attaque la plus grosse, et vérifie avec l'eval que la qualité tient."
@@ -116,7 +116,7 @@
       "takeaway": "Quand une recherche dépend du résultat de la précédente, laisse Claude enchaîner."
     },
     {
-      "id": "rag-07", "obj": ["A3.5", "D2.4"], "type": "single", "level": 2, "stem": "Un chatbot RAG invente des réponses quand le sujet est absent du corpus, soit une question sur dix. Les traces montrent alors dix passages sans rapport, tous très mal notés par le reranker. Quand le sujet existe, les bons passages arrivent en tête. Quelle correction choisir ?",
+      "id": "rag-07", "obj": ["A3.5", "D2.4"], "type": "single", "level": 2, "stem": "Un chatbot RAG invente des réponses quand le sujet est absent du corpus, soit une question sur dix. Les traces montrent alors dix passages sans rapport, dont la note de pertinence ne dépasse pas 0,2. Quand le sujet existe, les bons passages arrivent en tête, avec plus de 0,7. Quelle correction choisir ?",
       "options": [
         {"t": "Fixer une note minimale du reranker, et répondre « non trouvé » en dessous", "ok": true, "why": "Les notes séparent déjà les deux cas. Ton code décide alors de ne rien envoyer, au lieu de laisser Claude s'appuyer sur du hors-sujet."},
         {"t": "Chercher 150 candidats au lieu de 50, et garder les dix mieux notés", "ok": false, "why": "Le sujet est absent du corpus, donc chercher plus loin ne le fera pas apparaître. Bon levier quand le bon passage est mal classé."},
@@ -157,32 +157,32 @@
       "takeaway": "Une donnée qui change plus vite que l'index se lit à la source, avec un outil."
     },
     {
-      "id": "rag-11", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Le reranker d'un RAG de support est un service externe. Il tombe en panne environ une heure par mois. Avec lui, le golden set donne 93 % de bonnes réponses. Avec la seule fusion de rangs, il en donne 88 %. Le métier demande au moins 85 %. Que doit faire le système pendant la panne ?",
+      "id": "rag-11", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Le reranker d'un RAG de support est un service externe. Il tombe en panne environ une heure par mois. Avec lui, le golden set donne 93 % de bonnes réponses. Avec la seule fusion de rangs, il en donne 88 %. Le métier tolère au plus 15 % de réponses fausses. Que doit faire le système pendant la panne ?",
       "options": [
         {"t": "Réessayer trois fois le reranker, puis afficher une erreur", "ok": false, "why": "La panne dure une heure, donc les essais échoueraient aussi. Quelques essais conviennent à une erreur de quelques secondes."},
-        {"t": "Répondre « non trouvé », et proposer une personne du support", "ok": false, "why": "Le mode dégradé donne 88 % de bonnes réponses, au-dessus du minimum. Ce serait le bon choix à 80 %."},
+        {"t": "Répondre « non trouvé », et proposer une personne du support", "ok": false, "why": "Le mode dégradé donne 12 % de réponses fausses, sous la limite de 15 %. Ce serait le bon choix à 20 %."},
         {"t": "Envoyer les 150 candidats à Claude, qui trie lui-même", "ok": false, "why": "Le prompt devient plusieurs fois plus long et plus cher, et cette voie n'a jamais été mesurée."},
-        {"t": "Garder l'ordre de la fusion, et signaler le mode dégradé", "ok": true, "why": "88 % reste au-dessus des 85 % demandés. Le signal évite que le mode dégradé dure sans que personne ne le voie."}
+        {"t": "Garder l'ordre de la fusion, et signaler le mode dégradé", "ok": true, "why": "12 % de réponses fausses restent sous la limite de 15 %. Le signal évite que le mode dégradé dure sans que personne ne le voie."}
       ],
       "takeaway": "Un fallback se choisit avant la panne, avec une mesure, et il se voit quand il s'active."
     },
     {
-      "id": "rag-12", "obj": ["A3.5", "D2.4"], "type": "single", "level": 3, "stem": "Une équipe change de modèle d'embedding. Le nouveau rend des vecteurs de la même taille. Chaque document modifié est donc réindexé avec lui dans la minute, et son ancien vecteur est remplacé. Les autres documents gardent le leur. Une semaine plus tard, le classement est incohérent. Quelle est la cause, et que faire ?",
+      "id": "rag-12", "obj": ["A3.5", "D2.4"], "type": "single", "level": 3, "stem": "Une équipe change de fournisseur d'embedding. Les vecteurs ont la même taille, donc elle garde l'index en place. Depuis, tout document modifié passe par le nouveau modèle dans la minute, et son ancien vecteur est remplacé. Une semaine plus tard, les documents modifiés sortent en tête sur presque toutes les questions, même hors sujet. Quelle est la cause, et que faire ?",
       "options": [
         {"t": "L'index a deux vecteurs par document modifié : supprimer les plus anciens", "ok": false, "why": "L'ancien vecteur est remplacé, donc il n'y a pas de doublon. Bon diagnostic si la réindexation ajoutait sans supprimer."},
-        {"t": "L'index mélange deux modèles : en construire un second complet, puis basculer", "ok": true, "why": "Chaque modèle place les textes dans son propre espace, même à taille égale. Une question ne se compare qu'aux vecteurs du même modèle."},
+        {"t": "L'index mélange deux modèles : en construire un second complet, puis basculer", "ok": true, "why": "Chaque modèle place les textes dans son propre espace, même à taille égale. La question, encodée par le nouveau, ne se compare qu'aux documents modifiés."},
         {"t": "L'index prend du retard : réindexer dès l'événement de modification", "ok": false, "why": "Un document modifié est déjà réindexé dans la minute. Bon diagnostic si l'index ne se reconstruisait que la nuit."},
         {"t": "Le seuil du reranker date de l'ancien modèle : le régler à nouveau", "ok": false, "why": "Un reranker lit du texte, pas des vecteurs. Son seuil se règle à nouveau quand on change de reranker."}
       ],
       "takeaway": "Changer d'embedding, c'est changer d'index : second index complet, double écriture, bascule d'un coup."
     },
     {
-      "id": "rag-13", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Une école laisse Claude répondre sur le règlement des études. Chaque promotion garde le règlement de son année d'entrée. Trois versions presque identiques sont donc dans l'index, et la réponse cite souvent la mauvaise. L'étudiant ne dit pas sa promotion, mais le portail la connaît. Quelle correction choisir ?",
+      "id": "rag-13", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Une école laisse Claude répondre sur le règlement des études. Chaque promotion garde le règlement de son année d'entrée. Trois versions presque identiques sont donc dans l'index, et la réponse cite souvent la mauvaise. Les étudiants posent leur question depuis leur compte, sans préciser leur promotion. Quelle correction choisir ?",
       "options": [
         {"t": "Retirer de l'index les deux règlements les plus anciens", "ok": false, "why": "Ils s'appliquent encore aux promotions en cours. Bon choix quand la nouvelle version remplace l'ancienne pour tout le monde."},
         {"t": "Écrire l'année du règlement en tête de chaque passage", "ok": false, "why": "La question ne contient pas l'année, donc le classement ne changerait pas. Utile si l'étudiant la précisait."},
-        {"t": "Envoyer les trois règlements, et demander à Claude de choisir", "ok": false, "why": "Claude ne connaît pas la promotion, et rien dans les trois textes ne dit laquelle s'applique à cet étudiant."},
-        {"t": "Filtrer par code sur la promotion que donne le portail", "ok": true, "why": "Le fait qui départage les versions est connu avant la recherche. Le code l'applique, sans rien laisser deviner."}
+        {"t": "Envoyer les trois règlements, et demander à Claude de choisir", "ok": false, "why": "Rien dans la question ni dans les trois textes ne dit à Claude lequel s'applique à cet étudiant."},
+        {"t": "Filtrer par code sur l'année d'entrée inscrite au compte", "ok": true, "why": "Le fait qui départage les versions est connu avant la recherche. Le code l'applique, sans rien laisser deviner."}
       ],
       "takeaway": "Plusieurs versions valables : des métadonnées de validité et un filtre en code, jamais le score de similarité."
     }

@@ -5,8 +5,8 @@
       "a": "Est-ce gros ? Est-ce que presque chaque requête s'en sert ? On diffère ce qui est gros **et** rare."
     },
     {
-      "q": "Quel contenu ne met-on jamais derrière une découverte ?",
-      "a": "Une règle qui doit s'appliquer à chaque fois : sécurité, conformité, format imposé. Et si elle doit être garantie, elle devient un contrôle dans le code."
+      "q": "Quel contenu ne faut-il jamais différer ?",
+      "a": "Une règle qui doit s'appliquer à chaque fois : sécurité, conformité, format imposé. Et si son respect doit être garanti, elle devient un contrôle dans le code."
     },
     {
       "q": "À partir de quand tool search devient-il intéressant ?",
@@ -22,10 +22,10 @@
     },
     {
       "q": "Que renvoie tool search quand rien ne correspond ?",
-      "a": "Une liste vide, sans erreur. L'échec est silencieux, donc il faut mesurer le rappel de la découverte."
+      "a": "Une liste vide, sans erreur. L'échec est silencieux, donc il faut mesurer le rappel (*recall*) de la découverte."
     },
     {
-      "q": "Qu'est-ce que l'exécution de code avec MCP évite de mettre en contexte ?",
+      "q": "Avec l'exécution de code, qu'est-ce qui n'entre pas dans le contexte ?",
       "a": "Les résultats intermédiaires des outils. Ils restent dans la sandbox, et le modèle ne reçoit que la sortie finale du script."
     },
     {
@@ -86,12 +86,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 serveurs MCP. Le taux de lecture du cache atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Les journaux montrent que 70 outils n'ont reçu aucun appel en 90 jours. Par quoi commences-tu ?",
+      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 serveurs MCP. Le taux de lecture du cache atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Les logs montrent que 70 outils n'ont reçu aucun appel en 90 jours. Par quoi commences-tu ?",
       "options": [
         {
-          "t": "Différer tous les outils, sauf les 5 plus fréquents",
+          "t": "Différer les 160 outils, et laisser Claude les chercher",
           "ok": false,
-          "why": "Le contexte serait soulagé, mais les 70 outils sans usage resteraient trouvables et appelables. C'est l'étape suivante, une fois le tri fait."
+          "why": "Même les outils les plus fréquents demanderaient alors une recherche, et les 70 outils sans usage resteraient trouvables et appelables. On trie d'abord, et on garde les plus fréquents chargés d'office."
         },
         {
           "t": "Passer à un modèle dont la fenêtre est cinq fois plus grande",
@@ -291,7 +291,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond aux questions des clients sur leurs factures. Un audit trouve `user_delete` et `export_all_records` parmi ses 90 outils différés. Ils viennent d'un serveur MCP branché en bloc, et aucune de ses tâches n'en a besoin. L'équipe produit répond que Claude ne les voit pas au départ. Que demandes-tu ?",
+      "stem": "Un agent répond aux questions des clients sur leurs factures. Un audit trouve `user_delete` et `export_all_records` parmi ses 90 outils différés. Ils viennent d'un serveur MCP branché en bloc. Les logs ne montrent aucun appel en un an, et le support supprime les comptes depuis une autre application. L'équipe produit répond que Claude ne voit pas ces outils au départ. Que demandes-tu ?",
       "options": [
         {
           "t": "Une validation humaine avant chaque appel à ces deux outils",

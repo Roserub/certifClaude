@@ -2,11 +2,11 @@
   "cards": [
     {"q": "Quels sont les cinq critères pour répartir une étape entre Claude et l'humain ?", "a": "Réversibilité, enjeu, responsabilité, vérifiabilité, fréquence."},
     {"q": "Quelle est la bonne unité de décision quand on délègue ?", "a": "L'étape, pas le processus entier. On sépare d'abord ce qui juge de ce qui agit."},
-    {"q": "Quel acteur prend une règle exacte, comme un plafond ou un calcul de dates ?", "a": "Le code. Il est moins cher, toujours juste, et il impose la règle au lieu de la suggérer."},
+    {"q": "Quel acteur prend une règle exacte, comme un plafond ou un calcul de dates ?", "a": "Le code. Il coûte moins cher, donne chaque fois le même résultat, et impose la règle au lieu de la suggérer."},
     {"q": "Que faut-il à un valideur humain pour que sa validation compte ?", "a": "L'information, la compétence, le temps, et le pouvoir de dire non."},
     {"q": "Quels chiffres trahissent une validation de pure forme ?", "a": "Un temps médian de quelques secondes et un taux d'accord proche de 100 %."},
-    {"q": "Qu'est-ce que l'automation bias ?", "a": "La tendance à approuver ce que propose la machine sans vérifier, surtout quand le temps manque. On la traite en réduisant le nombre de cas à valider."},
-    {"q": "Zéro erreur sur 300 cas : quel taux d'erreur reste possible à 95 % de confiance ?", "a": "Environ 1 %, soit 3 divisé par 300 (règle de trois)."},
+    {"q": "Qu'est-ce que le biais d'automatisation (automation bias) ?", "a": "La tendance à approuver ce que propose la machine sans vérifier, surtout quand le temps manque. On la traite en réduisant le nombre de cas à valider."},
+    {"q": "Zéro erreur sur 300 cas : quel taux d'erreur reste possible à 95 % de confiance ?", "a": "Environ 1 %, soit 3 divisé par 300 (règle des 3/n)."},
     {"q": "Quels sont les cinq paliers d'autonomie de ce cours ?", "a": "Shadow mode, prépare, agit sur accord, agit dans des bornes, agit sous alerte."},
     {"q": "Pourquoi un changement de modèle fait-il redescendre d'un palier ?", "a": "La preuve portait sur l'ancien système. Il faut la refaire, au moins sur les cas sensibles."},
     {"q": "Que sont les 4D du cadre AI Fluency ?", "a": "Delegation, Description, Discernment, Diligence."},
@@ -34,20 +34,20 @@
       "takeaway": "Une validation que l'équipe n'a pas le temps de faire ne protège de rien. Concentre-la."
     },
     {
-      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois. Un recruteur juge un dossier en deux minutes, et l'agent est d'accord avec les recruteurs dans 97 % des cas. La direction veut qu'il décide seul des refus et les envoie. Chaque refus serait retenu 24 heures, pour pouvoir l'annuler. Quel critère s'y oppose le plus ?",
+      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refus. Le service juridique exige qu'une personne réponde de chaque refus devant le candidat. Quelle organisation proposer ?",
       "options": [
-        {"t": "La vérifiabilité : il faut un moyen rapide de savoir si le résultat est juste", "ok": false, "why": "Un recruteur juge un dossier en deux minutes, donc le contrôle est possible. Ce critère bloquerait si l'erreur ne se voyait que des mois après."},
-        {"t": "La réversibilité : une action qui ne s'annule pas demande un accord préalable", "ok": false, "why": "Les 24 heures de retenue rendent l'envoi annulable. Sans elles, ce critère pèserait lourd."},
-        {"t": "La fréquence : il faut assez de cas semblables pour prouver que l'agent est fiable", "ok": false, "why": "2 000 candidatures par mois donnent largement de quoi mesurer. Ce critère vise un cas qui arrive deux fois par an."},
-        {"t": "La responsabilité : une personne doit décider et répondre de l'effet sur autrui", "ok": true, "why": "Un refus touche l'emploi d'un candidat. Un bon score ne désigne personne pour en répondre."}
+        {"t": "L'agent envoie chaque refus après 24 heures, sauf si un recruteur s'y oppose", "ok": false, "why": "Si personne ne regarde, le refus part sans que quelqu'un l'ait décidé. Bon montage pour un message qui n'engage personne."},
+        {"t": "L'agent envoie les refus, et un recruteur en relit 5 % chaque semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refus n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
+        {"t": "L'agent envoie les refus, et la DRH signe la liste complète chaque mois", "ok": false, "why": "La DRH signe après l'envoi, sans avoir vu les dossiers ni pu dire non. C'est un tampon, pas une décision."},
+        {"t": "L'agent prépare chaque refus avec ses motifs, et un recruteur le décide", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refus. À deux minutes par dossier, la charge reste sous 70 heures par mois."}
       ],
       "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond."
     },
     {
-      "id": "delegation-04", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent propose chaque mois 600 comptes inactifs à supprimer. Un administrateur approuve chaque suppression, ce qui lui prend deux jours. Quelques clients en pause sont supprimés à tort. Rien ne les distingue dans les données, et ils réclament dans le mois. Quel changement réduit la charge sans augmenter le risque ?",
+      "id": "delegation-04", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent propose chaque mois 600 comptes inactifs à supprimer. Un administrateur approuve chaque suppression, ce qui lui prend deux jours. Quelques clients en pause sont supprimés à tort. Rien ne les distingue dans les données : l'équipe l'apprend quand ils n'arrivent plus à se connecter, deux ou trois semaines plus tard. Quel changement réduit la charge sans augmenter le risque ?",
       "options": [
         {"t": "Limiter l'agent à 50 suppressions par jour, avec une clé d'idempotence", "ok": false, "why": "Un plafond borne le nombre d'erreurs, pas leur effet : un client en pause perdrait toujours son compte. Bon montage pour une action définitive à faible enjeu."},
-        {"t": "Désactiver les comptes, puis les supprimer après 60 jours sans réclamation", "ok": true, "why": "Les clients réclament dans le mois, donc l'erreur se répare avant la purge. L'approbation ligne par ligne devient inutile."},
+        {"t": "Désactiver les comptes, et attendre 60 jours avant de les supprimer", "ok": true, "why": "Un client en pause se manifeste en deux ou trois semaines, donc l'erreur se répare avant la suppression. L'approbation ligne par ligne devient inutile."},
         {"t": "Approuver un échantillon de 5 % des suppressions, tiré au hasard", "ok": false, "why": "Une erreur hors échantillon serait définitive. L'échantillon convient quand l'action peut être annulée."},
         {"t": "Supprimer sans accord les comptes inactifs depuis plus d'un an, par une règle", "ok": false, "why": "Rien ne distingue un client en pause dans les données, règle comprise. Bon choix si un critère exact séparait les deux cas."}
       ],
@@ -64,10 +64,10 @@
       "takeaway": "La preuve se compte en nombre de cas, et elle ne vaut que pour le segment mesuré."
     },
     {
-      "id": "delegation-06", "obj": ["A1.1"], "type": "multi", "level": 2, "stem": "Une mairie traite les demandes de place en crèche. Les familles remplissent un formulaire à la main et joignent des pièces. Un barème publié donne les points. À égalité, une commission d'élus tranche. Quelles étapes confier à Claude seul, avec un contrôle par échantillon ? Choisis deux réponses.",
+      "id": "delegation-06", "obj": ["A1.1"], "type": "multi", "level": 2, "stem": "Une mairie traite les demandes de place en crèche. Les familles remplissent un formulaire à la main et joignent des pièces. Un barème publié donne les points : il tient en douze règles de calcul, et une famille peut contester son total. À égalité, une commission d'élus tranche. Quelles étapes confier à Claude seul, avec un contrôle par échantillon ? Choisis deux réponses.",
       "options": [
         {"t": "Reporter les réponses du formulaire dans le dossier", "ok": true, "why": "Lire de l'écriture libre est un travail de Claude. Le report se vérifie contre le formulaire et se corrige avant la décision."},
-        {"t": "Calculer les points de la famille avec le barème", "ok": false, "why": "Un barème publié est une règle exacte, donc le travail du code. Claude aiderait si les points demandaient une appréciation."},
+        {"t": "Calculer les points de la famille avec le barème", "ok": false, "why": "Douze règles exactes se programment : le code donne le même total à chaque fois, et chaque total peut s'expliquer. Claude aiderait si les points demandaient une appréciation."},
         {"t": "Rédiger la demande quand une pièce manque", "ok": true, "why": "L'enjeu est faible, et une demande de trop se rattrape avec un second courrier."},
         {"t": "Classer deux familles à égalité d'après leur situation", "ok": false, "why": "Ce choix touche des droits, et la commission en répond. Claude peut lui préparer un résumé des deux dossiers."},
         {"t": "Décider du refus et l'envoyer à la famille", "ok": false, "why": "Un refus engage la mairie. Claude peut écrire la lettre, une personne décide et signe."}
@@ -95,12 +95,12 @@
       "takeaway": "Commence par le fréquent et le vérifiable : le gain s'accumule et les preuves aussi."
     },
     {
-      "id": "delegation-09", "obj": ["A1.1"], "type": "multi", "level": 3, "stem": "Depuis trois mois, un agent accorde seul les avoirs de moins de 100 €. Il en traite 1 000 par semaine, avec 0,4 % d'erreurs mesurées sur un échantillon relu. Quels événements doivent le faire redescendre d'un palier, au moins pour un temps ? Choisis trois réponses.",
+      "id": "delegation-09", "obj": ["A1.1"], "type": "multi", "level": 3, "stem": "Depuis trois mois, un agent accorde seul les avoirs de moins de 100 €. Il en traite 1 000 par semaine. Un échantillon relu donne 0,4 % d'erreurs, un taux que la direction accepte. Quels événements doivent le faire redescendre d'un palier, au moins pour un temps ? Choisis trois réponses.",
       "options": [
         {"t": "Le modèle est remplacé par la version suivante, mieux notée", "ok": true, "why": "Les 0,4 % décrivent l'ancien système. Un modèle meilleur en moyenne peut être moins bon sur tes cas."},
         {"t": "Le nombre d'avoirs double, avec la même répartition de demandes", "ok": false, "why": "C'est une question de capacité. À répartition égale, le taux mesuré reste valable."},
         {"t": "Une filiale étrangère envoie ses demandes dans la même file", "ok": true, "why": "Langue, règles et types de demandes sont nouveaux. Ce segment n'a jamais été mesuré."},
-        {"t": "Trois clients signalent un avoir erroné au cours de la semaine", "ok": false, "why": "Avec 0,4 % d'erreurs sur 1 000 avoirs, environ quatre erreurs par semaine sont attendues. L'alerte serait un taux qui monte."},
+        {"t": "Un audit complet d'une semaine trouve quatre avoirs erronés", "ok": false, "why": "Quatre erreurs sur 1 000 avoirs font 0,4 %, le taux déjà accepté. L'alerte serait un audit qui en trouve vingt."},
         {"t": "L'échantillon relu montre 2 % d'erreurs depuis deux semaines", "ok": true, "why": "Le taux est cinq fois plus haut que prévu, et il dure. On réduit l'autonomie, puis on cherche la cause."}
       ],
       "takeaway": "On redescend quand le système change, quand la population change, ou quand la mesure se dégrade."

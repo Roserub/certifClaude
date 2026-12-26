@@ -39,7 +39,7 @@
    "dessin": "telephone",
    "accroche": "Onze secondes qui paraissent en durer une"
   },
-  "lever-la-contrainte-qui-lie-au-moindre-cout": {
+  "lever-la-contrainte-limitante-au-moindre-cout": {
    "dessin": "cadenas",
    "accroche": "Un seul verrou bloque tout. Lequel ?"
   },
@@ -56,12 +56,12 @@
   "latence-01": "decomposer-une-tache",
   "latence-02": "ce-que-l-utilisateur-ressent",
   "latence-03": "les-leviers-terme-par-terme",
-  "latence-04": "lever-la-contrainte-qui-lie-au-moindre-cout",
+  "latence-04": "lever-la-contrainte-limitante-au-moindre-cout",
   "latence-05": "les-leviers-terme-par-terme",
   "latence-06": "p50-p99-et-la-queue",
   "latence-07": "les-leviers-terme-par-terme",
   "latence-08": "les-leviers-terme-par-terme",
-  "latence-09": "lever-la-contrainte-qui-lie-au-moindre-cout",
+  "latence-09": "lever-la-contrainte-limitante-au-moindre-cout",
   "latence-10": "mesurer-sans-se-tromper",
   "latence-11": "nommer-l-attente"
  },

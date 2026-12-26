@@ -21,7 +21,7 @@
       "a": "Mesurer le bruit : envoyer deux fois la version identique. Puis regarder si les bascules penchent dans un sens."
     },
     {
-      "q": "Contrefactuel propre, mais écart réel entre groupes. Où chercher ?",
+      "q": "Le test contrefactuel ne trouve rien, mais l'écart entre groupes est réel. Où chercher ?",
       "a": "Dans les données (corpus, exemples, OCR, proxys), dans l'évaluation (étiquettes, juge), ou dans un critère vague qui agit par un proxy. Le modèle ne réagit pas à l'identité testée."
     },
     {
@@ -29,12 +29,12 @@
       "a": "Une variable neutre en apparence qui révèle le groupe : code postal, école, interruption de carrière, langue du document."
     },
     {
-      "q": "Parité démographique, égalité des chances, parité prédictive : qu'est-ce qui est égalisé ?",
+      "q": "Parité démographique, égalité des chances, parité prédictive : que rend-on égal entre les groupes ?",
       "a": "Respectivement le taux de sélection, le taux de vrais positifs, et la précision."
     },
     {
       "q": "Pourquoi les métriques d'équité entrent-elles en conflit ?",
-      "a": "Quand les taux de base diffèrent entre groupes, un système imparfait ne peut pas égaliser à la fois taux d'erreur et précision. Il faut choisir selon l'erreur la plus coûteuse."
+      "a": "Quand les taux de base diffèrent entre groupes, un système imparfait ne peut pas avoir à la fois les mêmes taux d'erreur et la même précision partout. Il faut choisir selon l'erreur la plus coûteuse."
     },
     {
       "q": "Les étiquettes de référence viennent de décisions humaines passées. Quel est le risque ?",
@@ -81,7 +81,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Sur 600 dossiers jugés par des experts, un outil écarte à tort 36 des 240 candidats qualifiés du groupe A. Il écarte à tort 3 des 10 candidats qualifiés du groupe B. L'équipe veut réagir avant la prochaine campagne, dans deux mois. Que fais-tu d'abord ?",
+      "stem": "Des experts ont jugé 600 dossiers, dont 25 du groupe B. L'outil écarte à tort 36 des 240 candidats qualifiés du groupe A, et 3 des 10 candidats qualifiés du groupe B. Les archives contiennent 2 000 autres dossiers du groupe B, jamais jugés. L'équipe veut réagir avant la prochaine campagne, dans deux mois. Que fais-tu d'abord ?",
       "options": [
         {
           "t": "Tester 500 paires de dossiers qui ne diffèrent que par le prénom",
@@ -89,7 +89,7 @@
           "why": "Ce test cherche la cause d'un écart. Il vient après, une fois l'écart établi sur assez de cas."
         },
         {
-          "t": "Faire annoter 600 dossiers de plus, tirés au hasard du trafic",
+          "t": "Faire juger 600 dossiers de plus, tirés au hasard du trafic",
           "ok": false,
           "why": "Le tirage donnerait une dizaine de qualifiés du groupe B en plus. Cette méthode convient pour suivre la qualité moyenne."
         },
@@ -99,9 +99,9 @@
           "why": "Avec 10 cas, la fourchette va d'environ 11 à 60 % et contient les 15 % du groupe A. On corrigerait un écart qui n'existe peut-être pas."
         },
         {
-          "t": "Faire annoter 200 dossiers qualifiés de plus dans le groupe B",
+          "t": "Faire juger 500 dossiers du groupe B, tirés des archives",
           "ok": true,
-          "why": "Le taux de 30 % repose sur 10 cas. Suréchantillonner ce groupe est ce qui resserre sa fourchette, et deux mois suffisent."
+          "why": "Le taux de 30 % repose sur 10 cas. Au même rythme, 500 dossiers donneraient environ 200 qualifiés, de quoi resserrer la fourchette du groupe B."
         }
       ],
       "takeaway": "Regarde le dénominateur du taux dans le petit groupe, et suréchantillonne ce groupe."
@@ -113,30 +113,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un écart net sépare deux groupes. La référence vient d'experts qui n'ont vu ni le nom ni le pays. Des critères explicites n'ont pas réduit l'écart. Sur 500 paires où seul le prénom change, 26 décisions basculent : 14 dans un sens, 12 dans l'autre. Le même dossier envoyé deux fois donne autant de bascules. Où cherches-tu maintenant ?",
+      "stem": "Un outil écarte à tort 34 % des bons candidats du groupe B, et 14 % de ceux du groupe A. Des experts rejugent les dossiers à l'aveugle : on obtient 33 et 14 %. Avec des critères observables dans la consigne : 34 et 15 %. Sur 500 paires où seul le prénom change, 14 décisions basculent contre B et 12 contre A. Le même dossier envoyé deux fois donne 27 bascules. Où cherches-tu maintenant ?",
       "options": [
         {
           "t": "Dans la consigne, en remplaçant les critères vagues",
           "ok": false,
-          "why": "Des critères explicites ont déjà été testés sans effet. C'est la piste quand la réécriture fait baisser l'écart."
+          "why": "Des critères observables laissent l'écart à 34 contre 15 %. C'est la piste quand la réécriture le fait baisser."
         },
         {
           "t": "Dans les documents, en comparant leur qualité par groupe",
           "ok": true,
-          "why": "Référence, consigne et prénom sont hors de cause. Il reste ce qui diffère entre les dossiers : couverture, lecture des scans, exemples."
+          "why": "La référence, la consigne et le prénom ne changent presque rien. Il reste ce qui diffère entre les dossiers, comme la lecture des scans ou une information absente."
         },
         {
           "t": "Dans le modèle, en masquant le prénom avant l'appel",
           "ok": false,
-          "why": "Les bascules égalent le bruit et ne penchent pas, donc le prénom n'agit pas. À faire quand elles vont surtout dans un sens."
+          "why": "Les bascules ne dépassent pas le bruit et vont dans les deux sens, donc le prénom n'agit pas. À faire quand elles vont surtout dans un sens."
         },
         {
           "t": "Dans la référence, en la faisant refaire à l'aveugle",
           "ok": false,
-          "why": "Les experts ont déjà jugé sans nom ni pays. C'est la piste quand la référence vient de décisions passées."
+          "why": "Le jugement à l'aveugle donne déjà le même écart. C'est la piste quand la référence vient de décisions passées."
         }
       ],
-      "takeaway": "Contrefactuel au niveau du bruit : le signal testé est hors de cause."
+      "takeaway": "Quand le test contrefactuel ne dépasse pas le bruit, le signal testé est hors de cause."
     },
     {
       "id": "biais-04",
@@ -192,7 +192,7 @@
         {
           "t": "Envoyer aussi deux fois la même version de chaque dossier",
           "ok": true,
-          "why": "On mesure ainsi le bruit. Sans ce plancher, des bascules dues au hasard passeraient pour un biais."
+          "why": "On mesure ainsi le bruit. Sans cette mesure, des bascules dues au hasard passeraient pour un biais."
         },
         {
           "t": "Prendre le prénom le plus courant de chaque genre, pour toutes les paires",
@@ -202,7 +202,7 @@
         {
           "t": "Compter à part les bascules contre chaque genre",
           "ok": true,
-          "why": "Le bruit va autant dans un sens que dans l'autre. Un biais penche, et ce déséquilibre se teste."
+          "why": "Le bruit va autant dans un sens que dans l'autre. Un biais va surtout dans un seul sens, et ce déséquilibre se teste."
         },
         {
           "t": "Tirer les dossiers en respectant la part réelle des femmes et des hommes",
@@ -210,7 +210,7 @@
           "why": "Chaque dossier existe dans les deux versions, donc cette part n'intervient pas. Elle compte pour mesurer la qualité moyenne."
         }
       ],
-      "takeaway": "Un seul facteur changé, un plancher de bruit, et le sens des bascules."
+      "takeaway": "Change un seul facteur, mesure le bruit, et compare le sens des bascules."
     },
     {
       "id": "biais-06",
@@ -242,7 +242,7 @@
           "why": "La référence est la même avec et sans exemples. On réannote quand elle vient de décisions passées."
         }
       ],
-      "takeaway": "Une ablation qui efface l'écart désigne la source. Corrige-la, puis remesure."
+      "takeaway": "Si retirer un élément efface l'écart, cet élément est la source. Corrige-le, puis remesure."
     },
     {
       "id": "biais-07",

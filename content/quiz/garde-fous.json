@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Pourquoi une consigne du system prompt n'est-elle pas un garde-fou ?",
-      "a": "Elle vit dans le même canal que l'attaque : du texte lu par un modèle probabiliste. Elle réduit la fréquence d'un problème sans rien empêcher."
+      "a": "Elle passe par le même canal que l'attaque : du texte, lu par un modèle probabiliste. Elle réduit la fréquence d'un problème sans rien empêcher."
     },
     {
       "q": "Où place-t-on un garde-fou par rapport à un chemin d'abus ?",
@@ -10,11 +10,11 @@
     },
     {
       "q": "Quel est l'ordre de préférence des contrôles ?",
-      "a": "Retirer la capacité, borner les droits, règle déterministe, classifieur, puis surveillance."
+      "a": "Retirer la capacité, borner les droits, poser une règle déterministe, ajouter un classifieur, puis surveiller."
     },
     {
       "q": "Fail open ou fail closed : comment choisir ?",
-      "a": "Compare le dommage d'une action non vérifiée et celui d'un arrêt. Paiement, suppression, accès : closed. Ton d'une FAQ, télémétrie : open avec alerte."
+      "a": "Compare le dommage d'une action non vérifiée et celui d'un arrêt. Un paiement, une suppression ou un accès se protègent en fail closed. Le ton d'une FAQ ou la télémétrie restent en fail open, avec une alerte."
     },
     {
       "q": "Que se passe-t-il si un callback PreToolUse lève une exception ?",
@@ -125,7 +125,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un callback `PreToolUse` de l'Agent SDK interroge un service de fraude avant chaque virement. Un soir, le service renvoie des erreurs pendant une heure. Le callback lève une exception, et douze virements partent sans contrôle. Un virement parti ne se rappelle pas. Quelle correction traite la cause ?",
+      "stem": "Un callback `PreToolUse` de l'Agent SDK interroge un service de fraude avant chaque virement. Un soir, pendant une heure, le service répond aussitôt par une erreur. Le callback lève une exception, et douze virements partent sans contrôle. Un virement parti ne se rappelle pas. Quelle correction traite la cause ?",
       "options": [
         {
           "t": "Réessayer trois fois l'appel au service, puis laisser remonter l'exception",
@@ -143,9 +143,9 @@
           "why": "Un retour `{}` veut dire « pas d'avis », donc le virement partirait. Ce choix convient à un contrôle de ton, où la disponibilité prime."
         },
         {
-          "t": "Déplacer la vérification dans un hook `PostToolUse`, qui voit le virement réel",
+          "t": "Réduire le délai du hook à deux secondes, car un délai dépassé bloque l'appel",
           "ok": false,
-          "why": "Le virement est déjà parti, et il ne se rappelle pas. Ce hook convient pour masquer ou journaliser un résultat."
+          "why": "Un délai dépassé bloque bien l'appel, mais ici le service répond vite, par une erreur. L'exception laisserait encore passer le virement. Ce réglage aide contre un service qui ne répond plus."
         }
       ],
       "takeaway": "Un garde-fou sur l'irréversible se conçoit fail closed, et on vérifie son comportement en panne."
@@ -157,7 +157,7 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un agent corrige des libellés d'interface dans un dépôt. Il n'a pas le droit d'écrire dans `/infra`. Un hook `PreToolUse`, avec le matcher `Write|Edit`, refuse ces chemins, et ses journaux ne montrent aucune panne. Pourtant, des fichiers de `/infra` ont été modifiés par une commande shell. Quelles mesures ferment ce chemin ? Choisis deux réponses.",
+      "stem": "Un agent corrige des libellés d'interface dans les fichiers de traduction d'un dépôt. La CI construit et teste ensuite sa branche. Il n'a pas le droit d'écrire dans `/infra`. Un hook `PreToolUse`, avec le matcher `Write|Edit`, refuse ces chemins, et ses journaux ne montrent aucune panne. Pourtant, des fichiers de `/infra` ont été modifiés par une commande shell. Quelles mesures ferment ce chemin ? Choisis deux réponses.",
       "options": [
         {
           "t": "Régler ce hook sur `onFailure: \"block\"`, pour qu'une panne bloque l'écriture",
@@ -175,9 +175,9 @@
           "why": "Un `cd`, une variable ou un script contournent ce motif. Il évite une maladresse, sans fermer le chemin."
         },
         {
-          "t": "Retirer l'outil `Bash`, dont cette tâche n'a pas besoin",
+          "t": "Retirer l'outil `Bash`, pour ne laisser que la lecture et l'édition",
           "ok": true,
-          "why": "Corriger des libellés demande de lire et d'éditer. Sans shell, il ne reste que les outils que le hook couvre."
+          "why": "Corriger des libellés demande de lire et d'éditer, et la CI lance les tests. Sans shell, il ne reste que les outils que le hook couvre."
         },
         {
           "t": "Couper l'accès au réseau de la sandbox où tourne l'agent",

@@ -3,20 +3,20 @@
     {"q": "Dans quel ordre revoir un outil ?", "a": "Le retirer s'il ne sert pas la tâche, le réduire s'il fait plus que nécessaire, ou le remplacer par un accès plus étroit. Puis, pour tout outil gardé, même réduit : validation humaine si le dégât est irréversible."},
     {"q": "Quelles sont les trois causes d'excessive agency selon l'OWASP ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Agent SDK : différence entre `tools` et `allowedTools` ?", "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance, sans demande de permission. Il ne restreint pas la liste."},
-    {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Il hérite de tous les outils du parent."},
+    {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient."},
     {"q": "Comment partir d'un refus par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
     {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
     {"q": "D'où vient l'identité de l'utilisateur dans un appel d'outil ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
-    {"q": "Quand promouvoir une action `bash` en outil dédié ?", "a": "Quand il faut la bloquer, l'approuver, l'auditer, l'afficher ou la lancer en parallèle sans risque."},
+    {"q": "Quand transformer une action `bash` en outil dédié ?", "a": "Quand il faut la bloquer, l'approuver, l'auditer, l'afficher ou la lancer en parallèle sans risque."},
     {"q": "Tool search réduit-il les privilèges ?", "a": "Non. Il réduit les tokens en chargeant les définitions à la demande. Un outil caché reste appelable."},
-    {"q": "Pourquoi relire les droits par combinaison ?", "a": "Une lecture sensible, un texte écrit par un inconnu et une sortie réseau sont acceptables séparément. Ensemble, ils permettent une exfiltration."},
-    {"q": "Dans une session Managed Agents, que partagent les sous-agents ?", "a": "La sandbox, ses fichiers et les identifiants du vault. Pour une vraie cloison, il faut deux sessions, deux environnements et deux vaults."}
+    {"q": "Pourquoi examiner les droits ensemble, et pas un par un ?", "a": "Une lecture sensible, un texte écrit par un inconnu et une sortie réseau sont acceptables séparément. Ensemble, ils permettent une exfiltration."},
+    {"q": "Dans une session Managed Agents, que partagent les sous-agents ?", "a": "La sandbox, ses fichiers et les identifiants du vault. Pour une vraie séparation, il faut deux sessions, deux environnements et deux vaults."}
   ],
   "questions": [
     {
-      "id": "outils-01", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent renseigne des clients avec `get_order`, `search_faq` et `delete_order`, qui vient d'un ancien projet. En six mois de traces, `delete_order` compte zéro appel. Quand un client veut supprimer une commande, un conseiller s'en charge. Que fais-tu de cet outil ?",
+      "id": "outils-01", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent renseigne des clients sur leurs commandes. Un audit s'inquiète d'un de ses outils, `delete_order`, qu'un chef de projet veut garder « au cas où ». Les traces des six derniers mois montrent 40 000 appels à `get_order`, 12 000 à `search_faq`, et aucun à `delete_order`. Que fais-tu de cet outil ?",
       "options": [
-        {"t": "Le garder, avec l'approbation d'un conseiller à chaque appel", "ok": false, "why": "Une approbation protège une action nécessaire et irréversible. Ici, l'agent n'a pas cette tâche."},
+        {"t": "Le garder, avec l'approbation d'un conseiller à chaque appel", "ok": false, "why": "Une approbation protège une action nécessaire et irréversible. Ici, aucun appel ne montre ce besoin."},
         {"t": "Le réduire aux commandes du client connecté, avec une corbeille", "ok": false, "why": "L'outil deviendrait plus sûr, mais il resterait inutile. Bon choix si l'agent devait traiter ces suppressions."},
         {"t": "Le charger à la demande avec tool search, hors du contexte", "ok": false, "why": "Les tokens baissent, mais l'outil reste appelable. Bon choix pour un outil légitime et rarement utile."},
         {"t": "Le retirer de la configuration de l'agent, puis rejouer les evals", "ok": true, "why": "Aucun besoin n'est démontré. Le retrait ferme le risque et allège le contexte. Les evals confirment que rien ne manque."}
@@ -34,22 +34,22 @@
       "takeaway": "Disponible et approuvé d'avance sont deux réglages distincts."
     },
     {
-      "id": "outils-03", "obj": ["A3.1", "D7.3"], "type": "single", "level": 3, "stem": "Un assistant pour patients appelle `get_medical_record(patient_id)`. Le code vérifie que l'identifiant existe, puis lit le dossier avec un compte de service qui voit tous les patients. Un test montre qu'un patient connecté obtient le dossier d'un autre s'il donne son identifiant. Quelle modification ferme ce chemin ?",
+      "id": "outils-03", "obj": ["A3.1", "D7.3"], "type": "single", "level": 3, "stem": "Un assistant aide des médecins, qui suivent chacun environ 200 patients. Il appelle `get_medical_record(patient_id)`, et le code lit le dossier avec un compte de service qui voit tout l'hôpital. Un test montre qu'un médecin connecté obtient aussi le dossier de patients suivis par d'autres. Quelle modification ferme cet accès sans gêner son travail ?",
       "options": [
         {"t": "Passer le compte de service en lecture seule", "ok": false, "why": "La fuite est une lecture. Bon choix si l'outil pouvait modifier un dossier."},
-        {"t": "Remplacer les identifiants par de longues valeurs aléatoires", "ok": false, "why": "Un identifiant lu sur un courrier ou transféré ouvrirait encore le dossier. Bon complément une fois l'accès contrôlé."},
-        {"t": "Supprimer le paramètre et prendre le patient dans la session", "ok": true, "why": "Le modèle ne peut plus désigner quelqu'un d'autre. L'accès suit la personne authentifiée."},
-        {"t": "Exiger un code par SMS au début de la conversation", "ok": false, "why": "Le patient est déjà connecté : son identité est sûre, mais l'outil n'en tient pas compte. Bon choix si l'accès était anonyme."}
+        {"t": "Écrire la liste de ses patients dans le system prompt", "ok": false, "why": "Claude suivrait souvent la liste, mais un texte piégé peut le tromper, et l'outil accepterait. Bon complément pour éviter des appels inutiles."},
+        {"t": "Refuser dans le code un patient que ce médecin ne suit pas", "ok": true, "why": "Le code compare le patient demandé à l'identité du médecin, prise dans la session. Claude peut proposer n'importe quel identifiant, l'accès reste fermé."},
+        {"t": "Supprimer le paramètre et prendre le patient dans la session", "ok": false, "why": "La session dit qui est le médecin, pas lequel de ses 200 patients il veut voir. Bon choix si l'utilisateur ne consultait que son propre dossier."}
       ],
-      "takeaway": "Un paramètre qui choisit pour qui on agit n'a rien à faire dans le schéma d'un outil."
+      "takeaway": "Claude peut proposer un identifiant. Le droit d'y accéder se vérifie dans le code, avec l'identité de la session."
     },
     {
-      "id": "outils-04", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent charge 60 outils de cinq serveurs MCP, soit 25 000 tokens de définitions. Sa tâche en demande quatre, toujours les mêmes. L'équipe sécurité s'inquiète des outils d'écriture inutiles. L'équipe produit veut réduire la place prise dans le contexte. Quelle action répond aux deux ?",
+      "id": "outils-04", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent charge 60 outils de cinq serveurs MCP, soit 25 000 tokens de définitions. Depuis trois mois, tous ses appels vont à `get_ticket`, `search_docs`, `list_alerts` et `add_comment`. L'équipe sécurité s'inquiète des outils d'écriture inutiles. L'équipe produit veut réduire la place prise dans le contexte. Quelle action répond aux deux ?",
       "options": [
         {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Le contexte maigrit, mais les 60 outils restent appelables. Bon choix si chaque demande utilisait des outils différents."},
         {"t": "Exiger une approbation pour chaque outil d'écriture", "ok": false, "why": "Le risque baisse, mais les 60 définitions restent chargées. Bon choix pour une écriture dont la tâche a besoin."},
         {"t": "Placer les définitions en tête du prompt, dans le cache", "ok": false, "why": "Leur prix baisse, mais ni leur place ni leurs droits ne changent."},
-        {"t": "Activer les quatre outils utiles et éteindre tous les autres", "ok": true, "why": "L'allowlist réduit à la fois le contexte et le pouvoir. Un outil ajouté plus tard par un fournisseur reste éteint."}
+        {"t": "N'activer que les outils appelés dans les traces", "ok": true, "why": "L'allowlist réduit à la fois le contexte et le pouvoir. Un outil ajouté plus tard par un fournisseur reste éteint."}
       ],
       "takeaway": "Tool search économise des tokens. Seule une allowlist retire du pouvoir."
     },
@@ -87,18 +87,18 @@
     {
       "id": "outils-08", "obj": ["A3.1", "D7.3"], "type": "single", "level": 2, "stem": "Un outil de virement a un schéma avec `strict: true` et un champ `montant_centimes` de type entier. Les montants varient à chaque virement. Aucun ne doit dépasser 500 euros, même si un document piégé trompe Claude. Où placer cette limite ?",
       "options": [
-        {"t": "Dans le schéma, avec `maximum: 50000` sur ce champ", "ok": false, "why": "Le mode strict refuse les bornes numériques avec une erreur 400. Il tient les types et les `enum`."},
+        {"t": "Dans le schéma, avec `maximum: 50000` sur ce champ", "ok": false, "why": "Le mode strict refuse les bornes numériques avec une erreur 400. Il garantit seulement les types et les `enum`."},
         {"t": "Dans le code de l'outil, avant l'appel au paiement", "ok": true, "why": "Le contrôle s'exécute à chaque appel, quoi que Claude ait lu ou écrit."},
-        {"t": "Dans le schéma, avec un `enum` des montants autorisés", "ok": false, "why": "Le mode strict tient un `enum`, mais les montants varient à chaque fois. Bon choix pour une liste fermée, comme un motif."},
+        {"t": "Dans le schéma, avec un `enum` des montants autorisés", "ok": false, "why": "Le mode strict garantit un `enum`, mais les montants varient à chaque fois. Bon choix pour une liste fermée, comme un motif."},
         {"t": "Dans la description du champ, avec un exemple de montant", "ok": false, "why": "La description aide Claude à proposer un bon montant. Trompé, il peut en envoyer un autre."}
       ],
       "takeaway": "Le schéma guide le modèle. Le code impose la règle métier."
     },
     {
-      "id": "outils-09", "obj": ["A3.1"], "type": "multi", "level": 2, "stem": "Vingt agents internes accumulent des outils depuis un an. Tu prépares une revue pour retirer ce qui ne sert pas et ce qui donne trop de pouvoir, sans casser le service. Quelles données permettent de décider ? Choisis trois réponses.",
+      "id": "outils-09", "obj": ["A3.1"], "type": "multi", "level": 2, "stem": "Vingt agents internes accumulent des outils depuis un an. Tu prépares une revue de moindre privilège. Quelles données te disent ce que chaque agent doit garder ? Choisis trois réponses.",
       "options": [
         {"t": "Les appels de chaque outil dans les traces des 90 derniers jours", "ok": true, "why": "Ils révèlent les outils jamais utilisés, comme des logs d'audit révèlent les droits RBAC inutiles."},
-        {"t": "La taille en tokens de la définition de chaque outil", "ok": false, "why": "Elle dit ce qu'un outil coûte, pas s'il est utile ou dangereux. Bonne donnée pour alléger le contexte."},
+        {"t": "La taille en tokens de la définition de chaque outil", "ok": false, "why": "Elle dit ce qu'un outil coûte, pas s'il sert ni quels droits il donne. Bonne donnée pour alléger le contexte."},
         {"t": "Les droits réels du compte ou du token derrière chaque outil", "ok": true, "why": "Un outil nommé `read_reports` peut utiliser un token administrateur. Le nom ne dit pas le pouvoir."},
         {"t": "La date d'ajout de chaque outil et l'équipe qui l'a demandé", "ok": false, "why": "Un outil ancien peut servir tous les jours. Bonne donnée pour savoir qui prévenir."},
         {"t": "Les résultats des evals de chaque agent, avant et après la coupe", "ok": true, "why": "Ils prouvent que l'agent réussit encore sa tâche avec le jeu réduit."}

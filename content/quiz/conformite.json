@@ -13,7 +13,7 @@
       "a": "Dans `usage.inference_geo` de chaque réponse, à recopier dans le journal d'audit."
     },
     {
-      "q": "Quel type de fonction sort de la ZDR ?",
+      "q": "Quel type de fonction la ZDR ne couvre-t-elle pas ?",
       "a": "Une fonction qui doit garder un état chez le fournisseur : Batch, Files, exécution de code, Skills par API, connecteur MCP, Managed Agents."
     },
     {
@@ -22,7 +22,7 @@
     },
     {
       "q": "ZDR et HIPAA : quelle différence ?",
-      "a": "La ZDR supprime la conservation. L'arrangement HIPAA autorise une conservation protégée, avec un BAA signé et une organisation dédiée."
+      "a": "La ZDR supprime la conservation. Le mode HIPAA autorise une conservation protégée, avec un contrat BAA signé et une organisation dédiée."
     },
     {
       "q": "Pourquoi CMEK et Legacy ZDR ne vont-elles pas ensemble dans un workspace ?",
@@ -117,7 +117,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque doit garder l'inférence dans l'Union européenne. Son assistant, bâti sur l'API Claude, dépend de la recherche web côté serveur. La banque a déjà des contrats avec AWS et Microsoft. Quelle architecture recommander ?",
+      "stem": "Une banque doit garder l'inférence dans l'Union européenne. Son assistant, bâti sur l'API Claude, dépend de la recherche web côté serveur. La banque a des contrats avec AWS et Microsoft. Dans Foundry, son équipe ne trouve pour Claude que deux types de déploiement, `Global Standard` et `US Data Zone Standard`. Quelle architecture recommander ?",
       "options": [
         {
           "t": "Claude Platform on AWS en région européenne, avec la recherche web intégrée",
@@ -125,9 +125,9 @@
           "why": "La recherche web y est, mais `inference_geo` n'y propose pas l'Europe. Bon choix si seules la facture et l'identité AWS comptaient."
         },
         {
-          "t": "Microsoft Foundry hébergé sur Azure, avec sa recherche web de base",
+          "t": "Microsoft Foundry en `Global Standard`, avec une ressource Azure en Europe",
           "ok": false,
-          "why": "Les déploiements de Claude sur Foundry n'ont pas de zone limitée à l'Union européenne. Bon choix pour une inférence limitée aux États-Unis."
+          "why": "La région de la ressource ne fixe pas celle de l'inférence, et `Global Standard` peut calculer hors d'Europe. Foundry convient à une inférence limitée aux États-Unis."
         },
         {
           "t": "Amazon Bedrock avec un profil européen, et une recherche web dans ton code",
@@ -245,7 +245,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un éditeur va résumer des dossiers patients américains avec l'API Claude. Chaque dossier est un PDF. La réponse suit un schéma JSON, où un `enum` liste les patients du service. Quelles mesures sont nécessaires avant la mise en production ? Choisis trois réponses.",
+      "stem": "Un éditeur va résumer des dossiers patients américains avec l'API Claude. Chaque dossier est un PDF. La réponse suit un schéma JSON, où un `enum` liste les patients du service. Le contrat avec l'hôpital accepte que les échanges soient conservés, s'ils sont protégés et audités. Quelles mesures sont nécessaires avant la mise en production ? Choisis trois réponses.",
       "options": [
         {
           "t": "Signer un BAA et activer le mode HIPAA sur une organisation à part",
@@ -265,7 +265,7 @@
         {
           "t": "Obtenir un accord de ZDR sur la même organisation",
           "ok": false,
-          "why": "Le mode HIPAA encadre une conservation protégée et ne demande pas la ZDR. Bon choix si un contrat interdisait toute conservation."
+          "why": "Le contrat accepte une conservation protégée, ce que le mode HIPAA encadre sans demander la ZDR. Bon choix si l'hôpital interdisait toute conservation."
         },
         {
           "t": "Bloquer dans la gateway les fonctions absentes du BAA",
@@ -273,7 +273,7 @@
           "why": "Une requête non couverte peut réussir sans avertissement. Le blocage doit donc venir de ton côté."
         }
       ],
-      "takeaway": "PHI : contrat, organisation dédiée, liste de fonctions imposée, schémas propres."
+      "takeaway": "Des données de santé demandent un contrat, une organisation dédiée, une liste de fonctions imposée et des schémas sans nom de patient."
     },
     {
       "id": "conformite-08",
@@ -356,7 +356,7 @@
         {
           "t": "Nettoyer aussi les documents au moment de leur indexation",
           "ok": false,
-          "why": "Ces noms viennent des messages, pas de l'index. Bon choix si des extraits de documents contournaient le filtre."
+          "why": "Ces noms viennent des messages, pas des documents. Bon choix si des extraits de l'index contournaient le filtre."
         },
         {
           "t": "Remplacer la pseudonymisation par un masquage définitif",

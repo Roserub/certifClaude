@@ -62,7 +62,7 @@
         {
           "t": "Figer l'ancien modèle, et noter sa date « pas avant le »",
           "ok": false,
-          "why": "Une date de retrait est tombée, donc figer n'est plus possible. Cette décision convient à un modèle Active, sans échéance proche."
+          "why": "Le retrait est annoncé, donc figer n'est plus possible. Cette décision convient à un modèle Active, sans échéance proche."
         },
         {
           "t": "Migrer, puis refaire la baseline de tokens, de coût et d'alertes",
@@ -233,12 +233,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque utilise Claude sans aucune conservation des données (ZDR). La candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le service conformité refuse toute rétention cette année et réexaminera la question en janvier prochain. Le modèle en place est Active, sans date de retrait. Que recommandes-tu ?",
+      "stem": "Une banque utilise Claude sans aucune conservation des données (ZDR). La candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le service conformité refuse toute rétention, sur tous les périmètres, tant que son audit n'est pas terminé. Le modèle en place est Active, sans date de retrait. Que recommandes-tu ?",
       "options": [
         {
           "t": "Migrer, en activant la rétention dans un seul workspace",
           "ok": false,
-          "why": "Ce montage existe sur l'API Claude, mais la conformité refuse toute rétention cette année. Il conviendrait si elle l'acceptait pour ce périmètre."
+          "why": "Ce montage existe sur l'API Claude, mais la conformité refuse la rétention sur tous les périmètres. Il conviendrait si elle l'acceptait pour celui-ci."
         },
         {
           "t": "Migrer sur une autre plateforme cloud, avec la même candidate",
@@ -246,9 +246,9 @@
           "why": "L'exigence de rétention suit le modèle sur les plateformes cloud. On changerait de plateforme sans lever l'obstacle."
         },
         {
-          "t": "Reporter, avec une condition de reprise en janvier",
+          "t": "Reporter, avec une condition de reprise et une date",
           "ok": true,
-          "why": "Une contrainte exclut la candidate, et rien ne presse. Le gain mesuré mérite une date de reprise écrite."
+          "why": "Une contrainte exclut la candidate, et rien ne presse. Le gain mesuré mérite une nouvelle décision, écrite pour la fin de l'audit."
         },
         {
           "t": "Figer le modèle en place, et fermer le dossier de la candidate",
@@ -362,12 +362,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Ton modèle est retiré dans 58 jours. Une règle interne interdit toute conservation des données. Ton gate est de 93 % sur 400 contrats. Le remplaçant cité dans l'annonce obtient 96 % et exige 30 jours de rétention. Les autres n'exigent rien. Le modèle précédent de la même gamme, Active, obtient 94 %. Le petit modèle récent, Active, obtient 88 %. Un modèle Legacy obtient 95 %. Lequel choisis-tu ?",
+      "stem": "Ton modèle est retiré dans 58 jours, et ton organisation est en ZDR, sans exception. Ton gate est de 93 % sur 400 contrats. Le remplaçant que cite l'annonce, Claude Opus 5.6, obtient 96 % depuis un compte d'essai. Le modèle précédent de la même gamme, Active, obtient 94 %. Un petit modèle récent obtient 88 % pour un dixième du prix. Un modèle à l'état Legacy obtient 95 %. Lequel choisis-tu ?",
       "options": [
         {
           "t": "Le remplaçant cité dans l'annonce",
           "ok": false,
-          "why": "Il a le meilleur score, mais sa rétention de 30 jours viole la règle interne. L'annonce ne connaît pas tes contraintes."
+          "why": "Il a le meilleur score, mais il exige 30 jours de rétention : en ZDR sans exception, tes requêtes recevraient une erreur 400. L'annonce ne connaît pas tes contraintes."
         },
         {
           "t": "Le modèle Legacy",
@@ -377,12 +377,12 @@
         {
           "t": "Le modèle précédent de la même gamme",
           "ok": true,
-          "why": "Il respecte la règle, tient le gate de 93 % et reste Active. C'est le seul à réunir les trois conditions."
+          "why": "Il n'exige pas cette rétention, tient le gate de 93 % et reste Active. C'est le seul à réunir les trois conditions."
         },
         {
           "t": "Le petit modèle récent",
           "ok": false,
-          "why": "À 88 %, il rate le gate. Il gagnerait si un score plus bas suffisait et si le coût décidait."
+          "why": "À 88 %, il rate le gate, et son prix n'y change rien. Il gagnerait si le gate était plus bas."
         }
       ],
       "takeaway": "Contraintes d'abord, evals ensuite : le remplaçant recommandé n'est qu'un candidat."

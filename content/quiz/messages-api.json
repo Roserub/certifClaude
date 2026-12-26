@@ -17,11 +17,11 @@
   "questions": [
     {
       "id": "messages-01", "obj": ["D2.1"], "type": "single", "level": 2,
-      "stem": "Un service de résumé rend 5 % de ses textes coupés au milieu d'une phrase, toujours sur les documents les plus longs. Ces appels reviennent en HTTP 200, avec `stop_reason: \"max_tokens\"`. Les documents occupent au plus un quart de la fenêtre du modèle. Que changer ?",
+      "stem": "Un service de résumé rend 5 % de ses textes coupés au milieu d'une phrase, toujours sur les documents les plus longs. Ces appels reviennent en HTTP 200. Tous comptent exactement 4 000 tokens de sortie, dont environ 2 500 de thinking, pour au plus 250 000 tokens d'entrée. Le modèle a une fenêtre d'un million de tokens. Que changer ?",
       "options": [
         {"t": "Réessayer ces appels avec un backoff qui respecte `retry-after`", "ok": false, "why": "`retry-after` accompagne un 429, et ces appels ont répondu 200. Le même plafond couperait au même endroit. Bon réflexe sur un rate limit."},
-        {"t": "Résumer ces documents en amont, pour libérer de la place dans la fenêtre", "ok": false, "why": "La fenêtre est aux trois quarts vide. Bon remède quand `stop_reason` vaut `model_context_window_exceeded`."},
-        {"t": "Relever le plafond de sortie, ou baisser l'effort si le thinking le consomme", "ok": true, "why": "`max_tokens` dit que le plafond de la requête est atteint. Il compte aussi le thinking, donc les deux réglages rendent de la place à la réponse."},
+        {"t": "Résumer ces documents en amont, pour libérer de la place dans la fenêtre", "ok": false, "why": "Avec 250 000 tokens sur un million, la fenêtre est loin d'être pleine. Bon remède quand `stop_reason` vaut `model_context_window_exceeded`."},
+        {"t": "Relever le plafond de sortie, ou baisser l'effort si le thinking le consomme", "ok": true, "why": "Un arrêt toujours au même nombre rond de tokens désigne le plafond `max_tokens`. Il compte aussi le thinking, donc les deux réglages rendent de la place à la réponse."},
         {"t": "Envoyer ces documents à un modèle de fallback, évalué à l'avance", "ok": false, "why": "Rien n'indique une panne ni un refus. Bon remède quand `stop_reason` vaut `refusal`, ou quand les 529 durent."}
       ],
       "takeaway": "Une troncature est déterministe. On change la requête, on ne la rejoue pas."
@@ -117,11 +117,11 @@
     },
     {
       "id": "messages-10", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "Depuis vingt minutes, un modèle renvoie des 529 sur 40 % des appels d'un service de tri de tickets. Les autres modèles répondent, dont un qui a passé les evals du tri avec une note un peu plus basse. Le service utilise 30 % de ses rate limits. Un ticket doit être trié en deux minutes. Que faire ?",
+      "stem": "Depuis vingt minutes, un modèle renvoie des 529 sur 40 % des appels d'un service de tri de tickets. Les autres modèles répondent. Au printemps, l'équipe en avait comparé trois sur 500 tickets déjà triés à la main, et le deuxième suivait à deux points. Le service utilise 30 % de ses rate limits. Un ticket doit être trié en deux minutes. Que faire ?",
       "options": [
         {"t": "Lisser les appels dans une file, et demander un rate limit plus élevé", "ok": false, "why": "70 % du quota est libre. Un 529 signale une capacité saturée pour tous. Bonne réponse à des 429."},
         {"t": "Garder ce modèle, et doubler les essais avec un backoff plus long", "ok": false, "why": "Un retry couvre quelques secondes. Après vingt minutes, les tickets dépasseraient leur délai de deux minutes."},
-        {"t": "Cesser d'appeler ce modèle, et basculer vers un modèle déjà évalué", "ok": true, "why": "La panne touche un seul modèle et elle dure. Un circuit breaker coupe les appels, et la cible a déjà été testée sur la tâche."},
+        {"t": "Cesser d'appeler ce modèle, et trier les tickets avec un autre", "ok": true, "why": "La panne touche un seul modèle et elle dure. Un circuit breaker coupe les appels, et la comparaison du printemps désigne un remplaçant déjà testé sur la tâche."},
         {"t": "Cesser d'appeler ce modèle, et reprendre les tickets quand il répondra", "ok": false, "why": "Le délai de deux minutes l'interdit. Bonne dégradation quand le tri peut attendre, ou quand aucune cible n'est évaluée."}
       ],
       "takeaway": "Panne longue sur un seul modèle : circuit breaker, puis fallback évalué à l'avance."

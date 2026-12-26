@@ -77,7 +77,7 @@
           "why": "Les réponses fausses augmentent aussi en production, donc la baisse est réelle. Bonne piste si seule la mesure se dégradait."
         }
       ],
-      "takeaway": "La métrique qui ne bouge pas innocente son étape. Celle qui chute désigne la bonne."
+      "takeaway": "La métrique qui ne bouge pas met son étape hors de cause. Celle qui chute désigne l'étape à examiner."
     },
     {
       "id": "ancrage-02",
@@ -182,17 +182,17 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un assistant d'assurance répond seul quand Claude se déclare sûr à 90 % ou plus, et escalade sinon. Personne n'a comparé ce score aux réponses justes. Des clients signalent des montants absents des passages cités, et rejouer leur question redonne la même erreur. Quelles améliorations rendent la décision plus fiable ? Choisis deux réponses.",
+      "stem": "Un assistant d'assurance répond seul quand Claude se déclare sûr à 90 % ou plus, et escalade sinon. Parmi les réponses qu'il a envoyées seul, une sur quatre est fausse. Un client a lu « franchise de 150 € », alors que l'extrait joint indique 250 €. Rejouer sa question redonne 150 €. Quelles améliorations rendent la décision plus fiable ? Choisis deux réponses.",
       "options": [
         {
           "t": "Relever le seuil de 90 à 99 %, et suivre l'évolution du taux d'escalade",
           "ok": false,
-          "why": "Tant que le score n'est pas comparé à la réalité, on ne sait pas ce que ce seuil écarte. Bon réglage d'un score calibré."
+          "why": "Le score se trompe déjà à 90 %, et rien ne dit qu'il est plus juste à 99 %. Bon réglage pour un score calibré."
         },
         {
           "t": "Mesurer, sur des cas étiquetés, l'exactitude réelle par tranche de score",
           "ok": true,
-          "why": "Sans cette calibration, 90 % n'a pas de sens. On découvre souvent que des réponses « sûres » sont fausses bien plus d'une fois sur dix."
+          "why": "Un score de 90 % devrait donner une erreur sur dix, pas une sur quatre. Cette mesure dit ce que vaut chaque tranche, et si le score peut servir."
         },
         {
           "t": "Générer cinq réponses, et escalader dès que deux d'entre elles diffèrent",
@@ -207,7 +207,7 @@
         {
           "t": "Vérifier en code que chaque montant annoncé figure dans `cited_text`",
           "ok": true,
-          "why": "C'est l'erreur que les clients signalent. Ce contrôle déterministe ne dépend pas de l'impression du modèle."
+          "why": "Les 150 € ne sont pas dans l'extrait cité, donc le code bloque cette réponse. Ce contrôle ne dépend pas du score du modèle."
         }
       ],
       "takeaway": "Un score ne pilote une décision qu'après calibration, et de préférence avec un signal indépendant du modèle."

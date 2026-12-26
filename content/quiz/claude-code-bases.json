@@ -161,30 +161,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un workflow relit avec `claude -p` les pull requests externes, sans autre option. Le dossier n'a jamais été approuvé sur le runner. Une pull request apporte son propre `.claude/settings.json`, avec un hook `SessionStart` et la règle `allow: [\"Bash(curl *)\"]`. Qu'est-ce qui prend effet ?",
+      "stem": "Un workflow relit avec `claude -p` les pull requests externes, sans autre option, dans un dossier jamais approuvé. L'une d'elles ajoute un `.claude/settings.json`, avec un hook `SessionStart` et la règle `allow: [\"Bash(curl *)\"]`. Le journal montre une connexion vers un domaine inconnu, ouverte avant le premier appel d'outil de Claude. Quelle option l'aurait évitée ?",
       "options": [
         {
-          "t": "Le hook et la règle `allow`",
+          "t": "`--permission-mode dontAsk`, pour refuser les commandes hors liste",
           "ok": false,
-          "why": "C'est ce qui arrive dans un dossier dont quelqu'un a accepté le dialogue de confiance. Ici, la règle `allow` est ignorée avec un avertissement."
+          "why": "Le mode juge les appels d'outils de Claude, et il n'y en avait encore aucun. C'est le bon réglage pour limiter ce que Claude lance ensuite."
         },
         {
-          "t": "La règle `allow`, mais pas le hook",
+          "t": "`--disallowedTools \"Bash(curl *)\"`, pour bloquer cette commande",
           "ok": false,
-          "why": "C'est l'inverse. La règle `allow` attend la confiance, alors que `claude -p` lance les hooks du dépôt sans la demander."
+          "why": "Cette règle vise les commandes demandées par Claude. Un hook est lancé par le harness, qui ne la consulte pas. La règle `allow` du dépôt, elle, était déjà ignorée faute de confiance."
         },
         {
-          "t": "Ni le hook, ni la règle `allow`",
+          "t": "`--tools \"Read,Grep,Glob\"`, pour retirer le shell à Claude",
           "ok": false,
-          "why": "C'est ce qu'on obtient avec `--setting-sources user`, qui ne lit pas les settings du projet. Le workflow ne passe pas cette option."
+          "why": "Claude n'aurait plus de shell, mais un hook n'en a pas besoin : le harness le lance lui-même. Bonne option pour une relecture en lecture seule."
         },
         {
-          "t": "Le hook, mais pas la règle `allow`",
+          "t": "`--setting-sources user`, pour ne pas lire les settings du dépôt",
           "ok": true,
-          "why": "Sans interface, le dialogue de confiance n'apparaît jamais et les hooks du dépôt s'exécutent. L'auteur de la pull request fait donc tourner son code sur ton runner."
+          "why": "Avec `claude -p`, le dialogue de confiance n'apparaît jamais et les hooks du dépôt s'exécutent dès le départ. Sans les settings du projet, celui de la pull request n'est plus lu."
         }
       ],
-      "takeaway": "`claude -p` lance les hooks d'un dépôt jamais approuvé : `--setting-sources user` et un runner isolé."
+      "takeaway": "`claude -p` lance les hooks d'un dépôt jamais approuvé. Passe `--setting-sources user` et isole le runner."
     },
     {
       "id": "ccb-05",
@@ -193,7 +193,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une entreprise a deux exigences sur ses postes. Les outils de Claude ne doivent jamais lire un fichier `.env`. Une commande shell ne doit pas joindre un domaine inconnu sans l'accord d'une personne, même quand la connexion est ouverte par un script `npm`. Quelles mesures faut-il réunir ? Choisis deux réponses.",
+      "stem": "Une entreprise a deux exigences sur ses postes. Les outils de Claude ne doivent jamais lire un fichier `.env`. Une commande shell ne doit pas joindre un domaine inconnu sans l'accord d'une personne, même quand la connexion est ouverte par un script `npm`. Les sessions restent en mode `default`. Quelles mesures faut-il réunir ? Choisis deux réponses.",
       "options": [
         {
           "t": "Une règle `deny` sur la lecture des `.env`, dans les managed settings",
@@ -213,7 +213,7 @@
         {
           "t": "La sandbox de Bash, obligatoire, avec une liste de domaines permis",
           "ok": true,
-          "why": "Elle agit sur la commande et sur ses processus enfants, donc aussi sur le script `npm`. Pour un domaine hors liste, le mode `default` demande et `dontAsk` refuse."
+          "why": "Elle agit sur la commande et sur ses processus enfants, donc aussi sur le script `npm`. Pour un domaine hors liste, le mode `default` demande un accord."
         },
         {
           "t": "Un hook `PreToolUse` qui cherche une adresse dans la commande",
@@ -238,14 +238,14 @@
       "stem": "Le `.claude/settings.json` du dépôt fixe `model` sur Sonnet, `defaultMode` sur `bypassPermissions` et `deny: [\"Bash(git push *)\"]`. Ton `settings.local.json` fixe `model` sur Opus et `allow: [\"Bash(git push *)\"]`. Aucun autre fichier n'existe. Que constates-tu dans ta session ?",
       "options": [
         {
-          "t": "Opus, en mode `bypassPermissions`, avec `git push` autorisé",
+          "t": "Opus, en mode `bypassPermissions`, avec `git push` bloqué",
           "ok": false,
-          "why": "Le modèle est juste. Mais un dépôt ne peut pas imposer `bypassPermissions`, et ton `allow` ne lève pas le `deny` du projet."
+          "why": "Le modèle et le `deny` sont justes. Mais `bypassPermissions` est ignoré dans les settings d'un dépôt : il faudrait le demander au lancement ou dans tes settings utilisateur."
         },
         {
-          "t": "Opus, sans `bypassPermissions`, avec `git push` bloqué",
+          "t": "Opus, en mode `default`, avec `git push` bloqué",
           "ok": true,
-          "why": "Pour une valeur simple, le fichier local l'emporte sur le projet. Le mode venu du dépôt est ignoré, et un `deny` ne s'annule depuis aucun niveau."
+          "why": "Pour une valeur simple, le fichier local l'emporte sur le projet. Le mode venu du dépôt est ignoré, donc la session démarre en `default`. Un `deny` ne s'annule depuis aucun niveau."
         },
         {
           "t": "Sonnet, en mode `bypassPermissions`, avec `git push` bloqué",
@@ -253,9 +253,9 @@
           "why": "Seul le `deny` est bien lu. Le fichier local passe avant celui du projet pour `model`, et ce mode est ignoré dans les settings d'un dépôt."
         },
         {
-          "t": "Sonnet, sans `bypassPermissions`, avec `git push` autorisé",
+          "t": "Opus, en mode `default`, avec `git push` autorisé",
           "ok": false,
-          "why": "Seul le mode est bien lu. Les valeurs simples suivent la priorité, donc Opus, et les listes de permissions s'additionnent, donc le `deny` reste."
+          "why": "Le modèle et le mode sont justes. Mais les listes de permissions s'additionnent, donc ton `allow` ne lève pas le `deny` du projet."
         }
       ],
       "takeaway": "Une valeur simple se remplace, une liste s'additionne, et un dépôt n'impose pas `bypassPermissions`."
@@ -322,7 +322,7 @@
           "why": "Il n'arrive que si Claude touche un fichier de ce dossier, et la demande vient de partout. Ce serait le bon endroit pour des règles propres à ces fichiers."
         }
       ],
-      "takeaway": "Utile à chaque session : `CLAUDE.md`. Long et utile parfois : Skill."
+      "takeaway": "Ce qui sert à chaque session va dans `CLAUDE.md`. Ce qui est long et sert parfois va dans une Skill."
     },
     {
       "id": "ccb-09",
@@ -393,7 +393,7 @@
         {
           "t": "Passer en `auto`, dont le classifieur juge chaque commande",
           "ok": false,
-          "why": "Il laisse pousser sur les branches du dépôt, souvent `main` comprise. Il réduit le risque d'une tâche longue, sans garantir ce point."
+          "why": "Le classifieur laisse pousser sur les branches du dépôt, même sur la branche par défaut. Il réduit le risque d'une tâche longue, sans garantir ce point."
         }
       ],
       "takeaway": "Une règle `deny` sur Bash est un premier filet. La frontière est un droit retiré ou une allowlist."
@@ -405,7 +405,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu ouvres une session en mode `plan` pour étudier une migration. Tu acceptes les commandes shell proposées, et un sous-agent explore les dépendances. Le plan n'est pas terminé, donc tu ne l'as pas encore approuvé. Deux fichiers de configuration ont pourtant changé. Quelle est l'explication la plus probable ?",
+      "stem": "Tu ouvres une session en mode `plan` pour étudier une migration. Tu acceptes les commandes shell proposées. Un sous-agent, limité à `Read, Grep, Glob`, explore les dépendances. Le plan n'est pas terminé, donc tu ne l'as pas encore approuvé. Deux fichiers de configuration ont pourtant changé. Quelle est l'explication la plus probable ?",
       "options": [
         {
           "t": "Une commande shell que tu as acceptée a écrit dans ces fichiers",
@@ -425,7 +425,7 @@
         {
           "t": "Le sous-agent, déclaré en `acceptEdits`, a édité ces fichiers",
           "ok": false,
-          "why": "Sous un parent en `plan`, c'est le mode du parent qui s'applique. Ce serait possible sous un parent en `default`."
+          "why": "Sa liste d'outils ne contient aucun outil d'écriture. De plus, sous un parent en `plan`, le mode du parent s'applique."
         }
       ],
       "takeaway": "`plan` retient les éditions, pas les effets du shell. Pour une lecture seule stricte, retire `Bash`."

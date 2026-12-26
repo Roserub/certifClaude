@@ -15,7 +15,7 @@
   "questions": [
     {
       "id": "exp-01", "obj": ["A4.4"], "type": "single", "level": 2,
-      "stem": "Sur le même lot de 50 cas, un nouveau prompt en réussit 43 et l'actuel 41, avec un essai par cas. L'équipe a 3 000 conversations labellisées en réserve. Le chef de produit veut annoncer « 4 points de mieux » cet après-midi. Que lui réponds-tu ?",
+      "stem": "Sur le même lot de 50 cas, un nouveau prompt en réussit 43 et l'actuel 41, avec un essai par cas. L'équipe a 3 000 conversations annotées en réserve. Le chef de produit veut annoncer « 4 points de mieux » cet après-midi. Que lui réponds-tu ?",
       "options": [
         {"t": "Le gain est établi : les deux prompts ont passé les mêmes 50 cas", "ok": false, "why": "L'appariement rend la comparaison équitable, pas précise. Ici, 4 points représentent deux cas."},
         {"t": "Les deux prompts se valent : autant garder l'actuel, que l'équipe connaît", "ok": false, "why": "Ne pas voir d'écart sur 50 cas ne prouve pas l'égalité. Vrai si un grand lot laissait un intervalle serré autour de zéro."},
@@ -26,7 +26,7 @@
     },
     {
       "id": "exp-02", "obj": ["A4.4"], "type": "single", "level": 3,
-      "stem": "Tu compares deux configurations d'un agent, avec un budget de 1 000 exécutions. Tu as 2 000 cas labellisés, et chaque cas peut être rejoué à l'identique. Tu veux estimer le plus précisément possible l'écart de réussite entre les deux. Quel plan choisir ?",
+      "stem": "Tu compares deux configurations d'un agent, avec un budget de 1 000 exécutions. Tu as 2 000 cas annotés, et chaque cas peut être rejoué à l'identique. Tu veux estimer le plus précisément possible l'écart de réussite entre les deux. Quel plan choisir ?",
       "options": [
         {"t": "50 cas, joués 10 fois par chaque configuration", "ok": false, "why": "Le bruit d'essai baisse, mais tout repose sur 50 cas. Bon choix pour mesurer si un agent réussit à chaque fois."},
         {"t": "100 cas, joués 5 fois par chaque configuration", "ok": false, "why": "Mieux que 50 cas, mais 400 cas différents apporteraient plus que ces répétitions. Bon choix si tu n'avais que 100 cas."},

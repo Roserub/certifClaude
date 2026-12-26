@@ -10,7 +10,7 @@
     },
     {
       "q": "Comment calculer la capacité réelle en requêtes par minute ?",
-      "a": "Le minimum entre RPM, ITPM ÷ entrée non cachée par requête, et OTPM ÷ sortie par requête."
+      "a": "Le minimum entre RPM, ITPM ÷ entrée hors cache par requête, et OTPM ÷ sortie par requête."
     },
     {
       "q": "Que change un token bucket par rapport à une fenêtre d'une minute ?",
@@ -46,7 +46,7 @@
     },
     {
       "q": "Pourquoi suivre le taux de cache comme un indicateur de capacité ?",
-      "a": "S'il s'effondre, l'entrée non cachée peut être multipliée par cinq ou dix, et l'ITPM sature sans aucun trafic en plus."
+      "a": "S'il s'effondre, l'entrée hors cache peut être multipliée par cinq ou dix, et l'ITPM sature sans aucun trafic en plus."
     },
     {
       "q": "Que répondre quand la file interne est pleine ?",
@@ -66,7 +66,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une application documentaire reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le taux de lecture du cache est de 35 %, avec 20 passages par question. Les réponses font 900 tokens en moyenne, et l'interface n'en affiche que les 300 premiers. Quelle action supprime les 429 ?",
+      "stem": "Une application documentaire reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le taux de lecture du cache est de 35 %, avec 20 passages par question. Les réponses font 900 tokens en moyenne. Les utilisateurs disent n'en lire que la conclusion, à la fin. Quelle action supprime les 429 sans dégrader le service ?",
       "options": [
         {
           "t": "Réordonner le prompt, pour porter le taux de lecture du cache à 90 %",
@@ -74,14 +74,14 @@
           "why": "Le cache réduit l'entrée comptée, qui n'est qu'à 41 %. La facture baisserait, les 429 resteraient."
         },
         {
-          "t": "Abaisser `max_tokens` à 300, la longueur que l'interface affiche",
+          "t": "Abaisser `max_tokens` à 300, le tiers de la longueur moyenne actuelle",
           "ok": false,
-          "why": "L'OTPM compte les tokens générés, pas ce plafond. Tu obtiendrais des textes coupés au milieu d'une phrase."
+          "why": "Les réponses seraient coupées avant leur conclusion, la seule partie lue. Un plafond protège d'une réponse qui s'emballe."
         },
         {
           "t": "Demander des réponses de 300 tokens dans la consigne, et relancer l'eval",
           "ok": true,
-          "why": "La sortie est le compteur plein. Passer de 900 à 300 tokens triple presque la capacité."
+          "why": "La sortie est le compteur plein. Passer de 900 à 300 tokens triple presque la capacité, et la réponse garde sa conclusion."
         },
         {
           "t": "Réduire le retrieval de 20 à 5 passages, avec un reranker qui les trie",
@@ -98,7 +98,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles, sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes, avec le code `ramp_limit_exceeded`. Les compteurs RPM, ITPM et OTPM sont sous 15 %. Que faire pour les prochains jours ?",
+      "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles, sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes. À ce moment, les compteurs RPM, ITPM et OTPM de l'organisation sont sous 15 %. L'après-midi, le même volume passe sans erreur, mêlé au trafic habituel. Que faire pour les prochains jours ?",
       "options": [
         {
           "t": "Demander le palier d'usage suivant, pour avoir de plus hautes limites",
@@ -118,7 +118,7 @@
         {
           "t": "Lancer quelques requêtes, puis augmenter le débit minute par minute",
           "ok": true,
-          "why": "Cette limite porte sur la croissance de l'usage. Une montée par étapes reste sous le pas autorisé."
+          "why": "C'est la ramp limit, qui porte sur la croissance de l'usage. Une montée par étapes reste sous le pas autorisé."
         }
       ],
       "takeaway": "Être sous le quota ne suffit pas : la montée en charge doit aussi être progressive."
@@ -236,7 +236,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant documentaire doit afficher son premier mot en moins de 2 secondes. Il en met 5, streaming activé. Chaque question envoie 2 000 tokens de consignes, lues depuis le cache, puis 40 passages choisis pour elle, soit 30 000 tokens. Les passages 9 à 40 ne servent que dans 4 % des bonnes réponses. Que changer d'abord ?",
+      "stem": "Un assistant documentaire doit afficher son premier mot en moins de 2 secondes. Il en met 5, streaming activé. Chaque question envoie 2 000 tokens de consignes, lues depuis le cache, puis 40 passages choisis pour elle, soit 30 000 tokens. Sur l'eval, 96 % des bonnes réponses citent un passage classé dans les 8 premiers. Que changer d'abord ?",
       "options": [
         {
           "t": "Mettre aussi les 40 passages en cache, avec un breakpoint après le dernier",
@@ -254,9 +254,9 @@
           "why": "Le routeur ajoute une étape, et l'entrée à lire resterait la même. Il aide surtout à réduire le coût d'un trafic mélangé."
         },
         {
-          "t": "Envoyer les 8 premiers passages après reranking, et suivre l'effet sur l'eval",
+          "t": "Réduire le nombre de passages envoyés, et suivre l'effet sur l'eval",
           "ok": true,
-          "why": "La lecture de 30 000 tokens non cachés retarde le premier mot. On en retire l'essentiel, avec une perte faible et mesurée."
+          "why": "La lecture de 30 000 tokens hors cache retarde le premier mot. Avec 8 passages, on en retire l'essentiel, pour une perte faible et mesurée."
         }
       ],
       "takeaway": "Si le premier token est lent et l'entrée variable, réduis ce que le modèle doit lire."
@@ -283,7 +283,7 @@
         {
           "t": "L'ITPM reste à 55 %, et seule la facture d'entrée augmente",
           "ok": false,
-          "why": "Les écritures de cache et l'entrée non cachée comptent dans l'ITPM. La facture et le débit bougent ensemble."
+          "why": "Les écritures de cache et l'entrée hors cache comptent dans l'ITPM. La facture et le débit bougent ensemble."
         },
         {
           "t": "L'OTPM déborde, car le modèle régénère ce que le cache fournissait",
@@ -315,7 +315,7 @@
         {
           "t": "Dans les appels simultanés, limités à 100 par les cinq réplicas",
           "ok": true,
-          "why": "Débit × durée : 8 × 18 = 144 appels en vol. Au-delà de 100, les requêtes attendent dans l'application, sans erreur de l'API."
+          "why": "Débit × durée : 8 × 18 = 144 appels simultanés. Au-delà de 100, les requêtes attendent dans l'application, sans erreur de l'API."
         },
         {
           "t": "Dans les retries du SDK, qui cachent une surcharge du service",
@@ -402,7 +402,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À la pointe, un chat reçoit deux fois plus de demandes que son quota ne le permet, et aucune hausse n'est possible avant un mois. Il les empile dans une file sans limite. Les 429 ont disparu, mais au bout de vingt minutes, les réponses arrivent avec huit minutes de retard, à des clients déjà partis. Que changer en premier ?",
+      "stem": "À la pointe, un chat reçoit deux fois plus de demandes que son quota ne le permet, et aucune hausse n'est possible avant un mois. Depuis hier, il met en attente tout ce qui dépasse. Les 429 ont disparu. Mais au bout de vingt minutes, 9 000 demandes attendent, et les réponses arrivent avec huit minutes de retard, à des clients déjà partis. Que changer en premier ?",
       "options": [
         {
           "t": "Ajouter des workers, pour vider la file deux fois plus vite",

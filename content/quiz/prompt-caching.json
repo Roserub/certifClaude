@@ -1,7 +1,7 @@
 {
   "cards": [
     {
-      "q": "Dans quel ordre l'API rend-elle le prompt ?",
+      "q": "Dans quel ordre l'API assemble-t-elle le prompt ?",
       "a": "`tools`, puis `system`, puis `messages`. Un breakpoint sur le dernier bloc `system` couvre donc aussi les outils."
     },
     {
@@ -87,23 +87,23 @@
       "takeaway": "La durée d'une heure sert quand l'écart entre requêtes se situe entre 5 minutes et 1 heure."
     },
     {
-      "id": "caching-05", "obj": ["A2.4", "A2.5"], "type": "multi", "level": 2, "stem": "Tu relis le code qui construit les prompts d'un chatbot très fréquenté. Le cache est presque toujours écrit et rarement relu, alors que les consignes n'ont pas changé depuis un mois. Quelles constructions peuvent l'expliquer ? Choisis trois réponses.",
+      "id": "caching-05", "obj": ["A2.4", "A2.5"], "type": "multi", "level": 2, "stem": "Tu relis le code qui construit les prompts d'un chatbot très fréquenté. Le seul breakpoint est à la fin des consignes, qui n'ont pas changé depuis un mois. Le cache est pourtant presque toujours écrit et rarement relu. Quelles constructions peuvent l'expliquer ? Choisis trois réponses.",
       "options": [
-        {"t": "Les outils sont listés à partir d'un `set` Python, sans tri", "ok": true, "why": "L'ordre d'un `set` peut varier d'un processus à l'autre. Les outils sont rendus en premier, donc tout le cache est perdu."},
+        {"t": "Les outils sont listés à partir d'un `set` Python, sans tri", "ok": true, "why": "L'ordre d'un `set` peut varier d'un processus à l'autre. Les outils viennent en premier, donc tout le cache est perdu."},
         {"t": "Les documents du jour sont placés après les consignes fixes", "ok": false, "why": "C'est le bon ordre : les consignes restent relues quand les documents changent."},
         {"t": "Le prénom de l'utilisateur figure au début du system prompt", "ok": true, "why": "Chaque utilisateur a alors son propre préfixe et ne partage rien avec les autres."},
         {"t": "Les nouvelles consignes sont ajoutées en message `system`, à la fin", "ok": false, "why": "Le préfixe existant reste intact. C'est la façon de changer une règle sans perdre le cache."},
-        {"t": "Un identifiant de requête ouvre le premier message `user`", "ok": true, "why": "Tout ce qui suit cet identifiant dans `messages` devient unique à chaque appel."}
+        {"t": "Un identifiant de requête figure dans la description d'un outil", "ok": true, "why": "Les outils précèdent les consignes. Le préfixe entier devient unique à chaque appel."}
       ],
       "takeaway": "Cherche dans le préfixe tout ce qui varie : dates, identifiants, noms, ordre non déterministe."
     },
     {
       "id": "caching-06", "obj": ["A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne depuis 60 tours, relus depuis le cache à chaque appel, et le budget en dépend. L'opérateur interdit désormais toute écriture. Le harness bloque déjà les outils concernés, mais l'agent perd des tours à les essayer. Il faut le prévenir avec l'autorité de l'opérateur. Quelle approche convient ?",
       "options": [
-        {"t": "Ajouter la règle au `system` placé en tête de la requête", "ok": false, "why": "Le `system` est rendu avant les messages, donc les 60 tours seraient relus au prix fort. Bon endroit pour les conversations à venir."},
+        {"t": "Ajouter la règle au `system` placé en tête de la requête", "ok": false, "why": "Le `system` vient avant les messages, donc les 60 tours seraient relus au prix fort. Bon endroit pour les conversations à venir."},
         {"t": "Ajouter la règle au début du prochain message `user`", "ok": false, "why": "Le cache tient, mais Claude y lit la parole de l'utilisateur, pas celle de l'opérateur."},
         {"t": "Ajouter la règle dans un message `system`, après l'historique", "ok": true, "why": "Le préfixe reste intact, et Claude traite ce texte comme une consigne d'opérateur."},
-        {"t": "Retirer les outils d'écriture du tableau `tools`", "ok": false, "why": "`tools` est rendu en premier, donc tout le cache tombe. Bon choix au démarrage d'une nouvelle conversation."}
+        {"t": "Retirer les outils d'écriture du tableau `tools`", "ok": false, "why": "`tools` vient en premier, donc tout le cache tombe. Bon choix au démarrage d'une nouvelle conversation."}
       ],
       "takeaway": "Une nouvelle consigne se pose à la fin de l'historique. On n'édite jamais ce qui est déjà en cache."
     },
@@ -115,7 +115,7 @@
         {"t": "Environ 119 000 tokens", "ok": false, "why": "Ce total oublie l'écriture. Les tokens écrits en cache font partie du prompt de cette requête."},
         {"t": "Environ 141 000 tokens", "ok": true, "why": "La taille réelle est la somme des trois compteurs d'entrée : 900 + 22 000 + 118 000."}
       ],
-      "takeaway": "Taille du prompt = entrée non cachée + écritures + lectures."
+      "takeaway": "Taille du prompt = entrée hors cache + écritures + lectures."
     },
     {
       "id": "caching-08", "obj": ["D6.1", "A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne sur Opus, avec 150 000 tokens d'historique en cache. Un tour sur cinq consiste à reformater un extrait de 500 tokens, sans rapport avec le reste de l'historique. L'équipe veut faire baisser le coût de ces tours. Quelle conception convient ?",

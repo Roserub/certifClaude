@@ -1,16 +1,16 @@
 {
   "cards": [
-    {"q": "Quels sont les trois rôles de MCP ?", "a": "L'**hôte** (l'application qui tient la conversation), le **client** (un par serveur, dans l'hôte) et le **serveur** (il expose les capacités et ne voit que ses propres requêtes)."},
+    {"q": "Quels sont les trois rôles de MCP ?", "a": "L'**hôte** (l'application qui garde la conversation), le **client** (un par serveur, dans l'hôte) et le **serveur** (il expose les capacités et ne voit que ses propres requêtes)."},
     {"q": "Tool, resource, prompt : qui déclenche chacun ?", "a": "Le modèle déclenche un tool. L'application lit une resource. L'utilisateur choisit un prompt."},
     {"q": "Quel est le changement principal de la révision MCP 2026-07-28 ?", "a": "Le protocole devient sans état : plus de `initialize`, plus de `Mcp-Session-Id`. Chaque requête porte sa version et les capacités du client dans `_meta`."},
-    {"q": "Où mettre l'état d'un serveur MCP qui a besoin de se souvenir entre deux appels ?", "a": "Dans un stockage partagé, avec une référence explicite créée par le serveur (`panier_id`) et passée comme argument ordinaire des outils suivants."},
+    {"q": "Où ranger ce qu'un serveur MCP doit retenir entre deux appels ?", "a": "Dans un stockage partagé, avec une référence explicite créée par le serveur (`panier_id`) et passée comme argument ordinaire des outils suivants."},
     {"q": "Comment un serveur demande-t-il une information à l'utilisateur depuis 2026-07-28 ?", "a": "Il répond `input_required` avec sa demande et un `requestState`. Le client recueille la réponse et renvoie la requête d'origine complétée."},
-    {"q": "Quelles capacités du client sont dépréciées ?", "a": "Sampling, roots et logging. L'elicitation reste active."},
+    {"q": "Quelles capacités du client sont dépréciées ?", "a": "Le sampling et les roots. Le logging par le protocole l'est aussi. L'elicitation reste active."},
     {"q": "stdio ou HTTP streamable ?", "a": "stdio pour un processus local avec un seul client. HTTP streamable pour un service distant, partagé et authentifié par token."},
     {"q": "Que doit vérifier un serveur MCP dans un access token ?", "a": "L'authenticité, l'expiration, les scopes et surtout l'**audience** : le token doit avoir été émis pour ce serveur."},
     {"q": "Qu'est-ce que le token passthrough ?", "a": "Transmettre à une API en aval le token reçu du client. C'est interdit : le serveur doit obtenir son propre token pour cette API."},
-    {"q": "Que ne peut pas faire le MCP connector de la Messages API ?", "a": "Atteindre un serveur stdio, ou un serveur privé sans tunnel, transporter des prompts ou des resources, tourner sous ZDR, ou fonctionner sur Amazon Bedrock et sur Vertex AI opéré par Google."},
-    {"q": "Où vivent les identifiants MCP avec Managed Agents ?", "a": "Dans un vault attaché à la session. La définition de l'agent ne contient que l'URL du serveur."}
+    {"q": "Que ne peut pas faire le MCP connector de la Messages API ?", "a": "Atteindre un serveur stdio, ou un serveur privé sans tunnel, transporter des prompts ou des resources, tourner sous ZDR, ou fonctionner sur Amazon Bedrock."},
+    {"q": "Où se trouvent les identifiants MCP avec Managed Agents ?", "a": "Dans un vault attaché à la session. La définition de l'agent ne contient que l'URL du serveur."}
   ],
   "questions": [
     {
@@ -59,10 +59,10 @@
     },
     {
       "id": "mcpb-05", "obj": ["D2.3"], "type": "single", "level": 2,
-      "stem": "Un client MCP lit des tickets avec le scope `tickets:read`. Sa première création reçoit un 403, avec `error=\"insufficient_scope\"` et `scope=\"tickets:write\"`. L'agent devra continuer à lire et à écrire dans la même session. Que doit faire le client ?",
+      "stem": "Un client MCP lit des tickets avec le scope `tickets:read`. Sa première création reçoit un 403, avec `error=\"insufficient_scope\"` et `scope=\"tickets:write\"`. Toute la journée, l'agent consulte la file des tickets avant d'en créer un, pour éviter les doublons. Que doit faire le client ?",
       "options": [
         {"t": "Rafraîchir son access token, puis renvoyer la création", "ok": false, "why": "Le nouveau token porterait les mêmes droits, donc le même refus. Bon choix après un 401, quand le token a expiré."},
-        {"t": "Demander un accord pour `tickets:read` et `tickets:write`", "ok": true, "why": "Le 403 nomme le scope qui manque. La demande l'ajoute aux droits déjà accordés, pour que la lecture continue."},
+        {"t": "Demander un accord pour `tickets:read` et `tickets:write`", "ok": true, "why": "Le 403 nomme le scope qui manque. La demande l'ajoute au droit déjà accordé, car l'agent consulte la file avant chaque création."},
         {"t": "Demander un accord pour `tickets:write` seul", "ok": false, "why": "Le nouveau token perdrait la lecture, dont l'agent a encore besoin. Bon choix pour un client qui ne ferait qu'écrire."},
         {"t": "Attendre un délai croissant, puis renvoyer la création", "ok": false, "why": "Un droit absent n'apparaît pas avec le temps. Bon choix après un 429."}
       ],
@@ -70,11 +70,11 @@
     },
     {
       "id": "mcpb-06", "obj": ["D2.3", "A3.6"], "type": "multi", "level": 3,
-      "stem": "Un serveur MCP de réservation tourne sur cinq réplicas. Un outil prépare un devis, un second le confirme après l'accord de l'utilisateur, demandé par `input_required`. Les tests montrent trois défauts : des devis introuvables, un prix modifié pendant la demande d'accord, et des réservations en double après une coupure réseau. Quels changements les corrigent ? Choisis trois réponses.",
+      "stem": "Un serveur MCP de réservation tourne sur cinq réplicas. Un outil prépare un devis, un second le confirme après l'accord de l'utilisateur, demandé par `input_required`. Entre les deux, le prix voyage dans le `requestState`, encodé en base64. Les tests montrent trois défauts : quatre devis sur cinq sont introuvables, un testeur a confirmé à 40 € un devis de 400 €, et une coupure réseau laisse parfois deux réservations. Quels changements les corrigent ? Choisis trois réponses.",
       "options": [
         {"t": "Ranger le devis dans une base commune et passer son `devis_id` en argument", "ok": true, "why": "Les devis étaient introuvables parce qu'ils restaient sur un seul réplica. L'identifiant permet à tous de les relire."},
         {"t": "Annoter l'outil de confirmation avec `idempotentHint` et `destructiveHint`", "ok": false, "why": "Ces annotations déclarent un comportement à l'hôte, elles ne le créent pas. Elles l'aident à décider s'il demande une confirmation."},
-        {"t": "Signer le `requestState`, avec une expiration courte", "ok": true, "why": "Cet état passe par le client, qui a pu changer le prix. La signature rend la modification visible, sur tous les réplicas."},
+        {"t": "Signer le `requestState`, avec une expiration courte", "ok": true, "why": "Cet état passe par le client, et un texte en base64 se modifie sans peine. La signature rend la modification visible, sur tous les réplicas."},
         {"t": "Demander l'accord par une elicitation en mode URL, sur une page du service", "ok": false, "why": "Ce mode sert à saisir un secret, comme un numéro de carte, hors du client. Aucun des trois défauts ne porte sur un secret."},
         {"t": "Exiger une clé d'idempotence sur l'outil qui confirme", "ok": true, "why": "Après une coupure, le client renvoie l'appel. La clé fait reconnaître la réservation déjà créée."}
       ],

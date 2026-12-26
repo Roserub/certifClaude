@@ -14,7 +14,7 @@
     },
     {
       "q": "Que change `--bare` avec `claude -p` dans un dépôt non fiable ?",
-      "a": "Il évite de charger hooks, serveurs MCP et `CLAUDE.md` du projet. Sans lui, ils se lancent sans demande de confiance. Le bloc `env` du projet s'applique encore, sauf avec `--setting-sources user`."
+      "a": "Il évite de charger les hooks, les serveurs MCP et le `CLAUDE.md` du projet. Sans lui, ils se lancent sans demande de confiance. Le bloc `env` du projet s'applique encore, sauf avec `--setting-sources user`."
     },
     {
       "q": "Personne ne peut répondre aux demandes d'autorisation. Quel réglage ?",
@@ -291,7 +291,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Chaque nuit, un agent doit ouvrir des PR de maintenance. Le tableau de bord montre neuf exécutions réussies en neuf nuits, pour 0,40 $ chacune. Pourtant, aucune PR n'est apparue : la politique réseau bloque un hôte, et l'agent s'arrête après l'avoir constaté. Quelle alerte aurait détecté le problème ?",
+      "stem": "Chaque nuit, un agent doit ouvrir des PR de maintenance. Le tableau de bord montre neuf exécutions réussies en neuf nuits, pour 0,40 $ chacune. Le dixième jour, un audit trouve les mêmes dépendances périmées qu'au départ. Dans chaque transcription, l'agent constate qu'un hôte est bloqué par la politique réseau, puis s'arrête. Quelle alerte aurait détecté le problème ?",
       "options": [
         {
           "t": "Une alerte quand une exécution se termine avec `is_error` à `true`",
@@ -323,27 +323,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À 3 h, la CI de `main` casse. L'agent identifie une dépendance externe avec une confiance haute, prépare une PR qui fige l'ancienne version, et la CI de cette PR est verte. La production va bien. Une release part automatiquement de `main` à 7 h. Que doit faire le code ensuite ?",
+      "stem": "À 3 h, la CI de `main` casse. L'agent identifie une dépendance externe avec une confiance haute, prépare une PR qui fige l'ancienne version, et la CI de cette PR est verte. La production va bien. Une release attendue par un client part de `main` à 7 h, sauf si la CI est rouge. Toute fusion sur `main` demande une relecture humaine. Que doit faire le code ensuite ?",
       "options": [
         {
           "t": "Fusionner la PR, puis prévenir l'équipe dans le canal avec le lien du diff",
           "ok": false,
-          "why": "`main` alimente la release : une erreur de diagnostic partirait en production sans lecture. Une fusion automatique demande une politique écrite et un effet réversible."
+          "why": "La relecture est sautée, et une erreur de diagnostic partirait en production à 7 h. Une fusion automatique demande une politique écrite et un effet réversible."
         },
         {
-          "t": "Réveiller l'astreinte tout de suite, avec la cause, la preuve et la PR",
+          "t": "Réveiller l'astreinte à 3 h 30, avec la cause, la preuve et la PR",
           "ok": false,
           "why": "Rien n'oblige à décider à 3 h, puisque la production va bien. Ce serait le bon choix si elle était touchée."
         },
         {
-          "t": "Prévenir dans le canal, puis réveiller l'astreinte à 6 h si la PR attend encore",
+          "t": "Prévenir dans le canal, puis réveiller l'astreinte à 6 h si rien n'a bougé",
           "ok": true,
           "why": "La fusion garde un humain. L'interruption n'a lieu que si l'échéance de 7 h approche sans décision."
         },
         {
           "t": "Laisser la PR en brouillon, et la signaler dans le résumé envoyé à 9 h",
           "ok": false,
-          "why": "La release de 7 h serait bloquée sans que personne le sache. Le résumé convient à une panne sans échéance."
+          "why": "La CI de `main` resterait rouge à 7 h, et la release ne partirait pas. Le résumé convient à une panne sans échéance."
         }
       ],
       "takeaway": "L'agent prépare, l'humain fusionne, et l'échéance décide du moment où l'on réveille."

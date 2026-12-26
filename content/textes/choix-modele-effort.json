@@ -23,7 +23,7 @@
   }
  ],
  "portes": {
-  "trouver-la-contrainte-qui-lie": {
+  "trouver-la-contrainte-limitante": {
    "dessin": "filtre",
    "accroche": "Cinq candidats, un seul survivant"
   },
@@ -49,7 +49,7 @@
   }
  },
  "indices": {
-  "choix-01": "trouver-la-contrainte-qui-lie",
+  "choix-01": "trouver-la-contrainte-limitante",
   "choix-02": "compter-par-tache-reussie",
   "choix-03": "l-effort-avant-l-architecture",
   "choix-04": "quand-plusieurs-modeles-valent-le-coup",

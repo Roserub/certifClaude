@@ -15,7 +15,7 @@
   },
   {
    "dessin": "puzzle",
-   "devant": "Couper par métier est tentant. Par quoi couper, en vrai ?"
+   "devant": "Couper par métier est tentant. Que suivre à la place ?"
   },
   {
    "dessin": "piece",
@@ -45,7 +45,7 @@
   },
   "le-brief-d-un-sous-agent": {
    "dessin": "enveloppe",
-   "accroche": "Il démarre avec une page blanche"
+   "accroche": "Il démarre sans rien savoir de toi"
   },
   "la-synthese-et-la-communication": {
    "dessin": "dossier",
@@ -65,7 +65,7 @@
   },
   "les-outils-actuels": {
    "dessin": "outils",
-   "accroche": "Qui tient le plan : Claude, ou un script ?"
+   "accroche": "Qui coordonne : Claude, ou un script ?"
   },
   "les-pannes-entre-agents": {
    "dessin": "loupe",

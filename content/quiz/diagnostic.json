@@ -10,7 +10,7 @@
     },
     {
       "q": "Que faut-il capturer pour rejouer un échec ?",
-      "a": "La requête rendue : `system`, `tools`, `messages`, modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête. Pas seulement le modèle de prompt."
+      "a": "La requête rendue : `system`, `tools`, `messages`, modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête. Le gabarit de prompt (*prompt template*) seul ne suffit pas."
     },
     {
       "q": "Une panne arrive 1 fois sur 10. Quelle chance de ne pas la voir en 5 essais ?",
@@ -62,7 +62,7 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "Un assistant RH annonce 30 jours de congé à une salariée. La règle de sa filiale dit 25, et ce règlement est bien dans l'index. Dans la trace, la requête envoyée à Claude contient les cinq passages trouvés par la recherche. Tous viennent du règlement d'une autre filiale, qui prévoit 30 jours. D'où vient la panne ?",
+      "stem": "Un assistant RH annonce 30 jours de congé à une salariée de Lyon. Elle conteste : le « Règlement Lyon » en prévoit 25, et ce fichier est bien dans l'index. Dans la trace, la recherche rend cinq passages du « Règlement Nantes ». La requête envoyée à Claude contient ces cinq passages, et la réponse en cite un. D'où vient la panne ?",
       "options": [
         {
           "t": "Du corpus : il faut y ajouter le règlement de la filiale",
@@ -94,27 +94,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une extraction échoue sur environ 10 % des appels, sans lien avec le document. Un développeur capture la requête exacte d'un échec, n'y change que le prompt et la rejoue quatre fois sur le même modèle. Il obtient quatre succès et veut déployer. Quelle objection est la plus solide ?",
+      "stem": "Un appel à Claude extrait le montant d'une facture. Il se trompe environ une fois sur dix, sur les factures courtes comme sur les longues. Un développeur capture la requête d'un échec, corrige le prompt et la rejoue quatre fois. Il obtient quatre succès et veut déployer. Quelle objection est la plus solide ?",
       "options": [
         {
-          "t": "Le prompt et l'effort ont changé ensemble, on ne sait pas lequel a compté",
+          "t": "L'erreur naît peut-être à une étape plus ancienne, il faut découper la trace",
           "ok": false,
-          "why": "Seul le prompt a changé. Bonne objection quand le modèle, l'effort et le prompt bougent ensemble."
+          "why": "L'extraction tient en un seul appel, il n'y a rien à découper. Bonne objection pour un agent de quarante étapes."
         },
         {
-          "t": "La requête rejouée a été réécrite de mémoire, elle diffère de l'échec réel",
+          "t": "La facture rejouée était peut-être trop courte, il faut en prendre une longue",
           "ok": false,
-          "why": "C'est la requête exacte qui a été capturée. Bonne objection quand on part du modèle de prompt rangé dans Git."
+          "why": "Les factures courtes et longues échouent autant. Bonne objection quand les échecs se concentrent sur les longs documents."
         },
         {
-          "t": "Le modèle du test est plus puissant que celui qui échoue en production",
+          "t": "Un modèle supérieur ferait peut-être mieux, il faut l'essayer avant",
           "ok": false,
-          "why": "L'essai utilise le même modèle. Bonne objection quand on change de modèle pour tester."
+          "why": "C'est une autre piste, pas une faille de cet essai. Bonne question si le prompt corrigé échoue encore trop souvent."
         },
         {
-          "t": "Quatre succès de suite arrivent deux fois sur trois avec l'ancien prompt",
+          "t": "Quatre succès de suite étaient déjà probables avec l'ancien prompt",
           "ok": true,
-          "why": "0,9 à la puissance 4 vaut 66 %. Il faut mesurer le taux avant et après, sur assez d'essais et de cas."
+          "why": "0,9 à la puissance 4 vaut 66 % : l'ancien prompt y arrive deux fois sur trois. Il faut mesurer le taux avant et après, sur assez d'essais et de cas."
         }
       ],
       "takeaway": "On valide un correctif sur un taux mesuré, pas sur quelques essais réussis."
@@ -159,7 +159,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant RAG annonce un délai de livraison faux, à chaque essai. La trace n'a gardé que la question et la réponse, pas les passages envoyés. Tu disposes d'un banc de test et du bon document. Quel test sépare le mieux une panne de retrieval d'une panne de génération ?",
+      "stem": "Un assistant RAG annonce un délai de livraison faux, à chaque essai. La trace n'a gardé que la question et la réponse, pas les passages envoyés. Le bon délai figure dans un document de l'index. Quel test sépare le mieux une panne de retrieval d'une panne de génération ?",
       "options": [
         {
           "t": "Rejouer la question avec le bon passage placé à la main",

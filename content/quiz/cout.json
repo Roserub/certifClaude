@@ -6,7 +6,7 @@
     },
     {
       "q": "Quels sont les cinq compteurs de tokens d'une requête ?",
-      "a": "Entrée non cachée, écriture 5 minutes, écriture 1 heure, lecture de cache, sortie."
+      "a": "Entrée hors cache (*uncached input*), écriture de cache à 5 minutes, écriture à 1 heure, lecture de cache, sortie."
     },
     {
       "q": "Comment le thinking est-il facturé ?",
@@ -14,10 +14,10 @@
     },
     {
       "q": "Quels leviers de coût ne touchent pas à la qualité ?",
-      "a": "Prompt caching, retrait des tokens inutiles, batch. On les applique avant l'effort et le changement de modèle."
+      "a": "Le prompt caching, le retrait des tokens inutiles et le batch. On les applique avant l'effort et le changement de modèle."
     },
     {
-      "q": "Pourquoi baisser `max_tokens` n'économise pas ?",
+      "q": "Pourquoi baisser `max_tokens` ne fait-il rien économiser ?",
       "a": "Claude ne voit pas la limite. La réponse est coupée, facturée, puis jetée ou rejouée."
     },
     {
@@ -37,12 +37,12 @@
       "a": "Réserver le coût maximal dans un compteur atomique avant l'appel, puis régulariser avec `usage`. Le contrôle est dans la gateway."
     },
     {
-      "q": "À quoi sert l'Usage and Cost Analytics API ?",
-      "a": "À réconcilier tokens et dollars de l'organisation par modèle, workspace ou clé. Trop en retard pour bloquer un dépassement."
+      "q": "À quoi sert la Usage and Cost Analytics API ?",
+      "a": "À réconcilier les tokens et les dollars de l'organisation, par modèle, workspace ou clé. Ses chiffres arrivent trop tard pour bloquer un dépassement."
     },
     {
       "q": "Que faire d'une erreur 429 `enforced_spend_limit_reached` ?",
-      "a": "Pas de nouvelle tentative : c'est le plafond de dépense mensuel, pas un rate limit. Il faut relever le plafond ou passer en mode réduit."
+      "a": "Ne réessaie pas : c'est le plafond de dépense mensuel, pas un rate limit. Il faut relever le plafond ou passer en mode réduit."
     }
   ],
   "questions": [
@@ -56,22 +56,22 @@
       "stem": "Un petit modèle classe des réclamations pour 0,02 $ par dossier, avec 70 % de réussite. Un grand modèle le fait pour 0,06 $, avec 97 % de réussite. Une erreur ne se voit qu'à la plainte du client, et un agent reprend alors le dossier pour 2 $. Quel choix coûte le moins ?",
       "options": [
         {
-          "t": "Le petit modèle seul : trois fois moins cher à chaque dossier",
+          "t": "Le petit modèle seul, sans contrôle",
           "ok": false,
           "why": "Ses erreurs coûtent 0,30 × 2 = 0,60 $ par dossier, trente fois le prix de l'appel. Bon calcul si une erreur ne coûtait rien."
         },
         {
-          "t": "Le petit modèle deux fois par dossier : 0,04 $, et moins d'erreurs",
+          "t": "Le petit modèle, deux fois par dossier",
           "ok": false,
           "why": "Rien ne dit lequel des deux essais est bon, puisqu'une erreur ne se voit qu'à la plainte. Bon choix avec un contrôle automatique fiable."
         },
         {
-          "t": "Le grand modèle seul : environ 0,12 $ par dossier, reprises comprises",
+          "t": "Le grand modèle seul, sans contrôle",
           "ok": true,
           "why": "0,06 + 0,03 × 2 = 0,12 $, contre 0,02 + 0,30 × 2 = 0,62 $ avec le petit."
         },
         {
-          "t": "Le petit modèle, puis le grand quand le petit doute : 0,02 $ le plus souvent",
+          "t": "Le petit modèle, puis le grand quand le petit doute",
           "ok": false,
           "why": "Le petit modèle juge mal ses propres erreurs, et rien d'autre ne les signale avant la plainte. Bon choix avec une vérification fiable."
         }
@@ -85,7 +85,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent lit 91 % de son entrée depuis le cache. La sortie fait 70 % de la dépense, dont les trois quarts en thinking. Ses réponses finales tiennent en dix lignes. Un eval solide existe. Quel levier essayer en premier ?",
+      "stem": "Un agent lit 91 % de son entrée depuis le cache. La sortie fait 70 % de la dépense, dont les trois quarts en thinking. Ses réponses finales tiennent en dix lignes. Une eval solide existe. Quel levier essayer en premier ?",
       "options": [
         {
           "t": "Demander des réponses plus courtes, et vérifier la qualité sur l'eval",
@@ -95,7 +95,7 @@
         {
           "t": "Passer à un modèle moins cher, et vérifier la qualité sur l'eval",
           "ok": false,
-          "why": "Changer de modèle déplace le plafond d'intelligence. Il vient après l'effort, s'il reste un écart."
+          "why": "Changer de modèle modifie ce que l'agent sait réussir. Ce levier vient après l'effort, s'il reste un écart."
         },
         {
           "t": "Allonger la durée du cache à une heure, et suivre le taux de lecture",
@@ -167,7 +167,7 @@
           "why": "Les 200 requêtes voyaient le même solde. Avec une réservation atomique, chacune réduit le solde de la suivante."
         },
         {
-          "t": "Lire le solde dans l'Usage and Cost Analytics API, au lieu de tes traces",
+          "t": "Lire le solde dans la Usage and Cost Analytics API, au lieu de tes traces",
           "ok": false,
           "why": "Ce rapport arrive avec des heures de retard et ne connaît pas tes tenants. Bon choix pour vérifier tes traces chaque mois."
         }
@@ -219,12 +219,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La facture d'un assistant de voyage double en trois mois, comme son trafic. Toutes ses requêtes partagent un préfixe de 20 000 tokens, et `cache_read_input_tokens` vaut zéro. Les voyageurs attendent la réponse à l'écran. Il n'existe aucun eval. Par quoi commencer ?",
+      "stem": "La facture d'un assistant de voyage double en trois mois, comme son trafic. Toutes ses requêtes partagent un préfixe de 20 000 tokens, et `cache_read_input_tokens` vaut zéro. Les voyageurs attendent la réponse à l'écran. Il n'existe aucune eval. Par quoi commencer ?",
       "options": [
         {
           "t": "Baisser l'effort d'un cran, puis comparer les tokens de sortie",
           "ok": false,
-          "why": "C'est un compromis de qualité, et sans eval personne n'en verrait l'effet. Bon choix ensuite, si le thinking domine."
+          "why": "C'est un compromis sur la qualité, et sans eval personne n'en verrait l'effet. Bon choix ensuite, si le thinking domine."
         },
         {
           "t": "Passer au modèle inférieur, puis comparer le coût par conversation",
@@ -242,7 +242,7 @@
           "why": "20 000 tokens sont payés plein tarif à chaque requête. Le cache ne change pas les réponses, donc il n'attend pas d'eval."
         }
       ],
-      "takeaway": "Leviers gratuits d'abord. Un compromis attend un eval."
+      "takeaway": "Leviers gratuits d'abord. Un compromis attend une eval."
     },
     {
       "id": "cout-07",
@@ -353,7 +353,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "À nombre de tâches égal, la facture a doublé. Chaque fonction a sa clé d'API, et le rapport de coût désigne la fonction « devis ». Trois versions de son prompt tournent en parallèle, et une tâche prend de 4 à 30 tours. Que mettre en place pour trouver la version en cause ?",
+      "stem": "À nombre de tâches égal, la facture a doublé. Chaque fonction a sa clé d'API, et le rapport de coût désigne la fonction « devis ». Trois versions de son prompt tournent en parallèle, et une tâche prend de 4 à 30 tours. Que mettre en place pour trouver la cause ?",
       "options": [
         {
           "t": "Un suivi du rapport de coût par clé d'API, jour par jour",
@@ -361,9 +361,9 @@
           "why": "Les trois versions partagent la même clé, donc leurs coûts resteraient mélangés. Bon choix pour savoir quelle fonction dépense."
         },
         {
-          "t": "Un enregistrement de `usage` par appel, avec la tâche et la version",
+          "t": "Un enregistrement de `usage` par appel, avec tes propres étiquettes",
           "ok": true,
-          "why": "On obtient le coût par tâche de chaque version, tours compris, et une alerte devient possible à la prochaine dérive."
+          "why": "Étiqueté avec la tâche et la version du prompt, chaque appel donne le coût par tâche de chaque version, tours compris. Une alerte devient possible à la prochaine dérive."
         },
         {
           "t": "Un comptage des tokens des trois prompts avec `count_tokens`",

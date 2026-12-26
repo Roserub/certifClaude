@@ -46,7 +46,7 @@
     },
     {
       "q": "Un 429 vient-il toujours de la limite par minute ?",
-      "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel. On lit le détail de l'erreur avant de choisir le remède."
+      "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel de ton palier. On lit le détail de l'erreur avant de choisir le remède."
     },
     {
       "q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?",
@@ -61,27 +61,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant attend 120 demandes par minute à la pointe. Chaque demande fait 5 appels à Claude, de 10 000 tokens d'entrée chacun, dont 2 000 lus depuis le cache. Elle fait aussi un appel au CRM, de 2 secondes. 3 % des demandes partent chez un conseiller, pour 5 minutes. Limites : 3 millions de tokens d'entrée par minute, 10 connexions au CRM, 30 conseillers. Qu'est-ce qui cède en premier ?",
+      "stem": "Un assistant attend 120 demandes par minute à la pointe. Chaque demande fait 5 appels à Claude, de 10 000 tokens d'entrée chacun, dont 8 000 lus depuis le cache. Elle fait aussi un appel au CRM, de 2 secondes. 3 % des demandes partent chez un conseiller, pour 5 minutes. Limites par défaut de l'API Claude : 3 millions de tokens d'entrée par minute. Le CRM accepte 10 connexions, et 15 conseillers sont présents. Qu'est-ce qui cède en premier ?",
       "options": [
         {
           "t": "Les conseillers du support",
-          "ok": false,
-          "why": "30 ÷ (3 % × 5 min) = 200 demandes par minute, au-dessus de la pointe. Ils céderaient les premiers avec 10 % d'escalade."
+          "ok": true,
+          "why": "15 ÷ (3 % × 5 min) = 100 demandes par minute, sous la pointe de 120. Une petite part des demandes suffit à remplir la journée d'une équipe."
         },
         {
           "t": "Les connexions au CRM",
           "ok": false,
-          "why": "10 connexions ÷ 2 s × 60 = 300 demandes par minute. Il céderait le premier si son appel durait 10 secondes."
+          "why": "10 connexions ÷ 2 s × 60 = 300 demandes par minute. Il céderait le premier si son appel durait 10 secondes, avec 60 demandes par minute."
         },
         {
           "t": "Les tokens d'entrée",
-          "ok": true,
-          "why": "5 × 8 000 = 40 000 tokens comptés par demande, car la lecture du cache ne compte pas. 3 000 000 ÷ 40 000 = 75 demandes par minute, sous la pointe de 120."
+          "ok": false,
+          "why": "La lecture du cache ne compte pas dans cette limite : 5 × 2 000 = 10 000 tokens par demande, donc 3 000 000 ÷ 10 000 = 300 demandes par minute. Sans cache, ils céderaient les premiers, à 60."
         },
         {
           "t": "Aucun des trois composants",
           "ok": false,
-          "why": "CRM et conseillers tiennent la pointe, mais les tokens d'entrée s'arrêtent à 75 demandes par minute. Ce serait vrai avec un cache qui couvre l'essentiel du prompt."
+          "why": "Le CRM et les tokens tiennent la pointe, mais les conseillers s'arrêtent à 100 demandes par minute. Ce serait vrai avec 20 conseillers."
         }
       ],
       "takeaway": "Ramène chaque composant à la même unité. La plus petite capacité donne la limite du système."
@@ -125,27 +125,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant RH filtre sa recherche avec l'identité vérifiée du salarié, et l'API de paie reçoit ses droits. Un stagiaire demande « quel est mon plafond de frais ? » et reçoit celui d'un directeur. La trace de sa demande dure 40 millisecondes. Elle ne contient ni recherche, ni appel à la paie, ni appel à Claude. Où est le défaut ?",
+      "stem": "Un assistant RH filtre sa recherche avec l'identité vérifiée du salarié, et l'API de paie reçoit ses droits. Un stagiaire demande « quel est mon plafond de frais ? » et reçoit celui d'un directeur. La trace de sa demande dure 40 millisecondes en tout, et aucun token ne lui est facturé. Où est le défaut ?",
       "options": [
         {
           "t": "Dans la recherche, qui lit l'index avec un compte trop large",
           "ok": false,
-          "why": "C'est le défaut classique, mais cette demande n'a lancé aucune recherche. On le verrait si un document interdit figurait dans la trace."
+          "why": "C'est le défaut classique, mais ici la recherche est filtrée. Et Claude aurait dû lire les passages trouvés, donc consommer des tokens."
         },
         {
           "t": "Dans le prompt caching, qui partage le préfixe entre salariés",
           "ok": false,
-          "why": "Le prompt caching évite de relire un préfixe, il ne sert jamais une réponse toute faite. Et la trace ne montre aucun appel à Claude."
+          "why": "Le prompt caching évite de relire un préfixe, il ne sert jamais une réponse toute faite. Et une lecture du cache se facture, même peu."
         },
         {
           "t": "Dans l'appel à la paie, qui part avec les droits d'un compte de service",
           "ok": false,
-          "why": "Aucun appel à la paie n'a eu lieu. Ce serait la cause si la trace montrait un appel avec un compte administrateur."
+          "why": "La paie reçoit les droits du salarié, et Claude aurait encore dû rédiger la réponse. Ce serait la cause avec un compte administrateur et des tokens facturés."
         },
         {
           "t": "Dans le cache de réponses, qui a la question pour seule clé",
           "ok": true,
-          "why": "Une réponse en 40 millisecondes, sans aucun appel, sort d'un cache de ton application. Le directeur avait posé la même question, donc la clé doit porter aussi l'identité."
+          "why": "Une réponse en 40 millisecondes, sans aucun token, sort toute faite d'un cache de ton application. Le directeur avait posé la même question, donc la clé doit porter aussi l'identité."
         }
       ],
       "takeaway": "Le contrôle d'accès vaut pour tous les chemins de lecture, cache de réponses compris."
@@ -194,7 +194,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Tu choisis une architecture. Plafond : 0,50 € par demande. SLA : p95 sous 20 secondes. Une demande résolue évite 4 € de traitement humain. Appel simple : 0,03 €, 60 % de réussite, 2 s. Workflow : 0,10 €, 76 %, 7 s. Agent : 0,35 €, 92 %, 15 s. Multi-agent : 0,45 €, 95 %, 40 s. Laquelle retiens-tu ?",
+      "stem": "Tu choisis une architecture. Plafond : 0,50 € par demande. SLA : p95 sous 20 secondes. Une demande résolue évite 4 € de traitement humain. Mesures de chaque option : coût, taux de réussite, p95. Appel simple : 0,03 €, 60 %, 2 s. Workflow : 0,10 €, 76 %, 7 s. Agent : 0,35 €, 92 %, 15 s. Multi-agent : 0,45 €, 95 %, 40 s. Laquelle retiens-tu ?",
       "options": [
         {
           "t": "L'appel simple",
@@ -258,27 +258,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un dossier défend un assistant de rédaction pour 2 000 salariés. Il retient 60 % d'adoption moyenne la première année et ne compte que la moitié du temps gagné. Il annonce 300 000 € de gain, pour 210 000 € de coût : 180 000 € de construction et 30 000 € d'appels à l'API. Quelle remarque change le plus sa conclusion ?",
+      "stem": "Un dossier défend un assistant de rédaction, qui s'appuie sur des modèles de courriers modifiés chaque mois. La première année, il annonce 300 000 € de gain, avec 60 % d'adoption moyenne et la moitié du temps gagné. Il annonce 210 000 € de coût : 180 000 € de construction et 30 000 € d'appels à l'API. Quelle remarque menace le plus sa conclusion ?",
       "options": [
         {
-          "t": "L'adoption : personne n'utilise un outil à plein dès le premier mois",
+          "t": "L'adoption : une moyenne de 50 % serait plus prudente que 60 %",
           "ok": false,
-          "why": "Le dossier retient déjà 60 % en moyenne. Ce serait la première critique s'il supposait que tout le monde l'utilise en janvier."
+          "why": "Le gain tomberait à 250 000 €, encore au-dessus du coût. Ce serait la première critique si le dossier supposait 100 % d'adoption."
         },
         {
-          "t": "Le temps gagné : dix minutes éparpillées par jour ne deviennent pas toutes de l'argent",
+          "t": "Le temps gagné : en compter 45 % serait plus prudent que la moitié",
           "ok": false,
-          "why": "Le dossier n'en compte que la moitié, ce qui est défendable. La remarque pèserait lourd s'il comptait chaque minute."
+          "why": "Le gain tomberait à 270 000 €, encore au-dessus du coût. La remarque pèserait lourd si le dossier comptait chaque minute."
         },
         {
-          "t": "La maintenance : les évaluations et les mises à jour ne figurent nulle part",
+          "t": "La maintenance : le suivi des courriers et les evals ne sont pas chiffrés",
           "ok": true,
-          "why": "Aucune ligne ne la compte, et elle pèse souvent plusieurs dizaines de milliers d'euros par an. Elle peut absorber une bonne part des 90 000 € de marge."
+          "why": "Aucune ligne ne la compte. Avec des courriers modifiés chaque mois, elle pèse vite plusieurs dizaines de milliers d'euros par an, et peut absorber presque toute la marge de 90 000 €."
         },
         {
-          "t": "Le prix de l'API : le prompt caching réduirait nettement la facture",
+          "t": "Le prix de l'API : des courriers plus longs doubleraient la facture",
           "ok": false,
-          "why": "Cette facture ne pèse que 30 000 €, et la correction irait dans le sens du dossier. À regarder si les appels dominaient le coût."
+          "why": "Doublée, cette facture ajouterait 30 000 €, soit un tiers de la marge. À regarder d'abord si les appels dominaient le coût."
         }
       ],
       "takeaway": "Dans un ROI, vérifie trois lignes : adoption, temps réutilisé, maintenance."
@@ -290,20 +290,20 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une société d'audit contrôle 3 % des transactions de ses clients. Projet A : les contrôler deux fois plus vite. Il coûte 40 000 € par an et en économise 90 000. Projet B : contrôler 100 % des transactions. Il coûte 300 000 € par an, et six clients se sont engagés à 80 000 € par an chacun. La direction veut une offre nouvelle cette année, avec 350 000 € de budget. Que recommandes-tu ?",
+      "stem": "Une société d'audit contrôle 3 % des transactions de ses clients. Projet A : les contrôler deux fois plus vite. Il coûte 40 000 € par an et en économise 90 000. Projet B : contrôler 100 % des transactions. Il coûte 300 000 € par an, et six clients se sont engagés à 80 000 € par an chacun. La direction veut une offre nouvelle cette année, avec 320 000 € de budget. Que recommandes-tu ?",
       "options": [
         {
-          "t": "A, qui rapporte plus de deux fois son coût",
+          "t": "Le projet A, qui rapporte plus de deux fois son coût",
           "ok": false,
           "why": "Le rapport est meilleur que celui de B. Mais A améliore l'offre actuelle, et la direction en veut une nouvelle. Bon choix si le but était de réduire les coûts."
         },
         {
-          "t": "B, dont le revenu engagé dépasse déjà le coût",
+          "t": "Le projet B, qui consomme presque tout le budget",
           "ok": true,
-          "why": "Six clients à 80 000 € font 480 000 €, pour 300 000 € de coût. C'est le seul projet qui crée l'offre demandée."
+          "why": "Six clients à 80 000 € font 480 000 €, pour 300 000 € de coût, sous le plafond. C'est le seul projet qui crée l'offre demandée."
         },
         {
-          "t": "A cette année, puis B avec les économies",
+          "t": "Le projet A cette année, puis B avec les économies",
           "ok": false,
           "why": "Le budget suffit pour B, et la direction attendrait un an. Cet ordre se défend quand l'argent manque pour commencer par B."
         },
@@ -322,7 +322,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un service tenait 150 demandes par minute. Depuis le déploiement de mardi, des erreurs 429 sur les tokens d'entrée apparaissent dès 45 demandes par minute. Le trafic, le modèle et le nombre d'appels par demande sont stables. Le déploiement a ajouté l'heure exacte en première ligne du system prompt. Quel chiffre regardes-tu en premier ?",
+      "stem": "Un service tenait 150 demandes par minute. Depuis le déploiement de mardi, des erreurs 429 sur les tokens d'entrée apparaissent dès 45 demandes par minute. Le trafic, le modèle et le nombre d'appels par demande sont stables. Le déploiement a ajouté au system prompt trois lignes de contexte : la langue du salarié, son site, la date et l'heure. Quel chiffre regardes-tu en premier ?",
       "options": [
         {
           "t": "Le nombre de tentatives par appel, qui trahirait des retries en double",
@@ -332,7 +332,7 @@
         {
           "t": "Les tokens lus depuis le cache, absents de la limite",
           "ok": true,
-          "why": "L'heure change le début du prompt à chaque appel, donc plus rien ne se relit. Des tokens gratuits pour la limite redeviennent des tokens comptés."
+          "why": "L'heure change le system prompt à chaque minute, donc ce qui la suit ne se relit plus depuis le cache. Des tokens que la limite ignorait sont de nouveau comptés."
         },
         {
           "t": "Les tokens de sortie par réponse, qui ont leur propre limite",
@@ -345,7 +345,7 @@
           "why": "Le trafic est stable. Cette limite explique des 429 après un bond soudain des demandes, même sous le quota."
         }
       ],
-      "takeaway": "Le taux de cache fait partie de la capacité. Une ligne variable en tête peut la diviser."
+      "takeaway": "Le taux de cache fait partie de la capacité. Une ligne qui varie dans le system prompt peut la diviser."
     },
     {
       "id": "archi-10",
@@ -355,7 +355,7 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Dans un service d'assurance, 8 % des demandes partent chez un conseiller, et la file grossit chaque jour. La moitié de ces cas arrive avec le motif « pièce jointe illisible ». Un conseiller passe trois de ses cinq minutes à rassembler les pièces. Les cas graves attendent leur tour comme les autres. Quelles actions soulagent la file sans relâcher le contrôle ? Choisis trois réponses.",
+      "stem": "Dans un service d'assurance, 8 % des demandes partent chez un conseiller, et la file grossit chaque jour. La moitié de ces cas arrive avec le motif « pièce jointe illisible ». Un conseiller passe trois de ses cinq minutes à rassembler les pièces. Les cas graves attendent leur tour comme les autres. Quelles actions améliorent le service sans relâcher le contrôle ? Choisis trois réponses.",
       "options": [
         {
           "t": "Relever le seuil de doute, pour n'escalader que 4 % des demandes",
@@ -373,9 +373,9 @@
           "why": "Le conseiller récupère trois minutes sur cinq. Il décide toujours lui-même, mais plus vite."
         },
         {
-          "t": "Demander un rate limit plus élevé, pour traiter les demandes plus vite",
+          "t": "Limiter chaque cas à deux minutes, pour que la file avance plus vite",
           "ok": false,
-          "why": "La file se forme chez les conseillers, pas chez Claude. Utile quand des erreurs 429 freinent le débit."
+          "why": "Rassembler les pièces en prend déjà trois, donc la décision serait bâclée. Une limite se défend quand le conseiller reçoit un dossier complet."
         },
         {
           "t": "Traiter les cas graves en premier, avec un délai garanti",
@@ -392,30 +392,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une mairie reçoit ses demandes d'inscription scolaire entre mars et mai : 10 % en mars, 20 % en avril, 70 % en mai. Une version étroite de l'assistant couvre 40 % des demandes et serait prête le 1er mars. Une version complète en couvre 85 % et serait prête le 1er mai. L'équipe n'a le temps d'en construire qu'une avant l'été. Laquelle traite le plus de demandes cette saison ?",
+      "stem": "Une mairie reçoit ses demandes d'inscription scolaire entre mars et mai : 10 % en mars, 20 % en avril, 70 % en mai. L'équipe peut suivre un seul des plans ci-dessous. Lequel traite le plus de demandes cette saison ?",
       "options": [
         {
-          "t": "La version étroite, en service pendant toute la saison",
+          "t": "Un assistant qui couvre 40 % des demandes, prêt le 1er mars",
           "ok": false,
-          "why": "Elle couvre 40 % du total. Elle gagnerait si les demandes étaient réparties également sur les trois mois."
+          "why": "Il traite 40 % du total. Il gagnerait si l'essentiel des demandes arrivait en mars."
         },
         {
-          "t": "Les deux, l'étroite en mars puis la complète en mai",
+          "t": "Le même assistant prêt le 1er mars, étendu à 60 % des demandes le 1er mai",
           "ok": false,
-          "why": "Ce serait le meilleur plan, mais l'équipe ne peut en construire qu'une. À choisir quand la seconde prolonge la première à temps."
+          "why": "40 % de 30 %, puis 60 % de 70 %, font 54 % de la saison. Livrer en deux temps gagnerait si l'extension couvrait 75 % des demandes."
         },
         {
-          "t": "Aucune des deux, car l'essentiel du volume passe avant leur sortie",
+          "t": "Un assistant qui couvre 55 % des demandes, prêt le 1er avril",
           "ok": false,
-          "why": "70 % des demandes arrivent en mai, quand les deux versions seraient prêtes. Ce serait vrai avec une sortie le 1er juin."
+          "why": "55 % de 90 % font environ 50 % de la saison. Il gagnerait si le gros des demandes arrivait en avril."
         },
         {
-          "t": "La version complète, en service pour le seul mois de mai",
+          "t": "Un assistant qui couvre 85 % des demandes, prêt le 1er mai",
           "ok": true,
-          "why": "85 % de 70 % font environ 60 % de la saison, contre 40 % pour la version étroite. Elle arrive juste avant le gros du volume."
+          "why": "85 % de 70 % font environ 60 % de la saison. Il arrive juste avant le gros du volume."
         }
       ],
-      "takeaway": "Couverture multipliée par la part du volume qui reste après la mise en service."
+      "takeaway": "Multiplie la couverture par la part du volume qui reste après la mise en service."
     }
   ]
 }

@@ -15,7 +15,7 @@
       "flux": [[["agent", "api", "turq"], ["agent", "cpa", "turq"], ["agent", "bed", "turq"]]], "on": ["agent", "api", "cpa", "bed"],
       "blocs": { "chez": "...." },
       "ecran": "[j]surface          opérée par[/]\nAPI Claude       Anthropic\nClaude Platform\n  on AWS         Anthropic\nAmazon Bedrock   [v]AWS[/]" },
-    { "leg": "Contrainte dure : calculer dans l'Union européenne. <b>Deux portes tombent</b>, car leur réglage ne propose que les États-Unis ou le monde entier.",
+    { "leg": "Contrainte éliminatoire : calculer dans l'Union européenne. <b>Deux portes tombent</b>, car leur réglage ne propose que les États-Unis ou le monde entier.",
       "flux": [[["agent", "api", "rouge", "stop"], ["agent", "cpa", "rouge", "stop"], ["agent", "bed", "turq"]]], "on": ["agent", "bed"], "mal": ["api", "cpa"],
       "ecran": "[j]// API Claude et\n// Claude Platform on AWS[/]\n\"inference_geo\": \"us\"\n\"inference_geo\": \"global\"\n\n[r]aucune valeur pour l'UE[/]" },
     { "leg": "Bedrock reste, mais son nom ne garantit rien. Avec un endpoint <b>global</b>, le calcul peut partir hors d'Europe, sans la moindre erreur.",
@@ -30,6 +30,6 @@
       "ecran": "[j]// Agent SDK, tes conteneurs[/]\nfichiers         [v]chez toi[/]\nexécution        [v]chez toi[/]\nboucle, état     [v]chez toi[/]\ncontexte         [j]envoyé[/]" },
     { "leg": "L'endpoint tombe en panne ? Basculer vers l'API Claude viole la contrainte. <b>Le secours hérite du même contrat</b>, ou bien le service attend.",
       "flux": [["agent", "api", "rouge", "stop"], ["agent", "bed", "turq", "secours"], ["bed", "ue", "jaune"]], "on": ["agent", "bed", "ue"], "mal": ["api"],
-      "ecran": "eu-central-1     [r]en panne[/]\neu-west-1        [v]secours[/]\nAPI Claude       [r]interdite[/]\n\n[j]1.[/] contrainte dure\n[j]2.[/] fonctions indispensables\n[j]3.[/] latence, confort" }
+      "ecran": "eu-central-1     [r]en panne[/]\neu-west-1        [v]secours[/]\nAPI Claude       [r]interdite[/]\n\n[j]1.[/] contrainte éliminatoire\n[j]2.[/] fonctions indispensables\n[j]3.[/] latence, confort" }
   ]
 }

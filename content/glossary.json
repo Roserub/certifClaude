@@ -1,15 +1,15 @@
 [
  {
-  "term": "A2A (Agent2Agent)",
-  "fr": "protocole entre agents",
-  "def": "Protocole ouvert qui permet à un agent d'en appeler un autre comme un pair, avec une tâche suivie dans le temps. À distinguer de MCP, qui relie un agent à des outils.",
-  "m": "connexions"
- },
- {
   "term": "A/B test",
   "fr": "test A/B",
   "def": "Comparer deux versions sur du trafic réel réparti au hasard, avec une métrique choisie à l'avance.",
   "m": "experiences"
+ },
+ {
+  "term": "A2A (Agent2Agent)",
+  "fr": "protocole entre agents",
+  "def": "Protocole ouvert qui permet à un agent d'en appeler un autre comme un pair, avec une tâche suivie dans le temps. À distinguer de MCP, qui relie un agent à des outils.",
+  "m": "connexions"
  },
  {
   "term": "Adaptive thinking",
@@ -48,6 +48,24 @@
   "m": "garde-fous"
  },
  {
+  "term": "Anchor set",
+  "fr": "lot étalon",
+  "def": "Quelques sorties figées, déjà notées par des humains, que le juge note de nouveau à chaque changement. Si ses notes bougent, c'est le juge qui a dérivé.",
+  "m": "juge-llm"
+ },
+ {
+  "term": "Async tools",
+  "fr": "outils asynchrones",
+  "def": "Outils lents que Claude lance sans attendre leur résultat : la conversation continue, et le résultat arrive plus tard.",
+  "m": "tool-use"
+ },
+ {
+  "term": "Audience (aud)",
+  "fr": "destinataire du token",
+  "def": "Service pour lequel un token a été émis, inscrit dans le champ `aud`. Un serveur refuse tout token dont il n'est pas le destinataire.",
+  "m": "identite-secrets"
+ },
+ {
   "term": "Audit log",
   "fr": "journal d'audit",
   "def": "Trace durable de qui a fait quoi, quand et avec quelle autorisation. Il prouve et détecte, il n'empêche pas.",
@@ -58,6 +76,18 @@
   "fr": "LLM augmenté",
   "def": "Un appel au modèle enrichi de retrieval, d'outils ou de mémoire. La brique de base de tous les patterns.",
   "m": "patterns"
+ },
+ {
+  "term": "Automation bias",
+  "fr": "biais d'automatisation",
+  "def": "Tendance d'un humain à approuver ce que la machine propose sans le vérifier.",
+  "m": "delegation"
+ },
+ {
+  "term": "BAA (Business Associate Agreement)",
+  "fr": "contrat HIPAA",
+  "def": "Contrat qui encadre le traitement de données de santé par un prestataire, exigé par la loi américaine HIPAA.",
+  "m": "conformite"
  },
  {
   "term": "Backoff",
@@ -72,6 +102,12 @@
   "m": "debit-capacite"
  },
  {
+  "term": "Base rate",
+  "fr": "taux de base",
+  "def": "Fréquence réelle d'un défaut ou d'un abus dans le trafic. Quand elle est très faible, même un bon détecteur lève surtout de fausses alertes.",
+  "m": "juge-llm"
+ },
+ {
   "term": "Baseline",
   "fr": "référence",
   "def": "Résultat mesuré de la version actuelle, auquel on compare toute nouvelle version.",
@@ -79,9 +115,21 @@
  },
  {
   "term": "Binding constraint",
-  "fr": "contrainte qui lie",
+  "fr": "contrainte limitante",
   "def": "La limite qui décide réellement du résultat. En lever une autre ne change rien.",
   "m": "debit-capacite"
+ },
+ {
+  "term": "Bottleneck",
+  "fr": "goulot d'étranglement",
+  "def": "Étape la plus lente d'une chaîne : c'est elle qui fixe le débit de l'ensemble.",
+  "m": "flotte-parallele"
+ },
+ {
+  "term": "Burn rate",
+  "fr": "vitesse de consommation",
+  "def": "Vitesse à laquelle le budget d'erreur se consomme. À 1, il dure exactement la période prévue.",
+  "m": "monitoring"
  },
  {
   "term": "Cache breakpoint",
@@ -106,6 +154,12 @@
   "fr": "excès de capacités",
   "def": "Un agent qui a plus d'outils que son rôle n'en demande : plus de risque, plus de contexte occupé, plus d'erreurs de choix.",
   "m": "outils-moindre-privilege"
+ },
+ {
+  "term": "Cascade",
+  "fr": "cascade de modèles",
+  "def": "Un petit modèle répond d'abord, une vérification juge sa réponse, et un modèle plus fort prend le relais si elle échoue.",
+  "m": "cout"
  },
  {
   "term": "Checkpoint",
@@ -138,6 +192,12 @@
   "m": "sdk-managed-agents"
  },
  {
+  "term": "CMEK",
+  "fr": "clés de chiffrement gérées par le client",
+  "def": "Chiffrement des données au repos avec une clé que tu contrôles et que tu peux révoquer (*customer-managed encryption keys*).",
+  "m": "conformite"
+ },
+ {
   "term": "Cohen's kappa",
   "fr": "kappa de Cohen",
   "def": "Accord entre deux évaluateurs, corrigé de l'accord dû au hasard. 0 vaut le hasard, 1 l'accord parfait.",
@@ -148,6 +208,12 @@
   "fr": "compaction",
   "def": "Remplacer l'historique par un résumé quand le contexte devient trop long. Ce que le résumé oublie est perdu.",
   "m": "contexte-memoire"
+ },
+ {
+  "term": "Confidence interval",
+  "fr": "intervalle de confiance",
+  "def": "Fourchette de valeurs plausibles pour le vrai résultat, compte tenu du nombre de cas mesurés.",
+  "m": "experiences"
  },
  {
   "term": "Confused deputy",
@@ -168,6 +234,12 @@
   "m": "multi-agents"
  },
  {
+  "term": "Context rot",
+  "fr": "usure du contexte",
+  "def": "Baisse de précision du modèle quand le contexte grossit, même loin de la limite de la fenêtre.",
+  "m": "contexte-memoire"
+ },
+ {
   "term": "Context window",
   "fr": "fenêtre de contexte",
   "def": "Tout ce que le modèle peut lire et écrire dans une requête : outils, system prompt, historique, documents et réponse.",
@@ -184,6 +256,18 @@
   "fr": "test contrefactuel",
   "def": "Changer un seul attribut, comme un prénom, et vérifier que la réponse ne change pas.",
   "m": "biais"
+ },
+ {
+  "term": "Covered Models",
+  "fr": "modèles à rétention imposée",
+  "def": "Modèles qu'Anthropic ne sert qu'avec 30 jours de conservation des données. Une organisation sous zero data retention n'y a pas accès sans accord explicite.",
+  "m": "modeles"
+ },
+ {
+  "term": "Custom tool",
+  "fr": "outil personnalisé",
+  "def": "Outil que tu déclares et que ton application exécute. Claude demande l'appel, ton code le fait et renvoie le résultat.",
+  "m": "sdk-managed-agents"
  },
  {
   "term": "Data residency",
@@ -234,6 +318,12 @@
   "m": "rag"
  },
  {
+  "term": "Error budget",
+  "fr": "budget d'erreur",
+  "def": "Part d'échecs que le SLO autorise sur une période. Quand il est épuisé, on arrête de prendre des risques en production.",
+  "m": "monitoring"
+ },
+ {
   "term": "Eval",
   "fr": "eval",
   "def": "Test automatique d'un système LLM : une entrée, une exécution, une note.",
@@ -244,6 +334,18 @@
   "fr": "évaluateur et optimiseur",
   "def": "Workflow où un appel produit et un autre critique, en boucle, jusqu'à un critère.",
   "m": "patterns"
+ },
+ {
+  "term": "Event sourcing",
+  "fr": "état recalculé depuis un journal",
+  "def": "On enregistre chaque événement dans un journal, et on reconstruit l'état en relisant ce journal.",
+  "m": "execution-durable"
+ },
+ {
+  "term": "Excessive agency",
+  "fr": "pouvoir excessif",
+  "def": "Agent doté de plus d'outils, de droits ou d'autonomie que sa tâche n'en demande. C'est l'un des risques de la liste OWASP.",
+  "m": "outils-moindre-privilege"
  },
  {
   "term": "Exfiltration",
@@ -270,6 +372,12 @@
   "m": "fiabilite"
  },
  {
+  "term": "Fan-out",
+  "fr": "lancement en parallèle",
+  "def": "Découper un travail et lancer plusieurs agents ou appels en même temps, avant de réunir leurs résultats (*fan-in*).",
+  "m": "flotte-parallele"
+ },
+ {
   "term": "Fast mode",
   "fr": "mode rapide",
   "def": "Option de l'API qui sort les tokens du même modèle jusqu'à 2,5 fois plus vite, à un prix plus élevé. Elle n'avance pas le premier token et n'existe que sur certains modèles.",
@@ -280,6 +388,12 @@
   "fr": "quelques exemples",
   "def": "Donner des exemples dans le prompt pour montrer le format ou le jugement attendu.",
   "m": "prompts"
+ },
+ {
+  "term": "Fine-tuning",
+  "fr": "réentraînement",
+  "def": "Réentraîner un modèle sur ses propres exemples pour changer son comportement. À distinguer du prompt et du RAG, qui ne modifient pas le modèle.",
+  "m": "rag"
  },
  {
   "term": "Gate",
@@ -366,10 +480,22 @@
   "m": "fiabilite"
  },
  {
+  "term": "Inference profile",
+  "fr": "profil d'inférence",
+  "def": "Sur Amazon Bedrock, identifiant qui fixe la zone où le calcul peut avoir lieu : une région, un groupe de régions, ou le monde entier.",
+  "m": "surfaces-runtimes"
+ },
+ {
   "term": "Inter-rater reliability",
   "fr": "fidélité entre évaluateurs",
   "def": "Degré d'accord entre plusieurs annotateurs. S'il est faible entre humains, la rubric est ambiguë.",
   "m": "juge-llm"
+ },
+ {
+  "term": "Interleaving",
+  "fr": "classements entremêlés",
+  "def": "Mêler dans une même liste les résultats de deux classements, puis compter ceux que l'utilisateur choisit.",
+  "m": "experiences"
  },
  {
   "term": "ITPM, OTPM, RPM",
@@ -378,10 +504,28 @@
   "m": "debit-capacite"
  },
  {
+  "term": "Jailbreak",
+  "fr": "contournement des règles",
+  "def": "Prompt écrit par l'utilisateur pour faire sortir le modèle de ses règles. À distinguer de la prompt injection, qui passe par un contenu tiers.",
+  "m": "injection-menaces"
+ },
+ {
   "term": "Judge drift",
   "fr": "dérive du juge",
   "def": "Le juge change de sévérité, souvent après un changement de version. Les scores ne sont plus comparables.",
   "m": "juge-llm"
+ },
+ {
+  "term": "Kill switch",
+  "fr": "coupe-circuit manuel",
+  "def": "Interrupteur lu à chaque appel, qui désactive un outil ou une fonction sans déploiement.",
+  "m": "incidents"
+ },
+ {
+  "term": "Lease",
+  "fr": "bail",
+  "def": "Droit exclusif et temporaire sur une tâche. S'il n'est pas renouvelé, un autre worker peut la reprendre.",
+  "m": "execution-durable"
  },
  {
   "term": "Least privilege",
@@ -394,6 +538,12 @@
   "fr": "trio dangereux",
   "def": "Données privées, contenu non fiable et communication externe réunis dans un même agent. En retirer un ferme le chemin d'exfiltration.",
   "m": "injection-menaces"
+ },
+ {
+  "term": "Lift",
+  "fr": "facteur de sur-représentation",
+  "def": "Taux d'échec d'une cohorte divisé par le taux d'échec global. À 3, la cohorte échoue trois fois plus que la moyenne.",
+  "m": "monitoring"
  },
  {
   "term": "LLM-as-judge",
@@ -438,16 +588,40 @@
   "m": "contexte-memoire"
  },
  {
+  "term": "Merge queue",
+  "fr": "file de merge",
+  "def": "File qui teste chaque pull request avec celles qui la précèdent, avant de la fusionner.",
+  "m": "flotte-parallele"
+ },
+ {
   "term": "Message Batches",
   "fr": "traitement par lots",
   "def": "Envoyer beaucoup de requêtes d'un coup, à moitié prix, avec une réponse différée.",
   "m": "debit-capacite"
  },
  {
+  "term": "Minimum detectable effect",
+  "fr": "plus petit effet détectable",
+  "def": "Plus petit écart qu'un test peut distinguer du hasard avec le nombre de cas dont tu disposes.",
+  "m": "experiences"
+ },
+ {
+  "term": "MRTR (Multi Round-Trip Requests)",
+  "fr": "requête MCP en plusieurs allers-retours",
+  "def": "Le serveur MCP répond qu'il lui manque une information. Le client la recueille, puis refait l'appel.",
+  "m": "mcp-bases"
+ },
+ {
   "term": "Noisy neighbor",
   "fr": "voisin bruyant",
   "def": "Un tenant qui consomme le quota commun et dégrade le service des autres.",
   "m": "debit-capacite"
+ },
+ {
+  "term": "Non-inferiority",
+  "fr": "non-infériorité",
+  "def": "Démontrer qu'une version moins chère ou plus rapide ne perd pas plus que la marge acceptée à l'avance.",
+  "m": "experiences"
  },
  {
   "term": "Observability",
@@ -468,6 +642,12 @@
   "m": "injection-menaces"
  },
  {
+  "term": "p50, p95, p99",
+  "fr": "percentiles",
+  "def": "Valeur sous laquelle tombent 50, 95 ou 99 % des mesures. Le p95 décrit les requêtes lentes, que la moyenne cache.",
+  "m": "latence"
+ },
+ {
   "term": "pass@k, pass^k",
   "fr": "réussite en k essais",
   "def": "pass@k : au moins un succès sur k. pass^k : tous réussissent, ce qui mesure la constance.",
@@ -480,10 +660,22 @@
   "m": "claude-code-bases"
  },
  {
+  "term": "PHI (Protected Health Information)",
+  "fr": "données de santé protégées",
+  "def": "Données de santé rattachables à une personne, au sens de la loi américaine HIPAA.",
+  "m": "conformite"
+ },
+ {
   "term": "PII",
   "fr": "données personnelles",
   "def": "Informations qui identifient une personne. À détecter et masquer avant stockage ou envoi.",
   "m": "conformite"
+ },
+ {
+  "term": "Pinning",
+  "fr": "version figée",
+  "def": "Fixer une dépendance, une source ou un modèle sur une référence exacte, pour qu'il ne change pas sans toi.",
+  "m": "plugins-distribution"
  },
  {
   "term": "Plugin",
@@ -502,6 +694,18 @@
   "fr": "postmortem",
   "def": "Analyse écrite et sans blâme d'un incident, avec des actions suivies.",
   "m": "incidents"
+ },
+ {
+  "term": "Precision",
+  "fr": "précision",
+  "def": "Part des alertes qui sont justes. Une faible précision fatigue les relecteurs avec de fausses alertes.",
+  "m": "juge-llm"
+ },
+ {
+  "term": "Prefill",
+  "fr": "début de réponse imposé",
+  "def": "Début de réponse écrit à la place de Claude pour l'orienter. Les modèles récents le refusent : utilise les structured outputs.",
+  "m": "messages-api"
  },
  {
   "term": "Programmatic tool calling",
@@ -540,10 +744,22 @@
   "m": "rag"
  },
  {
+  "term": "Ramp limit",
+  "fr": "limite de montée",
+  "def": "Limite sur la vitesse à laquelle ton usage augmente. Une hausse trop brusque renvoie un 429 `ramp_limit_exceeded`, même sous le quota par minute.",
+  "m": "debit-capacite"
+ },
+ {
   "term": "Rate limit",
   "fr": "rate limit",
   "def": "Plafond de requêtes ou de tokens par minute. Le dépasser renvoie une erreur 429.",
   "m": "debit-capacite"
+ },
+ {
+  "term": "Recall",
+  "fr": "rappel",
+  "def": "Part des vrais défauts que le système trouve. Un faible rappel laisse passer des problèmes sans le dire.",
+  "m": "juge-llm"
  },
  {
   "term": "Recall@k",
@@ -582,6 +798,12 @@
   "m": "conformite"
  },
  {
+  "term": "Risk register",
+  "fr": "registre des risques",
+  "def": "Liste des scénarios de risque, classés, avec pour chacun un responsable, une mesure et une date de revue.",
+  "m": "risques"
+ },
+ {
   "term": "Rollback",
   "fr": "rollback",
   "def": "Revenir vite à la dernière version saine d'un prompt, d'un modèle ou d'un outil.",
@@ -598,6 +820,12 @@
   "fr": "rubric",
   "def": "Critères précis et observables qui guident la note d'un juge ou d'un humain.",
   "m": "juge-llm"
+ },
+ {
+  "term": "Rule of three",
+  "fr": "règle des 3/n",
+  "def": "Quand on n'observe aucune erreur sur n cas, le vrai taux peut encore atteindre environ 3/n, avec 95 % de confiance.",
+  "m": "delegation"
  },
  {
   "term": "Runbook",
@@ -618,6 +846,24 @@
   "m": "garde-fous"
  },
  {
+  "term": "Scope",
+  "fr": "portée d'un token",
+  "def": "Actions qu'un token autorise, par exemple lire sans écrire. À demander au plus juste.",
+  "m": "identite-secrets"
+ },
+ {
+  "term": "Server tools",
+  "fr": "outils serveur",
+  "def": "Outils qu'Anthropic exécute pour toi, comme la recherche web. Ton code ne voit l'appel qu'une fois fait.",
+  "m": "tool-use"
+ },
+ {
+  "term": "SEV1, SEV2, SEV3",
+  "fr": "niveaux de gravité",
+  "def": "Gravité d'un incident, SEV1 étant la plus haute. Le niveau fixe qui est réveillé et sous quel délai.",
+  "m": "incidents"
+ },
+ {
   "term": "Shadow mode",
   "fr": "shadow mode",
   "def": "Faire tourner la nouvelle version en parallèle sans montrer ni appliquer ses résultats.",
@@ -630,16 +876,22 @@
   "m": "decouverte-progressive"
  },
  {
+  "term": "SLI, SLO, SLA",
+  "fr": "indicateur, objectif, engagement",
+  "def": "Ce qu'on mesure, la cible interne, la promesse au client.",
+  "m": "monitoring"
+ },
+ {
   "term": "Slice",
   "fr": "tranche",
   "def": "Sous-groupe de cas qui partagent un trait, comme une langue ou un type de client. Une bonne moyenne peut cacher une tranche en échec, donc on note chaque tranche critique à part.",
   "m": "evals"
  },
  {
-  "term": "SLI, SLO, SLA",
-  "fr": "indicateur, objectif, engagement",
-  "def": "Ce qu'on mesure, la cible interne, la promesse au client.",
-  "m": "monitoring"
+  "term": "Snapshot",
+  "fr": "version datée d'un modèle",
+  "def": "Version figée d'un modèle, dont le comportement ne change pas entre deux appels.",
+  "m": "modeles"
  },
  {
   "term": "Span",
@@ -678,6 +930,12 @@
   "m": "monitoring"
  },
  {
+  "term": "Tenant",
+  "fr": "client isolé",
+  "def": "Entreprise cliente dont les données, les droits et le budget sont séparés de ceux des autres.",
+  "m": "debit-capacite"
+ },
+ {
   "term": "Tenant isolation",
   "fr": "isolation des tenants",
   "def": "Empêcher un client de voir ou de dégrader ce qui appartient à un autre.",
@@ -693,6 +951,18 @@
   "term": "Token",
   "fr": "token",
   "def": "Unité de texte lue et facturée. Un mot français en fait souvent un ou deux.",
+  "m": "modeles"
+ },
+ {
+  "term": "Token passthrough",
+  "fr": "relais de token",
+  "def": "Transmettre à une API le token reçu d'un client. MCP l'interdit : le serveur doit utiliser son propre token.",
+  "m": "identite-secrets"
+ },
+ {
+  "term": "Tokenizer",
+  "fr": "découpage en tokens",
+  "def": "Programme qui découpe le texte en tokens. Il change selon le modèle, donc le nombre de tokens facturés aussi.",
   "m": "modeles"
  },
  {
@@ -720,6 +990,18 @@
   "m": "telemetrie"
  },
  {
+  "term": "Trade-off",
+  "fr": "compromis",
+  "def": "Ce que l'on accepte de perdre en choisissant une option.",
+  "m": "adr-handoff"
+ },
+ {
+  "term": "Vault",
+  "fr": "coffre à identifiants",
+  "def": "Dans Managed Agents, coffre qui garde les identifiants chez Anthropic et les ajoute à la sortie. La sandbox n'en voit qu'un substitut.",
+  "m": "identite-secrets"
+ },
+ {
   "term": "Verbosity bias",
   "fr": "biais de verbosité",
   "def": "Un juge qui préfère les réponses longues, à qualité égale.",
@@ -735,6 +1017,12 @@
   "term": "Workload Identity Federation (WIF)",
   "fr": "fédération d'identité",
   "def": "Échanger l'identité courte de ta charge de travail contre un accès temporaire, sans clé API stockée.",
+  "m": "identite-secrets"
+ },
+ {
+  "term": "Workspace",
+  "fr": "espace de travail",
+  "def": "Subdivision d'une organisation Claude, avec ses propres clés, limites et budget.",
   "m": "identite-secrets"
  },
  {

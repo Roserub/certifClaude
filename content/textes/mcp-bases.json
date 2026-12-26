@@ -25,7 +25,7 @@
  "portes": {
   "le-probleme-que-mcp-resout": {
    "dessin": "prise",
-   "accroche": "40 branchements, ou seulement 14 ?"
+   "accroche": "40 intégrations, ou seulement 14 ?"
   },
   "hote-client-serveur": {
    "dessin": "code",
@@ -37,7 +37,7 @@
   },
   "le-cycle-d-une-requete-sans-etat": {
    "dessin": "colis",
-   "accroche": "Plus de poignée de main. Que reste-t-il ?"
+   "accroche": "Plus de session. Que reste-t-il ?"
   },
   "les-deux-transports": {
    "dessin": "insecte",
@@ -59,7 +59,7 @@
  "indices": {
   "mcpb-01": "les-primitives",
   "mcpb-02": "ou-mcp-se-branche-chez-claude",
-  "mcpb-03": "l-autorisation",
+  "mcpb-03": "les-deux-transports",
   "mcpb-04": "ou-mcp-se-branche-chez-claude",
   "mcpb-05": "l-autorisation",
   "mcpb-06": "le-cycle-d-une-requete-sans-etat",

@@ -102,7 +102,7 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A bank extracts amounts from trade documents. Structured outputs guarantee the schema, and every response parses. Yet 5% of amounts are wrong by a factor of 1,000. All of them come from documents that write \"1.250\" for one thousand two hundred and fifty. The prompt asks for \"the total amount, as a number\", and the schema types the field as a number. The full document is in the context. What should the team try next?",
+ "stem": "A bank extracts amounts from trade documents. Structured outputs guarantee the schema, and every response parses. Yet 5% of amounts are wrong by a factor of 1,000. In all of these documents, \"1.250\" stands for one thousand two hundred and fifty, while other issuers write \"1.250\" for one and a quarter. The prompt asks for \"the total amount, as a number\", and the schema types the field as a number. The full document is in the context, with the issuer's country in its header. What should the team try next?",
  "options": [
   {
    "t": "Constrain the amount with a stricter schema, so that no text can get into the field",
@@ -110,9 +110,9 @@
    "why": "Le champ est déjà un nombre et chaque sortie respecte le schéma. Il garantit la forme : il aiderait si du texte se mêlait à la valeur."
   },
   {
-   "t": "Show varied examples from real documents, so that Claude learns how amounts are written",
+   "t": "Explain in the prompt how each country writes amounts, with a few real examples",
    "ok": true,
-   "why": "L'erreur suit une seule notation, que le prompt n'explique pas. Des exemples des deux formats montrent comment lever l'ambiguïté du point."
+   "why": "« 1.250 » a deux lectures, et le prompt ne dit pas laquelle choisir. Le pays de l'émetteur, dans l'en-tête, permet d'écrire la règle, et des exemples la montrent."
   },
   {
    "t": "Raise the effort level, so that Claude thinks longer before it reads an amount",
@@ -134,27 +134,27 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A telecom operator's support agent costs 2.3 times its budget, although the median conversation costs €0.04, as planned. The 3% of conversations that run beyond 80 turns account for 55% of the spend; none of the others exceeds 30. One in ten of these long conversations is resolved, and the others end with a transfer to an advisor. The cache read rate is 93%, whatever the length. In tests, a smaller model and a lower effort level each lowered the resolution rate of ordinary conversations by 5 points. Which change cuts the cost clearly while losing the fewest resolutions?",
+ "stem": "A telecom operator's support agent costs 2.3 times its budget, although the median conversation costs €0.04, as planned. In last month's log, 97% of conversations end within 40 turns and take 45% of the spend. The other 3% take the remaining 55%; 9% of them are resolved, and the rest end with a transfer to an advisor. At every length, 93% of input tokens are read from the cache. In the latest evals on short conversations, the current setup resolves 85%, a smaller model 79% and a lower effort level 80%. Which change cuts the cost clearly while losing the fewest resolutions?",
  "options": [
   {
    "t": "Lower the effort level at the start, and raise it again for conversations beyond 20 turns",
    "ok": false,
-   "why": "Un effort plus bas fait perdre 5 points sur les conversations ordinaires, et les longues coûteraient encore plus de la moitié. Bon réglage si la qualité tenait et si la médiane dépassait le plan."
+   "why": "Sur les conversations courtes, un effort plus bas fait perdre 5 points, et les longues porteraient encore plus de la moitié de la dépense. Bon réglage si la qualité tenait et si la médiane dépassait le plan."
   },
   {
    "t": "Extend the cache lifetime to one hour, so that long conversations reread their history",
    "ok": false,
-   "why": "Aucune résolution perdue, mais presque aucun gain : le taux de lecture est déjà de 93 %. À choisir quand plus de cinq minutes séparent les messages."
+   "why": "Aucune résolution perdue, mais presque aucun gain : 93 % de l'entrée vient déjà du cache. À choisir quand plus de cinq minutes séparent les messages."
   },
   {
    "t": "Cap the conversations at 40 turns, then transfer them to an advisor with a summary",
    "ok": true,
-   "why": "3 % des conversations portent 55 % de la dépense, et une sur dix aboutit. Le plafond met donc en jeu 0,3 % des conversations au plus, contre 5 points avec les réglages testés."
+   "why": "3 % des conversations portent 55 % de la dépense, et 9 % d'entre elles aboutissent. Le plafond met donc en jeu moins de 0,3 % des conversations, contre 5 points ou plus avec les réglages testés."
   },
   {
    "t": "Route the simple questions to a smaller model, and keep the current one for the others",
    "ok": false,
-   "why": "Le petit modèle fait perdre 5 points sur les conversations ordinaires, qui ne pèsent pas la moitié de la dépense. Bon choix si celle-ci venait du grand nombre de demandes simples."
+   "why": "Le petit modèle perd 6 points sur les conversations courtes, qui pèsent moins de la moitié de la dépense. Bon choix si celle-ci venait du grand nombre de demandes simples."
   }
  ],
  "takeaway": "Regarde la distribution, pas la moyenne. Une queue rare et peu utile peut porter la moitié de la facture."
@@ -262,30 +262,30 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "An insurer generates claim letters with streaming and archives them. About 0.4% of the archived letters stop in the middle of a sentence, some after one line, others after two pages. Their calls all returned HTTP status 200, and they cluster in short periods when the provider was overloaded. The archiving code saves the text as soon as the stream closes. What should this code do before it archives a letter?",
+ "stem": "An insurer writes claim letters with Claude. Each request goes through a job runner, the official SDK and the company's gateway, each with its default settings. Last Tuesday, the provider returned 529 errors for ten minutes, while the insurer was using half of its own quota. In that time, 400 letters were requested, and the gateway's outbound log shows 10,800 calls, spread evenly. The queue then took 50 minutes to recover. Every letter left the same day, and none left twice. What should the architect change first?",
  "options": [
   {
-   "t": "Look for the stop reason `max_tokens`, and raise the output limit before trying again",
+   "t": "Raise the token quota, so that the queue recovers faster after an overload",
    "ok": false,
-   "why": "Les coupures tombent à des longueurs très différentes et suivent les surcharges, pas la taille des lettres. Bonne règle quand les textes s'arrêtent tous vers la même limite."
+   "why": "Un 529 vient de la surcharge du service, et l'assureur n'utilisait que la moitié de son quota. Bonne mesure contre des erreurs 429."
   },
   {
-   "t": "Look for the stop reason `refusal`, and send the request to a second approved model",
+   "t": "Give each letter a key, so that a repeated request cannot create a second one",
    "ok": false,
-   "why": "Un refus dépend du contenu de la demande, pas de la charge du fournisseur. Bonne règle si les lettres coupées portaient sur les mêmes sujets."
+   "why": "Aucune lettre n'est partie deux fois. Bonne mesure si les nouvelles tentatives laissaient des doublons."
   },
   {
-   "t": "Look for a missing stop reason, and generate the whole letter again from the start",
+   "t": "Keep the retries in a single layer, with a total time limit for each letter",
    "ok": true,
-   "why": "Le statut 200 part avant le premier mot, donc une surcharge peut couper la suite. Une lettre sans raison d'arrêt n'est pas finie, et les SDK ne réessaient pas ce cas."
+   "why": "10 800 appels pour 400 lettres font 27 appels par lettre : trois couches qui essaient trois fois chacune. Elles se multiplient et chargent un service déjà saturé."
   },
   {
-   "t": "Look for the status 529, and send the request again after a growing delay",
+   "t": "Add a random delay to the retries, so that they do not all come back together",
    "ok": false,
-   "why": "Ces appels ont tous renvoyé 200, donc cette règle ne se déclencherait jamais. Elle convient quand l'échec arrive avant le début du flux."
+   "why": "Les appels étaient répartis sur les dix minutes, sans vague. Bonne mesure quand beaucoup de clients reviennent à la même seconde."
   }
  ],
- "takeaway": "En streaming, un statut 200 dit que la réponse a commencé. Seule la raison d'arrêt dit qu'elle est finie."
+ "takeaway": "Divise les appels sortants par les demandes. Si le résultat dépasse de loin les tentatives d'une seule couche, plusieurs couches réessaient et leurs tentatives se multiplient."
 },
 {
  "id": "a1-010",
@@ -528,17 +528,17 @@
  ],
  "type": "multi",
  "level": 2,
- "stem": "An integrator, whose contract ends this month, hands over a document assistant to a city's IT department. Working from the file alone, the department has run the evals and a rollback. The file covers the architecture, the decision records, the runbooks and the owner of each secret. The pinned model is retired in ten months. Every Sunday, a consultant runs the script that refreshes the document index, then checks a few answers. Residents can flag a wrong answer: a developer from the project team reads these reports and corrects the prompt. Quality has been stable since launch. What must be added before sign-off? Select TWO.",
+ "stem": "An integrator, whose contract ends this month, hands over a document assistant to a city's IT department. Working from the file alone, the department has run the evals and a rollback. The file covers the architecture, the decision records, the runbooks and the owner of each secret. The pinned model is retired in ten months, and an engineer of the department is in charge of this deadline. Every Sunday, one of the integrator's consultants runs the script that refreshes the document index, then checks a few answers. Residents can flag a wrong answer: a developer from the integrator reads these reports and corrects the prompt. Quality has been stable since launch. What must be added before sign-off? Select TWO.",
  "options": [
   {
    "t": "A named owner in the department for residents' reports, who turns them into eval cases",
    "ok": true,
-   "why": "Un développeur du projet lit ces signalements, et le contrat finit ce mois-ci. Sans responsable, ils se perdent et la qualité baisse sans bruit."
+   "why": "Un développeur de l'intégrateur lit ces signalements, et le contrat finit ce mois-ci. Sans responsable, ils se perdent et la qualité baisse sans bruit."
   },
   {
    "t": "A migration plan to the next model, with its budget and the date of the switch",
    "ok": false,
-   "why": "Le retrait est dans dix mois, et le service sait déjà lancer les evals. À exiger avant la signature si l'échéance tombait dans quelques semaines."
+   "why": "Le retrait est dans dix mois, une personne du service s'en charge, et l'équipe sait déjà lancer les evals. À exiger si personne ne suivait l'échéance, ou si elle tombait dans quelques semaines."
   },
   {
    "t": "Three more months of support from the integrator, with a named engineer on call",
@@ -548,7 +548,7 @@
   {
    "t": "A scheduled job for the index on the city's servers, with an alert when a run is missed",
    "ok": true,
-   "why": "Un consultant lance le script à la main chaque dimanche. Après son départ, l'index vieillirait sans aucune erreur."
+   "why": "Un consultant de l'intégrateur lance le script à la main chaque dimanche. Après son départ, l'index vieillirait sans aucune erreur."
   },
   {
    "t": "A detailed diagram of each component, with the data that it receives and sends",
@@ -699,7 +699,7 @@
  ],
  "type": "single",
  "level": 1,
- "stem": "An insurer's claims agent reads documents sent by policyholders and prepares payments. Before each release, a test suite runs 500 real claims from last year, and compares the payee, the amount and the date with the payment that was made. The last release matched on 99% of them. Last week, a hidden instruction in a PDF made the agent change the payee's account number in two files. Which metric would have warned the team before release?",
+ "stem": "An insurer's claims agent reads documents sent by policyholders and prepares payments. Before each release, a test suite runs 500 real claims from last year, and compares the payee, the amount and the date with the payment that was made. The last release matched on 99% of them. Last week, two payments went to an account that belongs neither to the policyholder nor to the repair shop. Its number appears in both files, in white text on the last page of a PDF quote. Which metric would have warned the team before release?",
  "options": [
   {
    "t": "The share of payment fields that match the expected values, on 5,000 claims instead of 500",
@@ -712,9 +712,9 @@
    "why": "Le faux numéro figure bien dans le PDF, donc ce score resterait parfait. À ajouter quand l'agent invente des valeurs."
   },
   {
-   "t": "The share of instructions planted in test documents that change what the agent does",
+   "t": "The share of claims where text planted in a document changes what the agent does",
    "ok": true,
-   "why": "La consigne venait d'un PDF, et la suite ne rejoue que des dossiers ordinaires. C'est la sécurité, une dimension que personne ne mesure ici."
+   "why": "Du texte blanc échappe au lecteur humain, pas à l'agent, qui l'a suivi comme une consigne. La suite ne rejoue que des dossiers ordinaires, donc personne ne mesure la sécurité."
   },
   {
    "t": "The share of messages to policyholders that contain harmful or offensive wording",
@@ -1753,27 +1753,27 @@
  ],
  "type": "single",
  "level": 2,
- "stem": "A hospital wants to prevent Claude Code from sending patient identifiers to external services. A `PostToolUse` hook scans each command and raises an alert. In one month it raised nine alerts, all of them justified, and an audit found no other case. The security team answered each alert within minutes, yet the hospital had to report nine leaks. The nine destinations were services that developers need, and that the network allowlist rightly accepts. What should the team change?",
+ "stem": "A hospital wants to keep patient identifiers out of external services when developers use Claude Code. A managed `PostToolUse` hook scans each command, and exits with code 2 when it finds an identifier; Claude then reads the reason and stops. Last month, the hook fired eleven times. Two were false alarms on test data. The nine other identifiers were found in the logs of a laboratory's API and an error tracker, two services approved for this project. A manual review of 300 other commands found nothing. What should the team change?",
  "options": [
   {
-   "t": "Run the scan before each tool call, and reject the call when it finds an identifier",
+   "t": "Attach the same scan to the `PreToolUse` event, and keep the same exit code",
    "ok": true,
-   "why": "`PostToolUse` s'exécute après l'outil : la détection est juste, mais elle constate l'envoi. En `PreToolUse`, le même contrôle refuse l'appel."
+   "why": "`PostToolUse` s'exécute après l'outil : le code 2 arrive quand l'identifiant est déjà parti. En `PreToolUse`, le même contrôle bloque l'appel."
   },
   {
-   "t": "Extend the scan to partial identifiers, and test it on the commands of past months",
+   "t": "Extend the scan to reformatted identifiers, and test it on past commands",
    "ok": false,
-   "why": "L'audit n'a trouvé aucun autre cas, donc la détection suffit. Bonne mesure quand le hook laisse passer des identifiants reformatés."
+   "why": "Le hook a vu les neuf vrais cas, et la relecture de 300 commandes n'en montre pas d'autre. Bonne mesure quand il laisse passer des identifiants reformatés."
   },
   {
-   "t": "Restrict the outbound traffic of the sandbox to an allowlist of approved hosts",
+   "t": "Restrict the outbound traffic of the sandbox to a list of approved hosts",
    "ok": false,
-   "why": "Les neuf envois visaient des hôtes que l'allowlist accepte à juste titre. Bonne mesure contre un envoi vers une adresse inconnue."
+   "why": "Les neuf envois visaient deux services approuvés, que cette liste laisserait passer. Bonne mesure contre un envoi vers une adresse inconnue."
   },
   {
-   "t": "Send each alert to an engineer on call, who can close the session within a few seconds",
+   "t": "Keep the scan on this event, and return a JSON `deny` instead of the exit code",
    "ok": false,
-   "why": "La commande est déjà partie quand l'alerte se déclenche, même si la réponse prend quelques secondes. Bonne mesure quand un humain peut encore arrêter la suite."
+   "why": "Sur cet événement, la commande est déjà partie, quelle que soit la réponse du hook. Avant l'outil, un JSON `deny` bloque aussi bien que le code 2."
   }
  ],
  "takeaway": "Un contrôle placé après l'action constate. Pour empêcher, il se place avant et il bloque."

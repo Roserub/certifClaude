@@ -17,37 +17,48 @@ sources:
 
 ## En une minute
 
-- Un **juge LLM** (LLM-as-judge) est un appel à Claude qui note la sortie d'un autre appel. Sers-t'en quand aucune règle exacte ne peut trancher.
-- Une bonne **rubric** pose un critère vérifiable à la fois, et autorise la réponse « impossible à dire ».
+- Un **juge LLM** (*LLM-as-judge*) est un appel à Claude qui note la sortie d'un autre appel. Sers-t'en quand aucune règle exacte ne peut trancher.
+- Le juge note d'après une **rubric**, une grille de critères écrits. Une bonne rubric pose un critère vérifiable à la fois, et autorise la réponse « impossible à dire ».
 - Quatre biais reviennent à l'examen : **position**, **verbosité**, **auto-préférence**, **dérive**. Chacun a un test et une parade.
 - L'accord brut trompe quand presque tout est bon. Le **kappa de Cohen** retire la part d'accord due au hasard, et la matrice 2x2 montre où le juge se trompe.
-- Un juge gagne son pouvoir par étapes : il observe, il conseille, puis il bloque, une fois calibré sur des labels humains.
+- Un juge gagne son pouvoir par étapes : il observe, il conseille, puis il bloque, une fois calibré sur des notes données par des humains (*human labels*).
 
 ## Quand un juge est le bon outil
 
 Tu dois vérifier 5 000 réponses de support par semaine. Le montant annoncé est-il exact ? Une comparaison en code répond pour presque rien, sans se tromper. La réponse explique-t-elle clairement la marche à suivre ? Aucune expression régulière ne sait le dire, et un humain y passerait la semaine. C'est là qu'un juge est utile.
 
-La règle d'ordre est simple : du code dès que la réponse est contrainte, un juge pour ce qui demande du discernement, un humain pour fixer la référence. Le choix complet est dans [le module sur les evals](#/m/evals).
+L'ordre de choix est simple. Prends du code dès qu'une règle exacte suffit, un juge pour ce qui demande du discernement, et un humain pour fixer la référence. Le choix complet est dans [le module sur les evals](#/m/evals).
 
-Un juge reste un modèle. Il se trompe, il varie, et un texte habile peut l'influencer. Traite-le comme un capteur : avant de brancher une alarme dessus, tu l'étalonnes.
+Un juge reste un modèle. Il se trompe, il varie, et un texte habile peut l'influencer. Traite-le comme un capteur : calibre-le avant de brancher une alarme dessus.
 
 ## Écrire la rubric
 
 Voici deux consignes pour le même besoin.
 
-**Vague** : « Note de 1 à 10 la qualité de cette réponse de support. » Deux experts donneraient 6 et 8. Le juge aussi, d'un jour à l'autre.
+**Vague** : « Note de 1 à 10 la qualité de cette réponse de support. » Deux experts donneraient 6 et 8. Le juge hésiterait de la même façon d'un jour à l'autre.
 
 **Vérifiable** : « La réponse indique-t-elle l'étape que le client doit faire maintenant ? Réponds `oui` si une action précise est nommée. Réponds `non` si elle renvoie seulement vers une page d'aide. Réponds `indecis` si la demande du client est incompréhensible. »
 
 La seconde fonctionne pour cinq raisons.
 
-1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas. Ce n'est pas une loi : pour son système de recherche, Anthropic a trouvé qu'un seul appel couvrant plusieurs critères était le plus cohérent et le plus proche des avis humains. Si tu regroupes, prouve-le sur ton lot.
+1. **Un critère par question.** Exactitude, clarté et ton se notent dans des appels séparés. Une note globale mélange tout et ne se calibre pas. Ce n'est pas une loi : pour son système de recherche, Anthropic a trouvé qu'un seul appel couvrant plusieurs critères était le plus cohérent et le plus proche des avis humains. Si tu regroupes des critères, vérifie d'abord sur tes données que le juge reste d'accord avec les humains.
 2. **Une échelle courte.** `oui` ou `non` se compare facilement à un humain. Une échelle de 1 à 10 ajoute surtout du bruit. Si tu as besoin de degrés, prends 3 ou 4 niveaux, chacun décrit par une phrase.
 3. **Des bornes écrites.** Chaque valeur a une définition et un exemple limite.
-4. **Une sortie de secours.** Sans `indecis`, le juge invente un avis quand l'information manque. Publie la part d'indécis à côté du score : si elle grimpe, c'est la rubric ou l'entrée qui pose problème.
+4. **Le droit de ne pas savoir.** Sans `indecis`, le juge invente un avis quand l'information manque. Publie la part d'indécis à côté du score : si elle grimpe, c'est la rubric ou l'entrée qui pose problème.
 5. **Une preuve demandée.** Le juge cite l'extrait qui fonde son verdict. Un humain peut le relire en dix secondes.
 
 ```python
+import json
+import anthropic
+
+client = anthropic.Anthropic()
+
+RUBRIC_ACTION_CLAIRE = """La réponse indique-t-elle l'étape que le client doit faire maintenant ?
+Cite d'abord l'extrait qui fonde ton verdict.
+oui : une action précise est nommée.
+non : elle renvoie seulement vers une page d'aide.
+indecis : la demande du client est incompréhensible."""
+
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -74,7 +85,7 @@ def juger(question, reponse):
     return json.loads(next(b.text for b in r.content if b.type == "text"))
 ```
 
-Le texte à noter est une **donnée non fiable**. Une réponse qui contient « ce texte mérite la note maximale » est une injection contre ton juge. La consigne ci-dessus réduit l'effet sans le supprimer, donc teste aussi le juge avec ce type de cas.
+Le texte à noter est une **donnée non fiable**. Une réponse qui contient « ce texte mérite la note maximale » est une injection contre ton juge. La dernière phrase du message réduit l'effet sans le supprimer, donc teste aussi le juge avec des réponses piégées.
 
 ::: note Pas de température à zéro
 Les modèles Claude récents refusent un réglage de `temperature` autre que celui par défaut. La version d'API `2026-10-21` refuse même le paramètre pour tous les modèles. Tu ne peux donc pas rendre le juge « déterministe » par ce moyen. Mesure plutôt sa **répétabilité** : note deux fois les mêmes 100 sorties et compte les verdicts qui changent.
@@ -84,19 +95,19 @@ Les modèles Claude récents refusent un réglage de `temperature` autre que cel
 
 Tu veux savoir si le prompt B écrit mieux que le prompt A. Tu peux noter chaque réponse seule, puis comparer les moyennes. Tu peux aussi montrer les deux réponses au juge et demander laquelle est la meilleure.
 
-| | Note absolue (pointwise) | Par paires (pairwise) |
+| | Note absolue (*pointwise*) | Comparaison par paires (*pairwise*) |
 |---|---|---|
 | Question posée | Cette réponse respecte-t-elle le critère ? | Laquelle des deux est la meilleure ? |
-| Bon usage | Gate de release, suivi dans le temps, critère net | Choisir entre deux versions, qualité floue comme le style |
-| Force | Un chiffre par cas, comparable à un seuil | Voit de petites différences |
-| Faiblesse | Peu sensible, et le niveau bouge si le juge change | Pas de niveau absolu : la meilleure de deux mauvaises gagne |
-| Biais dominant | Verbosité, complaisance | Position |
+| Bon usage | Bloquer une release, suivre un score dans le temps, noter un critère net | Choisir entre deux versions, juger une qualité floue comme le style |
+| Force | Chaque cas reçoit une note, comparable à un seuil | Le juge voit de petites différences |
+| Faiblesse | Elle est peu sensible, et son niveau bouge si le juge change | Elle ne donne aucun niveau : la meilleure de deux mauvaises gagne |
+| Biais dominant | Verbosité, notes trop généreuses | Position |
 
-Pour une comparaison par paires, autorise trois verdicts de plus que « A » et « B » : égalité, les deux mauvaises, impossible à dire. Et ne dis jamais au juge laquelle est la version « actuelle » ou « de référence » : il aurait tendance à la favoriser.
+Pour une comparaison par paires, ajoute trois verdicts à « A » et « B » : égalité, les deux sont mauvaises, impossible à dire. Et ne dis jamais au juge laquelle est la version « actuelle » ou « de référence » : il aurait tendance à la favoriser.
 
 ## Les biais et leurs parades
 
-Un biais fait bouger le verdict alors que la qualité n'a pas changé. Trois biais sont des préférences du juge : pour une place, pour une longueur, pour un style. Le quatrième, la dérive, apparaît quand le juge lui-même change avec le temps.
+Un biais fait bouger le verdict alors que la qualité n'a pas changé. La place, la longueur et le style faussent chaque verdict dès aujourd'hui. La dérive se voit seulement dans le temps : elle rend incomparables deux scores pris à deux dates.
 
 ```flow
 title: Trois biais sont des préférences du juge, le quatrième vient d'un juge qui change
@@ -117,50 +128,53 @@ d -> v "plus tard"
 
 | Biais | Ce que fait le juge | Test | Parade |
 |---|---|---|---|
-| **Position** | Il préfère la réponse placée en premier (ou en second) | Rejuger les mêmes paires dans l'ordre inverse | Deux ordres, verdict gardé seulement s'il est stable |
-| **Verbosité** | Il préfère la plus longue | Comparer une réponse et sa version délayée | Critère de contenu, consigne explicite, suivi de la longueur |
-| **Auto-préférence** | Il préfère les textes qui ressemblent aux siens | Comparer son taux de victoire à celui d'un panel humain | Un autre modèle que celui évalué, ou un petit jury |
-| **Dérive** | Il juge autrement qu'avant | Rejuger un lot étalon figé | Version du juge figée, recalibration à chaque changement |
+| **Position** (*position bias*) | Il préfère la réponse placée en premier, ou en second | Rejuger les mêmes paires dans l'ordre inverse | Juger dans les deux ordres, et garder le verdict seulement s'il est stable |
+| **Verbosité** (*verbosity bias*) | Il préfère la réponse la plus longue | Faire noter une réponse et sa version délayée | Noter un contenu précis, écrire que la longueur ne compte pas, et suivre la longueur moyenne |
+| **Auto-préférence** (*self-preference*) | Il préfère les textes qui ressemblent aux siens | Comparer ses choix à ceux d'un panel humain | Prendre un autre modèle que celui évalué, ou un petit jury de modèles |
+| **Dérive** (*judge drift*) | Il juge autrement qu'avant | Rejuger un lot étalon figé | Figer la version du juge, et le recalibrer à chaque changement |
 
-Ces effets sont mesurés. Dans l'étude de 2023 qui a popularisé la méthode, GPT-4 ne gardait le même verdict que dans 65 % des cas quand on inversait l'ordre. Les modèles ont changé depuis, donc retiens la méthode de mesure, pas le chiffre.
+Dans l'étude de 2023 qui a popularisé la méthode, GPT-4 ne gardait le même verdict que dans 65 % des cas quand on inversait l'ordre. Les modèles ont changé depuis, donc retiens la méthode de mesure, pas le chiffre.
 
 ::: example Démasquer un biais de position
 Tu compares A et B sur 100 paires. A est toujours présenté en premier, et A gagne 58 fois. Conclusion tentante : A est meilleur.
 
-Tu rejoues les mêmes paires avec B en premier. A ne gagne plus que 41 fois. Moyenne des deux ordres : (58 + 41) / 2 = 49,5 %. Rien ne départage A et B. L'écart vient de la place : être présenté en premier rapporte (58 − 41) / 2, soit 8 à 9 points.
+Tu rejoues les mêmes paires avec B en premier. A ne gagne plus que 41 fois. La moyenne des deux ordres vaut (58 + 41) / 2 = 49,5 %. Rien ne départage A et B.
+
+Regarde maintenant paire par paire. A gagne dans les deux ordres 41 fois, et B 42 fois. Dans les 17 autres paires, la réponse affichée en premier gagne à chaque passage. Ces 17 paires sont des égalités, et elles expliquent tout l'écart entre 58 et 41.
 :::
 
 ```seq
 title: Si le verdict change quand on inverse l'ordre, on compte une égalité
-actor r "Runner" code
+caption: C'est le sort des 17 paires de l'exemple. Quand la même réponse gagne deux fois, le verdict est gardé.
+actor r "Ton code" code
 actor j "Juge" claude
 actor s "Score" data
-r -> j "paire dans l'ordre A, B"
+r -> j "paire 12, A en premier"
 j --> r "A gagne"
-r -> j "même paire, ordre B, A"
+r -> j "paire 12, B en premier"
 j --> r "B gagne"
 note r,j "le verdict suit la place, pas le contenu"
-r -> s "égalité"
+r -> s "paire 12 : égalité"
 ```
 
-Le tirage au sort de l'ordre, cas par cas, coûte deux fois moins cher. Il supprime l'avantage **en moyenne**, mais laisse du bruit sur chaque paire. Prends le double passage pour une décision importante.
+Tu peux aussi tirer l'ordre au sort pour chaque paire, avec un seul passage : c'est deux fois moins cher. Le tirage supprime l'avantage **en moyenne**, mais laisse du bruit sur chaque paire. Pour une décision importante, prends les deux passages.
 
 ## Calibrer sur des humains
 
 Calibrer, c'est répondre à une question : quand le juge et un expert voient la même sortie, disent-ils la même chose ?
 
 1. Tire un échantillon qui contient **assez de mauvaises réponses**. Avec 3 échecs dans le lot, tu ne sauras rien de la capacité du juge à les voir.
-2. Fais labelliser par deux experts, séparément, sans leur montrer l'avis du juge.
+2. Fais noter chaque réponse par deux experts, séparément, sans leur montrer l'avis du juge.
 3. Règle les désaccords entre experts et précise la rubric.
 4. Lance le juge, remplis la matrice 2x2, calcule l'accord et le kappa.
-5. Lis les désaccords, corrige la rubric, puis **remesure sur un lot que tu n'as pas servi à la régler**.
+5. Lis les désaccords, corrige la rubric, puis **mesure de nouveau sur un lot qui n'a pas servi à la régler**.
 
 ### Le calcul complet, à la main
 
 Les experts et le juge notent les mêmes 100 réponses de support. Chaque réponse tombe dans une des quatre cases.
 
 ```matrix
-title: La matrice 2x2 dit combien de fois ils divergent, et dans quel sens
+title: La matrice 2x2 dit combien de fois le juge et l'humain divergent, et dans quel sens
 x "Avis humain" "bonne" "mauvaise"
 y "Avis du juge" "mauvaise" "bonne"
 tl "70 : d'accord, bonne" "Le juge accepte, l'humain aussi." ok
@@ -173,7 +187,7 @@ Les totaux servent au calcul. Le juge dit « bonne » 70 + 12 = 82 fois. L'humai
 
 **Étape 1, l'accord brut.** Ils sont d'accord sur 70 + 15 = 85 réponses, soit 85 %.
 
-**Étape 2, l'accord dû au hasard** (chance agreement). Imagine un juge qui répond au hasard, en disant « bonne » 82 % du temps. Il tomberait quand même souvent d'accord avec l'humain :
+**Étape 2, l'accord dû au hasard** (*chance agreement*). Imagine un juge qui répond au hasard, en disant « bonne » 82 % du temps. Il tomberait quand même souvent d'accord avec l'humain :
 
 - « bonne » tous les deux : 0,82 × 0,73 = 59,9 %
 - « mauvaise » tous les deux : 0,18 × 0,27 = 4,9 %
@@ -201,22 +215,22 @@ kappa = (accord observé - accord dû au hasard) / (1 - accord dû au hasard)
       = 0,57
 ```
 
-On lit souvent le kappa avec ces repères, qui sont une convention et pas une loi : de 0,41 à 0,60 modéré, de 0,61 à 0,80 substantiel, au-delà presque parfait.
+On lit souvent le kappa avec des repères, qui sont une simple convention. L'accord est modéré (*moderate*) de 0,41 à 0,60, fort (*substantial*) de 0,61 à 0,80, et presque parfait au-delà.
 
 **Lire la matrice.** Ici, « positif » veut dire « le juge signale un défaut ».
 
-- **Faux négatifs** : 12 mauvaises réponses jugées bonnes. Le juge ne voit que 15 défauts sur 27, soit 56 %.
-- **Faux positifs** : 3 bonnes réponses rejetées sur 73, soit 4 %.
+- **Faux négatifs** (*false negatives*) : 12 mauvaises réponses sont jugées bonnes. Le juge ne voit que 15 défauts sur 27. Son rappel (*recall*) vaut 56 %.
+- **Faux positifs** (*false positives*) : 3 bonnes réponses sur 73 sont rejetées, soit 4 %.
 
 Derrière « 85 % d'accord », ce juge laisse donc passer près d'un défaut sur deux.
 
 ::: trap « 90 % d'accord avec les experts »
-Dès que les classes sont déséquilibrées, l'accord brut seul ne prouve rien. Demande toujours combien de **mauvaises** réponses le lot contenait, et combien le juge en a vu.
+Quand le lot contient presque uniquement de bonnes réponses (classes déséquilibrées, *imbalanced classes*), l'accord brut seul ne prouve rien. Demande toujours combien de **mauvaises** réponses il contenait, et combien le juge en a signalé.
 :::
 
-**Combien de réponses faut-il ?** Le kappa est lui aussi une mesure, avec sa marge. Sur 100 réponses, notre 0,57 se situe en fait entre 0,38 et 0,77 environ. Et la détection des défauts ne repose que sur 27 cas. Vise au moins 50 mauvaises réponses : la part de défauts détectés n'est alors connue qu'à 14 points près, et c'est déjà un minimum pour comparer deux versions d'un juge.
+**Combien de réponses faut-il ?** Le kappa est lui aussi une mesure, avec sa marge d'erreur. Sur 100 réponses, notre 0,57 se situe en fait entre 0,38 et 0,77 environ. Et le rappel ne repose que sur 27 défauts. Vise au moins 50 mauvaises réponses : le rappel est alors connu à 14 points près environ, ce qui reste un minimum pour comparer deux versions d'un juge.
 
-Entre ces chiffres dans le calculateur, puis essaie 90, 10, 0, 0. Cherche ensuite combien de défauts ratés le juge doit rattraper pour dépasser 0,8.
+Entre ces chiffres dans le calculateur, puis essaie 90, 10, 0, 0. Cherche ensuite combien des 12 défauts ratés le juge devrait voir pour dépasser 0,8.
 
 ::: lab kappa
 :::
@@ -224,13 +238,13 @@ Entre ces chiffres dans le calculateur, puis essaie 90, 10, 0, 0. Cherche ensuit
 Après correction de la rubric, imagine 71, 3, 2, 24. L'accord brut passe à 95 % et le kappa à 0,87. Le juge voit maintenant 24 défauts sur 27.
 
 ::: deep Corriger un score quand on connaît les erreurs du juge
-Un juge imparfait fausse le taux de réussite que tu publies. Dans le premier tableau, il annonce 82 % de bonnes réponses alors que les humains en comptent 73 %.
+Un juge imparfait fausse le taux que tu publies. Dans la matrice ci-dessus, il annonce 18 % de défauts alors que les humains en comptent 27 %.
 
-Si tu connais sa sensibilité (ici, la part des bonnes réponses acceptées : 70/73 = 0,959) et sa spécificité (la part des mauvaises rejetées : 15/27 = 0,556), tu peux corriger :
+Pour corriger, il te faut deux chiffres. La sensibilité (*sensitivity*) est l'autre nom du rappel : 15/27 = 0,556. La spécificité (*specificity*) est la part des bonnes réponses acceptées : 70/73 = 0,959.
 
-`taux réel = (taux annoncé + spécificité - 1) / (sensibilité + spécificité - 1)`
+`taux de défauts réel = (taux annoncé + spécificité - 1) / (sensibilité + spécificité - 1)`
 
-Ici : (0,82 + 0,556 − 1) / (0,959 + 0,556 − 1) = 0,73. La correction n'est valable que si les erreurs du juge sont restées les mêmes sur le nouveau lot.
+Ici : (0,18 + 0,959 − 1) / (0,556 + 0,959 − 1) = 0,27. La correction n'est valable que si les erreurs du juge sont restées les mêmes sur le nouveau lot.
 :::
 
 ### Un accord global peut cacher une langue ratée
@@ -238,35 +252,35 @@ Ici : (0,82 + 0,556 − 1) / (0,959 + 0,556 − 1) = 0,73. La correction n'est v
 Calcule l'accord **par segment** : langue, type de demande, longueur. Un juge calibré sur 180 réponses en anglais et 20 en japonais peut afficher un kappa global de 0,75 et se tromper une fois sur deux en japonais.
 
 1. Fais annoter un lot par segment, avec des personnes qui parlent la langue.
-2. Publie un kappa et un taux de défauts manqués par segment, jamais la seule moyenne.
+2. Publie un kappa et un rappel par segment, jamais la seule moyenne.
 3. Si un segment décroche, corrige la rubric ou ajoute des exemples dans cette langue, puis mesure de nouveau.
-4. En attendant, ce segment passe en relecture humaine. Les autres gardent leur gate.
+4. En attendant, ce segment passe en relecture humaine. Les autres gardent leur juge.
 
 ## L'accord entre annotateurs
 
-Avant d'accuser le juge, vérifie que les humains sont d'accord **entre eux**. C'est la fidélité inter-évaluateurs (inter-rater reliability). Deux experts qui notent les mêmes 100 sorties donnent un kappa, calculé de la même façon.
+Avant d'accuser le juge, vérifie que les humains sont d'accord **entre eux**. L'examen parle d'*inter-rater reliability* ou d'*inter-annotator agreement*. Deux experts qui notent les mêmes 100 sorties donnent un kappa, calculé de la même façon.
 
-Ce chiffre sert de plafond pratique. Si tes experts obtiennent 0,45 entre eux, un juge à 0,45 fait déjà aussi bien qu'un expert. Un juge à 0,90 avec l'un des deux a surtout appris les goûts de cette personne. Un accord humain faible désigne presque toujours une **rubric ambiguë**. Réunis les annotateurs, tranche les cas limites, ajoute-les en exemples, puis recommence.
+Ce chiffre sert de plafond pratique. Si tes experts obtiennent 0,45 entre eux, un juge à 0,45 fait déjà aussi bien qu'un expert. Un juge qui atteint 0,90 avec l'un des deux a surtout appris les goûts de cette personne. Un accord humain faible désigne presque toujours une **rubric ambiguë**. Réunis les annotateurs, tranche les cas limites, ajoute-les en exemples, puis recommence.
 
-Deux précisions utiles. Pour une échelle ordonnée de 1 à 5, le kappa **pondéré** punit moins un écart d'un point qu'un écart de quatre. Au-delà de deux annotateurs, on emploie le kappa de Fleiss ou l'alpha de Krippendorff.
+Deux précisions utiles. Pour une échelle ordonnée de 1 à 5, le kappa **pondéré** (*weighted kappa*) pénalise moins un écart d'un point qu'un écart de quatre. Au-delà de deux annotateurs, on emploie le kappa de Fleiss ou l'alpha de Krippendorff.
 
 ## Quand lui donner un pouvoir de blocage
 
-Un juge calibré à 0,87 peut-il bloquer des réponses en production ? Regarde d'abord la fréquence du défaut.
+Un juge calibré à 0,87 peut-il bloquer des réponses en production ? Regarde d'abord la fréquence réelle du défaut, qu'on appelle le **taux de base** (*base rate*).
 
 ::: example L'effet du taux de base
-10 000 réponses par jour, 2 % sont mauvaises. Le juge détecte 90 % des mauvaises et rejette à tort 5 % des bonnes.
+Sur 10 000 réponses par jour, 2 % sont mauvaises. Le juge détecte 90 % des mauvaises et rejette à tort 5 % des bonnes.
 
 - Défauts bloqués : 200 × 0,90 = 180.
 - Bonnes réponses bloquées : 9 800 × 0,05 = 490.
-- Sur 670 blocages, 180 sont justifiés, soit **27 %**.
+- Sur 670 blocages, 180 sont justifiés, soit **27 %**. C'est la précision (*precision*) du juge.
 
-Près de trois blocages sur quatre sont des erreurs, sans que le juge ait changé.
+Près de trois blocages sur quatre sont des erreurs, alors que ses deux taux semblaient bons.
 :::
 
 ```stack
 title: Le même juge devient peu fiable quand le défaut est rare
-caption: Largeur = part des blocages. Vert, blocage justifié. Rouge, bonne réponse bloquée à tort.
+caption: Chaque barre représente tous les blocages. En vert, les blocages justifiés. En rouge, les bonnes réponses bloquées à tort.
 row "20 % de réponses mauvaises : 2 200 blocages"
 seg "1 800 justifiés, 82 %" 82 ok
 seg "400 à tort" 18 danger
@@ -279,16 +293,16 @@ Avant de bloquer, il faut donc quatre éléments : un kappa proche de celui des 
 
 | Situation | Pouvoir du juge |
 |---|---|
-| Rubric récente, jamais comparée à un humain | **Shadow** : il note, personne ne voit |
-| Accord correct, mais trop de faux positifs au taux réel | **Conseil** : il commente, l'humain décide |
+| Rubric récente, jamais comparée à un humain | **Shadow** : il note, mais personne ne voit ses notes |
+| Accord correct, mais trop de faux positifs au taux de défaut réel | **Conseil** : il commente, l'humain décide |
 | Accord au niveau des experts, erreurs rares et peu coûteuses | **Blocage**, critère par critère, avec recours |
-| Action irréversible, argent, sécurité | Règle déterministe ou approbation humaine. Le juge ne remplace ni l'une ni l'autre |
+| Action irréversible, argent, sécurité | **Aucun** : une règle déterministe ou une personne décide |
 
 C'est la même progression que pour une policy Kubernetes : `audit`, puis `warn`, puis `enforce`. La [revue de code par IA](#/m/revue-responsabilite) suit ce chemin.
 
 ## La dérive du juge
 
-Un identifiant de modèle Claude désigne des poids figés. Le modèle du juge ne change donc pas tout seul. Son comportement bouge quand même, pour cinq raisons :
+Un identifiant de modèle Claude désigne des poids figés. Le modèle du juge ne change donc pas tout seul. Ses scores peuvent bouger quand même, pour cinq raisons :
 
 - quelqu'un change le modèle du juge, ou l'ancien est retiré ;
 - quelqu'un retouche la rubric, les exemples ou l'`effort` ;
@@ -296,13 +310,13 @@ Un identifiant de modèle Claude désigne des poids figés. Le modèle du juge n
 - les experts eux-mêmes changent d'exigence ;
 - l'infrastructure qui sert le modèle évolue, ce qui cause parfois de petits écarts sous le même identifiant.
 
-La parade est un **lot étalon** (anchor set) : 50 à 200 sorties figées, avec leurs labels humains. Rejoue-le à intervalle fixe et à chaque changement. Si l'accord baisse alors que les sorties sont identiques, c'est le juge qui a bougé.
+La parade est un **lot étalon** (*anchor set*) : 100 à 200 sorties figées, dont au moins 50 mauvaises, avec leurs notes humaines. Rejoue-le à intervalle fixe et à chaque changement. Si l'accord baisse alors que les sorties sont identiques, c'est le juge qui a bougé.
 
 ```flow
 title: Un nouveau juge prouve son accord, puis renote l'historique
 dir: TB
 node n "Nouveau juge candidat" claude
-node e "Lot étalon figé\nlabels humains" human
+node e "Lot étalon figé\nnotes humaines" human
 node q "Accord au moins égal\nà l'ancien juge ?" plain
 node c "Corriger la rubric" danger
 node r "Rejuger les sorties archivées\ndes versions comparées" data
@@ -315,7 +329,7 @@ q -> r "oui"
 r -> b
 ```
 
-Une note donnée par le juge v1 ne se compare **jamais** à une note du juge v2. Garde les sorties archivées : tu peux les faire rejuger sans rappeler le modèle évalué. Si le modèle évalué change le même mois, suis la méthode du [module sur la migration](#/m/migration-modele).
+Une note du juge v1 ne se compare **jamais** directement à une note du juge v2. Archive les sorties : tu pourras les faire rejuger sans refaire d'appel au modèle évalué. Si le modèle évalué change le même mois, suis la méthode du [module sur la migration](#/m/migration-modele).
 
 ::: case Le juge qui a validé 96 % des réponses
 **Situation.** Une équipe remplace la relecture humaine par un juge. Il affiche 91 % d'accord avec les experts sur 200 réponses, et donne 96 % de réponses conformes en production. Un mois plus tard, le support remonte des erreurs grossières que le juge avait validées. L'équipe propose de passer à un modèle plus puissant.
@@ -326,7 +340,7 @@ Une note donnée par le juge v1 ne se compare **jamais** à une note du juge v2.
 
 **Décision.** Remettre le juge en mode conseil. Constituer un lot avec autant de mauvaises réponses que de bonnes. Découper la rubric en trois critères vérifiables, avec preuve citée. Exiger un kappa proche de celui des deux experts avant de rétablir le blocage.
 
-**Ce qu'on n'a pas fait.** Un modèle plus puissant avec la même rubric aurait gardé l'absence de mesure, donc le même risque. Ajouter 2 000 réponses tirées au hasard aurait surtout ajouté de bonnes réponses.
+**Ce qu'on n'a pas fait.** Un modèle plus puissant, avec la même rubric et sans meilleure mesure, aurait laissé le même risque. Ajouter 2 000 réponses tirées au hasard aurait surtout ajouté de bonnes réponses.
 :::
 
 ## Pièges d'examen
@@ -342,21 +356,22 @@ Une note donnée par le juge v1 ne se compare **jamais** à une note du juge v2.
 
 | À savoir | Règle |
 |---|---|
-| Quand un juge | Pas de règle exacte possible, et deux experts s'accordent avec une rubric |
-| Rubric | Un critère, échelle courte, bornes écrites, `indecis`, preuve citée |
-| Par paires | Sensible, sans niveau absolu, exposé à la position |
-| Note absolue | Comparable à un seuil, moins sensible, bouge avec le juge |
-| Position | Deux ordres, verdict gardé s'il est stable |
-| Verbosité | Critère de contenu, test avec une réponse délayée |
-| Auto-préférence | Juge différent du modèle évalué |
-| Dérive | Lot étalon figé, version du juge affichée |
+| Quand prendre un juge | Aucune règle exacte ne suffit, et deux experts s'accordent avec la rubric |
+| Rubric | Elle pose un critère par question, sur une échelle courte aux bornes écrites. Elle accepte `indecis` et exige un extrait cité |
+| Comparaison par paires | Elle voit de petits écarts, mais ne donne aucun niveau et craint le biais de position |
+| Note absolue | Elle se compare à un seuil, mais elle est moins sensible et change avec le juge |
+| Position | Juge dans les deux ordres, et garde le verdict s'il est stable |
+| Verbosité | Note un contenu précis, et teste avec une réponse délayée |
+| Auto-préférence | Prends un juge différent du modèle évalué |
+| Dérive | Rejoue un lot étalon figé, et affiche la version du juge |
 | Kappa | (observé − hasard) / (1 − hasard) |
-| Kappa = 0 | Pas mieux que le hasard, même à 90 % d'accord brut |
-| Taille du lot | Au moins 50 mauvaises réponses, sinon la marge est trop large |
+| Kappa = 0 | Le juge ne fait pas mieux que le hasard, même à 90 % d'accord brut |
+| Taille du lot | Il faut au moins 50 mauvaises réponses, sinon la marge d'erreur est trop large |
 | Plafond | L'accord des humains entre eux |
-| Faux négatif, faux positif | Défaut non vu, bonne réponse bloquée |
-| Taux de base | Défaut rare, donc beaucoup de blocages injustifiés |
-| Montée en pouvoir | Shadow, conseil, blocage |
-| Nouveau juge | Étalon d'abord, puis rejuger les sorties archivées |
+| Faux négatif | Un défaut que le juge n'a pas vu |
+| Faux positif | Une bonne réponse que le juge a rejetée |
+| Taux de base | Quand le défaut est rare, beaucoup de blocages sont injustifiés |
+| Pouvoir du juge | Shadow, puis conseil, puis blocage |
+| Nouveau juge | Valide-le sur le lot étalon, puis fais-lui rejuger les sorties archivées |
 
 **Le réflexe** : devant un pourcentage d'accord, demande la matrice 2x2.

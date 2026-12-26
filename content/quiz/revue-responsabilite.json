@@ -5,12 +5,12 @@
       "a": "Elle tourne sur les vraies PR, mais ses commentaires restent cachés aux auteurs et aux relecteurs. On compare ensuite à une vérité arbitrée."
     },
     {
-      "q": "Précision et rappel d'une revue IA ?",
+      "q": "Que mesurent la précision (*precision*) et le rappel (*recall*) d'une revue IA ?",
       "a": "Précision = vraies alertes ÷ alertes émises. Elle autorise à bloquer. Rappel = vrais défauts trouvés ÷ tous les vrais défauts, y compris ceux qui ont échappé à tout le monde. Il autorise à retirer l'humain."
     },
     {
       "q": "Pourquoi la revue humaine seule ne suffit-elle pas comme vérité de référence ?",
-      "a": "Elle rate aussi des défauts. Un vrai bug trouvé par l'IA seule serait compté comme une fausse alerte. Il faut arbitrer à l'aveugle humains + IA + défauts échappés."
+      "a": "Elle rate aussi des défauts. Un vrai bug trouvé par l'IA seule serait compté comme une fausse alerte. Il faut arbitrer à l'aveugle les défauts trouvés par les humains, par l'IA et en production."
     },
     {
       "q": "Que mesure le taux de commentaires acceptés, et quand existe-t-il ?",
@@ -153,7 +153,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent ouvre une PR sur le module de recherche. Nadia, code owner du module, la relit et l'approuve. Elle n'a pas demandé ce travail. Un check échoue ensuite, l'agent pousse un correctif, tout passe au vert et la PR est fusionnée. Le défaut trouvé en production vient de ce correctif. Quelle règle de branche ajoutes-tu ?",
+      "stem": "Un agent, lancé par Karim, ouvre une PR sur le module de recherche. À 10 h, Nadia, code owner du module, relit le commit 1 et approuve. À 10 h 20, un check échoue. À 11 h, tous les checks sont verts et la PR est fusionnée. Le défaut trouvé en production est dans le commit 2. Quelle règle de branche ajoutes-tu ?",
       "options": [
         {
           "t": "Exiger la revue des code owners sur les chemins touchés",
@@ -168,7 +168,7 @@
         {
           "t": "Exiger un approbateur différent de la personne qui a lancé l'agent",
           "ok": false,
-          "why": "Nadia n'avait pas demandé ce travail. Cette règle ferme l'auto-approbation par le commanditaire."
+          "why": "Karim a lancé l'agent, et c'est Nadia qui a approuvé. Cette règle manque quand la même personne fait les deux."
         },
         {
           "t": "Exiger une nouvelle approbation après chaque push sur la PR",
@@ -249,7 +249,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent écrit le code, puis les tests, puis relit la PR, dans la même session. Tout est vert depuis six semaines, mais les rollbacks ont doublé. Les post-mortems se ressemblent : le code et ses tests appliquent la même mauvaise lecture du ticket. La couverture est de 88 %. Que changes-tu ?",
+      "stem": "Un agent écrit le code, puis les tests, puis relit la PR, dans la même session. Tout est vert depuis six semaines, mais les rollbacks ont doublé. Les postmortems se ressemblent. Dans le dernier, le ticket demandait des montants hors taxes, le code calculait TTC, et les tests attendaient du TTC. La couverture est de 88 %. Que changes-tu ?",
       "options": [
         {
           "t": "Relever le seuil de couverture à 95 %, et bloquer les PR en dessous",
@@ -309,7 +309,7 @@
           "why": "On vérifie, pour quelques minutes par jour, que « faible » veut toujours dire faible."
         }
       ],
-      "takeaway": "Le temps de relecture est un budget : on réduit la taille, on route par risque, on échantillonne le reste."
+      "takeaway": "Le temps de relecture est un budget : on réduit la taille des PR, on les route par risque, et on échantillonne le reste."
     },
     {
       "id": "revue-09",
@@ -420,7 +420,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Dans une banque, les agents ouvrent leurs PR sous l'identité `dev-agent`, pour que l'audit distingue leur travail. Un code owner humain doit approuver le dernier commit. L'audit relève que 70 % des changements sur les virements ont été approuvés par la personne qui avait lancé l'agent. Quelle correction répond à ce constat ?",
+      "stem": "Dans une banque, les agents ouvrent leurs PR sous l'identité `dev-agent`, pour que l'audit distingue leur travail. Un code owner humain doit approuver le dernier commit. L'audit conteste deux changements sur les virements. PR 812 : agent lancé par Karim, approbation de Karim. PR 815 : agent lancé par Lina, approbation de Lina. Que corriges-tu ?",
       "options": [
         {
           "t": "Annuler les approbations à chaque nouveau push de l'agent",
@@ -440,7 +440,7 @@
         {
           "t": "Ajouter le nom de la personne qui a lancé l'agent dans chaque commit",
           "ok": false,
-          "why": "L'audit l'a déjà retrouvé. Ce nom aide à reconstituer un incident, il n'empêche pas la personne de s'approuver."
+          "why": "L'audit connaît déjà ce nom. Il aide à reconstituer un incident, sans empêcher la personne de s'approuver."
         }
       ],
       "takeaway": "Celui qui commande un changement risqué n'est pas celui qui l'accepte."

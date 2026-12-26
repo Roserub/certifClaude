@@ -1,13 +1,13 @@
 {
   "cards": [
     {"q": "Quelle est la formule du kappa de Cohen ?", "a": "(accord observé − accord dû au hasard) / (1 − accord dû au hasard). Le hasard se calcule avec les totaux de lignes et de colonnes de la matrice 2x2."},
-    {"q": "Comment un juge peut-il avoir 90 % d'accord et un kappa de 0 ?", "a": "Le lot contient 90 % de bonnes réponses et le juge dit « bonne » à tout. L'accord dû au hasard vaut aussi 90 %, donc il ne reste aucun mérite au juge."},
+    {"q": "Comment un juge peut-il avoir 90 % d'accord et un kappa de 0 ?", "a": "Le lot contient 90 % de bonnes réponses et le juge dit « bonne » à tout. L'accord dû au hasard vaut aussi 90 %, donc le juge n'a rien gagné au-delà du hasard."},
     {"q": "Comment tester et corriger le biais de position ?", "a": "Rejuger les mêmes paires dans l'ordre inverse. Garder le verdict seulement s'il est stable, sinon compter une égalité."},
     {"q": "Quelle est la parade à l'auto-préférence ?", "a": "Prendre un juge différent du modèle évalué, ou un petit jury de modèles, et contrôler avec un panel humain."},
     {"q": "Quelles sont les qualités d'une rubric calibrable ?", "a": "Un critère par question, une échelle courte, des bornes écrites avec exemples, une réponse « indécis », et une preuve citée."},
     {"q": "Quand préférer la comparaison par paires ?", "a": "Pour choisir entre deux versions quand la qualité est difficile à noter dans l'absolu. Elle est sensible, mais ne donne aucun niveau à comparer à un seuil."},
     {"q": "Quel est le plafond pratique de l'accord d'un juge ?", "a": "L'accord des experts entre eux. S'il est faible, la rubric est ambiguë : il faut la préciser avant de régler le juge."},
-    {"q": "À quoi sert un lot étalon ?", "a": "Ce sont des sorties figées avec labels humains, rejouées à chaque changement. Si l'accord bouge sur des sorties identiques, c'est le juge qui a dérivé."},
+    {"q": "À quoi sert un lot étalon ?", "a": "Ce sont des sorties figées, avec leurs notes humaines, qu'on fait rejuger à chaque changement. Si l'accord bouge sur des sorties identiques, c'est le juge qui a dérivé."},
     {"q": "Pourquoi un bon juge peut-il bloquer surtout à tort ?", "a": "Si le défaut est rare, les faux positifs viennent d'une masse énorme de bonnes réponses. À 2 % de défauts, 90 % de détection et 5 % de faux positifs, 27 % seulement des blocages sont justifiés."},
     {"q": "Dans quel ordre donne-t-on du pouvoir à un juge ?", "a": "Shadow, puis conseil, puis blocage critère par critère avec un recours. L'irréversible reste à une règle déterministe ou à un humain."}
   ],
@@ -27,7 +27,7 @@
       "options": [
         {"t": "L'accord du juge avec les experts sur 2 000 réponses tirées au hasard", "ok": false, "why": "Le chiffre serait plus précis, avec la même part de conformes. Bon choix si le lot contenait déjà assez de défauts."},
         {"t": "La part de verdicts qui changent quand on rejoue le même lot", "ok": false, "why": "Un juge qui répond toujours « conforme » serait parfaitement stable. Bonne mesure pour savoir si le score fluctue."},
-        {"t": "L'accord d'un juge de tier supérieur avec les mêmes experts", "ok": false, "why": "On comparerait deux accords bruts, qui ne disent rien des défauts. À faire si le juge les ratait vraiment."},
+        {"t": "L'accord d'un juge plus puissant avec les mêmes experts", "ok": false, "why": "On comparerait deux accords bruts, qui ne disent rien des défauts. À faire si le juge les ratait vraiment."},
         {"t": "Le nombre de réponses non conformes que le juge a signalées", "ok": true, "why": "Répondre toujours « conforme » donnerait déjà 94 %. Seuls les 12 défauts montrent si le juge les voit."}
       ],
       "takeaway": "Sur des classes déséquilibrées, l'accord brut ne prouve rien : regarde la matrice et le kappa."
@@ -43,12 +43,12 @@
       "takeaway": "Kappa = gain sur le hasard, divisé par le gain maximal possible."
     },
     {
-      "id": "juge-04", "obj": ["A4.3", "D5.2"], "type": "single", "level": 2, "stem": "Une équipe compare deux modèles sur 400 résumés de même longueur. Le juge est l'un des deux modèles. Il préfère ses propres résumés dans 68 % des cas, et ce taux ne change pas quand on inverse l'ordre. Un panel humain, sur les mêmes paires, est à 50 %. Quelle correction vise la cause ?",
+      "id": "juge-04", "obj": ["A4.3", "D5.2"], "type": "single", "level": 2, "stem": "Une équipe fait résumer 400 textes par Claude Opus 5.6 et par Claude Haiku 5.5. Un juge bâti sur Opus 5.6 compare les résumés deux par deux. À longueur égale, il préfère ceux d'Opus dans 68 % des cas, quel que soit l'ordre d'affichage. Un panel humain, sur les mêmes paires, est à 50 %. Quelle correction vise la cause ?",
       "options": [
-        {"t": "Tirer au sort l'ordre des deux résumés de chaque paire", "ok": false, "why": "Inverser l'ordre ne change rien ici. Bon remède contre un biais de position."},
-        {"t": "Ajouter à la rubric un critère qui ignore la longueur", "ok": false, "why": "Les résumés ont la même longueur. Bon remède contre un biais de verbosité."},
-        {"t": "Prendre pour juge un modèle différent des deux comparés", "ok": true, "why": "Le juge favorise les textes écrits dans son propre style. On retire ce lien, puis on vérifie l'accord avec le panel."},
-        {"t": "Porter le lot de 400 à 2 000 paires de résumés", "ok": false, "why": "Le volume réduit le bruit, pas un biais. Bon choix si l'écart avec le panel était faible."}
+        {"t": "Tirer au sort, pour chaque paire, l'ordre des deux résumés", "ok": false, "why": "Inverser l'ordre ne change rien ici. Bon remède contre un biais de position."},
+        {"t": "Écrire dans la rubric que la longueur ne doit pas compter", "ok": false, "why": "Les paires ont la même longueur. Bon remède contre un biais de verbosité."},
+        {"t": "Confier les 400 comparaisons à Claude Sonnet 5.6", "ok": true, "why": "Le juge favorise les textes écrits dans son propre style, celui d'Opus. Un modèle absent de la comparaison retire ce lien. Vérifie ensuite son accord avec le panel."},
+        {"t": "Porter le lot de 400 à 2 000 textes, avec le même panel", "ok": false, "why": "Le volume réduit le bruit, pas un biais. Bon choix si l'écart avec le panel était faible."}
       ],
       "takeaway": "Évite de faire noter un modèle par lui-même, et garde des humains comme point de contrôle."
     },
@@ -71,13 +71,13 @@
         {"t": "Rejouer un lot étalon figé avec l'ancien et le nouveau juge", "ok": true, "why": "Les sorties sont identiques, donc tout écart vient du juge."},
         {"t": "Mesurer l'accord de deux experts sur les nouvelles sorties", "ok": false, "why": "On saurait si la rubric est claire pour des humains, pas pourquoi le score a baissé."}
       ],
-      "takeaway": "On ne compare jamais deux scores donnés par deux juges différents : on rejuge les mêmes sorties."
+      "takeaway": "Deux scores donnés par deux juges différents ne se comparent pas : fais rejuger les mêmes sorties par le même juge."
     },
     {
       "id": "juge-07", "obj": ["D5.2"], "type": "single", "level": 2, "stem": "Deux experts juridiques notent séparément 120 clauses, avec la consigne « la clause est-elle satisfaisante ? ». Leur kappa vaut 0,31. Chacun juge mauvaises près de la moitié des clauses, mais souvent pas les mêmes. Le juge LLM obtient 0,30 avec chacun d'eux. Que corriger en premier ?",
       "options": [
         {"t": "Le lot, en y ajoutant plus de mauvaises clauses", "ok": false, "why": "Les deux classes sont déjà équilibrées. Bon choix pour un lot presque entièrement conforme."},
-        {"t": "Le juge, en prenant un modèle de tier supérieur", "ok": false, "why": "Il est déjà d'accord avec les experts autant qu'ils le sont entre eux. Bon choix si leur kappa valait 0,80."},
+        {"t": "Le juge, en prenant un modèle plus puissant", "ok": false, "why": "Il est déjà d'accord avec les experts autant qu'ils le sont entre eux. Bon choix si leur kappa valait 0,80."},
         {"t": "La référence, en ne gardant que l'expert le plus expérimenté", "ok": false, "why": "Le désaccord serait caché, et le juge apprendrait les goûts d'une personne."},
         {"t": "La rubric, en partant des clauses où les experts divergent", "ok": true, "why": "Le mot « satisfaisante » laisse trop de place à l'avis de chacun. Aucun juge ne se calibre sur un critère flou."}
       ],

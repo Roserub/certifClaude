@@ -1,7 +1,7 @@
 {
   "cards": [
     {"q": "Quelles sections compte un ADR complet ?", "a": "Statut, contexte et contraintes avec leur porteur, options, décision, preuves, compromis, risque résiduel, conditions de réouverture."},
-    {"q": "Quelle est la différence entre compromis et risque résiduel ?", "a": "Le compromis est certain : on en paie le prix dès maintenant. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."},
+    {"q": "Quelle est la différence entre compromis (*trade-off*) et risque résiduel (*residual risk*) ?", "a": "Le compromis est certain : on en paie le prix dès maintenant. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."},
     {"q": "Comment trouver la contrainte ignorée dans un ADR ?", "a": "Lister les parties prenantes, écrire une contrainte vérifiable pour chacune, puis chercher où l'ADR y répond ou l'accepte comme non satisfaite."},
     {"q": "Quelles sont les trois catégories d'affirmation sur un système Claude ?", "a": "Imposé par le code, mesuré par une eval datée, ou supposé. Chacune demande une preuve différente."},
     {"q": "Que fait-on quand une décision d'un ADR accepté change ?", "a": "On écrit un nouvel ADR qui remplace l'ancien. On ne réécrit pas l'ancien."},
@@ -84,14 +84,14 @@
       "takeaway": "Un dossier référence les secrets sans les contenir : emplacement, rotation, autorité."
     },
     {
-      "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "À 2 h du matin, la part de réponses en `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. Le trafic et le modèle n'ont pas changé. Les traces montrent que le system prompt a été modifié la veille à 18 h par une autre équipe. Qu'est-ce que l'astreinte doit trouver dans le dossier pour agir ?",
+      "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "À 2 h du matin, la part de réponses en `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. Le trafic est normal, et l'API ne renvoie ni 429 ni 529. Depuis 18 h, les traces portent l'étiquette `support-42`. Avant, elles portaient `support-41`. Qu'est-ce que l'astreinte doit trouver dans le dossier pour agir ?",
       "options": [
-        {"t": "La version précédente du prompt, et la commande pour la remettre", "ok": true, "why": "La hausse suit un changement de prompt. Un rollback rend le service cette nuit, et l'enquête attend le matin."},
+        {"t": "La version précédente de la configuration, et la commande pour la remettre", "ok": true, "why": "La hausse suit un changement de version, quel que soit l'élément modifié. Un rollback rend le service cette nuit, et l'enquête attend le matin."},
         {"t": "La page d'état du fournisseur, et la commande du mode dégradé", "ok": false, "why": "Un refus est une réponse valide de l'API, pas une panne. Bon runbook pour une hausse des 529."},
         {"t": "Le compteur de rate limits, et la commande qui réduit la concurrence", "ok": false, "why": "Aucune requête n'est rejetée pour un quota. Bon runbook pour une hausse des 429."},
         {"t": "La liste des outils de l'agent, et la commande qui coupe chacun", "ok": false, "why": "Un refus ne déclenche aucune action nuisible. Bon runbook quand l'agent abîme des données."}
       ],
-      "takeaway": "Le prompt fait partie de la configuration figée. Sans version ni rollback, l'astreinte est bloquée."
+      "takeaway": "Prompt, modèle et outils forment une configuration versionnée. Sans version précédente à remettre, l'astreinte est bloquée."
     },
     {
       "id": "adr-09", "obj": ["A6.3"], "type": "multi", "level": 2, "stem": "L'équipe projet s'en va dans dix jours et ne sera plus joignable. Avant son départ, tu veux la preuve que l'exploitation saura changer une version et réagir à un incident. Quels constats le prouvent ? Choisis deux réponses.",
@@ -107,10 +107,10 @@
     {
       "id": "adr-10", "obj": ["A6.2", "A6.3"], "type": "single", "level": 3, "stem": "Un ADR dit : « à rouvrir si la qualité baisse ». Le score mensuel passe de 93 % à 91 %, et l'équipe ne sait pas quoi faire. Ce score varie d'habitude de 2 points d'un mois à l'autre. Le métier refuse de rester sous 90 %. Quelle condition aurait donné une réponse claire, sans réouverture inutile ?",
       "options": [
-        {"t": "« Rouvrir à chaque baisse du score ; le responsable support décide »", "ok": false, "why": "La règle est claire, mais une variation normale de 2 points rouvrirait l'ADR presque un mois sur deux."},
-        {"t": "« Rouvrir si la baisse est nette et durable ; le responsable support décide »", "ok": false, "why": "« Nette » et « durable » se discutent. L'équipe hésiterait encore devant 91 %."},
+        {"t": "« Rouvrir après 2 points perdus en un mois ; le responsable support décide »", "ok": false, "why": "La règle est claire, mais le score varie déjà de 2 points sans panne. L'ADR serait rouvert pour rien, y compris à 91 %."},
+        {"t": "« Rouvrir sous 92 % deux mois de suite ; le responsable support décide »", "ok": false, "why": "La durée écarte la variation normale, mais le seuil est trop haut. Un score stable à 91 %, que le métier accepte, rouvrirait l'ADR."},
         {"t": "« Rouvrir sous 90 % deux mois de suite ; le responsable support décide »", "ok": true, "why": "Le seuil reprend la limite du métier, et la durée écarte la variation normale. À 91 %, on ne rouvre pas."},
-        {"t": "« Rouvrir tous les six mois, avec tous les scores ; le responsable support décide »", "ok": false, "why": "Une date fixe est utile en plus. Seule, elle laisserait un score de 85 % en place pendant des mois."}
+        {"t": "« Rouvrir tous les six mois, avec les six scores ; le responsable support décide »", "ok": false, "why": "Une date fixe est utile en plus. Seule, elle laisserait un score de 85 % en place pendant des mois."}
       ],
       "takeaway": "Une condition de réouverture utile contient un seuil, une durée et un décideur."
     }

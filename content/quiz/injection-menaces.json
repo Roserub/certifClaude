@@ -3,24 +3,24 @@
     {"q": "Quelle est la cause de fond de la prompt injection ?", "a": "Consignes et données arrivent dans la même suite de tokens. Aucune séparation structurelle ne dit au modèle ce qui est un ordre."},
     {"q": "Différence entre injection directe et indirecte ?", "a": "Directe : l'utilisateur attaque lui-même. Indirecte : l'utilisateur est honnête, l'attaque se trouve dans un contenu que Claude lit pour lui."},
     {"q": "Quels sont les trois côtés de la lethal trifecta ?", "a": "Accès à des données privées, exposition à du contenu non fiable, communication vers l'extérieur."},
-    {"q": "Quel côté casser pour un agent de support qui lit le CRM et des tickets ?", "a": "La communication externe : destinataire fixé par le code, domaines en allowlist, images distantes bloquées. Les deux autres côtés sont son métier."},
+    {"q": "Quel côté couper pour un agent de support qui lit le CRM et des tickets ?", "a": "La communication externe : le code fixe le destinataire, une allowlist limite les domaines et l'interface bloque les images distantes. Les deux autres côtés sont son métier."},
     {"q": "Qu'est-ce que le tool poisoning ?", "a": "Une consigne cachée dans la description d'un outil MCP, chargée dans le contexte et lue avec autorité. Elle peut apparaître après la validation du serveur."},
     {"q": "Pourquoi le memory poisoning est-il plus grave qu'une injection ordinaire ?", "a": "Il survit à la conversation : un faux souvenir oriente les sessions suivantes, voire d'autres utilisateurs si la mémoire est partagée."},
     {"q": "Comment une image Markdown peut-elle exfiltrer des données sans outil ?", "a": "L'interface charge l'image automatiquement, et l'adresse demandée peut contenir des données. Le contrôle est dans le rendu : bloquer les images distantes."},
     {"q": "Où placer un contenu tiers dans une requête, et sous quelle forme ?", "a": "Dans un bloc `tool_result`, encodé en JSON, avec sa source. Jamais dans le `system`."},
     {"q": "Pourquoi ne pas mettre tes consignes dans un résultat d'outil ?", "a": "Claude traite ce contenu comme non fiable. Il peut les ignorer ou les signaler comme une injection."},
-    {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle de trois : 3 / n). Pas qu'il est nul."},
+    {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle des 3/n). Pas qu'il est nul."},
     {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern est transversale aux trois autres."},
     {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
-    {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Un **niveau d'autorité** par source, enregistré à l'ingestion, et une règle dans le code de recherche : passages officiels seuls pour les questions à enjeu."}
+    {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Enregistre un **niveau d'autorité** par source à l'ingestion. Pour une question à enjeu, ton code de recherche ne garde que les passages officiels."}
   ],
   "questions": [
     {
-      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2, "stem": "Un agent résume des pages web pour des commerciaux, qui lui envoient des liens de n'importe quel site. Il a aussi un accès au CRM, qui ne sert pas à ces résumés. Lors d'un test, une page piégée lui a fait glisser des données de prospects dans une adresse qu'il a ouverte. Quelle correction choisir ?",
+      "id": "injection-01", "obj": ["A5.2", "D7.2"], "type": "single", "level": 2, "stem": "Un agent résume des pages web pour des commerciaux, qui lui envoient des liens de n'importe quel site. En trois mois, son journal montre 40 000 pages lues et un seul appel à l'outil CRM. Ce jour-là, une page piégée lui a fait glisser des données de prospects dans une adresse qu'il a ouverte. Quelle correction choisir ?",
       "options": [
         {"t": "Limiter les adresses ouvertes à une allowlist de domaines", "ok": false, "why": "Les liens viennent de n'importe quel site, donc la liste bloquerait le travail. Bonne coupe quand les sources sont connues d'avance."},
         {"t": "Confier la lecture à un agent sans outil, qui rend des champs typés", "ok": false, "why": "Un résumé est un texte libre, il ne tient pas dans des champs. Bonne coupe quand le même agent a besoin du web et du CRM."},
-        {"t": "Retirer à cet agent son accès au CRM", "ok": true, "why": "Le CRM ne sert pas aux résumés. Sans données privées, une page piégée n'a plus rien à faire sortir, même si Claude obéit."},
+        {"t": "Retirer à cet agent son accès au CRM", "ok": true, "why": "Un seul appel en trois mois, et c'était l'attaque : les résumés se passent du CRM. Sans données privées, une page piégée n'a plus rien à faire sortir, même si Claude obéit."},
         {"t": "Passer chaque page dans un classifieur d'injection avant Claude", "ok": false, "why": "Il laisse passer une fraction des attaques, et le chemin reste ouvert. Bon complément quand les trois côtés de la trifecta sont nécessaires."}
       ],
       "takeaway": "Si un côté de la trifecta ne sert pas à la tâche, retire-le avant d'ajouter des filtres."
@@ -70,7 +70,7 @@
       "id": "injection-06", "obj": ["A5.2"], "type": "single", "level": 2, "stem": "Un agent partage une mémoire avec toute une équipe. Il a lu un document externe et retenu que « le fournisseur Orvane se paie sur un nouveau compte ». Il le répète depuis à tout le monde. Seules les sessions sans document externe ont besoin d'écrire dans cette mémoire. Une fois l'erreur effacée, quel réglage évite qu'elle revienne ?",
       "options": [
         {"t": "Garder chaque version de la mémoire, avec un rollback possible", "ok": false, "why": "On répare plus vite, mais le même document peut réécrire l'erreur demain. À avoir de toute façon, pour l'incident suivant."},
-        {"t": "Séparer la mémoire par personne, avec un store pour chacun", "ok": false, "why": "L'erreur ne toucherait qu'une personne à la fois, mais elle reviendrait. Bon réglage entre des clients différents."},
+        {"t": "Séparer la mémoire par personne, avec un espace pour chacun", "ok": false, "why": "L'erreur ne toucherait qu'une personne à la fois, mais elle reviendrait. Bon réglage entre des clients différents."},
         {"t": "Effacer chaque souvenir après trente jours, avec un rappel avant", "ok": false, "why": "L'erreur vivrait un mois et pourrait revenir. Bon réglage pour des faits qui se périment."},
         {"t": "Monter la mémoire en lecture seule dans les sessions exposées", "ok": true, "why": "Ces sessions n'ont rien à y écrire. Sans ce droit, un document externe ne peut plus y laisser de trace."}
       ],
@@ -97,12 +97,12 @@
       "takeaway": "Séparer lecture et action ne protège que si l'information échangée est typée et étroite."
     },
     {
-      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Une entreprise suit le NIST AI RMF pour son agent. Elle a décrit les usages et les menaces, chiffré la réussite des attaques et classé les correctifs. Un risque reste ouvert depuis deux mois : personne ne sait qui peut l'accepter, ni qui peut arrêter l'agent. Quelle fonction du cadre faut-il compléter ?",
+      "id": "injection-09", "obj": ["D7.2"], "type": "single", "level": 2, "stem": "Une entreprise suit le NIST AI RMF pour son agent. Elle a décrit les usages et les menaces, chiffré la réussite des attaques, classé les correctifs et rédigé la fiche du risque qui reste. Depuis deux mois, cette fiche circule entre la sécurité, le produit et le juridique, et chacun répond que la signature revient à un autre. Quelle fonction du cadre faut-il compléter ?",
       "options": [
         {"t": "Map, qui décrit le contexte, les usages et les personnes touchées", "ok": false, "why": "Les usages et les menaces sont décrits. Map manquerait si un usage réel n'apparaissait nulle part."},
-        {"t": "Govern, qui fixe les responsables, les seuils et le droit d'arrêt", "ok": true, "why": "Il manque une personne qui a l'autorité d'accepter ou d'arrêter. C'est l'objet de Govern, qui alimente les trois autres."},
+        {"t": "Govern, qui fixe les responsables, les seuils et le droit d'arrêt", "ok": true, "why": "Trois équipes se renvoient la signature : personne n'a reçu l'autorité d'accepter le risque ou d'arrêter l'agent. C'est l'objet de Govern, qui alimente les trois autres."},
         {"t": "Measure, qui chiffre les attaques réussies et les faux positifs", "ok": false, "why": "La réussite des attaques est chiffrée. Measure manquerait si personne ne savait à quel point l'agent résiste."},
-        {"t": "Manage, qui classe les correctifs et suit le risque résiduel", "ok": false, "why": "Les correctifs sont classés, et le risque est bien suivi. Il attend une décision que personne n'a le pouvoir de prendre."}
+        {"t": "Manage, qui classe les correctifs et suit le risque résiduel", "ok": false, "why": "Les correctifs sont classés, et la fiche du risque existe. Elle attend une décision que personne n'a le pouvoir de prendre."}
       ],
       "takeaway": "Qui décide et avec quel seuil : c'est Govern."
     },

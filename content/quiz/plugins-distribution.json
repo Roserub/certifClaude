@@ -37,10 +37,10 @@
     },
     {
       "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Tu corriges un script dans un plugin interne et tu fusionnes. La marketplace suit cette branche, et sa mise à jour automatique est activée. Trois jours plus tard, les utilisateurs ont toujours l'ancien comportement. Le manifeste contient `\"version\": \"2.0.0\"` depuis le lancement. Quelle cause corriger ?",
+      "stem": "Tu corriges un script dans un plugin interne et tu fusionnes. Trois jours plus tard, les utilisateurs ont toujours l'ancien comportement. La marketplace suit cette branche, et les postes l'ont actualisée d'eux-mêmes ce matin. Dans `claude plugin list`, le plugin affiche `2.0.0`, comme avant ta correction. Quelle cause corriger ?",
       "options": [
-        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "La mise à jour automatique est déjà activée. Bonne piste pour un catalogue interne tout juste ajouté, où elle est coupée par défaut."},
-        {"t": "La `version` déclarée n'a pas bougé : l'incrémenter", "ok": true, "why": "Claude Code compare cette version à celle installée, et garde la copie en cache. On l'incrémente, ou on retire le champ pour suivre les commits."},
+        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "Les postes ont actualisé le catalogue tout seuls ce matin, donc elle est active. Bonne piste pour un catalogue interne tout juste ajouté, où elle est coupée par défaut."},
+        {"t": "La `version` déclarée n'a pas bougé : l'incrémenter", "ok": true, "why": "La liste montre le même `2.0.0` : pour Claude Code, rien n'a changé, donc il garde la copie en cache. Incrémente ce champ, ou retire-le pour suivre les commits."},
         {"t": "Le `sha` du catalogue date du lancement : l'avancer", "ok": false, "why": "Le catalogue suit une branche, pas un commit figé. Bonne piste avec un catalogue `stable` épinglé."},
         {"t": "Le script sort du dossier du plugin : le rapatrier", "ok": false, "why": "Un script cassé donnerait une erreur, pas l'ancien comportement. Bonne piste quand il lit `../partage` et ne trouve rien."}
       ],

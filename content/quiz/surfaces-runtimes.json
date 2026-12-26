@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelle différence entre surface et runtime ?",
-      "a": "La surface est la porte par laquelle tu appelles le modèle (API Claude, Bedrock, Vertex AI, Foundry). Le runtime est ce qui fait tourner la boucle d'agent."
+      "a": "La surface est le service par lequel tu appelles le modèle (API Claude, Bedrock, Vertex AI, Foundry). Le runtime est ce qui fait tourner la boucle d'agent."
     },
     {
       "q": "Claude Platform on AWS et Amazon Bedrock : qui opère chacun ?",
@@ -10,15 +10,15 @@
     },
     {
       "q": "Quelle règle simple prédit les fonctions absentes sur Bedrock et Vertex AI ?",
-      "a": "Ce que le modèle produit est partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files, Batches, Skills par API."
+      "a": "Ce que le modèle produit lui-même existe partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files API, Batches, Skills par API."
     },
     {
       "q": "Pourquoi `inference_geo` ne suffit-il pas pour une obligation européenne ?",
-      "a": "Fin 2026, il accepte `us` et `global`. Il faut un endpoint régional ou multi-région de Bedrock ou de Vertex AI."
+      "a": "Fin 2026, il accepte seulement `us` et `global`. Il faut le profil d'inférence européen de Bedrock, ou l'endpoint `eu` de Vertex AI."
     },
     {
       "q": "Choisir Bedrock ou Vertex AI garantit-il la région d'inférence ?",
-      "a": "Non. Un endpoint global peut router ailleurs. La garantie vient de l'endpoint régional choisi, avec une politique qui interdit les autres."
+      "a": "Non. Un endpoint global peut envoyer la requête dans une autre zone. Il faut choisir l'endpoint de la zone, avec une politique qui interdit les autres."
     },
     {
       "q": "Quelle différence entre résidence et rétention ?",
@@ -90,12 +90,12 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque appelle Claude par Bedrock depuis Francfort. Son contrat impose l'inférence dans l'Union européenne. CloudTrail montre 12 % d'appels calculés aux États-Unis, à toute heure et sans erreur. Le code utilise un profil d'inférence de portée mondiale, choisi pour sa disponibilité. Quelle correction retenir ?",
+      "stem": "Une banque appelle Claude par Amazon Bedrock. Son contrat impose l'inférence dans l'Union européenne. Les pods, la base et le client Bedrock sont configurés sur la région de Francfort. Pourtant, CloudTrail montre 12 % d'appels calculés aux États-Unis, à toute heure et sans erreur. Quelle correction retenir ?",
       "options": [
         {
-          "t": "Déplacer les pods et la base dans une région européenne, et fermer les autres par IAM",
+          "t": "Ajouter un client Bedrock dans une deuxième région européenne, et répartir les appels",
           "ok": false,
-          "why": "L'application est déjà à Francfort. Sa région ne décide pas du lieu de l'inférence. Bon choix si le stockage posait problème."
+          "why": "La région du client dit où l'appel entre, pas où il est calculé. Bon choix si Francfort manquait de capacité."
         },
         {
           "t": "Passer `inference_geo` dans chaque requête, et refuser les autres valeurs dans la gateway",
@@ -105,7 +105,7 @@
         {
           "t": "Appeler le profil d'inférence de l'Union européenne, et refuser les autres par IAM",
           "ok": true,
-          "why": "Le profil mondial peut router vers n'importe quelle région. Le profil européen fixe la zone, et IAM empêche d'en sortir."
+          "why": "Des appels entrés à Francfort et calculés ailleurs, sans erreur : c'est le routage normal d'un profil mondial. Le profil européen fixe la zone, et IAM empêche d'en sortir."
         },
         {
           "t": "Signer un accord de ZDR, et retirer les fonctions que l'accord ne couvre pas",
@@ -424,27 +424,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Quatre équipes d'un opérateur télécom ont déjà écrit leurs clients pour l'API Managed Agents. Le régulateur exige que l'historique des sessions reste dans les centres de données de l'opérateur. Il accepte l'inférence chez un fournisseur cloud agréé. Une équipe Kubernetes est disponible. Quel montage retenir ?",
+      "stem": "Quatre applications d'un opérateur télécom utilisent en production le service Managed Agents hébergé. Un audit exige que tout ce que les agents gardent d'une session soit stocké dans les centres de données de l'opérateur. Il accepte que le modèle tourne chez un fournisseur cloud agréé. La mise en conformité doit être finie dans six semaines. Quel montage retenir ?",
       "options": [
         {
           "t": "Le service hébergé, avec un environnement `self_hosted`",
           "ok": false,
-          "why": "Les outils tourneraient sur place, mais l'historique resterait chez Anthropic. Bon choix si l'exigence portait sur les fichiers."
+          "why": "Les fichiers et les commandes seraient sur place, mais l'historique resterait chez Anthropic. Bon choix si l'audit ne visait que les fichiers."
         },
         {
           "t": "Le serveur Managed Agents auto-hébergé, avec sa base",
           "ok": true,
-          "why": "Boucle, historique et workers tournent chez l'opérateur, et les quatre clients gardent la même API. L'équipe Kubernetes exploite le tout."
+          "why": "La boucle, l'historique et les workers tournent chez l'opérateur, et les quatre applications gardent la même API. Il reste à exploiter ce serveur."
         },
         {
           "t": "L'Agent SDK dans des conteneurs, avec sa base de sessions",
           "ok": false,
-          "why": "L'historique resterait sur place, mais les quatre clients seraient à réécrire. Bon choix en partant de zéro."
+          "why": "L'historique serait sur place, mais il faudrait réécrire quatre applications en six semaines. Bon choix en partant de zéro."
         },
         {
           "t": "Le service Managed Agents de Bedrock, avec ses propres machines",
           "ok": false,
-          "why": "L'inférence serait agréée, mais AWS exploiterait la boucle et garderait les sessions hors des centres de l'opérateur."
+          "why": "Le modèle tournerait chez un fournisseur agréé, mais AWS garderait les sessions hors des centres de l'opérateur. Bon choix si l'audit acceptait ce stockage."
         }
       ],
       "takeaway": "« Auto-hébergé » ne suffit pas : demande si ce sont les outils, l'historique ou les deux qui restent chez toi."

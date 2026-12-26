@@ -35,7 +35,7 @@
    "dessin": "claude",
    "accroche": "Elle juge tout le monde, et personne ne l'entend"
   },
-  "quand-la-laisser-bloquer-un-merge": {
+  "quand-laisser-la-revue-ia-bloquer-un-merge": {
    "dessin": "barriere",
    "accroche": "95 % d'alertes vraies, et pourtant c'est non"
   },
@@ -53,7 +53,7 @@
   }
  },
  "indices": {
-  "revue-01": "quand-la-laisser-bloquer-un-merge",
+  "revue-01": "quand-laisser-la-revue-ia-bloquer-un-merge",
   "revue-02": "calibrer-une-revue-ia-en-shadow-mode",
   "revue-03": "calibrer-une-revue-ia-en-shadow-mode",
   "revue-04": "un-humain-proprietaire",
@@ -62,7 +62,7 @@
   "revue-07": "le-probleme-ecrire-coute-peu-relire-coute-toujours-autant",
   "revue-08": "router-la-revue-selon-le-risque",
   "revue-09": "reconnaitre-les-faux-controles",
-  "revue-10": "quand-la-laisser-bloquer-un-merge",
+  "revue-10": "quand-laisser-la-revue-ia-bloquer-un-merge",
   "revue-11": "calibrer-une-revue-ia-en-shadow-mode",
   "revue-12": "un-humain-proprietaire"
  },

@@ -48,7 +48,7 @@
     },
     {
       "id": "prompts-04", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un classeur de tickets confond les priorités P2 et P3, sans jamais sortir de la liste prévue. L'équipe a réécrit deux fois les définitions, sans progrès. Elle peine à formuler la différence, mais tout le monde tombe d'accord devant un ticket concret. Que faire ?",
+      "stem": "Un classeur de tickets confond les priorités P2 et P3, sans jamais sortir de la liste prévue. L'équipe a réécrit deux fois les définitions, sans progrès. Pour en avoir le cœur net, trois personnes ont classé séparément cinquante tickets : elles donnent la même priorité à quarante-huit d'entre eux, mais l'expliquent chacune à sa façon. Que faire ?",
       "options": [
         {"t": "Compléter les définitions, avec la raison de chaque niveau", "ok": false, "why": "Deux réécritures n'ont rien donné, et l'équipe ne sait pas formuler la règle. Bonne correction quand la règle manque et peut s'écrire."},
         {"t": "Ajouter des tickets d'exemple, choisis près de la frontière", "ok": true, "why": "La convention se reconnaît mieux qu'elle ne se décrit. C'est le motif d'échec auquel répond le few-shot."},
@@ -59,45 +59,45 @@
     },
     {
       "id": "prompts-05", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un agent réglé à l'effort `low` calcule des pénalités de retard à partir de trois clauses. Les bonnes clauses sont dans le contexte, et la consigne explique comment les combiner. Le montant sort au bon format, mais une fois sur huit une condition est oubliée. Quel premier essai est le plus logique ?",
+      "stem": "Un agent réglé à l'effort `low` calcule des pénalités de retard. Dans les traces, il reçoit toujours les trois clauses du contrat. Une comptable nouvelle dans l'équipe, avec la même consigne et les mêmes clauses, trouve le bon montant à chaque dossier. L'agent se trompe une fois sur huit, et la condition oubliée n'est jamais la même. Quel premier essai est le plus logique ?",
       "options": [
-        {"t": "Typer le montant dans un schéma, et rejouer les mêmes cas", "ok": false, "why": "Un montant faux est un nombre valide, et le format est déjà bon. Bon essai quand le parseur échoue."},
+        {"t": "Typer le montant dans un schéma, et rejouer les mêmes cas", "ok": false, "why": "Un montant faux reste un nombre valide, donc le schéma l'accepterait. Bon essai quand le parseur échoue."},
         {"t": "Élargir la recherche à d'autres clauses, et rejouer les mêmes cas", "ok": false, "why": "Les bonnes clauses sont déjà là, en ajouter noierait les conditions utiles. Bon essai quand la clause manque dans le contexte."},
-        {"t": "Préciser la règle de combinaison, et rejouer les mêmes cas", "ok": false, "why": "La consigne l'explique déjà, et elle est suivie sept fois sur huit. Bon essai quand deux lectures de la règle sont possibles."},
-        {"t": "Passer l'effort à `medium` ou `high`, et rejouer les mêmes cas", "ok": true, "why": "L'information et la règle sont là, c'est le raisonnement qui est trop court. Un calcul stable pourra ensuite passer en code."}
+        {"t": "Préciser la règle de combinaison, et rejouer les mêmes cas", "ok": false, "why": "La comptable n'a eu besoin d'aucune précision, donc la consigne suffit. Bon essai quand deux lectures de la règle sont possibles."},
+        {"t": "Passer l'effort à `medium` ou `high`, et rejouer les mêmes cas", "ok": true, "why": "L'information et la règle sont là, et l'erreur change à chaque fois : c'est le raisonnement qui est trop court. Un calcul stable pourra ensuite passer en code."}
       ],
       "takeaway": "Bonnes données, bon format, conclusion fausse : donne plus de raisonnement au modèle, ou mets le calcul dans du code."
     },
     {
       "id": "prompts-06", "obj": ["A2.2"], "type": "multi", "level": 3,
-      "stem": "Une équipe migre un agent d'analyse vers un modèle récent. Son prompt n'a pas bougé depuis deux ans. L'agent appelle maintenant des outils inutiles et déroule des plans interminables. Ses conclusions respectent les règles métier et conviennent aux lecteurs. Quelles modifications visent les deux défauts ? Choisis trois réponses.",
+      "stem": "Une équipe migre un agent d'analyse vers un modèle récent. Son prompt n'a pas bougé depuis deux ans. L'agent appelle maintenant des outils inutiles et déroule des plans interminables. Les lecteurs jugent ses conclusions aussi bonnes qu'avant. Quelles modifications visent les deux défauts ? Choisis trois réponses.",
       "options": [
         {"t": "Remplacer « utilise TOUJOURS la recherche » par la condition qui la rend utile", "ok": true, "why": "Le modèle récent applique la consigne à la lettre. Une condition rend l'appel utile au lieu de systématique."},
-        {"t": "Remplacer les règles métier par trois exemples de conclusions réussies", "ok": false, "why": "Ces règles sont bien suivies et n'appellent aucun outil. Bonne modification quand une convention se montre mieux qu'elle ne se dit."},
+        {"t": "Remplacer les règles métier par trois exemples de conclusions réussies", "ok": false, "why": "Les conclusions restent bonnes, donc ces règles sont suivies, et elles n'appellent aucun outil. Bonne modification quand une convention se montre mieux qu'elle ne se dit."},
         {"t": "Remplacer le script en douze étapes par l'objectif et les contraintes", "ok": true, "why": "Sur une tâche de jugement, le script écrit pour un ancien modèle bride le nouveau et allonge le travail."},
-        {"t": "Remplacer la description des lecteurs par un rôle d'une seule phrase", "ok": false, "why": "Les conclusions conviennent aux lecteurs grâce à ce contexte, que l'équipe est seule à connaître. Bonne modification d'une description vague."},
+        {"t": "Remplacer la description des lecteurs par un rôle d'une seule phrase", "ok": false, "why": "Les lecteurs restent satisfaits grâce à ce contexte, que l'équipe est seule à connaître. Bonne modification d'une description vague."},
         {"t": "Remplacer « vérifie tout deux fois » par un contrôle précis à exécuter", "ok": true, "why": "Un rituel sans contrôle nommé ajoute des tours sans gain. Un contrôle exécutable apporte une preuve."}
       ],
       "takeaway": "À la migration, retire la pression et les scripts d'hier. Garde le contexte que toi seul connais."
     },
     {
       "id": "prompts-07", "obj": ["A2.2"], "type": "single", "level": 3,
-      "stem": "Un bot interne annonce deux jours de télétravail par semaine, alors que la politique en donne trois depuis janvier. Dans les traces de ces échecs, le seul document reçu par Claude est la politique de l'an dernier. Les exemples du prompt ne parlent que de congés. Quelle correction retiens-tu ?",
+      "stem": "Un bot interne annonce deux jours de télétravail par semaine, alors que la politique en donne trois depuis janvier. Dans les traces de ces échecs, Claude a reçu une page intitulée « Télétravail » et en cite fidèlement une phrase, mise à jour en octobre. Les exemples du prompt ne parlent que de congés. Quelle correction retiens-tu ?",
       "options": [
-        {"t": "Remplacer l'ancienne politique dans l'index, et rejouer les questions", "ok": true, "why": "La trace montre que l'erreur existe avant l'appel au modèle. Le prompt n'est pas en cause."},
+        {"t": "Remplacer l'ancienne politique dans l'index, et rejouer les questions", "ok": true, "why": "La page reçue date d'avant le changement de janvier : l'erreur existe avant l'appel au modèle. Le prompt n'est pas en cause."},
         {"t": "Dire au prompt de suivre la version la plus récente, d'après sa date", "ok": false, "why": "Claude n'a reçu qu'une version, il ne peut pas préférer celle qu'il ne voit pas. Bonne correction quand les deux arrivent ensemble."},
         {"t": "Remplacer les valeurs des exemples par des repères comme `[NOMBRE DE JOURS]`", "ok": false, "why": "Les exemples ne parlent pas de télétravail. Bonne correction quand une valeur inexpliquée se retrouve mot pour mot dans un exemple."},
-        {"t": "Dire au prompt de signaler une politique absente du contexte", "ok": false, "why": "Une politique est présente, et Claude la cite fidèlement. Bonne correction quand la recherche ne renvoie rien."}
+        {"t": "Dire au prompt de signaler une politique absente du contexte", "ok": false, "why": "Une politique est présente, même périmée, et Claude la cite fidèlement. Bonne correction quand la recherche ne renvoie rien."}
       ],
       "takeaway": "Regarde ce que le modèle a reçu avant de réécrire ce qu'on lui demande."
     },
     {
       "id": "prompts-08", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un seul appel lit un appel d'offres, extrait les exigences, note la conformité, puis rédige la réponse, toujours dans cet ordre. Des exigences oubliées au début faussent la rédaction, et personne ne le voit avant la fin. Un effort plus élevé n'y a presque rien changé. La latence compte peu. Que faire ?",
+      "stem": "Un seul appel lit un appel d'offres, extrait les exigences, note la conformité, puis rédige la réponse, attendue le lendemain. Sur les dossiers perdus, des exigences manquaient dès l'extraction. La réponse était pourtant bien écrite, et l'équipe ne l'a compris qu'en relisant l'appel d'offres. À l'effort `xhigh`, les oublis restent presque aussi fréquents. Que faire ?",
       "options": [
         {"t": "Confier la tâche à un agent, avec une limite de tours et de budget", "ok": false, "why": "Les étapes et leur ordre sont connus. Bon choix quand le chemin dépend de ce qu'on découvre."},
         {"t": "Donner une balise XML à chaque étape, et la citer dans la consigne", "ok": false, "why": "Il n'y aurait toujours aucun contrôle entre l'extraction et la suite. Bon choix quand Claude confond consignes et documents."},
-        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": true, "why": "Une exigence oubliée est arrêtée avant la rédaction. Les allers-retours ajoutés sont acceptables ici."},
+        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": true, "why": "Une exigence oubliée est repérée avant la rédaction. Les allers-retours ajoutés sont acceptables pour une réponse attendue le lendemain."},
         {"t": "Passer à un modèle plus grand, comparé sur les dossiers en échec", "ok": false, "why": "Il oublierait peut-être moins, mais ses oublis resteraient invisibles. Bon choix quand chaque étape est claire et mesurée, et reste ratée."}
       ],
       "takeaway": "Découpe quand une étape intermédiaire mérite d'être vérifiée avant la suite."

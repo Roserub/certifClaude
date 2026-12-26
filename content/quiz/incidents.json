@@ -25,7 +25,7 @@
       "takeaway": "Dommage irréversible en cours : on coupe l'action d'abord."
     },
     {
-      "id": "incidents-02", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "La version 18 d'un agent a changé le system prompt et remplacé l'outil `search_orders` par `query_orders`. La qualité chute. L'astreinte remet le prompt de la version 17, et presque tous les appels d'outils échouent. Les deux versions complètes sont archivées. Que faire maintenant ?",
+      "id": "incidents-02", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "La version 18 d'un agent a changé le system prompt et remplacé l'outil `search_orders` par `query_orders`. La qualité chute. L'astreinte remet le prompt de la version 17, qui avait tourné un mois sans plainte, et presque tous les appels d'outils échouent. Que faire maintenant ?",
       "options": [
         {"t": "Remettre le prompt de la version 18, puis corriger sa rédaction", "ok": false, "why": "On retrouve la mauvaise qualité, plus un changement à tester. Bon choix si aucune version saine n'existait."},
         {"t": "Remettre aussi les outils et les réglages de la version 17", "ok": true, "why": "Le prompt cite un outil qui n'existe plus. L'ensemble de la version 17 est un état connu, qui fonctionnait."},
@@ -55,13 +55,13 @@
       "takeaway": "La gravité suit la nature du dommage. Un taux minuscule ne rend pas une fuite bénigne."
     },
     {
-      "id": "incidents-05", "obj": ["D4.2"], "type": "multi", "level": 2, "stem": "Un nouveau prompt, déployé à tous les clients sans essai, a fait accorder des remises trop fortes pendant trois heures. L'équipe choisit les actions du postmortem. Lesquelles auraient évité ou limité ce dommage ? Choisis deux réponses.",
+      "id": "incidents-05", "obj": ["D4.2"], "type": "multi", "level": 2, "stem": "Un nouveau prompt, déployé à tous les clients sans essai, a fait accorder des remises trop fortes pendant trois heures. L'équipe choisit les actions du postmortem. Lesquelles protégeront les clients même si le prochain prompt est aussi mauvais ? Choisis deux réponses.",
       "options": [
-        {"t": "Garder les traces un an au lieu de trois mois", "ok": false, "why": "L'enquête a eu les siennes. Bonne action si des traces avaient manqué pour comprendre."},
+        {"t": "Rappeler à l'équipe de relire chaque prompt avant la mise en ligne", "ok": false, "why": "Un rappel s'oublie un jour de fatigue. Une étape obligatoire bloque la version, que quelqu'un y pense ou non."},
         {"t": "Soumettre tout changement de prompt aux evals, puis à un canary", "ok": true, "why": "Les evals peuvent bloquer la version fautive, et le canary réduit le nombre de clients touchés."},
-        {"t": "Tester chaque trimestre le fallback vers une autre plateforme", "ok": false, "why": "Le modèle a répondu normalement. Bonne action après une panne du fournisseur."},
+        {"t": "Ajouter au prompt la consigne de rester raisonnable sur les remises", "ok": false, "why": "Le prochain prompt peut l'effacer ou la contredire. Une consigne oriente le modèle, elle ne borne rien."},
         {"t": "Plafonner dans l'outil la remise que l'agent accorde seul", "ok": true, "why": "Le dommage maximal est borné par le code, même avec un mauvais prompt."},
-        {"t": "Préparer un modèle de message pour prévenir les clients", "ok": false, "why": "La communication serait plus rapide, avec les mêmes remises. Bonne action si les clients avaient été prévenus trop tard."}
+        {"t": "Alerter sur les erreurs et la latence de l'agent, toutes les cinq minutes", "ok": false, "why": "L'agent répondait vite et sans erreur. Bonne action après une panne technique. Ici, il fallait compter les remises."}
       ],
       "takeaway": "Une bonne action modifie le système. Elle fonctionne même les jours où personne ne fait attention."
     },
@@ -117,7 +117,7 @@
       "takeaway": "Un message d'incident donne l'effet, la consigne et le prochain rendez-vous. La cause attend d'être prouvée."
     },
     {
-      "id": "incidents-11", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Pendant trois heures, une version fautive d'un agent a écrit de mauvais délais dans la table des commandes. Des vendeurs y ont aussi saisi 400 commandes justes. Le rollback est fait. Les traces gardent, pour chaque écriture, le numéro de version de l'agent. Quelle suite donner ?",
+      "id": "incidents-11", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Pendant trois heures, une version fautive d'un agent a écrit de mauvais délais dans la table des commandes. Des vendeurs y ont aussi saisi 400 commandes justes. Le rollback est fait. Chaque écriture de l'agent laisse une trace, avec l'heure, la commande et la version en service. Quelle suite donner ?",
       "options": [
         {"t": "Isoler les lignes écrites par cette version, puis les recalculer", "ok": true, "why": "Le numéro de version donne la liste exacte. Le travail des vendeurs reste intact. Cherche ensuite qui a lu ces lignes."},
         {"t": "Restaurer la sauvegarde d'avant l'incident, puis reprendre les ventes", "ok": false, "why": "On effacerait aussi 400 commandes justes. Bon choix si l'agent avait été le seul à écrire."},

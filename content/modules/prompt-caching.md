@@ -17,8 +17,8 @@ sources:
 
 ## En une minute
 
-- Le cache est une **correspondance de préfixe** : si un seul octet change, tout ce qui suit est retraité au prix fort.
-- L'ordre de rendu est fixe : `tools`, puis `system`, puis `messages`. Mets le stable devant, le variable derrière.
+- Le cache est une **correspondance de préfixe** (*prefix match*) : si un seul octet change, tout ce qui suit est retraité au prix fort.
+- L'API assemble toujours le prompt dans le même ordre : `tools`, puis `system`, puis `messages`. Mets ce qui est stable devant, ce qui varie derrière.
 - Un **breakpoint** (le champ `cache_control`) marque la **fin** d'un préfixe à garder. Tu en as **4 au maximum** par requête.
 - Écrire dans le cache coûte plus cher que l'entrée normale (1,25 fois pour 5 minutes, 2 fois pour 1 heure). Lire coûte une petite fraction du prix.
 - La seule preuve que ça marche est dans `usage` : `cache_read_input_tokens` doit être supérieur à zéro.
@@ -40,16 +40,23 @@ Le cache réduit le prix et le temps de **lecture** du prompt. Il ne touche ni a
 Imagine une pile de feuilles lues dans l'ordre. Claude peut reprendre sa lecture à un marque-page, mais seulement si toutes les feuilles avant le marque-page sont exactement les mêmes. Change une virgule en page 1, et tous les marque-pages suivants deviennent inutiles.
 
 ```stack
-title: Du plus stable au plus variable, un breakpoint à chaque frontière
-caption: L'ordre est imposé par l'API. Chaque marque ferme un préfixe réutilisable, qui part toujours du début.
-seg "tools" 18 claude "ne changent jamais"
-seg "system" 22 claude "consignes, règles"
-mark "breakpoint 1"
-seg "documents" 26 data "changent chaque jour"
-mark "breakpoint 2"
-seg "historique" 22 code "grandit à chaque tour"
-mark "breakpoint 3"
-seg "question" 12 human "unique"
+title: Du plus stable au plus variable, chaque breakpoint ferme un préfixe plus long
+caption: Chaque préfixe part du début. L'API impose tools, system, messages. Dans les messages, c'est toi qui mets les documents avant l'historique.
+row "Breakpoint 1 : ne change presque jamais"
+seg "tools et system" 40 claude
+seg "" 60 plain
+row "Breakpoint 2 : change chaque jour"
+seg "tools et system" 40 claude
+seg "documents" 26 data
+seg "" 34 plain
+row "Breakpoint 3 : grandit à chaque tour"
+seg "tools et system" 40 claude
+seg "documents" 26 data
+seg "historique" 22 code
+seg "" 12 plain
+row "Après le dernier breakpoint : unique"
+seg "préfixe relu" 88 ok
+seg "question" 12 human
 ```
 
 La place d'une seule ligne variable décide donc de tout. `Nous sommes le 25/12/2026 à 20:41:07` change à chaque requête :
@@ -67,7 +74,7 @@ seg "Date" 9 human
 seg "Question" 12 human
 ```
 
-Deux autres gestes vident tout le cache : **modifier la liste d'outils**, puisque `tools` est rendu en premier, et **changer de modèle**, car une entrée de cache appartient à un seul modèle.
+Deux autres gestes vident tout le cache : **modifier la liste d'outils**, puisque `tools` vient en premier, et **changer de modèle**, car une entrée de cache appartient à un seul modèle.
 
 ### Ce qu'un changement invalide
 
@@ -110,7 +117,7 @@ fin -> mix "une boucle d'agent"
 
 **Breakpoint explicite.** Tu poses `cache_control` sur un bloc précis. C'est nécessaire quand le prompt se termine par du contenu unique : des lignes issues d'une recherche, une question isolée. Avec le cache automatique, le breakpoint tomberait après ce contenu unique et chaque requête paierait une écriture que personne ne relira.
 
-**La recherche en arrière.** Si rien ne correspond au breakpoint, l'API recule bloc par bloc, sur 20 blocs au plus. Elle ne cherche pas du contenu stable : elle cherche une **entrée déjà écrite** par une requête précédente, et une entrée ne s'écrit qu'à l'endroit d'un breakpoint.
+**La recherche en arrière** (*lookback*). Si rien ne correspond au breakpoint, l'API recule bloc par bloc, sur 20 blocs au plus. Elle ne cherche pas du contenu stable : elle cherche une **entrée déjà écrite** par une requête précédente, et une entrée ne s'écrit qu'à l'endroit d'un breakpoint.
 
 Prends une étude de notaires. Chaque requête contient un acte en cinq blocs, puis un sixième bloc avec l'heure et la question. L'acte ne change jamais.
 
@@ -127,6 +134,12 @@ seg "Heure, question" 20 human "bloc 6"
 ```
 
 ```python
+import anthropic
+
+client = anthropic.Anthropic()
+POLITIQUE_SUPPORT = open("politique.md").read()
+question = "Puis-je rendre un article soldé ?"
+
 client.messages.create(
     model="claude-opus-5-6",
     max_tokens=16000,
@@ -162,7 +175,7 @@ Les coefficients s'appliquent au prix d'entrée normal du modèle. Pour la lectu
 | Lecture, Opus et Sonnet 5.5 et 5.6 | 0,05 |
 | Lecture, Fable 5.1 et 5.2 | 0,025 |
 
-Ces valeurs datent de décembre 2026. L'examen teste le raisonnement : l'écriture est une avance, chaque lecture la rembourse.
+Ces valeurs datent de décembre 2026. Retiens surtout le raisonnement : l'écriture est une avance, chaque lecture la rembourse.
 
 ::: example Le calcul du seuil de rentabilité
 Prenons un préfixe qui coûte 1 unité sans cache, avec une lecture à 0,1.
@@ -194,8 +207,8 @@ La durée de vie d'une entrée s'appelle le **TTL** (time to live). Chaque lectu
 title: L'écart entre deux requêtes choisit la durée du cache
 dir: TB
 node q "Quel écart entre deux requêtes\nqui partagent le préfixe ?" plain
-node a "5 minutes\nchaque lecture la prolonge,\nelle reste chaude seule" ok
-node b "1 heure\nl'écriture à 2 évite\nune réécriture à chaque fois" ok
+node a "5 minutes\nchaque lecture prolonge\nl'entrée sans frais" ok
+node b "1 heure\nl'écriture coûte 2, mais\nelle n'a lieu qu'une fois" ok
 node c "Pas de durée adaptée\npréchauffer avant l'usage\nou accepter un départ à froid" danger
 q -> a "moins de 5 minutes"
 q -> b "de 5 minutes à 1 heure"
@@ -235,10 +248,10 @@ s -> d "un tour"
 | Déploiement qui touche au prompt ou aux outils | Lecture correcte, puis nulle d'un coup | Comparer deux requêtes consécutives, ajouter un test de non-régression |
 | Requêtes identiques lancées en même temps | Écritures en rafale au démarrage | En lancer une, attendre son premier token, puis envoyer les autres |
 | Tour qui ajoute 20 blocs ou plus d'un coup | Lecture perdue après les gros tours seulement : la recherche en arrière couvre 20 blocs, celui du breakpoint compris | Poser dès le début un breakpoint intermédiaire, pour qu'une entrée y soit déjà écrite |
-| Trafic réparti sur plusieurs workspaces, ou écarts de plus de 5 minutes | Bon en test, mauvais en production | Regrouper le trafic, revoir la durée |
+| Trafic réparti sur plusieurs workspaces, ou écarts de plus de 5 minutes | Cache bien relu en test, mal relu en production | Regrouper le trafic, ou allonger la durée |
 
 ::: trap `input_tokens` n'est pas la taille du prompt
-`input_tokens` ne compte que la partie **non cachée**. La taille réelle est `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`. Un tableau de bord qui n'affiche que `input_tokens` sous-estime le contexte et masque les régressions de cache.
+`input_tokens` ne compte que la partie **hors cache**. La taille réelle est `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`. Un tableau de bord qui n'affiche que `input_tokens` sous-estime le contexte et masque les régressions de cache.
 :::
 
 Pour localiser la cause, compare le corps JSON de deux requêtes consécutives : la première différence dans la partie commune est le point d'invalidation. L'API peut aussi faire cette comparaison pour toi avec l'objet `diagnostics`, qui indique si la divergence vient du modèle, du system, des outils ou de l'historique.
@@ -249,7 +262,7 @@ En pleine conversation, éditer le `system` invalide tout l'historique. Sur les 
 
 ## Emballer pour réutiliser
 
-Le cache récompense les prompts **modulaires**. Découpe le tien en couches qui changent à des rythmes différents, puis range-les de la plus stable à la plus variable.
+Emballer (*packaging*), c'est choisir où ranger chaque contenu : préfixe, Skill, outil ou message. Le cache récompense les prompts **modulaires**. Découpe le tien en couches qui changent à des rythmes différents, puis range-les de la plus stable à la plus variable.
 
 Une **Skill** pousse l'idée plus loin. C'est un dossier avec un fichier `SKILL.md`. Seuls son nom et sa description sont présents au départ. Le contenu complet n'est chargé que si la tâche le demande, et il s'ajoute à la fin du contexte, donc sans casser le préfixe.
 
@@ -261,18 +274,18 @@ x "Requêtes qui s'en servent" "quelques-unes" "presque toutes"
 y "Rythme de changement" "à chaque appel" "rarement"
 tl "Skill" "Procédure longue utile à 5 % des requêtes : chargée à la demande" ok
 tr "Préfixe en cache" "Règles communes, corpus interrogé cent fois dans l'heure : en tête, breakpoint juste après" ok
-bl "Outil" "Solde, stock, météo : lu au moment où Claude en a besoin" code
+bl "Outil" "Solde, stock, météo : lus au moment où Claude en a besoin" code
 br "Dernier message" "Question, date, identité : après tous les breakpoints" plain
 ```
 
 Le découpage aide aussi la maintenance. Un module partagé par trois agents se versionne et se teste une fois. S'il est assemblé dans un ordre fixe, il se met aussi en cache une fois.
 
 ::: trap Le préfixe assemblé à la carte
-Un system prompt construit avec `if premium: system += ...` crée un préfixe par combinaison d'options. Avec quatre options, cela fait jusqu'à seize préfixes, tous plus froids. Garde un tronc commun identique en tête et place les variantes après le breakpoint, ou dans une Skill.
+Un system prompt construit avec `if premium: system += ...` crée un préfixe par combinaison d'options. Avec quatre options, cela fait jusqu'à seize préfixes, chacun relu moins souvent. Garde un tronc commun identique en tête et place les variantes après le breakpoint, ou dans une Skill.
 :::
 
 ::: case Le coût d'entrée multiplié par sept après une mise à jour
-**Situation.** Un assistant juridique envoie 40 000 tokens de clauses types avec chaque question, qui en fait 3 500. Le taux de cache, la part de l'entrée lue depuis le cache, était de 92 %. Après un déploiement, le coût d'entrée est multiplié par sept. Le time to first token passe de 1,2 à 4 secondes. La qualité n'a pas bougé et aucune erreur n'apparaît.
+**Situation.** Un assistant juridique envoie 40 000 tokens de clauses types avec chaque question, qui en fait 3 500. Le taux de cache (*cache hit rate*), la part de l'entrée lue depuis le cache, était de 92 %. Après un déploiement, le coût d'entrée est multiplié par sept. Le time to first token passe de 1,2 à 4 secondes. La qualité n'a pas bougé et aucune erreur n'apparaît.
 
 **Ce qu'on élimine.** La qualité est stable et le modèle n'a pas changé, donc ce n'est ni le modèle ni le retrieval. Coût d'entrée et premier token se dégradent **ensemble** : la lecture du prompt est en cause, donc le cache.
 
@@ -288,7 +301,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 ## Pièges d'examen
 
 - **« Ajouter plus de breakpoints »** n'est presque jamais la bonne réponse. Si le préfixe change en tête, un breakpoint de plus ne sert à rien. Il faut d'abord réordonner.
-- **« Passer au TTL d'une heure »** est un distracteur classique. Il n'aide que si l'écart entre requêtes dépasse 5 minutes.
+- **« Passer au TTL d'une heure »** est une fausse piste classique. Ce réglage n'aide que si l'écart entre requêtes dépasse 5 minutes.
 - **« Tronquer le document »** réduit bien le coût, mais perd de l'information. Si l'énoncé dit que tout le contenu est nécessaire, c'est faux.
 - **« Désactiver le cache, les questions sont toutes différentes »** oublie que le document, lui, est identique. On déplace le breakpoint avant la question.
 - **« Changer de modèle au milieu de la conversation pour économiser »** jette le cache. Pour une sous-tâche moins chère, passe par un sous-agent et garde la boucle principale sur un seul modèle.
@@ -299,7 +312,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 | À savoir | Valeur ou règle |
 |---|---|
 | Principe | Correspondance exacte du préfixe |
-| Ordre de rendu | `tools`, `system`, `messages` |
+| Ordre d'assemblage | `tools`, `system`, `messages` |
 | Breakpoints | 4 au maximum, à la fin d'un bloc stable |
 | Recherche en arrière | 20 blocs au plus, et seulement vers des entrées déjà écrites à un breakpoint |
 | Durées (TTL) | 5 minutes par défaut ; 1 heure si l'écart entre requêtes est de 5 à 60 minutes |
@@ -308,10 +321,10 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 | Boucle saine | Lecture de tout le passé, écriture du dernier tour |
 | Taille réelle du prompt | Somme des trois compteurs d'entrée |
 | Débit | Les lectures de cache ne comptent pas dans l'ITPM |
-| Isolation | Par modèle ; par workspace sur l'API Claude, par organisation sur Bedrock et Vertex AI ; jamais partagé entre organisations |
+| Isolation | Une entrée sert à un seul modèle. Elle reste dans le workspace sur l'API Claude, dans l'organisation sur Bedrock et Vertex AI |
 | Invalide tout | Outils modifiés, modèle changé, octet variable en tête |
-| Consigne en cours de route | Message `role: "system"` à la fin, pas d'édition du `system` |
-| Effort en cours de route | Effort par message, pas le réglage de la requête |
+| Consigne en cours de route | L'ajouter dans un message `role: "system"` à la fin, sans toucher au `system` |
+| Effort en cours de route | Le changer par message, pas dans le réglage de la requête |
 | Emballage | Stable et partagé : cache. Stable et rare : Skill. Variable : dernier message ou outil |
 
 **Le réflexe** : coût d'entrée et premier token montent ensemble, sortie inchangée, donc regarde le cache avant tout le reste.

@@ -38,7 +38,7 @@
     },
     {
       "q": "Quel risque propre à la mémoire persistante ?",
-      "a": "L'injection persistante : une instruction malveillante écrite une fois revient à chaque session. Autre risque : servir la mémoire d'un tenant à un autre."
+      "a": "L'empoisonnement de la mémoire : une instruction malveillante écrite une fois revient à chaque session. Autre risque : servir la mémoire d'un tenant à un autre."
     },
     {
       "q": "Que vérifie le preserved thinking ?",
@@ -50,7 +50,7 @@
     },
     {
       "q": "Comment ajouter une consigne d'opérateur au tour 60 ?",
-      "a": "Avec un message `role: \"system\"` ajouté à la fin de `messages`, sans toucher au `system` de tête."
+      "a": "Avec un message `role: \"system\"` ajouté à la fin de `messages`, sans toucher au champ `system` de la requête."
     },
     {
       "q": "Comment éviter qu'une mémoire d'agent se contredise ?",
@@ -65,7 +65,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent de support enchaîne 40 tours par tâche. Le system prompt fait 4 000 tokens. Chaque tour ajoute 3 000 tokens, dont 2 500 viennent d'un outil qui renvoie 50 champs par commande. L'agent en lit 4. À 5 000 tâches par jour, le volume de tokens envoyés dépasse le budget. Quel changement le réduit le plus ?",
+      "stem": "Un agent de support enchaîne 40 tours par tâche. Le system prompt fait 4 000 tokens. Chaque tour ajoute 3 000 tokens, dont 2 500 viennent d'un outil qui renvoie 50 champs par commande. L'agent en lit 4. À 5 000 tâches par jour, l'équipe dépasse son plafond, fixé en tokens envoyés, lectures de cache comprises. Quel changement réduit le plus ce total ?",
       "options": [
         {
           "t": "Ramener le system prompt de 4 000 à 1 000 tokens",
@@ -75,7 +75,7 @@
         {
           "t": "Mettre en cache le system prompt et l'historique",
           "ok": false,
-          "why": "Le cache baisse le prix de ces tokens, pas leur nombre. Bon choix si le budget était fixé en dollars."
+          "why": "Le cache baisse le prix de ces tokens, pas leur nombre, et le plafond les compte tous. Bon choix si le plafond était fixé en dollars."
         },
         {
           "t": "Ramener la réponse de l'outil aux 4 champs utiles",
@@ -97,7 +97,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent de veille lit des pages web pendant 100 tours. Chaque page lui sert deux ou trois tours. Il écrit ses conclusions au fil de l'eau, avec des chiffres que le rapport final reprend tels quels. Vers le tour 60, il relance des recherches déjà faites. Quel mécanisme activer ?",
+      "stem": "Un agent de veille lit des pages web pendant 100 tours. Chaque page lui sert deux ou trois tours, puis il écrit sa conclusion, avec des chiffres que le rapport final reprend tels quels. Vers le tour 60, les pages occupent les trois quarts du contexte, et l'agent relance des recherches dont la conclusion est déjà écrite plus haut. Quel mécanisme activer ?",
       "options": [
         {
           "t": "La compaction, qui résume les tours les plus anciens",
@@ -107,7 +107,7 @@
         {
           "t": "Le context editing, qui efface les plus vieilles pages lues",
           "ok": true,
-          "why": "Les pages sont des résultats d'outils, périmés après trois tours. Une règle suffit à les effacer, et les conclusions restent mot pour mot."
+          "why": "Les pages sont des résultats d'outils, périmés après trois tours, qui noient les conclusions. Une règle suffit à les effacer, et les conclusions restent mot pour mot."
         },
         {
           "t": "La memory tool, qui range chaque page dans un fichier",
@@ -361,17 +361,17 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Au tour 15, l'opérateur ajoute la règle « ne cite aucun prix » dans un message `role: \"system\"`. Au tour 60, le harness compacte on demand les tours 1 à 50 et garde les suivants avec leur thinking. Au tour 61, l'agent cite un prix. Comment remettre la règle en vigueur, avec la même autorité et sans toucher aux tours gardés ?",
+      "stem": "Au tour 15, l'opérateur ajoute la règle « ne cite aucun prix ». Au tour 60, le harness compacte on demand les tours 1 à 50 et garde les suivants avec leur thinking. Au tour 61, l'utilisateur insiste pour connaître les tarifs, et l'agent les donne. Que faire pour que la règle s'applique de nouveau, sans invalider les tours gardés ?",
       "options": [
         {
-          "t": "Modifier le `system` de tête pour y inscrire la règle",
+          "t": "Modifier le champ `system` de la requête pour y inscrire la règle",
           "ok": false,
           "why": "Ce champ précède tout l'historique : le cache serait perdu et le thinking des tours gardés, invalide. Bon choix avant le premier tour."
         },
         {
           "t": "Répéter la règle dans un message `user` placé à la suite",
           "ok": false,
-          "why": "Elle s'appliquerait comme une demande de l'utilisateur, sans l'autorité de l'opérateur. Bon choix pour une préférence de l'utilisateur."
+          "why": "Elle n'aurait que le poids d'une demande de l'utilisateur, qui réclame justement les prix. Bon choix pour une préférence de l'utilisateur."
         },
         {
           "t": "Citer la règle dans les `instructions` de la prochaine compaction",
@@ -379,9 +379,9 @@
           "why": "Le résumé la raconterait, sans lui rendre son autorité, et seulement à la prochaine compaction. Bon choix pour des faits à ne pas perdre."
         },
         {
-          "t": "Renvoyer la règle dans un nouveau message `role: \"system\"`",
+          "t": "Envoyer la règle dans un nouveau message `role: \"system\"`",
           "ok": true,
-          "why": "Une consigne avalée par le résumé cesse de s'appliquer. Ajoutée à la suite, elle retrouve son autorité et ne modifie pas le passé."
+          "why": "Une consigne avalée par le résumé cesse de s'appliquer. Ajoutée à la suite, elle retrouve l'autorité de l'opérateur et ne modifie pas le passé."
         }
       ],
       "takeaway": "Après une compaction, redéclare les consignes en vigueur que le résumé a absorbées."
@@ -393,7 +393,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, la lecture tient à `medium`, le verdict non. L'historique est presque entièrement lu depuis le cache, et le modèle accepte l'effort par message. Que changer ?",
+      "stem": "Un agent de revue lit 40 fichiers puis rend un verdict, tout à l'effort `xhigh`, sur Claude Opus 5.6. Le thinking remplit la fenêtre, et la compaction perd des détails utiles au verdict. Sur l'eval, la lecture tient à `medium`, le verdict non. L'historique est presque entièrement lu depuis le cache. Que changer ?",
       "options": [
         {
           "t": "Lire à `medium`, puis passer le paramètre `effort` de la requête à `xhigh`",
@@ -408,7 +408,7 @@
         {
           "t": "Lire à `medium`, puis demander `xhigh` dans le message du verdict",
           "ok": true,
-          "why": "Le thinking disparaît là où il ne sert pas. L'effort par message ne modifie pas le préfixe, donc le cache tient."
+          "why": "Le thinking disparaît là où il ne sert pas. L'effort par message, qu'Opus 5.6 accepte, ne modifie pas le préfixe, donc le cache reste valable."
         },
         {
           "t": "Passer toute la session à `medium`, et exclure les lectures de l'effacement",
@@ -425,7 +425,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent d'achats garde en mémoire un dossier par fournisseur. Pour l'un d'eux, une note dit « livraison en 10 jours ». Une autre, ajoutée un mois plus tard, dit « livraison en 25 jours ». Aucune ne porte de date. L'agent cite tantôt l'une, tantôt l'autre. Comment traiter la cause ?",
+      "stem": "Un agent d'achats garde en mémoire un dossier par fournisseur. Pour l'un d'eux, une note dit « livraison en 10 jours ». Une autre, ajoutée un mois plus tard, dit « livraison en 25 jours ». L'agent cite tantôt l'une, tantôt l'autre. L'équipe trouve des doublons du même genre chez douze fournisseurs. Comment traiter la cause ?",
       "options": [
         {
           "t": "Charger au démarrage un index d'une ligne par note, puis ouvrir les notes utiles",
@@ -438,7 +438,7 @@
           "why": "Les deux notes n'ont qu'un mois d'écart et peuvent être récentes. Bon choix contre des faits que plus personne ne vérifie."
         },
         {
-          "t": "Remplacer l'ancienne note à chaque nouveau fait, avec sa date et sa source",
+          "t": "Remplacer l'ancienne note au moment d'écrire la nouvelle, et noter la source",
           "ok": true,
           "why": "La contradiction naît au moment d'écrire, quand la seconde note s'ajoute à la première. Un seul délai reste, et il se vérifie."
         },

@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelles trois propriétés rendent un travail bon candidat au fan-out ?",
-      "a": "Découpable (fichiers différents), vérifiable (un test dit « fini » sans humain), fusionnable (chaque unité entre seule dans `main`)."
+      "a": "Découpable (fichiers différents), vérifiable (un test dit « fini » sans humain), fusionnable (chaque unité peut entrer seule dans `main`)."
     },
     {
       "q": "Que faut-il faire avant de lancer des agents qui partagent une interface ?",
@@ -25,12 +25,12 @@
       "a": "Débit de l'étape la plus lente (CI, revue, merge) divisé par le débit d'un agent."
     },
     {
-      "q": "Pourquoi les conflits explosent-ils quand on double la flotte ?",
+      "q": "Pourquoi les conflits quadruplent-ils presque quand on double la flotte ?",
       "a": "Ils suivent le nombre de paires de PR, n(n-1)/2, donc à peu près le carré du nombre de PR ouvertes."
     },
     {
       "q": "Sous-agents, agent team ou dynamic workflow : quel critère départage ?",
-      "a": "Qui tient le plan. Claude tour par tour, un agent chef avec une liste de tâches partagée, ou un script relançable."
+      "a": "Qui pilote. Claude tour par tour, un agent chef avec une liste de tâches partagée, ou un script que l'on peut relancer."
     },
     {
       "q": "Vingt unités échouent en même temps sur le même test. Que faire ?",
@@ -42,10 +42,10 @@
     },
     {
       "q": "L'orchestrateur s'arrête au milieu de la flotte. Où lire l'avancement ?",
-      "a": "Dans Git : les fiches donnent l'état voulu, les branches et les PR l'état observé. Un nom de branche dérivé de l'unité empêche de la lancer deux fois."
+      "a": "Dans Git : les fiches donnent l'état voulu, les branches et les PR l'état observé. Un nom de branche dérivé de l'unité montre qu'elle est déjà lancée."
     },
     {
-      "q": "Une agent team isole-t-elle les fichiers de ses équipiers ?",
+      "q": "Une agent team isole-t-elle les fichiers de ses coéquipiers ?",
       "a": "Non. Il faut répartir les fichiers entre eux. Les sous-agents et les sessions peuvent, eux, recevoir chacun un worktree."
     }
   ],
@@ -72,7 +72,7 @@
         {
           "t": "Retirer ces deux fichiers aux agents, et les produire à l'intégration",
           "ok": true,
-          "why": "Quinze agents écrivent les deux mêmes fichiers. Avec un seul écrivain, le conflit disparaît au lieu d'être résolu quinze fois."
+          "why": "Quinze agents écrivent les deux mêmes fichiers. Si une seule étape les écrit, le conflit disparaît au lieu d'être résolu quinze fois."
         },
         {
           "t": "Passer par une file de merge, qui teste chaque PR sur le futur `main`",
@@ -80,7 +80,7 @@
           "why": "La file refuserait les PR en conflit, sans supprimer le conflit. Bon choix quand des branches vertes cassent une fois réunies."
         }
       ],
-      "takeaway": "Un fichier chaud se retire aux agents : un seul écrivain, au moment de l'intégration."
+      "takeaway": "Un fichier chaud se retire aux agents : une seule étape l'écrit, au moment de l'intégration."
     },
     {
       "id": "flotte-02",
@@ -104,7 +104,7 @@
         {
           "t": "Lancer les trois agents, avec des tests de bout en bout dans la file de merge",
           "ok": false,
-          "why": "Les tests verraient l'écart, une fois le travail fini. Bon filet, à garder après avoir fixé le contrat."
+          "why": "Les tests verraient l'écart, une fois le travail fini. Bonne sécurité, à garder une fois le contrat fixé."
         },
         {
           "t": "Lancer les trois agents dans un seul worktree, où chacun lit le code des autres",
@@ -264,12 +264,12 @@
         {
           "t": "Une agent team, avec une liste de tâches partagée",
           "ok": false,
-          "why": "Les composants sont indépendants, donc les équipiers n'ont rien à se dire. Bon choix pour confronter trois hypothèses sur une panne."
+          "why": "Les composants sont indépendants, donc les coéquipiers n'ont rien à se dire. Bon choix pour confronter trois hypothèses sur une panne."
         },
         {
           "t": "Un dynamic workflow, avec un worktree par composant",
           "ok": true,
-          "why": "Le plan est répétitif et connu d'avance. Un script le porte, garde les résultats hors du contexte et se relance."
+          "why": "Le plan est répétitif et connu d'avance. Un script l'exécute, garde les résultats hors du contexte et se relance le mois suivant."
         },
         {
           "t": "Des sessions en arrière-plan, suivies dans l'agent view",
@@ -392,7 +392,7 @@
         {
           "t": "Noter l'avancement dans la base juste avant chaque fusion",
           "ok": false,
-          "why": "Un arrêt au mauvais moment noterait « fait » une unité jamais fusionnée, donc oubliée. Le trou change seulement de côté."
+          "why": "Un arrêt au mauvais moment noterait « fait » une unité jamais fusionnée, donc oubliée. On remplace un risque de doublon par un risque d'oubli."
         },
         {
           "t": "Copier la base chaque minute sur une seconde machine",
@@ -402,7 +402,7 @@
         {
           "t": "Lire l'avancement dans les branches et les PR, nommées d'après l'unité",
           "ok": true,
-          "why": "Git sait déjà ce qui est fusionné. L'orchestrateur compare avec les fiches, et le nom de branche évite deux agents sur la même unité."
+          "why": "Git sait déjà ce qui est fusionné. L'orchestrateur compare avec les fiches, et le nom de branche montre les unités déjà lancées."
         },
         {
           "t": "Faire tourner un second orchestrateur, prêt à prendre le relais",
