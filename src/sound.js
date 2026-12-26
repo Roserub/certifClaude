@@ -27,7 +27,7 @@ async function load(list) {
 }
 /* Les autres musiques de stress ne sont pas dans la page : elles se chargent à la demande (et le service worker les garde pour le hors-ligne).
    l : durée de la boucle ; g : correction de niveau. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
-const PISTES = [{ i: 'qcm', l: 27.42875, g: 1 }, { i: 'qcm-sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', l: 23.9816, g: 1.09 }];
+const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }];
 const demandes = {};
 const charger = (p) => (p.i === 'qcm' || banque[p.i] ? Promise.resolve() : (demandes[p.i] ??= fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
   .then((o) => ajoute(new OfflineAudioContext(1, 1, SR), { i: p.i, m: null, l: p.l }, o)).catch(() => { delete demandes[p.i]; /* pas de réseau : la piste de la page suffit */ })));
@@ -299,7 +299,7 @@ function sound(name, d = {}) {
       const w = 0.4 + len; if (!ouverte()) return mu.answered(now(), false, w); if (!tout) return;
       if (mu.on && mu.state === 'open') mu.duck(now(), w); else if (mu.on) mu.question(now() + w, { index }); else if (!petit()) launch({ ...(quiz || { total: 10 }), wait: w });
     }, 0); }
-  if (name === 'quiz-end') mu.stop(t, 0.08); if (name === 'quiz-leave') return mu.stop(t, 0.4);
+  if (name === 'quiz-end') { mu.stop(t, 0.08); titre = 'Final'; } if (name === 'quiz-leave') return mu.stop(t, 0.4);
   /* La fenêtre s'allume et les confettis partent après l'accord, pas dessus. */
   if (name === 'window') return fx.window(t + (c - lastRight < 300 ? 0.7 : 0));
   if (name === 'confetti') {
@@ -343,4 +343,12 @@ b.onclick = () => {
   face(); dit.textContent = DIT[etat][0].toUpperCase() + DIT[etat].slice(1); dit.classList.add('la'); clearTimeout(quiet); quiet = setTimeout(() => dit.classList.remove('la'), 1600);
 };
 face(); document.getElementById('sound-slot')?.append(b, dit);
+
+/* Tout en bas de la page, le nom de la dernière musique entendue, pour pouvoir en parler. */
+let titre = '';
+const air = document.createElement('p'); air.className = 'air'; air.hidden = true; document.getElementById('main')?.after(air);
+setInterval(() => {
+  if (mu?.on && (mu.state === 'open' || mu.state === 'final')) titre = mu.air.n; else if (mu?.on && mu.state === 'reading') titre = 'Nocturne';
+  const x = titre && `♪ Musique : ${titre}`; if (air.textContent !== x) { air.textContent = x; air.hidden = !x; }
+}, 500);
 })();
