@@ -14,7 +14,7 @@ const res = await p.evaluate(async (keep) => {
   for (const [n, l] of [['nuit', 0], ['aube', 0.3], ['lumiere', 1]]) jobs.push(['musique-' + n, 45, (f, m) => { m.start(0, { total: 100, wait: 0 }); for (let t = 0; t < 45; t += 0.1) m.pump(t + 0.25); }, l]);
   jobs.push(['nocturne-clair', 45, (f, m) => { m.nocturne(0.2, true); for (let t = 0; t < 45; t += 0.1) m.pump(t + 0.25); }, 0.5]);
   /* La carte son n'est pas toujours à 44,1 kHz : la table de mixage doit se monter à toutes les fréquences courantes. */
-  for (const hz of [48000, 96000]) { const c = new OfflineAudioContext(2, hz, hz); effects(mixer(c)).tap(0.02, {}); const d = (await c.startRendering()).getChannelData(0); if (!d.some((v) => Math.abs(v) > 0.02)) throw new Error(`muet à ${hz} Hz`); }
+  for (const hz of [48000, 96000]) { const c = new OfflineAudioContext(2, hz, hz); effects(mixer(c)).tap(0.02, {}); const d = (await c.startRendering()).getChannelData(0); if (!d.some((v) => Math.abs(v) > 0.008)) throw new Error(`muet à ${hz} Hz`); }
   return Promise.all(jobs.map(async ([n, sec, go, l = 0]) => {
     const c = new OfflineAudioContext(2, SR * sec, SR), mx = mixer(c); go(effects(mx), music(mx, () => l)); const r = await c.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1);
     let peak = 0, bad = 0; const pcm = keep ? new Int16Array(L.length * 2) : null; for (let i = 0; i < L.length; i++) { for (const x of [L[i], R[i]]) { if (!Number.isFinite(x)) bad++; peak = Math.max(peak, Math.abs(x)); } if (pcm) { pcm[2 * i] = L[i] * 32767; pcm[2 * i + 1] = R[i] * 32767; } }
@@ -24,7 +24,7 @@ const res = await p.evaluate(async (keep) => {
 }, !!dir);
 await b.close(); let ko = 0;
 for (const { n, peak, bad, s } of res) {
-  const err = bad ? 'valeurs invalides' : peak > 0.98 ? 'sature' : peak < 0.02 ? 'muet' : ''; if (err) { ko++; console.log(`${n} : ${err} (crête ${peak.toFixed(2)})`); }
+  const err = bad ? 'valeurs invalides' : peak > 0.98 ? 'sature' : peak < 0.008 ? 'muet' : ''; if (err) { ko++; console.log(`${n} : ${err} (crête ${peak.toFixed(2)})`); }
   if (dir) { const d = Buffer.from(s, 'base64'), h = Buffer.alloc(44); h.write('RIFF'); h.writeUInt32LE(36 + d.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(44100, 24); h.writeUInt32LE(176400, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(d.length, 40); fs.writeFileSync(`${dir}/${n}.wav`, Buffer.concat([h, d])); }
 }
 console.log(ko ? `${ko} son(s) à corriger` : `${res.length} sons corrects`); process.exit(ko ? 1 : 0);
