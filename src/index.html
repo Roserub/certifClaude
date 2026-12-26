@@ -2,29 +2,42 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Certif Claude : cours et examens blancs CCAR-P et CCDV-P</title>
-<meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit 48 modules avec schémas et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
-<meta name="description" content="Cours complet en français, schémas, QCM, flashcards et examens blancs pour Claude Certified Architect Professional et Claude Certified Developer Professional.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317211c'/%3E%3Crect x='7' y='8' width='7' height='16' rx='1.5' fill='%239db0ff'/%3E%3Crect x='18' y='13' width='7' height='11' rx='1.5' fill='%23e9b65b'/%3E%3C/svg%3E">
-<script>try{var r=document.documentElement,p;try{p=JSON.parse(localStorage.getItem('certifclaude.v1')||'{}').theme}catch(e){}r.dataset.theme=p||r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit 48 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
+<meta name="description" content="Cours complet en français pour les certifications Claude Certified Architect Professional (CCAR-P) et Developer Professional (CCDV-P) : 48 modules, schémas animés, QCM, flashcards et examens blancs.">
+<meta name="theme-color" content="#0c0718">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Certif Claude">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icone-180.png">
 <style>/*CSS*/</style>
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top no-print">
-  <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29V14l8-6 8 6v15z" fill="var(--k-blue)"/><path d="M19 29V9h10v20z" fill="var(--k-red)"/><path d="M7 16h3v4H7zm5 0h3v4h-3zm-5 7h3v4H7zm15-11h4v4h-4zm0 8h4v4h-4z" fill="var(--k-lamp)"/></svg><span>Certif Claude</span></a>
+  <a class="brand" href="#/" aria-label="Certif Claude, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Certif Claude</span></a>
+  <nav class="liens" aria-label="Navigation principale"><a href="#/entrainement">Entraînement</a><a href="#/flashcards">Flashcards</a><a href="#/examens-blancs">Examens blancs</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
   <span class="grow"></span>
   <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
   <button class="btn sm" data-jeu="tout">Surprends-moi</button>
   <button class="btn sm ghost ic" id="search-open" aria-label="Chercher une notion"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <span id="sound-slot"></span>
-  <button class="btn sm ghost ic" id="theme" aria-label="Passer du jour à la nuit"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z"/></svg></button>
-  <button class="btn sm ghost" id="menu" aria-expanded="false" aria-controls="side">Plan</button>
+  <button class="btn sm ghost" id="menu" data-menu aria-expanded="false" aria-controls="side">Plan</button>
 </header>
 <nav class="side" id="side" aria-label="Plan du site"></nav>
 <main id="main" tabindex="-1"><noscript><p class="page">Cette page a besoin de JavaScript pour afficher le cours, les QCM et ta progression.</p></noscript></main>
-<div class="ami no-print"><p id="ami-t" role="status"></p><button id="ami" aria-label="Parler à la luciole"></button></div>
+<nav class="tabs no-print" aria-label="Navigation du téléphone">
+  <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M3 21V10h7v11M10 21V4h10v17M13.5 8h3M13.5 12h3M13.5 16h3"/></svg>Ville</a>
+  <button data-jeu="tout"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3"/></svg>Au hasard</button>
+  <a href="#/flashcards" data-r="flashcards"><svg viewBox="0 0 24 24"><path d="M7 3h13v14H7z"/><path d="M4 7v14h13"/></svg>Cartes</a>
+  <a href="#/examens-blancs" data-r="examens-blancs"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.500 2.500h5"/></svg>Examens</a>
+  <button data-menu aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
+</nav>
+<p class="dit no-print" id="dit" role="status"></p>
 <dialog id="jeu" class="jeu-d" aria-label="Question surprise"><button class="btn sm" id="jeu-x">Fermer</button><div id="jeu-b"></div></dialog>
 <dialog id="search" class="sr" aria-label="Recherche"><input type="search" id="search-i" placeholder="Exemple : idempotence, kappa, bypassPermissions" autocomplete="off" aria-label="Chercher dans tout le cours"><ol id="search-r"></ol></dialog>
 <!--TEMPLATES-->

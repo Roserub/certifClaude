@@ -11,7 +11,7 @@ const elk = new ELK();
 const fonts = {};
 function font(weight) {
   return (fonts[weight] ??= fontkit.openSync(
-    path.join(root, `node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-${weight}-normal.woff2`)));
+    path.join(root, `node_modules/@fontsource/mona-sans/files/mona-sans-latin-${weight}-normal.woff2`)));
 }
 const widthCache = new Map();
 export function textWidth(s, size = 14, weight = 400) {

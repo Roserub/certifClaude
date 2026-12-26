@@ -12,14 +12,20 @@ export const wrapSections = (html) => html.split(/(?=<h2 )/).map((s) => {
 }).join('');
 const b64 = (f) => fs.readFileSync(f).toString('base64');
 const N = 'node_modules/@fontsource';
+/* Un carreau de mur de briques, avec ses joints et quelques briques plus claires ou plus sombres. */
+function brique() {
+  let s = 19, o = ''; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647), L = 36, H = 12, W = L * 7, T = H * 14;
+  for (let j = 0; j < 14; j++) for (let i = -1; i < 7; i++) { const x = i * L + (j % 2 ? L / 2 : 0), v = i < 0 ? 0.9 : r(); if (i === 6 && j % 2) { o += b(x, j * H, 0.9); continue; } o += b(x, j * H, v); }
+  function b(x, y, v) { return `<path d="M${x + 1} ${y + 1}h${L - 2}v${H - 2}h${2 - L}z" fill="${v < 0.45 ? '#0a041a' : '#ffa0be'}" fill-opacity="${(v < 0.45 ? 0.05 + v * 0.5 : (v - 0.45) * 0.09).toFixed(3)}"/>`; }
+  const j = Array.from({ length: 14 }, (_, k) => `M0 ${k * H + 0.5}h${W}${Array.from({ length: 7 }, (_, i) => `M${i * L + (k % 2 ? L / 2 : 0) + 0.5} ${k * H}v${H}`).join('')}`).join('');
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${T}">${o}<path d="${j}" stroke="#080316" stroke-opacity=".5"/></svg>`).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%22/g, "'").replace(/%2F/g, '/')}"),`;
+}
 export function css() {
-  const face = (fam, file, w, st = 'normal', range = '') => `@font-face{font-family:'${fam}';font-style:${st};font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2')${range}}`;
-  const A = `${N}-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght`;
+  const face = (fam, file, w, extra = '') => `@font-face{font-family:'${fam}';font-weight:${w};${extra}font-display:swap;src:url(data:font/woff2;base64,${b64(file)}) format('woff2')}`, M = `${N}-variable/mona-sans/files/mona-sans-latin-standard`;
   return [
-    face('Atkinson Hyperlegible Next Variable', `${A}-normal.woff2`, '200 800'), face('Atkinson Hyperlegible Next Variable', `${A}-italic.woff2`, '200 800', 'italic'),
-    face('Gabarito Variable', `${N}-variable/gabarito/files/gabarito-latin-wght-normal.woff2`, '400 900'),
-    face('JetBrains Mono', `${N}/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2`, '400 500'),
-    read('src/styles.css'), read('src/scene.css'), read('src/diagrams.css'),
+    face('Mona Sans Variable', `${M}-normal.woff2`, '200 900', 'font-stretch:75% 125%;'), face('Mona Sans Variable', `${M}-italic.woff2`, '200 900', 'font-stretch:75% 125%;font-style:italic;'),
+    face('JetBrains Mono Variable', `${N}-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2`, '100 800'),
+    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'),
   ].join('\n');
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
@@ -37,16 +43,17 @@ async function main() {
     const q = json(`content/quiz/${id}.json`);
     quiz[id] = q.questions.map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));
   }
-  const films = {}; for (const id in mods) { const f = `content/films/${id}.json`; if (fs.existsSync(f)) films[id] = json(f); else console.warn('sans film :', id); }
+  const lit = (d) => Object.fromEntries(Object.keys(mods).filter((id) => fs.existsSync(`content/${d}/${id}.json`) || console.warn(`${d} : il manque ${id}`)).map((id) => [id, json(`content/${d}/${id}.json`)]));
+  const films = lit('films'), scenes = lit('scenes');
   const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map(renderQ) }; });
   for (const f of fs.existsSync('content/pages') ? fs.readdirSync('content/pages') : []) {
     const id = path.basename(f, '.md'); const r = await renderBody(read('content/pages/' + f), null, `${id}--`); tpl.push(`<template id="p-${id}">${r.html}</template>`);
   }
   const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, def: inline(g.def) })) : [];
-  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, films, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, films, scenes, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*SONS*/', sons)
-    .replace('/*JS*/', () => ['kit', 'film', 'ville', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
+    .replace('/*JS*/', () => ['neon', 'scene', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
   fs.writeFileSync('index.html', html);
   console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);
 }

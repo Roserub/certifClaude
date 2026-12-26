@@ -10,11 +10,9 @@
     "film": "node tools/film.mjs"
   },
   "devDependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
-    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
-    "@fontsource-variable/gabarito": "^6.0.0",
-    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
-    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/mona-sans": "^6.0.0",
+    "@fontsource/mona-sans": "^6.0.0",
     "elkjs": "^0.12.2",
     "fontkit": "^3.1.1",
     "highlight.js": "^11.13.0",

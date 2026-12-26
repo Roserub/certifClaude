@@ -147,7 +147,8 @@ void main(){vec2 q=vec2(v.x*R.x,(1.-v.y)*R.y);float hw=WL;vec3 c;
     const L = new Uint8Array(NL * 4), tL = gl.createTexture(), cours = tours.map(() => 0); let but = tours.map(() => 0), bouge = true; gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, NL, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, L); for (const [p, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
     const allume = (d) => { bouge = false; tours.forEach((b, i) => { const k = but[i] - cours[i]; if (Math.abs(k) > 0.002) { cours[i] += d ? Math.sign(k) * Math.min(Math.abs(k), d * 0.6) : k; bouge = true; } const v = Math.round(cours[i] * 255); for (let x = Math.floor(((b.x - 6) / FW) * NL); x <= ((b.x + b.w + 5) / FW) * NL; x++) L[x * 4] = v; }); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NL, 1, gl.RGBA, gl.UNSIGNED_BYTE, L); };
     function taille() { W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; dpr = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6) * api.finesse; while (W * H * dpr * dpr > 2.4e6) dpr *= 0.92; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); HL = Math.round(H * (W < 700 ? 0.76 : 0.765)); FS = Math.min(HL * (W < 700 ? 0.6 : 0.78), 560) / FH; const w = canvas.width, h = Math.round(HL * dpr); c0.taille(w, h); b1.taille(w >> 2, h >> 2); b2.taille(w >> 2, h >> 2); b3.taille(w >> 4, h >> 4); b4.taille(w >> 4, h >> 4); api.FS = FS; api.HL = HL; borne(); }
-    const max = () => Math.max(0, tours.fin * FS - W), borne = () => { etat.cam = Math.max(0, Math.min(max(), etat.cam)); };
+    /* Sur grand écran, la ville peut commencer à droite du titre : la caméra recule jusqu'à min(). */
+    const min = () => (W < 900 ? 0 : -W * 0.4), max = () => Math.max(0, tours.fin * FS - W), borne = () => { etat.cam = Math.max(min(), Math.min(max(), etat.cam)); };
     const lier = (u, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
     const vers = (f, g) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f ? f.f : null); gl.viewport(0, 0, f ? f.w : canvas.width, f ? f.h : canvas.height); gl.useProgram(g.p); };
     function dessine(t, d = 0) {
@@ -155,7 +156,7 @@ void main(){vec2 q=vec2(v.x*R.x,(1.-v.y)*R.y);float hw=WL;vec3 c;
       const flou = (d, s, x, y, k) => { vers(d, B); lier(B.U.t, 0, s.t); gl.uniform2f(B.U.D, x / d.w, y / d.h); gl.uniform1f(B.U.K, k); gl.drawArrays(gl.TRIANGLES, 0, 3); }; flou(b1, c0, 1, 0, 1); flou(b2, b1, 0, 1, 0); flou(b3, b2, 1.1, 0, 0); flou(b4, b3, 0, 1.1, 0);
       vers(null, Z); const z = Z.U; gl.uniform2f(z.R, W, H); gl.uniform1f(z.T, t); gl.uniform1f(z.WL, HL); gl.uniform1f(z.E, E); gl.uniform1f(z.N, N); lier(z.tS, 0, c0.t); lier(z.tB, 1, b2.t); lier(z.tC, 2, b4.t); lier(z.tP, 3, T.P); const m = W < 700, k = m ? H * 0.5 : Math.min(H * 0.82, 760); gl.uniform4f(z.P1, m ? W - k * 0.5 : W - k * 0.6, -k * 0.1, k, k);  gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    const api = { finesse: 1, etat, tours, niveaux(t) { but = t; bouge = true; }, taille, dessine, max, borne, FS: 1, HL: 1, FW, calme, canvas };
+    const api = { finesse: 1, etat, tours, niveaux(t) { but = t; bouge = true; }, taille, dessine, min, max, borne, FS: 1, HL: 1, FW, calme, canvas };
     return api;
   }
   return { monter, quartiers, FW, FH };
