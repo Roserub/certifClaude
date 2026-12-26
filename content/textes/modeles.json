@@ -137,8 +137,13 @@
       ],
       "s": "Passe à Fable seulement quand tes evals montrent qu'Opus ne suffit pas, même à l'effort xhigh ou max."
      }
+    ],
+    "retenir": [
+     "Le nom donne le tier (Fable, Opus, Sonnet, Haiku), le numéro la génération.",
+     "Point de départ : Opus à son effort par défaut. Haiku pour un gros volume de tâches simples et vérifiables."
     ]
-   }
+   },
+   "lien": "Première décision : quel modèle pour quel travail."
   },
   "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas": {
    "dessin": "livre",
@@ -187,8 +192,12 @@
       ],
       "s": "La conclusion est juste : impose un schéma de sortie."
      }
+    ],
+    "retenir": [
+     "La date de coupure dépend du modèle, pas du prix : octobre 2026 pour Opus 5.6 et Sonnet 5.6, juin 2026 pour Fable 5.2 et Haiku 5.5."
     ]
-   }
+   },
+   "lien": "Choisir le bon tier ne suffit pas : encore faut-il que le modèle ait l'information."
   },
   "tokens-et-fenetre-de-contexte": {
    "dessin": "puzzle",
@@ -230,8 +239,12 @@
       ],
       "s": "Context rot : plus le contexte grossit, plus précision et rappel baissent. Court et pertinent bat énorme."
      }
+    ],
+    "retenir": [
+     "Avec 30 % de tokens en plus : un max_tokens réglé au plus juste coupe les réponses, un découpage en tokens contient moins de texte, et le coût ne se lit plus sur le seul prix au token."
     ]
-   }
+   },
+   "lien": "Tout ce qu'il lit et écrit se compte en tokens."
   },
   "thinking-adaptatif-et-effort": {
    "dessin": "ampoule",
@@ -243,7 +256,7 @@
      "Texte",
      "Appels d'outils"
     ],
-    "note": "Illustration du sens de variation, pas des mesures. Le thinking est facturé comme de la sortie et compte dans max_tokens.",
+    "note": "Barres : sens de variation, pas des mesures.",
     "cas": [
      {
       "b": "low",
@@ -335,8 +348,12 @@
       ],
       "s": "Un signal, pas un plafond : pour borner la sortie, règle max_tokens."
      }
+    ],
+    "retenir": [
+     "Le thinking est facturé comme de la sortie et compte dans max_tokens, même quand son texte ne revient pas."
     ]
-   }
+   },
+   "lien": "Une partie de ces tokens sert à réfléchir, et tu peux la régler."
   },
   "les-particularites-qui-eliminent-un-modele": {
    "dessin": "barriere",
@@ -406,8 +423,13 @@
       ],
       "s": "Supprimé depuis la génération 4.6 : décris la sortie voulue ou impose un schéma."
      }
+    ],
+    "retenir": [
+     "Sous ZDR, un modèle à 30 jours de rétention demande une exception, EFS ou un workspace à part.",
+     "D'abord filtrer (accès, rétention, plateforme, paramètres), ensuite noter."
     ]
-   }
+   },
+   "lien": "Avant de comparer la qualité, vérifie que le modèle a le droit de servir ta requête."
   },
   "versions-snapshots-et-retraits": {
    "dessin": "badge",
@@ -462,8 +484,17 @@
       ],
       "s": "404 not_found_error sur l'API Claude, sans redirection. Bedrock et Google Cloud géré par Google ont leurs calendriers."
      }
+    ],
+    "retenir": [
+     "Un ID, même sans date, est un snapshot figé.",
+     "Retrait annoncé au moins 60 jours avant. Ensuite, l'API Claude répond 404."
     ]
-   }
+   },
+   "lien": "Ton modèle choisi, il reste à savoir combien de temps il vivra."
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Pour finir, les réponses fausses que l'examen aime proposer."
   }
  },
  "indices": {
