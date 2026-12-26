@@ -143,8 +143,8 @@ const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] =
 const niveaux = () => { const n = next(); return ORDER.map((m) => { const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
 let CITE = null, accueil = null;
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="btn pri" id="go"></a><a class="etiq" hidden></a>
-    <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p aria-live="polite"><b></b><span></span></p><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
+    <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
   const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = allumees() || S.last ? 'Reprendre' : 'Allumer la première'; };
@@ -174,7 +174,7 @@ function home() {
     if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(ORDER.indexOf(next())); };
   CITE = RUE.monte(zone, { mods: VMODS, niveaux, progres: () => allumees() / TOTAL, depart: ORDER.indexOf(next()), dit: dire, entre: (i) => { location.hash = '#/m/' + ORDER[i]; }, quartier: (k) => { q = k; secteur(); } });
-  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => CITE.secteur(+b.dataset.s); }); else $('.bord', zone).hidden = true;
+  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => CITE.secteur(+b.dataset.s); }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
   secteur(); reveal(); cleanup = () => { CITE?.quitte(); CITE = null; accueil = null; };
 }
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
