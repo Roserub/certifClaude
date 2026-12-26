@@ -55,7 +55,7 @@ async function checkModule(id) {
   let m; try { m = parseModule(fs.readFileSync(f, 'utf8')); } catch (e) { return E(id, 'front matter : ' + e.message); }
   const { meta, body } = m;
   if (meta.id !== id) E(id, `id "${meta.id}" différent du nom de fichier`);
-  for (const k of ['title', 'summary', 'minutes', 'objectives', 'sources']) if (!meta[k]) E(id, `front matter : ${k} manquant`);
+  for (const k of ['title', 'summary', 'intro', 'minutes', 'objectives', 'sources']) if (!meta[k]) E(id, `front matter : ${k} manquant`);
   for (const o of meta.objectives || []) if (!OBJ.has(o)) E(id, `objectif inconnu ${o}`);
   if ((meta.sources || []).length < 2) E(id, 'au moins 2 sources');
   for (const s of meta.sources || []) if (!s.title || !/^https:\/\//.test(s.url || '')) E(id, 'source sans title ou url https');
@@ -69,7 +69,7 @@ async function checkModule(id) {
   const cases = (body.match(/^::: case/gm) || []).length; if (!cases) E(id, 'au moins un « ::: case » (cas guidé)');
   const opens = (body.match(/^:::+ ?\w/gm) || []).length, closes = (body.match(/^:::+\s*$/gm) || []).length;
   if (opens !== closes) E(id, `${opens} blocs ::: ouverts, ${closes} fermés`);
-  style(id, body); style(id, JSON.stringify([meta.title, meta.summary]));
+  style(id, body); style(id, JSON.stringify([meta.title, meta.summary, meta.intro]));
   try { const r = await renderBody(body, (w) => W(id, w)); if (r.diagrams < 4) E(id, `${r.diagrams} schéma(s), minimum 4`); console.log(`  ${words} mots, ${r.diagrams} schémas, ${cases} cas`); }
   catch (e) { E(id, 'rendu : ' + e.message); }
   if (!fs.existsSync(qf)) return E(id, `${qf} manquant`);

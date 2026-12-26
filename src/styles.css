@@ -200,3 +200,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   :root{color-scheme:light;--ink:#000;--ink-2:#333;--line:#999;--line-strong:#666;--surface:#fff;--surface-2:#eee;--bg:#fff;--lampe:#000}html,body{background:#fff;color:#000;font-size:10pt}
   .tete,.jeu,.retourne,.portes,.ville,.murs,.film,.fold,.side,.top,.tabs,.pn,.lab,.btn,.foot,.dit,.neon,.no-print{display:none!important}main{padding:0}.page{max-width:none}.s-fiche{border:1px solid #999;box-shadow:none;break-inside:avoid;margin:0 0 .8rem}pre.code,code{background:#f3f3f3;color:#000}pre.code code{color:#000}
 }
+/* Leçon : deux mots d'introduction, puis une coupure nette avant la question. */
+.intro{max-width:46rem;margin:0 0 1.4rem;font-size:1.12rem;line-height:1.5;color:var(--ink)}
+.coupure{display:flex;align-items:center;gap:1rem;text-align:center;margin:clamp(3.5rem,8vw,6rem) 0 1.6rem!important;font-size:clamp(1.2rem,1rem + 1vw,1.6rem)}.coupure::before,.coupure::after{content:"";flex:1;min-width:1.5rem;height:2px;background:linear-gradient(90deg,transparent,var(--lampe))}.coupure::after{transform:scaleX(-1)}
+.cmd .b:disabled{opacity:.35}

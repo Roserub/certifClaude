@@ -2,6 +2,7 @@
 id: adr-handoff
 title: ADR et passation opérationnelle
 summary: Écrire une décision d'architecture qui dit ce qu'elle coûte et ce qu'on ne sait pas, puis remettre un système que quelqu'un d'autre peut exploiter sans toi.
+intro: "Un ADR est une courte fiche qui garde une décision d'architecture et ses raisons. La passation remet le système à ceux qui l'exploiteront."
 minutes: 35
 objectives: [A6.2, A6.3]
 sources:

@@ -2,6 +2,7 @@
 id: config-entreprise
 title: Déployer Claude Code dans une organisation
 summary: Imposer une politique que personne ne contourne par accident, choisir où passe le trafic vers le modèle, mesurer l'usage, cadrer la CI et l'Agent SDK, et gouverner ce que les équipes partagent.
+intro: "Dans une entreprise, certaines règles de Claude Code doivent s'appliquer à tous les postes sans que chacun puisse les retirer."
 minutes: 50
 objectives: [A7.2, D8.4]
 sources:

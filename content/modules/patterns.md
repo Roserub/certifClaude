@@ -2,6 +2,7 @@
 id: patterns
 title: "Workflow, agent ou Skill : choisir le patron"
 summary: Décider qui choisit la prochaine étape, ton code ou Claude, puis réviser ce choix avec les chiffres de production.
+intro: "Un workflow suit un chemin écrit d'avance, un agent choisit son chemin, un Skill est un mode d'emploi qu'il charge au besoin."
 minutes: 40
 objectives: [A1.3, D1.3]
 sources:

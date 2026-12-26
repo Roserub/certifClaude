@@ -2,6 +2,7 @@
 id: choix-modele-effort
 title: Choisir le modèle et l'effort
 summary: Une méthode pour trancher sous contraintes, dire pourquoi chaque autre option échoue, et mesurer au coût par tâche réussie plutôt qu'au prix du token.
+intro: "Deux réglages pèsent sur la qualité et le prix : le modèle choisi et l'effort, c'est-à-dire la quantité de réflexion qu'on lui laisse."
 minutes: 40
 objectives: [A2.1, A2.6, A1.5]
 sources:

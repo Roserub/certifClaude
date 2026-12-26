@@ -2,6 +2,7 @@
 id: messages-api
 title: L'API Messages de bout en bout
 summary: Lire une requête et une réponse champ par champ, savoir ce qui est facturé, et réagir correctement à chaque façon dont un appel peut se terminer.
+intro: "L'API Messages est la porte d'entrée de Claude : ton code envoie une conversation, il reçoit une réponse. Tout le reste se construit dessus."
 minutes: 40
 objectives: [A2.4, D2.1]
 sources:

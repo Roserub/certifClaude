@@ -2,6 +2,7 @@
 id: garde-fous
 title: Garde-fous à l'exécution
 summary: Fermer un chemin d'abus précis avec le contrôle le plus solide, sans punir les utilisateurs légitimes.
+intro: "Un garde-fou est un contrôle placé autour de Claude pour empêcher une action ou une réponse interdite, même s'il se trompe."
 minutes: 40
 objectives: [A5.1, D7.1]
 sources:

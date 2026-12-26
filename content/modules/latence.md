@@ -2,6 +2,7 @@
 id: latence
 title: La latence, du premier token à la tâche finie
 summary: Nommer l'attente qui gêne, la décomposer, puis choisir le levier qui agit sur la partie dominante.
+intro: "La latence est le temps d'attente de l'utilisateur. Elle a plusieurs parties, et chacune se réduit d'une façon différente."
 minutes: 40
 objectives: [D6.2, A3.3, A4.6]
 sources:

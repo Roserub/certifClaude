@@ -2,6 +2,7 @@
 id: telemetrie
 title: Télémétrie et instrumentation
 summary: Rendre chaque décision d'un agent reconstituable après coup, sans copier les données des utilisateurs dans ton outil d'observabilité.
+intro: "La télémétrie, ce sont les traces que ton système enregistre : elles permettent de comprendre après coup ce qu'un agent a fait, et pourquoi."
 minutes: 40
 objectives: [D3.1, A3.4]
 sources:

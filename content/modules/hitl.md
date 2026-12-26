@@ -2,6 +2,7 @@
 id: hitl
 title: L'humain dans la boucle
 summary: Placer une validation humaine là où elle change l'issue, la rendre lisible, et laisser le reste avancer.
+intro: "L'humain dans la boucle est une personne qui valide certaines actions avant qu'elles partent. Toute la question est de choisir lesquelles."
 minutes: 38
 objectives: [A5.4, D7.1]
 sources:

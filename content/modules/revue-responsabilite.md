@@ -2,6 +2,7 @@
 id: revue-responsabilite
 title: Vérifier le code généré et garder un humain responsable
 summary: Empiler des contrôles indépendants, calibrer la revue IA avant de lui donner un pouvoir de blocage, et garder un propriétaire humain pour chaque changement.
+intro: "Du code écrit par une IA doit être vérifié comme un autre, et un humain reste responsable de ce qui est livré."
 minutes: 45
 objectives: [D8.2, A7.3]
 sources:

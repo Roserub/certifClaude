@@ -2,6 +2,7 @@
 id: monitoring
 title: Supervision, SLO et analyse de traces à grande échelle
 summary: Voir une panne de qualité avant les utilisateurs, et prouver qu'un problème est systémique au lieu de le deviner sur trois traces.
+intro: "Superviser, c'est surveiller le service en continu. Un SLO est le niveau qu'on s'engage à tenir, qualité des réponses comprise."
 minutes: 40
 objectives: [D3.2, D3.3, A3.4]
 sources:

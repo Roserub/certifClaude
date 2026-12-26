@@ -2,6 +2,7 @@
 id: experiences
 title: Comparer deux configurations sans se tromper
 summary: Séparer un vrai progrès du bruit avec assez de cas et d'essais, puis vérifier en ligne sur du trafic réel.
+intro: "Deux versions n'obtiennent jamais exactement le même score. Il faut savoir si l'écart vient d'un vrai progrès ou du hasard."
 minutes: 50
 objectives: [A4.4, D5.3]
 sources:

@@ -2,6 +2,7 @@
 id: evals
 title: Concevoir un système d'évaluation
 summary: Traduire un résultat métier en tests mesurables, trouver ce que les tests ne voient pas, et s'en servir pour autoriser une mise en production.
+intro: "Une eval est un test pour un système d'IA : des cas, une réponse attendue ou des critères, et une note qui dit si on peut livrer."
 minutes: 45
 objectives: [A4.1, A4.2, D5.1]
 sources:

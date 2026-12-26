@@ -2,6 +2,7 @@
 id: incidents
 title: Réponse à incident et boucle d'apprentissage
 summary: Arrêter le dommage avant de chercher la cause, puis transformer chaque incident en test, en alerte et en action suivie.
+intro: "Un incident est une panne ou un dégât en production. On arrête d'abord le mal, on cherche ensuite, puis on fait en sorte qu'il ne revienne pas."
 minutes: 40
 objectives: [D4.2]
 sources:

@@ -2,6 +2,7 @@
 id: injection-menaces
 title: Injection, exfiltration et tests adverses
 summary: Supposer que le modèle sera trompé un jour, et construire autour de lui un système où cela ne coûte presque rien.
+intro: "Une injection est un texte piégé, caché dans un document ou un message, qui essaie de donner des ordres à ton agent."
 minutes: 55
 objectives: [A5.2, D7.2]
 sources:

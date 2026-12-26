@@ -2,6 +2,7 @@
 id: debit-capacite
 title: Débit, quotas et planification de capacité
 summary: Trouver la limite qui bloque en premier, la lever au moindre coût, et empêcher un tenant d'épuiser le quota des autres.
+intro: "L'API limite le nombre de requêtes et de tokens par minute. Il faut prévoir quelle limite tu toucheras la première."
 minutes: 40
 objectives: [D2.2, A3.3]
 sources:

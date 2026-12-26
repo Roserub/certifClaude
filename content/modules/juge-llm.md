@@ -2,6 +2,7 @@
 id: juge-llm
 title: Construire et calibrer un juge LLM
 summary: Écrire une rubric vérifiable, neutraliser les biais du juge, mesurer son accord avec des humains, puis décider du pouvoir qu'on lui donne.
+intro: "Un juge LLM est un modèle qui note les réponses d'un autre. Utile quand un simple test ne suffit pas, à condition de le vérifier."
 minutes: 45
 objectives: [A4.3, D5.2]
 sources:

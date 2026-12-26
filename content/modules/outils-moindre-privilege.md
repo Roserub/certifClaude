@@ -2,6 +2,7 @@
 id: outils-moindre-privilege
 title: Outils et moindre privilège
 summary: Revoir les outils d'un agent pour retirer, réduire ou remplacer chaque capacité qui dépasse sa tâche.
+intro: "Le moindre privilège veut qu'un agent n'ait que les droits nécessaires à sa tâche. Ce qu'il ne peut pas faire ne peut pas mal tourner."
 minutes: 35
 objectives: [A3.1, D7.3]
 sources:

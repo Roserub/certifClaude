@@ -2,6 +2,7 @@
 id: prompts
 title: Diagnostiquer et corriger un prompt
 summary: Partir de l'échec observé, trouver ce que le system prompt ne dit pas, puis choisir la technique qui répond à cet échec et pas à un autre.
+intro: "Un prompt est la consigne donnée à Claude. Quand le résultat est mauvais, on cherche ce qu'elle ne dit pas avant de la réécrire."
 minutes: 40
 objectives: [A2.2, A2.3]
 sources:

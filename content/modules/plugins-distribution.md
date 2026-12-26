@@ -2,6 +2,7 @@
 id: plugins-distribution
 title: Emballer et distribuer des workflows Claude Code
 summary: Choisir la bonne brique pour un workflow éprouvé, le regrouper en plugin versionné, le distribuer par une marketplace, et séparer ce que le centre impose de ce que chaque équipe règle.
+intro: "Un plugin est un paquet qui regroupe des réglages de Claude Code, pour que toute une équipe installe le même outillage."
 minutes: 40
 objectives: [A7.1, D8.4]
 sources:

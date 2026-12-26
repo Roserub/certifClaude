@@ -187,7 +187,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok); const r = h(`<div class="row next entre"><button class="btn pri" data-n>${line.length ? (ok ? 'Allumer la suivante' : 'Me venger') : 'Voir le résultat'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Ouvrir la porte qui l'explique</button>` : ''}</div>`);
+      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok); const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? (ok ? 'Allumer la suivante' : 'Me venger') : 'Voir le résultat'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Ouvrir la porte qui l'explique</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.ver', el).append(r); b.focus({ preventScroll: true }); } });
     el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
   const finish = () => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false; box.innerHTML = `<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="row">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`; suivre(box.firstElementChild); $('[data-z]', box).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); }; };
@@ -200,7 +200,8 @@ function moduleView(id, anchor) {
   const scene = D.scenes[id], voisin = (k, dr) => `<a${dr ? ' class="dr"' : ''} href="#/m/${k}">${dr ? '' : enseigne(k)}<span><small>${dr ? 'Bâtiment suivant' : 'Bâtiment précédent'}</small>${e(D.mods[k].t)}</span>${dr ? enseigne(k) : ''}</a>`, etat = lights(id);
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${chips(m.o)}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
-    ${scene ? `<section class="animee"><h2 class="sc-t">${e(scene.titre)}</h2><div id="film"></div></section>` : ''}
+    ${scene ? `<section class="animee"><p class="intro">${e(m.i)}</p><h2 class="sc-t">${e(scene.titre)}</h2><div id="film"></div></section>` : ''}
+    <h2 class="coupure">Vérifie que tu as compris</h2>
     <section class="jeu" id="${id}--qcm"><div class="facade" id="tour" aria-hidden="true">${FACADE(false, etat, enseigne(id, { off: !etat.some(Boolean) }))}${FACADE(true, etat)}</div><div id="deck"></div></section>
     <section class="retourne"><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"><div class="row between"><h2>Ouvre une porte</h2><button class="btn sm" id="tout"></button></div><div class="portes" id="portes"></div><article class="page" id="body"></article></section>
@@ -216,9 +217,9 @@ function moduleView(id, anchor) {
   const rooms = secs.filter((x) => x !== min && $('h2', x)), grid = $('#portes'); let open = null;
   const face = (x) => { const k = key(x), P = (F.portes || {})[k] || {}, R = REST[k] || []; return { d: P.dessin || R[0] || 'livre', a: P.accroche || R[1] || '', t: ($('h2>span', x) || $('h2', x)).textContent }; };
   const paint = () => { $$('button', grid).forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); }); $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
-  const enter = (x, go) => { open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go) sfx('door'); if (go) glisse(x); } paint(); };
+  const enter = (x, go, discret) => { open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(x); } paint(); };
   grid.replaceChildren(...rooms.map((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><b>${e(c.a || c.t)}</b>${c.a ? `<small>${e(c.t)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); return b; }));
-  rooms.forEach((x, k) => { const r = h(`<div class="row sortie"><button class="btn sm" data-u>Retour aux portes</button>${rooms[k + 1] ? '<button class="btn sm pri" data-v>Porte suivante</button>' : ''}</div>`); $('[data-u]', r).onclick = () => { if (S.mode !== 'txt') enter(null); glisse($('.cours')); }; const v = $('[data-v]', r); if (v) v.onclick = () => enter(rooms[k + 1], true); x.append(r); });
+  rooms.forEach((x, k) => { const r = h(`<div class="row sortie"><button class="btn sm" data-u>Retour aux portes</button>${rooms[k + 1] ? '<button class="btn sm pri" data-v data-sfx="suite">Porte suivante</button>' : ''}</div>`); $('[data-u]', r).onclick = () => { if (S.mode !== 'txt') enter(null); glisse($('.cours')); }; const v = $('[data-v]', r); if (v) v.onclick = () => enter(rooms[k + 1], true, true); x.append(r); });
   $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); $$('.fold', body).forEach((f) => f.set(S.mode === 'txt')); enter(S.mode === 'txt' ? rooms[0] : null); };
   $$('.lab', main).forEach((l) => window.LABS[l.dataset.lab]?.(l));
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); enter(null);
@@ -230,7 +231,7 @@ function moduleView(id, anchor) {
     end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: nx ? `<a class="btn pri" href="#/m/${nx}">Bâtiment suivant</a>` : '<a class="btn pri" href="#/">Voir la ville</a>' } });
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); DGIO?.disconnect(); DGIO = null; };
-  goAnchor = (k) => { if (k === 'qcm') return $('.jeu').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); (document.getElementById(`${id}--${k}`) || x).scrollIntoView(); } };
+  goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); (document.getElementById(`${id}--${k}`) || x).scrollIntoView(); } };
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
 let goAnchor = null;

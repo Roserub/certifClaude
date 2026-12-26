@@ -2,6 +2,7 @@
 id: risques
 title: Évaluer et classer les risques d'un déploiement
 summary: Transformer « l'IA c'est risqué » en une liste ordonnée de scénarios, avec un contrôle, un responsable et un risque résiduel pour chacun.
+intro: "Évaluer les risques, c'est lister ce qui peut mal tourner, estimer la gravité et la fréquence, puis dire qui s'occupe de quoi."
 minutes: 35
 objectives: [A5.3]
 sources:

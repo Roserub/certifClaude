@@ -2,6 +2,7 @@
 id: delegation
 title: "Déléguer : Claude, l'humain ou les deux"
 summary: Découper un métier en étapes, donner chacune au bon acteur, et élargir l'autonomie de Claude avec des preuves.
+intro: "Avant de confier un travail à Claude, on le découpe en étapes. Certaines lui vont, d'autres doivent rester à un humain ou à du code."
 minutes: 30
 objectives: [A1.1, A1.5]
 sources:

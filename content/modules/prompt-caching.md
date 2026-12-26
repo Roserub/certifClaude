@@ -2,6 +2,7 @@
 id: prompt-caching
 title: Prompt caching et emballage réutilisable
 summary: Payer une seule fois ce qui ne change pas, en ordonnant le prompt du plus stable au plus variable.
+intro: "À chaque appel, Claude relit tout ce qu'on lui envoie. Le prompt caching garde la partie qui ne change pas pour la payer moins cher."
 minutes: 30
 objectives: [A2.5, A2.4, A4.6, D6.1, D6.2]
 sources:

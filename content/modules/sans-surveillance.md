@@ -2,6 +2,7 @@
 id: sans-surveillance
 title: Agents sans surveillance, planifiés ou déclenchés
 summary: Faire tourner un agent quand personne ne regarde, avec des droits réduits, des déclencheurs idempotents, un budget, et une escalade qui aide vraiment l'astreinte.
+intro: "Certains agents tournent la nuit ou sur un événement, sans personne devant l'écran. Leurs limites doivent être posées à l'avance."
 minutes: 45
 objectives: [D8.3]
 sources:

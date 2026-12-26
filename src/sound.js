@@ -111,6 +111,7 @@ function effects(mx) {
     jokes,
     tap: (t) => { bruit('feutre', t, 0.34 * wob()); piano(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
     nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; piano(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); piano(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
+    suite: (t) => { bruit('feutre', t, 0.1 * wob()); piano(stroll(), t, 0.045, { d: 0.1, r: 0.2, wet: 0.3 }); },
     primary: (t) => { bruit('feutre', t, 0.24); roll(t, [50, 57, [62, 65, 69][Math.floor(r() * 3)]], 0.16, 0.035, { d: 0.5, r: 0.6, wet: 0.6 }); },
     /* Chaque réponse a sa note : A, B, C et D montent l'accord. */
     option: (t, d) => { const m = [50, 53, 57, 60, 62, 65][clamp(d.index || 0, 0, 5)]; play('pizz', m, t, 0.55 * wob(), { pan: -0.2 + 0.13 * (d.index || 0), wet: 0.35 }); piano(m + 12, t, 0.12, { d: 0.2, wet: 0.4 }); },
@@ -186,7 +187,7 @@ function music(mx, light = () => 0) {
       if (!on) return; const again = d.index === idx && state === 'open'; idx = d.index ?? idx + 1; if (again || (mode === 'exam' && state !== 'off')) return;
       cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; fade(VOL, t, 0.45);
       /* Une question sur deux entre par le milieu de la boucle, en fa : on n'entend pas dix fois la même première mesure. */
-      bar = idx % 2 ? 4 : 0; if (air === PISTES[0]) piano(PISTE.basses[bar >> 1] - 12, t, 0.2, O({ d: 3, r: 1 }));
+      bar = idx % 2 ? 4 : 0; if (air === PISTES[0]) piano(PISTE.basses[bar >> 1] - 12, t, mode === 'exam' ? 0.2 : 0.08, O({ d: 3, r: 1 }));
       /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 45 s et revient pour la fin. */
       fadeAt = mode === 'exam' ? t + 45 : Infinity;
     },

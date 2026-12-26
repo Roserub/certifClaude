@@ -2,6 +2,7 @@
 id: mcp-prod-changements
 title: MCP en production et gestion du changement
 summary: Exposer des serveurs MCP sans trou de sécurité, puis changer outils, prompts et plateformes sans casser les agents.
+intro: "Un serveur MCP en production est une porte ouverte sur tes systèmes, et d'autres en dépendent. On la sécurise et on la change avec prudence."
 minutes: 45
 objectives: [D2.3, A4.7]
 sources:

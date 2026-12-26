@@ -2,6 +2,7 @@
 id: conformite
 title: "Conformité : de l'obligation au contrôle d'architecture"
 summary: Résidence, rétention, données personnelles, audit, isolation et chiffrement, traduits en réglages concrets et en preuves.
+intro: "La conformité, ce sont les règles que ton système doit respecter, sur les données surtout. Chacune doit se traduire en réglage et en preuve."
 minutes: 45
 objectives: [A5.5]
 sources:
