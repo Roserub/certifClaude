@@ -10,7 +10,7 @@
     },
     {
       "q": "Que change le streaming ?",
-      "a": "L'attente ressentie. La durée totale reste la même. Il n'aide pas un programme qui a besoin de la réponse entière."
+      "a": "L'attente ressentie. La durée de la réponse reste la même. Il n'aide pas un programme qui a besoin de la réponse entière."
     },
     {
       "q": "Sur quel terme agit le prompt caching ?",
@@ -47,6 +47,14 @@
     {
       "q": "Comment comparer deux versions sur la latence ?",
       "a": "Dans la même campagne, en alternant, cache chaud, avec assez de tâches pour le percentile visé, et en lisant qualité et coût en même temps."
+    },
+    {
+      "q": "Un seul outil est lent. Quels leviers reste-t-il ?",
+      "a": "Garder son résultat en cache dans l'application, si la demande revient et si un peu de retard est accepté. Ou l'appeler de façon asynchrone, s'il dure des minutes et si Claude peut avancer sans lui."
+    },
+    {
+      "q": "Pourquoi un effort trop bas peut-il allonger une tâche ?",
+      "a": "Les erreurs, les reprises et les tours en plus dépassent le temps gagné par appel. L'effort est une orientation, pas un plafond. On mesure la durée par tâche réussie."
     }
   ],
   "questions": [
@@ -58,30 +66,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent traite un dossier en 47 secondes, et il faut passer sous 32. La trace donne 10 appels au modèle, avec 3 secondes avant le premier token de chacun. Elle donne aussi 9 secondes de génération en tout, et 8 secondes d'outils. Le prompt fait environ 45 000 tokens, dont 40 000 de consignes et de définitions d'outils, et `input_tokens` vaut environ 45 000 à chaque appel. Quel levier choisis-tu d'abord ?",
+      "stem": "Un agent rédige un rapport en 47 secondes, et il faut passer sous 32. La trace donne 9 secondes d'attente du premier token en tout, 30 secondes de génération et 8 secondes d'outils. Rien n'est en cache. La loi impose la forme du rapport, et sur l'eval la qualité chute dès que l'effort baisse. Un rapport coûte 0,30 $ et se vend 40 $. Quel levier peut suffire à lui seul ?",
       "options": [
         {
-          "t": "Raccourcir la sortie et baisser l'effort",
+          "t": "Mettre en cache le début du prompt, commun à tous les appels",
           "ok": false,
-          "why": "Toute la génération fait 9 secondes, donc le gain ne peut pas atteindre 15. C'est le premier levier quand la génération domine."
+          "why": "Toute l'attente du premier token fait 9 secondes, donc le gain ne peut pas atteindre 15. C'est le premier levier quand cette attente domine."
         },
         {
-          "t": "Exécuter les outils en parallèle",
+          "t": "Demander une sortie plus courte, avec un effort plus bas",
           "ok": false,
-          "why": "Même ramenés à zéro, les outils ne rendent que 8 secondes. C'est un bon second levier, s'ils sont indépendants."
+          "why": "La loi fixe la forme, et l'eval montre que la qualité ne tient pas. Sans ces deux contraintes, ce serait le premier levier contre une longue génération."
         },
         {
-          "t": "Mettre en cache le début du prompt",
+          "t": "Passer en fast mode, avec le même prompt et le même effort",
           "ok": true,
-          "why": "L'attente du premier token fait 30 secondes sur 47. Or `input_tokens` ne compte que ce qui n'est pas lu en cache : tout est relu à chaque fois. Diviser cette attente par deux suffit à passer sous 32."
+          "why": "La génération pèse 30 secondes, et ce mode l'accélère jusqu'à 2,5 fois sans changer la sortie. Le prix double, ce que la marge permet. Vérifie qu'il existe pour ce modèle."
         },
         {
-          "t": "Passer en fast mode",
+          "t": "Exécuter les outils en parallèle, avec un timeout pour chacun",
           "ok": false,
-          "why": "Il accélère l'écriture des tokens, qui ne prend que 9 secondes, pour le double du prix. Il ne touche pas à la lecture du prompt."
+          "why": "Même ramenés à zéro, les outils ne rendent que 8 secondes. Bon levier quand des outils indépendants dominent la durée."
         }
       ],
-      "takeaway": "Le gain maximal d'un levier est la taille du terme qu'il touche."
+      "takeaway": "Le gain maximal d'un levier est la taille du terme qu'il touche. Parmi ceux qui suffisent, écarte ceux que les contraintes interdisent."
     },
     {
       "id": "latence-02",
@@ -155,30 +163,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant documentaire doit commencer à répondre en moins de 2 secondes, avec un recall d'au moins 93 %. Il met 3,4 secondes, dont 2,6 pour lire 50 passages, différents à chaque question. Mesures : recall de 95 % avec 50 passages, de 81 % avec 10, et de 94,8 % avec 10 après un reranker, qui prend 0,4 seconde. Quel réglage choisis-tu ?",
+      "stem": "Un assistant documentaire doit commencer à répondre en 1,5 seconde, avec un recall d'au moins 93 %. La recherche prend 0,3 seconde, puis chaque passage envoyé ajoute 40 millisecondes de lecture. Le reranker prend 1,2 seconde. Sans lui, le recall est de 96 % avec 40 passages, 94 % avec 20 et 85 % avec 10. Avec lui, 10 passages donnent 95 %. Quel réglage choisis-tu ?",
       "options": [
         {
-          "t": "50 passages, mis en cache",
+          "t": "40 passages, sans reranker",
           "ok": false,
-          "why": "Les passages changent à chaque question, donc l'entrée ne serait presque jamais relue. Bon réglage quand tout le monde interroge le même document."
+          "why": "La lecture prend 1,6 seconde, soit 1,9 seconde avec la recherche. Bon réglage avec un plancher de 96 % et un délai de 2 secondes."
+        },
+        {
+          "t": "20 passages, sans reranker",
+          "ok": true,
+          "why": "Le total est de 1,1 seconde, et le recall de 94 % tient le plancher. C'est le seul réglage qui respecte les deux limites."
         },
         {
           "t": "10 passages, sans reranker",
           "ok": false,
-          "why": "C'est le réglage le plus rapide, mais 81 % passe sous le plancher de 93 %. Il gagnerait si la recherche classait déjà bien."
-        },
-        {
-          "t": "50 passages, en fast mode",
-          "ok": false,
-          "why": "Il accélère la génération, qui commence après l'instant attendu. La lecture des 50 passages garderait ses 2,6 secondes."
+          "why": "C'est le plus rapide, à 0,7 seconde, mais 85 % passe sous le plancher. Il gagnerait si la recherche classait déjà bien."
         },
         {
           "t": "10 passages, après un reranker",
-          "ok": true,
-          "why": "Lire cinq fois moins de passages gagne environ 2 secondes, et le reranker en reprend 0,4. Le recall de 94,8 % tient le plancher."
+          "ok": false,
+          "why": "La lecture est courte, mais le reranker porte le total à 1,9 seconde. Bon réglage avec un reranker de quelques centaines de millisecondes."
         }
       ],
-      "takeaway": "Prends le plus petit nombre de passages qui tient le plancher de recall."
+      "takeaway": "Prends le plus petit nombre de passages qui tient le plancher de recall, et compte aussi le temps du reranker."
     },
     {
       "id": "latence-05",
@@ -257,30 +265,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un service de guichet ouvre à 9 h, et le trafic est continu jusqu'à 18 h. Le prompt commun fait 60 000 tokens, en cache. Chaque matin, les premiers clients attendent 4 secondes avant le début de la réponse. Ensuite, l'attente reste sous une seconde jusqu'au soir. Quel remède vise la cause ?",
+      "stem": "Un service de guichet ouvre de 9 h à 18 h. Son prompt commun fait 60 000 tokens, en cache avec les réglages par défaut. Les clients arrivent par groupes, toutes les 20 à 40 minutes. Le premier de chaque groupe attend 4 secondes avant le début de la réponse, les suivants moins d'une seconde. Quel remède vise la cause ?",
       "options": [
         {
           "t": "Écrire le cache par une requête à `max_tokens=0`, juste avant 9 h",
-          "ok": true,
-          "why": "Le cache a expiré pendant la nuit. Cette requête paie la relecture à froid avant l'arrivée du premier client."
-        },
-        {
-          "t": "Passer le cache à une durée d'une heure, pour qu'il expire moins vite",
           "ok": false,
-          "why": "Il expirerait quand même entre 18 h et 9 h. Cette durée convient à des creux de quelques dizaines de minutes en journée."
+          "why": "Seul le premier groupe en profiterait, car le cache expirerait avant le suivant. Bon remède quand le trafic est continu après l'ouverture."
         },
         {
           "t": "Envoyer la première requête seule, puis les autres après son premier token",
           "ok": false,
-          "why": "Les suivantes liraient le cache, mais le premier client attendrait toujours. Cet ordre sert pour un lot de requêtes lancées ensemble."
+          "why": "Le premier client attendrait toujours 4 secondes. Cet ordre sert pour un lot de requêtes lancées ensemble."
         },
         {
           "t": "Réduire le prompt commun, pour que la lecture à froid soit plus courte",
           "ok": false,
-          "why": "Il faudrait presque le vider pour passer de 4 secondes à une. Utile si le cache était froid toute la journée."
+          "why": "Il faudrait en retirer les trois quarts pour passer de 4 secondes à une. Utile si le cache était froid à chaque requête."
+        },
+        {
+          "t": "Choisir pour ce cache la durée d'une heure, au lieu de cinq minutes",
+          "ok": true,
+          "why": "Entre deux groupes, le cache de cinq minutes a expiré. Celui d'une heure tient jusqu'au groupe suivant, et chaque lecture le prolonge."
         }
       ],
-      "takeaway": "Lent après un creux, rapide ensuite : pense au cache froid."
+      "takeaway": "Lent après un creux, rapide ensuite : pense au cache froid. Compare la durée du creux à celle du cache."
     },
     {
       "id": "latence-08",
@@ -290,30 +298,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une équipe remplace le modèle d'un agent de diagnostic par un modèle plus petit. Un appel au modèle dure maintenant un tiers de moins, du premier au dernier token compris. Un appel d'outil dure autant qu'avant. Pourtant, la durée médiane par panne résolue augmente de 25 %. Quelle explication colle à ces mesures ?",
+      "stem": "Une équipe remplace le modèle d'un agent de diagnostic par un modèle plus petit. Le premier token de chaque appel arrive deux fois plus tôt, et les tokens sortent 30 % plus vite. L'agent fait toujours neuf appels par panne, et ses outils durent autant qu'avant. Pourtant, résoudre une panne prend 25 % de temps en plus. Quelle explication colle à ces mesures ?",
       "options": [
         {
-          "t": "Le petit modèle écrit des réponses plus longues à chaque appel",
-          "ok": false,
-          "why": "Un appel dure un tiers de moins, réponse comprise. Ce serait l'explication si la durée d'un appel avait augmenté."
-        },
-        {
-          "t": "Le cache du petit modèle est relu à froid à chaque appel",
-          "ok": false,
-          "why": "Une lecture à froid allongerait chaque appel, or ils sont plus courts. À vérifier quand le premier token tarde."
-        },
-        {
-          "t": "Les outils répondent moins vite depuis le changement",
-          "ok": false,
-          "why": "Leur durée par appel n'a pas bougé. Ce serait la piste si la trace montrait un service ralenti le même jour."
-        },
-        {
-          "t": "L'agent fait plus d'appels pour arriver au même résultat",
+          "t": "Le petit modèle écrit plus de tokens à chaque appel, thinking compris",
           "ok": true,
-          "why": "Des appels plus courts et une tâche plus longue laissent une seule issue : il y en a davantage."
+          "why": "L'attente, les appels et les outils sont hors de cause. Il reste la génération : assez de tokens en plus annulent le gain de vitesse."
+        },
+        {
+          "t": "Le petit modèle fait plus d'appels pour arriver au même résultat",
+          "ok": false,
+          "why": "Il en fait neuf, comme l'ancien. C'est l'explication la plus courante quand la trace montre des tours en plus."
+        },
+        {
+          "t": "Le petit modèle relit tout le prompt à froid, faute de cache à son nom",
+          "ok": false,
+          "why": "Une lecture à froid retarderait le premier token, or il arrive plus tôt. À vérifier juste après un changement de modèle."
+        },
+        {
+          "t": "Le petit modèle demande ses outils un par un, et non plus ensemble",
+          "ok": false,
+          "why": "Des demandes séparées ajouteraient des appels et du temps d'outils. Ni l'un ni l'autre n'a bougé."
         }
       ],
-      "takeaway": "Mesure des secondes par tâche réussie, jamais par appel."
+      "takeaway": "Un modèle plus rapide au token peut être plus lent à la tâche. Mesure des secondes par tâche réussie."
     },
     {
       "id": "latence-09",
@@ -361,30 +369,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une équipe annonce que sa nouvelle version est 15 % plus rapide au p99. Chaque version a été mesurée sur 2 000 tâches, cache chaud, avec la même qualité. L'ancienne l'a été il y a un mois, la nuit. La nouvelle l'a été hier, à midi. Que demandes-tu avant de déployer ?",
+      "stem": "Une équipe annonce que sa nouvelle version est 15 % plus rapide au p99. Les deux versions ont tourné hier matin, en alternance et cache chaud, sur 80 tâches chacune. La qualité est la même sur l'eval. Que demandes-tu avant de déployer ?",
       "options": [
         {
-          "t": "Mesurer la nouvelle sur 20 000 tâches, pour affiner son p99",
+          "t": "Refaire la mesure le même jour pour les deux, en alternant leurs requêtes",
           "ok": false,
-          "why": "Un millier de tâches suffit déjà pour lire un p99. Ce serait la demande si la mesure portait sur 60 tâches."
+          "why": "C'est déjà ce que l'équipe a fait. Bonne demande quand les deux mesures datent de moments différents."
         },
         {
-          "t": "Mesurer les deux dans la même campagne, en alternance",
+          "t": "Refaire la mesure en préchauffant d'abord le cache de chaque version",
+          "ok": false,
+          "why": "Le cache était chaud des deux côtés. Bonne demande quand une version relit tout à froid."
+        },
+        {
+          "t": "Refaire la mesure en comparant la moyenne et la médiane, plus stables",
+          "ok": false,
+          "why": "L'annonce porte sur les requêtes les plus lentes, que ces deux chiffres ne montrent pas. Bonne demande pour juger l'attente ordinaire."
+        },
+        {
+          "t": "Refaire la mesure sur un bon millier de tâches pour chaque version",
           "ok": true,
-          "why": "La vitesse du service varie d'une heure à l'autre. L'écart de 15 % peut venir de l'horaire autant que de la version."
-        },
-        {
-          "t": "Préchauffer le cache de la nouvelle, puis refaire sa mesure",
-          "ok": false,
-          "why": "Le cache était déjà chaud pour les deux. Cette précaution compte quand une version relit tout à froid."
-        },
-        {
-          "t": "Comparer la moyenne des deux, moins sensible aux cas extrêmes",
-          "ok": false,
-          "why": "L'annonce porte sur la queue, que la moyenne ne montre pas. Et les deux mesures dateraient encore de deux moments différents."
+          "why": "Avec 80 tâches, le p99 se lit sur la tâche la plus lente, donc sur un hasard. Il en faut environ 1 000."
         }
       ],
-      "takeaway": "Compare les deux versions dans la même campagne : la vitesse du service change d'une heure à l'autre."
+      "takeaway": "Un percentile a besoin de données : environ 100 tâches pour lire un p90, 1 000 pour un p99."
     },
     {
       "id": "latence-11",
@@ -417,6 +425,39 @@
         }
       ],
       "takeaway": "Un bon time to first token n'exclut pas un écran vide : suis aussi le premier contenu visible."
+    },
+    {
+      "id": "latence-12",
+      "obj": [
+        "A4.6",
+        "A3.3"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant de réservation répond en 9 secondes : 1 seconde de Claude, 6 secondes pour l'unique outil, qui lit un tarif chez un partenaire, puis 2 secondes de Claude pour rédiger. Le partenaire n'ira pas plus vite. Trois demandes sur quatre portent sur un trajet et une date déjà vus depuis moins de cinq minutes, et un tarif de cinq minutes est accepté. Quel changement gagne le plus ?",
+      "options": [
+        {
+          "t": "Garder chaque tarif cinq minutes dans l'application, par trajet et date",
+          "ok": true,
+          "why": "Trois demandes sur quatre ne paient plus les 6 secondes, soit 4,5 secondes gagnées en moyenne. La clé contient tout ce qui change le tarif, et le retard est accepté."
+        },
+        {
+          "t": "Baisser l'effort du modèle, pour raccourcir ses deux passages",
+          "ok": false,
+          "why": "Claude ne pèse que 3 secondes en tout, donc le gain reste plus petit. Bon levier quand la génération domine."
+        },
+        {
+          "t": "Lancer l'outil en parallèle avec `asyncio.gather`, dans ton code",
+          "ok": false,
+          "why": "Il n'y a qu'un outil, donc rien à lancer en même temps que lui. Bon levier quand plusieurs lectures indépendantes s'additionnent."
+        },
+        {
+          "t": "Rendre l'outil asynchrone, pour que Claude avance sur autre chose",
+          "ok": false,
+          "why": "Toute la réponse dépend du tarif : Claude n'a rien d'autre à faire, et livrer le résultat plus tard demande un tour de plus. Bon levier pour un outil de plusieurs minutes."
+        }
+      ],
+      "takeaway": "Un seul outil lent : garde son résultat si la demande revient, ou rends-le asynchrone si Claude peut avancer sans lui."
     }
   ]
 }

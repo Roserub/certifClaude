@@ -18,7 +18,7 @@
     },
     {
       "q": "Pourquoi un fournisseur de secours rapporte-t-il moins que le calcul naïf ?",
-      "a": "La bascule échoue parfois, le quota de secours peut être trop petit, et les deux chemins partagent la passerelle et le code."
+      "a": "La bascule échoue parfois, le quota de secours peut être trop petit, et les deux chemins partagent la gateway et le code."
     },
     {
       "q": "« La même réponse à chaque fois » : quelles quatre lectures faut-il distinguer ?",
@@ -43,6 +43,14 @@
     {
       "q": "Un délai est promis jour et nuit, mais une étape attend une signature humaine. Que faire ?",
       "a": "Séparer l'engagement par parcours : à toute heure pour ce que le code fait seul, en heures ouvrées pour ce qu'une personne signe."
+    },
+    {
+      "q": "Comment repérer deux exigences qui s'excluent, et qui tranche ?",
+      "a": "On écrit ce que chaque exigence interdit et suppose, puis on les lit deux à deux. Exemple : la ZDR interdit le stockage, le traitement par lots le suppose. Le porteur de l'exigence tranche, par écrit, une fois les voies chiffrées."
+    },
+    {
+      "q": "Pourquoi le streaming ne suffit-il pas à afficher le premier mot en une seconde ?",
+      "a": "Quand Claude raisonne longtemps, le thinking passe avant le texte. Il faut un effort plus bas, un message d'attente ou une réponse en deux temps."
     }
   ],
   "questions": [
@@ -85,12 +93,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client demande 99,9 % de disponibilité par mois. Ses utilisateurs acceptent d'être rappelés après une panne. Chaque réponse traverse une passerelle à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %. L'équipe peut ajouter, juste après la passerelle, une file disponible à 99,99 %, qui garde la demande et rend un numéro de ticket. Quel engagement peut-elle tenir ?",
+      "stem": "Un client demande 99,9 % de disponibilité par mois. Ses utilisateurs acceptent d'être rappelés après une panne. Chaque réponse traverse une gateway à 99,95 %, une base vectorielle à 99,9 % et l'API du modèle à 99,5 %. L'équipe peut ajouter, juste après la gateway, une file disponible à 99,99 %, qui garde la demande et rend un numéro de ticket. Quel engagement peut-elle tenir ?",
       "options": [
         {
           "t": "99,9 % des demandes reçoivent une réponse, grâce à un modèle de secours",
           "ok": false,
-          "why": "Même avec un modèle parfait, la passerelle et la base vectorielle donnent 99,85 %. Le secours améliore le bloc modèle, pas les deux autres."
+          "why": "Même avec un modèle parfait, la gateway et la base vectorielle donnent 99,85 %. Le secours améliore le bloc modèle, pas les deux autres."
         },
         {
           "t": "99,5 % des demandes reçoivent une réponse, le taux du composant le plus faible",
@@ -100,12 +108,12 @@
         {
           "t": "99,99 % des demandes reçoivent une réponse ou un ticket, le taux de la file",
           "ok": false,
-          "why": "Une demande traverse d'abord la passerelle, à 99,95 %. Les deux ensemble donnent 99,94 %, pas mieux."
+          "why": "Une demande traverse d'abord la gateway, à 99,95 %. Les deux ensemble donnent 99,94 %, pas mieux."
         },
         {
           "t": "99,9 % des demandes reçoivent une réponse ou un ticket, grâce à la file",
           "ok": true,
-          "why": "Le ticket ne dépend que de la passerelle et de la file, qui donnent ensemble 99,94 %. La panne du modèle retarde la réponse sans casser l'engagement."
+          "why": "Le ticket ne dépend que de la gateway et de la file, qui donnent ensemble 99,94 %. La panne du modèle retarde la réponse sans casser l'engagement."
         }
       ],
       "takeaway": "On ne promet pas plus que le produit des dépendances, sauf si l'architecture en retire du chemin critique."
@@ -117,30 +125,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La conformité d'une banque exige que deux clients de même situation reçoivent la même décision d'éligibilité, même si leurs courriers sont rédigés autrement. Aujourd'hui, Claude lit le dossier et rend la décision. Deux passages sur le même dossier s'accordent dans 97 % des cas. Que proposes-tu ?",
+      "stem": "Un assureur reçoit les mêmes quarante questions sur ses garanties, formulées de mille façons. Son service juridique relit chaque texte publié. Il exige que deux clients qui demandent la même chose lisent les mêmes mots. Aujourd'hui, Claude rédige chaque réponse à partir du contrat. Que proposes-tu ?",
       "options": [
         {
-          "t": "Claude extrait les faits du dossier, et un moteur de règles rend la décision",
+          "t": "Claude extrait les faits du message, et un moteur de règles rend la décision",
+          "ok": false,
+          "why": "La décision serait identique, pas le texte lu par le client. Ce montage convient quand un même dossier doit recevoir le même verdict."
+        },
+        {
+          "t": "Claude reconnaît la question, et le code envoie une réponse relue d'avance",
           "ok": true,
-          "why": "À faits égaux, la décision est identique par construction. Il reste à mesurer la qualité de l'extraction, champ par champ."
+          "why": "Le texte est stocké et resservi au mot près, sans nouvelle rédaction. Il reste à mesurer si Claude reconnaît la bonne question."
         },
         {
-          "t": "Claude rend la décision trois fois, et la réponse majoritaire est retenue",
+          "t": "Claude remplit un schéma strict, dont le code vérifie chaque champ",
           "ok": false,
-          "why": "L'accord monte au-dessus de 97 % sans atteindre l'égalité exigée. Ce vote convient quand un taux suffit."
+          "why": "Le schéma garantit la même forme, pas les mêmes phrases. Il convient quand un programme doit lire la réponse."
         },
         {
-          "t": "Claude rend la décision dans un schéma strict, avec une liste de valeurs fermée",
+          "t": "Claude répond librement, et un taux d'accord est mesuré chaque mois",
           "ok": false,
-          "why": "Le schéma garantit la même forme, pas le même choix. Il convient quand un programme doit lire la réponse."
-        },
-        {
-          "t": "Claude rend la décision une fois, et elle est resservie pour le même dossier",
-          "ok": false,
-          "why": "Deux clients de même situation ont deux dossiers différents, donc deux décisions calculées. Ce stockage garantit un texte identique pour une question répétée."
+          "why": "Un taux d'accord porte sur le sens, et laisse varier les mots. Il convient quand une réponse équivalente suffit."
         }
       ],
-      "takeaway": "Une décision qui doit être identique se calcule dans du code. Le modèle prépare les faits."
+      "takeaway": "« Toujours pareil » peut viser la forme, la décision, le sens ou les mots. Chaque réponse mène à une architecture différente."
     },
     {
       "id": "sla-04",
@@ -157,14 +165,14 @@
           "why": "Ce paramètre n'accepte aujourd'hui que `us` et `global`. Ce serait la correction la plus simple si une valeur européenne existait."
         },
         {
-          "t": "Obtenir le zero data retention, pour qu'Anthropic ne garde aucun dossier",
+          "t": "Obtenir la zero data retention, pour qu'Anthropic ne garde aucun dossier",
           "ok": false,
           "why": "Cet accord porte sur la conservation. L'inférence pourrait toujours avoir lieu hors de l'Union."
         },
         {
           "t": "Passer par une plateforme cloud, où le profil d'inférence fixe la région",
           "ok": true,
-          "why": "Bedrock et Vertex AI permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
+          "why": "Bedrock et Google Cloud géré par Google permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
         },
         {
           "t": "Remplacer les noms par des pseudonymes, avec une table gardée à l'hôpital",
@@ -223,7 +231,7 @@
         {
           "t": "« Le modèle choisi au départ servira pendant toute la durée du contrat »",
           "ok": true,
-          "why": "Les modèles sont retirés à une date donnée. Il faut une clause de migration, avec réévaluation et préavis."
+          "why": "Chaque modèle finit par être retiré. Il faut une clause de migration, avec réévaluation et préavis."
         },
         {
           "t": "« Aucun utilisateur n'attendra plus de 10 secondes sans voir un message »",
@@ -233,7 +241,7 @@
         {
           "t": "« Les documents du client seront déposés par la Files API d'Anthropic »",
           "ok": true,
-          "why": "Fin 2026, cette fonction n'est pas offerte sur Bedrock. Il faut réaliser le dépôt autrement, ou changer de surface."
+          "why": "Fin 2026, la Messages API de Bedrock n'offre pas cette fonction. Il faut réaliser le dépôt autrement, ou changer de surface."
         },
         {
           "t": "« Les réponses publiées par l'agent seront certifiées conformes aux textes »",
@@ -287,30 +295,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un client exige « une réponse en moins de 2 secondes ». Les réponses s'affichent d'un bloc au bout de 7 secondes, dont 0,9 avant le premier token. En discovery, il précise que ses utilisateurs lisent volontiers une réponse longue, mais quittent la page quand rien ne bouge. Que proposes-tu ?",
+      "stem": "Un client exige « une réponse en moins de 2 secondes ». La réponse complète met 7 secondes, dont 0,9 avant le premier token. En discovery, tu apprends qu'une caisse automatique lit cette réponse : une décision, puis une justification de 300 mots que personne n'ouvre. L'acheteur attend devant la caisse. Que proposes-tu ?",
       "options": [
         {
-          "t": "Un modèle plus rapide, et une clause sur la réponse complète en 2 secondes",
-          "ok": false,
-          "why": "Il faudrait diviser le temps par plus de trois, pour un besoin que le client n'a pas. Cette voie convient quand un programme attend la réponse entière."
-        },
-        {
           "t": "Le streaming, et une clause sur le premier token en 2 secondes au 95e centile",
-          "ok": true,
-          "why": "Les utilisateurs veulent voir que la réponse arrive. Le premier token sort déjà en 0,9 seconde, donc la clause a de la marge."
+          "ok": false,
+          "why": "La caisse a besoin du résultat complet, donc un début rapide ne lui sert à rien. Cette voie convient quand une personne lit la réponse."
         },
         {
           "t": "Un traitement asynchrone, et une clause sur l'envoi d'une notification",
           "ok": false,
-          "why": "Les utilisateurs restent sur la page pour lire. La notification convient à un travail de plusieurs minutes."
+          "why": "L'acheteur est bloqué devant la caisse et ne peut rien faire d'autre. La notification convient à un travail de plusieurs minutes."
         },
         {
           "t": "Le prompt caching, et une clause sur le premier token en une demi-seconde",
           "ok": false,
-          "why": "Le premier token est déjà rapide. Tant que la réponse s'affiche d'un bloc, l'utilisateur ne verrait aucune différence."
+          "why": "Le premier token est déjà rapide, et la génération garderait ses 6 secondes. Cette voie convient quand la lecture d'un long prompt domine."
+        },
+        {
+          "t": "Une sortie plus courte, et une clause sur la réponse complète au 95e centile",
+          "ok": true,
+          "why": "La justification occupe presque toute la génération et ne sert à personne. Sans elle, la réponse entière peut tenir en 2 secondes."
         }
       ],
-      "takeaway": "Demande quel délai compte pour l'utilisateur : premier token ou réponse complète. La clause suit."
+      "takeaway": "Demande qui attend, et quoi : premier token pour un lecteur, réponse complète pour un programme. La clause suit."
     },
     {
       "id": "sla-09",

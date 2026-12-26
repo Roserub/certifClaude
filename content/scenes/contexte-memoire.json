@@ -1,5 +1,5 @@
 {
-  "titre": "Quatre gestes pour alléger la fenêtre",
+  "titre": "Un problème de contexte, un geste",
   "noeuds": {
     "outil": {"g": "outils", "c": "orange", "nom": "Outil", "ord": [1, 1], "tel": [1, 1]},
     "code": {"g": "code", "nom": "Ton code", "ord": [2, 1], "tel": [2, 1]},

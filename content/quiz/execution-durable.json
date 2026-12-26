@@ -30,7 +30,7 @@
     },
     {
       "q": "Que devient le thinking si l'on change de modèle en gardant l'historique intact ?",
-      "a": "La requête passe. L'API écarte sans erreur les blocs que le nouveau modèle ne sait pas lire."
+      "a": "L'API écarte sans erreur les blocs que le nouveau modèle ne sait pas lire. Vérifie à part le réglage `thinking` : un type que ce modèle refuse donne une erreur 400."
     },
     {
       "q": "Une reprise après déploiement renvoie une erreur 400 sur les blocs de thinking. Cause probable ?",
@@ -47,6 +47,22 @@
     {
       "q": "Un hook répond `defer` sur un appel. Comment ton code voit-il que l'agent attend ?",
       "a": "Par `stop_reason: \"tool_deferred\"` dans le résultat. Le `subtype` vaut quand même `success`, donc il ne suffit pas."
+    },
+    {
+      "q": "Pourquoi un agent déclare-t-il un long projet fini trop tôt, et comment l'éviter ?",
+      "a": "Il voit beaucoup de code, et rien ne lui dit ce qui manque. La session d'initialisation écrit donc une liste en JSON où chaque fonction reste à `false` tant qu'un test ne l'a pas validée."
+    },
+    {
+      "q": "Projet sur plusieurs sessions : que fait chaque session avant de coder, puis avant de s'arrêter ?",
+      "a": "Avant : lire la progression, l'historique Git et la liste, puis tester l'application. À la fin : une seule fonction faite et testée, un commit, la progression à jour."
+    },
+    {
+      "q": "Comment vérifier qu'un agent survit vraiment à la perte de son pod ?",
+      "a": "Le tuer au milieu d'un appel d'outil, le relancer sur un autre nœud au disque vide, puis contrôler la conversation, les fichiers, l'avancement et l'absence de doublon. Sur le même disque, le test ne prouve rien."
+    },
+    {
+      "q": "Session de plusieurs heures : pourquoi effacer les vieux résultats d'outils avant de résumer ?",
+      "a": "Un résultat effacé se redemande, un détail oublié par le résumé ne revient pas. Le seuil d'effacement se règle donc sous celui de la compaction, et l'avancement se note à la fin de chaque étape."
     }
   ],
   "questions": [
@@ -57,30 +73,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent rembourse des clients. Il note chaque demande dans un journal externe, appelle le service de paiement, puis note le résultat. Un pod est tué pour dépassement de mémoire juste après l'appel. À la reprise, l'agent relit la demande, rappelle le service, et le client est remboursé deux fois. Quelle correction traite la cause ?",
+      "stem": "Un agent rembourse des clients. Il note chaque demande dans un journal externe, appelle le service de paiement, puis note le résultat. Un nœud spot disparaît juste après l'appel, ce qui arrive plusieurs fois par nuit. À la reprise, le client est remboursé deux fois. Ce vieux service exécute tout ce qu'il reçoit, même en double, mais il affiche aussitôt chaque remboursement dans le dossier. Que doit faire le code à la reprise, face à une demande sans résultat ?",
       "options": [
         {
-          "t": "Envoyer au service une clé UUID, créée à chaque tentative d'appel",
+          "t": "Renvoyer l'appel, avec une clé déduite du numéro de remboursement",
           "ok": false,
-          "why": "La seconde tentative porterait une autre clé, donc le service paierait encore. Un UUID convient s'il est créé une fois et rangé avec la demande."
+          "why": "Le service exécute tout, même en double, donc il ignorerait cette clé. C'est la bonne réaction quand l'API reconnaît les doublons."
         },
         {
-          "t": "Noter la réponse du modèle avant d'exécuter l'outil, et pas après",
-          "ok": false,
-          "why": "L'agent le fait déjà : la demande était dans le journal. Ce serait la bonne correction si la reprise rappelait le modèle."
-        },
-        {
-          "t": "Envoyer au service une clé déduite du numéro de remboursement",
+          "t": "Interroger le service, puis renvoyer l'appel si rien n'a abouti",
           "ok": true,
-          "why": "Les deux tentatives portent la même clé. Le service renvoie le premier résultat au lieu de payer encore."
+          "why": "Le dossier dit si le premier appel est passé. Le code note alors le résultat trouvé, ou refait l'appel sans risque de doublon."
         },
         {
-          "t": "Allonger `terminationGracePeriodSeconds` au-delà de l'appel le plus long",
+          "t": "Suspendre le dossier, puis demander à une personne de vérifier",
           "ok": false,
-          "why": "Un dépassement de mémoire tue sans préavis. Ce délai aide lors d'un arrêt annoncé, comme le drainage d'un nœud."
+          "why": "Le code peut vérifier seul, et une personne serait appelée plusieurs fois par nuit. Bonne réaction si rien ne permet de vérifier une action irréversible."
+        },
+        {
+          "t": "Répondre « état inconnu » avec `is_error: true`, puis laisser Claude décider",
+          "ok": false,
+          "why": "L'état peut être connu : il suffit de le lire. Ce message convient quand le résultat reste introuvable."
         }
       ],
-      "takeaway": "La persistance sauve la conversation. Seule l'idempotence protège l'effet."
+      "takeaway": "La persistance sauve la conversation, pas l'effet. Face à une demande sans résultat, regarde d'abord ce qui existe vraiment."
     },
     {
       "id": "exd-02",
@@ -89,30 +105,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une équipe déploie un system prompt au ton plus chaleureux, sans changer de modèle. Les conversations en cours, qui durent quatre jours, sont reprises avec ce nouveau prompt et renvoient une erreur 400 : les blocs de thinking viennent d'un autre préfixe. L'équipe tient à ce que Claude garde le raisonnement déjà fait. Que faire ?",
+      "stem": "Un assistant suit des sinistres sur Opus 5.6, dans des conversations de quatre jours. L'équipe ajoute au `system` une mention légale, obligatoire dans chaque courrier dès aujourd'hui. Au déploiement, les conversations en cours renvoient une erreur 400 : leurs blocs de thinking sont liés à l'ancien préfixe. L'équipe tient à ce que Claude garde le raisonnement déjà fait. Que faire pour ces conversations ?",
       "options": [
         {
-          "t": "Activer `prefix_mismatch_behavior: \"drop_block\"` sur les conversations en cours",
+          "t": "Reprendre l'ancien `system`, et réserver la mention légale aux conversations suivantes",
+          "ok": false,
+          "why": "Les courriers des quatre prochains jours partiraient sans la mention. Cette stratégie convient quand rien ne presse, comme pour un changement de ton."
+        },
+        {
+          "t": "Reprendre l'ancien `system`, et ajouter la mention dans un message `system` à la fin",
+          "ok": true,
+          "why": "Le préfixe d'origine rend les blocs valides, donc le raisonnement reste. La consigne ajoutée s'applique dès le courrier suivant."
+        },
+        {
+          "t": "Garder le nouveau `system`, et résumer chaque conversation pour en ouvrir une autre",
+          "ok": false,
+          "why": "La mention s'appliquerait, mais un résumé perd du détail et tout le thinking. Cette bascule se justifie quand l'ancien modèle va être retiré."
+        },
+        {
+          "t": "Garder le nouveau `system`, et activer `prefix_mismatch_behavior: \"drop_block\"`",
           "ok": false,
           "why": "Les requêtes passeraient, mais l'API écarterait les blocs, donc le raisonnement. Cette option convient quand on accepte cette perte."
-        },
-        {
-          "t": "Résumer chaque conversation en cours, et en ouvrir une nouvelle avec le résumé",
-          "ok": false,
-          "why": "Un résumé perd du détail et tout le thinking. Cette bascule se justifie quand la nouvelle version est urgente, pas pour un ton."
-        },
-        {
-          "t": "Reprendre les conversations en cours sur une version plus ancienne du modèle",
-          "ok": false,
-          "why": "Le modèle n'a pas changé, c'est le préfixe qui diffère. La requête échouerait encore."
-        },
-        {
-          "t": "Reprendre les conversations en cours avec le `system` et les `tools` de leur début",
-          "ok": true,
-          "why": "Le préfixe d'origine rend les blocs valides, donc le raisonnement reste. Le nouveau prompt sert les nouvelles conversations."
         }
       ],
-      "takeaway": "Une conversation garde le préfixe avec lequel elle a commencé."
+      "takeaway": "Une conversation garde son préfixe. Une consigne nouvelle s'ajoute à la fin, dans un message `system`."
     },
     {
       "id": "exd-03",
@@ -217,27 +233,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent de trésorerie propose des virements en devises, dont le montant n'est connu qu'en fin d'analyse. Une directrice les approuve, en deux jours en moyenne. Aujourd'hui, le pod reste actif pendant ce temps, et chaque mise à jour du cluster perd la demande. Quelle conception convient ?",
+      "stem": "Un agent de trésorerie propose des virements en devises. Une directrice signe chaque montant exact, connu seulement en fin d'analyse. Elle répond en deux jours en moyenne. Aujourd'hui, le pod reste actif pendant ce temps, et chaque mise à jour du cluster perd la demande. Quelle conception convient ?",
       "options": [
         {
-          "t": "Enregistrer la demande, arrêter le processus, puis l'exécuter telle quelle après accord",
-          "ok": false,
-          "why": "La demande survit, mais le taux a pu changer en deux jours. Cela suffit quand rien ne bouge pendant l'attente."
-        },
-        {
-          "t": "Garder le pod actif, avec un PodDisruptionBudget et une sauvegarde chaque heure",
-          "ok": false,
-          "why": "Il limite les évictions volontaires, mais une panne de nœud perd encore la demande. Il convient à une tâche courte qu'on ne veut pas couper."
-        },
-        {
-          "t": "Enregistrer la demande, arrêter le processus, puis revérifier le taux après accord",
+          "t": "Enregistrer la demande, arrêter le processus, et contrôler le taux quand l'accord arrive",
           "ok": true,
-          "why": "Rien ne dépend plus d'un processus vivant. La vérification protège d'un contexte qui a changé depuis la demande."
+          "why": "Rien ne dépend plus d'un processus vivant. Le contrôle protège d'un taux qui a changé depuis la demande."
         },
         {
-          "t": "Demander l'accord avant de lancer l'analyse, puis exécuter le virement sans attendre",
+          "t": "Enregistrer la demande, arrêter le processus, et refaire l'analyse quand l'accord arrive",
           "ok": false,
-          "why": "Le montant n'est connu qu'en fin d'analyse, donc la directrice approuverait à l'aveugle. C'est une bonne idée quand l'opération est connue d'avance."
+          "why": "Une nouvelle analyse donnerait un autre montant, que la directrice n'a pas signé. Bon choix quand l'accord porte sur l'intention, pas sur le chiffre."
+        },
+        {
+          "t": "Garder le pod actif avec un PodDisruptionBudget, et contrôler le taux quand l'accord arrive",
+          "ok": false,
+          "why": "Ce réglage limite les évictions volontaires, mais une panne de nœud perd encore la demande. Il convient à une tâche courte qu'on ne veut pas couper."
+        },
+        {
+          "t": "Demander un accord de principe avant l'analyse, et contrôler le taux au moment du virement",
+          "ok": false,
+          "why": "La directrice signe un montant exact, et il n'existe qu'en fin d'analyse. Bonne idée quand l'opération est connue d'avance."
         }
       ],
       "takeaway": "Une attente longue se stocke, elle ne se tient pas en mémoire. À la reprise, revérifie."
@@ -249,27 +265,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent traite 300 tickets dans une seule longue session, car il compare les tickets entre eux. Après une compaction, il traite à nouveau des tickets déjà fermés, et des clients reçoivent deux réponses. Quelle modification garantit qu'un ticket fermé le reste aux yeux de l'agent ?",
+      "stem": "Un agent traite 300 tickets dans une seule longue session, car il compare le détail des tickets entre eux. Après une compaction, il traite à nouveau des tickets déjà fermés, et des clients reçoivent deux réponses. Quelle modification garantit qu'un ticket fermé le reste, sans gêner la comparaison ?",
       "options": [
         {
-          "t": "L'outil de fermeture inscrit chaque ticket dans une table, relue avant d'agir",
+          "t": "Garder la session, et faire écrire chaque fermeture dans une table que le code consulte",
           "ok": true,
-          "why": "Le fait « ticket fermé » vit hors de la conversation, écrit par du code. Ni la compaction ni un crash ne l'effacent."
+          "why": "Le fait « ticket fermé » vit hors de la conversation, écrit et relu par du code. Ni la compaction ni un oubli de Claude ne l'effacent."
         },
         {
-          "t": "L'agent inscrit chaque ticket fermé dans sa mémoire, relue après une compaction",
-          "ok": false,
-          "why": "Le modèle peut oublier une ligne, et un seul oubli suffit pour écrire deux fois à un client. La mémoire convient aux conventions et aux leçons."
-        },
-        {
-          "t": "La compaction reçoit une consigne : garder la liste des tickets déjà fermés",
+          "t": "Garder la session, et faire conserver les numéros fermés par la consigne de compaction",
           "ok": false,
           "why": "Le résumé reste rédigé par le modèle, donc un numéro peut y manquer. Une telle consigne aide à garder le fil d'une analyse."
         },
         {
-          "t": "La transcription complète est copiée vers une base externe avec `sessionStore`",
+          "t": "Ouvrir une session par ticket, et faire tenir la file d'attente par le code",
           "ok": false,
-          "why": "La copie protège de la perte du pod. L'agent, lui, continue de travailler avec le résumé."
+          "why": "L'agent ne pourrait plus comparer le détail des tickets. C'est le bon découpage quand les tâches sont indépendantes."
+        },
+        {
+          "t": "Ouvrir une session par lot de vingt, et faire tenir un fichier de suivi par l'agent",
+          "ok": false,
+          "why": "Claude peut oublier une ligne du fichier, et un seul oubli suffit pour écrire deux fois à un client. Ce fichier convient à des notes de travail."
         }
       ],
       "takeaway": "La conversation est compressible. L'avancement ne l'est pas : tiens-le dehors, par du code."
@@ -301,10 +317,10 @@
         {
           "t": "Un bail par session, avec un numéro de version contrôlé à l'écriture",
           "ok": true,
-          "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, devenue périmée, est refusée."
+          "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, faite avec une version dépassée, est refusée."
         }
       ],
-      "takeaway": "« Silencieux » ne veut pas dire « mort ». Un bail et une version garantissent un seul écrivain."
+      "takeaway": "« Silencieux » ne veut pas dire « mort ». Un bail et une version vérifiée laissent un seul écrivain dans le journal."
     },
     {
       "id": "exd-09",
@@ -419,30 +435,62 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant suit des analystes pendant des mois. Il doit retrouver les habitudes de rédaction de chacun, reprendre une analyse interrompue la veille avec tous ses échanges et ses résultats d'outils, et savoir quels rapports sont déjà partis chez les clients. Où ranger ces trois informations ?",
+      "stem": "Un assistant suit des analystes pendant des mois. Il doit reprendre une analyse interrompue la veille avec tous ses échanges et ses résultats d'outils, savoir quels rapports sont déjà partis chez les clients, et retrouver les habitudes de rédaction de chacun. Où ranger ces trois informations, dans l'ordre où elles sont citées ?",
       "options": [
         {
-          "t": "Habitudes en mémoire, analyse dans la session, rapports envoyés en mémoire",
-          "ok": false,
-          "why": "La mémoire est écrite par le modèle, donc elle peut manquer un envoi. Un registre d'envois doit être exact."
-        },
-        {
-          "t": "Habitudes dans la session, analyse dans la session, rapports envoyés dans une table",
-          "ok": false,
-          "why": "Une nouvelle analyse ouvre une nouvelle session, et les habitudes seraient à répéter. Cela suffit pour un assistant d'un seul jour."
-        },
-        {
-          "t": "Habitudes en mémoire, analyse dans la session, rapports envoyés dans une table",
+          "t": "La session enregistrée, une base écrite par le code, la mémoire de l'agent",
           "ok": true,
-          "why": "Chaque information a la durée qu'il lui faut : des fichiers relus au démarrage, la conversation enregistrée, et une base écrite par le code qui envoie."
+          "why": "Chaque information a la durée qu'il lui faut : la conversation enregistrée, un registre exact des envois, et des notes relues au démarrage de chaque session."
         },
         {
-          "t": "Habitudes en mémoire, analyse en mémoire, rapports envoyés dans une table",
+          "t": "La mémoire de l'agent, une base écrite par le code, la session enregistrée",
           "ok": false,
-          "why": "La mémoire garde des notes choisies par le modèle, pas tous les échanges ni tous les résultats. Elle suffirait pour reprendre à partir d'un simple résumé."
+          "why": "La mémoire garde des notes choisies par le modèle, pas tous les échanges. Et les habitudes, rangées dans la session, seraient à répéter à chaque nouvelle analyse."
+        },
+        {
+          "t": "La session enregistrée, la mémoire de l'agent, une base écrite par le code",
+          "ok": false,
+          "why": "Le modèle écrit la mémoire, donc un envoi peut y manquer. Un registre d'envois doit être exact, alors qu'une habitude supporte un oubli."
+        },
+        {
+          "t": "Une base écrite par le code, la session enregistrée, la mémoire de l'agent",
+          "ok": false,
+          "why": "La liste des envois resterait dans une conversation que la compaction résume, et que la prochaine analyse n'ouvrira pas."
         }
       ],
-      "takeaway": "Mémoire pour les habitudes, session pour la conversation, base pour les faits qui engagent."
+      "takeaway": "Session pour la conversation, base pour les faits qui engagent, mémoire pour les habitudes."
+    },
+    {
+      "id": "exd-13",
+      "obj": [
+        "D1.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent construit un outil interne de 40 écrans, en plusieurs sessions qui se suivent la nuit. Chaque session repart du dépôt et d'un résumé de la précédente. Au matin, l'agent annonce que le projet est terminé. Or 12 écrans n'ont jamais été commencés, et deux écrans livrés plus tôt ne s'affichent plus depuis trois sessions. Quelle organisation corrige les deux défauts ?",
+      "options": [
+        {
+          "t": "Un résumé plus riche entre les sessions, avec les écrans faits et les décisions prises",
+          "ok": false,
+          "why": "Il décrit le passé, pas les écrans qui manquent, et personne ne teste les anciens. Ce résumé aide à garder le fil d'un raisonnement."
+        },
+        {
+          "t": "Un modèle à plus grande fenêtre, pour faire tenir les 40 écrans dans une seule session",
+          "ok": false,
+          "why": "Rien ne dirait mieux ce qui manque, et un crash coûterait tout le travail non enregistré. Une grande fenêtre aide à lire beaucoup de code à la fois."
+        },
+        {
+          "t": "Une liste des 40 écrans à cocher après test, et un contrôle de l'existant à chaque départ",
+          "ok": true,
+          "why": "La liste montre les 12 écrans encore à `false`. Le contrôle au départ révèle un écran cassé dès la session suivante, avant de bâtir dessus."
+        },
+        {
+          "t": "Un commit par écran avec un message clair, et un fichier de progression à chaque arrêt",
+          "ok": false,
+          "why": "Ces traces disent ce qui a été fait, pas ce qui reste ni ce qui est cassé. Elles complètent la liste et le contrôle, sans les remplacer."
+        }
+      ],
+      "takeaway": "La liste dit ce qui manque, le test de départ dit ce qui est cassé."
     }
   ]
 }

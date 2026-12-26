@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quels sont les quatre états d'un modèle Claude ?",
-      "a": "Active (recommandé), Legacy (plus de mises à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."
+      "a": "Active (recommandé), Legacy (aucune mise à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."
     },
     {
       "q": "Quel préavis Anthropic donne-t-il avant un retrait ?",
@@ -10,15 +10,15 @@
     },
     {
       "q": "Que renvoie l'API Claude pour un modèle retiré ?",
-      "a": "Une erreur 404 `not_found_error`."
+      "a": "Une erreur 404 `not_found_error`. Les autres plateformes ont leurs propres messages."
     },
     {
       "q": "Un identifiant de modèle sans date peut-il changer de version en silence ?",
-      "a": "Non. Chaque identifiant désigne une version figée, y compris les identifiants sans date depuis la génération 4.6. Seule l'infrastructure qui le sert peut causer de petits écarts."
+      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure autour du modèle peut causer de petits écarts. Avant la 4.6, sur l'API Claude, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente : en production, écris la date."
     },
     {
       "q": "Cite trois changements silencieux lors d'une migration.",
-      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, littéralité, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."
+      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, consignes suivies plus à la lettre, nombre d'appels d'outils. En venant d'un modèle 4.x, ajoute le thinking, actif par défaut depuis la génération 5."
     },
     {
       "q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?",
@@ -57,12 +57,12 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un modèle utilisé en production sur l'API Claude passe à l'état Deprecated, avec un retrait dans 60 jours. La candidate tient tous les gates critiques. Sur les mêmes requêtes, elle compte 28 % de tokens en plus, l'alerte de coût sonne, et quelques réponses longues arrivent coupées. Que décides-tu ? Choisis deux réponses.",
+      "stem": "Un modèle utilisé en production sur l'API Claude passe à l'état Deprecated, avec un retrait dans 60 jours. Le modèle candidat tient tous les gates critiques. Sur les mêmes requêtes, il compte 28 % de tokens en plus, l'alerte de coût sonne, et quelques réponses longues arrivent coupées. Que décides-tu ? Choisis deux réponses.",
       "options": [
         {
           "t": "Figer l'ancien modèle, et noter sa date « pas avant le »",
           "ok": false,
-          "why": "Le retrait est annoncé, donc figer n'est plus possible. Cette décision convient à un modèle Active, sans échéance proche."
+          "why": "Le retrait est annoncé : figer ne ferait gagner que 60 jours. Cette décision convient à un modèle Active, sans échéance proche."
         },
         {
           "t": "Migrer, puis refaire la baseline de tokens, de coût et d'alertes",
@@ -72,7 +72,7 @@
         {
           "t": "Reporter la migration, avec une condition de reprise et une date",
           "ok": false,
-          "why": "Aucun gate critique n'échoue. Le report se justifie quand la qualité ne tient pas, ou quand une contrainte exclut la candidate."
+          "why": "Aucun gate critique n'échoue. Le report se justifie quand la qualité ne tient pas, ou quand une contrainte exclut le modèle candidat."
         },
         {
           "t": "Raccourcir les prompts, jusqu'à retrouver l'ancien nombre de tokens",
@@ -80,12 +80,12 @@
           "why": "L'ancien nombre vient d'un autre tokenizer, il n'a plus de sens. On retouche un prompt pour corriger un comportement observé."
         },
         {
-          "t": "Recalculer `max_tokens` et le seuil de compaction sur la candidate",
+          "t": "Recalculer `max_tokens` et le seuil de compaction sur le modèle candidat",
           "ok": true,
-          "why": "Ces plafonds étaient calés sur l'ancien comptage, d'où les réponses coupées. `count_tokens` donne les nouvelles valeurs."
+          "why": "Ces plafonds étaient réglés sur l'ancien comptage, d'où les réponses coupées. `count_tokens` donne les nouvelles valeurs."
         }
       ],
-      "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline et les plafonds, on ne rabote pas le prompt."
+      "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline et les plafonds, sans toucher au prompt."
     },
     {
       "id": "migr-02",
@@ -109,7 +109,7 @@
         {
           "t": "L'effort par défaut est plus bas sur la cible que sur l'ancien modèle",
           "ok": true,
-          "why": "Le code n'envoie aucun `effort`, donc il hérite du défaut de la cible. Plus de vitesse et moins de profondeur vont dans ce sens."
+          "why": "Le code n'envoie aucun `effort`, donc il reçoit la valeur par défaut de la cible. Plus de vitesse et moins de profondeur vont dans ce sens."
         },
         {
           "t": "Les blocs de thinking de l'ancien modèle ne sont pas lus par la cible",
@@ -145,7 +145,7 @@
           "why": "La comparaison serait valable, mais l'ancien juge est retiré. À faire quand il est encore disponible."
         },
         {
-          "t": "Relancer cinq fois la candidate et son juge, puis prendre la moyenne",
+          "t": "Relancer cinq fois le modèle candidat et son juge, puis prendre la moyenne",
           "ok": false,
           "why": "On connaîtrait mieux le score de 84, sans savoir d'où vient l'écart. Utile quand le score varie beaucoup d'un essai à l'autre."
         }
@@ -216,7 +216,7 @@
         {
           "t": "Écrire avant le canary les seuils qui déclenchent le retour",
           "ok": true,
-          "why": "Sans seuil décidé à froid, l'équipe débat pendant que l'incident dure."
+          "why": "Sans seuil décidé à l'avance, l'équipe débat pendant que l'incident dure."
         },
         {
           "t": "Demander à Anthropic de prolonger le modèle au-delà des 60 jours",
@@ -233,30 +233,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque utilise Claude sans aucune conservation des données (ZDR). La candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le service conformité refuse toute rétention, sur tous les périmètres, tant que son audit n'est pas terminé. Le modèle en place est Active, sans date de retrait. Que recommandes-tu ?",
+      "stem": "Une banque appelle l'API Claude en zero data retention (ZDR), car la loi lui interdit d'y laisser des données de clients. L'un de ses services résume des textes réglementaires publics. Sur ces résumés, le modèle candidat fait 30 % d'erreurs en moins que le modèle en place, mais il exige 30 jours de rétention. Le modèle en place est Active, sans date de retrait. Que recommandes-tu pour ce service ?",
       "options": [
         {
-          "t": "Migrer, en activant la rétention dans un seul workspace",
+          "t": "Reporter, avec une condition de reprise et une date de nouvel essai",
           "ok": false,
-          "why": "Ce montage existe sur l'API Claude, mais la conformité refuse la rétention sur tous les périmètres. Il conviendrait si elle l'acceptait pour celui-ci."
+          "why": "Rien ne bloque ce service : il ne traite aucune donnée de client. Bon choix si l'interdiction couvrait tous les périmètres."
         },
         {
-          "t": "Migrer sur une autre plateforme cloud, avec la même candidate",
+          "t": "Migrer, dans un workspace réservé où la rétention est activée",
+          "ok": true,
+          "why": "La rétention s'active pour un seul workspace. Ces textes sont publics, donc ils peuvent y être conservés, et les autres services restent en ZDR."
+        },
+        {
+          "t": "Migrer, sur une plateforme cloud où la banque garde son ZDR",
           "ok": false,
           "why": "L'exigence de rétention suit le modèle sur les plateformes cloud. On changerait de plateforme sans lever l'obstacle."
         },
         {
-          "t": "Reporter, avec une condition de reprise et une date",
-          "ok": true,
-          "why": "Une contrainte exclut la candidate, et rien ne presse. Le gain mesuré mérite une nouvelle décision, écrite pour la fin de l'audit."
-        },
-        {
-          "t": "Figer le modèle en place, et fermer le dossier de la candidate",
+          "t": "Figer le modèle en place, avec une revue planifiée dans six mois",
           "ok": false,
-          "why": "Figer convient quand la candidate n'apporte rien. Ici, elle réduit nettement les erreurs, donc le dossier doit rester ouvert."
+          "why": "Figer convient quand le candidat n'apporte rien. Ici, il réduit nettement les erreurs."
         }
       ],
-      "takeaway": "Une contrainte de gouvernance peut exclure un modèle excellent : on reporte, avec une condition de reprise."
+      "takeaway": "Une contrainte de gouvernance se lit avec son périmètre exact. Elle peut exclure un modèle pour un service et pas pour un autre."
     },
     {
       "id": "migr-07",
@@ -298,30 +298,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Pendant les tests d'une migration, l'agent appelle l'outil de recherche à chaque message, même pour « bonjour ». Baisser l'effort n'y a rien changé. Son system prompt a deux ans. On y lit : « CRITIQUE : tu DOIS TOUJOURS utiliser la recherche en cas de doute. » L'ancien modèle cherchait trop peu. Quelle correction essaies-tu en premier ?",
+      "stem": "Pendant les tests d'une migration, l'agent appelle l'outil de recherche à chaque message, même pour « bonjour ». Le résultat est le même aux efforts `medium` et `low`. Son system prompt, réécrit le mois dernier, fixe le ton et la langue. L'outil est décrit ainsi depuis deux ans, car l'ancien modèle cherchait trop peu : « Recherche interne. À appeler avant toute réponse. » Quelle correction essaies-tu en premier ?",
       "options": [
         {
-          "t": "Ajouter des exemples de messages qui ne demandent aucune recherche",
+          "t": "Retirer du system prompt les consignes écrites pour l'ancien modèle",
           "ok": false,
-          "why": "La consigne criée resterait au-dessus des exemples et les contredirait. Des exemples aident quand la règle est juste mais mal comprise."
+          "why": "Il vient d'être réécrit et ne parle pas de recherche. Bon premier geste quand la vieille consigne se trouve là."
         },
         {
-          "t": "Remplacer cette ligne par une condition simple et précise",
+          "t": "Baisser l'effort d'un niveau, puis comparer le nombre d'appels",
+          "ok": false,
+          "why": "Deux niveaux ont déjà donné le même résultat. Bon essai quand l'agent multiplie les vérifications sans qu'un texte le demande."
+        },
+        {
+          "t": "Réécrire la description de l'outil, pour dire quand l'appeler",
           "ok": true,
-          "why": "La ligne compensait une faiblesse de l'ancien modèle, et le nouveau l'applique à la lettre. On retire d'abord, puis on rejoue la suite."
+          "why": "Cette description compensait une faiblesse de l'ancien modèle, et le nouveau l'applique à la lettre. Une condition précise la remplace."
         },
         {
-          "t": "Garder l'ancien modèle pour cet agent, avec une date de nouvel essai",
+          "t": "Ajouter au system prompt des exemples de messages sans recherche",
           "ok": false,
-          "why": "Le prompt gouverne ce comportement, donc une retouche suffit sans doute. On reporte quand un gate critique échoue malgré les retouches."
-        },
-        {
-          "t": "Forcer `tool_choice` à `none` sur le premier message",
-          "ok": false,
-          "why": "L'agent chercherait encore à chaque message suivant. Ce réglage convient à une étape qui ne doit jamais appeler d'outil."
+          "why": "La vieille description resterait en place et les contredirait. Retire d'abord, ajoute ensuite ce qui manque encore."
         }
       ],
-      "takeaway": "Après une migration, commence par retirer les béquilles écrites pour l'ancien modèle."
+      "takeaway": "Après une migration, commence par retirer les consignes qui compensaient l'ancien modèle, y compris dans les descriptions d'outils."
     },
     {
       "id": "migr-09",
@@ -330,30 +330,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu compares une candidate au modèle en place, toujours disponible. Il a obtenu 92 % il y a huit mois, et la candidate 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot et remplacé deux outils de l'agent. Que fais-tu avant de conclure ?",
+      "stem": "Il y a huit mois, l'ancien modèle a obtenu 92 % sur ton lot de cas. Il est retiré depuis novembre. Le modèle candidat a obtenu 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot. Le prompt, les outils et le juge n'ont pas changé. Que fais-tu avant de conclure ?",
       "options": [
         {
-          "t": "Relancer la candidate dix fois, et garder la moyenne",
-          "ok": false,
-          "why": "On précise un seul des deux chiffres, et la référence reste vieille de huit mois. Utile quand l'écart est de l'ordre du bruit."
-        },
-        {
-          "t": "Relancer la candidate sur le lot d'il y a huit mois",
-          "ok": false,
-          "why": "Les deux outils ont changé aussi, donc l'écart mélangerait encore deux causes. Cela suffirait si seul le lot avait bougé."
-        },
-        {
-          "t": "Relancer le modèle en place sur le lot et les outils d'aujourd'hui",
+          "t": "Relancer le candidat sur le lot tel qu'il était il y a huit mois",
           "ok": true,
-          "why": "Les deux modèles passent alors les mêmes cas dans les mêmes conditions. L'écart mesure enfin le modèle, et lui seul."
+          "why": "Seul le lot a changé. Sur les mêmes cas, l'écart avec 92 % mesure enfin le modèle, et lui seul."
         },
         {
-          "t": "Retoucher le prompt de la candidate, puis la relancer",
+          "t": "Relancer l'ancien modèle sur le lot tel qu'il est aujourd'hui",
           "ok": false,
-          "why": "On corrigerait une baisse qui vient peut-être des 60 cas difficiles. La retouche vient après une comparaison à conditions égales."
+          "why": "C'est le meilleur geste tant que l'ancien modèle répond. Il est retiré, donc l'appel échouerait."
+        },
+        {
+          "t": "Relancer le candidat dix fois sur le lot d'aujourd'hui, et faire la moyenne",
+          "ok": false,
+          "why": "Le chiffre serait plus précis, mais les 60 cas difficiles pèseraient toujours. Utile quand l'écart est de l'ordre du bruit."
+        },
+        {
+          "t": "Retoucher le prompt du candidat, puis le relancer sur les 60 nouveaux cas",
+          "ok": false,
+          "why": "On corrigerait une baisse qui vient peut-être du lot. La retouche vient après une comparaison à conditions égales."
         }
       ],
-      "takeaway": "La baseline se mesure le même jour, avec le même lot et le même harness que la candidate."
+      "takeaway": "Compare à conditions égales : même lot, même harness, même juge. Relance l'ancien modèle tant qu'il existe, sinon reprends son lot d'origine."
     },
     {
       "id": "migr-10",
@@ -386,6 +386,38 @@
         }
       ],
       "takeaway": "Contraintes d'abord, evals ensuite : le remplaçant recommandé n'est qu'un candidat."
+    },
+    {
+      "id": "migr-11",
+      "obj": [
+        "A4.7"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Un assistant propose une décision et son motif à un conseiller, qui lit les deux. Tu changes de modèle, sans toucher au prompt ni au lot de 200 cas. Le score passe de 90 % à 82 %. Le grader compare le motif au texte de référence, mot pour mot. Tu lis les 36 échecs : dans 30 d'entre eux, la décision et le motif sont justes, mais écrits avec d'autres mots. Que fais-tu en premier ?",
+      "options": [
+        {
+          "t": "Retoucher le prompt, pour retrouver les formules de l'ancien modèle",
+          "ok": false,
+          "why": "On plierait le modèle à un défaut de la mesure. Bon choix si la formule exacte était exigée, comme une mention légale."
+        },
+        {
+          "t": "Noter le sens du motif, et renoter les sorties du nouveau modèle",
+          "ok": false,
+          "why": "La correction est bonne, mais la comparaison serait faussée : l'ancien score de 90 % vient encore du grader rigide."
+        },
+        {
+          "t": "Noter le sens du motif, et renoter les sorties des deux modèles",
+          "ok": true,
+          "why": "Le grader refuse de bonnes réponses. Une fois corrigé, il s'applique aux deux modèles, et l'écart mesure enfin la qualité."
+        },
+        {
+          "t": "Reporter la migration, avec une condition de reprise et une date",
+          "ok": false,
+          "why": "Le report répond à une vraie baisse de qualité. Ici, 30 échecs sur 36 viennent de la notation."
+        }
+      ],
+      "takeaway": "Avant de parler de régression, lis les échecs. Un grader corrigé s'applique aux deux modèles."
     }
   ]
 }

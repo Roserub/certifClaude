@@ -2,34 +2,34 @@
   "cards": [
     {"q": "Dans quel sens s'ouvre la connexion d'un tunnel MCP ?", "a": "Vers l'extérieur, depuis ton réseau. Les requêtes voyagent ensuite dans l'autre sens à travers ce lien. Aucun port entrant n'est ouvert."},
     {"q": "Un tunnel MCP remplace-t-il OAuth ?", "a": "Non. Il donne un chemin réseau chiffré. Le serveur vérifie toujours l'identité, l'audience du token et les scopes."},
-    {"q": "Pourquoi traiter une description d'outil comme un prompt ?", "a": "Le modèle la lit pour décider quand appeler l'outil. Une reformulation change le comportement sans changer le schéma ni produire d'erreur."},
-    {"q": "Comment introduire un changement cassant dans un outil MCP ?", "a": "Ajouter un nouvel outil (`_v2`) sur le même serveur, ne montrer qu'une version à chaque agent par l'allowlist, basculer, puis retirer l'ancien quand plus personne ne l'appelle."},
+    {"q": "Pourquoi traiter une description d'outil comme un prompt ?", "a": "Le modèle la lit pour décider quand appeler l'outil. Une reformulation peut changer le comportement sans changer le schéma ni produire d'erreur."},
+    {"q": "Comment introduire dans un outil MCP un changement qui casse les appels ?", "a": "Ajouter un nouvel outil (`_v2`) sur le même serveur, ne montrer qu'une version à chaque agent par l'allowlist, basculer, puis retirer l'ancien quand plus personne ne l'appelle."},
     {"q": "Quel changement d'outil est le plus dangereux ?", "a": "Changer le **sens** d'un champ sans changer son nom, comme des euros devenus des centimes. Tout reste valide et tout est faux."},
-    {"q": "Quelle est l'unité de répartition d'un canary d'agent ?", "a": "La conversation ou l'utilisateur, jamais la requête. Sinon on perd le cache, on risque une erreur 400 et on ne peut rien comparer."},
+    {"q": "Quelle est l'unité de répartition d'un canary d'agent ?", "a": "La conversation ou l'utilisateur, pas la requête. Sinon le cache est réécrit à chaque bascule, on risque une erreur 400 et on ne peut rien comparer. La version se tire au premier message et s'enregistre."},
     {"q": "Que faut-il faire des outils d'écriture en shadow mode ?", "a": "Les remplacer par des simulateurs qui enregistrent l'appel et renvoient un résultat plausible."},
     {"q": "À quoi sert de figer la liste d'outils d'un serveur MCP tiers ?", "a": "À garder la même liste pendant une conversation (cache et thinking), et à voir en revue toute modification faite par le fournisseur."},
     {"q": "Quelles sont les trois conditions d'un vrai rollback d'agent ?", "a": "L'ancienne version du prompt, des outils et du modèle est encore en service, les données écrites restent lisibles par elle, et la combinaison exacte est connue."},
     {"q": "Pourquoi `serverName` n'est-il pas un contrôle de sécurité dans Claude Code ?", "a": "C'est une étiquette choisie par l'utilisateur. Il faut filtrer par `serverUrl` ou `serverCommand`."},
-    {"q": "Que faut-il vérifier avant de choisir une plateforme de fallback ?", "a": "La parité des fonctions utilisées (MCP connector, code execution, Skills, batch), par le même jeu de tests exécuté sur les deux plateformes."}
+    {"q": "Que faut-il vérifier avant de choisir une plateforme de fallback ?", "a": "La parité de toutes les fonctions utilisées, comme le MCP connector, la code execution, les Skills ou le batch, par le même jeu de tests exécuté sur les deux plateformes."}
   ],
   "questions": [
     {
       "id": "mcpp-01", "obj": ["D2.3"], "type": "single", "level": 2, "stem": "Une équipe appelle l'API Claude avec le MCP connector et ne veut pas écrire de boucle d'outils. Elle ajoute un serveur MCP placé dans son réseau, où aucun flux entrant n'est permis. Chaque utilisateur ne doit voir que ses dossiers. Quel montage choisir ?",
       "options": [
-        {"t": "Une URL publique filtrée sur les adresses d'Anthropic, avec OAuth vérifié par le serveur", "ok": false, "why": "Même filtrée, une URL publique reçoit un flux entrant. Bon montage quand le réseau accepte un point d'entrée."},
-        {"t": "Un tunnel MCP ouvert depuis le réseau interne, avec OAuth vérifié par le serveur", "ok": true, "why": "Le lien part de l'intérieur, donc aucun flux entrant. OAuth dit qui appelle, ce qui permet de limiter chacun à ses dossiers."},
-        {"t": "Un tunnel MCP ouvert depuis le réseau interne, avec une plage d'adresses très étroite", "ok": false, "why": "La plage limite les serveurs que le proxy peut joindre. Elle ne dit pas quel utilisateur appelle, donc tous verraient les mêmes dossiers."},
-        {"t": "Un client MCP placé dans l'application, avec les outils passés à Claude par ton code", "ok": false, "why": "Il respecte le réseau, mais demande d'écrire la boucle d'outils. C'est le bon chemin sur Bedrock ou sous zero data retention."}
+        {"t": "Une URL publique ouverte aux seules adresses d'Anthropic, et OAuth vérifié par le serveur", "ok": false, "why": "Même filtrée, une URL publique reçoit un flux entrant. Bon montage quand le réseau accepte un point d'entrée."},
+        {"t": "Un tunnel MCP ouvert depuis le réseau, et OAuth vérifié par le serveur", "ok": true, "why": "Le lien part de l'intérieur, donc aucun flux entrant. OAuth dit qui appelle, ce qui permet de limiter chacun à ses dossiers."},
+        {"t": "Un client MCP placé dans l'application, et OAuth vérifié par le serveur", "ok": false, "why": "Il respecte le réseau, mais demande d'écrire la boucle d'outils. C'est le bon chemin sur Bedrock ou sous zero data retention."},
+        {"t": "Un client MCP placé dans l'application, et une clé de service gardée dans un coffre", "ok": false, "why": "Il faudrait écrire la boucle d'outils, et la clé ne dit pas quel utilisateur appelle. Bon montage pour un outil interne aux données communes à tous."}
       ],
       "takeaway": "Le tunnel règle le chemin réseau. L'autorisation reste au serveur."
     },
     {
-      "id": "mcpp-02", "obj": ["D2.3"], "type": "single", "level": 3, "stem": "En une nuit, la part de conversations où un agent crée un ticket tombe de 40 % à 3 %. Tu n'as rien déployé. Aucun appel d'outil n'est en erreur et la latence est stable. L'agent propose maintenant un formulaire. Le serveur MCP appartient à une autre équipe. Que regarder en premier ?",
+      "id": "mcpp-02", "obj": ["D2.3"], "type": "single", "level": 3, "stem": "En une nuit, la part de conversations où un agent crée un ticket tombe de 40 % à 3 %, pour les mêmes demandes. Ton équipe n'a rien déployé. Aucun appel d'outil n'est en erreur et la latence est stable. L'agent propose maintenant un formulaire. Le serveur MCP appartient à une autre équipe. Que regarder en premier ?",
       "options": [
-        {"t": "Le dernier changement du system prompt de l'agent", "ok": false, "why": "Tu n'as rien déployé cette nuit-là, donc le prompt n'a pas bougé. Première piste si la chute suivait une de tes mises en production."},
-        {"t": "Les droits du compte qui crée les tickets", "ok": false, "why": "Un droit retiré laisserait des appels en erreur. Ici, les appels disparaissent sans aucune erreur."},
-        {"t": "La liste d'outils reçue, comparée à celle de la veille", "ok": true, "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Son propriétaire a pu le changer sans te prévenir."},
-        {"t": "Le quota d'appels fixé par la gateway MCP", "ok": false, "why": "Un quota dépassé renverrait des refus visibles. Il ne pousserait pas l'agent à proposer un formulaire."}
+        {"t": "Le dernier déploiement de l'agent, à côté du précédent", "ok": false, "why": "Ton équipe n'a rien déployé, donc ni le prompt ni le modèle n'ont bougé. Première piste si la chute suivait une de tes mises en production."},
+        {"t": "Les appels en erreur, classés par code et par client", "ok": false, "why": "Il n'y en a aucun : les appels disparaissent sans échouer. Première piste si un droit avait été retiré."},
+        {"t": "La liste d'outils reçue, à côté de celle de la veille", "ok": true, "why": "Un outil qui n'est plus appelé, sans erreur, a souvent été renommé, retiré ou décrit autrement. Son propriétaire a pu le changer sans te prévenir."},
+        {"t": "Les demandes de la nuit, classées par type et par langue", "ok": false, "why": "Les demandes sont les mêmes qu'avant. Première piste si le mélange de trafic avait changé."}
       ],
       "takeaway": "Disparition d'appels sans erreur : compare les définitions d'outils avant de toucher au prompt."
     },
@@ -58,8 +58,8 @@
       "options": [
         {"t": "Tirer la version au début de chaque conversation, et la garder", "ok": true, "why": "Une même conversation passe aujourd'hui d'un jeu d'outils à l'autre. Avec une version fixe, le préfixe reste identique et le thinking reste valide."},
         {"t": "Ramener la version 8 à 1 % des requêtes, puis monter par paliers", "ok": false, "why": "Moins de conversations seraient touchées, mais elles alterneraient encore. Bonne réaction quand la nouvelle version répond mal."},
-        {"t": "Renvoyer vers la version 7 toute requête refusée avec une erreur 400", "ok": false, "why": "La requête repart avec un autre jeu d'outils, donc l'alternance continue. Et le cache reste perdu."},
-        {"t": "Passer la durée du cache de cinq minutes à une heure", "ok": false, "why": "Le préfixe change avec la version, donc il n'y a rien à relire. Bon réglage quand les utilisateurs répondent après dix minutes."}
+        {"t": "Renvoyer vers la version 7 toute requête refusée avec une erreur 400", "ok": false, "why": "La requête repart avec un autre jeu d'outils, donc l'alternance continue, et le cache se réécrit à chaque fois."},
+        {"t": "Passer la durée du cache de cinq minutes à une heure", "ok": false, "why": "Le préfixe change avec la version : garder le cache plus longtemps ne supprime ni les réécritures ni les erreurs 400. Bon réglage quand les utilisateurs répondent après dix minutes."}
       ],
       "takeaway": "On répartit des conversations, pas des requêtes."
     },
@@ -75,7 +75,7 @@
       "takeaway": "Un rollback ramène un ensemble cohérent : prompt, outils, modèle et données lisibles."
     },
     {
-      "id": "mcpp-07", "obj": ["D2.3"], "type": "single", "level": 2, "stem": "Un agent bâti sur l'API ne fait que lire des fiches, à travers le serveur MCP d'un fournisseur. Son `mcp_toolset` n'a aucune configuration. Le fournisseur ajoute l'outil `delete_record`, et l'agent supprime une fiche le lendemain. Quel réglage aurait gardé cet outil hors de portée ?",
+      "id": "mcpp-07", "obj": ["D2.3"], "type": "single", "level": 2, "stem": "Un agent bâti sur l'API Messages ne fait que lire des fiches, à travers le serveur MCP d'un fournisseur. Son `mcp_toolset` n'a aucune configuration. Le fournisseur ajoute l'outil `delete_record`, et l'agent supprime une fiche le lendemain. Quel réglage aurait gardé cet outil hors de portée ?",
       "options": [
         {"t": "`configs` avec `enabled: false` pour chaque outil d'écriture existant", "ok": false, "why": "`delete_record` n'existait pas ce jour-là, donc il serait resté actif. Cela suffit pour un serveur dont tu décides les outils."},
         {"t": "`allowed_hosts` réduit à l'adresse du fournisseur, en réseau `limited`", "ok": false, "why": "L'appel part vers le bon serveur, donc le réseau le laisse passer. Ce réglage bloque un envoi vers un hôte inconnu."},
@@ -95,11 +95,11 @@
       "takeaway": "Un fallback vaut ce que valent ses tests de parité, fonctions côté serveur comprises."
     },
     {
-      "id": "mcpp-09", "obj": ["D2.3"], "type": "single", "level": 2, "stem": "Dans ses managed settings, une organisation limite Claude Code à un seul serveur MCP, avec l'entrée `{\"serverName\": \"github\"}`. Un audit trouve un développeur connecté à un serveur inconnu, qu'il a nommé « github ». Quelle correction ferme la faille ?",
+      "id": "mcpp-09", "obj": ["D2.3"], "type": "single", "level": 2, "stem": "Dans ses managed settings, une organisation limite Claude Code à un seul serveur MCP, avec `allowManagedMcpServersOnly` et l'entrée `{\"serverName\": \"github\"}` dans `allowedMcpServers`. Un audit trouve un développeur connecté à un serveur inconnu, qu'il a nommé « github ». Quelle correction ferme la faille ?",
       "options": [
-        {"t": "Autoriser le serveur par `serverUrl`, au même endroit", "ok": true, "why": "Chacun choisit le nom sur son poste. L'URL désigne le vrai serveur, et le développeur ne peut pas l'emprunter."},
+        {"t": "Remplacer cette entrée par un `serverUrl`, au même endroit", "ok": true, "why": "Chacun choisit le nom sur son poste. L'URL désigne le vrai serveur, et le développeur ne peut pas l'emprunter."},
         {"t": "Ajouter les noms inconnus à la denylist, au même endroit", "ok": false, "why": "Le serveur inconnu s'appelle « github », comme le bon. Filtrer par nom ne sépare pas les deux."},
-        {"t": "Garder le nom, et activer `allowManagedMcpServersOnly`", "ok": false, "why": "Ce réglage empêche un poste d'élargir la liste. L'entrée par nom resterait ouverte à tout serveur appelé « github »."},
+        {"t": "Garder cette entrée, et interdire la commande `claude mcp add`", "ok": false, "why": "Un serveur s'ajoute aussi en modifiant un fichier de configuration. L'entrée par nom resterait ouverte à tout serveur appelé « github »."},
         {"t": "Déclarer le serveur dans le `.mcp.json` du dépôt, relu en équipe", "ok": false, "why": "La revue protège le dépôt. Le développeur peut encore ajouter un serveur dans sa configuration personnelle."}
       ],
       "takeaway": "On autorise une identité vérifiable (URL, commande), pas une étiquette."

@@ -34,19 +34,23 @@
     },
     {
       "q": "Pourquoi un score de confiance du modèle ne remplace-t-il pas un gate ?",
-      "a": "Il n'est pas calibré, il reste élevé quand le modèle est trompé, et une action irréversible sûre à 99 % fait encore un dégât sur cent."
+      "a": "Il n'est pas calibré, il peut rester élevé quand le modèle est trompé, et il ignore l'enjeu : une erreur sur cent suffit pour un dégât irréparable."
     },
     {
-      "q": "Quand `canUseTool` n'est-il jamais appelé ?",
-      "a": "Quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
+      "q": "Quand `canUseTool` n'est-il pas appelé ?",
+      "a": "En général, quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
     },
     {
       "q": "À quoi sert la réponse `defer` d'un hook `PreToolUse` ?",
-      "a": "Elle suspend le tour avec la raison `tool_deferred`. Le processus peut s'arrêter, et la session reprend quand l'humain a décidé."
+      "a": "Elle suspend l'appel : le tour se termine avec la raison `tool_deferred`. Le processus peut s'arrêter, et la session reprend quand l'humain a décidé. Il faut un mode non interactif."
     },
     {
       "q": "Comment confirme-t-on un appel dans les Managed Agents ?",
       "a": "On attend un événement avec `evaluated_permission: \"ask\"`, puis on envoie `user.tool_confirmation` avec l'id de cet événement et `allow` ou `deny`."
+    },
+    {
+      "q": "Quelles cinq voies peuvent éviter un gate posé sur un outil ?",
+      "a": "Une règle d'autorisation large, un outil équivalent (Bash, autre outil MCP), un sous-agent, une reprise avec l'ancien accord, un changement de mode. On contrôle dans le service qui agit, puis on teste chaque voie."
     }
   ],
   "questions": [
@@ -71,12 +75,12 @@
       "takeaway": "Avant de placer un gate, cherche à rendre l'action réversible."
     },
     {
-      "id": "hitl-03", "obj": ["D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, une équipe demande l'accord d'une personne dans `canUseTool` pour l'outil `mcp__billing__refund`. En production, des remboursements partent sans aucune demande. La configuration contient `allowedTools: [\"mcp__billing__*\"]`. Quel changement garantit que chaque remboursement passe par le contrôle ?",
+      "id": "hitl-03", "obj": ["D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, une équipe demande l'accord d'une personne dans `canUseTool` pour l'outil `mcp__billing__refund`, fourni par un prestataire. En production, des remboursements partent sans aucune demande. La configuration contient `allowedTools: [\"mcp__billing__*\"]`. Elle charge aussi les settings de chaque filiale, qui y ajoute ses propres règles `allow`. Quel changement garantit que chaque remboursement passe par une personne ?",
       "options": [
-        {"t": "Passer l'agent en mode `dontAsk`, plus strict que `default`", "ok": false, "why": "Ce mode refuse sans consulter personne, et l'outil reste approuvé d'avance. Bon réglage pour un job de CI."},
-        {"t": "Écrire le nom complet de l'outil dans `allowedTools`", "ok": false, "why": "L'outil resterait approuvé avant d'arriver à `canUseTool`. Utile pour limiter les accords d'avance à un seul outil."},
-        {"t": "Déplacer le contrôle dans un hook `PostToolUse`", "ok": false, "why": "Le remboursement est déjà parti à ce moment-là. Bon endroit pour journaliser ce qui a été fait."},
-        {"t": "Déplacer le contrôle dans un hook `PreToolUse`", "ok": true, "why": "Une règle d'autorisation tranche avant `canUseTool`. Le hook passe en premier et voit chaque appel."}
+        {"t": "Retirer `mcp__billing__*` de `allowedTools`, et garder `canUseTool`", "ok": false, "why": "Une règle `allow` d'une filiale approuverait encore l'outil avant `canUseTool`. Suffisant si `allowedTools` était la seule source de règles."},
+        {"t": "Fixer `settingSources` à `[]`, et garder le contrôle dans `canUseTool`", "ok": false, "why": "`allowedTools` approuverait toujours l'outil d'avance. Nécessaire quand l'agent travaille sur un dépôt inconnu."},
+        {"t": "Déplacer la demande d'accord dans un hook `PreToolUse`", "ok": true, "why": "Le hook passe avant toutes les règles, d'où qu'elles viennent, et voit chaque appel. Une règle d'autorisation tranche avant `canUseTool`."},
+        {"t": "Déplacer la demande d'accord dans une elicitation du serveur MCP", "ok": false, "why": "Le contrôle dépendrait alors du serveur d'un prestataire. L'elicitation sert à un serveur qui a besoin d'une précision."}
       ],
       "takeaway": "`canUseTool` passe en dernier. Une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
     },
@@ -104,7 +108,7 @@
     {
       "id": "hitl-06", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, `canUseTool` attend, et chaque redéploiement du service fait perdre les demandes en cours. Quelle conception convient ?",
       "options": [
-        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, donc un redéploiement ne fait rien perdre."},
+        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, et la session, gardée sur un stockage durable, survit à un redéploiement."},
         {"t": "Un hook `PreToolUse` qui répond `deny`, puis un nouvel essai chaque heure", "ok": false, "why": "Chaque essai consomme des tokens, et Claude peut chercher un autre chemin. Bon choix pour une action interdite."},
         {"t": "Un `canUseTool` qui expire après une heure, puis une escalade", "ok": false, "why": "Un processus attend encore, et un redéploiement fait perdre la demande. Bon choix quand la réponse arrive en quelques minutes."},
         {"t": "Un hook `PostToolUse` qui prévient le juriste, avec une annulation possible", "ok": false, "why": "La déclaration serait envoyée avant l'accord. Bon choix pour une action réversible, relue après coup."}
@@ -143,14 +147,24 @@
       "takeaway": "Interrompre l'agent n'annule pas l'effet déjà parti : clé d'idempotence, puis vérification de l'état réel."
     },
     {
-      "id": "hitl-10", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un relecteur valide des virements à partir d'un paragraphe où l'agent explique sa demande. Il a accepté un virement frauduleux. La facture contenait des instructions cachées, que l'agent a suivies, et son explication paraissait solide. Qu'ajouter en priorité à cet écran ?",
+      "id": "hitl-10", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un relecteur valide des virements à partir d'un paragraphe où l'agent explique sa demande. Il a accepté un virement vers le compte d'un fraudeur. La facture, d'apparence normale, contenait des instructions cachées, que l'agent a suivies. Son explication paraissait solide. Qu'ajouter en priorité à cet écran ?",
       "options": [
-        {"t": "Le compte et le montant exacts, comparés par le code aux paiements passés", "ok": true, "why": "Ces faits ne passent pas par le modèle trompé. Un compte jamais vu saute aux yeux."},
-        {"t": "Un résumé de la facture, rédigé par un second appel à Claude", "ok": false, "why": "Le second appel lirait les mêmes instructions cachées. Bon ajout pour un long document sans risque."},
-        {"t": "Le niveau de confiance de l'agent, avec un seuil d'alerte affiché en rouge", "ok": false, "why": "Un modèle trompé peut se dire très sûr. Le chiffre renforcerait la mauvaise décision."},
-        {"t": "Le nom du relecteur et une case « j'ai vérifié ce virement »", "ok": false, "why": "On saura qui a validé, sans lui donner un fait à vérifier. Bon ajout pour le journal d'audit."}
+        {"t": "L'extrait de la facture qui justifie le virement, avec sa page", "ok": false, "why": "La facture piégée paraît normale, et l'extrait viendrait d'elle. Bon ajout quand la source est sûre et que l'agent peut mal la lire."},
+        {"t": "L'avis d'un second appel à Claude, rendu sur la même facture", "ok": false, "why": "Le second appel lirait les mêmes instructions cachées. Bon ajout contre une erreur de lecture, sur un document sûr."},
+        {"t": "L'accord d'une seconde personne, au-delà d'un certain montant", "ok": false, "why": "Elle lirait le même paragraphe convaincant. Bon ajout pour un enjeu extrême, quand l'écran donne de quoi décider."},
+        {"t": "L'écart avec les paiements déjà faits au même fournisseur", "ok": true, "why": "Ton code calcule cet écart, sans passer par le modèle trompé. Un compte jamais vu saute aux yeux."}
       ],
       "takeaway": "L'humain décide sur des faits calculés hors du modèle, pas sur le plaidoyer de l'agent."
+    },
+    {
+      "id": "hitl-11", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, un hook `PreToolUse` attend l'accord d'une personne avant chaque appel de l'outil `mcp__crm__delete_contact`. Hier, 400 contacts ont disparu sans aucune demande. Les journaux montrent un script Python, écrit par l'agent et lancé avec Bash, qui appelle l'API du CRM. L'agent a besoin de Bash et de cette API pour ses autres tâches. Quel changement protège les contacts, quel que soit le chemin pris ?",
+      "options": [
+        {"t": "Étendre le hook à Bash, et chercher `delete` dans chaque commande", "ok": false, "why": "Le script peut cacher l'appel dans un fichier ou sous un autre nom. Bon complément, qui arrête plus tôt les cas simples."},
+        {"t": "Déplacer la demande d'accord dans `canUseTool`, pour tous les outils", "ok": false, "why": "`canUseTool` passe après les règles d'autorisation, donc il voit moins d'appels que le hook. Il convient quand aucune règle n'approuve l'outil d'avance."},
+        {"t": "Faire refuser par le CRM toute suppression sans preuve d'accord", "ok": true, "why": "Le script, l'outil MCP et un futur sous-agent finissent tous dans le CRM. Le contrôle y porte sur l'effet, pas sur le nom d'un outil."},
+        {"t": "Interdire dans le system prompt les suppressions par script", "ok": false, "why": "Une consigne oriente Claude sans rien bloquer. Utile pour qu'il choisisse l'outil prévu, en plus d'un vrai contrôle."}
+      ],
+      "takeaway": "Un gate sur un outil laisse les autres chemins ouverts. Contrôle l'effet, dans le service qui agit."
     }
   ]
 }

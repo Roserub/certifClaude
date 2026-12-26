@@ -2,7 +2,7 @@
   "cards": [
     {"q": "Quelle question distingue un workflow d'un agent ?", "a": "Qui décide de la prochaine étape : ton code dans un workflow, Claude dans un agent."},
     {"q": "Quels sont les cinq workflows décrits par Anthropic ?", "a": "Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer."},
-    {"q": "Sectioning ou voting : quelle différence ?", "a": "Sectioning : des morceaux différents en même temps, pour la vitesse. Voting : le même travail plusieurs fois, pour la fiabilité. Les deux sont de la parallelization."},
+    {"q": "Sectioning ou voting : quelle différence ?", "a": "Sectioning : des morceaux différents en même temps, pour gagner du temps et concentrer chaque appel. Voting : le même travail plusieurs fois, pour croiser les avis. Les deux sont de la parallelization."},
     {"q": "Parallelization ou orchestrator-workers ?", "a": "Si le code connaît les morceaux avant l'exécution, c'est de la parallelization. Si Claude les découvre, c'est un orchestrateur."},
     {"q": "Quelles sont les trois conditions pour justifier un agent ?", "a": "Un chemin imprévisible, un environnement qui donne un retour réel à chaque action, une erreur supportable."},
     {"q": "Qu'est-ce qu'un gate dans une chaîne de prompts ?", "a": "C'est un contrôle entre deux étapes, écrit en code si possible, qui arrête la chaîne avant qu'une erreur se propage."},
@@ -10,8 +10,11 @@
     {"q": "Quelle mesure compare honnêtement un workflow et un agent ?", "a": "Le coût par tâche réussie, reprise humaine des échecs comprise."},
     {"q": "91 % des trajectoires d'un agent suivent la même séquence. Que faire ?", "a": "Écrire cette séquence en workflow et garder l'agent pour les cas qui sortent du chemin."},
     {"q": "Une Skill peut-elle rendre une étape obligatoire ?", "a": "Non. Elle guide Claude. Une étape obligatoire s'impose dans le code ou dans les droits de l'outil."},
-    {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se gardent, la logique écrite dans le framework se refait."},
-    {"q": "Que contient un LLM augmenté ?", "a": "Un appel à Claude, avec une recherche de documents, des outils et une mémoire. C'est la brique de tous les autres patrons."}
+    {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se réutilisent, la logique écrite dans le framework se refait."},
+    {"q": "Que contient un LLM augmenté ?", "a": "Claude, avec ce dont la tâche a besoin : par exemple une recherche de documents, des outils, une mémoire. C'est la brique de tous les autres patrons."},
+    {"q": "Où une approbation humaine peut-elle s'insérer dans un workflow, et dans un agent ?", "a": "Dans un workflow, entre deux étapes au choix. Dans un agent, sur un appel d'outil ou sur le résultat final, car aucune étape n'est connue d'avance. Une approbation « avant l'étape 4 » demande un patron où l'étape 4 existe dans le code."},
+    {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils limités, en lecture si possible, des plafonds, un critère d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
+    {"q": "Que vérifier avant d'adopter un framework tiers ?", "a": "Qu'on peut lire la requête exacte envoyée au modèle, faire passer un champ récent de l'API, et que les blocs de thinking repartent intacts avec les résultats d'outils."}
   ],
   "questions": [
     {
@@ -29,7 +32,7 @@
       "id": "patterns-02", "obj": ["A1.3"], "type": "single", "level": 2,
       "stem": "Une équipe SRE veut que Claude cherche la cause de ses incidents. Elle a relu ses trente dernières enquêtes : l'une a tenu en deux requêtes de logs, une autre a comparé quatre déploiements, une troisième a demandé onze requêtes de métriques. Aucune ne ressemble aux autres. Les logs pèsent plusieurs téraoctets. Les accès sont en lecture seule. Quel patron convient ?",
       "options": [
-        {"t": "Un agent, avec des outils de lecture et une limite de tours", "ok": true, "why": "Le nombre et l'ordre des requêtes changent à chaque fois, chaque requête donne un retour réel, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
+        {"t": "Un agent, avec des outils de lecture et un plafond de tours", "ok": true, "why": "Le nombre et l'ordre des requêtes changent à chaque fois, chaque requête donne un retour réel, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
         {"t": "Un prompt chaining : logs, déploiements, métriques, puis synthèse", "ok": false, "why": "Les trente enquêtes ont suivi trente parcours différents. Bon patron si elles passaient toujours par les mêmes étapes."},
         {"t": "Un routing, avec un scénario écrit pour chaque type d'incident", "ok": false, "why": "Aucune enquête ne ressemble aux autres, donc aucun type ne se dégage. Bon patron quand quelques pannes connues reviennent sans cesse."},
         {"t": "Un sectioning : les trois sources lues en parallèle, puis une synthèse", "ok": false, "why": "Des téraoctets de logs ne se lisent pas d'un coup, et on ne sait quoi y chercher qu'après les premiers indices. Bon patron quand on sait d'avance quoi lire."}
@@ -49,23 +52,23 @@
     },
     {
       "id": "patterns-04", "obj": ["D1.3"], "type": "single", "level": 2,
-      "stem": "Un agent de support tourne depuis deux mois. Dans 88 % des conversations, il appelle les trois mêmes outils dans le même ordre. Les 12 % restants prennent chacun un chemin différent, parfois long, et sont bien résolus. L'équipe veut réduire le coût et la latence sans perdre en réussite. Quelle évolution choisir ?",
+      "stem": "Un agent de support tourne depuis deux mois. Dans ses traces, aucune séquence d'outils ne domine, quel que soit le type de demande. Une conversation coûte 0,10 € en médiane, et 4 € au p95. Jusqu'à 25 tours, 86 % des demandes sont résolues. Au-delà, presque aucune : un conseiller finit par les reprendre. L'équipe veut réduire le coût sans perdre en réussite. Quelle évolution choisir ?",
       "options": [
-        {"t": "Écrire un workflow pour tout, et confier les cas hors séquence à une personne", "ok": false, "why": "On perdrait les 12 % que l'agent résout bien. Bon choix si un auditeur exigeait un parcours identique pour tous."},
-        {"t": "Garder l'agent pour tout, et abaisser ses limites de tours et de coût", "ok": false, "why": "Les chemins longs sont bien résolus, donc un plafond plus bas en couperait. Bon choix quand les cas longs échouent quand même."},
-        {"t": "Écrire la séquence courante en workflow, et garder l'agent pour le reste", "ok": true, "why": "Le cas courant devient rapide et prévisible. L'agent garde la partie dont on ne connaît pas le chemin."},
-        {"t": "Garder l'agent pour tout, et décrire la séquence courante dans une Skill", "ok": false, "why": "Il suit déjà la séquence, et chaque tour de décision resterait facturé. Bon choix pour transmettre une méthode qu'il applique mal."}
+        {"t": "Écrire la séquence courante en workflow, et garder l'agent pour le reste", "ok": false, "why": "Aucune séquence ne domine, donc il n'y a rien à écrire d'avance. Bon choix quand neuf conversations sur dix suivent le même chemin."},
+        {"t": "Décrire la séquence courante dans une Skill, et en figer la version", "ok": false, "why": "Il n'y a pas de séquence courante à décrire. Bon choix pour transmettre une méthode que l'agent applique mal."},
+        {"t": "Abaisser le plafond de tours, et passer la main plus tôt à un conseiller", "ok": true, "why": "Les cas longs coûtent le plus cher et finissent déjà chez un conseiller. Les arrêter à 25 tours économise sans rien perdre."},
+        {"t": "Placer un routeur devant l'agent, et écrire un prompt par type de demande", "ok": false, "why": "Le chemin varie à l'intérieur de chaque type, et les conversations longues resteraient. Bon choix quand des catégories nettes se traitent différemment."}
       ],
-      "takeaway": "Une trajectoire qui se répète est un workflow que l'agent a découvert pour toi."
+      "takeaway": "Regarde ce que rapportent les cas longs. S'ils ne réussissent pas mieux, un plafond plus bas coûte moins cher et ne perd rien."
     },
     {
       "id": "patterns-05", "obj": ["A1.3"], "type": "single", "level": 2,
       "stem": "Huit équipes rédigent leurs réponses aux appels d'offres avec un prompt de 6 000 tokens, que chacune a copié puis modifié. Les règles juridiques n'y sont plus à jour partout. Chaque équipe tient à garder son application et son propre ordre de travail. Que mettre en commun ?",
       "options": [
-        {"t": "Un serveur MCP, qui ouvre aux équipes la base des offres passées", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
-        {"t": "Une Skill versionnée, tenue par le juridique et chargée par les équipes", "ok": true, "why": "Une source unique, un propriétaire et une version. Chaque application la charge quand la tâche l'appelle, sans changer son ordre de travail."},
-        {"t": "Un workflow en code, qui impose les étapes de rédaction aux équipes", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
-        {"t": "Un sous-agent de relecture, qui vérifie chaque offre dans son propre contexte", "ok": false, "why": "Il lui faudrait lui aussi des règles à jour. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
+        {"t": "Un serveur MCP, qui ouvre la base des offres passées avec les droits de chacun", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
+        {"t": "Une Skill, qui décrit la méthode et se charge quand la tâche l'appelle", "ok": true, "why": "Une source unique, avec un propriétaire et une version. Chaque application la charge sans changer son ordre de travail."},
+        {"t": "Un workflow, qui enchaîne extraction, rédaction et contrôle dans un ordre fixe", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
+        {"t": "Un sous-agent, qui relit chaque offre dans un contexte neuf et rend ses remarques", "ok": false, "why": "Les règles copiées resteraient périmées dans chaque prompt de rédaction. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
       ],
       "takeaway": "Un savoir-faire partagé demande une source unique et versionnée : c'est le rôle d'une Skill."
     },
@@ -73,10 +76,10 @@
       "id": "patterns-06", "obj": ["A1.3"], "type": "single", "level": 3,
       "stem": "Pour des demandes de crédit, le régulateur veut la preuve que chaque dossier est passé par les mêmes contrôles, dans le même ordre, avant toute décision. Un prototype d'agent suit une Skill qui décrit cette procédure. Il respecte l'ordre dans 99,2 % des dossiers. Que fais-tu ?",
       "options": [
-        {"t": "Figer la version de la Skill, et faire approuver chaque changement", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
-        {"t": "Garder l'agent, et faire valider chaque décision finale par un analyste crédit", "ok": false, "why": "L'analyste voit le dossier final, pas l'ordre des contrôles. Bonne mesure quand la loi réserve la décision à une personne."},
-        {"t": "Garder l'agent, et rejouer le soir les dossiers dont la trace s'écarte", "ok": false, "why": "L'écart serait trouvé après la décision, alors que la preuve est exigée avant. Bonne mesure quand une correction différée suffit."},
-        {"t": "Écrire l'ordre des contrôles en code, et garder Claude dans chaque étape", "ok": true, "why": "Le code garantit l'ordre et en laisse la preuve. Claude garde ce qui demande de l'interprétation."}
+        {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
+        {"t": "Enregistrer la trace de chaque dossier, et en auditer un échantillon chaque mois", "ok": false, "why": "L'écart serait trouvé après la décision, et sur quelques dossiers seulement. Bonne mesure quand une correction différée suffit."},
+        {"t": "Faire valider chaque refus par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refus à une personne."},
+        {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre, et son journal en garde la preuve. Claude garde ce qui demande de l'interprétation."}
       ],
       "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."
     },
@@ -105,12 +108,12 @@
     },
     {
       "id": "patterns-09", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Un workflow rédige des rapports en six appels, avec une relecture après chacun. Il a été conçu pour un modèle plus ancien de deux générations. Après la migration, la note de qualité est la même, le coût a monté, et les relectures ne corrigent presque plus rien. Tous les rapports suivent le même plan. Que faire ?",
+      "stem": "Un workflow rédige des rapports en six appels, avec une relecture après chacun. Il a été réglé pour un modèle plus ancien de deux générations, qui sera retiré dans trois mois. Avec le nouveau, la note des experts est la même, le coût a monté, et les relectures ne corrigent presque plus rien. Tous les rapports suivent le même plan. Que faire ?",
       "options": [
-        {"t": "Remplacer les six appels par un agent, et comparer les deux en shadow mode", "ok": false, "why": "Le plan est toujours le même, donc rien n'est à découvrir en route. Bon choix quand les exceptions et les branches se multiplient."},
-        {"t": "Retirer les étapes une par une, et mesurer la qualité et le coût à chaque fois", "ok": true, "why": "Chaque étape repose sur une hypothèse à propos de l'ancien modèle. La mesure dit lesquelles sont devenues inutiles, sans pari global."},
-        {"t": "Revenir au modèle précédent, et garder le découpage qui a été réglé pour lui", "ok": false, "why": "La qualité tient avec le nouveau modèle, et l'ancien sera retiré un jour. Bon rollback quand la migration fait baisser la note."},
-        {"t": "Durcir les critères des relectures, et suivre le nombre de corrections", "ok": false, "why": "La qualité n'a pas bougé : les relectures trouvent peu parce qu'il reste peu à corriger. Bon choix quand des erreurs passent."}
+        {"t": "Confier le rapport à un agent, et le comparer au workflow en shadow mode", "ok": false, "why": "Le plan est toujours le même, donc rien n'est à découvrir en route. Bon choix quand les exceptions et les branches se multiplient."},
+        {"t": "Supprimer les relectures l'une après l'autre, tant que la note se maintient", "ok": true, "why": "Chaque relecture repose sur une hypothèse à propos de l'ancien modèle. La mesure dit lesquelles sont devenues inutiles."},
+        {"t": "Revenir à l'ancien modèle, et relancer la migration avec un canary de 5 %", "ok": false, "why": "La note tient avec le nouveau modèle, et l'ancien part dans trois mois. Bon rollback quand la migration fait baisser la qualité."},
+        {"t": "Revoir les critères des relectures, et les recalibrer sur des notes d'experts", "ok": false, "why": "Les experts donnent la même note : les relectures trouvent peu parce qu'il reste peu à corriger. Bon choix quand des erreurs passent."}
       ],
       "takeaway": "Une béquille écrite pour un ancien modèle se retire après mesure, une à la fois."
     },
@@ -136,6 +139,29 @@
         {"t": "Garder deux essais au plus, puis confier à une personne ce qui échoue encore", "ok": true, "why": "Le gain se concentre sur le deuxième essai. Une fiche sous le seuil après deux essais demande un autre regard, pas un tour de plus."}
       ],
       "takeaway": "Une boucle de critique se règle avec la courbe des essais : garde les tours qui font monter la mesure, coupe les autres."
+    },
+    {
+      "id": "patterns-12", "obj": ["A1.3"], "type": "single", "level": 3,
+      "stem": "Chez un voyagiste, un agent instruit les réclamations : il enquête, estime un montant, puis envoie une proposition au client. L'enquête suit un chemin différent à chaque dossier, et l'agent la réussit bien. La direction exige maintenant qu'une personne valide chaque estimation avant l'envoi, avec une preuve pour chaque dossier. Que changer ?",
+      "options": [
+        {"t": "Demander à l'agent, dans son system prompt, d'attendre l'accord d'une personne après l'estimation", "ok": false, "why": "Une consigne est suivie le plus souvent, sans garantie, et elle ne laisse aucune preuve. Elle suffirait pour une simple préférence."},
+        {"t": "Soumettre à une personne chaque appel d'outil de l'agent, au fur et à mesure de l'enquête", "ok": false, "why": "La personne approuverait surtout des lectures sans risque, et finirait par cliquer sans lire. Ce contrôle se réserve aux outils sensibles."},
+        {"t": "Écrire l'estimation, l'accord et l'envoi dans le code, et garder l'agent pour l'enquête", "ok": true, "why": "L'accord se place entre deux étapes que le code connaît, et chaque passage laisse une trace. L'agent garde la seule étape dont le chemin varie."},
+        {"t": "Écrire toute l'instruction en workflow, avec une branche pour chaque forme d'enquête connue", "ok": false, "why": "L'enquête change à chaque dossier, donc les branches ne finiraient jamais. Bon choix si les enquêtes suivaient quelques chemins fixes."}
+      ],
+      "takeaway": "Une approbation obligatoire se pose entre deux étapes écrites dans le code. L'agent garde l'étape ouverte, pas le parcours."
+    },
+    {
+      "id": "patterns-13", "obj": ["A1.3"], "type": "multi", "level": 2,
+      "stem": "Un workflow traite des sinistres en six étapes. Une seule, la recherche des circonstances, est confiée à un agent, avec des outils en lecture. Hier, cet agent a tourné deux heures. Le code a ensuite rangé son brouillon comme un résultat, avec le nom d'un témoin qui n'apparaît nulle part dans le dossier. Quelles protections manquaient autour de cette étape ? Choisis trois réponses.",
+      "options": [
+        {"t": "Un plafond de tours et de dépense, propre à cette étape", "ok": true, "why": "Une étape ouverte n'a pas de fin naturelle. Le plafond borne sa durée et son coût."},
+        {"t": "Un effort plus élevé, pour une enquête plus approfondie", "ok": false, "why": "Il peut réduire les erreurs, mais il n'arrête pas un agent et ne vérifie rien. Bon levier quand le raisonnement est trop court."},
+        {"t": "Un contrôle en code, qui cherche chaque nom cité dans le dossier", "ok": true, "why": "Le témoin inventé aurait été trouvé avant l'étape suivante. Ce contrôle est exact et peu coûteux."},
+        {"t": "Un seul agent pour les six étapes, qui garde tout le contexte", "ok": false, "why": "Cinq étapes fixes perdraient leur ordre garanti, et la même erreur irait plus loin. Bon choix quand aucune étape n'est connue d'avance."},
+        {"t": "Une branche vers un gestionnaire, quand l'agent n'a pas terminé", "ok": true, "why": "Sans issue prévue pour une enquête incomplète, le code prend le brouillon pour un résultat."}
+      ],
+      "takeaway": "Un agent dans un workflow se borne comme un service externe : plafond, contrôle au retour, issue prévue en cas d'arrêt."
     }
   ]
 }

@@ -29,6 +29,6 @@
     { "leg": "Devant un problème MCP, demande d'abord <b>qui est le client</b>. Tu sauras d'où part l'appel, où vit le secret et où poser le contrôle.",
       "flux": [[["claude", "connector", "rose"], ["claude", "hote", "rose"]], [["connector", "public", "rose"], ["hote", "client", "turq"]], ["client", "crm", "turq"]], "on": ["claude", "connector", "public", "hote", "client", "crm"],
       "txt": { "qui": "à vérifier" },
-      "ecran": "[j]Où tourne le client MCP ?[/]\n\nClaude Code      [v]ton poste[/]\nAgent SDK        [v]ton code[/]\nton client MCP   [v]ton code[/]\n\nMCP connector    [r]Anthropic[/]\nManaged Agents   [r]Anthropic[/]" }
+      "ecran": "[j]Où tourne le client MCP ?[/]\n\nClaude Code      [v]ton poste[/]\nAgent SDK        [v]ton code[/]\nton client MCP   [v]ton code[/]\n\nMCP connector    [r]Anthropic[/]\nManaged Agents   [r]Anthropic[/]\n[j]// sauf version auto-hébergée[/]" }
   ]
 }

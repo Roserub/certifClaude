@@ -25,11 +25,11 @@
  "portes": {
   "qui-fait-quoi": {
    "dessin": "feuille",
-   "accroche": "Claude demande. Il ne fait rien d'autre."
+   "accroche": "Claude demande. Qui agit ?"
   },
   "la-boucle-dans-le-detail": {
    "dessin": "engrenage",
-   "accroche": "Cinq règles que l'examen déguise en bugs"
+   "accroche": "Cinq règles, et un bug pour chaque oubli"
   },
   "ecrire-un-outil-que-claude-utilise-bien": {
    "dessin": "etiquette",

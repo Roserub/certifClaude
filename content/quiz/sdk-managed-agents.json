@@ -21,8 +21,8 @@
       "a": "Il ne reçoit que les appels encore non tranchés. Un outil pré-approuvé n'y passe pas. Un hook `PreToolUse` voit tous les appels."
     },
     {
-      "q": "Où placer une validation humaine avec le Tool Runner ?",
-      "a": "La documentation conseille d'écrire la boucle à la main. Si tu gardes le Tool Runner, mets le contrôle dans la fonction de l'outil : cela marche dans tous les SDK."
+      "q": "Où placer une validation humaine avec le tool runner ?",
+      "a": "La documentation conseille d'écrire la boucle à la main. Si tu gardes le tool runner, mets le contrôle dans la fonction de l'outil : cela marche dans tous les SDK."
     },
     {
       "q": "Quels sont les quatre objets de Managed Agents ?",
@@ -47,6 +47,10 @@
     {
       "q": "Dans l'Agent SDK, dans quel ordre un appel est-il tranché ?",
       "a": "`tools` (l'outil existe-t-il), hook `PreToolUse`, règles `deny`, règles `ask`, mode et `allowedTools`, puis `canUseTool` pour ce qui reste."
+    },
+    {
+      "q": "Un agent s'est arrêté. Quels arrêts se reprennent, et lequel est définitif ?",
+      "a": "Se reprennent : `requires_action` (répondre), `budget_reached` (relever le plafond), `error_max_turns` et `error_max_budget_usd` dans l'Agent SDK (`resume` avec une limite plus haute). Définitif : `terminated`, donc nouvelle session."
     }
   ],
   "questions": [
@@ -129,7 +133,7 @@
           "why": "Le montage est solide, mais il faut un cluster et quelqu'un pour le tenir. Ce serait le bon choix si l'historique devait rester chez eux."
         },
         {
-          "t": "Le Tool Runner, avec une fonction par commande de test autorisée",
+          "t": "Le tool runner, avec une fonction par commande de test autorisée",
           "ok": false,
           "why": "Il faudrait héberger le processus pendant une heure et construire la sandbox et la reprise. Il convient à quelques fonctions métier, sans shell ni fichiers."
         },
@@ -196,7 +200,7 @@
         {
           "t": "Le serveur MCP a échoué plusieurs fois, et la session a abandonné",
           "ok": false,
-          "why": "Un échec laisserait des erreurs d'outil et `retries_exhausted`. L'énoncé n'en signale aucune."
+          "why": "Un échec laisserait des erreurs d'outil ou un événement `session.error`. L'énoncé n'en signale aucun."
         },
         {
           "t": "La session attend une confirmation que le client n'envoie pas",
@@ -321,7 +325,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une entreprise a choisi l'Agent SDK pour tous ses agents. Cinq équipes demandent à s'en passer, pour appeler la Messages API avec le Tool Runner ou avec leur propre boucle. Quelles demandes sont justifiées ? Choisis deux réponses.",
+      "stem": "Une entreprise a choisi l'Agent SDK pour tous ses agents. Cinq équipes demandent à s'en passer, pour appeler la Messages API avec le tool runner ou avec leur propre boucle. Quelles demandes sont justifiées ? Choisis deux réponses.",
       "options": [
         {
           "t": "Un agent de livraison doit faire approuver chaque `git push` par un humain",
@@ -331,7 +335,7 @@
         {
           "t": "Un assistant de facturation appelle trois fonctions métier, sans fichiers",
           "ok": true,
-          "why": "Le harness apporterait un sous-processus par session et des outils inutiles. Une boucle courte ou le Tool Runner suffit."
+          "why": "Le harness apporterait un sous-processus par session et des outils inutiles. Une boucle courte ou le tool runner suffit."
         },
         {
           "t": "Un agent de migration doit reprendre sa conversation après une panne",
@@ -358,27 +362,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un programme utilise l'Agent SDK avec `maxTurns: 10`, et enregistre le texte du dernier message comme diagnostic. Certains diagnostics s'arrêtent au milieu de l'enquête. D'autres ne contiennent qu'un message de connexion refusée par l'API. Quelle modification empêche d'enregistrer ces deux sortes de faux résultats ?",
+      "stem": "Un programme utilise l'Agent SDK avec `maxTurns: 40`, et enregistre le texte du message `result` comme diagnostic. Les enquêtes finissent toujours en moins de dix tours. Certains matins, pourtant, la base contient des « diagnostics » qui disent seulement que la connexion à l'API a été refusée. Quelle modification empêche de les enregistrer ?",
       "options": [
         {
-          "t": "Lire `subtype` et `is_error` dans le message `result` avant d'enregistrer",
+          "t": "Enregistrer seulement si `subtype` vaut `success`",
+          "ok": false,
+          "why": "Quand l'API est injoignable, `subtype` vaut encore `success`. Ce test écarte les arrêts par limite de tours ou par budget."
+        },
+        {
+          "t": "Enregistrer le dernier message de l'assistant, au lieu du `result`",
+          "ok": false,
+          "why": "Ce texte ne dit pas si l'enquête a abouti : seul le `result` porte les champs de fin. Utile pour garder la trace d'une conversation."
+        },
+        {
+          "t": "Enregistrer seulement si `is_error` vaut `false`",
           "ok": true,
-          "why": "`subtype` signale l'arrêt par limite de tours. `is_error` signale la panne de l'API, que `subtype` ne montre pas."
+          "why": "`is_error` passe à `true` quand l'API refuse la requête, alors que `subtype` n'en montre rien. Garde aussi le test de `subtype`, pour les arrêts par limite."
         },
         {
-          "t": "Lire `subtype` dans le message `result`, et ne garder que `success`",
+          "t": "Reprendre la session avec `resume`, avant de l'enregistrer",
           "ok": false,
-          "why": "L'arrêt à dix tours est bien écarté. Mais quand l'API est injoignable, `subtype` vaut encore `success`."
-        },
-        {
-          "t": "Porter `maxTurns` à 40, pour que l'enquête ait le temps d'aboutir",
-          "ok": false,
-          "why": "Moins d'enquêtes seront coupées, mais une panne de l'API sera toujours enregistrée. C'est un bon réglage une fois les arrêts détectés."
-        },
-        {
-          "t": "Poursuivre chaque session avec `resume`, pour que l'agent puisse conclure",
-          "ok": false,
-          "why": "Il faut d'abord savoir quelles sessions sont inachevées. La reprise convient ensuite aux enquêtes arrêtées par la limite de tours."
+          "why": "L'API refuserait encore la connexion, et rien ne dirait au programme que le texte est faux. Bon choix une fois l'échec détecté."
         }
       ],
       "takeaway": "Une fin de flux n'est pas une réussite. Lis `subtype` et `is_error`."
@@ -446,6 +450,39 @@
         }
       ],
       "takeaway": "Place chaque responsabilité : boucle, outils, historique. Une seule exigence de lieu suffit à éliminer un runtime."
+    },
+    {
+      "id": "sma-13",
+      "obj": [
+        "D1.2",
+        "A7.2"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Au matin, trois exécutions sont arrêtées, et leurs journaux montrent des progrès réguliers. A : un `query()` de l'Agent SDK a rendu `error_max_turns`. B : une session Managed Agents est `idle`, avec `budget_reached`. C : une autre session est `terminated`, après une erreur. Que fais-tu ?",
+      "options": [
+        {
+          "t": "Relancer A, B et C depuis le début, avec des limites deux fois plus hautes",
+          "ok": false,
+          "why": "A et B ont gardé leur conversation, et leur travail serait payé deux fois. Repartir de zéro se défend si l'agent tournait en rond."
+        },
+        {
+          "t": "Reprendre A avec `resume`, puis envoyer « continue » à B et à C",
+          "ok": false,
+          "why": "Au plafond, B refuse tout nouveau message. C n'accepte plus rien. Ce message conviendrait à une session `idle` avec `end_turn`."
+        },
+        {
+          "t": "Reprendre A avec plus de tours, relever le plafond de B, recréer C",
+          "ok": true,
+          "why": "Les limites de A et de B se relèvent, et le travail reprend où il s'était arrêté. Seul `terminated` impose une nouvelle session."
+        },
+        {
+          "t": "Reprendre A avec plus de tours, et attendre que B et C repartent seules",
+          "ok": false,
+          "why": "B ne repart qu'après un changement de plafond, et C ne repartira pas. L'attente convient au statut `rescheduling`, qui réessaie seul."
+        }
+      ],
+      "takeaway": "Arrêté ne veut dire ni fini ni perdu : une limite se relève, `terminated` se remplace."
     }
   ]
 }

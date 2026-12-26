@@ -3,17 +3,19 @@
     {"q": "Quelle différence entre transcript et outcome ?", "a": "Le transcript est la trace de l'essai (messages, appels d'outils). L'outcome est l'état final réel de l'environnement, par exemple la ligne en base. L'agent peut annoncer un succès que l'outcome dément."},
     {"q": "Dans quel ordre construit-on une eval à partir d'un processus métier ?", "a": "Étapes du processus, coût de chaque erreur, critère mesurable, grader, puis seuil fixé avant de lancer."},
     {"q": "pass@k ou pass^k pour un agent face au client ?", "a": "pass^k : la probabilité de réussir à chaque fois sur k essais. À 75 % par essai, pass^3 vaut 42 %, alors que pass@3 vaut 98 %."},
-    {"q": "Quelle différence entre eval de capacité et eval de régression ?", "a": "La capacité part d'un taux bas et montre une marge de progrès. La régression reste proche de 100 % et une baisse déclenche une alerte."},
+    {"q": "Quelle différence entre eval de capacité et eval de régression ?", "a": "L'eval de capacité part d'un taux bas et montre les progrès. L'eval de régression doit rester proche de 100 %, et une baisse déclenche une alerte."},
     {"q": "Que faire d'une eval saturée ?", "a": "La garder dans la suite de régression et écrire des tâches plus dures pour retrouver un signal."},
     {"q": "Pourquoi repondérer le score d'un golden set ?", "a": "Les cas rares et graves y sont surreprésentés pour être mesurables. Le score global se recalcule avec les parts réelles du trafic, et chaque tranche se publie à part."},
     {"q": "Quand noter la trajectoire d'un agent ?", "a": "Quand une règle de processus existe (demander une approbation, ne pas lire un secret) ou pour comprendre un échec. Sinon, on note l'outcome."},
-    {"q": "Contamination ou surajustement ?", "a": "Contamination : le modèle peut voir la réponse (few-shot, fichier, historique d'un essai précédent). Surajustement : l'équipe a réglé le prompt sur les cas qui servent à annoncer le score."},
+    {"q": "Contamination ou surajustement ?", "a": "Contamination : le modèle a vu la réponse (exemple du prompt, fichier, historique d'un essai précédent, données d'entraînement pour un test public). Surajustement : l'équipe a réglé le prompt sur les cas qui servent à annoncer le score."},
     {"q": "Quelles sont les six dimensions à passer en revue après une panne non détectée ?", "a": "Exactitude, groundedness, latence, coût, sûreté, sécurité. Puis les tranches de trafic et la forme d'interaction."},
     {"q": "Comment valider une nouvelle métrique écrite après un incident ?", "a": "Rejouer la panne : la métrique passe au rouge sur la version fautive et au vert sur la version saine."},
-    {"q": "Un cas échoue à 0 % sur tous les essais et toutes les versions. Première hypothèse ?", "a": "Le cas ou le grader est cassé. Passe une solution de référence dans le grader avant d'accuser le modèle."},
+    {"q": "Un modèle récent obtient 0 % sur un cas, après de nombreux essais. Première hypothèse ?", "a": "Le cas est mal écrit ou le grader est faux, plus souvent que le modèle n'est trop faible. Vérifie que le grader accepte une solution que tu sais juste."},
     {"q": "`recall@20` excellent, `recall@3` médiocre : où est le défaut du retrieval ?", "a": "Dans l'ordre. Le bon passage est trouvé mais mal classé. MRR et nDCG le montrent aussi, et un reranking est la correction naturelle."},
     {"q": "Un document a 12 champs, justes à 97 % chacun. Combien de documents sont entièrement justes ?", "a": "Environ 69 %, si les erreurs sont indépendantes (0,97 puissance 12). Si un seul champ faux fait rejeter le document, c'est ce chiffre qui pilote."},
-    {"q": "Comment mesurer ce qui manque dans un résumé ou une traduction ?", "a": "Partir de la **source** : lister les éléments obligatoires, puis compter ceux que l'on retrouve. Noter seulement la sortie ne montre jamais une omission."}
+    {"q": "Comment mesurer ce qui manque dans un résumé ou une traduction ?", "a": "Partir de la **source** : lister les éléments obligatoires, puis compter ceux que l'on retrouve. Noter seulement la sortie laisse passer les omissions."},
+    {"q": "Comment reconnaître une métrique indirecte (*proxy metric*) qui trompe ?", "a": "Elle peut monter alors que les dossiers restent mal réglés : longueur des réponses, satisfaction seule, score d'un benchmark public. Elle sert de signal d'appoint et ne suffit jamais, seule, pour autoriser une release."},
+    {"q": "Evals vertes et production mauvaise, sur les mêmes questions. Que comparer d'abord ?", "a": "Les deux requêtes telles qu'elles partent : modèle servi, effort, `max_tokens`, version du prompt et des outils, index, filtres de droits. Ensuite, évaluer le lot versionné qui sera déployé."}
   ],
   "questions": [
     {
@@ -40,12 +42,12 @@
     },
     {
       "id": "evals-03", "obj": ["A4.2", "D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant reçoit 90 % de demandes simples et 10 % de demandes sensibles, où une erreur finit en litige. Le lot de test contient 50 cas de chaque type. La version candidate réussit 98 % des cas simples et 72 % des cas sensibles. Quels chiffres présenter au comité qui décide de la release ?",
+      "stem": "L'assistant d'une boutique reçoit 80 % de demandes sur des commandes et 20 % sur des retours, où une erreur finit en litige. Le lot de test contient 60 cas de commandes et 40 de retours. La version candidate réussit 95 % des premiers et 70 % des seconds. Quels sont les deux chiffres les plus utiles au comité qui décide de la release ?",
       "options": [
-        {"t": "85 % au global, et 98 % sur les demandes simples", "ok": false, "why": "85 % suppose que la moitié du trafic est sensible. Et la tranche où l'erreur coûte cher reste cachée."},
-        {"t": "85 % au global, et 72 % sur les demandes sensibles", "ok": false, "why": "La tranche est la bonne, le global est faux : le lot a grossi exprès les cas sensibles. Juste si le trafic était moitié-moitié."},
-        {"t": "95,4 % au global, et 98 % sur les demandes simples", "ok": false, "why": "Le global est bien repondéré, mais le comité ne voit pas que plus d'un quart des demandes sensibles échoue."},
-        {"t": "95,4 % au global, et 72 % sur les demandes sensibles", "ok": true, "why": "0,90 × 98 + 0,10 × 72 = 95,4 : c'est ce que vit le trafic. La tranche sensible garde son propre seuil et peut bloquer seule la release."}
+        {"t": "90 % au global, et 70 % sur les retours", "ok": true, "why": "0,80 × 95 + 0,20 × 70 = 90 : c'est ce que vit le trafic. Les retours gardent leur propre minimum, et peuvent bloquer seuls la release."},
+        {"t": "85 % au global, et 70 % sur les retours", "ok": false, "why": "La tranche est la bonne, le global est faux : le lot a grossi exprès les retours. Juste si 40 % du trafic portait sur des retours."},
+        {"t": "90 % au global, à 5 points près", "ok": false, "why": "Le global est bien repondéré, mais le comité ne voit pas que trois retours sur dix échouent. Cette marge suffit quand aucune tranche n'est critique."},
+        {"t": "85 % au global, à 7 points près", "ok": false, "why": "C'est la moyenne brute du lot, pas celle du trafic, et la tranche qui coûte cher reste cachée. Juste pour un lot tiré au hasard dans le trafic."}
       ],
       "takeaway": "Score global repondéré par le trafic, et un minimum par tranche critique."
     },
@@ -85,14 +87,14 @@
     },
     {
       "id": "evals-07", "obj": ["A4.1", "D5.1"], "type": "single", "level": 2,
-      "stem": "Un assistant documentaire cite toujours une source, et le moteur ramène les bons documents. Pourtant, 8 % des réponses sont contestées, presque toujours juste après que l'utilisateur a ouvert la page citée. La suite vérifie l'exactitude sur 100 questions connues et la présence d'une citation. Quelle métrique ajouter en premier ?",
+      "stem": "Un assistant documentaire aide les agents d'une mairie. Sa suite mesure l'exactitude sur 100 questions tirées du corpus, et la fidélité de chaque phrase au passage cité : 96 % et 98 %. Pourtant, 8 % des réponses sont contestées. Presque toutes portent sur des démarches transférées à la région : l'assistant décrit alors, fidèlement, la démarche municipale la plus proche. Quelle métrique ajouter en premier ?",
       "options": [
-        {"t": "La part des affirmations soutenues par le passage qu'elles citent", "ok": true, "why": "C'est la groundedness, la dimension absente. La présence d'une citation ne dit rien de son contenu."},
-        {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Le moteur ramène déjà les bons documents. Bonne métrique quand la réponse souffre d'un passage manquant."},
-        {"t": "La part des réponses qui portent au moins une citation par phrase", "ok": false, "why": "Elle compte des citations sans les lire, comme la suite actuelle. Bonne métrique quand des phrases arrivent sans source."},
-        {"t": "La part des questions sans réponse où l'assistant s'abstient", "ok": false, "why": "Elle vise les questions hors corpus, pas le lien entre une phrase et son passage. Bonne métrique quand il répond à tout."}
+        {"t": "La part des questions hors corpus où l'assistant s'abstient", "ok": true, "why": "La suite ne contient que des questions qui ont une réponse. Personne ne mesure ce que fait l'assistant quand il n'y en a pas."},
+        {"t": "La part des affirmations soutenues par le passage cité", "ok": false, "why": "Elle est déjà mesurée, à 98 %, et ces réponses décrivent fidèlement leur source. Bonne métrique quand la citation ne dit pas ce que dit la phrase."},
+        {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Aucun passage utile n'existe pour ces questions. Bonne métrique quand la réponse est dans le corpus et que le moteur la manque."},
+        {"t": "La part des réponses tirées de la dernière version du document", "ok": false, "why": "Les fiches municipales sont justes, elles répondent à une autre question. Bonne métrique quand un ancien tarif reste dans l'index."}
       ],
-      "takeaway": "Une citation présente n'est pas une citation fidèle : mesure le soutien de chaque affirmation."
+      "takeaway": "Une suite faite seulement de questions qui ont une réponse ne voit jamais l'assistant répondre à côté : mesure aussi l'abstention."
     },
     {
       "id": "evals-08", "obj": ["D5.1"], "type": "single", "level": 2,
@@ -130,14 +132,14 @@
     },
     {
       "id": "evals-11", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, `recall@20` vaut 95 % et `recall@3` vaut 48 %. Quand le bon passage est envoyé, la réponse est juste 97 fois sur 100. Quelle action a le plus de chances d'améliorer l'exactitude ?",
+      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, avec un seul passage utile chacune, `recall@20` vaut 96 % et `recall@3` vaut 94 %. Pourtant, 63 % des réponses seulement sont justes. Les autres citent la règle et oublient souvent l'exception, écrite deux lignes plus bas dans le même passage. Quelle étape corriger en premier ?",
       "options": [
-        {"t": "Préciser dans le prompt comment exploiter les passages reçus", "ok": false, "why": "Claude réussit déjà à 97 % quand il a le bon passage. Bonne action si le recall était haut et l'exactitude basse."},
-        {"t": "Ajouter un reranker, qui reclasse les 20 candidats avant la coupure", "ok": true, "why": "Le bon passage est presque toujours trouvé, mais mal classé. Le reranker agit sur l'étape fautive."},
-        {"t": "Redécouper les textes par article, puis réindexer tout le corpus", "ok": false, "why": "`recall@20` à 95 % montre que le moteur trouve les passages. Bonne action si `recall@20` était bas lui aussi."},
-        {"t": "Ajouter une recherche par mots-clés à la recherche par le sens", "ok": false, "why": "Elle ramène des candidats absents, or ils sont déjà là dans 95 % des cas. Bonne action pour des références exactes ratées."}
+        {"t": "Le classement des candidats, avec un reranker avant la coupure", "ok": false, "why": "Entre 20 et 3 passages, le recall ne perd que 2 points : le classement est bon. Bonne action si `recall@3` tombait à 50 %."},
+        {"t": "La rédaction de la réponse, avec une consigne sur l'usage des passages", "ok": true, "why": "Le bon passage arrive 94 fois sur 100, et la réponse est juste 63 fois. La perte se produit après la recherche."},
+        {"t": "La recherche des candidats, avec des mots-clés en plus du sens", "ok": false, "why": "Les bons passages sont déjà trouvés dans 96 % des cas. Bonne action pour des références exactes que le sens ne ramène pas."},
+        {"t": "Le découpage des textes, avec un passage court pour chaque alinéa", "ok": false, "why": "L'exception est aujourd'hui dans le passage envoyé, et ce découpage l'en séparerait. Bonne action quand un passage mélange plusieurs sujets."}
       ],
-      "takeaway": "Compare le recall large et le recall étroit : un grand écart désigne le classement, pas l'index."
+      "takeaway": "Note le retrieval à part : si le bon passage arrive et que la réponse est fausse, corrige la génération."
     },
     {
       "id": "evals-12", "obj": ["A4.2"], "type": "single", "level": 2,
@@ -160,6 +162,17 @@
         {"t": "La part des phrases sur lesquelles deux juges sont d'accord", "ok": false, "why": "Deux juges d'accord sur des phrases justes ne voient pas ce qui manque. Bonne métrique pour calibrer un juge."}
       ],
       "takeaway": "Une omission ne se voit qu'en partant de la source. Pour un élément de sécurité, le seuil est 100 %."
+    },
+    {
+      "id": "evals-14", "obj": ["A4.2", "D5.1"], "type": "single", "level": 2,
+      "stem": "Un agent de commande lit un bon, vérifie le stock avec un outil, puis réserve. L'équipe veut remplacer son modèle par une version plus récente. Sur 400 bons, la lecture passe de 95 % à 98 % de champs justes, avec le même prompt. Le chef de projet veut basculer sur ce résultat. Que faut-il évaluer avant de décider ?",
+      "options": [
+        {"t": "La lecture seule, sur un lot plus grand, pour resserrer l'intervalle de confiance", "ok": false, "why": "Le gain de lecture serait mieux connu, et le reste de l'agent toujours inconnu. Bon choix pour décider d'un changement du prompt de lecture."},
+        {"t": "Des commandes entières, du bon reçu jusqu'à la réservation écrite en base", "ok": true, "why": "Un nouveau modèle peut changer le choix des outils, les refus et la longueur des réponses. Seule une tâche de bout en bout montre qu'il vérifie encore le stock."},
+        {"t": "Le rang des deux modèles, sur un benchmark public d'agents à outils", "ok": false, "why": "Ses tâches et ses outils ne sont pas les tiens. Bon choix pour présélectionner deux ou trois modèles à essayer."},
+        {"t": "La recherche du stock seule, avec le recall et la précision de l'outil", "ok": false, "why": "L'outil n'a pas changé, c'est le modèle qui l'appelle. Bon choix après un changement d'index ou de reranker."}
+      ],
+      "takeaway": "Un prompt se juge sur l'étape touchée. Un modèle se juge sur la tâche entière, car tout son comportement peut bouger."
     }
   ]
 }

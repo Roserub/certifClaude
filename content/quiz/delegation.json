@@ -5,12 +5,12 @@
     {"q": "Quel acteur prend une règle exacte, comme un plafond ou un calcul de dates ?", "a": "Le code. Il coûte moins cher, donne chaque fois le même résultat, et impose la règle au lieu de la suggérer."},
     {"q": "Que faut-il à un valideur humain pour que sa validation compte ?", "a": "L'information, la compétence, le temps, et le pouvoir de dire non."},
     {"q": "Quels chiffres trahissent une validation de pure forme ?", "a": "Un temps médian de quelques secondes et un taux d'accord proche de 100 %."},
-    {"q": "Qu'est-ce que le biais d'automatisation (automation bias) ?", "a": "La tendance à approuver ce que propose la machine sans vérifier, surtout quand le temps manque. On la traite en réduisant le nombre de cas à valider."},
+    {"q": "Qu'est-ce que le biais d'automatisation (automation bias) ?", "a": "La tendance à approuver ce que propose la machine sans vérifier, surtout quand le temps manque. On la réduit en limitant le nombre de cas à valider."},
     {"q": "Zéro erreur sur 300 cas : quel taux d'erreur reste possible à 95 % de confiance ?", "a": "Environ 1 %, soit 3 divisé par 300 (règle des 3/n)."},
     {"q": "Quels sont les cinq paliers d'autonomie de ce cours ?", "a": "Shadow mode, prépare, agit sur accord, agit dans des bornes, agit sous alerte."},
     {"q": "Pourquoi un changement de modèle fait-il redescendre d'un palier ?", "a": "La preuve portait sur l'ancien système. Il faut la refaire, au moins sur les cas sensibles."},
     {"q": "Que sont les 4D du cadre AI Fluency ?", "a": "Delegation, Description, Discernment, Diligence."},
-    {"q": "Managed Agents : quelle politique d'outil garantit qu'une personne voit l'appel avant son exécution ?", "a": "`always_ask`. Le mode `auto` peut exécuter un appel jugé sûr sans que personne ne le voie."}
+    {"q": "Managed Agents : quelle politique d'outil garantit qu'une personne voit l'appel avant son exécution ?", "a": "`always_ask`, si ton application montre l'appel à une personne avant de répondre. Le mode `auto` peut laisser passer un appel jugé sûr sans que personne ne le voie."}
   ],
   "questions": [
     {
@@ -29,17 +29,17 @@
         {"t": "Relire chaque réponse pendant au moins une minute, avec une grille de critères", "ok": false, "why": "Il faudrait 50 heures par jour, et l'équipe en a une trentaine. Bonne règle quand le volume tient dans le temps disponible."},
         {"t": "Relire 150 réponses par jour, tirées au hasard, santé comprise", "ok": false, "why": "Un tirage au hasard ne verrait qu'environ 6 réponses de santé. Il suffirait si toutes les erreurs avaient le même poids."},
         {"t": "Relire à fond les 120 réponses de santé, et un échantillon des autres", "ok": true, "why": "L'enjeu est concentré dans ces 120 réponses. L'échantillon mesure le reste, où une erreur se rattrape."},
-        {"t": "Relire à fond les réponses de santé où Claude se dit le moins sûr", "ok": false, "why": "Une confiance déclarée ne dit rien tant qu'elle n'est pas comparée à des cas étiquetés. Une erreur sûre d'elle passerait."}
+        {"t": "Relire à fond les réponses de santé où Claude se dit le moins sûr", "ok": false, "why": "Une confiance déclarée ne dit rien tant qu'elle n'est pas comparée à des cas étiquetés. Une erreur que Claude annonce avec assurance passerait."}
       ],
       "takeaway": "Une validation que l'équipe n'a pas le temps de faire ne protège de rien. Concentre-la."
     },
     {
-      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refus. Le service juridique exige qu'une personne réponde de chaque refus devant le candidat. Quelle organisation proposer ?",
+      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refus. Le service juridique exige qu'une personne puisse répondre de chaque refus devant le candidat. Quelle organisation proposer ?",
       "options": [
-        {"t": "L'agent envoie chaque refus après 24 heures, sauf si un recruteur s'y oppose", "ok": false, "why": "Si personne ne regarde, le refus part sans que quelqu'un l'ait décidé. Bon montage pour un message qui n'engage personne."},
-        {"t": "L'agent envoie les refus, et un recruteur en relit 5 % chaque semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refus n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
-        {"t": "L'agent envoie les refus, et la DRH signe la liste complète chaque mois", "ok": false, "why": "La DRH signe après l'envoi, sans avoir vu les dossiers ni pu dire non. C'est un tampon, pas une décision."},
-        {"t": "L'agent prépare chaque refus avec ses motifs, et un recruteur le décide", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refus. À deux minutes par dossier, la charge reste sous 70 heures par mois."}
+        {"t": "L'agent clôt les dossiers standards, et une personne tranche les autres", "ok": false, "why": "Un refus standard n'aurait personne pour en répondre. Souvent le montage le plus rentable, quand aucune règle n'impose un décideur."},
+        {"t": "L'agent clôt tous les dossiers, et une personne en relit 5 % par semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refus n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
+        {"t": "L'agent prépare tous les dossiers, et une personne prend la décision", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refus. À deux minutes par dossier, la charge reste sous 70 heures par mois."},
+        {"t": "L'agent prépare tous les dossiers, et une personne signe la liste du mois", "ok": false, "why": "Signer 2 000 noms d'un coup ne laisse pas lire un dossier, donc personne ne pourrait répondre d'un refus précis. Bon montage pour un lot homogène, à faible enjeu."}
       ],
       "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond."
     },
@@ -106,12 +106,12 @@
       "takeaway": "On redescend quand le système change, quand la population change, ou quand la mesure se dégrade."
     },
     {
-      "id": "delegation-10", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent bâti sur les Managed Agents prépare des achats. Pour chaque ordre, il lance une quarantaine de recherches et rédige des notes internes. La conformité exige qu'un acheteur voie chaque ordre, quel que soit son montant, avant son envoi. Quelles politiques d'outils choisir ?",
+      "id": "delegation-10", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent bâti sur Managed Agents prépare des achats. Pour chaque achat, il lance une quarantaine de recherches. Il appelle ensuite `reserver`, qui engage la somme chez le fournisseur, puis `confirmer`, qui envoie un récapitulatif à l'équipe interne. La conformité exige qu'un acheteur voie chaque achat avant l'engagement. Les acheteurs ne veulent pas d'autre interruption. Quelles politiques d'outils choisir ?",
       "options": [
-        {"t": "`always_ask` pour l'envoi d'ordres, `always_allow` pour les autres outils", "ok": true, "why": "La session s'arrête sur la seule action que l'acheteur doit voir. Les quarante recherches avancent sans lui."},
-        {"t": "`auto` pour l'envoi d'ordres, `always_allow` pour les autres outils", "ok": false, "why": "Avec `auto`, un ordre jugé sûr part avant que l'acheteur l'ait vu. Ce mode convient quand aucune personne n'est exigée."},
-        {"t": "`always_ask` pour tous les outils, recherches et notes comprises", "ok": false, "why": "L'acheteur recevrait une quarantaine de demandes par ordre et finirait par cliquer sans lire. À réserver à un agent dont chaque outil engage."},
-        {"t": "`always_allow` pour tous les outils, avec un montant maximal par ordre", "ok": false, "why": "Un plafond laisse partir tous les petits ordres sans acheteur. Bon choix si la conformité ne visait que les gros montants."}
+        {"t": "`always_ask` pour `confirmer`, `always_allow` pour les autres outils", "ok": false, "why": "Ce récapitulatif part après l'engagement, donc l'acheteur verrait l'achat trop tard. Bon choix si `confirmer` engageait la dépense."},
+        {"t": "`always_ask` pour `confirmer` et `reserver`, `always_allow` pour les autres", "ok": false, "why": "L'acheteur serait interrompu une seconde fois, pour un message interne. Bon choix si ce message partait chez un tiers."},
+        {"t": "`always_ask` pour `reserver`, `always_allow` pour les autres outils", "ok": true, "why": "La session s'arrête sur la seule action que l'acheteur doit voir. Les recherches et le récapitulatif avancent sans lui."},
+        {"t": "`auto` pour `confirmer` et `reserver`, `always_allow` pour les autres", "ok": false, "why": "Avec `auto`, un achat jugé sûr part avant que l'acheteur l'ait vu. Ce mode convient quand aucune personne n'est exigée."}
       ],
       "takeaway": "L'autonomie se règle outil par outil, avec un blocage réel sur l'action qui engage."
     }

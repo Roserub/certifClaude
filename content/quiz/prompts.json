@@ -4,13 +4,16 @@
     {"q": "Quels sont les quatre trous à chercher dans un system prompt ?", "a": "Périmètre, format, comportement, cas limites."},
     {"q": "Quelle question poser avant de toucher au prompt ?", "a": "L'information nécessaire était-elle dans le contexte ? Sinon la panne vient du retrieval, d'un outil ou de l'historique."},
     {"q": "Pourquoi donner la raison d'une consigne ?", "a": "Claude peut l'appliquer aux cas que tu n'as pas écrits. « Lu par une synthèse vocale » exclut aussi les tableaux, pas seulement les puces."},
-    {"q": "À quel motif d'échec répond le few-shot ?", "a": "Une convention difficile à décrire : ton, style, frontière entre deux catégories. Pas une erreur de calcul."},
-    {"q": "Que garantissent les structured outputs ?", "a": "La forme de la sortie quand la réponse se termine normalement. Jamais la vérité du contenu."},
+    {"q": "À quel motif d'échec répond le few-shot ?", "a": "Une convention difficile à décrire : ton, style, frontière entre deux catégories. Pour une erreur de calcul, règle d'abord l'effort, ou passe par du code."},
+    {"q": "Que garantissent les structured outputs ?", "a": "La forme de la sortie, à de rares exceptions près, quand `stop_reason` vaut `end_turn`. Jamais la vérité du contenu. Avec les citations activées sur tes documents, l'API renvoie une erreur 400."},
     {"q": "Pourquoi autoriser `null` dans un schéma ?", "a": "Un champ obligatoire sans valeur « inconnu » pousse le modèle à inventer quand la donnée manque."},
-    {"q": "Que devient « réfléchis étape par étape » sur un modèle qui a le thinking natif ?", "a": "Une dépense de sortie en plus. On règle l'`effort`, et on garde dans le prompt ce sur quoi réfléchir, pas l'ordre de réfléchir."},
-    {"q": "Par quoi remplacer un prefill qui forçait du JSON ?", "a": "Par `output_config.format` avec un `json_schema`. Le prefill renvoie une erreur 400 sur les modèles récents."},
+    {"q": "Que devient « réfléchis étape par étape » sur un modèle qui a le thinking natif ?", "a": "Souvent une dépense de sortie en plus, et parfois un refus. On règle l'`effort`, et on garde dans le prompt ce sur quoi réfléchir, pas l'ordre de réfléchir."},
+    {"q": "Par quoi remplacer un prefill qui forçait du JSON ?", "a": "Par `output_config.format` avec un `json_schema`. Le prefill renvoie une erreur 400 depuis la génération 4.6."},
     {"q": "Quelles consignes directives faut-il garder ?", "a": "Celles d'une opération fragile où un seul ordre est sûr, et celles qui portent une règle métier avec sa raison."},
-    {"q": "Quel lot de tests rejouer après une correction ?", "a": "Les échecs que tu vises et les cas qui marchaient déjà, pour voir ce que la règle casse."}
+    {"q": "Quel lot de tests rejouer après une correction ?", "a": "Les échecs que tu vises et les cas qui marchaient déjà, pour voir ce que la règle casse."},
+    {"q": "À quoi reconnaît-on une révision de prompt trop rigide ?", "a": "Une interdiction générale, un gabarit unique pour des demandes différentes, ou une règle de plus à chaque incident. On remplace la liste par le principe et sa raison, deux ou trois exemples variés et une conduite par défaut."},
+    {"q": "Quand les étapes du raisonnement ont-elles leur place dans la réponse ?", "a": "Quand le modèle répond sans thinking, ou quand le lecteur doit vérifier les étapes. On les demande avant la réponse, dans leur propre balise. Elles se paient en tokens de sortie à chaque appel."},
+    {"q": "Le ton passe du familier au formel d'une réponse à l'autre. Que manque-t-il au prompt ?", "a": "Le public et sa situation : Claude en imagine un à chaque appel. Nomme-les d'abord. Les exemples (few-shot) viennent seulement si le ton varie encore."}
   ],
   "questions": [
     {
@@ -93,14 +96,14 @@
     },
     {
       "id": "prompts-08", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un seul appel lit un appel d'offres, extrait les exigences, note la conformité, puis rédige la réponse, attendue le lendemain. Sur les dossiers perdus, des exigences manquaient dès l'extraction. La réponse était pourtant bien écrite, et l'équipe ne l'a compris qu'en relisant l'appel d'offres. À l'effort `xhigh`, les oublis restent presque aussi fréquents. Que faire ?",
+      "stem": "Un seul appel lit un appel d'offres, en extrait les exigences, puis rédige la réponse. Aucune exigence ne manque, et la forme est bonne. Mais dans un dossier sur dix, la réponse obéit à une phrase du document destinée aux services de l'acheteur, comme « joindre l'avis du service juridique ». À l'effort `xhigh`, le défaut reste aussi fréquent. Que faire ?",
       "options": [
-        {"t": "Confier la tâche à un agent, avec une limite de tours et de budget", "ok": false, "why": "Les étapes et leur ordre sont connus. Bon choix quand le chemin dépend de ce qu'on découvre."},
-        {"t": "Donner une balise XML à chaque étape, et la citer dans la consigne", "ok": false, "why": "Il n'y aurait toujours aucun contrôle entre l'extraction et la suite. Bon choix quand Claude confond consignes et documents."},
-        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": true, "why": "Une exigence oubliée est repérée avant la rédaction. Les allers-retours ajoutés sont acceptables pour une réponse attendue le lendemain."},
-        {"t": "Passer à un modèle plus grand, comparé sur les dossiers en échec", "ok": false, "why": "Il oublierait peut-être moins, mais ses oublis resteraient invisibles. Bon choix quand chaque étape est claire et mesurée, et reste ratée."}
+        {"t": "Faire un appel par étape, avec un contrôle en code après l'extraction", "ok": false, "why": "L'extraction est complète, donc ce contrôle ne trouverait rien. Bon choix quand une étape est sautée ou fausse la suite."},
+        {"t": "Mettre chaque partie dans une balise XML, et la nommer dans la consigne", "ok": true, "why": "Claude prend un passage du document pour un ordre. Avec un début, une fin et un nom, le document redevient une source à lire."},
+        {"t": "Donner trois à cinq réponses en exemple, dont un cas limite", "ok": false, "why": "Des exemples montrent un style ou une frontière difficile à décrire. Ici, la forme est déjà bonne."},
+        {"t": "Imposer un schéma de sortie, avec un champ pour chaque exigence", "ok": false, "why": "Le schéma impose la forme et laisserait passer la phrase en trop. Bon choix quand un programme lit une sortie mal formée."}
       ],
-      "takeaway": "Découpe quand une étape intermédiaire mérite d'être vérifiée avant la suite."
+      "takeaway": "Pars de l'échec observé. Un ordre confondu avec une donnée appelle des balises, une étape sautée un découpage."
     },
     {
       "id": "prompts-09", "obj": ["A2.3"], "type": "single", "level": 3,
@@ -124,6 +127,28 @@
         {"t": "Un schéma impose un champ `numero_commande` dans chaque réponse", "ok": false, "why": "Il garantit une forme, pas le droit de répondre sans numéro. Utile quand un programme lit la sortie."}
       ],
       "takeaway": "Une bonne correction est ciblée, motivée, et testée aussi sur ce qui marchait."
+    },
+    {
+      "id": "prompts-11", "obj": ["A2.2"], "type": "single", "level": 2,
+      "stem": "Le system prompt d'un assistant d'assurance compte 52 règles, une par incident passé. Depuis un mois, chaque règle ajoutée corrige son cas et en dérègle un autre. Les demandes qu'aucune règle ne prévoit reçoivent des réponses incohérentes. Deux mentions légales doivent figurer mot pour mot. Comment réviser ce prompt ?",
+      "options": [
+        {"t": "Garder les 52 règles, et fixer un ordre de priorité entre celles qui se contredisent", "ok": false, "why": "Les conflits diminueraient, mais les demandes imprévues resteraient sans réponse. Bon choix pour quelques règles toutes indispensables."},
+        {"t": "Garder les deux mentions, et réduire le reste à des principes motivés et des exemples", "ok": true, "why": "Un principe avec sa raison couvre aussi les cas que personne n'a écrits. Les mentions légales restent des règles exactes, car un seul texte est acceptable."},
+        {"t": "Retirer toutes les règles, et compter sur un modèle récent qui devine mieux l'intention", "ok": false, "why": "Aucun modèle ne devine une mention légale ni une règle métier. On retire ce qui ne corrige plus rien, et on garde ce contexte."},
+        {"t": "Imposer un gabarit de réponse unique, que l'assistant remplit pour chaque demande reçue", "ok": false, "why": "Un même gabarit ne convient pas à des demandes différentes. Bon choix quand un programme lit toujours la même forme."}
+      ],
+      "takeaway": "Une règle par incident ne rattrape jamais le cas suivant. Écris le principe, et garde la règle exacte là où un seul comportement est acceptable."
+    },
+    {
+      "id": "prompts-12", "obj": ["A2.3"], "type": "single", "level": 3,
+      "stem": "Un service trie 200 000 messages par jour, à un rythme régulier. Sur l'eval, deux corrections atteignent la même justesse : ajouter 3 000 tokens d'exemples, ou monter l'effort, ce qui ajoute 600 tokens de thinking par message. La latence convient dans les deux cas. Un token de sortie coûte cinq fois un token d'entrée, et une lecture depuis le cache dix fois moins. Quelle correction coûte le moins ?",
+      "options": [
+        {"t": "L'effort plus haut, car 600 tokens de plus pèsent moins que 3 000", "ok": false, "why": "Ces tokens n'ont pas le même prix : 600 × 5 vaut 3 000 tokens d'entrée, à chaque message. Le compte serait juste si les deux se payaient au même tarif."},
+        {"t": "L'effort plus haut, avec le texte du thinking masqué dans la réponse", "ok": false, "why": "Masquer le thinking ne change pas la facture : il est généré, donc payé en sortie. Ce réglage sert à ne pas l'afficher."},
+        {"t": "Les exemples, tirés au sort à chaque message pour varier les cas", "ok": false, "why": "Le début du prompt changerait à chaque appel, donc rien ne serait relu depuis le cache. On paierait 3 000 tokens, autant que le thinking."},
+        {"t": "Les exemples, identiques à chaque message et lus depuis le cache", "ok": true, "why": "3 000 × 0,1 vaut 300 tokens d'entrée par message, contre 3 000 pour le thinking. Le trafic régulier garde le cache actif."}
+      ],
+      "takeaway": "À gros volume et à qualité égale, un long texte fixe se lit en cache pour presque rien. La réflexion se paie en sortie à chaque appel."
     }
   ]
 }

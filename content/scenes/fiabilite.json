@@ -11,7 +11,7 @@
   },
   "tubes": [["code", "sdk"], ["sdk", "gw"], ["gw", "claude"], ["gw", "secours"], ["gw", "http"]],
   "etapes": [
-    { "leg": "L'API renvoie un 529 : le service est surchargé <b>pour tout le monde</b>. Ton quota n'y est pour rien, inutile d'en demander un plus grand.",
+    { "leg": "L'API renvoie un 529 : <b>le service est surchargé</b>. Ton quota n'y est pour rien, inutile d'en demander un plus grand.",
       "flux": [["code", "sdk", "turq"], ["sdk", "gw", "turq"], ["gw", "claude", "rouge", "stop"], ["gw", "http", "rouge"]], "on": ["code", "sdk", "gw", "http"], "mal": ["claude"],
       "blocs": { "essais": "x..........." }, "txt": { "http": "529" },
       "ecran": "HTTP [r]529[/]\n\"error\": {\n  \"type\":\n    [r]\"overloaded_error\"[/]\n}\n\n[j]// 429 : ton quota[/]\n[j]// 529 : service surchargé[/]" },
@@ -22,7 +22,7 @@
     { "leg": "Garde <b>une seule couche</b> de retry, celle du SDK. Elle attend de plus en plus longtemps (backoff), avec une part de hasard (jitter).",
       "flux": [["code", "sdk", "turq"], ["sdk", "gw", "turq"], ["gw", "claude", "rouge", "stop"], ["gw", "http", "rouge"]], "on": ["code", "sdk", "gw", "http"], "mal": ["claude"],
       "blocs": { "essais": "x.x...x....." }, "nom": { "code": "Ton code", "sdk": "SDK × 3", "gw": "Gateway", "essais": "3 appels" },
-      "ecran": "client = anthropic.Anthropic(\n    max_retries=[v]2[/]\n)\n\n[j]# 1 appel + 2 retries[/]\n[j]# retry-after s'il existe,[/]\n[j]# sinon de 0,5 à 8 s[/]" },
+      "ecran": "client = anthropic.Anthropic(\n    max_retries=[v]2[/]\n)\n\n[j]# 1 appel + 2 retries[/]\n[j]# retry-after s'il existe,[/]\n[j]# sinon environ 0,5 à 8 s[/]" },
     { "leg": "Toujours 529 ? Le <b>circuit breaker</b> s'ouvre : la gateway n'appelle plus cette cible et bascule vers un autre modèle, déjà évalué.",
       "flux": [["code", "sdk", "turq"], ["sdk", "gw", "turq"], ["gw", "secours", "violet", "fallback"], ["gw", "http", "turq"]], "on": ["code", "sdk", "gw", "secours", "http"],
       "blocs": { "essais": "v..........." }, "txt": { "http": "200" }, "nom": { "sdk": "SDK", "essais": "1 appel" },

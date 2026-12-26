@@ -59,7 +59,9 @@
   "archi-08": "choisir-par-la-valeur",
   "archi-09": "trouver-ce-qui-casse-en-premier",
   "archi-10": "trouver-ce-qui-casse-en-premier",
-  "archi-11": "choisir-par-la-valeur"
+  "archi-11": "choisir-par-la-valeur",
+  "archi-12": "trouver-ce-qui-casse-en-premier",
+  "archi-13": "choisir-par-la-valeur"
  },
  "moqueries": [
   "Tu viens de doubler le mauvais quota. La file te remercie.",

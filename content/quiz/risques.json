@@ -6,11 +6,13 @@
     {"q": "Quelle exception fait passer un risque avant un score plus élevé ?", "a": "Un dommage à la fois grave et irréversible se traite en premier, même s'il est rare."},
     {"q": "Quels sont les quatre traitements possibles d'un risque ?", "a": "Éviter (retirer la capacité), réduire, transférer, accepter par écrit avec une date de revue."},
     {"q": "Pourquoi la difficulté de détection pèse-t-elle lourd avec un LLM ?", "a": "Beaucoup de pannes sont silencieuses : la requête réussit, le ton est assuré, le contenu est faux."},
-    {"q": "Qu'est-ce qu'un denial of wallet ?", "a": "Une attaque ou une dérive qui fait exploser la facture sans couper le service, en exploitant l'asymétrie entre une petite requête et la consommation qu'elle déclenche."},
+    {"q": "Qu'est-ce que l'épuisement du budget (*denial of wallet*) ?", "a": "Une attaque ou une dérive qui fait exploser la facture sans couper le service, en exploitant le déséquilibre entre une petite requête et la consommation qu'elle déclenche."},
     {"q": "Pourquoi une limite en requêtes par minute ne suffit-elle pas ?", "a": "Une seule requête d'agent peut consommer des millions de tokens. Il faut un quota en tokens par tenant et un plafond par tâche."},
     {"q": "Que contient la chaîne d'approvisionnement (*supply chain*) d'un agent ?", "a": "Modèle, SDK et paquets, serveurs MCP, plugins, Skills et corpus documentaire. Plusieurs peuvent changer sans déploiement de ta part."},
     {"q": "Pourquoi le nom d'un serveur MCP n'est-il pas un bon critère d'allowlist ?", "a": "L'utilisateur choisit ce nom. Il faut autoriser par URL (`serverUrl`) ou par commande exacte (`serverCommand`)."},
-    {"q": "Que vaut un plan B jamais testé dans le registre ?", "a": "Rien. Il n'abaisse pas le risque résiduel tant qu'un exercice ne l'a pas validé."}
+    {"q": "Que vaut un plan B jamais testé dans le registre ?", "a": "Rien. Il n'abaisse pas le risque résiduel tant qu'un exercice ne l'a pas validé."},
+    { "q": "Un système neuf n'a connu aucun incident. Comment noter la probabilité d'un scénario ?",
+      "a": "D'après l'accès. Un inconnu sans compte, qui peut réessayer gratuitement, vaut 4 ou 5. Un salarié authentifié et journalisé fait baisser la note, sans la ramener à zéro." }
   ],
   "questions": [
     {
@@ -26,12 +28,12 @@
     },
     {
       "id": "risques-02", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent documentaire est ouvert à des visiteurs anonymes, limités à 10 requêtes par minute. En une nuit, la facture est multipliée par trente, avec un nombre de requêtes normal. Les traces montrent des messages de 50 tokens, qui déclenchent chacun 40 à 60 tours d'outils. Les clients payants partagent le même workspace. Quel contrôle agit sur la cause ?",
+      "stem": "Un agent documentaire est ouvert à des visiteurs anonymes, limités à 10 requêtes par minute. En une nuit, la facture est multipliée par trente, avec un nombre de requêtes normal. Les traces montrent des messages de 50 tokens, venus chacun d'un visiteur différent, qui déclenchent 40 à 60 tours d'outils. Une question ordinaire en demande cinq. Quel contrôle agit sur la cause ?",
       "options": [
-        {"t": "Une limite de requêtes plus basse par visiteur, appliquée par la gateway", "ok": false, "why": "Le nombre de requêtes est normal, et une seule suffit à provoquer 60 tours. Bon contrôle contre un robot qui envoie des milliers de messages."},
-        {"t": "Une taille maximale de message, vérifiée par le code avant l'appel", "ok": false, "why": "Les messages font 50 tokens. Bon contrôle contre un document géant."},
-        {"t": "Une limite de dépense mensuelle sur le workspace, fixée dans la Console", "ok": false, "why": "Elle couperait aussi les clients payants, une fois l'argent dépensé. Bon dernier recours, derrière un plafond plus proche de la source."},
-        {"t": "Un plafond de tours et de tokens par demande, appliqué par le harness", "ok": true, "why": "L'amplification vient de la boucle. Un plafond ferme, hors du modèle, borne le coût de chaque demande."}
+        {"t": "Une limite de messages par visiteur et par jour, tenue par la gateway", "ok": false, "why": "Chaque visiteur n'envoie qu'un message, et un seul suffit à provoquer 60 tours. Bon contrôle contre un robot qui en envoie des milliers."},
+        {"t": "Un quota de tokens par minute pour tous les visiteurs, tenu par la gateway", "ok": false, "why": "Quelques demandes gonflées le rempliraient, et les visiteurs ordinaires seraient refusés. Bon partage entre un agent public et des clients payants."},
+        {"t": "Une limite de dépense par mois, sur un workspace réservé à l'agent", "ok": false, "why": "Elle couperait l'agent pour tout le monde, une fois l'argent dépensé. Bon dernier recours, derrière un plafond plus proche de la source."},
+        {"t": "Un plafond de tours pour chaque demande, tenu par le harness", "ok": true, "why": "L'amplification vient de la boucle. Un plafond ferme, hors du modèle, borne le coût de chaque demande et laisse passer les questions ordinaires."}
       ],
       "takeaway": "Contre un denial of wallet, borne la consommation de chaque demande, pas seulement leur nombre."
     },
@@ -82,14 +84,14 @@
     },
     {
       "id": "risques-07", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent rédige des synthèses médicales. Un médecin les relit et en approuve 99,6 %, en moins de huit secondes chacune. Le registre indique : « revue humaine en place, risque résiduel faible ». Quelle preuve faut-il pour écrire cela ?",
+      "stem": "Un agent rédige des synthèses médicales. Un médecin les relit et en approuve 99,6 %. Un auditeur veut rayer cette relecture des contrôles. Le mois dernier, l'équipe a glissé 60 synthèses faussées dans la file, sans prévenir : le médecin en a arrêté 57. Une étude indépendante trouve une erreur dans 0,5 % des synthèses ordinaires. Que doit dire le registre des risques ?",
       "options": [
-        {"t": "Un taux d'approbation stable, suivi sur les six derniers mois", "ok": false, "why": "Il montre que le médecin accepte, pas qu'il compare à la source. Une chute de ce taux serait en revanche un bon signal d'alerte."},
-        {"t": "Une seconde signature, donnée par un autre médecin au même rythme", "ok": false, "why": "Deux validations rapides restent deux validations rapides, et chacun compte sur l'autre. Utile quand chaque lecture est réelle."},
-        {"t": "L'absence de plainte des patients et des services, sur un an", "ok": false, "why": "Une erreur dans une synthèse peut rester invisible des mois. Ce silence ne dit rien d'une panne difficile à détecter."},
-        {"t": "Un taux de détection, mesuré avec des erreurs glissées dans la file", "ok": true, "why": "Un contrôle compte dans le résiduel s'il est testé. Des erreurs connues mesurent ce que la revue attrape réellement."}
+        {"t": "Contrôle testé : la relecture abaisse le risque résiduel, et le test sera refait", "ok": true, "why": "Un contrôle compte dans le résiduel s'il est en place et testé. Il arrête 95 % des erreurs glissées, et les synthèses sont rarement fausses, d'où ce taux d'approbation."},
+        {"t": "Validation machinale : la relecture devient un risque, et le résiduel reste au niveau brut", "ok": false, "why": "Un médecin qui valide sans lire n'arrêterait pas 57 erreurs sur 60. Bonne conclusion si le test en avait laissé passer la plupart."},
+        {"t": "Contrôle à prouver : la relecture comptera après six mois d'approbations stables", "ok": false, "why": "Un taux d'approbation stable montre que le médecin accepte, pas qu'il compare à la source. Une chute de ce taux serait en revanche une bonne alerte."},
+        {"t": "Contrôle partiel : la relecture comptera quand un second médecin signera chaque synthèse", "ok": false, "why": "Une seconde signature ne prouve rien de plus, et chacun peut compter sur l'autre. Utile quand une erreur isolée serait très grave."}
       ],
-      "takeaway": "Une validation humaine se mesure. Sans preuve de détection, elle n'abaisse pas le risque résiduel."
+      "takeaway": "Un taux d'approbation ne prouve rien, ni dans un sens ni dans l'autre. Des erreurs glissées dans la file disent si la relecture compte."
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,
@@ -113,6 +115,17 @@
         {"t": "Un document de la base est périmé, et l'agent donne une consigne dépassée", "ok": false, "why": "Ce scénario ne dépend pas des nouveaux outils. Il relève de la fraîcheur du corpus existant."}
       ],
       "takeaway": "Un nouvel outil se juge avec les autres : c'est la combinaison qui crée le scénario."
+    },
+    {
+      "id": "risques-10", "obj": ["A5.3"], "type": "single", "level": 3,
+      "stem": "Une enseigne prépare deux agents et ne peut en sécuriser qu'un avant le lancement. L'agent du site public rembourse jusqu'à 80 euros sur un simple numéro de commande, sans compte, et l'argent parti ne se récupère pas. L'agent d'exploitation peut supprimer toute la base de recherche : deux administrateurs nommés y ont accès, et la restauration est testée chaque mois. Lequel passe d'abord ?",
+      "options": [
+        {"t": "L'agent public, car un inconnu peut recommencer sans fin et l'argent ne revient pas", "ok": true, "why": "L'accès ouvert donne une probabilité haute, et l'effet est irréversible. Une petite perte répétée des milliers de fois devient une grosse perte."},
+        {"t": "L'agent d'exploitation, car une base entière pèse plus lourd que 80 euros", "ok": false, "why": "La restauration testée rend la base, donc l'impact baisse. Bon choix si aucune sauvegarde n'avait été vérifiée."},
+        {"t": "L'agent d'exploitation, car un administrateur se trompe plus souvent qu'un client ne fraude", "ok": false, "why": "Deux personnes nommées ont bien moins d'occasions qu'un site ouvert à tous. L'argument compterait si toute l'entreprise avait cet accès."},
+        {"t": "Aucun des deux, car il faut un premier incident pour noter la probabilité", "ok": false, "why": "Un agent qui n'est pas lancé n'a pas d'historique. On note d'après l'accès, puis on corrige la note avec les incidents réels."}
+      ],
+      "takeaway": "Demande qui peut déclencher le scénario, et si l'effet s'annule. Un accès ouvert et un effet définitif passent devant un scénario plus spectaculaire."
     }
   ]
 }

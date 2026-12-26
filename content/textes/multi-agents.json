@@ -23,7 +23,7 @@
   },
   {
    "dessin": "alarme",
-   "devant": "La panne typique ne sonne pas. À quoi ressemble-t-elle ?"
+   "devant": "La panne à craindre ne sonne pas. À quoi ressemble-t-elle ?"
   }
  ],
  "portes": {
@@ -83,7 +83,9 @@
   "multi-08": "les-outils-actuels",
   "multi-09": "la-hierarchie-et-le-flux-de-controle",
   "multi-10": "les-pannes-entre-agents",
-  "multi-11": "pieges-d-examen"
+  "multi-11": "pieges-d-examen",
+  "multi-12": "la-hierarchie-et-le-flux-de-controle",
+  "multi-13": "quand-rester-a-un-seul-agent"
  },
  "moqueries": [
   "Statut du rapport : échec. Au moins, il est honnête.",

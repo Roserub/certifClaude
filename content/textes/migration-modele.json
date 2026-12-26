@@ -62,7 +62,8 @@
   "migr-07": "le-cycle-de-vie-d-un-modele",
   "migr-08": "preparer-la-bascule",
   "migr-09": "preparer-la-bascule",
-  "migr-10": "le-cycle-de-vie-d-un-modele"
+  "migr-10": "le-cycle-de-vie-d-un-modele",
+  "migr-11": "figer-retoucher-refaire-la-baseline-ou-reporter"
  },
  "moqueries": [
   "Erreur 400 : cette réponse ne passe pas la porte.",

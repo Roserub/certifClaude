@@ -9,7 +9,17 @@ sources:
     url: https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons
   - title: Refusal responses (Claude Docs)
     url: https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses
-  - title: "Postmortem du 23 avril 2026 (Anthropic Engineering)"
+  - title: Refusals and fallback troubleshooting (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/troubleshooting
+  - title: Troubleshooting tool use (Claude Docs)
+    url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use
+  - title: Prefix checks on thinking blocks (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks
+  - title: Refusal categories (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories
+  - title: Model IDs and versioning (Claude Docs)
+    url: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
+  - title: An update on recent Claude Code quality reports (Anthropic Engineering)
     url: https://www.anthropic.com/engineering/april-23-postmortem
   - title: A postmortem of three recent issues (Anthropic Engineering)
     url: https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues
@@ -18,10 +28,10 @@ sources:
 ## En une minute
 
 - Une mauvaise réponse finale est un **symptôme**. Cherche dans la trace la cause première (*root cause*) : la **première** étape qui dévie, pas la dernière.
-- Quatre origines possibles : la **sortie du modèle**, le **harness** (ton code autour), un **outil**, les **données**.
+- Quatre origines à examiner : la **sortie du modèle**, le **harness** (ton code autour du modèle), un **outil**, les **données**.
 - La question qui tranche le plus vite : avec exactement ce que Claude a reçu, un bon expert humain aurait-il pu répondre juste ? Si non, la panne est en amont du modèle.
-- Méthode : rejouer les entrées exactes, mesurer un **taux** sur N essais, remplacer **une seule** pièce à la fois.
-- Un refus, une réponse coupée et une réponse mal ancrée sont trois classes de panne différentes. Chacune a son remède, et ajouter une consigne au prompt est rarement le bon.
+- Méthode : rejouer les entrées exactes, mesurer un **taux** sur N essais, remplacer **une seule** pièce à la fois (*one variable at a time*).
+- Un refus, une réponse coupée et une réponse mal ancrée (mal appuyée sur ses sources) sont trois classes de panne différentes. Chacune a son remède. Ajouter une consigne au prompt est rarement le bon.
 
 ## Pourquoi c'est plus dur qu'un bug ordinaire
 
@@ -37,23 +47,23 @@ Trois propriétés rendent ces pannes trompeuses.
 
 | Origine | Ce qu'elle recouvre | Signature dans la trace |
 |---|---|---|
-| **Harness** | Prompt mal assemblé, historique coupé, compaction, `stop_reason` ignoré, routage, cache | Ce que Claude a reçu diffère de ce que tu crois lui envoyer |
-| **Outil** | Erreur, lenteur, résultat faux ou tronqué, description ambiguë | L'appel est correct et le résultat ne l'est pas |
-| **Données** | Document absent, périmé, contradictoire, ou mal retrouvé par la recherche (*retrieval*) | Le bon fait ne figure nulle part dans le contexte |
+| **Harness** | Prompt mal assemblé, historique coupé, compaction, raison d'arrêt (`stop_reason`) ignorée, routage, cache | Claude a reçu autre chose que ce que tu crois lui envoyer, ou ton code a mal lu sa réponse |
+| **Outil** | Erreur, lenteur, résultat faux ou tronqué, description ambiguë | L'appel est correct et le résultat ne l'est pas, ou la description de l'outil se comprend de deux façons |
+| **Données** | Document absent, périmé, contradictoire, ou mal retrouvé par la recherche (*retrieval*) | Le bon fait manque dans le contexte, ou une version périmée y figure |
 | **Sortie du modèle** | Consigne mal comprise, contexte juste mais mal utilisé, mauvais outil choisi | L'entrée est correcte et complète, la sortie est fausse |
 
-L'ordre du tableau est aussi l'ordre de vérification. Les trois premières lignes se lisent directement dans la trace. La dernière est la plus longue à prouver, et la plus souvent accusée en premier.
+L'ordre du tableau est aussi l'ordre de vérification. Les trois premières lignes se contrôlent dans la trace et à la source des données. La dernière est la plus longue à prouver, et souvent la première accusée.
 
 ```flow
-title: Trois suspects à innocenter avant d'accuser le modèle
-caption: Lis la trace, sans rien réexécuter. Le premier « non » désigne l'origine.
+title: On n'accuse le modèle qu'après avoir innocenté trois suspects
+caption: Lis la trace et compare avec la source, sans relancer Claude. Le premier « non » désigne l'origine. Le harness est ton code autour du modèle.
 dir: TB
-node q1 "Entrée reçue\nidentique à l'entrée prévue ?" plain
-node h "Harness\nassemblage, historique, routage" danger
+node q1 "Ton code a tout transmis ?\nla requête et la réponse" plain
+node h "Harness\nassemblage, historique, lecture" danger
 node q2 "Résultats d'outils\nexacts et complets ?" plain
 node o "Outil\nerreur, troncature, valeur fausse" danger
-node q3 "Fait utile\nprésent dans le contexte ?" plain
-node d "Données\ncorpus ou retrieval" danger
+node q3 "Bon fait\nprésent et à jour ?" plain
+node d "Données\ndocument absent, périmé, non retrouvé" danger
 node m "Sortie du modèle\nentrée bonne, sortie fausse" claude
 q1 -> h "non"
 q1 -> q2 "oui"
@@ -64,22 +74,24 @@ q3 -> m "oui"
 ```
 
 ::: key La question de l'expert
-Imprime la requête finale telle que l'API l'a reçue. Donne-la à une personne compétente. Si elle ne peut pas trouver la bonne réponse avec ce seul texte, aucun modèle ne le pourra.
+Imprime la requête finale telle que l'API l'a reçue. Donne-la à une personne compétente. Si elle ne peut pas trouver la bonne réponse avec ce seul texte et les mêmes outils, n'attends pas qu'un modèle la trouve.
 :::
+
+**Un cinquième cas, plus rare : le fournisseur.** Un identifiant de modèle désigne des poids figés, mais l'infrastructure qui les sert évolue. En août et septembre 2025, trois bugs de cette infrastructure ont dégradé par moments les réponses de Claude. Pense à ce cas si rien n'a changé chez toi ni chez tes fournisseurs d'outils, et que ton eval baisse pour un même identifiant. Lis la page d'état (*status page*), puis signale l'écart avec les identifiants des requêtes fautives.
 
 ## La méthode, étape par étape
 
 ### 1. Capturer les entrées exactes
 
-Il te faut la requête **rendue** (*rendered request*), c'est-à-dire la requête finale, une fois le gabarit de prompt (*prompt template*) rempli : `system`, `tools`, `messages`, identifiant du modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête de l'API. Le gabarit rangé dans Git ne suffit pas, car la panne se cache souvent dans ce que le code y a inséré. L'API est sans état : cette requête contient ce que Claude savait au départ. Les résultats des outils serveur, comme la recherche web, arrivent pendant la requête : tu les lis dans la réponse. Ce que la trace doit garder est décrit dans [la télémétrie](#/m/telemetrie).
+Il te faut la requête **rendue** (*rendered request*), c'est-à-dire la requête finale, une fois le gabarit de prompt (*prompt template*) rempli : `system`, `tools`, `messages`, identifiant du modèle, `effort`, `max_tokens`, en-têtes (version de l'API et bêtas), et l'identifiant de requête (*request ID*) que l'API renvoie. Le gabarit rangé dans Git ne suffit pas, car la panne se cache souvent dans ce que le code y a inséré. L'API Messages est sans état (*stateless*) : cette requête porte ce que Claude savait au départ. Deux exceptions demandent ta propre copie. Un fichier envoyé par URL ou par identifiant n'est que désigné, et son contenu peut changer ou disparaître. Un *message thread*, en bêta, garde la conversation chez Anthropic, et la requête suivante ne porte que les nouveaux messages. Les résultats des outils serveur, comme la recherche web, arrivent pendant la requête : tu les lis dans la réponse. Le contenu d'une bonne trace est dans [la télémétrie](#/m/telemetrie).
 
-Cherche d'abord un trou dans le texte inséré : `Le client a l'offre  et parle .` montre que deux champs étaient vides. Claude a répondu sans cette information, et aucun changement de modèle ou de consigne ne la lui rendra. Le remède est dans le code qui remplit le prompt : un champ obligatoire vide arrête la construction de la requête et lève une erreur visible.
+Cherche d'abord un trou dans le texte inséré : `Le client a l'offre  et parle .` montre que deux champs étaient vides. Claude a répondu sans cette information, et aucun changement de modèle ou de consigne ne la lui rendra. Le remède est dans le code qui remplit le prompt : un champ obligatoire vide lève une erreur visible, et la requête ne part pas.
 
 ### 2. Mesurer un taux, pas un exemple
 
-Rejoue la requête N fois et compte les échecs. Sur les modèles récents, `temperature` n'est plus réglable, donc tu ne peux pas « figer » la réponse. Tu mesures une fréquence, comme un taux d'erreur de service.
+Rejoue la requête N fois et compte les échecs. Tu ne peux pas « figer » la réponse. `temperature`, qui dosait le hasard, n'est plus réglable depuis les modèles 4.7. Même à zéro, sur un modèle plus ancien, elle ne garantit pas deux réponses identiques. Tu mesures donc un taux d'échec (*failure rate*), comme pour un service.
 
-Combien d'essais ? Si une panne survient 1 fois sur 10, cinq essais ont 59 % de chances de ne **rien** montrer (0,9 à la puissance 5). Retiens un repère statistique, la *rule of three* : zéro échec sur N essais signifie, à 95 % de confiance, un taux réel inférieur à environ 3 ÷ N.
+Combien d'essais ? Si une panne survient 1 fois sur 10, cinq essais ont 59 % de chances de ne **rien** montrer (0,9 à la puissance 5). Retiens un repère statistique, la règle des 3/N (*rule of three*) : zéro échec sur N essais signifie, avec 95 % de confiance, un taux réel inférieur à environ 3 ÷ N. Sous 30 essais, ce raccourci exagère (60 % au lieu de 45 % pour 5 essais) : prends les valeurs du tableau.
 
 | Essais sans échec | Taux réel encore possible |
 |---|---|
@@ -92,7 +104,7 @@ Combien d'essais ? Si une panne survient 1 fois sur 10, cinq essais ont 59 % de 
 
 ### 3. Bissecter la trace
 
-Sur 40 étapes, ne relis pas tout. Va au milieu et demande si l'état y est encore correct. Si oui, la faute est après, sinon avant. C'est la bissection (*bisect*) de `git bisect`, appliquée à une conversation.
+Sur 40 étapes, ne relis pas tout. Va au milieu et demande si l'état y est encore correct. Si oui, la faute est après, sinon avant. C'est la bissection (*bisect*) de `git bisect`, appliquée à une conversation. Elle suppose qu'une erreur entrée dans l'état y reste.
 
 ```stack
 title: Chaque question coupe la zone suspecte en deux
@@ -110,7 +122,7 @@ seg "26 à 30" 5 danger "suspectes"
 seg "31 à 40" 10 data "conséquences"
 ```
 
-Pour confirmer, **répare et repars** : remplace le contenu fautif à l'étape suspecte par la bonne valeur, et laisse la suite se dérouler. Si le résultat final devient juste, tu as trouvé la cause. S'il reste faux, il existe une deuxième faute en aval.
+Pour confirmer, **répare et repars** : remplace le contenu fautif à l'étape suspecte par la bonne valeur, et laisse la suite se dérouler. Fais-le plusieurs fois, avec et sans la réparation. Si le résultat final devient juste, tu as trouvé la cause. S'il reste faux, cherche une autre faute en aval.
 
 ### 4. Changer une seule variable
 
@@ -118,41 +130,50 @@ Chaque test échange une pièce contre une version connue comme bonne. Le reste 
 
 | Tu remplaces | Par | Si ça répare, la cause est |
 |---|---|---|
-| Les passages trouvés | Le bon document, placé à la main | Le retrieval |
+| Les passages trouvés | Le bon document, placé à la main | Le retrieval, ou le corpus si le document n'y est pas |
 | Un résultat d'outil | La valeur exacte, vérifiée à la source | L'outil |
 | Tout l'historique | Un résumé propre des faits utiles | L'accumulation de contexte |
 | Le system prompt complet | La seule consigne concernée | Un conflit entre consignes |
-| Le modèle ou l'effort | Un niveau au-dessus | Une limite de capacité |
+| Le modèle ou l'effort | Un niveau au-dessus | Une limite de capacité, ou une consigne trop floue |
 | L'exécution parallèle | La même, en série | Une course entre outils (*race condition*), ou des résultats intervertis |
 | La requête envoyée | La même, reconstruite depuis les journaux des outils | L'assemblage des messages, dans ton harness |
 | Le cache d'un outil ou d'une gateway | Le même appel, cache désactivé | Une clé de cache incomplète |
 
-Un résultat faux qui redevient juste une heure plus tard fait penser à un cache. Sa clé oublie souvent un paramètre : la langue, la région, le client. Pour le prouver, fais deux appels qui ne diffèrent que par ce paramètre, à quelques secondes d'intervalle, avec le cache puis sans. Tu testes l'outil seul, sans passer par Claude.
+Un résultat faux qui redevient juste une heure plus tard fait penser à un cache. La clé de ce cache oublie peut-être un paramètre : la langue, la région, le client. Pour le prouver, fais deux appels qui ne diffèrent que par ce paramètre, à quelques secondes d'intervalle, avec le cache puis sans. Tu testes l'outil seul, sans passer par Claude.
 
 Changer de modèle est ici un **test**, pas une correction. Et si tu modifies trois choses à la fois et que ça marche, tu ne sais pas laquelle garder.
 
+**Deux consignes qui se contredisent.** « Réponds en trois phrases » et « explique chaque étape en détail » se trouvent dans le même prompt. À la même demande, la réponse peut alors être tantôt courte, tantôt longue. Relis les consignes deux à deux, retire l'une des deux suspectes et rejoue : si la réponse se stabilise, tu tiens le conflit. Corrige-le en disant laquelle passe avant, et dans quel cas : « Trois phrases par défaut. Si on demande une procédure, détaille chaque étape. » Ou supprime celle qui ne sert plus. Une troisième règle ou des majuscules (« TRÈS IMPORTANT ») laissent le conflit en place, et ce ton pousse parfois Claude à en faire trop.
+
 ```python
 import copy
+from collections import Counter
 from anthropic import Anthropic
 
 client = Anthropic()
 
-def taux_echec(requete, juge, n=30, remplacer=None):
+def rejouer(requete, est_juste, n=30, remplacer=None):
     """Rejoue une requête capturée. `remplacer` échange UNE pièce, ou rien."""
     req = copy.deepcopy(requete)
     if remplacer:
         remplacer(req)
-    echecs = sum(not juge(client.messages.create(**req)) for _ in range(n))
-    return echecs / n
+    bilan = Counter()
+    for _ in range(n):
+        r = client.messages.create(**req)   # une erreur HTTP lève une exception
+        if r.stop_reason != "end_turn":     # refus, coupure : autre classe de panne
+            bilan[r.stop_reason] += 1
+        else:
+            bilan["juste" if est_juste(r) else "faux"] += 1
+    return bilan
 
-base   = taux_echec(capture, reponse_juste)                               # 0,40
-source = taux_echec(capture, reponse_juste, remplacer=bon_document)       # 0,03
-fort   = taux_echec(capture, reponse_juste, remplacer=modele_superieur)   # 0,37
+rejouer(capture, reponse_juste)                               # faux : 12, juste : 18
+rejouer(capture, reponse_juste, remplacer=modele_superieur)   # faux : 11, juste : 19
+rejouer(capture, reponse_juste, remplacer=bon_document)       # faux : 1, juste : 29
 ```
 
 ```stack
 title: La pièce qui fait tomber le taux d'échec désigne la cause
-caption: 30 essais par ligne, en rouge les échecs. Seul le bon document change le résultat : le retrieval est en cause.
+caption: 30 essais par ligne, en rouge les échecs. Seul le bon document change le résultat : la faute est dans le retrieval ou le corpus.
 row "Requête d'origine : 12 échecs sur 30"
 seg "échecs" 12 danger
 seg "réussites" 18 ok
@@ -165,21 +186,22 @@ mark "1 échec"
 seg "réussites" 29 ok
 ```
 
-**Le test qui accuse le harness.** Remplacer le modèle ou un outil ne dit rien de ton propre code, celui qui range les résultats dans les messages. Pour le tester, reconstruis la requête à partir des **journaux des outils** : l'identifiant de chaque appel, ses arguments, et le résultat que l'outil a vraiment rendu. Rejoue-la 30 fois. Si elle réussit à chaque fois, alors que la requête envoyée échoue, le modèle et les outils sont hors de cause. Il ne reste que l'assemblage des messages. Compare alors les deux requêtes, bloc par bloc.
+**Le test qui accuse le harness.** Remplacer le modèle ou un outil ne dit rien de ton propre code, qui range les résultats dans les messages. Pour le tester, reconstruis la requête à partir des **journaux des outils** : l'identifiant de chaque appel, ses arguments, et le résultat que l'outil a vraiment rendu. Rejoue-la 30 fois. Si elle réussit à chaque fois, alors que la requête envoyée échoue, le modèle et les outils sont hors de cause. Il ne reste que l'assemblage des messages. Compare alors les deux requêtes, bloc par bloc.
 
 La panne typique : deux résultats parallèles rattachés au mauvais appel.
 
 ```seq
 title: Lille répond en premier, et son stock est attribué à Lyon
+caption: A et B sont deux appels lancés ensemble. Le harness est ton code autour de Claude.
 actor c "Claude" claude
 actor h "Harness" code
 actor o "Outil stock" ext
-c -> h "A : stock de Lyon, B : stock de Lille"
+c -> h "A : stock Lyon, B : stock Lille"
 h -> o "A et B en parallèle"
 o --> h "B arrive d'abord : 140"
 o --> h "A arrive ensuite : 0"
 note h "rangés par ordre d'arrivée" danger
-h -> c "A : 140, B : 0"
+h -> c "A, Lyon : 140. B, Lille : 0"
 ```
 
 ::: example Un colis expédié depuis un entrepôt vide
@@ -193,19 +215,19 @@ La correction associe chaque résultat à son appel par `tool_use_id`, jamais pa
 **Deux changements livrés ensemble** se démêlent avec quatre mesures : ancien et nouveau modèle, chacun avec l'ancien et le nouveau harness, sur les mêmes cas. Si l'échec passe de 6 à 15 % quand le harness change, et reste stable quand le modèle change, le harness est en cause : garde le nouveau modèle, reviens à l'ancien harness, et compare les requêtes que les deux harness envoient. Si seule la combinaison des deux est mauvaise, les deux changements interagissent.
 
 ::: note Rejouer un historique modifié
-Les modèles récents lient leurs blocs de thinking à la conversation qui les a produits. Si tu modifies un message passé, renvoyer les blocs qui suivent peut donner une erreur 400. Retire-les à partir du point modifié. Coupe aussi les vrais effets de bord : un rejeu utilise des résultats d'outils enregistrés, jamais l'API de paiement.
+Depuis Fable 5.1 et les modèles 5.5, un bloc de thinking est lié à ce qui le précède : `system`, `tools` et messages. Si tu modifies l'un d'eux pour un test et renvoies les blocs qui suivent, l'API répond par une erreur 400 ou, sur certains de ces modèles, laisse Claude raisonner sur un contenu périmé sans rien signaler. Retire donc tous les blocs de thinking placés après le point modifié. Coupe aussi les vrais effets de bord : un rejeu utilise des résultats d'outils enregistrés, jamais l'API de paiement.
 :::
 
 ### 5. Verrouiller
 
-La panne reproduite devient un cas de test, avec son taux avant et après. Sinon elle reviendra. La suite est dans [les incidents](#/m/incidents) et [les evals](#/m/evals).
+La panne reproduite devient un test de régression (*regression test*), avec son taux avant et après. Sans lui, elle peut revenir sans que personne le voie. Voir [les incidents](#/m/incidents) et [les evals](#/m/evals).
 
 ## Deux axes pour s'orienter
 
 Avant même la bissection, deux questions rangent la panne : le contexte reçu était-il bon, et l'échec est-il constant ?
 
 ```matrix
-title: Le contexte dit de quel côté chercher, la constance dit quoi chercher
+title: Un contexte faux accuse l'amont, un contexte correct accuse le prompt ou le modèle
 x "Pour la même demande, l'échec est" "intermittent" "constant"
 y "Le contexte reçu par Claude est" "correct" "faux ou incomplet"
 tl "Environnement instable" "Outil en timeout, course entre appels, index en cours de mise à jour, routage vers deux versions. Cherche ce que les échecs ont en commun." danger
@@ -218,24 +240,43 @@ br "Prompt ou capacité" "Consignes contradictoires, tâche trop dure pour le mo
 
 | Symptôme | Hypothèses | Test qui départage | Correction |
 |---|---|---|---|
-| Fait inventé, sans source (**hallucination**) | Le document manque, ou il est là et ignoré | Placer le bon document à la main | Si ça répare, revoir le retrieval. Sinon, exiger des citations et permettre « je ne sais pas » |
+| Fait inventé, sans source (**hallucination**) | Le document manque, ou il est là et ignoré | Placer le bon document à la main | Si ça répare, revoir le retrieval ou le corpus. Sinon, exiger des citations et permettre « je ne sais pas » |
 | Réponse juste mais périmée | L'index est en retard, ou le corpus contient deux versions | Lire la date des passages envoyés | Rafraîchir l'index, filtrer par version |
 | Mauvais outil choisi | Deux descriptions se ressemblent, ou il y a trop d'outils | Retirer un des deux outils | Réécrire les descriptions, fusionner les outils proches |
-| Bon outil, mauvais argument | Un paramètre est mal décrit, ou son format manque | Ajouter un exemple dans la description | Imposer un schéma strict, avec un `enum` |
+| Bon outil, mauvais argument | Un paramètre est mal décrit, ou son format manque | Ajouter un exemple d'appel (`input_examples`) | Préciser la description, et imposer la forme avec `strict: true` et un `enum` (liste de valeurs permises). La forme sera bonne, la valeur peut rester fausse |
 | « C'est fait », et rien n'est fait | L'outil échoue sans le dire, ou le sous-agent est trop optimiste | Vérifier l'état réel du système | Rendre l'erreur explicite, contrôler le résultat par du code |
-| Règle oubliée après 50 tours | La compaction l'a perdue, ou l'historique est tronqué | Chercher la règle dans la requête du tour fautif | La remettre dans le system prompt ou en mémoire |
+| Règle oubliée après 50 tours | La compaction l'a perdue, ou l'historique est tronqué | Chercher la règle dans la requête du tour fautif | La placer dès le départ dans le system prompt, ou en mémoire |
 | Boucle sur le même appel | Le message d'erreur ne dit pas quoi faire | Lire ce que l'outil a répondu | Écrire une erreur utile, plafonner les tours |
 | JSON coupé | La limite `max_tokens` est atteinte, thinking compris | Lire `stop_reason` | Monter la limite, traiter cet arrêt dans le code |
-| Réponse vide | Claude a refusé, ou un texte suit un résultat d'outil | Lire `stop_reason` et la fin de `messages` | Prévoir un fallback, ou envoyer le résultat d'outil seul |
-| Baisse générale depuis mardi | Le prompt, le modèle, le corpus ou un outil a changé | Comparer par version déployée | Faire un rollback, puis analyser |
+| Réponse vide | Claude a refusé, le thinking a consommé tout `max_tokens`, ou un texte suit un résultat d'outil | Lire `stop_reason`, `stop_details.category` et la fin de `messages` | Prévoir un fallback, monter la limite, ou envoyer le résultat d'outil seul |
+| Refus à chaque tour, même pour une question banale | Le tour refusé est resté dans l'historique | Rejouer sans ce tour | Le retirer, ou continuer sur le modèle de fallback |
+| Baisse générale depuis mardi | Le prompt, le modèle, l'effort, le corpus ou un outil a changé | Comparer par version déployée | Faire un rollback, puis analyser |
 
 La dernière ligne rappelle la question la plus rentable d'un diagnostic : **qu'est-ce qui a changé ?** Superpose la courbe de qualité et l'historique de déploiement, y compris celui du corpus et des serveurs MCP tiers.
 
+### Quand ton code fait passer Claude pour un modèle faible
+
+Cinq défauts du harness ressemblent à un manque d'intelligence. Changer de modèle n'est pas le remède.
+
+| Ce que tu observes | Ce qui se passe vraiment | Correction |
+|---|---|---|
+| Claude « oublie » la fin des arguments d'un outil | `max_tokens` a coupé le bloc `tool_use` | Ne pas exécuter l'appel, relancer avec une limite plus haute |
+| Il ne dit plus rien après un résultat d'outil | Ton code ajoute un texte juste après chaque résultat. Claude prend l'habitude de rendre la main | Envoyer les `tool_result` seuls |
+| Il cesse peu à peu d'appeler des outils en parallèle | Tes résultats reviennent dans plusieurs messages. Cet historique lui apprend à faire un appel à la fois | Un seul message `user`, avec tous les `tool_result` au début |
+| Il annonce un succès qui n'a pas eu lieu | L'erreur est renvoyée comme un résultat normal | `is_error: true`, avec la cause et l'action à tenter |
+| Il s'arrête au milieu du travail | Ton code traite tout `stop_reason` comme une fin normale, même `pause_turn` ou `max_tokens` | Prévoir une branche pour chaque cause d'arrêt |
+
+`pause_turn` arrive quand une boucle d'outils serveur atteint sa limite, dix itérations par défaut. Ajoute la réponse telle quelle à `messages`, puis renvoie la requête avec les mêmes outils et sans nouveau message `user` : Claude continue.
+
 ## Le refus et l'ancrage raté
 
-Ces deux classes de panne se corrigent presque toujours au mauvais endroit.
+On corrige souvent ces deux classes de panne au mauvais endroit.
 
-**Trois refus différents.** Quand un classifieur de sûreté décline (*refusal*), l'API renvoie `stop_reason: "refusal"` : change de modèle ou de formulation. La réponse peut contenir un début de texte ou un appel d'outil, qu'il faut jeter. Quand Claude décline avec ses propres mots, tu reçois un `end_turn` normal : la cause est souvent ton system prompt, trop prudent ou trop vague sur ce qui est permis. Enfin, ton propre garde-fou peut bloquer la réponse : la trace montre alors une bonne sortie de Claude, et un message de refus écrit par ton code.
+**Trois refus différents.** Quand un classifieur de sûreté (*safety classifier*) décline la demande (*refusal*), l'API renvoie `stop_reason: "refusal"`. Lis alors `stop_details.category`. Si la demande est légitime et la catégorie `cyber`, `bio` ou vide (`null`), un autre modèle répond souvent. Pour `reasoning_extraction`, c'est le prompt qu'il faut changer : en général, il demande à Claude d'écrire son raisonnement. La liste des catégories s'allonge, donc prévois un cas par défaut. La réponse peut contenir un début de texte ou un appel d'outil, qu'il faut jeter. Quand Claude décline avec ses propres mots, tu reçois un `end_turn` normal : relis d'abord ton system prompt, peut-être trop prudent ou trop vague sur ce qui est permis. Enfin, ton propre garde-fou peut bloquer la réponse : la trace montre alors une bonne sortie de Claude, et un message de refus écrit par ton code. Une erreur HTTP (400, 429, 529) n'est aucun des trois : la requête n'a pas abouti.
+
+**Le refus en chaîne.** Le tour refusé reste dans `messages`, et repart avec chaque nouvelle question. En général, le même modèle décline alors aussi la suite, même banale. Retire ce tour, reformule-le ou repars d'une conversation propre. Sauf pour `reasoning_extraction`, tu peux aussi continuer sur le modèle de fallback qui a répondu.
+
+**Trouver le déclencheur.** Rejoue la requête refusée en changeant une seule pièce : d'abord sans le document injecté, puis avec la question reformulée. Si retirer le document suffit, c'est lui qui a déclenché le refus, et non la question. Cherche aussi dans le system prompt, les Skills, les descriptions d'outils et les exemples.
 
 **Quatre ancrages ratés.** L'ancrage (*grounding*) veut dire que la réponse s'appuie sur les sources fournies. Il casse à quatre endroits distincts.
 
@@ -250,9 +291,9 @@ Le détail par étape est dans [le RAG](#/m/rag) et [l'ancrage](#/m/ancrage).
 
 ## Pannes multi-tours, multi-agents et non déterministes
 
-**Multi-tours.** Le contexte est un état qui s'accumule. Une valeur fausse lue au tour 3 est recopiée au tour 9, résumée au tour 20 et devient un fait. Compare le contexte du tour fautif avec les messages d'origine : ce qui manque a été perdu par la compaction ou par une troncature. Un symptôme qui n'apparaît qu'après une longue conversation, ou une reprise, désigne le harness bien avant le modèle.
+**Multi-tours.** Le contexte est un état qui s'accumule. Une valeur fausse lue au tour 3 est recopiée au tour 9, résumée au tour 20 et devient un fait : c'est la propagation d'erreurs (*error propagation*). Compare le contexte du tour fautif avec les messages d'origine : ce qui manque a été perdu par la compaction ou par une troncature. Un symptôme qui n'apparaît qu'après une longue conversation, ou une reprise, fait d'abord soupçonner le harness. Si tout est encore dans le contexte, pense à l'usure du contexte (*context rot*) : la précision du modèle baisse quand le contexte grossit.
 
-**Multi-agents.** Un sous-agent ne voit que la consigne reçue, et l'orchestrateur ne voit que le compte rendu. Les pannes logent dans ces deux passages.
+**Multi-agents.** En général, un sous-agent ne voit pas la conversation : il part de la consigne reçue (le *brief*) et de ses propres instructions. Le *fork* de Claude Code fait exception : il hérite de toute la conversation. L'orchestrateur, lui, ne voit que le compte rendu. Les pannes naissent dans ces deux passages, et une sortie fausse mais bien formée y passe sans bruit.
 
 ```seq
 title: La contrainte se perd dans la délégation, pas dans le calcul
@@ -268,12 +309,20 @@ o --> u "48 200 €, hors avoirs"
 note u,o "faux : ce total compte les avoirs" danger
 ```
 
-Chaque agent a bien travaillé, et le résultat est faux. Lis donc quatre choses, dans l'ordre : la consigne transmise, la trace propre du sous-agent, son compte rendu, puis la synthèse. Si tu rejoues le sous-agent **seul avec une consigne complète** et qu'il réussit, la faute est dans la délégation. Les remèdes sont un format de consigne et de compte rendu imposé, et l'exigence de preuves (identifiants, chiffres sources) plutôt qu'un « terminé ». Voir [les systèmes multi-agents](#/m/multi-agents).
+Chaque agent a bien travaillé, et le résultat est faux. Lis donc quatre choses, dans l'ordre : la consigne transmise, la trace propre du sous-agent, son compte rendu, puis la synthèse. Si tu rejoues le sous-agent **seul avec une consigne complète** et qu'il réussit, la faute est dans la délégation. Les remèdes sont un format de consigne et de compte rendu imposé, et l'exigence de preuves (identifiants, chiffres sources) plutôt qu'un « terminé ».
 
-**Non déterministes.** Regroupe les échecs en **cohortes** (*cohorts*), des groupes qui partagent un trait, avant de chercher une théorie : par modèle servi, version de prompt, région, client, longueur de conversation, heure. Une panne « aléatoire » à 4 % devient souvent une panne à 100 % sur une tranche. Cherche ensuite ce qui varie en dehors du modèle : deux outils parallèles qui écrivent la même ligne, un index reconstruit à midi, un fallback qui sert un autre modèle une fois sur vingt.
+Trois autres pannes se lisent dans les messages échangés, avant de penser à changer de modèle :
+
+- **L'attente circulaire** (*circular wait*, *deadlock*) : A attend B, qui attend A. La trace ne montre plus aucun événement. Mets un timeout, et des dépendances sans cycle.
+- **L'avis juste écarté** : un seul compte rendu avait raison, et la synthèse ne le mentionne pas. Compare-les, et fais lister les désaccords.
+- **Le sous-agent hors périmètre** (*scope overrun*) : il touche à des fichiers ou à des outils absents de sa consigne. Retire-lui ces accès.
+
+Voir [les systèmes multi-agents](#/m/multi-agents).
+
+**Non déterministes** (*non-deterministic*). Regroupe les échecs en **cohortes** (*cohorts*), des groupes qui partagent un trait, avant de chercher une théorie : par modèle servi, version de prompt, région, client, longueur de conversation, heure. Une panne « aléatoire » à 4 % se révèle souvent presque constante sur une tranche. Cherche ensuite ce qui varie en dehors du modèle : deux outils parallèles qui écrivent la même ligne, un index reconstruit à midi, un fallback qui sert un autre modèle une fois sur vingt.
 
 ::: example Un cas réel : « le modèle est devenu moins bon »
-Au printemps 2026, des utilisateurs de Claude Code décrivent un assistant oublieux et répétitif. Le modèle n'avait pas changé. Une optimisation du harness devait effacer une seule fois l'ancien raisonnement après une heure d'inactivité. Un bug l'effaçait à **chaque tour** du reste de la session. Ce bug ne touchait que les sessions reprises, et deux changements sans rapport le masquaient en interne. Les tests, la revue de code et l'usage quotidien des équipes ne l'ont pas vu. Le compte rendu publié par Anthropic montre aussi que trois changements distincts, sur des tranches de trafic différentes, ressemblaient ensemble à une dégradation vague et générale.
+Au printemps 2026, des utilisateurs de Claude Code décrivent un assistant oublieux et répétitif. Le modèle n'était pas en cause. Une optimisation du harness devait effacer une seule fois l'ancien raisonnement après une heure d'inactivité. Un bug l'effaçait à **chaque tour** du reste de la session. Ce bug ne touchait que les sessions restées inactives plus d'une heure, et deux expériences sans rapport ont gêné sa reproduction. Les tests, la revue de code et l'usage quotidien des équipes ne l'ont pas vu. Le compte rendu publié par Anthropic montre aussi que trois changements distincts, sur des tranches de trafic différentes, ressemblaient ensemble à une dégradation générale et irrégulière.
 
 Ce qu'on en tire : une plainte sur « le modèle » se vérifie d'abord dans le harness, et par cohorte.
 :::
@@ -283,7 +332,7 @@ Ce qu'on en tire : une plainte sur « le modèle » se vérifie d'abord dans le 
 ::: case L'agent d'analyse qui se trompe une fois sur huit
 **Situation.** Un orchestrateur confie à quatre sous-agents l'analyse de contrats fournisseurs, puis écrit une synthèse. Depuis dix jours, 12 % des synthèses annoncent un mauvais préavis de résiliation. L'équipe propose de passer l'orchestrateur sur un modèle plus fort. Le prompt et le modèle n'ont pas changé. Le `stop_reason` est toujours normal.
 
-**On cherche ce qui a changé.** Le journal de déploiement montre, onze jours plus tôt, une nouvelle version de l'outil `read_contract`, qui limite désormais sa réponse à 20 000 caractères.
+**On cherche ce qui a changé.** Le journal de déploiement montre, la veille des premiers échecs, une nouvelle version de l'outil `read_contract`. Elle limite la réponse à 20 000 caractères.
 
 **On découpe en cohortes.** Les échecs touchent 0 % des contrats courts et 71 % des contrats de plus de 30 pages. La panne n'est pas aléatoire, elle suit la longueur.
 
@@ -293,19 +342,20 @@ Ce qu'on en tire : une plainte sur « le modèle » se vérifie d'abord dans le 
 
 **Décision.** L'outil renvoie le contrat par pages et indique « page 1 sur 4, suite disponible ». Le compte rendu doit citer la clause et la page. Trente contrats longs entrent dans la suite de régression, et une alerte suit la part de résultats tronqués.
 
-**Ce qu'on n'a pas fait.** Changer de modèle : le test montre un effet nul, pour un coût plus élevé. Ajouter « lis bien les avenants » : Claude ne peut pas lire un texte qu'il n'a pas reçu. Rejouer trois fois et voter : la même coupure donne trois fois la même erreur.
+**Ce qu'on n'a pas fait.** Changer de modèle : le test montre un effet nul, pour un coût plus élevé. Ajouter « lis bien les avenants » : Claude ne peut pas lire un texte qu'il n'a pas reçu. Rejouer trois fois et voter : la même coupure fausse la plupart des essais, donc aussi le vote.
 :::
 
 ## Pièges d'examen
 
-- **« Passer à un modèle plus puissant »** est le piège favori. Ce choix n'est juste que si l'énoncé montre un contexte complet et correct.
+- **« Passer à un modèle plus puissant »** n'est juste que si l'énoncé montre un contexte complet et correct.
+- **« Ajouter une règle »** ou des majuscules ne règle pas deux consignes contraires. Dis laquelle passe avant.
 - **« Ajouter une consigne au prompt »** ne corrige ni un document absent ni un outil faux.
 - **« C'est une hallucination »** : vérifie d'abord si le fait était dans le contexte. S'il n'y était pas, le retrieval ou le corpus est en défaut.
 - **« Rejoué une fois, c'est réglé »** : un succès isolé ne mesure pas un taux.
-- **« Mettre la température à zéro »** n'existe plus sur les modèles récents, et n'a jamais corrigé une entrée fausse.
-- **Modifier plusieurs choses à la fois** peut réparer sans rien apprendre. L'examen préfère le test qui sépare deux hypothèses.
-- En multi-agents, accuser le sous-agent est tentant. Lis d'abord la consigne qu'il a reçue.
-- Si la panne commence à une date précise, la réponse attendue commence par le journal des changements.
+- **« Mettre la température à zéro »** : ce réglage n'existe plus sur les modèles récents, et il n'a jamais corrigé une entrée fausse.
+- **Modifier plusieurs choses à la fois** peut réparer sans rien apprendre. Préfère le test qui sépare deux hypothèses.
+- **Accuser le sous-agent** est tentant. Lis d'abord la consigne qu'il a reçue.
+- Si la panne commence à une date précise, ouvre d'abord le journal des changements.
 
 ## Fiche de révision
 
@@ -313,21 +363,25 @@ Ce qu'on en tire : une plainte sur « le modèle » se vérifie d'abord dans le 
 |---|---|
 | Objectif | Trouver la première étape fautive, pas la dernière |
 | Ordre de vérification | Le harness (entrée reçue), les outils, les données, puis le modèle |
-| Question clé | Un expert aurait-il réussi avec ce contexte exact ? |
+| Question clé | Un expert aurait-il réussi avec ce contexte exact et les mêmes outils ? |
 | Reproduire | Rejoue la requête rendue, avec le même modèle, le même effort et les mêmes outils |
-| Taux | Mesure-le sur N essais. Zéro échec laisse encore possible un taux d'environ 3 ÷ N |
+| Taux | Mesure-le sur N essais. À partir de 30, zéro échec laisse encore possible un taux d'environ 3 ÷ N |
 | Bissecter | Coupe la trace au milieu, répare un état, laisse la suite se dérouler |
 | Isoler | Remplace une seule pièce par une version connue comme bonne |
-| Le bon document placé à la main répare | Le retrieval est en cause |
-| Un modèle supérieur ne répare pas | Le modèle n'est pas en cause |
+| Le bon document placé à la main répare | Le retrieval est en cause, ou le corpus si le document n'y est pas |
+| Un modèle supérieur ne répare pas | Ce n'est sans doute pas une limite de capacité : cherche en amont |
+| Consignes contraires | La réponse alterne. Fixe l'ordre de priorité, n'ajoute pas de troisième règle |
 | La requête reconstruite depuis les journaux d'outils réussit toujours | L'assemblage des messages est fautif, pas le modèle ni les outils |
-| Résultats d'outils parallèles | Associe-les par `tool_use_id`, jamais par ordre d'arrivée |
+| Résultats d'outils parallèles | Associe-les par `tool_use_id`, et renvoie-les tous dans un seul message |
+| Faux modèle faible | Arguments coupés, texte après un résultat, erreur sans `is_error`, `stop_reason` ignoré : c'est ton code |
 | Panne intermittente | Découpe en cohortes, et cherche ce qui varie hors du modèle |
-| Refus | Trois causes : le classifieur de sûreté, le texte de Claude ou ton propre garde-fou |
+| Refus | Trois causes : le classifieur de sûreté (lis `stop_details.category`), le texte de Claude ou ton propre garde-fou |
+| Refus en chaîne | Retire le tour refusé, ou continue sur le modèle de fallback (sauf `reasoning_extraction`) |
 | Ancrage raté | Quatre étapes possibles : corpus, retrieval, génération, citation |
 | Erreur qui disparaît seule | Pense à un cache dont la clé oublie un paramètre |
 | Deux changements livrés ensemble | Fais quatre mesures : chaque modèle avec chaque harness |
-| Multi-agents | Lis la consigne, la trace du sous-agent, son compte rendu, puis la synthèse |
+| Multi-agents | Lis la consigne, la trace du sous-agent, son compte rendu, puis la synthèse. Pense à l'attente circulaire, à l'avis juste écarté, au sous-agent hors périmètre |
+| Rien n'a changé chez toi | L'infrastructure du fournisseur a pu changer : page d'état, puis signalement avec les identifiants de requête |
 | Fin | Un cas de régression, avec le taux avant et après |
 
 **Le réflexe** : lis ce que Claude a réellement reçu avant de juger ce qu'il a répondu.

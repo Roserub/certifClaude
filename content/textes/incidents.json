@@ -33,7 +33,7 @@
   },
   "trier": {
    "dessin": "balance",
-   "accroche": "0,3 % d'erreurs, 600 personnes"
+   "accroche": "0,3 % d'erreurs, 600 conversations par jour"
   },
   "mitiger-avant-la-cause-racine": {
    "dessin": "prise",
@@ -67,7 +67,8 @@
   "incidents-08": "mitiger-avant-la-cause-racine",
   "incidents-09": "detecter",
   "incidents-10": "communiquer",
-  "incidents-11": "mitiger-avant-la-cause-racine"
+  "incidents-11": "mitiger-avant-la-cause-racine",
+  "incidents-12": "mitiger-avant-la-cause-racine"
  },
  "moqueries": [
   "Tu viens de couper le mauvais outil.",

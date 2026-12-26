@@ -4,11 +4,11 @@
     {"q": "Quelles sont les règles d'envoi des résultats d'un tour à plusieurs appels ?", "a": "Un seul message `user`, un `tool_result` par `tool_use_id`, tous placés avant le moindre texte. Un appel sans réponse fait rejeter la requête suivante."},
     {"q": "Que doit dire la description d'un outil ?", "a": "Quand l'appeler, quand ne pas l'appeler, et ce qui revient. Elle fait partie du prompt et guide le choix de Claude."},
     {"q": "Que garantit `strict: true` sur un outil, et que ne garantit-il pas ?", "a": "Il garantit que les arguments d'un appel terminé (`stop_reason: \"tool_use\"`) respectent le schéma. Il ne dit rien de leur légitimité : un identifiant bien formé peut viser le mauvais client."},
-    {"q": "Comment renvoyer l'échec d'un outil ?", "a": "Avec `is_error: true` et un message qui permet de corriger : la limite dépassée, les valeurs possibles, ou « ne pas réessayer ». Jamais un résultat vide."},
-    {"q": "Comment obtenir un appel d'outil certain sur un modèle qui refuse `any` et `tool` ?", "a": "Garder `auto`, nommer l'outil dans la consigne, vérifier l'appel dans le code et relancer s'il manque. Pour du simple JSON, utiliser un schéma de sortie."},
-    {"q": "Que faire sur `pause_turn` ?", "a": "Renvoyer la réponse telle quelle en message `assistant`, avec les mêmes outils, sans message « Continue ». Borner le nombre de reprises."},
-    {"q": "À quoi servent les async tools ?", "a": "À ne pas bloquer Claude sur un appel de plusieurs minutes. On répond `status: \"running\"`, Claude avance, et le résultat final arrive plus tard sous le même `tool_use_id`."},
-    {"q": "Quand le programmatic tool calling est-il rentable ?", "a": "Quand il y a beaucoup d'appels et que Claude n'a pas à lire chaque résultat. Un script les lit à sa place, et seule la synthèse entre dans le contexte."},
+    {"q": "Comment renvoyer l'échec d'un outil ?", "a": "Avec `is_error: true` et un message qui permet de corriger : la limite dépassée, les valeurs possibles, ou « ne pas réessayer ». Évite le résultat vide sans explication : Claude peut le lire comme « il n'y a rien »."},
+    {"q": "Comment fiabiliser un appel d'outil sur un modèle qui refuse `any` et `tool` ?", "a": "Garder `auto`, nommer l'outil dans la consigne, vérifier l'appel dans le code et relancer s'il manque. Pour du simple JSON, utiliser un schéma de sortie."},
+    {"q": "Que faire sur `pause_turn` ?", "a": "Renvoyer la réponse telle quelle en message `assistant`, avec les mêmes outils et l'identifiant du `container` s'il y en a un, sans message « Continue ». Borner le nombre de reprises."},
+    {"q": "À quoi servent les async tools ?", "a": "À ne pas bloquer la conversation sur un appel de plusieurs minutes à l'un de tes propres outils. On répond `status: \"running\"`, Claude avance, et le résultat final arrive plus tard sous le même `tool_use_id`."},
+    {"q": "Quand le programmatic tool calling est-il rentable ?", "a": "Quand il y a beaucoup d'appels et que Claude n'a pas à lire chaque résultat. Un script les lit à sa place, et seule la synthèse entre dans le contexte. Tes `tool_result` partent seuls, avec l'identifiant du `container`."},
     {"q": "Quel est l'ordre des gestes dans une revue d'outils ?", "a": "Retirer ce qui ne sert pas, réduire ou remplacer par un accès plus étroit, puis protéger par un garde-fou ce qui est irréversible."},
     {"q": "Pourquoi ne pas laisser Claude remplir `customer_id` ?", "a": "Parce que le code le connaît déjà par la session. Un paramètre injecté par le harness ne peut pas être détourné par une prompt injection."},
     {"q": "Quel est l'effet d'un changement du tableau `tools` en pleine conversation ?", "a": "Le cache tombe en entier, car les outils sont rendus en premier. Mieux vaut garder la liste stable et refuser l'appel dans le harness."}
@@ -37,21 +37,21 @@
       "takeaway": "Retirer l'inutile, injecter ce que le code sait déjà, plafonner dans le code."
     },
     {
-      "id": "tools-03", "obj": ["A3.1"], "type": "single", "level": 3, "stem": "Un agent de diagnostic relance `query_logs` jusqu'à 30 fois par session, avec des plages de 2 à 30 jours. L'outil répond chaque fois « Error: bad request ». Les logs du backend montrent un refus de toute plage supérieure à 24 heures. Une plage de 24 heures suffit au diagnostic. Que corriger en premier ?",
+      "id": "tools-03", "obj": ["A3.1"], "type": "single", "level": 3, "stem": "Un agent d'astreinte relance `query_logs` jusqu'à trente fois par session, en changeant la plage et les filtres. L'outil répond chaque fois « Error: 403 ». Ce sont les logs de paiement, que la politique réserve à deux ingénieurs. L'agent a une consigne pour ce cas, les prévenir, mais il atteint sa limite de tours avant. Que corriger en premier ?",
       "options": [
-        {"t": "Le harness, pour couper la session après trois échecs identiques", "ok": false, "why": "C'est un bon filet contre le coût, à poser ensuite. Seul, il arrête l'agent plus tôt sans lui permettre de réussir."},
-        {"t": "Le backend, pour accepter les plages de 30 jours que l'agent demande", "ok": false, "why": "Une plage de 24 heures suffit au diagnostic. Bon choix si l'analyse avait vraiment besoin d'un mois de logs."},
-        {"t": "L'outil, pour annoncer la limite de 24 heures dans son erreur", "ok": true, "why": "Claude ne peut pas deviner une contrainte que l'outil lui cache. Une fois informé, il corrige sa plage au tour suivant. Écris aussi la limite dans la description."},
-        {"t": "Le modèle, pour passer au tier qui analyse mieux les erreurs", "ok": false, "why": "Aucun modèle ne trouve la limite dans « bad request ». Bon choix si le message l'expliquait et que Claude l'ignorait encore."}
+        {"t": "Le message d'erreur, pour indiquer la plage et les filtres acceptés", "ok": false, "why": "Aucune plage ne passerait, puisque c'est l'accès qui est refusé. Bon choix si le backend limitait la durée demandée."},
+        {"t": "Le harness, pour arrêter la session après trois échecs identiques", "ok": false, "why": "L'agent s'arrêterait plus tôt, toujours sans prévenir les ingénieurs. C'est un bon filet contre le coût, à poser ensuite."},
+        {"t": "Le compte de l'outil, pour lui ouvrir la lecture de ces logs", "ok": false, "why": "La politique réserve ces logs à deux personnes. Bon choix si l'accès manquait par oubli."},
+        {"t": "Le message d'erreur, pour dire que le refus ne changera pas", "ok": true, "why": "« 403 » ressemble à une requête à corriger, donc Claude essaie autrement. S'il sait que l'accès est refusé par la politique, il passe à la consigne prévue."}
       ],
-      "takeaway": "Quand l'agent tourne en rond, lis d'abord ce que l'outil lui répond."
+      "takeaway": "Une erreur utile dit comment corriger. Quand rien n'est à corriger, elle dit de ne pas insister."
     },
     {
-      "id": "tools-04", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Pendant qu'un outil s'exécute, l'utilisateur peut taper un commentaire. Le harness construit alors un message `user` avec ce commentaire, suivi d'un `tool_result` par appel. Ces requêtes sont rejetées avec une erreur 400. Sans commentaire, tout passe, même avec deux outils demandés à la fois. Que corriger ?",
+      "id": "tools-04", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Pendant qu'un outil s'exécute, l'utilisateur peut taper un commentaire. Le harness construit alors un message `user` avec ce commentaire, suivi d'un `tool_result` par appel. Ces requêtes sont rejetées avec une erreur 400. Sans commentaire, tout passe, même avec deux outils demandés à la fois. Claude doit lire le commentaire dès ce tour. Que corriger ?",
       "options": [
         {"t": "Le nombre de résultats : chaque `tool_use` doit recevoir le sien", "ok": false, "why": "Il y en a déjà un par appel, et les tours à deux outils passent. Ce serait la cause si l'erreur suivait le nombre d'appels."},
         {"t": "L'ordre des blocs : les résultats d'abord, le commentaire ensuite", "ok": true, "why": "Dans ce message, les `tool_result` doivent précéder tout texte. Le commentaire placé en tête suffit à faire rejeter la requête."},
-        {"t": "Le rôle du commentaire : il doit partir dans un message `system`", "ok": false, "why": "Le texte d'un utilisateur reste dans un message `user`. Ce rôle convient à une consigne de l'opérateur."},
+        {"t": "Le moment de l'envoi : le commentaire doit attendre la fin de la tâche", "ok": false, "why": "Il peut partir dès ce tour, après les résultats. Bon choix si un outil serveur attendait encore son résultat : le message ne doit alors contenir que des `tool_result`."},
         {"t": "Les identifiants : chaque résultat doit reprendre celui de son appel", "ok": false, "why": "Un mauvais `tool_use_id` ferait échouer aussi les tours sans commentaire."}
       ],
       "takeaway": "Un seul message `user`, tous les `tool_result` en tête, le texte après."
@@ -61,7 +61,7 @@
       "options": [
         {"t": "Les appels parallèles : les 80 demandes partent dans une seule réponse", "ok": false, "why": "Le délai baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte. Bon choix si l'attente était le problème."},
         {"t": "Le context editing : l'API efface les résultats déjà lus", "ok": false, "why": "Chaque résultat entre d'abord dans le contexte, puis en sort. Bon choix quand Claude doit lire lui-même chaque résultat."},
-        {"t": "Le tool search : seules les définitions utiles sont chargées", "ok": false, "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs centaines d'outils."},
+        {"t": "Le tool search : seules les définitions utiles sont chargées", "ok": false, "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs dizaines d'outils."},
         {"t": "Le programmatic tool calling : un script lit les résultats et rend la liste", "ok": true, "why": "La règle est une simple comparaison. Les résultats bruts vont au script, et Claude ne lit que la synthèse."}
       ],
       "takeaway": "Beaucoup d'appels et des résultats jetables : le script lit, Claude reçoit la synthèse."
@@ -77,30 +77,30 @@
       "takeaway": "Liste d'outils stable, consigne à la fin, interdiction dans le harness."
     },
     {
-      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests de six minutes. En attendant, il pourrait rédiger la documentation, qui ne dépend pas des tests. Ta boucle, écrite à la main, gère les outils asynchrones (*async tools*) et déclare l'outil `wait`. Que doit renvoyer ton code quand Claude lance les tests ?",
+      "id": "tools-07", "obj": ["D1.4"], "type": "single", "level": 2, "stem": "Un agent de code lance une suite de tests d'une minute. Il n'a rien d'autre à faire en attendant : la suite de sa tâche est de corriger les tests en échec. Le tool runner d'un SDK gère la boucle, et ton code fournit la fonction qui lance les tests. Que doit-elle renvoyer à Claude ?",
       "options": [
-        {"t": "Un `tool_result` avec `is_error: true` et la consigne de rappeler dans six minutes", "ok": false, "why": "Rien n'a échoué, et un nouvel appel relancerait toute la suite. Bonne réponse d'un service momentanément indisponible."},
-        {"t": "Un `tool_result` avec `status: \"running\"`, puis le rapport sous le même identifiant", "ok": true, "why": "C'est le principe des async tools, que l'outil `wait` accompagne. L'appel reste ouvert, Claude avance sur la documentation et reçoit la fin plus tard."},
-        {"t": "Un `tool_result` avec le rapport complet, une fois les tests terminés", "ok": false, "why": "C'est le fonctionnement normal : Claude attend six minutes sans rien faire. Bon choix pour un outil qui répond en quelques secondes."},
-        {"t": "Un `tool_result` vide, puis le rapport dans un message `user` ordinaire", "ok": false, "why": "Ce résultat clôt l'appel, et Claude le lit comme « rien à signaler ». Un message ordinaire convient à une information qui ne répond à aucun appel."}
+        {"t": "Un résultat `status: \"running\"`, puis le rapport sous le même identifiant", "ok": false, "why": "Claude n'a rien à faire avancer pendant ce temps, et le tool runner ne gère pas les outils asynchrones. Bon choix si un autre travail était possible."},
+        {"t": "Un résultat `is_error: true`, avec le délai au bout duquel rappeler l'outil", "ok": false, "why": "Rien n'a échoué, et un nouvel appel relancerait les tests. Bonne réponse d'un service momentanément indisponible."},
+        {"t": "Un résultat ordinaire, avec les tests en échec, une fois la suite terminée", "ok": true, "why": "Claude a besoin du rapport pour continuer, donc l'attente ne fait rien perdre. C'est le fonctionnement le plus simple."},
+        {"t": "Un numéro de lancement, et un second outil pour demander où en est la suite", "ok": false, "why": "Chaque question sur l'avancement ajouterait un tour, sans faire avancer la tâche. Utile quand le travail dure des heures et survit à la session."}
       ],
-      "takeaway": "Appel de plusieurs minutes et travail disponible à côté : outil asynchrone."
+      "takeaway": "Un outil asynchrone n'aide que s'il reste du travail à faire pendant l'attente. Sinon, renvoie le résultat ordinaire."
     },
     {
-      "id": "tools-08", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de support a deux outils : `search_docs` (« Recherche dans la documentation ») et `search_kb` (« Recherche dans la base de connaissances »). Le premier lit des pages publiques, à citer au client. Le second lit des procédures internes, à ne jamais citer. Une fois sur trois, l'agent interroge le mauvais. Quand un testeur impose le bon outil, la réponse est juste. Quel est le premier geste ?",
+      "id": "tools-08", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de support a deux outils, `search_docs` et `search_kb`, écrits par deux équipes. Depuis la refonte du site, les deux interrogent les mêmes pages publiques, que l'agent peut citer au client. Une question sur trois lui prend deux recherches au lieu d'une, et la réponse est juste dans les deux cas. Quel est le premier geste ?",
       "options": [
-        {"t": "Fusionner les deux outils en une seule recherche sur les deux sources", "ok": false, "why": "Les deux sources n'ont pas la même règle de citation, donc il faut les distinguer. Bon choix si elles servaient aux mêmes questions."},
-        {"t": "Appeler les deux outils à chaque question et comparer les passages", "ok": false, "why": "Le coût double, et des procédures internes entrent dans chaque réponse. Bon choix si une question demandait souvent les deux."},
-        {"t": "Écrire dans chaque description ce que l'outil contient et quand l'appeler", "ok": true, "why": "Claude choisit d'après le nom et la description. Ces deux textes ne disent ni ce qui est public, ni quand préférer l'un à l'autre."},
-        {"t": "Régler l'index de chaque outil pour mieux classer les passages", "ok": false, "why": "Avec le bon outil, la réponse est juste, donc les passages conviennent. Bon choix si Claude prenait la bonne source et recevait de mauvais extraits."}
+        {"t": "Écrire dans chaque description ce que l'outil contient et quand l'appeler", "ok": false, "why": "Plus rien ne sépare les deux outils, donc aucune description ne peut les départager. Bon choix s'ils lisaient des sources différentes."},
+        {"t": "Garder une seule recherche, et retirer l'autre de la liste d'outils", "ok": true, "why": "Deux outils pour les mêmes pages coûtent une définition et un tour de trop. En revue d'outils, on retire d'abord."},
+        {"t": "Exécuter les deux recherches en parallèle, et dédoublonner en code", "ok": false, "why": "Le temps baisserait, mais chaque question paierait deux recherches identiques. Bon choix si les deux sources se complétaient."},
+        {"t": "Charger les deux définitions à la demande, avec tool search", "ok": false, "why": "Deux définitions pèsent peu, et le doublon resterait. Bon choix avec des dizaines d'outils."}
       ],
-      "takeaway": "La description est du prompt : elle doit rendre le choix évident."
+      "takeaway": "Deux outils voisins : écris ce qui les sépare. Si rien ne les sépare, garde-en un seul."
     },
     {
       "id": "tools-09", "obj": ["A3.1", "D1.4"], "type": "multi", "level": 3, "stem": "Un agent d'exploitation remplit sa fenêtre avant la fin de ses sessions de 60 tours. Au tour 50, le contexte contient 12 000 tokens de définitions d'outils et 140 000 tokens d'anciens résultats, surtout des YAML complets dont Claude utilise quelques lignes. Quelles actions s'attaquent au poste dominant ? Choisis deux réponses.",
       "options": [
         {"t": "Ajouter aux outils un choix des champs et une limite de lignes", "ok": true, "why": "Chaque résultat maigrit avant d'entrer dans le contexte, où il serait relu à tous les tours suivants."},
-        {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Les définitions pèsent moins d'un dixième du total. Bon choix pour un catalogue de plusieurs centaines d'outils."},
+        {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Les définitions pèsent moins d'un dixième du total. Bon choix pour un catalogue de plusieurs dizaines d'outils."},
         {"t": "Grouper les lectures d'un même tour en appels parallèles", "ok": false, "why": "Le délai baisse, mais les mêmes résultats entrent dans le contexte. Bon choix si les sessions étaient trop lentes."},
         {"t": "Effacer les anciens résultats avec le context editing", "ok": true, "why": "Les vieux YAML ne servent plus au raisonnement. Les retirer libère la fenêtre."},
         {"t": "Mettre les définitions d'outils en cache pour une heure", "ok": false, "why": "Le cache baisse un prix. Il ne libère aucune place dans la fenêtre."}

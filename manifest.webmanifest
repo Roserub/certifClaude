@@ -1,7 +1,7 @@
 {
   "id": "/certifClaude/",
-  "name": "Certif Claude",
-  "short_name": "Certif Claude",
+  "name": "TokenMAXING",
+  "short_name": "TokenMAXING",
   "description": "Cours, QCM et examens blancs pour les certifications CCAR-P et CCDV-P.",
   "lang": "fr",
   "start_url": "./",

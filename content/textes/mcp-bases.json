@@ -65,7 +65,8 @@
   "mcpb-06": "le-cycle-d-une-requete-sans-etat",
   "mcpb-07": "le-cycle-d-une-requete-sans-etat",
   "mcpb-08": "ou-mcp-se-branche-chez-claude",
-  "mcpb-09": "quand-un-appel-echoue"
+  "mcpb-09": "quand-un-appel-echoue",
+  "mcpb-10": "ou-mcp-se-branche-chez-claude"
  },
  "moqueries": [
   "La bonne prise, mais pas le courant.",

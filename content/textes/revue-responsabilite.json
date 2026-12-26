@@ -64,7 +64,9 @@
   "revue-09": "reconnaitre-les-faux-controles",
   "revue-10": "quand-laisser-la-revue-ia-bloquer-un-merge",
   "revue-11": "calibrer-une-revue-ia-en-shadow-mode",
-  "revue-12": "un-humain-proprietaire"
+  "revue-12": "un-humain-proprietaire",
+  "revue-13": "un-humain-proprietaire",
+  "revue-14": "reconnaitre-les-faux-controles"
  },
  "moqueries": [
   "Réponse approuvée en vingt secondes, sans lecture.",

@@ -10,7 +10,7 @@
     },
     {
       "q": "Que n'isole pas un worktree git ?",
-      "a": "Les ports, la base de données, le réseau, les identifiants et `$HOME`. Il isole les fichiers de travail et la branche."
+      "a": "Les ports, la base de données, le réseau, les identifiants, les caches et les quotas. Il isole les fichiers de travail et la branche."
     },
     {
       "q": "Le contrat vient d'être fusionné. Que faire avant de lancer la vague suivante ?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "Sous-agents, agent team ou dynamic workflow : quel critère départage ?",
-      "a": "Qui pilote. Claude tour par tour, un agent chef avec une liste de tâches partagée, ou un script que l'on peut relancer."
+      "a": "Qui pilote. Claude tour par tour, un agent chef qui répartit le travail entre des sessions, ou un script que l'on peut relancer."
     },
     {
       "q": "Vingt unités échouent en même temps sur le même test. Que faire ?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Quel mandat donner à un agent d'intégration ?",
-      "a": "Résoudre le conflit dans son propre worktree, sans changer le comportement ni le contrat, repasser par la CI, et rendre la main s'il faut choisir entre deux intentions."
+      "a": "Il reçoit les deux fiches et les deux diffs, résout le conflit dans son propre worktree sans changer le contrat, relance les tests, et rend la main s'il faut choisir entre deux intentions."
     },
     {
       "q": "L'orchestrateur s'arrête au milieu de la flotte. Où lire l'avancement ?",
@@ -47,6 +47,22 @@
     {
       "q": "Une agent team isole-t-elle les fichiers de ses coéquipiers ?",
       "a": "Non. Il faut répartir les fichiers entre eux. Les sous-agents et les sessions peuvent, eux, recevoir chacun un worktree."
+    },
+    {
+      "q": "Que faire entre l'écriture de la fiche et le lancement de toute la flotte ?",
+      "a": "Un pilote : deux ou trois unités variées, dont la plus difficile. On relit leurs diffs, on corrige la fiche, les tests et le contrat, puis on lance le reste."
+    },
+    {
+      "q": "Que manque-t-il à un worktree neuf pour que les tests passent ?",
+      "a": "Les fichiers ignorés par git, comme `.env` (à lister dans `.worktreeinclude`), et les dépendances installées (à installer depuis le lockfile, sans le modifier)."
+    },
+    {
+      "q": "Quand choisir une branche d'intégration plutôt que la fusion directe dans `main` ?",
+      "a": "Quand l'ensemble n'est cohérent qu'une fois complet, ou doit être validé d'un bloc. Elle reste courte, souvent resynchronisée avec `main` et testée après chaque fusion."
+    },
+    {
+      "q": "Quand rejouer une tâche plutôt que résoudre son conflit ?",
+      "a": "Quand l'unité est petite, le conflit étendu, ou la base très changée : on jette la branche et on rejoue la fiche sur `main` à jour. Si le même fichier revient, on redécoupe."
     }
   ],
   "questions": [
@@ -121,27 +137,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Seize agents ouvrent 20 PR par heure. La CI peut en traiter 30, les relecteurs 9 et la file de merge 14. Une PR verte attend deux jours avant d'être fusionnée, et les conflits augmentent. La direction veut livrer plus vite. Que changer d'abord ?",
+      "stem": "Douze agents ouvrent 18 PR par heure. Chaque PR demande un job de CI de 20 minutes, et quatre jobs peuvent tourner à la fois. Quatre relecteurs passent chacun 10 minutes par PR. La file de merge absorbe 20 PR par heure. Une PR attend un jour avant d'être fusionnée, et les conflits augmentent. La direction veut livrer plus vite. Que changer d'abord ?",
       "options": [
         {
-          "t": "Doubler les jobs de CI, et partager le cache des dépendances",
+          "t": "Réserver les relecteurs aux PR risquées, et automatiser le reste",
           "ok": false,
-          "why": "La CI traite 30 PR par heure pour 20 qui arrivent. Bon choix si les PR attendaient un résultat de test."
+          "why": "Quatre relecteurs traitent 24 PR par heure, et il en arrive 12. Bon choix si la revue était l'étape la plus lente."
         },
         {
-          "t": "Agrandir les lots de la file de merge, et la confier à un agent d'intégration",
+          "t": "Agrandir les lots de la file de merge, et y mettre un agent d'intégration",
           "ok": false,
-          "why": "La file peut passer 14 PR par heure et n'en reçoit que 9. Bon choix si les PR relues s'y accumulaient."
+          "why": "La file peut passer 20 PR par heure et n'en reçoit que 12. Bon choix si les PR relues s'y accumulaient."
         },
         {
-          "t": "Passer à 24 agents, et découper les unités plus finement",
+          "t": "Ajouter des agents, et découper les unités plus finement",
           "ok": false,
-          "why": "Le stock devant les relecteurs grandirait plus vite, avec plus de conflits. Bon choix si les relecteurs attendaient du travail."
+          "why": "Le stock devant la CI grandirait plus vite, avec plus de conflits. Bon choix si la CI et les relecteurs attendaient du travail."
         },
         {
-          "t": "Lancer moins d'agents, et réserver les relecteurs aux PR risquées",
+          "t": "Ajouter des jobs de CI, et mettre les dépendances en cache",
           "ok": true,
-          "why": "La revue plafonne à 9 PR par heure. On arrête de grossir le stock, puis on automatise la revue des changements simples."
+          "why": "Quatre jobs de 20 minutes traitent 12 PR par heure, pour 18 qui arrivent. C'est l'étape la plus lente, donc celle qui fixe le débit."
         }
       ],
       "takeaway": "Le débit de la flotte est celui de son goulot d'étranglement. Agir ailleurs ne change rien."
@@ -262,7 +278,7 @@
           "why": "Les 180 rapports arriveraient dans le même contexte, et rien ne se relancerait le mois suivant. Bon choix pour quelques tâches déléguées."
         },
         {
-          "t": "Une agent team, avec une liste de tâches partagée",
+          "t": "Une agent team, avec un chef qui répartit les composants",
           "ok": false,
           "why": "Les composants sont indépendants, donc les coéquipiers n'ont rien à se dire. Bon choix pour confronter trois hypothèses sur une panne."
         },
@@ -390,27 +406,91 @@
       "stem": "Une flotte migre 60 dépôts. L'orchestrateur note l'avancement dans une base, juste après chaque fusion. Il s'arrête en pleine nuit. Au redémarrage, deux unités fusionnées sont encore « à faire » dans la base, et leurs agents repartent. L'équipe veut pouvoir relancer à tout moment, sans refaire ni oublier une unité. Que changer ?",
       "options": [
         {
-          "t": "Noter l'avancement dans la base juste avant chaque fusion",
+          "t": "Noter chaque unité « en cours » à son départ, puis « faite » après la fusion",
           "ok": false,
-          "why": "Un arrêt au mauvais moment noterait « fait » une unité jamais fusionnée, donc oubliée. On remplace un risque de doublon par un risque d'oubli."
+          "why": "Un arrêt juste après la fusion laisserait l'unité « en cours » : impossible de savoir s'il faut la refaire. Bon choix pour afficher l'avancement."
         },
         {
-          "t": "Copier la base chaque minute sur une seconde machine",
+          "t": "Poser un bail sur chaque unité, que son agent renouvelle tant qu'il travaille",
           "ok": false,
-          "why": "La copie contiendrait la même erreur. Bon choix si la base avait été perdue avec sa machine."
+          "why": "Le bail expirerait, et l'unité déjà fusionnée repartirait. Bon choix pour reprendre le travail d'un agent mort."
         },
         {
-          "t": "Lire l'avancement dans les branches et les PR, nommées d'après l'unité",
+          "t": "Relire à chaque démarrage les branches et les PR, nommées d'après l'unité",
           "ok": true,
           "why": "Git sait déjà ce qui est fusionné. L'orchestrateur compare avec les fiches, et le nom de branche montre les unités déjà lancées."
         },
         {
-          "t": "Faire tourner un second orchestrateur, prêt à prendre le relais",
+          "t": "Répliquer la base sur une seconde machine, avec une bascule automatique",
           "ok": false,
-          "why": "Il lirait la même base fausse. Bon choix pour réduire le temps d'arrêt."
+          "why": "La copie contiendrait la même erreur. Bon choix si la base avait été perdue avec sa machine."
         }
       ],
       "takeaway": "Une flotte rejouable lit son état dans Git, comme un contrôleur GitOps, et ne garde rien d'essentiel en mémoire."
+    },
+    {
+      "id": "flotte-12",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une équipe va migrer 80 composants avec une flotte. La fiche est écrite, le contrat est fusionné, et chaque unité a ses tests. Lors de la migration précédente, 70 PR sur 80 passaient leurs tests avec le même défaut, découvert le lendemain en revue. Quelle étape ajouter avant de lancer les 80 unités ?",
+      "options": [
+        {
+          "t": "Migrer les trois composants les plus simples, pour valider l'outillage et la CI",
+          "ok": false,
+          "why": "Des cas faciles passent même avec une fiche incomplète. Le défaut n'apparaîtrait qu'avec les 77 autres."
+        },
+        {
+          "t": "Migrer trois composants variés, relire leurs diffs, puis corriger la fiche",
+          "ok": true,
+          "why": "Le défaut commun vient de ce que les agents reçoivent tous. Trois diffs relus le montrent avant qu'il soit copié 80 fois."
+        },
+        {
+          "t": "Lancer les 80 unités, avec un arrêt automatique si un tiers des tests échoue",
+          "ok": false,
+          "why": "Les 70 PR fautives passaient leurs tests, donc rien ne se serait arrêté. Ce disjoncteur sert contre une base cassée."
+        },
+        {
+          "t": "Faire relire la fiche par un second agent, avec une liste de critères",
+          "ok": false,
+          "why": "Une relecture trouve les oublis visibles. Seule l'exécution montre ce que les agents font vraiment de la fiche."
+        }
+      ],
+      "takeaway": "Une erreur dans la fiche se multiplie par le nombre d'unités : pilote sur deux ou trois cas variés, corrige, puis lance."
+    },
+    {
+      "id": "flotte-13",
+      "obj": [
+        "D8.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Deux PR sont en conflit sur `facture.ts`. La première arrondit chaque ligne, la seconde ajoute une remise. L'agent d'intégration reçoit le fichier avec ses marqueurs de conflit, garde la version de la seconde et lance les tests de la remise. Tout est vert, mais l'arrondi a disparu. Que faut-il changer ?",
+      "options": [
+        {
+          "t": "Lui donner un modèle plus puissant, et un niveau d'effort plus élevé",
+          "ok": false,
+          "why": "L'intention de la première PR n'est pas dans ce qu'il lit. Un meilleur modèle aide quand l'information est là et que le raisonnement échoue."
+        },
+        {
+          "t": "Lui donner le droit de changer le contrat, pour réunir les deux versions",
+          "ok": false,
+          "why": "Le contrat n'est pas en cause : l'arrondi et la remise peuvent coexister. Changer le contrat toucherait toutes les autres unités."
+        },
+        {
+          "t": "Fusionner la plus petite PR en premier, et laisser la file refuser la seconde",
+          "ok": false,
+          "why": "L'ordre change la PR refusée, pas la façon de résoudre. Le même agent, aussi mal informé, effacerait l'autre intention."
+        },
+        {
+          "t": "Lui donner les deux fiches et les deux diffs, puis lancer les deux suites",
+          "ok": true,
+          "why": "Il sait alors ce que chaque PR voulait obtenir. Les tests de l'arrondi auraient échoué, donc la perte aurait été vue."
+        }
+      ],
+      "takeaway": "Pour résoudre un conflit, il faut connaître les deux intentions, puis relancer les tests des deux côtés."
     }
   ]
 }

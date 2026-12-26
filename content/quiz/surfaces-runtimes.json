@@ -10,11 +10,11 @@
     },
     {
       "q": "Quelle règle simple prédit les fonctions absentes sur Bedrock et Vertex AI ?",
-      "a": "Ce que le modèle produit lui-même existe partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files API, Batches, Skills par API."
+      "a": "Ce que le modèle produit lui-même existe en général partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files API, Message Batches, Skills par API."
     },
     {
       "q": "Pourquoi `inference_geo` ne suffit-il pas pour une obligation européenne ?",
-      "a": "Fin 2026, il accepte seulement `us` et `global`. Il faut le profil d'inférence européen de Bedrock, ou l'endpoint `eu` de Vertex AI."
+      "a": "Fin 2026, il accepte seulement `us` et `global`. Il faut le profil d'inférence européen de Bedrock, appelé depuis une région de l'Union, ou l'endpoint `eu` de Vertex AI."
     },
     {
       "q": "Choisir Bedrock ou Vertex AI garantit-il la région d'inférence ?",
@@ -25,7 +25,7 @@
       "a": "La résidence dit où les données sont traitées ou stockées. La rétention dit combien de temps elles sont conservées. ZDR ne porte que sur la seconde."
     },
     {
-      "q": "Managed Agents est-il compatible avec le zero data retention ?",
+      "q": "Managed Agents est-il compatible avec la zero data retention ?",
       "a": "Le service hébergé, non : ses sessions gardent un historique. Le serveur auto-hébergé, oui dans son principe, car tu gardes toi-même les transcriptions."
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "q": "Que vérifier avant de choisir Microsoft Foundry ?",
-      "a": "Le mode d'hébergement du déploiement. « Hosted on Anthropic » et « Hosted on Azure » diffèrent par le lieu de traitement et par les fonctions."
+      "a": "Le mode d'hébergement du déploiement. « Hosted on Anthropic » et « Hosted on Azure » diffèrent par le lieu de traitement, les fonctions et les modèles offerts."
     },
     {
       "q": "Avec Managed Agents, que déplace l'environnement `self_hosted`, et que déplace le serveur auto-hébergé ?",
@@ -105,7 +105,7 @@
         {
           "t": "Appeler le profil d'inférence de l'Union européenne, et refuser les autres par IAM",
           "ok": true,
-          "why": "Des appels entrés à Francfort et calculés ailleurs, sans erreur : c'est le routage normal d'un profil mondial. Le profil européen fixe la zone, et IAM empêche d'en sortir."
+          "why": "Des appels entrés à Francfort et calculés ailleurs, sans erreur : c'est le routage normal d'un profil mondial. Appelé depuis Francfort, le profil européen reste dans l'Union, et IAM empêche d'en sortir."
         },
         {
           "t": "Signer un accord de ZDR, et retirer les fonctions que l'accord ne couvre pas",
@@ -186,7 +186,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de support affiche ses réponses au fil de l'eau. Le contrat demande que le texte commence en moins d'une seconde. L'assistant consulte deux fonctions internes, la commande et le stock, et une conversation dure cinq ou six messages. Quel runtime retenir ?",
+      "stem": "Un assistant de support affiche ses réponses mot après mot. Le contrat demande que le texte commence en moins d'une seconde. L'assistant consulte deux fonctions internes, la commande et le stock, et une conversation dure cinq ou six messages. Quel runtime retenir ?",
       "options": [
         {
           "t": "Managed Agents hébergé, avec une session par conversation",
@@ -411,7 +411,7 @@
         {
           "t": "Passer un workspace réservé au marketing en rétention standard",
           "ok": true,
-          "why": "Opus 5.6 exige 30 jours de rétention. Des textes publics le permettent, et les autres workspaces gardent l'accord."
+          "why": "Sans dérogation, Opus 5.6 exige 30 jours de rétention. Des textes publics le permettent, et les autres workspaces gardent l'accord."
         }
       ],
       "takeaway": "Rétention : raisonne par modèle, par fonction et par workspace. Isole l'exception au lieu d'abaisser la règle."
@@ -434,7 +434,7 @@
         {
           "t": "Le serveur Managed Agents auto-hébergé, avec sa base",
           "ok": true,
-          "why": "La boucle, l'historique et les workers tournent chez l'opérateur, et les quatre applications gardent la même API. Il reste à demander l'accès à Anthropic et à exploiter ce serveur."
+          "why": "La boucle, l'historique et les workers tournent chez l'opérateur, et les quatre applications gardent la même API, à quelques fonctions près. Il reste à demander l'accès à Anthropic et à exploiter ce serveur."
         },
         {
           "t": "L'Agent SDK dans des conteneurs, avec sa base de sessions",

@@ -9,8 +9,12 @@
     {"q": "Quelles clés gérées faut-il pour installer un plugin sur tous les postes ?", "a": "`extraKnownMarketplaces` pour enregistrer le catalogue et `enabledPlugins` à `true` pour installer et activer le plugin."},
     {"q": "Que fait `strictKnownMarketplaces`, et que ne fait-il pas ?", "a": "Il limite les sources de marketplaces admises. Il n'enregistre aucun catalogue et n'installe rien."},
     {"q": "Les hooks d'un plugin s'exécutent-ils dans la sandbox de Claude Code ?", "a": "Non. Les hooks, les monitors et les serveurs MCP ou LSP tournent hors de la sandbox, avec les droits de la personne."},
+    {"q": "Le script d'un hook `PreToolUse` est introuvable ou dépasse son délai. L'appel passe-t-il ?", "a": "Oui, par défaut. Avec `\"onFailure\": \"block\"`, il est refusé."},
+    {"q": "Un job de nuit compte sur le hook d'un plugin. Pourquoi ne pas le lancer avec `--bare` ?", "a": "Ce mode ne lance pas les hooks, même ceux d'un plugin chargé par `--plugin-dir`. Le garde-fou serait absent."},
     {"q": "Quel chiffre de `claude plugin eval` montre l'utilité d'un plugin ?", "a": "L'écart entre le score avec et sans le plugin. Il est rapporté, mais il ne change pas le code de sortie."},
-    {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, `stable` et `latest`, qui pointent sur deux commits des mêmes plugins. Un groupe pilote reçoit `latest`, les autres `stable`."}
+    {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, l'une stable, l'autre en avance, qui pointent sur deux commits des mêmes plugins. Les deux commits portent des versions différentes. Le groupe pilote reçoit le catalogue en avance."},
+    {"q": "Un workflow marche dans une équipe et casse dans les autres. Quelles dépendances cachées chercher ?", "a": "Un chemin personnel, un token personnel, un outil installé sur les postes, des droits, une règle du `CLAUDE.md` d'origine, un savoir jamais écrit."},
+    {"q": "Comment trouver les dépendances cachées d'un plugin avant de le distribuer ?", "a": "L'installer sur un poste neuf, dans le dépôt d'une autre équipe, avec un compte sans droits particuliers, et noter chaque erreur et chaque question."}
   ],
   "questions": [
     {
@@ -26,12 +30,12 @@
     },
     {
       "id": "plugins-02", "obj": ["A7.1", "D8.4"], "type": "single", "level": 2,
-      "stem": "Un plugin contient un hook qui empêche d'écrire dans `infra/prod/`. Il est activé dans le `.claude/settings.json` de chaque dépôt. Un audit trouve plusieurs postes où il est coupé, dans `.claude/settings.local.json`. Ce contrôle est obligatoire dans l'entreprise. Que faire ?",
+      "stem": "Un plugin contient un hook qui empêche d'écrire dans `infra/prod/`. Il est activé dans le `.claude/settings.json` de chaque dépôt, et tous les postes connaissent déjà son catalogue. Un audit trouve plusieurs postes où il est coupé, dans `.claude/settings.local.json`. Ce contrôle est obligatoire dans l'entreprise. Quelle clé ajouter aux managed settings ?",
       "options": [
-        {"t": "Activer le plugin dans les réglages utilisateur de chaque poste, par un script", "ok": false, "why": "Ces réglages ont une priorité plus faible que ceux du dépôt et du dossier local. La désactivation locale gagnerait encore."},
-        {"t": "Épingler le plugin par `sha` dans la marketplace, et rejouer ses evals", "ok": false, "why": "Le contenu du plugin n'a pas changé, il est inactif. Bon choix quand un auteur externe peut modifier le code."},
-        {"t": "Limiter les sources par `strictKnownMarketplaces`, dans les managed settings", "ok": false, "why": "Cette clé dit d'où un plugin peut venir, elle n'en active aucun. Bon choix contre des plugins installés d'ailleurs."},
-        {"t": "Déclarer le plugin et sa marketplace dans les managed settings de l'entreprise", "ok": true, "why": "`enabledPlugins` à `true` au niveau géré l'emporte sur tous les autres réglages. Personne ne peut le couper depuis son poste."}
+        {"t": "`extraKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle enregistre un catalogue sur les postes, et ils le connaissent déjà. Elle n'active aucun plugin."},
+        {"t": "`strictKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle dit d'où un plugin peut venir, elle n'en active aucun. Bon choix contre des plugins installés d'ailleurs."},
+        {"t": "`enabledPlugins`, avec le nom du plugin à la valeur `true`", "ok": true, "why": "Au niveau géré, cette clé l'emporte sur tous les autres réglages. Un `false` dans les réglages locaux n'a plus d'effet."},
+        {"t": "`allowManagedHooksOnly`, pour tous les hooks, à la valeur `true`", "ok": false, "why": "Elle n'admet que les hooks gérés, ceux des plugins imposés et ceux de l'Agent SDK. Ce plugin n'est pas imposé, donc son hook s'arrêterait partout. Bon choix contre des hooks ajoutés par chacun."}
       ],
       "takeaway": "Un contrôle obligatoire se déclare au niveau géré, pas dans un fichier que chacun peut surcharger."
     },
@@ -39,7 +43,7 @@
       "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 2,
       "stem": "Tu corriges un script dans un plugin interne et tu fusionnes. Trois jours plus tard, les utilisateurs ont toujours l'ancien comportement. La marketplace suit cette branche, et les postes l'ont actualisée d'eux-mêmes ce matin. Dans `claude plugin list`, le plugin affiche `2.0.0`, comme avant ta correction. Quelle cause corriger ?",
       "options": [
-        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "Les postes ont actualisé le catalogue tout seuls ce matin, donc elle est active. Bonne piste pour un catalogue interne tout juste ajouté, où elle est coupée par défaut."},
+        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "Les postes ont actualisé le catalogue tout seuls ce matin, donc elle est active. Bonne piste pour un catalogue interne tout juste ajouté depuis un dépôt, où elle est coupée par défaut."},
         {"t": "La `version` déclarée n'a pas bougé : l'incrémenter", "ok": true, "why": "La liste montre le même `2.0.0` : pour Claude Code, rien n'a changé, donc il garde la copie en cache. Incrémente ce champ, ou retire-le pour suivre les commits."},
         {"t": "Le `sha` du catalogue date du lancement : l'avancer", "ok": false, "why": "Le catalogue suit une branche, pas un commit figé. Bonne piste avec un catalogue `stable` épinglé."},
         {"t": "Le script sort du dossier du plugin : le rapatrier", "ok": false, "why": "Un script cassé donnerait une erreur, pas l'ancien comportement. Bonne piste quand il lit `../partage` et ne trouve rien."}
@@ -48,14 +52,14 @@
     },
     {
       "id": "plugins-04", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
-      "stem": "La sécurité a relu un plugin tiers et donné son accord. Le catalogue interne le référence avec `\"ref\": \"main\"` vers le dépôt de l'auteur, et la mise à jour automatique est active. Les postes n'acceptent que ce catalogue. Que changer avant d'ouvrir le plugin à tous ?",
+      "stem": "La sécurité a relu un plugin tiers et donné son accord. Le catalogue interne le référence avec `\"ref\": \"main\"`, vers le dépôt GitHub de l'auteur, et la mise à jour automatique est active. Les essais ont eu lieu sur les postes de la sécurité. Ceux des développeurs n'atteignent que le serveur Git interne. Que changer avant d'ouvrir le plugin à tous ?",
       "options": [
-        {"t": "Épingler le commit relu par `sha`, et relire avant de l'avancer", "ok": true, "why": "L'auteur peut changer `main` après l'accord. Le `sha` garantit que le contenu installé est celui qui a été relu."},
-        {"t": "Suivre le dernier tag de l'auteur, et relire les notes de version", "ok": false, "why": "L'auteur peut déplacer un tag, et les notes ne montrent pas tout le code. Acceptable pour une dépendance de confiance."},
-        {"t": "Limiter les sources par `strictKnownMarketplaces`, sur chaque poste", "ok": false, "why": "Les postes n'acceptent déjà que ce catalogue, et le changement arriverait par lui. Bon réglage contre les autres catalogues."},
-        {"t": "Lancer `claude plugin validate --strict`, à chaque mise à jour", "ok": false, "why": "La commande vérifie la forme des composants, pas ce que fait le code. Bon contrôle pour la CI de tes propres plugins."}
+        {"t": "Épingler le commit relu par `sha`, dans l'entrée du catalogue", "ok": false, "why": "Le contenu serait figé, mais les postes des développeurs n'atteignent pas GitHub. Le meilleur choix quand ils peuvent joindre le dépôt de l'auteur."},
+        {"t": "Copier le commit relu dans le dépôt du catalogue interne", "ok": true, "why": "Les postes lisent ce dépôt, et l'auteur ne peut plus changer le contenu relu. Une nouvelle version se relit, puis se copie."},
+        {"t": "Suivre par `ref` le tag de la version relue, au lieu de `main`", "ok": false, "why": "L'auteur peut déplacer un tag, et les postes n'atteignent pas GitHub. Acceptable pour une dépendance de confiance, sur un réseau ouvert."},
+        {"t": "Couper la mise à jour automatique, une fois la version relue installée", "ok": false, "why": "Un poste installé plus tard recevrait le `main` du jour, et pas le commit relu. Utile pour choisir le moment d'une mise à jour."}
       ],
-      "takeaway": "Une relecture ne vaut que pour un commit. Épingle le commit relu."
+      "takeaway": "Une relecture ne vaut que pour un commit. Épingle ce commit, ou copie-le chez toi si les postes n'atteignent pas le dépôt de l'auteur."
     },
     {
       "id": "plugins-05", "obj": ["A7.1", "D8.4"], "type": "multi", "level": 2,
@@ -71,12 +75,12 @@
     },
     {
       "id": "plugins-06", "obj": ["A7.1"], "type": "single", "level": 3,
-      "stem": "La CI d'un plugin est verte : chaque cas d'eval dépasse le seuil de 0,80, avec une moyenne de 0,92 sur dix essais par cas. Le rapport donne 0,91 pour les mêmes cas sans le plugin. Ses descriptions occupent une part visible du contexte à chaque session. Que faire ?",
+      "stem": "La CI d'un plugin est verte : chaque cas d'eval dépasse le seuil de 0,80. La moyenne est de 0,92 avec le plugin, et de 0,91 sans lui. La suite compte 60 cas tirés du travail réel des équipes, avec dix essais par cas. Les descriptions du plugin occupent 1 500 tokens à chaque session. Que faire ?",
       "options": [
-        {"t": "Le garder au catalogue, et raccourcir ses descriptions", "ok": false, "why": "On réduirait le coût sans montrer un bénéfice. Bonne décision quand l'écart avec et sans plugin est net."},
-        {"t": "Le garder au catalogue, et relever le seuil de CI à 0,90", "ok": false, "why": "Ce seuil ne regarde que le score avec le plugin. Bonne décision quand le plugin aide et qu'on veut plus d'exigence."},
-        {"t": "Rejouer la suite avec trente essais par cas, et décider ensuite", "ok": false, "why": "Un écart d'un centième resterait trop faible, même mieux mesuré. Bonne décision quand un écart utile se perd dans le bruit."},
-        {"t": "Chercher des cas où il aide, et le retirer s'il n'y en a pas", "ok": true, "why": "Il apporte un centième, pour un coût permanent. Soit les cas ne visent pas sa valeur, soit il n'en a pas."}
+        {"t": "Le garder au catalogue, et raccourcir ses descriptions", "ok": false, "why": "On réduirait le coût, sans que le plugin aide davantage. Bonne décision quand l'écart avec et sans lui est net."},
+        {"t": "Le garder au catalogue, et passer à trente essais par cas", "ok": false, "why": "Un écart d'un centième resterait trop faible, même mieux mesuré. Bonne décision quand un écart utile se perd dans le bruit."},
+        {"t": "Le retirer du catalogue, et prévenir les équipes", "ok": true, "why": "Sur des cas tirés du travail réel, il apporte un centième, pour un coût payé à chaque session. Une CI verte ne regarde que le score avec lui."},
+        {"t": "Le retirer du catalogue, et copier ses consignes dans les `CLAUDE.md`", "ok": false, "why": "Ces consignes n'apportent presque rien, et elles seraient chargées en entier à chaque session. Bonne décision pour une règle courte, utile à chaque tâche."}
       ],
       "takeaway": "Juge un plugin sur l'écart avec et sans lui, puis compare cet écart à son coût."
     },
@@ -115,14 +119,25 @@
     },
     {
       "id": "plugins-10", "obj": ["A7.1"], "type": "single", "level": 2,
-      "stem": "Une équipe demande à Claude d'analyser de gros journaux de build, qu'il sait lire depuis le poste. Les premiers diagnostics sont bons. Après quelques analyses, les journaux remplissent la conversation et la qualité baisse. Les développeurs choisissent eux-mêmes les builds à analyser. Quelle brique mettre dans son plugin ?",
+      "stem": "Une équipe demande à Claude d'analyser de gros journaux de build, qu'il lit depuis le poste. Les premiers diagnostics sont bons. Après quelques analyses, les journaux remplissent la conversation et la qualité baisse. La cause d'un échec se cache souvent dans des lignes ordinaires, donc chaque journal doit être lu en entier. Quelle brique mettre dans son plugin ?",
       "options": [
-        {"t": "Une Skill, qui décrit pas à pas comment lire un journal de build", "ok": false, "why": "La lecture resterait dans la conversation principale. Bonne brique quand la méthode manque, or les premiers diagnostics sont bons."},
-        {"t": "Un serveur MCP, qui donne accès aux journaux du système de build", "ok": false, "why": "Claude lit déjà les journaux, le problème est l'endroit où ils arrivent. Bonne brique quand l'accès manque."},
-        {"t": "Un hook, qui lance l'analyse du journal à la fin de chaque build", "ok": false, "why": "Les développeurs choisissent leurs builds, et le contexte se remplirait encore. Bonne brique pour ce qui doit arriver à chaque fois."},
-        {"t": "Un sous-agent, qui lit le journal et rend seulement un diagnostic", "ok": true, "why": "Les journaux restent dans son contexte à lui. La conversation principale ne reçoit que la conclusion."}
+        {"t": "Une Skill, qui donne les motifs à chercher avec `grep`", "ok": false, "why": "La cause est souvent dans des lignes ordinaires, qu'aucun motif ne désigne. Bonne brique quand la méthode manque, or les premiers diagnostics sont bons."},
+        {"t": "Un hook, qui ne laisse passer que les lignes d'erreur", "ok": false, "why": "Il retirerait les lignes ordinaires, où la cause se cache souvent. Bonne brique pour un tri qui doit se faire à chaque fois et ne perd rien."},
+        {"t": "Un sous-agent, qui lit le journal et rend un diagnostic", "ok": true, "why": "Chaque journal est lu en entier dans son contexte à lui. La conversation principale ne reçoit que la conclusion."},
+        {"t": "Un serveur MCP, qui renvoie le journal page par page", "ok": false, "why": "Toutes les pages finiraient dans la conversation, puisque tout doit être lu. Bonne brique quand l'accès au système manque."}
       ],
       "takeaway": "Travail verbeux et conclusion courte : sous-agent."
+    },
+    {
+      "id": "plugins-11", "obj": ["A7.1"], "type": "single", "level": 2,
+      "stem": "Un hook de plugin refuse `DROP TABLE` sur les postes de l'équipe A, qui l'a écrit. Chez l'équipe B, la même version se déclenche à chaque commande Bash. Mais elle finit toujours avec le code 0, même pour un `DROP TABLE` écrit en toutes lettres. Les postes de B partent d'une image minimale. Que corriger d'abord ?",
+      "options": [
+        {"t": "Imposer le plugin à l'équipe B, par les managed settings", "ok": false, "why": "Le hook se déclenche déjà chez B, donc le plugin est actif. Bonne correction quand quelqu'un l'a coupé dans ses réglages."},
+        {"t": "Incrémenter la version du plugin, puis la publier de nouveau", "ok": false, "why": "Les deux équipes ont la même version. Bonne correction quand un correctif publié n'arrive pas sur les postes."},
+        {"t": "Élargir le motif du script, pour couvrir d'autres écritures", "ok": false, "why": "La commande est écrite en toutes lettres, donc le motif actuel la reconnaît chez A. Bonne correction quand une variante lui échappe."},
+        {"t": "Faire refuser la commande quand un outil du script manque", "ok": true, "why": "Le script compte sur un outil que A possède et que l'image minimale n'a pas, comme `jq`. Il ne lit plus la commande et laisse passer. Il doit vérifier l'outil et finir avec le code 2."}
+      ],
+      "takeaway": "Un contrôle qui perd un outil doit refuser, pas laisser passer. Essaie chaque plugin sur un poste neuf avant de le distribuer."
     }
   ]
 }

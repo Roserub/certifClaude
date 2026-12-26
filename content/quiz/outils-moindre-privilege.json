@@ -3,7 +3,7 @@
     {"q": "Dans quel ordre revoir un outil ?", "a": "Le retirer s'il ne sert pas la tâche, le réduire s'il fait plus que nécessaire, ou le remplacer par un accès plus étroit. Puis, pour tout outil gardé, même réduit : validation humaine si le dégât est irréversible."},
     {"q": "Quelles sont les trois causes d'excessive agency selon l'OWASP ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Agent SDK : différence entre `tools` et `allowedTools` ?", "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance, sans demande de permission. Il ne restreint pas la liste."},
-    {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient."},
+    {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Dans l'Agent SDK, il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient. Seuls quelques outils réservés à la conversation principale lui manquent."},
     {"q": "Comment partir d'un refus par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
     {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`, si `stop_reason` vaut `tool_use`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
     {"q": "D'où vient l'identité de l'utilisateur dans un appel d'outil ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
@@ -24,7 +24,7 @@
       "takeaway": "Une capacité inutile se retire. On ne surveille que ce dont on a besoin."
     },
     {
-      "id": "outils-02", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de revue de code, écrit avec l'Agent SDK, ne doit que lire. Sa configuration contient `allowedTools: [\"Read\", \"Grep\", \"Glob\"]`, sans autre réglage d'outils. Il propose encore des commandes `Bash`, toujours refusées, et y perd des tours. Quel réglage fait disparaître `Bash` de ses outils ?",
+      "id": "outils-02", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent de revue de code, écrit avec l'Agent SDK, ne doit que lire. Sa configuration contient `allowedTools: [\"Read\", \"Grep\", \"Glob\"]`, sans autre réglage d'outils. Il propose encore des commandes `Bash` qui écrivent, toujours refusées, et y perd des tours. Quel réglage fait disparaître `Bash` de ses outils ?",
       "options": [
         {"t": "L'option `tools`, avec ces trois mêmes noms", "ok": true, "why": "`tools` fixe les outils intégrés qui existent. `allowedTools` approuve seulement d'avance, donc `Bash` restait visible."},
         {"t": "L'option `permissionMode`, à la valeur `dontAsk`", "ok": false, "why": "L'appel serait refusé sans question, mais Claude verrait encore l'outil. Bon réglage pour un job sans personne pour répondre."},
@@ -51,7 +51,7 @@
         {"t": "Placer les définitions en tête du prompt, dans le cache", "ok": false, "why": "Leur prix baisse, mais ni leur place ni leurs droits ne changent."},
         {"t": "N'activer que les outils appelés dans les traces", "ok": true, "why": "L'allowlist réduit à la fois le contexte et le pouvoir. Un outil ajouté plus tard par un fournisseur reste éteint."}
       ],
-      "takeaway": "Tool search économise des tokens. Seule une allowlist retire du pouvoir."
+      "takeaway": "Tool search économise des tokens. Pour retirer du pouvoir, il faut retirer l'outil ou ses droits."
     },
     {
       "id": "outils-05", "obj": ["A3.1"], "type": "multi", "level": 3, "stem": "Un agent lit des tickets écrits par des clients et leur répond seul, 2 000 fois par jour. Il utilise `run_sql`, avec un compte en lecture sur toutes les tables, et `send_email`, vers n'importe quelle adresse. Quels changements coupent le chemin d'exfiltration sans arrêter le service ? Choisis deux réponses.",
@@ -59,13 +59,13 @@
         {"t": "Limiter `send_email` à un seul message par ticket", "ok": false, "why": "Un seul message suffit pour faire sortir une donnée. Bon choix contre un envoi en boucle."},
         {"t": "Remplacer `run_sql` par un outil qui lit la commande du ticket", "ok": true, "why": "Un ticket piégé ne peut plus demander les données d'un autre client."},
         {"t": "Faire approuver chaque e-mail par un conseiller avant l'envoi", "ok": false, "why": "À 2 000 e-mails par jour, le service s'arrête ou personne ne lit. Bon choix pour quelques envois sensibles."},
-        {"t": "Fixer dans le code le destinataire à l'auteur du ticket", "ok": true, "why": "La sortie vers l'adresse d'un attaquant devient impossible, même si l'agent est trompé."},
+        {"t": "Fixer dans le code le destinataire à l'auteur du ticket", "ok": true, "why": "L'agent ne peut plus écrire à un tiers, même trompé. Et comme il ne lit plus que la commande de l'auteur, l'auteur ne reçoit que ses propres données."},
         {"t": "Enregistrer chaque requête SQL et chaque e-mail envoyé", "ok": false, "why": "La trace aide l'enquête, une fois la donnée partie. Bon complément, pas une barrière."}
       ],
       "takeaway": "Coupe la combinaison : ce que l'agent peut lire de sensible, et où il peut l'envoyer."
     },
     {
-      "id": "outils-06", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un orchestrateur possède 14 outils, dont `deploy_service`. Il délègue la lecture de pages web à un sous-agent, défini par une description et un prompt seulement. Ce prompt dit : « Tu lis la page et tu rends un résumé. » Que faut-il ajouter d'abord à cette définition ?",
+      "id": "outils-06", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un orchestrateur, écrit avec l'Agent SDK, possède 14 outils, dont `deploy_service`. Il délègue la lecture de pages web à un sous-agent, défini par une description et un prompt seulement. Ce prompt dit : « Tu lis la page et tu rends un résumé. » Que faut-il ajouter d'abord à cette définition ?",
       "options": [
         {"t": "Un champ `model`, pour lire les pages à moindre coût", "ok": false, "why": "Le modèle change le prix, pas les droits. À régler quand le volume de lecture pèse sur la facture."},
         {"t": "Un champ `maxTurns`, pour borner une lecture sans fin", "ok": false, "why": "La borne limite la durée, pas les actions. Bon garde-fou contre une boucle."},
@@ -87,7 +87,7 @@
     {
       "id": "outils-08", "obj": ["A3.1", "D7.3"], "type": "single", "level": 2, "stem": "Un outil de virement a un schéma avec `strict: true` et un champ `montant_centimes` de type entier. Les montants varient à chaque virement. Aucun ne doit dépasser 500 euros, même si un document piégé trompe Claude. Où placer cette limite ?",
       "options": [
-        {"t": "Dans le schéma, avec `maximum: 50000` sur ce champ", "ok": false, "why": "Le mode strict refuse les bornes numériques avec une erreur 400. Il garantit seulement les types et les `enum`."},
+        {"t": "Dans le schéma, avec `maximum: 50000` sur ce champ", "ok": false, "why": "Le mode strict refuse les bornes numériques avec une erreur 400. Il garantit la forme : types, champs requis et `enum`."},
         {"t": "Dans le code de l'outil, avant l'appel au paiement", "ok": true, "why": "Le contrôle s'exécute à chaque appel, quoi que Claude ait lu ou écrit."},
         {"t": "Dans le schéma, avec un `enum` des montants autorisés", "ok": false, "why": "Le mode strict garantit un `enum`, mais les montants varient à chaque fois. Bon choix pour une liste fermée, comme un motif."},
         {"t": "Dans la description du champ, avec un exemple de montant", "ok": false, "why": "La description aide Claude à proposer un bon montant. Trompé, il peut en envoyer un autre."}

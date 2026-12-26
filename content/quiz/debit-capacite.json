@@ -1,12 +1,16 @@
 {
   "cards": [
     {
-      "q": "Quels tokens comptent dans l'ITPM ?",
+      "q": "Sur l'API Claude, quels tokens comptent dans l'ITPM ?",
       "a": "`input_tokens` et `cache_creation_input_tokens`. Les `cache_read_input_tokens` ne comptent pas."
     },
     {
       "q": "Baisser `max_tokens` libère-t-il du quota de sortie ?",
-      "a": "Non. L'OTPM compte les tokens réellement générés, thinking compris. Un plafond plus bas ne fait que couper des réponses."
+      "a": "Non, pas sur l'API Claude. L'OTPM compte les tokens réellement générés, thinking compris. Un plafond plus bas ne fait que couper des réponses."
+    },
+    {
+      "q": "Que change l'endpoint `bedrock-runtime` d'Amazon Bedrock pour `max_tokens` ?",
+      "a": "Il est déduit du quota au début de la requête, puis la part inutilisée est rendue. Un plafond trop haut réduit donc le nombre de requêtes simultanées."
     },
     {
       "q": "Comment calculer la capacité réelle en requêtes par minute ?",
@@ -14,19 +18,19 @@
     },
     {
       "q": "Que change un token bucket par rapport à une fenêtre d'une minute ?",
-      "a": "La réserve se remplit en continu. Une rafale peut être refusée alors que la minute entière reste sous la limite. Il faut lisser."
+      "a": "La réserve se remplit en continu. Une rafale peut être refusée alors que la minute entière reste sous la limite. Il faut étaler les envois."
     },
     {
       "q": "Qu'est-ce qu'une ramp limit ?",
-      "a": "Une limite sur la vitesse de croissance de ton usage d'un modèle. Elle renvoie un 429 `ramp_limit_exceeded` même sous le quota. On augmente le trafic par étapes."
+      "a": "Une limite sur la vitesse de croissance de ton usage d'un modèle, en tokens. Elle renvoie un 429 `ramp_limit_exceeded` même sous le quota. On attend `retry-after`, puis on augmente par étapes."
     },
     {
       "q": "Une limite de workspace réserve-t-elle de la capacité ?",
-      "a": "Non, elle plafonne ce workspace. Elle protège les autres, et ne dépasse jamais la limite de l'organisation."
+      "a": "Non, elle plafonne ce workspace. Elle protège les autres, et ne relève pas la limite de l'organisation."
     },
     {
       "q": "Combien d'appels simultanés pour 20 requêtes par seconde de 15 secondes ?",
-      "a": "300 : débit multiplié par durée. Un pool plus petit limite le débit sans produire de 429."
+      "a": "300 : débit multiplié par durée (*Little's law*). Un pool plus petit limite le débit sans produire de 429."
     },
     {
       "q": "Comment relier un résultat de batch à sa requête ?",
@@ -38,14 +42,14 @@
     },
     {
       "q": "Pourquoi un `succeeded` de batch n'est-il pas toujours exploitable ?",
-      "a": "Il peut porter `stop_reason: \"max_tokens\"` ou `\"refusal\"`. On lit `stop_reason` comme pour un appel direct."
+      "a": "Il peut porter `stop_reason: \"max_tokens\"` ou `\"refusal\"`. On lit `stop_reason` comme pour un appel direct. Un refus se renvoie en général à un autre modèle."
     },
     {
       "q": "Quel est le bon outil contre un noisy neighbor ?",
       "a": "Un quota par tenant, compté en tokens, dans la gateway, avec une file équitable. Les imports en masse partent en batch."
     },
     {
-      "q": "Pourquoi suivre le taux de cache comme un indicateur de capacité ?",
+      "q": "Pourquoi suivre le taux de lecture du cache comme un indicateur de capacité ?",
       "a": "S'il s'effondre, l'entrée hors cache peut être multipliée par cinq ou dix, et l'ITPM sature sans aucun trafic en plus."
     },
     {
@@ -55,6 +59,10 @@
     {
       "q": "RPM plein, tokens loin de leur limite, réponse attendue tout de suite : quel levier ?",
       "a": "**Regrouper** des éléments courts dans une requête, avec un identifiant pour chacun et un compte vérifié par code. Le batch convient seulement si personne n'attend."
+    },
+    {
+      "q": "Pourquoi un palier d'usage peut-il ne pas suffire alors que ses limites par minute conviennent ?",
+      "a": "Il a aussi un plafond de dépense mensuel. Une fois atteint, l'API renvoie des 429 sans `retry-after` jusqu'au mois suivant, sauf si Anthropic relève le plafond ou le palier."
     }
   ],
   "questions": [
@@ -118,7 +126,7 @@
         {
           "t": "Lancer quelques requêtes, puis augmenter le débit minute par minute",
           "ok": true,
-          "why": "C'est la ramp limit, qui porte sur la croissance de l'usage. Une montée par étapes reste sous le pas autorisé."
+          "why": "C'est la ramp limit, qui porte sur la croissance de l'usage. Une montée par étapes reste sous la hausse autorisée."
         }
       ],
       "takeaway": "Être sous le quota ne suffit pas : la montée en charge doit aussi être progressive."
@@ -204,30 +212,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une plateforme d'analyse de contrats sert 250 tenants. Hier, l'un d'eux a lancé des analyses de 150 000 tokens chacune, et tous ont reçu des 429. Le trafic des autres est stable. Un tenant encore plus gros arrive le mois prochain. Quelle solution empêche la récidive ?",
+      "stem": "Une plateforme d'analyse de contrats sert 250 tenants. Hier, le plus gros a lancé 400 analyses de 150 000 tokens, et tous ont reçu des 429. Le reste du temps, la moitié du quota de l'organisation est libre, et le contrat de ce tenant lui permet d'en profiter. Les petits, eux, ne doivent plus attendre derrière lui. Quelle solution convient ?",
       "options": [
         {
-          "t": "Le palier d'usage suivant, avec une marge de 50 % au-dessus de la pointe",
+          "t": "Un même quota de tokens par minute pour chaque tenant, dans la gateway",
           "ok": false,
-          "why": "Le prochain gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
+          "why": "Les petits seraient protégés, mais le gros tenant resterait freiné alors que la moitié du quota est libre. Ce quota suffirait sans cette clause du contrat."
         },
         {
-          "t": "Un quota de 60 requêtes par minute et par tenant, dans la gateway",
+          "t": "Un quota de requêtes par minute pour chaque tenant, selon son contrat",
           "ok": false,
-          "why": "Soixante analyses de 150 000 tokens font 9 millions de tokens par minute. Ce quota suffirait avec des requêtes de taille proche."
+          "why": "Quelques dizaines de requêtes de 150 000 tokens remplissent déjà la limite. Cette unité irait à des requêtes de taille proche."
         },
         {
-          "t": "Un quota de tokens par minute et par tenant, dans la gateway",
+          "t": "Une file équitable dans la gateway, qui sert les tenants à tour de rôle",
           "ok": true,
-          "why": "Chaque tenant a sa part, quelle que soit la taille de ses requêtes. Une file équitable y ajoute le partage de la capacité libre."
+          "why": "Quand les autres sont calmes, le gros tenant prend la capacité libre. Dès qu'un petit arrive, son tour vient avant la suite des 400 analyses."
         },
         {
-          "t": "Un workspace par tenant, plafonné chacun à la moitié de la limite",
+          "t": "Un palier d'usage plus haut, avec une marge de 50 % sur la pointe d'hier",
           "ok": false,
-          "why": "Deux gros tenants suffiraient encore à remplir la limite commune. Un workspace dédié convient à un contrat qui exige l'isolation."
+          "why": "La prochaine rafale du gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
         }
       ],
-      "takeaway": "Contre un voisin bruyant, on isole. Ajouter de la capacité ne fait que reporter le problème."
+      "takeaway": "Un plafond fixe protège les petits tenants, mais gaspille la capacité libre. Une file équitable fait les deux."
     },
     {
       "id": "debit-06",
@@ -278,7 +286,7 @@
         {
           "t": "L'ITPM monte à 60 % environ, car l'identifiant ajoute peu de tokens",
           "ok": false,
-          "why": "L'identifiant est court, mais tout ce qui le suit cesse d'être relu. Ce serait vrai s'il était placé après le contenu caché."
+          "why": "L'identifiant est court, mais tout ce qui le suit cesse d'être relu. Ce serait vrai s'il était placé après le contenu mis en cache."
         },
         {
           "t": "L'ITPM reste à 55 %, et seule la facture d'entrée augmente",
@@ -393,7 +401,7 @@
           "why": "L'attente paraît plus courte, mais aucun compteur ne baisse et les 429 restent."
         }
       ],
-      "takeaway": "Épuise d'abord les leviers qui ne coûtent rien en qualité : déplacer le différable, cacher le stable."
+      "takeaway": "Épuise d'abord les leviers qui ne coûtent rien en qualité : passer en batch ce qui peut attendre, mettre en cache ce qui ne change pas."
     },
     {
       "id": "debit-11",
@@ -402,27 +410,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À la pointe, un chat reçoit deux fois plus de demandes que son quota ne le permet, et aucune hausse n'est possible avant un mois. Depuis hier, il met en attente tout ce qui dépasse. Les 429 ont disparu. Mais au bout de vingt minutes, 9 000 demandes attendent, et les réponses arrivent avec huit minutes de retard, à des clients déjà partis. Que changer en premier ?",
+      "stem": "À la pointe, le chat d'un musée, ouvert sans compte, reçoit deux fois plus de questions que son quota ne le permet. Aucune hausse n'est possible avant un mois. Depuis hier, il met en attente tout ce qui dépasse. Les 429 ont disparu. Mais au bout de vingt minutes, 9 000 questions attendent, et les réponses arrivent avec huit minutes de retard, à des visiteurs déjà partis. Que changer en premier ?",
       "options": [
         {
-          "t": "Ajouter des workers, pour vider la file deux fois plus vite",
+          "t": "Donner une taille maximale à la file, et refuser le surplus dès l'arrivée",
+          "ok": true,
+          "why": "La saturation devient visible à l'entrée. Le visiteur sait tout de suite qu'il doit réessayer, et le quota sert des personnes encore présentes."
+        },
+        {
+          "t": "Donner une priorité à chaque client, et réserver une part du quota aux abonnés",
+          "ok": false,
+          "why": "Le chat est ouvert sans compte : rien ne distingue un visiteur d'un autre. Bon réglage quand un trafic payant partage le quota avec un trafic gratuit."
+        },
+        {
+          "t": "Donner la file à Message Batches, et afficher chaque réponse à son arrivée",
+          "ok": false,
+          "why": "Un batch peut prendre 24 heures, et les visiteurs partent après quelques minutes. Ce serait le bon choix pour un travail de fond."
+        },
+        {
+          "t": "Donner plus de workers à la file, et relancer les 429 avec un délai croissant",
           "ok": false,
           "why": "Le goulot est le quota : plus de workers ramèneraient les 429. C'est le bon geste quand le quota est libre et le pool trop petit."
-        },
-        {
-          "t": "Limiter la taille de la file, et refuser l'excédent dès l'arrivée",
-          "ok": true,
-          "why": "La saturation devient visible à l'entrée. Le client sait tout de suite qu'il doit réessayer, et le quota sert des personnes encore présentes."
-        },
-        {
-          "t": "Rendre la file persistante, pour ne perdre aucune demande",
-          "ok": false,
-          "why": "On garderait avec soin des demandes que plus personne n'attend. La persistance protège d'une panne, pour un travail qui doit être fait."
-        },
-        {
-          "t": "Envoyer la file à Message Batches, qui a ses propres limites",
-          "ok": false,
-          "why": "Un batch peut prendre 24 heures, et le client attend devant son écran. Ce serait le bon choix pour un travail de fond."
         }
       ],
       "takeaway": "Une file sans limite transforme une saturation en retard. Borne-la et refuse tôt."
@@ -458,6 +466,38 @@
         }
       ],
       "takeaway": "Regrouper soulage le RPM. Un identifiant par élément et un compte vérifié gardent le résultat juste."
+    },
+    {
+      "id": "debit-13",
+      "obj": [
+        "D2.2"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Le 20 du mois, une application reçoit des 429 sur toutes ses requêtes. Ces réponses n'ont pas d'en-tête `retry-after`. Juste avant, RPM, ITPM et OTPM étaient sous 40 %. Le trafic a triplé depuis l'ouverture au public, le 5. Les retries avec un délai croissant échouent depuis deux heures, même à une requête par minute. Que faire ?",
+      "options": [
+        {
+          "t": "Relever la limite de dépense que l'équipe a fixée dans la Console",
+          "ok": false,
+          "why": "Une limite fixée par l'équipe renvoie une erreur 400, pas un 429. Bonne action quand le message parle d'une limite que tu as définie."
+        },
+        {
+          "t": "Demander un palier d'usage dont le plafond de dépense convient",
+          "ok": true,
+          "why": "Un 429 sans `retry-after`, loin des limites par minute, désigne le plafond mensuel du palier. Il tient jusqu'au mois suivant, ou jusqu'à un palier plus haut."
+        },
+        {
+          "t": "Remonter le débit par étapes, avec un pas de plus chaque minute",
+          "ok": false,
+          "why": "La ramp limit laisserait passer une requête par minute. Bonne action quand un job démarre d'un coup sur un modèle peu utilisé."
+        },
+        {
+          "t": "Allonger le délai entre deux retries, jusqu'à dix minutes au plus",
+          "ok": false,
+          "why": "Aucune attente courte ne rouvre l'accès avant le mois suivant. Bonne action pour un compteur par minute ou une surcharge passagère."
+        }
+      ],
+      "takeaway": "Un 429 sans `retry-after`, avec des compteurs bas : regarde le plafond de dépense du mois."
     }
   ]
 }

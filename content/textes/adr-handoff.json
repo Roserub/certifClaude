@@ -7,7 +7,7 @@
   },
   {
    "dessin": "feuille",
-   "devant": "Quel est l'oubli le plus fréquent dans un ADR ?"
+   "devant": "Quel oubli chercher d'abord dans un ADR ?"
   },
   {
    "dessin": "jauge",
@@ -62,7 +62,9 @@
   "adr-07": "passer-la-main",
   "adr-08": "passer-la-main",
   "adr-09": "trouver-l-element-qui-bloque",
-  "adr-10": "un-adr-complet-avant-et-apres"
+  "adr-10": "un-adr-complet-avant-et-apres",
+  "adr-11": "un-adr-complet-avant-et-apres",
+  "adr-12": "passer-la-main"
  },
  "moqueries": [
   "Réponse archivée. Statut : remplacée.",

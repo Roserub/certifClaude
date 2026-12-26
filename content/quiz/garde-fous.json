@@ -18,7 +18,7 @@
     },
     {
       "q": "Que se passe-t-il si un callback PreToolUse lève une exception ?",
-      "a": "Par défaut, l'appel continue dans le flux normal des permissions, avec un simple avertissement. Il faut `onFailure: \"block\"` (`on_failure` en Python) pour bloquer. Un callback qui dépasse son délai, lui, bloque déjà."
+      "a": "Par défaut, l'appel continue dans le circuit normal des permissions, avec un simple avertissement. Il faut `onFailure: \"block\"` (`on_failure` en Python) pour bloquer. Un callback qui dépasse son délai, lui, bloque déjà."
     },
     {
       "q": "Quel code de sortie d'un hook en ligne de commande bloque l'action ?",
@@ -30,7 +30,11 @@
     },
     {
       "q": "Pourquoi un filtre à 95 % de détection peut-il se tromper quatre fois sur cinq ?",
-      "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. À 0,5 % de prévalence et 2 % de faux positifs, la précision tombe à 19 %."
+      "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. Avec un taux de base de 0,5 % et 2 % de faux positifs, la précision tombe à 19 %."
+    },
+    {
+      "q": "Quels lots de test construire avant de mettre un filtre en service ?",
+      "a": "Un lot d'attaques et de variantes, pour les abus manqués. Un lot limite de demandes légitimes qui ressemblent à l'abus, pour les blocages à tort. Fixe un seuil pour chacun, et rejoue les deux à chaque changement de filtre, de seuil ou de modèle."
     },
     {
       "q": "À partir de quelle probabilité d'abus faut-il bloquer ?",
@@ -38,7 +42,7 @@
     },
     {
       "q": "Que faire si le petit modèle de filtrage répond avec `stop_reason: \"refusal\"` ?",
-      "a": "Traiter ce refus comme un verdict positif. Considérer l'absence de JSON comme « rien à signaler » laisserait passer le pire message."
+      "a": "Compter ce refus comme un verdict « à bloquer » : lire l'absence de JSON comme « rien à signaler » laisserait passer le pire message. Lis ensuite `stop_details.category` : `reasoning_extraction` vient en général de ton prompt, pas d'une attaque."
     },
     {
       "q": "Quel est le risque d'une allowlist réseau ?",
@@ -51,6 +55,22 @@
     {
       "q": "Pourquoi des pseudonymes stables plutôt que des étoiles pour les PII ?",
       "a": "`[CLIENT_1]` garde le lien entre deux mentions de la même personne, donc la tâche reste faisable. La table de correspondance reste chez toi."
+    },
+    {
+      "q": "Autre langue, texte encodé, image, appel direct de l'API : comment fermer toutes ces voies à la fois ?",
+      "a": "Mettre la règle au **point de passage obligé** : le service qui exécute l'action, avec l'identité de la session. Un filtre par voie finit par en oublier une. Le filtre d'entrée reste un premier tri."
+    },
+    {
+      "q": "Pourquoi une sandbox doit-elle isoler les fichiers et le réseau ensemble ?",
+      "a": "Sans isolation du réseau, un fichier lu peut sortir. Sans isolation des fichiers, le code peut lire des secrets, ou modifier la configuration et rouvrir le réseau."
+    },
+    {
+      "q": "Comment un agent peut-il payer sur un IBAN qu'il n'a jamais lu ?",
+      "a": "Claude écrit `[IBAN_1]` dans l'appel. Le code de l'outil le remplace par le vrai IBAN juste avant d'appeler la banque, puis masque la réponse avec la même table."
+    },
+    {
+      "q": "Qu'est-ce que contourner un refus, et que fait-on à la place ?",
+      "a": "C'est reformuler en boucle, ou essayer les modèles un par un jusqu'à ce que l'un accepte. À la place : un seul fallback si la demande est légitime, sinon un message clair et un humain. On suit aussi les refus par utilisateur."
     }
   ],
   "questions": [
@@ -61,27 +81,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "L'assistant d'une banque commente les relevés avec l'outil `get_transactions(account_id)`, qui lit n'importe quel compte. Une cliente connectée a obtenu les dépenses de son ex-conjoint en se disant cotitulaire. La banque tient à jour la liste des titulaires de chaque compte. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
+      "stem": "L'assistant d'une banque commente les relevés avec l'outil `get_transactions(account_id)`, qui lit n'importe quel compte. Une cliente connectée a obtenu les dépenses de son ex-conjoint en se disant cotitulaire. La moitié des clients suivent ici plusieurs comptes, parfois partagés avec un proche. Quel contrôle ferme ce chemin sans gêner l'usage normal ?",
       "options": [
         {
-          "t": "Un classifieur, qui lit toute la conversation et repère les demandes sur un tiers",
+          "t": "Retirer `account_id` des arguments, et lire le compte principal dans la session",
           "ok": false,
-          "why": "Une demande bien tournée passe encore, et une question sur un virement familial peut être bloquée. Un classifieur convient quand seul le sens du texte trahit l'abus."
+          "why": "Les clients perdraient l'accès à leurs autres comptes et aux comptes partagés. C'est la bonne parade quand chaque client n'a qu'un seul dossier."
         },
         {
-          "t": "Une authentification renforcée, demandée avant chaque lecture d'un compte",
+          "t": "Demander une authentification renforcée, avant chaque lecture d'un compte",
           "ok": false,
           "why": "La cliente est bien elle-même : c'est son droit sur ce compte qui manque. Ce contrôle répond à une session volée."
         },
         {
-          "t": "Une vérification dans l'outil, qui compare le compte aux titulaires connus",
+          "t": "Comparer, dans l'outil, le compte demandé aux droits du client qui est connecté",
           "ok": true,
-          "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle compare la session à la liste de la banque, sans passer par Claude."
+          "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle s'applique dans le code, sans dépendre de ce que Claude a cru."
         },
         {
-          "t": "Un filtre de sortie, qui masque les montants et les noms avant l'affichage",
+          "t": "Faire lire la conversation à un classifieur, qui bloque les demandes sur un tiers",
           "ok": false,
-          "why": "Un relevé sans montants ne se commente plus. Le masquage convient quand la donnée est inutile à la tâche."
+          "why": "Une demande bien tournée passe encore, et une question sur un compte partagé peut être bloquée. Un classifieur convient quand seul le sens du texte trahit l'abus."
         }
       ],
       "takeaway": "Place le contrôle là où l'abus et l'usage légitime diffèrent, ici l'identité et non le texte."
@@ -116,7 +136,7 @@
           "why": "1 % est la part des messages légitimes signalés à tort. Elle se rapporte aux messages légitimes, pas aux messages bloqués."
         }
       ],
-      "takeaway": "La précision dépend de la prévalence : calcule toujours en nombres de messages, pas en pourcentages."
+      "takeaway": "La précision dépend du taux de base, la part d'abus dans le trafic : calcule toujours en nombres de messages, pas en pourcentages."
     },
     {
       "id": "garde-fous-03",
@@ -175,7 +195,7 @@
           "why": "Un `cd`, une variable ou un script contournent ce motif. Il évite une maladresse, sans fermer le chemin."
         },
         {
-          "t": "Retirer l'outil `Bash`, pour ne laisser que la lecture et l'édition",
+          "t": "Retirer `Bash` et les autres outils shell, pour ne laisser que la lecture et l'édition",
           "ok": true,
           "why": "Corriger des libellés demande de lire et d'éditer, et la CI lance les tests. Sans shell, il ne reste que les outils que le hook couvre."
         },
@@ -246,10 +266,10 @@
         {
           "t": "Le classifieur refuse de répondre, et le code y voit un feu vert",
           "ok": true,
-          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict positif."
+          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict « à bloquer »."
         }
       ],
-      "takeaway": "Toute réponse inattendue d'un classifieur vaut un blocage, et son refus est un signal fort."
+      "takeaway": "Toute réponse inattendue d'un classifieur de sûreté vaut un blocage. Lis ensuite la catégorie du refus pour en trouver la cause."
     },
     {
       "id": "garde-fous-07",
@@ -258,30 +278,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un chatbot public ajoute un classifieur d'entrée de 500 ms avant l'appel à Claude, et le premier mot arrive maintenant trop tard. Les réponses sont déjà diffusées en streaming. Moins de 1 % des messages sont bloqués, et l'agent peut créer des tickets. Quelle architecture respecte l'objectif et garde la protection ?",
+      "stem": "Un chatbot public passe chaque message dans un classifieur d'entrée de 400 ms, avant d'appeler Claude. Le premier mot arrive en 1,3 seconde, pour un objectif de 2 secondes. Depuis un défi lancé sur un réseau social, 45 % des messages sont des abus, que le classifieur bloque bien. La facture inquiète la direction, et l'agent peut créer des tickets. Quelle architecture retenir ?",
       "options": [
         {
-          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
+          "t": "Lancer le classifieur d'abord, et n'appeler Claude qu'une fois le verdict favorable rendu",
           "ok": true,
-          "why": "Le classifieur se termine pendant que Claude prépare son premier mot. Rien ne sort avant le verdict, et moins de 1 % des générations sont perdues."
+          "why": "L'objectif est déjà tenu, et près d'une génération sur deux est évitée. Aucun ticket ne part avant le verdict."
         },
         {
-          "t": "Lancer classifieur et génération ensemble, et effacer la réponse après un mauvais verdict",
+          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
+          "ok": false,
+          "why": "On paierait des générations perdues sur 45 % des messages, pour un délai qui convient déjà. Bon choix si les blocages étaient rares et le premier mot trop lent."
+        },
+        {
+          "t": "Lancer classifieur et génération ensemble, et effacer la réponse si le verdict est mauvais",
           "ok": false,
           "why": "Un ticket a pu être créé, et il ne s'efface pas avec l'écran. Ce choix se discute pour un outil interne sans effet externe."
         },
         {
-          "t": "Contrôler la réponse entière avant de l'afficher, à la place du classifieur d'entrée",
+          "t": "Lancer la génération d'abord, et contrôler la réponse par morceaux avant de l'afficher",
           "ok": false,
-          "why": "Le premier mot attendrait la fin de la réponse. Ce contrôle convient quand le danger est dans la sortie et que la latence compte peu."
-        },
-        {
-          "t": "Garder le classifieur en série, et réduire l'effort de Claude pour finir plus tôt",
-          "ok": false,
-          "why": "Les 500 ms du classifieur s'ajoutent toujours au premier mot. Baisser l'effort aide surtout la durée totale."
+          "why": "Claude travaillerait sur chaque abus avant tout contrôle. Ce montage convient quand le danger est dans la sortie, pas dans l'entrée."
         }
       ],
-      "takeaway": "Un classifieur en parallèle ne coûte presque rien si aucun effet externe ne précède le verdict."
+      "takeaway": "Un classifieur en parallèle fait gagner du temps, mais paie les générations bloquées. Avec beaucoup d'abus et du temps devant soi, garde-le en série."
     },
     {
       "id": "garde-fous-08",
@@ -384,6 +404,75 @@
         }
       ],
       "takeaway": "Un refus est un résultat à traiter, pas une erreur à relancer."
+    },
+    {
+      "id": "garde-fous-11",
+      "obj": [
+        "A5.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Une compagnie aérienne rembourse ses clients par un chatbot et par une application mobile. Les deux appellent le même service de remboursement. Au-delà de 150 euros, un responsable doit valider. Un filtre placé devant le chatbot bloque les demandes plus élevées. En un mois, des remboursements de 900 euros sont passés par une demande écrite en portugais, par une photo contenant la demande, et par des appels directs au service. Quelle correction ferme ces trois chemins ?",
+      "options": [
+        {
+          "t": "Ajouter au filtre la lecture des images, et des exemples de demandes en portugais",
+          "ok": false,
+          "why": "On ferme deux voies, jusqu'à la prochaine langue ou le prochain format. L'appel direct ne passe toujours pas par le filtre. Ce réglage améliore un premier tri."
+        },
+        {
+          "t": "Poser un hook `PreToolUse` sur l'outil de remboursement, avec `onFailure: \"block\"`",
+          "ok": false,
+          "why": "Le hook arrête l'agent dans toutes les langues, mais il ne voit pas les appels directs. Il conviendrait si l'agent était le seul à appeler ce service."
+        },
+        {
+          "t": "Faire refuser par le service tout montant au-delà du plafond sans validation",
+          "ok": true,
+          "why": "Chatbot, application et appels directs passent tous par ce service. La règle porte sur le montant, donc ni la langue ni le format ne la contournent."
+        },
+        {
+          "t": "Faire relire la conversation entière et la réponse par un classifieur plus capable",
+          "ok": false,
+          "why": "Il verrait mieux une demande découpée ou déguisée, avec une part d'erreurs. Un appel direct n'a pas de conversation à relire."
+        }
+      ],
+      "takeaway": "Ne pose pas un filtre par voie : mets la règle là où toutes les voies passent."
+    },
+    {
+      "id": "garde-fous-12",
+      "obj": [
+        "D7.1"
+      ],
+      "type": "multi",
+      "level": 3,
+      "stem": "Un agent de paie prépare des virements. La politique interdit d'envoyer un IBAN à Claude, donc ton code remplace chaque IBAN du message par `[IBAN_1]`, `[IBAN_2]`, et garde la table. Deux défauts apparaissent. La banque rejette les virements, car l'outil lui transmet `[IBAN_1]`. Et la réponse de la banque, lue par Claude, contient des IBAN en clair. Quelles corrections respectent la politique ? Choisis deux réponses.",
+      "options": [
+        {
+          "t": "Mettre la table de correspondance dans le system prompt, pour que Claude écrive le vrai IBAN",
+          "ok": false,
+          "why": "Les virements passeraient, mais tous les IBAN partiraient vers le modèle. La politique l'interdit."
+        },
+        {
+          "t": "Remplacer le pseudonyme par le vrai IBAN dans le code de l'outil, juste avant l'appel",
+          "ok": true,
+          "why": "Claude désigne le compte, ton code connaît son numéro. La vraie valeur ne passe jamais par le modèle."
+        },
+        {
+          "t": "Masquer les IBAN à l'export des journaux, et les laisser en clair dans le contexte",
+          "ok": false,
+          "why": "Les journaux seraient protégés, mais Claude lirait encore les IBAN. Cette mesure s'ajoute aux autres, elle ne les remplace pas."
+        },
+        {
+          "t": "Masquer la réponse de la banque avec la même table, avant que Claude la lise",
+          "ok": true,
+          "why": "Un résultat d'outil est une entrée du modèle comme une autre. La même table garde les mêmes pseudonymes d'un tour à l'autre."
+        },
+        {
+          "t": "Remplacer chaque IBAN par des étoiles, pour ne plus avoir de table à garder",
+          "ok": false,
+          "why": "L'outil ne saurait plus quel compte payer. Le masquage sans retour convient quand la donnée ne sert pas à la tâche."
+        }
+      ],
+      "takeaway": "Pseudonyme vers Claude, vraie valeur dans le code de l'outil, et le même masquage sur les résultats."
     }
   ]
 }

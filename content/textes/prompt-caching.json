@@ -41,7 +41,7 @@
   },
   "quand-le-cache-ne-marche-pas": {
    "dessin": "horloge",
-   "accroche": "Le coupable est presque toujours une horloge"
+   "accroche": "Le coupable est souvent une horloge"
   },
   "emballer-pour-reutiliser": {
    "dessin": "colis",
@@ -58,7 +58,8 @@
   "caching-07": "quand-le-cache-ne-marche-pas",
   "caching-08": "quand-le-cache-ne-marche-pas",
   "caching-09": "emballer-pour-reutiliser",
-  "caching-10": "combien-ca-rapporte"
+  "caching-10": "combien-ca-rapporte",
+  "caching-11": "quand-le-cache-ne-marche-pas"
  },
  "moqueries": [
   "Ta réponse a invalidé tout le préfixe.",

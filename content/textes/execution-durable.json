@@ -43,6 +43,10 @@
    "dessin": "carte",
    "accroche": "200 conversations tournent. Tu changes le prompt"
   },
+  "un-travail-plus-long-qu-une-fenetre": {
+   "dessin": "horloge",
+   "accroche": "80 fonctions, et un agent qui se dit déjà fini"
+  },
   "memoire-etat-conversation-ne-pas-les-melanger": {
    "dessin": "dossier",
    "accroche": "Trois tiroirs, et une fuite si tu les confonds"
@@ -60,7 +64,8 @@
   "exd-09": "survivre-a-un-changement-de-version",
   "exd-10": "reprendre-avec-l-agent-sdk-et-managed-agents",
   "exd-11": "un-agent-est-un-pod-pas-un-deployment",
-  "exd-12": "memoire-etat-conversation-ne-pas-les-melanger"
+  "exd-12": "memoire-etat-conversation-ne-pas-les-melanger",
+  "exd-13": "un-travail-plus-long-qu-une-fenetre"
  },
  "moqueries": [
   "Crash. Le dernier checkpoint est loin derrière.",

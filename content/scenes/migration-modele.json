@@ -46,7 +46,7 @@
       "on": ["code", "conv", "ancien", "nouveau"],
       "blocs": {"conv": "vvvvvvvvrr"},
       "txt": {"jours": "25 jours"},
-      "ecran": "[j]// si elle change en route[/]\ntour 39  Opus 4.5\n         cache lu\ntour 40  Opus 5.6\n         [r]cache vide, tout relu[/]\ntour 41  Opus 4.5, code 200\n         [r]thinking du tour 40\n         retiré, sans erreur[/]" },
+      "ecran": "[j]// si elle change en route[/]\ntour 39  Opus 4.5\n         cache lu\ntour 40  Opus 5.6\n         [r]cache vide, tout relu[/]\ntour 41  Opus 4.5, code 200\n         [r]thinking du tour 40\n         ignoré, sans erreur[/]" },
     { "leg": "Le jour du retrait, l'ancien modèle répond <b>404</b> : plus de rollback, et le script oublié tombe. Finis la bascule des semaines avant.",
       "flux": [["code", "conv", "turq"], [["conv", "nouveau", "rose"], ["conv", "ancien", "rouge", "stop"]]],
       "on": ["code", "conv", "nouveau"],

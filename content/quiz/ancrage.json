@@ -14,7 +14,7 @@
     },
     {
       "q": "Peut-on combiner citations et structured outputs ?",
-      "a": "Non, l'API renvoie une erreur 400. On demande une ligne par champ et on construit le JSON dans le code, ou on sépare en deux appels."
+      "a": "Pas sur tes documents ni tes `search_result` : l'API renvoie une erreur 400. On demande une ligne par champ, on construit le JSON dans le code et on vérifie que chaque champ a sa citation. Ou on sépare en deux appels."
     },
     {
       "q": "Recall@k et precision@k ?",
@@ -38,11 +38,15 @@
     },
     {
       "q": "Qu'est-ce que le test du passage donné à la main ?",
-      "a": "On fournit le bon passage directement à Claude. Si la réponse devient juste, la panne est en amont (recherche, ingestion). Sinon, elle est dans la génération."
+      "a": "On fournit le bon passage directement à Claude. Si la réponse devient juste, la panne est en amont : le passage manquait, ou il était noyé parmi d'autres. Sinon, elle est dans la génération."
     },
     {
       "q": "Quelles listes garder dans les traces d'un RAG ?",
       "a": "Les identifiants des passages candidats, des passages envoyés et des passages cités."
+    },
+    {
+      "q": "Comment réduire les inventions sur un très long document ?",
+      "a": "Demander à Claude de recopier d'abord mot à mot les extraits utiles, puis de répondre à partir d'eux seuls. L'autoriser aussi à dire qu'il ne sait pas."
     }
   ],
   "questions": [
@@ -54,27 +58,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Depuis lundi, un assistant documentaire donne plus de réponses fausses en production. Sur le golden set, la groundedness reste à 0,96, et le recall@100 passe de 0,92 à 0,68. Le reranker lit ces 100 candidats et en envoie 10 à Claude. Où chercher en premier ?",
+      "stem": "Depuis lundi, un assistant documentaire donne plus de réponses fausses. La recherche rend 100 candidats, le reranker en envoie 10 à Claude. Sur le golden set, resté le même, le recall@100 passe de 0,92 à 0,91, le recall@10 de 0,88 à 0,87 et la groundedness de 0,95 à 0,78. Où chercher en premier ?",
       "options": [
         {
-          "t": "Dans le reranker : l'ordre des candidats et le nombre de passages envoyés",
+          "t": "Dans l'ingestion : le texte extrait et les pages ajoutées à l'index depuis lundi",
           "ok": false,
-          "why": "Le recall@100 est mesuré avant lui, donc il ne peut pas le faire baisser. Bonne piste si seul le recall@10 chutait."
+          "why": "Un texte mal extrait ferait chuter le recall@100, qui n'a presque pas bougé. Bonne piste si c'était lui qui baissait."
         },
         {
-          "t": "Dans la génération : la consigne d'ancrage et la version du modèle",
+          "t": "Dans la recherche : les filtres de droits et la part donnée aux mots-clés",
           "ok": false,
-          "why": "La groundedness stable montre que Claude suit toujours ce qu'il reçoit. Bonne piste si c'était elle qui chutait."
+          "why": "Les bons passages arrivent toujours parmi les 100 candidats. Bonne piste si le recall@100 chutait pour un seul groupe d'utilisateurs."
         },
         {
-          "t": "Dans l'ingestion et la recherche : le texte extrait, l'index et les filtres",
+          "t": "Dans la génération : la consigne d'ancrage, l'effort et la version du modèle",
           "ok": true,
-          "why": "Le bon passage n'arrive plus parmi les 100 candidats. La perte a donc lieu avant le reranker."
+          "why": "Claude reçoit les mêmes bons passages qu'avant, mais ses phrases les suivent moins. La perte a lieu après le reranker."
         },
         {
-          "t": "Dans le golden set : les questions et les passages attendus",
+          "t": "Dans le reranker : sa version et le nombre de passages qu'il laisse passer",
           "ok": false,
-          "why": "Les réponses fausses augmentent aussi en production, donc la baisse est réelle. Bonne piste si seule la mesure se dégradait."
+          "why": "Le recall@10 se mesure à sa sortie, et il tient. Bonne piste si le recall@10 chutait pendant que le recall@100 restait haut."
         }
       ],
       "takeaway": "La métrique qui ne bouge pas met son étape hors de cause. Celle qui chute désigne l'étape à examiner."
@@ -118,30 +122,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant bancaire annonce un tarif supprimé il y a deux mois, avec une citation exacte de l'ancienne grille. L'ancienne et la nouvelle grille sont dans l'index. Des conseillers l'interrogent aussi sur des opérations de l'an dernier, facturées à l'ancien tarif. Quelle correction convient ?",
+      "stem": "Un assistant bancaire annonce un virement à 12 €, avec une citation exacte de la grille des tarifs. Une note interne a pourtant fait passer ce prix à 9 € il y a deux mois. L'index, reconstruit chaque nuit, contient une seule grille, celle que publie le service des tarifs, et elle affiche 12 €. Quelle correction traite la cause ?",
       "options": [
         {
-          "t": "Garder les deux grilles avec leurs dates d'effet, et filtrer sur la date du cas",
+          "t": "Retirer de l'index les grilles remplacées, et contrôler la date de chaque citation",
+          "ok": false,
+          "why": "L'index n'a qu'une grille, donc il n'y a rien à retirer. Bonne correction quand l'ancienne version traîne à côté de la nouvelle."
+        },
+        {
+          "t": "Reconstruire l'index à chaque publication, et alerter en cas de retard",
+          "ok": false,
+          "why": "L'index est refait chaque nuit, et il reprend fidèlement la grille publiée. Bonne correction quand un document récent n'est jamais cité."
+        },
+        {
+          "t": "Faire corriger la grille par le service des tarifs, puis réindexer le document",
           "ok": true,
-          "why": "Chaque question reçoit la grille en vigueur à sa date. Les opérations de l'an dernier restent traitées."
+          "why": "L'erreur est dans le document d'origine. Tant qu'il affiche 12 €, l'assistant citera 12 €, avec un pointeur parfait."
         },
         {
-          "t": "Retirer l'ancienne grille de l'index, et alerter sur tout document remplacé",
+          "t": "Ajouter aux grilles leurs dates de validité, et filtrer la recherche dessus",
           "ok": false,
-          "why": "Les questions sur l'an dernier n'auraient plus de source. Bonne correction quand plus aucun cas n'utilise l'ancienne version."
-        },
-        {
-          "t": "Réparer la synchronisation de l'index, et alerter quand elle prend du retard",
-          "ok": false,
-          "why": "La nouvelle grille est déjà dans l'index. Bonne correction quand un document récent n'est jamais cité."
-        },
-        {
-          "t": "Ajouter un juge de groundedness, et bloquer les réponses mal soutenues",
-          "ok": false,
-          "why": "La réponse est parfaitement soutenue par l'ancienne grille, donc le juge la laisserait passer. Bon contrôle contre les inventions."
+          "why": "Aucune grille à 9 € n'existe encore, donc le filtre n'aurait rien à choisir. Bonne correction quand deux versions servent, chacune à sa date."
         }
       ],
-      "takeaway": "Fidèle à la source et faux : c'est la source qu'il faut corriger."
+      "takeaway": "Fidèle à la source et faux : c'est la source qu'il faut corriger. Remonte jusqu'au document d'origine, pas seulement jusqu'à l'index."
     },
     {
       "id": "ancrage-04",
@@ -219,30 +223,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de synthèse annonce un chiffre d'affaires publié en hausse de 12 %, alors que la hausse publiée est de 4 %. Dans la trace, un sous-agent a lu « + 12 % hors effets de change, + 4 % publiés ». Il a transmis « croissance de 12 % » à l'orchestrateur. Que corriger ?",
+      "stem": "Un agent de synthèse annonce un chiffre d'affaires publié en hausse de 12 %, alors que la hausse publiée est de 4 %. Dans la trace, un sous-agent a lu le rapport annuel et transmis à l'orchestrateur : « + 12 % hors effets de change, + 4 % publiés, rapport annuel, page 4 ». L'orchestrateur a rédigé la synthèse. Que corriger ?",
       "options": [
         {
-          "t": "La recherche du sous-agent, qui doit aussi ramener les chiffres publiés",
+          "t": "Le retour du sous-agent, qui doit joindre à chaque chiffre sa définition et sa source",
           "ok": false,
-          "why": "Le document lu contenait bien les deux chiffres. Bonne correction si le taux publié manquait dans ses sources."
+          "why": "Son message contenait déjà les deux chiffres, leur définition et la page. Bonne correction s'il avait transmis « croissance de 12 % »."
         },
         {
-          "t": "La consigne de l'orchestrateur, qui doit s'en tenir aux chiffres reçus",
+          "t": "La recherche du sous-agent, qui doit ramener le rapport annuel avant la presse",
           "ok": false,
-          "why": "Il n'a reçu qu'un chiffre, sans sa définition. Bonne correction s'il avait reçu les deux et mal choisi."
+          "why": "Il a bien lu le rapport annuel. Bonne correction si le taux publié manquait dans ses sources."
         },
         {
-          "t": "Le retour du sous-agent, qui doit porter chiffre, définition et source",
+          "t": "L'outil de lecture, qui doit rendre les notes d'un tableau avec ses montants",
+          "ok": false,
+          "why": "Les deux taux sont sortis du document avec leur légende. Bonne correction si l'outil avait perdu « hors effets de change »."
+        },
+        {
+          "t": "La consigne de l'orchestrateur, qui doit reprendre chaque chiffre avec sa définition",
           "ok": true,
-          "why": "Il a lu la bonne information et transmis une version sans la nuance. C'est là que la précision a disparu."
-        },
-        {
-          "t": "L'outil de lecture, qui doit signaler une erreur sur un document partiel",
-          "ok": false,
-          "why": "Le document a été lu avec ses deux chiffres. Bonne correction si l'outil avait tronqué le texte en silence."
+          "why": "Il a reçu une information juste et complète, puis il a pris le mauvais taux. L'erreur naît à cette étape."
         }
       ],
-      "takeaway": "Compare ce que chaque étape a reçu et ce qu'elle a transmis. La perte se situe entre les deux."
+      "takeaway": "Compare ce que chaque étape a reçu et ce qu'elle a rendu. L'étape à réparer a une entrée juste et une sortie fausse."
     },
     {
       "id": "ancrage-07",
@@ -284,30 +288,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Des juristes cherchent dans une base de décisions. L'écran affiche dix résultats, lus de haut en bas, et ils en ouvrent souvent trois ou quatre. Pour le golden set, des experts ont noté l'utilité de chaque décision de 0 à 3. Quelle métrique suit le mieux la qualité de cette recherche ?",
+      "stem": "Pour ne rien manquer, une équipe envoie désormais à Claude les 20 premiers passages au lieu des 5 premiers. Sur le golden set, les deux ou trois bons passages de chaque question arrivaient déjà en tête, et ils y sont restés. Pourtant, les réponses s'égarent plus souvent. Quelle métrique, calculée sur les passages envoyés, montre ce qui a changé ?",
       "options": [
         {
-          "t": "MRR",
+          "t": "Le recall",
           "ok": false,
-          "why": "Il ne regarde que le rang du premier bon résultat, alors qu'ils en ouvrent plusieurs. Idéal pour une FAQ avec une seule bonne fiche."
+          "why": "Les bons passages étaient tous là avant, et ils y sont encore. Il bougerait si la recherche en perdait."
         },
         {
-          "t": "Precision@10",
-          "ok": false,
-          "why": "Elle compte les bons résultats sans tenir compte de l'ordre ni de la note. Utile pour mesurer le bruit envoyé à Claude."
-        },
-        {
-          "t": "Recall@100",
-          "ok": false,
-          "why": "Il vaut 1 même si les bonnes décisions sont au rang 90, hors de l'écran. Utile pour les candidats, avant un reranker."
-        },
-        {
-          "t": "nDCG@10",
+          "t": "La precision",
           "ok": true,
-          "why": "Il tient compte des notes de 0 à 3 et donne plus de poids aux premiers rangs, comme un lecteur qui descend la page."
+          "why": "La part de bons passages tombe d'environ la moitié à un sur huit. Les autres coûtent des tokens et distraient le modèle."
+        },
+        {
+          "t": "Le nDCG",
+          "ok": false,
+          "why": "Il juge l'ordre, et les bons passages sont restés en tête. Il bougerait si le classement se dégradait."
+        },
+        {
+          "t": "Le MRR",
+          "ok": false,
+          "why": "Il regarde le rang du premier bon passage, qui n'a pas changé. Il convient à une FAQ, où une seule fiche est bonne."
         }
       ],
-      "takeaway": "Une seule bonne source : MRR. Plusieurs sources de valeurs différentes, lues dans l'ordre : nDCG."
+      "takeaway": "Recall : rien ne manque. Precision : rien n'encombre. nDCG et MRR : le bon est en haut. Choisis la métrique d'après le défaut à voir."
     },
     {
       "id": "ancrage-09",
@@ -385,27 +389,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un déploiement a changé le prompt et la version du modèle. Depuis, 9 % des réponses donnent un tarif sans sa devise. Dans les traces, les passages envoyés à Claude contiennent bien la devise. Le service peut attendre une journée. L'équipe veut savoir lequel des deux changements est en cause. Que faire ?",
+      "stem": "Mardi, une équipe a mis en production un nouveau prompt et une nouvelle version du modèle. Depuis, 9 % des réponses donnent un tarif sans sa devise. Dans les traces de ces réponses, les passages reçus par Claude contiennent bien la devise. Le service peut attendre une journée. Quel essai désigne la cause ?",
       "options": [
         {
-          "t": "Rejouer ces cas avec l'ancien prompt et le nouveau modèle, puis l'inverse",
+          "t": "Donner à Claude le bon passage seul, à la main, puis rejouer les cas en échec",
+          "ok": false,
+          "why": "Claude avait déjà le bon passage. Bon test quand on hésite entre la recherche et la génération."
+        },
+        {
+          "t": "Croiser les deux index et les deux rerankers, puis rejouer les cas en échec",
+          "ok": false,
+          "why": "La recherche n'a pas changé mardi, et elle fournit la devise. Bon essai après une refonte de l'index."
+        },
+        {
+          "t": "Croiser les deux prompts et les deux modèles, puis rejouer les cas en échec",
           "ok": true,
-          "why": "Un seul élément change à chaque essai. La combinaison qui reproduit le défaut désigne le coupable, à entrées identiques."
+          "why": "Ce sont les deux seuls changements. Chaque combinaison n'en modifie qu'un, donc celle qui reproduit le défaut désigne le coupable."
         },
         {
-          "t": "Remettre l'ancien prompt et l'ancien modèle, puis rejouer ces mêmes cas",
+          "t": "Garder la configuration actuelle, puis rejouer dix fois chaque cas en échec",
           "ok": false,
-          "why": "Les deux changements seraient annulés ensemble, donc rien ne les départage. Bon geste quand il faut rétablir le service tout de suite."
-        },
-        {
-          "t": "Ajouter une règle sur la devise, puis rejouer les échecs et les succès",
-          "ok": false,
-          "why": "Le défaut peut disparaître sans qu'on sache d'où il venait. Bonne étape suivante, une fois la cause connue."
-        },
-        {
-          "t": "Donner à la main les bons passages, puis rejouer ces cas à l'identique",
-          "ok": false,
-          "why": "Les bons passages sont déjà envoyés. Bon test quand on hésite entre la recherche et la génération."
+          "why": "On saurait si le défaut est stable, pas d'où il vient. Bon essai quand un échec paraît dû au hasard."
         }
       ],
       "takeaway": "Deux changements dans un même déploiement : sépare-les, sur les mêmes entrées, avant d'accuser l'un des deux."

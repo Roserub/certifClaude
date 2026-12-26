@@ -2,11 +2,11 @@
   "cards": [
     {
       "q": "Quelle est la différence entre un 429 et un 529 ?",
-      "a": "Le 429 dit que **ton** organisation dépasse une limite. Le 529 dit que le service est surchargé pour tous. Le premier se traite par le lissage et le quota, le second par le backoff et le fallback."
+      "a": "Sur l'API Claude, le 429 dit que **ton** organisation dépasse une limite. Le 529 dit que le service est surchargé, sans lien avec ton quota. Le premier se traite par le lissage et le quota, le second par le backoff et le fallback."
     },
     {
       "q": "Que fait le SDK par défaut quand un appel échoue ?",
-      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend de 0,5 à 8 secondes, avec du jitter."
+      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend d'environ 0,5 seconde jusqu'à 8 secondes, avec du jitter."
     },
     {
       "q": "Quel cas d'échec le SDK ne réessaie-t-il jamais, bien qu'il soit passager ?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Quelles erreurs ne doivent pas ouvrir un circuit breaker vers Claude ?",
-      "a": "Les refus et les 400 : ils dépendent de la requête, pas de la santé du service. Un seul utilisateur pourrait sinon couper le service pour tous."
+      "a": "Les refus et les 400, qui dépendent de la requête, et les 429 de quota, qui dépendent de ton débit. Aucun ne dit que le service est en panne. Un seul utilisateur pourrait sinon couper le service pour tous."
     },
     {
       "q": "Quelle est la troisième couche de retry propre aux agents ?",
@@ -47,6 +47,10 @@
     {
       "q": "Trois services à réserver ensemble, sans transaction commune : que faire ?",
       "a": "Poser des options à durée limitée, puis tout confirmer d'un coup. Sans option possible : l'irréversible en dernier, et une action d'annulation par étape. C'est une **saga**."
+    },
+    {
+      "q": "Que fait un circuit breaker que le retry ne fait pas ?",
+      "a": "Il cesse d'appeler une cible en panne et échoue en quelques millisecondes, donc on bascule sans attendre un timeout. Il s'ouvre sur un taux d'échec, avec un minimum d'appels, puis teste la reprise avec peu de requêtes."
     }
   ],
   "questions": [
@@ -57,30 +61,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe le contrat de mutuelle, définitif, puis crée le compte informatique et commande le badge. Dans 3 % des cas, le fabricant refuse le badge et le dossier reste à moitié fait. Le compte et le badge s'annulent en un appel. Aucun des trois services ne sait réserver sans engager. Quelle conception choisis-tu ?",
+      "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe son contrat de mutuelle, puis commande son véhicule, puis paie une formation. Dans 3 % des cas, un des trois fournisseurs refuse, et le dossier reste à moitié fait. Une commande ferme ne s'annule chez aucun des trois. Tous acceptent aussi une demande provisoire, gratuite et valable 48 heures. Quelle conception choisis-tu ?",
       "options": [
         {
-          "t": "Poser une option sur les trois services, puis les confirmer ensemble si tout est accordé",
-          "ok": false,
-          "why": "C'est la meilleure voie quand chaque service sait réserver sans engager. Ici, aucun ne le propose."
-        },
-        {
-          "t": "Envoyer une clé d'idempotence à chaque service, puis relancer les appels en échec",
-          "ok": false,
-          "why": "La clé évite deux badges pour la même personne après un timeout. Un refus du fabricant ne cède pas à une relance."
-        },
-        {
-          "t": "Créer le compte, commander le badge, signer en dernier, et annuler si une étape échoue",
+          "t": "Poser une option chez les trois, puis les confirmer ensemble si tout est accordé",
           "ok": true,
-          "why": "Le définitif passe à la fin, et les deux étapes précédentes ont leur action d'annulation. C'est une saga, écrite dans ton code."
+          "why": "Un refus arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
         },
         {
-          "t": "Garder l'ordre actuel, et ouvrir un ticket pour un humain quand le badge est refusé",
+          "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refus",
           "ok": false,
-          "why": "Le contrat reste signé pour un dossier incomplet. Le ticket conviendrait si aucune étape n'était définitive."
+          "why": "Aucune des trois commandes ne s'annule, donc un refus ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
+        },
+        {
+          "t": "Envoyer une clé d'idempotence à chaque fournisseur, puis relancer les demandes en échec",
+          "ok": false,
+          "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refus du fournisseur ne cède pas à une relance."
+        },
+        {
+          "t": "Enregistrer chaque étape dans un journal, puis reprendre le dossier à l'étape refusée",
+          "ok": false,
+          "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refus, avec un contrat déjà signé."
         }
       ],
-      "takeaway": "Plusieurs services sans transaction commune : l'irréversible en dernier, et une compensation par étape."
+      "takeaway": "Plusieurs services sans transaction commune : des options confirmées ensemble si elles existent. Sinon, l'irréversible en dernier et une compensation par étape."
     },
     {
       "id": "fiabilite-02",
@@ -99,7 +103,7 @@
         {
           "t": "Lisser les envois avec une file, sous un débit plafonné",
           "ok": false,
-          "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite, et la surcharge touche tout le monde sur ce modèle."
+          "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite : la surcharge vient du service, sur ce modèle."
         },
         {
           "t": "Porter le nombre de tentatives du SDK de deux à six",
@@ -223,30 +227,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque utilise Claude sur un cloud, dans une région de l'Union européenne. Son contrat impose que les données y restent. Son contrôle interne n'a validé qu'un seul modèle pour cette tâche. Les dossiers doivent être traités dans la journée. Comment le système doit-il réagir à une panne de la région ?",
+      "stem": "Une banque utilise Claude sur un cloud, dans la seule région de son pays. Son contrat interdit d'envoyer les données ailleurs. Son contrôle interne a validé deux modèles pour cette tâche, un principal et un second. Le client attend la réponse au guichet. Comment le système doit-il réagir si le modèle principal tombe en panne ?",
       "options": [
         {
-          "t": "Passer au même modèle sur l'endpoint global, puis revenir après la panne",
+          "t": "Essayer le même modèle dans une autre région, sinon mettre la demande en file",
           "ok": false,
-          "why": "Un routage global peut traiter les données hors de l'Union. C'est une bonne cible quand aucune règle n'impose le lieu."
+          "why": "Une autre région sort du pays, ce que le contrat interdit, et le client attend au guichet. Ce serait juste pour un dossier à rendre le soir, avec deux régions permises."
         },
         {
-          "t": "Passer à un autre modèle dans une région voisine de l'Union",
+          "t": "Essayer le même modèle dans une autre région, sinon passer la main à un conseiller",
           "ok": false,
-          "why": "Ce modèle n'a pas été validé pour la tâche. Ce cran convient quand le second modèle a déjà passé les mêmes contrôles."
+          "why": "Le conseiller est une bonne fin, mais une autre région sort du pays. Ce cran convient quand le contrat permet plusieurs régions."
         },
         {
-          "t": "Répondre par un message fixe et confier chaque dossier à un conseiller",
+          "t": "Essayer le second modèle dans la même région, sinon mettre la demande en file",
           "ok": false,
-          "why": "C'est le dernier cran, quand l'attente est impossible. Ici, les dossiers ont la journée."
+          "why": "Le second modèle est permis, mais une file ne répond pas à un client qui attend. Elle convient quand la réponse peut arriver dans la journée."
         },
         {
-          "t": "Passer au même modèle dans une autre région de l'Union, sinon mettre en file",
+          "t": "Essayer le second modèle dans la même région, sinon passer la main à un conseiller",
           "ok": true,
-          "why": "Le lieu et le modèle validé sont respectés. La journée de délai permet d'attendre si la seconde région tombe aussi."
+          "why": "Les données restent dans le pays, et le second modèle est validé pour la tâche. S'il tombe aussi, le client ne peut pas attendre : une personne prend le relais."
         }
       ],
-      "takeaway": "Les contraintes désignent les crans permis. On perd du délai avant de perdre la conformité."
+      "takeaway": "Les contraintes désignent les crans permis : le lieu, les modèles validés, le délai. Saute ceux qu'une contrainte interdit."
     },
     {
       "id": "fiabilite-07",
@@ -307,7 +311,7 @@
         {
           "t": "Passer en streaming, et surveiller le silence entre deux événements",
           "ok": true,
-          "why": "Un arrêt à 60,0 secondes pile trahit ton propre timeout. Le streaming garde la connexion active et distingue une longue génération d'une panne."
+          "why": "Un arrêt à 60,0 secondes pile trahit un timeout réglé de ton côté. Le streaming garde la connexion active et distingue une longue génération d'une panne."
         }
       ],
       "takeaway": "Un timeout plus court que la génération transforme le retry en gaspillage garanti."
@@ -325,7 +329,7 @@
         {
           "t": "Obéir à `retry-after` dans chacune des trois couches",
           "ok": false,
-          "why": "Cet en-tête accompagne un 429 sur ton quota. Trois couches bien élevées multiplient encore les appels entre elles."
+          "why": "Cet en-tête accompagne surtout un 429. Trois couches bien élevées multiplient encore les appels entre elles."
         },
         {
           "t": "Garder les tentatives dans une seule couche, avec un délai global",
@@ -414,6 +418,38 @@
         }
       ],
       "takeaway": "Même modèle ne veut pas dire mêmes fonctions. Un fallback se teste avec les requêtes réelles."
+    },
+    {
+      "id": "fiabilite-12",
+      "obj": [
+        "D2.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un agent de voyage appelle Claude et quatre outils externes. L'API d'un loueur de voitures est en panne depuis une heure, et chaque appel y attend son timeout de 20 secondes. Un seul circuit breaker compte ensemble les échecs de Claude et des outils. Il vient de s'ouvrir, et plus aucun client n'obtient de réponse, même pour un vol. Quelle correction convient ?",
+      "options": [
+        {
+          "t": "Relever le seuil du circuit, pour que le loueur ne suffise plus à l'ouvrir",
+          "ok": false,
+          "why": "L'agent répondrait de nouveau, mais chaque demande de voiture attendrait encore 20 secondes. Ce réglage aide quand le circuit s'ouvre sur quelques échecs isolés."
+        },
+        {
+          "t": "Donner un circuit à chaque outil, et un autre à chaque modèle de Claude",
+          "ok": true,
+          "why": "Le circuit du loueur s'ouvre seul. Claude apprend aussitôt que cet outil est indisponible, et continue avec les vols et les hôtels."
+        },
+        {
+          "t": "Retirer le circuit, et réessayer trois fois l'appel au loueur avec un backoff",
+          "ok": false,
+          "why": "Trois timeouts font une minute d'attente par demande, pour une API en panne depuis une heure. Le retry convient à un échec de quelques secondes."
+        },
+        {
+          "t": "Basculer l'agent vers un autre modèle dès que le circuit s'ouvre",
+          "ok": false,
+          "why": "Claude répond normalement, et le nouveau modèle appellerait le même loueur. Ce choix convient quand les échecs viennent du modèle, comme une série de 529."
+        }
+      ],
+      "takeaway": "Un circuit par cible qui peut tomber seule : un outil en panne coupe cet outil, pas l'agent."
     }
   ]
 }

@@ -33,6 +33,6 @@
     { "leg": "Le code owner relit l'écart et approuve. Un vote compte s'il vient d'<b>une personne extérieure au changement, sur le dernier commit</b>.",
       "flux": [["pr", "owner", "violet", "diff"], ["owner", "pr", "turq", "approuve"], ["pr", "votes", "turq"], ["votes", "main", "turq", "merge"]], "on": ["pr", "owner", "votes", "main"],
       "blocs": { "pr": "tt" }, "txt": { "votes": "1 sur 1" },
-      "ecran": "[j]// le vote de nora[/]\nune personne ?          [v]oui[/]\nextérieure ?            [v]oui[/]\ndernier commit ?        [v]oui[/]\ncode owner ?            [v]oui[/]\n\n[j]// propriétaire : nora[/]" }
+      "ecran": "[j]// le vote de nora[/]\nune personne ?          [v]oui[/]\nextérieure ?            [v]oui[/]\ndernier commit ?        [v]oui[/]\ncode owner ?            [v]oui[/]\n\n[j]// propriétaire : sam[/]" }
   ]
 }

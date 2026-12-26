@@ -63,7 +63,7 @@ async function checkModule(id) {
   if (h2[0] !== 'En une minute') E(id, 'la première section doit être « ## En une minute »');
   for (const s of ["Pièges d'examen", 'Fiche de révision']) if (!h2.includes(s)) E(id, `section « ## ${s} » manquante`);
   if (/^# /m.test(body.replace(/```[\s\S]*?```/g, ''))) E(id, 'pas de titre H1 dans le corps');
-  const words = plain(body).split(/\s+/).filter(Boolean).length;
+  const words = plain(body).split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
   if (words < 1500) E(id, `${words} mots, minimum 1500`); if (words > 4200) W(id, `${words} mots, c'est long`);
   for (const l of body.matchAll(/^::: lab ([\w-]+)/gm)) if (!LABS.includes(l[1])) E(id, `lab inconnu ${l[1]}`);
   const cases = (body.match(/^::: case/gm) || []).length; if (!cases) E(id, 'au moins un « ::: case » (cas guidé)');

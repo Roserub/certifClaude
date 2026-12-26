@@ -6,11 +6,11 @@
     },
     {
       "q": "Quelle question sépare le plus vite l'amont du modèle ?",
-      "a": "Avec exactement le contexte reçu, un expert humain aurait-il pu répondre juste ? Si non, la cause est en amont."
+      "a": "Avec exactement le contexte reçu et les mêmes outils, un expert humain aurait-il pu répondre juste ? Si non, la cause est en amont."
     },
     {
       "q": "Que faut-il capturer pour rejouer un échec ?",
-      "a": "La requête rendue : `system`, `tools`, `messages`, modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête. Le gabarit de prompt (*prompt template*) seul ne suffit pas."
+      "a": "La requête rendue : `system`, `tools`, `messages`, modèle, `effort`, `max_tokens`, en-têtes (version de l'API et bêtas), et l'identifiant de requête. Le gabarit de prompt (*prompt template*) seul ne suffit pas."
     },
     {
       "q": "Une panne arrive 1 fois sur 10. Quelle chance de ne pas la voir en 5 essais ?",
@@ -26,7 +26,7 @@
     },
     {
       "q": "Placer le bon document à la main répare la réponse. Où est la faute ?",
-      "a": "Dans le retrieval : le modèle sait répondre quand il reçoit la bonne source."
+      "a": "Dans le retrieval, ou dans le corpus si le document n'y est pas : le modèle sait répondre quand il reçoit la bonne source."
     },
     {
       "q": "Quelles sont les trois sortes de refus ?",
@@ -42,7 +42,7 @@
     },
     {
       "q": "Pourquoi un changement de modèle est-il un test utile mais une mauvaise première correction ?",
-      "a": "S'il ne change pas le taux d'échec, il innocente le modèle. S'il l'améliore un peu, il peut masquer une cause en amont."
+      "a": "S'il ne change pas le taux d'échec, la capacité du modèle n'est sans doute pas en cause. S'il l'améliore un peu, il peut masquer une cause en amont."
     },
     {
       "q": "La requête reconstruite depuis les journaux des outils réussit toujours, la requête envoyée échoue. Où est la faute ?",
@@ -51,6 +51,18 @@
     {
       "q": "Un outil rend un résultat faux, puis juste une heure plus tard, pour le même appel. Première hypothèse ?",
       "a": "Un **cache** dont la clé oublie un paramètre (langue, région, tenant). On le prouve avec deux appels qui ne diffèrent que par ce paramètre, cache actif puis coupé."
+    },
+    {
+      "q": "Claude appelait trois outils à la fois, et n'en appelle plus qu'un. Que vérifier dans ton code ?",
+      "a": "Le format des résultats. Renvoyés dans plusieurs messages, ils apprennent à Claude à faire un appel à la fois. Mets tous les `tool_result` dans **un seul** message `user`, avant tout texte."
+    },
+    {
+      "q": "Comment trouver ce qui déclenche un refus ?",
+      "a": "Lire `stop_details.category`, puis rejouer en changeant une seule pièce : sans le document injecté, puis avec la question reformulée."
+    },
+    {
+      "q": "L'eval baisse pour un même identifiant de modèle, et rien n'a changé chez toi. Que penser ?",
+      "a": "Les poids sont figés, mais l'infrastructure du fournisseur peut évoluer. On lit la page d'état, puis on signale l'écart avec les identifiants des requêtes fautives."
     }
   ],
   "questions": [
@@ -62,30 +74,30 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "Un assistant RH annonce 30 jours de congé à une salariée de Lyon. Elle conteste : le « Règlement Lyon » en prévoit 25, et ce fichier est bien dans l'index. Dans la trace, la recherche rend cinq passages du « Règlement Nantes ». La requête envoyée à Claude contient ces cinq passages, et la réponse en cite un. D'où vient la panne ?",
+      "stem": "Un assistant RH annonce 30 jours de congé à une salariée de Lyon. Le « Règlement Lyon » en prévoit 25. Dans la trace, la recherche rend cinq passages, tous tirés du « Règlement Lyon ». La requête envoyée à Claude contient cinq passages du « Règlement Nantes », ceux de la question précédente. La réponse cite l'un d'eux. D'où vient la panne ?",
       "options": [
         {
-          "t": "Du corpus : il faut y ajouter le règlement de la filiale",
+          "t": "Du retrieval : il faut filtrer la recherche par filiale",
           "ok": false,
-          "why": "Ce règlement est déjà dans l'index. Bon diagnostic quand le document n'existe nulle part."
+          "why": "La recherche a bien rendu le règlement de Lyon. Bon diagnostic quand elle ramène celui d'une autre filiale."
         },
         {
-          "t": "Du retrieval : il faut filtrer la recherche par filiale",
+          "t": "Du harness : il faut corriger l'assemblage de la requête",
           "ok": true,
-          "why": "Claude a répondu fidèlement à ce qu'il a reçu. Le bon règlement existait, et la recherche en a ramené un autre."
+          "why": "La recherche a rendu les bons passages, et Claude en a reçu d'autres. L'erreur est entre les deux, dans ton code."
+        },
+        {
+          "t": "Du corpus : il faut retirer les règlements périmés",
+          "ok": false,
+          "why": "Le règlement de Lyon est dans l'index, avec le bon chiffre. Bon diagnostic quand deux versions se contredisent."
         },
         {
           "t": "De la génération : il faut exiger une citation par chiffre",
           "ok": false,
-          "why": "Claude pourrait citer sans erreur le mauvais règlement. Bon diagnostic quand le bon passage est là et que la réponse dit autre chose."
-        },
-        {
-          "t": "Du harness : il faut transmettre tous les passages trouvés",
-          "ok": false,
-          "why": "Les cinq passages trouvés sont dans la requête. Bon diagnostic quand la requête envoyée diffère de ce que tu crois envoyer."
+          "why": "Claude a cité sans erreur un passage du mauvais règlement. Bon diagnostic quand le bon passage est là et que la réponse dit autre chose."
         }
       ],
-      "takeaway": "Avant de parler d'hallucination, cherche le fait dans le contexte. S'il y est, remonte vers la donnée."
+      "takeaway": "Avant de parler d'hallucination, compare ce que la recherche a rendu et ce que Claude a reçu. Si les deux diffèrent, la faute est dans ton code."
     },
     {
       "id": "diag-02",
@@ -164,7 +176,7 @@
         {
           "t": "Rejouer la question avec le bon passage placé à la main",
           "ok": true,
-          "why": "Si la réponse devient juste, la génération est saine et le retrieval est en cause. Sinon, c'est l'inverse."
+          "why": "Si la réponse devient juste, la génération est saine et le retrieval est en cause. Sinon, la génération échoue même avec le bon passage."
         },
         {
           "t": "Rejouer la question avec un modèle d'un niveau supérieur",
@@ -229,30 +241,30 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur envoie au sous-agent la consigne « résume les risques du contrat ». Le sous-agent lit les 40 pages et rend un résumé exact, avec clause et page, des risques du client. L'orchestrateur le transmet. Quelle étape corriger en premier ?",
+      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur transmet la question, le rôle du lecteur et le fichier. Dans sa trace, le sous-agent lit les 40 pages et relève six risques, dont une pénalité de 5 % par jour de retard. Il rend : « Analyse terminée, risques modérés. » L'orchestrateur envoie cette phrase au fournisseur. Quelle étape corriger en premier ?",
       "options": [
         {
-          "t": "Le compte rendu : exiger une preuve, clause et page, pour chaque risque",
+          "t": "La consigne : imposer le but, le lecteur et les limites du travail",
           "ok": false,
-          "why": "Ces preuves figurent déjà dans le résumé. Bonne correction quand un sous-agent rend un simple « terminé »."
+          "why": "La question et le rôle du lecteur ont été transmis. Bonne correction quand une contrainte de la demande manque dans la consigne."
         },
         {
-          "t": "L'outil de lecture : rendre le contrat par pages et signaler toute coupure",
+          "t": "La lecture : rendre le contrat par pages, et signaler toute coupure",
           "ok": false,
           "why": "Les 40 pages ont été lues. Bonne correction quand la clause utile se trouve après une troncature."
         },
         {
-          "t": "Le sous-agent : lui donner un modèle supérieur ou un effort plus élevé",
+          "t": "Le sous-agent : monter son effort, et rejouer trente fois la demande",
           "ok": false,
-          "why": "Son travail est exact, pour la consigne reçue. Bonne correction quand il se trompe avec une consigne complète."
+          "why": "Son travail est bon, puisque la pénalité figure dans sa trace. Bonne correction quand il rate un risque avec une consigne complète."
         },
         {
-          "t": "La délégation : imposer une consigne avec le but, le lecteur et les limites",
+          "t": "Le compte rendu : exiger la liste des risques, avec clause et page",
           "ok": true,
-          "why": "Le point de vue du fournisseur s'est perdu entre la demande et la consigne. Un format obligatoire empêche l'oubli."
+          "why": "Le sous-agent a trouvé les six risques, et ils disparaissent quand il rend son travail. Un format obligatoire les fait remonter."
         }
       ],
-      "takeaway": "En multi-agents, compare ce que l'utilisateur a dit et ce que le sous-agent a reçu."
+      "takeaway": "En multi-agents, suis l'information d'un agent à l'autre. La première étape où elle disparaît est celle à corriger."
     },
     {
       "id": "diag-07",
@@ -261,25 +273,25 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Depuis lundi, un agent échoue sur 5 % des tâches. Les dix traces déjà lues montrent dix erreurs différentes. Ton équipe n'a rien déployé depuis deux semaines. L'agent utilise trois serveurs MCP tenus par d'autres équipes, et bascule parfois vers un modèle de fallback. Quelle démarche a le plus de chances de révéler la cause ?",
+      "stem": "Depuis lundi, un agent échoue sur 5 % des tâches. Dix traces déjà lues montrent dix erreurs différentes, et ces tâches réussissent presque toujours quand on les relance. Ton équipe n'a rien déployé depuis deux semaines. L'agent utilise trois serveurs MCP tenus par d'autres équipes, et bascule parfois vers un modèle de fallback. Quelle démarche a le plus de chances de révéler la cause ?",
       "options": [
         {
-          "t": "Couper en deux la trace d'un échec, jusqu'à la première étape fautive",
+          "t": "Couper la trace d'un échec en deux, jusqu'à la première étape fautive",
           "ok": false,
           "why": "Dix traces ont déjà donné dix erreurs, il manque ce qui les relie. Bonne démarche pour comprendre un cas précis."
         },
         {
-          "t": "Comparer échecs et succès par modèle servi, version d'outil et client",
+          "t": "Regrouper échecs et succès par trait commun, et comparer les taux",
           "ok": true,
           "why": "Une panne diffuse est souvent constante sur une tranche. Un fallback ou un serveur MCP mis à jour lundi ressortirait ici."
         },
         {
-          "t": "Rejouer trente fois un échec avec le modèle supérieur, puis avec l'actuel",
+          "t": "Rejouer trente fois un échec, en remplaçant une pièce à chaque série",
           "ok": false,
-          "why": "Ce test mesure la capacité sur un seul cas. Bonne démarche quand le contexte est correct et l'échec constant."
+          "why": "Relancées, ces tâches réussissent, donc aucune série ne montrerait d'écart. Bonne démarche quand un même cas échoue souvent."
         },
         {
-          "t": "Remettre en service la version d'avant lundi, puis comparer les taux",
+          "t": "Remettre en service la version d'avant lundi, et comparer les taux",
           "ok": false,
           "why": "Rien n'a été déployé de ton côté, donc c'est la même version. Bonne démarche quand la baisse suit un déploiement."
         }
@@ -419,6 +431,70 @@
         }
       ],
       "takeaway": "Une erreur qui disparaît toute seule après quelques minutes : pense au cache, et regarde ce que sa clé oublie."
+    },
+    {
+      "id": "diag-12",
+      "obj": [
+        "D4.1"
+      ],
+      "type": "single",
+      "level": 3,
+      "stem": "Au tour 8, un assistant de sécurité reçoit un `stop_reason: \"refusal\"`, catégorie `cyber`. L'utilisateur demande ensuite un résumé de réunion, puis une traduction. Chaque tour revient en `refusal`. Dans une conversation neuve, ces deux demandes passent. Que corriger dans le harness ?",
+      "options": [
+        {
+          "t": "Relancer trois fois chaque tour refusé, avec une attente croissante",
+          "ok": false,
+          "why": "Le même modèle, avec le même historique, décline presque toujours. Bon remède contre une erreur 429 ou 529."
+        },
+        {
+          "t": "Assouplir le system prompt, qui rend Claude trop prudent sur ces sujets",
+          "ok": false,
+          "why": "Un excès de prudence se lit dans un texte de Claude, en `end_turn`. Ici, un classifieur a décliné."
+        },
+        {
+          "t": "Enlever de l'historique le tour refusé avant d'envoyer la suite",
+          "ok": true,
+          "why": "Le tour refusé repart avec chaque question et fait décliner les suivantes. La conversation neuve le prouve : sans lui, tout passe."
+        },
+        {
+          "t": "Résumer l'historique à partir du tour 8, pour alléger chaque requête",
+          "ok": false,
+          "why": "La longueur n'est pas en cause, et ce résumé pourrait être refusé à son tour. Bon remède quand la fenêtre se remplit."
+        }
+      ],
+      "takeaway": "Un refus reste dans l'historique et se répète. Retire le tour refusé, ou continue sur le modèle qui a répondu."
+    },
+    {
+      "id": "diag-13",
+      "obj": [
+        "D4.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "À la même question, un assistant technique répond tantôt en deux lignes, tantôt en une page. Son system prompt dit « Sois bref » au début, et « Détaille chaque étape » à la fin. Sans la seconde consigne, 30 essais sur 30 sont brefs. Les deux besoins sont réels. Quelle correction choisir ?",
+      "options": [
+        {
+          "t": "Écrire « TRÈS IMPORTANT : sois bref » au début, et le répéter à la fin",
+          "ok": false,
+          "why": "Les deux consignes contraires restent en place. Les procédures perdraient aussi leurs étapes."
+        },
+        {
+          "t": "Demander en plus une longueur moyenne et constante à chaque réponse",
+          "ok": false,
+          "why": "Cela fait trois règles à concilier, et aucun des deux besoins n'est servi."
+        },
+        {
+          "t": "Prendre un modèle supérieur, qui suivra mieux les deux consignes",
+          "ok": false,
+          "why": "Aucun modèle ne peut être bref et détaillé à la fois. Bon essai quand une consigne claire est mal suivie."
+        },
+        {
+          "t": "Dire quand chacune s'applique : bref par défaut, détaillé pour une procédure",
+          "ok": true,
+          "why": "Le test a montré le conflit. Un ordre de priorité le supprime et garde les deux besoins."
+        }
+      ],
+      "takeaway": "Deux consignes contraires se règlent par une priorité écrite, pas par une troisième règle."
     }
   ]
 }

@@ -25,7 +25,7 @@
  "portes": {
   "ce-qu-on-appelle-un-biais-ici": {
    "dessin": "oeil",
-   "accroche": "Lire dix réponses ne te montrera rien"
+   "accroche": "Lire dix réponses ne te suffira pas"
   },
   "lire-les-preuves": {
    "dessin": "graphe",
@@ -41,7 +41,7 @@
   },
   "du-constat-a-la-parade": {
    "dessin": "cleplate",
-   "accroche": "Le score monte, et le biais monte avec lui"
+   "accroche": "Le score monte. Et si le biais montait aussi ?"
   },
   "choisir-une-metrique-d-equite": {
    "dessin": "balance",

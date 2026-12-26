@@ -67,7 +67,9 @@
   "diag-08": "le-refus-et-l-ancrage-rate",
   "diag-09": "la-methode-etape-par-etape",
   "diag-10": "la-methode-etape-par-etape",
-  "diag-11": "la-methode-etape-par-etape"
+  "diag-11": "la-methode-etape-par-etape",
+  "diag-12": "le-refus-et-l-ancrage-rate",
+  "diag-13": "la-methode-etape-par-etape"
  },
  "moqueries": [
   "Mauvais suspect. Il demande des excuses.",
