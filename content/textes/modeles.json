@@ -25,27 +25,445 @@
  "portes": {
   "un-tier-est-un-compromis-pas-une-note": {
    "dessin": "balance",
-   "accroche": "Un Sonnet peut battre un Opus. Oui, vraiment."
+   "accroche": "Un Sonnet peut battre un Opus. Oui, vraiment.",
+   "voir": {
+    "q": "Quel modèle pour cette tâche ?",
+    "signes": [
+     [
+      "Haiku",
+      "claude"
+     ],
+     [
+      "Sonnet",
+      "claude"
+     ],
+     [
+      "Opus",
+      "claude"
+     ],
+     [
+      "Fable",
+      "claude"
+     ]
+    ],
+    "jauges": [
+     "Capacité",
+     "Vitesse",
+     "Prix de sortie"
+    ],
+    "note": "Point de départ. Tes evals tranchent. Barres de capacité et de vitesse indicatives, prix par million de tokens.",
+    "cas": [
+     {
+      "b": "Trier 200 000 tickets",
+      "oui": [
+       0
+      ],
+      "v": [
+       [
+        30,
+        ""
+       ],
+       [
+        100,
+        "maximale"
+       ],
+       [
+        3,
+        "0,50 $"
+       ]
+      ],
+      "s": "Gros volume, tâche simple, résultat facile à vérifier : Haiku."
+     },
+     {
+      "b": "Petite correction de code",
+      "oui": [
+       1
+      ],
+      "v": [
+       [
+        55,
+        ""
+       ],
+       [
+        75,
+        "rapide"
+       ],
+       [
+        25,
+        "10 $"
+       ]
+      ],
+      "s": "Tâche bien cadrée, à faire vite et bien : Sonnet."
+     },
+     {
+      "b": "Agent en production",
+      "oui": [
+       2
+      ],
+      "v": [
+       [
+        80,
+        ""
+       ],
+       [
+        50,
+        "modérée"
+       ],
+       [
+        50,
+        "20 $"
+       ]
+      ],
+      "s": "Code agentique et travail de fond : Opus, le point de départ conseillé."
+     },
+     {
+      "b": "Opus échoue encore",
+      "oui": [
+       3
+      ],
+      "v": [
+       [
+        100,
+        ""
+       ],
+       [
+        50,
+        "modérée"
+       ],
+       [
+        100,
+        "40 $"
+       ]
+      ],
+      "s": "Passe à Fable seulement quand tes evals montrent qu'Opus ne suffit pas, même à l'effort xhigh ou max."
+     }
+    ]
+   }
   },
   "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas": {
    "dessin": "livre",
-   "accroche": "Le plus fort n'est pas le plus à jour"
+   "accroche": "Le plus fort n'est pas le plus à jour",
+   "voir": {
+    "q": "La réponse est mauvaise. Qu'est-ce que tu changes ?",
+    "signes": [
+     [
+      "Contexte",
+      "base"
+     ],
+     [
+      "Effort",
+      "engrenage"
+     ],
+     [
+      "Tier",
+      "echelle"
+     ],
+     [
+      "Schéma",
+      "filtre"
+     ]
+    ],
+    "note": "Un tier plus cher ne crée pas une information absente.",
+    "cas": [
+     {
+      "b": "Fait récent ou interne faux",
+      "oui": [
+       0
+      ],
+      "s": "Apporte la source : RAG, outil ou document. Le modèle ignore tout ce qui suit sa date de coupure."
+     },
+     {
+      "b": "Faits là, conclusion fausse",
+      "oui": [
+       1,
+       2
+      ],
+      "s": "Monte d'abord l'effort, puis le tier."
+     },
+     {
+      "b": "Format inexploitable",
+      "oui": [
+       3
+      ],
+      "s": "La conclusion est juste : impose un schéma de sortie."
+     }
+    ]
+   }
   },
   "tokens-et-fenetre-de-contexte": {
    "dessin": "puzzle",
-   "accroche": "Même texte, 30 % de tokens en plus"
+   "accroche": "Même texte, 30 % de tokens en plus",
+   "voir": {
+    "q": "Dans 1 million de tokens, il tient quoi ?",
+    "jauges": [
+     "Mots"
+    ],
+    "note": "Ordres de grandeur, variables selon le texte.",
+    "cas": [
+     {
+      "b": "Ancien tokenizer",
+      "v": [
+       [
+        75,
+        "750 000"
+       ]
+      ],
+      "s": "La référence avant Opus 4.7."
+     },
+     {
+      "b": "Tokenizer actuel",
+      "v": [
+       [
+        55,
+        "555 000"
+       ]
+      ],
+      "s": "Environ 30 % de tokens en plus pour le même texte. Recompte avec count_tokens et l'ID cible, pas avec tiktoken."
+     },
+     {
+      "b": "Fenêtre bourrée",
+      "v": [
+       [
+        100,
+        "pleine"
+       ]
+      ],
+      "s": "Context rot : plus le contexte grossit, plus précision et rappel baissent. Court et pertinent bat énorme."
+     }
+    ]
+   }
   },
   "thinking-adaptatif-et-effort": {
    "dessin": "ampoule",
-   "accroche": "Tu paies des pensées que tu ne vois pas"
+   "accroche": "Tu paies des pensées que tu ne vois pas",
+   "voir": {
+    "q": "Monte l'effort : qu'est-ce qui grossit ?",
+    "jauges": [
+     "Thinking",
+     "Texte",
+     "Appels d'outils"
+    ],
+    "note": "Illustration du sens de variation, pas des mesures. Le thinking est facturé comme de la sortie et compte dans max_tokens.",
+    "cas": [
+     {
+      "b": "low",
+      "v": [
+       [
+        10,
+        ""
+       ],
+       [
+        35,
+        ""
+       ],
+       [
+        20,
+        ""
+       ]
+      ],
+      "s": "Claude réfléchit moins et appelle moins d'outils."
+     },
+     {
+      "b": "medium",
+      "v": [
+       [
+        30,
+        ""
+       ],
+       [
+        45,
+        ""
+       ],
+       [
+        40,
+        ""
+       ]
+      ],
+      "s": "Défaut d'Opus 5.6, Sonnet 5.6 et Haiku 5.5."
+     },
+     {
+      "b": "high",
+      "v": [
+       [
+        55,
+        ""
+       ],
+       [
+        55,
+        ""
+       ],
+       [
+        60,
+        ""
+       ]
+      ],
+      "s": "Défaut de Fable 5.2."
+     },
+     {
+      "b": "xhigh",
+      "v": [
+       [
+        78,
+        ""
+       ],
+       [
+        62,
+        ""
+       ],
+       [
+        80,
+        ""
+       ]
+      ],
+      "s": "À essayer avant de passer au tier au-dessus."
+     },
+     {
+      "b": "max",
+      "v": [
+       [
+        100,
+        ""
+       ],
+       [
+        68,
+        ""
+       ],
+       [
+        100,
+        ""
+       ]
+      ],
+      "s": "Un signal, pas un plafond : pour borner la sortie, règle max_tokens."
+     }
+    ]
+   }
   },
   "les-particularites-qui-eliminent-un-modele": {
    "dessin": "barriere",
-   "accroche": "Recalé avant même d'avoir parlé"
+   "accroche": "Recalé avant même d'avoir parlé",
+   "voir": {
+    "q": "Ta contrainte. Qui est recalé ?",
+    "signes": [
+     [
+      "Haiku",
+      "claude"
+     ],
+     [
+      "Sonnet",
+      "claude"
+     ],
+     [
+      "Opus",
+      "claude"
+     ],
+     [
+      "Fable",
+      "claude"
+     ]
+    ],
+    "note": "Modèles actuels : Haiku 5.5, Sonnet 5.6, Opus 5.6, Fable 5.2.",
+    "cas": [
+     {
+      "b": "Contrats en ZDR",
+      "non": [
+       2,
+       3
+      ],
+      "oui": [
+       0,
+       1
+      ],
+      "s": "Opus et Fable exigent 30 jours de rétention : Haiku, Sonnet ou Opus 5.5, sauf exception ou EFS."
+     },
+     {
+      "b": "thinking « disabled »",
+      "non": [
+       1,
+       2,
+       3
+      ],
+      "oui": [
+       0
+      ],
+      "s": "Erreur 400 là où le thinking est toujours actif. Baisse plutôt l'effort. Haiku l'accepte jusqu'à l'effort high."
+     },
+     {
+      "b": "tool_choice forcé",
+      "non": [
+       1,
+       2,
+       3
+      ],
+      "s": "any et tool renvoient 400 : garde auto, demande l'outil dans le prompt et vérifie l'appel."
+     },
+     {
+      "b": "Prefill",
+      "non": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "s": "Supprimé depuis la génération 4.6 : décris la sortie voulue ou impose un schéma."
+     }
+    ]
+   }
   },
   "versions-snapshots-et-retraits": {
    "dessin": "badge",
-   "accroche": "Ça ressemble à latest. C'est l'inverse."
+   "accroche": "Ça ressemble à latest. C'est l'inverse.",
+   "voir": {
+    "q": "Où en est ton modèle ?",
+    "signes": [
+     [
+      "Active",
+      "claude"
+     ],
+     [
+      "Legacy",
+      "horloge"
+     ],
+     [
+      "Deprecated",
+      "lampadaire"
+     ],
+     [
+      "Retired",
+      "cadenas"
+     ]
+    ],
+    "note": "Un ID, même sans date, désigne une version figée.",
+    "cas": [
+     {
+      "b": "Conseillé",
+      "oui": [
+       0
+      ],
+      "s": "Pris en charge et conseillé."
+     },
+     {
+      "b": "Plus mis à jour",
+      "oui": [
+       1
+      ],
+      "s": "Étape possible, pas obligatoire."
+     },
+     {
+      "b": "Retrait annoncé",
+      "oui": [
+       2
+      ],
+      "s": "Il répond encore. Pour un modèle public, au moins 60 jours de préavis."
+     },
+     {
+      "b": "Retiré",
+      "non": [
+       3
+      ],
+      "s": "404 not_found_error sur l'API Claude, sans redirection. Bedrock et Google Cloud géré par Google ont leurs calendriers."
+     }
+    ]
+   }
   }
  },
  "indices": {
