@@ -65,10 +65,10 @@ br "Aucune offre" "Personne ne vend cette combinaison." plain
 
 | Surface | Qui opère | Identité et facture | Fonctions |
 |---|---|---|---|
-| **API Claude** | Anthropic | Clé d'API ou identité fédérée, contrat Anthropic | Toutes : c'est la référence |
-| **Claude Platform on AWS** | Anthropic | IAM (signature SigV4), AWS Marketplace | Presque toutes. Il manque par exemple le fast mode et les tunnels MCP, qui ouvrent un accès à des serveurs MCP privés |
+| **API Claude** | Anthropic | Clé d'API ou identité fédérée, contrat Anthropic | Le jeu le plus complet : c'est la référence |
+| **Claude Platform on AWS** | Anthropic | IAM (signature SigV4) ou clé d'API créée chez AWS, AWS Marketplace | Presque toutes. Il manque par exemple le fast mode et les tunnels MCP, qui ouvrent un accès à des serveurs MCP privés |
 | **Amazon Bedrock** | AWS | IAM, facture AWS | Une partie, au calendrier d'AWS |
-| **Claude sur Google Cloud, géré par Anthropic** | Anthropic | IAM Google, Google Cloud Marketplace | Presque toutes |
+| **Claude sur Google Cloud, géré par Anthropic** | Anthropic | IAM Google, sans clé d'API, Google Cloud Marketplace | Presque toutes, mais pas les tunnels MCP |
 | **Vertex AI**, renommé Agent Platform, puis Gemini platform (Claude sur Google Cloud, géré par Google) | Google | IAM Google, facture Google | Une partie, au calendrier de Google |
 | **Microsoft Foundry** | Anthropic, sur ses serveurs ou sur ceux d'Azure selon le déploiement | Identité et facture Azure | Une partie, plus large en « Hosted on Anthropic » |
 
@@ -76,7 +76,7 @@ br "Aucune offre" "Personne ne vend cette combinaison." plain
 
 **Le mode d'hébergement de Foundry.** Un déploiement « Hosted on Azure » calcule sur les serveurs d'Azure, un déploiement « Hosted on Anthropic » sur ceux d'Anthropic. Dans les deux cas, c'est Anthropic qui opère le service et traite les données. L'exécution de code, les Skills et la Files API demandent le second mode, comme certains modèles récents. Exiger « Hosted on Azure » réduit donc aussi le choix du modèle : fin 2026, Opus 5.6 n'y est pas offert.
 
-**Le calendrier.** Bedrock et Vertex AI fixent leurs propres dates d'arrivée et de retrait des modèles. Si tu promets « le nouveau modèle le jour de sa sortie », vérifie d'abord ces dates.
+**Le calendrier.** Bedrock et Vertex AI fixent leurs propres dates d'arrivée et de retrait des modèles. Si tu promets « le nouveau modèle le jour de sa sortie », vérifie d'abord ces dates. Vérifie aussi l'endpoint : Bedrock en a deux, et fin 2026, Opus 5.6 et Sonnet 5.6 ne sont servis que par `bedrock-runtime`, pas par `bedrock-mantle`.
 
 ### Ce qui manque, et où
 
@@ -86,17 +86,17 @@ La disponibilité change souvent. Ce tableau reflète la documentation de fin 20
 |---|---|---|---|---|
 | Messages, tool use, streaming, PDF | Oui | Oui, PDF en base64 | Oui, PDF en base64 | Oui |
 | Prompt caching, structured outputs, citations | Oui | Oui | Oui | Oui |
-| Compaction, context editing (bêta) | Oui | Oui | Oui | Oui |
+| Compaction et context editing (tous deux en bêta) | Oui | Oui | Oui | Oui |
 | Tool search | Oui | Oui | Oui | Oui |
 | Recherche web côté serveur | Oui | Non | Version de base | Oui, version de base si Hosted on Azure |
 | Web fetch (lecture d'une page) côté serveur | Oui | Non | Non | Oui, version de base si Hosted on Azure |
 | Exécution de code, Skills par API, Files API | Oui | Non | Non | Seulement si Hosted on Anthropic |
 | MCP connector : l'API appelle elle-même un serveur MCP (bêta) | Oui | Non | Non | Oui |
-| Message Batches | Oui | Non | Non | Non |
+| Message Batches | Oui | Non : AWS a sa propre offre batch | Non : Google a sa propre offre batch | Non |
 | Managed Agents, service hébergé (bêta) | Oui | Oui, moins de fonctions | Non | Non |
 | `inference_geo` : choix de la zone d'inférence | Oui | Non | Non | Non |
 
-Une règle permet de retrouver ce tableau : **ce que le modèle produit lui-même existe partout, ce qu'un serveur doit exécuter ou stocker pour toi manque souvent.** Le tool use classique marche partout, parce que c'est ton code qui exécute l'outil.
+Une règle permet de retrouver ce tableau : **ce que le modèle produit lui-même existe en général partout, ce qu'un serveur doit exécuter ou stocker pour toi manque souvent.** Le tool use classique marche partout, parce que c'est ton code qui exécute l'outil.
 
 ```flow
 title: Trois questions, dans l'ordre, mènent à la surface
@@ -123,7 +123,7 @@ Demande-toi si ton service peut la fournir.
 - S'il manque la recherche web, déclare ton propre outil de recherche.
 - S'il manque le MCP connector, fais tourner un client MCP dans ton service.
 - S'il manque Managed Agents, héberge l'Agent SDK, ou le serveur Managed Agents lui-même.
-- S'il manque les Batches, regarde si l'offre batch du cloud accepte ton modèle. Sinon, monte une file et des workers.
+- S'il manque les Batches, regarde si l'offre batch du cloud accepte ton modèle et ta zone. Sinon, monte une file et des workers.
 
 Ce remplacement te coûte du code à écrire et à exploiter : compare ce coût à celui d'un changement de surface.
 :::
@@ -139,18 +139,18 @@ Un juriste demande : « les données restent-elles en Europe ? ». Sépare la qu
 | **Combien de temps sont-elles gardées ?** | La politique de rétention, ou un accord **ZDR** (*zero data retention*) |
 | **Qui y accède ?** | L'opérateur du service, ses sous-traitants, tes propres rôles |
 
-**La résidence** (*data residency*) est le lieu où les données sont traitées ou stockées. Fin 2026, le paramètre `inference_geo` accepte seulement `us` et `global`, à partir des modèles 4.6. Foundry propose les deux mêmes zones, et la zone américaine y demande un déploiement « Hosted on Azure ». Pour imposer un calcul dans l'Union européenne, il reste donc deux clouds, et il faut y choisir le bon endpoint, car un endpoint **global** ne garantit aucune région :
+**La résidence** (*data residency*) est le lieu où les données sont traitées ou stockées. Fin 2026, le paramètre `inference_geo` accepte seulement `us` et `global`, à partir des modèles 4.6. Le réglage du workspace, qui fixe le lieu de stockage, n'offre que `us`. Foundry propose les deux mêmes zones, et la zone américaine y demande un déploiement « Hosted on Azure ». Pour imposer un calcul dans l'Union européenne, il reste donc deux clouds, et il faut y choisir le bon endpoint, car un endpoint **global** ne garantit aucune région :
 
 - **Amazon Bedrock** propose un profil d'inférence (*inference profile*) européen et, pour certains modèles, des endpoints d'une seule région. Appelle ce profil depuis une région de l'Union, comme Francfort. Depuis Londres ou Zurich, il peut aussi calculer sur place, donc hors de l'Union.
 - **Vertex AI** propose l'endpoint multi-région `eu`. Ses endpoints d'une seule région s'arrêtent à Sonnet 4.6.
 
-Vérifie enfin que le modèle visé y est offert. Fin 2026, Opus 5.6 et Sonnet 5.6 n'ont pas de profil européen sur Bedrock.
+Vérifie enfin que ton modèle y est offert, sans le déduire d'un autre. Fin 2026, Opus 5.6 et Sonnet 5.6 n'ont pas de profil européen sur Bedrock, alors que Fable 5.2, Opus 5.5 et Sonnet 5.5 en ont un.
 
-**La rétention** (*data retention*) est la durée pendant laquelle le fournisseur garde les données. Un accord **ZDR** se demande à Anthropic et s'active organisation par organisation, ou abonnement Azure par abonnement Azure sur Foundry. Aucun paramètre de requête ne le déclenche. Il ne couvre que certaines fonctions : l'API Messages y est éligible, l'exécution de code ne l'est pas. Le service Managed Agents ne l'est pas non plus, car ses sessions gardent un historique jusqu'à ce que tu l'effaces. Si tu héberges toi-même le serveur Managed Agents, les transcriptions restent chez toi et l'accord redevient possible.
+**La rétention** (*data retention*) est la durée pendant laquelle le fournisseur garde les données. Un accord **ZDR** se demande à Anthropic et s'active organisation par organisation, ou abonnement Azure par abonnement Azure sur Foundry. Aucun paramètre de requête ne le déclenche. Il ne couvre que certaines fonctions : l'API Messages y est éligible, mais pas l'exécution de code, la Files API ni les Batches. Les versions récentes de la recherche web en sont aussi exclues par défaut, car elles filtrent leurs résultats avec l'exécution de code. Le service Managed Agents ne l'est pas non plus, car ses sessions gardent un historique jusqu'à ce que tu l'effaces. Si tu héberges toi-même le serveur Managed Agents, les transcriptions restent chez toi et l'accord redevient possible.
 
 L'accord ne couvre pas non plus tous les modèles. Les **Covered Models** exigent une rétention de 30 jours, sauf si Anthropic accorde une dérogation à ton organisation. Fin 2026, ce sont les modèles Fable, les modèles Mythos et Opus 5.6. Sur l'API Claude, une organisation en ZDR qui les appelle reçoit une erreur 400, ou 404 pour Mythos. La solution est un **workspace** à part, en rétention standard, réservé aux données qui le permettent. Le reste de l'organisation garde son accord.
 
-L'accord ne suit pas une migration : l'offre Google Cloud gérée par Anthropic crée une nouvelle organisation, sans l'accord de l'ancienne. Sur Bedrock ou Vertex AI, c'est la politique du fournisseur cloud qui s'applique. La règle des Covered Models y vaut aussi : sans dérogation, un appel à Opus 5.6 est refusé tant que tu n'as pas activé la conservation des échanges chez AWS, ou leur partage avec Anthropic chez Google.
+L'accord ne suit pas une migration : Claude Platform on AWS et l'offre Google Cloud gérée par Anthropic créent une nouvelle organisation, sans l'accord de l'ancienne. Sur Bedrock ou Vertex AI, c'est la politique du fournisseur cloud qui s'applique. La règle des Covered Models y vaut aussi : sans dérogation, un appel à Opus 5.6 est refusé tant que tu n'as pas activé la conservation des échanges chez AWS, ou leur partage avec Anthropic chez Google.
 
 **La garde** désigne ce qui reste physiquement chez toi. Une sandbox dans ton réseau garde les fichiers, mais tout ce que l'agent lit devient un résultat d'outil, puis du contexte envoyé au modèle. Agis donc **avant** : ne monte pas les données interdites dans la sandbox, ou masque-les avant l'appel.
 
@@ -254,7 +254,7 @@ Voici les secours possibles pour l'assureur, si Opus 5.5 ne répond plus dans le
 | « Inférence aux États-Unis » sur l'API Claude | `inference_geo: "us"` |
 | « Aucune rétention » | API Messages avec un accord ZDR, après vérification du modèle et des fonctions. Pas le service Managed Agents |
 | « Exécution de code hébergée », « Skills par API » | API Claude, Claude Platform on AWS, Google Cloud géré par Anthropic, Foundry « Hosted on Anthropic » |
-| « Batches de l'API » | API Claude, Claude Platform on AWS ou Google Cloud géré par Anthropic. Pas Foundry |
+| « Batches de l'API » | API Claude, Claude Platform on AWS ou Google Cloud géré par Anthropic. Bedrock et Vertex AI ont leur propre offre batch, Foundry n'en a pas |
 | « Vertex AI imposé » et agent long | Agent SDK dans tes conteneurs, ou serveur Managed Agents auto-hébergé |
 | « Historique dans notre base » | Agent SDK ou serveur auto-hébergé, pas l'environnement `self_hosted` |
 | « Pas d'équipe d'exploitation », aucune contrainte bloquante | Managed Agents |

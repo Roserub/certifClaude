@@ -2,7 +2,7 @@
   "cards": [
     {"q": "Quelle question distingue un workflow d'un agent ?", "a": "Qui décide de la prochaine étape : ton code dans un workflow, Claude dans un agent."},
     {"q": "Quels sont les cinq workflows décrits par Anthropic ?", "a": "Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer."},
-    {"q": "Sectioning ou voting : quelle différence ?", "a": "Sectioning : des morceaux différents en même temps, pour la vitesse. Voting : le même travail plusieurs fois, pour la fiabilité. Les deux sont de la parallelization."},
+    {"q": "Sectioning ou voting : quelle différence ?", "a": "Sectioning : des morceaux différents en même temps, pour gagner du temps et concentrer chaque appel. Voting : le même travail plusieurs fois, pour croiser les avis. Les deux sont de la parallelization."},
     {"q": "Parallelization ou orchestrator-workers ?", "a": "Si le code connaît les morceaux avant l'exécution, c'est de la parallelization. Si Claude les découvre, c'est un orchestrateur."},
     {"q": "Quelles sont les trois conditions pour justifier un agent ?", "a": "Un chemin imprévisible, un environnement qui donne un retour réel à chaque action, une erreur supportable."},
     {"q": "Qu'est-ce qu'un gate dans une chaîne de prompts ?", "a": "C'est un contrôle entre deux étapes, écrit en code si possible, qui arrête la chaîne avant qu'une erreur se propage."},
@@ -10,11 +10,11 @@
     {"q": "Quelle mesure compare honnêtement un workflow et un agent ?", "a": "Le coût par tâche réussie, reprise humaine des échecs comprise."},
     {"q": "91 % des trajectoires d'un agent suivent la même séquence. Que faire ?", "a": "Écrire cette séquence en workflow et garder l'agent pour les cas qui sortent du chemin."},
     {"q": "Une Skill peut-elle rendre une étape obligatoire ?", "a": "Non. Elle guide Claude. Une étape obligatoire s'impose dans le code ou dans les droits de l'outil."},
-    {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se gardent, la logique écrite dans le framework se refait."},
-    {"q": "Que contient un LLM augmenté ?", "a": "Un appel à Claude, avec une recherche de documents, des outils et une mémoire. C'est la brique de tous les autres patrons."},
+    {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se réutilisent, la logique écrite dans le framework se refait."},
+    {"q": "Que contient un LLM augmenté ?", "a": "Claude, avec ce dont la tâche a besoin : par exemple une recherche de documents, des outils, une mémoire. C'est la brique de tous les autres patrons."},
     {"q": "Où une approbation humaine peut-elle s'insérer dans un workflow, et dans un agent ?", "a": "Dans un workflow, entre deux étapes au choix. Dans un agent, sur un appel d'outil ou sur le résultat final, car aucune étape n'est connue d'avance. Une approbation « avant l'étape 4 » demande un patron où l'étape 4 existe dans le code."},
-    {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils en lecture, des plafonds, un critère d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
-    {"q": "Que vérifier avant d'adopter un framework tiers ?", "a": "Qu'on peut lire la requête exacte envoyée au modèle, faire passer un champ récent de l'API, et que les blocs de thinking reviennent intacts avec les résultats d'outils."}
+    {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils limités, en lecture si possible, des plafonds, un critère d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
+    {"q": "Que vérifier avant d'adopter un framework tiers ?", "a": "Qu'on peut lire la requête exacte envoyée au modèle, faire passer un champ récent de l'API, et que les blocs de thinking repartent intacts avec les résultats d'outils."}
   ],
   "questions": [
     {
@@ -79,7 +79,7 @@
         {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
         {"t": "Enregistrer la trace de chaque dossier, et en auditer un échantillon chaque mois", "ok": false, "why": "L'écart serait trouvé après la décision, et sur quelques dossiers seulement. Bonne mesure quand une correction différée suffit."},
         {"t": "Faire valider chaque refus par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refus à une personne."},
-        {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre et en laisse la preuve. Claude garde ce qui demande de l'interprétation."}
+        {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre, et son journal en garde la preuve. Claude garde ce qui demande de l'interprétation."}
       ],
       "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."
     },
@@ -144,7 +144,7 @@
       "id": "patterns-12", "obj": ["A1.3"], "type": "single", "level": 3,
       "stem": "Chez un voyagiste, un agent instruit les réclamations : il enquête, estime un montant, puis envoie une proposition au client. L'enquête suit un chemin différent à chaque dossier, et l'agent la réussit bien. La direction exige maintenant qu'une personne valide chaque estimation avant l'envoi, avec une preuve pour chaque dossier. Que changer ?",
       "options": [
-        {"t": "Demander à l'agent, dans son system prompt, d'attendre l'accord d'une personne après l'estimation", "ok": false, "why": "Une consigne est suivie presque toujours, et elle ne laisse aucune preuve. Elle suffirait pour une simple préférence."},
+        {"t": "Demander à l'agent, dans son system prompt, d'attendre l'accord d'une personne après l'estimation", "ok": false, "why": "Une consigne est suivie le plus souvent, sans garantie, et elle ne laisse aucune preuve. Elle suffirait pour une simple préférence."},
         {"t": "Soumettre à une personne chaque appel d'outil de l'agent, au fur et à mesure de l'enquête", "ok": false, "why": "La personne approuverait surtout des lectures sans risque, et finirait par cliquer sans lire. Ce contrôle se réserve aux outils sensibles."},
         {"t": "Écrire l'estimation, l'accord et l'envoi dans le code, et garder l'agent pour l'enquête", "ok": true, "why": "L'accord se place entre deux étapes que le code connaît, et chaque passage laisse une trace. L'agent garde la seule étape dont le chemin varie."},
         {"t": "Écrire toute l'instruction en workflow, avec une branche pour chaque forme d'enquête connue", "ok": false, "why": "L'enquête change à chaque dossier, donc les branches ne finiraient jamais. Bon choix si les enquêtes suivaient quelques chemins fixes."}

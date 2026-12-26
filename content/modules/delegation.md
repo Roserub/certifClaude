@@ -56,7 +56,7 @@ Trois de ces critères méritent une précision, car les questions d'examen s'ap
 
 **La responsabilité ne suit pas la tâche.** Claude peut rédiger l'avis, comparer les pièces, recommander. La personne qui signe répond du résultat. Pour qu'elle en réponde vraiment, il lui faut quatre choses : l'information, la compétence, le temps, et le pouvoir de dire non. Sans elles, tu as un simple tampon (*rubber stamp*), pas un contrôle.
 
-**La fréquence joue dans les deux sens.** Un gros volume rentabilise la mise en place et fournit des données pour mesurer la qualité. Il rend aussi la revue intégrale impossible. Un cas qui arrive deux fois par an ne justifie pas un agent, et tu n'auras jamais assez d'exemples pour prouver qu'il marche.
+**La fréquence joue dans les deux sens.** Un gros volume rentabilise la mise en place et fournit des données pour mesurer la qualité. Il rend aussi la revue intégrale impossible. Un cas qui arrive deux fois par an justifie rarement un agent : tu manqueras longtemps d'exemples pour prouver qu'il marche.
 
 ```matrix
 title: L'enjeu et la réversibilité donnent la première réponse
@@ -70,12 +70,12 @@ br "Claude agit dans des bornes" "Plafond, cas autorisés, clé d'idempotence po
 ```
 
 ::: trap Le score de confiance de Claude comme critère de délégation
-« Claude agit seul quand il se dit sûr à plus de 90 %. » Cette règle est mauvaise, car une confiance déclarée par le modèle n'est pas une probabilité mesurée. Tant que tu ne l'as pas comparée à des cas dont tu connais la bonne réponse (*calibration*), elle ne dit rien du taux d'erreur réel. Décide plutôt d'après des faits que ton code vérifie : le montant, le type de dossier, une pièce manquante.
+« Claude agit seul quand il se dit sûr à plus de 90 %. » Cette règle est mauvaise, car une confiance déclarée par le modèle n'est pas une probabilité mesurée. Tant que tu ne l'as pas comparée à des cas dont tu connais la bonne réponse (*calibration*), elle ne te renseigne pas sur le taux d'erreur réel. Décide plutôt d'après des faits que ton code vérifie : le montant, le type de dossier, une pièce manquante.
 :::
 
 ## Ce que « les deux » veut dire
 
-Claude et l'humain peuvent se partager une étape de quatre façons, et elles ne se valent pas.
+Claude et l'humain se partagent une étape de quatre façons courantes, et elles ne se valent pas.
 
 | Forme | Exemple | Convient quand | Limite |
 |---|---|---|---|
@@ -84,16 +84,16 @@ Claude et l'humain peuvent se partager une étape de quatre façons, et elles ne
 | L'humain fait, Claude relit | Relecture d'un contrat avant signature | Il faut un expert, et le vrai risque est l'oubli | La relecture coûte en plus, sans gain de temps |
 | Claude agit, l'humain relit un échantillon | Relecture de 5 % des dossiers clos | L'action est réversible, et le taux d'erreur est connu | On découvre l'erreur après coup |
 
-La première forme paraît la plus sûre. Elle ne l'est que si les relecteurs ont le temps de relire. Fais toujours le calcul : 2 000 dossiers par jour à 3 minutes de relecture font 100 heures, donc plus de treize personnes à temps plein.
+La première forme paraît la plus sûre. Elle ne l'est que si les relecteurs ont le temps de relire. Fais toujours le calcul : 2 000 dossiers par jour à 3 minutes de relecture font 100 heures. À 7 h 30 de travail par jour, il faudrait plus de treize personnes qui ne font que cela.
 
 ```stack
 title: Une validation ne protège que si l'équipe a le temps de la faire
-caption: 2 000 dossiers par jour, 3 minutes de relecture chacun, une équipe de trois.
+caption: 2 000 dossiers par jour, 3 minutes de relecture chacun, une équipe de trois personnes à 7 h 30 par jour.
 row "Il faudrait 100 heures : 3 minutes par dossier"
 seg "lire, comparer, décider" 100 human "plus de treize personnes"
-row "L'équipe a 22 heures : 40 secondes par dossier"
-seg "22 h de relecture" 22 human
-seg "78 heures qui manquent" 78 danger "chaque validation devient un clic"
+row "L'équipe a 22 h 30 : 40 secondes par dossier"
+seg "22 h 30 de relecture" 22.5 human
+seg "77 h 30 qui manquent" 77.5 danger "chaque validation devient un clic"
 ```
 
 Avec trois personnes, chaque dossier reçoit 40 secondes et la validation devient un clic. On appelle cet effet le **biais d'automatisation** (*automation bias*) : on approuve ce que propose la machine sans le vérifier, surtout quand le temps manque.
@@ -114,6 +114,8 @@ Voici la méthode sur un exemple d'assurance : traiter une déclaration de dég�
 4. **Applique les cinq critères** à chaque étape restante.
 5. **Définis comment Claude passe la main** (*human handoff*) : ce que reçoit la personne, sous quel délai, et ce qui se passe si elle ne répond pas.
 6. **Nomme un responsable** par étape, y compris pour celles que Claude fait seul.
+
+Le résultat s'écrit en une page : ce que Claude décide seul, ce qu'il propose, ce qui reste à une personne. C'est la **limite de délégation** (*delegation boundary*).
 
 ```flow
 title: Huit étapes, et une seule qui attend une personne
@@ -144,7 +146,7 @@ g -> h
 | Vérifier la garantie et router | Code | Aucun critère à peser : la règle est exacte |
 | Demander une pièce | Claude seul | Enjeu faible : une demande de trop se rattrape |
 | Estimer | Claude propose un montant | Enjeu : une erreur coûte cher, donc le code ou le gestionnaire tranche |
-| Payer un petit montant | Code, sous un plafond | Réversibilité : un paiement ne se reprend pas, donc on le borne |
+| Payer un petit montant | Code, sous un plafond | Réversibilité : un paiement se récupère mal, donc on le borne |
 | Refuser ou payer un gros montant | Gestionnaire | Responsabilité, et enjeu pour l'assuré |
 | Rédiger la lettre | Claude seul | Vérifiabilité : la lettre reprend une décision déjà prise |
 
@@ -196,17 +198,19 @@ Quatre événements au moins font redescendre : un taux de corrections au-dessus
 
 ### Où ça se règle dans les outils Claude
 
-L'autonomie se règle **par action**, pas pour l'agent entier. Dans Managed Agents, chaque outil reçoit une politique (*permission policy*) :
+L'autonomie se règle **par action**, pas pour l'agent entier. Dans Managed Agents, tu donnes une politique (*permission policy*) à un groupe d'outils, ou à un seul outil :
 
 - `always_allow` exécute l'appel sans demander ;
-- `always_ask` retient l'appel jusqu'à ta réponse ;
-- `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre.
+- `always_ask` retient l'appel jusqu'à la réponse de ton application ;
+- `auto` laisse le serveur évaluer chaque appel, puis l'autoriser, le refuser ou te le soumettre.
 
-Le mode `auto` n'est pas un contrôle humain : un appel jugé sûr part avant que quiconque l'ait vu. Pour une action qu'une personne doit voir, choisis `always_ask`.
+Le mode `auto` n'est pas un contrôle humain : un appel jugé sûr part avant que quiconque l'ait vu. Pour une action qu'une personne doit voir, choisis `always_ask`, et montre-lui l'appel avant de répondre.
 
-Écris ce choix toi-même, car les valeurs par défaut varient. Sur l'API Claude, les outils intégrés et tes propres outils (*custom tools*) sont en `always_allow`, et les outils MCP en `always_ask`. Le défaut change sur Amazon Bedrock.
+Écris ce choix toi-même, car les valeurs par défaut varient. Sur l'API Claude, les outils intégrés et tes propres outils (*custom tools*) sont en `always_allow`, et les outils MCP en `always_ask`. Sur Amazon Bedrock, un groupe d'outils sans politique est en `auto`, ou en `always_ask` si `auto` n'y est pas disponible.
 
-Claude Code et l'Agent SDK offrent des modes de permission et des règles par outil, vus dans [les bases de Claude Code](#/m/claude-code-bases). Le placement précis des validations est traité dans [le module HITL](#/m/hitl) (*human-in-the-loop*, l'humain dans la boucle).
+Le piège vient de tes propres outils, car c'est ton application qui les exécute. Avant de lancer un appel, elle doit lire la décision du serveur dans le champ `evaluated_permission` (`allow`, `ask` ou `deny`). Sinon, elle peut exécuter un appel refusé, ou encore en attente d'un accord.
+
+Claude Code et l'Agent SDK offrent des permission modes et des règles par outil, vus dans [les bases de Claude Code](#/m/claude-code-bases). Le placement précis des validations est traité dans [le module HITL](#/m/hitl) (*human-in-the-loop*, l'humain dans la boucle).
 
 ## Choisir la répartition qui rapporte le plus
 
@@ -251,7 +255,7 @@ La dernière répartition demande 200 heures de relecture par mois, contre 667 p
 
 ## Le cadre AI Fluency en bref
 
-Anthropic enseigne un cadre de quatre compétences, les **4D**. Il aide à vérifier qu'une délégation est complète.
+Anthropic enseigne un cadre de quatre compétences, les **4D**, créé par les professeurs Rick Dakan et Joseph Feller. Il aide à vérifier qu'une délégation est complète.
 
 | Compétence | Composantes nommées dans le cours | Question d'architecte |
 |---|---|---|
@@ -260,7 +264,9 @@ Anthropic enseigne un cadre de quatre compétences, les **4D**. Il aide à véri
 | **Discernment** | Évaluation des réponses, du processus et du comportement de l'IA | Comment saurai-je que c'est faux ? |
 | **Diligence** | Creation, Transparency, Deployment Diligence | Qui répond de l'usage, et qui sait que l'IA intervient ? |
 
-Description et Discernment forment une boucle (*Description-Discernment loop*) : tu décris, tu évalues, tu précises. Diligence couvre l'ensemble, avant et après la mise en service.
+Description et Discernment forment une boucle (*Description-Discernment loop*) : tu décris, tu évalues, tu précises. Diligence, c'est assumer la responsabilité du travail fait avec l'IA.
+
+Le cours distingue aussi trois façons de travailler avec l'IA. Elle exécute une tâche que tu as définie (*Automation*), vous la faites ensemble (*Augmentation*), ou tu la configures pour agir seule par la suite (*Agency*).
 
 ::: case Les alertes de fraude validées d'un clic
 **Situation.** Une banque traite 4 000 alertes par jour, à 6 minutes d'analyste chacune. Claude propose « clore » ou « escalader », et un analyste valide chaque clôture. Au bout d'un mois, le temps médian de validation est de 8 secondes et 99,8 % des propositions sont approuvées. Un audit trouve des clôtures erronées que personne n'a vues. La réglementation impose qu'une personne habilitée signe les déclarations à l'autorité.
@@ -271,7 +277,7 @@ Description et Discernment forment une boucle (*Description-Discernment loop*) :
 
 **Décision.** Le code sépare les alertes simples des autres. Claude clôt les premières seul, et un analyste en relit vraiment 5 %. Pour les autres, Claude prépare un dossier que l'analyste tranche en 3 minutes au lieu de 6. Le blocage et la déclaration restent humains, avec une signature nominative. Le schéma ci-dessous donne les volumes.
 
-**Ce qu'on n'a pas fait.** On n'a pas retiré l'humain partout parce que la validation était inutile. On l'a retiré là où une clôture peut être rouverte et où l'erreur se mesure. On a renforcé son rôle là où la responsabilité l'exige.
+**Ce qu'on n'a pas fait.** Retirer l'humain partout, sous prétexte que sa validation était inutile. On l'a retiré là où une clôture peut être rouverte et où l'erreur se mesure. On a renforcé son rôle là où la responsabilité l'exige.
 :::
 
 ```flow
@@ -297,7 +303,7 @@ t -> c "rien d'anormal"
 
 ## Pièges d'examen
 
-- **« Ajouter une validation humaine sur chaque action »** semble prudent. Si l'énoncé donne un gros volume ou un délai court, c'est la mauvaise réponse. Réserve l'humain aux actions irréversibles et à celles qui engagent quelqu'un.
+- **« Ajouter une validation humaine sur chaque action »** semble prudent. Si l'énoncé donne un gros volume ou un délai court, c'est souvent la mauvaise réponse. Réserve l'humain aux actions irréversibles et à celles qui engagent quelqu'un.
 - **« Claude est assez précis, donc il décide seul »** confond qualité et responsabilité. Quand une loi ou un contrat exige une personne, 99 % de précision n'y change rien.
 - **« Écrire dans le prompt que Claude doit demander avant de payer »** protège moins qu'un outil qui refuse de payer sans approbation.
 - **« Donner le calcul à Claude parce qu'il fait déjà le reste »** : une règle exacte va dans le code, qui coûte moins cher et donne chaque fois le même résultat.
@@ -323,4 +329,4 @@ t -> c "rien d'anormal"
 | Preuve | Elle vaut pour un segment, et se refait après un changement de modèle |
 | 4D | Delegation, Description, Discernment, Diligence |
 
-**Le réflexe** : lis l'énoncé en soulignant les verbes. « Envoyer, payer, supprimer, signer » appellent une borne ou une personne. « Lire, trier, résumer, rédiger » vont à Claude.
+**Le réflexe** : lis l'énoncé en soulignant les verbes. « Envoyer, payer, supprimer, signer » appellent une borne ou une personne. « Lire, trier, résumer, rédiger » vont en général à Claude.

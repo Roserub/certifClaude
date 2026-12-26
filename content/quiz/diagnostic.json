@@ -6,11 +6,11 @@
     },
     {
       "q": "Quelle question sépare le plus vite l'amont du modèle ?",
-      "a": "Avec exactement le contexte reçu, un expert humain aurait-il pu répondre juste ? Si non, la cause est en amont."
+      "a": "Avec exactement le contexte reçu et les mêmes outils, un expert humain aurait-il pu répondre juste ? Si non, la cause est en amont."
     },
     {
       "q": "Que faut-il capturer pour rejouer un échec ?",
-      "a": "La requête rendue : `system`, `tools`, `messages`, modèle, `effort`, `max_tokens`, en-têtes bêta, et l'identifiant de requête. Le gabarit de prompt (*prompt template*) seul ne suffit pas."
+      "a": "La requête rendue : `system`, `tools`, `messages`, modèle, `effort`, `max_tokens`, en-têtes (version de l'API et bêtas), et l'identifiant de requête. Le gabarit de prompt (*prompt template*) seul ne suffit pas."
     },
     {
       "q": "Une panne arrive 1 fois sur 10. Quelle chance de ne pas la voir en 5 essais ?",
@@ -26,7 +26,7 @@
     },
     {
       "q": "Placer le bon document à la main répare la réponse. Où est la faute ?",
-      "a": "Dans le retrieval : le modèle sait répondre quand il reçoit la bonne source."
+      "a": "Dans le retrieval, ou dans le corpus si le document n'y est pas : le modèle sait répondre quand il reçoit la bonne source."
     },
     {
       "q": "Quelles sont les trois sortes de refus ?",
@@ -59,6 +59,10 @@
     {
       "q": "Comment trouver ce qui déclenche un refus ?",
       "a": "Lire `stop_details.category`, puis rejouer en changeant une seule pièce : sans le document injecté, puis avec la question reformulée."
+    },
+    {
+      "q": "L'eval baisse pour un même identifiant de modèle, et rien n'a changé chez toi. Que penser ?",
+      "a": "Les poids sont figés, mais l'infrastructure du fournisseur peut évoluer. On lit la page d'état, puis on signale l'écart avec les identifiants des requêtes fautives."
     }
   ],
   "questions": [

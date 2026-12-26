@@ -32,7 +32,7 @@
       "flux": [["code", "claude", "turq", "réponse courte"], ["claude", "code", "rose"]], "on": ["code", "claude"],
       "blocs": { "barre": "jrrrrrv....." }, "txt": { "total": "26 s" },
       "ecran": "[j]// tokens écrits[/]\navant   1 800 ÷ 60/s = 30 s\naprès   1 080 ÷ 60/s = [v]18 s[/]\n\n[j]// leviers[/]\nforme de sortie, effort" },
-    { "leg": "Le <b>streaming</b> ne raccourcit rien : la tâche dure toujours 26 secondes. Il laisse lire la réponse pendant que Claude l'écrit.",
+    { "leg": "Le <b>streaming</b> ne raccourcit pas la réponse : la tâche dure encore 26 secondes. Il laisse lire la réponse pendant que Claude l'écrit.",
       "flux": [["claude", "code", "rose"], [["claude", "code", "rose"], ["code", "toi", "rose"]], [["claude", "code", "rose"], ["code", "toi", "rose"]], ["code", "toi", "rose"]], "on": ["claude", "code", "toi"],
       "txt": { "total": "26 s" },
       "ecran": "\"stream\": [v]true[/]\n\nevent: content_block_delta\n\"text_delta\": \"Livraison\"\nevent: content_block_delta\n\"text_delta\": \" possible\"\n\n[j]// lisible tout de suite[/]" },

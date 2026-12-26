@@ -9,6 +9,8 @@
     {"q": "Quelles clés gérées faut-il pour installer un plugin sur tous les postes ?", "a": "`extraKnownMarketplaces` pour enregistrer le catalogue et `enabledPlugins` à `true` pour installer et activer le plugin."},
     {"q": "Que fait `strictKnownMarketplaces`, et que ne fait-il pas ?", "a": "Il limite les sources de marketplaces admises. Il n'enregistre aucun catalogue et n'installe rien."},
     {"q": "Les hooks d'un plugin s'exécutent-ils dans la sandbox de Claude Code ?", "a": "Non. Les hooks, les monitors et les serveurs MCP ou LSP tournent hors de la sandbox, avec les droits de la personne."},
+    {"q": "Le script d'un hook `PreToolUse` est introuvable ou dépasse son délai. L'appel passe-t-il ?", "a": "Oui, par défaut. Avec `\"onFailure\": \"block\"`, il est refusé."},
+    {"q": "Un job de nuit compte sur le hook d'un plugin. Pourquoi ne pas le lancer avec `--bare` ?", "a": "Ce mode ne lance pas les hooks, même ceux d'un plugin chargé par `--plugin-dir`. Le garde-fou serait absent."},
     {"q": "Quel chiffre de `claude plugin eval` montre l'utilité d'un plugin ?", "a": "L'écart entre le score avec et sans le plugin. Il est rapporté, mais il ne change pas le code de sortie."},
     {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, l'une stable, l'autre en avance, qui pointent sur deux commits des mêmes plugins. Les deux commits portent des versions différentes. Le groupe pilote reçoit le catalogue en avance."},
     {"q": "Un workflow marche dans une équipe et casse dans les autres. Quelles dépendances cachées chercher ?", "a": "Un chemin personnel, un token personnel, un outil installé sur les postes, des droits, une règle du `CLAUDE.md` d'origine, un savoir jamais écrit."},
@@ -33,7 +35,7 @@
         {"t": "`extraKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle enregistre un catalogue sur les postes, et ils le connaissent déjà. Elle n'active aucun plugin."},
         {"t": "`strictKnownMarketplaces`, avec l'adresse du catalogue interne", "ok": false, "why": "Elle dit d'où un plugin peut venir, elle n'en active aucun. Bon choix contre des plugins installés d'ailleurs."},
         {"t": "`enabledPlugins`, avec le nom du plugin à la valeur `true`", "ok": true, "why": "Au niveau géré, cette clé l'emporte sur tous les autres réglages. Un `false` dans les réglages locaux n'a plus d'effet."},
-        {"t": "`allowManagedHooksOnly`, pour tous les hooks, à la valeur `true`", "ok": false, "why": "Elle n'admet que les hooks gérés ou venus de plugins imposés. Celui-ci n'est pas imposé, donc son hook s'arrêterait partout. Bon choix contre des hooks ajoutés par chacun."}
+        {"t": "`allowManagedHooksOnly`, pour tous les hooks, à la valeur `true`", "ok": false, "why": "Elle n'admet que les hooks gérés, ceux des plugins imposés et ceux de l'Agent SDK. Ce plugin n'est pas imposé, donc son hook s'arrêterait partout. Bon choix contre des hooks ajoutés par chacun."}
       ],
       "takeaway": "Un contrôle obligatoire se déclare au niveau géré, pas dans un fichier que chacun peut surcharger."
     },
@@ -41,7 +43,7 @@
       "id": "plugins-03", "obj": ["A7.1"], "type": "single", "level": 2,
       "stem": "Tu corriges un script dans un plugin interne et tu fusionnes. Trois jours plus tard, les utilisateurs ont toujours l'ancien comportement. La marketplace suit cette branche, et les postes l'ont actualisée d'eux-mêmes ce matin. Dans `claude plugin list`, le plugin affiche `2.0.0`, comme avant ta correction. Quelle cause corriger ?",
       "options": [
-        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "Les postes ont actualisé le catalogue tout seuls ce matin, donc elle est active. Bonne piste pour un catalogue interne tout juste ajouté, où elle est coupée par défaut."},
+        {"t": "`autoUpdate` est coupé pour ce catalogue : l'activer", "ok": false, "why": "Les postes ont actualisé le catalogue tout seuls ce matin, donc elle est active. Bonne piste pour un catalogue interne tout juste ajouté depuis un dépôt, où elle est coupée par défaut."},
         {"t": "La `version` déclarée n'a pas bougé : l'incrémenter", "ok": true, "why": "La liste montre le même `2.0.0` : pour Claude Code, rien n'a changé, donc il garde la copie en cache. Incrémente ce champ, ou retire-le pour suivre les commits."},
         {"t": "Le `sha` du catalogue date du lancement : l'avancer", "ok": false, "why": "Le catalogue suit une branche, pas un commit figé. Bonne piste avec un catalogue `stable` épinglé."},
         {"t": "Le script sort du dossier du plugin : le rapatrier", "ok": false, "why": "Un script cassé donnerait une erreur, pas l'ancien comportement. Bonne piste quand il lit `../partage` et ne trouve rien."}

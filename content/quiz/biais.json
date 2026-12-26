@@ -34,7 +34,7 @@
     },
     {
       "q": "Pourquoi les métriques d'équité entrent-elles en conflit ?",
-      "a": "Quand les taux de base diffèrent entre groupes, un système imparfait ne peut pas avoir à la fois les mêmes taux d'erreur et la même précision partout. Il faut choisir selon l'erreur la plus coûteuse."
+      "a": "Quand les taux de base diffèrent entre groupes, un système qui retient parfois à tort ne peut pas avoir à la fois les mêmes taux d'erreur et la même précision partout. Il faut choisir selon l'erreur la plus coûteuse."
     },
     {
       "q": "Les étiquettes de référence viennent de décisions humaines passées. Quel est le risque ?",

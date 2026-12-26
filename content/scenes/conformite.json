@@ -18,7 +18,7 @@
       "flux": [["client", "gw", "orange", "dossiers"], ["gw", "batch", "orange"], ["batch", "duree", "rouge"]], "on": ["client", "gw", "batch", "duree"], "mal": ["batch"],
       "txt": {"duree": "29 jours"},
       "ecran": "POST /v1/messages/batches\n[v]200 OK[/]\n\"processing_status\":\n  \"in_progress\"\n\n[j]// aucun avertissement[/]\n[r]// hors ZDR[/]" },
-    { "leg": "Une fonction qui garde un état sort de la ZDR. Ta gateway n'ouvre donc que <b>les fonctions couvertes</b>, par classe de données.",
+    { "leg": "Une fonction qui garde un état sort en général de la ZDR. Ta gateway n'ouvre donc que <b>les fonctions couvertes</b>, par classe de données.",
       "flux": [["gw", "batch", "rouge", "stop"], ["gw", "claude", "orange"]], "on": ["client", "gw", "claude"],
       "txt": {"duree": "0 jour"},
       "ecran": "[j]# gateway, données clients[/]\nautorise:\n  - /v1/messages\nbloque:\n  - [r]/v1/messages/batches[/]\n  - [r]/v1/files[/]" },

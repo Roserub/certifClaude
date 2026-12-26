@@ -124,7 +124,7 @@
           "why": "Un contexte trop long ralentirait les appels à Claude, or leur durée n'a pas bougé. À faire si seules les longues sessions souffraient."
         }
       ],
-      "takeaway": "Un outil lent réduit la capacité comme un quota : connexions occupées = débit × durée."
+      "takeaway": "Un outil lent réduit la capacité comme un quota : connexions occupées = appels par seconde × durée d'un appel."
     },
     {
       "id": "archi-03",
@@ -207,7 +207,7 @@
         {
           "t": "L'appel simple",
           "ok": false,
-          "why": "Valeur nette : 60 % × 4 € − 0,03 € = 2,37 €. Il gagnerait si une réussite ne valait que quelques centimes."
+          "why": "Valeur nette : 60 % × 4 € − 0,03 € = 2,37 €. Il gagnerait si une réussite valait moins de 40 centimes."
         },
         {
           "t": "Le workflow",
@@ -222,7 +222,7 @@
         {
           "t": "L'agent",
           "ok": true,
-          "why": "Il respecte le coût et le délai, et sa valeur nette est la plus haute : 92 % × 4 € − 0,35 € = 3,33 €."
+          "why": "Il respecte le coût et le délai. Parmi les options qui restent, il a la plus haute valeur nette : 92 % × 4 € − 0,35 € = 3,33 €."
         }
       ],
       "takeaway": "Élimine ce qui viole une contrainte, puis compare la valeur nette de ce qui reste."
@@ -330,7 +330,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un service tenait 150 demandes par minute. Depuis le déploiement de mardi, des erreurs 429 sur les tokens d'entrée apparaissent dès 45 demandes par minute. Le trafic, le modèle et le nombre d'appels par demande sont stables. Le déploiement a ajouté au system prompt trois lignes de contexte : la langue du salarié, son site, la date et l'heure. Quel chiffre regardes-tu en premier ?",
+      "stem": "Un service bâti sur l'API Claude tenait 150 demandes par minute. Depuis le déploiement de mardi, des erreurs 429 sur les tokens d'entrée apparaissent dès 45 demandes par minute. Le trafic, le modèle et le nombre d'appels par demande sont stables. Le déploiement a ajouté au system prompt trois lignes de contexte : la langue du salarié, son site, la date et l'heure. Quel chiffre regardes-tu en premier ?",
       "options": [
         {
           "t": "Le nombre de tentatives par appel, qui trahirait des retries en double",

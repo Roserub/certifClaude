@@ -14,7 +14,7 @@
     },
     {
       "q": "À partir de combien de requêtes le cache de 5 minutes est-il rentable ?",
-      "a": "Deux : 1,25 + 0,1 = 1,35 au lieu de 2."
+      "a": "Deux, si la seconde arrive avant l'expiration : 1,25 + 0,1 = 1,35 au lieu de 2."
     },
     {
       "q": "Quand choisir la durée d'une heure ?",
@@ -38,14 +38,14 @@
     },
     {
       "q": "Comment reconnaître une boucle d'agent dont le cache est sain ?",
-      "a": "À chaque tour, `cache_read_input_tokens` couvre tout le passé et `cache_creation_input_tokens` vaut à peu près un tour."
+      "a": "Dès le deuxième tour, `cache_read_input_tokens` couvre tout le passé et `cache_creation_input_tokens` vaut à peu près un tour."
     },
     {
       "q": "Quel contenu va dans une Skill plutôt que dans le préfixe en cache ?",
       "a": "Un contenu stable mais utile à peu de requêtes. Un contenu stable et utile à presque toutes va dans le préfixe."
     },
     { "q": "Comment calculer le taux de lecture du cache, et quand s'inquiéter ?",
-      "a": "Lecture / (entrée hors cache + écriture + lecture), sur tous les tours. Sous 80 % environ sur une boucle d'agent assez longue, cherche ce qui casse le préfixe. Un taux bas est normal pour des requêtes isolées ou un premier tour." }
+      "a": "Lecture / (entrée hors cache + écriture + lecture), sur tous les tours. Sous 80 % environ sur une boucle d'agent assez longue, cherche ce qui casse le préfixe. Un taux bas est normal au premier tour, ou si les requêtes ont peu de contenu en commun." }
   ],
   "questions": [
     {
@@ -144,7 +144,7 @@
       "options": [
         {"t": "Passer le breakpoint du rapport à la durée d'une heure", "ok": false, "why": "L'entrée n'a pas le temps d'expirer, et chaque écriture coûterait plus cher. Bon choix pour des requêtes espacées."},
         {"t": "Attendre le premier token d'une requête, puis lancer les autres", "ok": true, "why": "Une entrée devient lisible quand la première réponse commence. Les 49 autres lisent alors le rapport au lieu de l'écrire."},
-        {"t": "Ajouter un breakpoint au milieu du rapport, par sécurité", "ok": false, "why": "Aucune entrée n'existe encore quand les requêtes partent. Bon remède quand un tour ajoute plus de 20 blocs."},
+        {"t": "Ajouter un breakpoint au milieu du rapport, par sécurité", "ok": false, "why": "Aucune entrée n'existe encore quand les requêtes partent. Bon remède quand un tour ajoute 20 blocs ou plus."},
         {"t": "Déplacer le breakpoint après la grille d'analyse", "ok": false, "why": "Chaque préfixe finirait par une grille différente. Bon choix si chaque grille servait à plusieurs questions."}
       ],
       "takeaway": "Des requêtes au même préfixe, parties ensemble, écrivent toutes. Laisse la première ouvrir le cache."
@@ -158,7 +158,7 @@
         {"t": "Une boucle d'agent de quarante tours, avec un taux de 35 %", "ok": true, "why": "Chaque tour devrait relire tout le passé. Sous 80 % environ, un élément change dans le préfixe, ou le breakpoint suit un contenu variable."},
         {"t": "Des résumés de documents tous différents, avec un taux de 4 %", "ok": false, "why": "Seules les consignes sont communes, et elles pèsent peu. Il n'y a presque rien à relire."}
       ],
-      "takeaway": "Un taux de cache se lit avec l'usage : 80 % est un repère pour une boucle d'agent, pas pour des requêtes isolées."
+      "takeaway": "Un taux de cache se lit avec l'usage : 80 % est un repère pour une boucle d'agent, pas pour des requêtes qui ont peu de contenu en commun."
     }
   ]
 }

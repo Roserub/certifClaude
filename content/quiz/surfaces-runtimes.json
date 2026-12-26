@@ -10,7 +10,7 @@
     },
     {
       "q": "Quelle règle simple prédit les fonctions absentes sur Bedrock et Vertex AI ?",
-      "a": "Ce que le modèle produit lui-même existe partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files API, Batches, Skills par API."
+      "a": "Ce que le modèle produit lui-même existe en général partout. Ce qu'un serveur doit exécuter ou stocker pour toi manque souvent : exécution de code, Files API, Message Batches, Skills par API."
     },
     {
       "q": "Pourquoi `inference_geo` ne suffit-il pas pour une obligation européenne ?",

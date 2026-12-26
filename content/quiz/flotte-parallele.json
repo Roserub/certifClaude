@@ -10,7 +10,7 @@
     },
     {
       "q": "Que n'isole pas un worktree git ?",
-      "a": "Les ports, la base de données, le réseau, les identifiants et `$HOME`. Il isole les fichiers de travail et la branche."
+      "a": "Les ports, la base de données, le réseau, les identifiants, les caches et les quotas. Il isole les fichiers de travail et la branche."
     },
     {
       "q": "Le contrat vient d'être fusionné. Que faire avant de lancer la vague suivante ?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "Sous-agents, agent team ou dynamic workflow : quel critère départage ?",
-      "a": "Qui pilote. Claude tour par tour, un agent chef avec une liste de tâches partagée, ou un script que l'on peut relancer."
+      "a": "Qui pilote. Claude tour par tour, un agent chef qui répartit le travail entre des sessions, ou un script que l'on peut relancer."
     },
     {
       "q": "Vingt unités échouent en même temps sur le même test. Que faire ?",
@@ -51,6 +51,14 @@
     {
       "q": "Que faire entre l'écriture de la fiche et le lancement de toute la flotte ?",
       "a": "Un pilote : deux ou trois unités variées, dont la plus difficile. On relit leurs diffs, on corrige la fiche, les tests et le contrat, puis on lance le reste."
+    },
+    {
+      "q": "Que manque-t-il à un worktree neuf pour que les tests passent ?",
+      "a": "Les fichiers ignorés par git, comme `.env` (à lister dans `.worktreeinclude`), et les dépendances installées (à installer depuis le lockfile, sans le modifier)."
+    },
+    {
+      "q": "Quand choisir une branche d'intégration plutôt que la fusion directe dans `main` ?",
+      "a": "Quand l'ensemble n'est cohérent qu'une fois complet, ou doit être validé d'un bloc. Elle reste courte, souvent resynchronisée avec `main` et testée après chaque fusion."
     },
     {
       "q": "Quand rejouer une tâche plutôt que résoudre son conflit ?",
@@ -270,7 +278,7 @@
           "why": "Les 180 rapports arriveraient dans le même contexte, et rien ne se relancerait le mois suivant. Bon choix pour quelques tâches déléguées."
         },
         {
-          "t": "Une agent team, avec une liste de tâches partagée",
+          "t": "Une agent team, avec un chef qui répartit les composants",
           "ok": false,
           "why": "Les composants sont indépendants, donc les coéquipiers n'ont rien à se dire. Bon choix pour confronter trois hypothèses sur une panne."
         },

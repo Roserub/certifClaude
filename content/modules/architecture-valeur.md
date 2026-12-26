@@ -11,15 +11,17 @@ sources:
     url: https://www.anthropic.com/engineering/building-effective-agents
   - title: How we built our multi-agent research system (Anthropic)
     url: https://www.anthropic.com/engineering/multi-agent-research-system
+  - title: OWASP Top 10 for LLM Applications, édition 2026
+    url: https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/
 ---
 
 ## En une minute
 
 - Une architecture se lit en quatre temps : **entrée, traitement, sortie, feedback**. Pour chaque temps, pose trois questions : tient-il la **charge**, qui le **maintient**, qui y a **accès** ?
-- Le système va à la vitesse de son composant le plus contraint, le **goulot** (*bottleneck* ou *binding constraint*). Renforcer un autre composant ne change rien.
+- Le système va à la vitesse de son composant le plus contraint, le **goulot** (*bottleneck* ou *binding constraint*). Renforcer un autre composant n'augmente pas le débit (*throughput*).
 - On trouve le goulot par un **calcul de capacité** (*capacity planning*) : combien de demandes par minute chaque composant traite-t-il avant sa limite ?
-- Avec Claude, le premier à céder est souvent un rate limit de tokens, un outil lent, ou **la revue humaine**.
-- Pour choisir entre des options, **filtre par les contraintes** d'abord, **maximise la valeur nette** ensuite.
+- Avec Claude, vérifie d'abord trois composants : le rate limit de tokens, les outils lents et **la revue humaine**.
+- Pour choisir entre des options, **filtre par les contraintes** d'abord, **maximise la valeur nette** (*net value*) ensuite.
 - Le chiffre qui compte est le résultat métier, échecs compris. Le prix des tokens n'en est qu'une partie.
 
 ## Lire la chaîne de bout en bout
@@ -57,7 +59,7 @@ Voici ce que les trois questions deviennent à chaque temps.
 
 ### Le feedback, partie absente de beaucoup de schémas
 
-Sans retour, un système paraît stable alors que ses documents vieillissent et que les questions changent. Un feedback utile ferme une boucle précise (*feedback loop*). Une réponse corrigée par un conseiller devient un nouveau cas dans les evals. L'eval échoue, quelqu'un corrige l'index ou le prompt, puis l'eval réussit. Si un énoncé d'examen décrit des avis stockés dans une table que personne ne lit, il manque le quatrième temps.
+Sans retour, un système paraît stable alors que ses documents vieillissent et que les questions changent. Un feedback utile ferme une boucle (*feedback loop*). Une réponse corrigée par un conseiller devient un nouveau cas dans les evals. L'eval échoue, quelqu'un corrige l'index ou le prompt, puis l'eval réussit. Si un énoncé d'examen décrit des avis stockés dans une table que personne ne lit, il manque le quatrième temps.
 
 Méfie-toi de la boucle qui se nourrit d'elle-même. Si les réponses de Claude entrent dans l'index parce qu'un client a cliqué « utile », une erreur plausible devient une source, qui justifie ensuite l'erreur suivante. Le score d'ancrage (*groundedness*), qui mesure si la réponse s'appuie sur ses sources, peut rester excellent. Un clic sur « utile » mesure la satisfaction, pas l'exactitude. Avant qu'un contenu entre dans l'index, fais-le valider par le propriétaire des documents, et note sa provenance.
 
@@ -88,7 +90,7 @@ q2 -> q3
 La recherche reçoit l'identité vérifiée par ton code et ne renvoie que les documents autorisés. L'appel au CRM part avec les droits de l'utilisateur. Pense aussi au cache de réponses de ton application : si sa clé est la question seule, il sert à un stagiaire la réponse destinée à un directeur. Le détail est dans [le module identité et secrets](#/m/identite-secrets).
 
 ::: key
-Ce que Claude ne reçoit pas, il ne peut pas le révéler. Le contrôle d'accès se fait dans la recherche et dans les outils, pas dans le prompt.
+Une donnée privée que Claude ne reçoit pas, il ne peut pas la révéler. Le contrôle d'accès se fait dans la recherche et dans les outils, pas dans le prompt.
 :::
 
 ## Trouver ce qui casse en premier
@@ -99,12 +101,12 @@ Chaque composant d'un système bâti avec Claude a sa propre limite.
 |---|---|---|---|
 | **Tokens d'entrée par minute** (ITPM) | Le quota de l'organisation, par modèle ou groupe de modèles | Les longs contextes, les boucles d'agent, un prompt caching qui ne marche plus | Des erreurs 429, alors que le nombre de requêtes reste bas |
 | **Tokens de sortie par minute** (OTPM) | Le même type de quota, compté à part | Les longues réponses, le thinking | Des erreurs 429 quand on rédige beaucoup |
-| **Outil ou API interne** | Le nombre de connexions simultanées | La lenteur de l'outil, les appels en série | Une file d'attente et des délais dépassés, sans erreur 429 de Claude |
+| **Outil ou API interne** | Souvent, le nombre de connexions simultanées | La lenteur de l'outil, les appels en série | Une file d'attente et des délais dépassés, sans erreur 429 de Claude |
 | **Base vectorielle** (l'index de la recherche par le sens) | Les requêtes par seconde, la mémoire | La taille de l'index, les filtres coûteux | Une recherche lente, un processeur chargé |
-| **Fenêtre de contexte** | Le nombre de tokens par conversation | La durée de la session, les gros résultats d'outils | Une panne des **longues** sessions, même la nuit |
+| **Fenêtre de contexte** | Le nombre de tokens que peut contenir une requête, historique compris | La durée de la session, les gros résultats d'outils | Une panne des **longues** sessions, même la nuit |
 | **Revue humaine** | Le nombre de personnes et leur temps | Le taux d'escalade, le volume | Une file qui grossit, des revues de plus en plus courtes |
 
-Lis aussi le détail d'un 429. L'API distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et, sur la plupart des paliers, le plafond de dépense mensuel. Chaque cause a son remède, expliqué dans [débit et capacité](#/m/debit-capacite).
+Lis aussi le détail d'un 429. L'API Claude distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et, sur la plupart des paliers, le plafond de dépense mensuel du palier. Chaque cause a son remède, expliqué dans [débit et capacité](#/m/debit-capacite).
 
 La fenêtre de contexte ne dépend pas du trafic, mais de la **longueur** des sessions : ajouter du quota n'y fait rien. La revue humaine est aussi un composant. Sa capacité est faible, et elle ne s'étend pas en un clic.
 
@@ -126,12 +128,12 @@ Pour chaque composant, divise sa limite par ce qu'une demande consomme. Tu obtie
 | CRM | 20 connexions ÷ 1,5 s × 60 | 800 | 15 % |
 | Recherche | 50 × 60 ÷ 2 | 1 500 | 8 % |
 
-Le système cède à 50 demandes par minute, chez les conseillers. Un rate limit plus haut n'y change rien.
+Le système cède au-delà de 50 demandes par minute, chez les conseillers. Un rate limit plus haut n'y change rien.
 :::
 
 ```stack
 title: À la pointe, seule la revue humaine dépasse sa capacité
-caption: Charge de chaque composant à 120 demandes par minute. Le trait marque 100 % de la capacité. À sa gauche, le segment plein est la part utilisée. Les requêtes et la recherche, sous 25 %, ne sont pas dessinées.
+caption: Charge de chaque composant à 120 demandes par minute. Le trait marque 100 % de la capacité. À sa gauche, le segment plein est la part utilisée. Les requêtes (24 %) et la recherche (8 %) ne sont pas dessinées.
 row "Revue humaine : 240 %"
 seg "capacité" 100 ok
 mark "100 %"
@@ -153,17 +155,17 @@ mark "100 %"
 seg "" 140 plain
 ```
 
-La ligne du CRM applique la **loi de Little** (*Little's law*) : connexions occupées = demandes par seconde × durée d'un appel. Cette loi explique une panne fréquente. Le CRM passe de 1,5 à 12 secondes par appel, et sa capacité tombe de 800 à 100 demandes par minute, sous la pointe de 120. Rien n'a changé chez Claude, et pourtant la file s'allonge sans fin.
+La ligne du CRM applique la **loi de Little** (*Little's law*) : connexions occupées = appels par seconde × durée d'un appel. À la pointe, 2 appels par seconde × 1,5 seconde occupent 3 connexions sur 20, soit 15 %. Cette loi explique aussi une panne trompeuse. Si le CRM passe de 1,5 à 12 secondes par appel, sa capacité tombe de 800 à 100 demandes par minute, sous la pointe de 120. Rien n'a changé chez Claude, et pourtant la file s'allonge tant que dure la pointe.
 
 ### Tester la robustesse du calcul
 
 Un calcul ne vaut que par ses hypothèses. Change-les une par une :
 
 - **Le cache tombe à zéro.** Sur l'API Claude, la limite ITPM par défaut ne compte pas les tokens lus depuis le cache. Sans cache, la capacité passe de 167 à 42 demandes par minute. Quand le [prompt caching](#/m/prompt-caching) cesse de marcher, le coût et la latence montent, et la capacité s'effondre.
-- **L'escalade passe de 5 à 2 %.** Les conseillers absorbent 125 demandes par minute. Ils sont alors occupés à 96 %, donc la file s'allonge au moindre à-coup. Vise 70 à 80 % d'occupation.
-- **Un retry mal réglé** peut doubler ou tripler les appels pendant une panne partielle. La charge monte au pire moment.
+- **L'escalade passe de 5 à 2 %.** Les conseillers absorbent 125 demandes par minute. Ils sont alors occupés à 96 %, donc la file s'allonge au moindre à-coup. Comme repère, vise 70 à 80 % d'occupation.
+- **Les retries s'ajoutent.** Avec deux nouvelles tentatives par appel, le réglage par défaut du SDK Python, une panne peut tripler le nombre d'appels. La charge monte au pire moment.
 
-Une fois le premier goulot levé, refais le tableau. Le suivant est déjà connu : les tokens d'entrée.
+Une fois le premier goulot levé, refais le tableau. Si la revue humaine dépasse 167 demandes par minute, le goulot suivant est connu : les tokens d'entrée.
 
 ::: trap Le composant le plus visible n'est pas le plus contraint
 « On va changer de base vectorielle avant le lancement. » Avec 8 % de charge, la recherche est le dernier problème de la liste. Vérifie d'abord, par les chiffres, que le composant à améliorer est celui qui limite.
@@ -180,17 +182,17 @@ Un système sûr pour des collègues peut céder dès qu'on l'ouvre à d'autres,
 | Des droits identiques pour tous, puis des droits différents | **Le compte de service unique** | Appeler chaque outil avec les droits de la personne |
 | Des utilisateurs honnêtes, puis des malveillants | **La sortie exécutée sans validation** (SQL, HTML, commande) | La traiter comme une saisie non fiable : requête paramétrée, encodage, liste fermée |
 
-Le critère est le même partout : cède en premier le composant dont **les droits dépassent ceux de la personne servie**.
+Un même critère aide dans les quatre cas : cherche d'abord le composant dont **les droits dépassent ceux de la personne servie**.
 
 ::: example Un assistant interne ouvert à 40 clients
 L'index contient 12 000 documents, soit 300 par client. La recherche ne filtre pas. Pour chaque client, 11 700 documents sur 12 000, soit 97,5 %, appartiennent à quelqu'un d'autre. Un filtre par client ramène ce chiffre à zéro. Ajouter des serveurs n'y changerait rien.
 :::
 
-L'OWASP, qui classe les risques des applications LLM, appelle la dernière ligne du tableau *Improper Output Handling* (LLM10). Le module [injection et menaces](#/m/injection-menaces) donne le contrôle à poser selon l'endroit où la réponse arrive.
+L'OWASP, qui classe les risques des applications LLM, appelle la dernière ligne du tableau *Improper Output Handling* (LLM10 dans l'édition 2026). Le module [injection et menaces](#/m/injection-menaces) donne le contrôle à poser selon l'endroit où la réponse arrive.
 
 ## La maintenance, ou ce qui casse dans six mois
 
-Un système tombe rarement en panne d'un coup. Il se dégrade parce que personne n'entretient l'une de ses parties. Quatre questions révèlent le risque :
+Un système peut se dégrader sans jamais tomber en panne, parce que personne n'entretient l'une de ses parties. Quatre questions révèlent le risque :
 
 1. **Combien d'endroits faut-il modifier** quand une règle métier change ?
 2. **Qui est prévenu** quand un document source change ? Si personne ne suit l'âge de l'index, l'assistant affirme des choses fausses avec assurance.
@@ -243,7 +245,7 @@ Sur un système qui existe déjà, compare d'abord chaque exigence à la mesure 
 | Disponibilité | 99,5 % | 99,6 % | tenue de justesse : n'y touche pas |
 | Exactitude | 92 % | 86 % | **manquée** : le budget va ici |
 
-Descendre à 0,6 seconde ne crée aucune valeur, puisque 3 suffisent. La marge de 2 secondes, en revanche, peut s'échanger contre de l'exactitude : avec un effort plus élevé, Claude répond plus lentement et peut gagner les points qui manquent. L'eval le confirme ou non.
+Descendre à 0,6 seconde ne crée aucune valeur, puisque 3 suffisent. La marge de 2 secondes, en revanche, peut s'échanger contre de l'exactitude : avec un effort plus élevé, Claude répond en général plus lentement et peut gagner les points qui manquent. L'eval le confirme ou non.
 
 ::: example Quatre architectures pour 30 000 demandes par mois
 Plafond : 0,50 € par demande. SLA : p95 sous 10 secondes. Une demande résolue évite 3,50 € de traitement humain.
@@ -348,25 +350,25 @@ seg "coût" 271 data
 seg "" 750 plain
 ```
 
-Le second dossier reste bon, car la construction ne se paie qu'une fois et l'adoption monte. Trois corrections font la différence :
+Le second dossier reste bon, car la construction ne se paie qu'une fois et l'adoption peut encore monter. Trois corrections font la différence :
 
-- **L'adoption** monte par paliers. Un outil n'est presque jamais utilisé par tous dès le premier mois.
+- **L'adoption** monte peu à peu. Ne suppose pas que tous utilisent l'outil dès le premier mois.
 - **Le temps libéré** ne devient de l'argent que s'il sert à autre chose. Dix minutes gagnées par personne se perdent dans la journée. Un poste non remplacé ou un dossier de plus par jour se mesurent.
 - **La maintenance** a un coût : évaluations, mises à jour des documents, migrations de modèle, supervision.
 
-Finis par une **analyse de sensibilité** (*sensitivity analysis*) : quelle hypothèse, si elle est fausse, renverse la décision ? Ici, l'adoption. La bonne suite est donc un pilote qui mesure l'adoption, pas un comparatif de modèles. Pour la répartition du travail avec les humains, voir [le module délégation](#/m/delegation).
+Finis par une **analyse de sensibilité** (*sensitivity analysis*) : quelle hypothèse, si elle est fausse, renverse la décision ? Ici, il y en a deux : le gain ne couvre plus le coût si l'adoption tombe sous 53 %, ou le temps réutilisé sous 44 %. La bonne suite est donc un pilote qui mesure les deux, pas un comparatif de modèles. Pour la répartition du travail avec les humains, voir [le module délégation](#/m/delegation).
 
 ### Pilote ou grand projet
 
 À valeur comparable, prends l'option que tu peux retirer. C'est la **réversibilité** (*reversibility*) : une erreur se corrige sur un petit périmètre, et se subit à l'échelle de l'entreprise. Une transformation large, dont personne n'a mesuré le bénéfice, n'est donc pas la bonne réponse, même si sa valeur annoncée est la plus haute.
 
-Un **pilote** (*pilot*) fixe six choses par écrit avant de commencer. Dans le dossier défendable ci-dessus, le projet ne se rembourse la première année qu'à partir de 53 % d'adoption moyenne. Ce chiffre donne le seuil :
+Un **pilote** (*pilot*) fixe six choses par écrit avant de commencer. Les 53 % d'adoption calculés plus haut donnent le seuil :
 
 | À écrire avant | Exemple |
 |---|---|
 | Population et durée | 200 salariés, 8 semaines |
 | Budget | 25 000 € |
-| Mesure | La part des salariés qui s'en servent chaque semaine |
+| Mesure | La part des salariés qui s'en servent chaque semaine, et l'usage du temps gagné |
 | Seuil de succès | 55 % à la semaine 8 : on étend |
 | **Critère d'arrêt** (*stopping criterion*) | Moins de 30 % à la semaine 5 : on arrête |
 
@@ -402,11 +404,11 @@ Sans critère d'arrêt écrit, un pilote moyen continue par habitude. Personne n
 | Lire une architecture | Quatre temps : entrée, traitement, sortie, feedback. Trois questions : charge, maintenance, accès |
 | Capacité d'un composant | Limite ÷ consommation par demande |
 | Goulot | Le composant qui a la plus petite capacité, conseillers compris |
-| Outil lent | Connexions occupées = débit × durée d'un appel (loi de Little) |
+| Outil lent | Connexions occupées = appels par seconde × durée d'un appel (loi de Little) |
 | Capacité de la revue humaine | Personnes ÷ (taux d'escalade × minutes par cas). Vise moins de 80 % d'occupation |
 | Fenêtre de contexte | Elle dépend de la longueur des sessions, pas du trafic |
 | Contrôle d'accès | Ton code filtre avant le contexte, avec l'identité de l'utilisateur. Une consigne du prompt ne suffit pas |
-| La confiance change | Cède en premier le composant qui a plus de droits que la personne servie |
+| La confiance change | Cherche d'abord le composant qui a plus de droits que la personne servie |
 | Levier du décideur | Il choisit la métrique. Les autres leviers deviennent des contraintes |
 | Exigence déjà tenue | On n'y dépense rien de plus. Le budget va à celle qui manque |
 | Choix entre options | Les contraintes d'abord, la valeur nette ensuite |

@@ -33,12 +33,16 @@
       "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. Avec un taux de base de 0,5 % et 2 % de faux positifs, la précision tombe à 19 %."
     },
     {
+      "q": "Quels lots de test construire avant de mettre un filtre en service ?",
+      "a": "Un lot d'attaques et de variantes, pour les abus manqués. Un lot limite de demandes légitimes qui ressemblent à l'abus, pour les blocages à tort. Fixe un seuil pour chacun, et rejoue les deux à chaque changement de filtre, de seuil ou de modèle."
+    },
+    {
       "q": "À partir de quelle probabilité d'abus faut-il bloquer ?",
       "a": "Coût d'un faux positif / (coût d'un faux positif + coût d'un faux négatif)."
     },
     {
       "q": "Que faire si le petit modèle de filtrage répond avec `stop_reason: \"refusal\"` ?",
-      "a": "Traiter ce refus comme un verdict positif. Considérer l'absence de JSON comme « rien à signaler » laisserait passer le pire message."
+      "a": "Compter ce refus comme un verdict « à bloquer » : lire l'absence de JSON comme « rien à signaler » laisserait passer le pire message. Lis ensuite `stop_details.category` : `reasoning_extraction` vient en général de ton prompt, pas d'une attaque."
     },
     {
       "q": "Quel est le risque d'une allowlist réseau ?",
@@ -54,7 +58,7 @@
     },
     {
       "q": "Autre langue, texte encodé, image, appel direct de l'API : comment fermer toutes ces voies à la fois ?",
-      "a": "Mettre la règle au **point de passage obligé** : le service qui exécute l'action, avec l'identité de la session. Un filtre par voie en oublie toujours une. Le filtre d'entrée reste un premier tri."
+      "a": "Mettre la règle au **point de passage obligé** : le service qui exécute l'action, avec l'identité de la session. Un filtre par voie finit par en oublier une. Le filtre d'entrée reste un premier tri."
     },
     {
       "q": "Pourquoi une sandbox doit-elle isoler les fichiers et le réseau ensemble ?",
@@ -191,7 +195,7 @@
           "why": "Un `cd`, une variable ou un script contournent ce motif. Il évite une maladresse, sans fermer le chemin."
         },
         {
-          "t": "Retirer l'outil `Bash`, pour ne laisser que la lecture et l'édition",
+          "t": "Retirer `Bash` et les autres outils shell, pour ne laisser que la lecture et l'édition",
           "ok": true,
           "why": "Corriger des libellés demande de lire et d'éditer, et la CI lance les tests. Sans shell, il ne reste que les outils que le hook couvre."
         },
@@ -262,10 +266,10 @@
         {
           "t": "Le classifieur refuse de répondre, et le code y voit un feu vert",
           "ok": true,
-          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict positif."
+          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict « à bloquer »."
         }
       ],
-      "takeaway": "Toute réponse inattendue d'un classifieur de sûreté vaut un blocage, et son refus est un signal fort."
+      "takeaway": "Toute réponse inattendue d'un classifieur de sûreté vaut un blocage. Lis ensuite la catégorie du refus pour en trouver la cause."
     },
     {
       "id": "garde-fous-07",

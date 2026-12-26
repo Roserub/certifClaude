@@ -6,13 +6,13 @@
     {"q": "Que devient le nombre de cas si on veut détecter un écart deux fois plus petit ?", "a": "Il est multiplié par quatre, car δ est au carré."},
     {"q": "À budget fixe, plus de cas ou plus d'essais par cas ?", "a": "Plus de cas si les cas diffèrent beaucoup entre eux et que leurs verdicts sont stables. Plus d'essais si la même entrée réussit puis échoue, surtout quand les cas sont rares ou que la constance compte."},
     {"q": "Comment un pilote donne-t-il le nombre d'essais par cas ?", "a": "On joue 20 cas, 5 fois chacun, et on compte ceux dont le verdict change. Presque aucun : un seul essai suffit. Beaucoup : 3 à 5 essais, pas plus quand le bruit entre cas domine."},
-    {"q": "20 variantes comparées à 5 % : quel risque d'une fausse gagnante ?", "a": "1 − 0,95^20 = 64 %. On durcit le seuil et on confirme la gagnante sur un lot neuf."},
+    {"q": "20 variantes sans effet, chacune testée à 5 % : quel risque de voir au moins un faux écart ?", "a": "1 − 0,95^20 = 64 %, si les tests sont indépendants. On durcit le seuil et on confirme la gagnante sur un lot neuf."},
     {"q": "Comment prouver qu'un modèle moins cher ne fait pas pire ?", "a": "Par une non-infériorité : fixer une marge avant (par exemple 2 points) et vérifier que tout l'intervalle de l'écart reste au-dessus de −2."},
     {"q": "Shadow, canary, A/B : à quoi sert chacun ?", "a": "Shadow : observer la candidate sur de vraies entrées sans effet visible. Canary : limiter les dégâts d'un déploiement. A/B : mesurer l'effet sur un résultat métier."},
-    {"q": "Quelle unité tirer au sort dans un A/B sur un assistant conversationnel ?", "a": "L'utilisateur (ou la session), par hachage stable. Par requête, une conversation changerait de version en cours de route."},
+    {"q": "Quelle unité tirer au sort dans un A/B sur un assistant conversationnel ?", "a": "L'utilisateur, par hachage stable de son identifiant. Par requête, une conversation changerait de version en cours de route."},
     {"q": "Qu'est-ce que l'interleaving ?", "a": "On mélange les résultats de deux classements dans une seule liste et on attribue chaque choix à sa source. C'est sensible, mais réservé aux listes."},
     {"q": "Pourquoi garder un échantillon uniforme à côté de l'échantillon ciblé ?", "a": "L'uniforme permet d'estimer un taux pour tout le trafic. Le ciblé (pouces baissés, refus) sert à trouver des problèmes."},
-    {"q": "Combien de temps laisser tourner un A/B test ?", "a": "Au moins une à deux semaines complètes, même si l'effectif est atteint avant. Il faut couvrir le week-end et laisser retomber l'effet de nouveauté."},
+    {"q": "Combien de temps laisser tourner un A/B test ?", "a": "Au moins une semaine complète, souvent deux, même si l'effectif est atteint avant. Il faut couvrir le week-end et laisser retomber l'effet de nouveauté."},
     {"q": "Quand un score hors ligne mérite-t-il de bloquer une livraison ?", "a": "Quand, version après version, son écart va dans le même sens que l'écart mesuré en ligne. S'ils divergent, on revoit d'abord le lot, ses poids, le juge et la métrique."}
   ],
   "questions": [
@@ -86,11 +86,11 @@
       "id": "exp-07", "obj": ["D5.3", "A4.4"], "type": "multi", "level": 3,
       "stem": "Un A/B test compare deux versions d'un assistant conversationnel. Prévu pour 14 jours, il est arrêté au quatrième, avec un gain annoncé comme significatif. Tu relis le dossier. Quels constats empêchent de croire ce gain ? Choisis trois réponses.",
       "options": [
-        {"t": "L'équipe a relu l'intervalle chaque matin jusqu'à l'arrêt", "ok": true, "why": "Chaque lecture est une nouvelle chance de fausse victoire. Avec dix lectures, le risque passe de 5 % à environ 19 %."},
+        {"t": "L'équipe a relu l'intervalle chaque matin jusqu'à l'arrêt", "ok": true, "why": "Chaque lecture est une nouvelle chance de voir un écart qui n'existe pas. Avec dix lectures, le risque passe de 5 % à environ 19 %."},
         {"t": "Les deux groupes n'ont pas reçu les mêmes demandes", "ok": false, "why": "C'est normal en ligne : une demande ne se rejoue pas. Le tirage au sort et le volume compensent, au prix d'un trafic plus grand."},
         {"t": "La version est tirée au sort à chaque message", "ok": true, "why": "Une même conversation mélange les deux versions, donc l'effet de l'une est compté pour l'autre."},
         {"t": "Le coût par conversation a monté dans le groupe de la candidate", "ok": false, "why": "C'est un vrai défaut, à peser avant de livrer. Il ne rend pas faux le gain mesuré sur la métrique principale."},
-        {"t": "La répartition est de 54/46 sur 80 000 messages, pour 50/50 visés", "ok": true, "why": "À ce volume, le hasard ne donne pas un tel écart. Le tirage ou la collecte est cassé, donc les groupes ne se comparent pas."}
+        {"t": "La répartition est de 54/46 sur 80 000 messages, pour 50/50 visés", "ok": true, "why": "À ce volume, le hasard ne donne presque jamais un tel écart. Le tirage ou la collecte est cassé, donc les groupes ne se comparent pas."}
       ],
       "takeaway": "Durée fixée, tirage par utilisateur et répartition contrôlée : sans ces trois points, un A/B ne prouve rien."
     },

@@ -26,7 +26,7 @@
     },
     {
       "q": "ZDR et HIPAA : quelle différence ?",
-      "a": "La ZDR supprime la conservation. Le mode HIPAA autorise une conservation protégée, avec un contrat BAA signé et une organisation dédiée."
+      "a": "La ZDR supprime la conservation. Le mode HIPAA autorise une conservation protégée, avec un contrat BAA signé et une organisation où ce mode est activé."
     },
     {
       "q": "Pourquoi CMEK et Legacy ZDR ne vont-elles pas ensemble dans un workspace ?",
@@ -112,7 +112,7 @@
           "why": "L'accord couvre déjà l'organisation. Ce sont les deux fonctions qui n'y sont pas éligibles, dans n'importe quel workspace."
         }
       ],
-      "takeaway": "Une fonction à état sort de la ZDR, avec ou sans message d'erreur."
+      "takeaway": "Une fonction qui garde un état sort en général de la ZDR, même quand l'API l'accepte."
     },
     {
       "id": "conformite-03",
@@ -136,7 +136,7 @@
         {
           "t": "Amazon Bedrock avec un profil européen, et une recherche web dans ton code",
           "ok": true,
-          "why": "Le profil d'inférence européen fixe la zone. La recherche web manque sur Bedrock, donc ton service la fournit comme un outil."
+          "why": "Le profil d'inférence européen fixe la zone, pour les modèles qui en ont un. La recherche web manque sur Bedrock, donc ton service la fournit comme un outil."
         },
         {
           "t": "L'API Claude sous ZDR, avec l'application et sa base à Francfort",
@@ -163,7 +163,7 @@
         {
           "t": "Appeler le même modèle par Amazon Bedrock, hors de l'accord",
           "ok": false,
-          "why": "L'exigence de rétention vaut aussi sur Bedrock, où AWS garderait les données. Le contrat serait rompu de la même façon."
+          "why": "L'exigence de rétention vaut aussi sur Bedrock : les données y seraient gardées, et le contrat rompu de la même façon."
         },
         {
           "t": "Retirer les noms et les numéros des requêtes avant de les renvoyer",
@@ -333,7 +333,7 @@
         {
           "t": "Compter sur l'Activity Feed de la Compliance API, gardé six ans",
           "ok": false,
-          "why": "Il suit l'administration de l'organisation, pas les approbations de ton application. Bon choix pour savoir qui a créé une clé d'API."
+          "why": "Il suit l'activité de ton organisation chez Anthropic, pas les approbations de ton application. Bon choix pour savoir qui a créé une clé d'API."
         },
         {
           "t": "Garder longtemps l'approbateur et la règle appliquée, et effacer vite le contenu",
@@ -370,7 +370,7 @@
         {
           "t": "Évaluer le détecteur sur les noms seuls, et renforcer cette détection",
           "ok": true,
-          "why": "Les IBAN, faciles à reconnaître, tirent la moyenne vers le haut. Les noms en texte libre peuvent être bien plus souvent ratés."
+          "why": "Les IBAN, faciles à reconnaître, tirent le chiffre global vers le haut. Les noms en texte libre peuvent être bien plus souvent ratés."
         },
         {
           "t": "Masquer les valeurs pour de bon, et supprimer la table de correspondance",
@@ -378,7 +378,7 @@
           "why": "Un nom que le détecteur ne voit pas ne serait ni remplacé ni masqué. Bon choix si cette table posait un risque."
         }
       ],
-      "takeaway": "Un détecteur de PII s'évalue par type : la moyenne cache le type qui fuit."
+      "takeaway": "Un détecteur de PII s'évalue par type : le chiffre global cache le type qui fuit."
     }
   ]
 }

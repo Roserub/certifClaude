@@ -18,7 +18,7 @@
       "txt": {"dispo": "99,9 %"},
       "ecran": "[j]// projet de SLA[/]\n\ndisponibilité   [v]99,9 %[/]\narrêt permis    [v]43 min[/] / mois\n\ngaranti par     [r]?[/]",
       "blocs": {"arret": "t......."} },
-    { "leg": "Chaque demande a besoin de quatre services. En série, leurs disponibilités <b>se multiplient</b> : le mois compte sept fois l'arrêt permis.",
+    { "leg": "Chaque demande a besoin de quatre services. En série, leurs disponibilités <b>se multiplient</b> : le mois compte plus de sept fois l'arrêt permis.",
       "flux": [["client", "passerelle", "orange", "× 0,9995"], ["passerelle", "recherche", "orange", "× 0,999"], ["recherche", "crm", "orange", "× 0,999"], ["crm", "claude", "orange", "× 0,995"]],
       "on": ["client", "passerelle", "recherche", "crm", "claude", "dispo", "arret"],
       "mal": ["dispo", "arret"],

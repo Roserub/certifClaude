@@ -5,14 +5,15 @@
     {"q": "Quelle question poser avant de toucher au prompt ?", "a": "L'information nécessaire était-elle dans le contexte ? Sinon la panne vient du retrieval, d'un outil ou de l'historique."},
     {"q": "Pourquoi donner la raison d'une consigne ?", "a": "Claude peut l'appliquer aux cas que tu n'as pas écrits. « Lu par une synthèse vocale » exclut aussi les tableaux, pas seulement les puces."},
     {"q": "À quel motif d'échec répond le few-shot ?", "a": "Une convention difficile à décrire : ton, style, frontière entre deux catégories. Pour une erreur de calcul, règle d'abord l'effort, ou passe par du code."},
-    {"q": "Que garantissent les structured outputs ?", "a": "La forme de la sortie quand `stop_reason` vaut `end_turn`. Jamais la vérité du contenu. Avec les citations, l'API renvoie une erreur 400."},
+    {"q": "Que garantissent les structured outputs ?", "a": "La forme de la sortie, à de rares exceptions près, quand `stop_reason` vaut `end_turn`. Jamais la vérité du contenu. Avec les citations activées sur tes documents, l'API renvoie une erreur 400."},
     {"q": "Pourquoi autoriser `null` dans un schéma ?", "a": "Un champ obligatoire sans valeur « inconnu » pousse le modèle à inventer quand la donnée manque."},
-    {"q": "Que devient « réfléchis étape par étape » sur un modèle qui a le thinking natif ?", "a": "Souvent une dépense de sortie en plus. On règle l'`effort`, et on garde dans le prompt ce sur quoi réfléchir, pas l'ordre de réfléchir."},
-    {"q": "Par quoi remplacer un prefill qui forçait du JSON ?", "a": "Par `output_config.format` avec un `json_schema`. Le prefill renvoie une erreur 400 sur les modèles récents."},
+    {"q": "Que devient « réfléchis étape par étape » sur un modèle qui a le thinking natif ?", "a": "Souvent une dépense de sortie en plus, et parfois un refus. On règle l'`effort`, et on garde dans le prompt ce sur quoi réfléchir, pas l'ordre de réfléchir."},
+    {"q": "Par quoi remplacer un prefill qui forçait du JSON ?", "a": "Par `output_config.format` avec un `json_schema`. Le prefill renvoie une erreur 400 depuis la génération 4.6."},
     {"q": "Quelles consignes directives faut-il garder ?", "a": "Celles d'une opération fragile où un seul ordre est sûr, et celles qui portent une règle métier avec sa raison."},
     {"q": "Quel lot de tests rejouer après une correction ?", "a": "Les échecs que tu vises et les cas qui marchaient déjà, pour voir ce que la règle casse."},
     {"q": "À quoi reconnaît-on une révision de prompt trop rigide ?", "a": "Une interdiction générale, un gabarit unique pour des demandes différentes, ou une règle de plus à chaque incident. On remplace la liste par le principe et sa raison, deux ou trois exemples variés et une conduite par défaut."},
-    {"q": "Quand les étapes du raisonnement ont-elles leur place dans la réponse ?", "a": "Quand le modèle répond sans thinking, ou quand le lecteur doit vérifier les étapes. On les demande avant la réponse, dans leur propre balise. Elles se paient en tokens de sortie à chaque appel."}
+    {"q": "Quand les étapes du raisonnement ont-elles leur place dans la réponse ?", "a": "Quand le modèle répond sans thinking, ou quand le lecteur doit vérifier les étapes. On les demande avant la réponse, dans leur propre balise. Elles se paient en tokens de sortie à chaque appel."},
+    {"q": "Le ton passe du familier au formel d'une réponse à l'autre. Que manque-t-il au prompt ?", "a": "Le public et sa situation : Claude en imagine un à chaque appel. Nomme-les d'abord. Les exemples (few-shot) viennent seulement si le ton varie encore."}
   ],
   "questions": [
     {

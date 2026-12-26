@@ -50,7 +50,7 @@
  {
   "term": "Agent team",
   "fr": "équipe d'agents",
-  "def": "Sessions Claude Code qui travaillent ensemble, partagent une liste de tâches et s'écrivent directement.",
+  "def": "Sessions Claude Code qui travaillent ensemble et s'écrivent directement. La liste de tâches partagée est facultative.",
   "m": "flotte-parallele"
  },
  {

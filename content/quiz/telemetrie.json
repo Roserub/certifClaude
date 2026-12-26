@@ -14,7 +14,7 @@
     },
     {
       "q": "Que montrent les traces du SDK que l'API ne voit pas ?",
-      "a": "Tes outils, quand le tool runner du SDK les lance. Elles existent aussi quand tu passes par Bedrock, Foundry ou l'offre Vertex AI gérée par Google."
+      "a": "Tes outils, quand le tool runner du SDK les lance. Elles existent aussi quand tu passes par Bedrock, Foundry ou Google Cloud géré par Google."
     },
     {
       "q": "Que se passe-t-il si `traceparent` arrive avec le drapeau `sampled` à zéro ?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "Quels champs enregistrer pour tracer l'ancrage d'une réponse ?",
-      "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, la liste des passages gardés par le reranking, et les citations."
+      "a": "La requête de recherche (masquée si elle reprend les mots du client), les identifiants et versions des passages, leurs scores, la liste des passages gardés par le reranking, et les citations."
     },
     {
       "q": "La ZDR (zero data retention) couvre-t-elle les prompts exportés vers ton backend d'observabilité ?",
@@ -42,7 +42,7 @@
     },
     {
       "q": "Pourquoi ne pas facturer tes clients à partir des spans ?",
-      "a": "Ils sont livrés sans garantie (*best effort*) : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise la Usage and Cost Analytics API."
+      "a": "Ils sont livrés sans garantie (*best effort*) : un span peut se perdre ou arriver deux fois. Pour la facturation, utilise la Usage and Cost Analytics API, ou la facture du cloud si tu passes par Bedrock, Foundry ou Google Cloud géré par Google."
     },
     {
       "q": "`diagnostics` vaut `null` et `cache_read_input_tokens` vaut 0 au troisième tour. Que conclure ?",
@@ -347,7 +347,7 @@
         {
           "t": "`OTEL_LOGS_EXPORTER=otlp`, sans aucune variable `OTEL_LOG_*`",
           "ok": true,
-          "why": "Les événements de décision et de résultat d'outil partent avec leurs métadonnées. Le contenu reste éteint par défaut."
+          "why": "Avec `CLAUDE_CODE_ENABLE_TELEMETRY=1`, les événements de décision et de résultat d'outil partent avec leurs métadonnées. Le contenu reste éteint par défaut."
         },
         {
           "t": "`OTEL_TRACES_EXPORTER=console`, relu dans les logs du conteneur",

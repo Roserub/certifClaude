@@ -29,7 +29,7 @@ sources:
 
 - La **résidence** (*data residency*) dit *où* la donnée est traitée et stockée. La **rétention** (*data retention*) dit *combien de temps* elle est gardée. Chacune a ses propres contrôles.
 - Une obligation devient utile quand tu l'écris en trois colonnes : l'exigence vérifiable, le **contrôle** d'architecture (*control*) et la **preuve** (*evidence*).
-- La **zero data retention** (ZDR) est un accord par lequel Anthropic ne garde ni les prompts ni les réponses. Elle ne couvre ni toutes les fonctions, ni tous les modèles, ni les services tiers que ton agent appelle. Une fonction qui garde un état, comme le traitement par lots (Batch) ou le dépôt de fichiers (Files), en sort en général.
+- La **zero data retention** (ZDR) est un accord : une fois la réponse rendue, Anthropic ne garde ni les prompts ni les réponses, sauf exceptions (loi, abus). Elle ne couvre ni toutes les fonctions, ni tous les modèles, ni les services tiers que ton agent appelle. Une fonction qui garde un état, comme le traitement par lots (Batch) ou le dépôt de fichiers (Files), en sort en général.
 - Une requête qui réussit ne prouve pas qu'elle est couverte par l'accord. L'API ne bloque pas toujours une fonction non éligible.
 - Claude n'est qu'un des endroits où la donnée est copiée. Tes logs, ton index vectoriel, ta mémoire d'agent et tes serveurs MCP comptent autant.
 
@@ -62,9 +62,9 @@ Côté Claude, beaucoup de réglages se posent sur un **workspace** : un espace 
 
 | Obligation | Contrôle d'architecture | Preuve |
 |---|---|---|
-| L'inférence (le calcul du modèle) reste aux États-Unis | Deux champs du workspace : `allowed_inference_geos: ["us"]`, les zones permises, et `default_inference_geo: "us"`, la zone par défaut | `usage.inference_geo`, la zone de calcul écrite dans chaque réponse |
+| L'inférence (le calcul du modèle) reste aux États-Unis | Sur l'API Claude, deux champs du workspace : `allowed_inference_geos: ["us"]`, les zones permises, et `default_inference_geo: "us"`, la zone par défaut | `usage.inference_geo`, la zone de calcul écrite dans chaque réponse |
 | Le fournisseur ne conserve rien | Accord de ZDR, modèle compatible, et blocage dans la gateway des fonctions qui gardent un état | Contrat, règle de la gateway, inventaire des appels |
-| Les données de santé américaines (PHI, *protected health information*) sont protégées | Contrat BAA signé, organisation séparée en mode HIPAA, et seulement les fonctions éligibles | Contrat, configuration, allowlist des fonctions |
+| Les données de santé américaines (PHI, *protected health information*) sont protégées | Contrat BAA signé, organisation en mode HIPAA, et seulement les fonctions éligibles | Contrat, configuration, allowlist des fonctions |
 | Les données d'une personne sont effacées à sa demande | Inventaire des copies, identifiant stable par personne, suppression par API | Journal des suppressions |
 | Un client ne voit jamais les données d'un autre | Workspace, clé, index et mémoire séparés | Test en CI où un client essaie de lire les données d'un autre |
 | On peut dire qui a fait quoi | Journal d'audit en ajout seul (*append-only*) | Extrait du journal pour un cas tiré au sort |
@@ -117,16 +117,23 @@ r = client.messages.create(
 audit.ecrire(request_id=r._request_id, geo=r.usage.inference_geo)   # la preuve
 ```
 
-**Et l'Europe ?** À ce jour, `inference_geo` ne propose pas de valeur européenne. L'obligation se règle alors par la **surface de déploiement**. Sur Amazon Bedrock et sur Google Cloud géré par Google, le lieu dépend de l'endpoint que tu appelles, et le fournisseur cloud est responsable du traitement.
+**Et l'Europe ?** À ce jour, `inference_geo` ne propose pas de valeur européenne. L'obligation se règle alors par la **surface de déploiement**. Sur Amazon Bedrock, par exemple, c'est AWS qui traite la donnée (*data processor*), et non Anthropic. Le lieu dépend de l'endpoint que tu appelles.
+
+Sur Google Cloud, Claude existe en **deux offres** :
+
+- l'offre **gérée par Google** (*Google managed*) fonctionne comme Bedrock : Google traite la donnée, et l'endpoint fixe le lieu ;
+- l'offre **gérée par Anthropic** (*Anthropic managed*) suit les règles de l'API Claude, donc sans zone européenne.
+
+« Nous sommes sur Google Cloud » ne suffit donc pas à répondre. Si le contrat exige l'Europe, seule la première offre peut convenir.
 
 ```flow
 title: La résidence décide de la surface, pas l'inverse
-caption: La zone est celle qu'exige le contrat. IAM désigne la gestion des accès du cloud.
+caption: La zone est celle qu'exige le contrat. Google Cloud désigne ici l'offre gérée par Google.
 dir: TB
 node q "API Claude\ninference_geo propose-t-il la zone ?" plain
 node us "Garder l'API Claude\nliste autorisée réduite à la zone" claude
-node e "Bedrock ou Google Cloud\nun endpoint limité à la zone existe-t-il ?" plain
-node c "Prendre cet endpoint\nbloquer les autres par IAM" ok
+node e "Bedrock ou Google Cloud\nun endpoint limité à la zone\nsert-il ton modèle ?" plain
+node c "Prendre cet endpoint\nbloquer les autres\npar une règle du cloud" ok
 node k "Signaler l'écart\nrenégocier, ou retirer la donnée" danger
 node f "Reconstruire chez toi\nles fonctions absentes de ce cloud" code
 q -> us "oui"
@@ -148,7 +155,7 @@ c -> f
 Changer de surface a un prix : certaines fonctions n'existent pas partout. À ce jour, la Messages API de Bedrock n'offre par exemple ni recherche web ni exécution de code côté serveur. Quand la résidence est la **contrainte principale**, accepte ce compromis : perds la fonction, ou reconstruis-la chez toi. Voir [les surfaces et runtimes](#/m/surfaces-runtimes).
 
 ::: trap Le nom de la région ne suffit pas
-Bedrock et Google Cloud proposent plusieurs portées : une région, un groupe de régions, ou le monde entier. Avec la portée mondiale, une requête de Paris peut être traitée sur un autre continent. Vérifie le type d'endpoint, puis bloque les autres dans la politique IAM et dans l'allowlist réseau. La région de ton cluster ne dit rien de celle de l'inférence.
+Bedrock et Google Cloud proposent plusieurs portées : une région, un groupe de régions, ou le monde entier. Avec la portée mondiale, une requête de Paris peut être traitée sur un autre continent. Vérifie le type d'endpoint, puis bloque les autres par une règle du cloud : politique d'accès (IAM ou SCP) sur AWS, politique d'organisation (*organization policy*) sur Google Cloud. La région de ton cluster ne dit rien de celle de l'inférence.
 :::
 
 ### La rétention
@@ -162,11 +169,16 @@ Sous un accord de ZDR (la documentation dit aujourd'hui « Legacy ZDR »), Anthr
 
 La quatrième limite passe facilement inaperçue, parce que l'appel part d'un agent « sous ZDR ». Imagine un agent qui envoie un contrat client à un outil de traduction externe. Anthropic ne garde rien, mais le traducteur garde le texte 90 jours, si ses conditions le prévoient. Ton outil d'observabilité pose la même question. Avant de promettre « rien n'est conservé », fais donc deux listes : chaque **fonction** Claude, à comparer au tableau d'éligibilité, et chaque **destinataire** hors d'Anthropic, à vérifier dans son propre contrat. Si un destinataire conserve trop, retire-le, ou ne lui envoie qu'un texte pseudonymisé, où une étiquette remplace chaque nom.
 
-Une variante de ZDR est en bêta : **Enterprise Frontier Safeguards** (EFS). Elle ouvre les modèles les plus capables aux organisations éligibles, sans qu'Anthropic garde les prompts ni les réponses. En échange, une copie de ces échanges part dans **ton** bucket, chiffrée dans un format que ton équipe ne peut pas lire. Quand la surveillance automatique signale un cas, c'est ton équipe qui l'examine, et non Anthropic. Les données de santé (PHI) sont interdites sous EFS.
+Une variante de ZDR est en bêta : **Enterprise Frontier Safeguards** (EFS). Elle ouvre les modèles les plus capables aux organisations éligibles, sans qu'Anthropic garde les prompts ni les réponses. En échange, deux choses différentes arrivent chez toi :
+
+- **Une copie scellée des échanges** (*Sealed Safety Data*). Elle part dans **ton** bucket, chiffrée dans un format que ton équipe ne peut pas lire.
+- **Un dossier par cas signalé** (*Safety Case*). La surveillance automatique d'Anthropic peut en ouvrir un quand elle repère un abus possible. Ton équipe l'examine avec tes logs et une version **lisible** des échanges concernés (*Transcript*), puis répond à Anthropic. La relecture humaine par Anthropic, elle, est toujours coupée.
+
+Le piège : Anthropic ne te prévient pas quand un dossier s'ouvre. Surveille ton stockage ou interroge l'API prévue pour cela. Les données de santé (PHI) sont interdites sous EFS.
 
 | Fonction | ZDR | HIPAA | Pourquoi |
 |---|---|---|---|
-| Messages API, PDF joint à la requête, citations | oui | oui | Rien n'est gardé après la réponse |
+| Messages API, PDF joint à la requête, citations | oui | oui | La fonction n'a rien à garder après la réponse |
 | Prompt caching | oui | oui | Le cache reste en mémoire, puis s'efface à l'expiration |
 | Structured outputs | oui, avec réserve | oui, sans PHI dans le schéma | Le schéma JSON est mis en cache |
 | Memory tool, bash, éditeur de texte | oui | oui | Ces outils s'exécutent chez toi, et tu gères le stockage |
@@ -195,9 +207,9 @@ s -> b "non"
 s -> c "oui"
 ```
 
-Un piège de configuration : les versions récentes de la recherche web et de la lecture web filtrent les résultats avec de l'exécution de code, ce qui les fait sortir de la ZDR par défaut. Le réglage `"allowed_callers": ["direct"]` désactive ce filtrage.
+Un piège de configuration : à partir des versions `_20260209`, la recherche web et la lecture web filtrent les résultats avec de l'exécution de code, ce qui les fait sortir de la ZDR par défaut. Le réglage `"allowed_callers": ["direct"]` désactive ce filtrage.
 
-**Certains modèles exigent 30 jours de rétention.** La documentation les appelle *Covered Models*. Fin 2026, ce sont les familles Fable 5 et Mythos 5, et Claude Opus 5.6. Une organisation en ZDR qui migre vers l'un d'eux voit chaque requête échouer (erreur 400, ou 404 pour les Mythos), sauf si Anthropic l'a déclarée éligible. L'exigence vaut aussi sur les plateformes cloud : sur Bedrock et Google Cloud géré par Google, les données gardées restent chez le fournisseur cloud. Tu as quatre solutions :
+**Certains modèles exigent 30 jours de rétention**, sauf accord d'Anthropic. La documentation les appelle *Covered Models*. Fin 2026, ce sont les Fable et les Mythos des versions 5 à 5.2, et Claude Opus 5.6. Une organisation en ZDR qui migre vers l'un d'eux sans rien préparer voit ses requêtes échouer : sur l'API Claude, erreur 400, ou 404 pour les Mythos. L'exigence vaut aussi sur les clouds, chacun avec son propre réglage à activer. Sur l'API Claude, tu as quatre solutions :
 
 - garder un modèle qui n'est pas concerné, comme Claude Sonnet 5.6 ;
 - demander à Anthropic l'éligibilité du modèle sous ta ZDR ;
@@ -205,12 +217,12 @@ Un piège de configuration : les versions récentes de la recherche web et de la
 - activer la rétention standard, donc 30 jours, sur **un workspace dédié**, si l'obligation le permet. Les autres workspaces gardent la ZDR, et ce réglage couvre toutes les requêtes du workspace, quel que soit le modèle.
 
 ::: key
-Mets la liste des fonctions et des modèles autorisés dans ta **gateway**, par classe de données. L'API accepte souvent une requête qui sort de ton accord, et rien ne t'avertit.
+Mets la liste des fonctions et des modèles autorisés dans ta **gateway**, par classe de données. L'API peut accepter une requête qui sort de ton accord, sans t'avertir.
 :::
 
 ## Données de santé : HIPAA et BAA
 
-La loi américaine HIPAA (*Health Insurance Portability and Accountability Act*) encadre les données de santé (PHI). Pour les confier à un prestataire, il faut un contrat, le **Business Associate Agreement** (BAA). Côté Claude, il faut le BAA signé **et** une organisation où le mode HIPAA est activé.
+La loi américaine HIPAA (*Health Insurance Portability and Accountability Act*) encadre les données de santé (PHI) que détiennent notamment les soignants et les assureurs. Pour les confier à un prestataire, il faut un contrat, le **Business Associate Agreement** (BAA). Côté Claude, il faut le BAA signé **et** une organisation où le mode HIPAA est activé.
 
 Six règles à connaître :
 
@@ -218,7 +230,7 @@ Six règles à connaître :
 - Le mode HIPAA s'applique à **toute l'organisation** et son activation est définitive. Prévois donc une organisation pour les PHI, et une autre pour le reste.
 - L'API refuse certaines fonctions non éligibles avec une erreur 400, mais une requête acceptée **ne prouve pas** la couverture. La référence est ton BAA.
 - Jamais de PHI dans la **définition** d'un schéma JSON : ni nom de propriété, ni valeur d'`enum` ou de `const`, ni `pattern`. La règle vaut pour les structured outputs et pour les outils en `strict: true` : leurs schémas sont mis en cache à part, sans la même protection.
-- Claude Code, les fonctions en bêta et l'usage dans la Console ne sont généralement pas couverts.
+- Claude Code et l'usage dans la Console ne sont **pas couverts**. Une fonction en bêta ne l'est pas non plus, sauf si le tableau officiel la dit éligible.
 - Sur Bedrock et Google Cloud géré par Google, le contrat pertinent est celui du fournisseur cloud. Sur Foundry, il faut un BAA avec Anthropic et, si le déploiement est hébergé sur Azure, un autre avec Microsoft.
 
 ## Données personnelles : détecter et réduire
@@ -257,7 +269,7 @@ Le filtrage se place donc avant la première copie, pour les messages comme pour
 def resumer(dossier):
     texte, table = pseudonymiser(dossier.texte)   # "[PERSONNE_1]", "[IBAN_1]"
     r = client.messages.create(
-        model="claude-sonnet-5-6", max_tokens=1000,
+        model="claude-sonnet-5-6", max_tokens=4000,
         messages=[{"role": "user", "content": CONSIGNE + texte}])
     journal.ecrire(prompt=texte, request_id=r._request_id)   # déjà pseudonymisé
     if r.stop_reason != "end_turn":                          # réponse coupée ou refusée
@@ -266,12 +278,12 @@ def resumer(dossier):
     return restaurer(resume, table)                          # la table reste chez toi
 ```
 
-Le code cherche le premier bloc de **texte**, et non `content[0]` : Sonnet 5.6 réfléchit par défaut, donc sa réponse peut commencer par un bloc `thinking`.
+Le code cherche le premier bloc de **texte**, et non `content[0]` : Sonnet 5.6 décide lui-même s'il réfléchit, donc sa réponse peut commencer par un bloc `thinking`. Cette réflexion compte dans `max_tokens` : garde de la marge.
 
 Mesure la détection **par type de donnée**, avec le rappel (*recall*) : la part des vraies données personnelles que le détecteur trouve.
 
 ```stack
-title: Un rappel moyen de 97 % peut cacher 100 noms qui fuient
+title: Un rappel global de 97 % peut cacher 100 noms qui fuient
 caption: Exemple sur 4 000 données personnelles, dont 3 880 trouvées. Chaque barre représente toutes les données d'un type. En vert, les données trouvées ; en rouge, les données ratées, donc envoyées en clair.
 row "3 500 IBAN : 99,4 % trouvés, 20 ratés"
 seg "3 480 trouvés" 3480 ok
@@ -306,7 +318,7 @@ L'audit demande de garder des traces, alors que la minimisation des données (*d
 
 ```stack
 title: La preuve se garde longtemps, le contenu presque pas
-caption: Exemple de politique sur 12 mois. L'empreinte (hash) prouve quel texte a été traité, sans le montrer. Ton service juridique fixe les durées réelles.
+caption: Exemple de politique sur 12 mois. L'empreinte (hash) permet de vérifier plus tard qu'un texte est bien celui qui a été traité, sans le garder. Ton service juridique fixe les durées réelles.
 row "Métadonnées : qui, quand, quelle règle, quel approbateur"
 seg "gardées 12 mois" 12 ok
 row "Contenu : le prompt et la réponse"
@@ -314,7 +326,7 @@ seg "1 mois" 1 danger "en clair"
 seg "11 mois" 11 ok "texte effacé, son empreinte reste"
 ```
 
-Côté Anthropic, la Compliance API fournit un fil d'activité, l'Activity Feed. Il garde l'activité de l'organisation pendant six ans, à partir de son activation : ce qui précède n'est pas récupéré. Cette API donne accès au contenu des produits Claude Enterprise, pas aux échanges de ta propre application. Pour ceux-là, c'est à toi de tenir le journal.
+Côté Anthropic, la Compliance API fournit un fil d'activité, l'Activity Feed. Il enregistre par exemple les connexions et les changements d'administration, et garde chaque événement six ans. L'enregistrement commence quand tu actives cette API : active-la avant d'en avoir besoin. Côté contenu, elle donne accès aux conversations des produits Claude Enterprise, pas aux échanges de ta propre application. Pour ceux-là, c'est à toi de tenir le journal.
 
 ## Isoler les tenants
 
@@ -333,13 +345,15 @@ q -> b "réglage propre au client"
 q -> c "rien de particulier"
 ```
 
+Sauf mention contraire, ce tableau décrit l'API Claude :
+
 | Ressource | Isolation fournie | Ce que tu ajoutes |
 |---|---|---|
 | Clé d'API | Limitée à un workspace si tu le choisis | Rotation, une clé par service |
-| Fichiers, lots, Skills | Par workspace : **toute clé du workspace y accède** | Vérifier l'appartenance avant chaque accès |
+| Fichiers, lots, Skills | Par workspace : **toute clé qui travaille dans ce workspace y accède** | Vérifier l'appartenance avant chaque accès |
 | Prompt caching | Par workspace sur l'API Claude, Claude Platform on AWS et Foundry ; par organisation sur Bedrock et Google Cloud géré par Google | Rien pour la sécurité. En revanche, là où l'isolation est par workspace, un préfixe mis en cache dans l'un est à payer de nouveau dans l'autre |
 | Débit et dépense | Limites réglables par workspace | Quota par tenant si le workspace est partagé |
-| Mémoire d'agent | Un espace de mémoire (*memory store*) est partagé par toutes les sessions qui l'utilisent | Un espace par tenant, jamais d'espace commun en écriture |
+| Mémoire d'agent (Managed Agents) | Par workspace. Un même espace de mémoire (*memory store*) peut servir à plusieurs sessions | Un espace par tenant, jamais d'espace commun en écriture |
 | Index vectoriel | Aucune, il est chez toi | Partition par tenant, filtre imposé côté serveur |
 | Traces | Aucune, elles sont chez toi | Étiquette de tenant et droits de lecture |
 
@@ -389,7 +403,7 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 4. Régler `allowed_inference_geos` sur `us` seulement et journaliser `usage.inference_geo`.
 5. Bloquer dans la gateway toute fonction absente de la liste du BAA, et vérifier qu'aucun schéma JSON ne contient de donnée patient.
 
-**Compromis accepté.** Le tarif réduit des lots est perdu, et l'inférence américaine coûte un peu plus cher.
+**Compromis accepté.** Le tarif réduit des lots est perdu, et l'inférence américaine coûte 10 % de plus.
 
 **Ce qu'on n'a pas fait.** Ajouter une clé CMEK : elle n'aurait rendu éligible aucune des deux fonctions. Demander à Claude de masquer les noms : ils auraient déjà été transmis.
 :::
@@ -410,12 +424,13 @@ CMEK ne répond donc ni à une exigence de résidence, ni à une interdiction d'
 | Résidence | Elle dit où : `inference_geo`, workspace geo (fixé à la création), ou région du cloud |
 | Rétention | Elle dit combien de temps : rétention standard, ZDR, ou réglage par workspace |
 | Verrou de lieu | `allowed_inference_geos`, et non `default_inference_geo` |
+| Google Cloud | Deux offres : gérée par Google (l'endpoint fixe le lieu) ou par Anthropic (règles de l'API Claude) |
 | Preuve du lieu | `usage.inference_geo` pour le calcul. Ton journal, qui note chaque copie et sa région, pour le stockage |
 | ZDR | L'accord vaut par organisation, avec des exceptions (loi, contenu signalé) |
-| Hors ZDR | Batch, Files, message threads, exécution de code, Skills par API, connecteur MCP, Managed Agents |
+| Hors ZDR, en général | Batch, Files, message threads, exécution de code, Skills par API, connecteur MCP, Managed Agents |
 | Tiers appelés par l'agent | La ZDR d'Anthropic ne les couvre pas. Vérifie la rétention dans le contrat de chacun |
-| *Covered Models* | Ils exigent 30 jours de rétention : sous ZDR, la requête échoue sans éligibilité |
-| HIPAA | Il faut un BAA signé et une organisation dédiée. Aucune PHI dans un schéma JSON |
+| *Covered Models* | Ils exigent 30 jours de rétention : sous ZDR, la requête échoue sauf éligibilité, EFS ou workspace à 30 jours |
+| HIPAA | Il faut un BAA signé et une organisation en mode HIPAA, à part des autres usages. Aucune PHI dans la définition d'un schéma JSON |
 | PII | On évite de les envoyer, sinon on pseudonymise avant la première copie |
 | Journal d'audit | Le harness l'écrit en ajout seul, et sépare les métadonnées du contenu |
 | CMEK | Tu tiens la clé. Elle ne se retire plus, ne couvre pas tout, et exclut la Legacy ZDR du même workspace |

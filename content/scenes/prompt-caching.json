@@ -13,7 +13,7 @@
       "flux": [["code", "requete", "turq"], ["requete", "claude", "violet"]], "on": ["code", "requete", "claude"],
       "blocs": { "requete": "ttvvvo" }, "txt": { "prix": "× 1" },
       "ecran": "tools     [v]2 000[/] tokens\nsystem    [v]8 000[/] tokens\nquestion     [j]40[/] tokens\n\n[j]// relu à chaque tour[/]" },
-    { "leg": "Avec le <b>prompt caching</b>, le début déjà lu est gardé côté Anthropic. L'écriture coûte un peu plus cher, une seule fois.",
+    { "leg": "Avec le <b>prompt caching</b>, le début déjà lu est gardé côté serveur. L'écriture coûte un peu plus cher, une seule fois.",
       "flux": [["code", "requete", "turq"], ["requete", "claude", "violet"], ["claude", "cache", "jaune", "écriture"]], "on": ["code", "requete", "claude", "cache"],
       "blocs": { "requete": "jjjjjo" }, "txt": { "prix": "× 1,25" },
       "ecran": "\"cache_control\": {\n  \"type\": [v]\"ephemeral\"[/]\n}\n\n[j]// réponse, usage[/]\n\"cache_creation_\n  input_tokens\": [v]10000[/]" },

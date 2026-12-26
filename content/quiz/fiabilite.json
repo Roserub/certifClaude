@@ -2,11 +2,11 @@
   "cards": [
     {
       "q": "Quelle est la différence entre un 429 et un 529 ?",
-      "a": "Le 429 dit que **ton** organisation dépasse une limite. Le 529 dit que le service est surchargé pour tous. Le premier se traite par le lissage et le quota, le second par le backoff et le fallback."
+      "a": "Sur l'API Claude, le 429 dit que **ton** organisation dépasse une limite. Le 529 dit que le service est surchargé, sans lien avec ton quota. Le premier se traite par le lissage et le quota, le second par le backoff et le fallback."
     },
     {
       "q": "Que fait le SDK par défaut quand un appel échoue ?",
-      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend de 0,5 à 8 secondes, avec du jitter."
+      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend d'environ 0,5 seconde jusqu'à 8 secondes, avec du jitter."
     },
     {
       "q": "Quel cas d'échec le SDK ne réessaie-t-il jamais, bien qu'il soit passager ?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Quelles erreurs ne doivent pas ouvrir un circuit breaker vers Claude ?",
-      "a": "Les refus et les 400 : ils dépendent de la requête, pas de la santé du service. Un seul utilisateur pourrait sinon couper le service pour tous."
+      "a": "Les refus et les 400, qui dépendent de la requête, et les 429 de quota, qui dépendent de ton débit. Aucun ne dit que le service est en panne. Un seul utilisateur pourrait sinon couper le service pour tous."
     },
     {
       "q": "Quelle est la troisième couche de retry propre aux agents ?",
@@ -103,7 +103,7 @@
         {
           "t": "Lisser les envois avec une file, sous un débit plafonné",
           "ok": false,
-          "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite, et la surcharge touche tout le monde sur ce modèle."
+          "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite : la surcharge vient du service, sur ce modèle."
         },
         {
           "t": "Porter le nombre de tentatives du SDK de deux à six",
@@ -311,7 +311,7 @@
         {
           "t": "Passer en streaming, et surveiller le silence entre deux événements",
           "ok": true,
-          "why": "Un arrêt à 60,0 secondes pile trahit ton propre timeout. Le streaming garde la connexion active et distingue une longue génération d'une panne."
+          "why": "Un arrêt à 60,0 secondes pile trahit un timeout réglé de ton côté. Le streaming garde la connexion active et distingue une longue génération d'une panne."
         }
       ],
       "takeaway": "Un timeout plus court que la génération transforme le retry en gaspillage garanti."
@@ -329,7 +329,7 @@
         {
           "t": "Obéir à `retry-after` dans chacune des trois couches",
           "ok": false,
-          "why": "Cet en-tête accompagne un 429 sur ton quota. Trois couches bien élevées multiplient encore les appels entre elles."
+          "why": "Cet en-tête accompagne surtout un 429. Trois couches bien élevées multiplient encore les appels entre elles."
         },
         {
           "t": "Garder les tentatives dans une seule couche, avec un délai global",

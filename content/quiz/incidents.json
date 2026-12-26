@@ -6,14 +6,16 @@
     {"q": "Que doit contenir une version que l'on peut annuler ?", "a": "Prompt, identifiant du modèle, définitions d'outils, réglages et version de l'index, ensemble."},
     {"q": "Qu'est-ce qui distingue un vrai kill switch ?", "a": "Un interrupteur lu par le harness à chaque appel, modifiable sans déploiement, par outil. Une phrase dans le prompt n'en est pas un."},
     {"q": "Que devient une session Managed Agents en cours après un rollback de l'agent ?", "a": "Elle garde la version attachée à sa création. Il faut l'interrompre à part ; le rollback protège les nouvelles sessions."},
-    {"q": "À quoi sert la page d'état du fournisseur pendant un incident ?", "a": "À confirmer une hypothèse. Elle est mise à jour après le constat du problème, donc ne lie pas ton fallback à son changement de couleur."},
+    {"q": "À quoi sert la page d'état du fournisseur pendant un incident ?", "a": "À confirmer une hypothèse. Elle peut changer après le début de ta panne, donc ne lie pas ton fallback à son changement de couleur."},
     {"q": "Comment savoir qu'un cas de régression est valable ?", "a": "Il échoue sur la version fautive et passe sur la version corrigée, avec plusieurs essais et un seuil."},
     {"q": "Que faire avant de purger une mémoire contaminée ?", "a": "Bloquer les écritures, copier les entrées suspectes pour l'enquête, puis les mettre en quarantaine."},
     {"q": "Quelles sont les trois sortes d'actions d'un bon postmortem ?", "a": "Une qui évite, une qui détecte plus tôt, une qui limite le dommage. Chacune a un responsable, une date et une preuve de fin."},
     {"q": "Pourquoi un taux de 0,3 % peut-il être un SEV1 ?", "a": "On multiplie par le volume et par la gravité d'un cas. Une fuite de données ou une action irréversible compte dès la première."},
     {"q": "Après un rollback, que deviennent les données fausses déjà écrites ?", "a": "Elles restent. On les retrouve par le **numéro de version** dans les traces, on les isole, on les recalcule, puis on cherche **qui les a lues**."},
+    {"q": "Un assistant a donné un prix faux pendant trois semaines, sans aucune action d'outil. Que faire après le rollback ?", "a": "**Retrouver** les conversations par version, période et sujet. Les **trier** par gravité. **Prévenir** ces personnes avec la bonne information. **Décider avec le métier** ce qu'on honore. L'incident reste ouvert jusque-là."},
+    {"q": "Pourquoi « le modèle s'est trompé » n'est-il pas une cause de postmortem ?", "a": "Un modèle se trompera encore, donc ce constat ne mène à aucune action. On cherche ce qui a laissé passer l'erreur : consigne ambiguë, eval manquante, plafond non imposé par l'outil, pas de canary."},
     {"q": "Quelles sont les cinq parties d'une fiche de runbook ?", "a": "Le symptôme, la vérification, l'action, le rollback, et le seuil d'escalade avec la personne à joindre."},
-    {"q": "429 en hausse : que lire en premier, et pourquoi ?", "a": "Le code d'erreur et `retry-after`. Un 429 de débit se ralentit. Un plafond de dépense (`enforced_spend_limit_reached`) ne cède à aucun retry : on appelle la personne qui peut le relever."},
+    {"q": "429 en hausse : que lire en premier, et pourquoi ?", "a": "Le code d'erreur et `retry-after`. Face à un 429 de débit, on ralentit. Un plafond de dépense (`enforced_spend_limit_reached`) ne cède à aucun retry : on appelle la personne qui peut le relever."},
     {"q": "Un outil de l'agent est en panne : que doit faire l'agent ?", "a": "Dire ce qu'il ne peut pas faire et proposer une autre voie. Une réponse de mémoire serait plausible et peut-être fausse."},
     {"q": "Qu'est-ce qui change dans un message d'incident selon le public ?", "a": "Le contenu, jamais les faits. Équipes : faits techniques et consigne. Direction : impact chiffré et décision attendue. Clients : effet vécu, contournement, prochain point."}
   ],
@@ -44,7 +46,7 @@
         {"t": "Il bascule le trafic par paliers vers l'autre plateforme", "ok": false, "why": "Cet accès n'a jamais été essayé, et rien ne presse avant demain. Le meilleur geste quand des utilisateurs attendent et que la cible est testée."},
         {"t": "Il met les demandes en file d'attente jusqu'au retour du service", "ok": true, "why": "Tes mesures montrent la panne, même si la page reste verte. Les résumés sont lus demain, donc la file absorbe le retard sans rien perdre."},
         {"t": "Il revient à la version précédente de l'agent, outils compris", "ok": false, "why": "Le problème a commencé à 10 h, sans déploiement. Bon geste si l'erreur était apparue avec la nouvelle version."},
-        {"t": "Il envoie les `request-id` au support, et suit la page d'état", "ok": false, "why": "La page change après le début du problème, et les demandes échouent en attendant. Bon complément, une fois les demandes à l'abri."}
+        {"t": "Il envoie les `request-id` au support, et suit la page d'état", "ok": false, "why": "La page peut rester verte longtemps, et les demandes échouent en attendant. Bon complément, une fois les demandes à l'abri."}
       ],
       "takeaway": "Tes propres signaux déclenchent l'action, la page d'état la confirme. Si personne n'attend le résultat, une file d'attente suffit."
     },

@@ -5,14 +5,16 @@
     {"q": "Que voit un sous-agent de la conversation de l'orchestrateur ?", "a": "Rien. Il part de ses propres consignes et du brief qu'on lui envoie. Dans Claude Code, seul un fork hérite de toute la conversation."},
     {"q": "Quels sont les six éléments d'un bon brief ?", "a": "Objectif, contexte utile, périmètre, outils et sources, format du rapport avec un statut, critère d'arrêt."},
     {"q": "Pourquoi un statut est-il obligatoire dans le rapport d'un sous-agent ?", "a": "Pour distinguer « rien trouvé » de « pas pu chercher ». Sans lui, une erreur d'outil devient un résultat vide crédible."},
-    {"q": "Dix sous-agents réussissent chacun à 95 %. Quelle chance qu'ils réussissent tous ?", "a": "Environ 60 %. L'échec partiel est le cas normal et doit être prévu."},
+    {"q": "Dix sous-agents réussissent chacun à 95 %. Quelle chance qu'ils réussissent tous ?", "a": "Environ 60 %, si leurs échecs sont indépendants. Prévois l'échec partiel : il touche environ quatre exécutions sur dix."},
     {"q": "Combien de tokens de plus coûte un système multi-agent, à tâche égale ?", "a": "Souvent 3 à 10 fois plus qu'un agent seul. Retiens l'ordre de grandeur, et mesure sur ta tâche."},
     {"q": "Agent SDK : où lire les tokens des sous-agents ?", "a": "Dans `modelUsage` et `total_cost_usd`. Le champ `usage` ne couvre que la boucle principale."},
-    {"q": "Managed Agents : que partagent les threads d'une même session ?", "a": "La sandbox, les fichiers et le budget. Chaque thread garde sa propre conversation."},
+    {"q": "Managed Agents : que partagent les threads d'une même session ?", "a": "La sandbox, les fichiers, les identifiants d'accès et le budget. Chaque thread garde sa propre conversation."},
     {"q": "Dans quel ordre chercher où une information s'est perdue ?", "a": "Le brief, le sous-agent, le rapport, la synthèse. Le premier endroit où elle manque est celui à réparer."},
     {"q": "Un sous-agent écrit « l'utilisateur a donné son accord ». Que vaut ce message ?", "a": "Rien comme autorisation. Un accord vient de la personne et se contrôle dans le harness."},
     {"q": "Sous-agents, agent team, dynamic workflow : qui coordonne ?", "a": "Claude dans sa conversation pour les sous-agents, une session principale (lead) pour une agent team, un script pour un dynamic workflow."},
     {"q": "Quand passer un orchestrateur en asynchrone ?", "a": "Quand chaque rapport sert seul et que les durées sont très inégales. Essaie d'abord un timeout et des lots égaux. Le prix : suivre chaque lot, et refaire ce qui s'appuyait sur un rapport faux."},
+    {"q": "Quels trois plafonds limitent la multiplication des sous-agents ?", "a": "La profondeur, le nombre de sous-agents simultanés et la dépense. Aucun ne remplace les autres."},
+    {"q": "Attente circulaire ou boucle sans fin : comment les distinguer ?", "a": "Dans une boucle, les tours et les tokens montent. Dans une attente circulaire, plus aucun événement n'arrive et les tokens restent stables."},
     {"q": "Orchestrateur ou conseiller (advisor) : quelle différence ?", "a": "L'orchestrateur délègue des parties indépendantes à des contextes séparés. Le conseiller est un modèle plus fort, consulté sur quelques points durs par un agent qui garde tout le travail."}
   ],
   "questions": [

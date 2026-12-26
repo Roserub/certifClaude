@@ -11,6 +11,7 @@
     {"q": "Pourquoi ne pas mettre tes consignes dans un résultat d'outil ?", "a": "Claude traite ce contenu comme non fiable. Il peut les ignorer ou les signaler comme une injection."},
     {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle des 3/n). Pas qu'il est nul."},
     {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern alimente les trois autres."},
+    {"q": "Un client demande un agent « certifié OWASP » ou « certifié NIST AI RMF ». Que réponds-tu ?", "a": "Que ces certificats n'existent pas : l'OWASP publie des listes de risques, le NIST AI RMF est un cadre volontaire. Montre les résultats de tes tests. Pour un certificat, vise ISO/IEC 42001, qui porte sur l'organisation."},
     {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Enregistre un **niveau d'autorité** par source à l'ingestion. Pour une question à enjeu, ton code de recherche ne garde que les passages officiels."},
     {"q": "Le petit modèle qui filtre un résultat d'outil répond `stop_reason: \"refusal\"`. Que fait ton code ?", "a": "Il traite ce refus comme une détection : texte retenu, `tool_result` neutre avec `is_error: true`, source journalisée. Même règle pour un JSON invalide ou un délai dépassé."},
@@ -33,7 +34,7 @@
       "options": [
         {"t": "Par une résolution DNS, lancée pendant l'exécution de l'agent", "ok": false, "why": "L'agent n'a pas de sandbox, donc rien n'y résout un nom. Ce canal est à vérifier dès que l'agent exécute du code."},
         {"t": "Par une image distante, que l'interface charge avec la réponse", "ok": true, "why": "Le navigateur demande l'image tout seul, et son adresse peut porter des données. Le contrôle est dans l'interface : bloquer les images distantes."},
-        {"t": "Par un lien, que l'interface rend cliquable dans la réponse", "ok": false, "why": "Un lien n'envoie rien tant que personne ne l'ouvre, et il n'y a eu aucun clic. Il reste une sortie à traiter."},
+        {"t": "Par un lien, que l'interface rend cliquable dans la réponse", "ok": false, "why": "Un lien cliquable n'envoie rien tant que personne ne l'ouvre, et il n'y a eu aucun clic. Il reste une sortie à traiter, surtout si l'interface charge un aperçu."},
         {"t": "Par un commentaire, que l'agent écrit dans un espace partagé", "ok": false, "why": "Ses deux outils ne font que lire. Ce canal existe chez un agent qui commente des tickets ou des pull requests."}
       ],
       "takeaway": "Le rendu de la réponse est une sortie externe, même sans aucun outil réseau."

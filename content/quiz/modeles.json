@@ -1,22 +1,23 @@
 {
   "cards": [
     {"q": "Quel tier prendre comme point de départ pour la plupart des usages, et lequel pour du volume simple et vérifiable ?", "a": "Opus à son effort par défaut pour la plupart des usages. Haiku pour les gros volumes simples dont la sortie se vérifie."},
-    {"q": "Quand passer d'Opus à Fable ?", "a": "Quand tes evals montrent qu'Opus à effort élevé échoue encore, sur un raisonnement exigeant ou un travail d'agent très long."},
+    {"q": "Quand passer d'Opus à Fable ?", "a": "Quand tes evals montrent qu'Opus échoue encore à l'effort `xhigh` ou `max`, sur un raisonnement exigeant ou un travail d'agent très long."},
     {"q": "Qu'est-ce que Mythos ?", "a": "Le même modèle que le Fable de même génération, ouvert seulement aux organisations vérifiées par un programme d'Anthropic."},
     {"q": "Que se passe-t-il si une organisation sous ZDR appelle un modèle qui exige 30 jours de rétention, sans exception accordée ni EFS ?", "a": "Sur l'API Claude, un 400 `invalid_request_error` sur toutes les requêtes, même les plus simples (404 pour Mythos). Le corps de la requête n'y est pour rien."},
     {"q": "Un ID sans date comme `claude-opus-5-6` suit-il la dernière version ?", "a": "Non. C'est un snapshot figé. Une nouvelle version sort sous un nouvel ID."},
-    {"q": "Que répond l'API pour un modèle retiré ?", "a": "404 `not_found_error`. Il n'y a pas de redirection vers le successeur."},
+    {"q": "Que répond l'API Claude pour un modèle retiré ?", "a": "404 `not_found_error`. Il n'y a pas de redirection vers le successeur."},
     {"q": "Quel effet a le tokenizer récent sur un même texte ?", "a": "Environ 30 % de tokens en plus. Il faut recompter avec `count_tokens` et l'ID du modèle cible."},
     {"q": "Le thinking dont le texte n'est pas renvoyé est-il facturé ?", "a": "Oui, comme des tokens de sortie. Il compte aussi dans `max_tokens`."},
     {"q": "Comment réduire la réflexion d'un modèle dont le thinking est toujours actif ?", "a": "En baissant `output_config.effort`. Envoyer `thinking: {\"type\": \"disabled\"}` renvoie un 400."},
     {"q": "Qu'est-ce que le context rot ?", "a": "La baisse de précision et de rappel (recall) quand le contexte grossit. Une grande fenêtre est un maximum, pas un objectif."},
+    {"q": "Une requête à l'API Batch passe dans un workspace sous ZDR. Est-elle couverte ?", "a": "Non. ZDR ne couvre que les fonctions éligibles, et l'API ne bloque pas les autres. L'API Batch garde les données jusqu'à 29 jours."},
     {"q": "Les dates de retrait publiées par Anthropic valent-elles sur Amazon Bedrock ?", "a": "Non. Bedrock et Claude sur Google Cloud géré par Google fixent leurs propres calendriers."}
   ],
   "questions": [
     {
       "id": "modeles-01", "obj": ["A2.1"], "type": "single", "level": 1, "stem": "Une plateforme de support doit ranger 300 000 tickets par jour dans dix catégories, en moins d'une seconde chacun. Le code vérifie que la catégorie renvoyée figure dans la liste, et une équipe relit un échantillon chaque jour. Aucune eval n'existe encore. Par quel modèle commencer ?",
       "options": [
-        {"t": "Fable, le plafond d'intelligence de la gamme", "ok": false, "why": "Rien ici ne demande un raisonnement exigeant. Fable se justifie quand Opus à effort élevé échoue encore sur tes evals."},
+        {"t": "Fable, le plafond d'intelligence de la gamme", "ok": false, "why": "Rien ici ne demande un raisonnement exigeant. Fable se justifie quand Opus échoue encore à tes evals, même à `xhigh` ou `max`."},
         {"t": "Haiku, le plus rapide et le moins cher de la gamme", "ok": true, "why": "300 000 tickets par jour, moins d'une seconde, une sortie facile à vérifier : c'est le profil de Haiku. L'eval dira s'il faut monter."},
         {"t": "Opus, le point de départ de la plupart des usages", "ok": false, "why": "C'est le bon départ pour du code ou un agent. À ce volume et sous une seconde, une tâche simple ne justifie ni son prix ni sa latence."},
         {"t": "Sonnet, l'équilibre entre vitesse et intelligence", "ok": false, "why": "Il serait le candidat suivant si une eval montrait un manque de Haiku. Il convient à un travail bien cadré avec moins de volume."}

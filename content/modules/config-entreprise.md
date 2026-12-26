@@ -37,7 +37,7 @@ sources:
 
 - Les **managed settings** sont la politique que l'organisation impose à Claude Code. Ils passent devant les réglages de l'utilisateur, du projet et de la ligne de commande.
 - Ils arrivent par trois canaux : la console d'administration de claude.ai (**server-managed**), le **MDM** (*mobile device management*, l'outil qui configure ton parc de machines) ou un **fichier** sur la machine. Par défaut, **un seul** s'applique : le premier, dans cet ordre, qui livre au moins une clé.
-- Un développeur peut ajouter ses entrées à une liste gérée. Pour l'en empêcher, il faut un **verrou**, une clé dont le nom a la forme `allowManaged…Only`.
+- Un développeur peut ajouter ses entrées à une liste gérée. Pour l'en empêcher, ajoute le **verrou** de cette liste, une clé dont le nom a la forme `allowManaged…Only`.
 - Une règle de permission compare le texte d'une commande, la **sandbox** limite ce que la commande peut faire, une **gateway** contrôle le trafic vers le modèle. On les combine : c'est la défense en profondeur (*defense in depth*).
 - La politique de la console n'atteint pas une CI qui utilise une clé d'une autre organisation. Un **fichier dans l'image du runner** l'atteint.
 - Une Skill, un prompt ou un serveur MCP partagé a besoin d'un propriétaire, de conditions d'entrée et d'une date de retrait.
@@ -46,13 +46,13 @@ Ce module suppose connus les settings, les permission modes et les hooks, vus da
 
 ## D'où vient la politique
 
-Prends 300 développeurs. Tu veux que `.env` ne soit jamais lu, et que personne n'utilise `bypassPermissions`. Ce mode approuve presque tout sans demander, même si les règles `deny` s'y appliquent encore. Un `.claude/settings.json` par dépôt ne suffit pas : il en manquera toujours un. Il te faut l'équivalent d'un admission controller, une politique définie au centre et appliquée sur chaque machine.
+Prends 300 développeurs. Claude ne doit jamais lire `.env`, et personne ne doit utiliser `bypassPermissions`, le mode qui approuve presque tout sans demander. Un `.claude/settings.json` par dépôt ne suffit pas : il en manquera toujours un. Il te faut l'équivalent d'un admission controller : une politique définie au centre, appliquée sur chaque machine.
 
 | Canal | Où il vit | Mise à jour | Son point fort | Sa limite |
 |---|---|---|---|---|
-| Server-managed | Console claude.ai, page **Managed settings** (offres Team et Enterprise) | Au démarrage, puis chaque heure | Il n'y a rien à installer, et les sessions cloud sont couvertes | Il n'atteint que les sessions connectées à ton organisation |
+| Server-managed | Console claude.ai, page **Managed settings** (offres Team et Enterprise) | Au démarrage, puis chaque heure | Il n'y a rien à installer, et les sessions cloud de tes développeurs reçoivent aussi la politique | Il n'atteint que les sessions connectées à ton organisation |
 | MDM | Préférences gérées de macOS, registre `HKLM` de Windows | Au démarrage, puis toutes les 30 minutes | Il faut des droits administrateur pour le modifier, et il s'applique quel que soit le fournisseur du modèle | Il n'atteint pas les sessions cloud hébergées par Anthropic |
-| Fichier | `managed-settings.json` dans un dossier système (`/etc/claude-code/` sous Linux) | Dès que le fichier change | Il se place dans une image de runner ou de poste | Un administrateur local peut le modifier |
+| Fichier | `managed-settings.json` dans un dossier système (`/etc/claude-code/` sous Linux) | Au démarrage, puis dès que le fichier change | Il se place dans une image de runner ou de poste | Un administrateur local peut le modifier, et il n'atteint pas les sessions cloud hébergées par Anthropic |
 
 Sous Windows, le registre `HKCU` peut aussi porter une politique, mais l'utilisateur peut y écrire : ce n'est pas un contrôle.
 
@@ -77,9 +77,9 @@ dev -> eff "complète les listes"
 Le MDM livre quarante règles de permission depuis un an. Un collègue ajoute une seule clé dans la console : la version minimale de Claude Code. Dès la synchronisation suivante, la console devient le premier canal non vide, et les quarante règles cessent de s'appliquer, sans avertissement.
 :::
 
-Il y a deux remèdes : choisir un canal unique, ou fusionner les canaux en mettant `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. Les listes s'additionnent alors, et le verrou le plus strict gagne. Les allowlists qui restreignent font exception, comme `allowedMcpServers` (les serveurs MCP permis) : chacune vient entière du canal le plus haut qui la définit.
+Il y a deux remèdes : choisir un canal unique, ou fusionner les canaux en mettant `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. La plupart des listes s'additionnent alors, et le verrou le plus strict gagne. Les allowlists qui restreignent font exception, comme `allowedMcpServers` (les serveurs MCP permis) : chacune vient entière du canal le plus haut qui la définit.
 
-Quelques clés échappent à la règle du premier canal : Claude Code les lit dans **tous** les canaux gérés, même sans fusion. Ce sont le verrou des domaines de la sandbox, `allowManagedMcpServersOnly`, `deniedMcpServers`, `maxEffortLevel` (l'effort maximal permis), `forceRemoteSettingsRefresh` et les variables du bloc `env`. Les règles `permissions.deny` n'en font pas partie.
+Certaines clés échappent à la règle du premier canal : Claude Code les lit dans **tous** les canaux gérés, même sans fusion. C'est le cas, par exemple, du verrou des domaines de la sandbox, d'`allowManagedMcpServersOnly`, de `deniedMcpServers`, de `maxEffortLevel` (l'effort maximal permis) et de la plupart des variables du bloc `env`. Les règles `permissions.deny` n'en font pas partie.
 
 Pour diagnostiquer, lance deux commandes sur la machine : `/status` nomme le canal retenu et les canaux écartés, `claude doctor` liste les entrées invalides et dit si la récupération de la politique distante a échoué.
 
@@ -87,16 +87,16 @@ Pour diagnostiquer, lance deux commandes sur la machine : `/status` nomme le can
 
 La politique de la console est un contrôle **côté client**, pas une frontière de sécurité (*security boundary*). C'est Claude Code qui la télécharge, s'il parle à `api.anthropic.com` avec un identifiant de ton organisation. Elle manque donc dans quatre cas fréquents :
 
-- la session passe par Bedrock, Vertex AI (renommé Agent Platform, puis Gemini platform), Foundry, Claude Platform on AWS ou une adresse personnalisée (`ANTHROPIC_BASE_URL`) ;
+- la session passe par Bedrock, Vertex AI (renommé Agent Platform), Foundry, Claude Platform on AWS ou une adresse personnalisée (`ANTHROPIC_BASE_URL`) ;
 - la session utilise une clé API de la Claude Console : cette clé appartient à une autre organisation que ton offre Team ou Enterprise ;
 - l'identifiant vient d'un script `apiKeyHelper` ou d'une fédération d'identité, qui ne déclenchent pas le téléchargement ;
 - le téléchargement échoue, et la machine n'a pas de copie en cache de moins de 24 heures.
 
-Pour une CI, deux corrections existent : déposer un fichier géré dans l'image du runner, ou remplacer la clé par un token OAuth de ton organisation, créé avec `claude setup-token`. Le fichier est plus robuste, car il s'applique quel que soit l'identifiant du job. Le token, lui, est ignoré par l'option `--bare`, le démarrage minimal de Claude Code.
+Pour une CI, deux corrections existent : déposer un fichier géré dans l'image du runner, ou remplacer la clé par un token OAuth de ton organisation, créé avec `claude setup-token`. Le fichier est plus robuste, car il ne dépend pas de l'identifiant du job. Le token, lui, est ignoré par l'option `--bare`, le démarrage minimal de Claude Code. Si tu utilises les deux, la console redevient le premier canal et écarte le fichier, sauf si tu demandes la fusion.
 
 ```seq
 title: Console injoignable, rien en cache : un réglage du poste décide du démarrage
-caption: Ce réglage s'appelle forceRemoteSettingsRefresh. Il exige une politique distante à jour avant de démarrer.
+caption: Ce réglage s'appelle forceRemoteSettingsRefresh. Il ne concerne que les sessions qui consultent la console.
 actor f "Poste\nMDM ou fichier" data
 actor c "Claude Code" code
 actor s "Console\nclaude.ai" ext
@@ -108,7 +108,7 @@ note c "Réglage absent : la session peut démarrer sans politique distante" dan
 note c "Réglage à true : la session ne démarre pas" ok
 ```
 
-`forceRemoteSettingsRefresh: true` rend le démarrage **fail closed** : sans politique fraîche, la session ne démarre pas. Sans ce réglage, Claude Code continue avec sa copie en cache. Si la copie manque, une personne connectée avec un compte Team ou Enterprise est en général déjà bloquée, mais une session ouverte avec une clé ou un token peut démarrer sans politique. Livre ce réglage par MDM ou par fichier, pour qu'il soit déjà là au premier démarrage. En contrepartie, si `api.anthropic.com` est injoignable, plus aucune session qui consulte la console ne démarre.
+`forceRemoteSettingsRefresh: true` rend le démarrage **fail closed** : sans politique fraîche, la session ne démarre pas. Sans ce réglage, Claude Code continue avec sa copie en cache, si elle a moins de 24 heures. Si elle manque, une personne connectée avec un compte Team ou Enterprise est en général déjà bloquée, mais une session ouverte avec une clé ou un token peut démarrer sans politique. Livre ce réglage par MDM ou par fichier, pour qu'il soit déjà là au premier démarrage. En contrepartie, si `api.anthropic.com` est injoignable, plus aucune session qui consulte la console ne démarre.
 
 ::: key
 Choisis le MDM pour les postes gérés, la console pour les sessions cloud et les postes non gérés, un fichier dans l'image pour les runners de CI. Si le trafic passe par un cloud tiers, prends le MDM ou le fichier.
@@ -145,18 +145,18 @@ Certains réglages gérés ne sont que des **valeurs de départ** : on change `m
 ::: note Ce qui se passe quand on demande un mode interdit
 La session **démarre quand même**, dans un autre mode, sans erreur (vérifié sur Claude Code 2.1.358). Si `bypassPermissions` est interdit, elle prend le mode de `permissions.defaultMode`, sinon le mode de départ intégré, qui est `default` avec `claude -p`. Si c'est `auto` qui est interdit, elle démarre en `default`.
 
-En CI, le résultat est trompeur : en `default`, personne n'approuve, les appels sont refusés, et le job peut finir au vert sans avoir rien fait. Donne-lui `dontAsk` et ses règles `allow`. Pour contrôler l'interdiction, lis le champ `permissionMode` du premier message de la sortie `stream-json`, nommé `system/init`.
+En CI, le résultat est trompeur : en `default`, personne n'approuve, les appels qui demandent un accord sont refusés, et le job peut finir au vert sans avoir rien modifié. Donne-lui `dontAsk` et ses règles `allow`. Pour contrôler l'interdiction, lance le job avec `--output-format stream-json --verbose` et lis le champ `permissionMode` du message `system/init`, émis au démarrage.
 :::
 
 ### Hooks gérés
 
 Un hook géré sert surtout à **bloquer** une action avant qu'elle ait lieu (`PreToolUse`, code de sortie 2) ou à la **tracer** après coup (`PostToolUse`). Un utilisateur ne peut pas le désactiver avec son propre `disableAllHooks`.
 
-`allowManagedHooksOnly` va plus loin : les hooks des utilisateurs et des dépôts ne tournent plus, donc un dépôt cloné ne peut plus lancer son propre script sur le poste par ce moyen. Restent les hooks gérés et ceux qu'une application enregistre par l'Agent SDK. Mais les automatisations locales, comme le formatage après édition, cessent aussi. Pour les garder, place-les dans un plugin imposé par l'organisation, dont les hooks tournent toujours : voir [emballer et distribuer](#/m/plugins-distribution). Enfin, `claude --bare` ne lance pas les hooks : un job dont l'audit repose sur eux ne doit pas utiliser cette option.
+`allowManagedHooksOnly` va plus loin : les hooks des utilisateurs et des dépôts ne tournent plus, donc un dépôt cloné ne peut plus lancer son propre script sur le poste par ce moyen. Restent les hooks gérés et ceux qu'une application enregistre par l'Agent SDK. Mais les automatisations locales, comme le formatage après édition, cessent aussi. Pour les garder, place-les dans un plugin imposé par l'organisation, dont les hooks continuent de tourner : voir [emballer et distribuer](#/m/plugins-distribution). Enfin, `claude --bare` ne lance pas les hooks : un job dont l'audit repose sur eux ne doit pas utiliser cette option.
 
 ## Empiler les contrôles
 
-Un fichier peut sortir de la machine par quatre chemins : la commande `curl`, la même cachée dans `sh -c`, un script Python qui ouvre une socket, un serveur MCP local.
+Prends quatre chemins par lesquels un fichier peut sortir de la machine : la commande `curl`, la même cachée dans `sh -c`, un script Python qui ouvre une socket, un serveur MCP local.
 
 ```stack
 title: Plus un contrôle agit bas dans le système, moins il laisse de chemins à une fuite
@@ -174,20 +174,20 @@ row "Conteneur, réseau filtré : 4 sur 4"
 seg "les quatre chemins" 40 ok
 ```
 
-Garde quand même les trois premiers contrôles : ils ne servent pas qu'au réseau. La règle `deny` interdit aux outils de Claude un fichier, ou une commande telle qu'il l'écrit, et lui explique le refus. Seule, elle n'arrête ni un script ni un serveur MCP qui ouvre ce fichier. Le hook journalise et vérifie une condition métier. La sandbox limite aussi les écritures. Un cinquième contrôle agit hors de la machine : les **droits du token** d'accès au dépôt. Un token en lecture seule ne peut rien écrire, même si tout le reste a cédé.
+Garde quand même les trois premiers contrôles : ils ne servent pas qu'au réseau. La règle `deny` interdit à Claude un fichier, ou une commande telle qu'il l'écrit. Seule, elle n'arrête ni un script ni un serveur MCP qui ouvre ce fichier. Le hook journalise et vérifie une condition métier. La sandbox limite aussi les écritures. Un cinquième contrôle agit hors de la machine : les **droits du token** d'accès au dépôt. En lecture seule, il ne peut rien écrire dans le dépôt distant, même si tout le reste a cédé.
 
 ### La sandbox comme condition de démarrage
 
-La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manque, comme `bubblewrap` sous Linux, Claude Code exécute les commandes sans elle : seul `/status` affiche « Sandbox not running ». Trois clés changent cela :
+La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manque, comme `bubblewrap` sous Linux, Claude Code exécute les commandes hors sandbox, et c'est `/status` qui le montre, avec la ligne « Sandbox not running ». Trois clés changent ce comportement :
 
 - `sandbox.enabled: true` l'active ;
-- `sandbox.failIfUnavailable: true` refuse de démarrer si elle ne peut pas fonctionner ;
+- `sandbox.failIfUnavailable: true` empêche Claude Code de démarrer sur un poste ou un runner où elle ne peut pas fonctionner ;
 - `sandbox.allowUnsandboxedCommands: false` retire à Claude la possibilité de relancer une commande hors sandbox.
 
 Pour le réseau, ajoute `sandbox.network.allowManagedDomainsOnly: true`. Sans ce verrou, c'est le permission mode qui décide pour un hôte hors liste : Claude Code pose la question en `default`, refuse en `dontAsk` et laisse passer en `bypassPermissions`.
 
 ::: trap La sandbox de Bash n'est pas une frontière de sécurité
-Un dépôt piégé, qui influence les commandes, peut contourner la sandbox : la documentation officielle le dit. Elle ne couvre ni les hooks, ni les serveurs MCP locaux, ni les outils de fichiers et web de Claude. Un développeur peut encore exempter des commandes avec `excludedCommands`, et un domaine autorisé peut recevoir des données. Pour du code hostile, la frontière est un conteneur ou une VM, avec une sortie réseau filtrée.
+La documentation officielle le dit : un dépôt piégé, qui influence les commandes, peut la contourner. Elle ne couvre ni les hooks, ni les serveurs MCP locaux, ni les outils de fichiers et web de Claude. Un domaine autorisé peut aussi recevoir des données. Pour du code hostile, la frontière est un conteneur ou une VM, avec une sortie réseau filtrée.
 :::
 
 Sous Windows natif, la sandbox de Bash n'existe pas : avec `failIfUnavailable`, Claude Code n'y démarre plus, et il faut passer par WSL2.
@@ -232,12 +232,12 @@ Sous Windows natif, la sandbox de Bash n'existe pas : avec `failIfUnavailable`, 
   }
 }
 ```
-Chaque liste a son verrou, sauf les règles `Edit` et les `excludedCommands` du développeur.
+Cette politique ferme les trois listes. Le développeur peut encore élargir la sandbox, par exemple avec ses règles `Edit` ou avec `excludedCommands`, la liste des commandes exemptées.
 :::
 
 ## Router vers le modèle
 
-Claude Code peut appeler l'API d'Anthropic, Amazon Bedrock, Google Cloud (Vertex AI), Microsoft Foundry ou Claude Platform on AWS. Choisis celui où tes contrats, ta conformité et ta facturation sont déjà en place. Une variable comme `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX` ou `CLAUDE_CODE_USE_FOUNDRY` le sélectionne.
+Claude Code peut appeler l'API d'Anthropic ou passer par un cloud : Amazon Bedrock, Claude Platform on AWS, Google Cloud (Vertex AI) ou Microsoft Foundry. Choisis le fournisseur où tes contrats, ta conformité et ta facturation sont déjà en place. Une variable comme `CLAUDE_CODE_USE_BEDROCK` ou `CLAUDE_CODE_USE_VERTEX` le sélectionne.
 
 Une **LLM gateway** est un service que tu opères entre les postes et le fournisseur.
 
@@ -260,11 +260,13 @@ gw -> ver
 
 | Tu gagnes | Tu paies |
 |---|---|
-| Une seule clé fournisseur, gardée côté serveur | Un service critique de plus à garder disponible |
-| Des budgets, des quotas et un audit par personne ou par équipe | De la latence ajoutée à chaque appel |
-| Un changement de fournisseur sans toucher aux postes | Une mise à jour quand l'API ajoute un en-tête ou une fonction |
+| Des clés de fournisseur gardées côté serveur | Un service critique de plus à garder disponible |
+| Selon le produit, des budgets, des quotas et un audit par personne ou par équipe | De la latence ajoutée à chaque appel |
+| Un changement de fournisseur sans toucher aux postes, si la gateway leur présente toujours le format de l'API d'Anthropic | Une mise à jour quand l'API ajoute un en-tête ou une fonction |
 
-Si aucun de ces gains ne te sert, une gateway n'est qu'un point de panne de plus (*single point of failure*). La console ou ton cloud donnent déjà des limites de dépense.
+Si aucun de ces gains ne te sert, une gateway n'est qu'un point de panne de plus (*single point of failure*).
+
+Anthropic fournit une gateway à héberger toi-même, **Claude apps gateway**. Le développeur s'y connecte avec le compte de l'entreprise (SSO), et chaque groupe reçoit ses managed settings, même devant un cloud tiers. Elle ne convient pas à une CI, car la connexion s'approuve dans un navigateur.
 
 **Rendre la route obligatoire.** Définir `ANTHROPIC_BASE_URL` dans le profil shell propose un chemin sans l'imposer. Pour l'imposer, livre dans le même canal géré la liste des fournisseurs permis et l'adresse de la gateway :
 
@@ -275,11 +277,11 @@ Si aucun de ces gains ne te sert, une gateway n'est qu'un point de panne de plus
 }
 ```
 
-Une session réglée sur un fournisseur absent de la liste est refusée au démarrage. Livre ces deux clés par MDM ou par fichier. Dans la console seule, elles n'atteindraient pas une session déjà réglée sur Bedrock : elle ne consulte pas la console.
+Une session réglée sur un fournisseur absent de la liste est refusée au démarrage. Livre ces deux clés par MDM ou par fichier, car une session réglée sur Bedrock ne consulte pas la console.
 
 Sur un cloud tiers, **épingle les versions de modèle** (*model pinning*) avec `ANTHROPIC_DEFAULT_OPUS_MODEL` et ses équivalents. Sinon, un alias comme `opus` suit la valeur par défaut de Claude Code, qui peut viser un modèle pas encore activé dans ton compte. Décide toi-même du jour de la bascule, avec les evals de [migrer de modèle](#/m/migration-modele).
 
-Ces réglages ne s'appliquent qu'à Claude Code. Un script qui appelle l'API directement les ignore : pour le contrôler lui aussi, agis sur les clés et sur le réseau de sortie.
+Ces réglages ne s'appliquent qu'à Claude Code. Pour un script qui appelle l'API directement, agis sur les clés et sur le réseau de sortie.
 
 ## Voir l'usage et le coût
 
@@ -287,9 +289,9 @@ Ces réglages ne s'appliquent qu'à Claude Code. Un script qui appelle l'API dir
 |---|---|---|---|
 | Team ou Enterprise | Rapport de dépense | Limites dans les réglages d'organisation | Export CSV, API d'analytics sur Enterprise |
 | Claude Console | Page de coût | Limites d'organisation et de workspace | Tableau de bord Claude Code de la Console, Claude Code Analytics API |
-| Bedrock, Vertex AI, Foundry | Facturation du cloud | Budgets du cloud | **OpenTelemetry** ou gateway |
+| Bedrock, Vertex AI, Foundry | Facturation du cloud | Contrôles de budget du cloud | **OpenTelemetry** ou gateway |
 
-Les tableaux de bord d'Anthropic ne couvrent pas un cloud tiers. **OpenTelemetry**, le standard ouvert des métriques, des logs et des traces, fonctionne avec tous les fournisseurs.
+Les tableaux de bord d'Anthropic ne couvrent pas ces trois clouds. **OpenTelemetry**, le standard ouvert des métriques, des logs et des traces, fonctionne avec tous les fournisseurs.
 
 ```json
 {
@@ -311,17 +313,17 @@ Tu reçois des métriques comme `claude_code.token.usage`, `claude_code.cost.usa
 { "env": { "OTEL_RESOURCE_ATTRIBUTES": "department=paiements,team.id=checkout" } }
 ```
 
-Chaque clé devient un label sur chaque série de métriques. Quarante équipes ne posent aucun problème, mais un numéro de ticket ferait exploser le stockage. Une valeur ne contient ni espace ni virgule.
+Par défaut, chaque clé devient un label sur chaque série de métriques : quarante équipes passent sans peine, un numéro de ticket ferait exploser le stockage. Une valeur ne contient ni espace ni virgule.
 
-**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un appel d'outil a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lis-le par équipe pour corriger ta politique. Si l'équipe checkout approuve à la main 300 fois par semaine le même `npm test`, il manque une règle `allow`. Si les refus de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne nomme pas la règle qui a refusé, et la plupart des lectures ou écritures bloquées par une règle `deny` n'en envoient pas.
+**Ventiler par personne.** Avec un compte Claude, les données portent l'e-mail de la personne. Avec une clé API ou un cloud tiers, elles ne portent qu'un identifiant anonyme, `user.id` : ajoute l'identité dans la même variable, poste par poste (`enduser.id=…`), ou passe par une gateway qui identifie chacun.
+
+**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un appel d'outil a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lis-le par équipe pour corriger ta politique. Si l'équipe checkout approuve à la main 300 commandes Bash par semaine, il manque sans doute une règle `allow` (`OTEL_LOG_TOOL_DETAILS`, décrit plus bas, montre lesquelles). Si les refus de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne montre pas tous les refus : une lecture bloquée par une règle `deny` n'en produit en général pas.
 
 Prends trois précautions :
 
 - **Le coût est une estimation**, calculée au tarif public. Le réglage `modelPricing` y applique tes tarifs négociés. La facture reste la référence.
-- **Le contenu est masqué par défaut.** `OTEL_LOG_USER_PROMPTS` ajoute le texte des prompts et, si tu ne règles rien d'autre, celui des réponses. `OTEL_LOG_ASSISTANT_RESPONSES` à `0` garde les réponses masquées. `OTEL_LOG_TOOL_DETAILS` ajoute les commandes et les paramètres des outils. Pour activer l'une de ces variables, il te faut une base légale (*legal basis*, la raison que la loi admet pour traiter ces données), un accès limité à quelques personnes nommées et une conservation courte, de quelques jours. Détail dans [la conformité](#/m/conformite).
+- **Le contenu est masqué par défaut.** `OTEL_LOG_USER_PROMPTS` ajoute le texte des prompts et, si tu ne règles rien d'autre, celui des réponses. `OTEL_LOG_ASSISTANT_RESPONSES` à `0` garde les réponses masquées. `OTEL_LOG_TOOL_DETAILS` ajoute les commandes et les paramètres des outils. Avant d'enregistrer ces contenus, prévois une base légale (*legal basis*, la raison que la loi admet pour traiter ces données), un accès limité à quelques personnes nommées et une conservation courte. Détail dans [la conformité](#/m/conformite).
 - **Un dépôt ne peut ni activer la télémétrie, ni choisir sa destination.** Il peut encore couper un signal avec la valeur `none`, sauf si les managed settings fixent cette variable : règle-la donc au centre.
-
-Ne juge pas une équipe sur son seul volume : une forte consommation de tokens peut venir d'une équipe productive, ou de sessions dont personne ne vide le contexte.
 
 ## Headless et CI
 
@@ -342,10 +344,10 @@ claude -p "Relis le diff de cette branche. Rends les défauts bloquants." \
 | L'agent tente une action que personne n'a prévue | `dontAsk` et une allowlist courte |
 | Le dépôt apporte ses hooks et ses serveurs MCP | `--setting-sources user`, qui ignore les réglages du dépôt, ou `--bare`, qui en lit encore les règles et le bloc `env` |
 | L'agent tourne en boucle et la dépense monte | `--max-budget-usd`, un plafond calculé sur une estimation, et le délai maximal du job |
-| Une pull request externe fait sortir un secret | Un premier job analyse sans secret, avec un token en lecture. Un second publie |
-| Quelqu'un ajoute `--dangerously-skip-permissions` au workflow | `managed-settings.json` dans l'image du runner |
+| Une pull request externe fait sortir un secret | Un premier job analyse avec un token en lecture et, pour seul secret, l'accès au modèle, dont `claude -p` a besoin. Un second publie |
+| Quelqu'un ajoute `--dangerously-skip-permissions` au workflow | `permissions.disableBypassPermissionsMode: "disable"` dans le `managed-settings.json` de l'image du runner |
 
-L'auteur d'un workflow peut défaire les quatre premiers garde-fous. Le cinquième est hors de sa portée, tant qu'il ne choisit pas l'image. Le découpage en deux jobs : voir [sans surveillance](#/m/sans-surveillance).
+L'auteur d'un workflow peut défaire les quatre premiers garde-fous. Le cinquième est hors de sa portée à deux conditions : il ne choisit pas l'image, et le job n'a ni les droits root ni `sudo`, qui permettraient de modifier ce fichier. Le découpage en deux jobs est expliqué dans [sans surveillance](#/m/sans-surveillance).
 
 ### La même politique dans l'Agent SDK
 
@@ -357,7 +359,7 @@ const journaliser = async (input) => { console.error(input.tool_name); return {}
 const revue = query({
   prompt: "Relis la branche et classe les défauts par gravité",
   options: {
-    settingSources: [],                                 // rien du dépôt ni du poste
+    settingSources: [],                                 // ni réglages du dépôt, ni ceux de l'utilisateur
     permissionMode: "dontAsk",                          // refuse le reste
     tools: ["Read", "Grep", "Glob", "Agent"],           // ce qui existe
     allowedTools: ["Read", "Grep", "Glob", "Agent"],    // ce qui passe
@@ -369,29 +371,39 @@ const revue = query({
         maxTurns: 15,
       },
     },
-    hooks: { PreToolUse: [{ hooks: [journaliser] }] },  // voit tous les appels
+    hooks: { PreToolUse: [{ hooks: [journaliser] }] },  // journalise les appels d'outils
     maxBudgetUsd: 2,
   },
 });
-for await (const m of revue) if (m.type === "result") console.log(m.subtype);
+try {
+  for await (const m of revue) {
+    if (m.type !== "result") continue;
+    if (m.subtype === "success" && !m.is_error) console.log(m.result);
+    else { console.error("Échec :", m.subtype); process.exitCode = 1; }
+  }
+} catch (e) {
+  // budget ou tours épuisés : après le résultat, query() lève aussi une exception
+  console.error(e);
+  process.exitCode = 1;
+}
 ```
 
 Retiens quatre points pour l'examen :
 
-- `settingSources: []` écarte les réglages utilisateur, projet et local. Il **n'écarte pas** les managed settings : la politique de la machine s'applique aussi à ton service. Claude Code lit aussi toujours `~/.claude.json` et l'auto memory, les notes qu'il prend d'une session à l'autre. Ce n'est donc **pas une isolation entre clients** : donne à chaque client son propre système de fichiers, et ajoute `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
-- Si tu omets `settingSources`, tout est chargé, hooks du dépôt compris. Si tu as besoin du `CLAUDE.md`, ajoute `"project"` en connaissance de cause.
+- `settingSources: []` écarte les réglages utilisateur, projet et local. Il **n'écarte pas** les managed settings : la politique de la machine s'applique aussi à ton service. Claude Code lit encore `~/.claude.json` et, par défaut, l'auto memory, les notes qu'il prend d'une session à l'autre. Ce n'est donc **pas une isolation entre clients** : donne à chaque client son propre système de fichiers, et ajoute `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+- Si tu omets `settingSources`, ces trois niveaux sont chargés, hooks du dépôt compris. Si tu as besoin du `CLAUDE.md`, ajoute `"project"` en connaissance de cause.
 - `allowedTools` approuve des outils d'avance, alors que `tools` limite les outils intégrés qui existent. Le premier sans le second laisse Bash visible. Aucun des deux ne retire un outil MCP : utilise pour cela `disallowedTools` avec `mcp__*`.
-- `bypassPermissions` va de pair avec `allowDangerouslySkipPermissions: true`. Si tu vois l'un ou l'autre en revue de code, demande où est l'isolation.
+- `permissionMode: "bypassPermissions"` ouvre ce mode dès le départ, et `allowDangerouslySkipPermissions: true` permet d'y passer en cours de session. Si tu vois l'un ou l'autre en revue de code, demande où est l'isolation.
 
 ## Gouverner ce qui est partagé
 
-Un prompt copié dans douze dépôts devient douze prompts différents. Une Skill sans propriétaire donne avec assurance des consignes périmées. Plus un objet partagé **peut agir**, comme un serveur MCP, plus les conditions doivent être strictes.
+Un prompt copié dans douze dépôts devient douze prompts différents. Plus un objet partagé **peut agir**, comme un serveur MCP, plus les conditions doivent être strictes.
 
 | Objet | Exigences de qualité | Exigences de sûreté | Au moment du retrait |
 |---|---|---|---|
 | Prompt ou `CLAUDE.md` commun | Un cas d'usage, des exemples testés, une version | Aucun secret, aucune règle qui devrait être un hook | Il est retiré du dépôt source |
 | Skill | Des evals avec et sans la Skill | Une relecture des scripts embarqués | Elle est retirée de la marketplace **et** désinstallée des postes |
-| Serveur MCP | Des noms d'outils sans ambiguïté, des messages d'erreur utiles | Lecture seule d'abord, moindre privilège (*least privilege*), identité par personne, journal d'audit | Il entre dans `deniedMcpServers` |
+| Serveur MCP | Des noms d'outils sans ambiguïté, des messages d'erreur utiles | Lecture seule d'abord, moindre privilège (*least privilege*), identité par personne, journal d'audit | Il quitte l'allowlist gérée et entre dans `deniedMcpServers` |
 
 Le cycle est le même pour les trois :
 
@@ -401,7 +413,7 @@ Le cycle est le même pour les trois :
 4. **Revue périodique.** On lit la télémétrie, et on relance les evals à chaque changement de modèle. Un objet sans propriétaire ou sans usage est retiré.
 5. **Dépréciation** (*deprecation*). On annonce une date et un remplaçant, puis on bloque techniquement, sinon l'ancien objet reste utilisé.
 
-Un plugin retiré de la marketplace continue de tourner là où il est installé. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json`, et Claude Code le désinstallera dès que le poste aura mis à jour sa copie de la marketplace.
+Un plugin retiré de la marketplace continue de tourner là où il est installé. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json` : une fois sa copie de la marketplace à jour, le poste le désinstalle au démarrage d'une session. Un plugin imposé par les managed settings se retire dans ces réglages.
 
 **L'exception.** Une équipe a parfois une bonne raison de ne pas suivre la règle. Un refus la pousse vers un outil non déclaré, un accord oral vide la règle de son sens. Écris donc une exception (*waiver*). Exemple : l'équipe mobile veut un serveur MCP dont la revue n'est pas finie.
 
@@ -413,7 +425,7 @@ Un plugin retiré de la marketplace continue de tourner là où il est installé
 
 Sans date de fin, une exception devient une règle que personne n'a relue. Si dix équipes demandent la même, change la règle.
 
-**Mesurer le résultat, pas seulement l'adoption.** L'adoption dit que l'outil sert, pas qu'il aide. Suis aussi les défauts échappés (*escaped defects*, trouvés après la mise en production), le délai de livraison (*lead time*) et le taux de rollback, et compare le groupe pilote à une équipe semblable. Prends un pilote où 85 % des développeurs utilisent une Skill de revue : le délai passe de 5 à 4 jours, mais les défauts échappés de 2 à 5 pour cent changements. On corrige la Skill et on mesure de nouveau avant de généraliser.
+**Mesurer le résultat, pas seulement l'adoption.** L'adoption dit que l'outil sert, pas qu'il aide. Suis aussi les défauts échappés (*escaped defects*, trouvés après la mise en production), le délai de livraison (*lead time*) et le taux de rollback, et compare le groupe pilote à une équipe semblable. Exemple : 85 % des développeurs d'un pilote utilisent une Skill de revue. Le délai passe de 5 à 4 jours, mais les défauts échappés de 2 à 5 pour cent changements. On corrige la Skill et on mesure de nouveau avant de généraliser.
 
 ```matrix
 title: N'impose que ce qui est grave et identique pour toutes les équipes
@@ -426,16 +438,16 @@ bl "Proposer un défaut" "Modèle de départ, format des commits" ok
 br "Laisser libre" "Skills métier, sous-agents, style de travail" plain
 ```
 
-La politique se déploie comme du code : versionnée dans git, relue, puis essayée sur un groupe pilote. Sur une offre Enterprise, la console accepte une configuration par groupe. Ces configurations **ne fusionnent pas** : un membre en reçoit une seule, la mieux classée. Une interdiction commune doit donc figurer dans chacune, et dans la configuration générale qui sert aux autres.
+La politique se déploie comme du code : versionnée dans git, relue, puis essayée sur un groupe pilote. Sur une offre Enterprise, la console accepte une configuration par groupe. Ces configurations **ne fusionnent pas** : un membre en reçoit une seule, la mieux classée. Une interdiction commune doit donc figurer dans chacune, et dans la configuration générale.
 
 ::: case La règle qui valait partout, sauf en CI
 **Situation.** Une entreprise de 300 développeurs interdit `bypassPermissions` depuis la console claude.ai. Sur les postes, `/status` confirme la politique. Un audit trouve pourtant quatorze workflows de CI qui tournent avec `--dangerously-skip-permissions`. Les runners utilisent une clé API de la Claude Console.
 
-**Ce qu'on élimine.** Corriger les quatorze workflows n'empêche pas un quinzième. Écrire l'interdiction dans `CLAUDE.md` revient à compter sur la bonne volonté du modèle. Activer `forceRemoteSettingsRefresh` ne change rien : le téléchargement n'est pas en panne, la clé du runner appartient à une autre organisation.
+**Ce qu'on élimine.** Corriger les quatorze workflows n'empêche pas un quinzième. Écrite dans `CLAUDE.md`, l'interdiction ne serait qu'une consigne au modèle. Activer `forceRemoteSettingsRefresh` ne change rien : le téléchargement n'est pas en panne, la clé du runner appartient à une autre organisation.
 
 **Décision.** On dépose `managed-settings.json` dans l'image des runners, avec `disableBypassPermissionsMode`, les règles `deny` et la sandbox. Un test de l'image demande le mode interdit et **vérifie que `system/init` annonce `default`**. Les workflows passent à `dontAsk` avec leur allowlist, sinon ils ne feraient plus rien. Le token des runners perd le droit d'écrire sur la branche principale.
 
-**Ce qu'on n'a pas fait.** Remplacer la console partout : elle reste le bon canal pour les sessions cloud.
+**Ce qu'on n'a pas fait.** Remplacer la console partout : elle reste le bon canal pour les sessions cloud des développeurs.
 :::
 
 ## Pièges d'examen
@@ -459,8 +471,8 @@ La politique se déploie comme du code : versionnée dans git, relue, puis essay
 | Sandbox obligatoire | `enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false` |
 | Vraie frontière de sécurité | Un conteneur ou une VM avec une sortie réseau filtrée |
 | Route obligatoire | `allowedProviders` et l'adresse de la gateway, par MDM ou par fichier |
-| Usage par équipe | OpenTelemetry et `OTEL_RESOURCE_ATTRIBUTES`, fixé dans les managed settings de chaque groupe |
+| Usage par équipe | OpenTelemetry, avec `OTEL_RESOURCE_ATTRIBUTES` fixé pour chaque groupe |
 | Lancement en CI | `dontAsk`, allowlist courte, réglages du dépôt ignorés, budget |
-| Agent SDK | `settingSources: []` écarte les réglages du dépôt, pas les managed settings |
-| Sous-agent | Sans `tools`, il hérite de tous les outils ouverts aux sous-agents, MCP compris. Quelques-uns, comme `AskUserQuestion`, sont toujours retirés |
+| Agent SDK | `settingSources: []` écarte les réglages du dépôt et de l'utilisateur, pas les managed settings |
+| Sous-agent | Sans `tools`, il hérite des outils de la session ouverts aux sous-agents, MCP compris. Certains, comme `AskUserQuestion`, lui sont retirés |
 | Preuve qu'un outil aide | Défauts échappés, délai de livraison, taux de rollback |

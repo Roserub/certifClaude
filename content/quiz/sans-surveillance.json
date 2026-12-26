@@ -45,7 +45,11 @@
       "a": "La transcription seulement. Il ne lance aucune commande : la condition doit être démontrable dans la sortie, et un contrôle déterministe reste préférable."
     },
     {
-      "q": "Quelle combinaison de capacités ne jamais réunir dans un même job ?",
+      "q": "Objectif, planning ou événement : comment choisir ce qui pilote l'agent ?",
+      "a": "Objectif si une commande prouve la fin et que la durée est inconnue. Planning si le travail revient à date fixe. Événement si un système sait l'annoncer. Un planning ou un événement décide quand partir, un objectif décide quand s'arrêter."
+    },
+    {
+      "q": "Quelle combinaison de capacités éviter dans un même job ?",
       "a": "Lire du texte non fiable et détenir un droit d'écriture ou un secret de production. On sépare le diagnostic (agent) de l'action (code)."
     },
     {

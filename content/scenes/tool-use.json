@@ -18,7 +18,7 @@
       "flux": [["claude", "messages", "rose", "tool_use"], ["messages", "code", "rose"], ["code", "outil", "turq"]], "on": ["claude", "messages", "code", "outil"],
       "blocs": { "messages": "or.........." },
       "ecran": "\"stop_reason\": [v]\"tool_use\"[/],\n\"content\": [{\n  \"type\": \"tool_use\",\n  \"id\": \"toolu_01\",\n  \"name\": \"query_metrics\",\n  \"input\": {\n    \"service\": \"checkout\",\n    \"days\": [j]30[/]\n  }}]" },
-    { "leg": "L'outil refuse, et ton code renvoie « query failed ». Claude ne peut pas deviner pourquoi : <b>il réessaie au hasard</b>, encore et encore.",
+    { "leg": "L'outil refuse, et ton code renvoie « query failed ». Claude ne peut pas deviner pourquoi : ici, <b>il réessaie au hasard</b>, encore et encore.",
       "flux": [["outil", "code", "rouge"], ["code", "messages", "rouge", "tool_result"], ["messages", "claude", "rouge"], ["claude", "messages", "rose", "tool_use"], ["messages", "code", "rose"]], "on": ["outil", "code", "messages", "claude"], "mal": ["outil", "messages", "tours"],
       "blocs": { "messages": "orxrxrxrxrxr" }, "txt": { "tours": "40" },
       "ecran": "[j]// ce que Claude reçoit[/]\n[r]\"Error: query failed\"[/]\n\nappel  2   \"days\": 28  [r]échec[/]\nappel  3   \"days\": 31  [r]échec[/]\nappel  4   \"days\": 29  [r]échec[/]\n...\nappel 40\n[r]model_context_window_exceeded[/]" },

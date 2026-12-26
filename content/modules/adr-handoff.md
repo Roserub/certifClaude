@@ -13,6 +13,12 @@ sources:
     url: https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions
   - title: API and data retention (Claude Docs)
     url: https://platform.claude.com/docs/en/manage-claude/api-and-data-retention
+  - title: Prompt caching (Claude Docs)
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+  - title: Rate limits (Claude Docs)
+    url: https://platform.claude.com/docs/en/api/rate-limits
+  - title: Developer API keys (Claude Docs)
+    url: https://platform.claude.com/docs/en/manage-claude/api-keys
 ---
 
 ## En une minute
@@ -20,17 +26,17 @@ sources:
 - Un **ADR** (*Architecture Decision Record*) fixe une décision : contexte, options, choix, compromis (*trade-offs*), risque résiduel (*residual risk*). Il se lit en cinq minutes.
 - Le défaut à chercher d'abord est une contrainte oubliée : une **partie prenante** (*stakeholder*) l'a posée pendant une réunion, et la décision n'en parle pas.
 - Pour chaque affirmation sur Claude, dis si elle est **imposée** par le code, **mesurée** par une eval ou **supposée**. N'écris jamais une mesure comme une certitude.
-- Un ADR dit aussi **quand le rouvrir** : retrait du modèle, prix qui change, fonction nouvelle sur ta plateforme, seuil de qualité franchi, règle qui change.
+- Un ADR dit aussi **quand le rouvrir** (*review triggers*) : retrait du modèle, prix qui change, fonction nouvelle sur ta plateforme, seuil de qualité franchi, règle qui change.
 - Une passation (*operational handoff*) est complète si une personne d'astreinte (*on-call*) qui n'a jamais vu le projet peut **diagnostiquer, exécuter un rollback et changer de version** sans t'appeler.
 
 ## Ce que Claude change dans un ADR
 
-Michael Nygard a posé la forme courte de l'ADR : un fichier par décision, versionné avec le code, jamais réécrit après coup. Une décision qui change donne un nouvel ADR qui remplace l'ancien.
+Michael Nygard a posé la forme courte de l'ADR en 2011 : une ou deux pages par décision, dans un fichier rangé dans le dépôt du projet. Quand une décision change, on écrit un nouvel ADR. L'ancien reste lisible, avec le statut « remplacé ».
 
 Un composant qui repose sur un modèle ajoute trois difficultés.
 
-1. **La preuve est statistique.** « PostgreSQL gère nos transactions » se vérifie dans une documentation. « Claude classe bien nos tickets » se vérifie sur un jeu de cas, avec une version, une date et une marge d'erreur.
-2. **Le composant a une fin.** Un modèle sera retiré. Une décision fondée sur ses qualités expire avec lui.
+1. **La preuve est statistique.** « PostgreSQL gère nos transactions » se vérifie dans une documentation. « Claude classe bien nos tickets » se mesure sur un jeu de cas, avec une version, une date et une marge d'erreur.
+2. **Le composant a une fin.** Anthropic retire régulièrement ses anciens modèles. Une décision fondée sur les qualités d'un modèle expire avec lui.
 3. **Les parties prenantes sont nombreuses.** Juridique, sécurité, finance, exploitation et métier ont chacun une contrainte, souvent exprimée à l'oral pendant le recueil des besoins (*discovery*).
 
 Écris un ADR quand une décision est coûteuse à défaire : plateforme de déploiement, modèle, niveau d'autonomie d'un agent, validation humaine, méthode de recherche des documents, conservation des échanges. Le réglage d'une phrase du prompt n'en mérite pas un.
@@ -39,7 +45,7 @@ Un composant qui repose sur un modèle ajoute trois difficultés.
 
 | Section | Ce qu'on y met | Défaut habituel |
 |---|---|---|
-| Statut | Proposé, accepté, remplacé (*superseded*) par l'ADR n | Il reste « proposé » alors que le système est en production |
+| Statut | Proposé, accepté, abandonné (*deprecated*) ou remplacé (*superseded*) par l'ADR n | Il reste « proposé » alors que le système est en production |
 | Contexte | Le besoin, et une ligne par contrainte avec son **porteur**, la partie prenante qui l'exige | Une contrainte connue est oubliée |
 | Options | Deux ou trois options crédibles, avec ce qui les élimine | Il n'y a qu'un vrai choix, et une option faite pour perdre |
 | Décision | Une phrase à la voix active | On ne sait pas ce qui est décidé |
@@ -58,7 +64,7 @@ Un compromis se lit des deux côtés. Compare ces deux phrases.
 |---|---|
 | « Sonnet 5.6 est moins cher, mais un peu moins bon. » | « La finance gagne 0,06 euro par ticket, soit 600 euros par mois pour 10 000 tickets. Les clients perdent 2 points de réponses correctes, soit environ 200 réponses de plus à corriger chaque mois. Le support absorbe ce travail. » |
 
-La seconde phrase permet de décider : 600 euros valent-ils 200 corrections ? À dix minutes par correction, le support y passe 33 heures, et le gain disparaît sans doute. La première phrase cache cette question. Pour repérer un mauvais compromis, cherche le côté absent, la personne touchée et le chiffre.
+La seconde phrase permet de décider : 600 euros valent-ils 200 corrections ? À dix minutes par correction, le support y passe 33 heures. Le gain revient à 18 euros par heure de correction, sans doute moins que ce qu'elle coûte. La première phrase cache cette question. Pour repérer un mauvais compromis, cherche le côté absent, la personne touchée et le chiffre.
 
 ## Trouver la contrainte ignorée
 
@@ -94,11 +100,13 @@ q3 -> acc "non"
 
 | Partie prenante | Phrase typique dans les notes | Ce que l'ADR doit montrer |
 |---|---|---|
-| Juridique | « Aucun échange ne doit être conservé chez un tiers » | Modèle et plateforme compatibles avec la zero data retention (ZDR), l'accord sans conservation des échanges |
+| Juridique | « Aucun échange ne doit être conservé chez un tiers » | Un accord de zero data retention (ZDR), où le fournisseur ne garde pas les échanges après la réponse, et un modèle, une plateforme et des fonctions que cet accord couvre |
 | Exploitation | « Pas d'astreinte la nuit » | Mode dégradé (*degraded mode*) automatique, aucun agent qui bloque un flux nocturne |
 | Finance | « 0,15 euro par dossier au maximum » | Coût mesuré par dossier, en moyenne et au p95 |
 | Sécurité | « Aucun compte partagé vers le CRM » | Identité propre à l'agent, droits minimaux |
 | Métier | « Les litiges restent traités par une personne » | Règle qui envoie les litiges à une personne, et étape de validation |
+
+La ZDR a deux limites, à montrer au juridique avant qu'il signe. Anthropic peut quand même garder ce que la loi exige et les échanges signalés par ses systèmes de sûreté. De plus, certaines fonctions sont hors de l'accord, comme l'exécution de code hébergée ou les Skills déposées sur l'API.
 
 ::: trap Corriger la forme au lieu du fond
 Un schéma, plus de détails ou un comparatif de prix améliorent un ADR. Si une contrainte ferme est violée, aucune de ces améliorations ne suffit. Répare d'abord la contradiction.
@@ -124,7 +132,7 @@ Les phrases à corriger ressemblent à ceci :
 
 L'excès inverse est aussi un défaut. « Le modèle peut toujours se tromper » n'aide personne à décider. Un bon risque résiduel nomme l'événement, son effet, ce qui le limite, ce qui le détecte et **qui l'accepte**.
 
-Enfin, un score ne vaut que pour la configuration mesurée. Si le modèle ou le prompt change ensuite, le chiffre ne prouve plus rien. Relance l'eval, et note les versions à côté du résultat.
+Enfin, un score ne vaut que pour la configuration mesurée. Si le modèle ou le prompt change ensuite, l'ancien chiffre ne prouve rien sur la nouvelle version. Relance l'eval, et note les versions à côté du résultat.
 
 ## Un ADR complet, avant et après
 
@@ -151,10 +159,10 @@ L'agent pourra rembourser les clients jusqu'à 100 euros.
 
 Les défauts, du plus grave au moins grave :
 
-- **Une contrainte ferme est violée.** Au 26 décembre 2026, Opus 5.6 demande une conservation de 30 jours, sauf pour une organisation qu'Anthropic a admise à l'utiliser sans conservation. L'exigence du juridique est absente, et le choix la contredit.
+- **Une contrainte ferme est violée.** Au 26 décembre 2026, Opus 5.6 demande une conservation de 30 jours, sauf pour une organisation admise à l'utiliser sans conservation. L'exigence du juridique est absente, et le choix la contredit.
 - **Deux contraintes manquent** : le plafond de coût et la nuit sans astreinte.
 - **Deux affirmations sont trop sûres** : l'exactitude et la résistance à l'injection.
-- **Trois sections manquent** : les options écartées, les preuves et les conditions de réouverture.
+- **Cinq sections manquent** : options, preuves, compromis, risque résiduel et réouverture.
 - **Le plafond de 100 euros** est annoncé, mais l'ADR ne dit pas quel contrôle l'impose.
 
 ### Après
@@ -166,7 +174,8 @@ Décideurs : responsable support, juridique, sécurité, exploitation, finance
 
 ## Contexte et contraintes
 - Métier : répondre au niveau 1 en moins de 10 minutes.
-- Juridique : zero data retention chez le fournisseur. Ferme.
+- Juridique : zero data retention (ZDR) chez le fournisseur. Ferme.
+  Exceptions admises : obligation légale, échange signalé pour abus.
 - Finance : 0,15 euro par ticket au maximum, en moyenne mensuelle.
 - Exploitation : aucune intervention humaine entre 20 h et 7 h.
 - Volume prévu : 10 000 tickets par mois.
@@ -181,14 +190,17 @@ C. Haiku 5.5 : 84 %, sous notre plancher de 90 %.
 ## Décision
 Nous utilisons Sonnet 5.6. L'agent rédige et envoie les réponses de
 niveau 1. Il propose les remboursements ; une personne les approuve.
+Si l'agent tombe la nuit, les tickets restent en file jusqu'au matin.
 
 ## Preuves
 Jeu de test support-v7, 400 tickets de décembre, un passage chacun,
 juge calibré sur 120 cas notés par des humains. Mesuré le 11 janvier 2027.
 Intervalle à 95 % pour l'option B : de 89 à 94 % environ.
+Délai mesuré : 95 % des réponses en moins de 3 minutes.
 
 ## Compromis acceptés
-- Gagné par le juridique : aucun échange conservé chez le fournisseur.
+- Gagné par le juridique : les échanges ne sont pas conservés chez le
+  fournisseur, hors exceptions admises.
 - Gagné par la finance : 0,06 euro par ticket de moins que l'option A,
   soit 600 euros par mois.
 - Perdu par les clients et le support : environ 2 points de réponses
@@ -201,8 +213,8 @@ Intervalle à 95 % pour l'option B : de 89 à 94 % environ.
   refus de répondre sans source. Détection : 200 échanges relus par
   semaine. Accepté par le responsable support.
 - Ticket piégé qui oriente une réponse. 4 cas sur 200 en test.
-  Limite : aucun outil d'écriture sans approbation. Accepté par la
-  sécurité jusqu'au prochain test, en avril.
+  Limite : à part l'envoi de la réponse, aucune action sans
+  approbation. Accepté par la sécurité jusqu'au test d'avril.
 
 ## Rouvrir cette décision si
 - le taux de réponses correctes passe sous 90 % deux semaines de suite ;
@@ -215,7 +227,7 @@ Intervalle à 95 % pour l'option B : de 89 à 94 % environ.
 - on veut supprimer l'approbation des remboursements.
 ```
 
-La borne basse de l'intervalle, 89 %, passe un peu sous le plancher de 90 %. L'ADR le montre au lieu de le masquer, et la première condition de réouverture surveille exactement ce point. C'est ce que demande le programme : énoncer un risque sans se dire plus sûr que les mesures ne le permettent.
+La borne basse de l'intervalle, 89 %, passe un peu sous le plancher de 90 %. L'ADR le montre au lieu de le masquer, et la première condition de réouverture surveille exactement ce point. Le programme demande exactement cela : ne pas se dire plus sûr que les mesures.
 
 ```flow
 title: Un signal défini à l'avance rouvre la décision
@@ -244,35 +256,46 @@ Un déclencheur que personne ne regarde ne rouvre rien. Donne à chaque déclenc
 | Prix qui change, ou modèle moins cher à qualité égale | La finance et l'équipe plateforme, qui relance l'eval sur le candidat | À chaque sortie de modèle |
 | Fonction ajoutée sur ta plateforme | L'architecte, dans les notes de version | Chaque trimestre |
 | Dérive de la qualité | Le support, avec le score de l'échantillon relu | Chaque semaine |
-| Règle qui change | Le juridique | À chaque renouvellement de contrat |
+| Règle qui change | Le juridique | Dès qu'une loi ou un contrat change, et au moins une fois par an |
 
-Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Cette règle vaut sur l'API Claude et les plateformes qu'Anthropic opère. Amazon Bedrock, et Google Cloud dans sa version gérée par Google, fixent leurs propres dates : surveille leur page.
+Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Cette règle vaut sur l'API Claude et les plateformes qu'Anthropic opère. Amazon Bedrock, et Google Cloud dans sa version gérée par Google, fixent leurs propres dates. L'e-mail d'alerte ne part qu'aux clients de l'API Claude : sur une plateforme cloud, surveille toi-même la page.
 
-**Toute option écartée « faute de fonction » devient un déclencheur daté.** En décembre 2026, l'outil d'exécution de code hébergé par Anthropic n'est pas proposé avec les Messages sur Bedrock. Un ADR qui choisit pour cela une sandbox maison ajoute donc : « à revoir le 1er mars, ou dès que Bedrock propose cette fonction ». Sans cette ligne, l'équipe peut entretenir pendant des années une solution maison devenue inutile, et aucune de ses mesures ne l'avertit.
+**Toute option écartée « faute de fonction » devient un déclencheur daté.** En décembre 2026, l'outil d'exécution de code hébergé par Anthropic n'est pas proposé avec l'API Messages sur Bedrock. Un ADR qui choisit pour cette raison une sandbox maison ajoute donc : « à revoir le 1er mars, ou dès que Bedrock propose cette fonction ». Sans cette ligne, l'équipe peut entretenir pendant des années une solution maison devenue inutile, et aucune de ses mesures ne l'avertit.
 
 ## Passer la main
 
-Une passation transfère la capacité d'exploiter, pas seulement des documents. Le test est simple. Il est 3 heures du matin, le taux de refus vient de doubler, et tu es injoignable. La personne d'astreinte ouvre le dossier. Que peut-elle faire ?
+Une passation transfère la capacité d'exploiter, pas seulement des documents. L'équipe projet remet le système à l'exploitation, l'équipe qui le reçoit. Le test est simple. Il est 3 heures du matin, le taux de refus vient de doubler, et tu es injoignable. La personne d'astreinte ouvre le dossier. Que peut-elle faire ?
 
 ### Ce que contient le dossier
 
 | Élément | Contenu attendu | Ce qui bloque s'il manque |
 |---|---|---|
 | Architecture | Un schéma, et le chemin d'une requête du début à la fin | On ne sait pas où chercher la panne |
-| Hypothèses et ADR | Volumes, langues, types de demandes, ce qui est hors périmètre | On ne sait pas si un comportement est anormal |
+| Hypothèses et ADR | Volumes, langues, types de demandes, ce qui est hors périmètre (*out of scope*) | On ne sait pas si un comportement est anormal |
 | Dépendances | API, serveurs MCP, bases, avec version, propriétaire et SLA | On ne peut pas isoler la panne |
-| Configuration figée | Identifiant du modèle, effort, prompts, Skills, schémas d'outils | Aucun rollback n'est fiable |
-| Evals et seuils | Jeu de test, juge, commande de lancement, seuil d'acceptation | Aucun changement ne peut être validé |
+| Configuration figée | Identifiant du modèle, effort, cache, prompts, Skills, schémas d'outils | Aucun rollback n'est fiable |
+| Evals et seuils | Jeu de test, juge, commande de lancement, seuil d'acceptation (*acceptance threshold*) | Aucun changement ne peut être validé |
 | Tableaux de bord et alertes | Liens, valeur **normale** de chaque mesure, seuil, personne qui reçoit l'alerte | On ne sait pas si 4 % de refus est normal |
 | Runbooks | Symptôme, vérification, action, escalade | On improvise pendant l'incident |
-| Problèmes connus | Défauts acceptés, contournements, cas où l'agent échoue, travaux reportés | On refait à 3 heures une enquête déjà faite, ou on « corrige » un comportement voulu |
-| Secrets et accès | Emplacement, rotation, personne qui accorde l'accès, mais **jamais la valeur** | La prochaine rotation coupe le service |
-| Limites et quotas | Rate limits, plafond de dépense, part de chaque tenant | Une montée de charge devient une panne |
+| Problèmes connus (*known issues*) | Défauts acceptés, contournements, cas où l'agent échoue, travaux reportés | On refait à 3 heures une enquête déjà faite, ou on « corrige » un comportement voulu |
+| Secrets et accès | Emplacement, propriétaire, rotation, personne qui accorde l'accès, mais **jamais la valeur** | La prochaine rotation, ou un départ, coupe le service |
+| Limites et quotas | Rate limits, plafonds de dépense (celui de ton palier d'usage et le tien), part de chaque tenant | Une montée de charge devient une panne |
 | Coûts | Coût par unité de travail, budget, seuil d'alerte | Une dérive se découvre sur la facture |
 | Contacts | Métier, sécurité, fournisseur, avec l'autorité de chacun | Personne ne peut décider d'arrêter |
 | Dates | Retrait du modèle, fin de bêta, expiration des clés | Le système casse un jour connu d'avance |
 | Tâches récurrentes | Rafraîchissement de l'index, exports, scripts : où ils tournent, à quelle heure, quelle alerte si l'un d'eux manque | L'une de ces tâches s'arrête, et les données vieillissent sans aucune erreur |
 | Boucle de retour (*feedback loop*) | Où arrivent les réponses signalées comme fausses, qui les trie, comment elles deviennent des cas d'eval | Les signalements se perdent et la qualité baisse sans que personne le voie |
+
+### Transférer les accès
+
+Un agent peut s'arrêter le jour où le compte de son auteur est fermé. Sur l'API Claude, une clé personnelle (*personal key*) cesse de marcher quand son propriétaire quitte l'organisation. Une tâche planifiée cloud de Claude Code appartient, elle aussi, au compte de la personne qui l'a créée. Une clé de **compte de service** (*service account*) porte l'identité du système : elle survit aux départs. Le transfert se fait en quatre gestes, avant ton départ.
+
+1. **Inventorie** ce qui est au nom d'une personne : clés API, tâches planifiées, connecteurs, comptes d'administration de la Console et du cloud.
+2. **Recrée** les clés sous un compte de service. Une tâche planifiée cloud reste liée à une personne : recrée-la chez l'exploitation, ou passe-la dans ta CI.
+3. **Bascule** : déploie la nouvelle clé, désactive l'ancienne, vérifie que les appels passent encore, puis supprime-la. Une clé désactivée se réactive, une clé supprimée non.
+4. **Fais essayer** ses accès à l'exploitation, puis retire les droits de l'équipe projet à une date fixée.
+
+Mieux encore, une identité sans clé : voir [l'identité et les secrets](#/m/identite-secrets).
 
 ### Faire sortir les hypothèses que personne n'a écrites
 
@@ -280,7 +303,7 @@ Une hypothèse implicite (*implicit assumption*) est une condition que tout le m
 
 | Hypothèse | Ce qui casse si elle devient fausse | Signal qui la surveille |
 |---|---|---|
-| Volume prévu | Des erreurs 429 arrivent, et la file s'allonge | Part de la limite utilisée à l'heure de pointe |
+| Volume prévu | Des erreurs 429 (limite dépassée) arrivent, et la file s'allonge | Part de la limite utilisée à l'heure de pointe |
 | Langues des demandes | La qualité devient inconnue, car l'eval n'a jamais testé la nouvelle langue | Répartition des langues |
 | Format des documents | Des scans arrivent à la place de PDF avec du texte, et l'extraction échoue | Part de documents sans texte extractible |
 | Fraîcheur de l'index | Les réponses sont périmées, sans aucune erreur visible | Âge du dernier rafraîchissement |
@@ -291,19 +314,24 @@ Vérifie surtout la dernière ligne. L'ADR accepte un risque parce qu'une person
 
 ### Figer ce qui définit le comportement
 
-En GitOps, tu ne déploies pas `latest`. Le comportement d'un système Claude dépend de plusieurs artefacts qui changent séparément : le modèle, le prompt, les outils, les Skills, l'index de recherche et le juge. Regroupe-les dans un **manifeste de version** (*release manifest*), comme un lockfile.
+En GitOps, tu ne déploies pas `latest`. Le comportement et le coût d'un système Claude dépendent de plusieurs éléments qui changent séparément : le modèle et son effort, le prompt, les réglages de cache, les outils, les Skills et l'index de recherche. Regroupe-les, avec l'eval et son juge, dans un **manifeste de version** (*release manifest*), comme un lockfile.
 
 ```yaml
 release: support-agent 2.4.0
 modele:
   id: claude-sonnet-5-6
   effort: medium
+  retrait: pas avant le 21/12/2027   # page relue chaque mois
 prompts:
   system: prompts/system.md@9f3c2e1
+cache:
+  breakpoint: fin du system prompt   # rien de variable avant
+  duree: 5m                          # ou 1h
+  lecture_normale: 0.85              # part de l'entrée relue
 outils:
   crm-mcp: 1.8.2          # version du serveur, schémas inclus
 skills:
-  politique-retours: skver_01Ab...   # identifiant de version
+  politique-retours: skills/retours@4b7d10e   # commit du dépôt
 retrieval:
   index: kb-2027-01-05
 eval:
@@ -314,22 +342,35 @@ rollback: support-agent 2.3.2
 adr: ADR-019
 ```
 
-Un identifiant de modèle figé protège d'un changement de version involontaire. Depuis la génération 4.6, un identifiant sans date comme `claude-sonnet-5-6` est déjà une version figée. Pour les modèles plus anciens, sur l'API Claude, le nom court est un alias : fige l'identifiant qui porte la date (*pinning*). L'infrastructure autour du modèle peut quand même évoluer et changer un peu le comportement, donc garde la surveillance. L'identifiant ne protège pas non plus du retrait : à la date prévue, les appels échouent. La date de retrait, ou la consigne de la vérifier chaque mois, fait donc partie du dossier, avec un propriétaire.
+Un identifiant de modèle figé protège d'un changement de version involontaire. Depuis la génération 4.6, un identifiant sans date comme `claude-sonnet-5-6` est déjà une version figée. Pour les modèles plus anciens, sur l'API Claude, le nom court est un alias : fige l'identifiant qui porte la date (*pinning*). L'infrastructure autour du modèle peut quand même évoluer et changer un peu le comportement, donc garde la surveillance. L'identifiant ne protège pas non plus du retrait : une fois le modèle retiré, les appels échouent. Le dossier donne donc la date de retrait, ou « pas avant » tant qu'aucune n'est annoncée, et nomme la personne qui relit la page chaque mois.
+
+La Skill de l'exemple est un dossier du dépôt, figé par son commit. Une Skill déposée sur l'API Claude se fige par son identifiant de version (`skver_…`), au lieu de `latest`. L'ADR-019 exclut cette voie, que la ZDR ne couvre pas.
+
+**Pourquoi noter le cache.** Le prompt caching relit à bas prix le début du prompt, s'il est identique jusqu'au breakpoint, la marque qui ferme la partie gardée. Suppose qu'après ton départ, quelqu'un ajoute l'heure exacte en tête du system prompt. Ce début change alors à chaque requête : rien n'est relu, tout est réécrit. Les réponses restent justes et aucune erreur ne s'affiche. Seule la facture le montre.
+
+Prends un appel à Sonnet 5.6 avec 10 000 tokens en cache, 500 tokens nouveaux et 300 tokens de sortie. Son prix passe de 0,005 à 0,029 dollar, presque six fois plus. Sur ce modèle, écrire un token dans le cache de 5 minutes coûte 25 fois plus que le relire (prix de décembre 2026).
+
+- **La place du breakpoint** dit à l'équipe où ne rien ajouter de variable.
+- **La durée** se choisit d'après l'écart entre deux requêtes qui partagent ce début. Sous 5 minutes, prends 5 minutes : chaque lecture relance la durée sans frais. Entre 5 minutes et 1 heure, prends 1 heure, même si l'écriture coûte plus cher.
+- **Le taux de lecture normal** (*cache hit rate*) sert d'alerte : s'il chute après un déploiement, l'astreinte fait un rollback.
+
+L'effort se fige pour une raison proche : le changer modifie la qualité et le coût, et peut aussi faire perdre le cache. Voir [le prompt caching](#/m/prompt-caching).
 
 ### Des runbooks propres à Claude
 
-Les runbooks classiques couvrent les erreurs 5xx et la latence. Ajoute les pannes que ton équipe n'a jamais vues.
+Les runbooks classiques couvrent les erreurs 5xx et la latence. Ajoute les pannes propres à Claude.
 
 | Symptôme | Première vérification | Action permise à l'astreinte |
 |---|---|---|
-| Hausse des 429 (limite dépassée) | Quelle limite est atteinte : requêtes, tokens d'entrée ou de sortie, montée trop rapide, dépense du mois ? | Réduire la concurrence, suspendre les traitements différés |
+| Hausse des 429 | Quelle limite est atteinte : requêtes, tokens d'entrée ou de sortie, montée trop rapide ? | Réduire la concurrence, suspendre les traitements différés |
+| Tous les appels échouent d'un coup, en 429 ou en 400 | Le message parle-t-il d'un plafond de dépense ? Sur l'API Claude, celui de ton palier d'usage renvoie un 429, celui que tu as fixé un 400 | Ne pas relancer. Appeler la personne qui peut relever le plafond, activer le mode dégradé |
 | Hausse des 529 (API surchargée) | Que dit la page d'état du fournisseur ? | Activer le mode dégradé |
-| Hausse de `refusal` (réponse arrêtée pour sûreté) | Le type de demande, le prompt ou le modèle a-t-il changé ? | Faire un rollback, ou router vers un humain |
-| Coût par ticket en hausse | Le taux de lecture du cache ou le nombre de tours a-t-il bougé ? | Faire un rollback, ou baisser le plafond de tours |
+| Hausse de `refusal` (réponse arrêtée pour sûreté) | Le type de demande, le prompt ou le modèle a-t-il changé ? | Faire un rollback, ou basculer vers le modèle de fallback prévu, ou vers une personne |
+| Coût par ticket en hausse | Le taux de lecture du cache, l'effort ou le nombre de tours a-t-il bougé ? | Faire un rollback, ou baisser le plafond de tours |
 | Qualité en baisse sans erreur | Y a-t-il un nouveau déploiement, un nouvel index, d'autres demandes ? | Lancer l'eval, ouvrir un incident |
 | L'agent fait une action nuisible | Quel outil, depuis quand, pour combien de clients ? | Actionner le [kill switch](#/m/incidents), l'interrupteur de cet outil, déjà testé, avec un droit accordé d'avance |
 
-Un interrupteur ne doit couper que ce qui est en cause. Si l'agent partage son compte de service avec la facturation, désactiver ce compte arrête aussi la facturation, et personne n'osera le faire. Donne à l'agent sa propre identité avant la passation. Le déroulé complet est dans [les incidents](#/m/incidents).
+Un interrupteur ne doit couper que ce qui est en cause. Si l'agent partage son compte de service avec la facturation, désactiver ce compte arrête aussi la facturation, et personne n'osera le faire. Donne à l'agent sa propre identité avant la passation.
 
 ## Trouver l'élément qui bloque
 
@@ -356,7 +397,7 @@ Ensuite, joue quatre scénarios sur le dossier. Celui qui s'arrête faute d'info
 | Un prompt à modifier | La même eval et le même seuil | **Absents** : l'équipe doit t'appeler |
 
 ::: case Le modèle retiré dans cinq semaines
-**Situation.** Une équipe projet remet un agent d'extraction de contrats à l'exploitation. Le dossier contient : le schéma d'architecture, l'ADR, un runbook pour les 429 et les 5xx, l'emplacement des clés dans Vault avec leur procédure de rotation, les quotas, le coût par contrat et les contacts. L'identifiant du modèle est figé. Le retrait de ce modèle est annoncé dans cinq semaines. Une ligne dit : « La qualité a été validée par le métier en septembre. »
+**Situation.** Une équipe projet remet un agent d'extraction de contrats à l'exploitation. Le dossier contient : le schéma d'architecture, l'ADR, un runbook pour les 429 et les 5xx, l'emplacement des clés dans HashiCorp Vault avec leur procédure de rotation, les quotas, le coût par contrat et les contacts. L'identifiant du modèle est figé. Le retrait de ce modèle, déjà annoncé, tombe dans cinq semaines. Une ligne dit : « La qualité a été validée par le métier en septembre. »
 
 **Ce qu'on élimine.** Les accès, les limites et les pannes courantes sont couverts. Le schéma pourrait être plus détaillé, mais l'équipe peut lire le code. L'ADR existe.
 
@@ -364,7 +405,7 @@ Ensuite, joue quatre scénarios sur le dossier. Celui qui s'arrête faute d'info
 
 **Décision.** Avant la signature de la passation, l'équipe projet livre le jeu de contrats annotés, la commande qui lance l'eval, le résultat de référence du modèle actuel, le seuil d'acceptation et la personne du métier qui tranche les cas limites. Elle ajoute un propriétaire et un rappel pour la date de retrait. Puis l'exploitation lance l'eval **elle-même**, une fois, pendant que l'équipe projet est encore là.
 
-**Ce qu'on n'a pas fait.** On n'a pas renoncé à la version figée pour « suivre automatiquement » le dernier modèle : le comportement changerait sans contrôle. On n'a pas prolongé l'astreinte de l'équipe projet : cela repousse le problème sans le résoudre.
+**Ce qu'on n'a pas fait.** On n'a pas remplacé la version figée par un code qui prend toujours le dernier modèle : le comportement changerait sans contrôle. On n'a pas prolongé l'astreinte de l'équipe projet : ce délai repousse le problème sans le résoudre.
 :::
 
 ### Prouver la passation
@@ -391,13 +432,14 @@ note p,e "on signe quand il ne reste aucune question" ok
 
 - Les hypothèses sont écrites, chacune avec son signal, ainsi que ce qui est hors périmètre. Le dossier renvoie à l'ADR en vigueur.
 - Chaque dépendance a une version, un propriétaire et un comportement prévu en cas de panne.
-- Le manifeste fige modèle, effort, prompts, outils, Skills, index et juge.
+- Le manifeste fige modèle, effort, cache, prompts, outils, Skills, index et juge.
 - Le rollback a été **exécuté** par l'équipe qui reçoit.
 - L'eval se lance avec une commande, et le seuil d'acceptation est chiffré.
-- Les runbooks couvrent 429, 529, `refusal`, coût et qualité.
+- Les runbooks couvrent 429, 529, plafond de dépense, `refusal`, coût et qualité.
 - Chaque mesure du tableau de bord a sa valeur normale, son seuil et une personne qui reçoit l'alerte.
 - Les problèmes connus et leurs contournements sont listés.
 - Les secrets sont référencés, jamais copiés. La rotation a un propriétaire.
+- Aucun accès ne dépend du compte d'une personne qui part. L'exploitation a essayé les siens.
 - Les limites, le plafond de dépense et le coût par unité sont notés avec leur seuil d'alerte.
 - Les dates de retrait et d'expiration sont dans un calendrier suivi.
 - Une personne nommée peut décider d'arrêter le système.
@@ -406,17 +448,18 @@ note p,e "on signe quand il ne reste aucune question" ok
 
 - **« Accepter l'ADR et surveiller »** ne convient pas quand une contrainte ferme est violée. Surveiller une non-conformité ne la rend pas conforme.
 - **« Risque résiduel : aucun »** est presque toujours faux. **« Le modèle peut se tromper »** est trop vague pour être utile.
-- **Modifier un ADR accepté** efface l'historique. On en écrit un nouveau, qui remplace l'ancien.
+- **Réécrire un ADR accepté** cache ce qui avait été décidé, et pourquoi. On en écrit un nouveau. Dans l'ancien, seul le statut change.
 - **Un mot de passe dans le dossier** est une faute de sécurité, même si le dossier est « interne ».
 - **« Ajouter de la documentation »** est trop général. La bonne réponse nomme l'élément absent et l'action qu'il empêche.
 - **« Le code est la documentation »** ne donne ni les seuils, ni les raisons, ni l'autorité de décision.
 - **Une version de modèle figée sans date de retrait** donne une fausse impression de stabilité.
+- **Une clé au nom d'un collègue** marche le jour de la passation, et s'arrête le jour de son départ.
 
 ## Fiche de révision
 
 | À savoir | Règle |
 |---|---|
-| ADR | Une décision par fichier, versionnée. On ne la réécrit pas, on la remplace par une nouvelle |
+| ADR | Une décision par fichier, dans le dépôt. On ne la réécrit pas : une nouvelle la remplace, et l'ancienne change de statut |
 | Contrainte ignorée | Écris une ligne par partie prenante, puis cherche où l'ADR y répond |
 | Contrainte ferme violée | Change la décision, n'ajoute pas une note |
 | Compromis | Il est certain. Écris le gain et la perte, pour qui, avec un ordre de grandeur |
@@ -428,7 +471,9 @@ note p,e "on signe quand il ne reste aucune question" ok
 | Hypothèse implicite | Écris ce qui doit rester vrai, ce qui casse sinon, et le signal qui le montre |
 | Dossier de passation | Il contient aussi les tableaux de bord (valeur normale, seuil, destinataire) et les problèmes connus |
 | Test de passation | L'astreinte agit seule à 3 heures du matin |
-| Manifeste | Modèle, effort, prompts, outils, Skills, index, juge |
+| Manifeste | Modèle et date de retrait, effort, cache, prompts, outils, Skills, index, eval et juge, version de rollback |
+| Cache au dossier | Place du breakpoint, durée, taux de lecture normal. Une valeur variable avant le breakpoint multiplie le coût sans aucune erreur |
+| Accès | Au nom d'un compte de service, essayés par l'équipe qui reçoit. Ceux de l'équipe projet sont retirés à une date fixée |
 | Absence bloquante | L'équipe ne peut pas reconstruire l'information **et** en a besoin sous pression |
 | Preuve de passation | L'équipe qui reçoit a lancé l'eval et le rollback elle-même |
 

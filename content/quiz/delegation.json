@@ -5,12 +5,12 @@
     {"q": "Quel acteur prend une règle exacte, comme un plafond ou un calcul de dates ?", "a": "Le code. Il coûte moins cher, donne chaque fois le même résultat, et impose la règle au lieu de la suggérer."},
     {"q": "Que faut-il à un valideur humain pour que sa validation compte ?", "a": "L'information, la compétence, le temps, et le pouvoir de dire non."},
     {"q": "Quels chiffres trahissent une validation de pure forme ?", "a": "Un temps médian de quelques secondes et un taux d'accord proche de 100 %."},
-    {"q": "Qu'est-ce que le biais d'automatisation (automation bias) ?", "a": "La tendance à approuver ce que propose la machine sans vérifier, surtout quand le temps manque. On la traite en réduisant le nombre de cas à valider."},
+    {"q": "Qu'est-ce que le biais d'automatisation (automation bias) ?", "a": "La tendance à approuver ce que propose la machine sans vérifier, surtout quand le temps manque. On la réduit en limitant le nombre de cas à valider."},
     {"q": "Zéro erreur sur 300 cas : quel taux d'erreur reste possible à 95 % de confiance ?", "a": "Environ 1 %, soit 3 divisé par 300 (règle des 3/n)."},
     {"q": "Quels sont les cinq paliers d'autonomie de ce cours ?", "a": "Shadow mode, prépare, agit sur accord, agit dans des bornes, agit sous alerte."},
     {"q": "Pourquoi un changement de modèle fait-il redescendre d'un palier ?", "a": "La preuve portait sur l'ancien système. Il faut la refaire, au moins sur les cas sensibles."},
     {"q": "Que sont les 4D du cadre AI Fluency ?", "a": "Delegation, Description, Discernment, Diligence."},
-    {"q": "Managed Agents : quelle politique d'outil garantit qu'une personne voit l'appel avant son exécution ?", "a": "`always_ask`. Le mode `auto` peut exécuter un appel jugé sûr sans que personne ne le voie."}
+    {"q": "Managed Agents : quelle politique d'outil garantit qu'une personne voit l'appel avant son exécution ?", "a": "`always_ask`, si ton application montre l'appel à une personne avant de répondre. Le mode `auto` peut laisser passer un appel jugé sûr sans que personne ne le voie."}
   ],
   "questions": [
     {

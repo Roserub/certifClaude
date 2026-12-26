@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Une donnée est utile à chaque requête. Quel mécanisme ?",
-      "a": "Ton code la lit avant l'appel et la met dans le prompt. Passer par un outil gaspillerait un aller-retour, et le modèle pourrait l'oublier."
+      "a": "Ton code la lit avant l'appel et la met dans le prompt. Passer par un outil gaspillerait un aller-retour, et le modèle pourrait oublier de l'appeler."
     },
     {
       "q": "Outil natif ou serveur MCP ?",
@@ -29,12 +29,16 @@
       "a": "Non. MCP relie un agent à des outils et des données. A2A relie un agent à un autre agent."
     },
     {
+      "q": "Un serveur MCP livré en stdio à quatre équipes donne-t-il un journal commun ?",
+      "a": "Non. Chaque client lance sa copie, avec sa version et son journal. Une gouvernance commune demande un serveur distant, et un compte propre à chaque agent."
+    },
+    {
       "q": "D'où vient surtout la latence d'une tâche avec outils ?",
       "a": "Du nombre de tours de modèle. Le protocole ne joue que sur le temps d'exécution de chaque appel."
     },
     {
       "q": "D'où doit venir l'identité du client dans un outil ?",
-      "a": "De la session authentifiée, jamais d'un argument rempli par le modèle."
+      "a": "De la session authentifiée, jamais d'un argument rempli par le modèle. Sans personne connectée, l'agent agit sous son propre compte."
     },
     {
       "q": "Qu'est-ce qu'un confused deputy ?",
@@ -42,11 +46,11 @@
     },
     {
       "q": "Bedrock est imposé et tu as des serveurs MCP. Que faire ?",
-      "a": "Garder les serveurs et faire tourner le client MCP dans ton application, puisque le MCP connector n'y est pas disponible."
+      "a": "Garder les serveurs et faire tourner le client MCP dans ton application, puisque le MCP connector n'y est pas disponible. Même réponse avec ZDR ou HIPAA, qui ne le couvrent pas."
     },
     {
       "q": "Une task A2A se met en pause parce qu'il manque une précision. Que fait ton code ?",
-      "a": "Il fournit la précision avec le même identifiant de task. La task attend, elle n'a pas échoué."
+      "a": "Il vérifie que le contrat permet de l'envoyer, puis répond avec le même identifiant de task. La task attend, elle n'a pas échoué."
     },
     {
       "q": "Exposition d'identifiants, escalade de privilèges : quelle différence ?",

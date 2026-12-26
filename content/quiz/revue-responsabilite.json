@@ -6,7 +6,7 @@
     },
     {
       "q": "Que mesurent la précision (*precision*) et le rappel (*recall*) d'une revue IA ?",
-      "a": "Précision = vraies alertes ÷ alertes émises. Elle autorise à bloquer. Rappel = vrais défauts trouvés ÷ tous les vrais défauts, y compris ceux qui ont échappé à tout le monde. Il autorise à retirer l'humain."
+      "a": "Précision = vraies alertes ÷ alertes émises. Elle autorise à bloquer. Rappel = vrais défauts trouvés ÷ tous les vrais défauts, y compris ceux qui ont échappé à tout le monde. Il autorise à se passer de la relecture humaine."
     },
     {
       "q": "Pourquoi la revue humaine seule ne suffit-elle pas comme référence (*ground truth*) ?",
@@ -26,7 +26,7 @@
     },
     {
       "q": "Quel réglage ferme le trou « approuvé, puis l'agent pousse un nouveau commit » ?",
-      "a": "Annuler les approbations à chaque push, et exiger l'approbation de quelqu'un d'autre que l'auteur du dernier push."
+      "a": "Annuler les approbations à chaque push qui change le diff, ou exiger l'approbation de quelqu'un d'autre que l'auteur du dernier push."
     },
     {
       "q": "L'attribution « Co-Authored-By » règle-t-elle la responsabilité ?",
@@ -45,7 +45,7 @@
       "a": "L'auteur est le bot, donc la personne qui a lancé l'agent peut approuver son propre travail. Sur le risque élevé, il faut un second humain."
     },
     {
-      "q": "Quelles sont les quatre conditions d'une approbation valable ?",
+      "q": "Quelles sont les quatre conditions d'une approbation valable sur un changement risqué ?",
       "a": "Elle vient d'une personne, extérieure au changement, qui a vu le dernier commit et qui est code owner des chemins touchés."
     },
     {
@@ -55,7 +55,9 @@
     {
       "q": "Pourquoi ni l'interdiction de l'IA ni la part de code généré ne règlent-elles la responsabilité ?",
       "a": "Interdite, l'IA risque de servir sans être déclarée. Et un volume ne dit ni si le code est juste, ni qui en répond. Il faut un propriétaire nommé et des contrôles réels."
-    }
+    },
+    {"q": "Quelle consigne donner à un relecteur IA, et pourquoi exiger une preuve ?", "a": "« Trouve une entrée qui casse ce changement, et montre-la. » Un relecteur invité à confirmer dit oui. Un relecteur à qui l'on demande des problèmes en trouve presque toujours : la preuve écarte les fausses alertes."},
+    {"q": "À quoi reconnaît-on une CI verte obtenue en affaiblissant les tests ?", "a": "Une assertion retirée ou élargie, un test ignoré ou supprimé, un seuil baissé, un mock à la place du code testé. Les tests d'acceptation se verrouillent par une règle `deny` ou un hook, et surtout par un check requis sur le diff."}
   ],
   "questions": [
     {

@@ -13,6 +13,10 @@
       "a": "Au prix de la sortie quand il est généré. S'il reste dans l'historique, il est ensuite facturé en entrée aux tours suivants."
     },
     {
+      "q": "Dans un traitement en plusieurs étapes, laquelle optimiser d'abord ?",
+      "a": "Celle qui pèse le plus en dollars, ou en secondes si le délai est le problème. Pas la plus appelée : un petit modèle peut faire 70 % des appels et 5 % de la dépense. Regarde ensuite quel type de token domine dans cette étape."
+    },
+    {
       "q": "Quels leviers de coût ne touchent pas à la qualité ?",
       "a": "Le prompt caching, le retrait des tokens inutiles et le batch. On les applique avant l'effort et le changement de modèle."
     },
@@ -30,7 +34,11 @@
     },
     {
       "q": "Quelle limite a le batch pour un agent ?",
-      "a": "Une requête donne une réponse : pas de boucle avec tes propres outils. Les outils serveur, eux, fonctionnent. Et les 24 heures sont une expiration, pas une garantie."
+      "a": "Une requête donne une réponse : pas de boucle avec tes propres outils. Les outils serveur, eux, fonctionnent. Au bout de 24 heures, une requête non traitée expire, et aucun résultat n'est lisible avant la fin du lot ou son annulation."
+    },
+    {
+      "q": "Quel coût la remise de 50 % du batch cache-t-elle ?",
+      "a": "Une seconde chaîne à maintenir à côté du temps réel : dépôt, suivi, `custom_id`, relance des requêtes expirées au plein tarif. Si l'économie du mois est plus petite que ce travail, garde seulement le temps réel."
     },
     {
       "q": "Comment appliquer un budget strict par tenant ?",
@@ -38,11 +46,11 @@
     },
     {
       "q": "À quoi sert la Usage and Cost Analytics API ?",
-      "a": "À réconcilier les tokens et les dollars de l'organisation, par modèle, workspace ou clé. Ses chiffres arrivent trop tard pour bloquer un dépassement."
+      "a": "À réconcilier les tokens et les dollars de l'organisation, par modèle, workspace, clé ou type de token. Ses chiffres arrivent trop tard pour bloquer un dépassement."
     },
     {
       "q": "Que faire d'une erreur 429 `enforced_spend_limit_reached` ?",
-      "a": "Ne réessaie pas : c'est le plafond de dépense mensuel, pas un rate limit. Il faut relever le plafond ou passer en mode réduit."
+      "a": "Ne réessaie pas : c'est le plafond de dépense mensuel de ton palier, pas un rate limit. Il faut relever le plafond, ou se passer de Claude jusqu'au mois suivant."
     },
     {
       "q": "Comment tester qu'une option tient sous un plafond mensuel ?",

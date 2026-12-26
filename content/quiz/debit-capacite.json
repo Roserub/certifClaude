@@ -1,7 +1,7 @@
 {
   "cards": [
     {
-      "q": "Quels tokens comptent dans l'ITPM ?",
+      "q": "Sur l'API Claude, quels tokens comptent dans l'ITPM ?",
       "a": "`input_tokens` et `cache_creation_input_tokens`. Les `cache_read_input_tokens` ne comptent pas."
     },
     {
@@ -22,15 +22,15 @@
     },
     {
       "q": "Qu'est-ce qu'une ramp limit ?",
-      "a": "Une limite sur la vitesse de croissance de ton usage d'un modèle. Elle renvoie un 429 `ramp_limit_exceeded` même sous le quota. On augmente le trafic par étapes."
+      "a": "Une limite sur la vitesse de croissance de ton usage d'un modèle, en tokens. Elle renvoie un 429 `ramp_limit_exceeded` même sous le quota. On attend `retry-after`, puis on augmente par étapes."
     },
     {
       "q": "Une limite de workspace réserve-t-elle de la capacité ?",
-      "a": "Non, elle plafonne ce workspace. Elle protège les autres, et ne dépasse jamais la limite de l'organisation."
+      "a": "Non, elle plafonne ce workspace. Elle protège les autres, et ne relève pas la limite de l'organisation."
     },
     {
       "q": "Combien d'appels simultanés pour 20 requêtes par seconde de 15 secondes ?",
-      "a": "300 : débit multiplié par durée. Un pool plus petit limite le débit sans produire de 429."
+      "a": "300 : débit multiplié par durée (*Little's law*). Un pool plus petit limite le débit sans produire de 429."
     },
     {
       "q": "Comment relier un résultat de batch à sa requête ?",
@@ -42,7 +42,7 @@
     },
     {
       "q": "Pourquoi un `succeeded` de batch n'est-il pas toujours exploitable ?",
-      "a": "Il peut porter `stop_reason: \"max_tokens\"` ou `\"refusal\"`. On lit `stop_reason` comme pour un appel direct."
+      "a": "Il peut porter `stop_reason: \"max_tokens\"` ou `\"refusal\"`. On lit `stop_reason` comme pour un appel direct. Un refus se renvoie en général à un autre modèle."
     },
     {
       "q": "Quel est le bon outil contre un noisy neighbor ?",
@@ -62,7 +62,7 @@
     },
     {
       "q": "Pourquoi un palier d'usage peut-il ne pas suffire alors que ses limites par minute conviennent ?",
-      "a": "Il a aussi un plafond de dépense mensuel. Une fois atteint, l'API renvoie des 429 sans `retry-after` jusqu'au mois suivant ou jusqu'à un palier plus haut."
+      "a": "Il a aussi un plafond de dépense mensuel. Une fois atteint, l'API renvoie des 429 sans `retry-after` jusqu'au mois suivant, sauf si Anthropic relève le plafond ou le palier."
     }
   ],
   "questions": [

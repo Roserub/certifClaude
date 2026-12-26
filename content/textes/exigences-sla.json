@@ -14,6 +14,10 @@
    "devant": "Promesse intenable : quelles sont les deux réparations ?"
   },
   {
+   "dessin": "loupe",
+   "devant": "Deux exigences justes peuvent-elles s'exclure ?"
+  },
+  {
    "dessin": "graphe",
    "devant": "« 95 % de bonnes réponses » : que manque-t-il ?"
   },
@@ -30,6 +34,10 @@
   "les-sept-promesses-intenables": {
    "dessin": "etoile",
    "accroche": "Sept façons élégantes de promettre la lune"
+  },
+  "deux-exigences-qui-s-excluent": {
+   "dessin": "echelle",
+   "accroche": "Chacune est raisonnable. Ensemble, impossibles."
   },
   "calculer-la-disponibilite-composee": {
    "dessin": "pont",

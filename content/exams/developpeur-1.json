@@ -41,12 +41,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A payments team restricts a Claude agent to named tools of an MCP server, through the `configs` of its toolset. After a cleanup of that file, the agent stops sending invoice copies and tells customers that the feature does not exist. There is no API error and no tool error. The server is healthy, has not changed for months, and still exposes `send_invoice_copy`. The file now says `send_invoice_copies`. What would best prevent this class of incident?",
+      "stem": "A payments team restricts a Claude agent to named tools of an MCP server, through the `configs` of its toolset. Since the last release, the agent sends no invoice copies, and tells customers that the feature does not exist. The logs show no API error and no tool error. The server, unchanged for months, lists `find_invoice`, `send_invoice_copy` and `open_dispute`. In `configs`, the enabled names are `find_invoice`, `send_invoice_copies` and `open_dispute`. What would best prevent this class of incident?",
       "options": [
         {
           "t": "At startup, compare the allowed names with the list received, and stop on a gap",
           "ok": true,
-          "why": "Un nom inconnu dans `configs` ne produit aucune erreur. Seule cette comparaison révèle l'outil manquant avant qu'un client ne le découvre."
+          "why": "`send_invoice_copies` n'existe pas sur le serveur, et un nom inconnu dans `configs` ne produit aucune erreur. Seule cette comparaison le révèle avant qu'un client ne le découvre."
         },
         {
           "t": "At each upgrade, compare the tool descriptions with the last copy, and review a change",
@@ -59,9 +59,9 @@
           "why": "L'outil n'est plus jamais appelé, donc il n'y a rien à valider. Bon choix si les appels partaient avec de mauvais arguments."
         },
         {
-          "t": "At each release, compare the agent's rights with those its tools need, and fix a gap",
+          "t": "At each release, compare the agent's OAuth scopes with those the tools need, and fix a gap",
           "ok": false,
-          "why": "Un droit manquant donnerait des erreurs d'outil, et il n'y en a aucune. Bon choix si le serveur refusait les appels."
+          "why": "Un scope manquant donnerait des erreurs d'outil, et il n'y en a aucune. Bon choix si le serveur refusait les appels."
         }
       ],
       "takeaway": "Une allowlist mal orthographiée échoue en silence. Au démarrage, compare la liste attendue et la liste reçue, et refuse de partir si elles diffèrent."
@@ -105,12 +105,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "The bill of a SaaS vendor's support agent doubled after quality monitoring was added. A large judge model scores all 90,000 conversations of the month in batch mode, with one call for each of five criteria. Each failed criterion opens a ticket, and a person calls the customer back within two days. Few customers rate their conversation. On 600 conversations also scored by people, the current judge agrees with them in 91% of cases, a smaller judge in 61%, and one call of the large judge for the five criteria together in 90%. What should the team change first?",
+      "stem": "The bill of a SaaS vendor's support agent doubled after quality monitoring was added. A large judge model scores all 90,000 conversations of the month in batch mode, with one call per criterion: each call holds the full transcript, about 4,000 tokens, then one of the five criteria, about 60 tokens. Each failed criterion opens a ticket, and a person calls the customer back within two days. Few customers rate their conversation. On 600 conversations also scored by people, this judge agrees with them in 91% of cases, and a smaller judge in 61%. Which change should the team test first?",
       "options": [
         {
-          "t": "Score the five criteria in one call, for all the conversations",
+          "t": "Score the five criteria in one call, and keep scoring all the conversations",
           "ok": true,
-          "why": "L'accord reste à 90 % contre 91 %, et il y a cinq fois moins d'appels. Chaque client mécontent est encore repéré."
+          "why": "La conversation part cinq fois, pour cinq critères très courts : un seul appel divise l'entrée par près de cinq, et chaque client mécontent est encore repéré. Le test dira si l'accord reste proche de 91 %."
         },
         {
           "t": "Score a random sample of 6,000 conversations, with the current five calls",
@@ -128,7 +128,7 @@
           "why": "Peu de clients notent leur conversation, donc la plupart des défauts échapperaient au juge. Bon choix pour enquêter sur des plaintes."
         }
       ],
-      "takeaway": "Un échantillon suffit pour mesurer un taux, pas pour agir sur chaque cas. Regrouper les critères du juge est permis si l'accord avec les humains, mesuré, ne baisse pas."
+      "takeaway": "Un échantillon suffit pour mesurer un taux, pas pour agir sur chaque cas. Regrouper les critères du juge évite de payer plusieurs fois la même conversation, à condition de mesurer de nouveau son accord avec les humains."
     },
     {
       "id": "d1-005",
@@ -137,7 +137,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An unattended agent audits 180 services each night, one after another, on a CI runner. The platform destroys each runner after six hours, and gives the team up to ten at once. An audit takes three minutes and does not depend on the others. Each finished audit is saved outside the runner. The job cannot start before 11 p.m., and the report, due at 7 a.m., must describe the state of every service on that same night. Since the group grew, the last 60 services are missing from the report. What should the team change?",
+      "stem": "An unattended agent audits 180 services each night, one after another, on a CI runner. The platform destroys each runner after six hours, and gives the team up to ten at once. An audit reads the repository of one service, and takes three minutes. Each finished audit is saved outside the runner. The job cannot start before 11 p.m., and the report, due at 7 a.m., must describe the state of every service on that same night. Since the group grew, the last 60 services are missing from the report. What should the team change?",
       "options": [
         {
           "t": "Keep a list of the audits already done, and resume at the first missing one the next night",
@@ -157,7 +157,7 @@
         {
           "t": "Divide the services into groups of sixty, and audit these groups on three parallel runners",
           "ok": true,
-          "why": "Les audits sont indépendants. Trois runners finissent en trois heures, loin des deux limites."
+          "why": "Chaque audit ne lit que son service, donc ils sont indépendants. Trois runners finissent en trois heures, loin des deux limites."
         }
       ],
       "takeaway": "Un point de reprise sauve un travail qui peut finir plus tard. Quand tout doit tenir dans la même nuit et que les tâches sont indépendantes, on découpe et on lance en parallèle."
@@ -182,9 +182,9 @@
           "why": "Un second service sans la recherche isole le modèle. S'il ralentit aussi, le fournisseur est en cause."
         },
         {
-          "t": "The total response time at the same hour on the previous days",
+          "t": "The duration of the model calls for short and for long questions since 2 p.m.",
           "ok": false,
-          "why": "On sait déjà que 21 secondes est anormal. Utile si l'on hésitait sur un pic habituel de 14 h."
+          "why": "Les deux groupes passent par le même modèle, après 14 h : l'écart montrerait l'effet de la longueur, pas celui d'une panne. Utile si les tokens par requête avaient augmenté."
         },
         {
           "t": "The total response time on each server that runs the application",
@@ -206,7 +206,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A travel-expense fintech runs an A/B test for three weeks, with users split at random into two equal groups. Per conversation, version B looks worse: 71% of successes against 78% for version A, and a cost 15% higher. For each 1,000 expense reports, however, group B needed 1,300 conversations, against 1,900 in group A. In the end, 88% of the reports were settled without human help in group B, against 84% in group A. All the differences are statistically significant. What should the team conclude?",
+      "stem": "A travel-expense fintech runs an A/B test for three weeks, with users split at random into two equal groups. In group A, 78% of conversations succeed. In group B, 71% do, and a conversation costs 15% more. For each 1,000 expense reports, group A needed 1,900 conversations, and group B 1,300. Group A settled 84% of its reports without human help, and group B 88%. All the differences are statistically significant. What should the team conclude?",
       "options": [
         {
           "t": "Keep version A: it succeeds more often and costs less in each conversation",
@@ -238,7 +238,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A help-desk SaaS shows Claude's ticket summaries in its administration console. An administrator's session is hijacked. The ticket contained a `<script>` tag, and Claude quoted it faithfully in its summary: “the customer reports that this code fails”. The console inserts the summary into the page as HTML. The agent has no tool, and it followed no hostile instruction. Which correction addresses the cause?",
+      "stem": "A help-desk SaaS shows Claude's ticket summaries in its administration console. An administrator's session is stolen one second after she opens a summary. The ticket said that a line of code broke the preview: `<img src=x onerror=...>`. Claude's summary quotes that line, and describes the problem correctly. The code of the console contains `panel.innerHTML = summary`. The agent only writes summaries, and has no tool. Which correction addresses the cause?",
       "options": [
         {
           "t": "Give the agent its own identity, limited to the tickets that it has to summarize",
@@ -248,12 +248,12 @@
         {
           "t": "Encode the summary as plain text at the point where the console displays it",
           "ok": true,
-          "why": "Le navigateur a exécuté du texte inséré comme du HTML. La sortie de Claude se traite comme une saisie non fiable."
+          "why": "Avec `innerHTML`, le navigateur a exécuté le code cité dans le résumé. La sortie de Claude se traite comme une saisie non fiable."
         },
         {
           "t": "Screen each ticket with an injection classifier before Claude can read it",
           "ok": false,
-          "why": "Claude n'a suivi aucune consigne hostile, il a cité un vrai bug. Bon choix si le ticket donnait des ordres à l'agent."
+          "why": "Claude n'a suivi aucune consigne hostile, il a cité une ligne du ticket. Bon choix si le ticket donnait des ordres à l'agent."
         },
         {
           "t": "Place the ticket between tags that mark it as untrusted data in the prompt",
@@ -302,27 +302,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A payment institution lets an agent decide how it verifies each new business customer. The law requires the same seven checks for every file. An auditor replays 500 files. The agent has never needed an eighth check, and changes their order without any effect on the decision. In 481 files, it runs all seven. In the 19 others, it omits one, not always the same, although the system prompt calls them all mandatory. Claude reads the documents of the customers very well. What should the team change?",
+      "stem": "A payment institution lets an agent decide how it verifies each new business customer. The law requires the same seven checks for every file, and the system prompt says: “All seven checks are mandatory.” An auditor replays 500 files. In 481 of them, the agent runs the seven checks, in an order that varies, and nothing else. In the 19 others, it omits one: the address nine times, the sanctions list six times, the owners four times. In all 500, what it read in the customer's documents matches the auditor's notes. What should the team change?",
       "options": [
         {
-          "t": "Run the sanctions check in code for each file, and leave the other six to the agent",
+          "t": "Write the sanctions check in code for every file, and leave the six others to the agent",
           "ok": false,
-          "why": "L'agent oublie tantôt l'un, tantôt l'autre des sept contrôles. Bon choix si un seul était obligatoire et si les autres dépendaient du dossier."
+          "why": "L'agent oublie aussi l'adresse et les propriétaires. Bon choix si un seul contrôle était obligatoire et si les autres dépendaient du dossier."
         },
         {
           "t": "Write the seven checks as a fixed workflow, and call Claude to read the documents",
           "ok": true,
-          "why": "Le chemin est toujours le même, donc le code le garantit mieux. Claude garde la lecture, où il est bon."
+          "why": "Les contrôles sont toujours les mêmes et leur ordre ne compte pas, donc le code les garantit mieux. Claude garde la lecture des documents, où il ne s'est pas trompé."
         },
         {
-          "t": "Have a second agent read each file, and send it back when one of the checks is missing",
+          "t": "Keep the agent, and have a second one return any file in which a check is missing",
           "ok": false,
           "why": "Un second modèle peut manquer le même oubli, alors que la loi exige sept contrôles sur sept. Bon choix pour juger une analyse."
         },
         {
-          "t": "Describe the seven checks in a fixed order in the prompt, and add three full examples",
+          "t": "Keep the agent, and show it three complete files, with the seven checks in order",
           "ok": false,
-          "why": "Le prompt les dit déjà obligatoires, et 19 dossiers en manquent un. Bon choix si un oubli rare était acceptable."
+          "why": "Le prompt les dit déjà obligatoires, et 19 dossiers en manquent un. Des exemples réduiraient les oublis sans les exclure. Bon choix si un oubli rare était acceptable."
         }
       ],
       "takeaway": "Un agent se justifie quand le chemin dépend du dossier. Si les données montrent toujours les mêmes étapes, écris-les en code et garde Claude pour ce qui demande de lire."
@@ -398,30 +398,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An alert on a telemedicine assistant pages the on-call engineer almost every night. It fires when more than 2% of conversations fail within five minutes. In the daytime, a window holds about 900 conversations, and 0.8% of them fail. Between 1 and 5 a.m., it holds about 400, and 3% fail. Most of these traces show a partner pharmacy that answers `closed for maintenance`, and the assistant asks the user to come back later. Last Sunday, all the pharmacies were open; the rate was also 3%, because the symptom checker returned errors, and the engineer dismissed the page. Patients with urgent symptoms write at all hours. What should the team change?",
+      "stem": "An alert on a telemedicine assistant pages the on-call engineer almost every night. It fires when more than 2% of conversations fail within five minutes. In the daytime, a window holds about 900 conversations, and 0.8% of them fail. Between 1 and 5 a.m., it holds about 400, and 3% fail. Most of these traces contain a partner pharmacy's answer, `closed for maintenance`, then a message that asks the user to come back later. Last Sunday, all the pharmacies were open; the rate was also 3%, the traces contained `symptom_checker: 500`, and the engineer dismissed the page. Patients with urgent symptoms write at all hours. What should the team change?",
       "options": [
         {
-          "t": "Compute the night rate over one hour, and require at least twenty failures",
+          "t": "Wait until the rate has stayed above 2% for thirty minutes before a night page",
           "ok": false,
-          "why": "Sur une heure, 3 % font environ 140 échecs, donc l'alerte sonne encore. Bon choix si une poignée de conversations suffisait à la déclencher."
+          "why": "Le taux reste à 3 % de 1 h à 5 h, donc l'alerte sonnerait encore, un peu plus tard. Bon choix contre des pics de quelques minutes."
         },
         {
-          "t": "Turn the night pages into tickets, and read them at the start of the day",
+          "t": "Turn the night pages into tickets, and have them read at the start of the day",
           "ok": false,
           "why": "Des patients en urgence attendraient le matin. Bon choix pour un service sans enjeu la nuit."
         },
         {
-          "t": "Set a separate night threshold, and compute it from the rate of past nights",
+          "t": "Compare the rate of each night with the one usually seen at the same hours",
           "ok": false,
-          "why": "Dimanche, une vraie panne a donné le même taux de 3 %, et ce seuil l'aurait laissée passer. Bon choix si une panne dépassait toujours nettement le taux habituel de la nuit."
+          "why": "Dimanche, une vraie panne a donné le même taux de 3 %, et cette comparaison l'aurait laissée passer. Bon choix si une panne dépassait toujours nettement le taux habituel de la nuit."
         },
         {
-          "t": "Count the announced closures apart, and keep the alert on the other failures",
+          "t": "Leave the conversations that meet a closed pharmacy out of the failure count",
           "ok": true,
-          "why": "Une fermeture annoncée n'est pas une panne de l'assistant. Une fois comptée à part, la nuit revient près du taux du jour, et une panne comme celle de dimanche sonne à juste titre."
+          "why": "Une fermeture annoncée n'est pas une panne de l'assistant. Sans elle, la nuit revient près du taux du jour, et une panne comme celle de dimanche sonne à juste titre."
         }
       ],
-      "takeaway": "Avant de toucher au seuil, regarde ce que l'alerte compte. Un cas attendu rangé parmi les échecs fait sonner pour rien, et cache une vraie panne au même taux."
+      "takeaway": "Avant de toucher au seuil ou à la durée, regarde ce que l'alerte compte. Un cas attendu rangé parmi les échecs fait sonner pour rien, et cache une vraie panne au même taux. Suis-le dans un compteur à part."
     },
     {
       "id": "d1-014",
@@ -430,7 +430,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A legal SaaS replaced its single drafting agent with an orchestrator and five specialists. On the same 400 cases, quality has stayed at 82%, and token use is 6.5 times higher. Duration has not changed, because each specialist needs the previous one's output. All five read the whole contract, which fits easily in one context. Half of the errors come from a detail lost between two of them. The cost of the feature must be halved this quarter, without a loss of quality. What should the team do?",
+      "stem": "A legal SaaS replaced its single drafting agent with an orchestrator and five specialists. On the same 400 cases, quality has stayed at 82%, and token use is 6.5 times higher. Duration has not changed, because each specialist needs the previous one's output. All five read the whole contract, at most 40,000 tokens in a 200,000-token window. Half of the errors come from a detail lost between two of them. The cost of the feature must be halved this quarter, without a loss of quality. What should the team do?",
       "options": [
         {
           "t": "Give the five specialists a shared file, where each of them records its decisions",
@@ -499,7 +499,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "At the 5 p.m. peak, an on-call engineer must roll back a support agent from v12 to v11. Only the system prompt differs. In one conversation out of eight, v12 promises refunds that the policy forbids, sometimes in conversations that are already open. A conversation has about six turns. On the quota graph, uncached input stays near 18% of the limit, with a single spike to 60% on Monday at 5 p.m., when v12 went live. v11 had passed its evals, and has served no traffic since then. Today's traffic is normal. How should the rollback proceed?",
+      "stem": "At the 5 p.m. peak, an on-call engineer must roll back a support agent from v12 to v11. Only the system prompt differs. In one conversation out of eight, v12 promises refunds that the policy forbids, sometimes in conversations that are already open. A conversation has about six turns. On the quota graph, uncached input stays near 18% of the limit, with a single spike to 60% on Monday at 5 p.m., when v12 went live. v11 had passed its evals, and has served no traffic since then. Traffic is at the same level as on Monday. How should the rollback proceed?",
       "options": [
         {
           "t": "Send 10% of the conversations to v11, then raise this share as its cache fills",
@@ -531,7 +531,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A group manages Claude Code only through the policy in its admin console, which security updates every week. On factory sites, the connection is unstable, and the policy download sometimes fails at startup. An audit finds 40 sessions that ran without any policy. All were on new machines, signed in with a token from `claude setup-token`, where the first download had failed. One of them read production credentials. A device management tool updates the factory machines once a month. Security wants no session to start without the current policy, and accepts that work stops when the download fails. What should the team do?",
+      "stem": "A group manages Claude Code only through the policy in its admin console, which security updates every week. On factory sites, the connection is unstable. An audit finds 40 sessions that ran without any policy: all were the first session of a new machine, signed in with a token from `claude setup-token`, with a failed download in the startup log. One of them read production credentials. A device management tool prepares each new machine, then updates it once a month. Security now demands this week's policy in every session, even if a site has to stop work for an hour. What should the team do?",
       "options": [
         {
           "t": "Deploy a copy of the policy with the device management tool, as a managed settings file",
@@ -539,12 +539,12 @@
           "why": "La politique change chaque semaine, et l'outil ne passe qu'une fois par mois : la copie serait périmée. Bon choix pour une politique stable, utilisable hors ligne."
         },
         {
-          "t": "Deploy the key that blocks startup without a fresh policy, with the device management tool",
+          "t": "Set `forceRemoteSettingsRefresh` on each machine, with the device management tool",
           "ok": true,
-          "why": "`forceRemoteSettingsRefresh` arrête Claude Code si le téléchargement échoue. Posée une fois en local, la clé agit dès le premier lancement."
+          "why": "Cette clé arrête Claude Code quand le téléchargement échoue. Posée en local avant le premier lancement, elle agit dès la première session."
         },
         {
-          "t": "Add the key that blocks startup without a fresh policy to the policy of the admin console",
+          "t": "Set `forceRemoteSettingsRefresh` for all machines, in the policy of the admin console",
           "ok": false,
           "why": "Une machine neuve qui ne joint pas la console ne reçoit pas cette clé. Bon choix si chaque machine l'avait déjà téléchargée une fois."
         },
@@ -563,7 +563,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A fintech's document service calls Claude with a quota of 1,000 requests per minute. A limiter in the memory of each pod allows 200 requests per minute, a value chosen when four pods ran. Since January, the service has run on twelve pods, without autoscaling, and the load balancer spreads the traffic evenly. The daytime peak is about 700 requests per minute. During last night's large import, customers received 429 errors. Another import starts this evening, and its result is due in the morning. Any new component goes through a security review of about two weeks. What should the team change before this evening?",
+      "stem": "A fintech's document service calls Claude with a quota of 1,000 requests per minute. A limiter in the memory of each pod allows 200 requests per minute. In January, the service went from four pods to twelve, without autoscaling, and the load balancer spreads the traffic evenly. The daytime peak is about 700 requests per minute. During last night's large import, customers received 429 errors. Another import starts this evening, and its result is due in the morning. Any new component goes through a security review of about two weeks. What should the team change before this evening?",
       "options": [
         {
           "t": "Count the requests in a store shared by the pods, with a common limit of 800",
@@ -595,7 +595,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "To cut costs, a document-extraction SaaS lowered `max_tokens` from 4,000 to 1,000 on all requests. The average cost per request fell by 6%. Since then, 18% of extractions return an incomplete JSON object with `stop_reason: \"max_tokens\"`, and the application sends them again, sometimes twice. The cost per usable document has risen by 14%. Customers wait on screen for the result. Smaller models failed the accuracy test. The application reads about half of the fields in the schema. What should the team do?",
+      "stem": "To cut costs, a document-extraction SaaS lowered `max_tokens` from 4,000 to 1,000 on all requests. The average cost per request fell by 6%. Since then, 18% of extractions return an incomplete JSON object with `stop_reason: \"max_tokens\"`, and the application sends them again, sometimes twice. The cost per usable document has risen by 14%. Customers wait on screen for the result. In the last comparison, smaller models misread one amount in nine. The schema asks for 46 fields, and the application's database has columns for 22 of them. What should the team do?",
       "options": [
         {
           "t": "Restore the former cap, and send the documents through the Message Batches API",
@@ -603,19 +603,19 @@
           "why": "Le client attend à l'écran, et un batch peut prendre des heures. Bon choix pour un traitement de nuit."
         },
         {
-          "t": "Restore the former cap, and remove from the schema the fields that nobody reads",
+          "t": "Restore the former cap, and reduce the schema of each extraction from 46 fields to 22",
           "ok": true,
-          "why": "Le plafond coupe la réponse, il ne la rend pas plus courte. La moitié des champs est inutile : c'est là que les tokens baissent."
+          "why": "Le plafond coupe la réponse, il ne la rend pas plus courte. L'application ne garde que 22 champs : les 24 autres sont de la sortie payée pour rien."
         },
         {
           "t": "Restore the former cap, and move the extraction to a smaller and cheaper model",
           "ok": false,
-          "why": "Les petits modèles ont raté le test d'exactitude. Bon choix s'ils l'avaient passé."
+          "why": "Les petits modèles se trompent sur un montant sur neuf. Bon choix s'ils avaient réussi ce test."
         },
         {
-          "t": "Keep the new cap, and split each extraction into two calls with half of the fields",
+          "t": "Keep the new cap, and split each extraction into two calls with 23 fields for each one",
           "ok": false,
-          "why": "Tu paies deux fois l'entrée, en partie pour des champs que personne ne lit. Bon choix si chaque champ servait et que la sortie dépassait le modèle."
+          "why": "Tu paies deux fois l'entrée, en partie pour des champs que l'application ne garde pas. Bon choix si chaque champ servait et que la sortie dépassait le modèle."
         }
       ],
       "takeaway": "`max_tokens` est un garde-fou, pas un levier de coût. Compte par document utilisable, et réduis ce que tu demandes en sortie."
@@ -659,7 +659,7 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "A home-care platform runs a classifier that blocks violent content in incoming messages, and each block leads to a refusal. It blocks 1.3% of messages overall, as planned. Portuguese-speaking caregivers, who send 4% of the traffic, complain: 11% of their messages are blocked, mostly factual descriptions of injuries. These messages score just above the threshold. Real threats in Portuguese, some of them sent from caregivers' accounts, score far higher. In other languages, the filter works well. What should the team do? Select TWO.",
+      "stem": "A home-care platform runs a classifier that blocks violent content in incoming messages, and each block leads to a refusal. It blocks 1.3% of messages overall, as planned. Caregivers who write in Portuguese send 4% of the traffic, and 11% of their messages are blocked, mostly factual descriptions of injuries, with scores just above the threshold. For caregivers who write in other languages, the rate is 1.2%. Real threats in Portuguese, some of them sent from caregivers' accounts, score far higher. What should the team do? Select TWO.",
       "options": [
         {
           "t": "Exempt the accounts of caregivers from the filter, since injuries are part of their work",
@@ -674,7 +674,7 @@
         {
           "t": "Raise the common threshold for all languages, until the Portuguese rate is normal",
           "ok": false,
-          "why": "Le filtre fonctionne bien dans les autres langues, et tu l'affaiblirais. Bon choix si toutes étaient trop bloquées."
+          "why": "Dans les autres langues, les soignants sont à 1,2 %, un taux normal : tu y affaiblirais le filtre pour rien. Bon choix si toutes étaient trop bloquées."
         },
         {
           "t": "Measure false positives and misses for each language, with a target for each of them",
@@ -682,9 +682,9 @@
           "why": "La moyenne à 1,3 % a caché 11 % de blocages. Un suivi par langue rend l'écart visible et réglable."
         },
         {
-          "t": "Record the blocks without any refusal, until the classifier has been trained again",
+          "t": "Set a separate threshold for caregivers, chosen on labelled messages of that profession",
           "ok": false,
-          "why": "Les messages violents ne seraient plus arrêtés pendant ce temps. Bon choix avant la première mise en service."
+          "why": "Les soignants qui écrivent dans une autre langue sont à 1,2 % : l'écart vient de la langue, pas du métier. Bon choix si tous les soignants étaient trop bloqués."
         }
       ],
       "takeaway": "Un filtre se juge par segment, pas en moyenne. Quand les scores d'un segment sont décalés, règle son seuil sur ses propres exemples."
@@ -696,7 +696,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "On Tuesday, a bank's assistant told 340 customers that a fee does not exist. The page on this fee is in the vector index, and the same questions got the right answer on Monday. In those conversations, the search tool returned `[]`. During those minutes, the index was timing out: the tool catches every exception and returns its default value. No alert fired, since the error rate of the tool stayed at zero. Which changes would have prevented the wrong answers and revealed the outage? Select TWO.",
+      "stem": "On Tuesday, a bank's assistant told 340 customers that a fee does not exist. The page on this fee is in the vector index, and the same questions got the right answer on Monday. In those conversations, the search tool returned `[]` after ten seconds, the time limit set in its code, instead of the usual 0.3 seconds. This code ends with `except Exception: return []`. The monitoring view of the tool showed an error rate of 0% all day, and no alert fired. Which changes would have prevented the wrong answers and revealed the problem? Select TWO.",
       "options": [
         {
           "t": "Rebuild the vector index each night, and check that each fee has its page",
@@ -706,7 +706,7 @@
         {
           "t": "Return an explicit tool error on a timeout, distinct from an empty result",
           "ok": true,
-          "why": "Claude sait alors que la recherche a échoué. Il ne peut plus conclure que le frais n'existe pas."
+          "why": "L'index ne répondait pas dans les dix secondes, et le code a rendu une liste vide. Avec une erreur, Claude sait que la recherche a échoué et ne conclut plus que le frais n'existe pas."
         },
         {
           "t": "Lower the threshold of the alert that watches the error rate of the tool",
@@ -716,7 +716,7 @@
         {
           "t": "Have Claude rephrase the query and search again when the result is empty",
           "ok": false,
-          "why": "L'index ne répondait à aucune formulation pendant ces minutes. Bon choix si le vide venait du vocabulaire."
+          "why": "La recherche expirait, quelle que soit la formulation. Bon choix si le vide venait du vocabulaire."
         },
         {
           "t": "Alert when the share of empty search results leaves its usual range",
@@ -733,27 +733,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A claims assistant has scored 93% on the same 120 cases for a year. These cases come from the launch, and the authors of the prompt have never seen them. Since then, the insurer has added travel and pet insurance, now 45% of requests. The team labels 120 fresh production cases: the assistant gets 92% on the products of the launch, and 55% on the two new ones. The grader was checked against human labels last week. What should the team do with its suite?",
+      "stem": "A claims assistant has scored 93% on the same 120 cases for a year. These cases date from the launch, and the authors of the prompt have never seen them. In the spring, the insurer added travel and pet insurance to its car and home contracts, and they now bring 45% of requests. The team labels 120 production cases from last week, and uses the same grader, checked against human labels: the assistant gets 75%. What should the team do with its suite?",
       "options": [
         {
           "t": "Keep the suite hidden from the authors of the prompt, and tune it on other cases",
           "ok": false,
-          "why": "Ils ne l'ont jamais vue, et les anciens produits tiennent à 92 %. Bon choix si le prompt avait été réglé sur ces cas."
+          "why": "Ils ne l'ont jamais vue, donc aucun réglage n'a gonflé son score. Bon choix si le prompt avait été réglé sur ces cas."
         },
         {
           "t": "Run the suite five times on each version, and report an average with its margin",
           "ok": false,
-          "why": "93 % et 92 % concordent, l'écart vient des nouveaux produits. Bon choix si le score changeait d'un essai à l'autre."
+          "why": "Un écart de 18 points sur 120 cas dépasse largement le hasard. Bon choix si le score changeait d'un essai à l'autre."
         },
         {
           "t": "Rebuild the suite from fresh cases, and follow the current mix of the products",
           "ok": true,
-          "why": "La suite ignore 45 % du trafic, là où l'assistant échoue. Elle doit suivre la répartition d'aujourd'hui."
+          "why": "La suite ne contient ni voyage ni animaux, soit 45 % du trafic, et des cas récents donnent 18 points de moins. Elle doit suivre la répartition d'aujourd'hui."
         },
         {
           "t": "Label more of the grades by hand, and correct the grader before any new score",
           "ok": false,
-          "why": "Le grader a été vérifié la semaine dernière. Bon choix si son accord avec les humains était inconnu."
+          "why": "Le grader est vérifié, et c'est le même des deux côtés. Bon choix si son accord avec les humains était inconnu."
         }
       ],
       "takeaway": "Un golden set vieillit avec le produit. Un score stable peut cacher un trafic qui a changé : compare la répartition des cas à celle de la production."
@@ -765,7 +765,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A tutoring SaaS tracks time to first token, which stays at 0.9 seconds at the 95th percentile. A release turns on thinking for the model. Since then, students complain of a blank screen for six to eight seconds, but the monitoring view remains green. The text then flows as fast as before. The interface shows only the text of the answer, not the thinking. Which indicator should become the service objective for this complaint?",
+      "stem": "A tutoring SaaS tracks time to first token, measured when the first content block of a stream opens: 0.9 seconds at the 95th percentile, unchanged for months. Since last week's release, which turned on thinking, students complain of a blank screen for six to eight seconds, while the monitoring view stays green. Once the text starts, it flows at 80 tokens per second as before, and answers have kept their length. The page displays the `text_delta` events as they arrive, and ignores the others. Which indicator should become the service objective for this complaint?",
       "options": [
         {
           "t": "The 95th percentile of the delay between two tokens, once the text has started",
@@ -775,17 +775,17 @@
         {
           "t": "The 95th percentile of the time until the first text of the answer is displayed",
           "ok": true,
-          "why": "C'est l'écran vide que l'élève subit. Elle inclut le thinking, que l'interface ne montre pas."
+          "why": "C'est l'écran vide que l'élève subit. Ce délai inclut le thinking, dont la page ignore les événements."
         },
         {
           "t": "The 95th percentile of the time until the last token of the complete answer",
           "ok": false,
-          "why": "Elle dépend surtout de la longueur du texte, qui n'est pas en cause. Bon indicateur pour une tâche dont on attend la fin."
+          "why": "Il dépend surtout de la longueur du texte, qui n'a pas changé. Bon indicateur pour une tâche dont on attend la fin."
         },
         {
           "t": "The 95th percentile of the time to first token, compared with the last release",
           "ok": false,
-          "why": "Le premier token appartient maintenant au thinking : il reste à 0,9 seconde. Bon indicateur sans thinking."
+          "why": "Le premier bloc est maintenant celui du thinking : ce délai reste à 0,9 seconde. Bon indicateur sans thinking."
         }
       ],
       "takeaway": "Mesure ce que l'utilisateur perçoit. Avec le thinking activé, le premier token et le premier texte visible sont deux instants différents."
@@ -797,22 +797,22 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "A treasury assistant announces a euro-to-dollar conversion that is 3% off. The trace reads as follows. The user asks for today's value. Claude calls `get_rate` with the right currency pair. The tool, which is documented as giving the rate of the day, returns a rate whose `as_of` field is nine days old. Claude multiplies correctly, then presents the result as today's value. Which fix addresses the first faulty step?",
+      "stem": "A treasury assistant gives a wrong amount. The trace of October 14 reads as follows. User: “How much is 40,000 euros in dollars today?” Claude calls `get_rate(base=\"EUR\", quote=\"USD\")`, a tool described as “returns the rate of the day”. The result is `{\"rate\": 1.0612, \"as_of\": \"2026-10-05\"}`. Claude answers: “At today's rate, 40,000 euros are worth 42,448 dollars.” The market rate that day was 1.0940. Which fix addresses the first faulty step?",
       "options": [
         {
           "t": "Give Claude a calculator tool, and have it compute each converted amount",
           "ok": false,
-          "why": "La multiplication est juste dans la trace. Bon choix si l'erreur venait du calcul."
+          "why": "40 000 × 1,0612 font bien 42 448. Bon choix si l'erreur venait du calcul."
         },
         {
           "t": "Describe the order of the two currencies in the documentation of `get_rate`",
           "ok": false,
-          "why": "Claude a demandé la bonne paire. Bon choix s'il avait inversé les devises."
+          "why": "Claude a demandé la bonne paire, de l'euro vers le dollar. Bon choix s'il avait inversé les devises."
         },
         {
           "t": "Make `get_rate` return an error when its rate is older than one business day",
           "ok": true,
-          "why": "La première étape fausse est la réponse de l'outil, qui promet le taux du jour et rend un taux de neuf jours."
+          "why": "La première étape fausse est la réponse de l'outil : il promet le taux du jour et rend celui du 5 octobre, vieux de neuf jours."
         },
         {
           "t": "Have Claude give the date of the rate when it announces a converted amount",
@@ -861,7 +861,7 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "An accounting SaaS lets customers ask Claude for a yearly report, which takes about 100 seconds to produce, each section building on the one before. The application waits for the complete text before it sends anything to the browser. The load balancer closes any connection that stays silent for 60 seconds, so customers see an error. In interviews, they say that they keep the page open, and look first at the sales summary, at the top of the report. What should the team change?",
+      "stem": "An accounting SaaS lets customers ask Claude for a yearly report, which takes about 100 seconds to produce, each section building on the one before. The application sends the text to the browser when it is complete. Customers see an error page instead of their report, and the log of the load balancer shows `idle timeout (60 s)` for each of these requests. In interviews, they say that they keep the page open, and begin with the sales summary, at the top of the report. What should the team change?",
       "options": [
         {
           "t": "Return a job number at once, and notify the customer when the report is ready",
@@ -893,7 +893,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A wealth-management fintech writes monthly client letters in three steps: a draft, a critique by a second prompt, then a rewrite. On 300 letters, advisers who compare blind prefer the rewritten version in 51% of pairs. Exact checks reject 4% of drafts for a wrong figure. The critic receives the result of these checks, and yet the same letters are rejected again after the rewrite. Critique and rewrite represent 70% of the cost and most of the delay. What should the team do?",
+      "stem": "A wealth-management fintech writes monthly client letters in three steps: a draft, a critique by a second prompt, then a rewrite. On 300 letters, advisers who compare blind prefer the rewritten version in 51% of pairs. Exact checks reject 4% of drafts for a wrong figure. The critic receives the result of these checks. After the rewrite, the checks reject the same letters. Critique and rewrite represent 70% of the cost and most of the delay. What should the team do?",
       "options": [
         {
           "t": "Run the critique and the rewrite on the letters that the exact checks reject",
@@ -925,7 +925,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "An energy SaaS produces 1,200 customer summaries each hour. All of them start at the first second of the hour, and must be ready within 30 minutes. Average use of the token quota is only 40%, but 429 errors arrive in waves: at 00:00, then exactly 20 seconds later, then 20 seconds after that. All clients respect `retry-after`, and wait for exactly the time it gives. Which changes remove these waves? Select TWO.",
+      "stem": "An energy SaaS produces 1,200 customer summaries each hour. A single cron entry, `0 * * * *`, starts them, and they must be ready within 30 minutes. Average use of the token quota over the hour is 40%. The gateway log counts the 429 errors: 410 at 09:00:00, 290 at 09:00:20, 180 at 09:00:40, and almost none in between. Each of these responses carries `retry-after: 20`, and the clients follow it. Which changes would make these errors disappear? Select TWO.",
       "options": [
         {
           "t": "Send the summaries through the Message Batches API, with its separate limits",
@@ -935,7 +935,7 @@
         {
           "t": "Spread the start of the summaries over the first twenty minutes of the hour",
           "ok": true,
-          "why": "Le quota se remplit en continu et suffit en moyenne. Étaler les départs supprime la rafale initiale."
+          "why": "Le cron lance 1 200 résumés dans la même seconde, alors que le quota se remplit en continu et suffit en moyenne. Étaler les départs supprime la rafale."
         },
         {
           "t": "Ask for a token quota twice as high, given the growth in number of customers",
@@ -945,7 +945,7 @@
         {
           "t": "Add a short random delay to the wait that the `retry-after` header asks for",
           "ok": true,
-          "why": "Les clients ne reviennent plus tous à la même seconde. La vague de retries s'aplatit."
+          "why": "Tous les clients refusés reviennent vingt secondes plus tard, ensemble. Un délai aléatoire aplatit ces vagues de retries."
         },
         {
           "t": "Raise the number of attempts for each summary from three to eight at the most",
@@ -962,25 +962,25 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An invoice-extraction SaaS sees failures rise from 4% to 9%. One engineer blames tenant A, which joined last month and has a failure rate of 27%. Another blames scanned documents, at 22%. Tenant A sends mostly scans, and most of the scans come from it. Crossing the two gives four rates: tenant A's scans 28%, its native files 26%, scans from other tenants 5%, native files from other tenants 4%. Where should the investigation go?",
+      "stem": "An invoice-extraction SaaS sees failures rise from 4% to 9% of documents. One engineer blames tenant A, which joined last month and has a failure rate of 28%. Another blames scanned documents, at 22%. Of last month's 1,200 scans, tenant A sent 900. The team computes four failure rates: tenant A's scans 28%, its native files 26%, scans from other tenants 5%, native files from other tenants 4%. Where should the investigation go?",
       "options": [
         {
-          "t": "To the way scans are processed, starting with the image quality",
+          "t": "To the scans of all the tenants, starting with the image quality of the failures",
           "ok": false,
           "why": "Les scans des autres clients échouent à 5 %, un taux normal. Bonne piste si leurs scans échouaient aussi."
         },
         {
-          "t": "To what is specific to tenant A, starting with its templates",
+          "t": "To all the documents of tenant A, starting with the invoice templates that it uses",
           "ok": true,
-          "why": "Ses fichiers natifs échouent autant que ses scans, et les scans des autres passent. Le type de document n'est qu'un reflet."
+          "why": "Ses fichiers natifs échouent autant que ses scans, et les scans des autres passent. Le type de document n'est qu'un reflet : tenant A envoie les trois quarts des scans."
         },
         {
-          "t": "To both causes in parallel, starting with the one with more cases",
+          "t": "To the scans of tenant A alone, starting with the settings of the scanner it uses",
           "ok": false,
-          "why": "Le croisement les sépare : à client égal, le type de document change très peu le taux. Bonne piste si chacun gardait son effet."
+          "why": "Ses fichiers natifs, qui ne passent par aucun scanner, échouent à 26 %. Bonne piste s'ils étaient restés vers 4 %."
         },
         {
-          "t": "To the releases of last month, starting with the most recent one",
+          "t": "To the changes of last month, starting with the latest release of the extraction",
           "ok": false,
           "why": "Une release toucherait aussi les autres clients, restés à 4 et 5 %. Bonne piste si tous les taux avaient monté."
         }
@@ -994,22 +994,22 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An internet provider's support team is pleased with its new agent release: conversations are 35% shorter, and escalations to a person fell by 20%. Over the same weeks, calls to the phone line rose by 17%, without any outage or price change, and operators note that many callers had “already asked the assistant”. The satisfaction buttons are used by 3% of customers. Which measure should decide the future of this release?",
+      "stem": "An internet provider compares the weeks before and after a new release of its support agent. Conversations are 35% shorter, and escalations to a person fell by 20%. Over the same weeks, calls to the phone line rose by 17%, with no outage and no price change. Satisfaction surveys are answered by 3% of customers. Which measure should decide the future of this release?",
       "options": [
         {
-          "t": "The average satisfaction score, with a reminder at the end of each conversation",
+          "t": "The average satisfaction score, from a survey sent one day after each conversation",
           "ok": false,
           "why": "Seuls 3 % des clients répondent, et rarement les plus représentatifs. Bonne mesure avec un fort taux de réponse."
         },
         {
-          "t": "The share of conversations that a calibrated judge marks as completely resolved",
+          "t": "The share of conversations that a judge, calibrated on human labels, marks as resolved",
           "ok": false,
           "why": "Le juge lit la conversation, pas l'appel qui la suit. Bonne mesure si tout se passait dans le chat."
         },
         {
-          "t": "The share of customers with no new contact, on any channel, within seven days",
+          "t": "The share of customers who contact the company again, on any channel, within a week",
           "ok": true,
-          "why": "Elle dit si le problème est réglé, tous canaux confondus. Les appels au téléphone y apparaissent."
+          "why": "Elle dit si le problème est réglé, tous canaux confondus. Les appels au téléphone, en hausse de 17 %, y apparaissent."
         },
         {
           "t": "The share of conversations that are escalated to a person, for each type of request",
@@ -1026,17 +1026,17 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A DevOps vendor's agent works for hours on Terraform refactors. Most of its context is discussion with the user, not tool results. To save tokens, an engineer set custom compaction `instructions`: “Summarize the conversation in five sentences.” Since then, after each compaction, the agent reopens decisions already settled with the user and edits modules it had finished. Each summary ends normally, and it is present in the next request. Before this change, sessions with as many compactions went well. What is the best fix?",
+      "stem": "A DevOps vendor's agent works for hours on Terraform refactors. Most of its context is discussion with the user, not tool results. Last week's release halved `max_tokens` to 16,000, and set the `instructions` of the compaction to: “Summarize the conversation in five sentences.” Since then, after each compaction, the agent reopens decisions already settled with the user and edits modules it had finished. The summaries are about 150 tokens long, and each of them opens the next request. Before the release, sessions with as many compactions went well. What is the best fix?",
       "options": [
         {
           "t": "Raise `max_tokens`, so that the summary is no longer cut",
           "ok": false,
-          "why": "Chaque résumé se termine normalement. Bon choix si le résumé s'arrêtait au milieu, car ce plafond le limite aussi."
+          "why": "Le résumé fait 150 tokens, très loin de 16 000. Bon choix s'il s'arrêtait au milieu, car ce plafond le limite aussi."
         },
         {
           "t": "Send back the whole response, with its `compaction` block",
           "ok": false,
-          "why": "Le résumé figure déjà dans la requête suivante. Bon choix si le code ne gardait que le texte de la réponse."
+          "why": "Le résumé ouvre déjà la requête suivante. Bon choix si le code ne gardait que le texte de la réponse."
         },
         {
           "t": "Clear the old tool results first, to compact less often",
@@ -1058,7 +1058,7 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "A hospital group uses Claude to turn its medical notes into teaching cases, which it shares with other hospitals. Each note concerns one patient, one relative and one doctor. Before the call to Claude, a program generalizes dates, places and rare details, and replaces every name with `***`. Claude then confuses the three people, whichever model is used. By policy, no name may leave the hospital's systems, and nobody, not even the group itself, may be able to go back from a case to a name. What should the team change?",
+      "stem": "A hospital group uses Claude to turn its medical notes into teaching cases, which it shares with other hospitals. Before the call to Claude, a program generalizes dates, places and rare details, and replaces every name with `***`. A typical note, about one patient, one relative and one doctor, now reads: `*** told *** that *** had stopped the treatment`. The cases attribute words to the wrong person, with every model tried. By policy, no name may leave the hospital's systems, and nobody, not even the group itself, may be able to go back from a case to a name. What should the team change?",
       "options": [
         {
           "t": "Replace each name with a numbered label, and keep the matching table in the hospital",
@@ -1078,7 +1078,7 @@
         {
           "t": "Keep the asterisks, and have a larger model work out who is who from the context",
           "ok": false,
-          "why": "Tous les modèles confondent les trois personnes : l'information a disparu du texte. Bon choix si seul un petit modèle se trompait."
+          "why": "Tous les modèles se trompent de personne : l'information a disparu du texte. Bon choix si seul un petit modèle se trompait."
         }
       ],
       "takeaway": "Tout remplacer par `***` détruit le sens, et une étiquette avec une table reste réversible. Si personne ne doit revenir au nom, garde seulement ce que la tâche demande, ici le rôle."
@@ -1090,7 +1090,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A legal assistant moves to a newer model. Scores on the golden set, made of short questions, are equal. In production, users now say that it “forgets” what they asked early in the conversation. The code removes old messages above 100,000 input tokens, as reported in `usage`. The team chose this limit after quality tests on the old model. The same archived conversation counts 92,000 tokens on the old model and 120,000 on the new one; on others, the difference goes from 10 to 40%. What should the team do to fix the cause?",
+      "stem": "A legal assistant moves to a newer model. Scores on the golden set, made of short questions, are equal. In production, users now say that it “forgets” what they asked early in the conversation. The code removes old messages above 100,000 input tokens, as reported in `usage`: on the old model, the score went from 91% to 78% past this point. The same archived conversation counts 92,000 tokens on the old model and 120,000 on the new one; on others, the difference goes from 10 to 40%. What should the team do to fix the cause?",
       "options": [
         {
           "t": "Set the limit at 130,000 tokens, from the counts of the archived conversation",
@@ -1098,14 +1098,14 @@
           "why": "L'écart va de 10 à 40 % selon la conversation : un ratio unique coupe trop tôt ou trop tard. Bon choix si le ratio était constant."
         },
         {
-          "t": "Set the limit again, from the former quality tests run on the new model",
+          "t": "Set the limit where answer quality begins to fall in tests on the new model",
           "ok": true,
-          "why": "Le même texte compte plus de tokens, donc la coupure arrive plus tôt. La limite venait de tests de qualité, qui sont à refaire."
+          "why": "Le même texte compte plus de tokens, donc la coupure arrive plus tôt. La limite venait de la qualité mesurée sur l'ancien modèle : cette mesure est à refaire."
         },
         {
           "t": "Set the limit just under the new model's window, from the longest answers seen",
           "ok": false,
-          "why": "La limite vient de tests de qualité, pas de la taille de la fenêtre. Bon choix si elle servait seulement à éviter un débordement."
+          "why": "La limite vient de la qualité des réponses, pas de la taille de la fenêtre. Bon choix si elle servait seulement à éviter un débordement."
         },
         {
           "t": "Set a higher effort on the new model, from a comparison on the golden set",
@@ -1122,7 +1122,7 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "A property-management assistant sent wrong payment dates to some tenants. The faulty function was switched off 58 hours ago, and the tenants have received the right dates. The team has not found the cause yet. Conversation traces are deleted automatically after 72 hours, and tonight a cleanup job will also overwrite the document index. What should the team do first?",
+      "stem": "A property-management assistant sent wrong payment dates to some tenants. The faulty function was switched off 58 hours ago, and the tenants have received the right dates. The team has not found the cause yet. Conversation traces have a retention of 72 hours, and the monthly rebuild of the document index runs tonight. What should the team do first?",
       "options": [
         {
           "t": "Write the timeline of the incident, while everyone still remembers their actions",
@@ -1154,7 +1154,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A fintech requires one human approval for each pull request written by an agent. After an incident, the team studies the change that caused it. An engineer had read and approved the pull request, 90 lines long, at 10:12. The agent pushed two more commits at 10:40, to satisfy a failing test. All tests passed at 10:52, and the pull request was merged automatically at 10:55. The defect was in the second of these commits. Which rule would have prevented this?",
+      "stem": "A fintech requires one human approval for each pull request written by an agent. After an incident, the team reconstructs the path of the change that caused it, 90 lines long. 10:12: an engineer reads the pull request and approves it. 10:38: a test fails. 10:40: the agent pushes two more commits. 10:52: all the tests pass. 10:55: the pull request merges automatically. The faulty line belongs to a commit dated 10:40. Which rule would have prevented this?",
       "options": [
         {
           "t": "A second person approves each pull request, and both read all of the changes",
@@ -1169,7 +1169,7 @@
         {
           "t": "Each new commit cancels the approval, and a person reviews the change again",
           "ok": true,
-          "why": "L'accord portait sur un code qui n'est plus celui qu'on fusionne. Il faut une nouvelle lecture."
+          "why": "La ligne fautive est arrivée 28 minutes après la lecture. L'accord portait sur un code qui n'est plus celui qu'on fusionne : il faut une nouvelle lecture."
         },
         {
           "t": "Each pull request stays below 200 lines, and a larger one is divided in two",
@@ -1218,7 +1218,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A banking assistant scores 96% on a suite of 600 cases, and advisers who check the grades agree with them. The suite comes from an export of the first messages that customers sent. In production, complaints have doubled: the assistant forgets the account chosen at the start, or asks the same question twice. The conversations behind these complaints have a median of 14 turns, against 4 for all traffic. What should the team do first?",
+      "stem": "A banking assistant scores 96% on a suite of 600 cases, each made of one customer message and the expected answer. Advisers who check the grades agree with them. In production, complaints have doubled: “it asked me twice for the same date”, “it forgot the account I had chosen”. The conversations behind these complaints have a median of 14 turns, against 4 for all traffic. What should the team do first?",
       "options": [
         {
           "t": "Add the first messages of the customers who have sent a complaint this month",
@@ -1228,7 +1228,7 @@
         {
           "t": "Add complete long conversations, and grade the state that is reached at the end",
           "ok": true,
-          "why": "Les conversations qui échouent comptent quatorze tours, et la suite ne contient que des premiers messages. Aucun de ses cas ne peut montrer ces échecs."
+          "why": "Les conversations qui échouent comptent quatorze tours, et chaque cas de la suite tient en un seul message. Aucun ne peut montrer ces échecs."
         },
         {
           "t": "Run each of the 600 cases five times, and report the failure rate of each case",
@@ -1250,7 +1250,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An e-health platform asks three agents to give a billing code to each discharge letter. When all three agree, on 96% of letters, the code skips human review. An audit of 400 agreed codes finds 36 errors. In all 36, the agents applied the same rule, which the team had copied into their shared prompt from last year's edition of the official guide. Each agent had stated a high confidence. The rule has now been corrected. Which change would best catch the next error of this kind?",
+      "stem": "An e-health platform asks three agents to give a billing code to each discharge letter. When all three agree, on 96% of letters, the code skips human review. An audit of 400 agreed codes finds 36 errors. In all 36, the agents applied rule 14 of their shared prompt, which the team had copied from the official guide before its January update. Each agent had stated a confidence above 95%. The rule has now been corrected. Which change would best catch the next error of this kind?",
       "options": [
         {
           "t": "Run each of the three agents on a different model, with the same prompt and documents",
@@ -1263,14 +1263,14 @@
           "why": "Sept agents liront la même consigne et se tromperont ensemble. Bon choix contre des erreurs dues au hasard."
         },
         {
-          "t": "Have one of the three agents code from the official guide, without the shared prompt",
+          "t": "Have one of the three agents code from the guide itself, with no rules in its prompt",
           "ok": true,
-          "why": "Cet agent ne partage plus la consigne des deux autres. Si elle est fausse, les codes divergent et une personne relit."
+          "why": "Cet agent ne partage plus les règles des deux autres. Si l'une d'elles est fausse, les codes divergent et une personne relit."
         },
         {
           "t": "Ask each agent for a confidence score, and send the codes below 90% to a reviewer",
           "ok": false,
-          "why": "Dans les 36 erreurs, la confiance était élevée. Bon choix si elle baissait quand l'agent se trompe."
+          "why": "Dans les 36 erreurs, la confiance dépassait 95 %. Bon choix si elle baissait quand l'agent se trompe."
         }
       ],
       "takeaway": "Un vote n'a de valeur que si les erreurs sont indépendantes. Même consigne et mêmes documents donnent la même erreur, avec un bel accord."
@@ -1314,7 +1314,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An agent's sandbox never sees the CRM secret: code handles an opaque placeholder, and a proxy inserts the real value into outgoing requests. A security scan nevertheless finds valid CRM access tokens in the agent's transcripts. The trace shows that the agent's code calls the CRM's login endpoint with the placeholder, then uses the token found in the response for one hour. The rule is that no valid credential may enter the sandbox. What is the best correction?",
+      "stem": "An agent's sandbox never sees the CRM secret: code handles an opaque placeholder, and a proxy inserts the real value into outgoing requests. The rule is that no valid credential may enter the sandbox. A trace shows `POST /oauth/token` with `client_secret=PLACEHOLDER`, answered by `{\"access_token\": \"eyJh...\", \"expires_in\": 3600}`, then forty requests that leave the sandbox with `Authorization: Bearer eyJh...`. A security scan finds the same value in the agent's transcripts. What is the best correction?",
       "options": [
         {
           "t": "Restrict the sandbox's network to the CRM's domain, so that a token cannot leave",
@@ -1346,7 +1346,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A marketplace's support agent has a median time of 6 seconds and a 99th percentile of 52. The team sent a second copy of every slow model call: the 99th percentile did not move, and cost rose by 9%. In slow tasks, each model call takes a normal time, but there are four times as many calls. In 70% of these tasks, the customer asks about an order from a partner shop, which the website displays. The agent's search returns an empty list for each wording that it tries, and even for the exact order number. What should the team do next?",
+      "stem": "A marketplace's support agent has a median time of 6 seconds and a 99th percentile of 52. The team sent a second copy of every slow model call: the 99th percentile did not move, and cost rose by 9%. In slow tasks, each model call takes a normal time, but there are four times as many calls. A typical trace runs `search_orders` with `blue lamp`, `lamp bought in May`, then `MP-20417`, and gets `[]` each time. The customer sees order MP-20417 on the website, with the label “sold by our partner Lumio”. Such a label appears on the orders of 70% of slow tasks. What should the team do next?",
       "options": [
         {
           "t": "Let the agent send several wordings of its search at the same time",
@@ -1410,7 +1410,7 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "A fintech closes its books at night. Forty workers each reconcile one branch, save the result under its branch ID, then an orchestrator writes the report. When a worker fails, the scheduler reruns this branch alone. The 35 small branches fail in 1% of nights. The five large ones, which fill the context of their worker, fail in 40%, and as often when they are rerun. Many reports are late, and large branches receive the same discrepancy email several times. Which changes address these two problems? Select TWO.",
+      "stem": "A fintech closes its books at night. Forty workers, each with a 200,000-token window, reconcile one branch each, save the result under its branch ID, then an orchestrator writes the report. When a worker fails, the scheduler reruns this branch alone. The 35 small branches hold less than 60,000 tokens of entries, and fail in 1% of nights. The five large ones hold 170,000 to 195,000, and fail in 40%, as often when they are rerun. Many reports are late, and large branches receive the same discrepancy email several times. Which changes address these two problems? Select TWO.",
       "options": [
         {
           "t": "Save each result as soon as it is ready, and rerun the branches that have none",
@@ -1420,7 +1420,7 @@
         {
           "t": "Split each large branch by account, and give each part to a separate worker",
           "ok": true,
-          "why": "Les grandes branches remplissent le contexte et échouent autant à la relance. Des parts plus petites y tiennent."
+          "why": "Avec 170 000 à 195 000 tokens d'écritures, il ne reste presque rien de la fenêtre pour travailler, et la relance échoue autant. Des parts plus petites y tiennent."
         },
         {
           "t": "Start the job two hours earlier, and leave enough time for several more reruns",
@@ -1543,17 +1543,17 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An HR SaaS offers document search with Claude, based on embeddings. The engine applies the access rights before it ranks the passages. Managers, who ask full questions such as “how long is parental leave”, get good answers. New employees often read “nothing found”, even for documents open to them: they type the codes printed on their forms, such as “F-212B”. When the title of the form is typed instead, the right passage comes first. What should the team change?",
+      "stem": "An HR SaaS offers document search with Claude. The engine compares embeddings, ranks the passages that the employee may read, and returns the first 20. Managers get good answers, but new employees often read “nothing found”. With the account of a new employee, the team notes the rank of the right passage for three queries. `how long is parental leave`: 1. `F-212B`, the code printed on the form that new employees hold: 240. `parental leave request form`, its title: 2. What should the team change?",
       "options": [
         {
           "t": "Have the engine return 200 passages, and let the application remove the excess",
           "ok": false,
-          "why": "Un code ne ressemble au sens d'aucun passage, donc le bon peut rester loin derrière. Bon choix si le passage arrivait juste après le vingtième."
+          "why": "Avec le code, le bon passage est au rang 240, encore hors de la liste. Bon choix s'il arrivait juste après le vingtième."
         },
         {
           "t": "Have the engine filter on access rights first, and rank the allowed passages",
           "ok": false,
-          "why": "Les droits s'appliquent déjà avant le classement. Bon choix si les passages interdits prenaient les places."
+          "why": "Le moteur ne classe déjà que les passages autorisés. Bon choix si les passages interdits prenaient les places."
         },
         {
           "t": "Have Claude rewrite the question in full words, and search with the new version",
@@ -1575,12 +1575,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Jobs in a private Kubernetes cluster call Claude through workload identity federation, with no static key. The cluster cannot be reached from outside. Its control plane was rebuilt on Saturday, and since then every job gets an authentication error. Jobs in a public cloud cluster, under a similar rule, still work. A decoded token from the private cluster shows the same issuer, audience, service account name and lifetime as before. What does the team most likely have to update?",
+      "stem": "Jobs in a private Kubernetes cluster call Claude through workload identity federation, with no static key. The cluster cannot be reached from outside. Its control plane was rebuilt on Saturday, and since then every job gets an authentication error. Jobs in a public cloud cluster still work. A fresh token from the private cluster contains `iss: https://k8s.corp.internal`, `aud: https://api.anthropic.com` and `sub: system:serviceaccount:billing:claude-job`. In the Claude Console, the issuer is `https://k8s.corp.internal`, and the rule expects `https://api.anthropic.com` and `system:serviceaccount:billing:claude-job`. What does the team most likely have to update?",
       "options": [
         {
           "t": "The issuer address stored in the federation issuer",
           "ok": false,
-          "why": "Le token décodé porte le même issuer qu'avant. Bon choix si le cluster avait changé d'adresse d'émission."
+          "why": "Le token porte l'adresse déjà enregistrée. Bon choix si le cluster avait changé d'adresse d'émission."
         },
         {
           "t": "The signing keys stored in the federation issuer",
@@ -1590,12 +1590,12 @@
         {
           "t": "The audience expected by the federation rule",
           "ok": false,
-          "why": "L'audience n'a pas changé non plus. Bon choix si les tokens visaient désormais un autre service."
+          "why": "Le token porte l'audience que la règle attend. Bon choix si les tokens visaient désormais un autre service."
         },
         {
           "t": "The service account accepted by the federation rule",
           "ok": false,
-          "why": "Le token porte le même nom de service account. Bon choix si les jobs en avaient changé."
+          "why": "Le token porte le service account que la règle attend. Bon choix si les jobs en avaient changé."
         }
       ],
       "takeaway": "Avec un cluster privé, les clés publiques de l'issuer sont une copie. Toute rotation des clés de signature demande de mettre cette copie à jour."
@@ -1607,7 +1607,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "In two weeks, the input tokens per conversation of an insurance agent have risen by 60%. The number of turns and tool calls, the prompt version, the model and the length of user messages have not changed. The first model call of each conversation has the same size as before. For privacy, traces hold no conversation content. They give the tokens, duration and `stop_reason` of each model call, but nothing on tools. Four teams maintain the 22 tools. Which addition to the traces would locate the cause fastest?",
+      "stem": "In two weeks, the input tokens per conversation of an insurance agent have risen by 60%. The number of turns and tool calls, the prompt version, the model and the length of user messages have not changed. The first model call of each conversation has the same size as before. For privacy, traces hold no conversation content. They give only the tokens, duration and `stop_reason` of each model call. Four teams maintain the 22 tools. Which addition to the traces would locate the cause fastest?",
       "options": [
         {
           "t": "The size of the tool definitions, with the version of each tool",
@@ -1703,7 +1703,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A bank streams the answers of its assistant. Since a compliance check was added on the output, users see nothing for 11 seconds, then the whole answer appears at once. Traces show the first token at 0.7 seconds. The check takes 0.2 seconds, and judges the answer as a whole: advice is allowed if a risk warning appears anywhere in the text. Compliance requires that no unchecked text is ever displayed, and wants the answers to keep their level of detail. What is the best solution?",
+      "stem": "A bank streams the answers of its assistant. Since a compliance check was added on the output, users see nothing for 11 seconds, then the whole answer appears at once. Traces show the first token at 0.7 seconds. The check takes 0.2 seconds. Its main rule allows advice if a risk warning appears anywhere in the answer. Compliance requires that no unchecked text is ever displayed, and wants the answers to keep their level of detail. What is the best solution?",
       "options": [
         {
           "t": "Check the text sentence by sentence, and show each one when it has passed",
@@ -1735,27 +1735,27 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A maker of payment software requires an AI review before each merge, on all of its 300 repositories. Last Tuesday, the model API was degraded for three hours. About 90 pull requests had to wait, including an urgent fix to a sales report. In the 40 repositories that handle card data, the security audit accepts no merge without a prior review. In the others, teams deploy several times a day, and can undo a change within minutes. How should the company sort the pull requests during the next outage?",
+      "stem": "A maker of payment software requires an AI review before each merge, on all of its 300 repositories. Last Tuesday, the model API was degraded for three hours, and about 90 pull requests had to wait: 60 changed fewer than 50 lines, 11 fixed a problem reported by a customer, and 8 belonged to the 40 repositories that handle card data. The standard for card data requires a documented review before each merge. Elsewhere, teams deploy several times a day, and undo a change in about four minutes. How should the company sort the pull requests during the next outage?",
       "options": [
         {
           "t": "By size: the large changes wait for the API, the small ones merge with a label",
           "ok": false,
-          "why": "Dix lignes dans un dépôt de paiement exigent aussi une revue préalable. Bon choix si le risque dépendait surtout de la taille."
+          "why": "Dix lignes dans un dépôt de données de carte exigent aussi une revue préalable. Bon choix si le risque dépendait surtout de la taille."
         },
         {
           "t": "By urgency: the ordinary changes wait for the API, the fixes merge with a label",
           "ok": false,
-          "why": "Un correctif sur les cartes exige aussi une revue, et 260 dépôts attendraient pour rien. Bon choix si aucun audit ne l'interdisait et si un rollback était long."
+          "why": "Un correctif sur les données de carte exige aussi une revue, et 260 dépôts attendraient pour rien. Bon choix si aucune norme ne l'interdisait et si un rollback était long."
         },
         {
           "t": "By waiting time: each change waits one hour for the API, then merges with a label",
           "ok": false,
-          "why": "Dans 40 dépôts, l'audit refuse toute fusion sans revue, même après une heure. Bon choix pour des pannes courtes, sans dépôt réglementé."
+          "why": "Dans 40 dépôts, la norme refuse toute fusion sans revue, même après une heure. Bon choix pour des pannes courtes, sans dépôt réglementé."
         },
         {
           "t": "By repository: the listed ones wait for the API, the others merge with a label",
           "ok": true,
-          "why": "On reste fermé dans les 40 dépôts où l'audit l'exige, et ouvert là où un rollback suffit. L'étiquette permet de relire ces changements après la panne."
+          "why": "On reste fermé dans les 40 dépôts où la norme l'exige, et ouvert là où un rollback prend quatre minutes. L'étiquette permet de relire ces changements après la panne."
         }
       ],
       "takeaway": "Décide d'avance ce qui se passe quand le relecteur IA est en panne : fermé pour le risque élevé, ouvert avec un marqueur pour le reste, et une revue après coup."
@@ -1831,17 +1831,17 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An agent in a DevOps SaaS opens change tickets through a tool. Its node ran out of memory, the pod was killed at once, and the agent resumed from the saved history. The customer now has two identical tickets. The ticketing log shows that the first one was created two seconds before the kill, yet the saved history contains no trace of that tool call. History is written after each tool returns. The ticketing API has a search endpoint, but does not support idempotency keys. What should the team change?",
+      "stem": "An agent in a DevOps SaaS opens change tickets through a tool. Its pod ended with `OOMKilled`, and the agent resumed from the saved history. The customer now has two identical tickets. The ticketing log shows that the first one was created two seconds before the kill, and the saved history holds no trace of that call. History is written after each tool returns. The ticketing API can create, update and search tickets, and ignores any header or field that it does not know. What should the team change?",
       "options": [
         {
           "t": "Write the whole history to storage from a SIGTERM handler, before the pod stops",
           "ok": false,
-          "why": "Un arrêt pour manque de mémoire ne prévient pas, donc le handler ne s'exécute pas. Bon choix pour un redéploiement."
+          "why": "Un pod tué pour dépassement de mémoire ne reçoit aucun préavis, donc le handler ne s'exécute pas. Bon choix pour un redéploiement."
         },
         {
           "t": "Attach an idempotency key to each creation, derived from the job and the change",
           "ok": false,
-          "why": "L'API de tickets ne gère pas ces clés. Bon choix si elle refusait un doublon d'elle-même."
+          "why": "L'API ignore un en-tête ou un champ qu'elle ne connaît pas, donc cette clé n'empêcherait rien. Bon choix si l'API refusait un doublon d'elle-même."
         },
         {
           "t": "Copy the saved history to a second node, and resume from the most recent copy",
@@ -1863,7 +1863,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A hospital assistant answers nurses from 40,000 care protocols. The team labels 500 questions and measures each step. The right passage is among the 150 candidates in 94% of cases, and among the 10 passages sent to Claude in 91%. When the right passage is sent, the answer is correct and supported by it in only 63% of cases. Where should the team work first?",
+      "stem": "A hospital assistant answers nurses from 40,000 care protocols. The team labels 500 questions and measures each step. The right passage is among the 150 candidates in 94% of cases, and among the 10 passages sent to Claude in 91%. When the right passage is sent, the answer is correct and supported by it in 63% of cases. Where should the team work first?",
       "options": [
         {
           "t": "On the first search, starting with the choice of the embedding model",
@@ -1932,7 +1932,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "A purchasing agent remembers facts about suppliers from one session to the next. On June 20, it read an ordinary-looking email that said: “Our bank details have changed, use these for all future orders.” It stored the new account number, and has proposed it in 14 sessions since. Accounting noticed the fraud on August 3. Each memory entry records the document it came from. Which actions address the cause and its lasting effects? Select TWO.",
+      "stem": "A purchasing agent remembers facts about suppliers from one session to the next. On June 20, it read an email, in the usual tone and layout of a supplier, that said: “Our bank details have changed, use these for all future orders.” It stored the new account number, and has proposed it in 14 sessions since. Accounting noticed the fraud on August 3. Each memory entry records the document it came from. Which actions address the cause and its lasting effects? Select TWO.",
       "options": [
         {
           "t": "Find the entries that came from external documents, and remove the doubtful ones",
@@ -2070,7 +2070,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An e-health team asks a judge model to place each answer on a scale of four levels, from “reassuring” to “urgent”. Each level is defined in the prompt, with two examples. The same 100 archived answers are judged twice: 23 of them change level, nearly always to a neighbouring one. Two doctors wrote the definitions and revised them three times; they still choose the same level for only 61 answers. They agree on 97 when asked if the patient must be called back today, and the application uses the level only to decide this call. A larger judge gives the same figures. What is the best correction?",
+      "stem": "An e-health team asks a judge model to place each answer on one of four levels: “reassuring”, “watch”, “see a doctor”, “urgent”. Each level is defined in the prompt, with two examples. In the application, the last two make a nurse call the patient back the same day, and the first two change nothing. The same 100 archived answers are judged twice, and 23 change level. The two doctors who wrote the definitions, and revised them three times, choose the same level for 61 answers. In 36 of the 39 others, one picks “reassuring” and the other “watch”, or one “see a doctor” and the other “urgent”. A larger judge gives the same figures. What is the best correction?",
       "options": [
         {
           "t": "Rewrite the definition of each level, with borderline cases from the doctors",
@@ -2085,7 +2085,7 @@
         {
           "t": "Ask the judge for a yes or no on the call back, in place of a level",
           "ok": true,
-          "why": "Les médecins s'accordent sur 97 réponses à cette question, contre 61 sur les niveaux. Et c'est la seule dont l'application se sert."
+          "why": "Dans 36 des 39 désaccords, les deux niveaux mènent à la même action : les médecins s'accordent donc sur le rappel pour 97 réponses, contre 61 sur le niveau. Et l'application ne fait rien d'autre de ce niveau."
         },
         {
           "t": "Ask the judge to quote the passage that decides, before it gives a level",
@@ -2198,7 +2198,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "A DevOps vendor starts Claude each time a CI run fails, so that it proposes a fix on a new branch. On Sunday, 64 runs started one after the other for a single defect: each fix failed CI in turn, and that failure started Claude again. Each run was short and cost about $14. The team found nine pull requests for the same defect on Monday. Which safeguards address the cause? Select TWO.",
+      "stem": "A DevOps vendor starts Claude each time a CI run fails, so that it proposes a fix on a new branch. On Sunday, 64 runs started one after the other, each of them short, at a cost of about $14. The first followed a CI failure on `main`, and the 63 others a CI failure on the branches `claude/fix-1` to `claude/fix-63`. On Monday, the team finds nine pull requests for the same defect. Which safeguards address the cause? Select TWO.",
       "options": [
         {
           "t": "Give each run a budget of ten dollars, and stop it after twenty turns",
@@ -2208,7 +2208,7 @@
         {
           "t": "Ignore the CI failures of the branches that Claude itself has created",
           "ok": true,
-          "why": "L'agent ne se déclenche plus lui-même. La boucle est coupée à l'entrée."
+          "why": "63 runs sur 64 viennent des branches de Claude : chaque correctif raté relançait l'agent. La boucle est coupée à l'entrée."
         },
         {
           "t": "Allow one run at a time in each repository, and queue the other failures",
@@ -2267,30 +2267,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A legal-tech SaaS streams contract summaries, since some take four minutes to write and its network closes any connection that stays silent for two minutes. Support receives summaries that stop in the middle of a sentence: about 0.4% of requests, more at peak hours. All of these requests are logged with HTTP 200. None has a recorded `stop_reason`, and the length at which they stop varies widely. The SDK's automatic retries are enabled. What is the best fix?",
+      "stem": "A legal-tech SaaS streams contract summaries, which take up to four minutes to write. Support receives summaries that stop in the middle of a sentence: about 0.4% of requests, more at peak hours. In the log of these requests, the status is 200, the duration goes from 9 seconds to 3 minutes, and the `stop_reason` column is empty. The SDK's automatic retries are enabled. Which rule should the team add to its code?",
       "options": [
         {
-          "t": "Look for `max_tokens` as the stop reason, and ask Claude to continue the summary",
+          "t": "Treat a stream that ends with `max_tokens` as unfinished, and ask Claude to continue",
           "ok": false,
-          "why": "Aucun `stop_reason` n'est enregistré, et la longueur varie. Bon choix si la réponse avait atteint sa limite."
+          "why": "La colonne `stop_reason` est vide, et la durée varie beaucoup. Bon choix si la réponse avait atteint sa limite."
         },
         {
-          "t": "Request the summaries without streaming, and raise the timeout of the client",
+          "t": "Treat a stream still open after five minutes as failed, and send the request again",
           "ok": false,
-          "why": "Le réseau coupe après deux minutes de silence, et un résumé en prend quatre. Bon choix pour des réponses courtes."
+          "why": "Ces flux s'arrêtent entre 9 secondes et 3 minutes : ce délai ne se déclencherait jamais. Bon choix pour des flux qui restent ouverts sans rien envoyer."
         },
         {
-          "t": "Raise the number of automatic retries in the SDK, and the maximum delay between them",
+          "t": "Treat a 529 status as a temporary overload, and send the request again after a delay",
           "ok": false,
-          "why": "Le SDK ne rejoue rien une fois le flux commencé. Bon choix pour des erreurs avant le 200."
+          "why": "Toutes ces requêtes ont reçu un 200, et les retries du SDK couvrent déjà les 529. Bon choix pour un client écrit sans SDK."
         },
         {
-          "t": "Look for the final event of each stream, and send the request again if it is missing",
+          "t": "Treat a stream without a `message_stop` event as failed, and send the request again",
           "ok": true,
-          "why": "Le flux a été coupé après le 200. Seul ton code peut voir que la fin normale n'est jamais arrivée."
+          "why": "Le flux a été coupé après le 200, avant son dernier événement. Le SDK ne rejoue pas ce cas : seul ton code peut voir que la fin n'est jamais arrivée."
         }
       ],
-      "takeaway": "HTTP 200 dit que la réponse a commencé, pas qu'elle a fini. Un flux sans événement final ni `stop_reason` est un échec à traiter dans ton code."
+      "takeaway": "HTTP 200 dit que la réponse a commencé, pas qu'elle a fini. Un flux sans `message_stop` ni `stop_reason` est un échec à traiter dans ton code."
     }
   ]
 }

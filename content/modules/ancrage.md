@@ -17,9 +17,9 @@ sources:
 
 ## En une minute
 
-- L'**ancrage** (*grounding*) consiste à faire reposer chaque affirmation sur un passage fourni, c'est-à-dire un extrait de document (*chunk*). Une réponse ancrée peut quand même être fausse, si le passage est périmé.
+- L'**ancrage** (*grounding*) consiste à faire reposer chaque affirmation sur un passage fourni, c'est-à-dire un extrait de document (*chunk*). Une réponse ancrée peut quand même être fausse, par exemple si le passage est périmé.
 - Les **citations** de l'API garantissent que le pointeur mène à un vrai passage. Elles ne garantissent pas que ce passage prouve l'affirmation.
-- Aucun **signal de confiance** ne suffit seul. Celui que le modèle déclare lui-même est le plus fragile.
+- Aucun **signal de confiance** ne suffit seul. Celui que le modèle déclare lui-même est souvent trop optimiste.
 - **S'abstenir** (*abstain*) est une réponse valide. Le seuil se choisit en comparant le coût d'une erreur et celui d'une **escalade**, c'est-à-dire d'une question transmise à un humain.
 - Chaque étape, de la recherche des passages (*retrieval*) à la réponse, a **sa** métrique. Un score global dit que ça va mal, mais pas où.
 - Pour diagnostiquer, suis le **bon passage** : est-il dans l'index, parmi les candidats de la recherche, dans le contexte de Claude, dans la réponse ?
@@ -41,7 +41,7 @@ bl "Hallucination" "Rien dans les passages ne soutient la phrase. Corrige la gé
 br "Source fausse ou périmée" "Le modèle a bien lu un mauvais document. Corrige l'ingestion." danger
 ```
 
-Le défaut en bas à droite passe souvent inaperçu. Un contrôle d'hallucinations ne le détecte pas, puisque la réponse suit la source. Il faut regarder la **date** et la **version**, ou comparer avec une réponse de référence. La correction se fait à l'**ingestion**, l'étape qui extrait les documents et les place dans l'index.
+Le défaut en bas à droite passe souvent inaperçu. Un contrôle qui compare la réponse aux passages ne le détecte pas, puisque la réponse suit la source. Il faut regarder la **date** et la **version**, ou comparer avec une réponse de référence. La correction se fait à l'**ingestion**, l'étape qui extrait les documents et les place dans l'index.
 
 ## Les citations de l'API
 
@@ -84,12 +84,14 @@ def chercher(question, session):
         "type": "search_result",
         "source": p.url,
         "title": f"{p.titre} (version {p.version}, {p.date})",   # la date est visible
-        "content": [{"type": "text", "text": t} for t in p.paragraphes],
+        "content": [{"type": "text", "text": t} for t in p.paragraphes if t.strip()],
         "citations": {"enabled": True},
     } for p in passages]      # devient le contenu du tool_result
 ```
 
-La réponse arrive découpée en blocs de texte, chacun avec ses citations :
+L'API attend des blocs de texte non vides, d'où le filtre `t.strip()`. Si le moteur tombe en panne, renvoie aussi un bloc de texte qui le dit : Claude doit pouvoir distinguer « rien trouvé » de « recherche en panne ».
+
+La réponse arrive découpée en blocs de texte. Ceux qui s'appuient sur tes passages portent des citations :
 
 ```json
 {"type": "text", "text": "Le plafond est de 25 euros par repas.",
@@ -100,13 +102,13 @@ La réponse arrive découpée en blocs de texte, chacun avec ses citations :
    "search_result_index": 0, "start_block_index": 2, "end_block_index": 3}]}
 ```
 
-Avec un `search_result` ou un document à contenu personnalisé, `cited_text` contient **tout** le bloc cité. Un bloc de deux pages donne donc une citation inutilisable, alors qu'un bloc par paragraphe donne une preuve lisible.
+Avec un `search_result` ou un document à contenu personnalisé, `cited_text` contient le bloc cité **en entier**. Un bloc de deux pages donne donc une citation inutilisable, alors qu'un bloc par paragraphe donne une preuve lisible.
 
 ### Les limites à connaître
 
 - **Tout ou rien.** Dans une requête, tu actives les citations sur tous les `search_result` ou sur aucun. La même règle vaut pour les documents. Et si l'outil de recherche web est présent dans la requête, tes `search_result` doivent tous avoir les citations activées.
 - **Pas de mélange dans un résultat d'outil.** Un `tool_result` qui contient un `search_result` ne contient que ce type de bloc. Un bloc de texte à côté provoque une erreur.
-- **Incompatible avec les sorties structurées** (*structured outputs*). Demander à la fois des citations et un schéma JSON (`output_config.format`) renvoie une erreur 400. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
+- **Incompatible avec les sorties structurées** (*structured outputs*). Activer les citations sur tes documents ou tes `search_result` et demander aussi un schéma JSON (`output_config.format`) renvoie une erreur 400. Avec l'outil de recherche web, la requête passe, mais le JSON arrive sans citations. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
 - **Un prompt « réponds seulement en JSON »** ne provoque pas d'erreur, mais les citations peuvent disparaître.
 - **Du texte seulement.** Un PDF scanné sans texte extractible ne peut pas être cité. Il faut d'abord en reconnaître les caractères (OCR, *optical character recognition*).
 - **Dans Managed Agents**, les blocs `search_result` sont acceptés dans les résultats d'outils, mais les messages de l'agent ne portent pas de citations. Si l'utilisateur doit pouvoir ouvrir la preuve, l'API Messages convient mieux.
@@ -126,17 +128,17 @@ Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'
 
 | Signal | Ce qu'il montre | Sa limite |
 |---|---|---|
-| Note du reranker sur le premier passage | Un document parle du sujet | Ce document ne contient pas forcément la réponse |
+| Note du premier passage après le reranker, qui reclasse les candidats | Un document parle du sujet | Ce document ne contient pas forcément la réponse |
 | Présence de citations sur chaque affirmation | La réponse s'appuie sur des passages | Ces passages ne prouvent pas forcément la phrase |
 | Groundedness notée par un juge | Les phrases suivent les passages | Un passage périmé réussit ce test, et le juge doit être calibré |
 | Accord entre plusieurs générations | La réponse est stable | Une erreur peut être stable aussi, et il faut payer plusieurs appels |
 | Contrôle déterministe (*deterministic check*), une règle appliquée par du code | Le montant figure dans `cited_text`, ou le code produit existe | Il ne couvre que ce qu'une règle peut vérifier |
-| Confiance déclarée (« sûr à 95 % ») | Le modèle se dit sûr de lui | Ce score est souvent mal calibré |
+| Confiance déclarée (« sûr à 95 % ») | Le modèle se dit sûr de lui | Ce score est souvent trop optimiste |
 
-Un signal est **calibré** (*calibrated*) quand son chiffre correspond à la réalité : parmi les réponses notées 0,9, neuf sur dix sont justes. Vérifie-le sur des réponses étiquetées, dont tu sais si elles sont justes. Regroupe-les par tranche de score, puis compare chaque tranche à sa part de réponses justes. Si les réponses « sûres à 95 % » sont justes dans 70 % des cas, ce chiffre ne peut pas piloter une décision.
+Un signal est **calibré** (*calibrated*) quand son chiffre correspond à la réalité : parmi les réponses notées 0,9, environ neuf sur dix sont justes. Vérifie-le sur des réponses étiquetées, dont tu sais si elles sont justes. Regroupe-les par tranche de score, puis compare chaque tranche à sa part de réponses justes. Si les réponses « sûres à 95 % » sont justes dans 70 % des cas, ce chiffre ne peut pas piloter une décision.
 
 ::: key
-Combine un signal de **recherche** (un document en parle), un signal de **lien** (la phrase suit le document) et, quand c'est possible, un contrôle **déterministe**. La confiance déclarée par le modèle ne suffit jamais seule.
+Combine un signal de **recherche** (un document en parle), un signal de **lien** (la phrase suit le document) et, quand c'est possible, un contrôle **déterministe**. La confiance déclarée par le modèle ne suffit pas seule.
 :::
 
 ```flow
@@ -160,10 +162,10 @@ d -> abs "non"
 
 ### Choisir le seuil d'abstention
 
-Le seuil d'abstention (*abstention threshold*) est la note sous laquelle le système ne répond pas. Plus il est haut, moins le système répond, et plus ses réponses sont justes. Prends 1 000 questions dont tu connais la bonne réponse. Une escalade coûte 4 euros, une erreur 40 euros.
+Le seuil d'abstention (*abstention threshold*) est la note sous laquelle le système ne répond pas. Plus il est haut, moins le système répond, et plus ses réponses sont justes, à condition que la note soit un bon signal. Prends 1 000 questions dont tu connais la bonne réponse. Une escalade coûte 4 euros, une erreur 40 euros.
 
 ```stack
-title: Le bon seuil minimise la somme des erreurs et des escalades
+title: Le bon seuil minimise le coût total des erreurs et des escalades
 caption: Coût pour mille questions. En rouge, les erreurs. En orange, les escalades vers un humain. En pointillés, l'économie par rapport à la première ligne.
 row "Aucun seuil, 180 erreurs : 7 200 €"
 seg "Erreurs" 7200 danger "7 200 €"
@@ -207,7 +209,7 @@ seg "1 manqué" 1 danger
 | **Recall@k** (rappel) | A-t-on trouvé tous les bons passages ? | 3 trouvés sur 4 = 0,75 |
 | **Precision@k** (précision) | Quelle part des passages renvoyés est bonne ? | 3 bons sur 5 = 0,60 |
 | **MRR** (*mean reciprocal rank*) | Le premier bon passage est-il haut ? | Il est au rang 2, donc 1/2 = 0,50. On fait ensuite la moyenne sur toutes les questions |
-| **nDCG@k** (*normalized discounted cumulative gain*) | Les bons passages sont-ils en tête ? | 0,59, où 1 est l'ordre idéal |
+| **nDCG@k** (*normalized discounted cumulative gain*) | Les bons passages sont-ils en tête ? | 0,59, si les 4 bons passages ont la même valeur. L'ordre idéal vaut 1 |
 | **Groundedness**, ou *faithfulness* | Chaque affirmation suit-elle un passage ? | Affirmations soutenues / affirmations totales |
 | **Answer relevance** (pertinence de la réponse) | A-t-on répondu à la question posée ? | Un juge ou un humain donne une note |
 
@@ -226,11 +228,11 @@ b -> c "lecture par Claude"
 c -> d "affichage"
 ```
 
-Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Seul un agent qui relance une autre recherche peut encore trouver ce passage. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
+Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Il faut alors une autre recherche, par exemple relancée par un agent, pour trouver ce passage. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
 
 Groundedness et answer relevance se lisent ensemble. « Je ne trouve pas l'information » n'invente rien, mais ne répond pas à la question. Une réponse inventée peut répondre à la question sans être ancrée.
 
-Pour calculer ces métriques, il te faut un **golden set** : des questions réelles avec les passages et la réponse attendus, et aussi des questions **sans réponse** dans le corpus. Le module [evals](#/m/evals) explique comment le construire. Dans les traces de production, garde pour chaque réponse les identifiants des passages candidats, des passages envoyés et des passages cités. Sans ces trois listes, le diagnostic qui suit est impossible.
+Pour calculer ces métriques, il te faut un **golden set** : des questions réelles avec les passages et la réponse attendus, et aussi des questions **sans réponse** dans le corpus. Le module [evals](#/m/evals) explique comment le construire. Dans les traces de production, garde pour chaque réponse les identifiants des passages candidats, des passages envoyés et des passages cités. Sans ces trois listes, tu ne sauras pas à quelle étape le bon passage a disparu.
 
 ## Diagnostiquer : suivre le bon passage
 
@@ -319,7 +321,7 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 - **« Demander au modèle un score de confiance et bloquer sous 80 % »** est faible tant que la calibration n'est pas mesurée.
 - **« Groundedness élevée, donc le système va bien »** oublie les sources périmées et les passages manqués.
 - **« Améliorer le prompt »** ne corrige rien si le bon passage n'était pas dans le contexte.
-- **Citations et JSON strict dans le même appel** : erreur 400. Cherche l'option qui sépare les deux besoins.
+- **Citations sur tes documents et schéma JSON dans le même appel** : erreur 400. Cherche l'option qui sépare les deux besoins.
 - Si l'énoncé donne deux métriques, regarde **laquelle n'a pas bougé** : son étape est hors de cause, si le golden set ressemble bien aux questions réelles.
 
 ## Fiche de révision
@@ -329,8 +331,8 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 | Ancrage (*grounding*) | Chaque affirmation repose sur un passage fourni |
 | Réponse fidèle mais fausse | La source est périmée ou erronée : corrige l'ingestion |
 | Citations | L'API garantit le pointeur, pas la conclusion |
-| Taille des blocs | Fais un bloc par paragraphe, car le bloc entier est cité |
-| Citations et structured outputs | Les deux ensemble donnent une erreur 400 |
+| Taille des blocs | Avec `search_result`, fais un bloc par paragraphe, car le bloc entier est cité |
+| Citations et structured outputs | Sur tes documents, les deux ensemble donnent une erreur 400 |
 | Long document | Claude recopie d'abord les extraits utiles, puis répond à partir d'eux |
 | Recall@k | Bons passages trouvés / bons passages existants. À surveiller avant le reranker |
 | Precision@k | Bons passages trouvés / passages renvoyés. À surveiller après le reranker |

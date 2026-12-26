@@ -1,16 +1,16 @@
 {
   "cards": [
-    {"q": "Quels sont les trois rôles de MCP ?", "a": "L'**hôte** (l'application qui garde la conversation), le **client** (un par serveur, dans l'hôte) et le **serveur** (il expose les capacités et ne voit que ses propres requêtes)."},
+    {"q": "Quels sont les trois rôles de MCP ?", "a": "L'**hôte** (l'application qui garde la conversation), le **client** (un par serveur, dans l'hôte) et le **serveur** (il expose les capacités et ne voit que les requêtes qu'on lui envoie)."},
     {"q": "Tool, resource, prompt : qui déclenche chacun ?", "a": "Le modèle déclenche un tool. L'application lit une resource. L'utilisateur choisit un prompt."},
     {"q": "Quel est le changement principal de la révision MCP 2026-07-28 ?", "a": "Le protocole devient sans état : plus de `initialize`, plus de `Mcp-Session-Id`. Chaque requête porte sa version et les capacités du client dans `_meta`."},
     {"q": "Où ranger ce qu'un serveur MCP doit retenir entre deux appels ?", "a": "Dans un stockage partagé, avec une référence explicite créée par le serveur (`panier_id`) et passée comme argument ordinaire des outils suivants."},
     {"q": "Quelqu'un présente un `panier_id` valide. Le serveur MCP peut-il le servir ?", "a": "Pas encore. La référence désigne un panier, elle ne prouve aucun droit. Le serveur compare d'abord le propriétaire enregistré à l'utilisateur du token, à chaque appel. Hasard et expiration viennent en plus."},
     {"q": "Comment un serveur demande-t-il une information à l'utilisateur depuis 2026-07-28 ?", "a": "Il répond `input_required` avec sa demande et un `requestState`. Le client recueille la réponse et renvoie la requête d'origine complétée."},
     {"q": "Quelles capacités du client sont dépréciées ?", "a": "Le sampling et les roots. Le logging par le protocole l'est aussi. L'elicitation reste active."},
-    {"q": "stdio ou HTTP streamable ?", "a": "stdio pour un processus local avec un seul client. HTTP streamable pour un service distant, partagé et authentifié par token."},
+    {"q": "stdio ou HTTP streamable ?", "a": "stdio pour un processus local, en général avec un seul client. HTTP streamable pour un service distant et partagé, le plus souvent protégé par un token."},
     {"q": "Que doit vérifier un serveur MCP dans un access token ?", "a": "L'authenticité, l'expiration, les scopes et surtout l'**audience** : le token doit avoir été émis pour ce serveur."},
     {"q": "Qu'est-ce que le token passthrough ?", "a": "Transmettre à une API en aval le token reçu du client. C'est interdit : le serveur doit obtenir son propre token pour cette API."},
-    {"q": "Que ne peut pas faire le MCP connector de la Messages API ?", "a": "Atteindre un serveur stdio, ou un serveur privé sans tunnel, transporter des prompts ou des resources, tourner sous ZDR, ou fonctionner sur Amazon Bedrock."},
+    {"q": "Que ne peut pas faire le MCP connector de la Messages API ?", "a": "Atteindre un serveur stdio, ou un serveur privé sans tunnel, transporter des prompts ou des resources, être couvert par la ZDR, ou fonctionner sur Amazon Bedrock et dans l'offre Google Cloud gérée par Google."},
     {"q": "Où se trouvent les identifiants MCP avec Managed Agents ?", "a": "Dans un vault attaché à la session. La définition de l'agent ne contient que l'URL du serveur."}
   ],
   "questions": [
@@ -90,7 +90,7 @@
         {"t": "L'identité du demandeur, comparée à celle de la requête reçue", "ok": true, "why": "La signature prouve que l'état n'a pas changé, pas qu'il appartient à celui qui le renvoie. Il faut le lier à l'utilisateur."},
         {"t": "Une référence vers une base, pour que chaque réplica retrouve la demande", "ok": false, "why": "L'état a bien été relu, puisque le remboursement est passé. Bon choix si des demandes se perdaient d'un réplica à l'autre."}
       ],
-      "takeaway": "Tout état confié au client doit être signé, borné dans le temps et lié à son propriétaire."
+      "takeaway": "Un état confié au client, et qui décide d'une action, doit être signé, borné dans le temps et lié à son propriétaire."
     },
     {
       "id": "mcpb-08", "obj": ["A3.6"], "type": "single", "level": 3,

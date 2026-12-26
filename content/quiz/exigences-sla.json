@@ -43,6 +43,14 @@
     {
       "q": "Un délai est promis jour et nuit, mais une étape attend une signature humaine. Que faire ?",
       "a": "Séparer l'engagement par parcours : à toute heure pour ce que le code fait seul, en heures ouvrées pour ce qu'une personne signe."
+    },
+    {
+      "q": "Comment repérer deux exigences qui s'excluent, et qui tranche ?",
+      "a": "On écrit ce que chaque exigence interdit et suppose, puis on les lit deux à deux. Exemple : la ZDR interdit le stockage, le traitement par lots le suppose. Le porteur de l'exigence tranche, par écrit, une fois les voies chiffrées."
+    },
+    {
+      "q": "Pourquoi le streaming ne suffit-il pas à afficher le premier mot en une seconde ?",
+      "a": "Quand Claude raisonne longtemps, le thinking passe avant le texte. Il faut un effort plus bas, un message d'attente ou une réponse en deux temps."
     }
   ],
   "questions": [
@@ -164,7 +172,7 @@
         {
           "t": "Passer par une plateforme cloud, où le profil d'inférence fixe la région",
           "ok": true,
-          "why": "Bedrock et Vertex AI permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
+          "why": "Bedrock et Google Cloud géré par Google permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
         },
         {
           "t": "Remplacer les noms par des pseudonymes, avec une table gardée à l'hôpital",
@@ -223,7 +231,7 @@
         {
           "t": "« Le modèle choisi au départ servira pendant toute la durée du contrat »",
           "ok": true,
-          "why": "Les modèles sont retirés à une date donnée. Il faut une clause de migration, avec réévaluation et préavis."
+          "why": "Chaque modèle finit par être retiré. Il faut une clause de migration, avec réévaluation et préavis."
         },
         {
           "t": "« Aucun utilisateur n'attendra plus de 10 secondes sans voir un message »",
@@ -233,7 +241,7 @@
         {
           "t": "« Les documents du client seront déposés par la Files API d'Anthropic »",
           "ok": true,
-          "why": "Fin 2026, cette fonction n'est pas offerte sur Bedrock. Il faut réaliser le dépôt autrement, ou changer de surface."
+          "why": "Fin 2026, la Messages API de Bedrock n'offre pas cette fonction. Il faut réaliser le dépôt autrement, ou changer de surface."
         },
         {
           "t": "« Les réponses publiées par l'agent seront certifiées conformes aux textes »",

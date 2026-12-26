@@ -14,19 +14,19 @@
     },
     {
       "q": "Que fait le mode `dontAsk` d'un appel qui aurait provoqué une demande ?",
-      "a": "Il le refuse. Passent seulement les lectures du dossier, les commandes en lecture seule et ce que `allow` pré-approuve."
+      "a": "Il le refuse. Passent seulement les lectures du dossier, les commandes en lecture seule et ce qu'une règle `allow` ou un hook approuve d'avance."
     },
     {
       "q": "Quelles règles tiennent encore en `bypassPermissions` ?",
-      "a": "`deny` bloque, `ask` demande, les hooks `PreToolUse` bloquent. Les règles `allow` n'ont plus d'effet."
+      "a": "`deny` bloque, `ask` demande, les hooks `PreToolUse` bloquent. Supprimer un chemin critique, comme ton dossier personnel, reste arrêté par défaut. Les règles `allow` n'ont plus d'effet."
     },
     {
       "q": "Un hook `PreToolUse` sort avec le code 1. Que se passe-t-il ?",
-      "a": "L'erreur est signalée et l'appel continue. Seul le code 2 bloque, ou un JSON `deny`, ou l'option `onFailure: \"block\"`."
+      "a": "L'erreur est signalée et le hook ne bloque rien. Pour bloquer, il faut le code 2, ou un JSON `deny`, ou l'option `onFailure: \"block\"`."
     },
     {
       "q": "Un hook renvoie `allow` et une règle `deny` correspond. Résultat ?",
-      "a": "L'appel est bloqué. Un hook peut ajouter une restriction, jamais en lever une."
+      "a": "L'appel est bloqué. Un hook peut ajouter un refus, mais pas annuler une règle `deny` ou `ask`."
     },
     {
       "q": "Quelle est la différence entre `--tools` et `--allowedTools` ?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Pourquoi `deny: Bash(curl *)` n'est-il pas une frontière réseau ?",
-      "a": "La règle lit la commande écrite. `/usr/bin/curl`, `sh -c 'curl …'`, un script Python ou `npm run fetch` lui échappent. La sandbox agit au niveau du système, y compris sur les processus enfants."
+      "a": "La règle lit la commande écrite. `/usr/bin/curl`, `sh -c 'curl …'`, un script Python ou `npm run fetch` lui échappent. La sandbox, une fois activée, agit au niveau du système, y compris sur les processus enfants."
     },
     {
       "q": "Quel effet a `deny: [\"WebFetch\"]` par rapport à `deny: [\"Bash(rm *)\"]` ?",
@@ -46,7 +46,7 @@
     },
     {
       "q": "Cite les six permission modes et ce que chacun laisse passer sans demander.",
-      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, modifications bloquées. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : presque tout, sauf `deny`, `ask` et quelques gestes extrêmes."
+      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, avec les modifications bloquées jusqu'à ton accord. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : presque tout, sauf `deny`, `ask` et quelques gestes extrêmes."
     },
     {
       "q": "Que se passe-t-il quand tu approuves un plan ?",
@@ -54,7 +54,7 @@
     },
     {
       "q": "Que peut faire un sous-agent défini sans champ `tools` ?",
-      "a": "Il hérite des outils du parent, `Bash` et `Edit` compris. Pour un relecteur, déclare `Read, Grep, Glob`."
+      "a": "Il hérite de presque tous les outils du parent, `Bash` et `Edit` compris. Pour un relecteur, déclare `Read, Grep, Glob`."
     }
   ],
   "questions": [
@@ -120,7 +120,7 @@
           "why": "Le script plante tout de suite, il ne manque pas de temps. Ce serait une piste s'il était interrompu avant la fin."
         }
       ],
-      "takeaway": "Un hook en panne laisse passer. Pour un contrôle, demande-lui de bloquer : `onFailure: \"block\"`."
+      "takeaway": "Par défaut, un hook en panne laisse passer. Pour un contrôle, demande-lui de bloquer : `onFailure: \"block\"`."
     },
     {
       "id": "ccb-03",
@@ -290,7 +290,7 @@
           "why": "La règle `ask` couvre `kubectl get` et s'applique quoi que réponde le hook. C'est elle qu'il faut resserrer."
         }
       ],
-      "takeaway": "Un hook ajoute une restriction, il n'en lève pas : resserre la règle qui demande."
+      "takeaway": "L'`allow` d'un hook ne lève pas une règle `ask` : resserre la règle qui demande."
     },
     {
       "id": "ccb-08",
@@ -373,7 +373,7 @@
         {
           "t": "Donner au runner un token sans droit d'écriture sur `main`",
           "ok": true,
-          "why": "Quelle que soit la commande, le serveur Git refuse. C'est la seule barrière qui ne dépend pas du texte de la commande."
+          "why": "Quelle que soit la commande, le serveur Git refuse. Cette barrière ne dépend pas du texte de la commande."
         },
         {
           "t": "Ajouter une règle `deny` sur `Bash(git push origin main)`",

@@ -1,14 +1,15 @@
 {
   "cards": [
-    {"q": "Pourquoi le coût d'entrée cumulé d'une conversation augmente-t-il comme le carré du nombre de tours ?", "a": "L'API est sans état : chaque requête renvoie tout l'historique, qui s'allonge à chaque tour."},
+    {"q": "Pourquoi le coût d'entrée cumulé d'une conversation augmente-t-il comme le carré du nombre de tours ?", "a": "Par défaut, l'API est sans état : chaque requête renvoie tout l'historique, qui s'allonge à chaque tour. Deux fois plus de tours font donc plus que doubler l'entrée."},
+    {"q": "Pourquoi prévoir la dépense par type de tâche, et pas avec un coût moyen ?", "a": "Si la part des tâches longues augmente, la moyenne devient fausse sans que ni le volume ni les prix bougent. On additionne volume × part × coût de chaque type, avec un scénario bas et un haut, puis on compare au réel par modèle, fonction et client."},
     {"q": "Où vont les résultats d'outils dans `messages` ?", "a": "Dans un message `user`, en blocs `tool_result` reliés à l'appel par `tool_use_id`."},
     {"q": "Que faire d'une réponse avec `stop_reason: \"pause_turn\"` ?", "a": "La renvoyer telle quelle en message `assistant`, avec les mêmes outils et sans message `user`. Le serveur reprend là où il s'est arrêté. Borner le nombre de reprises."},
     {"q": "`max_tokens` et `model_context_window_exceeded` : même remède ?", "a": "Non. Le premier est ton plafond, que tu peux relever. Le second est la limite du modèle : il faut réduire le contexte."},
     {"q": "Sous quel code HTTP arrive un refus de sûreté ?", "a": "200, avec `stop_reason: \"refusal\"` et la catégorie dans `stop_details.category`."},
-    {"q": "Combien de tentatives de plus le SDK fait-il par défaut, et sur quoi ?", "a": "Deux : erreurs réseau, 408, 409, 429 et 5xx, en respectant `x-should-retry` et `retry-after`. Pas sur une erreur reçue au milieu d'un stream."},
+    {"q": "Combien de tentatives de plus le SDK fait-il par défaut, et sur quoi ?", "a": "Jusqu'à deux : erreurs réseau, timeouts, 408, 409, 429 et 5xx, en respectant `x-should-retry` et `retry-after`. Pas sur une erreur reçue au milieu d'un stream."},
     {"q": "Quelle est la différence entre `output_config.format` et `strict: true` ?", "a": "`output_config.format` contraint la réponse finale. `strict: true` contraint les arguments d'un outil."},
     {"q": "Que garantissent les structured outputs ?", "a": "La forme d'une réponse complète, à de rares exceptions près. Ni la vérité des valeurs, ni la présence d'une réponse en cas de refus ou de troncature."},
-    {"q": "Quels schémas de sortie l'API refuse-t-elle, et comment le sais-tu ?", "a": "Les schémas récursifs ou trop complexes, et tout schéma combiné aux citations : un 400, avant toute génération. On corrige la requête. Un refus ou une coupure arrive au contraire en HTTP 200, dans `stop_reason`."},
+    {"q": "Quels schémas de sortie l'API refuse-t-elle, et comment le sais-tu ?", "a": "Surtout les schémas récursifs ou trop complexes, et tout schéma combiné aux citations de tes documents : un 400, avant toute génération. On corrige la requête. Un refus ou une coupure arrive au contraire en HTTP 200, dans `stop_reason`."},
     {"q": "Pourquoi prévoir `null` dans un schéma d'extraction ?", "a": "Sans place pour « absent du document », le schéma peut pousser Claude à inventer une valeur."},
     {"q": "Peut-on combiner citations et schéma de sortie JSON ?", "a": "Non, l'API renvoie un 400. Solution : une ligne par champ avec citation, parsée dans ton code."},
     {"q": "Que fait `count_tokens` ?", "a": "Il estime les tokens d'entrée d'une requête sans lancer le modèle. Le résultat dépend de l'ID de modèle passé."},
@@ -25,7 +26,7 @@
         {"t": "Relever le plafond de sortie, ou baisser l'effort si le thinking le consomme", "ok": true, "why": "Un arrêt toujours au même nombre rond de tokens désigne le plafond `max_tokens`. Il compte aussi le thinking, donc les deux réglages rendent de la place à la réponse."},
         {"t": "Envoyer ces documents à un modèle de fallback, évalué à l'avance", "ok": false, "why": "Rien n'indique une panne ni un refus. Bon remède quand `stop_reason` vaut `refusal`, ou quand les 529 durent."}
       ],
-      "takeaway": "Une troncature est déterministe. On change la requête, on ne la rejoue pas."
+      "takeaway": "Rejouée à l'identique, une requête tronquée finit presque toujours au même plafond. On change la requête, on ne la rejoue pas."
     },
     {
       "id": "messages-02", "obj": ["D2.1"], "type": "multi", "level": 2,

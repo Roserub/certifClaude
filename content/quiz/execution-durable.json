@@ -55,6 +55,14 @@
     {
       "q": "Projet sur plusieurs sessions : que fait chaque session avant de coder, puis avant de s'arrêter ?",
       "a": "Avant : lire la progression, l'historique Git et la liste, puis tester l'application. À la fin : une seule fonction faite et testée, un commit, la progression à jour."
+    },
+    {
+      "q": "Comment vérifier qu'un agent survit vraiment à la perte de son pod ?",
+      "a": "Le tuer au milieu d'un appel d'outil, le relancer sur un autre nœud au disque vide, puis contrôler la conversation, les fichiers, l'avancement et l'absence de doublon. Sur le même disque, le test ne prouve rien."
+    },
+    {
+      "q": "Session de plusieurs heures : pourquoi effacer les vieux résultats d'outils avant de résumer ?",
+      "a": "Un résultat effacé se redemande, un détail oublié par le résumé ne revient pas. Le seuil d'effacement se règle donc sous celui de la compaction, et l'avancement se note à la fin de chaque étape."
     }
   ],
   "questions": [
@@ -312,7 +320,7 @@
           "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, faite avec une version dépassée, est refusée."
         }
       ],
-      "takeaway": "« Silencieux » ne veut pas dire « mort ». Un bail et une version garantissent un seul écrivain."
+      "takeaway": "« Silencieux » ne veut pas dire « mort ». Un bail et une version vérifiée laissent un seul écrivain dans le journal."
     },
     {
       "id": "exd-09",

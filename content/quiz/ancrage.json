@@ -14,7 +14,7 @@
     },
     {
       "q": "Peut-on combiner citations et structured outputs ?",
-      "a": "Non, l'API renvoie une erreur 400. On demande une ligne par champ, on construit le JSON dans le code et on vérifie que chaque champ a sa citation. Ou on sépare en deux appels."
+      "a": "Pas sur tes documents ni tes `search_result` : l'API renvoie une erreur 400. On demande une ligne par champ, on construit le JSON dans le code et on vérifie que chaque champ a sa citation. Ou on sépare en deux appels."
     },
     {
       "q": "Recall@k et precision@k ?",

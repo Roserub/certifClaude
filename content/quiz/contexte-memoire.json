@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Qu'est-ce qui compte dans la fenêtre de contexte ?",
-      "a": "Tout : outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours. Les tokens lus depuis le cache aussi."
+      "a": "Tout : définitions d'outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours. Les tokens lus depuis le cache aussi."
     },
     {
       "q": "Qu'est-ce que le context rot ?",
@@ -10,11 +10,11 @@
     },
     {
       "q": "Comment évolue l'entrée cumulée d'une boucle d'agent ?",
-      "a": "À peu près comme le carré du nombre de tours, puisque chaque tour renvoie tout l'historique."
+      "a": "À peu près comme le carré du nombre de tours, si chaque tour ajoute autant : Claude relit tout l'historique à chaque appel."
     },
     {
       "q": "Context editing ou compaction : quelle différence ?",
-      "a": "Le context editing efface par règle (vieux résultats d'outils, vieux thinking) sans résumer. La compaction remplace les tours anciens par un résumé."
+      "a": "Le context editing efface par règle (vieux résultats d'outils, vieux thinking) sans résumer. La compaction remplace les tours anciens par un résumé : c'est le premier choix de la documentation pour une conversation longue."
     },
     {
       "q": "À quoi sert `clear_at_least` ?",
@@ -42,15 +42,15 @@
     },
     {
       "q": "Que vérifie le preserved thinking ?",
-      "a": "Que `system`, `tools` et les messages antérieurs à un bloc de thinking n'ont pas changé depuis sa création."
+      "a": "Que `system`, `tools` et les messages antérieurs à un bloc de thinking n'ont pas changé depuis sa création. Il concerne les modèles 5.5 et 5.6, et Fable 5.1 et 5.2."
     },
     {
       "q": "Pourquoi tronquer un `tool_result` avant son premier envoi et pas après ?",
-      "a": "Après, c'est une modification du passé : cache perdu et thinking suivant invalidé."
+      "a": "Après, c'est une modification du passé : cache perdu à partir de ce point et, sur les modèles récents, thinking suivant invalidé."
     },
     {
       "q": "Comment ajouter une consigne d'opérateur au tour 60 ?",
-      "a": "Avec un message `role: \"system\"` ajouté à la fin de `messages`, sans toucher au champ `system` de la requête."
+      "a": "Avec un message `role: \"system\"` ajouté à la fin de `messages`, juste après un message `user`, sans toucher au champ `system` de la requête. Un modèle qui ne l'accepte pas, comme Sonnet 5, répond une erreur 400."
     },
     {
       "q": "Comment éviter qu'une mémoire d'agent se contredise ?",
@@ -411,7 +411,7 @@
         {
           "t": "Lire à `medium`, puis passer le paramètre `effort` de la requête à `xhigh`",
           "ok": false,
-          "why": "Changer l'effort de la requête invalide le cache des messages, pour un point qui peut venir du hasard. Bon choix en début de session."
+          "why": "Changer l'effort de la requête peut invalider le cache des messages, pour un point qui peut venir du hasard. Bon choix en début de session."
         },
         {
           "t": "Garder `xhigh` partout, et relever le seuil de compaction jusqu'au verdict",
@@ -465,30 +465,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent tourne sur un modèle dont la fenêtre fait 200 000 tokens, avec un `max_tokens` de 32 000. Un seul résultat d'outil peut peser 40 000 tokens. L'équipe veut aussi garder 10 000 tokens de marge. Elle a réglé la compaction à seuil sur 170 000, et des réponses s'arrêtent parfois avant la fin. Quel est le seuil le plus haut qui laisse assez de place ?",
+      "stem": "Un agent tourne sur un modèle dont la fenêtre fait un million de tokens, avec un `max_tokens` de 64 000. Un seul résultat d'outil peut peser 40 000 tokens. L'équipe veut aussi garder 10 000 tokens de marge pour le résumé. Elle a réglé la compaction à seuil sur 950 000, et des réponses s'arrêtent parfois avant la fin. Quel est le seuil le plus haut qui laisse assez de place ?",
       "options": [
         {
-          "t": "168 000 tokens, soit la fenêtre moins la sortie",
+          "t": "936 000 tokens, une fois retirée la place de la réponse",
           "ok": false,
           "why": "Un résultat de 40 000 tokens ajouté après une réponse complète dépasserait la fenêtre. Ce calcul suffirait à un agent sans outil, si l'on renonce à la marge."
         },
         {
-          "t": "150 000 tokens, la valeur par défaut de l'API",
+          "t": "896 000 tokens, une fois retirés la réponse et l'outil",
           "ok": false,
-          "why": "150 000 + 40 000 + 32 000 font 222 000, plus que la fenêtre. La valeur par défaut ne connaît ni ta sortie ni tes outils."
+          "why": "La fenêtre serait pleine au pire moment, sans les 10 000 tokens demandés pour écrire le résumé. Ce calcul suffirait si l'équipe acceptait ce risque."
         },
         {
-          "t": "118 000 tokens, une fois retirés la sortie, l'outil et la marge",
+          "t": "886 000 tokens, une fois retirés la réponse, l'outil et la marge",
           "ok": true,
-          "why": "200 000 − 32 000 − 40 000 − 10 000 = 118 000. Après une réponse complète et le plus gros résultat d'outil, l'entrée suivante tient encore dans la fenêtre."
+          "why": "1 000 000 − 64 000 − 40 000 − 10 000 = 886 000. Après une réponse complète et le plus gros résultat d'outil, il reste la place du résumé."
         },
         {
-          "t": "50 000 tokens, le minimum accepté par l'API",
+          "t": "150 000 tokens, la valeur par défaut de la compaction à seuil",
           "ok": false,
-          "why": "La place suffirait largement, mais le résumé serait réécrit bien plus souvent, et payé à chaque fois. On demande ici le seuil le plus haut qui convient."
+          "why": "La place suffirait largement, mais on demande ici le seuil le plus haut. Bon choix pour limiter le context rot et le prix de chaque tour."
         }
       ],
-      "takeaway": "Seuil au plus : fenêtre, moins la sortie, moins le plus gros résultat d'outil, moins une marge."
+      "takeaway": "Seuil au plus : fenêtre, moins la réponse, moins le plus gros résultat d'outil, moins une marge. Le context rot et le prix conseillent souvent moins."
     }
   ]
 }

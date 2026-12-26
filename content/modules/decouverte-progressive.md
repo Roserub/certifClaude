@@ -11,6 +11,10 @@ sources:
     url: https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview
   - title: Bonnes pratiques pour les clients MCP
     url: https://modelcontextprotocol.io/docs/2026-07-28/develop/clients/client-best-practices
+  - title: Skills (Claude Code Docs)
+    url: https://code.claude.com/docs/en/skills
+  - title: Pricing (Claude Docs)
+    url: https://platform.claude.com/docs/en/about-claude/pricing
   - title: MCP connector (Claude Docs)
     url: https://platform.claude.com/docs/en/agents-and-tools/mcp-connector
 ---
@@ -20,16 +24,16 @@ sources:
 - La **découverte progressive** (*progressive disclosure*) ne charge un contenu que quand la tâche le demande. Un contenu chargé d'office (*upfront*) se paie **à chaque requête**, prend de la place et gêne Claude quand il choisit un outil. Un contenu différé (*deferred*) peut **ne pas être trouvé**.
 - **Charge d'office** ce qui sert presque toujours, ce qui est petit, et tout ce qui doit s'appliquer à coup sûr. **Diffère** ce qui est gros et rare.
 - Quatre mécanismes appliquent cette idée à des contenus différents : **tool search** (définitions d'outils), **Skills** (procédures), **recherche agentique** (*agentic search*, pour les fichiers) et **exécution de code** (*code execution*, pour les résultats intermédiaires).
-- `defer_loading`, le champ qui diffère un outil, garde le cache intact : l'outil découvert s'ajoute **à la fin** de la requête.
-- Avant de différer une capacité, demande-toi si elle doit **exister**. Un outil caché reste appelable.
+- `defer_loading`, le champ qui diffère un outil, garde le cache intact : l'outil découvert s'ajoute **à la fin** de la conversation.
+- Avant de différer une capacité, demande-toi si elle doit **exister**. Claude peut trouver et appeler un outil caché.
 
 ## Le problème, avec des chiffres
 
-Tu branches cinq serveurs MCP courants sur un agent : GitHub, Slack, Sentry, Grafana et Splunk. Selon la documentation d'Anthropic, cela fait environ **55 000 tokens de définitions d'outils**, avant que l'utilisateur ait écrit un mot.
+Tu branches cinq serveurs MCP courants sur un agent : GitHub, Slack, Sentry, Grafana et Splunk. Selon la documentation d'Anthropic, cela peut faire environ **55 000 tokens de définitions d'outils**, avant que l'utilisateur ait écrit un mot.
 
 ```stack
-title: La découverte progressive libère 47 000 tokens avant le premier message
-caption: Fenêtre de 200 k tokens, k voulant dire mille. Les mêmes outils sont disponibles dans les deux cas.
+title: Ici, la découverte progressive libère 47 000 tokens
+caption: Exemple sur une fenêtre de 200 k tokens, k voulant dire mille. Les mêmes outils sont disponibles dans les deux cas. La baisse de 55 k à 8 k suit celle qu'annonce Anthropic, plus de 85 % en général.
 row "Tout charger : 55 k d'outils, 5 k de system prompt"
 seg "pris" 60 danger "60 k"
 seg "libre" 140 ok "140 k"
@@ -40,7 +44,7 @@ seg "libre" 187 ok "187 k, dont 47 k libérés"
 
 Trois problèmes s'additionnent :
 
-1. **Le coût et l'attente.** Ces tokens sont relus à chaque tour.
+1. **Le coût et l'attente.** Ces tokens sont relus à chaque tour, à prix réduit s'ils sont en cache.
 2. **La place.** L'historique et les documents ont moins d'espace, donc la compaction arrive plus tôt.
 3. **La précision.** Au-delà de 30 à 50 outils visibles, Claude choisit moins bien. `search_issues`, `find_issues` et `query_events` se ressemblent, et seules leurs descriptions les départagent.
 
@@ -68,21 +72,21 @@ Une troisième question peut renverser la réponse : **que se passe-t-il si Clau
 
 | Contenu | Décision | Raison |
 |---|---|---|
-| 6 outils, tous utilisés dans chaque tâche | Charger | Une recherche ajouterait une étape sans rien économiser |
+| 6 outils, tous utilisés dans chaque tâche | Charger | Une recherche ajouterait une étape et n'économiserait presque rien |
 | 140 outils, 3 ou 4 par tâche | Différer, sauf les 3 à 5 outils les plus fréquents | À chaque tâche, presque tout le catalogue est inutile |
 | Contrat de 60 000 tokens interrogé cent fois dans l'heure | Charger, avec un breakpoint de cache | Chaque question en a besoin, et la relecture en cache coûte peu |
 | 30 procédures internes, une utilisée par demande | Mettre en Skills | Seules les descriptions restent présentes |
-| Dépôt de 2 millions de tokens | Laisser Claude chercher | Il ne tient dans aucune fenêtre |
+| Dépôt de 2 millions de tokens | Laisser Claude chercher | Les plus grandes fenêtres s'arrêtent à un million de tokens |
 | « Ne jamais donner de conseil médical » | Écrire dans le system prompt, avec un garde-fou | La règle doit s'appliquer sans que Claude la cherche |
 
-**Tool search**, l'outil qui cherche les outils, devient intéressant à partir d'une dizaine d'outils ou de **10 000 tokens** de définitions. Le guide des clients MCP propose de passer à la découverte quand les définitions dépassent 1 à 5 % de la fenêtre.
+**Tool search**, l'outil qui cherche les outils, devient intéressant à partir d'une dizaine d'outils, ou de **10 000 tokens** de définitions, ou quand Claude se trompe d'outil. Avec quelques outils toujours utilisés, tout charger reste le bon choix. Le guide des clients MCP conseille un seuil en part de la fenêtre, par exemple entre 1 et 5 %.
 
 ## Tool search : différer les outils
 
 Tu déclares **tous** les outils dans la requête, comme d'habitude. Tu marques ceux qui peuvent attendre avec `defer_loading: true`, et tu ajoutes l'outil de recherche. Claude ne voit au départ que l'outil de recherche et les outils non différés.
 
 ```seq
-title: La définition arrive à la fin de la requête, quand Claude en a besoin
+title: La définition arrive à la fin de la conversation, quand Claude en a besoin
 actor t "Ton code" code
 actor a "API Claude" claude
 actor c "Claude" claude
@@ -120,14 +124,14 @@ Ce qu'il faut savoir pour s'en servir :
 - **Une recherche rend au plus cinq résultats** par défaut. Claude peut fixer une autre limite dans sa recherche.
 - **Au moins un outil ne doit pas être différé.** L'outil de recherche ne se diffère jamais, donc il compte. Si tous les outils sont différés, l'API renvoie une erreur 400.
 - **Ta propre recherche est possible.** Ton outil renvoie des blocs `tool_reference`, qui nomment les outils trouvés. Il peut chercher par embeddings (par le sens plutôt que par les mots) ou filtrer selon les droits de l'utilisateur.
-- **La recherche intégrée tourne chez Anthropic**, dans la même requête. Tu paies une étape de génération en plus. Une recherche maison ajoute un aller-retour complet avec ton code.
-- **La recherche intégrée n'est pas disponible partout.** Fin 2026, les plateformes qui offrent la Messages API l'ont, avec deux exceptions. Le service `bedrock-runtime` d'AWS a deux API pour appeler un modèle : la recherche marche avec InvokeModel, pas avec Converse. Et la documentation de Claude Code indique que les déploiements Foundry hébergés sur Azure la refusent. Managed Agents ne la propose pas : réduis alors le catalogue avec une allowlist et des sous-agents.
+- **La recherche intégrée s'exécute côté API**, dans la même requête. Tu paies une étape de génération en plus. Une recherche maison ajoute un aller-retour complet avec ton code.
+- **La recherche intégrée n'est pas disponible partout.** Elle demande un modèle Claude 4.5 ou plus récent. Fin 2026, les plateformes qui offrent la Messages API l'ont, avec deux exceptions. Le service `bedrock-runtime` d'AWS a deux API pour appeler un modèle : la recherche marche avec InvokeModel, pas avec Converse. Et la documentation de Claude Code indique que les déploiements Foundry hébergés sur Azure la refusent. Managed Agents ne la propose pas : réduis alors le catalogue avec une allowlist et des sous-agents.
 
 ::: example Quand l'étape en plus coûte trop cher
 Un assistant vocal doit commencer à répondre en moins de deux secondes. 90 % des demandes visent trois outils sur quarante. Différer les quarante impose une recherche à presque chaque appel, donc un silence que l'utilisateur entend. Si l'on charge ces trois outils et que l'on diffère les trente-sept autres, neuf réponses sur dix se passent de recherche. La contrainte limitante (*binding constraint*) est ici la latence, pas le contexte.
 :::
 
-Dans Claude Code et l'Agent SDK, tool search est actif par défaut et diffère les outils MCP. Claude voit toujours le **nom** de chaque outil et les instructions du serveur, mais pas les définitions. Avec `alwaysLoad: true`, les outils d'un serveur sont chargés d'office. La variable `ENABLE_TOOL_SEARCH` change ce réglage : `false` charge tout, et `auto` ne diffère qu'à partir de 10 % de la fenêtre.
+Dans Claude Code et l'Agent SDK, tool search est actif par défaut et diffère les outils MCP. Claude voit toujours le **nom** de chaque outil et les instructions du serveur, mais pas les définitions. Avec `alwaysLoad: true` dans la configuration d'un serveur MCP, tous ses outils sont chargés d'office. La variable `ENABLE_TOOL_SEARCH` change ce réglage : `false` charge tout, et `auto` ne diffère qu'à partir de 10 % de la fenêtre.
 
 ::: trap `defer_loading` n'allège pas la requête HTTP
 Tu envoies toujours toutes les définitions : l'API en a besoin pour chercher. Seul le contenu qui entre **dans le contexte du modèle** diminue. Si tu retires de `tools` un outil déjà découvert dans l'historique, l'API renvoie une erreur 400.
@@ -150,6 +154,8 @@ n2 -> n3 "SKILL.md y renvoie"
 n2 -> s "une étape lance un script"
 ```
 
+Dans Claude Code, la liste des descriptions tient par défaut dans **1 % de la fenêtre de contexte**, soit une vingtaine de descriptions de 100 tokens pour une fenêtre de 200 000. Au-delà, les Skills les moins utilisées ne gardent que leur nom, et Claude sait moins bien quand les ouvrir. Retire les Skills inutiles, ou augmente cette part avec le réglage `skillListingBudgetFraction`.
+
 Prenons 40 procédures de 4 000 tokens. Dans le system prompt, elles pèsent **160 000 tokens**. En Skills, il reste 40 descriptions d'environ 100 tokens, plus la procédure que Claude ouvre.
 
 ```stack
@@ -165,9 +171,11 @@ seg "40 descriptions, toujours là" 4 claude "4 k"
 seg "1 procédure ouverte" 4 ok "4 k"
 ```
 
-Un script s'exécute **sans être lu**, donc seule sa sortie coûte des tokens, et son résultat est reproductible. Une Skill peut aussi contenir une grande documentation découpée en `aws.md`, `gcp.md` et `azure.md` : Claude n'ouvrira que le fichier utile.
+Un script peut s'exécuter **sans être lu** : seule sa sortie coûte alors des tokens, et le calcul se fait de la même façon à chaque fois. Une Skill peut aussi contenir une grande documentation découpée en `aws.md`, `gcp.md` et `azure.md` : Claude n'ouvrira que le fichier utile.
 
-Tout repose sur le niveau 1. Quand Claude décide seul d'ouvrir une Skill, il n'a que **son nom et sa description**. Une Skill mal décrite est comme un document mal indexé : personne ne la trouve. Écris ce que la Skill fait **et quand l'utiliser**, avec les mots des utilisateurs : « Clôture mensuelle : rapprochement bancaire, écarts, provisions. À utiliser dès qu'on parle de fin de mois. » Dans Claude Code, une personne peut aussi lancer la Skill par son nom. Avec `disable-model-invocation: true`, c'est même la seule voie : la description sort du contexte, et Claude ne lance plus la Skill de lui-même.
+Tout repose sur le niveau 1. Quand Claude décide seul d'ouvrir une Skill, il n'a que **son nom et sa description**. Une Skill mal décrite est comme un document mal indexé : personne ne la trouve. Écris ce que la Skill fait **et quand l'utiliser**, l'usage principal en premier, avec les mots des utilisateurs : « Clôture mensuelle : rapprochement bancaire, écarts, provisions. À utiliser dès qu'on parle de fin de mois. » Dans Claude Code, une personne peut aussi lancer la Skill par son nom. Avec `disable-model-invocation: true`, c'est même la seule voie : la description sort du contexte, et Claude ne lance plus la Skill de lui-même.
+
+Une Skill demande un environnement où Claude peut lire des fichiers et lancer des commandes. Claude Code l'offre. Sur l'API Claude, il faut ajouter l'outil **code execution**.
 
 ::: example Skill, outil ou serveur MCP ?
 Un **outil** permet d'agir, par exemple de créer un ticket. Un **serveur MCP** distribue des outils à plusieurs applications. Une **Skill** apporte le savoir-faire : l'ordre des étapes, les contrôles, les règles de l'entreprise. Les trois se combinent : la Skill « clôture mensuelle » dit comment utiliser les outils du serveur comptable.
@@ -179,15 +187,15 @@ Au lieu de coller des fichiers dans le prompt, tu donnes à Claude des **moyens 
 
 Claude Code en donne l'exemple. Il charge `CLAUDE.md` au démarrage, parce que ses règles valent pour toute la session. Il ne charge pas le dépôt : il cherche, ouvre trois fichiers et lit les lignes utiles. C'est une stratégie **hybride** (*hybrid strategy*) : un petit socle chargé d'office, le reste au besoin. Elle convient quand une petite partie du contenu sert à chaque fois et que le reste est gros et rare. Ne la confonds pas avec la recherche hybride (*hybrid search*) d'un RAG.
 
-La mémoire persistante suit la même règle. Un index court est lu au début, et chaque note détaillée s'ouvre quand une tâche la concerne. Voir [contexte et mémoire](#/m/contexte-memoire).
+Une mémoire persistante peut suivre la même règle, comme dans Claude Code. Un index court est lu au début, et chaque note détaillée s'ouvre quand une tâche la concerne. Voir [contexte et mémoire](#/m/contexte-memoire).
 
-En échange, chaque recherche ajoute un tour d'attente. Sur un corpus où une recherche classique trouve le bon passage du premier coup, un [RAG](#/m/rag) répond plus vite.
+En échange, chaque recherche ajoute un tour d'attente. Sur un corpus où une recherche classique trouve le bon passage du premier coup, un [RAG](#/m/rag) répond en général plus vite.
 
 ## Exécution de code : différer les résultats
 
-Les trois premiers mécanismes réduisent ce que tu donnes à Claude **au départ**. L'exécution de code réduit les **résultats d'outils**, qui finissent souvent par occuper presque tout le contexte d'un agent.
+Les trois premiers mécanismes réduisent ce que tu donnes à Claude **au départ**. L'exécution de code réduit les **résultats d'outils**, qui peuvent finir par occuper presque tout le contexte d'un agent.
 
-Exemple : « trouve les erreurs de la dernière heure et ouvre un ticket par erreur distincte ». Avec des appels directs, Claude reçoit des milliers de lignes de logs, les relit à chaque tour, puis crée les tickets un par un. Avec l'exécution de code, il écrit un script :
+Exemple : « trouve les erreurs de la dernière heure et ouvre un ticket par erreur distincte ». Avec des appels directs, Claude reçoit des milliers de lignes de logs, les relit à chaque tour, puis demande un appel d'outil par ticket. Avec l'exécution de code, il écrit un script :
 
 ```typescript
 const logs = await logging_getLogs({ level: "error", since: ilYaUneHeure });
@@ -215,13 +223,13 @@ b --> c "une phrase de résumé"
 
 Les lignes passent d'un serveur à l'autre **dans la sandbox**. Claude ne reçoit que la dernière phrase. Le guide MCP donne cet ordre de grandeur : plus de 100 000 tokens de résultats en appels directs, contre un script d'environ 200 tokens et une ligne de résumé.
 
-Cette méthode demande une **sandbox**, un environnement isolé sans réseau direct, et un intermédiaire dans l'hôte, l'application qui appelle Claude. C'est lui qui garde les identifiants et exécute les appels. Prends aussi trois précautions :
+Cette méthode demande une **sandbox**, un environnement isolé sans réseau direct, et un intermédiaire dans l'hôte, l'application qui appelle Claude. Cet intermédiaire garde les identifiants et exécute les appels. Prends aussi trois précautions :
 
 - **Chaque appel reste soumis aux droits.** Approuver le script n'approuve pas chaque action qu'il lance. Une boucle qui envoie 400 e-mails doit passer le même contrôle qu'un envoi isolé.
 - **La sortie d'un serveur est une entrée non fiable pour un autre.** Claude ne voit plus passer les données, donc il ne peut pas remarquer une anomalie.
-- **Un script interrompu laisse le travail à moitié fait.** Il faut des écritures idempotentes et une trace de ce qui est déjà fait.
+- **Un script interrompu peut laisser le travail à moitié fait.** Il faut des écritures idempotentes et une trace de ce qui est déjà fait.
 
-Sur l'API Claude, cette idée s'appelle **programmatic tool calling**. Elle s'appuie sur l'outil code execution, et le champ `allowed_callers` dit quels outils le script peut appeler. Ce champ guide Claude, il n'interdit rien : garde tes contrôles dans le code de l'outil. Certains outils ne peuvent pas être appelés ainsi : ceux du **MCP connector** (passe alors par ton propre client MCP), ceux qui portent `strict: true`, et les outils de contrôle d'ordinateur ou de navigateur. Fin 2026, la fonction n'existe ni dans Managed Agents, ni sur Amazon Bedrock. Sur Google Cloud, elle n'existe que dans l'offre gérée par Anthropic. Sur Foundry, elle n'existe que dans les déploiements hébergés par Anthropic.
+Sur l'API Claude, cette idée s'appelle **programmatic tool calling**. Elle s'appuie sur l'outil code execution, et le champ `allowed_callers` dit quels outils le script peut appeler. Ce champ guide Claude, il n'interdit rien : garde tes contrôles dans le code de l'outil. Certains outils ne peuvent pas être appelés ainsi, notamment ceux du **MCP connector** (passe alors par ton propre client MCP), ceux qui portent `strict: true`, et les outils de contrôle d'ordinateur ou de navigateur. Fin 2026, la fonction n'existe ni dans Managed Agents, ni sur Amazon Bedrock. Sur Google Cloud, elle n'existe que dans l'offre gérée par Anthropic. Sur Foundry, elle n'existe que dans les déploiements hébergés par Anthropic.
 
 ## Comparer les quatre
 
@@ -234,7 +242,7 @@ Sur l'API Claude, cette idée s'appelle **programmatic tool calling**. Elle s'ap
 
 ## L'effet sur le cache
 
-Le cache est une [correspondance de préfixe](#/m/prompt-caching), et la liste `tools` se place tout au début de la requête. Ajouter ou retirer un outil en cours de conversation fait donc tout relire au prix fort.
+Le cache est une [correspondance de préfixe](#/m/prompt-caching), et la liste `tools` se place tout au début de la requête. Ajouter ou retirer un outil ordinaire en cours de conversation fait donc tout relire au prix fort.
 
 La découverte progressive évite ce piège parce qu'elle **ajoute à la fin**. Un outil différé ne figure pas dans le préfixe. Quand Claude le trouve, sa définition entre dans la conversation, après tout ce qui est déjà en cache. Une Skill s'ajoute de la même façon.
 
@@ -242,13 +250,14 @@ La découverte progressive évite ce piège parce qu'elle **ajoute à la fin**. 
 |---|---|
 | Claude découvre un outil déclaré avec `defer_loading` | Préfixe intact |
 | Claude ouvre une Skill ou lit un fichier | Préfixe intact |
-| Ton code ajoute un outil ordinaire dans `tools` au tour 12 | Tout est perdu |
-| Ton code retire un outil pour « nettoyer » | Tout est perdu |
+| Ton code ajoute à la fin de `tools` un outil différé | Préfixe intact, tant que Claude ne l'a pas découvert |
+| Ton code ajoute un outil ordinaire dans `tools` au tour 12 | Tout le cache est perdu |
+| Ton code retire un outil ordinaire pour « nettoyer » | Tout le cache est perdu |
 | `cache_control` posé sur un outil différé | Erreur 400 : pose-le sur un outil non différé |
 
-Sur les modèles récents (Fable 5.1 et 5.2, génération 5.5 et suivantes), le cache n'est pas le seul enjeu. Les blocs de thinking, où Claude réfléchit avant de répondre, sont liés à ce qui les précède, donc à `tools`. Si un outil ordinaire change en cours de route et que tu renvoies ces blocs, ils ne sont plus valides : l'API peut refuser la requête avec une **erreur 400**.
+Sur les modèles récents (Fable 5.1 et 5.2, génération 5.5 et suivantes), le cache n'est pas le seul enjeu. Les blocs de thinking, où Claude réfléchit avant de répondre, sont liés à ce qui les précède, donc à `tools`. Si un outil ordinaire change en cours de route et que tu renvoies ces blocs, ils ne sont plus valides : l'API peut refuser la requête avec une **erreur 400**. Par défaut, Fable 5.2, Opus 5.6 et Sonnet 5.6 la refusent sur l'API Claude.
 
-Range la requête du plus stable au plus variable, et ferme chaque couche stable par un breakpoint :
+Range la requête du plus stable au plus variable, et ferme la partie stable par un breakpoint :
 
 ```python
 tools = [RECHERCHE_OUTILS, OUTIL_A, OUTIL_B, *DIFFERES]    # ordre fixe, trié une fois
@@ -257,23 +266,38 @@ system = [{"type": "text", "text": REGLES + CATEGORIES,     # règles et catégo
 messages = [*historique, {"role": "user", "content": demande}]  # date, client, question
 ```
 
-La liste des catégories (« Jira, Slack, paie ») est stable : elle va avant le breakpoint. La date et le nom du client changent : ils vont après. Une procédure longue ne va ni avant ni après : elle devient une Skill. Les découvertes s'ajoutent ensuite dans l'historique, sans toucher à ce qui précède.
+La liste des catégories (« Jira, Slack, paie ») est stable : elle va avant le breakpoint. La date et le nom du client changent : ils vont après. Une procédure longue et rare ne va ni avant ni après : elle devient une Skill. Les découvertes s'ajoutent ensuite dans l'historique, sans toucher à ce qui précède.
 
-Quand c'est **ton application** qui décide, par exemple parce que l'utilisateur vient d'obtenir un droit, tool search n'est pas le bon mécanisme. Ajoute à la fin un message `system` avec un bloc `tool_addition`, qui offre un outil, ou `tool_removal`, qui en retire un. L'outil à offrir plus tard est déclaré dès le départ dans `tools`, avec `defer_loading: true`. Un en-tête bêta plus récent permet aussi d'écrire sa définition dans le bloc. Ces blocs sont en bêta, sur les modèles qui acceptent un message `system` en cours de conversation. Tool search sert à **découvrir**, ces blocs à **contrôler**.
+Quand c'est **ton application** qui décide, par exemple parce que l'utilisateur vient d'obtenir un droit, tool search n'est pas le bon mécanisme. Ajoute à la fin un message `system` avec un bloc `tool_addition`, qui offre un outil, ou `tool_removal`, qui en retire un. L'outil à offrir plus tard est déclaré dès le départ dans `tools`, avec `defer_loading: true`. Sur certaines plateformes, dont l'API Claude, un en-tête bêta plus récent permet aussi d'écrire sa définition dans le bloc. Ces blocs sont en bêta, sur les modèles qui acceptent un message `system` en cours de conversation. Tool search sert à **découvrir**, ces blocs à **contrôler**.
 
-::: example Le cache change-t-il la décision ? Le calcul
-Un agent fait 20 tours. On compte les seules définitions d'outils, en équivalent de tokens d'entrée ordinaires. Dans le cas courant, un token écrit en cache compte pour 1,25 et un token relu pour 0,1.
+::: example Tout charger ou découvrir ? Le calcul complet
+On compte en équivalent de tokens d'entrée ordinaires, sur Opus ou Sonnet 5.6. Un token écrit en cache pour cinq minutes compte pour 1,25, un token relu pour 0,05 et un token de sortie pour 5.
 
-- **55 000 tokens, sans cache** : 20 × 55 000 = **1 100 000**.
-- **55 000 tokens, avec cache** : 68 750 pour l'écriture, puis 19 × 5 500 = 104 500. Total **173 250**.
-- **8 000 tokens par découverte, avec cache** : 10 000, puis 19 × 800 = 15 200. Total **25 200**, plus une ou deux étapes de recherche.
+**Un agent d'exploitation** fait 20 tours et utilise 4 outils sur 58.
 
-Le cache divise déjà cette facture par six. Sur Opus ou Sonnet 5.6, un token relu compte pour 0,05 : le total avec cache descend à 121 000, soit neuf fois moins. Si ton seul problème est le **prix**, commence par le cache. Si tu manques de **place** ou de **précision**, il n'y change rien : les 55 000 tokens sont toujours dans le contexte.
+- **Tout charger** : 55 000 tokens écrits au premier tour (68 750), puis relus 19 fois (52 250).
+- **Découvrir** : 8 000 tokens écrits (10 000), puis relus 19 fois (7 600).
+- **Une recherche** : 100 tokens de requête en sortie (500), plus la relecture de 20 000 tokens de contexte (1 000). Elle prend aussi environ une seconde : le délai du premier token, puis l'écriture de la requête.
+
+**Un agent d'accueil** fait 2 tours, utilise ses 8 outils à chaque demande et doit répondre en 2 secondes. Ses définitions pèsent 4 000 tokens. Avec la découverte, il les charge quand même, plus 500 tokens pour l'outil de recherche. Son contexte est de 5 000 tokens.
+
+| | Exploitation | Accueil |
+|---|---|---|
+| Tout charger | **121 000** | **5 200** |
+| Découvrir | 17 600 | 5 850 |
+| Deux recherches | 3 000 | 1 500 |
+| Total découvrir | **20 600** | **7 350** |
+| Délai en plus | 2 s sur 20 tours | 2 s sur 2 s |
+| Choix | Découvrir | Charger |
+
+**La règle.** La découverte gagne si deux conditions sont réunies. D'abord, les tokens qu'elle évite coûtent plus que ses recherches : pour l'agent d'exploitation, 103 400 évités contre 3 000. Le gain grandit avec le nombre de tours. Ensuite, l'étape en plus tient dans le délai. Pour l'agent d'accueil, deux recherches prendraient à elles seules les 2 secondes.
+
+**Le cache d'abord, si le prix est ton seul problème.** Sans cache, l'agent d'exploitation paierait 20 × 55 000 = 1 100 000 : le cache divise déjà la facture par neuf. Mais si tu manques de **place** ou de **précision**, il n'y change rien, car les 55 000 tokens sont toujours dans le contexte. Refais le calcul avec ton modèle : un token relu compte pour 0,1 sur Haiku 5.5, et pour 0,025 sur Fable 5.2.
 :::
 
 ## Le risque de ne pas trouver
 
-C'est le défaut propre à la découverte, et il est **silencieux** (*silent failure*). Une recherche sans résultat renvoie une liste vide, pas une erreur. L'agent répond qu'il ne sait pas faire, alors que l'outil existe.
+C'est le défaut propre à la découverte, et il est **silencieux** (*silent failure*). Une recherche sans résultat renvoie une liste vide, pas une erreur. L'agent peut alors répondre qu'il ne sait pas faire, alors que l'outil existe.
 
 | Ce qui se passe | Comment le voir dans les traces | Correction |
 |---|---|---|
@@ -283,13 +307,13 @@ C'est le défaut propre à la découverte, et il est **silencieux** (*silent fai
 | La Skill n'est jamais ouverte | Aucune lecture en un mois | Réécrire la description, avec les cas de déclenchement |
 | La réponse est juste, mais lente | Claude cherche le même outil à chaque conversation | Charger cet outil d'office |
 
-Mesure la découverte **séparément** du reste, comme l'étape de recherche d'un RAG. Prends 50 demandes réelles, note l'outil attendu, et compte combien de fois il apparaît dans les résultats : c'est le **rappel** (*recall*). S'il est de 80 %, Claude n'a pas le bon outil dans un cas sur cinq, et aucun travail sur le reste du prompt n'y changera rien.
+Mesure la découverte **séparément** du reste, comme l'étape de recherche d'un RAG. Prends 50 demandes réelles, note l'outil attendu, et compte combien de fois il apparaît dans les résultats : c'est le **rappel** (*recall*). S'il est de 80 %, la recherche manque le bon outil dans un cas sur cinq. Améliorer le reste du prompt n'y changera presque rien : corrige d'abord les descriptions.
 
 Quand beaucoup d'équipes publient des outils, fais de cette mesure une **condition de publication**. L'équipe fournit quelques demandes réelles avec son outil, et la CI vérifie qu'il sort dans les premiers résultats, au milieu de **tout** le catalogue. Le test repère aussi un nouvel outil qui prend la place d'un ancien. Une équipe centrale qui réécrirait les descriptions à la main ne suivrait pas la croissance du catalogue.
 
 ## Capability bloat : quand différer cache le vrai problème
 
-Le **capability bloat** (l'excès de capacités) est l'accumulation d'outils et de droits « au cas où ». Chaque équipe ajoute un serveur, personne n'en retire. Avec tool search, cette accumulation ne pèse plus sur le contexte. C'est là le danger : on cesse de la voir.
+Le **capability bloat** (l'excès de capacités) est l'accumulation d'outils et de droits « au cas où ». Chaque équipe ajoute un serveur, personne n'en retire. Avec tool search, cette accumulation ne pèse presque plus sur le contexte. C'est là le danger : on cesse de la voir.
 
 Un outil différé reste **appelable**. Une injection dans un document peut pousser Claude à le chercher puis à l'utiliser. Il fait donc partie de la surface d'attaque (*attack surface*). Applique toujours cet ordre :
 
@@ -305,7 +329,7 @@ Un outil différé reste **appelable**. Une injection dans un document peut pous
 
 **Décision.** L'inventaire vient d'abord : 61 outils n'ont jamais été appelés, et 14 font double emploi. On les retire de l'allowlist. Il en reste 65. Les 5 plus fréquents sont chargés d'office, les 60 autres sont différés. Le system prompt cite les catégories disponibles. Les définitions visibles tombent à environ 4 000 tokens, plus 2 000 pour les outils découverts dans un incident type.
 
-**Comment on valide.** Sur 80 incidents rejoués, on mesure le rappel de la recherche, le choix du bon outil et le temps de résolution. Le rappel initial est de 84 %. Dix descriptions réécrites avec le vocabulaire des alertes le portent à 97 %.
+**Comment on valide.** Sur 100 incidents rejoués, on mesure le rappel de la recherche, le choix du bon outil et le temps de résolution. Le rappel initial est de 84 %. Dix descriptions réécrites avec le vocabulaire des alertes le portent à 97 %.
 
 **Ce qu'on n'a pas fait.** Différer les 140 outils sans les trier aurait libéré le contexte. Mais les doublons auraient continué à causer des erreurs, et 61 outils sans usage seraient restés à la portée d'une injection.
 :::
@@ -348,14 +372,16 @@ seg "chargés d'office" 5 claude "5"
 |---|---|
 | Charger d'office | Petit, ou utilisé presque toujours, ou obligatoire |
 | Différer | Gros **et** rare |
-| Seuil tool search | Dès 10 outils ou 10 000 tokens de définitions |
+| Seuil tool search | Dès 10 outils ou 10 000 tokens de définitions, ou si Claude se trompe d'outil |
+| Calcul | Découvrir gagne si les tokens évités coûtent plus que les recherches, et si l'étape en plus tient dans le délai |
 | Baisse de précision | Au-delà de 30 à 50 outils visibles |
 | Outils à ne pas différer | Les 3 à 5 plus fréquents, et l'outil de recherche |
 | Résultats de recherche | Au plus 5 par défaut. Si rien ne correspond, une liste vide, sans erreur |
 | `defer_loading` | Réduit le contexte, pas la requête envoyée |
 | Cache | L'outil découvert s'ajoute à la fin. Pas de `cache_control` sur un outil différé |
-| Changer `tools` en cours de route | Cache perdu, et erreur 400 possible sur les modèles récents si tu renvoies les blocs de thinking |
+| Changer un outil ordinaire en cours de route | Cache perdu, et erreur 400 possible sur les modèles récents si tu renvoies les blocs de thinking |
 | Skill, trois niveaux | Nom et description, puis `SKILL.md`, puis fichiers et scripts |
+| Liste des Skills dans Claude Code | 1 % de la fenêtre par défaut. Au-delà, les moins utilisées perdent leur description |
 | Script d'une Skill | Exécuté sans être lu : seule sa sortie entre dans le contexte |
 | Exécution de code | Elle garde les gros résultats hors du contexte. Chaque appel reste soumis aux droits |
 | Qui change les outils | Claude découvre avec tool search. Ton application contrôle avec `tool_addition` et `tool_removal` |

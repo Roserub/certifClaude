@@ -31,7 +31,7 @@
       "nom": {"outils": "5 outils"},
       "ecran": "[j]// appels sur 90 jours[/]\nget_ticket           41 000\nrun_sql              38 000\nsearch_help_center   22 000\nsend_email            9 500\nissue_refund          1 200\n[r]update_customer          14[/]\n[r]delete_customer           0[/]\n[r]bash                      0[/]" },
     { "leg": "Sinon, peux-tu le <b>réduire</b> ou le <b>remplacer</b> ? Toute la base devient une commande en lecture seule. L'envoi libre devient un brouillon.",
-      "flux": [["toi", "outils", "orange"], [["outils", "base", "turq", "remplacer"], ["outils", "mail", "turq", "réduire"]]],
+      "flux": [["toi", "outils", "orange"], [["outils", "base", "turq", "remplacer"], ["outils", "mail", "turq", "remplacer"]]],
       "on": ["toi", "outils", "base", "mail", "degats"],
       "val": {"degats": 0.15},
       "blocs": {"outils": "ttttt..."},
@@ -45,6 +45,6 @@
     { "leg": "Le ticket ordinaire, lui, est toujours traité. Vise <b>le plus petit jeu d'outils qui réussit la tâche</b>, et rejoue tes evals après chaque coupe.",
       "flux": [["ticket", "claude", "violet"], ["claude", "outils", "rose", "tool_use"], ["outils", "base", "turq"], ["base", "outils", "jaune"], ["outils", "mail", "orange"]],
       "on": ["ticket", "claude", "outils", "base", "mail", "degats"],
-      "ecran": "get_ticket          [v]gardé[/]\nsearch_help_center  [v]gardé[/]\nget_my_order        [v]remplacé[/]\nsave_reply_draft    [v]remplacé[/]\nissue_refund        [v]plafonné[/]\n\nupdate_customer     [r]retiré[/]\ndelete_customer     [r]retiré[/]\nbash                [r]retiré[/]" }
+      "ecran": "get_ticket          [v]gardé[/]\nsearch_help_center  [v]gardé[/]\nget_my_order        [v]remplacé[/]\nsave_reply_draft    [v]remplacé[/]\nissue_refund        [v]réduit[/]\n\nupdate_customer     [r]retiré[/]\ndelete_customer     [r]retiré[/]\nbash                [r]retiré[/]" }
   ]
 }

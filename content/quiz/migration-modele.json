@@ -10,15 +10,15 @@
     },
     {
       "q": "Que renvoie l'API Claude pour un modèle retiré ?",
-      "a": "Une erreur 404 `not_found_error`."
+      "a": "Une erreur 404 `not_found_error`. Les autres plateformes ont leurs propres messages."
     },
     {
       "q": "Un identifiant de modèle sans date peut-il changer de version en silence ?",
-      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure autour du modèle peut causer de petits écarts. Avant la 4.6, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente."
+      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure autour du modèle peut causer de petits écarts. Avant la 4.6, sur l'API Claude, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente : en production, écris la date."
     },
     {
       "q": "Cite trois changements silencieux lors d'une migration.",
-      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, consignes suivies plus à la lettre, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."
+      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, consignes suivies plus à la lettre, nombre d'appels d'outils. En venant d'un modèle 4.x, ajoute le thinking, actif par défaut depuis la génération 5."
     },
     {
       "q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?",
@@ -62,7 +62,7 @@
         {
           "t": "Figer l'ancien modèle, et noter sa date « pas avant le »",
           "ok": false,
-          "why": "Le retrait est annoncé, donc figer n'est plus possible. Cette décision convient à un modèle Active, sans échéance proche."
+          "why": "Le retrait est annoncé : figer ne ferait gagner que 60 jours. Cette décision convient à un modèle Active, sans échéance proche."
         },
         {
           "t": "Migrer, puis refaire la baseline de tokens, de coût et d'alertes",

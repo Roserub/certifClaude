@@ -34,7 +34,7 @@
     },
     {
       "q": "Pourquoi un score de confiance du modèle ne remplace-t-il pas un gate ?",
-      "a": "Il n'est pas calibré, il reste élevé quand le modèle est trompé, et une action irréversible sûre à 99 % fait encore un dégât sur cent."
+      "a": "Il n'est pas calibré, il peut rester élevé quand le modèle est trompé, et il ignore l'enjeu : une erreur sur cent suffit pour un dégât irréparable."
     },
     {
       "q": "Quand `canUseTool` n'est-il pas appelé ?",
@@ -42,7 +42,7 @@
     },
     {
       "q": "À quoi sert la réponse `defer` d'un hook `PreToolUse` ?",
-      "a": "Elle suspend le tour avec la raison `tool_deferred`. Le processus peut s'arrêter, et la session reprend quand l'humain a décidé."
+      "a": "Elle suspend l'appel : le tour se termine avec la raison `tool_deferred`. Le processus peut s'arrêter, et la session reprend quand l'humain a décidé. Il faut un mode non interactif."
     },
     {
       "q": "Comment confirme-t-on un appel dans les Managed Agents ?",
@@ -108,7 +108,7 @@
     {
       "id": "hitl-06", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, `canUseTool` attend, et chaque redéploiement du service fait perdre les demandes en cours. Quelle conception convient ?",
       "options": [
-        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, donc un redéploiement ne fait rien perdre."},
+        {"t": "Un hook `PreToolUse` qui répond `defer`, puis une reprise de la session", "ok": true, "why": "Le tour se termine et la demande est enregistrée. Aucun processus n'attend, et la session, gardée sur un stockage durable, survit à un redéploiement."},
         {"t": "Un hook `PreToolUse` qui répond `deny`, puis un nouvel essai chaque heure", "ok": false, "why": "Chaque essai consomme des tokens, et Claude peut chercher un autre chemin. Bon choix pour une action interdite."},
         {"t": "Un `canUseTool` qui expire après une heure, puis une escalade", "ok": false, "why": "Un processus attend encore, et un redéploiement fait perdre la demande. Bon choix quand la réponse arrive en quelques minutes."},
         {"t": "Un hook `PostToolUse` qui prévient le juriste, avec une annulation possible", "ok": false, "why": "La déclaration serait envoyée avant l'accord. Bon choix pour une action réversible, relue après coup."}

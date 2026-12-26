@@ -6,11 +6,11 @@
     },
     {
       "q": "Comment faire coopérer plusieurs canaux gérés ?",
-      "a": "Le demander dans le canal le plus haut (`managedSourcesBehavior` à `\"merge\"`). Les listes s'additionnent et le verrou le plus strict gagne."
+      "a": "Le demander dans le canal le plus haut (`managedSourcesBehavior` à `\"merge\"`). La plupart des listes s'additionnent et le verrou le plus strict gagne. Une allowlist qui restreint, comme `allowedMcpServers`, vient entière du canal le plus haut qui la définit."
     },
     {
       "q": "À quoi sert un verrou `allowManaged…Only` ?",
-      "a": "À empêcher les réglages du développeur de compléter une liste gérée. Sans lui, ces listes s'additionnent entre niveaux."
+      "a": "À empêcher les réglages du développeur de compléter une liste gérée. Sans lui, les entrées du développeur s'ajoutent aux tiennes."
     },
     {
       "q": "Pourquoi `permissions.defaultMode` géré n'interdit-il rien ?",
@@ -22,7 +22,7 @@
     },
     {
       "q": "Que fait `forceRemoteSettingsRefresh: true` ?",
-      "a": "Claude Code refuse de démarrer sans politique distante fraîche. À poser par MDM ou par fichier, pour que la clé soit déjà là au premier lancement."
+      "a": "Une session qui consulte la console refuse de démarrer sans politique fraîche. À poser par MDM ou par fichier, pour que la clé soit déjà là au premier lancement."
     },
     {
       "q": "Quelles clés rendent la sandbox Bash obligatoire ?",
@@ -38,11 +38,11 @@
     },
     {
       "q": "Comment suivre l'usage par personne sur Bedrock, Vertex AI ou Foundry ?",
-      "a": "Avec l'export OpenTelemetry de Claude Code ou avec une gateway. Les tableaux de bord d'Anthropic ne couvrent pas cet usage."
+      "a": "Avec une gateway, ou avec l'export OpenTelemetry de Claude Code, en y ajoutant l'identité par `OTEL_RESOURCE_ATTRIBUTES` : seul, il ne porte qu'un identifiant anonyme. Les tableaux de bord d'Anthropic ne couvrent pas cet usage."
     },
     {
       "q": "`settingSources: []` coupe-t-il la politique de l'entreprise ?",
-      "a": "Non. Il coupe les réglages utilisateur, projet et local. Les managed settings, `~/.claude.json` et l'auto memory restent lus. Ce n'est donc pas une isolation entre clients."
+      "a": "Non. Il coupe les réglages utilisateur, projet et local. Les managed settings, `~/.claude.json` et, par défaut, l'auto memory restent lus. Ce n'est donc pas une isolation entre clients."
     },
     {
       "q": "Quelles sont les étapes de vie d'une Skill ou d'un serveur MCP partagé ?",
@@ -82,7 +82,7 @@
       "id": "config-03", "obj": ["A7.2", "D8.4"], "type": "multi", "level": 3, "stem": "Des hooks d'audit sont livrés depuis la console claude.ai. Ils tournent sur les postes, jamais dans la CI, où `claude -p` utilise une clé API de la Claude Console. Quels changements suffisent, chacun seul, à les appliquer en CI ? Choisis deux réponses.",
       "options": [
         {"t": "Mettre `allowManagedHooksOnly` à `true` dans la console", "ok": false, "why": "La CI ne lit pas cette console. Sur les postes, cette clé écarterait les hooks des dépôts."},
-        {"t": "Déposer un `managed-settings.json` avec ces hooks dans l'image des runners", "ok": true, "why": "Le fichier s'applique à la machine, quel que soit l'identifiant du job."},
+        {"t": "Déposer un `managed-settings.json` avec ces hooks dans l'image des runners", "ok": true, "why": "Le fichier s'applique à la machine. Avec cette clé API, aucun canal plus haut ne l'écarte."},
         {"t": "Ajouter `--setting-sources user` à la commande du job", "ok": false, "why": "L'option écarte les réglages du dépôt, sans amener de politique. Bon choix contre un dépôt douteux."},
         {"t": "Remplacer la clé par un token de l'organisation claude.ai", "ok": true, "why": "La politique de la console suit l'identifiant. Avec ce token, la CI la reçoit."},
         {"t": "Poser `forceRemoteSettingsRefresh: true` sur les runners", "ok": false, "why": "Rien n'est en panne : la clé appartient à une autre organisation. Bon choix si la récupération échouait."}
@@ -122,7 +122,7 @@
     {
       "id": "config-07", "obj": ["A7.2"], "type": "single", "level": 2, "stem": "Un job de CI doit lire le dépôt et lancer `npm test`, sans rien modifier. Il utilise `--permission-mode acceptEdits --allowedTools \"Read\" \"Bash(npm test *)\"`. Des fichiers de configuration ont été réécrits. Quel changement répond au besoin ?",
       "options": [
-        {"t": "Passer au mode `dontAsk` et garder la même allowlist", "ok": true, "why": "Ce mode refuse tout ce qui n'est pas approuvé d'avance. L'allowlist devient la liste complète des actions permises."},
+        {"t": "Passer au mode `dontAsk` et garder la même allowlist", "ok": true, "why": "Ce mode refuse ce qui n'est pas approuvé d'avance, donc les modifications de fichiers. Il laisse encore passer des commandes de lecture seule."},
         {"t": "Garder `acceptEdits` et réduire l'allowlist à `Read`", "ok": false, "why": "L'allowlist ajoute des accords, elle n'en retire pas. Le mode accepterait encore les modifications."},
         {"t": "Garder `acceptEdits` et interdire l'outil `Edit`", "ok": false, "why": "Ce mode approuve aussi des commandes comme `sed`, `mv` ou `rm` dans le dossier."},
         {"t": "Passer à `bypassPermissions`, dans un conteneur jetable", "ok": false, "why": "Les fichiers seraient encore modifiés, et plus rien ne serait refusé. Acceptable pour un job qui doit tout faire, sans secret."}
@@ -135,7 +135,7 @@
         {"t": "Dans la Claude Code Analytics API, jour par jour", "ok": true, "why": "Elle donne le détail par personne pour les organisations de la Claude Console, y compris pour les jours passés."},
         {"t": "Dans l'export OpenTelemetry, avec `claude_code.cost.usage`", "ok": false, "why": "Il n'envoie rien tant qu'on ne l'a pas activé, donc le trimestre écoulé manque. Bon choix pour la suite, et aussi avec Bedrock, que cette API ne couvre pas."},
         {"t": "Dans le rapport de dépense de claude.ai, exporté en CSV", "ok": false, "why": "Il couvre les offres Team et Enterprise, pas les comptes de la Claude Console."},
-        {"t": "Dans la page de coût de la Claude Console, par workspace", "ok": false, "why": "Elle donne la dépense d'un workspace, pas celle de chaque personne. Bon choix pour suivre un total."}
+        {"t": "Dans la page de coût de la Claude Console, par workspace", "ok": false, "why": "Par workspace, elle donne un total, pas la dépense de chaque personne. Il faudrait la regrouper par utilisateur, avec un rôle comme Admin."}
       ],
       "takeaway": "La source des chiffres dépend de la voie d'accès au modèle. OpenTelemetry marche partout, mais seulement à partir du jour où tu l'actives."
     },
@@ -175,7 +175,7 @@
       "id": "config-12", "obj": ["A7.2", "D8.4"], "type": "single", "level": 3, "stem": "L'image des runners interdit désormais `bypassPermissions`, sans fixer de `defaultMode`. Un ancien workflow lance toujours `claude -p` avec `--dangerously-skip-permissions`, pour corriger des fichiers et lancer les tests. Il finit au vert, mais les fichiers sont intacts et la trace compte vingt appels d'outils refusés. Que s'est-il passé ?",
       "options": [
         {"t": "La session a pris le mode `dontAsk`, qui refuse ce que l'allowlist ne prévoit pas", "ok": false, "why": "Ce mode doit être demandé, ou fixé par `defaultMode`. C'est justement celui à donner à ce job, avec ses règles `allow`."},
-        {"t": "La session a pris le mode `auto`, où un modèle juge chaque action risquée", "ok": false, "why": "C'est le mode de départ d'un terminal récent. Avec `claude -p`, le mode intégré est un autre."},
+        {"t": "La session a pris le mode `auto`, où un modèle juge chaque action risquée", "ok": false, "why": "C'est souvent le mode de départ d'un terminal récent. Avec `claude -p`, le mode intégré est un autre."},
         {"t": "La session s'est arrêtée au lancement, et le workflow n'a pas lu le code de sortie", "ok": false, "why": "Un mode interdit n'arrête pas la session, et la trace montre vingt appels. Bonne piste si elle était vide."},
         {"t": "La session a pris le mode `default`, où personne n'était là pour approuver", "ok": true, "why": "Le mode interdit est remplacé par le mode de départ de `claude -p`. Les appels à approuver y sont refusés sans faire échouer le job."}
       ],

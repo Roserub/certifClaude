@@ -26,7 +26,15 @@
     },
     {
       "q": "Quand choisir la recherche agentique ?",
-      "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, et que la latence le permet. Ton code limite le nombre d'appels."
+      "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, ou quand un bon moteur existe déjà, si le délai le permet. Ton code limite le nombre d'appels."
+    },
+    {
+      "q": "Le wiki a déjà une bonne recherche. Faut-il construire un index ?",
+      "a": "Pas si le délai est large : donne cette recherche à Claude comme **outil**, avec l'identité de l'utilisateur. Avec beaucoup de questions simples et peu de temps, un index dédié redevient le bon choix."
+    },
+    {
+      "q": "Reformuler n'a rien donné. Que faire ensuite ?",
+      "a": "Passer à un outil de recherche si la question demande plusieurs sauts ou si le document est plus récent que l'index, et si le délai le permet. Sinon, dire « non trouvé » et proposer un humain."
     },
     {
       "q": "Où filtrer les droits d'accès par document ?",

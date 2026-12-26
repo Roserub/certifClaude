@@ -10,7 +10,7 @@
     },
     {
       "q": "Que change le streaming ?",
-      "a": "L'attente ressentie. La durée totale reste la même. Il n'aide pas un programme qui a besoin de la réponse entière."
+      "a": "L'attente ressentie. La durée de la réponse reste la même. Il n'aide pas un programme qui a besoin de la réponse entière."
     },
     {
       "q": "Sur quel terme agit le prompt caching ?",

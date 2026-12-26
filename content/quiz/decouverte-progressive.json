@@ -5,6 +5,14 @@
       "a": "Est-ce gros ? Presque chaque requête s'en sert-elle ? On diffère ce qui est gros **et** rare."
     },
     {
+      "q": "Comment le calcul départage-t-il « tout charger » et « découvrir » ?",
+      "a": "Découvrir gagne si les tokens évités, au prix du cache et sur tous les tours, coûtent plus que les recherches, **et** si l'étape en plus tient dans le délai."
+    },
+    {
+      "q": "Dans Claude Code, que se passe-t-il quand il y a trop de Skills ?",
+      "a": "La liste des descriptions est limitée par défaut à 1 % de la fenêtre. Au-delà, les Skills les moins utilisées ne gardent que leur nom, donc Claude les ouvre moins bien."
+    },
+    {
       "q": "Quel contenu ne faut-il jamais différer ?",
       "a": "Une règle qui doit s'appliquer à chaque fois : sécurité, conformité, format imposé. Et si son respect doit être garanti, elle devient un contrôle dans le code."
     },
@@ -225,7 +233,7 @@
           "why": "Sa définition entre dans la conversation à l'endroit de la recherche. Le début de la requête ne change pas."
         },
         {
-          "t": "Ton code ajoute la définition du nouvel outil à la fin de `tools`",
+          "t": "Ton code ajoute le nouvel outil à la fin de `tools`, sans le différer",
           "ok": false,
           "why": "La fin de `tools` reste avant le system prompt et l'historique. Tout ce qui suit est relu. C'est sans effet seulement avant le premier appel."
         },
