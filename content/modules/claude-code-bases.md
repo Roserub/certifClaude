@@ -2,6 +2,7 @@
 id: claude-code-bases
 title: Claude Code, les règles testables
 summary: Qui décide de quoi entre CLAUDE.md, les settings, les permissions, les modes et les hooks, en session comme en CI.
+intro: "Claude Code est Claude qui travaille dans ton dépôt et ton terminal. Des fichiers de réglages disent ce qu'il doit faire et ce qu'il a le droit de faire."
 minutes: 45
 objectives: [A7.2]
 sources:

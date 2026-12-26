@@ -2,6 +2,7 @@
 id: identite-secrets
 title: Identité, autorisation et secrets
 summary: Savoir qui agit, avec quels droits et quelle preuve, sans jamais mettre un secret à portée du modèle.
+intro: "Quand un agent agit sur un système, il le fait au nom de quelqu'un. Il faut savoir qui, avec quels droits, et garder les mots de passe loin de lui."
 minutes: 45
 objectives: [A3.2, D7.3]
 sources:

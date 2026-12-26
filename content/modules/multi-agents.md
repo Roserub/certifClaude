@@ -2,6 +2,7 @@
 id: multi-agents
 title: Orchestrateur et sous-agents
 summary: Découper un travail entre plusieurs Claude, garder le contrôle de ce qui revient, et savoir quand un seul agent suffit.
+intro: "Un orchestrateur est un Claude qui distribue des morceaux de travail à d'autres Claude, les sous-agents, puis rassemble leurs résultats."
 minutes: 45
 objectives: [A1.4, D1.1]
 sources:

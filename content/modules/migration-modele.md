@@ -2,6 +2,7 @@
 id: migration-modele
 title: Migrer d'un modèle à l'autre
 summary: Savoir quand un modèle disparaît, ce qui casse, ce qui change en silence, et choisir entre figer, retoucher, refaire la baseline ou reporter.
+intro: "Les modèles sont remplacés puis retirés. Migrer, c'est passer au suivant sans casser ce qui marchait."
 minutes: 45
 objectives: [A4.7, D2.3]
 sources:

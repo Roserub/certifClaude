@@ -2,6 +2,7 @@
 id: fiabilite
 title: Fiabilité d'un service Claude
 summary: Reconnaître la classe d'échec avant de choisir le remède, puis réessayer, basculer ou s'arrêter, sans exécuter deux fois la même action.
+intro: "Un appel à Claude peut échouer comme tout service en ligne. Selon la panne, on réessaie, on bascule ou on s'arrête."
 minutes: 40
 objectives: [A3.8, D2.1]
 sources:

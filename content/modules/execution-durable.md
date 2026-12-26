@@ -2,6 +2,7 @@
 id: execution-durable
 title: Exécution durable d'un agent
 summary: Faire survivre un agent long à un crash, à un déploiement, à une attente humaine et à un changement de modèle, sans perdre le travail ni refaire deux fois la même action.
+intro: "Un agent qui travaille des heures finira par être interrompu. L'exécution durable lui permet de reprendre là où il était."
 minutes: 40
 objectives: [D1.2]
 sources:

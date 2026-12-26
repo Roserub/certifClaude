@@ -2,6 +2,7 @@
 id: biais
 title: "Biais : mesurer un écart, trouver sa source, corriger au bon endroit"
 summary: Lire un tableau de résultats par groupe, savoir s'il prouve quelque chose, puis choisir la parade qui vise la cause.
+intro: "Un biais est un écart de traitement entre des groupes de personnes. On le mesure avant de chercher à le corriger."
 minutes: 35
 objectives: [A5.6]
 sources:

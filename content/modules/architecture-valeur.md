@@ -2,6 +2,7 @@
 id: architecture-valeur
 title: "Évaluer une architecture : ce qui casse, ce qui rapporte"
 summary: Suivre la chaîne de bout en bout, trouver par le calcul le composant qui cède le premier, puis choisir l'option qui crée le plus de valeur sous contrainte.
+intro: "Une architecture est une chaîne de composants. On cherche celui qui lâche en premier, et ce que chaque option rapporte."
 minutes: 40
 objectives: [A1.2, A1.5]
 sources:

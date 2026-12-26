@@ -2,6 +2,7 @@
 id: cout
 title: Le coût d'une flotte d'agents
 summary: Modéliser la dépense par tâche réussie, trouver où elle se concentre, puis actionner les leviers dans l'ordre et tenir un budget par tenant.
+intro: "Un agent fait beaucoup d'appels, et chacun se paie au token. Le bon chiffre à suivre est le coût d'une tâche réussie."
 minutes: 45
 objectives: [D6.1, A4.6]
 sources:

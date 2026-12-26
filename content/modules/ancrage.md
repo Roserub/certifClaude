@@ -2,6 +2,7 @@
 id: ancrage
 title: Ancrage, citations et diagnostic du retrieval
 summary: Faire reposer chaque réponse sur une source vérifiable, savoir dire « je ne sais pas », et trouver quelle étape a cassé.
+intro: "Ancrer une réponse, c'est la faire reposer sur une source qu'on peut vérifier, plutôt que sur ce que le modèle croit savoir."
 minutes: 40
 objectives: [D2.4, A4.5]
 sources:

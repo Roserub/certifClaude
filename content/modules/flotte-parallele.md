@@ -2,6 +2,7 @@
 id: flotte-parallele
 title: Lancer une flotte d'agents sur du code
 summary: Découper une grosse tâche en unités indépendantes, les isoler, les intégrer dans le bon ordre et repérer les pannes de la flotte.
+intro: "Une flotte, ce sont plusieurs agents qui codent en même temps. Le gain de temps n'existe que si leur travail s'assemble sans conflit."
 minutes: 45
 objectives: [D8.1]
 sources:

@@ -2,6 +2,7 @@
 id: tool-use
 title: Les outils et la boucle d'agent
 summary: Comprendre qui fait quoi entre Claude et ton code, écrire des outils que Claude utilise bien, et garder la boucle sûre, rapide et économe.
+intro: "Claude ne peut rien faire seul en dehors du texte. Un outil est une fonction de ton code qu'il a le droit de demander."
 minutes: 40
 objectives: [A3.1, D1.4]
 sources:

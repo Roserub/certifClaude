@@ -2,6 +2,7 @@
 id: contexte-memoire
 title: Contexte et mémoire d'un agent long
 summary: Savoir ce qui remplit la fenêtre, puis choisir entre réduire à la source, effacer, résumer, isoler ou écrire en mémoire.
+intro: "La fenêtre de contexte est tout ce que Claude a sous les yeux à un instant donné. Elle est grande mais pas infinie."
 minutes: 45
 objectives: [A2.4, A2.6, D1.4]
 sources:

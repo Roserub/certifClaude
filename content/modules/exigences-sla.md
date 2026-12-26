@@ -2,6 +2,7 @@
 id: exigences-sla
 title: Exigences et SLA tenables
 summary: Repérer dans un cahier des charges la promesse que l'architecture ne peut pas tenir, ou qu'une autre exigence interdit, puis la réécrire ou changer l'architecture.
+intro: "Un SLA est une promesse écrite au client : disponibilité, délai, qualité. Elle doit rester tenable avec les composants choisis."
 minutes: 35
 objectives: [A6.1]
 sources:

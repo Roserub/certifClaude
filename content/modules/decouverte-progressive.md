@@ -2,6 +2,7 @@
 id: decouverte-progressive
 title: Découverte progressive ou tout charger
 summary: Décider ce que Claude voit dès le départ et ce qu'il va chercher, en comptant les tokens, le cache et le risque de ne pas trouver.
+intro: "Chaque outil ou document chargé prend de la place dans le contexte. La découverte progressive ne charge que ce qui sert, au moment où ça sert."
 minutes: 40
 objectives: [A3.7, D1.4, A2.5]
 sources:

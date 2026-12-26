@@ -2,6 +2,7 @@
 id: connexions
 title: Choisir comment brancher Claude
 summary: MCP, API ou CLI directe, outil natif ou autre agent, à départager par la latence, la sécurité, l'état, la réutilisation, la gouvernance et le contexte.
+intro: "Pour que Claude agisse sur un autre système, il faut le brancher : par MCP, par une API, par une ligne de commande ou par un autre agent."
 minutes: 35
 objectives: [A3.6, A3.2]
 sources:

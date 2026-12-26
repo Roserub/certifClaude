@@ -38,7 +38,7 @@ async function main() {
     const f = `content/modules/${id}.md`; if (!fs.existsSync(f)) { console.warn('absent :', id); continue; }
     const { meta, body } = parseModule(read(f));
     const r = await renderBody(body, null, `${id}--`);
-    mods[id] = { t: meta.title, s: meta.summary, m: meta.minutes, o: meta.objectives, p: p.id, src: meta.sources, toc: r.toc };
+    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id, src: meta.sources, toc: r.toc };
     tpl.push(`<template id="m-${id}">${wrapSections(r.html)}</template>`);
     const q = json(`content/quiz/${id}.json`);
     quiz[id] = q.questions.map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));

@@ -2,6 +2,7 @@
 id: sdk-managed-agents
 title: Agent SDK et Managed Agents
 summary: Quatre façons de faire tourner une boucle d'agent, selon qui l'exécute, où tournent les outils et qui garde l'état.
+intro: "Un agent, c'est Claude qui enchaîne des outils jusqu'au bout d'une tâche. Reste à décider qui héberge la boucle qui le fait tourner."
 minutes: 40
 objectives: [A1.6, A7.2]
 sources:

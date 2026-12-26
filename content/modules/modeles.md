@@ -2,6 +2,7 @@
 id: modeles
 title: La famille de modèles Claude
 summary: Savoir à quoi sert chaque tier (niveau de gamme), ce qui les distingue vraiment et quelles particularités éliminent un modèle avant même de parler de qualité.
+intro: "Claude n'est pas un seul modèle mais une gamme. Les plus grands raisonnent mieux, les plus petits répondent plus vite et coûtent moins cher."
 minutes: 30
 objectives: [A2.1]
 sources:

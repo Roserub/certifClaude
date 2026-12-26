@@ -2,6 +2,7 @@
 id: diagnostic
 title: Diagnostiquer une panne complexe
 summary: Remonter à la première étape fautive, puis dire avec une preuve si elle vient du modèle, du harness, d'un outil ou des données.
+intro: "Quand un agent donne un mauvais résultat, la cause est souvent plusieurs étapes plus tôt. On remonte la trace jusqu'à la première erreur."
 minutes: 40
 objectives: [D4.1, A4.5]
 sources:

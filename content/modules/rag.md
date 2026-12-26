@@ -2,6 +2,7 @@
 id: rag
 title: RAG, recherche agentique ou corpus complet
 summary: Donner à Claude les bons passages au bon moment, et choisir l'architecture de recherche selon le corpus, la question et les droits.
+intro: "Le RAG consiste à chercher les bons passages dans tes documents et à les donner à Claude avec la question, pour qu'il ne réponde pas de mémoire."
 minutes: 40
 objectives: [A3.5, D2.4, A3.3]
 sources:

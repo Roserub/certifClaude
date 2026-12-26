@@ -2,6 +2,7 @@
 id: surfaces-runtimes
 title: Choisir la surface et le runtime
 summary: Par où appeler Claude, qui fait tourner l'agent, et comment une contrainte de résidence, de conformité ou de fonctionnalité élimine les autres choix.
+intro: "On peut appeler Claude par plusieurs chemins : l'API d'Anthropic ou celle d'un fournisseur cloud. Ils n'offrent pas tous la même chose."
 minutes: 40
 objectives: [A1.6, A5.5]
 sources:

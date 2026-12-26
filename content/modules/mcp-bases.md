@@ -2,6 +2,7 @@
 id: mcp-bases
 title: MCP, le protocole de A à Z
 summary: Comprendre qui parle à qui dans MCP, ce qui circule, comment on s'authentifie et où Claude s'y branche.
+intro: "MCP est une prise standard pour brancher des outils et des données à une application d'IA, sans réécrire l'intégration à chaque fois."
 minutes: 40
 objectives: [A3.6, D2.3]
 sources:
