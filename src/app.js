@@ -168,6 +168,8 @@ function home() {
   file.onchange = async () => load(await file.files[0].text());
 }
 
+/* Une correction est longue : sur téléphone, la question suivante apparaîtrait au-dessus de l'écran. On y remonte. */
+const suivre = (el) => { if (el && el.getBoundingClientRect().top < 70) el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); };
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste. */
 function deck(box, qs, { onLight, end, door } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
@@ -176,8 +178,8 @@ function deck(box, qs, { onLight, end, door } = {}) {
     const left = line.length, el = question(q, { instant: true, seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${left}` : 'La dernière',
       onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onLight?.(ok); const r = h(`<div class="row next">${!ok && door?.(q) ? `<button class="btn" data-d>${vg('porte')}Ouvrir la porte qui l'explique</button>` : ''}<button class="btn pri" data-n>${line.length ? (ok ? 'Encore une' : 'Me venger') : 'Voir le résultat'}</button></div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.row:last-child', el)?.remove(); el.append(r); b.focus({ preventScroll: true }); } });
-    el.classList.add('deal'); box.replaceChildren(el); if (on) sfx('question', { index: ++idx }); };
-  const finish = () => { if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false; const g = qs.filter((q) => S.q[q.id]?.last).length; box.innerHTML = `<div class="q fin">${vg(['claude', { humeur: 'content', lueur: 1, chapeau: 'couronne' }])}<div><h3>Tout est allumé</h3><p>${g} fenêtres sur ${qs.length}. ${end?.text || ''}</p><div class="row"><button class="btn" data-z>Rejouer</button>${end?.link || ''}</div></div></div>`; $('[data-z]', box).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); }; };
+    el.classList.add('deal'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
+  const finish = () => { if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false; const g = qs.filter((q) => S.q[q.id]?.last).length; box.innerHTML = `<div class="q fin">${vg(['claude', { humeur: 'content', lueur: 1, chapeau: 'couronne' }])}<div><h3>Tout est allumé</h3><p>${g} fenêtres sur ${qs.length}. ${end?.text || ''}</p><div class="row"><button class="btn" data-z>Rejouer</button>${end?.link || ''}</div></div></div>`; suivre(box.firstElementChild); $('[data-z]', box).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); }; };
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['intrus', "Là où tout le monde tombe"], 'fiche-de-revision': [['liste', { coches: 4 }], "Tout tient sur une page"] };
@@ -320,8 +322,8 @@ function training() {
     else pool = all.filter((q) => q.obj.some((o) => o.startsWith(v.length === 1 ? v : v + '.')));
     pool = pool.map((q) => [Math.random() + (S.q[q.id]?.last === 1 ? 1 : 0), q]).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, n);
     const t = $('#t', p); if (!pool.length) { t.innerHTML = `<div class="verdict">${v === 'miss' ? "Aucune erreur en attente. Lance une série sur un domaine ou passe un examen blanc." : 'Aucune question pour ce choix.'}</div>`; return; }
-    let i = 0, g = 0; sfx('quiz-start', { mode: 'module', total: pool.length }); cleanup = () => i < pool.length && sfx('quiz-leave'); const step = () => { if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length }); if (i >= pool.length) { t.innerHTML = `<div class="verdict"><b>${g} sur ${pool.length}.</b> ${g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les questions ratées reviendront dans « Mes erreurs ».'}</div>`; return; }
-      const q = pool[i], m = q.src; t.replaceChildren(question(q, { instant: true, label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; const r = h(`<div class="row"><a class="btn" href="#/m/${m}">Revoir le module</a><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button></div>`); const b = $('button', r); b.onclick = () => { i++; step(); }; t.append(r); b.focus({ preventScroll: true }); } })); $('.q', t).classList.add('deal'); }; step(); t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
+    let i = 0, g = 0; sfx('quiz-start', { mode: 'module', total: pool.length }); cleanup = () => i < pool.length && sfx('quiz-leave'); const step = () => { if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length }); if (i >= pool.length) { t.innerHTML = `<div class="verdict"><b>${g} sur ${pool.length}.</b> ${g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les questions ratées reviendront dans « Mes erreurs ».'}</div>`; suivre(t); return; }
+      const q = pool[i], m = q.src; t.replaceChildren(question(q, { instant: true, label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; const r = h(`<div class="row"><a class="btn" href="#/m/${m}">Revoir le module</a><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button></div>`); const b = $('button', r); b.onclick = () => { i++; step(); }; t.append(r); b.focus({ preventScroll: true }); } })); $('.q', t).classList.add('deal'); if (i) suivre(t); }; step(); t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
   }
 }
 
