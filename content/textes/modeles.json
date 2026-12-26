@@ -1,0 +1,76 @@
+{
+ "embleme": "balance",
+ "minute": [
+  {
+   "dessin": "claude",
+   "devant": "Quatre tiers, plus un sur invitation. Lesquels ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Monter d'un tier : tu gagnes quoi, tu paies quoi ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "Comment perdre avant même le premier test de qualité ?"
+  },
+  {
+   "dessin": "ampoule",
+   "devant": "Le thinking : par quel bouton le régler ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "Un ID de modèle peut-il changer dans ton dos ?"
+  }
+ ],
+ "portes": {
+  "un-tier-est-un-compromis-pas-une-note": {
+   "dessin": "balance",
+   "accroche": "Un Sonnet peut battre un Opus. Oui, vraiment."
+  },
+  "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas": {
+   "dessin": "livre",
+   "accroche": "Le plus fort n'est pas le plus à jour"
+  },
+  "tokens-et-fenetre-de-contexte": {
+   "dessin": "puzzle",
+   "accroche": "Même texte, 30 % de tokens en plus"
+  },
+  "thinking-adaptatif-et-effort": {
+   "dessin": "ampoule",
+   "accroche": "Tu paies des pensées que tu ne vois pas"
+  },
+  "les-particularites-qui-eliminent-un-modele": {
+   "dessin": "barriere",
+   "accroche": "Recalé avant même d'avoir parlé"
+  },
+  "versions-snapshots-et-retraits": {
+   "dessin": "badge",
+   "accroche": "Ça ressemble à latest. C'est l'inverse."
+  }
+ },
+ "indices": {
+  "modeles-01": "un-tier-est-un-compromis-pas-une-note",
+  "modeles-02": "les-particularites-qui-eliminent-un-modele",
+  "modeles-03": "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas",
+  "modeles-04": "tokens-et-fenetre-de-contexte",
+  "modeles-05": "versions-snapshots-et-retraits",
+  "modeles-06": "versions-snapshots-et-retraits",
+  "modeles-07": "thinking-adaptatif-et-effort",
+  "modeles-08": "tokens-et-fenetre-de-contexte",
+  "modeles-09": "pieges-d-examen",
+  "modeles-10": "les-particularites-qui-eliminent-un-modele"
+ },
+ "moqueries": [
+  "Réponse éliminée au filtre, avant même la note.",
+  "Celle-là est déjà retirée. 404, sans redirection.",
+  "Produite à l'effort low, non ?",
+  "Un 400, ça ne se réessaie pas. Ça se relit.",
+  "Même Haiku a pris le temps de grimacer.",
+  "Fable a réfléchi longtemps. La réponse reste fausse."
+ ],
+ "bravos": [
+  "Filtrée, notée, gagnée.",
+  "Fable applaudit. Au tarif Fable.",
+  "Juste du premier coup : le meilleur coût qui soit."
+ ]
+}

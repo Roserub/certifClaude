@@ -1,0 +1,101 @@
+{
+ "embleme": "claude",
+ "minute": [
+  {
+   "dessin": "claude",
+   "devant": "Qui découpe, qui exécute, qui recolle les morceaux ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Trois bonnes raisons, pas une de plus. Lesquelles ?"
+  },
+  {
+   "dessin": "enveloppe",
+   "devant": "Que sait un sous-agent ? Et celui qui l'envoie ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Couper par métier est tentant. Par quoi couper, en vrai ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Avant dix agents, quel est le choix de départ ?"
+  },
+  {
+   "dessin": "alarme",
+   "devant": "La panne typique ne sonne pas. À quoi ressemble-t-elle ?"
+  }
+ ],
+ "portes": {
+  "l-idee-en-un-exemple": {
+   "dessin": "pile",
+   "accroche": "150 000 tokens lus, presque tous inutiles"
+  },
+  "les-trois-raisons-valables": {
+   "dessin": "liste",
+   "accroche": "Des mois de travail, égalés par un meilleur prompt"
+  },
+  "la-hierarchie-et-le-flux-de-controle": {
+   "dessin": "sablier",
+   "accroche": "Huit ont fini. Tout le monde attend le neuvième"
+  },
+  "ou-couper": {
+   "dessin": "puzzle",
+   "accroche": "Ton organigramme est une mauvaise frontière"
+  },
+  "le-brief-d-un-sous-agent": {
+   "dessin": "enveloppe",
+   "accroche": "Il démarre avec une page blanche"
+  },
+  "la-synthese-et-la-communication": {
+   "dessin": "dossier",
+   "accroche": "« Rien trouvé », ou pas pu chercher ?"
+  },
+  "les-approbations-humaines-dans-la-hierarchie": {
+   "dessin": "tampon",
+   "accroche": "« Il est d'accord », dit l'agent. Vraiment ?"
+  },
+  "ce-que-ca-coute": {
+   "dessin": "piece",
+   "accroche": "Dix agents fiables à 95 %. Et tous ensemble ?"
+  },
+  "quand-rester-a-un-seul-agent": {
+   "dessin": "claude",
+   "accroche": "Cinq situations où l'équipe gêne"
+  },
+  "les-outils-actuels": {
+   "dessin": "outils",
+   "accroche": "Qui tient le plan : Claude, ou un script ?"
+  },
+  "les-pannes-entre-agents": {
+   "dessin": "loupe",
+   "accroche": "Trois pays ont disparu, sans une seule alerte"
+  }
+ },
+ "indices": {
+  "multi-01": "les-trois-raisons-valables",
+  "multi-02": "ou-couper",
+  "multi-03": "la-synthese-et-la-communication",
+  "multi-04": "le-brief-d-un-sous-agent",
+  "multi-05": "la-hierarchie-et-le-flux-de-controle",
+  "multi-06": "les-approbations-humaines-dans-la-hierarchie",
+  "multi-07": "quand-rester-a-un-seul-agent",
+  "multi-08": "les-outils-actuels",
+  "multi-09": "la-hierarchie-et-le-flux-de-controle",
+  "multi-10": "les-pannes-entre-agents",
+  "multi-11": "pieges-d-examen"
+ },
+ "moqueries": [
+  "Statut du rapport : échec. Au moins, il est honnête.",
+  "Dix agents sur le coup, et aucun n'a lu le brief.",
+  "Belle synthèse, à partir d'une page blanche.",
+  "Un agent vérificateur a relu ta réponse. Il a démissionné.",
+  "Lots attendus : la bonne réponse. Reçus : zéro.",
+  "Ce rapport s'est perdu à la passation."
+ ],
+ "bravos": [
+  "Statut : complet. Et c'est vrai, cette fois.",
+  "Un seul agent a suffi : toi.",
+  "Rapport court, juste, avec preuve."
+ ]
+}

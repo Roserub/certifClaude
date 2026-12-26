@@ -1,0 +1,82 @@
+{
+ "embleme": "tampon",
+ "minute": [
+  {
+   "dessin": "pile",
+   "devant": "L'IA écrit plus vite que tu ne relis. Que faire ?"
+  },
+  {
+   "dessin": "oeil",
+   "devant": "Comment débute une revue IA bien élevée ?"
+  },
+  {
+   "dessin": "cible",
+   "devant": "Quels deux chiffres pour la calibrer ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "Quand a-t-elle le droit de bloquer un merge ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "Qui répond d'un changement écrit par un modèle ?"
+  },
+  {
+   "dessin": "tampon",
+   "devant": "À quoi reconnaît-on un contrôle décoratif ?"
+  }
+ ],
+ "portes": {
+  "le-probleme-ecrire-coute-peu-relire-coute-toujours-autant": {
+   "dessin": "pile",
+   "accroche": "Soixante PR à relire, quatre paires d'yeux"
+  },
+  "calibrer-une-revue-ia-en-shadow-mode": {
+   "dessin": "claude",
+   "accroche": "Elle juge tout le monde, et personne ne l'entend"
+  },
+  "quand-la-laisser-bloquer-un-merge": {
+   "dessin": "barriere",
+   "accroche": "95 % d'alertes vraies, et pourtant c'est non"
+  },
+  "router-la-revue-selon-le-risque": {
+   "dessin": "dossier",
+   "accroche": "Tout relire, c'est ne rien lire"
+  },
+  "un-humain-proprietaire": {
+   "dessin": "telephone",
+   "accroche": "Trois heures du matin : qui décroche ?"
+  },
+  "reconnaitre-les-faux-controles": {
+   "dessin": "tampon",
+   "accroche": "Approuvé en vingt secondes, neuf cents lignes"
+  }
+ },
+ "indices": {
+  "revue-01": "quand-la-laisser-bloquer-un-merge",
+  "revue-02": "calibrer-une-revue-ia-en-shadow-mode",
+  "revue-03": "calibrer-une-revue-ia-en-shadow-mode",
+  "revue-04": "un-humain-proprietaire",
+  "revue-05": "un-humain-proprietaire",
+  "revue-06": "un-humain-proprietaire",
+  "revue-07": "le-probleme-ecrire-coute-peu-relire-coute-toujours-autant",
+  "revue-08": "router-la-revue-selon-le-risque",
+  "revue-09": "reconnaitre-les-faux-controles",
+  "revue-10": "quand-la-laisser-bloquer-un-merge",
+  "revue-11": "calibrer-une-revue-ia-en-shadow-mode",
+  "revue-12": "un-humain-proprietaire"
+ },
+ "moqueries": [
+  "Réponse approuvée en vingt secondes, sans lecture.",
+  "Le bug te remercie et part en production.",
+  "Fausse alerte. Ta précision vient de baisser.",
+  "Retour en shadow mode : personne n'a vu cette réponse.",
+  "Approuvé, mais sur l'ancien commit.",
+  "Relecteur demandé : quelqu'un d'extérieur à cette réponse."
+ ],
+ "bravos": [
+  "Approuvé, et lu. C'est rare.",
+  "Vraie alerte, bon dossier.",
+  "Signé de ton nom, tu peux."
+ ]
+}

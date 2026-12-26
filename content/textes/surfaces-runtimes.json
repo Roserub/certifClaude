@@ -1,0 +1,70 @@
+{
+ "embleme": "guichet",
+ "minute": [
+  {
+   "dessin": "porte",
+   "devant": "Deux choix que tout le monde mélange. Lesquels ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "Qu'est-ce qui passe avant la latence et le confort ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "« C'est sur AWS. » Quelle question poser aussitôt ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Les bases sont partout. Qu'est-ce qui manque ailleurs ?"
+  },
+  {
+   "dessin": "mur",
+   "devant": "Tu héberges tout chez toi. Qu'est-ce qui sort quand même ?"
+  }
+ ],
+ "portes": {
+  "deux-axes-a-decider-dans-l-ordre": {
+   "dessin": "boussole",
+   "accroche": "Dans le mauvais ordre, tout est à refaire"
+  },
+  "les-surfaces": {
+   "dessin": "guichet",
+   "accroche": "Même facture, pas le même sous-traitant"
+  },
+  "residence-retention-garde-a-chaque-question-son-controle": {
+   "dessin": "carte",
+   "accroche": "« Ça reste en Europe ? » cache quatre questions"
+  },
+  "les-runtimes": {
+   "dessin": "telephone",
+   "accroche": "Qui sera réveillé cette nuit ?"
+  }
+ },
+ "indices": {
+  "sur-01": "les-surfaces",
+  "sur-02": "residence-retention-garde-a-chaque-question-son-controle",
+  "sur-03": "residence-retention-garde-a-chaque-question-son-controle",
+  "sur-04": "les-runtimes",
+  "sur-05": "les-runtimes",
+  "sur-06": "les-runtimes",
+  "sur-07": "residence-retention-garde-a-chaque-question-son-controle",
+  "sur-08": "les-surfaces",
+  "sur-09": "les-runtimes",
+  "sur-10": "residence-retention-garde-a-chaque-question-son-controle",
+  "sur-11": "residence-retention-garde-a-chaque-question-son-controle",
+  "sur-12": "les-runtimes"
+ },
+ "moqueries": [
+  "Mauvaise porte. Elle donnait hors de la zone.",
+  "La façade était jolie. C'est tout ce qu'elle avait.",
+  "Quelque part, un juriste vient de se réveiller en sursaut.",
+  "Réponse partie par l'endpoint global. On la cherche.",
+  "Cette option était éliminée avant le départ.",
+  "Aucun endpoint autorisé pour cette réponse."
+ ],
+ "bravos": [
+  "Bonne porte, bon opérateur.",
+  "Le juriste a souri. C'est rare.",
+  "Calculé au bon endroit."
+ ]
+}

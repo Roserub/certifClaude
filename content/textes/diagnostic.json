@@ -1,0 +1,84 @@
+{
+ "embleme": "loupe",
+ "minute": [
+  {
+   "dessin": "feuille",
+   "devant": "La réponse finale est fausse. Où chercher la faute ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "Quatre suspects pour une panne. Lesquels ?"
+  },
+  {
+   "dessin": "humain",
+   "devant": "Quelle question met Claude hors de cause ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Combien de pièces changer à chaque essai ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Refus, coupure, mauvais ancrage : un seul remède ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-c-est-plus-dur-qu-un-bug-ordinaire": {
+   "dessin": "claude",
+   "accroche": "Claude a bien recopié. La donnée était fausse."
+  },
+  "les-quatre-origines": {
+   "dessin": "humain",
+   "accroche": "Le suspect le plus accusé passe en dernier"
+  },
+  "la-methode-etape-par-etape": {
+   "dessin": "loupe",
+   "accroche": "Quarante étapes, cinq ou six questions, un coupable"
+  },
+  "deux-axes-pour-s-orienter": {
+   "dessin": "boussole",
+   "accroche": "Toujours ou parfois ? Ce n'est pas la même enquête"
+  },
+  "symptome-hypotheses-test-correction": {
+   "dessin": "ok",
+   "accroche": "« C'est fait. » Et rien n'est fait."
+  },
+  "le-refus-et-l-ancrage-rate": {
+   "dessin": "croix",
+   "accroche": "Trois refus se ressemblent. L'un vient de ton code."
+  },
+  "pannes-multi-tours-multi-agents-et-non-deterministes": {
+   "dessin": "de",
+   "accroche": "Chacun a bien travaillé, et le résultat est faux"
+  },
+  "un-diagnostic-complet": {
+   "dessin": "graphe",
+   "accroche": "0 % d'un côté, 71 % de l'autre : pas un hasard"
+  }
+ },
+ "indices": {
+  "diag-01": "les-quatre-origines",
+  "diag-02": "la-methode-etape-par-etape",
+  "diag-03": "symptome-hypotheses-test-correction",
+  "diag-04": "la-methode-etape-par-etape",
+  "diag-05": "pannes-multi-tours-multi-agents-et-non-deterministes",
+  "diag-06": "pannes-multi-tours-multi-agents-et-non-deterministes",
+  "diag-07": "pannes-multi-tours-multi-agents-et-non-deterministes",
+  "diag-08": "le-refus-et-l-ancrage-rate",
+  "diag-09": "la-methode-etape-par-etape",
+  "diag-10": "la-methode-etape-par-etape"
+ },
+ "moqueries": [
+  "Mauvais suspect. Il demande des excuses.",
+  "Première étape fautive : ton clic.",
+  "L'énoncé était complet, cette fois. On ne peut pas accuser l'outil.",
+  "Un échec isolé ne prouve rien. On garde quand même celui-là.",
+  "Tu as accusé le modèle en premier, non ?",
+  "Rejoue-la trente fois si tu veux, elle restera fausse."
+ ],
+ "bravos": [
+  "Coupable identifié, preuve à l'appui.",
+  "Affaire classée.",
+  "Cause isolée, en changeant une seule pièce."
+ ]
+}

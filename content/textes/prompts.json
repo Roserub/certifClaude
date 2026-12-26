@@ -1,0 +1,73 @@
+{
+ "embleme": "panneau",
+ "minute": [
+  {
+   "dessin": "question",
+   "devant": "Trois essais, trois réponses : d'où vient l'irrégularité ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Quels sont les quatre trous à chercher ?"
+  },
+  {
+   "dessin": "panneau",
+   "devant": "Une interdiction de plus, et qu'est-ce qui casse ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Quelle technique pour quelle panne ?"
+  },
+  {
+   "dessin": "livre",
+   "devant": "Un vieux prompt autoritaire sur un modèle récent, ça donne ?"
+  }
+ ],
+ "portes": {
+  "ce-qu-est-un-prompt-sous-specifie": {
+   "dessin": "question",
+   "accroche": "Trois réponses, aucune absurde, une seule voulue"
+  },
+  "la-methode-de-l-echec-au-correctif": {
+   "dessin": "loupe",
+   "accroche": "Et si le prompt était innocent ?"
+  },
+  "corriger-sans-bloquer-les-variations-valides": {
+   "dessin": "barriere",
+   "accroche": "L'interdit qui fait fuir les bons clients"
+  },
+  "choisir-la-technique-selon-l-echec": {
+   "dessin": "outils",
+   "accroche": "Sept techniques, une seule répond à ta panne"
+  },
+  "ce-qui-change-avec-les-modeles-recents": {
+   "dessin": "panneau",
+   "accroche": "CRITIQUE : tu DOIS arrêter les MAJUSCULES"
+  }
+ },
+ "indices": {
+  "prompts-01": "ce-qu-est-un-prompt-sous-specifie",
+  "prompts-02": "corriger-sans-bloquer-les-variations-valides",
+  "prompts-03": "choisir-la-technique-selon-l-echec",
+  "prompts-04": "choisir-la-technique-selon-l-echec",
+  "prompts-05": "choisir-la-technique-selon-l-echec",
+  "prompts-06": "ce-qui-change-avec-les-modeles-recents",
+  "prompts-07": "la-methode-de-l-echec-au-correctif",
+  "prompts-08": "choisir-la-technique-selon-l-echec",
+  "prompts-09": "choisir-la-technique-selon-l-echec",
+  "prompts-10": "la-methode-de-l-echec-au-correctif"
+ },
+ "moqueries": [
+  "Bien écrit. Mauvaise réponse.",
+  "Tu as ajouté une règle. Il fallait en lire une.",
+  "Tu DOIS TOUJOURS lire la question. En majuscules, voilà.",
+  "Réponse sous-spécifiée. On a deviné, on a perdu.",
+  "Règle trop large. Tu viens de refuser un bon client.",
+  "Même le system prompt a relu l'énoncé, lui.",
+  "Prompt clair, énoncé clair, réponse… ailleurs."
+ ],
+ "bravos": [
+  "Aucune ambiguïté, aucun doute.",
+  "Trois essais, trois fois la même bonne réponse.",
+  "Une règle de moins, un point de plus."
+ ]
+}

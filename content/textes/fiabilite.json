@@ -1,0 +1,78 @@
+{
+ "embleme": "pont",
+ "minute": [
+  {
+   "dessin": "oeil",
+   "devant": "Deux façons d'échouer. Laquelle reste invisible ?"
+  },
+  {
+   "dessin": "sablier",
+   "devant": "Attendre : quand ça soigne, et quand c'est du temps perdu ?"
+  },
+  {
+   "dessin": "code",
+   "devant": "Ta propre boucle de retry autour du SDK : bonne idée ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Tu bascules vers le secours. Qu'est-ce qui change avec lui ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Timeout : payé ou pas ? Et qui évite de payer deux fois ?"
+  }
+ ],
+ "portes": {
+  "deux-familles-d-echec": {
+   "dessin": "serveur",
+   "accroche": "Tout est vert. Pourtant, un client se plaint."
+  },
+  "reessayer-correctement": {
+   "dessin": "camion",
+   "accroche": "3 × 3 × 3 : combien d'appels pour une demande ?"
+  },
+  "circuit-breaker-et-degradation": {
+   "dessin": "barriere",
+   "accroche": "À quel moment arrêter d'insister ?"
+  },
+  "basculer-vers-un-autre-modele-ou-une-autre-plateforme": {
+   "dessin": "claude",
+   "accroche": "Le plan B que personne n'a jamais essayé"
+  },
+  "les-refus-ont-leur-propre-mecanisme": {
+   "dessin": "bouclier",
+   "accroche": "Redemander pareil ? Même refus, presque toujours"
+  },
+  "l-effet-en-double-apres-un-timeout": {
+   "dessin": "piece",
+   "accroche": "Remboursé une fois. Ou deux. Personne ne sait."
+  }
+ },
+ "indices": {
+  "fiabilite-01": "deux-familles-d-echec",
+  "fiabilite-02": "deux-familles-d-echec",
+  "fiabilite-03": "l-effet-en-double-apres-un-timeout",
+  "fiabilite-04": "deux-familles-d-echec",
+  "fiabilite-05": "basculer-vers-un-autre-modele-ou-une-autre-plateforme",
+  "fiabilite-06": "circuit-breaker-et-degradation",
+  "fiabilite-07": "les-refus-ont-leur-propre-mecanisme",
+  "fiabilite-08": "reessayer-correctement",
+  "fiabilite-09": "reessayer-correctement",
+  "fiabilite-10": "deux-familles-d-echec",
+  "fiabilite-11": "basculer-vers-un-autre-modele-ou-une-autre-plateforme"
+ },
+ "moqueries": [
+  "529. Insister n'arrange rien.",
+  "HTTP 200, contenu inutilisable.",
+  "La renvoyer à l'identique ne la rendra pas juste.",
+  "Erreur 400 : ce n'est pas le réseau, c'est la réponse.",
+  "Réponse écartée. Le stop_reason est formel.",
+  "Circuit coupé. Une sonde, puis on rouvre.",
+  "Backoff conseillé avant le prochain clic."
+ ],
+ "bravos": [
+  "200, et cette fois la réponse est entière.",
+  "end_turn, du premier coup.",
+  "Aucun retry nécessaire."
+ ]
+}

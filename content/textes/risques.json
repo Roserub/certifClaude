@@ -1,0 +1,83 @@
+{
+ "embleme": "de",
+ "minute": [
+  {
+   "dessin": "nuage",
+   "devant": "« Hallucination » : que manque-t-il à ce risque ?"
+  },
+  {
+   "dessin": "jauge",
+   "devant": "Trois notes, relevées deux fois : quoi, et quand ?"
+  },
+  {
+   "dessin": "alarme",
+   "devant": "À quoi ressemble une panne de LLM ?"
+  },
+  {
+   "dessin": "piece",
+   "devant": "Comment une seule phrase vide-t-elle ton budget ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Qui peut changer ton agent sans que tu déploies ?"
+  },
+  {
+   "dessin": "feu",
+   "devant": "Qui passe devant le plus gros score ?"
+  }
+ ],
+ "portes": {
+  "ecrire-un-risque-qu-on-peut-classer": {
+   "dessin": "enveloppe",
+   "accroche": "40 000 euros partis avec une pièce jointe"
+  },
+  "famille-1-la-surface-d-attaque": {
+   "dessin": "boite",
+   "accroche": "Qui a le droit d'écrire à ton agent ? Tout le monde"
+  },
+  "famille-2-les-modes-de-panne-propres-aux-llm": {
+   "dessin": "ok",
+   "accroche": "Tout est vert, et la réponse est fausse"
+  },
+  "famille-3-l-epuisement-de-tokens-et-de-quota": {
+   "dessin": "piece",
+   "accroche": "50 tokens posés, 2 millions de tokens relus"
+  },
+  "famille-4-dependances-et-supply-chain": {
+   "dessin": "prise",
+   "accroche": "Ton agent a changé cette nuit. Tu dormais"
+  },
+  "classer-la-methode": {
+   "dessin": "balance",
+   "accroche": "Le plus gros score perd sa première place"
+  },
+  "faire-vivre-le-registre": {
+   "dessin": "arbre",
+   "accroche": "Un registre jamais relu est un herbier"
+  }
+ },
+ "indices": {
+  "risques-01": "classer-la-methode",
+  "risques-02": "famille-3-l-epuisement-de-tokens-et-de-quota",
+  "risques-03": "famille-3-l-epuisement-de-tokens-et-de-quota",
+  "risques-04": "famille-4-dependances-et-supply-chain",
+  "risques-05": "famille-4-dependances-et-supply-chain",
+  "risques-06": "famille-4-dependances-et-supply-chain",
+  "risques-07": "famille-2-les-modes-de-panne-propres-aux-llm",
+  "risques-08": "classer-la-methode",
+  "risques-09": "faire-vivre-le-registre"
+ },
+ "moqueries": [
+  "HTTP 200, ton assuré, contenu faux. Une vraie panne de LLM.",
+  "Ce plan B n'avait visiblement jamais été testé.",
+  "Risque brut : élevé. Risque résiduel : pareil.",
+  "Un point de perdu. Par chance, c'est réversible.",
+  "Même l'assurance refuse de se faire transférer celle-là.",
+  "Tu as traité le risque le plus visible. Pas le plus gros."
+ ],
+ "bravos": [
+  "Contrôle en place, et testé.",
+  "Risque évité, au sens du registre.",
+  "Exposition : 1 × 1 × 1."
+ ]
+}

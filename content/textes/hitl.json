@@ -1,0 +1,92 @@
+{
+ "embleme": "barriere",
+ "minute": [
+  {
+   "dessin": "oeil",
+   "devant": "L'attention humaine est rare. Où la dépenser ?"
+  },
+  {
+   "dessin": "camion",
+   "devant": "Et tout ce qui ne mérite pas de barrière ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "La question à poser avant d'ajouter un gate ?"
+  },
+  {
+   "dessin": "tampon",
+   "devant": "À quoi l'humain dit-il oui, exactement ?"
+  },
+  {
+   "dessin": "horloge",
+   "devant": "L'heure passe, personne ne répond. Et maintenant ?"
+  },
+  {
+   "dessin": "jauge",
+   "devant": "« Sûr à 99 % » : la barrière se lève ?"
+  }
+ ],
+ "portes": {
+  "deux-questions-pour-placer-un-gate": {
+   "dessin": "balance",
+   "accroche": "Deux questions, et trois barrières sur quatre tombent"
+  },
+  "l-exemple-officiel-six-etapes-un-seul-gate": {
+   "dessin": "barriere",
+   "accroche": "Six étapes. Une seule mérite un humain"
+  },
+  "rendre-l-action-reversible-plutot-que-la-bloquer": {
+   "dessin": "sablier",
+   "accroche": "Le meilleur gate est parfois celui qu'on enlève"
+  },
+  "ce-que-l-humain-doit-voir": {
+   "dessin": "ecran",
+   "accroche": "« Autoriser ? » Oui, mais autoriser quoi ?"
+  },
+  "la-fatigue-d-approbation": {
+   "dessin": "tampon",
+   "accroche": "La main clique avant l'œil"
+  },
+  "delais-silence-et-escalade": {
+   "dessin": "horloge",
+   "accroche": "Qui ne dit mot ne consent pas"
+  },
+  "la-confiance-declaree-ne-fait-pas-un-gate": {
+   "dessin": "jauge",
+   "accroche": "Se tromper avec une confiance de 0,9"
+  },
+  "les-implementations": {
+   "dessin": "cleplate",
+   "accroche": "Le gate est posé. Il n'est jamais appelé"
+  },
+  "interrompre-et-reprendre": {
+   "dessin": "alarme",
+   "accroche": "Tu cries stop. Et si c'était déjà parti ?"
+  }
+ },
+ "indices": {
+  "hitl-01": "l-exemple-officiel-six-etapes-un-seul-gate",
+  "hitl-02": "rendre-l-action-reversible-plutot-que-la-bloquer",
+  "hitl-03": "les-implementations",
+  "hitl-04": "ce-que-l-humain-doit-voir",
+  "hitl-05": "la-fatigue-d-approbation",
+  "hitl-06": "les-implementations",
+  "hitl-07": "les-implementations",
+  "hitl-08": "delais-silence-et-escalade",
+  "hitl-09": "interrompre-et-reprendre",
+  "hitl-10": "ce-que-l-humain-doit-voir"
+ },
+ "moqueries": [
+  "Tu as validé sans lire. En trois secondes.",
+  "C'était une demande témoin. Elle témoigne contre toi.",
+  "Sûr à 99 % ? Voilà le 1 %.",
+  "Refusé. Motif : tout.",
+  "Cette réponse aurait mérité un gate.",
+  "Bonne nouvelle : cette erreur-là a un rollback."
+ ],
+ "bravos": [
+  "Approuvé, et vraiment lu.",
+  "Gate passé, sans faire attendre.",
+  "Zéro escalade nécessaire."
+ ]
+}

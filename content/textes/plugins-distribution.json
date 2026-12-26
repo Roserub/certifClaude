@@ -1,0 +1,88 @@
+{
+ "embleme": "colis",
+ "minute": [
+  {
+   "dessin": "outils",
+   "devant": "Hook, Skill, sous-agent ou MCP : qui fait quoi ?"
+  },
+  {
+   "dessin": "colis",
+   "devant": "Quelle différence entre un plugin et une marketplace ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Numéro ou empreinte : lequel fige vraiment le contenu ?"
+  },
+  {
+   "dessin": "cadenas",
+   "devant": "Où ranger une règle que personne ne doit pouvoir couper ?"
+  },
+  {
+   "dessin": "intrus",
+   "devant": "Avec quels droits tourne le code d'un plugin ?"
+  }
+ ],
+ "portes": {
+  "du-bricolage-local-au-plugin": {
+   "dessin": "pile",
+   "accroche": "Trois copies, trois versions, une seule corrigée"
+  },
+  "choisir-la-bonne-brique": {
+   "dessin": "puzzle",
+   "accroche": "« Toujours » et « parfois » ne se rangent pas ensemble"
+  },
+  "anatomie-d-un-plugin": {
+   "dessin": "dossier",
+   "accroche": "Un seul fichier a le droit d'entrer dans ce dossier"
+  },
+  "distribuer-par-une-marketplace": {
+   "dessin": "guichet",
+   "accroche": "Déclarer un plugin ne l'installe pas"
+  },
+  "versionner-epingler-revenir-en-arriere": {
+   "dessin": "etiquette",
+   "accroche": "Le correctif est publié. Personne ne l'a reçu."
+  },
+  "separer-l-impose-du-libre": {
+   "dessin": "cadenas",
+   "accroche": "Un garde-fou que chacun peut couper, est-ce un garde-fou ?"
+  },
+  "securite-des-plugins-tiers": {
+   "dessin": "intrus",
+   "accroche": "Installer, c'est accepter d'exécuter"
+  },
+  "mesurer-le-cout-et-l-effet": {
+   "dessin": "graphe",
+   "accroche": "90 avec le plugin, 88 sans lui. Bravo ?"
+  },
+  "gouverner-le-catalogue": {
+   "dessin": "badge",
+   "accroche": "Qui s'occupe du plugin que plus personne n'ouvre ?"
+  }
+ },
+ "indices": {
+  "plugins-01": "choisir-la-bonne-brique",
+  "plugins-02": "separer-l-impose-du-libre",
+  "plugins-03": "versionner-epingler-revenir-en-arriere",
+  "plugins-04": "securite-des-plugins-tiers",
+  "plugins-05": "separer-l-impose-du-libre",
+  "plugins-06": "mesurer-le-cout-et-l-effet",
+  "plugins-07": "anatomie-d-un-plugin",
+  "plugins-08": "separer-l-impose-du-libre",
+  "plugins-09": "securite-des-plugins-tiers",
+  "plugins-10": "choisir-la-bonne-brique"
+ },
+ "moqueries": [
+  "Réponse mise en cache. Dans sa mauvaise version.",
+  "Installation réussie. Contenu : vide.",
+  "validate --strict échoue. Sur ta réponse.",
+  "Cette réponse, aucune équipe ne l'installerait.",
+  "Rollback immédiat vers ta réponse précédente.",
+  "Même numéro de version, même erreur."
+ ],
+ "bravos": [
+  "Livrée à toutes les équipes.",
+  "Bonne réponse, épinglée par sha.",
+  "Celle-là, on l'impose à tout le monde."
+ ]
+}

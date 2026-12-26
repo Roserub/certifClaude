@@ -1,0 +1,29 @@
+{
+  "id": "/certifClaude/",
+  "name": "Certif Claude",
+  "short_name": "Certif Claude",
+  "description": "Cours, QCM et examens blancs pour les certifications CCAR-P et CCDV-P.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0718",
+  "theme_color": "#0c0718",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "icons/ecran-ville.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "La ville, un immeuble par module" },
+    { "src": "icons/ecran-cours.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Un schéma animé par module" },
+    { "src": "icons/ecran-qcm.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Des QCM qui allument des fenêtres" },
+    { "src": "icons/ecran-large.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "La ville sur ordinateur" }
+  ],
+  "shortcuts": [
+    { "name": "Entraînement", "url": "./#/entrainement", "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Flashcards", "url": "./#/flashcards", "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Examens blancs", "url": "./#/examens-blancs", "icons": [{ "src": "icons/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

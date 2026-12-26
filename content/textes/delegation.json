@@ -1,0 +1,80 @@
+{
+ "embleme": "colis",
+ "minute": [
+  {
+   "dessin": "colis",
+   "devant": "On confie quoi à Claude : un métier, ou ses morceaux ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Cinq critères décident de qui fait quoi. Lesquels ?"
+  },
+  {
+   "dessin": "code",
+   "devant": "Claude, l'humain, les deux. Et le quatrième acteur ?"
+  },
+  {
+   "dessin": "tampon",
+   "devant": "La tâche part chez Claude. Qu'est-ce qui ne part pas ?"
+  },
+  {
+   "dessin": "echelle",
+   "devant": "Comment l'autonomie monte-t-elle, et redescend-elle ?"
+  }
+ ],
+ "portes": {
+  "pourquoi-raisonner-par-etape": {
+   "dessin": "colis",
+   "accroche": "« Claude peut-il s'en charger ? » Mauvaise question"
+  },
+  "les-cinq-criteres": {
+   "dessin": "balance",
+   "accroche": "Claude se dit sûr à 90 %. Et alors ?"
+  },
+  "ce-que-les-deux-veut-dire": {
+   "dessin": "tampon",
+   "accroche": "Valider en 40 secondes, c'est relire ou cliquer ?"
+  },
+  "decouper-un-processus-pas-a-pas": {
+   "dessin": "branche",
+   "accroche": "Huit étapes, et une seule qui attend quelqu'un"
+  },
+  "les-paliers-d-autonomie": {
+   "dessin": "echelle",
+   "accroche": "Zéro erreur sur 50 cas : tu montes, ou pas ?"
+  },
+  "choisir-la-repartition-qui-rapporte-le-plus": {
+   "dessin": "piece",
+   "accroche": "Claude seul, forcément moins cher ? Pose le calcul"
+  },
+  "le-cadre-ai-fluency-en-bref": {
+   "dessin": "drapeau",
+   "accroche": "Quatre mots en D pour une délégation complète"
+  }
+ },
+ "indices": {
+  "delegation-01": "pourquoi-raisonner-par-etape",
+  "delegation-02": "ce-que-les-deux-veut-dire",
+  "delegation-03": "les-cinq-criteres",
+  "delegation-04": "les-cinq-criteres",
+  "delegation-05": "les-paliers-d-autonomie",
+  "delegation-06": "decouper-un-processus-pas-a-pas",
+  "delegation-07": "choisir-la-repartition-qui-rapporte-le-plus",
+  "delegation-08": "les-cinq-criteres",
+  "delegation-09": "les-paliers-d-autonomie",
+  "delegation-10": "les-paliers-d-autonomie"
+ },
+ "moqueries": [
+  "Réponse tamponnée sans lire. Ça se voit.",
+  "Cette étape demandait un humain. Un autre, si possible.",
+  "Tu redescends d'un palier. Provisoirement.",
+  "Par chance, cette erreur est réversible.",
+  "Confiance déclarée : 90 %. Mesurée : zéro.",
+  "La tâche se délègue. Cette réponse-là, elle reste à ton nom."
+ ],
+ "bravos": [
+  "Validé, et vraiment relu.",
+  "Palier suivant.",
+  "Bonne tâche, bon acteur."
+ ]
+}

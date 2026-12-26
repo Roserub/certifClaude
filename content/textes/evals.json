@@ -1,0 +1,89 @@
+{
+ "embleme": "loupe",
+ "minute": [
+  {
+   "dessin": "colis",
+   "devant": "Trois ingrédients pour faire un test : lesquels ?"
+  },
+  {
+   "dessin": "boussole",
+   "devant": "D'où viennent les bons critères ?"
+  },
+  {
+   "dessin": "base",
+   "devant": "L'agent dit « c'est fait ». Tu notes quoi d'abord ?"
+  },
+  {
+   "dessin": "loupe",
+   "devant": "Tout est vert, et ça casse. Que manque-t-il ?"
+  },
+  {
+   "dessin": "barriere",
+   "devant": "Trois serrures avant la release : lesquelles ?"
+  }
+ ],
+ "portes": {
+  "le-vocabulaire-sur-un-exemple": {
+   "dessin": "base",
+   "accroche": "« Vol modifié », dit l'agent. La base dit non."
+  },
+  "partir-du-metier": {
+   "dessin": "piece",
+   "accroche": "Combien coûte une erreur ? Commence par là"
+  },
+  "six-dimensions-a-couvrir": {
+   "dessin": "liste",
+   "accroche": "Cherche la ligne vide, pas la plus belle note"
+  },
+  "choisir-le-grader": {
+   "dessin": "code",
+   "accroche": "Code, modèle, humain : qui tient le stylo rouge ?"
+  },
+  "capacite-ou-regression": {
+   "dessin": "courbe",
+   "accroche": "35 %, et c'est une bonne nouvelle"
+  },
+  "evaluer-un-agent": {
+   "dessin": "de",
+   "accroche": "98 % ou 42 % ? C'est le même agent"
+  },
+  "trouver-le-trou-de-couverture": {
+   "dessin": "alarme",
+   "accroche": "Tous les voyants sont verts. Le client hurle."
+  },
+  "des-evals-qui-bloquent-une-release": {
+   "dessin": "barriere",
+   "accroche": "99,8 % de réussite, et release bloquée"
+  },
+  "quand-l-eval-ment": {
+   "dessin": "balance",
+   "accroche": "De 42 % à 95 % sans toucher au modèle"
+  }
+ },
+ "indices": {
+  "evals-01": "trouver-le-trou-de-couverture",
+  "evals-02": "partir-du-metier",
+  "evals-03": "partir-du-metier",
+  "evals-04": "capacite-ou-regression",
+  "evals-05": "quand-l-eval-ment",
+  "evals-06": "des-evals-qui-bloquent-une-release",
+  "evals-07": "trouver-le-trou-de-couverture",
+  "evals-08": "evaluer-un-agent",
+  "evals-09": "quand-l-eval-ment",
+  "evals-10": "trouver-le-trou-de-couverture",
+  "evals-11": "six-dimensions-a-couvrir"
+ },
+ "moqueries": [
+  "Joli transcript. Base vide.",
+  "Transcript : « facile ». Outcome : raté.",
+  "Cette réponse devient un cas de régression.",
+  "En pass@k, tu as encore une chance. En pass^k, c'est fini.",
+  "Release bloquée : cette réponse n'a pas passé le gate.",
+  "Score 100 %, sauf sur ce que personne ne mesure."
+ ],
+ "bravos": [
+  "Une ligne en base. Ça change.",
+  "Vert, et cette fois c'est vrai.",
+  "État final vérifié : c'est juste."
+ ]
+}

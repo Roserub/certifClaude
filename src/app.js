@@ -11,10 +11,10 @@ const ORDER = D.parts.flatMap((p) => p.modules).filter((m) => D.mods[m]);
 const OBJ = {}; for (const k in D.bp) for (const d of D.bp[k].domains) for (const o of d.obj) OBJ[o[0]] = { id: o[0], en: o[1], fr: o[2], d: d.id, x: k };
 const DOM = {}; for (const k in D.bp) for (const d of D.bp[k].domains) DOM[d.id] = { ...d, x: k };
 
-const film = (m) => D.films[m] || {};
+const mots = (m) => D.textes[m] || {};
 /* Une enseigne : un nom de NEON.G, ou [nom, options]. */
 const signe = (x, o) => { const [n, p] = Array.isArray(x) ? x : [x, {}]; return NEON.signe(n, { ...p, ...o }); };
-const enseigne = (m, o) => signe(film(m).embleme || 'etoile', o);
+const enseigne = (m, o) => signe(mots(m).embleme || 'etoile', o);
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const glisse = (el, x = {}) => el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', ...x });
 
@@ -98,7 +98,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, o
   }
   function note(ok) { S.run = ok ? Math.max(0, S.run || 0) + 1 : Math.min(0, S.run || 0) - 1; if (S.run > (S.best || 0)) S.best = S.run; record(q.id, ok); save(); }
   function juge() {
-    const ok = isRight(q, sel), F = film(q.src);
+    const ok = isRight(q, sel), F = mots(q.src);
     if (ok) { const premier = !rates; if (premier) note(true); sfx('answer-right', { streak: premier ? S.run : 1 }); onTry?.(true, premier); clot(premier, premier ? (S.run >= 3 ? `${S.run} d'affilée. ` : '') + pick(YES.concat(F.bravos || [])) : 'Voilà. Celle-là.', premier ? '' : 'Trouvée, mais pas du premier coup : elle reviendra avant de rallumer sa fenêtre. '); if (premier) party($('.opt.good .itr', el), $('.fe.cible')); lumiere(); return; }
     if (!rates) note(false); rates++; sfx('answer-wrong', { streak: S.run }); onTry?.(false, rates === 1); ops.classList.remove('secoue'); void ops.offsetWidth; ops.classList.add('secoue'); lumiere();
     const titre = rates > 1 ? ENCORE[Math.min(rates, 4) - 2] : S.run <= -2 ? ROW[Math.min(3, -S.run - 2)] : pick(NO.concat(F.moqueries || [], F.moqueries || []));
@@ -138,7 +138,7 @@ function next() { const l = ORDER.filter(inFilter); const k = Math.max(0, l.inde
 
 /* ---------- Accueil ---------- */
 const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i])), HUE = { jaune: 0, orange: 0.2, rose: 0.4, violet: 0.6, turq: 0.8, rouge: 0.97 };
-const VMODS = ORDER.map((m) => { const x = film(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, hue: HUE[NEON.couleur(n, o)], q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
+const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, hue: HUE[NEON.couleur(n, o)], q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
 /* Un bâtiment vaut la part de ses fenêtres allumées. Celui où tu en es, et ceux déjà visités, gardent au moins leur enseigne. */
 const niveaux = () => { const n = next(); return ORDER.map((m) => { const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
 const TITRES = [[0, 'Il fait noir, ici'], [0.001, 'Rallume la ville'], [0.34, 'Ça se voit de loin'], [0.67, 'La nuit recule'], [1, 'Toute la ville brille']];
@@ -197,7 +197,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'], 'fiche-de-revision': ['liste', 'Tout tient sur une page'] };
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
-  S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], all = ORDER.filter(inFilter), list = all.includes(id) ? all : ORDER, i = list.indexOf(id), F = film(id), nx = list[i + 1];
+  S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], all = ORDER.filter(inFilter), list = all.includes(id) ? all : ORDER, i = list.indexOf(id), F = mots(id), nx = list[i + 1];
   const scene = D.scenes[id], voisin = (k, dr) => `<a${dr ? ' class="dr"' : ''} href="#/m/${k}">${dr ? '' : enseigne(k)}<span><small>${dr ? 'Bâtiment suivant' : 'Bâtiment précédent'}</small>${e(D.mods[k].t)}</span>${dr ? enseigne(k) : ''}</a>`, etat = lights(id);
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${chips(m.o)}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
@@ -396,7 +396,10 @@ const INSTALL = (() => {
   addEventListener('beforeinstallprompt', (x) => { x.preventDefault(); ev = x; peint($('#inst')); }); addEventListener('appinstalled', () => { ev = null; peint($('#inst')); dit('Installée. La ville tient dans ta poche.'); });
   return { bouton: () => (FRAMED ? '' : '<p id="inst" hidden><button class="btn">Installer sur cet appareil</button></p>'), branche(b) { if (!b) return; peint(b); $('button', b).onclick = async () => { ev?.prompt(); await ev?.userChoice; ev = null; peint(b); }; } };
 })();
-if (!FRAMED && location.protocol === 'https:' && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible, le site marche quand même */ }));
+if (!FRAMED && isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible, le site marche quand même */ }));
+  navigator.serviceWorker.addEventListener('message', (x) => { if (x.data === 'nouvelle-version') dit('Une nouvelle version est arrivée. Recharge la page pour la voir.'); });
+}
 addEventListener('scroll', () => $('.top').classList.toggle('pose', scrollY > innerHeight * 0.55), { passive: true });
 
 /* ---------- Recherche ---------- */

@@ -1,0 +1,92 @@
+{
+ "embleme": "pile",
+ "minute": [
+  {
+   "dessin": "pile",
+   "devant": "Entre deux tours, qui se souvient de la conversation ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Faut-il lire le premier bloc de la réponse ?"
+  },
+  {
+   "dessin": "ok",
+   "devant": "HTTP 200. Le travail est fait ?"
+  },
+  {
+   "dessin": "attention",
+   "devant": "Quels trois échecs ne jamais confondre ?"
+  },
+  {
+   "dessin": "puzzle",
+   "devant": "Le schéma est respecté. Qu'est-ce que ça prouve ?"
+  }
+ ],
+ "portes": {
+  "une-fonction-sans-memoire": {
+   "dessin": "pile",
+   "accroche": "Le tour 20 relit les 19 premiers"
+  },
+  "anatomie-d-une-requete": {
+   "dessin": "enveloppe",
+   "accroche": "Un résultat d'outil se fait passer pour l'utilisateur"
+  },
+  "anatomie-d-une-reponse-et-de-sa-facture": {
+   "dessin": "piece",
+   "accroche": "310 tokens facturés, 240 que personne n'a lus"
+  },
+  "stop-reason-pourquoi-claude-s-est-arrete": {
+   "dessin": "panneau",
+   "accroche": "Huit façons de s'arrêter. Tu en gères combien ?"
+  },
+  "les-erreurs-http": {
+   "dessin": "alarme",
+   "accroche": "Un seul appel, trois étages, 45 requêtes"
+  },
+  "quand-reessayer-ne-suffit-plus": {
+   "dessin": "prise",
+   "accroche": "Parfois, le bon réflexe est de débrancher"
+  },
+  "le-streaming": {
+   "dessin": "filtre",
+   "accroche": "Le premier mot arrive. N'exécute surtout rien."
+  },
+  "obtenir-une-forme-fiable-structured-outputs": {
+   "dessin": "puzzle",
+   "accroche": "Un JSON parfait peut mentir parfaitement"
+  },
+  "citations-pdf-et-images": {
+   "dessin": "loupe",
+   "accroche": "Deux options sages qui, ensemble, donnent un 400"
+  },
+  "compter-avant-d-envoyer-ou-envoyer-plus-tard": {
+   "dessin": "balance",
+   "accroche": "Compter les tokens avant de payer"
+  }
+ },
+ "indices": {
+  "messages-01": "stop-reason-pourquoi-claude-s-est-arrete",
+  "messages-02": "les-erreurs-http",
+  "messages-03": "anatomie-d-une-reponse-et-de-sa-facture",
+  "messages-04": "stop-reason-pourquoi-claude-s-est-arrete",
+  "messages-05": "anatomie-d-une-requete",
+  "messages-06": "citations-pdf-et-images",
+  "messages-07": "les-erreurs-http",
+  "messages-08": "compter-avant-d-envoyer-ou-envoyer-plus-tard",
+  "messages-09": "le-streaming",
+  "messages-10": "quand-reessayer-ne-suffit-plus"
+ },
+ "moqueries": [
+  "L'API a déjà oublié ta réponse. Profites-en.",
+  "HTTP 200. Et rien de juste dedans.",
+  "stop_reason : mauvaise_piste.",
+  "La forme y était. La vérité, non.",
+  "Réponse tronquée juste avant la bonne idée.",
+  "Ne la rejoue pas à l'identique. Elle échouera à l'identique."
+ ],
+ "bravos": [
+  "end_turn. Rien à ajouter.",
+  "200, et cette fois c'est vrai.",
+  "Même une API sans mémoire s'en souviendrait."
+ ]
+}

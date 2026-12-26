@@ -1,0 +1,80 @@
+{
+ "embleme": "livre",
+ "minute": [
+  {
+   "dessin": "livre",
+   "devant": "Que doit contenir une décision qui se lit en cinq minutes ?"
+  },
+  {
+   "dessin": "feuille",
+   "devant": "Quel est l'oubli le plus fréquent dans un ADR ?"
+  },
+  {
+   "dessin": "jauge",
+   "devant": "Une phrase sur Claude : dans quelles trois cases la ranger ?"
+  },
+  {
+   "dessin": "sablier",
+   "devant": "Quand faut-il rouvrir une décision signée ?"
+  },
+  {
+   "dessin": "alarme",
+   "devant": "Alarme à 3 h, toi injoignable. Que sait faire l'astreinte ?"
+  }
+ ],
+ "portes": {
+  "ce-que-claude-change-dans-un-adr": {
+   "dessin": "claude",
+   "accroche": "Une décision qui a une date de péremption"
+  },
+  "les-sections-et-leur-defaut-habituel": {
+   "dessin": "liste",
+   "accroche": "« Risque résiduel : aucun. » Vraiment ?"
+  },
+  "trouver-la-contrainte-ignoree": {
+   "dessin": "loupe",
+   "accroche": "Quelqu'un l'a dit en réunion. Qui l'a noté ?"
+  },
+  "dire-l-incertitude-sans-se-cacher-derriere": {
+   "dessin": "balance",
+   "accroche": "« Plus fiable », d'accord. De combien, et mesuré quand ?"
+  },
+  "un-adr-complet-avant-et-apres": {
+   "dessin": "pile",
+   "accroche": "Le même choix, sans les phrases qui rassurent"
+  },
+  "passer-la-main": {
+   "dessin": "horloge",
+   "accroche": "3 h du matin, et tu ne réponds pas"
+  },
+  "trouver-l-element-qui-bloque": {
+   "dessin": "puzzle",
+   "accroche": "Il ne manque qu'une page. La mauvaise."
+  }
+ },
+ "indices": {
+  "adr-01": "trouver-la-contrainte-ignoree",
+  "adr-02": "dire-l-incertitude-sans-se-cacher-derriere",
+  "adr-03": "dire-l-incertitude-sans-se-cacher-derriere",
+  "adr-04": "trouver-la-contrainte-ignoree",
+  "adr-05": "ce-que-claude-change-dans-un-adr",
+  "adr-06": "trouver-l-element-qui-bloque",
+  "adr-07": "passer-la-main",
+  "adr-08": "passer-la-main",
+  "adr-09": "trouver-l-element-qui-bloque",
+  "adr-10": "un-adr-complet-avant-et-apres"
+ },
+ "moqueries": [
+  "Réponse archivée. Statut : remplacée.",
+  "L'astreinte t'a appelé. Devine l'heure.",
+  "Cette page manquait au dossier. Elle manque toujours.",
+  "Le juridique l'avait dit. En réunion. Deux fois.",
+  "Risque résiduel : cette réponse. Accepté par personne.",
+  "Compromis accepté sans être lu."
+ ],
+ "bravos": [
+  "Accepté, daté, signé.",
+  "Dossier complet, seuil compris.",
+  "Personne n'a eu besoin de t'appeler."
+ ]
+}

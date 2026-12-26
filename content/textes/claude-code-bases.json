@@ -1,0 +1,91 @@
+{
+ "embleme": "barriere",
+ "minute": [
+  {
+   "dessin": "porte",
+   "devant": "Claude demande un outil. Qui dit oui ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Deux règles se contredisent. Laquelle gagne ?"
+  },
+  {
+   "dessin": "pile",
+   "devant": "Cinq niveaux de settings : qui a le dernier mot ?"
+  },
+  {
+   "dessin": "de",
+   "devant": "Aucune règle n'a tranché. Qu'est-ce qui décide ?"
+  },
+  {
+   "dessin": "alarme",
+   "devant": "Quel code de sortie arrête Claude net ?"
+  },
+  {
+   "dessin": "ecran",
+   "devant": "Personne à l'écran : que lance le dépôt tout seul ?"
+  }
+ ],
+ "portes": {
+  "la-boucle-et-qui-la-controle": {
+   "dessin": "engrenage",
+   "accroche": "Claude ne touche jamais ton disque. Alors, qui ?"
+  },
+  "claude-md-et-la-memoire-orienter-pas-interdire": {
+   "dessin": "panneau",
+   "accroche": "Tu l'as écrit en majuscules. Et alors ?"
+  },
+  "les-settings-cinq-niveaux-deux-facons-de-fusionner": {
+   "dessin": "pile",
+   "accroche": "Ton allow local n'annulera pas ce deny"
+  },
+  "les-permissions-l-ordre-compte-pas-la-precision": {
+   "dessin": "barriere",
+   "accroche": "Tout interdire sauf une commande ? Raté."
+  },
+  "les-six-permission-modes": {
+   "dessin": "de",
+   "accroche": "dontAsk refuse presque tout. Relis son nom."
+  },
+  "les-hooks-ton-code-dans-la-boucle": {
+   "dessin": "alarme",
+   "accroche": "Un gardien en panne laisse passer tout le monde"
+  },
+  "etendre-claude-code-choisir-la-bonne-brique": {
+   "dessin": "outils",
+   "accroche": "Ton sous-agent a hérité de Bash. Tu le savais ?"
+  },
+  "sans-personne-devant-claude-p": {
+   "dessin": "lampadaire",
+   "accroche": "Un inconnu propose du code. Son hook tourne chez toi."
+  }
+ },
+ "indices": {
+  "ccb-01": "les-permissions-l-ordre-compte-pas-la-precision",
+  "ccb-02": "les-hooks-ton-code-dans-la-boucle",
+  "ccb-03": "les-six-permission-modes",
+  "ccb-04": "sans-personne-devant-claude-p",
+  "ccb-05": "les-permissions-l-ordre-compte-pas-la-precision",
+  "ccb-06": "les-settings-cinq-niveaux-deux-facons-de-fusionner",
+  "ccb-07": "les-hooks-ton-code-dans-la-boucle",
+  "ccb-08": "etendre-claude-code-choisir-la-bonne-brique",
+  "ccb-09": "sans-personne-devant-claude-p",
+  "ccb-10": "sans-personne-devant-claude-p",
+  "ccb-11": "les-six-permission-modes",
+  "ccb-12": "etendre-claude-code-choisir-la-bonne-brique",
+  "ccb-13": "les-six-permission-modes"
+ },
+ "moqueries": [
+  "La consigne était claire. Une règle aurait mieux marché.",
+  "Refusé par une règle deny. Inutile d'insister.",
+  "Réponse très précise. Et toujours bloquée.",
+  "exit 1 : ta réponse est fausse, et elle est passée quand même.",
+  "Tu avais pré-approuvé ta réponse. Tu étais bien le seul.",
+  "Le harness a vu ta réponse. Il a ajouté une règle."
+ ],
+ "bravos": [
+  "Autorisé sans demander.",
+  "Aucune règle deny contre cette réponse.",
+  "Code 0. Circulez."
+ ]
+}

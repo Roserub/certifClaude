@@ -1,0 +1,81 @@
+{
+ "embleme": "sablier",
+ "minute": [
+  {
+   "dessin": "question",
+   "devant": "« C'est lent. » Oui, mais quoi ?"
+  },
+  {
+   "dessin": "horloge",
+   "devant": "De quoi est faite l'attente d'une tâche ?"
+  },
+  {
+   "dessin": "cible",
+   "devant": "Cache, effort, outils parallèles : qui vise quoi ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Le streaming fait-il gagner une seule seconde au total ?"
+  },
+  {
+   "dessin": "courbe",
+   "devant": "Rapide pour presque tous, sauf un : même remède ?"
+  }
+ ],
+ "portes": {
+  "nommer-l-attente": {
+   "dessin": "oeil",
+   "accroche": "Premier token reçu, écran toujours vide"
+  },
+  "decomposer-une-tache": {
+   "dessin": "graphe",
+   "accroche": "Le réflexe habituel gagne 3 secondes sur 46"
+  },
+  "les-leviers-terme-par-terme": {
+   "dessin": "outils",
+   "accroche": "Demander zéro token, et payer quand même"
+  },
+  "ce-que-l-utilisateur-ressent": {
+   "dessin": "telephone",
+   "accroche": "Onze secondes qui paraissent en durer une"
+  },
+  "lever-la-contrainte-qui-lie-au-moindre-cout": {
+   "dessin": "cadenas",
+   "accroche": "Un seul verrou bloque tout. Lequel ?"
+  },
+  "p50-p99-et-la-queue": {
+   "dessin": "courbe",
+   "accroche": "Une requête sur cent gâche la fête"
+  },
+  "mesurer-sans-se-tromper": {
+   "dessin": "balance",
+   "accroche": "Un chrono relevé hier ne prouve rien"
+  }
+ },
+ "indices": {
+  "latence-01": "decomposer-une-tache",
+  "latence-02": "ce-que-l-utilisateur-ressent",
+  "latence-03": "les-leviers-terme-par-terme",
+  "latence-04": "lever-la-contrainte-qui-lie-au-moindre-cout",
+  "latence-05": "les-leviers-terme-par-terme",
+  "latence-06": "p50-p99-et-la-queue",
+  "latence-07": "les-leviers-terme-par-terme",
+  "latence-08": "les-leviers-terme-par-terme",
+  "latence-09": "lever-la-contrainte-qui-lie-au-moindre-cout",
+  "latence-10": "mesurer-sans-se-tromper",
+  "latence-11": "nommer-l-attente"
+ },
+ "moqueries": [
+  "Premier token rapide, réponse à refaire.",
+  "Trois outils en parallèle, aucun sur la bonne piste.",
+  "Répondu en une seconde. À refaire en trente.",
+  "Belle vitesse. Mauvaise direction.",
+  "Tu viens de rallonger le p99.",
+  "Aucun levier ne rattrape cette réponse-là."
+ ],
+ "bravos": [
+  "Rapide, et juste.",
+  "Zéro aller-retour inutile.",
+  "Le terme dominant, du premier coup."
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "embleme": "outils",
+ "minute": [
+  {
+   "dessin": "code",
+   "devant": "Qui exécute l'outil que Claude demande ?"
+  },
+  {
+   "dessin": "engrenage",
+   "devant": "Un agent, au fond, c'est quoi ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Que doit dire la description d'un outil ?"
+  },
+  {
+   "dessin": "croix",
+   "devant": "L'outil a échoué. Que renvoyer à Claude ?"
+  },
+  {
+   "dessin": "outils",
+   "devant": "Un outil coûte trois fois. Où, et que faire d'abord ?"
+  }
+ ],
+ "portes": {
+  "qui-fait-quoi": {
+   "dessin": "feuille",
+   "accroche": "Claude demande. Il ne fait rien d'autre."
+  },
+  "la-boucle-dans-le-detail": {
+   "dessin": "engrenage",
+   "accroche": "Cinq règles que l'examen déguise en bugs"
+  },
+  "ecrire-un-outil-que-claude-utilise-bien": {
+   "dessin": "etiquette",
+   "accroche": "search(q), ou l'art de recevoir 200 lignes brutes"
+  },
+  "choisir-l-outil-tenir-le-format": {
+   "dessin": "aimant",
+   "accroche": "Forcer un outil ? Certains modèles répondent 400"
+  },
+  "appels-paralleles": {
+   "dessin": "horloge",
+   "accroche": "Dix secondes, ou quatre. Même travail."
+  },
+  "quand-un-outil-echoue": {
+   "dessin": "croix",
+   "accroche": "Le pire message d'erreur est un résultat vide"
+  },
+  "ou-s-execute-l-outil": {
+   "dessin": "serveur",
+   "accroche": "Chez toi, ou chez Anthropic ?"
+  },
+  "les-outils-lents-et-les-longues-chaines": {
+   "dessin": "sablier",
+   "accroche": "Quatre minutes de tests. Claude attend-il ?"
+  },
+  "le-poids-des-outils-dans-le-contexte": {
+   "dessin": "pile",
+   "accroche": "Un YAML au tour 3, relu à tous les suivants"
+  },
+  "revoir-une-liste-d-outils-au-moindre-privilege": {
+   "dessin": "cle",
+   "accroche": "Le premier geste : enlever"
+  }
+ },
+ "indices": {
+  "tools-01": "revoir-une-liste-d-outils-au-moindre-privilege",
+  "tools-02": "revoir-une-liste-d-outils-au-moindre-privilege",
+  "tools-03": "quand-un-outil-echoue",
+  "tools-04": "la-boucle-dans-le-detail",
+  "tools-05": "les-outils-lents-et-les-longues-chaines",
+  "tools-06": "le-poids-des-outils-dans-le-contexte",
+  "tools-07": "les-outils-lents-et-les-longues-chaines",
+  "tools-08": "ecrire-un-outil-que-claude-utilise-bien",
+  "tools-09": "le-poids-des-outils-dans-le-contexte",
+  "tools-10": "les-outils-lents-et-les-longues-chaines"
+ },
+ "moqueries": [
+  "Argument manquant : la bonne réponse.",
+  "is_error: true. Au moins, l'erreur est claire.",
+  "JSON valide, idée invalide.",
+  "Appel refusé. Le harness fait son travail.",
+  "Redemander la même chose ne change pas le résultat.",
+  "Ton code l'aurait exécutée sans réfléchir. Toi aussi, visiblement."
+ ],
+ "bravos": [
+  "Exécuté du premier coup.",
+  "tool_result : parfait.",
+  "Le bon outil, les bons arguments."
+ ]
+}

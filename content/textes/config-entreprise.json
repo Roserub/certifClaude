@@ -1,0 +1,87 @@
+{
+ "embleme": "batiment",
+ "minute": [
+  {
+   "dessin": "panneau",
+   "devant": "Quel réglage passe devant tous les autres ?"
+  },
+  {
+   "dessin": "pile",
+   "devant": "Trois canaux livrent la politique. Combien s'appliquent ?"
+  },
+  {
+   "dessin": "cadenas",
+   "devant": "Que manque-t-il à une liste pour qu'elle reste fermée ?"
+  },
+  {
+   "dessin": "mur",
+   "devant": "Texte, commande, trafic : quel contrôle agit où ?"
+  },
+  {
+   "dessin": "code",
+   "devant": "La console n'atteint pas ta CI. Où poser la politique ?"
+  },
+  {
+   "dessin": "badge",
+   "devant": "Qu'exiger d'une Skill avant de la partager à tous ?"
+  }
+ ],
+ "portes": {
+  "d-ou-vient-la-politique": {
+   "dessin": "panneau",
+   "accroche": "Une clé ajoutée en haut, quarante règles éteintes"
+  },
+  "ce-que-le-developpeur-peut-encore-changer": {
+   "dessin": "cadenas",
+   "accroche": "Ta liste est fermée ? Il vient d'y ajouter une ligne"
+  },
+  "empiler-les-controles": {
+   "dessin": "bouclier",
+   "accroche": "Quatre façons de sortir le même fichier"
+  },
+  "router-vers-le-modele": {
+   "dessin": "pont",
+   "accroche": "Un gateway obligatoire, ou une panne de plus ?"
+  },
+  "voir-l-usage-et-le-cout": {
+   "dessin": "graphe",
+   "accroche": "Ce que le tableau de bord ne te montrera jamais"
+  },
+  "headless-et-ci": {
+   "dessin": "code",
+   "accroche": "Le job est vert. Il n'a rien fait."
+  },
+  "gouverner-ce-qui-est-partage": {
+   "dessin": "sablier",
+   "accroche": "Tout objet partagé devrait avoir une date de sortie"
+  }
+ },
+ "indices": {
+  "config-01": "d-ou-vient-la-politique",
+  "config-02": "ce-que-le-developpeur-peut-encore-changer",
+  "config-03": "d-ou-vient-la-politique",
+  "config-04": "empiler-les-controles",
+  "config-05": "empiler-les-controles",
+  "config-06": "headless-et-ci",
+  "config-07": "headless-et-ci",
+  "config-08": "voir-l-usage-et-le-cout",
+  "config-09": "router-vers-le-modele",
+  "config-10": "gouverner-ce-qui-est-partage",
+  "config-11": "gouverner-ce-qui-est-partage",
+  "config-12": "ce-que-le-developpeur-peut-encore-changer",
+  "config-13": "empiler-les-controles"
+ },
+ "moqueries": [
+  "Refusé par le règlement. Article 1 : pas ça.",
+  "Un canal passe devant toi : celui de la bonne réponse.",
+  "Ta réponse a démarré en mode default, sans permission.",
+  "Réglage local ignoré. Réponse aussi.",
+  "Une seule clé de travers, et tout s'éteint.",
+  "La CI est verte. Ta réponse, non."
+ ],
+ "bravos": [
+  "Conforme au règlement.",
+  "Verrouillé, vérifié, déployé.",
+  "Appliqué sur chaque machine."
+ ]
+}

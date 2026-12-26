@@ -44,13 +44,13 @@ async function main() {
     quiz[id] = q.questions.map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));
   }
   const lit = (d) => Object.fromEntries(Object.keys(mods).filter((id) => fs.existsSync(`content/${d}/${id}.json`) || console.warn(`${d} : il manque ${id}`)).map((id) => [id, json(`content/${d}/${id}.json`)]));
-  const films = lit('films'), scenes = lit('scenes');
+  const textes = lit('textes'), scenes = lit('scenes');
   const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map(renderQ) }; });
   for (const f of fs.existsSync('content/pages') ? fs.readdirSync('content/pages') : []) {
     const id = path.basename(f, '.md'); const r = await renderBody(read('content/pages/' + f), null, `${id}--`); tpl.push(`<template id="p-${id}">${r.html}</template>`);
   }
   const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, def: inline(g.def) })) : [];
-  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, films, scenes, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, textes, scenes, built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*SONS*/', sons)
     .replace('/*JS*/', () => ['neon', 'scene', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));

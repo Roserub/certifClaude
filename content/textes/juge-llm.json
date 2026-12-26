@@ -1,0 +1,83 @@
+{
+ "embleme": "marteau",
+ "minute": [
+  {
+   "dessin": "claude",
+   "devant": "Claude note Claude : dans quel cas ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Combien de critères à la fois ? Et s'il ne sait pas ?"
+  },
+  {
+   "dessin": "balance",
+   "devant": "Quatre façons de fausser la balance : lesquelles ?"
+  },
+  {
+   "dessin": "graphe",
+   "devant": "90 % d'accord, et aveugle. Qui le démasque ?"
+  },
+  {
+   "dessin": "marteau",
+   "devant": "Dans quel ordre gagne-t-il le droit de bloquer ?"
+  }
+ ],
+ "portes": {
+  "quand-un-juge-est-le-bon-outil": {
+   "dessin": "pile",
+   "accroche": "5 000 réponses par semaine. Qui les lit ?"
+  },
+  "ecrire-la-rubric": {
+   "dessin": "liste",
+   "accroche": "« Note sur 10. » Un expert dit 6, l'autre dit 8"
+  },
+  "note-absolue-ou-comparaison-par-paires": {
+   "dessin": "trophee",
+   "accroche": "La meilleure de deux mauvaises gagne quand même"
+  },
+  "les-biais-et-leurs-parades": {
+   "dessin": "balance",
+   "accroche": "Il aime les textes longs, et surtout les siens"
+  },
+  "calibrer-sur-des-humains": {
+   "dessin": "cible",
+   "accroche": "90 % d'accord, zéro défaut trouvé"
+  },
+  "l-accord-entre-annotateurs": {
+   "dessin": "humain",
+   "accroche": "Et si les experts n'étaient pas d'accord entre eux ?"
+  },
+  "quand-lui-donner-un-pouvoir-de-blocage": {
+   "dessin": "marteau",
+   "accroche": "Un bon juge, et 73 % de blocages à tort"
+  },
+  "la-derive-du-juge": {
+   "dessin": "boussole",
+   "accroche": "Le score baisse. Et si c'était le juge ?"
+  }
+ },
+ "indices": {
+  "juge-01": "les-biais-et-leurs-parades",
+  "juge-02": "calibrer-sur-des-humains",
+  "juge-03": "calibrer-sur-des-humains",
+  "juge-04": "les-biais-et-leurs-parades",
+  "juge-05": "quand-lui-donner-un-pouvoir-de-blocage",
+  "juge-06": "la-derive-du-juge",
+  "juge-07": "l-accord-entre-annotateurs",
+  "juge-08": "les-biais-et-leurs-parades",
+  "juge-09": "ecrire-la-rubric"
+ },
+ "moqueries": [
+  "Objection ! Retenue contre ta réponse.",
+  "Le tribunal a délibéré. C'est non.",
+  "Une case rouge de plus dans ta matrice 2x2.",
+  "Tu as pris la plus longue ? Biais de verbosité.",
+  "Ta réponse retourne en shadow : elle note, personne ne voit.",
+  "Un juge qui dit toujours oui t'aurait donné raison."
+ ],
+ "bravos": [
+  "Verdict : accordé.",
+  "Verdict stable dans les deux ordres.",
+  "Là, même les experts sont d'accord."
+ ]
+}
