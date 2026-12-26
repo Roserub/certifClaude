@@ -24720,12 +24720,12 @@ function effects(mx) {
     jokes,
     tap: (t) => { bruit('feutre', t, 0.34 * wob()); piano(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
     nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; piano(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); piano(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
-    primary: (t) => { bruit('feutre', t, 0.5); roll(t, [50, 57, [62, 65, 69][Math.floor(r() * 3)]], 0.36, 0.035, { d: 0.5, r: 0.6, wet: 0.6 }); },
+    primary: (t) => { bruit('feutre', t, 0.24); roll(t, [50, 57, [62, 65, 69][Math.floor(r() * 3)]], 0.16, 0.035, { d: 0.5, r: 0.6, wet: 0.6 }); },
     /* Chaque réponse a sa note : A, B, C et D montent l'accord. */
     option: (t, d) => { const m = [50, 53, 57, 60, 62, 65][clamp(d.index || 0, 0, 5)]; play('pizz', m, t, 0.55 * wob(), { pan: -0.2 + 0.13 * (d.index || 0), wet: 0.35 }); piano(m + 12, t, 0.12, { d: 0.2, wet: 0.4 }); },
     open: (t) => { piano(62, t, 0.2, { d: 0.15 }); piano(69, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
     close: (t) => { piano(69, t, 0.18, { d: 0.15 }); piano(62, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
-    door: (t) => { piano(38, t, 0.42, { d: 1.6, r: 1, wet: 0.7 }); piano(45, t, 0.3, { d: 1.6, r: 1, wet: 0.7 }); arco('celli', 50, t, 0.16, 1.3, { a: 0.5 }); harpe(t + 0.06, [57, 62, 64, 65, 69, 74], 0.42, 0.065); },
+    door: (t) => { piano(38, t, 0.22, { d: 1.6, r: 1, wet: 0.7 }); piano(45, t, 0.16, { d: 1.6, r: 1, wet: 0.7 }); arco('celli', 50, t, 0.09, 1.3, { a: 0.5 }); harpe(t + 0.06, [57, 62, 64, 65, 69, 74], 0.22, 0.065); },
     flip: (t) => { bruit('papier', t, 0.5 * wob()); piano(stroll(), t + 0.075, 0.2, { d: 0.25, r: 0.5, wet: 0.6 }); },
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
@@ -24792,9 +24792,9 @@ function music(mx, light = () => 0) {
     start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; api.question(t + (d.wait ?? 0.82), { index: 0 }); },
     question(t, d = {}) {
       if (!on) return; const again = d.index === idx && state === 'open'; idx = d.index ?? idx + 1; if (again || (mode === 'exam' && state !== 'off')) return;
-      cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; fade(VOL, t, 0.03);
+      cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; fade(VOL, t, 0.45);
       /* Une question sur deux entre par le milieu de la boucle, en fa : on n'entend pas dix fois la même première mesure. */
-      bar = idx % 2 ? 4 : 0; const b = PISTE.basses[bar >> 1]; piano(b - 12, t, 0.5, O({ d: 3, r: 1 })); play('timbales', b, t, 0.22, O());
+      bar = idx % 2 ? 4 : 0; const b = PISTE.basses[bar >> 1]; piano(b - 12, t, 0.2, O({ d: 3, r: 1 }));
       /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 45 s et revient pour la fin. */
       fadeAt = mode === 'exam' ? t + 45 : Infinity;
     },
