@@ -13,6 +13,8 @@ const res = await p.evaluate(async (keep) => {
   jobs.push(['serie-de-5', 5, (f) => f['answer-right'](0.02, { streak: 5 })], ['confettis-pluie', 4, (f) => f.confetti(0.02, { pluie: true })], ['fin-moyenne', 6, (f) => f['quiz-end'](0.02, { score: 0.6 })], ['fin-ratee', 6, (f) => f['quiz-end'](0.02, { score: 0.1 })]);
   for (const [n, l] of [['nuit', 0], ['aube', 0.3], ['lumiere', 1]]) jobs.push(['musique-' + n, 45, (f, m) => { m.start(0, { total: 100, wait: 0 }); for (let t = 0; t < 45; t += 0.1) m.pump(t + 0.25); }, l]);
   jobs.push(['nocturne-clair', 45, (f, m) => { m.nocturne(0.2, true); for (let t = 0; t < 45; t += 0.1) m.pump(t + 0.25); }, 0.5]);
+  /* La carte son n'est pas toujours à 44,1 kHz : la table de mixage doit se monter à toutes les fréquences courantes. */
+  for (const hz of [48000, 96000]) { const c = new OfflineAudioContext(2, hz, hz); effects(mixer(c)).tap(0.02, {}); const d = (await c.startRendering()).getChannelData(0); if (!d.some((v) => Math.abs(v) > 0.02)) throw new Error(`muet à ${hz} Hz`); }
   return Promise.all(jobs.map(async ([n, sec, go, l = 0]) => {
     const c = new OfflineAudioContext(2, SR * sec, SR), mx = mixer(c); go(effects(mx), music(mx, () => l)); const r = await c.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1);
     let peak = 0, bad = 0; const pcm = keep ? new Int16Array(L.length * 2) : null; for (let i = 0; i < L.length; i++) { for (const x of [L[i], R[i]]) { if (!Number.isFinite(x)) bad++; peak = Math.max(peak, Math.abs(x)); } if (pcm) { pcm[2 * i] = L[i] * 32767; pcm[2 * i + 1] = R[i] * 32767; } }

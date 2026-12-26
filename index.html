@@ -24649,8 +24649,9 @@ function mixer(ctx, dest = ctx.destination) {
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.knee.value = 14; comp.attack.value = 0.008; comp.release.value = 0.25;
   const out = gain(0.92, dest), sum = gain(1, comp); comp.connect(out);
   /* Une grande salle de pierre : 2,8 s de résonance, sourde dans l'aigu. */
-  const conv = ctx.createConvolver(), n = Math.floor(SR * 2.8), ir = ctx.createBuffer(2, n, SR);
-  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c), r = rng(90 + c); let y = 0, k = 1, a = 0; for (let i = Math.floor(0.022 * SR); i < n; i++) { if (i % 64 === 0) { const t = i / SR; k = 0.1 + 0.5 * Math.exp(-t * 3.2); a = Math.exp(-t * 2.5) * Math.min(1, t * 14); } y += k * (2 * r() - 1 - y); d[i] = y * a; } }
+  /* Sa réponse doit avoir la fréquence de la carte son (souvent 48 kHz sous Windows), sinon le navigateur refuse et tout le site reste muet. */
+  const hz = ctx.sampleRate, conv = ctx.createConvolver(), n = Math.floor(hz * 2.8), ir = ctx.createBuffer(2, n, hz);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c), r = rng(90 + c); let y = 0, k = 1, a = 0; for (let i = Math.floor(0.022 * hz); i < n; i++) { if (i % 64 === 0) { const t = i / hz; k = 0.1 + 0.5 * Math.exp(-t * 3.2); a = Math.exp(-t * 2.5) * Math.min(1, t * 14); } y += k * (2 * r() - 1 - y); d[i] = y * a; } }
   conv.buffer = ir; conv.connect(gain(1.1, sum));
   const bus = { sfx: gain(0.85, sum), mus: gain(0, sum), piste: gain(0, sum) }, send = ctx.createBiquadFilter(); send.type = 'highpass'; send.frequency.value = 190; send.Q.value = 0.5; send.connect(conv); bus.mus.connect(gain(0.34, send)); /* les graves restent secs, sinon tout se noie */
   const pick = (inst, m) => { const l = banque[inst]; if (!l) return null; if (l[0].m == null || m == null) return l[0]; let b = 99; for (const x of l) b = Math.min(b, Math.abs(x.m - m)); const c = l.filter((x) => Math.abs(x.m - m) === b); tour[inst] = (tour[inst] || 0) + 1; return c[tour[inst] % c.length]; };
@@ -24831,7 +24832,7 @@ let mx, fx, mu, timer = 0, lastTap = 0, touched = 0, quiz = null; // quiz : la s
 const AC = window.AudioContext || window.webkitAudioContext;
 function boot() {
   if (mx || !AC) return !!mx;
-  try { mx = mixer(new AC({ latencyHint: 'interactive' })); } catch { return false; }
+  try { mx = mixer(new AC({ latencyHint: 'interactive' })); } catch (e) { console.warn('Son indisponible :', e); return false; }
   fx = effects(mx); mu = music(mx, lumiere); return true;
 }
 /* La lumière de la ville, de 0 à 1 : l'interface l'écrit sur la page, sinon on compte les bonnes réponses gardées. */
