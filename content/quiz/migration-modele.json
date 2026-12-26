@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quels sont les quatre états d'un modèle Claude ?",
-      "a": "Active (recommandé), Legacy (plus de mises à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."
+      "a": "Active (recommandé), Legacy (aucune mise à jour), Deprecated (marche encore, date de retrait fixée), Retired (les requêtes échouent)."
     },
     {
       "q": "Quel préavis Anthropic donne-t-il avant un retrait ?",
@@ -14,11 +14,11 @@
     },
     {
       "q": "Un identifiant de modèle sans date peut-il changer de version en silence ?",
-      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure qui le sert peut causer de petits écarts. Avant la 4.6, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente."
+      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure autour du modèle peut causer de petits écarts. Avant la 4.6, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente."
     },
     {
       "q": "Cite trois changements silencieux lors d'une migration.",
-      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, littéralité, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."
+      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, consignes suivies plus à la lettre, nombre d'appels d'outils. Sur Opus 5.6 et Sonnet 5.6, ajoute le thinking toujours actif."
     },
     {
       "q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?",
@@ -57,7 +57,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Un modèle utilisé en production sur l'API Claude passe à l'état Deprecated, avec un retrait dans 60 jours. La candidate tient tous les gates critiques. Sur les mêmes requêtes, elle compte 28 % de tokens en plus, l'alerte de coût sonne, et quelques réponses longues arrivent coupées. Que décides-tu ? Choisis deux réponses.",
+      "stem": "Un modèle utilisé en production sur l'API Claude passe à l'état Deprecated, avec un retrait dans 60 jours. Le modèle candidat tient tous les gates critiques. Sur les mêmes requêtes, il compte 28 % de tokens en plus, l'alerte de coût sonne, et quelques réponses longues arrivent coupées. Que décides-tu ? Choisis deux réponses.",
       "options": [
         {
           "t": "Figer l'ancien modèle, et noter sa date « pas avant le »",
@@ -72,7 +72,7 @@
         {
           "t": "Reporter la migration, avec une condition de reprise et une date",
           "ok": false,
-          "why": "Aucun gate critique n'échoue. Le report se justifie quand la qualité ne tient pas, ou quand une contrainte exclut la candidate."
+          "why": "Aucun gate critique n'échoue. Le report se justifie quand la qualité ne tient pas, ou quand une contrainte exclut le modèle candidat."
         },
         {
           "t": "Raccourcir les prompts, jusqu'à retrouver l'ancien nombre de tokens",
@@ -80,12 +80,12 @@
           "why": "L'ancien nombre vient d'un autre tokenizer, il n'a plus de sens. On retouche un prompt pour corriger un comportement observé."
         },
         {
-          "t": "Recalculer `max_tokens` et le seuil de compaction sur la candidate",
+          "t": "Recalculer `max_tokens` et le seuil de compaction sur le modèle candidat",
           "ok": true,
-          "why": "Ces plafonds étaient calés sur l'ancien comptage, d'où les réponses coupées. `count_tokens` donne les nouvelles valeurs."
+          "why": "Ces plafonds étaient réglés sur l'ancien comptage, d'où les réponses coupées. `count_tokens` donne les nouvelles valeurs."
         }
       ],
-      "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline et les plafonds, on ne rabote pas le prompt."
+      "takeaway": "Qualité tenue et chiffres déplacés : on refait la baseline et les plafonds, sans toucher au prompt."
     },
     {
       "id": "migr-02",
@@ -109,7 +109,7 @@
         {
           "t": "L'effort par défaut est plus bas sur la cible que sur l'ancien modèle",
           "ok": true,
-          "why": "Le code n'envoie aucun `effort`, donc il hérite du défaut de la cible. Plus de vitesse et moins de profondeur vont dans ce sens."
+          "why": "Le code n'envoie aucun `effort`, donc il reçoit la valeur par défaut de la cible. Plus de vitesse et moins de profondeur vont dans ce sens."
         },
         {
           "t": "Les blocs de thinking de l'ancien modèle ne sont pas lus par la cible",
@@ -145,7 +145,7 @@
           "why": "La comparaison serait valable, mais l'ancien juge est retiré. À faire quand il est encore disponible."
         },
         {
-          "t": "Relancer cinq fois la candidate et son juge, puis prendre la moyenne",
+          "t": "Relancer cinq fois le modèle candidat et son juge, puis prendre la moyenne",
           "ok": false,
           "why": "On connaîtrait mieux le score de 84, sans savoir d'où vient l'écart. Utile quand le score varie beaucoup d'un essai à l'autre."
         }
@@ -216,7 +216,7 @@
         {
           "t": "Écrire avant le canary les seuils qui déclenchent le retour",
           "ok": true,
-          "why": "Sans seuil décidé à froid, l'équipe débat pendant que l'incident dure."
+          "why": "Sans seuil décidé à l'avance, l'équipe débat pendant que l'incident dure."
         },
         {
           "t": "Demander à Anthropic de prolonger le modèle au-delà des 60 jours",
@@ -233,7 +233,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque appelle l'API Claude en zero data retention (ZDR), car la loi lui interdit d'y laisser des données de clients. L'un de ses services résume des textes réglementaires publics. Sur ces résumés, la candidate fait 30 % d'erreurs en moins que le modèle en place, mais elle exige 30 jours de rétention. Le modèle en place est Active, sans date de retrait. Que recommandes-tu pour ce service ?",
+      "stem": "Une banque appelle l'API Claude en zero data retention (ZDR), car la loi lui interdit d'y laisser des données de clients. L'un de ses services résume des textes réglementaires publics. Sur ces résumés, le modèle candidat fait 30 % d'erreurs en moins que le modèle en place, mais il exige 30 jours de rétention. Le modèle en place est Active, sans date de retrait. Que recommandes-tu pour ce service ?",
       "options": [
         {
           "t": "Reporter, avec une condition de reprise et une date de nouvel essai",
@@ -253,7 +253,7 @@
         {
           "t": "Figer le modèle en place, avec une revue planifiée dans six mois",
           "ok": false,
-          "why": "Figer convient quand la candidate n'apporte rien. Ici, elle réduit nettement les erreurs."
+          "why": "Figer convient quand le candidat n'apporte rien. Ici, il réduit nettement les erreurs."
         }
       ],
       "takeaway": "Une contrainte de gouvernance se lit avec son périmètre exact. Elle peut exclure un modèle pour un service et pas pour un autre."
@@ -321,7 +321,7 @@
           "why": "La vieille description resterait en place et les contredirait. Retire d'abord, ajoute ensuite ce qui manque encore."
         }
       ],
-      "takeaway": "Après une migration, commence par retirer les béquilles de l'ancien modèle, y compris dans les descriptions d'outils."
+      "takeaway": "Après une migration, commence par retirer les consignes qui compensaient l'ancien modèle, y compris dans les descriptions d'outils."
     },
     {
       "id": "migr-09",
@@ -330,10 +330,10 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Il y a huit mois, l'ancien modèle a obtenu 92 % sur ton lot de cas. Il est retiré depuis novembre. La candidate a obtenu 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot. Le prompt, les outils et le juge n'ont pas changé. Que fais-tu avant de conclure ?",
+      "stem": "Il y a huit mois, l'ancien modèle a obtenu 92 % sur ton lot de cas. Il est retiré depuis novembre. Le modèle candidat a obtenu 89 % hier. Entre les deux dates, l'équipe a ajouté 60 cas difficiles au lot. Le prompt, les outils et le juge n'ont pas changé. Que fais-tu avant de conclure ?",
       "options": [
         {
-          "t": "Relancer la candidate sur le lot tel qu'il était il y a huit mois",
+          "t": "Relancer le candidat sur le lot tel qu'il était il y a huit mois",
           "ok": true,
           "why": "Seul le lot a changé. Sur les mêmes cas, l'écart avec 92 % mesure enfin le modèle, et lui seul."
         },
@@ -343,12 +343,12 @@
           "why": "C'est le meilleur geste tant que l'ancien modèle répond. Il est retiré, donc l'appel échouerait."
         },
         {
-          "t": "Relancer la candidate dix fois sur le lot d'aujourd'hui, et faire la moyenne",
+          "t": "Relancer le candidat dix fois sur le lot d'aujourd'hui, et faire la moyenne",
           "ok": false,
           "why": "Le chiffre serait plus précis, mais les 60 cas difficiles pèseraient toujours. Utile quand l'écart est de l'ordre du bruit."
         },
         {
-          "t": "Retoucher le prompt de la candidate, puis la relancer sur les 60 nouveaux cas",
+          "t": "Retoucher le prompt du candidat, puis le relancer sur les 60 nouveaux cas",
           "ok": false,
           "why": "On corrigerait une baisse qui vient peut-être du lot. La retouche vient après une comparaison à conditions égales."
         }

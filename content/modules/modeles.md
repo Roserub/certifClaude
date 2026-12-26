@@ -29,19 +29,19 @@ sources:
 
 ## Un tier est un compromis, pas une note
 
-Prends deux tâches. La première range 200 000 tickets par jour dans huit catégories. La seconde refactore un service de 40 000 lignes pendant deux heures sans supervision. Un même modèle serait soit trop cher et trop lent pour la première, soit trop faible pour la seconde.
+Prends deux tâches. La première range 200 000 tickets par jour dans huit catégories. La seconde remanie le code d'un service de 40 000 lignes pendant deux heures, sans supervision. Un même modèle serait soit trop cher et trop lent pour la première, soit trop faible pour la seconde.
 
-Chaque **tier** est un compromis entre capacité, vitesse et prix. Le nom (Fable, Opus, Sonnet, Haiku) indique le tier ; le numéro (5.2, 5.6), la génération. Regarde les deux : un Sonnet récent peut dépasser un Opus plus ancien sur ta tâche.
+Chaque **tier** est un compromis (*trade-off*) entre capacité, vitesse et prix. Le nom (Fable, Opus, Sonnet, Haiku) indique le tier ; le numéro (5.2, 5.6), la génération. Regarde les deux : un Sonnet récent peut dépasser un Opus plus ancien sur ta tâche.
 
 ```matrix
 title: Une tâche difficile appelle un tier plus capable ; un gros volume, un tier plus léger
 caption: C'est un point de départ. Tes evals (tests de qualité rejouables) décident ensuite.
-x "Volume et vitesse exigée" "faibles" "forts"
+x "Volume et vitesse exigés" "faibles" "forts"
 y "Difficulté de la tâche" "faible" "forte"
 tl "Fable ou Opus" "Raisonnement exigeant, agents qui travaillent des heures" claude
 tr "Opus ou Sonnet" "Agents et code en production" claude
-bl "Sonnet" "Analyse, rédaction, petites corrections de code" ok
-br "Haiku" "Classification, extraction, routage" ok
+bl "Sonnet" "Analyse, rédaction, petites corrections de code" claude
+br "Haiku" "Classification, extraction, routage" claude
 ```
 
 ### La gamme au 25 décembre 2026
@@ -60,7 +60,7 @@ br "Haiku" "Classification, extraction, routage" ok
 Les prix changent souvent : retiens seulement les **ordres de grandeur**. La sortie coûte cinq fois l'entrée sur toute la gamme, et l'écart de prix d'un tier au suivant n'est pas régulier.
 
 ```stack
-title: De Fable à Sonnet le prix est divisé par deux à chaque marche, puis Haiku décroche
+title: De Fable à Sonnet, le prix est divisé par deux à chaque tier, puis Haiku décroche
 caption: Prix d'un million de tokens de sortie en décembre 2026. Le trait de Haiku est un peu élargi pour rester visible.
 row "Fable : 40 $"
 seg "" 40 claude
@@ -129,7 +129,7 @@ La **fenêtre de contexte** (*context window*) contient tout ce que le modèle l
 
 Sans thinking, les premiers mots générés sont déjà la réponse : le modèle n'a pas de brouillon. Avec le **thinking**, il pose le problème, essaie une approche, vérifie, puis répond.
 
-Le thinking est **adaptatif** (*adaptive*) : Claude décide lui-même combien réfléchir. Il ne réfléchit presque pas pour une question factuelle, et longuement pour un bug difficile. Il peut aussi réfléchir entre deux appels d'outils (*interleaved thinking*). Les modèles récents refusent l'ancien mode à budget fixe (`budget_tokens`).
+Le thinking est **adaptatif** (*adaptive thinking*) : Claude décide lui-même combien réfléchir. Il ne réfléchit presque pas pour une question factuelle, et longuement pour un bug difficile. Il peut aussi réfléchir entre deux appels d'outils (*interleaved thinking*). Les modèles récents refusent l'ancien mode à budget fixe (`budget_tokens`).
 
 L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Les modèles depuis Claude 4.7 les acceptent toutes, les plus anciens non. L'effort agit sur **toute** la sortie : thinking, texte et appels d'outils. À effort bas, Claude réfléchit moins et fait moins d'appels d'outils. La longueur de la réponse change peu sur certains modèles, comme Fable 5.2 : règle-la dans le prompt.
 
@@ -147,6 +147,7 @@ Avant de comparer la qualité, vérifie que le modèle **peut** servir ta requê
 
 ```flow
 title: Trois filtres éliminent un modèle, le quatrième demande seulement de changer ton code
+caption: La rétention est la conservation des données par le fournisseur, que certains modèles imposent.
 dir: TB
 node a "Accès\nton organisation l'a-t-elle ?" plain
 node r "Rétention\ntes contrats l'acceptent-ils ?" plain
@@ -169,19 +170,20 @@ f -> c "oui"
 |---|---|---|
 | **Rétention de 30 jours exigée** par Fable, Mythos et Opus 5.6 | Toutes les requêtes échouent si la rétention est désactivée : erreur 400 `invalid_request_error`, ou 404 pour Mythos | Sous ZDR (aucune conservation, voir plus bas), prends Sonnet 5.6, Haiku 5.5 ou Opus 5.5, ou demande une exception ou EFS |
 | **Thinking toujours actif** sur Fable, Opus et Sonnet | `thinking: {"type": "disabled"}` renvoie une erreur 400 | Baisse l'effort |
-| **Plus de prefill** (début de réponse écrit à la place de Claude) depuis la génération 4.6 | L'API renvoie une erreur 400 | Utilise les structured outputs |
-| **Plus d'outil forcé** (`tool_choice` à `any` ou `tool`) sur Fable, Opus et Sonnet | L'API renvoie une erreur 400 | Garde `auto`, demande l'outil dans le prompt et vérifie l'appel dans ton code |
-| **Plus de `temperature`, `top_p` ni `top_k`** | Erreur 400 avec la version d'API `2026-10-21`. Avec l'ancienne (`2023-06-01`), les modèles depuis Claude 4.7 n'acceptent que `temperature: 1` ou `top_p: 0.99`, jamais les deux, et aucun `top_k` | Guide Claude par le prompt |
+| **Prefill supprimé** (début de réponse écrit à la place de Claude) depuis la génération 4.6 | L'API renvoie une erreur 400 | Utilise les structured outputs |
+| **Outil forcé supprimé** (`tool_choice` à `any` ou `tool`) sur Fable, Opus et Sonnet | L'API renvoie une erreur 400 | Garde `auto`, demande l'outil dans le prompt et vérifie l'appel dans ton code |
+| **`temperature`, `top_p` et `top_k` supprimés** (ils réglaient la part de hasard) | L'API renvoie une erreur 400 avec la version `2026-10-21`. Avec l'ancienne (`2023-06-01`), les modèles depuis Claude 4.7 n'acceptent que `temperature: 1` ou `top_p: 0.99`, jamais les deux, et aucun `top_k` | Guide Claude par le prompt |
 | **Classifieurs de sûreté** (*safety classifiers*), des filtres qui peuvent bloquer une demande | L'API répond 200 avec `stop_reason: "refusal"` | Traite ce cas et prévois un fallback (modèle de secours) |
 
 Ces six lignes changeront avec les générations : lis la page « What's new » du modèle et son guide de migration avant de mettre son ID dans ta configuration.
 
 ### Rétention et ZDR
 
-**ZDR** (Zero Data Retention) est un accord avec Anthropic : ni les prompts ni les réponses ne sont conservés après l'appel, sauf obligation légale ou lutte contre les abus. Il ne couvre que les fonctions éligibles : l'API Batch, l'API Files ou Managed Agents gardent des données. Les **Covered Models** exigent au contraire 30 jours de conservation, sauf si l'organisation a obtenu une exception ou **EFS** (Enterprise Frontier Safeguards, en bêta). Avec EFS, Anthropic ne conserve rien : les données de sûreté, chiffrées, vont dans ton propre bucket. Les données de santé y sont interdites, et seule l'API Messages est couverte. La règle vaut aussi sur les clouds, mais l'erreur peut changer : sur Google Cloud géré par Google, Opus 5.6 répond 403 tant que le partage de données n'est pas activé.
+**ZDR** (Zero Data Retention) est un accord avec Anthropic : ni les prompts ni les réponses ne sont conservés après l'appel, sauf obligation légale ou lutte contre les abus. Il ne couvre que les fonctions éligibles : l'API Batch, l'API Files ou Managed Agents gardent des données. Les **Covered Models** exigent au contraire 30 jours de conservation, sauf si l'organisation a obtenu une exception ou **EFS** (Enterprise Frontier Safeguards, en bêta). Avec EFS, Anthropic ne conserve rien : les données de sûreté, chiffrées, vont dans ton propre bucket. Les données de santé y sont interdites, et seule l'API Messages est couverte. La règle vaut aussi sur les clouds, mais l'erreur peut changer. Sur Google Cloud géré par Google, l'offre où Google sert lui-même le modèle, Opus 5.6 répond 403 tant que le partage de données n'est pas activé.
 
 ```flow
-title: Sous ZDR, un Covered Model demande une exception, EFS ou un workspace à part. Sinon, change de modèle
+title: Sous ZDR, un Covered Model demande une exception, EFS ou un workspace à part
+caption: ZDR : Anthropic ne conserve rien. Covered Model : modèle servi seulement avec 30 jours de rétention. EFS : les données de sûreté vont dans ton propre stockage.
 dir: TB
 node q "Le modèle exige-t-il\n30 jours de rétention ?" plain
 node ok "Appel normal\nZDR s'applique" ok
@@ -213,9 +215,9 @@ Deux nuances :
 title: Un modèle déprécié répond encore, un modèle retiré ne répond plus
 dir: LR
 node a "Active\npris en charge et conseillé" ok
-node l "Legacy\nplus de mises à jour" plain
-node d "Deprecated\ndate de retrait fixée" human
-node r "Retired\nles requêtes échouent" danger
+node l "Legacy\naucune mise à jour" plain
+node d "Deprecated\nrépond encore, retrait daté" plain
+node r "Retired\nrépond 404" danger
 a -> l
 l -> d
 d -> r "au moins 60 jours"

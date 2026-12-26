@@ -10,7 +10,7 @@
     {"q": "Où placer un contenu tiers dans une requête, et sous quelle forme ?", "a": "Dans un bloc `tool_result`, encodé en JSON, avec sa source. Jamais dans le `system`."},
     {"q": "Pourquoi ne pas mettre tes consignes dans un résultat d'outil ?", "a": "Claude traite ce contenu comme non fiable. Il peut les ignorer ou les signaler comme une injection."},
     {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle des 3/n). Pas qu'il est nul."},
-    {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern est transversale aux trois autres."},
+    {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern alimente les trois autres."},
     {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Enregistre un **niveau d'autorité** par source à l'ingestion. Pour une question à enjeu, ton code de recherche ne garde que les passages officiels."},
     {"q": "Le petit modèle qui filtre un résultat d'outil répond `stop_reason: \"refusal\"`. Que fait ton code ?", "a": "Il traite ce refus comme une détection : texte retenu, `tool_result` neutre avec `is_error: true`, source journalisée. Même règle pour un JSON invalide ou un délai dépassé."},

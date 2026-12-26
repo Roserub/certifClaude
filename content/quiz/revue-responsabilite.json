@@ -2,14 +2,14 @@
   "cards": [
     {
       "q": "Qu'est-ce que le shadow mode pour une revue IA ?",
-      "a": "Elle tourne sur les vraies PR, mais ses commentaires restent cachés aux auteurs et aux relecteurs. On compare ensuite à une vérité arbitrée."
+      "a": "Elle tourne sur les vraies PR, mais ses commentaires restent cachés aux auteurs et aux relecteurs. On les compare ensuite à une liste de défauts arbitrée."
     },
     {
       "q": "Que mesurent la précision (*precision*) et le rappel (*recall*) d'une revue IA ?",
       "a": "Précision = vraies alertes ÷ alertes émises. Elle autorise à bloquer. Rappel = vrais défauts trouvés ÷ tous les vrais défauts, y compris ceux qui ont échappé à tout le monde. Il autorise à retirer l'humain."
     },
     {
-      "q": "Pourquoi la revue humaine seule ne suffit-elle pas comme vérité de référence ?",
+      "q": "Pourquoi la revue humaine seule ne suffit-elle pas comme référence (*ground truth*) ?",
       "a": "Elle rate aussi des défauts. Un vrai bug trouvé par l'IA seule serait compté comme une fausse alerte. Il faut arbitrer à l'aveugle les défauts trouvés par les humains, par l'IA et en production."
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "q": "Quel réglage ferme le trou « approuvé, puis l'agent pousse un nouveau commit » ?",
-      "a": "Annuler les approbations à chaque push, et exiger une approbation par quelqu'un d'autre que le dernier pousseur."
+      "a": "Annuler les approbations à chaque push, et exiger l'approbation de quelqu'un d'autre que l'auteur du dernier push."
     },
     {
       "q": "L'attribution « Co-Authored-By » règle-t-elle la responsabilité ?",
@@ -37,7 +37,7 @@
       "a": "La refaire, et repasser le check en consultatif en attendant."
     },
     {
-      "q": "Comment vérifier qu'un contrôle n'est pas une façade ?",
+      "q": "Comment vérifier qu'un contrôle n'est pas un faux contrôle ?",
       "a": "Semer des défauts connus et compter ceux qu'il arrête, regarder s'il a déjà dit non, et vérifier qu'il est requis et non contournable."
     },
     {
@@ -45,7 +45,7 @@
       "a": "L'auteur est le bot, donc la personne qui a lancé l'agent peut approuver son propre travail. Sur le risque élevé, il faut un second humain."
     },
     {
-      "q": "Quelles quatre conditions rendent une approbation valable ?",
+      "q": "Quelles sont les quatre conditions d'une approbation valable ?",
       "a": "Elle vient d'une personne, extérieure au changement, qui a vu le dernier commit et qui est code owner des chemins touchés."
     },
     {

@@ -34,7 +34,7 @@
     },
     {
       "q": "Comment appliquer un budget strict par tenant ?",
-      "a": "Réserver le coût maximal dans un compteur atomique avant l'appel, puis régulariser avec `usage`. Le contrôle est dans la gateway."
+      "a": "Réserver le coût maximal dans un compteur atomique avant l'appel, puis le corriger avec le coût réel, lu dans `usage`. Le contrôle est dans la gateway."
     },
     {
       "q": "À quoi sert la Usage and Cost Analytics API ?",
@@ -275,7 +275,7 @@
         {
           "t": "Une forte hausse : le préfixe est réécrit à presque chaque requête",
           "ok": true,
-          "why": "Ensemble, 800 clients gardent le préfixe chaud. Séparés, chacun le retrouve expiré et le réécrit."
+          "why": "Ensemble, 800 clients relisent le préfixe avant qu'il expire. Séparés, chacun le retrouve expiré et le réécrit."
         }
       ],
       "takeaway": "Séparer les workspaces sépare aussi les caches. Attribue le coût dans tes traces quand l'isolation n'est pas exigée."

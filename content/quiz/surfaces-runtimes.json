@@ -186,7 +186,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant de support affiche ses réponses au fil de l'eau. Le contrat demande que le texte commence en moins d'une seconde. L'assistant consulte deux fonctions internes, la commande et le stock, et une conversation dure cinq ou six messages. Quel runtime retenir ?",
+      "stem": "Un assistant de support affiche ses réponses mot après mot. Le contrat demande que le texte commence en moins d'une seconde. L'assistant consulte deux fonctions internes, la commande et le stock, et une conversation dure cinq ou six messages. Quel runtime retenir ?",
       "options": [
         {
           "t": "Managed Agents hébergé, avec une session par conversation",

@@ -33,8 +33,8 @@
       "a": "La requête de recherche, les identifiants et versions des passages, leurs scores, la liste des passages gardés par le reranking, et les citations."
     },
     {
-      "q": "Le ZDR couvre-t-il les prompts exportés vers ton backend d'observabilité ?",
-      "a": "Non. Il limite ce qu'Anthropic conserve. Ton backend applique ses propres règles d'accès et de rétention."
+      "q": "La ZDR (zero data retention) couvre-t-elle les prompts exportés vers ton backend d'observabilité ?",
+      "a": "Non. Elle limite ce qu'Anthropic conserve. Ton backend, et tout service tiers qui reçoit tes traces, applique ses propres règles d'accès et de rétention."
     },
     {
       "q": "Une réponse contestée date de trois semaines, et l'index a changé depuis. Que devait contenir la trace ?",
@@ -129,7 +129,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un hôpital utilise Claude sous Zero Data Retention. 3 % des synthèses oublient un traitement. L'équipe veut savoir si le document manquait, si la réponse a été coupée ou si Claude a ignoré une source présente. Selon la règle interne, aucune donnée de santé ne sort du dossier médical. Que tracer pour chaque synthèse ?",
+      "stem": "Un hôpital utilise Claude sous zero data retention. 3 % des synthèses oublient un traitement. L'équipe veut savoir si le document manquait, si la réponse a été coupée ou si Claude a ignoré une source présente. Selon la règle interne, aucune donnée de santé ne sort du dossier médical. Que tracer pour chaque synthèse ?",
       "options": [
         {
           "t": "Les prompts masqués, sans nom ni adresse, dans un coffre gardé sept jours",

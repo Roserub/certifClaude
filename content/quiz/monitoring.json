@@ -13,7 +13,7 @@
     {"q": "Quel angle mort a un SLI de groundedness ?", "a": "Une réponse fidèle à un document périmé ou incomplet obtient une bonne note. Il faut aussi mesurer la fraîcheur des sources."},
     {"q": "Lift ou échecs évitables : lequel choisit la réparation à faire en premier ?", "a": "Les **échecs évitables** : tâches de la cohorte × (son taux d'échec − le taux du reste). Le lift dit où se cache une cause, pas combien elle pèse."},
     {"q": "Un segment de 4 % du trafic perd la moitié de sa réussite. Que montre la moyenne ?", "a": "Presque rien : environ 2 points de moins. D'où une courbe, un seuil et assez de cas notés **par segment**, prêts avant l'ouverture."},
-    {"q": "Une alerte a sonné quarante fois ce trimestre, et personne n'a rien eu à faire. Que décides-tu ?", "a": "La supprimer, ou en faire une simple courbe. Une alerte utile a un responsable, une procédure et une action."},
+    {"q": "Une alerte a sonné quarante fois ce trimestre, et personne n'a rien eu à faire. Que décides-tu ?", "a": "La supprimer, ou en faire une simple courbe. Une alerte utile a un responsable, un runbook et une action."},
     {"q": "Quelle agrégation révèle des sous-agents qui refont le même travail ?", "a": "Le nombre de requêtes communes entre les sous-agents d'une même tâche. Lue seule, chaque trace paraît normale."},
     {"q": "Un modèle étiquette tes échecs. Comment valider ses étiquettes ?", "a": "Une personne étiquette un échantillon sans voir sa réponse, puis tu compares **type par type**. À refaire si le modèle ou le prompt change."}
   ],

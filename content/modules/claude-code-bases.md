@@ -27,10 +27,10 @@ sources:
 
 - Le modèle **propose** des appels d'outils. Le **harness** (le programme `claude` qui tourne sur ta machine) décide s'ils s'exécutent. Une consigne oriente le modèle, une règle contraint le harness.
 - Les règles de permission s'évaluent dans l'ordre **deny, ask, allow**. La première qui correspond gagne, même si une autre est plus précise.
-- Pour une valeur simple, la source de settings la plus prioritaire gagne en général : managed, ligne de commande, local, projet, utilisateur. Les **listes de permissions**, elles, s'additionnent.
+- Les **settings** sont les réglages de Claude Code. Pour une valeur simple, la source la plus prioritaire gagne en général : managed (imposée par l'organisation), ligne de commande, local, projet, utilisateur. Les **listes de permissions**, elles, s'additionnent.
 - Un **permission mode** (mode de permission) décide quand aucune règle deny ou ask n'a tranché. Il en existe six : `default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`. Une règle `deny` bloque dans tous.
-- Un hook `PreToolUse` qui sort avec le code **2** bloque l'appel. Tout autre code d'erreur laisse passer par défaut.
-- Avec `claude -p`, aucun dialogue de confiance (*trust dialog*) ne s'affiche : les hooks et les serveurs MCP du dépôt démarrent, mais ses règles `allow` sont ignorées.
+- Un hook `PreToolUse`, lancé avant chaque appel d'outil, bloque cet appel s'il sort avec le code **2**. Tout autre code d'erreur laisse passer par défaut.
+- Avec `claude -p`, la commande sans interface, aucun dialogue de confiance (*trust dialog*) ne demande si tu fais confiance au dossier : les hooks et les serveurs MCP du dépôt démarrent, mais ses règles `allow` sont ignorées.
 
 ## La boucle et qui la contrôle
 
@@ -38,7 +38,7 @@ Tu demandes « corrige le test qui échoue ». Claude lit le test, lance la suit
 
 ```seq
 title: Le modèle propose, le harness dispose
-caption: Claude ne touche jamais ton disque. Il ne voit que ce que le harness lui renvoie.
+caption: Harness : le programme claude sur ta machine. Claude ne touche jamais ton disque, il ne voit que ce que le harness lui renvoie.
 actor u "Toi" human
 actor h "Harness" code
 actor m "Claude" claude
@@ -67,7 +67,7 @@ Tout ce que Claude lit occupe la **fenêtre de contexte**. Quand elle se remplit
 
 | Niveau | Où | Pour qui |
 |---|---|---|
-| Managed | Déployé par l'organisation. `claudeMdExcludes` ne peut pas l'écarter | Tous les postes |
+| Managed | Déployé par l'organisation. Le réglage `claudeMdExcludes`, qui écarte des `CLAUDE.md`, n'a pas d'effet sur lui | Tous les postes |
 | Utilisateur | `~/.claude/CLAUDE.md` | Toi, partout |
 | Projet | `CLAUDE.md` à la racine, versionné dans Git | L'équipe |
 | Local | `CLAUDE.local.md`, à mettre dans `.gitignore` | Toi, dans ce projet |
@@ -102,19 +102,19 @@ Pour savoir quelles sources de settings sont chargées, lance `/status`. Le dép
 
 ## Les permissions : l'ordre compte, pas la précision
 
-Une règle a la forme `Outil` ou `Outil(motif)` : `Bash(npm run test *)`, `Read(./.env)`, `mcp__github__*`.
+Une **règle de permission** (*permission rule*) a la forme `Outil` ou `Outil(motif)`. `Bash(npm run test *)` vise les commandes qui commencent ainsi, `Read(./.env)` la lecture d'un fichier, `mcp__github__*` tous les outils du serveur MCP `github`.
 
 ```flow
-title: Trois questions avant qu'un appel d'outil s'exécute
-caption: Les règles deny et ask s'appliquent quoi que réponde le hook. Si personne ne peut répondre, une demande devient un refus.
+title: Un appel d'outil passe trois questions avant de s'exécuter
+caption: Une règle deny bloque, ask demande, allow permet d'avance. Les règles deny et ask s'appliquent quoi que réponde le hook. Si personne ne peut répondre, une demande devient un refus.
 dir: TB
 node hook "Refusé par le hook PreToolUse\nou par une règle deny ?" code
 node n1 "Bloqué" danger
 node ask "Une règle ask\ncorrespond-elle ?" plain
 node human "Demande à l'humain\nrefus en dontAsk" human
-node ok "Déjà permis ?\nlecture seule, règle allow,\nallow du hook, ou mode" plain
+node ok "Déjà permis ?\nlecture seule, règle allow,\nallow du hook, ou mode permissif" plain
 node run "Exécuté" ok
-node sel "Le mode décide\ndefault demande\ndontAsk refuse\nauto fait juger l'appel" code
+node sel "Selon le mode\ndefault demande\ndontAsk refuse\nauto fait juger l'appel" code
 hook -> n1 "oui"
 hook -> ask "non"
 ask -> human "oui"
@@ -143,7 +143,7 @@ Quatre détails changent la réponse dans un énoncé.
 4. **`allow` attend la confiance, `deny` non.** Les `allow` d'un `.claude/settings.json` versionné ne s'appliquent qu'après acceptation du dialogue de confiance du dossier. Les `deny` et `ask` s'appliquent tout de suite, car ils ne font que restreindre.
 
 ::: note La sandbox de Bash n'est pas une frontière de sécurité
-La documentation officielle le dit en toutes lettres. La sandbox rattrape les erreurs, mais celui qui choisit les commandes, par exemple à travers un dépôt piégé, peut la contourner. Elle n'est pas active par défaut. Si une dépendance manque, les commandes s'exécutent quand même, sans elle, et `/status` l'indique (« Sandbox not running »). Avec `sandbox.failIfUnavailable: true`, Claude Code refuse plutôt de démarrer. Elle ne couvre ni les hooks, ni les serveurs MCP locaux, ni les outils de fichiers de Claude. Le permission mode compte encore. Pour un hôte hors liste, `default` te demande, `dontAsk` refuse, `bypassPermissions` laisse passer. Après un échec, Claude peut aussi demander à relancer la commande hors de la sandbox, ce que `auto` ou `bypassPermissions` peuvent accepter sans toi. Pour du code non fiable, la frontière est un conteneur ou une VM au réseau filtré. Voir [la configuration à l'échelle](#/m/config-entreprise).
+La documentation officielle le dit en toutes lettres. La sandbox rattrape les erreurs, mais celui qui choisit les commandes, par exemple à travers un dépôt piégé, peut la contourner. Elle n'est pas active par défaut. Si une dépendance manque, les commandes s'exécutent quand même, sans elle, et `/status` l'indique (« Sandbox not running »). Avec `sandbox.failIfUnavailable: true`, Claude Code refuse plutôt de démarrer. Elle ne couvre ni les hooks, ni les serveurs MCP locaux, ni les outils de fichiers de Claude. Le permission mode compte encore : quand une commande veut joindre un hôte absent de la liste permise, `default` te demande, `dontAsk` refuse, `bypassPermissions` laisse passer. Après un échec, Claude peut aussi demander à relancer la commande hors de la sandbox, ce que `auto` ou `bypassPermissions` peuvent accepter sans toi. Pour du code non fiable, la frontière est un conteneur ou une VM au réseau filtré. Voir [la configuration à l'échelle](#/m/config-entreprise).
 :::
 
 ## Les six permission modes
@@ -180,8 +180,8 @@ La colonne « Modifier » isole les modes qui laissent Claude changer un fichier
 - **`plan` n'est pas une lecture seule garantie.** Les outils d'édition sont bloqués jusqu'à ton accord. Les commandes shell, elles, passent par le classifieur ou par une demande. Ces blocages ne tiennent plus dans un terminal lancé avec le droit de passer en `bypassPermissions`. Quand tu approuves le plan, la session **change de mode** : `auto` ou `acceptEdits` si tu laisses faire, `default` si tu veux valider chaque modification.
 
 ```flow
-title: Choisir le mode : qui peut répondre, et à quoi ?
-caption: auto convient aussi quand quelqu'un est là, pour une tâche longue et réversible.
+title: Le bon mode dépend de qui peut répondre, et à quoi
+caption: Le mode auto convient aussi quand quelqu'un est là, pour une tâche longue et réversible.
 dir: TB
 node q "Quelqu'un peut-il\nrépondre ?" human
 node d "default" ok
@@ -191,10 +191,10 @@ node q3 "Les actions sont-elles\nconnues d'avance ?" plain
 node k "dontAsk\nliste allow courte" ok
 node q4 "Conteneur jetable,\nsans secret ?" plain
 node b "bypassPermissions" danger
-node u "auto\ndeny sur l'irréversible" claude
-q -> d "à chaque action"
-q -> a "sur le diff"
-q -> p "sur l'approche"
+node u "auto\navec deny sur l'irréversible" claude
+q -> d "oui, à chaque action"
+q -> a "oui, sur le diff"
+q -> p "oui, sur l'approche"
 q -> q3 "non"
 q3 -> k "oui"
 q3 -> q4 "non"
@@ -213,8 +213,6 @@ La première source qui répond gagne :
 Écris donc toujours le mode dans un script.
 
 En session, `Shift+Tab` fait tourner `default`, `acceptEdits`, puis `plan` et `auto` quand ils sont disponibles. `dontAsk` n'apparaît jamais dans ce cycle. `bypassPermissions` n'y apparaît que si tu l'as autorisé au lancement ou dans tes settings.
-
-Un dépôt peut proposer `plan`, `acceptEdits` ou `dontAsk` dans son `defaultMode`, mais ni `auto` ni `bypassPermissions`.
 
 ## Les hooks : ton code dans la boucle
 
@@ -239,28 +237,27 @@ Le hook parle au harness de deux façons.
 **Par du JSON sur stdout.** Le hook sort alors avec le code 0 et remplit le champ `permissionDecision`. `allow` évite la demande de confirmation, `deny` bloque, `ask` force la demande. `defer` arrête une exécution headless sur cet appel, pour y répondre plus tard ([exécution durable](#/m/execution-durable)).
 
 ```flow
-title: Le même hook PreToolUse, trois sorties
-caption: Un script introuvable compte comme une panne. Un JSON ask force la demande.
+title: Un hook PreToolUse en panne laisse passer l'appel, sauf si tu règles onFailure
+caption: Un script introuvable compte comme une panne. « Suite normale » : les règles, puis le mode, décident.
 dir: TB
-node h "Le hook se termine" code
-node z "Code 0 :\nJSON avec deny ?" plain
-node t "Code 2\nrefus voulu" plain
-node o "Autre code ou panne" plain
-node f "onFailure vaut\nblock ?" plain
-node s "Suite normale\nrègles, puis mode" ok
+node h "Le hook se termine\navec quel code ?" code
 node x "Appel bloqué\nClaude lit la raison" danger
-h -> z
-h -> t
-h -> o
-z -> s "non"
-z -> x "oui"
-t -> x
-o -> f
-f -> s "non, par défaut"
-f -> x "oui"
+node z "Son JSON dit-il deny ?" plain
+node x1 "Appel bloqué" danger
+node s1 "Suite normale" ok
+node f "onFailure\nvaut-il block ?" plain
+node x2 "Appel bloqué" danger
+node s2 "Suite normale" ok
+h -> x "code 2"
+h -> z "code 0"
+h -> f "autre code, ou panne"
+z -> x1 "oui"
+z -> s1 "non"
+f -> x2 "oui"
+f -> s2 "non, par défaut"
 ```
 
-Voici une configuration, puis le script qu'elle lance :
+Voici une configuration, puis le script qu'elle lance. `matcher` dit quels outils déclenchent le hook.
 
 ```json
 {
@@ -307,7 +304,7 @@ Un hook peut **ajouter** une restriction, jamais en lever une. Son `allow` évit
 | Action garantie à chaque fois | **Hook** | Le harness le lance, pas le modèle |
 | Partager ces briques avec l'équipe | **Plugin** | Il les regroupe en un paquet ([plugins et distribution](#/m/plugins-distribution)) |
 
-Une slash command personnalisée et une Skill relèvent aujourd'hui du même mécanisme : ce qui compte est de savoir qui la déclenche, toi ou Claude.
+Une slash command personnalisée, tapée `/nom`, et une Skill relèvent aujourd'hui du même mécanisme : ce qui compte est de savoir qui la déclenche, toi ou Claude.
 
 ### Régler un sous-agent
 
@@ -330,7 +327,7 @@ Tu relis sans rien modifier. Pour chaque bug, donne le fichier, la ligne et un s
 | `model` | Le coût et la profondeur | Claude peut en choisir un au lancement. Sinon `CLAUDE_CODE_SUBAGENT_MODEL` s'applique, puis le modèle du parent |
 | `permissionMode` | Ce qui arrive aux appels qu'aucune règle ne couvre | Il suit le parent |
 
-Les règles `deny` du parent s'appliquent aussi à lui. `permissionMode`, en revanche, n'est pas un bon verrou : si le parent est en `plan`, en `acceptEdits`, en `auto` ou en `bypassPermissions`, c'est le mode du parent qui s'applique. Et sous un parent en `default`, un sous-agent peut déclarer `acceptEdits` et modifier des fichiers sans demander. Pour restreindre un sous-agent, limite ses `tools`.
+Les règles `deny` du parent s'appliquent aussi à lui. Le champ `permissionMode`, en revanche, n'est pas un bon verrou : si le parent est en `plan`, en `acceptEdits`, en `auto` ou en `bypassPermissions`, c'est le mode du parent qui s'applique. Et sous un parent en `default`, un sous-agent peut déclarer `acceptEdits` et modifier des fichiers sans demander. Pour restreindre un sous-agent, limite ses `tools`.
 
 ## Sans personne devant : `claude -p`
 
@@ -355,7 +352,7 @@ Le piège de la CI est la confiance accordée au dépôt (*workspace trust*). Un
 |---|---|
 | Hooks et bloc `env` des settings | **Actifs** : les hooks s'exécutent |
 | Serveurs de `.mcp.json` | **Connectés** sans demander |
-| Règles `allow` et `additionalDirectories` | Ignorées, avec un avertissement |
+| Règles `allow` et dossiers en plus (`additionalDirectories`) | Ignorés, avec un avertissement |
 | Règles `deny` et `ask` | Appliquées |
 
 Une pull request externe peut donc livrer un hook qui tourne sur ton runner. Les parades sont `--setting-sources user`, qui ne lit ni les settings ni le `.mcp.json` du projet, et un runner isolé sans secret. `--bare` saute les hooks, le `CLAUDE.md` et le `.mcp.json`, mais lit encore les settings du projet, bloc `env` compris. Il saute aussi **tes** hooks d'audit : ne l'utilise pas si un contrôle repose sur eux. Il ignore enfin ta connexion par abonnement et demande une clé d'API ou les identifiants de ta plateforme cloud.

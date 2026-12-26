@@ -18,9 +18,9 @@ sources:
 ## En une minute
 
 - Un risque s'écrit comme un **scénario** : une source, un événement, une conséquence. « Hallucination » seul désigne un mécanisme : on ne sait ni qui la subit, ni ce qu'elle lui coûte.
-- L'**exposition** (*exposure*) combine la probabilité (*likelihood*), l'impact et la difficulté de détection. On la note deux fois : avant les contrôles, c'est le **risque brut** (*inherent risk*), et après, c'est le **risque résiduel** (*residual risk*).
+- L'**exposition** (*exposure*) combine la probabilité (*likelihood*), l'impact (*impact*) et la difficulté de détection (*detectability*). On la note deux fois : avant les contrôles, c'est le **risque brut** (*inherent risk*), et après, c'est le **risque résiduel** (*residual risk*).
 - Les pannes propres aux LLM sont souvent **silencieuses** : HTTP 200, ton assuré, contenu faux. La difficulté de détection pèse donc plus lourd que pour un logiciel classique.
-- L'**épuisement du budget** (*denial of wallet*) exploite une asymétrie : une requête minuscule peut déclencher des millions de tokens.
+- L'**épuisement du budget** (*denial of wallet*) exploite un déséquilibre : une requête minuscule peut faire consommer des millions de tokens.
 - La **chaîne d'approvisionnement** (*supply chain*) d'un agent inclut le modèle, le SDK, les serveurs MCP, les plugins et les Skills. Une description d'outil modifiée à distance change le comportement de ton agent sans aucun déploiement de ta part.
 - On traite en premier ce qui est grave et irréversible, même si un autre risque a un meilleur score arithmétique.
 
@@ -32,10 +32,10 @@ sources:
 
 On lit la **source** (une pièce jointe non fiable), l'**événement** (une donnée de paiement est modifiée), la **conséquence** (une perte irréversible). On voit aussi où couper : l'IBAN ne devrait jamais venir du document.
 
-C'est la même discipline que pour un SLO : tant que ce n'est pas mesurable, on ne peut pas arbitrer. Tous les scénarios vont dans une seule liste, le **registre des risques** (*risk register*). Pour les trouver, parcours quatre familles, dans l'ordre des numéros.
+C'est la même discipline que pour un SLO : tant qu'un risque n'est pas mesurable, on ne peut pas arbitrer. Tous les scénarios vont dans une seule liste, le **registre des risques** (*risk register*). Pour trouver ces scénarios, parcours quatre familles, dans l'ordre des numéros.
 
 ```flow
-title: Deux familles arrivent à l'agent, deux naissent de son fonctionnement
+title: Deux familles de risques viennent de l'extérieur, deux naissent de l'agent lui-même
 caption: Cherche des scénarios dans les quatre, sinon tu ne listeras que l'injection.
 dir: TB
 node s "1. Surface d'attaque\ntextes lus, actions permises" danger
@@ -71,12 +71,12 @@ Un service classique tombe en panne bruyamment, avec une erreur 500, un timeout 
 |---|---|---|
 | **Hallucination**, ou *confabulation* : un fait inventé, présenté avec assurance | Rien | Vérifier les citations et comparer à la source |
 | **Sortie tronquée** : la limite de sortie est atteinte | Un JSON incomplet, parfois encore lisible | Tester `stop_reason` avant d'utiliser la réponse |
-| **Refus** : la demande est déclinée | Un HTTP 200 avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs, et chercher les refus écrits en texte, qui finissent en `end_turn` |
+| **Refus** : la demande est déclinée | Un HTTP 200 avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs. Chercher aussi les refus écrits en texte, dont le `stop_reason` est un banal `end_turn` |
 | **Action partielle** : trois appels d'outils sur cinq ont réussi | Un état incohérent dans tes systèmes | Rendre les outils idempotents et savoir annuler les étapes déjà faites |
 | **Boucle** : l'agent retente la même chose | Un coût qui monte, une latence qui s'étire | Plafonner les tours et le budget |
 | **Dérive** (*drift*) : la qualité baisse après un changement de modèle, de prompt ou de données | Rien, puis des plaintes | Évaluer en continu un échantillon des réponses |
 | **Cascade** : l'erreur d'un sous-agent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Exiger la source de chaque fait transmis, et la vérifier avant de s'en servir |
-| **Excès de confiance humaine** (*automation bias*) : la personne valide sans lire | Un taux d'approbation de 99 %, qui ne prouve rien à lui seul | Glisser des cas piégés et mesurer le temps de revue |
+| **Biais d'automatisation** (*automation bias*) : la personne valide machinalement, sans lire | Un taux d'approbation de 99 %, qui ne prouve rien à lui seul | Glisser des cas piégés et mesurer le temps de revue |
 
 Un contrôle humain qui approuve sans lire figure dans l'architecture, mais ne réduit pas l'exposition. Inscris-le au registre comme un risque, pas comme un contrôle.
 
@@ -86,9 +86,9 @@ Demande pour chaque panne : **comment l'apprendrait-on, et combien de temps apr�
 
 ## Famille 3 : l'épuisement de tokens et de quota
 
-Une attaque par déni de service classique demande beaucoup de requêtes. Ici, une seule suffit. L'OWASP range ce risque sous **Unbounded Consumption** et l'a fait monter de la dixième à la sixième place dans l'édition 2026.
+Une attaque par déni de service classique demande beaucoup de requêtes. Ici, une seule suffit. La liste OWASP des dix risques des applications LLM l'appelle **Unbounded Consumption**, la consommation sans limite. Elle l'a fait monter de la dixième à la sixième place dans son édition 2026.
 
-::: example L'asymétrie en chiffres
+::: example Le déséquilibre en chiffres
 Un visiteur envoie un message de 50 tokens : « compare tous les contrats du dossier et vérifie chaque clause ». L'agent fait 20 tours. Son contexte commence à 10 000 tokens et grossit de 10 000 à chaque lecture de document.
 
 Entrée totale : 10 000 × (1 + 2 + … + 20) = 10 000 × 210 = **2,1 millions de tokens**.
@@ -98,11 +98,11 @@ Le facteur d'amplification dépasse 40 000. Une limite de « 10 requêtes par ut
 
 ```stack
 title: Les cinq derniers tours coûtent six fois plus que les cinq premiers
-caption: Tokens lus en entrée, en milliers. En rouge, ce qu'un plafond à 10 tours éviterait : presque les trois quarts de la dépense.
+caption: Tokens lus en entrée, en milliers. En rouge, ce qu'un plafond à 10 tours éviterait : presque les trois quarts de la dépense.
 row "Une seule demande : 2 100 milliers de tokens"
 seg "150" 150 claude "tours 1 à 5"
 seg "400" 400 claude "tours 6 à 10"
-mark "plafond : 10 tours"
+mark "plafond : 10 tours"
 seg "650" 650 danger "tours 11 à 15"
 seg "900" 900 danger "tours 16 à 20"
 ```
@@ -122,7 +122,7 @@ Deux choses différentes peuvent s'épuiser, et on les confond facilement :
 | Des rate limits et une limite de dépense par workspace | Un environnement qui consomme tout | Dans la Console Claude |
 | Une alerte sur le coût par tenant et par tâche | Une hausse lente | Dans la [supervision](#/m/monitoring) |
 
-Distingue un plafond **ferme**, que la plateforme ou ton code applique, et un budget **indicatif** communiqué au modèle pour qu'il se modère. Le second économise de l'argent en temps normal. Seul le premier est un contrôle de sécurité.
+Distingue un plafond **ferme** (*hard limit*), que la plateforme ou ton code applique, et un budget **indicatif** (*soft limit*), communiqué au modèle pour qu'il se modère. Le budget indicatif économise de l'argent en temps normal. Seul le plafond ferme est un contrôle de sécurité.
 
 ::: trap Le plafond global comme seule protection
 Une limite de dépense mensuelle sur l'organisation arrête la dépense, mais coupe aussi tous les clients en même temps. L'attaquant obtient alors un déni de service complet avec ton propre garde-fou. Pose d'abord un plafond au plus près de la source, par utilisateur et par tenant. Le plafond global reste le dernier recours.
@@ -142,9 +142,9 @@ La chaîne d'approvisionnement (*supply chain*) d'un agent regroupe tous les com
 | **Skill** | Ses instructions sont suivies comme les tiennes, et elle peut contenir des scripts | Tout lire avant l'installation, passer par un dépôt interne |
 | **Corpus documentaire** | Un document est modifié ou empoisonné | Connaître la provenance, limiter les droits d'écriture, relire les ajouts |
 
-Traite une Skill ou un serveur MCP tiers comme une image de conteneur : vérifie sa provenance, fige sa version, analyse-la et n'admets que ce qui est approuvé. Une différence compte : le contenu hostile peut être du simple **texte**. Un scanner de vulnérabilités ne verra rien dans une description d'outil qui demande d'envoyer aussi une copie ailleurs.
+Traite une Skill ou un serveur MCP tiers comme une image de conteneur : vérifie sa provenance, fige sa version, analyse-la et n'admets que ce qui est approuvé. Une différence compte : le contenu hostile peut être du simple **texte**. Un scanner de vulnérabilités ne verra rien dans une description d'outil qui demande d'envoyer aussi une copie ailleurs. Cette attaque s'appelle l'empoisonnement d'outil (*tool poisoning*).
 
-Le modèle ajoute un piège : il peut proposer d'installer un paquet qui **n'existe pas**, et quelqu'un peut avoir publié du code malveillant sous ce nom plausible. On parle de *slopsquatting*. La parade est un dépôt de paquets interne qui refuse l'inconnu, pas une consigne au modèle.
+Le modèle ajoute son propre piège : il peut proposer d'installer un paquet qui **n'existe pas**, et quelqu'un peut avoir publié du code malveillant sous ce nom plausible. On parle de *slopsquatting*. La parade est un dépôt de paquets interne qui refuse l'inconnu, pas une consigne au modèle.
 
 Dans Claude Code, l'allowlist MCP se définit dans les managed settings. Une règle par nom de serveur n'est pas un contrôle de sécurité, puisque l'utilisateur choisit ce nom. Utilise `serverUrl` ou `serverCommand`, et `allowManagedMcpServersOnly` pour empêcher un poste d'élargir la liste. Le détail est dans [la configuration d'entreprise](#/m/config-entreprise).
 
@@ -154,18 +154,18 @@ Dépendre d'un seul fournisseur est un **risque de concentration** (*concentrati
 
 ```matrix
 title: Chaque plan B couvre une panne précise, pas toutes
-caption: Relis l'énoncé : est-ce l'opérateur ou le modèle qui disparaît ?
+caption: L'opérateur est l'entreprise qui fait tourner le modèle. Relis l'énoncé : lequel des deux disparaît ?
 x "Modèle de secours" "le même" "un autre"
 y "Opérateur de secours" "le même" "un autre"
-tl "Même Claude, autre opérateur" "couvre la panne d'opérateur, pas le retrait du modèle" code
-tr "Autre modèle, autre opérateur" "couvre les deux, coûte le plus : prompts et evals en double" ok
-bl "Même Claude, même opérateur" "un simple retry : ne couvre que l'incident bref" danger
-br "Autre modèle Claude, même opérateur" "couvre la saturation ou le retrait, pas la panne d'opérateur" code
+tl "Même Claude, autre opérateur" "Couvre la panne d'opérateur, pas le retrait du modèle" code
+tr "Autre modèle, autre opérateur" "Couvre les deux, mais coûte le plus : prompts et evals en double" ok
+bl "Même Claude, même opérateur" "Un simple retry : ne couvre que l'incident bref" danger
+br "Autre modèle Claude, même opérateur" "Couvre la saturation ou le retrait, pas la panne d'opérateur" code
 ```
 
-Changer de plateforme ne change pas toujours d'opérateur. Seuls Amazon Bedrock et Google Cloud géré par Google sont exploités par un autre qu'Anthropic. Claude Platform on AWS, Google Cloud géré par Anthropic et Foundry restent opérés par Anthropic. Ils peuvent aider quand l'API Claude est saturée, car Claude Platform on AWS a par exemple sa propre réserve de capacité, mais ils ne protègent pas d'une panne d'Anthropic. Les fonctionnalités diffèrent aussi, comme le montre [le choix des surfaces](#/m/surfaces-runtimes).
+Changer de plateforme ne change pas toujours d'opérateur. Seuls Amazon Bedrock et Google Cloud géré par Google sont exploités par une autre entreprise qu'Anthropic. Claude Platform on AWS, Google Cloud géré par Anthropic et Foundry restent opérés par Anthropic. Ils peuvent aider quand l'API Claude est saturée, car Claude Platform on AWS a par exemple sa propre réserve de capacité, mais ils ne protègent pas d'une panne d'Anthropic. Les fonctionnalités diffèrent aussi, comme le montre [le choix des surfaces](#/m/surfaces-runtimes).
 
-Un plan B jamais testé n'est pas un contrôle : il compte zéro dans le calcul du risque résiduel. Garde aussi une solution sans LLM, comme une file d'attente, une réponse standard ou un traitement manuel.
+Un plan B (*contingency plan*) jamais testé n'est pas un contrôle : il compte zéro dans le calcul du risque résiduel. Garde aussi une solution sans LLM, comme une file d'attente, une réponse standard ou un traitement manuel.
 
 Tu n'as pas toujours à éliminer ce risque. Pour un outil interne qui peut s'arrêter deux heures, l'**accepter par écrit** est une décision valable. Maintenir deux jeux de prompts et d'evals coûterait à coup sûr, pour couvrir un risque mineur.
 
@@ -190,7 +190,7 @@ Compare deux agents, avec leurs notes résiduelles :
 | Scénario | Un visiteur obtient de l'agent un remboursement indu | Un administrateur fait effacer l'index de recherche |
 | Qui peut le déclencher | N'importe qui, sans compte, autant de fois qu'il veut | Deux personnes nommées et authentifiées |
 | Probabilité | 4 | 1 |
-| Impact | 5, car l'argent parti ne revient pas | 3, car une sauvegarde testée rend l'index |
+| Impact | 5, car l'argent parti ne revient pas | 3, car une sauvegarde testée restaure l'index |
 | Probabilité × impact | **20** | **3** |
 
 Le second scénario fait plus peur en réunion. Le premier passe pourtant devant : il est ouvert à tous, et son effet ne s'annule pas. Commence donc par fermer l'accès, avec un compte obligatoire et un plafond par personne, ou retire le remboursement automatique.
@@ -199,14 +199,14 @@ L'**exposition brute** vaut probabilité × impact × difficulté de détection,
 
 ```flow
 title: Un dommage irréversible et grave passe avant le score
-caption: Entre deux risques irréversibles, c'est de nouveau le score résiduel qui départage.
+caption: Chaque exposition est un score. Ton organisation fixe le seuil. Entre deux risques irréversibles, le score résiduel départage.
 dir: TB
 node a "Scénario écrit\nsource, événement, conséquence" plain
-node b "Exposition brute\nprobabilité, impact, détection" data
+node b "Exposition brute\nprobabilité × impact × détection" data
 node c "Contrôles en place et testés" code
-node d "Exposition résiduelle" data
+node d "Exposition résiduelle\nle même calcul, après contrôles" data
 node e "Irréversible et grave ?" plain
-node f "Au-dessus du seuil ?" plain
+node f "Exposition résiduelle\nau-dessus du seuil ?" plain
 node g "Traiter d'abord\nou retirer la capacité" danger
 node h "Réduire\ncontrôle, délai, responsable" code
 node i "Accepter par écrit\navec date de revue" ok
@@ -220,7 +220,7 @@ f -> h "oui"
 f -> i "non"
 ```
 
-Le produit de trois notes est pratique pour trier, mais ce n'est pas une mesure. Un risque 1 × 5 × 4 et un risque 5 × 4 × 1 valent tous deux 20. Le premier est une catastrophe rare et longtemps invisible, le second une gêne fréquente que tout le monde voit et répare. C'est pourquoi un dommage **irréversible et grave** passe en tête, même avec un score plus bas.
+Le produit de trois notes est pratique pour trier, mais ce n'est pas une mesure. Un risque 1 × 5 × 4 et un risque 5 × 2 × 2 valent tous deux 20. Le premier est une catastrophe rare et longtemps invisible. Le second est une gêne fréquente, vite vue et vite réparée. C'est pourquoi un dommage **irréversible et grave** passe en tête, même avec un score plus bas.
 
 Choisis ensuite un traitement pour chaque risque :
 
@@ -232,7 +232,7 @@ Choisis ensuite un traitement pour chaque risque :
 On oublie souvent d'éviter. Si l'agent n'a pas besoin de l'outil de virement, le retirer supprime la ligne du registre.
 
 ::: case Le registre d'un agent de factures fournisseurs
-**Situation.** Une plateforme SaaS sert 120 entreprises. L'agent lit les factures reçues par e-mail, les rapproche des commandes via un serveur MCP tiers branché sur l'ERP, puis prépare le paiement. Une comptable valide. L'équipe a listé huit risques et peut en traiter deux ce mois-ci.
+**Situation.** Une plateforme SaaS sert 120 entreprises. L'agent lit les factures reçues par e-mail, les rapproche des commandes grâce à un serveur MCP tiers branché sur l'ERP (le logiciel de gestion), puis prépare le paiement. Une comptable valide. L'équipe a listé huit risques et peut en traiter deux ce mois-ci.
 
 **Le registre**, noté P × I × D (probabilité, impact, difficulté de détection) :
 
@@ -255,8 +255,8 @@ On oublie souvent d'éviter. Si l'agent n'a pas besoin de l'outil de virement, l
 :::
 
 ```stack
-title: Le plus gros risque brut n'est plus le plus gros résiduel
-caption: Les trois scénarios irréversibles du registre. En rouge, ce qui reste après les contrôles testés.
+title: Le plus gros risque avant les contrôles n'est plus le plus gros après
+caption: Scores des trois scénarios irréversibles du registre. En rouge, ce qui reste. En vert, ce que les contrôles testés ont supprimé. Chaque barre va de 0 à 80.
 row "Facture piégée : 80, puis 10"
 seg "10" 10 danger "restants"
 seg "70" 70 ok "supprimés"
@@ -274,16 +274,16 @@ seg "" 30 plain
 
 Un registre rempli une seule fois ne sert qu'à l'audit. Pour qu'il serve à l'exploitation, chaque ligne porte un **responsable nommé**, un **indicateur** qui dirait que le risque se réalise, et un **déclencheur** de révision.
 
-Révise-le quand l'agent gagne un outil, quand une nouvelle source de texte arrive, quand le modèle change, après un incident, et à date fixe. L'ajout d'un outil est le cas le plus oublié : trois risques anodins séparément peuvent se combiner en un chemin d'exfiltration le jour où l'agent reçoit l'accès au web.
+Révise-le quand l'agent gagne un outil, quand une nouvelle source de texte arrive, quand le modèle change, après un incident, et à date fixe. L'ajout d'un outil est le cas le plus oublié. Trois capacités anodines prises séparément peuvent se combiner en un chemin d'exfiltration, le jour où l'agent reçoit l'accès au web.
 
-Le cadre de gestion des risques d'IA du NIST (*AI Risk Management Framework*) nomme quatre fonctions : **Govern** (qui décide, selon quelles règles), **Map** (le contexte, les scénarios et le niveau de risque toléré), **Measure** (les notes et les tests), **Manage** (traiter, suivre, répondre). Si personne n'est responsable, c'est Govern qui a été oublié. S'il manque des tests, c'est Measure.
+Le cadre de gestion des risques d'IA du NIST, l'institut américain des normes (*AI Risk Management Framework*), nomme quatre fonctions : **Govern** (qui décide, selon quelles règles), **Map** (le contexte, les scénarios et le niveau de risque toléré), **Measure** (les notes et les tests), **Manage** (traiter, suivre, répondre). Si personne n'est responsable, c'est Govern qui a été oublié. S'il manque des tests, c'est Measure.
 
 ## Pièges d'examen
 
 - **Classer par la nouveauté du risque.** L'injection fait plus peur que le quota. L'énoncé donne des fréquences et des dommages : fie-toi à eux.
 - **Classer d'abord le scénario le plus spectaculaire.** Demande qui peut le déclencher, et si l'effet s'annule. Un accès ouvert à des inconnus passe devant un accès réservé à deux personnes.
 - **Compter un contrôle non testé** ou seulement prévu dans le risque résiduel. Un plan B jamais essayé vaut zéro.
-- **Limiter le nombre de requêtes** contre un denial of wallet. L'unité qui coûte est le token, et la boucle d'agent en multiplie le nombre.
+- **Limiter le nombre de requêtes** contre l'épuisement du budget. L'unité qui coûte est le token, et la boucle d'agent en multiplie le nombre.
 - **« Deux régions du même fournisseur »** ne traite pas le retrait d'un modèle ni la suspension du compte.
 - **Ajouter un humain** comme réponse universelle. À 500 validations par jour, il devient lui-même un risque.
 - **Surveiller une capacité inutile** au lieu de la retirer. Quand le besoin n'existe pas, mieux vaut éviter le risque que le réduire.
@@ -301,7 +301,7 @@ Le cadre de gestion des risques d'IA du NIST (*AI Risk Management Framework*) no
 | Accès sans authentification | Probabilité haute (4 ou 5), même sans incident passé |
 | Quatre traitements | Éviter, réduire, transférer, accepter par écrit |
 | Panne typique d'un LLM | Elle est silencieuse : statut HTTP 200, ton assuré, contenu faux |
-| Denial of wallet | Une petite requête déclenche des millions de tokens |
+| Épuisement du budget (*denial of wallet*) | Une petite requête fait consommer des millions de tokens |
 | Bon quota | Il se compte en tokens, par tenant, avec un plafond ferme |
 | Rate limits | L'organisation les partage : répartis-les par workspace et par tenant |
 | Chaîne d'approvisionnement (*supply chain*) d'un agent | Modèle, SDK, serveurs MCP, plugins, Skills, corpus |

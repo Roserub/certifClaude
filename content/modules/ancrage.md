@@ -17,12 +17,12 @@ sources:
 
 ## En une minute
 
-- L'**ancrage** (*grounding*) consiste à faire reposer chaque affirmation sur un passage fourni. Une réponse ancrée peut quand même être fausse, si le passage est périmé.
+- L'**ancrage** (*grounding*) consiste à faire reposer chaque affirmation sur un passage fourni, c'est-à-dire un extrait de document (*chunk*). Une réponse ancrée peut quand même être fausse, si le passage est périmé.
 - Les **citations** de l'API garantissent que le pointeur mène à un vrai passage. Elles ne garantissent pas que ce passage prouve l'affirmation.
 - Aucun **signal de confiance** ne suffit seul. Celui que le modèle déclare lui-même est le plus fragile.
 - **S'abstenir** (*abstain*) est une réponse valide. Le seuil se choisit en comparant le coût d'une erreur et celui d'une **escalade**, c'est-à-dire d'une question transmise à un humain.
-- Chaque étape a **sa** métrique. Un score global dit que ça va mal, mais pas où.
-- Pour diagnostiquer, suis le **bon passage** : est-il dans l'index, parmi les candidats, dans le contexte de Claude, dans la réponse ?
+- Chaque étape, de la recherche des passages (*retrieval*) à la réponse, a **sa** métrique. Un score global dit que ça va mal, mais pas où.
+- Pour diagnostiquer, suis le **bon passage** : est-il dans l'index, parmi les candidats de la recherche, dans le contexte de Claude, dans la réponse ?
 
 ## Ancré ne veut pas dire vrai
 
@@ -34,43 +34,49 @@ Il faut donc séparer deux questions : la réponse est-elle fidèle aux passages
 title: Fidèle à la source ne veut pas dire vrai
 caption: Les trois défauts appellent chacun une correction différente.
 x "Fidèle aux passages fournis" "non" "oui"
-y "Vrai dans la réalité" "faux" "vrai"
+y "Dans la réalité" "faux" "vrai"
 tl "Juste par chance" "Claude a répondu de mémoire, sans preuve à vérifier. Exige une source."
 tr "La cible" "Le passage est bon et la réponse le suit." ok
 bl "Hallucination" "Rien dans les passages ne soutient la phrase. Corrige la génération." danger
 br "Source fausse ou périmée" "Le modèle a bien lu un mauvais document. Corrige l'ingestion." danger
 ```
 
-La case en bas à droite piège les équipes. Un contrôle d'hallucinations ne détecte pas cette erreur, puisque la réponse suit la source. Il faut regarder la **date** et la **version**, ou comparer avec une réponse de référence. La correction se fait à l'**ingestion**, l'étape qui extrait les documents et les place dans l'index.
+Le défaut en bas à droite passe souvent inaperçu. Un contrôle d'hallucinations ne le détecte pas, puisque la réponse suit la source. Il faut regarder la **date** et la **version**, ou comparer avec une réponse de référence. La correction se fait à l'**ingestion**, l'étape qui extrait les documents et les place dans l'index.
 
 ## Les citations de l'API
 
-Tu peux écrire « cite tes sources » dans le prompt. Claude donnera des références, parfois inexactes : un titre approximatif, un numéro de page inventé. La fonction **Citations** règle ce point. Tu fournis des blocs de documents avec `citations.enabled`, et l'API renvoie des pointeurs structurés vers les passages. C'est l'API qui extrait le texte cité, donc le pointeur est toujours valide. Les deux autres vérifications restent à ta charge.
+Tu peux écrire « cite tes sources » dans le prompt. Claude donnera des références, parfois inexactes : un titre approximatif, un numéro de page inventé. La fonction **Citations** règle ce point. Tu fournis des blocs de documents avec `citations.enabled`, et l'API renvoie des pointeurs structurés : l'endroit exact de chaque passage cité. C'est elle qui extrait le texte cité, donc le pointeur est toujours valide. Deux autres vérifications restent à ta charge.
 
 ```flow
-title: L'API garantit une condition sur trois
-caption: Pour qu'une phrase citée soit digne de confiance, les trois réponses doivent être « oui ».
+title: L'API garantit une condition sur trois, les deux autres sont à toi
+caption: Une phrase citée n'est digne de confiance que si les trois réponses sont « oui ».
 dir: TB
-node p "Une phrase citée\n« repas à 40 euros refusé »" claude
-node a "Le passage existe ?\nl'API le garantit" ok
-node b "Il prouve la phrase ?\nun juge calibré ou un humain" human
-node c "Il est en vigueur ?\ndate et version à comparer" data
+node p "Une phrase citée par Claude\n« repas à 40 euros refusé »" claude
+node a "Le passage cité existe ?\nl'API le garantit" ok
+node b "Il prouve la phrase ?\nà contrôler par un juge calibré ou un humain" human
+node c "Il est en vigueur ?\nton code compare date et version" code
+node ok "Phrase digne de confiance" ok
+node ko "Phrase à corriger\nou à retirer" danger
 p -> a
-p -> b
-p -> c
+a -> b "toujours oui"
+b -> c "oui"
+c -> ok "oui"
+b -> ko "non"
+c -> ko "non"
 ```
 
 | Tu fournis | Plus petite unité citable | Pointeur renvoyé |
 |---|---|---|
 | Document en texte brut | La phrase | Positions de caractères (`char_location`) |
 | PDF qui contient du texte | La phrase | Numéros de page (`page_location`) |
-| Document à contenu personnalisé | Le bloc que tu as découpé | Indices de blocs (`content_block_location`) |
+| Document à contenu personnalisé (*custom content*) | Le bloc que tu as découpé | Indices de blocs (`content_block_location`) |
 | Bloc `search_result` | Le bloc que tu as découpé | Source, titre et indices de blocs (`search_result_location`) |
 
 Pour un RAG, `search_result` est le plus direct. Ton outil de recherche renvoie ses passages sous cette forme, et chaque citation porte la source et le titre que tu as fournis. Ici, `moteur` et `SEUIL` sont à définir.
 
 ```python
 def chercher(question, session):
+    # groupes : ne chercher que dans les documents permis à cet utilisateur
     passages = moteur.recherche(question, groupes=session.groupes, k=12)
     if not passages or passages[0].score < SEUIL:
         return [{"type": "text", "text": "Aucun document pertinent trouvé."}]
@@ -100,10 +106,10 @@ Avec un `search_result` ou un document à contenu personnalisé, `cited_text` co
 
 - **Tout ou rien.** Dans une requête, tu actives les citations sur tous les `search_result` ou sur aucun. La même règle vaut pour les documents. Et si l'outil de recherche web est présent dans la requête, tes `search_result` doivent tous avoir les citations activées.
 - **Pas de mélange dans un résultat d'outil.** Un `tool_result` qui contient un `search_result` ne contient que ce type de bloc. Un bloc de texte à côté provoque une erreur.
-- **Incompatible avec les sorties structurées** (*structured outputs*). Demander `output_config.format` et des citations renvoie une erreur 400. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
+- **Incompatible avec les sorties structurées** (*structured outputs*). Demander à la fois des citations et un schéma JSON (`output_config.format`) renvoie une erreur 400. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
 - **Un prompt « réponds seulement en JSON »** ne provoque pas d'erreur, mais les citations peuvent disparaître.
-- **Du texte seulement.** Un PDF scanné sans texte extractible ne peut pas être cité. Il faut d'abord en reconnaître les caractères (OCR).
-- **Dans Managed Agents**, les blocs `search_result` sont acceptés dans les résultats d'outils, mais les messages de l'agent ne portent pas de citations. Si l'utilisateur doit pouvoir ouvrir la preuve, la Messages API convient mieux.
+- **Du texte seulement.** Un PDF scanné sans texte extractible ne peut pas être cité. Il faut d'abord en reconnaître les caractères (OCR, *optical character recognition*).
+- **Dans Managed Agents**, les blocs `search_result` sont acceptés dans les résultats d'outils, mais les messages de l'agent ne portent pas de citations. Si l'utilisateur doit pouvoir ouvrir la preuve, l'API Messages convient mieux.
 - **Un coût réduit.** `cited_text` ne compte pas dans les tokens de sortie, ni dans les tokens d'entrée quand tu renvoies la conversation. Activer les citations ajoute seulement un peu de tokens d'entrée.
 
 ::: trap Une citation exacte ne prouve pas la conclusion
@@ -114,7 +120,7 @@ Claude peut citer la règle des 25 euros et en tirer une mauvaise conclusion pou
 
 Un système digne de confiance sépare trois choses dans sa réponse : ce que les sources disent, ce qu'il en déduit et ce qui manque. « La politique fixe 25 euros par repas. Elle ne mentionne pas les repas de client. Je ne peux pas confirmer ce cas. »
 
-Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'il ne sait pas. Demande-lui de n'utiliser que les passages fournis, et de signaler deux sources qui se contredisent au lieu de choisir en silence. Pour un document de plus de 20 000 tokens environ, demande-lui d'abord de recopier mot à mot les extraits utiles, puis de répondre à partir d'eux seuls. Tu peux aussi lui faire relire sa réponse et retirer chaque affirmation sans extrait à l'appui. Tout cela réduit les inventions, sans les supprimer. Pour décider de répondre ou non, il faut des signaux que ton code peut lire.
+Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'il ne sait pas. Demande-lui de n'utiliser que les passages fournis, et de signaler deux sources qui se contredisent au lieu de choisir en silence. Pour un document de plus de 20 000 tokens environ, demande-lui d'abord de recopier mot à mot les extraits utiles, puis de répondre à partir d'eux seuls. Tu peux aussi lui faire relire sa réponse et retirer chaque affirmation sans extrait à l'appui. Ces consignes réduisent les inventions, sans les supprimer. Pour décider de répondre ou non, il faut des signaux que ton code peut lire.
 
 ### Les signaux de confiance
 
@@ -124,25 +130,25 @@ Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'
 | Présence de citations sur chaque affirmation | La réponse s'appuie sur des passages | Ces passages ne prouvent pas forcément la phrase |
 | Groundedness notée par un juge | Les phrases suivent les passages | Un passage périmé réussit ce test, et le juge doit être calibré |
 | Accord entre plusieurs générations | La réponse est stable | Une erreur peut être stable aussi, et il faut payer plusieurs appels |
-| Contrôle déterministe | Le montant figure dans `cited_text`, ou le code produit existe | Il ne couvre que ce qu'une règle peut vérifier |
+| Contrôle déterministe (*deterministic check*), une règle appliquée par du code | Le montant figure dans `cited_text`, ou le code produit existe | Il ne couvre que ce qu'une règle peut vérifier |
 | Confiance déclarée (« sûr à 95 % ») | Le modèle se dit sûr de lui | Ce score est souvent mal calibré |
 
-Un signal est **calibré** quand son chiffre correspond à la réalité : parmi les réponses notées 0,9, neuf sur dix sont justes. Vérifie-le sur des réponses étiquetées : regroupe-les par tranche de score, puis compare chaque tranche à la part de réponses justes. Si les réponses « sûres à 95 % » sont justes dans 70 % des cas, ce chiffre ne peut pas piloter une décision.
+Un signal est **calibré** (*calibrated*) quand son chiffre correspond à la réalité : parmi les réponses notées 0,9, neuf sur dix sont justes. Vérifie-le sur des réponses étiquetées, dont tu sais si elles sont justes. Regroupe-les par tranche de score, puis compare chaque tranche à sa part de réponses justes. Si les réponses « sûres à 95 % » sont justes dans 70 % des cas, ce chiffre ne peut pas piloter une décision.
 
 ::: key
 Combine un signal de **recherche** (un document en parle), un signal de **lien** (la phrase suit le document) et, quand c'est possible, un contrôle **déterministe**. La confiance déclarée par le modèle ne suffit jamais seule.
 :::
 
 ```flow
-title: Trois signaux avant de répondre, sans la confiance déclarée
-caption: Le code lit les signaux et décide. Un seul « non » suffit pour s'abstenir.
+title: Un seul signal négatif suffit pour s'abstenir
+caption: Ton code lit trois signaux (recherche, lien, règle) et décide. Il ignore la confiance que le modèle déclare.
 dir: TB
 node r "Recherche : un document en parle ?\nnote du premier passage au-dessus du seuil" plain
 node g "Claude rédige\navec des citations" claude
 node l "Lien : chaque affirmation est citée ?" plain
 node d "Règle : le montant annoncé est cité ?\nle code le cherche dans cited_text" plain
 node ok "Répondre\navec les sources" ok
-node abs "S'abstenir\nou escalader" human
+node abs "S'abstenir\nou transmettre à un humain" human
 r -> g "oui"
 g -> l
 l -> d "oui"
@@ -154,11 +160,11 @@ d -> abs "non"
 
 ### Choisir le seuil d'abstention
 
-Plus le seuil est haut, moins le système répond, et plus ses réponses sont justes. Prends 1 000 questions étiquetées. Une escalade coûte 4 euros, une erreur 40 euros.
+Le seuil d'abstention (*abstention threshold*) est la note sous laquelle le système ne répond pas. Plus il est haut, moins le système répond, et plus ses réponses sont justes. Prends 1 000 questions dont tu connais la bonne réponse. Une escalade coûte 4 euros, une erreur 40 euros.
 
 ```stack
 title: Le bon seuil minimise la somme des erreurs et des escalades
-caption: Coût pour 1 000 questions. Les erreurs sont en rouge, les escalades en orange, et les économies en pointillé.
+caption: Coût pour mille questions. En rouge, les erreurs. En orange, les escalades vers un humain. En pointillés, l'économie par rapport à la première ligne.
 row "Aucun seuil, 180 erreurs : 7 200 €"
 seg "Erreurs" 7200 danger "7 200 €"
 row "Seuil 0,5, 70 erreurs et 120 escalades : 3 280 €"
@@ -173,9 +179,9 @@ seg "Économisé" 5160 plain "5 160 €"
 
 Refais le calcul avec une erreur à 10 euros, et le meilleur seuil change :
 
-| Seuil | Réponses données | Réponses fausses | Coût si une erreur coûte 40 € | Coût si une erreur coûte 10 € |
+| Seuil | Réponses données | Réponses fausses | Coût si une erreur coûte 40 € | Coût si une erreur coûte 10 € (escalades + erreurs) |
 |---|---|---|---|---|
-| Aucun | 1 000 | 180 | 7 200 € | 180 × 10 = 1 800 € |
+| Aucun | 1 000 | 180 | 7 200 € | 0 + 1 800 = 1 800 € |
 | 0,5 | 880 | 70 | 3 280 € | 480 + 700 = **1 180 €** |
 | 0,8 | 610 | 12 | **2 040 €** | 1 560 + 120 = 1 680 € |
 
@@ -188,10 +194,10 @@ Prends une question dont tu connais les bons passages. Le corpus en contient **4
 ```stack
 title: Dans chaque barre, la part verte est la métrique
 caption: Ce sont les trois mêmes passages en vert. Seul le total auquel on les compare change.
-row "Precision : parmi les 5 passages renvoyés"
+row "Precision 0,60 : 3 des 5 passages renvoyés"
 seg "3 bons" 3 ok
 seg "2 hors sujet" 2 data
-row "Recall : parmi les 4 bons passages du corpus"
+row "Recall 0,75 : 3 des 4 bons passages existants"
 seg "3 trouvés" 3 ok
 seg "1 manqué" 1 danger
 ```
@@ -208,19 +214,19 @@ seg "1 manqué" 1 danger
 Chaque métrique surveille un point précis du pipeline :
 
 ```flow
-title: Chaque étape a sa métrique
+title: La première métrique qui chute désigne l'étape en panne
 caption: Si une métrique chute alors que la précédente tient, la panne est entre les deux.
-dir: LR
-node a "150 candidats\nrecall@150" code
-node b "15 passages envoyés\nprecision@15, nDCG" ext
-node c "Réponse de Claude\ngroundedness" claude
-node d "Utilisateur\nanswer relevance" human
+dir: TB
+node a "150 candidats\nrecall@150 : a-t-on tout trouvé ?" data
+node b "15 passages envoyés\nprecision@15, nDCG : sont-ils bons ?" data
+node c "Réponse de Claude\ngroundedness : suit-elle les passages ?" claude
+node d "Utilisateur\nanswer relevance : a-t-il sa réponse ?" human
 a -> b "reranking"
-b -> c "lecture"
-c -> d
+b -> c "lecture par Claude"
+c -> d "affichage"
 ```
 
-Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Seul un agent qui relance une autre recherche peut encore le trouver. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
+Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Seul un agent qui relance une autre recherche peut encore trouver ce passage. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
 
 Groundedness et answer relevance se lisent ensemble. « Je ne trouve pas l'information » n'invente rien, mais ne répond pas à la question. Une réponse inventée peut répondre à la question sans être ancrée.
 
@@ -231,8 +237,8 @@ Pour calculer ces métriques, il te faut un **golden set** : des questions réel
 Une réponse est fausse. Avant de toucher au prompt, prends le passage qui contenait la bonne réponse et cherche **où il a disparu**.
 
 ```flow
-title: Où le bon passage a-t-il disparu ?
-caption: La première réponse « non » désigne l'étape à réparer.
+title: La première réponse « non » désigne l'étape à réparer
+caption: On suit le passage qui contient la bonne réponse, de la source jusqu'à Claude.
 dir: TB
 node a "Dans la source ?\nle document existe et il est à jour" plain
 node ax "Document à écrire\nou à mettre à jour" human
@@ -241,7 +247,7 @@ node bx "Ingestion\nou chunking" data
 node c "Parmi les candidats ?\nles 150 de la recherche" plain
 node cx "Recherche\nou filtre de droits" code
 node d "Envoyé à Claude ?\naprès le reranker" plain
-node dx "Reranking\nou nombre de passages envoyés" ext
+node dx "Reranking\nou nombre de passages envoyés" code
 node e "Génération\nprompt ou modèle" claude
 a -> ax "non"
 a -> b "oui"
@@ -267,7 +273,7 @@ Tu fais la même chose quand tu suis un paquet réseau : tu cherches le dernier 
 | Claude répond sans aucun passage pertinent | Abstention | Lire la note du premier passage | Fixer un seuil sous lequel le système s'abstient |
 | La réponse suit une version périmée | Ingestion | Comparer la date citée et la date en vigueur | Retirer l'ancienne version si plus aucun cas ne l'utilise. Sinon, garder les deux avec leurs dates de validité et filtrer sur la date du cas |
 
-Le test du **passage donné à la main** (*oracle context*) est le plus rentable. Envoie seulement le bon passage, avec la même question et le même prompt. Si la réponse devient juste, Claude sait répondre avec ce prompt : cherche en amont. Soit le passage manquait dans le contexte, soit il était noyé parmi d'autres. Si elle reste fausse, la génération est à corriger.
+Le test du **passage donné à la main** (*oracle context*) est le plus rentable. Envoie seulement le bon passage, avec la même question et le même prompt. Si la réponse devient juste, Claude sait répondre avec ce prompt : cherche en amont. Soit le passage manquait dans le contexte, soit il était noyé parmi d'autres. Si la réponse reste fausse, corrige la génération.
 
 ### Quand la cause n'est pas le retrieval
 

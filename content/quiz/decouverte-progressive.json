@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelles sont les deux questions pour décider de charger ou de différer ?",
-      "a": "Est-ce gros ? Est-ce que presque chaque requête s'en sert ? On diffère ce qui est gros **et** rare."
+      "a": "Est-ce gros ? Presque chaque requête s'en sert-elle ? On diffère ce qui est gros **et** rare."
     },
     {
       "q": "Quel contenu ne faut-il jamais différer ?",
@@ -139,7 +139,7 @@
         {
           "t": "La liste d'outils change à chaque tour, donc l'historique n'est plus en cache",
           "ok": true,
-          "why": "`tools` est rendu en premier, et le cache compare le début de la requête. Plus la conversation est longue, plus la relecture au prix fort coûte."
+          "why": "`tools` ouvre la requête, et le cache en compare le début. Plus la conversation est longue, plus la relecture au prix fort coûte."
         }
       ],
       "takeaway": "Une liste d'outils se fixe au début. Pour la faire grandir, `defer_loading` ajoute à la fin."
@@ -247,7 +247,7 @@
         {
           "t": "Ton code décrit la nouvelle capacité au début du system prompt",
           "ok": false,
-          "why": "Le system prompt est rendu avant l'historique, donc l'historique entier est relu. À faire entre deux conversations."
+          "why": "Le system prompt se place avant l'historique, donc l'historique entier est relu. À faire entre deux conversations."
         }
       ],
       "takeaway": "Ajouter à la fin conserve le cache. Toucher à `tools` ou au system prompt le perd."

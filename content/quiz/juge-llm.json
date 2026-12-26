@@ -9,7 +9,7 @@
     {"q": "Quel est le plafond pratique de l'accord d'un juge ?", "a": "L'accord des experts entre eux. S'il est faible, la rubric est ambiguë : il faut la préciser avant de régler le juge."},
     {"q": "À quoi sert un lot étalon ?", "a": "Ce sont des sorties figées, avec leurs notes humaines, qu'on fait rejuger à chaque changement. Si l'accord bouge sur des sorties identiques, c'est le juge qui a dérivé."},
     {"q": "Pourquoi un bon juge peut-il bloquer surtout à tort ?", "a": "Si le défaut est rare, les faux positifs viennent d'une masse énorme de bonnes réponses. À 2 % de défauts, 90 % de détection et 5 % de faux positifs, 27 % seulement des blocages sont justifiés."},
-    {"q": "Dans quel ordre donne-t-on du pouvoir à un juge ?", "a": "Shadow, puis conseil, puis blocage critère par critère avec un recours. L'irréversible reste à une règle déterministe ou à un humain."},
+    {"q": "Dans quel ordre donne-t-on du pouvoir à un juge ?", "a": "Shadow mode, puis conseil, puis blocage critère par critère avec un recours. L'irréversible reste à une règle déterministe ou à un humain."},
     {"q": "Pourquoi demander la justification avant la note, et jamais après ?", "a": "Le modèle écrit dans l'ordre. Placée avant, l'analyse prépare le verdict. Placée après, elle défend une note déjà choisie. Dans le schéma : extrait, courte justification, puis `verdict`, tous obligatoires."},
     {"q": "Qu'est-ce qu'une paire de contrôle ?", "a": "Deux versions d'un même contenu où un seul facteur change : place, longueur, ton, mise en forme ou style. Si le verdict bouge au-delà du bruit habituel du juge, ce facteur est un biais."}
   ],
@@ -88,7 +88,7 @@
     {
       "id": "juge-08", "obj": ["A4.3"], "type": "single", "level": 2, "stem": "Un juge note l'utilité de chaque réponse de support, une par une, de 1 à 10. Un nouveau prompt double la longueur des réponses, et la note moyenne passe de 6,8 à 7,9. Le taux de résolution au premier contact n'a pas bougé. Quel test dit si la hausse vient du juge ?",
       "options": [
-        {"t": "Lui faire noter des réponses et leur version délayée, à contenu égal", "ok": true, "why": "Si la version délayée gagne des points, le juge récompense la longueur. C'est un biais de verbosité."},
+        {"t": "Lui faire noter des réponses et leur version rallongée, à contenu égal", "ok": true, "why": "Si la version rallongée gagne des points, le juge récompense la longueur. C'est un biais de verbosité."},
         {"t": "Lui faire noter les mêmes réponses présentées dans l'ordre inverse", "ok": false, "why": "Il note une seule réponse à la fois, donc il n'y a pas de place à favoriser. Bon test pour une comparaison par paires."},
         {"t": "Lui faire noter à nouveau le lot étalon figé du mois dernier", "ok": false, "why": "Le juge n'a pas changé, donc le lot donnerait à peu près les mêmes notes. Bon test après une mise à jour du juge."},
         {"t": "Faire noter les réponses par un modèle d'un autre fournisseur", "ok": false, "why": "Un autre juge peut avoir le même goût pour la longueur. Bon test pour une auto-préférence."}
@@ -109,7 +109,7 @@
     {
       "id": "juge-10", "obj": ["A4.3", "D5.2"], "type": "single", "level": 3, "stem": "Un juge note l'exactitude de chaque réponse d'un assistant, une par une. Un nouveau prompt interdit à l'assistant d'écrire « je crois » ou « il me semble ». Les réponses gardent la même longueur, et la part jugée exacte passe de 71 % à 83 %. Une vérification humaine contre la documentation trouve 70 % de réponses exactes avant comme après. Quel test montre la cause de la hausse ?",
       "options": [
-        {"t": "Lui faire noter les mêmes réponses, en version courte puis délayée", "ok": false, "why": "La longueur n'a pas changé entre les deux prompts. Bon test pour un biais de verbosité."},
+        {"t": "Lui faire noter les mêmes réponses, en version courte puis rallongée", "ok": false, "why": "La longueur n'a pas changé entre les deux prompts. Bon test pour un biais de verbosité."},
         {"t": "Lui faire noter à nouveau les réponses produites par l'ancien prompt", "ok": false, "why": "Le juge est le même, donc on retrouverait à peu près 71 %. Bon test si le juge avait changé entre les deux mesures."},
         {"t": "Lui faire noter les mêmes réponses, en version hésitante puis assurée", "ok": true, "why": "Seul le ton varie dans chaque paire. Si la version assurée passe plus souvent, le juge récompense l'assurance, pas l'exactitude."},
         {"t": "Lui faire comparer les réponses deux par deux, dans les deux ordres", "ok": false, "why": "Il note une réponse à la fois, donc aucune place ne peut l'influencer. Bon test pour un biais de position."}

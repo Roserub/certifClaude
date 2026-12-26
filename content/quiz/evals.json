@@ -14,7 +14,7 @@
     {"q": "`recall@20` excellent, `recall@3` médiocre : où est le défaut du retrieval ?", "a": "Dans l'ordre. Le bon passage est trouvé mais mal classé. MRR et nDCG le montrent aussi, et un reranking est la correction naturelle."},
     {"q": "Un document a 12 champs, justes à 97 % chacun. Combien de documents sont entièrement justes ?", "a": "Environ 69 %, si les erreurs sont indépendantes (0,97 puissance 12). Si un seul champ faux fait rejeter le document, c'est ce chiffre qui pilote."},
     {"q": "Comment mesurer ce qui manque dans un résumé ou une traduction ?", "a": "Partir de la **source** : lister les éléments obligatoires, puis compter ceux que l'on retrouve. Noter seulement la sortie laisse passer les omissions."},
-    {"q": "Comment reconnaître un indicateur indirect (*proxy metric*) qui trompe ?", "a": "Il peut monter alors que les dossiers restent mal réglés : longueur des réponses, satisfaction seule, score d'un benchmark public. Il sert de signal d'appoint, jamais de critère de release."},
+    {"q": "Comment reconnaître une métrique indirecte (*proxy metric*) qui trompe ?", "a": "Elle peut monter alors que les dossiers restent mal réglés : longueur des réponses, satisfaction seule, score d'un benchmark public. Elle sert de signal d'appoint, jamais de critère de release."},
     {"q": "Evals vertes et production mauvaise, sur les mêmes questions. Que comparer d'abord ?", "a": "Les deux requêtes telles qu'elles partent : modèle servi, effort, `max_tokens`, version du prompt et des outils, index, filtres de droits. Ensuite, évaluer le lot versionné qui sera déployé."}
   ],
   "questions": [

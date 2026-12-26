@@ -147,7 +147,7 @@
         {"t": "Ajouter un breakpoint au milieu du rapport, par sécurité", "ok": false, "why": "Aucune entrée n'existe encore quand les requêtes partent. Bon remède quand un tour ajoute plus de 20 blocs."},
         {"t": "Déplacer le breakpoint après la grille d'analyse", "ok": false, "why": "Chaque préfixe finirait par une grille différente. Bon choix si chaque grille servait à plusieurs questions."}
       ],
-      "takeaway": "Des requêtes identiques parties ensemble écrivent toutes. Laisse la première ouvrir le cache."
+      "takeaway": "Des requêtes au même préfixe, parties ensemble, écrivent toutes. Laisse la première ouvrir le cache."
     },
     {
       "id": "caching-11", "obj": ["A4.6"], "type": "single", "level": 2,

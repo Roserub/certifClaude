@@ -20,9 +20,9 @@ sources:
 ## En une minute
 
 - Un incident LLM peut se dérouler **sans une seule erreur technique** : latence normale, HTTP 200 partout, et des réponses fausses ou des actions indues.
-- **Mitiger d'abord (arrêter le dommage), comprendre ensuite.** Le kill switch (interrupteur d'urgence), le rollback et le mode dégradé n'ont pas besoin de la cause racine (*root cause*).
+- **Mitiger d'abord (arrêter le dommage), comprendre ensuite.** Le kill switch (interrupteur d'urgence), le rollback et le mode dégradé (service réduit, par exemple en lecture seule) n'ont pas besoin de la cause racine (*root cause*).
 - La gravité dépend de l'**irréversibilité** et de la poursuite du dommage, pas du taux d'erreurs.
-- Un rollback porte sur un **ensemble versionné** : prompt, modèle, outils, réglages, corpus. Revenir sur le prompt seul peut créer une panne neuve.
+- Un rollback porte sur un **ensemble versionné** : prompt, modèle, outils, réglages, corpus. Revenir sur le prompt seul peut créer une nouvelle panne.
 - L'incident est clos quand il existe un cas de régression, une alerte qui l'aurait vu plus tôt, et des actions avec un responsable et une date.
 
 ## Ce qui change avec un système LLM
@@ -34,7 +34,7 @@ Un service classique tombe en panne bruyamment : 500, pods en CrashLoopBackOff, 
 | L'alerte part des erreurs et de la latence | Il faut aussi des signaux de **qualité** et d'**action** : refus, réponses sans source, nombre de remboursements |
 | On annule le dernier déploiement de code | Le changement peut être un prompt, un index, une description d'outil, un serveur MCP tiers ou un modèle |
 | Rétablir le service arrête le dommage | Les courriels envoyés, la mémoire écrite et les fiches modifiées restent |
-| Un test reproduit la panne | La panne est un **taux**. On la rejoue N fois, voir [le diagnostic](#/m/diagnostic) |
+| Un test reproduit la panne | La panne n'apparaît que dans une **part** des essais. On la rejoue N fois, voir [le diagnostic](#/m/diagnostic) |
 | Les logs disent ce qui s'est passé | Il faut la trace complète, avec ses contraintes de confidentialité |
 
 ```flow
@@ -42,7 +42,7 @@ title: On arrête le dommage à l'étape 3, on comprend à l'étape 6
 caption: Mitigation et communication partent en parallèle. La cause racine attend que le dommage soit arrêté.
 dir: TB
 node d "1. Détecter\nsignal technique, qualité, action" data
-node t "2. Trier\ngravité, périmètre, en cours ?" human
+node t "2. Trier\ngravité, périmètre" human
 node m "3. Mitiger\narrêter le dommage" danger
 node c "4. Communiquer\nimpact et prochain point" human
 node r "5. Rétablir\nretour progressif, vérifié" ok
@@ -82,18 +82,19 @@ Cinq questions, en cinq minutes, dans cet ordre.
 4. **Qu'est-ce qui a changé ?** Prompt, modèle, outil, index, configuration, trafic.
 5. **Chez nous ou chez le fournisseur ?** Compare tes erreurs avec la page d'état.
 
-Pour savoir si le fournisseur est en cause, la page d'état ne suffit pas. Deux comparaisons permettent de trancher. Regarde d'abord la durée des **seuls appels au modèle**, avant et après le début du problème : si elle n'a pas bougé, l'attente vient d'ailleurs, par exemple de la recherche ou d'un outil. Regarde ensuite le **même modèle dans un autre service** qui ne partage pas tes composants : s'il est lent aussi, le modèle ou la plateforme est en cause. Le temps de réponse total, lui, mélange tout et ne désigne personne.
+Pour savoir si le fournisseur est en cause, la page d'état ne suffit pas : fais deux comparaisons. Regarde d'abord la durée des **seuls appels au modèle**, avant et après le début du problème : si elle n'a pas bougé, l'attente vient d'ailleurs, par exemple de la recherche ou d'un outil. Regarde ensuite le **même modèle dans un autre service** qui ne partage pas tes composants : s'il est lent aussi, le modèle ou la plateforme est en cause. Le temps de réponse total, lui, mélange tout et ne désigne personne.
 
 La gravité se note ici de SEV1, la pire, à SEV3 (*severity*). Chaque entreprise a son échelle : écris la tienne avant l'incident.
 
 ```matrix
-title: Irréversible ou étendu : SEV2. Les deux à la fois, ou une fuite de données : SEV1
-x "Le dommage est" "réversible" "irréversible"
-y "Il touche" "peu de monde" "beaucoup de monde"
+title: Un dommage irréversible ou étendu est un SEV2, les deux à la fois un SEV1
+caption: SEV1 est la gravité la plus haute, SEV3 la plus basse. Une fuite de données fait exception : elle est un SEV1 dès la première personne.
+x "Dommage" "réversible" "irréversible"
+y "Personnes touchées" "peu" "beaucoup"
 tl "SEV2" "Réponses fausses à grande échelle. Mitiger dans l'heure." human
 tr "SEV1" "Paiements, envois ou suppressions en masse. Couper tout de suite." danger
 bl "SEV3" "Qualité dégradée sur un cas rare. Traiter en journée."
-br "SEV2, ou SEV1 si fuite de données" "Un virement à tort est un SEV2. Un seul dossier exposé à un tiers est un SEV1." human
+br "SEV2, ou SEV1 si fuite" "Un virement à tort est un SEV2. Un seul dossier exposé à un tiers est un SEV1." human
 ```
 
 ::: trap « Seulement 0,3 % des réponses »
@@ -102,7 +103,7 @@ Un taux faible rassure à tort. Sur 200 000 conversations par jour, 0,3 % font 6
 
 ## Mitiger avant la cause racine
 
-La tentation est d'ouvrir la trace et de corriger le prompt. C'est une erreur de priorité : tu prépares un changement non testé pendant que le dommage continue. Choisis d'abord le geste le plus petit qui **arrête** le dommage.
+Tu es tenté d'ouvrir la trace et de corriger le prompt. C'est une erreur de priorité : tu prépares un changement non testé pendant que le dommage continue. Choisis d'abord le geste le plus petit qui **arrête** le dommage.
 
 | Geste | Quand | Ce que tu perds |
 |---|---|---|
@@ -117,7 +118,8 @@ La tentation est d'ouvrir la trace et de corriger le prompt. C'est une erreur de
 | **Arrêt complet** | Fuite de données, action incontrôlée | Le service |
 
 ```flow
-title: Quatre questions pour choisir la première mitigation
+title: Quatre questions suffisent pour choisir la première mitigation
+caption: On suit les questions de haut en bas, jusqu'au premier geste en vert. L'ensemble, c'est le prompt, le modèle, les outils et les réglages déployés avec lui.
 dir: TB
 node q "Le dommage continue ?" plain
 node p "Panne du fournisseur ?" plain
@@ -148,7 +150,7 @@ v -> g "non"
 
 C'est un interrupteur que le harness lit **à chaque appel**. On le change sans déploiement, par outil et par client. Le contrôle est dans le code : l'outil n'est plus exécuté, et Claude reçoit un résultat clair, par exemple « indisponible, transmets à un conseiller ». Une phrase dans le prompt (« n'utilise plus cet outil ») n'est pas un kill switch.
 
-Un interrupteur jamais essayé est une hypothèse. Actionne-le lors d'un exercice trimestriel, en production, à une heure calme.
+Rien ne dit qu'un interrupteur jamais essayé fonctionne. Actionne-le lors d'un exercice trimestriel, en production, à une heure calme.
 
 ### Ce qu'un rollback doit couvrir
 
@@ -156,13 +158,13 @@ Prompt, identifiant du modèle, définitions d'outils, réglages et version de l
 
 **La durée du retour compte.** Si le prompt est compilé dans l'image, revenir en arrière demande un build et un déploiement, souvent une heure. Range les versions publiées dans une configuration que le service lit à l'exécution : le rollback devient un changement de numéro de version. Garde la revue et les evals à la publication, pas au moment du retour vers une version déjà validée.
 
-Trois effets de bord à prévoir :
+Un rollback a trois limites :
 
 - **Les sessions en cours gardent leur configuration.** Avec Managed Agents, une session est attachée à une version de l'agent à sa création. Revenir en arrière protège donc les nouvelles sessions. Dans une session ouverte, on peut changer les outils, pas le modèle ni le system prompt : interromps-la et remplace-la.
 - **Le cache repart de zéro**, donc la consommation d'entrée monte pendant quelques minutes. Vérifie ta marge de quota avant de déplacer tout le trafic.
 - **Les données écrites restent.** Mémoire, fiches et courriels demandent leur propre réparation.
 
-Pour des **données fausses déjà écrites**, fais trois gestes avant de fermer l'incident. Retrouve les lignes écrites par la version fautive grâce à son numéro de version dans les traces, exporte-les, puis mets-les en quarantaine et recalcule-les. Cherche ensuite **qui les a lues** : une règle d'accès ou un autre agent a pu agir dessus, et cet effet se corrige à part. Évite de restaurer toute la base : tu effacerais aussi le travail correct fait par d'autres pendant l'incident.
+Répare les **données fausses déjà écrites** avant de fermer l'incident. Retrouve les lignes de la version fautive grâce au numéro de version noté dans les traces, exporte-les, mets-les en quarantaine, puis recalcule-les. Cherche ensuite **qui les a lues** : une règle d'accès ou un autre agent a pu agir d'après elles, et cet effet se corrige à part. Évite de restaurer toute la base : tu effacerais aussi le travail correct fait par d'autres pendant l'incident.
 
 Enfin, **fige les preuves** avant de nettoyer : traces des cas touchés, version déployée, extrait de la mémoire. Purger trop vite supprime la cause avec le symptôme.
 
@@ -178,7 +180,7 @@ Le contenu change selon le public, pas les faits.
 |---|---|---|
 | **Équipes** : support, technique | Les faits techniques, le geste en cours, la consigne à appliquer | « `issue_voucher` coupé à 14 h 31, rollback en cours. Traitez les demandes de bon à la main » |
 | **Direction** | L'impact chiffré, le risque, la décision attendue, la prochaine échéance | « 312 bons émis, environ 14 600 € de trop. À décider avant 17 h : les honorer ou non » |
-| **Clients** | L'effet vécu, le contournement, l'heure du prochain point | Le message utile ci-dessus |
+| **Clients** | L'effet vécu, le contournement, l'heure du prochain point | Le message « utile » ci-dessous |
 
 Tous les messages partent de **la même source de faits**, la chronologie tenue par la personne qui note. **Un seul porte-parole** les envoie. Tant que la cause n'est pas prouvée, écris « cause en cours de vérification ».
 
@@ -188,7 +190,7 @@ Tous les messages partent de **la même source de faits**, la chronologie tenue 
 **Utile** : « Entre 14 h 00 et 14 h 31, l'assistant a accordé des bons d'achat par erreur. L'émission est suspendue, un conseiller traite les demandes. Les bons déjà reçus restent valables. Prochain point à 15 h 30. »
 :::
 
-**La page d'état du fournisseur** se trouve sur `status.claude.com`, avec un résumé lisible par une machine (`/api/v2/summary.json`). Utilise-la pour confirmer une hypothèse, pas pour déclencher ton fallback. Une page d'état est mise à jour quand quelqu'un a constaté le problème, donc après son début, d'un délai que tu ne connais pas. Tes propres mesures n'attendent pas ce délai. Une page verte n'écarte donc pas le fournisseur, et une page rouge ne prouve pas que ta panne vient de lui. Si tu passes par Amazon Bedrock ou Google Cloud, consulte aussi la page d'état de ce cloud. Si tu contactes le support, joins les identifiants de requête (`request-id`) : ils permettent de retrouver tes appels.
+**La page d'état du fournisseur** se trouve sur `status.claude.com`, avec un résumé lisible par une machine (`/api/v2/summary.json`). Utilise-la pour confirmer une hypothèse, pas pour déclencher ton fallback. Elle est mise à jour quand quelqu'un a constaté le problème, donc avec un retard que tu ne connais pas. Une page verte n'écarte donc pas le fournisseur, et une page rouge ne prouve pas que ta panne vient de lui. Si tu passes par Amazon Bedrock ou Google Cloud, consulte aussi la page d'état de ce cloud. Si tu contactes le support, joins les identifiants de requête (`request-id`) : ils permettent de retrouver tes appels.
 
 **Ta page d'état** décrit l'effet pour tes utilisateurs, pas le nom de ton fournisseur. Si des données personnelles ont fui, un délai légal court dès que tu en as connaissance. Préviens le juridique dès le triage, pas à la fin, voir [la conformité](#/m/conformite).
 
@@ -199,8 +201,8 @@ Un voyagiste a un assistant qui peut émettre des bons d'achat avec l'outil `iss
 | Heure | Ce qui se passe | Pourquoi |
 |---|---|---|
 | 14 h 00 | Version 42 déployée à 100 %. Le prompt demande d'être « plus généreux avec les clients mécontents » | Un changement de texte, jugé sans risque |
-| 14 h 21 | Alerte : 9 % des conversations émettent un bon. Aucune erreur, latence normale | Compteur métier, fenêtre de 15 minutes |
-| 14 h 24 | L'astreinte ouvre le canal et nomme un responsable | Un seul décideur |
+| 14 h 21 | Alerte : 9 % des conversations émettent un bon. Aucune erreur, latence normale | Un compteur métier surveille les 15 dernières minutes |
+| 14 h 24 | L'astreinte ouvre le canal et nomme un responsable | Une seule personne décide |
 | 14 h 27 | Triage : ça continue, c'est de l'argent, le bon part par courriel. Page du fournisseur verte. Un déploiement à 14 h 00. **SEV1** | Irréversible, étendu et en cours |
 | 14 h 31 | Kill switch sur `issue_voucher`. Les demandes partent vers les conseillers | Le geste le plus petit qui arrête le dommage |
 | 14 h 33 | Vérification : zéro bon depuis 14 h 31. Export des traces | Contrôler l'effet, garder les preuves |
@@ -213,16 +215,17 @@ Un voyagiste a un assistant qui peut émettre des bons d'achat avec l'outil `iss
 | Lendemain | Cause : la phrase ajoutée, seule, fait passer le taux de 2 à 9 % au rejeu. La nouvelle description d'outil est sans effet | Une variable à la fois |
 | J+3 | Postmortem, cinq actions avec responsables | Boucle d'apprentissage |
 
-Regarde où le temps est parti : 21 minutes de détection sur 31 minutes d'exposition.
+Regarde où le temps est parti : la détection (*time to detect*) a pris 21 minutes sur 31.
 
 ```stack
 title: La détection a pris les deux tiers des 31 minutes d'exposition
+caption: De 14 h 00, déploiement de la version fautive, à 14 h 31, coupure de l'outil qui émet les bons.
 seg "Détection" 21 danger "21 min"
 seg "Triage" 6 human "6 min"
 seg "Arrêt" 4 ok "4 min"
 ```
 
-Gagner deux minutes sur le kill switch aurait peu changé. Déployer d'abord sur 5 % du trafic aurait divisé le dommage par vingt environ, à détection égale. Encore faut-il que l'alerte compare les versions entre elles. Avec 5 % du trafic à 9 % de bons et 95 % à 2 %, la moyenne générale passe de 2 à 2,35 % : l'écart du canary s'y noie.
+Gagner deux minutes sur le kill switch aurait peu changé. Déployer d'abord sur 5 % du trafic aurait divisé le dommage par vingt environ, pour la même durée de détection. Encore faut-il que l'alerte compare les versions entre elles. Avec 5 % du trafic à 9 % de bons et 95 % à 2 %, la moyenne générale passe de 2 à 2,35 % : l'écart du canary s'y noie.
 
 ## Le runbook type
 
@@ -254,7 +257,7 @@ Chaque ligne se vérifie. Un runbook qui dit « analyser les logs et corriger »
 
 ### Cinq pannes à préparer
 
-Écris une fiche pour chacune, en cinq parties. Les seuils ci-dessous sont des exemples, à fixer selon tes engagements.
+Écris une fiche pour chacune. Les seuils ci-dessous sont des exemples, à fixer selon tes engagements.
 
 | Symptôme | Vérifier | Action | Rollback | Escalader si, à qui |
 |---|---|---|---|---|
@@ -268,7 +271,7 @@ Pour l'outil en panne, le danger est la **réponse de mémoire** : sans la base 
 
 ### La fiche complète pour un 429
 
-Le même code 429 recouvre des causes opposées. Réessayer tout de suite aggrave un quota de débit, et ne sert à rien contre un plafond de dépense. La première étape est donc de lire l'erreur.
+Le même code 429 recouvre des causes opposées. Réessayer tout de suite aggrave un dépassement de débit (*rate limit*), et ne sert à rien contre un plafond de dépense (*spend cap*). Commence donc par lire l'erreur.
 
 ```text
 RUNBOOK  429 en hausse
@@ -297,7 +300,7 @@ Escalade     DÉPENSE : tout de suite, responsable du compte
 
 Le code `enforced_spend_limit_reached` existe sur l'API Messages. Managed Agents renvoie le même 429 sans ce code : reconnais-le à l'absence de `retry-after`.
 
-Pour une passation, voir [l'ADR et la passation](#/m/adr-handoff).
+La remise de ces fiches à l'équipe d'exploitation est traitée dans [l'ADR et la passation](#/m/adr-handoff).
 
 ## Apprendre
 
@@ -305,15 +308,15 @@ Pour une passation, voir [l'ADR et la passation](#/m/adr-handoff).
 
 Une panne réelle est le meilleur cas de test que tu auras, parce que tu ne l'avais pas imaginée. Extrais de la trace la plus petite entrée qui la reproduit, retire les données personnelles, écris le résultat attendu, et ajoute-la à la suite.
 
-Un cas de régression est valable s'il **échoue sur la version fautive** et passe sur la version corrigée. Sans la première vérification, tu as peut-être écrit un test qui passe toujours. Comme la panne est un taux, le cas s'exécute plusieurs fois avec un seuil. Ajoute aussi quelques variantes, sinon la correction apprend le cas par cœur.
+Un cas de régression est valable s'il **échoue sur la version fautive** et passe sur la version corrigée. Sans la première vérification, tu as peut-être écrit un test qui passe toujours. Comme la panne n'apparaît que dans une part des essais, exécute le cas plusieurs fois et fixe un seuil de réussite. Ajoute aussi quelques variantes, sinon une correction taillée pour ce seul cas passera le test.
 
 ### La couverture du monitoring
 
-Pose une question au postmortem : **quel signal aurait donné l'alerte dix minutes après le début ?** Si ce signal n'existait pas, l'action est de le créer. S'il existait sans être regardé, l'action porte sur le seuil ou le destinataire. S'il a sonné et a été ignoré, réduis le bruit.
+Pose une question au postmortem : **quel signal aurait donné l'alerte dix minutes après le début ?** Si ce signal n'existait pas, l'action est de le créer. S'il existait sans être regardé, l'action porte sur le seuil ou le destinataire. S'il a sonné et a été ignoré, réduis le nombre de fausses alertes.
 
 ### Le postmortem sans blâme
 
-« Sans blâme » (*blameless*) veut dire qu'on décrit ce que chacun voyait et pourquoi son choix était raisonnable à ce moment. Écrire « Paul a mal relu le prompt » fait taire Paul la prochaine fois et laisse le trou ouvert. Écrire « un changement de prompt part à 100 % sans eval ni canary » désigne ce qu'il faut réparer.
+« Sans blâme » (*blameless*) veut dire qu'on décrit ce que chacun voyait et pourquoi son choix était raisonnable à ce moment. Écrire « Paul a mal relu le prompt » fait taire Paul la prochaine fois et ne corrige rien. Écrire « un changement de prompt part à 100 % sans eval ni canary » désigne ce qu'il faut réparer.
 
 Un bon document contient : l'impact chiffré, la chronologie, la cause racine et les facteurs qui l'ont aggravée, ce qui a bien marché, ce qui n'a tenu qu'à la chance, et les actions.
 
@@ -324,11 +327,11 @@ Un bon document contient : l'impact chiffré, la chronologie, la cause racine et
 | « Surveiller davantage » | Alerte sur le taux de bons, avec un seuil et un destinataire |
 | « Améliorer la documentation » | Kill switch testé chaque trimestre, avec une date et un responsable |
 
-Une action a un **responsable unique, une date et une preuve de fin**. Mélange les trois effets : une action qui évite, une qui détecte plus tôt, une qui limite le dommage.
+Une action a un **responsable unique, une date et une preuve de fin**. Prévois au moins une action qui évite la panne, une qui la détecte plus tôt et une qui limite le dommage.
 
 ```flow
-title: Chaque incident laisse un test, un canary et une alerte derrière lui
-caption: Les trois effets à combiner. Le test évite, l'alerte détecte, le canary limite.
+title: Un incident bien traité laisse un test, une alerte et un canary derrière lui
+caption: Suite de l'incident des bons d'achat. Le test évite le retour de la panne, l'alerte la détecte plus tôt, le canary limite le nombre de clients touchés.
 dir: TB
 node i "Traces de l'incident" danger
 node c "ÉVITER\ncas de régression" code
@@ -346,7 +349,7 @@ k -> s
 ```
 
 ::: deep Ce qu'Anthropic a changé après ses propres incidents
-Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system prompt de Claude Code. Des semaines de tests internes n'avaient rien montré. Des essais plus larges, en retirant les lignes une à une, ont révélé une baisse de qualité, et le changement a été annulé. Les engagements publiés ressemblent à ce chapitre : évaluer chaque changement de prompt modèle par modèle, laisser un temps d'observation, déployer progressivement, et faire utiliser à plus d'employés la version exacte du public. Le postmortem de 2025 ajoute des évaluations de qualité en continu sur la production réelle, pas seulement avant la mise en ligne.
+Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system prompt de Claude Code. Des semaines de tests internes n'avaient rien montré. Des essais plus larges, en retirant les lignes une à une, ont révélé une baisse de qualité, et le changement a été annulé. Les engagements publiés rejoignent ce module : évaluer chaque changement de prompt modèle par modèle, laisser un temps d'observation, déployer progressivement, et faire utiliser à plus d'employés la même version que le public. Le postmortem de 2025 ajoute des évaluations de qualité en continu sur la production réelle, pas seulement avant la mise en ligne.
 :::
 
 ::: case La mémoire qui répète un mauvais lien
@@ -356,9 +359,9 @@ Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system 
 
 **Ce qu'on élimine comme première mitigation.** Un rollback du prompt : rien n'a été déployé. Un fallback vers un autre modèle : il lirait la même mémoire. Une consigne « n'affiche pas de liens suspects » : elle dépend du modèle, et l'incident est en cours.
 
-**Décision.** Filtre de sortie dans le code, qui n'autorise que les domaines d'une liste. Gel des écritures en mémoire. Mise en quarantaine des entrées créées depuis hier, copiées d'abord pour l'enquête. Réinitialisation du mot de passe. L'analyse montre qu'une page web lue par l'agent contenait une instruction, enregistrée ensuite comme un « fait utile ».
+**Décision.** Un filtre dans le code n'affiche plus que les liens vers les domaines d'une liste. Les écritures en mémoire sont gelées. Les entrées créées depuis hier sont copiées pour l'enquête, puis mises en quarantaine. Le mot de passe est réinitialisé. L'analyse montre qu'une page web lue par l'agent contenait une instruction, enregistrée ensuite comme un « fait utile ».
 
-**La boucle.** Un cas d'injection par page web entre dans la suite de sécurité. Le contenu externe ne peut plus écrire en mémoire sans validation. Une alerte suit les domaines jamais vus.
+**Après l'incident.** Un cas d'injection par page web entre dans la suite de sécurité. Le contenu externe ne peut plus écrire en mémoire sans validation. Une alerte suit les domaines jamais vus.
 
 **Ce qu'on n'a pas fait.** Vider toute la mémoire : on aurait détruit les preuves et neuf mois de contenu légitime. Le mécanisme de l'attaque est détaillé dans [l'injection](#/m/injection-menaces).
 :::
@@ -370,10 +373,9 @@ Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system 
 - **« Revenir à l'ancien prompt »** seul est incomplet si les outils ou le modèle ont changé avec lui.
 - **« Le taux d'erreurs est normal »** n'exclut rien : un incident de qualité est en HTTP 200.
 - **« Attendre la page d'état »** retarde le fallback. Elle confirme, elle ne détecte pas.
-- **« Basculer vers l'autre plateforme »** jamais essayée ajoute un risque. File d'attente ou mode dégradé d'abord.
+- **« Basculer vers l'autre plateforme »** ajoute un risque si elle n'a jamais été essayée. Choisis la file d'attente ou le mode dégradé.
 - **« L'interface est coupée, donc tout est arrêté »** oublie les agents planifiés et les sessions en cours.
 - **« Rappeler les consignes à l'équipe »** n'est pas une action de postmortem.
-- **« Ajouter le cas à la suite de tests »** ne suffit pas si personne ne vérifie qu'il échoue sur la version fautive.
 - **« Purger la mémoire ou les logs »** avant l'export détruit les preuves.
 
 ## Fiche de révision
@@ -391,15 +393,14 @@ Le postmortem d'avril 2026 décrit une consigne de concision ajoutée au system 
 | Capacité insuffisante | Délestage : différer ou refuser le trafic non prioritaire |
 | Agents autonomes | Couper les déclencheurs, puis interrompre les sessions en cours |
 | Outil en panne | Couper cet outil. L'agent dit ce qu'il ne peut pas faire, sans répondre de mémoire |
-| 429 | Lire le code d'erreur : débit et montée se ralentissent, un plafond de dépense s'escalade |
-| Fiche de runbook | Symptôme, vérification, action, rollback, seuil d'escalade et personne à joindre |
+| 429 | Lire le code d'erreur. Débit ou montée : ralentir. Plafond de dépense : prévenir la personne qui peut le relever |
+| Fiche de runbook | Symptôme, vérification, action, rollback, seuil d'escalade (*escalation*) et personne à joindre |
 | Données contaminées | Bloquer les écritures en mémoire et dans l'index, copier, mettre en quarantaine |
-| Sessions en cours | Gardent leur version : les interrompre et les remplacer |
-| Message | Impact, consigne, prochain rendez-vous, aucune spéculation. Mêmes faits pour tous, un porte-parole, un contenu par public |
+| Sessions en cours | Elles gardent leur version : les interrompre et les remplacer |
+| Message | Impact, consigne, prochain rendez-vous, aucune spéculation. Les mêmes faits pour tous, un seul porte-parole |
 | Retour | Rejouer des cas sans action anormale, puis rouvrir par paliers de trafic |
 | Données déjà écrites | Isoler par numéro de version, recalculer, chercher qui les a lues |
-| Rollback rapide | Version lue dans la configuration à l'exécution, sans nouveau build |
-| Cas de régression | Échoue sur la version fautive, passe sur la correction |
-| Actions du postmortem | Un responsable, une date et une preuve de fin. Combiner éviter, détecter et limiter |
+| Cas de régression | Il échoue sur la version fautive et passe sur la version corrigée |
+| Actions du postmortem | Un responsable, une date et une preuve de fin. Éviter, détecter, limiter |
 
 **Le réflexe** : avant de demander « pourquoi ? », demande « est-ce que ça continue, et quel est le plus petit geste qui l'arrête ? ».

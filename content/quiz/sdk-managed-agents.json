@@ -21,8 +21,8 @@
       "a": "Il ne reçoit que les appels encore non tranchés. Un outil pré-approuvé n'y passe pas. Un hook `PreToolUse` voit tous les appels."
     },
     {
-      "q": "Où placer une validation humaine avec le Tool Runner ?",
-      "a": "La documentation conseille d'écrire la boucle à la main. Si tu gardes le Tool Runner, mets le contrôle dans la fonction de l'outil : cela marche dans tous les SDK."
+      "q": "Où placer une validation humaine avec le tool runner ?",
+      "a": "La documentation conseille d'écrire la boucle à la main. Si tu gardes le tool runner, mets le contrôle dans la fonction de l'outil : cela marche dans tous les SDK."
     },
     {
       "q": "Quels sont les quatre objets de Managed Agents ?",
@@ -133,7 +133,7 @@
           "why": "Le montage est solide, mais il faut un cluster et quelqu'un pour le tenir. Ce serait le bon choix si l'historique devait rester chez eux."
         },
         {
-          "t": "Le Tool Runner, avec une fonction par commande de test autorisée",
+          "t": "Le tool runner, avec une fonction par commande de test autorisée",
           "ok": false,
           "why": "Il faudrait héberger le processus pendant une heure et construire la sandbox et la reprise. Il convient à quelques fonctions métier, sans shell ni fichiers."
         },
@@ -325,7 +325,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une entreprise a choisi l'Agent SDK pour tous ses agents. Cinq équipes demandent à s'en passer, pour appeler la Messages API avec le Tool Runner ou avec leur propre boucle. Quelles demandes sont justifiées ? Choisis deux réponses.",
+      "stem": "Une entreprise a choisi l'Agent SDK pour tous ses agents. Cinq équipes demandent à s'en passer, pour appeler la Messages API avec le tool runner ou avec leur propre boucle. Quelles demandes sont justifiées ? Choisis deux réponses.",
       "options": [
         {
           "t": "Un agent de livraison doit faire approuver chaque `git push` par un humain",
@@ -335,7 +335,7 @@
         {
           "t": "Un assistant de facturation appelle trois fonctions métier, sans fichiers",
           "ok": true,
-          "why": "Le harness apporterait un sous-processus par session et des outils inutiles. Une boucle courte ou le Tool Runner suffit."
+          "why": "Le harness apporterait un sous-processus par session et des outils inutiles. Une boucle courte ou le tool runner suffit."
         },
         {
           "t": "Un agent de migration doit reprendre sa conversation après une panne",

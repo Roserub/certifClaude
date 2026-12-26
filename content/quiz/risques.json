@@ -6,7 +6,7 @@
     {"q": "Quelle exception fait passer un risque avant un score plus élevé ?", "a": "Un dommage à la fois grave et irréversible se traite en premier, même s'il est rare."},
     {"q": "Quels sont les quatre traitements possibles d'un risque ?", "a": "Éviter (retirer la capacité), réduire, transférer, accepter par écrit avec une date de revue."},
     {"q": "Pourquoi la difficulté de détection pèse-t-elle lourd avec un LLM ?", "a": "Beaucoup de pannes sont silencieuses : la requête réussit, le ton est assuré, le contenu est faux."},
-    {"q": "Qu'est-ce qu'un denial of wallet ?", "a": "Une attaque ou une dérive qui fait exploser la facture sans couper le service, en exploitant l'asymétrie entre une petite requête et la consommation qu'elle déclenche."},
+    {"q": "Qu'est-ce que l'épuisement du budget (*denial of wallet*) ?", "a": "Une attaque ou une dérive qui fait exploser la facture sans couper le service, en exploitant le déséquilibre entre une petite requête et la consommation qu'elle déclenche."},
     {"q": "Pourquoi une limite en requêtes par minute ne suffit-elle pas ?", "a": "Une seule requête d'agent peut consommer des millions de tokens. Il faut un quota en tokens par tenant et un plafond par tâche."},
     {"q": "Que contient la chaîne d'approvisionnement (*supply chain*) d'un agent ?", "a": "Modèle, SDK et paquets, serveurs MCP, plugins, Skills et corpus documentaire. Plusieurs peuvent changer sans déploiement de ta part."},
     {"q": "Pourquoi le nom d'un serveur MCP n'est-il pas un bon critère d'allowlist ?", "a": "L'utilisateur choisit ce nom. Il faut autoriser par URL (`serverUrl`) ou par commande exacte (`serverCommand`)."},

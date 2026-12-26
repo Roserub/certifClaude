@@ -31,7 +31,7 @@
       "options": [
         {"t": "Activer l'affinité de session sur l'ingress, pour que chaque client garde son pod", "ok": false, "why": "L'erreur reculerait, mais chaque remplacement de pod efface encore les brouillons. Dépannage acceptable si les pods duraient et si tu ne pouvais pas modifier le serveur."},
         {"t": "Ranger le brouillon en base, et passer son identifiant en argument au second outil", "ok": true, "why": "L'état quitte le pod. N'importe quel réplica valide le brouillon, même après un remplacement."},
-        {"t": "Passer à la révision 2026-07-28, qui retire la session et la poignée de main", "ok": false, "why": "Le brouillon vit dans la mémoire du serveur, pas dans la session du protocole : il resterait sur un seul pod. Bon choix si l'erreur portait sur `Mcp-Session-Id`."},
+        {"t": "Passer à la révision 2026-07-28, qui retire la session et le message d'ouverture", "ok": false, "why": "Le brouillon vit dans la mémoire du serveur, pas dans la session du protocole : il resterait sur un seul pod. Bon choix si l'erreur portait sur `Mcp-Session-Id`."},
         {"t": "Renvoyer les appels en échec, avec une clé d'idempotence sur le second outil", "ok": false, "why": "Un nouvel essai retombe au hasard sur un pod qui, trois fois sur quatre, ne connaît pas le brouillon. La clé sert contre les commandes en double après une coupure."}
       ],
       "takeaway": "Un serveur MCP à plusieurs réplicas ne garde rien en mémoire : l'état devient une référence explicite."

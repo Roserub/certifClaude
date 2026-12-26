@@ -29,7 +29,7 @@
         {"t": "Relire chaque réponse pendant au moins une minute, avec une grille de critères", "ok": false, "why": "Il faudrait 50 heures par jour, et l'équipe en a une trentaine. Bonne règle quand le volume tient dans le temps disponible."},
         {"t": "Relire 150 réponses par jour, tirées au hasard, santé comprise", "ok": false, "why": "Un tirage au hasard ne verrait qu'environ 6 réponses de santé. Il suffirait si toutes les erreurs avaient le même poids."},
         {"t": "Relire à fond les 120 réponses de santé, et un échantillon des autres", "ok": true, "why": "L'enjeu est concentré dans ces 120 réponses. L'échantillon mesure le reste, où une erreur se rattrape."},
-        {"t": "Relire à fond les réponses de santé où Claude se dit le moins sûr", "ok": false, "why": "Une confiance déclarée ne dit rien tant qu'elle n'est pas comparée à des cas étiquetés. Une erreur sûre d'elle passerait."}
+        {"t": "Relire à fond les réponses de santé où Claude se dit le moins sûr", "ok": false, "why": "Une confiance déclarée ne dit rien tant qu'elle n'est pas comparée à des cas étiquetés. Une erreur que Claude annonce avec assurance passerait."}
       ],
       "takeaway": "Une validation que l'équipe n'a pas le temps de faire ne protège de rien. Concentre-la."
     },
@@ -106,7 +106,7 @@
       "takeaway": "On redescend quand le système change, quand la population change, ou quand la mesure se dégrade."
     },
     {
-      "id": "delegation-10", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent bâti sur les Managed Agents prépare des achats. Pour chaque achat, il lance une quarantaine de recherches. Il appelle ensuite `reserver`, qui engage la somme chez le fournisseur, puis `confirmer`, qui envoie un récapitulatif à l'équipe interne. La conformité exige qu'un acheteur voie chaque achat avant l'engagement. Les acheteurs ne veulent pas d'autre interruption. Quelles politiques d'outils choisir ?",
+      "id": "delegation-10", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent bâti sur Managed Agents prépare des achats. Pour chaque achat, il lance une quarantaine de recherches. Il appelle ensuite `reserver`, qui engage la somme chez le fournisseur, puis `confirmer`, qui envoie un récapitulatif à l'équipe interne. La conformité exige qu'un acheteur voie chaque achat avant l'engagement. Les acheteurs ne veulent pas d'autre interruption. Quelles politiques d'outils choisir ?",
       "options": [
         {"t": "`always_ask` pour `confirmer`, `always_allow` pour les autres outils", "ok": false, "why": "Ce récapitulatif part après l'engagement, donc l'acheteur verrait l'achat trop tard. Bon choix si `confirmer` engageait la dépense."},
         {"t": "`always_ask` pour `confirmer` et `reserver`, `always_allow` pour les autres", "ok": false, "why": "L'acheteur serait interrompu une seconde fois, pour un message interne. Bon choix si ce message partait chez un tiers."},

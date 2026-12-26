@@ -25,11 +25,11 @@ sources:
 
 ## En une minute
 
-- Un **orchestrateur** découpe le travail, le confie à des **sous-agents** qui ont chacun leur contexte, puis fait la **synthèse**. L'examen dit aussi *supervisor*, *coordinator* ou *lead agent* pour le premier, et *worker* pour les seconds.
+- Un **orchestrateur** découpe le travail, le confie à des **sous-agents** qui ont chacun leur contexte, puis fait la **synthèse** (*synthesis*). L'examen dit aussi *supervisor*, *coordinator* ou *lead agent* pour le premier, et *worker* pour les seconds.
 - Il y a trois raisons valables d'en arriver là : **protéger le contexte**, **paralléliser** des parties indépendantes, **spécialiser** outils et consignes.
 - Un sous-agent ne sait que ce que dit son **brief**, le message qui lui confie le travail. L'orchestrateur ne sait que ce que dit le **rapport** qu'il reçoit en retour.
 - On découpe selon le **contexte nécessaire**, pas selon des métiers imaginaires (planificateur, codeur, testeur).
-- Les tokens se multiplient. Un seul agent bien outillé reste le choix de départ.
+- La consommation de tokens se multiplie. Un seul agent bien outillé reste le choix de départ.
 - La panne typique est **silencieuse** : un sous-agent échoue, et la synthèse paraît complète.
 
 ## L'idée en un exemple
@@ -40,18 +40,15 @@ Avec des sous-agents, chacun lit un fournisseur dans son propre contexte et rend
 
 ```stack
 title: Déléguer la lecture garde le contexte libre pour comparer
-caption: Contexte de l'agent qui compare, largeurs approximatives. Les pages lues par les sous-agents n'y entrent jamais.
-row "Un seul agent"
-seg "consignes" 14 code
-seg "documentation brute des 5 fournisseurs" 74 data "150 000 tokens"
-seg "réflexion" 12 claude
-row "Avec 5 sous-agents"
-seg "consignes" 14 code
-seg "5 rapports" 14 ok "3 000 tokens"
-seg "place libre pour raisonner" 72 plain
+caption: Ce que l'agent qui compare a dans son contexte, consignes exclues, à l'échelle. Les pages lues par les sous-agents n'y entrent jamais.
+row "Un seul agent : 150 000 tokens à trier"
+seg "documentation brute des 5 fournisseurs" 150 data
+row "Avec 5 sous-agents : 3 000 tokens de rapports, en vert à gauche"
+seg "" 3 ok
+seg "place libre pour raisonner" 147 plain
 ```
 
-Voilà l'essentiel : un sous-agent est une façon de **jeter du contexte** sans perdre le résultat.
+Voilà l'essentiel : un sous-agent est une façon de **jeter du contexte** sans perdre le résultat. C'est ce que l'examen appelle *context isolation*.
 
 ## Les trois raisons valables
 
@@ -82,8 +79,8 @@ node x "Un seul acteur\nexécute l'action" code
 u -> o
 o -> a "brief"
 o -> b "brief"
-a -> m
-b -> m
+a -> m "rapport"
+b -> m "rapport"
 m -> s "rapports et lots manquants"
 s -> h "action proposée"
 h -> x
@@ -91,7 +88,7 @@ h -> x
 
 Quatre choix définissent le flux de contrôle (*control flow*).
 
-**Qui lance ?** Soit Claude décide quand déléguer et à qui, soit ton code lance les sous-agents, et Claude ne fait que le travail et la synthèse. Un lot est la part confiée à un sous-agent. Si la liste des lots est connue, laisse ton code la parcourir : il n'oublie jamais le lot 27.
+**Qui lance ?** Soit Claude décide quand déléguer et à qui, soit ton code lance les sous-agents, et Claude ne fait que le travail et la synthèse. Si la liste des **lots**, les parts à confier aux sous-agents, est connue d'avance, laisse ton code la parcourir : il n'oublie jamais le lot 27.
 
 **Attendre ou non ?** Lancer plusieurs sous-agents d'un coup s'appelle un *fan-out*. En **synchrone**, l'orchestrateur attend ensuite tous les rapports. En **asynchrone**, il continue et traite chaque rapport à son arrivée. Claude Code lance d'ailleurs ses sous-agents en arrière-plan par défaut.
 
@@ -101,9 +98,9 @@ Quatre choix définissent le flux de contrôle (*control flow*).
 | Ce que tu gagnes | Un seul point de contrôle, une trace simple à lire | Personne n'attend le plus lent |
 | Ce que tu paies | Le plus lent impose sa durée | Suivre l'état de chaque lot, traiter un rapport tardif, lire une trace entremêlée |
 
-Le prix caché de l'asynchrone est la **propagation d'erreurs** (*error propagation*). Si un rapport arrivé tôt est faux et que l'orchestrateur lance trois délégations à partir de lui, les trois sont à annuler ou à refaire. Note donc, pour chaque délégation, de quels rapports elle dépend. Dans l'ordre, essaie d'abord un timeout et des lots de taille égale. Passe à l'asynchrone si l'attente **mesurée** reste le goulot.
+Le prix caché de l'asynchrone est la **propagation d'erreurs** (*error propagation*). Si un rapport arrivé tôt est faux et que l'orchestrateur lance trois délégations à partir de lui, les trois sont à annuler ou à refaire. Note donc, pour chaque délégation, de quels rapports elle dépend. Avant de choisir l'asynchrone, essaie un timeout et des lots de taille égale. Ne change que si l'attente **mesurée** reste le goulot d'étranglement (*bottleneck*).
 
-**Que faire du retardataire (*straggler*) ?** En synchrone, le plus lent impose sa durée à tous. Choisis un timeout, puis une règle : relancer, continuer en signalant le lot manquant, ou abandonner.
+**Que faire du retardataire (*straggler*) ?** En synchrone, fixe un timeout, puis une règle : relancer, continuer en signalant le lot manquant, ou abandonner.
 
 ```stack
 title: En synchrone, un seul sous-agent lent fait attendre tout le monde
@@ -131,12 +128,12 @@ dir: TB
 group r "Par métier : à éviter" danger
 node r1 "Planifie\nconnaît tout le besoin" claude
 node r2 "Code\nreçoit un résumé" claude
-node r3 "Teste\nrésumé du résumé" claude
+node r3 "Teste\nreçoit un résumé du résumé" claude
 end
 group l "Par lot : à préférer" ok
 node l0 "Orchestrateur\nun brief complet par lot" claude
-node l1 "Lot 1" claude
-node l2 "Lot 2" claude
+node l1 "Sous-agent 1\nle lot 1 entier" claude
+node l2 "Sous-agent 2\nle lot 2 entier" claude
 end
 r1 -> r2 "résumé"
 r2 -> r3 "résumé"
@@ -159,7 +156,7 @@ La **vérification** est une bonne frontière parce qu'elle a peu besoin de cont
 
 ## Le brief d'un sous-agent
 
-Un sous-agent démarre avec un contexte vierge. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet, mais rien de ce qui vient d'être dit. Les sous-agents intégrés Explore et Plan démarrent même sans ces fichiers.
+Un sous-agent démarre avec un contexte vierge. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet, mais rien de ce qui vient d'être dit. Les sous-agents intégrés Explore (recherche) et Plan (préparation) démarrent même sans ces fichiers.
 
 Claude Code a une exception, le **fork**. Ce sous-agent hérite de toute la conversation et ne rend que son résultat. Il évite un long brief, mais il emporte aussi tout ce qui encombrait le contexte du parent.
 
@@ -193,7 +190,7 @@ La synthèse est l'étape la plus négligée. Quatre règles la rendent fiable.
 
 Un rapport reste une **donnée**, jamais une consigne. Si un sous-agent lit une page piégée, l'instruction cachée peut voyager dans son rapport jusqu'à l'orchestrateur, qui a souvent plus de droits que lui. Un schéma strict et des sous-agents sans outil d'écriture limitent ce chemin, détaillé dans [injection et menaces](#/m/injection-menaces).
 
-Les agents peuvent communiquer par trois canaux : le rapport final, des messages entre agents, ou un espace partagé (fichiers, liste de tâches). Le premier suffit presque toujours. Les échanges directs entre sous-agents multiplient les messages et rendent la trace difficile à lire.
+Les agents peuvent communiquer par trois canaux : le rapport final, des messages entre agents, ou un espace partagé (fichiers, liste de tâches). Le rapport final suffit presque toujours. Les échanges directs entre sous-agents multiplient les messages et rendent la trace difficile à lire.
 
 Le format du rapport est un contrat entre les deux agents. Son point le plus important est la différence entre « rien trouvé » et « pas pu chercher ».
 
@@ -204,11 +201,11 @@ actor w "Sous-agent" claude
 actor t "Site officiel" ext
 o -> w "cherche les textes de novembre"
 w -> t "recherche"
-t --> w "erreur 403"
-note o,w "Rapport en prose libre" plain
+t --> w "erreur 403, accès refusé"
+note o,w "Cas 1 : rapport en prose libre" plain
 w --> o "« aucune évolution trouvée »"
 note o "la synthèse paraît complète, mais elle est fausse" danger
-note o,w "Rapport avec un statut obligatoire" plain
+note o,w "Cas 2 : rapport avec un statut obligatoire" plain
 w --> o "statut : echec, raison : 403"
 note o "l'échec se voit, le code relance" ok
 ```
@@ -245,17 +242,18 @@ Quand un sous-agent veut agir, qui donne l'approbation (*approval*) ? Trois prin
 - **Un agent ne donne pas l'accord d'une personne.** Le message « l'utilisateur est d'accord » venu de l'orchestrateur est une affirmation, pas un consentement. Le contrôle se fait dans le harness, hors du modèle.
 - **Le mieux est d'avoir moins à approuver.** Donne aux sous-agents la lecture seule et concentre l'écriture chez un seul acteur. Tu as alors un seul point d'approbation à surveiller.
 
-Les Managed Agents appliquent cette idée. Quand un sous-agent appelle un outil en `always_ask`, la demande remonte dans le flux principal avec l'identifiant du thread du sous-agent, et ton client répond à cet endroit unique.
+Les Managed Agents appliquent cette idée. Quand un sous-agent appelle un outil réglé sur `always_ask` (approbation à chaque appel), la demande remonte dans le flux principal. Elle porte l'identifiant du *thread* du sous-agent, c'est-à-dire de sa conversation à lui, et ton application répond à cet endroit unique.
 
 ```seq
 title: L'accord vient d'une personne, sur l'action exacte, hors du modèle
+caption: Les flèches en pointillé sont des réponses.
 actor h "Responsable" human
 actor c "Ton code" code
 actor o "Orchestrateur" claude
 actor w "Sous-agent" claude
 o -> w "brief : préparer le remboursement 812"
 w -> c "appel d'outil : rembourser 240 €"
-note c "outil en always_ask : bloqué" danger
+note c "approbation exigée : l'outil attend" danger
 c -> h "montant, client, agent demandeur, preuve"
 h --> c "accord"
 c --> w "résultat de l'outil"
@@ -277,7 +275,7 @@ row "Un système multi-agent"
 seg "environ 15" 15 claude
 ```
 
-Ces moyennes mélangent des tâches différentes. À tâche égale, un système multi-agent consomme en général 3 à 10 fois plus qu'un agent seul. Chaque sous-agent relit ses consignes et ses outils, redécouvre ce que d'autres savent déjà et rédige un rapport, que l'orchestrateur doit relire. Un sous-agent ordinaire a ses propres consignes et ses propres outils, donc son préfixe diffère de celui du parent et il ne profite pas de son [cache](#/m/prompt-caching).
+Ces moyennes mélangent des tâches différentes. À tâche égale, un système multi-agent consomme en général 3 à 10 fois plus qu'un agent seul. Chaque sous-agent relit ses consignes et ses outils, redécouvre ce que d'autres savent déjà et rédige un rapport, que l'orchestrateur doit relire. Un sous-agent ordinaire a ses propres consignes et ses propres outils, donc le début de son prompt diffère de celui du parent, et il ne profite pas de son [cache](#/m/prompt-caching).
 
 | Ce que tu gagnes | Quand c'est vrai |
 |---|---|
@@ -297,22 +295,22 @@ Le parallélisme a aussi un effet sur la réussite. Si chaque sous-agent réussi
 - La valeur du résultat ne couvre pas un coût multiplié par cinq ou dix.
 - L'utilisateur attend une réponse en deux secondes.
 
-Un seul agent peut quand même manquer de jugement sur deux ou trois décisions. Donne-lui alors un **conseiller** (*advisor*) : l'agent, un modèle rapide et moins cher, fait tout le travail, et consulte un modèle plus fort aux moments difficiles. Le conseiller lit la conversation, rend un plan ou une correction, puis l'agent continue. Sur une migration de 60 étapes dont trois décisions délicates, le modèle fort travaille 3 fois au lieu de 60.
+Un seul agent peut quand même manquer de jugement sur deux ou trois décisions. Donne-lui alors un **conseiller** (*advisor*). L'agent devient l'**exécutant** (*executor*) : un modèle rapide et moins cher, qui fait tout le travail et consulte un modèle plus fort aux moments difficiles. Le conseiller lit la conversation, rend un plan ou une correction, puis l'exécutant continue. Sur une migration de 60 étapes dont trois décisions délicates, le modèle fort travaille 3 fois au lieu de 60.
 
 La forme du travail désigne donc l'architecture :
 
-| Forme du travail | Architecture | Elle perd quand |
+| Forme du travail | Architecture | Mauvais choix quand |
 |---|---|---|
 | Des parties indépendantes, qui lisent beaucoup | Orchestrateur et sous-agents, un contexte chacun | Les parties dépendent l'une de l'autre |
 | Des étapes ou des lots connus d'avance | Un workflow, écrit dans ton code | La suite dépend de ce qu'on découvre |
-| Des étapes dépendantes, ou le même fichier | Un seul agent | Il lit trop pour son contexte |
-| Un travail en série, avec quelques points durs | Un seul agent et un conseiller | Il ne sait pas reconnaître un point dur, ou chaque étape en est un. Dans ce dernier cas, prends le modèle fort seul |
+| Des étapes dépendantes, ou le même fichier | Un seul agent | L'agent lit trop pour son contexte |
+| Un travail en série, avec quelques points durs | Un seul agent et un conseiller | L'agent ne sait pas reconnaître un point dur, ou chaque étape en est un. Dans ce dernier cas, prends le modèle fort seul |
 
 Ne confonds pas les deux duos. L'orchestrateur **délègue** à des sous-agents qui travaillent en parallèle, chacun dans son contexte. L'exécutant **demande un avis** et garde le travail, dans un contexte unique que le conseiller relit à chaque consultation. L'API propose ce conseiller comme un outil en bêta, `advisor`, sur la Messages API et dans les Managed Agents, mais pas sur toutes les plateformes cloud.
 
 ## Les outils actuels
 
-| Outil | Qui coordonne | Particularités | Prends-le pour |
+| Outil | Qui coordonne | Particularités | Usage adapté |
 |---|---|---|---|
 | **Sous-agents** (Claude Code, Agent SDK) | Claude, dans sa conversation | Chacun a son contexte, ses outils et son modèle. Seul le rapport revient | Recherche, relecture, lecture lourde |
 | **Agent teams** (Claude Code, expérimental, désactivé par défaut) | Une session principale (lead) et des coéquipiers (teammates) | Chaque coéquipier est une session complète. Ils partagent une liste de tâches et s'écrivent directement | Une enquête où les agents doivent se parler ou se contredire |
@@ -345,7 +343,7 @@ for await (const m of query({
 }
 ```
 
-La `description` aide l'orchestrateur à choisir le bon sous-agent, et le `prompt` devient le system prompt du sous-agent. Si tu omets `tools`, le sous-agent hérite de presque tous les outils du parent, MCP compris. Seuls quelques-uns, comme `AskUserQuestion`, lui sont toujours retirés. Pense au moindre privilège.
+La `description` aide l'orchestrateur à choisir le bon sous-agent, et le `prompt` devient le system prompt du sous-agent. Si tu omets `tools`, le sous-agent hérite de presque tous les outils du parent, MCP compris. Seuls quelques-uns lui sont toujours retirés, comme `AskUserQuestion`, qui pose une question à l'utilisateur. Pense au moindre privilège (*least privilege*).
 
 ::: trap Compter le mauvais total
 Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Le travail des sous-agents est compté dans `modelUsage` et dans `total_cost_usd`, une estimation à comparer à ta facture. Un tableau de bord branché sur `usage` montre un coût stable pendant que la facture triple.
@@ -363,6 +361,10 @@ Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Le
 | **Conflit d'écriture** | Des modifications perdues, des merges en conflit | Plusieurs agents écrivent au même endroit | Un seul acteur écrit, ou chacun a son worktree |
 | **Erreur corrélée** (*correlated error*) | Tous les sous-agents font la même faute | Ils ont le même modèle, le même prompt et le même angle | Varier l'angle, ajouter un contrôle en code |
 | **Perte à la passation** | La synthèse contredit une source | Elle résume un résumé | Garder citations et références jusqu'au bout |
+
+### Couper la propagation
+
+Une erreur passe d'un agent au suivant quand une sortie est **fausse mais bien formée** : le JSON respecte le schéma, donc le suivant la prend pour un fait et construit dessus. À chaque passation, elle paraît plus sûre, car plus personne ne revient à la source. Coupe la chaîne avant la passation : ton code contrôle le contenu (totaux, dates, source réellement consultée), puis refuse le rapport ou marque la valeur « non vérifiée ».
 
 ### Diagnostiquer
 
@@ -403,7 +405,7 @@ Les checkpoints et la reprise de session sont traités dans [l'exécution durabl
 
 ### Suivre l'exécution
 
-Traite l'exécution comme une trace distribuée : la demande a un identifiant, et chaque agent a son span, relié à celui du parent. Note sur chaque span le brief, la version du prompt, le modèle, les tours, les tokens, la raison d'arrêt et le statut. Trois indicateurs suffisent ensuite pour alerter :
+Traite l'exécution comme une trace distribuée : la demande a un identifiant, et chaque agent a son span, relié à celui du parent. Note sur chaque span (une étape de la trace) le brief, la version du prompt, le modèle, les tours, les tokens, la raison d'arrêt et le statut. Trois indicateurs suffisent ensuite pour alerter :
 
 - **couverture** : lots complets sur lots attendus ;
 - **consommation** : tokens et nombre d'agents par demande, au p95 (la valeur que 95 % des demandes ne dépassent pas) ;
@@ -411,14 +413,14 @@ Traite l'exécution comme une trace distribuée : la demande a un identifiant, e
 
 L'Agent SDK donne de quoi construire cette trace : les messages des sous-agents portent `parent_tool_use_id`, et les hooks `SubagentStart` et `SubagentStop` donnent l'identifiant et le type de l'agent. Seul `SubagentStop` ajoute son dernier message.
 
-Ce dernier message n'est pas toujours le rapport. En mode `auto`, la plupart des sous-agents rendent leur rapport par un appel à l'outil `SubagentHandback`. Un hook `PostToolUse` sur cet appel le lit dans `tool_input.message`. La suite est dans [le module télémétrie](#/m/telemetrie).
+Ce dernier message n'est pas toujours le rapport. En mode de permission `auto`, la plupart des sous-agents rendent leur rapport par un appel à l'outil `SubagentHandback`. Un hook `PostToolUse` sur cet appel le lit dans `tool_input.message`. La suite est dans [le module télémétrie](#/m/telemetrie).
 
 ::: case Trois pays disparus de la veille réglementaire
 **Situation.** Un système suit la réglementation dans 14 pays, avec un sous-agent par pays. Le rapport de novembre indique « aucune évolution » pour trois d'entre eux. Un juriste découvre qu'un texte important est paru dans l'un des trois. Le rapport ne contenait aucune erreur visible, et le coût du mois est normal.
 
-**Ce qu'on élimine.** L'orchestrateur n'a rien inventé : son contexte contenait bien « aucune évolution » pour ces pays. Le modèle n'a pas changé. Les onze autres pays sont justes, donc le prompt général fonctionne.
+**Ce qu'on élimine.** L'orchestrateur n'a rien inventé : son contexte contenait bien « aucune évolution » pour ces pays. Le modèle n'a pas changé. Les rapports des onze autres pays sont justes, donc le prompt général fonctionne.
 
-**Ce qu'on vérifie.** Les traces des trois sous-agents. Leur outil de recherche a renvoyé une erreur 403 sur le site officiel. Chaque sous-agent a essayé deux fois, puis conclu en texte libre « je n'ai pas trouvé d'évolution ». L'erreur a été **avalée** au moment du rapport.
+**Ce qu'on vérifie.** On ouvre les traces des trois sous-agents. Leur outil de recherche a reçu une erreur 403 du site officiel. Chaque sous-agent a essayé deux fois, puis conclu en texte libre « je n'ai pas trouvé d'évolution ». L'erreur a été **avalée** au moment du rapport.
 
 **Décision.** Rendre le statut obligatoire dans le schéma du rapport, avec la liste des sources consultées. Un rapport « complet » sans source officielle consultée devient un échec, contrôlé par le code. Le code compare 14 lots attendus et les statuts reçus, relance les échecs une fois, et affiche en tête du rapport les pays qui manquent encore. Une alerte se déclenche sous 100 % de couverture.
 
@@ -431,10 +433,8 @@ Ce dernier message n'est pas toujours le rapport. En mode `auto`, la plupart des
 - **« Donner à chaque sous-agent tout l'historique »** pour éviter les malentendus. Tu perds l'isolation, qui était la raison du découpage. Améliore le brief.
 - **« Un agent par rôle »** (planifier, coder, tester). L'idée séduit, mais la frontière est presque toujours mauvaise.
 - **« Le modèle de synthèse est trop faible »** quand l'énoncé dit que le rapport du sous-agent était déjà faux ou vide.
-- **Une approbation donnée par l'orchestrateur** à la place de la personne. Un message d'agent n'est jamais un consentement.
-- **« Passer au multi-agent pour réduire le coût »**. C'est faux par défaut, et vrai seulement si beaucoup de lecture part vers un modèle nettement moins cher.
-- **« Passer en asynchrone »** quand la synthèse a besoin de tous les rapports. L'attente reste la même, et la coordination s'ajoute.
-- Quand l'énoncé dit « modifient les mêmes fichiers », il décrit un travail à garder ensemble ou à isoler, pas à paralléliser tel quel.
+- **« Passer au multi-agent pour réduire le coût »**. Ce n'est vrai que si beaucoup de lecture part vers un modèle nettement moins cher.
+- **« Paralléliser »** quand l'énoncé dit que les agents « modifient les mêmes fichiers ». Ce travail se garde ensemble, ou chaque agent reçoit son worktree.
 
 ## Fiche de révision
 
@@ -443,20 +443,17 @@ Ce dernier message n'est pas toujours le rapport. En mode `auto`, la plupart des
 | Raisons valables | Protéger le contexte, paralléliser, spécialiser |
 | Où couper | Selon le contexte nécessaire, jamais selon l'organigramme |
 | Ce que voit un sous-agent | Son system prompt, son brief et souvent le `CLAUDE.md`, pas la conversation (sauf un fork) |
-| Ce que voit l'orchestrateur | Le rapport, pas le travail |
 | Brief | Objectif, contexte, périmètre, outils, format du rapport, critère d'arrêt |
 | Rapport | Statut, sources, résultat, référence vers le détail |
 | Synthèse | Comparer les lots reçus aux lots attendus, montrer ceux qui manquent |
-| Écriture | Un seul acteur écrit, les sous-agents lisent |
 | Approbation | Sur l'action exacte, par une personne, imposée par le harness |
 | Coût | Souvent 3 à 10 fois celui d'un agent seul |
-| Dix sous-agents à 95 % | Tous réussissent dans 60 % des cas |
-| Reprise | Relancer les seuls lots manquants, avec une clé d'idempotence |
+| Propagation d'erreurs | Une sortie fausse mais bien formée passe d'agent en agent. Le code contrôle le contenu avant chaque passation |
+| Reprise | Relancer les seuls lots manquants, avec une clé d'idempotence (*idempotency key*) |
 | Diagnostic | Chercher où l'information disparaît : brief, sous-agent, rapport ou synthèse |
 | Parallèle ou en série | Un sous-agent qui a besoin du résultat d'un autre part après lui |
 | Synchrone ou asynchrone | Asynchrone si chaque rapport sert seul. D'abord un timeout et des lots égaux |
 | Conseiller (*advisor*) | Travail en série, un seul contexte, quelques décisions dures confiées à un modèle plus fort |
 | Agent SDK | `modelUsage` et `total_cost_usd` incluent les sous-agents, `usage` non |
-| Garde-fous | Plafonds de tours, d'agents et de budget dans le code |
 
 **Le réflexe** : avant d'ajouter un agent, demande quel contexte il permet de jeter. Si la réponse est « aucun », garde un seul agent.

@@ -19,7 +19,7 @@ sources:
 
 ## En une minute
 
-- Une sortie irrégulière vient souvent d'un prompt **sous-spécifié** (*underspecified*) : il manque une information que Claude ne peut pas deviner. Il la remplace par une hypothèse, qui peut changer à chaque essai.
+- Une sortie irrégulière vient souvent d'un prompt **sous-spécifié** (*underspecified*) : il manque une information que Claude ne peut pas deviner. Claude fait alors une hypothèse, qui peut changer à chaque essai.
 - Cherche quatre trous : le **périmètre**, le **format**, le **comportement**, les **cas limites**.
 - Corrige en ajoutant l'information et sa raison. Une règle trop large casse des réponses qui étaient bonnes.
 - Chaque technique répond à **un** motif d'échec. Le few-shot montre une forme difficile à décrire. Le thinking corrige un raisonnement faux, les structured outputs un JSON cassé, le découpage des étapes sautées.
@@ -49,7 +49,7 @@ p -> b "essai 2"
 p -> c "essai 3"
 ```
 
-Rien dans le prompt ne dit laquelle est la bonne. C'est à cela qu'on reconnaît la **sous-spécification** : deux réponses incompatibles respectent toutes les deux le prompt. Claude comble le vide avec un choix raisonnable et générique. Dans Kubernetes aussi, un champ facultatif absent du manifeste ne provoque pas d'erreur : il prend souvent une valeur par défaut que tu n'as pas choisie.
+Rien dans le prompt ne dit laquelle est la bonne. C'est à cela qu'on reconnaît la **sous-spécification** (*underspecification*) : deux réponses incompatibles respectent toutes les deux le prompt. Claude comble le vide avec un choix raisonnable et générique. Dans Kubernetes aussi, un champ facultatif absent du manifeste ne provoque pas d'erreur : il prend souvent une valeur par défaut que tu n'as pas choisie.
 
 Pour trouver les trous, donne ton prompt et trois messages réels à un collègue compétent qui ne connaît pas le projet. Chaque question qu'il pose en montre un.
 
@@ -57,9 +57,9 @@ Pour trouver les trous, donne ton prompt et trois messages réels à un collègu
 
 | Trou | Ce que tu observes | Question à laquelle le prompt doit répondre |
 |---|---|---|
-| **Périmètre** (*scope*) | Claude répond à des sujets qui ne le regardent pas, ou refuse des demandes normales | Que traite-t-il, que ne traite-t-il pas, et où envoie-t-il le reste ? |
+| **Périmètre** (*scope*) | Claude répond à des sujets qui ne le regardent pas, ou refuse des demandes normales | Que traite Claude, que ne traite-t-il pas, et où envoie-t-il le reste ? |
 | **Format** | La longueur, la structure ou la langue change d'un appel à l'autre | Qui lit la sortie, une personne ou un programme, et sous quelle forme ? |
-| **Comportement** | Claude agit quand il devrait demander, ou l'inverse | Quand agir seul, quand demander, quel ton, pour quel public ? |
+| **Comportement** (*behavior*) | Claude agit quand il devrait demander, ou l'inverse | Quand agir seul, quand demander, quel ton, pour quel public ? |
 | **Cas limites** (*edge cases*) | Les cas simples sont bons, mais la réponse devient imprévisible quand une donnée manque ou se contredit | Que faire si l'information manque, si deux sources divergent, si la demande sort de l'ordinaire ? |
 
 ::: key
@@ -69,11 +69,11 @@ Avant de réécrire un prompt, nomme le trou. « Il manque la conduite à tenir 
 ## La méthode : de l'échec au correctif
 
 ```flow
-title: Vérifier le contexte, puis la consigne, et changer de technique en dernier
+title: On vérifie le contexte, puis la consigne, et on change de technique en dernier
 dir: TB
 node s "Sorties en échec\n10 à 30 exemples réels" data
 node c "L'information nécessaire\nest-elle dans le contexte ?" plain
-node r "Hors du prompt\nrecherche, outil, historique" danger
+node r "Corriger hors du prompt\nrecherche, outil, historique" danger
 node d "Consigne ambiguë ?\ndeux réponses incompatibles\nla respectent" plain
 node sp "Sous-spécification\najouter la règle et sa raison" ok
 node t "Consigne claire, mal suivie\nchoisir une technique" claude
@@ -89,7 +89,7 @@ t -> e
 
 La méthode a quatre étapes, à suivre dans l'ordre.
 
-1. **Regroupe les échecs par motif.** Un seul exemple ne prouve rien. Vingt réponses trop longues et deux fausses, ce sont deux problèmes.
+1. **Regroupe les échecs par motif.** Un seul exemple ne prouve rien. Vingt réponses trop longues et deux réponses fausses forment deux problèmes distincts.
 2. **Vérifie que l'information était là.** Si la bonne politique de retour n'a jamais été mise dans le contexte, aucun prompt ne la fera apparaître. C'est un problème de **retrieval** (la recherche des documents à fournir au modèle), traité dans [le RAG](#/m/rag) et [le diagnostic par étape](#/m/diagnostic).
 3. **Corrige un seul trou à la fois.** Avec deux changements simultanés, tu ne sais plus lequel a compté.
 4. **Rejoue aussi ce qui marchait.** Une correction peut réparer 10 cas et en casser 15. Sans ce deuxième lot, tu ne le vois pas. La construction du jeu de tests est dans [les evals](#/m/evals).
@@ -100,32 +100,21 @@ Voici une correction naturelle, et mauvaise. Le bot de support a promis un rembo
 
 La règle décrit le symptôme (le mot « remboursement ») au lieu de la limite réelle (la décision de rembourser). Une bonne consigne trace la frontière au bon endroit et laisse libre tout ce qui est du bon côté.
 
-```stack
-title: La bonne règle bloque la décision, pas le sujet
-caption: Vert : le comportement voulu. Rouge : une promesse abusive, ou une demande légitime refusée.
-row "Sans règle"
-seg "expliquer la politique" 1 ok "permis"
-seg "donner le statut" 1 ok "permis"
-seg "accorder" 1 danger "promis à tort"
-row "« Ne parle jamais de remboursement »"
-seg "expliquer la politique" 1 danger "refusé à tort"
-seg "donner le statut" 1 danger "refusé à tort"
-seg "accorder" 1 ok "bloqué"
-row "« Explique et informe, la décision revient à l'équipe retours »"
-seg "expliquer la politique" 1 ok "permis"
-seg "donner le statut" 1 ok "permis"
-seg "accorder" 1 ok "bloqué"
-```
+La bonne règle bloque la décision, pas le sujet :
+
+| Règle écrite | Expliquer la politique | Donner le statut | Accorder le remboursement |
+|---|---|---|---|
+| Aucune | permis | permis | **promis à tort** |
+| « Ne parle jamais de remboursement » | **refusé à tort** | **refusé à tort** | bloqué |
+| « Explique et informe. L'équipe retours décide » | permis | permis | bloqué |
 
 Une révision trop rigide se reconnaît à trois signes : une interdiction générale, un gabarit unique pour des demandes différentes, ou une règle de plus à chaque incident.
 
 | Consigne trop rigide | Ce qu'elle casse | Consigne au bon niveau |
 |---|---|---|
-| « Ne parle jamais de remboursement » | Le suivi d'un remboursement déjà accordé | « Tu peux expliquer la politique et donner le statut d'un remboursement. Tu n'en accordes pas : la décision revient à l'équipe retours. » |
 | « Réponds toujours en 3 puces » | Une réponse d'un mot, une procédure en 6 étapes | « Longueur adaptée à la question. Une procédure va en liste numérotée. » |
 | « Demande toujours le numéro de commande » | Les questions générales sur les horaires | « Demande le numéro de commande quand la réponse dépend d'une commande précise. » |
 | « Refuse les questions médicales » | « Ce coussin est-il lavable après une opération ? » | « Réponds sur le produit. Pour un avis de santé, renvoie vers un médecin. » |
-| Quarante règles, une par incident passé | La situation 41, que rien ne prévoit, et celles où deux règles se contredisent | Le principe et sa raison, deux ou trois exemples, la conduite par défaut |
 
 Deux habitudes aident beaucoup :
 
@@ -184,7 +173,7 @@ une liste numérotée pour une procédure.
 « Sois précis » et « n'invente rien » ne disaient pas quoi faire. Le bloc `donnees_manquantes` les remplace par une conduite observable.
 :::
 
-Ce prompt ne **garantit** pas l'absence de remboursement : il oriente un modèle probabiliste. Si un remboursement indu coûte cher, retire l'outil `refund` ou protège-le par une limite dans le code, comme expliqué dans [les garde-fous](#/m/garde-fous). Le prompt améliore la qualité, le code impose la règle.
+Ce prompt ne **garantit** pas l'absence de remboursement : il oriente un modèle probabiliste. Si un remboursement indu coûte cher, retire l'outil qui rembourse ou protège-le par une limite dans le code, comme expliqué dans [les garde-fous](#/m/garde-fous). Le prompt améliore la qualité, le code impose la règle.
 
 ## Choisir la technique selon l'échec
 
@@ -197,12 +186,12 @@ Quand la consigne est complète et que la sortie reste mauvaise, change de techn
 | Le calcul ou la logique est faux, des conditions qui se croisent sont oubliées | **Thinking natif** et `effort` | Le modèle raisonne avant de répondre |
 | Le JSON est invalide, incomplet ou entouré de texte | **Structured outputs** | La forme est imposée pendant la génération |
 | Claude confond consignes, documents et données de l'utilisateur | **Balises XML** (*XML tags*) | Chaque partie a un début, une fin et un nom |
-| Le vocabulaire ou le niveau d'expertise ne convient pas | **Rôle** et description du public | Le rôle fixe le registre et les priorités |
+| Le vocabulaire ou le niveau d'expertise ne convient pas | **Rôle** (*role prompting*) et description du public | Le rôle fixe le registre et les priorités |
 | Des étapes sont sautées dans une tâche longue, ou une erreur du début fausse la fin | **Découpage** en plusieurs appels (*prompt chaining*) | Chaque appel a un but unique et vérifiable |
 
 ```matrix
 title: Une consigne incomplète se complète, une consigne complète demande une autre technique
-caption: Si l'information manque dans le contexte, aucune de ces cases ne convient : corrige le retrieval ou l'outil.
+caption: Si l'information manque dans le contexte, aucune de ces cases ne convient : corrige le retrieval ou l'outil.
 x "Ce qui est raté" "la forme" "le fond"
 y "Consigne" "incomplète" "complète"
 tl "Structured outputs" "JSON cassé, champ manquant : le schéma impose la forme." claude
@@ -236,7 +225,7 @@ Si quatre exemples sur cinq sont étiquetés P1, Claude classe trop de tickets e
 
 ### Faire raisonner : dans le prompt ou avec le thinking natif
 
-Le **raisonnement guidé** (*chain-of-thought*) consiste à demander dans le prompt de raisonner par étapes avant de conclure. Le **thinking natif** fait la même chose dans des blocs séparés de la réponse, et l'`effort` en règle la profondeur (`low`, `medium`, `high`, `xhigh`, `max`, selon le modèle).
+Le **raisonnement guidé** (*chain-of-thought*) consiste à demander dans le prompt de raisonner par étapes avant de conclure. Le **thinking natif** (*adaptive thinking* sur les modèles récents, *extended thinking* sur les anciens) fait la même chose dans des blocs séparés de la réponse, et l'[effort](#/m/choix-modele-effort) en règle la profondeur (`low`, `medium`, `high`, `xhigh`, `max`, selon le modèle).
 
 Sur les modèles récents, préfère le thinking natif. Sur Claude Opus 5.6 et Sonnet 5.6, tu ne peux même pas le couper : Claude décide, à chaque requête, s'il réfléchit et combien. Ajouter une balise `<scratchpad>` (brouillon) ou « écris ton raisonnement étape par étape » fait alors payer un deuxième raisonnement, dans la réponse.
 
@@ -247,7 +236,7 @@ row "Thinking natif seul"
 seg "thinking" 45 claude
 seg "réponse" 20 code
 seg "non dépensé" 35 plain
-row "Thinking natif et « écris ton raisonnement »"
+row "Thinking natif et « écris ton raisonnement »"
 seg "thinking" 45 claude
 seg "raisonnement recopié" 35 danger
 seg "réponse" 20 code
@@ -270,8 +259,6 @@ Demande les étapes d'abord et la réponse ensuite, dans deux balises, pour que 
 ```
 
 Nomme le contenu attendu (« le détail du calcul »), pas la réflexion du modèle (« ton raisonnement ») : c'est la seconde formule qui risque un refus. Ces étapes ont deux coûts. Elles sont des tokens de sortie, facturés à chaque appel : 300 tokens d'étapes sur 100 000 appels par jour en font 30 millions. Et la conclusion arrive plus tard, puisqu'elle est écrite après.
-
-Pour régler l'effort, voir [le choix du modèle et de l'effort](#/m/choix-modele-effort).
 
 ### Imposer la forme : structured outputs
 
@@ -297,11 +284,12 @@ if r.stop_reason != "end_turn":      # refus, max_tokens, schéma non respecté
     traiter_echec(r)
 ```
 
-Cette technique a trois limites :
+Cette technique a quatre limites :
 
-- Le schéma impose la **forme**, jamais la **vérité**. Une priorité fausse reste une priorité valide. Même sur la forme, vérifie dans ton code ce qu'il ne contrôle pas, comme la longueur d'une chaîne ou, jusqu'aux Claude 5.5, les majuscules d'une valeur d'`enum`.
+- Le schéma impose la **forme**, jamais la **vérité**. Une priorité fausse reste une priorité valide. Même sur la forme, il ne contrôle pas tout : vérifie dans ton code la longueur d'une chaîne. Jusqu'aux modèles Claude 5.5, vérifie aussi les majuscules d'une valeur d'`enum`, la liste fermée de valeurs permises.
 - Prévois une place pour « je ne sais pas ». Sans `null` ni valeur `inconnu`, un champ obligatoire peut pousser Claude à inventer.
 - Vérifie `stop_reason` avant de lire. Un refus ou une coupure à `max_tokens` peut laisser un JSON incomplet. Sur les modèles sortis après les Claude 5.5, la valeur `schema_enforcement_failed` signale les rares sorties qui ne respectent pas le schéma. Sur Amazon Bedrock, ce cas arrive sous forme d'erreur 400.
+- Elle est **incompatible avec les citations** (*citations*), la fonction de l'API qui rattache chaque affirmation à son passage source. Demander les deux dans le même appel renvoie une erreur 400, car les citations s'intercalent dans le texte et cassent le schéma. Pour des champs avec leur source, demande une ligne par champ avec sa citation, puis construis le JSON dans ton code. Voir [l'ancrage](#/m/ancrage).
 
 Pour des paramètres d'outil, l'équivalent est `strict: true` sur la définition de l'outil.
 
@@ -317,7 +305,7 @@ Un rôle d'une phrase (« Tu révises des contrats de location pour des juristes
 
 ### Découper
 
-Un seul appel qui doit extraire, vérifier, calculer puis rédiger fait chaque étape à peu près, et personne ne voit laquelle a échoué. Le **découpage** fait un appel par étape, avec un contrôle en code entre deux appels. Il ajoute des allers-retours et de la latence. Ne découpe que si une étape intermédiaire mérite un contrôle, ou si les étapes se gênent. Les formes de workflows sont dans [les patterns](#/m/patterns).
+Un seul appel qui doit extraire, vérifier, calculer puis rédiger fait chaque étape à peu près, et personne ne voit laquelle a échoué. Le **découpage** fait un appel par étape, avec un contrôle en code entre deux appels. Il ajoute des allers-retours et de la latence. Ne découpe que si une étape intermédiaire mérite un contrôle, ou si les étapes se gênent. Les formes de workflows sont dans [le choix du patron](#/m/patterns).
 
 ```flow
 title: Un contrôle entre deux appels arrête l'erreur avant la rédaction
@@ -346,7 +334,7 @@ Deux techniques corrigent parfois le même échec. Compare alors leur prix à to
 
 Le calcul tient à trois conditions. Les exemples sont **identiques** à chaque appel et placés avant le breakpoint, la marque qui termine la partie en cache. Le début commun dépasse la taille minimale du modèle, de 512 à 4 096 tokens. Et le trafic est assez dense : par défaut, le cache s'efface après cinq minutes sans lecture. Le détail est dans [le prompt caching](#/m/prompt-caching).
 
-Le prix ne départage que des techniques qui **répondent à l'échec observé**. Des exemples moins chers ne réparent pas un raisonnement faux.
+Le prix ne départage que des techniques qui **répondent à l'échec observé**.
 
 ## Ce qui change avec les modèles récents
 
@@ -359,7 +347,7 @@ Un prompt écrit il y a dix-huit mois compense souvent les faiblesses d'un modè
 | « Vérifie deux fois », « sois le plus exhaustif possible » | Il y a plus de tours et de tokens, souvent sans gain mesurable | Un contrôle précis (« lance les tests ») ou rien |
 | « Si possible, ajoute un résumé », alors qu'il est requis | Le modèle le prend au mot, et le résumé manque parfois | « Ajoute un résumé » |
 | Prefill, `tool_choice` qui force un outil | L'API renvoie une erreur 400 sur les modèles qui ne les acceptent plus | Pour le prefill, voir ci-dessous. Pour l'outil, `auto` et une consigne |
-| `temperature`, `top_p`, `top_k` | L'API renvoie une erreur 400 avec la version `2026-10-21`, quel que soit le modèle. Avec l'ancienne version, les modèles depuis la génération 4.7 refusent déjà les valeurs autres que celles par défaut | Retire ces paramètres et guide par le prompt |
+| `temperature`, `top_p`, `top_k`, qui règlent la part de hasard | L'API renvoie une erreur 400 avec la version d'API `2026-10-21`, quel que soit le modèle. Avec l'ancienne version, les modèles depuis la génération 4.7 refusent déjà les valeurs autres que celles par défaut | Retire ces paramètres et guide par le prompt |
 
 Le **prefill** commençait la réponse à la place de Claude, par exemple avec `{`, pour forcer du JSON. Depuis la génération 4.6, donc aussi sur Haiku 5.5 et les Fable 5, un dernier message `assistant` renvoie une erreur 400. Les remplaçants dépendent de l'usage : structured outputs pour le JSON, une consigne « réponds sans introduction » pour supprimer un préambule, un message utilisateur pour reprendre une réponse interrompue. Des tours `assistant` **au milieu** de l'historique restent permis.
 
@@ -414,13 +402,11 @@ Le premier prompt dicte une méthode et met la pression. Le second donne le cont
 
 - **« Passer à un modèle plus puissant »** ne corrige pas une consigne ambiguë. Un meilleur modèle devine mieux, mais il devine encore.
 - **« Ajouter une interdiction stricte »** supprime le symptôme, mais bloque aussi des demandes légitimes. Cherche l'option qui trace la limite au bon endroit.
-- **« Ajouter une règle pour ce cas »** répare l'incident du jour, pas le suivant. Préfère le principe, quelques exemples et une conduite par défaut.
 - **« Utiliser les structured outputs »** ne corrige pas une erreur de fond : ils ne garantissent que la forme.
 - **« Ajouter des exemples »** n'est pas le premier remède à une erreur de calcul. Un exemple résolu peut montrer une méthode, mais le few-shot sert surtout à transmettre une convention. Commence par l'effort, ou mets le calcul dans du code.
 - **« Demander un raisonnement étape par étape »** apporte peu à un modèle qui raisonne déjà. Règle l'effort.
 - **« Commencer la réponse par une accolade »** est un prefill, que les modèles récents rejettent.
 - **« Écrire dans le prompt de ne jamais appeler l'outil de suppression »** ne garantit rien. Quand l'action est irréversible, retire l'outil.
-- Si l'information n'était pas dans le contexte, aucune correction du prompt n'est la bonne réponse.
 
 ## Fiche de révision
 
@@ -429,20 +415,18 @@ Le premier prompt dicte une méthode et met la pression. Le second donne le cont
 | Sous-spécification | Deux réponses incompatibles respectent le prompt |
 | Quatre trous | Périmètre, format, comportement, cas limites |
 | Bonne correction | Elle trace une limite précise, donne sa raison et dit quoi faire |
-| Correction trop rigide | Interdiction générale, gabarit unique, ou une règle par incident. Remplace la liste par le principe, des exemples et la conduite par défaut |
+| Correction trop rigide | Interdiction générale, gabarit unique, ou une règle par incident |
 | Preuve | Rejoue les échecs et les cas qui marchaient avant |
-| Zero-shot | C'est le point de départ |
 | Few-shot | Pour une convention, un ton, une frontière entre catégories. Exemples variés et équilibrés |
 | Thinking natif et effort | Pour un calcul, une logique, des conditions qui se croisent |
-| Étapes écrites dans la réponse | Si le modèle ne réfléchit pas, ou si le lecteur doit les vérifier. Elles viennent avant la réponse, dans leur balise, et se paient en sortie |
-| Coût au volume | Des exemples fixes se lisent en cache, à un dixième du prix d'entrée ou moins. Le thinking se paie à chaque appel, au prix de sortie, cinq fois celui d'entrée |
-| Structured outputs | `output_config.format` impose la forme, pas le fond |
+| Étapes écrites dans la réponse | Si le modèle ne réfléchit pas, ou si le lecteur doit les vérifier. Elles viennent avant la réponse |
+| Coût au volume | Des exemples fixes se lisent en cache, au dixième du prix d'entrée ou moins. Le thinking se paie à chaque appel, au prix de sortie |
+| Structured outputs | `output_config.format` impose la forme, pas le fond. Avec des citations, erreur 400 |
 | `stop_reason` | Lis-le avant de parser le JSON |
 | Balises XML | Elles séparent consignes, documents et question. Ce n'est pas une sécurité |
 | Rôle | Une phrase suffit. Il ne remplace jamais le contexte |
 | Découpage | Pour contrôler une étape avant la suivante, au prix d'une latence plus longue |
 | Consignes pour modèles récents | Moins de pression et de scripts, plus de contexte |
 | Erreurs 400 des modèles récents | Prefill, outil forcé par `tool_choice` (Fable, Opus et Sonnet récents) et, dès la version d'API `2026-10-21`, `temperature` |
-| À garder dans un vieux prompt | Le contexte métier, les raisons, les scripts des opérations fragiles |
 
 **Le réflexe** : l'information était-elle là ? Le prompt était-il clair ? Sinon, quelle technique répond à cet échec précis ?

@@ -18,7 +18,7 @@
     },
     {
       "q": "Que change un token bucket par rapport à une fenêtre d'une minute ?",
-      "a": "La réserve se remplit en continu. Une rafale peut être refusée alors que la minute entière reste sous la limite. Il faut lisser."
+      "a": "La réserve se remplit en continu. Une rafale peut être refusée alors que la minute entière reste sous la limite. Il faut étaler les envois."
     },
     {
       "q": "Qu'est-ce qu'une ramp limit ?",
@@ -49,7 +49,7 @@
       "a": "Un quota par tenant, compté en tokens, dans la gateway, avec une file équitable. Les imports en masse partent en batch."
     },
     {
-      "q": "Pourquoi suivre le taux de cache comme un indicateur de capacité ?",
+      "q": "Pourquoi suivre le taux de lecture du cache comme un indicateur de capacité ?",
       "a": "S'il s'effondre, l'entrée hors cache peut être multipliée par cinq ou dix, et l'ITPM sature sans aucun trafic en plus."
     },
     {
@@ -126,7 +126,7 @@
         {
           "t": "Lancer quelques requêtes, puis augmenter le débit minute par minute",
           "ok": true,
-          "why": "C'est la ramp limit, qui porte sur la croissance de l'usage. Une montée par étapes reste sous le pas autorisé."
+          "why": "C'est la ramp limit, qui porte sur la croissance de l'usage. Une montée par étapes reste sous la hausse autorisée."
         }
       ],
       "takeaway": "Être sous le quota ne suffit pas : la montée en charge doit aussi être progressive."
@@ -286,7 +286,7 @@
         {
           "t": "L'ITPM monte à 60 % environ, car l'identifiant ajoute peu de tokens",
           "ok": false,
-          "why": "L'identifiant est court, mais tout ce qui le suit cesse d'être relu. Ce serait vrai s'il était placé après le contenu caché."
+          "why": "L'identifiant est court, mais tout ce qui le suit cesse d'être relu. Ce serait vrai s'il était placé après le contenu mis en cache."
         },
         {
           "t": "L'ITPM reste à 55 %, et seule la facture d'entrée augmente",
@@ -401,7 +401,7 @@
           "why": "L'attente paraît plus courte, mais aucun compteur ne baisse et les 429 restent."
         }
       ],
-      "takeaway": "Épuise d'abord les leviers qui ne coûtent rien en qualité : déplacer le différable, cacher le stable."
+      "takeaway": "Épuise d'abord les leviers qui ne coûtent rien en qualité : passer en batch ce qui peut attendre, mettre en cache ce qui ne change pas."
     },
     {
       "id": "debit-11",

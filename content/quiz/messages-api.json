@@ -67,7 +67,7 @@
       "options": [
         {"t": "Renvoyer `content` en entier au tour suivant, blocs `thinking` compris", "ok": false, "why": "C'est la bonne façon de tenir l'historique, mais la réponse est déjà complète dans les logs. Bon remède quand Claude perd son raisonnement d'un tour à l'autre."},
         {"t": "Lire `stop_reason` d'abord, et écarter les réponses qui n'ont pas fini", "ok": false, "why": "Il vaut `end_turn`, donc ces réponses sont terminées. Bon remède quand des réponses coupées ou refusées s'affichent."},
-        {"t": "Attendre la fin du flux, et lire le message reconstitué par le SDK", "ok": false, "why": "Le service n'utilise pas le streaming, et les logs contiennent la réponse entière. Bon remède quand un affichage au fil de l'eau s'arrête trop tôt."},
+        {"t": "Attendre la fin du flux, et lire le message reconstitué par le SDK", "ok": false, "why": "Le service n'utilise pas le streaming, et les logs contiennent la réponse entière. Bon remède quand un affichage en streaming s'arrête trop tôt."},
         {"t": "Assembler les blocs de type `text`, où qu'ils soient dans `content`", "ok": true, "why": "Un bloc `thinking` occupe parfois la première place, et les citations répartissent la réponse sur plusieurs blocs `text`. Lire par type reste juste dans tous les cas."}
       ],
       "takeaway": "Une réponse est une liste de blocs typés. On lit par type, pas par position."

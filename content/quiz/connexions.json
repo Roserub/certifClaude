@@ -125,12 +125,12 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un chatbot dispose de l'outil natif `get_invoices(customer_id)`, qui s'appuie sur un compte de service autorisé à lire toutes les factures. Un client connecté colle un email piégé, et reçoit les factures d'un autre client. Quelle correction supprime la cause ?",
+      "stem": "Un chatbot dispose de l'outil natif `get_invoices(customer_id)`, qui s'appuie sur un compte de service autorisé à lire toutes les factures. Un client connecté colle un e-mail piégé, et reçoit les factures d'un autre client. Quelle correction supprime la cause ?",
       "options": [
         {
           "t": "Retirer `customer_id` des arguments, et le lire dans la session du client",
           "ok": true,
-          "why": "Le modèle ne peut plus exprimer la demande interdite. L'identité vient de la connexion, donc l'email n'y change rien."
+          "why": "Le modèle ne peut plus exprimer la demande interdite. L'identité vient de la connexion, donc l'e-mail n'y change rien."
         },
         {
           "t": "Passer le compte de service sur des tokens d'une heure, renouvelés par un vault",
@@ -143,7 +143,7 @@
           "why": "Ce scope ouvre toujours toutes les factures, et le modèle choisit encore le client. Il aiderait à empêcher le chatbot d'écrire."
         },
         {
-          "t": "Examiner les emails collés avec un classifieur, qui repère les injections",
+          "t": "Examiner les e-mails collés avec un classifieur, qui repère les injections",
           "ok": false,
           "why": "Le filtre rend l'attaque plus rare, mais il en laisse passer. C'est une bonne couche de plus une fois l'accès corrigé."
         }
@@ -230,9 +230,9 @@
           "why": "Un token volé expire vite et n'ouvre qu'un périmètre étroit."
         },
         {
-          "t": "Épingler les versions de `gh` et d'`aws` dans l'image du conteneur",
+          "t": "Figer les versions de `gh` et d'`aws` dans l'image du conteneur",
           "ok": false,
-          "why": "L'épinglage protège d'une mise à jour malveillante de ces outils. Les clés restent lisibles dans le shell."
+          "why": "Une version figée protège d'une mise à jour malveillante de ces outils. Les clés restent lisibles dans le shell."
         },
         {
           "t": "Faire ajouter les identifiants par un proxy, à la sortie de la sandbox",

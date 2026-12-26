@@ -18,7 +18,7 @@ sources:
 ## En une minute
 
 - Une promesse est tenable si elle **s'appuie** sur ton code, sur une mesure statistique ou sur le contrat d'un fournisseur. Cherche toujours lequel des trois.
-- Repère les promesses intenables : 100 % d'exactitude, zéro hallucination, réponse toujours identique, délai plus court que celui du fournisseur, disponibilité au-dessus de celle des dépendances, fonction absente de la **surface** (la plateforme par laquelle tu appelles Claude), données gardées dans une région que l'architecture ne garantit pas, comportement figé pendant des années.
+- Repère les promesses intenables (*unsupportable commitments*) : 100 % d'exactitude, zéro hallucination, réponse toujours identique, délai plus court que celui du fournisseur, disponibilité au-dessus de celle des dépendances, fonction absente de la **surface** (la plateforme par laquelle tu appelles Claude), données gardées dans une région que l'architecture ne garantit pas, comportement figé pendant des années.
 - Il y a deux réparations honnêtes : **clarifier l'exigence** ou **changer l'architecture**. Durcir le prompt n'en est pas une.
 - Un engagement sur la qualité précise un taux, les demandes concernées, une durée et une méthode de mesure.
 - Des dépendances en série se **multiplient** : quatre services à 99,9 % donnent environ 99,6 %.
@@ -31,13 +31,13 @@ Prends trois phrases d'un même cahier des charges :
 2. « Les réponses sont exactes dans 97 % des cas. »
 3. « Le service est disponible 99,9 % du temps. »
 
-Elles se ressemblent, mais elles ne reposent pas sur la même chose. La première peut être vraie **à chaque fois**, parce que l'outil de remboursement refuse tout montant supérieur, quoi que demande le modèle. Lis bien la phrase : trois remboursements de 90 euros la respectent. Si tu promets un total par client, ton code doit compter ce total. La deuxième ne sera vraie qu'**en moyenne**, sur un jeu de cas défini. La troisième dépend d'entreprises que tu ne diriges pas.
+Elles se ressemblent, mais elles ne s'appuient pas sur la même chose. La première peut être vraie **à chaque fois**, parce que l'outil de remboursement refuse tout montant supérieur, quoi que demande le modèle. Lis bien la phrase : trois remboursements de 90 euros la respectent. Si tu promets un total par client, ton code doit compter ce total. La deuxième ne sera vraie qu'**en moyenne**, sur un jeu de cas défini. La troisième dépend d'entreprises que tu ne diriges pas.
 
 | L'exigence s'appuie sur | Exemples | Tu peux écrire |
 |---|---|---|
 | Ton code (garantie **par construction**) | Un plafond vérifié par l'outil, des droits, un schéma | « Jamais » ou « toujours » |
 | Une **mesure** du modèle | Des réponses exactes, un ton adapté | Un taux, avec sa méthode de mesure |
-| Un **tiers** | L'API, le cloud, le CRM | Au mieux ce que ce tiers promet, sauf si tu as prévu sa panne |
+| Un **tiers** | L'API, le cloud, le CRM (le logiciel qui gère les clients) | Au mieux ce que ce tiers promet, sauf si tu as prévu sa panne |
 
 Tu connais déjà cette distinction. Un admission controller **refuse** un pod non conforme : c'est une garantie par construction. Un SLO de latence s'appuie sur une mesure. La disponibilité d'un service cloud vient du SLA de son fournisseur. Avec un LLM, une grande partie du comportement métier passe de la première catégorie à la deuxième, car le modèle est probabiliste (*non-deterministic*). Beaucoup de clients et de juristes écrivent encore comme si tout était dans la première.
 
@@ -76,7 +76,7 @@ Le temps d'une tâche est la somme de trois durées : l'attente du premier token
 
 ```stack
 title: Deux secondes suffisent pour le premier token, pas pour la réponse entière
-caption: Une demande parmi les plus lentes, au p95, avec des valeurs d'exemple. En pointillé, Claude n'a encore rien écrit. La promesse d'origine est intenable, la promesse réécrite a un peu de marge.
+caption: Valeurs d'exemple, mesurées au p95 : 95 % des demandes vont plus vite. Index : la recherche de documents. Attente : Claude n'a encore rien écrit.
 row "Aujourd'hui : 8 s au total"
 seg "Index" 0.6 data "0,6 s"
 seg "Attente" 1.2 plain "1,2 s"
@@ -91,9 +91,9 @@ seg "Tenu" 2 ok "1,8 s sur 2"
 seg "le texte s'affiche à mesure" 6 claude
 ```
 
-La promesse devient tenable si elle porte sur autre chose : un premier token visible en 2 secondes au 95e centile (p95), avec du streaming. Elle le devient aussi si l'architecture change : modèle plus rapide, sortie plus courte, ou traitement asynchrone avec notification. Tu peux enfin **limiter l'attente** par construction : au bout de 10 secondes, un timeout dans ton code coupe l'appel et sert une réponse de **fallback**, prévue d'avance. Tu garantis alors que l'utilisateur obtient quelque chose, pas que Claude a répondu.
+La promesse devient tenable si elle porte sur autre chose : un premier token visible en 2 secondes pour 95 % des demandes (le 95e centile, ou p95), avec du streaming. Elle le devient aussi si l'architecture change : modèle plus rapide, sortie plus courte, ou traitement asynchrone avec notification. Tu peux enfin **limiter l'attente** par construction : au bout de 10 secondes, un timeout dans ton code coupe l'appel et sert une réponse de **fallback**, prévue d'avance. Tu garantis alors que l'utilisateur obtient quelque chose, pas que Claude a répondu.
 
-**Une promesse de délai inclut les personnes de la chaîne.** Une banque veut promettre « tout virement contesté est traité en une heure, jour et nuit ». Claude prépare le dossier en trois minutes, mais le remboursement attend la signature d'un analyste présent de 9 h à 17 h. Une contestation du samedi soir attend lundi, à chaque fois. Un modèle plus rapide n'y change rien. Un taux de 95 % serait trompeur, car le retard touche toujours la même catégorie de demandes. Écris un engagement par parcours : ce que le code fait seul est promis à toute heure, ce qu'une personne signe est promis dans ses horaires.
+**Une promesse de délai inclut les personnes de la chaîne.** Une banque veut promettre « tout virement contesté est traité en une heure, jour et nuit ». Claude prépare le dossier en trois minutes, mais le remboursement attend la signature d'un analyste présent de 9 h à 17 h. Une contestation du samedi soir attend toujours le lundi, même avec un modèle plus rapide. Un taux de 95 % serait trompeur, car le retard touche toujours la même catégorie de demandes. Écris un engagement par parcours : ce que le code fait seul est promis à toute heure, ce qu'une personne signe est promis dans ses horaires.
 
 ### 4. « Disponibilité supérieure à celle des dépendances »
 
@@ -101,13 +101,13 @@ Si chaque requête doit passer par l'API du modèle, ton service tombe avec elle
 
 ### 5. « Une fonctionnalité que la surface n'a pas »
 
-Les plateformes n'offrent pas toutes les mêmes fonctions. Un cahier des charges impose Amazon Bedrock pour des raisons de contrat cloud, puis décrit une architecture fondée sur l'exécution de code côté serveur et la Files API d'Anthropic. Au 25 décembre 2026, ni l'une ni l'autre n'est offerte sur Bedrock. Les deux exigences se contredisent. La liste des fonctions change souvent : vérifie-la le jour où tu signes, et note la date. Voir [surfaces et runtimes](#/m/surfaces-runtimes).
+Les plateformes n'offrent pas toutes les mêmes fonctions. Exemple : un cahier des charges impose Amazon Bedrock pour des raisons de contrat cloud, puis décrit une architecture fondée sur l'exécution de code côté serveur et la Files API d'Anthropic. Au 25 décembre 2026, ni l'une ni l'autre n'est offerte sur Bedrock. Les deux exigences se contredisent. La liste des fonctions change souvent : vérifie-la le jour où tu signes, et note la date. Voir [surfaces et runtimes](#/m/surfaces-runtimes).
 
 ### 6. « Les données restent dans l'Union européenne »
 
 Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface, et aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par l'adresse appelée (*endpoint*) ou par le profil d'inférence, comme Bedrock ou Vertex AI. Vérifie aussi que le modèle voulu y est servi : au 25 décembre 2026, Bedrock sert Opus 5.5 et Sonnet 5.5 avec un profil `eu`, mais pas encore Opus 5.6 ni Sonnet 5.6.
 
-La rétention pose le même problème. Certains modèles, dont Opus 5.6, exigent 30 jours de conservation. Ils refusent les appels d'une organisation réglée sur zero data retention (ZDR), sauf si elle accepte ces 30 jours dans un workspace, ou si son éligibilité a été confirmée. L'exigence vaut aussi sur les plateformes cloud. « ZDR » et « le modèle le plus puissant » peuvent donc s'exclure. Voir [conformité](#/m/conformite).
+La rétention pose le même problème. Certains modèles, dont Opus 5.6, exigent 30 jours de conservation. Ils refusent les appels d'une organisation sous zero data retention (ZDR), sauf si elle accepte ces 30 jours dans un workspace, ou si son éligibilité a été confirmée. L'exigence vaut aussi sur les plateformes cloud. « ZDR » et « le modèle le plus puissant » peuvent donc s'exclure. Voir [conformité](#/m/conformite).
 
 ### 7. « Le comportement ne changera pas pendant cinq ans »
 
@@ -119,21 +119,21 @@ Les notes de **discovery**, la phase où tu recueilles le besoin, ne disent pas 
 
 ## Calculer la disponibilité composée
 
-Quand une requête a besoin de **tous** les composants, leurs disponibilités se multiplient. Prenons un assistant client, avec des chiffres d'exercice :
+Quand une requête a besoin de **tous** les composants, leurs disponibilités se multiplient : c'est la disponibilité composée (*composite availability*). Prenons un assistant client, avec des chiffres d'exercice :
 
 | Composant sur le chemin critique (*critical path*) | Disponibilité promise par contrat |
 |---|---|
-| Passerelle API | 99,95 % |
+| Gateway API | 99,95 % |
 | Base vectorielle | 99,9 % |
 | CRM | 99,9 % |
 | API du modèle | 99,5 % |
 | **Produit** | **99,25 %** |
 
-0,9995 × 0,999 × 0,999 × 0,995 = 0,9925. C'est sept fois plus d'arrêt que n'en autorise un SLA à 99,9 %, sans le moindre bug. Ce calcul suppose des pannes indépendantes. Si elles tombent en même temps, le résultat est un peu meilleur, mais il ne dépasse jamais le composant le plus faible.
+0,9995 × 0,999 × 0,999 × 0,995 = 0,9925. C'est sept fois plus d'arrêt que n'en autorise un SLA à 99,9 %, sans le moindre bug. Ce calcul suppose des pannes indépendantes. Si les composants tombent en même temps, le résultat est un peu meilleur, mais il ne dépasse jamais celui du composant le plus faible.
 
 ```stack
 title: Même avec un modèle de secours, on reste à trois fois l'arrêt autorisé
-caption: Minutes d'arrêt sur un mois de 30 jours.
+caption: Minutes d'arrêt sur un mois de 30 jours, pour un service qui dépend de quatre composants.
 row "Tout en série, 99,25 % : 323 min"
 seg "arrêt possible" 323 danger "323 min"
 row "Avec un modèle de secours, 99,70 % : 130 min"
@@ -144,7 +144,7 @@ seg "autorisé" 43 ok "43 min"
 seg "" 280 plain
 ```
 
-**Ajouter un modèle de secours aide, mais moins qu'on le croit.** Avec deux chemins vraiment indépendants à 99,5 %, le calcul naïf donne 99,9975 %. En réalité, la bascule échoue parfois, le quota de secours est trop petit, et les deux chemins partagent ta passerelle et ton code. Si la bascule réussit 9 fois sur 10, le modèle et son secours atteignent ensemble 99,95 %, et le service 99,70 %. La base vectorielle et le CRM causent alors plus d'arrêts que le modèle.
+**Ajouter un modèle de secours aide, mais moins qu'on le croit.** Avec deux chemins vraiment indépendants à 99,5 %, le calcul naïf donne 99,9975 %. En réalité, la bascule (*failover*) échoue parfois, le quota de secours est trop petit, et les deux chemins partagent ta gateway et ton code. Si la bascule réussit 9 fois sur 10, le modèle et son secours atteignent ensemble 99,95 %, et le service 99,70 %. La base vectorielle et le CRM causent alors plus d'arrêts que le modèle.
 
 Il faut donc agir sur deux points : retirer des dépendances du chemin critique, et définir ce qui compte comme **service rendu**. « Le client reçoit une réponse ou un numéro de ticket en 10 secondes » peut tenir à 99,9 %, même quand le modèle est en panne.
 
@@ -154,7 +154,7 @@ caption: Une panne du modèle, de la recherche ou du CRM retarde la réponse. El
 dir: TB
 node d "Demande" human
 group s "SLA à 99,9 %" ok
-node p "Passerelle et file\nton code" code
+node p "Gateway et file\nton code" code
 node n "Numéro de ticket\nen 10 secondes au plus" ok
 end
 group b "Hors du SLA" plain
@@ -165,7 +165,7 @@ end
 d -> p
 p -> n "tout de suite"
 p --> m "quand c'est disponible"
-m -> r
+m -> r "en marche"
 m --> h "en panne"
 ```
 
@@ -187,8 +187,8 @@ Un SLO sur le comportement d'un modèle comporte six éléments. S'il en manque 
 | Population | Sur quelles demandes ? | Questions de facturation, en français |
 | Seuil | Quel taux ? | Au moins 95 % |
 | Fenêtre | Sur quelle durée ? | Mois glissant |
-| Méthode | Qui juge, sur combien de cas ? | Un juge LLM note 1 000 échanges tirés au hasard, une personne en relit 100 |
-| Conséquence | Que se passe-t-il en dessous ? | Rollback vers la version précédente, revue sous 5 jours |
+| Méthode | Qui juge, sur combien de cas ? | Un juge LLM note 1 000 échanges tirés au hasard, et une personne en relit 100 |
+| Conséquence | Que se passe-t-il sous le seuil ? | Rollback vers la version précédente, et revue sous 5 jours |
 
 Sépare aussi les erreurs selon leur gravité. Un taux global de 97 % est acceptable si les 3 % restants sont des formulations maladroites. Il ne l'est pas si ce sont de mauvais montants. Écris un seuil par **classe d'erreur**. Quand une classe doit rester à zéro, comme un calcul, un plafond ou un droit d'accès, confie-la à du code.
 
@@ -234,17 +234,18 @@ Une promesse intenable vient souvent d'une question qu'on n'a pas posée pendant
 
 ## Clarifier ou changer l'architecture
 
-Commence par séparer le besoin de sa formulation. Si le besoin est couvert par ce que tu as déjà, clarifie. Si le besoin est ferme et non couvert, change l'architecture. S'il n'est atteignable par aucune architecture, retire l'engagement et dis-le.
+Commence par séparer le besoin de sa formulation. Si ce que tu as déjà couvre le besoin, clarifie l'exigence. Si le besoin est ferme et non couvert, change l'architecture. Si aucune architecture ne peut le couvrir, retire l'engagement et dis-le.
 
 ```flow
 title: Une promesse intenable a trois issues, et aucune n'est un meilleur prompt
+caption: Un besoin est ferme quand la loi, la sécurité ou l'argent l'impose. Sinon, reformuler suffit.
 dir: TB
 node p "Promesse que rien ne garantit" danger
 node b "Le besoin est-il ferme ?\nloi, sécurité, argent" human
 node cl "Clarifier l'exigence\ntaux, centile, périmètre" ok
 node a "Une autre architecture\nle garantit-elle ?" plain
 node ch "Changer l'architecture\nsurface, code, fallback" ok
-node re "Retirer l'engagement\net l'écrire" danger
+node re "Retirer l'engagement\net le dire au client" danger
 p -> b
 b -> cl "non"
 b -> a "oui"

@@ -74,10 +74,10 @@
       "options": [
         {"t": "Que le cas soit rejoué plusieurs fois, avec un seuil", "ok": false, "why": "Il a déjà passé cinq fois sur cinq. Bonne vérification si un seul essai avait réussi."},
         {"t": "Que le cas utilise le modèle et les outils de production", "ok": false, "why": "C'est déjà le cas dans l'énoncé. Bonne vérification si la CI testait un modèle moins cher."},
-        {"t": "Que le cas échoue sur la version qui a causé l'incident", "ok": true, "why": "Un cas qui n'a jamais échoué ne détecte peut-être rien. Il fallait d'abord le voir rougir sur la version fautive."},
+        {"t": "Que le cas échoue sur la version qui a causé l'incident", "ok": true, "why": "Un cas qui n'a jamais échoué ne détecte peut-être rien. Il fallait d'abord le voir échouer sur la version fautive."},
         {"t": "Que le cas soit débarrassé des données personnelles du client", "ok": false, "why": "C'est nécessaire pour la confidentialité, mais cela n'aide pas à détecter la panne."}
       ],
-      "takeaway": "Un test de régression doit d'abord rougir sur le bug, puis verdir sur le correctif."
+      "takeaway": "Un test de régression doit d'abord échouer sur la version fautive, puis réussir sur la version corrigée."
     },
     {
       "id": "incidents-07", "obj": ["D4.2"], "type": "single", "level": 3, "stem": "Un agent hébergé sur Managed Agents donne de mauvais conseils depuis sa version 7. À 14 h, l'équipe fait partir toutes les nouvelles sessions sur la version 6, et ces sessions répondent bien. À 15 h, d'autres clients reçoivent encore les mauvais conseils. Que faire ?",

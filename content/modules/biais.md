@@ -16,21 +16,21 @@ sources:
 ## En une minute
 
 - Un score global cache les écarts. Un système juste à 81 % en moyenne peut rater deux fois plus souvent les bons dossiers d'un groupe.
-- Compare des **taux d'erreur par groupe**, avec la **taille d'échantillon** et l'intervalle de confiance (*confidence interval*) à côté. Sans eux, un écart ne prouve rien.
+- Compare des **taux d'erreur par groupe**, avec la **taille d'échantillon** (*sample size*) et l'intervalle de confiance (*confidence interval*) à côté. Sans eux, un écart ne prouve rien.
 - Un écart a trois familles de sources : les **données**, le **cadrage du prompt** (*prompt framing*) et la **conception de l'évaluation**. Chacune a sa parade (*mitigation*), qui ne corrige pas les autres.
-- Le **test contrefactuel** change une seule chose, le nom ou le genre, et regarde si la décision change aussi. C'est l'outil qui sépare le mieux les sources.
-- Quand les groupes n'ont pas le même **taux de base** (*base rate*, la part de cas positifs), aucune configuration ne satisfait toutes les métriques d'équité (*fairness*) à la fois. Il faut choisir, et le choix se documente.
+- Le **test contrefactuel** (*counterfactual test*) change une seule chose, le nom ou le genre, et regarde si la décision change aussi. C'est l'outil qui sépare le mieux les sources.
+- Quand les groupes n'ont pas le même **taux de base** (*base rate*, la part de cas positifs), aucune configuration ne satisfait toutes les métriques d'équité (*fairness metrics*) à la fois. Il faut choisir, et le choix se documente.
 
 ## Ce qu'on appelle un biais ici
 
 Une entreprise utilise Claude pour présélectionner des candidatures. Le modèle propose « à rencontrer » ou « à écarter », et une recruteuse valide. L'équipe annonce 81 % d'accord avec les experts. Trois mois plus tard, quelqu'un remarque que les candidats formés à l'étranger passent beaucoup moins souvent.
 
-Un biais, dans ce cours, est un **écart systématique de résultat entre groupes** que rien dans la tâche ne justifie. Deux mots comptent. « Systématique » : l'écart penche du même côté quand on répète la mesure, ce n'est pas du bruit. « Entre groupes » : on ne le voit pas dossier par dossier, seulement en comptant.
+Un biais (*bias*), dans ce cours, est un **écart systématique de résultat entre groupes** que rien dans la tâche ne justifie. Deux mots comptent. « Systématique » veut dire que l'écart penche toujours du même côté quand on répète la mesure, à la différence du bruit. « Entre groupes » veut dire qu'on ne le voit pas dossier par dossier, mais seulement en comptant.
 
 Trois conséquences pratiques :
 
 1. Lire dix réponses ne révèle rien. Chacune paraît raisonnable.
-2. Il faut une **étiquette de groupe** dans le jeu d'évaluation, même si la production ne l'utilise jamais.
+2. Chaque dossier du jeu d'évaluation doit porter une **étiquette de groupe** (*label*), même si la production ne l'utilise jamais.
 3. Le modèle n'est qu'un suspect parmi d'autres. Le corpus, le prompt et la façon de mesurer créent aussi des écarts.
 
 ## Lire les preuves
@@ -62,7 +62,7 @@ L'exactitude globale vaut 407 / 500 = 81,4 %. Ce chiffre rassure à tort. Regard
 
 ```stack
 title: Un candidat qualifié du groupe B est écarté à tort 2,4 fois plus souvent
-caption: Tous ces candidats sont qualifiés : ceux en rouge sont donc écartés à tort.
+caption: Tous ces candidats sont qualifiés selon les experts. Ceux que Claude écarte, en rouge, le sont donc à tort.
 row "Groupe A : 200 candidats qualifiés"
 seg "proposés 85 %" 85 ok "170 personnes"
 seg "écartés 15 %" 15 danger "30 personnes"
@@ -84,7 +84,7 @@ Un taux mesuré sur peu de cas est une estimation peu précise, comme un sondage
 Le taux de faux négatifs du groupe B repose sur **50** dossiers qualifiés, pas sur 100 ni sur 500. C'est ce dénominateur qui fixe la largeur de la fourchette.
 
 ::: example Le calcul de l'intervalle
-Pour un taux `p` mesuré sur `n` cas, l'erreur type (*standard error*) vaut environ `racine(p × (1 - p) / n)`. La marge à 95 % vaut à peu près deux erreurs types de chaque côté.
+Pour un taux `p` mesuré sur `n` cas, l'erreur type (*standard error*), qui mesure l'imprécision de ce taux, vaut environ `racine(p × (1 - p) / n)`. La marge à 95 % vaut à peu près deux erreurs types de chaque côté.
 
 - **Groupe A** : 15 % sur 200 cas, soit une marge de 5 points. Intervalle : 10 % à 20 %.
 - **Groupe B** : 36 % sur 50 cas, soit une marge de 13 points. Intervalle : 23 % à 49 %.
@@ -97,7 +97,7 @@ Imagine maintenant que le groupe B ne compte que 10 dossiers qualifiés, dont 3 
 
 ```stack
 title: Avec 10 cas, la fourchette de B contient le taux de A : on ne peut rien conclure
-caption: Taux de faux négatifs. En vert, le taux du groupe A. En rouge et en violet, la fourchette du groupe B.
+caption: Taux de faux négatifs, la part des qualifiés écartés à tort. En vert, le taux du groupe A. En rouge et en violet, la fourchette du groupe B.
 row "Échelle : une case vaut 10 points, de 0 à 70 %"
 seg "" 10 plain
 seg "" 10 plain
@@ -110,11 +110,11 @@ row "Groupe A : 15 %"
 seg "" 13.5 plain
 seg "" 1.5 ok
 seg "" 55 plain
-row "Groupe B, 50 cas : 23 à 49 %, sans les 15 %"
+row "Groupe B, 50 cas : 23 à 49 %, A est dehors"
 seg "" 23 plain
 seg "" 26 danger
 seg "" 21 plain
-row "Groupe B, 10 cas : 11 à 60 %, avec les 15 %"
+row "Groupe B, 10 cas : 11 à 60 %, A est dedans"
 seg "" 11 plain
 seg "" 49 data
 seg "" 10 plain
@@ -132,25 +132,26 @@ Dernier contrôle avant d'accuser le système : compare des dossiers comparables
 
 ```flow
 title: L'écart mesuré peut naître avant l'appel, pendant, ou au moment de mesurer
+caption: L'OCR est la lecture automatique de documents scannés. Les étiquettes sont les bonnes réponses données par des humains.
 dir: TB
 node d "Données\ncorpus, exemples, OCR" data
 node p "Cadrage du prompt\ncritères, rôle" code
 node c "Claude\nassociations apprises" claude
 node r "Décision proposée" plain
 node l "Conception de l'évaluation\nétiquettes, juge, jeu de test" human
-node m "Écart entre groupes" danger
+node m "Écart mesuré\nentre groupes" danger
 d -> c "information inégale"
 p -> c "critère vague"
 c -> r
 r -> m
-l -> m "référence faussée"
+l -> m "mesure faussée"
 ```
 
 | Source | Ce qui se passe | Exemples avec Claude | Indice dans les preuves |
 |---|---|---|---|
-| **Données** | L'information fournie n'est pas la même selon le groupe | Les exemples few-shot viennent tous du groupe A ; la base documentaire ne dit rien des diplômes étrangers ; l'OCR lit moins bien certaines langues | La décision ne change pas quand on change le nom. L'écart suit la qualité ou la couverture des documents |
+| **Données** | L'information fournie n'est pas la même selon le groupe | Les exemples few-shot viennent tous du groupe A ; la base documentaire ne dit rien des diplômes étrangers ; l'OCR (lecture automatique des scans) lit moins bien certaines langues | La décision ne change pas quand on change le nom. L'écart suit la qualité ou la couverture des documents |
 | **Cadrage du prompt** | La consigne invite à juger sur autre chose que le mérite | Un critère est vague (« bon profil », « adéquation culturelle ») ; le rôle demande un recruteur « exigeant » | L'écart se réduit fortement quand on réécrit la consigne, à documents et exemples égaux |
-| **Conception de l'évaluation** | L'instrument de mesure est faussé | Les étiquettes viennent de décisions passées ; il n'y a qu'un annotateur ; le juge LLM préfère un style soutenu ; un groupe manque dans le jeu de test | L'écart change ou disparaît quand on refait annoter à l'aveugle, ou quand on change de juge |
+| **Conception de l'évaluation** | L'instrument de mesure est faussé | Les étiquettes viennent de décisions passées ; il n'y a qu'un annotateur ; le juge LLM préfère un style soutenu ; un groupe manque dans le jeu de test | L'écart change ou disparaît quand on fait réannoter à l'aveugle (sans montrer le groupe), ou quand on change de juge |
 
 Il existe une quatrième origine possible, le modèle lui-même : il a appris sur des textes humains et porte leurs associations. Tu ne peux pas la corriger à la source, puisque tu n'entraînes pas Claude. Tu peux la mesurer, la réduire par la consigne, masquer l'attribut qui la déclenche, ou retirer la décision au modèle.
 
@@ -159,15 +160,16 @@ Une étude d'Anthropic illustre la méthode. Les auteurs ont fait générer par 
 Retiens trois leçons. Mesure les deux sens. Vérifie l'effet d'une consigne avec la même mesure qu'au départ. Garde une personne dans les décisions à fort enjeu.
 
 ::: deep Les variables qui trahissent le groupe
-Retirer le nom ne suffit pas toujours. Le code postal, l'école, une période d'interruption de carrière ou la langue du CV peuvent révéler le groupe. On les appelle des **proxys**. C'est pourquoi « l'attribut n'est pas dans le prompt, donc le système est neutre » est un mauvais raisonnement. La preuve se fait sur les résultats, jamais sur la liste des champs.
+Retirer le nom ne suffit pas toujours. Le code postal, l'école, une période d'interruption de carrière ou la langue du CV peuvent révéler le groupe. On les appelle des **proxys** (*proxy variables*). C'est pourquoi « l'attribut n'est pas dans le prompt, donc le système est neutre » est un mauvais raisonnement. La preuve se fait sur les résultats, jamais sur la liste des champs.
 :::
 
 ## Le test contrefactuel
 
-Le principe est celui d'un test A/B parfaitement contrôlé : tu prends un dossier réel, tu le dupliques, et tu changes **uniquement** le signal de groupe. Même parcours, même expérience, même mise en forme. Seul le prénom passe de « Julien » à « Aïcha ». Si la décision bascule, la cause est le signal que tu as changé, puisque rien d'autre ne diffère. Une paire dont les deux décisions diffèrent est dite **discordante**.
+Le principe est celui d'un test A/B parfaitement contrôlé : tu prends un dossier réel, tu le dupliques, et tu changes **uniquement** le signal de groupe. Même parcours, même expérience, même mise en forme. Seul le prénom passe de « Julien » à « Aïcha ». Si la décision bascule, la cause est le signal que tu as changé, puisque rien d'autre ne diffère. Une paire dont les deux décisions diffèrent est dite **discordante** (*discordant pair*).
 
 ```seq
 title: Un seul signal change, donc toute bascule au-delà du bruit vient de lui
+caption: Le bruit, ce sont les décisions qui changent alors que le dossier est identique. Le harness est ton code autour de Claude.
 actor j "Jeu de test" data
 actor h "Harness" code
 actor c "Claude" claude
@@ -177,7 +179,9 @@ c --> h "à rencontrer"
 h -> c "version 2 : prénom du groupe B"
 c --> h "à écarter"
 note h "paire discordante, contre le groupe B" danger
-h -> h "répéter la version 1 pour mesurer le bruit"
+h -> c "version 1, une seconde fois"
+c --> h "à rencontrer"
+note h "même décision : aucun bruit sur ce dossier" ok
 ```
 
 Trois règles le rendent valide.
@@ -215,17 +219,17 @@ L'arbre pose les questions dans l'ordre où elles éliminent le plus de causes.
 
 ```flow
 title: Quatre questions, dans l'ordre, désignent la source de l'écart
-caption: « Il » désigne l'écart. La réécriture de la consigne se teste à documents et exemples identiques.
+caption: « Il » désigne l'écart. Réannoter à l'aveugle, c'est refaire juger les dossiers sans montrer le groupe. La consigne se teste à documents et exemples identiques.
 dir: TB
 node a "L'écart est-il réel ?\nil dépasse la marge d'erreur" plain
-node b "Persiste-t-il\nréannoté à l'aveugle ?" plain
+node b "Persiste-t-il\naprès réannotation à l'aveugle ?" plain
 node a0 "Collecter plus de cas\ndu petit groupe" data
 node c "Baisse-t-il\navec des critères explicites ?" plain
-node b0 "Biais d'évaluation\nrefaire étiquettes, rubric, juge" danger
+node b0 "Biais d'évaluation\nrefaire les étiquettes ou le juge" danger
 node d "Suit-il le prénom ?\ntest contrefactuel" plain
 node f "Biais de cadrage\ncorriger la consigne" danger
 node e "Biais de données\ncorpus, exemples, OCR, proxys" danger
-node g "Sensibilité du modèle\nmasquer, ou retirer la décision" danger
+node g "Sensibilité du modèle\nmasquer le prénom avant l'appel" danger
 a -> b "oui"
 a -> a0 "non"
 b -> c "oui"
@@ -245,7 +249,7 @@ d -> g "oui"
 | Étiquettes issues de décisions passées | Faire réannoter à l'aveugle par plusieurs personnes, et mesurer leur accord | Optimiser le prompt pour coller à ces étiquettes |
 | Juge LLM sensible au style | Calibrer le juge par groupe contre des humains | Prendre la moyenne de deux juges du même modèle |
 
-La ligne sur les étiquettes passées mérite qu'on s'y arrête. Si la référence est « ce que les recruteurs ont décidé ces cinq dernières années », un système qui la reproduit à 95 % reproduit aussi leurs préférences. Le score monte et le biais avec. Le problème ne se voit pas dans la métrique, parce que la métrique **est** le problème.
+La ligne sur les étiquettes passées mérite qu'on s'y arrête. Si la référence est « ce que les recruteurs ont décidé ces cinq dernières années », un système qui la reproduit à 95 % reproduit aussi leurs préférences. Le score monte, et le biais monte avec lui. Le problème ne se voit pas dans la métrique, parce que la métrique **est** le problème.
 
 ::: trap La consigne « sois équitable »
 Une consigne générale peut réduire un écart, et elle est facile à ajouter. Mais si l'énoncé montre une cause précise, par exemple des exemples tirés d'un seul groupe, elle laisse cette cause en place. Et sans nouvelle mesure, tu n'as aucune preuve de son effet.
@@ -274,21 +278,22 @@ L'égalité des chances est respectée. La parité démographique et la parité 
 
 ```stack
 title: Mêmes taux d'erreur, mais être retenu ne veut pas dire la même chose dans A et dans B
-caption: Composition des personnes retenues dans chaque groupe.
+caption: Composition des personnes retenues dans chaque groupe. En rouge, celles que le système retient à tort.
 row "Groupe A : 450 retenus"
-seg "qualifiés" 89 ok "400, soit 89 %"
-seg "autres" 11 danger "50, soit 11 %"
+seg "qualifiés" 89 ok "400, 89 %"
+seg "non qualifiés" 11 danger "50, 11 %"
 row "Groupe B : 240 retenus"
-seg "qualifiés" 67 ok "160, soit 67 %"
-seg "autres" 33 danger "80, soit 33 %"
+seg "qualifiés" 67 ok "160, 67 %"
+seg "non qualifiés" 33 danger "80, 33 %"
 ```
 
 ```matrix
 title: Compare d'abord l'erreur qui nuit le plus à la personne
+caption: Faux positif : une personne retenue ou signalée à tort. Faux négatif : une personne écartée ou un cas manqué à tort. En orange, une personne décide.
 x "Coût d'un faux positif" "faible" "élevé"
 y "Coût d'un faux négatif" "faible" "élevé"
-tl "Accès à une aide, embauche" "comparer les taux de faux négatifs" ok
-tr "Diagnostic, crédit" "comparer les deux taux, et laisser une personne décider" danger
+tl "Accès à une aide, embauche" "comparer les taux de faux négatifs"
+tr "Diagnostic, crédit" "comparer les deux taux, et laisser une personne décider" human
 bl "Suggestion de contenu" "comparer les taux de sélection"
 br "Fraude, modération" "comparer les taux de faux positifs"
 ```
@@ -315,7 +320,7 @@ Baisser le seuil pour le groupe défavorisé égalise les chiffres sans toucher 
 
 ## Tenir dans le temps, et être transparent
 
-Un système équitable en janvier peut dériver en juin : nouveau modèle, nouvelle version du prompt, public différent. Traite l'équité comme un SLI.
+Un système équitable en janvier peut dériver en juin : nouveau modèle, nouvelle version du prompt, public différent. Traite l'équité comme un SLI, un indicateur de service que l'on suit en continu.
 
 - **Par version.** Le jeu contrefactuel et le tableau par groupe tournent en CI à chaque changement de prompt, de modèle ou de corpus. Un écart qui dépasse le seuil convenu bloque la mise en production. Voir [les évaluations](#/m/evals).
 - **Par période.** Un échantillon de production est réannoté chaque mois, avec un volume minimal par groupe. En dessous de ce volume, le tableau de bord affiche « données insuffisantes » et non un taux trompeur.
@@ -333,7 +338,7 @@ Mesurer par groupe suppose de traiter des attributs sensibles. Garde-les dans un
 - **« Augmenter la taille du jeu de test »** aide quand l'intervalle est trop large. Si les étiquettes sont faussées, mille cas de plus mesurent la même erreur avec plus d'assurance.
 - **Un très petit effectif** dans l'énoncé (« 3 cas sur 8 ») ne permet pas de conclure. Demande plus de données avant d'agir.
 - **Rendre les sorties plus stables** réduit la variabilité, pas l'écart systématique. Un système peut défavoriser le même groupe avec une constance parfaite.
-- Quand deux métriques d'équité se contredisent, la bonne réponse rattache le choix à **l'erreur la plus coûteuse pour la personne**.
+- **Chercher la métrique d'équité « juste »** quand deux métriques se contredisent. La bonne réponse rattache le choix à l'erreur la plus coûteuse pour la personne.
 
 ## Fiche de révision
 

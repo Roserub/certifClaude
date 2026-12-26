@@ -18,7 +18,7 @@
     },
     {
       "q": "Que se passe-t-il si un callback PreToolUse lève une exception ?",
-      "a": "Par défaut, l'appel continue dans le flux normal des permissions, avec un simple avertissement. Il faut `onFailure: \"block\"` (`on_failure` en Python) pour bloquer. Un callback qui dépasse son délai, lui, bloque déjà."
+      "a": "Par défaut, l'appel continue dans le circuit normal des permissions, avec un simple avertissement. Il faut `onFailure: \"block\"` (`on_failure` en Python) pour bloquer. Un callback qui dépasse son délai, lui, bloque déjà."
     },
     {
       "q": "Quel code de sortie d'un hook en ligne de commande bloque l'action ?",
@@ -30,7 +30,7 @@
     },
     {
       "q": "Pourquoi un filtre à 95 % de détection peut-il se tromper quatre fois sur cinq ?",
-      "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. À 0,5 % de prévalence et 2 % de faux positifs, la précision tombe à 19 %."
+      "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. Avec un taux de base de 0,5 % et 2 % de faux positifs, la précision tombe à 19 %."
     },
     {
       "q": "À partir de quelle probabilité d'abus faut-il bloquer ?",
@@ -54,7 +54,7 @@
     },
     {
       "q": "Autre langue, texte encodé, image, appel direct de l'API : comment fermer toutes ces voies à la fois ?",
-      "a": "Mettre la règle au **point de passage commun** : le service qui exécute l'action, avec l'identité de la session. Un filtre par voie en oublie toujours une. Le filtre d'entrée reste un premier tri."
+      "a": "Mettre la règle au **point de passage obligé** : le service qui exécute l'action, avec l'identité de la session. Un filtre par voie en oublie toujours une. Le filtre d'entrée reste un premier tri."
     },
     {
       "q": "Pourquoi une sandbox doit-elle isoler les fichiers et le réseau ensemble ?",
@@ -132,7 +132,7 @@
           "why": "1 % est la part des messages légitimes signalés à tort. Elle se rapporte aux messages légitimes, pas aux messages bloqués."
         }
       ],
-      "takeaway": "La précision dépend de la prévalence : calcule toujours en nombres de messages, pas en pourcentages."
+      "takeaway": "La précision dépend du taux de base, la part d'abus dans le trafic : calcule toujours en nombres de messages, pas en pourcentages."
     },
     {
       "id": "garde-fous-03",

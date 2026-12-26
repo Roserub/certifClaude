@@ -137,7 +137,7 @@
         {"t": "Ne livrer dans aucune langue, car le coût par problème a presque doublé", "ok": false, "why": "0,16 € reste sous le plafond de 0,20 € fixé avant le test. Vrai si le coût dépassait ce plafond."},
         {"t": "Prolonger le test jusqu'à ce que l'allemand repasse au-dessus de la marge", "ok": false, "why": "S'arrêter quand le chiffre plaît, c'est choisir une bonne série de hasard. Cela se défendrait si l'intervalle touchait la marge."}
       ],
-      "takeaway": "Un résultat ambigu se tranche avec les garde-fous écrits avant, segment par segment."
+      "takeaway": "Un résultat ambigu se tranche avec les garde-fous écrits avant, tranche par tranche."
     }
   ]
 }

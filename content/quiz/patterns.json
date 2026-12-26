@@ -13,7 +13,7 @@
     {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se gardent, la logique écrite dans le framework se refait."},
     {"q": "Que contient un LLM augmenté ?", "a": "Un appel à Claude, avec une recherche de documents, des outils et une mémoire. C'est la brique de tous les autres patrons."},
     {"q": "Où une approbation humaine peut-elle s'insérer dans un workflow, et dans un agent ?", "a": "Dans un workflow, entre deux étapes au choix. Dans un agent, sur un appel d'outil ou sur le résultat final, car aucune étape n'est connue d'avance. Une approbation « avant l'étape 4 » demande un patron où l'étape 4 existe dans le code."},
-    {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils en lecture, des plafonds, une condition d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
+    {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils en lecture, des plafonds, un critère d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
     {"q": "Que vérifier avant d'adopter un framework tiers ?", "a": "Qu'on peut lire la requête exacte envoyée au modèle, faire passer un champ récent de l'API, et que les blocs de thinking reviennent intacts avec les résultats d'outils."}
   ],
   "questions": [
@@ -32,7 +32,7 @@
       "id": "patterns-02", "obj": ["A1.3"], "type": "single", "level": 2,
       "stem": "Une équipe SRE veut que Claude cherche la cause de ses incidents. Elle a relu ses trente dernières enquêtes : l'une a tenu en deux requêtes de logs, une autre a comparé quatre déploiements, une troisième a demandé onze requêtes de métriques. Aucune ne ressemble aux autres. Les logs pèsent plusieurs téraoctets. Les accès sont en lecture seule. Quel patron convient ?",
       "options": [
-        {"t": "Un agent, avec des outils de lecture et une limite de tours", "ok": true, "why": "Le nombre et l'ordre des requêtes changent à chaque fois, chaque requête donne un retour réel, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
+        {"t": "Un agent, avec des outils de lecture et un plafond de tours", "ok": true, "why": "Le nombre et l'ordre des requêtes changent à chaque fois, chaque requête donne un retour réel, et la lecture seule rend l'erreur supportable. Les trois signes sont réunis."},
         {"t": "Un prompt chaining : logs, déploiements, métriques, puis synthèse", "ok": false, "why": "Les trente enquêtes ont suivi trente parcours différents. Bon patron si elles passaient toujours par les mêmes étapes."},
         {"t": "Un routing, avec un scénario écrit pour chaque type d'incident", "ok": false, "why": "Aucune enquête ne ressemble aux autres, donc aucun type ne se dégage. Bon patron quand quelques pannes connues reviennent sans cesse."},
         {"t": "Un sectioning : les trois sources lues en parallèle, puis une synthèse", "ok": false, "why": "Des téraoctets de logs ne se lisent pas d'un coup, et on ne sait quoi y chercher qu'après les premiers indices. Bon patron quand on sait d'avance quoi lire."}
@@ -56,7 +56,7 @@
       "options": [
         {"t": "Écrire la séquence courante en workflow, et garder l'agent pour le reste", "ok": false, "why": "Aucune séquence ne domine, donc il n'y a rien à écrire d'avance. Bon choix quand neuf conversations sur dix suivent le même chemin."},
         {"t": "Décrire la séquence courante dans une Skill, et en figer la version", "ok": false, "why": "Il n'y a pas de séquence courante à décrire. Bon choix pour transmettre une méthode que l'agent applique mal."},
-        {"t": "Abaisser la limite de tours, et passer la main plus tôt à un conseiller", "ok": true, "why": "Les cas longs coûtent le plus cher et finissent déjà chez un conseiller. Les arrêter à 25 tours économise sans rien perdre."},
+        {"t": "Abaisser le plafond de tours, et passer la main plus tôt à un conseiller", "ok": true, "why": "Les cas longs coûtent le plus cher et finissent déjà chez un conseiller. Les arrêter à 25 tours économise sans rien perdre."},
         {"t": "Placer un routeur devant l'agent, et écrire un prompt par type de demande", "ok": false, "why": "Le chemin varie à l'intérieur de chaque type, et les conversations longues resteraient. Bon choix quand des catégories nettes se traitent différemment."}
       ],
       "takeaway": "Regarde ce que rapportent les cas longs. S'ils ne réussissent pas mieux, un plafond plus bas coûte moins cher et ne perd rien."

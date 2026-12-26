@@ -309,7 +309,7 @@
         {
           "t": "Un bail par session, avec un numéro de version contrôlé à l'écriture",
           "ok": true,
-          "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, devenue périmée, est refusée."
+          "why": "Le second pod prend le bail et la version augmente. L'écriture du premier, faite avec une version dépassée, est refusée."
         }
       ],
       "takeaway": "« Silencieux » ne veut pas dire « mort ». Un bail et une version garantissent un seul écrivain."
