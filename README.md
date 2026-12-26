@@ -12,23 +12,27 @@ Site indépendant, sans lien avec Anthropic. Les questions sont originales : auc
 |---|---|
 | `content/modules/` | Un fichier Markdown par module |
 | `content/quiz/` | QCM et flashcards de chaque module |
-| `content/films/` | Film animé, cartes, portes et moqueries de chaque module |
+| `content/scenes/` | Schéma animé de chaque module : enseignes, tubes, lumières et écran |
+| `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module |
 | `content/exams/` | Examens blancs |
 | `content/pages/` | Pages « L'examen en clair » et « Auto-évaluation » |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
-| `src/` | Interface, dessins (`kit.js`), moteur de films (`film.js`), ville (`ville.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs |
-| `tools/` | Construction, schémas et contrôles |
+| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) |
+| `tools/` | Construction, schémas, icônes et contrôles |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
 ```bash
 npm install
 npm run check   # qualité du contenu
 npm run build   # produit index.html
-npm run film -- prompt-caching   # contrôle un film et rend sa planche dans /tmp/films
+npm run scene -- prompt-caching    # contrôle un schéma animé et rend sa planche dans /tmp/scenes
+npm run textes -- prompt-caching   # contrôle les textes courts d'un module
+node tools/icones.mjs              # redessine les icônes de l'application
 node tools/sound.mjs /tmp/sons   # contrôle les sons et les écrit en WAV pour les écouter
 npm test        # contrôle, construction, puis test de toutes les pages dans Chromium
 ```
 
-Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). Détails dans `src/sons/SOURCES.md`.
+Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). La boucle de piano des QCM est générée par IA avec [Soundza](https://soundza.com/). Détails dans `src/sons/SOURCES.md`.
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`.
