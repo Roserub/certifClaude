@@ -5,6 +5,7 @@ Chaque fichier est un extrait coupé, passé en mono, mis au niveau et compress�
 | Fichiers | Source | Licence |
 |---|---|---|
 | `piano-doux-*`, `piano-fort-*` | [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm, couches 6 et 10 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `qcm-sombre`, `qcm-violoncelle`, `qcm-epique`, `qcm-rebours` | Autres musiques de stress **générées par IA** avec [Soundza](https://soundza.com/), chargées à la demande | [Conditions de Soundza, section 3.1](https://soundza.com/terms) |
 | `qcm-suspense` | Piano à suspense **généré par IA** avec [Soundza](https://soundza.com/), calé et remis au niveau | [Conditions de Soundza, section 3.1](https://soundza.com/terms) ; ne pas s'en servir pour entraîner un modèle d'IA |
 | Tous les autres | [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), Versilian Studios, en partie par le paquet npm `tiny-orchestra` | CC0 1.0 |
 

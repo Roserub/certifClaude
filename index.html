@@ -24630,16 +24630,22 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
 const ORDRE = ['piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+async function ajoute(dec, x, octets) {
+  const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
+  /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
+  const d = b.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.015) on++;
+  (banque[x.i] ??= []).push({ m: x.m, c: x.c || 0, l: x.l, b, on: Math.max(0, x.l ? Math.min(0.1, on / SR - 0.003) : on / SR - 0.003) });
+}
 async function load(list) {
   const dec = new OfflineAudioContext(1, 1, SR), rang = (x) => { const k = ORDRE.indexOf(x.i); return k < 0 ? 99 : k; };
-  for (const x of [...list].sort((a, b) => rang(a) - rang(b))) {
-    const s = atob(x.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    const b = await dec.decodeAudioData(u.buffer).catch(() => null); if (!b) continue;
-    /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
-    const d = b.getChannelData(0); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); let on = 0; while (on < d.length && Math.abs(d[on]) < pk * 0.015) on++;
-    (banque[x.i] ??= []).push({ m: x.m, c: x.c || 0, l: x.l, b, on: Math.max(0, on / SR - 0.003) });
-  }
+  for (const x of [...list].sort((a, b) => rang(a) - rang(b))) { const s = atob(x.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); await ajoute(dec, x, u.buffer); }
 }
+/* Les autres musiques de stress ne sont pas dans la page : elles se chargent à la demande (et le service worker les garde pour le hors-ligne).
+   l : durée de la boucle ; g : correction de niveau. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
+const PISTES = [{ i: 'qcm', l: 27.42875, g: 1 }, { i: 'qcm-sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', l: 23.9816, g: 1.09 }];
+const demandes = {};
+const charger = (p) => (p.i === 'qcm' || banque[p.i] ? Promise.resolve() : (demandes[p.i] ??= fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  .then((o) => ajoute(new OfflineAudioContext(1, 1, SR), { i: p.i, m: null, l: p.l }, o)).catch(() => { delete demandes[p.i]; /* pas de réseau : la piste de la page suffit */ })));
 
 /* ---------- Table de mixage ---------- */
 function mixer(ctx, dest = ctx.destination) {
@@ -24759,7 +24765,7 @@ const CHANT = {
 const VOL = 0.42;
 function music(mx, light = () => 0) {
   const { play, boucle, piano, arco, bus, live } = mx, to = 'mus', r = rng(Date.now() >>> 3);
-  let on = false, mode = 'module', state = 'off', next = 0, step = 0, bar = 0, t0 = 0, idx = 0, total = 10, lvl = 0, E = 0.34, lum = 0, bright = false, piste = null, fadeAt = Infinity;
+  let on = false, mode = 'module', state = 'off', next = 0, step = 0, bar = 0, t0 = 0, idx = 0, total = 10, lvl = 0, E = 0.34, lum = 0, bright = false, piste = null, air = PISTES[0], fadeAt = Infinity;
   const fade = (v, t, tc) => { for (const { gain } of [bus.mus, bus.piste]) { gain.cancelScheduledValues(t); gain.setTargetAtTime(v, t, tc); } };
   const cut = (t, tail = 0.25) => { for (const n of live) if (n.to === to) { if (n.g) { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, tail / 6); } n.s.stop(n.t > t ? n.t : Math.min(n.end, t + tail)); live.delete(n); } piste = null; };
   const human = () => 0.9 + 0.2 * r(), late = () => 0.007 * r();
@@ -24775,6 +24781,7 @@ function music(mx, light = () => 0) {
   }
   function notes(t) {
     if (state === 'reading') return calme(t);
+    if (air !== PISTES[0]) { if (step === 0) { const v = (0.56 + 0.05 * lvl) * air.g; if (piste) piste.g.gain.setTargetAtTime(v, t, 0.8); else piste = boucle(air.i, t, v, (bar % 8) * E * 8); } return; }
     const b = PISTE.basses[(bar % 8) >> 1], B = E * 16, neuf = step === 0 && bar % 2 === 0, haut = b < 38 ? b + 12 : b;
     if (step === 0) { const v = 0.56 + 0.05 * lvl; if (piste) piste.g.gain.setTargetAtTime(v, t, 0.8); else piste = boucle('qcm', t, v, (bar % 8) * E * 8); }
     /* Le battement grave : c'est lui qui serre le ventre. Il double quand la question traîne. */
@@ -24788,13 +24795,13 @@ function music(mx, light = () => 0) {
     if (lvl >= 5 && neuf) { arco('violons', haut + 24, t, 0.2, B, O({ a: 1.2, pan: -0.4 })); arco('violons', haut + 31, t + B / 2, 0.16, B / 2, O({ a: 1, pan: -0.2 })); if (bar % 8 === 0 && bar) play('crash', null, t, 0.22, O()); }
   }
   const api = {
-    get on() { return on; }, get level() { return lvl; }, get state() { return state; }, get mode() { return mode; }, set total(n) { total = n; },
+    get on() { return on; }, set air(p) { air = p || PISTES[0]; }, get air() { return air; }, get level() { return lvl; }, get state() { return state; }, get mode() { return mode; }, set total(n) { total = n; },
     start(t, d = {}) { on = true; mode = d.mode || 'module'; total = d.total || 10; idx = 0; bar = 0; api.question(t + (d.wait ?? 0.82), { index: 0 }); },
     question(t, d = {}) {
       if (!on) return; const again = d.index === idx && state === 'open'; idx = d.index ?? idx + 1; if (again || (mode === 'exam' && state !== 'off')) return;
       cut(t); state = 'open'; lum = clamp(light() || 0, 0, 1); t0 = t; next = t; step = 0; fade(VOL, t, 0.45);
       /* Une question sur deux entre par le milieu de la boucle, en fa : on n'entend pas dix fois la même première mesure. */
-      bar = idx % 2 ? 4 : 0; const b = PISTE.basses[bar >> 1]; piano(b - 12, t, 0.2, O({ d: 3, r: 1 }));
+      bar = idx % 2 ? 4 : 0; if (air === PISTES[0]) piano(PISTE.basses[bar >> 1] - 12, t, 0.2, O({ d: 3, r: 1 }));
       /* Deux heures de boucle rendraient fou : à l'examen blanc, la musique s'efface au bout de 45 s et revient pour la fin. */
       fadeAt = mode === 'exam' ? t + 45 : Infinity;
     },
@@ -24811,7 +24818,7 @@ function music(mx, light = () => 0) {
     pump(until) {
       if (!on) return;
       while (next < until && state !== 'quiet') {
-        const lit = state === 'reading'; if (step === 0) { lvl = tension(next); E = lit ? 0.46 : PISTE.l / 64; } if (next > fadeAt) { fade(0, next, 2.5); cut(next, 10); state = 'quiet'; return; }
+        const lit = state === 'reading'; if (step === 0) { lvl = tension(next); E = lit ? 0.46 : air.l / 64; } if (next > fadeAt) { fade(0, next, 2.5); cut(next, 10); state = 'quiet'; return; }
         /* La boucle n'attend pas : après un à-coup de la page, on saute les notes en retard au lieu de les lâcher d'un bloc. */
         if (next > mx.ctx.currentTime - 0.1 || step === 0) notes(next); next += lit ? E / 2 : E; step = (step + 1) % (lit ? 12 : 8); if (!step) bar++;
       }
@@ -24820,7 +24827,7 @@ function music(mx, light = () => 0) {
   return api;
 }
 
-const CORE = { SR, load, banque, mixer, effects, music };
+const CORE = { PISTES, charger, SR, load, banque, mixer, effects, music };
 if (typeof document === 'undefined' || typeof window === 'undefined') { globalThis.CCSON = CORE; return; }
 window.CCSON = CORE;
 
@@ -24870,13 +24877,26 @@ function loop() {
   mu.pump(mx.ctx.currentTime + 0.25);
 }
 let away = false;
+/* La question posée dans une notion reste sans musique, pour ne pas lasser : seulement les réactions. */
+const petit = () => !!document.querySelector('#deck') && !document.querySelector('#jeu[open]');
+/* Les musiques tournent d'un QCM à l'autre, jamais deux fois la même de suite. La suivante se charge d'avance. */
+let prochaine = null;
+function preparerPiste() {
+  let avant = ''; try { avant = localStorage.getItem('certifclaude.piste') || ''; } catch { /* stockage bloqué */ }
+  const choix = PISTES.filter((p) => p.i !== avant && p !== mu?.air); prochaine = choix[Math.floor(Math.random() * choix.length)]; charger(prochaine);
+}
+function changerAir() {
+  if (!prochaine) preparerPiste(); const p = prochaine, pret = p.i === 'qcm' || banque[p.i]; mu.air = pret ? p : PISTES[0];
+  try { localStorage.setItem('certifclaude.piste', mu.air.i); } catch { /* stockage bloqué */ }
+  if (pret) preparerPiste();
+}
 const playMusic = () => { if (!timer) timer = setInterval(loop, 40); loop(); };
-const launch = (d) => { away = false; gone = 0; mu.start(now(), d); playMusic(); };
+const launch = (d) => { away = false; gone = 0; if (!mu.on) changerAir(); mu.start(now(), d); playMusic(); };
 
 let fin = false, serie = 0, conf = 0, lastRight = 0, lastRain = 0, asked = 0;
 function sound(name, d = {}) {
   /* On suit le QCM même en muet, pour que la musique reparte au bon endroit. */
-  if (name === 'quiz-start') { quiz = d; index = 0; } if (name === 'question') index = d.index ?? index + 1; if (name === 'quiz-end' || name === 'quiz-leave') quiz = null;
+  if (name === 'quiz-start') { quiz = petit() ? null : d; index = 0; if (quiz && mu) preparerPiste(); } if (name === 'question') index = d.index ?? index + 1; if (name === 'quiz-end' || name === 'quiz-leave') quiz = null;
   fin = name === 'exam-final' || (fin && !name.startsWith('quiz')); const lost = serie; if (name === 'answer-right') serie = d.streak || serie + 1; if (name === 'answer-wrong') serie = 0;
   /* Avant le premier geste, le navigateur garderait les sons en réserve et les lâcherait d'un coup. */
   if (!touched || document.hidden || !ready()) return; const t = now(), tout = etat === 'tout', c = Date.now();
@@ -24885,14 +24905,14 @@ function sound(name, d = {}) {
     const id = ++asked; if (mu.on) { mu.total = d.total || 10; return; }
     return void setTimeout(() => { if (id !== asked || !quiz) return; fx['quiz-start'](now(), d); if (tout) launch(d); }, 0);
   }
-  if (name === 'question') { if (tout && quiz) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
+  if (name === 'question') { if (tout && quiz && !petit()) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
   if (name === 'exam-final') { if (tout) { if (!mu.on) launch({ mode: 'exam', wait: 0 }); mu.final(t); } return; }
   if (name === 'answer-right' || name === 'answer-wrong') { asked++; const ok = name === 'answer-right'; if (ok) lastRight = c; const s = t + (ok ? 0.05 : 0.38), len = fx[name](s, { ...d, lost });
     if (ok) return mu.answered(t + 0.02, true, 1.9);
     /* La page ne ferme les réponses qu'après cet événement : on regarde juste après si la question se rejoue. */
     return void setTimeout(() => {
       const w = 0.4 + len; if (!ouverte()) return mu.answered(now(), false, w); if (!tout) return;
-      if (mu.on && mu.state === 'open') mu.duck(now(), w); else if (mu.on) mu.question(now() + w, { index }); else launch({ ...(quiz || { total: 10 }), wait: w });
+      if (mu.on && mu.state === 'open') mu.duck(now(), w); else if (mu.on) mu.question(now() + w, { index }); else if (!petit()) launch({ ...(quiz || { total: 10 }), wait: w });
     }, 0); }
   if (name === 'quiz-end') mu.stop(t, 0.08); if (name === 'quiz-leave') return mu.stop(t, 0.4);
   /* La fenêtre s'allume et les confettis partent après l'accord, pas dessus. */
@@ -24905,13 +24925,8 @@ function sound(name, d = {}) {
 const FORTS = new Set(['door', 'flip', 'quiz-start', 'quiz-end']); let forts = 0;
 document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail || {}; if (!name) return; if (FORTS.has(name)) forts++; sound(name, d); });
 
-/* La musique se lève dès que les réponses d'un QCM de module sont à l'écran, sans attendre qu'on en ait choisi une.
-   (Le navigateur exige seulement d'avoir cliqué une fois quelque part.) */
-setInterval(() => {
-  if (!touched || etat !== 'tout' || document.hidden || mu?.on || Date.now() - touched > 240e3) return;
-  const o = document.querySelector('#deck .ops'); if (!o?.querySelector('.opt:not(:disabled)')) return;
-  const q = o.getBoundingClientRect(); if (q.height > 0 && q.top < innerHeight - 120 && q.bottom > 120 && ready() && !mu.on) launch({ total: 10, wait: 0 });
-}, 600);
+/* La piste suivante se charge dès qu'on arrive sur une page de grand QCM. */
+window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /entrainement|examen|passer/.test(location.hash)) preparerPiste(); });
 window.addEventListener('hashchange', () => { if (mu?.on && !quiz) mu.stop(now(), 0.4); });
 
 /* Les clics ordinaires, reconnus à ce qu'on touche. data-sfx="none" rend muet, data-sfx="flip" force un son. */
