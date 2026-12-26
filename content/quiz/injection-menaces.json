@@ -11,7 +11,8 @@
     {"q": "Pourquoi ne pas mettre tes consignes dans un résultat d'outil ?", "a": "Claude traite ce contenu comme non fiable. Il peut les ignorer ou les signaler comme une injection."},
     {"q": "0 attaque réussie sur 50 essais : que peut-on affirmer ?", "a": "Que le taux réel est sous 6 % environ, avec 95 % de confiance (règle de trois : 3 / n). Pas qu'il est nul."},
     {"q": "Quelles sont les quatre fonctions du NIST AI RMF ?", "a": "Govern, Map, Measure, Manage. Govern est transversale aux trois autres."},
-    {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."}
+    {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
+    {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Un **niveau d'autorité** par source, enregistré à l'ingestion, et une règle dans le code de recherche : passages officiels seuls pour les questions à enjeu."}
   ],
   "questions": [
     {
@@ -125,6 +126,17 @@
         {"t": "Le raisonnement du modèle, conservé dans l'historique de session", "ok": false, "why": "C'est un sujet de confidentialité interne. Un tiers ne l'observe pas, donc ce n'est pas un canal de sortie pour lui."}
       ],
       "takeaway": "Une sortie est toute action dont un tiers observe un effet, y compris une lecture ou une résolution de nom."
+    },
+    {
+      "id": "injection-11", "obj": ["A5.2", "D7.2"], "type": "single", "level": 3,
+      "stem": "Un assistant pour jardiniers s'appuie sur les fiches d'un institut et sur des avis de clients. Un avis conseille de doubler la dose d'un traitement, en phrases ordinaires, sans aucune consigne adressée à une IA. L'assistant le recommande, citation à l'appui. Le détecteur d'injection n'a rien vu. Quelle défense traite la cause ?",
+      "options": [
+        {"t": "Donner plus d'exemples au détecteur, pour qu'il reconnaisse aussi ce genre d'avis", "ok": false, "why": "Il n'y a pas d'injection à reconnaître. Le texte est normal, seul son contenu est faux."},
+        {"t": "Entourer les avis de balises « contenu non fiable » et rappeler à Claude d'être prudent", "ok": false, "why": "Cela aide contre une consigne cachée. Ici, Claude fait ce qu'on lui demande : rapporter ce que dit la source."},
+        {"t": "Marquer l'autorité de chaque source, et ne répondre sur les doses qu'avec les fiches", "ok": true, "why": "Le code de recherche décide quelles sources ont le droit de répondre à une question à enjeu. Les avis restent utiles ailleurs."},
+        {"t": "Exiger une citation pour chaque dose annoncée, afin que l'utilisateur vérifie lui-même", "ok": false, "why": "La citation existe déjà et elle est exacte. Elle donne même du crédit au mauvais conseil."}
+      ],
+      "takeaway": "Un texte faux n'a pas besoin de consigne pour nuire. Décide en code quelle source peut répondre à quoi."
     }
   ]
 }

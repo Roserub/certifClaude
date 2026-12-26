@@ -10,7 +10,9 @@
     {"q": "Qu'est-ce que le lift d'une cohorte ?", "a": "Son taux d'échec divisé par le taux global. Un lift proche de 1 innocente la cohorte, même si elle contient beaucoup d'échecs."},
     {"q": "Zéro défaut sur 200 traces tirées au hasard. Que peux-tu affirmer ?", "a": "Le vrai taux est probablement sous 1,5 % (3 / 200). Ce n'est pas une preuve d'absence."},
     {"q": "À quoi servent des sondes à réponse connue en production ?", "a": "Leurs questions ne changent jamais. Si leur score bouge, c'est le système (modèle, index, outil) qui a changé, pas le trafic."},
-    {"q": "Quel angle mort a un SLI de groundedness ?", "a": "Une réponse fidèle à un document périmé ou incomplet obtient une bonne note. Il faut aussi mesurer la fraîcheur des sources."}
+    {"q": "Quel angle mort a un SLI de groundedness ?", "a": "Une réponse fidèle à un document périmé ou incomplet obtient une bonne note. Il faut aussi mesurer la fraîcheur des sources."},
+    {"q": "Lift ou échecs évitables : lequel choisit la réparation à faire en premier ?", "a": "Les **échecs évitables** : tâches de la cohorte × (son taux d'échec − le taux du reste). Le lift dit où se cache une cause, pas combien elle pèse."},
+    {"q": "Un segment de 4 % du trafic perd la moitié de sa réussite. Que montre la moyenne ?", "a": "Presque rien : environ 2 points de moins. D'où une courbe, un seuil et assez de cas notés **par segment**, prêts avant l'ouverture."}
   ],
   "questions": [
     {
@@ -123,6 +125,28 @@
         {"t": "Le budget du mois n'était pas encore épuisé, et l'alerte attend qu'il le soit", "ok": false, "why": "Le burn rate mesure la vitesse de dépense. Il sert justement à prévenir avant l'épuisement du budget."}
       ],
       "takeaway": "Burn rate maximal = 1 / (1 − SLO). Un seuil copié d'une API à 99,9 % peut être muet pour un agent."
+    },
+    {
+      "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3,
+      "stem": "Une plateforme traite 80 000 tâches par jour. Hors des cohortes ci-dessous, 2 % des tâches échouent. L'équipe ne peut corriger qu'une seule cause ce mois-ci et veut supprimer le plus d'échecs possible. Quelle cohorte choisir ?",
+      "options": [
+        {"t": "Les fichiers chiffrés : 800 tâches par jour, 52 % d'échecs", "ok": false, "why": "Le lift est énorme, le volume minuscule : 800 × 50 % donnent 400 échecs évitables."},
+        {"t": "Le client qui se plaint le plus : 2 000 tâches par jour, 12 % d'échecs", "ok": false, "why": "2 000 × 10 % donnent 200 échecs évitables. Le bruit d'un client ne mesure pas l'ampleur."},
+        {"t": "Les demandes en polonais : 8 000 tâches par jour, 6 % d'échecs", "ok": false, "why": "8 000 × 4 % donnent 320 échecs évitables."},
+        {"t": "L'ancien catalogue : 40 000 tâches par jour, 5 % d'échecs", "ok": true, "why": "40 000 × 3 % donnent 1 200 échecs évitables par jour, trois fois plus que les fichiers chiffrés."}
+      ],
+      "takeaway": "Échecs évitables : volume multiplié par l'écart avec le taux du reste. Le lift désigne une cause, ce nombre désigne la priorité."
+    },
+    {
+      "id": "monitoring-12", "obj": ["A3.4", "D3.2"], "type": "single", "level": 2,
+      "stem": "Un assistant de réservation ouvre un nouveau canal, la messagerie, qui représente 6 % des échanges. Un défaut y fait tomber les réservations abouties de 70 % à 35 %. Ailleurs, rien ne change. L'alerte globale sonne à partir de 4 points de baisse. Que voit l'astreinte ?",
+      "options": [
+        {"t": "Une alerte immédiate, car une chute de 35 points dépasse largement le seuil de 4 points", "ok": false, "why": "La chute est diluée dans 94 % d'échanges sains. Le taux global ne perd que 2,1 points."},
+        {"t": "Rien, et abaisser le seuil global à 1 point réglerait ce cas sans autre conséquence", "ok": false, "why": "Un seuil si bas sonnerait pour des variations normales, et il ne dirait pas où chercher."},
+        {"t": "Rien : la moyenne perd environ 2 points, et ce canal a besoin de son propre seuil", "ok": true, "why": "6 % × 35 points font 2,1 points. Seule une courbe par canal montre la panne."},
+        {"t": "Une alerte le lendemain, quand assez d'échanges se seront accumulés dans la moyenne", "ok": false, "why": "Le temps n'y change rien : la part du canal reste de 6 %, donc la moyenne reste au même niveau."}
+      ],
+      "takeaway": "Un petit segment peut s'effondrer sans bouger la moyenne. Donne-lui sa courbe et son seuil avant de l'ouvrir."
     }
   ]
 }

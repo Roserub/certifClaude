@@ -404,6 +404,7 @@ seg "économisé" 500 plain
 | Le workflow gagne une branche `if` par semaine et le taux d'exceptions monte | Passer la partie ouverte à un agent |
 | Coût et durée très dispersés, sans gain de réussite sur les cas longs | Baisser les limites, ou revenir au workflow |
 | Les échecs se concentrent à l'aiguillage | Corriger le routeur, ou le supprimer au profit d'un agent avec Skills |
+| Les échecs suivent le chemin prévu et viennent presque tous d'une même étape | Garder le workflow, réparer cette étape et lui donner son propre jeu de tests |
 | Un auditeur exige un parcours identique à chaque fois | Workflow, quel que soit le taux de réussite de l'agent |
 | Le nouveau modèle réussit sans l'étape de contrôle ajoutée pour l'ancien | Retirer l'étape, après mesure |
 

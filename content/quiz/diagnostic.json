@@ -43,6 +43,10 @@
     {
       "q": "Pourquoi un changement de modèle est-il un test utile mais une mauvaise première correction ?",
       "a": "S'il ne change pas le taux d'échec, il innocente le modèle. S'il l'améliore un peu, il peut masquer une cause en amont."
+    },
+    {
+      "q": "Un outil rend un résultat faux, puis juste une heure plus tard, pour le même appel. Première hypothèse ?",
+      "a": "Un **cache** dont la clé oublie un paramètre (langue, région, tenant). On le prouve avec deux appels qui ne diffèrent que par ce paramètre, cache actif puis coupé."
     }
   ],
   "questions": [
@@ -379,6 +383,38 @@
         }
       ],
       "takeaway": "Une perte intermittente avec deux succès évoque une course. On la prouve en série, on la ferme dans le service."
+    },
+    {
+      "id": "diag-11",
+      "obj": [
+        "D4.1"
+      ],
+      "type": "single",
+      "level": 2,
+      "stem": "Un assistant de voyage annonce parfois la météo dans la mauvaise unité. Dans la trace, Claude appelle l'outil avec `unit: \"F\"`, et le résultat de l'outil est en Celsius. Dix minutes plus tard, le même appel rend la bonne unité. Quelle hypothèse explique ces trois faits ?",
+      "options": [
+        {
+          "t": "Claude a perdu la consigne d'unité au milieu d'un contexte devenu trop long",
+          "ok": false,
+          "why": "La trace montre un appel correct. Claude a bien demandé la bonne unité."
+        },
+        {
+          "t": "La clé du cache de l'outil oublie l'unité, et l'appel a reçu la réponse d'un autre client",
+          "ok": true,
+          "why": "Appel juste, résultat faux, puis juste après expiration : c'est la signature d'une clé de cache incomplète."
+        },
+        {
+          "t": "Le modèle a mal converti la valeur au moment de rédiger sa réponse au client",
+          "ok": false,
+          "why": "Le résultat de l'outil était déjà en Celsius. L'erreur existe avant la rédaction."
+        },
+        {
+          "t": "L'effort est trop bas, et Claude ne relit pas les résultats avant de répondre",
+          "ok": false,
+          "why": "Une relecture pourrait masquer le défaut. Elle n'explique pas pourquoi l'outil se trompe, ni pourquoi il se corrige."
+        }
+      ],
+      "takeaway": "Une erreur qui disparaît toute seule après quelques minutes : pense au cache, et regarde ce que sa clé oublie."
     }
   ]
 }

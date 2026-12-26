@@ -234,6 +234,8 @@ Une réponse « non » te renvoie vers une ligne de ce tableau.
 | **Refaire la baseline** | La qualité tient, mais les chiffres de référence ont bougé : tokens, coût, latence, juge | Nouvelle référence, seuils et alertes recalculés | Rupture dans les courbes historiques, à annoter |
 | **Reporter** | Un gate critique échoue, ou une contrainte (rétention, région) exclut la cible, et il reste du temps | Fixer la condition de reprise et une date | L'échéance se rapproche |
 
+La décision se prend **par service**, pas pour toute la plateforme. Migre ceux qui passent leurs gates, garde l'ancien modèle pour les autres, avec une date de nouvel essai. Et ne lance pas un produit neuf sur un modèle dont le retrait est annoncé si le successeur passe déjà tes gates : tu paierais deux mises en production au lieu d'une.
+
 ```matrix
 title: Le temps restant et les gates critiques donnent la décision
 x "Temps avant le retrait" "court" "long"

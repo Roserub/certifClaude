@@ -167,6 +167,8 @@ Ne lève pas d'exception hors de la boucle, et ne renvoie pas un résultat vide.
 
 Avec `Error 404`, Claude réessaie au hasard. Avec le texte ci-dessus, il corrige au tour suivant. Dis aussi quand il ne faut **pas** insister : « Accès refusé par la politique, ne pas réessayer ». Un résultat vide sans explication est le pire cas : Claude le lit comme « il n'y a rien » et construit une réponse fausse dessus.
 
+Une donnée **périmée** est aussi un échec. Un outil de change qui rend un taux vieux de neuf jours, avec la date dans un champ, compte sur Claude pour la remarquer. Fixe dans le code l'âge maximal accepté, et renvoie `is_error: true` au-delà : « Taux du 3 mars, plus vieux que la limite d'un jour. Ne pas l'utiliser comme taux actuel ».
+
 ::: trap Le message d'erreur est du contenu lu par Claude
 Il entre dans le contexte. N'y mets ni trace complète, ni secret, ni chaîne de connexion. Et tout résultat qui vient de l'extérieur (page web, ticket, e-mail) peut contenir des instructions hostiles : voir [injection et menaces](#/m/injection-menaces).
 :::

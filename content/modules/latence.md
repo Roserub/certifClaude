@@ -111,7 +111,7 @@ client.messages.create(                       # au démarrage du service, avant 
 
 ### Moins attendre la génération
 
-- **Décris la forme de sortie.** Demander une décision et deux raisons plutôt qu'un mémo réduit directement les tokens. Mets ce qui sert à agir en premier.
+- **Décris la forme de sortie.** Demander une décision et deux raisons plutôt qu'un mémo réduit directement les tokens. Mets ce qui sert à agir en premier. Pour modifier un long document, ne fais pas réécrire tout le texte : demande seulement les passages modifiés, dans une forme fixe (texte à trouver, texte de remplacement), et laisse ton code les appliquer et valider le résultat. Une génération de 40 secondes peut tomber à 2.
 - **Baisse l'effort.** Il agit sur le thinking, le texte et souvent le nombre d'appels d'outils. Sur les modèles qui l'acceptent, l'effort par message (bêta) garde le cache entre tours faciles et difficiles.
 - **Change de modèle.** Un modèle plus petit a en général un TTFT plus court et une sortie plus rapide. Une **tâche** n'est pas toujours plus rapide pour autant : s'il écrit trois fois plus ou fait deux tours de plus, il rend l'avance. Compare des secondes par tâche réussie.
 - **Fast mode** (`speed: "fast"`). Même modèle, mêmes capacités, jusqu'à 2,5 fois plus de tokens par seconde, pour le double du prix. Il agit sur la vitesse de sortie, pas sur le TTFT. Il n'existe que sur certains modèles et certaines plateformes, qui changent : vérifie avant de le proposer. Il a ses propres rate limits et ne se combine pas avec le batch. Les deux vitesses ne partagent pas le cache : basculer vers la vitesse standard après une erreur 429 repart donc à froid.
@@ -326,6 +326,7 @@ seg "gagné" 1.4 plain "1,4 s"
 | Profondeur de retrieval | Le plus petit `k` qui tient le plancher ; un reranker aide à le réduire |
 | p99 | Travail long, variance ou blocage : trois remèdes différents |
 | Requête doublée | Contre la variance, seulement sans effet de bord |
+| Long document à retoucher | Demander les passages modifiés, ton code les applique |
 | Mesure | Même campagne, cache chaud, secondes avec qualité et coût |
 
 **Le réflexe** : qui attend quoi ? Quel terme domine ? Quel levier touche ce terme en sacrifiant le moins ?

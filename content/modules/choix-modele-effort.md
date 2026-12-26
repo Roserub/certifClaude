@@ -165,7 +165,7 @@ Quand la qualité manque, monte l'effort, puis passe au tier suivant **en repart
 
 **Changer de modèle en pleine conversation.** Le cache est propre à chaque modèle. Le raisonnement déjà produit ne suit pas toujours : selon le couple de modèles, l'API retire sans erreur les blocs que le nouveau ne sait pas lire. Isole plutôt le travail dans un sous-agent.
 
-**Changer l'effort global à chaque tour.** Ça invalide le cache des messages, et parfois celui des outils et du system prompt selon le modèle. Fixe-le au début de la session. Sur les modèles récents, un réglage d'effort par message (en bêta) évite cette perte.
+**Changer l'effort global à chaque tour.** Ça invalide le cache des messages, et parfois celui des outils et du system prompt selon le modèle. Fixe-le au début de la session. Sur les modèles récents, un réglage d'effort par message (en bêta) évite cette perte. Autre voie, si quelques tours seulement sont difficiles : garde un effort fixe dans la session principale et confie ces tours à un sous-agent réglé plus haut. Il travaille dans son propre contexte, donc le cache de la conversation principale reste valide.
 :::
 
 ### Thinking natif ou « réfléchis étape par étape »
@@ -239,7 +239,7 @@ row "Après compaction : un résumé remplace l'historique"
 seg "consignes" 14 claude
 seg "résumé" 14 ok
 seg "libre" 72 plain
-row "Nouvelle session avec le memory tool : les notes sont relues"
+row "Nouvelle session avec la memory tool : les notes sont relues"
 seg "consignes" 14 claude
 seg "notes" 10 ok
 seg "libre" 76 plain

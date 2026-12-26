@@ -10,19 +10,20 @@
     {"q": "Pourquoi l'identifiant du bloc `tool_use` est-il une clé d'idempotence incomplète ?", "a": "Il protège quand le harness rejoue le même appel. Si Claude redemande l'action, l'identifiant est nouveau et le doublon passe. Il faut une clé d'intention métier."},
     {"q": "Que devient le thinking quand on change de modèle en cours de conversation ?", "a": "Les blocs que le nouveau modèle ne sait pas lire sont retirés par l'API, sans erreur ni facturation. On les renvoie inchangés et on reste ensuite sur le modèle qui a répondu."},
     {"q": "Quelles erreurs ne doivent pas ouvrir un circuit breaker vers Claude ?", "a": "Les refus et les 400 : ils dépendent de la requête, pas de la santé du service. Un seul utilisateur pourrait sinon couper le service pour tous."},
-    {"q": "Quelle est la troisième couche de retry propre aux agents ?", "a": "Claude lui-même. S'il reçoit « timeout » en résultat d'outil, il peut rappeler l'outil, quel que soit `max_retries`."}
+    {"q": "Quelle est la troisième couche de retry propre aux agents ?", "a": "Claude lui-même. S'il reçoit « timeout » en résultat d'outil, il peut rappeler l'outil, quel que soit `max_retries`."},
+    {"q": "Trois services à réserver ensemble, sans transaction commune : que faire ?", "a": "Poser des options à durée limitée, puis tout confirmer d'un coup. Sans option possible : l'irréversible en dernier, et une action d'annulation par étape. C'est une **saga**."}
   ],
   "questions": [
     {
-      "id": "fiabilite-01", "obj": ["A3.8", "D2.1"], "type": "single", "level": 1,
-      "stem": "Un service de synthèse renvoie des textes coupés au milieu d'une phrase pour 15 % des documents. Toutes les réponses sont en HTTP 200, avec `stop_reason: \"max_tokens\"`. L'équipe propose plusieurs correctifs. Lequel traite la cause ?",
+      "id": "fiabilite-01", "obj": ["A3.8"], "type": "single", "level": 2,
+      "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe d'abord le contrat de mutuelle, qui ne s'annule plus, puis crée le compte informatique et commande le badge. Dans 3 % des cas, le prestataire refuse le badge et le dossier reste à moitié fait. Aucun des trois services ne propose d'option à durée limitée. Quelle conception convient ?",
       "options": [
-        {"t": "Ajouter un backoff exponentiel avec jitter et trois tentatives supplémentaires", "ok": false, "why": "Le backoff soigne une indisponibilité passagère. Ici, la même requête sera coupée au même endroit à chaque fois."},
-        {"t": "Relever `max_tokens` et traiter tout arrêt de ce type comme une réponse incomplète", "ok": true, "why": "La sortie bute sur la limite fixée par l'application. On la relève, et on empêche une réponse coupée de passer pour complète."},
-        {"t": "Réduire la taille des documents envoyés pour libérer de la place dans la fenêtre", "ok": false, "why": "Ce serait le remède de `model_context_window_exceeded`. Ici, la limite atteinte est celle de la sortie."},
-        {"t": "Activer le server-side fallback pour qu'un autre modèle termine la réponse", "ok": false, "why": "Il ne se déclenche que sur un refus. Une réponse coupée par `max_tokens` est renvoyée telle quelle."}
+        {"t": "Envoyer une clé d'idempotence aux trois services, puis réessayer chaque appel jusqu'à ce que tout le dossier passe", "ok": false, "why": "La clé évite deux badges pour la même personne. Elle ne fait rien contre un dossier incomplet, et un refus du prestataire ne cède pas aux tentatives."},
+        {"t": "Faire d'abord le compte et le badge, signer en dernier, et annuler les étapes faites si l'une échoue", "ok": true, "why": "L'irréversible passe en dernier, et chaque étape précédente a son action d'annulation. C'est une saga, écrite dans le code."},
+        {"t": "Lancer les trois appels en parallèle, pour réduire le temps pendant lequel le dossier est incomplet", "ok": false, "why": "La signature part quand même, que le badge soit accepté ou non. Le parallèle raccourcit l'attente, pas le risque."},
+        {"t": "Demander à Claude, dans le system prompt, de vérifier les trois services avant de signer", "ok": false, "why": "Une vérification ne réserve rien : la réponse peut changer une seconde après. Et une consigne ne garantit pas l'ordre des actions."}
       ],
-      "takeaway": "Lis `stop_reason` d'abord : une réponse coupée par ta propre limite ne se répare pas en réessayant."
+      "takeaway": "Plusieurs services sans transaction commune : des options si elles existent, sinon l'irréversible en dernier et une compensation par étape."
     },
     {
       "id": "fiabilite-02", "obj": ["D2.1"], "type": "single", "level": 2,

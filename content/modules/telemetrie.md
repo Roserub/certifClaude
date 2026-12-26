@@ -195,6 +195,8 @@ Deux détails propres à Claude :
 - **Le drapeau d'échantillonnage compte.** Si `traceparent` arrive avec le drapeau `sampled` à zéro, l'API n'émet aucun span pour cette requête. Un échantillonnage à 10 % dans ton application supprime donc aussi 90 % des spans de l'API.
 - **Une session Managed Agents peut s'étaler sur plusieurs traces**, parce que chaque requête tardive peut partir d'une nouvelle racine. Regroupe par `anthropic.session.id` pour toute la session, ou par `gen_ai.conversation.id` pour un seul thread.
 
+**Session longue, traces courtes.** Quand une conversation dure plusieurs jours, ne garde pas un span racine ouvert jusqu'à la fin. Un span n'est exporté qu'à sa fermeture : la racine manquerait dans ton outil pendant toute la session, et un pod redémarré la perdrait. Fais **une trace par demande de l'utilisateur**, fermée quand la réponse part, et pose le même identifiant de session sur chaque racine. Tu vois chaque demande tout de suite, et un filtre sur cet identifiant reconstitue la session.
+
 ## Tokens, coût et cache
 
 ### Compter une seule fois
@@ -419,6 +421,7 @@ Quatre pièges d'exploitation :
 | Thinking | Résumé au mieux, jamais le brut ; facturé quand même |
 | Contenu | Opt-in, masqué à la source, stocké à part, durée courte |
 | ZDR | Ne couvre pas ton backend |
+| Session de plusieurs jours | Une trace par demande, un identifiant de session commun |
 | Claude Code | Éteint par défaut ; `OTEL_LOG_*` ajoute le contenu, et certaines variables en activent d'autres |
 
 **Le réflexe** : avant d'ajouter des logs, demande quelle question l'enquêteur ne peut pas trancher aujourd'hui, puis pose l'attribut qui y répond.

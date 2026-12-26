@@ -63,7 +63,8 @@
   "debit-08": "trouver-la-limite-qui-lie",
   "debit-09": "les-compteurs",
   "debit-10": "lever-la-contrainte-au-moindre-cout",
-  "debit-11": "files-backpressure-et-priorites"
+  "debit-11": "files-backpressure-et-priorites",
+  "debit-12": "lever-la-contrainte-au-moindre-cout"
  },
  "moqueries": [
   "429. Cette réponse ne passe pas.",

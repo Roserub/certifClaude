@@ -210,7 +210,7 @@ Essaie maintenant : coche une obligation européenne et un agent long, regarde c
 
 **Ce qu'on élimine.** Claude Platform on AWS est opéré par Anthropic, et `inference_geo` n'y propose pas l'Europe. La contrainte dure n'est pas satisfaite, quel que soit le confort. Une sandbox `self_hosted` ne change rien : elle déplace les outils, pas l'inférence. L'API Claude tombe pour la même raison.
 
-**Décision.** Amazon Bedrock avec un endpoint régional de l'Union européenne, après vérification que le modèle retenu y est offert. Pour le runtime, l'Agent SDK dans l'EKS de l'assureur : un pod par dossier, session copiée vers un stockage externe, fichiers sur un volume chiffré. Le PDF et le tool use existent sur Bedrock. La recherche web côté serveur manque, mais l'agent n'en a pas besoin.
+**Décision.** Amazon Bedrock avec un endpoint régional de l'Union européenne, après vérification que le modèle retenu y est offert. Cette vérification peut changer le choix : un modèle sorti le mois dernier n'a pas toujours son endpoint européen, et l'équipe prend alors la version précédente, qui passe déjà ses evals. Pour le runtime, l'Agent SDK dans l'EKS de l'assureur : un pod par dossier, session copiée vers un stockage externe, fichiers sur un volume chiffré. Le PDF et le tool use existent sur Bedrock. La recherche web côté serveur manque, mais l'agent n'en a pas besoin.
 
 **Ce qu'on n'a pas fait.** Managed Agents sur Bedrock existe dans des régions de l'Union européenne. C'est l'alternative sérieuse. L'équipe l'écarte aujourd'hui : il est en bêta, avec moins de fonctions, et elle veut garder l'historique des dossiers dans sa propre base. Le serveur Managed Agents auto-hébergé tiendrait les deux contraintes, au prix d'un service de plus à exploiter. Enfin, aucune bascule automatique vers l'API Claude n'est prévue en cas de panne : elle violerait la contrainte au pire moment.
 :::
@@ -253,7 +253,7 @@ q --> x "interdit"
 | « Inférence dans l'Union européenne » | Endpoint régional ou multi-région d'un cloud, pas `inference_geo` |
 | « Inférence aux États-Unis » sur l'API Claude | `inference_geo: "us"` |
 | « Aucune rétention » | ZDR, API Messages, vérifier modèle et fonctions, pas le service Managed Agents |
-| « Exécution de code hébergée », « Skills par API » | API Claude, Claude Platform on AWS, Foundry Hosted on Anthropic |
+| « Exécution de code hébergée », « Skills par API » | API Claude, Claude Platform on AWS, Google Cloud géré par Anthropic, Foundry Hosted on Anthropic |
 | « Batches de l'API » | API Claude ou une plateforme opérée par Anthropic |
 | « Vertex AI imposé » et agent long | Agent SDK dans tes conteneurs, ou serveur Managed Agents auto-hébergé |
 | « Historique dans notre base » | Agent SDK ou serveur auto-hébergé, pas l'environnement `self_hosted` |

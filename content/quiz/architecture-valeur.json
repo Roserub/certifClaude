@@ -11,7 +11,8 @@
     {"q": "Dans quel ordre choisir entre des architectures ?", "a": "Éliminer celles qui violent une contrainte, puis classer les autres par valeur nette."},
     {"q": "Pourquoi le coût par tâche réussie peut-il tromper ?", "a": "Il ignore ce que coûtent les échecs. Une option très bon marché peut laisser beaucoup de travail à des humains."},
     {"q": "Quelles trois lignes manquent souvent dans un ROI ?", "a": "L'adoption progressive, la part du temps libéré vraiment réutilisée, et la maintenance."},
-    {"q": "Un 429 vient-il toujours de la limite par minute ?", "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel. On lit le détail de l'erreur avant de choisir le remède."}
+    {"q": "Un 429 vient-il toujours de la limite par minute ?", "a": "Non. Il peut venir d'une hausse trop brutale du trafic (ramp limit) ou du plafond de dépense mensuel. On lit le détail de l'erreur avant de choisir le remède."},
+    {"q": "Comment comparer une version étroite prête tôt et une version complète prête tard ?", "a": "Multiplier la **couverture** par la **part du volume qui reste** avant l'échéance. Souvent, l'étroite part d'abord, puis on l'étend."}
   ],
   "questions": [
     {
@@ -125,6 +126,17 @@
         {"t": "Augmenter la limite de tokens par minute de l'organisation", "ok": false, "why": "Utile si des 429 apparaissaient. Ici le modèle ne limite pas le débit, et la file humaine grossirait encore plus vite."}
       ],
       "takeaway": "Un goulot humain se lève par moins de cas inutiles, des cas plus courts et un ordre de priorité."
+    },
+    {
+      "id": "archi-11", "obj": ["A1.5"], "type": "single", "level": 3,
+      "stem": "Une mairie veut absorber les demandes d'inscription scolaire, réparties également sur mars, avril et mai. Une version étroite couvre 40 % des demandes et sera prête le 1er mars. Une version complète en couvre 85 % et sera prête le 1er mai. Le but est d'alléger cette saison. Que recommander ?",
+      "options": [
+        {"t": "La version complète : 85 % de couverture vaut plus que 40 %, quelle que soit la date de sortie", "ok": false, "why": "Elle ne sert qu'un mois sur trois. 85 % d'un tiers du volume font 28 % de la saison."},
+        {"t": "Aucune des deux avant d'avoir comparé leur qualité pendant une saison entière", "ok": false, "why": "La saison serait perdue. Un pilote et un lot d'evals suffisent à vérifier le seuil de qualité avant mars."},
+        {"t": "La version complète, avec des renforts recrutés en mars et avril pour tenir jusqu'à sa sortie", "ok": false, "why": "Les renforts sont le coût que la mairie veut éviter. Cette option paie deux fois."},
+        {"t": "La version étroite en mars, puis l'extension : 40 % de la saison valent mieux que 85 % d'un mois", "ok": true, "why": "40 % des trois mois, contre 28 % pour la version complète. L'extension garde tout son intérêt pour l'année suivante."}
+      ],
+      "takeaway": "La date fait partie de la contrainte : couverture multipliée par la part du volume qui reste avant l'échéance."
     }
   ]
 }

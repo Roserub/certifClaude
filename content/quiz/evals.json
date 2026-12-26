@@ -11,7 +11,9 @@
     {"q": "Quelles sont les six dimensions à passer en revue après une panne non détectée ?", "a": "Exactitude, groundedness, latence, coût, sûreté, sécurité. Puis les tranches de trafic et la forme d'interaction."},
     {"q": "Comment valider une nouvelle métrique écrite après un incident ?", "a": "Rejouer la panne : la métrique passe au rouge sur la version fautive et au vert sur la version saine."},
     {"q": "Un cas échoue à 0 % sur tous les essais et toutes les versions. Première hypothèse ?", "a": "Le cas ou le grader est cassé. Passe une solution de référence dans le grader avant d'accuser le modèle."},
-    {"q": "`recall@20` excellent, `recall@3` médiocre : où est le défaut du retrieval ?", "a": "Dans l'ordre. Le bon passage est trouvé mais mal classé. MRR et nDCG le montrent aussi, et un reranking est la correction naturelle."}
+    {"q": "`recall@20` excellent, `recall@3` médiocre : où est le défaut du retrieval ?", "a": "Dans l'ordre. Le bon passage est trouvé mais mal classé. MRR et nDCG le montrent aussi, et un reranking est la correction naturelle."},
+    {"q": "Un document a 12 champs, justes à 97 % chacun. Combien de documents sont entièrement justes ?", "a": "Environ 69 %, si les erreurs sont indépendantes (0,97 puissance 12). Si un seul champ faux fait rejeter le document, c'est ce chiffre qui pilote."},
+    {"q": "Comment mesurer ce qui manque dans un résumé ou une traduction ?", "a": "Partir de la **source** : lister les éléments obligatoires, puis compter ceux que l'on retrouve. Noter seulement la sortie ne montre jamais une omission."}
   ],
   "questions": [
     {
@@ -136,6 +138,28 @@
         {"t": "Passer à un modèle plus puissant, capable de répondre même quand le passage manque", "ok": false, "why": "Sans le passage, un modèle plus fort répond de mémoire. En droit, c'est le risque d'invention qu'on veut éviter."}
       ],
       "takeaway": "Compare le recall large et le recall étroit : un grand écart désigne le classement, pas l'index."
+    },
+    {
+      "id": "evals-12", "obj": ["A4.2"], "type": "single", "level": 2,
+      "stem": "Claude remplit des fiches de paie de huit lignes. Une seule ligne fausse oblige à refaire la fiche. Le rapport d'évaluation annonce 98 % de lignes justes, avec des erreurs réparties au hasard. Le service paie dit refaire une fiche sur sept. Que conclure ?",
+      "options": [
+        {"t": "Le service paie exagère : avec 98 % de lignes justes, une fiche sur cinquante au plus est à refaire", "ok": false, "why": "Ce calcul confond la ligne et la fiche. Huit lignes à 98 % donnent 85 % de fiches justes, donc environ une sur sept à refaire."},
+        {"t": "Le lot de test est trop facile : il faut d'abord le remplacer par des fiches plus complexes", "ok": false, "why": "Le lot prédit très bien ce que le service observe. C'est l'unité de mesure qui trompe, pas la difficulté."},
+        {"t": "Les deux chiffres sont compatibles : il faut piloter par la part de fiches entièrement justes", "ok": true, "why": "0,98 puissance 8 donne 0,85. Le métier accepte ou rejette une fiche entière, donc c'est elle qu'on compte."},
+        {"t": "Le juge est trop indulgent : il faut le recalibrer sur un échantillon noté par des experts", "ok": false, "why": "Rien n'indique que les lignes sont mal notées. Le même taux de 98 % explique déjà les fiches refaites."}
+      ],
+      "takeaway": "Mesure ce que le métier accepte ou rejette d'un bloc, pas la moyenne de ses morceaux."
+    },
+    {
+      "id": "evals-13", "obj": ["A4.1"], "type": "single", "level": 2,
+      "stem": "Claude résume des rapports de visite d'immeuble pour les copropriétaires. Un juge compare chaque phrase du résumé au rapport : 99 % sont exactes. Pourtant, plusieurs résumés ne parlent pas d'une fuite de gaz signalée dans le rapport. Quelle métrique manque ?",
+      "options": [
+        {"t": "La part des anomalies du rapport que l'on retrouve dans le résumé", "ok": true, "why": "On part de la source et on coche ce qui doit survivre. C'est le seul sens de lecture qui montre une absence."},
+        {"t": "La part des phrases du résumé qui citent la page exacte du rapport", "ok": false, "why": "Cette mesure part encore du résumé. Une fuite passée sous silence n'a pas de phrase à vérifier."},
+        {"t": "Le taux d'accord entre deux juges sur l'exactitude de chaque phrase", "ok": false, "why": "Deux juges d'accord sur des phrases justes ne disent rien de ce qui n'a pas été écrit."},
+        {"t": "La note de clarté donnée à chaque résumé par un panel de copropriétaires", "ok": false, "why": "Les copropriétaires ne savent pas qu'il manque une information. Le résumé leur paraîtra clair."}
+      ],
+      "takeaway": "Une omission ne se voit qu'en partant de la source. Pour un élément de sécurité, le seuil est 100 %."
     }
   ]
 }

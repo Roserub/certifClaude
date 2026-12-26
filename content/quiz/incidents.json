@@ -10,7 +10,8 @@
     {"q": "Comment savoir qu'un cas de régression est valable ?", "a": "Il échoue sur la version fautive et passe sur la version corrigée, avec plusieurs essais et un seuil."},
     {"q": "Que faire avant de purger une mémoire contaminée ?", "a": "Geler les écritures, copier les entrées suspectes pour l'enquête, puis les mettre en quarantaine."},
     {"q": "Quelles sont les trois sortes d'actions d'un bon postmortem ?", "a": "Une qui évite, une qui détecte plus tôt, une qui limite le dommage. Chacune a un responsable, une date et une preuve de fin."},
-    {"q": "Pourquoi un taux de 0,3 % peut-il être un SEV1 ?", "a": "On multiplie par le volume et par la gravité d'un cas. Une fuite de données ou une action irréversible compte dès la première."}
+    {"q": "Pourquoi un taux de 0,3 % peut-il être un SEV1 ?", "a": "On multiplie par le volume et par la gravité d'un cas. Une fuite de données ou une action irréversible compte dès la première."},
+    {"q": "Après un rollback, que deviennent les données fausses déjà écrites ?", "a": "Elles restent. On les retrouve par le **numéro de version** dans les traces, on les isole, on les recalcule, puis on cherche **qui les a lues**."}
   ],
   "questions": [
     {
@@ -124,6 +125,17 @@
         {"t": "La plage horaire touchée, ce que le client doit vérifier et l'heure du prochain point", "ok": true, "why": "Le client sait s'il est concerné, comment limiter le dommage et quand il aura des nouvelles. Rien n'y dépend de la cause."}
       ],
       "takeaway": "Un message d'incident donne l'effet, la consigne et le prochain rendez-vous. La cause attend d'être prouvée."
+    },
+    {
+      "id": "incidents-11", "obj": ["D4.2"], "type": "single", "level": 3,
+      "stem": "Pendant trois heures, une version fautive d'un agent a écrit de mauvais délais dans la table des commandes. Le rollback est fait. Pendant ces trois heures, des vendeurs ont aussi saisi des commandes dans la même table. Quelle est la meilleure suite ?",
+      "options": [
+        {"t": "Restaurer la sauvegarde d'avant l'incident, puis demander aux vendeurs de ressaisir le reste", "ok": false, "why": "On efface du travail correct pour corriger des lignes que l'on sait retrouver une par une."},
+        {"t": "Clore l'incident, car la version saine corrigera les délais à la prochaine mise à jour", "ok": false, "why": "Rien ne garantit que chaque commande sera relue. Les délais faux restent visibles et servent déjà à d'autres."},
+        {"t": "Demander à la version saine de relire toute la table et de corriger ce qui lui paraît faux", "ok": false, "why": "Un agent sans critère précis peut modifier des lignes justes. Et il ne prouve pas que tout a été traité."},
+        {"t": "Retrouver par le numéro de version les lignes écrites par l'agent, les isoler, puis les recalculer", "ok": true, "why": "Les traces donnent la liste exacte. On répare ces lignes et elles seules, puis on cherche qui les a lues."}
+      ],
+      "takeaway": "Un rollback arrête les nouvelles erreurs. Les données déjà écrites se réparent à part, ligne par ligne."
     }
   ]
 }

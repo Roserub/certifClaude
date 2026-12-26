@@ -69,6 +69,8 @@ Pose les trois mêmes questions partout.
 
 Sans retour, un système paraît stable alors que ses documents vieillissent et que les questions changent. Un feedback utile ferme une boucle précise : une réponse corrigée par un conseiller devient un nouveau cas dans les evals, l'eval échoue, quelqu'un corrige l'index ou le prompt, l'eval passe. Si l'énoncé décrit des pouces levés stockés dans une table que personne ne lit, il manque le quatrième temps.
 
+Méfie-toi de la boucle qui se nourrit d'elle-même. Si les réponses de Claude entrent dans l'index parce qu'un client a cliqué « utile », une erreur plausible devient une source, puis elle est citée pour justifier la suivante. Le score d'ancrage reste excellent. Un pouce levé mesure la satisfaction, pas l'exactitude. Fais valider le contenu par le propriétaire des documents avant qu'il entre dans l'index, avec sa provenance.
+
 ### Le contrôle d'accès, faute la plus grave et la moins visible
 
 Le défaut classique : l'agent lit le CRM et l'index avec un compte de service qui voit tout, et le prompt lui demande de ne montrer que les données de l'utilisateur. C'est le **confused deputy** : un composant privilégié agit pour le compte de quelqu'un qui ne l'est pas. En test, tout va bien. Le premier utilisateur curieux obtient le salaire de son voisin.
@@ -199,6 +201,8 @@ Une architecture n'est pas bonne dans l'absolu. Elle l'est pour un résultat. Co
 | **Coût de la solution** | Construire, faire tourner, maintenir | Coût total sur un an ou trois | Moins de composants |
 | **SLA de performance** | La promesse de délai et de disponibilité | p95, taux de réussite dans le délai | Moins de tours, streaming, fallback prévu |
 
+Pour départager deux améliorations, calcule la valeur du gain : volume × points gagnés × valeur d'une réussite. Quatre points sur 20 000 factures à 2 € rapportent 1 600 € par mois. Quatre points sur 1 500 litiges à 90 € en rapportent 5 400 €. Ni le plus gros volume ni le taux le plus proche de 100 % ne suffisent à choisir.
+
 Exemple de différence. Relire 2 % des contrats deux fois plus vite, c'est de l'efficacité. Relire 100 % des contrats, ce que personne ne faisait, c'est de la transformation. Le second projet peut coûter dix fois plus cher et rester le meilleur choix.
 
 ### Filtrer, puis maximiser
@@ -237,7 +241,7 @@ c2 -> v "oui"
 v -> w "le maximum"
 ```
 
-Trois enseignements dans ce tableau.
+Trois enseignements dans ce tableau, et un quatrième qu'il ne montre pas.
 
 **Le moins cher par succès n'est pas le meilleur.** L'appel simple revient à 0,03 € par tâche réussie, contre 0,11 € pour le workflow. Mais il laisse 38 % des demandes à un humain. Le **coût par tâche réussie** compare bien deux options qui réussissent autant. Sinon, ajoute le prix des échecs, ou raisonne en valeur nette.
 
@@ -264,6 +268,8 @@ seg "échecs" 35 danger "0,35 €"
 **Le plus performant n'est pas le meilleur.** Le multi-agent gagne deux points de réussite pour 0,80 € de plus que l'agent. Deux points valent 0,07 €.
 
 **Une contrainte a un prix, et il se chiffre.** Le SLA de 10 secondes écarte l'agent, qui aurait rapporté 0,035 € de plus par demande, soit environ 1 000 € par mois. Écris ce chiffre dans l'[ADR](#/m/adr-handoff) : si la promesse est un jour assouplie, la décision se rouvre toute seule. Regarde aussi l'option hybride : le workflow répond en 6 secondes, et l'agent reprend les échecs en différé, avec l'accord de l'utilisateur.
+
+**La date fait partie de la contrainte.** Une architecture prête en octobre vaut zéro pour un objectif d'été, même si elle couvre 80 % des demandes au lieu de 55 %. Compte la valeur produite **avant l'échéance** : date de mise en service, part du volume qui reste à traiter, couverture. Livre d'abord le périmètre étroit qui arrive à temps, puis étends-le.
 
 ```matrix
 title: La valeur justifie une architecture chère, le volume oblige à chasser le coût
@@ -359,5 +365,7 @@ Finis par une **analyse de sensibilité** : quelle hypothèse, si elle est fauss
 | Valeur nette | Réussite × valeur d'un succès − coût |
 | ROI | Compter adoption, temps réutilisé, maintenance |
 | Sensibilité | L'hypothèse qui renverse la décision se teste en premier |
+| Échéance | Seule compte la valeur produite avant la date |
+| Deux améliorations possibles | Volume × points gagnés × valeur d'une réussite |
 
 **Le réflexe** : avant d'accepter une amélioration, demande quel est le composant qui limite, et quel chiffre de l'énoncé le prouve.

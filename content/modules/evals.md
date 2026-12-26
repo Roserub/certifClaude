@@ -71,6 +71,8 @@ Prenons un assistant qui prépare le règlement des sinistres auto. La mauvaise 
 | Rédiger la lettre | Ton froid, donc appel au support | Rubric de clarté, validée par deux gestionnaires | Juge calibré |
 | L'ensemble | Traitement trop lent | p95 sous 20 secondes, coût par dossier plafonné | Télémétrie |
 
+**Mesure l'unité que le métier accepte ou rejette.** Une déclaration de douane contient douze champs, et un seul champ faux bloque le camion. Avec 97 % de champs justes et des erreurs indépendantes, 0,97 puissance 12 donne 69 % de déclarations entièrement justes. Presque un camion sur trois est bloqué, alors que le score par champ paraît excellent. Le critère qui pilote est donc le taux de déclarations sans aucune erreur. Le score par champ reste utile pour trouver quel champ échoue. Pose la question à chaque eval : qu'est-ce qui est accepté ou refusé d'un bloc ?
+
 Un bon critère est **spécifique, mesurable, atteignable et relié à l'usage**. « Des réponses de qualité » n'en est pas un. « Montant exact sur 98 % des dossiers d'un lot de 300 » en est un : deux personnes qui appliquent le critère séparément arrivent au même verdict.
 
 ### Le golden set et la distribution réelle
@@ -273,7 +275,10 @@ La dernière étape est celle qu'on oublie. Une métrique écrite après un inci
 | Plaintes des seuls clients portugais | Exactitude moyenne | Tranche | Exactitude par langue, avec un minimum par tranche |
 | Demandes légitimes refusées après un durcissement | Taux de blocage des attaques | Sens inverse | Taux de refus à tort sur des demandes saines |
 | Conversation qui déraille au tour 15 | Réponses à un seul tour | Forme d'interaction | Réussite sur conversations longues simulées |
+| Avertissement absent d'une traduction ou d'un résumé | Qualité des phrases produites | Omission | Part des éléments obligatoires de la **source** retrouvés dans la sortie, 100 % exigés |
 | Facture triplée, qualité stable | Exactitude | Coût | Coût par tâche réussie, tours par tâche |
+
+Une omission ne se voit jamais en notant la sortie seule, puisqu'il n'y a rien à noter. Pars de la source : liste ce qui doit survivre (avertissements, montants, clauses), puis vérifie chaque élément dans le résultat.
 
 ::: case Le tarif périmé que personne n'a vu
 **Situation.** Un opérateur télécom utilise Claude avec une recherche documentaire. Le lot de 300 questions donne 94 % d'exactitude, le p95 est stable, les pouces levés aussi. Trois semaines après un changement de tarifs, le service client découvre que l'assistant annonce encore les anciens prix.
@@ -404,6 +409,8 @@ Chaque incident laisse un cas de régression. Un propriétaire nommé relit la s
 | Contamination | Le modèle voit la réponse, ou l'état d'un essai fuit dans l'autre |
 | Gate | Zéro tolérance pour l'irréversible, minimum par tranche, non-régression avec marge, budget |
 | Zéro échec sur n essais | Le vrai taux peut encore atteindre 3 / n |
+| Unité de mesure | Le dossier entier accepté ou rejeté, pas la moyenne des champs |
+| Omission | Partir de la source et cocher chaque élément obligatoire |
 | Après une panne | Nommer la dimension manquante, puis rejouer la panne contre la nouvelle métrique |
 
 **Le réflexe** : evals vertes et utilisateurs mécontents, donc cherche la dimension que personne ne mesure.

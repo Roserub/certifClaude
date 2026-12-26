@@ -66,7 +66,8 @@
   "incidents-07": "mitiger-avant-la-cause-racine",
   "incidents-08": "mitiger-avant-la-cause-racine",
   "incidents-09": "detecter",
-  "incidents-10": "communiquer"
+  "incidents-10": "communiquer",
+  "incidents-11": "mitiger-avant-la-cause-racine"
  },
  "moqueries": [
   "Tu viens de couper le mauvais outil.",

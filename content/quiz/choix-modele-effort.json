@@ -58,7 +58,7 @@
       "id": "choix-05", "obj": ["A2.6"], "type": "single", "level": 2, "stem": "Chaque lundi, un agent d'audit redécouvre les mêmes exceptions déjà validées par l'équipe sécurité. Chaque session tient dans la fenêtre de contexte. Quel mécanisme répond au besoin ?",
       "options": [
         {"t": "La compaction, qui conserve un résumé des échanges quand l'historique devient trop long", "ok": false, "why": "Elle agit dans une session proche de la limite. Ici la fenêtre suffit et la perte a lieu entre les sessions."},
-        {"t": "Le memory tool, qui écrit les exceptions dans des fichiers relus à la session suivante", "ok": true, "why": "Le besoin est de garder un savoir d'une session à l'autre. C'est le seul mécanisme de la liste qui persiste."},
+        {"t": "La memory tool, qui écrit les exceptions dans des fichiers relus à la session suivante", "ok": true, "why": "Le besoin est de garder un savoir d'une session à l'autre. C'est le seul mécanisme de la liste qui persiste."},
         {"t": "Le context editing, qui retire les anciens résultats pour laisser voir les exceptions", "ok": false, "why": "Effacer des résultats libère de la place, sans rien transmettre à la semaine suivante."},
         {"t": "Un effort plus élevé, qui laisse à Claude le temps de reconnaître les exceptions connues", "ok": false, "why": "Le raisonnement ne retrouve pas une information qui n'est plus dans le contexte."}
       ],
