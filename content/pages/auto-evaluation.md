@@ -41,7 +41,7 @@ C'est la moyenne simple de six critères fixés avant la mesure. Chaque critère
 
 ### Usage
 
-*Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?* Toutes les pages s'ouvrent sans erreur ni débordement, aucun schéma n'est coupé, le contrôle automatique d'accessibilité ne relève rien sur les 11 pages testées, et 20 tâches réussissent sur un téléphone Android simulé, dont l'installation et l'ouverture hors ligne. Ces contrôles sont automatiques et ne jugent ni le confort ni le son : la musique des QCM était en panne sans qu'ils le voient, elle a été réparée depuis.
+*Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?* Toutes les pages s'ouvrent sans erreur ni débordement, aucun schéma n'est coupé, le contrôle automatique d'accessibilité ne relève rien sur les 11 pages testées, et 20 tâches réussissent sur un téléphone Android simulé, dont l'installation et l'ouverture hors ligne. Ces contrôles sont automatiques et ne jugent ni le confort ni le son : un défaut de son peut leur échapper.
 
 ::: trap Cette note ne prouve pas que tu réussiras
 Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge reste ton résultat aux examens blancs, puis à l'examen.
