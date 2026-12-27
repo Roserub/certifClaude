@@ -123,7 +123,7 @@ Claude peut aussi relire son travail pendant la session, avec la commande `/code
 
 ## Calibrer une revue IA en shadow mode
 
-Un relecteur IA est un juge. Comme tout [juge LLM](#/m/juge-llm), il se mesure avant de recevoir un pouvoir. Tu connais la méthode : sur Kubernetes, avec Pod Security Admission, on pose une règle en `audit`, puis en `warn`, avant de la passer en `enforce`. La revue IA suit les mêmes étapes : cachée, puis **consultative** (*advisory*), avec des commentaires visibles mais sans effet sur le merge, puis bloquante.
+Un relecteur IA est un juge. Comme tout [LLM-as-judge](#/m/juge-llm), il se mesure avant de recevoir un pouvoir. Tu connais la méthode : sur Kubernetes, avec Pod Security Admission, on pose une règle en `audit`, puis en `warn`, avant de la passer en `enforce`. La revue IA suit les mêmes étapes : cachée, puis **consultative** (*advisory*), avec des commentaires visibles mais sans effet sur le merge, puis bloquante.
 
 ```flow
 title: Le pouvoir se gagne étape par étape, et se perd au premier changement
@@ -274,7 +274,7 @@ bl "Contrôles automatiques" "Documentation, tests ajoutés. Un échantillon est
 br "Un code owner" "Service très appelé, derrière un feature flag"
 ```
 
-Le niveau se calcule par des **règles déterministes**, lues sur la branche de base : chemins touchés, taille, tests modifiés, nouvelle dépendance, permissions. Un classifieur peut **relever** le niveau. Il ne doit pas pouvoir l'abaisser, car le texte de la PR peut l'influencer. Ce qui n'est couvert par aucune règle est traité comme risqué.
+Le niveau se calcule par des **règles déterministes**, lues sur la branche de base : chemins touchés, taille, tests modifiés, nouvelle dépendance, permissions. Un classifier peut **relever** le niveau. Il ne doit pas pouvoir l'abaisser, car le texte de la PR peut l'influencer. Ce qui n'est couvert par aucune règle est traité comme risqué.
 
 Les quatre relecteurs donnent chacun 2 heures par jour, soit 480 minutes en tout. Tout relire à 20 minutes par PR en demanderait 1 200.
 
@@ -286,7 +286,7 @@ Les quatre relecteurs donnent chacun 2 heures par jour, soit 480 minutes en tout
 | **Total** | **60** | | **432** |
 
 ```stack
-title: Le routage fait tenir 60 PR dans le temps disponible
+title: Le routing fait tenir 60 PR dans le temps disponible
 caption: Les deux barres vont de 0 à 1 200 minutes. La petite case vide, avant le repère, est la marge de 48 minutes.
 row "Tout relire : 1 200 minutes"
 seg "480 min relues" 480 human

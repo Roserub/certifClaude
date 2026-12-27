@@ -67,7 +67,7 @@
       ]
      },
      {
-      "b": "CLI ou serveur MCP",
+      "b": "CLI ou MCP server",
       "s": "Claude écrit une commande dans un shell de sandbox, ou un client MCP appelle un serveur partagé.",
       "oui": [
        2
@@ -123,7 +123,7 @@
      },
      {
       "b": "Plusieurs applications",
-      "s": "Serveur MCP, sinon la CLI si un shell isolé et une bonne commande existent déjà, sinon l'outil natif.",
+      "s": "MCP server, sinon la CLI si un shell isolé et une bonne commande existent déjà, sinon l'outil natif.",
       "oui": [
        2
       ]
@@ -260,7 +260,7 @@
      },
      {
       "b": "Plusieurs applications",
-      "s": "Serveur MCP distant avec un compte propre à chaque agent : un seul endroit pour les droits et le journal.",
+      "s": "MCP server distant avec un compte propre à chaque agent : un seul endroit pour les droits et le journal.",
       "oui": [
        2
       ]
@@ -372,7 +372,7 @@
      },
      {
       "b": "Trois hôtes, même catalogue",
-      "s": "Serveur MCP : une seule politique d'accès partagée.",
+      "s": "MCP server : une seule politique d'accès partagée.",
       "oui": [
        2
       ]
@@ -400,7 +400,7 @@
   },
   "quand-changer-de-mecanisme": {
    "dessin": "code",
-   "accroche": "Deux équipes ont recopié l'outil. Ça sent le serveur MCP.",
+   "accroche": "Deux équipes ont recopié l'outil. Ça sent le MCP server.",
    "lien": "Un choix se révise quand les faits changent.",
    "voir": {
     "q": "Quel signal, quelle évolution ?",
@@ -421,7 +421,7 @@
     "cas": [
      {
       "b": "Deux copies qui divergent",
-      "s": "Passe à un serveur MCP.",
+      "s": "Passe à un MCP server.",
       "oui": [
        0
       ]
@@ -473,7 +473,7 @@
  "moqueries": [
   "Mauvais branchement. Ta réponse n'est jamais arrivée.",
   "Cinq façons de brancher Claude, et tu en inventes une sixième.",
-  "Le serveur MCP répond. La bonne réponse, non.",
+  "Le MCP server répond. La bonne réponse, non.",
   "Un aller-retour de plus. Ça se paie en latence.",
   "Branchement refusé. La prise ne rentre pas.",
   "L'agent d'en face jure n'avoir rien reçu."

@@ -71,7 +71,7 @@
      }
     ],
     "retenir": [
-     "Le modèle propose des appels d'outils, le harness décide s'ils s'exécutent. Une consigne oriente, une règle contraint.",
+     "Le modèle propose des tool calls, le harness décide s'ils s'exécutent. Une consigne oriente, une règle contraint.",
      "« Garantir » ou « empêcher » : règle deny, hook, sandbox (isolation par le système) ou droit retiré."
     ],
     "schema": true
@@ -363,14 +363,14 @@
     ],
     "retenir": [
      "Seul le code 2 (ou un JSON deny, ou onFailure block) bloque ; exit 1 ne bloque pas par défaut.",
-     "Un hook peut ajouter un refus, jamais annuler une règle."
+     "Un hook peut ajouter un refusal, jamais annuler une règle."
     ],
     "schema": true
    }
   },
   "etendre-claude-code-choisir-la-bonne-brique": {
    "dessin": "outils",
-   "accroche": "Ton sous-agent a hérité de Bash. Tu le savais ?",
+   "accroche": "Ton subagent a hérité de Bash. Tu le savais ?",
    "lien": "Au-delà des contrôles, tu peux ajouter des capacités : choisis la bonne brique.",
    "voir": {
     "q": "Quelle brique ?",
@@ -380,7 +380,7 @@
       "livre"
      ],
      [
-      "Sous-agent",
+      "Subagent",
       "claude"
      ],
      [
@@ -402,14 +402,14 @@
      },
      {
       "b": "Recherche volumineuse",
-      "s": "Sous-agent : son propre contexte, seul le résultat revient. Sans champ tools, il hérite de presque tous les outils.",
+      "s": "Subagent : son propre contexte, seul le résultat revient. Sans champ tools, il hérite de presque tous les outils.",
       "oui": [
        1
       ]
      },
      {
       "b": "Système externe",
-      "s": "Serveur MCP, qui fournit des outils mcp__serveur__outil.",
+      "s": "MCP server, qui fournit des outils mcp__serveur__outil.",
       "oui": [
        2
       ]
@@ -424,7 +424,7 @@
     ],
     "retenir": [
      "Consigne courte : CLAUDE.md. Longue et parfois utile : Skill. Partage à l'équipe : plugin.",
-     "Les deny du parent valent aussi pour les sous-agents. permissionMode n'est pas un verrou : limite tools, et Bash suffit à modifier."
+     "Les deny du parent valent aussi pour les subagents. permissionMode n'est pas un verrou : limite tools, et Bash suffit à modifier."
     ]
    }
   },

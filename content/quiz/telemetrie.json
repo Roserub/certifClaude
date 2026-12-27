@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelle est l'unité à tracer dans un système d'agents ?",
-      "a": "La tâche de bout en bout. Les appels modèle, les outils et les sous-agents sont des spans enfants, et la racine porte l'issue finale."
+      "a": "La tâche de bout en bout. Les appels modèle, les outils et les subagents sont des spans enfants, et la racine porte l'issue finale."
     },
     {
       "q": "`gen_ai.usage.input_tokens` dans un span et `usage.input_tokens` dans l'API : quelle différence ?",
@@ -10,7 +10,7 @@
     },
     {
       "q": "Que montrent les traces de l'API que le SDK ne voit pas ?",
-      "a": "Chaque passage du modèle dans une requête, les outils serveur (*server tools*), les outils du connecteur MCP et les tours d'une session Managed Agents."
+      "a": "Chaque passage du modèle dans une requête, les server tools, les outils du connecteur MCP et les tours d'une session Managed Agents."
     },
     {
       "q": "Que montrent les traces du SDK que l'API ne voit pas ?",
@@ -64,7 +64,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un orchestrateur confie des tâches à quatre workers par une file de messages. Chaque worker appelle l'API Messages et exporte tous ses spans, mais dans des traces séparées. Quand une réponse est incomplète, l'équipe ne sait pas quel sous-agent est en cause. Quel changement répond au problème ?",
+      "stem": "Un orchestrateur confie des tâches à quatre workers par une file de messages. Chaque worker appelle l'API Messages et exporte tous ses spans, mais dans des traces séparées. Quand une réponse est incomplète, l'équipe ne sait pas quel subagent est en cause. Quel changement répond au problème ?",
       "options": [
         {
           "t": "Copier le contexte OpenTelemetry dans les threads que lance l'orchestrateur",
@@ -161,7 +161,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent lit la politique de remboursement avec l'outil `get_policy`, puis accepte ou refuse un dossier. La politique change plusieurs fois par an. Un auditeur veut la preuve que le bon texte a été lu avant chaque refus. Quel élément garder dans la trace de chaque refus ?",
+      "stem": "Un agent lit la politique de remboursement avec l'outil `get_policy`, puis accepte ou refuse un dossier. La politique change plusieurs fois par an. Un auditeur veut la preuve que le bon texte a été lu avant chaque refusal. Quel élément garder dans la trace de chaque refusal ?",
       "options": [
         {
           "t": "L'identifiant et la version du texte que `get_policy` a renvoyé",
@@ -179,9 +179,9 @@
           "why": "Il dit quel texte aurait dû être lu, pas ce que l'outil a renvoyé. Il devient utile à côté de la version lue, pour comparer les deux."
         },
         {
-          "t": "La clause que Claude cite dans son refus, avec son numéro",
+          "t": "La clause que Claude cite dans son refusal, avec son numéro",
           "ok": false,
-          "why": "Ce texte est produit par le modèle, et il peut être faux avec assurance. Il est utile au client qui reçoit le refus."
+          "why": "Ce texte est produit par le modèle, et il peut être faux avec assurance. Il est utile au client qui reçoit le refusal."
         }
       ],
       "takeaway": "La piste d'audit repose sur les actions et les sources observées, avec leur version, pas sur le récit du modèle."
@@ -239,7 +239,7 @@
           "why": "Il sépare `end_turn`, `max_tokens` et `refusal`, trois fins que le statut HTTP confond."
         },
         {
-          "t": "La taille de chaque résultat, sur le span d'appel d'outil",
+          "t": "La taille de chaque résultat, sur le span de tool call",
           "ok": false,
           "why": "Elle révèle un outil qui renvoie du vide ou un texte tronqué. Ici, c'est la réponse de Claude qui est coupée."
         },

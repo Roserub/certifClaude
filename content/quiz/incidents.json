@@ -31,7 +31,7 @@
       "takeaway": "Dommage irréversible en cours : on l'arrête d'abord, par le plus petit geste qui couvre toutes les actions en cause."
     },
     {
-      "id": "incidents-02", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "La version 18 d'un agent a changé le system prompt et remplacé l'outil `search_orders` par `query_orders`. La qualité chute. L'astreinte remet le prompt de la version 17, qui avait tourné un mois sans plainte, et presque tous les appels d'outils échouent. Que faire maintenant ?",
+      "id": "incidents-02", "obj": ["D4.2"], "type": "single", "level": 2, "stem": "La version 18 d'un agent a changé le system prompt et remplacé l'outil `search_orders` par `query_orders`. La qualité chute. L'astreinte remet le prompt de la version 17, qui avait tourné un mois sans plainte, et presque tous les tool calls échouent. Que faire maintenant ?",
       "options": [
         {"t": "Remettre le prompt de la version 18, puis corriger sa rédaction", "ok": false, "why": "On retrouve la mauvaise qualité, plus un changement à tester. Bon choix si aucune version saine n'existait."},
         {"t": "Remettre aussi les outils et les réglages de la version 17", "ok": true, "why": "Le prompt cite un outil qui n'existe plus. L'ensemble de la version 17 est un état connu, qui fonctionnait."},

@@ -145,7 +145,7 @@ title: Le serveur demande une confirmation sans garder de session
 caption: input_required : il manque une réponse. requestState : l'état du serveur, que le client lui renvoie tel quel.
 actor u "Utilisateur" human
 actor c "Client" code
-actor s "Serveur MCP" ext
+actor s "MCP server" ext
 c -> s "tools/call, id 1"
 s --> c "input_required + requestState"
 note s "ne garde rien\nen mémoire" ok
@@ -193,13 +193,13 @@ Le vieux transport **HTTP+SSE** (deux *endpoints*, un flux permanent) est dépr�
 
 Dans MCP, l'autorisation est facultative, et la spécification ne la décrit que pour HTTP. Un serveur stdio lit ses identifiants dans l'environnement. Dans cette section, « token » désigne un **access token** OAuth. Il n'a aucun rapport avec les tokens que lit le modèle.
 
-Pour un serveur HTTP protégé, MCP reprend OAuth 2.1, où chacun a un rôle précis. Le serveur MCP est un **resource server** : dans ce rôle, il vérifie des tokens, il n'en émet pas. Le client MCP est un client OAuth. L'**authorization server**, souvent ton fournisseur d'identité, connecte l'utilisateur et émet le token. Le client protège l'échange par **PKCE** : un code d'autorisation intercepté ne sert à rien sans le secret à usage unique que le client a gardé.
+Pour un serveur HTTP protégé, MCP reprend OAuth 2.1, où chacun a un rôle précis. Le MCP server est un **resource server** : dans ce rôle, il vérifie des tokens, il n'en émet pas. Le client MCP est un client OAuth. L'**authorization server**, souvent ton fournisseur d'identité, connecte l'utilisateur et émet le token. Le client protège l'échange par **PKCE** : un code d'autorisation intercepté ne sert à rien sans le secret à usage unique que le client a gardé.
 
 ```seq
 title: Le serveur renvoie vers l'authorization server, puis vérifie le token
 caption: PKCE protège l'échange contre l'interception. Audience : le service visé par le token. Scopes : les droits accordés.
 actor c "Client MCP" code
-actor s "Serveur MCP" ext
+actor s "MCP server" ext
 actor a "Authorization server" data
 c -> s "requête sans token"
 s --> c "401 + adresse des métadonnées"
@@ -284,7 +284,7 @@ Dans ces cas, ton code devient le client, et Claude ne voit que des outils ordin
 Si le même nom existe dans plusieurs de ces scopes, l'ordre de priorité est local, puis project, puis user. En session interactive, un serveur de `.mcp.json` demande par défaut une **approbation** avant de démarrer, car un dépôt cloné pourrait sinon lancer un programme sur ton poste. Avec `claude -p` (le mode *headless*) ou l'Agent SDK, personne ne peut répondre, et ces serveurs se chargent **sans demander**. En CI, démarre donc avec `--strict-mcp-config` et ta propre liste dans `--mcp-config`. Pour imposer une liste de serveurs à toute l'entreprise, vois [la configuration à l'échelle](#/m/config-entreprise).
 
 ::: case Le serveur qui oublie ses clients quand on passe à trois pods
-**Situation.** Un serveur MCP interne, qui prépare des paniers de commande, marche en test avec un seul pod. En production, un Deployment à trois réplicas derrière un Service renvoie « session inconnue » sur environ deux appels sur trois. Avec un seul réplica, l'erreur disparaît. Les clients utilisent une version récente du protocole ou une ancienne, selon les équipes.
+**Situation.** Un MCP server interne, qui prépare des paniers de commande, marche en test avec un seul pod. En production, un Deployment à trois réplicas derrière un Service renvoie « session inconnue » sur environ deux appels sur trois. Avec un seul réplica, l'erreur disparaît. Les clients utilisent une version récente du protocole ou une ancienne, selon les équipes.
 
 **Ce qu'on élimine.** Le taux de deux sur trois suit le nombre de réplicas, donc ni l'authentification ni la charge ne sont en cause. Un appel réussit quand il retombe sur le pod qui a créé la session.
 
@@ -339,8 +339,8 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 
 ## Pièges d'examen
 
-- **« Ajouter un serveur MCP »** n'est pas la réponse automatique. Une seule application et une seule API ne justifient pas un protocole de plus.
-- **« Le serveur MCP est sûr parce qu'il est authentifié »** confond deux choses. OAuth contrôle qui a le droit d'appeler. Le contenu renvoyé par le serveur reste une donnée non fiable qui peut porter une [injection](#/m/injection-menaces).
+- **« Ajouter un MCP server »** n'est pas la réponse automatique. Une seule application et une seule API ne justifient pas un protocole de plus.
+- **« Le MCP server est sûr parce qu'il est authentifié »** confond deux choses. OAuth contrôle qui a le droit d'appeler. Le contenu renvoyé par le serveur reste une donnée non fiable qui peut porter une [injection](#/m/injection-menaces).
 - **« Se fier à `readOnlyHint` »** délègue ta sécurité au serveur. Utilise une allowlist d'outils et des identifiants en lecture seule.
 - **« Transmettre le token de l'utilisateur à l'API en aval »** est le token passthrough, interdit par la spécification.
 - **« Activer les sticky sessions »** masque le symptôme. Retire plutôt l'état du serveur.
@@ -363,7 +363,7 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 | Le serveur demande une information | Il répond `input_required`, puis le client refait l'appel avec `requestState` |
 | stdio | Local, en général un seul client, secrets dans l'environnement, logs sur `stderr` |
 | HTTP streamable | Distant, un seul *endpoint*, OAuth, en-têtes `Mcp-Method` et `Mcp-Name` |
-| OAuth | Le serveur MCP est un resource server. Il refuse un token émis pour un autre service et ne transmet jamais celui du client |
+| OAuth | Le MCP server est un resource server. Il refuse un token émis pour un autre service et ne transmet jamais celui du client |
 | 401 et 403 | 401 : renouveler le token ou se reconnecter. 403 : demander le scope qui manque |
 | MCP connector | Serveur HTTP public ou derrière un tunnel, tools seulement, hors ZDR, absent de Bedrock et de l'offre gérée par Google |
 | Managed Agents | Le serveur se déclare sur l'agent, les identifiants dans un vault |

@@ -319,7 +319,7 @@
      }
     ],
     "retenir": [
-     "L'autorisation OAuth ne concerne que HTTP. Le serveur MCP est un resource server : il vérifie les tokens, il n'en émet pas.",
+     "L'autorisation OAuth ne concerne que HTTP. Le MCP server est un resource server : il vérifie les tokens, il n'en émet pas.",
      "Scopes minimaux au départ. PKCE protège l'échange du code."
     ],
     "schema": true

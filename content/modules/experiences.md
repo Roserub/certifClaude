@@ -34,7 +34,7 @@ Relance l'ancien prompt sans rien changer : tu obtiendras peut-être 77, puis 83
 
 - **Le tirage des cas.** Un autre lot de 100 cas donnerait un autre score.
 - **L'essai** (*trial*), c'est-à-dire une exécution d'un cas. Rejoue le même cas : Claude peut donner une autre sortie, et un agent prendre un autre chemin.
-- **Le grader.** Un juge LLM ne donne pas toujours la même note à la même réponse.
+- **Le grader.** Un LLM-as-judge ne donne pas toujours la même note à la même réponse.
 
 Pense à un sondage : interroger 100 personnes donne une fourchette, pas la vérité. Un score d'eval aussi. Cette fourchette s'appelle l'**intervalle de confiance** (*confidence interval*) **à 95 %**. Sa demi-largeur s'appelle la **marge** (*margin of error*). Pour des cas notés « réussi » ou « raté », elle vaut environ `1,96 × racine(p × (1 − p) / n)`, où p est le score et n le nombre de cas. Le 1,96 correspond au niveau de 95 %.
 
@@ -81,9 +81,9 @@ a -> c "l'intervalle exclut zéro"
 ```
 
 - **Une seule différence.** Si tu changes le prompt **et** l'effort, tu ne sauras pas lequel a agi. Pour tester les deux, prévois quatre **bras** (*arms*, les versions comparées) : l'ancien et le nouveau prompt, chacun avec l'ancien et le nouvel effort.
-- **Une métrique principale** (*primary metric*)**.** Les autres servent de garde-fous : coût, latence, refus. Sur dix métriques, l'une peut monter par simple hasard.
+- **Une métrique principale** (*primary metric*)**.** Les autres servent de guardrails : coût, latence, refusal. Sur dix métriques, l'une peut monter par simple hasard.
 - **Des conditions égales.** Garde le même harness, la même version du juge et la même période. Intercale les essais de A et de B au lieu de lancer A le matin et B le soir.
-- **Un cache de prompt comparable.** Si A tourne avec un cache déjà rempli et B avec un cache vide, une part de l'écart de latence et de coût vient de l'ordre de passage.
+- **Un prompt cache comparable.** Si A tourne avec un cache déjà rempli et B avec un cache vide, une part de l'écart de latence et de coût vient de l'ordre de passage.
 - **Des essais isolés** (*isolated trials*)**.** Avant chaque essai, remets à neuf la base de données, les fichiers, la mémoire de l'agent et les réponses d'outils gardées en cache.
 
 Un état partagé entre les essais (*shared state*) fait deux dégâts. D'abord, l'essai 2 réussit ou échoue à cause de ce que l'essai 1 a laissé : la réservation est déjà déplacée, ou l'historique Git contient la solution. Ensuite, une ressource commune qui s'épuise, comme la mémoire ou un quota, fait échouer plusieurs essais ensemble. Ces essais ne sont plus indépendants, donc l'intervalle de confiance calculé est faux. Un contrôle simple : rejoue les cas dans un autre ordre. Le score ne doit pas bouger au-delà du bruit.
@@ -328,7 +328,7 @@ En shadow, la candidate reçoit une copie du trafic et sa réponse va dans un jo
 - **Calcule la taille avant.** Pour voir un taux de résolution passer de 70 % à 72 %, il faut environ 8 100 utilisateurs **par bras**, avec le même seuil et la même puissance que plus haut. Les deux groupes réunissent des personnes différentes, donc tu perds l'avantage de l'appariement.
 - **Couvre des cycles entiers.** Laisse tourner au moins une semaine complète, souvent deux, avec les jours ouvrés et le week-end, et la fin de mois si elle compte. Fais-le même si l'effectif est atteint avant. Les premiers jours peuvent tromper : la nouveauté attire des clics qui retombent ensuite. C'est l'**effet de nouveauté** (*novelty effect*). Regarde donc l'écart jour par jour : s'il fond, le gain ne durera pas.
 - **Contrôle la répartition.** Tu visais 50/50 et tu observes 53/47 sur un grand volume ? Le tirage ou la collecte est très probablement cassé : c'est un *sample ratio mismatch*. Ne lis pas le résultat avant d'avoir trouvé la cause.
-- **Méfie-toi du petit bras.** Une candidate au prompt différent a son propre cache de prompt. Avec 5 % du trafic, ses demandes sont plus espacées, donc ce cache expire plus souvent entre deux. Elle peut paraître plus lente et plus chère qu'elle ne le serait à 100 %.
+- **Méfie-toi du petit bras.** Une candidate au prompt différent a son propre prompt cache. Avec 5 % du trafic, ses demandes sont plus espacées, donc ce cache expire plus souvent entre deux. Elle peut paraître plus lente et plus chère qu'elle ne le serait à 100 %.
 
 ### Interleaving : comparer deux moteurs de recherche
 
@@ -341,7 +341,7 @@ La méthode ne vaut que pour des listes, car on ne peut pas mélanger deux répo
 Tu ne peux pas noter tout le trafic. Fais **deux échantillons**, et ne les mélange jamais.
 
 - **L'échantillon uniforme** (*random sample*) contient par exemple 1 % des requêtes, tirées au hasard. C'est lui qui permet d'annoncer un taux.
-- **L'échantillon ciblé** (*targeted sample*) contient les pouces baissés, les refus, les conversations longues ou trop chères. Il sert à **trouver** des problèmes. Son taux d'échec ne vaut pas pour l'ensemble du trafic.
+- **L'échantillon ciblé** (*targeted sample*) contient les pouces baissés, les refusals, les conversations longues ou trop chères. Il sert à **trouver** des problèmes. Son taux d'échec ne vaut pas pour l'ensemble du trafic.
 
 Note **en différé**, hors du chemin de réponse : l'utilisateur ne doit pas attendre le juge. Fais une exception pour un contrôle qui doit bloquer une mauvaise réponse avant son envoi. Masque aussi les données personnelles **avant** de stocker l'échantillon et de l'envoyer au juge ou au relecteur. Voir [la télémétrie](#/m/telemetrie).
 
@@ -356,12 +356,12 @@ Un bon signal implicite est lié à un résultat : « pas de nouveau ticket sur 
 
 ```flow
 title: Le trafic réel donne un taux de qualité fiable et de nouveaux cas de test
-caption: En pointillé, un contrôle régulier : les notes humaines corrigent la sévérité du juge LLM.
+caption: En pointillé, un contrôle régulier : les notes humaines corrigent la sévérité du LLM-as-judge.
 dir: TB
 node t "Trafic réel" ext
 node u "Échantillon uniforme\ntiré au hasard" data
-node c "Échantillon ciblé\npouces baissés, refus" data
-node j "Juge LLM calibré" claude
+node c "Échantillon ciblé\npouces baissés, refusal" data
+node j "LLM-as-judge calibré" claude
 node h "Relecture humaine" human
 node m "Taux de qualité publié" ok
 node l "Nouveaux cas\ndu lot hors ligne" ok
@@ -401,9 +401,9 @@ Les deux écarts n'ont pas besoin d'être égaux. Ils doivent aller dans le mêm
 Le nouveau prompt coûte 0,06 $ par conversation au lieu de 0,08 $. Il semble moins cher. Mais les clients reviennent deux fois plus : il faut 2,4 conversations pour résoudre un problème, contre 1,2 avant. Le coût par **problème résolu** passe de 0,096 $ à 0,144 $, soit 50 % de plus. Choisis comme unité ce que l'utilisateur est venu chercher, et tire la version au sort par utilisateur, pas par conversation.
 :::
 
-### Les garde-fous d'une expérience
+### Les guardrails d'une expérience
 
-Une expérience en ligne expose des gens. Écris ses **garde-fous** (*guardrail metrics*) avant de l'ouvrir : taux d'erreur, taux de refus, latence p95 (celle que 95 % des réponses ne dépassent pas), coût par tâche, incident de sécurité. Un dépassement coupe la candidate **automatiquement** et ramène tout le monde à la version stable. La métrique principale se lit à la fin, les garde-fous se surveillent tout de suite.
+Une expérience en ligne expose des gens. Écris ses **guardrails** (*guardrail metrics*) avant de l'ouvrir : taux d'erreur, taux de refusal, latence p95 (celle que 95 % des réponses ne dépassent pas), coût par tâche, incident de sécurité. Un dépassement coupe la candidate **automatiquement** et ramène tout le monde à la version stable. La métrique principale se lit à la fin, les guardrails se surveillent tout de suite.
 
 Ils servent encore à la fin, quand le résultat est ambigu. Fixe donc aussi, avant de lancer, un plafond de coût, un plancher d'exactitude et le recul accepté pour chaque **tranche** d'utilisateurs (*slice* : une langue, un type de client).
 
@@ -420,9 +420,9 @@ Ne change jamais de métrique principale après avoir vu les chiffres. Une métr
 
 **Ce qu'on élimine.** Le déploiement est correct : le bon prompt est servi. Ni le modèle ni la nature du trafic n'ont changé.
 
-**Ce qu'on constate.** L'écart de 8 points repose sur 60 cas. Avec 15 % de cas discordants, le plus petit effet détectable y est d'environ 14 points. Le gagnant a été choisi parmi 12 prompts, donc sa note doit une part à la chance. Enfin, le coût n'était pas un garde-fou : personne n'a vu que l'agent faisait plus de tours avec ce prompt.
+**Ce qu'on constate.** L'écart de 8 points repose sur 60 cas. Avec 15 % de cas discordants, le plus petit effet détectable y est d'environ 14 points. Le gagnant a été choisi parmi 12 prompts, donc sa note doit une part à la chance. Enfin, le coût n'était pas un guardrail : personne n'a vu que l'agent faisait plus de tours avec ce prompt.
 
-**Décision.** On revient à l'ancien prompt. On compare seulement l'ancien et le gagnant, sur 464 cas appariés tirés du trafic et jamais utilisés pour choisir. Si l'écart tient, on ouvre un A/B par utilisateur, avec la résolution sans réouverture comme métrique principale et le coût par problème résolu comme garde-fou.
+**Décision.** On revient à l'ancien prompt. On compare seulement l'ancien et le gagnant, sur 464 cas appariés tirés du trafic et jamais utilisés pour choisir. Si l'écart tient, on ouvre un A/B par utilisateur, avec la résolution sans réouverture comme métrique principale et le coût par problème résolu comme guardrail.
 
 **Ce qu'on n'a pas fait.** Refaire 10 essais sur les 60 mêmes cas aurait réduit le bruit d'essai, pas le risque que ces 60 cas soient peu représentatifs. Passer directement en A/B avec les 12 prompts et l'actuel aurait partagé le trafic en 13 bras et gardé le même problème.
 :::
@@ -435,7 +435,7 @@ Ne change jamais de métrique principale après avoir vu les chiffres. Une métr
 - **« Un canary à 2 % pour mesurer un gain de 1 point »** : un canary cherche les pannes, il manque de trafic pour un effet fin.
 - **« Tirer au sort par requête »** avec un assistant conversationnel : le tirage se fait par utilisateur, pour qu'une même personne garde la même version.
 - **« L'effectif est atteint en trois jours, on arrête »** : il manque le week-end, et l'effet de nouveauté gonfle le début.
-- **« La satisfaction monte, donc on livre »** alors qu'un garde-fou est franchi : le garde-fou écrit avant l'emporte.
+- **« La satisfaction monte, donc on livre »** alors qu'un guardrail est franchi : le guardrail écrit avant l'emporte.
 
 ## Fiche de révision
 

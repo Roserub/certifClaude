@@ -104,12 +104,12 @@ Chaque composant d'un système bâti avec Claude a sa propre limite.
 | **Tokens de sortie par minute** (OTPM) | Le même type de quota, compté à part | Les longues réponses, le thinking | Des erreurs 429 quand on rédige beaucoup |
 | **Outil ou API interne** | Souvent, le nombre de connexions simultanées | La lenteur de l'outil, les appels en série | Une file d'attente et des délais dépassés, sans erreur 429 de Claude |
 | **Base vectorielle** (l'index de la recherche par le sens) | Les requêtes par seconde, la mémoire | La taille de l'index, les filtres coûteux | Une recherche lente, un processeur chargé |
-| **Fenêtre de contexte** | Le nombre de tokens que peut contenir une requête, historique compris | La durée de la session, les gros résultats d'outils | Une panne des **longues** sessions, même la nuit |
+| **Context window** | Le nombre de tokens que peut contenir une requête, historique compris | La durée de la session, les gros résultats d'outils | Une panne des **longues** sessions, même la nuit |
 | **Revue humaine** | Le nombre de personnes et leur temps | Le taux d'escalade, le volume | Une file qui grossit, des revues de plus en plus courtes |
 
 Lis aussi le détail d'un 429. L'API Claude distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et, sur la plupart des paliers, le plafond de dépense mensuel du palier. Chaque cause a son remède, expliqué dans [débit et capacité](#/m/debit-capacite).
 
-La fenêtre de contexte ne dépend pas du trafic, mais de la **longueur** des sessions : ajouter du quota n'y fait rien. La revue humaine est aussi un composant. Sa capacité est faible, et elle ne s'étend pas en un clic.
+La context window ne dépend pas du trafic, mais de la **longueur** des sessions : ajouter du quota n'y fait rien. La revue humaine est aussi un composant. Sa capacité est faible, et elle ne s'étend pas en un clic.
 
 ### Le calcul, pas à pas
 
@@ -407,7 +407,7 @@ Sans critère d'arrêt écrit, un pilote moyen continue par habitude. Personne n
 | Goulot | Le composant qui a la plus petite capacité, conseillers compris |
 | Outil lent | Connexions occupées = appels par seconde × durée d'un appel (loi de Little) |
 | Capacité de la revue humaine | Personnes ÷ (taux d'escalade × minutes par cas). Vise moins de 80 % d'occupation |
-| Fenêtre de contexte | Elle dépend de la longueur des sessions, pas du trafic |
+| Context window | Elle dépend de la longueur des sessions, pas du trafic |
 | Contrôle d'accès | Ton code filtre avant le contexte, avec l'identité de l'utilisateur. Une consigne du prompt ne suffit pas |
 | La confiance change | Cherche d'abord le composant qui a plus de droits que la personne servie |
 | Levier du décideur | Il choisit la métrique. Les autres leviers deviennent des contraintes |

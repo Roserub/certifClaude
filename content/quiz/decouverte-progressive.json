@@ -61,7 +61,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent d'accueil dispose de 9 outils bien distincts, soit 5 000 tokens de définitions. Chaque demande en utilise sept ou huit. La fenêtre de contexte n'est jamais remplie à plus de 30 %. Un client attend au bout du fil, et l'équipe veut réduire le coût des définitions. Que conseilles-tu ?",
+      "stem": "Un agent d'accueil dispose de 9 outils bien distincts, soit 5 000 tokens de définitions. Chaque demande en utilise sept ou huit. La context window n'est jamais remplie à plus de 30 %. Un client attend au bout du fil, et l'équipe veut réduire le coût des définitions. Que conseilles-tu ?",
       "options": [
         {
           "t": "Garder les 3 outils les plus fréquents et différer les 6 autres",
@@ -74,7 +74,7 @@
           "why": "Le catalogue est petit et presque entièrement utilisé, donc il n'y a rien à différer. Le cache réduit le prix de sa relecture sans étape de plus."
         },
         {
-          "t": "Répartir les 9 outils entre trois sous-agents spécialisés",
+          "t": "Répartir les 9 outils entre trois subagents spécialisés",
           "ok": false,
           "why": "Chaque demande a besoin de presque tous les outils, donc elle passerait par les trois. Bon choix quand chaque rôle a ses propres outils."
         },
@@ -94,7 +94,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 serveurs MCP. Le taux de lecture du cache atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Le mois dernier, l'équipe a retiré les outils sans usage et fusionné les doublons. Chaque outil restant sert au moins une fois par semaine. Par quoi commences-tu ?",
+      "stem": "Un agent d'exploitation voit 160 outils, venus de 11 MCP servers. Le cache hit rate atteint 94 %. L'historique est compacté tôt, et l'agent se trompe d'outil dans une tâche sur cinq. Le mois dernier, l'équipe a retiré les outils sans usage et fusionné les doublons. Chaque outil restant sert au moins une fois par semaine. Par quoi commences-tu ?",
       "options": [
         {
           "t": "Retirer les outils les moins appelés, puis mesurer les erreurs",

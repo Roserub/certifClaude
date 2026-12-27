@@ -25,7 +25,7 @@
       "flux": [["claude", "code", "jaune", "tool_use"], ["code", "file", "jaune"], ["file", "relecteur", "jaune"]], "on": ["claude", "code", "file", "relecteur"],
       "blocs": {"file": "j..........."},
       "ecran": "[j]changer_abonnement[/]\navant    Essentiel\naprès    [v]Pro[/]\ndébit    [v]142 €[/] aujourd'hui\npreuve   e-mail du client\n\napprouver, modifier, refuser" },
-    { "leg": "À mi-délai, la demande passe à un second relecteur. À l'échéance, <b>le silence vaut refus</b> : rien n'est débité.",
+    { "leg": "À mi-délai, la demande passe à un second relecteur. À l'échéance, <b>le silence vaut refusal</b> : rien n'est débité.",
       "flux": [["file", "relecteur", "jaune", "relance"], ["code", "facture", "rouge", "stop"]], "on": ["code", "file", "relecteur"],
       "ecran": "10:00  demande envoyée\n12:00  [j]second relecteur[/]\n14:00  échéance, [r]sans réponse[/]\n\n\"permissionDecision\": [r]\"deny\"[/]\n\n[j]// l'agent rend le reste[/]\n[j]// et signale ce qui manque[/]" },
     { "leg": "Avec un accord, l'action exacte part. La règle : un gate pour <b>l'irréversible à fort enjeu</b>, et le reste avance.",

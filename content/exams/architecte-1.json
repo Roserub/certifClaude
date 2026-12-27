@@ -309,12 +309,12 @@
   {
    "t": "Have each subagent return its sources and a status, so that gaps show in the synthesis",
    "ok": false,
-   "why": "Les comptes rendus du laboratoire sont déjà justes, complets et sourcés. Utile quand un sous-agent échoue sans le dire."
+   "why": "Les comptes rendus du laboratoire sont déjà justes, complets et sourcés. Utile quand un subagent échoue sans le dire."
   },
   {
    "t": "Start the care plan subagent after the other three, with their reports as its input",
    "ok": true,
-   "why": "Le plan dépend de valeurs que seul le sous-agent de laboratoire peut lire, et il finit 31 secondes avant lui. Le lancer après rétablit cette dépendance."
+   "why": "Le plan dépend de valeurs que seul le subagent de laboratoire peut lire, et il finit 31 secondes avant lui. Le lancer après rétablit cette dépendance."
   }
  ],
  "takeaway": "On parallélise ce qui est indépendant. Une étape qui a besoin d'un résultat attend ce résultat."
@@ -576,12 +576,12 @@
   {
    "t": "Have the case system reject a second note for the same file and review",
    "ok": true,
-   "why": "Sept sous-agents sur 60 n'ont pas fait la vérification demandée. Le refus dans le système cible empêche le doublon, quoi que fasse le sous-agent."
+   "why": "Sept subagents sur 60 n'ont pas fait la vérification demandée. Le refusal dans le système cible empêche le doublon, quoi que fasse le subagent."
   },
   {
    "t": "Have each subagent stop after a fixed time, and report the file as pending",
    "ok": false,
-   "why": "C'est l'orchestrateur qui s'arrête, pas un sous-agent qui bloque. Bon remède quand un dossier difficile retient tous les autres."
+   "why": "C'est l'orchestrateur qui s'arrête, pas un subagent qui bloque. Bon remède quand un dossier difficile retient tous les autres."
   },
   {
    "t": "Have the orchestrator save each report on arrival, and relaunch only the missing files",
@@ -786,7 +786,7 @@
    "why": "4 % des questions demandent au moins quatre recherches liées et doivent recevoir une réponse complète. Bon réglage si deux recherches suffisaient toujours."
   }
  ],
- "takeaway": "La recherche agentique sert aux questions à étapes liées. Aiguille sur le signal qui les désigne vraiment, et garde la part de cas lents sous 5 % pour tenir un p95."
+ "takeaway": "La agentic search sert aux questions à étapes liées. Aiguille sur le signal qui les désigne vraiment, et garde la part de cas lents sous 5 % pour tenir un p95."
 },
 {
  "id": "a1-025",
@@ -882,7 +882,7 @@
    "why": "Les deux fraudes visaient des bénéficiaires connus, pour des montants habituels. Bonne règle pour de petites sommes, où une erreur coûte peu."
   }
  ],
- "takeaway": "Sur l'irréversible, l'absence de réponse vaut refus, puis escalade."
+ "takeaway": "Sur l'irréversible, l'absence de réponse vaut refusal, puis escalade."
 },
 {
  "id": "a1-028",
@@ -947,7 +947,7 @@
    "why": "Quatre applications partagent la lecture, et la règle ne change plus qu'à un seul endroit. Sans shell, il n'y a plus ni export ni envoi vers l'extérieur."
   }
  ],
- "takeaway": "Choisis le mécanisme le plus étroit qui fait le travail. Une application : un outil natif. Plusieurs, sous une règle commune : un serveur MCP partagé, qui n'expose que la lecture voulue."
+ "takeaway": "Choisis le mécanisme le plus étroit qui fait le travail. Une application : un outil natif. Plusieurs, sous une règle commune : un MCP server partagé, qui n'expose que la lecture voulue."
 },
 {
  "id": "a1-030",
@@ -1099,7 +1099,7 @@
   {
    "t": "As an internal marketplace plugin, enabled in the project settings of these repositories",
    "ok": true,
-   "why": "Un seul paquet réunit le hook, le sous-agent et la Skill. Un correctif se publie une fois, et seuls les 60 dépôts activent le plugin."
+   "why": "Un seul paquet réunit le hook, le subagent et la Skill. Un correctif se publie une fois, et seuls les 60 dépôts activent le plugin."
   },
   {
    "t": "As an internal marketplace plugin, installed at user scope by each of these developers",
@@ -1215,7 +1215,7 @@
    "why": "Les tours se suivent à quelques secondes : l'entrée n'expire pas, elle est invalidée. Bon choix quand de longues pauses séparent les tours."
   }
  ],
- "takeaway": "Un réglage qui change en cours de session peut coûter plus que ce qu'il économise. Isole dans un sous-agent le travail qui se passe du contexte, ou utilise l'effort par message si le modèle l'accepte."
+ "takeaway": "Un réglage qui change en cours de session peut coûter plus que ce qu'il économise. Isole dans un subagent le travail qui se passe du contexte, ou utilise l'effort par message si le modèle l'accepte."
 },
 {
  "id": "a1-038",
@@ -1235,12 +1235,12 @@
   {
    "t": "The share of codes that are correct, weighted by their amount",
    "ok": true,
-   "why": "Le payeur règle code par code, de 20 à 9 000 €, et un refus est perdu. La pondération par le montant suit ce que voit la finance."
+   "why": "Le payeur règle code par code, de 20 à 9 000 €, et un refusal est perdu. La pondération par le montant suit ce que voit la finance."
   },
   {
    "t": "The share of rare codes that are found when they apply",
    "ok": false,
-   "why": "Rien ne relie les refus aux codes rares. Bon critère si l'on reprochait à l'outil des oublis sur ces codes."
+   "why": "Rien ne relie les refusals aux codes rares. Bon critère si l'on reprochait à l'outil des oublis sur ces codes."
   },
   {
    "t": "The average number of codes that staff correct in each file",
@@ -1331,7 +1331,7 @@
   {
    "t": "The agent for plan changes, after an instant message, and the workflow for the others",
    "ok": false,
-   "why": "Le classifieur manque 40 % des changements, qui resteraient au workflow : environ 58 % de résolus, contre 85 %. Meilleur choix si un menu donnait le type à coup sûr."
+   "why": "Le classifier manque 40 % des changements, qui resteraient au workflow : environ 58 % de résolus, contre 85 %. Meilleur choix si un menu donnait le type à coup sûr."
   },
   {
    "t": "An advisor for plan changes, after an instant message, and the workflow for the others",
@@ -1808,7 +1808,7 @@
    "why": "La plupart des destinataires sont nouveaux, donc le registre bloquerait l'usage normal. Bon choix pour des partenaires stables et un gros volume."
   }
  ],
- "takeaway": "Place le garde-fou là où l'erreur et l'usage normal se séparent. Ici, c'est l'adresse, pas le vocabulaire. Des destinataires stables permettraient une allowlist."
+ "takeaway": "Place le guardrail là où l'erreur et l'usage normal se séparent. Ici, c'est l'adresse, pas le vocabulaire. Des destinataires stables permettraient une allowlist."
 },
 {
  "id": "a1-056",
@@ -1934,7 +1934,7 @@
   {
    "t": "Judge each answer against a wordier copy of itself, and count how often the copy wins",
    "ok": true,
-   "why": "241 mots contre 118 : la longueur peut expliquer le score. Ici, les deux textes disent la même chose, et si la version délayée gagne, le juge a un biais de verbosité."
+   "why": "241 mots contre 118 : la longueur peut expliquer le score. Ici, les deux textes disent la même chose, et si la version délayée gagne, le juge a un verbosity bias."
   },
   {
    "t": "Add 1,000 pairs to the comparison, and count how often the new prompt wins",

@@ -121,7 +121,7 @@ fin -> mix "boucle d'agent"
 
 **Breakpoint explicite.** Tu poses `cache_control` sur un bloc précis. C'est nécessaire quand le prompt se termine par du contenu unique, comme des passages trouvés par une recherche ou une question isolée. Avec le cache automatique, le breakpoint tomberait après ce contenu unique et chaque requête paierait une écriture que personne ne relira.
 
-**La recherche en arrière** (*lookback*). Une **entrée** est un préfixe enregistré dans le cache. Si aucune ne correspond au breakpoint, l'API recule bloc par bloc depuis cette marque, sur 20 positions au plus, celle du breakpoint comprise. Un bloc est un morceau du prompt : un texte, une image, un appel d'outil. Sur l'API Claude, une suite de blocs `tool_use` compte pour une seule position, et une suite de `tool_result` aussi. L'API ne cherche pas du contenu stable : elle cherche une entrée **déjà écrite** par une requête précédente. Or une entrée ne s'écrit qu'à l'endroit d'un breakpoint.
+**La recherche en arrière** (*lookback*). Une **entrée** est un préfixe enregistré dans le cache. Si aucune ne correspond au breakpoint, l'API recule bloc par bloc depuis cette marque, sur 20 positions au plus, celle du breakpoint comprise. Un bloc est un morceau du prompt : un texte, une image, un tool call. Sur l'API Claude, une suite de blocs `tool_use` compte pour une seule position, et une suite de `tool_result` aussi. L'API ne cherche pas du contenu stable : elle cherche une entrée **déjà écrite** par une requête précédente. Or une entrée ne s'écrit qu'à l'endroit d'un breakpoint.
 
 Prends une étude de notaires. Chaque requête contient un acte en cinq blocs, puis un sixième bloc avec l'heure et la question. L'acte ne change jamais.
 
@@ -225,13 +225,13 @@ q -> b "de 5 minutes à 1 heure"
 q -> c "plus d'une heure"
 ```
 
-**Préchauffer** (*pre-warming*), c'est envoyer d'avance une requête avec `max_tokens: 0`, le même effort et le même réglage de thinking que le vrai trafic, et un breakpoint explicite sur la partie commune. Le cache est écrit, aucune réponse n'est générée, et tu paies seulement l'entrée, écriture comprise. L'API refuse cette requête si elle demande aussi le streaming, une sortie structurée, un outil imposé ou un thinking à budget fixe, ou si elle fait partie d'un batch.
+**Préchauffer** (*pre-warming*), c'est envoyer d'avance une requête avec `max_tokens: 0`, le même effort et le même réglage de thinking que le vrai trafic, et un breakpoint explicite sur la partie commune. Le cache est écrit, aucune réponse n'est générée, et tu paies seulement l'entrée, écriture comprise. L'API refuse cette requête si elle demande aussi le streaming, une structured output, un outil imposé ou un thinking à budget fixe, ou si elle fait partie d'un batch.
 
 Le cache agit aussi sur le débit. Sur l'API Claude, les tokens lus depuis le cache **ne comptent pas** dans l'ITPM, la limite de tokens d'entrée par minute. Les tokens écrits, eux, comptent. À limite égale, un bon taux de cache laisse donc passer plus de trafic. Le calcul est dans [le débit et la capacité](#/m/debit-capacite).
 
 ## Quand le cache ne marche pas
 
-La panne typique est **silencieuse**. Les requêtes réussissent, la facture monte, et aucune erreur ne s'affiche. Commence par un chiffre, le **taux de lecture du cache** (*cache hit rate*), la part de l'entrée relue depuis le cache :
+La panne typique est **silencieuse**. Les requêtes réussissent, la facture monte, et aucune erreur ne s'affiche. Commence par un chiffre, le **cache hit rate**, la part de l'entrée relue depuis le cache :
 
 `taux = cache_read_input_tokens / (input_tokens + cache_creation_input_tokens + cache_read_input_tokens)`
 
@@ -310,7 +310,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 :::
 
 ::: case Le coût d'entrée multiplié par sept après une mise à jour
-**Situation.** Un assistant juridique envoie 40 000 tokens de clauses types avec chaque question, qui compte elle-même 3 500 tokens. Le taux de lecture du cache était de 92 %. Après un déploiement qui garde le même modèle, le coût d'entrée est multiplié par sept. Le time to first token passe de 1,2 à 4 secondes. La qualité n'a pas bougé et aucune erreur n'apparaît.
+**Situation.** Un assistant juridique envoie 40 000 tokens de clauses types avec chaque question, qui compte elle-même 3 500 tokens. Le cache hit rate était de 92 %. Après un déploiement qui garde le même modèle, le coût d'entrée est multiplié par sept. Le time to first token passe de 1,2 à 4 secondes. La qualité n'a pas bougé et aucune erreur n'apparaît.
 
 **Ce qu'on élimine.** La qualité est stable et le modèle n'a pas changé, donc le modèle n'est pas en cause. Le coût d'entrée et le premier token se dégradent **ensemble** : c'est la lecture du prompt qui a changé, donc le cache.
 
@@ -330,7 +330,7 @@ Un system prompt construit avec `if premium: system += ...` crée un préfixe pa
 - **« Le taux de lecture est de 10 %, le cache est cassé »** est faux si les requêtes ont peu de contenu en commun. Le repère de 80 % vaut pour une boucle d'agent.
 - **« Tronquer le document »** réduit bien le coût, mais perd de l'information. Si l'énoncé dit que tout le contenu est nécessaire, c'est faux.
 - **« Désactiver le cache, les questions sont toutes différentes »** oublie que le document, lui, est identique. On déplace le breakpoint avant la question.
-- **« Changer de modèle au milieu de la conversation pour économiser »** fait perdre tout le cache. Pour une sous-tâche moins chère, passe par un sous-agent et garde la boucle principale sur un seul modèle.
+- **« Changer de modèle au milieu de la conversation pour économiser »** fait perdre tout le cache. Pour une sous-tâche moins chère, passe par un subagent et garde la boucle principale sur un seul modèle.
 - Quand l'énoncé dit « même system prompt à chaque requête » avec « latence **et** coût », pense au contenu stable en premier, puis au prompt caching.
 
 ## Fiche de révision

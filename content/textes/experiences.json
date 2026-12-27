@@ -101,7 +101,7 @@
      },
      {
       "b": "A le matin, B le soir",
-      "s": "Intercale les essais, garde le même juge, et un cache de prompt comparable pour les deux versions.",
+      "s": "Intercale les essais, garde le même juge, et un prompt cache comparable pour les deux versions.",
       "non": [
        1
       ]
@@ -358,7 +358,7 @@
       "plume"
      ],
      [
-      "Garde-fou",
+      "Guardrail",
       "barriere"
      ]
     ],
@@ -394,7 +394,7 @@
     ],
     "retenir": [
      "Note le trafic en différé, après masquage des données personnelles.",
-     "Écris les garde-fous (erreurs, refus, latence, coût par tâche réussie, incidents) avant d'ouvrir. Ne change jamais de métrique principale après coup.",
+     "Écris les guardrails (erreurs, refusal, latence, coût par tâche réussie, incidents) avant d'ouvrir. Ne change jamais de métrique principale après coup.",
      "Compare à chaque version l'écart hors ligne et l'écart en ligne : s'ils divergent au-delà du bruit, revois le lot."
     ],
     "schema": true

@@ -6,7 +6,7 @@
     "base": { "g": "base", "c": "jaune", "nom": "Profil client", "ord": [3, 1], "tel": [3, 1] },
     "temps": { "type": "blocs", "c": "rose", "nom": "3,2 secondes", "ord": [4, 1], "tel": [1, 3] },
     "agent": { "g": "etincelle", "c": "violet", "nom": "Transporteur", "ord": [1, 2], "tel": [1, 2] },
-    "mcp": { "g": "prise", "c": "turq", "nom": "Serveur MCP", "ord": [3, 2], "tel": [3, 2] },
+    "mcp": { "g": "prise", "c": "turq", "nom": "MCP server", "ord": [3, 2], "tel": [3, 2] },
     "apps": { "g": "ecran", "c": "orange", "nom": "Autres apps", "ord": [4, 2], "tel": [3, 3] }
   },
   "tubes": [["claude", "code"], ["code", "base"], ["code", "agent", {"ord": "vh", "tel": "vh"}], ["code", "mcp", {"ord": "vh", "tel": "vh"}], ["mcp", "base"], ["apps", "mcp"]],
@@ -29,11 +29,11 @@
       "blocs": {"temps": "rtr"},
       "nom": {"temps": "3,2 secondes", "base": "Commandes"},
       "ecran": "[j]// quatre appels à la suite[/]\nMCP            [r]8,7 s[/]\noutil natif    [r]8,3 s[/]\n\n[j]// un seul appel regroupé[/]\noutil natif    [v]3,2 s[/]" },
-    { "leg": "Deux autres applications veulent les mêmes commandes. Plutôt que trois copies de l'outil, <b>un serveur MCP</b> et une seule politique d'accès.",
+    { "leg": "Deux autres applications veulent les mêmes commandes. Plutôt que trois copies de l'outil, <b>un MCP server</b> et une seule politique d'accès.",
       "flux": [[["code", "mcp", "turq"], ["apps", "mcp", "orange"]], ["mcp", "base", "turq"], ["base", "mcp", "jaune"], [["mcp", "code", "jaune"], ["mcp", "apps", "jaune"]], ["code", "claude", "jaune"]],
       "on": ["claude", "code", "base", "mcp", "apps", "temps"],
       "nom": {"temps": "3,3 secondes"},
-      "ecran": "[j]// journal du serveur MCP[/]\nchatbot      orders_get  [v]ok[/]\nclaude-code  orders_get  [v]ok[/]\nsupport      orders_get  [v]ok[/]\n\n[j]// il coûte un saut réseau[/]\n[j]// et un service à exploiter[/]" },
+      "ecran": "[j]// journal du MCP server[/]\nchatbot      orders_get  [v]ok[/]\nclaude-code  orders_get  [v]ok[/]\nsupport      orders_get  [v]ok[/]\n\n[j]// il coûte un saut réseau[/]\n[j]// et un service à exploiter[/]" },
     { "leg": "Le transporteur a son modèle, ses outils et ses règles. Tu lui confies <b>un objectif, pas une fonction</b> : c'est l'agent-to-agent.",
       "flux": [["code", "agent", "turq", "task"], ["agent", "code", "violet", "question"], ["code", "agent", "turq", "75011"], ["agent", "code", "violet", "résultat"], ["code", "claude", "violet"]],
       "on": ["claude", "code", "agent", "temps"],
@@ -45,6 +45,6 @@
       "on": ["claude", "code", "base", "mcp", "agent", "apps"],
       "blocs": {"temps": "tr"},
       "nom": {"temps": "1,7 seconde"},
-      "ecran": "[j]// arrête-toi au premier oui[/]\nsert à chaque fois\n                [v]ton code[/]\njuge par lui-même\n             [v]autre agent[/]\npartagé      [v]serveur MCP[/]\nshell isolé          [v]CLI[/]\nsinon        [v]outil natif[/]" }
+      "ecran": "[j]// arrête-toi au premier oui[/]\nsert à chaque fois\n                [v]ton code[/]\njuge par lui-même\n             [v]autre agent[/]\npartagé      [v]MCP server[/]\nshell isolé          [v]CLI[/]\nsinon        [v]outil natif[/]" }
   ]
 }

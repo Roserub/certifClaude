@@ -1,6 +1,6 @@
 ---
 id: rag
-title: RAG, recherche agentique ou corpus complet
+title: RAG, agentic search ou corpus complet
 summary: Donner à Claude les bons passages au bon moment, et choisir l'architecture de recherche selon le corpus, la question et les droits.
 intro: "Le RAG consiste à chercher les bons passages dans tes documents et à les donner à Claude avec la question, pour qu'il ne réponde pas de mémoire."
 minutes: 40
@@ -53,7 +53,7 @@ dir: TB
 node ing "Ingestion\ntexte et métadonnées" data
 node q "Question\navec la session de l'utilisateur" human
 node chu "Chunking\ndécouper en passages" data
-node rec "Recherche hybride\n150 candidats" code
+node rec "Hybrid search\n150 candidats" code
 node idx "Embeddings et index\nvecteurs, mots, droits" data
 node rer "Reranking\n20 passages gardés" ext
 node gen "Claude\nréponse avec citations" claude
@@ -130,7 +130,7 @@ seg "Section « Repas », trouvée" 100 ok "« jusqu'à 25 euros […] ne s'appl
 
 Avec la taille fixe, Claude peut affirmer que le repas dépasse le plafond, et citer le passage 12 à l'appui. La citation est exacte et la réponse est fausse. La cause est le **chunking** : un autre modèle recevrait le même passage, sans l'exception.
 
-## La recherche hybride
+## La hybrid search
 
 Les vecteurs saisissent le sens, mais confondent souvent les identifiants proches. **BM25** (*Best Matching 25*) fait l'inverse : ce score de recherche plein texte récompense les mots rares présents à la fois dans la question et dans le passage.
 
@@ -197,7 +197,7 @@ def situer(document: str, passage: str) -> str:
              "pour aider un moteur de recherche. Réponds par cette phrase seule."},
         ]}],
     )
-    if r.stop_reason != "end_turn":                    # coupure ou refus : ne rien indexer
+    if r.stop_reason != "end_turn":                    # coupure ou refusal : ne rien indexer
         raise RuntimeError(f"contexte non écrit : {r.stop_reason}")
     return r.content[0].text
 ```
@@ -232,7 +232,7 @@ Ils mesurent la **recherche**, pas la qualité des réponses. Ils viennent aussi
 
 ### Corpus complet en contexte
 
-Si le corpus tient dans le prompt, le plus simple est de tout donner (*full-corpus loading*). Il n'y a pas d'index à maintenir, et la recherche ne peut manquer aucun passage. En 2024, l'article d'Anthropic sur contextual retrieval donnait un repère : sous 200 000 tokens environ, soit 500 pages, on peut se passer de RAG. Les fenêtres de contexte récentes acceptent davantage, mais la capacité ne suffit pas à décider. Plus le contexte est long, plus la lecture coûte et retarde le premier mot, et plus un détail peut se perdre.
+Si le corpus tient dans le prompt, le plus simple est de tout donner (*full-corpus loading*). Il n'y a pas d'index à maintenir, et la recherche ne peut manquer aucun passage. En 2024, l'article d'Anthropic sur contextual retrieval donnait un repère : sous 200 000 tokens environ, soit 500 pages, on peut se passer de RAG. Les context windows récentes acceptent davantage, mais la capacité ne suffit pas à décider. Plus le contexte est long, plus la lecture coûte et retarde le premier mot, et plus un détail peut se perdre.
 
 Prends un corpus de 150 000 tokens. Un RAG enverrait 20 passages de 500 tokens, soit 10 000 tokens par question.
 
@@ -260,7 +260,7 @@ Refais ce calcul avec ton modèle : lire le cache coûte entre 0,025 et 0,1 fois
 
 Ton code cherche une fois, puis Claude répond (*single-pass RAG*). Le coût et la latence sont prévisibles, et le corpus peut être énorme. En revanche, si la recherche rate, Claude ne peut pas la relancer.
 
-### Recherche agentique
+### Agentic search
 
 Tu donnes à Claude un outil de recherche. Il lit un premier résultat, puis décide de ce qu'il cherche ensuite.
 
@@ -289,20 +289,20 @@ Exemple : dix ingénieurs interrogent un wiki qui a une bonne recherche, et ving
 
 **Une donnée très changeante** suit le même principe. Pour un stock, un prix ou un ticket en cours, l'outil lit la source au moment de la question, par une API ou en SQL. C'est aussi une recherche par outils, souvent en un seul appel.
 
-La recherche agentique a deux défauts. Les allers-retours ajoutent de la latence et des tokens, et le parcours est moins prévisible. Ton code doit donc limiter le nombre de recherches.
+La agentic search a deux défauts. Les allers-retours ajoutent de la latence et des tokens, et le parcours est moins prévisible. Ton code doit donc limiter le nombre de recherches.
 
-Le RAG et la recherche agentique se combinent bien : l'outil que Claude appelle peut être ta recherche hybride avec reranking. Le vrai choix est donc : **qui décide de la prochaine recherche, ton code ou Claude ?**
+Le RAG et la agentic search se combinent bien : l'outil que Claude appelle peut être ta hybrid search avec reranking. Le vrai choix est donc : **qui décide de la prochaine recherche, ton code ou Claude ?**
 
 ```flow
 title: Trois questions orientent le choix de l'architecture
-caption: « Outil vers la source » et « Recherche agentique » donnent tous deux un outil à Claude. Seule la raison de le faire change.
+caption: « Outil vers la source » et « Agentic search » donnent tous deux un outil à Claude. Seule la raison de le faire change.
 dir: TB
 node q0 "Donnée très changeante ?\nplus vite que l'index n'est mis à jour" plain
 node live "Outil vers la source\nAPI, SQL, ticket en direct" ok
 node q1 "Corpus petit et stable ?\nmêmes droits pour tous,\nquestions rapprochées" plain
 node full "Corpus complet\navec prompt caching" ok
 node q2 "Délai de plusieurs secondes ?\net recherches en chaîne,\nou bon moteur déjà en place" plain
-node ag "Recherche agentique\nnombre d'appels limité" claude
+node ag "Agentic search\nnombre d'appels limité" claude
 node rag "RAG en une passe\nrecherche hybride et reranking" code
 q0 -> live "oui"
 q0 -> q1 "non"
@@ -312,7 +312,7 @@ q2 -> ag "oui"
 q2 -> rag "non"
 ```
 
-| Critère | Corpus complet, en cache | RAG en une passe | Recherche agentique |
+| Critère | Corpus complet, en cache | RAG en une passe | Agentic search |
 |---|---|---|---|
 | Taille du corpus | Petite | Sans limite pratique | Sans limite pratique |
 | Mise en place | Aucun index | Un index à construire, puis à tenir à jour avec ses droits | Réutilise un moteur existant, ou ton index |
@@ -360,7 +360,7 @@ Un filtre très strict peut ralentir la recherche : mesure-la avec un utilisateu
 - **Les droits changent.** Un retrait d'accès doit vite atteindre l'index. Pour un contenu très sensible, revérifie le droit à la source juste avant l'envoi.
 - **Un cache peut contourner le filtre.** Si ton application garde les réponses dans un cache commun, une réponse tirée de documents réservés peut être servie à un utilisateur qui n'y a pas droit. Mets les droits de l'utilisateur, par exemple ses groupes, dans la clé du cache.
 
-Avec la recherche agentique, le filtre se place dans le **code de l'outil**, à partir de la session. Si le modèle remplissait un paramètre `groupes`, une question bien tournée pourrait suffire à le changer.
+Avec la agentic search, le filtre se place dans le **code de l'outil**, à partir de la session. Si le modèle remplissait un paramètre `groupes`, une question bien tournée pourrait suffire à le changer.
 
 ## Quand la recherche ne trouve rien
 
@@ -431,7 +431,7 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 |---|---|---|---|
 | Premier mot lent, prompt long et différent à chaque fois | Trop de passages envoyés | Garder moins de passages **après** le reranking | Un reranker mal réglé |
 | Premier mot lent, long début de prompt identique | Même texte relu à chaque appel | Prompt caching de ce début | La lecture de la partie qui change |
-| Le bon passage n'est pas dans les candidats | Profondeur (*retrieval depth*) ou qualité de la recherche | Recherche hybride, contextual retrieval, plus de candidats | Une mauvaise lecture par le modèle |
+| Le bon passage n'est pas dans les candidats | Profondeur (*retrieval depth*) ou qualité de la recherche | Hybrid search, contextual retrieval, plus de candidats | Une mauvaise lecture par le modèle |
 | Le bon passage est dans le prompt, mais la réponse est fausse | Prompt ou capacité du modèle | Corriger le prompt, puis monter l'effort ou le modèle | Un passage absent |
 | L'utilisateur voit toute la réponse d'un coup, après 6 s | Mode d'appel | Streaming : le texte s'affiche au fil de l'écriture | La durée totale |
 | Coût élevé, et personne n'attend la réponse | Mode d'appel | Mode batch | Le besoin d'une réponse immédiate |
@@ -456,7 +456,7 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 
 - **« Prendre un modèle plus puissant »** quand le bon passage n'arrive jamais dans le contexte. Aucun modèle ne lit ce qu'il n'a pas reçu.
 - **« Augmenter k »** comme remède universel. Un k plus grand aide si le bon passage est classé juste après les k premiers. Dans les autres cas, il ajoute de la latence, du coût et du bruit.
-- **« Passer à la recherche agentique »** pour une FAQ à fort volume, avec peu de temps pour répondre. La question n'a pas besoin de plusieurs étapes.
+- **« Passer à la agentic search »** pour une FAQ à fort volume, avec peu de temps pour répondre. La question n'a pas besoin de plusieurs étapes.
 - **« Tout mettre dans la fenêtre d'un million de tokens »** quand les documents changent sans cesse ou ont des droits différents. Chaque changement réécrit le cache, et tout le monde reçoit tout le texte.
 - **« Ajouter une règle de confidentialité au system prompt »** : le filtre appartient au moteur ou au code de l'outil.
 - **« Garder les embeddings seuls »** quand l'énoncé parle de références, de codes d'erreur ou de numéros de contrat : ajoute BM25.
@@ -476,7 +476,7 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 | Reranking | Beaucoup de candidats avant (150), peu de passages après (20) |
 | Corpus complet | Pour un corpus petit, stable, partagé et interrogé souvent |
 | RAG en une passe | Pour un gros corpus, des questions simples et peu de temps pour répondre |
-| Recherche agentique | Pour des recherches qui dépendent l'une de l'autre, avec un nombre d'appels limité |
+| Agentic search | Pour des recherches qui dépendent l'une de l'autre, avec un nombre d'appels limité |
 | Bon moteur déjà en place | Le donner à Claude comme outil, avec l'identité de l'utilisateur, si le délai le permet |
 | Donnée très changeante | Un outil lit la source, sans index |
 | Droits | Filtre dans la recherche, à partir de la session |

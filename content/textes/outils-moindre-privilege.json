@@ -23,7 +23,7 @@
   },
   {
    "dessin": "claude",
-   "devant": "Un sous-agent sans liste d'outils : que peut-il ?"
+   "devant": "Un subagent sans liste d'outils : que peut-il ?"
   }
  ],
  "portes": {
@@ -146,7 +146,7 @@
       "badge"
      ],
      [
-      "Sous-agent",
+      "Subagent",
       "branche"
      ]
     ],
@@ -170,7 +170,7 @@
       ]
      },
      {
-      "b": "Sous-agent qui lit le web",
+      "b": "Subagent qui lit le web",
       "s": "Donne-lui seulement l'outil de lecture : sans champ tools, il hérite des outils du parent.",
       "oui": [
        3
@@ -245,7 +245,7 @@
       ]
      },
      {
-      "b": "Refus dans le harness",
+      "b": "Refusal dans le harness",
       "s": "14 000 tokens, 5 acceptés : les définitions restent chargées.",
       "v": [
        [
@@ -308,7 +308,7 @@
      },
      {
       "b": "issue_refund",
-      "s": "Plafond, clé d'idempotence, et une personne approuve chaque appel.",
+      "s": "Plafond, idempotency key, et une personne approuve chaque appel.",
       "oui": [
        2
       ]
@@ -323,7 +323,7 @@
     ],
     "retenir": [
      "Pour décider : les appels dans les traces (90 jours), les droits réels du compte ou du token, les evals avant et après la coupe.",
-     "Le trio dangereux : texte piégé, données privées, moyen d'envoi. Commence par couper ce chemin."
+     "Le lethal trifecta : texte piégé, données privées, moyen d'envoi. Commence par couper ce chemin."
     ],
     "schema": true
    }
@@ -373,7 +373,7 @@
     ],
     "retenir": [
      "Un contrôleur suit son code ; un agent décide à partir de texte, parfois d'inconnus : examine les droits ensemble, avec ce qu'il lit.",
-     "readOnlyHint est déclaré par le serveur MCP lui-même : le droit réel vient du token."
+     "readOnlyHint est déclaré par le MCP server lui-même : le droit réel vient du token."
     ],
     "schema": true
    }

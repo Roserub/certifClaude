@@ -1,6 +1,6 @@
 {
   "cards": [
-    {"q": "Pourquoi le taux d'erreur HTTP ne suffit-il pas pour un service Claude ?", "a": "Un refus, une réponse coupée ou une réponse fausse arrivent en HTTP 200. Il faut mesurer aussi le `stop_reason`, l'issue de la tâche et la qualité."},
+    {"q": "Pourquoi le taux d'erreur HTTP ne suffit-il pas pour un service Claude ?", "a": "Un refusal, une réponse coupée ou une réponse fausse arrivent en HTTP 200. Il faut mesurer aussi le `stop_reason`, l'issue de la tâche et la qualité."},
     {"q": "Comment définir le coût à suivre pour comparer deux configurations ?", "a": "Dépense totale divisée par le nombre de tâches **réussies**. Diviser par toutes les tâches avantage la configuration qui échoue vite."},
     {"q": "SLO de 99 %, taux d'échec observé de 5 %. Quel burn rate, et combien de temps tient un budget de 30 jours ?", "a": "5 / 1 = 5. Le budget est vide en 30 / 5 = 6 jours."},
     {"q": "Un juge note 200 réponses par heure avec un vrai taux de 95 %. Quelle est l'ampleur du bruit ?", "a": "L'écart-type est d'environ 1,5 point. Une mesure à 92 % peut être du hasard : allonge la fenêtre ou alerte sur la borne de l'intervalle."},
@@ -15,7 +15,7 @@
     {"q": "Comment choisir le seuil d'alerte d'un signal de comportement, comme la part de réponses sans source ?", "a": "Mesure une **baseline** par segment sur deux à quatre semaines, à la même heure et au même jour. Alerte quand l'écart dépasse nettement la variation habituelle. Refais-la après chaque changement."},
     {"q": "Un segment de 4 % du trafic perd la moitié de sa réussite. Que montre la moyenne ?", "a": "Presque rien : environ 2 points de moins. D'où une courbe, un seuil et assez de cas notés **par segment**, prêts avant l'ouverture."},
     {"q": "Une alerte a sonné quarante fois ce trimestre, et personne n'a rien eu à faire. Que décides-tu ?", "a": "En faire une simple courbe. Une alerte utile a un responsable, un runbook et une action. Exception : l'alerte d'un accident rare et grave, à tester."},
-    {"q": "Quelle agrégation révèle des sous-agents qui refont le même travail ?", "a": "Le nombre de requêtes communes entre les sous-agents d'une même tâche. Lue seule, chaque trace paraît normale."},
+    {"q": "Quelle agrégation révèle des subagents qui refont le même travail ?", "a": "Le nombre de requêtes communes entre les subagents d'une même tâche. Lue seule, chaque trace paraît normale."},
     {"q": "Un modèle étiquette tes échecs. Comment valider ses étiquettes ?", "a": "Une personne étiquette un échantillon sans voir sa réponse, puis tu compares **type par type**. À refaire si le modèle ou le prompt change."}
   ],
   "questions": [
@@ -74,7 +74,7 @@
       "options": [
         {"t": "Un canary comparé à l'ancien modèle, au même moment et par segment", "ok": true, "why": "Les deux modèles reçoivent alors les mêmes promotions. L'écart vient du modèle, pas du calendrier."},
         {"t": "La réussite de cette semaine, comparée à celle de la semaine passée", "ok": false, "why": "Une promotion suffit à changer les questions posées. La comparaison mélangerait le modèle et le trafic."},
-        {"t": "La répartition des `stop_reason`, fonctionnalité par fonctionnalité", "ok": true, "why": "Une coupure ou un refus arrive en HTTP 200. Leur part bouge dès les premières heures."},
+        {"t": "La répartition des `stop_reason`, fonctionnalité par fonctionnalité", "ok": true, "why": "Une coupure ou un refusal arrive en HTTP 200. Leur part bouge dès les premières heures."},
         {"t": "Les alertes de coût et de longueur, avec leurs seuils actuels", "ok": false, "why": "Coût et longueur changent normalement avec le modèle. Il faut refaire la baseline avant de s'y fier."},
         {"t": "Des sondes à réponse connue, lancées dans le vrai chemin", "ok": true, "why": "Leurs questions ne changent pas. Si elles échouent, le système a bougé, pas les clients."}
       ],
@@ -91,12 +91,12 @@
       "takeaway": "Un SLI échantillonné a une marge d'erreur. Le seuil doit se situer hors du bruit."
     },
     {
-      "id": "monitoring-08", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Des tâches d'agent durent de 4 à 9 minutes. Une seule instance du collecteur fait du tail sampling, avec ses réglages par défaut, et garde les traces en erreur. Les échecs des premiers appels d'outils y sont tous. Ceux de la fin de tâche n'y sont presque jamais. Quel réglage changer ?",
+      "id": "monitoring-08", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Des tâches d'agent durent de 4 à 9 minutes. Une seule instance du collecteur fait du tail sampling, avec ses réglages par défaut, et garde les traces en erreur. Les échecs des premiers tool calls y sont tous. Ceux de la fin de tâche n'y sont presque jamais. Quel réglage changer ?",
       "options": [
         {"t": "La règle d'erreur, pour qu'elle reconnaisse aussi les échecs d'outils", "ok": false, "why": "Elle les reconnaît, puisque les échecs du début sont gardés. Bonne piste si aucun échec d'outil n'apparaissait."},
         {"t": "L'attente avant la décision, pour couvrir les tâches les plus longues", "ok": true, "why": "Le collecteur décide après 30 secondes par défaut, avant l'échec de fin de tâche. Il faut attendre plus longtemps et prévoir la mémoire."},
         {"t": "La part des réussites gardées, pour avoir plus de traces au total", "ok": false, "why": "Une tâche classée trop tôt parmi les réussites serait gardée un peu plus souvent, sans être reconnue comme un échec."},
-        {"t": "Le routage des spans, pour réunir une trace sur la même instance", "ok": false, "why": "Il n'y a qu'une instance, donc chaque trace est déjà réunie. Indispensable dès que le collecteur a plusieurs réplicas."}
+        {"t": "Le routing des spans, pour réunir une trace sur la même instance", "ok": false, "why": "Il n'y a qu'une instance, donc chaque trace est déjà réunie. Indispensable dès que le collecteur a plusieurs réplicas."}
       ],
       "takeaway": "Règle l'attente du tail sampling sur la durée d'une tâche d'agent, pas d'une requête web."
     },
@@ -106,7 +106,7 @@
         {"t": "Une alerte sur la dépense totale de la plateforme, qui appelle l'astreinte", "ok": false, "why": "La dépense totale ne monte que d'environ 10 %, ce qui ressemble à une bonne journée. Utile contre une hausse qui touche tous les clients."},
         {"t": "Une alerte de burn rate sur les tâches réussies, qui appelle l'astreinte", "ok": false, "why": "Toutes les requêtes réussissent, donc le budget d'erreur ne bouge pas. Utile quand un outil tombe."},
         {"t": "Une alerte sur l'habitude de chaque client, avec un plafond qui coupe", "ok": true, "why": "Dix fois l'habitude d'un client se voit tout de suite à son échelle. Le plafond arrête la dépense sans attendre un réveil."},
-        {"t": "Une alerte sur le taux de refus, avec un modèle de secours", "ok": false, "why": "Les requêtes sont ordinaires, donc Claude ne refuse rien. Utile quand des demandes légitimes sont bloquées à tort."}
+        {"t": "Une alerte sur le taux de refusal, avec un modèle de secours", "ok": false, "why": "Les requêtes sont ordinaires, donc Claude ne refuse rien. Utile quand des demandes légitimes sont bloquées à tort."}
       ],
       "takeaway": "Usage anormal : une référence par tenant pour détecter, un plafond automatique pour contenir."
     },
@@ -151,10 +151,10 @@
       "takeaway": "Une boucle ou un pic se limite. Plusieurs signes de vol réunis font couper la clé. Un écart ambigu s'examine d'abord."
     },
     {
-      "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses sous-agents tournent dans deux services. Chacun garde 20 % des traces, en tirant au sort de son côté. Sur la plupart des échecs gardés, on voit l'orchestrateur recevoir un résultat vide, sans aucun span du sous-agent. Quel réglage donne des traces entières, sans garder plus de spans ?",
+      "id": "monitoring-14", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Un orchestrateur et ses subagents tournent dans deux services. Chacun garde 20 % des traces, en tirant au sort de son côté. Sur la plupart des échecs gardés, on voit l'orchestrateur recevoir un résultat vide, sans aucun span du subagent. Quel réglage donne des traces entières, sans garder plus de spans ?",
       "options": [
         {"t": "Tirer au sort une fois, à la racine, et transmettre la décision", "ok": true, "why": "Avec le drapeau `sampled` de `traceparent`, les deux services gardent les mêmes tâches : 20 % de traces entières. Avec deux tirages séparés, il n'en reste que 4 %."},
-        {"t": "Garder toutes les traces des sous-agents, et 20 % de l'orchestrateur", "ok": false, "why": "Les branches seraient là, mais avec cinq fois plus de spans, dont la plupart sans la racine qui les explique."},
+        {"t": "Garder toutes les traces des subagents, et 20 % de l'orchestrateur", "ok": false, "why": "Les branches seraient là, mais avec cinq fois plus de spans, dont la plupart sans la racine qui les explique."},
         {"t": "Allonger l'attente du collecteur avant sa décision de garder la trace", "ok": false, "why": "Bon réglage quand un tail sampling juge trop tôt. Ici, chaque service jette ses spans avant le collecteur."},
         {"t": "Multiplier chaque trace par l'inverse de sa probabilité de tirage", "ok": false, "why": "Ce calcul corrige un taux. Il ne fait pas revenir les spans qui ont été jetés."}
       ],

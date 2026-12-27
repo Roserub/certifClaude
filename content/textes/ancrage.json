@@ -294,7 +294,7 @@
      },
      {
       "b": "Absent des 150 candidats",
-      "s": "Recherche ou droits : essaie les mots-clés (BM25), puis la recherche hybride.",
+      "s": "Recherche ou droits : essaie les mots-clés (BM25), puis la hybrid search.",
       "oui": [
        1
       ]

@@ -34,7 +34,7 @@
     },
     {
       "q": "Quelle limite a le batch pour un agent ?",
-      "a": "Une requête donne une réponse : pas de boucle avec tes propres outils. Les outils serveur, eux, fonctionnent. Au bout de 24 heures, une requête non traitée expire, et aucun résultat n'est lisible avant la fin du lot ou son annulation."
+      "a": "Une requête donne une réponse : pas de boucle avec tes propres outils. Les server tools, eux, fonctionnent. Au bout de 24 heures, une requête non traitée expire, et aucun résultat n'est lisible avant la fin du lot ou son annulation."
     },
     {
       "q": "Quel coût la remise de 50 % du batch cache-t-elle ?",

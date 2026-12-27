@@ -199,7 +199,7 @@
    },
    "lien": "Choisir le bon tier ne suffit pas : encore faut-il que le modèle ait l'information."
   },
-  "tokens-et-fenetre-de-contexte": {
+  "tokens-et-context-window": {
    "dessin": "puzzle",
    "accroche": "Même texte, 30 % de tokens en plus",
    "voir": {
@@ -241,12 +241,12 @@
      }
     ],
     "retenir": [
-     "Avec 30 % de tokens en plus : un max_tokens réglé au plus juste coupe les réponses, un découpage en tokens contient moins de texte, et le coût ne se lit plus sur le seul prix au token."
+     "Avec 30 % de tokens en plus : un max_tokens réglé au plus juste coupe les réponses, un tokenizer contient moins de texte, et le coût ne se lit plus sur le seul prix au token."
     ]
    },
    "lien": "Tout ce qu'il lit et écrit se compte en tokens."
   },
-  "thinking-adaptatif-et-effort": {
+  "adaptive-thinking-et-effort": {
    "dessin": "ampoule",
    "accroche": "Tu paies des pensées que tu ne vois pas",
    "voir": {
@@ -254,7 +254,7 @@
     "jauges": [
      "Thinking",
      "Texte",
-     "Appels d'outils"
+     "Tool calls"
     ],
     "note": "Barres : sens de variation, pas des mesures.",
     "cas": [
@@ -454,7 +454,7 @@
       "cadenas"
      ]
     ],
-    "note": "Un ID, même sans date, désigne une version figée.",
+    "note": "Un ID, même sans date, désigne une pinned version.",
     "cas": [
      {
       "b": "Conseillé",
@@ -501,11 +501,11 @@
   "modeles-01": "un-tier-est-un-compromis-pas-une-note",
   "modeles-02": "les-particularites-qui-eliminent-un-modele",
   "modeles-03": "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas",
-  "modeles-04": "tokens-et-fenetre-de-contexte",
+  "modeles-04": "tokens-et-context-window",
   "modeles-05": "versions-snapshots-et-retraits",
   "modeles-06": "versions-snapshots-et-retraits",
-  "modeles-07": "thinking-adaptatif-et-effort",
-  "modeles-08": "tokens-et-fenetre-de-contexte",
+  "modeles-07": "adaptive-thinking-et-effort",
+  "modeles-08": "tokens-et-context-window",
   "modeles-09": "pieges-d-examen",
   "modeles-10": "les-particularites-qui-eliminent-un-modele"
  },

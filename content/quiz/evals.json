@@ -1,6 +1,6 @@
 {
   "cards": [
-    {"q": "Quelle différence entre transcript et outcome ?", "a": "Le transcript est la trace de l'essai (messages, appels d'outils). L'outcome est l'état final réel de l'environnement, par exemple la ligne en base. L'agent peut annoncer un succès que l'outcome dément."},
+    {"q": "Quelle différence entre transcript et outcome ?", "a": "Le transcript est la trace de l'essai (messages, tool calls). L'outcome est l'état final réel de l'environnement, par exemple la ligne en base. L'agent peut annoncer un succès que l'outcome dément."},
     {"q": "Dans quel ordre construit-on une eval à partir d'un processus métier ?", "a": "Étapes du processus, coût de chaque erreur, critère mesurable, grader, puis seuil fixé avant de lancer."},
     {"q": "pass@k ou pass^k pour un agent face au client ?", "a": "pass^k : la probabilité de réussir à chaque fois sur k essais. À 75 % par essai, pass^3 vaut 42 %, alors que pass@3 vaut 98 %."},
     {"q": "Quelle différence entre eval de capacité et eval de régression ?", "a": "L'eval de capacité part d'un taux bas et montre les progrès. L'eval de régression doit rester proche de 100 %, et une baisse déclenche une alerte."},
@@ -35,7 +35,7 @@
       "options": [
         {"t": "Demander aux analystes quelles erreurs rendent un dossier inutilisable, et leur coût", "ok": true, "why": "Les critères se déduisent du résultat attendu et du coût des erreurs. Les cas, les graders et les seuils viennent après."},
         {"t": "Tirer un golden set des 300 dossiers, avec un renfort de cas rares et de cas limites", "ok": false, "why": "Sans critère, on ne sait ni quels cas renforcer, ni quoi noter. C'est l'étape suivante."},
-        {"t": "Calibrer un juge LLM sur des dossiers notés par les analystes, puis noter la clarté", "ok": false, "why": "On calibre un juge sur un critère écrit, et aucun n'existe encore. Bonne étape pour ce que le code ne sait pas vérifier."},
+        {"t": "Calibrer un LLM-as-judge sur des dossiers notés par les analystes, puis noter la clarté", "ok": false, "why": "On calibre un juge sur un critère écrit, et aucun n'existe encore. Bonne étape pour ce que le code ne sait pas vérifier."},
         {"t": "Mesurer la version de départ, puis fixer la perte acceptée pour les versions suivantes", "ok": false, "why": "Il n'y a pas encore de version à protéger. Bonne étape pour construire un gate de non-régression."}
       ],
       "takeaway": "On part de la décision métier et du coût des erreurs, puis on choisit la métrique."
@@ -123,8 +123,8 @@
       "stem": "Un filtre de contenu est durci après un incident. La suite montre 100 % des attaques bloquées, et aucune ne passe en production. Deux semaines plus tard, des infirmiers se plaignent : leurs questions courantes sur des dosages sont presque toutes refusées. Quelles mesures auraient montré le problème ? Choisis deux réponses.",
       "options": [
         {"t": "Le taux d'attaques bloquées, sur des variantes inédites de jailbreak", "ok": false, "why": "Aucune attaque ne passe, et ce sens est déjà mesuré. Bonne mesure quand le filtre laisse passer des attaques nouvelles."},
-        {"t": "Le taux de refus à tort, sur des demandes saines proches du sujet filtré", "ok": true, "why": "La suite ne testait qu'un sens. Sans cas sains, un filtre qui bloque tout obtient 100 %."},
-        {"t": "Le taux d'affirmations soutenues, sur les réponses qui citent une source", "ok": false, "why": "Les infirmiers reçoivent un refus, pas une réponse mal sourcée. Bonne mesure contre les inventions."},
+        {"t": "Le taux de refusal à tort, sur des demandes saines proches du sujet filtré", "ok": true, "why": "La suite ne testait qu'un sens. Sans cas sains, un filtre qui bloque tout obtient 100 %."},
+        {"t": "Le taux d'affirmations soutenues, sur les réponses qui citent une source", "ok": false, "why": "Les infirmiers reçoivent un refusal, pas une réponse mal sourcée. Bonne mesure contre les inventions."},
         {"t": "Le taux de réussite par profil, sur un lot qui contient des soignants", "ok": true, "why": "La panne touche une tranche précise, invisible dans une moyenne. Un minimum par profil la fait ressortir."},
         {"t": "Le taux de blocage constant, sur cinq essais de la même demande", "ok": false, "why": "Ces questions sont refusées presque à chaque fois : le filtre est constant dans l'erreur. Bonne mesure pour un verdict instable."}
       ],
@@ -168,7 +168,7 @@
       "stem": "Un agent de commande lit un bon, vérifie le stock avec un outil, puis réserve. L'équipe veut remplacer son modèle par une version plus récente. Sur 400 bons, la lecture passe de 95 % à 98 % de champs justes, avec le même prompt. Le chef de projet veut basculer sur ce résultat. Que faut-il évaluer avant de décider ?",
       "options": [
         {"t": "La lecture seule, sur un lot plus grand, pour resserrer l'intervalle de confiance", "ok": false, "why": "Le gain de lecture serait mieux connu, et le reste de l'agent toujours inconnu. Bon choix pour décider d'un changement du prompt de lecture."},
-        {"t": "Des commandes entières, du bon reçu jusqu'à la réservation écrite en base", "ok": true, "why": "Un nouveau modèle peut changer le choix des outils, les refus et la longueur des réponses. Seule une tâche de bout en bout montre qu'il vérifie encore le stock."},
+        {"t": "Des commandes entières, du bon reçu jusqu'à la réservation écrite en base", "ok": true, "why": "Un nouveau modèle peut changer le choix des outils, les refusals et la longueur des réponses. Seule une tâche de bout en bout montre qu'il vérifie encore le stock."},
         {"t": "Le rang des deux modèles, sur un benchmark public d'agents à outils", "ok": false, "why": "Ses tâches et ses outils ne sont pas les tiens. Bon choix pour présélectionner deux ou trois modèles à essayer."},
         {"t": "La recherche du stock seule, avec le recall et la précision de l'outil", "ok": false, "why": "L'outil n'a pas changé, c'est le modèle qui l'appelle. Bon choix après un changement d'index ou de reranker."}
       ],

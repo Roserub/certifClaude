@@ -14,11 +14,11 @@
     },
     {
       "q": "Un identifiant de modèle sans date peut-il changer de version en silence ?",
-      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une version figée. Seule l'infrastructure autour du modèle peut causer de petits écarts. Avant la 4.6, sur l'API Claude, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente : en production, écris la date."
+      "a": "Pas depuis la génération 4.6 : l'identifiant sans date y désigne une pinned version. Seule l'infrastructure autour du modèle peut causer de petits écarts. Avant la 4.6, sur l'API Claude, un nom court comme `claude-haiku-4-5` est un alias vers la version datée la plus récente : en production, écris la date."
     },
     {
       "q": "Cite trois changements silencieux lors d'une migration.",
-      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, consignes suivies plus à la lettre, nombre d'appels d'outils. En venant d'un modèle 4.x, ajoute le thinking, actif par défaut depuis la génération 5."
+      "a": "L'effort par défaut, le comptage des tokens (tokenizer), et le comportement : longueur, consignes suivies plus à la lettre, nombre de tool calls. En venant d'un modèle 4.x, ajoute le thinking, actif par défaut depuis la génération 5."
     },
     {
       "q": "Pourquoi rejouer d'abord la suite avec les prompts inchangés ?",

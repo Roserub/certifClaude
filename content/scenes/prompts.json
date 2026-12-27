@@ -16,7 +16,7 @@
       "blocs": { "tests": "tttttttxxx" },
       "ecran": "[j]// system prompt[/]\nTu es un assistant utile.\nRéponds aux clients.\n\n[j]// même message, trois essais[/]\n1  [r]« C'est remboursé. »[/]\n2  « Voici nos règles. »\n3  « Je transmets. »" },
     { "leg": "Le correctif trop large : interdire le mot. La promesse disparaît, mais le client qui demande <b>où en est</b> son remboursement est refusé aussi.",
-      "flux": [["prompt", "claude", "violet", "interdiction"], ["client", "claude", "orange"], ["claude", "infos", "rouge", "stop"], ["claude", "client", "rouge", "refus"], ["client", "tests", "rouge"]], "on": ["client", "claude", "prompt", "tests"], "mal": ["client"],
+      "flux": [["prompt", "claude", "violet", "interdiction"], ["client", "claude", "orange"], ["claude", "infos", "rouge", "stop"], ["claude", "client", "rouge", "refusal"], ["client", "tests", "rouge"]], "on": ["client", "claude", "prompt", "tests"], "mal": ["client"],
       "blocs": { "tests": "tttxxxxttt" },
       "ecran": "[j]// ajouté au system prompt[/]\n[r]NE PARLE JAMAIS\nDE REMBOURSEMENT.[/]\n\nclient  Où en est mon\n        remboursement ?\nclaude  [r]Je ne peux pas\n        en parler.[/]" },
     { "leg": "Nomme le trou : le prompt ne dit pas <b>qui décide, ni pourquoi</b>. Parler d'un remboursement reste permis, l'accorder revient à l'équipe retours.",

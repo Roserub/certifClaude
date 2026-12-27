@@ -53,7 +53,7 @@ Un runtime a trois responsabilités : faire tourner la boucle, exécuter les out
 | Managed Agents hébergé, environnement `self_hosted` | **Anthropic** | tes machines | **Anthropic** |
 | Managed Agents hébergé, environnement `cloud` | **Anthropic** | **Anthropic**, en conteneur | **Anthropic** |
 
-Dans tous les cas, l'appel au modèle part chez un fournisseur : Anthropic ou une plateforme cloud. Avec le service hébergé par Anthropic, la recherche web, la lecture d'URL et les connexions aux serveurs MCP partent aussi de chez lui, même en `self_hosted`.
+Dans tous les cas, l'appel au modèle part chez un fournisseur : Anthropic ou une plateforme cloud. Avec le service hébergé par Anthropic, la recherche web, la lecture d'URL et les connexions aux MCP servers partent aussi de chez lui, même en `self_hosted`.
 
 Le choix dépend aussi des outils fournis et de la façon de faire valider un appel par un humain. Avec l'environnement `cloud`, chaque session a son propre conteneur, pour le shell et les fichiers. Dans les autres cas, c'est à toi d'isoler les commandes.
 
@@ -61,7 +61,7 @@ Le choix dépend aussi des outils fournis et de la façon de faire valider un ap
 |---|---|---|---|
 | Boucle sur la Messages API | Côté serveur, selon la plateforme : la recherche web ou l'exécution de code, par exemple. Côté client, à exécuter toi-même : Bash ou l'éditeur de texte, par exemple | Où tu veux dans ta boucle | Tu veux contrôler chaque appel au modèle |
 | Tool runner | Les mêmes | Dans la fonction de l'outil, ou en passant à la boucle manuelle | Tu as quelques fonctions métier |
-| Agent SDK | Shell, fichiers, web, sous-agents | Avec `canUseTool`, des hooks ou des règles | L'agent manipule des fichiers et un shell chez toi |
+| Agent SDK | Shell, fichiers, web, subagents | Avec `canUseTool`, des hooks ou des règles | L'agent manipule des fichiers et un shell chez toi |
 | Managed Agents | Shell, fichiers, web | Avec l'événement `user.tool_confirmation` | La tâche est longue, et tu ne veux pas gérer d'infrastructure |
 
 ```flow
@@ -83,9 +83,9 @@ q2 -> ma "oui"
 q2 -> sdk "non"
 ```
 
-**Tool runner ou boucle manuelle.** Le tool runner appelle tes fonctions et renvoie leurs résultats jusqu'à la réponse finale. Dès qu'un humain doit valider des appels (*human-in-the-loop*), la documentation conseille d'écrire la boucle toi-même (*manual loop*). Le module [tool use](#/m/tool-use) montre cette boucle. Si tu gardes le tool runner, le plus simple est de placer le contrôle **dans la fonction de l'outil** : sans accord, elle renvoie un refus au lieu d'agir. Claude reçoit ce refus comme un résultat d'outil.
+**Tool runner ou boucle manuelle.** Le tool runner appelle tes fonctions et renvoie leurs résultats jusqu'à la réponse finale. Dès qu'un humain doit valider des appels (*human-in-the-loop*), la documentation conseille d'écrire la boucle toi-même (*manual loop*). Le module [tool use](#/m/tool-use) montre cette boucle. Si tu gardes le tool runner, le plus simple est de placer le contrôle **dans la fonction de l'outil** : sans accord, elle renvoie un refusal au lieu d'agir. Claude reçoit ce refusal comme un résultat d'outil.
 
-**Agent SDK ou `claude -p`.** Le moteur est le même. La commande `claude -p`, qui lance Claude Code sans interface, suffit dans un pipeline. L'Agent SDK sert quand un programme doit réagir en cours de route : approuver un appel, changer de mode, afficher la progression.
+**Agent SDK ou `claude -p`.** Le moteur est le même. La commande `claude -p`, qui lance Claude Code headless, suffit dans un pipeline. L'Agent SDK sert quand un programme doit réagir en cours de route : approuver un appel, changer de mode, afficher la progression.
 
 ## L'Agent SDK
 
@@ -125,7 +125,7 @@ try {
 
 - `subtype` distingue une réussite d'un arrêt : limite de tours, budget, erreur d'exécution, ou sortie qui échoue plusieurs fois à respecter le schéma.
 - `is_error` signale une panne que `subtype` ne montre pas. Quand l'API est injoignable ou refuse la requête, `subtype` vaut encore `success`, mais `is_error` passe à `true`.
-- `stop_reason` dit pourquoi le modèle s'est arrêté : `max_tokens` pour une réponse coupée, `refusal` pour un refus, par exemple.
+- `stop_reason` dit pourquoi le modèle s'est arrêté : `max_tokens` pour une réponse coupée, `refusal` pour un refusal, par exemple.
 
 Un service qui ignore l'un de ces champs peut prendre une panne pour un résultat. Avec un prompt simple, comme ici, la boucle lève aussi une exception après un `result` en erreur : c'est la raison du `try`.
 
@@ -154,7 +154,7 @@ Sur un hôte partagé, donne aussi à chaque client son dossier de configuration
 
 ### Permissions et hooks dans le SDK
 
-Les contrôles se suivent dans le même ordre que dans [Claude Code](#/m/claude-code-bases), avec les mêmes six modes de permission. La différence principale : là où le terminal afficherait une demande, l'Agent SDK appelle ta fonction `canUseTool`.
+Les contrôles se suivent dans le même ordre que dans [Claude Code](#/m/claude-code-bases), avec les mêmes six permission modes. La différence principale : là où le terminal afficherait une demande, l'Agent SDK appelle ta fonction `canUseTool`.
 
 ```flow
 title: canUseTool ne voit que les appels que rien n'a tranchés avant
@@ -168,7 +168,7 @@ node d "Une règle ask correspond ?" plain
 node c1 "canUseTool\nta fonction décide" human
 node m "Le mode, allowedTools ou la lecture seule l'approuve ?" plain
 node ok "Exécuté" ok
-node c2 "canUseTool\nou refus en dontAsk" human
+node c2 "canUseTool\nou refusal en dontAsk" human
 t -> n1 "non"
 t -> h "oui"
 h -> n2 "oui"
@@ -199,7 +199,7 @@ hooks: {
 }
 ```
 
-Les **sous-agents** (*subagents*) se déclarent dans l'option `agents`, avec des champs comme `description`, `prompt`, `tools` ou `model`. Sans `tools`, un sous-agent hérite de presque tous les outils du parent, `Bash` compris : ce champ le restreint, son prompt non. Tes propres outils se créent avec `tool()` et `createSdkMcpServer()`, qui font tourner un serveur MCP dans ton processus.
+Les **subagents** se déclarent dans l'option `agents`, avec des champs comme `description`, `prompt`, `tools` ou `model`. Sans `tools`, un subagent hérite de presque tous les outils du parent, `Bash` compris : ce champ le restreint, son prompt non. Tes propres outils se créent avec `tool()` et `createSdkMcpServer()`, qui font tourner un MCP server dans ton processus.
 
 ### Sessions
 
@@ -247,7 +247,7 @@ node ses "Session\nboucle, historique,\nagent en version 7" claude
 node vau "Vault" data
 end
 node env "Environment\nconteneur cloud ou self_hosted" code
-node ext "Web, serveurs MCP" ext
+node ext "Web, MCP servers" ext
 app <-> ses "events"
 mem --> env "monté en fichiers"
 ses <-> env "shell, fichiers"
@@ -255,7 +255,7 @@ ses -> ext "requêtes"
 vau --> ext "secret ajouté"
 ```
 
-- L'**agent** réunit le modèle, le system prompt, les outils, les serveurs MCP et les Skills. Il se crée **une fois**, comme un Deployment. Modifier sa configuration crée une nouvelle version, et une session garde celle avec laquelle elle a démarré. Une nouvelle session prend la dernière version, sauf si tu en fixes une autre : c'est ainsi que tu fais un rollback.
+- L'**agent** réunit le modèle, le system prompt, les outils, les MCP servers et les Skills. Il se crée **une fois**, comme un Deployment. Modifier sa configuration crée une nouvelle version, et une session garde celle avec laquelle elle a démarré. Une nouvelle session prend la dernière version, sauf si tu en fixes une autre : c'est ainsi que tu fais un rollback.
 - L'**environment** décrit le conteneur : `cloud` s'il tourne chez Anthropic, `self_hosted` s'il tourne chez toi. En `cloud`, le réseau est ouvert, à quelques blocages de sécurité près (`unrestricted`, la valeur par défaut de l'API), ou fermé sauf pour une liste d'hôtes (`limited`).
 - La **session** est une exécution, avec son historique. Son statut vaut `running` (elle travaille), `idle` (à l'arrêt), `rescheduling` (nouvelle tentative) ou `terminated` (finie pour de bon).
 - Les **events** sont les messages échangés. Tu envoies `user.message`, tu reçois `agent.message`, `agent.tool_use` ou `session.status_idle`.
@@ -286,7 +286,7 @@ ma --> app "status_idle, end_turn"
 
 | État | Ce que cela veut dire | Que faire |
 |---|---|---|
-| `idle`, `requires_action` | Un appel attend ton accord, ou le résultat d'un outil personnalisé (*custom tool*, exécuté par ton code). L'appel vient parfois d'un sous-agent | Réponds à chaque appel listé dans `stop_reason` |
+| `idle`, `requires_action` | Un appel attend ton accord, ou le résultat d'un custom tool (*custom tool*, exécuté par ton code). L'appel vient parfois d'un subagent | Réponds à chaque appel listé dans `stop_reason` |
 | `idle`, `end_turn` | Le tour est fini, ou tu l'as interrompu | Envoie un `user.message` s'il reste du travail |
 | `idle`, `budget_reached` | Le plafond de la session est atteint | Relève le plafond ou retire-le, et la session repart seule. Un `user.message` serait refusé |
 | `idle`, `retries_exhausted` | Le tour a échoué sur une erreur | Lis `session.error`, corrige la cause, puis envoie un message |
@@ -294,7 +294,7 @@ ma --> app "status_idle, end_turn"
 | `terminated` | Une erreur irrécupérable, ou une session archivée | C'est **définitif** : ouvre une nouvelle session |
 | Agent SDK, `error_max_turns` ou `error_max_budget_usd` | L'exécution a atteint ta limite. La conversation est gardée | Rappelle `query()` avec `resume` et une limite plus haute |
 
-Une session qui a fini son travail est donc `idle`, pas `terminated`. Tant qu'un sous-agent travaille, elle reste `running`. En `cloud`, les fichiers du conteneur sont gardés 30 jours au plus après sa création : fais enregistrer ailleurs ce qui compte.
+Une session qui a fini son travail est donc `idle`, pas `terminated`. Tant qu'un subagent travaille, elle reste `running`. En `cloud`, les fichiers du conteneur sont gardés 30 jours au plus après sa création : fais enregistrer ailleurs ce qui compte.
 
 Avant de relever une limite, lis les derniers tours : un agent qui tourne en rond épuisera aussi la nouvelle. Pour une session Managed Agents, le nouveau plafond doit dépasser le coût total déjà consommé. Prenons une session plafonnée à 20 $. Elle s'arrête à 20,30 $, car la requête en cours se termine. Un plafond de 20,25 $ est refusé, un plafond de 30 $ la fait repartir.
 
@@ -304,9 +304,9 @@ Les événements arrivent par un flux SSE (*server-sent events*, une connexion H
 
 ### Permissions et secrets
 
-Chaque outil porte une politique de permission (*permission policy*). `always_allow` l'exécute sans demander, `always_ask` attend ton accord, et `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre. Sur l'API Claude, la politique par défaut dépend de l'outil : `always_allow` pour les outils intégrés et tes outils personnalisés, `always_ask` pour les outils MCP. Sans réglage, `bash` s'exécute donc sans te demander. La doc conseille `auto` pour la plupart des outils, et `always_ask` quand l'action ne peut pas être annulée. Sur Amazon Bedrock, les valeurs par défaut sont différentes : écris donc toi-même la politique de chaque outil sensible.
+Chaque outil porte une politique de permission (*permission policy*). `always_allow` l'exécute sans demander, `always_ask` attend ton accord, et `auto` laisse le serveur évaluer chaque appel, puis l'exécuter, le refuser ou te le soumettre. Sur l'API Claude, la politique par défaut dépend de l'outil : `always_allow` pour les outils intégrés et tes custom tools, `always_ask` pour les outils MCP. Sans réglage, `bash` s'exécute donc sans te demander. La doc conseille `auto` pour la plupart des outils, et `always_ask` quand l'action ne peut pas être annulée. Sur Amazon Bedrock, les valeurs par défaut sont différentes : écris donc toi-même la politique de chaque outil sensible.
 
-Les **vaults** (coffres à identifiants) gardent les secrets hors de la sandbox. Le token d'un serveur MCP n'entre pas dans le conteneur : Anthropic se connecte au serveur et ajoute le token à ce moment-là. Pour une clé d'API classique, le conteneur ne voit qu'un marqueur dans une variable d'environnement. La vraie clé le remplace à la sortie, vers les hôtes que tu as autorisés.
+Les **vaults** (coffres à identifiants) gardent les secrets hors de la sandbox. Le token d'un MCP server n'entre pas dans le conteneur : Anthropic se connecte au serveur et ajoute le token à ce moment-là. Pour une clé d'API classique, le conteneur ne voit qu'un marqueur dans une variable d'environnement. La vraie clé le remplace à la sortie, vers les hôtes que tu as autorisés.
 
 Ne confonds pas avec l'agent injector de HashiCorp Vault, qui dépose le secret dans le pod. Ici, le secret reste hors du conteneur, comme avec une egress gateway (passerelle de sortie) qui ajoute l'en-tête d'authentification. Une **prompt injection** réussie (un texte lu par l'agent qui lui dicte des ordres) n'y trouve donc pas la clé. Elle peut en revanche s'en servir vers les hôtes autorisés : garde cette liste courte. En `self_hosted`, le remplacement du marqueur n'existe pas encore fin 2026.
 
@@ -316,7 +316,7 @@ Ne confonds pas avec l'agent injector de HashiCorp Vault, qui dépose le secret 
 |---|---|---|
 | **Outcome** | Une tâche avec une **rubric**, sa grille de critères. Un **grader** séparé note, puis l'agent corrige | Écris des critères vérifiables un par un. Le cycle tourne 3 fois par défaut, 20 au plus |
 | **Memory store** | Des documents montés dans `/mnt/memory/` et conservés entre sessions, avec leurs versions | Il s'attache à la création de la session. L'agent peut y écrire par défaut : mets en `read_only` (lecture seule) un document partagé, et n'y range aucun secret |
-| **Multiagent** | L'agent délègue à des sous-agents, ou écrit un workflow qui en lance plusieurs (*dynamic workflow*) | Chacun a son contexte, mais tous partagent le **même système de fichiers** et les mêmes vaults |
+| **Multiagent** | L'agent délègue à des subagents, ou écrit un workflow qui en lance plusieurs (*dynamic workflow*) | Chacun a son contexte, mais tous partagent le **même système de fichiers** et les mêmes vaults |
 | **Scheduled deployment** | Un cron qui crée une session à chaque déclenchement | Un déclenchement manqué pendant une pause n'est pas rattrapé |
 | **Session budget** | Un plafond en dollars, fixé à la création de la session ou dans le scheduled deployment | Au plafond, la session se met en pause et peut reprendre. Un budget ne s'ajoute pas à une session déjà créée |
 
@@ -326,7 +326,7 @@ Personne ne regarde une exécution planifiée. Un appel en `always_ask` y attend
 
 Managed Agents est en bêta : l'interface peut changer, et le SDK ajoute l'en-tête bêta requis. Fin 2026, le service existe sur l'API Claude, sur Claude Platform on AWS, sur l'offre Google Cloud gérée par Anthropic et sur Amazon Bedrock. Il n'existe ni sur Google Cloud géré par Google (l'ancien Vertex AI) ni sur Microsoft Foundry.
 
-Sur Bedrock, AWS opère le service. Les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, les serveurs MCP passent par une gateway AWS, et la mémoire passe par des outils au lieu d'un dossier. Il y manque notamment la recherche web intégrée, les vaults, les outcomes, les budgets, les scheduled deployments et les webhooks.
+Sur Bedrock, AWS opère le service. Les outils tournent dans une sandbox de **ton** compte AWS ou sur tes machines, les MCP servers passent par une gateway AWS, et la mémoire passe par des outils au lieu d'un dossier. Il y manque notamment la recherche web intégrée, les vaults, les outcomes, les budgets, les scheduled deployments et les webhooks.
 
 L'historique vit côté serveur jusqu'à ce que tu l'effaces. Le service hébergé n'est donc éligible ni à la zero data retention (rien n'est conservé après la réponse), ni à la couverture HIPAA (la loi américaine sur les données de santé).
 
@@ -349,7 +349,7 @@ L'historique vit côté serveur jusqu'à ce que tu l'effaces. Le service héberg
 - **« L'Agent SDK tourne chez Anthropic »** est faux. La boucle et les outils s'exécutent chez toi. Ce sont les appels au modèle qui partent.
 - **« Avec une sandbox `self_hosted`, tout reste chez nous »** est faux. Les outils shell et fichiers s'exécutent chez toi, mais leurs résultats partent chez Anthropic, avec la boucle et l'historique. La recherche web et les connexions MCP partent aussi de là.
 - **« Tout nouvel agent doit commencer par Managed Agents »** oublie la plateforme et la conformité. Vérifie d'abord si le service y est disponible.
-- **« Modifier l'agent corrige les sessions en cours »** est faux. Elles gardent leur version. Sur une session `idle`, tu peux seulement changer les outils, leurs politiques et les serveurs MCP.
+- **« Modifier l'agent corrige les sessions en cours »** est faux. Elles gardent leur version. Sur une session `idle`, tu peux seulement changer les outils, leurs politiques et les MCP servers.
 - **« Limite atteinte, il faut tout relancer »** est faux. Une limite de tours ou de budget se relève, et le travail reprend. Dans Managed Agents, c'est `terminated` qui impose une nouvelle session.
 - **« `canUseTool` audite tous les appels »** est faux. Cette fonction ne reçoit que les appels que rien n'a tranchés avant elle.
 - **« `subtype` vaut `success`, donc l'exécution a réussi »** est faux. Lis aussi `is_error`.

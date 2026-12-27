@@ -169,7 +169,7 @@
     "cas": [
      {
       "b": "requires_action",
-      "s": "Non : un appel attend ton accord ou le résultat d'un outil personnalisé. Réponds à chaque appel de stop_reason.",
+      "s": "Non : un appel attend ton accord ou le résultat d'un custom tool. Réponds à chaque appel de stop_reason.",
       "non": [
        0
       ]

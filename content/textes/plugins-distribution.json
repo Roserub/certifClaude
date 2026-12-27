@@ -3,7 +3,7 @@
  "minute": [
   {
    "dessin": "outils",
-   "devant": "Hook, Skill, sous-agent ou MCP : qui fait quoi ?"
+   "devant": "Hook, Skill, subagent ou MCP : qui fait quoi ?"
   },
   {
    "dessin": "colis",
@@ -103,7 +103,7 @@
       "livre"
      ],
      [
-      "Sous-agent",
+      "Subagent",
       "ruche"
      ],
      [
@@ -131,14 +131,14 @@
      },
      {
       "b": "Gros journaux à lire en entier",
-      "s": "Sous-agent : il travaille dans son propre contexte et ne rend qu'un résumé.",
+      "s": "Subagent : il travaille dans son propre contexte et ne rend qu'un résumé.",
       "oui": [
        2
       ]
      },
      {
       "b": "Lire ou écrire dans un système",
-      "s": "Serveur MCP : outils typés, authentification et droits propres.",
+      "s": "MCP server : outils typés, authentification et droits propres.",
       "oui": [
        3
       ]
@@ -314,7 +314,7 @@
   },
   "separer-l-impose-du-libre": {
    "dessin": "cadenas",
-   "accroche": "Un garde-fou que chacun peut couper, est-ce un garde-fou ?",
+   "accroche": "Un guardrail que chacun peut couper, est-ce un guardrail ?",
    "lien": "Certaines choses ne se discutent pas : sépare ce que le centre impose du reste.",
    "voir": {
     "q": "Quelle clé ajouter aux managed settings ?",
@@ -399,7 +399,7 @@
       ]
      },
      {
-      "b": "Appel d'outil par Claude",
+      "b": "Tool call par Claude",
       "s": "Il reste soumis aux permissions, et à la sandbox pour Bash.",
       "oui": [
        2

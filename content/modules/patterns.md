@@ -24,12 +24,12 @@ sources:
 - Une **Skill** n'entre pas dans ce choix : c'est un savoir-faire écrit dans un dossier, que chacun de ces patrons peut charger.
 - En production, on change de patron sur trois mesures : le **coût par tâche réussie**, le **taux de réussite** et la **variance** (l'écart d'une exécution à l'autre).
 
-## Le point de départ : un LLM augmenté
+## Le point de départ : un Augmented LLM
 
-Un LLM (*large language model*) est un grand modèle de langage, comme Claude. Un **LLM augmenté** (*augmented LLM*) est ce modèle avec ce qu'il lui faut à portée de main : par exemple une recherche de documents, des outils à appeler, une mémoire à lire et à écrire. C'est la brique de tous les patrons. Souvent, un seul appel bien préparé suffit.
+Un LLM (*large language model*) est un grand modèle de langage, comme Claude. Un **Augmented LLM** est ce modèle avec ce qu'il lui faut à portée de main : par exemple une recherche de documents, des outils à appeler, une mémoire à lire et à écrire. C'est la brique de tous les patrons. Souvent, un seul appel bien préparé suffit.
 
 ```flow
-title: Un LLM augmenté, c'est Claude avec une recherche, des outils et une mémoire à portée
+title: Un Augmented LLM, c'est Claude avec une recherche, des outils et une mémoire à portée
 caption: Claude s'en sert quand la demande l'exige. Tous les autres patrons sont construits avec cette brique.
 dir: TB
 node q "Demande" plain
@@ -194,7 +194,7 @@ La règle de vote dépend de l'erreur que tu redoutes. Prends trois avis sur le 
 
 ### 4. Orchestrator-workers : le découpage se décide en route
 
-Un Claude **orchestrateur** lit la demande, la découpe, confie chaque morceau à un **worker** (un autre appel à Claude, ou un sous-agent), puis fait la synthèse. C'est le plus souple des cinq workflows : ton code fixe les trois temps (découper, traiter, réunir), et Claude choisit les morceaux.
+Un Claude **orchestrateur** lit la demande, la découpe, confie chaque morceau à un **worker** (un autre appel à Claude, ou un subagent), puis fait la synthèse. C'est le plus souple des cinq workflows : ton code fixe les trois temps (découper, traiter, réunir), et Claude choisit les morceaux.
 
 ```flow
 title: Orchestrator-workers : personne ne connaît le nombre de morceaux d'avance
@@ -239,7 +239,7 @@ e --> g "critique, essai suivant"
 e -> x "limite d'essais"
 ```
 
-**Signe** : tu sais écrire les critères, Claude sait formuler une critique utile, et cette critique fait monter la qualité de façon mesurable. Une traduction littéraire s'y prête, tout comme une recherche où l'évaluateur décide s'il faut chercher encore. **Risque** : la boucle tourne pour rien. Si le deuxième essai n'est pas meilleur que le premier, elle ne produit que des factures. Garde l'évaluateur séparé du générateur, car un modèle qui part d'un contexte neuf voit souvent mieux les défauts qu'un modèle qui se relit. La conception du juge est traitée dans [le module juge LLM](#/m/juge-llm).
+**Signe** : tu sais écrire les critères, Claude sait formuler une critique utile, et cette critique fait monter la qualité de façon mesurable. Une traduction littéraire s'y prête, tout comme une recherche où l'évaluateur décide s'il faut chercher encore. **Risque** : la boucle tourne pour rien. Si le deuxième essai n'est pas meilleur que le premier, elle ne produit que des factures. Garde l'évaluateur séparé du générateur, car un modèle qui part d'un contexte neuf voit souvent mieux les défauts qu'un modèle qui se relit. La conception du juge est traitée dans [le module LLM-as-judge](#/m/juge-llm).
 
 Ces cinq patrons se combinent. Un routeur peut envoyer vers une chaîne, dont une étape est un voting.
 
@@ -299,8 +299,8 @@ Une Skill ne dit pas qui décide de la prochaine étape. Elle apporte un **savoi
 | Tu veux ajouter | Prends | Parce que |
 |---|---|---|
 | Une façon de faire, réutilisée par plusieurs équipes | Une **Skill** | Elle se versionne, se partage et se charge à la demande |
-| Une action sur un système, avec des droits | Un **outil** (ou un serveur MCP) | Le code contrôle les arguments et les accès |
-| Un travail volumineux dont seul le résultat compte | Un **sous-agent** | Il a son propre contexte et ne rend que sa réponse finale |
+| Une action sur un système, avec des droits | Un **outil** (ou un MCP server) | Le code contrôle les arguments et les accès |
+| Un travail volumineux dont seul le résultat compte | Un **subagent** | Il a son propre contexte et ne rend que sa réponse finale |
 | Un ordre d'étapes obligatoire | Un **workflow** en code | Claude ne peut pas sauter une étape |
 
 ::: trap Une Skill n'impose rien
@@ -332,7 +332,7 @@ sm -> a
 sl -> a
 ```
 
-En production, l'application lit une **version figée** (*pinned version*) dans sa configuration. Sur l'API, c'est l'identifiant exact d'une version publiée. Le service douane publie la version 7, la fait relire, puis la teste seule et avec les deux autres Skills. Il change l'identifiant après ces tests, pas avant. Sans version figée, l'API prend la dernière version : une publication peut changer aussitôt le comportement de l'agent, sans test.
+En production, l'application lit une **pinned version** dans sa configuration. Sur l'API, c'est l'identifiant exact d'une version publiée. Le service douane publie la version 7, la fait relire, puis la teste seule et avec les deux autres Skills. Il change l'identifiant après ces tests, pas avant. Sans pinned version, l'API prend la dernière version : une publication peut changer aussitôt le comportement de l'agent, sans test.
 
 ## Ce que chaque choix délègue
 
@@ -340,32 +340,32 @@ Chaque patron trace une **limite de délégation** (*delegation boundary*), c'es
 
 | Patron | Claude décide | Ton code décide | Gouvernance |
 |---|---|---|---|
-| LLM augmenté | Le contenu de la réponse, l'usage des outils fournis | Quand appeler, avec quoi | Il suffit de relire une entrée et une sortie |
+| Augmented LLM | Le contenu de la réponse, l'usage des outils fournis | Quand appeler, avec quoi | Il suffit de relire une entrée et une sortie |
 | Workflow | Le contenu de chaque étape | L'ordre, les contrôles, les branches | Le parcours est connu, chaque étape est testée et tracée |
 | Orchestrator-workers | Le découpage et la synthèse | Les workers disponibles, leurs droits, les plafonds | Le plan doit être journalisé |
 | Agent | Les étapes, l'outil à appeler, le moment où l'objectif lui semble atteint | Les outils permis, les droits, les plafonds | Il faut la trace complète et une eval du résultat final |
-| Skill (en plus) | Quand la charger, comment l'appliquer | Quelles Skills existent, leur version | Il faut un propriétaire, une revue et une version figée |
+| Skill (en plus) | Quand la charger, comment l'appliquer | Quelles Skills existent, leur version | Il faut un propriétaire, une revue et une pinned version |
 
 La même ligne dit où un **contrôle** peut s'insérer, et ce qu'une **personne** peut approuver. Un point d'arrêt ne se pose qu'à un endroit que ton code connaît.
 
 | Patron | Où un contrôle s'insère | Ce qu'une personne peut approuver |
 |---|---|---|
-| LLM augmenté | Sur la sortie, avant qu'elle serve | La réponse |
+| Augmented LLM | Sur la sortie, avant qu'elle serve | La réponse |
 | Workflow | Entre deux étapes, n'importe lesquelles | Le résultat d'une étape précise, avant la suivante |
 | Orchestrator-workers | Sur le plan, puis au retour des rapports | Le découpage, avant de lancer les workers |
-| Agent | Sur chaque appel d'outil, et à l'arrêt | Une action sensible, ou le résultat final |
+| Agent | Sur chaque tool call, et à l'arrêt | Une action sensible, ou le résultat final |
 | Skill (en plus) | À la publication d'une version | La procédure écrite, jamais un cas en cours |
 
 Dans un agent, aucune étape n'est connue d'avance : tu peux exiger un accord avant l'outil `rembourser`, pas « avant l'étape 4 ». Si l'énoncé impose une approbation avant l'étape 4, choisis donc un patron où l'étape 4 existe dans ton code. La façon de présenter la demande est dans [la validation humaine](#/m/hitl).
 
-La **réutilisation** suit la même ligne. Une Skill, un outil ou une description de sous-agent se partagent entre équipes et se versionnent comme une image de conteneur. Une chaîne de prompts codée dans un service se partage mal. Quand un énoncé insiste sur « dix équipes » et « une seule source de vérité », pense Skill ou serveur MCP commun, avec un propriétaire. Pour un « processus réglementé », cherche ce que la règle impose. Si c'est l'**ordre des étapes**, prends un workflow. Si c'est une **procédure écrite**, versionnée, relue et approuvée, prends une Skill. Les deux se combinent : le code tient l'ordre, et la Skill porte la méthode de chaque étape.
+La **réutilisation** suit la même ligne. Une Skill, un outil ou une description de subagent se partagent entre équipes et se versionnent comme une image de conteneur. Une chaîne de prompts codée dans un service se partage mal. Quand un énoncé insiste sur « dix équipes » et « une seule source de vérité », pense Skill ou MCP server commun, avec un propriétaire. Pour un « processus réglementé », cherche ce que la règle impose. Si c'est l'**ordre des étapes**, prends un workflow. Si c'est une **procédure écrite**, versionnée, relue et approuvée, prends une Skill. Les deux se combinent : le code tient l'ordre, et la Skill porte la méthode de chaque étape.
 
 ```flow
 title: Quatre questions, posées dans cet ordre, donnent un premier choix de patron
 caption: On s'arrête dès qu'une réponse mène à un patron. La production dira s'il faut en changer.
 dir: TB
 node a "Un appel bien outillé\natteint-il l'objectif ?" plain
-node a1 "LLM augmenté" ok
+node a1 "Augmented LLM" ok
 node b "Connais-tu les étapes\navant l'exécution ?" plain
 node w "Un workflow fixe\nprompt chaining, routing,\nparallelization,\nevaluator-optimizer" code
 node c "Claude peut-il vérifier\nce qu'il fait ?" plain
@@ -553,7 +553,7 @@ Si un de ces essais échoue et que le framework ne laisse pas appeler l'API dire
 
 | Tu lis dans l'énoncé | Tu penses |
 |---|---|
-| Une seule tâche, avec les documents fournis | LLM augmenté |
+| Une seule tâche, avec les documents fournis | Augmented LLM |
 | Les étapes sont fixes, avec un contrôle entre elles | Prompt chaining avec un gate |
 | Des catégories nettes se traitent différemment | Routing, avec un routeur évalué à part |
 | Les morceaux sont indépendants et connus d'avance | Parallelization, variante sectioning |
@@ -563,7 +563,7 @@ Si un de ces essais échoue et que le framework ne laisse pas appeler l'API dire
 | Le chemin est imprévisible et chaque action se vérifie | Agent, avec des plafonds |
 | Un savoir-faire se partage entre équipes | Skill versionnée, avec un propriétaire |
 | Les règles d'un seul domaine changent souvent | Une Skill par domaine, mise à jour par son service |
-| Un processus est réglementé | Workflow si l'ordre est imposé, Skill à version figée si c'est la procédure écrite |
+| Un processus est réglementé | Workflow si l'ordre est imposé, Skill à pinned version si c'est la procédure écrite |
 | Les échecs se concentrent sur les cas atypiques | Hybride : le workflow, puis l'agent sur les échecs |
 | Toutes les étapes sont fixes, sauf une | Un agent dans cette étape, borné par un contrat |
 | Une personne approuve avant une étape précise | Un patron où cette étape existe dans le code |

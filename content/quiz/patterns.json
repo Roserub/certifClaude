@@ -11,8 +11,8 @@
     {"q": "91 % des trajectoires d'un agent suivent la même séquence. Que faire ?", "a": "Écrire cette séquence en workflow et garder l'agent pour les cas qui sortent du chemin."},
     {"q": "Une Skill peut-elle rendre une étape obligatoire ?", "a": "Non. Elle guide Claude. Une étape obligatoire s'impose dans le code ou dans les droits de l'outil."},
     {"q": "Quel est le coût de sortie d'un harness ?", "a": "Ce qu'il faut réécrire en le quittant. Les outils MCP, les Skills et les evals se réutilisent, la logique écrite dans le framework se refait."},
-    {"q": "Que contient un LLM augmenté ?", "a": "Claude, avec ce dont la tâche a besoin : par exemple une recherche de documents, des outils, une mémoire. C'est la brique de tous les autres patrons."},
-    {"q": "Où une approbation humaine peut-elle s'insérer dans un workflow, et dans un agent ?", "a": "Dans un workflow, entre deux étapes au choix. Dans un agent, sur un appel d'outil ou sur le résultat final, car aucune étape n'est connue d'avance. Une approbation « avant l'étape 4 » demande un patron où l'étape 4 existe dans le code."},
+    {"q": "Que contient un Augmented LLM ?", "a": "Claude, avec ce dont la tâche a besoin : par exemple une recherche de documents, des outils, une mémoire. C'est la brique de tous les autres patrons."},
+    {"q": "Où une approbation humaine peut-elle s'insérer dans un workflow, et dans un agent ?", "a": "Dans un workflow, entre deux étapes au choix. Dans un agent, sur un tool call ou sur le résultat final, car aucune étape n'est connue d'avance. Une approbation « avant l'étape 4 » demande un patron où l'étape 4 existe dans le code."},
     {"q": "Quel signe annonce un agent logé dans une étape d'un workflow, et que faut-il autour ?", "a": "Toutes les étapes sont fixes, sauf une. Autour : une entrée fournie par le code, des outils limités, en lecture si possible, des plafonds, un critère d'arrêt, une sortie typée, un contrôle en code et une branche prévue au plafond."},
     {"q": "Que vérifier avant d'adopter un framework tiers ?", "a": "Qu'on peut lire la requête exacte envoyée au modèle, faire passer un champ récent de l'API, et que les blocs de thinking repartent intacts avec les résultats d'outils."}
   ],
@@ -65,10 +65,10 @@
       "id": "patterns-05", "obj": ["A1.3"], "type": "single", "level": 2,
       "stem": "Huit équipes rédigent leurs réponses aux appels d'offres avec un prompt de 6 000 tokens, que chacune a copié puis modifié. Les règles juridiques n'y sont plus à jour partout. Chaque équipe tient à garder son application et son propre ordre de travail. Que mettre en commun ?",
       "options": [
-        {"t": "Un serveur MCP, qui ouvre la base des offres passées avec les droits de chacun", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
+        {"t": "Un MCP server, qui ouvre la base des offres passées avec les droits de chacun", "ok": false, "why": "Il donne accès à des données, et les règles copiées continueraient de diverger. Bon choix quand il manque une action ou une source."},
         {"t": "Une Skill, qui décrit la méthode et se charge quand la tâche l'appelle", "ok": true, "why": "Une source unique, avec un propriétaire et une version. Chaque application la charge sans changer son ordre de travail."},
         {"t": "Un workflow, qui enchaîne extraction, rédaction et contrôle dans un ordre fixe", "ok": false, "why": "Les équipes gardent leur ordre de travail, et c'est le contenu qui diverge. Bon choix quand l'ordre des étapes est obligatoire."},
-        {"t": "Un sous-agent, qui relit chaque offre dans un contexte neuf et rend ses remarques", "ok": false, "why": "Les règles copiées resteraient périmées dans chaque prompt de rédaction. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
+        {"t": "Un subagent, qui relit chaque offre dans un contexte neuf et rend ses remarques", "ok": false, "why": "Les règles copiées resteraient périmées dans chaque prompt de rédaction. Bon choix pour isoler un travail volumineux dont seul le résultat compte."}
       ],
       "takeaway": "Un savoir-faire partagé demande une source unique et versionnée : c'est le rôle d'une Skill."
     },
@@ -76,9 +76,9 @@
       "id": "patterns-06", "obj": ["A1.3"], "type": "single", "level": 3,
       "stem": "Pour des demandes de crédit, le régulateur veut la preuve que chaque dossier est passé par les mêmes contrôles, dans le même ordre, avant toute décision. Un prototype d'agent suit une Skill qui décrit cette procédure. Il respecte l'ordre dans 99,2 % des dossiers. Que fais-tu ?",
       "options": [
-        {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une version figée reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
+        {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une pinned version reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
         {"t": "Enregistrer la trace de chaque dossier, et en auditer un échantillon chaque mois", "ok": false, "why": "L'écart serait trouvé après la décision, et sur quelques dossiers seulement. Bonne mesure quand une correction différée suffit."},
-        {"t": "Faire valider chaque refus par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refus à une personne."},
+        {"t": "Faire valider chaque refusal par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refusal à une personne."},
         {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre, et son journal en garde la preuve. Claude garde ce qui demande de l'interprétation."}
       ],
       "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."
@@ -145,7 +145,7 @@
       "stem": "Chez un voyagiste, un agent instruit les réclamations : il enquête, estime un montant, puis envoie une proposition au client. L'enquête suit un chemin différent à chaque dossier, et l'agent la réussit bien. La direction exige maintenant qu'une personne valide chaque estimation avant l'envoi, avec une preuve pour chaque dossier. Que changer ?",
       "options": [
         {"t": "Demander à l'agent, dans son system prompt, d'attendre l'accord d'une personne après l'estimation", "ok": false, "why": "Une consigne est suivie le plus souvent, sans garantie, et elle ne laisse aucune preuve. Elle suffirait pour une simple préférence."},
-        {"t": "Soumettre à une personne chaque appel d'outil de l'agent, au fur et à mesure de l'enquête", "ok": false, "why": "La personne approuverait surtout des lectures sans risque, et finirait par cliquer sans lire. Ce contrôle se réserve aux outils sensibles."},
+        {"t": "Soumettre à une personne chaque tool call de l'agent, au fur et à mesure de l'enquête", "ok": false, "why": "La personne approuverait surtout des lectures sans risque, et finirait par cliquer sans lire. Ce contrôle se réserve aux outils sensibles."},
         {"t": "Écrire l'estimation, l'accord et l'envoi dans le code, et garder l'agent pour l'enquête", "ok": true, "why": "L'accord se place entre deux étapes que le code connaît, et chaque passage laisse une trace. L'agent garde la seule étape dont le chemin varie."},
         {"t": "Écrire toute l'instruction en workflow, avec une branche pour chaque forme d'enquête connue", "ok": false, "why": "L'enquête change à chaque dossier, donc les branches ne finiraient jamais. Bon choix si les enquêtes suivaient quelques chemins fixes."}
       ],

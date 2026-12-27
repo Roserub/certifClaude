@@ -28,7 +28,7 @@ sources:
 
 ## En une minute
 
-- La panne typique d'un système LLM répond **HTTP 200**. Pour ton load balancer, un refus, une coupure et une réponse inventée sont des succès.
+- La panne typique d'un système LLM répond **HTTP 200**. Pour ton load balancer, un refusal, une coupure et une réponse inventée sont des succès.
 - Il te faut donc des indicateurs de service (SLI, *service level indicators*) à plusieurs étages : service, réponse exploitable, tâche réussie, qualité, résultat métier. Ajoute le coût.
 - Alerte sur le **burn rate**, la vitesse à laquelle tu consommes ton budget d'erreur (*error budget*), c'est-à-dire la part d'échecs que ton objectif autorise. Un score de qualité mesuré sur un échantillon a une marge d'erreur : calcule-la avant de poser un seuil.
 - Une baisse de moyenne peut venir d'un **changement de trafic**, pas du système. Compare segment par segment.
@@ -44,14 +44,14 @@ La supervision (*monitoring*) mesurait la **livraison** d'une réponse, pas sa *
 | Panne | Ce que montrait le tableau de bord | Le signal qui l'aurait vue |
 |---|---|---|
 | Réponses coupées par `max_tokens` | 200, latence normale | Répartition des `stop_reason` |
-| Refus après un changement de modèle | 200, coût en baisse | Taux de refus, compté à part des erreurs |
+| Refusal après un changement de modèle | 200, coût en baisse | Taux de refusal, compté à part des erreurs |
 | Index documentaire périmé | 200, groundedness excellente | Âge du document le plus récent, sondes à réponse connue (*synthetic probes*) |
-| Outil qui renvoie une liste vide | 200, appel d'outil réussi | Taux de résultats vides par outil |
+| Outil qui renvoie une liste vide | 200, tool call réussi | Taux de résultats vides par outil |
 | Fallback permanent vers un modèle plus faible | 200, disponibilité parfaite | Part des réponses servies par le modèle de secours |
 | Agent qui boucle | 200 à chaque tour | Tours et coût par tâche, en p99 |
 | Cache perdu | 200 | Part de l'entrée lue depuis le cache |
 
-À la troisième ligne, la **groundedness** mesure l'ancrage : la réponse s'appuie-t-elle sur les documents fournis ? Le juge LLM donnait une excellente note, car la réponse était fidèle à un document **périmé**. Chaque métrique a un angle mort, il en faut donc plusieurs.
+À la troisième ligne, la **groundedness** mesure l'ancrage : la réponse s'appuie-t-elle sur les documents fournis ? Le LLM-as-judge donnait une excellente note, car la réponse était fidèle à un document **périmé**. Chaque métrique a un angle mort, il en faut donc plusieurs.
 
 ## Choisir ses SLI
 
@@ -66,7 +66,7 @@ node s2 "Réponse exploitable\nstop_reason, schéma valide" ok
 node s3 "Tâche réussie\nétat final vérifié" code
 node s4 "Qualité\ngroundedness, par un juge" claude
 node s5 "Résultat métier\ndossier clos sans réouverture" human
-node b1 "Refus et coupures\nrendus en HTTP 200" danger
+node b1 "Refusal et coupures\nrendus en HTTP 200" danger
 node b2 "Réponse inutile\nmais complète et valide" danger
 node b3 "Réponse inventée\nou maladroite" danger
 node b4 "Source périmée\ncitée fidèlement" danger
@@ -84,18 +84,18 @@ s5 --> b5
 
 | SLI | Définition utilisable | Piège de définition |
 |---|---|---|
-| Disponibilité | Requêtes avec une réponse exploitable / requêtes valides | Compter un refus ou une coupure comme un succès |
-| Délai du premier token (*time to first token*) | p95 du délai jusqu'au premier contenu **visible** | Le premier token peut être du thinking, invisible pour l'utilisateur |
+| Disponibilité | Requêtes avec une réponse exploitable / requêtes valides | Compter un refusal ou une coupure comme un succès |
+| Time to first token | p95 du délai jusqu'au premier contenu **visible** | Le premier token peut être du thinking, invisible pour l'utilisateur |
 | Tâches réussies | Tâches dont l'état final vérifié est bon / tâches lancées | Demander au modèle s'il a réussi |
-| Groundedness | Réponses jugées appuyées par les sources / réponses jugées | Oublier la marge d'erreur et la dérive du juge |
-| Refus | Demandes refusées (`stop_reason: "refusal"`) / demandes, par fonctionnalité | Ne suivre que les erreurs HTTP : un refus arrive en 200 |
+| Groundedness | Réponses jugées appuyées par les sources / réponses jugées | Oublier la marge d'erreur et la judge drift |
+| Refusal | Demandes refusées (`stop_reason: "refusal"`) / demandes, par fonctionnalité | Ne suivre que les erreurs HTTP : un refusal arrive en 200 |
 | Coût par tâche réussie | Dépense totale / tâches **réussies** | Diviser par toutes les tâches, ce qui récompense l'échec rapide |
 
 Le coût par tâche réussie mérite un calcul. La configuration A coûte 0,040 $ par tâche et réussit 70 % du temps. La B coûte 0,050 $ et réussit 95 % du temps. Par tâche réussie, A revient à environ 0,057 $ et B à 0,053 $ : A est la plus chère, même sans compter le travail humain sur ses échecs.
 
-Pour les refus, suis deux compteurs : tous les refus, et ceux qu'un modèle de secours (*fallback*) a rattrapés. L'**écart** entre les deux est ce que l'utilisateur a subi. Avec le fallback côté serveur (*server-side fallback*), exécuté par l'API, un refus rattrapé n'apparaît plus dans `stop_reason`. L'entrée `fallback_message` de `usage.iterations` montre qu'un modèle de secours a pris le relais.
+Pour les refusals, suis deux compteurs : tous les refusals, et ceux qu'un modèle de secours (*fallback*) a rattrapés. L'**écart** entre les deux est ce que l'utilisateur a subi. Avec le fallback côté serveur (*server-side fallback*), exécuté par l'API, un refusal rattrapé n'apparaît plus dans `stop_reason`. L'entrée `fallback_message` de `usage.iterations` montre qu'un modèle de secours a pris le relais.
 
-Suis aussi la catégorie du refus, dans le champ `stop_details.category`, parfois vide. Une hausse de `cyber` sur une fonctionnalité de sécurité légitime fait penser à des faux positifs : un autre modèle répond souvent, et l'astreinte peut dormir. Pour `reasoning_extraction`, corrige plutôt le prompt : en général, il demande à Claude de recopier son raisonnement.
+Suis aussi la catégorie du refusal, dans le champ `stop_details.category`, parfois vide. Une hausse de `cyber` sur une fonctionnalité de sécurité légitime fait penser à des faux positifs : un autre modèle répond souvent, et l'astreinte peut dormir. Pour `reasoning_extraction`, corrige plutôt le prompt : en général, il demande à Claude de recopier son raisonnement.
 
 ## SLO, budget d'erreur et burn rate
 
@@ -144,14 +144,14 @@ Avec 200 réponses jugées par heure et un vrai taux de 95 %, l'écart-type (*st
 
 - **allonger la fenêtre** : avec 2 400 réponses sur douze heures, l'écart-type tombe sous 0,5 point ;
 - **alerter sur la borne** : attendre que tout l'intervalle de confiance passe sous le seuil ;
-- **réserver l'appel de nuit** aux signaux sûrs et rapides (tâches échouées, refus, coût). La qualité jugée ouvre un ticket de jour, sauf en cas de chute massive.
+- **réserver l'appel de nuit** aux signaux sûrs et rapides (tâches échouées, refusal, coût). La qualité jugée ouvre un ticket de jour, sauf en cas de chute massive.
 
 Alerte sur ce que l'utilisateur subit et sur ce qui coûte sans limite. Les causes possibles vont sur les tableaux de bord.
 
 | Destination | Signaux |
 |---|---|
 | Blocage automatique, puis appel | Dépense d'un tenant (une entreprise cliente) à dix fois sa normale : chaque minute coûte, et sa clé est peut-être volée |
-| Appel immédiat | Burn rate élevé sur les tâches réussies. Taux de refus doublé après un déploiement, sur une fonctionnalité critique |
+| Appel immédiat | Burn rate élevé sur les tâches réussies. Taux de refusal doublé après un déploiement, sur une fonctionnalité critique |
 | Ticket prioritaire | Chute de la part lue depuis le cache : le service marche, mais la facture monte |
 | Ticket | Groundedness en baisse de 2 points sur 12 heures : il faut enquêter, pas redémarrer |
 | Tableau de bord seulement | CPU du worker saturé : une cause possible, pas un symptôme |
@@ -163,7 +163,7 @@ Sépare ton tableau de bord en trois vues, une par question :
 | Vue | Question | Ce qu'elle montre |
 |---|---|---|
 | **Santé** | Les utilisateurs sont-ils servis en ce moment ? | Budget d'erreur restant, burn rate, trafic, erreurs, latence |
-| **Qualité** | Les réponses sont-elles bonnes ? | Tâches réussies, `stop_reason`, refus, groundedness, par segment |
+| **Qualité** | Les réponses sont-elles bonnes ? | Tâches réussies, `stop_reason`, refusal, groundedness, par segment |
 | **Coût** | Où part l'argent ? | Coût par tâche réussie, par fonctionnalité et par tenant, part lue en cache |
 
 Relie chaque courbe à une **trace d'exemple** (*exemplar*) : un point de la métrique garde l'identifiant d'une trace. Marque aussi d'une **ligne verticale chaque changement** de prompt, de modèle, d'outil, d'index et de juge.
@@ -218,7 +218,7 @@ f -> g "oui"
 f -> h "non"
 ```
 
-Si le modèle ou la rubric du juge change, la courbe peut bouger alors que le produit est le même. Fige la version du juge et contrôle-le sur un lot étalon (*anchor set*), quelques cas déjà notés par des humains. La méthode est dans [le juge LLM](#/m/juge-llm).
+Si le modèle ou la rubric du juge change, la courbe peut bouger alors que le produit est le même. Fige la version du juge et contrôle-le sur un anchor set, quelques cas déjà notés par des humains. La méthode est dans [le LLM-as-judge](#/m/juge-llm).
 
 L'inverse existe : un segment s'effondre, et la moyenne bouge à peine. Un nouveau pays pèse 4 % des conversations. Si son taux de résolution tombe de 88 % à 44 %, le taux global perd moins de 2 points et une alerte réglée à 3 points reste muette. Avant d'ouvrir un pays, une langue ou un canal, donne-lui sa courbe, son seuil et assez de cas notés pour qu'un écart se voie en quelques jours.
 
@@ -229,7 +229,7 @@ Certains changements se voient sans juge, sur 100 % du trafic, avec les seules m
 - la longueur des réponses, le nombre de tours par tâche et d'appels par outil ;
 - la part des réponses **sans aucune source citée**, si ton assistant doit citer ses sources ;
 - le **taux d'escalade** (*escalation rate*), la part des demandes transmises à un humain ou à un modèle plus fort ;
-- le taux de refus, et la répartition des autres `stop_reason` ;
+- le taux de refusal, et la répartition des autres `stop_reason` ;
 - la part de l'entrée lue depuis le cache.
 
 Ces signaux demandent un examen, ils ne jugent pas : une réponse plus courte n'est pas forcément moins bonne.
@@ -249,9 +249,9 @@ Le lundi matin, un assistant documentaire répond sans citer de source dans 4 % 
 
 Trois protections se complètent :
 
-1. **Des sondes à réponse connue.** Un petit jeu fixe de cas passe en production toutes les heures, dans le vrai chemin (index, outils, garde-fous), comme le ferait le blackbox exporter de Prometheus. Ses questions ne changent pas : si son score baisse, le trafic n'y est pour rien. Mets la réponse attendue à jour quand le fait change, comme un tarif.
+1. **Des sondes à réponse connue.** Un petit jeu fixe de cas passe en production toutes les heures, dans le vrai chemin (index, outils, guardrails), comme le ferait le blackbox exporter de Prometheus. Ses questions ne changent pas : si son score baisse, le trafic n'y est pour rien. Mets la réponse attendue à jour quand le fait change, comme un tarif.
 2. **Un canary.** Une fraction du trafic va au nouveau modèle, et tu compares les mêmes segments **au même moment**.
-3. **Une baseline refaite.** Longueur, tokens, refus et coût par tâche changent légitimement d'un modèle à l'autre. Des alertes calées sur l'ancien modèle risquent de sonner à tort, ou de rester muettes.
+3. **Une baseline refaite.** Longueur, tokens, refusal et coût par tâche changent légitimement d'un modèle à l'autre. Des alertes calées sur l'ancien modèle risquent de sonner à tort, ou de rester muettes.
 
 Enregistre à la fois le modèle demandé et celui qui a répondu : un fallback peut servir un autre modèle sans aucun déploiement. La démarche complète est dans [la migration de modèle](#/m/migration-modele).
 
@@ -268,7 +268,7 @@ Sur 12 dossiers dans l'heure, un seul échec fait déjà 8,3 %, et une alerte r�
 
 ### Usage anormal
 
-Un usage anormal (*usage anomaly*) ressemble rarement à une erreur. Compare chaque tenant, chaque clé et chaque agent à **sa propre** baseline, à la même heure de la semaine. La moyenne globale cache ces écarts : un petit client qui décuple son trafic déplace à peine le total. Surveille le volume, l'horaire, la région, le modèle demandé, les rafales de refus et le premier appel à un outil sensible.
+Un usage anormal (*usage anomaly*) ressemble rarement à une erreur. Compare chaque tenant, chaque clé et chaque agent à **sa propre** baseline, à la même heure de la semaine. La moyenne globale cache ces écarts : un petit client qui décuple son trafic déplace à peine le total. Surveille le volume, l'horaire, la région, le modèle demandé, les rafales de refusal et le premier appel à un outil sensible.
 
 | Ce que tu vois | Cause probable | Réponse |
 |---|---|---|
@@ -312,7 +312,7 @@ Annoncer « 50 % d'échecs » à partir de ce tail sampling serait absurde. Pour
 
 Combine des **métriques sur 100 %** du trafic, un petit **tirage aléatoire** pour les taux de qualité, et un tirage **orienté échec** pour l'enquête.
 
-**Une seule décision par tâche.** Une trace à trous aide peu, car la cause est souvent dans le morceau jeté : tu vois l'orchestrateur recevoir un résultat vide, et rien du sous-agent qui l'a produit. Décide une fois, à la racine, et transmets la décision à tous les services et sous-agents avec le drapeau `sampled` de l'en-tête [`traceparent`](#/m/telemetrie). Dans les SDK OpenTelemetry, le sampler `ParentBased` applique la décision reçue. Pour garder 10 % des tâches, règle `OTEL_TRACES_SAMPLER=parentbased_traceidratio` et `OTEL_TRACES_SAMPLER_ARG=0.1`.
+**Une seule décision par tâche.** Une trace à trous aide peu, car la cause est souvent dans le morceau jeté : tu vois l'orchestrateur recevoir un résultat vide, et rien du subagent qui l'a produit. Décide une fois, à la racine, et transmets la décision à tous les services et subagents avec le drapeau `sampled` de l'en-tête [`traceparent`](#/m/telemetrie). Dans les SDK OpenTelemetry, le sampler `ParentBased` applique la décision reçue. Pour garder 10 % des tâches, règle `OTEL_TRACES_SAMPLER=parentbased_traceidratio` et `OTEL_TRACES_SAMPLER_ARG=0.1`.
 
 ```stack
 title: Deux tirages séparés à 10 % ne laissent que 1 % de traces entières
@@ -398,10 +398,10 @@ Parfois, chaque trace paraît normale. Une agrégation (*aggregation*), un calcu
 | Appels redondants | Chaque appel réussit | Appels identiques (même outil, mêmes arguments) par tâche |
 | Coût concentré | Une tâche un peu longue | Part de la dépense prise par les 5 % de tâches les plus chères |
 | Léger recul après un déploiement | Un échec banal | Taux d'échec par version, à segment égal |
-| Sous-agents qui refont le même travail | Chacun a bien travaillé | Requêtes communes entre les sous-agents d'une même tâche |
+| Subagents qui refont le même travail | Chacun a bien travaillé | Requêtes communes entre les subagents d'une même tâche |
 | Panne d'une seule route | Une erreur isolée | Taux d'échec par région, plateforme et modèle servi |
 
-En août 2025, une erreur de routage chez Anthropic a touché environ 0,8 % des requêtes de Claude Sonnet 4, puis 16 % à la pire heure. Les plaintes se contredisaient, car beaucoup d'utilisateurs ne voyaient rien d'anormal.
+En août 2025, une erreur de routing chez Anthropic a touché environ 0,8 % des requêtes de Claude Sonnet 4, puis 16 % à la pire heure. Les plaintes se contredisaient, car beaucoup d'utilisateurs ne voyaient rien d'anormal.
 
 ### Quantifier avant de conclure
 
@@ -427,7 +427,7 @@ Un problème quantifié tient en une phrase : « 15 % des documents scannés, so
 - **« Lire davantage de traces »** ne dit pas si un problème est systémique. Il faut compter par cohorte.
 - **« La plupart des échecs passent par l'outil X »** ne prouve rien sans la part de l'outil X dans le trafic total.
 - **« Revenir à l'ancien modèle »** est prématuré si l'énoncé signale un changement de clientèle, de documents ou de juge.
-- **« Ajouter une alerte »** ne remplace pas la prévention : l'alerte signale un virement frauduleux, [un garde-fou](#/m/garde-fous) l'empêche.
+- **« Ajouter une alerte »** ne remplace pas la prévention : l'alerte signale un virement frauduleux, [un guardrail](#/m/garde-fous) l'empêche.
 
 ## Fiche de révision
 

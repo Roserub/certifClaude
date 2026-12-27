@@ -433,7 +433,7 @@
     "schema": true
    }
   },
-  "isoler-sous-agents": {
+  "isoler-subagents": {
    "dessin": "claude",
    "accroche": "90 000 tokens lus, 300 rapportés",
    "lien": "Autre façon de garder la fenêtre légère : lire ailleurs.",
@@ -454,7 +454,7 @@
       ]
      },
      {
-      "b": "Un sous-agent lit",
+      "b": "Un subagent lit",
       "s": "Il travaille dans sa propre fenêtre et ne renvoie qu'un résumé de 300 tokens. Les lectures se paient quand même, une fois.",
       "v": [
        [
@@ -465,7 +465,7 @@
      }
     ],
     "retenir": [
-     "Le sous-agent démarre en général sans rien savoir : sa consigne doit être complète.",
+     "Le subagent démarre en général sans rien savoir : sa consigne doit être complète.",
      "Si le parent a besoin des détails pour juger, un résumé ne suffit pas."
     ]
    }
@@ -575,7 +575,7 @@
      }
     ],
     "retenir": [
-     "Recherche volumineuse au résultat court : sous-agent. Catalogue d'outils énorme : tool search. Règle qui change : message system ajouté.",
+     "Recherche volumineuse au résultat court : subagent. Catalogue d'outils énorme : tool search. Règle qui change : message system ajouté.",
      "Un effort plus élevé remplit la fenêtre plus vite : mesure le niveau le plus bas qui tient la qualité.",
      "Une action interdite se bloque dans le code : répéter la consigne ne garantit rien."
     ],

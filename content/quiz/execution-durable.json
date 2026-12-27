@@ -10,10 +10,10 @@
     },
     {
       "q": "À la reprise, le journal montre un `tool_use` sans résultat. Que faire ?",
-      "a": "Vérifier l'état réel par la clé d'idempotence, puis enregistrer un `tool_result`. Si l'effet est irréversible et invérifiable, demander à un humain."
+      "a": "Vérifier l'état réel par la idempotency key, puis enregistrer un `tool_result`. Si l'effet est irréversible et invérifiable, demander à un humain."
     },
     {
-      "q": "De quoi se compose une bonne clé d'idempotence ?",
+      "q": "De quoi se compose une bonne idempotency key ?",
       "a": "De l'intention métier, stable entre deux tentatives. Un UUID tiré au hasard à chaque essai n'évite aucun doublon."
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "q": "Que restaure `rewindFiles()` dans l'Agent SDK ?",
-      "a": "Les fichiers édités par `Write`, `Edit` et `NotebookEdit`, à un point antérieur. Ni les fichiers modifiés seulement par Bash ou par un sous-agent, ni les effets externes comme une pull request ou un e-mail."
+      "a": "Les fichiers édités par `Write`, `Edit` et `NotebookEdit`, à un point antérieur. Ni les fichiers modifiés seulement par Bash ou par un subagent, ni les effets externes comme une pull request ou un e-mail."
     },
     {
       "q": "Que devient le thinking si l'on change de modèle en gardant l'historique intact ?",
@@ -58,7 +58,7 @@
     },
     {
       "q": "Comment vérifier qu'un agent survit vraiment à la perte de son pod ?",
-      "a": "Le tuer au milieu d'un appel d'outil, le relancer sur un autre nœud au disque vide, puis contrôler la conversation, les fichiers, l'avancement et l'absence de doublon. Sur le même disque, le test ne prouve rien."
+      "a": "Le tuer au milieu d'un tool call, le relancer sur un autre nœud au disque vide, puis contrôler la conversation, les fichiers, l'avancement et l'absence de doublon. Sur le même disque, le test ne prouve rien."
     },
     {
       "q": "Session de plusieurs heures : pourquoi effacer les vieux résultats d'outils avant de résumer ?",
@@ -214,7 +214,7 @@
           "why": "Le moteur enregistre le résultat d'une activité et le relit au rejeu. Le code du workflow redevient déterministe."
         },
         {
-          "t": "Ajouter une clé d'idempotence stable à l'appel à Claude",
+          "t": "Ajouter une idempotency key stable à l'appel à Claude",
           "ok": false,
           "why": "Cette clé évite de produire deux fois un effet externe, comme un paiement. Ici, le problème est une réponse qui change au rejeu."
         },
@@ -300,7 +300,7 @@
       "stem": "Un superviseur relance sur un autre pod toute session silencieuse depuis cinq minutes. Hier, un nœud surchargé a figé un pod pendant six minutes, puis le pod a continué son travail. Deux pods ont écrit dans la même session, et le journal mêle deux suites de décisions. Que mettre en place ?",
       "options": [
         {
-          "t": "Une clé d'idempotence par action, déduite de la session et de l'étape",
+          "t": "Une idempotency key par action, déduite de la session et de l'étape",
           "ok": false,
           "why": "Elle évite un effet en double sur un service externe. Deux pods continueraient d'écrire deux suites de décisions."
         },
@@ -366,7 +366,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "Une application cliente de Managed Agents exécute des outils personnalisés dans ton cluster. Son pod redémarre pendant un appel qui crée une facture. La session continue côté serveur. Quelles mesures permettent de reprendre sans rater d'événement ni créer deux factures ? Choisis deux réponses.",
+      "stem": "Une application cliente de Managed Agents exécute des custom tools dans ton cluster. Son pod redémarre pendant un appel qui crée une facture. La session continue côté serveur. Quelles mesures permettent de reprendre sans rater d'événement ni créer deux factures ? Choisis deux réponses.",
       "options": [
         {
           "t": "Recharger la conversation depuis un `sessionStore`, puis ouvrir une session",
@@ -389,12 +389,12 @@
           "why": "Les fichiers de la session n'ont pas été touchés : c'est ton client qui est tombé. Un volume sert quand l'agent tourne dans ton pod."
         },
         {
-          "t": "Donner l'identifiant de l'appel comme clé d'idempotence au service de facturation",
+          "t": "Donner l'identifiant de l'appel comme idempotency key au service de facturation",
           "ok": true,
           "why": "La session attend toujours la réponse à cet appel, avec le même identifiant. Le client peut le rejouer : le service reconnaît la clé et ne crée pas de seconde facture."
         }
       ],
-      "takeaway": "La boucle survit chez Anthropic. L'outil personnalisé reste sous ta responsabilité."
+      "takeaway": "La boucle survit chez Anthropic. L'custom tool reste sous ta responsabilité."
     },
     {
       "id": "exd-11",

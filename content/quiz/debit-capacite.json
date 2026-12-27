@@ -42,26 +42,26 @@
     },
     {
       "q": "Pourquoi un `succeeded` de batch n'est-il pas toujours exploitable ?",
-      "a": "Il peut porter `stop_reason: \"max_tokens\"` ou `\"refusal\"`. On lit `stop_reason` comme pour un appel direct. Un refus se renvoie en général à un autre modèle."
+      "a": "Il peut porter `stop_reason: \"max_tokens\"` ou `\"refusal\"`. On lit `stop_reason` comme pour un appel direct. Un refusal se renvoie en général à un autre modèle."
     },
     {
       "q": "Quel est le bon outil contre un noisy neighbor ?",
       "a": "Un quota par tenant, compté en tokens, dans la gateway, avec une file équitable. Les imports en masse partent en batch."
     },
     {
-      "q": "Pourquoi suivre le taux de lecture du cache comme un indicateur de capacité ?",
+      "q": "Pourquoi suivre le cache hit rate comme un indicateur de capacité ?",
       "a": "S'il s'effondre, l'entrée hors cache peut être multipliée par cinq ou dix, et l'ITPM sature sans aucun trafic en plus."
     },
     {
       "q": "Que répondre quand la file interne est pleine ?",
-      "a": "Un refus immédiat avec un délai (« réessaie dans 20 secondes »). C'est la backpressure : la saturation se voit à l'entrée, au lieu de vieillir dans la file."
+      "a": "Un refusal immédiat avec un délai (« réessaie dans 20 secondes »). C'est la backpressure : la saturation se voit à l'entrée, au lieu de vieillir dans la file."
     },
     {
       "q": "RPM plein, tokens loin de leur limite, réponse attendue tout de suite : quel levier ?",
       "a": "**Regrouper** des éléments courts dans une requête, avec un identifiant pour chacun et un compte vérifié par code. Le batch convient seulement si personne n'attend."
     },
     {
-      "q": "Pourquoi un palier d'usage peut-il ne pas suffire alors que ses limites par minute conviennent ?",
+      "q": "Pourquoi un usage tier peut-il ne pas suffire alors que ses limites par minute conviennent ?",
       "a": "Il a aussi un plafond de dépense mensuel. Une fois atteint, l'API renvoie des 429 sans `retry-after` jusqu'au mois suivant, sauf si Anthropic relève le plafond ou le palier."
     }
   ],
@@ -74,10 +74,10 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une application documentaire reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le taux de lecture du cache est de 35 %, avec 20 passages par question. Les réponses font 900 tokens en moyenne. Les utilisateurs disent n'en lire que la conclusion, à la fin. Quelle action supprime les 429 sans dégrader le service ?",
+      "stem": "Une application documentaire reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le cache hit rate est de 35 %, avec 20 passages par question. Les réponses font 900 tokens en moyenne. Les utilisateurs disent n'en lire que la conclusion, à la fin. Quelle action supprime les 429 sans dégrader le service ?",
       "options": [
         {
-          "t": "Réordonner le prompt, pour porter le taux de lecture du cache à 90 %",
+          "t": "Réordonner le prompt, pour porter le cache hit rate à 90 %",
           "ok": false,
           "why": "Le cache réduit l'entrée comptée, qui n'est qu'à 41 %. La facture baisserait, les 429 resteraient."
         },
@@ -109,14 +109,14 @@
       "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles, sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes. À ce moment, les compteurs RPM, ITPM et OTPM de l'organisation sont sous 15 %. L'après-midi, le même volume passe sans erreur, mêlé au trafic habituel. Que faire pour les prochains jours ?",
       "options": [
         {
-          "t": "Demander le palier d'usage suivant, pour avoir de plus hautes limites",
+          "t": "Demander le usage tier suivant, pour avoir de plus hautes limites",
           "ok": false,
           "why": "Les trois compteurs sont sous 15 %. Un palier plus haut répond à des quotas pleins, pas à une hausse trop brutale."
         },
         {
           "t": "Attendre la durée indiquée, puis relancer les 200 requêtes ensemble",
           "ok": false,
-          "why": "La même hausse brutale provoquerait le même refus. L'attente suffit quand un seau s'est simplement vidé."
+          "why": "La même hausse brutale provoquerait le même refusal. L'attente suffit quand un seau s'est simplement vidé."
         },
         {
           "t": "Répartir les 200 requêtes entre deux workspaces de l'organisation",
@@ -185,7 +185,7 @@
         {
           "t": "Lire `stop_reason` sur les 78 900 lignes réussies",
           "ok": true,
-          "why": "Une réponse coupée ou un refus compte aussi comme `succeeded`."
+          "why": "Une réponse coupée ou un refusal compte aussi comme `succeeded`."
         },
         {
           "t": "Garder l'identifiant du batch, pour relire les résultats au besoin",
@@ -230,7 +230,7 @@
           "why": "Quand les autres sont calmes, le gros tenant prend la capacité libre. Dès qu'un petit arrive, son tour vient avant la suite des 400 analyses."
         },
         {
-          "t": "Un palier d'usage plus haut, avec une marge de 50 % sur la pointe d'hier",
+          "t": "Un usage tier plus haut, avec une marge de 50 % sur la pointe d'hier",
           "ok": false,
           "why": "La prochaine rafale du gros tenant remplirait aussi cette marge. Un palier plus haut répond à une croissance de tous les tenants."
         }
@@ -482,7 +482,7 @@
           "why": "Une limite fixée par l'équipe renvoie une erreur 400, pas un 429. Bonne action quand le message parle d'une limite que tu as définie."
         },
         {
-          "t": "Demander un palier d'usage dont le plafond de dépense convient",
+          "t": "Demander un usage tier dont le plafond de dépense convient",
           "ok": true,
           "why": "Un 429 sans `retry-after`, loin des limites par minute, désigne le plafond mensuel du palier. Il tient jusqu'au mois suivant, ou jusqu'à un palier plus haut."
         },

@@ -24,13 +24,13 @@ sources:
 
 - La **découverte progressive** (*progressive disclosure*) ne charge un contenu que quand la tâche le demande. Un contenu chargé d'office (*upfront*) se paie **à chaque requête**, prend de la place et gêne Claude quand il choisit un outil. Un contenu différé (*deferred*) peut **ne pas être trouvé**.
 - **Charge d'office** ce qui sert presque toujours, ce qui est petit, et tout ce qui doit s'appliquer à coup sûr. **Diffère** ce qui est gros et rare.
-- Quatre mécanismes appliquent cette idée à des contenus différents : **tool search** (définitions d'outils), **Skills** (procédures), **recherche agentique** (*agentic search*, pour les fichiers) et **exécution de code** (*code execution*, pour les résultats intermédiaires).
+- Quatre mécanismes appliquent cette idée à des contenus différents : **tool search** (définitions d'outils), **Skills** (procédures), **agentic search** (*agentic search*, pour les fichiers) et **exécution de code** (*code execution*, pour les résultats intermédiaires).
 - `defer_loading`, le champ qui diffère un outil, garde le cache intact : l'outil découvert s'ajoute **à la fin** de la conversation.
 - Avant de différer une capacité, demande-toi si elle doit **exister**. Claude peut trouver et appeler un outil caché.
 
 ## Le problème, avec des chiffres
 
-Tu branches cinq serveurs MCP courants sur un agent : GitHub, Slack, Sentry, Grafana et Splunk. Selon la documentation d'Anthropic, cela peut faire environ **55 000 tokens de définitions d'outils**, avant que l'utilisateur ait écrit un mot.
+Tu branches cinq MCP servers courants sur un agent : GitHub, Slack, Sentry, Grafana et Splunk. Selon la documentation d'Anthropic, cela peut faire environ **55 000 tokens de définitions d'outils**, avant que l'utilisateur ait écrit un mot.
 
 ```stack
 title: Ici, la découverte progressive libère 47 000 tokens
@@ -75,10 +75,10 @@ Une troisième question peut renverser la réponse : **que se passe-t-il si Clau
 |---|---|---|
 | 6 outils, tous utilisés dans chaque tâche | Charger | Une recherche ajouterait une étape et n'économiserait presque rien |
 | 140 outils, 3 ou 4 par tâche | Différer, sauf les 3 à 5 outils les plus fréquents | À chaque tâche, presque tout le catalogue est inutile |
-| Contrat de 60 000 tokens interrogé cent fois dans l'heure | Charger, avec un breakpoint de cache | Chaque question en a besoin, et la relecture en cache coûte peu |
+| Contrat de 60 000 tokens interrogé cent fois dans l'heure | Charger, avec un cache breakpoint | Chaque question en a besoin, et la relecture en cache coûte peu |
 | 30 procédures internes, une utilisée par demande | Mettre en Skills | Seules les descriptions restent présentes |
 | Dépôt de 2 millions de tokens | Laisser Claude chercher | Les plus grandes fenêtres s'arrêtent à un million de tokens |
-| « Ne jamais donner de conseil médical » | Écrire dans le system prompt, avec un garde-fou | La règle doit s'appliquer sans que Claude la cherche |
+| « Ne jamais donner de conseil médical » | Écrire dans le system prompt, avec un guardrail | La règle doit s'appliquer sans que Claude la cherche |
 
 **Tool search**, l'outil qui cherche les outils, devient intéressant à partir d'une dizaine d'outils, ou de **10 000 tokens** de définitions, ou quand Claude se trompe d'outil. Avec quelques outils toujours utilisés, tout charger reste le bon choix. Le guide des clients MCP conseille un seuil en part de la fenêtre, par exemple entre 1 et 5 %.
 
@@ -108,7 +108,7 @@ tools = [
 ]
 ```
 
-Si l'API joint elle-même ton serveur MCP (*MCP connector*), le réglage porte sur tout le serveur, avec des exceptions :
+Si l'API joint elle-même ton MCP server (*MCP connector*), le réglage porte sur tout le serveur, avec des exceptions :
 
 ```json
 {
@@ -126,13 +126,13 @@ Ce qu'il faut savoir pour s'en servir :
 - **Au moins un outil ne doit pas être différé.** L'outil de recherche ne se diffère jamais, donc il compte. Si tous les outils sont différés, l'API renvoie une erreur 400.
 - **Ta propre recherche est possible.** Ton outil renvoie des blocs `tool_reference`, qui nomment les outils trouvés. Il peut chercher par embeddings (par le sens plutôt que par les mots) ou filtrer selon les droits de l'utilisateur.
 - **La recherche intégrée s'exécute côté API**, dans la même requête. Tu paies une étape de génération en plus. Une recherche maison ajoute un aller-retour complet avec ton code.
-- **La recherche intégrée n'est pas disponible partout.** Elle demande un modèle Claude 4.5 ou plus récent. Fin 2026, les plateformes qui offrent la Messages API l'ont, avec deux exceptions. Le service `bedrock-runtime` d'AWS a deux API pour appeler un modèle : la recherche marche avec InvokeModel, pas avec Converse. Et la documentation de Claude Code indique que les déploiements Foundry hébergés sur Azure la refusent. Managed Agents ne la propose pas : réduis alors le catalogue avec une allowlist et des sous-agents.
+- **La recherche intégrée n'est pas disponible partout.** Elle demande un modèle Claude 4.5 ou plus récent. Fin 2026, les plateformes qui offrent la Messages API l'ont, avec deux exceptions. Le service `bedrock-runtime` d'AWS a deux API pour appeler un modèle : la recherche marche avec InvokeModel, pas avec Converse. Et la documentation de Claude Code indique que les déploiements Foundry hébergés sur Azure la refusent. Managed Agents ne la propose pas : réduis alors le catalogue avec une allowlist et des subagents.
 
 ::: example Quand l'étape en plus coûte trop cher
 Un assistant vocal doit commencer à répondre en moins de deux secondes. 90 % des demandes visent trois outils sur quarante. Différer les quarante impose une recherche à presque chaque appel, donc un silence que l'utilisateur entend. Si l'on charge ces trois outils et que l'on diffère les trente-sept autres, neuf réponses sur dix se passent de recherche. La contrainte limitante (*binding constraint*) est ici la latence, pas le contexte.
 :::
 
-Dans Claude Code et l'Agent SDK, tool search est actif par défaut et diffère les outils MCP. Claude voit toujours le **nom** de chaque outil et les instructions du serveur, mais pas les définitions. Avec `alwaysLoad: true` dans la configuration d'un serveur MCP, tous ses outils sont chargés d'office. La variable `ENABLE_TOOL_SEARCH` change ce réglage : `false` charge tout, et `auto` ne diffère qu'à partir de 10 % de la fenêtre.
+Dans Claude Code et l'Agent SDK, tool search est actif par défaut et diffère les outils MCP. Claude voit toujours le **nom** de chaque outil et les instructions du serveur, mais pas les définitions. Avec `alwaysLoad: true` dans la configuration d'un MCP server, tous ses outils sont chargés d'office. La variable `ENABLE_TOOL_SEARCH` change ce réglage : `false` charge tout, et `auto` ne diffère qu'à partir de 10 % de la fenêtre.
 
 ::: trap `defer_loading` n'allège pas la requête HTTP
 Tu envoies toujours toutes les définitions : l'API en a besoin pour chercher. Seul le contenu qui entre **dans le contexte du modèle** diminue. Si tu retires de `tools` un outil déjà découvert dans l'historique, l'API renvoie une erreur 400.
@@ -155,7 +155,7 @@ n2 -> n3 "SKILL.md y renvoie"
 n2 -> s "une étape lance un script"
 ```
 
-Dans Claude Code, la liste des descriptions tient par défaut dans **1 % de la fenêtre de contexte**, soit une vingtaine de descriptions de 100 tokens pour une fenêtre de 200 000. Au-delà, les Skills les moins utilisées ne gardent que leur nom, et Claude sait moins bien quand les ouvrir. Retire les Skills inutiles, ou augmente cette part avec le réglage `skillListingBudgetFraction`.
+Dans Claude Code, la liste des descriptions tient par défaut dans **1 % de la context window**, soit une vingtaine de descriptions de 100 tokens pour une fenêtre de 200 000. Au-delà, les Skills les moins utilisées ne gardent que leur nom, et Claude sait moins bien quand les ouvrir. Retire les Skills inutiles, ou augmente cette part avec le réglage `skillListingBudgetFraction`.
 
 Prenons 40 procédures de 4 000 tokens. Dans le system prompt, elles pèsent **160 000 tokens**. En Skills, il reste 40 descriptions d'environ 100 tokens, plus la procédure que Claude ouvre.
 
@@ -178,15 +178,15 @@ Tout repose sur le niveau 1. Quand Claude décide seul d'ouvrir une Skill, il n'
 
 Une Skill demande un environnement où Claude peut lire des fichiers et lancer des commandes. Claude Code l'offre. Sur l'API Claude, il faut ajouter l'outil **code execution**.
 
-::: example Skill, outil ou serveur MCP ?
-Un **outil** permet d'agir, par exemple de créer un ticket. Un **serveur MCP** distribue des outils à plusieurs applications. Une **Skill** apporte le savoir-faire : l'ordre des étapes, les contrôles, les règles de l'entreprise. Les trois se combinent : la Skill « clôture mensuelle » dit comment utiliser les outils du serveur comptable.
+::: example Skill, outil ou MCP server ?
+Un **outil** permet d'agir, par exemple de créer un ticket. Un **MCP server** distribue des outils à plusieurs applications. Une **Skill** apporte le savoir-faire : l'ordre des étapes, les contrôles, les règles de l'entreprise. Les trois se combinent : la Skill « clôture mensuelle » dit comment utiliser les outils du serveur comptable.
 :::
 
-## Recherche agentique : différer les documents
+## Agentic search : différer les documents
 
 Au lieu de coller des fichiers dans le prompt, tu donnes à Claude des **moyens de les trouver** : lister, chercher un motif, lire une plage de lignes. Le contexte garde des références légères (chemins, titres, identifiants), et le contenu n'entre que lorsqu'il sert. C'est le chargement au moment voulu (*just-in-time context*).
 
-Claude Code en donne l'exemple. Il charge `CLAUDE.md` au démarrage, parce que ses règles valent pour toute la session. Il ne charge pas le dépôt : il cherche, ouvre trois fichiers et lit les lignes utiles. C'est une stratégie **hybride** (*hybrid strategy*) : un petit socle chargé d'office, le reste au besoin. Elle convient quand une petite partie du contenu sert à chaque fois et que le reste est gros et rare. Ne la confonds pas avec la recherche hybride (*hybrid search*) d'un RAG.
+Claude Code en donne l'exemple. Il charge `CLAUDE.md` au démarrage, parce que ses règles valent pour toute la session. Il ne charge pas le dépôt : il cherche, ouvre trois fichiers et lit les lignes utiles. C'est une stratégie **hybride** (*hybrid strategy*) : un petit socle chargé d'office, le reste au besoin. Elle convient quand une petite partie du contenu sert à chaque fois et que le reste est gros et rare. Ne la confonds pas avec la hybrid search d'un RAG.
 
 Une mémoire persistante peut suivre la même règle, comme dans Claude Code. Un index court est lu au début, et chaque note détaillée s'ouvre quand une tâche la concerne. Voir [contexte et mémoire](#/m/contexte-memoire).
 
@@ -196,7 +196,7 @@ En échange, chaque recherche ajoute un tour d'attente. Sur un corpus où une re
 
 Les trois premiers mécanismes réduisent ce que tu donnes à Claude **au départ**. L'exécution de code réduit les **résultats d'outils**, qui peuvent finir par occuper presque tout le contexte d'un agent.
 
-Exemple : « trouve les erreurs de la dernière heure et ouvre un ticket par erreur distincte ». Avec des appels directs, Claude reçoit des milliers de lignes de logs, les relit à chaque tour, puis demande un appel d'outil par ticket. Avec l'exécution de code, il écrit un script :
+Exemple : « trouve les erreurs de la dernière heure et ouvre un ticket par erreur distincte ». Avec des appels directs, Claude reçoit des milliers de lignes de logs, les relit à chaque tour, puis demande un tool call par ticket. Avec l'exécution de code, il écrit un script :
 
 ```typescript
 const logs = await logging_getLogs({ level: "error", since: ilYaUneHeure });
@@ -238,7 +238,7 @@ Sur l'API Claude, cette idée s'appelle **programmatic tool calling**. Elle s'ap
 |---|---|---|---|---|
 | **Tool search** | Définitions d'outils | 3 à 5 outils et l'outil de recherche | Une étape de recherche | Le mot cherché n'est ni dans le nom ni dans la description |
 | **Skills** | Procédures, références, scripts | Nom et description | Une lecture de fichier | La description est vague, donc Claude n'ouvre jamais la Skill |
-| **Recherche agentique** | Documents, code | Arborescence, chemins | Plusieurs tours | Claude cherche au mauvais endroit, ou s'arrête trop tôt |
+| **Agentic search** | Documents, code | Arborescence, chemins | Plusieurs tours | Claude cherche au mauvais endroit, ou s'arrête trop tôt |
 | **Exécution de code** | Résultats intermédiaires | Script et résumé | Un passage en sandbox | Une erreur se cache dans des données que Claude n'a pas lues |
 
 ## L'effet sur le cache
@@ -278,7 +278,7 @@ On compte en équivalent de tokens d'entrée ordinaires, sur Opus ou Sonnet 5.6.
 
 - **Tout charger** : 55 000 tokens écrits au premier tour (68 750), puis relus 19 fois (52 250).
 - **Découvrir** : 8 000 tokens écrits (10 000), puis relus 19 fois (7 600).
-- **Une recherche** : 100 tokens de requête en sortie (500), plus la relecture de 20 000 tokens de contexte (1 000). Elle prend aussi environ une seconde : le délai du premier token, puis l'écriture de la requête.
+- **Une recherche** : 100 tokens de requête en sortie (500), plus la relecture de 20 000 tokens de contexte (1 000). Elle prend aussi environ une seconde : le time to first token, puis l'écriture de la requête.
 
 **Un agent d'accueil** fait 2 tours, utilise ses 8 outils à chaque demande et doit répondre en 2 secondes. Ses définitions pèsent 4 000 tokens. Avec la découverte, il les charge quand même, plus 500 tokens pour l'outil de recherche. Son contexte est de 5 000 tokens.
 
@@ -320,11 +320,11 @@ Un outil différé reste **appelable**. Une injection dans un document peut pous
 
 1. **Retirer** ce qui ne sert pas. Les logs le montrent, avec zéro appel en 90 jours.
 2. **Fusionner** les quasi-doublons. Un `search_issues` avec un paramètre `status` remplace trois outils.
-3. **Cloisonner** par rôle (*scoping*). Un sous-agent de facturation n'a que les outils de facturation.
+3. **Cloisonner** par rôle (*scoping*). Un subagent de facturation n'a que les outils de facturation.
 4. **Différer** ce qui reste, s'il est utile mais rare.
 
 ::: case L'agent d'exploitation et ses 140 outils
-**Situation.** Un agent d'astreinte est relié à neuf serveurs MCP, soit 140 outils et environ 98 000 tokens de définitions. Sur une fenêtre de 200 000 tokens, la compaction se déclenche au milieu des incidents. Dans 22 % des cas, l'agent prend le mauvais outil. Le cache fonctionne bien.
+**Situation.** Un agent d'astreinte est relié à neuf MCP servers, soit 140 outils et environ 98 000 tokens de définitions. Sur une fenêtre de 200 000 tokens, la compaction se déclenche au milieu des incidents. Dans 22 % des cas, l'agent prend le mauvais outil. Le cache fonctionne bien.
 
 **Ce qu'on élimine.** Le prix n'est pas la contrainte, puisque le cache fonctionne. Un modèle avec une fenêtre plus grande donnerait de la place, mais laisserait 140 outils en concurrence. Un guide de choix dans le system prompt prendrait encore de la place.
 

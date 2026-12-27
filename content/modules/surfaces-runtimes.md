@@ -67,7 +67,7 @@ br "Aucune offre" "Personne ne vend cette combinaison." plain
 | Surface | Qui opère | Identité et facture | Fonctions |
 |---|---|---|---|
 | **API Claude** | Anthropic | Clé d'API ou identité fédérée, contrat Anthropic | Le jeu le plus complet : c'est la référence |
-| **Claude Platform on AWS** | Anthropic | IAM (signature SigV4) ou clé d'API créée chez AWS, AWS Marketplace | Presque toutes. Il manque par exemple le fast mode et les tunnels MCP, qui ouvrent un accès à des serveurs MCP privés |
+| **Claude Platform on AWS** | Anthropic | IAM (signature SigV4) ou clé d'API créée chez AWS, AWS Marketplace | Presque toutes. Il manque par exemple le fast mode et les tunnels MCP, qui ouvrent un accès à des MCP servers privés |
 | **Amazon Bedrock** | AWS | IAM, facture AWS | Une partie, au calendrier d'AWS |
 | **Claude sur Google Cloud, géré par Anthropic** | Anthropic | IAM Google, sans clé d'API, Google Cloud Marketplace | Presque toutes, mais pas les tunnels MCP |
 | **Vertex AI**, renommé Agent Platform, puis Gemini platform (Claude sur Google Cloud, géré par Google) | Google | IAM Google, facture Google | Une partie, au calendrier de Google |
@@ -92,7 +92,7 @@ La disponibilité change souvent. Ce tableau reflète la documentation de fin 20
 | Recherche web côté serveur | Oui | Non | Version de base | Oui, version de base si Hosted on Azure |
 | Web fetch (lecture d'une page) côté serveur | Oui | Non | Non | Oui, version de base si Hosted on Azure |
 | Exécution de code, Skills par API, Files API | Oui | Non | Non | Seulement si Hosted on Anthropic |
-| MCP connector : l'API appelle elle-même un serveur MCP (bêta) | Oui | Non | Non | Oui |
+| MCP connector : l'API appelle elle-même un MCP server (bêta) | Oui | Non | Non | Oui |
 | Message Batches | Oui | Non : AWS a sa propre offre batch | Non : Google a sa propre offre batch | Non |
 | Managed Agents, service hébergé (bêta) | Oui | Oui, moins de fonctions | Non | Non |
 | `inference_geo` : choix de la zone d'inférence | Oui | Non | Non | Non |
@@ -142,7 +142,7 @@ Un juriste demande : « les données restent-elles en Europe ? ». Sépare la qu
 
 **La résidence** (*data residency*) est le lieu où les données sont traitées ou stockées. Fin 2026, le paramètre `inference_geo` accepte seulement `us` et `global`, à partir des modèles 4.6. Le réglage du workspace, qui fixe le lieu de stockage, n'offre que `us`. Foundry propose les deux mêmes zones, et la zone américaine y demande un déploiement « Hosted on Azure ». Pour imposer un calcul dans l'Union européenne, il reste donc deux clouds, et il faut y choisir le bon endpoint, car un endpoint **global** ne garantit aucune région :
 
-- **Amazon Bedrock** propose un profil d'inférence (*inference profile*) européen et, pour certains modèles, des endpoints d'une seule région. Appelle ce profil depuis une région de l'Union, comme Francfort. Depuis Londres ou Zurich, il peut aussi calculer sur place, donc hors de l'Union.
+- **Amazon Bedrock** propose un inference profile européen et, pour certains modèles, des endpoints d'une seule région. Appelle ce profil depuis une région de l'Union, comme Francfort. Depuis Londres ou Zurich, il peut aussi calculer sur place, donc hors de l'Union.
 - **Vertex AI** propose l'endpoint multi-région `eu`. Ses endpoints d'une seule région s'arrêtent à Sonnet 4.6.
 
 Vérifie enfin que ton modèle y est offert, sans le déduire d'un autre. Fin 2026, Opus 5.6 et Sonnet 5.6 n'ont pas de profil européen sur Bedrock, alors que Fable 5.2, Opus 5.5 et Sonnet 5.5 en ont un.
@@ -188,7 +188,7 @@ Le module [Agent SDK et Managed Agents](#/m/sdk-managed-agents) décrit chaque r
 | Où vit l'état de session | Dans ta base | Dans des fichiers locaux, à copier ailleurs | Dans le service |
 | Sandbox | À construire si besoin | Tes conteneurs | Fournie, ou la tienne. Sur Bedrock, toujours la tienne |
 | Qui répond d'une panne de la boucle | Toi | Toi | Anthropic, ou AWS sur Bedrock, mais le service est en bêta |
-| Délai du premier token | Le plus court | Il faut d'abord démarrer un sous-processus | Le conteneur se prépare dès la création de la session |
+| Time to first token | Le plus court | Il faut d'abord démarrer un sous-processus | Le conteneur se prépare dès la création de la session |
 | Compatible avec un accord ZDR | Oui, selon le modèle et les fonctions | Oui, selon le modèle et les fonctions. Les transcriptions sont chez toi | Non |
 | Effort de construction | Élevé dès qu'il faut des fichiers et une reprise | Moyen | Faible |
 
@@ -216,7 +216,7 @@ Essaie le simulateur : coche une obligation européenne et un agent long, regard
 
 **Ce qu'on élimine.** Sur Claude Platform on AWS, `inference_geo` ne propose pas l'Europe. Cette surface est donc éliminée, même si l'équipe la préfère. Un environnement `self_hosted` n'y change rien : il déplace les outils, pas l'inférence. L'API Claude est écartée pour la même raison.
 
-**Décision.** La surface est Amazon Bedrock, avec le profil d'inférence européen appelé depuis Francfort. L'équipe voulait Opus 5.6, mais il n'y est pas offert : elle prend Opus 5.5, qui réussit déjà ses evals. Le runtime est l'Agent SDK, dans le cluster Kubernetes de l'assureur sur AWS (EKS). Chaque dossier a son pod, sa session est copiée vers un stockage externe, et ses fichiers sont sur un volume chiffré. Le PDF et le tool use existent sur Bedrock. La recherche web côté serveur manque, mais l'agent n'en a pas besoin.
+**Décision.** La surface est Amazon Bedrock, avec le inference profile européen appelé depuis Francfort. L'équipe voulait Opus 5.6, mais il n'y est pas offert : elle prend Opus 5.5, qui réussit déjà ses evals. Le runtime est l'Agent SDK, dans le cluster Kubernetes de l'assureur sur AWS (EKS). Chaque dossier a son pod, sa session est copiée vers un stockage externe, et ses fichiers sont sur un volume chiffré. Le PDF et le tool use existent sur Bedrock. La recherche web côté serveur manque, mais l'agent n'en a pas besoin.
 
 **Ce qu'on n'a pas fait.** Managed Agents existe aussi sur Bedrock, dans des régions de l'Union européenne. L'équipe l'écarte aujourd'hui : il est en bêta, avec moins de fonctions, et elle veut garder l'historique des dossiers dans sa propre base. Le serveur Managed Agents auto-hébergé respecterait les deux contraintes, mais ce serait un service de plus à exploiter.
 :::

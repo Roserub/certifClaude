@@ -25,7 +25,7 @@
       "a": "Quand il est petit, stable, lisible par tous les utilisateurs, et interrogé assez souvent pour garder le cache chaud."
     },
     {
-      "q": "Quand choisir la recherche agentique ?",
+      "q": "Quand choisir la agentic search ?",
       "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, ou quand un bon moteur existe déjà, si le délai le permet. Ton code limite le nombre d'appels."
     },
     {
@@ -65,9 +65,9 @@
     {
       "id": "rag-01", "obj": ["A3.5"], "type": "single", "level": 2, "stem": "Un manuel de 120 000 tokens change une fois par trimestre, et tous les employés peuvent le lire. Il reçoit 40 questions par minute aux heures de bureau. La plupart demandent de croiser plusieurs chapitres. Quelle architecture choisir ?",
       "options": [
-        {"t": "Une recherche hybride avec reranking, qui envoie 20 passages à Claude", "ok": false, "why": "Elle peut manquer un des chapitres à croiser, et ajoute un pipeline à exploiter. Bon choix pour un corpus trop gros ou des droits différents selon le lecteur."},
+        {"t": "Une hybrid search avec reranking, qui envoie 20 passages à Claude", "ok": false, "why": "Elle peut manquer un des chapitres à croiser, et ajoute un pipeline à exploiter. Bon choix pour un corpus trop gros ou des droits différents selon le lecteur."},
         {"t": "Un outil de recherche confié à Claude, avec huit appels au plus", "ok": false, "why": "Plusieurs allers-retours pour un texte qui tient d'un bloc dans le contexte. Bon choix quand une recherche dépend du résultat de la précédente."},
-        {"t": "Le manuel entier dans le prompt, avec un breakpoint de cache à la fin", "ok": true, "why": "Il est petit, stable et lisible par tous. Avec 40 questions par minute, le cache reste chaud, et aucun chapitre ne manque."},
+        {"t": "Le manuel entier dans le prompt, avec un cache breakpoint à la fin", "ok": true, "why": "Il est petit, stable et lisible par tous. Avec 40 questions par minute, le cache reste chaud, et aucun chapitre ne manque."},
         {"t": "Un outil qui lit le manuel à la source au moment de la question", "ok": false, "why": "Le manuel change quatre fois par an, donc la lecture en direct n'apporte rien. Bon choix pour un stock ou un ticket en cours."}
       ],
       "takeaway": "Petit, stable, partagé, trafic dense : corpus complet avec cache, avant tout pipeline."
@@ -83,7 +83,7 @@
       "takeaway": "Identifiants exacts ratés, paraphrases réussies : il manque la recherche par mots."
     },
     {
-      "id": "rag-03", "obj": ["A3.5", "D2.4"], "type": "single", "level": 3, "stem": "Une recherche hybride couvre 9 000 rapports trimestriels, coupés en passages de 400 tokens. La question « croissance d'ACME au deuxième trimestre » devrait ramener ce passage : « Le chiffre d'affaires a progressé de 3 % sur la période. » Il sort après le rang 500 dans les deux listes. Quel changement traite la cause ?",
+      "id": "rag-03", "obj": ["A3.5", "D2.4"], "type": "single", "level": 3, "stem": "Une hybrid search couvre 9 000 rapports trimestriels, coupés en passages de 400 tokens. La question « croissance d'ACME au deuxième trimestre » devrait ramener ce passage : « Le chiffre d'affaires a progressé de 3 % sur la période. » Il sort après le rang 500 dans les deux listes. Quel changement traite la cause ?",
       "options": [
         {"t": "Écrire en tête de chaque passage une phrase qui le situe, puis réindexer", "ok": true, "why": "Le passage ne nomme ni ACME ni le trimestre, perdus à la découpe. La phrase les lui rend, dans les vecteurs comme dans BM25."},
         {"t": "Élargir la recherche à 150 candidats, puis les trier avec un reranker", "ok": false, "why": "Le passage est au-delà du rang 500, donc le reranker ne le verrait pas. Bon remède pour un passage trouvé mais mal classé."},

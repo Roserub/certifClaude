@@ -41,7 +41,7 @@ sources:
 - Un développeur peut ajouter ses entrées à une liste gérée. Pour l'en empêcher, ajoute le **verrou** de cette liste, une clé dont le nom a la forme `allowManaged…Only`.
 - Une règle de permission compare le texte d'une commande, la **sandbox** limite ce que la commande peut faire, une **gateway** contrôle le trafic vers le modèle. On les combine : c'est la défense en profondeur (*defense in depth*).
 - La politique de la console n'atteint pas une CI qui utilise une clé d'une autre organisation. Un **fichier dans l'image du runner** l'atteint.
-- Une Skill, un prompt ou un serveur MCP partagé a besoin d'un propriétaire, de conditions d'entrée et d'une date de retrait.
+- Une Skill, un prompt ou un MCP server partagé a besoin d'un propriétaire, de conditions d'entrée et d'une date de retrait.
 
 Ce module suppose connus les settings, les permission modes et les hooks, vus dans [les bases de Claude Code](#/m/claude-code-bases). « La console » désigne partout celle de claude.ai. La **Claude Console**, qui crée les clés API, est un autre produit.
 
@@ -78,7 +78,7 @@ dev -> eff "complète les listes"
 Le MDM livre quarante règles de permission depuis un an. Un collègue ajoute une seule clé dans la console : la version minimale de Claude Code. Dès la synchronisation suivante, la console devient le premier canal non vide, et les quarante règles cessent de s'appliquer, sans avertissement.
 :::
 
-Il y a deux remèdes : choisir un canal unique, ou fusionner les canaux en mettant `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. La plupart des listes s'additionnent alors, et le verrou le plus strict gagne. Les allowlists qui restreignent font exception, comme `allowedMcpServers` (les serveurs MCP permis) : chacune vient entière du canal le plus haut qui la définit.
+Il y a deux remèdes : choisir un canal unique, ou fusionner les canaux en mettant `managedSourcesBehavior` à `"merge"` dans le canal le plus haut. La plupart des listes s'additionnent alors, et le verrou le plus strict gagne. Les allowlists qui restreignent font exception, comme `allowedMcpServers` (les MCP servers permis) : chacune vient entière du canal le plus haut qui la définit.
 
 Certaines clés échappent à la règle du premier canal : Claude Code les lit dans **tous** les canaux gérés, même sans fusion. C'est le cas, par exemple, du verrou des domaines de la sandbox, d'`allowManagedMcpServersOnly`, de `deniedMcpServers`, de `maxEffortLevel` (l'effort maximal permis) et de la plupart des variables du bloc `env`. Les règles `permissions.deny` n'en font pas partie.
 
@@ -123,7 +123,7 @@ Quand un réglage contient une **valeur simple**, la valeur gérée l'emporte. Q
 |---|---|---|
 | Seules nos règles de permission comptent | `permissions.allow`, `permissions.deny` | `allowManagedPermissionRulesOnly` |
 | Seuls nos hooks tournent | `hooks` | `allowManagedHooksOnly` |
-| Seuls nos serveurs MCP approuvés se connectent | `allowedMcpServers` | `allowManagedMcpServersOnly` |
+| Seuls nos MCP servers approuvés se connectent | `allowedMcpServers` | `allowManagedMcpServersOnly` |
 | Seuls nos domaines sont joignables depuis Bash | `sandbox.network.allowedDomains` | `sandbox.network.allowManagedDomainsOnly` |
 
 `allowManagedPermissionRulesOnly` a deux effets de bord. Il écarte les règles écrites dans les fichiers du développeur et du dépôt, y compris leurs `deny` utiles : recopie celles-ci dans la politique. Il ignore aussi l'option `--allowedTools`, mais pas `--disallowedTools`, qui ne peut que restreindre. Un job de CI qui comptait sur `--allowedTools` perd donc son allowlist : place-la dans le fichier géré du runner.
@@ -157,25 +157,25 @@ Un hook géré sert surtout à **bloquer** une action avant qu'elle ait lieu (`P
 
 ## Empiler les contrôles
 
-Prends quatre chemins par lesquels un fichier peut sortir de la machine : la commande `curl`, la même cachée dans `sh -c`, un script Python qui ouvre une socket, un serveur MCP local.
+Prends quatre chemins par lesquels un fichier peut sortir de la machine : la commande `curl`, la même cachée dans `sh -c`, un script Python qui ouvre une socket, un MCP server local.
 
 ```stack
 title: Plus un contrôle agit bas dans le système, moins il laisse de chemins à une fuite
 caption: Quatre façons d'envoyer un fichier hors de la machine. Chaque ligne suppose un contrôle posé seul. En vert, les chemins fermés. En rouge, ceux qui restent ouverts.
 row "Règle deny sur curl : 1 chemin fermé sur 4"
 seg "curl" 10 ok
-seg "sh -c curl, script Python, serveur MCP" 30 danger
+seg "sh -c curl, script Python, MCP server" 30 danger
 row "Hook géré qui cherche curl : 2 sur 4"
 seg "curl, sh -c curl" 20 ok
-seg "script Python, serveur MCP" 20 danger
+seg "script Python, MCP server" 20 danger
 row "Sandbox, domaines gérés : 3 sur 4"
 seg "curl, sh -c curl, script Python" 30 ok
-seg "serveur MCP" 10 danger
+seg "MCP server" 10 danger
 row "Conteneur, réseau filtré : 4 sur 4"
 seg "les quatre chemins" 40 ok
 ```
 
-Garde quand même les trois premiers contrôles : ils ne servent pas qu'au réseau. La règle `deny` interdit à Claude un fichier, ou une commande telle qu'il l'écrit. Seule, elle n'arrête ni un script ni un serveur MCP qui ouvre ce fichier. Le hook journalise et vérifie une condition métier. La sandbox limite aussi les écritures. Un cinquième contrôle agit hors de la machine : les **droits du token** d'accès au dépôt. En lecture seule, il ne peut rien écrire dans le dépôt distant, même si tout le reste a cédé.
+Garde quand même les trois premiers contrôles : ils ne servent pas qu'au réseau. La règle `deny` interdit à Claude un fichier, ou une commande telle qu'il l'écrit. Seule, elle n'arrête ni un script ni un MCP server qui ouvre ce fichier. Le hook journalise et vérifie une condition métier. La sandbox limite aussi les écritures. Un cinquième contrôle agit hors de la machine : les **droits du token** d'accès au dépôt. En lecture seule, il ne peut rien écrire dans le dépôt distant, même si tout le reste a cédé.
 
 ### La sandbox comme condition de démarrage
 
@@ -188,12 +188,12 @@ La sandbox de Bash n'est **pas active par défaut**. Et si une dépendance manqu
 Pour le réseau, ajoute `sandbox.network.allowManagedDomainsOnly: true`. Sans ce verrou, c'est le permission mode qui décide pour un hôte hors liste : Claude Code pose la question en `default`, refuse en `dontAsk` et laisse passer en `bypassPermissions`.
 
 ::: trap La sandbox de Bash n'est pas une frontière de sécurité
-La documentation officielle le dit : un dépôt piégé, qui influence les commandes, peut la contourner. Elle ne couvre ni les hooks, ni les serveurs MCP locaux, ni les outils de fichiers et web de Claude. Un domaine autorisé peut aussi recevoir des données. Pour du code hostile, la frontière est un conteneur ou une VM, avec une sortie réseau filtrée.
+La documentation officielle le dit : un dépôt piégé, qui influence les commandes, peut la contourner. Elle ne couvre ni les hooks, ni les MCP servers locaux, ni les outils de fichiers et web de Claude. Un domaine autorisé peut aussi recevoir des données. Pour du code hostile, la frontière est un conteneur ou une VM, avec une sortie réseau filtrée.
 :::
 
 Sous Windows natif, la sandbox de Bash n'existe pas : avec `failIfUnavailable`, Claude Code n'y démarre plus, et il faut passer par WSL2.
 
-### Contrôler les serveurs MCP
+### Contrôler les MCP servers
 
 | Besoin | Mécanisme |
 |---|---|
@@ -318,7 +318,7 @@ Par défaut, chaque clé devient un label sur chaque série de métriques : quar
 
 **Ventiler par personne.** Avec un compte Claude, les données portent l'e-mail de la personne. Avec une clé API ou un cloud tiers, elles ne portent qu'un identifiant anonyme, `user.id` : ajoute l'identité dans la même variable, poste par poste (`enduser.id=…`), ou passe par une gateway qui identifie chacun.
 
-**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un appel d'outil a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lis-le par équipe pour corriger ta politique. Si l'équipe checkout approuve à la main 300 commandes Bash par semaine, il manque sans doute une règle `allow` (`OTEL_LOG_TOOL_DETAILS`, décrit plus bas, montre lesquelles). Si les refus de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne montre pas tous les refus : une lecture bloquée par une règle `deny` n'en produit en général pas.
+**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un tool call a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lis-le par équipe pour corriger ta politique. Si l'équipe checkout approuve à la main 300 commandes Bash par semaine, il manque sans doute une règle `allow` (`OTEL_LOG_TOOL_DETAILS`, décrit plus bas, montre lesquelles). Si les refusals de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne montre pas tous les refusals : une lecture bloquée par une règle `deny` n'en produit en général pas.
 
 Prends trois précautions :
 
@@ -340,15 +340,15 @@ claude -p "Relis le diff de cette branche. Rends les défauts bloquants." \
   --output-format json
 ```
 
-| Risque en CI | Garde-fou |
+| Risque en CI | Guardrail |
 |---|---|
 | L'agent tente une action que personne n'a prévue | `dontAsk` et une allowlist courte |
-| Le dépôt apporte ses hooks et ses serveurs MCP | `--setting-sources user`, qui ignore les réglages du dépôt, ou `--bare`, qui en lit encore les règles et le bloc `env` |
+| Le dépôt apporte ses hooks et ses MCP servers | `--setting-sources user`, qui ignore les réglages du dépôt, ou `--bare`, qui en lit encore les règles et le bloc `env` |
 | L'agent tourne en boucle et la dépense monte | `--max-budget-usd`, un plafond calculé sur une estimation, et le délai maximal du job |
 | Une pull request externe fait sortir un secret | Un premier job analyse avec un token en lecture et, pour seul secret, l'accès au modèle, dont `claude -p` a besoin. Un second publie |
 | Quelqu'un ajoute `--dangerously-skip-permissions` au workflow | `permissions.disableBypassPermissionsMode: "disable"` dans le `managed-settings.json` de l'image du runner |
 
-L'auteur d'un workflow peut défaire les quatre premiers garde-fous. Le cinquième est hors de sa portée à deux conditions : il ne choisit pas l'image, et le job n'a ni les droits root ni `sudo`, qui permettraient de modifier ce fichier. Le découpage en deux jobs est expliqué dans [sans surveillance](#/m/sans-surveillance).
+L'auteur d'un workflow peut défaire les quatre premiers guardrails. Le cinquième est hors de sa portée à deux conditions : il ne choisit pas l'image, et le job n'a ni les droits root ni `sudo`, qui permettraient de modifier ce fichier. Le découpage en deux jobs est expliqué dans [sans surveillance](#/m/sans-surveillance).
 
 ### La même politique dans l'Agent SDK
 
@@ -372,7 +372,7 @@ const revue = query({
         maxTurns: 15,
       },
     },
-    hooks: { PreToolUse: [{ hooks: [journaliser] }] },  // journalise les appels d'outils
+    hooks: { PreToolUse: [{ hooks: [journaliser] }] },  // journalise les tool calls
     maxBudgetUsd: 2,
   },
 });
@@ -398,13 +398,13 @@ Retiens quatre points pour l'examen :
 
 ## Gouverner ce qui est partagé
 
-Un prompt copié dans douze dépôts devient douze prompts différents. Plus un objet partagé **peut agir**, comme un serveur MCP, plus les conditions doivent être strictes.
+Un prompt copié dans douze dépôts devient douze prompts différents. Plus un objet partagé **peut agir**, comme un MCP server, plus les conditions doivent être strictes.
 
 | Objet | Exigences de qualité | Exigences de sûreté | Au moment du retrait |
 |---|---|---|---|
 | Prompt ou `CLAUDE.md` commun | Un cas d'usage, des exemples testés, une version | Aucun secret, aucune règle qui devrait être un hook | Il est retiré du dépôt source |
 | Skill | Des evals avec et sans la Skill | Une relecture des scripts embarqués | Elle est retirée de la marketplace **et** désinstallée des postes |
-| Serveur MCP | Des noms d'outils sans ambiguïté, des messages d'erreur utiles | Lecture seule d'abord, moindre privilège (*least privilege*), identité par personne, journal d'audit | Il quitte l'allowlist gérée et entre dans `deniedMcpServers` |
+| MCP server | Des noms d'outils sans ambiguïté, des messages d'erreur utiles | Lecture seule d'abord, moindre privilège (*least privilege*), identité par personne, journal d'audit | Il quitte l'allowlist gérée et entre dans `deniedMcpServers` |
 
 Le cycle est le même pour les trois :
 
@@ -416,7 +416,7 @@ Le cycle est le même pour les trois :
 
 Un plugin retiré de la marketplace continue de tourner là où il est installé. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json` : une fois sa copie de la marketplace à jour, le poste le désinstalle au démarrage d'une session. Un plugin imposé par les managed settings se retire dans ces réglages.
 
-**L'exception.** Une équipe a parfois une bonne raison de ne pas suivre la règle. Un refus la pousse vers un outil non déclaré, un accord oral vide la règle de son sens. Écris donc une exception (*waiver*). Exemple : l'équipe mobile veut un serveur MCP dont la revue n'est pas finie.
+**L'exception.** Une équipe a parfois une bonne raison de ne pas suivre la règle. Un refusal la pousse vers un outil non déclaré, un accord oral vide la règle de son sens. Écris donc une exception (*waiver*). Exemple : l'équipe mobile veut un MCP server dont la revue n'est pas finie.
 
 - **Demandeur et raison** : l'équipe mobile, qui doit tester sur de vrais appareils.
 - **Propriétaire** : une personne nommée, qui répond du risque.
@@ -434,9 +434,9 @@ caption: Un écart est une équipe qui ne suit pas la pratique commune. Borner, 
 x "Besoins différents selon l'équipe" "peu" "beaucoup"
 y "Gravité d'un écart" "faible" "forte"
 tl "Imposer" "Protection des secrets, modes interdits, route vers le modèle" danger
-tr "Borner" "Serveurs MCP approuvés, modèles permis" claude
+tr "Borner" "MCP servers approuvés, modèles permis" claude
 bl "Proposer un défaut" "Modèle de départ, format des commits" ok
-br "Laisser libre" "Skills métier, sous-agents, style de travail" plain
+br "Laisser libre" "Skills métier, subagents, style de travail" plain
 ```
 
 La politique se déploie comme du code : versionnée dans git, relue, puis essayée sur un groupe pilote. Sur une offre Enterprise, la console accepte une configuration par groupe. Ces configurations **ne fusionnent pas** : un membre en reçoit une seule, la mieux classée. Une interdiction commune doit donc figurer dans chacune, et dans la configuration générale.
@@ -475,5 +475,5 @@ La politique se déploie comme du code : versionnée dans git, relue, puis essay
 | Usage par équipe | OpenTelemetry, avec `OTEL_RESOURCE_ATTRIBUTES` fixé pour chaque groupe |
 | Lancement en CI | `dontAsk`, allowlist courte, réglages du dépôt ignorés, budget |
 | Agent SDK | `settingSources: []` écarte les réglages du dépôt et de l'utilisateur, pas les managed settings |
-| Sous-agent | Sans `tools`, il hérite des outils de la session ouverts aux sous-agents, MCP compris. Certains, comme `AskUserQuestion`, lui sont retirés |
+| Subagent | Sans `tools`, il hérite des outils de la session ouverts aux subagents, MCP compris. Certains, comme `AskUserQuestion`, lui sont retirés |
 | Preuve qu'un outil aide | Défauts échappés, délai de livraison, taux de rollback |

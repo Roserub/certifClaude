@@ -19,7 +19,7 @@
   },
   {
    "dessin": "outils",
-   "devant": "Refus, coupure, mauvais ancrage : un seul remède ?"
+   "devant": "Refusal, coupure, mauvais ancrage : un seul remède ?"
   }
  ],
  "portes": {
@@ -88,7 +88,7 @@
     "cas": [
      {
       "b": "Claude a reçu autre chose",
-      "s": "Harness (ton code autour du modèle) : prompt mal assemblé, historique coupé, raison d'arrêt ignorée, cache.",
+      "s": "Harness (ton code autour du modèle) : prompt mal assemblé, historique coupé, stop reason ignorée, cache.",
       "oui": [
        0
       ]
@@ -202,7 +202,7 @@
      },
      {
       "b": "Contexte faux, intermittent",
-      "s": "Environnement instable : timeout, course entre appels, index en mise à jour, routage vers deux versions.",
+      "s": "Environnement instable : timeout, course entre appels, index en mise à jour, routing vers deux versions.",
       "oui": [
        0
       ],
@@ -286,22 +286,22 @@
      }
     ],
     "retenir": [
-     "Demande d'abord ce qui a changé : superpose la qualité et l'historique de déploiement, corpus et serveurs MCP compris.",
+     "Demande d'abord ce qui a changé : superpose la qualité et l'historique de déploiement, corpus et MCP servers compris.",
      "Ton code peut faire passer Claude pour faible : arguments coupés par max_tokens, texte après un résultat d'outil, stop_reason ignoré.",
      "Deux consignes contraires : écris laquelle passe avant et quand, pas une troisième règle."
     ],
     "schema": true
    }
   },
-  "le-refus-et-l-ancrage-rate": {
+  "le-refusal-et-l-ancrage-rate": {
    "dessin": "croix",
-   "accroche": "Trois refus se ressemblent. L'un vient de ton code.",
-   "lien": "Deux classes de panne sont souvent corrigées au mauvais endroit : le refus et l'ancrage.",
+   "accroche": "Trois refusal se ressemblent. L'un vient de ton code.",
+   "lien": "Deux classes de panne sont souvent corrigées au mauvais endroit : le refusal et l'ancrage.",
    "voir": {
-    "q": "D'où vient ce refus ?",
+    "q": "D'où vient ce refusal ?",
     "signes": [
      [
-      "Classifieur",
+      "Classifier",
       "bouclier"
      ],
      [
@@ -309,14 +309,14 @@
       "claude"
      ],
      [
-      "Garde-fou",
+      "Guardrail",
       "barriere"
      ]
     ],
     "cas": [
      {
       "b": "stop_reason: refusal",
-      "s": "Classifieur de sûreté : lis stop_details.category. Une demande légitime passe souvent sur un autre modèle ; reasoning_extraction : change le prompt.",
+      "s": "Classifier de sûreté : lis stop_details.category. Une demande légitime passe souvent sur un autre modèle ; reasoning_extraction : change le prompt.",
       "oui": [
        0
       ]
@@ -330,7 +330,7 @@
      },
      {
       "b": "Sortie bonne, bloquée après",
-      "s": "Ton garde-fou de sortie écarte à tort une réponse valide : c'est lui qu'il faut corriger.",
+      "s": "Ton guardrail de sortie écarte à tort une réponse valide : c'est lui qu'il faut corriger.",
       "oui": [
        2
       ]
@@ -345,7 +345,7 @@
     ],
     "retenir": [
      "Ancrage raté (réponse mal appuyée sur ses sources), quatre étapes : corpus, retrieval, génération, citation.",
-     "Pour trouver le déclencheur d'un refus, rejoue en retirant une seule pièce. Une erreur 400 ou 429 n'est pas un refus."
+     "Pour trouver le déclencheur d'un refusal, rejoue en retirant une seule pièce. Une erreur 400 ou 429 n'est pas un refusal."
     ]
    }
   },
@@ -378,7 +378,7 @@
       ]
      },
      {
-      "b": "Sous-agent : « terminé »",
+      "b": "Subagent : « terminé »",
       "s": "Lis la consigne, sa trace, son compte rendu, puis la synthèse. Exige des preuves : clause, page, chiffres.",
       "oui": [
        1
@@ -393,7 +393,7 @@
      }
     ],
     "retenir": [
-     "En multi-agents, la première étape où l'information disparaît est celle à corriger ; pense à l'attente circulaire et au sous-agent hors périmètre.",
+     "En multi-agents, la première étape où l'information disparaît est celle à corriger ; pense à l'attente circulaire et au subagent hors périmètre.",
      "Une plainte sur « le modèle » se vérifie d'abord dans le harness, et par cohorte."
     ],
     "schema": true
@@ -472,11 +472,11 @@
   "diag-05": "pannes-multi-tours-multi-agents-et-non-deterministes",
   "diag-06": "pannes-multi-tours-multi-agents-et-non-deterministes",
   "diag-07": "pannes-multi-tours-multi-agents-et-non-deterministes",
-  "diag-08": "le-refus-et-l-ancrage-rate",
+  "diag-08": "le-refusal-et-l-ancrage-rate",
   "diag-09": "la-methode-etape-par-etape",
   "diag-10": "la-methode-etape-par-etape",
   "diag-11": "la-methode-etape-par-etape",
-  "diag-12": "le-refus-et-l-ancrage-rate",
+  "diag-12": "le-refusal-et-l-ancrage-rate",
   "diag-13": "la-methode-etape-par-etape"
  },
  "moqueries": [

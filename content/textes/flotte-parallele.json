@@ -207,7 +207,7 @@
     "q": "Quel mécanisme ?",
     "signes": [
      [
-      "Sous-agents",
+      "Subagents",
       "claude"
      ],
      [
@@ -227,7 +227,7 @@
     "cas": [
      {
       "b": "Explorer trois modules",
-      "s": "Sous-agents : Claude délègue et ne reçoit que leurs rapports.",
+      "s": "Subagents : Claude délègue et ne reçoit que leurs rapports.",
       "oui": [
        0
       ]

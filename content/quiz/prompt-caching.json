@@ -44,7 +44,7 @@
       "q": "Quel contenu va dans une Skill plutôt que dans le préfixe en cache ?",
       "a": "Un contenu stable mais utile à peu de requêtes. Un contenu stable et utile à presque toutes va dans le préfixe."
     },
-    { "q": "Comment calculer le taux de lecture du cache, et quand s'inquiéter ?",
+    { "q": "Comment calculer le cache hit rate, et quand s'inquiéter ?",
       "a": "Lecture / (entrée hors cache + écriture + lecture), sur tous les tours. Sous 80 % environ sur une boucle d'agent assez longue, cherche ce qui casse le préfixe. Un taux bas est normal au premier tour, ou si les requêtes ont peu de contenu en commun." }
   ],
   "questions": [
@@ -123,11 +123,11 @@
       "id": "caching-08", "obj": ["D6.1", "A2.5"], "type": "single", "level": 3, "stem": "Un agent tourne sur Opus, avec 150 000 tokens d'historique en cache. Un tour sur cinq consiste à reformater un extrait de 500 tokens, sans rapport avec le reste de l'historique. L'équipe veut faire baisser le coût de ces tours. Quelle conception convient ?",
       "options": [
         {"t": "Envoyer ces tours à Haiku, dans la même conversation", "ok": false, "why": "Le cache est propre à chaque modèle, donc Haiku paierait l'écriture des 150 000 tokens. Acceptable avec un historique très court."},
-        {"t": "Confier l'extrait à un sous-agent Haiku, sans l'historique", "ok": true, "why": "Le sous-agent ne lit que ses consignes et 500 tokens, à un tarif plus bas. La conversation principale garde son cache."},
+        {"t": "Confier l'extrait à un subagent Haiku, sans l'historique", "ok": true, "why": "Le subagent ne lit que ses consignes et 500 tokens, à un tarif plus bas. La conversation principale garde son cache."},
         {"t": "Résumer l'historique, puis continuer la conversation avec Haiku", "ok": false, "why": "Tous les autres tours passeraient aussi sur Haiku, avec des détails en moins. Bon choix si Opus n'était plus nécessaire."},
         {"t": "Garder Opus et baisser l'effort de la requête pour ces tours", "ok": false, "why": "L'historique serait encore relu au tarif d'Opus, et changer l'effort de la requête peut faire perdre le cache. Bon levier, par message, si ces tours dépendaient de l'historique."}
       ],
-      "takeaway": "Un modèle, un cache. Pour utiliser un modèle moins cher, isole la sous-tâche dans un sous-agent."
+      "takeaway": "Un modèle, un cache. Pour utiliser un modèle moins cher, isole la sous-tâche dans un subagent."
     },
     {
       "id": "caching-09", "obj": ["A2.5"], "type": "single", "level": 2, "stem": "Le system prompt d'un assistant contient 3 000 tokens de règles communes, puis 60 procédures de 2 000 tokens, une par métier. Une demande n'utilise qu'une procédure. Claude confond parfois deux procédures proches. Le cache des règles communes doit rester partagé entre les métiers. Quel emballage corrige la confusion ?",
@@ -151,7 +151,7 @@
     },
     {
       "id": "caching-11", "obj": ["A4.6"], "type": "single", "level": 2,
-      "stem": "Un tableau de bord affiche le taux de lecture du cache de quatre usages. Tous posent un breakpoint et dépassent la taille minimale à mettre en cache. Lequel signale le plus probablement un préfixe cassé ?",
+      "stem": "Un tableau de bord affiche le cache hit rate de quatre usages. Tous posent un breakpoint et dépassent la taille minimale à mettre en cache. Lequel signale le plus probablement un préfixe cassé ?",
       "options": [
         {"t": "Une boucle d'agent de deux tours, avec un taux de 45 %", "ok": false, "why": "Le premier tour écrit tout et ne relit rien, donc près de la moitié est normale. Ce taux inquiéterait sur une longue boucle."},
         {"t": "Un rapport lancé une fois par jour, avec un taux de 0 %", "ok": false, "why": "L'entrée expire bien avant le lendemain, même avec une durée d'une heure. Le préfixe peut être intact."},

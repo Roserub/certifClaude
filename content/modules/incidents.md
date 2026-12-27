@@ -36,8 +36,8 @@ Un service classique tombe souvent en panne bruyamment : 500, pods en CrashLoopB
 
 | Habitude SRE | Ce qui change avec Claude |
 |---|---|
-| L'alerte part des erreurs et de la latence | Il faut aussi des signaux de **qualité** et d'**action** : refus, réponses sans source, nombre de remboursements |
-| On annule le dernier déploiement de code | Le changement peut être un prompt, un index, une description d'outil, un serveur MCP tiers ou un modèle |
+| L'alerte part des erreurs et de la latence | Il faut aussi des signaux de **qualité** et d'**action** : refusal, réponses sans source, nombre de remboursements |
+| On annule le dernier déploiement de code | Le changement peut être un prompt, un index, une description d'outil, un MCP server tiers ou un modèle |
 | Rétablir le service arrête le dommage | Les courriels envoyés, la mémoire écrite et les fiches modifiées restent |
 | Un test reproduit la panne | La panne n'apparaît souvent que dans une **part** des essais. On la rejoue N fois, voir [le diagnostic](#/m/diagnostic) |
 | Les logs disent ce qui s'est passé | Il faut la trace complète, avec ses contraintes de confidentialité |
@@ -69,7 +69,7 @@ Range tes signaux en quatre familles, et vérifie que chaque famille a au moins 
 | Famille | Exemples | Ce qu'elle attrape |
 |---|---|---|
 | **Technique** | 429, 529 et autres 5xx, latence totale, time to first token (TTFT) | Panne du fournisseur, quota, réseau |
-| **Contenu** | Taux de refus, réponses coupées, réponses sans citation, score d'un juge LLM sur un échantillon | Régression de prompt, de modèle ou de corpus |
+| **Contenu** | Taux de refusal, réponses coupées, réponses sans citation, score d'un LLM-as-judge sur un échantillon | Régression de prompt, de modèle ou de corpus |
 | **Action** | Remboursements par heure, courriels envoyés, écritures refusées | Un agent qui agit trop, ou à tort |
 | **Usage** | Tokens par tâche, tours par session, coût par client | Boucle d'agent, abus, cache perdu |
 
@@ -155,7 +155,7 @@ v -> g "non"
 
 ### Ce qu'un kill switch doit être
 
-C'est un interrupteur que le harness lit **à chaque appel**. On le change sans déploiement, par outil et par client. Le contrôle est dans le code : l'outil n'est plus exécuté, et Claude reçoit un résultat clair, par exemple « indisponible, transmets à un conseiller ». Un outil serveur, comme la recherche web, s'exécute chez Anthropic : l'interrupteur doit alors le retirer de la requête. Une phrase dans le prompt (« n'utilise plus cet outil ») n'est pas un kill switch.
+C'est un interrupteur que le harness lit **à chaque appel**. On le change sans déploiement, par outil et par client. Le contrôle est dans le code : l'outil n'est plus exécuté, et Claude reçoit un résultat clair, par exemple « indisponible, transmets à un conseiller ». Un server tool, comme la recherche web, s'exécute chez Anthropic : l'interrupteur doit alors le retirer de la requête. Une phrase dans le prompt (« n'utilise plus cet outil ») n'est pas un kill switch.
 
 Actionne-le lors d'un exercice, par exemple chaque trimestre, en production et à une heure calme.
 
@@ -167,7 +167,7 @@ Prompt, identifiant du modèle, définitions d'outils, réglages et version de l
 
 Un rollback a trois limites :
 
-- **Les sessions en cours gardent leur configuration.** Avec Managed Agents, une session est attachée à une version de l'agent à sa création. Revenir en arrière protège donc les nouvelles sessions. Dans une session ouverte, on peut changer les outils et les serveurs MCP, pas le modèle ni le system prompt : interromps-la et remplace-la.
+- **Les sessions en cours gardent leur configuration.** Avec Managed Agents, une session est attachée à une version de l'agent à sa création. Revenir en arrière protège donc les nouvelles sessions. Dans une session ouverte, on peut changer les outils et les MCP servers, pas le modèle ni le system prompt : interromps-la et remplace-la.
 - **Le cache de l'ancienne version a souvent expiré** (il dure 5 minutes par défaut). L'entrée hors cache monte donc le temps de le réécrire. Vérifie ta marge de quota avant de déplacer tout le trafic.
 - **Les données écrites restent.** Mémoire, fiches et courriels demandent leur propre réparation.
 
@@ -277,9 +277,9 @@ Escalade     SEV1 : responsable d'incident et équipe sécurité, tout de suite
 |---|---|---|---|---|
 | **429 en hausse** | Débit, montée trop rapide ou plafond de dépense ? | Voir la fiche complète plus bas | La version, si elle consomme plus de tokens par tâche | Plafond de dépense : tout de suite, à la personne qui peut le relever |
 | **529 en hausse** | Tes mesures d'abord, puis la page d'état | Retry borné, puis fallback testé ou file d'attente | Retour par étapes vers le modèle principal | Plus de 15 min malgré le mode dégradé : responsable d'incident |
-| **Refus en hausse** (`stop_reason: "refusal"`) | Quel motif dans `stop_details` ? Le prompt, le modèle ou le type de demande a-t-il changé ? | Selon le motif : un autre modèle déjà testé, ou un humain | L'ensemble versionné, si le début suit un déploiement | Plus de 30 min au double du taux habituel : responsable de l'agent. Demandes hostiles : équipe sécurité |
+| **Refusal en hausse** (`stop_reason: "refusal"`) | Quel motif dans `stop_details` ? Le prompt, le modèle ou le type de demande a-t-il changé ? | Selon le motif : un autre modèle déjà testé, ou un humain | L'ensemble versionné, si le début suit un déploiement | Plus de 30 min au double du taux habituel : responsable de l'agent. Demandes hostiles : équipe sécurité |
 | **Qualité en baisse**, sans erreur | Déploiement, index, nouveau type de demandes ? Lancer l'eval | Réponses sourcées uniquement, ou validation humaine | L'ensemble versionné, ou l'index de la veille | Score encore sous le seuil après le rollback : responsable de l'agent |
-| **Outil ou serveur MCP en panne** | Les échecs (`is_error`) viennent-ils d'un seul outil ? Le service répond-il hors de Claude ? | Couper cet outil. L'agent dit ce qu'il ne peut pas faire | La version du serveur MCP, si elle vient de changer | Plus de 15 min, ou une écriture au résultat inconnu : équipe qui tient ce service |
+| **Outil ou MCP server en panne** | Les échecs (`is_error`) viennent-ils d'un seul outil ? Le service répond-il hors de Claude ? | Couper cet outil. L'agent dit ce qu'il ne peut pas faire | La version du MCP server, si elle vient de changer | Plus de 15 min, ou une écriture au résultat inconnu : équipe qui tient ce service |
 
 Pour l'outil en panne, le danger est la **réponse de mémoire** : sans la base des commandes, Claude peut donner un délai plausible et faux. Ton code renvoie donc un résultat avec `is_error: true` et une consigne claire : « Suivi des commandes indisponible. Dis-le au client, n'estime aucun délai, propose un rappel. » Limite aussi les nouveaux essais, car Claude peut rappeler l'outil.
 

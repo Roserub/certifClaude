@@ -64,7 +64,7 @@
     ],
     "retenir": [
      "Un LLM lit consignes et données dans le même canal. Qu'un contenu lu ne soit pas un ordre est une forte tendance de Claude, pas une garantie.",
-     "Indirecte : isole le contenu non fiable et retire un côté du trio dangereux (données privées, contenu non fiable, communication externe)."
+     "Indirecte : isole le contenu non fiable et retire un côté du lethal trifecta (données privées, contenu non fiable, communication externe)."
     ]
    }
   },
@@ -180,7 +180,7 @@
      }
     ],
     "retenir": [
-     "Trio dangereux : données privées, contenu non fiable, communication externe. Retire complètement un côté ; une coupe partielle (allowlist) réduit sans annuler.",
+     "Lethal trifecta : données privées, contenu non fiable, communication externe. Retire complètement un côté ; une coupe partielle (allowlist) réduit sans annuler.",
      "Une sortie, c'est toute action dont un tiers voit l'effet : URL, image, lien, DNS, registre de paquets, écriture publique, recherche web.",
      "Une allowlist réseau autorise un hôte, pas une opération : on peut aussi publier sur un registre autorisé."
     ],
@@ -257,8 +257,8 @@
       ]
      },
      {
-      "b": "Classifieur qui filtre",
-      "s": "En partie, il rate des attaques. S'il répond autre chose qu'un « false » clair (refus, délai, erreur), retiens le texte.",
+      "b": "Classifier qui filtre",
+      "s": "En partie, il rate des attaques. S'il répond autre chose qu'un « false » clair (refusal, délai, erreur), retiens le texte.",
       "v": [
        [
         50,
@@ -277,7 +277,7 @@
       ]
      },
      {
-      "b": "Serveur MCP tiers",
+      "b": "MCP server tiers",
       "s": "Désactive tous ses outils par défaut (default_config), puis active-les par leur nom : un outil ajouté demain reste fermé.",
       "v": [
        [
@@ -290,7 +290,7 @@
     "retenir": [
      "Ne mets pas tes consignes dans un tool_result : Claude peut les prendre pour une injection. Place-les dans un message utilisateur qui suit.",
      "Lire du texte hostile et agir : deux agents, le premier ne transmet que des champs typés validés par le code. Sinon, approbation humaine avant l'irréversible.",
-     "Token passthrough interdit. SSRF : un serveur MCP donne à ton client une adresse interne, fais passer les sorties par un proxy."
+     "Token passthrough interdit. SSRF : un MCP server donne à ton client une adresse interne, fais passer les sorties par un proxy."
     ],
     "note": "Barres illustratives : oui, en partie ou non, comme dans le module."
    }

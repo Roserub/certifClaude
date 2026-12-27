@@ -23,7 +23,7 @@
   }
  ],
  "portes": {
-  "le-point-de-depart-un-llm-augmente": {
+  "le-point-de-depart-un-augmented-llm": {
    "dessin": "ampoule",
    "accroche": "Et si un seul appel suffisait ?",
    "lien": "Avant tout patron, regarde la brique de base qui les compose tous.",
@@ -257,7 +257,7 @@
       "outils"
      ],
      [
-      "Sous-agent",
+      "Subagent",
       "ruche"
      ],
      [
@@ -275,14 +275,14 @@
      },
      {
       "b": "Action avec des droits",
-      "s": "Un outil ou un serveur MCP : le code contrôle les arguments et les accès.",
+      "s": "Un outil ou un MCP server : le code contrôle les arguments et les accès.",
       "oui": [
        1
       ]
      },
      {
       "b": "Gros travail, seul le résultat",
-      "s": "Un sous-agent : il a son propre contexte et ne rend que sa réponse finale.",
+      "s": "Un subagent : il a son propre contexte et ne rend que sa réponse finale.",
       "oui": [
        2
       ]
@@ -346,7 +346,7 @@
      },
      {
       "b": "Procédure écrite et approuvée",
-      "s": "Une Skill à version figée, relue et publiée. Elle se combine avec un workflow qui tient l'ordre.",
+      "s": "Une Skill à pinned version, relue et publiée. Elle se combine avec un workflow qui tient l'ordre.",
       "oui": [
        1
       ]
@@ -362,7 +362,7 @@
     ],
     "retenir": [
      "Un point d'arrêt ne se pose qu'à un endroit que ton code connaît.",
-     "« Dix équipes » et « une seule source de vérité » : Skill ou serveur MCP commun, avec un propriétaire.",
+     "« Dix équipes » et « une seule source de vérité » : Skill ou MCP server commun, avec un propriétaire.",
      "Choix de départ : un appel outillé, sinon workflow si les étapes sont connues, sinon agent si Claude peut vérifier ce qu'il fait."
     ],
     "schema": true

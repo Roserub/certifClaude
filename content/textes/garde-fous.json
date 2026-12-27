@@ -3,7 +3,7 @@
  "minute": [
   {
    "dessin": "feuille",
-   "devant": "Une consigne dans le prompt : garde-fou ou conseil ?"
+   "devant": "Une consigne dans le prompt : guardrail ou conseil ?"
   },
   {
    "dessin": "carte",
@@ -27,7 +27,7 @@
   }
  ],
  "portes": {
-  "le-garde-fou-commence-hors-du-prompt": {
+  "le-guardrail-commence-hors-du-prompt": {
    "dessin": "panneau",
    "accroche": "Cent tests parfaits, puis 2 000 euros partent",
    "lien": "Commence par une question simple : ta consigne empêche-t-elle vraiment quoi que ce soit ?",
@@ -39,7 +39,7 @@
       "feuille"
      ],
      [
-      "Classifieur",
+      "Classifier",
       "filtre"
      ],
      [
@@ -56,7 +56,7 @@
       ]
      },
      {
-      "b": "Classifieur",
+      "b": "Classifier",
       "s": "Un modèle qui trie les textes : il est mesurable et gère les cas flous, mais laisse passer une part des cas.",
       "oui": [
        1
@@ -71,7 +71,7 @@
      }
     ],
     "retenir": [
-     "Un garde-fou est un contrôle hors du modèle. Ordre de préférence : retirer la capacité, borner les droits, règle déterministe, classifieur, surveillance."
+     "Un guardrail est un contrôle hors du modèle. Ordre de préférence : retirer la capacité, borner les droits, règle déterministe, classifier, surveillance."
     ]
    }
   },
@@ -145,7 +145,7 @@
       "serveur"
      ],
      [
-      "Classifieur",
+      "Classifier",
       "filtre"
      ]
     ],
@@ -179,7 +179,7 @@
      },
      {
       "b": "Abus découpé en messages",
-      "s": "Le classifieur doit lire la conversation entière et la réponse en préparation, pas le dernier message seul.",
+      "s": "Le classifier doit lire la conversation entière et la réponse en préparation, pas le dernier message seul.",
       "oui": [
        3
       ]
@@ -270,7 +270,7 @@
     "schema": true
    }
   },
-  "quand-le-garde-fou-tombe-en-panne": {
+  "quand-le-guardrail-tombe-en-panne": {
    "dessin": "porte",
    "accroche": "Le vigile s'évanouit. La porte s'ouvre ou se ferme ?",
    "lien": "Ton filtre est réglé. Et le jour où il ne répond plus ?",
@@ -309,8 +309,8 @@
       ]
      },
      {
-      "b": "Classifieur qui refuse",
-      "s": "stop_reason: \"refusal\" au lieu du JSON : compte ce refus comme « à bloquer », puis lis la catégorie.",
+      "b": "Classifier qui refuse",
+      "s": "stop_reason: \"refusal\" au lieu du JSON : compte ce refusal comme « à bloquer », puis lis la catégorie.",
       "oui": [
        1
       ]
@@ -324,12 +324,12 @@
     "schema": true
    }
   },
-  "la-latence-d-un-garde-fou": {
+  "la-latence-d-un-guardrail": {
    "dessin": "sablier",
    "accroche": "Le contrôle qui ne fait attendre presque personne",
-   "lien": "Un garde-fou prend aussi du temps. Où le placer sans faire attendre ?",
+   "lien": "Un guardrail prend aussi du temps. Où le placer sans faire attendre ?",
    "voir": {
-    "q": "Classifieur de 400 ms : en série ou en parallèle ?",
+    "q": "Classifier de 400 ms : en série ou en parallèle ?",
     "jauges": [
      "Attente",
      "Tokens perdus"
@@ -366,7 +366,7 @@
      },
      {
       "b": "Blocages fréquents",
-      "s": "En parallèle, tu paies les tokens des requêtes bloquées. S'il y en a beaucoup et que le délai tient en série, garde le classifieur en série.",
+      "s": "En parallèle, tu paies les tokens des requêtes bloquées. S'il y en a beaucoup et que le délai tient en série, garde le classifier en série.",
       "v": [
        [
         100,
@@ -386,10 +386,10 @@
     "schema": true
    }
   },
-  "refus-et-fallback": {
+  "refusal-et-fallback": {
    "dessin": "croix",
    "accroche": "HTTP 200, et pourtant c'est non",
-   "lien": "Dernier cas : c'est Claude, ou le classifieur d'Anthropic, qui refuse.",
+   "lien": "Dernier cas : c'est Claude, ou le classifier d'Anthropic, qui refuse.",
    "voir": {
     "q": "stop_reason: \"refusal\" : que fais-tu ?",
     "signes": [
@@ -420,7 +420,7 @@
      },
      {
       "b": "Relancer cinq fois",
-      "s": "Le même modèle refusera le plus souvent encore : reformuler en boucle attaque ton propre garde-fou.",
+      "s": "Le même modèle refusera le plus souvent encore : reformuler en boucle attaque ton propre guardrail.",
       "non": [
        1
       ]
@@ -441,7 +441,7 @@
      }
     ],
     "retenir": [
-     "Teste stop_reason avant de lire le contenu. Compte les refus à part, les taux d'erreur ne les voient pas.",
+     "Teste stop_reason avant de lire le contenu. Compte les refusals à part, les taux d'erreur ne les voient pas.",
      "Retire le tour refusé de l'historique. Prévois un mode dégradé."
     ]
    }
@@ -454,14 +454,14 @@
  "indices": {
   "garde-fous-01": "partir-du-chemin-d-abus",
   "garde-fous-02": "regler-un-filtre-avec-un-calcul",
-  "garde-fous-03": "quand-le-garde-fou-tombe-en-panne",
+  "garde-fous-03": "quand-le-guardrail-tombe-en-panne",
   "garde-fous-04": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-05": "regler-un-filtre-avec-un-calcul",
-  "garde-fous-06": "quand-le-garde-fou-tombe-en-panne",
-  "garde-fous-07": "la-latence-d-un-garde-fou",
+  "garde-fous-06": "quand-le-guardrail-tombe-en-panne",
+  "garde-fous-07": "la-latence-d-un-guardrail",
   "garde-fous-08": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-09": "les-couches-et-ce-qu-elles-valent",
-  "garde-fous-10": "refus-et-fallback",
+  "garde-fous-10": "refusal-et-fallback",
   "garde-fous-11": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-12": "les-couches-et-ce-qu-elles-valent"
  },

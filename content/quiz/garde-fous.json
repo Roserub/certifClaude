@@ -1,16 +1,16 @@
 {
   "cards": [
     {
-      "q": "Pourquoi une consigne du system prompt n'est-elle pas un garde-fou ?",
+      "q": "Pourquoi une consigne du system prompt n'est-elle pas un guardrail ?",
       "a": "Elle passe par le même canal que l'attaque : du texte, lu par un modèle probabiliste. Elle réduit la fréquence d'un problème sans rien empêcher."
     },
     {
-      "q": "Où place-t-on un garde-fou par rapport à un chemin d'abus ?",
+      "q": "Où place-t-on un guardrail par rapport à un chemin d'abus ?",
       "a": "Au point où l'usage abusif et l'usage légitime se séparent le plus nettement : souvent un argument d'outil, une identité ou un destinataire, rarement les mots du message."
     },
     {
       "q": "Quel est l'ordre de préférence des contrôles ?",
-      "a": "Retirer la capacité, borner les droits, poser une règle déterministe, ajouter un classifieur, puis surveiller."
+      "a": "Retirer la capacité, borner les droits, poser une règle déterministe, ajouter un classifier, puis surveiller."
     },
     {
       "q": "Fail open ou fail closed : comment choisir ?",
@@ -25,7 +25,7 @@
       "a": "Le code 2. Un script qui plante avec le code 1 n'arrête rien par défaut."
     },
     {
-      "q": "Que doit lire un classifieur pour voir une demande découpée ou déguisée ?",
+      "q": "Que doit lire un classifier pour voir une demande découpée ou déguisée ?",
       "a": "La conversation entière et la réponse en préparation. Message par message, une demande découpée sur plusieurs tours ou habillée en fiction paraît banale."
     },
     {
@@ -42,15 +42,15 @@
     },
     {
       "q": "Que faire si le petit modèle de filtrage répond avec `stop_reason: \"refusal\"` ?",
-      "a": "Compter ce refus comme un verdict « à bloquer » : lire l'absence de JSON comme « rien à signaler » laisserait passer le pire message. Lis ensuite `stop_details.category` : `reasoning_extraction` vient en général de ton prompt, pas d'une attaque."
+      "a": "Compter ce refusal comme un verdict « à bloquer » : lire l'absence de JSON comme « rien à signaler » laisserait passer le pire message. Lis ensuite `stop_details.category` : `reasoning_extraction` vient en général de ton prompt, pas d'une attaque."
     },
     {
       "q": "Quel est le risque d'une allowlist réseau ?",
       "a": "Autoriser un domaine autorise toutes ses fonctions. Un stockage cloud joignable permet aussi d'écrire dans le compte d'un attaquant."
     },
     {
-      "q": "Comment réduire la latence d'un classifieur d'entrée sans perdre la protection ?",
-      "a": "Le lancer en parallèle de la génération et retenir la sortie et tout appel d'outil jusqu'au verdict."
+      "q": "Comment réduire la latence d'un classifier d'entrée sans perdre la protection ?",
+      "a": "Le lancer en parallèle de la génération et retenir la sortie et tout tool call jusqu'au verdict."
     },
     {
       "q": "Pourquoi des pseudonymes stables plutôt que des étoiles pour les PII ?",
@@ -69,8 +69,8 @@
       "a": "Claude écrit `[IBAN_1]` dans l'appel. Le code de l'outil le remplace par le vrai IBAN juste avant d'appeler la banque, puis masque la réponse avec la même table."
     },
     {
-      "q": "Qu'est-ce que contourner un refus, et que fait-on à la place ?",
-      "a": "C'est reformuler en boucle, ou essayer les modèles un par un jusqu'à ce que l'un accepte. À la place : un seul fallback si la demande est légitime, sinon un message clair et un humain. On suit aussi les refus par utilisateur."
+      "q": "Qu'est-ce que contourner un refusal, et que fait-on à la place ?",
+      "a": "C'est reformuler en boucle, ou essayer les modèles un par un jusqu'à ce que l'un accepte. À la place : un seul fallback si la demande est légitime, sinon un message clair et un humain. On suit aussi les refusals par utilisateur."
     }
   ],
   "questions": [
@@ -99,9 +99,9 @@
           "why": "L'abus et l'usage normal ont les mêmes mots, seul le titulaire diffère. La règle s'applique dans le code, sans dépendre de ce que Claude a cru."
         },
         {
-          "t": "Faire lire la conversation à un classifieur, qui bloque les demandes sur un tiers",
+          "t": "Faire lire la conversation à un classifier, qui bloque les demandes sur un tiers",
           "ok": false,
-          "why": "Une demande bien tournée passe encore, et une question sur un compte partagé peut être bloquée. Un classifieur convient quand seul le sens du texte trahit l'abus."
+          "why": "Une demande bien tournée passe encore, et une question sur un compte partagé peut être bloquée. Un classifier convient quand seul le sens du texte trahit l'abus."
         }
       ],
       "takeaway": "Place le contrôle là où l'abus et l'usage légitime diffèrent, ici l'identité et non le texte."
@@ -168,7 +168,7 @@
           "why": "Un délai dépassé bloque bien l'appel, mais ici le service répond vite, par une erreur. L'exception laisserait encore passer le virement. Ce réglage aide contre un service qui ne répond plus."
         }
       ],
-      "takeaway": "Un garde-fou sur l'irréversible se conçoit fail closed, et on vérifie son comportement en panne."
+      "takeaway": "Un guardrail sur l'irréversible se conçoit fail closed, et on vérifie son comportement en panne."
     },
     {
       "id": "garde-fous-04",
@@ -214,10 +214,10 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de trésorerie prépare des virements de 1 000 à 500 000 euros, surtout vers des fournisseurs habituels. Un classifieur bloque 97 % des bénéficiaires frauduleux. Une fraude coûte 80 000 euros en moyenne, et l'argent ne revient pas. Que recommandes-tu ?",
+      "stem": "Un agent de trésorerie prépare des virements de 1 000 à 500 000 euros, surtout vers des fournisseurs habituels. Un classifier bloque 97 % des bénéficiaires frauduleux. Une fraude coûte 80 000 euros en moyenne, et l'argent ne revient pas. Que recommandes-tu ?",
       "options": [
         {
-          "t": "Abaisser le seuil du classifieur, et offrir un recours aux fournisseurs bloqués",
+          "t": "Abaisser le seuil du classifier, et offrir un recours aux fournisseurs bloqués",
           "ok": false,
           "why": "On bloquerait plus de fournisseurs réels, et une part des fraudes passerait encore. Ce réglage convient quand une erreur se corrige."
         },
@@ -246,30 +246,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un petit modèle classe chaque message entrant et renvoie `{\"harmful\": true|false}`. Le code bloque quand la valeur est `true`, et laisse passer sinon. Au test, les messages anodins ou ambigus, courts ou longs, sont bien classés. Les plus dangereux atteignent l'agent principal, et la réponse du classifieur ne contient alors aucun JSON. Quelle cause est la plus probable ?",
+      "stem": "Un petit modèle classe chaque message entrant et renvoie `{\"harmful\": true|false}`. Le code bloque quand la valeur est `true`, et laisse passer sinon. Au test, les messages anodins ou ambigus, courts ou longs, sont bien classés. Les plus dangereux atteignent l'agent principal, et la réponse du classifier ne contient alors aucun JSON. Quelle cause est la plus probable ?",
       "options": [
         {
-          "t": "Le classifieur atteint `max_tokens`, et son JSON est coupé avant la fin",
+          "t": "Le classifier atteint `max_tokens`, et son JSON est coupé avant la fin",
           "ok": false,
           "why": "Une coupure toucherait aussi les messages longs, qui sont bien classés. Elle laisserait aussi un début de JSON."
         },
         {
-          "t": "Le classifieur reçoit des 429 à la pointe, et le code avale l'erreur",
+          "t": "Le classifier reçoit des 429 à la pointe, et le code avale l'erreur",
           "ok": false,
           "why": "Un rate limit toucherait des messages au hasard, pas les plus dangereux."
         },
         {
-          "t": "Le classifieur manque d'exemples dangereux, et se trompe de catégorie",
+          "t": "Le classifier manque d'exemples dangereux, et se trompe de catégorie",
           "ok": false,
           "why": "Une erreur de classement donnerait un JSON valide avec `false`. Ici, il n'y a pas de JSON."
         },
         {
-          "t": "Le classifieur refuse de répondre, et le code y voit un feu vert",
+          "t": "Le classifier refuse de répondre, et le code y voit un feu vert",
           "ok": true,
-          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refus doit compter comme un verdict « à bloquer »."
+          "why": "Un message vraiment dangereux peut déclencher `stop_reason: \"refusal\"`. Ce refusal doit compter comme un verdict « à bloquer »."
         }
       ],
-      "takeaway": "Toute réponse inattendue d'un classifieur de sûreté vaut un blocage. Lis ensuite la catégorie du refus pour en trouver la cause."
+      "takeaway": "Toute réponse inattendue d'un classifier de sûreté vaut un blocage. Lis ensuite la catégorie du refusal pour en trouver la cause."
     },
     {
       "id": "garde-fous-07",
@@ -278,20 +278,20 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un chatbot public passe chaque message dans un classifieur d'entrée de 400 ms, avant d'appeler Claude. Le premier mot arrive en 1,3 seconde, pour un objectif de 2 secondes. Depuis un défi lancé sur un réseau social, 45 % des messages sont des abus, que le classifieur bloque bien. La facture inquiète la direction, et l'agent peut créer des tickets. Quelle architecture retenir ?",
+      "stem": "Un chatbot public passe chaque message dans un classifier d'entrée de 400 ms, avant d'appeler Claude. Le premier mot arrive en 1,3 seconde, pour un objectif de 2 secondes. Depuis un défi lancé sur un réseau social, 45 % des messages sont des abus, que le classifier bloque bien. La facture inquiète la direction, et l'agent peut créer des tickets. Quelle architecture retenir ?",
       "options": [
         {
-          "t": "Lancer le classifieur d'abord, et n'appeler Claude qu'une fois le verdict favorable rendu",
+          "t": "Lancer le classifier d'abord, et n'appeler Claude qu'une fois le verdict favorable rendu",
           "ok": true,
           "why": "L'objectif est déjà tenu, et près d'une génération sur deux est évitée. Aucun ticket ne part avant le verdict."
         },
         {
-          "t": "Lancer classifieur et génération ensemble, et retenir texte et outils jusqu'au verdict",
+          "t": "Lancer classifier et génération ensemble, et retenir texte et outils jusqu'au verdict",
           "ok": false,
           "why": "On paierait des générations perdues sur 45 % des messages, pour un délai qui convient déjà. Bon choix si les blocages étaient rares et le premier mot trop lent."
         },
         {
-          "t": "Lancer classifieur et génération ensemble, et effacer la réponse si le verdict est mauvais",
+          "t": "Lancer classifier et génération ensemble, et effacer la réponse si le verdict est mauvais",
           "ok": false,
           "why": "Un ticket a pu être créé, et il ne s'efface pas avec l'écran. Ce choix se discute pour un outil interne sans effet externe."
         },
@@ -301,7 +301,7 @@
           "why": "Claude travaillerait sur chaque abus avant tout contrôle. Ce montage convient quand le danger est dans la sortie, pas dans l'entrée."
         }
       ],
-      "takeaway": "Un classifieur en parallèle fait gagner du temps, mais paie les générations bloquées. Avec beaucoup d'abus et du temps devant soi, garde-le en série."
+      "takeaway": "Un classifier en parallèle fait gagner du temps, mais paie les générations bloquées. Avec beaucoup d'abus et du temps devant soi, garde-le en série."
     },
     {
       "id": "garde-fous-08",
@@ -324,7 +324,7 @@
           "why": "L'outil ne rend plus la liste des clients, quel que soit le texte de la facture."
         },
         {
-          "t": "Examiner chaque facture avec un classifieur, avant que Claude la lise",
+          "t": "Examiner chaque facture avec un classifier, avant que Claude la lise",
           "ok": false,
           "why": "Il réduit le nombre de factures piégées qui passent. Une fois Claude trompé, il ne protège plus rien."
         },
@@ -348,7 +348,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Deux produits partent en production : une FAQ publique sans outil, et un agent interne qui modifie la configuration des routeurs, pour des techniciens habilités. Le responsable veut une même pile de garde-fous « pour simplifier ». Quelle répartition vise le pire cas de chaque produit ?",
+      "stem": "Deux produits partent en production : une FAQ publique sans outil, et un agent interne qui modifie la configuration des routeurs, pour des techniciens habilités. Le responsable veut une même pile de guardrails « pour simplifier ». Quelle répartition vise le pire cas de chaque produit ?",
       "options": [
         {
           "t": "FAQ : filtres de contenu. Agent : mêmes filtres, avec un seuil plus strict",
@@ -385,7 +385,7 @@
         {
           "t": "Augmenter `max_tokens`, puis relancer la requête une seule fois",
           "ok": false,
-          "why": "Ce serait la correction si `stop_reason` valait `max_tokens`. Un refus ne vient pas d'un manque de place."
+          "why": "Ce serait la correction si `stop_reason` valait `max_tokens`. Un refusal ne vient pas d'un manque de place."
         },
         {
           "t": "Espacer les relances avec un backoff exponentiel et du jitter",
@@ -393,7 +393,7 @@
           "why": "Le backoff convient à une surcharge ou à un rate limit, que le temps résout. Ici, le contenu ne change pas d'un essai à l'autre."
         },
         {
-          "t": "Essayer un modèle de secours, et compter les refus à part",
+          "t": "Essayer un modèle de secours, et compter les refusals à part",
           "ok": true,
           "why": "Le même modèle refusera le plus souvent encore. Un autre peut traiter un faux positif, et le compteur révèle une dérive."
         },
@@ -403,7 +403,7 @@
           "why": "C'est le remède à la catégorie `reasoning_extraction`. La catégorie observée est `cyber`."
         }
       ],
-      "takeaway": "Un refus est un résultat à traiter, pas une erreur à relancer."
+      "takeaway": "Un refusal est un résultat à traiter, pas une erreur à relancer."
     },
     {
       "id": "garde-fous-11",
@@ -430,7 +430,7 @@
           "why": "Chatbot, application et appels directs passent tous par ce service. La règle porte sur le montant, donc ni la langue ni le format ne la contournent."
         },
         {
-          "t": "Faire relire la conversation entière et la réponse par un classifieur plus capable",
+          "t": "Faire relire la conversation entière et la réponse par un classifier plus capable",
           "ok": false,
           "why": "Il verrait mieux une demande découpée ou déguisée, avec une part d'erreurs. Un appel direct n'a pas de conversation à relire."
         }

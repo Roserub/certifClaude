@@ -15,7 +15,7 @@
       "flux": [["taches", "claude", "turq"], ["claude", "http", "turq"]], "on": ["taches", "claude", "http"],
       "blocs": { "taches": "ttttttt" }, "txt": { "http": "100 %", "reussies": "?" }, "val": { "budget": 1 },
       "ecran": "POST /v1/messages  [v]200[/]\nPOST /v1/messages  [v]200[/]\nPOST /v1/messages  [v]200[/]\n\nerreurs HTTP   [v]0 %[/]\nlatence p95    [v]normale[/]" },
-    { "leg": "Lis le contenu : une tâche sur sept a échoué. Un refus, une coupure ou un prix inventé reste un 200. <b>Livrée ne veut pas dire réussie.</b>",
+    { "leg": "Lis le contenu : une tâche sur sept a échoué. Un refusal, une coupure ou un prix inventé reste un 200. <b>Livrée ne veut pas dire réussie.</b>",
       "flux": [["taches", "claude", "rouge"], [["claude", "http", "turq"], ["claude", "reussies", "rouge", "1 ratée sur 7"]]], "on": ["taches", "claude", "http", "reussies"], "mal": ["reussies"],
       "blocs": { "taches": "ttttxtt" }, "txt": { "reussies": "86 %" },
       "ecran": "[j]// trois tâches ratées[/]\nHTTP  stop_reason\n200   [r]refusal[/]\n200   [r]max_tokens[/]\n200   end_turn\n      [r]« 29 € » : prix inventé[/]" },

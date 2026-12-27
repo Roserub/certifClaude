@@ -64,7 +64,7 @@
     ],
     "retenir": [
      "Traduis chaque obligation en trois colonnes : exigence vérifiable, contrôle d'architecture, preuve.",
-     "Claude n'est qu'un endroit où la donnée est copiée : logs, index, mémoire et serveurs MCP comptent aussi."
+     "Claude n'est qu'un endroit où la donnée est copiée : logs, index, mémoire et MCP servers comptent aussi."
     ],
     "schema": true
    }

@@ -223,15 +223,15 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de synthèse annonce un chiffre d'affaires publié en hausse de 12 %, alors que la hausse publiée est de 4 %. Dans la trace, un sous-agent a lu le rapport annuel et transmis à l'orchestrateur : « + 12 % hors effets de change, + 4 % publiés, rapport annuel, page 4 ». L'orchestrateur a rédigé la synthèse. Que corriger ?",
+      "stem": "Un agent de synthèse annonce un chiffre d'affaires publié en hausse de 12 %, alors que la hausse publiée est de 4 %. Dans la trace, un subagent a lu le rapport annuel et transmis à l'orchestrateur : « + 12 % hors effets de change, + 4 % publiés, rapport annuel, page 4 ». L'orchestrateur a rédigé la synthèse. Que corriger ?",
       "options": [
         {
-          "t": "Le retour du sous-agent, qui doit joindre à chaque chiffre sa définition et sa source",
+          "t": "Le retour du subagent, qui doit joindre à chaque chiffre sa définition et sa source",
           "ok": false,
           "why": "Son message contenait déjà les deux chiffres, leur définition et la page. Bonne correction s'il avait transmis « croissance de 12 % »."
         },
         {
-          "t": "La recherche du sous-agent, qui doit ramener le rapport annuel avant la presse",
+          "t": "La recherche du subagent, qui doit ramener le rapport annuel avant la presse",
           "ok": false,
           "why": "Il a bien lu le rapport annuel. Bonne correction si le taux publié manquait dans ses sources."
         },
@@ -372,7 +372,7 @@
         {
           "t": "Ajouter les fiches de suivi des transporteurs à la recherche documentaire",
           "ok": false,
-          "why": "La donnée vient d'un appel d'outil, pas d'un document. Bonne correction quand le bon passage manque dans l'index."
+          "why": "La donnée vient d'un tool call, pas d'un document. Bonne correction quand le bon passage manque dans l'index."
         },
         {
           "t": "Contrôler que chaque affirmation est soutenue, y compris par un résultat d'outil",

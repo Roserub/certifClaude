@@ -45,7 +45,7 @@ seg "Texte de la réponse" 50 claude "2,5 s"
 | Mesure | Ce qu'elle dit | Compte surtout pour |
 |---|---|---|
 | **Time to first token** (TTFT) | Le délai avant le premier token, même si c'est du thinking | Isoler la lecture du prompt |
-| **Premier contenu visible** (*time to first visible token*) | Le délai avant le premier texte ou le premier appel d'outil utile | Un chat, un assistant vocal |
+| **Premier contenu visible** (*time to first visible token*) | Le délai avant le premier texte ou le premier tool call utile | Un chat, un assistant vocal |
 | **Latence totale** (*time to last token*) | Le délai jusqu'à la fin de la réponse, ou de toute la tâche | Un agent, un programme qui attend |
 | **Vitesse de sortie** (*output tokens per second*) | Le nombre de tokens par seconde entre le premier et le dernier | Les réponses longues |
 
@@ -113,7 +113,7 @@ client.messages.create(                       # au démarrage du service, avant 
 ### Moins attendre la génération
 
 - **Décris la forme de sortie.** Demander une décision et deux raisons plutôt qu'une longue note réduit directement les tokens. Demande en premier ce qui sert à agir. Pour modifier un long document, ne fais pas réécrire tout le texte : demande seulement les passages modifiés, dans une forme fixe (texte à trouver, texte de remplacement), et laisse ton code les appliquer et valider le résultat. Une génération de 40 secondes peut tomber à 2.
-- **Baisse l'effort**, type de requête par type de requête. L'effort agit sur le thinking, le nombre d'appels d'outils et, selon le modèle, la longueur du texte. Garde-le plus haut pour les cas difficiles, et vérifie chaque niveau sur l'eval. Sur les modèles qui l'acceptent, l'effort par message (bêta) permet de le changer d'un tour à l'autre sans perdre le cache.
+- **Baisse l'effort**, type de requête par type de requête. L'effort agit sur le thinking, le nombre de tool calls et, selon le modèle, la longueur du texte. Garde-le plus haut pour les cas difficiles, et vérifie chaque niveau sur l'eval. Sur les modèles qui l'acceptent, l'effort par message (bêta) permet de le changer d'un tour à l'autre sans perdre le cache.
 - **Ne prends pas l'effort pour un plafond.** C'est une orientation donnée au modèle, pas un nombre de tokens. La limite dure est `max_tokens` pour un appel, et le plafond de tours ou de durée posé par ton code pour une tâche. Un effort trop bas peut même **allonger** le total. Exemple : un appel tombe de 8 à 5 secondes, mais l'agent en fait 5 au lieu de 3, et 30 % des tâches sont à refaire au lieu de 5 %. Une tâche réussie passe de 25 secondes (3 × 8 ÷ 0,95) à 36 (5 × 5 ÷ 0,70). Mesure donc la durée par **tâche réussie**, pas par appel.
 - **Change de modèle.** Un modèle plus petit a souvent un TTFT plus court et une sortie plus rapide. La **tâche** n'est pas toujours plus rapide pour autant. Dans une mesure d'Anthropic, Haiku 5.5 sort près de quatre fois plus de tokens par seconde qu'Opus 5.5, mais en écrit presque trois fois plus par tâche. Un modèle qui écrit davantage ou fait deux tours de plus perd son avance : compare des secondes par tâche réussie.
 - **Fast mode** (`speed: "fast"`). Le même modèle, avec les mêmes capacités, sort jusqu'à 2,5 fois plus de tokens par seconde, pour le double du prix. Ce mode agit sur la vitesse de sortie, pas sur le TTFT. Il n'existe que sur certains modèles et certaines plateformes, et le réglage peut y changer de forme : vérifie avant de le proposer. Il a ses propres rate limits et ne se combine pas avec le batch, l'envoi par lots. Les deux vitesses ne partagent pas le cache : basculer vers la vitesse standard après une erreur 429 (quota dépassé) oblige donc à relire le prompt sans cache.
@@ -149,7 +149,7 @@ seg "gagné" 2.7 plain "2,7 s"
 ```
 
 ```python
-if r.stop_reason != "tool_use":                          # refus ou réponse coupée :
+if r.stop_reason != "tool_use":                          # refusal ou réponse coupée :
     return                                               # n'exécute aucun outil
 appels = [b for b in r.content if b.type == "tool_use"]
 sorties = await asyncio.gather(*(executer(b, timeout=5) for b in appels),
@@ -164,7 +164,7 @@ messages += [
 ]
 ```
 
-Garde cinq réflexes. Vérifie `stop_reason` : après un refus ou une réponse coupée, n'exécute aucun outil. Fixe un `timeout` par outil. Rends un résultat pour chaque appel, même en échec, sinon l'API refuse la requête suivante. Ne lance pas en parallèle des actions qui ont un ordre ou un effet de bord. Vérifie que `disable_parallel_tool_use` n'est pas resté à `true`. Pour des sous-tâches indépendantes, des sous-agents en parallèle ramènent l'attente à celle de la plus lente, mais ils consomment en général plus de tokens.
+Garde cinq réflexes. Vérifie `stop_reason` : après un refusal ou une réponse coupée, n'exécute aucun outil. Fixe un `timeout` par outil. Rends un résultat pour chaque appel, même en échec, sinon l'API refuse la requête suivante. Ne lance pas en parallèle des actions qui ont un ordre ou un effet de bord. Vérifie que `disable_parallel_tool_use` n'est pas resté à `true`. Pour des sous-tâches indépendantes, des subagents en parallèle ramènent l'attente à celle de la plus lente, mais ils consomment en général plus de tokens.
 
 **Un seul outil est lent, ou chacun attend le résultat du précédent.** Le parallèle ne sert alors à rien. Il reste deux leviers :
 
@@ -210,9 +210,9 @@ t -> t3
 b -> b2
 ```
 
-Le streaming a ses limites. Une sortie JSON lue par un programme n'est en général utilisable qu'à la fin. Un garde-fou qui doit valider la réponse entière avant affichage annule le bénéfice : c'est un choix à faire entre sécurité et réactivité. Et pendant que le modèle réfléchit, l'écran reste vide : par défaut, les modèles récents ne renvoient pas le texte de leur thinking. Demande-leur un résumé à afficher, avec `display: "summarized"` dans le réglage `thinking`, ou fais patienter par un message de l'application (« je consulte ta commande »).
+Le streaming a ses limites. Une sortie JSON lue par un programme n'est en général utilisable qu'à la fin. Un guardrail qui doit valider la réponse entière avant affichage annule le bénéfice : c'est un choix à faire entre sécurité et réactivité. Et pendant que le modèle réfléchit, l'écran reste vide : par défaut, les modèles récents ne renvoient pas le texte de leur thinking. Demande-leur un résumé à afficher, avec `display: "summarized"` dans le réglage `thinking`, ou fais patienter par un message de l'application (« je consulte ta commande »).
 
-Dans une boucle d'agent, le streaming peut aussi faire gagner un peu de temps réel : ton code lance chaque outil dès que son appel est arrivé en entier, sans attendre la fin de la réponse. Réserve cette avance aux lectures, car la réponse peut encore finir par un refus.
+Dans une boucle d'agent, le streaming peut aussi faire gagner un peu de temps réel : ton code lance chaque outil dès que son appel est arrivé en entier, sans attendre la fin de la réponse. Réserve cette avance aux lectures, car la réponse peut encore finir par un refusal.
 
 ## Lever la contrainte limitante, au moindre coût
 
@@ -233,7 +233,7 @@ Quand un système a plusieurs défauts, une seule contrainte empêche souvent de
 
 Dans un [RAG](#/m/rag), le retrieval est la recherche des passages à donner à Claude. La **profondeur de retrieval** (*retrieval depth*) est le nombre `k` de passages transmis. Elle règle trois choses à la fois. Un `k` élevé augmente la chance d'avoir la bonne information, allonge la lecture (ces passages changent à chaque question, donc le cache ne les couvre pas) et ajoute du bruit qui peut dégrader la réponse.
 
-Mesure le recall@k (la part des bonnes sources présentes dans les `k` passages) et la qualité des réponses pour plusieurs valeurs de `k`. Prends ensuite le plus petit `k` qui respecte le **plancher de qualité** (*quality floor*), c'est-à-dire le niveau minimal accepté. Un **reranker**, un second tri plus fin des passages, ajoute souvent quelques centaines de millisecondes, mais peut permettre de passer de 40 passages à 8 sans perdre la bonne source. Une recherche agentique, où le modèle relance plusieurs requêtes, multiplie les allers-retours : garde-la pour les questions qui en ont besoin.
+Mesure le recall@k (la part des bonnes sources présentes dans les `k` passages) et la qualité des réponses pour plusieurs valeurs de `k`. Prends ensuite le plus petit `k` qui respecte le **plancher de qualité** (*quality floor*), c'est-à-dire le niveau minimal accepté. Un **reranker**, un second tri plus fin des passages, ajoute souvent quelques centaines de millisecondes, mais peut permettre de passer de 40 passages à 8 sans perdre la bonne source. Une agentic search, où le modèle relance plusieurs requêtes, multiplie les allers-retours : garde-la pour les questions qui en ont besoin.
 
 Avant de réduire un bloc du prompt, demande-toi lequel pèse vraiment. Prenons l'assistant d'un hôtel. Il envoie 18 000 tokens de consignes, lus depuis le cache, et 6 000 tokens d'avis de voyageurs, différents à chaque question. Le plus gros bloc est celui des consignes, mais une lecture de cache coûte au plus 0,1 fois le prix d'entrée : au plus 1 800 tokens en équivalent plein tarif, contre 6 000 pour les avis. Ce sont aussi les avis qui allongent le plus la lecture. On réduit donc les avis. Le module sur le coût donne la méthode complète, le [coût pondéré](#/m/cout).
 
@@ -252,7 +252,7 @@ Rendre une tâche asynchrone est parfois la meilleure solution. Un rapport de 4 
 
 ## p50, p99 et la queue
 
-Le p50 est la médiane : la moitié des requêtes vont plus vite. Le p99 est le délai que seule une requête sur cent dépasse. Les requêtes les plus lentes forment la **queue** (*tail latency*). Une moyenne ne montre ni l'un ni l'autre. Avec 10 sous-agents en parallèle, la tâche attend le plus lent : si chacun a 1 % de chances d'être très lent, indépendamment des autres, la tâche l'est dans près de 10 % des cas.
+Le p50 est la médiane : la moitié des requêtes vont plus vite. Le p99 est le délai que seule une requête sur cent dépasse. Les requêtes les plus lentes forment la **queue** (*tail latency*). Une moyenne ne montre ni l'un ni l'autre. Avec 10 subagents en parallèle, la tâche attend le plus lent : si chacun a 1 % de chances d'être très lent, indépendamment des autres, la tâche l'est dans près de 10 % des cas.
 
 Compare les requêtes lentes aux requêtes médianes. La différence désigne le remède.
 

@@ -22,8 +22,8 @@ sources:
 
 ## En une minute
 
-- Claude **n'exécute pas** tes outils. Il émet une demande structurée (`tool_use`). Ton code décide, exécute et renvoie un `tool_result`. Tes contrôles se placent entre la demande et l'exécution. Seuls les outils serveur, comme la recherche web, sont exécutés par Anthropic.
-- Un agent est une **boucle agentique** (*agentic loop*) : appeler Claude, exécuter les outils demandés, ajouter les résultats à l'historique (`messages`), recommencer tant que `stop_reason` vaut `tool_use`.
+- Claude **n'exécute pas** tes outils. Il émet une demande structurée (`tool_use`). Ton code décide, exécute et renvoie un `tool_result`. Tes contrôles se placent entre la demande et l'exécution. Seuls les server tools, comme la recherche web, sont exécutés par Anthropic.
+- Un agent est une **agentic loop** : appeler Claude, exécuter les outils demandés, ajouter les résultats à l'historique (`messages`), recommencer tant que `stop_reason` vaut `tool_use`.
 - La **description** d'un outil fait partie du prompt. Elle doit dire quand l'appeler, pas seulement ce qu'il fait.
 - Une erreur d'outil se renvoie avec `is_error: true` et un message qui dit **comment corriger**.
 - Un outil coûte trois fois : en tokens de définition, en tokens de résultats et en surface d'attaque (ce qu'un attaquant peut viser). Le premier geste d'une revue est d'en **retirer**.
@@ -71,7 +71,7 @@ for _ in range(MAX_TOURS):                       # limite stricte, imposée par 
 
     messages.append({"role": "assistant", "content": r.content})   # message entier
     if r.stop_reason == "pause_turn":
-        continue                                 # outil serveur en pause : voir plus bas
+        continue                                 # server tool en pause : voir plus bas
 
     resultats = [executer(b) for b in r.content if b.type == "tool_use"]
     messages.append({"role": "user", "content": resultats})        # un seul message
@@ -90,7 +90,7 @@ Cinq règles relient les appels et leurs résultats :
 2. Tous les résultats d'un même tour vont dans **un seul** message `user`. Répartis sur plusieurs messages, ils poussent Claude à ne plus grouper ses appels.
 3. Dans ce message, les `tool_result` passent **avant** tout texte.
 4. Le message `assistant` est renvoyé **entier**, blocs `thinking` compris.
-5. N'exécute un outil que si `stop_reason` vaut `tool_use`. Avec une autre valeur, comme `max_tokens` (réponse coupée), `refusal` (refus) ou `schema_enforcement_failed` (schéma non respecté), le dernier appel peut être incomplet, même s'il a l'air correct.
+5. N'exécute un outil que si `stop_reason` vaut `tool_use`. Avec une autre valeur, comme `max_tokens` (réponse coupée), `refusal` (refusal) ou `schema_enforcement_failed` (schéma non respecté), le dernier appel peut être incomplet, même s'il a l'air correct.
 
 La plupart des SDK fournissent un **tool runner** (en bêta), qui gère cette boucle pour les outils que ton code exécute. Prends-le par défaut. Écris la boucle toi-même quand il te faut une approbation humaine, une journalisation particulière ou une exécution conditionnelle.
 
@@ -207,15 +207,15 @@ Il entre dans le contexte. N'y mets ni pile d'appels complète, ni secret, ni ch
 |---|---|---|---|
 | Tes propres outils (*custom tools*) | `get_order`, `create_refund` | Ton code | Le schéma, l'exécution et les droits |
 | Outils définis par Anthropic, exécutés chez toi | Bash, éditeur de texte, mémoire, computer use (pilotage d'un écran), browser use (pilotage d'un navigateur) | Ton code | L'exécution et la sandbox, car le schéma est fourni |
-| Outils serveur (*server tools*) | Recherche web, lecture d'URL (web fetch), exécution de code, tool search | La plateforme, côté serveur | La déclaration, et la reprise après une pause. Tu n'as aucun `tool_result` à renvoyer |
+| Server tools | Recherche web, lecture d'URL (web fetch), exécution de code, tool search | La plateforme, côté serveur | La déclaration, et la reprise après une pause. Tu n'as aucun `tool_result` à renvoyer |
 
 Les deux premières familles sont des *client tools* : ton code les exécute et renvoie un `tool_result`.
 
 **Bash ou outil dédié ?** Bash donne à Claude une grande liberté avec une seule définition. Mais ton harness ne reçoit qu'une chaîne de caractères : il distingue mal un `kubectl get` d'un `kubectl delete` caché dans un script. Un outil dédié (`restart_deployment(name)`) reçoit des arguments typés : tu peux l'autoriser, l'afficher, le journaliser et le lancer en parallèle. Commence par Bash dans une sandbox, puis crée un outil dédié pour chaque action à approuver ou à tracer. Un bon critère est la **réversibilité** : une action qu'on ne peut pas annuler mérite son propre outil.
 
-Avec les outils serveur, une seule requête peut contenir plusieurs recherches : l'API fait tourner sa propre boucle. Si cette boucle atteint sa limite d'itérations (10 par défaut, plus dans un batch), `stop_reason` vaut `pause_turn`. Renvoie alors la réponse telle quelle en message `assistant`, avec les mêmes outils, **sans** ajouter « Continue ». Si elle contient un `container` (le conteneur où le code s'exécute), renvoie aussi son identifiant, sinon les fichiers déjà créés sont perdus. Borne le nombre de reprises. Si la réponse mêle un de tes outils et un outil serveur encore sans résultat, ton message `user` suivant ne doit contenir que des blocs `tool_result`.
+Avec les server tools, une seule requête peut contenir plusieurs recherches : l'API fait tourner sa propre boucle. Si cette boucle atteint sa limite d'itérations (10 par défaut, plus dans un batch), `stop_reason` vaut `pause_turn`. Renvoie alors la réponse telle quelle en message `assistant`, avec les mêmes outils, **sans** ajouter « Continue ». Si elle contient un `container` (le conteneur où le code s'exécute), renvoie aussi son identifiant, sinon les fichiers déjà créés sont perdus. Borne le nombre de reprises. Si la réponse mêle un de tes outils et un server tool encore sans résultat, ton message `user` suivant ne doit contenir que des blocs `tool_result`.
 
-Un outil serveur a aussi des effets sur la conformité. L'exécution de code tourne chez Anthropic, dans un conteneur dont les données sont conservées jusqu'à 30 jours. Elle n'est donc pas compatible avec la zero data retention, l'accord où Anthropic ne conserve pas les entrées et sorties après la réponse. Le programmatic tool calling (expliqué plus bas) ne l'est pas non plus, puisqu'il s'appuie sur elle. Les versions récentes de la recherche web et de web fetch s'en servent aussi par défaut : le réglage qui l'évite est dans [la conformité](#/m/conformite). Vérifie enfin la disponibilité : l'exécution de code n'existe ni sur Amazon Bedrock, ni sur Google Cloud géré par Google, ni sur Foundry hébergé sur Azure. Tool search, lui, y est proposé.
+Un server tool a aussi des effets sur la conformité. L'exécution de code tourne chez Anthropic, dans un conteneur dont les données sont conservées jusqu'à 30 jours. Elle n'est donc pas compatible avec la zero data retention, l'accord où Anthropic ne conserve pas les entrées et sorties après la réponse. Le programmatic tool calling (expliqué plus bas) ne l'est pas non plus, puisqu'il s'appuie sur elle. Les versions récentes de la recherche web et de web fetch s'en servent aussi par défaut : le réglage qui l'évite est dans [la conformité](#/m/conformite). Vérifie enfin la disponibilité : l'exécution de code n'existe ni sur Amazon Bedrock, ni sur Google Cloud géré par Google, ni sur Foundry hébergé sur Azure. Tool search, lui, y est proposé.
 
 ## Les outils lents et les longues chaînes
 
@@ -236,7 +236,7 @@ t --> c "3 tests en échec"
 c --> a "résultat final, même tool_use_id"
 ```
 
-Il faut un modèle récent : Opus 4.8, Sonnet 5, Haiku 5.5, Fable 5, Mythos 5 ou une version plus récente. Seuls tes propres outils peuvent être asynchrones, ni Bash ni les outils serveur, et pas dans un batch. Tu déclares aussi l'outil `wait` dès la première requête : Claude l'appelle quand il n'a plus rien à faire en attendant. Ta boucle change donc : elle ne s'arrête plus à `end_turn` tant qu'un appel est ouvert. L'API ne fixe aucun délai à cette attente, donc ton code doit en fixer un. Tu dois l'écrire toi-même, car le tool runner ne gère pas les outils asynchrones. Pour un outil qui répond en quelques secondes, reste au résultat ordinaire.
+Il faut un modèle récent : Opus 4.8, Sonnet 5, Haiku 5.5, Fable 5, Mythos 5 ou une version plus récente. Seuls tes propres outils peuvent être asynchrones, ni Bash ni les server tools, et pas dans un batch. Tu déclares aussi l'outil `wait` dès la première requête : Claude l'appelle quand il n'a plus rien à faire en attendant. Ta boucle change donc : elle ne s'arrête plus à `end_turn` tant qu'un appel est ouvert. L'API ne fixe aucun délai à cette attente, donc ton code doit en fixer un. Tu dois l'écrire toi-même, car le tool runner ne gère pas les outils asynchrones. Pour un outil qui répond en quelques secondes, reste au résultat ordinaire.
 
 **Programmatic tool calling.** « Quels employés dépassent leur budget, parmi les 60 du service ? » demande 60 appels. En temps normal, chaque résultat entre en entier dans le contexte, pour une ligne utile. Avec le programmatic tool calling, Claude écrit un script, qui tourne dans un conteneur et appelle tes outils. Ton code les exécute toujours, mais les résultats vont au script, pas au contexte. Seule la sortie finale revient à Claude.
 
@@ -287,7 +287,7 @@ Identifie ce qui gonfle avant de choisir le mécanisme. Les réglages sont dans 
 | Fenêtre bientôt pleine | **Compaction** (en bêta) : l'historique est remplacé par un résumé | Messages réécrits, détails perdus |
 | Savoir à garder entre deux sessions | **Memory tool** : Claude lit et écrit des fichiers | Aucun |
 | Catalogue de définitions trop gros | **Tool search** : définitions chargées à la demande | Préservé, elles s'ajoutent à la suite |
-| Changement de mode en cours de route, comme un passage en lecture seule | Consigne en fin de conversation et refus dans le harness | Préservé |
+| Changement de mode en cours de route, comme un passage en lecture seule | Consigne en fin de conversation et refusal dans le harness | Préservé |
 
 La dernière ligne mérite une précision. Ajouter, retirer ou modifier un outil dans `tools` invalide tout le cache. Sur les modèles à preserved thinking (Haiku 5.5, Opus 5.5, Sonnet 5.5 et Fable 5.1, par exemple), l'API peut aussi rejeter les blocs `thinking` déjà produits, par une erreur 400. Pour passer en lecture seule, garde donc `tools` identique et ajoute à la fin une consigne `role: "system"` (ou `user`, si ton modèle refuse ce rôle dans la conversation). Surtout, **refuse l'appel dans le harness** avec un `is_error` explicite. Un bloc `tool_removal` (en bêta), placé dans un message `system`, retire aussi un outil sans perdre le cache, sur les modèles qui acceptent ce message.
 
@@ -304,7 +304,7 @@ node ret "Retirer" ok
 node q2 "Un accès plus étroit suffit-il ?" plain
 node red "Réduire ou remplacer\nlecture seule, champs, périmètre" ok
 node q3 "L'effet est-il irréversible ?" plain
-node gate "Garder avec garde-fous\nplafond, approbation, idempotence" human
+node gate "Garder avec guardrails\nplafond, approbation, idempotence" human
 node keep "Garder et journaliser" code
 q1 -> ret "non"
 q1 -> q2 "oui"
@@ -349,14 +349,14 @@ Regarde ce qu'est devenu le `customer_id` de `create_refund`. Un paramètre que 
 - **`allowed_callers` présenté comme un verrou.** Il guide Claude, mais un appel qui ne le respecte pas reste possible. Le contrôle se place dans le harness.
 - **Un outil générique (`run_sql`, `http_request`)** paraît flexible. En production, il est difficile à filtrer, à approuver et à auditer action par action.
 - **« Compacter l'historique »** ne réduit pas les définitions d'outils, et **tool search** ne réduit pas les résultats. Repère d'abord ce qui prend le plus de place.
-- **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refus côté harness donne la garantie sans ce coût.
+- **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refusal côté harness donne la garantie sans ce coût.
 
 ## Fiche de révision
 
 | À savoir | Valeur ou règle |
 |---|---|
 | Qui exécute | Ton code pour les *client tools* (les tiens, Bash, mémoire, computer use). La plateforme pour les *server tools* |
-| Continuer la boucle | Quand `stop_reason` vaut `tool_use` ou `pause_turn` (outil serveur en pause : renvoie la réponse, et l'identifiant du `container`) |
+| Continuer la boucle | Quand `stop_reason` vaut `tool_use` ou `pause_turn` (server tool en pause : renvoie la réponse, et l'identifiant du `container`) |
 | Ne rien exécuter | Quand `stop_reason` vaut autre chose que `tool_use`, comme `max_tokens`, `refusal` ou `schema_enforcement_failed` |
 | Renvoyer les résultats | Mets-les tous dans un seul message `user`, un par `tool_use_id`, avant tout texte |
 | Description | Elle dit quand appeler l'outil, quand ne pas l'appeler et ce qu'il renvoie |

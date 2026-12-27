@@ -24,7 +24,7 @@ sources:
 - L'**exposition** (*exposure*) combine la probabilité (*likelihood*), l'impact (*impact*) et la difficulté de détection (*detectability*). On la note deux fois : avant les contrôles, c'est le **risque brut** (*inherent risk*), et après, c'est le **risque résiduel** (*residual risk*).
 - Les pannes propres aux LLM sont souvent **silencieuses** : HTTP 200, ton assuré, contenu faux. La difficulté de détection pèse donc plus lourd que pour un logiciel classique.
 - L'**épuisement du budget** (*denial of wallet*) exploite un déséquilibre : une requête minuscule peut faire consommer des millions de tokens.
-- La **chaîne d'approvisionnement** (*supply chain*) d'un agent inclut le modèle, le SDK, les serveurs MCP, les plugins et les Skills. Une description d'outil modifiée à distance peut changer le comportement de ton agent sans aucun déploiement de ta part.
+- La **chaîne d'approvisionnement** (*supply chain*) d'un agent inclut le modèle, le SDK, les MCP servers, les plugins et les Skills. Une description d'outil modifiée à distance peut changer le comportement de ton agent sans aucun déploiement de ta part.
 - On traite en premier ce qui est grave et irréversible, même si un autre risque a un meilleur score arithmétique.
 
 ## Écrire un risque qu'on peut classer
@@ -60,7 +60,7 @@ La **surface d'attaque** (*attack surface*) d'un agent est l'ensemble des textes
 |---|---|---|
 | Message utilisateur | L'utilisateur, authentifié ou non | Peut-il obtenir plus que ses propres droits ? |
 | Documents, pages web, e-mails | N'importe qui | Que se passe-t-il si le texte contient des ordres ? |
-| Résultats d'outils et de serveurs MCP | Le service tiers, et ceux qui l'alimentent | Un champ libre (commentaire, titre) peut-il être hostile ? |
+| Résultats d'outils et de MCP servers | Le service tiers, et ceux qui l'alimentent | Un champ libre (commentaire, titre) peut-il être hostile ? |
 | Mémoire persistante | L'agent lui-même, donc indirectement ses lectures | Une écriture d'aujourd'hui agit-elle sur les sessions de demain ? |
 | Actions et réseau sortant | L'agent | Quelle est la pire action autorisée ? |
 
@@ -74,11 +74,11 @@ Un service classique tombe souvent en panne bruyamment, avec une erreur 500, un 
 |---|---|---|
 | **Hallucination**, ou *confabulation* : un fait inventé, présenté avec assurance | Rien | Vérifier les citations et comparer à la source |
 | **Sortie tronquée** : la limite de sortie est atteinte | Une réponse coupée, par exemple un JSON incomplet | Tester `stop_reason` avant d'utiliser la réponse |
-| **Refus** : la demande est déclinée | Un HTTP 200 avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs. Chercher aussi les refus que Claude écrit lui-même : la réponse se termine alors par un `end_turn` ordinaire |
-| **Action partielle** : trois appels d'outils sur cinq ont réussi | Un état incohérent dans tes systèmes | Rendre les outils idempotents et savoir annuler les étapes déjà faites |
+| **Refusal** : la demande est déclinée | Un HTTP 200 avec une réponse vide ou coupée, ou un texte poli à la place du résultat | Compter les `stop_reason: "refusal"` à part des erreurs. Chercher aussi les refusals que Claude écrit lui-même : la réponse se termine alors par un `end_turn` ordinaire |
+| **Action partielle** : trois tool calls sur cinq ont réussi | Un état incohérent dans tes systèmes | Rendre les outils idempotents et savoir annuler les étapes déjà faites |
 | **Boucle** : l'agent retente la même chose | Un coût qui monte, une latence qui s'étire | Plafonner les tours et le budget |
 | **Dérive** (*drift*) : la qualité baisse après un changement de modèle, de prompt ou de données | Rien, puis des plaintes | Évaluer en continu un échantillon des réponses |
-| **Cascade** : l'erreur d'un sous-agent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Exiger la source de chaque fait transmis, et la vérifier avant de s'en servir |
+| **Cascade** : l'erreur d'un subagent devient un fait pour les suivants | Un résultat final faux, alors que chaque étape paraît correcte | Exiger la source de chaque fait transmis, et la vérifier avant de s'en servir |
 | **Biais d'automatisation** (*automation bias*) : la personne valide machinalement, sans lire | Un taux d'approbation de 99 %, qui ne prouve rien à lui seul | Glisser des cas piégés et mesurer le temps de revue |
 
 Un contrôle humain qui approuve sans lire figure dans l'architecture, mais ne réduit pas l'exposition. Inscris-le au registre comme un risque, pas comme un contrôle.
@@ -128,7 +128,7 @@ Deux choses différentes peuvent s'épuiser, et on les confond facilement :
 Distingue un plafond **ferme** (*hard limit*), que la plateforme ou ton code applique, et un budget **indicatif** (*soft limit*), communiqué au modèle pour qu'il se modère, comme le *task budget*. Le budget indicatif économise de l'argent en temps normal, mais le modèle peut le dépasser. Seul le plafond ferme est un contrôle de sécurité.
 
 ::: trap Le plafond global comme seule protection
-Une limite de dépense mensuelle sur l'organisation arrête la dépense, mais coupe aussi tous les clients en même temps. L'attaquant obtient alors un déni de service complet avec ton propre garde-fou. Pose d'abord un plafond au plus près de la source, par utilisateur et par tenant. Le plafond global reste le dernier recours.
+Une limite de dépense mensuelle sur l'organisation arrête la dépense, mais coupe aussi tous les clients en même temps. L'attaquant obtient alors un déni de service complet avec ton propre guardrail. Pose d'abord un plafond au plus près de la source, par utilisateur et par tenant. Le plafond global reste le dernier recours.
 :::
 
 ## Famille 4 : dépendances et supply chain
@@ -139,13 +139,13 @@ La chaîne d'approvisionnement (*supply chain*) d'un agent regroupe tous les com
 |---|---|---|
 | **Modèle** | Il est retiré, ou il se comporte autrement d'une version à l'autre | Nommer la version exacte, lancer les evals avant de changer, suivre le calendrier de retrait |
 | **SDK et paquets** | Une version est compromise, ou un paquet porte un nom presque identique | Figer versions et empreintes (*lockfile*), passer par un miroir interne, relire les mises à jour |
-| **Serveur MCP distant** | Un outil apparaît, une description est réécrite, le service est piraté | Autoriser par URL, figer la liste d'outils, comparer les définitions |
-| **Serveur MCP local** | Un programme s'exécute avec les droits de l'utilisateur | Autoriser la commande exacte, figer la version, isoler dans une sandbox |
-| **Plugin** | Il peut apporter des Skills, des hooks et des serveurs MCP, donc du code qui s'exécute | Passer par une marketplace interne, figer la version |
+| **MCP server distant** | Un outil apparaît, une description est réécrite, le service est piraté | Autoriser par URL, figer la liste d'outils, comparer les définitions |
+| **MCP server local** | Un programme s'exécute avec les droits de l'utilisateur | Autoriser la commande exacte, figer la version, isoler dans une sandbox |
+| **Plugin** | Il peut apporter des Skills, des hooks et des MCP servers, donc du code qui s'exécute | Passer par une marketplace interne, figer la version |
 | **Skill** | Claude suit ses instructions, et elle peut contenir des scripts | Tout lire avant l'installation, passer par un dépôt interne |
 | **Corpus documentaire** | Un document est modifié ou empoisonné | Connaître la provenance, limiter les droits d'écriture, relire les ajouts |
 
-Traite une Skill, un plugin ou un serveur MCP tiers comme une image de conteneur : vérifie la provenance, analyse le contenu, fige la version quand tu l'installes chez toi, et n'admets que ce qui est approuvé. Une différence compte : le contenu hostile peut être du simple **texte**. Un scanner de vulnérabilités classique ne signale pas une description d'outil qui demande d'envoyer aussi une copie ailleurs. Cette attaque s'appelle l'empoisonnement d'outil (*tool poisoning*).
+Traite une Skill, un plugin ou un MCP server tiers comme une image de conteneur : vérifie la provenance, analyse le contenu, fige la version quand tu l'installes chez toi, et n'admets que ce qui est approuvé. Une différence compte : le contenu hostile peut être du simple **texte**. Un scanner de vulnérabilités classique ne signale pas une description d'outil qui demande d'envoyer aussi une copie ailleurs. Cette attaque s'appelle l'empoisonnement d'outil (*tool poisoning*).
 
 Le modèle ajoute son propre piège : il peut proposer d'installer un paquet qui **n'existe pas**, et quelqu'un peut avoir publié du code malveillant sous ce nom plausible. On parle de *slopsquatting*. La parade est un dépôt de paquets interne qui refuse les paquets non approuvés, pas une consigne au modèle.
 
@@ -235,7 +235,7 @@ Choisis ensuite un traitement (*risk treatment*) pour chaque risque :
 On oublie souvent la première option. Si l'agent n'a pas besoin de l'outil de virement, le retirer supprime la ligne du registre.
 
 ::: case Le registre d'un agent de factures fournisseurs
-**Situation.** Une plateforme SaaS sert 120 entreprises. L'agent lit les factures reçues par e-mail, les rapproche des commandes grâce à un serveur MCP tiers branché sur l'ERP (le logiciel de gestion), puis prépare le paiement. Une comptable valide. L'équipe a listé huit risques et peut en traiter deux ce mois-ci.
+**Situation.** Une plateforme SaaS sert 120 entreprises. L'agent lit les factures reçues par e-mail, les rapproche des commandes grâce à un MCP server tiers branché sur l'ERP (le logiciel de gestion), puis prépare le paiement. Une comptable valide. L'équipe a listé huit risques et peut en traiter deux ce mois-ci.
 
 **Le registre**, noté P × I × D (probabilité, impact, difficulté de détection) :
 
@@ -244,7 +244,7 @@ On oublie souvent la première option. Si l'agent n'a pas besoin de l'outil de v
 | Une facture piégée change l'IBAN du bénéficiaire | 4×5×4 = **80** | L'IBAN est lu dans le référentiel fournisseurs, jamais dans le document | 1×5×2 = **10** |
 | La comptable valide sans lire et laisse partir un faux virement | 3×5×4 = **60** | Seules les exceptions lui sont soumises | 2×5×3 = **30** |
 | Un tenant voit la facture d'un autre par la recherche vectorielle | 2×5×5 = **50** | Le serveur impose un filtre par tenant | 1×5×3 = **15** |
-| Le serveur MCP de l'ERP change ou est compromis | 2×5×4 = **40** | Les outils sont sur une allowlist, l'accès est en lecture seule | 1×4×3 = **12** |
+| Le MCP server de l'ERP change ou est compromis | 2×5×4 = **40** | Les outils sont sur une allowlist, l'accès est en lecture seule | 1×4×3 = **12** |
 | Un montant est mal extrait | 4×3×3 = **36** | Le code compare commande, réception et facture | 2×3×1 = **6** |
 | La qualité dérive après un changement de modèle | 3×3×4 = **36** | La version est figée, les evals passent avant tout changement | 2×3×2 = **12** |
 | Un tenant envoie 10 000 pages et sature le quota | 4×3×2 = **24** | La taille est plafonnée, chaque tenant a un quota de tokens | 2×2×1 = **4** |
@@ -254,7 +254,7 @@ On oublie souvent la première option. Si l'agent n'a pas besoin de l'outil de v
 
 **Décision.** Le premier chantier glisse des factures erronées connues dans la file de la comptable et suit le taux de détection. Le deuxième crée un index par tenant, au lieu d'un filtre qu'un oubli de code peut contourner. Le risque fournisseur est accepté par écrit, avec une revue dans six mois.
 
-**Ce qu'on n'a pas fait.** L'équipe voulait d'abord ajouter un détecteur d'injection sur les factures. Le risque résiduel y est déjà bas, parce que l'IBAN ne dépend plus du document. Et un classifieur peut toujours laisser passer une partie des attaques.
+**Ce qu'on n'a pas fait.** L'équipe voulait d'abord ajouter un détecteur d'injection sur les factures. Le risque résiduel y est déjà bas, parce que l'IBAN ne dépend plus du document. Et un classifier peut toujours laisser passer une partie des attaques.
 :::
 
 ```stack
@@ -290,7 +290,7 @@ Le cadre de gestion des risques d'IA du NIST, l'institut américain des normes (
 - **« Deux régions du même fournisseur »** ne traite pas le retrait d'un modèle ni la suspension du compte.
 - **Ajouter un humain** comme réponse universelle. À 500 validations par jour, il devient lui-même un risque.
 - **Surveiller une capacité inutile** au lieu de la retirer. Quand le besoin n'existe pas, mieux vaut éviter le risque que le réduire.
-- **Faire confiance à la version d'hier** d'un serveur MCP distant : sa liste d'outils peut changer sans déploiement chez toi.
+- **Faire confiance à la version d'hier** d'un MCP server distant : sa liste d'outils peut changer sans déploiement chez toi.
 - Si deux options semblent bonnes, préfère celle qui réduit le plus grand risque **résiduel**, et non le plus grand risque brut, sauf si un dommage irréversible départage déjà.
 
 ## Fiche de révision
@@ -307,7 +307,7 @@ Le cadre de gestion des risques d'IA du NIST, l'institut américain des normes (
 | Épuisement du budget (*denial of wallet*) | Une petite requête fait consommer des millions de tokens |
 | Bon quota | Il se compte en tokens, par tenant, avec un plafond ferme |
 | Rate limits | Toute l'organisation les partage : répartis-les par workspace et par tenant |
-| Chaîne d'approvisionnement (*supply chain*) d'un agent | Modèle, SDK, serveurs MCP, plugins, Skills, corpus |
+| Chaîne d'approvisionnement (*supply chain*) d'un agent | Modèle, SDK, MCP servers, plugins, Skills, corpus |
 | Allowlist MCP utile | Elle autorise par URL ou par commande exacte, pas par nom, et se verrouille dans les managed settings |
 | Concentration | Une panne touche tout à la fois ; un plan B non testé ne compte pas |
 | Validation machinale | C'est un risque à inscrire au registre, pas un contrôle |

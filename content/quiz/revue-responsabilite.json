@@ -304,7 +304,7 @@
           "why": "Des règles fixes envoient le temps humain vers les trois PR sur dix qui le méritent. L'auteur ne choisit pas son niveau."
         },
         {
-          "t": "Laisser un classifieur abaisser le niveau des PR qui lui paraissent sûres",
+          "t": "Laisser un classifier abaisser le niveau des PR qui lui paraissent sûres",
           "ok": false,
           "why": "Le texte de la PR peut l'influencer. Un modèle peut relever un niveau de risque, jamais l'abaisser."
         },

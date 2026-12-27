@@ -65,7 +65,7 @@ La règle de Kubernetes s'applique : un pod est jetable, donc l'état se range a
 |---|---|---|
 | **Conversation** | Dans la mémoire ou sur le disque du pod | Un journal externe, écrit à chaque étape |
 | **Fichiers de travail** | Sur le disque du pod | Un volume persistant, ou des commits poussés sur une branche |
-| **Effets externes** (pull request, paiement, e-mail) | Dans les systèmes distants | Une clé d'idempotence, et l'identifiant de chaque objet créé |
+| **Effets externes** (pull request, paiement, e-mail) | Dans les systèmes distants | Une idempotency key, et l'identifiant de chaque objet créé |
 | **Avancement** | Nulle part, ou dans le texte de la conversation | Une table ou un fichier d'avancement structuré |
 | **Configuration** (modèle, prompt, outils) | Dans l'image ou une ConfigMap | La version utilisée, enregistrée avec la session |
 | **Compteurs** (budget, tours) | Dans la mémoire du pod | Une base externe. Dans l'Agent SDK, `maxBudgetUsd` ne compte que l'appel en cours : chaque reprise repart donc avec un plafond neuf |
@@ -76,7 +76,7 @@ La règle de Kubernetes s'applique : un pod est jetable, donc l'état se range a
 
 **Event sourcing** (journal d'événements) : on ajoute des lignes à un journal, sans jamais en modifier. Chaque fait est une ligne : message reçu, outil demandé, résultat obtenu. L'état courant se **recalcule** en relisant le journal. On y gagne une trace complète pour l'audit, et le retour possible à n'importe quel point. La conversation d'un agent a déjà cette forme, puisque l'API Messages reçoit tout l'historique à chaque tour.
 
-**Moteur de workflow durable** (*durable workflow engine*) : un service qui enregistre le résultat de chaque étape et relance le code après un crash. Temporal, par exemple, rejoue le code du workflow depuis le début (*replay*), et les étapes déjà faites renvoient leur résultat enregistré. Ce code doit être **déterministe** : avec les mêmes entrées, il prend toujours les mêmes décisions. Un appel à Claude ne l'est pas. On le place donc, comme chaque appel d'outil, dans une **activité** (*activity*) : une étape dont le moteur enregistre le résultat. Le moteur relance une activité qui échoue : son effet doit rester idempotent. Si tu changes l'ordre des étapes dans le code, le rejeu des exécutions en cours peut échouer. Garde alors les deux versions du code jusqu'à la fin de ces exécutions (*workflow versioning*).
+**Moteur de workflow durable** (*durable workflow engine*) : un service qui enregistre le résultat de chaque étape et relance le code après un crash. Temporal, par exemple, rejoue le code du workflow depuis le début (*replay*), et les étapes déjà faites renvoient leur résultat enregistré. Ce code doit être **déterministe** : avec les mêmes entrées, il prend toujours les mêmes décisions. Un appel à Claude ne l'est pas. On le place donc, comme chaque tool call, dans une **activité** (*activity*) : une étape dont le moteur enregistre le résultat. Le moteur relance une activité qui échoue : son effet doit rester idempotent. Si tu changes l'ordre des étapes dans le code, le rejeu des exécutions en cours peut échouer. Garde alors les deux versions du code jusqu'à la fin de ces exécutions (*workflow versioning*).
 
 | Besoin | Choix |
 |---|---|
@@ -97,7 +97,7 @@ dir: TB
 node cr "Démarrage ou reprise" plain
 node j "1. Relire le journal\nobjectif et étapes faites" data
 node o "2. Observer le réel\nla PR existe-t-elle ?" ext
-node f "3a. Faire l'étape\navec une clé d'idempotence" code
+node f "3a. Faire l'étape\navec une idempotency key" code
 node g "3b. Ne pas refaire\nretrouver l'identifiant" ok
 node n "4. Noter le résultat\net l'identifiant" data
 cr -> j
@@ -160,11 +160,11 @@ Le journal montre une demande **sans résultat**. L'agent ne sait pas si l'actio
 
 L'historique doit aussi rester valide : l'API exige un `tool_result` pour chaque `tool_use` que ton code doit exécuter. Si tu ne retrouves pas le résultat, renvoie `is_error: true` avec un texte clair, comme « interrompu, état inconnu, vérifie avant de recommencer ».
 
-La **clé d'idempotence** (*idempotency key*) doit décrire l'intention, par exemple « migration-ci, dépôt facturation ». Un UUID tiré au hasard à chaque tentative n'évite aucun doublon, car la clé change à chaque fois. Le module [fiabilité](#/m/fiabilite) détaille ces clés.
+La **idempotency key** doit décrire l'intention, par exemple « migration-ci, dépôt facturation ». Un UUID tiré au hasard à chaque tentative n'évite aucun doublon, car la clé change à chaque fois. Le module [fiabilité](#/m/fiabilite) détaille ces clés.
 
 ### Un seul pod par session
 
-Un pod qu'on croyait mort peut être seulement lent. Deux pods travaillent alors sur la même session, et le journal mêle deux suites de décisions. Pour l'éviter, un pod prend un **bail** (*lease*) avant de reprendre : un droit exclusif, limité dans le temps. Les contrôleurs Kubernetes élisent leur leader de cette façon, mais leur bibliothèque prévient qu'elle ne garantit pas qu'un seul agit à la fois. Ajoute donc à chaque bail un numéro de version qui augmente (*fencing token*) : le journal refuse les écritures d'une version dépassée. Un service externe qui ne vérifie pas ce numéro n'est pas protégé : là, il te faut encore la clé d'idempotence.
+Un pod qu'on croyait mort peut être seulement lent. Deux pods travaillent alors sur la même session, et le journal mêle deux suites de décisions. Pour l'éviter, un pod prend un **bail** (*lease*) avant de reprendre : un droit exclusif, limité dans le temps. Les contrôleurs Kubernetes élisent leur leader de cette façon, mais leur bibliothèque prévient qu'elle ne garantit pas qu'un seul agit à la fois. Ajoute donc à chaque bail un numéro de version qui augmente (*fencing token*) : le journal refuse les écritures d'une version dépassée. Un service externe qui ne vérifie pas ce numéro n'est pas protégé : là, il te faut encore la idempotency key.
 
 ```seq
 title: Le pod lent se réveille, et le journal refuse son écriture
@@ -186,7 +186,7 @@ note a "s'arrête sans agir" ok
 
 Un arrêt annoncé se prépare (*graceful shutdown*). Quand il reçoit `SIGTERM`, ton agent n'appelle plus le modèle, termine ou annule l'outil en cours, écrit dans le journal, rend son bail et s'arrête. Règle `terminationGracePeriodSeconds` (30 secondes par défaut) sur la durée réelle de l'outil le plus long. Un pod tué pour dépassement de mémoire (`OOMKilled`), lui, ne reçoit aucun préavis.
 
-Avec `claude -p`, qui lance Claude Code sans interface, un `SIGTERM` tue la commande Bash en cours et laisse le tour inachevé, sans résultat. Pour clore le tour proprement, envoie d'abord `SIGINT`, ou appelle `interrupt()` dans l'Agent SDK. Par défaut, la reprise ne relance pas un tour inachevé : c'est ton prochain prompt qui conduit la suite.
+Avec `claude -p`, qui lance Claude Code headless, un `SIGTERM` tue la commande Bash en cours et laisse le tour inachevé, sans résultat. Pour clore le tour proprement, envoie d'abord `SIGINT`, ou appelle `interrupt()` dans l'Agent SDK. Par défaut, la reprise ne relance pas un tour inachevé : c'est ton prochain prompt qui conduit la suite.
 
 ## Reprendre avec l'Agent SDK et Managed Agents
 
@@ -195,21 +195,21 @@ Avec `claude -p`, qui lance Claude Code sans interface, un `SIGTERM` tue la comm
 | Conversation | Un fichier local, repris avec `resume: sessionId` | Conservée côté serveur : l'identifiant de la session suffit. Si tu héberges le serveur toi-même, donne-lui une base PostgreSQL : sans elle, un redémarrage efface tout |
 | Perte du disque | `sessionStore` copie la conversation vers ton stockage | Ne concerne pas la conversation |
 | Fichiers | À toi de les garder : volume ou branche Git | Dans la sandbox de la session. Hébergée par Anthropic, elle est gardée 30 jours au plus après sa création. Avant ce délai, pousse les fichiers utiles dans Git ou exporte-les |
-| Configuration | Par défaut, le system prompt est enregistré au premier appel. Les outils et les options sont ceux que tu redonnes à la reprise | Le modèle et le system prompt sont figés à la création. Seuls les outils et les serveurs MCP peuvent changer ensuite, quand la session est au repos |
+| Configuration | Par défaut, le system prompt est enregistré au premier appel. Les outils et les options sont ceux que tu redonnes à la reprise | Le modèle et le system prompt sont figés à la création. Seuls les outils et les MCP servers peuvent changer ensuite, quand la session est au repos |
 | Ton application tombe | L'agent s'arrête avec elle | La session continue. Au retour, rouvre le flux d'événements, puis relis `events.list()` pour voir ceux que tu as manqués |
-| Effets externes | À toi de les vérifier | À toi de les vérifier, surtout ceux de tes outils personnalisés |
+| Effets externes | À toi de les vérifier | À toi de les vérifier, surtout ceux de tes custom tools |
 
 Trois précisions sur le SDK.
 
 - **`sessionStore` ne copie que la conversation**, ni les fichiers de travail, ni les fichiers mémoire. Le SDK écrit d'abord en local, puis copie par lots. Après trois échecs, ou un seul délai dépassé, le lot est abandonné et la session continue. Un message système `mirror_error` le signale : pose une alerte dessus. À la reprise, relance l'agent dans le **même répertoire de travail**, car la session est rangée sous ce chemin.
-- **`enableFileCheckpointing` enregistre l'état des fichiers au fil de la session, et `rewindFiles()` les remet dans un état antérieur.** Ces copies restent sur le disque local : elles servent à annuler des éditions, pas à survivre à la perte du pod. Seuls sont suivis les fichiers que l'agent principal édite avec `Write`, `Edit` ou `NotebookEdit`, pas ceux que modifie seulement une commande Bash ou un sous-agent. Cette option ne se combine pas avec `sessionStore` : le SDK renvoie une erreur au démarrage.
+- **`enableFileCheckpointing` enregistre l'état des fichiers au fil de la session, et `rewindFiles()` les remet dans un état antérieur.** Ces copies restent sur le disque local : elles servent à annuler des éditions, pas à survivre à la perte du pod. Seuls sont suivis les fichiers que l'agent principal édite avec `Write`, `Edit` ou `NotebookEdit`, pas ceux que modifie seulement une commande Bash ou un subagent. Cette option ne se combine pas avec `sessionStore` : le SDK renvoie une erreur au démarrage.
 - **Un hook `SessionStart` se déclenche aussi à la reprise.** S'il crée une branche ou envoie une notification, il doit pouvoir s'exécuter deux fois sans dégât.
 
-Avec Managed Agents, un **outil personnalisé** (*custom tool*) s'exécute dans **ton** application. Si elle meurt pendant l'appel, la session attend toujours la réponse, et l'appel garde le même identifiant. Envoie donc cet identifiant comme clé d'idempotence au service que tu appelles : rejouer l'appel ne créera pas de doublon, si ce service reconnaît la clé. Et enregistre le résultat avant de l'envoyer à la session.
+Avec Managed Agents, un **custom tool** s'exécute dans **ton** application. Si elle meurt pendant l'appel, la session attend toujours la réponse, et l'appel garde le même identifiant. Envoie donc cet identifiant comme idempotency key au service que tu appelles : rejouer l'appel ne créera pas de doublon, si ce service reconnaît la clé. Et enregistre le résultat avant de l'envoyer à la session.
 
 ### Tester la reprise avant la production
 
-Lance l'agent sur une vraie tâche, puis tue-le avec `SIGKILL` **au milieu d'un appel d'outil**. Relance-le sur un **autre nœud, au disque vide**, dans le même répertoire de travail. Contrôle ensuite quatre choses :
+Lance l'agent sur une vraie tâche, puis tue-le avec `SIGKILL` **au milieu d'un tool call**. Relance-le sur un **autre nœud, au disque vide**, dans le même répertoire de travail. Contrôle ensuite quatre choses :
 
 1. **La conversation** : l'agent connaît une décision prise avant la coupure.
 2. **Les fichiers de travail** : ses dernières modifications sont là.
@@ -291,7 +291,7 @@ Les outils aussi ont une version. Si `create_ticket` change de paramètres, l'an
 
 ## Un travail plus long qu'une fenêtre
 
-Un agent construit un portail interne de 80 fonctions. Ce travail de plusieurs jours (*long-running agent*) dépasse de loin une **fenêtre de contexte**, c'est-à-dire tout ce que Claude peut lire et écrire en une fois. Chaque nouvelle session arrive sans souvenir, comme une équipe de nuit sans consignes.
+Un agent construit un portail interne de 80 fonctions. Ce travail de plusieurs jours (*long-running agent*) dépasse de loin une **context window**, c'est-à-dire tout ce que Claude peut lire et écrire en une fois. Chaque nouvelle session arrive sans souvenir, comme une équipe de nuit sans consignes.
 
 La compaction résume une session trop pleine. Elle ne suffit pas, car elle ne dit ni ce qui manque, ni ce qui marche vraiment. Anthropic a observé plusieurs échecs, dont ces trois :
 
@@ -371,7 +371,7 @@ La **compaction** résume la conversation, donc un numéro de pull request peut 
 | Problème | Mécanisme |
 |---|---|
 | Le pod est perdu | Un journal externe, et une reprise par l'identifiant de session |
-| Le crash tombe entre l'action et sa note | Une clé d'idempotence, et on interroge avant de rejouer |
+| Le crash tombe entre l'action et sa note | Une idempotency key, et on interroge avant de rejouer |
 | Un `tool_use` n'a pas de résultat | On vérifie l'état réel, puis on fournit un `tool_result` |
 | Deux pods reprennent la même session | Un bail avec un numéro de version, vérifié à chaque écriture |
 | La reprise n'a jamais été testée | On tue l'agent pendant un outil, puis on le relance sur un disque vide |

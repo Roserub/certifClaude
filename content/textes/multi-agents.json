@@ -11,7 +11,7 @@
   },
   {
    "dessin": "enveloppe",
-   "devant": "Que sait un sous-agent ? Et celui qui l'envoie ?"
+   "devant": "Que sait un subagent ? Et celui qui l'envoie ?"
   },
   {
    "dessin": "puzzle",
@@ -54,7 +54,7 @@
       ]
      },
      {
-      "b": "Cinq sous-agents",
+      "b": "Cinq subagents",
       "s": "Chacun lit dans son propre contexte et rend 600 tokens. L'orchestrateur, qui découpe et recolle, n'en compare que 3 000.",
       "v": [
        [
@@ -69,7 +69,7 @@
      },
      {
       "b": "Chercher une commande",
-      "s": "Lire beaucoup pour rendre peu : un sous-agent fouille 2 000 lignes d'historique et ne rend que la commande. Le texte brut est jeté avec son contexte.",
+      "s": "Lire beaucoup pour rendre peu : un subagent fouille 2 000 lignes d'historique et ne rend que la commande. Le texte brut est jeté avec son contexte.",
       "v": [
        [
         5,
@@ -83,7 +83,7 @@
      }
     ],
     "retenir": [
-     "Un sous-agent est une façon de jeter du contexte sans perdre le résultat. Lire beaucoup pour rendre peu est son meilleur cas d'usage."
+     "Un subagent est une façon de jeter du contexte sans perdre le résultat. Lire beaucoup pour rendre peu est son meilleur cas d'usage."
     ],
     "schema": true
    }
@@ -151,7 +151,7 @@
    "accroche": "Huit ont fini. Tout le monde attend le neuvième",
    "lien": "Tu as une bonne raison : décide maintenant qui lance, qui attend et qui plafonne.",
    "voir": {
-    "q": "Comment maîtriser ces sous-agents ?",
+    "q": "Comment maîtriser ces subagents ?",
     "signes": [
      [
       "Code",
@@ -211,7 +211,7 @@
   "ou-couper": {
    "dessin": "puzzle",
    "accroche": "Ton organigramme est une mauvaise frontière",
-   "lien": "Qui pilote est réglé. Reste à savoir où passe la frontière entre deux sous-agents.",
+   "lien": "Qui pilote est réglé. Reste à savoir où passe la frontière entre deux subagents.",
    "voir": {
     "q": "Que faire de cette frontière ?",
     "signes": [
@@ -265,10 +265,10 @@
     "schema": true
    }
   },
-  "le-brief-d-un-sous-agent": {
+  "le-brief-d-un-subagent": {
    "dessin": "enveloppe",
    "accroche": "Il démarre sans rien savoir de toi",
-   "lien": "La frontière est tracée. Le sous-agent ne sait pourtant rien : tout passe par son brief.",
+   "lien": "La frontière est tracée. Le subagent ne sait pourtant rien : tout passe par son brief.",
    "voir": {
     "q": "Quels éléments du brief sont en jeu ?",
     "signes": [
@@ -292,7 +292,7 @@
     "cas": [
      {
       "b": "« Nouveautés en Espagne »",
-      "s": "Pas de dates, pas de périmètre, pas de format ni d'arrêt : le sous-agent cherche à côté ou double le travail des autres.",
+      "s": "Pas de dates, pas de périmètre, pas de format ni d'arrêt : le subagent cherche à côté ou double le travail des autres.",
       "oui": [
        0,
        1,
@@ -320,7 +320,7 @@
     ],
     "retenir": [
      "Six éléments : objectif, contexte utile, périmètre, outils et sources, format du rapport avec statut, critère d'arrêt.",
-     "Un sous-agent ordinaire démarre vierge (il reçoit souvent CLAUDE.md, pas la conversation). Le fork, lui, hérite de tout, encombrement compris."
+     "Un subagent ordinaire démarre vierge (il reçoit souvent CLAUDE.md, pas la conversation). Le fork, lui, hérite de tout, encombrement compris."
     ]
    }
   },
@@ -368,7 +368,7 @@
      },
      {
       "b": "Page piégée lue",
-      "s": "Le rapport est une donnée, jamais une consigne. Sous-agents sans outil d'écriture et schéma strict limitent le chemin.",
+      "s": "Le rapport est une donnée, jamais une consigne. Subagents sans outil d'écriture et schéma strict limitent le chemin.",
       "oui": [
        2
       ]
@@ -427,7 +427,7 @@
      },
      {
       "b": "Un seul acteur écrit",
-      "s": "Donne aux sous-agents la lecture seule : moins à approuver, un seul point à surveiller.",
+      "s": "Donne aux subagents la lecture seule : moins à approuver, un seul point à surveiller.",
       "oui": [
        2
       ]
@@ -435,7 +435,7 @@
     ],
     "retenir": [
      "Un message d'agent n'est jamais un consentement. L'accord se vérifie dans le harness, sur l'action exacte.",
-     "Managed Agents : un outil réglé sur always_ask remonte la demande dans le flux principal, avec l'identifiant du thread du sous-agent."
+     "Managed Agents : un outil réglé sur always_ask remonte la demande dans le flux principal, avec l'identifiant du thread du subagent."
     ],
     "schema": true
    }
@@ -450,7 +450,7 @@
      "Avant",
      "Après"
     ],
-    "note": "Avant puis après : agent puis multi-agent, puis tableau de bord et facture, puis un sous-agent et dix.",
+    "note": "Avant puis après : agent puis multi-agent, puis tableau de bord et facture, puis un subagent et dix.",
     "cas": [
      {
       "b": "Moyennes d'Anthropic",
@@ -495,7 +495,7 @@
       ]
      },
      {
-      "b": "Dix sous-agents à 95 %",
+      "b": "Dix subagents à 95 %",
       "s": "Si les échecs sont indépendants, tous réussissent dans environ 60 % des cas : prévois l'échec partiel.",
       "v": [
        [
@@ -511,7 +511,7 @@
     ],
     "retenir": [
      "Ordre de grandeur : 3 à 10 fois les tokens à tâche égale. Le multi-agent baisse rarement le coût ou la durée, sauf lots vraiment parallèles ou lecture confiée à un modèle moins cher.",
-     "Avec l'Agent SDK, modelUsage et total_cost_usd comptent les sous-agents, pas usage."
+     "Avec l'Agent SDK, modelUsage et total_cost_usd comptent les subagents, pas usage."
     ]
    }
   },
@@ -523,7 +523,7 @@
     "q": "Quelle architecture pour ce travail ?",
     "signes": [
      [
-      "Sous-agents",
+      "Subagents",
       "claude"
      ],
      [
@@ -542,7 +542,7 @@
     "cas": [
      {
       "b": "Contrats à lire à part",
-      "s": "Des parties indépendantes qui lisent beaucoup : orchestrateur et sous-agents.",
+      "s": "Des parties indépendantes qui lisent beaucoup : orchestrateur et subagents.",
       "oui": [
        0
       ]
@@ -571,7 +571,7 @@
      }
     ],
     "retenir": [
-     "Un seul agent reste le choix de départ : étapes dépendantes, même fichier, peu d'appels d'outils, réponse attendue en deux secondes.",
+     "Un seul agent reste le choix de départ : étapes dépendantes, même fichier, peu de tool calls, réponse attendue en deux secondes.",
      "L'orchestrateur délègue à des contextes séparés ; l'exécutant demande un avis et garde un contexte unique. Le conseiller est en bêta, absent de Bedrock et Foundry."
     ]
    }
@@ -599,7 +599,7 @@
     "cas": [
      {
       "b": "Recherche ou relecture lourde",
-      "s": "Sous-agents : Claude délègue dans sa conversation, seul le rapport revient.",
+      "s": "Subagents : Claude délègue dans sa conversation, seul le rapport revient.",
       "oui": [
        0
       ]
@@ -620,15 +620,15 @@
      },
      {
       "b": "Production hébergée",
-      "s": "Sous-agents des Managed Agents (bêta) : un thread par agent ; fichiers, identifiants et budget partagés, pas la conversation.",
+      "s": "Subagents des Managed Agents (bêta) : un thread par agent ; fichiers, identifiants et budget partagés, pas la conversation.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Sous-agents et agent teams : Claude décide tour après tour. Dynamic workflow : un script décide.",
-     "Agent SDK : si tu omets tools, le sous-agent hérite de la plupart des outils du parent, MCP compris. Pense au moindre privilège."
+     "Subagents et agent teams : Claude décide tour après tour. Dynamic workflow : un script décide.",
+     "Agent SDK : si tu omets tools, le subagent hérite de la plupart des outils du parent, MCP compris. Pense au moindre privilège."
     ]
    }
   },
@@ -666,7 +666,7 @@
      },
      {
       "b": "Jamais trouvée dans la trace",
-      "s": "Regarde les outils et la raison d'arrêt du sous-agent.",
+      "s": "Regarde les outils et la stop reason du subagent.",
       "oui": [
        1
       ]
@@ -687,9 +687,9 @@
      }
     ],
     "retenir": [
-     "Diagnostic : brief, trace du sous-agent, rapport, synthèse, dans cet ordre. Le premier « non » désigne la cause.",
+     "Diagnostic : brief, trace du subagent, rapport, synthèse, dans cet ordre. Le premier « non » désigne la cause.",
      "La panne à craindre est silencieuse : suis la couverture (lots complets sur attendus) et contrôle en code une sortie bien formée mais fausse.",
-     "Reprise : ne relance que les lots manquants, change quelque chose avant, et donne une clé d'idempotence aux actions."
+     "Reprise : ne relance que les lots manquants, change quelque chose avant, et donne une idempotency key aux actions."
     ],
     "schema": true
    }
@@ -703,7 +703,7 @@
   "multi-01": "les-trois-raisons-valables",
   "multi-02": "ou-couper",
   "multi-03": "la-synthese-et-la-communication",
-  "multi-04": "le-brief-d-un-sous-agent",
+  "multi-04": "le-brief-d-un-subagent",
   "multi-05": "la-hierarchie-et-le-flux-de-controle",
   "multi-06": "les-approbations-humaines-dans-la-hierarchie",
   "multi-07": "quand-rester-a-un-seul-agent",

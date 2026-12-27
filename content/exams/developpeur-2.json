@@ -51,7 +51,7 @@
       "id": "d2-005", "obj": ["D6.1"], "type": "single", "level": 2,
       "stem": "An internal assistant answers about 30 questions a day for a platform team, who wait for each answer. Questions arrive ten to forty minutes apart, and no two of last month's were alike. Each request carries the same 60,000 tokens of documentation, placed before a cache breakpoint with the default lifetime. The usage data show `cache_read_input_tokens: 0` on 96% of requests. On the evaluation set, a smaller model scored 81% against 89%, with the same gap on easy and hard questions. The bill must fall with no loss of quality. Which measure should come first?",
       "options": [
-        {"t": "Route the easier questions to a smaller model, and keep the current one for all the others", "ok": false, "why": "Le petit modèle perd huit points, même sur les questions faciles. Le routage est bon quand l'eval montre une tranche où les deux modèles se valent."},
+        {"t": "Route the easier questions to a smaller model, and keep the current one for all the others", "ok": false, "why": "Le petit modèle perd huit points, même sur les questions faciles. Le routing est bon quand l'eval montre une tranche où les deux modèles se valent."},
         {"t": "Submit the questions through Message Batches, and pay half the usual price for each token", "ok": false, "why": "L'équipe attend chaque réponse, et le batch ne promet aucun délai court. Ce serait juste pour des textes préparés la nuit."},
         {"t": "Serve stored and reviewed answers to the most frequent questions, and renew them each month", "ok": false, "why": "Aucune des questions du mois dernier ne ressemblait à une autre. Des réponses stockées seraient idéales si 40 % des demandes étaient identiques."},
         {"t": "Extend the cache lifetime to one hour, and keep all the documentation before the breakpoint", "ok": true, "why": "Les questions ont dix à quarante minutes d'écart, et la durée par défaut est de cinq minutes : presque chaque requête paie l'écriture. Avec une heure, la plupart liraient ces 60 000 tokens au dixième du prix."}
@@ -197,11 +197,11 @@
       "options": [
         {"t": "Launch three subagents for each comparison, and give the reports of two plants to each one", "ok": false, "why": "Les rapports d'une seule usine prennent 170 000 des 200 000 tokens du contexte. Avec deux usines, chaque agent en perdrait une partie, et il y aurait toujours autant à lire. Ce serait juste avec des rapports courts."},
         {"t": "Give the orchestrator the smaller model, and keep the current model for the six subagents", "ok": false, "why": "Avec le petit modèle comme orchestrateur, les experts n'acceptent plus que 31 comparaisons sur 50. Ce serait juste si la lecture des rapports demandait le grand modèle, et la synthèse non."},
-        {"t": "Give the six subagents the smaller model, and keep the current model for the orchestrator", "ok": true, "why": "45 comparaisons acceptées sur 50 dans les deux cas : la qualité tient, et ce sont les sous-agents qui lisent presque tout. Leur coût baisse sans en changer le nombre."},
-        {"t": "Cache the brief that the subagents share, and start the last five once the first has responded", "ok": false, "why": "Une demi-page est trop courte pour être mise en cache, et chaque sous-agent lit ensuite des rapports différents. Ce levier aide quand un long préfixe est identique d'un agent à l'autre."},
+        {"t": "Give the six subagents the smaller model, and keep the current model for the orchestrator", "ok": true, "why": "45 comparaisons acceptées sur 50 dans les deux cas : la qualité tient, et ce sont les subagents qui lisent presque tout. Leur coût baisse sans en changer le nombre."},
+        {"t": "Cache the brief that the subagents share, and start the last five once the first has responded", "ok": false, "why": "Une demi-page est trop courte pour être mise en cache, et chaque subagent lit ensuite des rapports différents. Ce levier aide quand un long préfixe est identique d'un agent à l'autre."},
         {"t": "Have the subagents save their notes to files, and return only a summary with the path", "ok": true, "why": "L'orchestrateur lit 54 000 tokens par comparaison et en utilise 5 000. Un résumé et un chemin suffisent, et il ouvre le détail quand il en a besoin."}
       ],
-      "takeaway": "Un système à six sous-agents coûte à deux endroits : ce que chaque sous-agent lit, donc son modèle, et ce qu'il fait relire à l'orchestrateur. Agis là avant de réduire leur nombre."
+      "takeaway": "Un système à six subagents coûte à deux endroits : ce que chaque subagent lit, donc son modèle, et ce qu'il fait relire à l'orchestrateur. Agis là avant de réduire leur nombre."
     },
     {
       "id": "d2-019", "obj": ["D3.3"], "type": "single", "level": 3,
@@ -297,7 +297,7 @@
       "options": [
         {"t": "The analyst's authorization in the chat, and separate client credentials for the exports", "ok": false, "why": "L'export porterait l'identité d'un programme, et les règles de lignes de l'analyste ne s'appliqueraient plus. C'est le bon choix pour un pipeline qui n'agit pour personne en particulier."},
         {"t": "Client credentials in both cases, with the name of the analyst sent as a tool argument", "ok": false, "why": "Ce nom est une déclaration que rien ne vérifie, alors qu'il décide des lignes visibles. Ce serait acceptable si tous voyaient les mêmes données et que le nom servait au journal."},
-        {"t": "The analyst's warehouse token in both cases, forwarded by the server with each query", "ok": false, "why": "C'est le token passthrough, que MCP interdit : le serveur n'accepte que des tokens émis pour lui. Ce token convient à une application qui appelle l'entrepôt sans serveur MCP."},
+        {"t": "The analyst's warehouse token in both cases, forwarded by the server with each query", "ok": false, "why": "C'est le token passthrough, que MCP interdit : le serveur n'accepte que des tokens émis pour lui. Ce token convient à une application qui appelle l'entrepôt sans MCP server."},
         {"t": "The analyst's authorization in both cases, with a refresh token stored for the exports", "ok": true, "why": "L'export suit les règles de l'analyste qui l'a planifié, même la nuit. Le refresh token, obtenu avec son accord, laisse le job agir en son nom sans nouvelle connexion."}
       ],
       "takeaway": "L'identité suit la personne pour qui l'on agit, même en son absence. Une identité propre au workload sert quand le traitement n'agit pour personne en particulier."
@@ -407,7 +407,7 @@
       "id": "d2-037", "obj": ["D5.2"], "type": "single", "level": 2,
       "stem": "Two prompts generate dialogue for a role-playing game. A judge scores each line from 1 to 10, and gives them 7.4 and 7.5 on average. A second judge, built on another vendor's model, finds no gap either. Twelve writers then read thirty scenes, each one written with the two prompts and unlabelled, and ten preferred the second. Asked for their reasons, they wrote “it breathes better”, “more alive” or “I would play this one”. The studio will choose between prompts like these every week, without the writers. How should the judging change?",
       "options": [
-        {"t": "Show the judge both versions of a line, in both orders, and ask which one is better", "ok": true, "why": "Dix auteurs sur douze ont vu un écart quand ils avaient les deux versions sous les yeux. Le juge doit voir la même chose, et les deux ordres neutralisent le biais de position."},
+        {"t": "Show the judge both versions of a line, in both orders, and ask which one is better", "ok": true, "why": "Dix auteurs sur douze ont vu un écart quand ils avaient les deux versions sous les yeux. Le juge doit voir la même chose, et les deux ordres neutralisent le position bias."},
         {"t": "Give the judge a written example for each score, and have it grade the lines again", "ok": false, "why": "Deux juges donnent presque la même note à deux textes que les auteurs distinguent : une note seule manque de finesse ici. Des exemples aident à suivre une qualité dans le temps."},
         {"t": "Replace the score with five yes-or-no questions, and compare the totals of both prompts", "ok": false, "why": "« Plus vivant » ou « ça respire mieux » ne se traduisent pas en questions fermées. Elles conviennent à des critères vérifiables."},
         {"t": "Add a third judge from another vendor, and keep the majority verdict on each line", "ok": false, "why": "Deux juges de fournisseurs différents ne voient déjà pas d'écart. Un jury aide quand un juge préfère les textes qui ressemblent aux siens."}
@@ -465,12 +465,12 @@
       "options": [
         {"t": "For supplier contracts, raise the output limit before a new attempt", "ok": false, "why": "La place manque dans la fenêtre, pas dans la limite de sortie. Ce remède convient à une réponse qui s'arrête sur `max_tokens`."},
         {"t": "For supplier contracts, split the document before a new attempt", "ok": true, "why": "`model_context_window_exceeded` veut dire que l'entrée et la sortie remplissent la fenêtre. Seule une entrée plus petite rend de la place."},
-        {"t": "For safety data sheets, wait with exponential backoff before a new attempt", "ok": false, "why": "Un refus ne passe pas avec le temps : le même modèle refusera le plus souvent encore. L'attente progressive convient à un service surchargé."},
+        {"t": "For safety data sheets, wait with exponential backoff before a new attempt", "ok": false, "why": "Un refusal ne passe pas avec le temps : le même modèle refusera le plus souvent encore. L'attente progressive convient à un service surchargé."},
         {"t": "For safety data sheets, send the document to another approved model", "ok": true, "why": "Les fiches sont légitimes et le modèle les refuse. Un autre modèle autorisé a ses propres protections, donc il peut accepter."},
         {"t": "For invoices, wait with exponential backoff before a new attempt", "ok": true, "why": "Un 529 signale un service surchargé pour tout le monde. Trois essais immédiats tombent dans la même surcharge, alors que des attentes de plus en plus longues lui laissent le temps de passer."},
         {"t": "For invoices, request a higher rate limit for the peak hours", "ok": false, "why": "Un 529 ne vient pas d'un quota dépassé, donc un quota plus haut n'y change rien. Cette demande convient à des erreurs 429."}
       ],
-      "takeaway": "Nomme la classe d'échec avant le remède : fenêtre pleine, refus et surcharge n'ont rien en commun."
+      "takeaway": "Nomme la classe d'échec avant le remède : fenêtre pleine, refusal et surcharge n'ont rien en commun."
     },
     {
       "id": "d2-043", "obj": ["D3.1"], "type": "single", "level": 2,
@@ -756,11 +756,11 @@
       "stem": "An open source maintenance bot handles about forty bugs in one session. For each bug, a subagent reads 50 to 80 files and returns a clear 300-word diagnosis, which is usually right. The main agent then writes the patch, but in 35% of cases it changes the wrong function or invents a signature. A patch depends on about 15,000 tokens of code, spread over ten files. The main context is already 80% full at the end of a session, and the maintainers' instructions fit in half a page. What should change in the design?",
       "options": [
         {"t": "The subagent adds file paths and line ranges, and the main agent opens only those passages", "ok": false, "why": "Quarante bugs à 15 000 tokens ajouteraient 600 000 tokens à un contexte déjà rempli à 80 %. Ce serait la bonne solution pour un ou deux bugs par session."},
-        {"t": "The subagent writes the patch as well, and returns it to the main agent with its diagnosis", "ok": true, "why": "Le sous-agent a le code sous les yeux, et les consignes tiennent en une demi-page dans son brief. Le contexte principal ne reçoit que le correctif et le diagnostic."},
+        {"t": "The subagent writes the patch as well, and returns it to the main agent with its diagnosis", "ok": true, "why": "Le subagent a le code sous les yeux, et les consignes tiennent en une demi-page dans son brief. Le contexte principal ne reçoit que le correctif et le diagnostic."},
         {"t": "The subagent explains its diagnosis in 2,000 words, so that the main agent understands it better", "ok": false, "why": "Le diagnostic est déjà clair et souvent juste. Une explication plus longue aiderait si l'agent principal corrigeait le mauvais problème."},
         {"t": "The main agent runs at a higher effort level for the patch, and checks each signature twice", "ok": false, "why": "Réfléchir plus ne fait pas apparaître un code absent du contexte. L'effort aide quand l'agent a tout sous les yeux et raisonne trop vite."}
       ],
-      "takeaway": "Celui qui a lu le code est le mieux placé pour le modifier. Si le parent doit écrire, le sous-agent lui rend des références précises, à condition qu'il ait la place de les ouvrir."
+      "takeaway": "Celui qui a lu le code est le mieux placé pour le modifier. Si le parent doit écrire, le subagent lui rend des références précises, à condition qu'il ait la place de les ouvrir."
     },
     {
       "id": "d2-069", "obj": ["D5.3"], "type": "single", "level": 3,

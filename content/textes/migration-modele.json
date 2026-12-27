@@ -80,7 +80,7 @@
     "retenir": [
      "Active, Legacy, Deprecated, Retired. Bedrock et Google Cloud géré par Google ont leurs propres dates : deux plateformes, deux calendriers.",
      "Le remplaçant recommandé est un point de départ : élimine ce qui viole une contrainte, puis départage avec tes evals.",
-     "Sans date depuis la 4.6, l'identifiant reste une version figée. Les alias comme opus avancent."
+     "Sans date depuis la 4.6, l'identifiant reste une pinned version. Les alias comme opus avancent."
     ],
     "schema": true
    }

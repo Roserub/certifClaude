@@ -137,7 +137,7 @@
     "schema": true
    }
   },
-  "la-recherche-hybride": {
+  "la-hybrid-search": {
    "dessin": "loupe",
    "accroche": "ERR-4471 ou ERR-4417 ? Le sens s'y perd",
    "lien": "Parmi ces étapes, la recherche a un angle mort, et il en faut deux pour le couvrir.",
@@ -287,7 +287,7 @@
      },
      {
       "b": "Recherches en chaîne",
-      "s": "Recherche agentique : Claude tient l'outil et décide de la suite, avec un nombre d'appels limité par ton code.",
+      "s": "Agentic search : Claude tient l'outil et décide de la suite, avec un nombre d'appels limité par ton code.",
       "oui": [
        2
       ]
@@ -508,7 +508,7 @@
  },
  "indices": {
   "rag-01": "trois-architectures-une-decision",
-  "rag-02": "la-recherche-hybride",
+  "rag-02": "la-hybrid-search",
   "rag-03": "contextual-retrieval",
   "rag-04": "les-droits-d-acces-par-document",
   "rag-05": "lever-la-contrainte-qui-bloque",

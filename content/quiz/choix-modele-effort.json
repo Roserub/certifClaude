@@ -10,9 +10,9 @@
     {"q": "Le context editing fait-il baisser la facture ?", "a": "Pas de façon fiable. Chaque effacement oblige à réécrire du cache. Il sert à faire de la place, donc on efface rarement, et beaucoup à la fois."},
     {"q": "Quand un orchestrateur bat-il un modèle unique ?", "a": "Quand le travail est volumineux et indépendant, ou trop gros pour une fenêtre. Sur une chaîne d'étapes dépendantes, un modèle unique bien réglé gagne."},
     {"q": "Que valent les points de qualité au-dessus du seuil exigé ?", "a": "Rien s'ils font violer une limite dure. Sinon, ils valent le coût des échecs évités, à comparer à leur prix."},
-    {"q": "Pourquoi éviter « réfléchis étape par étape » avec les modèles actuels ?", "a": "Le thinking adaptatif a déjà son espace, dosé par l'effort. Le redemander dans la réponse allonge la sortie et mélange brouillon et résultat."},
+    {"q": "Pourquoi éviter « réfléchis étape par étape » avec les modèles actuels ?", "a": "Le adaptive thinking a déjà son espace, dosé par l'effort. Le redemander dans la réponse allonge la sortie et mélange brouillon et résultat."},
     {"q": "Que faire si aucune option ne respecte toutes les limites ?", "a": "Présenter le compromis chiffré au responsable de la limite. On ne viole pas un SLA ou un budget en silence."},
-    {"q": "L'effort est-il un plafond de tokens ?", "a": "Non. C'est une tendance sur le thinking, le texte et les appels d'outils. À `low`, un cas dur peut encore coûter cher. La limite ferme est `max_tokens` pour une réponse, et un budget dans le harness pour une tâche."}
+    {"q": "L'effort est-il un plafond de tokens ?", "a": "Non. C'est une tendance sur le thinking, le texte et les tool calls. À `low`, un cas dur peut encore coûter cher. La limite ferme est `max_tokens` pour une réponse, et un budget dans le harness pour une tâche."}
   ],
   "questions": [
     {
@@ -39,7 +39,7 @@
       "id": "choix-03", "obj": ["A2.6", "A2.1"], "type": "single", "level": 2, "stem": "Un agent de code sur Opus résout 84 % des tickets à l'effort `low`. L'objectif est de 92 %. La dépense est à 30 % du plafond et personne n'attend la réponse. Les traces montrent des tests sautés, alors que le prompt les demande. Aucune information ne manque à l'agent. Quel essai lancer en premier ?",
       "options": [
         {"t": "Les mêmes tickets, avec Fable à son effort par défaut", "ok": false, "why": "C'est l'étape suivante, si Opus à effort élevé reste sous 92 %. L'effort `low` explique déjà les tests sautés, et il se change sans changer de modèle."},
-        {"t": "Les mêmes tickets, avec un sous-agent qui relit chaque correction", "ok": false, "why": "Une relecture ajoute un composant à exploiter. Elle se justifie quand un modèle bien réglé laisse encore passer des erreurs."},
+        {"t": "Les mêmes tickets, avec un subagent qui relit chaque correction", "ok": false, "why": "Une relecture ajoute un composant à exploiter. Elle se justifie quand un modèle bien réglé laisse encore passer des erreurs."},
         {"t": "Les mêmes tickets, avec Opus à l'effort `medium` puis `high`", "ok": true, "why": "À `low`, Claude réduit ses vérifications. La dépense et le délai laissent de la marge, et un seul paramètre change."},
         {"t": "Les mêmes tickets, avec des consignes de test plus détaillées", "ok": false, "why": "Le prompt demande déjà ces tests, et l'agent les saute. À essayer d'abord si la consigne était absente ou floue."}
       ],
@@ -56,7 +56,7 @@
       "takeaway": "Dans une cascade, la part de requêtes renvoyées décide du p95."
     },
     {
-      "id": "choix-05", "obj": ["A2.6"], "type": "single", "level": 2, "stem": "Chaque lundi, un agent d'audit signale les mêmes exceptions, que l'équipe sécurité a déjà validées dans la session du lundi précédent. Une session dure vingt minutes et n'occupe qu'un quart de la fenêtre de contexte. Quel mécanisme répond au besoin ?",
+      "id": "choix-05", "obj": ["A2.6"], "type": "single", "level": 2, "stem": "Chaque lundi, un agent d'audit signale les mêmes exceptions, que l'équipe sécurité a déjà validées dans la session du lundi précédent. Une session dure vingt minutes et n'occupe qu'un quart de la context window. Quel mécanisme répond au besoin ?",
       "options": [
         {"t": "La compaction, qui remplace l'historique par un résumé", "ok": false, "why": "Elle agit dans une session dont la fenêtre se remplit. Ici, un quart de la fenêtre suffit, et la perte a lieu d'un lundi à l'autre."},
         {"t": "Le context editing, qui efface d'anciens résultats d'outils", "ok": false, "why": "Il fait de la place dans une session encombrée. Celle-ci ne l'est pas, et rien ne passerait à la semaine suivante."},
@@ -79,12 +79,12 @@
     {
       "id": "choix-07", "obj": ["A2.1", "A1.5"], "type": "single", "level": 2, "stem": "Une application a trois écrans : résumer un ticket, traduire un message, analyser un incident. Tout passe par Opus. Les evals montrent que Haiku fait aussi bien sur les deux premiers. Sur le troisième, il se trompe sans que rien ne le signale. Quel montage réduit la facture sans perdre en qualité ?",
       "options": [
-        {"t": "Un classifieur lit chaque requête, puis choisit Haiku ou Opus", "ok": false, "why": "Il coûte, se trompe parfois, et retrouve une information que l'écran donne déjà. Utile derrière un champ de texte libre unique."},
+        {"t": "Un classifier lit chaque requête, puis choisit Haiku ou Opus", "ok": false, "why": "Il coûte, se trompe parfois, et retrouve une information que l'écran donne déjà. Utile derrière un champ de texte libre unique."},
         {"t": "Haiku répond d'abord, puis Opus reprend quand un contrôle échoue", "ok": false, "why": "Une cascade a besoin d'un signal d'échec. Sur les incidents, Haiku se trompe sans que rien ne le signale."},
-        {"t": "L'application appelle Haiku ou Opus selon l'écran utilisé", "ok": true, "why": "L'écran donne le type de tâche avant l'appel. Le routage est exact, gratuit et facile à tester."},
+        {"t": "L'application appelle Haiku ou Opus selon l'écran utilisé", "ok": true, "why": "L'écran donne le type de tâche avant l'appel. Le routing est exact, gratuit et facile à tester."},
         {"t": "Opus répond à tout, avec un effort réglé pour chaque écran", "ok": false, "why": "La facture baisse, mais deux écrans paient encore Opus là où Haiku fait aussi bien. Bon réglage si Haiku échouait partout."}
       ],
-      "takeaway": "Si l'application connaît le type de tâche, elle route sans classifieur."
+      "takeaway": "Si l'application connaît le type de tâche, elle route sans classifier."
     },
     {
       "id": "choix-08", "obj": ["A1.5"], "type": "multi", "level": 3, "stem": "Ta note à la direction dit : « Nous retenons Opus à `medium`. Il réussit 97 % de 3 000 réclamations réelles, avec un p95 de 9 s pour une limite de 10 s, et 7 900 $ de modèle par mois pour un plafond de 10 000 $. Les trois autres configurations testées sont écartées. » Que faut-il ajouter pour défendre ce choix ? Choisis trois réponses.",

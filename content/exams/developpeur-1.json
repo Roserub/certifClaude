@@ -482,7 +482,7 @@
         {
           "t": "Compare a sample of the grades with human labels, and then correct the grader",
           "ok": false,
-          "why": "Les cas sont notés par du code exact, pas par un juge. Bon choix avec un juge LLM jamais calibré."
+          "why": "Les cas sont notés par du code exact, pas par un juge. Bon choix avec un LLM-as-judge jamais calibré."
         },
         {
           "t": "Block below a fixed average of 90%, and no longer below the current version",
@@ -618,7 +618,7 @@
           "why": "Tu paies deux fois l'entrée, en partie pour des champs que l'application ne garde pas. Bon choix si chaque champ servait et que la sortie dépassait le modèle."
         }
       ],
-      "takeaway": "`max_tokens` est un garde-fou, pas un levier de coût. Compte par document utilisable, et réduis ce que tu demandes en sortie."
+      "takeaway": "`max_tokens` est un guardrail, pas un levier de coût. Compte par document utilisable, et réduis ce que tu demandes en sortie."
     },
     {
       "id": "d1-020",
@@ -1438,7 +1438,7 @@
           "why": "Une relance retrouve la même clé et n'envoie rien. Le doublon disparaît, même si le worker recommence."
         }
       ],
-      "takeaway": "Relancer répare une panne passagère, pas une tâche trop grosse : celle-là se découpe. Et tout effet externe rejoué demande une clé d'idempotence."
+      "takeaway": "Relancer répare une panne passagère, pas une tâche trop grosse : celle-là se découpe. Et tout effet externe rejoué demande une idempotency key."
     },
     {
       "id": "d1-045",
@@ -1563,10 +1563,10 @@
         {
           "t": "Have the engine search exact words too, and merge both rankings of passages",
           "ok": true,
-          "why": "Les embeddings comparent le sens et ratent les codes. La recherche hybride retrouve « F-212B » à la lettre."
+          "why": "Les embeddings comparent le sens et ratent les codes. La hybrid search retrouve « F-212B » à la lettre."
         }
       ],
-      "takeaway": "Les embeddings trouvent le sens, pas les références exactes. Codes, numéros et sigles demandent une recherche par mots en plus : c'est la recherche hybride."
+      "takeaway": "Les embeddings trouvent le sens, pas les références exactes. Codes, numéros et sigles demandent une recherche par mots en plus : c'est la hybrid search."
     },
     {
       "id": "d1-049",
@@ -1772,7 +1772,7 @@
         {
           "t": "Add the usage of the subagents to the total of each job",
           "ok": false,
-          "why": "Les jobs longs en utilisent autant, et leur écart est presque nul. Bon choix si l'écart suivait le nombre de sous-agents."
+          "why": "Les jobs longs en utilisent autant, et leur écart est presque nul. Bon choix si l'écart suivait le nombre de subagents."
         },
         {
           "t": "Add a second replica of the collector, for the busiest hours",
@@ -2011,7 +2011,7 @@
         {
           "t": "Turn on the refusal fallback, so that a second model answers the declined requests",
           "ok": false,
-          "why": "Ce fallback réagit à `stop_reason: \"refusal\"`. Ici, la réponse finit par `end_turn`. Bon choix si le classifieur de sûreté avait décliné."
+          "why": "Ce fallback réagit à `stop_reason: \"refusal\"`. Ici, la réponse finit par `end_turn`. Bon choix si le classifier de sûreté avait décliné."
         },
         {
           "t": "Return the input filter to its former threshold, and replay the requests it blocked",
@@ -2021,15 +2021,15 @@
         {
           "t": "Return the history to its former length, and replay the longest conversations",
           "ok": false,
-          "why": "Le premier message est décliné aussi souvent que les suivants. Bon choix si les refus venaient surtout des longues conversations."
+          "why": "Le premier message est décliné aussi souvent que les suivants. Bon choix si les refusals venaient surtout des longues conversations."
         },
         {
           "t": "Return the system prompt to its former text, and replay safe and unsafe requests",
           "ok": true,
-          "why": "`end_turn` et un filtre stable désignent le modèle, qui suit le nouveau paragraphe. Revenir au texte de mercredi arrête les refus, et le test des deux côtés prépare une règle plus précise."
+          "why": "`end_turn` et un filtre stable désignent le modèle, qui suit le nouveau paragraphe. Revenir au texte de mercredi arrête les refusals, et le test des deux côtés prépare une règle plus précise."
         }
       ],
-      "takeaway": "Trois refus se ressemblent à l'écran : le classifieur (`refusal`), le modèle qui suit ton prompt (`end_turn`) et ton propre filtre. Identifie lequel a parlé avant de corriger."
+      "takeaway": "Trois refusal se ressemblent à l'écran : le classifier (`refusal`), le modèle qui suit ton prompt (`end_turn`) et ton propre filtre. Identifie lequel a parlé avant de corriger."
     },
     {
       "id": "d1-063",

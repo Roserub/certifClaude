@@ -38,7 +38,7 @@
     },
     {
       "q": "Pourquoi un taux de réponses HTTP 200 ne suffit-il pas comme SLI ?",
-      "a": "Une réponse 200 peut être un refus, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir ce qu'est un succès."
+      "a": "Une réponse 200 peut être un refusal, une sortie coupée par `max_tokens` ou un contenu faux. Il faut définir ce qu'est un succès."
     },
     {
       "q": "Un délai est promis jour et nuit, mais une étape attend une signature humaine. Que faire ?",
@@ -170,7 +170,7 @@
           "why": "Cet accord porte sur la conservation. L'inférence pourrait toujours avoir lieu hors de l'Union."
         },
         {
-          "t": "Passer par une plateforme cloud, où le profil d'inférence fixe la région",
+          "t": "Passer par une plateforme cloud, où le inference profile fixe la région",
           "ok": true,
           "why": "Bedrock et Google Cloud géré par Google permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
         },
@@ -327,7 +327,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un SLA promet 99,5 % de « requêtes réussies », c'est-à-dire en HTTP 200. Chaque question fait un seul appel à Claude. Le tableau de bord affiche 99,8 %, mais 4 % des utilisateurs reçoivent un texte coupé ou un refus. Quelle correction faut-il apporter au SLA ?",
+      "stem": "Un SLA promet 99,5 % de « requêtes réussies », c'est-à-dire en HTTP 200. Chaque question fait un seul appel à Claude. Le tableau de bord affiche 99,8 %, mais 4 % des utilisateurs reçoivent un texte coupé ou un refusal. Quelle correction faut-il apporter au SLA ?",
       "options": [
         {
           "t": "Compter un succès par tâche terminée, et non plus par appel à l'API",
@@ -337,12 +337,12 @@
         {
           "t": "Fixer un objectif interne à 99,9 %, plus strict que le contrat",
           "ok": false,
-          "why": "C'est une bonne habitude pour réagir avant de payer. Mais la même mesure continuerait d'ignorer les refus."
+          "why": "C'est une bonne habitude pour réagir avant de payer. Mais la même mesure continuerait d'ignorer les refusals."
         },
         {
           "t": "Compter un succès quand `stop_reason`, le schéma et le délai sont bons",
           "ok": true,
-          "why": "Un refus et une sortie coupée arrivent avec un code 200. L'indicateur doit porter sur une réponse utilisable."
+          "why": "Un refusal et une sortie coupée arrivent avec un code 200. L'indicateur doit porter sur une réponse utilisable."
         },
         {
           "t": "Prévoir une bascule vers un second modèle quand le taux de HTTP 200 baisse",

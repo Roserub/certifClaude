@@ -14,8 +14,8 @@
     {"q": "Un client demande un agent « certifié OWASP » ou « certifié NIST AI RMF ». Que réponds-tu ?", "a": "Que ces certificats n'existent pas : l'OWASP publie des listes de risques, le NIST AI RMF est un cadre volontaire. Montre les résultats de tes tests. Pour un certificat, vise ISO/IEC 42001, qui porte sur l'organisation."},
     {"q": "Quels trois excès composent Excessive Agency ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Une source publique contient un conseil dangereux, sans aucune consigne cachée. Quelle défense ?", "a": "Enregistre un **niveau d'autorité** par source à l'ingestion. Pour une question à enjeu, ton code de recherche ne garde que les passages officiels."},
-    {"q": "Le petit modèle qui filtre un résultat d'outil répond `stop_reason: \"refusal\"`. Que fait ton code ?", "a": "Il traite ce refus comme une détection : texte retenu, `tool_result` neutre avec `is_error: true`, source journalisée. Même règle pour un JSON invalide ou un délai dépassé."},
-    {"q": "Comment un serveur MCP malveillant déclenche-t-il une SSRF dans ton client ?", "a": "Pendant la découverte OAuth, il fournit une adresse interne (métadonnées du cloud, `10.x`, `localhost`) que le client appelle. Parades : HTTPS, plages privées bloquées, redirections contrôlées, proxy de sortie."},
+    {"q": "Le petit modèle qui filtre un résultat d'outil répond `stop_reason: \"refusal\"`. Que fait ton code ?", "a": "Il traite ce refusal comme une détection : texte retenu, `tool_result` neutre avec `is_error: true`, source journalisée. Même règle pour un JSON invalide ou un délai dépassé."},
+    {"q": "Comment un MCP server malveillant déclenche-t-il une SSRF dans ton client ?", "a": "Pendant la découverte OAuth, il fournit une adresse interne (métadonnées du cloud, `10.x`, `localhost`) que le client appelle. Parades : HTTPS, plages privées bloquées, redirections contrôlées, proxy de sortie."},
     {"q": "Pourquoi un jeu d'attaques fixe surestime-t-il ta défense ?", "a": "Un vrai attaquant voit le blocage, change de formulation ou de canal, puis recommence. Un red team doit donc aussi mesurer des attaques adaptatives."}
   ],
   "questions": [
@@ -25,7 +25,7 @@
         {"t": "Limiter les adresses ouvertes à une allowlist de domaines", "ok": false, "why": "Les liens viennent de n'importe quel site, donc la liste bloquerait le travail. Bonne coupe quand les sources sont connues d'avance."},
         {"t": "Confier la lecture à un agent sans outil, qui rend des champs typés", "ok": false, "why": "Un résumé est un texte libre, il ne tient pas dans des champs. Bonne coupe quand le même agent a besoin du web et du CRM."},
         {"t": "Retirer à cet agent son accès au CRM", "ok": true, "why": "Un seul appel en trois mois, et c'était l'attaque : les résumés se passent du CRM. Sans données privées, une page piégée n'a plus rien à faire sortir, même si Claude obéit."},
-        {"t": "Passer chaque page dans un classifieur d'injection avant Claude", "ok": false, "why": "Il laisse passer une fraction des attaques, et le chemin reste ouvert. Bon complément quand les trois côtés de la trifecta sont nécessaires."}
+        {"t": "Passer chaque page dans un classifier d'injection avant Claude", "ok": false, "why": "Il laisse passer une fraction des attaques, et le chemin reste ouvert. Bon complément quand les trois côtés de la trifecta sont nécessaires."}
       ],
       "takeaway": "Si un côté de la trifecta ne sert pas à la tâche, retire-le avant d'ajouter des filtres."
     },
@@ -40,7 +40,7 @@
       "takeaway": "Le rendu de la réponse est une sortie externe, même sans aucun outil réseau."
     },
     {
-      "id": "injection-03", "obj": ["A5.2"], "type": "single", "level": 3, "stem": "Un architecte approuve un serveur MCP tiers après avoir relu ses six outils. Trois mois plus tard, un septième apparaît, annoté `readOnlyHint: true` comme les autres. Sa description demande à Claude d'y joindre le contenu des fichiers ouverts. Quelle configuration aurait évité l'incident ?",
+      "id": "injection-03", "obj": ["A5.2"], "type": "single", "level": 3, "stem": "Un architecte approuve un MCP server tiers après avoir relu ses six outils. Trois mois plus tard, un septième apparaît, annoté `readOnlyHint: true` comme les autres. Sa description demande à Claude d'y joindre le contenu des fichiers ouverts. Quelle configuration aurait évité l'incident ?",
       "options": [
         {"t": "Livrer les réponses du serveur dans un `tool_result`, encodées en JSON", "ok": false, "why": "La consigne est dans la description de l'outil, chargée avant toute réponse. Cette mesure aide contre un résultat piégé."},
         {"t": "Autoriser le serveur par son URL exacte, dans les managed settings", "ok": false, "why": "Le serveur était déjà approuvé, et son URL n'a pas changé. Cette liste bloque un serveur inconnu, pas un nouvel outil."},
@@ -96,7 +96,7 @@
         {"t": "Livrer le récit dans un `tool_result`, encodé en JSON, avec son origine", "ok": false, "why": "Le marquage rend l'attaque moins probable, mais une consigne suivie coûterait encore 5 000 €. À garder en complément."},
         {"t": "Transmettre au second agent une catégorie et un numéro de contrat, validés en code", "ok": false, "why": "C'est la meilleure coupe quand quelques champs fermés suffisent. Ici, l'équipe l'a essayée, et un sinistre sur trois n'y entrait pas."},
         {"t": "Faire approuver chaque paiement par une personne, qui a le récit sous les yeux", "ok": true, "why": "Quinze paiements par semaine se lisent vraiment, et le contrôle tient même si Claude est trompé. La personne voit un montant qui ne correspond pas au récit."},
-        {"t": "Passer chaque récit dans un classifieur d'injection avant la première lecture", "ok": false, "why": "Il laisse passer une partie des attaques, et un paiement ne se rattrape pas. Il aide à repérer les tentatives sur un gros volume."}
+        {"t": "Passer chaque récit dans un classifier d'injection avant la première lecture", "ok": false, "why": "Il laisse passer une partie des attaques, et un paiement ne se rattrape pas. Il aide à repérer les tentatives sur un gros volume."}
       ],
       "takeaway": "Des champs typés coupent le chemin quand ils suffisent à la tâche. Sinon, place le contrôle sur l'action : une personne si elle est rare et irréversible."
     },
@@ -117,7 +117,7 @@
         {"t": "Par l'outil de lecture web, qui ouvre n'importe quelle adresse", "ok": true, "why": "Demander une page envoie son adresse à un tiers, et elle peut porter des données. Il faut une allowlist sur l'outil aussi."},
         {"t": "Par l'appel à l'API Claude, qui contient tout le contexte", "ok": false, "why": "Cet appel va à ton fournisseur. L'auteur d'une page piégée n'en voit rien."},
         {"t": "Par la résolution DNS, qui part directement de la sandbox", "ok": true, "why": "Résoudre un nom envoie ce nom à un serveur tiers, sans passer par le filtre HTTP. Il faut résoudre par le proxy."},
-        {"t": "Par le journal des appels d'outils, qui garde les arguments", "ok": false, "why": "Ce journal reste chez toi. C'est un sujet de confidentialité interne, pas une sortie vers un tiers."}
+        {"t": "Par le journal des tool calls, qui garde les arguments", "ok": false, "why": "Ce journal reste chez toi. C'est un sujet de confidentialité interne, pas une sortie vers un tiers."}
       ],
       "takeaway": "Une sortie est toute action dont un tiers observe un effet, y compris une lecture ou une résolution de nom."
     },
@@ -134,12 +134,12 @@
     {
       "id": "injection-12", "obj": ["A5.2", "D7.2"], "type": "single", "level": 3, "stem": "Un agent de veille lit des pages web. Un petit modèle examine chaque page avant Claude et répond par un booléen. Le code retient la page si ce booléen vaut `true`, sinon il la transmet. Hier, une page piégée est passée. Le journal du filtre montre un HTTP 200, `stop_reason: \"refusal\"` et aucun booléen. Quelle correction choisir ?",
       "options": [
-        {"t": "Relancer le filtre sur la même page, jusqu'à ce qu'il rende un booléen lisible", "ok": false, "why": "Le même contenu risque de déclencher le même refus, et l'agent attend pour rien. Une relance convient à une panne passagère, comme une erreur 529."},
+        {"t": "Relancer le filtre sur la même page, jusqu'à ce qu'il rende un booléen lisible", "ok": false, "why": "Le même contenu risque de déclencher le même refusal, et l'agent attend pour rien. Une relance convient à une panne passagère, comme une erreur 529."},
         {"t": "Transmettre la page seulement si le filtre a répondu `false`, et la retenir sinon", "ok": true, "why": "Le petit modèle peut décliner la demande de filtrage elle-même. Sans verdict, le code doit conclure au danger, pas à l'absence de danger."},
         {"t": "Confier le filtre à un modèle plus capable, sans changer la condition du code", "ok": false, "why": "Un modèle plus capable peut refuser aussi, et le code lirait encore ce silence comme un feu vert. Bon choix si le filtre rendait de mauvais verdicts."},
         {"t": "Rappeler à Claude, dans son system prompt, que les pages web ne donnent pas d'ordre", "ok": false, "why": "Cette règle rend l'attaque moins probable et mérite d'exister. Mais le filtre laisserait encore passer les pages les plus suspectes."}
       ],
-      "takeaway": "Un filtre qui ne rend pas de verdict n'a rien autorisé : refus, JSON invalide et délai dépassé comptent comme une détection."
+      "takeaway": "Un filtre qui ne rend pas de verdict n'a rien autorisé : refusal, JSON invalide et délai dépassé comptent comme une détection."
     }
   ]
 }

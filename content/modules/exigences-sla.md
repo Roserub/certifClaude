@@ -107,7 +107,7 @@ Les plateformes n'offrent pas toutes les mêmes fonctions. Exemple : un cahier d
 
 ### 6. « Les données restent dans l'Union européenne »
 
-Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface, et aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par l'adresse appelée (*endpoint*) ou par le **profil d'inférence** (*inference profile*), l'identifiant qui dit dans quelles régions la requête peut être traitée. Bedrock et Google Cloud géré par Google (l'ancien Vertex AI) le permettent.
+Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface, et aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par l'adresse appelée (*endpoint*) ou par le **inference profile**, l'identifiant qui dit dans quelles régions la requête peut être traitée. Bedrock et Google Cloud géré par Google (l'ancien Vertex AI) le permettent.
 
 Vérifie deux détails. Le modèle voulu est-il servi dans ta région ? Au 26 décembre 2026, le profil `eu` de Bedrock sert Opus 5.5 et Sonnet 5.5, mais pas Opus 5.6 ni Sonnet 5.6. Et d'où part l'appel ? Depuis Londres ou Zurich, ce profil peut aussi traiter la requête sur place, donc hors de l'Union.
 
@@ -245,7 +245,7 @@ Un SLO sur le comportement d'un modèle comporte six éléments. S'il en manque 
 | Population | Sur quelles demandes ? | Questions de facturation, en français |
 | Seuil | Quel taux ? | Au moins 95 % |
 | Fenêtre | Sur quelle durée ? | Mois glissant |
-| Méthode | Qui juge, sur combien de cas ? | Un juge LLM (un modèle qui note les réponses d'un autre) évalue 1 000 échanges tirés au hasard, et une personne en relit 100 |
+| Méthode | Qui juge, sur combien de cas ? | Un LLM-as-judge (un modèle qui note les réponses d'un autre) évalue 1 000 échanges tirés au hasard, et une personne en relit 100 |
 | Conséquence | Que se passe-t-il sous le seuil ? | Rollback vers la version précédente, et revue sous 5 jours |
 
 Sépare aussi les erreurs selon leur gravité. Un taux global de 97 % est acceptable si les 3 % restants sont des formulations maladroites. Il ne l'est pas si ce sont de mauvais montants. Écris un seuil par **classe d'erreur**. Quand une classe doit rester à zéro, comme un calcul, un plafond ou un droit d'accès, confie-la à du code.
@@ -363,7 +363,7 @@ a -> re "non"
 | Résidence, ZDR | La région ou la rétention dépend de la surface et du modèle | Inférence ou stockage ? | Surface avec une région adaptée, autre modèle |
 | Tout volume | Des limites par minute (429) et des surcharges (529) existent | Volume et charge de pointe chiffrés | File d'attente, fallback au quota séparé |
 | Règle toujours à jour | Le modèle et l'index ont une date | Âge maximal de la source | Rafraîchissement, date affichée |
-| Comportement figé | Chaque modèle est retiré un jour | Une clause de migration | Version figée et evals de non-régression |
+| Comportement figé | Chaque modèle est retiré un jour | Une clause de migration | Pinned version et evals de non-régression |
 | Deux exigences contraires | L'une interdit ce que l'autre suppose | Laquelle cède ? Son porteur l'écrit | Autre fonction, autre modèle, deux appels ou deux temps |
 | Délai jour et nuit | Une personne signe aux heures ouvrées | Quels cas passent par elle ? | Un engagement par parcours |
 

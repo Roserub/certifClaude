@@ -22,9 +22,9 @@ sources:
 
 ## En une minute
 
-- Sans humain devant l'écran, chaque garde-fou qui comptait sur un clic disparaît. Les droits, le budget et l'arrêt doivent être fixés **avant** le départ, hors du prompt.
+- Sans humain devant l'écran, chaque guardrail qui comptait sur un clic disparaît. Les droits, le budget et l'arrêt doivent être fixés **avant** le départ, hors du prompt.
 - Sépare le **diagnostic**, fait par l'agent en lecture seule (*read-only*), de l'**action**, faite par du code qui applique une politique.
-- Un événement peut arriver deux fois, en retard, ou jamais. Il faut une **clé d'idempotence** (*idempotency key*), qui reconnaît la panne déjà prise en charge, et une alerte quand plus rien n'arrive.
+- Un événement peut arriver deux fois, en retard, ou jamais. Il faut une **idempotency key**, qui reconnaît la panne déjà prise en charge, et une alerte quand plus rien n'arrive.
 - « L'exécution est terminée » ne veut pas dire « le travail est fait ». Vérifie le résultat hors de l'agent.
 - Le texte d'une issue, d'une pull request (PR) ou d'un log est une entrée **non fiable** (*untrusted input*), même si l'événement est authentique.
 - On ne réveille quelqu'un que s'il a une décision à prendre maintenant, et on lui donne de quoi la prendre.
@@ -40,7 +40,7 @@ title: Le modèle propose au milieu, le code décide aux deux extrémités
 caption: En turquoise, ton code. En rose, le modèle : son rapport typé suit un schéma JSON fixé d'avance. En vert, le code agit seul. En orange, une personne prend le relais.
 dir: TB
 node e "Événement ou horloge" ext
-node f "Filtre et clé d'idempotence\nfaut-il démarrer ?" code
+node f "Filtre et idempotency key\nfaut-il démarrer ?" code
 node a "Agent en lecture seule\nenquête, rend un rapport typé" claude
 node p "Politique\nqu'autorise ce type de panne ?" code
 node x "Action réversible\nrelance, PR en brouillon" ok
@@ -79,7 +79,7 @@ Trois questions mènent ensuite au mécanisme.
 
 ```flow
 title: Un travail lié au dépôt va en CI, les autres dépendent de leur propriétaire
-caption: En rose, les mécanismes. « claude -p » lance Claude Code sans interface, et un channel pousse un message dans une session déjà ouverte.
+caption: En rose, les mécanismes. « claude -p » lance Claude Code headless, et un channel pousse un message dans une session déjà ouverte.
 dir: TB
 node q1 "Travail neuf ou en cours ?\ndémarrer, ou informer une session" plain
 node ch "Channel\nprévient la session ouverte" claude
@@ -102,7 +102,7 @@ q3 -> cl "une personne"
 | `/goal` dans Claude Code | Objectif : un tour vient de finir et la condition n'est pas remplie | Une session ouverte, ou un `claude -p "/goal …"` lancé par la CI | Il relance l'agent tour après tour, et ne change rien à ses autorisations. Il ne démarre pas seul à une heure donnée ni sur une alerte |
 | Tâche planifiée cloud de Claude Code (*scheduled task*, ex-*routine*) | Horaire, appel HTTP, événement GitHub | Cloud d'Anthropic ou environnement auto-hébergé | Sur un horaire, elle part au plus une fois par heure. Elle est en préversion (*research preview*) |
 | `/loop` et cron de session | Intervalle | Ta machine, session ouverte | La boucle convient pour surveiller un déploiement pendant une heure. Elle s'arrête avec la session et expire après 30 jours. Pour un horaire sans session ouverte, l'application Desktop a ses propres tâches planifiées |
-| Channel | Message poussé par un serveur MCP | Une session **déjà ouverte** | Claude garde le contexte de cette session. Si elle est fermée, le message n'arrive pas. Les channels sont en préversion |
+| Channel | Message poussé par un MCP server | Une session **déjà ouverte** | Claude garde le contexte de cette session. Si elle est fermée, le message n'arrive pas. Les channels sont en préversion |
 | Déploiement planifié Managed Agents | Expression cron, ou lancement manuel | Service géré, avec sa sandbox ou la tienne | Chaque exécution a sa session, et son budget si tu en fixes un. Son premier événement peut être un objectif (*outcome*). Des webhooks permettent de la suivre. Le service est en bêta |
 
 ::: trap L'identité du créateur
@@ -219,7 +219,7 @@ jobs:
     outputs:
       rapport: ${{ steps.claude.outputs.rapport }}
     steps:
-      # extraction du dépôt, installation de claude en version figée,
+      # extraction du dépôt, installation de claude en pinned version,
       # puis un script écrit echec.log et dernier-commit.diff
       - id: claude
         env:
@@ -255,9 +255,9 @@ Ce que chaque choix apporte :
 
 - **`--tools "Read"`** ne laisse à l'agent que la lecture de fichiers : ni shell, ni écriture. C'est plus sûr que d'interdire des commandes une par une. Ce réglage ne touche pas aux outils MCP, que `--bare` écarte ici.
 - **`--json-schema`** impose la forme du rapport, rendu dans le champ `structured_output`. Si Claude n'a pas produit de rapport valide, ce champ manque, et `jq` fait échouer le job.
-- **`--bare`** évite de charger les hooks, les serveurs MCP et le `CLAUDE.md` du dépôt. Sans ce réglage, `claude -p` exécute les hooks et connecte les serveurs MCP déclarés dans le projet, **sans demander confiance**, même dans un dossier jamais vu. Il reste un trou : dans les settings du projet, le bloc `env` et quelques commandes auxiliaires s'appliquent encore. Dans un dépôt que tu n'as pas écrit, ajoute `--setting-sources user`.
+- **`--bare`** évite de charger les hooks, les MCP servers et le `CLAUDE.md` du dépôt. Sans ce réglage, `claude -p` exécute les hooks et connecte les MCP servers déclarés dans le projet, **sans demander confiance**, même dans un dossier jamais vu. Il reste un trou : dans les settings du projet, le bloc `env` et quelques commandes auxiliaires s'appliquent encore. Dans un dépôt que tu n'as pas écrit, ajoute `--setting-sources user`.
 - **`dontAsk`** refuse d'office ce qui demanderait une autorisation. Lancé seul, `claude -p` refuse déjà ces demandes. Il n'attend que si quelque chose est branché pour y répondre : une fonction `canUseTool` dans l'Agent SDK, ou un outil passé à `--permission-prompt-tool`. Dans ce cas, `--permission-prompts none` évite aussi l'attente.
-- **`concurrency`** évite deux diagnostics simultanés du même commit. Il ne remplace pas la clé d'idempotence : le second événement attend son tour, puis refait le travail.
+- **`concurrency`** évite deux diagnostics simultanés du même commit. Il ne remplace pas la idempotency key : le second événement attend son tour, puis refait le travail.
 - **Le job d'action** valide le rapport, puis fabrique lui-même le correctif (« figer tel paquet à telle version »). Il n'exécute jamais un texte venu du modèle.
 
 L'action officielle `claude-code-action` prend en charge une partie de ce travail : par défaut, sur une issue ou une PR, elle exige que la personne qui déclenche ait le droit d'écriture, et elle refuse les bots. Elle accepte aussi la fédération d'identité (*workload identity federation*) : le workflow échange le token d'identité que GitHub lui délivre (OIDC, *OpenID Connect*) contre un accès à l'API, sans clé stockée.
@@ -286,7 +286,7 @@ Un agent **piloté par un objectif** boucle jusqu'à ce qu'une condition soit vr
 | L'agent lui-même | Son propre raisonnement | Il note son travail : il s'arrête trop tôt, ou jamais |
 | `/goal` dans Claude Code : un petit modèle, en fin de tour | La **transcription** de la session seulement. Il ne lance aucune commande | Il croit ce que l'agent a affiché. La condition doit être démontrable dans la sortie : « `npm test` sort avec 0 ». L'objectif peut aussi finir sans succès, si ce modèle le juge impossible |
 | *Outcome* des Managed Agents : un grader séparé, avec une rubric et un nombre maximal d'itérations | Le livrable, comparé aux critères | C'est encore un jugement de modèle, à calibrer |
-| Un hook `Stop`, lancé quand l'agent veut s'arrêter, ou un job qui lance la commande | Le code de sortie réel | Il ne couvre que ce qui se teste. Le hook ne part pas avec `--bare`. Par défaut, il cède après huit blocages de suite sans appel d'outil |
+| Un hook `Stop`, lancé quand l'agent veut s'arrêter, ou un job qui lance la commande | Le code de sortie réel | Il ne couvre que ce qui se teste. Le hook ne part pas avec `--bare`. Par défaut, il cède après huit blocages de suite sans tool call |
 
 Prends la vérification déterministe, par une commande, quand elle existe, et ajoute toujours un plafond.
 
@@ -465,7 +465,7 @@ note h "réveil à 06:00 si non traité" danger
 | Forme générale | Filtre (code), diagnostic (agent), politique (code), action ou escalade |
 | Travail neuf ou en cours | Une exécution isolée pour un travail neuf, un channel pour un travail en cours |
 | Droits | Retirer l'outil plutôt que l'interdire. Séparer la lecture non fiable et l'écriture en deux jobs |
-| Dépôt non fiable | `--bare`, sinon ses hooks et ses serveurs MCP se lancent, et `--setting-sources user` pour ignorer ses settings et son `.mcp.json` |
+| Dépôt non fiable | `--bare`, sinon ses hooks et ses MCP servers se lancent, et `--setting-sources user` pour ignorer ses settings et son `.mcp.json` |
 | Personne pour répondre | `dontAsk` ou `--permission-prompts none` |
 | Livraison | Un événement peut arriver deux fois, ou se perdre. Il faut une clé métier, une réservation atomique et une alerte d'absence |
 | Tempête d'alertes | Regrouper par service et par fenêtre de temps, plafonner les exécutions, joindre les suivantes à l'incident ouvert |

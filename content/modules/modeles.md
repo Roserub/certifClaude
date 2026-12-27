@@ -30,7 +30,7 @@ sources:
 - Plus on monte, plus le modèle est capable, cher et souvent lent.
 - Certains modèles sont éliminés avant tout test de qualité, parce que ton organisation n'y a pas accès, que ta plateforme ne les sert pas, ou qu'ils obligent à conserver les données 30 jours (c'est la rétention, *retention*).
 - Le **thinking** est le raisonnement que Claude mène avant de répondre. Il se règle avec l'**effort**, et la plupart des modèles actuels ne permettent pas de le couper.
-- Un ID de modèle désigne un **snapshot**, une version figée. Cette version ne change pas, mais elle finit par être retirée : prévois ta migration.
+- Un ID de modèle désigne un **snapshot**, une pinned version. Cette version ne change pas, mais elle finit par être retirée : prévois ta migration.
 
 ## Un tier est un compromis, pas une note
 
@@ -46,7 +46,7 @@ y "Difficulté de la tâche" "faible" "forte"
 tl "Fable ou Opus" "Raisonnement exigeant, agents qui travaillent des heures" claude
 tr "Opus ou Sonnet" "Agents et code en production" claude
 bl "Sonnet" "Analyse, rédaction, petites corrections de code" claude
-br "Haiku" "Classification, extraction, routage" claude
+br "Haiku" "Classification, extraction, routing" claude
 ```
 
 ### La gamme au 26 décembre 2026
@@ -55,7 +55,7 @@ br "Haiku" "Classification, extraction, routage" claude
 |---|---|---|---|---|
 | Fait pour | Le raisonnement exigeant et les agents très longs | Le code écrit par des agents et le travail de fond en entreprise | Les tâches bien cadrées, à faire vite et bien | Les gros volumes qui demandent une réponse rapide |
 | Latence relative | Modérée | Modérée | Rapide | La plus rapide |
-| Fenêtre de contexte | 1M tokens | 1M tokens | 1M tokens | 1M tokens |
+| Context window | 1M tokens | 1M tokens | 1M tokens | 1M tokens |
 | Sortie maximale (API Messages) | 128K tokens | 128K tokens | 128K tokens | 128K tokens |
 | Thinking | Toujours actif | Toujours actif | Toujours actif | Actif par défaut. Se coupe si l'effort ne dépasse pas `high` |
 | Effort par défaut (API Messages) | `high` | `medium` | `medium` | `medium` |
@@ -104,7 +104,7 @@ Un modèle ne connaît pas non plus tes runbooks, ton organigramme ni l'état de
 Si la politique interne a changé la semaine dernière et que Claude cite l'ancienne, le tier n'y est pour rien. Corrige le **retrieval** (la recherche des documents à fournir au modèle) ou la mise à jour de ces documents.
 :::
 
-## Tokens et fenêtre de contexte
+## Tokens et context window
 
 Un **token** est un mot ou un morceau de mot. Il sert à compter le prix, la taille du contexte et une partie des rate limits (plafonds de requêtes et de tokens par minute). Le **tokenizer** est le programme qui découpe le texte en tokens.
 
@@ -128,15 +128,15 @@ Quand tu passes d'un ancien modèle à un récent, par exemple de Haiku 4.5 à H
 
 Recompte avec l'endpoint `count_tokens`, en donnant **l'ID du modèle cible**. Le résultat est une estimation très proche du compte réel. N'utilise pas `tiktoken` : ce tokenizer est fait pour les modèles d'OpenAI, et ses comptes ne valent pas pour Claude.
 
-La **fenêtre de contexte** (*context window*) contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, plus Claude perd en précision et en rappel (*recall*), sa capacité à retrouver ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
+La **context window** contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, plus Claude perd en précision et en rappel (*recall*), sa capacité à retrouver ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
 
-## Thinking adaptatif et effort
+## Adaptive thinking et effort
 
 Sans thinking, les premiers mots générés sont déjà la réponse : le modèle n'a pas de brouillon. Avec le **thinking**, il pose le problème, essaie une approche, vérifie, puis répond.
 
-Le thinking est **adaptatif** (*adaptive thinking*) : Claude décide lui-même combien réfléchir. Il réfléchit peu, ou pas du tout, pour une question factuelle, et longuement pour un bug difficile. « Toujours actif » veut donc dire que tu ne peux pas couper le thinking, pas que Claude réfléchit à chaque requête. Il peut aussi réfléchir entre deux appels d'outils (*interleaved thinking*). Depuis Claude 4.7, les modèles refusent l'ancien mode à budget fixe (`budget_tokens`).
+Le thinking est **adaptatif** (*adaptive thinking*) : Claude décide lui-même combien réfléchir. Il réfléchit peu, ou pas du tout, pour une question factuelle, et longuement pour un bug difficile. « Toujours actif » veut donc dire que tu ne peux pas couper le thinking, pas que Claude réfléchit à chaque requête. Il peut aussi réfléchir entre deux tool calls (*interleaved thinking*). Depuis Claude 4.7, les modèles refusent l'ancien mode à budget fixe (`budget_tokens`).
 
-L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Les modèles depuis Claude 4.7 les acceptent toutes. Les plus anciens n'en acceptent qu'une partie, ou aucune. L'effort agit sur **toute** la sortie : thinking, texte et appels d'outils. À effort bas, Claude réfléchit moins et appelle moins d'outils. L'effort est un signal, pas un plafond : pour borner la sortie, règle `max_tokens`. La longueur de la réponse change peu sur certains modèles, comme Fable 5.2 : règle-la dans le prompt.
+L'**effort** est ton réglage principal. Le paramètre `output_config.effort` prend cinq valeurs : `low`, `medium`, `high`, `xhigh`, `max`. Les modèles depuis Claude 4.7 les acceptent toutes. Les plus anciens n'en acceptent qu'une partie, ou aucune. L'effort agit sur **toute** la sortie : thinking, texte et tool calls. À effort bas, Claude réfléchit moins et appelle moins d'outils. L'effort est un signal, pas un plafond : pour borner la sortie, règle `max_tokens`. La longueur de la réponse change peu sur certains modèles, comme Fable 5.2 : règle-la dans le prompt.
 
 Trois faits surprennent en production :
 
@@ -178,7 +178,7 @@ f -> c "oui"
 | **Prefill supprimé** (début de réponse écrit à la place de Claude) depuis la génération 4.6 | L'API renvoie une erreur 400 | Décris la sortie voulue dans le prompt, ou impose un schéma avec les structured outputs |
 | **Outil forcé supprimé** (`tool_choice` à `any` ou `tool`) sur Fable, Opus et Sonnet | L'API renvoie une erreur 400 | Garde `auto`, demande l'outil dans le prompt et vérifie l'appel dans ton code |
 | **`temperature`, `top_p` et `top_k` supprimés** (ils réglaient la part de hasard) | Avec la version d'API `2026-10-21`, une erreur 400 sur tous les modèles. Avec l'ancienne (`2023-06-01`), les modèles depuis Claude 4.7 n'acceptent que `temperature: 1` ou `top_p: 0.99`, pas les deux ensemble, et aucun `top_k` | Guide Claude par le prompt |
-| **Classifieurs de sûreté** (*safety classifiers*), des filtres qui peuvent bloquer une demande | L'API répond 200 avec `stop_reason: "refusal"` | Traite ce cas et prévois un fallback (modèle de secours) |
+| **Classifiers de sûreté** (*safety classifiers*), des filtres qui peuvent bloquer une demande | L'API répond 200 avec `stop_reason: "refusal"` | Traite ce cas et prévois un fallback (modèle de secours) |
 
 Ces six lignes changeront avec les générations : lis la page « What's new » du modèle et son guide de migration avant de mettre son ID dans ta configuration.
 
@@ -224,7 +224,7 @@ Depuis la génération 4.6, les ID n'ont plus de date : `claude-opus-5-6`, `clau
 Deux nuances :
 
 - Avant la génération 4.6, l'ID porte une date (`claude-haiku-4-5-20251001`). Sur l'API Claude, les modèles 4.5 ont aussi un alias court (`claude-haiku-4-5`), qui désigne le snapshot daté le plus récent. En production, écris l'ID daté.
-- Le service autour du modèle (routage, classifieurs) peut évoluer. Le comportement peut donc varier un peu avec le même ID : rejoue tes evals régulièrement.
+- Le service autour du modèle (routing, classifiers) peut évoluer. Le comportement peut donc varier un peu avec le même ID : rejoue tes evals régulièrement.
 
 ```flow
 title: Un modèle déprécié répond encore, un modèle retiré ne répond plus
@@ -248,7 +248,7 @@ from anthropic import Anthropic
 
 client = Anthropic()
 m = client.models.retrieve("claude-opus-5-6")
-m.max_input_tokens                              # fenêtre de contexte
+m.max_input_tokens                              # context window
 m.max_tokens                                    # sortie maximale
 m.capabilities.thinking.types.disabled.supported  # False : thinking toujours actif
 m.lifecycle                                     # "active", "deprecated" ou "retired"
@@ -273,7 +273,7 @@ En CI, ou au démarrage du service, appelle `models.retrieve` avec l'ID configur
 ## Pièges d'examen
 
 - **« Prendre le modèle le plus capable »** demande une preuve dans l'énoncé : un échec d'Opus même à `xhigh` ou `max`, ou un raisonnement très exigeant. Sinon, ce choix dépasse souvent la limite de latence ou de coût.
-- **Une grande fenêtre de contexte n'est pas un argument de qualité.** Toute la gamme actuelle a 1M tokens, donc la fenêtre ne départage plus les tiers.
+- **Une grande context window n'est pas un argument de qualité.** Toute la gamme actuelle a 1M tokens, donc la fenêtre ne départage plus les tiers.
 - **« L'ID sans date suit la dernière version »** est faux. C'est un snapshot figé.
 - **« Désactiver le thinking pour gagner en latence »** échoue sur les modèles où il est toujours actif. Baisse plutôt l'effort.
 - **« La requête est passée, donc ZDR la couvre »** est faux. L'API ne bloque pas les fonctions non éligibles, comme Batch ou Files.

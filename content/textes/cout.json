@@ -156,7 +156,7 @@
     ],
     "retenir": [
      "Cinq compteurs : entrée hors cache, écritures 5 minutes et 1 heure, lecture de cache, sortie. Le thinking est facturé en sortie, et la sortie coûte cinq fois l'entrée sur la gamme actuelle.",
-     "Prévois avec le coût moyen (pas la médiane), tous les appels annexes (juge, retries, sous-agents) et le bon tokenizer : depuis les modèles 4.7, environ 30 % de tokens en plus.",
+     "Prévois avec le coût moyen (pas la médiane), tous les appels annexes (juge, retries, subagents) et le bon tokenizer : depuis les modèles 4.7, environ 30 % de tokens en plus.",
      "Un levier proposé contre un plafond mensuel se recalcule au volume de pointe. Un plafond annuel, lui, laisse les mois creux compenser."
     ]
    }
@@ -311,7 +311,7 @@
     "schema": true
    }
   },
-  "routage-et-cascades": {
+  "routing-et-cascades": {
    "dessin": "echelle",
    "accroche": "La cascade qui coûte plus que le grand modèle",
    "lien": "Reste à combiner plusieurs modèles : avant l'appel avec un routeur, après avec une cascade.",
@@ -486,15 +486,15 @@
  "indices": {
   "cout-01": "le-cout-par-tache-reussie",
   "cout-02": "trouver-ou-se-concentre-la-depense",
-  "cout-03": "routage-et-cascades",
+  "cout-03": "routing-et-cascades",
   "cout-04": "budgets-par-tenant",
   "cout-05": "les-leviers-dans-l-ordre",
   "cout-06": "les-leviers-dans-l-ordre",
   "cout-07": "budgets-par-tenant",
   "cout-08": "la-formule-complete",
-  "cout-09": "routage-et-cascades",
+  "cout-09": "routing-et-cascades",
   "cout-10": "trouver-ou-se-concentre-la-depense",
-  "cout-11": "routage-et-cascades",
+  "cout-11": "routing-et-cascades",
   "cout-12": "la-formule-complete"
  },
  "moqueries": [

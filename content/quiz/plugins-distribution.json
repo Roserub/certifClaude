@@ -8,9 +8,9 @@
     {"q": "Pourquoi épingler un plugin tiers par `sha` plutôt que par tag ?", "a": "Un tag peut être déplacé vers un autre commit. Un `sha` désigne toujours le contenu relu."},
     {"q": "Quelles clés gérées faut-il pour installer un plugin sur tous les postes ?", "a": "`extraKnownMarketplaces` pour enregistrer le catalogue et `enabledPlugins` à `true` pour installer et activer le plugin."},
     {"q": "Que fait `strictKnownMarketplaces`, et que ne fait-il pas ?", "a": "Il limite les sources de marketplaces admises. Il n'enregistre aucun catalogue et n'installe rien."},
-    {"q": "Les hooks d'un plugin s'exécutent-ils dans la sandbox de Claude Code ?", "a": "Non. Les hooks, les monitors et les serveurs MCP ou LSP tournent hors de la sandbox, avec les droits de la personne."},
+    {"q": "Les hooks d'un plugin s'exécutent-ils dans la sandbox de Claude Code ?", "a": "Non. Les hooks, les monitors et les MCP servers ou LSP tournent hors de la sandbox, avec les droits de la personne."},
     {"q": "Le script d'un hook `PreToolUse` est introuvable ou dépasse son délai. L'appel passe-t-il ?", "a": "Oui, par défaut. Avec `\"onFailure\": \"block\"`, il est refusé."},
-    {"q": "Un job de nuit compte sur le hook d'un plugin. Pourquoi ne pas le lancer avec `--bare` ?", "a": "Ce mode ne lance pas les hooks, même ceux d'un plugin chargé par `--plugin-dir`. Le garde-fou serait absent."},
+    {"q": "Un job de nuit compte sur le hook d'un plugin. Pourquoi ne pas le lancer avec `--bare` ?", "a": "Ce mode ne lance pas les hooks, même ceux d'un plugin chargé par `--plugin-dir`. Le guardrail serait absent."},
     {"q": "Quel chiffre de `claude plugin eval` montre l'utilité d'un plugin ?", "a": "L'écart entre le score avec et sans le plugin. Il est rapporté, mais il ne change pas le code de sortie."},
     {"q": "Comment faire un canary de plugins ?", "a": "Deux marketplaces, l'une stable, l'autre en avance, qui pointent sur deux commits des mêmes plugins. Les deux commits portent des versions différentes. Le groupe pilote reçoit le catalogue en avance."},
     {"q": "Un workflow marche dans une équipe et casse dans les autres. Quelles dépendances cachées chercher ?", "a": "Un chemin personnel, un token personnel, un outil installé sur les postes, des droits, une règle du `CLAUDE.md` d'origine, un savoir jamais écrit."},
@@ -24,7 +24,7 @@
         {"t": "Une Skill, dans le dossier `.claude/skills/` du dépôt de l'équipe", "ok": false, "why": "Le chargement à la demande serait réglé, mais les trois autres dépôts devraient copier le dossier. Bon choix pour une équipe seule."},
         {"t": "Un hook, dans un plugin imposé par les managed settings", "ok": false, "why": "Un hook sert à ce qui doit se produire à chaque fois. Ici, le besoin est hebdomadaire et chaque équipe est volontaire."},
         {"t": "Une Skill, dans un plugin publié sur la marketplace interne", "ok": true, "why": "Seule la description est présente en permanence, le corps se charge à l'usage. Le plugin apporte la version et la distribution."},
-        {"t": "Un serveur MCP, déclaré dans le `.mcp.json` d'un plugin", "ok": false, "why": "Ce serait un service à héberger pour livrer du texte. Bon choix pour lire ou écrire dans un système externe."}
+        {"t": "Un MCP server, déclaré dans le `.mcp.json` d'un plugin", "ok": false, "why": "Ce serait un service à héberger pour livrer du texte. Bon choix pour lire ou écrire dans un système externe."}
       ],
       "takeaway": "Une procédure longue et occasionnelle est une Skill. Le plugin la rend partageable et versionnée."
     },
@@ -97,7 +97,7 @@
     },
     {
       "id": "plugins-08", "obj": ["A7.1", "D8.4"], "type": "single", "level": 3,
-      "stem": "Un plugin interne réunit un hook qui journalise les commandes pour l'audit, une Skill de style de code et un sous-agent de tests. L'audit est obligatoire partout, avec le même format. Trois équipes refusent la Skill, qui contredit les conventions de leur langage. Quelle organisation convient ?",
+      "stem": "Un plugin interne réunit un hook qui journalise les commandes pour l'audit, une Skill de style de code et un subagent de tests. L'audit est obligatoire partout, avec le même format. Trois équipes refusent la Skill, qui contredit les conventions de leur langage. Quelle organisation convient ?",
       "options": [
         {"t": "Un seul plugin proposé dans chaque dépôt, avec un contrôle trimestriel du hook", "ok": false, "why": "L'audit deviendrait facultatif entre deux contrôles. Bonne organisation quand rien dans le plugin n'est obligatoire."},
         {"t": "Un seul plugin imposé à tous, avec une Skill de style négociée entre équipes", "ok": false, "why": "Un style commun ne peut pas suivre des langages différents. Bonne organisation quand tout le contenu relève de la conformité."},
@@ -115,7 +115,7 @@
         {"t": "Les trois `SKILL.md`, puis les outils qu'ils demandent", "ok": false, "why": "Une Skill peut cacher une consigne ou une commande, donc elle se lit aussi. Mais elle agit quand elle se charge, pas dès le départ."},
         {"t": "Le rapport de `claude plugin validate`, puis ses evals", "ok": false, "why": "La commande vérifie la forme, et les evals l'utilité. Aucune des deux ne dit ce que fait un script."}
       ],
-      "takeaway": "Relis d'abord ce qui s'exécute sans décision de Claude : manifeste et hooks, puis serveurs MCP, puis exécutables."
+      "takeaway": "Relis d'abord ce qui s'exécute sans décision de Claude : manifeste et hooks, puis MCP servers, puis exécutables."
     },
     {
       "id": "plugins-10", "obj": ["A7.1"], "type": "single", "level": 2,
@@ -123,10 +123,10 @@
       "options": [
         {"t": "Une Skill, qui donne les motifs à chercher avec `grep`", "ok": false, "why": "La cause est souvent dans des lignes ordinaires, qu'aucun motif ne désigne. Bonne brique quand la méthode manque, or les premiers diagnostics sont bons."},
         {"t": "Un hook, qui ne laisse passer que les lignes d'erreur", "ok": false, "why": "Il retirerait les lignes ordinaires, où la cause se cache souvent. Bonne brique pour un tri qui doit se faire à chaque fois et ne perd rien."},
-        {"t": "Un sous-agent, qui lit le journal et rend un diagnostic", "ok": true, "why": "Chaque journal est lu en entier dans son contexte à lui. La conversation principale ne reçoit que la conclusion."},
-        {"t": "Un serveur MCP, qui renvoie le journal page par page", "ok": false, "why": "Toutes les pages finiraient dans la conversation, puisque tout doit être lu. Bonne brique quand l'accès au système manque."}
+        {"t": "Un subagent, qui lit le journal et rend un diagnostic", "ok": true, "why": "Chaque journal est lu en entier dans son contexte à lui. La conversation principale ne reçoit que la conclusion."},
+        {"t": "Un MCP server, qui renvoie le journal page par page", "ok": false, "why": "Toutes les pages finiraient dans la conversation, puisque tout doit être lu. Bonne brique quand l'accès au système manque."}
       ],
-      "takeaway": "Travail verbeux et conclusion courte : sous-agent."
+      "takeaway": "Travail verbeux et conclusion courte : subagent."
     },
     {
       "id": "plugins-11", "obj": ["A7.1"], "type": "single", "level": 2,

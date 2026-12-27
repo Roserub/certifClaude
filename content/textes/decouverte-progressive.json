@@ -28,7 +28,7 @@
    "accroche": "55 000 tokens avant le moindre mot",
    "lien": "Regardons d'abord ce que coûte le fait de tout charger.",
    "voir": {
-    "q": "Cinq serveurs MCP : combien avant le premier mot ?",
+    "q": "Cinq MCP servers : combien avant le premier mot ?",
     "jauges": [
      "Pris",
      "Libre"
@@ -121,7 +121,7 @@
      },
      {
       "b": "Règle « pas de conseil médical »",
-      "s": "Elle doit s'appliquer à coup sûr : dans le system prompt, avec un garde-fou, jamais derrière une recherche.",
+      "s": "Elle doit s'appliquer à coup sûr : dans le system prompt, avec un guardrail, jamais derrière une recherche.",
       "oui": [
        0
       ],
@@ -131,7 +131,7 @@
      },
      {
       "b": "Contrat lu cent fois par heure",
-      "s": "Chaque question en a besoin : charger, avec un breakpoint de cache.",
+      "s": "Chaque question en a besoin : charger, avec un cache breakpoint.",
       "oui": [
        0
       ]
@@ -249,7 +249,7 @@
     "schema": true
    }
   },
-  "recherche-agentique-differer-les-documents": {
+  "agentic-search-differer-les-documents": {
    "dessin": "dossier",
    "accroche": "Deux millions de tokens, trois fichiers ouverts",
    "lien": "Troisième mécanisme : pour les documents et le code, laisser Claude chercher.",
@@ -292,7 +292,7 @@
      }
     ],
     "retenir": [
-     "Recherche agentique : le contexte garde des références (chemins, titres), le contenu n'entre que quand il sert.",
+     "Agentic search : le contexte garde des références (chemins, titres), le contenu n'entre que quand il sert.",
      "Stratégie hybride : un petit socle d'office, le reste au besoin. Chaque recherche ajoute un tour d'attente."
     ]
    }
@@ -377,7 +377,7 @@
      },
      {
       "b": "Cherche au mauvais endroit",
-      "s": "Recherche agentique : mauvais endroit, ou arrêt trop tôt.",
+      "s": "Agentic search : mauvais endroit, ou arrêt trop tôt.",
       "oui": [
        2
       ]
@@ -391,7 +391,7 @@
      }
     ],
     "retenir": [
-     "Tool search diffère des outils, les Skills des procédures, la recherche agentique des documents, l'exécution de code des résultats."
+     "Tool search diffère des outils, les Skills des procédures, la agentic search des documents, l'exécution de code des résultats."
     ]
    }
   },
@@ -538,7 +538,7 @@
      },
      {
       "b": "Utiles à un seul métier",
-      "s": "Cloisonne par rôle : un sous-agent de facturation n'a que ses outils.",
+      "s": "Cloisonne par rôle : un subagent de facturation n'a que ses outils.",
       "oui": [
        2
       ]
@@ -622,7 +622,7 @@
   "decouv-07": "execution-de-code-differer-les-resultats",
   "decouv-08": "capability-bloat-quand-differer-cache-le-vrai-probleme",
   "decouv-09": "skills-differer-les-procedures",
-  "decouv-10": "recherche-agentique-differer-les-documents"
+  "decouv-10": "agentic-search-differer-les-documents"
  },
  "moqueries": [
   "Un marteau, pour une vis. Audacieux.",

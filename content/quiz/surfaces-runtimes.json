@@ -14,7 +14,7 @@
     },
     {
       "q": "Pourquoi `inference_geo` ne suffit-il pas pour une obligation européenne ?",
-      "a": "Fin 2026, il accepte seulement `us` et `global`. Il faut le profil d'inférence européen de Bedrock, appelé depuis une région de l'Union, ou l'endpoint `eu` de Vertex AI."
+      "a": "Fin 2026, il accepte seulement `us` et `global`. Il faut le inference profile européen de Bedrock, appelé depuis une région de l'Union, ou l'endpoint `eu` de Vertex AI."
     },
     {
       "q": "Choisir Bedrock ou Vertex AI garantit-il la région d'inférence ?",
@@ -103,9 +103,9 @@
           "why": "Ce paramètre n'existe pas sur Bedrock, et il ne propose pas l'Europe. Bon choix sur l'API Claude pour imposer les États-Unis."
         },
         {
-          "t": "Appeler le profil d'inférence de l'Union européenne, et refuser les autres par IAM",
+          "t": "Appeler le inference profile de l'Union européenne, et refuser les autres par IAM",
           "ok": true,
-          "why": "Des appels entrés à Francfort et calculés ailleurs, sans erreur : c'est le routage normal d'un profil mondial. Appelé depuis Francfort, le profil européen reste dans l'Union, et IAM empêche d'en sortir."
+          "why": "Des appels entrés à Francfort et calculés ailleurs, sans erreur : c'est le routing normal d'un profil mondial. Appelé depuis Francfort, le profil européen reste dans l'Union, et IAM empêche d'en sortir."
         },
         {
           "t": "Signer un accord de ZDR, et retirer les fonctions que l'accord ne couvre pas",
@@ -204,7 +204,7 @@
           "why": "Le démarrage du sous-processus pèse sur la première réponse. Bon choix quand l'agent lit et modifie des fichiers."
         },
         {
-          "t": "Claude Code headless derrière une file, avec un serveur MCP",
+          "t": "Claude Code headless derrière une file, avec un MCP server",
           "ok": false,
           "why": "La file et le démarrage consomment la seconde disponible. Bon choix pour un traitement de nuit sur un dépôt."
         }
