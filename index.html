@@ -240,6 +240,23 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .voir .retenir{margin:.8rem 0 0;padding-left:1.1rem;line-height:1.45}.voir .retenir li{margin:.3rem 0}.voir .retenir li::marker{color:var(--lampe)}
 .cours.suivi section{margin-top:0;padding-top:1.2rem}.cours.suivi section+section,.cours.suivi .plus+section{border-top:1px solid var(--line)}.etape{margin:0 0 .2rem;font-weight:700;color:var(--lampe)}.cours.suivi section h2{margin:0 0 .6rem}.lien{margin:0 0 .9rem;font-size:1.08rem}.cours.suivi>.row{display:none}.cours.suivi .fold{margin-bottom:1.4rem;font-size:.9rem;opacity:.78}.cours.suivi .plus{display:block;margin-top:.6rem}
 @media print{.voir{display:none!important}}
+/* Leçon sur PC : plus de largeur, un menu numéroté, le schéma à gauche et le texte à droite. */
+@media screen and (min-width:1100px){
+  .mod{max-width:96rem}.mod>.tete:not(.etroit){padding-left:max(var(--g),calc(50vw - 48rem));padding-right:max(var(--g),calc(50vw - 48rem))}
+  .lecon{scroll-margin-top:var(--haut)}.lecon [hidden]{display:none!important}
+  .menu{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:10;background:var(--bg);display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center;justify-content:space-between;padding:.8rem 0;margin-bottom:1.6rem;border-bottom:1px solid var(--line)}
+  .menu>div{display:flex;flex-wrap:wrap;gap:.45rem}.menu button{min-width:46px;height:46px;padding:0 .8rem;border-radius:11px;border:1.5px solid var(--line-strong);background:var(--surface);font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer}.menu button:hover{border-color:var(--lampe)}.menu button.vu{color:var(--lampe)}.menu button[aria-current]{background:var(--lampe);border-color:var(--lampe);color:#2b1040}
+  .menu>p{margin:0;font-weight:700;font-stretch:108%;color:var(--ink-2)}
+  .animee>.sc-t,.animee>.intro{margin-top:0}
+  .film{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;gap:0 2.6rem;align-items:start}.film.seul{max-width:none}
+  .film>.scene{grid-column:1;grid-row:1/5}.film>.sc-tete{grid-column:2;grid-row:1}.film>.panneau{grid-column:2;grid-row:2;grid-template-rows:auto 0;margin-bottom:.4rem}.film>.panneau>i{display:none}.film>.legende{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr);gap:.6rem}
+  .sc-tete .intro{font-size:1.05rem;margin-bottom:.8rem}
+  .cours>.page{max-width:none}.cours.suivi section,.cours.suivi section+section{border-top:0;padding-top:0}.cours.suivi .etape{margin-top:0}
+  .duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 2.6rem;align-items:start}.duo>.cv>*:first-child{margin-top:0}.duo>.cv>.voir{padding:1.5rem 1.7rem}.duo>.cv .voyants svg{max-width:6.5rem}.duo>.cv .voyants b{font-size:.95rem}.duo>.pied{grid-column:1/-1}
+  .cours section:not(.duo)>:not(.pied){max-width:52rem;margin-left:auto;margin-right:auto}
+  .voir-t{margin:0 0 1.2rem}.voir-t .retenir{margin:0;padding-left:1.1rem;line-height:1.5}.voir-t .retenir li{margin:.45rem 0}.voir-t .retenir li::marker{color:var(--lampe)}.voir-t .note-v{margin:.8rem 0 0;font-size:.9rem;color:var(--ink-2)}.voir-t .ecoute{margin-top:.8rem}
+  .pied{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:flex-end;margin-top:1.8rem}.animee>.pied{margin-top:1.4rem}
+}
 
 /* Enseignes et schémas animés */
 .n-rose{--n:#ff5fa2}.n-orange{--n:#ff9d5e}.n-turq{--n:#4be3df}.n-violet{--n:#b492ff}.n-jaune{--n:#ffd27a}.n-rouge{--n:#ff4a62}
@@ -25261,7 +25278,8 @@ function moduleView(id, anchor) {
   const face = (x) => { const k = key(x), P = (F.portes || {})[k] || {}, R = REST[k] || []; return { d: P.dessin || R[0] || 'livre', a: P.accroche || R[1] || '', t: ($('h2>span', x) || $('h2', x)).textContent }; };
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
-  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (x.hidden) $('.plus').click(); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  let montrePartie = null;
+  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (x.hidden) $('.plus').click(); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
   const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
   if (suivi) parcours();
   else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
@@ -25270,15 +25288,36 @@ function moduleView(id, anchor) {
     const fiche = rooms.find((x) => key(x) === 'fiche-de-revision'), fil = rooms.filter((x) => x !== fiche);
     $('.cours>.row').hidden = true; $('.cours').classList.add('suivi');
     fil.forEach((x, k) => { const P = (F.portes || {})[key(x)] || {}; $('h2', x).before(h(`<p class="etape">${k + 1} sur ${fil.length}</p>`)); if (P.lien) $('h2', x).after(h(`<p class="lien">${e(P.lien)}</p>`)); });
-    if (fiche) { const b = h('<button class="fold plus" aria-expanded="false">En plus : la fiche de révision</button>').firstElementChild; b.onclick = () => { fiche.hidden = !fiche.hidden; b.setAttribute('aria-expanded', !fiche.hidden); }; fiche.before(b); fiche.hidden = S.mode !== 'txt'; }
+    if (fiche && !PC.matches) { const b = h('<button class="fold plus" aria-expanded="false">En plus : la fiche de révision</button>').firstElementChild; b.onclick = () => { fiche.hidden = !fiche.hidden; b.setAttribute('aria-expanded', !fiche.hidden); }; fiche.before(b); fiche.hidden = S.mode !== 'txt'; }
     /* Les cartes reprennent la notion : elles viennent après le parcours, pas avant. */
     const r = $('.retourne'); $('h2', r).textContent = 'Récapitule : retourne les cartes'; $('.cours').after(r);
     const vu = new IntersectionObserver((es) => es.forEach((z) => { if (z.isIntersecting) { seen()[key(z.target.parentElement)] = 1; save(); vu.unobserve(z.target); } })); fil.forEach((x) => vu.observe($('.etape', x)));
+    if (PC.matches) colonnes(fil, fiche);
+  }
+  /* Sur PC : pas de long défilement. Un menu numéroté, et chaque partie tient en deux colonnes, le schéma à gauche, le texte à droite. */
+  function colonnes(fil, fiche) {
+    const histoire = $('.animee'), cours = $('.cours'), vues = [histoire, ...fil, fiche].filter(Boolean), boite = h('<div class="lecon"><nav class="menu" aria-label="Parties de la leçon"><div></div><p></p></nav></div>').firstElementChild, barre = $('.menu>div', boite);
+    (histoire || cours).before(boite); boite.append(...[histoire, cours].filter(Boolean));
+    const titre = (x) => (x === histoire ? D.scenes[id].titre : x === fiche ? 'La fiche de révision' : ($('h2>span', x) || $('h2', x)).textContent);
+    for (const x of fil) {
+      const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
+      const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
+      d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
+      if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v, :scope > .ecoute', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
+      g.append(...vus); x.append(g, d); x.classList.add('duo');
+    }
+    const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : x === fiche ? 'Fiche' : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire || x === fiche ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
+    const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); } bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+    vues.forEach((x, k) => { const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : glisse($('.coupure'))); x.append(f); });
+    montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
+    va(0);
   }
   $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); $$('.fold', body).forEach((f) => f.set(S.mode === 'txt')); enter(S.mode === 'txt' ? rooms[0] : null); };
   $$('.lab', main).forEach((l) => window.LABS[l.dataset.lab]?.(l));
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
-  const reel = scene ? SCENE.monte($('#film'), scene) : null, tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
+  const reel = scene ? SCENE.monte($('#film'), scene) : null;
+  if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
+  const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
@@ -25290,6 +25329,7 @@ function moduleView(id, anchor) {
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
 let goAnchor = null;
+const PC = matchMedia('(min-width:1100px)'); PC.addEventListener('change', () => { if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
 function reveal() { if (calm()) return; const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('la'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.flip,.porte,.jouet', main).forEach((x) => { x.classList.add('rev'); io.observe(x); }); }
 /* Question surprise, n'importe où, n'importe quand */
