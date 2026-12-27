@@ -27,7 +27,8 @@ async function load(list) {
 }
 /* Les autres musiques de stress ne sont pas dans la page : elles se chargent à la demande (et le service worker les garde pour le hors-ligne).
    l : durée de la boucle ; g : correction de niveau. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
-const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }, { i: 'qcm-tambours', n: 'Tambours', l: 28.1173, g: 1.08 }, { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05 }, { i: 'qcm-neon', n: 'Néon', l: 42.4139, g: 1.2 }, { i: 'qcm-cathedrale', n: 'Cathédrale', l: 61.9943, g: 1.33 }, { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25 }];
+const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }, { i: 'qcm-tambours', n: 'Tambours', l: 28.1173, g: 1.08 }, { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05 }, { i: 'qcm-neon', n: 'Néon', l: 42.4139, g: 1.2 }, { i: 'qcm-cathedrale', n: 'Cathédrale', l: 61.9943, g: 1.33 }, { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25 }, { i: 'qcm-armies', n: 'Five Armies', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-prelude', n: 'Prelude and Action', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-volatile', n: 'Volatile Reaction', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crypto', n: 'Crypto', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-child', n: 'Darkest Child', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-heroic', n: 'Heroic Age', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }];
+/* r : de vrais morceaux d'un compositeur, en extraits de 45 s, avec le crédit que leur licence demande. Ils restent hors de l'examen blanc. */
 /* Les passages calmes de l'examen blanc. */
 const CALMES = [{ i: 'qcm-calme', n: 'Piano nocturne', l: 26.3007, g: 1.15 }, { i: 'qcm-ville', n: "Ville qui s'allume", l: 29.8684, g: 1.18 }];
 const prete = (p) => p.i === 'qcm' || !!banque[p.i];
@@ -168,11 +169,11 @@ function music(mx, light = () => 0) {
      la fin du tour ; toutes les deux pistes, une minute et demie de calme. On passe de l'une à l'autre en fondu, et sans orchestre. */
   let tour = [], calmes = [], apres = null, fin = 0, joues = 0, presse = false, essais = 0;
   const tirer = (liste, sac) => { if (!sac.length) sac.push(...[...liste].sort(() => r() - 0.5)); if (sac.length > 1 && sac[0] === air) sac.push(sac.shift()); return sac.shift(); };
-  const annoncer = () => { apres = !presse && joues % 3 === 2 ? tirer(CALMES, calmes) : tirer(PISTES.filter((p) => p !== air), tour); charger(apres); };
+  const annoncer = () => { apres = !presse && joues % 3 === 2 ? tirer(CALMES, calmes) : tirer(PISTES.filter((p) => p !== air && !p.r), tour); charger(apres); };
   function enchainer(t) {
     if (!apres) annoncer();
-    if (piste && !prete(apres)) { charger(apres); fin = t + 5; if (++essais < 4) return; const la = [...PISTES, ...CALMES].filter((p) => prete(p) && p !== air); apres = la[Math.floor(r() * la.length)]; if (!apres) return; }
-    const p = piste ? apres : air, calme = CALMES.includes(p), vieux = piste, avant = air;
+    if (piste && !prete(apres)) { charger(apres); fin = t + 5; if (++essais < 4) return; const la = [...PISTES, ...CALMES].filter((p) => prete(p) && p !== air && !p.r); apres = la[Math.floor(r() * la.length)]; if (!apres) return; }
+    const p = piste ? apres : air.r ? PISTES[0] : air, calme = CALMES.includes(p), vieux = piste, avant = air;
     if (vieux) { vieux.g.gain.setTargetAtTime(0, t, 1.8); vieux.s.stop(t + 9); live.delete(vieux); }
     piste = boucle(p.i, t, 0, 0); if (!piste) return; piste.g.gain.cancelScheduledValues(t); piste.g.gain.setValueAtTime(0, t); piste.g.gain.linearRampToValueAtTime((calme ? 0.42 : 0.52) * p.g, t + (vieux ? 6 : 0.5));
     air = p; essais = 0; joues++; fin = t + (calme ? 90 : 190 + 50 * r());
@@ -375,7 +376,7 @@ face(); document.getElementById('sound-slot')?.append(b, dit);
 let titre = '';
 const air = document.createElement('p'); air.className = 'air'; air.hidden = true; document.getElementById('main')?.after(air);
 setInterval(() => {
-  if (mu?.on && (mu.state === 'open' || mu.state === 'final')) titre = mu.air.n; else if (mu?.on && mu.state === 'reading') titre = 'Nocturne';
+  if (mu?.on && (mu.state === 'open' || mu.state === 'final')) titre = mu.air.r ? `${mu.air.n}, ${mu.air.r}` : mu.air.n; else if (mu?.on && mu.state === 'reading') titre = 'Nocturne';
   const x = titre && `♪ Musique : ${titre}`; if (air.textContent !== x) { air.textContent = x; air.hidden = !x; }
 }, 500);
 })();
