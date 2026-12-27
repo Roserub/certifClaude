@@ -24671,7 +24671,7 @@ const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre
 const CALMES = [{ i: 'qcm-calme', n: 'Piano nocturne', l: 26.3007, g: 1.15 }, { i: 'qcm-ville', n: "Ville qui s'allume", l: 29.8684, g: 1.18 }];
 const prete = (p) => p.i === 'qcm' || !!banque[p.i];
 const demandes = {};
-const charger = (p) => (p.i === 'qcm' || banque[p.i] ? Promise.resolve() : (demandes[p.i] ??= fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+const charger = (p) => (p.i === 'qcm' || banque[p.i] || location.protocol === 'file:' ? Promise.resolve() : (demandes[p.i] ??= fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
   .then((o) => ajoute(new OfflineAudioContext(1, 1, SR), { i: p.i, m: null, l: p.l }, o)).catch(() => { delete demandes[p.i]; /* pas de réseau : la piste de la page suffit */ })));
 
 /* ---------- Table de mixage ---------- */
