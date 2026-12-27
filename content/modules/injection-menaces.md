@@ -30,7 +30,7 @@ sources:
 
 - Un LLM lit ses consignes et ses données **dans le même canal**. Un texte lu peut donc se faire passer pour un ordre : c'est la **prompt injection**.
 - Elle est **directe** quand elle arrive dans le message de l'utilisateur. Elle est **indirecte** quand elle se cache dans un contenu que Claude lit pour lui : un document, une page ou un résultat d'outil.
-- La **lethal trifecta** (le lethal trifecta) réunit données privées, contenu non fiable et communication externe. Retire complètement un de ces trois côtés, et ce chemin de vol se ferme.
+- La **lethal trifecta** (le trio dangereux) réunit données privées, contenu non fiable et communication externe. Retire complètement un de ces trois côtés, et ce chemin de vol se ferme.
 - Claude résiste bien à l'injection, mais le comportement d'un modèle **n'est pas un contrôle de sécurité**. Place les garanties hors du modèle : outils retirés, droits limités, réseau fermé.
 - Le **red teaming** consiste à attaquer ton propre système, pour voir quelle protection tient. Zéro attaque réussie sur 50 essais ne prouve pas un risque nul.
 
@@ -257,8 +257,8 @@ Une règle utile suit la **contamination** (*taint tracking*) : dès qu'une sess
 
 ```python
 def autoriser(appel, session):
-    if appel.nom not in OUTILS_PERMIS:        # refusal par défaut
-        return REFUSAL("outil non prévu")
+    if appel.nom not in OUTILS_PERMIS:        # refus par défaut
+        return REFUS("outil non prévu")
 
     if appel.nom in LIT_DU_NON_FIABLE:
         session.contaminee = True
@@ -269,7 +269,7 @@ def autoriser(appel, session):
         return OK
 
     if appel.nom in SORTIE_LIBRE and session.contaminee:
-        return REFUSAL("sortie externe interdite après lecture non fiable")
+        return REFUS("sortie externe interdite après lecture non fiable")
 
     if appel.nom in IRREVERSIBLE:
         return DEMANDER_A_UN_HUMAIN

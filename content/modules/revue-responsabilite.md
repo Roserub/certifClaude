@@ -22,8 +22,8 @@ sources:
 
 - Quand l'IA écrit plus vite que l'équipe ne relit, la revue humaine devient le goulot d'étranglement (*bottleneck*). On la garde pour ce qui est risqué, et on **empile** des contrôles automatiques avant elle.
 - Une revue IA commence en **shadow mode** : elle commente chaque changement, personne ne voit ses commentaires, et tu les compares aux vrais défauts.
-- Tu la calibres, classe de défauts par classe de défauts, avec la **précision** (*precision*, la part de ses alertes qui sont vraies) et le **rappel** (*recall*, la part des vrais défauts qu'elle voit).
-- Elle ne bloque un merge que sur une classe étroite de défauts, quand sa précision est prouvée. Un humain peut passer outre, et cette dérogation (*override*) laisse une trace.
+- Tu la calibres, classe de défauts par classe de défauts, avec la **precision** (la part de ses alertes qui sont vraies) et le **recall** (la part des vrais défauts qu'elle voit).
+- Elle ne bloque un merge que sur une classe étroite de défauts, quand sa precision est prouvée. Un humain peut passer outre, et cette dérogation (*override*) laisse une trace.
 - La responsabilité (*accountability*) ne se délègue pas à un modèle : chaque changement a un **propriétaire humain nommé**, et un changement risqué est approuvé par une autre personne que celle qui l'a produit ou commandé.
 - Un contrôle qui ne peut jamais dire non est décoratif.
 
@@ -133,7 +133,7 @@ node a "2. Consultatif\ncommentaires visibles\nsans effet sur le merge" claude
 node b "3. Bloquant\nune classe étroite de défauts" danger
 node r "Retour au consultatif\nle temps de recalibrer" claude
 s -> a "bruit acceptable"
-a -> b "précision prouvée"
+a -> b "precision prouvée"
 b --> r "dérive, nouveau modèle ou nouvelles consignes"
 ```
 
@@ -151,7 +151,7 @@ node i "Défauts signalés\npar la revue IA" claude
 node x "Défauts échappés\nincident, revert, correctif" danger
 node ar "Arbitrage\nsans savoir qui a trouvé" human
 node ref "Référence\nliste des vrais défauts, par classe" data
-node m "Précision et rappel\npar classe" ok
+node m "Precision et recall\npar classe" ok
 h -> ar
 i -> ar
 x -> ar
@@ -159,7 +159,7 @@ ar -> ref
 ref -> m
 ```
 
-L'historique git permet de démarrer plus vite : rejoue la revue sur d'anciennes PR qui ont introduit un bug connu, et sur des PR saines pour mesurer le bruit. La commande `/eval-builder` (bêta) automatise ce principe pour la commande locale `/code-review`. Elle mesure le rappel et le **bruit**, c'est-à-dire le nombre moyen de commentaires par revue d'une PR saine. À partir de 20 PR fautives, elle garde environ un tiers des cas de côté : tu vois ainsi si une règle ajoutée à `REVIEW.md`, le fichier de consignes de la revue, marche aussi sur des bugs qui ne l'ont pas inspirée. Ses scores ne valent pas tels quels pour le service Code Review, qui commente les PR.
+L'historique git permet de démarrer plus vite : rejoue la revue sur d'anciennes PR qui ont introduit un bug connu, et sur des PR saines pour mesurer le bruit. La commande `/eval-builder` (bêta) automatise ce principe pour la commande locale `/code-review`. Elle mesure le recall et le **bruit**, c'est-à-dire le nombre moyen de commentaires par revue d'une PR saine. À partir de 20 PR fautives, elle garde environ un tiers des cas de côté : tu vois ainsi si une règle ajoutée à `REVIEW.md`, le fichier de consignes de la revue, marche aussi sur des bugs qui ne l'ont pas inspirée. Ses scores ne valent pas tels quels pour le service Code Review, qui commente les PR.
 
 ### Lire les chiffres
 
@@ -174,9 +174,9 @@ seg "45" 45 claude "IA seule"
 seg "15" 15 danger "ratés"
 ```
 
-- **Rappel de l'IA** = 130 ÷ 200 = **65 %**. Celui des humains est de 140 ÷ 200 = 70 %.
-- **Rappel des deux ensemble** = 185 ÷ 200 = **92,5 %**.
-- **Précision de l'IA** : elle a émis 325 commentaires classés importants, dont 130 vrais. 130 ÷ 325 = **40 %**.
+- **Recall de l'IA** = 130 ÷ 200 = **65 %**. Celui des humains est de 140 ÷ 200 = 70 %.
+- **Recall des deux ensemble** = 185 ÷ 200 = **92,5 %**.
+- **Precision de l'IA** : elle a émis 325 commentaires classés importants, dont 130 vrais. 130 ÷ 325 = **40 %**.
 
 L'IA est donc très utile en complément et inutilisable comme barrière générale : bloquer sur tous ses commentaires importants arrêterait jusqu'à 195 PR sur 1 000 à tort. Regarde alors **par classe**. Sur la classe critique (secret exposé, contrôle d'accès, perte de données), elle a émis 60 commentaires, dont 57 vrais.
 
@@ -191,11 +191,11 @@ seg "95 % vrais" 95 ok
 seg "5 % fausses alertes" 5 danger
 ```
 
-**L'incertitude.** 60 commentaires forment un petit échantillon. L'intervalle de confiance à 95 % (*confidence interval*), calculé par la méthode de Wilson, va d'environ 86 % à 98 %. Si ta règle exige au moins 90 % de précision, tu ne l'as **pas** démontrée. Avec 190 vrais sur 200, le taux observé reste de 95 %, mais la borne basse de l'intervalle (*lower bound*) monte à 91 %.
+**L'incertitude.** 60 commentaires forment un petit échantillon. L'intervalle de confiance à 95 % (*confidence interval*), calculé par la méthode de Wilson, va d'environ 86 % à 98 %. Si ta règle exige au moins 90 % de precision, tu ne l'as **pas** démontrée. Avec 190 vrais sur 200, le taux observé reste de 95 %, mais la borne basse de l'intervalle (*lower bound*) monte à 91 %.
 
 ```stack
 title: Même taux de 95 %, mais seul le grand échantillon prouve 90 %
-caption: Les barres vont de 80 à 100 % de précision. En couleur, l'intervalle de confiance. En pointillé, les valeurs hors de l'intervalle.
+caption: Les barres vont de 80 à 100 % de precision. En couleur, l'intervalle de confiance. En pointillé, les valeurs hors de l'intervalle.
 row "57 sur 60 : de 86 à 98 %"
 seg "" 6 plain
 seg "sous le seuil" 4 danger
@@ -220,19 +220,19 @@ Pour agrandir l'échantillon, prolonge le shadow mode ou rejoue d'anciennes PR d
 
 ## Quand laisser la revue IA bloquer un merge
 
-Deux chiffres donnent deux droits différents. La **précision** autorise la revue à bloquer : presque toutes ses alertes sont vraies. Le **rappel** (*recall*) autorise à se passer de la relecture humaine : presque aucun défaut de cette classe n'échappe à la revue. Un chiffre ne remplace jamais l'autre.
+Deux chiffres donnent deux droits différents. La **precision** autorise la revue à bloquer : presque toutes ses alertes sont vraies. Le **recall** autorise à se passer de la relecture humaine : presque aucun défaut de cette classe n'échappe à la revue. Un chiffre ne remplace jamais l'autre.
 
 ::: example La caméra d'une ligne de flacons
-Dans une usine pharmaceutique, une caméra repère les flacons mal bouchés. Sur 100 flacons qu'elle rejette, 98 sont vraiment mal bouchés : sa précision est de 98 %. Elle peut donc éjecter un flacon sans demander d'avis.
+Dans une usine pharmaceutique, une caméra repère les flacons mal bouchés. Sur 100 flacons qu'elle rejette, 98 sont vraiment mal bouchés : sa precision est de 98 %. Elle peut donc éjecter un flacon sans demander d'avis.
 
-Mais sur 100 flacons mal bouchés, elle n'en voit que 70 : son rappel est de 70 %. Si l'on retire l'inspecteur, 30 flacons défectueux sur 100 partent chez les patients. La caméra bloque seule, et l'inspecteur reste.
+Mais sur 100 flacons mal bouchés, elle n'en voit que 70 : son recall est de 70 %. Si l'on retire l'inspecteur, 30 flacons défectueux sur 100 partent chez les patients. La caméra bloque seule, et l'inspecteur reste.
 :::
 
 | Critère | Exemple, à adapter chez toi | Pourquoi |
 |---|---|---|
-| Classe étroite | Secrets, contrôle d'accès, perte de données | La précision varie beaucoup d'une classe à l'autre |
-| Précision prouvée | La borne basse de l'intervalle atteint 90 % | Un faux blocage coûte du temps et de la confiance |
-| Volume | Environ 150 cas arbitrés, si l'on observe 95 % de précision | Avec 100 cas, la borne basse reste à 89 % |
+| Classe étroite | Secrets, contrôle d'accès, perte de données | La precision varie beaucoup d'une classe à l'autre |
+| Precision prouvée | La borne basse de l'intervalle atteint 90 % | Un faux blocage coûte du temps et de la confiance |
+| Volume | Environ 150 cas arbitrés, si l'on observe 95 % de precision | Avec 100 cas, la borne basse reste à 89 % |
 | Dérogation | Un humain passe outre, avec une raison enregistrée | Un blocage sans issue sera contourné ou désactivé |
 | Panne de la revue IA | Sur le risque élevé, le check bloque (*fail closed*). Ailleurs, il laisse passer (*fail open*) et signale que la revue n'a pas eu lieu | Une API indisponible ne doit pas arrêter toute l'entreprise |
 | Retrait du droit de bloquer | Le check redevient consultatif si les dérogations dépassent 10 % | Les dérogations mesurent en continu les fausses alertes |
@@ -373,7 +373,7 @@ Claude Code ajoute par défaut une mention aux commits et aux PR (réglage `attr
 | Approbation en 20 secondes sur 900 lignes (*rubber stamping*) | Personne n'a lu | Taille plafonnée, temps de relecture suivi |
 | Check présent mais pas **requis** | Le merge passe avec un check rouge | Check requis dans la règle de branche |
 | Check requis qui finit en `neutral` (ni réussi ni échoué) ou en `skipped` (sauté) | GitHub compte ces résultats comme réussis | Faire échouer explicitement le cas « non évalué » |
-| Revue IA qui n'a jamais rien signalé d'utile | On ne sait pas si elle fonctionne | Des défauts semés exprès (*seeded errors*), pour mesurer son rappel |
+| Revue IA qui n'a jamais rien signalé d'utile | On ne sait pas si elle fonctionne | Des défauts semés exprès (*seeded errors*), pour mesurer son recall |
 | « L'IA a relu » comme réponse à un audit | Aucune personne ne répond du changement | Propriétaire nommé, politique signée |
 | Seuil de couverture à 80 % | Des tests sans assertion peuvent suffire à l'atteindre | Tests qui échouent sur l'ancien code |
 | Interdire l'IA à toute l'équipe | L'usage risque de continuer sans être déclaré, donc sans trace. Et un changement écrit à la main n'a pas plus de propriétaire | Usage permis et déclaré, mêmes contrôles pour tout le code, propriétaire nommé |
@@ -397,7 +397,7 @@ Le test le plus simple : **sème des défauts**. Glisse chaque mois quelques bug
 
 - **« L'IA a de bons résultats, rendons-la bloquante »** ne dit rien de chaque classe de défauts. La bonne réponse demande une calibration contre un jugement humain, puis un périmètre étroit.
 - **Comparer l'IA à la seule revue humaine** : un vrai défaut que l'humain a raté serait compté comme une fausse alerte. Il faut arbitrer.
-- **Confondre taux de commentaires acceptés et précision.** Le premier mesure le comportement des auteurs.
+- **Confondre taux de commentaires acceptés et precision.** Le premier mesure le comportement des auteurs.
 - **« Ajouter CODEOWNERS »** ne suffit pas. Le fichier n'empêche rien tant que la branche n'exige pas la revue des code owners.
 - **« Exiger deux approbations »** ne protège pas si un bot ou la personne qui a lancé l'agent peut en fournir une. Demande qui a le droit d'approuver.
 - **« Ajouter la mention IA dans les commits »** ne règle pas la responsabilité. L'attribution informe, le propriétaire humain répond.
@@ -416,8 +416,8 @@ Le test le plus simple : **sème des défauts**. Glisse chaque mois quelques bug
 | Tests affaiblis | Assertion retirée ou élargie, test ignoré, seuil baissé, mock à la place du code. La CI reste verte |
 | Verrou sur les tests | Règle `deny` ou hook pendant la session, et check requis sur le diff dans la CI |
 | Trois phases | Shadow mode (commentaires cachés), consultatif (visibles), bloquant (une classe étroite) |
-| Précision (*precision*) | Vraies alertes ÷ alertes émises. Elle autorise à bloquer |
-| Rappel (*recall*) | Vrais défauts trouvés ÷ tous les vrais défauts, échappés compris. Il autorise à se passer de la relecture humaine |
+| Precision | Vraies alertes ÷ alertes émises. Elle autorise à bloquer |
+| Recall | Vrais défauts trouvés ÷ tous les vrais défauts, échappés compris. Il autorise à se passer de la relecture humaine |
 | Référence | Les défauts trouvés par les humains, par l'IA ou en production, arbitrés à l'aveugle |
 | Taux de commentaires acceptés | Il signale le bruit en phase consultative. Il n'existe pas en shadow mode |
 | Décider du blocage | On regarde la borne basse de l'intervalle, pas le taux observé |

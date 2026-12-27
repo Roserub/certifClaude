@@ -107,7 +107,7 @@ Les plateformes n'offrent pas toutes les mêmes fonctions. Exemple : un cahier d
 
 ### 6. « Les données restent dans l'Union européenne »
 
-Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface, et aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par l'adresse appelée (*endpoint*) ou par le **inference profile**, l'identifiant qui dit dans quelles régions la requête peut être traitée. Bedrock et Google Cloud géré par Google (l'ancien Vertex AI) le permettent.
+Deux questions se cachent derrière : où se fait l'**inférence**, et où les données sont **stockées**. Sur l'API Claude, le paramètre `inference_geo` n'accepte aujourd'hui que `us` et `global`, et le stockage d'un workspace est aux États-Unis. Une exigence d'inférence dans l'Union ne peut donc pas être tenue sur cette surface, et aucune ligne de prompt n'y changera rien. Il faut une plateforme où la région se choisit par l'adresse appelée (*endpoint*) ou par l'**inference profile**, l'identifiant qui dit dans quelles régions la requête peut être traitée. Bedrock et Google Cloud géré par Google (l'ancien Vertex AI) le permettent.
 
 Vérifie deux détails. Le modèle voulu est-il servi dans ta région ? Au 26 décembre 2026, le profil `eu` de Bedrock sert Opus 5.5 et Sonnet 5.5, mais pas Opus 5.6 ni Sonnet 5.6. Et d'où part l'appel ? Depuis Londres ou Zurich, ce profil peut aussi traiter la requête sur place, donc hors de l'Union.
 

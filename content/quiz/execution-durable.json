@@ -10,7 +10,7 @@
     },
     {
       "q": "À la reprise, le journal montre un `tool_use` sans résultat. Que faire ?",
-      "a": "Vérifier l'état réel par la idempotency key, puis enregistrer un `tool_result`. Si l'effet est irréversible et invérifiable, demander à un humain."
+      "a": "Vérifier l'état réel par l'idempotency key, puis enregistrer un `tool_result`. Si l'effet est irréversible et invérifiable, demander à un humain."
     },
     {
       "q": "De quoi se compose une bonne idempotency key ?",
@@ -394,7 +394,7 @@
           "why": "La session attend toujours la réponse à cet appel, avec le même identifiant. Le client peut le rejouer : le service reconnaît la clé et ne crée pas de seconde facture."
         }
       ],
-      "takeaway": "La boucle survit chez Anthropic. L'custom tool reste sous ta responsabilité."
+      "takeaway": "La boucle survit chez Anthropic. Le custom tool reste sous ta responsabilité."
     },
     {
       "id": "exd-11",

@@ -20,7 +20,7 @@
       "flux": [["claude", "hook", "rose"], ["hook", "deny", "rose"], ["deny", "ask", "rose"], ["ask", "allow", "rose"], ["allow", "exec", "rouge"]], "on": ["claude", "hook", "deny", "ask", "allow", "exec"], "mal": ["exec"],
       "txt": { "appel": "Read .env" }, "nom": { "allow": "mode default", "exec": ".env est lu" },
       "ecran": "Read(.env)\n\nhook    aucun\ndeny    aucune règle\nask     aucune règle\nallow   aucune règle\nmode    default, lire passe\n\n[r]exécuté[/]" },
-    { "leg": "Écris la même interdiction en règle <b>deny</b>. Claude peut encore demander le fichier : le harness refuse, et lui rend la raison du refusal.",
+    { "leg": "Écris la même interdiction en règle <b>deny</b>. Claude peut encore demander le fichier : le harness refuse, et lui rend la raison du refus.",
       "flux": [["claude", "hook", "rose"], ["hook", "deny", "rose"], ["deny", "ask", "rouge", "stop"]], "on": ["claude", "hook", "deny"],
       "nom": { "allow": "allow et mode", "exec": "Exécution" },
       "ecran": "[j]// .claude/settings.json[/]\n\"deny\": [\"[v]Read(./.env)[/]\"]\n\nRead(.env)\nhook    aucun\n[r]deny    correspond : bloqué[/]\nask     pas consulté\nallow   pas consulté" },

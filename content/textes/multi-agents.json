@@ -142,7 +142,7 @@
     ],
     "retenir": [
      "Trois raisons : protéger le contexte, paralléliser des parties indépendantes, spécialiser outils et consignes.",
-     "Avant de séparer pour un excès d'outils, regarde la découverte progressive : tu gardes un seul contexte et évites les passations."
+     "Avant de séparer pour un excès d'outils, regarde la découverte progressive : tu gardes un seul contexte et évites les handoffs."
     ]
    }
   },
@@ -720,7 +720,7 @@
   "Belle synthèse, à partir d'une page blanche.",
   "Un agent vérificateur a relu ta réponse. Il a démissionné.",
   "Lots attendus : la bonne réponse. Reçus : zéro.",
-  "Ce rapport s'est perdu à la passation."
+  "Ce rapport s'est perdu au handoff."
  ],
  "bravos": [
   "Statut : complet. Et c'est vrai, cette fois.",

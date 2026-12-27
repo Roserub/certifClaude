@@ -53,7 +53,7 @@ d --> h "1 échec"
 h -> m "résultat"
 m --> h "git push --force ?"
 note h "règle deny : bloqué" danger
-h -> m "refusal et sa raison"
+h -> m "refus et sa raison"
 m --> h "texte, aucun outil"
 h --> u "réponse finale"
 ```
@@ -107,7 +107,7 @@ Une **règle de permission** (*permission rule*) a la forme `Outil` ou `Outil(mo
 
 ```flow
 title: Un tool call passe trois questions avant de s'exécuter
-caption: Une règle deny bloque, ask demande, allow permet d'avance. Les règles deny et ask s'appliquent quoi que réponde le hook. Si personne ne peut répondre, une demande devient un refusal.
+caption: Une règle deny bloque, ask demande, allow permet d'avance. Les règles deny et ask s'appliquent quoi que réponde le hook. Si personne ne peut répondre, une demande devient un refus.
 dir: TB
 node hook "Refusé par le hook PreToolUse\nou par une règle deny ?" code
 node n1 "Bloqué" danger
@@ -292,7 +292,7 @@ exit 0
 `onFailure: "block"` est l'équivalent de `failurePolicy: Fail` sur un admission webhook. Sans lui, un hook en panne laisse passer, comme `Ignore`. Ce script lit du texte, comme une règle Bash : un `kubectl` lancé par un autre script lui échappe. La vraie barrière reste un kubeconfig sans accès à la prod.
 
 ::: key
-Un hook peut **ajouter** un refusal, mais pas annuler une règle. Son `allow` évite la demande que le mode aurait faite. Une règle `deny` bloque quand même, et une règle `ask` demande quand même. À l'inverse, son code 2 l'emporte sur une règle `allow`.
+Un hook peut **ajouter** un refus, mais pas annuler une règle. Son `allow` évite la demande que le mode aurait faite. Une règle `deny` bloque quand même, et une règle `ask` demande quand même. À l'inverse, son code 2 l'emporte sur une règle `allow`.
 :::
 
 Une exception existe : le **mod**, un plugin dont le code tourne à l'intérieur de Claude Code. Sur un poste que l'organisation ne gère pas, il peut approuver un appel qu'un hook a bloqué, et certains appels qu'une règle `deny` refuse. N'installe un mod que si tu fais confiance à son auteur.

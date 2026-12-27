@@ -204,7 +204,7 @@ def accorder_avoir(args, session):
     return avoirs.crediter(cmd.id, args["montant_centimes"], cle=f"avoir-{cmd.id}")
 ```
 
-Trois protections sont dans le code, hors de portée du prompt : le client vient de la session, le plafond est vérifié, et la idempotency key évite un second avoir si l'appel est rejoué. Ce plafond vaut pour un appel : ajoute un total par client et par jour si les commandes sont nombreuses. Le message d'erreur dit à Claude quoi faire ensuite, sans révéler qu'une commande existe chez un autre client.
+Trois protections sont dans le code, hors de portée du prompt : le client vient de la session, le plafond est vérifié, et l'idempotency key évite un second avoir si l'appel est rejoué. Ce plafond vaut pour un appel : ajoute un total par client et par jour si les commandes sont nombreuses. Le message d'erreur dit à Claude quoi faire ensuite, sans révéler qu'une commande existe chez un autre client.
 
 ### Portée par utilisateur
 
@@ -275,7 +275,7 @@ y "Pouvoir" "5 outils" "30 outils"
 tl "Tool search" "4 200 tokens, 30 outils appelables." data
 tr "Tout charger" "14 000 tokens, 30 outils appelables." danger
 bl "Allowlist" "4 000 tokens, 5 outils appelables." ok
-br "Refusal dans le harness" "14 000 tokens, 5 outils acceptés. Les définitions restent chargées." code
+br "Refus dans le harness" "14 000 tokens, 5 outils acceptés. Les définitions restent chargées." code
 ```
 
 Le **tool search** laisse Claude chercher un outil dans un catalogue et n'en charge que la définition utile. Il vaut la peine quand le catalogue est gros et que chaque tâche n'en utilise qu'une petite part. Mais un outil caché reste appelable dès que Claude le trouve : le tool search économise des tokens, il ne contrôle pas l'accès. Le module [découverte progressive](#/m/decouverte-progressive) détaille ces mécanismes.
@@ -330,7 +330,7 @@ Le moindre privilège d'un agent se règle comme les droits d'un cluster avec RB
 | `verbs: ["*"]` ou `cluster-admin` | `run_sql`, ou `bash` avec un token trop puissant |
 | Des droits choisis d'après les logs d'audit | Une liste d'outils choisie d'après les traces |
 | Un admission controller | Un hook, ou du code, qui valide les arguments avant l'exécution |
-| Le refusal par défaut | `enabled: false`, puis une allowlist |
+| Le refus par défaut | `enabled: false`, puis une allowlist |
 
 Le parallèle a une limite. Un contrôleur Kubernetes suit le code que son auteur a écrit. Un agent décide à partir de **texte**, et une partie de ce texte vient souvent d'inconnus. Deux droits courants pour un contrôleur (lire un secret, appeler une URL) suffisent alors pour une fuite. Il faut donc examiner les droits **ensemble**, avec ce que l'agent lit.
 

@@ -277,7 +277,7 @@ const billingGate = async (h) => {
   const a = await approvals.get(key);
   if (!a) await approvals.request(key, h.tool_input, { expiresIn: "4h" });
   const permissionDecision = !a || (a.pending && !a.expired) ? "defer"
-    : a.approved && !a.expired ? "allow" : "deny";   // expiré : refusal
+    : a.approved && !a.expired ? "allow" : "deny";   // expiré : refus
   return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision,
     permissionDecisionReason: a?.reason ?? "décision humaine requise" } };
 };

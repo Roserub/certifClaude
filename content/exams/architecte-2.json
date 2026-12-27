@@ -1003,7 +1003,7 @@
     {
      "t": "Buy the flight first, then book the hotel and the car, and retry whichever one is refused",
      "ok": false,
-     "why": "Le billet est payé sans retour, et un refusal faute de place ne cède pas à un nouvel essai. Cet ordre irait à un vol remboursable, dont les places partent le plus vite."
+     "why": "Le billet est payé sans retour, et un refus faute de place ne cède pas à un nouvel essai. Cet ordre irait à un vol remboursable, dont les places partent le plus vite."
     },
     {
      "t": "Send the three bookings at once, and cancel those already confirmed if one is refused",
@@ -1741,7 +1741,7 @@
     {
      "t": "Remove the delete right from the account that the tool uses",
      "ok": true,
-     "why": "Le refusal vient du système cible. Il tient même le jour où les hooks et les règles d'accord sont coupés."
+     "why": "Le refus vient du système cible. Il tient même le jour où les hooks et les règles d'accord sont coupés."
     },
     {
      "t": "Require an approval for every call to `manage_product`",

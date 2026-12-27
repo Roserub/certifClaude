@@ -136,7 +136,7 @@ c --> a "pièce reçue"
 b -> d "garantie valide"
 d -> e
 e -> f "petit montant, cas standard"
-e -> g "refusal, gros montant ou soupçon"
+e -> g "refus, gros montant ou soupçon"
 f -> h
 g -> h
 ```
@@ -168,7 +168,7 @@ node p3 "3. Agit dans des bornes" claude
 node p4 "4. Agit sous alerte" claude
 p0 -> p1 "mêmes décisions que l'humain"
 p1 -> p2 "corrections rares et stables"
-p2 -> p3 "refusal rares et sans gravité"
+p2 -> p3 "refus rares et sans gravité"
 p3 -> p4 "taux d'erreur sous le seuil"
 p3 --> p1 "incident, nouveau modèle"
 ```

@@ -392,7 +392,7 @@ Les deux écarts n'ont pas besoin d'être égaux. Ils doivent aller dans le mêm
 
 | Tâche | Hors ligne | En ligne |
 |---|---|---|
-| **Extraction** | Précision et rappel (*recall*) par champ, respect du schéma | Taux de correction manuelle par champ |
+| **Extraction** | Precision et recall par champ, respect du schéma | Taux de correction manuelle par champ |
 | **Génération** | Note selon une rubric, comparaison par paires | Part du brouillon gardée, taux d'envoi sans retouche |
 | **Agent** | Réussite sur l'état final, pass^k, coût par tâche réussie | Reprise par un humain, tâche rouverte, tours par tâche |
 | **Recherche** (*retrieval*) | `recall@k` (bons passages trouvés), nDCG (*normalized discounted cumulative gain*, bons passages bien classés) | Rang du résultat choisi, reformulation de la requête |

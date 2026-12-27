@@ -201,7 +201,7 @@
     "q": "100 000 messages, 0,5 % d'abus : quel réglage ?",
     "jauges": [
      "Coût par jour",
-     "Précision"
+     "Precision"
     ],
     "note": "Une barre sans valeur montre seulement le sens.",
     "cas": [
@@ -221,7 +221,7 @@
      },
      {
       "b": "Seuil large",
-      "s": "95 % détectés, 2 % de faux positifs : la précision n'est que 19 %, car 475 blocages sont justes sur 2 465.",
+      "s": "95 % détectés, 2 % de faux positifs : la precision n'est que 19 %, car 475 blocages sont justes sur 2 465.",
       "v": [
        [
         35,
@@ -263,7 +263,7 @@
      }
     ],
     "retenir": [
-     "Précision = vrais abus / tous les bloqués ; elle s'effondre quand l'abus est rare. Seuil = coût d'un faux positif / somme des deux coûts.",
+     "Precision = vrais abus / tous les bloqués ; elle s'effondre quand l'abus est rare. Seuil = coût d'un faux positif / somme des deux coûts.",
      "Avant service : un lot d'attaques et un lot limite (demandes légitimes proches de l'abus). Puis observation, blocage partiel, général ; l'incertain part à une personne.",
      "Si un raté coûte énorme, le filtre n'est pas le bon outil : retire la capacité ou pose une règle."
     ],

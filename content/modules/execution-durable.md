@@ -160,11 +160,11 @@ Le journal montre une demande **sans résultat**. L'agent ne sait pas si l'actio
 
 L'historique doit aussi rester valide : l'API exige un `tool_result` pour chaque `tool_use` que ton code doit exécuter. Si tu ne retrouves pas le résultat, renvoie `is_error: true` avec un texte clair, comme « interrompu, état inconnu, vérifie avant de recommencer ».
 
-La **idempotency key** doit décrire l'intention, par exemple « migration-ci, dépôt facturation ». Un UUID tiré au hasard à chaque tentative n'évite aucun doublon, car la clé change à chaque fois. Le module [fiabilité](#/m/fiabilite) détaille ces clés.
+L'**idempotency key** doit décrire l'intention, par exemple « migration-ci, dépôt facturation ». Un UUID tiré au hasard à chaque tentative n'évite aucun doublon, car la clé change à chaque fois. Le module [fiabilité](#/m/fiabilite) détaille ces clés.
 
 ### Un seul pod par session
 
-Un pod qu'on croyait mort peut être seulement lent. Deux pods travaillent alors sur la même session, et le journal mêle deux suites de décisions. Pour l'éviter, un pod prend un **bail** (*lease*) avant de reprendre : un droit exclusif, limité dans le temps. Les contrôleurs Kubernetes élisent leur leader de cette façon, mais leur bibliothèque prévient qu'elle ne garantit pas qu'un seul agit à la fois. Ajoute donc à chaque bail un numéro de version qui augmente (*fencing token*) : le journal refuse les écritures d'une version dépassée. Un service externe qui ne vérifie pas ce numéro n'est pas protégé : là, il te faut encore la idempotency key.
+Un pod qu'on croyait mort peut être seulement lent. Deux pods travaillent alors sur la même session, et le journal mêle deux suites de décisions. Pour l'éviter, un pod prend un **bail** (*lease*) avant de reprendre : un droit exclusif, limité dans le temps. Les contrôleurs Kubernetes élisent leur leader de cette façon, mais leur bibliothèque prévient qu'elle ne garantit pas qu'un seul agit à la fois. Ajoute donc à chaque bail un numéro de version qui augmente (*fencing token*) : le journal refuse les écritures d'une version dépassée. Un service externe qui ne vérifie pas ce numéro n'est pas protégé : là, il te faut encore l'idempotency key.
 
 ```seq
 title: Le pod lent se réveille, et le journal refuse son écriture

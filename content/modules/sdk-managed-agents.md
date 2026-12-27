@@ -83,7 +83,7 @@ q2 -> ma "oui"
 q2 -> sdk "non"
 ```
 
-**Tool runner ou boucle manuelle.** Le tool runner appelle tes fonctions et renvoie leurs résultats jusqu'à la réponse finale. Dès qu'un humain doit valider des appels (*human-in-the-loop*), la documentation conseille d'écrire la boucle toi-même (*manual loop*). Le module [tool use](#/m/tool-use) montre cette boucle. Si tu gardes le tool runner, le plus simple est de placer le contrôle **dans la fonction de l'outil** : sans accord, elle renvoie un refusal au lieu d'agir. Claude reçoit ce refusal comme un résultat d'outil.
+**Tool runner ou boucle manuelle.** Le tool runner appelle tes fonctions et renvoie leurs résultats jusqu'à la réponse finale. Dès qu'un humain doit valider des appels (*human-in-the-loop*), la documentation conseille d'écrire la boucle toi-même (*manual loop*). Le module [tool use](#/m/tool-use) montre cette boucle. Si tu gardes le tool runner, le plus simple est de placer le contrôle **dans la fonction de l'outil** : sans accord, elle renvoie un refus au lieu d'agir. Claude reçoit ce refus comme un résultat d'outil.
 
 **Agent SDK ou `claude -p`.** Le moteur est le même. La commande `claude -p`, qui lance Claude Code headless, suffit dans un pipeline. L'Agent SDK sert quand un programme doit réagir en cours de route : approuver un appel, changer de mode, afficher la progression.
 
@@ -125,7 +125,7 @@ try {
 
 - `subtype` distingue une réussite d'un arrêt : limite de tours, budget, erreur d'exécution, ou sortie qui échoue plusieurs fois à respecter le schéma.
 - `is_error` signale une panne que `subtype` ne montre pas. Quand l'API est injoignable ou refuse la requête, `subtype` vaut encore `success`, mais `is_error` passe à `true`.
-- `stop_reason` dit pourquoi le modèle s'est arrêté : `max_tokens` pour une réponse coupée, `refusal` pour un refusal, par exemple.
+- `stop_reason` dit pourquoi le modèle s'est arrêté : `max_tokens` pour une réponse coupée, `refusal` pour un refus, par exemple.
 
 Un service qui ignore l'un de ces champs peut prendre une panne pour un résultat. Avec un prompt simple, comme ici, la boucle lève aussi une exception après un `result` en erreur : c'est la raison du `try`.
 
@@ -168,7 +168,7 @@ node d "Une règle ask correspond ?" plain
 node c1 "canUseTool\nta fonction décide" human
 node m "Le mode, allowedTools ou la lecture seule l'approuve ?" plain
 node ok "Exécuté" ok
-node c2 "canUseTool\nou refusal en dontAsk" human
+node c2 "canUseTool\nou refus en dontAsk" human
 t -> n1 "non"
 t -> h "oui"
 h -> n2 "oui"

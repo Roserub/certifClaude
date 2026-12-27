@@ -237,11 +237,11 @@
         "pleine"
        ]
       ],
-      "s": "Context rot : plus le contexte grossit, plus précision et rappel baissent. Court et pertinent bat énorme."
+      "s": "Context rot : plus le contexte grossit, plus precision et recall baissent. Court et pertinent bat énorme."
      }
     ],
     "retenir": [
-     "Avec 30 % de tokens en plus : un max_tokens réglé au plus juste coupe les réponses, un tokenizer contient moins de texte, et le coût ne se lit plus sur le seul prix au token."
+     "Avec 30 % de tokens en plus : un max_tokens réglé au plus juste coupe les réponses, un découpage en tokens contient moins de texte, et le coût ne se lit plus sur le seul prix au token."
     ]
    },
    "lien": "Tout ce qu'il lit et écrit se compte en tokens."
@@ -390,7 +390,7 @@
        0,
        1
       ],
-      "s": "Opus et Fable exigent 30 jours de rétention : Haiku, Sonnet ou Opus 5.5, sauf exception ou EFS."
+      "s": "Opus 5.6 et Fable exigent 30 jours de rétention : Haiku, Sonnet ou Opus 5.5, sauf exception ou EFS."
      },
      {
       "b": "thinking « disabled »",

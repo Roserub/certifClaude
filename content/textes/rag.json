@@ -116,7 +116,7 @@
      },
      {
       "b": "Nouveau modèle d'embedding",
-      "s": "Les vecteurs de deux modèles ne se comparent pas : second index complet, écriture dans les deux, comparaison du rappel, bascule.",
+      "s": "Les vecteurs de deux modèles ne se comparent pas : second index complet, écriture dans les deux, comparaison du recall, bascule.",
       "oui": [
        2
       ]

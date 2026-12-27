@@ -176,7 +176,7 @@ Quand la qualité manque, monte l'effort, puis passe au niveau de gamme (*tier*)
 
 ### Thinking natif ou « réfléchis étape par étape »
 
-Demander à Claude d'écrire son raisonnement dans la réponse (*chain of thought*) était utile avant le thinking, et reste une solution de secours quand il est désactivé. Avec le adaptive thinking, Claude décide quand et combien réfléchir, dans un espace à part, et l'effort en règle l'ampleur. Redemander ce raisonnement dans la réponse allonge la sortie et mélange brouillon et résultat. Sur certains modèles, la demande peut même être refusée.
+Demander à Claude d'écrire son raisonnement dans la réponse (*chain of thought*) était utile avant le thinking, et reste une solution de secours quand il est désactivé. Avec l'adaptive thinking, Claude décide quand et combien réfléchir, dans un espace à part, et l'effort en règle l'ampleur. Redemander ce raisonnement dans la réponse allonge la sortie et mélange brouillon et résultat. Sur certains modèles, la demande peut même être refusée.
 
 Pour plus de réflexion, monte l'effort. Pour comprendre une décision, demande une **justification courte** dans un champ prévu. Pour suivre la dépense, lis le nombre de tokens de thinking dans `usage.output_tokens_details.thinking_tokens`. Si la réponse est coupée parce que le thinking a consommé la limite, relève `max_tokens` ou baisse l'effort.
 

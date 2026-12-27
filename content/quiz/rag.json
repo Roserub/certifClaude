@@ -25,7 +25,7 @@
       "a": "Quand il est petit, stable, lisible par tous les utilisateurs, et interrogé assez souvent pour garder le cache chaud."
     },
     {
-      "q": "Quand choisir la agentic search ?",
+      "q": "Quand choisir l'agentic search ?",
       "a": "Quand la réponse demande plusieurs recherches qui dépendent les unes des autres, ou quand un bon moteur existe déjà, si le délai le permet. Ton code limite le nombre d'appels."
     },
     {

@@ -267,14 +267,14 @@ On lit souvent le kappa avec des repères, qui sont une simple convention. L'acc
 
 **Lire la matrice.** Ici, « positif » veut dire « le juge signale un défaut ».
 
-- **Faux négatifs** (*false negatives*) : 12 mauvaises réponses sont jugées bonnes. Le juge ne voit que 15 défauts sur 27. Son rappel (*recall*) vaut 56 % : malgré ses 85 % d'accord, il laisse passer près d'un défaut sur deux.
+- **Faux négatifs** (*false negatives*) : 12 mauvaises réponses sont jugées bonnes. Le juge ne voit que 15 défauts sur 27. Son recall vaut 56 % : malgré ses 85 % d'accord, il laisse passer près d'un défaut sur deux.
 - **Faux positifs** (*false positives*) : 3 bonnes réponses sur 73 sont rejetées, soit 4 %.
 
 ::: trap « 90 % d'accord avec les experts »
 Quand le lot contient presque uniquement de bonnes réponses (classes déséquilibrées, *imbalanced classes*), l'accord brut seul ne prouve rien. Demande toujours combien de **mauvaises** réponses il contenait, et combien le juge en a signalé.
 :::
 
-**Combien de réponses faut-il ?** Le kappa a lui aussi une marge d'erreur (*margin of error*). Sur 100 réponses, notre 0,57 indique une vraie valeur située entre 0,38 et 0,77 environ, avec 95 % de confiance. Et le rappel ne repose que sur 27 défauts. Vise au moins 50 mauvaises réponses. Le rappel est alors connu, au pire, à 14 points près environ. C'est un minimum : pour voir un petit progrès entre deux versions du juge, il en faut bien plus.
+**Combien de réponses faut-il ?** Le kappa a lui aussi une marge d'erreur (*margin of error*). Sur 100 réponses, notre 0,57 indique une vraie valeur située entre 0,38 et 0,77 environ, avec 95 % de confiance. Et le recall ne repose que sur 27 défauts. Vise au moins 50 mauvaises réponses. Le recall est alors connu, au pire, à 14 points près environ. C'est un minimum : pour voir un petit progrès entre deux versions du juge, il en faut bien plus.
 
 Entre ces chiffres dans le calculateur. Essaie ensuite 90, 10, 0 et 0, le juge qui dit toujours « bonne ». Cherche enfin combien des 12 défauts ratés le juge devrait voir pour dépasser 0,8.
 
@@ -288,7 +288,7 @@ Imagine maintenant qu'après correction de la rubric, un nouveau lot de 100 rép
 ::: deep Corriger un score quand on connaît les erreurs du juge
 Un juge imparfait fausse souvent le taux que tu publies. Dans la première matrice, il annonce 18 % de défauts alors que les humains en comptent 27 %.
 
-La correction demande deux chiffres. La sensibilité (*sensitivity*) est l'autre nom du rappel : 15/27 = 0,556. La spécificité (*specificity*) est la part des bonnes réponses acceptées : 70/73 = 0,959.
+La correction demande deux chiffres. La sensibilité (*sensitivity*) est l'autre nom du recall : 15/27 = 0,556. La spécificité (*specificity*) est la part des bonnes réponses acceptées : 70/73 = 0,959.
 
 `taux de défauts réel = (taux annoncé + spécificité - 1) / (sensibilité + spécificité - 1)`
 
@@ -300,7 +300,7 @@ Ici : (0,18 + 0,959 − 1) / (0,556 + 0,959 − 1) = 0,27. C'est le chiffre des 
 Calcule l'accord **par tranche** (*slice*), c'est-à-dire par sous-groupe de réponses : langue, type de demande, longueur. Un juge calibré sur 180 réponses en anglais et 20 en japonais peut afficher un kappa global de 0,75 et se tromper une fois sur deux en japonais.
 
 1. Fais annoter un lot par tranche, avec des personnes qui parlent la langue.
-2. Publie un kappa et un rappel par tranche, pas la seule moyenne.
+2. Publie un kappa et un recall par tranche, pas la seule moyenne.
 3. Si une tranche est nettement plus basse, confie-la à une relecture humaine. Corrige la rubric ou ajoute des exemples de cette tranche, puis mesure de nouveau.
 
 ## L'accord entre annotateurs
@@ -320,7 +320,7 @@ Sur 10 000 réponses par jour, 2 % sont mauvaises. Le juge détecte 90 % des mau
 
 - Défauts bloqués : 200 × 0,90 = 180.
 - Bonnes réponses bloquées : 9 800 × 0,05 = 490.
-- Sur 670 blocages, 180 sont justifiés, soit **27 %**. C'est la précision (*precision*) du juge.
+- Sur 670 blocages, 180 sont justifiés, soit **27 %**. C'est la precision du juge.
 
 Près de trois blocages sur quatre sont des erreurs, malgré deux taux qui semblaient bons.
 :::
@@ -367,7 +367,7 @@ La parade est un **anchor set** : 100 à 200 réponses figées, dont au moins 50
 
 ```flow
 title: Un nouveau juge prouve son accord, puis renote l'historique
-caption: Le anchor set contient des réponses figées, déjà notées par des humains. Le juge v2 remplace le juge v1.
+caption: L'anchor set contient des réponses figées, déjà notées par des humains. Le juge v2 remplace le juge v1.
 dir: TB
 node n "Juge v2, candidat" claude
 node e "Anchor set" human
@@ -430,6 +430,6 @@ Une note du juge v1 ne se compare **jamais** directement à une note du juge v2.
 | Faux négatif, faux positif | Un défaut que le juge n'a pas vu, une bonne réponse qu'il a rejetée |
 | Taux de base | Quand le défaut est rare, beaucoup de blocages sont injustifiés |
 | Pouvoir du juge | Shadow mode, puis conseil, puis blocage |
-| Nouveau juge | Valide-le sur le anchor set, puis fais-lui rejuger les réponses archivées |
+| Nouveau juge | Valide-le sur l'anchor set, puis fais-lui rejuger les réponses archivées |
 
 **Le réflexe** : devant un pourcentage d'accord, demande la matrice 2x2.

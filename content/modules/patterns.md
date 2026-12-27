@@ -73,7 +73,7 @@ for tour in range(MAX_TOURS):
                                tools=outils, messages=messages)
     if r.stop_reason == "end_turn":
         return r
-    if r.stop_reason != "tool_use":          # max_tokens, refusal, pause_turn... : à traiter
+    if r.stop_reason != "tool_use":          # max_tokens, refus, pause_turn... : à traiter
         raise ArretAnormal(r.stop_reason)
     messages.append({"role": "assistant", "content": r.content})
     messages.append({"role": "user", "content": executer(r.content)})
@@ -307,7 +307,7 @@ Une Skill ne dit pas qui décide de la prochaine étape. Elle apporte un **savoi
 Une Skill peut écrire « fais valider par la conformité ». Claude suivra le plus souvent cette consigne, sans garantie. Si l'étape est obligatoire, elle doit exister dans le code ou dans les droits de l'outil. La Skill guide, le harness impose.
 :::
 
-Une erreur fréquente consiste à créer un agent par métier (facturation, livraison, technique) avec un routeur devant. Si ces agents lisent les mêmes données et sont souvent appelés ensemble, essaie d'abord un seul agent avec une Skill par métier : il n'y a plus d'aiguillage à rater, ni de contexte perdu à la passation (*handoff*). Sépare les agents quand un seul aurait trop d'outils, ou des consignes qui se contredisent.
+Une erreur fréquente consiste à créer un agent par métier (facturation, livraison, technique) avec un routeur devant. Si ces agents lisent les mêmes données et sont souvent appelés ensemble, essaie d'abord un seul agent avec une Skill par métier : il n'y a plus d'aiguillage à rater, ni de contexte perdu au handoff. Sépare les agents quand un seul aurait trop d'outils, ou des consignes qui se contredisent.
 
 ### Une Skill par domaine, un propriétaire par Skill
 
@@ -400,7 +400,7 @@ Sur 1 000 demandes, une reprise humaine coûte 6 €.
 | Reprises humaines | 180 × 6 = 1 080 € | 90 × 6 = 540 € |
 | **Total** | **1 120 €** | **760 €** |
 
-L'agent coûte 5,5 fois plus en tokens et revient moins cher. Le point d'équilibre se calcule : (0,22 − 0,04) ÷ (0,91 − 0,82) = **2 €**. Si une reprise coûte moins de 2 €, garde le workflow.
+L'agent coûte 5,5 fois plus en tokens et revient moins cher. Le point d'équilibre se calcule : (0,22 − 0,04) ÷ (0,91 − 0,82) = **2 €**. Entre ces deux options, si une reprise coûte moins de 2 €, garde le workflow.
 :::
 
 **Le taux de réussite par tranche** (*slice*). Une moyenne de 82 % peut cacher 97 % sur les cas courants et 30 % sur les cas atypiques. Si un contrôle détecte les échecs, essaie l'**hybride** : le workflow traite tout, et un agent reprend ce qui échoue.

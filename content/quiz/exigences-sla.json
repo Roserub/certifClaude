@@ -170,7 +170,7 @@
           "why": "Cet accord porte sur la conservation. L'inférence pourrait toujours avoir lieu hors de l'Union."
         },
         {
-          "t": "Passer par une plateforme cloud, où le inference profile fixe la région",
+          "t": "Passer par une plateforme cloud, où l'inference profile fixe la région",
           "ok": true,
           "why": "Bedrock et Google Cloud géré par Google permettent de limiter l'inférence à l'Union. Il reste à vérifier que le modèle voulu y est servi."
         },

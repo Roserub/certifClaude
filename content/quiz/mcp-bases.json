@@ -62,7 +62,7 @@
       "id": "mcpb-05", "obj": ["D2.3"], "type": "single", "level": 2,
       "stem": "Un client MCP lit des tickets avec le scope `tickets:read`. Sa première création reçoit un 403, avec `error=\"insufficient_scope\"` et `scope=\"tickets:write\"`. Toute la journée, l'agent consulte la file des tickets avant d'en créer un, pour éviter les doublons. Que doit faire le client ?",
       "options": [
-        {"t": "Rafraîchir son access token, puis renvoyer la création", "ok": false, "why": "Le nouveau token porterait les mêmes droits, donc le même refusal. Bon choix après un 401, quand le token a expiré."},
+        {"t": "Rafraîchir son access token, puis renvoyer la création", "ok": false, "why": "Le nouveau token porterait les mêmes droits, donc le même refus. Bon choix après un 401, quand le token a expiré."},
         {"t": "Demander un accord pour `tickets:read` et `tickets:write`", "ok": true, "why": "Le 403 nomme le scope qui manque. La demande l'ajoute au droit déjà accordé, car l'agent consulte la file avant chaque création."},
         {"t": "Demander un accord pour `tickets:write` seul", "ok": false, "why": "Le nouveau token perdrait la lecture, dont l'agent a encore besoin. Bon choix pour un client qui ne ferait qu'écrire."},
         {"t": "Attendre un délai croissant, puis renvoyer la création", "ok": false, "why": "Un droit absent n'apparaît pas avec le temps. Bon choix après un 429."}

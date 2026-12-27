@@ -205,7 +205,7 @@
     ],
     "cas": [
      {
-      "b": "Refusal au-dessus de 100 euros",
+      "b": "Refus au-dessus de 100 euros",
       "s": "Imposée par le code : tu peux l'écrire de façon absolue, avec le test du code ou des droits comme preuve.",
       "oui": [
        0
@@ -356,7 +356,7 @@
      }
     ],
     "retenir": [
-     "Passation complète : quelqu'un qui n'a jamais vu le projet peut diagnostiquer, faire un rollback et changer de version sans toi.",
+     "Handoff complet : quelqu'un qui n'a jamais vu le projet peut diagnostiquer, faire un rollback et changer de version sans toi.",
      "Fige dans un manifeste de version modèle, effort, cache, prompts, outils, Skills, index et juge. Un ID de modèle figé ne protège pas du retrait.",
      "Secrets référencés, jamais copiés. Toute protection qui repose sur une personne est une hypothèse à surveiller."
     ]
@@ -367,7 +367,7 @@
    "accroche": "Il ne manque qu'une page. La mauvaise.",
    "lien": "Aucun dossier n'est parfait : cherche l'absence qui empêche vraiment d'exploiter.",
    "voir": {
-    "q": "Cette absence bloque-t-elle la passation ?",
+    "q": "Cette absence bloque-t-elle le handoff ?",
     "jauges": [
      "Gravité"
     ],
@@ -404,7 +404,7 @@
       ]
      },
      {
-      "b": "Preuve de passation",
+      "b": "Preuve de handoff",
       "s": "Une signature ne prouve rien : l'équipe lance l'eval elle-même et fait un rollback avec le seul dossier.",
       "v": [
        [
@@ -416,7 +416,7 @@
     ],
     "retenir": [
      "Bloquant : ce que l'équipe ne peut pas reconstruire et dont elle aura besoin sous pression, comme les seuils, la version de rollback ou qui accorde l'accès.",
-     "Une passation se prouve par des gestes exécutés par l'équipe qui reçoit : eval, rollback, rotation de clé."
+     "Un handoff se prouve par des gestes exécutés par l'équipe qui reçoit : eval, rollback, rotation de clé."
     ],
     "schema": true
    }

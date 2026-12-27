@@ -66,7 +66,7 @@ Une quatrième limite s'ajoute, la **ramp limit**. Elle porte sur la vitesse à 
 
 ### Où sont posées les limites
 
-Le **usage tier** de l'organisation fixe la valeur des limites par minute, et un plafond de dépense mensuel (*spend cap*). Le palier Custom, négocié avec Anthropic, n'a pas ce plafond. Tu montes de palier avec l'historique d'usage, ou sur demande. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, avec une clé d'administration, au lieu de les figer dans son code.
+L'**usage tier** de l'organisation fixe la valeur des limites par minute, et un plafond de dépense mensuel (*spend cap*). Le palier Custom, négocié avec Anthropic, n'a pas ce plafond. Tu montes de palier avec l'historique d'usage, ou sur demande. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, avec une clé d'administration, au lieu de les figer dans son code.
 
 Une fois le plafond de dépense atteint, l'API renvoie un 429 sans `retry-after`, l'en-tête qui dit combien de temps attendre. Le détail de l'erreur est `enforced_spend_limit_reached`. Réessayer n'y change rien avant le mois suivant, sauf si Anthropic relève ton plafond ou ton palier. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie en général une erreur **400**.
 
@@ -291,7 +291,7 @@ Un assistant de support doit ouvrir à toute la clientèle dans six semaines.
 | ITPM | 1 800 × 1 500 = 2,7 M | 2 M | **135 %** | 5 M | 54 % |
 | OTPM | 1 800 × 450 = 810 000 | 400 000 | **203 %** | 1 M | **81 %** |
 
-**4. La marge.** On vise 70 % au plus, pour absorber les nouvelles tentatives (*retries*) et une croissance imprévue. Au usage tier suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
+**4. La marge.** On vise 70 % au plus, pour absorber les nouvelles tentatives (*retries*) et une croissance imprévue. À l'usage tier suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
 
 **5. Les appels simultanés.** 1 800 requêtes par minute font 30 par seconde. À 9 secondes par réponse, il faut 270 appels simultanés : c'est la taille minimale du pool de connexions.
 
@@ -330,7 +330,7 @@ On le suit d'habitude pour la facture. Dans ce calcul, sa chute fait passer l'IT
 
 **Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches, en plusieurs batches de 256 Mo au plus : les 48 heures promises dépassent les 24 heures d'expiration, l'import coûte moitié moins et l'interactif retrouve son quota. Enfin, donner à chaque tenant son token bucket, mesuré en tokens d'entrée, et une file équitable qui les sert à tour de rôle.
 
-**Ce qu'on n'a pas fait.** Monter de usage tier n'aurait servi que jusqu'au prochain gros import. Des retries plus nombreux seraient tombés dans un quota déjà plein. Un workspace par tenant aurait limité chacun sans lui garantir de quota, et chacun aurait dû écrire son propre cache. Une limite en nombre de requêtes aurait laissé passer le tenant fautif, qui en envoyait peu.
+**Ce qu'on n'a pas fait.** Monter d'usage tier n'aurait servi que jusqu'au prochain gros import. Des retries plus nombreux seraient tombés dans un quota déjà plein. Un workspace par tenant aurait limité chacun sans lui garantir de quota, et chacun aurait dû écrire son propre cache. Une limite en nombre de requêtes aurait laissé passer le tenant fautif, qui en envoyait peu.
 :::
 
 ## Pièges d'examen
@@ -359,7 +359,7 @@ On le suit d'habitude pour la facture. Dans ce calcul, sa chute fait passer l'IT
 | Portée des limites | L'organisation, par groupe de modèles. Un workspace plafonne sans réserver |
 | Appels simultanés | Débit × durée |
 | ITPM plein | Lire davantage depuis le cache, puis envoyer moins de passages |
-| OTPM plein | Raccourcir les réponses, baisser l'effort, changer de modèle ou de usage tier |
+| OTPM plein | Raccourcir les réponses, baisser l'effort, changer de modèle ou d'usage tier |
 | RPM plein, tokens libres | Regrouper des éléments courts, avec un identifiant pour chacun et un compte vérifié |
 | Travail qui peut attendre | L'envoyer à Message Batches |
 | Batch | Moitié prix, 24 h au plus, résultats dans le désordre, reliés par `custom_id`, gardés 29 jours |

@@ -61,7 +61,7 @@ Le calcul complet, dans l'ordre où tu dois le faire :
 | Exactitude (*accuracy*) | justes / total | 330 / 400 = 82,5 % | 77 / 100 = 77 % |
 | Taux de faux négatifs (*false negative rate*) | faux négatifs / qualifiés | 30 / 200 = 15 % | 18 / 50 = 36 % |
 | Taux de faux positifs (*false positive rate*) | faux positifs / non qualifiés | 40 / 200 = 20 % | 5 / 50 = 10 % |
-| Précision (*precision*) | vrais positifs / proposés | 170 / 210 = 81 % | 32 / 37 = 86 % |
+| Precision | vrais positifs / proposés | 170 / 210 = 81 % | 32 / 37 = 86 % |
 
 L'exactitude globale vaut 407 / 500 = 81,4 %. Ce chiffre rassure à tort. Regarde seulement les candidats **qualifiés** :
 
@@ -268,17 +268,17 @@ Trois définitions reviennent, et chacune répond à une question différente.
 |---|---|---|---|
 | **Parité démographique** (*demographic parity*) | Le taux de sélection | La référence elle-même est suspecte | Elle ignore les différences réelles de taux de base |
 | **Égalité des chances** (*equal opportunity*) | Le taux de vrais positifs, donc aussi celui de faux négatifs | Rater une personne qualifiée est l'erreur grave | Elle dépend d'étiquettes fiables |
-| **Parité prédictive** (*predictive parity*) | La précision : un « retenu » vaut autant dans chaque groupe | Une personne décide en se fiant au score | Elle peut cacher beaucoup de faux négatifs dans un groupe |
+| **Parité prédictive** (*predictive parity*) | La precision : un « retenu » vaut autant dans chaque groupe | Une personne décide en se fiant au score | Elle peut cacher beaucoup de faux négatifs dans un groupe |
 
 Une version plus stricte de l'égalité des chances, ***equalized odds***, exige aussi l'égalité des taux de faux positifs.
 
 ::: example Pourquoi on ne peut pas tout avoir
 Prends deux groupes de 1 000 personnes. Dans A, 500 sont qualifiées ; dans B, 200. Le système fait les mêmes erreurs partout : il retient 80 % des qualifiés et 10 % des autres dans les deux groupes.
 
-- **A** : 400 + 50 = 450 retenus, soit 45 %. Précision : 400 / 450 = 89 %.
-- **B** : 160 + 80 = 240 retenus, soit 24 %. Précision : 160 / 240 = 67 %.
+- **A** : 400 + 50 = 450 retenus, soit 45 %. Precision : 400 / 450 = 89 %.
+- **B** : 160 + 80 = 240 retenus, soit 24 %. Precision : 160 / 240 = 67 %.
 
-L'égalité des chances est respectée. La parité démographique et la parité prédictive ne le sont pas. Aucun réglage de prompt n'efface cette tension : elle vient des taux de base. Avoir à la fois les mêmes taux d'erreur et la même précision demande des taux de base égaux, ou un système qui ne retient jamais personne à tort.
+L'égalité des chances est respectée. La parité démographique et la parité prédictive ne le sont pas. Aucun réglage de prompt n'efface cette tension : elle vient des taux de base. Avoir à la fois les mêmes taux d'erreur et la même precision demande des taux de base égaux, ou un système qui ne retient jamais personne à tort.
 :::
 
 ```stack
@@ -361,7 +361,7 @@ Mesurer par groupe suppose de traiter des attributs sensibles. Garde-les dans un
 | Proxy | C'est une variable neutre en apparence, qui révèle le groupe |
 | Parité démographique | Les taux de sélection sont égaux |
 | Égalité des chances | Les taux de vrais positifs sont égaux. *Equalized odds* ajoute les taux de faux positifs |
-| Parité prédictive | Les précisions sont égales |
+| Parité prédictive | Les precisions sont égales |
 | Taux de base différents | Les métriques d'équité entrent en conflit : il faut choisir et documenter |
 | Décision à fort enjeu | Une personne qualifiée relit avant la décision, et la personne concernée sait qu'une IA a servi |
 | Suivi | On mesure l'écart par groupe en CI, on réannote un échantillon, on analyse les recours |

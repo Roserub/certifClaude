@@ -140,7 +140,7 @@
     ],
     "retenir": [
      "tools restreint, allowedTools pré-approuve. Sans humain : dontAsk, avec les seuls effets prévus dans allowedTools.",
-     "Une session garde la conversation, pas les fichiers : resume continue, forkSession copie (copie aussi le répertoire).",
+     "Une session garde la conversation, pas les fichiers : resume continue, forkSession duplique la conversation (copie aussi le répertoire toi-même).",
      "Un sous-processus par session : isole les clients par conteneur, fixe maxTurns et un délai."
     ],
     "schema": true

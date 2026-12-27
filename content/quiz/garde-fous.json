@@ -30,7 +30,7 @@
     },
     {
       "q": "Pourquoi un filtre à 95 % de détection peut-il se tromper quatre fois sur cinq ?",
-      "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. Avec un taux de base de 0,5 % et 2 % de faux positifs, la précision tombe à 19 %."
+      "a": "Quand l'abus est rare, même un petit taux de faux positifs s'applique à une masse de messages légitimes. Avec un taux de base de 0,5 % et 2 % de faux positifs, la precision tombe à 19 %."
     },
     {
       "q": "Quels lots de test construire avant de mettre un filtre en service ?",
@@ -128,7 +128,7 @@
         {
           "t": "Environ 8 %, soit un message bloqué sur douze",
           "ok": true,
-          "why": "Il y a 200 abus, dont 180 bloqués, et 1 998 blocages à tort. 180 / 2 178 fait 8 %. La rareté de l'abus écrase la précision."
+          "why": "Il y a 200 abus, dont 180 bloqués, et 1 998 blocages à tort. 180 / 2 178 fait 8 %. La rareté de l'abus écrase la precision."
         },
         {
           "t": "Environ 1 %, soit un message bloqué sur cent",
@@ -136,7 +136,7 @@
           "why": "1 % est la part des messages légitimes signalés à tort. Elle se rapporte aux messages légitimes, pas aux messages bloqués."
         }
       ],
-      "takeaway": "La précision dépend du taux de base, la part d'abus dans le trafic : calcule toujours en nombres de messages, pas en pourcentages."
+      "takeaway": "La precision dépend du taux de base, la part d'abus dans le trafic : calcule toujours en nombres de messages, pas en pourcentages."
     },
     {
       "id": "garde-fous-03",

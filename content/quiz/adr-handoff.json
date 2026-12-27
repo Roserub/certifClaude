@@ -6,13 +6,13 @@
     {"q": "Quelles sont les trois catégories d'affirmation sur un système Claude ?", "a": "Imposé par le code, mesuré par une eval datée, ou supposé. Chacune demande une preuve différente."},
     {"q": "Que fait-on quand une décision d'un ADR accepté change ?", "a": "On écrit un nouvel ADR. L'ancien reste lisible : seul son statut change, il devient « remplacé » (*superseded*)."},
     {"q": "Quels signaux justifient de rouvrir un ADR sur le choix d'un modèle ?", "a": "Une date de retrait annoncée, un prix qui change, une fonction qui arrive sur la plateforme choisie, un seuil de qualité ou de coût franchi, une règle qui change, une hausse d'autonomie."},
-    {"q": "Quel est le test d'une passation opérationnelle complète ?", "a": "Une personne d'astreinte qui n'a jamais vu le projet peut diagnostiquer, exécuter un rollback et valider un changement sans appeler l'équipe d'origine."},
+    {"q": "Quel est le test d'une operational handoff complet ?", "a": "Une personne d'astreinte qui n'a jamais vu le projet peut diagnostiquer, exécuter un rollback et valider un changement sans appeler l'équipe d'origine."},
     {"q": "Que fige un manifeste de version pour un système Claude ?", "a": "Le modèle, sa date de retrait et son effort, les prompts, les réglages de cache, les outils et leurs schémas, les Skills, l'index de recherche, le jeu d'eval et le juge, plus la version de rollback."},
     {"q": "Quand l'absence d'un document est-elle bloquante ?", "a": "Quand l'équipe ne peut pas reconstruire l'information seule et qu'elle en aura besoin sous pression : incident, rotation, retrait de modèle."},
     {"q": "Pourquoi figer l'identifiant du modèle ne suffit-il pas ?", "a": "Cela évite un changement involontaire, mais le modèle sera retiré un jour. Il faut la date, un propriétaire et une eval pour valider le remplaçant."},
-    {"q": "Comment trouver les hypothèses que personne n'a écrites dans une passation ?", "a": "Pour chaque composant, demander ce qui doit rester vrai pour que cela marche : volume, langues, format des documents, fraîcheur de l'index, droits, relecture humaine. Noter ce qui casse sinon, et le signal qui le montre."},
-    {"q": "Que doit dire un dossier de passation sur les tableaux de bord et les problèmes connus ?", "a": "Pour chaque mesure : le lien, la valeur normale, le seuil et la personne qui reçoit l'alerte. Pour chaque défaut accepté : le contournement, pour que l'astreinte ne refasse pas l'enquête."},
-    {"q": "Pourquoi noter les réglages de cache dans un dossier de passation ?", "a": "Une valeur variable placée avant le breakpoint fait perdre le cache à chaque requête, sans aucune erreur : seule la facture monte. On note la place du breakpoint, la durée (5 minutes ou 1 heure) et le taux de lecture normal."},
+    {"q": "Comment trouver les hypothèses que personne n'a écrites dans un handoff ?", "a": "Pour chaque composant, demander ce qui doit rester vrai pour que cela marche : volume, langues, format des documents, fraîcheur de l'index, droits, relecture humaine. Noter ce qui casse sinon, et le signal qui le montre."},
+    {"q": "Que doit dire un dossier de handoff sur les tableaux de bord et les problèmes connus ?", "a": "Pour chaque mesure : le lien, la valeur normale, le seuil et la personne qui reçoit l'alerte. Pour chaque défaut accepté : le contournement, pour que l'astreinte ne refasse pas l'enquête."},
+    {"q": "Pourquoi noter les réglages de cache dans un dossier de handoff ?", "a": "Une valeur variable placée avant le breakpoint fait perdre le cache à chaque requête, sans aucune erreur : seule la facture monte. On note la place du breakpoint, la durée (5 minutes ou 1 heure) et le taux de lecture normal."},
     {"q": "Au nom de qui mettre les accès d'un système que l'on transmet ?", "a": "Au nom d'un compte de service (*service account*). Sur l'API Claude, une clé personnelle cesse de marcher quand son propriétaire quitte l'organisation. L'équipe qui reçoit essaie ses accès avant le départ de l'équipe projet."}
   ],
   "questions": [
@@ -68,7 +68,7 @@
       "takeaway": "Un ADR accepté ne se réécrit pas. Une nouvelle décision donne un nouvel ADR."
     },
     {
-      "id": "adr-06", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation contient les runbooks d'erreurs, la rotation des clés, les quotas et les contacts. Il donne l'ID figé du modèle et sa date de retrait, dans deux mois. Sur la qualité, il dit : « validée par le métier au lancement ». L'exploitation a accès au code et aux traces. L'équipe projet part vendredi et ne sera plus joignable. Que réclamer en priorité ?",
+      "id": "adr-06", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de handoff contient les runbooks d'erreurs, la rotation des clés, les quotas et les contacts. Il donne l'ID figé du modèle et sa date de retrait, dans deux mois. Sur la qualité, il dit : « validée par le métier au lancement ». L'exploitation a accès au code et aux traces. L'équipe projet part vendredi et ne sera plus joignable. Que réclamer en priorité ?",
       "options": [
         {"t": "La liste des dépendances, avec leur version et leur rôle", "ok": false, "why": "L'exploitation peut la refaire en lisant le code. À écrire vite, mais sans retenir l'équipe projet pour cela."},
         {"t": "Le jeu de test, sa commande et le seuil accepté", "ok": true, "why": "Dans deux mois, l'exploitation devra valider un autre modèle. « Validée par le métier » ne se relance pas, et ni le code ni les traces ne disent ce que le métier accepte."},
@@ -78,7 +78,7 @@
       "takeaway": "Réclame d'abord ce que l'équipe ne peut pas reconstruire et dont elle aura besoin à une échéance. Sans eval ni seuil, aucun changement de modèle n'est possible."
     },
     {
-      "id": "adr-07", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de passation, envoyé par e-mail à trois équipes, dit : « Clé API de production, réservée à ce service : sk-ant-… Elle est rangée dans Vault, où l'exploitation a ses accès, et l'exploitation la renouvelle au début de chaque trimestre, voir annexe 2. » L'exploitation reprend le service lundi. Que demander en premier ?",
+      "id": "adr-07", "obj": ["A6.3"], "type": "single", "level": 2, "stem": "Un dossier de handoff, envoyé par e-mail à trois équipes, dit : « Clé API de production, réservée à ce service : sk-ant-… Elle est rangée dans Vault, où l'exploitation a ses accès, et l'exploitation la renouvelle au début de chaque trimestre, voir annexe 2. » L'exploitation reprend le service lundi. Que demander en premier ?",
       "options": [
         {"t": "Une clé propre à ce service, que l'on peut couper seule", "ok": false, "why": "La clé est déjà réservée à ce service. Ce serait la priorité si elle servait aussi à une autre application, qu'on couperait avec l'agent."},
         {"t": "Une procédure de rotation, avec un responsable et une date précise", "ok": false, "why": "Tout y est : l'exploitation, au début du trimestre, avec l'annexe 2. Ce serait la priorité si le dossier donnait seulement l'emplacement."},
@@ -106,7 +106,7 @@
         {"t": "L'exploitation a remis en service la version précédente avec le seul dossier", "ok": true, "why": "Elle a fait le geste principal d'un incident, avec ses propres accès et sans aide."},
         {"t": "L'exploitation a signé le dossier, après avoir fait corriger douze points", "ok": false, "why": "Le dossier est sûrement meilleur. Une signature montre un accord, pas une capacité."}
       ],
-      "takeaway": "Une passation se prouve par des gestes exécutés par l'équipe qui reçoit."
+      "takeaway": "Un handoff se prouve par des gestes exécutés par l'équipe qui reçoit."
     },
     {
       "id": "adr-10", "obj": ["A6.2", "A6.3"], "type": "single", "level": 3, "stem": "Un ADR dit : « à rouvrir si la qualité baisse ». Le score mensuel passe de 93 % à 91 %, et l'équipe ne sait pas quoi faire. Ce score varie d'habitude de 2 points d'un mois à l'autre. Le métier refuse de rester sous 90 %. Quelle condition aurait donné une réponse claire, sans réouverture inutile ?",
@@ -129,7 +129,7 @@
       "takeaway": "Une option écartée faute de fonction, ou à cause de son prix, devient un déclencheur daté."
     },
     {
-      "id": "adr-12", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "Un ADR accepte un risque de réponse fausse, « car un conseiller relit chaque brouillon ». Deux ans après la passation, des clients reçoivent des erreurs. Le score de l'eval, le modèle et le prompt n'ont pas changé. Les journaux montrent que 99 % des brouillons sont envoyés sans modification, en moins de trois secondes. Que manquait-il au dossier de passation ?",
+      "id": "adr-12", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "Un ADR accepte un risque de réponse fausse, « car un conseiller relit chaque brouillon ». Deux ans après le handoff, des clients reçoivent des erreurs. Le score de l'eval, le modèle et le prompt n'ont pas changé. Les journaux montrent que 99 % des brouillons sont envoyés sans modification, en moins de trois secondes. Que manquait-il au dossier de handoff ?",
       "options": [
         {"t": "Un runbook qui dit comment corriger une réponse fausse déjà envoyée au client", "ok": false, "why": "Il aide une fois l'erreur partie. Il n'aurait pas montré que la relecture avait cessé."},
         {"t": "Un seuil d'eval plus élevé, avec une exécution chaque nuit sur le même jeu", "ok": false, "why": "Le score n'a pas bougé, et il mesure le brouillon, pas la relecture. Bonne réponse si la qualité des brouillons avait baissé."},

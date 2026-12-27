@@ -178,7 +178,7 @@
     ],
     "retenir": [
      "Six dimensions : exactitude, ancrage (groundedness), latence, coût par tâche réussie, sûreté (ce que dit le système), sécurité (face à un attaquant).",
-     "Retrieval : le rappel (recall, passages utiles trouvés) d'abord, puis la précision (passages renvoyés utiles), puis MRR et nDCG pour l'ordre."
+     "Retrieval : le recall (passages utiles trouvés) d'abord, puis la precision (passages renvoyés utiles), puis MRR et nDCG pour l'ordre."
     ],
     "schema": true
    }

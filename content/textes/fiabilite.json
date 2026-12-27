@@ -343,7 +343,7 @@
      }
     ],
     "retenir": [
-     "La idempotency key vient de l'intention métier, fabriquée par le code, jamais par Claude, et vérifiée par le système qui agit.",
+     "L'idempotency key vient de l'intention métier, fabriquée par le code, jamais par Claude, et vérifiée par le système qui agit.",
      "Tout ou rien chez plusieurs fournisseurs : poser des options puis confirmer ensemble, sinon une compensation par étape (saga), dans le code."
     ],
     "schema": true

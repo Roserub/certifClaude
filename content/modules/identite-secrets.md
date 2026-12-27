@@ -127,7 +127,7 @@ node m2 "MCP server\navec un token échangé" code
 node e1 "ERP\nvérifie erp-reader" data
 node e2 "ERP\nvérifie le prestataire" data
 node r1 "Factures livrées\nconfused deputy" danger
-node r2 "Refusal\net journal exact" ok
+node r2 "Refus\net journal exact" ok
 p -> a
 a -> m1
 a -> m2
@@ -303,12 +303,12 @@ Sur l'API Claude, une clé ou une règle limitée à un workspace ne voit pas le
 
 **Rotation sans coupure** : crée la nouvelle clé, déploie-la, **désactive** l'ancienne, vérifie que tout fonctionne, puis supprime l'ancienne.
 
-**Départ ou passation** (*handoff*) : un agent peut s'arrêter le jour où l'on ferme le compte de son auteur. Transfère donc les accès avant ce jour :
+**Départ ou handoff** : un agent peut s'arrêter le jour où l'on ferme le compte de son auteur. Transfère donc les accès avant ce jour :
 
 1. **Inventorie** ce qui est au nom d'une personne : clés, tâches planifiées, connecteurs, comptes d'administration de la Console et du cloud.
 2. **Recrée** les clés sous un compte de service, déploie-les, puis désactive et supprime les anciennes. Une tâche planifiée qui n'appartient qu'à une personne devient un job de ta CI.
 3. **Ouvre** les accès de l'équipe qui reçoit, et fais-les essayer pendant que l'auteur est encore là.
-4. **Retire** les droits de l'ancienne équipe à une date fixée. Le reste est dans [la passation](#/m/adr-handoff).
+4. **Retire** les droits de l'ancienne équipe à une date fixée. Le reste est dans [le handoff](#/m/adr-handoff).
 
 **Clé qui a fuité** : l'ordre change. Coupe d'abord, répare ensuite.
 
@@ -436,7 +436,7 @@ Relie les trois premières sources avec un même identifiant de trace. Écris le
 
 **Cause racine.** C'est un confused deputy. L'ERP autorise le compte du serveur, jamais le demandeur.
 
-**Décision.** Le MCP server valide l'audience du token reçu, puis l'échange contre un token pour l'ERP, avec le prestataire comme sujet et le serveur comme acteur, limité à `factures:read`. L'ERP applique ses propres règles. `erp-reader` est supprimé. Un test automatique vérifie qu'un prestataire reçoit un refusal.
+**Décision.** Le MCP server valide l'audience du token reçu, puis l'échange contre un token pour l'ERP, avec le prestataire comme sujet et le serveur comme acteur, limité à `factures:read`. L'ERP applique ses propres règles. `erp-reader` est supprimé. Un test automatique vérifie qu'un prestataire reçoit un refus.
 
 **Ce qu'on n'a pas fait.** Ajouter une approbation humaine à chaque lecture : elles sont fréquentes et ne modifient rien.
 :::

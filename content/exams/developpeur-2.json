@@ -676,13 +676,13 @@
       "id": "d2-061", "obj": ["D8.2"], "type": "multi", "level": 2,
       "stem": "An AI reviewer has been running in shadow mode for two months on an enterprise's pull requests. It reported 46 of the 50 access-control defects that the team had planted for a trial, and the security lead wants it to block merges. The developers object. One of them wrote: “I closed its last ten comments without changing a line, and nothing broke.” Which measurements would show whether his case is typical? Select TWO.",
       "options": [
-        {"t": "Plant a second series of known defects, and count how many of them it reports", "ok": false, "why": "C'est une mesure du rappel, déjà faite avec 46 défauts trouvés sur 50. Elle ne dit rien des commentaires inutiles sur les changements ordinaires."},
+        {"t": "Plant a second series of known defects, and count how many of them it reports", "ok": false, "why": "C'est une mesure du recall, déjà faite avec 46 défauts trouvés sur 50. Elle ne dit rien des commentaires inutiles sur les changements ordinaires."},
         {"t": "Have experts judge a random sample of the findings that it reports each week", "ok": true, "why": "Le développeur dit que ses dix commentaires étaient faux ou inutiles. Un tirage au hasard, jugé par des experts, donne cette part pour toutes les pull requests."},
-        {"t": "Run it on old pull requests that introduced defects, and count how many it finds", "ok": false, "why": "C'est aussi une mesure du rappel, sur de vrais défauts passés. Elle répondrait à la question « que laisse-t-il passer ? »."},
+        {"t": "Run it on old pull requests that introduced defects, and count how many it finds", "ok": false, "why": "C'est aussi une mesure du recall, sur de vrais défauts passés. Elle répondrait à la question « que laisse-t-il passer ? »."},
         {"t": "Run it on pull requests that experts have found clean, and count its findings", "ok": true, "why": "Sur un changement sain, chaque alerte est fausse. Ce lot mesure donc directement le bruit que les développeurs dénoncent."},
         {"t": "Run it twice on the same pull requests, and count the findings that differ", "ok": false, "why": "Deux passages peuvent répéter la même alerte fausse. Cet essai mesure la stabilité du relecteur, utile s'il change d'avis sans raison."}
       ],
-      "takeaway": "Le rappel se mesure sur des défauts connus, la précision sur ce que le relecteur signale. Avant de bloquer, c'est la précision qui compte pour les développeurs."
+      "takeaway": "Le recall se mesure sur des défauts connus, la precision sur ce que le relecteur signale. Avant de bloquer, c'est la precision qui compte pour les développeurs."
     },
     {
       "id": "d2-062", "obj": ["D7.1"], "type": "single", "level": 2,

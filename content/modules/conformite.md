@@ -281,10 +281,10 @@ def resumer(dossier):
 
 Le code cherche le premier bloc de **texte**, et non `content[0]` : Sonnet 5.6 décide lui-même s'il réfléchit, donc sa réponse peut commencer par un bloc `thinking`. Cette réflexion compte dans `max_tokens` : garde de la marge.
 
-Mesure la détection **par type de donnée**, avec le rappel (*recall*) : la part des vraies données personnelles que le détecteur trouve.
+Mesure la détection **par type de donnée**, avec le recall : la part des vraies données personnelles que le détecteur trouve.
 
 ```stack
-title: Un rappel global de 97 % peut cacher 100 noms qui fuient
+title: Un recall global de 97 % peut cacher 100 noms qui fuient
 caption: Exemple sur 4 000 données personnelles, dont 3 880 trouvées. Chaque barre représente toutes les données d'un type. En vert, les données trouvées ; en rouge, les données ratées, donc envoyées en clair.
 row "3 500 IBAN : 99,4 % trouvés, 20 ratés"
 seg "3 480 trouvés" 3480 ok

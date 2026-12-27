@@ -121,10 +121,10 @@
         {
           "t": "Refuser d'office chaque demande, et laisser l'agent continuer",
           "ok": true,
-          "why": "Avec `dontAsk` ou `--permission-prompts none`, une demande devient un refusal immédiat. Ces commandes sont annexes, donc la PR sort quand même."
+          "why": "Avec `dontAsk` ou `--permission-prompts none`, une demande devient un refus immédiat. Ces commandes sont annexes, donc la PR sort quand même."
         }
       ],
-      "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refusal immédiat."
+      "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refus immédiat."
     },
     {
       "id": "unattended-03",

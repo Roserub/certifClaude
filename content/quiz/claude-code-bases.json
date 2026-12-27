@@ -26,7 +26,7 @@
     },
     {
       "q": "Un hook renvoie `allow` et une règle `deny` correspond. Résultat ?",
-      "a": "L'appel est bloqué. Un hook peut ajouter un refusal, mais pas annuler une règle `deny` ou `ask`."
+      "a": "L'appel est bloqué. Un hook peut ajouter un refus, mais pas annuler une règle `deny` ou `ask`."
     },
     {
       "q": "Quelle est la différence entre `--tools` et `--allowedTools` ?",
@@ -474,7 +474,7 @@
         {
           "t": "`dontAsk`, avec les commandes habituelles dans la liste `allow`",
           "ok": false,
-          "why": "Les commandes ne sont pas connues d'avance, donc la migration s'arrêterait à chaque refusal. Ce mode convient à un job dont la liste est stable."
+          "why": "Les commandes ne sont pas connues d'avance, donc la migration s'arrêterait à chaque refus. Ce mode convient à un job dont la liste est stable."
         },
         {
           "t": "`bypassPermissions`, avec une protection de branche sur `main`",

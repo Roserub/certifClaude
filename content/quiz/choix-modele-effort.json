@@ -10,7 +10,7 @@
     {"q": "Le context editing fait-il baisser la facture ?", "a": "Pas de façon fiable. Chaque effacement oblige à réécrire du cache. Il sert à faire de la place, donc on efface rarement, et beaucoup à la fois."},
     {"q": "Quand un orchestrateur bat-il un modèle unique ?", "a": "Quand le travail est volumineux et indépendant, ou trop gros pour une fenêtre. Sur une chaîne d'étapes dépendantes, un modèle unique bien réglé gagne."},
     {"q": "Que valent les points de qualité au-dessus du seuil exigé ?", "a": "Rien s'ils font violer une limite dure. Sinon, ils valent le coût des échecs évités, à comparer à leur prix."},
-    {"q": "Pourquoi éviter « réfléchis étape par étape » avec les modèles actuels ?", "a": "Le adaptive thinking a déjà son espace, dosé par l'effort. Le redemander dans la réponse allonge la sortie et mélange brouillon et résultat."},
+    {"q": "Pourquoi éviter « réfléchis étape par étape » avec les modèles actuels ?", "a": "L'adaptive thinking a déjà son espace, dosé par l'effort. Le redemander dans la réponse allonge la sortie et mélange brouillon et résultat."},
     {"q": "Que faire si aucune option ne respecte toutes les limites ?", "a": "Présenter le compromis chiffré au responsable de la limite. On ne viole pas un SLA ou un budget en silence."},
     {"q": "L'effort est-il un plafond de tokens ?", "a": "Non. C'est une tendance sur le thinking, le texte et les tool calls. À `low`, un cas dur peut encore coûter cher. La limite ferme est `max_tokens` pour une réponse, et un budget dans le harness pour une tâche."}
   ],

@@ -36,7 +36,7 @@
         {"t": "Relever `max_tokens`, et passer en streaming pour les longues réponses", "ok": false, "why": "`max_tokens` est ton plafond de sortie. Ce qui est plein ici, c'est la fenêtre du modèle. Bon remède quand `stop_reason` vaut `max_tokens`."},
         {"t": "Mettre l'historique en cache, et garder un préfixe identique d'un tour à l'autre", "ok": false, "why": "Les tokens relus depuis le cache occupent toujours la fenêtre. Bon levier quand le problème est la facture d'entrée."},
         {"t": "Effacer les vieux résultats d'outils de l'historique, et garder les plus récents", "ok": true, "why": "Ils remplissent la fenêtre et ne resservent pas. Une fois l'entrée réduite, l'agent peut continuer."},
-        {"t": "Renvoyer la réponse interrompue telle quelle, avec les mêmes outils", "ok": false, "why": "L'entrée grossirait encore. C'est la bonne reprise après un `pause_turn`, quand une boucle d'server tools a atteint sa limite."}
+        {"t": "Renvoyer la réponse interrompue telle quelle, avec les mêmes outils", "ok": false, "why": "L'entrée grossirait encore. C'est la bonne reprise après un `pause_turn`, quand une boucle de server tools a atteint sa limite."}
       ],
       "takeaway": "Arrêt de contexte : réduis l'entrée. Ni `max_tokens`, ni le cache, ni une reprise n'agrandissent la fenêtre."
     },
@@ -64,7 +64,7 @@
     },
     {
       "id": "messages-05", "obj": ["A2.4", "D2.1"], "type": "single", "level": 2,
-      "stem": "Un service appelle Claude sans streaming et lit `response.content[0].text`. Depuis l'activation du adaptive thinking, une partie des réponses s'affiche vide ou lève une exception. `stop_reason` vaut `end_turn`, et les logs bruts contiennent bien chaque réponse complète, avec ses citations. Quelle correction est la bonne ?",
+      "stem": "Un service appelle Claude sans streaming et lit `response.content[0].text`. Depuis l'activation de l'adaptive thinking, une partie des réponses s'affiche vide ou lève une exception. `stop_reason` vaut `end_turn`, et les logs bruts contiennent bien chaque réponse complète, avec ses citations. Quelle correction est la bonne ?",
       "options": [
         {"t": "Renvoyer `content` en entier au tour suivant, blocs `thinking` compris", "ok": false, "why": "C'est la bonne façon de tenir l'historique, mais la réponse est déjà complète dans les logs. Bon remède quand Claude perd son raisonnement d'un tour à l'autre."},
         {"t": "Lire `stop_reason` d'abord, et écarter les réponses qui n'ont pas fini", "ok": false, "why": "Il vaut `end_turn`, donc ces réponses sont terminées. Bon remède quand des réponses coupées ou refusées s'affichent."},

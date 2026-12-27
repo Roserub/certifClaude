@@ -38,7 +38,7 @@
     },
     {
       "q": "Quand `canUseTool` n'est-il pas appelé ?",
-      "a": "En général, quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refusal ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
+      "a": "En général, quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
     },
     {
       "q": "À quoi sert la réponse `defer` d'un hook `PreToolUse` ?",
@@ -100,8 +100,8 @@
       "options": [
         {"t": "Imposer 30 secondes d'attente avant d'activer le bouton d'accord", "ok": false, "why": "L'attente freine les clics, sans prouver que quelqu'un lit. Elle ne dit rien non plus de la fiabilité de l'agent."},
         {"t": "Remplacer les cas mécaniques par une règle, puis recompter les accords", "ok": false, "why": "Le volume baisse, mais un taux élevé resterait ambigu. Bon remède une fois la fatigue établie."},
-        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refusals", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
-        {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refusals sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
+        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refus", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
+        {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refus sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
       ],
       "takeaway": "Un taux d'accord élevé est ambigu ; des cas témoins disent si le gate est encore lu."
     },
@@ -130,11 +130,11 @@
       "options": [
         {"t": "Publier le nouveau prix et le faire relire dans l'heure", "ok": false, "why": "Des clients peuvent commander au mauvais prix entre-temps. Bonne pratique pour une description, qu'on corrige sans dommage."},
         {"t": "Laisser l'agent traiter les fiches sans changement de prix", "ok": true, "why": "Seules les étapes dépendantes attendent. Le reste avance sans risque."},
-        {"t": "Accepter une demande restée quatre heures sans réponse", "ok": false, "why": "Le silence veut dire que personne n'a regardé. Sans réponse, le défaut reste le refusal."},
+        {"t": "Accepter une demande restée quatre heures sans réponse", "ok": false, "why": "Le silence veut dire que personne n'a regardé. Sans réponse, le défaut reste le refus."},
         {"t": "Transmettre la demande à un second responsable à mi-délai", "ok": true, "why": "Une demande oubliée trouve quelqu'un d'autre. La décision reste humaine."},
         {"t": "Laisser passer les prix que Claude juge sûrs à plus de 95 %", "ok": false, "why": "Ce score n'est pas calibré. Bien calibré, il peut servir à trier la relecture d'actions réversibles."}
       ],
-      "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision et escalade. Un silence reste un refusal."
+      "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision et escalade. Un silence reste un refus."
     },
     {
       "id": "hitl-09", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Un opérateur interrompt un agent pendant l'envoi d'une commande de 12 000 euros, déjà approuvée. Il lui demande ensuite de reprendre. L'agent n'a jamais reçu le résultat du premier appel et relance la commande. Deux commandes identiques apparaissent chez le fournisseur. Quelle mesure évite ce doublon ?",

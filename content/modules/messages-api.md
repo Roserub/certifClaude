@@ -201,7 +201,7 @@ Une réponse en HTTP 200 se termine de l'une des huit façons suivantes, et chac
 | `stop_sequence` | Claude a écrit une de tes séquences d'arrêt | Lire le champ `stop_sequence` pour savoir laquelle |
 | `max_tokens` | Le plafond de la requête est atteint | Relever le plafond, baisser l'effort ou faire continuer. **Ne pas exécuter** un `tool_use` coupé |
 | `model_context_window_exceeded` | La context window est pleine | Traiter la réponse comme tronquée, puis réduire le contexte. Relever `max_tokens` n'y change rien |
-| `pause_turn` | La boucle d'server tools a atteint sa limite d'itérations | Renvoyer la réponse telle quelle en `assistant`, avec les mêmes outils, sans ajouter de message `user`. Si la réponse porte un `container` (l'environnement où tournent ces outils), renvoyer son identifiant |
+| `pause_turn` | La boucle de server tools a atteint sa limite d'itérations | Renvoyer la réponse telle quelle en `assistant`, avec les mêmes outils, sans ajouter de message `user`. Si la réponse porte un `container` (l'environnement où tournent ces outils), renvoyer son identifiant |
 | `refusal` | Un contrôle de sûreté a refusé la demande, avant ou pendant l'écriture | Jeter le texte partiel, ne rien exécuter, lire `stop_details.category` (parfois `null`), passer à un modèle de fallback (secours) ou à un humain. Pour `reasoning_extraction`, corriger plutôt le prompt, qui demande à Claude de recopier son raisonnement |
 | `schema_enforcement_failed` | La sortie ne respecte pas ton schéma. Rare, et signalé seulement après la génération 5.5 | Jeter la réponse, n'exécuter aucun outil, réessayer une fois, puis revoir le schéma et le prompt |
 

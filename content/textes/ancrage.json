@@ -280,7 +280,7 @@
     "cas": [
      {
       "b": "Candidat, mais pas envoyé",
-      "s": "Candidat mais pas envoyé : corrige le reranking ou le nombre de passages.",
+      "s": "Corrige le reranking ou le nombre de passages.",
       "oui": [
        2
       ]

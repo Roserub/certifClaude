@@ -136,7 +136,7 @@
         {
           "t": "Amazon Bedrock avec un profil européen, et une recherche web dans ton code",
           "ok": true,
-          "why": "Le inference profile européen fixe la zone, pour les modèles qui en ont un. La recherche web manque sur Bedrock, donc ton service la fournit comme un outil."
+          "why": "L'inference profile européen fixe la zone, pour les modèles qui en ont un. La recherche web manque sur Bedrock, donc ton service la fournit comme un outil."
         },
         {
           "t": "L'API Claude sous ZDR, avec l'application et sa base à Francfort",
