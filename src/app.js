@@ -218,7 +218,8 @@ function moduleView(id, anchor) {
   const face = (x) => { const k = key(x), P = (F.portes || {})[k] || {}, R = REST[k] || []; return { d: P.dessin || R[0] || 'livre', a: P.accroche || R[1] || '', t: ($('h2>span', x) || $('h2', x)).textContent }; };
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
-  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (x.hidden) $('.plus').click(); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  let montrePartie = null;
+  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (x.hidden) $('.plus').click(); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
   const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
   if (suivi) parcours();
   else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
@@ -227,15 +228,36 @@ function moduleView(id, anchor) {
     const fiche = rooms.find((x) => key(x) === 'fiche-de-revision'), fil = rooms.filter((x) => x !== fiche);
     $('.cours>.row').hidden = true; $('.cours').classList.add('suivi');
     fil.forEach((x, k) => { const P = (F.portes || {})[key(x)] || {}; $('h2', x).before(h(`<p class="etape">${k + 1} sur ${fil.length}</p>`)); if (P.lien) $('h2', x).after(h(`<p class="lien">${e(P.lien)}</p>`)); });
-    if (fiche) { const b = h('<button class="fold plus" aria-expanded="false">En plus : la fiche de révision</button>').firstElementChild; b.onclick = () => { fiche.hidden = !fiche.hidden; b.setAttribute('aria-expanded', !fiche.hidden); }; fiche.before(b); fiche.hidden = S.mode !== 'txt'; }
+    if (fiche && !PC.matches) { const b = h('<button class="fold plus" aria-expanded="false">En plus : la fiche de révision</button>').firstElementChild; b.onclick = () => { fiche.hidden = !fiche.hidden; b.setAttribute('aria-expanded', !fiche.hidden); }; fiche.before(b); fiche.hidden = S.mode !== 'txt'; }
     /* Les cartes reprennent la notion : elles viennent après le parcours, pas avant. */
     const r = $('.retourne'); $('h2', r).textContent = 'Récapitule : retourne les cartes'; $('.cours').after(r);
     const vu = new IntersectionObserver((es) => es.forEach((z) => { if (z.isIntersecting) { seen()[key(z.target.parentElement)] = 1; save(); vu.unobserve(z.target); } })); fil.forEach((x) => vu.observe($('.etape', x)));
+    if (PC.matches) colonnes(fil, fiche);
+  }
+  /* Sur PC : pas de long défilement. Un menu numéroté, et chaque partie tient en deux colonnes, le schéma à gauche, le texte à droite. */
+  function colonnes(fil, fiche) {
+    const histoire = $('.animee'), cours = $('.cours'), vues = [histoire, ...fil, fiche].filter(Boolean), boite = h('<div class="lecon"><nav class="menu" aria-label="Parties de la leçon"><div></div><p></p></nav></div>').firstElementChild, barre = $('.menu>div', boite);
+    (histoire || cours).before(boite); boite.append(...[histoire, cours].filter(Boolean));
+    const titre = (x) => (x === histoire ? D.scenes[id].titre : x === fiche ? 'La fiche de révision' : ($('h2>span', x) || $('h2', x)).textContent);
+    for (const x of fil) {
+      const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
+      const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
+      d.append(...[...x.children].filter((c) => c !== v && !vus.includes(c)));
+      if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v, :scope > .ecoute', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
+      g.append(...vus); x.append(g, d); x.classList.add('duo');
+    }
+    const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : x === fiche ? 'Fiche' : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire || x === fiche ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
+    const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); } bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+    vues.forEach((x, k) => { const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : glisse($('.coupure'))); x.append(f); });
+    montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
+    va(0);
   }
   $('#tout').onclick = () => { S.mode = S.mode === 'txt' ? 'img' : 'txt'; save(); $$('.fold', body).forEach((f) => f.set(S.mode === 'txt')); enter(S.mode === 'txt' ? rooms[0] : null); };
   $$('.lab', main).forEach((l) => window.LABS[l.dataset.lab]?.(l));
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
-  const reel = scene ? SCENE.monte($('#film'), scene) : null, tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
+  const reel = scene ? SCENE.monte($('#film'), scene) : null;
+  if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
+  const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
@@ -247,6 +269,7 @@ function moduleView(id, anchor) {
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
 let goAnchor = null;
+const PC = matchMedia('(min-width:1100px)'); PC.addEventListener('change', () => { if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
 function reveal() { if (calm()) return; const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('la'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.flip,.porte,.jouet', main).forEach((x) => { x.classList.add('rev'); io.observe(x); }); }
 /* Question surprise, n'importe où, n'importe quand */
