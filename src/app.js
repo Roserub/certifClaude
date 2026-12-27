@@ -449,7 +449,18 @@ const INSTALL = (() => {
 })();
 if (!FRAMED && isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible, le site marche quand même */ }));
-  navigator.serviceWorker.addEventListener('message', (x) => { if (x.data === 'nouvelle-version') dit('Une nouvelle version est arrivée. Recharge la page pour la voir.'); });
+  const maj = $('#maj'); maj.hidden = false;
+  navigator.serviceWorker.addEventListener('message', (x) => { if (x.data === 'nouvelle-version') { maj.classList.add('neuve'); dit('Une nouvelle version est arrivée. Touche la flèche ronde en haut pour la voir.'); } });
+  /* Un seul appui : la dernière page en ligne prend la place de la page gardée, puis on recharge au même endroit. La progression, rangée dans localStorage, ne bouge pas. */
+  maj.onclick = async () => {
+    maj.disabled = true; maj.classList.add('tourne');
+    try {
+      const r = await fetch('./', { cache: 'reload' }); if (!r.ok) throw new Error(r.status);
+      await (await caches.open('certif-claude')).put('./', r);
+      await navigator.serviceWorker.getRegistration().then((g) => g?.update()).catch(() => { /* la page neuve est déjà là */ });
+      location.reload();
+    } catch { maj.disabled = false; maj.classList.remove('tourne'); dit('Impossible de mettre à jour. Vérifie ta connexion.'); }
+  };
 }
 addEventListener('scroll', () => $('.top').classList.toggle('pose', scrollY > innerHeight * 0.55), { passive: true });
 
