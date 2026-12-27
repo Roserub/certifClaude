@@ -134,7 +134,7 @@
       "question"
      ],
      [
-      "Faux refus",
+      "Overrefusal",
       "bouclier"
      ],
      [
@@ -156,7 +156,7 @@
      },
      {
       "b": "Filtre durci, soignants refusés",
-      "s": "Une protection se mesure aussi par ses refus à tort, sur des demandes saines et par profil.",
+      "s": "Une protection se mesure aussi par ses refusals à tort, sur des demandes saines et par profil.",
       "oui": [
        1
       ]
@@ -195,7 +195,7 @@
       "code"
      ],
      [
-      "Juge LLM",
+      "LLM judge",
       "balance"
      ],
      [
@@ -213,7 +213,7 @@
      },
      {
       "b": "Ton ou fidélité",
-      "s": "Pas de règle exacte, mais deux experts donnent la même note avec la rubric (critères écrits) : juge LLM calibré.",
+      "s": "Pas de règle exacte, mais deux experts donnent la même note avec la rubric (critères écrits) : LLM-as-judge calibré.",
       "oui": [
        1
       ]
@@ -227,8 +227,8 @@
      }
     ],
     "retenir": [
-     "Code si possible, juge LLM calibré sur des humains ensuite, humain pour la référence. Garde une note par critère, pas une note globale.",
-     "Une réponse coupée, un refus ou une erreur 429 se comptent à part, pas comme un zéro."
+     "Code si possible, LLM-as-judge calibré sur des humains ensuite, humain pour la référence. Garde une note par critère, pas une note globale.",
+     "Une réponse coupée, un refusal ou une erreur 429 se comptent à part, pas comme un zéro."
     ],
     "schema": true
    }

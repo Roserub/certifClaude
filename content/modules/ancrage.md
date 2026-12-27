@@ -109,7 +109,7 @@ Avec un `search_result` ou un document à contenu personnalisé, `cited_text` co
 
 - **Tout ou rien.** Dans une requête, tu actives les citations sur tous les `search_result` ou sur aucun. La même règle vaut pour les documents. Et si l'outil de recherche web est présent dans la requête, tes `search_result` doivent tous avoir les citations activées.
 - **Pas de mélange dans un résultat d'outil.** Un `tool_result` qui contient un `search_result` ne contient que ce type de bloc. Un bloc de texte à côté provoque une erreur.
-- **Incompatible avec les sorties structurées** (*structured outputs*). Activer les citations sur tes documents ou tes `search_result` et demander aussi un schéma JSON (`output_config.format`) renvoie une erreur 400. Avec l'outil de recherche web, la requête passe, mais le JSON arrive sans citations. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
+- **Incompatible avec les structured outputs**. Activer les citations sur tes documents ou tes `search_result` et demander aussi un schéma JSON (`output_config.format`) renvoie une erreur 400. Avec l'outil de recherche web, la requête passe, mais le JSON arrive sans citations. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
 - **Un prompt « réponds seulement en JSON »** ne provoque pas d'erreur, mais les citations peuvent disparaître.
 - **Du texte seulement.** Un PDF scanné sans texte extractible ne peut pas être cité. Il faut d'abord en reconnaître les caractères (OCR, *optical character recognition*).
 - **Dans Managed Agents**, les blocs `search_result` sont acceptés dans les résultats d'outils, mais les messages de l'agent ne portent pas de citations. Si l'utilisateur doit pouvoir ouvrir la preuve, l'API Messages convient mieux.
@@ -269,7 +269,7 @@ Tu fais la même chose quand tu suis un paquet réseau : tu cherches le dernier 
 | Un document récent n'est jamais cité | Ingestion | Chercher son identifiant dans l'index | Réparer la synchronisation et alerter en cas de retard |
 | Les tableaux ou les montants sont illisibles | Ingestion | Lire le texte extrait brut | Changer d'extracteur ou ajouter un OCR |
 | La règle est donnée sans son exception | Chunking | Lire le passage envoyé et ses voisins | Découper par section, ou envoyer la section entière |
-| Les codes et les références ne sont pas trouvés | Recherche | Poser la même question par mots-clés seuls (BM25) | Passer à la recherche hybride |
+| Les codes et les références ne sont pas trouvés | Recherche | Poser la même question par mots-clés seuls (BM25) | Passer à la hybrid search |
 | Un seul groupe d'utilisateurs n'obtient rien | Recherche | Rejouer avec et sans filtre, en test | Corriger les métadonnées de droits |
 | Le passage est candidat, mais n'est pas envoyé | Reranking | Comparer son rang avant et après | Changer de reranker, ou envoyer un peu plus de passages |
 | Le passage est envoyé, mais la réponse dit le contraire | Génération | Envoyer ce passage **seul** | Revoir les consignes, envoyer moins de passages, puis essayer un autre modèle |
@@ -280,7 +280,7 @@ Le test du **passage donné à la main** (*oracle context*) est le plus rentable
 
 ### Quand la cause n'est pas le retrieval
 
-Un assistant complet peut aussi tomber en panne à cause d'un prompt, d'un outil, d'un sous-agent ou d'un changement de modèle. La trace permet de trancher, à condition de lire **ce que chaque étape a reçu** avant de juger ce qu'elle a produit.
+Un assistant complet peut aussi tomber en panne à cause d'un prompt, d'un outil, d'un subagent ou d'un changement de modèle. La trace permet de trancher, à condition de lire **ce que chaque étape a reçu** avant de juger ce qu'elle a produit.
 
 ```matrix
 title: L'étape à réparer a reçu une entrée juste et rendu un résultat faux
@@ -299,7 +299,7 @@ br "Coupable" "L'erreur naît ici. Répare cette étape, et elle seule." danger
 | **Retrieval** (recherche de passages) | Le bon passage est absent du contexte | Donner le passage à la main |
 | **Hallucination** | Ni passage ni résultat d'outil ne soutient l'affirmation | Comparer chaque affirmation aux entrées |
 | **Outil** | Les paramètres sont mauvais, ou l'outil renvoie un résultat faux sans erreur | Rejouer l'appel hors du modèle |
-| **Sous-agent** | Son contexte était bon, mais son résumé a perdu un fait | Comparer ce qu'il a lu et ce que l'orchestrateur a reçu |
+| **Subagent** | Son contexte était bon, mais son résumé a perdu un fait | Comparer ce qu'il a lu et ce que l'orchestrateur a reçu |
 | **Modèle** | Le défaut commence à un changement de version, et rien d'autre n'a changé | Rejouer les mêmes entrées sur l'ancienne version, tant qu'elle est servie |
 
 Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **conséquence** d'un passage absent : le modèle invente ce que la recherche n'a pas fourni. Garde ce mot pour le cas où l'entrée était juste et complète. Pour les pannes sur plusieurs tours, la méthode est dans [diagnostic](#/m/diagnostic).

@@ -221,7 +221,7 @@
     {
      "t": "The licence audit as a subagent with its own context window",
      "ok": false,
-     "why": "Le développeur répond et tranche à chaque dépendance, dans une conversation qu'un sous-agent ne voit pas. Ce choix irait à un audit de 80 textes, sans question en route."
+     "why": "Le développeur répond et tranche à chaque dépendance, dans une conversation qu'un subagent ne voit pas. Ce choix irait à un audit de 80 textes, sans question en route."
     },
     {
      "t": "The licence audit as a Skill that loads in the conversation",
@@ -239,7 +239,7 @@
      "why": "Aucune décision n'est attendue, et seul le résultat compte. Les journaux restent dans une fenêtre séparée, donc la session n'a plus besoin d'être compactée."
     }
    ],
-   "takeaway": "Toujours : hook. À la demande : Skill. Contexte à isoler : sous-agent. Système externe : MCP."
+   "takeaway": "Toujours : hook. À la demande : Skill. Contexte à isoler : subagent. Système externe : MCP."
   },
   {
    "id": "a2-008",
@@ -623,7 +623,7 @@
     {
      "t": "Use the smaller model for short questions, and the current one for the others",
      "ok": false,
-     "why": "Les questions d'un mot prennent autant de temps que les longues, donc ces dernières resteraient à 2,1 secondes. Ce routage irait à un retard limité à certains cas."
+     "why": "Les questions d'un mot prennent autant de temps que les longues, donc ces dernières resteraient à 2,1 secondes. Ce routing irait à un retard limité à certains cas."
     }
    ],
    "takeaway": "Une fois le streaming, le prompt et l'effort réglés, le délai du premier mot dépend du modèle. Prends le plus rapide au-dessus du plancher."
@@ -1003,7 +1003,7 @@
     {
      "t": "Buy the flight first, then book the hotel and the car, and retry whichever one is refused",
      "ok": false,
-     "why": "Le billet est payé sans retour, et un refus faute de place ne cède pas à un nouvel essai. Cet ordre irait à un vol remboursable, dont les places partent le plus vite."
+     "why": "Le billet est payé sans retour, et un refusal faute de place ne cède pas à un nouvel essai. Cet ordre irait à un vol remboursable, dont les places partent le plus vite."
     },
     {
      "t": "Send the three bookings at once, and cancel those already confirmed if one is refused",
@@ -1741,7 +1741,7 @@
     {
      "t": "Remove the delete right from the account that the tool uses",
      "ok": true,
-     "why": "Le refus vient du système cible. Il tient même le jour où les hooks et les règles d'accord sont coupés."
+     "why": "Le refusal vient du système cible. Il tient même le jour où les hooks et les règles d'accord sont coupés."
     },
     {
      "t": "Require an approval for every call to `manage_product`",
@@ -1949,7 +1949,7 @@
     {
      "t": "Claims: a subagent of the assistant, with the airline's rules in its prompt",
      "ok": false,
-     "why": "La compagnie ne publie pas ses règles, et c'est son propre assistant qui décide. Un sous-agent irait à un travail interne à isoler."
+     "why": "La compagnie ne publie pas ses règles, et c'est son propre assistant qui décide. Un subagent irait à un travail interne à isoler."
     },
     {
      "t": "Claims: an agent-to-agent protocol, with a task that stays open between messages",

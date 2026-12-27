@@ -1,5 +1,5 @@
 {
-  "titre": "Qui fait l'appel au serveur MCP ?",
+  "titre": "Qui fait l'appel au MCP server ?",
   "noeuds": {
     "claude": { "g": "claude", "nom": "Claude", "ord": [2, 2], "tel": [2, 2] },
     "connector": { "g": "prise", "c": "rose", "nom": "MCP connector", "ord": [2, 1], "tel": [2, 1] },
@@ -12,7 +12,7 @@
   },
   "tubes": [["claude", "connector"], ["connector", "public"], ["connector", "mur"], ["mur", "crm"], ["claude", "hote"], ["hote", "client"], ["client", "crm"]],
   "etapes": [
-    { "leg": "Claude ne se connecte jamais lui-même à un serveur MCP. Il demande un outil, et <b>un client MCP fait l'appel</b>. Ici, celui d'Anthropic.",
+    { "leg": "Claude ne se connecte jamais lui-même à un MCP server. Il demande un outil, et <b>un client MCP fait l'appel</b>. Ici, celui d'Anthropic.",
       "flux": [["hote", "claude", "turq", "mcp_servers"], ["claude", "connector", "rose"], ["connector", "public", "rose", "tools/call"], ["public", "connector", "violet"], ["connector", "claude", "violet"]], "on": ["hote", "claude", "connector", "public"],
       "txt": { "qui": "Anthropic" },
       "ecran": "\"mcp_servers\": [{\n  \"type\": \"url\",\n  \"name\": \"docs\",\n  \"url\":\n    [v]\"https://mcp.exemple.com\"[/],\n  \"authorization_token\": \"...\"\n}]\n[j]// + un mcp_toolset dans tools[/]" },

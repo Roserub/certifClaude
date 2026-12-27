@@ -54,7 +54,7 @@
         {
           "t": "Le taux d'accord avec les experts",
           "ok": false,
-          "why": "Il mélange les refus injustes et les aides accordées à tort. Deux groupes au même taux peuvent subir des refus très différents."
+          "why": "Il mélange les refusals injustes et les aides accordées à tort. Deux groupes au même taux peuvent subir des refusals très différents."
         },
         {
           "t": "Le taux d'aides accordées à tort",
@@ -64,7 +64,7 @@
         {
           "t": "Le taux de demandes valables refusées",
           "ok": true,
-          "why": "Un refus injuste n'est jamais relu, donc c'est l'erreur qui nuit à la personne. Compare-la groupe par groupe."
+          "why": "Un refusal injuste n'est jamais relu, donc c'est l'erreur qui nuit à la personne. Compare-la groupe par groupe."
         },
         {
           "t": "Le taux de demandes acceptées",
@@ -227,7 +227,7 @@
           "why": "Rien ne met en cause la formulation, puisque l'écart part avec les exemples. C'est la parade à un critère vague."
         },
         {
-          "t": "Garder six exemples, avec des refus et des accords dans chaque profil",
+          "t": "Garder six exemples de refusals et d'accords dans chaque profil",
           "ok": true,
           "why": "Les exemples créent l'écart, et ils sont utiles à la qualité. On les équilibre, puis on refait la mesure par groupe."
         },
@@ -283,7 +283,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un juge LLM note les réponses de conseillers, sans voir leur nom. Ceux dont le français est une seconde langue reçoivent 1,2 point de moins sur 5. Trois appels au juge donnent la même note. Des experts, qui notent l'exactitude et l'utilité, ne trouvent aucun écart. Que fais-tu en priorité ?",
+      "stem": "Un LLM-as-judge note les réponses de conseillers, sans voir leur nom. Ceux dont le français est une seconde langue reçoivent 1,2 point de moins sur 5. Trois appels au juge donnent la même note. Des experts, qui notent l'exactitude et l'utilité, ne trouvent aucun écart. Que fais-tu en priorité ?",
       "options": [
         {
           "t": "Moyenner cinq notes du juge, puis suivre l'écart chaque semaine",

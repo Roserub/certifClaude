@@ -8,8 +8,8 @@
     {"q": "Pourquoi la difficulté de détection pèse-t-elle lourd avec un LLM ?", "a": "Beaucoup de pannes sont silencieuses : la requête réussit, le ton est assuré, le contenu est faux."},
     {"q": "Qu'est-ce que l'épuisement du budget (*denial of wallet*) ?", "a": "Une attaque ou une dérive qui fait exploser la facture sans couper le service, en exploitant le déséquilibre entre une petite requête et la consommation qu'elle déclenche."},
     {"q": "Pourquoi une limite en requêtes par minute ne suffit-elle pas ?", "a": "Une seule requête d'agent peut consommer des millions de tokens. Il faut un quota en tokens par tenant et un plafond par tâche."},
-    {"q": "Que contient la chaîne d'approvisionnement (*supply chain*) d'un agent ?", "a": "Modèle, SDK et paquets, serveurs MCP, plugins, Skills et corpus documentaire. Plusieurs peuvent changer sans déploiement de ta part."},
-    {"q": "Pourquoi le nom d'un serveur MCP n'est-il pas un bon critère d'allowlist ?", "a": "L'utilisateur choisit ce nom. Il faut autoriser par URL (`serverUrl`) ou par commande exacte (`serverCommand`)."},
+    {"q": "Que contient la chaîne d'approvisionnement (*supply chain*) d'un agent ?", "a": "Modèle, SDK et paquets, MCP servers, plugins, Skills et corpus documentaire. Plusieurs peuvent changer sans déploiement de ta part."},
+    {"q": "Pourquoi le nom d'un MCP server n'est-il pas un bon critère d'allowlist ?", "a": "L'utilisateur choisit ce nom. Il faut autoriser par URL (`serverUrl`) ou par commande exacte (`serverCommand`)."},
     {"q": "Que vaut un plan B jamais testé dans le registre ?", "a": "Rien. Il n'abaisse pas le risque résiduel tant qu'un exercice ne l'a pas validé."},
     { "q": "Un système neuf n'a connu aucun incident. Comment noter la probabilité d'un scénario ?",
       "a": "D'après l'accès. Un inconnu sans compte, qui peut réessayer gratuitement, vaut 4 ou 5. Un salarié authentifié et journalisé fait baisser la note, sans la ramener à zéro." }
@@ -50,14 +50,14 @@
     },
     {
       "id": "risques-04", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Un agent utilise un serveur MCP distant, autorisé par son URL exacte. Hier, sans aucun déploiement de ton côté, il a appelé `export_all`. Le fournisseur avait ajouté cet outil la veille, et personne chez toi ne l'avait relu. Quel contrôle aurait bloqué cet appel ?",
+      "stem": "Un agent utilise un MCP server distant, autorisé par son URL exacte. Hier, sans aucun déploiement de ton côté, il a appelé `export_all`. Le fournisseur avait ajouté cet outil la veille, et personne chez toi ne l'avait relu. Quel contrôle aurait bloqué cet appel ?",
       "options": [
         {"t": "Activer des outils nommés sur ce serveur, et relire chaque ajout", "ok": true, "why": "Un serveur distant peut ajouter un outil à tout moment. Avec une liste figée, le nouvel outil reste inactif jusqu'à sa revue."},
         {"t": "Autoriser les serveurs par URL dans les managed settings", "ok": false, "why": "C'est déjà le cas, et l'outil est arrivé par un serveur admis. Bon contrôle contre un serveur inconnu ajouté sur un poste."},
         {"t": "Figer la version du modèle, et rejouer les evals avant de changer", "ok": false, "why": "L'outil est apparu chez le fournisseur du serveur, pas dans le modèle. Bon contrôle contre une dérive après une mise à jour."},
-        {"t": "Figer la version du serveur, et l'exécuter dans une sandbox", "ok": false, "why": "Ce serveur est distant : tu ne choisis ni sa version ni son exécution. Bon contrôle pour un serveur MCP local."}
+        {"t": "Figer la version du serveur, et l'exécuter dans une sandbox", "ok": false, "why": "Ce serveur est distant : tu ne choisis ni sa version ni son exécution. Bon contrôle pour un MCP server local."}
       ],
-      "takeaway": "Un serveur MCP distant change sans toi. Active des outils nommés, jamais « tout ce que le serveur propose »."
+      "takeaway": "Un MCP server distant change sans toi. Active des outils nommés, jamais « tout ce que le serveur propose »."
     },
     {
       "id": "risques-05", "obj": ["A5.3"], "type": "multi", "level": 2,
@@ -65,18 +65,18 @@
       "options": [
         {"t": "Lire tout le contenu, instructions et scripts, avant l'installation", "ok": true, "why": "Une Skill est suivie comme une consigne. Une instruction hostile est du texte, qu'un scanner de vulnérabilités ne signale pas."},
         {"t": "Suivre un tag publié par l'auteur, et lire ses notes à chaque version", "ok": false, "why": "L'auteur peut déplacer un tag, et ses notes ne montrent pas tout le contenu. Acceptable pour une dépendance de confiance."},
-        {"t": "Publier une copie relue dans un dépôt interne, à version figée", "ok": true, "why": "Une modification chez l'auteur n'atteint plus l'agent sans une nouvelle revue."},
+        {"t": "Publier une copie relue dans un dépôt interne, à pinned version", "ok": true, "why": "Une modification chez l'auteur n'atteint plus l'agent sans une nouvelle revue."},
         {"t": "Lancer `claude plugin validate` et les evals fournies avec le plugin", "ok": false, "why": "Ces commandes vérifient la forme et l'utilité, pas l'intention. Bonne mesure de qualité, une fois le contenu relu."},
         {"t": "Faire tourner tout l'agent dans un conteneur au réseau sortant limité", "ok": true, "why": "Si la revue a manqué quelque chose, le code ne peut pas envoyer les sources vers un hôte arbitraire."}
       ],
-      "takeaway": "Skills et plugins se traitent comme des images de conteneur : revue, version figée, exécution confinée."
+      "takeaway": "Skills et plugins se traitent comme des images de conteneur : revue, pinned version, exécution confinée."
     },
     {
       "id": "risques-06", "obj": ["A5.3"], "type": "single", "level": 3,
       "stem": "Un service critique repose sur un seul modèle Claude, appelé par l'API Claude. La direction accepte une panne de deux heures. Elle craint en revanche que ce modèle soit retiré dans l'année, alors que le service doit durer cinq ans. Quel plan répond à cette crainte ?",
       "options": [
         {"t": "Le même modèle ouvert sur Amazon Bedrock, avec une bascule testée", "ok": false, "why": "Un retrait du modèle finirait par toucher les deux plateformes. Bon plan contre une panne d'opérateur, que la direction accepte."},
-        {"t": "Une version datée du modèle, figée dans la configuration du service", "ok": false, "why": "Une version figée a elle aussi une fin de vie. Bon plan contre un changement de comportement non voulu."},
+        {"t": "Une version datée du modèle, figée dans la configuration du service", "ok": false, "why": "Une pinned version a elle aussi une fin de vie. Bon plan contre un changement de comportement non voulu."},
         {"t": "Un successeur évalué à l'avance, avec des prompts prêts à migrer", "ok": true, "why": "Contre un retrait, le contrôle est la capacité à migrer vite : jeu d'evals, prompts portables et calendrier de retrait suivi."},
         {"t": "Une file d'attente et un traitement manuel, exercés chaque trimestre", "ok": false, "why": "Ils tiennent quelques heures, pas les années qui restent. Bon plan contre un incident court."}
       ],

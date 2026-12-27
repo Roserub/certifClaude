@@ -1,7 +1,7 @@
 {
   "cards": [
     {
-      "q": "Qu'est-ce qui compte dans la fenêtre de contexte ?",
+      "q": "Qu'est-ce qui compte dans la context window ?",
       "a": "Tout : définitions d'outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours. Les tokens lus depuis le cache aussi."
     },
     {
@@ -337,7 +337,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une équipe active le context editing sur un agent qui croise dix contrats. Un seul effacement a lieu par session, et la réécriture de cache qui le suit pèse 3 % du coût. Pourtant, le coût par tâche augmente de 40 %. Les traces montrent 36 appels d'outils par tâche au lieu de 22, et des réponses aussi longues qu'avant. Quelle est la cause principale ?",
+      "stem": "Une équipe active le context editing sur un agent qui croise dix contrats. Un seul effacement a lieu par session, et la réécriture de cache qui le suit pèse 3 % du coût. Pourtant, le coût par tâche augmente de 40 %. Les traces montrent 36 tool calls par tâche au lieu de 22, et des réponses aussi longues qu'avant. Quelle est la cause principale ?",
       "options": [
         {
           "t": "L'effacement oblige à réécrire le cache à partir du point modifié",

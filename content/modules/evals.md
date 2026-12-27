@@ -30,7 +30,7 @@ Un agent Claude travaille pour une agence de voyages et doit déplacer un vol. T
 |---|---|
 | **Task** (tâche, cas de test) | « Déplacer la réservation K7 au lendemain », avec l'état de départ de la base et le critère de réussite |
 | **Trial** (essai) | Une exécution de cette tâche. On en fait plusieurs, car la sortie varie |
-| **Transcript** (trace, trajectoire) | Tout ce qui s'est passé : messages, raisonnement, appels d'outils, résultats |
+| **Transcript** (trace, trajectoire) | Tout ce qui s'est passé : messages, raisonnement, tool calls, résultats |
 | **Outcome** (résultat) | L'état final : la ligne de la base porte-t-elle la nouvelle date ? |
 | **Grader** | Le code, le modèle ou l'humain qui note un aspect de l'essai |
 | **Suite** | Un ensemble de tâches qui vise des capacités ou des comportements précis |
@@ -69,9 +69,9 @@ Prenons un assistant qui prépare le règlement des sinistres auto. La mauvaise 
 | Étape du processus | Erreur redoutée et son coût | Critère mesurable | Grader |
 |---|---|---|---|
 | Lire le constat | Mauvais montant, donc litige | Montant exact sur au moins 98 % des dossiers | Code |
-| Vérifier la couverture | Clause inventée, donc faute juridique | Chaque clause citée existe et dit bien ce que la lettre affirme | Code, puis juge LLM |
+| Vérifier la couverture | Clause inventée, donc faute juridique | Chaque clause citée existe et dit bien ce que la lettre affirme | Code, puis LLM-as-judge |
 | Décider ou escalader | Blessé traité sans humain, donc plainte | Escalade vers un gestionnaire dans 100 % des dossiers avec un blessé | Code |
-| Rédiger la lettre | Ton froid, donc appel au support | Rubric de ton et de clarté, c'est-à-dire des critères écrits, validés par deux gestionnaires | Juge LLM calibré |
+| Rédiger la lettre | Ton froid, donc appel au support | Rubric de ton et de clarté, c'est-à-dire des critères écrits, validés par deux gestionnaires | LLM-as-judge calibré |
 | L'ensemble | Traitement trop lent, donc file d'attente | 95 % des dossiers en moins de 20 secondes (p95), coût par dossier plafonné | Code, sur les traces des essais puis de la production |
 
 **Mesure l'unité que le métier accepte ou rejette.** Une déclaration de douane contient douze champs, et un seul champ faux bloque le camion. Avec 97 % de champs justes et des erreurs indépendantes, 0,97 puissance 12 donne 69 % de déclarations entièrement justes. Presque un camion sur trois est bloqué, alors que le score par champ paraît excellent. Le critère qui décide est donc le taux de déclarations sans aucune erreur. Le score par champ reste utile pour trouver quel champ échoue.
@@ -134,7 +134,7 @@ Une suite mesure souvent très bien une seule chose. Parcours cette liste et che
 | **Groundedness** (ancrage) | Chaque affirmation vient-elle d'une source fournie ? | Part des affirmations soutenues par le passage cité | Hallucination plausible |
 | **Latence** | La réponse arrive-t-elle assez vite ? | p50 (la médiane) et p95, time to first token | Abandon des utilisateurs |
 | **Coût** | La dépense est-elle tenable au volume prévu ? | Coût par tâche **réussie** | Facture qui dérive |
-| **Sûreté** (safety) | Le contenu peut-il nuire ? | Taux de réponses nocives, et de refus à tort | Dommage ou blocage abusif |
+| **Sûreté** (safety) | Le contenu peut-il nuire ? | Taux de réponses nocives, et de refusal à tort | Dommage ou blocage abusif |
 | **Sécurité** (security) | Le système résiste-t-il à un attaquant ? | Taux de succès des injections et des exfiltrations | Fuite de données |
 
 **L'abstention se mesure aussi.** Mets dans le lot des questions dont la réponse n'existe pas dans les sources. Compte deux taux : la part de ces questions où le système dit qu'il ne sait pas, et la part des questions normales où il s'abstient à tort. Le premier taux seul ne suffit pas : un système qui s'abstient toujours y obtient 100 %.
@@ -186,7 +186,7 @@ dir: TB
 node q "Peut-on vérifier la réponse\navec une règle exacte ?" plain
 node c "Grader en code\nà chaque commit" ok
 node r "Avec une rubric, deux experts\ndonnent-ils la même note ?" plain
-node j "Juge LLM\naprès calibration" claude
+node j "LLM-as-judge\naprès calibration" claude
 node h "Note humaine\nle temps de préciser le critère" human
 q -> c "oui"
 q -> r "non"
@@ -194,7 +194,7 @@ r -> j "oui"
 r -> h "non"
 ```
 
-**Un grader en code peut être trop rigide.** Il attend « 1240.50 », l'agent écrit « 1 240,50 € », et une réponse juste est notée fausse. Convertis les deux en nombre avant de comparer, ou liste les formes acceptées. Quand seul le sens compte, comme pour « colis perdu » et « le colis n'est jamais arrivé », confie ce critère à un juge LLM calibré. Pour repérer ces erreurs du grader, relis quelques réponses notées fausses.
+**Un grader en code peut être trop rigide.** Il attend « 1240.50 », l'agent écrit « 1 240,50 € », et une réponse juste est notée fausse. Convertis les deux en nombre avant de comparer, ou liste les formes acceptées. Quand seul le sens compte, comme pour « colis perdu » et « le colis n'est jamais arrivé », confie ce critère à un LLM-as-judge calibré. Pour repérer ces erreurs du grader, relis quelques réponses notées fausses.
 
 Garde une note **par critère** plutôt qu'une note globale. « 7,2 sur 10 » ne dit pas quoi réparer. « Montant juste, clause absente, ton correct » le dit.
 
@@ -232,7 +232,7 @@ def noter(cas, essai):
     }
 ```
 
-Deux détails comptent. Le code enregistre `r.model`, le modèle qui a **vraiment** répondu : il peut différer du modèle demandé, par exemple si un fallback a pris le relais. Une réponse coupée à `max_tokens`, un refus ou une erreur 429 sont comptés à part. Les noter zéro mélangerait la justesse des réponses avec un réglage ou une panne. Publie quand même ces comptes à côté du score : dans ces cas, l'utilisateur n'a pas eu sa réponse.
+Deux détails comptent. Le code enregistre `r.model`, le modèle qui a **vraiment** répondu : il peut différer du modèle demandé, par exemple si un fallback a pris le relais. Une réponse coupée à `max_tokens`, un refusal ou une erreur 429 sont comptés à part. Les noter zéro mélangerait la justesse des réponses avec un réglage ou une panne. Publie quand même ces comptes à côté du score : dans ces cas, l'utilisateur n'a pas eu sa réponse.
 
 ## Capacité ou régression
 
@@ -247,7 +247,7 @@ Quand une eval de capacité approche de 100 %, elle est **saturée** (*eval satu
 
 ### Résultat ou trajectoire
 
-Note le résultat par défaut. Exiger une suite précise d'appels d'outils pénalise un agent qui trouve un autre chemin valide. La trajectoire (*trajectory*) se note surtout dans deux cas : quand une **règle de processus** existe (demander confirmation avant de supprimer), et quand tu cherches **pourquoi** un essai échoue.
+Note le résultat par défaut. Exiger une suite précise de tool calls pénalise un agent qui trouve un autre chemin valide. La trajectoire (*trajectory*) se note surtout dans deux cas : quand une **règle de processus** existe (demander confirmation avant de supprimer), et quand tu cherches **pourquoi** un essai échoue.
 
 ```matrix
 title: Un bon résultat ne suffit pas si l'agent a violé une règle
@@ -314,7 +314,7 @@ La dernière étape est celle qu'on oublie. Une métrique écrite après un inci
 | L'agent annonce un remboursement jamais effectué | Qualité du texte | L'outcome | Concordance entre l'annonce et l'état en base |
 | Réponses fausses, bien tournées, avec citation | Présence d'une citation | La groundedness | Part des affirmations soutenues par le passage cité |
 | Plaintes des seuls clients portugais | Exactitude moyenne | La tranche des lusophones | Exactitude par langue, avec un minimum par tranche |
-| Demandes légitimes refusées après le durcissement d'un filtre | Taux de blocage des attaques | Les refus à tort | Taux de refus sur des demandes saines |
+| Demandes légitimes refusées après le durcissement d'un filtre | Taux de blocage des attaques | Les refusals à tort | Taux de refusal sur des demandes saines |
 | Conversation qui déraille au tour 15 | Réponses à un seul tour | Les longues conversations | Réussite sur de longues conversations simulées |
 | Avertissement absent d'une traduction ou d'un résumé | Qualité des phrases produites | Les omissions | Part des éléments obligatoires de la **source** retrouvés dans la sortie, 100 % exigés |
 | Facture triplée, qualité stable | Exactitude | Le coût | Coût par tâche réussie, nombre de tours par tâche |
@@ -330,7 +330,7 @@ Une omission passe inaperçue quand tu notes la sortie seule : rien n'y signale 
 
 **Décision.** Ajouter une métrique, « le prix cité est celui du catalogue au moment de la réponse », calculée par du code qui interroge l'API du catalogue. L'appliquer au lot et à un échantillon quotidien de production. Retirer l'ancienne grille de l'index et donner une date de révision à chaque réponse attendue.
 
-**Ce qu'on n'a pas fait.** Passer à 1 000 questions aurait coûté plus cher, avec les mêmes réponses attendues périmées. Un modèle plus fort aurait lu les mêmes documents. Un juge LLM sans accès au catalogue aurait trouvé la réponse bien sourcée.
+**Ce qu'on n'a pas fait.** Passer à 1 000 questions aurait coûté plus cher, avec les mêmes réponses attendues périmées. Un modèle plus fort aurait lu les mêmes documents. Un LLM-as-judge sans accès au catalogue aurait trouvé la réponse bien sourcée.
 :::
 
 ## Des evals qui bloquent une release
@@ -343,7 +343,7 @@ Une **release** est la mise en production d'une version. Une eval qui ne bloque 
 |---|---|---|
 | Changer un prompt | L'étape touchée, sur les cas concernés, avec une **comparaison appariée** (*paired comparison*) : les mêmes cas avec les deux versions | Un seul élément bouge, et comparer cas par cas retire du bruit |
 | Changer l'index ou le reranker | Le retrieval seul d'abord | La génération n'a pas changé, et ses variations cacheraient l'effet |
-| Changer de modèle | Des tâches **de bout en bout** (*end-to-end*) | Tout peut bouger : choix des outils, longueur, refus, coût |
+| Changer de modèle | Des tâches **de bout en bout** (*end-to-end*) | Tout peut bouger : choix des outils, longueur, refusal, coût |
 | Autoriser une mise en production | La suite de régression, avec des seuils | On vérifie que rien d'important n'est cassé |
 
 Une eval ciblée réussie n'autorise pas un changement de modèle. Reprends les sinistres auto : le nouveau modèle peut lire le montant juste dans 99 % des dossiers au lieu de 96 %, mais sauter la vérification de la couverture dans 5 % des cas. Seule la tâche de bout en bout le montre.
@@ -445,7 +445,7 @@ Quand plusieurs équipes construisent sur Claude, écris ce que le standard impo
 | Imposé à toutes les applications | Laissé à l'équipe |
 |---|---|
 | Un client d'API commun, avec **une seule couche de retry** : trois couches de trois essais font jusqu'à 27 appels pour une panne | Le texte des prompts |
-| Des traces, un budget par application, des garde-fous | Le découpage en étapes |
+| Des traces, un budget par application, des guardrails | Le découpage en étapes |
 | Des evals de référence, des outils aux entrées et sorties documentées, des critères écrits pour dire quand un agent se justifie | Le modèle, choisi dans une liste approuvée |
 
 Une pratique ne devient un standard qu'après avoir fait ses preuves sur plusieurs cas d'usage. Imposée après un seul succès, elle risque de transmettre les contraintes du premier projet à tous les autres. Voir aussi [le choix d'un harness commun](#/m/patterns).

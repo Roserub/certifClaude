@@ -3,7 +3,7 @@
  "minute": [
   {
    "dessin": "serveur",
-   "devant": "Serveur MCP en production : ses trois obligations ?"
+   "devant": "MCP server en production : ses trois obligations ?"
   },
   {
    "dessin": "pont",
@@ -71,8 +71,8 @@
      }
     ],
     "retenir": [
-     "Un serveur MCP de production est un service HTTP sans état (depuis la révision 2026-07-28), qui vérifie les tokens et trace chaque appel.",
-     "Une requête interrompue se renvoie : une clé d'idempotence évite de traiter deux fois la même écriture."
+     "Un MCP server de production est un service HTTP sans état (depuis la révision 2026-07-28), qui vérifie les tokens et trace chaque appel.",
+     "Une requête interrompue se renvoie : une idempotency key évite de traiter deux fois la même écriture."
     ],
     "schema": true
    }
@@ -442,7 +442,7 @@
     "schema": true
    }
   },
-  "gateway-routage-et-parite-entre-plateformes": {
+  "gateway-routing-et-parite-entre-plateformes": {
    "dessin": "prise",
    "accroche": "Même modèle en face, mais pas les mêmes fonctions",
    "lien": "Dernier choix d'infrastructure : par où passe l'appel, et vers quelle plateforme basculer.",
@@ -560,7 +560,7 @@
   "mcpp-05": "deployer-progressivement",
   "mcpp-06": "deployer-progressivement",
   "mcpp-07": "qui-a-le-droit-trois-allowlists",
-  "mcpp-08": "gateway-routage-et-parite-entre-plateformes",
+  "mcpp-08": "gateway-routing-et-parite-entre-plateformes",
   "mcpp-09": "qui-a-le-droit-trois-allowlists",
   "mcpp-10": "tests-de-migration",
   "mcpp-11": "tests-de-migration"

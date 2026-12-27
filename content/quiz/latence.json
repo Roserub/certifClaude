@@ -233,7 +233,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond en 7 secondes au p50 et en 48 secondes au p99. Les requêtes lentes ont autant d'appels et de tokens que les autres, et chacune redevient rapide quand on la rejoue. Dans leurs traces, un seul appel d'outil, la lecture d'un contrat, prend 30 à 40 secondes au lieu d'une. Que mets-tu en place ?",
+      "stem": "Un agent répond en 7 secondes au p50 et en 48 secondes au p99. Les requêtes lentes ont autant d'appels et de tokens que les autres, et chacune redevient rapide quand on la rejoue. Dans leurs traces, un seul tool call, la lecture d'un contrat, prend 30 à 40 secondes au lieu d'une. Que mets-tu en place ?",
       "options": [
         {
           "t": "Un plafond de tours, avec une demande de conclure au dernier",

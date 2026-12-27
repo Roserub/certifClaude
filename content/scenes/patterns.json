@@ -35,6 +35,6 @@
     { "leg": "Commence par <b>un seul appel</b> bien outillé. S'il ne suffit pas, demande qui doit décider de la suite : ton code, ou Claude.",
       "flux": [["code", "claude", "turq", "un appel"], ["claude", "code", "rose", "la réponse"]], "on": ["code", "claude"],
       "blocs": { "parcours": "t.." }, "val": { "reussite": 0 }, "txt": { "cout": "?" }, "nom": { "parcours": "Le plus simple", "reussite": "À mesurer", "cout": "À mesurer" },
-      "ecran": "[j]Un appel suffit ?[/]\n  LLM augmenté\n[j]Étapes connues d'avance ?[/]\n  workflow\n[j]Chemin imprévisible, et\nrésultat vérifiable ?[/]\n  agent, avec un plafond\n[j]Échecs rares et détectés ?[/]\n  hybride" }
+      "ecran": "[j]Un appel suffit ?[/]\n  Augmented LLM\n[j]Étapes connues d'avance ?[/]\n  workflow\n[j]Chemin imprévisible, et\nrésultat vérifiable ?[/]\n  agent, avec un plafond\n[j]Échecs rares et détectés ?[/]\n  hybride" }
   ]
 }

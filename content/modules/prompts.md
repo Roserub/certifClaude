@@ -102,7 +102,7 @@ Suis ces quatre étapes dans l'ordre.
 
 ## Corriger sans bloquer les variations valides
 
-Voici une correction naturelle, et mauvaise. Le bot de support a promis un remboursement hors politique. L'équipe ajoute : `NE PARLE JAMAIS DE REMBOURSEMENT.` La promesse disparaît. Les clients qui demandent simplement « où en est mon remboursement ? » reçoivent maintenant un refus.
+Voici une correction naturelle, et mauvaise. Le bot de support a promis un remboursement hors politique. L'équipe ajoute : `NE PARLE JAMAIS DE REMBOURSEMENT.` La promesse disparaît. Les clients qui demandent simplement « où en est mon remboursement ? » reçoivent maintenant un refusal.
 
 La règle décrit le symptôme (le mot « remboursement ») au lieu de la limite réelle (la décision de rembourser). Une bonne consigne trace la frontière au bon endroit et laisse libre tout ce qui est du bon côté.
 
@@ -179,7 +179,7 @@ une liste numérotée pour une procédure.
 « Sois précis » et « n'invente rien » ne disaient pas quoi faire. Le bloc `donnees_manquantes` les remplace par une conduite observable.
 :::
 
-Ce prompt ne **garantit** pas l'absence de remboursement : il oriente un modèle probabiliste. Si un remboursement indu coûte cher, retire l'outil qui rembourse ou protège-le par une limite dans le code, comme expliqué dans [les garde-fous](#/m/garde-fous). Le prompt améliore la qualité, le code impose la règle.
+Ce prompt ne **garantit** pas l'absence de remboursement : il oriente un modèle probabiliste. Si un remboursement indu coûte cher, retire l'outil qui rembourse ou protège-le par une limite dans le code, comme expliqué dans [les guardrails](#/m/garde-fous). Le prompt améliore la qualité, le code impose la règle.
 
 ## Choisir la technique selon l'échec
 
@@ -248,13 +248,13 @@ seg "raisonnement recopié" 35 danger
 seg "réponse" 20 code
 ```
 
-Demander au modèle d'écrire son raisonnement dans la réponse peut même déclencher un refus, de catégorie `reasoning_extraction`, sur tous les modèles de la génération 5 sauf Sonnet 5. Si tu veux plus de réflexion, monte l'effort. Si l'utilisateur a besoin de comprendre, demande une **courte justification** de la réponse. Si c'est toi qui veux suivre le raisonnement, `display: "summarized"`, dans le paramètre `thinking`, en renvoie un résumé.
+Demander au modèle d'écrire son raisonnement dans la réponse peut même déclencher un refusal, de catégorie `reasoning_extraction`, sur tous les modèles de la génération 5 sauf Sonnet 5. Si tu veux plus de réflexion, monte l'effort. Si l'utilisateur a besoin de comprendre, demande une **courte justification** de la réponse. Si c'est toi qui veux suivre le raisonnement, `display: "summarized"`, dans le paramètre `thinking`, en renvoie un résumé.
 
 Le raisonnement guidé reste utile pour décrire **sur quoi** réfléchir. « Compare la date d'achat à la date de réception avant de conclure sur le délai » apporte une connaissance métier. « Réfléchis bien » n'en apporte aucune : cette phrase peut allonger la réflexion, mais l'effort est un réglage plus fiable. Surveille aussi les réponses limitées à un seul nombre : à effort `low` ou `medium`, Opus 5.6 saute parfois une étape de calcul. Demande-lui alors de poser le calcul avant le résultat, dans son thinking ou avec un outil, ou monte l'effort.
 
 **Deux cas où les étapes ont leur place dans la réponse :**
 
-- **Le modèle répond sans réfléchir.** Sur Haiku 4.5 ou Sonnet 4.6, le thinking est coupé tant que tu ne l'actives pas. Écrire les étapes avant la conclusion laisse alors au modèle la place de calculer. Haiku 5.5 et Opus 5 acceptent aussi de le couper, jusqu'à l'effort `high`, mais ce genre de demande y risque un refus : garde plutôt le thinking, avec un effort plus bas.
+- **Le modèle répond sans réfléchir.** Sur Haiku 4.5 ou Sonnet 4.6, le thinking est coupé tant que tu ne l'actives pas. Écrire les étapes avant la conclusion laisse alors au modèle la place de calculer. Haiku 5.5 et Opus 5 acceptent aussi de le couper, jusqu'à l'effort `high`, mais ce genre de demande y risque un refusal : garde plutôt le thinking, avec un effort plus bas.
 - **Le lecteur doit voir les étapes.** Un élève lit un corrigé, un gestionnaire vérifie un calcul de pénalités ligne par ligne. Les étapes font alors partie du résultat.
 
 Demande les étapes d'abord et la réponse ensuite, dans deux balises, pour que ton code ne lise que la seconde :
@@ -264,7 +264,7 @@ Demande les étapes d'abord et la réponse ensuite, dans deux balises, pour que 
 Écris ensuite le montant seul dans <reponse>.
 ```
 
-Nomme le contenu attendu (« le détail du calcul »), pas la réflexion du modèle (« ton raisonnement ») : c'est la seconde formule qui risque un refus. Ces étapes ont deux coûts. Elles sont des tokens de sortie, facturés à chaque appel : 300 tokens d'étapes sur 100 000 appels par jour en font 30 millions. Et la conclusion arrive plus tard, puisqu'elle est écrite après.
+Nomme le contenu attendu (« le détail du calcul »), pas la réflexion du modèle (« ton raisonnement ») : c'est la seconde formule qui risque un refusal. Ces étapes ont deux coûts. Elles sont des tokens de sortie, facturés à chaque appel : 300 tokens d'étapes sur 100 000 appels par jour en font 30 millions. Et la conclusion arrive plus tard, puisqu'elle est écrite après.
 
 ### Imposer la forme : structured outputs
 
@@ -290,7 +290,7 @@ if r.stop_reason == "end_turn":
     # le thinking arrive avant : lis le dernier bloc de texte, pas content[0]
     texte = [b.text for b in r.content if b.type == "text"][-1]
     donnees = json.loads(texte)
-else:                                # refus, max_tokens, schéma non respecté
+else:                                # refusal, max_tokens, schéma non respecté
     traiter_echec(r)
 ```
 
@@ -298,7 +298,7 @@ Cette technique a quatre limites :
 
 - Le schéma impose la **forme**, jamais la **vérité**. Une priorité fausse reste une priorité valide. Même sur la forme, il ne contrôle pas tout : vérifie dans ton code la longueur d'une chaîne. Sur les modèles de version 5.5 ou moins, compare aussi les valeurs d'un `enum`, la liste fermée de valeurs permises, sans tenir compte des majuscules.
 - Prévois une place pour « je ne sais pas ». Sans `null` ni valeur `inconnu`, un champ obligatoire peut pousser Claude à inventer.
-- Vérifie `stop_reason` avant de lire. Un refus ou une coupure à `max_tokens` peut laisser un JSON incomplet. À partir de la version 5.6 (Opus 5.6, Sonnet 5.6), la valeur `schema_enforcement_failed` peut signaler les rares sorties qui ne respectent pas le schéma : jette la réponse et relance l'appel. Sur Amazon Bedrock, ce cas arrive sous forme d'erreur. Les modèles de version inférieure, Fable 5.2 compris, ne renvoient jamais cette valeur.
+- Vérifie `stop_reason` avant de lire. Un refusal ou une coupure à `max_tokens` peut laisser un JSON incomplet. À partir de la version 5.6 (Opus 5.6, Sonnet 5.6), la valeur `schema_enforcement_failed` peut signaler les rares sorties qui ne respectent pas le schéma : jette la réponse et relance l'appel. Sur Amazon Bedrock, ce cas arrive sous forme d'erreur. Les modèles de version inférieure, Fable 5.2 compris, ne renvoient jamais cette valeur.
 - Elle est **incompatible avec les citations** (*citations*), la fonction de l'API qui rattache chaque affirmation à son passage source. Activer les citations sur tes documents et imposer un schéma dans le même appel renvoie une erreur 400, car les citations s'intercalent dans le texte et cassent le schéma. Pour des champs avec leur source, demande une ligne par champ avec sa citation, puis construis le JSON dans ton code. Voir [l'ancrage](#/m/ancrage).
 
 Pour des paramètres d'outil, l'équivalent est `strict: true` sur la définition de l'outil.
@@ -357,7 +357,7 @@ Un prompt écrit il y a dix-huit mois compense souvent les faiblesses d'un modè
 | « Vérifie deux fois », « sois le plus exhaustif possible » | Il y a plus de tours et de tokens, sans critère qui dise quand s'arrêter. Opus 5 se vérifie déjà seul | Un contrôle précis (« lance les tests »). Sur Opus 5, rien |
 | « Si possible, ajoute un résumé », alors qu'il est requis | Le modèle prend « si possible » au mot, et le résumé peut manquer | « Ajoute un résumé » |
 | Prefill | L'API renvoie une erreur 400 depuis la génération 4.6 | Voir ci-dessous |
-| `tool_choice` réglé sur `any` ou `tool`, qui force un appel d'outil | L'API renvoie une erreur 400 sur Fable 5.1 et 5.2, et sur Opus et Sonnet depuis la 5.5 | `auto`, une consigne qui nomme l'outil, et un contrôle : l'appel a-t-il eu lieu ? |
+| `tool_choice` réglé sur `any` ou `tool`, qui force un tool call | L'API renvoie une erreur 400 sur Fable 5.1 et 5.2, et sur Opus et Sonnet depuis la 5.5 | `auto`, une consigne qui nomme l'outil, et un contrôle : l'appel a-t-il eu lieu ? |
 | `temperature`, `top_p`, `top_k`, qui règlent la part de hasard | L'API renvoie une erreur 400 avec la version d'API `2026-10-21`, quel que soit le modèle. Avec l'ancienne version, `2023-06-01`, les modèles depuis la génération 4.7 refusent déjà les valeurs autres que celles par défaut | Retire ces paramètres et guide par le prompt |
 
 Le **prefill** commençait la réponse à la place de Claude, par exemple avec `{`, pour forcer du JSON. Depuis la génération 4.6, donc aussi sur Haiku 5.5 et les Fable 5, finir la conversation par un message `assistant` à compléter renvoie une erreur 400. Les remplaçants dépendent de l'usage : structured outputs pour le JSON, une consigne « réponds sans introduction » pour supprimer un préambule, un message utilisateur pour reprendre une réponse interrompue. Des tours `assistant` **au milieu** de l'historique restent permis.

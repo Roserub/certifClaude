@@ -156,7 +156,7 @@ l -> m "mesure faussée"
 |---|---|---|---|
 | **Données** | L'information fournie n'est pas la même selon le groupe | Les exemples few-shot viennent tous du groupe A ; la base documentaire ne dit rien des diplômes étrangers ; l'OCR (lecture automatique des scans) lit moins bien certaines langues | La décision ne change pas quand on change le nom. L'écart suit la qualité ou la couverture des documents |
 | **Cadrage du prompt** | La consigne invite à juger sur autre chose que le mérite | Un critère est vague (« bon profil », « adéquation culturelle ») ; le rôle demande un recruteur « exigeant » | L'écart se réduit fortement quand on réécrit la consigne, à documents et exemples égaux |
-| **Conception de l'évaluation** | L'instrument de mesure est faussé | Les étiquettes viennent de décisions passées ; il n'y a qu'un annotateur ; le juge LLM préfère un style soutenu ; un groupe manque dans le jeu de test | L'écart change ou disparaît quand on fait réannoter à l'aveugle (*blind re-annotation*, sans montrer le groupe), ou quand on change de juge |
+| **Conception de l'évaluation** | L'instrument de mesure est faussé | Les étiquettes viennent de décisions passées ; il n'y a qu'un annotateur ; le LLM-as-judge préfère un style soutenu ; un groupe manque dans le jeu de test | L'écart change ou disparaît quand on fait réannoter à l'aveugle (*blind re-annotation*, sans montrer le groupe), ou quand on change de juge |
 
 Il existe une quatrième origine possible, le modèle lui-même : il a appris sur des textes humains et peut en reproduire les préjugés. Tu ne peux pas la corriger à la source, puisque tu n'entraînes pas Claude. Tu peux la mesurer, la réduire par la consigne, masquer l'attribut qui la déclenche, ou retirer la décision au modèle.
 
@@ -252,7 +252,7 @@ d -> g "oui"
 | Critère vague | Écrire des critères observables et liés au poste, et faire citer la preuve avant le verdict | Masquer le nom seulement |
 | Réaction au nom | Masquer le nom avant l'appel, dans le code, puis refaire le test | Demander au modèle d'ignorer le nom, sans mesurer |
 | Étiquettes issues de décisions passées | Faire réannoter à l'aveugle par plusieurs personnes, et mesurer leur accord (*inter-rater reliability*) | Optimiser le prompt pour coller à ces étiquettes |
-| Juge LLM sensible au style | Calibrer le juge par groupe contre des humains | Prendre la moyenne de deux juges du même modèle |
+| LLM-as-judge sensible au style | Calibrer le juge par groupe contre des humains | Prendre la moyenne de deux juges du même modèle |
 
 La ligne sur les étiquettes passées mérite qu'on s'y arrête. Si la référence est « ce que les recruteurs ont décidé ces cinq dernières années », un système qui la reproduit à 95 % reproduit aussi leurs préférences. Le score monte, et le biais peut monter avec lui. Le problème ne se voit pas dans la métrique, parce que la métrique **est** le problème.
 

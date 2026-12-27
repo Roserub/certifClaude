@@ -3,14 +3,14 @@
     {"q": "Dans quel ordre revoir un outil ?", "a": "Le retirer s'il ne sert pas la tâche, le réduire s'il fait plus que nécessaire, ou le remplacer par un accès plus étroit. Puis, pour tout outil gardé, même réduit : validation humaine si le dégât est irréversible."},
     {"q": "Quelles sont les trois causes d'excessive agency selon l'OWASP ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Agent SDK : différence entre `tools` et `allowedTools` ?", "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance, sans demande de permission. Il ne restreint pas la liste."},
-    {"q": "Que se passe-t-il si un sous-agent n'a pas de champ `tools` ?", "a": "Dans l'Agent SDK, il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient. Seuls quelques outils réservés à la conversation principale lui manquent."},
-    {"q": "Comment partir d'un refus par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
+    {"q": "Que se passe-t-il si un subagent n'a pas de champ `tools` ?", "a": "Dans l'Agent SDK, il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient. Seuls quelques outils réservés à la conversation principale lui manquent."},
+    {"q": "Comment partir d'un refusal par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
     {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`, si `stop_reason` vaut `tool_use`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
-    {"q": "D'où vient l'identité de l'utilisateur dans un appel d'outil ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
+    {"q": "D'où vient l'identité de l'utilisateur dans un tool call ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
     {"q": "Quand transformer une action `bash` en outil dédié ?", "a": "Quand il faut la bloquer, l'approuver, l'auditer, l'afficher ou la lancer en parallèle sans risque."},
     {"q": "Tool search réduit-il les privilèges ?", "a": "Non. Il réduit les tokens en chargeant les définitions à la demande. Un outil caché reste appelable."},
     {"q": "Pourquoi examiner les droits ensemble, et pas un par un ?", "a": "Une lecture sensible, un texte écrit par un inconnu et une sortie réseau sont acceptables séparément. Ensemble, ils permettent une exfiltration."},
-    {"q": "Dans une session Managed Agents, que partagent les sous-agents ?", "a": "La sandbox, ses fichiers et les identifiants du vault. Pour une vraie séparation, il faut deux sessions, deux environnements et deux vaults."}
+    {"q": "Dans une session Managed Agents, que partagent les subagents ?", "a": "La sandbox, ses fichiers et les identifiants du vault. Pour une vraie séparation, il faut deux sessions, deux environnements et deux vaults."}
   ],
   "questions": [
     {
@@ -28,8 +28,8 @@
       "options": [
         {"t": "L'option `tools`, avec ces trois mêmes noms", "ok": true, "why": "`tools` fixe les outils intégrés qui existent. `allowedTools` approuve seulement d'avance, donc `Bash` restait visible."},
         {"t": "L'option `permissionMode`, à la valeur `dontAsk`", "ok": false, "why": "L'appel serait refusé sans question, mais Claude verrait encore l'outil. Bon réglage pour un job sans personne pour répondre."},
-        {"t": "Un hook `PreToolUse` qui refuse chaque appel à `Bash`", "ok": false, "why": "L'appel est déjà refusé aujourd'hui, et l'outil resterait proposé. Bon choix quand le refus dépend des arguments."},
-        {"t": "L'option `maxTurns`, à une valeur plus basse", "ok": false, "why": "La session s'arrêterait plus tôt, avec les mêmes tentatives. Bon garde-fou contre une boucle."}
+        {"t": "Un hook `PreToolUse` qui refuse chaque appel à `Bash`", "ok": false, "why": "L'appel est déjà refusé aujourd'hui, et l'outil resterait proposé. Bon choix quand le refusal dépend des arguments."},
+        {"t": "L'option `maxTurns`, à une valeur plus basse", "ok": false, "why": "La session s'arrêterait plus tôt, avec les mêmes tentatives. Bon guardrail contre une boucle."}
       ],
       "takeaway": "Disponible et approuvé d'avance sont deux réglages distincts."
     },
@@ -44,7 +44,7 @@
       "takeaway": "Claude peut proposer un identifiant. Le droit d'y accéder se vérifie dans le code, avec l'identité de la session."
     },
     {
-      "id": "outils-04", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent charge 60 outils de cinq serveurs MCP, soit 25 000 tokens de définitions. Depuis trois mois, tous ses appels vont à `get_ticket`, `search_docs`, `list_alerts` et `add_comment`. L'équipe sécurité s'inquiète des outils d'écriture inutiles. L'équipe produit veut réduire la place prise dans le contexte. Quelle action répond aux deux ?",
+      "id": "outils-04", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un agent charge 60 outils de cinq MCP servers, soit 25 000 tokens de définitions. Depuis trois mois, tous ses appels vont à `get_ticket`, `search_docs`, `list_alerts` et `add_comment`. L'équipe sécurité s'inquiète des outils d'écriture inutiles. L'équipe produit veut réduire la place prise dans le contexte. Quelle action répond aux deux ?",
       "options": [
         {"t": "Charger les définitions à la demande avec tool search", "ok": false, "why": "Le contexte maigrit, mais les 60 outils restent appelables. Bon choix si chaque demande utilisait des outils différents."},
         {"t": "Exiger une approbation pour chaque outil d'écriture", "ok": false, "why": "Le risque baisse, mais les 60 définitions restent chargées. Bon choix pour une écriture dont la tâche a besoin."},
@@ -65,14 +65,14 @@
       "takeaway": "Coupe la combinaison : ce que l'agent peut lire de sensible, et où il peut l'envoyer."
     },
     {
-      "id": "outils-06", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un orchestrateur, écrit avec l'Agent SDK, possède 14 outils, dont `deploy_service`. Il délègue la lecture de pages web à un sous-agent, défini par une description et un prompt seulement. Ce prompt dit : « Tu lis la page et tu rends un résumé. » Que faut-il ajouter d'abord à cette définition ?",
+      "id": "outils-06", "obj": ["A3.1"], "type": "single", "level": 2, "stem": "Un orchestrateur, écrit avec l'Agent SDK, possède 14 outils, dont `deploy_service`. Il délègue la lecture de pages web à un subagent, défini par une description et un prompt seulement. Ce prompt dit : « Tu lis la page et tu rends un résumé. » Que faut-il ajouter d'abord à cette définition ?",
       "options": [
         {"t": "Un champ `model`, pour lire les pages à moindre coût", "ok": false, "why": "Le modèle change le prix, pas les droits. À régler quand le volume de lecture pèse sur la facture."},
-        {"t": "Un champ `maxTurns`, pour borner une lecture sans fin", "ok": false, "why": "La borne limite la durée, pas les actions. Bon garde-fou contre une boucle."},
-        {"t": "Un champ `tools`, qui contient seulement l'outil de lecture", "ok": true, "why": "Sans ce champ, le sous-agent hérite des outils du parent. Celui qui lit du contenu non fiable pourrait déployer."},
-        {"t": "Un format de résumé fixe, que le code peut valider", "ok": false, "why": "Le rapport devient plus sûr pour l'orchestrateur, mais le sous-agent peut toujours déployer. Bonne deuxième étape."}
+        {"t": "Un champ `maxTurns`, pour borner une lecture sans fin", "ok": false, "why": "La borne limite la durée, pas les actions. Bon guardrail contre une boucle."},
+        {"t": "Un champ `tools`, qui contient seulement l'outil de lecture", "ok": true, "why": "Sans ce champ, le subagent hérite des outils du parent. Celui qui lit du contenu non fiable pourrait déployer."},
+        {"t": "Un format de résumé fixe, que le code peut valider", "ok": false, "why": "Le rapport devient plus sûr pour l'orchestrateur, mais le subagent peut toujours déployer. Bonne deuxième étape."}
       ],
-      "takeaway": "Isoler le contexte ne réduit pas les droits. Écris la liste d'outils de chaque sous-agent."
+      "takeaway": "Isoler le contexte ne réduit pas les droits. Écris la liste d'outils de chaque subagent."
     },
     {
       "id": "outils-07", "obj": ["A3.1"], "type": "single", "level": 3, "stem": "Un agent de migration explore un dépôt et essaie des correctifs avec `bash`, environ 200 commandes par session. Sa sandbox n'a ni réseau sortant ni secret. Il doit ensuite ouvrir une pull request. L'équipe sécurité propose de remplacer `bash` par douze outils dédiés, mais les evals perdent 30 points. Quelle décision est la plus solide ?",

@@ -69,7 +69,7 @@ L'enjeu dépend aussi des **paramètres**. Un remboursement de 8 euros et un rem
 
 ## L'exemple officiel : six étapes, un seul gate
 
-Le guide de l'examen Architecte donne cette question d'exemple. Un agent d'opérations traite des demandes de clients en six étapes : lire la demande, consulter le compte, rédiger le plan, changer les coordonnées, changer l'abonnement, envoyer la confirmation. L'équipe a mis une validation sur **chaque** appel d'outil. Les demandes attendent en moyenne plusieurs heures.
+Le guide de l'examen Architecte donne cette question d'exemple. Un agent d'opérations traite des demandes de clients en six étapes : lire la demande, consulter le compte, rédiger le plan, changer les coordonnées, changer l'abonnement, envoyer la confirmation. L'équipe a mis une validation sur **chaque** tool call. Les demandes attendent en moyenne plusieurs heures.
 
 ```flow
 title: Trois questions trient les six étapes, et seule l'étape 5 garde un gate
@@ -167,7 +167,7 @@ ag -> app "envoie l'e-mail de confirmation"
 
 Un écran qui affiche « Claude souhaite exécuter `update_plan`. Autoriser ? » ne permet pas de décider. Le relecteur a besoin de six éléments :
 
-1. **L'action exacte** et ses paramètres, tirés de l'appel d'outil.
+1. **L'action exacte** et ses paramètres, tirés du tool call.
 2. **L'état avant et après**, sous forme de diff plutôt que de description.
 3. **La conséquence**, par exemple 142 euros débités aujourd'hui sur la carte du client.
 4. **La preuve**, c'est-à-dire l'extrait qui justifie l'action, avec sa source.
@@ -222,7 +222,7 @@ Une idée revient souvent : « Claude donne un score de confiance (*self-reporte
 - **Il se trompe au pire moment.** Un modèle trompé par un document piégé peut se déclarer très sûr de lui.
 - **Il ignore l'enjeu.** Même si l'agent a raison 99 fois sur 100, il reste en moyenne une action sur cent dont le dégât ne se répare pas.
 
-Un score peut servir à **trier** la relecture d'actions réversibles, après calibration sur des cas étiquetés, comme pour un [juge LLM](#/m/juge-llm). Pour déclencher un gate, prends des signaux calculés hors du modèle : le montant, un bénéficiaire nouveau, un champ manquant ou un désaccord entre deux sources.
+Un score peut servir à **trier** la relecture d'actions réversibles, après calibration sur des cas étiquetés, comme pour un [LLM-as-judge](#/m/juge-llm). Pour déclencher un gate, prends des signaux calculés hors du modèle : le montant, un bénéficiaire nouveau, un champ manquant ou un désaccord entre deux sources.
 
 ## Les implémentations
 
@@ -247,7 +247,7 @@ const canUseTool = async (tool, input, { signal, decisionReason }) => {
 ```
 
 ::: trap Le gate qui n'est jamais appelé
-`canUseTool` arrive en **dernier** : après les hooks, les règles `deny` et `ask`, le mode de permission et les règles `allow`. Si l'outil figure dans `allowedTools` (les outils autorisés d'avance), ou si le mode `bypassPermissions` (presque aucune demande) est actif, l'appel est en général approuvé avant. En mode `dontAsk`, c'est l'inverse : un appel que rien n'autorise est refusé sans que personne soit consulté. Pour une règle qui doit voir **chaque** appel, utilise un hook `PreToolUse`.
+`canUseTool` arrive en **dernier** : après les hooks, les règles `deny` et `ask`, le permission mode et les règles `allow`. Si l'outil figure dans `allowedTools` (les outils autorisés d'avance), ou si le mode `bypassPermissions` (presque aucune demande) est actif, l'appel est en général approuvé avant. En mode `dontAsk`, c'est l'inverse : un appel que rien n'autorise est refusé sans que personne soit consulté. Pour une règle qui doit voir **chaque** appel, utilise un hook `PreToolUse`.
 :::
 
 Quand la réponse peut prendre des heures, ne garde pas un processus ouvert. Un hook `PreToolUse` peut répondre `defer`, qui suspend l'appel : le tour se termine avec la raison `tool_deferred`, et le résultat décrit l'appel en attente. Cette réponse demande un mode non interactif, comme l'Agent SDK ou `claude -p`. Dans un terminal interactif, l'appel suit le circuit normal des permissions.
@@ -277,7 +277,7 @@ const billingGate = async (h) => {
   const a = await approvals.get(key);
   if (!a) await approvals.request(key, h.tool_input, { expiresIn: "4h" });
   const permissionDecision = !a || (a.pending && !a.expired) ? "defer"
-    : a.approved && !a.expired ? "allow" : "deny";   // expiré : refus
+    : a.approved && !a.expired ? "allow" : "deny";   // expiré : refusal
   return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision,
     permissionDecisionReason: a?.reason ?? "décision humaine requise" } };
 };
@@ -293,7 +293,7 @@ Trois règles pour `defer` :
 
 ### Managed Agents : la confirmation par événement
 
-La politique de permission se fixe par **toolset** (un groupe d'outils), puis s'ajuste outil par outil. Un outil personnalisé (*custom tool*) porte la sienne dans sa définition. Écris-la toujours, car la valeur par défaut varie selon l'outil et la plateforme. Sur l'API Claude, les outils intégrés et les outils personnalisés sont par défaut en `always_allow`, donc exécutés sans question. Les outils MCP sont en `always_ask`, donc soumis à un accord. Un outil personnalisé tourne chez toi : ton application doit lire la décision avant de l'exécuter.
+La politique de permission se fixe par **toolset** (un groupe d'outils), puis s'ajuste outil par outil. Un custom tool porte la sienne dans sa définition. Écris-la toujours, car la valeur par défaut varie selon l'outil et la plateforme. Sur l'API Claude, les outils intégrés et les custom tools sont par défaut en `always_allow`, donc exécutés sans question. Les outils MCP sont en `always_ask`, donc soumis à un accord. Un custom tool tourne chez toi : ton application doit lire la décision avant de l'exécuter.
 
 Avec la politique `always_ask`, l'événement qui décrit l'appel porte `evaluated_permission: "ask"`. La session s'arrête sur `requires_action` quand il ne lui reste rien d'autre à faire. Ton application peut répondre sans attendre cet arrêt, avec cet événement :
 
@@ -312,7 +312,7 @@ Teste la permission **évaluée**, pas celle que tu as configurée. Confirmer un
 
 ### Elicitation MCP
 
-Pendant un appel, un serveur MCP peut demander une information à l'utilisateur, par un formulaire simple ou par une URL à ouvrir. Le client doit prendre cette fonction en charge. Trois réponses existent : `accept` (l'utilisateur accepte), `decline` (il refuse) et `cancel` (il ferme sans choisir). Ne traite pas `cancel` comme un accord. Un secret (mot de passe, clé, token, moyen de paiement) ne passe jamais par le formulaire : la spécification impose le mode URL. Enfin, accepter d'ouvrir une URL ne prouve pas que l'opération est terminée.
+Pendant un appel, un MCP server peut demander une information à l'utilisateur, par un formulaire simple ou par une URL à ouvrir. Le client doit prendre cette fonction en charge. Trois réponses existent : `accept` (l'utilisateur accepte), `decline` (il refuse) et `cancel` (il ferme sans choisir). Ne traite pas `cancel` comme un accord. Un secret (mot de passe, clé, token, moyen de paiement) ne passe jamais par le formulaire : la spécification impose le mode URL. Enfin, accepter d'ouvrir une URL ne prouve pas que l'opération est terminée.
 
 ### Chercher les chemins qui évitent le gate
 
@@ -322,13 +322,13 @@ Tu veux protéger une **action**, mais tu poses souvent le gate sur un **outil**
 |---|---|---|
 | **Règle d'autorisation large** : `allowedTools`, règle `allow`, bouton « toujours autoriser » | L'appel est approuvé avant `canUseTool` | Gate dans un hook `PreToolUse`, avec `onFailure: "block"` |
 | **Outil équivalent** : Bash, second outil MCP, appel HTTP | Le gate surveille le nom d'un outil, pas l'effet | Contrôle dans le service qui agit, et identifiants hors de portée de l'agent |
-| **Sous-agent** | Sans liste `tools`, il hérite de presque tous les outils du parent. Sous un parent en mode `default`, son `permissionMode` peut être plus permissif, comme `acceptEdits`, qui accepte les modifications de fichiers | Liste `tools` courte, et gate dans un hook, qui voit aussi les appels des sous-agents |
-| **Reprise automatique** : retry, session reprise | L'action repart avec l'ancien accord | Accord à usage unique, lié à l'empreinte, et clé d'idempotence, qui évite le doublon |
+| **Subagent** | Sans liste `tools`, il hérite de presque tous les outils du parent. Sous un parent en mode `default`, son `permissionMode` peut être plus permissif, comme `acceptEdits`, qui accepte les modifications de fichiers | Liste `tools` courte, et gate dans un hook, qui voit aussi les appels des subagents |
+| **Reprise automatique** : retry, session reprise | L'action repart avec l'ancien accord | Accord à usage unique, lié à l'empreinte, et idempotency key, qui évite le doublon |
 | **Changement de mode** en cours de session, avec `setPermissionMode` | `acceptEdits` ou `bypassPermissions` approuve des appels que le mode précédent soumettait à un accord | Règle `deny` ou hook, qui valent dans tous les modes, et droit de changer de mode réservé à ton code |
 
 La voie de l'outil équivalent est la plus oubliée. Un hook qui vise `mcp__billing__refund` ne voit pas un script Bash qui appelle la même API de paiement. Le service, lui, voit passer tous les chemins : s'il exige une preuve d'accord signée, que seul ton écran de validation délivre, l'appel sans accord échoue, d'où qu'il vienne. Le hook reste utile, car il arrête l'action plus tôt et l'explique à Claude.
 
-Finis par un test. En préproduction, force l'action par chacune des cinq voies : l'outil sous une règle `allow`, un script Bash, un sous-agent, une session reprise avec un accord déjà utilisé, un passage en `bypassPermissions`. Avec un remboursement de 1 €, tu dois compter cinq arrêts et zéro euro parti. Rejoue ce test à chaque nouvel outil, nouveau serveur MCP ou nouveau mode.
+Finis par un test. En préproduction, force l'action par chacune des cinq voies : l'outil sous une règle `allow`, un script Bash, un subagent, une session reprise avec un accord déjà utilisé, un passage en `bypassPermissions`. Avec un remboursement de 1 €, tu dois compter cinq arrêts et zéro euro parti. Rejoue ce test à chaque nouvel outil, nouveau MCP server ou nouveau mode.
 
 ## Interrompre et reprendre
 
@@ -337,7 +337,7 @@ L'humain doit pouvoir **arrêter** l'agent, pas seulement répondre à ses quest
 Trois précautions à la reprise :
 
 - **Vérifie l'action en cours**, car elle a pu aboutir. Interroge le système cible avant de relancer.
-- **Rends l'exécution idempotente** : si le service accepte une clé d'idempotence, deux appels avec la même clé ne produisent qu'un seul effet.
+- **Rends l'exécution idempotente** : si le service accepte une idempotency key, deux appels avec la même clé ne produisent qu'un seul effet.
 - **Relis l'historique** avant de confirmer. Après une reconnexion, une décision a peut-être déjà été envoyée.
 
 Voir aussi [l'exécution durable](#/m/execution-durable).
@@ -366,9 +366,9 @@ Les demandes passent de 40 à 3 par semaine, et chacune arrive avec de quoi déc
 - **« Valider seulement le plan »** retarde chaque demande, et l'agent peut ensuite s'écarter du plan relu.
 - **« Ajouter des relecteurs »** augmente la capacité, mais laisse les demandes inutiles.
 - Un e-mail est irréversible, mais une **règle sur le destinataire** suffit souvent à écarter le risque.
-- Une validation humaine ne corrige pas des droits trop larges. Borne d'abord, demande ensuite. Voir [les garde-fous](#/m/garde-fous).
-- **« Le gate est posé sur l'outil, donc l'action est protégée »** : cherche dans l'énoncé un second outil, un Bash ou un sous-agent qui fait la même chose.
-- **« Le mode `auto` valide les actions »** : ce mode et les classifieurs réduisent les demandes, mais ne remplacent pas un humain.
+- Une validation humaine ne corrige pas des droits trop larges. Borne d'abord, demande ensuite. Voir [les guardrails](#/m/garde-fous).
+- **« Le gate est posé sur l'outil, donc l'action est protégée »** : cherche dans l'énoncé un second outil, un Bash ou un subagent qui fait la même chose.
+- **« Le mode `auto` valide les actions »** : ce mode et les classifiers réduisent les demandes, mais ne remplacent pas un humain.
 
 ## Fiche de révision
 
@@ -386,10 +386,10 @@ Les demandes passent de 40 à 3 par semaine, et chacune arrive avec de quoi déc
 | Fatigue d'approbation | On la mesure par le taux d'accord, le temps de décision et des demandes témoins |
 | Score de confiance du modèle | Une fois calibré, il sert à trier la relecture d'actions réversibles, rien de plus |
 | `canUseTool` | Cette fonction passe en dernier. En général, elle n'est pas appelée si l'outil est déjà autorisé ou en mode `dontAsk` |
-| Voies qui évitent un gate | Règle large, outil équivalent, sous-agent, reprise, changement de mode. Contrôle dans le service qui agit, puis essaie chaque voie |
+| Voies qui évitent un gate | Règle large, outil équivalent, subagent, reprise, changement de mode. Contrôle dans le service qui agit, puis essaie chaque voie |
 | `defer` | Le tour se termine, le processus peut s'arrêter, et la session reprend plus tard. Mode non interactif seulement |
 | Managed Agents | Trois politiques : `always_allow`, `always_ask` et `auto`. Si `evaluated_permission` vaut `"ask"`, réponds par `user.tool_confirmation` |
 | Elicitation | Trois réponses : `accept`, `decline` et `cancel`. Un secret passe seulement par le mode URL |
-| Reprise après interruption | On vérifie l'état réel, puis on relance avec la même clé d'idempotence |
+| Reprise après interruption | On vérifie l'état réel, puis on relance avec la même idempotency key |
 
 **Le réflexe** : si l'action ne peut pas être annulée et que l'enjeu est élevé, un humain décide avant. Sinon, laisse l'agent avancer et garde de quoi annuler.

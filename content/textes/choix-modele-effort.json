@@ -297,7 +297,7 @@
     "q": "Quel montage à plusieurs modèles ?",
     "signes": [
      [
-      "Routage",
+      "Routing",
       "fourche"
      ],
      [
@@ -312,7 +312,7 @@
     "cas": [
      {
       "b": "Type connu par l'écran",
-      "s": "Routage : l'application appelle Haiku ou Opus selon l'écran, sans classifieur.",
+      "s": "Routing : l'application appelle Haiku ou Opus selon l'écran, sans classifier.",
       "oui": [
        0
       ]

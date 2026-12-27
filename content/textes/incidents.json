@@ -68,7 +68,7 @@
      },
      {
       "b": "Aucun déploiement de code",
-      "s": "Le changement peut être un prompt, un index, une description d'outil, un serveur MCP tiers ou un modèle.",
+      "s": "Le changement peut être un prompt, un index, une description d'outil, un MCP server tiers ou un modèle.",
       "oui": [
        1
       ]

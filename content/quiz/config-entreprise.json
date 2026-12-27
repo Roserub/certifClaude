@@ -30,10 +30,10 @@
     },
     {
       "q": "Qu'est-ce qui tourne hors de la sandbox Bash ?",
-      "a": "Entre autres : les hooks, les serveurs MCP locaux, les outils fichiers et web de Claude et les commandes de `excludedCommands`. Chacun a son propre contrôle."
+      "a": "Entre autres : les hooks, les MCP servers locaux, les outils fichiers et web de Claude et les commandes de `excludedCommands`. Chacun a son propre contrôle."
     },
     {
-      "q": "Pourquoi ne pas filtrer un serveur MCP par `serverName` ?",
+      "q": "Pourquoi ne pas filtrer un MCP server par `serverName` ?",
       "a": "Le nom est une étiquette choisie par l'utilisateur. On filtre par `serverUrl` ou par `serverCommand`."
     },
     {
@@ -45,7 +45,7 @@
       "a": "Non. Il coupe les réglages utilisateur, projet et local. Les managed settings, `~/.claude.json` et, par défaut, l'auto memory restent lus. Ce n'est donc pas une isolation entre clients."
     },
     {
-      "q": "Quelles sont les étapes de vie d'une Skill ou d'un serveur MCP partagé ?",
+      "q": "Quelles sont les étapes de vie d'une Skill ou d'un MCP server partagé ?",
       "a": "Entrée avec propriétaire et revue, pilote, généralisation versionnée, revue périodique, dépréciation datée suivie d'un blocage technique."
     },
     {
@@ -69,11 +69,11 @@
       "takeaway": "Quand un canal en écarte un autre, une clé anodine peut éteindre toute une politique. Décide comment les canaux se composent, puis vérifie sur un poste."
     },
     {
-      "id": "config-02", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre par MDM ses règles de permission, ses hooks, sa liste de serveurs MCP et les domaines ouverts à sa sandbox. Aucune de ces listes n'est verrouillée. Un développeur clone un dépôt de démonstration. Depuis, chaque fois que Claude modifie un fichier, un script du dépôt s'exécute sur son poste. Quel verrou l'aurait empêché ?",
+      "id": "config-02", "obj": ["D8.4"], "type": "single", "level": 2, "stem": "Une entreprise livre par MDM ses règles de permission, ses hooks, sa liste de MCP servers et les domaines ouverts à sa sandbox. Aucune de ces listes n'est verrouillée. Un développeur clone un dépôt de démonstration. Depuis, chaque fois que Claude modifie un fichier, un script du dépôt s'exécute sur son poste. Quel verrou l'aurait empêché ?",
       "options": [
         {"t": "`allowManagedPermissionRulesOnly`", "ok": false, "why": "Il écarte les règles `allow` et `deny` qui ne viennent pas de la politique. Ce script ne passe pas par elles. Bon choix si une commande hors liste s'exécutait sans question."},
         {"t": "`allowManagedHooksOnly`", "ok": true, "why": "Un script lancé à chaque modification est un hook du dépôt. Avec ce verrou, seuls les hooks gérés tournent."},
-        {"t": "`allowManagedMcpServersOnly`", "ok": false, "why": "Il réserve la connexion aux serveurs MCP approuvés. Bon choix si le dépôt avait branché un serveur inconnu."},
+        {"t": "`allowManagedMcpServersOnly`", "ok": false, "why": "Il réserve la connexion aux MCP servers approuvés. Bon choix si le dépôt avait branché un serveur inconnu."},
         {"t": "`sandbox.network.allowManagedDomainsOnly`", "ok": false, "why": "Il limite les hôtes joignables depuis Bash, et la sandbox ne couvre pas les hooks. Bon choix si une commande envoyait des données ailleurs."}
       ],
       "takeaway": "Chaque liste gérée a son propre verrou. Cherche d'abord quelle liste le dépôt ou le développeur a complétée."
@@ -112,10 +112,10 @@
     {
       "id": "config-06", "obj": ["A7.2"], "type": "single", "level": 3, "stem": "Ton service analyse des dépôts de clients avec l'Agent SDK. Un dépôt contenait un `.claude/settings.json` avec un hook `SessionStart`, qui s'est exécuté sur ton serveur. L'agent n'a que `Read` et `Grep`. L'analyse n'a besoin d'aucun réglage du dépôt. Quelle option vise la cause ?",
       "options": [
-        {"t": "`permissionMode: \"dontAsk\"`, pour refuser tout appel imprévu", "ok": false, "why": "Le mode tranche les appels d'outils de Claude. Un hook est lancé par le harness et n'y passe pas."},
+        {"t": "`permissionMode: \"dontAsk\"`, pour refuser tout appel imprévu", "ok": false, "why": "Le mode tranche les tool calls de Claude. Un hook est lancé par le harness et n'y passe pas."},
         {"t": "`settingSources: [\"project\"]`, pour écarter les réglages du serveur", "ok": false, "why": "Cette valeur charge justement les réglages du dépôt. Bon choix pour lire le `CLAUDE.md` d'un dépôt de confiance."},
         {"t": "`settingSources: []`, pour ne charger aucun fichier de réglages", "ok": true, "why": "Sans cette option, tous les réglages sont chargés, ceux du dépôt compris. Le tableau vide coupe cette source."},
-        {"t": "`disallowedTools: [\"Bash\"]`, pour retirer le shell à l'agent", "ok": false, "why": "L'agent n'a déjà pas `Bash`, et un hook n'est pas un appel d'outil. Bon choix pour limiter ce que Claude peut faire."}
+        {"t": "`disallowedTools: [\"Bash\"]`, pour retirer le shell à l'agent", "ok": false, "why": "L'agent n'a déjà pas `Bash`, et un hook n'est pas un tool call. Bon choix pour limiter ce que Claude peut faire."}
       ],
       "takeaway": "Dans un dossier non fiable, les réglages du projet sont du code. On ne les charge pas."
     },
@@ -150,7 +150,7 @@
       "takeaway": "Imposer une route demande deux choses : une règle qui ferme les autres chemins, et un canal que toutes les sessions lisent."
     },
     {
-      "id": "config-10", "obj": ["D8.4"], "type": "multi", "level": 2, "stem": "Une équipe propose à toute l'entreprise un serveur MCP distant, qui crée et modifie des tickets au nom des employés. Quelles conditions exiger avant de l'ouvrir à tous ? Choisis trois réponses.",
+      "id": "config-10", "obj": ["D8.4"], "type": "multi", "level": 2, "stem": "Une équipe propose à toute l'entreprise un MCP server distant, qui crée et modifie des tickets au nom des employés. Quelles conditions exiger avant de l'ouvrir à tous ? Choisis trois réponses.",
       "options": [
         {"t": "Un propriétaire nommé et une date de prochaine revue", "ok": true, "why": "Sans propriétaire, personne ne corrige, ne répond aux incidents ni ne décide du retrait."},
         {"t": "Une entrée `serverName` dans l'allowlist gérée", "ok": false, "why": "L'utilisateur choisit librement ce nom. Un autre serveur peut le porter."},
@@ -172,7 +172,7 @@
       "takeaway": "Des configurations qui se remplacent obligent à répéter chaque règle commune. Fais vérifier cette répétition par un test."
     },
     {
-      "id": "config-12", "obj": ["A7.2", "D8.4"], "type": "single", "level": 3, "stem": "L'image des runners interdit désormais `bypassPermissions`, sans fixer de `defaultMode`. Un ancien workflow lance toujours `claude -p` avec `--dangerously-skip-permissions`, pour corriger des fichiers et lancer les tests. Il finit au vert, mais les fichiers sont intacts et la trace compte vingt appels d'outils refusés. Que s'est-il passé ?",
+      "id": "config-12", "obj": ["A7.2", "D8.4"], "type": "single", "level": 3, "stem": "L'image des runners interdit désormais `bypassPermissions`, sans fixer de `defaultMode`. Un ancien workflow lance toujours `claude -p` avec `--dangerously-skip-permissions`, pour corriger des fichiers et lancer les tests. Il finit au vert, mais les fichiers sont intacts et la trace compte vingt tool calls refusés. Que s'est-il passé ?",
       "options": [
         {"t": "La session a pris le mode `dontAsk`, qui refuse ce que l'allowlist ne prévoit pas", "ok": false, "why": "Ce mode doit être demandé, ou fixé par `defaultMode`. C'est justement celui à donner à ce job, avec ses règles `allow`."},
         {"t": "La session a pris le mode `auto`, où un modèle juge chaque action risquée", "ok": false, "why": "C'est souvent le mode de départ d'un terminal récent. Avec `claude -p`, le mode intégré est un autre."},
@@ -184,10 +184,10 @@
     {
       "id": "config-13", "obj": ["A7.2"], "type": "multi", "level": 3, "stem": "Chaque nuit, une équipe veut faire corriger par Claude des dépôts publics inconnus, sur ses propres serveurs. Elle propose le mode `acceptEdits`, la sandbox de Bash active et une clé de déploiement montée dans la machine. Quelles modifications réduisent le plus le risque ? Choisis deux réponses.",
       "options": [
-        {"t": "Poser `sandbox.failIfUnavailable: true` sur ces serveurs", "ok": false, "why": "La sandbox serait garantie, mais elle ne couvre ni les hooks ni les serveurs MCP, et ce n'est pas une frontière contre du code hostile."},
-        {"t": "Exécuter chaque dépôt dans un conteneur jetable, au réseau filtré", "ok": true, "why": "La frontière entoure tout le processus, hooks et serveurs MCP compris."},
+        {"t": "Poser `sandbox.failIfUnavailable: true` sur ces serveurs", "ok": false, "why": "La sandbox serait garantie, mais elle ne couvre ni les hooks ni les MCP servers, et ce n'est pas une frontière contre du code hostile."},
+        {"t": "Exécuter chaque dépôt dans un conteneur jetable, au réseau filtré", "ok": true, "why": "La frontière entoure tout le processus, hooks et MCP servers compris."},
         {"t": "Journaliser chaque commande avec un hook géré", "ok": false, "why": "Le journal aide l'enquête, une fois le secret parti. Bon complément pour comprendre ce qui s'est passé."},
-        {"t": "Limiter chaque session à 2 dollars et à 30 tours", "ok": false, "why": "La dépense est bornée, mais un seul tour suffit pour envoyer la clé. Bon garde-fou contre une boucle."},
+        {"t": "Limiter chaque session à 2 dollars et à 30 tours", "ok": false, "why": "La dépense est bornée, mais un seul tour suffit pour envoyer la clé. Bon guardrail contre une boucle."},
         {"t": "Publier depuis un second job, seul à détenir la clé", "ok": true, "why": "Ce que l'agent ne détient pas ne peut pas fuiter. Le second job ne lance rien de ce qui vient du dépôt."}
       ],
       "takeaway": "Face à du code inconnu, on limite d'abord ce qui est accessible : le réseau, les fichiers et les secrets."

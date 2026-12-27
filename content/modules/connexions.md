@@ -20,7 +20,7 @@ sources:
 
 ## En une minute
 
-- Cinq façons de relier Claude à un système : **ton code avant l'appel**, un **outil natif**, une **CLI** dans un shell, un **serveur MCP**, un **autre agent**.
+- Cinq façons de relier Claude à un système : **ton code avant l'appel**, un **outil natif**, une **CLI** dans un shell, un **MCP server**, un **autre agent**.
 - Une donnée nécessaire **à chaque fois** n'a pas besoin d'outil : ton code la lit et la met dans le prompt.
 - Prends un **outil natif** (*native tool*) pour une seule application, **MCP** quand plusieurs applications partagent la capacité, une **CLI** quand l'agent a déjà un shell isolé et qu'une bonne commande existe.
 - Ne **passe la main à un autre agent** (*agent-to-agent*, *agent handoff*) que s'il a son propre jugement, ses propres outils et un autre responsable.
@@ -36,7 +36,7 @@ Prenons une demande simple : « où en est la commande 8841 ? ». Voici cinq fa�
 | **Code avant l'appel** | Ton application lit la commande affichée à l'écran et l'ajoute au message | Ton code, sans décision du modèle |
 | **Outil natif** | Claude demande `get_order(id)`, défini dans ta requête | Ton code |
 | **CLI** | Claude écrit `commandes show 8841 --json` dans un shell | Le shell de la sandbox |
-| **Serveur MCP** | Claude demande `orders_get`, exposé par un serveur partagé | Le serveur, appelé par un client MCP |
+| **MCP server** | Claude demande `orders_get`, exposé par un serveur partagé | Le serveur, appelé par un client MCP |
 | **Autre agent** | Claude confie « explique le retard de la commande 8841 » à l'agent logistique | Un autre modèle, avec ses outils et ses règles |
 
 Quand un énoncé parle d'**API directe**, il désigne en général l'un des deux premiers : ton code appelle l'API du système, soit avant de solliciter Claude, soit derrière un outil natif.
@@ -58,7 +58,7 @@ node r1 "Ton code la lit\navant l'appel" ok
 node q2 "Le système appelé doit-il\njuger par lui-même ?" plain
 node r2 "Autre agent" ok
 node q3 "Plusieurs applications\nvont-elles s'en servir ?" plain
-node r3 "Serveur MCP" ok
+node r3 "MCP server" ok
 node q4 "Shell isolé et bonne CLI\ndéjà disponibles ?" plain
 node r4 "CLI" ok
 node r5 "Outil natif" ok
@@ -76,13 +76,13 @@ L'ordre des questions compte. La première élimine des outils inutiles : si la 
 
 Trois contraintes passent avant ces questions :
 
-- **La plateforme ou les données.** Avec le *MCP connector*, l'API appelle elle-même tes serveurs MCP. Il n'existe ni sur Amazon Bedrock, ni dans l'offre Google Cloud gérée par Google. La zero data retention (ZDR) et HIPAA, la loi américaine sur les données de santé, ne le couvrent pas. Dans ces cas, garde tes serveurs et fais tourner **ton propre client MCP**.
+- **La plateforme ou les données.** Avec le *MCP connector*, l'API appelle elle-même tes MCP servers. Il n'existe ni sur Amazon Bedrock, ni dans l'offre Google Cloud gérée par Google. La zero data retention (ZDR) et HIPAA, la loi américaine sur les données de santé, ne le couvrent pas. Dans ces cas, garde tes serveurs et fais tourner **ton propre client MCP**.
 - **Le réseau.** Le MCP connector n'atteint qu'un serveur exposé sur Internet. Si le tien est privé, prends ton propre client, ou un *MCP tunnel*, un passage ouvert depuis ton réseau. Sur la plateforme développeur, ces tunnels sont encore en aperçu (*research preview*), et l'accès se demande.
 - **L'irréversible.** Écarte la CLI, où Claude compose lui-même ses commandes, au profit d'un outil dédié.
 
 ## Les six critères
 
-| Critère | Outil natif | CLI dans un shell | Serveur MCP | Autre agent |
+| Critère | Outil natif | CLI dans un shell | MCP server | Autre agent |
 |---|---|---|---|---|
 | **Latence** | En général la plus basse par appel | Basse, et une commande peut en enchaîner plusieurs | Un saut réseau de plus si le serveur est distant | De quelques secondes à quelques jours : un autre modèle raisonne |
 | **Sécurité** | Les arguments sont typés, et ton code les contrôle | La commande est un texte difficile à contrôler, et les identifiants sont à portée du shell | Sur un serveur distant, OAuth et ses scopes peuvent limiter les droits. Si un tiers l'exploite, tu lui fais confiance | L'autre agent a ses propres règles : sa réponse n'est pas fiable d'office |
@@ -93,7 +93,7 @@ Trois contraintes passent avant ces questions :
 
 ### Latence : compte les allers-retours
 
-Un appel d'outil se compose de trois temps : le modèle rédige l'appel, l'outil s'exécute, le modèle relit et décide de la suite. Le protocole n'agit que sur le deuxième.
+Un tool call se compose de trois temps : le modèle rédige l'appel, l'outil s'exécute, le modèle relit et décide de la suite. Le protocole n'agit que sur le deuxième.
 
 ```stack
 title: Changer de protocole fait gagner des dixièmes, supprimer des tours fait gagner des secondes
@@ -134,12 +134,12 @@ Avant de changer de protocole, regroupe donc les appels, lance en parallèle les
 
 Une définition d'outil occupe le contexte, même si l'outil ne sert pas. Exemple : Claude doit lire une issue GitHub et la commenter.
 
-- **Serveur MCP complet**, 35 outils à 600 tokens, tous chargés d'avance : 21 000 tokens de définitions. Claude Code évite ce coût par défaut : il ne charge d'abord que les noms des outils et les consignes du serveur. Dans ton application, c'est à toi de le demander, avec la [découverte progressive](#/m/decouverte-progressive).
+- **MCP server complet**, 35 outils à 600 tokens, tous chargés d'avance : 21 000 tokens de définitions. Claude Code évite ce coût par défaut : il ne charge d'abord que les noms des outils et les consignes du serveur. Dans ton application, c'est à toi de le demander, avec la [découverte progressive](#/m/decouverte-progressive).
 - **Le même serveur avec une allowlist** de 2 outils : 1 200 tokens.
 - **`gh` dans un shell** : aucune définition de plus que celle du shell. Claude connaît déjà cette commande, et peut lire `--help`.
 - **Deux outils natifs** : 1 200 tokens, avec une sortie réduite aux champs utiles.
 
-La sortie de l'outil compte autant que sa définition. Une API brute peut renvoyer 200 champs quand l'agent en lit 5. Un outil natif ou un serveur MCP bien conçu filtre et pagine. Avec une CLI, c'est Claude qui filtre, avec un pipe vers `jq`.
+La sortie de l'outil compte autant que sa définition. Une API brute peut renvoyer 200 champs quand l'agent en lit 5. Un outil natif ou un MCP server bien conçu filtre et pagine. Avec une CLI, c'est Claude qui filtre, avec un pipe vers `jq`.
 
 ## Chaque mécanisme, son bon usage
 
@@ -147,7 +147,7 @@ La sortie de l'outil compte autant que sa définition. Une API brute peut renvoy
 
 C'est le choix par défaut dans une application à toi. Le schéma, la validation, les droits et le journal vivent dans ton code, à un seul endroit. Tu maîtrises la forme du résultat. La limite apparaît quand une deuxième application copie le même outil : les deux versions finissent par diverger.
 
-Ne les confonds pas avec les outils serveur (*server tools*), comme la recherche web. Tu les déclares aussi dans ta requête, mais Anthropic les exécute, et non ton code.
+Ne les confonds pas avec les server tools, comme la recherche web. Tu les déclares aussi dans ta requête, mais Anthropic les exécute, et non ton code.
 
 ### CLI
 
@@ -155,14 +155,14 @@ La CLI convient aux agents qui ont **déjà** un shell isolé, comme les agents 
 
 Son défaut est l'opacité. Pour ton harness, `kubectl get` et `kubectl delete` sont deux chaînes de texte. Filtrer du texte de shell est fragile : guillemets, sous-commandes, variables. Sors donc les actions sensibles du shell pour en faire des **outils dédiés**, aux arguments typés. Tu pourras y accrocher une validation, un rendu lisible et un journal.
 
-### Serveur MCP
+### MCP server
 
 MCP se justifie par un **deuxième consommateur**, ou par un fournisseur qui le maintient déjà. Il permet aussi une gouvernance commune : une allowlist, une gateway, un journal. Son coût est un service de plus à exploiter, à versionner et à sécuriser.
 
 Cette gouvernance commune demande un serveur **distant**, tenu par une équipe. En stdio, le serveur est un processus lancé par chaque client : chaque poste ou chaque agent a sa copie, sa version et son journal. Donne aussi à chaque agent son propre compte. Le journal dit alors lequel a lu quoi, et chacun ne voit que ses données. Les détails sont dans [les bases](#/m/mcp-bases) et [la production](#/m/mcp-prod-changements).
 
 ::: note Écris la logique une fois
-Le choix n'est pas définitif si la logique est bien rangée. Mets l'accès au système et ses contrôles dans une bibliothèque ou un service. L'outil natif, la CLI et le serveur MCP deviennent trois façades minces sur le même code. Commence par la façade dont tu as besoin aujourd'hui.
+Le choix n'est pas définitif si la logique est bien rangée. Mets l'accès au système et ses contrôles dans une bibliothèque ou un service. L'outil natif, la CLI et le MCP server deviennent trois façades minces sur le même code. Commence par la façade dont tu as besoin aujourd'hui.
 :::
 
 ### Agent-to-agent
@@ -173,7 +173,7 @@ En anglais, *agent-to-agent* désigne deux agents qui se parlent, et *agent hand
 
 - **le dossier** : le numéro de réservation ;
 - **les contraintes** : arriver à Lisbonne avant 18 h, avec un bagage en soute ;
-- **le résultat attendu** : un nouveau vol confirmé, ou un refus motivé.
+- **le résultat attendu** : un nouveau vol confirmé, ou un refusal motivé.
 
 L'agent de voyages ne transmet ni toute la conversation, ni les données de paiement. Ne confonds pas avec l'*operational handoff*, la [passation d'un système à une équipe](#/m/adr-handoff).
 
@@ -182,13 +182,13 @@ title: L'agent-to-agent commence quand l'autre côté raisonne et répond de ses
 caption: « L'autre côté » est ce que Claude appelle : un outil, un serveur ou un agent.
 x "Qui est concerné" "une équipe" "plusieurs équipes"
 y "Ce que fait l'autre côté" "il exécute" "il raisonne"
-tl "Sous-agent" "Tu choisis son prompt et ses outils. Il a son propre contexte." claude
+tl "Subagent" "Tu choisis son prompt et ses outils. Il a son propre contexte." claude
 tr "Agent-to-agent" "Il a un autre responsable et d'autres droits. Un contrat fixe les échanges." claude
 bl "Outil natif ou CLI" "Il exécute une fonction précise, avec une réponse prévisible." code
-br "Serveur MCP" "Il publie des fonctions que plusieurs applications partagent." code
+br "MCP server" "Il publie des fonctions que plusieurs applications partagent." code
 ```
 
-Distingue deux situations. Un **sous-agent** appartient à ton système : tu choisis son prompt, ses outils et son modèle. C'est le sujet de [l'orchestration multi-agents](#/m/multi-agents). Un **agent distant** appartient à quelqu'un d'autre : une autre équipe, un fournisseur, un partenaire.
+Distingue deux situations. Un **subagent** appartient à ton système : tu choisis son prompt, ses outils et son modèle. C'est le sujet de [l'orchestration multi-agents](#/m/multi-agents). Un **agent distant** appartient à quelqu'un d'autre : une autre équipe, un fournisseur, un partenaire.
 
 Pour ce second cas, il existe un protocole ouvert, **A2A** (Agent2Agent), aujourd'hui en version 1.0. Deux notions suffisent à comprendre sa logique :
 
@@ -238,7 +238,7 @@ a -> a "vérifie : même envoi, statut connu"
 a --> u "réponse reformulée"
 ```
 
-Si le partenaire n'a besoin que d'une réponse courte et prévisible, une API ou un serveur MCP avec un outil `track_shipment` reste préférable. Deux modèles qui dialoguent consomment chacun des tokens, ajoutent de l'attente et multiplient les erreurs possibles. Si chacun réussit 95 % du temps, indépendamment de l'autre, la chaîne réussit environ 90 % du temps.
+Si le partenaire n'a besoin que d'une réponse courte et prévisible, une API ou un MCP server avec un outil `track_shipment` reste préférable. Deux modèles qui dialoguent consomment chacun des tokens, ajoutent de l'attente et multiplient les erreurs possibles. Si chacun réussit 95 % du temps, indépendamment de l'autre, la chaîne réussit environ 90 % du temps.
 
 ## Sécurité : où vit l'identifiant, au nom de qui on agit
 
@@ -248,7 +248,7 @@ Deux familles de risques reviennent partout. Avec l'**exposition d'identifiants*
 |---|---|---|
 | Outil natif | **Confused deputy** : l'outil utilise un compte de service large, et le modèle peut viser les données d'un autre client | Identité prise dans la session, autorisation vérifiée dans le code de l'outil |
 | CLI | **Identifiants lisibles** : une commande `env` ou la lecture d'un fichier suffit à les obtenir | Token court et limité, ajouté hors de la sandbox, à la sortie réseau. Egress limité à une allowlist |
-| MCP en stdio (le serveur est un processus local) | Le serveur tourne avec **les droits du programme qui le lance**, donc souvent ceux de l'utilisateur du poste | Source vérifiée, version figée (*pinning*), sandbox, approbation avant lancement |
+| MCP en stdio (le serveur est un processus local) | Le serveur tourne avec **les droits du programme qui le lance**, donc souvent ceux de l'utilisateur du poste | Source vérifiée, pinned version (*pinning*), sandbox, approbation avant lancement |
 | MCP distant | **Token passthrough** (le serveur accepte un token émis pour un autre service et le fait suivre), ou scopes trop larges | Token émis pour ce seul serveur (*audience*), autre token pour le service qu'il appelle, scopes minimaux |
 | Autre agent | **Délégation en chaîne** : l'agent distant agit avec plus de droits que l'utilisateur d'origine | Token court, limité à cette task et utilisable par ce seul agent, réponse traitée comme non fiable |
 
@@ -302,14 +302,14 @@ Le même raisonnement vaut pour les secrets. Un token d'accès placé dans le pr
 | Le profil du client est utile à chaque message d'un chatbot | Code avant l'appel | La donnée sert toujours : le modèle n'a aucun choix à faire |
 | Une seule application lance trois actions sur un ERP interne | Outils natifs | Personne d'autre ne s'en sert, et ton code contrôle tout |
 | Un agent de code doit ouvrir des pull requests | CLI `gh`, avec un token limité au dépôt | Le shell est déjà isolé, et Claude connaît la commande |
-| Le chatbot, Claude Code et l'agent support interrogent tous le catalogue produit | Serveur MCP | Trois consommateurs partagent une seule politique d'accès |
+| Le chatbot, Claude Code et l'agent support interrogent tous le catalogue produit | MCP server | Trois consommateurs partagent une seule politique d'accès |
 | L'assureur partenaire instruit un sinistre en plusieurs jours, avec ses propres règles | Agent-to-agent | L'autre côté juge par lui-même, longtemps, sous sa responsabilité |
 | Un assistant vocal doit donner un solde en une seconde | Code avant l'appel | Un outil ajouterait un tour de modèle, et la seconde serait sans doute dépassée |
 
 ::: case L'agent d'astreinte et le kubeconfig administrateur
-**Situation.** Un agent aide l'astreinte sur Kubernetes. Il a un shell et un kubeconfig `cluster-admin` monté dans son conteneur. Il doit lire l'état du cluster et, parfois, redémarrer un Deployment. Un ingénieur propose de remplacer `kubectl` par un serveur MCP Kubernetes de 60 outils, « plus sûr parce que standard ». Aucune autre application n'en a besoin.
+**Situation.** Un agent aide l'astreinte sur Kubernetes. Il a un shell et un kubeconfig `cluster-admin` monté dans son conteneur. Il doit lire l'état du cluster et, parfois, redémarrer un Deployment. Un ingénieur propose de remplacer `kubectl` par un MCP server Kubernetes de 60 outils, « plus sûr parce que standard ». Aucune autre application n'en a besoin.
 
-**Ce qu'on élimine.** Le serveur MCP ne règle pas le problème s'il garde le même compte `cluster-admin` : le protocole change, les droits restent. Il ajoute jusqu'à 36 000 tokens de définitions (60 outils à 600 tokens, chargés d'avance) et un service à exploiter, pour un seul consommateur. Confier l'incident à un autre agent ajouterait de l'attente au pire moment.
+**Ce qu'on élimine.** Le MCP server ne règle pas le problème s'il garde le même compte `cluster-admin` : le protocole change, les droits restent. Il ajoute jusqu'à 36 000 tokens de définitions (60 outils à 600 tokens, chargés d'avance) et un service à exploiter, pour un seul consommateur. Confier l'incident à un autre agent ajouterait de l'attente au pire moment.
 
 **Décision.** Séparer lecture et écriture.
 
@@ -341,11 +341,11 @@ Un choix se révise sur des faits, pas sur une mode.
 
 | Signal observé | Évolution |
 |---|---|
-| Deux applications ont copié le même outil et divergent | Passer à un serveur MCP |
+| Deux applications ont copié le même outil et divergent | Passer à un MCP server |
 | L'outil est appelé dans presque 100 % des requêtes | Lire la donnée dans le code, avant l'appel |
 | 3 outils utilisés sur les 40 d'un serveur | Poser une allowlist, ou revenir à des outils natifs si l'application est seule |
 | Une commande du shell doit être validée ou journalisée | La sortir du shell et en faire un outil dédié |
-| L'outil contient sa propre boucle de décision et des prompts | En faire un sous-agent, ou un agent distant si une autre équipe en répond |
+| L'outil contient sa propre boucle de décision et des prompts | En faire un subagent, ou un agent distant si une autre équipe en répond |
 | L'agent distant renvoie toujours le même type de réponse courte | Le remplacer par une API ou un outil MCP |
 
 ## Pièges d'examen
@@ -367,7 +367,7 @@ Un choix se révise sur des faits, pas sur une mode.
 | Agent de code, sandbox déjà en place, commande connue | CLI avec un compte limité |
 | Plusieurs hôtes, politique commune, fournisseur qui le maintient | MCP |
 | Autre organisation, tâche longue, règles propres, *agent handoff* | Agent-to-agent, protocole A2A |
-| Même équipe, contexte à isoler | Sous-agent |
+| Même équipe, contexte à isoler | Subagent |
 | MCP avec Bedrock, l'offre Google Cloud gérée par Google, ZDR, HIPAA ou un serveur privé | Ton propre client MCP, car le MCP connector ne convient pas |
 | Latence trop haute | Réduire les tours, puis paralléliser, et seulement ensuite changer de protocole |
 | Trop de définitions | Allowlist, puis [découverte progressive](#/m/decouverte-progressive) |
@@ -378,7 +378,7 @@ Un choix se révise sur des faits, pas sur une mode.
 | Vocabulaire | En une phrase |
 |---|---|
 | **Confused deputy** | Un composant puissant agit pour quelqu'un qui n'a pas ses droits |
-| **Token passthrough** | Un serveur MCP fait suivre à une API le token reçu du client, alors que ce token n'a pas été émis pour lui |
+| **Token passthrough** | Un MCP server fait suivre à une API le token reçu du client, alors que ce token n'a pas été émis pour lui |
 | **Agent Card** | Fiche publiée par un agent distant : capacités, adresse, authentification |
 | **Task** | Travail confié à un agent. Elle finit, échoue, est refusée ou annulée, ou attend une précision ou une autorisation |
 

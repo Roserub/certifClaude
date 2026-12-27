@@ -2,7 +2,7 @@
 id: contexte-memoire
 title: Contexte et mémoire d'un agent long
 summary: Savoir ce qui remplit la fenêtre, puis choisir entre réduire à la source, effacer, résumer, isoler ou écrire en mémoire.
-intro: "La fenêtre de contexte est tout ce que Claude a sous les yeux à un instant donné. Elle est grande mais pas infinie."
+intro: "La context window est tout ce que Claude a sous les yeux à un instant donné. Elle est grande mais pas infinie."
 minutes: 45
 objectives: [A2.4, A2.6, D1.4]
 sources:
@@ -28,10 +28,10 @@ sources:
 
 ## En une minute
 
-- La **fenêtre de contexte** (*context window*) contient **tout** : définitions d'outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours.
+- La **context window** contient **tout** : définitions d'outils, system prompt, messages, résultats d'outils, images, thinking et la réponse en cours.
 - Plus elle se remplit, plus la précision baisse. C'est le **context rot**. Avoir de la place ne veut pas dire qu'il faut l'occuper.
 - Dans une boucle d'agent, Claude relit toute la conversation à chaque **tour** (*turn*), c'est-à-dire ici à chaque appel au modèle. Si chaque tour ajoute autant de tokens, l'entrée cumulée croît à peu près comme le **carré** du nombre de tours.
-- Quatre gestes allègent la fenêtre. Essaie-les dans cet ordre : **réduire à la source**, **isoler** dans un sous-agent, **effacer** (context editing), **résumer** (compaction). La **memory tool** répond à un autre besoin : garder un fait d'une session à l'autre.
+- Quatre gestes allègent la fenêtre. Essaie-les dans cet ordre : **réduire à la source**, **isoler** dans un subagent, **effacer** (context editing), **résumer** (compaction). La **memory tool** répond à un autre besoin : garder un fait d'une session à l'autre.
 - Traite l'historique comme **append-only** (ajout seul) : tu ajoutes à la fin et tu ne réécris rien. Sinon, tu perds le cache et, sur les modèles récents, le raisonnement que Claude avait conservé.
 
 ## Ce qui remplit la fenêtre
@@ -104,7 +104,7 @@ Le token le moins cher est celui qui n'entre jamais. Un outil qui renvoie 50 cha
 - **Outils étroits.** Propose `get_order_status(id)` au lieu de `get_all_orders()`. Ajoute des paramètres : nombre de lignes, champs voulus, plage de dates, page.
 - **Limite posée dans ton code.** Tronque le résultat avant de le renvoyer, et dis-le : « 40 lignes sur 3 200, affine le filtre ou demande la page suivante ». Une coupe silencieuse fait croire à l'agent qu'il a tout vu.
 - **Fichier plutôt que texte.** Un CSV de 1 800 lignes collé dans le prompt pèse des dizaines de milliers de tokens à chaque tour. Dépose-le dans une sandbox avec l'exécution de code (*code execution*) : seuls le script de Claude et ce qu'il affiche entrent dans le contexte.
-- **Programmatic tool calling.** Claude écrit un script qui enchaîne les appels d'outils. Les résultats intermédiaires restent dans la sandbox, hors du contexte.
+- **Programmatic tool calling.** Claude écrit un script qui enchaîne les tool calls. Les résultats intermédiaires restent dans la sandbox, hors du contexte.
 - **Grand catalogue d'outils.** Trois cents définitions pèsent des dizaines de milliers de tokens à chaque tour, et Claude choisit moins bien au-delà de 30 à 50 outils. Avec le **tool search**, tu ajoutes un outil de recherche et tu marques les outils rares `defer_loading: true`. Leur définition reste hors du contexte : Claude cherche dans le catalogue et charge les quelques outils utiles. La définition chargée s'ajoute à la suite des messages, donc le cache reste valable. La documentation conseille le tool search à partir de 10 outils ou de 10 000 tokens de définitions. Voir [la découverte progressive](#/m/decouverte-progressive).
 
 ### Mesurer avant de couper
@@ -125,7 +125,7 @@ L'appel d'API `count_tokens` donne la taille d'une requête sans l'envoyer au mo
 
 À 200 000 appels par mois, les documents pèsent 4,8 milliards de tokens. L'équipe passe donc de 24 à 8 extraits de documents, de 1 000 tokens chacun, et garde ce réglage seulement si l'eval ne baisse pas.
 
-`count_tokens` refuse une requête qui contient le connecteur MCP ou presque n'importe quel outil serveur, comme la recherche web. Lis alors `usage` dans une vraie réponse.
+`count_tokens` refuse une requête qui contient le connecteur MCP ou presque n'importe quel server tool, comme la recherche web. Lis alors `usage` dans une vraie réponse.
 
 ## Effacer ou résumer : ce qui reste dans la fenêtre
 
@@ -175,7 +175,7 @@ r = client.beta.messages.create(
 print(r.context_management.applied_edits)
 ```
 
-Sans réglage, l'effacement commence à 100 000 tokens d'entrée et garde les 3 derniers appels d'outils. Chaque effacement change le contenu au milieu de l'historique, donc invalide le cache à partir de ce point. Efface donc **rarement et beaucoup** : `clear_at_least` fixe le minimum à libérer, et l'API n'efface rien si elle ne peut pas l'atteindre. Si l'agent a encore besoin de certains résultats, protège-les avec `exclude_tools`, ou fais-lui noter l'essentiel avec la memory tool.
+Sans réglage, l'effacement commence à 100 000 tokens d'entrée et garde les 3 derniers tool calls. Chaque effacement change le contenu au milieu de l'historique, donc invalide le cache à partir de ce point. Efface donc **rarement et beaucoup** : `clear_at_least` fixe le minimum à libérer, et l'API n'efface rien si elle ne peut pas l'atteindre. Si l'agent a encore besoin de certains résultats, protège-les avec `exclude_tools`, ou fais-lui noter l'essentiel avec la memory tool.
 
 ::: trap Le context editing n'est pas d'abord un outil d'économie
 Il sert surtout à garder un contexte propre, et chaque effacement réécrit le cache. Dans un test publié par Anthropic, sur un modèle antérieur, il a augmenté de 73 % le coût d'une session courte et n'a rien changé sur une longue, où la compaction a économisé 32 %. Si l'énoncé parle seulement de facture, regarde d'abord le cache et la taille des résultats.
@@ -255,7 +255,7 @@ Prends l'agent d'une agence de voyages. Au tour 4, une cliente signale une aller
 | Version des `instructions` | Contraintes gardées | Longueur moyenne du résumé |
 |---|---|---|
 | « Résume la conversation » | 97 sur 120 | 800 tokens |
-| On ajoute « recopie mot pour mot santé, budget, dates et refus du client » | 120 sur 120 | 2 600 tokens |
+| On ajoute « recopie mot pour mot santé, budget, dates et refusal du client » | 120 sur 120 | 2 600 tokens |
 | On ajoute « laisse de côté les horaires déjà remplacés et les politesses » | 120 sur 120 | 1 400 tokens |
 
 Le résumé le plus court est le plus dangereux. La troisième part en production, après un contrôle sur des conversations qui n'ont pas servi au réglage.
@@ -308,11 +308,11 @@ Comme ton code exécute ces commandes, la sécurité est à ta charge :
 
 **Entretenir les faits.** Une mémoire qui ne fait que grossir finit par se contredire. Range un fait par note, avec sa date et sa source. Quand un contrat change, **remplace** la note au moment d'écrire, au lieu d'en ajouter une seconde à côté. Fixe aussi une durée de validité : passé ce délai, une note non confirmée se vérifie à la source ou se retire. Au démarrage, charge seulement un index d'une ligne par note, et laisse l'agent ouvrir celles que la tâche demande.
 
-## Isoler : sous-agents
+## Isoler : subagents
 
-Prends une recherche dans 60 fichiers : 90 000 tokens de lectures, pour un résumé de 300 tokens. Confie-la à un **sous-agent** (*subagent*) : il fait ses lectures dans sa propre fenêtre et ne renvoie que le résumé. C'est l'isolation du contexte (*context isolation*) : la fenêtre du parent reste légère. Les lectures se paient quand même, mais elles ne reviennent pas à chaque tour du parent.
+Prends une recherche dans 60 fichiers : 90 000 tokens de lectures, pour un résumé de 300 tokens. Confie-la à un **subagent** : il fait ses lectures dans sa propre fenêtre et ne renvoie que le résumé. C'est l'isolation du contexte (*context isolation*) : la fenêtre du parent reste légère. Les lectures se paient quand même, mais elles ne reviennent pas à chaque tour du parent.
 
-Cette isolation a deux limites. En général, le sous-agent démarre sans rien savoir de la conversation, donc sa consigne doit être complète. (Dans Claude Code, un *fork* fait exception : il hérite de tout l'historique.) Et si le parent a besoin des détails pour bien juger, le résumé ne suffit pas. Voir [les multi-agents](#/m/multi-agents).
+Cette isolation a deux limites. En général, le subagent démarre sans rien savoir de la conversation, donc sa consigne doit être complète. (Dans Claude Code, un *fork* fait exception : il hérite de tout l'historique.) Et si le parent a besoin des détails pour bien juger, le résumé ne suffit pas. Voir [les multi-agents](#/m/multi-agents).
 
 ## Changer une consigne sans casser l'historique
 
@@ -363,7 +363,7 @@ caption: Pour des définitions d'outils trop nombreuses, c'est le tool search. P
 dir: TB
 node q "Ce résultat ou cet échange\nest-il déjà dans la fenêtre ?" plain
 node q2 "Un filtre suffit-il\nà garder l'utile ?" plain
-node b2 "Isoler\nsous-agent" ok
+node b2 "Isoler\nsubagent" ok
 node a2 "Réduire à la source\nfiltre, pagination, fichier" ok
 node q3 "Doit-il servir\nà la session suivante ?" plain
 node e2 "Écrire\nmemory tool" ok
@@ -386,7 +386,7 @@ q4 -> d2 "non"
 | Les vieux résultats d'outils sont périmés, les décisions restent utiles | Context editing | Le contenu effacé, récupérable par un nouvel appel |
 | La session doit durer au-delà de la fenêtre | Compaction | Les détails absents du résumé |
 | Un fait doit survivre à la session | Memory tool | Rien, mais tu gères le stockage et la sécurité |
-| Une recherche volumineuse aboutit à un résumé court | Sous-agent | Les détails intermédiaires |
+| Une recherche volumineuse aboutit à un résumé court | Subagent | Les détails intermédiaires |
 | 300 outils sont déclarés, 5 sont utiles | Tool search | Du temps : une étape de recherche en plus |
 | Une règle change en cours de route | Message `role: "system"` ajouté à la fin | Rien |
 | Le même préfixe est payé plein tarif à chaque appel | [Prompt caching](#/m/prompt-caching) | Rien, mais la place reste occupée |
@@ -395,7 +395,7 @@ Ces mécanismes se combinent. Un agent qui tourne des heures peut réunir des ou
 
 ### L'effort agit aussi sur le contexte
 
-Un `effort` élevé produit plus de thinking et plus d'appels d'outils, donc une fenêtre qui se remplit plus vite. Pour un agent long, règle l'effort d'après la difficulté des tours : par exemple bas pour lire et trier, plus haut pour planifier ou trancher. Mesure sur tes evals où la qualité décroche. Changer l'effort de la requête en pleine session peut invalider le cache des messages. Les modèles récents, dont Opus 5.6, acceptent un effort **par message** (*per-message effort*, bêta), qui laisse le préfixe intact. Voir [le modèle et l'effort](#/m/choix-modele-effort).
+Un `effort` élevé produit plus de thinking et plus de tool calls, donc une fenêtre qui se remplit plus vite. Pour un agent long, règle l'effort d'après la difficulté des tours : par exemple bas pour lire et trier, plus haut pour planifier ou trancher. Mesure sur tes evals où la qualité décroche. Changer l'effort de la requête en pleine session peut invalider le cache des messages. Les modèles récents, dont Opus 5.6, acceptent un effort **par message** (*per-message effort*, bêta), qui laisse le préfixe intact. Voir [le modèle et l'effort](#/m/choix-modele-effort).
 
 ::: case L'agent d'astreinte qui oublie la consigne
 **Situation.** Un agent enquête sur des incidents de production. Au début, l'opérateur écrit : « Ne redémarre aucun service sans accord. » Les sessions font 80 tours, avec des lectures de logs de 15 000 tokens. Vers le tour 50, l'agent relance des requêtes déjà faites. Une fois, il a redémarré un service sans demander. La fenêtre, d'un million de tokens, est remplie à 60 %, et 93 % des tokens d'entrée sont lus depuis le cache.

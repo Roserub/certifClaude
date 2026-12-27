@@ -205,7 +205,7 @@
     ],
     "cas": [
      {
-      "b": "Refus au-dessus de 100 euros",
+      "b": "Refusal au-dessus de 100 euros",
       "s": "Imposée par le code : tu peux l'écrire de façon absolue, avec le test du code ou des droits comme preuve.",
       "oui": [
        0
@@ -327,7 +327,7 @@
     ],
     "cas": [
      {
-      "b": "Les refus doublent",
+      "b": "Les refusals doublent",
       "s": "La hausse suit un changement de version : le dossier donne la version précédente et la commande pour la remettre (rollback).",
       "oui": [
        0

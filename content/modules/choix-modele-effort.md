@@ -143,11 +143,11 @@ Regarde aussi la **queue de distribution** (*tail*), c'est-à-dire les cas les p
 
 ## L'effort avant l'architecture
 
-Selon la documentation d'Anthropic, régler l'effort fonctionne souvent mieux que changer de modèle. L'effort est un paramètre de la requête. Il agit sur le thinking, le texte et le nombre d'appels d'outils, donc sur la qualité, la latence et le coût à la fois.
+Selon la documentation d'Anthropic, régler l'effort fonctionne souvent mieux que changer de modèle. L'effort est un paramètre de la requête. Il agit sur le thinking, le texte et le nombre de tool calls, donc sur la qualité, la latence et le coût à la fois.
 
 | Niveau | Point de départ pour |
 |---|---|
-| `low` | Tâches simples, sous-agents, latence serrée |
+| `low` | Tâches simples, subagents, latence serrée |
 | `medium` | Travail d'agent courant, bon équilibre |
 | `high` | Raisonnement complexe, code difficile |
 | `xhigh` | Agents autonomes de longue durée |
@@ -169,14 +169,14 @@ Quand la qualité manque, monte l'effort, puis passe au niveau de gamme (*tier*)
 ::: trap Trois faux réglages d'économie
 **Baisser `max_tokens`**, la longueur maximale d'une réponse. Claude ne voit pas cette limite. Il ne raccourcit pas son travail, et il est coupé au milieu s'il la dépasse. Tu paies l'échec, puis un nouvel essai.
 
-**Changer de modèle en pleine conversation.** Chaque modèle a son propre cache, donc le nouveau doit retraiter toute la conversation, sans la remise du cache. Le raisonnement déjà produit ne suit pas toujours : l'API retire, sans erreur, les blocs de thinking que le nouveau modèle ne sait pas lire. Confie plutôt la partie concernée à un sous-agent qui utilise l'autre modèle.
+**Changer de modèle en pleine conversation.** Chaque modèle a son propre cache, donc le nouveau doit retraiter toute la conversation, sans la remise du cache. Le raisonnement déjà produit ne suit pas toujours : l'API retire, sans erreur, les blocs de thinking que le nouveau modèle ne sait pas lire. Confie plutôt la partie concernée à un subagent qui utilise l'autre modèle.
 
-**Changer l'effort de la requête à chaque tour.** Ce changement peut invalider le cache des messages et, selon le modèle, celui des outils et du system prompt. Fixe l'effort au début de la session. Sur la Messages API et les modèles récents, un réglage d'effort par message (en bêta) évite cette perte. Si quelques tours seulement sont difficiles, tu peux aussi les confier à un sous-agent réglé sur un effort plus haut. Il travaille dans son propre contexte, donc le cache de la conversation principale reste valide.
+**Changer l'effort de la requête à chaque tour.** Ce changement peut invalider le cache des messages et, selon le modèle, celui des outils et du system prompt. Fixe l'effort au début de la session. Sur la Messages API et les modèles récents, un réglage d'effort par message (en bêta) évite cette perte. Si quelques tours seulement sont difficiles, tu peux aussi les confier à un subagent réglé sur un effort plus haut. Il travaille dans son propre contexte, donc le cache de la conversation principale reste valide.
 :::
 
 ### Thinking natif ou « réfléchis étape par étape »
 
-Demander à Claude d'écrire son raisonnement dans la réponse (*chain of thought*) était utile avant le thinking, et reste une solution de secours quand il est désactivé. Avec le thinking adaptatif (*adaptive thinking*), Claude décide quand et combien réfléchir, dans un espace à part, et l'effort en règle l'ampleur. Redemander ce raisonnement dans la réponse allonge la sortie et mélange brouillon et résultat. Sur certains modèles, la demande peut même être refusée.
+Demander à Claude d'écrire son raisonnement dans la réponse (*chain of thought*) était utile avant le thinking, et reste une solution de secours quand il est désactivé. Avec le adaptive thinking, Claude décide quand et combien réfléchir, dans un espace à part, et l'effort en règle l'ampleur. Redemander ce raisonnement dans la réponse allonge la sortie et mélange brouillon et résultat. Sur certains modèles, la demande peut même être refusée.
 
 Pour plus de réflexion, monte l'effort. Pour comprendre une décision, demande une **justification courte** dans un champ prévu. Pour suivre la dépense, lis le nombre de tokens de thinking dans `usage.output_tokens_details.thinking_tokens`. Si la réponse est coupée parce que le thinking a consommé la limite, relève `max_tokens` ou baisse l'effort.
 
@@ -186,7 +186,7 @@ Un seul modèle bien réglé est la référence (*baseline*). Chaque architectur
 
 | Architecture | Principe | Gagne quand | Échoue quand |
 |---|---|---|---|
-| **Routage** (*routing*) | Chaque type de tâche a son modèle et son effort | Ton application connaît déjà le type, par la route, l'écran ou la file | Il faut un classifieur pour deviner le type : il coûte et se trompe parfois |
+| **Routing** | Chaque type de tâche a son modèle et son effort | Ton application connaît déjà le type, par la route, l'écran ou la file | Il faut un classifier pour deviner le type : il coûte et se trompe parfois |
 | **Cascade** (*model cascade*) | Le petit modèle essaie, le grand reprend les échecs | Un signal d'échec fiable et bon marché existe (tests, schéma, total) | Le petit modèle échoue sans le dire, ou le second passage fait dépasser le p95 |
 | **Escalade d'effort** (*effort escalation*) | Le même modèle essaie à `low`, puis à `high` en cas d'échec | Ce signal d'échec existe, et un seul modèle suffit | Trop de tâches ont besoin de deux passages |
 | **Orchestrateur** (*orchestrator-workers*) | Un grand modèle délègue à de plus petits | Le travail est volumineux et se découpe en parts indépendantes, surtout s'il dépasse une fenêtre | Les étapes dépendent les unes des autres, ou tout tient dans une fenêtre |
@@ -218,7 +218,7 @@ Deux chiffres décident de la valeur d'une cascade : la part d'échecs que le co
 
 L'escalade d'effort suit la même logique. Sur les tâches de code du tableau précédent, Anthropic a calculé deux politiques. Tout lancer à `high` résout 95,3 % des tâches, pour 0,29 $ par tâche. Tout lancer à `low`, puis relancer les échecs à `high`, en résout environ 97 % pour 0,17 $. Retiens l'économie : le petit gain de réussite vient surtout du second essai. Les tests du benchmark donnaient le signal d'échec, et chaque échec attend deux passages.
 
-Le routage le plus simple est souvent le bon : l'endpoint « résumer un ticket » appelle Haiku, l'endpoint « analyser un incident » appelle Opus. Le type est connu avant l'appel, donc aucun classifieur n'est nécessaire.
+Le routing le plus simple est souvent le bon : l'endpoint « résumer un ticket » appelle Haiku, l'endpoint « analyser un incident » appelle Opus. Le type est connu avant l'appel, donc aucun classifier n'est nécessaire.
 
 ## Les agents longs : quatre mécanismes à ne pas confondre
 
@@ -227,13 +227,13 @@ Un agent qui travaille deux heures peut rencontrer quatre problèmes différents
 | Problème | Mécanisme | Ce qu'il fait | Ce qu'il perd ou coûte |
 |---|---|---|---|
 | L'agent raisonne trop peu, ou trop | **Effort** | Règle la profondeur et le nombre d'actions | Un effort plus haut est d'ordinaire plus lent et plus cher |
-| De vieux résultats encombrent la fenêtre de contexte | **Context editing** | Efface d'anciens résultats d'outils ou blocs de thinking | Claude ne voit plus le contenu effacé, et chaque effacement oblige à réécrire du cache |
+| De vieux résultats encombrent la context window | **Context editing** | Efface d'anciens résultats d'outils ou blocs de thinking | Claude ne voit plus le contenu effacé, et chaque effacement oblige à réécrire du cache |
 | La fenêtre est bientôt pleine | **Compaction** | Remplace les anciens échanges par un résumé | Les détails absents du résumé sont perdus |
 | L'agent oublie tout entre deux sessions | **Memory tool** | Lit et écrit des fichiers qui survivent à la session | Tu écris le code de stockage, et tu tiens les notes à jour |
 
 ```stack
 title: Trois mécanismes agissent sur la fenêtre, un seul survit à la session
-caption: Contenu de la fenêtre de contexte, avec des proportions d'exemple. L'effort n'apparaît pas : il règle le travail, pas la place.
+caption: Contenu de la context window, avec des proportions d'exemple. L'effort n'apparaît pas : il règle le travail, pas la place.
 row "Avant : la fenêtre est presque pleine"
 seg "Consignes" 14 claude
 seg "Anciens résultats d'outils" 36 danger
@@ -265,7 +265,7 @@ Quatre réglages se ressemblent. Deux seulement arrêtent vraiment quelque chose
 
 | Réglage | Portée | Claude le voit ? | Nature |
 |---|---|---|---|
-| **Effort** | Toute la sortie : thinking, texte, appels d'outils | Oui | Tendance, sans maximum |
+| **Effort** | Toute la sortie : thinking, texte, tool calls | Oui | Tendance, sans maximum |
 | `max_tokens` | Une réponse du modèle, thinking compris | Non | Arrêt garanti, même au milieu d'une phrase |
 | **Task budget** (en bêta) | Toute la boucle d'agent | Oui, avec un décompte | Indication : Claude règle son rythme et essaie de conclure à temps |
 | Plafond dans le harness | Ce que tu veux : tours, dollars, durée | Non, sauf si tu le dis | Arrêt garanti, vérifié entre deux appels |
@@ -308,7 +308,7 @@ Recopie ces quatre phrases dans l'[ADR](#/m/adr-handoff), le document qui garde 
 
 - **« Le modèle le plus capable »** est un piège quand l'énoncé fixe une latence ou un budget. Cherche la limite qu'il dépasse.
 - **« Le modèle le moins cher »** est un piège quand l'énoncé donne le coût d'une erreur. Fais le total.
-- **« Ajouter un routeur ou des sous-agents »** vient trop tôt si l'effort d'un seul modèle n'est pas encore réglé.
+- **« Ajouter un routeur ou des subagents »** vient trop tôt si l'effort d'un seul modèle n'est pas encore réglé.
 - **« Monter une cascade »** ne vaut rien sans signal d'échec vérifiable, et son second passage s'ajoute à la latence.
 - **« Mettre l'effort à `low` pour garantir moins de 2 000 tokens par réponse »** ne garantit rien. L'effort est une tendance, `max_tokens` est la limite.
 - **« Monter de tier »** ne remplace pas une information absente du contexte. Aucun modèle ne devine ta politique interne.
@@ -323,9 +323,9 @@ Recopie ces quatre phrases dans l'[ADR](#/m/adr-handoff), le document qui garde 
 | Qualité insuffisante, alors que tous les faits sont présents | Monte l'effort, puis prends le tier au-dessus à son effort par défaut |
 | Coût trop haut, qualité au-dessus du seuil | Baisse l'effort, puis descends d'un tier |
 | Erreur chère | Calcule le coût total : modèle + taux d'échec × coût d'un échec |
-| Type de tâche connu à l'avance | Route depuis l'application, sans classifieur |
+| Type de tâche connu à l'avance | Route depuis l'application, sans classifier |
 | Signal d'échec fiable, délai souple | Essaie une cascade ou une escalade d'effort |
-| Travail volumineux, en parts indépendantes | Utilise un orchestrateur et des sous-agents |
+| Travail volumineux, en parts indépendantes | Utilise un orchestrateur et des subagents |
 | Étapes dépendantes | Garde un seul modèle, à l'effort bien réglé |
 | Vieux résultats d'outils | Utilise le context editing, rarement, en effaçant beaucoup à la fois |
 | Fenêtre bientôt pleine | Utilise la compaction |

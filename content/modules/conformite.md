@@ -32,7 +32,7 @@ sources:
 - Une obligation devient utile quand tu l'écris en trois colonnes : l'exigence vérifiable, le **contrôle** d'architecture (*control*) et la **preuve** (*evidence*).
 - La **zero data retention** (ZDR) est un accord : une fois la réponse rendue, Anthropic ne garde ni les prompts ni les réponses, sauf exceptions (loi, abus). Elle ne couvre ni toutes les fonctions, ni tous les modèles, ni les services tiers que ton agent appelle. Une fonction qui garde un état, comme le traitement par lots (Batch) ou le dépôt de fichiers (Files), en sort en général.
 - Une requête qui réussit ne prouve pas qu'elle est couverte par l'accord. L'API ne bloque pas toujours une fonction non éligible.
-- Claude n'est qu'un des endroits où la donnée est copiée. Tes logs, ton index vectoriel, ta mémoire d'agent et tes serveurs MCP comptent autant.
+- Claude n'est qu'un des endroits où la donnée est copiée. Tes logs, ton index vectoriel, ta mémoire d'agent et tes MCP servers comptent autant.
 
 ::: note Ce que ce module n'est pas
 Il traite d'architecture. Dire si une loi s'applique, ou si une mesure suffit, revient à ton service juridique et à ton contrat. Les réglages cités ont été vérifiés le 26 décembre 2026. Relis les pages officielles avant de t'engager, car ils changent vite.
@@ -150,7 +150,7 @@ c -> f
 | Claude Platform on AWS | Anthropic | `inference_geo`, workspace geo non configurable |
 | Google Cloud, géré par Anthropic | Anthropic | `inference_geo` à chaque requête. Le workspace autorise toutes les zones et ce réglage est en lecture seule : le verrou se pose donc dans ta gateway |
 | Microsoft Foundry | Anthropic | Type de déploiement. `US Data Zone Standard` garde l'inférence aux États-Unis, mais il demande un modèle hébergé sur Azure. Sinon, seul `Global Standard` existe. Aucune zone n'est limitée à l'Union européenne, et `inference_geo` n'a pas d'effet |
-| Amazon Bedrock | AWS | Endpoint régional, ou profil d'inférence d'une géographie (UE par exemple), si ton modèle y est proposé. Fin 2026, Opus 5.5 et Sonnet 5.5 ont un profil européen, mais Opus 5.6 et Sonnet 5.6 n'en ont pas |
+| Amazon Bedrock | AWS | Endpoint régional, ou inference profile d'une géographie (UE par exemple), si ton modèle y est proposé. Fin 2026, Opus 5.5 et Sonnet 5.5 ont un profil européen, mais Opus 5.6 et Sonnet 5.6 n'en ont pas |
 | Google Cloud, géré par Google | Google | Endpoint d'un groupe de régions (`us` ou `eu`), ou d'une seule région pour les modèles plus anciens |
 
 Changer de surface a un prix : certaines fonctions n'existent pas partout. À ce jour, la Messages API de Bedrock n'offre par exemple ni recherche web ni exécution de code côté serveur. Quand la résidence est la **contrainte principale**, accepte ce compromis : perds la fonction, ou reconstruis-la chez toi. Voir [les surfaces et runtimes](#/m/surfaces-runtimes).
@@ -166,7 +166,7 @@ Sous un accord de ZDR (la documentation dit aujourd'hui « Legacy ZDR »), Anthr
 1. L'accord s'active **par organisation**, ou par abonnement Azure sur Foundry. Une nouvelle organisation du même groupe n'en hérite pas.
 2. Des exceptions subsistent : les obligations légales, et le contenu signalé par les systèmes de sécurité, qui peut être gardé jusqu'à deux ans.
 3. Il ne couvre que certaines fonctions et certains modèles.
-4. Il s'arrête à Anthropic. Un serveur MCP, un site ou un service **tiers** que l'agent appelle garde ce qu'il reçoit selon sa propre rétention.
+4. Il s'arrête à Anthropic. Un MCP server, un site ou un service **tiers** que l'agent appelle garde ce qu'il reçoit selon sa propre rétention.
 
 La quatrième limite passe facilement inaperçue, parce que l'appel part d'un agent « sous ZDR ». Imagine un agent qui envoie un contrat client à un outil de traduction externe. Anthropic ne garde rien, mais le traducteur garde le texte 90 jours, si ses conditions le prévoient. Ton outil d'observabilité pose la même question. Avant de promettre « rien n'est conservé », fais donc deux listes : chaque **fonction** Claude, à comparer au tableau d'éligibilité, et chaque **destinataire** hors d'Anthropic, à vérifier dans son propre contrat. Si un destinataire conserve trop, retire-le, ou ne lui envoie qu'un texte pseudonymisé, où une étiquette remplace chaque nom.
 
@@ -248,7 +248,7 @@ node c "Claude" claude
 node l "Traces et logs" data
 node m "Mémoire d'agent" data
 node i "Index vectoriel\ndocuments bruts" danger
-node t "Serveurs MCP\net outils tiers" ext
+node t "MCP servers\net outils tiers" ext
 u -> g "texte brut"
 g -> c "texte pseudonymisé"
 g -> l

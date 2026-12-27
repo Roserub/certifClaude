@@ -73,14 +73,14 @@ Un **fichier chaud** (*hot file*) est un fichier que toutes les unités veulent 
 | Fichier chaud | Parade |
 |---|---|
 | Lockfile | Les agents n'y touchent pas. Une seule étape ajoute les dépendances et le régénère |
-| Registre, index, table de routage | Chaque unité a son fichier, découvert automatiquement ou assemblé au build |
+| Registre, index, table de routing | Chaque unité a son fichier, découvert automatiquement ou assemblé au build |
 | Migrations de base de données | L'orchestrateur, qui lance les agents, attribue les numéros. Sinon, une seule unité possède le schéma |
 | Changelog | Chaque PR ajoute un fragment, assemblé à la release |
 | Code généré, snapshots de tests | On les régénère après le merge, sans jamais les fusionner à la main |
 
 ### La fiche que reçoit chaque agent
 
-Un sous-agent part d'un contexte neuf, sauf un *fork*, qui copie la conversation. Il reçoit en général le `CLAUDE.md`, mais il ne connaît ni la discussion ni le travail des autres agents. Donne-lui une fiche complète (*task spec*), versionnée dans le dépôt. En voici une. Son format est libre : ce sont tes agents et tes scripts qui la lisent.
+Un subagent part d'un contexte neuf, sauf un *fork*, qui copie la conversation. Il reçoit en général le `CLAUDE.md`, mais il ne connaît ni la discussion ni le travail des autres agents. Donne-lui une fiche complète (*task spec*), versionnée dans le dépôt. En voici une. Son format est libre : ce sont tes agents et tes scripts qui la lisent.
 
 ```yaml
 id: billing-http-client
@@ -126,7 +126,7 @@ Le pilote donne aussi les vrais chiffres du dimensionnement : durée d'une unit�
 
 ## Isoler avec des worktrees
 
-Un **worktree** git est un second dossier de travail, sur sa propre branche, qui partage l'historique du dépôt. Chaque agent travaille dans le sien, au lieu d'écraser les fichiers non commités d'un autre. Dans Claude Code, tu l'obtiens avec `claude --worktree <nom>` pour une session, et `isolation: "worktree"` pour un sous-agent. Une session lancée en arrière-plan avec `claude --bg` en reçoit un par défaut, avant de modifier un fichier. Une session ouverte que tu passes en arrière-plan avec `/background` continue d'écrire là où elle travaillait.
+Un **worktree** git est un second dossier de travail, sur sa propre branche, qui partage l'historique du dépôt. Chaque agent travaille dans le sien, au lieu d'écraser les fichiers non commités d'un autre. Dans Claude Code, tu l'obtiens avec `claude --worktree <nom>` pour une session, et `isolation: "worktree"` pour un subagent. Une session lancée en arrière-plan avec `claude --bg` en reçoit un par défaut, avant de modifier un fichier. Une session ouverte que tu passes en arrière-plan avec `/background` continue d'écrire là où elle travaillait.
 
 ```flow
 title: Un worktree sépare les fichiers et la branche, pas le reste
@@ -148,7 +148,7 @@ b <-> m
 | Autorisations Claude Code | « Oui, ne plus demander », accepté pour une commande, vaut dans tous les worktrees du dépôt, sauf sous Windows. Pour une modification de fichier, l'accord ne dure que la session | Des droits fixés d'avance dans les réglages du projet |
 | Réseau, identifiants, `$HOME` | Un agent agit avec les droits de tous | Une sandbox, un conteneur ou une session cloud par agent |
 
-Les autres protections sont dans [l'exécution sans surveillance](#/m/sans-surveillance) et [les garde-fous](#/m/garde-fous).
+Les autres protections sont dans [l'exécution sans surveillance](#/m/sans-surveillance) et [les guardrails](#/m/garde-fous).
 
 ### Ce qui manque dans un worktree neuf
 
@@ -200,7 +200,7 @@ Une question départage les options : **qui pilote ?**
 
 | Mécanisme | Qui pilote | Isolation des fichiers | À choisir quand |
 |---|---|---|---|
-| Sous-agents | Claude, dans la conversation | Un worktree chacun, si tu le demandes | Tu délègues quelques tâches dont seul le résumé compte |
+| Subagents | Claude, dans la conversation | Un worktree chacun, si tu le demandes | Tu délègues quelques tâches dont seul le résumé compte |
 | Agent team | Un agent chef (*lead*), qui répartit le travail et échange des messages | **Aucune** : à toi de répartir les fichiers | Les agents doivent échanger ou se contredire |
 | Dynamic workflow | Un script | Un worktree par agent, si le script le demande | Des dizaines d'unités se ressemblent, surtout si l'opération se refera |
 | Sessions en arrière-plan et agent view | Toi | Un worktree par session lancée en arrière-plan, par défaut | Tu veux suivre plusieurs tâches sans lien sur un seul écran |
@@ -213,11 +213,11 @@ x "Les agents doivent se parler" "non" "oui"
 y "Nombre d'unités" "quelques-unes" "des dizaines"
 tl "Dynamic workflow" "Un script distribue le travail. Exemple : 180 composants à migrer." ok
 tr "Redécouper d'abord" "Tant d'échanges cachent un contrat manquant. Fige-le, et tu reviens à la case de gauche." danger
-bl "Sous-agents" "Claude délègue et reçoit des rapports. Exemple : explorer trois modules."
+bl "Subagents" "Claude délègue et reçoit des rapports. Exemple : explorer trois modules."
 br "Agent team" "Les agents confrontent leurs idées. Exemple : trois théories sur une même panne."
 ```
 
-**Sous-agents.** Chacun a son propre contexte et ne renvoie que son rapport. Tous les rapports arrivent dans la conversation qui les a lancés : cinquante rapports détaillés rempliraient son contexte. La commande `/batch` applique ce mécanisme à un grand changement : elle le découpe en 5 à 30 unités, te soumet le plan, puis confie chaque unité à un sous-agent dans son worktree.
+**Subagents.** Chacun a son propre contexte et ne renvoie que son rapport. Tous les rapports arrivent dans la conversation qui les a lancés : cinquante rapports détaillés rempliraient son contexte. La commande `/batch` applique ce mécanisme à un grand changement : elle le découpe en 5 à 30 unités, te soumet le plan, puis confie chaque unité à un subagent dans son worktree.
 
 **Agent teams** (fonction expérimentale, désactivée par défaut, absente de `claude -p`). Un chef et des coéquipiers (*teammates*), tous des sessions complètes, s'écrivent directement. Ils peuvent aussi partager une liste de tâches avec dépendances. Avec les modèles récents, cette liste est désactivée par défaut : la variable `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` l'active. Deux hooks imposent un contrôle qualité en sortant avec le code 2. `TeammateIdle` renvoie au travail un coéquipier qui allait s'arrêter. `TaskCompleted`, utile seulement avec la liste, empêche de marquer une tâche terminée tant que ses tests sont rouges. Chaque coéquipier est une session entière, donc le coût en tokens grimpe vite.
 
@@ -276,7 +276,7 @@ o -> l "prête, sans branche"
 o -> s "autre cas"
 ```
 
-Le nom de branche, dérivé de l'identifiant d'unité, sert de clé d'idempotence (*idempotency key*) : il évite de lancer deux fois la même unité. Dans un même dépôt, worktrees compris, `git worktree add -b` refuse une branche qui existe déjà. En revanche, `claude --worktree <nom>` rouvre le worktree existant sans erreur. Entre deux clones ou deux sessions cloud, chacun peut créer la branche chez lui, et le doublon n'apparaît qu'au second push, que Git refuse. L'orchestrateur regarde donc les branches distantes avant de lancer un agent.
+Le nom de branche, dérivé de l'identifiant d'unité, sert de idempotency key : il évite de lancer deux fois la même unité. Dans un même dépôt, worktrees compris, `git worktree add -b` refuse une branche qui existe déjà. En revanche, `claude --worktree <nom>` rouvre le worktree existant sans erreur. Entre deux clones ou deux sessions cloud, chacun peut créer la branche chez lui, et le doublon n'apparaît qu'au second push, que Git refuse. L'orchestrateur regarde donc les branches distantes avant de lancer un agent.
 
 ## Intégrer : l'ordre, la file, l'agent d'intégration
 
@@ -401,7 +401,7 @@ Quand la revue est le goulot, n'ajoute pas d'agents. Réduis la taille des PR, r
 
 ## Lire les pannes de flotte dans la télémétrie
 
-Une panne de flotte se voit en comparant les agents. Mets un identifiant de flotte et d'unité sur chaque trace. Une session Claude Code lit ces identifiants dans la variable `OTEL_RESOURCE_ATTRIBUTES`. Les sous-agents d'une même session partagent cette valeur : l'attribut `agent_id` les distingue. Demande-toi ensuite **combien d'unités sont touchées**.
+Une panne de flotte se voit en comparant les agents. Mets un identifiant de flotte et d'unité sur chaque trace. Une session Claude Code lit ces identifiants dans la variable `OTEL_RESOURCE_ATTRIBUTES`. Les subagents d'une même session partagent cette valeur : l'attribut `agent_id` les distingue. Demande-toi ensuite **combien d'unités sont touchées**.
 
 ```flow
 title: Le nombre d'unités touchées oriente vers la cause
@@ -425,7 +425,7 @@ p -> rl "mêmes erreurs 429"
 | Panne | Signature dans les données | Cause habituelle | Remède |
 |---|---|---|---|
 | Travail en double (*duplicate work*) | Deux unités écrivent les mêmes fichiers, avec des diffs semblables | Les unités se recouvrent, ou deux agents ont pris la même tâche | Une seule unité par fichier, et une tâche marquée « prise » avant de commencer |
-| Boucle | Le même appel d'outil revient, les tokens montent, le diff ne change pas | Le critère de fin est inatteignable, ou un test est cassé hors du périmètre | Couper après N répétitions, corriger le critère |
+| Boucle | Le même tool call revient, les tokens montent, le diff ne change pas | Le critère de fin est inatteignable, ou un test est cassé hors du périmètre | Couper après N répétitions, corriger le critère |
 | Dérive de périmètre | Le diff touche des fichiers absents de la fiche, ou fait plus de cinq fois la taille médiane | La fiche est vague, ou le contrat incomplet | Contrôler le périmètre (hook et CI), compléter le contrat |
 | Agent bloqué | Aucun événement depuis X minutes, et la session est à l'état `blocked` dans `claude agents --json` | Personne ne répond à une demande d'autorisation, ou une dépendance n'est pas fusionnée | Accorder les droits d'avance, attendre les dépendances avant de lancer |
 | Conflits en série | Le même fichier revient dans la plupart des conflits | Un fichier chaud a été oublié | Le retirer aux agents, le générer à l'intégration |
@@ -482,7 +482,7 @@ Le nombre de PR ouvertes, de lignes produites ou d'agents actifs ne mesure que l
 | Worktree | Isole les fichiers et la branche, pas les ports, la base ni les droits |
 | Worktree neuf | Copier la configuration avec `.worktreeinclude`, installer les dépendances depuis le lockfile |
 | Avant une vague | Fusionner le contrat, faire un `git fetch`, puis lancer |
-| Qui pilote | Sous-agents : Claude. Agent team : un agent chef. Dynamic workflow : un script. Agent view : toi |
+| Qui pilote | Subagents : Claude. Agent team : un agent chef. Dynamic workflow : un script. Agent view : toi |
 | Rejouer la flotte | L'état se lit dans Git, le nom de branche dérive de l'unité |
 | Stratégie de fusion | Directe dans `main` si chaque unité est livrable seule. Branche d'intégration courte si l'ensemble doit entrer d'un bloc |
 | Conflits | Textuel (git le voit), sémantique (file de merge), d'intention (découpage et revue). Leur nombre suit le carré des PR ouvertes |

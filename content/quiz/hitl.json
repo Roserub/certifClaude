@@ -38,7 +38,7 @@
     },
     {
       "q": "Quand `canUseTool` n'est-il pas appelé ?",
-      "a": "En général, quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refus ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
+      "a": "En général, quand une étape précédente a déjà tranché : outil dans `allowedTools`, mode `bypassPermissions`, règle de refusal ou décision d'un hook. En mode `dontAsk`, l'appel est refusé sans le consulter."
     },
     {
       "q": "À quoi sert la réponse `defer` d'un hook `PreToolUse` ?",
@@ -50,7 +50,7 @@
     },
     {
       "q": "Quelles cinq voies peuvent éviter un gate posé sur un outil ?",
-      "a": "Une règle d'autorisation large, un outil équivalent (Bash, autre outil MCP), un sous-agent, une reprise avec l'ancien accord, un changement de mode. On contrôle dans le service qui agit, puis on teste chaque voie."
+      "a": "Une règle d'autorisation large, un outil équivalent (Bash, autre outil MCP), un subagent, une reprise avec l'ancien accord, un changement de mode. On contrôle dans le service qui agit, puis on teste chaque voie."
     }
   ],
   "questions": [
@@ -80,7 +80,7 @@
         {"t": "Retirer `mcp__billing__*` de `allowedTools`, et garder `canUseTool`", "ok": false, "why": "Une règle `allow` d'une filiale approuverait encore l'outil avant `canUseTool`. Suffisant si `allowedTools` était la seule source de règles."},
         {"t": "Fixer `settingSources` à `[]`, et garder le contrôle dans `canUseTool`", "ok": false, "why": "`allowedTools` approuverait toujours l'outil d'avance. Nécessaire quand l'agent travaille sur un dépôt inconnu."},
         {"t": "Déplacer la demande d'accord dans un hook `PreToolUse`", "ok": true, "why": "Le hook passe avant toutes les règles, d'où qu'elles viennent, et voit chaque appel. Une règle d'autorisation tranche avant `canUseTool`."},
-        {"t": "Déplacer la demande d'accord dans une elicitation du serveur MCP", "ok": false, "why": "Le contrôle dépendrait alors du serveur d'un prestataire. L'elicitation sert à un serveur qui a besoin d'une précision."}
+        {"t": "Déplacer la demande d'accord dans une elicitation du MCP server", "ok": false, "why": "Le contrôle dépendrait alors du serveur d'un prestataire. L'elicitation sert à un serveur qui a besoin d'une précision."}
       ],
       "takeaway": "`canUseTool` passe en dernier. Une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
     },
@@ -91,7 +91,7 @@
         {"t": "Lier l'accord à une empreinte des paramètres exacts", "ok": true, "why": "Le nouveau compte donne une autre empreinte. L'ancien accord ne s'applique plus."},
         {"t": "Faire expirer chaque accord au bout de 24 heures", "ok": false, "why": "Le paiement est parti au bout de deux heures. Bonne mesure contre un accord oublié."},
         {"t": "Comparer, au moment de payer, le compte cible au compte approuvé", "ok": true, "why": "Le contrôle a lieu au moment de l'effet, dans le code. L'écart bloque le paiement."},
-        {"t": "Donner à chaque paiement une clé d'idempotence", "ok": false, "why": "Le paiement n'est parti qu'une fois. Bonne mesure contre un doublon après une reprise."}
+        {"t": "Donner à chaque paiement une idempotency key", "ok": false, "why": "Le paiement n'est parti qu'une fois. Bonne mesure contre un doublon après une reprise."}
       ],
       "takeaway": "Un accord vaut pour des paramètres exacts, et on le vérifie au moment d'exécuter."
     },
@@ -100,8 +100,8 @@
       "options": [
         {"t": "Imposer 30 secondes d'attente avant d'activer le bouton d'accord", "ok": false, "why": "L'attente freine les clics, sans prouver que quelqu'un lit. Elle ne dit rien non plus de la fiabilité de l'agent."},
         {"t": "Remplacer les cas mécaniques par une règle, puis recompter les accords", "ok": false, "why": "Le volume baisse, mais un taux élevé resterait ambigu. Bon remède une fois la fatigue établie."},
-        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refus", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
-        {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refus sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
+        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refusals", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
+        {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refusals sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
       ],
       "takeaway": "Un taux d'accord élevé est ambigu ; des cas témoins disent si le gate est encore lu."
     },
@@ -116,7 +116,7 @@
       "takeaway": "Une attente longue s'enregistre : on suspend la session, le processus s'arrête, puis on reprend."
     },
     {
-      "id": "hitl-07", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Une application utilise les Managed Agents. L'outil de paiement est en `always_ask`, les autres en `auto`. L'application répond `allow` à chaque appel d'outil reçu. Les paiements passent, mais beaucoup de confirmations d'autres outils échouent avec une erreur 400. Que corriger ?",
+      "id": "hitl-07", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Une application utilise les Managed Agents. L'outil de paiement est en `always_ask`, les autres en `auto`. L'application répond `allow` à chaque tool call reçu. Les paiements passent, mais beaucoup de confirmations d'autres outils échouent avec une erreur 400. Que corriger ?",
       "options": [
         {"t": "Confirmer seulement les appels de l'outil de paiement", "ok": false, "why": "En `auto`, le serveur peut aussi soumettre un appel, qui resterait sans réponse. Bon choix si les autres étaient en `always_allow`."},
         {"t": "Confirmer avec l'identifiant du bloc `tool_use` de Claude", "ok": false, "why": "La confirmation attend l'identifiant de l'événement, et les paiements passent déjà avec lui."},
@@ -130,21 +130,21 @@
       "options": [
         {"t": "Publier le nouveau prix et le faire relire dans l'heure", "ok": false, "why": "Des clients peuvent commander au mauvais prix entre-temps. Bonne pratique pour une description, qu'on corrige sans dommage."},
         {"t": "Laisser l'agent traiter les fiches sans changement de prix", "ok": true, "why": "Seules les étapes dépendantes attendent. Le reste avance sans risque."},
-        {"t": "Accepter une demande restée quatre heures sans réponse", "ok": false, "why": "Le silence veut dire que personne n'a regardé. Sans réponse, le défaut reste le refus."},
+        {"t": "Accepter une demande restée quatre heures sans réponse", "ok": false, "why": "Le silence veut dire que personne n'a regardé. Sans réponse, le défaut reste le refusal."},
         {"t": "Transmettre la demande à un second responsable à mi-délai", "ok": true, "why": "Une demande oubliée trouve quelqu'un d'autre. La décision reste humaine."},
         {"t": "Laisser passer les prix que Claude juge sûrs à plus de 95 %", "ok": false, "why": "Ce score n'est pas calibré. Bien calibré, il peut servir à trier la relecture d'actions réversibles."}
       ],
-      "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision et escalade. Un silence reste un refus."
+      "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision et escalade. Un silence reste un refusal."
     },
     {
       "id": "hitl-09", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Un opérateur interrompt un agent pendant l'envoi d'une commande de 12 000 euros, déjà approuvée. Il lui demande ensuite de reprendre. L'agent n'a jamais reçu le résultat du premier appel et relance la commande. Deux commandes identiques apparaissent chez le fournisseur. Quelle mesure évite ce doublon ?",
       "options": [
         {"t": "Demander un nouvel accord humain à chaque reprise de session", "ok": false, "why": "La personne ignore aussi que le premier appel a abouti. Bonne mesure si les paramètres avaient changé."},
-        {"t": "Donner à la commande une clé d'idempotence, reprise à chaque essai", "ok": true, "why": "Le fournisseur reconnaît la même opération et ne crée qu'une commande, même si l'appel est rejoué."},
+        {"t": "Donner à la commande une idempotency key, reprise à chaque essai", "ok": true, "why": "Le fournisseur reconnaît la même opération et ne crée qu'une commande, même si l'appel est rejoué."},
         {"t": "Lier l'accord à une empreinte des paramètres de la commande", "ok": false, "why": "Les deux appels ont les mêmes paramètres, donc la même empreinte. Bonne mesure contre un montant modifié."},
         {"t": "Relire l'historique de la conversation avant de relancer l'appel", "ok": false, "why": "L'historique ne contient aucun résultat. C'est le système du fournisseur qu'il faut interroger."}
       ],
-      "takeaway": "Interrompre l'agent n'annule pas l'effet déjà parti : clé d'idempotence, puis vérification de l'état réel."
+      "takeaway": "Interrompre l'agent n'annule pas l'effet déjà parti : idempotency key, puis vérification de l'état réel."
     },
     {
       "id": "hitl-10", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un relecteur valide des virements à partir d'un paragraphe où l'agent explique sa demande. Il a accepté un virement vers le compte d'un fraudeur. La facture, d'apparence normale, contenait des instructions cachées, que l'agent a suivies. Son explication paraissait solide. Qu'ajouter en priorité à cet écran ?",
@@ -161,7 +161,7 @@
       "options": [
         {"t": "Étendre le hook à Bash, et chercher `delete` dans chaque commande", "ok": false, "why": "Le script peut cacher l'appel dans un fichier ou sous un autre nom. Bon complément, qui arrête plus tôt les cas simples."},
         {"t": "Déplacer la demande d'accord dans `canUseTool`, pour tous les outils", "ok": false, "why": "`canUseTool` passe après les règles d'autorisation, donc il voit moins d'appels que le hook. Il convient quand aucune règle n'approuve l'outil d'avance."},
-        {"t": "Faire refuser par le CRM toute suppression sans preuve d'accord", "ok": true, "why": "Le script, l'outil MCP et un futur sous-agent finissent tous dans le CRM. Le contrôle y porte sur l'effet, pas sur le nom d'un outil."},
+        {"t": "Faire refuser par le CRM toute suppression sans preuve d'accord", "ok": true, "why": "Le script, l'outil MCP et un futur subagent finissent tous dans le CRM. Le contrôle y porte sur l'effet, pas sur le nom d'un outil."},
         {"t": "Interdire dans le system prompt les suppressions par script", "ok": false, "why": "Une consigne oriente Claude sans rien bloquer. Utile pour qu'il choisisse l'outil prévu, en plus d'un vrai contrôle."}
       ],
       "takeaway": "Un gate sur un outil laisse les autres chemins ouverts. Contrôle l'effet, dans le service qui agit."

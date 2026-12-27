@@ -51,7 +51,7 @@
       "id": "adr-04", "obj": ["A6.2"], "type": "single", "level": 3, "stem": "Un ADR laisse un agent clore des alertes mineures, jour et nuit. L'agent prend 93 % de bonnes décisions sur 400 cas, pour un plancher de 90 %. En cas de doute, il passe la main à l'opérateur. Dans les notes, l'exploitation dit : « Personne ne prend la main entre 22 h et 6 h. » Quelle correction demander en premier ?",
       "options": [
         {"t": "Ajouter au taux de 93 % son intervalle de confiance", "ok": false, "why": "L'ADR y gagnerait en honnêteté, mais les doutes de la nuit iraient encore à une personne absente. À demander ensuite."},
-        {"t": "Laisser les alertes douteuses ouvertes jusqu'au matin", "ok": true, "why": "Le seul garde-fou prévu est une personne absente la nuit. Pour des alertes mineures, attendre 6 h est un défaut sûr."},
+        {"t": "Laisser les alertes douteuses ouvertes jusqu'au matin", "ok": true, "why": "Le seul guardrail prévu est une personne absente la nuit. Pour des alertes mineures, attendre 6 h est un défaut sûr."},
         {"t": "Relever le plancher à 95 % pour les décisions de nuit", "ok": false, "why": "Un agent meilleur aurait encore des doutes, et personne pour les traiter. Utile si une erreur coûtait plus cher la nuit."},
         {"t": "Élargir les cas de doute transmis à l'opérateur", "ok": false, "why": "Plus d'alertes partiraient vers un poste vide. Bon réglage aux heures où l'opérateur est là."}
       ],
@@ -72,7 +72,7 @@
       "options": [
         {"t": "La liste des dépendances, avec leur version et leur rôle", "ok": false, "why": "L'exploitation peut la refaire en lisant le code. À écrire vite, mais sans retenir l'équipe projet pour cela."},
         {"t": "Le jeu de test, sa commande et le seuil accepté", "ok": true, "why": "Dans deux mois, l'exploitation devra valider un autre modèle. « Validée par le métier » ne se relance pas, et ni le code ni les traces ne disent ce que le métier accepte."},
-        {"t": "Le tableau de bord des refus, des coûts et de la latence", "ok": false, "why": "Ces mesures se tirent des traces, que l'exploitation peut lire. Il serait prioritaire si rien n'était tracé."},
+        {"t": "Le tableau de bord des refusals, des coûts et de la latence", "ok": false, "why": "Ces mesures se tirent des traces, que l'exploitation peut lire. Il serait prioritaire si rien n'était tracé."},
         {"t": "Les options écartées, avec la raison de chaque rejet", "ok": false, "why": "Bon à recueillir avant vendredi, mais personne n'en aura besoin sous pression. Elles servent le jour où l'on rouvre la décision."}
       ],
       "takeaway": "Réclame d'abord ce que l'équipe ne peut pas reconstruire et dont elle aura besoin à une échéance. Sans eval ni seuil, aucun changement de modèle n'est possible."
@@ -91,9 +91,9 @@
       "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "À 2 h du matin, la part de réponses en `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. Le trafic est normal, et l'API ne renvoie ni 429 ni 529. Depuis 18 h, les traces portent l'étiquette `support-42`. Avant, elles portaient `support-41`. Qu'est-ce que l'astreinte doit trouver dans le dossier pour agir ?",
       "options": [
         {"t": "La version précédente de la configuration, et la commande pour la remettre", "ok": true, "why": "La hausse suit un changement de version, quel que soit l'élément modifié. Un rollback rend le service cette nuit, et l'enquête attend le matin."},
-        {"t": "La page d'état du fournisseur, et la commande du mode dégradé", "ok": false, "why": "Un refus est une réponse valide de l'API, pas une panne. Bon runbook pour une hausse des 529."},
+        {"t": "La page d'état du fournisseur, et la commande du mode dégradé", "ok": false, "why": "Un refusal est une réponse valide de l'API, pas une panne. Bon runbook pour une hausse des 529."},
         {"t": "Le compteur de rate limits, et la commande qui réduit la concurrence", "ok": false, "why": "Aucune requête n'est rejetée pour un quota. Bon runbook pour une hausse des 429."},
-        {"t": "La liste des outils de l'agent, et la commande qui coupe chacun", "ok": false, "why": "Un refus ne déclenche aucune action nuisible. Bon runbook quand l'agent abîme des données."}
+        {"t": "La liste des outils de l'agent, et la commande qui coupe chacun", "ok": false, "why": "Un refusal ne déclenche aucune action nuisible. Bon runbook quand l'agent abîme des données."}
       ],
       "takeaway": "Prompt, modèle et outils forment une configuration versionnée. Sans version précédente à remettre, l'astreinte est bloquée."
     },

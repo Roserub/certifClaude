@@ -13,7 +13,7 @@
       "a": "Une erreur qui arrive au milieu d'un stream, après le HTTP 200. Ton code doit la détecter."
     },
     {
-      "q": "Quand a-t-on le droit d'exécuter un appel d'outil ?",
+      "q": "Quand a-t-on le droit d'exécuter un tool call ?",
       "a": "Seulement quand `stop_reason` vaut `tool_use`. Après `max_tokens`, `refusal` ou un schéma raté, le bloc peut être incomplet."
     },
     {
@@ -22,14 +22,14 @@
     },
     {
       "q": "Quels échecs déclenchent le server-side fallback ?",
-      "a": "Seulement les refus d'un classifieur de sûreté. Un 429, un 529 ou une erreur serveur du premier modèle revient tel quel."
+      "a": "Seulement les refusals d'un classifier de sûreté. Un 429, un 529 ou une erreur serveur du premier modèle revient tel quel."
     },
     {
       "q": "Quel 429 ne doit jamais être réessayé ?",
       "a": "Celui dont le code est `enforced_spend_limit_reached` : le plafond de dépense mensuel. Il n'a pas de `retry-after`."
     },
     {
-      "q": "Pourquoi l'identifiant du bloc `tool_use` est-il une clé d'idempotence incomplète ?",
+      "q": "Pourquoi l'identifiant du bloc `tool_use` est-il une idempotency key incomplète ?",
       "a": "Il protège quand le harness rejoue le même appel. Si Claude redemande l'action, l'identifiant est nouveau et le doublon passe. Il faut une clé d'intention métier."
     },
     {
@@ -38,7 +38,7 @@
     },
     {
       "q": "Quelles erreurs ne doivent pas ouvrir un circuit breaker vers Claude ?",
-      "a": "Les refus et les 400, qui dépendent de la requête, et les 429 de quota, qui dépendent de ton débit. Aucun ne dit que le service est en panne. Un seul utilisateur pourrait sinon couper le service pour tous."
+      "a": "Les refusals et les 400, qui dépendent de la requête, et les 429 de quota, qui dépendent de ton débit. Aucun ne dit que le service est en panne. Un seul utilisateur pourrait sinon couper le service pour tous."
     },
     {
       "q": "Quelle est la troisième couche de retry propre aux agents ?",
@@ -66,22 +66,22 @@
         {
           "t": "Poser une option chez les trois, puis les confirmer ensemble si tout est accordé",
           "ok": true,
-          "why": "Un refus arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
+          "why": "Un refusal arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
         },
         {
-          "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refus",
+          "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refusal",
           "ok": false,
-          "why": "Aucune des trois commandes ne s'annule, donc un refus ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
+          "why": "Aucune des trois commandes ne s'annule, donc un refusal ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
         },
         {
-          "t": "Envoyer une clé d'idempotence à chaque fournisseur, puis relancer les demandes en échec",
+          "t": "Envoyer une idempotency key à chaque fournisseur, puis relancer les demandes en échec",
           "ok": false,
-          "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refus du fournisseur ne cède pas à une relance."
+          "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refusal du fournisseur ne cède pas à une relance."
         },
         {
           "t": "Enregistrer chaque étape dans un journal, puis reprendre le dossier à l'étape refusée",
           "ok": false,
-          "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refus, avec un contrat déjà signé."
+          "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refusal, avec un contrat déjà signé."
         }
       ],
       "takeaway": "Plusieurs services sans transaction commune : des options confirmées ensemble si elles existent. Sinon, l'irréversible en dernier et une compensation par étape."
@@ -96,7 +96,7 @@
       "stem": "Depuis 25 minutes, ton service reçoit des erreurs 529 sur Opus. Haiku, qui passe tes evals sur cette tâche, répond normalement. Tes en-têtes `anthropic-ratelimit-*` montrent 70 % de quota restant. Le SDK épuise ses tentatives sur chaque requête. Quelle action a le plus de chances de rétablir le service ?",
       "options": [
         {
-          "t": "Demander un palier d'usage supérieur, avec un quota plus large",
+          "t": "Demander un usage tier supérieur, avec un quota plus large",
           "ok": false,
           "why": "Un quota plus large répond à un 429, quand ton organisation atteint sa limite. Il reste 70 % de la tienne."
         },
@@ -125,7 +125,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent règle des fournisseurs. Une facture se paie parfois en plusieurs échéances du même montant. Après un timeout de la banque, Claude redemande parfois le virement, avec un libellé un peu différent, et le fournisseur est payé deux fois. Quelle clé d'idempotence ton code doit-il envoyer à la banque ?",
+      "stem": "Un agent règle des fournisseurs. Une facture se paie parfois en plusieurs échéances du même montant. Après un timeout de la banque, Claude redemande parfois le virement, avec un libellé un peu différent, et le fournisseur est payé deux fois. Quelle idempotency key ton code doit-il envoyer à la banque ?",
       "options": [
         {
           "t": "L'identifiant du bloc `tool_use`",
@@ -148,7 +148,7 @@
           "why": "Le libellé change d'un appel à l'autre, donc l'empreinte aussi. Elle ne tient que pour un rappel mot pour mot."
         }
       ],
-      "takeaway": "La clé d'idempotence identifie l'intention métier, pas la tentative ni l'appel du modèle."
+      "takeaway": "La idempotency key identifie l'intention métier, pas la tentative ni l'appel du modèle."
     },
     {
       "id": "fiabilite-04",
@@ -264,7 +264,7 @@
         {
           "t": "Renvoyer les demandes refusées à un autre modèle déjà évalué",
           "ok": true,
-          "why": "Le refus dépend de la demande et du modèle. Chaque modèle a ses propres protections, donc un autre peut répondre."
+          "why": "Le refusal dépend de la demande et du modèle. Chaque modèle a ses propres protections, donc un autre peut répondre."
         },
         {
           "t": "Ouvrir un circuit breaker dès que 2 % des réponses sont vides",
@@ -274,15 +274,15 @@
         {
           "t": "Relever `max_tokens`, que le thinking épuise avant le texte",
           "ok": false,
-          "why": "Le `stop_reason` vaudrait alors `max_tokens`. Ici, un classifieur a décliné la demande."
+          "why": "Le `stop_reason` vaudrait alors `max_tokens`. Ici, un classifier a décliné la demande."
         },
         {
           "t": "Retirer du prompt la consigne d'écrire le raisonnement en entier",
           "ok": false,
-          "why": "C'est le remède à un refus de catégorie `reasoning_extraction`. La catégorie affichée est `cyber`."
+          "why": "C'est le remède à un refusal de catégorie `reasoning_extraction`. La catégorie affichée est `cyber`."
         }
       ],
-      "takeaway": "Un refus légitime se traite par un autre modèle, et se compte à part des erreurs."
+      "takeaway": "Un refusal légitime se traite par un autre modèle, et se compte à part des erreurs."
     },
     {
       "id": "fiabilite-08",
@@ -337,12 +337,12 @@
           "why": "3 × 3 × 3 font les 27 appels. Une seule couche bornée ramène la demande à trois."
         },
         {
-          "t": "Demander un palier d'usage supérieur, pour absorber les tentatives",
+          "t": "Demander un usage tier supérieur, pour absorber les tentatives",
           "ok": false,
-          "why": "Un 529 ne dépend pas de ton quota. Un palier d'usage plus haut laisserait passer encore plus d'appels perdus."
+          "why": "Un 529 ne dépend pas de ton quota. Un usage tier plus haut laisserait passer encore plus d'appels perdus."
         },
         {
-          "t": "Joindre une clé d'idempotence à chaque appel des trois couches",
+          "t": "Joindre une idempotency key à chaque appel des trois couches",
           "ok": false,
           "why": "La clé évite qu'une action soit faite deux fois. Elle ne réduit pas le nombre d'appels à Claude."
         },

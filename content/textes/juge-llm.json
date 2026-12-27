@@ -53,7 +53,7 @@
      },
      {
       "b": "La marche à suivre est claire ?",
-      "s": "Aucune expression régulière ne sait le dire : un juge LLM, un modèle qui note la réponse d'un autre.",
+      "s": "Aucune expression régulière ne sait le dire : un LLM-as-judge, un modèle qui note la réponse d'un autre.",
       "oui": [
        1
       ]
@@ -201,7 +201,7 @@
     "cas": [
      {
       "b": "A gagne 58, puis 41 en second",
-      "s": "Biais de position. Juge dans les deux ordres, et compte une égalité quand le verdict change.",
+      "s": "Position bias. Juge dans les deux ordres, et compte une égalité quand le verdict change.",
       "oui": [
        0
       ]
@@ -230,7 +230,7 @@
     ],
     "retenir": [
      "Paire de contrôle : un seul facteur change. Si le verdict bouge au-delà du bruit, c'est un biais.",
-     "Les autres biais : mise en forme (retire-la avant de juger) et dérive (le juge change avec le temps : lot étalon).",
+     "Les autres biais : mise en forme (retire-la avant de juger) et dérive (le juge change avec le temps : anchor set).",
      "Demander au juge d'être impartial ne corrige pas la position : il faut inverser l'ordre."
     ],
     "schema": true
@@ -411,13 +411,13 @@
     ],
     "retenir": [
      "Défaut rare : à 2 % de mauvaises, avec 90 % détectées et 5 % rejetées à tort, seuls 27 % des blocages sont justifiés.",
-     "Ordre : il observe, il conseille, puis il bloque. Prévois un recours et un lot étalon rejoué.",
+     "Ordre : il observe, il conseille, puis il bloque. Prévois un recours et un anchor set rejoué.",
      "Donne au juge la demande, le livrable et la rubric, pas la conversation de l'agent noté."
     ],
     "schema": true
    }
   },
-  "la-derive-du-juge": {
+  "la-judge-drift": {
    "dessin": "boussole",
    "accroche": "Le score baisse. Et si c'était le juge ?",
    "lien": "Même autorisé à bloquer, le juge peut changer sans prévenir. Il faut le surveiller.",
@@ -439,7 +439,7 @@
     ],
     "cas": [
      {
-      "b": "Rejouer le lot étalon figé",
+      "b": "Rejouer le anchor set figé",
       "s": "Rien n'y change : une baisse de l'accord au-delà du bruit vient du juge.",
       "oui": [
        0
@@ -462,7 +462,7 @@
     ],
     "retenir": [
      "Dérive (judge drift) : modèle, rubric, effort, réponses notées, experts ou infrastructure peuvent la causer.",
-     "Lot étalon : 100 à 200 réponses figées, dont au moins 50 mauvaises, avec notes humaines, rejoué à intervalle fixe et à chaque changement."
+     "Anchor set : 100 à 200 réponses figées, dont au moins 50 mauvaises, avec notes humaines, rejoué à intervalle fixe et à chaque changement."
     ],
     "schema": true
    }
@@ -478,7 +478,7 @@
   "juge-03": "calibrer-sur-des-humains",
   "juge-04": "les-biais-et-leurs-parades",
   "juge-05": "quand-lui-donner-un-pouvoir-de-blocage",
-  "juge-06": "la-derive-du-juge",
+  "juge-06": "la-judge-drift",
   "juge-07": "l-accord-entre-annotateurs",
   "juge-08": "les-biais-et-leurs-parades",
   "juge-09": "ecrire-la-rubric",
@@ -488,7 +488,7 @@
   "Objection ! Retenue contre ta réponse.",
   "Le tribunal a délibéré. C'est non.",
   "Une case rouge de plus dans ta matrice 2x2.",
-  "Tu as pris la plus longue ? Biais de verbosité.",
+  "Tu as pris la plus longue ? Verbosity bias.",
   "Ta réponse retourne en shadow : elle note, personne ne voit.",
   "Un juge qui dit toujours oui t'aurait donné raison."
  ],

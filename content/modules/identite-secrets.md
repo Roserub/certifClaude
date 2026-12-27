@@ -47,7 +47,7 @@ sources:
 
 ## Trois identités dans une seule requête
 
-Marie demande à un assistant : « Quelles factures sont en retard ? » Derrière cette phrase, trois identités se croisent : Marie, ton application, et le serveur MCP qui interroge la comptabilité. Dans ce module, un **token** est une preuve d'accès temporaire (*access token*), pas l'unité de texte que facture l'API.
+Marie demande à un assistant : « Quelles factures sont en retard ? » Derrière cette phrase, trois identités se croisent : Marie, ton application, et le MCP server qui interroge la comptabilité. Dans ce module, un **token** est une preuve d'accès temporaire (*access token*), pas l'unité de texte que facture l'API.
 
 ```flow
 title: Chaque saut présente son propre token
@@ -56,7 +56,7 @@ dir: TB
 node u "Marie\ngroupe finance" human
 node app "Ton application\nl'agent tourne ici" code
 node api "API Claude" claude
-node mcp "Serveur MCP\nfactures" code
+node mcp "MCP server\nfactures" code
 node sys "Comptabilité" data
 u -> app "session de Marie"
 app <-> api "token de l'application"
@@ -84,12 +84,12 @@ Avec le flux **on-behalf-of** (au nom de), un service qui agit pour Marie n'empr
 
 ```seq
 title: Le serveur échange le token reçu, il ne le relaie pas
-caption: Le serveur MCP et la comptabilité ont ici le même fournisseur d'identité. Dans un token, sub nomme la personne, act celui qui agit pour elle, aud le service destinataire.
+caption: Le MCP server et la comptabilité ont ici le même fournisseur d'identité. Dans un token, sub nomme la personne, act celui qui agit pour elle, aud le service destinataire.
 actor a "Agent" code
 actor i "Fournisseur d'identité" ext
-actor m "Serveur MCP" code
+actor m "MCP server" code
 actor c "Comptabilité" data
-a -> i "demande un token pour le serveur MCP"
+a -> i "demande un token pour le MCP server"
 i --> a "sub Marie, aud MCP"
 a -> m "appelle lire_factures, avec ce token"
 m -> m "vérifie aud et scope"
@@ -99,7 +99,7 @@ m -> c "nouveau token"
 c --> m "factures visibles par Marie"
 ```
 
-La comptabilité applique **les droits de Marie**, et son journal dit « Marie, via le serveur MCP ». L'autre forme d'échange s'appelle *impersonation* : le token ne porte que le nom de Marie, et le journal de la comptabilité ne distingue plus l'agent de la personne.
+La comptabilité applique **les droits de Marie**, et son journal dit « Marie, via le MCP server ». L'autre forme d'échange s'appelle *impersonation* : le token ne porte que le nom de Marie, et le journal de la comptabilité ne distingue plus l'agent de la personne.
 
 ```matrix
 title: Déléguer donne l'intersection des droits, jamais leur somme
@@ -122,12 +122,12 @@ caption: Un prestataire demande les factures de la direction. À gauche, le serv
 dir: TB
 node p "Prestataire" human
 node a "Agent" code
-node m1 "Serveur MCP\navec son compte" danger
-node m2 "Serveur MCP\navec un token échangé" code
+node m1 "MCP server\navec son compte" danger
+node m2 "MCP server\navec un token échangé" code
 node e1 "ERP\nvérifie erp-reader" data
 node e2 "ERP\nvérifie le prestataire" data
 node r1 "Factures livrées\nconfused deputy" danger
-node r2 "Refus\net journal exact" ok
+node r2 "Refusal\net journal exact" ok
 p -> a
 a -> m1
 a -> m2
@@ -140,14 +140,14 @@ e2 -> r2
 La parade : **le système cible décide avec les droits du demandeur, à chaque appel**. Si tu dois garder un compte de service, ton code vérifie le droit avant l'appel, à partir de la session. Ce code est dans le module [outils et moindre privilège](#/m/outils-moindre-privilege).
 
 ::: deep La variante propre aux proxys MCP
-Un serveur MCP qui sert de proxy vers une API tierce s'y présente souvent avec **un seul** `client_id`, son identifiant d'application. L'utilisateur a déjà donné son accord une fois, et un cookie de consentement reste dans son navigateur. Si le proxy laisse les clients s'enregistrer eux-mêmes, un attaquant y déclare le sien, avec sa propre adresse de retour, puis envoie un lien à la victime. Le service tiers voit le cookie et saute l'écran d'accord. Le code d'autorisation émis par le proxy arrive alors chez l'attaquant.
+Un MCP server qui sert de proxy vers une API tierce s'y présente souvent avec **un seul** `client_id`, son identifiant d'application. L'utilisateur a déjà donné son accord une fois, et un cookie de consentement reste dans son navigateur. Si le proxy laisse les clients s'enregistrer eux-mêmes, un attaquant y déclare le sien, avec sa propre adresse de retour, puis envoie un lien à la victime. Le service tiers voit le cookie et saute l'écran d'accord. Le code d'autorisation émis par le proxy arrive alors chez l'attaquant.
 
 Les bonnes pratiques de sécurité de MCP imposent au proxy plusieurs mesures, dont trois à retenir : demander un consentement **par client** avant de rediriger vers le tiers, vérifier que l'adresse de retour est exactement celle enregistrée, et utiliser un `state`, une valeur aléatoire à usage unique qui relie la réponse à la demande.
 :::
 
 ## Le token passthrough, interdit par MCP
 
-Le raccourci est tentant : le serveur MCP reçoit le token de Marie et le transmet tel quel à la comptabilité. La spécification l'interdit deux fois. Un serveur MCP doit vérifier que le token a été **émis pour lui** (son audience, `aud`), et il ne doit **jamais relayer** un token reçu.
+Le raccourci est tentant : le MCP server reçoit le token de Marie et le transmet tel quel à la comptabilité. La spécification l'interdit deux fois. Un MCP server doit vérifier que le token a été **émis pour lui** (son audience, `aud`), et il ne doit **jamais relayer** un token reçu.
 
 | Ce que casse le passthrough | Conséquence |
 |---|---|
@@ -156,16 +156,16 @@ Le raccourci est tentant : le serveur MCP reçoit le token de Marie et le transm
 | L'audit | Le journal de l'API peut attribuer l'appel à un autre que le serveur qui l'a relayé |
 | L'évolution | Ajouter plus tard un contrôle dans le serveur devient difficile |
 
-La correction utilise deux tokens. Le premier va du client au serveur MCP. Le second va du serveur MCP à l'API : il a sa propre audience, et s'obtient par échange ou par un flux OAuth distinct. C'est l'idée du mTLS (TLS mutuel) dans un service mesh : aucun service ne présente le certificat d'un autre.
+La correction utilise deux tokens. Le premier va du client au MCP server. Le second va du MCP server à l'API : il a sa propre audience, et s'obtient par échange ou par un flux OAuth distinct. C'est l'idée du mTLS (TLS mutuel) dans un service mesh : aucun service ne présente le certificat d'un autre.
 
-## OAuth pour les serveurs MCP distants
+## OAuth pour les MCP servers distants
 
 Dans MCP, l'autorisation est facultative. Un serveur HTTP qui la met en place suit en principe OAuth 2.1, où il tient le rôle de ressource protégée (*resource server*). Voici les étapes à connaître :
 
 1. Le client appelle sans token et reçoit un **401**. L'en-tête de la réponse donne en général l'adresse des métadonnées de la ressource. Sinon, le client les cherche à une adresse standard.
 2. Dans ces métadonnées, il lit quel serveur d'autorisation utiliser, puis lance le flux avec **PKCE** (*Proof Key for Code Exchange*). Grâce à lui, voler le code d'autorisation ne suffit pas pour obtenir le token.
-3. Il envoie le paramètre `resource`, qui nomme le serveur MCP visé. Un serveur d'autorisation qui gère ce paramètre lie le token à cette audience.
-4. Le serveur MCP valide le token à **chaque** requête.
+3. Il envoie le paramètre `resource`, qui nomme le MCP server visé. Un serveur d'autorisation qui gère ce paramètre lie le token à cette audience.
+4. Le MCP server valide le token à **chaque** requête.
 5. Si un scope manque plus tard, le serveur répond en principe **403** avec `insufficient_scope` et le scope requis. Le client redemande un accord pour les scopes déjà obtenus **plus** celui qui manque, sinon il risque de perdre les premiers. Cette étape s'appelle le *step-up*.
 
 Demande donc peu de scopes au départ. Un token `files:*` volé donne tous les droits sur les fichiers, et le journal ne dit plus quelle opération était voulue.
@@ -328,9 +328,9 @@ Un *vault* Managed Agents n'est pas HashiCorp Vault. C'est une collection d'iden
 
 | Type d'identifiant d'accès | À quoi il sert | Ce que voit l'agent |
 |---|---|---|
-| `mcp_oauth` | Un serveur MCP avec OAuth. Le token se renouvelle seul si tu fournis de quoi le renouveler (*refresh token*) | Rien |
-| `static_bearer` | Un serveur MCP avec un token fixe | Rien |
-| `wag` (*workload authorization grant*, en bêta, accès sur demande) | Un serveur MCP appelé sous l'**identité propre de l'agent**, sans secret à stocker | Rien |
+| `mcp_oauth` | Un MCP server avec OAuth. Le token se renouvelle seul si tu fournis de quoi le renouveler (*refresh token*) | Rien |
+| `static_bearer` | Un MCP server avec un token fixe | Rien |
+| `wag` (*workload authorization grant*, en bêta, accès sur demande) | Un MCP server appelé sous l'**identité propre de l'agent**, sans secret à stocker | Rien |
 | `environment_variable` | Une CLI, un SDK ou une API appelés depuis la sandbox | Un texte de remplacement opaque |
 
 ```flow
@@ -399,7 +399,7 @@ Après un incident, le journal d'audit (*audit log*) doit répondre à trois que
 
 | Source | Ce qu'elle prouve | Ce qui lui manque |
 |---|---|---|
-| Ton serveur MCP, ou le code qui exécute tes outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
+| Ton MCP server, ou le code qui exécute tes outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
 | Traces de l'agent | L'ordre des appels, et la décision de permission de chacun (`evaluated_permission` dans Managed Agents) | L'effet dans le système cible |
 | Journal du système cible | L'effet, avec l'utilisateur (`sub`) et celui qui agit pour lui (`act`) si le token est délégué | Le contexte de la conversation |
 | Activity Feed (flux des événements de l'organisation) de la Compliance API | Les connexions, les réglages, la gestion des clés, la création de fichiers ou de conversations | Les prompts, les réponses et les actions métier de tes outils |
@@ -421,22 +421,22 @@ Relie les trois premières sources avec un même identifiant de trace. Écris le
 | Secret utilisable partout | Le proxy l'ajoute vers n'importe quel hôte | Limiter les hôtes, et n'autoriser que l'en-tête |
 | Règle de fédération trop large | `subject_prefix` se termine par `*`, sans autre condition | Exiger le compte exact et l'audience |
 | Requête vers le réseau interne (SSRF) | Une URL fournie par un tiers vise `10.0.0.5` ou `169.254.169.254` | Refuser les adresses internes, à chaque redirection aussi, et sortir par un proxy |
-| Escalade de privilèges par un sous-agent | Le sous-agent hérite de la plupart des outils de son parent, et agit avec les mêmes identifiants | Lui donner une liste d'outils explicite, et des identifiants à lui si ses droits doivent différer |
+| Escalade de privilèges par un subagent | Le subagent hérite de la plupart des outils de son parent, et agit avec les mêmes identifiants | Lui donner une liste d'outils explicite, et des identifiants à lui si ses droits doivent différer |
 | Accès qui survit à un départ ou à une révocation | Un token reste valable des semaines | Durée courte, et révocation testée |
 | Action sans auteur | Le journal ne montre que l'agent | Écrire `sub`, `act` et un identifiant de trace commun |
 
 **Le secret commité.** Supprimer le fichier ne suffit pas : la valeur reste dans l'historique git, dans les clones et dans les forks. Révoque-la pour la rendre inutile. Dans `.mcp.json`, Claude Code remplace `${CRM_TOKEN}` par la variable d'environnement du même nom, donc le fichier se partage sans la valeur.
 
-**La SSRF** (*server-side request forgery*). Quelqu'un fait envoyer par **ton serveur** une requête qu'il ne peut pas envoyer lui-même. L'URL piégée arrive dans une page à lire ou dans les métadonnées OAuth d'un serveur MCP. Elle vise une adresse privée, ou le service de métadonnées du cloud (`169.254.169.254`), qui peut livrer les identifiants de la machine. Contrôle l'adresse **après** la résolution DNS avec une bibliothèque éprouvée, refuse les plages privées et locales, puis recommence à chaque redirection. Un nom peut changer d'adresse entre le contrôle et l'appel : connecte-toi à l'adresse vérifiée, ou laisse un proxy de sortie filtrer. Ni un token court ni OAuth ne ferment ce risque, car la requête part de ton propre réseau, avec une identité valide.
+**La SSRF** (*server-side request forgery*). Quelqu'un fait envoyer par **ton serveur** une requête qu'il ne peut pas envoyer lui-même. L'URL piégée arrive dans une page à lire ou dans les métadonnées OAuth d'un MCP server. Elle vise une adresse privée, ou le service de métadonnées du cloud (`169.254.169.254`), qui peut livrer les identifiants de la machine. Contrôle l'adresse **après** la résolution DNS avec une bibliothèque éprouvée, refuse les plages privées et locales, puis recommence à chaque redirection. Un nom peut changer d'adresse entre le contrôle et l'appel : connecte-toi à l'adresse vérifiée, ou laisse un proxy de sortie filtrer. Ni un token court ni OAuth ne ferment ce risque, car la requête part de ton propre réseau, avec une identité valide.
 
 ::: case Les factures de la direction
-**Situation.** Un assistant interroge l'ERP par un serveur MCP. Le serveur utilise le compte `erp-reader`, qui lit toutes les factures. Un prestataire demande « résume les dernières factures de la direction » et les obtient. Le journal de l'ERP montre seulement `erp-reader`. L'équipe a deux idées : écrire le rôle de l'utilisateur dans le prompt, ou relayer à l'ERP le token de l'utilisateur reçu par le serveur MCP.
+**Situation.** Un assistant interroge l'ERP par un MCP server. Le serveur utilise le compte `erp-reader`, qui lit toutes les factures. Un prestataire demande « résume les dernières factures de la direction » et les obtient. Le journal de l'ERP montre seulement `erp-reader`. L'équipe a deux idées : écrire le rôle de l'utilisateur dans le prompt, ou relayer à l'ERP le token de l'utilisateur reçu par le MCP server.
 
 **Ce qu'on élimine.** Le rôle dans le prompt laisse la décision au modèle. Le relais du token viole la règle d'audience, et l'ERP ne saurait toujours pas qu'un agent est intervenu.
 
 **Cause racine.** C'est un confused deputy. L'ERP autorise le compte du serveur, jamais le demandeur.
 
-**Décision.** Le serveur MCP valide l'audience du token reçu, puis l'échange contre un token pour l'ERP, avec le prestataire comme sujet et le serveur comme acteur, limité à `factures:read`. L'ERP applique ses propres règles. `erp-reader` est supprimé. Un test automatique vérifie qu'un prestataire reçoit un refus.
+**Décision.** Le MCP server valide l'audience du token reçu, puis l'échange contre un token pour l'ERP, avec le prestataire comme sujet et le serveur comme acteur, limité à `factures:read`. L'ERP applique ses propres règles. `erp-reader` est supprimé. Un test automatique vérifie qu'un prestataire reçoit un refusal.
 
 **Ce qu'on n'a pas fait.** Ajouter une approbation humaine à chaque lecture : elles sont fréquentes et ne modifient rien.
 :::
@@ -456,7 +456,7 @@ Relie les trois premières sources avec un même identifiant de trace. Écris le
 | Agent sans demandeur | Il a une identité dédiée et peu de scopes |
 | Confused deputy | Parade : le système cible décide avec les droits du demandeur |
 | Token passthrough | MCP l'interdit : vérifie `aud`, puis obtiens un second token |
-| Paramètre `resource` | Il nomme le serveur MCP visé, pour que le token lui soit réservé |
+| Paramètre `resource` | Il nomme le MCP server visé, pour que le token lui soit réservé |
 | Scope manquant | 403 `insufficient_scope`, puis step-up avec les anciens scopes plus le nouveau |
 | WIF | Le JWT du workload s'échange contre un token court, lié à un compte de service |
 | Piège de WIF | `ANTHROPIC_API_KEY` ou `ANTHROPIC_AUTH_TOKEN`, si elle est définie, l'emporte |

@@ -332,7 +332,7 @@
       "echelle"
      ],
      [
-      "Refus",
+      "Refusal",
       "croix"
      ]
     ],
@@ -353,7 +353,7 @@
      }
     ],
     "retenir": [
-     "Fixe par type d'action l'échéance, le défaut (refus), l'escalade et la fin de l'attente.",
+     "Fixe par type d'action l'échéance, le défaut (refusal), l'escalade et la fin de l'attente.",
      "Le demandeur n'approuve pas son paiement ; l'agent ne détient jamais les identifiants qui approuvent."
     ]
    }
@@ -456,10 +456,10 @@
      }
     ],
     "retenir": [
-     "Cinq voies qui évitent un gate : règle large, outil équivalent, sous-agent, reprise, changement de mode. Essaie chacune.",
+     "Cinq voies qui évitent un gate : règle large, outil équivalent, subagent, reprise, changement de mode. Essaie chacune.",
      "Elicitation MCP : accept, decline, cancel ; elle vaut si le serveur est honnête, un secret passe par le mode URL."
     ],
-    "note": "Managed Agents : les outils personnalisés sont en always_allow par défaut sur l'API Claude.",
+    "note": "Managed Agents : les custom tools sont en always_allow par défaut sur l'API Claude.",
     "schema": true
    }
   },
@@ -493,7 +493,7 @@
      },
      {
       "b": "Commande relancée",
-      "s": "Une clé d'idempotence reprise à chaque essai évite le doublon.",
+      "s": "Une idempotency key reprise à chaque essai évite le doublon.",
       "oui": [
        1
       ]

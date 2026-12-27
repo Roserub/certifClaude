@@ -49,7 +49,7 @@
      },
      {
       "b": "Recherche web",
-      "s": "Outil serveur : la plateforme l'exécute, tu n'as aucun tool_result à renvoyer.",
+      "s": "Server tool : la plateforme l'exécute, tu n'as aucun tool_result à renvoyer.",
       "oui": [
        1
       ]
@@ -67,7 +67,7 @@
     ],
     "retenir": [
      "Tout ce qui doit être garanti se place entre tool_use et l'exécution : autorisation, validation, plafond, approbation, journal.",
-     "Claude n'exécute pas tes outils, seuls les outils serveur tournent côté plateforme."
+     "Claude n'exécute pas tes outils, seuls les server tools tournent côté plateforme."
     ],
     "schema": true
    }
@@ -109,7 +109,7 @@
      },
      {
       "b": "pause_turn",
-      "s": "Outil serveur en pause : renvoie la réponse telle quelle et continue.",
+      "s": "Server tool en pause : renvoie la réponse telle quelle et continue.",
       "oui": [
        1
       ]
@@ -360,7 +360,7 @@
       ]
      },
      {
-      "b": "Outil serveur avec pause",
+      "b": "Server tool avec pause",
       "s": "pause_turn : renvoie la réponse sans ajouter « Continue », et le container s'il y en a un.",
       "oui": [
        2

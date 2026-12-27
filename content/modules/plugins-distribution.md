@@ -22,7 +22,7 @@ sources:
 
 ## En une minute
 
-- Choisis la brique selon la **nature** du besoin : règle à appliquer à chaque fois (hook), savoir-faire à la demande (Skill), travail isolé (sous-agent), accès à un système (MCP).
+- Choisis la brique selon la **nature** du besoin : règle à appliquer à chaque fois (hook), savoir-faire à la demande (Skill), travail isolé (subagent), accès à un système (MCP).
 - Un **plugin** regroupe ces briques dans un dossier versionné. Une **marketplace** est un catalogue de plugins, le plus souvent un dépôt git.
 - Le champ `version` du manifeste, la fiche d'identité du plugin, garde les utilisateurs sur la copie installée tant que tu ne le changes pas. Un `sha` de commit dans la marketplace fige le **contenu**.
 - Avant d'emballer un workflow, cherche ce qui ne marchait que chez la première équipe : un chemin, un token, un outil installé, un droit, une règle jamais écrite.
@@ -31,7 +31,7 @@ sources:
 
 ## Du bricolage local au plugin
 
-Une équipe sait bien relire ses migrations SQL. Tout est dans son dossier `.claude/` : une Skill, un hook, un sous-agent. Une deuxième équipe copie le dossier, puis une troisième. Six mois plus tard, il existe trois versions, et la correction d'une faille n'en a atteint qu'une.
+Une équipe sait bien relire ses migrations SQL. Tout est dans son dossier `.claude/` : une Skill, un hook, un subagent. Une deuxième équipe copie le dossier, puis une troisième. Six mois plus tard, il existe trois versions, et la correction d'une faille n'en a atteint qu'une.
 
 Le remède est celui de Helm pour des manifestes Kubernetes copiés de dépôt en dépôt : un paquet, une version, un catalogue, une politique d'admission.
 
@@ -68,9 +68,9 @@ Le module [bases de Claude Code](#/m/claude-code-bases) présente ces briques. I
 |---|---|---|
 | Se produire **à chaque fois**, sans exception | Hook | Claude Code l'exécute, le modèle ne décide pas |
 | Suivre une procédure longue, utile de temps en temps | Skill | Seule la description est présente au départ, le corps se charge à la demande |
-| Lancer un travail qui lit beaucoup, avec peu d'outils ou un autre modèle | Sous-agent | Il travaille dans son propre contexte et ne rend qu'un résumé |
+| Lancer un travail qui lit beaucoup, avec peu d'outils ou un autre modèle | Subagent | Il travaille dans son propre contexte et ne rend qu'un résumé |
 | Offrir un raccourci tapé par une personne | Skill à appeler par `/nom` | Les fichiers `commands/` marchent toujours, mais la documentation conseille `skills/` pour un nouveau plugin |
-| Lire ou écrire dans un système externe | Serveur MCP | Il apporte des outils typés, l'authentification et ses propres droits |
+| Lire ou écrire dans un système externe | MCP server | Il apporte des outils typés, l'authentification et ses propres droits |
 | Interdire une commande ou un fichier | Règle de permission `deny`, ou hook | Le blocage ne dépend pas de la bonne volonté du modèle |
 
 ```flow
@@ -80,9 +80,9 @@ dir: TB
 node q1 "À chaque fois ?\nsans aucune exception" plain
 node h "Hook\nou règle de permission" code
 node q2 "Système externe ?\nà lire ou à modifier" plain
-node m "Serveur MCP" ext
+node m "MCP server" ext
 node q3 "Lecture volumineuse ?\nelle remplirait le contexte" plain
-node a "Sous-agent" claude
+node a "Subagent" claude
 node s "Skill" claude
 q1 -> h "oui"
 q1 -> q2 "non"
@@ -92,7 +92,7 @@ q3 -> a "oui"
 q3 -> s "non"
 ```
 
-Un vrai workflow combine souvent plusieurs briques. Dans la revue de migrations, une Skill dit comment relire, un sous-agent lit les gros fichiers à part, un hook refuse un `DROP TABLE` et un serveur MCP consulte le schéma réel. C'est ce **groupe** qui mérite un plugin.
+Un vrai workflow combine souvent plusieurs briques. Dans la revue de migrations, une Skill dit comment relire, un subagent lit les gros fichiers à part, un hook refuse un `DROP TABLE` et un MCP server consulte le schéma réel. C'est ce **groupe** qui mérite un plugin.
 
 ::: trap La règle de sécurité rangée dans une Skill
 « Ne jamais supprimer une table », écrit dans une Skill, reste un conseil. Claude le suit le plus souvent, à condition que la Skill se soit chargée. Si la règle doit tenir à chaque fois, écris un hook `PreToolUse` ou une règle `deny`. Garde aussi l'explication dans la Skill, pour que Claude propose tout de suite une autre solution.
@@ -114,7 +114,7 @@ revue-migrations/
 ├── scripts/
 │   └── refuser-drop.sh      # appelé par le hook
 ├── evals/                   # cas de test du plugin
-└── .mcp.json                # serveurs MCP fournis
+└── .mcp.json                # MCP servers fournis
 ```
 
 Dans un plugin, seul `plugin.json` va dans `.claude-plugin/`. Tout le reste est à la **racine**. Ranger `skills/` ou `hooks/` avec le manifeste est une erreur courante.
@@ -159,7 +159,7 @@ commande=$(jq -er '.tool_input.command // ""') || {
 }
 if echo "$commande" | grep -qiE 'drop +(table|database)'; then
   echo "Suppression interdite hors du pipeline de migration." >&2
-  exit 2     # code 2 : l'appel d'outil est bloqué, le message revient à Claude
+  exit 2     # code 2 : le tool call est bloqué, le message revient à Claude
 fi
 ```
 
@@ -300,7 +300,7 @@ Les **managed settings** sont les réglages déposés par l'administrateur. Ils 
 | `blockedMarketplaces` | Refuse les sources de cette denylist (liste d'interdits), vérifiée avant l'allowlist | Ne vise pas un plugin précis |
 | `disableSideloadFlags` | Refuse les options de lancement qui chargent du contenu hors catalogue (*sideloading*), comme `--plugin-dir`, `--plugin-url`, `--agents` et `--mcp-config` | Ne filtre ni `.mcp.json` ni `claude mcp add` |
 | `allowManagedHooksOnly` | Seuls s'exécutent les hooks écrits dans les managed settings, ceux des plugins imposés et ceux de l'Agent SDK | Ne bloque pas les Skills |
-| `strictPluginOnlyCustomization` | Bloque les Skills, agents, hooks et serveurs MCP ajoutés par la personne ou par le projet | Ne dit pas quels plugins sont admis |
+| `strictPluginOnlyCustomization` | Bloque les Skills, agents, hooks et MCP servers ajoutés par la personne ou par le projet | Ne dit pas quels plugins sont admis |
 
 ```json
 {
@@ -313,7 +313,7 @@ Les **managed settings** sont les réglages déposés par l'administrateur. Ils 
   "strictKnownMarketplaces": [
     { "source": "github", "repo": "acme/claude-plugins" }
   ],
-  "enabledPlugins": { "garde-fous@acme-outils": true },
+  "enabledPlugins": { "guardrails@acme-outils": true },
   "disableSideloadFlags": true
 }
 ```
@@ -346,18 +346,18 @@ Un plugin imposé ne peut plus être coupé par les réglages de la personne, ma
 |---|---|
 | Hooks de sécurité et de journalisation | Skills de métier, conventions de code |
 | Sources de plugins admises | Choix des plugins dans le catalogue admis |
-| [Allowlist des serveurs MCP](#/m/config-entreprise) | Sous-agents et modèles adaptés au dépôt |
+| [Allowlist des MCP servers](#/m/config-entreprise) | Subagents et modèles adaptés au dépôt |
 | Version minimale de Claude Code | Rythme d'adoption d'une nouvelle version d'un plugin |
 
 ::: key
-Un plugin **imposé** doit être petit et stable. S'il mélange un garde-fou obligatoire et des préférences d'équipe, coupe-le en deux.
+Un plugin **imposé** doit être petit et stable. S'il mélange un guardrail obligatoire et des préférences d'équipe, coupe-le en deux.
 :::
 
 ## Sécurité des plugins tiers
 
-Installer un plugin, c'est accepter d'exécuter son code avec tes droits. Ses hooks et ses serveurs MCP locaux tournent sur le poste et atteignent les fichiers et les tokens d'accès du développeur. Deux autres briques démarrent aussi toutes seules : les **monitors**, des commandes lancées en arrière-plan, et les **mods**, du JavaScript exécuté dans Claude Code.
+Installer un plugin, c'est accepter d'exécuter son code avec tes droits. Ses hooks et ses MCP servers locaux tournent sur le poste et atteignent les fichiers et les tokens d'accès du développeur. Deux autres briques démarrent aussi toutes seules : les **monitors**, des commandes lancées en arrière-plan, et les **mods**, du JavaScript exécuté dans Claude Code.
 
-Les règles de permission et la [sandbox](#/m/garde-fous) ne suffisent pas. Les premières ne couvrent que les appels d'outils décidés par Claude, et la seconde que ses commandes shell. Un hook, un monitor ou un serveur démarre **hors de la sandbox**, sans passer par ces règles.
+Les règles de permission et la [sandbox](#/m/garde-fous) ne suffisent pas. Les premières ne couvrent que les tool calls décidés par Claude, et la seconde que ses commandes shell. Un hook, un monitor ou un serveur démarre **hors de la sandbox**, sans passer par ces règles.
 
 ```flow
 title: Claude passe par les contrôles, le code qui démarre seul les évite
@@ -375,7 +375,7 @@ g -> m "si autorisé"
 h -> m "directement"
 ```
 
-En revanche, quand Claude appelle un outil d'un de ces serveurs MCP, ou un exécutable de `bin/` depuis Bash, l'appel reste soumis aux permissions.
+En revanche, quand Claude appelle un outil d'un de ces MCP servers, ou un exécutable de `bin/` depuis Bash, l'appel reste soumis aux permissions.
 
 Une Skill est surtout du **texte**, qui entre dans le contexte et peut contenir des consignes cachées. Mais elle peut aussi exécuter du code, de deux façons :
 
@@ -384,7 +384,7 @@ Une Skill est surtout du **texte**, qui entre dans le contexte et peut contenir 
 
 Relis les fichiers du plus dangereux au moins dangereux :
 
-1. Le code qui démarre tout seul, hors de la sandbox : `plugin.json` et l'entrée du catalogue (ils peuvent déclarer eux-mêmes des hooks, des serveurs MCP ou LSP et des monitors), `monitors/monitors.json`, `.lsp.json` (serveurs d'analyse de code, *Language Server Protocol*) et les mods (clé `modules` de `hooks/hooks.json`).
+1. Le code qui démarre tout seul, hors de la sandbox : `plugin.json` et l'entrée du catalogue (ils peuvent déclarer eux-mêmes des hooks, des MCP servers ou LSP et des monitors), `monitors/monitors.json`, `.lsp.json` (serveurs d'analyse de code, *Language Server Protocol*) et les mods (clé `modules` de `hooks/hooks.json`).
 2. `hooks/hooks.json` et chaque script appelé : que fait-il, quand se déclenche-t-il, quels hôtes contacte-t-il ?
 3. `.mcp.json` : quel binaire lance-t-il ou quelle URL appelle-t-il, avec quels identifiants ?
 4. `bin/` et `scripts/` : le code est-il lisible, ou est-ce un binaire opaque ?
@@ -393,36 +393,36 @@ Relis les fichiers du plus dangereux au moins dangereux :
 
 Ensuite, copie le plugin dans ton catalogue ou épingle-le par `sha` : sur une branche externe, l'auteur peut changer le code après ton accord.
 
-`claude plugin validate` vérifie la forme du manifeste et des composants (Skills, agents, commandes, hooks, serveurs MCP). Ni cette commande ni une suite d'evals réussie ne remplacent un audit de sécurité.
+`claude plugin validate` vérifie la forme du manifeste et des composants (Skills, agents, commandes, hooks, MCP servers). Ni cette commande ni une suite d'evals réussie ne remplacent un audit de sécurité.
 
 ### Avant de le lancer sans surveillance
 
-La nuit ou en CI (*unattended*), personne ne voit un hook en panne ni un serveur MCP absent :
+La nuit ou en CI (*unattended*), personne ne voit un hook en panne ni un MCP server absent :
 
-1. **Isoler.** La sandbox de Bash ne couvre ni les hooks ni les serveurs MCP. Lance donc Claude Code en entier dans un conteneur ou une VM jetable, avec une sortie réseau limitée à une allowlist.
+1. **Isoler.** La sandbox de Bash ne couvre ni les hooks ni les MCP servers. Lance donc Claude Code en entier dans un conteneur ou une VM jetable, avec une sortie réseau limitée à une allowlist.
 2. **Limiter les identifiants.** Un hook hérite de la plupart des variables d'environnement du job, secrets compris. Donne au job une identité de service (*service account*) aux droits minimaux et un token court, pas le token personnel saisi par `userConfig`.
-3. **Ne rien demander.** Le mode `dontAsk` refuse les appels qui attendraient un accord. Autorise d'avance les outils nécessaires, y compris ceux des serveurs MCP du plugin.
+3. **Ne rien demander.** Le mode `dontAsk` refuse les appels qui attendraient un accord. Autorise d'avance les outils nécessaires, y compris ceux des MCP servers du plugin.
 4. **Tester l'échec.** Provoque chaque panne et regarde ce que fait le job :
 
 | Panne provoquée | Par défaut | Ce que tu dois obtenir |
 |---|---|---|
 | Script du hook absent, ou trop lent | L'appel passe | L'appel est refusé, grâce à `"onFailure": "block"` |
-| Serveur MCP injoignable | Claude continue sans ses outils, et le job peut finir au vert | Le job échoue, car il vérifie l'état du serveur et le résultat |
+| MCP server injoignable | Claude continue sans ses outils, et le job peut finir au vert | Le job échoue, car il vérifie l'état du serveur et le résultat |
 | Plugin encore en cours d'installation | Il peut manquer au premier tour | Le job attend, grâce à `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1` |
 
-En sortie `stream-json`, l'événement `init` donne les plugins chargés et l'état de chaque serveur MCP. L'état `pending` veut dire « connexion en cours » : il ne prouve rien.
+En sortie `stream-json`, l'événement `init` donne les plugins chargés et l'état de chaque MCP server. L'état `pending` veut dire « connexion en cours » : il ne prouve rien.
 
-Exemple : `revue-migrations` va tourner chaque nuit. Avant la mise en service, retire `refuser-drop.sh` de l'image et demande un `DROP TABLE` sur une base jetable. Si la table disparaît, le garde-fou ne tient pas.
+Exemple : `revue-migrations` va tourner chaque nuit. Avant la mise en service, retire `refuser-drop.sh` de l'image et demande un `DROP TABLE` sur une base jetable. Si la table disparaît, le guardrail ne tient pas.
 
-::: trap Le garde-fou absent avec `--bare`
-`claude -p --bare` démarre plus vite, car il ne lance pas les hooks, même ceux d'un plugin chargé par `--plugin-dir`. Si le job compte sur un hook, n'utilise pas `--bare`. Mais alors les hooks et les serveurs MCP du dépôt démarrent aussi, sans demande de confiance : réserve ce job à un dépôt que tu maîtrises. Voir [agents sans surveillance](#/m/sans-surveillance).
+::: trap Le guardrail absent avec `--bare`
+`claude -p --bare` démarre plus vite, car il ne lance pas les hooks, même ceux d'un plugin chargé par `--plugin-dir`. Si le job compte sur un hook, n'utilise pas `--bare`. Mais alors les hooks et les MCP servers du dépôt démarrent aussi, sans demande de confiance : réserve ce job à un dépôt que tu maîtrises. Voir [agents sans surveillance](#/m/sans-surveillance).
 :::
 
 ## Mesurer le coût et l'effet
 
 Un plugin occupe du contexte même quand personne ne l'utilise : les noms et descriptions de ses Skills et de ses agents sont présents à chaque session, sauf pour une Skill réservée à l'appel par `/nom`. Le corps d'une Skill ne compte que lorsqu'elle se charge. Un hook ne coûte rien en contexte, sauf le texte qu'il renvoie.
 
-Par défaut, la liste des Skills a un budget de 1 % de la fenêtre de contexte. Au-delà, Claude Code garde tous les noms, mais retire des descriptions, en commençant par les Skills les moins utilisées. Avec trop de plugins, certaines Skills ne se déclenchent donc plus.
+Par défaut, la liste des Skills a un budget de 1 % de la context window. Au-delà, Claude Code garde tous les noms, mais retire des descriptions, en commençant par les Skills les moins utilisées. Avec trop de plugins, certaines Skills ne se déclenchent donc plus.
 
 ```stack
 title: Les descriptions se paient à chaque session, le corps d'une Skill seulement à l'usage
@@ -435,9 +435,9 @@ seg " " 15 claude
 seg "Corps de SKILL.md" 85 data
 ```
 
-- `claude plugin details <nom>` affiche l'inventaire du plugin et son coût prévu en tokens. Les outils de ses serveurs MCP n'y sont pas comptés : regarde `/context` dans une session.
+- `claude plugin details <nom>` affiche l'inventaire du plugin et son coût prévu en tokens. Les outils de ses MCP servers n'y sont pas comptés : regarde `/context` dans une session.
 - Quand deux descriptions se ressemblent, Claude risque de charger la mauvaise Skill. Une description courte coûte moins, mais trop courte, elle ne déclenche plus la Skill : vérifie-la par une eval.
-- `claude plugin eval` lance des cas de test. Un cas est un dossier de `evals/` avec une demande, dans `prompt.md`, et au moins un **grader**. Ce contrôle note le résultat par une règle fixe (motif, outil appelé, fichier créé) ou par un modèle. En général, chaque cas tourne trois fois **avec** le plugin et trois fois **sans** lui. Sauf demande explicite, les vrais serveurs MCP du plugin ne démarrent pas : leurs outils renvoient les réponses simulées (*mocks*) que tu as écrites.
+- `claude plugin eval` lance des cas de test. Un cas est un dossier de `evals/` avec une demande, dans `prompt.md`, et au moins un **grader**. Ce contrôle note le résultat par une règle fixe (motif, outil appelé, fichier créé) ou par un modèle. En général, chaque cas tourne trois fois **avec** le plugin et trois fois **sans** lui. Sauf demande explicite, les vrais MCP servers du plugin ne démarrent pas : leurs outils renvoient les réponses simulées (*mocks*) que tu as écrites.
 
 ```bash
 # CI du catalogue
@@ -469,13 +469,13 @@ La commande échoue dès qu'un cas passe sous `--threshold`, réglé à 1,0 par 
 Pour suivre l'usage, l'export OpenTelemetry émet un événement quand un plugin est installé, un autre quand il est chargé, et un troisième quand une Skill s'active. Pour un plugin de Skills, seul ce dernier montre qu'il sert. Par défaut, ces événements masquent le nom de tes plugins internes. `OTEL_LOG_TOOL_DETAILS=1` l'affiche, mais enregistre aussi les commandes et les paramètres des outils.
 
 ::: case Quarante équipes et un hook que certains désactivent
-**Situation.** L'équipe plateforme publie `sql-suite`, un plugin avec un hook qui bloque les suppressions de tables, une Skill de revue, un sous-agent et des conventions de nommage. Le `.claude/settings.json` de chaque dépôt l'active. Deux équipes l'ont coupé dans leurs réglages locaux, car les conventions ne correspondent pas à leur base. Un `DROP TABLE` est passé en production depuis l'un de ces dépôts.
+**Situation.** L'équipe plateforme publie `sql-suite`, un plugin avec un hook qui bloque les suppressions de tables, une Skill de revue, un subagent et des conventions de nommage. Le `.claude/settings.json` de chaque dépôt l'active. Deux équipes l'ont coupé dans leurs réglages locaux, car les conventions ne correspondent pas à leur base. Un `DROP TABLE` est passé en production depuis l'un de ces dépôts.
 
 **Ce qu'on élimine.** Le hook fonctionne, mais il n'était plus actif dans ce dépôt : améliorer la Skill n'y change rien. Imposer `sql-suite` en entier imposerait aussi des conventions que ces équipes ont raison de refuser.
 
-**Décision.** On coupe le plugin en deux. `garde-fous-sql` contient le hook seul. Il est imposé par `enabledPlugins` dans les managed settings, avec le catalogue enregistré et les sources limitées. `revue-sql` contient la Skill, le sous-agent et les conventions. Chaque équipe l'active, l'adapte ou s'en passe.
+**Décision.** On coupe le plugin en deux. `garde-fous-sql` contient le hook seul. Il est imposé par `enabledPlugins` dans les managed settings, avec le catalogue enregistré et les sources limitées. `revue-sql` contient la Skill, le subagent et les conventions. Chaque équipe l'active, l'adapte ou s'en passe.
 
-**On vérifie** que le hook couvre aussi l'accès par le serveur MCP de base de données, puis on retire le droit de suppression au compte des développeurs. Le hook devient une deuxième barrière.
+**On vérifie** que le hook couvre aussi l'accès par le MCP server de base de données, puis on retire le droit de suppression au compte des développeurs. Le hook devient une deuxième barrière.
 
 **Ce qu'on n'a pas fait.** Copier le hook dans quarante dépôts : cela recréerait la dérive de départ.
 :::
@@ -497,14 +497,14 @@ Nomme surtout un propriétaire : une Skill que personne ne suit continue de donn
 - **« Activer le plugin dans les réglages du projet »** n'impose rien : une personne peut le couper dans ses réglages locaux.
 - **`strictKnownMarketplaces` seul** ne distribue rien. **`extraKnownMarketplaces` seul** n'interdit rien.
 - **« Suivre la branche principale du dépôt externe »** annule la relecture de sécurité. Il faut un `sha` ou une copie interne.
-- **« Tout imposer au centre »** pousse les équipes à contourner les règles. **« Tout laisser aux équipes »** rend les garde-fous facultatifs.
-- **Un serveur MCP pour une procédure écrite** est surdimensionné : une Skill suffit. À l'inverse, une Skill ne donne pas d'accès authentifié à un système.
+- **« Tout imposer au centre »** pousse les équipes à contourner les règles. **« Tout laisser aux équipes »** rend les guardrails facultatifs.
+- **Un MCP server pour une procédure écrite** est surdimensionné : une Skill suffit. À l'inverse, une Skill ne donne pas d'accès authentifié à un système.
 
 ## Fiche de révision
 
 | À savoir | Règle |
 |---|---|
-| Choix de la brique | À chaque fois : hook ou règle de permission. À la demande : Skill. Lecture volumineuse : sous-agent. Système externe : serveur MCP |
+| Choix de la brique | À chaque fois : hook ou règle de permission. À la demande : Skill. Lecture volumineuse : subagent. Système externe : MCP server |
 | Dépendances cachées | Essai sur un poste neuf, dans un autre dépôt, avec un compte ordinaire |
 | Hook de contrôle | Il refuse l'action (code 2) si un outil comme `jq` manque. `"onFailure": "block"` la refuse si le script lui-même échoue |
 | Fichiers | Manifeste : `.claude-plugin/plugin.json`, seule clé obligatoire `name`. Catalogue : `.claude-plugin/marketplace.json`. Tout le reste à la racine du plugin |

@@ -61,7 +61,7 @@
         {"t": "Cet ID est un alias : l'ID daté du même modèle donne cette garantie", "ok": false, "why": "C'est vrai des modèles plus anciens, comme Haiku 4.5, dont l'ID complet porte une date. Depuis la génération 4.6, il n'y a plus d'ID daté."},
         {"t": "Cet ID suit les correctifs de la version 5.6, jamais une nouvelle version", "ok": false, "why": "Même un correctif des poids sortirait sous un nouvel ID. Ce fonctionnement est celui d'un tag d'image mobile."},
         {"t": "Cet ID désigne des poids figés : une autre version aurait un autre ID", "ok": true, "why": "Depuis la génération 4.6, l'ID sans date est celui du snapshot. Il se comporte comme un digest."},
-        {"t": "Cet ID fige les poids et le service : une même requête aura la même réponse", "ok": false, "why": "Les poids sont figés, mais le routage ou les classifieurs autour peuvent évoluer. De petites variations restent possibles."}
+        {"t": "Cet ID fige les poids et le service : une même requête aura la même réponse", "ok": false, "why": "Les poids sont figés, mais le routing ou les classifiers autour peuvent évoluer. De petites variations restent possibles."}
       ],
       "takeaway": "Un ID de modèle se comporte comme un digest d'image, pas comme un tag mobile."
     },
@@ -71,7 +71,7 @@
         {"t": "L'API Claude renvoie une erreur 404, et Bedrock répond encore normalement", "ok": false, "why": "C'est l'inverse des deux dates données. Ce serait juste entre les deux retraits si Bedrock gardait le modèle plus longtemps."},
         {"t": "L'API Claude répond encore normalement, et Bedrock refuse les appels", "ok": true, "why": "Un modèle déprécié fonctionne jusqu'à sa date de retrait, le 15 mars. Bedrock suit son propre calendrier, et le secours est déjà fermé."},
         {"t": "Les deux répondent encore normalement, car le modèle est seulement déprécié", "ok": false, "why": "C'est vrai sur l'API Claude. Sur Bedrock, la date d'AWS est passée depuis cinq jours."},
-        {"t": "Les deux servent déjà le successeur, sous l'identifiant de l'ancien modèle", "ok": false, "why": "Un ID désigne une version figée, et aucun retrait ne redirige les appels. C'est à ton code de changer d'ID."}
+        {"t": "Les deux servent déjà le successeur, sous l'identifiant de l'ancien modèle", "ok": false, "why": "Un ID désigne une pinned version, et aucun retrait ne redirige les appels. C'est à ton code de changer d'ID."}
       ],
       "takeaway": "Vérifie la date de retrait plateforme par plateforme, et prévois la bascule avant la plus proche."
     },

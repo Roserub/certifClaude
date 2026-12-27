@@ -29,7 +29,7 @@
       "a": "Ils suivent le nombre de paires de PR, n(n-1)/2, donc à peu près le carré du nombre de PR ouvertes."
     },
     {
-      "q": "Sous-agents, agent team ou dynamic workflow : quel critère départage ?",
+      "q": "Subagents, agent team ou dynamic workflow : quel critère départage ?",
       "a": "Qui pilote. Claude tour par tour, un agent chef qui répartit le travail entre des sessions, ou un script que l'on peut relancer."
     },
     {
@@ -46,7 +46,7 @@
     },
     {
       "q": "Une agent team isole-t-elle les fichiers de ses coéquipiers ?",
-      "a": "Non. Il faut répartir les fichiers entre eux. Les sous-agents et les sessions peuvent, eux, recevoir chacun un worktree."
+      "a": "Non. Il faut répartir les fichiers entre eux. Les subagents et les sessions peuvent, eux, recevoir chacun un worktree."
     },
     {
       "q": "Que faire entre l'écriture de la fiche et le lancement de toute la flotte ?",
@@ -273,7 +273,7 @@
       "stem": "Une équipe doit appliquer la même transformation à 180 composants indépendants, chacun avec ses tests. Elle refera l'opération le mois prochain sur un autre dépôt. Quel mécanisme de Claude Code convient le mieux ?",
       "options": [
         {
-          "t": "Des sous-agents, lancés depuis la conversation principale",
+          "t": "Des subagents, lancés depuis la conversation principale",
           "ok": false,
           "why": "Les 180 rapports arriveraient dans le même contexte, et rien ne se relancerait le mois suivant. Bon choix pour quelques tâches déléguées."
         },

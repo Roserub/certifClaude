@@ -22,7 +22,7 @@
       "flux": [["outil", "code", "rouge"], ["code", "messages", "rouge", "tool_result"], ["messages", "claude", "rouge"], ["claude", "messages", "rose", "tool_use"], ["messages", "code", "rose"]], "on": ["outil", "code", "messages", "claude"], "mal": ["outil", "messages", "tours"],
       "blocs": { "messages": "orxrxrxrxrxr" }, "txt": { "tours": "40" },
       "ecran": "[j]// ce que Claude reçoit[/]\n[r]\"Error: query failed\"[/]\n\nappel  2   \"days\": 28  [r]échec[/]\nappel  3   \"days\": 31  [r]échec[/]\nappel  4   \"days\": 29  [r]échec[/]\n...\nappel 40\n[r]model_context_window_exceeded[/]" },
-    { "leg": "Même refus, mais le tool_result porte is_error et <b>dit la cause et la limite</b>. Claude n'a plus rien à deviner.",
+    { "leg": "Même refusal, mais le tool_result porte is_error et <b>dit la cause et la limite</b>. Claude n'a plus rien à deviner.",
       "flux": [["outil", "code", "rouge"], ["code", "messages", "jaune", "is_error: true"], ["messages", "claude", "jaune"]], "on": ["outil", "code", "messages", "claude"], "mal": ["outil"],
       "blocs": { "messages": "orj........." }, "txt": { "tours": "2" },
       "ecran": "{\n  \"type\": \"tool_result\",\n  \"tool_use_id\": \"toolu_01\",\n  \"is_error\": [v]true[/],\n  \"content\": [j]\"Plage maximale :\n    7 jours. Demandé : 30.\"[/]\n}" },

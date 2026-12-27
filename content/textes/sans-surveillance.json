@@ -29,7 +29,7 @@
  "portes": {
   "ce-qui-change-quand-personne-ne-regarde": {
    "dessin": "oeil",
-   "accroche": "Le garde-fou, c'était ton clic",
+   "accroche": "Le guardrail, c'était ton clic",
    "lien": "Commence par ce qui disparaît quand tu n'es plus devant l'écran : ton clic pour dire non.",
    "voir": {
     "q": "Une demande d'autorisation arrive à 3 h. Que se passe-t-il ?",
@@ -72,7 +72,7 @@
     ],
     "retenir": [
      "Forme générale : déclencheur, filtre (code), diagnostic (agent en lecture seule), politique (code), action réversible ou escalade à une personne.",
-     "Sans humain, chaque garde-fou qui comptait sur un clic disparaît."
+     "Sans humain, chaque guardrail qui comptait sur un clic disparaît."
     ],
     "schema": true
    }
@@ -227,7 +227,7 @@
      },
      {
       "b": "Hooks dans le dépôt extrait",
-      "s": "Lance avec --bare, sinon ses hooks et serveurs MCP se lancent sans confiance. Ajoute --setting-sources user pour ignorer ses settings.",
+      "s": "Lance avec --bare, sinon ses hooks et MCP servers se lancent sans confiance. Ajoute --setting-sources user pour ignorer ses settings.",
       "oui": [
        2
       ]

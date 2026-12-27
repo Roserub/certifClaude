@@ -51,7 +51,7 @@ d -> r "60 jours au moins"
 - **Deprecated** : fonctionne encore, avec un remplaçant recommandé et une date de retrait. La fiabilité peut baisser.
 - **Retired** : indisponible. L'API Claude répond **404 `not_found_error`**.
 
-Un identifiant de modèle désigne une **version figée** (*snapshot*). Le modèle ne change donc pas à ton insu. L'infrastructure autour de lui (routeur, classifieurs de sûreté, échantillonnage) peut évoluer, et causer parfois de petits écarts.
+Un identifiant de modèle désigne une **pinned version** (*snapshot*). Le modèle ne change donc pas à ton insu. L'infrastructure autour de lui (routeur, classifiers de sûreté, échantillonnage) peut évoluer, et causer parfois de petits écarts.
 
 La forme de l'identifiant dépend de la génération :
 
@@ -91,7 +91,7 @@ Commence par une question simple : où ce modèle est-il utilisé ? Le code de l
 
 1. **L'usage réel.** Dans la Console Claude, page Usage, exporte le CSV : il détaille l'usage par clé d'API et par modèle. Il révèle les scripts oubliés. Les appels qui passent par Bedrock ou par Google Cloud se cherchent dans les journaux de ces plateformes.
 2. **Le code et la configuration.** Cherche l'identifiant dans les dépôts, les variables d'environnement, la gateway, les pipelines.
-3. **Les outils autour.** Pense au juge LLM, à la table de prix du tableau de bord, aux alertes, au routeur, au fallback et aux frameworks tiers.
+3. **Les outils autour.** Pense au LLM-as-judge, à la table de prix du tableau de bord, aux alertes, au routeur, au fallback et aux frameworks tiers.
 
 Chaque occurrence se traite selon son rôle. Un **appelant**, le code qui envoie les requêtes, change de modèle. Un **registre** des modèles autorisés garde l'ancien et ajoute le nouveau, sinon tu bloques les services qui n'ont pas encore migré. Une **condition** du type `if "opus-5" in model` demande une relecture.
 
@@ -108,8 +108,8 @@ Les changements cassants (*breaking changes*) sont pénibles, mais visibles : l'
 | Ce que faisait ton code | Sur les modèles récents | Remplacement |
 |---|---|---|
 | `temperature`, `top_p` ou `top_k` | Erreur 400 depuis la génération 4.7, si la valeur n'est pas celle par défaut. Avec la version d'API `2026-10-21`, erreur 400 dans tous les cas et sur tous les modèles | Retire ces réglages et guide Claude par le prompt |
-| Début de réponse imposé (*prefill*) | Erreur 400 depuis la génération 4.6 | Structured outputs avec `output_config.format`, ou une consigne de format dans le system prompt |
-| `budget_tokens`, un budget fixe de réflexion | Erreur 400 depuis la génération 4.7 | Thinking adaptatif, réglé par `effort` |
+| Prefill | Erreur 400 depuis la génération 4.6 | Structured outputs avec `output_config.format`, ou une consigne de format dans le system prompt |
+| `budget_tokens`, un budget fixe de réflexion | Erreur 400 depuis la génération 4.7 | Adaptive thinking, réglé par `effort` |
 | `tool_choice` qui force un outil | Erreur 400 sur Opus et Sonnet 5.5 et 5.6, Fable 5.1 et 5.2 | `auto`, avec une consigne dans le prompt. Ton code vérifie que l'appel a eu lieu |
 | Thinking désactivé (`thinking: disabled`) | Erreur 400 sur Opus et Sonnet 5.5 et 5.6, et sur les modèles Fable | `effort` à `low`, et un `max_tokens` plus large |
 | Historique réécrit entre deux tours | Erreur 400 sur Opus 5.6, Sonnet 5.6 et Fable 5.2, si un bloc de thinking suit la modification | Historique *append-only* : on ajoute à la fin, sans rien réécrire |
@@ -123,7 +123,7 @@ Les changements silencieux (*silent changes*) ne lèvent aucune erreur. Sans eva
 - **L'effort par défaut.** Si ton code omet `effort`, il reçoit la valeur par défaut de la cible. Cette valeur est passée de `high` à `medium` entre Opus 5 et Opus 5.5, puis entre Sonnet 5.5 et Sonnet 5.6. De plus, le même niveau ne représente pas la même quantité de réflexion d'un modèle à l'autre.
 - **Le thinking actif sans l'avoir demandé.** Sur les modèles 4.x, il faut le demander avec le paramètre `thinking`. Depuis la génération 5, il est actif par défaut : Claude réfléchit quand la demande le justifie. La réponse peut alors commencer par un bloc `thinking`, et un code qui lit `content[0].text` casse. Ces tokens comptent dans `max_tokens` et se paient en sortie.
 - **Le tokenizer**, le programme qui découpe le texte en tokens. Depuis Opus 4.7, le même texte compte environ 30 % de tokens en plus que sur les modèles antérieurs, et jusqu'à 35 % environ selon le contenu. Si tu pars d'un modèle plus récent qu'Opus 4.7, ce saut est déjà derrière toi.
-- **Le comportement.** La longueur, le ton et le nombre d'appels d'outils changent. Le nouveau modèle peut aussi suivre les consignes plus à la lettre : une consigne en majuscules, écrite pour un ancien modèle qui l'oubliait, devient alors excessive.
+- **Le comportement.** La longueur, le ton et le nombre de tool calls changent. Le nouveau modèle peut aussi suivre les consignes plus à la lettre : une consigne en majuscules, écrite pour un ancien modèle qui l'oubliait, devient alors excessive.
 - **La formulation exacte.** Un code qui cherche « Dossier validé » dans le texte casse dès que le nouveau modèle écrit « Le dossier est validé ». Remplace la recherche de texte par un champ structuré **avant** la migration.
 - **Les nouvelles fins de réponse.** Le champ `stop_reason` dit pourquoi Claude s'est arrêté. Il peut valoir plus souvent `refusal` dans un domaine sensible. Sur les modèles 5.6, une valeur est nouvelle : `schema_enforcement_failed`, le cas rare où la sortie n'a pas pu respecter le schéma. Sur l'API Claude, le code HTTP reste 200. Un programme qui ne lit que le texte croit alors tenir une réponse normale.
 
@@ -143,7 +143,7 @@ for req in echantillon_production:           # une centaine de vraies requêtes
     print(req["id"], avant, apres, f"{apres / avant - 1:+.0%}")
 ```
 
-Le résultat est une **estimation**, et il ne compte que l'**entrée**. L'endpoint refuse aussi certaines requêtes, par exemple avec la plupart des outils serveur ou une image donnée par URL. Compare alors le champ `usage` de vraies réponses.
+Le résultat est une **estimation**, et il ne compte que l'**entrée**. L'endpoint refuse aussi certaines requêtes, par exemple avec la plupart des server tools ou une image donnée par URL. Compare alors le champ `usage` de vraies réponses.
 
 ::: example Plus de tokens, et pourtant une entrée moins chère
 Une requête de 40 000 tokens d'entrée, sans cache, part de Sonnet 4.6 (3 $ par million en entrée) vers Sonnet 5.6 (2 $, prix de décembre 2026). Le même texte compte environ 52 000 tokens.
@@ -189,7 +189,7 @@ s --> o "rollback"
 **5. La retouche des prompts.** Commence par **retirer** les consignes en majuscules et les étapes qui compensaient une faiblesse de l'ancien modèle. N'ajoute ensuite une ligne que pour corriger un comportement observé.
 
 ::: key
-Versionne ensemble tout ce qui forme la configuration : modèle, prompt, définitions d'outils, effort, `max_tokens`, analyseur de sortie. On déploie et on retire **le lot entier**. Revenir à l'ancien modèle avec le nouveau prompt donne une combinaison que personne n'a testée. Les serveurs MCP suivent la même règle, détaillée dans [MCP en production](#/m/mcp-prod-changements).
+Versionne ensemble tout ce qui forme la configuration : modèle, prompt, définitions d'outils, effort, `max_tokens`, analyseur de sortie. On déploie et on retire **le lot entier**. Revenir à l'ancien modèle avec le nouveau prompt donne une combinaison que personne n'a testée. Les MCP servers suivent la même règle, détaillée dans [MCP en production](#/m/mcp-prod-changements).
 :::
 
 ```yaml
@@ -269,7 +269,7 @@ Une réponse « non » te renvoie vers une ligne de ce tableau.
 | Décision | Quand la choisir | Ce que tu fais | Risque accepté |
 |---|---|---|---|
 | **Figer** | Le modèle est Active, sans échéance proche, et le candidat n'apporte aucun gain | Garder l'identifiant, noter la date « pas avant le », planifier une revue | La dette grandit à chaque version sautée |
-| **Retoucher** | Un gate échoue sur un comportement que le prompt gouverne : longueur, format, excès d'appels d'outils | Faire un changement à la fois, et rejouer toute la suite | Le réglage prend du temps, et le prompt devient propre à un modèle |
+| **Retoucher** | Un gate échoue sur un comportement que le prompt gouverne : longueur, format, excès de tool calls | Faire un changement à la fois, et rejouer toute la suite | Le réglage prend du temps, et le prompt devient propre à un modèle |
 | **Refaire la baseline** | La qualité tient, mais les chiffres de référence ont bougé : tokens, coût, latence, juge | Mesurer une nouvelle référence, recalculer les seuils et les alertes | Les courbes historiques ne sont plus comparables : note la date dessus |
 | **Reporter** | Un gate critique échoue, ou une contrainte (rétention, région) exclut la cible, et il reste du temps | Fixer la condition de reprise et une date | L'échéance se rapproche |
 
@@ -358,7 +358,7 @@ seg "retiré" 4 danger
 Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois faire les deux, sépare-les pour savoir ce qui a causé un écart. Vérifie à chaque fois :
 
 - **L'identifiant.** Bedrock ajoute le préfixe `anthropic.`, et parfois une zone, comme dans `global.anthropic.claude-opus-5-6`. Foundry attend le nom de ton déploiement.
-- **Les fonctions disponibles.** Le traitement par lots d'Anthropic (*Message Batches*) et la Files API n'existent ni sur Bedrock ni sur Google Cloud géré par Google. Vérifie aussi chaque outil serveur.
+- **Les fonctions disponibles.** Le traitement par lots d'Anthropic (*Message Batches*) et la Files API n'existent ni sur Bedrock ni sur Google Cloud géré par Google. Vérifie aussi chaque server tool.
 - **La forme des erreurs.** Avec un modèle 5.6, une sortie qui ne respecte pas le schéma JSON donne un code 200 et un `stop_reason` dédié sur l'API Claude, mais une erreur sur Bedrock.
 - **Le calendrier.** Les dates de retrait ne sont pas les mêmes.
 - **Les conversations en cours.** Les blocs de thinking des modèles les plus récents, comme Opus 5.6, Sonnet 5.5 et 5.6 ou Haiku 5.5, ne se lisent que dans le compte qui les a produits, ou un compte lié. Termine chaque conversation là où elle a commencé.
@@ -381,7 +381,7 @@ Migrer le modèle et changer de plateforme sont **deux** projets. Si tu dois fai
 | Préavis d'Anthropic | 60 jours au moins pour un modèle public |
 | Après retrait | 404 `not_found_error` sur l'API Claude |
 | Bedrock, Google Cloud géré par Google | Chaque plateforme fixe ses propres dates |
-| Identifiant | Il désigne une version figée, même sans date depuis la génération 4.6. Les alias, eux, avancent : noms courts avant la 4.6 sur l'API Claude, `opus` ou `sonnet` dans Claude Code |
+| Identifiant | Il désigne une pinned version, même sans date depuis la génération 4.6. Les alias, eux, avancent : noms courts avant la 4.6 sur l'API Claude, `opus` ou `sonnet` dans Claude Code |
 | Inventaire | Export CSV de l'usage, code, configuration, juge, tableaux de bord |
 | Changements cassants | Selon la cible, erreur 400 pour `temperature`, prefill, `budget_tokens`, thinking désactivé, outil forcé, historique réécrit, rétention de 30 jours refusée |
 | Changements silencieux | Effort par défaut, thinking actif par défaut, tokenizer, longueur, nouveaux `stop_reason` |

@@ -67,7 +67,7 @@ y "Enjeu" "faible" "fort"
 tl "Claude agit, l'humain contrôle" "Revue après coup, rollback prêt" claude
 tr "L'humain décide" "Claude prépare le dossier et les arguments" human
 bl "Claude seul" "Contrôle par échantillon" ok
-br "Claude agit dans des bornes" "Plafond, cas autorisés, clé d'idempotence pour ne pas agir deux fois" code
+br "Claude agit dans des bornes" "Plafond, cas autorisés, idempotency key pour ne pas agir deux fois" code
 ```
 
 ::: trap Le score de confiance de Claude comme critère de délégation
@@ -136,7 +136,7 @@ c --> a "pièce reçue"
 b -> d "garantie valide"
 d -> e
 e -> f "petit montant, cas standard"
-e -> g "refus, gros montant ou soupçon"
+e -> g "refusal, gros montant ou soupçon"
 f -> h
 g -> h
 ```
@@ -168,7 +168,7 @@ node p3 "3. Agit dans des bornes" claude
 node p4 "4. Agit sous alerte" claude
 p0 -> p1 "mêmes décisions que l'humain"
 p1 -> p2 "corrections rares et stables"
-p2 -> p3 "refus rares et sans gravité"
+p2 -> p3 "refusal rares et sans gravité"
 p3 -> p4 "taux d'erreur sous le seuil"
 p3 --> p1 "incident, nouveau modèle"
 ```

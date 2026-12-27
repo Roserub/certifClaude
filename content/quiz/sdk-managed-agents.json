@@ -106,9 +106,9 @@
           "why": "Sans `settingSources`, toutes les sources sont lues, dont celles du projet. Un hook s'exécute sans passer par le modèle ni par la liste `tools`."
         },
         {
-          "t": "Un sous-agent déclaré sans champ `tools`, qui a donc reçu `Bash`",
+          "t": "Un subagent déclaré sans champ `tools`, qui a donc reçu `Bash`",
           "ok": false,
-          "why": "Sans `tools`, un sous-agent hérite des outils du parent, donc ici de la lecture seule. Le problème existerait avec un parent qui dispose de `Bash`."
+          "why": "Sans `tools`, un subagent hérite des outils du parent, donc ici de la lecture seule. Le problème existerait avec un parent qui dispose de `Bash`."
         },
         {
           "t": "Une règle trop large dans `allowedTools`, qui approuvait les commandes",
@@ -157,7 +157,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Une banque retient le service Managed Agents hébergé, avec un environnement `self_hosted` sur ses machines. L'agent lira des dossiers de crédit avec `Read` et `Bash`, sans recherche web ni serveur MCP. Le responsable sécurité demande ce qui sortira encore du réseau. Que réponds-tu ?",
+      "stem": "Une banque retient le service Managed Agents hébergé, avec un environnement `self_hosted` sur ses machines. L'agent lira des dossiers de crédit avec `Read` et `Bash`, sans recherche web ni MCP server. Le responsable sécurité demande ce qui sortira encore du réseau. Que réponds-tu ?",
       "options": [
         {
           "t": "Le contenu des fichiers lus, conservé dans l'historique de la session",
@@ -177,7 +177,7 @@
         {
           "t": "Les identifiants des outils, puisque les vaults sont tenus par Anthropic",
           "ok": false,
-          "why": "Rien dans l'énoncé n'appelle un service avec un identifiant. La question se poserait avec un serveur MCP, dont le token est gardé dans un vault."
+          "why": "Rien dans l'énoncé n'appelle un service avec un identifiant. La question se poserait avec un MCP server, dont le token est gardé dans un vault."
         }
       ],
       "takeaway": "Un environnement `self_hosted` déplace l'exécution des outils, pas la boucle ni l'historique."
@@ -190,7 +190,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent Managed Agents lit des tickets avec ses outils intégrés, puis les met à jour par un serveur MCP. Les politiques de permission sont celles par défaut. Le client ferme le flux au premier `session.status_idle`. Les tâches de lecture aboutissent. Celles qui mettent un ticket à jour restent inachevées, sans erreur. Que se passe-t-il ?",
+      "stem": "Un agent Managed Agents lit des tickets avec ses outils intégrés, puis les met à jour par un MCP server. Les politiques de permission sont celles par défaut. Le client ferme le flux au premier `session.status_idle`. Les tâches de lecture aboutissent. Celles qui mettent un ticket à jour restent inachevées, sans erreur. Que se passe-t-il ?",
       "options": [
         {
           "t": "Le budget de la session est atteint, et elle s'est mise en pause",
@@ -198,7 +198,7 @@
           "why": "Un plafond toucherait aussi les longues lectures. Ce serait la bonne piste avec `stop_reason: budget_reached`."
         },
         {
-          "t": "Le serveur MCP a échoué plusieurs fois, et la session a abandonné",
+          "t": "Le MCP server a échoué plusieurs fois, et la session a abandonné",
           "ok": false,
           "why": "Un échec laisserait des erreurs d'outil ou un événement `session.error`. L'énoncé n'en signale aucun."
         },
@@ -288,7 +288,7 @@
       ],
       "type": "multi",
       "level": 3,
-      "stem": "Un rapport hebdomadaire passe en scheduled deployment dans Managed Agents. L'agent lit les ventes par un serveur MCP interne, puis rédige. Personne n'a touché aux politiques de permission, et aucun client n'est connecté la nuit. L'équipe veut éviter une session qui attend sans fin et une dépense sans plafond. Choisis deux réponses.",
+      "stem": "Un rapport hebdomadaire passe en scheduled deployment dans Managed Agents. L'agent lit les ventes par un MCP server interne, puis rédige. Personne n'a touché aux politiques de permission, et aucun client n'est connecté la nuit. L'équipe veut éviter une session qui attend sans fin et une dépense sans plafond. Choisis deux réponses.",
       "options": [
         {
           "t": "Fixer un budget en dollars dans la configuration du déploiement",
@@ -397,7 +397,7 @@
       "stem": "Chaque nuit, un service bâti sur l'Agent SDK classe des tickets écrits par des clients, puis change leur statut avec un outil interne. Copié d'une application de bureau, il attend une approbation que personne ne donne la nuit. La sécurité veut que tout appel imprévu échoue. Quel réglage choisir ?",
       "options": [
         {
-          "t": "`acceptEdits`, avec l'outil de statut déclaré dans un serveur MCP interne",
+          "t": "`acceptEdits`, avec l'outil de statut déclaré dans un MCP server interne",
           "ok": false,
           "why": "Ce mode n'approuve que des éditions de fichiers, donc l'outil de statut demanderait encore. Il convient à un agent dont on relit le diff."
         },

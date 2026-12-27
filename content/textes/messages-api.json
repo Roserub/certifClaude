@@ -327,8 +327,8 @@
       ]
      },
      {
-      "b": "Refus",
-      "s": "Autre modèle évalué ou un humain. Un refus ne doit jamais ouvrir le circuit.",
+      "b": "Refusal",
+      "s": "Autre modèle évalué ou un humain. Un refusal ne doit jamais ouvrir le circuit.",
       "oui": [
        1,
        3

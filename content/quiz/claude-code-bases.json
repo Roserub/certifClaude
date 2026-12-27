@@ -26,7 +26,7 @@
     },
     {
       "q": "Un hook renvoie `allow` et une règle `deny` correspond. Résultat ?",
-      "a": "L'appel est bloqué. Un hook peut ajouter un refus, mais pas annuler une règle `deny` ou `ask`."
+      "a": "L'appel est bloqué. Un hook peut ajouter un refusal, mais pas annuler une règle `deny` ou `ask`."
     },
     {
       "q": "Quelle est la différence entre `--tools` et `--allowedTools` ?",
@@ -46,14 +46,14 @@
     },
     {
       "q": "Cite les six permission modes et ce que chacun laisse passer sans demander.",
-      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, avec les modifications bloquées jusqu'à ton accord. `auto` : ce qu'un classifieur accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : presque tout, sauf `deny`, `ask` et quelques gestes extrêmes."
+      "a": "`default` : lectures. `acceptEdits` : plus les modifications du dossier. `plan` : lectures, avec les modifications bloquées jusqu'à ton accord. `auto` : ce qu'un classifier accepte. `dontAsk` : lectures et liste `allow`. `bypassPermissions` : presque tout, sauf `deny`, `ask` et quelques gestes extrêmes."
     },
     {
       "q": "Que se passe-t-il quand tu approuves un plan ?",
       "a": "La session quitte `plan` et change de mode : `auto` ou `acceptEdits` si tu laisses faire, `default` si tu veux valider chaque modification."
     },
     {
-      "q": "Que peut faire un sous-agent défini sans champ `tools` ?",
+      "q": "Que peut faire un subagent défini sans champ `tools` ?",
       "a": "Il hérite de presque tous les outils du parent, `Bash` et `Edit` compris. Pour un relecteur, déclare `Read, Grep, Glob`."
     }
   ],
@@ -144,7 +144,7 @@
         {
           "t": "`auto`, avec une règle `deny` sur les commandes de publication",
           "ok": false,
-          "why": "Le classifieur bloque un script téléchargé puis lancé, ce que fait ce job. Personne n'est là pour lever le blocage, donc ces étapes manqueraient. Il convient hors d'un conteneur jetable."
+          "why": "Le classifier bloque un script téléchargé puis lancé, ce que fait ce job. Personne n'est là pour lever le blocage, donc ces étapes manqueraient. Il convient hors d'un conteneur jetable."
         },
         {
           "t": "`bypassPermissions`, avec une règle `deny` sur les commandes de publication",
@@ -166,7 +166,7 @@
         {
           "t": "`--permission-mode dontAsk`, pour refuser les commandes hors liste",
           "ok": false,
-          "why": "Le mode juge les appels d'outils de Claude, jamais un hook. C'est le bon réglage pour limiter ce que Claude lance."
+          "why": "Le mode juge les tool calls de Claude, jamais un hook. C'est le bon réglage pour limiter ce que Claude lance."
         },
         {
           "t": "`--disallowedTools \"Bash(curl *)\"`, pour bloquer cette commande",
@@ -391,9 +391,9 @@
           "why": "`git -C . push` ne figure pas dans la liste, donc l'appel est refusé. Une allowlist n'a pas besoin de deviner les variantes."
         },
         {
-          "t": "Passer en `auto`, dont le classifieur juge chaque commande",
+          "t": "Passer en `auto`, dont le classifier juge chaque commande",
           "ok": false,
-          "why": "Le classifieur laisse pousser sur les branches du dépôt, même sur la branche par défaut. Il réduit le risque d'une tâche longue, sans garantir ce point."
+          "why": "Le classifier laisse pousser sur les branches du dépôt, même sur la branche par défaut. Il réduit le risque d'une tâche longue, sans garantir ce point."
         }
       ],
       "takeaway": "Une règle `deny` sur Bash est un premier filet. La frontière est un droit retiré ou une allowlist."
@@ -405,7 +405,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu ouvres une session en mode `plan` pour étudier une migration. Tu acceptes les commandes shell proposées. Un sous-agent, limité à `Read, Grep, Glob`, explore les dépendances. Le plan n'est pas terminé, donc tu ne l'as pas encore approuvé. Deux fichiers de configuration ont pourtant changé. Quelle est l'explication la plus probable ?",
+      "stem": "Tu ouvres une session en mode `plan` pour étudier une migration. Tu acceptes les commandes shell proposées. Un subagent, limité à `Read, Grep, Glob`, explore les dépendances. Le plan n'est pas terminé, donc tu ne l'as pas encore approuvé. Deux fichiers de configuration ont pourtant changé. Quelle est l'explication la plus probable ?",
       "options": [
         {
           "t": "Une commande shell que tu as acceptée a écrit dans ces fichiers",
@@ -423,7 +423,7 @@
           "why": "Ce passage arrive quand tu approuves le plan. L'énoncé dit que tu ne l'as pas encore fait."
         },
         {
-          "t": "Le sous-agent, déclaré en `acceptEdits`, a modifié ces fichiers",
+          "t": "Le subagent, déclaré en `acceptEdits`, a modifié ces fichiers",
           "ok": false,
           "why": "Sa liste d'outils ne contient aucun outil d'écriture. De plus, sous un parent en `plan`, le mode du parent s'applique."
         }
@@ -437,7 +437,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Tu travailles en `acceptEdits`. Un sous-agent écrit des tests dans `tests/` avec `Edit`. Sa définition contient `permissionMode: default` et le prompt « Ne touche pas à `migrations/` ». Il y corrige pourtant deux fichiers avec `Edit`. Ces migrations sont déjà passées en production, et plus personne dans l'équipe ne doit les modifier. Quel changement l'en empêche ?",
+      "stem": "Tu travailles en `acceptEdits`. Un subagent écrit des tests dans `tests/` avec `Edit`. Sa définition contient `permissionMode: default` et le prompt « Ne touche pas à `migrations/` ». Il y corrige pourtant deux fichiers avec `Edit`. Ces migrations sont déjà passées en production, et plus personne dans l'équipe ne doit les modifier. Quel changement l'en empêche ?",
       "options": [
         {
           "t": "Déclarer `tools: Read, Grep, Glob` dans sa définition",
@@ -447,12 +447,12 @@
         {
           "t": "Passer `permissionMode` à `dontAsk` dans sa définition",
           "ok": false,
-          "why": "Sous un parent en `acceptEdits`, le mode du parent s'applique, quel que soit celui du sous-agent. Ce champ compte surtout sous un parent en `default`."
+          "why": "Sous un parent en `acceptEdits`, le mode du parent s'applique, quel que soit celui du subagent. Ce champ compte surtout sous un parent en `default`."
         },
         {
           "t": "Ajouter `deny: [\"Edit(./migrations/**)\"]` aux settings du projet",
           "ok": true,
-          "why": "Les règles `deny` s'appliquent aussi aux sous-agents, dans tous les modes. Celle-ci te bloque également, ce que l'équipe demande."
+          "why": "Les règles `deny` s'appliquent aussi aux subagents, dans tous les modes. Celle-ci te bloque également, ce que l'équipe demande."
         },
         {
           "t": "Ajouter `allow: [\"Edit(./tests/**)\"]` aux settings du projet",
@@ -460,7 +460,7 @@
           "why": "Une règle `allow` approuve d'avance, elle n'interdit rien ailleurs. Elle sert de liste fermée quand la session est en `dontAsk`."
         }
       ],
-      "takeaway": "Une règle `deny` vaut aussi pour les sous-agents. Pour leur retirer un outil entier, limite leurs `tools`. Leur mode et leur prompt ne suffisent pas."
+      "takeaway": "Une règle `deny` vaut aussi pour les subagents. Pour leur retirer un outil entier, limite leurs `tools`. Leur mode et leur prompt ne suffisent pas."
     },
     {
       "id": "ccb-13",
@@ -474,7 +474,7 @@
         {
           "t": "`dontAsk`, avec les commandes habituelles dans la liste `allow`",
           "ok": false,
-          "why": "Les commandes ne sont pas connues d'avance, donc la migration s'arrêterait à chaque refus. Ce mode convient à un job dont la liste est stable."
+          "why": "Les commandes ne sont pas connues d'avance, donc la migration s'arrêterait à chaque refusal. Ce mode convient à un job dont la liste est stable."
         },
         {
           "t": "`bypassPermissions`, avec une protection de branche sur `main`",
@@ -484,7 +484,7 @@
         {
           "t": "`auto`, avec une protection de branche sur `main`",
           "ok": true,
-          "why": "Le classifieur examine les commandes à sa place pendant la réunion. Le push qui déploie est refusé par le serveur, pas par un jugement de modèle."
+          "why": "Le classifier examine les commandes à sa place pendant la réunion. Le push qui déploie est refusé par le serveur, pas par un jugement de modèle."
         },
         {
           "t": "`acceptEdits`, avec une règle `ask` sur `git push`",

@@ -2,7 +2,7 @@
   "cards": [
     {
       "q": "Quelle forme générale donner à un agent sans surveillance ?",
-      "a": "Filtre et clé d'idempotence (code), diagnostic en lecture seule (agent), politique (code), puis action réversible ou escalade."
+      "a": "Filtre et idempotency key (code), diagnostic en lecture seule (agent), politique (code), puis action réversible ou escalade."
     },
     {
       "q": "Clé technique ou clé métier : que couvre chacune ?",
@@ -14,7 +14,7 @@
     },
     {
       "q": "Que change `--bare` avec `claude -p` dans un dépôt non fiable ?",
-      "a": "Il évite de charger les hooks, les serveurs MCP et le `CLAUDE.md` du projet. Sans lui, ils se lancent sans demande de confiance. Le bloc `env` du projet s'applique encore, sauf avec `--setting-sources user`."
+      "a": "Il évite de charger les hooks, les MCP servers et le `CLAUDE.md` du projet. Sans lui, ils se lancent sans demande de confiance. Le bloc `env` du projet s'applique encore, sauf avec `--setting-sources user`."
     },
     {
       "q": "Personne ne peut répondre aux demandes d'autorisation. Quel réglage ?",
@@ -121,10 +121,10 @@
         {
           "t": "Refuser d'office chaque demande, et laisser l'agent continuer",
           "ok": true,
-          "why": "Avec `dontAsk` ou `--permission-prompts none`, une demande devient un refus immédiat. Ces commandes sont annexes, donc la PR sort quand même."
+          "why": "Avec `dontAsk` ou `--permission-prompts none`, une demande devient un refusal immédiat. Ces commandes sont annexes, donc la PR sort quand même."
         }
       ],
-      "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refus immédiat."
+      "takeaway": "Sans humain pour répondre, une demande d'autorisation doit devenir un refusal immédiat."
     },
     {
       "id": "unattended-03",
@@ -468,7 +468,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "À 2 h, la base du service de commandes ralentit. En trois minutes, la supervision émet 60 alertes de types différents : latence, erreurs, files pleines, sondes. Chaque alerte lance un agent, avec une clé d'idempotence tirée du service et de l'identifiant de l'alerte. Résultat : 60 enquêtes sur la même cause, et neuf PR concurrentes. Quel changement corrige le problème ?",
+      "stem": "À 2 h, la base du service de commandes ralentit. En trois minutes, la supervision émet 60 alertes de types différents : latence, erreurs, files pleines, sondes. Chaque alerte lance un agent, avec une idempotency key tirée du service et de l'identifiant de l'alerte. Résultat : 60 enquêtes sur la même cause, et neuf PR concurrentes. Quel changement corrige le problème ?",
       "options": [
         {
           "t": "Réserver chaque clé de façon atomique, avec une contrainte d'unicité en base",

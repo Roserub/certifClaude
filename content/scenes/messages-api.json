@@ -23,7 +23,7 @@
       "flux": [["code", "claude", "turq", "contrat long"], ["claude", "sortie", "rose"], ["sortie", "http", "rose"], ["http", "stop", "rose"], ["stop", "base", "turq"]], "on": ["code", "claude", "sortie", "http", "stop", "base"],
       "blocs": { "sortie": "vvvvvvvoooo." }, "txt": { "http": "200", "stop": "end_turn" }, "nom": { "sortie": "Plafond : 6 000" },
       "ecran": "max_tokens = [r]4000[/]\n  essai 1   [r]\"max_tokens\"[/]\n  essai 2   [r]\"max_tokens\"[/]\n\nmax_tokens = [v]6000[/]\n  essai 1   [v]\"end_turn\"[/]\n  \"output_tokens\": 5500" },
-    { "leg": "Un classifieur de sûreté refuse, encore en 200. Insister ne sert à rien : tu passes à <b>un autre modèle déjà évalué</b>, ou à un humain.",
+    { "leg": "Un classifier de sûreté refuse, encore en 200. Insister ne sert à rien : tu passes à <b>un autre modèle déjà évalué</b>, ou à un humain.",
       "flux": [["code", "claude", "turq", "contrat"], ["claude", "sortie", "rouge"], ["sortie", "http", "rouge"], ["http", "stop", "rouge"], ["stop", "secours", "violet", "fallback"]], "on": ["code", "claude", "sortie", "http", "stop", "secours"], "mal": ["stop"],
       "blocs": { "sortie": "............" }, "txt": { "http": "200", "stop": "refusal" },
       "ecran": "HTTP [v]200[/]\n\"content\": [],\n\"stop_reason\": [r]\"refusal\"[/],\n\"stop_details\": {\n  \"type\": \"refusal\",\n  \"category\": [r]\"bio\"[/]\n},\n\"usage\": {\n  \"output_tokens\": 0 }" },

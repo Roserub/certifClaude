@@ -129,7 +129,7 @@ Les phrases à corriger ressemblent à ceci :
 |---|---|
 | « Claude ignore les instructions cachées dans les tickets. » | « Sur 200 tickets piégés, 4 ont détourné la réponse. Aucun n'a déclenché d'action, car l'agent n'a pas d'outil d'écriture sans approbation. » |
 | « Le nouveau modèle est plus fiable. » | « Il gagne 3 points sur notre jeu de 400 cas. L'intervalle de l'écart va de 0 à 6 points. » |
-| « Les réponses respectent notre politique. » | « 96 % respectent la politique, selon un juge LLM vérifié sur des notes humaines. Les écarts portent surtout sur les délais de livraison. » |
+| « Les réponses respectent notre politique. » | « 96 % respectent la politique, selon un LLM-as-judge vérifié sur des notes humaines. Les écarts portent surtout sur les délais de livraison. » |
 
 L'excès inverse est aussi un défaut. « Le modèle peut toujours se tromper » n'aide personne à décider. Un bon risque résiduel nomme l'événement, son effet, ce qui le limite, ce qui le détecte et **qui l'accepte**.
 
@@ -211,7 +211,7 @@ Délai mesuré : 95 % des réponses en moins de 3 minutes.
 
 ## Risque résiduel
 - Réponse fausse envoyée au client. Limite : citation obligatoire,
-  refus de répondre sans source. Détection : 200 échanges relus par
+  refusal de répondre sans source. Détection : 200 échanges relus par
   semaine. Accepté par le responsable support.
 - Ticket piégé qui oriente une réponse. 4 cas sur 200 en test.
   Limite : à part l'envoi de la réponse, aucune action sans
@@ -265,7 +265,7 @@ Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Ce
 
 ## Passer la main
 
-Une passation transfère la capacité d'exploiter, pas seulement des documents. L'équipe projet remet le système à l'exploitation, l'équipe qui le reçoit. Le test est simple. Il est 3 heures du matin, le taux de refus vient de doubler, et tu es injoignable. La personne d'astreinte ouvre le dossier. Que peut-elle faire ?
+Une passation transfère la capacité d'exploiter, pas seulement des documents. L'équipe projet remet le système à l'exploitation, l'équipe qui le reçoit. Le test est simple. Il est 3 heures du matin, le taux de refusal vient de doubler, et tu es injoignable. La personne d'astreinte ouvre le dossier. Que peut-elle faire ?
 
 ### Ce que contient le dossier
 
@@ -273,14 +273,14 @@ Une passation transfère la capacité d'exploiter, pas seulement des documents. 
 |---|---|---|
 | Architecture | Un schéma, et le chemin d'une requête du début à la fin | On ne sait pas où chercher la panne |
 | Hypothèses et ADR | Volumes, langues, types de demandes, ce qui est hors périmètre (*out of scope*) | On ne sait pas si un comportement est anormal |
-| Dépendances | API, serveurs MCP, bases, avec version, propriétaire et SLA | On ne peut pas isoler la panne |
+| Dépendances | API, MCP servers, bases, avec version, propriétaire et SLA | On ne peut pas isoler la panne |
 | Configuration figée | Identifiant du modèle, effort, cache, prompts, Skills, schémas d'outils | Aucun rollback n'est fiable |
 | Evals et seuils | Jeu de test, juge, commande de lancement, seuil d'acceptation (*acceptance threshold*) | Aucun changement ne peut être validé |
-| Tableaux de bord et alertes | Liens, valeur **normale** de chaque mesure, seuil, personne qui reçoit l'alerte | On ne sait pas si 4 % de refus est normal |
+| Tableaux de bord et alertes | Liens, valeur **normale** de chaque mesure, seuil, personne qui reçoit l'alerte | On ne sait pas si 4 % de refusal est normal |
 | Runbooks | Symptôme, vérification, action, escalade | On improvise pendant l'incident |
 | Problèmes connus (*known issues*) | Défauts acceptés, contournements, cas où l'agent échoue, travaux reportés | On refait à 3 heures une enquête déjà faite, ou on « corrige » un comportement voulu |
 | Secrets et accès | Emplacement, propriétaire, rotation, personne qui accorde l'accès, mais **jamais la valeur** | La prochaine rotation, ou un départ, coupe le service |
-| Limites et quotas | Rate limits, plafonds de dépense (celui de ton palier d'usage et le tien), part de chaque tenant | Une montée de charge devient une panne |
+| Limites et quotas | Rate limits, plafonds de dépense (celui de ton usage tier et le tien), part de chaque tenant | Une montée de charge devient une panne |
 | Coûts | Coût par unité de travail, budget, seuil d'alerte | Une dérive se découvre sur la facture |
 | Contacts | Métier, sécurité, fournisseur, avec l'autorité de chacun | Personne ne peut décider d'arrêter |
 | Dates | Retrait du modèle, fin de bêta, expiration des clés | Le système casse un jour connu d'avance |
@@ -343,7 +343,7 @@ rollback: support-agent 2.3.2
 adr: ADR-019
 ```
 
-Un identifiant de modèle figé protège d'un changement de version involontaire. Depuis la génération 4.6, un identifiant sans date comme `claude-sonnet-5-6` est déjà une version figée. Pour les modèles plus anciens, sur l'API Claude, le nom court est un alias : fige l'identifiant qui porte la date (*pinning*). L'infrastructure autour du modèle peut quand même évoluer et changer un peu le comportement, donc garde la surveillance. L'identifiant ne protège pas non plus du retrait : une fois le modèle retiré, les appels échouent. Le dossier donne donc la date de retrait, ou « pas avant » tant qu'aucune n'est annoncée, et nomme la personne qui relit la page chaque mois.
+Un identifiant de modèle figé protège d'un changement de version involontaire. Depuis la génération 4.6, un identifiant sans date comme `claude-sonnet-5-6` est déjà une pinned version. Pour les modèles plus anciens, sur l'API Claude, le nom court est un alias : fige l'identifiant qui porte la date (*pinning*). L'infrastructure autour du modèle peut quand même évoluer et changer un peu le comportement, donc garde la surveillance. L'identifiant ne protège pas non plus du retrait : une fois le modèle retiré, les appels échouent. Le dossier donne donc la date de retrait, ou « pas avant » tant qu'aucune n'est annoncée, et nomme la personne qui relit la page chaque mois.
 
 La Skill de l'exemple est un dossier du dépôt, figé par son commit. Une Skill déposée sur l'API Claude se fige par son identifiant de version (`skver_…`), au lieu de `latest`. L'ADR-019 exclut cette voie, que la ZDR ne couvre pas.
 
@@ -364,10 +364,10 @@ Les runbooks classiques couvrent les erreurs 5xx et la latence. Ajoute les panne
 | Symptôme | Première vérification | Action permise à l'astreinte |
 |---|---|---|
 | Hausse des 429 | Quelle limite est atteinte : requêtes, tokens d'entrée ou de sortie, montée trop rapide ? | Réduire la concurrence, suspendre les traitements différés |
-| Tous les appels échouent d'un coup, en 429 ou en 400 | Le message parle-t-il d'un plafond de dépense ? Sur l'API Claude, celui de ton palier d'usage renvoie un 429, celui que tu as fixé un 400 | Ne pas relancer. Appeler la personne qui peut relever le plafond, activer le mode dégradé |
+| Tous les appels échouent d'un coup, en 429 ou en 400 | Le message parle-t-il d'un plafond de dépense ? Sur l'API Claude, celui de ton usage tier renvoie un 429, celui que tu as fixé un 400 | Ne pas relancer. Appeler la personne qui peut relever le plafond, activer le mode dégradé |
 | Hausse des 529 (API surchargée) | Que dit la page d'état du fournisseur ? | Activer le mode dégradé |
 | Hausse de `refusal` (réponse arrêtée pour sûreté) | Le type de demande, le prompt ou le modèle a-t-il changé ? | Faire un rollback, ou basculer vers le modèle de fallback prévu, ou vers une personne |
-| Coût par ticket en hausse | Le taux de lecture du cache, l'effort ou le nombre de tours a-t-il bougé ? | Faire un rollback, ou baisser le plafond de tours |
+| Coût par ticket en hausse | Le cache hit rate, l'effort ou le nombre de tours a-t-il bougé ? | Faire un rollback, ou baisser le plafond de tours |
 | Qualité en baisse sans erreur | Y a-t-il un nouveau déploiement, un nouvel index, d'autres demandes ? | Lancer l'eval, ouvrir un incident |
 | L'agent fait une action nuisible | Quel outil, depuis quand, pour combien de clients ? | Actionner le [kill switch](#/m/incidents), l'interrupteur de cet outil, déjà testé, avec un droit accordé d'avance |
 
@@ -406,7 +406,7 @@ Ensuite, joue quatre scénarios sur le dossier. Celui qui s'arrête faute d'info
 
 **Décision.** Avant la signature de la passation, l'équipe projet livre le jeu de contrats annotés, la commande qui lance l'eval, le résultat de référence du modèle actuel, le seuil d'acceptation et la personne du métier qui tranche les cas limites. Elle ajoute un propriétaire et un rappel pour la date de retrait. Puis l'exploitation lance l'eval **elle-même**, une fois, pendant que l'équipe projet est encore là.
 
-**Ce qu'on n'a pas fait.** On n'a pas remplacé la version figée par un code qui prend toujours le dernier modèle : le comportement changerait sans contrôle. On n'a pas prolongé l'astreinte de l'équipe projet : ce délai repousse le problème sans le résoudre.
+**Ce qu'on n'a pas fait.** On n'a pas remplacé la pinned version par un code qui prend toujours le dernier modèle : le comportement changerait sans contrôle. On n'a pas prolongé l'astreinte de l'équipe projet : ce délai repousse le problème sans le résoudre.
 :::
 
 ### Prouver la passation

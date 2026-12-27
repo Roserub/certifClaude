@@ -26,7 +26,7 @@
     },
     {
       "q": "Quel composant casse selon la longueur des sessions, et non selon le trafic ?",
-      "a": "La fenêtre de contexte."
+      "a": "La context window."
     },
     {
       "q": "Où placer le contrôle d'accès aux documents ?",

@@ -66,7 +66,7 @@ d -> f
 | Une fuite, une injection, un abus | impose une limite **hors du modèle** | renforce le prompt ou journalise |
 | Un outil dangereux inutile au rôle | le **retire** | ajoute une confirmation |
 | Des échecs de natures différentes | les **distingue** avant d'agir | relance tout de la même façon |
-| Une action exécutée deux fois | ajoute une **clé d'idempotence** | allonge le timeout |
+| Une action exécutée deux fois | ajoute une **idempotency key** | allonge le timeout |
 | Un juge automatique douteux | le **calibre** sur des labels humains | prend un modèle plus gros |
 | Des validations humaines partout | garde le gate sur l'**irréversible** | supprime tout contrôle |
 | Une contrainte de résidence | choisit la **surface** en premier | propose la zero data retention |

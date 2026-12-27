@@ -55,12 +55,12 @@ coût = ( entrée hors cache × 1
        + écriture 5 min    × 1,25
        + écriture 1 h      × 2
        + lecture de cache  × r )  × P_in
-     + sortie (texte + appels d'outils + thinking) × P_out
+     + sortie (texte + tool calls + thinking) × P_out
 
 puis   × 0,5  si la requête passe en batch
        × 1,1  si tu imposes que le calcul reste aux États-Unis
        × 2    en fast mode (incompatible avec le batch)
-puis   + outils serveur (recherche web à l'unité, exécution de code
+puis   + server tools (recherche web à l'unité, exécution de code
          au temps, au-delà d'un quota gratuit)
        + temps de session, pour Managed Agents
 ```
@@ -73,7 +73,7 @@ Pour passer d'une requête à tout le trafic :
 
 ```text
 coût par tâche         = somme de toutes ses requêtes
-                         (tours, sous-agents, compaction, juge, nouvelles tentatives)
+                         (tours, subagents, compaction, juge, nouvelles tentatives)
 coût par tâche réussie = coût par tâche / taux de réussite
 coût mensuel           = tâches par mois × coût par tâche
 ```
@@ -115,7 +115,7 @@ seg "Sortie" 101 claude "0,10 $"
 seg "Économisé" 730 plain "0,73 $"
 ```
 
-Dans le simulateur, change le modèle, les volumes, le taux de lecture du cache (*cache hit rate*) et le batch, puis observe quel poste domine.
+Dans le simulateur, change le modèle, les volumes, le cache hit rate et le batch, puis observe quel poste domine.
 
 ::: lab cost
 :::
@@ -124,9 +124,9 @@ Dans le simulateur, change le modèle, les volumes, le taux de lecture du cache 
 
 - **Prends la moyenne, puis regarde la queue.** La facture du mois est le volume multiplié par le coût **moyen**, pas par le coût médian (p50). Mais la moyenne masque la queue de distribution (*tail*), ces quelques tâches bien plus chères que les autres. Dans une série publiée de 20 problèmes de recherche, deux ont coûté 43 % du total. Suis donc aussi le p95 et la part des 10 % les plus chères.
 - **Compte les tokens avec le bon modèle.** Depuis les modèles 4.7, le tokenizer, qui découpe le texte en tokens, produit environ 30 % de tokens de plus pour le même texte. Avant de comparer deux générations, refais le compte avec `count_tokens`, l'appel d'API gratuit qui estime les tokens d'un prompt sans y répondre.
-- **Ajoute ce qu'on oublie.** Compte le juge LLM, les evals en CI, les nouvelles tentatives, les sous-agents et la compaction faite par l'API. Dans `usage`, le décompte de tokens joint à chaque réponse, la compaction n'apparaît que dans la liste `iterations`.
+- **Ajoute ce qu'on oublie.** Compte le LLM-as-judge, les evals en CI, les nouvelles tentatives, les subagents et la compaction faite par l'API. Dans `usage`, le décompte de tokens joint à chaque réponse, la compaction n'apparaît que dans la liste `iterations`.
 - **Calcule par type de tâche.** Volume × part de chaque type × coût de ce type. Une moyenne unique devient fausse dès que le mélange de tâches change.
-- **Fais un scénario bas et un scénario haut.** Change le taux de lecture du cache, le nombre de tours et les retries. Doubler les tours fait plus que doubler l'entrée, car chaque tour renvoie tout l'historique. Exemple : 10 000 tokens de départ et 1 000 ajoutés par tour donnent 145 000 tokens d'entrée en 10 tours, et 390 000 en 20 tours.
+- **Fais un scénario bas et un scénario haut.** Change le cache hit rate, le nombre de tours et les retries. Doubler les tours fait plus que doubler l'entrée, car chaque tour renvoie tout l'historique. Exemple : 10 000 tokens de départ et 1 000 ajoutés par tour donnent 145 000 tokens d'entrée en 10 tours, et 390 000 en 20 tours.
 - **Compare ensuite le prévu au réel** par modèle, fonction et client, et attribue l'écart : volume, mélange, tokens par tâche ou cache.
 
 ### Refaire le calcul au mois de pointe
@@ -148,7 +148,7 @@ Trois suites :
 - **Plafond renégocié.** Onze mois à 40 000 $ et un à 64 000 $ font 504 000 $ : un plafond annuel de 550 000 $ convient, si le métier l'accepte.
 :::
 
-L'API Claude a aussi son propre plafond mensuel, fixé par le palier d'usage (*usage tier*) de ton organisation. Une fois ce montant dépensé, les appels sont refusés jusqu'au mois suivant, sauf si le plafond est relevé. Seul le palier négocié, *Custom*, n'a pas ce plafond. Vérifie aussi le [débit au moment du pic](#/m/debit-capacite).
+L'API Claude a aussi son propre plafond mensuel, fixé par le usage tier de ton organisation. Une fois ce montant dépensé, les appels sont refusés jusqu'au mois suivant, sauf si le plafond est relevé. Seul le palier négocié, *Custom*, n'a pas ce plafond. Vérifie aussi le [débit au moment du pic](#/m/debit-capacite).
 
 ## Trouver où se concentre la dépense
 
@@ -284,7 +284,7 @@ t1 --> v "qualité sous le plancher"
 
 **2. Tokens inutiles.** Par exemple, des résultats d'outils trop longs, les définitions de 200 outils, ou des consignes écrites pour un ancien modèle, comme « vérifie deux fois ». Côté sortie, décris la forme attendue : dans un test d'Anthropic, à justesse égale, un mémo en six sections a coûté près de trois fois plus qu'une réponse d'une ligne. Deux appels entiers peuvent aussi être inutiles :
 
-- **Le juge LLM sur chaque réponse.** Il faut tout noter si la note peut bloquer la réponse. Pour suivre un taux chaque semaine, un échantillon tiré au hasard suffit. Avec 950 réponses justes sur 1 000, la marge d'erreur est d'environ 1,4 point (à 95 % de confiance), que le trafic soit de 100 000 ou de 1 million. N'arrête pas le juge parce que le score est stable : tu ne verrais plus la prochaine baisse.
+- **Le LLM-as-judge sur chaque réponse.** Il faut tout noter si la note peut bloquer la réponse. Pour suivre un taux chaque semaine, un échantillon tiré au hasard suffit. Avec 950 réponses justes sur 1 000, la marge d'erreur est d'environ 1,4 point (à 95 % de confiance), que le trafic soit de 100 000 ou de 1 million. N'arrête pas le juge parce que le score est stable : tu ne verrais plus la prochaine baisse.
 - **La question fréquente à réponse unique**, comme les horaires. Sers une réponse validée depuis ta propre base, sans appeler Claude (*response caching*). Le prompt caching, lui, n'évite que la relecture du prompt : Claude écrit quand même une nouvelle réponse. Range chaque réponse par langue, tenant et version des sources, avec une date d'expiration et rien de personnel.
 
 **3. Batch.** Tu envoies un lot de requêtes, et les réponses arrivent plus tard (*Message Batches API*). En échange, le prix de tous les tokens est divisé par deux, cache compris.
@@ -294,7 +294,7 @@ t1 --> v "qualité sous le plancher"
 **5. Modèle.** Ce levier vient en dernier, car il modifie ce que l'agent est capable de réussir. Une exception : si ton modèle a une version plus récente, teste-la avant même l'effort. Dans les tests de code d'Anthropic, la plupart de ces mises à jour coûtent moins par tâche réussie.
 
 ::: trap `max_tokens` n'est pas un levier de coût
-`max_tokens` fixe la longueur maximale d'une réponse, mais Claude ne voit pas cette limite. Trop basse, elle coupe la réponse au milieu. Tu paies les tokens écrits, tu jettes le résultat, et une nouvelle tentative au même plafond échoue le plus souvent aussi. Pour dépenser moins, change la forme demandée ou l'effort. Garde `max_tokens` comme garde-fou, avec de la marge pour le thinking.
+`max_tokens` fixe la longueur maximale d'une réponse, mais Claude ne voit pas cette limite. Trop basse, elle coupe la réponse au milieu. Tu paies les tokens écrits, tu jettes le résultat, et une nouvelle tentative au même plafond échoue le plus souvent aussi. Pour dépenser moins, change la forme demandée ou l'effort. Garde `max_tokens` comme guardrail, avec de la marge pour le thinking.
 :::
 
 ### Batch ou temps réel
@@ -312,7 +312,7 @@ br "Temps réel" "Une seule requête, avec le début du prompt en cache" claude
 | | Batch API | Temps réel |
 |---|---|---|
 | Délai | Souvent moins d'une heure, 24 heures au maximum | Immédiat |
-| Boucle avec tes outils | Non : renvoyer le résultat d'un outil demande une nouvelle requête, donc un nouveau lot. Les outils serveur, eux, fonctionnent | Oui |
+| Boucle avec tes outils | Non : renvoyer le résultat d'un outil demande une nouvelle requête, donc un nouveau lot. Les server tools, eux, fonctionnent | Oui |
 | Lecture de cache | Cumulable avec la remise, mais sans garantie, car les requêtes partent ensemble : de 30 à 98 % de lectures selon le trafic | Fiable quand les requêtes se suivent |
 
 - **Le délai n'est pas une promesse.** Au bout de 24 heures, une requête non traitée **expire**. Tant que le lot tourne, aucun résultat n'est lisible. Un rapport dû à 7 heures peut quand même partir en batch la veille à 18 heures. Si le lot n'est pas fini à 5 heures, annule-le, attends son état `ended`, lis les résultats prêts, puis relance le reste en temps réel.
@@ -326,7 +326,7 @@ br "Temps réel" "Une seule requête, avec le début du prompt en cache" claude
 
 Le batch sert aussi à gagner du débit : voir [le débit et la capacité](#/m/debit-capacite).
 
-## Routage et cascades
+## Routing et cascades
 
 Un **routeur** (*router*) choisit le modèle **avant** l'appel, d'après la demande. Une **cascade** (*model cascade*) essaie le petit modèle, **vérifie** sa réponse, puis passe au grand si la vérification échoue.
 
@@ -385,7 +385,7 @@ seg "Escalades" 18 danger "0,18 $"
 - **La vérification n'est pas fiable.** Si elle laisse passer les erreurs, tu livres des réponses fausses. Si elle rejette du bon travail, tu paies deux fois. Des tests qui passent ou un total juste valent mieux que l'avis du petit modèle sur lui-même.
 - **Il y a trop d'escalades.** Au-delà du seuil, les deux modèles ensemble coûtent plus que le grand seul.
 - **Le délai est serré.** Les demandes escaladées attendent les deux appels. Le p50 peut s'améliorer, mais le p99 se dégrade.
-- **Le modèle change en pleine conversation.** Chaque modèle a son propre cache, donc le nouveau repaie tout l'historique sans la remise du cache. Garde le même modèle par conversation, ou confie la sous-tâche à un sous-agent.
+- **Le modèle change en pleine conversation.** Chaque modèle a son propre cache, donc le nouveau repaie tout l'historique sans la remise du cache. Garde le même modèle par conversation, ou confie la sous-tâche à un subagent.
 
 ### Appliquer le seuil type par type
 
@@ -418,7 +418,7 @@ seg "Litiges" 80 claude "0,08 $"
 seg "Économisé" 84 plain "0,084 $"
 ```
 
-Ce montage demande un type **connu avant l'appel**. Sinon, un petit appel doit deviner le type (un classifieur), et son prix s'ajoute au calcul.
+Ce montage demande un type **connu avant l'appel**. Sinon, un petit appel doit deviner le type (un classifier), et son prix s'ajoute au calcul.
 
 ### Deux variantes
 
@@ -453,7 +453,7 @@ actor c "Claude API" claude
 t -> g "requête"
 g -> b "réserve le coût maximal"
 b --> g "accordé ou refusé"
-note g "si refus : mode réduit ou erreur claire, sans appel" danger
+note g "si refusal : mode réduit ou erreur claire, sans appel" danger
 g -> c "si accord : appel avec max_tokens"
 c --> g "réponse et tokens réels"
 g -> b "remplace par le coût réel"
@@ -461,16 +461,16 @@ g -> b "remplace par le coût réel"
 
 Trois détails font la différence :
 
-- **Réserve avant, corrige après.** Estime l'entrée avec `count_tokens`, au prix d'une écriture de cache, et prends `max_tokens` pour la sortie. Ajoute une marge si tu utilises des outils serveur : leurs résultats entrent dans le contexte pendant l'appel. Sans réserve, 50 requêtes simultanées voient toutes le même solde et passent toutes.
-- **Prévois la suite d'un refus**, avec le métier. À 80 % du budget, préviens. À 100 %, bascule sur un mode réduit (modèle plus léger, batch) ou renvoie une erreur explicite.
-- **Garde la limite de dépense de la plateforme en dernier filet**, et reconnais ses deux erreurs. Le plafond mensuel de ton palier d'usage renvoie, sur l'API Messages, une erreur 429 avec le code `enforced_spend_limit_reached`, sans l'en-tête `retry-after`, qui dirait combien de temps attendre. Une limite que tu as fixée toi-même, sur l'organisation ou un workspace, renvoie une erreur 400 (ou parfois 429 sur le workspace Claude Code). Dans les deux cas, réessayer ne sert à rien tant que la limite n'est pas relevée ou le mois terminé. Un [rate limit](#/m/fiabilite), lui, se lève après une attente.
+- **Réserve avant, corrige après.** Estime l'entrée avec `count_tokens`, au prix d'une écriture de cache, et prends `max_tokens` pour la sortie. Ajoute une marge si tu utilises des server tools : leurs résultats entrent dans le contexte pendant l'appel. Sans réserve, 50 requêtes simultanées voient toutes le même solde et passent toutes.
+- **Prévois la suite d'un refusal**, avec le métier. À 80 % du budget, préviens. À 100 %, bascule sur un mode réduit (modèle plus léger, batch) ou renvoie une erreur explicite.
+- **Garde la limite de dépense de la plateforme en dernier filet**, et reconnais ses deux erreurs. Le plafond mensuel de ton usage tier renvoie, sur l'API Messages, une erreur 429 avec le code `enforced_spend_limit_reached`, sans l'en-tête `retry-after`, qui dirait combien de temps attendre. Une limite que tu as fixée toi-même, sur l'organisation ou un workspace, renvoie une erreur 400 (ou parfois 429 sur le workspace Claude Code). Dans les deux cas, réessayer ne sert à rien tant que la limite n'est pas relevée ou le mois terminé. Un [rate limit](#/m/fiabilite), lui, se lève après une attente.
 
 ::: note Un workspace par tenant ?
 C'est tentant, car les limites et les rapports sont séparés sans écrire de code. Mais sur l'API Claude, chaque workspace a son propre cache. Avec mille tenants dans mille workspaces, le maximum par défaut, tu paies mille écritures du même préfixe. Réserve cette séparation aux tenants dont l'isolation l'exige, et compte la dépense des autres dans ta gateway.
 :::
 
 ::: case La cascade plus chère que le grand modèle
-**Situation.** Un cabinet d'avocats analyse 30 000 contrats par mois. Le grand modèle coûte 0,20 $ par contrat, avec 96 % d'analyses acceptées. Pour payer moins, l'équipe a monté une cascade : un petit modèle à 0,04 $, un juge LLM à 0,05 $, et le grand modèle si le juge rejette l'analyse. Le taux d'escalade est de 78 %. Les juristes lisent les analyses dans les deux jours.
+**Situation.** Un cabinet d'avocats analyse 30 000 contrats par mois. Le grand modèle coûte 0,20 $ par contrat, avec 96 % d'analyses acceptées. Pour payer moins, l'équipe a monté une cascade : un petit modèle à 0,04 $, un LLM-as-judge à 0,05 $, et le grand modèle si le juge rejette l'analyse. Le taux d'escalade est de 78 %. Les juristes lisent les analyses dans les deux jours.
 
 **Ce que dit le calcul.** 0,04 + 0,05 + 0,78 × 0,20 = **0,246 $**, soit 23 % de plus que le grand modèle seul. Le seuil était de 1 − 0,09 / 0,20 = 55 %.
 

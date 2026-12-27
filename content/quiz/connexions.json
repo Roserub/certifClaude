@@ -5,7 +5,7 @@
       "a": "Ton code la lit avant l'appel et la met dans le prompt. Passer par un outil gaspillerait un aller-retour, et le modèle pourrait oublier de l'appeler."
     },
     {
-      "q": "Outil natif ou serveur MCP ?",
+      "q": "Outil natif ou MCP server ?",
       "a": "Outil natif pour une seule application. MCP quand plusieurs hôtes partagent la capacité ou qu'un fournisseur la maintient déjà."
     },
     {
@@ -29,7 +29,7 @@
       "a": "Non. MCP relie un agent à des outils et des données. A2A relie un agent à un autre agent."
     },
     {
-      "q": "Un serveur MCP livré en stdio à quatre équipes donne-t-il un journal commun ?",
+      "q": "Un MCP server livré en stdio à quatre équipes donne-t-il un journal commun ?",
       "a": "Non. Chaque client lance sa copie, avec sa version et son journal. Une gouvernance commune demande un serveur distant, et un compte propre à chaque agent."
     },
     {
@@ -45,7 +45,7 @@
       "a": "Un composant aux droits larges qui agit pour quelqu'un qui n'a pas ces droits. Exemple : un outil sur un compte de service qui accepte n'importe quel identifiant de client."
     },
     {
-      "q": "Bedrock est imposé et tu as des serveurs MCP. Que faire ?",
+      "q": "Bedrock est imposé et tu as des MCP servers. Que faire ?",
       "a": "Garder les serveurs et faire tourner le client MCP dans ton application, puisque le MCP connector n'y est pas disponible. Même réponse avec ZDR ou HIPAA, qui ne le couvrent pas."
     },
     {
@@ -68,7 +68,7 @@
       "stem": "Dans un chatbot bancaire, l'offre souscrite par le client change toutes les réponses. Aujourd'hui, Claude la demande avec l'outil natif `get_plan` au début de chaque conversation, et il l'oublie parfois. Aucune autre application n'utilise cet outil. Quelle évolution convient ?",
       "options": [
         {
-          "t": "Exposer `get_plan` par un serveur MCP, avec un journal commun des appels",
+          "t": "Exposer `get_plan` par un MCP server, avec un journal commun des appels",
           "ok": false,
           "why": "Une seule application s'en sert, et le modèle devrait toujours penser à appeler l'outil. MCP conviendrait à plusieurs applications."
         },
@@ -83,9 +83,9 @@
           "why": "Claude pourrait encore oublier cet appel. Le regroupement est utile quand plusieurs petits appels se suivent."
         },
         {
-          "t": "Confier la lecture de l'offre à un sous-agent, avec son propre contexte",
+          "t": "Confier la lecture de l'offre à un subagent, avec son propre contexte",
           "ok": false,
-          "why": "On ajoute un modèle et de l'attente pour lire une valeur en base. Un sous-agent sert à isoler une longue recherche."
+          "why": "On ajoute un modèle et de l'attente pour lire une valeur en base. Un subagent sert à isoler une longue recherche."
         }
       ],
       "takeaway": "Ce qui sert à chaque fois se charge par le code. Un outil sert quand il y a un choix à faire."
@@ -100,17 +100,17 @@
       "stem": "Quatre agents de nuit, tenus par quatre équipes, tournent sans personne devant l'écran. Chacun a recopié l'outil `search_catalog`, et leurs filtres divergent. Chaque agent ne doit voir que les prix de sa région. La sécurité veut un seul endroit où contrôler les accès, et y lire quel agent a consulté quoi. Quel mécanisme choisir ?",
       "options": [
         {
-          "t": "Un serveur MCP distant, tenu par l'équipe catalogue, avec les droits du salarié connecté",
+          "t": "Un MCP server distant, tenu par l'équipe catalogue, avec les droits du salarié connecté",
           "ok": false,
           "why": "Aucun salarié n'est connecté la nuit, donc il n'y a pas de droits à reprendre. C'est le bon choix pour un assistant qui répond à une personne."
         },
         {
-          "t": "Un serveur MCP distant, tenu par l'équipe catalogue, avec un compte propre à chaque agent",
+          "t": "Un MCP server distant, tenu par l'équipe catalogue, avec un compte propre à chaque agent",
           "ok": true,
           "why": "Une seule implémentation sert quatre agents. Les droits de chacun se vérifient, et ses appels se tracent, au même endroit."
         },
         {
-          "t": "Un serveur MCP en stdio, livré aux quatre équipes, avec un compte propre à chaque agent",
+          "t": "Un MCP server en stdio, livré aux quatre équipes, avec un compte propre à chaque agent",
           "ok": false,
           "why": "Il tournerait dans quatre déploiements : quatre journaux, et quatre versions à tenir à jour. Le stdio convient à un outil local, sur un poste."
         },
@@ -142,12 +142,12 @@
           "why": "Un token court limite les dégâts d'un vol. Ici, rien n'a été volé : l'outil a obéi à un identifiant choisi par le modèle."
         },
         {
-          "t": "Exposer l'outil par un serveur MCP, avec un scope `invoices.read` pour le chatbot",
+          "t": "Exposer l'outil par un MCP server, avec un scope `invoices.read` pour le chatbot",
           "ok": false,
           "why": "Ce scope ouvre toujours toutes les factures, et le modèle choisit encore le client. Il aiderait à empêcher le chatbot d'écrire."
         },
         {
-          "t": "Examiner les e-mails collés avec un classifieur, qui repère les injections",
+          "t": "Examiner les e-mails collés avec un classifier, qui repère les injections",
           "ok": false,
           "why": "Le filtre rend l'attaque plus rare, mais il en laisse passer. C'est une bonne couche de plus une fois l'accès corrigé."
         }
@@ -179,7 +179,7 @@
           "why": "Cinq générations gagnent 0,5 seconde chacune, soit 2,5 secondes. Bon levier quand le nombre de tours ne peut pas baisser."
         },
         {
-          "t": "Un outil natif pour chaque lecture, sans le saut réseau du serveur MCP",
+          "t": "Un outil natif pour chaque lecture, sans le saut réseau du MCP server",
           "ok": false,
           "why": "Les cinq appels pèsent 0,75 seconde en tout. Ce levier compterait si les outils dominaient la trace."
         }
@@ -196,7 +196,7 @@
       "stem": "L'agent d'un assureur doit faire instruire un sinistre par un cabinet d'expertise. Le cabinet instruit avec ses propres modèles et ses propres règles, qu'il ne montre pas. Le rapport arrive sous trois jours, et un dossier sur quatre revient entre-temps avec une demande de pièce. Quel mécanisme convient ?",
       "options": [
         {
-          "t": "Un serveur MCP du cabinet, avec un outil `estimer_sinistre` appelé par l'agent",
+          "t": "Un MCP server du cabinet, avec un outil `estimer_sinistre` appelé par l'agent",
           "ok": false,
           "why": "Un outil rend une réponse prévisible à une question précise. Il conviendrait si le cabinet appliquait un barème en quelques secondes."
         },
@@ -206,9 +206,9 @@
           "why": "L'autre partie juge par elle-même, sous sa responsabilité. Une task peut durer trois jours et se mettre en pause pour une pièce."
         },
         {
-          "t": "Un sous-agent expert chez l'assureur, avec un contexte isolé et ses propres outils",
+          "t": "Un subagent expert chez l'assureur, avec un contexte isolé et ses propres outils",
           "ok": false,
-          "why": "L'assureur n'a ni les données ni les règles du cabinet. Un sous-agent convient quand la même équipe répond du résultat."
+          "why": "L'assureur n'a ni les données ni les règles du cabinet. Un subagent convient quand la même équipe répond du résultat."
         },
         {
           "t": "Un outil natif qui appelle l'API du cabinet, avec un délai de dix minutes",
@@ -236,7 +236,7 @@
         {
           "t": "Figer les versions de `gh` et d'`aws` dans l'image du conteneur",
           "ok": false,
-          "why": "Une version figée protège d'une mise à jour malveillante de ces outils. Les clés restent lisibles dans le shell."
+          "why": "Une pinned version protège d'une mise à jour malveillante de ces outils. Les clés restent lisibles dans le shell."
         },
         {
           "t": "Faire ajouter les identifiants par un proxy, à la sortie de la sandbox",
@@ -271,12 +271,12 @@
       "stem": "Une startup n'a qu'un produit, un chatbot web, et veut ouvrir à Claude deux actions de son propre backend. Le directeur parle d'une application mobile pour « plus tard », et demande à l'architecte de choisir en pensant à la suite. Quel mécanisme lui conseilles-tu ?",
       "options": [
         {
-          "t": "Un serveur MCP distant avec OAuth, que l'application mobile pourra réutiliser",
+          "t": "Un MCP server distant avec OAuth, que l'application mobile pourra réutiliser",
           "ok": false,
           "why": "Aujourd'hui, il n'y a qu'un consommateur, et ce serveur serait à exploiter et à sécuriser. Il se justifiera quand le deuxième existera."
         },
         {
-          "t": "Un serveur MCP en stdio, lancé dans le conteneur du chatbot",
+          "t": "Un MCP server en stdio, lancé dans le conteneur du chatbot",
           "ok": false,
           "why": "On garde un processus et un protocole de plus, sans second consommateur. Ce format convient à un outil local installé sur un poste."
         },
@@ -341,7 +341,7 @@
           "why": "Un script ou un appel direct à l'API contourne un filtre de texte, et le compte garde tous les droits. Un motif évite surtout les maladresses."
         },
         {
-          "t": "Un serveur MCP Kubernetes à la place du shell, limité à une allowlist d'outils",
+          "t": "Un MCP server Kubernetes à la place du shell, limité à une allowlist d'outils",
           "ok": false,
           "why": "L'agent perdrait la composition de ses lectures, qui marche bien. Ce serveur se justifierait avec plusieurs applications."
         },

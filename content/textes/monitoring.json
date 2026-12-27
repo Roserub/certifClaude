@@ -54,7 +54,7 @@
     "cas": [
      {
       "b": "Réponses coupées ou refusées",
-      "s": "Suis la répartition des stop_reason (la raison d'arrêt) et compte les refus à part des erreurs.",
+      "s": "Suis la répartition des stop_reason (la stop reason) et compte les refusals à part des erreurs.",
       "oui": [
        0
       ]
@@ -129,7 +129,7 @@
     ],
     "retenir": [
      "Un SLI (indicateur de service) = bons événements / événements valides, à plusieurs étages : service, réponse exploitable, tâche réussie, qualité, résultat métier.",
-     "Coût par tâche réussie = dépense totale / tâches réussies. Un refus ou une coupure n'est pas un succès."
+     "Coût par tâche réussie = dépense totale / tâches réussies. Un refusal ou une coupure n'est pas un succès."
     ],
     "schema": true
    }
@@ -230,7 +230,7 @@
      },
      {
       "b": "Le juge a changé",
-      "s": "Nouveau modèle ou rubric : recalibre sur un lot étalon noté par des humains.",
+      "s": "Nouveau modèle ou rubric : recalibre sur un anchor set noté par des humains.",
       "oui": [
        1
       ]
@@ -306,7 +306,7 @@
      },
      {
       "b": "Des traces à trous",
-      "s": "Décide l'échantillonnage une seule fois, à la racine, et transmets la décision aux sous-agents.",
+      "s": "Décide l'échantillonnage une seule fois, à la racine, et transmets la décision aux subagents.",
       "oui": [
        3
       ]

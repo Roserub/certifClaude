@@ -32,7 +32,7 @@ Ton application envoie 300 requêtes par minute, pour une limite de 4 000. Pourt
 
 | Compteur | Ce qui compte | Ce qui ne compte pas |
 |---|---|---|
-| RPM | Chaque requête, y compris celles qui finissent en refus | La taille de la requête |
+| RPM | Chaque requête, y compris celles qui finissent en refusal | La taille de la requête |
 | ITPM | L'entrée hors cache (`input_tokens`) et les écritures de cache (`cache_creation_input_tokens`) | Les lectures de cache (`cache_read_input_tokens`) |
 | OTPM | Les tokens réellement générés, thinking compris | La valeur de `max_tokens`, la longueur maximale demandée |
 
@@ -66,7 +66,7 @@ Une quatrième limite s'ajoute, la **ramp limit**. Elle porte sur la vitesse à 
 
 ### Où sont posées les limites
 
-Le **palier d'usage** (*usage tier*) de l'organisation fixe la valeur des limites par minute, et un plafond de dépense mensuel (*spend cap*). Le palier Custom, négocié avec Anthropic, n'a pas ce plafond. Tu montes de palier avec l'historique d'usage, ou sur demande. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, avec une clé d'administration, au lieu de les figer dans son code.
+Le **usage tier** de l'organisation fixe la valeur des limites par minute, et un plafond de dépense mensuel (*spend cap*). Le palier Custom, négocié avec Anthropic, n'a pas ce plafond. Tu montes de palier avec l'historique d'usage, ou sur demande. Les valeurs changent : lis les tiennes dans la Console. Ta gateway peut les lire par la Rate Limits API, avec une clé d'administration, au lieu de les figer dans son code.
 
 Une fois le plafond de dépense atteint, l'API renvoie un 429 sans `retry-after`, l'en-tête qui dit combien de temps attendre. Le détail de l'erreur est `enforced_spend_limit_reached`. Réessayer n'y change rien avant le mois suivant, sauf si Anthropic relève ton plafond ou ton palier. Une limite de dépense que tu fixes toi-même se reconnaît autrement : elle renvoie en général une erreur **400**.
 
@@ -126,7 +126,7 @@ Une contrainte peut porter sur le débit, la latence, le coût ou la qualité. C
 | **Mode d'appel : batch** | Coût, tous les quotas de l'API Messages | Latence, qui devient imprévisible | Une réponse trop tardive |
 | **Regrouper plusieurs éléments par requête** | RPM, et l'entrée si les consignes ne sont pas en cache | OTPM, puisque chaque élément garde sa réponse | Un élément oublié, ou une réponse attribuée au mauvais élément |
 | **Mode d'appel : streaming** (la réponse s'affiche au fil de l'écriture) | Attente perçue | Débit, coût, latence totale | Rien sur la qualité |
-| **Palier d'usage supérieur** | RPM, ITPM, OTPM | Latence, coût par requête, erreurs 529 (surcharge du service) | Délai d'obtention |
+| **Usage tier supérieur** | RPM, ITPM, OTPM | Latence, coût par requête, erreurs 529 (surcharge du service) | Délai d'obtention |
 
 Parmi les leviers qui agissent sur **ta** contrainte, commence par ceux qui ne touchent pas à la qualité : le cache, et le batch pour ce qui peut attendre. Retire ensuite ce qui est inutile, comme les passages jamais cités et les réponses trop longues. Change de modèle ou réduis fortement le retrieval en dernier, avec une eval à l'appui.
 
@@ -205,7 +205,7 @@ Un batch est une liste de requêtes Messages traitées en arrière-plan. Tu dép
 | Résultats téléchargeables 29 jours après la création du batch | Copier les résultats chez toi. La zero data retention ne couvre pas cette fonction |
 | Erreurs de paramètres connues, le plus souvent, à la fin du batch | Tester une requête sur l'API Messages avant d'en déposer 80 000 |
 
-Le batch refuse quelques options, dont le streaming, le fast mode et le server-side fallback, qui confie une requête refusée à un autre modèle. Les outils serveur y fonctionnent, mais un appel à ton propre outil demande une nouvelle requête : un batch convient donc mal à une boucle d'agent qui utilise tes outils. Le cache y fonctionne sans garantie (*best effort*). Choisis sa durée d'une heure, mieux adaptée à un traitement long. Message Batches n'existe ni sur Bedrock, ni sur Foundry, ni dans l'offre Google Cloud gérée par Google, voir [les surfaces](#/m/surfaces-runtimes).
+Le batch refuse quelques options, dont le streaming, le fast mode et le server-side fallback, qui confie une requête refusée à un autre modèle. Les server tools y fonctionnent, mais un appel à ton propre outil demande une nouvelle requête : un batch convient donc mal à une boucle d'agent qui utilise tes outils. Le cache y fonctionne sans garantie (*best effort*). Choisis sa durée d'une heure, mieux adaptée à un traitement long. Message Batches n'existe ni sur Bedrock, ni sur Foundry, ni dans l'offre Google Cloud gérée par Google, voir [les surfaces](#/m/surfaces-runtimes).
 
 ### La reprise partielle
 
@@ -249,7 +249,7 @@ def trier(client, batch_id, magasin):
     return a_relancer, a_corriger
 ```
 
-L'écriture est un *upsert* par `custom_id`, l'identifiant que tu donnes à chaque requête : relire le fichier deux fois ne crée pas de doublon. Une ligne `succeeded` peut contenir une réponse coupée ou un refus, d'où la lecture de `stop_reason`. Ce code suppose des requêtes sans outil ni `stop_sequences` : seule la valeur `end_turn` y indique une réponse complète. Avec des outils serveur, `pause_turn` indique un tour inachevé, à continuer dans une nouvelle requête. Un refus se renvoie en général à un autre modèle, car le même refuserait sans doute encore.
+L'écriture est un *upsert* par `custom_id`, l'identifiant que tu donnes à chaque requête : relire le fichier deux fois ne crée pas de doublon. Une ligne `succeeded` peut contenir une réponse coupée ou un refusal, d'où la lecture de `stop_reason`. Ce code suppose des requêtes sans outil ni `stop_sequences` : seule la valeur `end_turn` y indique une réponse complète. Avec des server tools, `pause_turn` indique un tour inachevé, à continuer dans une nouvelle requête. Un refusal se renvoie en général à un autre modèle, car le même refuserait sans doute encore.
 
 ::: example Tenir une échéance avec un batch
 Des rapports doivent être prêts à 8 h. Le batch peut prendre 24 heures, et il faut 2 heures pour relancer les lignes expirées sur l'API Messages. Dépose donc le batch au plus tard à **6 h la veille**.
@@ -285,17 +285,17 @@ Un assistant de support doit ouvrir à toute la clientèle dans six semaines.
 
 **3. La demande contre les limites**, avec des valeurs d'exemple. L'entrée hors cache vaut 9 000 − 7 500 = 1 500 tokens.
 
-| Compteur | Demande à la pointe | Limite actuelle | Taux | Palier d'usage suivant | Taux |
+| Compteur | Demande à la pointe | Limite actuelle | Taux | Usage tier suivant | Taux |
 |---|---|---|---|---|---|
 | RPM | 1 800 | 4 000 | 45 % | 10 000 | 18 % |
 | ITPM | 1 800 × 1 500 = 2,7 M | 2 M | **135 %** | 5 M | 54 % |
 | OTPM | 1 800 × 450 = 810 000 | 400 000 | **203 %** | 1 M | **81 %** |
 
-**4. La marge.** On vise 70 % au plus, pour absorber les nouvelles tentatives (*retries*) et une croissance imprévue. Au palier d'usage suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
+**4. La marge.** On vise 70 % au plus, pour absorber les nouvelles tentatives (*retries*) et une croissance imprévue. Au usage tier suivant, la sortie reste trop haute. Raccourcir les réponses de 450 à 350 tokens donne 630 000, soit 63 %. L'eval dit si la qualité tient.
 
 **5. Les appels simultanés.** 1 800 requêtes par minute font 30 par seconde. À 9 secondes par réponse, il faut 270 appels simultanés : c'est la taille minimale du pool de connexions.
 
-**6. La dépense du mois.** Un palier d'usage a aussi un plafond de dépense, séparé des limites par minute. À 450 000 requêtes par jour, un mois de 30 jours en compte 13,5 millions. Au prix de Sonnet 5.6 en décembre 2026, une requête coûte 0,725 centime de dollar, sans les écritures de cache : 0,075 pour les 7 500 tokens lus, 0,3 pour les 1 500 hors cache et 0,35 pour les 350 de sortie. Cela fait environ 98 000 $ par mois. Un palier dont le plafond est de 1 000 $ s'arrêterait dès le premier jour, même avec des limites par minute suffisantes. Il faut donc un palier qui convient sur **les deux** plans.
+**6. La dépense du mois.** Un usage tier a aussi un plafond de dépense, séparé des limites par minute. À 450 000 requêtes par jour, un mois de 30 jours en compte 13,5 millions. Au prix de Sonnet 5.6 en décembre 2026, une requête coûte 0,725 centime de dollar, sans les écritures de cache : 0,075 pour les 7 500 tokens lus, 0,3 pour les 1 500 hors cache et 0,35 pour les 350 de sortie. Cela fait environ 98 000 $ par mois. Un palier dont le plafond est de 1 000 $ s'arrêterait dès le premier jour, même avec des limites par minute suffisantes. Il faut donc un palier qui convient sur **les deux** plans.
 
 **7. Le scénario dégradé.** Un déploiement modifie le début du prompt, et le cache n'est plus lu. L'entrée hors cache passe de 1 500 à 9 000 tokens, soit 16,2 M par minute : 324 % de la nouvelle limite. Les 429 arrivent en moins d'une minute, sans un utilisateur de plus.
 
@@ -317,20 +317,20 @@ seg "libre" 7 plain
 seg "marge" 30 data
 ```
 
-**Décision.** Demander dès maintenant un palier dont les limites par minute **et** le plafond de dépense conviennent, car l'obtenir prend du temps. Raccourcir les réponses. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le taux de lecture du cache.
+**Décision.** Demander dès maintenant un palier dont les limites par minute **et** le plafond de dépense conviennent, car l'obtenir prend du temps. Raccourcir les réponses. Augmenter le trafic par étapes à l'ouverture, à cause de la ramp limit. Poser une alerte à 70 % sur chaque compteur **et** une alerte sur le cache hit rate.
 
-::: key Le taux de lecture du cache mesure aussi ta capacité
+::: key Le cache hit rate mesure aussi ta capacité
 On le suit d'habitude pour la facture. Dans ce calcul, sa chute fait passer l'ITPM de 54 % à 324 % de la limite, et le service tombe en panne.
 :::
 
 ::: case Un import qui bloque 400 tenants
-**Situation.** Une plateforme SaaS analyse des contrats. Mardi à 10 h, tous les tenants voient des erreurs. Les tableaux de bord montrent des 429 sur 40 % des requêtes, un ITPM à 100 %, un OTPM à 30 % et un RPM à 8 %. Le taux de lecture du cache est normal. Un tenant vient de lancer l'import de 30 000 contrats par l'interface. Son accord de service (*SLA*) promet un traitement « sous 48 heures ».
+**Situation.** Une plateforme SaaS analyse des contrats. Mardi à 10 h, tous les tenants voient des erreurs. Les tableaux de bord montrent des 429 sur 40 % des requêtes, un ITPM à 100 %, un OTPM à 30 % et un RPM à 8 %. Le cache hit rate est normal. Un tenant vient de lancer l'import de 30 000 contrats par l'interface. Son accord de service (*SLA*) promet un traitement « sous 48 heures ».
 
 **Ce qu'on élimine.** Ce n'est pas une surcharge du service, qui donnerait des 529. Ce n'est pas non plus un problème de cache : son taux de lecture n'a pas bougé. Le RPM presque vide montre que la taille des requêtes est en cause, pas leur nombre. Un seul tenant produit la saturation : c'est un défaut d'isolation, pas un manque de capacité.
 
 **Décision.** Tout de suite, suspendre la file de ce tenant dans la gateway. Puis envoyer l'import vers Message Batches, en plusieurs batches de 256 Mo au plus : les 48 heures promises dépassent les 24 heures d'expiration, l'import coûte moitié moins et l'interactif retrouve son quota. Enfin, donner à chaque tenant son token bucket, mesuré en tokens d'entrée, et une file équitable qui les sert à tour de rôle.
 
-**Ce qu'on n'a pas fait.** Monter de palier d'usage n'aurait servi que jusqu'au prochain gros import. Des retries plus nombreux seraient tombés dans un quota déjà plein. Un workspace par tenant aurait limité chacun sans lui garantir de quota, et chacun aurait dû écrire son propre cache. Une limite en nombre de requêtes aurait laissé passer le tenant fautif, qui en envoyait peu.
+**Ce qu'on n'a pas fait.** Monter de usage tier n'aurait servi que jusqu'au prochain gros import. Des retries plus nombreux seraient tombés dans un quota déjà plein. Un workspace par tenant aurait limité chacun sans lui garantir de quota, et chacun aurait dû écrire son propre cache. Une limite en nombre de requêtes aurait laissé passer le tenant fautif, qui en envoyait peu.
 :::
 
 ## Pièges d'examen
@@ -359,11 +359,11 @@ On le suit d'habitude pour la facture. Dans ce calcul, sa chute fait passer l'IT
 | Portée des limites | L'organisation, par groupe de modèles. Un workspace plafonne sans réserver |
 | Appels simultanés | Débit × durée |
 | ITPM plein | Lire davantage depuis le cache, puis envoyer moins de passages |
-| OTPM plein | Raccourcir les réponses, baisser l'effort, changer de modèle ou de palier d'usage |
+| OTPM plein | Raccourcir les réponses, baisser l'effort, changer de modèle ou de usage tier |
 | RPM plein, tokens libres | Regrouper des éléments courts, avec un identifiant pour chacun et un compte vérifié |
 | Travail qui peut attendre | L'envoyer à Message Batches |
 | Batch | Moitié prix, 24 h au plus, résultats dans le désordre, reliés par `custom_id`, gardés 29 jours |
-| Reprise d'un batch | Relancer les lignes expirées et les erreurs serveur, corriger les invalides, lire `stop_reason`, renvoyer un refus à un autre modèle |
+| Reprise d'un batch | Relancer les lignes expirées et les erreurs serveur, corriger les invalides, lire `stop_reason`, renvoyer un refusal à un autre modèle |
 | Plusieurs tenants | Un token bucket par tenant, compté en tokens, une file équitable, les imports en batch |
 | Quota inutilisé | Garantir une part à chaque tenant, puis prêter la capacité libre |
 | Plan de capacité | Partir de la pointe et d'un profil mesuré, viser 70 % au plus par compteur, vérifier le plafond de dépense du mois, simuler une panne de cache |

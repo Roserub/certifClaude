@@ -29,8 +29,8 @@
       "a": "Dans le retrieval, ou dans le corpus si le document n'y est pas : le modèle sait répondre quand il reçoit la bonne source."
     },
     {
-      "q": "Quelles sont les trois sortes de refus ?",
-      "a": "Le classifieur (`stop_reason: \"refusal\"`), Claude qui décline avec ses mots (`end_turn`), et ton propre garde-fou qui bloque une bonne sortie."
+      "q": "Quelles sont les trois sortes de refusal ?",
+      "a": "Le classifier (`stop_reason: \"refusal\"`), Claude qui décline avec ses mots (`end_turn`), et ton propre guardrail qui bloque une bonne sortie."
     },
     {
       "q": "Une panne « aléatoire » touche 4 % des requêtes. Premier geste ?",
@@ -38,7 +38,7 @@
     },
     {
       "q": "Dans quel ordre lire une panne multi-agents ?",
-      "a": "La consigne transmise, la trace du sous-agent, son compte rendu, puis la synthèse de l'orchestrateur."
+      "a": "La consigne transmise, la trace du subagent, son compte rendu, puis la synthèse de l'orchestrateur."
     },
     {
       "q": "Pourquoi un changement de modèle est-il un test utile mais une mauvaise première correction ?",
@@ -57,7 +57,7 @@
       "a": "Le format des résultats. Renvoyés dans plusieurs messages, ils apprennent à Claude à faire un appel à la fois. Mets tous les `tool_result` dans **un seul** message `user`, avant tout texte."
     },
     {
-      "q": "Comment trouver ce qui déclenche un refus ?",
+      "q": "Comment trouver ce qui déclenche un refusal ?",
       "a": "Lire `stop_details.category`, puis rejouer en changeant une seule pièce : sans le document injecté, puis avec la question reformulée."
     },
     {
@@ -241,7 +241,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur transmet la question, le rôle du lecteur et le fichier. Dans sa trace, le sous-agent lit les 40 pages et relève six risques, dont une pénalité de 5 % par jour de retard. Il rend : « Analyse terminée, risques modérés. » L'orchestrateur envoie cette phrase au fournisseur. Quelle étape corriger en premier ?",
+      "stem": "Un fournisseur demande quels risques un contrat lui fait courir. L'orchestrateur transmet la question, le rôle du lecteur et le fichier. Dans sa trace, le subagent lit les 40 pages et relève six risques, dont une pénalité de 5 % par jour de retard. Il rend : « Analyse terminée, risques modérés. » L'orchestrateur envoie cette phrase au fournisseur. Quelle étape corriger en premier ?",
       "options": [
         {
           "t": "La consigne : imposer le but, le lecteur et les limites du travail",
@@ -254,14 +254,14 @@
           "why": "Les 40 pages ont été lues. Bonne correction quand la clause utile se trouve après une troncature."
         },
         {
-          "t": "Le sous-agent : monter son effort, et rejouer trente fois la demande",
+          "t": "Le subagent : monter son effort, et rejouer trente fois la demande",
           "ok": false,
           "why": "Son travail est bon, puisque la pénalité figure dans sa trace. Bonne correction quand il rate un risque avec une consigne complète."
         },
         {
           "t": "Le compte rendu : exiger la liste des risques, avec clause et page",
           "ok": true,
-          "why": "Le sous-agent a trouvé les six risques, et ils disparaissent quand il rend son travail. Un format obligatoire les fait remonter."
+          "why": "Le subagent a trouvé les six risques, et ils disparaissent quand il rend son travail. Un format obligatoire les fait remonter."
         }
       ],
       "takeaway": "En multi-agents, suis l'information d'un agent à l'autre. La première étape où elle disparaît est celle à corriger."
@@ -273,7 +273,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Depuis lundi, un agent échoue sur 5 % des tâches. Dix traces déjà lues montrent dix erreurs différentes, et ces tâches réussissent presque toujours quand on les relance. Ton équipe n'a rien déployé depuis deux semaines. L'agent utilise trois serveurs MCP tenus par d'autres équipes, et bascule parfois vers un modèle de fallback. Quelle démarche a le plus de chances de révéler la cause ?",
+      "stem": "Depuis lundi, un agent échoue sur 5 % des tâches. Dix traces déjà lues montrent dix erreurs différentes, et ces tâches réussissent presque toujours quand on les relance. Ton équipe n'a rien déployé depuis deux semaines. L'agent utilise trois MCP servers tenus par d'autres équipes, et bascule parfois vers un modèle de fallback. Quelle démarche a le plus de chances de révéler la cause ?",
       "options": [
         {
           "t": "Couper la trace d'un échec en deux, jusqu'à la première étape fautive",
@@ -283,7 +283,7 @@
         {
           "t": "Regrouper échecs et succès par trait commun, et comparer les taux",
           "ok": true,
-          "why": "Une panne diffuse est souvent constante sur une tranche. Un fallback ou un serveur MCP mis à jour lundi ressortirait ici."
+          "why": "Une panne diffuse est souvent constante sur une tranche. Un fallback ou un MCP server mis à jour lundi ressortirait ici."
         },
         {
           "t": "Rejouer trente fois un échec, en remplaçant une pièce à chaque série",
@@ -308,9 +308,9 @@
       "stem": "Un assistant médical interne affiche parfois « Je ne peux pas répondre à cette demande ». Dans la trace de ces cas, la sortie de Claude est complète et exacte, avec `stop_reason: \"end_turn\"`. Que faut-il corriger ?",
       "options": [
         {
-          "t": "Le garde-fou de sortie, qui écarte à tort des réponses valides",
+          "t": "Le guardrail de sortie, qui écarte à tort des réponses valides",
           "ok": true,
-          "why": "Claude a bien répondu. Le message de refus vient donc d'une étape en aval, dans ton code."
+          "why": "Claude a bien répondu. Le message de refusal vient donc d'une étape en aval, dans ton code."
         },
         {
           "t": "Le system prompt, trop vague sur les sujets médicaux permis",
@@ -318,9 +318,9 @@
           "why": "Un excès de prudence se lirait dans la sortie de Claude, or elle est complète. Bonne correction quand il décline avec ses propres mots."
         },
         {
-          "t": "Le routage des refus, qui doit basculer vers un autre modèle",
+          "t": "Le routing des refusals, qui doit basculer vers un autre modèle",
           "ok": false,
-          "why": "Un refus de classifieur porterait `stop_reason: \"refusal\"`. Bonne correction dans ce cas."
+          "why": "Un refusal de classifier porterait `stop_reason: \"refusal\"`. Bonne correction dans ce cas."
         },
         {
           "t": "La fin de l'historique, où un texte suit un résultat d'outil",
@@ -449,7 +449,7 @@
         {
           "t": "Assouplir le system prompt, qui rend Claude trop prudent sur ces sujets",
           "ok": false,
-          "why": "Un excès de prudence se lit dans un texte de Claude, en `end_turn`. Ici, un classifieur a décliné."
+          "why": "Un excès de prudence se lit dans un texte de Claude, en `end_turn`. Ici, un classifier a décliné."
         },
         {
           "t": "Enlever de l'historique le tour refusé avant d'envoyer la suite",
@@ -462,7 +462,7 @@
           "why": "La longueur n'est pas en cause, et ce résumé pourrait être refusé à son tour. Bon remède quand la fenêtre se remplit."
         }
       ],
-      "takeaway": "Un refus reste dans l'historique et se répète. Retire le tour refusé, ou continue sur le modèle qui a répondu."
+      "takeaway": "Un refusal reste dans l'historique et se répète. Retire le tour refusé, ou continue sur le modèle qui a répondu."
     },
     {
       "id": "diag-13",

@@ -27,8 +27,8 @@ sources:
 ## En une minute
 
 - Une trace d'agent suit une **tâche**, pas une requête HTTP. Le span racine est la tâche. Les appels au modèle et les outils sont ses spans enfants.
-- Deux sources se complètent. Le **SDK** d'Anthropic trace ce qui se passe chez toi. L'**API** trace ce qui se passe de son côté, par exemple les outils serveur (*server tools*), la compaction et les tours de Managed Agents.
-- L'en-tête `traceparent` relie les spans d'une même tâche. S'il se perd en route, le sous-agent ouvre une trace orpheline (*orphan trace*), sans lien avec la tâche.
+- Deux sources se complètent. Le **SDK** d'Anthropic trace ce qui se passe chez toi. L'**API** trace ce qui se passe de son côté, par exemple les server tools, la compaction et les tours de Managed Agents.
+- L'en-tête `traceparent` relie les spans d'une même tâche. S'il se perd en route, le subagent ouvre une trace orpheline (*orphan trace*), sans lien avec la tâche.
 - Compte chaque token **une seule fois** : dans les spans, l'entrée inclut déjà le cache.
 - Par défaut, n'exporte que des **métadonnées**. Le contenu des échanges s'active volontairement, avec un masquage, un accès restreint et une conservation courte.
 - La zero data retention (ZDR) d'Anthropic ne couvre pas ton backend d'observabilité, l'outil qui stocke et affiche tes traces.
@@ -40,22 +40,22 @@ Un agent de support répond à un client en 14 secondes. Ton APM (*application p
 Dans un microservice, le chemin est écrit dans le code : une trace te dit où le temps est passé. Dans un agent, **c'est le modèle qui choisit le chemin**, différent à chaque exécution. La trace doit donc répondre à d'autres questions :
 
 - Quel outil Claude a-t-il choisi, avec quels arguments, et qu'a-t-il reçu ?
-- Pourquoi la boucle s'est-elle arrêtée : réponse finie, limite de tokens, refus, nombre maximal de tours ?
+- Pourquoi la boucle s'est-elle arrêtée : réponse finie, limite de tokens, refusal, nombre maximal de tours ?
 - Quels documents Claude avait-il reçus quand il a affirmé quelque chose ?
 - Quelle version du prompt, des outils et du modèle était en service ?
 
 ## Anatomie d'une trace d'agent
 
 ```flow
-title: Une tâche, une trace : le sous-agent est une branche, pas une trace à part
+title: Une tâche, une trace : le subagent est une branche, pas une trace à part
 caption: Arbre simplifié. Chaque boîte est un span, et chaque flèche va d'un parent vers un enfant. Les numéros donnent l'ordre dans le temps. En rose, les appels au modèle. En violet, les outils.
 dir: TB
 node root "Tâche « remboursement »\nid de tâche, version du prompt" code
 node m1 "1. Appel modèle\ntokens, stop_reason" claude
 node t1 "2. Outil get_order\ndurée, erreur, taille du résultat" data
-node sub "3. Outil « déléguer »\nlance le sous-agent" data
+node sub "3. Outil « déléguer »\nlance le subagent" data
 node m2 "4. Appel modèle\nréponse finale" claude
-node sm "3a. Appel modèle\ndu sous-agent" claude
+node sm "3a. Appel modèle\ndu subagent" claude
 node st "3b. Outil search_policy\nid des documents" data
 root -> m1
 root -> t1
@@ -70,7 +70,7 @@ Quatre familles de spans couvrent l'essentiel.
 | Span | Attributs à poser | Question à laquelle ils répondent |
 |---|---|---|
 | Tâche | id de tâche et de conversation, tenant (l'entreprise cliente, sous un id opaque), version du prompt et des outils, issue finale | Quelle cohorte est touchée, et depuis quel déploiement ? |
-| Appel modèle | modèle demandé **et** modèle qui a répondu, `stop_reason`, effort, tokens par type, `request_id`, numéro de tour | Coupure, refus, fallback ou réponse normale ? |
+| Appel modèle | modèle demandé **et** modèle qui a répondu, `stop_reason`, effort, tokens par type, `request_id`, numéro de tour | Coupure, refusal, fallback ou réponse normale ? |
 | Outil | nom, id d'appel, durée, succès, type d'erreur, taille du résultat | L'outil a-t-il échoué, ou Claude a-t-il mal lu un bon résultat ? |
 | Recherche de documents (*retrieval*) | id et version des documents, scores, nombre de résultats | La bonne source était-elle disponible ? |
 
@@ -88,7 +88,7 @@ OpenTelemetry définit un vocabulaire commun (*semantic conventions*), préfixé
 | `gen_ai.tool.name`, `gen_ai.tool.call.id` | Outil et appel précis |
 | `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` | Tokens, cache **inclus** dans l'entrée |
 | `gen_ai.usage.cache_read.input_tokens`, `gen_ai.usage.cache_write.input_tokens` | Part de l'entrée lue ou écrite dans le cache |
-| `anthropic.message.stop_reason`, `anthropic.message.stop_details.category` | Fin de réponse et catégorie de refus (préfixe propre à Anthropic) |
+| `anthropic.message.stop_reason`, `anthropic.message.stop_details.category` | Fin de réponse et catégorie de refusal (préfixe propre à Anthropic) |
 | `gen_ai.input.messages`, `gen_ai.output.messages` | Contenu des échanges, à activer toi-même (*opt-in*) |
 
 Ces conventions ne sont pas encore stables. Ainsi, `gen_ai.usage.cache_write.input_tokens` a remplacé `gen_ai.usage.cache_creation.input_tokens`. Un tableau de bord qui cherche l'ancien nom affiche zéro écriture, sans erreur. Figer la version de ton SDK ne suffit pas, car l'API choisit elle-même les noms de ses attributs. Normalise-les dans ton collecteur (*collector*), le relais OpenTelemetry qui reçoit les spans et les transmet au backend.
@@ -101,7 +101,7 @@ Ni le SDK ni l'API ne voient tout.
 |---|---|---|
 | Requête Messages, tokens | oui | oui |
 | Chaque passage du modèle à l'intérieur d'une requête | non | oui |
-| Outils serveur et outils du connecteur MCP | non | oui |
+| Server tools et outils du connecteur MCP | non | oui |
 | Tours d'une session Managed Agents | non | oui |
 | Tes propres outils, lancés par le tool runner | oui | non |
 | Appels faits sans le SDK d'Anthropic | non | oui |
@@ -125,7 +125,7 @@ row "API : premier passage du modèle"
 seg "" 0.4 plain
 seg "3 s" 3 claude
 seg "" 10.6 plain
-row "API : outil serveur, recherche web"
+row "API : server tool, recherche web"
 seg "" 3.4 plain
 seg "2,2 s" 2.2 claude
 seg "" 8.4 plain
@@ -156,7 +156,7 @@ def run_task(task_id, messages):
                                        tools=TOOLS, messages=messages)
             messages.append({"role": "assistant", "content": r.content})
             if r.stop_reason == "pause_turn":
-                continue   # un outil serveur n'a pas fini : relance la requête
+                continue   # un server tool n'a pas fini : relance la requête
             if r.stop_reason != "tool_use":
                 task.set_attribute("app.outcome", r.stop_reason)  # end_turn, refusal, max_tokens…
                 return r
@@ -200,16 +200,16 @@ signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
 
 `force_flush()` n'envoie que les spans **terminés**. Appelé à l'intérieur du span de tâche, il envoie les enfants et oublie la racine : ferme d'abord la tâche, vide ensuite.
 
-## Propager le contexte jusqu'aux sous-agents
+## Propager le contexte jusqu'aux subagents
 
-Un orchestrateur lance trois sous-agents en parallèle. Si le contexte de trace (*trace context*, l'identifiant de la trace et du span parent) ne les suit pas, tu obtiens quatre traces sans lien, et l'erreur du troisième sous-agent n'est rattachée à rien. Le contexte se perd aux **frontières** : chaque fois que le travail passe d'un processus, d'un thread ou d'un service à un autre.
+Un orchestrateur lance trois subagents en parallèle. Si le contexte de trace (*trace context*, l'identifiant de la trace et du span parent) ne les suit pas, tu obtiens quatre traces sans lien, et l'erreur du troisième subagent n'est rattachée à rien. Le contexte se perd aux **frontières** : chaque fois que le travail passe d'un processus, d'un thread ou d'un service à un autre.
 
 ```seq
 title: Le contexte se perd à la première frontière qui l'oublie
 caption: Chaque flèche entre deux colonnes franchit une frontière. Le champ traceparent y transporte l'identifiant de la trace.
 actor o "Orchestrateur" code
 actor q "File de messages" data
-actor w "Sous-agent" code
+actor w "Subagent" code
 actor a "API Claude" claude
 o -> o "ouvre le span de tâche"
 o -> q "message + traceparent"
@@ -217,7 +217,7 @@ q -> w "message + traceparent"
 w -> w "reprend le contexte"
 w -> a "requête + traceparent"
 a --> w "réponse, même trace"
-note q,w "message sans traceparent : le sous-agent ouvre une trace orpheline" danger
+note q,w "message sans traceparent : le subagent ouvre une trace orpheline" danger
 ```
 
 | Frontière | Ce qui casse le contexte | Ce qu'il faut faire |
@@ -279,7 +279,7 @@ Pour estimer le coût des tokens, repars de cinq compteurs, chacun à son tarif 
 - les lectures de cache ;
 - la sortie.
 
-Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Certains outils serveur, comme la recherche web, ont en plus leur propre prix.
+Les tokens de thinking sont facturés comme de la sortie, même quand tu ne les vois pas. Certains server tools, comme la recherche web, ont en plus leur propre prix.
 
 Ce calcul reste une estimation : les spans sont livrés sans garantie (*best effort*) et peuvent se perdre. Pour la **facturation** ou la recherche d'une clé volée, sers-toi de la **Usage and Cost Analytics API**, encore en bêta. Elle compte aussi les requêtes sans span, en général en moins de 4 heures, et peut grouper les chiffres par clé. Sur Bedrock, Foundry ou Google Cloud géré par Google, pars de la facture du cloud.
 
@@ -350,16 +350,16 @@ Le raisonnement de Claude (*thinking*) ne revient jamais en clair. Un bloc `thin
 |---|---|
 | Tu ne règles pas `display` | Sur un modèle récent, un bloc vide avec sa signature, et des tokens facturés |
 | Tu règles `display: "summarized"` | Un résumé lisible, parfois absent, au même prix |
-| Tu demandes à Claude d'écrire tout son raisonnement dans la réponse | Sur un modèle récent, un risque de refus de catégorie `reasoning_extraction` |
+| Tu demandes à Claude d'écrire tout son raisonnement dans la réponse | Sur un modèle récent, un risque de refusal de catégorie `reasoning_extraction` |
 | Tu demandes une courte justification avec les sources utilisées | Un texte utile à l'utilisateur, mais écrit après coup |
 
 ::: key
-Un résumé de thinking est un **indice** pour orienter une enquête. Construis ta piste d'audit (*audit trail*) sur des faits observables : les appels d'outils, leurs résultats et les documents fournis.
+Un résumé de thinking est un **indice** pour orienter une enquête. Construis ta piste d'audit (*audit trail*) sur des faits observables : les tool calls, leurs résultats et les documents fournis.
 :::
 
 ## Événements structurés
 
-Un span décrit une durée. Un événement (*structured event*) décrit un fait daté qu'on veut compter et filtrer : un refus, une décision de permission, un résultat d'évaluation, un clic sur « réponse inutile ». Donne-lui un nom stable, le `trace_id`, et des champs typés.
+Un span décrit une durée. Un événement (*structured event*) décrit un fait daté qu'on veut compter et filtrer : un refusal, une décision de permission, un résultat d'évaluation, un clic sur « réponse inutile ». Donne-lui un nom stable, le `trace_id`, et des champs typés.
 
 ```json
 {
@@ -415,12 +415,12 @@ L'Agent SDK lance Claude Code comme sous-processus. C'est ce processus qui expor
 | Signal | Contenu | Activation |
 |---|---|---|
 | Métriques | Tokens, coût estimé, sessions, décisions sur les outils d'édition | `OTEL_METRICS_EXPORTER` |
-| Événements (logs) | Prompt soumis, requête API, erreur, refus, résultat et décision d'outil | `OTEL_LOGS_EXPORTER` |
+| Événements (logs) | Prompt soumis, requête API, erreur, refusal, résultat et décision d'outil | `OTEL_LOGS_EXPORTER` |
 | Traces (bêta) | Spans `claude_code.interaction`, `claude_code.llm_request`, `claude_code.tool` | `OTEL_TRACES_EXPORTER` et `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1` |
 
 Attention au comptage : ici, `input_tokens` **exclut** le cache, à l'inverse des spans de l'API Claude. L'entrée totale vaut `input_tokens` + `cache_read_tokens` + `cache_creation_tokens`.
 
-Les spans d'un sous-agent se rangent sous le span de l'outil qui l'a lancé. Le span `claude_code.tool` a deux enfants : `claude_code.tool.blocked_on_user`, l'attente de la décision de permission, et `claude_code.tool.execution`, l'exécution elle-même. Tu sépares ainsi un outil lent d'une approbation humaine qui tarde.
+Les spans d'un subagent se rangent sous le span de l'outil qui l'a lancé. Le span `claude_code.tool` a deux enfants : `claude_code.tool.blocked_on_user`, l'attente de la décision de permission, et `claude_code.tool.execution`, l'exécution elle-même. Tu sépares ainsi un outil lent d'une approbation humaine qui tarde.
 
 Le contenu s'ajoute par des variables `OTEL_LOG_*`, toutes éteintes au départ. Elles ne sont **pas indépendantes** :
 
@@ -439,16 +439,16 @@ Cinq pièges d'exploitation :
 - Par défaut, les attributs d'identité désignent la clé de ton service. Pour une piste par utilisateur final, ajoute `enduser.id` et `tenant.id` dans `OTEL_RESOURCE_ATTRIBUTES` à chaque appel.
 - Ces attributs deviennent aussi, par défaut, des labels sur chaque métrique. Avec beaucoup d'utilisateurs, la cardinalité explose. Pose alors `OTEL_METRICS_INCLUDE_RESOURCE_ATTRIBUTES=false` : l'export garde l'identité, mais n'en fait plus un label.
 
-::: case Le sous-agent invisible
-**Situation.** Une plateforme de recherche juridique lance un orchestrateur et quatre sous-agents, chacun dans un worker alimenté par une file. Depuis deux semaines, une réponse sur vingt omet la jurisprudence. Toutes les requêtes API renvoient 200, et la latence est normale. Le client interdit de stocker le texte des dossiers.
+::: case Le subagent invisible
+**Situation.** Une plateforme de recherche juridique lance un orchestrateur et quatre subagents, chacun dans un worker alimenté par une file. Depuis deux semaines, une réponse sur vingt omet la jurisprudence. Toutes les requêtes API renvoient 200, et la latence est normale. Le client interdit de stocker le texte des dossiers.
 
 **Ce qu'on élimine.** Activer la capture complète montrerait tout, mais violerait la contrainte. Ajouter des consignes au prompt de l'orchestrateur corrigerait une cause supposée. Garder plus longtemps les logs HTTP n'apporte rien : ils disent 200.
 
-**Ce qu'on constate.** Les traces des sous-agents existent, sans parent. Personne ne peut dire quel sous-agent manquait à quelle réponse. Celui de la jurisprudence finit en `max_tokens` dans 5 % des cas, mais ce chiffre n'était relié à aucune tâche.
+**Ce qu'on constate.** Les traces des subagents existent, sans parent. Personne ne peut dire quel subagent manquait à quelle réponse. Celui de la jurisprudence finit en `max_tokens` dans 5 % des cas, mais ce chiffre n'était relié à aucune tâche.
 
-**Décision.** Mettre `traceparent` dans les métadonnées de la file, pour que les sous-agents rejoignent la trace de la tâche. Poser sur chaque span de sous-agent son `stop_reason`, ainsi que le nombre et les identifiants des jugements trouvés. Sur le span de synthèse, noter combien de sous-agents ont rendu un résultat complet. Ce ne sont que des métadonnées.
+**Décision.** Mettre `traceparent` dans les métadonnées de la file, pour que les subagents rejoignent la trace de la tâche. Poser sur chaque span de subagent son `stop_reason`, ainsi que le nombre et les identifiants des jugements trouvés. Sur le span de synthèse, noter combien de subagents ont rendu un résultat complet. Ce ne sont que des métadonnées.
 
-**Résultat.** Dans chaque réponse incomplète, un sous-agent a fini en `max_tokens` et l'orchestrateur a rédigé la synthèse quand même.
+**Résultat.** Dans chaque réponse incomplète, un subagent a fini en `max_tokens` et l'orchestrateur a rédigé la synthèse quand même.
 
 **Ce qu'on n'a pas fait.** On n'a pas demandé à Claude pourquoi il manquait des jugements : il ne pouvait pas le savoir.
 :::
@@ -467,7 +467,7 @@ Cinq pièges d'exploitation :
 | À savoir | Valeur ou règle |
 |---|---|
 | Attributs indispensables | `stop_reason`, modèle servi, version du prompt, taille du résultat d'outil |
-| SDK et API | Le SDK voit ton processus. L'API voit chaque passage du modèle, ses outils serveur et les tours de session |
+| SDK et API | Le SDK voit ton processus. L'API voit chaque passage du modèle, ses server tools et les tours de session |
 | Lien entre les deux | L'en-tête W3C `traceparent`. Avec le drapeau `sampled` à zéro, l'API n'émet aucun span |
 | Compter les tokens | Prends une seule source par requête et un seul niveau de l'arbre |
 | Tokens d'entrée | Dans les spans du SDK et de l'API, ils incluent le cache. Dans `usage` et dans la télémétrie de Claude Code, ils l'excluent |

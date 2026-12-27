@@ -1,8 +1,8 @@
 ---
 id: mcp-prod-changements
 title: MCP en production et gestion du changement
-summary: Exposer des serveurs MCP sans trou de sécurité, puis changer outils, prompts et plateformes sans casser les agents.
-intro: "Un serveur MCP en production est une porte ouverte sur tes systèmes, et d'autres en dépendent. On la sécurise et on la change avec prudence."
+summary: Exposer des MCP servers sans trou de sécurité, puis changer outils, prompts et plateformes sans casser les agents.
+intro: "Un MCP server en production est une porte ouverte sur tes systèmes, et d'autres en dépendent. On la sécurise et on la change avec prudence."
 minutes: 45
 objectives: [D2.3, A4.7]
 sources:
@@ -16,13 +16,13 @@ sources:
     url: https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/security
   - title: MCP connector, figer la liste d'outils (Claude Docs)
     url: https://platform.claude.com/docs/en/agents-and-tools/mcp-connector
-  - title: Contrôler les serveurs MCP d'une organisation (Claude Code)
+  - title: Contrôler les MCP servers d'une organisation (Claude Code)
     url: https://code.claude.com/docs/en/managed-mcp
 ---
 
 ## En une minute
 
-- Un serveur MCP de production est un service HTTP **sans état** (*stateless*), qui vérifie lui-même les tokens d'accès et trace chaque appel.
+- Un MCP server de production est un service HTTP **sans état** (*stateless*), qui vérifie lui-même les tokens d'accès et trace chaque appel.
 - Un **tunnel** donne un chemin réseau vers un serveur privé. Il ne donne aucune autorisation : le chemin et les droits se règlent séparément.
 - Une **description d'outil se traite comme du code** : la modifier change le comportement de l'agent, même si le schéma de ses arguments reste identique.
 - Un changement qui casse les appels (*breaking change*) passe par un **ajout**, pas par un remplacement : la nouvelle version de l'outil cohabite avec l'ancienne, et une allowlist n'en montre qu'une à chaque agent.
@@ -31,20 +31,20 @@ sources:
 
 ## Ce qui change quand MCP passe en production
 
-Sur ton poste, un serveur MCP est un processus lancé par Claude Code avec tes droits. En production, il devient un service partagé, appelé par des agents qui agissent pour des centaines de personnes. Trois questions apparaissent : **comment l'atteindre**, **qui a le droit de l'appeler**, et **comment le modifier** pendant qu'il sert.
+Sur ton poste, un MCP server est un processus lancé par Claude Code avec tes droits. En production, il devient un service partagé, appelé par des agents qui agissent pour des centaines de personnes. Trois questions apparaissent : **comment l'atteindre**, **qui a le droit de l'appeler**, et **comment le modifier** pendant qu'il sert.
 
 ```flow
 title: Chaque étage contrôle sa part, sans compter sur le suivant
 caption: Le chemin d'un appel MCP en production. L'audience est le destinataire du token, les scopes sont les actions qu'il permet. En pointillé, les échanges annexes.
 dir: TB
 node a "Agent\nallowlist d'outils" claude
-node g "Gateway MCP\nroutage, quotas, journal" code
-node s "Serveur MCP, 3 réplicas\nvérifie audience et scopes" code
+node g "Gateway MCP\nrouting, quotas, journal" code
+node s "MCP server, 3 réplicas\nvérifie audience et scopes" code
 node b "API métier\nses propres droits" data
 node i "Fournisseur d'identité" ext
 node o "Collecteur OpenTelemetry" plain
-a -> g "appel d'outil + token"
-g -> s "routage par en-tête"
+a -> g "tool call + token"
+g -> s "routing par en-tête"
 s -> b "autre token, droits minimaux"
 i --> s "clés de vérification"
 g --> o "trace"
@@ -62,7 +62,7 @@ Tu sais déjà déployer un service HTTP. Voici ce que MCP y ajoute :
 
 ## Atteindre un serveur privé
 
-Le **MCP connector** est la fonction de l'API Messages qui appelle elle-même les outils d'un serveur MCP. Avec lui, ou avec Managed Agents hébergé par Anthropic, la connexion part de l'infrastructure d'Anthropic, qui n'atteint pas directement un serveur placé dans ton réseau privé.
+Le **MCP connector** est la fonction de l'API Messages qui appelle elle-même les outils d'un MCP server. Avec lui, ou avec Managed Agents hébergé par Anthropic, la connexion part de l'infrastructure d'Anthropic, qui n'atteint pas directement un serveur placé dans ton réseau privé.
 
 Vérifie d'abord que le connector, encore en bêta, est possible. Il demande trois choses :
 
@@ -106,12 +106,12 @@ title: Le tunnel ouvre un chemin, le serveur décide qui passe
 caption: Sur Claude Platform. Ton bout du tunnel réunit cloudflared, qui ouvre le lien, et un proxy, qui déchiffre. Entre Anthropic et ton réseau, tout passe par un relais de Cloudflare qui ne peut pas lire le contenu.
 actor a "Anthropic" claude
 actor p "Ton bout du tunnel" code
-actor s "Serveur MCP privé" data
+actor s "MCP server privé" data
 p -> a "ouvre la connexion sortante"
 note p "aucun port entrant ouvert" ok
 a -> p "requête MCP chiffrée"
 note p "déchiffre, puis vérifie que l'adresse visée est permise"
-p -> s "routage par nom d'hôte"
+p -> s "routing par nom d'hôte"
 note s "vérifie le token OAuth" ok
 s --> a "réponse par le même chemin"
 ```
@@ -136,7 +136,7 @@ Chaque allowlist filtre autre chose : des serveurs, des outils ou des hôtes.
 
 Dans Claude Code, identifie un serveur par `serverUrl` ou `serverCommand`. Une entrée `serverName` n'est **pas un contrôle de sécurité** : le nom est une étiquette choisie par l'utilisateur, qui peut appeler « github » n'importe quel serveur. Il existe aussi une denylist, `deniedMcpServers`, qui l'emporte sur l'allowlist. Certains serveurs ne passent pas par l'allowlist, comme ceux que l'organisation fournit elle-même avec `managedMcpServers`. La mise en place est dans [la configuration d'entreprise](#/m/config-entreprise).
 
-Dans Managed Agents hébergé par Anthropic, un environnement créé par l'API sans réglage réseau est en `unrestricted` : presque tout Internet lui est ouvert. La liste `allowed_hosts` ne sert qu'en mode `limited`. Ajoutes-y l'hôte de chaque serveur MCP, ou active `allow_mcp_servers`. Sinon, la création de la session échoue avec une erreur 400.
+Dans Managed Agents hébergé par Anthropic, un environnement créé par l'API sans réglage réseau est en `unrestricted` : presque tout Internet lui est ouvert. La liste `allowed_hosts` ne sert qu'en mode `limited`. Ajoutes-y l'hôte de chaque MCP server, ou active `allow_mcp_servers`. Sinon, la création de la session échoue avec une erreur 400.
 
 Pour les outils, l'allowlist protège aussi d'un événement que personne ne surveille. Un serveur tiers se met à jour et ajoute `delete_project`. Avec la configuration par défaut, **tous les outils sont actifs**, donc ton agent vient de gagner un pouvoir de suppression sans aucun déploiement de ta part. Dans Managed Agents hébergé par Anthropic, chaque appel MCP demande par défaut une approbation (`always_ask`), mais l'outil est tout de même proposé au modèle.
 
@@ -317,7 +317,7 @@ row "Par conversation, B reste en v8"
 seg "v8 aux quatre tours" 100 claude
 ```
 
-**Seuils d'arrêt.** Fixe-les avant de démarrer, pour le taux de tâches réussies, le taux de `isError`, les refus, le coût par tâche et la latence p95. Un canary à 5 % sur 2 000 conversations par jour voit 100 cas par jour. Une panne qui touche 1 % des cas n'y apparaît qu'une fois par jour en moyenne : garde le palier plusieurs jours, ou augmente la part. Le calcul est dans [les expériences](#/m/experiences).
+**Seuils d'arrêt.** Fixe-les avant de démarrer, pour le taux de tâches réussies, le taux de `isError`, les refusals, le coût par tâche et la latence p95. Un canary à 5 % sur 2 000 conversations par jour voit 100 cas par jour. Une panne qui touche 1 % des cas n'y apparaît qu'une fois par jour en moyenne : garde le palier plusieurs jours, ou augmente la part. Le calcul est dans [les expériences](#/m/experiences).
 
 ### Ce qui rend un rollback possible
 
@@ -329,7 +329,7 @@ Un **rollback** consiste à renvoyer les **nouvelles** conversations vers la ver
 
 Le rollback se teste, comme une restauration de sauvegarde.
 
-## Gateway, routage et parité entre plateformes
+## Gateway, routing et parité entre plateformes
 
 Deux gateways différentes portent le même nom. La **gateway MCP** se place devant tes serveurs d'outils. La **gateway LLM** se place devant l'API du modèle, pour centraliser clés, budgets, journaux et choix de plateforme.
 
@@ -353,9 +353,9 @@ Une autre offre manque au tableau : Claude sur Google Cloud **géré par Anthrop
 Une seule fonction indispensable absente suffit à écarter une plateforme. Si ton agent dépend du MCP connector, Bedrock n'est pas un fallback valide, sauf si ton code sait être client MCP. À chaque changement, fais donc tourner le **même jeu de tests sur chaque plateforme**, avec les vrais outils.
 
 ::: case La description améliorée qui a perdu les remboursements
-**Situation.** Un agent de support utilise un serveur MCP tenu par l'équipe paiement. Un mardi, le taux de remboursements traités passe de 31 % à 4 %. Il n'y a aucune erreur, la latence est normale, le modèle est le même et l'agent n'a pas été redéployé. Les clients reçoivent une réponse polie qui les renvoie vers un formulaire.
+**Situation.** Un agent de support utilise un MCP server tenu par l'équipe paiement. Un mardi, le taux de remboursements traités passe de 31 % à 4 %. Il n'y a aucune erreur, la latence est normale, le modèle est le même et l'agent n'a pas été redéployé. Les clients reçoivent une réponse polie qui les renvoie vers un formulaire.
 
-**Ce qu'on élimine.** Un modèle inchangé et des réponses bien formées écartent une panne d'API. L'absence de `isError` écarte un refus de droits. Les traces montrent que `refund_order` n'est **plus appelé du tout**, alors que les autres outils le sont normalement.
+**Ce qu'on élimine.** Un modèle inchangé et des réponses bien formées écartent une panne d'API. L'absence de `isError` écarte un refusal de droits. Les traces montrent que `refund_order` n'est **plus appelé du tout**, alors que les autres outils le sont normalement.
 
 **Cause.** L'équipe paiement a « clarifié » la description : « Crée un avoir comptable après validation du service financier ». Le schéma n'a pas bougé, donc ses tests de contrat sont passés. Le modèle, lui, a compris que cet outil ne le concernait plus.
 
@@ -380,7 +380,7 @@ Ne change qu'**un élément à la fois**. Si tu modifies ensemble le modèle, le
 
 ### Quand c'est le modèle qui change
 
-Un identifiant de modèle désigne une version figée, sauf les alias courts d'anciens modèles, comme `claude-haiku-4-5`. Le modèle ne change donc pas sans toi, jusqu'à sa date de retrait. Les tests ci-dessus mènent à l'une de ces décisions :
+Un identifiant de modèle désigne une pinned version, sauf les alias courts d'anciens modèles, comme `claude-haiku-4-5`. Le modèle ne change donc pas sans toi, jusqu'à sa date de retrait. Les tests ci-dessus mènent à l'une de ces décisions :
 
 | Ce que montrent les tests | Décision |
 |---|---|
@@ -406,7 +406,7 @@ Un canary comparé à l'ancienne baseline de coût s'arrêterait à tort. Recalc
 
 | À savoir | Règle |
 |---|---|
-| Serveur MCP en production | Sans état, écritures idempotentes, vérifie lui-même le token |
+| MCP server en production | Sans état, écritures idempotentes, vérifie lui-même le token |
 | MCP connector possible ? | Il faut une plateforme qui l'offre (ni Bedrock ni Vertex AI géré par Google), un serveur distant en `https://` et aucune exigence ZDR |
 | Tunnel MCP | Connexion sortante, chiffrée jusqu'à ton proxy. Il ne remplace pas OAuth |
 | Allowlists | Désigne les serveurs par URL ou commande, refuse les outils par défaut, limite les hôtes joignables |

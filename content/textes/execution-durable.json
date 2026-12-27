@@ -190,7 +190,7 @@
     ],
     "retenir": [
      "Écris la réponse du modèle avant d'exécuter l'outil, puis le résultat. Chaque tool_use exige un tool_result (en erreur si l'état est inconnu).",
-     "La clé d'idempotence décrit l'intention, pas un UUID au hasard. Un seul pod par session : un bail avec un numéro de version vérifié à chaque écriture."
+     "La idempotency key décrit l'intention, pas un UUID au hasard. Un seul pod par session : un bail avec un numéro de version vérifié à chaque écriture."
     ],
     "schema": true
    }
@@ -306,7 +306,7 @@
   "un-travail-plus-long-qu-une-fenetre": {
    "dessin": "horloge",
    "accroche": "80 fonctions, et un agent qui se dit déjà fini",
-   "lien": "Et quand le travail dépasse une seule fenêtre de contexte, sur plusieurs jours ?",
+   "lien": "Et quand le travail dépasse une seule context window, sur plusieurs jours ?",
    "voir": {
     "q": "L'agent se dit « fini ». Comment le savoir ?",
     "signes": [

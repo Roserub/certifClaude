@@ -102,7 +102,7 @@
       ]
      },
      {
-      "b": "Résultat d'un serveur MCP",
+      "b": "Résultat d'un MCP server",
       "s": "Le service tiers et ceux qui l'alimentent : un champ libre peut être hostile.",
       "oui": [
        1
@@ -243,7 +243,7 @@
      },
      {
       "b": "Limite mensuelle seule",
-      "s": "Elle coupe tous les clients : l'attaquant obtient un déni de service avec ton propre garde-fou.",
+      "s": "Elle coupe tous les clients : l'attaquant obtient un déni de service avec ton propre guardrail.",
       "non": [
        1
       ],
@@ -302,14 +302,14 @@
     "cas": [
      {
       "b": "Outil ajouté hier par MCP",
-      "s": "Active des outils nommés sur le serveur MCP et relis chaque ajout : le nouvel outil reste inactif.",
+      "s": "Active des outils nommés sur le MCP server et relis chaque ajout : le nouvel outil reste inactif.",
       "oui": [
        0
       ]
      },
      {
       "b": "Skill d'un dépôt public",
-      "s": "Lis tout, publie une copie relue à version figée, et confine l'agent : un texte hostile échappe aux scanners.",
+      "s": "Lis tout, publie une copie relue à pinned version, et confine l'agent : un texte hostile échappe aux scanners.",
       "oui": [
        0,
        1,
@@ -318,7 +318,7 @@
      },
      {
       "b": "Modèle retiré",
-      "s": "Prépare la migration : successeur évalué à l'avance et prompts portables. Une version figée ne protège pas du retrait.",
+      "s": "Prépare la migration : successeur évalué à l'avance et prompts portables. Une pinned version ne protège pas du retrait.",
       "oui": [
        2
       ]
@@ -332,7 +332,7 @@
      }
     ],
     "retenir": [
-     "Traite Skill, plugin ou serveur MCP tiers comme une image de conteneur : provenance, revue, version figée.",
+     "Traite Skill, plugin ou MCP server tiers comme une image de conteneur : provenance, revue, pinned version.",
      "Vérifie que le plan B couvre le scénario : panne d'opérateur et retrait de modèle sont distincts. Accepter un risque par écrit est possible."
     ],
     "schema": true

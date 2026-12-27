@@ -393,7 +393,7 @@
     "retenir": [
      "Emballage : à quelle fréquence ça change, et combien de requêtes s'en servent ?",
      "Ajouter ou retirer une Skill entre deux requêtes fait perdre le cache. Un system construit avec if crée autant de préfixes que d'options.",
-     "Modèle moins cher pour une sous-tâche : un sous-agent, pas un changement de modèle dans la boucle."
+     "Modèle moins cher pour une sous-tâche : un subagent, pas un changement de modèle dans la boucle."
     ],
     "schema": true
    }
