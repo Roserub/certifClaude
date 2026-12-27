@@ -24749,6 +24749,21 @@ function effects(mx) {
   const joke = (t) => { if (!deck.length) { deck = Object.keys(jokes).sort(() => r() - 0.5); if (deck[0] === last) deck.push(deck.shift()); } last = deck.shift(); return jokes[last](t); };
   /* Un accord d'orchestre : piano roulé, cordes qui gonflent, cuivres si demandé. */
   const tutti = (t, c, v, d, { cor = 0, tb = 0, gap = 0.045 } = {}) => { roll(t, [c[0], ...c.slice(1)], v, gap, { d, r: 0.8 }); arco('celli', c[0] + 12, t, 0.42 * v, d, { a: 0.12 }); arco('celli', c[1], t, 0.3 * v, d, { a: 0.15, pan: 0.2 }); arco('violons', c[3], t + 0.06, 0.3 * v, d, { a: 0.2, pan: -0.35 }); arco('violons', c[4], t + 0.1, 0.36 * v, d, { a: 0.2, pan: -0.2 }); if (cor) { arco('cors', c[1], t + 0.04, cor * v, d, { a: 0.1, pan: 0.3 }); arco('cors', c[2], t + 0.04, cor * v, d, { a: 0.1, pan: 0.15 }); } if (tb) { play('timbales', c[0] + 7 > 46 ? c[0] : c[0] + 12, t, tb); play('tambour', null, t, tb * 0.7); } };
+  let derniere = -1;
+  const intros = [
+    /* Roulement et cymbale qui monte. */
+    (t) => { play('roulement', 38, t, 0.34, { d: 0.8, sw: 1, r: 0.2 }); play('cymbale', null, t, 0.26, { off: 2.35, d: 0.85, sw: 0.9, r: 0.35 }); arco('celli', 45, t, 0.3, 0.8, { sw: 1 }); },
+    /* La harpe s'envole. */
+    (t) => harpe(t, [50, 57, 62, 65, 69, 74, 77, 81], 0.4, 0.075),
+    /* Deux coups de timbale et un grave de piano. */
+    (t) => { play('timbales', 45, t, 0.4); play('timbales', 38, t + 0.32, 0.55); piano(26, t + 0.32, 0.4, { d: 1.2, r: 0.8 }); },
+    /* Les cordes pincées montent l'escalier. */
+    (t) => [38, 45, 50, 53, 57, 62].forEach((m, i) => play('pizz', m, t + i * 0.11, 0.35 + i * 0.05, { wet: 0.35 })),
+    /* Un appel de cors. */
+    (t) => { arco('cors', 50, t, 0.3, 0.3, { a: 0.05 }); arco('cors', 57, t + 0.36, 0.36, 0.8, { a: 0.05 }); play('tambour-doux', null, t + 0.36, 0.4); },
+    /* Trois notes de piano qui interrogent. */
+    (t) => { [62, 69, 76].forEach((m, i) => piano(m, t + i * 0.16, 0.3, { d: 0.8, r: 0.9, wet: 0.7 })); play('pizz', 38, t + 0.48, 0.4); },
+  ];
   const fx = {
     jokes,
     tap: (t) => { bruit('feutre', t, 0.34 * wob()); piano(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
@@ -24767,7 +24782,8 @@ function effects(mx) {
     'answer-wrong': (t, d) => { if ((d.lost || 0) >= 3) { last = 'drame'; return jokes.drame(t); } return joke(t); },
     confetti: (t, d) => { if (!d.pluie) return harpe(t, [62, 66, 69, 74, 78], 0.2, 0.045); play('crash', null, t, 0.16, { wet: 0.5 }); harpe(t, [50, 57, 62, 66, 69, 74, 78, 81, 86], 0.42, 0.05); [86, 81, 90, 86].forEach((m, i) => piano(m, t + 0.55 + i * 0.17, 0.16, { d: 1, wet: 1 })); },
     /* Roulement, cymbale qui monte, et l'octave grave tombe avec la première question. */
-    'quiz-start': (t) => { play('roulement', 38, t, 0.34, { d: 0.8, sw: 1, r: 0.2 }); play('cymbale', null, t, 0.26, { off: 2.35, d: 0.85, sw: 0.9, r: 0.35 }); arco('celli', 45, t, 0.3, 0.8, { sw: 1 }); },
+    /* L'intro change d'une fois à l'autre : jamais deux fois la même de suite. */
+    'quiz-start': (t) => { let n; do n = Math.floor(r() * intros.length); while (n === derniere); derniere = n; intros[n](t); },
     'quiz-end': (t, d) => {
       const s = d.score ?? 1;
       if (s >= 0.8) { play('cymbale', null, t, 0.34, { off: 2.0, d: 1.25, sw: 0.95, r: 0.4 }); tutti(t, CADENCE[0], 0.62, 0.55, { cor: 0.28, tb: 0.26 }); tutti(t + 0.62, CADENCE[1], 0.7, 0.55, { cor: 0.32, tb: 0.3 }); tutti(t + 1.24, CADENCE[4], 0.85, 3, { cor: 0.42, tb: 0.5 }); play('crash', null, t + 1.24, 0.42); arco('violons', 78, t + 1.3, 0.24, 2.8, { a: 0.3 }); harpe(t + 1.35, [62, 66, 69, 74, 78, 81, 86], 0.34, 0.07); }
@@ -24887,7 +24903,7 @@ const AC = window.AudioContext || window.webkitAudioContext;
 function boot() {
   if (mx || !AC) return !!mx;
   try { mx = mixer(new AC({ latencyHint: 'interactive' })); } catch (e) { console.warn('Son indisponible :', e); return false; }
-  fx = effects(mx); mu = music(mx, lumiere); return true;
+  fx = effects(mx); mu = music(mx, lumiere); preparerPiste(); return true;
 }
 /* La lumière de la ville, de 0 à 1 : l'interface l'écrit sur la page, sinon on compte les bonnes réponses gardées. */
 function lumiere() {
@@ -24929,14 +24945,18 @@ let away = false;
 const petit = () => !!document.querySelector('#deck') && !document.querySelector('#jeu[open]');
 /* Les musiques tournent d'un QCM à l'autre, jamais deux fois la même de suite. La suivante se charge d'avance. */
 let prochaine = null;
+/* La suivante est tirée et chargée bien avant de servir : la choisir au dernier moment retombait toujours sur la piste de la page. */
 function preparerPiste() {
+  if (prochaine) return void charger(prochaine);
   let avant = ''; try { avant = localStorage.getItem('certifclaude.piste') || ''; } catch { /* stockage bloqué */ }
   const choix = PISTES.filter((p) => p.i !== avant && p !== mu?.air); prochaine = choix[Math.floor(Math.random() * choix.length)]; charger(prochaine);
 }
 function changerAir() {
-  if (!prochaine) preparerPiste(); const p = prochaine, pret = p.i === 'qcm' || banque[p.i]; mu.air = pret ? p : PISTES[0];
-  try { localStorage.setItem('certifclaude.piste', mu.air.i); } catch { /* stockage bloqué */ }
-  if (pret) preparerPiste();
+  preparerPiste(); let p = prochaine;
+  if (prete(p)) prochaine = null;
+  else { let avant = ''; try { avant = localStorage.getItem('certifclaude.piste') || ''; } catch { /* stockage bloqué */ } const la = PISTES.filter((x) => prete(x) && x.i !== avant); p = la[Math.floor(Math.random() * la.length)] || PISTES[0]; }
+  mu.air = p; try { localStorage.setItem('certifclaude.piste', p.i); } catch { /* stockage bloqué */ }
+  preparerPiste();
 }
 const playMusic = () => { if (!timer) timer = setInterval(loop, 40); loop(); };
 const launch = (d) => { away = false; gone = 0; if (!mu.on) changerAir(); mu.start(now(), d); playMusic(); };
@@ -24944,7 +24964,7 @@ const launch = (d) => { away = false; gone = 0; if (!mu.on) changerAir(); mu.sta
 let fin = false, serie = 0, conf = 0, lastRight = 0, lastRain = 0, asked = 0;
 function sound(name, d = {}) {
   /* On suit le QCM même en muet, pour que la musique reparte au bon endroit. */
-  if (name === 'quiz-start') { quiz = petit() ? null : d; index = 0; if (quiz && mu) preparerPiste(); } if (name === 'question') index = d.index ?? index + 1; if (name === 'quiz-end' || name === 'quiz-leave') quiz = null;
+  if (name === 'quiz-start') { quiz = petit() ? null : d; index = 0; } if (name === 'question') index = d.index ?? index + 1; if (name === 'quiz-end' || name === 'quiz-leave') quiz = null;
   fin = name === 'exam-final' || (fin && !name.startsWith('quiz')); const lost = serie; if (name === 'answer-right') serie = d.streak || serie + 1; if (name === 'answer-wrong') serie = 0;
   /* Avant le premier geste, le navigateur garderait les sons en réserve et les lâcherait d'un coup. */
   if (!touched || document.hidden || !ready()) return; const t = now(), tout = etat === 'tout', c = Date.now();
