@@ -78,7 +78,7 @@
       "options": [
         {"t": "Figer la version de la Skill, et faire approuver chaque changement par la conformité", "ok": false, "why": "Une pinned version reste une consigne, suivie à 99,2 %. Bonne mesure quand le régulateur exige une procédure écrite et relue."},
         {"t": "Enregistrer la trace de chaque dossier, et en auditer un échantillon chaque mois", "ok": false, "why": "L'écart serait trouvé après la décision, et sur quelques dossiers seulement. Bonne mesure quand une correction différée suffit."},
-        {"t": "Faire valider chaque refusal par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refusal à une personne."},
+        {"t": "Faire valider chaque refus par un analyste, et suivre son taux de désaccord", "ok": false, "why": "L'analyste juge la décision, pas l'ordre des contrôles, et il ne voit pas les accords. Bonne mesure quand la loi réserve un refus à une personne."},
         {"t": "Enchaîner les contrôles dans le code, et appeler Claude à l'intérieur de chacun", "ok": true, "why": "Le code garantit l'ordre, et son journal en garde la preuve. Claude garde ce qui demande de l'interprétation."}
       ],
       "takeaway": "Quand le parcours lui-même est réglementé, le code tient le parcours. Une Skill ne garantit rien."

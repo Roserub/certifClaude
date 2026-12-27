@@ -271,7 +271,7 @@ Escalade     SEV1 : responsable d'incident et équipe sécurité, tout de suite
 
 ### Cinq pannes à préparer
 
-Écris une fiche pour chacune, puis remets-la à l'exploitation, voir [la passation](#/m/adr-handoff). Les seuils ci-dessous sont des exemples, à fixer selon tes engagements.
+Écris une fiche pour chacune, puis remets-la à l'exploitation, voir [le handoff](#/m/adr-handoff). Les seuils ci-dessous sont des exemples, à fixer selon tes engagements.
 
 | Symptôme | Vérifier | Action | Rollback | Escalader si, à qui |
 |---|---|---|---|---|

@@ -27,7 +27,7 @@
       "blocs": {"adr": "voj"},
       "nom": {"adr": "ADR-019"},
       "ecran": "# ADR-019\nStatut : remplace ADR-012\nDécision : Claude Sonnet 5.6\njuridique   [v]ZDR respectée[/]\nmétier      [v]92 % justes[/]\nfinance     [v]0,06 € / ticket[/]\ncompromis   [j]2 points perdus[/]\nrouvrir si  [j]retrait du\n            modèle annoncé[/]" },
-    { "leg": "Tu es parti, et le retrait du modèle est annoncé. Le dossier de passation ne dit pas <b>comment juger le remplaçant</b> : l'équipe est bloquée.",
+    { "leg": "Tu es parti, et le retrait du modèle est annoncé. Le dossier de handoff ne dit pas <b>comment juger le remplaçant</b> : l'équipe est bloquée.",
       "flux": [["agent", "exploitation", "rouge", "retrait"], ["dossier", "exploitation", "rouge", "stop"]],
       "on": ["dossier", "agent"],
       "mal": ["exploitation"],
@@ -38,7 +38,7 @@
       "on": ["dossier", "exploitation", "agent"],
       "blocs": {"dossier": "ttttt"},
       "ecran": "$ make eval JEU=support-v7\n\nmodèle actuel    [v]92 %[/]\nremplaçant       [v]93 %[/]\nseuil            [j]90 %[/]\n\nremplaçant [v]accepté[/]" },
-    { "leg": "Dans un ADR, cherche <b>la partie prenante oubliée</b>. Dans une passation, cherche <b>le geste impossible sans toi</b>.",
+    { "leg": "Dans un ADR, cherche <b>la partie prenante oubliée</b>. Dans un handoff, cherche <b>le geste impossible sans toi</b>.",
       "flux": [[["metier", "adr", "orange"], ["juridique", "adr", "violet"], ["finance", "adr", "jaune"]], ["adr", "agent", "turq"], ["dossier", "exploitation", "turq"], ["exploitation", "agent", "turq"]],
       "on": ["metier", "juridique", "finance", "adr", "agent", "exploitation", "dossier"],
       "ecran": "[j]// avant de signer[/]\ncontraintes traitées  [v]3 / 3[/]\n\n[j]// fait par l'exploitation[/]\neval lancée           [v]oui[/]\nrollback exécuté      [v]oui[/]\nclé renouvelée        [v]oui[/]\nquestions restantes   [v]0[/]" }

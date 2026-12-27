@@ -363,7 +363,7 @@
     ],
     "retenir": [
      "Seul le code 2 (ou un JSON deny, ou onFailure block) bloque ; exit 1 ne bloque pas par défaut.",
-     "Un hook peut ajouter un refusal, jamais annuler une règle."
+     "Un hook peut ajouter un refus, jamais annuler une règle."
     ],
     "schema": true
    }

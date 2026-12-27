@@ -117,7 +117,7 @@ Anthropic conseille de fixer d'abord les limites de l'**environnement** (*contai
 
 ### Hooks : la politique dans le code
 
-Dans l'Agent SDK, un hook `PreToolUse` s'exécute avant l'outil. Il peut refuser l'appel, le modifier, l'autoriser ou le laisser suivre le circuit normal des permissions. Un refusal tient même en mode `bypassPermissions`, qui supprime presque toutes les demandes d'autorisation.
+Dans l'Agent SDK, un hook `PreToolUse` s'exécute avant l'outil. Il peut refuser l'appel, le modifier, l'autoriser ou le laisser suivre le circuit normal des permissions. Un refus du hook tient même en mode `bypassPermissions`, qui supprime presque toutes les demandes d'autorisation.
 
 ```python
 from claude_agent_sdk import ClaudeAgentOptions, HookMatcher
@@ -148,11 +148,11 @@ options = ClaudeAgentOptions(hooks={"PreToolUse": [
 
 Un hook `PostToolUse` agit **après** l'outil : il peut masquer une partie du résultat que Claude va lire, mais pas empêcher un effet.
 
-Quand plusieurs hooks donnent un avis, le plus strict gagne : `deny` (refuser), puis `defer` (suspendre l'appel et le reprendre plus tard), `ask` (demander à une personne) et `allow` (autoriser). Une règle de refusal dans la configuration tient même si un hook autorise.
+Quand plusieurs hooks donnent un avis, le plus strict gagne : `deny` (refuser), puis `defer` (suspendre l'appel et le reprendre plus tard), `ask` (demander à une personne) et `allow` (autoriser). Une règle de refus dans la configuration tient même si un hook autorise.
 
 Outre leurs pannes, traitées plus bas, les hooks ont deux faiblesses :
 
-- **Le matcher, qui choisit les outils surveillés, ne regarde que leur nom.** Un hook sur `Write` ne voit pas une écriture faite avec `Bash`. De même, une règle de refusal sur `rm *` ne reconnaît pas `/bin/rm`. Une denylist de commandes shell se contourne, alors qu'un système de fichiers en lecture seule tient.
+- **Le matcher, qui choisit les outils surveillés, ne regarde que leur nom.** Un hook sur `Write` ne voit pas une écriture faite avec `Bash`. De même, une règle de refus sur `rm *` ne reconnaît pas `/bin/rm`. Une denylist de commandes shell se contourne, alors qu'un système de fichiers en lecture seule tient.
 - **Un hook asynchrone ne peut rien bloquer**, car l'agent n'attend pas sa réponse. Réserve-le aux journaux et aux notifications.
 
 ### Sandbox : borner ce qui échappe aux règles
@@ -230,18 +230,18 @@ Un pseudonyme **stable** conserve le sens : Claude voit que `[CLIENT_1]` appara�
 
 **Masquer toutes les entrées, pas seulement le message.** Les résultats d'outils et les pièces jointes contiennent aussi des PII. Masque chaque résultat avec la même table, avant que Claude le lise. Dans l'Agent SDK, un hook `PostToolUse` le permet avec le champ `updatedToolOutput`, qui remplace le résultat. Mais si ce hook plante ou dépasse son délai, Claude lit le résultat d'origine, quel que soit le réglage. Masque donc dans le code de l'outil ce que Claude ne doit jamais lire. Pour un PDF, ne joins pas le fichier, car l'API donne à Claude l'image **et** le texte de chaque page. Extrais le texte toi-même, par reconnaissance de caractères (OCR) si la page est scannée, masque-le et n'envoie que lui.
 
-**Mesurer les deux erreurs.** Sur un lot annoté de 1 000 PII, ton détecteur masque 1 150 passages, dont 950 à raison. Son rappel (*recall*) est de 95 % : il oublie 50 PII. Sa précision (*precision*) est de 83 % : 950 sur 1 150. Les 200 autres cachent par exemple des numéros de commande. Ce **masquage excessif** (*over-redaction*) fait échouer des tâches sans message d'erreur : compare aussi le taux de tâches réussies avec et sans masquage.
+**Mesurer les deux erreurs.** Sur un lot annoté de 1 000 PII, ton détecteur masque 1 150 passages, dont 950 à raison. Son recall est de 95 % : il oublie 50 PII. Sa precision est de 83 % : 950 sur 1 150. Les 200 autres cachent par exemple des numéros de commande. Ce **masquage excessif** (*over-redaction*) fait échouer des tâches sans message d'erreur : compare aussi le taux de tâches réussies avec et sans masquage.
 
 ## Régler un filtre avec un calcul
 
-Un filtre se trompe de deux façons. Un **faux positif** (*false positive*) bloque un message légitime. Un **faux négatif** (*false negative*) laisse passer un abus. Un filtre annoncé à « 95 % de détection (son rappel) et 2 % de faux positifs » a l'air excellent. Tout dépend pourtant du **taux de base** (*base rate*), la part d'abus dans le trafic.
+Un filtre se trompe de deux façons. Un **faux positif** (*false positive*) bloque un message légitime. Un **faux négatif** (*false negative*) laisse passer un abus. Un filtre annoncé à « 95 % de détection (son recall) et 2 % de faux positifs » a l'air excellent. Tout dépend pourtant du **taux de base** (*base rate*), la part d'abus dans le trafic.
 
 ::: example Quatre blocages sur cinq touchent un innocent
 Prenons 100 000 messages par jour, dont 0,5 % d'abus : 500 abus et 99 500 messages légitimes.
 
 - Abus bloqués : 95 % de 500 = **475**. Abus manqués : **25**.
 - Légitimes bloqués à tort : 2 % de 99 500 = **1 990**.
-- **Précision** (*precision*), la part de vrais abus parmi les messages bloqués : 475 / (475 + 1 990) = **19 %**.
+- **Precision**, la part de vrais abus parmi les messages bloqués : 475 / (475 + 1 990) = **19 %**.
 
 Comptons 3 euros par message bloqué à tort, car le client contacte le support, et 40 euros par abus manqué.
 
@@ -300,8 +300,8 @@ Des demandes banales donneraient un chiffre flatteur. Le filtre de la pharmacie 
 Déploie ensuite le filtre comme une politique d'admission Kubernetes, d'abord en mode audit.
 
 1. **Observation** (*shadow mode*). Le filtre note ses verdicts sans rien bloquer. Des personnes étiquettent un échantillon de messages signalés **et** de messages non signalés. Sans ces derniers, tu ne vois jamais les faux négatifs.
-2. **Blocage partiel.** Une fois les deux seuils tenus, le filtre bloque sur 5 % du trafic, et l'utilisateur peut contester un refusal.
-3. **Blocage général.** Tu suis la précision par langue, par canal et par type de client : une bonne moyenne peut cacher un groupe souvent bloqué.
+2. **Blocage partiel.** Une fois les deux seuils tenus, le filtre bloque sur 5 % du trafic, et l'utilisateur peut contester un refus.
+3. **Blocage général.** Tu suis la precision par langue, par canal et par type de client : une bonne moyenne peut cacher un groupe souvent bloqué.
 
 Tu peux aussi répondre à un signalement sans bloquer : **réduire les capacités** (répondre sans outils) ou **demander une preuve d'identité**. Si le verdict est incertain, ou change d'un passage à l'autre, ne l'accepte pas et ne le bloque pas d'office : **mets la demande en file**, et une personne tranche.
 
@@ -414,7 +414,7 @@ Prévois aussi un **mode dégradé** (*graceful degradation*) : si la vérificat
 | Action irréversible | Règle déterministe, avant l'exécution, fail closed |
 | Point de passage obligé | Autre langue, encodage, pièce jointe, appel direct : la règle va dans le service qui exécute l'action |
 | Ce que lit un classifier | La conversation entière et la réponse en préparation, pas le dernier message seul |
-| Précision d'un filtre | Vrais abus / tous les messages bloqués. Elle s'effondre quand l'abus est rare |
+| Precision d'un filtre | Vrais abus / tous les messages bloqués. Elle s'effondre quand l'abus est rare |
 | Seuil de blocage | Coût d'un faux positif / (coût d'un faux positif + coût d'un faux négatif) |
 | Test avant service | Un lot d'attaques et un lot limite (demandes légitimes qui ressemblent à l'abus), avec un seuil pour chacun. On les rejoue à chaque changement |
 | Mise en service | Observation, blocage partiel, puis blocage général. Étiquette aussi ce qui passe. Un verdict incertain part à une personne |

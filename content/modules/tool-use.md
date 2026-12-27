@@ -90,7 +90,7 @@ Cinq règles relient les appels et leurs résultats :
 2. Tous les résultats d'un même tour vont dans **un seul** message `user`. Répartis sur plusieurs messages, ils poussent Claude à ne plus grouper ses appels.
 3. Dans ce message, les `tool_result` passent **avant** tout texte.
 4. Le message `assistant` est renvoyé **entier**, blocs `thinking` compris.
-5. N'exécute un outil que si `stop_reason` vaut `tool_use`. Avec une autre valeur, comme `max_tokens` (réponse coupée), `refusal` (refusal) ou `schema_enforcement_failed` (schéma non respecté), le dernier appel peut être incomplet, même s'il a l'air correct.
+5. N'exécute un outil que si `stop_reason` vaut `tool_use`. Avec une autre valeur, comme `max_tokens` (réponse coupée), `refusal` (refus) ou `schema_enforcement_failed` (schéma non respecté), le dernier appel peut être incomplet, même s'il a l'air correct.
 
 La plupart des SDK fournissent un **tool runner** (en bêta), qui gère cette boucle pour les outils que ton code exécute. Prends-le par défaut. Écris la boucle toi-même quand il te faut une approbation humaine, une journalisation particulière ou une exécution conditionnelle.
 
@@ -287,7 +287,7 @@ Identifie ce qui gonfle avant de choisir le mécanisme. Les réglages sont dans 
 | Fenêtre bientôt pleine | **Compaction** (en bêta) : l'historique est remplacé par un résumé | Messages réécrits, détails perdus |
 | Savoir à garder entre deux sessions | **Memory tool** : Claude lit et écrit des fichiers | Aucun |
 | Catalogue de définitions trop gros | **Tool search** : définitions chargées à la demande | Préservé, elles s'ajoutent à la suite |
-| Changement de mode en cours de route, comme un passage en lecture seule | Consigne en fin de conversation et refusal dans le harness | Préservé |
+| Changement de mode en cours de route, comme un passage en lecture seule | Consigne en fin de conversation et refus dans le harness | Préservé |
 
 La dernière ligne mérite une précision. Ajouter, retirer ou modifier un outil dans `tools` invalide tout le cache. Sur les modèles à preserved thinking (Haiku 5.5, Opus 5.5, Sonnet 5.5 et Fable 5.1, par exemple), l'API peut aussi rejeter les blocs `thinking` déjà produits, par une erreur 400. Pour passer en lecture seule, garde donc `tools` identique et ajoute à la fin une consigne `role: "system"` (ou `user`, si ton modèle refuse ce rôle dans la conversation). Surtout, **refuse l'appel dans le harness** avec un `is_error` explicite. Un bloc `tool_removal` (en bêta), placé dans un message `system`, retire aussi un outil sans perdre le cache, sur les modèles qui acceptent ce message.
 
@@ -349,7 +349,7 @@ Regarde ce qu'est devenu le `customer_id` de `create_refund`. Un paramètre que 
 - **`allowed_callers` présenté comme un verrou.** Il guide Claude, mais un appel qui ne le respecte pas reste possible. Le contrôle se place dans le harness.
 - **Un outil générique (`run_sql`, `http_request`)** paraît flexible. En production, il est difficile à filtrer, à approuver et à auditer action par action.
 - **« Compacter l'historique »** ne réduit pas les définitions d'outils, et **tool search** ne réduit pas les résultats. Repère d'abord ce qui prend le plus de place.
-- **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refusal côté harness donne la garantie sans ce coût.
+- **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refus côté harness donne la garantie sans ce coût.
 
 ## Fiche de révision
 

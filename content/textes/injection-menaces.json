@@ -64,7 +64,7 @@
     ],
     "retenir": [
      "Un LLM lit consignes et données dans le même canal. Qu'un contenu lu ne soit pas un ordre est une forte tendance de Claude, pas une garantie.",
-     "Indirecte : isole le contenu non fiable et retire un côté du lethal trifecta (données privées, contenu non fiable, communication externe)."
+     "Indirecte : isole le contenu non fiable et retire un côté de la lethal trifecta (données privées, contenu non fiable, communication externe)."
     ]
    }
   },

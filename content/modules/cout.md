@@ -453,7 +453,7 @@ actor c "Claude API" claude
 t -> g "requête"
 g -> b "réserve le coût maximal"
 b --> g "accordé ou refusé"
-note g "si refusal : mode réduit ou erreur claire, sans appel" danger
+note g "si refus : mode réduit ou erreur claire, sans appel" danger
 g -> c "si accord : appel avec max_tokens"
 c --> g "réponse et tokens réels"
 g -> b "remplace par le coût réel"
@@ -462,7 +462,7 @@ g -> b "remplace par le coût réel"
 Trois détails font la différence :
 
 - **Réserve avant, corrige après.** Estime l'entrée avec `count_tokens`, au prix d'une écriture de cache, et prends `max_tokens` pour la sortie. Ajoute une marge si tu utilises des server tools : leurs résultats entrent dans le contexte pendant l'appel. Sans réserve, 50 requêtes simultanées voient toutes le même solde et passent toutes.
-- **Prévois la suite d'un refusal**, avec le métier. À 80 % du budget, préviens. À 100 %, bascule sur un mode réduit (modèle plus léger, batch) ou renvoie une erreur explicite.
+- **Prévois la suite d'un refus**, avec le métier. À 80 % du budget, préviens. À 100 %, bascule sur un mode réduit (modèle plus léger, batch) ou renvoie une erreur explicite.
 - **Garde la limite de dépense de la plateforme en dernier filet**, et reconnais ses deux erreurs. Le plafond mensuel de ton usage tier renvoie, sur l'API Messages, une erreur 429 avec le code `enforced_spend_limit_reached`, sans l'en-tête `retry-after`, qui dirait combien de temps attendre. Une limite que tu as fixée toi-même, sur l'organisation ou un workspace, renvoie une erreur 400 (ou parfois 429 sur le workspace Claude Code). Dans les deux cas, réessayer ne sert à rien tant que la limite n'est pas relevée ou le mois terminé. Un [rate limit](#/m/fiabilite), lui, se lève après une attente.
 
 ::: note Un workspace par tenant ?

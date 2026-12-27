@@ -85,16 +85,16 @@ rer -> gen
 
 **Un document à retirer.** Un contrat ou une loi fixe souvent un délai de retrait, et ce délai décide du mécanisme. Un index reconstruit chaque nuit peut laisser un document interdit en ligne pendant 24 heures. Si le délai est de 30 minutes, il faut deux mesures : l'événement « document retiré » déclenche la suppression dans l'index, et ton code revérifie le statut du document à la source juste avant d'envoyer un passage à Claude. Une liste d'exclusion dans le prompt ne suffit pas : le passage est déjà dans le contexte.
 
-**Un nouveau modèle d'embedding.** En général, les vecteurs de deux modèles ne se comparent pas, même s'ils ont la même taille : un index mélangé donne un classement sans valeur. Pour changer sans coupure, procède comme pour un déploiement blue-green, où l'ancienne et la nouvelle version tournent côte à côte. Construis un second index complet pendant que l'ancien répond, et écris chaque nouveau document dans les deux. Compare ensuite leur rappel (*recall*), c'est-à-dire la part des bons passages retrouvés. Utilise pour cela des questions étiquetées, dont tu connais déjà le bon passage. Enfin, bascule toutes les recherches d'un coup, avec un réglage. Garde l'ancien index à jour quelques semaines : le rollback se fait alors avec le même réglage, sans nouvelle indexation.
+**Un nouveau modèle d'embedding.** En général, les vecteurs de deux modèles ne se comparent pas, même s'ils ont la même taille : un index mélangé donne un classement sans valeur. Pour changer sans coupure, procède comme pour un déploiement blue-green, où l'ancienne et la nouvelle version tournent côte à côte. Construis un second index complet pendant que l'ancien répond, et écris chaque nouveau document dans les deux. Compare ensuite leur **recall**, c'est-à-dire la part des bons passages retrouvés. Utilise pour cela des questions étiquetées, dont tu connais déjà le bon passage. Enfin, bascule toutes les recherches d'un coup, avec un réglage. Garde l'ancien index à jour quelques semaines : le rollback se fait alors avec le même réglage, sans nouvelle indexation.
 
 ```flow
 title: Le nouvel index se remplit à part, puis prend toutes les questions d'un coup
-caption: Aucune question ne va dans un index à moitié construit. En pointillé, le chemin de secours. Rappel : part des bons passages retrouvés.
+caption: Aucune question ne va dans un index à moitié construit. En pointillé, le chemin de secours. Recall : part des bons passages retrouvés.
 dir: TB
 node d "Nouveau document\nécrit dans les deux index" data
 node a "Ancien index\nrépond aux questions" data
 node b "Nouvel index\nse remplit à part" data
-node c "Comparer le rappel\nmêmes questions étiquetées" code
+node c "Comparer le recall\nmêmes questions étiquetées" code
 node s "Basculer d'un coup\nle nouvel index répond" ok
 node g "Rollback par le même réglage\nl'ancien index est resté à jour" plain
 d -> a
@@ -289,9 +289,9 @@ Exemple : dix ingénieurs interrogent un wiki qui a une bonne recherche, et ving
 
 **Une donnée très changeante** suit le même principe. Pour un stock, un prix ou un ticket en cours, l'outil lit la source au moment de la question, par une API ou en SQL. C'est aussi une recherche par outils, souvent en un seul appel.
 
-La agentic search a deux défauts. Les allers-retours ajoutent de la latence et des tokens, et le parcours est moins prévisible. Ton code doit donc limiter le nombre de recherches.
+L'agentic search a deux défauts. Les allers-retours ajoutent de la latence et des tokens, et le parcours est moins prévisible. Ton code doit donc limiter le nombre de recherches.
 
-Le RAG et la agentic search se combinent bien : l'outil que Claude appelle peut être ta hybrid search avec reranking. Le vrai choix est donc : **qui décide de la prochaine recherche, ton code ou Claude ?**
+Le RAG et l'agentic search se combinent bien : l'outil que Claude appelle peut être ta hybrid search avec reranking. Le vrai choix est donc : **qui décide de la prochaine recherche, ton code ou Claude ?**
 
 ```flow
 title: Trois questions orientent le choix de l'architecture
@@ -360,7 +360,7 @@ Un filtre très strict peut ralentir la recherche : mesure-la avec un utilisateu
 - **Les droits changent.** Un retrait d'accès doit vite atteindre l'index. Pour un contenu très sensible, revérifie le droit à la source juste avant l'envoi.
 - **Un cache peut contourner le filtre.** Si ton application garde les réponses dans un cache commun, une réponse tirée de documents réservés peut être servie à un utilisateur qui n'y a pas droit. Mets les droits de l'utilisateur, par exemple ses groupes, dans la clé du cache.
 
-Avec la agentic search, le filtre se place dans le **code de l'outil**, à partir de la session. Si le modèle remplissait un paramètre `groupes`, une question bien tournée pourrait suffire à le changer.
+Avec l'agentic search, le filtre se place dans le **code de l'outil**, à partir de la session. Si le modèle remplissait un paramètre `groupes`, une question bien tournée pourrait suffire à le changer.
 
 ## Quand la recherche ne trouve rien
 
@@ -456,7 +456,7 @@ Ici la lecture du prompt domine. Accélérer l'index ferait gagner 150 ms au mie
 
 - **« Prendre un modèle plus puissant »** quand le bon passage n'arrive jamais dans le contexte. Aucun modèle ne lit ce qu'il n'a pas reçu.
 - **« Augmenter k »** comme remède universel. Un k plus grand aide si le bon passage est classé juste après les k premiers. Dans les autres cas, il ajoute de la latence, du coût et du bruit.
-- **« Passer à la agentic search »** pour une FAQ à fort volume, avec peu de temps pour répondre. La question n'a pas besoin de plusieurs étapes.
+- **« Passer à l'agentic search »** pour une FAQ à fort volume, avec peu de temps pour répondre. La question n'a pas besoin de plusieurs étapes.
 - **« Tout mettre dans la fenêtre d'un million de tokens »** quand les documents changent sans cesse ou ont des droits différents. Chaque changement réécrit le cache, et tout le monde reçoit tout le texte.
 - **« Ajouter une règle de confidentialité au system prompt »** : le filtre appartient au moteur ou au code de l'outil.
 - **« Garder les embeddings seuls »** quand l'énoncé parle de références, de codes d'erreur ou de numéros de contrat : ajoute BM25.

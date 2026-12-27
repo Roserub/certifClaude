@@ -4,7 +4,7 @@
     {"q": "Quelles sont les trois causes d'excessive agency selon l'OWASP ?", "a": "Trop de fonctions, trop de permissions, trop d'autonomie."},
     {"q": "Agent SDK : différence entre `tools` et `allowedTools` ?", "a": "`tools` fixe les outils intégrés disponibles. `allowedTools` approuve d'avance, sans demande de permission. Il ne restreint pas la liste."},
     {"q": "Que se passe-t-il si un subagent n'a pas de champ `tools` ?", "a": "Dans l'Agent SDK, il hérite des outils du parent, y compris ceux qui écrivent ou qui déploient. Seuls quelques outils réservés à la conversation principale lui manquent."},
-    {"q": "Comment partir d'un refusal par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
+    {"q": "Comment partir d'un refus par défaut dans Managed Agents ?", "a": "`default_config.enabled: false` sur le toolset, puis une entrée `enabled: true` par outil nécessaire. Même principe pour un `mcp_toolset`."},
     {"q": "Que garantit `strict: true` sur un outil ?", "a": "Les types, les champs requis et les `enum`, si `stop_reason` vaut `tool_use`. Pas les bornes numériques ni les règles métier : elles se vérifient dans ton code."},
     {"q": "D'où vient l'identité de l'utilisateur dans un tool call ?", "a": "De la session authentifiée, dans le code de l'outil. Jamais d'un paramètre rempli par le modèle."},
     {"q": "Quand transformer une action `bash` en outil dédié ?", "a": "Quand il faut la bloquer, l'approuver, l'auditer, l'afficher ou la lancer en parallèle sans risque."},
@@ -28,7 +28,7 @@
       "options": [
         {"t": "L'option `tools`, avec ces trois mêmes noms", "ok": true, "why": "`tools` fixe les outils intégrés qui existent. `allowedTools` approuve seulement d'avance, donc `Bash` restait visible."},
         {"t": "L'option `permissionMode`, à la valeur `dontAsk`", "ok": false, "why": "L'appel serait refusé sans question, mais Claude verrait encore l'outil. Bon réglage pour un job sans personne pour répondre."},
-        {"t": "Un hook `PreToolUse` qui refuse chaque appel à `Bash`", "ok": false, "why": "L'appel est déjà refusé aujourd'hui, et l'outil resterait proposé. Bon choix quand le refusal dépend des arguments."},
+        {"t": "Un hook `PreToolUse` qui refuse chaque appel à `Bash`", "ok": false, "why": "L'appel est déjà refusé aujourd'hui, et l'outil resterait proposé. Bon choix quand le refus dépend des arguments."},
         {"t": "L'option `maxTurns`, à une valeur plus basse", "ok": false, "why": "La session s'arrêterait plus tôt, avec les mêmes tentatives. Bon guardrail contre une boucle."}
       ],
       "takeaway": "Disponible et approuvé d'avance sont deux réglages distincts."

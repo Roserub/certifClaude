@@ -213,7 +213,7 @@
      },
      {
       "b": "Détecteur à 97 %",
-      "s": "Ce chiffre global peut cacher des noms ratés à 20 % alors que les IBAN sont trouvés à 99,4 %. Mesure le rappel par type.",
+      "s": "Ce chiffre global peut cacher des noms ratés à 20 % alors que les IBAN sont trouvés à 99,4 %. Mesure le recall par type.",
       "oui": [
        0
       ]
@@ -228,7 +228,7 @@
     ],
     "retenir": [
      "Filtre avant la première copie, pour messages et documents. Fais l'inventaire des copies : traces, index, mémoire, outils tiers.",
-     "Masquer est irréversible ; pseudonymiser garde la table chez toi. Évalue le détecteur par type (rappel)."
+     "Masquer est irréversible ; pseudonymiser garde la table chez toi. Évalue le détecteur par type (recall)."
     ],
     "schema": true
    }

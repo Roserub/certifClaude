@@ -45,7 +45,7 @@
       {"id": "A6", "weight": 7, "name": "Stakeholder Communication and Lifecycle Management", "fr": "Parties prenantes et cycle de vie", "obj": [
         ["A6.1", "Unsupportable Commitments in Requirements and SLAs", "Trouver la promesse que l'architecture ne peut pas tenir et la corriger."],
         ["A6.2", "Architecture Decision Records", "Corriger un ADR qui ignore une contrainte et énoncer compromis et risque résiduel."],
-        ["A6.3", "Operational Handoff Completeness", "Trouver ce qui manque dans un dossier de passation et le documenter."]]},
+        ["A6.3", "Operational Handoff Completeness", "Trouver ce qui manque dans un dossier de handoff et le documenter."]]},
       {"id": "A7", "weight": 8, "name": "Developer Productivity and Operational Enablement", "fr": "Productivité des développeurs", "obj": [
         ["A7.1", "Packaging and Distributing Claude Code Workflows", "Emballer skills, hooks, subagents, commandes et MCP en plugin, puis le distribuer."],
         ["A7.2", "Agent SDK and Claude Code Configuration", "Régler permission modes, hooks, subagents et exécution headless ou CI."],

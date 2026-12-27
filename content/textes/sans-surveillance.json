@@ -384,7 +384,7 @@
     "cas": [
      {
       "b": "Interventions utiles",
-      "s": "26 sur 40. Sous le seuil d'exemple de 50 %, l'équipe referait le travail.",
+      "s": "26 sur 40. Au-dessus du seuil d'exemple de 50 %, sous lequel l'équipe referait le travail.",
       "v": [
        [
         65,

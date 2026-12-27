@@ -34,12 +34,12 @@
       "takeaway": "Une validation que l'équipe n'a pas le temps de faire ne protège de rien. Concentre-la."
     },
     {
-      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refusals. Le service juridique exige qu'une personne puisse répondre de chaque refusal devant le candidat. Quelle organisation proposer ?",
+      "id": "delegation-03", "obj": ["A1.1"], "type": "single", "level": 2, "stem": "Un agent trie 2 000 candidatures par mois, et il est d'accord avec les recruteurs dans 97 % des cas. Un recruteur juge un dossier en deux minutes. La direction veut automatiser les refus. Le service juridique exige qu'une personne puisse répondre de chaque refus devant le candidat. Quelle organisation proposer ?",
       "options": [
-        {"t": "L'agent clôt les dossiers standards, et une personne tranche les autres", "ok": false, "why": "Un refusal standard n'aurait personne pour en répondre. Souvent le montage le plus rentable, quand aucune règle n'impose un décideur."},
-        {"t": "L'agent clôt tous les dossiers, et une personne en relit 5 % par semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refusals n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
-        {"t": "L'agent prépare tous les dossiers, et une personne prend la décision", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refusal. À deux minutes par dossier, la charge reste sous 70 heures par mois."},
-        {"t": "L'agent prépare tous les dossiers, et une personne signe la liste du mois", "ok": false, "why": "Signer 2 000 noms d'un coup ne laisse pas lire un dossier, donc personne ne pourrait répondre d'un refusal précis. Bon montage pour un lot homogène, à faible enjeu."}
+        {"t": "L'agent clôt les dossiers standards, et une personne tranche les autres", "ok": false, "why": "Un refus standard n'aurait personne pour en répondre. Souvent le montage le plus rentable, quand aucune règle n'impose un décideur."},
+        {"t": "L'agent clôt tous les dossiers, et une personne en relit 5 % par semaine", "ok": false, "why": "L'échantillon mesure le taux d'erreur, mais 95 % des refus n'ont pas de décideur. Bon choix pour une action réversible à faible enjeu."},
+        {"t": "L'agent prépare tous les dossiers, et une personne prend la décision", "ok": true, "why": "Le recruteur a les motifs, le temps et le pouvoir de dire non : il peut répondre du refus. À deux minutes par dossier, la charge reste sous 70 heures par mois."},
+        {"t": "L'agent prépare tous les dossiers, et une personne signe la liste du mois", "ok": false, "why": "Signer 2 000 noms d'un coup ne laisse pas lire un dossier, donc personne ne pourrait répondre d'un refus précis. Bon montage pour un lot homogène, à faible enjeu."}
       ],
       "takeaway": "Un bon score ne supprime pas l'obligation d'avoir une personne qui décide et qui répond."
     },
@@ -70,7 +70,7 @@
         {"t": "Calculer les points de la famille avec le barème", "ok": false, "why": "Douze règles exactes se programment : le code donne le même total à chaque fois, et chaque total peut s'expliquer. Claude aiderait si les points demandaient une appréciation."},
         {"t": "Rédiger la demande quand une pièce manque", "ok": true, "why": "L'enjeu est faible, et une demande de trop se rattrape avec un second courrier."},
         {"t": "Classer deux familles à égalité d'après leur situation", "ok": false, "why": "Ce choix touche des droits, et la commission en répond. Claude peut lui préparer un résumé des deux dossiers."},
-        {"t": "Décider du refusal et l'envoyer à la famille", "ok": false, "why": "Un refusal engage la mairie. Claude peut écrire la lettre, une personne décide et signe."}
+        {"t": "Décider du refus et l'envoyer à la famille", "ok": false, "why": "Un refus engage la mairie. Claude peut écrire la lettre, une personne décide et signe."}
       ],
       "takeaway": "Lire et rédiger vont à Claude, calculer au code, trancher et notifier à une personne."
     },

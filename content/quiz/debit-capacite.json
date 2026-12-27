@@ -54,7 +54,7 @@
     },
     {
       "q": "Que répondre quand la file interne est pleine ?",
-      "a": "Un refusal immédiat avec un délai (« réessaie dans 20 secondes »). C'est la backpressure : la saturation se voit à l'entrée, au lieu de vieillir dans la file."
+      "a": "Un refus immédiat avec un délai (« réessaie dans 20 secondes »). C'est la backpressure : la saturation se voit à l'entrée, au lieu de vieillir dans la file."
     },
     {
       "q": "RPM plein, tokens loin de leur limite, réponse attendue tout de suite : quel levier ?",
@@ -109,14 +109,14 @@
       "stem": "Un job planifié démarre à 9 h et lance d'un coup 200 requêtes parallèles, sur un modèle inutilisé depuis la veille. Des 429 arrivent en dix secondes. À ce moment, les compteurs RPM, ITPM et OTPM de l'organisation sont sous 15 %. L'après-midi, le même volume passe sans erreur, mêlé au trafic habituel. Que faire pour les prochains jours ?",
       "options": [
         {
-          "t": "Demander le usage tier suivant, pour avoir de plus hautes limites",
+          "t": "Demander l'usage tier suivant, pour avoir de plus hautes limites",
           "ok": false,
           "why": "Les trois compteurs sont sous 15 %. Un palier plus haut répond à des quotas pleins, pas à une hausse trop brutale."
         },
         {
           "t": "Attendre la durée indiquée, puis relancer les 200 requêtes ensemble",
           "ok": false,
-          "why": "La même hausse brutale provoquerait le même refusal. L'attente suffit quand un seau s'est simplement vidé."
+          "why": "La même hausse brutale provoquerait le même refus. L'attente suffit quand un seau s'est simplement vidé."
         },
         {
           "t": "Répartir les 200 requêtes entre deux workspaces de l'organisation",

@@ -410,7 +410,7 @@
      }
     ],
     "retenir": [
-     "Compare le coût par tâche réussie (reprise humaine comprise), le taux de réussite par tranche et la variance. Ici, sous 2 € la reprise, garde le workflow.",
+     "Compare le coût par tâche réussie (reprise humaine comprise), le taux de réussite par tranche et la variance. Entre workflow et agent, sous 2 € la reprise, garde le workflow.",
      "Trajectoire presque toujours identique : écris-la en workflow. Cas longs qui ne réussissent pas mieux : baisse les plafonds. Nouveau modèle : retire les contrôles devenus inutiles, après mesure.",
      "Agent dans une seule étape : plafonds, contrôle en code au retour, branche prévue s'il n'a pas fini. Bascule par shadow mode puis canary."
     ],

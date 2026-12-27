@@ -318,7 +318,7 @@ Par défaut, chaque clé devient un label sur chaque série de métriques : quar
 
 **Ventiler par personne.** Avec un compte Claude, les données portent l'e-mail de la personne. Avec une clé API ou un cloud tiers, elles ne portent qu'un identifiant anonyme, `user.id` : ajoute l'identité dans la même variable, poste par poste (`enduser.id=…`), ou passe par une gateway qui identifie chacun.
 
-**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un tool call a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lis-le par équipe pour corriger ta politique. Si l'équipe checkout approuve à la main 300 commandes Bash par semaine, il manque sans doute une règle `allow` (`OTEL_LOG_TOOL_DETAILS`, décrit plus bas, montre lesquelles). Si les refusals de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne montre pas tous les refusals : une lecture bloquée par une règle `deny` n'en produit en général pas.
+**Suivre les décisions de permission.** L'événement `claude_code.tool_decision` dit si un tool call a été accepté ou refusé (`decision`), et d'où vient la décision (`source` : une configuration, un hook ou la personne). Lis-le par équipe pour corriger ta politique. Si l'équipe checkout approuve à la main 300 commandes Bash par semaine, il manque sans doute une règle `allow` (`OTEL_LOG_TOOL_DETAILS`, décrit plus bas, montre lesquelles). Si les refus de source `config` montent en CI, l'allowlist du job est trop courte. L'événement ne montre pas tous les refus : une lecture bloquée par une règle `deny` n'en produit en général pas.
 
 Prends trois précautions :
 
@@ -416,7 +416,7 @@ Le cycle est le même pour les trois :
 
 Un plugin retiré de la marketplace continue de tourner là où il est installé. Mets `forceRemoveDeletedPlugins` à `true` dans `marketplace.json` : une fois sa copie de la marketplace à jour, le poste le désinstalle au démarrage d'une session. Un plugin imposé par les managed settings se retire dans ces réglages.
 
-**L'exception.** Une équipe a parfois une bonne raison de ne pas suivre la règle. Un refusal la pousse vers un outil non déclaré, un accord oral vide la règle de son sens. Écris donc une exception (*waiver*). Exemple : l'équipe mobile veut un MCP server dont la revue n'est pas finie.
+**L'exception.** Une équipe a parfois une bonne raison de ne pas suivre la règle. Un refus la pousse vers un outil non déclaré, un accord oral vide la règle de son sens. Écris donc une exception (*waiver*). Exemple : l'équipe mobile veut un MCP server dont la revue n'est pas finie.
 
 - **Demandeur et raison** : l'équipe mobile, qui doit tester sur de vrais appareils.
 - **Propriétaire** : une personne nommée, qui répond du risque.

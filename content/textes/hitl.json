@@ -332,7 +332,7 @@
       "echelle"
      ],
      [
-      "Refusal",
+      "Refus",
       "croix"
      ]
     ],
@@ -353,7 +353,7 @@
      }
     ],
     "retenir": [
-     "Fixe par type d'action l'échéance, le défaut (refusal), l'escalade et la fin de l'attente.",
+     "Fixe par type d'action l'échéance, le défaut (refus), l'escalade et la fin de l'attente.",
      "Le demandeur n'approuve pas son paiement ; l'agent ne détient jamais les identifiants qui approuvent."
     ]
    }

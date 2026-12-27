@@ -91,7 +91,7 @@
       "options": [
         {"t": "Lui faire noter des réponses et leur version rallongée, à contenu égal", "ok": true, "why": "Si la version rallongée gagne des points, le juge récompense la longueur. C'est un verbosity bias."},
         {"t": "Lui faire noter les mêmes réponses présentées dans l'ordre inverse", "ok": false, "why": "Il note une seule réponse à la fois, donc il n'y a pas de place à favoriser. Bon test pour une comparaison par paires."},
-        {"t": "Lui faire noter à nouveau le anchor set figé du mois dernier", "ok": false, "why": "Le juge n'a pas changé, donc le lot donnerait à peu près les mêmes notes. Bon test après une mise à jour du juge."},
+        {"t": "Lui faire noter à nouveau l'anchor set figé du mois dernier", "ok": false, "why": "Le juge n'a pas changé, donc le lot donnerait à peu près les mêmes notes. Bon test après une mise à jour du juge."},
         {"t": "Faire noter les réponses par un modèle d'un autre fournisseur", "ok": false, "why": "Un autre juge peut avoir le même goût pour la longueur. Bon test pour une auto-préférence."}
       ],
       "takeaway": "Une note qui suit la longueur sans effet métier trahit un verbosity bias."

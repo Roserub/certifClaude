@@ -173,9 +173,9 @@ En anglais, *agent-to-agent* désigne deux agents qui se parlent, et *agent hand
 
 - **le dossier** : le numéro de réservation ;
 - **les contraintes** : arriver à Lisbonne avant 18 h, avec un bagage en soute ;
-- **le résultat attendu** : un nouveau vol confirmé, ou un refusal motivé.
+- **le résultat attendu** : un nouveau vol confirmé, ou un refus motivé.
 
-L'agent de voyages ne transmet ni toute la conversation, ni les données de paiement. Ne confonds pas avec l'*operational handoff*, la [passation d'un système à une équipe](#/m/adr-handoff).
+L'agent de voyages ne transmet ni toute la conversation, ni les données de paiement. Ne confonds pas avec l'[*operational handoff*, qui remet un système à une équipe](#/m/adr-handoff).
 
 ```matrix
 title: L'agent-to-agent commence quand l'autre côté raisonne et répond de ses actes

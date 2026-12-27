@@ -576,7 +576,7 @@
   {
    "t": "Have the case system reject a second note for the same file and review",
    "ok": true,
-   "why": "Sept subagents sur 60 n'ont pas fait la vérification demandée. Le refusal dans le système cible empêche le doublon, quoi que fasse le subagent."
+   "why": "Sept subagents sur 60 n'ont pas fait la vérification demandée. Le refus dans le système cible empêche le doublon, quoi que fasse le subagent."
   },
   {
    "t": "Have each subagent stop after a fixed time, and report the file as pending",
@@ -786,7 +786,7 @@
    "why": "4 % des questions demandent au moins quatre recherches liées et doivent recevoir une réponse complète. Bon réglage si deux recherches suffisaient toujours."
   }
  ],
- "takeaway": "La agentic search sert aux questions à étapes liées. Aiguille sur le signal qui les désigne vraiment, et garde la part de cas lents sous 5 % pour tenir un p95."
+ "takeaway": "L'agentic search sert aux questions à étapes liées. Aiguille sur le signal qui les désigne vraiment, et garde la part de cas lents sous 5 % pour tenir un p95."
 },
 {
  "id": "a1-025",
@@ -882,7 +882,7 @@
    "why": "Les deux fraudes visaient des bénéficiaires connus, pour des montants habituels. Bonne règle pour de petites sommes, où une erreur coûte peu."
   }
  ],
- "takeaway": "Sur l'irréversible, l'absence de réponse vaut refusal, puis escalade."
+ "takeaway": "Sur l'irréversible, l'absence de réponse vaut refus, puis escalade."
 },
 {
  "id": "a1-028",
@@ -1235,12 +1235,12 @@
   {
    "t": "The share of codes that are correct, weighted by their amount",
    "ok": true,
-   "why": "Le payeur règle code par code, de 20 à 9 000 €, et un refusal est perdu. La pondération par le montant suit ce que voit la finance."
+   "why": "Le payeur règle code par code, de 20 à 9 000 €, et un refus est perdu. La pondération par le montant suit ce que voit la finance."
   },
   {
    "t": "The share of rare codes that are found when they apply",
    "ok": false,
-   "why": "Rien ne relie les refusals aux codes rares. Bon critère si l'on reprochait à l'outil des oublis sur ces codes."
+   "why": "Rien ne relie les refus aux codes rares. Bon critère si l'on reprochait à l'outil des oublis sur ces codes."
   },
   {
    "t": "The average number of codes that staff correct in each file",
@@ -1312,7 +1312,7 @@
    "why": "Le bon passage passe de 83 à 96 % de présence, soit environ 0,96 × 0,97 = 93 % de réponses justes. Les 12 passages ajoutent 0,6 seconde."
   }
  ],
- "takeaway": "Trouve la contrainte qui lie, puis dépense la marge que tu as ailleurs. Ici, de la latence contre du rappel."
+ "takeaway": "Trouve la contrainte qui lie, puis dépense la marge que tu as ailleurs. Ici, de la latence contre du recall."
 },
 {
  "id": "a1-041",
@@ -1376,7 +1376,7 @@
    "why": "L'alerte est arrivée en dix minutes. À prévoir quand ce sont les clients qui signalent la panne."
   }
  ],
- "takeaway": "Une passation est complète si l'astreinte peut agir seule à 2 heures du matin : couper un outil, mais aussi revenir à la version d'avant."
+ "takeaway": "Un handoff est complet si l'astreinte peut agir seule à 2 heures du matin : couper un outil, mais aussi revenir à la version d'avant."
 },
 {
  "id": "a1-043",

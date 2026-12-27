@@ -221,7 +221,7 @@
   },
   "files-backpressure-et-priorites": {
    "dessin": "sablier",
-   "accroche": "Une file sans fin, c'est un refusal qui traîne",
+   "accroche": "Une file sans fin, c'est un refus qui traîne",
    "lien": "Et si la demande dépasse quand même la capacité ? Il faut choisir qui attend.",
    "voir": {
     "q": "Le trafic dépasse le quota : que faire ?",
@@ -248,7 +248,7 @@
       ]
      },
      {
-      "b": "File bornée, refusal tôt",
+      "b": "File bornée, refus tôt",
       "s": "Donne une taille et une échéance ; au-delà, réponds « réessaie dans 20 secondes » (backpressure).",
       "oui": [
        0

@@ -308,7 +308,7 @@ C'est le défaut propre à la découverte, et il est **silencieux** (*silent fai
 | La Skill n'est jamais ouverte | Aucune lecture en un mois | Réécrire la description, avec les cas de déclenchement |
 | La réponse est juste, mais lente | Claude cherche le même outil à chaque conversation | Charger cet outil d'office |
 
-Mesure la découverte **séparément** du reste, comme l'étape de recherche d'un RAG. Prends 50 demandes réelles, note l'outil attendu, et compte combien de fois il apparaît dans les résultats : c'est le **rappel** (*recall*). S'il est de 80 %, la recherche manque le bon outil dans un cas sur cinq. Améliorer le reste du prompt n'y changera presque rien : corrige d'abord les descriptions.
+Mesure la découverte **séparément** du reste, comme l'étape de recherche d'un RAG. Prends 50 demandes réelles, note l'outil attendu, et compte combien de fois il apparaît dans les résultats : c'est le **recall**. S'il est de 80 %, la recherche manque le bon outil dans un cas sur cinq. Améliorer le reste du prompt n'y changera presque rien : corrige d'abord les descriptions.
 
 Quand beaucoup d'équipes publient des outils, fais de cette mesure une **condition de publication**. L'équipe fournit quelques demandes réelles avec son outil, et la CI vérifie qu'il sort dans les premiers résultats, au milieu de **tout** le catalogue. Le test repère aussi un nouvel outil qui prend la place d'un ancien. Une équipe centrale qui réécrirait les descriptions à la main ne suivrait pas la croissance du catalogue.
 
@@ -330,7 +330,7 @@ Un outil différé reste **appelable**. Une injection dans un document peut pous
 
 **Décision.** L'inventaire vient d'abord : 61 outils n'ont jamais été appelés, et 14 font double emploi. On les retire de l'allowlist. Il en reste 65. Les 5 plus fréquents sont chargés d'office, les 60 autres sont différés. Le system prompt cite les catégories disponibles. Les définitions visibles tombent à environ 4 000 tokens, plus 2 000 pour les outils découverts dans un incident type.
 
-**Comment on valide.** Sur 100 incidents rejoués, on mesure le rappel de la recherche, le choix du bon outil et le temps de résolution. Le rappel initial est de 84 %. Dix descriptions réécrites avec le vocabulaire des alertes le portent à 97 %.
+**Comment on valide.** Sur 100 incidents rejoués, on mesure le recall de la recherche, le choix du bon outil et le temps de résolution. Le recall initial est de 84 %. Dix descriptions réécrites avec le vocabulaire des alertes le portent à 97 %.
 
 **Ce qu'on n'a pas fait.** Différer les 140 outils sans les trier aurait libéré le contexte. Mais les doublons auraient continué à causer des erreurs, et 61 outils sans usage seraient restés à la portée d'une injection.
 :::
@@ -386,7 +386,7 @@ seg "chargés d'office" 5 claude "5"
 | Script d'une Skill | Exécuté sans être lu : seule sa sortie entre dans le contexte |
 | Exécution de code | Elle garde les gros résultats hors du contexte. Chaque appel reste soumis aux droits |
 | Qui change les outils | Claude découvre avec tool search. Ton application contrôle avec `tool_addition` et `tool_removal` |
-| Mesure à suivre | Le rappel de la découverte, sur des demandes réelles |
+| Mesure à suivre | Le recall de la découverte, sur des demandes réelles |
 | Catalogue trop gros | Retirer, fusionner, cloisonner, puis différer |
 
 **Le réflexe** : nomme d'abord la contrainte. Contre le prix, mets en cache. Pour la place ou la précision, diffère. Pour la sécurité, retire l'outil.

@@ -255,7 +255,7 @@ Prends l'agent d'une agence de voyages. Au tour 4, une cliente signale une aller
 | Version des `instructions` | Contraintes gardées | Longueur moyenne du résumé |
 |---|---|---|
 | « Résume la conversation » | 97 sur 120 | 800 tokens |
-| On ajoute « recopie mot pour mot santé, budget, dates et refusal du client » | 120 sur 120 | 2 600 tokens |
+| On ajoute « recopie mot pour mot santé, budget, dates et refus du client » | 120 sur 120 | 2 600 tokens |
 | On ajoute « laisse de côté les horaires déjà remplacés et les politesses » | 120 sur 120 | 1 400 tokens |
 
 Le résumé le plus court est le plus dangereux. La troisième part en production, après un contrôle sur des conversations qui n'ont pas servi au réglage.

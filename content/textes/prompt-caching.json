@@ -264,7 +264,7 @@
    "accroche": "Le coupable est souvent une horloge",
    "lien": "Et quand le cache ne marche pas, rien ne t'alerte : seule la facture le dit.",
    "voir": {
-    "q": "Que disent les compteurs de usage ?",
+    "q": "Que disent les compteurs du champ usage ?",
     "jauges": [
      "Lecture",
      "Écriture"

@@ -128,7 +128,7 @@ Quand tu passes d'un ancien modèle à un récent, par exemple de Haiku 4.5 à H
 
 Recompte avec l'endpoint `count_tokens`, en donnant **l'ID du modèle cible**. Le résultat est une estimation très proche du compte réel. N'utilise pas `tiktoken` : ce tokenizer est fait pour les modèles d'OpenAI, et ses comptes ne valent pas pour Claude.
 
-La **context window** contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, plus Claude perd en précision et en rappel (*recall*), sa capacité à retrouver ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
+La **context window** contient tout ce que le modèle lit et écrit pendant une requête : outils, system prompt, historique, images, résultats d'outils, thinking et réponse. Une fenêtre de 1M tokens est un maximum, pas un objectif. Plus le contexte grossit, plus Claude perd en precision et en recall, sa capacité à retrouver ce qu'il a lu. La documentation appelle cela le **context rot**. Un contexte court et pertinent bat souvent un contexte énorme : c'est le sujet de [contexte et mémoire](#/m/contexte-memoire).
 
 ## Adaptive thinking et effort
 

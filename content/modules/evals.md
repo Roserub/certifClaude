@@ -146,15 +146,15 @@ Ne confonds pas sûreté et sécurité. La sûreté protège les gens de ce que 
 Pour un système avec recherche documentaire, note le **retrieval** (l'étape qui va chercher les passages) **séparément** de la génération. Sinon tu ne sauras pas quelle étape réparer. Prenons une question pour laquelle la base contient 4 passages utiles. Le moteur en renvoie 5.
 
 ```stack
-title: La précision regarde ce qui est renvoyé, le rappel ce qui a été manqué
+title: La precision regarde ce qui est renvoyé, le recall ce qui a été manqué
 caption: En vert, les passages utiles et renvoyés. Ce sont les deux mêmes dans les deux barres.
-row "Les 5 passages renvoyés, dans l'ordre : 2 sont utiles, précision 40 %"
+row "Les 5 passages renvoyés, dans l'ordre : 2 sont utiles, precision 40 %"
 seg "Rang 1" 20 plain "inutile"
 seg "Rang 2" 20 ok "utile"
 seg "Rang 3" 20 plain "inutile"
 seg "Rang 4" 20 ok "utile"
 seg "Rang 5" 20 plain "inutile"
-row "Les 4 passages utiles de la base : 2 sont renvoyés, rappel 50 %"
+row "Les 4 passages utiles de la base : 2 sont renvoyés, recall 50 %"
 seg "Renvoyé" 25 ok "au rang 2"
 seg "Renvoyé" 25 ok "au rang 4"
 seg "Manqué" 25 danger
@@ -163,12 +163,12 @@ seg "Manqué" 25 danger
 
 | Métrique | Question posée | Ici |
 |---|---|---|
-| `recall@5` (rappel) | Quelle part des passages utiles a été trouvée ? | 2 sur 4, soit 50 % |
-| `precision@5` (précision) | Quelle part des passages renvoyés est utile ? | 2 sur 5, soit 40 % |
+| `recall@5` | Quelle part des passages utiles a été trouvée ? | 2 sur 4, soit 50 % |
+| `precision@5` | Quelle part des passages renvoyés est utile ? | 2 sur 5, soit 40 % |
 | **MRR** (mean reciprocal rank) | À quel rang arrive le premier passage utile ? C'est la moyenne de 1 / rang sur toutes les questions | 1 / 2 pour cette question |
 | **nDCG** (normalized discounted cumulative gain) | Les passages utiles sont-ils en haut de liste ? 1 est le classement idéal. Un passage utile manqué ou mal placé fait baisser la note | 0,41 |
 
-Regarde le rappel en premier. À 50 %, la moitié des passages utiles n'arrive pas à Claude, et la réponse risque d'être incomplète même si la génération est parfaite. Une précision faible coûte des tokens et peut distraire le modèle. MRR et nDCG jugent l'**ordre**, donc l'effet d'un reranking (un second classement, plus fin). La suite est dans [le module RAG](#/m/rag).
+Regarde le recall en premier. À 50 %, la moitié des passages utiles n'arrive pas à Claude, et la réponse risque d'être incomplète même si la génération est parfaite. Une precision faible coûte des tokens et peut distraire le modèle. MRR et nDCG jugent l'**ordre**, donc l'effet d'un reranking (un second classement, plus fin). La suite est dans [le module RAG](#/m/rag).
 
 ## Choisir le grader
 
@@ -469,7 +469,7 @@ Une pratique ne devient un standard qu'après avoir fait ses preuves sur plusieu
 | Golden set | 20 à 50 vrais cas pour démarrer. Surreprésenter les cas rares, repondérer le score global, publier les tranches |
 | Unité de mesure | Le dossier entier accepté ou rejeté, pas la moyenne des champs |
 | Ordre des graders | Code si possible, juge calibré ensuite, humain pour la référence |
-| Retrieval | Rappel d'abord (a-t-on trouvé ?), puis précision, puis MRR et nDCG pour l'ordre |
+| Retrieval | Recall d'abord (a-t-on trouvé ?), puis precision, puis MRR et nDCG pour l'ordre |
 | Capacité ou régression | Une eval de capacité part bas et montre les progrès. Une eval de régression doit rester proche de 100 % |
 | pass@k et pass^k | 1 − (1 − p)^k si une réussite suffit, p^k si tous les essais doivent réussir |
 | Gates | Zéro tolérance pour l'irréversible, minimum par tranche, perte limitée par une marge, budget |

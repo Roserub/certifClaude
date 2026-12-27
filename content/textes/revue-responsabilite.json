@@ -93,13 +93,13 @@
    "voir": {
     "q": "La revue IA est-elle fiable ?",
     "jauges": [
-     "Précision",
-     "Rappel"
+     "Precision",
+     "Recall"
     ],
     "cas": [
      {
       "b": "Tous les commentaires",
-      "s": "325 commentaires, 130 vrais : précision de 40 %. Trop bruyante pour bloquer.",
+      "s": "325 commentaires, 130 vrais : precision de 40 %. Trop bruyante pour bloquer.",
       "v": [
        [
         40,
@@ -142,16 +142,16 @@
     ],
     "retenir": [
      "Shadow mode : commentaires cachés, comparés à une référence humains + IA + défauts échappés, arbitrée à l'aveugle.",
-     "Précision : part des alertes vraies. Rappel : part des vrais défauts vus. Regarde par classe, pas l'exactitude globale.",
+     "Precision : part des alertes vraies. Recall : part des vrais défauts vus. Regarde par classe, pas l'exactitude globale.",
      "Le taux de commentaires acceptés mesure les auteurs, pas la justesse."
     ],
-    "note": "Le rappel affiché est celui de toute la revue IA, sur 200 défauts."
+    "note": "Le recall affiché est celui de toute la revue IA, sur 200 défauts."
    }
   },
   "quand-laisser-la-revue-ia-bloquer-un-merge": {
    "dessin": "barriere",
    "accroche": "95 % d'alertes vraies, et pourtant c'est non",
-   "lien": "La précision est prouvée. Quel droit ça donne, exactement ?",
+   "lien": "La precision est prouvée. Quel droit ça donne, exactement ?",
    "voir": {
     "q": "Que peut faire la revue sur cette classe ?",
     "signes": [
@@ -170,8 +170,8 @@
     ],
     "cas": [
      {
-      "b": "Précision 98 %, rappel 70 %",
-      "s": "La précision autorise à bloquer. Mais 30 défauts sur 100 échappent : l'inspecteur humain reste.",
+      "b": "Precision 98 %, recall 70 %",
+      "s": "La precision autorise à bloquer. Mais 30 défauts sur 100 échappent : l'inspecteur humain reste.",
       "oui": [
        0,
        1
@@ -203,7 +203,7 @@
      }
     ],
     "retenir": [
-     "La précision donne le droit de bloquer ; le rappel, celui de se passer de la relecture humaine.",
+     "La precision donne le droit de bloquer ; le recall, celui de se passer de la relecture humaine.",
      "Bloquer : classe étroite, borne basse à 90 % (exemple), dérogation tracée, retour en consultatif au-delà de 10 % de dérogations.",
      "Consignes lues sur la branche de base, relecteur en lecture seule et sans secret."
     ],
@@ -392,7 +392,7 @@
  "moqueries": [
   "Réponse approuvée en vingt secondes, sans lecture.",
   "Le bug te remercie et part en production.",
-  "Fausse alerte. Ta précision vient de baisser.",
+  "Fausse alerte. Ta precision vient de baisser.",
   "Retour en shadow mode : personne n'a vu cette réponse.",
   "Approuvé, mais sur l'ancien commit.",
   "Relecteur demandé : quelqu'un d'extérieur à cette réponse."

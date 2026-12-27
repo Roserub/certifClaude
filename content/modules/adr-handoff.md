@@ -1,8 +1,8 @@
 ---
 id: adr-handoff
-title: ADR et passation opérationnelle
+title: ADR et operational handoff
 summary: Écrire une décision d'architecture qui dit ce qu'elle coûte et ce qu'on ne sait pas, puis remettre un système que quelqu'un d'autre peut exploiter sans toi.
-intro: "Un ADR est une courte fiche qui garde une décision d'architecture et ses raisons. La passation remet le système à ceux qui l'exploiteront."
+intro: "Un ADR est une courte fiche qui garde une décision d'architecture et ses raisons. Le handoff remet le système à ceux qui l'exploiteront."
 minutes: 35
 objectives: [A6.2, A6.3]
 sources:
@@ -28,7 +28,7 @@ sources:
 - Le défaut à chercher d'abord est une contrainte oubliée : une **partie prenante** (*stakeholder*) l'a posée pendant une réunion, et la décision n'en parle pas.
 - Pour chaque affirmation sur Claude, dis si elle est **imposée** par le code, **mesurée** par une eval ou **supposée**. N'écris jamais une mesure comme une certitude.
 - Un ADR dit aussi **quand le rouvrir** (*review triggers*) : retrait du modèle, prix qui change, fonction nouvelle sur ta plateforme, seuil de qualité franchi, règle qui change.
-- Une passation (*operational handoff*) est complète si une personne d'astreinte (*on-call*) qui n'a jamais vu le projet peut **diagnostiquer, exécuter un rollback et changer de version** sans t'appeler.
+- Un operational handoff est complet si une personne d'astreinte (*on-call*) qui n'a jamais vu le projet peut **diagnostiquer, exécuter un rollback et changer de version** sans t'appeler.
 
 ## Ce que Claude change dans un ADR
 
@@ -211,7 +211,7 @@ Délai mesuré : 95 % des réponses en moins de 3 minutes.
 
 ## Risque résiduel
 - Réponse fausse envoyée au client. Limite : citation obligatoire,
-  refusal de répondre sans source. Détection : 200 échanges relus par
+  refus de répondre sans source. Détection : 200 échanges relus par
   semaine. Accepté par le responsable support.
 - Ticket piégé qui oriente une réponse. 4 cas sur 200 en test.
   Limite : à part l'envoi de la réponse, aucune action sans
@@ -265,7 +265,7 @@ Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Ce
 
 ## Passer la main
 
-Une passation transfère la capacité d'exploiter, pas seulement des documents. L'équipe projet remet le système à l'exploitation, l'équipe qui le reçoit. Le test est simple. Il est 3 heures du matin, le taux de refusal vient de doubler, et tu es injoignable. La personne d'astreinte ouvre le dossier. Que peut-elle faire ?
+Un handoff transfère la capacité d'exploiter, pas seulement des documents. L'équipe projet remet le système à l'exploitation, l'équipe qui le reçoit. Le test est simple. Il est 3 heures du matin, le taux de refusal vient de doubler, et tu es injoignable. La personne d'astreinte ouvre le dossier. Que peut-elle faire ?
 
 ### Ce que contient le dossier
 
@@ -371,7 +371,7 @@ Les runbooks classiques couvrent les erreurs 5xx et la latence. Ajoute les panne
 | Qualité en baisse sans erreur | Y a-t-il un nouveau déploiement, un nouvel index, d'autres demandes ? | Lancer l'eval, ouvrir un incident |
 | L'agent fait une action nuisible | Quel outil, depuis quand, pour combien de clients ? | Actionner le [kill switch](#/m/incidents), l'interrupteur de cet outil, déjà testé, avec un droit accordé d'avance |
 
-Un interrupteur ne doit couper que ce qui est en cause. Si l'agent partage son compte de service avec la facturation, désactiver ce compte arrête aussi la facturation, et personne n'osera le faire. Donne à l'agent sa propre identité avant la passation.
+Un interrupteur ne doit couper que ce qui est en cause. Si l'agent partage son compte de service avec la facturation, désactiver ce compte arrête aussi la facturation, et personne n'osera le faire. Donne à l'agent sa propre identité avant le handoff.
 
 ## Trouver l'élément qui bloque
 
@@ -404,17 +404,17 @@ Ensuite, joue quatre scénarios sur le dossier. Celui qui s'arrête faute d'info
 
 **Ce qui bloque.** Dans cinq semaines, il faudra changer de modèle. L'équipe n'a ni jeu de test, ni juge, ni seuil : « validée par le métier » ne se relance pas. Elle ne pourra pas dire si le nouveau modèle convient.
 
-**Décision.** Avant la signature de la passation, l'équipe projet livre le jeu de contrats annotés, la commande qui lance l'eval, le résultat de référence du modèle actuel, le seuil d'acceptation et la personne du métier qui tranche les cas limites. Elle ajoute un propriétaire et un rappel pour la date de retrait. Puis l'exploitation lance l'eval **elle-même**, une fois, pendant que l'équipe projet est encore là.
+**Décision.** Avant la signature du handoff, l'équipe projet livre le jeu de contrats annotés, la commande qui lance l'eval, le résultat de référence du modèle actuel, le seuil d'acceptation et la personne du métier qui tranche les cas limites. Elle ajoute un propriétaire et un rappel pour la date de retrait. Puis l'exploitation lance l'eval **elle-même**, une fois, pendant que l'équipe projet est encore là.
 
 **Ce qu'on n'a pas fait.** On n'a pas remplacé la pinned version par un code qui prend toujours le dernier modèle : le comportement changerait sans contrôle. On n'a pas prolongé l'astreinte de l'équipe projet : ce délai repousse le problème sans le résoudre.
 :::
 
-### Prouver la passation
+### Prouver le handoff
 
 Une signature montre un accord, pas une capacité. La preuve est une série de gestes exécutés par l'équipe qui reçoit, pendant que l'équipe projet est encore là pour corriger le dossier.
 
 ```seq
-title: La passation est finie quand l'équipe qui reçoit a tout fait seule
+title: Le handoff est fini quand l'équipe qui reçoit a tout fait seule
 caption: Chaque question posée pendant l'exercice révèle une ligne qui manque au dossier.
 actor p "Équipe projet" code
 actor d "Dossier" data
@@ -429,7 +429,7 @@ p -> d "complète le dossier"
 note p,e "on signe quand il ne reste aucune question" ok
 ```
 
-### Checklist de passation
+### Checklist de handoff
 
 - Les hypothèses sont écrites, chacune avec son signal, ainsi que ce qui est hors périmètre. Le dossier renvoie à l'ADR en vigueur.
 - Chaque dépendance a une version, un propriétaire et un comportement prévu en cas de panne.
@@ -454,7 +454,7 @@ note p,e "on signe quand il ne reste aucune question" ok
 - **« Ajouter de la documentation »** est trop général. La bonne réponse nomme l'élément absent et l'action qu'il empêche.
 - **« Le code est la documentation »** ne donne ni les seuils, ni les raisons, ni l'autorité de décision.
 - **Une version de modèle figée sans date de retrait** donne une fausse impression de stabilité.
-- **Une clé au nom d'un collègue** marche le jour de la passation, et s'arrête le jour de son départ.
+- **Une clé au nom d'un collègue** marche le jour du handoff, et s'arrête le jour de son départ.
 
 ## Fiche de révision
 
@@ -470,12 +470,12 @@ note p,e "on signe quand il ne reste aucune question" ok
 | Réouverture | Retrait annoncé, prix qui change, fonction nouvelle sur la plateforme, seuil franchi, règle qui change, autonomie en hausse. Chaque déclencheur a un responsable et une fréquence |
 | Option écartée faute de fonction | Elle devient un déclencheur daté |
 | Hypothèse implicite | Écris ce qui doit rester vrai, ce qui casse sinon, et le signal qui le montre |
-| Dossier de passation | Il contient aussi les tableaux de bord (valeur normale, seuil, destinataire) et les problèmes connus |
-| Test de passation | L'astreinte agit seule à 3 heures du matin |
+| Dossier de handoff | Il contient aussi les tableaux de bord (valeur normale, seuil, destinataire) et les problèmes connus |
+| Test de handoff | L'astreinte agit seule à 3 heures du matin |
 | Manifeste | Modèle et date de retrait, effort, cache, prompts, outils, Skills, index, eval et juge, version de rollback |
 | Cache au dossier | Place du breakpoint, durée, taux de lecture normal. Une valeur variable avant le breakpoint multiplie le coût sans aucune erreur |
 | Accès | Au nom d'un compte de service, essayés par l'équipe qui reçoit. Ceux de l'équipe projet sont retirés à une date fixée |
 | Absence bloquante | L'équipe ne peut pas reconstruire l'information **et** en a besoin sous pression |
-| Preuve de passation | L'équipe qui reçoit a lancé l'eval et le rollback elle-même |
+| Preuve de handoff | L'équipe qui reçoit a lancé l'eval et le rollback elle-même |
 
-**Le réflexe** : devant un ADR, cherche la partie prenante qu'on n'entend pas. Devant une passation, cherche ce que l'équipe ne pourra pas faire le jour où tu n'es plus là.
+**Le réflexe** : devant un ADR, cherche la partie prenante qu'on n'entend pas. Devant un handoff, cherche ce que l'équipe ne pourra pas faire le jour où tu n'es plus là.

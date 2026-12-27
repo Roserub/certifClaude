@@ -276,7 +276,7 @@ o -> l "prête, sans branche"
 o -> s "autre cas"
 ```
 
-Le nom de branche, dérivé de l'identifiant d'unité, sert de idempotency key : il évite de lancer deux fois la même unité. Dans un même dépôt, worktrees compris, `git worktree add -b` refuse une branche qui existe déjà. En revanche, `claude --worktree <nom>` rouvre le worktree existant sans erreur. Entre deux clones ou deux sessions cloud, chacun peut créer la branche chez lui, et le doublon n'apparaît qu'au second push, que Git refuse. L'orchestrateur regarde donc les branches distantes avant de lancer un agent.
+Le nom de branche, dérivé de l'identifiant d'unité, sert d'idempotency key : il évite de lancer deux fois la même unité. Dans un même dépôt, worktrees compris, `git worktree add -b` refuse une branche qui existe déjà. En revanche, `claude --worktree <nom>` rouvre le worktree existant sans erreur. Entre deux clones ou deux sessions cloud, chacun peut créer la branche chez lui, et le doublon n'apparaît qu'au second push, que Git refuse. L'orchestrateur regarde donc les branches distantes avant de lancer un agent.
 
 ## Intégrer : l'ordre, la file, l'agent d'intégration
 

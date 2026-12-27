@@ -30,7 +30,7 @@
     },
     {
       "q": "Que renvoie tool search quand rien ne correspond ?",
-      "a": "Une liste vide, sans erreur. L'échec est silencieux, donc il faut mesurer le rappel (*recall*) de la découverte."
+      "a": "Une liste vide, sans erreur. L'échec est silencieux, donc il faut mesurer le recall de la découverte."
     },
     {
       "q": "Avec l'exécution de code, qu'est-ce qui n'entre pas dans le contexte ?",

@@ -190,7 +190,7 @@
     ],
     "retenir": [
      "Écris la réponse du modèle avant d'exécuter l'outil, puis le résultat. Chaque tool_use exige un tool_result (en erreur si l'état est inconnu).",
-     "La idempotency key décrit l'intention, pas un UUID au hasard. Un seul pod par session : un bail avec un numéro de version vérifié à chaque écriture."
+     "L'idempotency key décrit l'intention, pas un UUID au hasard. Un seul pod par session : un bail avec un numéro de version vérifié à chaque écriture."
     ],
     "schema": true
    }

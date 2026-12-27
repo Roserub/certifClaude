@@ -59,7 +59,7 @@ Voilà l'essentiel : un subagent est une façon de **jeter du contexte** sans pe
 | Paralléliser | Les parties n'ont pas besoin l'une de l'autre | Analyser 40 contrats, fouiller 6 sources |
 | Spécialiser | Trop d'outils, ou des consignes qui se contredisent | Un relecteur sévère à côté d'un rédacteur chaleureux |
 
-La spécialisation est la plus fragile des trois. Avant de séparer des agents parce qu'un seul a trop d'outils, regarde si la [découverte progressive](#/m/decouverte-progressive) suffit : le tool search charge les outils à la demande, et une Skill charge une procédure au moment utile. Tu gardes un seul contexte et tu évites les passations (*handoffs*), où un agent transmet son travail à un autre.
+La spécialisation est la plus fragile des trois. Avant de séparer des agents parce qu'un seul a trop d'outils, regarde si la [découverte progressive](#/m/decouverte-progressive) suffit : le tool search charge les outils à la demande, et une Skill charge une procédure au moment utile. Tu gardes un seul contexte et tu évites les handoffs, où un agent transmet son travail à un autre.
 
 Hors de ces trois cas, la coordination coûte d'ordinaire plus qu'elle ne rapporte. Anthropic dit avoir vu des équipes passer des mois sur un système multi-agent pour découvrir qu'un meilleur prompt sur un seul agent faisait aussi bien.
 
@@ -389,7 +389,7 @@ Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Le
 | **Boucle sans fin** | Les tours et les tokens montent, sans rien de neuf | Aucun critère d'arrêt, ou des agents qui se relancent | Limiter les tours, les agents et le budget dans le code |
 | **Conflit d'écriture** | Des modifications perdues, des merges en conflit | Plusieurs agents écrivent au même endroit | Un seul acteur écrit, ou chacun a son worktree |
 | **Erreur corrélée** (*correlated error*) | Tous les subagents font la même faute | Ils ont le même modèle, le même prompt et le même angle | Varier l'angle, ajouter un contrôle en code |
-| **Perte à la passation** | La synthèse contredit une source | Elle résume un résumé | Garder citations et références jusqu'au bout |
+| **Perte au handoff** | La synthèse contredit une source | Elle résume un résumé | Garder citations et références jusqu'au bout |
 | **Avis juste écarté** | Un rapport correct, seul de son avis, manque dans la synthèse | L'orchestrateur suit la majorité | Comparer rapports et synthèse, lister les désaccords, trancher sur la preuve et non au nombre |
 | **Attente circulaire** (*circular wait*, *deadlock*) | Plus aucun événement, et des tokens stables, alors qu'ils montent dans une boucle | A attend B, qui attend A | Des dépendances sans cycle, un timeout, un seul coordinateur |
 | **Subagent hors périmètre** (*scope overrun*) | La trace montre des outils ou des fichiers absents du brief | Le brief ne dit pas où s'arrêter, et les accès sont trop larges | Le périmètre dans le brief, une liste d'outils courte, un hook qui bloque le reste |
@@ -398,7 +398,7 @@ Anthropic a mesuré l'avis juste écarté : dans des groupes de quatre agents, l
 
 ### Couper la propagation
 
-Une erreur passe d'un agent au suivant quand une sortie est **fausse mais bien formée** : le JSON respecte le schéma, donc le suivant la prend pour un fait et construit dessus. Coupe la chaîne avant la passation : ton code contrôle le contenu (totaux, dates, source réellement consultée), puis refuse le rapport ou marque la valeur « non vérifiée ».
+Une erreur passe d'un agent au suivant quand une sortie est **fausse mais bien formée** : le JSON respecte le schéma, donc le suivant la prend pour un fait et construit dessus. Coupe la chaîne avant le handoff : ton code contrôle le contenu (totaux, dates, source réellement consultée), puis refuse le rapport ou marque la valeur « non vérifiée ».
 
 ### Diagnostiquer
 
@@ -456,7 +456,7 @@ Ce dernier message n'est pas toujours le rapport. En permission mode `auto`, un 
 
 **Ce qu'on vérifie.** On ouvre les traces des trois subagents. Leur outil de recherche a reçu une erreur 403 du site officiel. Chaque subagent a essayé deux fois, puis conclu en texte libre « je n'ai pas trouvé d'évolution ». L'erreur a été **avalée** au moment du rapport.
 
-**Décision.** Rendre le statut obligatoire dans le schéma du rapport, avec la liste des sources consultées. Un rapport « complet » sans source officielle consultée devient un échec, contrôlé par le code. Le code compare les 14 lots attendus aux statuts reçus. Il relance une fois une panne passagère, essaie une autre source officielle après un refusal d'accès, et affiche en tête du rapport les pays qui manquent encore. Une alerte se déclenche sous 100 % de couverture.
+**Décision.** Rendre le statut obligatoire dans le schéma du rapport, avec la liste des sources consultées. Un rapport « complet » sans source officielle consultée devient un échec, contrôlé par le code. Le code compare les 14 lots attendus aux statuts reçus. Il relance une fois une panne passagère, essaie une autre source officielle après un refus d'accès, et affiche en tête du rapport les pays qui manquent encore. Une alerte se déclenche sous 100 % de couverture.
 
 **Ce qu'on n'a pas fait.** Un modèle plus fort pour la synthèse aurait résumé la même information fausse, dans un meilleur style. Un subagent vérificateur aurait coûté à chaque exécution, alors que quelques lignes de code suffisent.
 :::
@@ -484,7 +484,7 @@ Ce dernier message n'est pas toujours le rapport. En permission mode `auto`, un 
 | Synthèse | Comparer les lots reçus aux lots attendus, montrer ceux qui manquent |
 | Approbation | Sur l'action exacte, par une personne, imposée par le harness |
 | Coût | Souvent 3 à 10 fois les tokens d'un agent seul, à tâche égale |
-| Propagation d'erreurs | Une sortie fausse mais bien formée passe d'agent en agent. Le code contrôle le contenu avant chaque passation |
+| Propagation d'erreurs | Une sortie fausse mais bien formée passe d'agent en agent. Le code contrôle le contenu avant chaque handoff |
 | Reprise | Relancer les seuls lots manquants, avec une idempotency key |
 | Diagnostic | Chercher où l'information disparaît : brief, subagent, rapport ou synthèse |
 | Parallèle ou en série | Un subagent qui a besoin du résultat d'un autre part après lui |

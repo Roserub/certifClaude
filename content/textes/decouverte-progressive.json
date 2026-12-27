@@ -391,7 +391,7 @@
      }
     ],
     "retenir": [
-     "Tool search diffère des outils, les Skills des procédures, la agentic search des documents, l'exécution de code des résultats."
+     "Tool search diffère des outils, les Skills des procédures, l'agentic search des documents, l'exécution de code des résultats."
     ]
    }
   },
@@ -493,7 +493,7 @@
     ],
     "retenir": [
      "Une recherche sans résultat renvoie une liste vide, pas une erreur.",
-     "Mesure le rappel de la découverte sur des demandes réelles, à part du reste ; en CI à la publication d'un outil."
+     "Mesure le recall de la découverte sur des demandes réelles, à part du reste ; en CI à la publication d'un outil."
     ]
    }
   },

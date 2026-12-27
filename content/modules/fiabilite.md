@@ -66,7 +66,7 @@ r -> rr
 | 429 avec `retry-after`, sans `ramp_limit_exceeded` | **Ton** quota est atteint (*rate limit*), parfois par une rafale de quelques secondes | Attendre la durée indiquée, étaler les envois (lissage), mettre en file | Réessayer tout de suite |
 | 429 `ramp_limit_exceeded` | Ton trafic a augmenté trop vite, même sous le quota : c'est la limite de montée (*ramp limit*) | Attendre `retry-after`, puis augmenter par étapes | Demander un quota plus haut |
 | 429 `enforced_spend_limit_reached` | Le plafond de dépense mensuel (*spend cap*) de ton usage tier est atteint. La réponse n'a pas de `retry-after` | Demander un plafond plus haut, ou attendre le premier du mois suivant | Réessayer d'ici là |
-| 529 `overloaded_error` | L'API est surchargée, et **ton** quota n'y est pour rien. Ou bien elle ne peut pas préparer à cet instant le schéma JSON que tu imposes à la réponse | Backoff, puis fallback | Changer de usage tier |
+| 529 `overloaded_error` | L'API est surchargée, et **ton** quota n'y est pour rien. Ou bien elle ne peut pas préparer à cet instant le schéma JSON que tu imposes à la réponse | Backoff, puis fallback | Changer d'usage tier |
 | 500, 504, coupure réseau | Panne passagère ou requête trop longue | Backoff ; streaming si la génération est longue | Une boucle sans limite |
 | 400, 401, 402, 403, 404, 413 | La requête, l'identité, la facturation ou la taille est en cause | Corriger | Réessayer à l'identique |
 
@@ -344,7 +344,7 @@ Compte les refusals dans une métrique à part, avec le modèle qui a finalement
 
 Un timeout ne dit pas « l'action a échoué ». Il dit « je ne sais pas ». Le paiement est peut-être passé, et seule la réponse s'est perdue. Relancer risque de payer deux fois. Ne pas relancer risque de ne jamais payer.
 
-La **idempotency key** lève le doute : un identifiant de l'intention, envoyé avec chaque tentative. Le service qui exécute garde la clé et le résultat, pendant une durée que tu dois vérifier. À la deuxième demande avec la même clé, il renvoie le résultat enregistré sans rien refaire.
+L'**idempotency key** lève le doute : un identifiant de l'intention, envoyé avec chaque tentative. Le service qui exécute garde la clé et le résultat, pendant une durée que tu dois vérifier. À la deuxième demande avec la même clé, il renvoie le résultat enregistré sans rien refaire.
 
 ```seq
 title: Deux requêtes, une seule clé, un seul remboursement
@@ -464,7 +464,7 @@ L'appel à Claude, lui, n'est pas idempotent non plus. Rejoué, il produit une n
 | Retry | Une seule couche. Par défaut, le SDK fait 3 tentatives, mais aucune au milieu d'un stream |
 | Circuit breaker | Un par modèle et un par outil. Il s'ouvre sur un taux d'échec, pas sur un refusal, un 400 ou un 429 de quota |
 | Fallback | Vérifier avant la panne la parité, la conformité et un quota distinct, calculé sans cache |
-| Effet de bord | La idempotency key vient de l'intention métier. Le code la fabrique, le service la vérifie |
+| Effet de bord | L'idempotency key vient de l'intention métier. Le code la fabrique, le service la vérifie |
 | Plusieurs services, tout ou rien | Poser des options puis les confirmer ensemble, sinon prévoir une compensation par étape (saga) |
 
 **Le réflexe** : avant de choisir un remède, demande-toi si la même requête, renvoyée à l'identique dans une minute, a une raison de réussir.

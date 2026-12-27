@@ -249,7 +249,7 @@
     "cas": [
      {
       "b": "Notre juge",
-      "s": "Kappa 0,57 : il ne voit que 15 défauts sur 27, soit un rappel de 56 %.",
+      "s": "Kappa 0,57 : il ne voit que 15 défauts sur 27, soit un recall de 56 %.",
       "v": [
        [
         85,
@@ -439,7 +439,7 @@
     ],
     "cas": [
      {
-      "b": "Rejouer le anchor set figé",
+      "b": "Rejouer l'anchor set figé",
       "s": "Rien n'y change : une baisse de l'accord au-delà du bruit vient du juge.",
       "oui": [
        0
