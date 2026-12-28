@@ -6,7 +6,7 @@ Tout tient dans `index.html`, sans dépendance à l'exécution. GitHub Pages ser
 
 Site indépendant, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel.
 
-Fait par Claude, pour Claude, avec Claude. Et un peu par [Corentin Ghyselinck](https://www.linkedin.com/in/corentin-ghyselinck).
+Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghyselinck](https://www.linkedin.com/in/corentin-ghyselinck).
 
 ## Modifier le cours
 
