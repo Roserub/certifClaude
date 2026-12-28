@@ -189,10 +189,16 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok); const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? (ok ? 'Allumer la suivante' : 'Me venger') : 'Voir le résultat'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
+      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok);
+        /* Dernière fenêtre : la fin vient sans bouton, sous l'explication qui reste à lire. Le temps que la fenêtre s'allume. */
+        if (!line.length) return void setTimeout(() => box.isConnected && finish(true), 700);
+        const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${ok ? 'Allumer la suivante' : 'Me venger'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.ver', el).append(r); b.focus({ preventScroll: true }); } });
     el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
-  const finish = () => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false; box.innerHTML = `<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="row">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`; suivre(box.firstElementChild); $('[data-z]', box).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); }; };
+  const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
+    $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    if (dessous) { box.append(f); $('a', f)?.focus({ preventScroll: true }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'], 'fiche-de-revision': ['liste', 'Tout tient sur une page'] };
@@ -264,7 +270,7 @@ function moduleView(id, anchor) {
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: nx ? `<a class="btn pri" href="#/m/${nx}">Bâtiment suivant</a>` : '<a class="btn pri" href="#/">Voir la ville</a>' } });
+    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: `<a class="btn pri" href="#/">Retour au menu</a>${nx ? `<a class="btn" href="#/m/${nx}">Bâtiment suivant</a>` : ''}` } });
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
