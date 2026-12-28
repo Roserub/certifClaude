@@ -1,4 +1,5 @@
 [
+  {"id":"intro","title":"Mise sous tension","intro":"Rappel, pas à l'examen : le minimum sur l'IA, Claude et le contexte.","modules":["intro"]},
   {"id":"p0","title":"Le socle","intro":"Ce que les guides supposent déjà acquis (niveau Foundations).","modules":["modeles","messages-api","tool-use","mcp-bases","claude-code-bases","sdk-managed-agents"]},
   {"id":"p1","title":"Concevoir","intro":"Choisir la bonne architecture avant d'écrire du code.","modules":["delegation","patterns","multi-agents","surfaces-runtimes","architecture-valeur","execution-durable"]},
   {"id":"p2","title":"Prompt et contexte","intro":"Ce que Claude voit, dans quel ordre et à quel prix.","modules":["choix-modele-effort","prompts","prompt-caching","contexte-memoire","decouverte-progressive"]},

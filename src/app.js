@@ -36,7 +36,7 @@ const record = (id, ok) => { const r = S.q[id] ??= { n: 0, k: 0 }; r.n++; if (ok
 const mastery = (o) => { const a = (QOBJ[o] || []).filter((i) => S.q[i]); if (!a.length) return { n: 0, v: 0 }; return { n: a.length, v: (a.filter((i) => S.q[i].last).length / a.length) * Math.min(1, a.length / 4) }; };
 const domM = (d) => d.obj.reduce((s, o) => s + mastery(o[0]).v, 0) / d.obj.length;
 const examM = (k) => D.bp[k].domains.reduce((s, d) => s + domM(d) * d.weight, 0) / 100;
-const inFilter = (m) => S.filter === 'all' || D.mods[m].o.some((o) => o[0] === S.filter);
+const inFilter = (m) => S.filter === 'all' || !D.mods[m].o.length || D.mods[m].o.some((o) => o[0] === S.filter);
 const status = (m) => { const qs = D.quiz[m], done = qs.filter((q) => S.q[q.id]).length; const good = qs.filter((q) => S.q[q.id]?.last).length; return S.read[m] && good / qs.length >= 0.8 ? 'full' : S.read[m] || done ? 'half' : ''; };
 const lights = (m) => D.quiz[m].map((q) => S.q[q.id]?.last === 1);
 /* Les fenêtres d'un module en miniature. */
@@ -201,7 +201,7 @@ function moduleView(id, anchor) {
   S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], all = ORDER.filter(inFilter), list = all.includes(id) ? all : ORDER, i = list.indexOf(id), F = mots(id), nx = list[i + 1];
   const scene = D.scenes[id], voisin = (k, dr) => `<a${dr ? ' class="dr"' : ''} href="#/m/${k}">${dr ? '' : enseigne(k)}<span><small>${dr ? 'Bâtiment suivant' : 'Bâtiment précédent'}</small>${e(D.mods[k].t)}</span>${dr ? enseigne(k) : ''}</a>`, etat = lights(id);
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
-    <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${chips(m.o)}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
+    <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${m.o.length ? chips(m.o) : '<span class="chip">Pas à l’examen</span>'}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
     ${scene ? `<section class="animee"><p class="intro">${e(m.i)}</p><h2 class="sc-t">${e(scene.titre)}</h2><div id="film"></div></section>` : ''}
     <section class="retourne"><h2>Retourne les cartes</h2><div id="flips"></div></section>
     <section class="cours"><div class="row between"><div><h2>La suite de la leçon</h2><p class="avance" id="avance" aria-live="polite"></p></div><button class="btn sm" id="tout"></button></div><article class="page" id="body"></article></section>

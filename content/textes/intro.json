@@ -1,0 +1,167 @@
+{
+ "embleme": "prise",
+ "minute": [
+  { "dessin": "claude", "devant": "Claude, c'est quoi au juste ?" },
+  { "dessin": "feuille", "devant": "Avec quoi répond-il ?" },
+  { "dessin": "alarme", "devant": "Il a l'air sûr de lui. Et alors ?" },
+  { "dessin": "loupe", "devant": "Comment lui faire lire tes documents ?" },
+  { "dessin": "engrenage", "devant": "Quand un modèle devient-il un agent ?" }
+ ],
+ "portes": {
+  "une-ia-un-llm-de-quoi-parle-t-on": {
+   "dessin": "ampoule",
+   "accroche": "Trois mots qu'on mélange souvent",
+   "lien": "D'abord les trois mots de base.",
+   "voir": {
+    "q": "IA, ML, LLM : qui fait quoi ?",
+    "schema": true,
+    "signes": [["IA", "ampoule"], ["ML", "courbe"], ["LLM", "bulle"]],
+    "cas": [
+     { "b": "Un programme « malin »", "oui": [0], "s": "IA est le mot large : tout programme qui fait une tâche qui semblait demander de l'intelligence." },
+     { "b": "Appris sur des exemples", "oui": [0, 1], "s": "Machine learning (ML) : au lieu d'écrire les règles, on montre des milliers d'exemples et le programme les déduit." },
+     { "b": "Il lit et écrit du texte", "oui": [0, 1, 2], "s": "LLM (Large Language Model) : du machine learning entraîné sur énormément de texte. Claude en est un." }
+    ],
+    "retenir": ["Dans ce cours, « le modèle » veut dire le LLM."]
+   }
+  },
+  "comment-un-llm-ecrit": {
+   "dessin": "etincelle",
+   "accroche": "Un mot après l'autre, ou presque",
+   "lien": "Maintenant, regardons-le écrire.",
+   "voir": {
+    "q": "Que se passe-t-il quand tu lui écris ?",
+    "schema": true,
+    "signes": [["Token", "puzzle"], ["Prédire", "etincelle"], ["Payer", "piece"], ["Inventer", "alarme"]],
+    "cas": [
+     { "b": "Il découpe ton texte", "oui": [0], "s": "En tokens : des mots ou des bouts de mots. C'est l'unité qui mesure la taille et le prix." },
+     { "b": "Il écrit la réponse", "oui": [0, 1], "s": "Il prédit le token suivant, l'ajoute, puis recommence. La réponse arrive donc petit à petit." },
+     { "b": "La réponse est très longue", "oui": [2], "s": "Plus il écrit de tokens, plus tu attends et plus tu paies. L'attente s'appelle la latency." },
+     { "b": "Il ne sait pas", "oui": [3], "s": "Il peut répondre quand même, avec aplomb. Une réponse fausse mais crédible s'appelle une hallucination." }
+    ],
+    "retenir": ["Un LLM écrit la suite la plus plausible, ce qui n'est pas toujours la vérité."]
+   }
+  },
+  "claude-le-modele-d-anthropic": {
+   "dessin": "claude",
+   "accroche": "Un modèle, plusieurs portes",
+   "lien": "Et Claude dans tout ça ?",
+   "voir": {
+    "q": "Tu veux utiliser Claude. Par quelle porte ?",
+    "schema": true,
+    "signes": [["App", "ecran"], ["API", "prise"], ["Claude Code", "terminal"]],
+    "cas": [
+     { "b": "Discuter, rédiger", "oui": [0], "s": "L'application claude.ai, sur le web, l'ordinateur ou le téléphone : tu écris, il répond." },
+     { "b": "Le mettre dans ton produit", "oui": [1], "s": "L'API : ton programme envoie une requête et reçoit la réponse. Un SDK est une bibliothèque qui fait cet appel pour toi." },
+     { "b": "Coder dans ton dépôt", "oui": [2], "s": "Claude Code : un agent qui lit tes fichiers, lance des commandes et modifie le code avec toi." }
+    ],
+    "retenir": ["Claude est la famille de modèles d'Anthropic, de Haiku (rapide, économique) à Fable (le plus capable)."]
+   }
+  },
+  "le-contexte-tout-ce-qu-il-voit": {
+   "dessin": "feuille",
+   "accroche": "Il ne se souvient pas d'hier",
+   "lien": "Le mot le plus important du cours.",
+   "voir": {
+    "q": "Qu'est-ce que Claude voit en répondant ?",
+    "schema": true,
+    "signes": [["Consignes", "panneau"], ["Échange", "bulle"], ["Documents", "feuille"], ["Hier", "horloge"]],
+    "cas": [
+     { "b": "Le system prompt", "oui": [0], "s": "Les consignes de départ écrites par le développeur : le rôle, les règles, le format attendu." },
+     { "b": "Tes messages", "oui": [1], "s": "Le prompt, c'est ta demande. À chaque message, l'application renvoie toute la conversation." },
+     { "b": "Un PDF que tu joins", "oui": [2], "s": "Tout ce qu'on ajoute à la requête entre dans le contexte : fichiers, images, résultats d'outils." },
+     { "b": "Ta discussion d'hier", "non": [3], "s": "Il ne la voit pas. Pas de mémoire entre deux requêtes : il faut la remettre dans le contexte." }
+    ],
+    "retenir": [
+     "La context window est la taille maximale du contexte, comptée en tokens. La remplir de bruit rend les réponses moins précises.",
+     "Le prompt caching réutilise à prix réduit un début de requête identique."
+    ]
+   }
+  },
+  "quand-il-ne-sait-pas-le-rag": {
+   "dessin": "loupe",
+   "accroche": "Chercher d'abord, répondre ensuite",
+   "lien": "Et quand l'information n'est pas dans sa tête ?",
+   "voir": {
+    "q": "RAG : comment ça marche ?",
+    "schema": true,
+    "signes": [["Chercher", "loupe"], ["Ajouter", "feuille"], ["Répondre", "bulle"]],
+    "cas": [
+     { "b": "1. La question arrive", "oui": [0], "s": "On cherche d'abord, dans tes documents, les passages qui parlent du sujet." },
+     { "b": "2. On ajoute les passages", "oui": [1], "s": "Ils sont placés dans le contexte, à côté de la question." },
+     { "b": "3. Claude répond", "oui": [2], "s": "Il répond à partir de ces passages et peut les citer. C'est le RAG : Retrieval-Augmented Generation." }
+    ],
+    "retenir": [
+     "Le modèle ignore tes documents internes et ce qui suit son knowledge cutoff (la fin de ses connaissances).",
+     "Un embedding est une liste de nombres qui représente le sens d'un texte, pour chercher par le sens."
+    ]
+   }
+  },
+  "agir-les-outils-et-les-agents": {
+   "dessin": "engrenage",
+   "accroche": "Du bavardage à l'action",
+   "lien": "Jusqu'ici il parle. Comment le faire agir ?",
+   "voir": {
+    "q": "Qu'est-ce qu'il te faut ?",
+    "schema": true,
+    "signes": [["Outil", "outils"], ["Agent", "engrenage"], ["MCP", "prise"], ["Workflow", "chemin"]],
+    "cas": [
+     { "b": "Lire la météo du jour", "oui": [0], "s": "Tool use : le modèle demande à ton programme d'appeler une fonction, puis lit le résultat." },
+     { "b": "Corriger un bug tout seul", "oui": [0, 1], "s": "Un agent boucle : il choisit une action, utilise un outil, lit le résultat et recommence jusqu'à avoir fini." },
+     { "b": "Toujours les mêmes étapes", "oui": [3], "s": "Un workflow suit un chemin écrit d'avance. Plus prévisible qu'un agent, moins souple." },
+     { "b": "Brancher un service", "oui": [2], "s": "MCP (Model Context Protocol) : une prise standard entre un modèle et des outils ou des données." }
+    ],
+    "retenir": [
+     "Agent : un modèle, des outils et une boucle. Le programme qui la fait tourner est le harness.",
+     "Un subagent est lancé par un agent pour une partie du travail. Une Skill est un mode d'emploi chargé à la demande."
+    ]
+   }
+  },
+  "en-production-verifier-et-proteger": {
+   "dessin": "bouclier",
+   "accroche": "Trois essais réussis ne prouvent rien",
+   "lien": "Dernière étape : le garder fiable devant de vrais utilisateurs.",
+   "voir": {
+    "q": "Ton assistant est en ligne. Qui veille ?",
+    "schema": true,
+    "signes": [["Eval", "balance"], ["Guardrail", "barriere"], ["Humain", "humain"], ["Trace", "loupe"]],
+    "cas": [
+     { "b": "Répond-il toujours bien ?", "oui": [0], "s": "Une eval : des cas rejouables, des résultats attendus, un score. On la rejoue à chaque changement." },
+     { "b": "Un mail piégé à résumer", "oui": [1], "s": "Prompt injection : un texte lu cache des ordres. Un guardrail limite ce que le modèle peut faire." },
+     { "b": "Effacer des données", "oui": [1, 2], "s": "Human-in-the-loop (HITL) : un humain valide les actions qu'on ne peut pas annuler." },
+     { "b": "Comprendre une panne", "oui": [3], "s": "La trace garde la suite des appels, des outils et des réponses. C'est là qu'on cherche la cause." }
+    ],
+    "retenir": [
+     "Rate limit : le plafond par minute. Au-delà, erreur 429.",
+     "Fallback : la solution de secours. Rollback : le retour à la version d'avant."
+    ]
+   }
+  }
+ },
+ "indices": {
+  "intro-01": "une-ia-un-llm-de-quoi-parle-t-on",
+  "intro-02": "comment-un-llm-ecrit",
+  "intro-03": "comment-un-llm-ecrit",
+  "intro-04": "claude-le-modele-d-anthropic",
+  "intro-05": "le-contexte-tout-ce-qu-il-voit",
+  "intro-06": "le-contexte-tout-ce-qu-il-voit",
+  "intro-07": "quand-il-ne-sait-pas-le-rag",
+  "intro-08": "agir-les-outils-et-les-agents",
+  "intro-09": "agir-les-outils-et-les-agents",
+  "intro-10": "en-production-verifier-et-proteger",
+  "intro-11": "en-production-verifier-et-proteger",
+  "intro-12": "en-production-verifier-et-proteger"
+ },
+ "moqueries": [
+  "C'était le rez-de-chaussée. L'ascenseur n'est même pas encore parti.",
+  "Question hors examen. Heureusement pour toi.",
+  "Même le modèle aurait halluciné mieux que ça.",
+  "Le contexte était là. Juste au-dessus. Tu l'as compacté ?",
+  "Tu as branché la prise à l'envers.",
+  "On dira que c'était un échauffement."
+ ],
+ "bravos": [
+  "Le courant passe.",
+  "Sous tension et sans court-circuit.",
+  "Tu parles déjà le patois de l'examen."
+ ]
+}
