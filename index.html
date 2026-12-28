@@ -260,6 +260,8 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* Les quartiers : les enseignes des bâtiments de la ville, toujours en couleur ; elles brillent quand une fenêtre est allumée. */
 .quartiers summary .logos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.7rem}.quartiers summary .logos .neon{width:34px;height:34px;flex:none}.quartiers summary .mini{grid-row:1/3}
 .quartiers .eteint .neon .n2{stroke:var(--n)}
+/* Sur PC, tout est 10 % plus grand : les tailles sont en rem, le texte suit. Le téléphone ne change pas. */
+@media screen and (min-width:1100px){html{font-size:110%}}
 
 /* Enseignes et schémas animés */
 .n-rose{--n:#ff5fa2}.n-orange{--n:#ff9d5e}.n-turq{--n:#4be3df}.n-violet{--n:#b492ff}.n-jaune{--n:#ffd27a}.n-rouge{--n:#ff4a62}
