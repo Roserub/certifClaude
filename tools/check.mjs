@@ -20,13 +20,13 @@ function style(w, s) {
   for (const t of TERMS) { const n = (p.match(t.re) || []).length; if (n) E(w, `${n} × « ${p.match(t.re)[0]} » : le terme du site est ${t.use}`); }
   if (/[\u{1F300}-\u{1FAFF}]/u.test(p)) E(w, 'emoji interdit');
 }
-export function checkQuestions(w, qs, { min, exam }) {
+export function checkQuestions(w, qs, { min, exam, hors }) {
   if (qs.length < min) E(w, `${qs.length} questions, minimum ${min}`);
   const ids = new Set(); let longest = 0, shortest = 0, singles = 0, multi = 0;
   qs.forEach((q, i) => {
     const n = `${w} ${q.id || '#' + (i + 1)}`;
     if (!q.id || ids.has(q.id)) E(n, 'id manquant ou en double'); ids.add(q.id);
-    if (!Array.isArray(q.obj) || !q.obj.length || q.obj.some((o) => !OBJ.has(o))) E(n, `obj invalide : ${JSON.stringify(q.obj)}`);
+    if (!Array.isArray(q.obj) || (hors ? q.obj.length : !q.obj.length) || q.obj.some((o) => !OBJ.has(o))) E(n, `obj invalide : ${JSON.stringify(q.obj)}`);
     if (![1, 2, 3].includes(q.level)) E(n, 'level doit valoir 1, 2 ou 3');
     if (!q.stem || q.stem.length < 40) E(n, 'stem trop court');
     if (!q.takeaway) E(n, 'takeaway manquant');
@@ -54,6 +54,8 @@ async function checkModule(id) {
   if (!fs.existsSync(f)) return E(id, `${f} manquant`);
   let m; try { m = parseModule(fs.readFileSync(f, 'utf8')); } catch (e) { return E(id, 'front matter : ' + e.message); }
   const { meta, body } = m;
+  /* Un module de rappel, hors examen : aucun objectif, et il reste court. */
+  const hors = !!meta.horsExamen; if (hors && meta.objectives?.length) E(id, 'un module hors examen ne porte aucun objectif');
   if (meta.id !== id) E(id, `id "${meta.id}" différent du nom de fichier`);
   for (const k of ['title', 'summary', 'intro', 'minutes', 'objectives', 'sources']) if (!meta[k]) E(id, `front matter : ${k} manquant`);
   for (const o of meta.objectives || []) if (!OBJ.has(o)) E(id, `objectif inconnu ${o}`);
@@ -61,10 +63,10 @@ async function checkModule(id) {
   for (const s of meta.sources || []) if (!s.title || !/^https:\/\//.test(s.url || '')) E(id, 'source sans title ou url https');
   const h2 = [...body.matchAll(/^## (.+)$/gm)].map((x) => x[1].trim());
   if (h2[0] !== 'En une minute') E(id, 'la première section doit être « ## En une minute »');
-  for (const s of ["Pièges d'examen", 'Fiche de révision']) if (!h2.includes(s)) E(id, `section « ## ${s} » manquante`);
+  for (const s of hors ? ['Fiche de révision'] : ["Pièges d'examen", 'Fiche de révision']) if (!h2.includes(s)) E(id, `section « ## ${s} » manquante`);
   if (/^# /m.test(body.replace(/```[\s\S]*?```/g, ''))) E(id, 'pas de titre H1 dans le corps');
   const words = plain(body).split(/\s+/).filter((x) => /[\p{L}\d]/u.test(x)).length;
-  if (words < 1500) E(id, `${words} mots, minimum 1500`); if (words > 4200) W(id, `${words} mots, c'est long`);
+  const mini = hors ? 600 : 1500; if (words < mini) E(id, `${words} mots, minimum ${mini}`); if (words > 4200) W(id, `${words} mots, c'est long`);
   for (const l of body.matchAll(/^::: lab ([\w-]+)/gm)) if (!LABS.includes(l[1])) E(id, `lab inconnu ${l[1]}`);
   const cases = (body.match(/^::: case/gm) || []).length; if (!cases) E(id, 'au moins un « ::: case » (cas guidé)');
   const opens = (body.match(/^:::+ ?\w/gm) || []).length, closes = (body.match(/^:::+\s*$/gm) || []).length;
@@ -76,7 +78,7 @@ async function checkModule(id) {
   let q; try { q = JSON.parse(fs.readFileSync(qf, 'utf8')); } catch (e) { return E(id, 'JSON du quiz : ' + e.message); }
   if ((q.cards || []).length < 8) E(id, 'au moins 8 flashcards'); for (const c of q.cards || []) if (!c.q || !c.a) E(id, 'flashcard sans q ou a');
   style(id + ' cartes', JSON.stringify(q.cards || []));
-  checkQuestions(id, q.questions || [], { min: 8 });
+  checkQuestions(id, q.questions || [], { min: 8, hors });
   for (const o of meta.objectives || []) if (!(q.questions || []).some((x) => x.obj?.includes(o))) E(id, `aucune question pour l'objectif ${o}`);
 }
 function checkExam(f) {

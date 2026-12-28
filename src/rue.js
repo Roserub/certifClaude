@@ -14,17 +14,17 @@ globalThis.RUE = (() => {
   function monte(zone, o) {
     const v = ville(o.mods); if (!v) return null;
     const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq');
-    let onde = 0, elan = 0, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false;
+    let onde = 0, elan = 0, roule = false, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false;
     zone.prepend(toile); toile.className = ''; const premier = cam == null || calme;
     const large = () => toile.clientWidth, centre = (i) => { const b = T[i], W = large(); return borne((b.x + b.w / 2) * v.FS - W * (W < 900 ? 0.5 : 0.6), v.min(), v.max()); };
-    const choisis = (i) => { vise = i; onde = 0; const d = o.dit(i); etiq.innerHTML = `<b></b><span></span>`; etiq.firstChild.textContent = d.nom; etiq.lastChild.textContent = d.etat; etiq.href = d.href; etiq.hidden = false; actif = t; if (calme) { onde = 1; peint(0); } };
+    const choisis = (i) => { vise = i; onde = 0; roule = false; if (T[i].q !== q) { q = T[i].q; o.quartier(q); } const d = o.dit(i); etiq.innerHTML = `<b></b><span></span>`; etiq.firstChild.textContent = d.nom; etiq.lastChild.textContent = d.etat; etiq.href = d.href; etiq.hidden = false; actif = t; if (calme) { onde = 1; peint(0); } };
     function peint(d) {
       const e = v.etat, p = o.progres(); e.progres += (p - e.progres) * (d ? borne(d * 1.1) : 1); if (Math.abs(p - e.progres) < 1e-4) e.progres = p;
       if (but != null) { const k = but - e.cam; e.cam += k * borne(d * 3.4); if (Math.abs(k) < 0.6) but = null; } else if (!prise) { e.cam += elan * d; elan *= Math.pow(0.04, d); if (Math.abs(elan) < 2) elan = 0; }
       v.borne(); cam = e.cam; onde = borne(onde + d * 1.5); const b = T[vise];
       if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + 90) / globalThis.VILLE.FH) * (calme ? 1 : doux(onde))];
       v.dessine(calme ? 12 : t, d);
-      const W = large(), m = (e.cam + W * (W < 900 ? 0.5 : 0.6)) / v.FS, k = T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); if (T[k].q !== q) { q = T[k].q; o.quartier(q); }
+      const W = large(); if (prise || elan || roule) { const m = (e.cam + W * (W < 900 ? 0.5 : 0.6)) / v.FS, k = T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); if (T[k].q !== q) { q = T[k].q; o.quartier(q); } }
       if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + (b.type === 'deco' ? 66 : 132)) * v.FS - etiq.offsetHeight - 14);
       etiq.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; etiq.style.setProperty('--x', borne(cx - x, 14, w - 14).toFixed(1) + 'px'); etiq.style.opacity = cx < -30 || cx > W + 30 ? 0 : 1; etiq.style.pointerEvents = cx < 0 || cx > W ? 'none' : '';
     }
@@ -45,7 +45,7 @@ globalThis.RUE = (() => {
     });
     const lache = (e) => { if (!prise) return; if (bouge < 6 && e.type === 'pointerup') { const i = sous(e); if (i >= 0) { if (i === vise) o.entre(i); else choisis(i); } } else elan = performance.now() - prise.t < 80 ? borne(prise.v, -2600, 2600) : 0; prise = null; toile.classList.remove('prise'); };
     ecoute(toile, 'pointerup', lache); ecoute(toile, 'pointercancel', lache);
-    ecoute(toile, 'wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); but = null; v.etat.cam += e.deltaX; v.borne(); actif = t; if (calme) peint(0); } }, { passive: false });
+    ecoute(toile, 'wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); but = null; roule = true; v.etat.cam += e.deltaX; v.borne(); actif = t; if (calme) peint(0); } }, { passive: false });
     ecoute(document, 'visibilitychange', pars);
     const vers = (c) => { actif = t; if (calme) { v.etat.cam = c; peint(0); } else but = c; };
     const ro = new ResizeObserver(() => { pose(); peint(premier ? 0 : 1e-4); }), io = new IntersectionObserver(([e]) => { vu = e.isIntersecting; pars(); });

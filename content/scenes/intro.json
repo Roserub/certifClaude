@@ -1,0 +1,32 @@
+{
+  "titre": "D'une question à une réponse",
+  "noeuds": {
+    "toi": { "g": "toi", "c": "jaune", "nom": "Toi", "ord": [1, 1], "tel": [1, 1] },
+    "app": { "g": "ecran", "c": "turq", "nom": "L'appli", "ord": [2, 1], "tel": [2, 1] },
+    "ctx": { "type": "blocs", "c": "violet", "nom": "Contexte", "ord": [3, 1], "tel": [2, 2] },
+    "claude": { "g": "claude", "nom": "Claude", "ord": [4, 1], "tel": [2, 3] },
+    "docs": { "g": "feuille", "c": "orange", "nom": "Documents", "ord": [3, 2], "tel": [1, 2] },
+    "outil": { "g": "outils", "c": "jaune", "nom": "Outil", "ord": [4, 2], "tel": [1, 3] }
+  },
+  "tubes": [["toi", "app"], ["app", "ctx"], ["docs", "ctx"], ["ctx", "claude"], ["claude", "outil"]],
+  "etapes": [
+    { "leg": "Tu écris une demande à un assistant RH. Ce texte s'appelle le <b>prompt</b>.",
+      "flux": [["toi", "app", "turq", "prompt"]], "on": ["toi", "app"], "blocs": { "ctx": "........" },
+      "ecran": "[j]// ce que tu écris[/]\n\nIl me reste combien\nde jours de congé ?" },
+    { "leg": "L'appli ajoute ses consignes (le system prompt). Tout ce qui sera lu forme le <b>contexte</b>.",
+      "flux": [["app", "ctx", "violet", "consignes"]], "on": ["app", "ctx"], "blocs": { "ctx": "vt......" },
+      "ecran": "[j]// le contexte[/]\n\n[v]system prompt[/]  assistant RH\n[v]prompt[/]         ta question" },
+    { "leg": "Il lui manque la règle de l'entreprise. On la cherche dans les documents et on l'ajoute : c'est le <b>RAG</b>.",
+      "flux": [["docs", "ctx", "orange", "passage"]], "on": ["docs", "ctx"], "blocs": { "ctx": "vtooo..." },
+      "ecran": "[j]// le contexte[/]\n\n[v]system prompt[/]  assistant RH\n[v]document[/]       règle congés\n[v]prompt[/]         ta question" },
+    { "leg": "Claude lit le contexte et écrit, <b>un token à la fois</b>. Pour ton solde, il lui faut un outil.",
+      "flux": [["ctx", "claude", "rose"]], "on": ["ctx", "claude"],
+      "ecran": "[j]// Claude écrit[/]\n\nD'après la règle, tu as\n25 jours par an. Je\nvérifie ton solde..." },
+    { "leg": "Il demande un <b>outil</b>, ton programme l'exécute, et Claude lit le résultat : c'est le tool use.",
+      "flux": [["claude", "outil", "jaune"], ["outil", "claude", "jaune", "résultat"]], "on": ["claude", "outil"], "blocs": { "ctx": "vtooojj." },
+      "ecran": "[j]// appel d'outil[/]\n\nsolde_conges(toi)\n\n[j]// résultat[/]\n[v]12 jours[/]" },
+    { "leg": "La réponse te revient. À la question suivante, il faudra <b>tout renvoyer</b> : il ne retient rien.",
+      "flux": [["claude", "ctx", "rose"], ["ctx", "app", "rose", "réponse"], ["app", "toi", "rose"]], "on": ["claude", "ctx", "app", "toi"], "blocs": { "ctx": "vtooojjr" },
+      "ecran": "Il te reste [v]12 jours[/]\nsur 25.\n\n[j]// au message suivant,[/]\n[j]// tout est renvoyé[/]" }
+  ]
+}
