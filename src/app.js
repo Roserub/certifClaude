@@ -66,7 +66,7 @@ function drawSide() {
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${ms.map((m) => `<a class="nl" href="#/m/${m}"${r[1] === m ? ' aria-current="page"' : ''}><span class="dot ${status(m)}"></span>${e(D.mods[m].t)}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
-  const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (['', 'fiches', 'programme'].includes(route()[0])) render(); return; }
+  const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
   if (ev.target.closest('a,[data-ferme]')) closeMenu();
 });
 const menus = $$('[data-menu]'); let scrim;
@@ -159,7 +159,7 @@ function home() {
     <div class="murs mur-b" style="margin-top:clamp(3rem,6vw,5rem)"><div class="jouets">
       <button class="jouet" data-jeu="tout">${signe('de', { c: 'rose' })}<b>Une question surprise</b><span>N'importe laquelle. Là, maintenant.</span></button>
       <button class="jouet${ratees ? '' : ' eteint'}" data-jeu="miss"${ratees ? '' : ' disabled'}>${signe('eclair', { c: 'rouge' })}<b>Me venger</b><span>${ratees ? pl(ratees, 'question ratée', 'questions ratées') + ' à reprendre' : "Rien à venger. Pour l'instant."}</span></button>
-      <a class="jouet" href="#/flashcards">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard sue', 'flashcards sues')} sur ${cartes.length}</span></a>
+      <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard sue', 'flashcards sues')} sur ${cartes.length}</span></a>
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a></div></div>
     <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="logos" aria-hidden="true">${ms.map((m) => enseigne(m)).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${enseigne(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
     <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
@@ -283,7 +283,7 @@ function moduleView(id, anchor) {
 let goAnchor = null;
 const PC = matchMedia('(min-width:1100px)'); PC.addEventListener('change', () => { if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
-function reveal() { if (calm()) return; const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('la'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.flip,.porte,.jouet', main).forEach((x) => { x.classList.add('rev'); io.observe(x); }); }
+function reveal() { if (calm()) return; const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('la'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.flip,.porte,.jouet,a.bat', main).forEach((x) => { x.classList.add('rev'); io.observe(x); }); }
 /* Question surprise, n'importe où, n'importe quand */
 const JD = $('#jeu');
 function surprise(what) {
@@ -444,14 +444,48 @@ const UNE = {};
 for (const k of ORDER) (D.cards[k] || []).forEach((c, i) => { (UNE[c.q] ??= []).push(`${k}#${i}`); });
 const carte = (c, i, k) => { const [id, ...autres] = UNE[c.q]; for (const ancien of autres) { const a = S.cards[ancien]; if (!a) continue; if (!S.cards[id] || a.b > S.cards[id].b) S.cards[id] = a; delete S.cards[ancien]; } return { ...c, id, m: k }; };
 const allCards = (m) => { const l = (m ? [m] : ORDER.filter(inFilter)).flatMap((k) => (D.cards[k] || []).map((c, i) => carte(c, i, k))); return [...new Map(l.map((c) => [c.id, c])).values()]; };
+const sue = (c) => S.cards[c.id]?.b > 0, aRevoir = (c) => S.cards[c.id]?.due <= Date.now();
+/* La série proposée : les cartes à revoir, puis des nouvelles, prises dans les leçons déjà ouvertes et ensuite à la suite du cours.
+   L'ordre ne change que d'un jour à l'autre : la carte montrée sur le paquet est bien la première de la série. */
+function proposee() {
+  const all = allCards(), jour = new Date().toDateString(), ordre = (a, b) => hash(a.id + jour) - hash(b.id + jour);
+  const l = ORDER.filter(inFilter), k = Math.max(0, l.indexOf(next())), suite = [...l.slice(k), ...l.slice(0, k)], ouvert = (m) => S.read[m] || D.quiz[m].some((q) => S.q[q.id]);
+  const rang = (c) => (ouvert(c.m) ? 0 : 1 + suite.indexOf(c.m));
+  const dues = all.filter(aRevoir).sort(ordre).slice(0, 20), neuves = all.filter((c) => !S.cards[c.id]).sort((a, b) => rang(a) - rang(b) || ordre(a, b)).slice(0, 20 - dues.length);
+  /* Plus rien à revoir ni à découvrir : on reprend celles qui reviendraient le plus tôt. */
+  return { list: dues.length + neuves.length ? [...dues, ...neuves] : all.sort((a, b) => S.cards[a.id].due - S.cards[b.id].due || ordre(a, b)).slice(0, 20), dues: dues.length, neuves: neuves.length };
+}
+/* L'immeuble d'une leçon vu de face : une fenêtre par carte, allumée quand la carte est sue. */
+const immeuble = (m, rangs) => `<span class="lot" style="--rangs:${rangs}"><span class="corps t${ORDER.indexOf(m) % 4}" aria-hidden="true">${allCards(m).map((c, k) => (sue(c) ? `<i class="on" style="--d:${k}"></i>` : '<i></i>')).join('')}</span></span>`;
+const hauteur = (ms) => Math.max(...ms.map((m) => Math.ceil(allCards(m).length / 3)));
+function paquets() {
+  const s = proposee(), c = s.list[0], ms = ORDER.filter(inFilter), rangs = hauteur(ms), tout = allCards();
+  page(`<h1>Flashcards</h1><p class="lead">Réponds de tête, retourne la carte, puis juge-toi honnêtement.</p>
+    <section class="jour" aria-label="Série proposée">
+      <a class="paquet" href="#/flashcards/serie" data-p="${D.mods[c.m].p}" tabindex="-1" aria-hidden="true"><i></i><i></i><span><small>Première carte, ${e(D.mods[c.m].t)}</small><span>${c.q}</span></span></a>
+      <div><h2>${s.dues || s.neuves ? 'Ta série du jour' : 'Tout est à jour'}</h2>
+        <p class="compte">${s.dues ? `<span class="revoir"><b>${s.dues}</b>à revoir</span>` : ''}${s.neuves ? `<span><b>${s.neuves}</b>${s.neuves > 1 ? 'nouvelles' : 'nouvelle'}</span>` : ''}${s.dues || s.neuves ? '' : "<span>Rien à revoir aujourd'hui. Tu peux quand même rejouer.</span>"}</p>
+        <p class="row"><a class="btn pri" href="#/flashcards/serie">Commencer les ${s.list.length} cartes</a><button class="btn vers" data-sfx="suite">Choisir un bâtiment</button></p></div></section>
+    <div class="les-bats"><h2>Les bâtiments</h2><span>${pl(tout.filter(sue).length, 'carte sue', 'cartes sues')} sur ${tout.length}</span></div><p class="regle">Une série par leçon, et une fenêtre par carte : elle s'allume quand tu la sais. La ville de l'accueil, elle, suit les QCM.</p>
+    <div class="ilots">${D.parts.map((part) => { const l = part.modules.filter((m) => ms.includes(m)); if (!l.length) return ''; const cs = l.flatMap((m) => allCards(m));
+      return `<section class="ilot" data-p="${part.id}" style="--b:${l.length}"><h3>${e(part.title)}<small>${cs.filter(sue).length} sur ${cs.length}</small></h3><div class="rue">${l.map((m, k) => { const x = allCards(m), n = x.filter(sue).length, d = x.filter(aRevoir).length;
+        return `<a class="bat${n === x.length ? ' plein' : ''}" href="#/flashcards/${m}" style="--i:${k}">${immeuble(m, rangs)}<b>${e(D.mods[m].t)}</b><small>${n === x.length ? 'Tout est allumé' : `${n} sur ${x.length}`}</small>${d ? `<em>${d} à revoir</em>` : ''}</a>`; }).join('')}</div></section>`; }).join('')}</div>${FOOT}`, true);
+  $('.vers', main).onclick = () => glisse($('.les-bats', main)); reveal();
+}
 function flash(m) {
-  const now = Date.now(); let list = allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, m ? 99 : 20); let i = 0, back = false, known = 0;
-  const p = page(`<h1>Flashcards</h1><p class="lead">${m ? e(D.mods[m].t) : 'Réponds de tête, retourne la carte, puis juge-toi honnêtement. Plus tu la sais, moins elle revient.'}</p><div id="f"></div>`);
-  const z = $('#f', p); const draw = () => {
-    if (i >= list.length) { z.innerHTML = `<div class="verdict"><b>Série finie : ${known} sues sur ${list.length}.</b> <a href="#/flashcards" data-re>${list.length ? 'Nouvelle série' : ''}</a></div>${list.length ? '' : `<p>Tu peux réviser un module précis :</p><p>${ORDER.filter(inFilter).map((k) => `<a href="#/flashcards/${k}">${e(D.mods[k].t)}</a>`).join(', ')}</p>`}`; $('[data-re]', z).onclick = (ev) => { ev.preventDefault(); flash(m); }; return; }
-    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}, ${e(D.mods[c.m].t)}${S.cards[c.id]?.b > 0 ? ' <b class="sue">✓ déjà sue</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row"><button class="btn" data-k="0" style="flex:1">Pas sue</button><button class="btn pri" data-k="1" style="flex:1">Sue</button><span class="crumb" style="margin:0;flex-basis:100%">Au clavier : 1 pour pas sue, 2 pour sue.</span></div>` : ''}`;
-    $('.fc button', z).onclick = () => { back = !back; sfx('flip'); draw(); }; $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); };
-  const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); if (ok) { known++; party($('.fc', z)); } i++; back = false; draw(); };
+  const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]) : proposee().list; let i = 0, back = false, known = 0; const res = [];
+  const ms = ORDER.filter(inFilter), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
+  const p = page(`<div class="fc-tete"><a class="retour" href="#/flashcards">Toutes les séries</a><h1>${m ? e(D.mods[m].t) : 'Ta série du jour'}</h1></div><div class="fc-suite" aria-hidden="true">${'<i></i>'.repeat(list.length)}</div><div id="f"></div>
+    ${m ? `<section class="cartes"><h2>Les ${allCards(m).length} cartes de ce bâtiment</h2><p class="crumb">Touche une question pour voir sa réponse.</p>${allCards(m).map((c) => `<details data-c="${c.id}"><summary><i aria-hidden="true"></i><span>${c.q}</span></summary><p>${c.a}</p></details>`).join('')}</section>` : ''}`);
+  const z = $('#f', p), marque = () => { [...$('.fc-suite', p).children].forEach((x, k) => { x.classList.toggle('on', res[k] === true); x.classList.toggle('ko', res[k] === false); x.classList.toggle('ici', k === i); }); $$('[data-c]', p).forEach((d) => $('i', d).classList.toggle('on', S.cards[d.dataset.c]?.b > 0)); };
+  const draw = () => {
+    marque();
+    if (i >= list.length) {
+      z.innerHTML = `<div class="q fin fc-fin entre">${m ? `<div class="bat" data-p="${D.mods[m].p}">${immeuble(m, hauteur([m]))}</div>` : signe('pile', { c: 'violet' })}<div><h3>${known === list.length ? 'Sans faute.' : 'Série finie.'}</h3><p>${pl(known, 'carte sue', 'cartes sues')} sur ${list.length}.</p><div class="row">${nx ? `<a class="btn pri" href="#/flashcards/${nx}">Bâtiment suivant</a>` : ''}<button class="btn${nx ? '' : ' pri'}" data-re>${m ? 'Rejouer' : 'Une autre série'}</button><a class="btn" href="#/flashcards">Toutes les séries</a>${m ? `<a class="btn" href="#/m/${m}">Voir la leçon</a>` : ''}</div></div></div>`;
+      $('[data-re]', z).onclick = () => { cleanup?.(); flash(m); scrollTo(0, 0); }; if (known === list.length) party(); ($('a.pri', z) || $('[data-re]', z)).focus({ preventScroll: true }); return; }
+    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà sue</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" style="flex:1">Pas sue</button><button class="btn pri" data-k="1" style="flex:1">Sue</button><span class="crumb">Au clavier : 1 pour pas sue, 2 pour sue.</span></div>` : ''}`;
+    $('.fc button', z).onclick = () => { back = !back; sfx('flip'); draw(); }; $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); $('.juge', z)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
+  const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); res[i] = !!ok; if (ok) { known++; party($('.fc', z)); } i++; back = false; draw(); suivre(z); };
   const key = (ev) => { if (back && (ev.key === '1' || ev.key === '2')) rate(ev.key === '2'); }; addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key); draw();
 }
 
@@ -528,7 +562,7 @@ const route = () => { let x = location.hash.replace(/^#\/?/, ''); try { x = deco
 let prev = null;
 function render() {
   const r = route(); if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => flash(D.mods[r[1]] ? r[1] : null), fiches: sheets, glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: sheets, glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
