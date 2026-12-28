@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['t-inter', 't-bouton', 't-tac', 't-meca', 'piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['t-inter', 't-bouton', 't-tac', 't-meca', 't-clavier', 't-clavier2', 't-machine', 't-machine2', 't-bois', 't-planche', 't-metal', 't-outils', 't-jetons', 't-cartes', 't-des', 't-verre', 't-caillou', 't-bulle', 't-bascule', 't-fin', 't-declic', 't-loquet', 't-curseur', 'piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
@@ -88,7 +88,7 @@ const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
 /* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
 const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
 /* Les touches sont de vrais bruits enregistrés (domaine public). La famille change à chaque page. */
-const TOUCHES = ['t-inter', 't-bouton', 't-tac', 't-meca'];
+const TOUCHES = ['t-inter', 't-bouton', 't-tac', 't-meca', 't-clavier', 't-clavier2', 't-machine', 't-machine2', 't-bois', 't-planche', 't-metal', 't-outils', 't-jetons', 't-cartes', 't-des', 't-verre', 't-caillou', 't-bulle', 't-bascule', 't-fin', 't-declic', 't-loquet', 't-curseur'];
 let touche = TOUCHES[Math.floor(Math.random() * TOUCHES.length)];
 const changerTouche = (nom) => { const autres = TOUCHES.filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
 function effects(mx) {
