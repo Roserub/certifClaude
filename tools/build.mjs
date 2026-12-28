@@ -1,6 +1,7 @@
 // Assemble la page unique index.html à partir de content/ et src/.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { parseModule, renderBody, inline, md } from './md.mjs';
 import { esc } from './diagrams.mjs';
 const read = (f) => fs.readFileSync(f, 'utf8');
@@ -56,7 +57,8 @@ async function main() {
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*SONS*/', sons)
     .replace('/*JS*/', () => ['neon', 'scene', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
-  fs.writeFileSync('index.html', html);
+  /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
+  fs.writeFileSync('index.html', html.replace('/*V*/', createHash('sha1').update(html).digest('hex').slice(0, 12)));
   console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);
 }
 if (process.argv[1].endsWith('build.mjs')) await main();
