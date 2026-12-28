@@ -1,47 +1,47 @@
 # Auto-évaluation du site
 
-Ce site a été écrit et relu par Claude. Voici la note qu'il se donne au 26 décembre 2026, comment elle a été mesurée, et ce qui reste fragile.
+Ce site a été écrit et relu par Claude. Voici la note qu'il se donne au 28 décembre 2026, comment elle a été mesurée, et ce qui reste fragile.
 
-## La note : 94 sur 100
+## La note : 90 sur 100
 
-C'est la moyenne simple de six critères fixés avant la mesure. Chaque critère est une part de contrôles réussis. Les relecteurs sont des modèles Claude neufs, qui jugeaient un tirage au hasard sans savoir ce qui avait été corrigé.
+C'est la moyenne simple de six critères. Chaque critère est une part de contrôles réussis. Les relecteurs sont des modèles Claude neufs, qui jugeaient des tirages au hasard sans connaître la note précédente ni le corrigé.
 
-**La note date d'avant les dernières corrections.** Les défauts relevés par cette mesure ont ensuite été repris en partie, puis le travail d'optimisation a été arrêté. Rien n'a été remesuré, sauf l'usage.
-
-| Critère | Première mesure | Dernière mesure |
+| Critère | 26 décembre | 28 décembre |
 |---|---|---|
-| **Couverture** | 92 | **95,9** |
-| **Exactitude** | 92,6 | **89,6** |
-| **Entraînement** | 89,9 | **92,3** |
-| **Visuel** | 95 | **97** |
-| **Termes** | 91,7 | **91,7** |
-| **Usage** | non mesuré | **100** |
+| **Couverture** | 95,9 | **98** |
+| **Exactitude** | 89,6 | **90** |
+| **Entraînement** | 92,3 | **87** |
+| **Visuel** | 97 | **93** |
+| **Termes** | 91,7 | **80** |
+| **Usage** | 100 | **90** |
+
+**La baisse de 94 à 90 ne vient pas seulement du site.** Les tirages sont plus petits, les relecteurs ont été plus sévères sur la langue et les questions, et l'usage a été essayé tâche par tâche. Compte quelques points de marge sur chaque critère.
 
 ## Ce que les mesures ont donné
 
 ### Couverture
 
-*Tout ce que demandent les deux guides officiels est-il enseigné ici ?* Sur 504 points du programme, 472 étaient enseignés, 32 en partie et aucun n'était absent. Les 32 points incomplets ont été écrits depuis. 80 questions neuves ont aussi été écrites sans regarder le cours : un lecteur qui n'avait que ce site a donné la bonne réponse aux 80, et pour 76 d'entre elles la notion était enseignée.
+*Tout ce que demandent les deux guides officiels est-il enseigné ici ?* Les guides ont été découpés en 245 points, et un sur quatre a été contrôlé : 60 enseignés, 1 en partie (comparer les hiérarchies d'agents), aucun absent. C'est un sondage, avec une relecture plutôt indulgente.
 
 ### Exactitude
 
-*Chaque fait tient-il face à la documentation officielle ?* Sur 250 affirmations tirées au hasard, 224 sont exactes, 25 imprécises, 1 n'a pas pu être retrouvée à la source et aucune n'est fausse. Une affirmation imprécise compte comme ratée. La note a baissé entre les deux tirages : le cours contient encore des raccourcis.
+*Chaque fait tient-il face à la documentation officielle ?* Sur 85 passages, 61 affirment quelque chose de vérifiable : 55 sont exacts, 6 imprécis, aucun n'est faux. Une affirmation imprécise compte comme ratée.
 
 ### Entraînement
 
-*Les questions demandent-elles un raisonnement ?* Trois contrôles par question : une seule réponse défendable, un énoncé qui ne la souffle pas, des options qui ne la trahissent pas. Sans lire l'énoncé, un petit modèle (Haiku) trouve 34 % des réponses des QCM de module et 27,5 % de celles des examens blancs, alors que le hasard donnerait environ 25 %.
+*Les questions demandent-elles un raisonnement ?* Sur 56 questions, un relecteur sans corrigé a trouvé les 56 réponses prévues. Trois contrôles par question, 22 ratés sur 168 : 13 énoncés qui soufflent la réponse, 7 jeux d'options qui la trahissent, 2 réponses discutables. Sans lire l'énoncé, un petit modèle (Haiku) trouve 40 % des réponses des QCM de module et 20 % de celles des examens blancs, alors que le hasard donnerait environ 25 %.
 
 ### Visuel
 
-*Chaque schéma est-il utile, juste et lisible, sur ordinateur et sur téléphone ?* 6 contrôles ratés sur 200.
+*Chaque schéma est-il utile, juste et lisible, sur ordinateur et sur téléphone ?* 4 contrôles ratés sur 60, tous sur ordinateur : deux schémas coupés sur le côté, deux écrits trop petit.
 
 ### Termes
 
-*Un seul mot par notion, expliqué, dans une langue simple ?* 10 contrôles ratés sur 120.
+*Un seul mot par notion, expliqué, dans une langue simple ?* Sur 81 passages, 65 se comprennent en une lecture et 16 en demandent deux (jargon non expliqué, phrases sans sujet).
 
 ### Usage
 
-*Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?* Toutes les pages s'ouvrent sans erreur ni débordement, aucun schéma n'est coupé, le contrôle automatique d'accessibilité ne relève rien sur les 11 pages testées, et 20 tâches réussissent sur un téléphone Android simulé, dont l'installation et l'ouverture hors ligne. Ces contrôles sont automatiques et ne jugent ni le confort ni le son : un défaut de son peut leur échapper.
+*Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?* 18 tâches réussies sur 20 sur un téléphone simulé. Les deux ratées : l'écran de fin d'un bâtiment restait caché sous l'écran (corrigé depuis, non remesuré), et le bouton retour ne referme pas le menu « Plan ».
 
 ::: trap Cette note ne prouve pas que tu réussiras
 Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge reste ton résultat aux examens blancs, puis à l'examen.
@@ -49,9 +49,10 @@ Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge re
 
 ## Ce qui reste fragile
 
-- **Certaines phrases sont imprécises.** Environ une affirmation sur dix l'était au dernier tirage. Quand un détail compte, vérifie-le dans la documentation officielle.
-- **La langue reste dense par endroits.** Si une phrase demande deux lectures, le défaut vient du cours, pas de toi.
-- **Une bonne réponse ne suffit pas.** Certaines questions se devinent encore par quelqu'un qui connaît les bonnes pratiques.
+- **Certaines phrases sont imprécises.** Environ une affirmation sur dix au dernier tirage. Quand un détail compte, vérifie-le dans la documentation officielle.
+- **La langue est dense par endroits.** Environ un passage sur cinq demande deux lectures. Le défaut vient du cours, pas de toi.
+- **Certaines questions sont trop faciles à deviner.** L'énoncé pointe vers la réponse, sans les détails contradictoires qu'un vrai examen ajoute.
+- **Sur ordinateur, quelques schémas larges débordent** de leur colonne.
 - **Les examens blancs ne sont pas calibrés.** Aucun humain ne les a passés avant toi.
 - **Le produit bouge vite.** Modèles, prix, fonctions en bêta et tableaux de disponibilité datent du 26 décembre 2026.
 - **Certaines règles de l'examen ne sont pas publiques** : points partiels, pénalité, calcul exact du score.

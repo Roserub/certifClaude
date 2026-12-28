@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="6839232337c7">
+<meta name="version" content="7805b2aad0c2">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro et 48 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
@@ -137,7 +137,7 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .entre{animation:entre .42s cubic-bezier(.2,.9,.3,1) backwards}@keyframes entre{from{opacity:0;transform:translateY(16px)}}.secoue{animation:secoue .42s}@keyframes secoue{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .fin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem 1.8rem;align-items:center}.fin>.neon{width:clamp(90px,12vw,150px);height:auto}.fin h3,.fin h1{margin:0 0 .5rem}.fin h3{font-size:clamp(1.6rem,3vw,2.4rem)}
 /* Fin d'un bâtiment : le menu en avant, le bâtiment suivant à côté, rejouer en dessous. */
-.fin-acts{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:.7rem}.fin-acts>[data-z],.fin-acts>a:only-of-type{grid-column:1/-1}.suite>.fin{margin-top:1.4rem;padding-bottom:1.4rem;border-bottom:1px solid var(--line)}
+.fin-acts{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:.7rem}.fin-acts>[data-z],.fin-acts>a:only-of-type{grid-column:1/-1}.suite>.fin{margin-top:1.4rem;padding-bottom:1.4rem;border-bottom:1px solid var(--line);scroll-margin:calc(var(--haut) + .5rem) 0 calc(var(--bas,0px) + .5rem)}
 .verdict{border-left:0;border-radius:16px;padding:1.1rem 1.3rem;background:var(--surface);margin:1.2rem 0}.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{border-top:1px solid var(--line);padding:1.8rem 0}#cor .q-s{font-size:1.12rem}
 
@@ -24052,72 +24052,73 @@ Session : lien. Dépense : 1,10 $.
 <p><strong>Le réflexe</strong> : que se passe-t-il si cet événement arrive deux fois, si l'agent meurt au milieu, et si le texte qu'il lit est écrit par un attaquant ?</p>
 </section></template>
 <template id="p-auto-evaluation"><h1 id="auto-evaluation--auto-evaluation-du-site">Auto-évaluation du site</h1>
-<p>Ce site a été écrit et relu par Claude. Voici la note qu'il se donne au 26 décembre 2026, comment elle a été mesurée, et ce qui reste fragile.</p>
-<h2 id="auto-evaluation--la-note-94-sur-100">La note : 94 sur 100</h2>
-<p>C'est la moyenne simple de six critères fixés avant la mesure. Chaque critère est une part de contrôles réussis. Les relecteurs sont des modèles Claude neufs, qui jugeaient un tirage au hasard sans savoir ce qui avait été corrigé.</p>
-<p><strong>La note date d'avant les dernières corrections.</strong> Les défauts relevés par cette mesure ont ensuite été repris en partie, puis le travail d'optimisation a été arrêté. Rien n'a été remesuré, sauf l'usage.</p>
+<p>Ce site a été écrit et relu par Claude. Voici la note qu'il se donne au 28 décembre 2026, comment elle a été mesurée, et ce qui reste fragile.</p>
+<h2 id="auto-evaluation--la-note-90-sur-100">La note : 90 sur 100</h2>
+<p>C'est la moyenne simple de six critères. Chaque critère est une part de contrôles réussis. Les relecteurs sont des modèles Claude neufs, qui jugeaient des tirages au hasard sans connaître la note précédente ni le corrigé.</p>
 <div class="tw"><table>
 <thead>
 <tr>
 <th>Critère</th>
-<th>Première mesure</th>
-<th>Dernière mesure</th>
+<th>26 décembre</th>
+<th>28 décembre</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Couverture</strong></td>
-<td>92</td>
-<td><strong>95,9</strong></td>
+<td>95,9</td>
+<td><strong>98</strong></td>
 </tr>
 <tr>
 <td><strong>Exactitude</strong></td>
-<td>92,6</td>
-<td><strong>89,6</strong></td>
+<td>89,6</td>
+<td><strong>90</strong></td>
 </tr>
 <tr>
 <td><strong>Entraînement</strong></td>
-<td>89,9</td>
-<td><strong>92,3</strong></td>
+<td>92,3</td>
+<td><strong>87</strong></td>
 </tr>
 <tr>
 <td><strong>Visuel</strong></td>
-<td>95</td>
-<td><strong>97</strong></td>
+<td>97</td>
+<td><strong>93</strong></td>
 </tr>
 <tr>
 <td><strong>Termes</strong></td>
 <td>91,7</td>
-<td><strong>91,7</strong></td>
+<td><strong>80</strong></td>
 </tr>
 <tr>
 <td><strong>Usage</strong></td>
-<td>non mesuré</td>
-<td><strong>100</strong></td>
+<td>100</td>
+<td><strong>90</strong></td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>La baisse de 94 à 90 ne vient pas seulement du site.</strong> Les tirages sont plus petits, les relecteurs ont été plus sévères sur la langue et les questions, et l'usage a été essayé tâche par tâche. Compte quelques points de marge sur chaque critère.</p>
 <h2 id="auto-evaluation--ce-que-les-mesures-ont-donne">Ce que les mesures ont donné</h2>
 <h3 id="auto-evaluation--couverture">Couverture</h3>
-<p><em>Tout ce que demandent les deux guides officiels est-il enseigné ici ?</em> Sur 504 points du programme, 472 étaient enseignés, 32 en partie et aucun n'était absent. Les 32 points incomplets ont été écrits depuis. 80 questions neuves ont aussi été écrites sans regarder le cours : un lecteur qui n'avait que ce site a donné la bonne réponse aux 80, et pour 76 d'entre elles la notion était enseignée.</p>
+<p><em>Tout ce que demandent les deux guides officiels est-il enseigné ici ?</em> Les guides ont été découpés en 245 points, et un sur quatre a été contrôlé : 60 enseignés, 1 en partie (comparer les hiérarchies d'agents), aucun absent. C'est un sondage, avec une relecture plutôt indulgente.</p>
 <h3 id="auto-evaluation--exactitude">Exactitude</h3>
-<p><em>Chaque fait tient-il face à la documentation officielle ?</em> Sur 250 affirmations tirées au hasard, 224 sont exactes, 25 imprécises, 1 n'a pas pu être retrouvée à la source et aucune n'est fausse. Une affirmation imprécise compte comme ratée. La note a baissé entre les deux tirages : le cours contient encore des raccourcis.</p>
+<p><em>Chaque fait tient-il face à la documentation officielle ?</em> Sur 85 passages, 61 affirment quelque chose de vérifiable : 55 sont exacts, 6 imprécis, aucun n'est faux. Une affirmation imprécise compte comme ratée.</p>
 <h3 id="auto-evaluation--entrainement">Entraînement</h3>
-<p><em>Les questions demandent-elles un raisonnement ?</em> Trois contrôles par question : une seule réponse défendable, un énoncé qui ne la souffle pas, des options qui ne la trahissent pas. Sans lire l'énoncé, un petit modèle (Haiku) trouve 34 % des réponses des QCM de module et 27,5 % de celles des examens blancs, alors que le hasard donnerait environ 25 %.</p>
+<p><em>Les questions demandent-elles un raisonnement ?</em> Sur 56 questions, un relecteur sans corrigé a trouvé les 56 réponses prévues. Trois contrôles par question, 22 ratés sur 168 : 13 énoncés qui soufflent la réponse, 7 jeux d'options qui la trahissent, 2 réponses discutables. Sans lire l'énoncé, un petit modèle (Haiku) trouve 40 % des réponses des QCM de module et 20 % de celles des examens blancs, alors que le hasard donnerait environ 25 %.</p>
 <h3 id="auto-evaluation--visuel">Visuel</h3>
-<p><em>Chaque schéma est-il utile, juste et lisible, sur ordinateur et sur téléphone ?</em> 6 contrôles ratés sur 200.</p>
+<p><em>Chaque schéma est-il utile, juste et lisible, sur ordinateur et sur téléphone ?</em> 4 contrôles ratés sur 60, tous sur ordinateur : deux schémas coupés sur le côté, deux écrits trop petit.</p>
 <h3 id="auto-evaluation--termes">Termes</h3>
-<p><em>Un seul mot par notion, expliqué, dans une langue simple ?</em> 10 contrôles ratés sur 120.</p>
+<p><em>Un seul mot par notion, expliqué, dans une langue simple ?</em> Sur 81 passages, 65 se comprennent en une lecture et 16 en demandent deux (jargon non expliqué, phrases sans sujet).</p>
 <h3 id="auto-evaluation--usage">Usage</h3>
-<p><em>Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?</em> Toutes les pages s'ouvrent sans erreur ni débordement, aucun schéma n'est coupé, le contrôle automatique d'accessibilité ne relève rien sur les 11 pages testées, et 20 tâches réussissent sur un téléphone Android simulé, dont l'installation et l'ouverture hors ligne. Ces contrôles sont automatiques et ne jugent ni le confort ni le son : un défaut de son peut leur échapper.</p>
+<p><em>Tout marche-t-il sur ordinateur, sur téléphone et au clavier ?</em> 18 tâches réussies sur 20 sur un téléphone simulé. Les deux ratées : l'écran de fin d'un bâtiment restait caché sous l'écran (corrigé depuis, non remesuré), et le bouton retour ne referme pas le menu « Plan ».</p>
 <aside class="box trap"><p class="box-t"><span>Piège</span> Cette note ne prouve pas que tu réussiras</p>
 <p>Elle vient de relecteurs qui sont eux aussi des modèles Claude. Le vrai juge reste ton résultat aux examens blancs, puis à l'examen.</p>
 </aside>
 <h2 id="auto-evaluation--ce-qui-reste-fragile">Ce qui reste fragile</h2>
 <ul>
-<li><strong>Certaines phrases sont imprécises.</strong> Environ une affirmation sur dix l'était au dernier tirage. Quand un détail compte, vérifie-le dans la documentation officielle.</li>
-<li><strong>La langue reste dense par endroits.</strong> Si une phrase demande deux lectures, le défaut vient du cours, pas de toi.</li>
-<li><strong>Une bonne réponse ne suffit pas.</strong> Certaines questions se devinent encore par quelqu'un qui connaît les bonnes pratiques.</li>
+<li><strong>Certaines phrases sont imprécises.</strong> Environ une affirmation sur dix au dernier tirage. Quand un détail compte, vérifie-le dans la documentation officielle.</li>
+<li><strong>La langue est dense par endroits.</strong> Environ un passage sur cinq demande deux lectures. Le défaut vient du cours, pas de toi.</li>
+<li><strong>Certaines questions sont trop faciles à deviner.</strong> L'énoncé pointe vers la réponse, sans les détails contradictoires qu'un vrai examen ajoute.</li>
+<li><strong>Sur ordinateur, quelques schémas larges débordent</strong> de leur colonne.</li>
 <li><strong>Les examens blancs ne sont pas calibrés.</strong> Aucun humain ne les a passés avant toi.</li>
 <li><strong>Le produit bouge vite.</strong> Modèles, prix, fonctions en bêta et tableaux de disponibilité datent du 26 décembre 2026.</li>
 <li><strong>Certaines règles de l'examen ne sont pas publiques</strong> : points partiels, pénalité, calcul exact du score.</li>
@@ -25520,7 +25521,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
     const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
     $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
-    if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); } else { box.replaceChildren(f); suivre(f); } };
+    if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'], 'fiche-de-revision': ['liste', 'Tout tient sur une page'] };
