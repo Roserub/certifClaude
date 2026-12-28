@@ -128,7 +128,7 @@ function banner(p) {
   lead?.classList.add('lead'); b.firstElementChild.append(...[crumb, h1, lead].filter(Boolean)); p.before(b);
   b.addEventListener('click', (ev) => { const x = ev.target.closest('button'); if (!x) return; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); });
 }
-const FOOT = `<p class="foot">Site indépendant, sans lien avec Anthropic. Faits vérifiés le 26 décembre 2026. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza.</p>`;
+const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Faits vérifiés le 26 décembre 2026. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza.</p>`;
 
 function map(k) {
   const x = D.bp[k];
