@@ -97,10 +97,10 @@ function effects(mx) {
   const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
   const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
   const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
-  /* Une note sur l'instrument de la page. Toujours brève ; les cordes graves jouent plus bas, les violons pincés dépannent tant que le reste n'est pas prêt. */
+  /* Une note sur l'instrument de la page. Brève, et qui s'éteint en douceur ; les cordes graves jouent plus bas, les violons pincés dépannent tant que le reste n'est pas prêt. */
   const BAS = { pizz: 12, spic: 12, 'n-contrebasse': 24 };
   const note = (m, t, v, o = {}) => {
-    const g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.003, d: 0.2, r: 0.16, wet: 0.18, ...o };
+    const g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.004, d: 0.22, r: 0.75, wet: 0.28, ...o };
     return play(touche, m - (BAS[touche] || 0), t, v * g * wob(), p) || play('n-pizzicato', m, t, v * 2.1, p);
   };
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
