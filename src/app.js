@@ -153,6 +153,7 @@ function home() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
     bas.innerHTML = `${canSave ? '' : '<p class="box trap"><b>Ta progression ne sera pas gardée</b> : ce navigateur bloque le stockage local.</p>'}
     <p class="objectif">Allume la ville</p>
+    <p class="devise">Ici, le courant se paie en bonnes réponses.</p>
     <h2>Où tu en es</h2><div class="pret">${ks.map((k) => `<a class="${k}" href="#/programme"><span class="gros">${pct(examM(k))}</span><strong>${D.bp[k].code}</strong><span class="nom">${D.bp[k].titre}</span><small>Selon tes réponses et le poids officiel de chaque domaine.</small><span class="doms" aria-hidden="true">${D.bp[k].domains.map((d) => `<i style="--k:${d.weight};--v:${Math.round(domM(d) * 100)}%"></i>`).join('')}</span></a>`).join('')}</div>
     <div class="murs mur-b" style="margin-top:clamp(3rem,6vw,5rem)"><div class="jouets">
       <button class="jouet" data-jeu="tout">${signe('de', { c: 'rose' })}<b>Une question surprise</b><span>N'importe laquelle. Là, maintenant.</span></button>
