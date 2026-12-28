@@ -66,7 +66,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent rédige un rapport en 47 secondes, et il faut passer sous 32. La trace donne 9 secondes d'attente du premier token en tout, 30 secondes de génération et 8 secondes d'outils. Rien n'est en cache. La loi impose la forme du rapport, et sur l'eval la qualité chute dès que l'effort baisse. Un rapport coûte 0,30 $ et se vend 40 $. Quel levier peut suffire à lui seul ?",
+      "stem": "Un agent rédige un rapport en 47 s, il faut passer sous 32 :\n\n- 9 s d'attente du premier token, en tout\n- 30 s de génération\n- 8 s d'outils\n\nRien n'est en cache. La forme du rapport est imposée par la loi, et la qualité chute si l'effort baisse. Un rapport coûte 0,30 $ et se vend 40 $. Quel levier peut suffire à lui seul ?",
       "options": [
         {
           "t": "Mettre en cache le début du prompt, commun à tous les appels",
@@ -131,7 +131,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un programme appelle Claude et attend un objet JSON complet, avec une échéance de 6 secondes. Presque toutes les réponses prennent entre 7 et 8 secondes : 0,6 seconde avant le premier token, puis la génération. Le schéma demande 12 valeurs courtes, qui partent en facturation, et 18 résumés et citations, ajoutés l'an dernier pour une page du site fermée depuis. Que changes-tu ?",
+      "stem": "Un programme attend de Claude un JSON complet en 6 s. Il en faut presque toujours 7 à 8 : 0,6 s avant le premier token, puis la génération. Le schéma demande :\n\n- 12 valeurs courtes, envoyées à la facturation\n- 18 résumés et citations, pour une page du site fermée depuis\n\nQue changes-tu ?",
       "options": [
         {
           "t": "Streamer l'objet vers le programme",
@@ -163,7 +163,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant documentaire doit commencer à répondre en 1,5 seconde, avec un recall d'au moins 93 %. La recherche prend 0,3 seconde, puis chaque passage envoyé ajoute 40 millisecondes de lecture. Le reranker prend 1,2 seconde. Sans lui, le recall est de 96 % avec 40 passages, 94 % avec 20 et 85 % avec 10. Avec lui, 10 passages donnent 95 %. Quel réglage choisis-tu ?",
+      "stem": "Un assistant documentaire doit commencer à répondre en 1,5 s, avec un recall ≥ 93 %. La recherche prend 0,3 s, chaque passage envoyé ajoute 40 ms, le reranker 1,2 s.\n\n- sans reranker : recall 96 % (40 passages), 94 % (20), 85 % (10)\n- avec reranker : 95 % (10 passages)\n\nQuel réglage choisis-tu ?",
       "options": [
         {
           "t": "40 passages, sans reranker",
@@ -233,7 +233,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent répond en 7 secondes au p50 et en 48 secondes au p99. Les requêtes lentes ont autant d'appels et de tokens que les autres, et chacune redevient rapide quand on la rejoue. Dans leurs traces, un seul tool call, la lecture d'un contrat, prend 30 à 40 secondes au lieu d'une. Que mets-tu en place ?",
+      "stem": "Un agent répond en 7 s au p50 et 48 s au p99. Les requêtes lentes :\n\n- autant d'appels et de tokens que les autres\n- rapides quand on les rejoue\n- un seul tool call, la lecture d'un contrat, dure 30 à 40 s au lieu d'une\n\nQue mets-tu en place ?",
       "options": [
         {
           "t": "Un plafond de tours, avec une demande de conclure au dernier",
@@ -265,7 +265,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un service de guichet ouvre de 9 h à 18 h. Son prompt commun fait 60 000 tokens, en cache avec les réglages par défaut. Les clients arrivent par groupes, toutes les 20 à 40 minutes. Le premier de chaque groupe attend 4 secondes avant le début de la réponse, les suivants moins d'une seconde. Quel remède vise la cause ?",
+      "stem": "Un service de guichet ouvre de 9 h à 18 h :\n\n- prompt commun de 60 000 tokens, cache aux réglages par défaut\n- les clients arrivent par groupes, toutes les 20 à 40 minutes\n- le premier de chaque groupe attend 4 s avant la réponse, les suivants moins d'1 s\n\nQuel remède vise la cause ?",
       "options": [
         {
           "t": "Écrire le cache par une requête à `max_tokens=0`, juste avant 9 h",

@@ -193,7 +193,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent de support met en cache un prompt de 30 000 tokens, avec la durée de cinq minutes, et envoie `diagnostics` à chaque tour. Tour 4, à 10 h 05 : 30 000 tokens lus depuis le cache. Tour 5, à 10 h 40 : zéro token lu, et `diagnostics` vaut `null`. Quelle est la suite logique ?",
+      "stem": "Un agent met en cache 30 000 tokens pour cinq minutes et envoie `diagnostics` à chaque tour.\n\n- tour 4, 10 h 05 : 30 000 tokens lus en cache\n- tour 5, 10 h 40 : zéro lu, `diagnostics` vaut `null`\n\nQuelle est la suite logique ?",
       "options": [
         {
           "t": "Chercher un outil ajouté ou déplacé entre ces deux tours",

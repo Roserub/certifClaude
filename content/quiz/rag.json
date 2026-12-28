@@ -104,7 +104,7 @@
       "takeaway": "Ce que l'utilisateur ne peut pas lire n'entre ni dans le contexte, ni dans un cache partagé."
     },
     {
-      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Une application affiche d'un bloc les réponses d'un assistant RAG. Il lui faut chaque réponse en moins de 2,5 s au p95. Trace d'une requête lente typique : recherche 120 ms, reranking de 150 candidats 300 ms, lecture d'un prompt de 50 passages 600 ms, génération de 300 mots 2 400 ms. Les utilisateurs lisent surtout les premières phrases. Que changer en premier ?",
+      "id": "rag-05", "obj": ["A3.3"], "type": "single", "level": 2, "stem": "Un assistant RAG affiche ses réponses d'un bloc, et il les faut en moins de 2,5 s au p95. Trace lente typique :\n\n- recherche : 120 ms\n- reranking de 150 candidats : 300 ms\n- lecture de 50 passages : 600 ms\n- génération de 300 mots : 2 400 ms\n\nLes utilisateurs lisent surtout le début. Que changer en premier ?",
       "options": [
         {"t": "Envoyer à Claude 12 passages au lieu de 50", "ok": false, "why": "La lecture prend 600 ms sur 3 420, et il faut en gagner 920. Bon levier quand elle domine la trace."},
         {"t": "Donner au reranker 50 candidats au lieu de 150", "ok": false, "why": "On gagne 200 ms environ, et un bon passage peut manquer. Bon levier quand le reranking domine la trace."},
@@ -134,7 +134,7 @@
       "takeaway": "Une recherche vectorielle classe toujours quelque chose. C'est à ton code de décider si c'est pertinent."
     },
     {
-      "id": "rag-08", "obj": ["A3.3"], "type": "single", "level": 3, "stem": "Quand un vendeur enregistre une fiche produit, Claude l'enrichit, et le vendeur attend le résultat pour la publier. Il y a 200 000 fiches par jour. Chaque appel contient le même guide de 30 000 tokens, dont toutes les règles servent. Le coût dépasse le budget de 60 %. Le métier exige 90 % de fiches justes. L'eval donne 96 % avec le modèle actuel, et 94 % avec un modèle plus petit. Quelle combinaison choisir ?",
+      "id": "rag-08", "obj": ["A3.3"], "type": "single", "level": 3, "stem": "Claude enrichit chaque fiche produit, et le vendeur attend le résultat pour publier.\n\n- 200 000 fiches par jour\n- même guide de 30 000 tokens à chaque appel, entièrement utile\n- coût : 60 % au-dessus du budget\n- exigence : 90 % de fiches justes\n- eval : 96 % (modèle actuel), 94 % (modèle plus petit)\n\nQuelle combinaison choisir ?",
       "options": [
         {"t": "Le mode batch, et le guide mis en cache en tête du prompt", "ok": false, "why": "Le vendeur attend son résultat, et un lot peut prendre des heures. La meilleure combinaison quand on lit les résultats le lendemain."},
         {"t": "Un modèle plus petit, et les seules règles du guide utiles à la fiche", "ok": false, "why": "Toutes les règles du guide servent, donc en retirer ferait baisser la qualité. Bonne piste quand une fiche ne dépend que de quelques règles."},

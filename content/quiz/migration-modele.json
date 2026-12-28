@@ -362,7 +362,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Ton modèle est retiré dans 58 jours, et ton organisation est en ZDR, sans exception. Ton gate est de 93 % sur 400 contrats. Le remplaçant que cite l'annonce, Claude Opus 5.6, obtient 96 % depuis un compte d'essai. Sa documentation exige 30 jours de rétention des données. Le modèle précédent de la même gamme, Active, obtient 94 %. Un petit modèle récent obtient 88 % pour un dixième du prix. Un modèle à l'état Legacy obtient 95 %. Lequel choisis-tu ?",
+      "stem": "Ton modèle est retiré dans 58 jours. Ton organisation est en ZDR, sans exception. Gate : 93 % sur 400 contrats.\n\n- Claude Opus 5.6, le remplaçant annoncé : 96 % (compte d'essai), mais exige 30 jours de rétention\n- modèle précédent de la même gamme, Active : 94 %\n- petit modèle récent : 88 %, dix fois moins cher\n- un modèle Legacy : 95 %\n\nLequel choisis-tu ?",
       "options": [
         {
           "t": "Le remplaçant cité dans l'annonce",

@@ -81,7 +81,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Des experts ont jugé 600 dossiers, dont 25 du groupe B. L'outil écarte à tort 36 des 240 candidats qualifiés du groupe A, et 3 des 10 candidats qualifiés du groupe B. Les archives contiennent 2 000 autres dossiers du groupe B, jamais jugés. L'équipe veut réagir avant la prochaine campagne, dans deux mois. Que fais-tu d'abord ?",
+      "stem": "Des experts ont jugé 600 dossiers. Candidats qualifiés écartés à tort :\n\n- groupe A : 36 sur 240\n- groupe B : 3 sur 10 (25 dossiers B jugés)\n\nLes archives ont 2 000 autres dossiers B, jamais jugés. Prochaine campagne dans deux mois. Que fais-tu d'abord ?",
       "options": [
         {
           "t": "Tester 500 paires de dossiers qui ne diffèrent que par le prénom",
@@ -113,7 +113,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un outil écarte à tort 34 % des bons candidats du groupe B, et 14 % de ceux du groupe A. Des experts rejugent les dossiers à l'aveugle : on obtient 33 et 14 %. Avec des critères observables dans la consigne : 34 et 15 %. Sur 500 paires où seul le prénom change, 14 décisions basculent contre B et 12 contre A. Le même dossier envoyé deux fois donne 27 bascules. Où cherches-tu maintenant ?",
+      "stem": "Un outil écarte à tort plus de bons candidats B que A (B / A) :\n\n- aujourd'hui : 34 % / 14 %\n- experts à l'aveugle : 33 % / 14 %\n- critères observables dans la consigne : 34 % / 15 %\n\nSur 500 paires où seul le prénom change : 14 bascules contre B, 12 contre A, et 27 quand on renvoie le même dossier.\n\nOù cherches-tu maintenant ?",
       "options": [
         {
           "t": "Dans la consigne, en remplaçant les critères vagues",

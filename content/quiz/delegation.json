@@ -75,17 +75,17 @@
       "takeaway": "Lire et rédiger vont à Claude, calculer au code, trancher et notifier à une personne."
     },
     {
-      "id": "delegation-07", "obj": ["A1.5", "A1.1"], "type": "single", "level": 3, "stem": "Pour 20 000 demandes par mois, tu as mesuré quatre répartitions, en euros par demande. Relecture de tout : 3,00 de travail et 0,50 d'erreurs. Claude seul sur 60 % des cas : 1,20 et 0,80. Sur 80 % des cas : 0,60 et 1,10. Sur tous les cas : 0 et 2,60. Le contrat limite les erreurs à 1 € par demande en moyenne. Que retenir ?",
+      "id": "delegation-07", "obj": ["A1.5", "A1.1"], "type": "single", "level": 3, "stem": "Coût par demande, travail + erreurs :\n\n- Human review sur tout : 3,00 € + 0,50 €\n- 60 % automatisé : 1,20 € + 0,80 €\n- 80 % automatisé : 0,60 € + 1,10 €\n- 100 % automatisé : 0 € + 2,60 €\n\nContrat : au plus 1 € d'erreurs par demande en moyenne. Que retenir ?",
       "options": [
-        {"t": "La relecture humaine de toutes les demandes", "ok": false, "why": "Elle respecte le contrat, mais coûte 3,50 € par demande contre 2,00 € pour une autre option permise. À choisir si la limite était de 0,60 €."},
-        {"t": "Claude seul sur 60 % des cas, le reste relu", "ok": true, "why": "Avec 0,80 € d'erreurs, elle respecte le contrat. Son total de 2,00 € est le plus bas des deux options permises."},
-        {"t": "Claude seul sur 80 % des cas, le reste relu", "ok": false, "why": "Son total de 1,70 € est le plus bas, mais 1,10 € d'erreurs dépasse la limite du contrat. Elle gagnerait sans cette clause."},
-        {"t": "Claude seul sur tous les cas, sans relecture", "ok": false, "why": "Elle supprime le travail humain et laisse 2,60 € d'erreurs par demande, bien au-dessus de la limite."}
+        {"t": "Human review de toutes les demandes", "ok": false, "why": "Elle respecte le contrat, mais coûte 3,50 € par demande contre 2,00 € pour une autre option permise. À choisir si la limite était de 0,60 €."},
+        {"t": "60 % automatisé, le reste en human review", "ok": true, "why": "Avec 0,80 € d'erreurs, elle respecte le contrat. Son total de 2,00 € est le plus bas des deux options permises."},
+        {"t": "80 % automatisé, le reste en human review", "ok": false, "why": "Son total de 1,70 € est le plus bas, mais 1,10 € d'erreurs dépasse la limite du contrat. Elle gagnerait sans cette clause."},
+        {"t": "100 % automatisé, sans human review", "ok": false, "why": "Elle supprime le travail humain et laisse 2,60 € d'erreurs par demande, bien au-dessus de la limite."}
       ],
       "takeaway": "Filtre d'abord par la contrainte, puis cherche l'option la moins chère qui la respecte."
     },
     {
-      "id": "delegation-08", "obj": ["A1.5"], "type": "single", "level": 2, "stem": "Un cabinet veut prouver en six semaines que Claude lui fait gagner du temps. Comptes rendus : 900 par mois, 20 minutes à écrire, 3 à relire. Avis fiscaux : 300 par mois, 60 minutes à écrire, 55 à relire. Tri du courrier : 4 000 plis par mois, 10 secondes chacun. Clôture annuelle : 200 heures, une fois par an. Quel pilote lancer ?",
+      "id": "delegation-08", "obj": ["A1.5"], "type": "single", "level": 2, "stem": "Un cabinet veut prouver en six semaines que Claude fait gagner du temps.\n\n- Comptes rendus : 900 par mois, 20 min à écrire, 3 à relire\n- Avis fiscaux : 300 par mois, 60 min à écrire, 55 à relire\n- Tri du courrier : 4 000 plis par mois, 10 s chacun\n- Clôture annuelle : 200 h, une fois par an\n\nQuel pilote lancer ?",
       "options": [
         {"t": "La clôture annuelle des comptes", "ok": false, "why": "Elle pèse 200 heures, mais une fois par an : aucune mesure ne sera possible en six semaines."},
         {"t": "Les avis fiscaux pour les clients", "ok": false, "why": "Chaque avis ne fait gagner que 5 minutes, soit 25 heures par mois. Il faudrait d'abord rendre la relecture plus rapide."},

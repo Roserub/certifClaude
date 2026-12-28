@@ -42,7 +42,7 @@
     },
     {
       "id": "messages-03", "obj": ["A2.4"], "type": "single", "level": 2,
-      "stem": "Un chatbot tient des conversations de 25 tours, sans cache. À chaque appel, il envoie 1 000 tokens de system prompt, 2 000 tokens d'outils et 500 tokens d'extraits de documentation, remplacés à chaque tour. Une question fait 150 tokens, une réponse environ 900. Que raccourcir en premier pour réduire la facture d'entrée ?",
+      "stem": "Un chatbot tient des conversations de 25 tours, sans cache. Chaque appel envoie :\n\n- 1 000 tokens de system prompt\n- 2 000 tokens d'outils\n- 500 tokens d'extraits, remplacés à chaque tour\n- l'historique : questions de 150 tokens, réponses d'environ 900\n\nQue raccourcir en premier pour réduire la facture d'entrée ?",
       "options": [
         {"t": "Les définitions d'outils, en n'envoyant que celles qui servent", "ok": false, "why": "25 × 2 000 = 50 000 tokens par conversation, cinq fois moins que les réponses relues. À faire en premier quand les conversations sont courtes et les outils nombreux."},
         {"t": "Les extraits de documentation, en les filtrant avant l'envoi", "ok": false, "why": "Ils sont remplacés à chaque tour, donc ils ne s'accumulent pas : 25 × 500 = 12 500 tokens. Bon choix quand la recherche renvoie des dizaines de pages."},

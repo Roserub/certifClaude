@@ -73,7 +73,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A ticket-routing agent works well in short chats but often picks the wrong team around turn 40. The team suspects the length of the history. An engineer replays one failing request 20 times per variant, changing a single element each time. Original: 17 failures. Larger model: 16. Early turns condensed into a short state: 16. Descriptions of the billing and refund tools rewritten: 17. Result of the customer lookup, made at turn 38, replaced by the values of the CRM: 2. What should the team repair first?",
+      "stem": "A ticket-routing agent works well in short chats but often picks the wrong team around turn 40. The team suspects history length. An engineer replays one failing request 20 times per variant, changing one thing each time:\n\n- original: 17 failures\n- larger model: 16\n- early turns condensed into a short state: 16\n- billing and refund tool descriptions rewritten: 17\n- turn-38 customer lookup result replaced by the CRM values: 2\n\nWhat should the team repair first?",
       "options": [
         {
           "t": "The tool descriptions, so that billing and refund no longer overlap",
@@ -206,7 +206,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A travel-expense fintech runs an A/B test for three weeks, with users split at random into two equal groups. In group A, 78% of conversations succeed. In group B, 71% do, and a conversation costs 15% more. For each 1,000 expense reports, group A needed 1,900 conversations, and group B 1,300. Group A settled 84% of its reports without human help, and group B 88%. All the differences are statistically significant. What should the team conclude?",
+      "stem": "A travel-expense fintech runs a three-week A/B test with two equal, random groups. All differences are significant.\n\n- conversations succeeding: A 78%, B 71%\n- cost per conversation: B is 15% higher\n- conversations per 1,000 expense reports: A 1,900, B 1,300\n- reports settled without human help: A 84%, B 88%\n\nWhat should the team conclude?",
       "options": [
         {
           "t": "Keep version A: it succeeds more often and costs less in each conversation",
@@ -398,7 +398,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "An alert on a telemedicine assistant pages the on-call engineer almost every night. It fires when more than 2% of conversations fail within five minutes. In the daytime, a window holds about 900 conversations, and 0.8% of them fail. Between 1 and 5 a.m., it holds about 400, and 3% fail. Most of these traces contain a partner pharmacy's answer, `closed for maintenance`, then a message that asks the user to come back later. Last Sunday, all the pharmacies were open; the rate was also 3%, the traces contained `symptom_checker: 500`, and the engineer dismissed the page. Patients with urgent symptoms write at all hours. What should the team change?",
+      "stem": "A telemedicine alert pages the on-call engineer almost nightly: more than 2% of conversations failing within five minutes.\n\n- daytime window: about 900 conversations, 0.8% fail\n- 1 to 5 a.m.: about 400, 3% fail; most traces show a partner pharmacy answering `closed for maintenance`, then a \"come back later\" message\n- last Sunday, all pharmacies open: also 3%, traces showed `symptom_checker: 500`, and the page was dismissed\n\nUrgent patients write at all hours. What should the team change?",
       "options": [
         {
           "t": "Wait until the rate has stayed above 2% for thirty minutes before a night page",
@@ -499,7 +499,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "At the 5 p.m. peak, an on-call engineer must roll back a support agent from v12 to v11. Only the system prompt differs. In one conversation out of eight, v12 promises refunds that the policy forbids, sometimes in conversations that are already open. A conversation has about six turns. On the quota graph, uncached input stays near 18% of the limit, with a single spike to 60% on Monday at 5 p.m., when v12 went live. v11 had passed its evals, and has served no traffic since then. Traffic is at the same level as on Monday. How should the rollback proceed?",
+      "stem": "At the 5 p.m. peak, an engineer must roll a support agent back from v12 to v11; only the system prompt differs.\n\n- v12 promises forbidden refunds in one conversation out of eight, sometimes in already open ones\n- a conversation has about six turns\n- uncached input stays near 18% of quota, with one spike to 60% when v12 went live, Monday at 5 p.m.\n- traffic is at Monday's level; v11 passed its evals and has had no traffic since\n\nHow should the rollback proceed?",
       "options": [
         {
           "t": "Send 10% of the conversations to v11, then raise this share as its cache fills",
@@ -797,7 +797,7 @@
       ],
       "type": "single",
       "level": 1,
-      "stem": "A treasury assistant gives a wrong amount. The trace of October 14 reads as follows. User: “How much is 40,000 euros in dollars today?” Claude calls `get_rate(base=\"EUR\", quote=\"USD\")`, a tool described as “returns the rate of the day”. The result is `{\"rate\": 1.0612, \"as_of\": \"2026-10-05\"}`. Claude answers: “At today's rate, 40,000 euros are worth 42,448 dollars.” The market rate that day was 1.0940. Which fix addresses the first faulty step?",
+      "stem": "A treasury assistant gives a wrong amount. Trace of October 14:\n\n- user: “How much is 40,000 euros in dollars today?”\n- call: `get_rate(base=\"EUR\", quote=\"USD\")`, described as “returns the rate of the day”\n- result: `{\"rate\": 1.0612, \"as_of\": \"2026-10-05\"}`\n- answer: “At today's rate, 40,000 euros are worth 42,448 dollars.”\n\nThe market rate that day was 1.0940. Which fix addresses the first faulty step?",
       "options": [
         {
           "t": "Give Claude a calculator tool, and have it compute each converted amount",
@@ -925,7 +925,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "An energy SaaS produces 1,200 customer summaries each hour. A single cron entry, `0 * * * *`, starts them, and they must be ready within 30 minutes. Average use of the token quota over the hour is 40%. The gateway log counts the 429 errors: 410 at 09:00:00, 290 at 09:00:20, 180 at 09:00:40, and almost none in between. Each of these responses carries `retry-after: 20`, and the clients follow it. Which changes would make these errors disappear? Select TWO.",
+      "stem": "An energy SaaS starts 1,200 customer summaries every hour with one cron entry, `0 * * * *`; they must be ready within 30 minutes.\n\n- average token quota use over the hour: 40%\n- 429 errors: 410 at 09:00:00, 290 at 09:00:20, 180 at 09:00:40, almost none in between\n- each carries `retry-after: 20`, which clients follow\n\nWhich changes would make these errors disappear? Select TWO.",
       "options": [
         {
           "t": "Send the summaries through the Message Batches API, with its separate limits",
@@ -962,7 +962,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "An invoice-extraction SaaS sees failures rise from 4% to 9% of documents. One engineer blames tenant A, which joined last month and has a failure rate of 28%. Another blames scanned documents, at 22%. Of last month's 1,200 scans, tenant A sent 900. The team computes four failure rates: tenant A's scans 28%, its native files 26%, scans from other tenants 5%, native files from other tenants 4%. Where should the investigation go?",
+      "stem": "An invoice-extraction SaaS sees failures rise from 4% to 9% of documents. One engineer blames new tenant A (28% failures), another blames scans (22%). Tenant A sent 900 of last month's 1,200 scans. Failure rates:\n\n- tenant A, scans: 28%\n- tenant A, native files: 26%\n- other tenants, scans: 5%\n- other tenants, native files: 4%\n\nWhere should the investigation go?",
       "options": [
         {
           "t": "To the scans of all the tenants, starting with the image quality of the failures",
@@ -1154,7 +1154,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A fintech requires one human approval for each pull request written by an agent. After an incident, the team reconstructs the path of the change that caused it, 90 lines long. 10:12: an engineer reads the pull request and approves it. 10:38: a test fails. 10:40: the agent pushes two more commits. 10:52: all the tests pass. 10:55: the pull request merges automatically. The faulty line belongs to a commit dated 10:40. Which rule would have prevented this?",
+      "stem": "A fintech requires one human approval for each agent-written pull request. After an incident, the team rebuilds the path of the 90-line change:\n\n- 10:12: an engineer approves\n- 10:38: a test fails\n- 10:40: the agent pushes two more commits\n- 10:52: all tests pass\n- 10:55: automatic merge\n\nThe faulty line is in a commit dated 10:40. Which rule would have prevented this?",
       "options": [
         {
           "t": "A second person approves each pull request, and both read all of the changes",
@@ -1186,7 +1186,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A DevOps SaaS sees its first 429 errors at a steady 300 requests per minute and must reach 600 next month. Its limits are 1,000 requests, 2,400,000 uncached input tokens and 160,000 output tokens per minute. An average request has 14,000 input tokens, of which 12,000 are read from cache, and 530 output tokens. A product catalogue takes 1,500 of the uncached tokens. In each answer, about 300 tokens repeat the customer's question and a legal notice. Which change gives the needed headroom?",
+      "stem": "A DevOps SaaS gets its first 429 errors at a steady 300 requests per minute, and must reach 600 next month.\n\n- limits per minute: 1,000 requests, 2,400,000 uncached input tokens, 160,000 output tokens\n- average request: 14,000 input tokens (12,000 cached), 530 output tokens\n- a product catalogue takes 1,500 of the uncached tokens\n- in each answer, about 300 tokens repeat the question and a legal notice\n\nWhich change gives the needed headroom?",
       "options": [
         {
           "t": "Obtain a limit of 2,000 requests per minute from the provider",
@@ -1282,7 +1282,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A travel SaaS compares two prompt versions from its production traces. Version 6 succeeds in 79% of tasks, against 85% for version 5 the week before. Each week holds 40,000 tasks, with the same mix of task types and languages. On the golden set, the two versions score the same. Each trace holds the requested model, which has not changed, the prompt version, the tokens and the outcome. With as many tokens per task, version 6's week cost 15% less. The provider reported an overload on two of its days, yet the gateway returned no error to the application. What should the team do before it judges version 6?",
+      "stem": "A travel SaaS compares two prompt versions on production traces.\n\n- v5, the week before: 85% of tasks succeed; v6: 79%\n- 40,000 tasks each week, same mix of types and languages\n- same score on the golden set\n- traces hold requested model (unchanged), prompt version, tokens, outcome\n- same tokens per task, yet v6's week cost 15% less\n- the provider reported an overload on two of its days, but the gateway returned no error\n\nWhat should the team do before it judges version 6?",
       "options": [
         {
           "t": "Split the results of the two versions by type of task and by language",
@@ -1346,7 +1346,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "A marketplace's support agent has a median time of 6 seconds and a 99th percentile of 52. The team sent a second copy of every slow model call: the 99th percentile did not move, and cost rose by 9%. In slow tasks, each model call takes a normal time, but there are four times as many calls. A typical trace runs `search_orders` with `blue lamp`, `lamp bought in May`, then `MP-20417`, and gets `[]` each time. The customer sees order MP-20417 on the website, with the label “sold by our partner Lumio”. Such a label appears on the orders of 70% of slow tasks. What should the team do next?",
+      "stem": "A marketplace's support agent: median 6 seconds, p99 52.\n\n- sending a second copy of every slow model call left p99 unchanged and added 9% of cost\n- slow tasks: each call takes a normal time, but there are four times as many\n- typical trace: `search_orders` with `blue lamp`, `lamp bought in May`, then `MP-20417`, `[]` each time\n- the website shows order MP-20417, labelled “sold by our partner Lumio”\n- 70% of slow tasks involve orders with such a label\n\nWhat should the team do next?",
       "options": [
         {
           "t": "Let the agent send several wordings of its search at the same time",
@@ -1511,7 +1511,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "A publisher of accounting software raised its fleet from 6 to 18 coding agents, to ship its new invoicing rules sooner. Two weeks later, merged pull requests went from 14 to 15 per day, and merge conflicts from 5 to 46. Agents spend 40% of their tokens on updating branches. Pull requests stay below 100 lines, and are reviewed, tested and merged within two hours. The main branch is stable. The backlog holds 31 tickets for invoicing, 64 for payroll and 48 for tax returns; each module has its own code and tests. What should the lead do?",
+      "stem": "An accounting software publisher went from 6 to 18 coding agents to ship new invoicing rules sooner. Two weeks later:\n\n- merged PRs per day: 14 to 15\n- merge conflicts: 5 to 46\n- agents spend 40% of their tokens updating branches\n- PRs stay under 100 lines, reviewed, tested and merged within two hours; main is stable\n- backlog: 31 invoicing, 64 payroll, 48 tax tickets; each module has its own code and tests\n\nWhat should the lead do?",
       "options": [
         {
           "t": "Cut the work into smaller pull requests, so that each lives for a shorter time",
@@ -1895,7 +1895,7 @@
       ],
       "type": "multi",
       "level": 2,
-      "stem": "A meal-voucher fintech reviews an incident. 14:02: a prompt release makes the agent approve invalid refunds. 14:06: the alert on refund volume fires. 14:09: the on-call engineer takes it. 15:38: after studying the model, the tools and the data, she notices the release and links it to the refunds. 16:49: the previous prompt is live again, after a complete build and deployment. 16:58: the service is verified. Which changes would have shortened the impact the most? Select TWO.",
+      "stem": "A meal-voucher fintech reviews an incident:\n\n- 14:02: a prompt release makes the agent approve invalid refunds\n- 14:06: the refund volume alert fires\n- 14:09: the on-call engineer takes it\n- 15:38: after studying model, tools and data, she links the release to the refunds\n- 16:49: the previous prompt is live again, after a full build and deployment\n- 16:58: service verified\n\nWhich changes would have shortened the impact the most? Select TWO.",
       "options": [
         {
           "t": "A second engineer, who is paged when nobody has answered within five minutes",

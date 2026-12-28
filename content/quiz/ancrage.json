@@ -58,7 +58,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Depuis lundi, un assistant documentaire donne plus de réponses fausses. La recherche rend 100 candidats, le reranker en envoie 10 à Claude. Sur le golden set, resté le même, le recall@100 passe de 0,92 à 0,91, le recall@10 de 0,88 à 0,87 et la groundedness de 0,95 à 0,78. Où chercher en premier ?",
+      "stem": "Depuis lundi, un assistant documentaire se trompe plus. La recherche rend 100 candidats, le reranker en envoie 10 à Claude. Sur le même golden set :\n\n- recall@100 : de 0,92 à 0,91\n- recall@10 : de 0,88 à 0,87\n- groundedness : de 0,95 à 0,78\n\nOù chercher en premier ?",
       "options": [
         {
           "t": "Dans l'ingestion : le texte extrait et les pages ajoutées à l'index depuis lundi",

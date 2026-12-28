@@ -1,7 +1,7 @@
 // Assemble la page unique index.html à partir de content/ et src/.
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseModule, renderBody, inline } from './md.mjs';
+import { parseModule, renderBody, inline, md } from './md.mjs';
 import { esc } from './diagrams.mjs';
 const read = (f) => fs.readFileSync(f, 'utf8');
 const json = (f) => JSON.parse(read(f));
@@ -30,7 +30,7 @@ export function css() {
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
 export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
-const renderQ = (q) => ({ ...q, stem: inline(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })) });
+const renderQ = (q) => ({ ...q, stem: q.stem.includes('\n') ? md.render(q.stem) : inline(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })) });
 async function main() {
   const parts = json('content/parts.json'), bp = json('content/blueprint.json');
   const mods = {}, tpl = [], quiz = {}, cards = {};

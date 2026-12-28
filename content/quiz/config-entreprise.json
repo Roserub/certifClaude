@@ -194,7 +194,7 @@
     },
     {
       "id": "config-14", "obj": ["D8.4"], "type": "single", "level": 2,
-      "stem": "Un pilote de deux mois teste une Skill de revue de code dans une équipe de 40 développeurs. 85 % s'en servent chaque semaine, et le délai de livraison passe de 5 à 4 jours. Les défauts trouvés en production passent de 2 à 5 pour cent changements, alors qu'ils restent stables dans une équipe semblable, sans la Skill. La direction veut l'ouvrir aux 300 développeurs. Que recommandes-tu ?",
+      "stem": "Pilote de deux mois d'une Skill de revue de code, 40 développeurs :\n\n- usage hebdomadaire : 85 %\n- délai de livraison : de 5 à 4 jours\n- défauts en production pour 100 changements : de 2 à 5 (stable dans une équipe semblable sans la Skill)\n\nLa direction veut l'ouvrir à 300 développeurs. Que recommandes-tu ?",
       "options": [
         {"t": "L'ouvrir à tous, puisque l'adoption et le délai progressent", "ok": false, "why": "L'adoption dit que la Skill sert, pas qu'elle aide. Bon choix si les défauts étaient restés stables."},
         {"t": "Garder le pilote, corriger la Skill, puis remesurer les défauts", "ok": true, "why": "La qualité se dégrade seulement là où la Skill est utilisée. On généralise quand elle repasse le critère écrit avant le pilote."},

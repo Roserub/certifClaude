@@ -60,7 +60,7 @@
       "takeaway": "Un échantillon orienté échec sert à comprendre. Pour un taux, tire au hasard ou repondère."
     },
     {
-      "id": "monitoring-05", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Sur 80 000 tâches, 3 200 échouent. L'outil `export_pdf` figure dans 42 000 tâches, dont 1 700 échecs. Le néerlandais compte 3 000 tâches, dont 900 échecs. Un tenant récent compte 200 tâches, dont 70 échecs. Les échanges de plus de vingt tours comptent 12 000 tâches, dont 520 échecs. Où chercher une cause en premier ?",
+      "id": "monitoring-05", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Sur 80 000 tâches, 3 200 échouent. Échecs par groupe :\n\n- outil `export_pdf` : 1 700 sur 42 000\n- néerlandais : 900 sur 3 000\n- tenant récent : 70 sur 200\n- plus de vingt tours : 520 sur 12 000\n\nOù chercher une cause en premier ?",
       "options": [
         {"t": "Dans l'outil `export_pdf`", "ok": false, "why": "Il figure dans la moitié des échecs, mais aussi dans la moitié des tâches. Il échoue à 4 %, comme la moyenne."},
         {"t": "Chez le tenant récent", "ok": false, "why": "Il échoue à 35 %, mais ne pèse que 2 % des échecs. C'est un problème local, à traiter ensuite."},
@@ -121,7 +121,7 @@
       "takeaway": "Burn rate maximal = 1 / (1 − SLO). Un seuil copié d'une API à 99,9 % peut être muet pour un agent."
     },
     {
-      "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Une plateforme connaît 2 % d'échecs, sauf dans quatre groupes de tâches. Fichiers chiffrés : 800 par jour, 52 % d'échecs. Client Norval : 2 000 par jour, 12 %. Commandes groupées : 9 000 par jour, 6 %. Demandes en polonais : 30 000 par jour, 5 %. L'équipe ne corrigera qu'un groupe ce mois-ci, et veut supprimer le plus d'échecs. Lequel choisir ?",
+      "id": "monitoring-11", "obj": ["D3.3"], "type": "single", "level": 3, "stem": "Une plateforme a 2 % d'échecs, sauf sur quatre groupes (tâches par jour, échecs) :\n\n- fichiers chiffrés : 800, 52 %\n- client Norval : 2 000, 12 %\n- commandes groupées : 9 000, 6 %\n- demandes en polonais : 30 000, 5 %\n\nUn seul groupe sera corrigé ce mois-ci, pour supprimer le plus d'échecs. Lequel ?",
       "options": [
         {"t": "Les fichiers chiffrés", "ok": false, "why": "Le taux est le plus haut, mais 800 × 50 % ne font que 400 échecs évitables par jour."},
         {"t": "Le client Norval", "ok": false, "why": "2 000 × 10 % font 200 échecs évitables par jour. Un contrat ou un enjeu particulier pourrait changer la priorité."},

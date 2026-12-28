@@ -88,7 +88,7 @@
       "takeaway": "Un dossier référence les secrets sans les contenir : emplacement, rotation, autorité. Une valeur qui y a figuré se remplace tout de suite."
     },
     {
-      "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "À 2 h du matin, la part de réponses en `stop_reason: \"refusal\"` d'un agent passe de 1 % à 18 %. Le trafic est normal, et l'API ne renvoie ni 429 ni 529. Depuis 18 h, les traces portent l'étiquette `support-42`. Avant, elles portaient `support-41`. Qu'est-ce que l'astreinte doit trouver dans le dossier pour agir ?",
+      "id": "adr-08", "obj": ["A6.3"], "type": "single", "level": 3, "stem": "2 h du matin. Un agent refuse soudain beaucoup plus :\n\n- `stop_reason: \"refusal\"` : de 1 % à 18 % des réponses\n- trafic normal, ni 429 ni 529\n- depuis 18 h, les traces portent `support-42` au lieu de `support-41`\n\nQue doit trouver l'astreinte dans le dossier pour agir ?",
       "options": [
         {"t": "La version précédente de la configuration, et la commande pour la remettre", "ok": true, "why": "La hausse suit un changement de version, quel que soit l'élément modifié. Un rollback rend le service cette nuit, et l'enquête attend le matin."},
         {"t": "La page d'état du fournisseur, et la commande du mode dégradé", "ok": false, "why": "Un refusal est une réponse valide de l'API, pas une panne. Bon runbook pour une hausse des 529."},

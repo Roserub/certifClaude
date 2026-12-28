@@ -338,7 +338,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent de codage échoue sur 18 des 40 tâches d'un dépôt. L'équipe refait les 40 tâches en changeant une seule chose à la fois. Modèle supérieur : 17 échecs. Effort plus haut : 19 échecs. Sortie des tests envoyée en entier : 3 échecs. Que faire ensuite ?",
+      "stem": "Un agent de codage échoue sur 18 tâches sur 40. En changeant une seule chose à la fois :\n\n- modèle supérieur : 17 échecs\n- effort plus haut : 19 échecs\n- sortie des tests envoyée en entier : 3 échecs\n\nQue faire ensuite ?",
       "options": [
         {
           "t": "Refaire la mesure sur 200 tâches, avant de garder un seul changement",

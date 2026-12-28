@@ -163,7 +163,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent, lancé par Karim, ouvre une PR sur le module de recherche. À 10 h, Nadia, code owner du module, relit le commit 1 et approuve. À 10 h 20, un check échoue. À 11 h, tous les checks sont verts et la PR est fusionnée. Le défaut trouvé en production est dans le commit 2. Quelle règle de branche ajoutes-tu ?",
+      "stem": "Un agent ouvre une PR sur le module de recherche.\n\n- 10 h : Nadia, code owner, approuve le commit 1\n- 10 h 20 : un check échoue\n- 11 h : tout est vert, la PR est fusionnée\n\nLe défaut trouvé en production est dans le commit 2. Quelle règle de branche ajoutes-tu ?",
       "options": [
         {
           "t": "Exiger la revue des code owners sur les chemins touchés",

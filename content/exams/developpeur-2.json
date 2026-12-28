@@ -4,7 +4,7 @@
   "questions": [
     {
       "id": "d2-001", "obj": ["D6.2"], "type": "single", "level": 3,
-      "stem": "An IoT tool asks Claude to convert device files of about 900 lines to a new syntax. In a typical file, 870 lines differ between the old and the new version. A program then checks the complete file and loads it on the device. A request takes 62 seconds: 1 second before the first token, then 61 seconds of generation. It costs $0.30, and the team can spend up to $0.80 per file. The target is 30 seconds. Which change is most likely to meet it?",
+      "stem": "An IoT tool asks Claude to convert device files of about 900 lines to a new syntax; typically 870 lines change. A program then checks the complete file and loads it on the device.\n\n- request: 62 s (1 s to first token, 61 s of generation); target 30 s\n- cost: $0.30; up to $0.80 allowed\n\nWhich change is most likely to meet the target?",
       "options": [
         {"t": "Turn on fast mode for this request, and keep the file format that the program expects", "ok": true, "why": "La génération prend 61 des 62 secondes, et presque tout le fichier doit être écrit. Le fast mode sort jusqu'à 2,5 fois plus de tokens par seconde : environ 24 secondes au lieu de 61. Il double le prix, soit 0,60 $, sous la limite de 0,80 $."},
         {"t": "Return only the modified lines in a fixed structure, and let code apply them to the original file", "ok": false, "why": "870 lignes sur 900 changent, donc la liste des modifications serait aussi longue que le fichier. Ce serait le bon choix si dix lignes changeaient."},
@@ -38,7 +38,7 @@
     },
     {
       "id": "d2-004", "obj": ["D1.1"], "type": "single", "level": 2,
-      "stem": "A game studio runs six Claude agents in parallel every night, one per live-ops domain. Each agent needs about 90 minutes and writes its own section of a shared tuning file, under a lock. The run must finish within four hours. About twice a month, the shop section contradicts the economy section, the only two that ever conflict. The log of the last case reads: `01:10 shop reads chest_reward=200`, `01:45 economy writes chest_reward=120`, `02:20 shop writes key_price=400 (2 x chest_reward)`. Every shop price is derived from such rewards. Which redesign best addresses the problem?",
+      "stem": "A game studio runs six Claude agents in parallel every night, one per live-ops domain. Each needs about 90 minutes and writes its section of a shared tuning file, under a lock; the run must finish within four hours. About twice a month the shop section contradicts the economy section (the only two that ever conflict):\n\n- 01:10 shop reads `chest_reward=200`\n- 01:45 economy writes `chest_reward=120`\n- 02:20 shop writes `key_price=400 (2 x chest_reward)`\n\nEvery shop price derives from such rewards. Which redesign best addresses the problem?",
       "options": [
         {"t": "Run the six agents one after the other, and give each one the changes made before it", "ok": false, "why": "Six fois 90 minutes font neuf heures, pour quatre disponibles. Ce serait juste si chaque domaine dépendait du précédent et si la nuit suffisait."},
         {"t": "Let the six agents propose their changes, and have one integrator reconcile and apply them", "ok": false, "why": "Tous les prix de la boutique dérivent des récompenses : les réconcilier après coup reviendrait à refaire son analyse. Un intégrateur convient quand les conflits sont imprévisibles et se règlent sans nouvelle analyse."},
@@ -193,7 +193,7 @@
     },
     {
       "id": "d2-018", "obj": ["D1.1"], "type": "multi", "level": 2,
-      "stem": "An industrial group runs an internal research assistant for 30 teams. Comparisons between plants are 12% of requests but 80% of the cost. For each one, the orchestrator launches six subagents, one per plant, with the same half-page brief. The reports of one plant take about 170,000 of the 200,000 tokens in a subagent's context. Each subagent returns 9,000 tokens of raw notes, and a typical comparison uses 5,000 of the 54,000 received. On 50 replayed comparisons, experts accepted 45 with the current setup, 45 with a smaller model in the subagents, and 31 with that model as orchestrator. Which changes would lower the cost and keep the comparisons as good as they are? Select TWO.",
+      "stem": "An industrial group runs a research assistant for 30 teams. Plant comparisons are 12% of requests but 80% of cost.\n\n- the orchestrator launches six subagents, one per plant, with the same half-page brief\n- one plant's reports fill about 170,000 of a subagent's 200,000 tokens\n- each returns 9,000 tokens of raw notes; a comparison uses 5,000 of the 54,000\n\nExperts accepted, out of 50 replayed comparisons: 45 today, 45 with a smaller model in the subagents, 31 with it as orchestrator. Which changes would lower cost and keep quality? Select TWO.",
       "options": [
         {"t": "Launch three subagents for each comparison, and give the reports of two plants to each one", "ok": false, "why": "Les rapports d'une seule usine prennent 170 000 des 200 000 tokens du contexte. Avec deux usines, chaque agent en perdrait une partie, et il y aurait toujours autant à lire. Ce serait juste avec des rapports courts."},
         {"t": "Give the orchestrator the smaller model, and keep the current model for the six subagents", "ok": false, "why": "Avec le petit modèle comme orchestrateur, les experts n'acceptent plus que 31 comparaisons sur 50. Ce serait juste si la lecture des rapports demandait le grand modèle, et la synthèse non."},
@@ -205,7 +205,7 @@
     },
     {
       "id": "d2-019", "obj": ["D3.3"], "type": "single", "level": 3,
-      "stem": "An agent platform processes 100,000 tasks a day, and 5% of them fail. The team compares groups of tasks, because it has time to fix only one problem this quarter. Tasks with scanned drawings fail half of the time, but they are only 0.3% of the traffic. The scheduling API is involved in 60% of the tasks and 60% of the failures. Requests in Japanese are 10% of the tasks and a third of the failures. Sessions of more than 50 turns are 1% of the tasks and 5% of the failures. Which problem should be fixed first?",
+      "stem": "An agent platform processes 100,000 tasks a day and 5% fail. There is time to fix only one problem this quarter.\n\n- scanned drawings: half fail, but 0.3% of traffic\n- scheduling API: 60% of tasks, 60% of failures\n- requests in Japanese: 10% of tasks, a third of failures\n- sessions over 50 turns: 1% of tasks, 5% of failures\n\nWhich problem should be fixed first?",
       "options": [
         {"t": "The scanned drawings, because their failure rate is higher than that of any other group", "ok": false, "why": "La moitié de 300 tâches ne fait que 150 échecs par jour, sur 5 000. Un taux élevé aide à trouver une cause, pas à la classer. Ce serait le bon choix avec un volume vingt fois plus grand."},
         {"t": "The scheduling API, because it is involved in more failures than any other group of tasks", "ok": false, "why": "Elle est présente dans 60 % des tâches et 60 % des échecs : ses tâches échouent comme les autres. Ce serait le bon choix si elle ne servait que dans 20 % des tâches."},
@@ -383,7 +383,7 @@
     },
     {
       "id": "d2-035", "obj": ["D2.1"], "type": "single", "level": 3,
-      "stem": "A gateway sends independent classification requests, each of them a single model call, to a primary model. When this model is overloaded, they go to a secondary one, which passed the same evaluations. Last week, during a two-hour overload, the gateway log repeated the same three lines forty times: `14:02 primary 529, switch to secondary`, `14:03 test request ok, return to primary`, `14:05 primary 529, switch to secondary`. In all, 6% of requests failed, all of them on the primary. How should the failover policy change?",
+      "stem": "A gateway sends independent single-call classification requests to a primary model, and to a secondary one (same evals passed) when it is overloaded. During a two-hour overload, the log repeated forty times:\n\n- `14:02 primary 529, switch to secondary`\n- `14:03 test request ok, return to primary`\n- `14:05 primary 529, switch to secondary`\n\n6% of requests failed, all on the primary. How should the failover policy change?",
       "options": [
         {"t": "Keep each conversation on the model that last answered it, until the conversation ends", "ok": false, "why": "Chaque requête est indépendante, donc il n'y a pas de conversation à garder. C'est la bonne règle pour de longues conversations, qui perdent leur cache à chaque bascule."},
         {"t": "Leave the primary only after thirty seconds of errors, instead of at the first ones", "ok": false, "why": "La surcharge a duré deux heures : chaque départ était justifié, et c'est le retour qui venait trop tôt. Ce délai aide quand une erreur isolée déclenche une bascule inutile."},
@@ -518,7 +518,7 @@
     },
     {
       "id": "d2-047", "obj": ["D2.4"], "type": "single", "level": 2,
-      "stem": "A maintenance assistant opens a ticket when its confidence score is below 0.8. This threshold was chosen for torque values, where an error can injure someone. It also applies to questions about forms, contacts and badges, which technicians have stopped asking because so many become tickets. There, a ticket costs $4, and a wrong answer costs $10, since the form has to be filled in again. The team replayed 1,000 of these questions. At 0.8, it got 500 tickets and 10 wrong answers. At 0.7, 380 and 20. At 0.5, 150 and 50. At 0.3, 60 and 140. Which threshold should apply to these questions?",
+      "stem": "A maintenance assistant opens a ticket when its confidence is below 0.8, a threshold chosen for torque values, where errors can injure. It also applies to questions on forms, contacts and badges, which technicians stopped asking. There, a ticket costs $4 and a wrong answer $10. Replay of 1,000 such questions:\n\n- 0.8: 500 tickets, 10 wrong answers\n- 0.7: 380 and 20\n- 0.5: 150 and 50\n- 0.3: 60 and 140\n\nWhich threshold should apply to these questions?",
       "options": [
         {"t": "0.8", "ok": false, "why": "500 tickets et 10 erreurs coûtent 2 100 $. C'est le bon seuil pour les couples de serrage, où une erreur peut blesser."},
         {"t": "0.7", "ok": false, "why": "380 tickets et 20 erreurs coûtent 1 720 $. Ce seuil l'emporterait si une erreur coûtait 40 $ au lieu de 10."},
@@ -529,7 +529,7 @@
     },
     {
       "id": "d2-048", "obj": ["D4.1"], "type": "single", "level": 3,
-      "stem": "A game store assistant quotes a price from the wrong region in 3% of answers. The team lists the tool calls around one failure, each made for a different customer: `14:02:10 get_price(item=881, region=DE) = 39.99 EUR`, `14:02:41 get_price(item=881, region=UK) = 39.99 EUR`, `15:05:20 get_price(item=881, region=UK) = 34.99 GBP`. The second call produced the wrong answer. The other failures show the same sequence. Which test should the team run first?",
+      "stem": "A game store assistant quotes another region's price in 3% of answers. Tool calls around one failure, each for a different customer:\n\n- `14:02:10 get_price(item=881, region=DE) = 39.99 EUR`\n- `14:02:41 get_price(item=881, region=UK) = 39.99 EUR` (the wrong answer)\n- `15:05:20 get_price(item=881, region=UK) = 34.99 GBP`\n\nOther failures show the same sequence. Which test should the team run first?",
       "options": [
         {"t": "Replay the failed conversations thirty times, with the current model and with a stronger one", "ok": false, "why": "Claude a demandé `UK`, la bonne région, et c'est l'outil qui répond pour `DE`. Ce test serait utile si l'appel contenait déjà la mauvaise région."},
         {"t": "Request one item for two regions within seconds, with the tool's cache on and then off", "ok": true, "why": "L'appel raté suit de 31 secondes la même demande pour une autre région, dont il reprend le prix. Cela désigne un cache dont la clé ignore la région, et ce test le confirme ou l'écarte."},
@@ -574,7 +574,7 @@
     },
     {
       "id": "d2-052", "obj": ["D2.4"], "type": "single", "level": 3,
-      "stem": "A wind-farm operator's assistant answers from 9,000 maintenance procedures, indexed in passages of 300 tokens. Claude receives the ten best passages, and its answers follow them faithfully. Yet experts reject 14% of answers, mostly because a warning is missing. A typical case is “How do I replace the pitch battery?”. Passage 4.2-03, with the steps, ranks second. Passage 4.2-10, “Lock the rotor before any access to the hub”, ranks 412th. A whole section, such as 4.2, is about 3,000 tokens long. What should be changed first?",
+      "stem": "A wind-farm assistant answers from 9,000 maintenance procedures indexed in 300-token passages. Claude gets the ten best and follows them faithfully, yet experts reject 14% of answers, mostly for a missing warning. Typical case, “How do I replace the pitch battery?”:\n\n- passage 4.2-03, the steps: ranked 2nd\n- passage 4.2-10, “Lock the rotor before any access to the hub”: ranked 412th\n- a whole section, such as 4.2: about 3,000 tokens\n\nWhat should be changed first?",
       "options": [
         {"t": "Search on the same passages, and send Claude the whole section around each match", "ok": true, "why": "Le passage des étapes sort deuxième, et l'avertissement est dans la même section, 4.2, sept passages plus loin. La recherche garde ses petits passages, et Claude reçoit les 3 000 tokens qui les entourent."},
         {"t": "Retrieve 100 passages, and rerank them before the best ten are sent to Claude", "ok": false, "why": "L'avertissement est classé 412e, donc le reranker ne le verrait pas. Ce serait la bonne réponse s'il était classé entre la vingtième et la centième place."},
@@ -607,7 +607,7 @@
     },
     {
       "id": "d2-055", "obj": ["D2.4"], "type": "single", "level": 2,
-      "stem": "An internal assistant serves one plant, which is closed from 8 p.m. to 6 a.m. It searches 60,000 passages indexed with embeddings. On 500 labelled questions, the current embedding model places the right passage in the first 200 results for 402 of them. A newer model does so for 471, including 400 of these 402. Embedding the whole corpus again takes five hours. The index fills 70% of the vector database, which cannot be extended before next year. How should the team carry out the change?",
+      "stem": "An assistant for a plant closed from 8 p.m. to 6 a.m. searches 60,000 embedded passages.\n\n- on 500 labelled questions, the right passage is in the top 200 for 402 with the current model, 471 with a newer one (including 400 of the 402)\n- re-embedding the whole corpus takes five hours\n- the index fills 70% of the vector database, which cannot grow before next year\n\nHow should the team carry out the change?",
       "options": [
         {"t": "Build a second index with the new model, compare recall on both, then switch all queries at once", "ok": false, "why": "Deux index demanderaient 140 % de la base, qui ne peut pas grandir. C'est la meilleure voie quand la place existe, surtout si des utilisateurs cherchent à toute heure."},
         {"t": "Build a second index with the new model, query both for each question, and merge the two lists", "ok": false, "why": "Il n'y a pas la place pour deux index, et le nouveau modèle retrouve déjà 400 des 402 passages que l'ancien trouvait. Ce serait juste si chaque modèle trouvait des passages que l'autre manque."},

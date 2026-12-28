@@ -73,7 +73,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un agent de support enchaîne 40 tours par tâche. Le system prompt fait 4 000 tokens. Chaque tour ajoute 3 000 tokens, dont 2 500 viennent d'un outil qui renvoie 50 champs par commande. L'agent en lit 4. À 5 000 tâches par jour, l'équipe dépasse son plafond, fixé en tokens envoyés, lectures de cache comprises. Quel changement réduit le plus ce total ?",
+      "stem": "Un agent de support fait 40 tours par tâche, 5 000 tâches par jour :\n\n- system prompt : 4 000 tokens\n- chaque tour ajoute 3 000 tokens, dont 2 500 d'un outil qui renvoie 50 champs par commande\n- l'agent n'en lit que 4\n\nLe plafond de tokens envoyés (cache compris) est dépassé. Quel changement réduit le plus ce total ?",
       "options": [
         {
           "t": "Ramener le system prompt de 4 000 à 1 000 tokens",

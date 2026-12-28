@@ -46,7 +46,7 @@
       "takeaway": "Kappa = gain sur le hasard, divisé par le gain maximal possible."
     },
     {
-      "id": "juge-04", "obj": ["A4.3", "D5.2"], "type": "single", "level": 2, "stem": "Une équipe fait résumer 400 textes par Claude Opus 5.6 et par Claude Haiku 5.5. Un juge bâti sur Opus 5.6 compare les résumés deux par deux. À longueur égale, il préfère ceux d'Opus dans 68 % des cas, quel que soit l'ordre d'affichage. Un panel humain, sur les mêmes paires, est à 50 %. Quelle correction vise la cause ?",
+      "id": "juge-04", "obj": ["A4.3", "D5.2"], "type": "single", "level": 2, "stem": "Opus 5.6 et Haiku 5.5 résument 400 textes. Un juge bâti sur Opus 5.6 compare les paires :\n\n- à longueur égale, il préfère Opus dans 68 % des cas, quel que soit l'ordre\n- un panel humain, sur les mêmes paires : 50 %\n\nQuelle correction vise la cause ?",
       "options": [
         {"t": "Tirer au sort, pour chaque paire, l'ordre des deux résumés", "ok": false, "why": "Inverser l'ordre ne change rien ici. Bon remède contre un position bias."},
         {"t": "Écrire dans la rubric que la longueur ne doit pas compter", "ok": false, "why": "Les paires ont la même longueur. Bon remède contre un verbosity bias."},
