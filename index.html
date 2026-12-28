@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="d2214179e55c">
+<meta name="version" content="7e295441c609">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro et 48 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
@@ -25462,7 +25462,8 @@ function home() {
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
-  const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = allumees() || S.last ? 'Reprendre' : 'Allumer la première'; };
+  /* Le bouton ne sert qu'à la première visite : ensuite on entre par les bâtiments. Il garde sa place pour que les flèches ne bougent pas. */
+  const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = 'Allumer la première'; go.style.visibility = allumees() || S.last ? 'hidden' : ''; };
   const dire = (i) => { const m = ORDER[i], l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, logo: signe(VMODS[i].sig, { c: VMODS[i].c }), etat: k === l.length ? 'Tout est allumé' : m === next() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
   function plancher() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
