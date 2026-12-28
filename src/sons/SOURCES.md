@@ -12,5 +12,4 @@ Chaque fichier est un extrait coupé, passé en mono, mis au niveau et compress�
 
 L'orchestre joué par-dessus la boucle, le nocturne de la correction et les bruitages sont écrits dans `src/sound.js`.
 
-Touches (`t-*`, `touches-*`) : enregistrements du domaine public (CC0) pris sur OpenGameArt : « 10 clicks and switches », « 51 UI sound effects », « Clickety clips » et « Equipment clicks III ».
-Autres familles de touches, toutes CC0 sur OpenGameArt : « Keyboard Soundpack 1 » (Unicae Games), « Typewriter sounds », « 100 CC0 metal and wood SFX », « 100 CC0 SFX #2 », « 54 casino sound effects » (Kenney), « Pop sounds ».
+Touches : piano et harpe ci-dessus ; les autres instruments (`n-*`) viennent de la banque FluidR3_GM (Frank Wen), convertie par B. Gleitzman (midi-js-soundfonts), licence CC BY 3.0. Notes raccourcies et mises au même niveau.

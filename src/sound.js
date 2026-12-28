@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['t-inter', 't-bouton', 't-tac', 't-meca', 't-clavier', 't-clavier2', 't-machine', 't-machine2', 't-bois', 't-planche', 't-metal', 't-outils', 't-jetons', 't-cartes', 't-des', 't-verre', 't-caillou', 't-bulle', 't-bascule', 't-fin', 't-declic', 't-loquet', 't-curseur', 'piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['piano-doux', 'harpe', 'n-marimba', 'n-vibraphone', 'n-xylophone', 'n-glockenspiel', 'n-celesta', 'n-boite', 'n-kalimba', 'n-cloches', 'n-steel', 'n-koto', 'n-sitar', 'n-cymbalum', 'n-clavecin', 'n-epiano', 'n-nylon', 'n-folk', 'n-banjo', 'n-pizzicato', 'n-flute', 'n-pan', 'n-ocarina', 'n-clarinette', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
@@ -87,8 +87,8 @@ function mixer(ctx, dest = ctx.destination) {
 const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
 /* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
 const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
-/* Les touches sont de vrais bruits enregistrés (domaine public). La famille change à chaque page. */
-const TOUCHES = ['t-inter', 't-bouton', 't-tac', 't-meca', 't-clavier', 't-clavier2', 't-machine', 't-machine2', 't-bois', 't-planche', 't-metal', 't-outils', 't-jetons', 't-cartes', 't-des', 't-verre', 't-caillou', 't-bulle', 't-bascule', 't-fin', 't-declic', 't-loquet', 't-curseur'];
+/* Les touches sont des notes, jouées par des instruments enregistrés. L'instrument change à chaque page. */
+const TOUCHES = ['piano-doux', 'harpe', 'n-marimba', 'n-vibraphone', 'n-xylophone', 'n-glockenspiel', 'n-celesta', 'n-boite', 'n-kalimba', 'n-cloches', 'n-steel', 'n-koto', 'n-sitar', 'n-cymbalum', 'n-clavecin', 'n-epiano', 'n-nylon', 'n-folk', 'n-banjo', 'n-pizzicato', 'n-flute', 'n-pan', 'n-ocarina', 'n-clarinette'];
 let touche = TOUCHES[Math.floor(Math.random() * TOUCHES.length)];
 const changerTouche = (nom) => { const autres = TOUCHES.filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
 function effects(mx) {
@@ -97,8 +97,8 @@ function effects(mx) {
   const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
   const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
   const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
-  /* Un appui : le bruit k de la famille de la page, à peine désaccordé pour ne pas sonner comme une machine. */
-  const clic = (k, t, v, { ton = 0, pan = 0 } = {}) => play(touche, k, t, 1.6 * v * wob(), { cents: ton + (r() - 0.5) * 80, pan, wet: 0.04 });
+  /* Une note sur l'instrument de la page, qui sonne jusqu'au bout ; le piano prend le relais tant qu'il n'est pas prêt. */
+  const note = (m, t, v, o = {}) => { const g = touche.startsWith('n-') ? 2.1 : touche === 'harpe' ? 1 : 0.8, p = { a: 0.003, d: 0.9, r: 0.5, wet: 0.35, ...o }; return play(touche, m, t, v * g * wob(), p) || piano(m, t, v, p); };
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
   /* Les moqueries, jouées très sérieusement par l'orchestre. Chacune rend sa durée. */
   const jokes = {
@@ -136,16 +136,16 @@ function effects(mx) {
   ];
   const fx = {
     jokes,
-    tap: (t) => clic(0, t, 0.3),
-    nav: (t) => clic(1, t, 0.34),
-    suite: (t) => clic(0, t, 0.12),
-    primary: (t) => clic(2, t, 0.4),
-    /* Chaque réponse a sa hauteur : A, B, C et D montent. */
-    option: (t, d) => { const i = clamp(d.index || 0, 0, 5); clic(i % 4, t, 0.36, { ton: i * 110, pan: -0.2 + 0.13 * i }); },
-    open: (t) => clic(3, t, 0.3, { ton: 200 }),
-    close: (t) => clic(3, t, 0.28, { ton: -300 }),
-    door: (t) => { clic(2, t, 0.42, { ton: -500 }); clic(0, t + 0.09, 0.22, { ton: -700 }); },
-    flip: (t) => clic(1, t, 0.3, { ton: 300 }),
+    tap: (t) => note(stroll(), t, 0.3),
+    nav: (t) => { const m = stroll() - 5; note(m, t, 0.28); note(m + 7, t + 0.07, 0.24); },
+    suite: (t) => note(stroll(), t, 0.1, { d: 0.3, r: 0.2 }),
+    primary: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
+    /* Chaque réponse a sa note : A, B, C et D montent. */
+    option: (t, d) => { const i = clamp(d.index || 0, 0, 5); note([62, 65, 69, 72, 74, 77][i], t, 0.34, { pan: -0.2 + 0.13 * i }); },
+    open: (t) => { note(62, t, 0.24); note(69, t + 0.08, 0.26); },
+    close: (t) => { note(69, t, 0.24); note(62, t + 0.08, 0.26); },
+    door: (t) => [57, 62, 65, 69, 74].forEach((m, i) => note(m, t + i * 0.07, 0.22, { d: 1.2, r: 0.8, wet: 0.6 })),
+    flip: (t) => note(stroll(), t, 0.26),
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
     /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
@@ -390,7 +390,7 @@ const DIT = { tout: 'sons et musique', effets: 'sons sans musique', muet: 'muet'
 const b = document.createElement('button'); b.id = 'son'; b.type = 'button'; b.className = 'btn sm ghost ic';
 const dit = document.createElement('span'); dit.className = 'son-dit'; dit.setAttribute('role', 'status');
 let quiet = 0;
-const face = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[etat]}</svg>`; b.setAttribute('aria-label', `Son : ${DIT[etat]}. Changer`); b.title = `Son : ${DIT[etat]}. Piano : Salamander Grand Piano, Alexander Holm, CC BY 3.0. Musique des QCM : générée par IA avec Soundza`; };
+const face = () => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[etat]}</svg>`; b.setAttribute('aria-label', `Son : ${DIT[etat]}. Changer`); b.title = `Son : ${DIT[etat]}. Piano : Salamander Grand Piano, Alexander Holm, CC BY 3.0. Autres instruments des touches : FluidR3_GM, CC BY 3.0. Musique des QCM : générée par IA avec Soundza`; };
 b.onclick = () => {
   etat = ETATS[(ETATS.indexOf(etat) + 1) % 3]; try { localStorage.setItem(KEY, etat); } catch { /* stockage bloqué */ }
   if (etat === 'muet') { if (mx) { mu.stop(now(), 0.02); setTimeout(() => etat === 'muet' && mx.ctx.suspend(), 180); } }
