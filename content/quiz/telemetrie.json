@@ -427,9 +427,9 @@
       "stem": "Une fonction AWS Lambda appelle Claude et envoie ses spans par lots, avec le SDK OpenTelemetry pour Python. Les traces arrivent souvent en retard, pendant l'appel suivant. Celles du dernier appel avant une période calme n'arrivent jamais. Aucune erreur n'apparaît dans les logs. Que changer dans le code ?",
       "options": [
         {"t": "Régler l'envoi des lots à une seconde, au lieu de cinq par défaut", "ok": false, "why": "Entre deux appels, l'environnement est gelé, et cette minuterie avec lui. Ce réglage aide un conteneur qui continue de tourner."},
-        {"t": "Appeler `shutdown()` à la fin de chaque appel, après le span racine", "ok": false, "why": "Le provider arrêté n'exporte plus rien, alors que l'appel suivant peut réutiliser le même environnement. Bon choix à la fin d'un job court."},
-        {"t": "Appeler `force_flush()` à la fin de chaque appel, après le span racine", "ok": true, "why": "Le tampon part avant que l'environnement soit gelé, et le provider reste utilisable. La racine est fermée, donc elle part avec ses enfants."},
-        {"t": "Appeler `force_flush()` à la fin de chaque appel, dans le span racine", "ok": false, "why": "Seuls les spans terminés sont envoyés. Les enfants arriveraient, mais la racine, encore ouverte, resterait dans le processus."}
+        {"t": "À la fin de chaque appel : fermer le span racine, puis `shutdown()`", "ok": false, "why": "Le provider arrêté n'exporte plus rien, alors que l'appel suivant peut réutiliser le même environnement. Bon choix à la fin d'un job court."},
+        {"t": "À la fin de chaque appel : fermer le span racine, puis `force_flush()`", "ok": true, "why": "Le tampon part avant que l'environnement soit gelé, et le provider reste utilisable. La racine est fermée, donc elle part avec ses enfants."},
+        {"t": "À la fin de chaque appel : `force_flush()` pendant que le span racine est encore ouvert", "ok": false, "why": "Seuls les spans terminés sont envoyés. Les enfants arriveraient, mais la racine, encore ouverte, resterait dans le processus."}
       ],
       "takeaway": "Un span terminé attend dans un tampon. Ferme la racine, puis vide le tampon avant que le processus s'arrête ou soit gelé."
     }
