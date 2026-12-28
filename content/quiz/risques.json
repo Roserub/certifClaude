@@ -17,7 +17,7 @@
   "questions": [
     {
       "id": "risques-01", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un registre multiplie probabilité, impact et difficulté de détection. Devis à tarifs périmés : 48 brut, 16 avec les contrôles testés. Tickets clos sans vraie relecture : 36 brut, 8 avec un contrôle prévu au prochain trimestre. Montant mal extrait : 30 brut, 6 avec les contrôles testés. Panne du fournisseur : 10 brut, sans contrôle. Tous ces dommages se réparent. Où investir d'abord ?",
+      "stem": "Registre : probabilité × impact × difficulté de détection (brut puis avec contrôles).\n\n- devis à tarifs périmés : de 48 à 16 (contrôles testés)\n- tickets clos sans vraie relecture : de 36 à 8 (contrôle prévu au prochain trimestre)\n- montant mal extrait : de 30 à 6 (contrôles testés)\n- panne du fournisseur : 10, sans contrôle\n\nTous ces dommages se réparent. Où investir d'abord ?",
       "options": [
         {"t": "Les devis envoyés avec des tarifs périmés", "ok": false, "why": "C'est le plus gros risque brut, mais les contrôles testés l'ont ramené à 16. Bon choix avant leur mise en place."},
         {"t": "Les tickets clos sans vraie relecture", "ok": true, "why": "Un contrôle prévu ne compte pas encore, donc le résiduel reste à 36. C'est de loin le plus élevé des quatre."},
@@ -95,7 +95,7 @@
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Quatre agents, une seule correction possible ce mois-ci. Le registre classe par score résiduel (probabilité × impact × difficulté de détection), mais un dommage grave et irréversible passe devant. Horaires : l'agent en annonce parfois d'anciens, corrigés le jour même (4×3×2 = 24). Dossiers : il peut joindre la fiche médicale d'un salarié à un message externe, et on l'apprendrait des semaines plus tard (1×5×4 = 20). Relances : il en envoie en double, avec excuses au client (3×3×2 = 18). Paie : il peut effacer un exercice entier, que la sauvegarde de la nuit restitue (2×4×2 = 16). Lequel corriges-tu ?",
+      "stem": "Une seule correction ce mois-ci. On classe par score (probabilité × impact × détection), mais un dommage grave et irréversible passe devant.\n\n- Horaires, 4×3×2 = 24 : parfois anciens, corrigés le jour même\n- Dossiers, 1×5×4 = 20 : une fiche médicale peut partir à l'extérieur, découvert des semaines plus tard\n- Relances, 3×3×2 = 18 : envoyées en double, avec excuses\n- Paie, 2×4×2 = 16 : un exercice effacé, restitué par la sauvegarde de la nuit\n\nQuel agent corriges-tu ?",
       "options": [
         {"t": "L'agent des horaires", "ok": false, "why": "Il a le score le plus haut, mais son erreur se répare le jour même. Bon choix si les quatre dommages étaient réparables."},
         {"t": "L'agent de paie", "ok": false, "why": "Perdre un exercice serait grave, mais la sauvegarde le rend : le dommage se répare. Sans copie, il serait irréversible lui aussi."},

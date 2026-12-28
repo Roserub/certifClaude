@@ -238,7 +238,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À 14 h 05, 17 agents sur 22 passent au rouge sur le même test d'authentification. Aucune fiche ne touche à ce module. Une PR écrite par une autre équipe a été fusionnée à 13 h 50. Des agents commencent à modifier le test. Que doit faire l'orchestrateur en premier ?",
+      "stem": "14 h 05 : 17 agents sur 22 échouent sur le même test d'authentification.\n\n- aucune fiche ne touche à ce module\n- une PR d'une autre équipe a été fusionnée à 13 h 50\n- des agents commencent à modifier le test\n\nQue doit faire l'orchestrateur en premier ?",
       "options": [
         {
           "t": "Couper les 17 agents, et revoir le critère de fin de leur fiche",

@@ -74,7 +74,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une application documentaire reçoit des 429. À la pointe : RPM à 22 %, ITPM à 41 %, OTPM à 100 %. Le cache hit rate est de 35 %, avec 20 passages par question. Les réponses font 900 tokens en moyenne. Les utilisateurs disent n'en lire que la conclusion, à la fin. Quelle action supprime les 429 sans dégrader le service ?",
+      "stem": "Une application documentaire reçoit des 429. À la pointe :\n\n- RPM 22 %, ITPM 41 %, OTPM 100 %\n- cache hit rate 35 %, 20 passages par question\n- réponses de 900 tokens, dont les utilisateurs ne lisent que la conclusion, à la fin\n\nQuelle action supprime les 429 sans dégrader le service ?",
       "options": [
         {
           "t": "Réordonner le prompt, pour porter le cache hit rate à 90 %",
@@ -244,7 +244,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un assistant documentaire doit afficher son premier mot en moins de 2 secondes. Il en met 5, streaming activé. Chaque question envoie 2 000 tokens de consignes, lues depuis le cache, puis 40 passages choisis pour elle, soit 30 000 tokens. Sur l'eval, 96 % des bonnes réponses citent un passage classé dans les 8 premiers. Que changer d'abord ?",
+      "stem": "Un assistant documentaire met 5 s à afficher son premier mot, streaming activé ; il en faut moins de 2. Chaque question envoie :\n\n- 2 000 tokens de consignes, lues en cache\n- 40 passages choisis pour elle, 30 000 tokens\n\nSur l'eval, 96 % des bonnes réponses citent un des 8 premiers passages. Que changer d'abord ?",
       "options": [
         {
           "t": "Mettre aussi les 40 passages en cache, avec un breakpoint après le dernier",
@@ -308,7 +308,7 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "À la pointe, des utilisateurs attendent de plus en plus longtemps. L'API ne renvoie ni 429 ni 529, chaque appel dure 18 secondes comme d'habitude, et les en-têtes montrent 60 % de quota libre. Le service reçoit 8 requêtes par seconde, sur 5 réplicas de 20 connexions. Où est le goulot ?",
+      "stem": "À la pointe, l'attente s'allonge. Pourtant :\n\n- ni 429 ni 529, 60 % de quota libre\n- chaque appel dure 18 s, comme d'habitude\n- 8 requêtes par seconde, 5 réplicas de 20 connexions\n\nOù est le goulot ?",
       "options": [
         {
           "t": "Dans les requêtes par minute, qui montent à 480 avec les cinq réplicas",

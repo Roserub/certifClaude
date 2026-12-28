@@ -9,7 +9,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A patent firm runs 25 prior-art analyses a month, and each one feeds €1,500 of lawyer time. On 200 past cases, a reference was missed in 14% of analyses with Opus at high effort (€9 per analysis), 13% at maximum effort (€12) and 2% with Fable (€22). In 27 of the 28 misses at high effort, the analysis names the right document and overlooks the passage that counts. Short and long files are equally affected. A missed reference costs the firm about €6,000 on average, often years later, in court. A three-hour delay is acceptable, and no retention rule applies. Which configuration should the architect defend?",
+   "stem": "A patent firm runs 25 prior-art analyses a month, each feeding €1,500 of lawyer time. On 200 past cases, a reference was missed in:\n\n- Opus, high effort (€9 per analysis): 14%\n- Opus, maximum effort (€12): 13%\n- Fable (€22): 2%\n\nIn 27 of 28 misses at high effort, the right document is named but the key passage overlooked, on short and long files alike. A miss costs about €6,000, often years later, in court. A three-hour delay is fine; no retention rule applies. Which configuration should the architect defend?",
    "options": [
     {
      "t": "Opus at high effort, with a search step that brings more candidate documents",
@@ -377,7 +377,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A travel site receives 100,000 customer reviews a day, of which about 500 are abusive. It has promised the regulator that moderators will see at least 95% of the abuse, and they alone decide on a rejection. The team can examine 2,000 reviews a day. In tests, a fast filter catches 98% of the abuse and flags 1% of legitimate reviews. Claude catches 97% of the abuse and flags 4% of legitimate reviews. When Claude re-examines what the filter has flagged, it confirms 95% of the abuse and 10% of the rest. Which design should be chosen?",
+   "stem": "A travel site receives 100,000 reviews a day, about 500 of them abusive. It promised the regulator that moderators see at least 95% of the abuse; they alone decide rejections, and can examine 2,000 reviews a day. In tests:\n\n- fast filter: catches 98% of abuse, flags 1% of legitimate reviews\n- Claude: catches 97%, flags 4%\n- Claude re-checking the filter's flags: confirms 95% of the abuse and 10% of the rest\n\nWhich design should be chosen?",
    "options": [
     {
      "t": "The filter screens every review, and moderators decide on each one that it flags",
@@ -409,7 +409,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A logistics company tests a delivery assistant in January. For each parcel, a tool asks the carrier's own system for the arrival time. The team compares four parcels with the depot's records. Helsinki, carrier Norda: tool `16:00`, Claude 16:00, depot 18:00. Helsinki, carrier Balt: tool `18:00`, Claude 18:00, depot 18:00. Madrid, Norda: tool `17:00`, Claude 17:00, depot 18:00. London, Norda: tool `18:00`, Claude 18:00, depot 18:00. The other parcels follow the same pattern. Where should the team make the fix?",
+   "stem": "A logistics company tests a delivery assistant in January. A tool asks each carrier's system for the arrival time. Four parcels checked against depot records:\n\n- Helsinki, Norda: tool `16:00`, Claude 16:00, depot 18:00\n- Helsinki, Balt: tool `18:00`, Claude 18:00, depot 18:00\n- Madrid, Norda: tool `17:00`, Claude 17:00, depot 18:00\n- London, Norda: tool `18:00`, Claude 18:00, depot 18:00\n\nOther parcels follow the same pattern. Where should the team make the fix?",
    "options": [
     {
      "t": "In the tool, which should return each time with its offset from UTC",
@@ -571,7 +571,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A rail company is about to launch a booking assistant. Its evaluation suite contains 500 single questions with a verified answer, and the assistant scores 96%. The law requires passengers to accept the fare conditions before they pay. In the pilot, two customers in five changed the date, the route or the number of passengers along the way. In all 300 pilot conversations, the tickets issued matched the last request. The log of one of them reads: 10:41:50 `change_date`, 10:42:07 `charge_card`, 10:42:31 `accept_conditions`. What should be added to the suite before launch?",
+   "stem": "A rail company is about to launch a booking assistant.\n\n- eval suite: 500 single questions with a verified answer, 96% passed\n- the law requires passengers to accept the fare conditions before paying\n- in the pilot, two customers in five changed date, route or passenger count along the way\n- in all 300 pilot conversations, the tickets matched the last request\n- one log reads: 10:41:50 `change_date`, 10:42:07 `charge_card`, 10:42:31 `accept_conditions`\n\nWhat should be added to the suite before launch?",
    "options": [
     {
      "t": "Full conversations, graded by a judge on clarity and tone",
@@ -603,7 +603,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "An e-learning company designs a spoken language tutor. The first words must arrive within 1.2 seconds at the 95th percentile; the prototype takes 2.1, for one-word questions as for long ones. The prompt holds 1,500 tokens, no tool or search is called, effort is at its lowest and responses are streamed. In a typical trace, the request leaves at 0.00 s, the first token arrives at 1.95 s and the first sound at 2.05 s. On the evaluation set, the current model scores 94% and a smaller one 90%, for a floor of 88%. Which change should the team test next?",
+   "stem": "An e-learning company designs a spoken language tutor. First words must arrive within 1.2 seconds at p95; the prototype takes 2.1, even for one-word questions.\n\n- 1,500-token prompt, no tool or search, lowest effort, streaming\n- typical trace: request at 0.00 s, first token at 1.95 s, first sound at 2.05 s\n- eval: current model 94%, smaller model 90%, floor 88%\n\nWhich change should the team test next?",
    "options": [
     {
      "t": "Keep the current model in fast mode, and pay twice the price for its tokens",
@@ -635,7 +635,7 @@
    ],
    "type": "multi",
    "level": 2,
-   "stem": "A legal publisher prepares a tool that calculates appeal deadlines from court decisions. It uses a model whose thinking cannot be turned off, and its prompt says: \"Reason step by step in a scratchpad before you answer.\" A typical response holds a 900-token scratchpad, then a deadline; the application displays the deadline. In tests, the code could read every response. Decision of 2 March, served on 9 March, one month to appeal: 9 April expected, 2 April returned. Decision of 12 May, served the same day: 12 June expected, 12 June returned. Which changes should be made? Select TWO.",
+   "stem": "A legal publisher prepares a tool that calculates appeal deadlines from court decisions. Its model cannot turn thinking off, and the prompt says: \"Reason step by step in a scratchpad before you answer.\" A typical response is a 900-token scratchpad, then the deadline, which is all the app shows. In tests, code could read every response.\n\n- decision of 2 March, served 9 March, one month to appeal: expected 9 April, got 2 April\n- decision of 12 May, served the same day: expected 12 June, got 12 June\n\nWhich changes should be made? Select TWO.",
    "options": [
     {
      "t": "Remove the scratchpad instruction from the prompt",
@@ -741,7 +741,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A toy manufacturer translated its manuals with Claude. The evaluation suite scored each translated sentence for accuracy and fluency, with an average of 97%. After release, a customer reported a burn from a battery. The source manual numbers its safety warnings from 1 to 14; the German one goes from 1 to 6, then from 8 to 14. Inspectors found similar numbering in 2% of the manuals. A technical expert reread the German warnings and corrected nothing. Which metric would have caught this before release?",
+   "stem": "A toy manufacturer translated its manuals with Claude. The eval scored each sentence for accuracy and fluency: 97% on average. After release, a customer reported a burn from a battery.\n\n- the source manual numbers its safety warnings 1 to 14\n- the German one goes 1 to 6, then 8 to 14\n- 2% of manuals show similar gaps\n- a technical expert reread the German warnings and corrected nothing\n\nWhich metric would have caught this before release?",
    "options": [
     {
      "t": "The share of translated warnings that a technical expert judges correct",
@@ -966,7 +966,7 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "A freight forwarder reviews the design of a customs assistant before launch. The forecast peak is 240 requests a minute. Each request holds one connection to the tariff service for 4 seconds, and that service accepts 12 connections. Half of the tariff lookups repeat one made in the past hour. The Claude rate limit covers 500 such requests a minute. In the pilot, responses took 9 seconds, for a target of 15. About 3% of requests go to a desk of 40 specialists, at 4 minutes each. What should the team change first?",
+   "stem": "A freight forwarder reviews a customs assistant before launch. Forecast peak: 240 requests a minute, target 15 seconds (pilot: 9).\n\n- each request holds a tariff service connection for 4 seconds; the service accepts 12\n- half of the lookups repeat one from the past hour\n- the Claude rate limit covers 500 requests a minute\n- about 3% of requests go to 40 specialists, 4 minutes each\n\nWhat should the team change first?",
    "options": [
     {
      "t": "Cache tariff results for an hour, so that fewer connections are held at the peak",
@@ -1598,7 +1598,7 @@
    ],
    "type": "single",
    "level": 2,
-   "stem": "A newsroom assistant can draw on several kinds of content. In 1,000 pilot requests, the style guide (6,000 tokens) served 70 times, the list of names and spellings (3,000 tokens) 960 times, and each of the 25 desk guides (5,000 tokens) about 40 times. Of its 90 archive tools, four received 92% of the calls. A two-line embargo rule concerned eight requests; the last time it was broken, two ministries stopped inviting the paper. Which loading strategy should the design use?",
+   "stem": "A newsroom assistant can draw on several kinds of content. In 1,000 pilot requests:\n\n- style guide (6,000 tokens): used 70 times\n- names and spellings list (3,000 tokens): 960 times\n- each of 25 desk guides (5,000 tokens): about 40 times\n- 90 archive tools: four got 92% of the calls\n- a two-line embargo rule: 8 requests; when it was last broken, two ministries stopped inviting the paper\n\nWhich loading strategy should the design use?",
    "options": [
     {
      "t": "Loaded: embargo rule, style guide and four tools. On demand: names list, desk guides, other tools",

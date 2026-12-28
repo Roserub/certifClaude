@@ -49,7 +49,7 @@
   ],
   "questions": [
     {
-      "id": "caching-01", "obj": ["A2.5"], "type": "single", "level": 1, "stem": "Un service envoie 12 000 tokens de consignes identiques, puis une question différente à chaque fois. Les requêtes se suivent toutes les 20 secondes. Le prompt commence par « Date et heure : 14:02:37 », et un `cache_control` ferme les consignes. `cache_read_input_tokens` vaut toujours 0. Que faire ?",
+      "id": "caching-01", "obj": ["A2.5"], "type": "single", "level": 1, "stem": "Un service envoie 12 000 tokens de consignes identiques, puis une question différente, toutes les 20 s.\n\n- le prompt commence par « Date et heure : 14:02:37 »\n- un `cache_control` ferme les consignes\n- `cache_read_input_tokens` vaut toujours 0\n\nQue faire ?",
       "options": [
         {"t": "Passer le cache à la durée d'une heure", "ok": false, "why": "Les requêtes sont espacées de 20 secondes, donc rien n'expire. Bon choix pour un écart de 5 minutes à 1 heure."},
         {"t": "Déplacer le `cache_control` après la question", "ok": false, "why": "Le préfixe finirait par un texte unique, donc jamais relu. Bon choix pour une conversation qui grandit."},

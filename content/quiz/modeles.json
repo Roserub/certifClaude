@@ -76,7 +76,7 @@
       "takeaway": "Vérifie la date de retrait plateforme par plateforme, et prévois la bascule avant la plus proche."
     },
     {
-      "id": "modeles-07", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un agent tourne sur Opus 5.6 à l'effort `low`. Sur l'eval, il atteint 97 % pour un seuil de 90 %, mais il répond en 6 secondes au lieu des 3 exigées. Pour l'accélérer, un développeur envoie `thinking: {\"type\": \"disabled\"}` et reçoit un 400. Quelle est la suite ?",
+      "id": "modeles-07", "obj": ["A2.1"], "type": "single", "level": 2, "stem": "Un agent sur Opus 5.6 à l'effort `low` atteint 97 % à l'eval (seuil : 90 %), mais répond en 6 s au lieu de 3. Un développeur envoie `thinking: {\"type\": \"disabled\"}` et reçoit un 400. Quelle est la suite ?",
       "options": [
         {"t": "Retirer ce champ, baisser l'effort d'un niveau, puis relancer l'eval", "ok": false, "why": "`low` est déjà le niveau le plus bas. C'est le premier geste quand l'agent tourne à `medium` ou plus haut."},
         {"t": "Retirer ce champ, diviser `max_tokens` par deux, puis relancer l'eval", "ok": false, "why": "Claude ne voit pas `max_tokens`. Il réfléchirait autant, puis serait coupé avant la fin de sa réponse."},
@@ -86,7 +86,7 @@
       "takeaway": "Quand le thinking ne se coupe pas, baisse l'effort. S'il est déjà au plus bas et que la qualité a de la marge, descends d'un tier."
     },
     {
-      "id": "modeles-08", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Une équipe passe de Sonnet 4.6 à Sonnet 5.6 sans toucher à ses réglages. Son assistant lit 300 000 tokens de documents par question, et cite ceux qui répondent. Sur 100 questions test, 22 réponses oublient les derniers documents. Ces 22 réponses, et elles seules, s'arrêtent à 2 000 tokens de sortie, thinking compris. Un architecte veut passer à Opus « pour sa grande fenêtre ». Que faire d'abord ?",
+      "id": "modeles-08", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Une équipe passe de Sonnet 4.6 à Sonnet 5.6 sans toucher aux réglages. L'assistant lit 300 000 tokens de documents par question.\n\n- sur 100 questions test, 22 réponses oublient les derniers documents\n- ces 22, et elles seules, s'arrêtent à 2 000 tokens de sortie, thinking compris\n\nUn architecte veut passer à Opus « pour sa grande fenêtre ». Que faire d'abord ?",
       "options": [
         {"t": "Passer à Opus, pour que les documents et la réponse tiennent ensemble", "ok": false, "why": "Sonnet 5.6 a la même fenêtre d'un million de tokens, et elle est remplie à moins de la moitié. La place ne manque pas."},
         {"t": "Trier les documents, pour n'envoyer que les passages utiles à la question", "ok": false, "why": "Les réponses qui vont au bout n'oublient rien, donc Claude retrouve ce qu'il a lu. Bon choix si des réponses complètes oubliaient des documents."},
@@ -106,7 +106,7 @@
       "takeaway": "Compare des coûts par tâche réussie : prix × tokens × tentatives, plus le coût des échecs."
     },
     {
-      "id": "modeles-10", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Un service traite des données de santé. Le contrat interdit toute conservation, exige 95 % d'exactitude et un p95 de 3 s. Trois mesures existent. Opus 5.6, un Covered Model, à `medium` : 98 % et 2,5 s. Opus 5.5 à `high` : 97 % et 4,1 s. Haiku 5.5 à `max` : 91 % et 1,2 s. Quelle mesure faire ensuite ?",
+      "id": "modeles-10", "obj": ["A2.1"], "type": "single", "level": 3, "stem": "Données de santé, aucune conservation permise. Exigences : 95 % d'exactitude, p95 de 3 s.\n\n- Opus 5.6 (Covered Model) `medium` : 98 %, 2,5 s\n- Opus 5.5 `high` : 97 %, 4,1 s\n- Haiku 5.5 `max` : 91 %, 1,2 s\n\nQuelle mesure faire ensuite ?",
       "options": [
         {"t": "Opus 5.6 à `medium`, dans un workspace où la rétention de 30 jours est activée", "ok": false, "why": "Un Covered Model exige 30 jours de rétention, ce que le contrat interdit dans tous les workspaces. Il serait le meilleur choix si ces données pouvaient être conservées."},
         {"t": "Opus 5.5 à `high`, avec un `max_tokens` réduit pour tenir sous les 3 s", "ok": false, "why": "Claude ne voit pas `max_tokens` : ses réponses seraient coupées au milieu, et le client recevrait un résultat incomplet."},

@@ -42,7 +42,7 @@
     },
     {
       "id": "evals-03", "obj": ["A4.2", "D5.1"], "type": "single", "level": 3,
-      "stem": "L'assistant d'une boutique reçoit 80 % de demandes sur des commandes et 20 % sur des retours, où une erreur finit en litige. Le lot de test contient 60 cas de commandes et 40 de retours. La version candidate réussit 95 % des premiers et 70 % des seconds. Quels sont les deux chiffres les plus utiles au comité qui décide de la release ?",
+      "stem": "Assistant d'une boutique :\n\n- commandes : 80 % du trafic, 60 cas de test\n- retours, où une erreur finit en litige : 20 % du trafic, 40 cas de test\n\nLa version candidate réussit 95 % des commandes et 70 % des retours. Quels sont les deux chiffres les plus utiles au comité de release ?",
       "options": [
         {"t": "90 % au global, et 70 % sur les retours", "ok": true, "why": "0,80 × 95 + 0,20 × 70 = 90 : c'est ce que vit le trafic. Les retours gardent leur propre minimum, et peuvent bloquer seuls la release."},
         {"t": "85 % au global, et 70 % sur les retours", "ok": false, "why": "La tranche est la bonne, le global est faux : le lot a grossi exprès les retours. Juste si 40 % du trafic portait sur des retours."},
@@ -132,7 +132,7 @@
     },
     {
       "id": "evals-11", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages trouvés, car les textes sont longs. Sur 200 questions annotées, avec un seul passage utile chacune, `recall@20` vaut 96 % et `recall@3` vaut 94 %. Pourtant, 63 % des réponses seulement sont justes. Les autres citent la règle et oublient souvent l'exception, écrite deux lignes plus bas dans le même passage. Quelle étape corriger en premier ?",
+      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages (textes longs). Sur 200 questions, un passage utile chacune :\n\n- `recall@20` : 96 %\n- `recall@3` : 94 %\n- réponses justes : 63 %\n\nLes fausses citent la règle et oublient l'exception, deux lignes plus bas dans le même passage. Quelle étape corriger en premier ?",
       "options": [
         {"t": "Le classement des candidats, avec un reranker avant la coupure", "ok": false, "why": "Entre 20 et 3 passages, le recall ne perd que 2 points : le classement est bon. Bonne action si `recall@3` tombait à 50 %."},
         {"t": "La rédaction de la réponse, avec une consigne sur l'usage des passages", "ok": true, "why": "Le bon passage arrive 94 fois sur 100, et la réponse est juste 63 fois. La perte se produit après la recherche."},

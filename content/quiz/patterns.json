@@ -41,7 +41,7 @@
     },
     {
       "id": "patterns-03", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Sur 1 000 demandes, un workflow coûte 0,05 € par demande et réussit à 85 %. Un agent coûte 1,25 € et réussit à 93 %. Rien ne signale une demande difficile, ni un échec, avant que le client rappelle. Un technicien règle alors le problème pendant l'appel. Geste commercial compris, un échec revient à 8 €. Que recommandes-tu ?",
+      "stem": "Sur 1 000 demandes :\n\n- workflow : 0,05 € par demande, 85 % de réussite\n- agent : 1,25 €, 93 %\n\nRien ne signale une demande difficile ni un échec avant que le client rappelle. Un échec revient alors à 8 €, tout compris. Que recommandes-tu ?",
       "options": [
         {"t": "L'agent pour tout, car les échecs qu'il évite remboursent ses tokens en plus", "ok": false, "why": "L'agent coûte 1 250 + 70 × 8 = 1 810 €, contre 50 + 150 × 8 = 1 250 € pour le workflow. Vrai si un échec coûtait plus de 15 €."},
         {"t": "Le workflow, puis l'agent sur les demandes que le workflow a ratées", "ok": false, "why": "L'échec n'est connu que pendant l'appel, et le technicien le règle sur-le-champ. L'agent n'aurait rien à reprendre. Bon choix avec un contrôle exact en sortie."},
@@ -131,7 +131,7 @@
     },
     {
       "id": "patterns-11", "obj": ["A1.3"], "type": "single", "level": 2,
-      "stem": "Une boucle evaluator-optimizer améliore des fiches médicales grand public. Un juge, calibré sur des notes de médecins, évalue chaque essai. Moyennes sur 400 fiches : 71 sur 100 au premier essai, 86 au deuxième, puis 87, 86 et 87. La boucle fait toujours cinq essais. Le seuil de publication est de 85. Que changer ?",
+      "stem": "Une boucle evaluator-optimizer améliore des fiches médicales. Le juge est calibré sur des notes de médecins. Moyennes sur 400 fiches, par essai :\n\n- 71, 86, 87, 86, 87 (sur 100)\n\nLa boucle fait toujours cinq essais, et le seuil de publication est 85. Que changer ?",
       "options": [
         {"t": "Garder les cinq essais, puis publier celui que le juge a le mieux noté", "ok": false, "why": "Après le deuxième essai, la moyenne ne bouge que d'un point. On paierait trois tours pour rien. Bon choix si la courbe montait encore."},
         {"t": "Garder un seul essai, puis faire relire un échantillon de fiches publiées", "ok": false, "why": "Le premier essai est à 71, sous le seuil de 85. Bon choix si la critique n'apportait presque rien."},

@@ -130,7 +130,7 @@
     },
     {
       "id": "exp-11", "obj": ["D5.3"], "type": "single", "level": 3,
-      "stem": "Avant un A/B test, une équipe écrit ses règles. La métrique principale est le taux de résolution. Aucune langue ne doit perdre plus de 2 points, et un problème résolu doit coûter moins de 0,20 €. Après trois semaines, la moyenne gagne 3 points, avec un intervalle de +2 à +4. L'allemand perd 5 points, avec un intervalle de −7 à −3. Un problème résolu coûte 0,16 €, contre 0,09 € avant. Que décider ?",
+      "stem": "Règles fixées avant un A/B test (métrique principale : taux de résolution) :\n\n- aucune langue ne perd plus de 2 points\n- un problème résolu coûte moins de 0,20 €\n\nAprès trois semaines :\n\n- moyenne : +3 points (intervalle +2 à +4)\n- allemand : −5 points (intervalle −7 à −3)\n- problème résolu : 0,16 €, contre 0,09 € avant\n\nQue décider ?",
       "options": [
         {"t": "Livrer dans toutes les langues, car la métrique principale gagne nettement", "ok": false, "why": "Le guardrail par langue est franchi : même la borne haute, −3, dépasse la perte admise. Vrai si l'allemand était resté au-dessus de −2."},
         {"t": "Livrer partout sauf en allemand, qui garde la version actuelle", "ok": true, "why": "Le gain est réel et le coût reste sous le plafond. Seul l'allemand franchit sa marge, donc lui seul attend un correctif."},
