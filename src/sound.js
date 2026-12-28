@@ -203,7 +203,7 @@ function effects(mx) {
     flip: (t) => note(stroll(), t, 0.26),
     /* Sur l'accueil, toucher un bâtiment fait tinter l'instrument de la page, tout bas ; y entrer fait sonner une entrée de boutique douce, sans choc, jamais deux fois la même. */
     batiment: (t) => note(stroll(), t, 0.13, { d: 0.14, r: 0.5 }),
-    entree: (t) => { let k; do k = Math.floor(r() * 5); while (k === porte); porte = k; play('entree', k, t, 0.42, { wet: 0.16 }); },
+    entree: (t) => { let k; do k = Math.floor(r() * 4); while (k === porte); porte = k; play('entree', k, t, 0.42, { wet: 0.16 }); },
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
     /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
