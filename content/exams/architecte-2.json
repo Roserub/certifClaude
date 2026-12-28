@@ -786,7 +786,7 @@
      "why": "Les exclusions tombent en cours de route, donc la source 14 n'aurait pas été dans la liste. Ce choix suffit quand toutes les interdictions sont connues au départ."
     },
     {
-     "t": "A list that editors complete during the session, checked by the code before each opening",
+     "t": "A list that stays open to editors while the session runs, checked by the code before each opening",
      "ok": true,
      "why": "Le code refuse l'ouverture, que Claude se souvienne ou non de la règle. La promesse ne dépend plus de l'historique, et chaque nouvelle exclusion s'applique aussitôt."
     },
