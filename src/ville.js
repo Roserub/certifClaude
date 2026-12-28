@@ -12,7 +12,7 @@ globalThis.VILLE = (() => {
 
   /* Une façade. x, w : place au sol. Le sol est en bas de la toile. */
   function tour(a, e, b) {
-    const { x, w, h, type, sig, hue, cote, id } = b, y = FH - 34 - h, s = Math.round(w * (type === 'rond' ? 0 : 0.2)), fx = cote > 0 ? x : x + s, fw = w - s, sx = cote > 0 ? x + fw : x; // cote : le côté du soleil
+    const { x, w, h, type, cote, id } = b, y = FH - 34 - h, s = Math.round(w * (type === 'rond' ? 0 : 0.2)), fx = cote > 0 ? x : x + s, fw = w - s, sx = cote > 0 ? x + fw : x; // cote : le côté du soleil
     const g = a.createLinearGradient(0, y, 0, FH); g.addColorStop(0, C(0.46, 0.05, 0.03)); g.addColorStop(0.55, C(0.3, 0.02, 0)); g.addColorStop(1, C(0.2, 0.02, 0));
     const rect = (X, Y, W, H, f) => { a.fillStyle = f; a.fillRect(Math.round(X), Math.round(Y), Math.round(W), Math.round(H)); };
     const corps = (X, Y, W, H, r) => { a.fillStyle = type === 'rond' ? (() => { const q = a.createLinearGradient(X, 0, X + W, 0), n = cote > 0 ? [0.16, 0.2, 0.28, 0.34, 0.2] : [0.2, 0.34, 0.28, 0.2, 0.16], m = cote > 0 ? [0, 0, 0.06, 0.55, 0.9] : [0.9, 0.55, 0.06, 0, 0]; n.forEach((v, i) => q.addColorStop(i / 4, C(v, m[i], 0))); return q; })() : g; a.beginPath(); a.roundRect(X, Y, W, H + 20, r ? [r, r, 0, 0] : 0); a.fill(); };
@@ -50,10 +50,6 @@ globalThis.VILLE = (() => {
     rect(cote > 0 ? fx + fw - 2 : fx, y + 2, 2.4, h, C(0.3, 1, 0));
     /* rez-de-chaussée : vitrines */
     const by = FH - 66; rect(x - 2, by - 6, w + 4, 6, C(0.5, 0.2, 0)); rect(x, by, w, 40, C(0.1, 0, 0)); const m = Math.max(2, Math.floor(w / ri(38, 62))); for (let k = 0; k < m; k++) { if (rnd() < 0.2) { rect(x + 5 + (k * (w - 8)) / m, by + 4, (w - 8) / m - 5, 30, C(0.2, 0.03, 0.05)); continue; } const X = Math.round(x + 5 + (k * (w - 8)) / m), W = Math.round((w - 8) / m - 5), hu = [0.42, 0, 0.8, 0.2, 0.62][Math.floor(rnd() * 5)], th = rnd() * 0.14; e.fillStyle = C(hu, th, 0); e.fillRect(X - 3, by, W + 6, 34); const q = e.createLinearGradient(0, by + 4, 0, by + 32); q.addColorStop(0, C(hu, th, 0.95)); q.addColorStop(1, C(hu, th, 0.3)); const hh = [25, 25, 20, 16][Math.floor(rnd() * 4)]; e.fillStyle = q; e.fillRect(X, by + 30 - hh, W, hh); if (rnd() < 0.5) { e.fillStyle = C(hu, th, 0.2); e.fillRect(X + W * ri(0.2, 0.7), by + 8, 2, 22); } if (rnd() < 0.45) { a.fillStyle = C(0.44, 0.3, 0); a.beginPath(); a.moveTo(X - 2, by + 2); a.lineTo(X + W + 2, by + 2); a.lineTo(X + W + 6, by + 12); a.lineTo(X - 6, by + 12); a.fill(); e.fillStyle = C(hu, th, 0); e.fillRect(X - 6, by, W + 12, 12); } }
-    /* enseigne au néon, sur le toit ou en drapeau */
-    if (sig) { const t = Math.min(92, w * 0.62), toit = type !== 'deco' && type !== 'rond', X = toit ? c - t / 2 : cote > 0 ? fx + 10 : fx + fw - t * 0.74 - 10, Y = toit ? y - t - 26 : y + 46, z = toit ? t : t * 0.74, th = b.ici ? 0 : 0.02;
-      if (toit) { a.strokeStyle = C(0.16, 0.24, 0); a.lineWidth = 2; a.beginPath(); for (const k of [0.14, 0.5, 0.86]) { a.moveTo(X + z * k, y - 4); a.lineTo(X + z * k, Y + z * 0.4); } a.moveTo(X + z * 0.14, y - 6); a.lineTo(X + z * 0.5, y - 24); a.lineTo(X + z * 0.86, y - 6); a.stroke(); } else { a.fillStyle = C(0.07, 0, 0); a.beginPath(); a.roundRect(X - 10, Y - 10, z + 20, z + 20, 8); a.fill(); }
-      e.fillStyle = C(hue, th, 0); e.fillRect(X - 14, Y - 14, z + 28, z + 28); e.save(); e.translate(X, Y); e.scale(z / 100, z / 100); e.lineCap = e.lineJoin = 'round'; const tube = new Path2D(globalThis.NEON.G[sig]); e.lineWidth = 8.4; e.strokeStyle = C(hue, th, 0.74); e.stroke(tube); e.lineWidth = 3; e.strokeStyle = C(hue, th, 1); e.stroke(tube); e.restore(); }
   }
   /* Silhouettes du second plan */
   function fond(c, dens, hmin, hmax, W, H) {
