@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['n-pizzicato', 'piano-doux', 'harpe', 'pizz', 'spic', 'n-violon', 'n-alto', 'n-violoncelle', 'n-contrebasse', 'n-cordes', 'n-tremolo', 'n-fiddle', 'n-marimba', 'n-vibraphone', 'n-glockenspiel', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-koto', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['n-pizzicato', 'piano-doux', 'harpe', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-koto', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
@@ -88,7 +88,7 @@ const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
 /* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
 const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
 /* Les touches sont des notes, jouées par des instruments enregistrés. L'instrument change à chaque page. */
-const TOUCHES = ['n-pizzicato', 'pizz', 'spic', 'n-violon', 'n-alto', 'n-violoncelle', 'n-contrebasse', 'n-cordes', 'n-tremolo', 'n-fiddle', 'harpe', 'n-marimba', 'n-vibraphone', 'n-glockenspiel', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-koto', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina'];
+const TOUCHES = ['n-pizzicato', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'harpe', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-koto', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina'];
 let touche = TOUCHES[Math.floor(Math.random() * TOUCHES.length)];
 const changerTouche = (nom) => { const autres = TOUCHES.filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
 function effects(mx) {
@@ -97,10 +97,10 @@ function effects(mx) {
   const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
   const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
   const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
-  /* Une note sur l'instrument de la page. Les cordes graves jouent plus bas, les archets sont relâchés tôt ; les violons pincés dépannent tant que le reste n'est pas prêt. */
-  const BAS = { pizz: 12, spic: 12, 'n-violoncelle': 12, 'n-contrebasse': 24 }, ARCHET = new Set(['n-violon', 'n-alto', 'n-violoncelle', 'n-cordes', 'n-tremolo', 'n-fiddle']);
+  /* Une note sur l'instrument de la page. Toujours brève ; les cordes graves jouent plus bas, les violons pincés dépannent tant que le reste n'est pas prêt. */
+  const BAS = { pizz: 12, spic: 12, 'n-contrebasse': 24 };
   const note = (m, t, v, o = {}) => {
-    const g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.003, d: 0.9, r: 0.5, wet: 0.35, ...o }; if (ARCHET.has(touche)) p.d = Math.min(p.d, 0.45);
+    const g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.003, d: 0.2, r: 0.16, wet: 0.18, ...o };
     return play(touche, m - (BAS[touche] || 0), t, v * g * wob(), p) || play('n-pizzicato', m, t, v * 2.1, p);
   };
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
@@ -142,13 +142,13 @@ function effects(mx) {
     jokes,
     tap: (t) => note(stroll(), t, 0.3),
     nav: (t) => { const m = stroll() - 5; note(m, t, 0.28); note(m + 7, t + 0.07, 0.24); },
-    suite: (t) => note(stroll(), t, 0.1, { d: 0.3, r: 0.2 }),
+    suite: (t) => note(stroll(), t, 0.1, { d: 0.12 }),
     primary: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
     /* Chaque réponse a sa note : A, B, C et D montent. */
     option: (t, d) => { const i = clamp(d.index || 0, 0, 5); note([62, 65, 69, 72, 74, 77][i], t, 0.34, { pan: -0.2 + 0.13 * i }); },
     open: (t) => { note(62, t, 0.24); note(69, t + 0.08, 0.26); },
     close: (t) => { note(69, t, 0.24); note(62, t + 0.08, 0.26); },
-    door: (t) => [57, 62, 65, 69, 74].forEach((m, i) => note(m, t + i * 0.07, 0.22, { d: 1.2, r: 0.8, wet: 0.6 })),
+    door: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
     flip: (t) => note(stroll(), t, 0.26),
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
