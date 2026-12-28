@@ -137,18 +137,18 @@ function map(k) {
 function next() { const l = ORDER.filter(inFilter); const k = Math.max(0, l.indexOf(S.last)); return [...l.slice(k), ...l.slice(0, k)].find((m) => status(m) !== 'full') || l[0]; }
 
 /* ---------- Accueil ---------- */
-const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i])), HUE = { jaune: 0, orange: 0.2, rose: 0.4, violet: 0.6, turq: 0.8, rouge: 0.97 };
-const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, hue: HUE[NEON.couleur(n, o)], q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
-/* Un bâtiment vaut la part de ses fenêtres allumées. Celui où tu en es, et ceux déjà visités, gardent au moins leur enseigne. */
+const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i]));
+const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, c: NEON.couleur(n, o), q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
+/* Un bâtiment vaut la part de ses fenêtres allumées. Celui où tu en es, et ceux déjà visités, gardent au moins quelques vitrines. */
 const niveaux = () => { const n = next(); return ORDER.map((m) => { const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
 let CITE = null, accueil = null;
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a><span class="logo-rue" hidden></span>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
   const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = allumees() || S.last ? 'Reprendre' : 'Allumer la première'; };
-  const dire = (i) => { const m = ORDER[i], l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, etat: k === l.length ? 'Tout est allumé' : m === next() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
+  const dire = (i) => { const m = ORDER[i], l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, logo: signe(VMODS[i].sig, { c: VMODS[i].c }), etat: k === l.length ? 'Tout est allumé' : m === next() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
   function plancher() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
     bas.innerHTML = `${canSave ? '' : '<p class="box trap"><b>Ta progression ne sera pas gardée</b> : ce navigateur bloque le stockage local.</p>'}
