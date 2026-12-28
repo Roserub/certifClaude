@@ -123,7 +123,10 @@ function effects(mx) {
   const joke = (t) => { if (!deck.length) { deck = Object.keys(jokes).sort(() => r() - 0.5); if (deck[0] === last) deck.push(deck.shift()); } last = deck.shift(); return jokes[last](t); };
   /* Un accord d'orchestre : piano roulé, cordes qui gonflent, cuivres si demandé. */
   const tutti = (t, c, v, d, { cor = 0, tb = 0, gap = 0.045 } = {}) => { roll(t, [c[0], ...c.slice(1)], v, gap, { d, r: 0.8 }); arco('celli', c[0] + 12, t, 0.42 * v, d, { a: 0.12 }); arco('celli', c[1], t, 0.3 * v, d, { a: 0.15, pan: 0.2 }); arco('violons', c[3], t + 0.06, 0.3 * v, d, { a: 0.2, pan: -0.35 }); arco('violons', c[4], t + 0.1, 0.36 * v, d, { a: 0.2, pan: -0.2 }); if (cor) { arco('cors', c[1], t + 0.04, cor * v, d, { a: 0.1, pan: 0.3 }); arco('cors', c[2], t + 0.04, cor * v, d, { a: 0.1, pan: 0.15 }); } if (tb) { play('timbales', c[0] + 7 > 46 ? c[0] : c[0] + 12, t, tb); play('tambour', null, t, tb * 0.7); } };
-  let derniere = -1;
+  let derniere = -1, deckIntro = [];
+  /* n : une note sur un instrument enregistré ; suite : des notes à la file. */
+  const n = (inst, m, t, v = 0.5, o = {}) => play(inst, m, t, v, { d: 0.6, r: 0.6, wet: 0.45, ...o });
+  const suite = (inst, notes, t, v, pas, o) => notes.forEach((m, i) => n(inst, m, t + i * pas, v * (0.75 + (0.25 * i) / notes.length), o));
   const intros = [
     /* Roulement et cymbale qui monte. */
     (t) => { play('roulement', 38, t, 0.34, { d: 0.8, sw: 1, r: 0.2 }); play('cymbale', null, t, 0.26, { off: 2.35, d: 0.85, sw: 0.9, r: 0.35 }); arco('celli', 45, t, 0.3, 0.8, { sw: 1 }); },
@@ -137,7 +140,54 @@ function effects(mx) {
     (t) => { arco('cors', 50, t, 0.3, 0.3, { a: 0.05 }); arco('cors', 57, t + 0.36, 0.36, 0.8, { a: 0.05 }); play('tambour-doux', null, t + 0.36, 0.4); },
     /* Trois notes de piano qui interrogent. */
     (t) => { [62, 69, 76].forEach((m, i) => piano(m, t + i * 0.16, 0.3, { d: 0.8, r: 0.9, wet: 0.7 })); play('pizz', 38, t + 0.48, 0.4); },
+    /* Les violons pincés courent vers le haut. */
+    (t) => suite('n-pizzicato', [62, 65, 69, 72, 74, 77, 81], t, 0.8, 0.075),
+    /* Un violon qui monte en trois pas. */
+    (t) => { suite('n-violon', [62, 69], t, 0.7, 0.28, { d: 0.25 }); n('n-violon', 74, t + 0.56, 0.9, { d: 0.8 }); },
+    /* Archets courts, de plus en plus pressés. */
+    (t) => [0, 0.22, 0.4, 0.55, 0.68, 0.79, 0.89].forEach((d, i) => play('spic', i < 5 ? 50 : 57, t + d, 0.3 + i * 0.06, { wet: 0.35 })),
+    /* Les violoncelles gonflent, une timbale conclut. */
+    (t) => { arco('celli', 38, t, 0.34, 1, { sw: 1 }); arco('celli', 45, t, 0.26, 1, { sw: 1 }); play('timbales', 38, t + 1, 0.6); },
+    /* Nappe de violons et harpe. */
+    (t) => { arco('violons', 69, t, 0.2, 1.1, { a: 0.5 }); arco('violons', 74, t, 0.18, 1.1, { a: 0.5 }); harpe(t + 0.25, [62, 69, 74, 77, 81], 0.32, 0.11); },
+    /* La contrebasse marche. */
+    (t) => [38, 41, 43, 45].forEach((m, i) => n('n-contrebasse', m, t + i * 0.2, 0.9 + i * 0.08)),
+    /* Marimba qui dégringole puis remonte. */
+    (t) => suite('n-marimba', [81, 77, 74, 69, 74, 81], t, 0.8, 0.09),
+    /* Vibraphone en accord ouvert. */
+    (t) => suite('n-vibraphone', [62, 69, 72, 76], t, 0.8, 0.13, { d: 1, r: 1 }),
+    /* Célesta, comme une énigme. */
+    (t) => suite('n-celesta', [74, 80, 81, 86], t, 0.75, 0.17),
+    /* La boîte à musique se remonte. */
+    (t) => suite('n-boite', [74, 77, 81, 79, 77, 86], t, 0.7, 0.13),
+    /* Trois coups de cloche. */
+    (t) => { [62, 62, 69].forEach((m, i) => n('n-cloches', m, t + i * 0.34, 0.5 + i * 0.1, { d: 1, r: 1 })); },
+    /* Steel drum chaloupé. */
+    (t) => [[0, 69], [0.17, 72], [0.27, 74], [0.5, 72], [0.66, 81]].forEach(([d, m]) => n('n-steel', m, t + d, 0.75)),
+    /* Guitare grattée. */
+    (t) => { suite('n-nylon', [50, 57, 62, 65, 69], t, 0.7, 0.035, { d: 0.5 }); suite('n-nylon', [52, 57, 62, 67, 73], t + 0.45, 0.8, 0.03, { d: 0.9 }); },
+    /* Un appel de flûte. */
+    (t) => { suite('n-flute', [74, 76, 77], t, 0.6, 0.11, { d: 0.14, r: 0.2 }); n('n-flute', 81, t + 0.36, 0.75, { d: 0.8 }); },
+    /* La flûte de Pan répond à une timbale. */
+    (t) => { play('timbales', 38, t, 0.45); suite('n-pan', [69, 74, 72, 69], t + 0.22, 0.7, 0.17); },
+    /* Ocarina espiègle. */
+    (t) => [[0, 77], [0.13, 74], [0.26, 77], [0.46, 81]].forEach(([d, m]) => n('n-ocarina', m, t + d, 0.6, { d: 0.16, r: 0.3 })),
+    /* Piano électrique feutré. */
+    (t) => { suite('n-epiano', [62, 65, 69, 72, 76], t, 0.7, 0.04, { d: 1, r: 0.9 }); n('n-contrebasse', 38, t, 0.8); },
+    /* Cuivres graves qui menacent. */
+    (t) => { play('tuba', 38, t, 0.4, { d: 0.45 }); play('trombone', 50, t + 0.45, 0.4, { d: 0.8 }); play('tambour-doux', null, t + 0.45, 0.45); },
+    /* Le basson se faufile. */
+    (t) => [[0, 50], [0.18, 53], [0.3, 52], [0.42, 45]].forEach(([d, m]) => play('basson', m, t + d, 0.45, { d: 0.16, r: 0.15 })),
+    /* Tambours qui roulent vers le choc. */
+    (t) => { [0, 0.2, 0.34, 0.45, 0.54, 0.62, 0.69].forEach((d, i) => play('tambour-doux', null, t + d, 0.25 + i * 0.06)); play('crash', null, t + 0.82, 0.2, { wet: 0.5 }); play('timbales', 38, t + 0.82, 0.6); },
   ];
+  mx.intros = intros;
+  /* Toutes les intros passent avant qu'une seule revienne, même d'une visite à l'autre. */
+  const tirerIntro = () => {
+    let reste = []; try { reste = JSON.parse(localStorage.getItem('certifclaude.intros')) || []; } catch { reste = deckIntro; }
+    reste = reste.filter((i) => i < intros.length); if (!reste.length) { reste = intros.map((_, i) => i).filter((i) => i !== derniere); for (let i = reste.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [reste[i], reste[j]] = [reste[j], reste[i]]; } }
+    derniere = reste.pop(); deckIntro = reste; try { localStorage.setItem('certifclaude.intros', JSON.stringify(reste)); } catch { /* stockage bloqué */ } return intros[derniere];
+  };
   const fx = {
     jokes,
     tap: (t) => note(stroll(), t, 0.3),
@@ -157,7 +207,7 @@ function effects(mx) {
     confetti: (t, d) => { if (!d.pluie) return harpe(t, [62, 66, 69, 74, 78], 0.2, 0.045); play('crash', null, t, 0.16, { wet: 0.5 }); harpe(t, [50, 57, 62, 66, 69, 74, 78, 81, 86], 0.42, 0.05); [86, 81, 90, 86].forEach((m, i) => piano(m, t + 0.55 + i * 0.17, 0.16, { d: 1, wet: 1 })); },
     /* Roulement, cymbale qui monte, et l'octave grave tombe avec la première question. */
     /* L'intro change d'une fois à l'autre : jamais deux fois la même de suite. */
-    'quiz-start': (t) => { let n; do n = Math.floor(r() * intros.length); while (n === derniere); derniere = n; intros[n](t); },
+    'quiz-start': (t) => tirerIntro()(t),
     'quiz-end': (t, d) => {
       const s = d.score ?? 1;
       if (s >= 0.8) { play('cymbale', null, t, 0.34, { off: 2.0, d: 1.25, sw: 0.95, r: 0.4 }); tutti(t, CADENCE[0], 0.62, 0.55, { cor: 0.28, tb: 0.26 }); tutti(t + 0.62, CADENCE[1], 0.7, 0.55, { cor: 0.32, tb: 0.3 }); tutti(t + 1.24, CADENCE[4], 0.85, 3, { cor: 0.42, tb: 0.5 }); play('crash', null, t + 1.24, 0.42); arco('violons', 78, t + 1.3, 0.24, 2.8, { a: 0.3 }); harpe(t + 1.35, [62, 66, 69, 74, 78, 81, 86], 0.34, 0.07); }
