@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="b05504684a5a">
+<meta name="version" content="b8e6db4d6f3d">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro et 48 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
@@ -156,7 +156,7 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .box.trap .box-t span{display:block;font-size:.9rem;font-weight:500;font-stretch:100%;margin-bottom:.15rem}.box.case .box-t span,.box.example .box-t span,.box.note .box-t span{display:block;font-size:.9rem;font-weight:500;font-stretch:100%;color:var(--ink-2);margin-bottom:.15rem}.box .tw,.box pre.code{margin:.9rem 0}
 details.box{padding:0;background:none;box-shadow:inset 0 0 0 1px var(--line)}details.box summary{padding:.9rem 1.2rem;font-weight:640;min-height:48px}details.box>div{padding:.1rem 1.2rem .4rem}
 .src{font-size:.95rem;color:var(--ink-2);border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem}.src summary{font-weight:640;min-height:44px}.src ul{margin:.4rem 0}
-.pn{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2.2rem}.pn a{display:flex;align-items:center;gap:1rem;text-decoration:none;line-height:1.3;padding:.9rem 1rem;border-radius:16px;font-weight:640;background:var(--surface)}.pn a:hover{background:var(--surface-2)}.pn .neon{width:3.6rem;height:3.6rem;flex:none}.pn small{display:block;color:var(--ink-2);font-weight:460}.pn a:last-child:not(:first-child),.pn a.dr{justify-content:flex-end;text-align:right;grid-column:2}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2.2rem}.pn.seul{grid-template-columns:minmax(0,1fr);margin:-1rem 0 2.4rem}.pn a{display:flex;align-items:center;gap:1rem;text-decoration:none;line-height:1.3;padding:.9rem 1rem;border-radius:16px;font-weight:640;background:var(--surface)}.pn a:hover{background:var(--surface-2)}.pn .neon{width:3.6rem;height:3.6rem;flex:none}.pn small{display:block;color:var(--ink-2);font-weight:460}.pn a:last-child:not(:first-child),.pn a.dr{justify-content:flex-end;text-align:right;grid-column:2}
 .rev{opacity:0;transform:translateY(26px)}.rev.la{opacity:1;transform:none;animation:la .5s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0)*50ms)}@keyframes la{from{opacity:0;transform:translateY(26px)}}.flip.rev.la.on{transform:rotateY(180deg)}
 
 /* Programme */
@@ -25675,6 +25675,7 @@ function exams() {
   const p = page(`<h1>Examens blancs</h1><p class="lead">70 questions en 120 minutes, avec la répartition officielle des domaines. Énoncés en anglais, comme le jour J, corrections en français.</p>
     ${cx ? `<div class="verdict"><b>${e(cx.title)} en cours.</b> ${Object.keys(c.a).length} réponses sur ${cx.questions.length}, ${Math.max(0, Math.ceil((DUR - c.used) / 60))} minutes restantes.<p class="row" style="margin:.7rem 0 0"><a class="btn pri" href="#/passer">Reprendre</a></p></div>` : ''}
     <div class="jouets lib">${D.exams.map((x) => { const h1 = S.exams.filter((r) => r.id === x.id); const b = Math.max(0, ...h1.map((r) => r.g / r.n)); return `<button class="jouet ${x.exam}" data-x="${x.id}">${signe(b >= 0.8 ? 'trophee' : x.exam === 'A' ? 'pont' : 'terminal', { c: x.exam === 'A' ? 'violet' : 'orange' })}<span class="chip ${x.exam}">${D.bp[x.exam].code}</span><h3>${e(x.title)}</h3><p>${h1.length ? `Meilleur résultat : ${pct(b)} en ${pl(h1.length, 'passage')}` : 'Pas encore passé'}</p></button>`; }).join('')}</div>
+    <div class="pn seul"><a href="#/examen">${signe('tampon', { c: 'rose' })}<span>L'examen en clair<small>Format, seuil, prix et comment gérer tes deux heures</small></span></a></div>
     <h2>Lire ton résultat</h2><p>Le seuil officiel est de 720 sur une échelle de 100 à 1 000. Cette échelle est calibrée par Anthropic et Pearson, donc 720 <b>ne veut pas dire</b> 72\u00a0% de bonnes réponses. Garde une marge : vise au moins 80\u00a0% ici, et aucun domaine sous 65\u00a0%.</p>
     <p>À l'examen réel, 10 questions sur 70 ne comptent pas et rien ne les signale. Ici, les 70 comptent.</p>
     ${S.exams.length ? `<h2>Tes passages</h2><div class="tw"><table><thead><tr><th>Examen</th><th>Date</th><th>Résultat</th><th></th></tr></thead><tbody>${S.exams.map((r, i) => `<tr><td>${e(D.exams.find((x) => x.id === r.id)?.title || r.id)}</td><td>${new Date(r.t).toLocaleDateString('fr-FR')}</td><td>${r.g}/${r.n} (${pct(r.g / r.n)})</td><td><a href="#/resultat/${i}">Voir la correction</a></td></tr>`).reverse().join('')}</tbody></table></div>` : ''}${FOOT}`, true);
