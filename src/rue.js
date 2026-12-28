@@ -48,7 +48,7 @@ globalThis.RUE = (() => {
       if (prise) { const n = performance.now(); bouge = Math.max(bouge, Math.abs(e.clientX - prise.x)); if (bouge > 5) { toile.classList.add('prise'); v.etat.cam = prise.cam - (e.clientX - prise.x); v.borne(); prise.v = 0.7 * prise.v + 0.3 * (-(e.clientX - prise.px) / Math.max(1, n - prise.t)) * 1000; if (calme) peint(0); } prise.px = e.clientX; prise.t = n; actif = t; }
       else if (e.pointerType === 'mouse') { const i = sous(e); toile.classList.toggle('vise', i >= 0); if (i >= 0 && i !== vise) choisis(i); if (i >= 0) montre(true); else if (!entre(e)) montre(false); }
     });
-    const lache = (e) => { if (!prise) return; if (bouge < 6 && e.type === 'pointerup') { const i = sous(e); if (i >= 0) { if (i === vise) o.entre(i); else choisis(i); } } else elan = performance.now() - prise.t < 80 ? borne(prise.v, -2600, 2600) : 0; prise = null; toile.classList.remove('prise'); };
+    const lache = (e) => { if (!prise) return; if (bouge < 6 && e.type === 'pointerup') { const i = sous(e); if (i >= 0) { if (i === vise) o.entre(i); else { choisis(i); document.dispatchEvent(new CustomEvent('cc:sfx', { detail: { name: 'batiment' } })); } } } else elan = performance.now() - prise.t < 80 ? borne(prise.v, -2600, 2600) : 0; prise = null; toile.classList.remove('prise'); };
     ecoute(toile, 'pointerup', lache); ecoute(toile, 'pointercancel', lache);
     ecoute(toile, 'pointerleave', (e) => { if (e.relatedTarget && etiq.contains(e.relatedTarget)) return; montre(false); });
     ecoute(etiq, 'pointerenter', (e) => { if (e.pointerType === 'mouse') montre(true); });
