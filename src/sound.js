@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['n-pizzicato', 'piano-doux', 'harpe', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['n-pizzicato', 'entree', 'piano-doux', 'harpe', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
@@ -103,6 +103,7 @@ function effects(mx) {
     const g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.004, d: 0.22, r: 0.75, wet: 0.28, ...o };
     return play(touche, m - (BAS[touche] || 0), t, v * g * wob(), p) || play('n-pizzicato', m, t, v * 2.1, p);
   };
+  let porte = -1;
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
   /* Les moqueries, jouées très sérieusement par l'orchestre. Chacune rend sa durée. */
   const jokes = {
@@ -200,6 +201,9 @@ function effects(mx) {
     close: (t) => { note(69, t, 0.24); note(62, t + 0.08, 0.26); },
     door: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
     flip: (t) => note(stroll(), t, 0.26),
+    /* Sur l'accueil, toucher un bâtiment fait tinter l'instrument de la page, tout bas ; y entrer ouvre une porte de boutique, jamais deux fois la même. */
+    batiment: (t) => note(stroll(), t, 0.13, { d: 0.14, r: 0.5 }),
+    entree: (t) => { let k; do k = Math.floor(r() * 5); while (k === porte); porte = k; play('entree', k, t, 0.42, { wet: 0.16 }); },
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
     /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
@@ -421,10 +425,15 @@ document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail |
 /* La piste suivante se charge dès qu'on arrive sur une page de grand QCM. */
 window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /entrainement|examen|passer/.test(location.hash)) preparerPiste(); });
 window.addEventListener('hashchange', () => changerTouche());
+/* On entre dans un bâtiment : une leçon, ou la série de cartes d'une leçon. */
+const BATIMENT = /#\/(m\/|flashcards\/(?!serie))[\w-]+/;
+window.addEventListener('hashchange', (ev) => { const a = BATIMENT.exec(ev.oldURL || '')?.[0], b = BATIMENT.exec(ev.newURL || '')?.[0]; if (b && a !== b) { forts++; sound('entree'); } });
 window.addEventListener('hashchange', () => { if (mu?.on && !quiz) mu.stop(now(), 0.4); });
 
 /* Les clics ordinaires, reconnus à ce qu'on touche. data-sfx="none" rend muet, data-sfx="flip" force un son. */
 document.addEventListener('click', (ev) => {
+  /* Le lien qui mène à un bâtiment se tait : c'est la porte qu'on entend. */
+  if (ev.target.closest?.('a[href]') && BATIMENT.test(ev.target.closest('a[href]').getAttribute('href'))) return;
   const el = ev.target.closest?.('button,a[href],summary,[role=button],[role=radio],[role=checkbox],[data-sfx],input[type=checkbox],input[type=radio]'); if (!el || el.disabled || el.id === 'son') return;
   const want = el.closest('[data-sfx]')?.dataset.sfx; if (want === 'none' || Date.now() - lastTap < 25) return; lastTap = Date.now();
   if (want) return sound(want);
