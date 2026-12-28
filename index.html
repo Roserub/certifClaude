@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="b27dd6433505">
+<meta name="version" content="e21b176555dd">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro et 48 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
@@ -135,6 +135,8 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}.row.end{justify-content:flex-end}
 .entre{animation:entre .42s cubic-bezier(.2,.9,.3,1) backwards}@keyframes entre{from{opacity:0;transform:translateY(16px)}}.secoue{animation:secoue .42s}@keyframes secoue{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .fin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem 1.8rem;align-items:center}.fin>.neon{width:clamp(90px,12vw,150px);height:auto}.fin h3,.fin h1{margin:0 0 .5rem}.fin h3{font-size:clamp(1.6rem,3vw,2.4rem)}
+/* Fin d'un bâtiment : le menu en avant, le bâtiment suivant à côté, rejouer en dessous. */
+.fin-acts{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:.7rem}.fin-acts>[data-z],.fin-acts>a:only-of-type{grid-column:1/-1}#deck>.q+.fin{margin-top:1.6rem;padding-top:1.6rem;border-top:1px solid var(--line)}
 .verdict{border-left:0;border-radius:16px;padding:1.1rem 1.3rem;background:var(--surface);margin:1.2rem 0}.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{border-top:1px solid var(--line);padding:1.8rem 0}#cor .q-s{font-size:1.12rem}
 
@@ -213,7 +215,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .ville{height:calc(100svh - var(--bas));min-height:540px}.bord{bottom:.7rem}.bord .grow{display:none}.bord #go{order:1;margin:0 auto}.bord [data-s="-1"]{order:0}.bord [data-s="1"]{order:2}.ville::before{background:linear-gradient(rgb(12 6 26/.5),transparent 46%)}
   .tete{padding-top:1.6rem;padding-bottom:1.6rem;grid-template-columns:minmax(0,1fr)}.neons{order:-1;gap:1rem}.tete.etroit .neons button{display:block}.neons button{width:60px}.neons button::before{height:60px}
   .neons.une{display:none}#flips{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.flip{min-height:13.5rem}.flip>span{padding:.9rem}.flip .f1 .neon{width:4.8rem;height:4.8rem}.flip .f1 b{font-size:1.02rem}.flip .f2{font-size:.91rem;line-height:1.36;padding:.85rem}.porte{min-height:6rem}
-  .next .btn{flex:1 1 auto}.pn{grid-template-columns:minmax(0,1fr)}.pn a:last-child:not(:first-child),.pn a.dr{grid-column:1}.fin{grid-template-columns:minmax(0,1fr)}.plan>li{grid-template-columns:1fr;gap:.2rem}.jouets.lib{grid-template-columns:repeat(2,minmax(0,1fr))}.jouet{padding:.8rem .2rem}
+  .next .btn{flex:1 1 auto}.pn{grid-template-columns:minmax(0,1fr)}.pn a:last-child:not(:first-child),.pn a.dr{grid-column:1}.fin{grid-template-columns:minmax(0,1fr)}.fin-acts{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}.fin-acts .btn{padding-inline:.35rem;font-size:.97rem;text-align:center}.plan>li{grid-template-columns:1fr;gap:.2rem}.jouets.lib{grid-template-columns:repeat(2,minmax(0,1fr))}.jouet{padding:.8rem .2rem}
   .map{flex-direction:column;gap:.9rem}.map-d{flex:none!important;width:100%!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(2.6rem,1fr))}.map-c{min-height:40px}.map-l{grid-column:1/-1;order:-1;margin:0}.map-l b{display:inline;margin-right:.35rem}
   .cours>.between{margin-bottom:1.1rem}.cours>.between h2{margin-bottom:.4rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
@@ -25496,10 +25498,16 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
-      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok); const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${line.length ? (ok ? 'Allumer la suivante' : 'Me venger') : 'Voir le résultat'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
+      onDone: (ok) => { line.shift(); if (!ok) line.splice(Math.min(3, line.length), 0, q); onDone?.(ok);
+        /* Dernière fenêtre : la fin vient sans bouton, sous l'explication qui reste à lire. Le temps que la fenêtre s'allume. */
+        if (!line.length) return void setTimeout(() => box.isConnected && finish(true), 700);
+        const r = h(`<div class="row next entre"><button class="btn pri" data-n data-sfx="suite">${ok ? 'Allumer la suivante' : 'Me venger'}</button>${!ok && door?.(q) ? `<button class="btn" data-d>${signe('porte')}Revoir ce point dans la leçon</button>` : ''}</div>`);
         const b = $('[data-n]', r), d = $('[data-d]', r); b.onclick = show; if (d) d.onclick = () => { show(); door(q, true); }; $('.ver', el).append(r); b.focus({ preventScroll: true }); } });
     el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
-  const finish = () => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false; box.innerHTML = `<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="row">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`; suivre(box.firstElementChild); $('[data-z]', box).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); }; };
+  const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
+    $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    if (dessous) { box.append(f); $('a', f)?.focus({ preventScroll: true }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'], 'fiche-de-revision': ['liste', 'Tout tient sur une page'] };
@@ -25571,7 +25579,7 @@ function moduleView(id, anchor) {
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: nx ? `<a class="btn pri" href="#/m/${nx}">Bâtiment suivant</a>` : '<a class="btn pri" href="#/">Voir la ville</a>' } });
+    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: `<a class="btn pri" href="#/">Retour au menu</a>${nx ? `<a class="btn" href="#/m/${nx}">Bâtiment suivant</a>` : ''}` } });
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
