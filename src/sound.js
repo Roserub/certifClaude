@@ -14,7 +14,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['t-inter', 't-bouton', 't-tac', 't-meca', 'piano-doux', 'pizz', 'harpe', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
@@ -27,7 +27,7 @@ async function load(list) {
 }
 /* Les autres musiques de stress ne sont pas dans la page : elles se chargent à la demande (et le service worker les garde pour le hors-ligne).
    l : durée de la boucle ; g : correction de niveau. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
-const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }, { i: 'qcm-tambours', n: 'Tambours', l: 28.1173, g: 1.08 }, { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05 }, { i: 'qcm-neon', n: 'Néon', l: 42.4139, g: 1.2 }, { i: 'qcm-cathedrale', n: 'Cathédrale', l: 61.9943, g: 1.33 }, { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25 }, { i: 'qcm-armies', n: 'Five Armies', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-prelude', n: 'Prelude and Action', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-volatile', n: 'Volatile Reaction', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crypto', n: 'Crypto', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-child', n: 'Darkest Child', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-heroic', n: 'Heroic Age', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-achilles', n: 'Achilles', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-clash', n: 'Clash Defiant', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crusade', n: 'Crusade', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-faceoff', n: 'Faceoff', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-lead', n: 'Take the Lead', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-hitman', n: 'Hitman', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-teeth', n: 'Clenched Teeth', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-getaway', n: 'Mistake the Getaway', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-chase', n: 'Chase', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-legend', n: 'Truth of the Legend', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-reality', n: 'Hiding Your Reality', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crisis', n: 'Crisis', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }];
+const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }, { i: 'qcm-tambours', n: 'Tambours', l: 28.1173, g: 1.08 }, { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05 }, { i: 'qcm-neon', n: 'Néon', l: 42.4139, g: 1.2 }, { i: 'qcm-cathedrale', n: 'Cathédrale', l: 61.9943, g: 1.33 }, { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25 }, { i: 'qcm-armies', n: 'Five Armies', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-prelude', n: 'Prelude and Action', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-volatile', n: 'Volatile Reaction', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crypto', n: 'Crypto', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-child', n: 'Darkest Child', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-heroic', n: 'Heroic Age', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-achilles', n: 'Achilles', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-clash', n: 'Clash Defiant', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crusade', n: 'Crusade', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-faceoff', n: 'Faceoff', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-lead', n: 'Take the Lead', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-hitman', n: 'Hitman', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-teeth', n: 'Clenched Teeth', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-getaway', n: 'Mistake the Getaway', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-chase', n: 'Chase', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-legend', n: 'Truth of the Legend', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-reality', n: 'Hiding Your Reality', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crisis', n: 'Crisis', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-nerves', n: 'Nerves', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-colossus', n: 'Colossus', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-rising', n: 'Rising Game', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-launch', n: 'At Launch', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-exotic', n: 'Exotic Battle', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-defense', n: 'Failing Defense', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }];
 /* r : de vrais morceaux d'un compositeur, en extraits de 45 s, avec le crédit que leur licence demande. Ils restent hors de l'examen blanc. */
 /* Les passages calmes de l'examen blanc. */
 const CALMES = [{ i: 'qcm-calme', n: 'Piano nocturne', l: 26.3007, g: 1.15 }, { i: 'qcm-ville', n: "Ville qui s'allume", l: 29.8684, g: 1.18 }];
@@ -87,22 +87,18 @@ function mixer(ctx, dest = ctx.destination) {
 const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
 /* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
 const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
-/* Les boutons changent d'instrument à chaque page. lo, hi : le registre où l'instrument sonne ; g : son niveau, mesuré pour égaler le piano. */
-const TOUCHES = { piano: null, harpe: { lo: 57, hi: 81, g: 1.4 }, pizz: { lo: 45, hi: 64, g: 1.3 }, spic: { lo: 45, hi: 62, g: 1.25 }, basson: { lo: 41, hi: 57, g: 1.5 }, cors: { lo: 46, hi: 60, g: 1.9 } };
-let touche = Object.keys(TOUCHES)[Math.floor(Math.random() * Object.keys(TOUCHES).length)];
-const changerTouche = (nom) => { const autres = Object.keys(TOUCHES).filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
+/* Les touches sont de vrais bruits enregistrés (domaine public). La famille change à chaque page. */
+const TOUCHES = ['t-inter', 't-bouton', 't-tac', 't-meca'];
+let touche = TOUCHES[Math.floor(Math.random() * TOUCHES.length)];
+const changerTouche = (nom) => { const autres = TOUCHES.filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
 function effects(mx) {
   const { play, piano, arco, bruit } = mx, r = rng(Date.now() & 0xffff); let walk = 3, deck = [], last = '';
   const wob = () => 0.88 + 0.24 * r();
   const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
   const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
   const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
-  /* Une note de bouton, sur l'instrument de la page ; le piano prend le relais tant que ses enregistrements ne sont pas prêts. */
-  const note = (m, t, v, o = {}) => {
-    const x = TOUCHES[touche]; if (!x) return piano(m, t, v, o);
-    let n = m; while (n > x.hi) n -= 12; while (n < x.lo) n += 12;
-    return play(touche, n, t, v * x.g, { a: 0.008, wet: 0.45, ...o }) || piano(m, t, v, o);
-  };
+  /* Un appui : le bruit k de la famille de la page, à peine désaccordé pour ne pas sonner comme une machine. */
+  const clic = (k, t, v, { ton = 0, pan = 0 } = {}) => play(touche, k, t, 1.6 * v * wob(), { cents: ton + (r() - 0.5) * 80, pan, wet: 0.04 });
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
   /* Les moqueries, jouées très sérieusement par l'orchestre. Chacune rend sa durée. */
   const jokes = {
@@ -140,16 +136,16 @@ function effects(mx) {
   ];
   const fx = {
     jokes,
-    tap: (t) => { bruit('feutre', t, 0.34 * wob()); note(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
-    nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; note(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); note(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
-    suite: (t) => { bruit('feutre', t, 0.1 * wob()); note(stroll(), t, 0.045, { d: 0.1, r: 0.2, wet: 0.3 }); },
-    primary: (t) => { bruit('feutre', t, 0.24); [50, 57, [62, 65, 69][Math.floor(r() * 3)]].forEach((m, i) => note(m, t + i * 0.035, 0.14 + 0.012 * i, { d: 0.5, r: 0.6, wet: 0.6 })); },
-    /* Chaque réponse a sa note : A, B, C et D montent l'accord. */
-    option: (t, d) => { const m = [50, 53, 57, 60, 62, 65][clamp(d.index || 0, 0, 5)]; note(m + 12, t, 0.3 * wob(), { d: 0.35, pan: -0.2 + 0.13 * (d.index || 0) }); },
-    open: (t) => { note(62, t, 0.2, { d: 0.15 }); note(69, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
-    close: (t) => { note(69, t, 0.18, { d: 0.15 }); note(62, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
-    door: (t) => { piano(38, t, 0.22, { d: 1.6, r: 1, wet: 0.7 }); piano(45, t, 0.16, { d: 1.6, r: 1, wet: 0.7 }); arco('celli', 50, t, 0.09, 1.3, { a: 0.5 }); harpe(t + 0.06, [57, 62, 64, 65, 69, 74], 0.22, 0.065); },
-    flip: (t) => { bruit('papier', t, 0.5 * wob()); note(stroll(), t + 0.075, 0.2, { d: 0.25, r: 0.5, wet: 0.6 }); },
+    tap: (t) => clic(0, t, 0.3),
+    nav: (t) => clic(1, t, 0.34),
+    suite: (t) => clic(0, t, 0.12),
+    primary: (t) => clic(2, t, 0.4),
+    /* Chaque réponse a sa hauteur : A, B, C et D montent. */
+    option: (t, d) => { const i = clamp(d.index || 0, 0, 5); clic(i % 4, t, 0.36, { ton: i * 110, pan: -0.2 + 0.13 * i }); },
+    open: (t) => clic(3, t, 0.3, { ton: 200 }),
+    close: (t) => clic(3, t, 0.28, { ton: -300 }),
+    door: (t) => { clic(2, t, 0.42, { ton: -500 }); clic(0, t + 0.09, 0.22, { ton: -700 }); },
+    flip: (t) => clic(1, t, 0.3, { ton: 300 }),
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
     /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
