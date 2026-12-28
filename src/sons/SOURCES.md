@@ -14,4 +14,4 @@ L'orchestre joué par-dessus la boucle, le nocturne de la correction et les brui
 
 Touches : piano et harpe ci-dessus ; les autres instruments (`n-*`) viennent de la banque FluidR3_GM (Frank Wen), convertie par B. Gleitzman (midi-js-soundfonts), licence CC BY 3.0. Notes raccourcies et mises au même niveau.
 
-Entrée dans un bâtiment (`entree-*`) : portes de « 100 CC0 SFX #2 » et « 100 CC0 metal and wood SFX », sonnettes de « bell dings/chimes », « pleasing bell » et « doorbell », toutes CC0 sur OpenGameArt, mixées ensemble.
+Entrée dans un bâtiment (`entree-*`) : notes de FluidR3_GM (CC BY 3.0, comme ci-dessus) montées en petits carillons ; le souffle de la porte coulissante est calculé.
