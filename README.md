@@ -38,3 +38,7 @@ npm test        # contrôle, construction, puis test de toutes les pages dans Ch
 Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). Les autres instruments des touches viennent de FluidR3_GM ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). Des extraits de Kevin MacLeod (incompetech.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) passent à l'entraînement. La boucle de piano des QCM est générée par IA avec [Soundza](https://soundza.com/). Détails dans `src/sons/SOURCES.md`.
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE), © 2026 Corentin Ghyselinck. Les sons, les musiques et les polices ne sont pas concernés : ils gardent leurs propres licences ([`src/sons/SOURCES.md`](src/sons/SOURCES.md) pour l'audio, SIL Open Font License pour les polices Mona Sans et JetBrains Mono).
