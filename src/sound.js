@@ -201,7 +201,7 @@ function effects(mx) {
     close: (t) => { note(69, t, 0.24); note(62, t + 0.08, 0.26); },
     door: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
     flip: (t) => note(stroll(), t, 0.26),
-    /* Sur l'accueil, toucher un bâtiment fait tinter l'instrument de la page, tout bas ; y entrer ouvre une porte de boutique, jamais deux fois la même. */
+    /* Sur l'accueil, toucher un bâtiment fait tinter l'instrument de la page, tout bas ; y entrer fait sonner une entrée de boutique douce, sans choc, jamais deux fois la même. */
     batiment: (t) => note(stroll(), t, 0.13, { d: 0.14, r: 0.5 }),
     entree: (t) => { let k; do k = Math.floor(r() * 5); while (k === porte); porte = k; play('entree', k, t, 0.42, { wet: 0.16 }); },
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
