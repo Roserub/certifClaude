@@ -330,8 +330,12 @@ function dress(id, F) {
   for (const sec of $$('section', body)) { if (/s-(minute|fiche|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }
     for (const x of V ? [] : [...sec.children]) { if (/^H[234]$/.test(x.tagName)) { lead = 0; open = false; continue; } const pic = x.matches('.dg,.lab,.box.key,.box.trap,.box.case,.box.example'); if (pic) { open = false; continue; }
       if (!lead || open) { lead++; open = x.tagName === 'P' && /[:\u00a0 ]:$|:$/.test(x.textContent.trim()); continue; } hid.push(x); }
-    const words = hid.reduce((n, x) => n + x.textContent.split(/\s+/).length, 0); if (!V && words < 45) continue; hid.forEach((x) => x.classList.add('more'));
-    const b = document.createElement('button'); b.className = 'fold'; const set = (o) => { hid.forEach((x) => { x.hidden = !o; }); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Replier le détail' : `${V ? 'En plus : texte complet' : 'Lire le détail'} (${Math.max(1, Math.round(words / 180))} min)`; }; b.onclick = () => { const o = b.getAttribute('aria-expanded') === 'true'; set(!o); if (o) sec.scrollIntoView(); }; b.set = set; sec.append(b); set(S.mode === 'txt'); }
+    const words = hid.reduce((n, x) => n + x.textContent.split(/\s+/).length, 0), lire = hid.filter((x) => !x.matches('.dg')).reduce((n, x) => n + (x.textContent.match(/\S+/g)?.length || 0), 0);
+    /* Rien ou presque à lire : pas de bouton, ce qui existe reste affiché. */
+    if (V ? lire < 40 : words < 45) continue; hid.forEach((x) => x.classList.add('more'));
+    const b = document.createElement('button'); b.className = 'fold'; const set = (o) => { hid.forEach((x) => { x.hidden = !o; }); b.setAttribute('aria-expanded', o); b.textContent = o ? 'Replier le détail' : `${V ? 'En plus : texte complet' : 'Lire le détail'} (${Math.max(1, Math.round(words / 180))} min)`; }; b.onclick = () => { set(b.getAttribute('aria-expanded') !== 'true'); }; b.set = set;
+    /* Le bouton précède le texte qu'il ouvre : posé après, le texte se dépliait au-dessus, hors de l'écran du téléphone. */
+    hid[0].before(b); set(S.mode === 'txt'); }
   $$('.dg', main).forEach(move);
 }
 /* Un tableau, un code ou un schéma ne prend le focus que s'il défile vraiment. La taille change aussi à l'ouverture d'une porte ou d'un détail. */
