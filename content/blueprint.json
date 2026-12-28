@@ -1,6 +1,6 @@
 {
   "A": {
-    "code": "CCAR-P", "name": "Architect Professional", "fr": "Architecte",
+    "code": "CCAR-P", "name": "Architect Professional", "fr": "Architecte", "titre": "Claude Certified Architect – Professional",
     "guide": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf",
     "version": "1.1, en vigueur le 7 décembre 2026",
     "domains": [
@@ -53,7 +53,7 @@
     ]
   },
   "D": {
-    "code": "CCDV-P", "name": "Developer Professional", "fr": "Développeur",
+    "code": "CCDV-P", "name": "Developer Professional", "fr": "Développeur", "titre": "Claude Certified Developer – Professional",
     "guide": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf",
     "version": "1.0, en vigueur en novembre 2026",
     "domains": [
