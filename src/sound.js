@@ -87,12 +87,22 @@ function mixer(ctx, dest = ctx.destination) {
 const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
 /* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
 const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
+/* Les boutons changent d'instrument à chaque page. lo, hi : le registre où l'instrument sonne ; g : son niveau, mesuré pour égaler le piano. */
+const TOUCHES = { piano: null, harpe: { lo: 57, hi: 81, g: 1.4 }, pizz: { lo: 45, hi: 64, g: 1.3 }, spic: { lo: 45, hi: 62, g: 1.25 }, basson: { lo: 41, hi: 57, g: 1.5 }, cors: { lo: 46, hi: 60, g: 1.9 } };
+let touche = Object.keys(TOUCHES)[Math.floor(Math.random() * Object.keys(TOUCHES).length)];
+const changerTouche = (nom) => { const autres = Object.keys(TOUCHES).filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
 function effects(mx) {
   const { play, piano, arco, bruit } = mx, r = rng(Date.now() & 0xffff); let walk = 3, deck = [], last = '';
   const wob = () => 0.88 + 0.24 * r();
   const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
   const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
   const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
+  /* Une note de bouton, sur l'instrument de la page ; le piano prend le relais tant que ses enregistrements ne sont pas prêts. */
+  const note = (m, t, v, o = {}) => {
+    const x = TOUCHES[touche]; if (!x) return piano(m, t, v, o);
+    let n = m; while (n > x.hi) n -= 12; while (n < x.lo) n += 12;
+    return play(touche, n, t, v * x.g, { a: 0.008, wet: 0.45, ...o }) || piano(m, t, v, o);
+  };
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
   /* Les moqueries, jouées très sérieusement par l'orchestre. Chacune rend sa durée. */
   const jokes = {
@@ -130,16 +140,16 @@ function effects(mx) {
   ];
   const fx = {
     jokes,
-    tap: (t) => { bruit('feutre', t, 0.34 * wob()); piano(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
-    nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; piano(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); piano(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
-    suite: (t) => { bruit('feutre', t, 0.1 * wob()); piano(stroll(), t, 0.045, { d: 0.1, r: 0.2, wet: 0.3 }); },
-    primary: (t) => { bruit('feutre', t, 0.24); roll(t, [50, 57, [62, 65, 69][Math.floor(r() * 3)]], 0.16, 0.035, { d: 0.5, r: 0.6, wet: 0.6 }); },
+    tap: (t) => { bruit('feutre', t, 0.34 * wob()); note(stroll(), t, 0.17 * wob(), { d: 0.12, r: 0.22, wet: 0.4 }); },
+    nav: (t) => { bruit('feutre', t, 0.4 * wob()); const m = stroll() - 12; note(m, t, 0.24, { d: 0.35, r: 0.5, wet: 0.6 }); note(m + (m % 12 === 5 || m % 12 === 0 ? 7 : 12), t + 0.06, 0.17, { d: 0.35, r: 0.5, wet: 0.6 }); },
+    suite: (t) => { bruit('feutre', t, 0.1 * wob()); note(stroll(), t, 0.045, { d: 0.1, r: 0.2, wet: 0.3 }); },
+    primary: (t) => { bruit('feutre', t, 0.24); [50, 57, [62, 65, 69][Math.floor(r() * 3)]].forEach((m, i) => note(m, t + i * 0.035, 0.14 + 0.012 * i, { d: 0.5, r: 0.6, wet: 0.6 })); },
     /* Chaque réponse a sa note : A, B, C et D montent l'accord. */
-    option: (t, d) => { const m = [50, 53, 57, 60, 62, 65][clamp(d.index || 0, 0, 5)]; play('pizz', m, t, 0.55 * wob(), { pan: -0.2 + 0.13 * (d.index || 0), wet: 0.35 }); piano(m + 12, t, 0.12, { d: 0.2, wet: 0.4 }); },
-    open: (t) => { piano(62, t, 0.2, { d: 0.15 }); piano(69, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
-    close: (t) => { piano(69, t, 0.18, { d: 0.15 }); piano(62, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
+    option: (t, d) => { const m = [50, 53, 57, 60, 62, 65][clamp(d.index || 0, 0, 5)]; note(m + 12, t, 0.3 * wob(), { d: 0.35, pan: -0.2 + 0.13 * (d.index || 0) }); },
+    open: (t) => { note(62, t, 0.2, { d: 0.15 }); note(69, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
+    close: (t) => { note(69, t, 0.18, { d: 0.15 }); note(62, t + 0.08, 0.2, { d: 0.3, wet: 0.5 }); },
     door: (t) => { piano(38, t, 0.22, { d: 1.6, r: 1, wet: 0.7 }); piano(45, t, 0.16, { d: 1.6, r: 1, wet: 0.7 }); arco('celli', 50, t, 0.09, 1.3, { a: 0.5 }); harpe(t + 0.06, [57, 62, 64, 65, 69, 74], 0.22, 0.065); },
-    flip: (t) => { bruit('papier', t, 0.5 * wob()); piano(stroll(), t + 0.075, 0.2, { d: 0.25, r: 0.5, wet: 0.6 }); },
+    flip: (t) => { bruit('papier', t, 0.5 * wob()); note(stroll(), t + 0.075, 0.2, { d: 0.25, r: 0.5, wet: 0.6 }); },
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
     'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
     /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
@@ -255,7 +265,7 @@ function music(mx, light = () => 0) {
   return api;
 }
 
-const CORE = { PISTES, CALMES, charger, SR, load, banque, mixer, effects, music };
+const CORE = { TOUCHES, changerTouche, PISTES, CALMES, charger, SR, load, banque, mixer, effects, music };
 if (typeof document === 'undefined' || typeof window === 'undefined') { globalThis.CCSON = CORE; return; }
 window.CCSON = CORE;
 
@@ -360,6 +370,7 @@ document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail |
 
 /* La piste suivante se charge dès qu'on arrive sur une page de grand QCM. */
 window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /entrainement|examen|passer/.test(location.hash)) preparerPiste(); });
+window.addEventListener('hashchange', () => changerTouche());
 window.addEventListener('hashchange', () => { if (mu?.on && !quiz) mu.stop(now(), 0.4); });
 
 /* Les clics ordinaires, reconnus à ce qu'on touche. data-sfx="none" rend muet, data-sfx="flip" force un son. */
