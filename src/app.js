@@ -479,9 +479,11 @@ if (!FRAMED && isSecureContext && location.protocol !== 'file:' && 'serviceWorke
     maj.disabled = true; maj.classList.add('tourne');
     try {
       const r = await fetch('./', { cache: 'reload' }); if (!r.ok) throw new Error(r.status);
+      const enLigne = (await r.clone().text()).match(/<meta name="version" content="(\w+)">/)?.[1];
       await (await caches.open('certif-claude')).put('./', r);
       await navigator.serviceWorker.getRegistration().then((g) => g?.update()).catch(() => { /* la page neuve est déjà là */ });
-      location.reload();
+      if (enLigne !== $('meta[name=version]').content) return location.reload();
+      maj.disabled = false; maj.classList.remove('tourne', 'neuve'); dit('Tu as déjà la dernière version.');
     } catch { maj.disabled = false; maj.classList.remove('tourne'); dit('Impossible de mettre à jour. Vérifie ta connexion.'); }
   };
 }
