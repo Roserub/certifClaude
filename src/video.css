@@ -119,7 +119,8 @@
 .v-apres{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:center;gap:.7rem;flex-wrap:wrap}
 .v-st{margin:0;padding:.6rem 1rem .2rem;min-height:3.9em;text-align:center;font-size:1.05rem;line-height:1.42;text-wrap:balance}
 .v-st[hidden]{display:none}
-.vp.charge .v-st::after{content:"La voix arrive…";color:var(--ink-2)}
+.v-msg{margin:0;padding:.6rem 1rem 0;text-align:center;color:var(--ink-2)}
+.v-msg[hidden]{display:none}
 .v-barre{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .7rem;padding:.5rem .7rem .7rem}
 .v-barre button{border:0;background:none;color:var(--ink);cursor:pointer;font:inherit;border-radius:10px;min-width:44px;height:44px;display:grid;place-items:center;padding:0 .4rem}
 .v-barre button[hidden]{display:none}
@@ -136,7 +137,7 @@
 .v-vit{display:flex;gap:2px;padding:2px;border-radius:12px;background:#1b0f33}
 .v-barre .v-vit button{min-width:46px;height:40px;font-size:.9rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .v-barre .v-vit button[aria-pressed=true]{background:var(--lampe);color:#2b1040}
-.v-barre .v-cc{font-size:.85rem;font-weight:800}.v-barre .v-cc[aria-pressed=false]{color:#8568b8;text-decoration:line-through}
+.v-barre .v-cc{font-size:.85rem;font-weight:800;color:var(--ink-2);box-shadow:inset 0 0 0 1.5px #4d3680}.v-barre .v-cc[aria-pressed=true]{background:var(--lampe);color:#2b1040;box-shadow:none}
 .v-credit{margin:.45rem .2rem 0;font-size:.8rem;color:var(--ink-2);text-align:right}
 @media(max-width:600px){.video{width:auto;margin-inline:calc(6px - var(--g))}.vp{border-radius:12px}.v-ligne{flex-basis:calc(100% - 170px)}.v-vit{margin-right:auto}.v-st{font-size:1rem;min-height:5.4em}.v-credit{margin-right:12px}}
 @media print{.video{display:none}}

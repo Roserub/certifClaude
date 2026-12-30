@@ -272,7 +272,7 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  const film = D.videos?.[id] ? VIDEO.monte($('#video'), D.videos[id], { mur: SCENE.mur, vitesse: S.vitesse, choisit: (v) => { S.vitesse = v; save(); }, lance: () => { tais(); sfx('quiz-leave'); }, fin: () => glisse($('.coupure')) }) : null;
+  const film = D.videos?.[id] ? VIDEO.monte($('#video'), D.videos[id], { mur: SCENE.mur, vitesse: S.vitesse, choisit: (v) => { S.vitesse = v; save(); }, sousTitres: !!S.sousTitres, choisitST: (v) => { S.sousTitres = v; save(); }, lance: () => { tais(); sfx('quiz-leave'); }, fin: () => glisse($('.coupure')) }) : null;
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) film.pause(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', film.pause)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
