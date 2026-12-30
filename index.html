@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="0b5f2fd4dd21">
+<meta name="version" content="1b9d733f4471">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro et 48 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
@@ -232,7 +232,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 #sound-slot{position:relative;display:inline-flex}.son-dit{position:absolute;top:calc(100% + .4rem);left:50%;translate:-50% -.4rem;white-space:nowrap;background:#fff0e2;color:#2b1040;font-size:.9rem;font-weight:640;line-height:1;padding:.55rem .8rem;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s}.son-dit.la{opacity:1;translate:-50% 0}
 
 @media(max-width:1340px){.liens a{padding:.55rem .5rem}}
-/* Barre du haut : aucun bouton ne sort de l'écran ni ne s'écrase, quels que soient le compteur et la série. Les liens sans place passent à la ligne, hors de vue : « Plan » les garde tous. */
+/* Barre du haut : aucun bouton ne sort de l'écran ni ne s'écrase, quels que soient le compteur et la série. Les liens sans place passent à la ligne, hors de vue : « Menu » les garde tous. */
 .top>.brand,.top>.score,.top>.btn,.top>#sound-slot,.top .ic{flex:none}
 @media(min-width:1001px){.top>.grow{display:none}.top>.liens{flex:1;min-width:0;flex-wrap:wrap;align-content:flex-start;row-gap:16px;height:44px;overflow:clip;overflow-clip-margin:6px}}
 @media(max-width:1000px){.liens{display:none}}
@@ -508,9 +508,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   <button class="btn sm ghost ic" id="maj" aria-label="Mettre à jour" title="Mettre à jour" hidden><svg viewBox="0 0 24 24"><path d="M19.5 12a7.500 7.500 0 1 1-2.2-5.300M17.800 2.800v4.400h-4.400"/></svg></button>
   <button class="btn sm ghost ic" id="search-open" aria-label="Chercher une notion"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <span id="sound-slot"></span>
-  <button class="btn sm ghost" id="menu" data-menu aria-expanded="false" aria-controls="side">Plan</button>
+  <button class="btn sm ghost" id="menu" data-menu aria-expanded="false" aria-controls="side">Menu</button>
 </header>
-<nav class="side" id="side" aria-label="Plan du site"></nav>
+<nav class="side" id="side" aria-label="Menu du site"></nav>
 <main id="main" tabindex="-1"><noscript><p class="page">Cette page a besoin de JavaScript pour afficher le cours, les QCM et ta progression.</p></noscript></main>
 <p class="auteur no-print">Fait par Claude, pour Claude, avec Claude. <span>Relu (vite fait) par <a href="https://www.linkedin.com/in/corentin-ghyselinck" target="_blank" rel="noopener">Corentin Ghyselinck</a>.</span></p>
 <nav class="tabs no-print" aria-label="Navigation du téléphone">
@@ -518,7 +518,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   <button data-jeu="tout"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3"/></svg>Au hasard</button>
   <a href="#/flashcards" data-r="flashcards"><svg viewBox="0 0 24 24"><path d="M7 3h13v14H7z"/><path d="M4 7v14h13"/></svg>Cartes</a>
   <a href="#/examens-blancs" data-r="examens-blancs"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.500 2.500h5"/></svg>Examens</a>
-  <button data-menu aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Plan</button>
+  <button data-menu aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Menu</button>
 </nav>
 <p class="dit no-print" id="dit" role="status"></p>
 <dialog id="jeu" class="jeu-d" aria-label="Question surprise"><button class="btn sm" id="jeu-x">Fermer</button><div id="jeu-b"></div></dialog>
@@ -25670,7 +25670,7 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
 const LINKS = [['', 'La ville'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['entrainement', 'Entraînement ciblé'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
-  side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Plan</h2>
+  side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = r[0] === 'm' && ms.includes(r[1]);
@@ -25683,7 +25683,7 @@ side.addEventListener('click', (ev) => {
 const menus = $$('[data-menu]'); let scrim;
 const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
 function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; }
-menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le plan'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); }; });
+menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); }; });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(); });
 
 /* ---------- Question ---------- */
@@ -25987,7 +25987,7 @@ function neonise(fig, svg) {
     g.innerHTML = `<circle class="m1" r="13"/><circle class="m2" r="7.500"/><circle class="m3" r="3.400"/><animateMotion dur="${dur}s" begin="${deb}s" repeatCount="indefinite" path="${d}" keyTimes="${kt}" keyPoints="${kp}" calcMode="linear"/><animate attributeName="opacity" dur="${dur}s" begin="${deb}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${op}" values="${a > 0 ? '0;1;0;0' : '1;0;0'}"/>`; svg.append(g); });
 }
 
-/* Une certification à la fois : celle de l'adresse, sinon celle choisie dans le plan. */
+/* Une certification à la fois : celle de l'adresse, sinon celle choisie dans le menu. */
 function programme() {
   const cur = D.bp[route()[1]] ? route()[1] : S.filter === 'D' ? 'D' : 'A';
   page(`<h1>Le programme officiel, objectif par objectif</h1><p class="lead">Les 64 objectifs des deux guides d'examen, reformulés en français, avec les modules qui les enseignent et ta maîtrise actuelle.</p>
