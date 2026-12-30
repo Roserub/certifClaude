@@ -59,7 +59,7 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
 const LINKS = [['', 'La ville'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['entrainement', 'Entraînement ciblé'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
-  side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Plan</h2>
+  side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = r[0] === 'm' && ms.includes(r[1]);
@@ -72,7 +72,7 @@ side.addEventListener('click', (ev) => {
 const menus = $$('[data-menu]'); let scrim;
 const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
 function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; }
-menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le plan'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); }; });
+menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); }; });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(); });
 
 /* ---------- Question ---------- */
@@ -376,7 +376,7 @@ function neonise(fig, svg) {
     g.innerHTML = `<circle class="m1" r="13"/><circle class="m2" r="7.500"/><circle class="m3" r="3.400"/><animateMotion dur="${dur}s" begin="${deb}s" repeatCount="indefinite" path="${d}" keyTimes="${kt}" keyPoints="${kp}" calcMode="linear"/><animate attributeName="opacity" dur="${dur}s" begin="${deb}s" repeatCount="indefinite" calcMode="discrete" keyTimes="${op}" values="${a > 0 ? '0;1;0;0' : '1;0;0'}"/>`; svg.append(g); });
 }
 
-/* Une certification à la fois : celle de l'adresse, sinon celle choisie dans le plan. */
+/* Une certification à la fois : celle de l'adresse, sinon celle choisie dans le menu. */
 function programme() {
   const cur = D.bp[route()[1]] ? route()[1] : S.filter === 'D' ? 'D' : 'A';
   page(`<h1>Le programme officiel, objectif par objectif</h1><p class="lead">Les 64 objectifs des deux guides d'examen, reformulés en français, avec les modules qui les enseignent et ta maîtrise actuelle.</p>
