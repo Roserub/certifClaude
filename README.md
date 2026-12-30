@@ -18,9 +18,10 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module ; `lien` et `voir` (objet à toucher de chaque partie) |
 | `content/exams/` | Examens blancs |
 | `content/pages/` | Pages « L'examen en clair » et « Auto-évaluation » |
+| `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>.mots.json`) ; la voix est dans `videos/<id>.mp3` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
-| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) |
+| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
@@ -36,6 +37,17 @@ npm test        # contrôle, construction, puis test de toutes les pages dans Ch
 ```
 
 Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). Les autres instruments des touches viennent de FluidR3_GM ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). Des extraits de Kevin MacLeod (incompetech.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) passent à l'entraînement. La boucle de piano des QCM est générée par IA avec [Soundza](https://soundza.com/). Détails dans `src/sons/SOURCES.md`.
+
+## Ajouter une leçon en vidéo
+
+Rien n'est filmé : la page dessine les images et les cale sur la voix.
+
+1. Écris `content/videos/<id>.json` : pour chaque plan, les phrases dites (`dit`) et les images (`blocs`). Un repère (`a`, `on`, `mal`…) est un bout de phrase du plan.
+2. Enregistre la voix dans `videos/<id>.mp3`, avec ces phrases dans l'ordre.
+3. `python3 tools/transcrire.py <id>` note l'heure de chaque mot.
+4. `node tools/videos.mjs` vérifie que la voix suit le texte et que chaque repère existe, puis `npm run build`.
+
+La voix de la première vidéo est **générée par IA** avec [Soundza](https://soundza.com/) (voix « narrateur grave et posé »).
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`.
 

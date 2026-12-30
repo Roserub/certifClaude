@@ -29,5 +29,8 @@ self.addEventListener('fetch', (e) => {
     }));
   } else if (RESTE.some((f) => u.pathname.endsWith('/' + f))) {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)));
+  } else if (/\/videos\/[\w-]+\.mp3$/.test(u.pathname) && !e.request.headers.has('range')) {
+    /* Les voix des vidéos ne sont pas toutes prises d'avance : chacune est gardée à sa première écoute. */
+    e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.status === 200) e.waitUntil(c.put(e.request, r.clone())); return r; })));
   }
 });

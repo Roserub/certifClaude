@@ -15,3 +15,5 @@ L'orchestre joué par-dessus la boucle, le nocturne de la correction et les brui
 Touches : piano et harpe ci-dessus ; les autres instruments (`n-*`) viennent de la banque FluidR3_GM (Frank Wen), convertie par B. Gleitzman (midi-js-soundfonts), licence CC BY 3.0. Notes raccourcies et mises au même niveau.
 
 Entrée dans un bâtiment (`entree-*`) : notes de FluidR3_GM (CC BY 3.0, comme ci-dessus) montées en petits carillons.
+
+Voix des leçons en vidéo (`videos/*.mp3`) : **générée par IA** avec [Soundza](https://soundza.com/) (synthèse vocale), assemblée et mise au même niveau. [Conditions de Soundza, section 3.1](https://soundza.com/terms) ; ne pas s'en servir pour entraîner un modèle d'IA.
