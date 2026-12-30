@@ -206,7 +206,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
-const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'], 'fiche-de-revision': ['liste', 'Tout tient sur une page'] };
+const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
   S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], all = ORDER.filter(inFilter), list = all.includes(id) ? all : ORDER, i = list.indexOf(id), F = mots(id), nx = list[i + 1];
@@ -223,7 +223,9 @@ function moduleView(id, anchor) {
     <details class="src"><summary>Sources vérifiées</summary><ul>${(m.src || []).map((x) => `<li><a href="${e(x.url)}" target="_blank" rel="noopener">${e(x.title)}</a></li>`).join('')}</ul></details>
     <div class="pn">${i > 0 ? voisin(list[i - 1]) : ''}${nx ? voisin(nx, 1) : ''}</div>${FOOT}</div></div>`));
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
-  const body = $('#body'); body.replaceChildren(tpl('m-' + id)); dress(id, F);
+  const body = $('#body'); body.replaceChildren(tpl('m-' + id));
+  $('.s-fiche', body)?.remove(); /* la fiche de révision ne se lit que dans la partie Fiches */
+  dress(id, F);
   const secs = $$(':scope > section', body), key = (x) => $('h2', x).id.split('--')[1], seen = () => (S.seen[id] ??= {});
   /* Cartes à retourner */
   const min = secs.find((x) => key(x) === 'en-une-minute'); if (min) { $('#flips').replaceChildren(...$$('li', min).filter((li) => li.parentElement.parentElement === min).map((li, k) => { const c = document.createElement('button'), f = (F.minute || [])[k] || {}, b = $('strong', li)?.textContent; c.className = 'flip eteint'; c.style.setProperty('--i', k); c.setAttribute('aria-expanded', false); c.innerHTML = `<span class="f1">${signe(f.dessin || pick(['ampoule', 'loupe', 'puzzle', 'boussole', 'cle']))}<b>${f.devant ? e(f.devant) : e(b || 'Et celle-ci ?')}</b></span><span class="f2">${li.innerHTML}</span>`; if (seen()['c' + k]) { c.classList.add('vu'); c.classList.remove('eteint'); } c.onclick = () => { const o = c.classList.toggle('on'); sfx('flip'); c.setAttribute('aria-expanded', o); if (o && !seen()['c' + k]) { seen()['c' + k] = 1; c.classList.add('vu'); c.classList.remove('eteint'); save(); if ($$('.flip.vu').length === $$('.flip').length) party(c); } }; return c; })); min.remove(); }
@@ -233,26 +235,25 @@ function moduleView(id, anchor) {
   /* La leçon continue en parties numérotées, chacune repliée sous son titre : on les ouvre sur place, l'une après l'autre. */
   const paint = () => { heads.forEach((b, k) => { const x = rooms[k], v = seen()[key(x)]; b.classList.toggle('vu', !!v); b.classList.toggle('eteint', !v); b.setAttribute('aria-expanded', open === x || S.mode === 'txt'); const apres = S.mode !== 'txt' && open && rooms[k - 1] === open; b.classList.toggle('apres', !!apres); $('.ou', b).textContent = `${apres ? 'Ensuite · ' : ''}Partie ${k + 1} sur ${rooms.length}${v ? ', lue' : ''}`; }); const lues = rooms.filter((x) => seen()[key(x)]).length; $('#avance').textContent = `La même notion, en ${rooms.length} parties. ${lues ? `${lues} lue${lues > 1 ? 's' : ''} sur ${rooms.length}.` : 'Ouvre la première.'}`; $('#tout').textContent = S.mode === 'txt' ? 'Tout refermer' : 'Tout ouvrir'; };
   let montrePartie = null;
-  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (x.hidden) $('.plus').click(); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
+  const enter = (x, go, discret) => { tais(); if (suivi) { if (!x) return; if (montrePartie) return montrePartie(x, go); if (go) glisse(x); return; } open = x; rooms.forEach((r) => { r.hidden = S.mode !== 'txt' && r !== x; }); if (x) { seen()[key(x)] = 1; save(); x.classList.remove('entre'); void x.offsetWidth; x.classList.add('entre'); if (go && !discret) sfx('door'); if (go) glisse(heads[rooms.indexOf(x)]); } paint(); };
   const suivi = rooms.some((x) => (F.portes || {})[key(x)]?.voir);
   if (suivi) parcours();
   else rooms.forEach((x, k) => { const c = face(x), b = document.createElement('button'); b.className = 'porte eteint'; b.style.setProperty('--i', k); b.innerHTML = `${signe(c.d)}<span><small class="ou"></small><b>${e(c.t)}</b>${c.a ? `<small>${e(c.a)}</small>` : ''}</span>`; b.onclick = () => (open === x && S.mode !== 'txt' ? enter(null) : enter(x, true)); heads.push(b); x.before(b); });
   if (!suivi) { const fin = h('<div class="row sortie"><button class="btn pri" data-q data-sfx="suite">Aux questions</button></div>'); $('[data-q]', fin).onclick = () => glisse($('.coupure')); rooms.at(-1)?.append(fin); }
   function parcours() {
-    const fiche = rooms.find((x) => key(x) === 'fiche-de-revision'), fil = rooms.filter((x) => x !== fiche);
+    const fil = rooms;
     $('.cours>.row').hidden = true; $('.cours').classList.add('suivi');
     fil.forEach((x, k) => { const P = (F.portes || {})[key(x)] || {}; $('h2', x).before(h(`<p class="etape">${k + 1} sur ${fil.length}</p>`)); if (P.lien) $('h2', x).after(h(`<p class="lien">${e(P.lien)}</p>`)); });
-    if (fiche && !PC.matches) { const b = h('<button class="fold plus" aria-expanded="false">En plus : la fiche de révision</button>').firstElementChild; b.onclick = () => { fiche.hidden = !fiche.hidden; b.setAttribute('aria-expanded', !fiche.hidden); }; fiche.before(b); fiche.hidden = S.mode !== 'txt'; }
     /* Les cartes reprennent la notion : elles viennent après le parcours, pas avant. */
     const r = $('.retourne'); $('h2', r).textContent = 'Récapitule : retourne les cartes'; $('.cours').after(r);
     const vu = new IntersectionObserver((es) => es.forEach((z) => { if (z.isIntersecting) { seen()[key(z.target.parentElement)] = 1; save(); vu.unobserve(z.target); } })); fil.forEach((x) => vu.observe($('.etape', x)));
-    if (PC.matches) colonnes(fil, fiche);
+    if (PC.matches) colonnes(fil);
   }
   /* Sur PC : pas de long défilement. Un menu numéroté, et chaque partie tient en deux colonnes, le schéma à gauche, le texte à droite. */
-  function colonnes(fil, fiche) {
-    const histoire = $('.animee'), cours = $('.cours'), vues = [histoire, ...fil, fiche].filter(Boolean), boite = h('<div class="lecon"><nav class="menu" aria-label="Parties de la leçon"><div></div><p></p></nav></div>').firstElementChild, barre = $('.menu>div', boite);
+  function colonnes(fil) {
+    const histoire = $('.animee'), cours = $('.cours'), vues = [histoire, ...fil].filter(Boolean), boite = h('<div class="lecon"><nav class="menu" aria-label="Parties de la leçon"><div></div><p></p></nav></div>').firstElementChild, barre = $('.menu>div', boite);
     (histoire || cours).before(boite); boite.append(...[histoire, cours].filter(Boolean));
-    const titre = (x) => (x === histoire ? D.scenes[id].titre : x === fiche ? 'La fiche de révision' : ($('h2>span', x) || $('h2', x)).textContent);
+    const titre = (x) => (x === histoire ? D.scenes[id].titre : ($('h2>span', x) || $('h2', x)).textContent);
     for (const x of fil) {
       const v = $('.voir', x), vus = $$(':scope > .dg:not(.more), :scope > .lab', x); if (!v && !vus.length) continue;
       const g = h('<div class="cv"></div>').firstElementChild, d = h('<div class="ct"></div>').firstElementChild;
@@ -260,7 +261,7 @@ function moduleView(id, anchor) {
       if (v) { const t = h('<div class="voir-t"></div>').firstElementChild; t.append(...$$(':scope > .retenir, :scope > .note-v, :scope > .ecoute', v)); $('.lien', d) ? $('.lien', d).after(t) : d.prepend(t); g.append(v); }
       g.append(...vus); x.append(g, d); x.classList.add('duo');
     }
-    const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : x === fiche ? 'Fiche' : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire || x === fiche ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
+    const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
     const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); } bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : glisse($('.coupure'))); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
@@ -334,7 +335,7 @@ function dress(id, F) {
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
   const body = $('#body');
   $$('h2[id]', body).forEach((x) => { const v = (F.portes || {})[x.id.split('--')[1]]?.dessin || REST[x.id.split('--')[1]]?.[0]; if (v && signe(v)) { const s = document.createElement('span'); s.append(...x.childNodes); x.append(h(signe(v)), s); x.classList.add('hv'); } });
-  for (const sec of $$('section', body)) { if (/s-(minute|fiche|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }
+  for (const sec of $$('section', body)) { if (/s-(minute|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }
     for (const x of V ? [] : [...sec.children]) { if (/^H[234]$/.test(x.tagName)) { lead = 0; open = false; continue; } const pic = x.matches('.dg,.lab,.box.key,.box.trap,.box.case,.box.example'); if (pic) { open = false; continue; }
       if (!lead || open) { lead++; open = x.tagName === 'P' && /[:\u00a0 ]:$|:$/.test(x.textContent.trim()); continue; } hid.push(x); }
     const words = hid.reduce((n, x) => n + x.textContent.split(/\s+/).length, 0), lire = hid.filter((x) => !x.matches('.dg')).reduce((n, x) => n + (x.textContent.match(/\S+/g)?.length || 0), 0);
@@ -498,9 +499,9 @@ function flash(m) {
   const key = (ev) => { if (back && (ev.key === '1' || ev.key === '2')) rate(ev.key === '2'); }; addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key); draw();
 }
 
-function sheets() {
+function sheets(cible) {
   const p = page(`<h1>Fiches de révision</h1><p class="lead">Une fiche par module, à relire la veille. ${FRAMED ? "Pour les imprimer, ouvre la version GitHub Pages." : 'Le bouton imprime tout en version papier ou PDF.'}</p>${FRAMED ? '' : '<p class="row no-print"><button class="btn pri" onclick="print()">Imprimer les fiches</button></p>'}<div id="s"></div>`);
-  const z = $('#s', p); for (const part of D.parts) { const ms = part.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) continue; z.append(h(`<h2>${e(part.title)}</h2>`)); const g = h('<div class="fis"></div>').firstElementChild; z.append(g); for (const m of ms) { const s = $('.s-fiche', tpl('m-' + m)); if (!s) continue; $('h2', s).outerHTML = `<p style="margin-top:0"><a href="#/m/${m}">Entrer dans le bâtiment</a></p>`; s.style.margin = '.7rem 0 0'; const d = h(`<details data-p="${part.id}"><summary>${enseigne(m)}<b>${e(D.mods[m].t)}</b></summary></details>`).firstElementChild; d.append(s); g.append(d); } }
+  const z = $('#s', p); for (const part of D.parts) { const ms = part.modules.filter((m) => D.mods[m] && (inFilter(m) || m === cible)); if (!ms.length) continue; z.append(h(`<h2>${e(part.title)}</h2>`)); const g = h('<div class="fis"></div>').firstElementChild; z.append(g); for (const m of ms) { const s = $('.s-fiche', tpl('m-' + m)); if (!s) continue; $('h2', s).outerHTML = `<p style="margin-top:0"><a href="#/m/${m}">Entrer dans le bâtiment</a></p>`; s.style.margin = '.7rem 0 0'; const d = h(`<details data-p="${part.id}"><summary>${enseigne(m)}<b>${e(D.mods[m].t)}</b></summary></details>`).firstElementChild; d.append(s); g.append(d); if (m === cible) { d.open = true; requestAnimationFrame(() => d.scrollIntoView()); } } }
   const all = () => $$('details', z).forEach((d) => { d.open = true; }); addEventListener('beforeprint', all); cleanup = () => removeEventListener('beforeprint', all);
 }
 function glossary() {
@@ -570,8 +571,9 @@ let cleanup = null;
 const route = () => { let x = location.hash.replace(/^#\/?/, ''); try { x = decodeURIComponent(x); } catch { /* adresse mal formée */ } return x.split('/'); };
 let prev = null;
 function render() {
-  const r = route(); if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: sheets, glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
+  const r = route(); if (r[0] === 'm' && r[2] === 'fiche-de-revision' && D.mods[r[1]]) return location.replace('#/fiches/' + r[1]);
+  if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
