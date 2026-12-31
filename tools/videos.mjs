@@ -60,7 +60,7 @@ function lecture(id, qui, dossier) {
     return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
   });
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
-  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, ordre().indexOf(lecon(id))), V.sans);
+  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), Math.max(0, ordre().indexOf(lecon(id))));
   return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.map((x) => [sec(t[x.de] - 0.15), x.st]), part, ...(V.manque && { manque: V.manque.length }) };
 }
 

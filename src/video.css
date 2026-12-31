@@ -283,15 +283,13 @@
 .v-scene.a-g{left:196px}.v-scene.a-d{right:196px}.v-scene.seul.a-g{left:280px}.v-scene.seul.a-d{right:280px}.v-scene.seul.a-g.a-d{left:250px;right:250px;bottom:130px}
 .v-scene.seul .v-gros b{font-size:46px;text-shadow:0 0 8px var(--n),0 0 28px var(--n),0 3px 0 #0d061e,0 0 18px #0d061e}
 .v-qui{position:absolute;inset:0;display:none;pointer-events:none}.v-qui.la{display:block}
-.v-acteur{position:absolute;bottom:20px;width:158px;opacity:0;transition:left .5s cubic-bezier(.4,0,.2,1),right .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1),opacity .3s,translate .6s cubic-bezier(.3,1.2,.5,1)}
-.v-acteur.g{left:26px;translate:-220px 0}.v-acteur.d{right:26px;translate:220px 0}.v-acteur.in{opacity:1;translate:0 0}
+.v-acteur{position:absolute;bottom:20px;width:158px;opacity:0;transition:left .5s cubic-bezier(.4,0,.2,1),right .5s cubic-bezier(.4,0,.2,1),width .5s cubic-bezier(.4,0,.2,1),opacity .4s}
+.v-acteur.g{left:26px}.v-acteur.d{right:26px}.v-acteur.in{opacity:1}
 .v-qui.seul .v-acteur{width:232px}.v-qui.seul .g{left:36px}.v-qui.seul .d{right:36px}
 .v-acteur>svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 1px rgb(255 235 200/.8)) drop-shadow(0 8px 10px rgb(5 2 14/.6))}
 .v-acteur>p{position:absolute;left:50%;bottom:-10px;translate:-50% 0;margin:0;padding:3px 12px 4px;border-radius:9px;background:#1b0d38;border:2px solid #ffc83d;font-size:15px;font-weight:620;line-height:1.2;color:#ecdcf5;white-space:nowrap}.v-acteur>p b{color:#ffe9a8;font-weight:820}
-.v-acteur :is(.bras-g,.bras-d){transition:transform .4s cubic-bezier(.3,1.4,.5,1)}
-.v-acteur.g.montre .bras-d{transform:rotate(-78deg)}.v-acteur.d.montre .bras-g{transform:rotate(78deg)}
-.v-acteur.parle>svg{animation:v-dit .55s ease-in-out 3}@keyframes v-dit{50%{translate:0 -8px}}
-.v-acteur.souci .b-ok{opacity:0}.v-acteur.souci :is(.b-mal,.sueur){opacity:1}.v-acteur.souci .bras-d{transform:rotate(-140deg)}
+/* Personnages et bonshommes restent tranquilles : ni respiration, ni clignement, ni geste. */
+.v-acteur .b-mal,.v-acteur .sueur{opacity:0}.vp .bonhomme,.vp .bonhomme *{animation:none!important}
 .vp[data-forme=portrait] .v-scene:is(.a-g,.a-d,.seul){left:16px;right:16px;bottom:var(--bas,20px)}
 .vp[data-forme=portrait] .v-acteur{width:var(--q,140px);bottom:22px}.vp[data-forme=portrait] .v-acteur.g{left:calc(27% - var(--q,140px)/2)}.vp[data-forme=portrait] .v-acteur.d{right:calc(27% - var(--q,140px)/2)}
 .vp[data-forme=portrait] .v-scene.seul .v-gros b{font-size:38px}
