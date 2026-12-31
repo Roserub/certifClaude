@@ -59,7 +59,7 @@ Une vidéo répond à **une seule question**, formulée comme une vraie personne
 
 Toutes les vidéos se passent dans la même entreprise fictive. Le spectateur connaît déjà le décor, et un rappel devient un souvenir (« la facture d'Albert ») au lieu d'une définition.
 
-**Raclette Palace** est un hôtel 5 étoiles où chaque chambre a son propre appareil à raclette. L'entreprise, ses personnages et ses répliques ont été choisis par Corentin : on ne les change pas sans lui.
+**Raclette Palace** est un hôtel 5 étoiles où le fromage est une affaire très sérieuse. La raclette se mange au restaurant, à volonté, de 19 h à 23 h : il n'y a pas d'appareil dans les chambres. L'entreprise, ses personnages et ses répliques ont été choisis par Corentin : on ne les change pas sans lui.
 
 **L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, chaque leçon affiche un renvoi vers l'hôtel (fonction `dabord`). Il ne compte pas dans la progression. Elle s'ouvre, dans un décor de hall (`AMBIANCES` de `src/app.js`, prévu pour d'autres leçons), sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup. Une vidéo ne présente donc plus l'hôtel : elle rappelle seulement le rôle d'un personnage en deux mots.
 

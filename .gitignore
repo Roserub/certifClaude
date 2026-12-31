@@ -26,3 +26,5 @@ node_modules/
 /src/catalogue-sons*
 /tools/catalogue-sons.mjs
 /sauvegardes/
+/ville-grande.html
+/tools/ville-grande.mjs

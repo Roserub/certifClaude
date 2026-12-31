@@ -393,7 +393,7 @@ Sans critère d'arrêt écrit, un pilote moyen continue par habitude. Personne n
 
 Voici une demande réelle dans sa forme, du premier e-mail à la décision signée. À chaque étape, **décide avant d'ouvrir la réponse**. Les chiffres sont fictifs.
 
-Raclette Palace est un hôtel cinq étoiles. Chaque chambre a son appareil à raclette, et des entreprises y réservent des séminaires. Il reçoit 300 demandes de groupe par jour, par e-mail. Aujourd'hui, une personne lit la demande, vérifie les chambres et les allergies, calcule un devis et l'envoie. Virginie, la directrice, veut que l'assistant s'en charge.
+Raclette Palace est un hôtel cinq étoiles, et des entreprises y réservent des séminaires. Il reçoit 300 demandes de groupe par jour, par e-mail. Aujourd'hui, une personne lit la demande, vérifie les chambres et les allergies, calcule un devis et l'envoie. Virginie, la directrice, veut que l'assistant s'en charge.
 
 | Ce que dit Virginie | Ce que cela veut dire |
 |---|---|

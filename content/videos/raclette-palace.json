@@ -5,11 +5,6 @@
   { "titre": "L'hôtel", "mot": "L'hôtel",
     "dit": ["Bienvenue au Raclette Palace !", "Un hôtel cinq étoiles, où le fromage est une affaire très sérieuse."],
     "blocs": [{ "t": "tableau", "decor": "facade", "a": "", "items": [] }] },
-  { "titre": "Les chambres", "mot": "Les chambres",
-    "dit": ["Ici, chaque chambre a son propre appareil à raclette.", "Oui, chaque chambre."],
-    "blocs": [{ "t": "tableau", "decor": "chambre", "a": "", "items": [
-      { "o": "client", "v": 0, "x": 22, "y": 5, "l": 215, "a": "", "on": "son propre", "p": [24, 5, 220] },
-      { "o": "appareil", "x": 47, "y": 7, "l": 290, "a": "", "p": [66, 6, 300] }] }] },
   { "titre": "Virginie Fumée", "mot": "Virginie",
     "dit": ["Voici Virginie Fumée, la directrice.", "Son obsession : des clients heureux, tout le temps."],
     "blocs": [{ "t": "tableau", "decor": "hall", "a": "", "items": [

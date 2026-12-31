@@ -3,6 +3,7 @@
 // node tools/videos.mjs [id…] contrôle ; --texte <id> donne le texte à enregistrer ; --plan met à jour content/videos/AVANCEMENT.md ; --carte met à jour content/videos/CARTE.md.
 // Chaque repère du scénario est un bout de phrase du texte ; il devient ici une heure en secondes. Un repère introuvable arrête la construction.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { distribue } from './casting.mjs';
 
 const PALACE = 'raclette-palace';
@@ -36,6 +37,8 @@ const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).fl
 const lecon = (id) => id.replace(/^exemples\//, '').replace(/-(nouvelle|initiale|continue|bandeau|raclette)$/, '');
 /* « memeVoix » : ce scénario dit le même texte qu'un autre et reprend son enregistrement. */
 const enregistre = (id, dossier) => { const v = JSON.parse(fs.readFileSync(`${dossier}/${id}.json`, 'utf8')).memeVoix; return v ? id.replace(/[^/]+$/, v) : id; };
+/* L'adresse d'un son porte l'empreinte de son contenu : une voix refaite change d'adresse, et aucun appareil ne ressert l'ancienne. */
+const vus = {}; export const adresse = (f) => (vus[f] ??= f + '?v=' + createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8));
 export function caler(id, dossier = 'content/videos') {
   const q = voixDe(lecon(id)); return lecture(id, fs.existsSync(`${dossier}/${enregistre(id, dossier)}-${q}.mots.json`) ? q : null, dossier);
 }
@@ -58,7 +61,7 @@ function lecture(id, qui, dossier) {
   });
   /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
   if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, ordre().indexOf(lecon(id))), V.sans);
-  return { audio: qui ? `videos/${enregistre(id, dossier)}-${qui}.mp3` : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.map((x) => [sec(t[x.de] - 0.15), x.st]), part, ...(V.manque && { manque: V.manque.length }) };
+  return { audio: qui ? adresse(`videos/${enregistre(id, dossier)}-${qui}.mp3`) : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.map((x) => [sec(t[x.de] - 0.15), x.st]), part, ...(V.manque && { manque: V.manque.length }) };
 }
 
 export const videos = () => Object.fromEntries((fs.existsSync('content/videos') ? fs.readdirSync('content/videos') : []).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).map((f) => f.slice(0, -5)).map((id) => [id, caler(id)]));

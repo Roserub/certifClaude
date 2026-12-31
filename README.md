@@ -8,6 +8,8 @@ Site indépendant, sans lien avec Anthropic. Les questions sont originales : auc
 
 Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghyselinck](https://www.linkedin.com/in/corentin-ghyselinck).
 
+**Tu reprends le projet ?** Lis [REPRISE.md](REPRISE.md) : ce qui n'est que sur le PC de Corentin (dont l'outil des voix), les tests et les décisions déjà prises.
+
 ## Modifier le cours
 
 | Dossier | Contenu |
@@ -57,7 +59,7 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **La fin est toujours la même** : le plan « La suite », les rideaux qui se ferment en trois secondes sur quelques cordes pincées (bloc `rideau`, `videos/rideau.mp3`), une réplique de Corentin (`content/videos/repliques.donnees.json`), écrite sur les rideaux et jamais dite par la voix, dans les leçons qui se passent au Raclette Palace et rien dans les autres, puis les boutons Explications, Questions, Flashcards et Revoir. Chacun descend dans la page : aucun ne fait sortir de la leçon.
 
-**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, chaque leçon affiche un renvoi vers l'hôtel (fonction `dabord`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup.
+**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel, montré par une souris dessinée : « Celui-là en premier » (`montreHotel`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup.
 
 **Les personnages** entrent en scène tout seuls quand la voix parle d'eux (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
 
@@ -73,7 +75,7 @@ Sans voix, la vidéo se lit déjà : la durée est estimée et les sous-titres s
 
 **Les voix**
 
-Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour la première leçon, une femme pour la deuxième, et ainsi de suite. `AVANCEMENT.md` dit qui lit quoi. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota.
+Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour la première leçon, une femme pour la deuxième, et ainsi de suite. `AVANCEMENT.md` dit qui lit quoi. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota. L'outil est sur le PC de Corentin : [REPRISE.md](REPRISE.md) explique comment s'en servir. L'adresse de chaque voix porte l'empreinte du fichier, pour qu'un téléphone ne rejoue pas une ancienne version.
 
 1. `node tools/videos.mjs --texte <id>` donne le texte à lire.
 2. Range l'audio dans `videos/<id>-<voix>.mp3` et l'heure de chaque mot dans `content/videos/<id>-<voix>.mots.json`, où `<voix>` est `homme` ou `femme`. `python3 tools/transcrire.py <id>-<voix>` calcule ces heures si tu ne les as pas. Les images se recalent toutes seules.

@@ -6,7 +6,7 @@ globalThis.VIDEO = (() => {
     e = (s) => String(s).replace(/ (?=[:;?!»%$])|(?<=«) |(?<=\d) (?=\d{3})/g, '\u00a0').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const VITESSES = [1, 1.25, 1.5, 2], TAILLE = { paysage: [960, 540], portrait: [540, 720] };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, virgule = (v) => String(v).replace('.', ',');
-  const ICO = { joue: '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>', plein: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' };
+  const ICO = { joue: '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l11-6.500z"/></svg>', pause: '<svg viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14"/></svg>', haut: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>', bas: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9.5a4 4 0 0 1 0 5"/></svg>', muet: '<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"/></svg>', plein: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' };
 
   /* Les images. Chaque élément porte ses heures : data-a il apparaît, data-on il s'allume, data-mal il passe au rouge, data-barre il est barré. */
   const h = (o) => ['a', 'on', 'mal', 'barre'].map((k) => (o[k] == null ? '' : ` data-${k}="${o[k]}"`)).join('');
@@ -84,7 +84,7 @@ globalThis.VIDEO = (() => {
     load() {} removeAttribute() {}
   }
 
-  function monte(el, V, { mur, vitesse = 1, choisit, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo' } = {}) {
+  function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo' } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
       <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<span>${e(p.mot)}</span>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
@@ -94,10 +94,10 @@ globalThis.VIDEO = (() => {
       <div class="v-barre"><button class="v-pp" aria-label="Lire">${ICO.joue}</button><span class="v-temps">0:00</span>
         <span class="v-ligne"><input type="range" min="0" max="${fini}" step="0.1" value="0" aria-label="Avancer dans la vidéo">${V.plans.slice(1).map((p) => `<i style="left:${(p.t / fini) * 100}%"></i>`).join('')}</span>
         <span class="v-vit" role="group" aria-label="Vitesse de lecture">${VITESSES.map((v) => `<button data-vit="${v}" aria-pressed="false">×${virgule(v)}</button>`).join('')}</span>
-        <button class="v-cc" aria-pressed="false" aria-label="Sous-titres" title="Sous-titres">ST</button><button class="v-plein" aria-label="Plein écran">${ICO.plein}</button></div></div>
+        ${V.audio ? `<span class="v-vol"><button aria-label="Couper le son"></button><span><input type="range" min="0" max="1" step="0.05" aria-label="Volume"></span></span>` : ''}<button class="v-cc" aria-pressed="false" aria-label="Sous-titres" title="Sous-titres">ST</button><button class="v-plein" aria-label="Plein écran">${ICO.plein}</button></div></div>
       ${V.voix ? `<p class="v-credit">${e(V.voix)}</p>` : ''}`;
     const $ = (s) => el.querySelector(s), tous = (s, r = el) => [...r.querySelectorAll(s)];
-    const vp = $('.vp'), ecran = $('.v-ecran'), toile = $('.v-toile'), cv = $('.v-mur'), st = $('.v-st'), msg = $('.v-msg'), chap = $('.v-chap'), go = $('.v-go'), apres = $('.v-apres'), pp = $('.v-pp'), temps = $('.v-temps'), curseur = $('input'), muet = !V.audio, son = muet ? new Horloge(fini) : new Audio();
+    const vp = $('.vp'), ecran = $('.v-ecran'), toile = $('.v-toile'), cv = $('.v-mur'), st = $('.v-st'), msg = $('.v-msg'), chap = $('.v-chap'), go = $('.v-go'), apres = $('.v-apres'), pp = $('.v-pp'), temps = $('.v-temps'), curseur = $('.v-ligne input'), muet = !V.audio, son = muet ? new Horloge(fini) : new Audio();
     const plans = tous('.v-plan').map((n) => ({ n, blocs: tous('.vb', n).map((x) => ({ x, de: +x.dataset.de, fin: x.dataset.fin == null ? Infinity : +x.dataset.fin })), pieces: tous('.vi,[data-remplit]', n).map((x) => ({ x, a: +(x.dataset.a ?? 0), on: +(x.dataset.on ?? Infinity), mal: +(x.dataset.mal ?? Infinity), barre: +(x.dataset.barre ?? Infinity), pile: x.dataset.remplit == null ? null : [+x.dataset.remplit, +x.dataset.rot] })) }));
     const fonds = tous('.v-fond>div'), ecrit = (b) => ['gros', 'terme', 'pastilles'].includes(b.t);
     plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null; p.souci = V1.souci || [];
@@ -142,7 +142,7 @@ globalThis.VIDEO = (() => {
     const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
     /* Le bruit des rideaux : un seul fichier pour toutes les leçons, lancé quand la lecture arrive à la fin. Le premier appui le déverrouille sur téléphone. */
     const T_RIDEAU = N_PLANS < V.plans.length ? V.plans[N_PLANS].t : Infinity; let drap = null, avant = 0;
-    const prepare = () => { if (drap || T_RIDEAU === Infinity) return; drap = new Audio('videos/rideau.mp3'); drap.muted = true; drap.play().then(() => { drap.pause(); drap.currentTime = 0; drap.muted = false; }).catch(() => { drap.muted = false; }); };
+    const prepare = () => { if (drap || T_RIDEAU === Infinity) return; drap = new Audio('videos/rideau.mp3'); drap.volume = son.volume; drap.muted = true; drap.play().then(() => { drap.pause(); drap.currentTime = 0; drap.muted = false; }).catch(() => { drap.muted = false; }); };
     const froisse = (t) => { if (drap && avant < T_RIDEAU && t >= T_RIDEAU && t - avant < 1.5) { drap.currentTime = 0; drap.play().catch(() => {}); } avant = t; };
     const tourne = () => { if (mort || son.paused) return; froisse(son.currentTime); montre(son.currentTime); heure(son.currentTime); image = requestAnimationFrame(tourne); };
 
@@ -177,6 +177,10 @@ globalThis.VIDEO = (() => {
 
     go.onclick = lit; pp.onclick = bascule; toile.onclick = (ev) => { if (!ev.target.closest('a')) bascule(); };
     curseur.oninput = () => vers(+curseur.value);
+    /* Le volume : un haut-parleur dans la barre, la réglette s'ouvre au-dessus au survol, sans rien agrandir. Un clic coupe le son. Au doigt, les touches du téléphone suffisent : il est caché. */
+    const vol = $('.v-vol'); let fort = volume || 1;
+    const sonne = (x) => { son.volume = x; if (drap) drap.volume = x; const b = $('.v-vol button'), r = $('.v-vol input'); r.value = x; r.style.setProperty('--p', x * 100 + '%'); b.innerHTML = x ? (x < 0.5 ? ICO.bas : ICO.haut) : ICO.muet; b.setAttribute('aria-label', x ? 'Couper le son' : 'Remettre le son'); };
+    if (vol) { sonne(volume); $('.v-vol input').oninput = (ev) => { const x = +ev.target.value; if (x) fort = x; sonne(x); choisitVol?.(x); }; $('.v-vol button').onclick = () => { const x = son.volume ? 0 : fort; sonne(x); choisitVol?.(x); }; }
     tous('[data-vit]').forEach((b) => { b.onclick = () => { regle(+b.dataset.vit); choisit?.(vit); }; });
     const cc = $('.v-cc'), titres = (oui) => { cc.setAttribute('aria-pressed', oui); st.hidden = !oui; };
     cc.onclick = () => { const oui = cc.getAttribute('aria-pressed') !== 'true'; titres(oui); if (!muet) choisitST?.(oui); cadre(); };
@@ -184,7 +188,7 @@ globalThis.VIDEO = (() => {
     const change = () => setTimeout(cadre, 60); document.addEventListener('fullscreenchange', change);
     $('[data-v=revoir]').onclick = () => { vers(0); lit(); };
     tous('[data-suite]').forEach((b) => { b.onclick = async () => { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); suites[+b.dataset.suite][1](); }; });
-    vp.addEventListener('keydown', (ev) => { if (ev.target.closest('button,input') && ev.key === ' ') return; const k = ev.key; if (k === ' ' || k === 'k') bascule(); else if (k === 'ArrowRight' && ev.target !== curseur) vers((son.currentTime || voulu) + 5); else if (k === 'ArrowLeft' && ev.target !== curseur) vers((son.currentTime || voulu) - 5); else return; ev.preventDefault(); });
+    vp.addEventListener('keydown', (ev) => { if (ev.target.closest('button,input') && ev.key === ' ') return; const k = ev.key; if (k === ' ' || k === 'k') bascule(); else if (ev.target.closest('.v-vol')) return; else if (k === 'ArrowRight' && ev.target !== curseur) vers((son.currentTime || voulu) + 5); else if (k === 'ArrowLeft' && ev.target !== curseur) vers((son.currentTime || voulu) - 5); else return; ev.preventDefault(); });
     const revient = () => { if (document.hidden && muet) pause(); else if (!document.hidden && !son.paused) etat(); }; document.addEventListener('visibilitychange', revient);
 
     regle(vit); titres(sousTitres || muet); cadre(); montre(affiche); document.fonts?.ready.then(() => { if (!mort) defile(); }); st.textContent = ''; phrase = -2; heure(0);

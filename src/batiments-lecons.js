@@ -162,7 +162,7 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
   /* La nuit, deux exceptions voulues par Corentin : les points de la grande roue tournent, la partie bleue de l'aéroport reste éclairée. Le niveau est sous celui du courant : rien d'autre ne s'allume. */
   /* La taille de chacun dans la ville, une fois le dessin fait. 0,8 est la taille ordinaire : quelques monuments la dépassent largement, les petites boutiques restent petites. Hauteur du dessin × taille : 505 au plus. */
   for (const [id, e] of Object.entries({
-    modeles: 1.16, 'messages-api': 1, 'tool-use': 1.4, 'mcp-bases': 0.95, 'claude-code-bases': 0.8, 'sdk-managed-agents': 1.05,
+    modeles: 1.16, 'messages-api': 1, 'tool-use': 1.4, 'mcp-bases': 0.95, 'claude-code-bases': 1.8, 'sdk-managed-agents': 1.05,
     prompts: 0.8, 'contexte-memoire': 0.95, 'prompt-caching': 1.05, 'decouverte-progressive': 0.72, 'choix-modele-effort': 0.85,
     delegation: 1, patterns: 0.85, 'multi-agents': 1.3, 'surfaces-runtimes': 1.25, 'architecture-valeur': 1.4,
     connexions: 1.8, rag: 1, ancrage: 1.1, 'outils-moindre-privilege': 1.2, 'identite-secrets': 0.8,

@@ -35,7 +35,7 @@ th,td{text-align:left;vertical-align:top;padding:.65rem .9rem .65rem 0;border-bo
 .btn,.b{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:48px;padding:.6rem 1.25rem;border-radius:12px;border:1.5px solid rgb(255 240 226/.42);background:rgb(24 11 48/.55);color:var(--ink);font-weight:640;line-height:1.2;text-decoration:none;cursor:pointer;transition:background .18s,transform .18s,border-color .18s,box-shadow .18s}
 .btn:hover:not(:disabled),.b:hover{border-color:var(--ink);background:rgb(70 30 104/.8)}.btn:active:not(:disabled),.b:active{transform:scale(.965)}
 .btn.pri,.b.plein{background:var(--lampe);border-color:var(--lampe);color:#2b1040}.btn.pri:hover:not(:disabled),.b.plein:hover{background:#ffe2bd;border-color:#ffe2bd;box-shadow:0 0 34px 2px rgb(255 160 90/.5)}
-.btn:disabled{opacity:.42;cursor:not-allowed}.btn.sm{min-height:44px;padding:.4rem .95rem;font-size:.95rem;border-radius:11px}.btn.ghost{border-color:transparent;background:none}.btn[aria-pressed=true]{background:var(--surface-2);border-color:var(--lampe)}
+.btn:disabled{opacity:.42;cursor:not-allowed}.btn.sm{min-height:44px;padding:.4rem .95rem;font-size:.95rem;border-radius:11px}.btn.ghost{border-color:transparent;background:none}.btn[aria-pressed=true]{background:var(--surface-2);border-color:var(--lampe)}#lune[aria-pressed=true]{background:none;border-color:transparent}
 .btn>svg:not(.neon),.b svg,.tabs svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic,.b.rond{padding:0!important;width:46px}.b.rond{width:48px;border-radius:50%}.btn .neon{width:1.7rem;height:1.7rem;margin:-.4rem 0 -.4rem -.2rem;flex:none}
 
 /* Ossature */
@@ -78,6 +78,9 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .ville canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;animation:fondu .9s}.ville canvas.prise{cursor:grabbing}.ville canvas.vise{cursor:pointer}@keyframes fondu{from{opacity:0}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#go{order:-1;white-space:nowrap;background:#121c46;border:1px solid #2b3c7e;color:#c3d0ff;box-shadow:none}#go:hover{background:#182559;border-color:#43599f}
 .etiq{position:absolute;left:0;top:0;z-index:2;background:#1b0d38;border-radius:12px;padding:.6rem .9rem .65rem;text-decoration:none;line-height:1.25;max-width:min(17rem,72vw);will-change:transform;transition:opacity .25s;font-size:.98rem}.etiq b{display:block}.etiq span{color:var(--lampe);font-size:.92rem}.etiq::after{content:"";position:absolute;left:var(--x,50%);top:100%;width:2px;height:22px;background:linear-gradient(#1b0d38,transparent)}.etiq:hover{background:#34195f}
+/* La souris dessinée qui montre l'hôtel (montreHotel, app.js). */
+.fleche{position:absolute;left:0;top:0;width:44px;height:55px;z-index:4;pointer-events:none;overflow:visible;transform:translate(var(--x),var(--y));animation:fl-va 1.5s cubic-bezier(.45,.05,.2,1) backwards,fl-clic .9s 1.5s 3}.fleche path{fill:#fff;stroke:#1b0d38;stroke-width:2.4;stroke-linejoin:round}.fleche circle{fill:none;stroke:var(--lampe);stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:center;animation:fl-onde .9s 1.5s 3}
+@keyframes fl-va{from{transform:translate(var(--a),var(--b))}}@keyframes fl-clic{35%{transform:translate(var(--x),var(--y)) scale(.84)}}@keyframes fl-onde{35%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(6)}}
 .bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord .grow{flex:1}
 
 .bord button{order:3}.bord{z-index:2}
