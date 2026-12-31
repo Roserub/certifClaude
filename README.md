@@ -10,6 +10,14 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 
 **Tu reprends le projet ?** Lis [REPRISE.md](REPRISE.md) : ce qui n'est que sur le PC de Corentin (dont l'outil des voix), les tests et les décisions déjà prises.
 
+## Réviser avec le site
+
+- **Ma séance** (`#/seance`) : douze questions choisies. Les erreurs d'abord (la moitié au plus), puis les réponses justes arrivées à échéance (1, 3, 7, 16 puis 35 jours), puis quelques neuves des leçons commencées. La date de l'examen, si on la donne, dit combien de fenêtres allumer par jour.
+- **Vidéos** : la position est gardée par leçon (« Reprendre à 3:12 »). Les noms du bandeau se touchent pour changer de partie ; au clavier, Page préc. et Page suiv.
+- **Clavier** : 1 à 9 répondent à la question à l'écran (Entrée valide un choix multiple) ; en ville, gauche, droite et Entrée ; sur une carte retournée, 1 et 2.
+- **Téléphone** : une carte retournée se pousse à droite (sue) ou à gauche (pas sue).
+- **Glossaire** : un mot souligné en pointillé dans une leçon s'ouvre au toucher.
+
 ## Modifier le cours
 
 | Dossier | Contenu |
