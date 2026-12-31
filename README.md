@@ -86,6 +86,7 @@ Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour
 - [ ] **Retravailler le décor en haut de chaque leçon.** Aujourd'hui, des personnages y bougent sans arrêt : c'est insupportable et ça déconcentre. Le décor doit reprendre l'image choisie pour la leçon. Exemple : « Réponse à incident » a un hélicoptère en ville, on veut donc voir l'hélicoptère, pas des bonshommes.
 - [ ] **Retirer les personnages inutiles des vidéos.** Presque toutes en montrent un en permanence, et il bouge. N'en garder un que s'il sert vraiment la leçon, et le laisser tranquille.
 - [ ] **Améliorer les logos, c'est-à-dire les bâtiments des leçons.** Leur donner plus de relief, par exemple un peu plus de 3D.
+- [ ] **Optimiser le chargement et les données.** La page pèse environ 10 Mo à elle seule, sans compter les voix : l'alléger, charger au besoin ce qui peut attendre, et vérifier la vitesse sur téléphone.
 
 ## Licence
 
