@@ -9,7 +9,7 @@ import { caler } from './videos.mjs';
 
 const [id, ou = '.cache/videos'] = process.argv.slice(2), V = caler(id), pw = createRequire(path.resolve(process.env.NODE_PATH || '/opt/node22/lib/node_modules') + '/')('playwright');
 const moments = V.plans.flatMap((p, k) => { const fin = V.plans[k + 1]?.t ?? V.duree; return [...new Set([...p.blocs.map((b) => b.fin).filter((x) => x != null), fin])].sort((a, b) => a - b).map((t) => +(t - 0.02).toFixed(2)); });
-const code = ['neon', 'scene', 'tableau', 'video'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).join('\n'), style = css(); fs.mkdirSync(ou, { recursive: true });
+const code = ['neon', 'scene', 'batiments', 'tableau', 'video'].map((f) => fs.readFileSync(`src/${f}.js`, 'utf8')).join('\n'), style = css(); fs.mkdirSync(ou, { recursive: true });
 const b = await pw.chromium.launch(); let n = 0;
 await Promise.all([['paysage', 960, 540, 0.5, 3], ['portrait', 540, 720, 0.4, 6]].map(async ([forme, W, H, z, col]) => {
   const p = await b.newPage({ viewport: { width: Math.round((W * z + 8) * col + 16), height: 1000 }, reducedMotion: 'reduce' }); p.on('pageerror', (e) => { n++; console.log(forme, 'ERREUR', e.message); });

@@ -416,7 +416,8 @@
   "conformite-07": "donnees-de-sante-hipaa-et-baa",
   "conformite-08": "donnees-personnelles-detecter-et-reduire",
   "conformite-09": "le-journal-d-audit",
-  "conformite-10": "donnees-personnelles-detecter-et-reduire"
+  "conformite-10": "donnees-personnelles-detecter-et-reduire",
+  "identite-07": "le-journal-d-audit"
  },
  "moqueries": [
   "Ta réponse est partie sans erreur. Ça ne prouvait rien.",

@@ -1,1068 +1,1082 @@
 {
-  "question": "Comment changer de modèle sans mauvaise surprise ?",
-  "retenir": "Fais l'inventaire, essaie le nouveau modèle sans rien changer d'autre, et garde la clé de l'ancien jusqu'à ce que tout tienne.",
-  "metaphore": "Un déménagement : un inventaire, une double clé, puis on rend l'ancien logement.",
-  "termes": [
-    "deprecated",
-    "retired",
-    "max_tokens",
-    "effort",
-    "count_tokens",
-    "baseline",
-    "rollback",
-    "pinned version"
+ "question": "Comment changer de modèle sans mauvaise surprise ?",
+ "retenir": "Fais l'inventaire, essaie le nouveau modèle sans rien changer d'autre, et garde la clé de l'ancien jusqu'à ce que tout tienne.",
+ "metaphore": "Un déménagement : un inventaire, une double clé, puis on rend l'ancien logement.",
+ "termes": [
+  "deprecated",
+  "retired",
+  "max_tokens",
+  "effort",
+  "count_tokens",
+  "baseline",
+  "rollback",
+  "pinned version"
+ ],
+ "notions": {
+  "expliquees": [
+   "quatre états d'un modèle et préavis",
+   "remplaçant recommandé, contraintes",
+   "dates propres à chaque plateforme",
+   "inventaire et trois rôles",
+   "changements cassants",
+   "changements silencieux",
+   "recompter les tokens",
+   "ordre des essais",
+   "lot versionné ensemble",
+   "compte à rebours et gel",
+   "paliers par conversation, cache, raisonnement",
+   "rollback",
+   "figer, retoucher, refaire la baseline, reporter",
+   "fausse réponse ou grader rigide",
+   "juge et modèle, un à la fois",
+   "changer de plateforme"
   ],
-  "notions": {
-    "expliquees": [
-      "quatre états d'un modèle et préavis",
-      "remplaçant recommandé, contraintes",
-      "dates propres à chaque plateforme",
-      "inventaire et trois rôles",
-      "changements cassants",
-      "changements silencieux",
-      "recompter les tokens",
-      "ordre des essais",
-      "lot versionné ensemble",
-      "compte à rebours et gel",
-      "paliers par conversation, cache, raisonnement",
-      "rollback",
-      "figer, retoucher, refaire la baseline, reporter",
-      "fausse réponse ou grader rigide",
-      "juge et modèle, un à la fois",
-      "changer de plateforme"
-    ],
-    "renvoyees": {
-      "experiences": "comparer ancien et nouveau",
-      "prompts": "retoucher les consignes",
-      "mcp-prod-changements": "les autres pièces du lot"
-    },
-    "fiche": [
-      "tableau des erreurs 400",
-      "formes des identifiants",
-      "alias de Claude Code",
-      "Covered Models et ZDR",
-      "ramp limit",
-      "schema_enforcement_failed",
-      "détails Bedrock, Google Cloud et Foundry"
-    ]
+  "renvoyees": {
+   "experiences": "comparer ancien et nouveau",
+   "prompts": "retoucher les consignes",
+   "changements": "les autres pièces du lot"
   },
-  "plans": [
-    {
-      "titre": "La lettre du propriétaire",
-      "mot": "Le problème",
-      "dit": [
-        "Un matin, Albert reçoit un mail. Le modèle utilisé par le Raclette Palace s'arrête dans soixante jours.",
-        "Facile, se dit-il. Il change un nom dans le code. Ça marche, aucune erreur. Il rentre chez lui.",
-        "Le lendemain, des réponses sont coupées en plein milieu. La facture grimpe. Et rien, dans les alertes.",
-        "Alors, comment changer de modèle sans mauvaise surprise ?"
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Facile se dit",
-          "items": [
-            {
-              "g": "ok",
-              "c": "turq",
-              "titre": "Le soir",
-              "txt": "Un nom changé, aucune erreur",
-              "a": "Facile se dit"
-            },
-            {
-              "g": "attention",
-              "c": "rose",
-              "titre": "Le lendemain",
-              "txt": "Réponses coupées, facture en hausse",
-              "a": "Le lendemain des"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Fin du modèle dans 60 jours",
-          "c": "jaune",
-          "a": "",
-          "fin": "Facile se dit"
-        },
-        {
-          "t": "gros",
-          "txt": "Comment changer sans surprise ?",
-          "c": "jaune",
-          "a": "Alors comment changer"
-        }
-      ]
-    },
-    {
-      "titre": "Un déménagement",
-      "mot": "Migration",
-      "dit": [
-        "Changer de modèle, c'est déménager.",
-        "Tu ne jettes pas tout dans un camion la veille. Tu fais la liste de ce que tu as. Tu visites le nouveau logement. Tu gardes les deux clés quelques semaines. Et seulement après, tu rends l'ancienne.",
-        "Albert, lui, a rendu ses clés le premier soir."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "Tu fais la",
-          "items": [
-            {
-              "g": "liste",
-              "c": "turq",
-              "nom": "La liste",
-              "sous": "ce que tu as",
-              "a": "Tu fais la"
-            },
-            {
-              "g": "maison",
-              "c": "violet",
-              "nom": "La visite",
-              "sous": "on essaie",
-              "a": "Tu visites le"
-            },
-            {
-              "g": "cle",
-              "c": "jaune",
-              "nom": "Deux clés",
-              "sous": "quelques semaines",
-              "a": "Tu gardes les"
-            },
-            {
-              "g": "porte",
-              "c": "rose",
-              "nom": "On rend",
-              "sous": "l'ancien logement",
-              "a": "Et seulement après"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Changer de modèle, c'est déménager",
-          "c": "jaune",
-          "a": "",
-          "fin": "Tu fais la"
-        }
-      ]
-    },
-    {
-      "titre": "La fin du bail",
-      "mot": "Pinned version",
-      "couvre": [
-        "le-cycle-de-vie-d-un-modele"
-      ],
-      "dit": [
-        "Un modèle a une vie, comme un bail.",
-        "Au début, tout va bien. Il est actif. Puis il vieillit : on n'y fait plus de travaux. En anglais, legacy.",
-        "Un jour, la lettre arrive, avec une date de fin. Il marche encore, mais il est deprecated. Chez Anthropic, tu as au moins soixante jours.",
-        "Après la date, la porte est fermée. Il est retired. Chaque demande échoue.",
-        "Rassure-toi : avant cette date, on ne change pas les meubles dans ton dos. Le nom du modèle désigne une version figée, une pinned version."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "a": "Au début tout",
-          "items": [
-            {
-              "g": "soleil",
-              "c": "turq",
-              "nom": "Active",
-              "sous": "tout va bien",
-              "a": "Au début tout"
-            },
-            {
-              "g": "horloge",
-              "c": "violet",
-              "nom": "Legacy",
-              "sous": "plus de travaux",
-              "a": "Puis il vieillit"
-            },
-            {
-              "g": "enveloppe",
-              "c": "orange",
-              "nom": "Deprecated",
-              "sous": "une date de fin",
-              "a": "Un jour la"
-            },
-            {
-              "g": "croix",
-              "c": "rose",
-              "nom": "Retired",
-              "sous": "porte fermée",
-              "a": "Après la date"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un modèle a une vie",
-          "c": "jaune",
-          "a": "",
-          "fin": "Au début tout"
-        },
-        {
-          "t": "terme",
-          "txt": "Pinned version",
-          "sous": "le modèle ne change pas dans ton dos",
-          "c": "jaune",
-          "a": "une pinned version"
-        }
-      ]
-    },
-    {
-      "titre": "Le logement conseillé",
-      "mot": "Modèle recommandé",
-      "couvre": [
-        "le-remplacant-recommande-est-un-point-de-depart",
-        "les-dates-dependent-de-la-plateforme"
-      ],
-      "dit": [
-        "La lettre propose un remplaçant. C'est gentil, mais visite avant de signer.",
-        "Le conseil date du jour de la lettre. Entre-temps, un logement plus récent est peut-être sorti.",
-        "Et il ne connaît pas tes règles. Si le nouveau modèle garde les données trente jours, et que ton contrat l'interdit, il est exclu. Même s'il est meilleur.",
-        "Regarde aussi chez qui tu loues. Un même modèle s'arrête en janvier chez Anthropic, et en mai chez Amazon. Deux propriétaires, deux calendriers."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Le conseil date",
-          "items": [
-            {
-              "g": "calendrier",
-              "c": "jaune",
-              "titre": "Encore d'actualité ?",
-              "txt": "Un plus récent existe peut-être",
-              "a": "Le conseil date"
-            },
-            {
-              "g": "bouclier",
-              "c": "rose",
-              "titre": "Permis chez toi ?",
-              "txt": "Données gardées 30 jours",
-              "a": "Et il ne"
-            },
-            {
-              "g": "nuage",
-              "c": "turq",
-              "titre": "Chez qui ?",
-              "txt": "Anthropic : janvier. Amazon : mai",
-              "a": "Regarde aussi chez"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Visite avant de signer",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le conseil date"
-        }
-      ]
-    },
-    {
-      "titre": "La liste des cartons",
-      "mot": "Inventaire",
-      "couvre": [
-        "faire-l-inventaire"
-      ],
-      "dit": [
-        "On commence par la liste. Où est-ce que ce modèle est utilisé ?",
-        "Dans l'application, oui. Mais aussi dans le petit script qu'un stagiaire a laissé tourner l'an dernier. Pour le trouver, regarde la page de consommation : elle montre tout ce qui dépense.",
-        "Et pense à ce qu'il y a autour. Le modèle qui note les réponses. Le tableau des prix. Les alertes. Le modèle de secours.",
-        "Et ne fais pas un remplacement automatique du nom. « Opus 5 », c'est aussi le début de « Opus 5.6 ». Tu abîmerais les autres."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Dans l'application oui",
-          "items": [
-            {
-              "g": "ecran",
-              "c": "turq",
-              "titre": "L'application",
-              "txt": "Facile à trouver",
-              "a": "Dans l'application oui"
-            },
-            {
-              "g": "code",
-              "c": "rose",
-              "titre": "Le script oublié",
-              "txt": "Visible dans la consommation",
-              "a": "Mais aussi dans"
-            },
-            {
-              "g": "alarme",
-              "c": "jaune",
-              "titre": "Tout autour",
-              "txt": "Juge, prix, alertes, secours",
-              "a": "Et pense à"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Où est-il utilisé ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Dans l'application oui"
-        }
-      ]
-    },
-    {
-      "titre": "La prise qui ne rentre pas",
-      "mot": "Erreur 400",
-      "couvre": [
-        "ce-qui-casse-et-ce-qui-change-sans-bruit",
-        "les-changements-cassants"
-      ],
-      "dit": [
-        "Dans le nouveau logement, certaines prises ont changé. Tu branches ta lampe, ça ne rentre pas.",
-        "C'est énervant, mais tu le vois tout de suite. Avec un modèle, c'est une erreur quatre cents, dès le premier appel.",
-        "Par exemple, ton code réglait la température, ou écrivait le début de la réponse à la place de Claude. Les modèles récents refusent.",
-        "Tu lis le guide de migration, tu corriges, c'est réglé. Ce ne sont pas ces problèmes-là qui font mal."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Par exemple ton",
-          "items": [
-            {
-              "g": "prise",
-              "c": "rose",
-              "titre": "La température",
-              "txt": "Refusée",
-              "a": "Par exemple ton"
-            },
-            {
-              "g": "plume",
-              "c": "rose",
-              "titre": "Le début de réponse écrit d'avance",
-              "txt": "Refusé",
-              "a": "ou écrivait le"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "La prise ne rentre pas",
-          "c": "jaune",
-          "a": "",
-          "fin": "Par exemple ton"
-        },
-        {
-          "t": "terme",
-          "txt": "Erreur 400",
-          "sous": "pénible, mais visible",
-          "c": "rose",
-          "a": "c'est une erreur"
-        }
-      ]
-    },
-    {
-      "titre": "La fuite sous l'évier",
-      "mot": "Changements silencieux",
-      "couvre": [
-        "les-changements-silencieux"
-      ],
-      "dit": [
-        "Le vrai danger, c'est la fuite sous l'évier. Aucun bruit, et un mois plus tard, le plancher est pourri.",
-        "Exemple : le réglage d'effort. Albert ne l'avait jamais écrit. L'ancien modèle se mettait sur élevé tout seul. Le nouveau se met sur moyen. Personne n'a rien vu.",
-        "Autre exemple : le nouveau modèle réfléchit avant de répondre, sans qu'on le demande. Cette réflexion prend de la place, et elle se paie.",
-        "Et le code cherchait les mots « dossier validé ». Le nouveau écrit : « le dossier est validé ». Et tout s'arrête."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Exemple le réglage",
-          "items": [
-            {
-              "g": "jauge",
-              "c": "violet",
-              "titre": "L'effort",
-              "txt": "Élevé hier, moyen aujourd'hui",
-              "a": "Exemple le réglage"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "titre": "La réflexion",
-              "txt": "Active, et payante",
-              "a": "Autre exemple le"
-            },
-            {
-              "g": "texte",
-              "c": "rose",
-              "titre": "Les mots exacts",
-              "txt": "« Dossier validé » a changé",
-              "a": "Et le code"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "La fuite sous l'évier",
-          "c": "rose",
-          "a": "",
-          "fin": "Exemple le réglage"
-        }
-      ]
-    },
-    {
-      "titre": "Les mêmes cartons, plus de place",
-      "mot": "count_tokens",
-      "couvre": [
-        "recompter-avec-count-tokens"
-      ],
-      "dit": [
-        "Autre surprise : les mêmes meubles prennent plus de place. Le même texte peut compter trente pour cent de tokens en plus qu'avec un vieux modèle.",
-        "Voilà d'où venaient les réponses coupées. La limite, {max tokens|max_tokens}, était réglée au plus juste. Elle est devenue trop courte.",
-        "Donc trente pour cent plus cher ? Pas forcément. Si chaque token coûte moins, la facture peut même baisser. De douze centimes à dix, dans cet exemple.",
-        "Alors on recompte, avec {count tokens|count_tokens}. C'est gratuit. Et on vérifie sur de vraies réponses."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Le même texte",
-          "large": true,
-          "titre": "Le même texte, en tokens",
-          "items": [
-            {
-              "nom": "Avant",
-              "c": "turq",
-              "v": 70,
-              "txt": "40 000",
-              "a": "Le même texte"
-            },
-            {
-              "nom": "Après",
-              "c": "orange",
-              "v": 91,
-              "txt": "52 000",
-              "a": "Le même texte"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Les mêmes meubles",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le même texte"
-        },
-        {
-          "t": "pastilles",
-          "a": "La limite max",
-          "items": [
-            {
-              "txt": "max_tokens trop court",
-              "c": "rose",
-              "a": "La limite max"
-            },
-            {
-              "txt": "0,120 $ → 0,104 $",
-              "c": "turq",
-              "a": "De douze centimes"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "count_tokens",
-          "sous": "recompter, gratuitement",
-          "c": "jaune",
-          "a": "Alors on recompte"
-        }
-      ]
-    },
-    {
-      "titre": "Une chose à la fois",
-      "mot": "Une variable à la fois",
-      "couvre": [
-        "preparer-la-bascule"
-      ],
-      "dit": [
-        "Maintenant, on essaie. Et dans l'ordre.",
-        "D'abord, une seule demande, pour voir si la porte s'ouvre.",
-        "Ensuite, on repasse l'examen avec l'ancien modèle. Aujourd'hui, pas avec la note de l'an dernier.",
-        "Puis avec le nouveau, sans toucher aux consignes. Comme ça, si la note bouge, c'est lui.",
-        "Enfin, on règle l'effort, et on retouche. En commençant par enlever. Un « relis toujours trois fois », écrit pour un vieux modèle distrait, le nouveau l'applique à la lettre. Et tu paies trois relectures."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "marches": true,
-          "a": "D'abord une seule",
-          "items": [
-            {
-              "g": "porte",
-              "c": "turq",
-              "nom": "Une demande",
-              "sous": "ça s'ouvre ?",
-              "a": "D'abord une seule"
-            },
-            {
-              "g": "horloge",
-              "c": "violet",
-              "nom": "L'ancien",
-              "sous": "aujourd'hui",
-              "a": "Ensuite on repasse"
-            },
-            {
-              "g": "etoile",
-              "c": "jaune",
-              "nom": "Le nouveau",
-              "sous": "mêmes consignes",
-              "a": "Puis avec le"
-            },
-            {
-              "g": "plume",
-              "c": "orange",
-              "nom": "On retouche",
-              "sous": "d'abord enlever",
-              "a": "Enfin on règle"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Une chose à la fois",
-          "c": "jaune",
-          "a": "",
-          "fin": "D'abord une seule"
-        }
-      ]
-    },
-    {
-      "titre": "Le calendrier troué",
-      "mot": "Calendrier",
-      "couvre": [
-        "compter-a-rebours-sans-les-semaines-gelees"
-      ],
-      "dit": [
-        "Soixante jours, ça paraît long. Compte vraiment.",
-        "L'hôtel interdit toute mise en ligne pendant les fêtes : vingt-deux jours. Il en reste trente-huit. Et coupés en deux morceaux.",
-        "Alors on part de la fin, et on remonte. Pendant le gel, on ne livre pas, mais on prépare : on lance les tests, on règle les consignes.",
-        "Et la prochaine fois, on commence avant la lettre. Anthropic publie pour chaque modèle une date avant laquelle il ne s'arrêtera pas. Mets-la dans ton agenda."
-      ],
-      "blocs": [
-        {
-          "t": "parts",
-          "a": "l hotel",
-          "titre": "60 jours",
-          "items": [
-            {
-              "txt": "21 j",
-              "v": 21,
-              "c": "turq",
-              "a": "l hotel"
-            },
-            {
-              "txt": "Gel : 22 j",
-              "v": 22,
-              "c": "rose",
-              "a": "l hotel"
-            },
-            {
-              "txt": "17 j",
-              "v": 17,
-              "c": "turq",
-              "a": "l hotel"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "60 jours, vraiment ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "l hotel"
-        },
-        {
-          "t": "pastilles",
-          "a": "Pendant le gel",
-          "items": [
-            {
-              "txt": "Pendant le gel : préparer",
-              "c": "jaune",
-              "a": "Pendant le gel"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Seulement les nouveaux clients",
-      "mot": "Paliers",
-      "couvre": [
-        "deployer-par-paliers-avec-les-pieges-de-claude"
-      ],
-      "dit": [
-        "Le jour venu, on ne déménage pas tout le monde. On envoie d'abord dix conversations sur cent. Puis la moitié. Puis toutes.",
-        "Des conversations entières, attention, pas des messages au hasard. Imagine une cliente qui change de vendeur au milieu d'une phrase. Le nouveau ne sait pas ce que l'autre avait en tête.",
-        "Pour Claude, c'est pareil. Son raisonnement ne suit pas toujours d'un modèle à l'autre. Et tout l'historique se relit au prix fort.",
-        "Donc les conversations en cours finissent chez l'ancien. Les nouvelles commencent chez le nouveau."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "On envoie d'abord",
-          "fin": "Donc les conversations",
-          "large": true,
-          "titre": "Conversations vers le nouveau",
-          "items": [
-            {
-              "nom": "D'abord",
-              "c": "turq",
-              "v": 10,
-              "txt": "10 %",
-              "a": "On envoie d'abord"
-            },
-            {
-              "nom": "Puis",
-              "c": "jaune",
-              "v": 50,
-              "txt": "50 %",
-              "a": "Puis la moitié"
-            },
-            {
-              "nom": "Enfin",
-              "c": "violet",
-              "v": 100,
-              "txt": "100 %",
-              "a": "Puis toutes"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Par paliers",
-          "c": "jaune",
-          "a": "",
-          "fin": "On envoie d'abord"
-        },
-        {
-          "t": "cartes",
-          "a": "Donc les conversations",
-          "items": [
-            {
-              "g": "horloge",
-              "c": "violet",
-              "titre": "En cours",
-              "txt": "Finissent chez l'ancien",
-              "a": "Donc les conversations"
-            },
-            {
-              "g": "etoile",
-              "c": "turq",
-              "titre": "Nouvelles",
-              "txt": "Commencent chez le nouveau",
-              "a": "Les nouvelles commencent"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Garder la clé",
-      "mot": "Rollback",
-      "dit": [
-        "Et garde la clé de l'ancien logement. Le retour en arrière, le rollback, doit tenir en un seul geste. Et tu l'as essayé avant d'en avoir besoin.",
-        "Attention : on revient avec tous ses meubles. L'ancien modèle, ses anciennes consignes, ses anciennes limites. L'ancien modèle avec les nouvelles consignes, personne ne l'a jamais testé.",
-        "Et le jour du retrait, la clé ne marche plus. Donc finis plusieurs semaines avant."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "L'ancien modèle ses",
-          "items": [
-            {
-              "g": "claude",
-              "c": "turq",
-              "titre": "Le modèle",
-              "txt": "L'ancien",
-              "a": "L'ancien modèle ses"
-            },
-            {
-              "g": "feuille",
-              "c": "violet",
-              "titre": "Ses consignes",
-              "txt": "Les anciennes",
-              "a": "ses anciennes consignes"
-            },
-            {
-              "g": "jauge",
-              "c": "jaune",
-              "titre": "Ses limites",
-              "txt": "Les anciennes",
-              "a": "ses anciennes limites"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Rollback",
-          "sous": "revenir en arrière, d'un seul geste",
-          "c": "jaune",
-          "a": "le rollback doit"
-        },
-        {
-          "t": "gros",
-          "txt": "Garde la clé",
-          "c": "jaune",
-          "a": "",
-          "fin": "L'ancien modèle ses"
-        }
-      ]
-    },
-    {
-      "titre": "Fausse, ou dite autrement ?",
-      "mot": "Faux ou reformulé",
-      "couvre": [
-        "la-reponse-est-elle-fausse-ou-seulement-ecrite-autrement"
-      ],
-      "dit": [
-        "Albert refait tout proprement. La note passe de quatre-vingt-douze à quatre-vingt-quatre. Catastrophe ?",
-        "Il lit les réponses ratées, une par une. Dans quatorze cas, le nouveau a écrit : mille deux cents euros. Le programme qui note attendait le petit signe euro. La réponse était juste !",
-        "Il corrige la notation, et il renote les deux modèles. Quatre-vingt-treize contre quatre-vingt-onze. La vraie baisse, c'est deux points. Pas huit.",
-        "Donc avant de juger, lis dix ou vingt ratés."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "La note passe",
-          "large": true,
-          "titre": "Points perdus",
-          "items": [
-            {
-              "nom": "Affiché",
-              "c": "rose",
-              "v": 80,
-              "txt": "8",
-              "a": "La note passe"
-            },
-            {
-              "nom": "Vrai",
-              "c": "turq",
-              "v": 20,
-              "txt": "2",
-              "a": "Quatre vingt treize"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "92 → 84",
-          "c": "rose",
-          "a": "",
-          "fin": "Dans quatorze cas"
-        },
-        {
-          "t": "pastilles",
-          "a": "Dans quatorze cas",
-          "items": [
-            {
-              "txt": "« 1 200 euros »",
-              "c": "turq",
-              "a": "Dans quatorze cas"
-            },
-            {
-              "txt": "« 1 200 € »",
-              "c": "violet",
-              "a": "Le programme qui"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Deux changements d'un coup",
-      "mot": "Changement de juge",
-      "couvre": [
-        "quand-le-juge-change-aussi"
-      ],
-      "dit": [
-        "Et si celui qui note change le même mois ? La note descend de quatre-vingt-huit à quatre-vingt-trois. C'est la faute de qui ?",
-        "Impossible à dire. Tu as changé d'élève et de prof en même temps.",
-        "Heureusement, tu avais gardé les copies. Tu fais noter les deux élèves par le même prof. Le nouveau est meilleur, de deux points. C'est le prof qui est plus sévère.",
-        "La règle : d'abord le juge, ensuite le modèle. Jamais les deux."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Tu fais noter",
-          "large": true,
-          "titre": "Avec le même prof",
-          "items": [
-            {
-              "nom": "Ancien",
-              "c": "violet",
-              "v": 88,
-              "txt": "88",
-              "a": "Tu fais noter"
-            },
-            {
-              "nom": "Neuf",
-              "c": "turq",
-              "v": 90,
-              "txt": "90",
-              "a": "Le nouveau est"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "L'élève, ou le prof ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Tu fais noter"
-        },
-        {
-          "t": "pastilles",
-          "a": "La règle d'abord",
-          "items": [
-            {
-              "txt": "1. Le juge",
-              "c": "jaune",
-              "a": "La règle d'abord"
-            },
-            {
-              "txt": "2. Le modèle",
-              "c": "jaune",
-              "a": "ensuite le modèle"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Quatre décisions",
-      "mot": "Décision finale",
-      "couvre": [
-        "figer-retoucher-refaire-la-baseline-ou-reporter"
-      ],
-      "dit": [
-        "Service par service, il reste à choisir.",
-        "Le modèle actuel est encore actif, et le nouveau n'apporte rien ? Reste, et note la date.",
-        "Le nouveau parle trop, ou appelle trop d'outils ? Retouche ses consignes, un mot à la fois.",
-        "La qualité est bonne, mais le coût et la longueur ont bougé ? Refais ta référence, ta baseline. Sinon, tes vieilles alertes vont sonner pour rien.",
-        "Un point grave échoue, et il reste du temps ? Reporte, mais avec une date. Et si le retrait est annoncé, rester n'est plus un choix."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Le modèle actuel",
-          "items": [
-            {
-              "g": "ancre",
-              "c": "violet",
-              "titre": "Rester",
-              "txt": "Aucun gain, pas de date",
-              "a": "Le modèle actuel"
-            },
-            {
-              "g": "plume",
-              "c": "turq",
-              "titre": "Retoucher",
-              "txt": "Il parle trop",
-              "a": "Le nouveau parle"
-            },
-            {
-              "g": "balance",
-              "c": "jaune",
-              "titre": "Refaire la baseline",
-              "txt": "Les chiffres ont bougé",
-              "a": "La qualité est"
-            },
-            {
-              "g": "calendrier",
-              "c": "rose",
-              "titre": "Reporter",
-              "txt": "Avec une date",
-              "a": "Un point grave"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Service par service",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le modèle actuel"
-        }
-      ]
-    },
-    {
-      "titre": "Changer aussi de ville",
-      "mot": "Changer de plateforme",
-      "couvre": [
-        "d-une-plateforme-a-l-autre"
-      ],
-      "dit": [
-        "Dernier conseil. Changer de modèle, c'est changer d'appartement. Changer de plateforme, c'est changer de ville.",
-        "Le nom du modèle ne s'écrit plus pareil. Certaines fonctions n'existent pas là-bas. Les erreurs ont une autre forme.",
-        "Si tu dois faire les deux, fais-les l'un après l'autre. Sinon, quand quelque chose casse, tu ne sauras jamais lequel accuser."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Un dernier conseil",
-          "c": "jaune",
-          "a": "",
-          "fin": "Changer de modèle"
-        },
-        {
-          "t": "cartes",
-          "a": "Changer de modèle",
-          "items": [
-            {
-              "g": "maison",
-              "c": "turq",
-              "titre": "Changer de modèle",
-              "txt": "Changer d'appartement",
-              "a": "Changer de modèle"
-            },
-            {
-              "g": "carte",
-              "c": "orange",
-              "titre": "Changer de plateforme",
-              "txt": "Changer de ville",
-              "a": "Changer de plateforme"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "L'un après l'autre",
-          "c": "jaune",
-          "a": "Si tu dois"
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "Le modèle s'arrête dans quarante jours. Avec le nouveau, deux réponses sur cent sont coupées, et le coût monte. Le directeur veut attendre la prochaine version.",
-        "Un : on relève la limite de tokens, on règle l'effort, et on repasse l'examen.",
-        "Deux : on attend la prochaine version, elle sera meilleure.",
-        "Trois : on réécrit toutes les consignes avant de tester.",
-        "C'est la un.",
-        "Attendre ? Dans quarante jours, plus rien ne répond. Et la prochaine version n'a pas de date.",
-        "Tout réécrire ? Une réponse coupée, c'est une limite trop courte. Pas une mauvaise consigne."
-      ],
-      "silences": {
-        "Trois : on réécrit toutes les consignes avant de tester.": 5
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "Retrait dans 40 jours. Réponses coupées, coût en hausse.",
-          "options": [
-            {
-              "txt": "1. Régler limite et effort, retester",
-              "a": "Un on relève",
-              "on": "C'est la un"
-            },
-            {
-              "txt": "2. Attendre la prochaine version",
-              "a": "Deux on attend",
-              "mal": "C'est la un"
-            },
-            {
-              "txt": "3. Réécrire toutes les consignes",
-              "a": "Trois on réécrit",
-              "mal": "C'est la un"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "Trois semaines plus tard, tout le Raclette Palace est chez le nouveau modèle. Il reste quinze jours de clé, au cas où. Personne ne s'est aperçu de rien. C'est ça, un déménagement réussi.",
-        "Retiens la règle : fais l'inventaire, essaie le nouveau modèle sans rien changer d'autre, et garde la clé de l'ancien jusqu'à ce que tout tienne."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Personne n'a rien remarqué",
-          "c": "jaune",
-          "a": "",
-          "fin": "Retiens la"
-        },
-        {
-          "t": "gros",
-          "cls": "titre",
-          "txt": "L'inventaire, un seul changement, et la clé de l'ancien",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "L'ancien contre le nouveau, sans se faire avoir par la chance.",
-        "Les consignes à retoucher, une par une.",
-        "Et les autres pièces, qui déménagent avec le modèle."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "balance",
-              "c": "jaune",
-              "vers": "experiences",
-              "titre": "Comparer deux configurations sans se tromper",
-              "quoi": "L'ancien contre le nouveau",
-              "a": "L'ancien contre le"
-            },
-            {
-              "g": "plume",
-              "c": "violet",
-              "vers": "prompts",
-              "titre": "Diagnostiquer et corriger un prompt",
-              "quoi": "Les consignes à retoucher",
-              "a": "Les consignes à"
-            },
-            {
-              "g": "prise",
-              "c": "turq",
-              "vers": "mcp-prod-changements",
-              "titre": "MCP en production et gestion du changement",
-              "quoi": "Les autres pièces",
-              "a": "Et les autres"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Apprendre sans croûte"
-        }
-      ]
-    }
+  "fiche": [
+   "tableau des erreurs 400",
+   "formes des identifiants",
+   "alias de Claude Code",
+   "Covered Models et ZDR",
+   "ramp limit",
+   "schema_enforcement_failed",
+   "détails Bedrock, Google Cloud et Foundry"
   ]
+ },
+ "plans": [
+  {
+   "titre": "La lettre du propriétaire",
+   "mot": "Le problème",
+   "dit": [
+    "Un matin, Albert reçoit un mail. Le modèle utilisé par le Raclette Palace s'arrête dans soixante jours.",
+    "Facile, se dit-il. Il change un nom dans le code. Ça marche, aucune erreur. Il rentre chez lui.",
+    "Le lendemain, des réponses sont coupées en plein milieu. La facture grimpe. Et rien, dans les alertes.",
+    "Alors, comment changer de modèle sans mauvaise surprise ?"
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Facile se dit",
+     "items": [
+      {
+       "g": "ok",
+       "c": "turq",
+       "titre": "Le soir",
+       "txt": "Un nom changé, aucune erreur",
+       "a": "Facile se dit"
+      },
+      {
+       "g": "attention",
+       "c": "rose",
+       "titre": "Le lendemain",
+       "txt": "Réponses coupées, facture en hausse",
+       "a": "Le lendemain des"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Fin du modèle dans 60 jours",
+     "c": "jaune",
+     "a": "",
+     "fin": "Facile se dit"
+    },
+    {
+     "t": "gros",
+     "txt": "Comment changer sans surprise ?",
+     "c": "jaune",
+     "a": "Alors comment changer"
+    }
+   ]
+  },
+  {
+   "titre": "Un déménagement",
+   "mot": "Migration",
+   "dit": [
+    "Changer de modèle, c'est déménager.",
+    "Tu ne jettes pas tout dans un camion la veille. Tu fais la liste de ce que tu as. Tu visites le nouveau logement. Tu gardes les deux clés quelques semaines. Et seulement après, tu rends l'ancienne.",
+    "Albert, lui, a rendu ses clés le premier soir."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Tu fais la",
+     "items": [
+      {
+       "g": "liste",
+       "c": "turq",
+       "nom": "La liste",
+       "sous": "ce que tu as",
+       "a": "Tu fais la"
+      },
+      {
+       "g": "maison",
+       "c": "violet",
+       "nom": "La visite",
+       "sous": "on essaie",
+       "a": "Tu visites le"
+      },
+      {
+       "g": "cle",
+       "c": "jaune",
+       "nom": "Deux clés",
+       "sous": "quelques semaines",
+       "a": "Tu gardes les"
+      },
+      {
+       "g": "porte",
+       "c": "rose",
+       "nom": "On rend",
+       "sous": "l'ancien logement",
+       "a": "Et seulement après"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Changer de modèle, c'est déménager",
+     "c": "jaune",
+     "a": "",
+     "fin": "Tu fais la"
+    }
+   ]
+  },
+  {
+   "titre": "La fin du bail",
+   "mot": "Pinned version",
+   "couvre": [
+    "le-cycle-de-vie-d-un-modele"
+   ],
+   "dit": [
+    "Un modèle a une vie, comme un bail.",
+    "Au début, tout va bien. Il est actif. Puis il vieillit : on n'y fait plus de travaux. En anglais, legacy.",
+    "Un jour, la lettre arrive, avec une date de fin. Il marche encore, mais il est deprecated. Chez Anthropic, tu as au moins soixante jours.",
+    "Après la date, la porte est fermée. Il est retired. Chaque demande échoue.",
+    "Rassure-toi : avant cette date, on ne change pas les meubles dans ton dos. Le nom du modèle désigne une version figée, une pinned version."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "Au début tout",
+     "items": [
+      {
+       "g": "soleil",
+       "c": "turq",
+       "nom": "Active",
+       "sous": "tout va bien",
+       "a": "Au début tout"
+      },
+      {
+       "g": "horloge",
+       "c": "violet",
+       "nom": "Legacy",
+       "sous": "plus de travaux",
+       "a": "Puis il vieillit"
+      },
+      {
+       "g": "enveloppe",
+       "c": "orange",
+       "nom": "Deprecated",
+       "sous": "une date de fin",
+       "a": "Un jour la"
+      },
+      {
+       "g": "croix",
+       "c": "rose",
+       "nom": "Retired",
+       "sous": "porte fermée",
+       "a": "Après la date"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un modèle a une vie",
+     "c": "jaune",
+     "a": "",
+     "fin": "Au début tout"
+    },
+    {
+     "t": "terme",
+     "txt": "Pinned version",
+     "sous": "le modèle ne change pas dans ton dos",
+     "c": "jaune",
+     "a": "une pinned version"
+    }
+   ]
+  },
+  {
+   "titre": "Le logement conseillé",
+   "mot": "Modèle recommandé",
+   "couvre": [
+    "le-remplacant-recommande-est-un-point-de-depart",
+    "les-dates-dependent-de-la-plateforme"
+   ],
+   "dit": [
+    "La lettre propose un remplaçant. C'est gentil, mais visite avant de signer.",
+    "Le conseil date du jour de la lettre. Entre-temps, un logement plus récent est peut-être sorti.",
+    "Et il ne connaît pas tes règles. Si le nouveau modèle garde les données trente jours, et que ton contrat l'interdit, il est exclu. Même s'il est meilleur.",
+    "Regarde aussi chez qui tu loues. Un même modèle s'arrête en janvier chez Anthropic, et en mai chez Amazon. Deux propriétaires, deux calendriers."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Le conseil date",
+     "items": [
+      {
+       "g": "calendrier",
+       "c": "jaune",
+       "titre": "Encore d'actualité ?",
+       "txt": "Un plus récent existe peut-être",
+       "a": "Le conseil date"
+      },
+      {
+       "g": "bouclier",
+       "c": "rose",
+       "titre": "Permis chez toi ?",
+       "txt": "Données gardées 30 jours",
+       "a": "Et il ne"
+      },
+      {
+       "g": "nuage",
+       "c": "turq",
+       "titre": "Chez qui ?",
+       "txt": "Anthropic : janvier. Amazon : mai",
+       "a": "Regarde aussi chez"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Visite avant de signer",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le conseil date"
+    }
+   ]
+  },
+  {
+   "titre": "La liste des cartons",
+   "mot": "Inventaire",
+   "couvre": [
+    "faire-l-inventaire"
+   ],
+   "dit": [
+    "On commence par la liste. Où est-ce que ce modèle est utilisé ?",
+    "Dans l'application, oui. Mais aussi dans le petit script qu'un stagiaire a laissé tourner l'an dernier. Pour le trouver, regarde la page de consommation : elle montre tout ce qui dépense.",
+    "Et pense à ce qu'il y a autour. Le modèle qui note les réponses. Le tableau des prix. Les alertes. Le modèle de secours.",
+    "Et ne fais pas un remplacement automatique du nom. « Opus 5 », c'est aussi le début de « Opus 5.6 ». Tu abîmerais les autres."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Dans l'application oui",
+     "items": [
+      {
+       "g": "ecran",
+       "c": "turq",
+       "titre": "L'application",
+       "txt": "Facile à trouver",
+       "a": "Dans l'application oui"
+      },
+      {
+       "g": "code",
+       "c": "rose",
+       "titre": "Le script oublié",
+       "txt": "Visible dans la consommation",
+       "a": "Mais aussi dans"
+      },
+      {
+       "g": "alarme",
+       "c": "jaune",
+       "titre": "Tout autour",
+       "txt": "Juge, prix, alertes, secours",
+       "a": "Et pense à"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Où est-il utilisé ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Dans l'application oui"
+    }
+   ]
+  },
+  {
+   "titre": "La prise qui ne rentre pas",
+   "mot": "Erreur 400",
+   "couvre": [
+    "ce-qui-casse-et-ce-qui-change-sans-bruit",
+    "les-changements-cassants"
+   ],
+   "dit": [
+    "Dans le nouveau logement, certaines prises ont changé. Tu branches ta lampe, ça ne rentre pas.",
+    "C'est énervant, mais tu le vois tout de suite. Avec un modèle, c'est une erreur quatre cents, dès le premier appel.",
+    "Par exemple, ton code réglait la température, ou écrivait le début de la réponse à la place de Claude. Les modèles récents refusent.",
+    "Tu lis le guide de migration, tu corriges, c'est réglé. Ce ne sont pas ces problèmes-là qui font mal."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Par exemple ton",
+     "items": [
+      {
+       "g": "prise",
+       "c": "rose",
+       "titre": "La température",
+       "txt": "Refusée",
+       "a": "Par exemple ton"
+      },
+      {
+       "g": "plume",
+       "c": "rose",
+       "titre": "Le début de réponse écrit d'avance",
+       "txt": "Refusé",
+       "a": "ou écrivait le"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "La prise ne rentre pas",
+     "c": "jaune",
+     "a": "",
+     "fin": "Par exemple ton"
+    },
+    {
+     "t": "terme",
+     "txt": "Erreur 400",
+     "sous": "pénible, mais visible",
+     "c": "rose",
+     "a": "c'est une erreur"
+    }
+   ]
+  },
+  {
+   "titre": "La fuite sous l'évier",
+   "mot": "Changements silencieux",
+   "couvre": [
+    "les-changements-silencieux"
+   ],
+   "dit": [
+    "Le vrai danger, c'est la fuite sous l'évier. Aucun bruit, et un mois plus tard, le plancher est pourri.",
+    "Exemple : le réglage d'effort. Albert ne l'avait jamais écrit. L'ancien modèle se mettait sur élevé tout seul. Le nouveau se met sur moyen. Personne n'a rien vu.",
+    "Autre exemple : le nouveau modèle réfléchit avant de répondre, sans qu'on le demande. Cette réflexion prend de la place, et elle se paie.",
+    "Et le code cherchait les mots « dossier validé ». Le nouveau écrit : « le dossier est validé ». Et tout s'arrête."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Exemple le réglage",
+     "items": [
+      {
+       "g": "jauge",
+       "c": "violet",
+       "titre": "L'effort",
+       "txt": "Élevé hier, moyen aujourd'hui",
+       "a": "Exemple le réglage"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "titre": "La réflexion",
+       "txt": "Active, et payante",
+       "a": "Autre exemple le"
+      },
+      {
+       "g": "texte",
+       "c": "rose",
+       "titre": "Les mots exacts",
+       "txt": "« Dossier validé » a changé",
+       "a": "Et le code"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "La fuite sous l'évier",
+     "c": "rose",
+     "a": "",
+     "fin": "Exemple le réglage"
+    }
+   ]
+  },
+  {
+   "titre": "Les mêmes cartons, plus de place",
+   "mot": "count_tokens",
+   "couvre": [
+    "recompter-avec-count-tokens"
+   ],
+   "dit": [
+    "Autre surprise : les mêmes meubles prennent plus de place. Le même texte peut compter trente pour cent de tokens en plus qu'avec un vieux modèle.",
+    "Voilà d'où venaient les réponses coupées. La limite, {max tokens|max_tokens}, était réglée au plus juste. Elle est devenue trop courte.",
+    "Donc trente pour cent plus cher ? Pas forcément. Si chaque token coûte moins, la facture peut même baisser. De douze centimes à dix, dans cet exemple.",
+    "Alors on recompte, avec {count tokens|count_tokens}. C'est gratuit. Et on vérifie sur de vraies réponses."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Le même texte",
+     "large": true,
+     "titre": "Le même texte, en tokens",
+     "items": [
+      {
+       "nom": "Avant",
+       "c": "turq",
+       "v": 70,
+       "txt": "40 000",
+       "a": "Le même texte"
+      },
+      {
+       "nom": "Après",
+       "c": "orange",
+       "v": 91,
+       "txt": "52 000",
+       "a": "Le même texte"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Les mêmes meubles",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le même texte"
+    },
+    {
+     "t": "pastilles",
+     "a": "La limite max",
+     "items": [
+      {
+       "txt": "max_tokens trop court",
+       "c": "rose",
+       "a": "La limite max"
+      },
+      {
+       "txt": "0,120 $ → 0,104 $",
+       "c": "turq",
+       "a": "De douze centimes"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "count_tokens",
+     "sous": "recompter, gratuitement",
+     "c": "jaune",
+     "a": "Alors on recompte"
+    }
+   ]
+  },
+  {
+   "titre": "Une chose à la fois",
+   "mot": "Une variable à la fois",
+   "couvre": [
+    "preparer-la-bascule"
+   ],
+   "dit": [
+    "Maintenant, on essaie. Et dans l'ordre.",
+    "D'abord, une seule demande, pour voir si la porte s'ouvre.",
+    "Ensuite, on repasse l'examen avec l'ancien modèle. Aujourd'hui, pas avec la note de l'an dernier.",
+    "Puis avec le nouveau, sans toucher aux consignes. Comme ça, si la note bouge, c'est lui.",
+    "Enfin, on règle l'effort, et on retouche. En commençant par enlever. Un « relis toujours trois fois », écrit pour un vieux modèle distrait, le nouveau l'applique à la lettre. Et tu paies trois relectures."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "marches": true,
+     "a": "D'abord une seule",
+     "items": [
+      {
+       "g": "porte",
+       "c": "turq",
+       "nom": "Une demande",
+       "sous": "ça s'ouvre ?",
+       "a": "D'abord une seule"
+      },
+      {
+       "g": "horloge",
+       "c": "violet",
+       "nom": "L'ancien",
+       "sous": "aujourd'hui",
+       "a": "Ensuite on repasse"
+      },
+      {
+       "g": "etoile",
+       "c": "jaune",
+       "nom": "Le nouveau",
+       "sous": "mêmes consignes",
+       "a": "Puis avec le"
+      },
+      {
+       "g": "plume",
+       "c": "orange",
+       "nom": "On retouche",
+       "sous": "d'abord enlever",
+       "a": "Enfin on règle"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Une chose à la fois",
+     "c": "jaune",
+     "a": "",
+     "fin": "D'abord une seule"
+    }
+   ]
+  },
+  {
+   "titre": "Le calendrier troué",
+   "mot": "Calendrier",
+   "couvre": [
+    "compter-a-rebours-sans-les-semaines-gelees"
+   ],
+   "dit": [
+    "Soixante jours, ça paraît long. Compte vraiment.",
+    "L'hôtel interdit toute mise en ligne pendant les fêtes : vingt-deux jours. Il en reste trente-huit. Et coupés en deux morceaux.",
+    "Alors on part de la fin, et on remonte. Pendant le gel, on ne livre pas, mais on prépare : on lance les tests, on règle les consignes.",
+    "Et la prochaine fois, on commence avant la lettre. Anthropic publie pour chaque modèle une date avant laquelle il ne s'arrêtera pas. Mets-la dans ton agenda."
+   ],
+   "blocs": [
+    {
+     "t": "parts",
+     "a": "l hotel",
+     "titre": "60 jours",
+     "items": [
+      {
+       "txt": "21 j",
+       "v": 21,
+       "c": "turq",
+       "a": "l hotel"
+      },
+      {
+       "txt": "Gel : 22 j",
+       "v": 22,
+       "c": "rose",
+       "a": "l hotel"
+      },
+      {
+       "txt": "17 j",
+       "v": 17,
+       "c": "turq",
+       "a": "l hotel"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "60 jours, vraiment ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "l hotel"
+    },
+    {
+     "t": "pastilles",
+     "a": "Pendant le gel",
+     "items": [
+      {
+       "txt": "Pendant le gel : préparer",
+       "c": "jaune",
+       "a": "Pendant le gel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Seulement les nouveaux clients",
+   "mot": "Paliers",
+   "couvre": [
+    "deployer-par-paliers-avec-les-pieges-de-claude"
+   ],
+   "dit": [
+    "Le jour venu, on ne déménage pas tout le monde. On envoie d'abord dix conversations sur cent. Puis la moitié. Puis toutes.",
+    "Des conversations entières, attention, pas des messages au hasard. Imagine une cliente qui change de vendeur au milieu d'une phrase. Le nouveau ne sait pas ce que l'autre avait en tête.",
+    "Pour Claude, c'est pareil. Son raisonnement ne suit pas toujours d'un modèle à l'autre. Et tout l'historique se relit au prix fort.",
+    "Donc les conversations en cours finissent chez l'ancien. Les nouvelles commencent chez le nouveau."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "On envoie d'abord",
+     "fin": "Donc les conversations",
+     "large": true,
+     "titre": "Conversations vers le nouveau",
+     "items": [
+      {
+       "nom": "D'abord",
+       "c": "turq",
+       "v": 10,
+       "txt": "10 %",
+       "a": "On envoie d'abord"
+      },
+      {
+       "nom": "Puis",
+       "c": "jaune",
+       "v": 50,
+       "txt": "50 %",
+       "a": "Puis la moitié"
+      },
+      {
+       "nom": "Enfin",
+       "c": "violet",
+       "v": 100,
+       "txt": "100 %",
+       "a": "Puis toutes"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Par paliers",
+     "c": "jaune",
+     "a": "",
+     "fin": "On envoie d'abord"
+    },
+    {
+     "t": "cartes",
+     "a": "Donc les conversations",
+     "items": [
+      {
+       "g": "horloge",
+       "c": "violet",
+       "titre": "En cours",
+       "txt": "Finissent chez l'ancien",
+       "a": "Donc les conversations"
+      },
+      {
+       "g": "etoile",
+       "c": "turq",
+       "titre": "Nouvelles",
+       "txt": "Commencent chez le nouveau",
+       "a": "Les nouvelles commencent"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Garder la clé",
+   "mot": "Rollback",
+   "dit": [
+    "Et garde la clé de l'ancien logement. Le retour en arrière, le rollback, doit tenir en un seul geste. Et tu l'as essayé avant d'en avoir besoin.",
+    "Attention : on revient avec tous ses meubles. L'ancien modèle, ses anciennes consignes, ses anciennes limites. L'ancien modèle avec les nouvelles consignes, personne ne l'a jamais testé.",
+    "Et le jour du retrait, la clé ne marche plus. Donc finis plusieurs semaines avant."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "L'ancien modèle ses",
+     "items": [
+      {
+       "g": "claude",
+       "c": "turq",
+       "titre": "Le modèle",
+       "txt": "L'ancien",
+       "a": "L'ancien modèle ses"
+      },
+      {
+       "g": "feuille",
+       "c": "violet",
+       "titre": "Ses consignes",
+       "txt": "Les anciennes",
+       "a": "ses anciennes consignes"
+      },
+      {
+       "g": "jauge",
+       "c": "jaune",
+       "titre": "Ses limites",
+       "txt": "Les anciennes",
+       "a": "ses anciennes limites"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Rollback",
+     "sous": "revenir en arrière, d'un seul geste",
+     "c": "jaune",
+     "a": "le rollback doit"
+    },
+    {
+     "t": "gros",
+     "txt": "Garde la clé",
+     "c": "jaune",
+     "a": "",
+     "fin": "L'ancien modèle ses"
+    }
+   ]
+  },
+  {
+   "titre": "Fausse, ou dite autrement ?",
+   "mot": "Faux ou reformulé",
+   "couvre": [
+    "la-reponse-est-elle-fausse-ou-seulement-ecrite-autrement"
+   ],
+   "dit": [
+    "Albert refait tout proprement. La note passe de quatre-vingt-douze à quatre-vingt-quatre. Catastrophe ?",
+    "Il lit les réponses ratées, une par une. Dans quatorze cas, le nouveau a écrit : mille deux cents euros. Le programme qui note attendait le petit signe euro. La réponse était juste !",
+    "Il corrige la notation, et il renote les deux modèles. Quatre-vingt-treize contre quatre-vingt-onze. La vraie baisse, c'est deux points. Pas huit.",
+    "Donc avant de juger, lis dix ou vingt ratés."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "La note passe",
+     "large": true,
+     "titre": "Points perdus",
+     "items": [
+      {
+       "nom": "Affiché",
+       "c": "rose",
+       "v": 80,
+       "txt": "8",
+       "a": "La note passe"
+      },
+      {
+       "nom": "Vrai",
+       "c": "turq",
+       "v": 20,
+       "txt": "2",
+       "a": "Quatre vingt treize"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "92 → 84",
+     "c": "rose",
+     "a": "",
+     "fin": "Dans quatorze cas"
+    },
+    {
+     "t": "pastilles",
+     "a": "Dans quatorze cas",
+     "items": [
+      {
+       "txt": "« 1 200 euros »",
+       "c": "turq",
+       "a": "Dans quatorze cas"
+      },
+      {
+       "txt": "« 1 200 € »",
+       "c": "violet",
+       "a": "Le programme qui"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Deux changements d'un coup",
+   "mot": "Changement de juge",
+   "couvre": [
+    "quand-le-juge-change-aussi"
+   ],
+   "dit": [
+    "Et si celui qui note change le même mois ? La note descend de quatre-vingt-huit à quatre-vingt-trois. C'est la faute de qui ?",
+    "Impossible à dire. Tu as changé d'élève et de prof en même temps.",
+    "Heureusement, tu avais gardé les copies. Tu fais noter les deux élèves par le même prof. Le nouveau est meilleur, de deux points. C'est le prof qui est plus sévère.",
+    "La règle : d'abord le juge, ensuite le modèle. Jamais les deux."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Tu fais noter",
+     "large": true,
+     "titre": "Avec le même prof",
+     "items": [
+      {
+       "nom": "Ancien",
+       "c": "violet",
+       "v": 88,
+       "txt": "88",
+       "a": "Tu fais noter"
+      },
+      {
+       "nom": "Neuf",
+       "c": "turq",
+       "v": 90,
+       "txt": "90",
+       "a": "Le nouveau est"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "L'élève, ou le prof ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Tu fais noter"
+    },
+    {
+     "t": "pastilles",
+     "a": "La règle d'abord",
+     "items": [
+      {
+       "txt": "1. Le juge",
+       "c": "jaune",
+       "a": "La règle d'abord"
+      },
+      {
+       "txt": "2. Le modèle",
+       "c": "jaune",
+       "a": "ensuite le modèle"
+      }
+     ]
+    }
+   ],
+   "nomme": {
+    "prof": [
+     "juge",
+     "Le prof"
+    ],
+    "eleve": [
+     "employe",
+     "L’élève"
+    ],
+    "eleves": [
+     "employe",
+     "L’élève"
+    ]
+   }
+  },
+  {
+   "titre": "Quatre décisions",
+   "mot": "Décision finale",
+   "couvre": [
+    "figer-retoucher-refaire-la-baseline-ou-reporter"
+   ],
+   "dit": [
+    "Service par service, il reste à choisir.",
+    "Le modèle actuel est encore actif, et le nouveau n'apporte rien ? Reste, et note la date.",
+    "Le nouveau parle trop, ou appelle trop d'outils ? Retouche ses consignes, un mot à la fois.",
+    "La qualité est bonne, mais le coût et la longueur ont bougé ? Refais ta référence, ta baseline. Sinon, tes vieilles alertes vont sonner pour rien.",
+    "Un point grave échoue, et il reste du temps ? Reporte, mais avec une date. Et si le retrait est annoncé, rester n'est plus un choix."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Le modèle actuel",
+     "items": [
+      {
+       "g": "ancre",
+       "c": "violet",
+       "titre": "Rester",
+       "txt": "Aucun gain, pas de date",
+       "a": "Le modèle actuel"
+      },
+      {
+       "g": "plume",
+       "c": "turq",
+       "titre": "Retoucher",
+       "txt": "Il parle trop",
+       "a": "Le nouveau parle"
+      },
+      {
+       "g": "balance",
+       "c": "jaune",
+       "titre": "Refaire la baseline",
+       "txt": "Les chiffres ont bougé",
+       "a": "La qualité est"
+      },
+      {
+       "g": "calendrier",
+       "c": "rose",
+       "titre": "Reporter",
+       "txt": "Avec une date",
+       "a": "Un point grave"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Service par service",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le modèle actuel"
+    }
+   ]
+  },
+  {
+   "titre": "Changer aussi de ville",
+   "mot": "Changer de plateforme",
+   "couvre": [
+    "d-une-plateforme-a-l-autre"
+   ],
+   "dit": [
+    "Dernier conseil. Changer de modèle, c'est changer d'appartement. Changer de plateforme, c'est changer de ville.",
+    "Le nom du modèle ne s'écrit plus pareil. Certaines fonctions n'existent pas là-bas. Les erreurs ont une autre forme.",
+    "Si tu dois faire les deux, fais-les l'un après l'autre. Sinon, quand quelque chose casse, tu ne sauras jamais lequel accuser."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Un dernier conseil",
+     "c": "jaune",
+     "a": "",
+     "fin": "Changer de modèle"
+    },
+    {
+     "t": "cartes",
+     "a": "Changer de modèle",
+     "items": [
+      {
+       "g": "maison",
+       "c": "turq",
+       "titre": "Changer de modèle",
+       "txt": "Changer d'appartement",
+       "a": "Changer de modèle"
+      },
+      {
+       "g": "carte",
+       "c": "orange",
+       "titre": "Changer de plateforme",
+       "txt": "Changer de ville",
+       "a": "Changer de plateforme"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "L'un après l'autre",
+     "c": "jaune",
+     "a": "Si tu dois"
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Le modèle s'arrête dans quarante jours. Avec le nouveau, deux réponses sur cent sont coupées, et le coût monte. Le directeur veut attendre la prochaine version.",
+    "Un : on relève la limite de tokens, on règle l'effort, et on repasse l'examen.",
+    "Deux : on attend la prochaine version, elle sera meilleure.",
+    "Trois : on réécrit toutes les consignes avant de tester.",
+    "C'est la un.",
+    "Attendre ? Dans quarante jours, plus rien ne répond. Et la prochaine version n'a pas de date.",
+    "Tout réécrire ? Une réponse coupée, c'est une limite trop courte. Pas une mauvaise consigne."
+   ],
+   "silences": {
+    "Trois : on réécrit toutes les consignes avant de tester.": 5
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "Retrait dans 40 jours. Réponses coupées, coût en hausse.",
+     "options": [
+      {
+       "txt": "1. Régler limite et effort, retester",
+       "a": "Un on relève",
+       "on": "C'est la un"
+      },
+      {
+       "txt": "2. Attendre la prochaine version",
+       "a": "Deux on attend",
+       "mal": "C'est la un"
+      },
+      {
+       "txt": "3. Réécrire toutes les consignes",
+       "a": "Trois on réécrit",
+       "mal": "C'est la un"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Trois semaines plus tard, tout le Raclette Palace est chez le nouveau modèle. Il reste quinze jours de clé, au cas où. Personne ne s'est aperçu de rien. C'est ça, un déménagement réussi.",
+    "Retiens la règle : fais l'inventaire, essaie le nouveau modèle sans rien changer d'autre, et garde la clé de l'ancien jusqu'à ce que tout tienne."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Personne n'a rien remarqué",
+     "c": "jaune",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "L'inventaire, un seul changement, et la clé de l'ancien",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "L'ancien contre le nouveau, sans se faire avoir par la chance.",
+    "Les consignes à retoucher, une par une.",
+    "Et les autres pièces, qui déménagent avec le modèle."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "balance",
+       "c": "jaune",
+       "vers": "experiences",
+       "titre": "Comparer deux configurations sans se tromper",
+       "quoi": "L'ancien contre le nouveau",
+       "a": "L'ancien contre le"
+      },
+      {
+       "g": "plume",
+       "c": "violet",
+       "vers": "prompts",
+       "titre": "Diagnostiquer et corriger un prompt",
+       "quoi": "Les consignes à retoucher",
+       "a": "Les consignes à"
+      },
+      {
+       "g": "prise",
+       "c": "turq",
+       "vers": "changements",
+       "titre": "Changer un outil ou un prompt sans casser",
+       "quoi": "Les autres pièces",
+       "a": "Et les autres"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Apprendre sans croûte"
+    }
+   ]
+  }
+ ]
 }

@@ -489,6 +489,56 @@
     "schema": true
    }
   },
+  "a-toi-de-jouer-la-panne-du-13-decembre": {
+   "dessin": "intrus",
+   "accroche": "118 demandes par minute, et tout est vert",
+   "lien": "Tu connais les gestes. C'est le soir le plus chargé de l'année, et le téléphone sonne.",
+   "voir": {
+    "q": "Qui a fait dérailler l'assistant à 17 h ?",
+    "signes": [
+     [
+      "Foule",
+      "courbe"
+     ],
+     [
+      "Prompt",
+      "plume"
+     ],
+     [
+      "Index",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Dix fois plus de trafic",
+      "s": "Une surcharge donnerait des 429 et une latence en hausse. Ici, 0,3 % d'erreurs et 4,6 s : la foule est innocente.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Le prompt déployé à 11 h",
+      "s": "Les citations du règlement auraient chuté dès 11 h. Elles tombent à 17 h : il est innocent aussi.",
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "3 212 documents, puis 3 000",
+      "s": "La reconstruction de 17 h a sauté le dossier du règlement, sans rien dire. Il ne reste que les 3 000 recettes.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Compare l'heure du symptôme à l'heure de chaque événement : un suspect qui a agi six heures avant est rarement le bon.",
+     "Une tâche qui saute un dossier doit s'arrêter ou prévenir, jamais continuer en silence."
+    ],
+    "schema": true
+   }
+  },
   "pieges-d-examen": {
    "dessin": "attention",
    "lien": "Avant le quiz, repère les réflexes qui paraissent prudents mais laissent le dommage continuer."
@@ -506,7 +556,11 @@
   "incidents-09": "detecter",
   "incidents-10": "communiquer",
   "incidents-11": "mitiger-avant-la-cause-racine",
-  "incidents-12": "mitiger-avant-la-cause-racine"
+  "incidents-12": "mitiger-avant-la-cause-racine",
+  "incidents-13": "a-toi-de-jouer-la-panne-du-13-decembre",
+  "incidents-14": "a-toi-de-jouer-la-panne-du-13-decembre",
+  "incidents-15": "a-toi-de-jouer-la-panne-du-13-decembre",
+  "incidents-16": "a-toi-de-jouer-la-panne-du-13-decembre"
  },
  "moqueries": [
   "Tu viens de couper le mauvais outil.",

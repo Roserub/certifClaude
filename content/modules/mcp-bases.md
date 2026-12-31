@@ -345,7 +345,7 @@ Un message d'erreur d'outil s'adresse donc au modèle. « Erreur 400 » ne l'aid
 - **« Transmettre le token de l'utilisateur à l'API en aval »** est le token passthrough, interdit par la spécification.
 - **« Activer les sticky sessions »** masque le symptôme. Retire plutôt l'état du serveur.
 - **« L'identifiant est impossible à deviner, donc il suffit »** oublie qu'un identifiant se copie. Compare le propriétaire de l'état à l'utilisateur du token.
-- Si l'énoncé dit **serveur derrière un pare-feu** et **connector**, il manque un chemin réseau : tunnel, ou client dans ton réseau. Voir [MCP en production](#/m/mcp-prod-changements).
+- Si l'énoncé dit **serveur derrière un pare-feu** et **connector**, il manque un chemin réseau : tunnel, ou client dans ton réseau. Voir [MCP en production](#/m/mcp-production).
 - Si l'énoncé demande des **prompts** ou des **resources** par la Messages API, le connector ne suffit pas : il ne transporte que les tools.
 
 ## Fiche de révision

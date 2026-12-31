@@ -311,9 +311,30 @@ Un log sert à déboguer. Un journal d'audit (*audit log*) sert à **répondre �
 | Lieu d'inférence | Prouver la résidence du calcul |
 | Lieu de stockage de chaque copie | Prouver la résidence des données gardées |
 
-Les deux dernières lignes vont ensemble. Sur l'API Claude, le lieu d'inférence se lit dans la réponse, avec `usage.inference_geo`. Le lieu de stockage n'y figure pas. Note donc toi-même, avec le même identifiant de requête, chaque stockage qui a reçu une copie (index, traces, sauvegarde) et sa région. Une capture des réglages faite le jour de l'audit ne dit rien des douze mois passés.
+Voici une ligne de ce journal. Un journal qui affiche seulement `svc-agent` ne dit ni qui a demandé, ni quelle règle l'a permis.
+
+```json
+{"ts": "2026-12-25T09:14:03Z", "trace_id": "4bf9…",
+ "utilisateur": "marie@exemple.fr", "agent": "assistant-compta", "agent_version": 12,
+ "action": "facture.lire", "ressource": "F-2291", "arguments_hash": "9c1e…",
+ "decision": "allow", "politique": "factures:read", "approbateur": null,
+ "resultat": "ok"}
+```
+
+Les deux dernières lignes du tableau vont ensemble. Sur l'API Claude, le lieu d'inférence se lit dans la réponse, avec `usage.inference_geo`. Le lieu de stockage n'y figure pas. Note donc toi-même, avec le même identifiant de requête, chaque stockage qui a reçu une copie (index, traces, sauvegarde) et sa région. Une capture des réglages faite le jour de l'audit ne dit rien des douze mois passés.
 
 Écris ce journal en ajout seul, dans un stockage que ni l'agent ni ses développeurs ne peuvent modifier. Écris-le **depuis le harness**, le code qui entoure le modèle : un journal rédigé par le modèle raconte ce qu'il croit avoir fait.
+
+Aucune source ne suffit seule. Relie les trois premières par un même identifiant de trace.
+
+| Source | Ce qu'elle prouve | Ce qui lui manque |
+|---|---|---|
+| Ton MCP server, ou le code qui exécute tes outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
+| Traces de l'agent | L'ordre des appels, et la décision de permission de chacun (`evaluated_permission` dans Managed Agents) | L'effet dans le système cible |
+| Journal du système cible | L'effet, avec l'utilisateur (`sub`) et celui qui agit pour lui (`act`) si le token est délégué | Le contexte de la conversation |
+| Activity Feed (flux des événements de l'organisation) de la Compliance API | Les connexions, les réglages, la gestion des clés, la création de fichiers ou de conversations | Les prompts, les réponses et les actions métier de tes outils |
+
+« Facture payée » ne figure donc pas dans l'Activity Feed : seuls ton code et le système cible peuvent l'écrire. Dans ton journal, ne mets ni secret ni donnée personnelle, sauf l'identité du demandeur. Une empreinte (hash) des arguments permet de vérifier l'appel sans les recopier.
 
 L'audit demande de garder des traces, alors que la minimisation des données (*data minimization*) demande d'en effacer. Pour respecter les deux, sépare les métadonnées, qui servent de preuve, du contenu, qui expose les personnes.
 

@@ -895,7 +895,13 @@
           "a": "la compaction peut",
           "fin": "virginie demande"
         }
-      ]
+      ],
+      "nomme": {
+        "chef": [
+          "employe",
+          "Le chef d’équipe"
+        ]
+      }
     },
     {
       "titre": "Le hasard qui n'en est pas un",

@@ -1014,7 +1014,13 @@
             }
           ]
         }
-      ]
+      ],
+      "nomme": {
+        "chef": [
+          "employe",
+          "Le responsable"
+        ]
+      }
     },
     {
       "titre": "À retenir",

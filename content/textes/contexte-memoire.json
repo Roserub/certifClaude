@@ -600,7 +600,9 @@
   "contexte-10": "resumer-compaction",
   "contexte-11": "quel-mecanisme-pour-quel-probleme",
   "contexte-12": "se-souvenir-memory-tool",
-  "contexte-13": "resumer-compaction"
+  "contexte-13": "resumer-compaction",
+  "tools-06": "changer-une-consigne-sans-casser-l-historique",
+  "tools-09": "reduire-a-la-source"
  },
  "moqueries": [
   "Context rot. C'était pourtant dans la fenêtre.",

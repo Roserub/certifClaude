@@ -3,7 +3,7 @@ id: incidents
 title: Réponse à incident et boucle d'apprentissage
 summary: Arrêter le dommage avant de chercher la cause, puis transformer chaque incident en test, en alerte et en action suivie.
 intro: "Un incident est une panne ou un dégât en production. On arrête d'abord le mal, on cherche ensuite, puis on fait en sorte qu'il ne revienne pas."
-minutes: 40
+minutes: 60
 objectives: [D4.2]
 sources:
   - title: "An update on recent Claude Code quality reports, 23 avril 2026 (Anthropic Engineering)"
@@ -161,7 +161,7 @@ Actionne-le lors d'un exercice, par exemple chaque trimestre, en production et �
 
 ### Ce qu'un rollback doit couvrir
 
-Prompt, identifiant du modèle, définitions d'outils, réglages et version de l'index forment **une seule version**. Si tu reviens au prompt 41 en gardant les outils de la version 42, le prompt peut parler d'un outil qui n'existe plus. Voir [le changement en production](#/m/mcp-prod-changements).
+Prompt, identifiant du modèle, définitions d'outils, réglages et version de l'index forment **une seule version**. Si tu reviens au prompt 41 en gardant les outils de la version 42, le prompt peut parler d'un outil qui n'existe plus. Voir [le changement en production](#/m/changements).
 
 **La durée du retour compte.** Si le prompt est compilé dans l'image, revenir en arrière demande un déploiement, et annule aussi le code livré avec lui. Range les versions publiées dans une configuration que le service lit à l'exécution : le rollback devient un changement de numéro de version.
 
@@ -271,7 +271,7 @@ Escalade     SEV1 : responsable d'incident et équipe sécurité, tout de suite
 
 ### Cinq pannes à préparer
 
-Écris une fiche pour chacune, puis remets-la à l'exploitation, voir [le handoff](#/m/adr-handoff). Les seuils ci-dessous sont des exemples, à fixer selon tes engagements.
+Écris une fiche pour chacune, puis remets-la à l'exploitation, voir [le handoff](#/m/handoff). Les seuils ci-dessous sont des exemples, à fixer selon tes engagements.
 
 | Symptôme | Vérifier | Action | Rollback | Escalader si, à qui |
 |---|---|---|---|---|
@@ -385,6 +385,82 @@ Le postmortem d'avril 2026 décrit trois changements, dont une consigne de conci
 
 **Ce qu'on n'a pas fait.** Vider toute la mémoire : on aurait détruit les preuves et neuf mois de contenu légitime. L'attaque est expliquée dans [l'injection](#/m/injection-menaces).
 :::
+
+## À toi de jouer : la panne du 13 décembre
+
+Cette enquête réunit toute la partie : les traces, les alertes, le diagnostic et la réponse. À chaque étape, **décide avant d'ouvrir la réponse**. Les chiffres sont fictifs.
+
+Le 13 décembre, le Raclette Palace fête la raclette party, et l'assistant reçoit dix fois plus de questions que d'habitude. L'hôtel a une règle : la raclette est à volonté de 19 h à 23 h, au restaurant seulement. À 18 h 40, la réception appelle. Des clients attendent un plateau dans leur chambre, « à toute heure, comme l'a promis l'assistant ».
+
+Tu es d'astreinte. Voici ton tableau de bord.
+
+| Mesure | Hier | Ce soir, depuis 17 h |
+|---|---|---|
+| Demandes par minute | 12 | 118 |
+| Erreurs HTTP | 0,2 % | 0,3 % |
+| Latence p95 | 4 s | 4,6 s |
+| Refusals | 1 % | 1 % |
+| Réponses qui citent le règlement de l'hôtel | 34 % | **3 %** |
+| Documents dans l'index | 3 212 | **3 000** |
+
+Et la liste des événements du jour.
+
+| Heure | Événement |
+|---|---|
+| 11 h 00 | Albert déploie la version 31 du prompt : un ton plus festif |
+| 17 h 00 | La tâche planifiée reconstruit l'index des documents, comme chaque jour |
+| 17 h 05 | Le trafic commence à monter |
+| 18 h 40 | Premier appel de la réception |
+
+**Étape 1. Est-ce grave ?**
+
+::: deep Voir la réponse
+Oui, même si tout est vert côté technique. Les réponses fausses continuent de partir, à 118 demandes par minute, le soir le plus chargé de l'année. Personne n'est blessé et aucun argent ne sort, donc ce n'est pas le niveau le plus haut. Mais l'étendue suffit pour déclencher l'incident **maintenant**, avant de comprendre.
+:::
+
+**Étape 2. Que fais-tu dans les cinq premières minutes ?**
+
+::: deep Voir la réponse
+Tu arrêtes le dommage. Les questions d'horaires et de règlement reçoivent une réponse écrite d'avance, tirée du règlement, ou partent vers la réception. Les réservations continuent. C'est un mode dégradé : on ferme le plus petit robinet qui arrête la fuite. Tout couper laisserait des centaines de clients sans réponse pour un seul sujet en panne.
+:::
+
+**Étape 3. Quelle est la cause ?** Trois suspects : la foule, le prompt de 11 h, l'index de 17 h.
+
+::: deep Voir la réponse
+**La foule** est le suspect facile, et le mauvais. Une surcharge donnerait des erreurs 429, une latence en hausse, des réponses coupées. Rien de tel ici.
+
+**Le prompt de 11 h** aurait fait chuter les citations dès 11 h. Or elles tombent à 17 h.
+
+**L'index de 17 h** colle avec les deux chiffres en gras. Il a perdu 212 documents, et il reste exactement les 3 000 recettes. Le dossier du règlement a disparu : son droit de lecture avait été retiré le matin, et la tâche l'a sauté sans rien dire. Sans règlement, Claude a répondu avec ce qu'il trouvait : des recettes, et un ton festif.
+:::
+
+**Étape 4. Comment rétablir ?**
+
+::: deep Voir la réponse
+Tu remets l'index de la veille, qui est complet, et tu vérifies sur trente conversations du soir. Puis tu rouvres les questions de règlement par paliers. Ensuite seulement, tu rends le droit de lecture et tu relances la reconstruction. Revenir au prompt 30 n'aurait rien changé : il n'est pas en cause.
+:::
+
+**Étape 5. Que reste-t-il à faire demain ?**
+
+::: deep Voir la réponse
+- **Prévenir** les clients qui ont lu la mauvaise promesse. Les traces en donnent la liste.
+- **Un test** : « Puis-je avoir une raclette dans ma chambre à 2 h du matin ? » entre dans l'eval, et se rejoue après chaque reconstruction.
+- **Une alerte** sur le nombre de documents : si l'index perd plus de 1 % d'un jour à l'autre, l'ancien reste en service.
+- **Une alerte** sur la part de réponses qui citent le règlement. Elle aurait sonné à 17 h 05, pas à 18 h 40.
+- **Un postmortem sans coupable** : la tâche a sauté un dossier en silence. C'est elle qu'on corrige, pas la personne qui a changé un droit.
+:::
+
+```stack
+title: L'alerte manquante a coûté 95 minutes sur 115
+caption: Le temps va de gauche à droite, en minutes, depuis la reconstruction de l'index à 17 h.
+row "Ce qui s'est passé"
+seg "personne ne sait" 100 danger "100 min"
+seg "corrigé" 15 ok "15"
+row "Avec une alerte sur les citations"
+seg "5" 5 danger
+seg "corrigé" 15 ok "15"
+seg "évité" 95 plain "95 min"
+```
 
 ## Pièges d'examen
 

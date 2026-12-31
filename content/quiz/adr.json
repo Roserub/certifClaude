@@ -1,0 +1,340 @@
+{
+ "cards": [
+  {
+   "q": "Quelles sections compte un ADR complet ?",
+   "a": "Statut, contexte et contraintes avec leur porteur, options, décision, preuves, compromis, risque résiduel, conditions de réouverture."
+  },
+  {
+   "q": "Quelle est la différence entre compromis (*trade-off*) et risque résiduel (*residual risk*) ?",
+   "a": "Le compromis est certain : on écrit ce qu'on gagne et ce qu'on perd, pour qui, avec un ordre de grandeur. Le risque résiduel est possible malgré les contrôles : on dit comment on le détecte et qui l'accepte."
+  },
+  {
+   "q": "Comment trouver la contrainte ignorée dans un ADR ?",
+   "a": "Lister les parties prenantes, écrire une contrainte vérifiable pour chacune, puis chercher où l'ADR y répond ou l'accepte comme non satisfaite."
+  },
+  {
+   "q": "Quelles sont les trois catégories d'affirmation sur un système Claude ?",
+   "a": "Imposé par le code, mesuré par une eval datée, ou supposé. Chacune demande une preuve différente."
+  },
+  {
+   "q": "Que fait-on quand une décision d'un ADR accepté change ?",
+   "a": "On écrit un nouvel ADR. L'ancien reste lisible : seul son statut change, il devient « remplacé » (*superseded*)."
+  },
+  {
+   "q": "Quels signaux justifient de rouvrir un ADR sur le choix d'un modèle ?",
+   "a": "Une date de retrait annoncée, un prix qui change, une fonction qui arrive sur la plateforme choisie, un seuil de qualité ou de coût franchi, une règle qui change, une hausse d'autonomie."
+  },
+  {
+   "q": "Quelles décisions méritent un ADR ?",
+   "a": "Celles qui coûtent cher à défaire : plateforme, modèle, autonomie d'un agent, validation humaine, recherche de documents, conservation des échanges. Pas le réglage d'une phrase du prompt."
+  },
+  {
+   "q": "Une option a été écartée parce que la plateforme n'avait pas la fonction. Que noter dans l'ADR ?",
+   "a": "Un déclencheur daté : la fonction attendue et le jour où l'on vérifie si elle est arrivée. Sinon, l'équipe entretient pendant des années une solution devenue inutile."
+  },
+  {
+   "q": "Que manque-t-il à « à rouvrir si la qualité baisse » ?",
+   "a": "Un seuil, une durée et une personne qui décide, par exemple « sous 90 % deux semaines de suite, le responsable support décide »."
+  }
+ ],
+ "questions": [
+  {
+   "id": "adr-01",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un ADR compare trois modèles, tous au-dessus du plancher de qualité. Il retient le meilleur, qui impose 30 jours de conservation des échanges. Dans les notes de réunion, le juridique dit : « Nos contrats clients interdisent tout échange conservé chez un fournisseur. » L'ADR n'en parle pas. Quelle correction demander ?",
+   "options": [
+    {
+     "t": "Garder le modèle, et faire signer l'écart au juridique",
+     "ok": false,
+     "why": "Une demande négociable se règle ainsi. Celle-ci vient des contrats clients, donc le juridique ne peut pas l'accepter seul."
+    },
+    {
+     "t": "Garder le modèle, et écrire le contrôle qui respecte la demande",
+     "ok": false,
+     "why": "Ce modèle impose la conservation, donc aucun contrôle de ton côté ne la supprime. Bonne réponse quand l'option peut respecter la contrainte."
+    },
+    {
+     "t": "Changer de modèle, et écrire la perte de qualité comme compromis",
+     "ok": true,
+     "why": "La contrainte est ferme et l'option retenue ne peut pas la respecter. Les deux autres modèles passent le plancher."
+    },
+    {
+     "t": "Garder le modèle, et retirer les noms des clients des prompts",
+     "ok": false,
+     "why": "Les échanges resteraient conservés 30 jours, sans les noms. Les contrats interdisent la conservation de tout échange."
+    }
+   ],
+   "takeaway": "Une contrainte ferme ignorée se répare en changeant la décision, pas en ajoutant une note."
+  },
+  {
+   "id": "adr-02",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un agent lit des e-mails externes. Dans son ADR, le risque résiduel dit : « En test, 4 e-mails piégés sur 200 ont orienté une réponse. Aucun n'a déclenché d'envoi, car une personne approuve chaque message. Le test est rejoué chaque mois. » Que manque-t-il pour que ce risque soit complet ?",
+   "options": [
+    {
+     "t": "La mesure qui montre que l'événement arrive",
+     "ok": false,
+     "why": "Elle y est : 4 e-mails piégés sur 200. Elle manque dans une phrase comme « le risque d'injection est faible »."
+    },
+    {
+     "t": "Le contrôle qui limite l'effet de l'événement",
+     "ok": false,
+     "why": "Il y est : une personne approuve chaque message avant l'envoi."
+    },
+    {
+     "t": "Le moyen de voir que l'événement se reproduit",
+     "ok": false,
+     "why": "Il y est : le test est rejoué chaque mois."
+    },
+    {
+     "t": "La personne qui accepte que l'événement arrive",
+     "ok": true,
+     "why": "Le texte donne l'événement, sa limite et sa détection. Personne n'a encore accepté ce qui reste, donc personne n'en répond."
+    }
+   ],
+   "takeaway": "Un risque résiduel utile nomme l'événement, la limite, la détection et la personne qui l'accepte."
+  },
+  {
+   "id": "adr-03",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "Un agent d'analyse a été testé sur 350 contrats en français : il a trouvé 91 % des clauses à risque. Le code du service refuse tout contrat de plus de 200 pages. Quelles phrases de l'ADR affirment plus que ce que l'équipe sait ? Choisis deux réponses.",
+   "options": [
+    {
+     "t": "« Aucun contrat de plus de 200 pages n'arrive jusqu'au modèle. »",
+     "ok": false,
+     "why": "Le ton est absolu, et c'est justifié : le code impose cette règle, et un test le vérifie."
+    },
+    {
+     "t": "« Sur les contrats en anglais, environ neuf clauses sur dix seront trouvées. »",
+     "ok": true,
+     "why": "Le test ne contenait que des contrats en français. Le taux ne se transporte pas à une autre langue."
+    },
+    {
+     "t": "« Sur les contrats testés, environ une clause à risque sur dix a été manquée. »",
+     "ok": false,
+     "why": "C'est la mesure, dite par son mauvais côté : 9 % des clauses à risque ont été manquées."
+    },
+    {
+     "t": "« Le modèle suivant trouvera au moins 91 % des clauses à risque. »",
+     "ok": true,
+     "why": "Le score appartient à la configuration mesurée. Un autre modèle demande une nouvelle eval."
+    },
+    {
+     "t": "« Nous supposons que les contrats resteront en français, et une alerte suit leur langue. »",
+     "ok": false,
+     "why": "La phrase s'annonce comme une hypothèse et donne le signal qui la contredirait."
+    }
+   ],
+   "takeaway": "Classe chaque affirmation : imposée, mesurée ou supposée. Une phrase peut être absolue et vraie si le code l'impose."
+  },
+  {
+   "id": "adr-04",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Un ADR laisse un agent clore des alertes mineures, jour et nuit. L'agent prend 93 % de bonnes décisions sur 400 cas, pour un plancher de 90 %. En cas de doute, il passe la main à l'opérateur. Dans les notes, l'exploitation dit : « Personne ne prend la main entre 22 h et 6 h. » Quelle correction demander en premier ?",
+   "options": [
+    {
+     "t": "Ajouter au taux de 93 % son intervalle de confiance",
+     "ok": false,
+     "why": "L'ADR y gagnerait en honnêteté, mais les doutes de la nuit iraient encore à une personne absente. À demander ensuite."
+    },
+    {
+     "t": "Laisser les alertes douteuses ouvertes jusqu'au matin",
+     "ok": true,
+     "why": "Le seul guardrail prévu est une personne absente la nuit. Pour des alertes mineures, attendre 6 h est un défaut sûr."
+    },
+    {
+     "t": "Relever le plancher à 95 % pour les décisions de nuit",
+     "ok": false,
+     "why": "Un agent meilleur aurait encore des doutes, et personne pour les traiter. Utile si une erreur coûtait plus cher la nuit."
+    },
+    {
+     "t": "Élargir les cas de doute transmis à l'opérateur",
+     "ok": false,
+     "why": "Plus d'alertes partiraient vers un poste vide. Bon réglage aux heures où l'opérateur est là."
+    }
+   ],
+   "takeaway": "Vérifie que chaque contrôle de l'ADR est compatible avec les contraintes de ceux qui doivent l'exécuter."
+  },
+  {
+   "id": "adr-05",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Le modèle choisi dans l'ADR-007 sera retiré au printemps. L'équipe rejoue l'évaluation sur le même jeu de test. Un autre modèle fait mieux, pour un coût plus bas, et la direction valide le changement. Que faire de l'ADR-007 ?",
+   "options": [
+    {
+     "t": "Le garder en vigueur, avec une note de revue datée",
+     "ok": false,
+     "why": "C'est la bonne suite quand la nouvelle évaluation confirme le choix. Ici, le modèle change."
+    },
+    {
+     "t": "Le mettre à jour avec le nouveau modèle et les nouveaux scores",
+     "ok": false,
+     "why": "On perdrait la décision telle qu'elle a été signée. Elle explique les données et les incidents de cette période."
+    },
+    {
+     "t": "Le marquer « remplacé », et écrire un ADR pour le nouveau choix",
+     "ok": true,
+     "why": "La décision change, donc elle a son propre ADR, avec ses preuves et ses compromis. L'ancien reste lisible."
+    },
+    {
+     "t": "Le garder en vigueur, et noter le nouveau modèle dans le manifeste",
+     "ok": false,
+     "why": "Le manifeste dit ce qui tourne, pas pourquoi. L'ADR en vigueur contredirait la production."
+    }
+   ],
+   "takeaway": "Un ADR accepté ne se réécrit pas. Une nouvelle décision donne un nouvel ADR."
+  },
+  {
+   "id": "adr-10",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Un ADR dit : « à rouvrir si la qualité baisse ». Le score mensuel passe de 93 % à 91 %, et l'équipe ne sait pas quoi faire. Ce score varie d'habitude de 2 points d'un mois à l'autre. Le métier refuse de rester sous 90 %. Quelle condition aurait donné une réponse claire, sans réouverture inutile ?",
+   "options": [
+    {
+     "t": "« Rouvrir après 2 points perdus en un mois ; le responsable support décide »",
+     "ok": false,
+     "why": "La règle est claire, mais le score varie déjà de 2 points sans panne. L'ADR serait rouvert pour rien, y compris à 91 %."
+    },
+    {
+     "t": "« Rouvrir sous 92 % deux mois de suite ; le responsable support décide »",
+     "ok": false,
+     "why": "La durée écarte la variation normale, mais le seuil est trop haut. Un score stable à 91 %, que le métier accepte, rouvrirait l'ADR."
+    },
+    {
+     "t": "« Rouvrir sous 90 % deux mois de suite ; le responsable support décide »",
+     "ok": true,
+     "why": "Le seuil reprend la limite du métier, et la durée écarte la variation normale. À 91 %, on ne rouvre pas."
+    },
+    {
+     "t": "« Rouvrir tous les six mois, avec les six scores ; le responsable support décide »",
+     "ok": false,
+     "why": "Une date fixe est utile en plus. Seule, elle laisserait un score de 85 % en place pendant des mois."
+    }
+   ],
+   "takeaway": "Une condition de réouverture utile contient un seuil, une durée et un décideur."
+  },
+  {
+   "id": "adr-11",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un ADR a retenu une sandbox maison pour exécuter du code, car la plateforme cloud choisie ne proposait pas cette fonction. L'ADR se rouvre si la qualité baisse, si le coût dépasse le plafond ou si le modèle est retiré. Un an plus tard, la plateforme propose la fonction depuis huit mois, et l'équipe entretient toujours sa sandbox. Quelle ligne manquait à l'ADR ?",
+   "options": [
+    {
+     "t": "Un seuil de coût plus bas, pour que l'entretien de la sandbox déclenche la revue",
+     "ok": false,
+     "why": "Le coût de la sandbox n'a pas bougé, donc aucun seuil raisonnable ne signale l'arrivée de la fonction. Bon ajout quand une dépense dérive."
+    },
+    {
+     "t": "Une revue de qualité chaque mois, sur un échantillon des exécutions de code",
+     "ok": false,
+     "why": "La sandbox fonctionne, et sa qualité est stable. Cette revue ne dit rien des options qui apparaissent ailleurs."
+    },
+    {
+     "t": "Une date de revue liée à la raison du choix : la fonction absente de la plateforme",
+     "ok": true,
+     "why": "L'option avait été écartée faute de fonction. Cette raison peut disparaître sans qu'aucune mesure de l'équipe ne change, donc on la surveille à date fixe."
+    },
+    {
+     "t": "Une mise à jour régulière de l'ADR, pour y décrire l'état de la sandbox maison",
+     "ok": false,
+     "why": "On ne réécrit pas un ADR accepté, et décrire la sandbox ne fait pas découvrir la nouvelle option."
+    }
+   ],
+   "takeaway": "Une option écartée faute de fonction, ou à cause de son prix, devient un déclencheur daté."
+  },
+  {
+   "id": "adr-13",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un ADR choisit Sonnet 5.6 plutôt qu'Opus 5.6 et dit, au titre du compromis : « moins cher, mais un peu moins bon ». La directrice du support refuse de signer : elle ne sait pas ce qu'elle accepte. Quelle phrase lui permet de décider ?",
+   "options": [
+    {
+     "t": "« Sonnet 5.6 est le meilleur rapport entre la qualité et le prix du marché »",
+     "ok": false,
+     "why": "C'est un slogan. Il ne dit ni combien on gagne, ni ce que le support devra absorber."
+    },
+    {
+     "t": "« La finance gagne 600 € par mois ; le support corrige 200 réponses de plus »",
+     "ok": true,
+     "why": "Les deux côtés sont là, avec un chiffre et la personne touchée. Elle peut comparer les heures de correction au gain."
+    },
+    {
+     "t": "« Une réponse fausse reste possible ; nous relisons 200 échanges par semaine »",
+     "ok": false,
+     "why": "C'est un risque résiduel, et il est utile. Mais il ne décrit pas le prix payé à coup sûr, chaque mois."
+    },
+    {
+     "t": "« Sonnet 5.6 obtient 92 % sur 400 tickets, et Opus 5.6 obtient 94 % »",
+     "ok": false,
+     "why": "C'est la preuve. Il reste à dire ce que deux points représentent pour ceux qui corrigent."
+    }
+   ],
+   "takeaway": "Un compromis a deux côtés, un nom de chaque côté et un ordre de grandeur."
+  },
+  {
+   "id": "adr-14",
+   "obj": [
+    "A6.2"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "Une équipe hésite sur ce qui mérite un ADR. Lesquelles de ces décisions en demandent un ? Choisis deux réponses.",
+   "options": [
+    {
+     "t": "Reformuler la phrase d'accueil du system prompt",
+     "ok": false,
+     "why": "Elle se change en une minute et se retrouve dans l'historique Git."
+    },
+    {
+     "t": "Laisser l'agent rembourser seul jusqu'à 100 €",
+     "ok": true,
+     "why": "L'autonomie d'un agent engage le métier et la sécurité. Il faut dire qui l'accepte, et quand la revoir."
+    },
+    {
+     "t": "Renommer une colonne du tableau de bord",
+     "ok": false,
+     "why": "Personne ne demandera pourquoi dans deux ans. Un message de commit suffit."
+    },
+    {
+     "t": "Héberger l'agent sur Bedrock plutôt que sur l'API Claude",
+     "ok": true,
+     "why": "Changer de plateforme plus tard coûterait des mois, et certaines fonctions y manquent."
+    },
+    {
+     "t": "Passer le délai d'une requête de 30 à 40 secondes",
+     "ok": false,
+     "why": "Le réglage se défait sans coût. Il va dans la configuration versionnée."
+    }
+   ],
+   "takeaway": "Un ADR se réserve à ce qui coûte cher à défaire."
+  }
+ ]
+}

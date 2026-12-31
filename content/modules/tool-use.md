@@ -115,6 +115,8 @@ Compare les deux définitions.
 
 Deux outils aux descriptions voisines favorisent les erreurs de choix. Fusionne-les, ou écris dans chaque description ce qui les sépare. Des opérations voisines et sans danger peuvent aussi partager un seul outil, avec un paramètre `action`. Une action irréversible garde le sien, pour que ton code puisse la bloquer.
 
+Deux questions reviennent dès qu'un agent a plusieurs outils, et chacune a sa leçon : [ce que pèsent leurs résultats dans la fenêtre](#/m/contexte-memoire), et [lesquels lui retirer](#/m/outils-moindre-privilege).
+
 ### Renvoyer des valeurs sans ambiguïté
 
 Un outil peut répondre juste et tromper quand même. Un port de commerce donne à Claude l'outil `get_container(id)` pour prévenir les transporteurs.
@@ -201,6 +203,18 @@ Une donnée **périmée** est aussi un échec. Un outil de change renvoie un tau
 Il entre dans le contexte. N'y mets ni pile d'appels complète, ni secret, ni chaîne de connexion. De plus, tout résultat qui vient de l'extérieur (page web, ticket, e-mail) peut contenir des instructions hostiles : voir [injection et menaces](#/m/injection-menaces).
 :::
 
+::: case L'agent qui insiste quarante fois
+**Situation.** Un agent d'astreinte diagnostique des alertes. Depuis une semaine, une session sur vingt dure 40 tours, coûte quinze fois la moyenne et finit en `model_context_window_exceeded`. Les traces montrent le même appel `query_metrics` répété avec de petites variantes, et toujours le même résultat : `Error: query failed`. L'équipe propose de passer à un modèle plus puissant.
+
+**Ce qu'on élimine.** Le modèle n'est pas en cause : devant une erreur sans explication, il essaie autrement, comme on l'attend. La fenêtre se remplit parce que les essais s'accumulent, donc une fenêtre plus grande ne ferait que retarder la fin.
+
+**Cause racine.** Depuis une mise à jour, le backend de métriques refuse les plages de plus de 7 jours. L'outil cache ce détail et renvoie un message générique. Claude ne peut pas deviner la contrainte.
+
+**Décision.** On fait trois changements, dans cet ordre. L'outil renvoie `is_error: true` avec « Plage maximale : 7 jours. Demandé : 30 jours ». La contrainte entre dans la description et le schéma. Le harness limite le nombre de tours, coupe après trois échecs identiques et prévient l'astreinte.
+
+**Ce qu'on n'a pas fait.** Ajouter « ne répète pas une requête en échec » dans le prompt aurait masqué le symptôme : l'agent aurait abandonné le diagnostic au lieu de réussir sa requête. Un modèle plus puissant aurait coûté plus cher et buté sur la même erreur.
+:::
+
 ## Où s'exécute l'outil
 
 | Famille | Exemples | Qui exécute | Ce que tu gères |
@@ -260,86 +274,6 @@ Le script devient intéressant quand les appels sont nombreux et que Claude n'a 
 
 **Tool search.** Au-delà de 30 à 50 outils visibles, Claude choisit moins bien, et les définitions remplissent le contexte. Avec tool search, les définitions que tu marques `defer_loading: true` ne sont chargées qu'au moment où Claude les cherche. Le seuil et l'arbitrage sont dans [découverte progressive](#/m/decouverte-progressive).
 
-## Le poids des outils dans le contexte
-
-Quand un agent tourne longtemps, ce sont souvent les résultats d'outils qui remplissent sa fenêtre : un `kubectl get -o yaml` de 8 000 tokens au tour 3 est relu à tous les tours suivants.
-
-```stack
-title: Filtrer dans l'outil libère bien plus de place que raccourcir les définitions
-caption: Exemple : contexte d'un agent d'exploitation au tour 25, en milliers de tokens.
-row "Outils qui renvoient tout : 120 000 tokens"
-seg "définitions, system prompt" 15 claude "15"
-seg "échanges" 15 human "15"
-seg "anciens résultats d'outils" 90 danger "90"
-row "Outils qui filtrent : 50 000 tokens"
-seg "définitions, system prompt" 15 claude "15"
-seg "échanges" 15 human "15"
-seg "résultats filtrés" 20 data "20"
-seg "libéré" 70 plain "70"
-```
-
-Identifie ce qui gonfle avant de choisir le mécanisme. Les réglages sont dans [contexte et mémoire](#/m/contexte-memoire).
-
-| Ce qui pose problème | Mécanisme | Effet sur le [cache](#/m/prompt-caching) |
-|---|---|---|
-| Résultats trop longs | Filtrer dans l'outil, avant l'envoi | Aucun |
-| Vieux résultats devenus inutiles | **Context editing** (en bêta) : l'API les efface | Réécrit à partir du point effacé |
-| Fenêtre bientôt pleine | **Compaction** (en bêta) : l'historique est remplacé par un résumé | Messages réécrits, détails perdus |
-| Savoir à garder entre deux sessions | **Memory tool** : Claude lit et écrit des fichiers | Aucun |
-| Catalogue de définitions trop gros | **Tool search** : définitions chargées à la demande | Préservé, elles s'ajoutent à la suite |
-| Changement de mode en cours de route, comme un passage en lecture seule | Consigne en fin de conversation et refus dans le harness | Préservé |
-
-La dernière ligne mérite une précision. Ajouter, retirer ou modifier un outil dans `tools` invalide tout le cache. Sur les modèles à preserved thinking (Haiku 5.5, Opus 5.5, Sonnet 5.5 et Fable 5.1, par exemple), l'API peut aussi rejeter les blocs `thinking` déjà produits, par une erreur 400. Pour passer en lecture seule, garde donc `tools` identique et ajoute à la fin une consigne `role: "system"` (ou `user`, si ton modèle refuse ce rôle dans la conversation). Surtout, **refuse l'appel dans le harness** avec un `is_error` explicite. Un bloc `tool_removal` (en bêta), placé dans un message `system`, retire aussi un outil sans perdre le cache, sur les modèles qui acceptent ce message.
-
-## Revoir une liste d'outils au moindre privilège
-
-Un énoncé te montre un agent et ses outils, et te demande la configuration minimale, celle du moindre privilège (*least privilege*). Prends les outils un par un et pose ces questions dans l'ordre.
-
-```flow
-title: Retirer d'abord, réduire ensuite, protéger seulement ce qui reste
-caption: Idempotence : le même appel envoyé deux fois n'agit qu'une fois.
-dir: TB
-node q1 "La tâche a-t-elle besoin de cet outil ?" plain
-node ret "Retirer" ok
-node q2 "Un accès plus étroit suffit-il ?" plain
-node red "Réduire ou remplacer\nlecture seule, champs, périmètre" ok
-node q3 "L'effet est-il irréversible ?" plain
-node gate "Garder avec guardrails\nplafond, approbation, idempotence" human
-node keep "Garder et journaliser" code
-q1 -> ret "non"
-q1 -> q2 "oui"
-q2 -> red "oui"
-q2 -> q3 "non"
-red -> q3 "puis"
-q3 -> gate "oui"
-q3 -> keep "non"
-```
-
-::: example Un agent de support, ligne par ligne
-L'agent doit donner l'état d'une commande et rembourser les petits litiges.
-
-| Outil trouvé | Verdict | Configuration retenue |
-|---|---|---|
-| `run_sql(query)` | Remplacer | `get_order(order_id)`, filtré sur le client de la session par le code |
-| `admin_api(method, path, body)` | Retirer | Rien : la tâche n'en a pas besoin |
-| `create_refund(customer_id, amount)` | Réduire et protéger | `create_refund(order_id, amount)` : le code prend le client dans la session, fixe un plafond et demande un accord humain au-delà |
-| `get_all_policies()` | Remplacer | `get_policy(topic)`, qui coûte moins de tokens et expose moins de données |
-:::
-
-Regarde ce qu'est devenu le `customer_id` de `create_refund`. Un paramètre que ton code connaît déjà (client, tenant, compte) ne doit **pas** être un argument rempli par Claude. Ton harness l'injecte depuis la session authentifiée. Une prompt injection (des instructions hostiles glissées dans un contenu lu par Claude) ne peut pas détourner un paramètre que Claude ne remplit pas. L'application complète est dans [outils et moindre privilège](#/m/outils-moindre-privilege).
-
-::: case L'agent qui insiste quarante fois
-**Situation.** Un agent d'astreinte diagnostique des alertes. Depuis une semaine, une session sur vingt dure 40 tours, coûte quinze fois la moyenne et finit en `model_context_window_exceeded`. Les traces montrent le même appel `query_metrics` répété avec de petites variantes, et toujours le même résultat : `Error: query failed`. L'équipe propose de passer à un modèle plus puissant.
-
-**Ce qu'on élimine.** Le modèle n'est pas en cause : devant une erreur sans explication, il essaie autrement, comme on l'attend. La fenêtre se remplit parce que les essais s'accumulent, donc une fenêtre plus grande ne ferait que retarder la fin.
-
-**Cause racine.** Depuis une mise à jour, le backend de métriques refuse les plages de plus de 7 jours. L'outil cache ce détail et renvoie un message générique. Claude ne peut pas deviner la contrainte.
-
-**Décision.** On fait trois changements, dans cet ordre. L'outil renvoie `is_error: true` avec « Plage maximale : 7 jours. Demandé : 30 jours ». La contrainte entre dans la description et le schéma. Le harness limite le nombre de tours, coupe après trois échecs identiques et prévient l'astreinte.
-
-**Ce qu'on n'a pas fait.** Ajouter « ne répète pas une requête en échec » dans le prompt aurait masqué le symptôme : l'agent aurait abandonné le diagnostic au lieu de réussir sa requête. Un modèle plus puissant aurait coûté plus cher et buté sur la même erreur.
-:::
-
 ## Pièges d'examen
 
 - **« Ajouter une consigne au prompt »** pour interdire une action garantit moins que « retirer l'outil » ou « refuser dans le harness » : Claude peut ne pas suivre la consigne.
@@ -348,8 +282,6 @@ Regarde ce qu'est devenu le `customer_id` de `create_refund`. Un paramètre que 
 - **« Augmenter le nombre de tours »** quand l'agent tourne en rond traite le symptôme. Regarde d'abord ce que l'outil lui répond.
 - **`allowed_callers` présenté comme un verrou.** Il guide Claude, mais un appel qui ne le respecte pas reste possible. Le contrôle se place dans le harness.
 - **Un outil générique (`run_sql`, `http_request`)** paraît flexible. En production, il est difficile à filtrer, à approuver et à auditer action par action.
-- **« Compacter l'historique »** ne réduit pas les définitions d'outils, et **tool search** ne réduit pas les résultats. Repère d'abord ce qui prend le plus de place.
-- **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refus côté harness donne la garantie sans ce coût.
 
 ## Fiche de révision
 
@@ -367,9 +299,6 @@ Regarde ce qu'est devenu le `customer_id` de `create_refund`. Un paramètre que 
 | Appels parallèles | Ils conviennent aux lectures indépendantes, pas aux écritures liées |
 | Async tools | Réponds `status: "running"`, déclare l'outil `wait` et écris la boucle à la main. Seulement pour tes propres outils |
 | Programmatic tool calling | Il convient à beaucoup d'appels dont Claude n'a pas à lire chaque résultat. Pas de `strict: true`, résultat attendu en 4 minutes, identifiant du `container` obligatoire |
-| Paramètre connu du code | Le harness l'injecte, Claude ne le remplit jamais |
-| Revue d'outils | Retire, réduis ou remplace, puis protège l'irréversible |
-| Contexte qui gonfle | Filtre dans l'outil, puis choisis context editing, compaction, memory tool ou tool search selon la cause |
 | Limites | Le harness limite les tours, les échecs identiques et le budget |
 
 **Le réflexe** : avant d'améliorer un outil, demande si l'agent en a besoin. Avant d'accuser le modèle, lis ce que l'outil lui a répondu.

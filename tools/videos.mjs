@@ -3,6 +3,7 @@
 // node tools/videos.mjs [id…] contrôle ; --texte <id> donne le texte à enregistrer ; --plan met à jour content/videos/AVANCEMENT.md ; --carte met à jour content/videos/CARTE.md.
 // Chaque repère du scénario est un bout de phrase du texte ; il devient ici une heure en secondes. Un repère introuvable arrête la construction.
 import fs from 'node:fs';
+import { distribue } from './casting.mjs';
 
 const PALACE = 'raclette-palace';
 const CLES = ['a', 'fin', 'on', 'mal', 'valA', 'sousA', 'barre', 'coupeA', 'max', 'remplit', 'rot', 'nomA', 'bordA', 'totalA', 'noteA', 'dateA', 'txtA', 'panneauA', 'tas'];
@@ -29,8 +30,8 @@ function estime(V) {
   return { duree: Math.round((h + 1.2) * 100) / 100, mots: mm };
 }
 
-/* Une voix par leçon : un homme, puis une femme, et ainsi de suite dans l'ordre du cours. Sans voix, les heures sont estimées. */
-const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).flatMap((p) => p.modules), voixDe = (id) => (/* La présentation de l'hôtel n'est pas une leçon : voix de femme, avant l'homme de la troisième leçon. */ id === PALACE ? 'femme' : ordre().indexOf(id) % 2 ? 'femme' : 'homme');
+/* Une voix par leçon : un homme, puis une femme, et ainsi de suite dans l'ordre du cours. Une leçon déjà enregistrée garde sa voix, même si l'ordre change : seules les nouvelles suivent l'alternance. Sans voix, les heures sont estimées. */
+const ordre = () => JSON.parse(fs.readFileSync('content/parts.json', 'utf8')).flatMap((p) => p.modules), voixDe = (id) => (/* La présentation de l'hôtel n'est pas une leçon : voix de femme, juste avant l'homme de l'introduction. */ id === PALACE ? 'femme' : ['homme', 'femme'].find((q) => fs.existsSync(`content/videos/${id}-${q}.mots.json`)) || (ordre().indexOf(id) % 2 ? 'femme' : 'homme'));
 /* Les essais sont dans « exemples/ » et portent le nom de leur leçon : « exemples/intro-nouvelle ». */
 const lecon = (id) => id.replace(/^exemples\//, '').replace(/-(nouvelle|initiale|continue|bandeau|raclette)$/, '');
 /* « memeVoix » : ce scénario dit le même texte qu'un autre et reprend son enregistrement. */
@@ -55,6 +56,8 @@ function lecture(id, qui, dossier) {
     const blocs = cale(p.blocs); if (blocs[0].t === 'rideau') blocs[0].txt = ecrit(p.dit[0]).replace(/\.$/, ''); for (const q of blocs) if (q.t === 'gros' && q.fin != null) blocs.filter((b) => ['cartes', 'rang', 'chaine', 'code'].includes(b.t) && (b.a ?? debut[k]) < q.fin).forEach((b) => { b.a = Math.max(b.a ?? 0, Math.min(...b.items.map((x) => x.a ?? b.a ?? debut[k]))); });
     return { titre: p.titre, ...(p.mot && { mot: p.mot }), t: debut[k], blocs };
   });
+  /* Chez Raclette Palace, l'hôtel est le décor, et chaque personne dont on parle est à l'écran. */
+  if (id !== PALACE && (V.hotel || /Raclette Palace/.test(JSON.stringify(V.plans)))) distribue(V.plans, plans, texte, t, V.plans.map((p, k) => { const L = phrases.filter((x) => x.plan === k); return L.length ? [L[0].de, L.at(-1).de + L.at(-1).n] : [0, 0]; }), phrases, M.duree, Math.max(0, ordre().indexOf(lecon(id))), V.sans);
   return { audio: qui ? `videos/${enregistre(id, dossier)}-${qui}.mp3` : null, duree: M.duree, voix: qui ? '' : 'Pas encore de voix : le texte est dans les sous-titres.', plans, sous: phrases.map((x) => [sec(t[x.de] - 0.15), x.st]), part, ...(V.manque && { manque: V.manque.length }) };
 }
 
@@ -124,14 +127,14 @@ ${index.map(([x, id]) => `| ${x} | \`${id}\` |`).join('\n')}
 /* Le plan d'avancement, dans l'ordre du cours. « à reprendre » : scénario d'avant le modèle retenu (un mot par partie, « Pour aller plus loin »). */
 function avancement() {
   const parts = JSON.parse(fs.readFileSync('content/parts.json', 'utf8')), fait = (id) => fs.existsSync(`content/videos/${id}.json`), titre = (id) => fs.readFileSync(`content/modules/${id}.md`, 'utf8').match(/^title: *"?(.*?)"?\r?$/m)[1];
-  const tous = parts.flatMap((p) => p.modules), images = tous.filter(fait), neuf = (id) => fait(id) && !!JSON.parse(fs.readFileSync(`content/videos/${id}.json`, 'utf8')).plans[0].mot, accord = ['intro', 'modeles'], suite = tous.find((id) => !neuf(id) && !accord.includes(id));
+  const tous = parts.flatMap((p) => p.modules), images = tous.filter(fait), neuf = (id) => fait(id) && !!JSON.parse(fs.readFileSync(`content/videos/${id}.json`, 'utf8')).plans[0].mot, suite = tous.find((id) => !neuf(id));
   return `# Leçons en vidéo : avancement
 
 Écrit par \`node tools/videos.mjs --plan\`. Ne pas modifier à la main.
 
 **Images : ${images.length} / ${tous.length}. Voix : ${images.filter((id) => caler(id).audio).length} / ${tous.length}.** ${suite ? `Prochaine vidéo : \`${suite}\`.` : 'Toutes les images sont faites.'}
 
-${parts.map((p) => `## ${p.title}\n\n| Leçon | Images | Voix | Durée |\n|---|---|---|---|\n${p.modules.map((id) => { const v = fait(id) ? caler(id) : null; return `| ${titre(id)} (\`${id}\`) | ${v ? (neuf(id) ? 'fait' : accord.includes(id) ? 'version 4 prête, attend l\'accord de Corentin' : 'à reprendre au modèle de la version 4') : 'à faire'} | ${voixDe(id)}, ${v?.audio ? 'fait' : 'à faire'} | ${v ? `${Math.floor(v.duree / 60)} min ${String(Math.round(v.duree % 60)).padStart(2, '0')}${v.audio ? '' : ' (estimée)'}` : ''} |`; }).join('\n')}`).join('\n\n')}
+${parts.map((p) => `## ${p.title}\n\n| Leçon | Images | Voix | Durée |\n|---|---|---|---|\n${p.modules.map((id) => { const v = fait(id) ? caler(id) : null; return `| ${titre(id)} (\`${id}\`) | ${v ? (neuf(id) ? 'fait' : 'à reprendre au modèle de la version 4') : 'à faire'} | ${voixDe(id)}, ${v?.audio ? 'fait' : 'à faire'} | ${v ? `${Math.floor(v.duree / 60)} min ${String(Math.round(v.duree % 60)).padStart(2, '0')}${v.audio ? '' : ' (estimée)'}` : ''} |`; }).join('\n')}`).join('\n\n')}
 `;
 }
 

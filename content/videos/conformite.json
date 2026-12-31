@@ -1,934 +1,940 @@
 {
-  "question": "Comment transformer une promesse écrite dans un contrat en réglages qu'on peut prouver ?",
-  "retenir": "Pour chaque promesse, écris le réglage qui la tient et la preuve que tu montreras. Et suis toutes les copies, pas seulement celle de Claude.",
-  "metaphore": "Un coffre de banque : où il est, combien de temps on garde, qui a signé le registre.",
-  "termes": [
-    "data residency",
-    "data retention",
-    "inference_geo",
-    "zero data retention",
-    "HIPAA",
-    "BAA",
-    "PII",
-    "pseudonymisation",
-    "audit log",
-    "tenant",
-    "CMEK"
+ "question": "Comment transformer une promesse écrite dans un contrat en réglages qu'on peut prouver ?",
+ "retenir": "Pour chaque promesse, écris le réglage qui la tient et la preuve que tu montreras. Et suis toutes les copies, pas seulement celle de Claude.",
+ "metaphore": "Un coffre de banque : où il est, combien de temps on garde, qui a signé le registre.",
+ "termes": [
+  "data residency",
+  "data retention",
+  "inference_geo",
+  "zero data retention",
+  "HIPAA",
+  "BAA",
+  "PII",
+  "pseudonymisation",
+  "audit log",
+  "tenant",
+  "CMEK"
+ ],
+ "notions": {
+  "expliquees": [
+   "exigence, contrôle, preuve",
+   "résidence et rétention",
+   "valeur par défaut et liste permise",
+   "Europe : changer de surface, type d'endpoint",
+   "zero data retention et ses limites",
+   "fonctions qui gardent un état",
+   "succès ne veut pas dire couvert",
+   "copies chez les tiers",
+   "modèles qui exigent 30 jours",
+   "BAA et mode HIPAA, organisation séparée",
+   "ne pas envoyer, pseudonymiser, mesurer la détection",
+   "journal d'audit en ajout seul, écrit par le programme",
+   "isolation des tenants, identifiant pris dans la session",
+   "CMEK et ce qu'elle ne fait pas"
   ],
-  "notions": {
-    "expliquees": [
-      "exigence, contrôle, preuve",
-      "résidence et rétention",
-      "valeur par défaut et liste permise",
-      "Europe : changer de surface, type d'endpoint",
-      "zero data retention et ses limites",
-      "fonctions qui gardent un état",
-      "succès ne veut pas dire couvert",
-      "copies chez les tiers",
-      "modèles qui exigent 30 jours",
-      "BAA et mode HIPAA, organisation séparée",
-      "ne pas envoyer, pseudonymiser, mesurer la détection",
-      "journal d'audit en ajout seul, écrit par le programme",
-      "isolation des tenants, identifiant pris dans la session",
-      "CMEK et ce qu'elle ne fait pas"
-    ],
-    "renvoyees": {
-      "surfaces-runtimes": "l'agence en Europe",
-      "telemetrie": "la copie dans les traces",
-      "identite-secrets": "le bon casier"
-    },
-    "fiche": [
-      "tableau d'éligibilité ZDR et HIPAA",
-      "tableau des surfaces",
-      "Enterprise Frontier Safeguards",
-      "workspace geo",
-      "allowed_callers",
-      "Compliance API",
-      "conséquences d'une clé CMEK",
-      "PHI dans les schémas JSON"
-    ]
+  "renvoyees": {
+   "surfaces-runtimes": "l'agence en Europe",
+   "telemetrie": "la copie dans les traces",
+   "identite-secrets": "le bon casier"
   },
-  "plans": [
-    {
-      "titre": "La promesse",
-      "mot": "Le problème",
-      "dit": [
-        "Une mutuelle veut offrir des séjours à ses patients en convalescence. Un très beau contrat pour le Raclette Palace.",
-        "Dedans, une phrase : les données des patients doivent être protégées, et ne pas quitter le territoire. Virginie signe.",
-        "Albert relit la phrase trois fois. Et il pose la bonne question : d'accord, mais je règle quoi ?",
-        "Comment transformer une promesse en réglages, et prouver qu'elle est tenue ?"
-      ],
-      "blocs": [
-        {
-          "t": "fil",
-          "a": "les données des",
-          "items": [
-            {
-              "qui": "Contrat",
-              "cote": "g",
-              "c": "violet",
-              "txt": "Données protégées, sur le territoire",
-              "a": "les données des"
-            },
-            {
-              "qui": "Albert",
-              "cote": "d",
-              "c": "jaune",
-              "txt": "D'accord, mais je règle quoi ?",
-              "a": "d'accord mais je"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un très beau contrat",
-          "c": "jaune",
-          "a": "",
-          "fin": "les données des"
-        }
-      ]
-    },
-    {
-      "titre": "Le coffre",
-      "mot": "Lieu, durée, trace",
-      "dit": [
-        "Pense à un coffre dans une banque. Tu y déposes les bijoux de ta grand-mère. Que demandes-tu au banquier ?",
-        "Où est le coffre ? Combien de temps gardez-vous ce que je dépose ? Et qui a signé le registre à chaque ouverture ?",
-        "Le lieu, la durée, la trace. Une donnée confiée à Claude, c'est les mêmes questions."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "a": "Où est le",
-          "items": [
-            {
-              "g": "carte",
-              "c": "turq",
-              "nom": "Où ?",
-              "sous": "le lieu",
-              "a": "Où est le"
-            },
-            {
-              "g": "sablier",
-              "c": "jaune",
-              "nom": "Combien de temps ?",
-              "sous": "la durée",
-              "a": "Combien de temps"
-            },
-            {
-              "g": "plume",
-              "c": "violet",
-              "nom": "Qui a signé ?",
-              "sous": "la trace",
-              "a": "Et qui a"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un coffre à la banque",
-          "c": "jaune",
-          "a": "",
-          "fin": "Où est le"
-        }
-      ]
-    },
-    {
-      "titre": "Trois colonnes",
-      "mot": "Obligation et contrôle",
-      "couvre": [
-        "traduire-une-obligation"
-      ],
-      "dit": [
-        "Albert prend une feuille, et trace trois colonnes. La promesse. Le réglage. La preuve.",
-        "Un client ne voit jamais les données d'un autre. Réglage : deux espaces séparés. Preuve : un test, chaque nuit, où l'un essaie de lire chez l'autre, et échoue.",
-        "Autre ligne : on a demandé à Claude d'être discret. La preuve ? Il n'y en a pas. Alors on raye. Ce n'est pas un réglage, c'est un vœu."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "Un client ne",
-          "items": [
-            {
-              "g": "feuille",
-              "c": "violet",
-              "nom": "La promesse",
-              "sous": "chacun chez soi",
-              "a": "Un client ne"
-            },
-            {
-              "g": "engrenage",
-              "c": "jaune",
-              "nom": "Le réglage",
-              "sous": "deux espaces",
-              "a": "Réglage deux espaces"
-            },
-            {
-              "g": "ok",
-              "c": "turq",
-              "nom": "La preuve",
-              "sous": "un test chaque nuit",
-              "a": "Preuve un test"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Promesse, réglage, preuve",
-          "c": "jaune",
-          "a": "",
-          "fin": "Un client ne"
-        },
-        {
-          "t": "pastilles",
-          "a": "on a demandé",
-          "items": [
-            {
-              "txt": "« Sois discret » : aucune preuve",
-              "c": "rose",
-              "a": "on a demandé"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Le lieu et la durée",
-      "mot": "Résidence et rétention",
-      "couvre": [
-        "residence-et-retention-deux-axes"
-      ],
-      "dit": [
-        "Attention à ne pas mélanger deux promesses.",
-        "Le lieu : où la donnée est traitée et rangée. C'est la data residency. La durée : combien de temps on la garde. C'est la data retention.",
-        "Un coffre au bon endroit, mais qu'on ne vide jamais ? La première est tenue, pas la seconde. Un coffre vidé chaque soir, mais à l'autre bout du monde ? C'est l'inverse.",
-        "Deux questions, deux réglages."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Le lieu où",
-          "items": [
-            {
-              "g": "carte",
-              "c": "turq",
-              "titre": "Data residency",
-              "txt": "Où ?",
-              "a": "Le lieu où"
-            },
-            {
-              "g": "sablier",
-              "c": "jaune",
-              "titre": "Data retention",
-              "txt": "Combien de temps ?",
-              "a": "La durée combien"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Deux promesses",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le lieu où"
-        }
-      ]
-    },
-    {
-      "titre": "Le panneau et le verrou",
-      "mot": "inference_geo",
-      "couvre": [
-        "la-residence"
-      ],
-      "dit": [
-        "Commençons par le lieu. Pour l'API Claude, un réglage dit où le modèle travaille : inference_geo. Aujourd'hui, deux choix : le monde entier, ou les États-Unis, pour dix pour cent de plus.",
-        "Albert le met par défaut sur États-Unis. Fini ? Non. Par défaut, c'est un panneau « tournez à droite ». Une vieille voiture peut encore aller à gauche.",
-        "Il y a un second réglage : la liste des lieux permis. Là, c'est un mur. Une demande pour ailleurs reçoit une erreur.",
-        "La preuve, elle, arrive toute seule : chaque réponse dit où elle a été calculée. Garde-la."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Par défaut c'est",
-          "items": [
-            {
-              "g": "panneau",
-              "c": "rose",
-              "titre": "Par défaut",
-              "txt": "On peut passer outre",
-              "a": "Par défaut c'est"
-            },
-            {
-              "g": "mur",
-              "c": "turq",
-              "titre": "Lieux permis",
-              "txt": "Ailleurs : erreur",
-              "a": "la liste des"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Où travaille le modèle ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Par défaut c'est"
-        },
-        {
-          "t": "terme",
-          "txt": "inference_geo",
-          "sous": "où le modèle calcule",
-          "c": "jaune",
-          "a": "inference geo"
-        }
-      ]
-    },
-    {
-      "titre": "Et en Europe ?",
-      "mot": "Résidence en Europe",
-      "dit": [
-        "Et si le contrat dit : l'Europe ? Fin deux mille vingt-six, ce réglage n'a pas de case Europe.",
-        "Inutile de chercher le bouton. Change de banque. Avec Amazon Bedrock, ou l'offre de Google Cloud gérée par Google, tu choisis une agence européenne, si ton modèle y est proposé.",
-        "Mais lis bien le contrat. Certaines agences ont un guichet mondial : tu déposes à Paris, et le coffre est à l'autre bout du monde. Interdis ce guichet dans tes règles.",
-        "Et accepte le prix : tout n'est pas disponible partout."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Avec Amazon Bedrock",
-          "items": [
-            {
-              "g": "batiment",
-              "c": "turq",
-              "titre": "Agence européenne",
-              "txt": "Bedrock, ou Google",
-              "a": "Avec Amazon Bedrock"
-            },
-            {
-              "g": "web",
-              "c": "rose",
-              "titre": "Guichet mondial",
-              "txt": "À interdire",
-              "a": "Certaines agences ont"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Pas de case Europe",
-          "c": "jaune",
-          "a": "",
-          "fin": "Avec Amazon Bedrock"
-        }
-      ]
-    },
-    {
-      "titre": "Le coffre qu'on vide",
-      "mot": "Zero data retention",
-      "couvre": [
-        "la-retention"
-      ],
-      "dit": [
-        "Passons à la durée. Il existe un accord où Anthropic ne garde rien : la question entre, la réponse sort, et on efface. C'est la zero data retention.",
-        "Avec des exceptions, comme la loi ou les abus. Et surtout, elle ne couvre pas tout.",
-        "Le bon réflexe : ce service a-t-il besoin de garder quelque chose pour marcher ? Une question directe, non : c'est couvert. Un gros lot traité pendant la nuit, oui : les résultats restent vingt-neuf jours. Un fichier déposé reste aussi.",
-        "Et voici le piège. Albert envoie un lot. Aucune erreur, tout marche. Il se croit couvert. Il ne l'est pas. Le système ne prévient pas toujours."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Une question directe",
-          "items": [
-            {
-              "g": "toi",
-              "c": "turq",
-              "titre": "Une question directe",
-              "txt": "Rien à garder : couvert",
-              "a": "Une question directe"
-            },
-            {
-              "g": "pile",
-              "c": "rose",
-              "titre": "Un lot, la nuit",
-              "txt": "Gardé 29 jours",
-              "a": "Un gros lot"
-            },
-            {
-              "g": "dossier",
-              "c": "rose",
-              "titre": "Un fichier déposé",
-              "txt": "Il reste aussi",
-              "a": "Un fichier déposé"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Zero data retention",
-          "sous": "ZDR : rien n'est gardé après la réponse",
-          "c": "jaune",
-          "a": "C'est la zero"
-        },
-        {
-          "t": "gros",
-          "txt": "Combien de temps ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "C'est la zero"
-        },
-        {
-          "t": "pastilles",
-          "a": "Aucune erreur tout",
-          "items": [
-            {
-              "txt": "Ça marche ≠ c'est couvert",
-              "c": "jaune",
-              "a": "Aucune erreur tout"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Les photocopies",
-      "mot": "Copies hors Anthropic",
-      "dit": [
-        "Anthropic a tout effacé. Il ne reste donc rien ? Suis la feuille.",
-        "L'agent a envoyé le dossier à un traducteur en ligne. Lui le garde quatre-vingt-dix jours. Une copie dans ton journal technique. Une autre dans ton moteur de recherche. Une dans la sauvegarde.",
-        "L'accord avec Anthropic s'arrête à la porte d'Anthropic. Fais la liste de tous ceux qui ont touché la feuille. Et celui qui garde trop longtemps, retire-le, ou ne lui donne qu'une feuille sans nom."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "L'agent a envoyé",
-          "items": [
-            {
-              "g": "livre",
-              "c": "rose",
-              "titre": "Le traducteur",
-              "txt": "90 jours",
-              "a": "L'agent a envoyé"
-            },
-            {
-              "g": "liste",
-              "c": "orange",
-              "titre": "Ton journal",
-              "txt": "Une copie",
-              "a": "Une copie dans"
-            },
-            {
-              "g": "loupe",
-              "c": "violet",
-              "titre": "Ta recherche",
-              "txt": "Une autre",
-              "a": "Une autre dans"
-            },
-            {
-              "g": "base",
-              "c": "jaune",
-              "titre": "La sauvegarde",
-              "txt": "Encore une",
-              "a": "Une dans la"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Où sont les photocopies ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "L'agent a envoyé"
-        }
-      ]
-    },
-    {
-      "titre": "Trente jours obligatoires",
-      "mot": "Rétention de 30 jours",
-      "dit": [
-        "Un matin, Albert passe à un modèle plus puissant. Les essais de qualité étaient excellents. Et là, toutes les demandes échouent.",
-        "Certains modèles, comme Fable, demandent que les échanges soient gardés trente jours. Albert, lui, avait promis zéro.",
-        "Il a le choix : garder un modèle qui n'a pas cette règle, demander un accord à Anthropic, ou ouvrir un espace à part pour ce modèle, sans les données des patients.",
-        "Avant de changer de modèle, regarde donc aussi sa durée de garde. Pas seulement sa note."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Certains modèles comme",
-          "items": [
-            {
-              "g": "sablier",
-              "c": "rose",
-              "titre": "Le modèle",
-              "txt": "Exige 30 jours",
-              "a": "Certains modèles comme"
-            },
-            {
-              "g": "feuille",
-              "c": "turq",
-              "titre": "Le contrat",
-              "txt": "Promet 0",
-              "a": "albert lui"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Tout échoue",
-          "c": "rose",
-          "a": "",
-          "fin": "Certains modèles comme"
-        },
-        {
-          "t": "pastilles",
-          "a": "garder un modèle",
-          "items": [
-            {
-              "txt": "Un autre modèle",
-              "c": "turq",
-              "a": "garder un modèle"
-            },
-            {
-              "txt": "Un accord",
-              "c": "violet",
-              "a": "demander un accord"
-            },
-            {
-              "txt": "Un espace à part",
-              "c": "jaune",
-              "a": "ou ouvrir un"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Le dossier médical",
-      "mot": "HIPAA",
-      "couvre": [
-        "donnees-de-sante-hipaa-et-baa"
-      ],
-      "dit": [
-        "Et si ce sont des dossiers médicaux, aux États-Unis ? Une loi s'en occupe : {hipa|HIPAA}.",
-        "Il faut deux choses, et les deux ensemble. Un contrat signé, le {B A A|BAA}. Et une organisation Claude où le mode santé est allumé.",
-        "Ne rien garder ne remplace pas ce contrat. Ce sont deux accords différents.",
-        "Et une fois allumé, ce mode ne s'éteint plus, pour toute l'organisation. Alors fais comme à l'hôpital : une aile réservée. Les patients d'un côté, le reste de l'autre."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Un contrat signé",
-          "items": [
-            {
-              "g": "plume",
-              "c": "violet",
-              "titre": "BAA",
-              "txt": "Le contrat signé",
-              "a": "Un contrat signé"
-            },
-            {
-              "g": "bouclier",
-              "c": "turq",
-              "titre": "Mode santé",
-              "txt": "Allumé, pour de bon",
-              "a": "Et une organisation"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "HIPAA",
-          "sous": "la loi américaine sur les données de santé",
-          "c": "jaune",
-          "a": "Une loi s'en"
-        },
-        {
-          "t": "gros",
-          "txt": "Un dossier médical",
-          "c": "jaune",
-          "a": "",
-          "fin": "Un contrat signé"
-        }
-      ]
-    },
-    {
-      "titre": "La feuille sans nom",
-      "mot": "Pseudonymisation",
-      "couvre": [
-        "donnees-personnelles-detecter-et-reduire"
-      ],
-      "dit": [
-        "Le bijou le mieux gardé, c'est celui que tu laisses chez toi.",
-        "Pour résumer une réclamation, Claude a-t-il besoin du nom ? Non. Alors remplace-le avant l'envoi : Paul Martin devient patient sept. La liste des vrais noms reste chez toi. C'est la pseudonymisation.",
-        "Pour repérer ces informations, les PII, un simple calcul trouve les numéros de carte. Pour les noms, il faut un modèle, et il en rate. Mesure combien, pour chaque type.",
-        "Et surveille la sortie. Tu remets le vrai nom dans la réponse, puis tu l'enregistres dans ton journal. Voilà le nom reparti."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "Paul Martin devient",
-          "items": [
-            {
-              "g": "toi",
-              "c": "rose",
-              "nom": "Paul Martin",
-              "sous": "chez toi",
-              "a": "Paul Martin devient"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "[PATIENT_7]",
-              "sous": "Claude lit ça",
-              "a": "devient patient sept"
-            },
-            {
-              "g": "cadenas",
-              "c": "turq",
-              "nom": "La liste",
-              "sous": "reste chez toi",
-              "a": "La liste des"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Laisse-le chez toi",
-          "c": "jaune",
-          "a": "",
-          "fin": "Paul Martin devient"
-        },
-        {
-          "t": "terme",
-          "txt": "Pseudonymisation",
-          "sous": "un nom de code, et la liste chez toi",
-          "c": "jaune",
-          "a": "C'est la pseudonymisation",
-          "fin": "Pour repérer ces"
-        },
-        {
-          "t": "terme",
-          "txt": "PII",
-          "sous": "tout ce qui désigne une personne",
-          "c": "turq",
-          "a": "Pour repérer ces"
-        }
-      ]
-    },
-    {
-      "titre": "Le registre",
-      "mot": "Audit log",
-      "couvre": [
-        "le-journal-d-audit"
-      ],
-      "dit": [
-        "La trace, maintenant. Un an plus tard, un auditeur arrive. Il ne te croit pas, c'est son métier. Qui a demandé ceci ? Avec quel droit ? Qui a dit oui ?",
-        "Il te faut un registre, comme à la banque. On appelle ça un audit log. Une ligne à chaque geste. À l'encre, sans gomme : on ajoute, on n'efface pas.",
-        "Et c'est ton programme qui écrit, pas Claude. Claude raconterait ce qu'il croit avoir fait.",
-        "Mais n'y recopie pas les dossiers. Le registre dit : le coffre douze a été ouvert à dix heures. Pas ce qu'il y avait dedans."
-      ],
-      "blocs": [
-        {
-          "t": "lignes",
-          "a": "Une ligne à",
-          "items": [
-            {
-              "txt": "10 h 02 : Léon",
-              "sous": "Qui a demandé",
-              "c": "turq",
-              "a": "Une ligne à"
-            },
-            {
-              "txt": "dossier 12 : lu",
-              "sous": "Ce que l'agent a fait",
-              "c": "jaune",
-              "a": "À l'encre sans"
-            },
-            {
-              "txt": "accord : Virginie",
-              "sous": "Qui a dit oui",
-              "c": "violet",
-              "a": "on ajoute on"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "« Prouvez-le »",
-          "c": "jaune",
-          "a": "",
-          "fin": "Une ligne à"
-        },
-        {
-          "t": "terme",
-          "txt": "Audit log",
-          "sous": "on ajoute, on n'efface pas",
-          "c": "jaune",
-          "a": "un audit log"
-        }
-      ]
-    },
-    {
-      "titre": "Le casier du voisin",
-      "mot": "Tenant",
-      "couvre": [
-        "isoler-les-tenants"
-      ],
-      "dit": [
-        "La mutuelle n'est pas ta seule cliente. Dans la même salle, il y a le casier des autres. Chaque entreprise cliente, on l'appelle un tenant.",
-        "Albert donne à Claude un outil : chercher un dossier, pour tel client. Tu vois le problème ? C'est le visiteur qui annonce lui-même son numéro de casier. Une erreur, une phrase piégée, et il ouvre celui d'à côté.",
-        "Retire cette case. Le numéro vient du badge, vérifié à l'entrée, et c'est ton programme qui le lit. Claude demande un dossier. Il ne choisit pas la salle."
-      ],
-      "blocs": [
-        {
-          "t": "code",
-          "a": "chercher un dossier",
-          "items": [
-            {
-              "txt": "chercher(question, client)",
-              "c": "rose",
-              "a": "chercher un dossier"
-            },
-            {
-              "txt": "chercher(question)",
-              "c": "turq",
-              "a": "Retire cette case"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Tenant",
-          "sous": "une entreprise cliente",
-          "c": "jaune",
-          "a": "on l'appelle un"
-        },
-        {
-          "t": "gros",
-          "txt": "Une salle, plusieurs casiers",
-          "c": "jaune",
-          "a": "",
-          "fin": "chercher un dossier"
-        },
-        {
-          "t": "pastilles",
-          "a": "Le numéro vient",
-          "items": [
-            {
-              "txt": "Le client vient du badge",
-              "c": "turq",
-              "a": "Le numéro vient"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Qui tient la clé ?",
-      "mot": "CMEK",
-      "couvre": [
-        "chiffrement-et-cmek"
-      ],
-      "dit": [
-        "Reste la clé du coffre. Ce qui est rangé chez Anthropic est chiffré, sans rien demander. Mais qui tient la clé ?",
-        "Certains clients peuvent fournir la leur. On dit {C M E K|CMEK}. Tu vois chaque utilisation, et tu peux la couper.",
-        "Mais réfléchis avant de la donner : une fois en place, on ne peut plus la retirer. Et si tu la détruis, le contenu est perdu.",
-        "Surtout, elle ne répond pas aux autres questions. Une clé ne dit pas où est le coffre. Et elle ne le vide pas."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Tu vois chaque",
-          "items": [
-            {
-              "g": "oeil",
-              "c": "turq",
-              "titre": "Tu vois",
-              "txt": "Chaque utilisation",
-              "a": "Tu vois chaque"
-            },
-            {
-              "g": "cle",
-              "c": "jaune",
-              "titre": "Tu coupes",
-              "txt": "Quand tu veux",
-              "a": "et tu peux la"
-            },
-            {
-              "g": "attention",
-              "c": "rose",
-              "titre": "Pour toujours",
-              "txt": "On ne la retire plus",
-              "a": "une fois en"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Qui tient la clé ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Tu vois chaque"
-        },
-        {
-          "t": "terme",
-          "txt": "CMEK",
-          "sous": "le client apporte sa propre clé",
-          "c": "jaune",
-          "a": "Tu vois chaque"
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "Un éditeur américain résume des dossiers de patients. Il les dépose le soir, et lance un gros lot dans la nuit. À l'auditeur, il répond : tout va bien, nous sommes en zero data retention.",
-        "Un : il ajoute sa propre clé de chiffrement.",
-        "Deux : il demande à Claude de masquer les noms.",
-        "Trois : il ouvre une organisation à part, avec le contrat santé, et envoie les dossiers directement, sans dépôt ni lot.",
-        "C'est la trois.",
-        "Une clé ne remplace pas un contrat. Et masquer dans Claude, c'est trop tard : les noms sont déjà partis.",
-        "Ses envois marchaient sans erreur depuis des mois. C'est justement ce qui cachait le problème."
-      ],
-      "silences": {
-        "Trois : il ouvre une organisation à part, avec le contrat santé, et envoie les dossiers directement, sans dépôt ni lot.": 5
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "Dossiers de patients, déposés la nuit.",
-          "options": [
-            {
-              "txt": "1. Sa propre clé de chiffrement",
-              "a": "Un il ajoute",
-              "mal": "C'est la trois"
-            },
-            {
-              "txt": "2. Claude masque les noms",
-              "a": "Deux il demande",
-              "mal": "C'est la trois"
-            },
-            {
-              "txt": "3. Organisation à part, contrat, envoi direct",
-              "a": "Trois il ouvre",
-              "on": "C'est la trois"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "L'auditeur de la mutuelle arrive au Raclette Palace. Où ? Albert montre la ligne. Combien de temps ? Il montre l'accord, et la liste des copies. Qui a signé ? Il ouvre le registre. L'auditeur referme son dossier au bout d'une heure.",
-        "Retiens la règle : pour chaque promesse, écris le réglage qui la tient, et la preuve que tu montreras. Et suis toutes les copies, pas seulement celle de Claude."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "a": "albert montre",
-          "fin": "Retiens la",
-          "items": [
-            {
-              "g": "carte",
-              "c": "turq",
-              "nom": "Où",
-              "a": "albert montre"
-            },
-            {
-              "g": "sablier",
-              "c": "jaune",
-              "nom": "Combien",
-              "a": "Il montre l'accord"
-            },
-            {
-              "g": "plume",
-              "c": "violet",
-              "nom": "Qui",
-              "a": "Il ouvre le"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "L'auditeur arrive",
-          "c": "jaune",
-          "a": "",
-          "fin": "albert montre"
-        },
-        {
-          "t": "gros",
-          "cls": "titre",
-          "txt": "Une promesse, un réglage, une preuve",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "L'agence européenne.",
-        "La copie cachée dans ton journal.",
-        "Et le badge qui ouvre le bon casier."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "batiment",
-              "c": "turq",
-              "vers": "surfaces-runtimes",
-              "titre": "Choisir la surface et le runtime",
-              "quoi": "L'agence européenne",
-              "a": "L'agence européenne"
-            },
-            {
-              "g": "liste",
-              "c": "orange",
-              "vers": "telemetrie",
-              "titre": "Télémétrie et instrumentation",
-              "quoi": "La copie dans ton journal",
-              "a": "La copie cachée"
-            },
-            {
-              "g": "badge",
-              "c": "jaune",
-              "vers": "identite-secrets",
-              "titre": "Identité, autorisation et secrets",
-              "quoi": "Le badge et le casier",
-              "a": "Et le badge"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Fais fondre l'ignorance"
-        }
-      ]
-    }
+  "fiche": [
+   "tableau d'éligibilité ZDR et HIPAA",
+   "tableau des surfaces",
+   "Enterprise Frontier Safeguards",
+   "workspace geo",
+   "allowed_callers",
+   "Compliance API",
+   "conséquences d'une clé CMEK",
+   "PHI dans les schémas JSON"
   ]
+ },
+ "plans": [
+  {
+   "titre": "La promesse",
+   "mot": "Le problème",
+   "dit": [
+    "Une mutuelle veut offrir des séjours à ses patients en convalescence. Un très beau contrat pour le Raclette Palace.",
+    "Dedans, une phrase : les données des patients doivent être protégées, et ne pas quitter le territoire. Virginie signe.",
+    "Albert relit la phrase trois fois. Et il pose la bonne question : d'accord, mais je règle quoi ?",
+    "Comment transformer une promesse en réglages, et prouver qu'elle est tenue ?"
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "les données des",
+     "items": [
+      {
+       "qui": "Contrat",
+       "cote": "g",
+       "c": "violet",
+       "txt": "Données protégées, sur le territoire",
+       "a": "les données des"
+      },
+      {
+       "qui": "Albert",
+       "cote": "d",
+       "c": "jaune",
+       "txt": "D'accord, mais je règle quoi ?",
+       "a": "d'accord mais je"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un très beau contrat",
+     "c": "jaune",
+     "a": "",
+     "fin": "les données des"
+    }
+   ]
+  },
+  {
+   "titre": "Le coffre",
+   "mot": "Lieu, durée, trace",
+   "dit": [
+    "Pense à un coffre dans une banque. Tu y déposes les bijoux de ta grand-mère. Que demandes-tu au banquier ?",
+    "Où est le coffre ? Combien de temps gardez-vous ce que je dépose ? Et qui a signé le registre à chaque ouverture ?",
+    "Le lieu, la durée, la trace. Une donnée confiée à Claude, c'est les mêmes questions."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "Où est le",
+     "items": [
+      {
+       "g": "carte",
+       "c": "turq",
+       "nom": "Où ?",
+       "sous": "le lieu",
+       "a": "Où est le"
+      },
+      {
+       "g": "sablier",
+       "c": "jaune",
+       "nom": "Combien de temps ?",
+       "sous": "la durée",
+       "a": "Combien de temps"
+      },
+      {
+       "g": "plume",
+       "c": "violet",
+       "nom": "Qui a signé ?",
+       "sous": "la trace",
+       "a": "Et qui a"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un coffre à la banque",
+     "c": "jaune",
+     "a": "",
+     "fin": "Où est le"
+    }
+   ]
+  },
+  {
+   "titre": "Trois colonnes",
+   "mot": "Obligation et contrôle",
+   "couvre": [
+    "traduire-une-obligation"
+   ],
+   "dit": [
+    "Albert prend une feuille, et trace trois colonnes. La promesse. Le réglage. La preuve.",
+    "Un client ne voit jamais les données d'un autre. Réglage : deux espaces séparés. Preuve : un test, chaque nuit, où l'un essaie de lire chez l'autre, et échoue.",
+    "Autre ligne : on a demandé à Claude d'être discret. La preuve ? Il n'y en a pas. Alors on raye. Ce n'est pas un réglage, c'est un vœu."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Un client ne",
+     "items": [
+      {
+       "g": "feuille",
+       "c": "violet",
+       "nom": "La promesse",
+       "sous": "chacun chez soi",
+       "a": "Un client ne"
+      },
+      {
+       "g": "engrenage",
+       "c": "jaune",
+       "nom": "Le réglage",
+       "sous": "deux espaces",
+       "a": "Réglage deux espaces"
+      },
+      {
+       "g": "ok",
+       "c": "turq",
+       "nom": "La preuve",
+       "sous": "un test chaque nuit",
+       "a": "Preuve un test"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Promesse, réglage, preuve",
+     "c": "jaune",
+     "a": "",
+     "fin": "Un client ne"
+    },
+    {
+     "t": "pastilles",
+     "a": "on a demandé",
+     "items": [
+      {
+       "txt": "« Sois discret » : aucune preuve",
+       "c": "rose",
+       "a": "on a demandé"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le lieu et la durée",
+   "mot": "Résidence et rétention",
+   "couvre": [
+    "residence-et-retention-deux-axes"
+   ],
+   "dit": [
+    "Attention à ne pas mélanger deux promesses.",
+    "Le lieu : où la donnée est traitée et rangée. C'est la data residency. La durée : combien de temps on la garde. C'est la data retention.",
+    "Un coffre au bon endroit, mais qu'on ne vide jamais ? La première est tenue, pas la seconde. Un coffre vidé chaque soir, mais à l'autre bout du monde ? C'est l'inverse.",
+    "Deux questions, deux réglages."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Le lieu où",
+     "items": [
+      {
+       "g": "carte",
+       "c": "turq",
+       "titre": "Data residency",
+       "txt": "Où ?",
+       "a": "Le lieu où"
+      },
+      {
+       "g": "sablier",
+       "c": "jaune",
+       "titre": "Data retention",
+       "txt": "Combien de temps ?",
+       "a": "La durée combien"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Deux promesses",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le lieu où"
+    }
+   ]
+  },
+  {
+   "titre": "Le panneau et le verrou",
+   "mot": "inference_geo",
+   "couvre": [
+    "la-residence"
+   ],
+   "dit": [
+    "Commençons par le lieu. Pour l'API Claude, un réglage dit où le modèle travaille : inference_geo. Aujourd'hui, deux choix : le monde entier, ou les États-Unis, pour dix pour cent de plus.",
+    "Albert le met par défaut sur États-Unis. Fini ? Non. Par défaut, c'est un panneau « tournez à droite ». Une vieille voiture peut encore aller à gauche.",
+    "Il y a un second réglage : la liste des lieux permis. Là, c'est un mur. Une demande pour ailleurs reçoit une erreur.",
+    "La preuve, elle, arrive toute seule : chaque réponse dit où elle a été calculée. Garde-la."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Par défaut c'est",
+     "items": [
+      {
+       "g": "panneau",
+       "c": "rose",
+       "titre": "Par défaut",
+       "txt": "On peut passer outre",
+       "a": "Par défaut c'est"
+      },
+      {
+       "g": "mur",
+       "c": "turq",
+       "titre": "Lieux permis",
+       "txt": "Ailleurs : erreur",
+       "a": "la liste des"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Où travaille le modèle ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Par défaut c'est"
+    },
+    {
+     "t": "terme",
+     "txt": "inference_geo",
+     "sous": "où le modèle calcule",
+     "c": "jaune",
+     "a": "inference geo"
+    }
+   ]
+  },
+  {
+   "titre": "Et en Europe ?",
+   "mot": "Résidence en Europe",
+   "dit": [
+    "Et si le contrat dit : l'Europe ? Fin deux mille vingt-six, ce réglage n'a pas de case Europe.",
+    "Inutile de chercher le bouton. Change de banque. Avec Amazon Bedrock, ou l'offre de Google Cloud gérée par Google, tu choisis une agence européenne, si ton modèle y est proposé.",
+    "Mais lis bien le contrat. Certaines agences ont un guichet mondial : tu déposes à Paris, et le coffre est à l'autre bout du monde. Interdis ce guichet dans tes règles.",
+    "Et accepte le prix : tout n'est pas disponible partout."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Avec Amazon Bedrock",
+     "items": [
+      {
+       "g": "batiment",
+       "c": "turq",
+       "titre": "Agence européenne",
+       "txt": "Bedrock, ou Google",
+       "a": "Avec Amazon Bedrock"
+      },
+      {
+       "g": "web",
+       "c": "rose",
+       "titre": "Guichet mondial",
+       "txt": "À interdire",
+       "a": "Certaines agences ont"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Pas de case Europe",
+     "c": "jaune",
+     "a": "",
+     "fin": "Avec Amazon Bedrock"
+    }
+   ]
+  },
+  {
+   "titre": "Le coffre qu'on vide",
+   "mot": "Zero data retention",
+   "couvre": [
+    "la-retention"
+   ],
+   "dit": [
+    "Passons à la durée. Il existe un accord où Anthropic ne garde rien : la question entre, la réponse sort, et on efface. C'est la zero data retention.",
+    "Avec des exceptions, comme la loi ou les abus. Et surtout, elle ne couvre pas tout.",
+    "Le bon réflexe : ce service a-t-il besoin de garder quelque chose pour marcher ? Une question directe, non : c'est couvert. Un gros lot traité pendant la nuit, oui : les résultats restent vingt-neuf jours. Un fichier déposé reste aussi.",
+    "Et voici le piège. Albert envoie un lot. Aucune erreur, tout marche. Il se croit couvert. Il ne l'est pas. Le système ne prévient pas toujours."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Une question directe",
+     "items": [
+      {
+       "g": "toi",
+       "c": "turq",
+       "titre": "Une question directe",
+       "txt": "Rien à garder : couvert",
+       "a": "Une question directe"
+      },
+      {
+       "g": "pile",
+       "c": "rose",
+       "titre": "Un lot, la nuit",
+       "txt": "Gardé 29 jours",
+       "a": "Un gros lot"
+      },
+      {
+       "g": "dossier",
+       "c": "rose",
+       "titre": "Un fichier déposé",
+       "txt": "Il reste aussi",
+       "a": "Un fichier déposé"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Zero data retention",
+     "sous": "ZDR : rien n'est gardé après la réponse",
+     "c": "jaune",
+     "a": "C'est la zero"
+    },
+    {
+     "t": "gros",
+     "txt": "Combien de temps ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "C'est la zero"
+    },
+    {
+     "t": "pastilles",
+     "a": "Aucune erreur tout",
+     "items": [
+      {
+       "txt": "Ça marche ≠ c'est couvert",
+       "c": "jaune",
+       "a": "Aucune erreur tout"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les photocopies",
+   "mot": "Copies hors Anthropic",
+   "dit": [
+    "Anthropic a tout effacé. Il ne reste donc rien ? Suis la feuille.",
+    "L'agent a envoyé le dossier à un traducteur en ligne. Lui le garde quatre-vingt-dix jours. Une copie dans ton journal technique. Une autre dans ton moteur de recherche. Une dans la sauvegarde.",
+    "L'accord avec Anthropic s'arrête à la porte d'Anthropic. Fais la liste de tous ceux qui ont touché la feuille. Et celui qui garde trop longtemps, retire-le, ou ne lui donne qu'une feuille sans nom."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "L'agent a envoyé",
+     "items": [
+      {
+       "g": "livre",
+       "c": "rose",
+       "titre": "Le traducteur",
+       "txt": "90 jours",
+       "a": "L'agent a envoyé"
+      },
+      {
+       "g": "liste",
+       "c": "orange",
+       "titre": "Ton journal",
+       "txt": "Une copie",
+       "a": "Une copie dans"
+      },
+      {
+       "g": "loupe",
+       "c": "violet",
+       "titre": "Ta recherche",
+       "txt": "Une autre",
+       "a": "Une autre dans"
+      },
+      {
+       "g": "base",
+       "c": "jaune",
+       "titre": "La sauvegarde",
+       "txt": "Encore une",
+       "a": "Une dans la"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Où sont les photocopies ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "L'agent a envoyé"
+    }
+   ]
+  },
+  {
+   "titre": "Trente jours obligatoires",
+   "mot": "Rétention de 30 jours",
+   "dit": [
+    "Un matin, Albert passe à un modèle plus puissant. Les essais de qualité étaient excellents. Et là, toutes les demandes échouent.",
+    "Certains modèles, comme Fable, demandent que les échanges soient gardés trente jours. Albert, lui, avait promis zéro.",
+    "Il a le choix : garder un modèle qui n'a pas cette règle, demander un accord à Anthropic, ou ouvrir un espace à part pour ce modèle, sans les données des patients.",
+    "Avant de changer de modèle, regarde donc aussi sa durée de garde. Pas seulement sa note."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Certains modèles comme",
+     "items": [
+      {
+       "g": "sablier",
+       "c": "rose",
+       "titre": "Le modèle",
+       "txt": "Exige 30 jours",
+       "a": "Certains modèles comme"
+      },
+      {
+       "g": "feuille",
+       "c": "turq",
+       "titre": "Le contrat",
+       "txt": "Promet 0",
+       "a": "albert lui"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Tout échoue",
+     "c": "rose",
+     "a": "",
+     "fin": "Certains modèles comme"
+    },
+    {
+     "t": "pastilles",
+     "a": "garder un modèle",
+     "items": [
+      {
+       "txt": "Un autre modèle",
+       "c": "turq",
+       "a": "garder un modèle"
+      },
+      {
+       "txt": "Un accord",
+       "c": "violet",
+       "a": "demander un accord"
+      },
+      {
+       "txt": "Un espace à part",
+       "c": "jaune",
+       "a": "ou ouvrir un"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le dossier médical",
+   "mot": "HIPAA",
+   "couvre": [
+    "donnees-de-sante-hipaa-et-baa"
+   ],
+   "dit": [
+    "Et si ce sont des dossiers médicaux, aux États-Unis ? Une loi s'en occupe : {hipa|HIPAA}.",
+    "Il faut deux choses, et les deux ensemble. Un contrat signé, le {B A A|BAA}. Et une organisation Claude où le mode santé est allumé.",
+    "Ne rien garder ne remplace pas ce contrat. Ce sont deux accords différents.",
+    "Et une fois allumé, ce mode ne s'éteint plus, pour toute l'organisation. Alors fais comme à l'hôpital : une aile réservée. Les patients d'un côté, le reste de l'autre."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Un contrat signé",
+     "items": [
+      {
+       "g": "plume",
+       "c": "violet",
+       "titre": "BAA",
+       "txt": "Le contrat signé",
+       "a": "Un contrat signé"
+      },
+      {
+       "g": "bouclier",
+       "c": "turq",
+       "titre": "Mode santé",
+       "txt": "Allumé, pour de bon",
+       "a": "Et une organisation"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "HIPAA",
+     "sous": "la loi américaine sur les données de santé",
+     "c": "jaune",
+     "a": "Une loi s'en"
+    },
+    {
+     "t": "gros",
+     "txt": "Un dossier médical",
+     "c": "jaune",
+     "a": "",
+     "fin": "Un contrat signé"
+    }
+   ]
+  },
+  {
+   "titre": "La feuille sans nom",
+   "mot": "Pseudonymisation",
+   "couvre": [
+    "donnees-personnelles-detecter-et-reduire"
+   ],
+   "dit": [
+    "Le bijou le mieux gardé, c'est celui que tu laisses chez toi.",
+    "Pour résumer une réclamation, Claude a-t-il besoin du nom ? Non. Alors remplace-le avant l'envoi : Paul Martin devient patient sept. La liste des vrais noms reste chez toi. C'est la pseudonymisation.",
+    "Pour repérer ces informations, les PII, un simple calcul trouve les numéros de carte. Pour les noms, il faut un modèle, et il en rate. Mesure combien, pour chaque type.",
+    "Et surveille la sortie. Tu remets le vrai nom dans la réponse, puis tu l'enregistres dans ton journal. Voilà le nom reparti."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Paul Martin devient",
+     "items": [
+      {
+       "g": "toi",
+       "c": "rose",
+       "nom": "Paul Martin",
+       "sous": "chez toi",
+       "a": "Paul Martin devient"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "[PATIENT_7]",
+       "sous": "Claude lit ça",
+       "a": "devient patient sept"
+      },
+      {
+       "g": "cadenas",
+       "c": "turq",
+       "nom": "La liste",
+       "sous": "reste chez toi",
+       "a": "La liste des"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Laisse-le chez toi",
+     "c": "jaune",
+     "a": "",
+     "fin": "Paul Martin devient"
+    },
+    {
+     "t": "terme",
+     "txt": "Pseudonymisation",
+     "sous": "un nom de code, et la liste chez toi",
+     "c": "jaune",
+     "a": "C'est la pseudonymisation",
+     "fin": "Pour repérer ces"
+    },
+    {
+     "t": "terme",
+     "txt": "PII",
+     "sous": "tout ce qui désigne une personne",
+     "c": "turq",
+     "a": "Pour repérer ces"
+    }
+   ]
+  },
+  {
+   "titre": "Le registre",
+   "mot": "Audit log",
+   "couvre": [
+    "le-journal-d-audit"
+   ],
+   "dit": [
+    "La trace, maintenant. Un an plus tard, un auditeur arrive. Il ne te croit pas, c'est son métier. Qui a demandé ceci ? Avec quel droit ? Qui a dit oui ?",
+    "Il te faut un registre, comme à la banque. On appelle ça un audit log. Une ligne à chaque geste. À l'encre, sans gomme : on ajoute, on n'efface pas. Et un même numéro relie la demande, le geste et le résultat.",
+    "Et c'est ton programme qui écrit, pas Claude. Claude raconterait ce qu'il croit avoir fait.",
+    "Mais n'y recopie pas les dossiers. Le registre dit : le coffre douze a été ouvert à dix heures. Pas ce qu'il y avait dedans."
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Une ligne à",
+     "items": [
+      {
+       "txt": "10 h 02 : Léon",
+       "sous": "Qui a demandé",
+       "c": "turq",
+       "a": "Une ligne à"
+      },
+      {
+       "txt": "dossier 12 : lu",
+       "sous": "Ce que l'agent a fait",
+       "c": "jaune",
+       "a": "À l'encre sans"
+      },
+      {
+       "txt": "accord : Virginie",
+       "sous": "Qui a dit oui",
+       "c": "violet",
+       "a": "on ajoute on"
+      },
+      {
+       "txt": "nº 4412",
+       "sous": "Le même du début à la fin",
+       "c": "orange",
+       "a": "Et un même numéro"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "« Prouvez-le »",
+     "c": "jaune",
+     "a": "",
+     "fin": "Une ligne à"
+    },
+    {
+     "t": "terme",
+     "txt": "Audit log",
+     "sous": "on ajoute, on n'efface pas",
+     "c": "jaune",
+     "a": "un audit log"
+    }
+   ]
+  },
+  {
+   "titre": "Le casier du voisin",
+   "mot": "Tenant",
+   "couvre": [
+    "isoler-les-tenants"
+   ],
+   "dit": [
+    "La mutuelle n'est pas ta seule cliente. Dans la même salle, il y a le casier des autres. Chaque entreprise cliente, on l'appelle un tenant.",
+    "Albert donne à Claude un outil : chercher un dossier, pour tel client. Tu vois le problème ? C'est le visiteur qui annonce lui-même son numéro de casier. Une erreur, une phrase piégée, et il ouvre celui d'à côté.",
+    "Retire cette case. Le numéro vient du badge, vérifié à l'entrée, et c'est ton programme qui le lit. Claude demande un dossier. Il ne choisit pas la salle."
+   ],
+   "blocs": [
+    {
+     "t": "code",
+     "a": "chercher un dossier",
+     "items": [
+      {
+       "txt": "chercher(question, client)",
+       "c": "rose",
+       "a": "chercher un dossier"
+      },
+      {
+       "txt": "chercher(question)",
+       "c": "turq",
+       "a": "Retire cette case"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Tenant",
+     "sous": "une entreprise cliente",
+     "c": "jaune",
+     "a": "on l'appelle un"
+    },
+    {
+     "t": "gros",
+     "txt": "Une salle, plusieurs casiers",
+     "c": "jaune",
+     "a": "",
+     "fin": "chercher un dossier"
+    },
+    {
+     "t": "pastilles",
+     "a": "Le numéro vient",
+     "items": [
+      {
+       "txt": "Le client vient du badge",
+       "c": "turq",
+       "a": "Le numéro vient"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Qui tient la clé ?",
+   "mot": "CMEK",
+   "couvre": [
+    "chiffrement-et-cmek"
+   ],
+   "dit": [
+    "Reste la clé du coffre. Ce qui est rangé chez Anthropic est chiffré, sans rien demander. Mais qui tient la clé ?",
+    "Certains clients peuvent fournir la leur. On dit {C M E K|CMEK}. Tu vois chaque utilisation, et tu peux la couper.",
+    "Mais réfléchis avant de la donner : une fois en place, on ne peut plus la retirer. Et si tu la détruis, le contenu est perdu.",
+    "Surtout, elle ne répond pas aux autres questions. Une clé ne dit pas où est le coffre. Et elle ne le vide pas."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Tu vois chaque",
+     "items": [
+      {
+       "g": "oeil",
+       "c": "turq",
+       "titre": "Tu vois",
+       "txt": "Chaque utilisation",
+       "a": "Tu vois chaque"
+      },
+      {
+       "g": "cle",
+       "c": "jaune",
+       "titre": "Tu coupes",
+       "txt": "Quand tu veux",
+       "a": "et tu peux la"
+      },
+      {
+       "g": "attention",
+       "c": "rose",
+       "titre": "Pour toujours",
+       "txt": "On ne la retire plus",
+       "a": "une fois en"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Qui tient la clé ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Tu vois chaque"
+    },
+    {
+     "t": "terme",
+     "txt": "CMEK",
+     "sous": "le client apporte sa propre clé",
+     "c": "jaune",
+     "a": "Tu vois chaque"
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Un éditeur américain résume des dossiers de patients. Il les dépose le soir, et lance un gros lot dans la nuit. À l'auditeur, il répond : tout va bien, nous sommes en zero data retention.",
+    "Un : il ajoute sa propre clé de chiffrement.",
+    "Deux : il demande à Claude de masquer les noms.",
+    "Trois : il ouvre une organisation à part, avec le contrat santé, et envoie les dossiers directement, sans dépôt ni lot.",
+    "C'est la trois.",
+    "Une clé ne remplace pas un contrat. Et masquer dans Claude, c'est trop tard : les noms sont déjà partis.",
+    "Ses envois marchaient sans erreur depuis des mois. C'est justement ce qui cachait le problème."
+   ],
+   "silences": {
+    "Trois : il ouvre une organisation à part, avec le contrat santé, et envoie les dossiers directement, sans dépôt ni lot.": 5
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "Dossiers de patients, déposés la nuit.",
+     "options": [
+      {
+       "txt": "1. Sa propre clé de chiffrement",
+       "a": "Un il ajoute",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "2. Claude masque les noms",
+       "a": "Deux il demande",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "3. Organisation à part, contrat, envoi direct",
+       "a": "Trois il ouvre",
+       "on": "C'est la trois"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "L'auditeur de la mutuelle arrive au Raclette Palace. Où ? Albert montre la ligne. Combien de temps ? Il montre l'accord, et la liste des copies. Qui a signé ? Il ouvre le registre. L'auditeur referme son dossier au bout d'une heure.",
+    "Retiens la règle : pour chaque promesse, écris le réglage qui la tient, et la preuve que tu montreras. Et suis toutes les copies, pas seulement celle de Claude."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "albert montre",
+     "fin": "Retiens la",
+     "items": [
+      {
+       "g": "carte",
+       "c": "turq",
+       "nom": "Où",
+       "a": "albert montre"
+      },
+      {
+       "g": "sablier",
+       "c": "jaune",
+       "nom": "Combien",
+       "a": "Il montre l'accord"
+      },
+      {
+       "g": "plume",
+       "c": "violet",
+       "nom": "Qui",
+       "a": "Il ouvre le"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "L'auditeur arrive",
+     "c": "jaune",
+     "a": "",
+     "fin": "albert montre"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "Une promesse, un réglage, une preuve",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "L'agence européenne.",
+    "La copie cachée dans ton journal.",
+    "Et le badge qui ouvre le bon casier."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "batiment",
+       "c": "turq",
+       "vers": "surfaces-runtimes",
+       "titre": "Choisir la surface et le runtime",
+       "quoi": "L'agence européenne",
+       "a": "L'agence européenne"
+      },
+      {
+       "g": "liste",
+       "c": "orange",
+       "vers": "telemetrie",
+       "titre": "Télémétrie et instrumentation",
+       "quoi": "La copie dans ton journal",
+       "a": "La copie cachée"
+      },
+      {
+       "g": "badge",
+       "c": "jaune",
+       "vers": "identite-secrets",
+       "titre": "Identité, autorisation et secrets",
+       "quoi": "Le badge et le casier",
+       "a": "Et le badge"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Fais fondre l'ignorance"
+    }
+   ]
+  }
+ ]
 }

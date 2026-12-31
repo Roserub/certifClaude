@@ -1,6 +1,6 @@
 ---
 id: intro
-title: "Mise sous tension (rappel, pas à l'examen)"
+title: Introduction
 summary: "Le minimum avant de commencer : ce qu'est une IA, ce qu'est Claude, ce qu'est le contexte, et les mots qui reviennent dans les questions."
 intro: "Dix minutes pour poser les mots. Rien ici n'est à l'examen tel quel, mais tout le reste s'appuie dessus."
 minutes: 10

@@ -146,7 +146,21 @@
           "c": "jaune",
           "a": "On l'appelle un"
         }
-      ]
+      ],
+      "nomme": {
+        "prof": [
+          "juge",
+          "Le remplaçant"
+        ],
+        "remplacant": [
+          "juge",
+          "Le remplaçant"
+        ],
+        "juge": [
+          "juge",
+          "Le remplaçant"
+        ]
+      }
     },
     {
       "titre": "A-t-on besoin de lui ?",
@@ -421,7 +435,13 @@
           "c": "jaune",
           "a": "C'est le biais"
         }
-      ]
+      ],
+      "nomme": {
+        "remplacant": [
+          "juge",
+          "Le juge"
+        ]
+      }
     },
     {
       "titre": "Celui qui parle fort",
@@ -876,7 +896,13 @@
           "c": "jaune",
           "a": "C'est le shadow"
         }
-      ]
+      ],
+      "nomme": {
+        "remplacant": [
+          "juge",
+          "Le juge"
+        ]
+      }
     },
     {
       "titre": "Le juge qui change",

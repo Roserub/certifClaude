@@ -898,7 +898,13 @@
             }
           ]
         }
-      ]
+      ],
+      "nomme": {
+        "serveur": [
+          "employe",
+          "Le serveur"
+        ]
+      }
     },
     {
       "titre": "À toi",

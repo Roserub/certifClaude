@@ -3,7 +3,7 @@ id: architecture-valeur
 title: "Évaluer une architecture : ce qui casse, ce qui rapporte"
 summary: Suivre la chaîne de bout en bout, trouver par le calcul le composant qui cède le premier, puis choisir l'option qui crée le plus de valeur sous contrainte.
 intro: "Une architecture est une chaîne de composants. On cherche celui qui lâche en premier, et ce que chaque option rapporte."
-minutes: 40
+minutes: 60
 objectives: [A1.2, A1.5]
 sources:
   - title: Rate limits (Claude Docs)
@@ -304,7 +304,7 @@ seg "échecs" 35 danger "0,35 €"
 
 **L'option la plus performante n'est pas toujours la meilleure.** Le multi-agent gagne deux points de réussite pour 0,80 € de plus que l'agent. Or deux points ne valent que 0,07 €.
 
-**Une contrainte a un prix, et il se chiffre.** Le SLA de 10 secondes écarte l'agent, qui aurait rapporté 0,035 € de plus par demande, soit environ 1 000 € par mois. Écris ce chiffre dans l'[ADR](#/m/adr-handoff) : si le SLA s'assouplit un jour, on saura qu'il faut revoir la décision. Une option hybride existe aussi : le workflow répond en 6 secondes, et l'agent reprend les échecs en différé.
+**Une contrainte a un prix, et il se chiffre.** Le SLA de 10 secondes écarte l'agent, qui aurait rapporté 0,035 € de plus par demande, soit environ 1 000 € par mois. Écris ce chiffre dans l'[ADR](#/m/adr) : si le SLA s'assouplit un jour, on saura qu'il faut revoir la décision. Une option hybride existe aussi : le workflow répond en 6 secondes, et l'agent reprend les échecs en différé.
 
 **La date fait partie de la contrainte.** Une architecture prête en octobre vaut zéro pour un objectif d'été, même si elle couvre 80 % des demandes au lieu de 55 %. Compte la valeur produite **avant l'échéance** : multiplie la part des demandes couvertes par la part du volume qui reste à traiter après la mise en service. Souvent, on livre d'abord un périmètre étroit qui arrive à temps, puis on l'étend.
 
@@ -387,6 +387,86 @@ Sans critère d'arrêt écrit, un pilote moyen continue par habitude. Personne n
 **Décision, dans cet ordre.** D'abord l'accès : le code vérifie l'identité du salarié et appelle l'API de paie avec ses droits. Sans cela, on ne lance pas. Ensuite la capacité : un seul appel groupé remplace les trois. S'il ne dure pas plus longtemps que l'un d'eux, le plafond passe à 120 demandes par minute. Un cache de dix minutes par salarié ajoute de la marge. Enfin la protection : après 6 secondes sans réponse de la paie, l'assistant abandonne l'appel et répond sans cette donnée.
 
 **Ce qu'on n'a pas fait.** On n'a pas acheté de capacité avant d'avoir trouvé la limite. On n'a pas non plus reporté la question d'accès : elle ne ralentit rien, donc aucun test de charge ne l'aurait montrée.
+:::
+
+## Cas complet : concevoir de bout en bout
+
+Voici une demande réelle dans sa forme, du premier e-mail à la décision signée. À chaque étape, **décide avant d'ouvrir la réponse**. Les chiffres sont fictifs.
+
+Raclette Palace est un hôtel cinq étoiles. Chaque chambre a son appareil à raclette, et des entreprises y réservent des séminaires. Il reçoit 300 demandes de groupe par jour, par e-mail. Aujourd'hui, une personne lit la demande, vérifie les chambres et les allergies, calcule un devis et l'envoie. Virginie, la directrice, veut que l'assistant s'en charge.
+
+| Ce que dit Virginie | Ce que cela veut dire |
+|---|---|
+| « Un groupe qui attend va voir ailleurs » | Une réponse en moins de 2 minutes, pour 95 % des demandes |
+| « Le lundi matin, c'est la folie » | 60 demandes entre 9 h et 10 h |
+| « Un devis envoyé nous engage » | Un devis faux au-dessus de 5 000 € coûte vraiment de l'argent |
+| « Il ne faut pas que ça coûte plus que ça rapporte » | Une demande bien traitée évite 6 € de travail humain |
+
+**Étape 1. Que confier à Claude ?** La tâche a quatre gestes : lire l'e-mail, vérifier les chambres, calculer le prix, envoyer le devis.
+
+::: deep Voir la réponse
+Claude lit l'e-mail, écrit librement par un humain : c'est son métier. Le code vérifie les chambres et calcule le prix, car il y a une seule bonne réponse et une règle pour la trouver. L'envoi dépend du montant : jusqu'à 5 000 €, il part seul ; au-dessus, une personne relit, parce que l'hôtel est engagé.
+:::
+
+**Étape 2. Quelle architecture ?** L'équipe a essayé quatre montages sur 200 anciennes demandes.
+
+| Montage | Coût par demande | Demandes bien traitées | 95 % des réponses en moins de |
+|---|---|---|---|
+| Un appel simple | 0,02 € | 55 % | 6 s |
+| Un workflow : trier, extraire, calculer, rédiger | 0,09 € | 88 % | 25 s |
+| Un agent libre de ses gestes | 0,35 € | 91 % | 3 min |
+| Trois agents qui se répartissent le travail | 0,90 € | 92 % | 4 min |
+
+::: deep Voir la réponse
+**On filtre d'abord.** Deux minutes au plus : l'agent libre et les trois agents sont éliminés, malgré leur meilleur score.
+
+**On compare ensuite la valeur nette**, c'est-à-dire 6 € multipliés par la part réussie, moins le coût. L'appel simple rapporte 3,28 € par demande. Le workflow en rapporte 5,19 €. Même sans la limite de deux minutes, l'agent libre n'aurait rapporté que 5,11 € : trois points de mieux ne paient pas un coût quatre fois plus élevé.
+
+Les étapes sont connues d'avance, et toujours dans le même ordre. C'est le signe d'un workflow, pas d'un agent.
+:::
+
+**Étape 3. Où le faire tourner ?** L'hôtel a déjà un serveur, où tournent les réservations. Aucune demande ne dure plus d'une minute, et Claude n'a ni fichier à manipuler, ni programme à lancer.
+
+::: deep Voir la réponse
+L'API Messages, appelée par le code de l'hôtel. Managed Agents apporterait des sessions longues et une sandbox dont personne n'a besoin ici. Claude Code est fait pour des développeurs devant un dépôt.
+:::
+
+**Étape 4. Qu'est-ce qui casse le lundi à 9 h ?** Sur 60 demandes, 12 % échouent et vont à une personne. Et 20 % des devis dépassent 5 000 €. Une personne traite 10 devis par heure.
+
+::: deep Voir la réponse
+Les deux groupes font environ 32 % des demandes, soit 19 devis à relire dans l'heure. Une personne en traite 10 : **le goulot est la relecture humaine**, pas Claude. Il faut deux personnes le lundi matin. L'autre solution est de monter le seuil à 8 000 €, ce que Virginie peut accepter par écrit. Prendre un modèle plus rapide n'aurait rien changé.
+:::
+
+**Étape 5. Et dans six mois ?**
+
+::: deep Voir la réponse
+Les tarifs changent à chaque saison. S'ils sont recopiés dans le prompt, les devis seront faux au printemps, sans aucune erreur. Le code les lit donc dans la base des tarifs, qui a une responsable. Et chaque devis corrigé par une personne devient un cas de test.
+:::
+
+```flow
+title: L'architecture retenue : Claude lit et rédige, le code calcule, une personne s'engage
+caption: Les cases de code donnent toujours le même résultat pour la même demande. Seules deux étapes sur cinq appellent Claude.
+dir: TB
+node a "E-mail du groupe" ext
+node b "Claude extrait\ndates, personnes, allergies" claude
+node c "Le code vérifie et calcule\nchambres, tarifs de la base" code
+node d "Claude rédige le devis" claude
+node q "Plus de 5 000 €, ou un doute ?" plain
+node h "Une personne relit" human
+node e "Devis envoyé" ok
+node t "Corrections\nelles deviennent des tests" data
+a -> b
+b -> c
+c -> d
+d -> q
+q -> e "non"
+q -> h "oui"
+h -> e
+h -> t
+```
+
+::: key
+L'ordre des questions compte plus que les réponses : ce qu'on confie, ce qui est interdit, ce que ça rapporte, ce qui casse en premier, ce qui vieillit. Le modèle se choisit après.
 :::
 
 ## Pièges d'examen

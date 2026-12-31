@@ -148,7 +148,25 @@
           "c": "turq",
           "a": "C'est la context"
         }
-      ]
+      ],
+      "nomme": {
+        "redactrice": [
+          "expert",
+          "La rédactrice"
+        ],
+        "reporters": [
+          "employe",
+          "Un reporter"
+        ],
+        "reporter": [
+          "employe",
+          "Un reporter"
+        ],
+        "chef": [
+          "expert",
+          "La rédactrice"
+        ]
+      }
     },
     {
       "titre": "Pourquoi envoyer quelqu'un",
@@ -539,7 +557,8 @@
               "txt": "Rapide, mais une erreur se propage",
               "a": "On peut aussi"
             }
-          ]
+          ],
+          "fin": "Et qui distribue"
         },
         {
           "t": "terme",

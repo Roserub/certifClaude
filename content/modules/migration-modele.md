@@ -189,7 +189,7 @@ s --> o "rollback"
 **5. La retouche des prompts.** Commence par **retirer** les consignes en majuscules et les étapes qui compensaient une faiblesse de l'ancien modèle. N'ajoute ensuite une ligne que pour corriger un comportement observé.
 
 ::: key
-Versionne ensemble tout ce qui forme la configuration : modèle, prompt, définitions d'outils, effort, `max_tokens`, analyseur de sortie. On déploie et on retire **le lot entier**. Revenir à l'ancien modèle avec le nouveau prompt donne une combinaison que personne n'a testée. Les MCP servers suivent la même règle, détaillée dans [MCP en production](#/m/mcp-prod-changements).
+Versionne ensemble tout ce qui forme la configuration : modèle, prompt, définitions d'outils, effort, `max_tokens`, analyseur de sortie. On déploie et on retire **le lot entier**. Revenir à l'ancien modèle avec le nouveau prompt donne une combinaison que personne n'a testée. Les MCP servers suivent la même règle, détaillée dans [MCP en production](#/m/changements).
 :::
 
 ```yaml

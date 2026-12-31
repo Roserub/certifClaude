@@ -310,9 +310,13 @@ L'option `fallbackModel` (`fallback_model` en Python) accepte jusqu'à trois mod
 
 ## Les refusals ont leur propre mécanisme
 
-Un refusal arrive en HTTP 200, donc ni le retry du SDK ni un circuit breaker fondé sur les codes HTTP ne le voient. Renvoyer la même requête au même modèle donne le plus souvent le même refusal. Un autre modèle, qui a ses propres protections, peut répondre à une demande légitime.
+Un refusal arrive en HTTP 200, donc ni le retry du SDK ni un circuit breaker fondé sur les codes HTTP ne le voient. Il peut même arriver au milieu d'une réponse. Quand Claude décline avec ses propres mots, en revanche, c'est un texte ordinaire, sans ce `stop_reason`.
 
-**Borne ce recours.** Fixe d'avance une courte liste de modèles, et ne fais qu'un essai par modèle. Reformuler ou changer de modèle jusqu'à obtenir une réponse, c'est contourner un contrôle de sûreté, comme l'explique [le module sur les guardrails](#/m/garde-fous). Si le secours refuse aussi, affiche un message clair et propose un relais humain.
+1. **Teste `stop_reason` avant de lire le contenu.** En cas de refusal, jette toute réponse partielle, et n'exécute aucun outil de ce tour, même si le bloc `tool_use` semble complet.
+2. **Ne relance pas la même requête sur le même modèle** : il refusera le plus souvent encore. Un autre modèle, qui a ses propres protections, peut répondre à une demande légitime.
+3. **Retire le tour refusé de l'historique**, sinon les tours suivants seront souvent refusés aussi.
+
+**Borne ce recours.** Fixe d'avance une courte liste de modèles, et ne fais qu'un essai par modèle. Reformuler ou changer de modèle jusqu'à obtenir une réponse, c'est attaquer ton propre [guardrail](#/m/garde-fous). Tu peux ajouter une fois une information vraie qui manquait, pas davantage. Si le secours refuse aussi, affiche un message clair et propose un relais humain.
 
 Le **server-side fallback** (en bêta) essaie un autre modèle dans le même appel : tu ajoutes le champ `fallbacks`, avec `"default"` ou une liste de trois modèles au plus, et l'API renvoie la requête refusée à un modèle autorisé. Le refusal te revient si sa catégorie n'a pas de modèle de secours, si le secours refuse aussi, ou s'il est surchargé ou à court de quota.
 
@@ -338,7 +342,7 @@ Si ta plateforme n'a pas cette fonction, le SDK propose un middleware côté cli
 
 Sur Opus 5.6 et Sonnet 5.6, le server-side fallback ne relance jamais un refusal de catégorie `general_harms` (dangers généraux) ou `reasoning_extraction` (extraction du raisonnement), même si tu nommes des modèles. Le second vient en général d'un prompt ou d'une Skill qui demande à Claude d'écrire son raisonnement, mot pour mot ou dans un format imposé (balise `<thinking>`, champ JSON `reasoning`). Corrige alors le **prompt** : demande une courte justification.
 
-Compte les refusals dans une métrique à part, avec le modèle qui a finalement répondu. Les refusals qu'aucun secours n'a rattrapés sont ceux que tes utilisateurs subissent.
+Compte les refusals dans une métrique à part, avec le modèle qui a finalement répondu. Les refusals qu'aucun secours n'a rattrapés sont ceux que tes utilisateurs subissent. Une hausse brutale peut venir d'une attaque, d'un prompt devenu inadapté ou d'un changement de modèle. Suis-les aussi **par utilisateur** : si l'un d'eux les accumule, préviens-le, ralentis ses demandes, puis suspends son accès. Si les refusals bloquent un métier légitime, comme le test d'intrusion autorisé, demande l'accès prévu, ici le Cyber Verification Program d'Anthropic.
 
 ## L'effet en double après un timeout
 

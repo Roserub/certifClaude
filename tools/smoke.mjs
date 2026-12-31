@@ -9,7 +9,9 @@ const b = await pw.chromium.launch(); let bad = 0; const [part, parts] = (proces
 // Animations coupées pour mesurer des positions stables, les deux largeurs en parallèle.
 await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
   const p = await b.newPage({ viewport: { width: w, height: hgt }, reducedMotion: 'reduce' }); const err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
-  await p.goto(url);
+  /* Sans l'hôtel allumé, chaque leçon renvoie au Raclette Palace : on le vérifie, puis on l'allume pour voir les leçons. */
+  await p.goto(url + '#/m/' + mods[part]); if (!/Raclette Palace/.test(await p.textContent('main h1'))) { bad++; console.log(w, 'leçon ouverte avant le Raclette Palace'); }
+  await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}')); await p.goto('about:blank'); await p.goto(url);
   for (const r of ['', 'examen', 'programme', 'examens-blancs', 'entrainement', 'flashcards', 'flashcards/serie', 'flashcards/modeles', 'fiches', 'glossaire', 'auto-evaluation', 'raclette-palace', ...mods.map((m) => 'm/' + m)].filter((_, i) => i % parts === part)) {
     await p.evaluate((x) => { location.hash = '#/' + x; }, r); await p.waitForTimeout(60); if (r.startsWith('m/')) { await p.evaluate(() => document.querySelector('#tout').getAttribute('data-on') || document.querySelector('.cours section:not([hidden])') || document.querySelector('#tout').click()); await p.waitForTimeout(40); }
     const s = await p.evaluate(() => ({ h: document.querySelector('main h1')?.textContent, over: Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main > *, .mod > *, #body > section, .q')].map((x) => x.getBoundingClientRect().right - innerWidth)), labs: [...document.querySelectorAll('.lab')].filter((l) => !l.children.length || l.querySelector('noscript')).length,

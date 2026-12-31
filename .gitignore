@@ -4,7 +4,25 @@ node_modules/
 # Pages de travail, gardées en local
 /exemples-lecons.html
 /repliques.html
+/tools/batiments.mjs
+/src/batiments-essais.js
+/src/batiments-essais/
+/batiments.html
 /sons.html
 /tools/exemples.mjs
 /content/videos/exemples/
 /videos/exemples/
+/src/sons/local/
+/decoupage.html
+/tools/decoupage.mjs
+/rideaux.html
+/tools/rideaux.mjs
+/src/rideaux-essais/
+/etapes.html
+/tools/etapes.mjs
+/src/etapes.js
+/src/etapes.css
+/src/apercus-sons/
+/src/catalogue-sons*
+/tools/catalogue-sons.mjs
+/sauvegardes/

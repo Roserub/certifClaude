@@ -1,751 +1,945 @@
 {
+  "question": "Pourquoi ne pas prendre le modèle le plus puissant, tout simplement ?",
+  "retenir": "Filtre d'abord, note ensuite.",
+  "metaphore": "Une flotte de véhicules de livraison : chacun a son prix, sa vitesse, et des rues où il n'a pas le droit d'entrer.",
+  "notions": {
+    "expliquees": [
+      "les tiers et leur compromis",
+      "par quel modèle commencer",
+      "date de coupure",
+      "rétention et ZDR, par une situation",
+      "filtrer, puis noter",
+      "thinking toujours actif et effort, par une erreur 400",
+      "ID de modèle figé, retrait et 404",
+      "tokens, tokenizer et count_tokens",
+      "context window et context rot",
+      "réglages refusés et refusal"
+    ],
+    "renvoyees": {
+      "choix-modele-effort": "le niveau d'effort",
+      "conformite": "les obligations de conservation",
+      "migration-modele": "passer à un nouveau modèle"
+    },
+    "fiche": [
+      "Mythos",
+      "prix exacts, seuil de 100 000 tokens de Haiku",
+      "EFS, exception, workspace dédié",
+      "fonctions non couvertes par ZDR",
+      "Models API, export de la page Usage",
+      "dates propres à Bedrock et Google Cloud",
+      "temperature, top_p et top_k refusés, versions de l’API"
+    ]
+  },
   "manque": [
-    "la-gamme-au-26-decembre-2026",
-    "retention-et-zdr"
+    "tokens-et-context-window"
+  ],
+  "termes": [
+    "tier",
+    "date de coupure",
+    "Zero Data Retention",
+    "effort",
+    "tokens",
+    "context window",
+    "refusal"
   ],
   "plans": [
     {
-      "titre": "Quatre tiers, un réflexe",
+      "titre": "La facture",
+      "mot": "Le problème",
       "dit": [
-        "La famille de modèles Claude.",
-        "Quatre tiers, et un réflexe qui te fera gagner des points à l'examen."
+        "Chaque jour, le Raclette Palace reçoit vingt mille messages.",
+        "Albert doit les ranger dans trois cases : réservation, fromage, remboursement.",
+        "Pour être tranquille, il prend le modèle le plus puissant, Fable.",
+        "Une semaine plus tard, Léon entre avec la facture.",
+        "Plus de mille dollars, pour ranger des messages dans trois cases ?",
+        "Albert se défend : j'ai pris le meilleur."
       ],
       "blocs": [
         {
-          "t": "gros",
-          "txt": "La famille de modèles Claude",
-          "cls": "titre"
-        },
-        {
-          "t": "rang",
+          "t": "factures",
+          "a": "",
           "items": [
             {
-              "g": "claude",
-              "c": "turq",
-              "nom": "Haiku",
-              "a": "",
-              "on": "Quatre tiers"
-            },
-            {
-              "g": "claude",
-              "c": "violet",
-              "nom": "Sonnet",
-              "a": "",
-              "on": "tiers, et"
-            },
-            {
-              "g": "claude",
+              "nom": "Trier les messages",
               "c": "rose",
-              "nom": "Opus",
+              "lignes": [
+                "20 000 messages par jour",
+                "Modèle : Fable"
+              ],
               "a": "",
-              "on": "un réflexe"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Fable",
-              "a": "",
-              "on": "qui te fera"
+              "total": "1 120 $",
+              "totalA": "Plus de mille",
+              "note": "la semaine"
             }
           ]
         },
         {
-          "t": "gros",
-          "txt": "Filtre d'abord, note ensuite",
-          "c": "jaune",
-          "a": "gagner des points"
+          "t": "fil",
+          "a": "albert se",
+          "items": [
+            {
+              "qui": "Albert",
+              "cote": "d",
+              "c": "turq",
+              "txt": "J'ai pris le meilleur !",
+              "a": "albert se"
+            }
+          ]
         }
       ]
     },
     {
-      "titre": "Les quatre tiers",
+      "titre": "Un semi-remorque pour une lettre",
+      "mot": "Tier",
       "couvre": [
-        "un-tier-est-un-compromis-pas-une-note"
+        "un-tier-est-un-compromis-pas-une-note",
+        "la-gamme-au-26-decembre-2026"
       ],
       "dit": [
-        "Voici les tiers.",
-        "Haiku, pour la vitesse et le volume.",
-        "Sonnet, pour l'équilibre.",
-        "Opus, pour les agents et le code de longue haleine.",
-        "Et Fable, pour la capacité maximale.",
-        "Plus tu montes, plus le modèle est capable, plus il coûte cher, et souvent, plus il est lent.",
-        "Il y a aussi Mythos : c'est Fable, réservé à des organisations vérifiées."
+        "C'est comme livrer une lettre avec un semi-remorque.",
+        "La lettre arrive, mais tu as payé le gasoil, et un vélo serait arrivé avant toi.",
+        "Les modèles Claude forment une flotte.",
+        "Haiku, c'est le vélo : très rapide, et presque rien à payer.",
+        "Sonnet, la camionnette, pour les tâches bien cadrées.",
+        "Opus, le camion, pour le travail long et difficile.",
+        "Et Fable, le convoi exceptionnel, pour ce que les autres ne peuvent pas porter.",
+        "Chacun de ces niveaux s'appelle un tier, et aucun n'est le meilleur partout : c'est un compromis entre capacité, vitesse et prix.",
+        "Trier des messages, c'est une lettre : il y en a beaucoup, c'est facile, et une erreur se repère vite.",
+        "Albert prend le vélo, et la semaine passe à {quatorze|14} dollars."
       ],
       "blocs": [
         {
-          "t": "rang",
-          "marches": true,
+          "t": "flotte",
+          "a": "",
+          "fin": "Trier des messages",
           "items": [
             {
-              "g": "claude",
+              "v": "velo",
+              "nom": "Haiku",
               "c": "turq",
-              "nom": "Haiku 5.5",
-              "sous": "vitesse et volume",
-              "a": "Haiku",
-              "val": "0,50 $",
-              "valA": "plus il coûte"
+              "a": "Haiku c'est",
+              "val": "× 1",
+              "valA": "s'appelle un tier"
             },
             {
-              "g": "claude",
+              "v": "camionnette",
+              "nom": "Sonnet",
               "c": "violet",
-              "nom": "Sonnet 5.6",
-              "sous": "équilibre",
-              "a": "Sonnet",
-              "val": "10 $",
-              "valA": "plus il coûte"
+              "a": "Sonnet la",
+              "val": "× 20",
+              "valA": "s'appelle un tier"
             },
             {
-              "g": "claude",
+              "v": "camion",
+              "nom": "Opus",
               "c": "rose",
-              "nom": "Opus 5.6",
-              "sous": "agents, code long",
-              "a": "Opus",
-              "val": "20 $",
-              "valA": "plus il coûte"
+              "a": "Opus le",
+              "val": "× 40",
+              "valA": "s'appelle un tier"
             },
             {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Fable 5.2",
-              "sous": "capacité maximale",
-              "a": "Et Fable",
-              "val": "40 $",
-              "valA": "plus il coûte"
+              "v": "convoi",
+              "nom": "Fable",
+              "c": "jaune",
+              "a": "",
+              "val": "× 80",
+              "valA": "s'appelle un tier"
+            }
+          ],
+          "note": "Prix du même texte, décembre 2026, prompts courts",
+          "noteA": "s'appelle un tier"
+        },
+        {
+          "t": "terme",
+          "txt": "Tier",
+          "sous": "un compromis entre capacité, vitesse et prix",
+          "c": "jaune",
+          "a": "s'appelle un tier",
+          "fin": "Trier des messages"
+        },
+        {
+          "t": "factures",
+          "a": "Trier des messages",
+          "items": [
+            {
+              "nom": "Avec Fable",
+              "c": "rose",
+              "lignes": [
+                "140 000 messages"
+              ],
+              "total": "1 120 $",
+              "a": "Trier des messages",
+              "totalA": "Trier des messages",
+              "note": "la semaine"
+            },
+            {
+              "nom": "Avec Haiku",
+              "c": "turq",
+              "lignes": [
+                "140 000 messages"
+              ],
+              "total": "14 $",
+              "a": "albert prend",
+              "totalA": "quatorze dollars",
+              "note": "la semaine"
             }
           ]
         },
         {
           "t": "pastilles",
+          "a": "quatorze dollars",
           "items": [
             {
-              "txt": "capacité ↗",
-              "a": "plus le modèle est capable",
-              "c": "turq"
-            },
-            {
-              "txt": "prix ↗ par million de tokens en sortie",
-              "a": "plus il coûte",
-              "c": "jaune"
-            },
-            {
-              "txt": "latence ↗  souvent",
-              "a": "et souvent",
-              "c": "orange"
-            }
-          ]
-        },
-        {
-          "t": "cartes",
-          "items": [
-            {
-              "g": "cadenas",
-              "c": "orange",
-              "titre": "Mythos",
-              "txt": "Le même modèle que Fable, pour les organisations vérifiées",
-              "a": "Il y a aussi"
+              "txt": "Exemple : 500 tokens lus et 100 écrits par message",
+              "c": "violet",
+              "a": "quatorze dollars"
             }
           ]
         }
       ]
     },
     {
-      "titre": "Lequel prendre ?",
+      "titre": "Par où commencer",
+      "mot": "Choix du modèle",
       "dit": [
-        "Mais attention, un tier n'est pas une note : un Sonnet récent peut dépasser un Opus plus ancien.",
-        "Ton point de départ, c'est Opus.",
-        "Prends Haiku si le volume est énorme et la réponse facile à vérifier.",
-        "Et Fable, seulement quand tes evals montrent qu'Opus échoue encore, même à l'effort maximal."
+        "Deuxième chantier : un agent qui répond aux clients, vérifie la réservation, et prépare l'échange de chambre.",
+        "Là, le vélo risque de ne pas suffire.",
+        "Alors, par où commencer ?",
+        "Dans le doute, la documentation conseille le camion, Opus, avec ses réglages par défaut.",
+        "Ensuite, tu essaies sur de vraies demandes, et tu comptes les réussites.",
+        "Opus échoue encore ? Avant de changer de véhicule, demande-lui plus d'effort : il réfléchit davantage avant de répondre.",
+        "Cette réflexion se paie, même quand tu ne la vois pas.",
+        "Et si, à fond, il échoue toujours, là, tu as une bonne raison de passer à Fable."
       ],
       "blocs": [
         {
-          "t": "gros",
-          "txt": "Un tier n'est pas une note",
-          "a": "un tier n'est pas",
-          "fin": "Ton point de départ"
-        },
-        {
-          "t": "barres",
-          "titre": "Test de code FrontierCode 2.0, effort medium",
-          "a": "un Sonnet récent",
-          "fin": "Ton point de départ",
+          "t": "flotte",
+          "a": "",
           "items": [
             {
-              "nom": "Sonnet 5.6",
-              "v": 47,
-              "txt": "47 %",
-              "c": "violet",
-              "a": "un Sonnet récent"
+              "v": "velo",
+              "nom": "Haiku",
+              "c": "turq",
+              "a": "",
+              "barre": "le vélo risque"
             },
             {
-              "nom": "Opus 5.5",
-              "v": 31,
-              "txt": "31 %",
+              "v": "camion",
+              "nom": "Opus",
               "c": "rose",
-              "a": "dépasser un Opus"
+              "a": "",
+              "on": "le camion Opus",
+              "val": "on part d'ici",
+              "valA": "le camion Opus"
+            },
+            {
+              "v": "convoi",
+              "nom": "Fable",
+              "c": "jaune",
+              "a": "",
+              "on": "passer à Fable",
+              "val": "avec une preuve",
+              "valA": "passer à Fable"
             }
           ]
         },
         {
-          "t": "cartes",
-          "a": "Ton point de départ",
+          "t": "crans",
+          "a": "Opus échoue",
+          "titre": "L'effort d'Opus",
           "items": [
             {
-              "g": "drapeau",
-              "c": "rose",
-              "titre": "Opus",
-              "txt": "Ton point de départ, à son effort par défaut",
-              "a": "Ton point de départ"
+              "txt": "low",
+              "a": "Opus échoue"
             },
             {
-              "g": "colis",
-              "c": "turq",
-              "titre": "Haiku",
-              "txt": "Volume énorme et réponse facile à vérifier",
-              "a": "Prends Haiku"
+              "txt": "medium",
+              "a": "Opus échoue"
             },
             {
-              "g": "trophee",
-              "c": "orange",
-              "titre": "Fable",
-              "txt": "Seulement si tes evals montrent qu'Opus échoue encore, même à max",
-              "a": "Et Fable"
+              "txt": "high",
+              "a": "demande-lui plus"
+            },
+            {
+              "txt": "xhigh",
+              "a": "il réfléchit"
+            },
+            {
+              "txt": "max",
+              "a": "Et si à fond"
             }
           ]
         }
       ]
     },
     {
-      "titre": "Ce qu'il sait",
+      "titre": "La vieille carte",
+      "mot": "Date de coupure",
       "couvre": [
         "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas"
       ],
       "dit": [
-        "Un modèle ne sait rien de ce qui suit sa date de coupure, son knowledge cutoff.",
-        "Et un modèle plus cher n'est pas forcément plus à jour.",
-        "Si la réponse est fausse sur un fait récent ou interne, ne monte pas de tier : apporte la source."
+        "L'agent tourne, jusqu'au lundi où Virginie appelle : il annonce l'ancien prix de la suite Reblochon.",
+        "Le tarif a changé vendredi.",
+        "Albert a le réflexe de presque tout le monde : il passe au modèle au-dessus.",
+        "Et Fable annonce l'ancien prix, lui aussi, dans un très joli paragraphe.",
+        "Changer de camion ne met pas la carte à jour.",
+        "Un modèle a appris le monde jusqu'à un certain jour, sa date de coupure, et il ignore la suite.",
+        "Le plus cher n'a même pas toujours la carte la plus récente : en décembre {deux mille vingt-six|2026}, celle de Fable s'arrête en juin, celle de Sonnet en octobre.",
+        "Et tes prix à toi ne sont sur aucune carte.",
+        "Donc Albert regarde ce qu'on donne à lire à l'agent : une fiche de jeudi.",
+        "Il la remplace, garde le même modèle, et le prix est bon."
       ],
       "blocs": [
         {
-          "t": "frise",
-          "avant": "Il connaît",
-          "coupe": "knowledge cutoff",
-          "apres": "Il ignore",
-          "a": "Un modèle",
-          "coupeA": "date de coupure"
-        },
-        {
-          "t": "pastilles",
-          "a": "plus cher",
-          "fin": "Si la réponse",
+          "t": "fil",
+          "a": "",
+          "fin": "Changer de camion",
           "items": [
             {
-              "txt": "Opus 5.6 et Sonnet 5.6 : octobre 2026",
-              "a": "plus cher",
-              "c": "rose"
+              "qui": "Opus",
+              "cote": "d",
+              "c": "rose",
+              "txt": "La suite est à 890 €.",
+              "a": "",
+              "mal": "Le tarif"
             },
             {
-              "txt": "Fable 5.2 et Haiku 5.5 : juin 2026",
-              "a": "plus à jour",
-              "c": "orange"
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Non ! 990 € depuis vendredi.",
+              "a": "Le tarif"
+            },
+            {
+              "qui": "Fable",
+              "cote": "d",
+              "c": "jaune",
+              "txt": "Avec grand plaisir : la superbe suite est à 890 €.",
+              "a": "Et Fable annonce",
+              "mal": "dans un très"
             }
           ]
         },
         {
-          "t": "cartes",
-          "a": "Si la réponse",
+          "t": "cartesroute",
+          "a": "Changer de camion",
+          "fin": "donc albert",
           "items": [
             {
-              "g": "echelle",
-              "c": "rouge",
-              "titre": "Monter de tier",
-              "txt": "n'invente pas l'information qui manque",
-              "a": "ne monte pas",
-              "barre": "ne monte pas"
+              "v": "convoi",
+              "nom": "Fable",
+              "c": "jaune",
+              "date": "juin 2026",
+              "a": "Changer de camion",
+              "dateA": "celle de Fable"
             },
             {
-              "g": "feuille",
+              "v": "camionnette",
+              "nom": "Sonnet",
+              "c": "violet",
+              "date": "octobre 2026",
+              "a": "Changer de camion",
+              "dateA": "celle de Sonnet"
+            }
+          ],
+          "note": "Tes prix ne sont sur aucune des deux",
+          "noteA": "Et tes prix"
+        },
+        {
+          "t": "terme",
+          "txt": "Date de coupure",
+          "sous": "après ce jour, il ignore tout",
+          "c": "turq",
+          "a": "sa date de coupure",
+          "fin": "donc albert"
+        },
+        {
+          "t": "fil",
+          "a": "donc albert",
+          "items": [
+            {
+              "qui": "La fiche donnée à lire",
+              "cote": "g",
+              "c": "violet",
+              "txt": "Jeudi : suite, 890 €",
+              "a": "donc albert",
+              "mal": "une fiche de"
+            },
+            {
+              "qui": "La nouvelle fiche",
+              "cote": "g",
               "c": "turq",
-              "titre": "Apporter la source",
-              "txt": "RAG, outil, document",
-              "a": "apporte la source"
+              "txt": "Vendredi : suite, 990 €",
+              "a": "Il la remplace"
+            },
+            {
+              "qui": "Opus",
+              "cote": "d",
+              "c": "rose",
+              "txt": "La suite est à 990 €.",
+              "a": "le prix est bon"
             }
           ]
         }
       ]
     },
     {
-      "titre": "Tokens et context window",
+      "titre": "La rue interdite",
+      "mot": "Zero Data Retention",
       "couvre": [
-        "tokens-et-context-window"
+        "retention-et-zdr"
       ],
       "dit": [
-        "Tout ce qu'il lit et écrit se compte en tokens.",
-        "Le tokenizer actuel en produit environ trente pour cent de plus pour le même texte : recompte avec {count tokens|count_tokens}, sur le modèle cible.",
-        "La context window contient un million de tokens.",
-        "C'est un maximum, pas un objectif.",
-        "Plus tu la remplis, moins le modèle retrouve ce qu'il a lu.",
-        "C'est le context rot."
+        "Au printemps, le Raclette Palace accueille les patients d'une clinique.",
+        "Le contrat est strict : Anthropic ne doit garder aucun message.",
+        "Cet accord existe, il s'appelle Zero Data Retention.",
+        "Albert branche Opus {cinq point six|5.6}, envoie un simple bonjour, et reçoit une erreur {quatre cents|400}.",
+        "Il recommence : encore {quatre cents|400}.",
+        "Il essaie Sonnet, avec la même clé, et tout marche.",
+        "Donc rien n'est en panne : c'est une rue interdite aux camions.",
+        "Fable et Opus {cinq point six|5.6} exigent que les échanges soient gardés {trente|30} jours, et le contrat l'interdit.",
+        "Albert pourrait autoriser cette conservation en quelques clics : l'erreur disparaîtrait, et le contrat serait violé.",
+        "Il prend donc un modèle qui a le droit de passer, et demande à Anthropic si une exception est possible."
       ],
       "blocs": [
         {
-          "t": "jetons",
-          "mots": [
-            "Tout",
-            "ce",
-            "qu'",
-            "il",
-            "lit",
-            "et",
-            "écrit",
-            "se",
-            "compte",
-            "en",
-            "tok",
-            "ens",
-            "."
-          ],
-          "a": "Tout ce",
-          "fin": "La context window"
-        },
-        {
-          "t": "gros",
-          "txt": "+ 30 % de tokens",
-          "c": "jaune",
-          "a": "trente pour cent",
-          "fin": "La context window"
-        },
-        {
-          "t": "code",
-          "a": "recompte avec",
-          "fin": "La context window",
+          "t": "fil",
+          "a": "",
+          "fin": "albert branche",
           "items": [
             {
-              "txt": "count_tokens(model = \"ID du modèle cible\")",
-              "a": "recompte avec"
+              "qui": "La clinique",
+              "cote": "g",
+              "c": "turq",
+              "txt": "On signe, si aucun de nos messages n'est gardé.",
+              "a": ""
+            },
+            {
+              "qui": "Albert",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Ça existe. C'est même un contrat à part.",
+              "a": "Cet accord existe"
             }
           ]
         },
         {
-          "t": "fenetre",
-          "titre": "context window : 1M tokens",
-          "a": "La context window",
-          "max": "C'est un maximum",
-          "remplit": "Plus tu la remplis",
-          "rot": "context rot"
+          "t": "terme",
+          "txt": "Zero Data Retention",
+          "sous": "aucun message conservé",
+          "c": "jaune",
+          "a": "il s'appelle Zero",
+          "fin": "albert branche"
+        },
+        {
+          "t": "rue",
+          "a": "albert branche",
+          "panneau": "Aucune conservation",
+          "panneauA": "albert branche",
+          "but": "La clinique",
+          "items": [
+            {
+              "v": "camion",
+              "nom": "Opus 5.6",
+              "c": "rose",
+              "a": "albert branche",
+              "mal": "une erreur",
+              "txt": "erreur 400"
+            },
+            {
+              "v": "camionnette",
+              "nom": "Sonnet 5.6",
+              "c": "violet",
+              "a": "Il essaie Sonnet",
+              "on": "et tout marche",
+              "txt": "ça passe"
+            },
+            {
+              "v": "convoi",
+              "nom": "Fable 5.2",
+              "c": "jaune",
+              "a": "Fable et Opus",
+              "mal": "gardés trente",
+              "txt": "erreur 400"
+            }
+          ]
         }
       ]
     },
     {
-      "titre": "Thinking et effort",
+      "titre": "Filtrer, puis noter",
+      "mot": "Contraintes et effort",
       "couvre": [
+        "les-particularites-qui-eliminent-un-modele",
         "adaptive-thinking-et-effort"
       ],
       "dit": [
-        "Avant de répondre, Claude peut réfléchir : c'est le thinking.",
-        "Il est adaptatif, Claude dose lui-même.",
-        "Toi, tu règles l'effort : low, medium, high, {x-high|xhigh} ou max.",
-        "Retiens trois choses.",
-        "Le thinking est facturé comme de la sortie, même quand tu ne le vois pas.",
-        "Il compte dans {max tokens|max_tokens}.",
-        "Et un même niveau d'effort ne donne pas le même résultat d'un modèle à l'autre."
+        "Albert en tire une règle : avant de comparer les camions, regarde s'ils ont le droit de rouler.",
+        "Est-ce que mon organisation a accès à ce modèle ?",
+        "Est-ce que mes contrats l'acceptent ?",
+        "Est-ce qu'il est servi sur ma plateforme ?",
+        "Un seul non, et il est éliminé, même si c'est le plus fort.",
+        "Ensuite seulement, on note la qualité, la vitesse et le prix.",
+        "Mais attention, toutes les erreurs {quatre cents|400} n'éliminent pas un modèle.",
+        "Un autre jour, pour gagner du temps, Albert coupe la réflexion d'Opus : erreur {quatre cents|400}.",
+        "Sur ce modèle, elle ne se coupe pas.",
+        "Là, on garde le camion et on change le réglage : il baisse l'effort."
       ],
       "blocs": [
         {
-          "t": "rang",
+          "t": "chaine",
+          "a": "",
+          "fin": "Mais attention",
           "items": [
             {
-              "g": "ampoule",
+              "g": "cle",
               "c": "jaune",
-              "nom": "thinking",
-              "sous": "adaptatif : Claude dose",
+              "nom": "Accès ?",
               "a": "",
-              "on": "c'est le thinking"
-            }
-          ],
-          "fin": "Retiens trois"
-        },
-        {
-          "t": "crans",
-          "titre": "effort",
-          "a": "Toi, tu règles",
-          "items": [
-            {
-              "txt": "low",
-              "a": "low"
+              "on": "Est-ce que mon"
             },
             {
-              "txt": "medium",
-              "a": "medium"
-            },
-            {
-              "txt": "high",
-              "a": "high"
-            },
-            {
-              "txt": "xhigh",
-              "a": "x-high"
-            },
-            {
-              "txt": "max",
-              "a": "ou max"
-            }
-          ]
-        },
-        {
-          "t": "cartes",
-          "a": "Retiens trois",
-          "items": [
-            {
-              "g": "piece",
-              "c": "jaune",
-              "titre": "Facturé",
-              "txt": "comme de la sortie, même invisible",
-              "a": "est facturé"
-            },
-            {
-              "g": "regle",
+              "g": "tampon",
               "c": "rose",
-              "titre": "max_tokens",
-              "txt": "le thinking compte dedans",
-              "a": "Il compte"
+              "nom": "Contrats ?",
+              "a": "",
+              "on": "Est-ce que mes"
+            },
+            {
+              "g": "carte",
+              "c": "violet",
+              "nom": "Plateforme ?",
+              "a": "",
+              "on": "Est-ce qu'il est"
             },
             {
               "g": "balance",
               "c": "turq",
-              "titre": "Par modèle",
-              "txt": "même niveau, résultat différent : indique-le et mesure",
-              "a": "même niveau"
+              "nom": "Noter",
+              "sous": "qualité, vitesse, prix",
+              "sousA": "on note la",
+              "a": "",
+              "on": "Ensuite seulement"
+            }
+          ]
+        },
+        {
+          "t": "code",
+          "a": "Mais attention",
+          "items": [
+            {
+              "txt": "thinking: \"disabled\"",
+              "c": "violet",
+              "a": "Mais attention"
+            },
+            {
+              "txt": "→ erreur 400",
+              "c": "rouge",
+              "a": "Opus erreur"
+            },
+            {
+              "txt": "effort: \"low\"  → ça passe",
+              "c": "turq",
+              "a": "il baisse"
             }
           ]
         }
       ]
     },
     {
-      "titre": "Filtrer d'abord",
-      "couvre": [
-        "les-particularites-qui-eliminent-un-modele"
-      ],
+      "titre": "Le chargement refusé",
+      "mot": "Refus",
       "dit": [
-        "Maintenant, le réflexe.",
-        "Avant de comparer la qualité, vérifie que le modèle a le droit de servir ta requête.",
-        "Comme un scheduler Kubernetes : il écarte les nœuds incompatibles, puis il note les autres.",
-        "Quatre filtres : l'accès, la rétention, la plateforme et les paramètres.",
-        "Par exemple, sous Zero Data Retention, rien n'est conservé.",
-        "Or Fable, Mythos et Opus {cinq point six|5.6} exigent trente jours de rétention.",
-        "Ils sont éliminés, sauf exception ou EFS.",
-        "Autre exemple : sur Fable, Opus et Sonnet, le thinking ne se coupe pas.",
-        "Essaie, et tu reçois une erreur 400."
+        "D'autres vieux réglages sont refusés de la même façon.",
+        "Avant, Albert écrivait le début de la réponse à la place de Claude, ou il le forçait à prendre un outil.",
+        "Avec les nouveaux camions, c'est encore une erreur {quatre cents|400}.",
+        "La solution tient en une phrase : ce qu'il veut, il le demande dans le prompt.",
+        "Et il existe un refus plus discret.",
+        "Un client envoie une demande douteuse : aucune erreur, mais aucune vraie réponse non plus.",
+        "Un filtre de sûreté l'a arrêtée, et l'API le signale par un seul mot : refusal.",
+        "Si le programme d'Albert ne lit pas ce mot, le client attend pour rien.",
+        "Donc il le lit, et un modèle de secours prend le relais."
       ],
       "blocs": [
         {
           "t": "gros",
-          "txt": "A-t-il le droit de servir ta requête ?",
+          "txt": "Les réglages d'avant",
+          "c": "jaune",
           "a": "",
-          "fin": "Comme un scheduler"
+          "fin": "Avant Albert écrivait"
         },
         {
-          "t": "chaine",
-          "a": "Comme un scheduler",
-          "fin": "Quatre filtres",
+          "t": "code",
+          "a": "Avant Albert écrivait",
+          "fin": "Et il existe",
           "items": [
             {
-              "g": "filtre",
-              "c": "jaune",
-              "nom": "Écarter",
-              "sous": "les incompatibles",
-              "a": "Comme un scheduler",
-              "on": "il écarte"
+              "txt": "prefill (début écrit à sa place)",
+              "c": "violet",
+              "a": "Avant Albert écrivait"
             },
             {
-              "g": "liste",
+              "txt": "tool_choice: \"any\" (outil forcé)",
+              "c": "violet",
+              "a": "ou il le forçait"
+            },
+            {
+              "txt": "→ erreur 400",
+              "c": "rouge",
+              "a": "c'est encore une"
+            },
+            {
+              "txt": "à demander dans le prompt",
               "c": "turq",
-              "nom": "Noter",
-              "sous": "les autres",
-              "a": "Comme un scheduler",
-              "on": "puis il note"
+              "a": "il le demande"
             }
           ]
         },
         {
           "t": "chaine",
-          "a": "Quatre filtres",
-          "fin": "Par exemple",
+          "a": "Et il existe",
           "items": [
             {
-              "g": "badge",
-              "c": "jaune",
-              "nom": "Accès",
-              "a": "Quatre filtres",
-              "on": "l'accès"
+              "g": "enveloppe",
+              "c": "rose",
+              "nom": "Demande",
+              "sous": "douteuse",
+              "a": "Et il existe"
             },
             {
-              "g": "cadenas",
-              "c": "jaune",
-              "nom": "Rétention",
-              "a": "Quatre filtres",
-              "on": "la rétention"
+              "g": "bouclier",
+              "c": "violet",
+              "nom": "Filtre de sûreté",
+              "a": "Un filtre de"
             },
             {
-              "g": "nuage",
-              "c": "jaune",
-              "nom": "Plateforme",
-              "a": "Quatre filtres",
-              "on": "la plateforme"
-            },
-            {
-              "g": "engrenage",
-              "c": "jaune",
-              "nom": "Paramètres",
-              "a": "Quatre filtres",
-              "on": "les paramètres"
+              "g": "reprise",
+              "c": "turq",
+              "nom": "Secours",
+              "sous": "un autre modèle",
+              "a": "un modèle de"
             }
           ]
+        },
+        {
+          "t": "terme",
+          "txt": "refusal",
+          "sous": "la requête réussit, mais Claude ne répond pas",
+          "c": "jaune",
+          "a": "par un seul"
+        }
+      ]
+    },
+    {
+      "titre": "La plaque",
+      "mot": "Versions et retraits",
+      "couvre": [
+        "versions-snapshots-et-retraits"
+      ],
+      "dit": [
+        "Il reste une inquiétude à Léon : et si le modèle change dans notre dos ?",
+        "Albert ouvre sa configuration, et lui montre un identifiant sans aucune date.",
+        "On dirait que ça veut dire : la dernière version.",
+        "C'est l'inverse : c'est une plaque d'immatriculation.",
+        "Elle désigne ce camion-là, et la version suivante aura sa propre plaque.",
+        "Par contre, un camion finit à la casse.",
+        "Anthropic prévient au moins {soixante|60} jours avant.",
+        "Ensuite, l'API répond {quatre cent quatre|404}, et aucun remplaçant n'arrive tout seul.",
+        "Donc Albert note la date, et essaie le suivant bien avant."
+      ],
+      "blocs": [
+        {
+          "t": "plaque",
+          "a": "",
+          "txt": "claude-opus-5-6",
+          "c": "jaune",
+          "txtA": "albert ouvre",
+          "v": "camion",
+          "mal": "l'API répond"
         },
         {
           "t": "gros",
-          "txt": "Sous ZDR : rien n'est conservé",
-          "c": "jaune",
-          "a": "Par exemple",
-          "fin": "Autre exemple"
+          "txt": "« La dernière version »",
+          "c": "violet",
+          "a": "la dernière version",
+          "barre": "C'est l'inverse",
+          "sous": "Non : ce camion-là, et aucun autre",
+          "fin": "Par contre"
         },
         {
-          "t": "rang",
-          "a": "Par exemple",
-          "fin": "Autre exemple",
+          "t": "chaine",
+          "a": "Par contre",
           "items": [
             {
-              "g": "claude",
-              "c": "turq",
-              "nom": "Haiku 5.5",
-              "a": "Par exemple",
-              "on": "rien n'est conservé"
+              "g": "calendrier",
+              "c": "jaune",
+              "nom": "Annonce",
+              "sous": "au moins 60 jours avant",
+              "a": "Anthropic prévient"
             },
             {
-              "g": "claude",
+              "g": "croix",
+              "c": "rouge",
+              "nom": "Retrait",
+              "sous": "erreur 404",
+              "a": "l'API répond"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Des colis plus petits",
+      "mot": "Tokens",
+      "couvre": [
+        "tokens-et-context-window"
+      ],
+      "dit": [
+        "Justement, Albert remplace son vieux vélo par le nouveau : de Haiku {quatre point cinq|4.5} à Haiku {cinq point cinq|5.5}.",
+        "Mêmes messages, et pourtant deux surprises : le compteur grimpe, et des réponses s'arrêtent au milieu d'une phrase.",
+        "Un modèle ne transporte pas des phrases, mais des colis : des morceaux de mots, les tokens.",
+        "Le programme qui découpe s'appelle le tokenizer, et le nouveau coupe plus petit.",
+        "Le même texte donne environ {trente|30} pour cent de colis en plus.",
+        "Or la longueur maximale d'une réponse se compte en colis, et elle n'a pas bougé : la fin reste sur le trottoir.",
+        "Albert ne devine pas : il fait recompter ses messages par l'API, en précisant le nouveau modèle.",
+        "Reste la remorque : tout ce que le modèle lit et écrit pour une demande, c'est la context window.",
+        "Elle peut contenir jusqu'à un million de tokens, mais ce n'est pas un objectif.",
+        "Plus elle est pleine, plus Claude a du mal à retrouver le bon colis : c'est le context rot.",
+        "Alors Albert ne charge que ce qui sert au voyage."
+      ],
+      "blocs": [
+        {
+          "t": "flotte",
+          "a": "",
+          "fin": "Un modèle ne",
+          "items": [
+            {
+              "v": "velo",
+              "nom": "Haiku 4.5",
               "c": "violet",
-              "nom": "Sonnet 5.6",
-              "a": "Par exemple",
-              "on": "rien n'est conservé"
+              "a": "",
+              "barre": "par le nouveau"
             },
             {
-              "g": "claude",
-              "c": "rose",
-              "nom": "Opus 5.6",
-              "a": "Par exemple",
-              "on": "Or Fable",
-              "mal": "exigent",
-              "sous": "30 jours exigés",
-              "sousA": "exigent"
+              "v": "velo",
+              "nom": "Haiku 5.5",
+              "c": "turq",
+              "a": "par le nouveau",
+              "val": "réponses coupées",
+              "valA": "des réponses"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Tokens",
+          "sous": "des morceaux de mots",
+          "c": "jaune",
+          "a": "Un modèle ne",
+          "fin": "Le même texte"
+        },
+        {
+          "t": "gros",
+          "txt": "Le tokenizer découpe",
+          "c": "turq",
+          "a": "Le programme qui",
+          "fin": "Le même texte"
+        },
+        {
+          "t": "barres",
+          "a": "Le même texte",
+          "fin": "Reste la remorque",
+          "large": true,
+          "titre": "Le même texte, en tokens",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "turq",
+              "v": 70,
+              "txt": "1 texte",
+              "a": "Le même texte"
             },
             {
-              "g": "claude",
+              "nom": "Après",
               "c": "orange",
-              "nom": "Fable 5.2",
-              "a": "Par exemple",
-              "on": "Or Fable",
-              "mal": "exigent",
-              "sous": "30 jours exigés",
-              "sousA": "exigent"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Mythos 5.2",
-              "a": "Or Fable",
-              "on": "Or Fable",
-              "mal": "exigent",
-              "sous": "30 jours exigés",
-              "sousA": "exigent"
+              "v": 91,
+              "txt": "+ 30 %",
+              "a": "Le même texte"
             }
           ]
         },
         {
           "t": "pastilles",
-          "a": "sauf exception",
-          "fin": "Autre exemple",
+          "a": "Or la longueur",
+          "fin": "Reste la remorque",
           "items": [
             {
-              "txt": "Éliminés, sauf exception ou EFS",
-              "a": "sauf exception",
-              "c": "jaune"
-            }
-          ]
-        },
-        {
-          "t": "rang",
-          "a": "Autre exemple",
-          "items": [
-            {
-              "g": "claude",
-              "c": "turq",
-              "nom": "Haiku 5.5",
-              "a": "Autre exemple",
-              "on": "Autre exemple"
-            },
-            {
-              "g": "claude",
-              "c": "violet",
-              "nom": "Sonnet 5.6",
-              "a": "Autre exemple",
-              "on": "Autre exemple",
-              "mal": "ne se coupe pas"
-            },
-            {
-              "g": "claude",
+              "txt": "max_tokens trop court",
               "c": "rose",
-              "nom": "Opus 5.6",
-              "a": "Autre exemple",
-              "on": "Autre exemple",
-              "mal": "ne se coupe pas"
+              "a": "Or la longueur"
             },
             {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Fable 5.2",
-              "a": "Autre exemple",
-              "on": "Autre exemple",
-              "mal": "ne se coupe pas"
-            }
-          ]
-        },
-        {
-          "t": "code",
-          "a": "Essaie",
-          "items": [
-            {
-              "txt": "thinking: {\"type\": \"disabled\"}",
-              "a": "Essaie"
-            },
-            {
-              "txt": "→ erreur 400",
-              "a": "tu reçois",
-              "c": "rouge"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Versions et retraits",
-      "couvre": [
-        "versions-snapshots-et-retraits"
-      ],
-      "dit": [
-        "Un identifiant sans date ressemble au tag latest.",
-        "C'est l'inverse : c'est un snapshot figé, comme un digest.",
-        "Mais il finit par être retiré.",
-        "Active, parfois legacy, puis deprecated, puis retired.",
-        "{Anthropique|Anthropic} prévient au moins {soixante|60} jours avant.",
-        "Après le retrait, son API répond 404."
-      ],
-      "blocs": [
-        {
-          "t": "code",
-          "items": [
-            {
-              "txt": "model: \"claude-opus-5-6\"",
-              "a": "Un identifiant"
-            },
-            {
-              "txt": "≠ :latest",
-              "a": "C'est l'inverse",
-              "c": "rouge"
-            },
-            {
-              "txt": "= snapshot figé, comme un digest",
-              "a": "snapshot",
-              "c": "turq"
-            }
-          ],
-          "fin": "Mais il finit"
-        },
-        {
-          "t": "chaine",
-          "a": "Mais il finit",
-          "items": [
-            {
-              "g": "claude",
-              "c": "turq",
-              "nom": "Active",
-              "a": "Mais il finit",
-              "on": "Active"
-            },
-            {
-              "g": "horloge",
-              "c": "violet",
-              "nom": "Legacy",
-              "sous": "parfois",
-              "a": "Mais il finit",
-              "on": "parfois legacy"
-            },
-            {
-              "g": "lampadaire",
+              "txt": "count_tokens : on recompte",
               "c": "jaune",
-              "nom": "Deprecated",
-              "sous": "répond encore",
-              "a": "Mais il finit",
-              "on": "puis deprecated"
-            },
-            {
-              "g": "cadenas",
-              "c": "orange",
-              "nom": "Retired",
-              "a": "Mais il finit",
-              "on": "puis retired",
-              "mal": "Après le retrait"
+              "a": "il fait recompter"
             }
           ]
         },
         {
-          "t": "gros",
-          "txt": "Préavis : au moins 60 jours",
-          "c": "jaune",
-          "a": "prévient"
+          "t": "terme",
+          "txt": "Context window",
+          "sous": "tout ce que le modèle lit et écrit",
+          "c": "violet",
+          "a": "Reste la remorque"
         },
         {
-          "t": "gros",
-          "txt": "404 not_found_error",
-          "c": "rouge",
-          "a": "répond 404"
+          "t": "terme",
+          "txt": "Context rot",
+          "sous": "trop chargé, il retrouve moins bien",
+          "c": "rose",
+          "a": "Plus elle est"
         }
       ]
     },
     {
-      "titre": "À l'examen",
+      "titre": "À toi",
+      "mot": "Défi",
       "couvre": [
         "pieges-d-examen"
       ],
       "dit": [
-        "Donc, à l'examen, pas de modèle plus puissant sans preuve dans l'énoncé.",
-        "Tu filtres d'abord, tu notes ensuite."
+        "À toi, maintenant.",
+        "Une banque interdit toute conservation de ses messages, et n'a obtenu aucune exception.",
+        "Elle veut la meilleure qualité possible.",
+        "Un : on prend Fable, c'est le plus capable.",
+        "Deux : on teste Fable et Sonnet, et on garde le meilleur.",
+        "Trois : on écarte Fable, et on teste Sonnet.",
+        "C'est la trois.",
+        "La deux est tentante, parce que tester, c'est sérieux.",
+        "Mais Fable n'a pas le droit d'entrer dans la rue : chaque requête échouerait.",
+        "On ne note pas un camion qui n'a pas le droit de rouler."
+      ],
+      "silences": {
+        "Trois : on écarte Fable, et on teste Sonnet.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Une banque sans aucune conservation, ni exception. Elle veut la meilleure qualité.",
+          "options": [
+            {
+              "txt": "1. Prendre Fable, le plus capable",
+              "a": "Un on prend",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Tester Fable et Sonnet",
+              "a": "Deux on teste",
+              "mal": "La deux est"
+            },
+            {
+              "txt": "3. Écarter Fable, tester Sonnet",
+              "a": "Trois on écarte",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Depuis, Léon ne demande plus à Albert quel est le meilleur modèle.",
+        "Il lui demande lequel a le droit de passer, et lequel suffit.",
+        "Retiens sa règle : filtre d'abord, note ensuite."
+      ],
+      "blocs": [
+        {
+          "t": "flotte",
+          "a": "",
+          "fin": "Retiens sa",
+          "items": [
+            {
+              "v": "velo",
+              "nom": "Haiku",
+              "c": "turq",
+              "a": ""
+            },
+            {
+              "v": "camionnette",
+              "nom": "Sonnet",
+              "c": "violet",
+              "a": ""
+            },
+            {
+              "v": "camion",
+              "nom": "Opus",
+              "c": "rose",
+              "a": ""
+            },
+            {
+              "v": "convoi",
+              "nom": "Fable",
+              "c": "jaune",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Filtre d'abord, note ensuite",
+          "c": "jaune",
+          "a": "Retiens sa"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le réglage du camion : combien d'effort lui demander.",
+        "Le contrat de la clinique, à transformer en réglages.",
+        "Et la casse, ou comment changer de modèle sans mauvaise surprise."
       ],
       "blocs": [
         {
           "t": "gros",
-          "txt": "« Prendre le modèle le plus puissant »",
-          "a": "pas de modèle",
-          "barre": "sans preuve",
-          "sous": "sans preuve dans l'énoncé : non"
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
         },
         {
-          "t": "chaine",
-          "a": "Tu filtres",
+          "t": "plusloin",
+          "a": "",
           "items": [
             {
-              "g": "filtre",
+              "g": "jauge",
               "c": "jaune",
-              "nom": "1. Filtrer",
-              "sous": "le droit de servir",
-              "a": "Tu filtres",
-              "on": "Tu filtres"
+              "vers": "choix-modele-effort",
+              "titre": "Choisir le modèle et l'effort",
+              "quoi": "Le réglage du camion",
+              "a": "Le réglage du"
             },
             {
-              "g": "liste",
+              "g": "tampon",
+              "c": "rose",
+              "vers": "conformite",
+              "titre": "Conformité : de l'obligation au contrôle d'architecture",
+              "quoi": "Le contrat de la clinique",
+              "a": "Le contrat de"
+            },
+            {
+              "g": "calendrier",
               "c": "turq",
-              "nom": "2. Noter",
-              "sous": "qualité, latence, coût",
-              "a": "Tu filtres",
-              "on": "tu notes"
+              "vers": "migration-modele",
+              "titre": "Migrer d'un modèle à l'autre",
+              "quoi": "Le camion qui part à la casse",
+              "a": "Et la casse"
             }
           ]
         }
@@ -757,7 +951,8 @@
       "blocs": [
         {
           "t": "rideau",
-          "a": ""
+          "a": "",
+          "txt": "Deviens maître racleur"
         }
       ]
     }

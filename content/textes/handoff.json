@@ -1,0 +1,387 @@
+{
+ "embleme": "livre",
+ "minute": [
+  {
+   "dessin": "alarme",
+   "devant": "Alarme à 3 h, toi injoignable. Que sait faire l'astreinte ?"
+  },
+  {
+   "dessin": "cle",
+   "devant": "La clé porte ton nom, et tu t'en vas. Et après ?"
+  },
+  {
+   "dessin": "question",
+   "devant": "Ce que tout le monde sait : qui l'a écrit ?"
+  },
+  {
+   "dessin": "liste",
+   "devant": "Que faut-il figer pour pouvoir revenir en arrière ?"
+  },
+  {
+   "dessin": "drapeau",
+   "devant": "Dossier signé : le relais est-il passé ?"
+  }
+ ],
+ "portes": {
+  "le-test-de-3-heures-du-matin": {
+   "dessin": "horloge",
+   "accroche": "3 h du matin, et tu ne réponds pas",
+   "lien": "Le système marche. Il faut maintenant qu'une autre personne sache le faire tourner.",
+   "voir": {
+    "q": "3 h du matin, tu es injoignable : que trouver ?",
+    "signes": [
+     [
+      "Normal ?",
+      "jauge"
+     ],
+     [
+      "Geste",
+      "liste"
+     ],
+     [
+      "Qui décide",
+      "badge"
+     ],
+     [
+      "Connu",
+      "livre"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "4 % de refusals ce soir",
+      "s": "Incendie ou mardi ordinaire ? Le dossier donne la valeur normale de chaque mesure, son seuil et qui reçoit l'alerte.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Les refusals doublent",
+      "s": "La hausse suit un changement de version : le runbook donne la version précédente et la commande pour la remettre (rollback).",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Faut-il arrêter l'agent ?",
+      "s": "Le dossier nomme la personne qui peut décider d'arrêter. Sans ce nom, personne n'ose.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Un défaut déjà accepté",
+      "s": "Sans la liste des problèmes connus, l'astreinte refait une enquête déjà faite, ou « corrige » un comportement voulu.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Handoff complet : quelqu'un qui n'a jamais vu le projet peut diagnostiquer, faire un rollback et changer de version sans toi.",
+     "Un handoff transfère la capacité d'exploiter, pas seulement des documents."
+    ]
+   }
+  },
+  "transferer-les-acces": {
+   "dessin": "cle",
+   "accroche": "Il part vendredi. Lundi, l'agent s'arrête",
+   "lien": "Le dossier est là. Encore faut-il que les clés n'appartiennent à personne en particulier.",
+   "voir": {
+    "q": "Cet accès survit-il à ton départ ?",
+    "signes": [
+     [
+      "Il survit",
+      "ok"
+     ],
+     [
+      "Il s'arrête",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Clé personnelle de l'API",
+      "s": "Elle cesse de marcher quand son propriétaire quitte l'organisation. Recrée-la sous un compte de service.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Clé de compte de service",
+      "s": "Elle porte l'identité du système. Les personnes passent, elle reste.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Tâche planifiée cloud",
+      "s": "Elle appartient au compte de qui l'a créée. Recrée-la chez l'exploitation, ou passe-la dans ta CI.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un secret dans le dossier",
+      "s": "Une faute de sécurité. Le dossier donne l'emplacement, la rotation et qui accorde l'accès, jamais la valeur.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Dans l'ordre : inventorier, recréer, basculer, faire essayer. On désactive l'ancienne clé avant de la supprimer.",
+     "Les droits de l'équipe projet sont retirés à une date fixée."
+    ],
+    "schema": true
+   }
+  },
+  "faire-sortir-les-hypotheses-que-personne-n-a-ecrites": {
+   "dessin": "question",
+   "accroche": "« Tout le monde le sait », donc personne ne le note",
+   "lien": "Les accès sont prêts. Reste ce qui n'est écrit nulle part, parce que tout le monde le croit évident.",
+   "voir": {
+    "q": "Et si cette évidence devenait fausse ?",
+    "signes": [
+     [
+      "Langue",
+      "texte"
+     ],
+     [
+      "Volume",
+      "courbe"
+     ],
+     [
+      "Relecture",
+      "oeil"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Des clients espagnols",
+      "s": "L'eval n'a jamais testé leur langue, donc la qualité est inconnue. Signal : la répartition des langues.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Trois fois plus de demandes",
+      "s": "Les erreurs 429 arrivent et la file s'allonge. Signal : la part de la limite utilisée à l'heure de pointe.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "99 % validés en 2 secondes",
+      "s": "Plus personne ne relit, alors que le risque avait été accepté pour cette raison. Signal : la part de réponses modifiées.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Devant chaque composant, demande : qu'est-ce qui doit rester vrai pour que cela marche ?",
+     "Une hypothèse écrite a trois parties : ce qui doit rester vrai, ce qui casse sinon, et le signal qui avertit."
+    ]
+   }
+  },
+  "figer-ce-qui-definit-le-comportement": {
+   "dessin": "liste",
+   "accroche": "L'heure en haut du prompt, et la facture explose",
+   "lien": "Pour revenir en arrière, il faut savoir exactement ce qui tournait avant.",
+   "voir": {
+    "q": "Une ligne ajoutée en tête du prompt : que se passe-t-il ?",
+    "signes": [
+     [
+      "Réponses",
+      "ok"
+     ],
+     [
+      "Alarmes",
+      "alarme"
+     ],
+     [
+      "Facture",
+      "piece"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Les réponses",
+      "s": "Elles restent justes. Rien ne se voit à la lecture.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Les alarmes",
+      "s": "Aucune erreur. Seul le taux de lecture du cache s'effondre : note sa valeur normale au dossier.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "La facture",
+      "s": "Le début change à chaque requête, donc rien n'est relu et tout est réécrit : presque six fois plus cher.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Le manifeste fige ensemble modèle, effort, prompt, cache, outils, Skills, index, eval et juge, plus la version de rollback.",
+     "Un identifiant de modèle figé ne protège pas du retrait : note la date et qui relit la page."
+    ],
+    "schema": true
+   }
+  },
+  "des-runbooks-propres-a-claude": {
+   "dessin": "casque",
+   "accroche": "Redémarrer le serveur ? Il va très bien",
+   "lien": "La recette est notée. Que faire maintenant quand Claude tombe en panne à sa façon ?",
+   "voir": {
+    "q": "Quel premier geste ?",
+    "signes": [
+     [
+      "Rollback",
+      "reprise"
+     ],
+     [
+      "Appeler",
+      "telephone"
+     ],
+     [
+      "Couper",
+      "pause"
+     ],
+     [
+      "Dégradé",
+      "robinet"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Refusals en hausse",
+      "s": "Le prompt, le modèle ou les demandes ont changé. Rollback, ou bascule vers le modèle de fallback prévu.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Plafond de dépense atteint",
+      "s": "Inutile de relancer : appelle la personne qui peut le relever, et active le mode dégradé.",
+      "oui": [
+       1,
+       3
+      ]
+     },
+     {
+      "b": "Hausse des 529",
+      "s": "L'API est surchargée. Regarde la page d'état du fournisseur, puis active le mode dégradé.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "L'agent fait des dégâts",
+      "s": "Actionne le kill switch de cet outil. S'il partage son compte avec la facturation, personne n'osera.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un runbook tient en trois colonnes : symptôme, première vérification, action permise à l'astreinte.",
+     "Donne à l'agent sa propre identité : un interrupteur ne coupe que ce qui est en cause."
+    ]
+   }
+  },
+  "trouver-l-element-qui-bloque": {
+   "dessin": "puzzle",
+   "accroche": "Il ne manque qu'une page. La mauvaise.",
+   "lien": "Aucun dossier n'est parfait : cherche l'absence qui empêche vraiment d'exploiter.",
+   "voir": {
+    "q": "Cette absence bloque-t-elle le handoff ?",
+    "jauges": [
+     "Gravité"
+    ],
+    "note": "Barres indicatives.",
+    "cas": [
+     {
+      "b": "Pas de jeu d'eval ni de seuil",
+      "s": "Dans cinq semaines le modèle est retiré : « validé par le métier » ne se relance pas. C'est ce qu'il faut réclamer d'abord.",
+      "v": [
+       [
+        100,
+        "bloquant"
+       ]
+      ]
+     },
+     {
+      "b": "Schéma peu détaillé",
+      "s": "L'équipe peut lire le code : ce n'est pas bloquant.",
+      "v": [
+       [
+        25,
+        "non"
+       ]
+      ]
+     },
+     {
+      "b": "Raisons des choix",
+      "s": "Elle ne les retrouvera pas seule, mais n'en a pas besoin sous pression : recueille-les avant de partir.",
+      "v": [
+       [
+        45,
+        "avant départ"
+       ]
+      ]
+     },
+     {
+      "b": "Preuve de handoff",
+      "s": "Une signature ne prouve rien : l'équipe lance l'eval elle-même et fait un rollback avec le seul dossier.",
+      "v": [
+       [
+        100,
+        "à exécuter"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Bloquant : ce que l'équipe ne peut pas reconstruire et dont elle aura besoin sous pression, comme les seuils, la version de rollback ou qui accorde l'accès.",
+     "Un handoff se prouve par des gestes exécutés par l'équipe qui reçoit : eval, rollback, rotation de clé."
+    ],
+    "schema": true
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les réponses qui ont l'air sérieuses mais laissent le problème entier."
+  }
+ },
+ "indices": {
+  "adr-06": "trouver-l-element-qui-bloque",
+  "adr-09": "trouver-l-element-qui-bloque",
+  "adr-07": "transferer-les-acces",
+  "adr-15": "transferer-les-acces",
+  "adr-08": "des-runbooks-propres-a-claude",
+  "adr-17": "des-runbooks-propres-a-claude",
+  "adr-12": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites",
+  "adr-18": "faire-sortir-les-hypotheses-que-personne-n-a-ecrites",
+  "adr-16": "figer-ce-qui-definit-le-comportement"
+ },
+ "moqueries": [
+  "L'astreinte t'a appelé. Devine l'heure.",
+  "Cette page manquait au dossier. Elle manque toujours.",
+  "La clé était au nom d'un absent.",
+  "Runbook : relire la leçon, puis réessayer.",
+  "Tout le monde le savait. Sauf toi.",
+  "Dossier incomplet, page 4."
+ ],
+ "bravos": [
+  "Accepté, daté, signé.",
+  "Dossier complet, seuil compris.",
+  "Personne n'a eu besoin de t'appeler."
+ ]
+}

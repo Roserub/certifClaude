@@ -21,7 +21,7 @@
   "term": "ADR (Architecture Decision Record)",
   "fr": "compte rendu de décision",
   "def": "Document court qui dit le contexte, la décision, les options écartées, le compromis accepté et le risque résiduel.",
-  "m": "adr-handoff"
+  "m": "adr"
  },
  {
   "term": "Advisor",
@@ -177,7 +177,7 @@
   "term": "Breaking change",
   "fr": "changement incompatible",
   "def": "Modification qui casse les programmes déjà branchés, par exemple un paramètre renommé.",
-  "m": "mcp-prod-changements"
+  "m": "changements"
  },
  {
   "term": "Brief",
@@ -219,7 +219,7 @@
   "term": "Canary",
   "fr": "déploiement canary",
   "def": "Exposer une petite part du trafic à la nouvelle version, mesurer, puis élargir ou revenir en arrière.",
-  "m": "mcp-prod-changements"
+  "m": "changements"
  },
  {
   "term": "Canary token",
@@ -645,13 +645,13 @@
   "term": "Handoff",
   "fr": "passation",
   "def": "Transfert d'un système à l'équipe qui l'exploitera, avec tout ce qu'il faut pour le faire tourner.",
-  "m": "adr-handoff"
+  "m": "handoff"
  },
  {
   "term": "Hard constraint",
   "fr": "contrainte ferme",
   "def": "Exigence qui élimine une option, même excellente ailleurs, par exemple une région imposée par la loi.",
-  "m": "adr-handoff"
+  "m": "adr"
  },
  {
   "term": "Harness",
@@ -1155,7 +1155,7 @@
   "term": "Runbook",
   "fr": "runbook",
   "def": "Procédure pas à pas pour une situation d'exploitation connue.",
-  "m": "adr-handoff"
+  "m": "handoff"
  },
  {
   "term": "Runtime",
@@ -1275,7 +1275,7 @@
   "term": "Stakeholder",
   "fr": "partie prenante",
   "def": "Personne ou équipe concernée par une décision : celle qui paie, celle qui utilise, celle qui en répond.",
-  "m": "adr-handoff"
+  "m": "adr"
  },
  {
   "term": "Stakes",
@@ -1419,7 +1419,7 @@
   "term": "Trade-off",
   "fr": "compromis",
   "def": "Ce que l'on accepte de perdre en choisissant une option.",
-  "m": "adr-handoff"
+  "m": "adr"
  },
  {
   "term": "Trajectory",

@@ -99,7 +99,21 @@ Le cache baisse le prix de ces tokens, pas leur nombre. Sur cette boucle, 2 613 
 
 ## Réduire à la source
 
-Le token le moins cher est celui qui n'entre jamais. Un outil qui renvoie 50 champs quand l'agent en lit 3 est la première chose à corriger.
+Le token le moins cher est celui qui n'entre jamais. Un outil qui renvoie 50 champs quand l'agent en lit 3 est la première chose à corriger. Un `kubectl get -o yaml` de 8 000 tokens, lu au tour 3, est relu à tous les tours suivants.
+
+```stack
+title: Filtrer dans l'outil libère bien plus de place que raccourcir les définitions
+caption: Exemple : contexte d'un agent d'exploitation au tour 25, en milliers de tokens.
+row "Outils qui renvoient tout : 120 000 tokens"
+seg "définitions, system prompt" 15 claude "15"
+seg "échanges" 15 human "15"
+seg "anciens résultats d'outils" 90 danger "90"
+row "Outils qui filtrent : 50 000 tokens"
+seg "définitions, system prompt" 15 claude "15"
+seg "échanges" 15 human "15"
+seg "résultats filtrés" 20 data "20"
+seg "libéré" 70 plain "70"
+```
 
 - **Outils étroits.** Propose `get_order_status(id)` au lieu de `get_all_orders()`. Ajoute des paramètres : nombre de lignes, champs voulus, plage de dates, page.
 - **Limite posée dans ton code.** Tronque le résultat avant de le renvoyer, et dis-le : « 40 lignes sur 3 200, affine le filtre ou demande la page suivante ». Une coupe silencieuse fait croire à l'agent qu'il a tout vu.
@@ -318,7 +332,7 @@ Cette isolation a deux limites. En général, le subagent démarre sans rien sav
 
 Un agent tourne depuis 60 tours. L'opérateur, c'est-à-dire l'équipe qui exploite l'agent, veut ajouter une règle. Modifier le champ `system`, placé avant tous les messages, fait relire tout l'historique au prix fort. Ajoute plutôt un message `{"role": "system", "content": "..."}` à la suite (*mid-conversation system message*). Le préfixe ne bouge pas, et la consigne a l'autorité de l'opérateur, qu'un texte glissé dans un message `user` n'aurait pas.
 
-Ce message se place en général juste après un message `user`, résultats d'outils compris, et jamais en premier. Mal placé, ou envoyé à un modèle qui ne l'accepte pas (Sonnet 5, Haiku 4.5 et Opus 4.7, par exemple), il provoque une erreur 400. Pour un rappel d'un seul tour, l'option `clear_at: "next_user_message"` (bêta) le désactive dès le message `user` suivant, même s'il ne contient qu'un résultat d'outil. Laisse-le ensuite dans l'historique : le retirer serait une retouche. Ne mets jamais le texte d'un tiers dans un message `system` : il recevrait l'autorité de l'opérateur. De même, pour ajouter ou retirer un **outil**, place un bloc `tool_addition` ou `tool_removal` (bêta) dans un message `system`, au lieu de modifier `tools`.
+Ce message se place en général juste après un message `user`, résultats d'outils compris, et jamais en premier. Mal placé, ou envoyé à un modèle qui ne l'accepte pas (Sonnet 5, Haiku 4.5 et Opus 4.7, par exemple), il provoque une erreur 400. Pour un rappel d'un seul tour, l'option `clear_at: "next_user_message"` (bêta) le désactive dès le message `user` suivant, même s'il ne contient qu'un résultat d'outil. Laisse-le ensuite dans l'historique : le retirer serait une retouche. Ne mets jamais le texte d'un tiers dans un message `system` : il recevrait l'autorité de l'opérateur. De même, pour ajouter ou retirer un **outil**, place un bloc `tool_addition` ou `tool_removal` (bêta) dans un message `system`, au lieu de modifier `tools`. Et si l'agent doit passer en lecture seule au tour 25, ne compte pas sur la consigne : garde `tools` identique, et **refuse l'écriture dans le harness** avec un `is_error` explicite.
 
 ### Le thinking conservé impose un historique append-only
 
@@ -419,6 +433,8 @@ Un `effort` élevé produit plus de thinking et plus de tool calls, donc une fen
 - **« Utiliser la compaction pour retenir une préférence entre deux sessions »** : un résumé reste dans sa conversation. C'est le rôle de la memory tool.
 - **« Compacter »** quand un détail exact sert encore plus tard, comme un numéro de contrat : le résumé peut le perdre. Écris-le en mémoire.
 - **« Répéter la consigne critique dans le prompt »** quand elle se perd : nettoie le contexte, et fais bloquer l'action par ton code.
+- **« Charger les définitions à la demande »** quand ce sont les résultats d'outils qui remplissent la fenêtre. Repère d'abord ce qui prend le plus de place.
+- **« Retirer un outil de `tools` au tour 30 »** casse le cache. Le refus dans le harness donne la garantie sans ce coût.
 
 ## Fiche de révision
 

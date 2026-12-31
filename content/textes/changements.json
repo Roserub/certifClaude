@@ -1,0 +1,314 @@
+{
+ "embleme": "canari",
+ "minute": [
+  {
+   "dessin": "etiquette",
+   "devant": "Trois mots retouchés dans une description : grave ?"
+  },
+  {
+   "dessin": "engrenage",
+   "devant": "Nouvelle version d'un outil : où va l'ancienne ?"
+  },
+  {
+   "dessin": "telephone",
+   "devant": "Qu'est-ce qu'on déploie : une requête, ou plus que ça ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Combien de numéros de version pour un agent ?"
+  },
+  {
+   "dessin": "horloge",
+   "devant": "Rollback en une minute : à quelle condition ?"
+  }
+ ],
+ "portes": {
+  "changer-un-outil-sans-casser-les-agents": {
+   "dessin": "piece",
+   "accroche": "Des euros devenus centimes, et tout reste vert",
+   "lien": "Changer un outil, c'est changer ce que le modèle lit à chaque requête.",
+   "voir": {
+    "q": "Ce changement, comment le livrer ?",
+    "signes": [
+     [
+      "Ajout",
+      "ok"
+     ],
+     [
+      "Nouvelle v2",
+      "etiquette"
+     ],
+     [
+      "Evals",
+      "graphe"
+     ],
+     [
+      "Figer",
+      "cadenas"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Euros deviennent centimes",
+      "s": "Le schéma reste valide mais le sens change : nouveau nom de champ (amount_cents) dans un outil v2.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Nouveau paramètre optionnel",
+      "s": "Risque faible : déploie avec des evals qui vérifient quel outil est choisi.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Description « clarifiée »",
+      "s": "Le comportement peut changer sans erreur : traite-la comme un prompt, evals puis canary.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Liste en cours de conversation",
+      "s": "Ne touche pas à tools : cache perdu et risque d'erreur 400. Fige la liste, ou ajoute tool_addition / tool_removal (bêta).",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Ce qui casse passe par un ajout : v1 et v2 sur le serveur, chaque agent n'en voit qu'une, bascule une par une, retire v1 après une période sans appel.",
+     "Sépare les environnements par identité, vérifiée par le serveur (403 pour le test en production).",
+     "Fige la liste d'outils (lockfile dans Git) et alerte sur tout écart : c'est aussi une défense contre une description piégée."
+    ],
+    "schema": true
+   }
+  },
+  "versionner-ce-qui-fait-le-comportement": {
+   "dessin": "horloge",
+   "accroche": "Qui tournait, mardi à 14 h ?",
+   "lien": "Les outils sont versionnés. Le reste du comportement doit l'être aussi.",
+   "voir": {
+    "q": "Que se passe-t-il si tu ne fixes rien ?",
+    "signes": [
+     [
+      "Version",
+      "etiquette"
+     ],
+     [
+      "Latest",
+      "question"
+     ],
+     [
+      "SDK",
+      "colis"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Skill en latest",
+      "s": "Une autre équipe la modifie et ton agent change sans déploiement : référence une version précise.",
+      "oui": [
+       0
+      ],
+      "non": [
+       1
+      ]
+     },
+     {
+      "b": "Session Managed Agents",
+      "s": "Demande une version précise à la création, sinon la session prend la dernière.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "SDK Python version 2",
+      "s": "Il envoie anthropic-version 2026-10-21 : une requête avec temperature reçoit une erreur 400. Traite une version majeure comme un déploiement.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Cinq éléments font le comportement : modèle, system prompt, outils, Skills et paramètres comme l'effort.",
+     "Note la version de chacun dans chaque trace."
+    ]
+   }
+  },
+  "deployer-progressivement": {
+   "dessin": "claude",
+   "accroche": "Cinq pour cent partent en éclaireurs",
+   "lien": "Tout est versionné : fais passer la nouvelle version par des barrières successives.",
+   "voir": {
+    "q": "Comment essayer la version 8 sans risque ?",
+    "signes": [
+     [
+      "Shadow",
+      "oeil"
+     ],
+     [
+      "Canary",
+      "drapeau"
+     ],
+     [
+      "Rollback",
+      "reprise"
+     ]
+    ],
+    "jauges": [
+     "Clients servis"
+    ],
+    "note": "La barre illustre la part du trafic concernée.",
+    "cas": [
+     {
+      "b": "Shadow mode",
+      "s": "La copie du trafic agit pour de vrai : remplace chaque outil d'écriture par un simulateur. Le prix double à peu près.",
+      "oui": [
+       0
+      ],
+      "v": [
+       [
+        0,
+        "0 client"
+       ]
+      ]
+     },
+     {
+      "b": "Canary par requête",
+      "s": "Une conversation alterne entre versions : cache réécrit, erreurs 400, comparaison illisible.",
+      "non": [
+       1
+      ],
+      "v": [
+       [
+        10,
+        "10 %"
+       ]
+      ]
+     },
+     {
+      "b": "Canary par conversation",
+      "s": "La version est tirée au premier message, puis gardée. Seuils d'arrêt fixés avant : 5 %, puis 25 %.",
+      "oui": [
+       1
+      ],
+      "v": [
+       [
+        5,
+        "5 %"
+       ]
+      ]
+     },
+     {
+      "b": "Rollback",
+      "s": "Il échoue si l'ancien outil est retiré, si les données écrites sont illisibles, ou si on ignore la combinaison qui tournait.",
+      "oui": [
+       2
+      ],
+      "v": [
+       [
+        100,
+        "ancienne"
+       ]
+      ]
+     }
+    ],
+    "retenir": [
+     "Ordre : tests de contrat, evals, shadow mode, canary, tout le trafic avec l'ancienne version gardée.",
+     "Un rollback ramène un ensemble cohérent (prompt, outils, modèle, données lisibles) et se teste."
+    ],
+    "schema": true
+   }
+  },
+  "tests-de-migration": {
+   "dessin": "liste",
+   "accroche": "Cinq tests, et le dernier fait marche arrière",
+   "lien": "Et quand c'est le modèle qui change, les mêmes contrôles servent, du moins cher au plus cher.",
+   "voir": {
+    "q": "Les tests ont parlé : que décider ?",
+    "signes": [
+     [
+      "Figer",
+      "cadenas"
+     ],
+     [
+      "Baseline",
+      "jauge"
+     ],
+     [
+      "Migrer",
+      "fourche"
+     ],
+     [
+      "Isoler",
+      "loupe"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Trois changements à la fois",
+      "s": "Impossible d'attribuer une régression : reviens à la baseline et rejoue les tests après chaque changement.",
+      "oui": [
+       3
+      ]
+     },
+     {
+      "b": "Qualité tient, coût changé",
+      "s": "Refais la baseline avec les seuils du canary et les alertes, puis relance le canary.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Aucun gain, pas de retrait",
+      "s": "Fige la version, et note la date de la prochaine revue.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Retrait proche",
+      "s": "Migre vers un modèle encore maintenu, quitte à réduire le périmètre si une tranche échoue.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Change un élément à la fois. Contrat, rejeu, bout en bout, parité et rollback : du moins cher au plus cher.",
+     "Recalcule les seuils avant d'ouvrir le canary, sinon une alerte sur l'ancien coût l'arrête à tort."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les évidences trompeuses sur la compatibilité."
+  }
+ },
+ "indices": {
+  "mcpp-03": "changer-un-outil-sans-casser-les-agents",
+  "mcpp-16": "changer-un-outil-sans-casser-les-agents",
+  "mcpp-04": "deployer-progressivement",
+  "mcpp-05": "deployer-progressivement",
+  "mcpp-06": "deployer-progressivement",
+  "mcpp-18": "deployer-progressivement",
+  "mcpp-10": "tests-de-migration",
+  "mcpp-11": "tests-de-migration",
+  "mcpp-17": "versionner-ce-qui-fait-le-comportement"
+ },
+ "moqueries": [
+  "Description ambiguë. Réponse aussi.",
+  "Le schéma est valide. La réponse, non.",
+  "Tes clients réclament un rollback.",
+  "Arrêtée au premier gate.",
+  "Aucune erreur affichée, et pourtant.",
+  "Seuil d'arrêt dépassé dès le canary."
+ ],
+ "bravos": [
+  "Compatible, et personne n'a rien remarqué.",
+  "Seuils tenus, on passe à 100 %.",
+  "Bascule faite, zéro appel perdu."
+ ]
+}

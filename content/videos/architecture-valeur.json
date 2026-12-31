@@ -31,7 +31,7 @@
     "renvoyees": {
       "debit-capacite": "le calcul de capacité en détail",
       "cout": "le prix d'une demande",
-      "adr-handoff": "écrire la décision et passer la main"
+      "adr": "écrire la décision et passer la main"
     },
     "fiche": [
       "tableau charge, maintenance, accès",
@@ -687,7 +687,215 @@
             }
           ]
         }
+      ],
+      "qui": [
+        "albert"
       ]
+    },
+    {
+      "titre": "Le devis du séminaire",
+      "mot": "Cas complet",
+      "couvre": [
+        "cas-complet-concevoir-de-bout-en-bout"
+      ],
+      "dit": [
+        "Essayons pour de vrai. Des entreprises écrivent à l'hôtel pour un séminaire. Trois cents mails par jour. Virginie veut une réponse en deux minutes. Et elle prévient : un devis envoyé nous engage.",
+        "D'abord, qui fait quoi ? Le mail est écrit n'importe comment, par un humain. Claude le lit.",
+        "Le prix, lui, n'a qu'une seule bonne réponse. Le code le calcule.",
+        "Et l'envoi ? Jusqu'à cinq mille euros, il part seul. Au-dessus, une personne relit."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "",
+          "fin": "D'abord qui fait",
+          "de": "Demande de séminaire",
+          "lignes": [
+            {
+              "txt": "« On serait 40, ou 45, début mars, deux sans lactose… »",
+              "a": ""
+            },
+            {
+              "txt": "Réponse en 2 minutes au plus",
+              "a": "Virginie veut une"
+            },
+            {
+              "txt": "Un devis envoyé engage l’hôtel",
+              "a": "un devis envoyé"
+            }
+          ]
+        },
+        {
+          "t": "chaine",
+          "a": "D'abord qui fait",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Lire le mail",
+              "sous": "Claude",
+              "a": "Claude le lit"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "nom": "Calculer",
+              "sous": "le code",
+              "a": "Le code le"
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "nom": "Relire",
+              "sous": "au-dessus de 5 000 €",
+              "a": "Au dessus une"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "D'abord qui fait",
+          "items": [
+            {
+              "txt": "Qui fait quoi ?",
+              "c": "jaune",
+              "a": "D'abord qui fait"
+            }
+          ]
+        }
+      ],
+      "decor": "hall",
+      "qui": [
+        "virginie",
+        "client"
+      ]
+    },
+    {
+      "titre": "Quatre montages",
+      "mot": "Quatre montages",
+      "dit": [
+        "Albert essaie quatre montages, sur deux cents anciens mails. Un seul appel à Claude réussit cinquante-cinq demandes sur cent. Des étapes fixes, un workflow : quatre-vingt-huit. Un agent libre : quatre-vingt-onze. Trois agents : quatre-vingt-douze.",
+        "On prend le meilleur ? Regarde d'abord la montre. L'agent met trois minutes, les trois agents quatre. La limite est à deux. Éliminés.",
+        "Reste le workflow. Et même sans la limite, il gagnait. L'agent coûte quatre fois plus cher, pour trois points de mieux."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Lequel choisir ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un seul appel"
+        },
+        {
+          "t": "cartes",
+          "a": "Un seul appel",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "violet",
+              "titre": "55 sur 100",
+              "txt": "Un appel, 6 s",
+              "a": "Un seul appel",
+              "barre": "Reste le workflow"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "88 sur 100",
+              "txt": "Workflow, 25 s",
+              "a": "Des étapes fixes"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "91 sur 100",
+              "txt": "Agent, 3 min",
+              "a": "Un agent libre",
+              "barre": "L'agent met trois"
+            },
+            {
+              "g": "ruche",
+              "c": "rose",
+              "titre": "92 sur 100",
+              "txt": "3 agents, 4 min",
+              "a": "Trois agents quatre",
+              "barre": "les trois agents quatre"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "La limite est",
+          "items": [
+            {
+              "txt": "D'abord l'interdit, ensuite le prix",
+              "c": "jaune",
+              "a": "La limite est"
+            }
+          ]
+        }
+      ],
+      "decor": "bureau",
+      "qui": [
+        "albert"
+      ]
+    },
+    {
+      "titre": "Lundi, neuf heures",
+      "mot": "Le goulot",
+      "dit": [
+        "Qu'est-ce qui casse en premier ? Le lundi à neuf heures, soixante mails arrivent d'un coup. Presque vingt demandent une relecture. Une personne en relit dix par heure.",
+        "Voilà le seau le plus lent. Ce n'est pas Claude. C'est la relecture.",
+        "Un modèle plus rapide n'y changerait rien. Il faut deux personnes le lundi matin, ou relever le seuil. Et ça, c'est à Virginie de le signer."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Presque vingt demandent",
+          "large": true,
+          "titre": "Lundi, de 9 h à 10 h",
+          "items": [
+            {
+              "nom": "À relire",
+              "c": "rose",
+              "v": 100,
+              "txt": "19",
+              "a": "Presque vingt demandent"
+            },
+            {
+              "nom": "Relus",
+              "c": "turq",
+              "v": 53,
+              "txt": "10",
+              "a": "Une personne en"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qu’est-ce qui casse en premier ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Presque vingt demandent"
+        },
+        {
+          "t": "pastilles",
+          "a": "Voilà le seau",
+          "items": [
+            {
+              "txt": "Le plus lent : la relecture",
+              "c": "jaune",
+              "a": "Voilà le seau"
+            },
+            {
+              "txt": "Deux personnes, ou un seuil plus haut",
+              "c": "violet",
+              "a": "Il faut deux"
+            }
+          ]
+        }
+      ],
+      "decor": "reunion"
     },
     {
       "titre": "À toi",
@@ -808,8 +1016,8 @@
             {
               "g": "plume",
               "c": "turq",
-              "vers": "adr-handoff",
-              "titre": "ADR et operational handoff",
+              "vers": "adr",
+              "titre": "Écrire une décision : l'ADR",
               "quoi": "La décision de Virginie",
               "a": "Et la décision"
             }

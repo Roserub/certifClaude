@@ -183,7 +183,7 @@
       "dit": [
         "Le piège, c'est qu'on paie l'expert à la lecture.",
         "À la première lettre, il lit une page. À la dixième, il relit aussi les neuf d'avant.",
-        "Prends une conversation de vingt messages : Claude lit deux cent {soixante-seize mille|76 000} tokens, et n'en écrit que {douze mille|12 000}.",
+        "Prends une conversation de vingt messages : Claude lit {deux cent soixante-seize mille|276 000} tokens, et n'en écrit que {douze mille|12 000}.",
         "Et si elle dure deux fois plus longtemps, la lecture ne double pas : elle est multipliée par trois.",
         "Du coup, des réponses courtes font gagner deux fois : à l'écriture, puis à chaque relecture.",
         "Dans ce qu'il écrit, il y a aussi son brouillon, le thinking : tu le paies, même sans le voir.",

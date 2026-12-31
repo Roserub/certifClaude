@@ -386,66 +386,6 @@
     "schema": true
    }
   },
-  "refusal-et-fallback": {
-   "dessin": "croix",
-   "accroche": "HTTP 200, et pourtant c'est non",
-   "lien": "Dernier cas : c'est Claude, ou le classifier d'Anthropic, qui refuse.",
-   "voir": {
-    "q": "stop_reason: \"refusal\" : que fais-tu ?",
-    "signes": [
-     [
-      "Lire",
-      "oeil"
-     ],
-     [
-      "Relancer",
-      "reprise"
-     ],
-     [
-      "Fallback",
-      "fourche"
-     ],
-     [
-      "Prompt",
-      "plume"
-     ]
-    ],
-    "cas": [
-     {
-      "b": "Lire la réponse partielle",
-      "s": "Jette-la et n'exécute aucun outil de ce tour, même si le bloc tool_use semble complet. C'est un HTTP 200.",
-      "non": [
-       0
-      ]
-     },
-     {
-      "b": "Relancer cinq fois",
-      "s": "Le même modèle refusera le plus souvent encore : reformuler en boucle attaque ton propre guardrail.",
-      "non": [
-       1
-      ]
-     },
-     {
-      "b": "Un modèle de secours",
-      "s": "Si la demande est légitime, essaie un seul fallback (modèle choisi d'avance), sinon propose un humain.",
-      "oui": [
-       2
-      ]
-     },
-     {
-      "b": "Catégorie reasoning_extraction",
-      "s": "Change plutôt le prompt : il demande en général à Claude d'écrire son raisonnement interne.",
-      "oui": [
-       3
-      ]
-     }
-    ],
-    "retenir": [
-     "Teste stop_reason avant de lire le contenu. Compte les refusals à part, les taux d'erreur ne les voient pas.",
-     "Retire le tour refusé de l'historique. Prévois un mode dégradé."
-    ]
-   }
-  },
   "pieges-d-examen": {
    "dessin": "attention",
    "lien": "Avant le quiz, repère les fausses protections qui sonnent rassurantes."
@@ -461,7 +401,6 @@
   "garde-fous-07": "la-latence-d-un-guardrail",
   "garde-fous-08": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-09": "les-couches-et-ce-qu-elles-valent",
-  "garde-fous-10": "refusal-et-fallback",
   "garde-fous-11": "les-couches-et-ce-qu-elles-valent",
   "garde-fous-12": "les-couches-et-ce-qu-elles-valent"
  },

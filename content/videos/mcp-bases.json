@@ -1,889 +1,892 @@
 {
-  "question": "Pourquoi refaire quarante branchements, quand une seule prise suffirait ?",
-  "retenir": "MCP standardise le branchement, pas la confiance.",
-  "metaphore": "Une prise électrique standard : la maison est l'application, la prise est le client, l'appareil est le serveur.",
-  "termes": [
-    "MCP",
-    "hôte",
-    "client",
-    "serveur",
-    "tool",
-    "resource",
-    "prompt",
-    "elicitation",
-    "stateless",
-    "stdio",
-    "HTTP streamable",
-    "access token",
-    "token passthrough",
-    "MCP connector"
+ "question": "Pourquoi refaire quarante branchements, quand une seule prise suffirait ?",
+ "retenir": "MCP standardise le branchement, pas la confiance.",
+ "metaphore": "Une prise électrique standard : la maison est l'application, la prise est le client, l'appareil est le serveur.",
+ "termes": [
+  "MCP",
+  "hôte",
+  "client",
+  "serveur",
+  "tool",
+  "resource",
+  "prompt",
+  "elicitation",
+  "stateless",
+  "stdio",
+  "HTTP streamable",
+  "access token",
+  "token passthrough",
+  "MCP connector"
+ ],
+ "notions": {
+  "expliquees": [
+   "4 × 10 contre 4 + 10",
+   "quand MCP est inutile",
+   "hôte, client, serveur",
+   "tool, resource, prompt",
+   "elicitation",
+   "annotations : indication, pas garantie",
+   "protocole sans état",
+   "référence et droit d'accès",
+   "stdio et HTTP streamable",
+   "access token, audience, token passthrough, 401 et 403",
+   "Claude Code et MCP connector",
+   "serveurs d'un projet cloné, en automatique",
+   "à qui s'adresse une erreur"
   ],
-  "notions": {
-    "expliquees": [
-      "4 × 10 contre 4 + 10",
-      "quand MCP est inutile",
-      "hôte, client, serveur",
-      "tool, resource, prompt",
-      "elicitation",
-      "annotations : indication, pas garantie",
-      "protocole sans état",
-      "référence et droit d'accès",
-      "stdio et HTTP streamable",
-      "access token, audience, token passthrough, 401 et 403",
-      "Claude Code et MCP connector",
-      "serveurs d'un projet cloné, en automatique",
-      "à qui s'adresse une erreur"
-    ],
-    "renvoyees": {
-      "connexions": "MCP, API, CLI ou outil natif",
-      "mcp-prod-changements": "atteindre un serveur privé, changer un outil",
-      "identite-secrets": "token passthrough, OAuth"
-    },
-    "fiche": [
-      "sampling, roots et logging dépréciés",
-      "outputSchema, structuredContent",
-      "JSON-RPC, _meta, server/discover, ttlMs",
-      "MRTR, requestState signé",
-      "modern, legacy, dual-era",
-      "en-têtes Mcp-Method et Mcp-Name, SSE",
-      "PKCE, Client ID Metadata Document, DCR",
-      "Agent SDK, Managed Agents, vault",
-      "ZDR, HIPAA et plateformes du connector",
-      "scopes local, project, user"
-    ]
+  "renvoyees": {
+   "connexions": "MCP, API, CLI ou outil natif",
+   "mcp-production": "atteindre un serveur privé, changer un outil",
+   "identite-secrets": "token passthrough, OAuth"
   },
-  "plans": [
-    {
-      "titre": "Quarante branchements",
-      "mot": "Le problème",
-      "dit": [
-        "Le Raclette Palace a maintenant quatre applications qui utilisent Claude, et dix systèmes à leur ouvrir : les chambres, les commandes de fromage, l'agenda du restaurant…",
-        "Albert commence à les relier, un par un.",
-        "Quatre fois dix : quarante branchements, chacun avec son format, son mot de passe et ses pannes.",
-        "Au douzième, Léon passe la tête : et si on ajoute une cinquième application ?",
-        "Albert calcule. Dix de plus."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "a": "",
-          "items": [
-            {
-              "g": "ecran",
-              "c": "turq",
-              "nom": "4 applications",
-              "a": ""
-            },
-            {
-              "g": "base",
-              "c": "violet",
-              "nom": "10 systèmes",
-              "a": "dix systèmes"
-            },
-            {
-              "g": "prise",
-              "c": "rose",
-              "nom": "Branchements",
-              "val": "40",
-              "valA": "quarante branchements",
-              "a": "albert commence"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "et si on",
-          "items": [
-            {
-              "txt": "Une application de plus : + 10",
-              "c": "jaune",
-              "a": "Dix de plus"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La prise standard",
-      "mot": "MCP",
-      "couvre": [
-        "le-probleme-que-mcp-resout"
-      ],
-      "dit": [
-        "Imagine une maison où chaque appareil a sa propre forme de prise.",
-        "La lampe, le téléphone, la télé : à chaque achat, il faut refaire le mur.",
-        "La solution, tout le monde la connaît : une prise standard.",
-        "Pour relier Claude à tes systèmes, cette prise s'appelle MCP, Model Context Protocol.",
-        "Chaque système s'équipe une fois, chaque application s'équipe une fois. Dix plus quatre : quatorze pièces, au lieu de quarante.",
-        "La cinquième application n'en demande qu'une de plus.",
-        "Mais si tu n'as qu'une seule lampe à brancher, inutile de créer une norme. Un branchement direct suffit."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "a": "La lampe",
-          "fin": "Pour relier Claude",
-          "items": [
-            {
-              "g": "ampoule",
-              "c": "jaune",
-              "nom": "La lampe",
-              "a": "La lampe"
-            },
-            {
-              "g": "telephone",
-              "c": "rose",
-              "nom": "Le téléphone",
-              "a": "le téléphone"
-            },
-            {
-              "g": "ecran",
-              "c": "turq",
-              "nom": "La télé",
-              "a": "la télé"
-            },
-            {
-              "g": "prise",
-              "c": "violet",
-              "nom": "Une seule prise",
-              "a": "une prise standard"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "a": "",
-          "fin": "La lampe",
-          "txt": "Une prise différente par appareil ?",
-          "c": "rose"
-        },
-        {
-          "t": "terme",
-          "txt": "MCP",
-          "sous": "la prise standard entre Claude et tes systèmes",
-          "c": "jaune",
-          "a": "cette prise s'appelle"
-        },
-        {
-          "t": "barres",
-          "a": "Chaque système",
-          "large": true,
-          "titre": "4 applications, 10 systèmes",
-          "items": [
-            {
-              "nom": "Sans",
-              "c": "rose",
-              "v": 100,
-              "txt": "40",
-              "a": "Chaque système"
-            },
-            {
-              "nom": "Avec",
-              "c": "turq",
-              "v": 35,
-              "txt": "14",
-              "a": "Dix plus quatre"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La maison",
-      "mot": "Hôte, client, serveur",
-      "couvre": [
-        "hote-client-serveur"
-      ],
-      "dit": [
-        "Dans cette maison, trois rôles.",
-        "La maison elle-même, c'est l'hôte : l'application que Virginie utilise. Elle garde la conversation, et elle parle à Claude.",
-        "Dans le mur, il y a une prise par appareil : ce sont les clients.",
-        "Et au bout du fil, l'appareil, qui ouvre le stock ou les commandes : c'est le serveur.",
-        "Un appareil ne voit que ce qu'on lui demande. Ni la conversation entière, ni les autres appareils.",
-        "Seule la maison voit tout. C'est donc chez elle qu'on installe le disjoncteur : les accords à donner, et la liste des outils permis."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "",
-          "items": [
-            {
-              "g": "maison",
-              "c": "jaune",
-              "nom": "Hôte",
-              "sous": "l'application",
-              "sousA": "l'application que",
-              "a": "",
-              "on": "c'est l'hôte"
-            },
-            {
-              "g": "prise",
-              "c": "turq",
-              "nom": "Client",
-              "sous": "un par serveur",
-              "a": "Dans le mur"
-            },
-            {
-              "g": "base",
-              "c": "violet",
-              "nom": "Serveur",
-              "sous": "le stock, les commandes",
-              "a": "Et au bout"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Un appareil ne",
-          "items": [
-            {
-              "txt": "Le disjoncteur est dans la maison, chez l'hôte",
-              "c": "jaune",
-              "a": "C'est donc chez"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Qui appuie sur le bouton ?",
-      "mot": "Primitives",
-      "couvre": [
-        "les-primitives",
-        "ce-que-le-serveur-expose",
-        "ce-que-le-client-expose"
-      ],
-      "dit": [
-        "Un appareil peut offrir trois sortes de choses. Pour les distinguer, demande-toi qui appuie sur le bouton.",
-        "Claude décide lui-même de chercher un client : c'est un tool.",
-        "L'application pose d'office la carte des fromages sous les yeux de Claude : c'est une resource.",
-        "Virginie choisit dans un menu, préparer le bilan de la semaine : c'est un prompt.",
-        "Et dans l'autre sens, l'appareil peut poser une question à Virginie : tu confirmes l'adresse ? Ça, c'est l'elicitation.",
-        "Un outil arrive parfois avec une étiquette : lecture seule.",
-        "Méfiance : c'est le fabricant qui l'a collée. C'est une indication, pas une garantie."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Claude décide",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "titre": "Tool",
-              "txt": "Claude appuie",
-              "a": "Claude décide"
-            },
-            {
-              "g": "ecran",
-              "c": "turq",
-              "titre": "Resource",
-              "txt": "L'application appuie",
-              "a": "L'application pose"
-            },
-            {
-              "g": "badge",
-              "c": "rose",
-              "titre": "Prompt",
-              "txt": "La personne appuie",
-              "a": "virginie choisit"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "a": "",
-          "fin": "Claude décide",
-          "txt": "Qui appuie sur le bouton ?",
-          "c": "jaune"
-        },
-        {
-          "t": "terme",
-          "txt": "Elicitation",
-          "sous": "le serveur pose une question à l'utilisateur",
-          "c": "violet",
-          "a": "Ça c'est",
-          "fin": "Un outil arrive"
-        },
-        {
-          "t": "pastilles",
-          "a": "Un outil arrive",
-          "items": [
-            {
-              "txt": "« Lecture seule » : une indication, pas une garantie",
-              "c": "jaune",
-              "a": "Un outil arrive"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Deux appels sur trois",
-      "mot": "Stateless",
-      "couvre": [
-        "le-cycle-d-une-requete-sans-etat",
-        "quand-le-serveur-a-besoin-d-une-reponse"
-      ],
-      "dit": [
-        "Albert fabrique son premier serveur : il prépare des paniers de fromages.",
-        "Sur son poste, tout marche.",
-        "En production, il en lance trois copies, et deux appels sur trois échouent : session inconnue.",
-        "Le panier était dans la mémoire de la première copie. Les deux autres ne l'ont jamais vu.",
-        "Le réflexe, c'est d'envoyer chaque client toujours vers la même copie.",
-        "Ça marche, jusqu'au prochain redémarrage, et là le panier disparaît.",
-        "La vraie réponse, c'est de ne rien garder en mémoire. Depuis la version de juillet {deux mille vingt-six|2026}, MCP est {stateless|stateless} : chaque requête apporte tout ce qu'il faut.",
-        "Le panier part donc dans une base commune, et l'outil rend juste son numéro.",
-        "Et s'il manque une précision au serveur, il le dit, et le client renvoie sa demande complète."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "",
-          "fin": "La vraie réponse",
-          "items": [
-            {
-              "g": "serveur",
-              "c": "turq",
-              "titre": "Copie 1",
-              "txt": "Le panier est ici",
-              "a": ""
-            },
-            {
-              "g": "serveur",
-              "c": "rose",
-              "titre": "Copie 2",
-              "txt": "Session inconnue",
-              "a": "En production"
-            },
-            {
-              "g": "serveur",
-              "c": "rose",
-              "titre": "Copie 3",
-              "txt": "Session inconnue",
-              "a": "En production"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Le réflexe",
-          "fin": "La vraie réponse",
-          "items": [
-            {
-              "txt": "Toujours la même copie ? Jusqu'au redémarrage…",
-              "c": "jaune",
-              "a": "Le réflexe"
-            }
-          ]
-        },
-        {
-          "t": "chaine",
-          "a": "La vraie réponse",
-          "items": [
-            {
-              "g": "colis",
-              "c": "jaune",
-              "nom": "Une requête",
-              "sous": "avec tout dedans",
-              "a": "La vraie réponse"
-            },
-            {
-              "g": "serveur",
-              "c": "turq",
-              "nom": "N'importe quelle copie",
-              "a": "chaque requête apporte"
-            },
-            {
-              "g": "base",
-              "c": "violet",
-              "nom": "Base commune",
-              "sous": "panier n° 7f3a",
-              "sousA": "son numéro",
-              "a": "Le panier part"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Stateless",
-          "sous": "le serveur ne garde rien entre deux requêtes",
-          "c": "jaune",
-          "a": "MCP est stateless"
-        }
-      ]
-    },
-    {
-      "titre": "Le numéro copié",
-      "mot": "Références et droits",
-      "couvre": [
-        "une-reference-n-est-pas-un-droit-d-acces"
-      ],
-      "dit": [
-        "Tout marche, alors Léon fait son test préféré.",
-        "Il copie le numéro d'un panier, vu dans une autre conversation, et le donne à l'assistant.",
-        "Le panier s'ouvre. Ce n'est pas le sien.",
-        "Un numéro désigne un panier, il ne prouve pas que ce panier est à toi. C'est un numéro de chambre, pas une clé.",
-        "Donc, à chaque appel, le serveur compare le propriétaire du panier à la personne connectée.",
-        "Tirer le numéro au hasard aide aussi, mais ça ne suffit pas : un numéro, ça se copie."
-      ],
-      "blocs": [
-        {
-          "t": "fil",
-          "a": "",
-          "fin": "Donc à chaque",
-          "items": [
-            {
-              "qui": "Léon",
-              "cote": "g",
-              "c": "rose",
-              "txt": "Ouvre le panier 7f3a.",
-              "a": ""
-            },
-            {
-              "qui": "L'assistant",
-              "cote": "d",
-              "c": "orange",
-              "txt": "Voici le panier de M. Martin.",
-              "a": "Le panier s'ouvre",
-              "mal": "Ce n'est pas"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un numéro n'est pas une clé",
-          "c": "jaune",
-          "a": "Un numéro désigne"
-        },
-        {
-          "t": "chaine",
-          "a": "Donc à chaque",
-          "items": [
-            {
-              "g": "colis",
-              "c": "violet",
-              "nom": "Le propriétaire",
-              "sous": "du panier",
-              "a": "Donc à chaque"
-            },
-            {
-              "g": "balance",
-              "c": "jaune",
-              "nom": "Pareil ?",
-              "sous": "à chaque appel",
-              "a": "compare le propriétaire"
-            },
-            {
-              "g": "badge",
-              "c": "turq",
-              "nom": "La personne",
-              "sous": "connectée",
-              "a": "la personne connectée"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Deux sortes de fil",
-      "mot": "Transports et tokens",
-      "couvre": [
-        "les-deux-transports",
-        "l-autorisation"
-      ],
-      "dit": [
-        "Et le fil, il passe où ?",
-        "Si l'appareil est sur ton poste, il tourne juste à côté de l'application : c'est {stédé i o|stdio}.",
-        "S'il est partagé par toute l'équipe, il passe par le réseau : c'est {HTTP streamable|HTTP streamable}.",
-        "Là, on montre un laissez-passer, un access token, valable pour un seul appareil.",
-        "Le serveur d'Albert doit ensuite parler au service de livraison. Il est tentant de lui faire suivre le laissez-passer du client.",
-        "C'est le token passthrough, et c'est interdit : si ce token est volé, il ouvre deux portes. Le serveur demande donc le sien.",
-        "Et si la porte reste fermée ? {Quatre cent un|401} : ton laissez-passer est absent ou périmé, tu te reconnectes.",
-        "{Quatre cent trois|403} : il est valable, mais trop étroit, tu demandes le droit qui manque."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "",
-          "fin": "Là on montre",
-          "items": [
-            {
-              "g": "ecran",
-              "c": "turq",
-              "titre": "stdio",
-              "txt": "Sur ton poste",
-              "a": "Si l'appareil"
-            },
-            {
-              "g": "nuage",
-              "c": "violet",
-              "titre": "HTTP streamable",
-              "txt": "Par le réseau, pour l'équipe",
-              "a": "S'il est partagé"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "a": "",
-          "fin": "Là on montre",
-          "txt": "Où est l'appareil ?",
-          "c": "jaune"
-        },
-        {
-          "t": "terme",
-          "txt": "Access token",
-          "sous": "un laissez-passer pour un seul serveur",
-          "c": "jaune",
-          "a": "Là on montre",
-          "fin": "C'est le token"
-        },
-        {
-          "t": "terme",
-          "txt": "Token passthrough",
-          "sous": "faire suivre celui du client : interdit",
-          "c": "rose",
-          "a": "C'est le token",
-          "fin": "Et si la"
-        },
-        {
-          "t": "chaine",
-          "a": "Là on montre",
-          "fin": "Et si la",
-          "items": [
-            {
-              "g": "badge",
-              "c": "jaune",
-              "nom": "Le client",
-              "sous": "token A",
-              "a": "Là on montre"
-            },
-            {
-              "g": "serveur",
-              "c": "turq",
-              "nom": "Serveur d'Albert",
-              "sous": "demande le sien",
-              "sousA": "Le serveur demande",
-              "a": "le serveur"
-            },
-            {
-              "g": "camion",
-              "c": "violet",
-              "nom": "Livraison",
-              "sous": "token B",
-              "sousA": "Le serveur demande",
-              "a": "parler au service"
-            }
-          ]
-        },
-        {
-          "t": "cartes",
-          "a": "Quatre cent un",
-          "items": [
-            {
-              "g": "horloge",
-              "c": "rose",
-              "titre": "401",
-              "txt": "Absent ou périmé : reconnecte-toi",
-              "a": "Quatre cent un"
-            },
-            {
-              "g": "porte",
-              "c": "jaune",
-              "titre": "403",
-              "txt": "Trop étroit : demande le droit qui manque",
-              "a": "Quatre cent trois"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "a": "Et si la",
-          "fin": "Quatre cent un",
-          "txt": "La porte reste fermée ?",
-          "c": "jaune"
-        }
-      ]
-    },
-    {
-      "titre": "Qui tient la prise ?",
-      "mot": "MCP chez Claude",
-      "couvre": [
-        "ou-mcp-se-branche-chez-claude",
-        "dans-claude-code"
-      ],
-      "dit": [
-        "Reste une question très concrète : qui tient la prise ?",
-        "Avec Claude Code, c'est ton poste. Il atteint tout ce que ton poste atteint.",
-        "Avec le MCP connector, c'est Anthropic qui branche, depuis l'extérieur.",
-        "C'est pratique, tu n'as pas de client à écrire. Mais il ne transporte que les tools, et il n'atteint pas un serveur caché dans ton réseau, sauf par un tunnel.",
-        "Sinon, c'est ton propre code qui tient la prise.",
-        "Un dernier danger : un projet copié d'internet peut apporter sa propre liste de serveurs.",
-        "Devant toi, Claude Code demande avant de les lancer. En mode automatique, personne ne répond, et ils démarrent. Là, tu imposes ta propre liste."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Avec Claude Code",
-          "fin": "Un dernier danger",
-          "items": [
-            {
-              "g": "terminal",
-              "c": "turq",
-              "titre": "Claude Code",
-              "txt": "Ton poste tient la prise",
-              "a": "Avec Claude Code"
-            },
-            {
-              "g": "nuage",
-              "c": "orange",
-              "titre": "MCP connector",
-              "txt": "Anthropic, de l'extérieur : tools seulement",
-              "a": "Avec le MCP"
-            },
-            {
-              "g": "code",
-              "c": "violet",
-              "titre": "Ton code",
-              "txt": "Pour un serveur caché",
-              "a": "Sinon c'est"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "a": "",
-          "fin": "Avec Claude Code",
-          "txt": "Qui tient la prise ?",
-          "c": "jaune"
-        },
-        {
-          "t": "chaine",
-          "a": "Un dernier danger",
-          "items": [
-            {
-              "g": "dossier",
-              "c": "jaune",
-              "nom": "Projet copié",
-              "sous": "avec ses serveurs",
-              "a": "Un dernier danger"
-            },
-            {
-              "g": "question",
-              "c": "turq",
-              "nom": "Devant toi",
-              "sous": "il demande",
-              "a": "Devant toi"
-            },
-            {
-              "g": "alarme",
-              "c": "rose",
-              "nom": "En automatique",
-              "sous": "ils démarrent",
-              "sousA": "et ils démarrent",
-              "a": "En mode automatique"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À qui parle l'erreur ?",
-      "mot": "Erreurs MCP",
-      "couvre": [
-        "quand-un-appel-echoue"
-      ],
-      "dit": [
-        "Et quand ça disjoncte, demande-toi à qui parle l'erreur.",
-        "Date invalide, client introuvable : c'est l'outil qui a échoué. Le message est pour Claude, il le lit et corrige sa demande.",
-        "Version inconnue, accès refusé : Claude n'y peut rien. C'est à ton code de réagir."
-      ],
-      "blocs": [
-        {
-          "t": "fil",
-          "a": "",
-          "items": [
-            {
-              "qui": "L'outil",
-              "cote": "g",
-              "c": "turq",
-              "txt": "Date attendue : 2026-12-25. Reçu : 25/12/26.",
-              "a": ""
-            },
-            {
-              "qui": "Claude",
-              "cote": "d",
-              "c": "orange",
-              "txt": "Compris, je corrige.",
-              "a": "il le lit"
-            },
-            {
-              "qui": "Le serveur",
-              "cote": "g",
-              "c": "rose",
-              "txt": "Accès refusé.",
-              "a": "Version inconnue"
-            },
-            {
-              "qui": "Ton code",
-              "cote": "d",
-              "c": "violet",
-              "txt": "C'est pour moi.",
-              "a": "C'est à ton"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "Une équipe utilise le MCP connector. Son serveur est derrière un pare-feu, et la connexion n'aboutit jamais.",
-        "Un : on renouvelle le token.",
-        "Deux : on passe le serveur en {stédé i o|stdio}.",
-        "Trois : on ouvre un tunnel, ou notre code devient le client.",
-        "C'est la trois.",
-        "Renouveler le token est tentant. Mais personne ne l'a encore lu : Anthropic n'arrive même pas jusqu'à la porte.",
-        "Et {stédé i o|stdio}, c'est pire : ça ne marche que sur la même machine.",
-        "Il manquait un chemin, pas une clé."
-      ],
-      "silences": {
-        "Trois : on ouvre un tunnel, ou notre code devient le client.": 4
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "MCP connector, serveur derrière un pare-feu : aucune connexion.",
-          "options": [
-            {
-              "txt": "1. Renouveler le token",
-              "a": "Un on renouvelle",
-              "mal": "C'est la trois"
-            },
-            {
-              "txt": "2. Passer le serveur en stdio",
-              "a": "Deux on passe",
-              "mal": "C'est la trois"
-            },
-            {
-              "txt": "3. Un tunnel, ou ton code comme client",
-              "a": "Trois on ouvre",
-              "on": "C'est la trois"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "Un mois plus tard, la cinquième application arrive.",
-        "Albert ajoute une seule pièce, et c'est branché.",
-        "Mais il a gardé le disjoncteur. Parce qu'une prise standard accepte aussi un appareil dangereux.",
-        "Retiens la règle : MCP standardise le branchement, pas la confiance."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "",
-          "fin": "Retiens la",
-          "items": [
-            {
-              "g": "ecran",
-              "c": "turq",
-              "nom": "5e application",
-              "a": ""
-            },
-            {
-              "g": "prise",
-              "c": "jaune",
-              "nom": "Une seule pièce",
-              "a": "albert ajoute"
-            },
-            {
-              "g": "bouclier",
-              "c": "rose",
-              "nom": "Le disjoncteur",
-              "sous": "toujours là",
-              "a": "Mais il a"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "cls": "titre",
-          "txt": "MCP standardise le branchement, pas la confiance",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "La lampe toute seule, quand une norme est de trop.",
-        "Le laissez-passer qu'on ne fait pas suivre.",
-        "Et le serveur caché derrière son pare-feu."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "ampoule",
-              "c": "jaune",
-              "vers": "connexions",
-              "titre": "Choisir comment brancher Claude",
-              "quoi": "La lampe toute seule",
-              "a": "La lampe toute"
-            },
-            {
-              "g": "badge",
-              "c": "rose",
-              "vers": "identite-secrets",
-              "titre": "Identité, autorisation et secrets",
-              "quoi": "Le laissez-passer qu'on garde",
-              "a": "Le laissez-passer"
-            },
-            {
-              "g": "mur",
-              "c": "turq",
-              "vers": "mcp-prod-changements",
-              "titre": "MCP en production et gestion du changement",
-              "quoi": "Le serveur derrière son pare-feu",
-              "a": "Et le serveur"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Fais fondre l'ignorance"
-        }
-      ]
-    }
+  "fiche": [
+   "sampling, roots et logging dépréciés",
+   "outputSchema, structuredContent",
+   "JSON-RPC, _meta, server/discover, ttlMs",
+   "MRTR, requestState signé",
+   "modern, legacy, dual-era",
+   "en-têtes Mcp-Method et Mcp-Name, SSE",
+   "PKCE, Client ID Metadata Document, DCR",
+   "Agent SDK, Managed Agents, vault",
+   "ZDR, HIPAA et plateformes du connector",
+   "scopes local, project, user"
   ]
+ },
+ "plans": [
+  {
+   "titre": "Quarante branchements",
+   "mot": "Le problème",
+   "dit": [
+    "Le Raclette Palace a maintenant quatre applications qui utilisent Claude, et dix systèmes à leur ouvrir : les chambres, les commandes de fromage, l'agenda du restaurant…",
+    "Albert commence à les relier, un par un.",
+    "Quatre fois dix : quarante branchements, chacun avec son format, son mot de passe et ses pannes.",
+    "Au douzième, Léon passe la tête : et si on ajoute une cinquième application ?",
+    "Albert calcule. Dix de plus."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "",
+     "items": [
+      {
+       "g": "ecran",
+       "c": "turq",
+       "nom": "4 applications",
+       "a": ""
+      },
+      {
+       "g": "base",
+       "c": "violet",
+       "nom": "10 systèmes",
+       "a": "dix systèmes"
+      },
+      {
+       "g": "prise",
+       "c": "rose",
+       "nom": "Branchements",
+       "val": "40",
+       "valA": "quarante branchements",
+       "a": "albert commence"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "et si on",
+     "items": [
+      {
+       "txt": "Une application de plus : + 10",
+       "c": "jaune",
+       "a": "Dix de plus"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La prise standard",
+   "mot": "MCP",
+   "couvre": [
+    "le-probleme-que-mcp-resout"
+   ],
+   "dit": [
+    "Imagine une maison où chaque appareil a sa propre forme de prise.",
+    "La lampe, le téléphone, la télé : à chaque achat, il faut refaire le mur.",
+    "La solution, tout le monde la connaît : une prise standard.",
+    "Pour relier Claude à tes systèmes, cette prise s'appelle MCP, Model Context Protocol.",
+    "Chaque système s'équipe une fois, chaque application s'équipe une fois. Dix plus quatre : quatorze pièces, au lieu de quarante.",
+    "La cinquième application n'en demande qu'une de plus.",
+    "Mais si tu n'as qu'une seule lampe à brancher, inutile de créer une norme. Un branchement direct suffit."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "La lampe",
+     "fin": "Pour relier Claude",
+     "items": [
+      {
+       "g": "ampoule",
+       "c": "jaune",
+       "nom": "La lampe",
+       "a": "La lampe"
+      },
+      {
+       "g": "telephone",
+       "c": "rose",
+       "nom": "Le téléphone",
+       "a": "le téléphone"
+      },
+      {
+       "g": "ecran",
+       "c": "turq",
+       "nom": "La télé",
+       "a": "la télé"
+      },
+      {
+       "g": "prise",
+       "c": "violet",
+       "nom": "Une seule prise",
+       "a": "une prise standard"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "a": "",
+     "fin": "La lampe",
+     "txt": "Une prise différente par appareil ?",
+     "c": "rose"
+    },
+    {
+     "t": "terme",
+     "txt": "MCP",
+     "sous": "la prise standard entre Claude et tes systèmes",
+     "c": "jaune",
+     "a": "cette prise s'appelle"
+    },
+    {
+     "t": "barres",
+     "a": "Chaque système",
+     "large": true,
+     "titre": "4 applications, 10 systèmes",
+     "items": [
+      {
+       "nom": "Sans",
+       "c": "rose",
+       "v": 100,
+       "txt": "40",
+       "a": "Chaque système"
+      },
+      {
+       "nom": "Avec",
+       "c": "turq",
+       "v": 35,
+       "txt": "14",
+       "a": "Dix plus quatre"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La maison",
+   "mot": "Hôte, client, serveur",
+   "couvre": [
+    "hote-client-serveur"
+   ],
+   "dit": [
+    "Dans cette maison, trois rôles.",
+    "La maison elle-même, c'est l'hôte : l'application que Virginie utilise. Elle garde la conversation, et elle parle à Claude.",
+    "Dans le mur, il y a une prise par appareil : ce sont les clients.",
+    "Et au bout du fil, l'appareil, qui ouvre le stock ou les commandes : c'est le serveur.",
+    "Un appareil ne voit que ce qu'on lui demande. Ni la conversation entière, ni les autres appareils.",
+    "Seule la maison voit tout. C'est donc chez elle qu'on installe le disjoncteur : les accords à donner, et la liste des outils permis."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "",
+     "items": [
+      {
+       "g": "maison",
+       "c": "jaune",
+       "nom": "Hôte",
+       "sous": "l'application",
+       "sousA": "l'application que",
+       "a": "",
+       "on": "c'est l'hôte"
+      },
+      {
+       "g": "prise",
+       "c": "turq",
+       "nom": "Client",
+       "sous": "un par serveur",
+       "a": "Dans le mur"
+      },
+      {
+       "g": "base",
+       "c": "violet",
+       "nom": "Serveur",
+       "sous": "le stock, les commandes",
+       "a": "Et au bout"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Un appareil ne",
+     "items": [
+      {
+       "txt": "Le disjoncteur est dans la maison, chez l'hôte",
+       "c": "jaune",
+       "a": "C'est donc chez"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Qui appuie sur le bouton ?",
+   "mot": "Primitives",
+   "couvre": [
+    "les-primitives",
+    "ce-que-le-serveur-expose",
+    "ce-que-le-client-expose"
+   ],
+   "dit": [
+    "Un appareil peut offrir trois sortes de choses. Pour les distinguer, demande-toi qui appuie sur le bouton.",
+    "Claude décide lui-même de chercher un client : c'est un tool.",
+    "L'application pose d'office la carte des fromages sous les yeux de Claude : c'est une resource.",
+    "Virginie choisit dans un menu, préparer le bilan de la semaine : c'est un prompt.",
+    "Et dans l'autre sens, l'appareil peut poser une question à Virginie : tu confirmes l'adresse ? Ça, c'est l'elicitation.",
+    "Un outil arrive parfois avec une étiquette : lecture seule.",
+    "Méfiance : c'est le fabricant qui l'a collée. C'est une indication, pas une garantie."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Claude décide",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "titre": "Tool",
+       "txt": "Claude appuie",
+       "a": "Claude décide"
+      },
+      {
+       "g": "ecran",
+       "c": "turq",
+       "titre": "Resource",
+       "txt": "L'application appuie",
+       "a": "L'application pose"
+      },
+      {
+       "g": "badge",
+       "c": "rose",
+       "titre": "Prompt",
+       "txt": "La personne appuie",
+       "a": "virginie choisit"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "a": "",
+     "fin": "Claude décide",
+     "txt": "Qui appuie sur le bouton ?",
+     "c": "jaune"
+    },
+    {
+     "t": "terme",
+     "txt": "Elicitation",
+     "sous": "le serveur pose une question à l'utilisateur",
+     "c": "violet",
+     "a": "Ça c'est",
+     "fin": "Un outil arrive"
+    },
+    {
+     "t": "pastilles",
+     "a": "Un outil arrive",
+     "items": [
+      {
+       "txt": "« Lecture seule » : une indication, pas une garantie",
+       "c": "jaune",
+       "a": "Un outil arrive"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Deux appels sur trois",
+   "mot": "Stateless",
+   "couvre": [
+    "le-cycle-d-une-requete-sans-etat",
+    "quand-le-serveur-a-besoin-d-une-reponse"
+   ],
+   "dit": [
+    "Albert fabrique son premier serveur : il prépare des paniers de fromages.",
+    "Sur son poste, tout marche.",
+    "En production, il en lance trois copies, et deux appels sur trois échouent : session inconnue.",
+    "Le panier était dans la mémoire de la première copie. Les deux autres ne l'ont jamais vu.",
+    "Le réflexe, c'est d'envoyer chaque client toujours vers la même copie.",
+    "Ça marche, jusqu'au prochain redémarrage, et là le panier disparaît.",
+    "La vraie réponse, c'est de ne rien garder en mémoire. Depuis la version de juillet {deux mille vingt-six|2026}, MCP est {stateless|stateless} : chaque requête apporte tout ce qu'il faut.",
+    "Le panier part donc dans une base commune, et l'outil rend juste son numéro.",
+    "Et s'il manque une précision au serveur, il le dit, et le client renvoie sa demande complète."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "",
+     "fin": "La vraie réponse",
+     "items": [
+      {
+       "g": "serveur",
+       "c": "turq",
+       "titre": "Copie 1",
+       "txt": "Le panier est ici",
+       "a": ""
+      },
+      {
+       "g": "serveur",
+       "c": "rose",
+       "titre": "Copie 2",
+       "txt": "Session inconnue",
+       "a": "En production"
+      },
+      {
+       "g": "serveur",
+       "c": "rose",
+       "titre": "Copie 3",
+       "txt": "Session inconnue",
+       "a": "En production"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Le réflexe",
+     "fin": "La vraie réponse",
+     "items": [
+      {
+       "txt": "Toujours la même copie ? Jusqu'au redémarrage…",
+       "c": "jaune",
+       "a": "Le réflexe"
+      }
+     ]
+    },
+    {
+     "t": "chaine",
+     "a": "La vraie réponse",
+     "items": [
+      {
+       "g": "colis",
+       "c": "jaune",
+       "nom": "Une requête",
+       "sous": "avec tout dedans",
+       "a": "La vraie réponse"
+      },
+      {
+       "g": "serveur",
+       "c": "turq",
+       "nom": "N'importe quelle copie",
+       "a": "chaque requête apporte"
+      },
+      {
+       "g": "base",
+       "c": "violet",
+       "nom": "Base commune",
+       "sous": "panier n° 7f3a",
+       "sousA": "son numéro",
+       "a": "Le panier part"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Stateless",
+     "sous": "le serveur ne garde rien entre deux requêtes",
+     "c": "jaune",
+     "a": "MCP est stateless"
+    }
+   ]
+  },
+  {
+   "titre": "Le numéro copié",
+   "mot": "Références et droits",
+   "couvre": [
+    "une-reference-n-est-pas-un-droit-d-acces"
+   ],
+   "dit": [
+    "Tout marche, alors Léon fait son test préféré.",
+    "Il copie le numéro d'un panier, vu dans une autre conversation, et le donne à l'assistant.",
+    "Le panier s'ouvre. Ce n'est pas le sien.",
+    "Un numéro désigne un panier, il ne prouve pas que ce panier est à toi. C'est un numéro de chambre, pas une clé.",
+    "Donc, à chaque appel, le serveur compare le propriétaire du panier à la personne connectée.",
+    "Tirer le numéro au hasard aide aussi, mais ça ne suffit pas : un numéro, ça se copie."
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "",
+     "fin": "Donc à chaque",
+     "items": [
+      {
+       "qui": "Léon",
+       "cote": "g",
+       "c": "rose",
+       "txt": "Ouvre le panier 7f3a.",
+       "a": ""
+      },
+      {
+       "qui": "L'assistant",
+       "cote": "d",
+       "c": "orange",
+       "txt": "Voici le panier de M. Martin.",
+       "a": "Le panier s'ouvre",
+       "mal": "Ce n'est pas"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un numéro n'est pas une clé",
+     "c": "jaune",
+     "a": "Un numéro désigne"
+    },
+    {
+     "t": "chaine",
+     "a": "Donc à chaque",
+     "items": [
+      {
+       "g": "colis",
+       "c": "violet",
+       "nom": "Le propriétaire",
+       "sous": "du panier",
+       "a": "Donc à chaque"
+      },
+      {
+       "g": "balance",
+       "c": "jaune",
+       "nom": "Pareil ?",
+       "sous": "à chaque appel",
+       "a": "compare le propriétaire"
+      },
+      {
+       "g": "badge",
+       "c": "turq",
+       "nom": "La personne",
+       "sous": "connectée",
+       "a": "la personne connectée"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Deux sortes de fil",
+   "mot": "Transports et tokens",
+   "couvre": [
+    "les-deux-transports",
+    "l-autorisation"
+   ],
+   "dit": [
+    "Et le fil, il passe où ?",
+    "Si l'appareil est sur ton poste, il tourne juste à côté de l'application : c'est {stédé i o|stdio}.",
+    "S'il est partagé par toute l'équipe, il passe par le réseau : c'est {HTTP streamable|HTTP streamable}.",
+    "Là, on montre un laissez-passer, un access token, valable pour un seul appareil.",
+    "Le serveur d'Albert doit ensuite parler au service de livraison. Il est tentant de lui faire suivre le laissez-passer du client.",
+    "C'est le token passthrough, et c'est interdit : si ce token est volé, il ouvre deux portes. Le serveur demande donc le sien.",
+    "Et si la porte reste fermée ? {Quatre cent un|401} : ton laissez-passer est absent ou périmé, tu te reconnectes.",
+    "{Quatre cent trois|403} : il est valable, mais trop étroit, tu demandes le droit qui manque."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "",
+     "fin": "Là on montre",
+     "items": [
+      {
+       "g": "ecran",
+       "c": "turq",
+       "titre": "stdio",
+       "txt": "Sur ton poste",
+       "a": "Si l'appareil"
+      },
+      {
+       "g": "nuage",
+       "c": "violet",
+       "titre": "HTTP streamable",
+       "txt": "Par le réseau, pour l'équipe",
+       "a": "S'il est partagé"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "a": "",
+     "fin": "Là on montre",
+     "txt": "Où est l'appareil ?",
+     "c": "jaune"
+    },
+    {
+     "t": "terme",
+     "txt": "Access token",
+     "sous": "un laissez-passer pour un seul serveur",
+     "c": "jaune",
+     "a": "Là on montre",
+     "fin": "C'est le token"
+    },
+    {
+     "t": "terme",
+     "txt": "Token passthrough",
+     "sous": "faire suivre celui du client : interdit",
+     "c": "rose",
+     "a": "C'est le token",
+     "fin": "Et si la"
+    },
+    {
+     "t": "chaine",
+     "a": "Là on montre",
+     "fin": "Et si la",
+     "items": [
+      {
+       "g": "badge",
+       "c": "jaune",
+       "nom": "L'application",
+       "sous": "token A",
+       "a": "Là on montre"
+      },
+      {
+       "g": "serveur",
+       "c": "turq",
+       "nom": "Serveur d'Albert",
+       "sous": "demande le sien",
+       "sousA": "Le serveur demande",
+       "a": "le serveur"
+      },
+      {
+       "g": "camion",
+       "c": "violet",
+       "nom": "Livraison",
+       "sous": "token B",
+       "sousA": "Le serveur demande",
+       "a": "parler au service"
+      }
+     ]
+    },
+    {
+     "t": "cartes",
+     "a": "Quatre cent un",
+     "items": [
+      {
+       "g": "horloge",
+       "c": "rose",
+       "titre": "401",
+       "txt": "Absent ou périmé : reconnecte-toi",
+       "a": "Quatre cent un"
+      },
+      {
+       "g": "porte",
+       "c": "jaune",
+       "titre": "403",
+       "txt": "Trop étroit : demande le droit qui manque",
+       "a": "Quatre cent trois"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "a": "Et si la",
+     "fin": "Quatre cent un",
+     "txt": "La porte reste fermée ?",
+     "c": "jaune"
+    }
+   ]
+  },
+  {
+   "titre": "Qui tient la prise ?",
+   "mot": "MCP chez Claude",
+   "couvre": [
+    "ou-mcp-se-branche-chez-claude",
+    "dans-claude-code"
+   ],
+   "dit": [
+    "Reste une question très concrète : qui tient la prise ?",
+    "Avec Claude Code, c'est ton poste. Il atteint tout ce que ton poste atteint.",
+    "Avec le MCP connector, c'est Anthropic qui branche, depuis l'extérieur.",
+    "C'est pratique, tu n'as pas de client à écrire. Mais il ne transporte que les tools, et il n'atteint pas un serveur caché dans ton réseau, sauf par un tunnel.",
+    "Sinon, c'est ton propre code qui tient la prise.",
+    "Un dernier danger : un projet copié d'internet peut apporter sa propre liste de serveurs.",
+    "Devant toi, Claude Code demande avant de les lancer. En mode automatique, personne ne répond, et ils démarrent. Là, tu imposes ta propre liste."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Avec Claude Code",
+     "fin": "Un dernier danger",
+     "items": [
+      {
+       "g": "terminal",
+       "c": "turq",
+       "titre": "Claude Code",
+       "txt": "Ton poste tient la prise",
+       "a": "Avec Claude Code"
+      },
+      {
+       "g": "nuage",
+       "c": "orange",
+       "titre": "MCP connector",
+       "txt": "Anthropic, de l'extérieur : tools seulement",
+       "a": "Avec le MCP"
+      },
+      {
+       "g": "code",
+       "c": "violet",
+       "titre": "Ton code",
+       "txt": "Pour un serveur caché",
+       "a": "Sinon c'est"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "a": "",
+     "fin": "Avec Claude Code",
+     "txt": "Qui tient la prise ?",
+     "c": "jaune"
+    },
+    {
+     "t": "chaine",
+     "a": "Un dernier danger",
+     "items": [
+      {
+       "g": "dossier",
+       "c": "jaune",
+       "nom": "Projet copié",
+       "sous": "avec ses serveurs",
+       "a": "Un dernier danger"
+      },
+      {
+       "g": "question",
+       "c": "turq",
+       "nom": "Devant toi",
+       "sous": "il demande",
+       "a": "Devant toi"
+      },
+      {
+       "g": "alarme",
+       "c": "rose",
+       "nom": "En automatique",
+       "sous": "ils démarrent",
+       "sousA": "et ils démarrent",
+       "a": "En mode automatique"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À qui parle l'erreur ?",
+   "mot": "Erreurs MCP",
+   "couvre": [
+    "quand-un-appel-echoue"
+   ],
+   "dit": [
+    "Et quand ça disjoncte, demande-toi à qui parle l'erreur.",
+    "Date invalide, client introuvable : c'est l'outil qui a échoué. Le message est pour Claude, il le lit et corrige sa demande.",
+    "Version inconnue, accès refusé : Claude n'y peut rien. C'est à ton code de réagir."
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "",
+     "items": [
+      {
+       "qui": "L'outil",
+       "cote": "g",
+       "c": "turq",
+       "txt": "Date attendue : 2026-12-25. Reçu : 25/12/26.",
+       "a": ""
+      },
+      {
+       "qui": "Claude",
+       "cote": "d",
+       "c": "orange",
+       "txt": "Compris, je corrige.",
+       "a": "il le lit"
+      },
+      {
+       "qui": "Le serveur",
+       "cote": "g",
+       "c": "rose",
+       "txt": "Accès refusé.",
+       "a": "Version inconnue"
+      },
+      {
+       "qui": "Ton code",
+       "cote": "d",
+       "c": "violet",
+       "txt": "C'est pour moi.",
+       "a": "C'est à ton"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Une équipe utilise le MCP connector. Son serveur est derrière un pare-feu, et la connexion n'aboutit jamais.",
+    "Un : on renouvelle le token.",
+    "Deux : on passe le serveur en {stédé i o|stdio}.",
+    "Trois : on ouvre un tunnel, ou notre code devient le client.",
+    "C'est la trois.",
+    "Renouveler le token est tentant. Mais personne ne l'a encore lu : Anthropic n'arrive même pas jusqu'à la porte.",
+    "Et {stédé i o|stdio}, c'est pire : ça ne marche que sur la même machine.",
+    "Il manquait un chemin, pas une clé."
+   ],
+   "silences": {
+    "Trois : on ouvre un tunnel, ou notre code devient le client.": 4
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "MCP connector, serveur derrière un pare-feu : aucune connexion.",
+     "options": [
+      {
+       "txt": "1. Renouveler le token",
+       "a": "Un on renouvelle",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "2. Passer le serveur en stdio",
+       "a": "Deux on passe",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "3. Un tunnel, ou ton code comme client",
+       "a": "Trois on ouvre",
+       "on": "C'est la trois"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Un mois plus tard, la cinquième application arrive.",
+    "Albert ajoute une seule pièce, et c'est branché.",
+    "Mais il a gardé le disjoncteur. Parce qu'une prise standard accepte aussi un appareil dangereux.",
+    "Retiens la règle : MCP standardise le branchement, pas la confiance."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "",
+     "fin": "Retiens la",
+     "items": [
+      {
+       "g": "ecran",
+       "c": "turq",
+       "nom": "5e application",
+       "a": ""
+      },
+      {
+       "g": "prise",
+       "c": "jaune",
+       "nom": "Une seule pièce",
+       "a": "albert ajoute"
+      },
+      {
+       "g": "bouclier",
+       "c": "rose",
+       "nom": "Le disjoncteur",
+       "sous": "toujours là",
+       "a": "Mais il a"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "MCP standardise le branchement, pas la confiance",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "La lampe toute seule, quand une norme est de trop.",
+    "Le laissez-passer qu'on ne fait pas suivre.",
+    "Et le serveur caché derrière son pare-feu."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "ampoule",
+       "c": "jaune",
+       "vers": "connexions",
+       "titre": "Choisir comment brancher Claude",
+       "quoi": "La lampe toute seule",
+       "a": "La lampe toute"
+      },
+      {
+       "g": "badge",
+       "c": "rose",
+       "vers": "identite-secrets",
+       "titre": "Identité, autorisation et secrets",
+       "quoi": "Le laissez-passer qu'on garde",
+       "a": "Le laissez-passer"
+      },
+      {
+       "g": "mur",
+       "c": "turq",
+       "vers": "mcp-production",
+       "titre": "MCP en production",
+       "quoi": "Le serveur derrière son pare-feu",
+       "a": "Et le serveur"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Fais fondre l'ignorance"
+    }
+   ]
+  }
+ ],
+ "sans": [
+  "client"
+ ]
 }

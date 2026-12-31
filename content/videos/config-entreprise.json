@@ -1,994 +1,1055 @@
 {
-  "question": "Comment faire respecter une règle par trois cents personnes ?",
-  "retenir": "Pose la règle là où elle ne peut pas être changée, sur chaque machine, y compris celles sans personne devant. Et va vérifier.",
-  "metaphore": "Le règlement d'un immeuble : le syndic fixe les communs, chacun décore chez soi.",
-  "termes": [
-    "managed settings",
-    "MDM",
-    "verrou",
-    "bypassPermissions",
-    "dontAsk",
-    "sandbox",
-    "gateway",
-    "OpenTelemetry",
-    "CI"
+ "question": "Comment faire respecter une règle par trois cents personnes ?",
+ "retenir": "Pose la règle là où elle ne peut pas être changée, sur chaque machine, y compris celles sans personne devant. Et va vérifier.",
+ "metaphore": "Le règlement d'un immeuble : le syndic fixe les communs, chacun décore chez soi.",
+ "termes": [
+  "managed settings",
+  "MDM",
+  "verrou",
+  "bypassPermissions",
+  "dontAsk",
+  "sandbox",
+  "gateway",
+  "OpenTelemetry",
+  "CI"
+ ],
+ "notions": {
+  "expliquees": [
+   "managed settings et priorité",
+   "trois canaux",
+   "un seul canal s'applique",
+   "sessions que la console n'atteint pas",
+   "listes qui s'additionnent, verrous",
+   "mode interdit, session qui démarre quand même",
+   "hooks gérés",
+   "contrôles empilés",
+   "sandbox absente par défaut",
+   "MCP filtré par adresse",
+   "gateway : gains et prix",
+   "mesurer l'usage, étiquettes, contenu masqué",
+   "CI et Agent SDK",
+   "propriétaire, exception avec date de fin",
+   "résultat plutôt qu'adoption"
   ],
-  "notions": {
-    "expliquees": [
-      "managed settings et priorité",
-      "trois canaux",
-      "un seul canal s'applique",
-      "sessions que la console n'atteint pas",
-      "listes qui s'additionnent, verrous",
-      "mode interdit, session qui démarre quand même",
-      "hooks gérés",
-      "contrôles empilés",
-      "sandbox absente par défaut",
-      "MCP filtré par adresse",
-      "gateway : gains et prix",
-      "mesurer l'usage, étiquettes, contenu masqué",
-      "CI et Agent SDK",
-      "propriétaire, exception avec date de fin",
-      "résultat plutôt qu'adoption"
-    ],
-    "renvoyees": {
-      "claude-code-bases": "les règles d'un seul projet",
-      "plugins-distribution": "les outils partagés",
-      "conformite": "ce qu'on a le droit d'enregistrer"
-    },
-    "fiche": [
-      "managedSourcesBehavior et forceRemoteSettingsRefresh",
-      "noms des quatre verrous",
-      "failIfUnavailable et allowUnsandboxedCommands",
-      "variables par fournisseur",
-      "Claude apps gateway",
-      "attributs OpenTelemetry",
-      "settingSources, tools et allowedTools",
-      "configurations par groupe"
-    ]
+  "renvoyees": {
+   "claude-code-bases": "les règles d'un seul projet",
+   "plugins-distribution": "les outils partagés",
+   "conformite": "ce qu'on a le droit d'enregistrer"
   },
-  "plans": [
-    {
-      "titre": "Trois cents clés",
-      "mot": "Le problème",
-      "dit": [
-        "Le Raclette Palace vient d'être racheté. Hier, ils étaient quatre à utiliser Claude Code. Demain, ils seront trois cents.",
-        "Virginie envoie un mail : Claude ne doit jamais ouvrir le fichier des mots de passe. Merci à tous.",
-        "Une semaine plus tard, quelqu'un ne l'avait pas lu.",
-        "Comment faire respecter une règle par trois cents personnes ?"
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Hier ils étaient",
-          "large": true,
-          "titre": "Utilisateurs",
-          "fin": "virginie envoie",
-          "items": [
-            {
-              "nom": "Hier",
-              "c": "turq",
-              "v": 2,
-              "txt": "4",
-              "a": "Hier ils étaient"
-            },
-            {
-              "nom": "Demain",
-              "c": "jaune",
-              "v": 100,
-              "txt": "300",
-              "a": "Demain ils seront"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Racheté !",
-          "c": "jaune",
-          "a": "",
-          "fin": "Hier ils étaient"
-        },
-        {
-          "t": "fil",
-          "a": "virginie envoie",
-          "items": [
-            {
-              "qui": "Virginie",
-              "cote": "g",
-              "c": "jaune",
-              "txt": "Claude n'ouvre jamais les mots de passe",
-              "a": "virginie envoie"
-            },
-            {
-              "qui": "Quelqu'un",
-              "cote": "d",
-              "c": "rose",
-              "txt": "Quel mail ?",
-              "a": "Une semaine plus"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Le règlement de l'immeuble",
-      "mot": "Managed settings",
-      "dit": [
-        "Pense à un immeuble. Chacun peint son salon comme il veut. Mais l'ascenseur, l'escalier, la porte d'entrée, c'est le syndic qui décide.",
-        "Personne ne change le code de l'entrée parce qu'il préfère un autre chiffre.",
-        "Dans Claude Code, le règlement du syndic s'appelle les managed settings. Ils passent devant les réglages de chacun, devant ceux du projet, et devant ce qu'on tape au clavier."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Chacun peint son",
-          "items": [
-            {
-              "g": "maison",
-              "c": "turq",
-              "titre": "Chez toi",
-              "txt": "Tu décores",
-              "a": "Chacun peint son"
-            },
-            {
-              "g": "batiment",
-              "c": "jaune",
-              "titre": "Les communs",
-              "txt": "Le syndic décide",
-              "a": "c'est le syndic"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Managed settings",
-          "sous": "le règlement de l'organisation",
-          "c": "jaune",
-          "a": "les managed settings"
-        }
-      ]
-    },
-    {
-      "titre": "Trois façons de l'afficher",
-      "mot": "Canaux de diffusion",
-      "couvre": [
-        "d-ou-vient-la-politique"
-      ],
-      "dit": [
-        "Comment ce règlement arrive-t-il dans chaque appartement ? De trois façons.",
-        "Par la poste : tu le poses dans la console de Claude, et chacun le reçoit en se connectant. Rien à installer.",
-        "Par le gardien, qui a les clés de tous les appartements. C'est le MDM, l'outil qui configure les ordinateurs de l'entreprise.",
-        "Ou gravé dans le mur : un fichier, posé dans la machine quand on la fabrique. C'est parfait pour les machines où personne ne se connecte."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Par la poste",
-          "items": [
-            {
-              "g": "enveloppe",
-              "c": "violet",
-              "titre": "La console",
-              "txt": "Reçu en se connectant",
-              "a": "Par la poste"
-            },
-            {
-              "g": "cle",
-              "c": "jaune",
-              "titre": "Le MDM",
-              "txt": "Le gardien passe partout",
-              "a": "Par le gardien"
-            },
-            {
-              "g": "mur",
-              "c": "turq",
-              "titre": "Un fichier",
-              "txt": "Gravé dans la machine",
-              "a": "Ou gravé dans"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Trois façons",
-          "c": "jaune",
-          "a": "",
-          "fin": "Par la poste"
-        }
-      ]
-    },
-    {
-      "titre": "Un seul règlement",
-      "mot": "Une seule source",
-      "dit": [
-        "Et si tu en utilises deux ? Voici un piège qui a l'air impossible.",
-        "Le gardien a affiché quarante règles, il y a un an. Un matin, un collègue ajoute une seule ligne dans la console. Une ligne sans importance.",
-        "Les quarante règles cessent de s'appliquer. Sans un mot.",
-        "Par défaut, Claude Code ne lit qu'un règlement : la console d'abord, puis le gardien, puis le mur. Le premier qui n'est pas vide gagne. Choisis donc un seul canal, ou demande explicitement de les réunir."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Le gardien a",
-          "large": true,
-          "titre": "Règles appliquées",
-          "items": [
-            {
-              "nom": "Hier",
-              "c": "turq",
-              "v": 100,
-              "txt": "40",
-              "a": "Le gardien a"
-            },
-            {
-              "nom": "Demain",
-              "c": "rose",
-              "v": 3,
-              "txt": "1",
-              "a": "Les quarante règles"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Deux règlements ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le gardien a"
-        },
-        {
-          "t": "pastilles",
-          "a": "Le premier qui",
-          "items": [
-            {
-              "txt": "Le premier non vide gagne",
-              "c": "jaune",
-              "a": "Le premier qui"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Ceux qui ne reçoivent rien",
-      "mot": "Postes non couverts",
-      "couvre": [
-        "ce-que-la-console-ne-voit-pas"
-      ],
-      "dit": [
-        "Le règlement par la poste a une limite. Il faut une adresse dans l'immeuble.",
-        "Quelqu'un passe par un autre cloud ? Il n'a pas de boîte aux lettres. Une machine automatique utilise une clé d'un autre compte ? Elle non plus.",
-        "Et rien ne le signale. Ces sessions marchent très bien. Sans règlement.",
-        "Pour elles, grave-le dans le mur. Et vérifie sur place : la commande {status|/status} dit quel règlement s'applique vraiment."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Quelqu'un passe par",
-          "items": [
-            {
-              "g": "nuage",
-              "c": "rose",
-              "titre": "Un autre cloud",
-              "txt": "Pas de boîte aux lettres",
-              "a": "Quelqu'un passe par"
-            },
-            {
-              "g": "engrenage",
-              "c": "rose",
-              "titre": "Une machine seule",
-              "txt": "Clé d'un autre compte",
-              "a": "Une machine automatique"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Pas d'adresse, pas de courrier",
-          "c": "jaune",
-          "a": "",
-          "fin": "Quelqu'un passe par"
-        },
-        {
-          "t": "pastilles",
-          "a": "grave le dans",
-          "items": [
-            {
-              "txt": "Un fichier dans la machine",
-              "c": "turq",
-              "a": "grave le dans"
-            },
-            {
-              "txt": "/status : qui commande ici ?",
-              "c": "jaune",
-              "a": "Et vérifie sur"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La liste qu'on rallonge",
-      "mot": "Verrouiller les listes",
-      "couvre": [
-        "ce-que-le-developpeur-peut-encore-changer"
-      ],
-      "dit": [
-        "Virginie livre une liste de dix commandes permises. Un développeur en ajoute une onzième, chez lui. Est-ce qu'elle passe ? Oui.",
-        "C'est comme la liste des invités, posée sur la table de l'entrée. Elle est officielle. Mais il y a un stylo à côté.",
-        "Dans Claude Code, une valeur seule est remplacée par la tienne. Mais les listes s'additionnent.",
-        "Pour chaque liste, il existe un verrou : seules les règles de l'organisation comptent. Range le stylo."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "C'est comme la",
-          "items": [
-            {
-              "g": "liste",
-              "c": "jaune",
-              "titre": "La liste",
-              "txt": "10 commandes permises",
-              "a": "C'est comme la"
-            },
-            {
-              "g": "plume",
-              "c": "rose",
-              "titre": "Le stylo",
-              "txt": "Et une onzième",
-              "a": "Mais il y"
-            },
-            {
-              "g": "cadenas",
-              "c": "turq",
-              "titre": "Le verrou",
-              "txt": "Seulement les nôtres",
-              "a": "il existe un"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "10 + 1 ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "C'est comme la"
-        }
-      ]
-    },
-    {
-      "titre": "Le mode sans frein",
-      "mot": "Permission modes",
-      "couvre": [
-        "imposer-ou-interdire-un-permission-mode"
-      ],
-      "dit": [
-        "Claude Code a un mode sans frein, bypassPermissions. Il fait tout, sans rien demander. Sur un poste avec tes clés, interdis-le.",
-        "Mais attention à ce qui se passe ensuite. Quelqu'un le demande quand même. Tu imagines une erreur ? Non. La session démarre, dans un autre mode.",
-        "Sur une machine automatique, personne ne répond aux questions. Tout est refusé, rien n'est fait. Et le voyant est vert.",
-        "Donne-lui plutôt le mode dontAsk : ce qui est sur la liste passe, le reste est refusé, sans attendre."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Quelqu'un le demande",
-          "items": [
-            {
-              "g": "croix",
-              "c": "rose",
-              "titre": "Mode interdit",
-              "txt": "Demandé quand même",
-              "a": "Quelqu'un le demande"
-            },
-            {
-              "g": "reprise",
-              "c": "orange",
-              "titre": "Autre mode",
-              "txt": "La session démarre",
-              "a": "La session démarre"
-            },
-            {
-              "g": "feu",
-              "c": "turq",
-              "titre": "Voyant vert",
-              "txt": "Rien n'a été fait",
-              "a": "Tout est refusé"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "bypassPermissions",
-          "sous": "le mode sans frein",
-          "c": "rose",
-          "a": "",
-          "fin": "Donne lui plutôt"
-        },
-        {
-          "t": "terme",
-          "txt": "dontAsk",
-          "sous": "la liste passe, le reste est refusé",
-          "c": "jaune",
-          "a": "Donne lui plutôt"
-        }
-      ]
-    },
-    {
-      "titre": "La caméra du hall",
-      "mot": "Hooks gérés",
-      "couvre": [
-        "hooks-geres"
-      ],
-      "dit": [
-        "Le syndic peut aussi poser un portillon et une caméra dans le hall. Ce sont des hooks gérés.",
-        "Le portillon arrête un geste avant qu'il ait lieu. La caméra note ce qui s'est passé. Et personne ne peut les débrancher depuis chez soi.",
-        "Tu peux aller plus loin : seuls les hooks du syndic fonctionnent. Un projet inconnu, copié d'internet, ne pourra plus lancer les siens.",
-        "Le prix à payer : les petites automatisations de chacun s'arrêtent aussi. Préviens les habitants."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Le portillon arrête",
-          "items": [
-            {
-              "g": "barriere",
-              "c": "rose",
-              "titre": "Le portillon",
-              "txt": "Avant le geste",
-              "a": "Le portillon arrête"
-            },
-            {
-              "g": "oeil",
-              "c": "violet",
-              "titre": "La caméra",
-              "txt": "Après le geste",
-              "a": "La caméra note"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Des hooks gérés",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le portillon arrête"
-        },
-        {
-          "t": "pastilles",
-          "a": "seuls les hooks",
-          "items": [
-            {
-              "txt": "Seulement ceux du syndic",
-              "c": "jaune",
-              "a": "seuls les hooks"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Quatre serrures",
-      "mot": "Contrôles empilés",
-      "couvre": [
-        "empiler-les-controles"
-      ],
-      "dit": [
-        "On veut empêcher un fichier de sortir. Première serrure : interdire la commande qui envoie. Claude l'écrit, c'est refusé.",
-        "Et si elle est cachée dans un petit script ? La règle lit du texte. Elle ne voit rien.",
-        "Deuxième serrure : la sandbox. Elle ne lit pas le texte. Elle regarde ce qui sort, et elle bloque.",
-        "Et un service branché à côté ? Il ne passe pas par elle. Troisième serrure : le pare-feu de la machine.",
-        "La dernière est loin d'ici : la clé du dépôt ne sait que lire. Même si tout a cédé, elle ne peut rien écrire."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "marches": true,
-          "a": "Première serrure interdire",
-          "items": [
-            {
-              "g": "texte",
-              "c": "rose",
-              "nom": "La règle",
-              "sous": "lit la commande",
-              "a": "Première serrure interdire"
-            },
-            {
-              "g": "boite",
-              "c": "orange",
-              "nom": "La sandbox",
-              "sous": "regarde ce qui sort",
-              "a": "Deuxième serrure la"
-            },
-            {
-              "g": "mur",
-              "c": "jaune",
-              "nom": "Le pare-feu",
-              "sous": "toute la machine",
-              "a": "Troisième serrure le"
-            },
-            {
-              "g": "cle",
-              "c": "turq",
-              "nom": "La clé",
-              "sous": "ne sait que lire",
-              "a": "la clé du"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un fichier veut sortir",
-          "c": "jaune",
-          "a": "",
-          "fin": "Première serrure interdire"
-        }
-      ]
-    },
-    {
-      "titre": "La serrure pas fermée",
-      "mot": "Sandbox obligatoire",
-      "couvre": [
-        "la-sandbox-comme-condition-de-demarrage"
-      ],
-      "dit": [
-        "Au fait, cette sandbox, elle est allumée ? Par défaut, non.",
-        "Et si une pièce manque sur la machine, Claude Code travaille quand même, sans elle. La ligne qui le dit, personne ne la lit.",
-        "Trois réglages. Allume-la. Refuse de démarrer si elle ne marche pas. Et interdis de la contourner quand une commande échoue.",
-        "Et souviens-toi de sa taille : c'est une bonne serrure, pas un coffre-fort. Pour un projet vraiment hostile, prends une machine à part."
-      ],
-      "blocs": [
-        {
-          "t": "lignes",
-          "a": "Allume la Refuse",
-          "items": [
-            {
-              "txt": "1. Allumée",
-              "sous": "Elle ne l'est pas par défaut",
-              "c": "jaune",
-              "a": "Allume la Refuse"
-            },
-            {
-              "txt": "2. Obligatoire",
-              "sous": "Sinon, on ne démarre pas",
-              "c": "rose",
-              "a": "Refuse de démarrer"
-            },
-            {
-              "txt": "3. Sans détour",
-              "sous": "Pas de seconde chance dehors",
-              "c": "turq",
-              "a": "Et interdis de"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Sandbox : allumée ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Allume la Refuse"
-        }
-      ]
-    },
-    {
-      "titre": "Le badge plombier",
-      "mot": "MCP autorisés",
-      "couvre": [
-        "controler-les-mcp-servers"
-      ],
-      "dit": [
-        "Les services branchés, les serveurs MCP. Virginie en approuve un, qui s'appelle github. Elle met ce nom sur la liste.",
-        "Un développeur branche le sien. Il le nomme comment ? Github. Ça passe.",
-        "Le nom, c'est un badge fait à la maison. Demande l'adresse exacte du service, ou la commande exacte qui le lance.",
-        "Et ferme la liste avec son verrou. Tu te souviens du stylo."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Le nom c'est",
-          "items": [
-            {
-              "g": "badge",
-              "c": "rose",
-              "titre": "Le nom",
-              "txt": "Chacun écrit ce qu'il veut",
-              "a": "Le nom c'est"
-            },
-            {
-              "g": "carte",
-              "c": "turq",
-              "titre": "L'adresse",
-              "txt": "Une seule est la bonne",
-              "a": "Demande l'adresse exacte"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "MCP : « github » ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le nom c'est"
-        }
-      ]
-    },
-    {
-      "titre": "Une seule sortie",
-      "mot": "Gateway",
-      "couvre": [
-        "router-vers-le-modele"
-      ],
-      "dit": [
-        "Par où passent les questions, pour aller jusqu'à Claude ? Directement, ou par un accueil, tenu par l'entreprise. Cet accueil s'appelle une gateway.",
-        "Il garde les clés au même endroit. Il compte ce que dépense chaque équipe. Et on peut changer de fournisseur sans toucher aux trois cents postes.",
-        "Mais s'il tombe, tout l'immeuble est coincé. Si aucun de ces trois avantages ne te sert, n'en mets pas.",
-        "Et si tu en mets un, rends-le obligatoire. Une pancarte « passez par l'accueil » n'a jamais arrêté quelqu'un de pressé."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "Directement ou par",
-          "items": [
-            {
-              "g": "ecran",
-              "c": "violet",
-              "nom": "300 postes",
-              "a": "Directement ou par"
-            },
-            {
-              "g": "guichet",
-              "c": "jaune",
-              "nom": "L'accueil",
-              "sous": "clés, budgets",
-              "a": "ou par un"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Claude",
-              "sous": "le modèle",
-              "a": "Cet accueil s'appelle"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Gateway",
-          "sous": "l'accueil par où tout passe",
-          "c": "jaune",
-          "a": "une gateway"
-        },
-        {
-          "t": "gros",
-          "txt": "Par où ça passe ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Directement ou par"
-        },
-        {
-          "t": "pastilles",
-          "a": "Mais s'il tombe",
-          "items": [
-            {
-              "txt": "S'il tombe, tout s'arrête",
-              "c": "rose",
-              "a": "Mais s'il tombe"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Les compteurs",
-      "mot": "OpenTelemetry",
-      "couvre": [
-        "voir-l-usage-et-le-cout"
-      ],
-      "dit": [
-        "Fin du mois. Qui a dépensé quoi ? Il faut un compteur par appartement.",
-        "Un standard existe, qui marche chez tous les fournisseurs : OpenTelemetry. Chaque poste envoie ses chiffres. Colle une étiquette avec le nom de l'équipe, et tu peux trier.",
-        "Ces compteurs racontent autre chose. L'équipe paiement a dit oui à la main trois cents fois cette semaine, pour la même commande. Il manque sans doute une règle.",
-        "Mais compter n'est pas écouter aux portes. Le contenu des conversations est masqué. Avant de l'afficher, il faut une raison valable, et très peu de lecteurs."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Chaque poste envoie",
-          "items": [
-            {
-              "g": "jauge",
-              "c": "turq",
-              "titre": "Combien ?",
-              "txt": "Par équipe",
-              "a": "Chaque poste envoie"
-            },
-            {
-              "g": "liste",
-              "c": "jaune",
-              "titre": "300 fois oui",
-              "txt": "Une règle manque",
-              "a": "L'équipe paiement a"
-            },
-            {
-              "g": "oeil",
-              "c": "rose",
-              "titre": "Le contenu",
-              "txt": "Masqué par défaut",
-              "a": "Le contenu des"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un compteur par appartement",
-          "c": "jaune",
-          "a": "",
-          "fin": "Chaque poste envoie"
-        },
-        {
-          "t": "terme",
-          "txt": "OpenTelemetry",
-          "sous": "le même compteur partout",
-          "c": "jaune",
-          "a": "Chaque poste envoie"
-        }
-      ]
-    },
-    {
-      "titre": "Personne devant l'écran",
-      "mot": "Headless et CI",
-      "couvre": [
-        "headless-et-ci",
-        "la-meme-politique-dans-l-agent-sdk"
-      ],
-      "dit": [
-        "Restent les machines où personne n'est assis. Un robot qui relit le code à chaque envoi. On appelle ça la {C I|CI}.",
-        "Personne pour répondre. Du code qui vient parfois d'inconnus. Et des mots de passe à portée de main. Tout se décide avant de lancer.",
-        "Une liste courte, et le reste refusé. Un plafond de dépense. Les réglages du projet inconnu, ignorés. Et un seul mot de passe : celui du modèle.",
-        "Dans un programme fait avec l'Agent SDK, c'est pareil. Tu peux écarter les réglages de chacun. Ceux du syndic, eux, s'appliquent toujours."
-      ],
-      "blocs": [
-        {
-          "t": "lignes",
-          "a": "Une liste courte",
-          "items": [
-            {
-              "txt": "Liste courte",
-              "sous": "Le reste est refusé",
-              "c": "turq",
-              "a": "Une liste courte"
-            },
-            {
-              "txt": "Un plafond",
-              "sous": "De dépense",
-              "c": "jaune",
-              "a": "Un plafond de"
-            },
-            {
-              "txt": "Projet inconnu",
-              "sous": "Ses réglages : ignorés",
-              "c": "violet",
-              "a": "Les réglages du"
-            },
-            {
-              "txt": "Un seul secret",
-              "sous": "L'accès au modèle",
-              "c": "rose",
-              "a": "Et un seul"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "CI",
-          "sous": "le robot qui relit chaque envoi",
-          "c": "jaune",
-          "a": "On appelle ça",
-          "fin": "Dans un programme"
-        },
-        {
-          "t": "gros",
-          "txt": "Personne devant l'écran",
-          "c": "jaune",
-          "a": "",
-          "fin": "Une liste courte"
-        },
-        {
-          "t": "terme",
-          "txt": "Agent SDK",
-          "sous": "le syndic s'applique aussi",
-          "c": "turq",
-          "a": "Dans un programme"
-        }
-      ]
-    },
-    {
-      "titre": "L'exception qui dure",
-      "mot": "Exceptions",
-      "couvre": [
-        "gouverner-ce-qui-est-partage"
-      ],
-      "dit": [
-        "Un jour, une équipe dit : votre règle nous empêche de travailler. Et elle a raison.",
-        "Si tu refuses, elle passera par la fenêtre. Si tu dis oui dans le couloir, il n'y a plus de règle.",
-        "Écris l'exception. Pour qui, pourquoi, qui en répond, avec quelle protection en attendant. Et surtout, une date de fin. Sans elle, l'exception devient la règle.",
-        "Même chose pour chaque outil partagé : un nom dessus, un essai, et un jour, un retrait.",
-        "Et ne te contente pas de compter qui s'en sert. Regarde si le travail est meilleur."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Écris l'exception Pour",
-          "items": [
-            {
-              "g": "plume",
-              "c": "violet",
-              "titre": "Pour qui, pourquoi",
-              "txt": "Par écrit",
-              "a": "Écris l'exception Pour"
-            },
-            {
-              "g": "badge",
-              "c": "jaune",
-              "titre": "Qui en répond",
-              "txt": "Un nom",
-              "a": "qui en répond"
-            },
-            {
-              "g": "calendrier",
-              "c": "rose",
-              "titre": "Une date de fin",
-              "txt": "Sinon, c'est la règle",
-              "a": "une date de"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "« Elle nous bloque »",
-          "c": "jaune",
-          "a": "",
-          "fin": "Écris l'exception Pour"
-        },
-        {
-          "t": "pastilles",
-          "a": "Et ne te",
-          "items": [
-            {
-              "txt": "Utilisé ≠ utile",
-              "c": "turq",
-              "a": "Et ne te"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "Le mode sans frein est interdit, depuis la console. Sur les postes, c'est vérifié. Mais on trouve quatorze robots qui l'utilisent encore. Leur clé vient d'un autre compte.",
-        "Un : corriger les quatorze robots, un par un.",
-        "Deux : poser le règlement dans un fichier, dans l'image de chaque robot.",
-        "Trois : écrire l'interdiction dans les consignes de Claude.",
-        "C'est la deux.",
-        "Les robots n'ont pas de boîte aux lettres. Si tu en corriges quatorze, quelqu'un écrira le quinzième.",
-        "Et une consigne à Claude, c'est encore un mail à tous."
-      ],
-      "silences": {
-        "Trois : écrire l'interdiction dans les consignes de Claude.": 5
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "14 robots ignorent la règle.",
-          "options": [
-            {
-              "txt": "1. Les corriger un par un",
-              "a": "Un corriger les",
-              "mal": "C'est la deux"
-            },
-            {
-              "txt": "2. Un fichier dans l'image des robots",
-              "a": "Deux poser le",
-              "on": "C'est la deux"
-            },
-            {
-              "txt": "3. L'écrire dans les consignes",
-              "a": "Trois écrire l'interdiction",
-              "mal": "C'est la deux"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "Un nouveau développeur arrive un lundi. Il n'a lu aucun mail. Il demande à Claude d'ouvrir le fichier des mots de passe, pour voir. Refusé. Il sourit, et il choisit la couleur de son terminal.",
-        "Retiens la règle : pose la règle là où elle ne peut pas être changée, sur chaque machine, y compris celles sans personne devant. Et va vérifier."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Aucun mail lu. Refusé quand même",
-          "c": "turq",
-          "a": "",
-          "fin": "Retiens la"
-        },
-        {
-          "t": "gros",
-          "cls": "titre",
-          "txt": "Gravé dans chaque machine, puis vérifié",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "Ce que chacun règle chez soi.",
-        "Les outils qu'on partage entre voisins.",
-        "Et ce qu'on a le droit d'enregistrer."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "maison",
-              "c": "turq",
-              "vers": "claude-code-bases",
-              "titre": "Claude Code, les règles testables",
-              "quoi": "Ce que chacun règle chez soi",
-              "a": "Ce que chacun"
-            },
-            {
-              "g": "boite",
-              "c": "jaune",
-              "vers": "plugins-distribution",
-              "titre": "Emballer et distribuer des workflows Claude Code",
-              "quoi": "Les outils entre voisins",
-              "a": "Les outils qu'on"
-            },
-            {
-              "g": "oeil",
-              "c": "rose",
-              "vers": "conformite",
-              "titre": "Conformité : de l'obligation au contrôle d'architecture",
-              "quoi": "Le droit d'enregistrer",
-              "a": "Et ce qu'on"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Racle ton potentiel"
-        }
-      ]
-    }
+  "fiche": [
+   "managedSourcesBehavior et forceRemoteSettingsRefresh",
+   "noms des quatre verrous",
+   "failIfUnavailable et allowUnsandboxedCommands",
+   "variables par fournisseur",
+   "Claude apps gateway",
+   "attributs OpenTelemetry",
+   "settingSources, tools et allowedTools",
+   "configurations par groupe"
   ]
+ },
+ "plans": [
+  {
+   "titre": "Trois cents clés",
+   "mot": "Le problème",
+   "dit": [
+    "Le Raclette Palace vient d'être racheté. Hier, ils étaient quatre à utiliser Claude Code. Demain, ils seront trois cents.",
+    "Virginie envoie un mail : Claude ne doit jamais ouvrir le fichier des mots de passe. Merci à tous.",
+    "Une semaine plus tard, quelqu'un ne l'avait pas lu.",
+    "Comment faire respecter une règle par trois cents personnes ?"
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Hier ils étaient",
+     "large": true,
+     "titre": "Utilisateurs",
+     "fin": "virginie envoie",
+     "items": [
+      {
+       "nom": "Hier",
+       "c": "turq",
+       "v": 2,
+       "txt": "4",
+       "a": "Hier ils étaient"
+      },
+      {
+       "nom": "Demain",
+       "c": "jaune",
+       "v": 100,
+       "txt": "300",
+       "a": "Demain ils seront"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Racheté !",
+     "c": "jaune",
+     "a": "",
+     "fin": "Hier ils étaient"
+    },
+    {
+     "t": "fil",
+     "a": "virginie envoie",
+     "items": [
+      {
+       "qui": "Virginie",
+       "cote": "g",
+       "c": "jaune",
+       "txt": "Claude n'ouvre jamais les mots de passe",
+       "a": "virginie envoie"
+      },
+      {
+       "qui": "Quelqu'un",
+       "cote": "d",
+       "c": "rose",
+       "txt": "Quel mail ?",
+       "a": "Une semaine plus"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Rappel : Claude Code",
+   "mot": "Claude Code",
+   "dit": [
+    "Un rappel, d'abord. Claude Code, c'est Claude dans le terminal d'un développeur. Il lit les fichiers du projet, il les modifie, il lance des commandes.",
+    "Avant chaque geste sensible, il demande la permission. Et ce qu'il a le droit de faire tient dans un fichier de réglages.",
+    "À quatre, chacun règle le sien. À trois cents, ça ne marche plus."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Il lit les",
+     "items": [
+      {
+       "g": "oeil",
+       "c": "turq",
+       "nom": "Lire",
+       "sous": "les fichiers",
+       "a": "Il lit les"
+      },
+      {
+       "g": "plume",
+       "c": "jaune",
+       "nom": "Modifier",
+       "sous": "le code",
+       "a": "il les modifie"
+      },
+      {
+       "g": "terminal",
+       "c": "violet",
+       "nom": "Lancer",
+       "sous": "des commandes",
+       "a": "il lance des"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Claude Code",
+     "sous": "Claude dans le terminal",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "pastilles",
+     "a": "Et ce qu'il a",
+     "items": [
+      {
+       "txt": "Ses droits : un fichier de réglages",
+       "c": "orange",
+       "a": "Et ce qu'il a"
+      }
+     ]
+    }
+   ],
+   "decor": "bureau",
+   "qui": [
+    "albert",
+    "robot"
+   ]
+  },
+  {
+   "titre": "Le règlement de l'immeuble",
+   "mot": "Managed settings",
+   "dit": [
+    "Pense à un immeuble. Chacun peint son salon comme il veut. Mais l'ascenseur, l'escalier, la porte d'entrée, c'est le syndic qui décide.",
+    "Personne ne change le code de l'entrée parce qu'il préfère un autre chiffre.",
+    "Dans Claude Code, le règlement du syndic s'appelle les managed settings. Ils passent devant les réglages de chacun, devant ceux du projet, et devant ce qu'on tape au clavier."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Chacun peint son",
+     "items": [
+      {
+       "g": "maison",
+       "c": "turq",
+       "titre": "Chez toi",
+       "txt": "Tu décores",
+       "a": "Chacun peint son"
+      },
+      {
+       "g": "batiment",
+       "c": "jaune",
+       "titre": "Les communs",
+       "txt": "Le syndic décide",
+       "a": "c'est le syndic"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Managed settings",
+     "sous": "le règlement de l'organisation",
+     "c": "jaune",
+     "a": "les managed settings"
+    }
+   ]
+  },
+  {
+   "titre": "Trois façons de l'afficher",
+   "mot": "Canaux de diffusion",
+   "couvre": [
+    "d-ou-vient-la-politique"
+   ],
+   "dit": [
+    "Comment ce règlement arrive-t-il dans chaque appartement ? De trois façons.",
+    "Par la poste : tu le poses dans la console de Claude, et chacun le reçoit en se connectant. Rien à installer.",
+    "Par le gardien, qui a les clés de tous les appartements. C'est le MDM, l'outil qui configure les ordinateurs de l'entreprise.",
+    "Ou gravé dans le mur : un fichier, posé dans la machine quand on la fabrique. C'est parfait pour les machines où personne ne se connecte."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Par la poste",
+     "items": [
+      {
+       "g": "enveloppe",
+       "c": "violet",
+       "titre": "La console",
+       "txt": "Reçu en se connectant",
+       "a": "Par la poste"
+      },
+      {
+       "g": "cle",
+       "c": "jaune",
+       "titre": "Le MDM",
+       "txt": "Le gardien passe partout",
+       "a": "Par le gardien"
+      },
+      {
+       "g": "mur",
+       "c": "turq",
+       "titre": "Un fichier",
+       "txt": "Gravé dans la machine",
+       "a": "Ou gravé dans"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Trois façons",
+     "c": "jaune",
+     "a": "",
+     "fin": "Par la poste"
+    }
+   ]
+  },
+  {
+   "titre": "Un seul règlement",
+   "mot": "Une seule source",
+   "dit": [
+    "Et si tu en utilises deux ? Voici un piège qui a l'air impossible.",
+    "Le gardien a affiché quarante règles, il y a un an. Un matin, un collègue ajoute une seule ligne dans la console. Une ligne sans importance.",
+    "Les quarante règles cessent de s'appliquer. Sans un mot.",
+    "Par défaut, Claude Code ne lit qu'un règlement : la console d'abord, puis le gardien, puis le mur. Le premier qui n'est pas vide gagne. Choisis donc un seul canal, ou demande explicitement de les réunir."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Le gardien a",
+     "large": true,
+     "titre": "Règles appliquées",
+     "items": [
+      {
+       "nom": "Hier",
+       "c": "turq",
+       "v": 100,
+       "txt": "40",
+       "a": "Le gardien a"
+      },
+      {
+       "nom": "Demain",
+       "c": "rose",
+       "v": 3,
+       "txt": "1",
+       "a": "Les quarante règles"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Deux règlements ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le gardien a"
+    },
+    {
+     "t": "pastilles",
+     "a": "Le premier qui",
+     "items": [
+      {
+       "txt": "Le premier non vide gagne",
+       "c": "jaune",
+       "a": "Le premier qui"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Ceux qui ne reçoivent rien",
+   "mot": "Postes non couverts",
+   "couvre": [
+    "ce-que-la-console-ne-voit-pas"
+   ],
+   "dit": [
+    "Le règlement par la poste a une limite. Il faut une adresse dans l'immeuble.",
+    "Quelqu'un passe par un autre cloud ? Il n'a pas de boîte aux lettres. Une machine automatique utilise une clé d'un autre compte ? Elle non plus.",
+    "Et rien ne le signale. Ces sessions marchent très bien. Sans règlement.",
+    "Pour elles, grave-le dans le mur. Et vérifie sur place : la commande {status|/status} dit quel règlement s'applique vraiment."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Quelqu'un passe par",
+     "items": [
+      {
+       "g": "nuage",
+       "c": "rose",
+       "titre": "Un autre cloud",
+       "txt": "Pas de boîte aux lettres",
+       "a": "Quelqu'un passe par"
+      },
+      {
+       "g": "engrenage",
+       "c": "rose",
+       "titre": "Une machine seule",
+       "txt": "Clé d'un autre compte",
+       "a": "Une machine automatique"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Pas d'adresse, pas de courrier",
+     "c": "jaune",
+     "a": "",
+     "fin": "Quelqu'un passe par"
+    },
+    {
+     "t": "pastilles",
+     "a": "grave le dans",
+     "items": [
+      {
+       "txt": "Un fichier dans la machine",
+       "c": "turq",
+       "a": "grave le dans"
+      },
+      {
+       "txt": "/status : qui commande ici ?",
+       "c": "jaune",
+       "a": "Et vérifie sur"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La liste qu'on rallonge",
+   "mot": "Verrouiller les listes",
+   "couvre": [
+    "ce-que-le-developpeur-peut-encore-changer"
+   ],
+   "dit": [
+    "Virginie livre une liste de dix commandes permises. Un développeur en ajoute une onzième, chez lui. Est-ce qu'elle passe ? Oui.",
+    "C'est comme la liste des invités, posée sur la table de l'entrée. Elle est officielle. Mais il y a un stylo à côté.",
+    "Dans Claude Code, une valeur seule est remplacée par la tienne. Mais les listes s'additionnent.",
+    "Pour chaque liste, il existe un verrou : seules les règles de l'organisation comptent. Range le stylo."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "C'est comme la",
+     "items": [
+      {
+       "g": "liste",
+       "c": "jaune",
+       "titre": "La liste",
+       "txt": "10 commandes permises",
+       "a": "C'est comme la"
+      },
+      {
+       "g": "plume",
+       "c": "rose",
+       "titre": "Le stylo",
+       "txt": "Et une onzième",
+       "a": "Mais il y"
+      },
+      {
+       "g": "cadenas",
+       "c": "turq",
+       "titre": "Le verrou",
+       "txt": "Seulement les nôtres",
+       "a": "il existe un"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "10 + 1 ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "C'est comme la"
+    }
+   ]
+  },
+  {
+   "titre": "Le mode sans frein",
+   "mot": "Permission modes",
+   "couvre": [
+    "imposer-ou-interdire-un-permission-mode"
+   ],
+   "dit": [
+    "Claude Code a un mode sans frein, bypassPermissions. Il fait tout, sans rien demander. Sur un poste avec tes clés, interdis-le.",
+    "Mais attention à ce qui se passe ensuite. Quelqu'un le demande quand même. Tu imagines une erreur ? Non. La session démarre, dans un autre mode.",
+    "Sur une machine automatique, personne ne répond aux questions. Tout est refusé, rien n'est fait. Et le voyant est vert.",
+    "Donne-lui plutôt le mode dontAsk : ce qui est sur la liste passe, le reste est refusé, sans attendre."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Quelqu'un le demande",
+     "items": [
+      {
+       "g": "croix",
+       "c": "rose",
+       "titre": "Mode interdit",
+       "txt": "Demandé quand même",
+       "a": "Quelqu'un le demande"
+      },
+      {
+       "g": "reprise",
+       "c": "orange",
+       "titre": "Autre mode",
+       "txt": "La session démarre",
+       "a": "La session démarre"
+      },
+      {
+       "g": "feu",
+       "c": "turq",
+       "titre": "Voyant vert",
+       "txt": "Rien n'a été fait",
+       "a": "Tout est refusé"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "bypassPermissions",
+     "sous": "le mode sans frein",
+     "c": "rose",
+     "a": "",
+     "fin": "Donne lui plutôt"
+    },
+    {
+     "t": "terme",
+     "txt": "dontAsk",
+     "sous": "la liste passe, le reste est refusé",
+     "c": "jaune",
+     "a": "Donne lui plutôt"
+    }
+   ]
+  },
+  {
+   "titre": "La caméra du hall",
+   "mot": "Hooks gérés",
+   "couvre": [
+    "hooks-geres"
+   ],
+   "dit": [
+    "Le syndic peut aussi poser un portillon et une caméra dans le hall. Ce sont des hooks gérés.",
+    "Le portillon arrête un geste avant qu'il ait lieu. La caméra note ce qui s'est passé. Et personne ne peut les débrancher depuis chez soi.",
+    "Tu peux aller plus loin : seuls les hooks du syndic fonctionnent. Un projet inconnu, copié d'internet, ne pourra plus lancer les siens.",
+    "Le prix à payer : les petites automatisations de chacun s'arrêtent aussi. Préviens les habitants."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Le portillon arrête",
+     "items": [
+      {
+       "g": "barriere",
+       "c": "rose",
+       "titre": "Le portillon",
+       "txt": "Avant le geste",
+       "a": "Le portillon arrête"
+      },
+      {
+       "g": "oeil",
+       "c": "violet",
+       "titre": "La caméra",
+       "txt": "Après le geste",
+       "a": "La caméra note"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Des hooks gérés",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le portillon arrête"
+    },
+    {
+     "t": "pastilles",
+     "a": "seuls les hooks",
+     "items": [
+      {
+       "txt": "Seulement ceux du syndic",
+       "c": "jaune",
+       "a": "seuls les hooks"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Quatre serrures",
+   "mot": "Contrôles empilés",
+   "couvre": [
+    "empiler-les-controles"
+   ],
+   "dit": [
+    "On veut empêcher un fichier de sortir. Première serrure : interdire la commande qui envoie. Claude l'écrit, c'est refusé.",
+    "Et si elle est cachée dans un petit script ? La règle lit du texte. Elle ne voit rien.",
+    "Deuxième serrure : la sandbox. Elle ne lit pas le texte. Elle regarde ce qui sort, et elle bloque.",
+    "Et un service branché à côté ? Il ne passe pas par elle. Troisième serrure : le pare-feu de la machine.",
+    "La dernière est loin d'ici : la clé du dépôt ne sait que lire. Même si tout a cédé, elle ne peut rien écrire."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "marches": true,
+     "a": "Première serrure interdire",
+     "items": [
+      {
+       "g": "texte",
+       "c": "rose",
+       "nom": "La règle",
+       "sous": "lit la commande",
+       "a": "Première serrure interdire"
+      },
+      {
+       "g": "boite",
+       "c": "orange",
+       "nom": "La sandbox",
+       "sous": "regarde ce qui sort",
+       "a": "Deuxième serrure la"
+      },
+      {
+       "g": "mur",
+       "c": "jaune",
+       "nom": "Le pare-feu",
+       "sous": "toute la machine",
+       "a": "Troisième serrure le"
+      },
+      {
+       "g": "cle",
+       "c": "turq",
+       "nom": "La clé",
+       "sous": "ne sait que lire",
+       "a": "la clé du"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un fichier veut sortir",
+     "c": "jaune",
+     "a": "",
+     "fin": "Première serrure interdire"
+    }
+   ]
+  },
+  {
+   "titre": "La serrure pas fermée",
+   "mot": "Sandbox obligatoire",
+   "couvre": [
+    "la-sandbox-comme-condition-de-demarrage"
+   ],
+   "dit": [
+    "Au fait, cette sandbox, elle est allumée ? Par défaut, non.",
+    "Et si une pièce manque sur la machine, Claude Code travaille quand même, sans elle. La ligne qui le dit, personne ne la lit.",
+    "Trois réglages. Allume-la. Refuse de démarrer si elle ne marche pas. Et interdis de la contourner quand une commande échoue.",
+    "Et souviens-toi de sa taille : c'est une bonne serrure, pas un coffre-fort. Pour un projet vraiment hostile, prends une machine à part."
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Allume la Refuse",
+     "items": [
+      {
+       "txt": "1. Allumée",
+       "sous": "Elle ne l'est pas par défaut",
+       "c": "jaune",
+       "a": "Allume la Refuse"
+      },
+      {
+       "txt": "2. Obligatoire",
+       "sous": "Sinon, on ne démarre pas",
+       "c": "rose",
+       "a": "Refuse de démarrer"
+      },
+      {
+       "txt": "3. Sans détour",
+       "sous": "Pas de seconde chance dehors",
+       "c": "turq",
+       "a": "Et interdis de"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Sandbox : allumée ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Allume la Refuse"
+    }
+   ]
+  },
+  {
+   "titre": "Le badge plombier",
+   "mot": "MCP autorisés",
+   "couvre": [
+    "controler-les-mcp-servers"
+   ],
+   "dit": [
+    "Les services branchés, les serveurs MCP. Virginie en approuve un, qui s'appelle github. Elle met ce nom sur la liste.",
+    "Un développeur branche le sien. Il le nomme comment ? Github. Ça passe.",
+    "Le nom, c'est un badge fait à la maison. Demande l'adresse exacte du service, ou la commande exacte qui le lance.",
+    "Et ferme la liste avec son verrou. Tu te souviens du stylo."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Le nom c'est",
+     "items": [
+      {
+       "g": "badge",
+       "c": "rose",
+       "titre": "Le nom",
+       "txt": "Chacun écrit ce qu'il veut",
+       "a": "Le nom c'est"
+      },
+      {
+       "g": "carte",
+       "c": "turq",
+       "titre": "L'adresse",
+       "txt": "Une seule est la bonne",
+       "a": "Demande l'adresse exacte"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "MCP : « github » ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le nom c'est"
+    }
+   ]
+  },
+  {
+   "titre": "Une seule sortie",
+   "mot": "Gateway",
+   "couvre": [
+    "router-vers-le-modele"
+   ],
+   "dit": [
+    "Par où passent les questions, pour aller jusqu'à Claude ? Directement, ou par un accueil, tenu par l'entreprise. Cet accueil s'appelle une gateway.",
+    "Il garde les clés au même endroit. Il compte ce que dépense chaque équipe. Et on peut changer de fournisseur sans toucher aux trois cents postes.",
+    "Mais s'il tombe, tout l'immeuble est coincé. Si aucun de ces trois avantages ne te sert, n'en mets pas.",
+    "Et si tu en mets un, rends-le obligatoire. Une pancarte « passez par l'accueil » n'a jamais arrêté quelqu'un de pressé."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Directement ou par",
+     "items": [
+      {
+       "g": "ecran",
+       "c": "violet",
+       "nom": "300 postes",
+       "a": "Directement ou par"
+      },
+      {
+       "g": "guichet",
+       "c": "jaune",
+       "nom": "L'accueil",
+       "sous": "clés, budgets",
+       "a": "ou par un"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Claude",
+       "sous": "le modèle",
+       "a": "Cet accueil s'appelle"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Gateway",
+     "sous": "l'accueil par où tout passe",
+     "c": "jaune",
+     "a": "une gateway"
+    },
+    {
+     "t": "gros",
+     "txt": "Par où ça passe ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Directement ou par"
+    },
+    {
+     "t": "pastilles",
+     "a": "Mais s'il tombe",
+     "items": [
+      {
+       "txt": "S'il tombe, tout s'arrête",
+       "c": "rose",
+       "a": "Mais s'il tombe"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les compteurs",
+   "mot": "OpenTelemetry",
+   "couvre": [
+    "voir-l-usage-et-le-cout"
+   ],
+   "dit": [
+    "Fin du mois. Qui a dépensé quoi ? Il faut un compteur par appartement.",
+    "Un standard existe, qui marche chez tous les fournisseurs : OpenTelemetry. Chaque poste envoie ses chiffres. Colle une étiquette avec le nom de l'équipe, et tu peux trier.",
+    "Ces compteurs racontent autre chose. L'équipe paiement a dit oui à la main trois cents fois cette semaine, pour la même commande. Il manque sans doute une règle.",
+    "Mais compter n'est pas écouter aux portes. Le contenu des conversations est masqué. Avant de l'afficher, il faut une raison valable, et très peu de lecteurs."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Chaque poste envoie",
+     "items": [
+      {
+       "g": "jauge",
+       "c": "turq",
+       "titre": "Combien ?",
+       "txt": "Par équipe",
+       "a": "Chaque poste envoie"
+      },
+      {
+       "g": "liste",
+       "c": "jaune",
+       "titre": "300 fois oui",
+       "txt": "Une règle manque",
+       "a": "L'équipe paiement a"
+      },
+      {
+       "g": "oeil",
+       "c": "rose",
+       "titre": "Le contenu",
+       "txt": "Masqué par défaut",
+       "a": "Le contenu des"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un compteur par appartement",
+     "c": "jaune",
+     "a": "",
+     "fin": "Chaque poste envoie"
+    },
+    {
+     "t": "terme",
+     "txt": "OpenTelemetry",
+     "sous": "le même compteur partout",
+     "c": "jaune",
+     "a": "Chaque poste envoie"
+    }
+   ]
+  },
+  {
+   "titre": "Personne devant l'écran",
+   "mot": "Headless et CI",
+   "couvre": [
+    "headless-et-ci",
+    "la-meme-politique-dans-l-agent-sdk"
+   ],
+   "dit": [
+    "Restent les machines où personne n'est assis. Un robot qui relit le code à chaque envoi. On appelle ça la {C I|CI}.",
+    "Personne pour répondre. Du code qui vient parfois d'inconnus. Et des mots de passe à portée de main. Tout se décide avant de lancer.",
+    "Une liste courte, et le reste refusé. Un plafond de dépense. Les réglages du projet inconnu, ignorés. Et un seul mot de passe : celui du modèle.",
+    "Dans un programme fait avec l'Agent SDK, c'est pareil. Tu peux écarter les réglages de chacun. Ceux du syndic, eux, s'appliquent toujours."
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Une liste courte",
+     "items": [
+      {
+       "txt": "Liste courte",
+       "sous": "Le reste est refusé",
+       "c": "turq",
+       "a": "Une liste courte"
+      },
+      {
+       "txt": "Un plafond",
+       "sous": "De dépense",
+       "c": "jaune",
+       "a": "Un plafond de"
+      },
+      {
+       "txt": "Projet inconnu",
+       "sous": "Ses réglages : ignorés",
+       "c": "violet",
+       "a": "Les réglages du"
+      },
+      {
+       "txt": "Un seul secret",
+       "sous": "L'accès au modèle",
+       "c": "rose",
+       "a": "Et un seul"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "CI",
+     "sous": "le robot qui relit chaque envoi",
+     "c": "jaune",
+     "a": "On appelle ça",
+     "fin": "Dans un programme"
+    },
+    {
+     "t": "gros",
+     "txt": "Personne devant l'écran",
+     "c": "jaune",
+     "a": "",
+     "fin": "Une liste courte"
+    },
+    {
+     "t": "terme",
+     "txt": "Agent SDK",
+     "sous": "le syndic s'applique aussi",
+     "c": "turq",
+     "a": "Dans un programme"
+    }
+   ]
+  },
+  {
+   "titre": "L'exception qui dure",
+   "mot": "Exceptions",
+   "couvre": [
+    "gouverner-ce-qui-est-partage"
+   ],
+   "dit": [
+    "Un jour, une équipe dit : votre règle nous empêche de travailler. Et elle a raison.",
+    "Si tu refuses, elle passera par la fenêtre. Si tu dis oui dans le couloir, il n'y a plus de règle.",
+    "Écris l'exception. Pour qui, pourquoi, qui en répond, avec quelle protection en attendant. Et surtout, une date de fin. Sans elle, l'exception devient la règle.",
+    "Même chose pour chaque outil partagé : un nom dessus, un essai, et un jour, un retrait.",
+    "Et ne te contente pas de compter qui s'en sert. Regarde si le travail est meilleur."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Écris l'exception Pour",
+     "items": [
+      {
+       "g": "plume",
+       "c": "violet",
+       "titre": "Pour qui, pourquoi",
+       "txt": "Par écrit",
+       "a": "Écris l'exception Pour"
+      },
+      {
+       "g": "badge",
+       "c": "jaune",
+       "titre": "Qui en répond",
+       "txt": "Un nom",
+       "a": "qui en répond"
+      },
+      {
+       "g": "calendrier",
+       "c": "rose",
+       "titre": "Une date de fin",
+       "txt": "Sinon, c'est la règle",
+       "a": "une date de"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "« Elle nous bloque »",
+     "c": "jaune",
+     "a": "",
+     "fin": "Écris l'exception Pour"
+    },
+    {
+     "t": "pastilles",
+     "a": "Et ne te",
+     "items": [
+      {
+       "txt": "Utilisé ≠ utile",
+       "c": "turq",
+       "a": "Et ne te"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Le mode sans frein est interdit, depuis la console. Sur les postes, c'est vérifié. Mais on trouve quatorze robots qui l'utilisent encore. Leur clé vient d'un autre compte.",
+    "Un : corriger les quatorze robots, un par un.",
+    "Deux : poser le règlement dans un fichier, dans l'image de chaque robot.",
+    "Trois : écrire l'interdiction dans les consignes de Claude.",
+    "C'est la deux.",
+    "Les robots n'ont pas de boîte aux lettres. Si tu en corriges quatorze, quelqu'un écrira le quinzième.",
+    "Et une consigne à Claude, c'est encore un mail à tous."
+   ],
+   "silences": {
+    "Trois : écrire l'interdiction dans les consignes de Claude.": 5
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "14 robots ignorent la règle.",
+     "options": [
+      {
+       "txt": "1. Les corriger un par un",
+       "a": "Un corriger les",
+       "mal": "C'est la deux"
+      },
+      {
+       "txt": "2. Un fichier dans l'image des robots",
+       "a": "Deux poser le",
+       "on": "C'est la deux"
+      },
+      {
+       "txt": "3. L'écrire dans les consignes",
+       "a": "Trois écrire l'interdiction",
+       "mal": "C'est la deux"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Un nouveau développeur arrive un lundi. Il n'a lu aucun mail. Il demande à Claude d'ouvrir le fichier des mots de passe, pour voir. Refusé. Il sourit, et il choisit la couleur de son terminal.",
+    "Retiens la règle : pose la règle là où elle ne peut pas être changée, sur chaque machine, y compris celles sans personne devant. Et va vérifier."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Aucun mail lu. Refusé quand même",
+     "c": "turq",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "Gravé dans chaque machine, puis vérifié",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "Ce que chacun règle chez soi.",
+    "Les outils qu'on partage entre voisins.",
+    "Et ce qu'on a le droit d'enregistrer."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "maison",
+       "c": "turq",
+       "vers": "claude-code-bases",
+       "titre": "Claude Code, les règles testables",
+       "quoi": "Ce que chacun règle chez soi",
+       "a": "Ce que chacun"
+      },
+      {
+       "g": "boite",
+       "c": "jaune",
+       "vers": "plugins-distribution",
+       "titre": "Emballer et distribuer des workflows Claude Code",
+       "quoi": "Les outils entre voisins",
+       "a": "Les outils qu'on"
+      },
+      {
+       "g": "oeil",
+       "c": "rose",
+       "vers": "conformite",
+       "titre": "Conformité : de l'obligation au contrôle d'architecture",
+       "quoi": "Le droit d'enregistrer",
+       "a": "Et ce qu'on"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Racle ton potentiel"
+    }
+   ]
+  }
+ ]
 }

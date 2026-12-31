@@ -1,455 +1,492 @@
 {
-  "cards": [
+ "cards": [
+  {
+   "q": "Quelle est la différence entre un 429 et un 529 ?",
+   "a": "Sur l'API Claude, le 429 dit que **ton** organisation dépasse une limite. Le 529 dit que le service est surchargé, sans lien avec ton quota. Le premier se traite par le lissage et le quota, le second par le backoff et le fallback."
+  },
+  {
+   "q": "Que fait le SDK par défaut quand un appel échoue ?",
+   "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend d'environ 0,5 seconde jusqu'à 8 secondes, avec du jitter."
+  },
+  {
+   "q": "Quel cas d'échec le SDK ne réessaie-t-il jamais, bien qu'il soit passager ?",
+   "a": "Une erreur qui arrive au milieu d'un stream, après le HTTP 200. Ton code doit la détecter."
+  },
+  {
+   "q": "Quand a-t-on le droit d'exécuter un tool call ?",
+   "a": "Seulement quand `stop_reason` vaut `tool_use`. Après `max_tokens`, `refusal` ou un schéma raté, le bloc peut être incomplet."
+  },
+  {
+   "q": "`max_tokens` ou `model_context_window_exceeded` : quel remède pour chacun ?",
+   "a": "`max_tokens` : monter la limite de sortie ou faire continuer. Fenêtre pleine : réduire l'entrée (compaction, retrieval plus court, découpage)."
+  },
+  {
+   "q": "Quels échecs déclenchent le server-side fallback ?",
+   "a": "Seulement les refusals d'un classifier de sûreté. Un 429, un 529 ou une erreur serveur du premier modèle revient tel quel."
+  },
+  {
+   "q": "Quel 429 ne doit jamais être réessayé ?",
+   "a": "Celui dont le code est `enforced_spend_limit_reached` : le plafond de dépense mensuel. Il n'a pas de `retry-after`."
+  },
+  {
+   "q": "Pourquoi l'identifiant du bloc `tool_use` est-il une idempotency key incomplète ?",
+   "a": "Il protège quand le harness rejoue le même appel. Si Claude redemande l'action, l'identifiant est nouveau et le doublon passe. Il faut une clé d'intention métier."
+  },
+  {
+   "q": "Que devient le thinking quand on change de modèle en cours de conversation ?",
+   "a": "Les blocs que le nouveau modèle ne sait pas lire sont écartés par l'API, sans erreur ni facturation. On les renvoie quand même inchangés, car le premier modèle les relit si on revient à lui. Ensuite, on reste sur le modèle qui a répondu."
+  },
+  {
+   "q": "Quelles erreurs ne doivent pas ouvrir un circuit breaker vers Claude ?",
+   "a": "Les refusals et les 400, qui dépendent de la requête, et les 429 de quota, qui dépendent de ton débit. Aucun ne dit que le service est en panne. Un seul utilisateur pourrait sinon couper le service pour tous."
+  },
+  {
+   "q": "Quelle est la troisième couche de retry propre aux agents ?",
+   "a": "Claude lui-même. S'il reçoit « timeout » en résultat d'outil, il peut rappeler l'outil, quel que soit `max_retries`."
+  },
+  {
+   "q": "Trois services à réserver ensemble, sans transaction commune : que faire ?",
+   "a": "Poser des options à durée limitée, puis tout confirmer d'un coup. Sans option possible : l'irréversible en dernier, et une action d'annulation par étape. C'est une **saga**."
+  },
+  {
+   "q": "Que fait un circuit breaker que le retry ne fait pas ?",
+   "a": "Il cesse d'appeler une cible en panne et échoue en quelques millisecondes, donc on bascule sans attendre un timeout. Il s'ouvre sur un taux d'échec, avec un minimum d'appels, puis teste la reprise avec peu de requêtes."
+  },
+  {
+   "q": "Qu'est-ce que contourner un refusal, et que fait-on à la place ?",
+   "a": "C'est reformuler en boucle, ou essayer les modèles un par un jusqu'à ce que l'un accepte. À la place : un seul fallback si la demande est légitime, sinon un message clair et un humain. On suit aussi les refusals par utilisateur."
+  }
+ ],
+ "questions": [
+  {
+   "id": "fiabilite-01",
+   "obj": [
+    "A3.8"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe son contrat de mutuelle, puis commande son véhicule, puis paie une formation. Dans 3 % des cas, un des trois fournisseurs refuse, et le dossier reste à moitié fait. Une commande ferme ne s'annule chez aucun des trois. Tous acceptent aussi une demande provisoire, gratuite et valable 48 heures. Quelle conception choisis-tu ?",
+   "options": [
     {
-      "q": "Quelle est la différence entre un 429 et un 529 ?",
-      "a": "Sur l'API Claude, le 429 dit que **ton** organisation dépasse une limite. Le 529 dit que le service est surchargé, sans lien avec ton quota. Le premier se traite par le lissage et le quota, le second par le backoff et le fallback."
+     "t": "Poser une option chez les trois, puis les confirmer ensemble si tout est accordé",
+     "ok": true,
+     "why": "Un refus arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
     },
     {
-      "q": "Que fait le SDK par défaut quand un appel échoue ?",
-      "a": "Deux retries (trois tentatives) sur les erreurs de connexion, les timeouts, les codes 408, 409 et 429, et tous les codes à partir de 500. Il attend la durée de `retry-after`, sans jitter. Sans cet en-tête, il attend d'environ 0,5 seconde jusqu'à 8 secondes, avec du jitter."
+     "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refus",
+     "ok": false,
+     "why": "Aucune des trois commandes ne s'annule, donc un refus ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
     },
     {
-      "q": "Quel cas d'échec le SDK ne réessaie-t-il jamais, bien qu'il soit passager ?",
-      "a": "Une erreur qui arrive au milieu d'un stream, après le HTTP 200. Ton code doit la détecter."
+     "t": "Envoyer une idempotency key à chaque fournisseur, puis relancer les demandes en échec",
+     "ok": false,
+     "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refus du fournisseur ne cède pas à une relance."
     },
     {
-      "q": "Quand a-t-on le droit d'exécuter un tool call ?",
-      "a": "Seulement quand `stop_reason` vaut `tool_use`. Après `max_tokens`, `refusal` ou un schéma raté, le bloc peut être incomplet."
-    },
-    {
-      "q": "`max_tokens` ou `model_context_window_exceeded` : quel remède pour chacun ?",
-      "a": "`max_tokens` : monter la limite de sortie ou faire continuer. Fenêtre pleine : réduire l'entrée (compaction, retrieval plus court, découpage)."
-    },
-    {
-      "q": "Quels échecs déclenchent le server-side fallback ?",
-      "a": "Seulement les refusals d'un classifier de sûreté. Un 429, un 529 ou une erreur serveur du premier modèle revient tel quel."
-    },
-    {
-      "q": "Quel 429 ne doit jamais être réessayé ?",
-      "a": "Celui dont le code est `enforced_spend_limit_reached` : le plafond de dépense mensuel. Il n'a pas de `retry-after`."
-    },
-    {
-      "q": "Pourquoi l'identifiant du bloc `tool_use` est-il une idempotency key incomplète ?",
-      "a": "Il protège quand le harness rejoue le même appel. Si Claude redemande l'action, l'identifiant est nouveau et le doublon passe. Il faut une clé d'intention métier."
-    },
-    {
-      "q": "Que devient le thinking quand on change de modèle en cours de conversation ?",
-      "a": "Les blocs que le nouveau modèle ne sait pas lire sont écartés par l'API, sans erreur ni facturation. On les renvoie quand même inchangés, car le premier modèle les relit si on revient à lui. Ensuite, on reste sur le modèle qui a répondu."
-    },
-    {
-      "q": "Quelles erreurs ne doivent pas ouvrir un circuit breaker vers Claude ?",
-      "a": "Les refusals et les 400, qui dépendent de la requête, et les 429 de quota, qui dépendent de ton débit. Aucun ne dit que le service est en panne. Un seul utilisateur pourrait sinon couper le service pour tous."
-    },
-    {
-      "q": "Quelle est la troisième couche de retry propre aux agents ?",
-      "a": "Claude lui-même. S'il reçoit « timeout » en résultat d'outil, il peut rappeler l'outil, quel que soit `max_retries`."
-    },
-    {
-      "q": "Trois services à réserver ensemble, sans transaction commune : que faire ?",
-      "a": "Poser des options à durée limitée, puis tout confirmer d'un coup. Sans option possible : l'irréversible en dernier, et une action d'annulation par étape. C'est une **saga**."
-    },
-    {
-      "q": "Que fait un circuit breaker que le retry ne fait pas ?",
-      "a": "Il cesse d'appeler une cible en panne et échoue en quelques millisecondes, donc on bascule sans attendre un timeout. Il s'ouvre sur un taux d'échec, avec un minimum d'appels, puis teste la reprise avec peu de requêtes."
+     "t": "Enregistrer chaque étape dans un journal, puis reprendre le dossier à l'étape refusée",
+     "ok": false,
+     "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refus, avec un contrat déjà signé."
     }
-  ],
-  "questions": [
+   ],
+   "takeaway": "Plusieurs services sans transaction commune : des options confirmées ensemble si elles existent. Sinon, l'irréversible en dernier et une compensation par étape."
+  },
+  {
+   "id": "fiabilite-02",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Depuis 25 minutes, ton service reçoit des erreurs 529 sur Opus. Haiku, qui passe tes evals sur cette tâche, répond normalement. Tes en-têtes `anthropic-ratelimit-*` montrent 70 % de quota restant. Le SDK épuise ses tentatives sur chaque requête. Quelle action a le plus de chances de rétablir le service ?",
+   "options": [
     {
-      "id": "fiabilite-01",
-      "obj": [
-        "A3.8"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent prépare l'arrivée d'un salarié. Ton code signe son contrat de mutuelle, puis commande son véhicule, puis paie une formation. Dans 3 % des cas, un des trois fournisseurs refuse, et le dossier reste à moitié fait. Une commande ferme ne s'annule chez aucun des trois. Tous acceptent aussi une demande provisoire, gratuite et valable 48 heures. Quelle conception choisis-tu ?",
-      "options": [
-        {
-          "t": "Poser une option chez les trois, puis les confirmer ensemble si tout est accordé",
-          "ok": true,
-          "why": "Un refus arrive avant tout engagement : ton code libère alors les autres options, et rien n'est payé. C'est la voie à prendre dès que chaque service sait réserver sans engager."
-        },
-        {
-          "t": "Passer la commande la plus définitive en dernier, et annuler les autres après un refus",
-          "ok": false,
-          "why": "Aucune des trois commandes ne s'annule, donc un refus ne pourrait pas être compensé. Cette suite, appelée saga, convient quand toutes les étapes sauf une peuvent se défaire."
-        },
-        {
-          "t": "Envoyer une idempotency key à chaque fournisseur, puis relancer les demandes en échec",
-          "ok": false,
-          "why": "La clé évite deux véhicules pour la même personne après un timeout. Un refus du fournisseur ne cède pas à une relance."
-        },
-        {
-          "t": "Enregistrer chaque étape dans un journal, puis reprendre le dossier à l'étape refusée",
-          "ok": false,
-          "why": "La reprise repart au bon endroit après un crash. Ici, elle retrouverait le même refus, avec un contrat déjà signé."
-        }
-      ],
-      "takeaway": "Plusieurs services sans transaction commune : des options confirmées ensemble si elles existent. Sinon, l'irréversible en dernier et une compensation par étape."
+     "t": "Demander un usage tier supérieur, avec un quota plus large",
+     "ok": false,
+     "why": "Un quota plus large répond à un 429, quand ton organisation atteint sa limite. Il reste 70 % de la tienne."
     },
     {
-      "id": "fiabilite-02",
-      "obj": [
-        "D2.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Depuis 25 minutes, ton service reçoit des erreurs 529 sur Opus. Haiku, qui passe tes evals sur cette tâche, répond normalement. Tes en-têtes `anthropic-ratelimit-*` montrent 70 % de quota restant. Le SDK épuise ses tentatives sur chaque requête. Quelle action a le plus de chances de rétablir le service ?",
-      "options": [
-        {
-          "t": "Demander un usage tier supérieur, avec un quota plus large",
-          "ok": false,
-          "why": "Un quota plus large répond à un 429, quand ton organisation atteint sa limite. Il reste 70 % de la tienne."
-        },
-        {
-          "t": "Lisser les envois avec une file, sous un débit plafonné",
-          "ok": false,
-          "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite : la surcharge vient du service, sur ce modèle."
-        },
-        {
-          "t": "Porter le nombre de tentatives du SDK de deux à six",
-          "ok": false,
-          "why": "Quelques secondes de plus couvrent une surcharge brève. Celle-ci dure depuis 25 minutes, donc on ajoute surtout du trafic perdu."
-        },
-        {
-          "t": "Envoyer les requêtes à Haiku tant que la panne dure",
-          "ok": true,
-          "why": "Un 529 vient de la capacité du service, ici sur un modèle précis. Un autre modèle répond et ses evals sont bonnes : c'est le moment de basculer."
-        }
-      ],
-      "takeaway": "429 : agis sur ton débit. 529 qui dure : change de cible."
+     "t": "Lisser les envois avec une file, sous un débit plafonné",
+     "ok": false,
+     "why": "C'est le remède aux 429 en grappes. Ici, ton trafic est sous ta limite : la surcharge vient du service, sur ce modèle."
     },
     {
-      "id": "fiabilite-03",
-      "obj": [
-        "A3.8"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent règle des fournisseurs. Une facture se paie parfois en plusieurs échéances du même montant. Après un timeout de la banque, Claude redemande parfois le virement, avec un libellé un peu différent, et le fournisseur est payé deux fois. Quelle idempotency key ton code doit-il envoyer à la banque ?",
-      "options": [
-        {
-          "t": "L'identifiant du bloc `tool_use`",
-          "ok": false,
-          "why": "Quand Claude redemande le virement, le bloc a un nouvel identifiant, donc le doublon passe. Cette clé suffit quand seul ton harness relance."
-        },
-        {
-          "t": "Le numéro de la facture",
-          "ok": false,
-          "why": "La deuxième échéance porterait la même clé et ne serait jamais payée. Bonne clé quand une facture se règle en une seule fois."
-        },
-        {
-          "t": "Le numéro de la facture et le rang de l'échéance",
-          "ok": true,
-          "why": "La clé désigne l'intention métier. Elle ne change ni avec le libellé ni avec l'appel, et elle distingue deux échéances légitimes."
-        },
-        {
-          "t": "L'empreinte du bénéficiaire, du montant et du libellé",
-          "ok": false,
-          "why": "Le libellé change d'un appel à l'autre, donc l'empreinte aussi. Elle ne tient que pour un rappel mot pour mot."
-        }
-      ],
-      "takeaway": "L'idempotency key identifie l'intention métier, pas la tentative ni l'appel du modèle."
+     "t": "Porter le nombre de tentatives du SDK de deux à six",
+     "ok": false,
+     "why": "Quelques secondes de plus couvrent une surcharge brève. Celle-ci dure depuis 25 minutes, donc on ajoute surtout du trafic perdu."
     },
     {
-      "id": "fiabilite-04",
-      "obj": [
-        "D2.1",
-        "A3.8"
-      ],
-      "type": "multi",
-      "level": 2,
-      "stem": "Tu relis le journal d'un client de l'API Claude pendant une matinée chargée. Tu cherches les cas où renvoyer la même requête, telle quelle et après une attente, a une vraie chance de réussir. Lesquels retiens-tu ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Un 429 avec le code `enforced_spend_limit_reached`",
-          "ok": false,
-          "why": "C'est le plafond de dépense mensuel. Attendre quelques secondes ne change rien : il faut demander un plafond plus haut ou attendre le mois suivant."
-        },
-        {
-          "t": "Un 429 avec l'en-tête `retry-after: 12`",
-          "ok": true,
-          "why": "Le quota par minute se reconstitue, et le serveur indique le délai. On attend au moins cette durée, puis on renvoie."
-        },
-        {
-          "t": "Un 200 avec `stop_reason: \"max_tokens\"`",
-          "ok": false,
-          "why": "La même limite coupera la même réponse. On relance avec une limite plus haute, ou on fait continuer."
-        },
-        {
-          "t": "Un 200 avec `stop_reason: \"refusal\"`",
-          "ok": false,
-          "why": "Le même modèle décline presque toujours la même requête. On change de modèle ou de prompt."
-        },
-        {
-          "t": "Un 529 `overloaded_error`",
-          "ok": true,
-          "why": "La surcharge est passagère et rien n'a été produit. Un petit nombre de tentatives, de plus en plus espacées, convient."
-        }
-      ],
-      "takeaway": "On renvoie à l'identique seulement ce que le temps peut réparer."
-    },
-    {
-      "id": "fiabilite-05",
-      "obj": [
-        "D2.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent garde 150 000 tokens d'historique, relus à 97 % depuis le cache sur Opus. Pendant une panne, ton routeur envoie peu à peu ses conversations vers Sonnet, qui a sa propre limite, réglée d'après les tokens comptés sur Opus. Dix minutes plus tard, Sonnet renvoie des 429 sur les tokens d'entrée par minute, au même nombre de requêtes. Quelle est la cause ?",
-      "options": [
-        {
-          "t": "Les deux modèles puisent dans la même limite, déjà entamée par Opus",
-          "ok": false,
-          "why": "Sonnet a la sienne. Ce serait la cause entre deux modèles d'un même groupe, comme Opus 5.6 et Opus 5.5."
-        },
-        {
-          "t": "L'historique n'est plus lu depuis le cache et compte en entier",
-          "ok": true,
-          "why": "Une entrée de cache appartient à un modèle. Chaque conversation arrive avec 150 000 tokens comptés, au lieu de quelques milliers."
-        },
-        {
-          "t": "Le trafic a monté trop vite et dépasse la hausse permise",
-          "ok": false,
-          "why": "Les conversations ont basculé peu à peu, et l'erreur cite les tokens par minute. Un bond soudain donnerait `ramp_limit_exceeded`."
-        },
-        {
-          "t": "Les retries du SDK multiplient les envois vers le modèle de secours",
-          "ok": false,
-          "why": "Le nombre de requêtes n'a pas changé. Ce serait la cause si une demande produisait plusieurs appels."
-        }
-      ],
-      "takeaway": "Dimensionne la cible de secours comme si le cache était vide, car il l'est au moment du fallback."
-    },
-    {
-      "id": "fiabilite-06",
-      "obj": [
-        "D2.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une banque utilise Claude sur un cloud, dans la seule région de son pays. Son contrat interdit d'envoyer les données ailleurs. Son contrôle interne a validé deux modèles pour cette tâche, un principal et un second. Le client attend la réponse au guichet. Comment le système doit-il réagir si le modèle principal tombe en panne ?",
-      "options": [
-        {
-          "t": "Essayer le même modèle dans une autre région, sinon mettre la demande en file",
-          "ok": false,
-          "why": "Une autre région sort du pays, ce que le contrat interdit, et le client attend au guichet. Ce serait juste pour un dossier à rendre le soir, avec deux régions permises."
-        },
-        {
-          "t": "Essayer le même modèle dans une autre région, sinon passer la main à un conseiller",
-          "ok": false,
-          "why": "Le conseiller est une bonne fin, mais une autre région sort du pays. Ce cran convient quand le contrat permet plusieurs régions."
-        },
-        {
-          "t": "Essayer le second modèle dans la même région, sinon mettre la demande en file",
-          "ok": false,
-          "why": "Le second modèle est permis, mais une file ne répond pas à un client qui attend. Elle convient quand la réponse peut arriver dans la journée."
-        },
-        {
-          "t": "Essayer le second modèle dans la même région, sinon passer la main à un conseiller",
-          "ok": true,
-          "why": "Les données restent dans le pays, et le second modèle est validé pour la tâche. S'il tombe aussi, le client ne peut pas attendre : une personne prend le relais."
-        }
-      ],
-      "takeaway": "Les contraintes désignent les crans permis : le lieu, les modèles validés, le délai. Saute ceux qu'une contrainte interdit."
-    },
-    {
-      "id": "fiabilite-07",
-      "obj": [
-        "D2.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Une équipe de défense informatique fait analyser ses journaux d'attaque par Claude. 4 % des réponses reviennent vides. Ces appels sont en HTTP 200, avec `stop_reason: \"refusal\"` et la catégorie `cyber`. Les demandes sont légitimes, et les mêmes échouent à chaque essai. Que mets-tu en place ?",
-      "options": [
-        {
-          "t": "Renvoyer les demandes refusées à un autre modèle déjà évalué",
-          "ok": true,
-          "why": "Le refusal dépend de la demande et du modèle. Chaque modèle a ses propres protections, donc un autre peut répondre."
-        },
-        {
-          "t": "Ouvrir un circuit breaker dès que 2 % des réponses sont vides",
-          "ok": false,
-          "why": "On couperait les 96 % de demandes qui marchent. Le circuit breaker répond à une panne du service, comme une série de 529."
-        },
-        {
-          "t": "Relever `max_tokens`, que le thinking épuise avant le texte",
-          "ok": false,
-          "why": "Le `stop_reason` vaudrait alors `max_tokens`. Ici, un classifier a décliné la demande."
-        },
-        {
-          "t": "Retirer du prompt la consigne d'écrire le raisonnement en entier",
-          "ok": false,
-          "why": "C'est le remède à un refusal de catégorie `reasoning_extraction`. La catégorie affichée est `cyber`."
-        }
-      ],
-      "takeaway": "Un refusal légitime se traite par un autre modèle, et se compte à part des erreurs."
-    },
-    {
-      "id": "fiabilite-08",
-      "obj": [
-        "A3.8"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Des analystes attendent à l'écran un rapport de plusieurs pages. Depuis que les rapports se sont allongés, aucun n'aboutit. Les trois tentatives de chaque demande s'arrêtent à 60,0 secondes, et les tokens de sortie s'envolent. Les demandes courtes passent bien sur le même modèle. Quel changement corrige le problème ?",
-      "options": [
-        {
-          "t": "Basculer vers le modèle de secours après deux échecs de suite",
-          "ok": false,
-          "why": "Le modèle répond bien aux demandes courtes, donc il n'est pas en panne. Le fallback convient à une série de 529."
-        },
-        {
-          "t": "Ajouter du jitter, pour que les tentatives ne partent pas ensemble",
-          "ok": false,
-          "why": "Une demande seule échoue aussi, toujours à la même durée. Le jitter sert quand beaucoup de clients reviennent en même temps."
-        },
-        {
-          "t": "Baisser `max_tokens`, pour que la réponse finisse avant la coupure",
-          "ok": false,
-          "why": "Le rapport serait tronqué, alors que les analystes l'attendent complet. À faire si un texte plus court suffisait."
-        },
-        {
-          "t": "Passer en streaming, et surveiller le silence entre deux événements",
-          "ok": true,
-          "why": "Un arrêt à 60,0 secondes pile trahit un timeout réglé de ton côté. Le streaming garde la connexion active et distingue une longue génération d'une panne."
-        }
-      ],
-      "takeaway": "Un timeout plus court que la génération transforme le retry en gaspillage garanti."
-    },
-    {
-      "id": "fiabilite-09",
-      "obj": [
-        "A3.8",
-        "D2.1"
-      ],
-      "type": "multi",
-      "level": 3,
-      "stem": "Une surcharge de six minutes a rendu Opus indisponible, avec des 529. Pendant ce temps, ton application a envoyé 27 fois plus de requêtes que d'habitude, puis a mis 40 minutes à se rétablir. La trace d'une demande montre trois tentatives du SDK, relancées trois fois par ton code, lui-même relancé trois fois par la gateway. Quelles mesures évitent cette situation ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Obéir à `retry-after` dans chacune des trois couches",
-          "ok": false,
-          "why": "Cet en-tête accompagne surtout un 429. Trois couches bien élevées multiplient encore les appels entre elles."
-        },
-        {
-          "t": "Garder les tentatives dans une seule couche, avec un délai global",
-          "ok": true,
-          "why": "3 × 3 × 3 font les 27 appels. Une seule couche bornée ramène la demande à trois."
-        },
-        {
-          "t": "Demander un usage tier supérieur, pour absorber les tentatives",
-          "ok": false,
-          "why": "Un 529 ne dépend pas de ton quota. Un usage tier plus haut laisserait passer encore plus d'appels perdus."
-        },
-        {
-          "t": "Joindre une idempotency key à chaque appel des trois couches",
-          "ok": false,
-          "why": "La clé évite qu'une action soit faite deux fois. Elle ne réduit pas le nombre d'appels à Claude."
-        },
-        {
-          "t": "Ouvrir un circuit breaker sur ce modèle, avec un mode dégradé",
-          "ok": true,
-          "why": "Une fois la panne établie, on cesse d'envoyer du trafic voué à l'échec. Le service réduit prend le relais, et la reprise se fait par paliers."
-        }
-      ],
-      "takeaway": "Les tentatives se multiplient d'une couche à l'autre. Une couche, un budget, un circuit breaker."
-    },
-    {
-      "id": "fiabilite-10",
-      "obj": [
-        "D2.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un extracteur lit des formulaires avec un schéma qui rend tous les champs obligatoires. Sur les formulaires d'entreprise, la case « date de naissance » est toujours vide. La plupart reviennent pourtant avec une date. Les autres finissent en `stop_reason: \"schema_enforcement_failed\"`, et une seconde tentative n'y change rien. Quelle correction convient ?",
-      "options": [
-        {
-          "t": "Autoriser `null` pour la date de naissance dans le schéma",
-          "ok": true,
-          "why": "Le schéma exige une valeur que ces formulaires n'ont pas. Le modèle l'invente ou échoue. Avec `null`, il peut dire qu'elle manque."
-        },
-        {
-          "t": "Relancer une troisième fois, avec un effort plus élevé",
-          "ok": false,
-          "why": "Réfléchir davantage ne fera pas apparaître la date. Une nouvelle tentative, une seule, convient à un échec isolé."
-        },
-        {
-          "t": "Relever `max_tokens`, pour que l'objet JSON soit complet",
-          "ok": false,
-          "why": "Le `stop_reason` serait `max_tokens` si la sortie avait été coupée. Ici, l'échec vient du schéma."
-        },
-        {
-          "t": "Extraire les champs en deux appels, avec deux schémas courts",
-          "ok": false,
-          "why": "Le second schéma exigerait encore la date. Le découpage aide quand l'entrée ou l'objet est trop gros."
-        }
-      ],
-      "takeaway": "Quand l'échec de schéma se répète, cherche une contradiction entre l'entrée et le schéma."
-    },
-    {
-      "id": "fiabilite-11",
-      "obj": [
-        "D2.1",
-        "A3.8"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un agent de veille utilise la recherche web exécutée côté serveur. Sa plateforme tombe, et ton routeur envoie le trafic vers un autre cloud, avec le même modèle. Toutes ses requêtes y reviennent en 400, alors que le contrôle hebdomadaire de cette cible était au vert. Quelle préparation aurait évité cette deuxième panne ?",
-      "options": [
-        {
-          "t": "Négocier sur l'autre cloud un quota calculé sans cache",
-          "ok": false,
-          "why": "Un quota trop bas donnerait des 429. Cette préparation est utile, mais elle ne rend pas une requête acceptable."
-        },
-        {
-          "t": "Conserver les blocs de thinking tels quels d'un cloud à l'autre",
-          "ok": false,
-          "why": "Un bloc illisible est écarté sans erreur. Le garder protège le raisonnement, pas l'acceptation de la requête."
-        },
-        {
-          "t": "Envoyer chaque semaine à l'autre cloud de vraies requêtes de l'agent",
-          "ok": true,
-          "why": "Le même modèle n'offre pas les mêmes fonctions partout. Une vraie requête aurait montré à froid que l'outil manquait."
-        },
-        {
-          "t": "Déplacer le trafic par paliers de 1 %, 10 %, puis 100 %",
-          "ok": false,
-          "why": "Les paliers évitent de surcharger une cible qui marche. Ici, la première requête aurait échoué comme les autres."
-        }
-      ],
-      "takeaway": "Même modèle ne veut pas dire mêmes fonctions. Un fallback se teste avec les requêtes réelles."
-    },
-    {
-      "id": "fiabilite-12",
-      "obj": [
-        "D2.1"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent de voyage appelle Claude et quatre outils externes. L'API d'un loueur de voitures est en panne depuis une heure, et chaque appel y attend son timeout de 20 secondes. Un seul circuit breaker compte ensemble les échecs de Claude et des outils. Il vient de s'ouvrir, et plus aucun client n'obtient de réponse, même pour un vol. Quelle correction convient ?",
-      "options": [
-        {
-          "t": "Relever le seuil du circuit, pour que le loueur ne suffise plus à l'ouvrir",
-          "ok": false,
-          "why": "L'agent répondrait de nouveau, mais chaque demande de voiture attendrait encore 20 secondes. Ce réglage aide quand le circuit s'ouvre sur quelques échecs isolés."
-        },
-        {
-          "t": "Donner un circuit à chaque outil, et un autre à chaque modèle de Claude",
-          "ok": true,
-          "why": "Le circuit du loueur s'ouvre seul. Claude apprend aussitôt que cet outil est indisponible, et continue avec les vols et les hôtels."
-        },
-        {
-          "t": "Retirer le circuit, et réessayer trois fois l'appel au loueur avec un backoff",
-          "ok": false,
-          "why": "Trois timeouts font une minute d'attente par demande, pour une API en panne depuis une heure. Le retry convient à un échec de quelques secondes."
-        },
-        {
-          "t": "Basculer l'agent vers un autre modèle dès que le circuit s'ouvre",
-          "ok": false,
-          "why": "Claude répond normalement, et le nouveau modèle appellerait le même loueur. Ce choix convient quand les échecs viennent du modèle, comme une série de 529."
-        }
-      ],
-      "takeaway": "Un circuit par cible qui peut tomber seule : un outil en panne coupe cet outil, pas l'agent."
+     "t": "Envoyer les requêtes à Haiku tant que la panne dure",
+     "ok": true,
+     "why": "Un 529 vient de la capacité du service, ici sur un modèle précis. Un autre modèle répond et ses evals sont bonnes : c'est le moment de basculer."
     }
-  ]
+   ],
+   "takeaway": "429 : agis sur ton débit. 529 qui dure : change de cible."
+  },
+  {
+   "id": "fiabilite-03",
+   "obj": [
+    "A3.8"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un agent règle des fournisseurs. Une facture se paie parfois en plusieurs échéances du même montant. Après un timeout de la banque, Claude redemande parfois le virement, avec un libellé un peu différent, et le fournisseur est payé deux fois. Quelle idempotency key ton code doit-il envoyer à la banque ?",
+   "options": [
+    {
+     "t": "L'identifiant du bloc `tool_use`",
+     "ok": false,
+     "why": "Quand Claude redemande le virement, le bloc a un nouvel identifiant, donc le doublon passe. Cette clé suffit quand seul ton harness relance."
+    },
+    {
+     "t": "Le numéro de la facture",
+     "ok": false,
+     "why": "La deuxième échéance porterait la même clé et ne serait jamais payée. Bonne clé quand une facture se règle en une seule fois."
+    },
+    {
+     "t": "Le numéro de la facture et le rang de l'échéance",
+     "ok": true,
+     "why": "La clé désigne l'intention métier. Elle ne change ni avec le libellé ni avec l'appel, et elle distingue deux échéances légitimes."
+    },
+    {
+     "t": "L'empreinte du bénéficiaire, du montant et du libellé",
+     "ok": false,
+     "why": "Le libellé change d'un appel à l'autre, donc l'empreinte aussi. Elle ne tient que pour un rappel mot pour mot."
+    }
+   ],
+   "takeaway": "L'idempotency key identifie l'intention métier, pas la tentative ni l'appel du modèle."
+  },
+  {
+   "id": "fiabilite-04",
+   "obj": [
+    "D2.1",
+    "A3.8"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "Tu relis le journal d'un client de l'API Claude pendant une matinée chargée. Tu cherches les cas où renvoyer la même requête, telle quelle et après une attente, a une vraie chance de réussir. Lesquels retiens-tu ? Choisis deux réponses.",
+   "options": [
+    {
+     "t": "Un 429 avec le code `enforced_spend_limit_reached`",
+     "ok": false,
+     "why": "C'est le plafond de dépense mensuel. Attendre quelques secondes ne change rien : il faut demander un plafond plus haut ou attendre le mois suivant."
+    },
+    {
+     "t": "Un 429 avec l'en-tête `retry-after: 12`",
+     "ok": true,
+     "why": "Le quota par minute se reconstitue, et le serveur indique le délai. On attend au moins cette durée, puis on renvoie."
+    },
+    {
+     "t": "Un 200 avec `stop_reason: \"max_tokens\"`",
+     "ok": false,
+     "why": "La même limite coupera la même réponse. On relance avec une limite plus haute, ou on fait continuer."
+    },
+    {
+     "t": "Un 200 avec `stop_reason: \"refusal\"`",
+     "ok": false,
+     "why": "Le même modèle décline presque toujours la même requête. On change de modèle ou de prompt."
+    },
+    {
+     "t": "Un 529 `overloaded_error`",
+     "ok": true,
+     "why": "La surcharge est passagère et rien n'a été produit. Un petit nombre de tentatives, de plus en plus espacées, convient."
+    }
+   ],
+   "takeaway": "On renvoie à l'identique seulement ce que le temps peut réparer."
+  },
+  {
+   "id": "fiabilite-05",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Un agent garde 150 000 tokens d'historique, relus à 97 % depuis le cache sur Opus. Pendant une panne, ton routeur envoie peu à peu ses conversations vers Sonnet, qui a sa propre limite, réglée d'après les tokens comptés sur Opus. Dix minutes plus tard, Sonnet renvoie des 429 sur les tokens d'entrée par minute, au même nombre de requêtes. Quelle est la cause ?",
+   "options": [
+    {
+     "t": "Les deux modèles puisent dans la même limite, déjà entamée par Opus",
+     "ok": false,
+     "why": "Sonnet a la sienne. Ce serait la cause entre deux modèles d'un même groupe, comme Opus 5.6 et Opus 5.5."
+    },
+    {
+     "t": "L'historique n'est plus lu depuis le cache et compte en entier",
+     "ok": true,
+     "why": "Une entrée de cache appartient à un modèle. Chaque conversation arrive avec 150 000 tokens comptés, au lieu de quelques milliers."
+    },
+    {
+     "t": "Le trafic a monté trop vite et dépasse la hausse permise",
+     "ok": false,
+     "why": "Les conversations ont basculé peu à peu, et l'erreur cite les tokens par minute. Un bond soudain donnerait `ramp_limit_exceeded`."
+    },
+    {
+     "t": "Les retries du SDK multiplient les envois vers le modèle de secours",
+     "ok": false,
+     "why": "Le nombre de requêtes n'a pas changé. Ce serait la cause si une demande produisait plusieurs appels."
+    }
+   ],
+   "takeaway": "Dimensionne la cible de secours comme si le cache était vide, car il l'est au moment du fallback."
+  },
+  {
+   "id": "fiabilite-06",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Une banque utilise Claude sur un cloud, dans la seule région de son pays. Son contrat interdit d'envoyer les données ailleurs. Son contrôle interne a validé deux modèles pour cette tâche, un principal et un second. Le client attend la réponse au guichet. Comment le système doit-il réagir si le modèle principal tombe en panne ?",
+   "options": [
+    {
+     "t": "Essayer le même modèle dans une autre région, sinon mettre la demande en file",
+     "ok": false,
+     "why": "Une autre région sort du pays, ce que le contrat interdit, et le client attend au guichet. Ce serait juste pour un dossier à rendre le soir, avec deux régions permises."
+    },
+    {
+     "t": "Essayer le même modèle dans une autre région, sinon passer la main à un conseiller",
+     "ok": false,
+     "why": "Le conseiller est une bonne fin, mais une autre région sort du pays. Ce cran convient quand le contrat permet plusieurs régions."
+    },
+    {
+     "t": "Essayer le second modèle dans la même région, sinon mettre la demande en file",
+     "ok": false,
+     "why": "Le second modèle est permis, mais une file ne répond pas à un client qui attend. Elle convient quand la réponse peut arriver dans la journée."
+    },
+    {
+     "t": "Essayer le second modèle dans la même région, sinon passer la main à un conseiller",
+     "ok": true,
+     "why": "Les données restent dans le pays, et le second modèle est validé pour la tâche. S'il tombe aussi, le client ne peut pas attendre : une personne prend le relais."
+    }
+   ],
+   "takeaway": "Les contraintes désignent les crans permis : le lieu, les modèles validés, le délai. Saute ceux qu'une contrainte interdit."
+  },
+  {
+   "id": "fiabilite-07",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Une équipe de défense informatique fait analyser ses journaux d'attaque par Claude. 4 % des réponses reviennent vides. Ces appels sont en HTTP 200, avec `stop_reason: \"refusal\"` et la catégorie `cyber`. Les demandes sont légitimes, et les mêmes échouent à chaque essai. Que mets-tu en place ?",
+   "options": [
+    {
+     "t": "Renvoyer les demandes refusées à un autre modèle déjà évalué",
+     "ok": true,
+     "why": "Le refusal dépend de la demande et du modèle. Chaque modèle a ses propres protections, donc un autre peut répondre."
+    },
+    {
+     "t": "Ouvrir un circuit breaker dès que 2 % des réponses sont vides",
+     "ok": false,
+     "why": "On couperait les 96 % de demandes qui marchent. Le circuit breaker répond à une panne du service, comme une série de 529."
+    },
+    {
+     "t": "Relever `max_tokens`, que le thinking épuise avant le texte",
+     "ok": false,
+     "why": "Le `stop_reason` vaudrait alors `max_tokens`. Ici, un classifier a décliné la demande."
+    },
+    {
+     "t": "Retirer du prompt la consigne d'écrire le raisonnement en entier",
+     "ok": false,
+     "why": "C'est le remède à un refusal de catégorie `reasoning_extraction`. La catégorie affichée est `cyber`."
+    }
+   ],
+   "takeaway": "Un refusal légitime se traite par un autre modèle, et se compte à part des erreurs."
+  },
+  {
+   "id": "fiabilite-08",
+   "obj": [
+    "A3.8"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Des analystes attendent à l'écran un rapport de plusieurs pages. Depuis que les rapports se sont allongés, aucun n'aboutit. Les trois tentatives de chaque demande s'arrêtent à 60,0 secondes, et les tokens de sortie s'envolent. Les demandes courtes passent bien sur le même modèle. Quel changement corrige le problème ?",
+   "options": [
+    {
+     "t": "Basculer vers le modèle de secours après deux échecs de suite",
+     "ok": false,
+     "why": "Le modèle répond bien aux demandes courtes, donc il n'est pas en panne. Le fallback convient à une série de 529."
+    },
+    {
+     "t": "Ajouter du jitter, pour que les tentatives ne partent pas ensemble",
+     "ok": false,
+     "why": "Une demande seule échoue aussi, toujours à la même durée. Le jitter sert quand beaucoup de clients reviennent en même temps."
+    },
+    {
+     "t": "Baisser `max_tokens`, pour que la réponse finisse avant la coupure",
+     "ok": false,
+     "why": "Le rapport serait tronqué, alors que les analystes l'attendent complet. À faire si un texte plus court suffisait."
+    },
+    {
+     "t": "Passer en streaming, et surveiller le silence entre deux événements",
+     "ok": true,
+     "why": "Un arrêt à 60,0 secondes pile trahit un timeout réglé de ton côté. Le streaming garde la connexion active et distingue une longue génération d'une panne."
+    }
+   ],
+   "takeaway": "Un timeout plus court que la génération transforme le retry en gaspillage garanti."
+  },
+  {
+   "id": "fiabilite-09",
+   "obj": [
+    "A3.8",
+    "D2.1"
+   ],
+   "type": "multi",
+   "level": 3,
+   "stem": "Une surcharge de six minutes a rendu Opus indisponible, avec des 529. Pendant ce temps, ton application a envoyé 27 fois plus de requêtes que d'habitude, puis a mis 40 minutes à se rétablir. La trace d'une demande montre trois tentatives du SDK, relancées trois fois par ton code, lui-même relancé trois fois par la gateway. Quelles mesures évitent cette situation ? Choisis deux réponses.",
+   "options": [
+    {
+     "t": "Obéir à `retry-after` dans chacune des trois couches",
+     "ok": false,
+     "why": "Cet en-tête accompagne surtout un 429. Trois couches bien élevées multiplient encore les appels entre elles."
+    },
+    {
+     "t": "Garder les tentatives dans une seule couche, avec un délai global",
+     "ok": true,
+     "why": "3 × 3 × 3 font les 27 appels. Une seule couche bornée ramène la demande à trois."
+    },
+    {
+     "t": "Demander un usage tier supérieur, pour absorber les tentatives",
+     "ok": false,
+     "why": "Un 529 ne dépend pas de ton quota. Un usage tier plus haut laisserait passer encore plus d'appels perdus."
+    },
+    {
+     "t": "Joindre une idempotency key à chaque appel des trois couches",
+     "ok": false,
+     "why": "La clé évite qu'une action soit faite deux fois. Elle ne réduit pas le nombre d'appels à Claude."
+    },
+    {
+     "t": "Ouvrir un circuit breaker sur ce modèle, avec un mode dégradé",
+     "ok": true,
+     "why": "Une fois la panne établie, on cesse d'envoyer du trafic voué à l'échec. Le service réduit prend le relais, et la reprise se fait par paliers."
+    }
+   ],
+   "takeaway": "Les tentatives se multiplient d'une couche à l'autre. Une couche, un budget, un circuit breaker."
+  },
+  {
+   "id": "fiabilite-10",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Un extracteur lit des formulaires avec un schéma qui rend tous les champs obligatoires. Sur les formulaires d'entreprise, la case « date de naissance » est toujours vide. La plupart reviennent pourtant avec une date. Les autres finissent en `stop_reason: \"schema_enforcement_failed\"`, et une seconde tentative n'y change rien. Quelle correction convient ?",
+   "options": [
+    {
+     "t": "Autoriser `null` pour la date de naissance dans le schéma",
+     "ok": true,
+     "why": "Le schéma exige une valeur que ces formulaires n'ont pas. Le modèle l'invente ou échoue. Avec `null`, il peut dire qu'elle manque."
+    },
+    {
+     "t": "Relancer une troisième fois, avec un effort plus élevé",
+     "ok": false,
+     "why": "Réfléchir davantage ne fera pas apparaître la date. Une nouvelle tentative, une seule, convient à un échec isolé."
+    },
+    {
+     "t": "Relever `max_tokens`, pour que l'objet JSON soit complet",
+     "ok": false,
+     "why": "Le `stop_reason` serait `max_tokens` si la sortie avait été coupée. Ici, l'échec vient du schéma."
+    },
+    {
+     "t": "Extraire les champs en deux appels, avec deux schémas courts",
+     "ok": false,
+     "why": "Le second schéma exigerait encore la date. Le découpage aide quand l'entrée ou l'objet est trop gros."
+    }
+   ],
+   "takeaway": "Quand l'échec de schéma se répète, cherche une contradiction entre l'entrée et le schéma."
+  },
+  {
+   "id": "fiabilite-11",
+   "obj": [
+    "D2.1",
+    "A3.8"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Un agent de veille utilise la recherche web exécutée côté serveur. Sa plateforme tombe, et ton routeur envoie le trafic vers un autre cloud, avec le même modèle. Toutes ses requêtes y reviennent en 400, alors que le contrôle hebdomadaire de cette cible était au vert. Quelle préparation aurait évité cette deuxième panne ?",
+   "options": [
+    {
+     "t": "Négocier sur l'autre cloud un quota calculé sans cache",
+     "ok": false,
+     "why": "Un quota trop bas donnerait des 429. Cette préparation est utile, mais elle ne rend pas une requête acceptable."
+    },
+    {
+     "t": "Conserver les blocs de thinking tels quels d'un cloud à l'autre",
+     "ok": false,
+     "why": "Un bloc illisible est écarté sans erreur. Le garder protège le raisonnement, pas l'acceptation de la requête."
+    },
+    {
+     "t": "Envoyer chaque semaine à l'autre cloud de vraies requêtes de l'agent",
+     "ok": true,
+     "why": "Le même modèle n'offre pas les mêmes fonctions partout. Une vraie requête aurait montré à froid que l'outil manquait."
+    },
+    {
+     "t": "Déplacer le trafic par paliers de 1 %, 10 %, puis 100 %",
+     "ok": false,
+     "why": "Les paliers évitent de surcharger une cible qui marche. Ici, la première requête aurait échoué comme les autres."
+    }
+   ],
+   "takeaway": "Même modèle ne veut pas dire mêmes fonctions. Un fallback se teste avec les requêtes réelles."
+  },
+  {
+   "id": "fiabilite-12",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un agent de voyage appelle Claude et quatre outils externes. L'API d'un loueur de voitures est en panne depuis une heure, et chaque appel y attend son timeout de 20 secondes. Un seul circuit breaker compte ensemble les échecs de Claude et des outils. Il vient de s'ouvrir, et plus aucun client n'obtient de réponse, même pour un vol. Quelle correction convient ?",
+   "options": [
+    {
+     "t": "Relever le seuil du circuit, pour que le loueur ne suffise plus à l'ouvrir",
+     "ok": false,
+     "why": "L'agent répondrait de nouveau, mais chaque demande de voiture attendrait encore 20 secondes. Ce réglage aide quand le circuit s'ouvre sur quelques échecs isolés."
+    },
+    {
+     "t": "Donner un circuit à chaque outil, et un autre à chaque modèle de Claude",
+     "ok": true,
+     "why": "Le circuit du loueur s'ouvre seul. Claude apprend aussitôt que cet outil est indisponible, et continue avec les vols et les hôtels."
+    },
+    {
+     "t": "Retirer le circuit, et réessayer trois fois l'appel au loueur avec un backoff",
+     "ok": false,
+     "why": "Trois timeouts font une minute d'attente par demande, pour une API en panne depuis une heure. Le retry convient à un échec de quelques secondes."
+    },
+    {
+     "t": "Basculer l'agent vers un autre modèle dès que le circuit s'ouvre",
+     "ok": false,
+     "why": "Claude répond normalement, et le nouveau modèle appellerait le même loueur. Ce choix convient quand les échecs viennent du modèle, comme une série de 529."
+    }
+   ],
+   "takeaway": "Un circuit par cible qui peut tomber seule : un outil en panne coupe cet outil, pas l'agent."
+  },
+  {
+   "id": "garde-fous-10",
+   "obj": [
+    "D2.1",
+    "D7.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "Un service explique des failles de sécurité à des développeurs. Sur une question légitime, Claude renvoie un HTTP 200 au contenu vide, avec `stop_reason: \"refusal\"` et la catégorie `cyber`. Le code relance cinq fois la même requête, puis affiche une erreur. Quel traitement convient ?",
+   "options": [
+    {
+     "t": "Augmenter `max_tokens`, puis relancer la requête une seule fois",
+     "ok": false,
+     "why": "Ce serait la correction si `stop_reason` valait `max_tokens`. Un refusal ne vient pas d'un manque de place."
+    },
+    {
+     "t": "Espacer les relances avec un backoff exponentiel et du jitter",
+     "ok": false,
+     "why": "Le backoff convient à une surcharge ou à un rate limit, que le temps résout. Ici, le contenu ne change pas d'un essai à l'autre."
+    },
+    {
+     "t": "Essayer un modèle de secours, et compter les refusals à part",
+     "ok": true,
+     "why": "Le même modèle refusera le plus souvent encore. Un autre peut traiter un faux positif, et le compteur révèle une dérive."
+    },
+    {
+     "t": "Retirer du prompt la demande de détailler le raisonnement, puis relancer",
+     "ok": false,
+     "why": "C'est le remède à la catégorie `reasoning_extraction`. La catégorie observée est `cyber`."
+    }
+   ],
+   "takeaway": "Un refusal est un résultat à traiter, pas une erreur à relancer."
+  }
+ ]
 }

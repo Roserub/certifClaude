@@ -159,7 +159,7 @@ Son défaut est l'opacité. Pour ton harness, `kubectl get` et `kubectl delete` 
 
 MCP se justifie par un **deuxième consommateur**, ou par un fournisseur qui le maintient déjà. Il permet aussi une gouvernance commune : une allowlist, une gateway, un journal. Son coût est un service de plus à exploiter, à versionner et à sécuriser.
 
-Cette gouvernance commune demande un serveur **distant**, tenu par une équipe. En stdio, le serveur est un processus lancé par chaque client : chaque poste ou chaque agent a sa copie, sa version et son journal. Donne aussi à chaque agent son propre compte. Le journal dit alors lequel a lu quoi, et chacun ne voit que ses données. Les détails sont dans [les bases](#/m/mcp-bases) et [la production](#/m/mcp-prod-changements).
+Cette gouvernance commune demande un serveur **distant**, tenu par une équipe. En stdio, le serveur est un processus lancé par chaque client : chaque poste ou chaque agent a sa copie, sa version et son journal. Donne aussi à chaque agent son propre compte. Le journal dit alors lequel a lu quoi, et chacun ne voit que ses données. Les détails sont dans [les bases](#/m/mcp-bases) et [la production](#/m/mcp-production).
 
 ::: note Écris la logique une fois
 Le choix n'est pas définitif si la logique est bien rangée. Mets l'accès au système et ses contrôles dans une bibliothèque ou un service. L'outil natif, la CLI et le MCP server deviennent trois façades minces sur le même code. Commence par la façade dont tu as besoin aujourd'hui.
@@ -175,7 +175,7 @@ En anglais, *agent-to-agent* désigne deux agents qui se parlent, et *agent hand
 - **les contraintes** : arriver à Lisbonne avant 18 h, avec un bagage en soute ;
 - **le résultat attendu** : un nouveau vol confirmé, ou un refus motivé.
 
-L'agent de voyages ne transmet ni toute la conversation, ni les données de paiement. Ne confonds pas avec l'[*operational handoff*, qui remet un système à une équipe](#/m/adr-handoff).
+L'agent de voyages ne transmet ni toute la conversation, ni les données de paiement. Ne confonds pas avec l'[*operational handoff*, qui remet un système à une équipe](#/m/handoff).
 
 ```matrix
 title: L'agent-to-agent commence quand l'autre côté raisonne et répond de ses actes

@@ -1,0 +1,317 @@
+{
+ "embleme": "pont",
+ "minute": [
+  {
+   "dessin": "serveur",
+   "devant": "MCP server en production : ses trois obligations ?"
+  },
+  {
+   "dessin": "pont",
+   "devant": "Le tunnel ouvre un chemin. Que n'ouvre-t-il pas ?"
+  },
+  {
+   "dessin": "etiquette",
+   "devant": "Serveurs, outils, hôtes : qui filtre quoi ?"
+  },
+  {
+   "dessin": "oeil",
+   "devant": "Le signal le plus trompeur, sans la moindre erreur ?"
+  },
+  {
+   "dessin": "fourche",
+   "devant": "Même modèle ailleurs : le secours marche-t-il ?"
+  }
+ ],
+ "portes": {
+  "ce-qui-change-quand-mcp-passe-en-production": {
+   "dessin": "serveur",
+   "accroche": "Hier un outil perso, demain des centaines de gens",
+   "lien": "Sur ton poste tout est simple. En production, trois questions surgissent.",
+   "voir": {
+    "q": "Qu'est-ce qui change en production ?",
+    "signes": [
+     [
+      "Atteindre",
+      "prise"
+     ],
+     [
+      "Autoriser",
+      "badge"
+     ],
+     [
+      "Voir",
+      "oeil"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Comment l'atteindre",
+      "s": "Un serveur privé demande un chemin réseau : exposition publique, tunnel, ou un client MCP chez toi.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Qui peut l'appeler",
+      "s": "Le serveur vérifie lui-même le token : son destinataire (audience) et les actions permises (scopes).",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Voir ce qui va mal",
+      "s": "Un outil peut cesser d'être appelé sans aucune erreur. Chaque appel laisse une trace, avec la version de l'outil.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un MCP server de production est un service HTTP sans état (depuis la révision 2026-07-28), qui vérifie les tokens et trace chaque appel.",
+     "Une requête interrompue se renvoie : une idempotency key évite de traiter deux fois la même écriture."
+    ],
+    "schema": true
+   }
+  },
+  "atteindre-un-serveur-prive": {
+   "dessin": "porte",
+   "accroche": "Aucun port ouvert, et ça passe quand même",
+   "lien": "Première question : comment un agent qui tourne chez Anthropic atteint-il ton réseau ?",
+   "voir": {
+    "q": "Aucun flux entrant permis : quel montage ?",
+    "signes": [
+     [
+      "Publique",
+      "web"
+     ],
+     [
+      "Tunnel",
+      "pont"
+     ],
+     [
+      "Chez toi",
+      "maison"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "URL publique filtrée",
+      "s": "Il faut un point d'entrée exposé, et le filtre d'adresses ne prouve pas qui appelle : tous les clients d'Anthropic les partagent.",
+      "non": [
+       0
+      ]
+     },
+     {
+      "b": "Tunnel MCP",
+      "s": "La connexion part de ton réseau, sans port entrant. OAuth reste obligatoire sur chaque serveur derrière lui.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Client MCP chez toi",
+      "s": "Nécessaire si le connector est impossible : Bedrock, Vertex géré par Google, serveur stdio ou exigence ZDR.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Un tunnel règle le chemin réseau, jamais l'autorisation : le serveur vérifie toujours le token OAuth.",
+     "Le MCP connector (API Messages, bêta) exige une plateforme qui le propose, un serveur distant en https et aucune exigence de zero data retention."
+    ],
+    "schema": true
+   }
+  },
+  "qui-a-le-droit-trois-allowlists": {
+   "dessin": "etiquette",
+   "accroche": "« github » n'est qu'une étiquette",
+   "lien": "Le chemin existe. Reste à n'ouvrir que ce qu'il faut, à trois étages.",
+   "voir": {
+    "q": "Cet outil ou serveur est-il bloqué ?",
+    "signes": [
+     [
+      "Serveurs",
+      "serveur"
+     ],
+     [
+      "Outils",
+      "outils"
+     ],
+     [
+      "Hôtes",
+      "web"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Serveur nommé « github »",
+      "s": "serverName n'est pas un contrôle : chacun choisit ce nom. Identifie le serveur par serverUrl ou serverCommand.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "delete_record ajouté",
+      "s": "Avec la configuration par défaut tout outil est actif. Mets default_config à enabled: false et active chaque outil par son nom.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Faute de frappe",
+      "s": "Le connector accepte un nom d'outil inconnu sans erreur : compare au démarrage la liste attendue à la liste reçue.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Hôte hors liste",
+      "s": "En réseau limited d'un environnement Managed Agents, ajoute chaque hôte MCP ou allow_mcp_servers. Sans réglage, tout est ouvert.",
+      "oui": [
+       2
+      ]
+     }
+    ],
+    "retenir": [
+     "Trois étages : poste (serveurs), agent (outils), réseau (hôtes). Refuse tout par défaut, autorise par nom exact.",
+     "Dans les managed settings, allowManagedMcpServersOnly empêche chacun d'élargir la liste."
+    ],
+    "schema": true
+   }
+  },
+  "voir-ce-qui-se-passe": {
+   "dessin": "oeil",
+   "accroche": "Zéro erreur, zéro appel : là, inquiète-toi",
+   "lien": "Les accès sont réglés. Il faut maintenant voir quand quelque chose change sans rien casser.",
+   "voir": {
+    "q": "Quel signal regarder ?",
+    "signes": [
+     [
+      "Erreurs",
+      "attention"
+     ],
+     [
+      "Appels",
+      "telephone"
+     ],
+     [
+      "Taille",
+      "pile"
+     ],
+     [
+      "Cache",
+      "perle"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "isError monte sur un outil",
+      "s": "Le schéma ou les droits ont sans doute changé côté serveur.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Plus aucun appel, sans erreur",
+      "s": "L'outil a été renommé, retiré ou mal décrit : compare sa définition à celle d'hier. C'est le signal le plus trompeur.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Résultats deux fois plus gros",
+      "s": "La pagination a disparu : chaque appel remplit davantage le contexte.",
+      "oui": [
+       2
+      ]
+     },
+     {
+      "b": "Cache réécrit à chaque tour",
+      "s": "La liste d'outils ou le system prompt change pendant les conversations.",
+      "oui": [
+       3
+      ]
+     }
+    ],
+    "retenir": [
+     "Mets une alerte sur la disparition des appels à un outil habituel, pas seulement sur ses échecs.",
+     "Trace l'identité, la version de l'agent, le nom et la version de l'outil, et passe l'identifiant de trace avec traceparent."
+    ]
+   }
+  },
+  "gateway-routing-et-parite-entre-plateformes": {
+   "dessin": "prise",
+   "accroche": "Même modèle en face, mais pas les mêmes fonctions",
+   "lien": "Dernier choix d'infrastructure : par où passe l'appel, et vers quelle plateforme basculer.",
+   "voir": {
+    "q": "Bedrock comme fallback : ça tient ?",
+    "signes": [
+     [
+      "Ça tient",
+      "ok"
+     ],
+     [
+      "Ça bloque",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Agent avec MCP connector",
+      "s": "Non : Bedrock ne l'a pas. Il faut un client MCP dans ton code, puis des tests sur chaque plateforme.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Client MCP chez toi",
+      "s": "Ton code appelle les serveurs et passe des outils ordinaires, que Bedrock accepte. Les tests prouvent la parité.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Gateway qui lit X-Api-Key",
+      "s": "Une version majeure de SDK envoie la clé dans Authorization : erreur 401. La gateway doit laisser passer l'inconnu.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "Une seule fonction indispensable absente écarte une plateforme. Parité : mêmes tests, vrais outils, avant d'en faire un fallback.",
+     "Sur Google Cloud, demande qui gère la plateforme : l'offre gérée par Anthropic a les fonctions absentes de celle gérée par Google."
+    ]
+   }
+  },
+  "pieges-d-examen": {
+   "dessin": "attention",
+   "lien": "Avant le quiz, repère les phrases qui confondent un chemin et un droit."
+  }
+ },
+ "indices": {
+  "mcpp-01": "atteindre-un-serveur-prive",
+  "mcpp-14": "atteindre-un-serveur-prive",
+  "mcpp-02": "voir-ce-qui-se-passe",
+  "mcpp-07": "qui-a-le-droit-trois-allowlists",
+  "mcpp-09": "qui-a-le-droit-trois-allowlists",
+  "mcpp-15": "qui-a-le-droit-trois-allowlists",
+  "mcpp-08": "gateway-routing-et-parite-entre-plateformes",
+  "mcpp-13": "gateway-routing-et-parite-entre-plateformes",
+  "mcpp-12": "ce-qui-change-quand-mcp-passe-en-production"
+ },
+ "moqueries": [
+  "Le tunnel était ouvert. Pas la bonne porte.",
+  "Refusée par l'allowlist.",
+  "Erreur 401 sur cette réponse.",
+  "Aucun appel, aucune erreur, aucun point.",
+  "Réponse hors de la plage permise.",
+  "Même modèle, mais pas la même plateforme."
+ ],
+ "bravos": [
+  "Token vérifié, audience correcte.",
+  "Le pont tient, même un samedi.",
+  "Parité prouvée des deux côtés."
+ ]
+}

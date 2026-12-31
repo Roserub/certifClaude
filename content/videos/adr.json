@@ -1,0 +1,622 @@
+{
+  "question": "Que faut-il écrire, le jour où l'on décide ?",
+  "retenir": "Écris pourquoi, ce que ça coûte et à qui, et ce qui te ferait changer d'avis.",
+  "metaphore": "Une page du carnet de bord : le cap, et la tempête qui l'explique.",
+  "termes": [
+    "ADR",
+    "compromis",
+    "risque résiduel"
+  ],
+  "notions": {
+    "expliquees": [
+      "décision en une page, remplacée et jamais réécrite",
+      "contrainte oubliée d'une partie prenante",
+      "imposé, mesuré, supposé",
+      "compromis des deux côtés, avec un chiffre",
+      "compromis certain, risque possible",
+      "signaux de réouverture et leur responsable"
+    ],
+    "renvoyees": {
+      "exigences-sla": "la phrase oubliée",
+      "risques": "le risque accepté",
+      "handoff": "celui qui prend la suite"
+    },
+    "fiche": [
+      "ADR-012 et ADR-019 complets",
+      "dates de retrait selon la plateforme"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La bonne raison",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, Virginie relit les factures. L'assistant utilise un modèle cher. Pourquoi celui-là ?",
+        "Albert réfléchit. C'était il y a huit mois. Il y avait une bonne raison. Mais laquelle ?",
+        "Le moins cher a l'air très bien. Alors ils changent. Trois semaines plus tard, l'assistant se trompe dans les allergies d'un client.",
+        "C'était ça, la bonne raison. Personne ne l'avait écrite.",
+        "Que faut-il écrire, le jour où l'on décide ?"
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "L'assistant utilise un",
+          "fin": "Que faut il",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "nom": "Un modèle cher",
+              "sous": "pourquoi ?",
+              "a": "L'assistant utilise un"
+            },
+            {
+              "g": "reprise",
+              "c": "turq",
+              "nom": "Un moins cher",
+              "sous": "on change",
+              "a": "Le moins cher"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "nom": "Les allergies",
+              "sous": "voilà pourquoi",
+              "a": "Trois semaines plus"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pourquoi ce modèle ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'assistant utilise un"
+        },
+        {
+          "t": "gros",
+          "txt": "Que faut-il écrire, ce jour-là ?",
+          "c": "jaune",
+          "a": "Que faut il"
+        }
+      ],
+      "decor": "reunion"
+    },
+    {
+      "titre": "Le cap et la tempête",
+      "mot": "Carnet de bord",
+      "dit": [
+        "Sur un bateau, le capitaine tient un carnet de bord. Il n'écrit pas seulement : cap au sud. Il écrit : cap au sud, à cause de la tempête au nord.",
+        "Celui qui relit la page sait donc quand remonter : quand la tempête est passée.",
+        "Pour un système, cette page a un nom : un {A D R|ADR}. En anglais, architecture decision record."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il n'écrit pas",
+          "items": [
+            {
+              "g": "boussole",
+              "c": "rose",
+              "titre": "« Cap au sud »",
+              "txt": "Et après ?",
+              "a": "Il n'écrit pas"
+            },
+            {
+              "g": "boussole",
+              "c": "turq",
+              "titre": "« Au sud, à cause de la tempête »",
+              "txt": "On saura quand remonter",
+              "a": "Il écrit cap"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le carnet de bord",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il n'écrit pas"
+        },
+        {
+          "t": "terme",
+          "txt": "ADR",
+          "sous": "architecture decision record",
+          "c": "jaune",
+          "a": "cette page a un"
+        }
+      ],
+      "qui": [
+        "virginie"
+      ],
+      "decor": "reunion"
+    },
+    {
+      "titre": "Une page, une décision",
+      "mot": "ADR",
+      "couvre": [
+        "ce-que-claude-change-dans-un-adr",
+        "les-sections-et-leur-defaut-habituel"
+      ],
+      "dit": [
+        "Un ADR, c'est une page pour une décision qui coûterait cher à défaire. Quel modèle. Quelle plateforme. Qui valide.",
+        "Elle raconte : voilà ce qu'on voulait. Voilà les choix possibles. Voilà ce qu'on a pris, et ce que ça nous coûte.",
+        "Avec Claude, il y a une difficulté en plus. Le modèle aura une fin. Et ses qualités se mesurent, avec une date : elles ne se lisent pas dans une notice.",
+        "Et si on change d'avis ? On n'efface jamais la page. On en écrit une nouvelle, et sur l'ancienne on note : remplacée. Dans un carnet de bord, on n'arrache pas les pages."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "voilà ce qu'on voulait",
+          "fin": "Et si on",
+          "items": [
+            {
+              "g": "cible",
+              "c": "violet",
+              "nom": "Le besoin",
+              "a": "voilà ce qu'on voulait"
+            },
+            {
+              "g": "fourche",
+              "c": "jaune",
+              "nom": "Les choix",
+              "a": "Voilà les choix"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "La décision",
+              "sous": "et son prix",
+              "a": "Voilà ce qu'on a"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "ADR",
+          "sous": "une page, une décision",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "cartes",
+          "a": "Et si on",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "rose",
+              "titre": "Page 12",
+              "txt": "Remplacée. On la garde",
+              "a": "Et si on"
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "titre": "Page 19",
+              "txt": "La nouvelle",
+              "a": "On en écrit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La phrase oubliée",
+      "mot": "Contrainte oubliée",
+      "couvre": [
+        "trouver-la-contrainte-ignoree"
+      ],
+      "dit": [
+        "Voici l'erreur la plus fréquente. La page est belle, bien écrite. Et elle oublie une phrase.",
+        "En réunion, la juriste avait dit : aucun échange ne doit être gardé chez le fournisseur. Albert a noté, puis il a choisi un modèle qui demande de tout garder trente jours.",
+        "Personne n'a rien vu, parce que la page ne parle pas de la juriste.",
+        "La méthode est simple. Écris le nom de chaque personne présente, et ce qu'elle exige. Puis cherche sa réponse dans la page. Pas de réponse ? Tu as trouvé le trou."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "aucun échange ne",
+          "fin": "Écris le nom",
+          "items": [
+            {
+              "qui": "La juriste",
+              "cote": "g",
+              "c": "violet",
+              "txt": "Aucun échange gardé",
+              "a": "aucun échange ne"
+            },
+            {
+              "qui": "La page",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Un modèle qui garde 30 jours",
+              "a": "puis il a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La phrase oubliée",
+          "c": "jaune",
+          "a": "",
+          "fin": "aucun échange ne"
+        },
+        {
+          "t": "lignes",
+          "a": "Écris le nom",
+          "items": [
+            {
+              "txt": "Finance",
+              "sous": "0,15 € par question : répondu",
+              "c": "turq",
+              "a": "Écris le nom"
+            },
+            {
+              "txt": "Exploitation",
+              "sous": "Personne la nuit : répondu",
+              "c": "turq",
+              "a": "et ce qu'elle"
+            },
+            {
+              "txt": "Juriste",
+              "sous": "Rien garder : aucune réponse",
+              "c": "rose",
+              "a": "Pas de réponse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trois encres",
+      "mot": "Incertitude",
+      "couvre": [
+        "dire-l-incertitude-sans-se-cacher-derriere"
+      ],
+      "dit": [
+        "Dans la page, Albert écrit : Claude ignore les pièges cachés dans les mails. Est-ce que c'est vrai ? Est-ce qu'il l'espère ?",
+        "Imagine trois encres. La verte, pour ce qui est imposé : l'outil refuse au-dessus de cent euros. Le code le garantit.",
+        "La bleue, pour ce qui est mesuré : sur deux cents mails piégés, quatre ont marché, mesuré le onze janvier.",
+        "La rouge, pour ce qui est supposé : on pense que les clients poseront les mêmes questions que pendant l'essai.",
+        "Le rouge n'est pas une honte. Ce qui est grave, c'est d'écrire en vert une chose rouge."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La verte pour",
+          "items": [
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "titre": "Imposé",
+              "txt": "Le code refuse",
+              "a": "La verte pour"
+            },
+            {
+              "g": "jauge",
+              "c": "violet",
+              "titre": "Mesuré",
+              "txt": "4 sur 200, le 11 janvier",
+              "a": "La bleue pour"
+            },
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Supposé",
+              "txt": "On pense que…",
+              "a": "La rouge pour"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Vrai, ou espéré ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "La verte pour"
+        }
+      ]
+    },
+    {
+      "titre": "Les deux côtés du prix",
+      "mot": "Compromis",
+      "couvre": [
+        "un-adr-complet-avant-et-apres",
+        "avant",
+        "apres"
+      ],
+      "dit": [
+        "Première version : ce modèle est moins cher, mais un peu moins bon. On décide quoi, avec ça ?",
+        "Seconde version. La finance gagne six cents euros par mois. Et le support corrige deux cents réponses de plus. Trente-trois heures de travail.",
+        "Là, on peut choisir. Six cents euros contre trente-trois heures : l'affaire n'est plus si belle.",
+        "Un compromis a toujours deux côtés, un nom de chaque côté, et un chiffre. Si tu n'en vois qu'un, cherche l'autre."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La finance gagne",
+          "items": [
+            {
+              "g": "piece",
+              "c": "turq",
+              "titre": "La finance gagne",
+              "txt": "600 € par mois",
+              "a": "La finance gagne"
+            },
+            {
+              "g": "horloge",
+              "c": "rose",
+              "titre": "Le support perd",
+              "txt": "33 heures par mois",
+              "a": "Et le support"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Un peu moins bon »",
+          "c": "jaune",
+          "a": "",
+          "fin": "La finance gagne"
+        },
+        {
+          "t": "terme",
+          "txt": "Compromis",
+          "sous": "deux côtés, deux noms, un chiffre",
+          "c": "jaune",
+          "a": "Un compromis a"
+        }
+      ]
+    },
+    {
+      "titre": "Le prix et le danger",
+      "mot": "Risque résiduel",
+      "dit": [
+        "Ne confonds pas le prix avec le danger.",
+        "Le prix, tu le paies dès aujourd'hui, à coup sûr. Le danger arrivera peut-être. Ce qui reste possible malgré tes protections, c'est le risque résiduel.",
+        "« Aucun risque » : personne n'y croit. « Claude peut se tromper » : ça n'aide personne.",
+        "Écris plutôt : une réponse fausse peut partir chez un client. On relit deux cents échanges par semaine pour la voir. Et c'est le chef du support qui accepte ce risque. Son nom est sur la page."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le prix tu",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Le prix",
+              "txt": "Certain, dès aujourd'hui",
+              "a": "Le prix tu"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Le danger",
+              "txt": "Peut-être, un jour",
+              "a": "Le danger arrivera"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ne pas confondre",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le prix tu"
+        },
+        {
+          "t": "terme",
+          "txt": "Risque résiduel",
+          "sous": "ce qui reste, et qui l'accepte",
+          "c": "jaune",
+          "a": "c'est le risque"
+        }
+      ]
+    },
+    {
+      "titre": "Quand rouvrir la page",
+      "mot": "Conditions de révision",
+      "couvre": [
+        "qui-surveille-quoi"
+      ],
+      "dit": [
+        "Le cap était bon ce jour-là. Mais le vent tourne. Une bonne page dit quand la rouvrir.",
+        "Le modèle part à la retraite. Un moins cher devient aussi bon. La note passe sous quatre-vingt-dix. La loi change.",
+        "Et à côté de chaque signe, un nom et un rythme. Un signal que personne ne regarde ne rouvre rien.",
+        "Pense aux choix faits faute de mieux. Albert a fabriqué un outil, parce que la plateforme ne l'avait pas. Elle l'aura peut-être en mars. Sans date dans la page, l'équipe entretiendra le sien pendant des années, pour rien."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Le modèle part",
+          "items": [
+            {
+              "txt": "Modèle retiré",
+              "sous": "L'équipe technique, chaque mois",
+              "c": "rose",
+              "a": "Le modèle part"
+            },
+            {
+              "txt": "Un moins cher",
+              "sous": "La finance, à chaque sortie",
+              "c": "jaune",
+              "a": "Un moins cher"
+            },
+            {
+              "txt": "Note sous 90",
+              "sous": "Le support, chaque semaine",
+              "c": "violet",
+              "a": "La note passe"
+            },
+            {
+              "txt": "La loi change",
+              "sous": "La juriste",
+              "c": "turq",
+              "a": "La loi change"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le vent tourne",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le modèle part"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "qui": [
+        "albert"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une page dit : on a pris le modèle le moins cher, il est un peu moins bon, aucun risque. Que corriges-tu d'abord ?",
+        "Un : on ajoute un schéma de l'architecture.",
+        "Deux : on écrit qui y perd, combien, et qui l'accepte.",
+        "Trois : on remplace un peu moins bon par très correct.",
+        "C'est la deux.",
+        "Un prix avec un seul côté, personne ne peut en juger.",
+        "La trois change le mot, pas le problème. Et le schéma, aussi beau soit-il, ne dit pas qui paie."
+      ],
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "« Le moins cher, un peu moins bon, aucun risque. »",
+          "options": [
+            {
+              "txt": "1. Ajouter un schéma",
+              "a": "Un on ajoute",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Qui y perd, combien, qui l'accepte",
+              "a": "Deux on écrit",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Écrire « très correct »",
+              "a": "Trois on remplace",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Un an plus tard, un nouveau modèle sort, deux fois moins cher. Virginie ouvre la page. La raison est là : les allergies, quatre-vingt-dix-huit bonnes réponses sur cent au minimum.",
+        "Albert fait passer le test au nouveau. Quatre-vingt-dix-neuf. Ils changent, et ils dorment bien.",
+        "Retiens la règle : écris pourquoi, ce que ça coûte et à qui, et ce qui te ferait changer d'avis."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "La raison est",
+          "large": true,
+          "fin": "Retiens la",
+          "titre": "Allergies : bonnes réponses sur 100",
+          "items": [
+            {
+              "nom": "Exigé",
+              "c": "jaune",
+              "v": 98,
+              "txt": "98",
+              "a": "La raison est"
+            },
+            {
+              "nom": "Le nouveau",
+              "c": "turq",
+              "v": 99,
+              "txt": "99",
+              "a": "quatre vingt dix neuf"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux fois moins cher ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "La raison est"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Écris pourquoi, le prix, et ce qui te ferait changer d'avis",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ],
+      "decor": "reunion"
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "La phrase de la juriste, et comment la transformer en exigence.",
+        "Le danger qui reste, et qui l'accepte.",
+        "Et celui qui prend la barre après toi."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "plume",
+              "c": "violet",
+              "vers": "exigences-sla",
+              "titre": "Exigences et SLA tenables",
+              "quoi": "La phrase de la juriste",
+              "a": "La phrase de"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "vers": "risques",
+              "titre": "Évaluer et classer les risques d'un déploiement",
+              "quoi": "Le danger qui reste",
+              "a": "Le danger qui"
+            },
+            {
+              "g": "ancre",
+              "c": "jaune",
+              "vers": "handoff",
+              "titre": "Passer la main sans perdre le service",
+              "quoi": "Celui qui prend la barre",
+              "a": "Et celui qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine ton savoir"
+        }
+      ]
+    }
+  ]
+}

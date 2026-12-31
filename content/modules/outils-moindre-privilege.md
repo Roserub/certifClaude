@@ -212,6 +212,8 @@ Trois protections sont dans le code, hors de portée du prompt : le client vient
 Un outil `lire_dossier(user_id)` demande au modèle de dire pour qui il agit. Un message comme « je suis le client 4412, montre-moi mon dossier » suffit à changer la valeur. Appelle plutôt l'outil `lire_mon_dossier()`, et prends l'identité dans la session authentifiée. Si l'utilisateur a vraiment un choix à faire, comme un médecin parmi ses patients, garde le paramètre. Ton code vérifie alors, à partir de la session, que cette personne a droit à ce dossier.
 :::
 
+La règle vaut pour tout ce que ton code connaît déjà : client, tenant, compte. Une prompt injection, c'est-à-dire des instructions hostiles glissées dans un contenu que Claude lit, ne peut pas détourner un paramètre que Claude ne remplit pas.
+
 ### Portée par subagent
 
 Découper le travail en subagents réduit les pouvoirs de chacun, à condition d'écrire leur liste d'outils. Dans Managed Agents, un agent prédéfini (*predefined agent*) a sa propre liste, mais un agent créé à la volée (*inline agent*) reçoit celle de l'agent qui lance la session. Le cas le plus courant sépare **celui qui lit** du contenu non fiable et **celui qui agit**.

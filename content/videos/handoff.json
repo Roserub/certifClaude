@@ -1,0 +1,701 @@
+{
+ "question": "Que faut-il laisser à celui qui prend la suite ?",
+ "retenir": "Écris ce qui est normal, ce qu'il faut faire et qui décide. Puis fais faire les gestes à celui qui reprend, pendant que tu es encore là.",
+ "metaphore": "L'équipage qui change au port : on montre, puis on laisse la barre.",
+ "termes": [
+  "handoff",
+  "compte de service",
+  "runbook",
+  "rollback",
+  "refusal"
+ ],
+ "notions": {
+  "expliquees": [
+   "test de 3 heures du matin",
+   "valeur normale d'une mesure",
+   "secrets référencés, jamais copiés",
+   "compte de service et bascule",
+   "hypothèses implicites",
+   "manifeste de version, dont le cache",
+   "pannes propres à Claude",
+   "élément bloquant",
+   "gestes faits par l'équipe qui reçoit"
+  ],
+  "renvoyees": {
+   "adr": "la page qui dit pourquoi",
+   "incidents": "la nuit où ça casse",
+   "monitoring": "ce qui est normal"
+  },
+  "fiche": [
+   "tableau du dossier de handoff",
+   "usage tier, 429 et 400",
+   "identifiants de modèle et de Skill",
+   "checklist"
+  ]
+ },
+ "plans": [
+  {
+   "titre": "Trois heures du matin",
+   "mot": "Le problème",
+   "dit": [
+    "Trois heures du matin. Le téléphone de Léon sonne. L'assistant du Raclette Palace refuse la moitié des questions.",
+    "Albert l'a construit. Et Albert est en montagne, sans réseau.",
+    "Léon ouvre le dossier qu'il a laissé. Une seule ligne : tout fonctionne bien.",
+    "Que faut-il laisser à celui qui prend la suite ?"
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "le telephone",
+     "items": [
+      {
+       "g": "telephone",
+       "c": "rose",
+       "titre": "Léon",
+       "txt": "Une demande sur deux refusée",
+       "a": "le telephone"
+      },
+      {
+       "g": "soleil",
+       "c": "violet",
+       "titre": "Albert",
+       "txt": "En montagne",
+       "a": "albert l"
+      },
+      {
+       "g": "dossier",
+       "c": "jaune",
+       "titre": "Le dossier",
+       "txt": "« Tout fonctionne bien »",
+       "a": "leon ouvre"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "3 h du matin",
+     "c": "jaune",
+     "a": "",
+     "fin": "le telephone"
+    }
+   ]
+  },
+  {
+   "titre": "L'équipage change au port",
+   "mot": "Handoff",
+   "dit": [
+    "Sur un bateau, l'équipage change au port. Celui qui part ne dit pas : tout va bien, bonne chance.",
+    "Il montre le moteur, les canots, la voile qui coince. Puis il laisse l'autre tenir la barre, pendant qu'il est encore à bord.",
+    "Pour un système, ce passage de relais s'appelle le handoff."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Il montre le",
+     "items": [
+      {
+       "g": "dossier",
+       "c": "violet",
+       "titre": "Il montre",
+       "txt": "Le moteur, la voile qui coince",
+       "a": "Il montre le"
+      },
+      {
+       "g": "ancre",
+       "c": "jaune",
+       "titre": "Il laisse la barre",
+       "txt": "Et il reste à bord",
+       "a": "Puis il laisse"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "« Tout va bien, bonne chance »",
+     "c": "rose",
+     "a": "",
+     "fin": "Il montre le"
+    },
+    {
+     "t": "terme",
+     "txt": "Handoff",
+     "sous": "passer la main, sans rien perdre",
+     "c": "jaune",
+     "a": "ce passage de"
+    }
+   ],
+   "qui": [
+    "albert",
+    "leon"
+   ],
+   "decor": "bureau"
+  },
+  {
+   "titre": "Le test de la nuit",
+   "mot": "Runbook",
+   "couvre": [
+    "le-test-de-3-heures-du-matin",
+    "ce-que-contient-le-dossier"
+   ],
+   "dit": [
+    "Un seul test compte. Trois heures du matin, et tu es injoignable. Que peut faire celui qui ouvre ton dossier ?",
+    "Il lui faut quatre réponses. Est-ce normal ? Quatre refus sur cent, c'est un incendie, ou un mardi ordinaire ?",
+    "Que faire ? Pas une théorie : le symptôme, la vérification, le geste. C'est un runbook.",
+    "Qui décide d'arrêter ? Un nom. Et où sont les clés ? L'endroit, et jamais la clé elle-même.",
+    "Ajoute ce qui est cassé et qu'on a accepté. Sinon, il passera la nuit à chercher ce que tu savais déjà."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Est ce normal",
+     "items": [
+      {
+       "g": "jauge",
+       "c": "turq",
+       "titre": "Est-ce normal ?",
+       "txt": "La valeur habituelle",
+       "a": "Est ce normal"
+      },
+      {
+       "g": "liste",
+       "c": "jaune",
+       "titre": "Que faire ?",
+       "txt": "Symptôme, geste",
+       "a": "Que faire Pas"
+      },
+      {
+       "g": "badge",
+       "c": "violet",
+       "titre": "Qui décide ?",
+       "txt": "Un nom",
+       "a": "Qui décide d'arrêter"
+      },
+      {
+       "g": "cle",
+       "c": "rose",
+       "titre": "Où est la clé ?",
+       "txt": "L'endroit, pas la clé",
+       "a": "Et où sont"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Que peut-il faire ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Est ce normal"
+    },
+    {
+     "t": "terme",
+     "txt": "Runbook",
+     "sous": "symptôme, vérification, geste",
+     "c": "jaune",
+     "a": "C'est un runbook"
+    }
+   ]
+  },
+  {
+   "titre": "La clé d'Albert",
+   "mot": "Compte de service",
+   "couvre": [
+    "transferer-les-acces"
+   ],
+   "dit": [
+    "Un piège bête. Albert change d'entreprise. On ferme son compte. Et le lendemain, l'assistant s'arrête.",
+    "La clé était à son nom.",
+    "Donne la clé au bateau, pas au capitaine. Un compte au nom du système : un compte de service. Il survit aux départs.",
+    "Et change dans l'ordre. La nouvelle clé en place. L'ancienne désactivée, pas détruite. On vérifie que tout passe. Et là seulement, on la supprime."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "La clé était",
+     "fin": "La nouvelle clé",
+     "items": [
+      {
+       "g": "cle",
+       "c": "rose",
+       "titre": "Au nom d'Albert",
+       "txt": "Il part, tout s'arrête",
+       "a": "La clé était"
+      },
+      {
+       "g": "ancre",
+       "c": "turq",
+       "titre": "Au nom du système",
+       "txt": "Elle reste",
+       "a": "Un compte au"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Albert s'en va",
+     "c": "jaune",
+     "a": "",
+     "fin": "La clé était"
+    },
+    {
+     "t": "terme",
+     "txt": "Compte de service",
+     "sous": "la clé est au bateau",
+     "c": "jaune",
+     "a": "un compte de service"
+    },
+    {
+     "t": "chaine",
+     "a": "La nouvelle clé",
+     "items": [
+      {
+       "g": "cle",
+       "c": "turq",
+       "nom": "La nouvelle",
+       "a": "La nouvelle clé"
+      },
+      {
+       "g": "pause",
+       "c": "jaune",
+       "nom": "L'ancienne",
+       "sous": "désactivée",
+       "a": "L'ancienne désactivée pas"
+      },
+      {
+       "g": "oeil",
+       "c": "violet",
+       "nom": "Vérifier",
+       "a": "On vérifie que"
+      },
+      {
+       "g": "poubelle",
+       "c": "rose",
+       "nom": "Supprimer",
+       "a": "Et là seulement"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Ce que tout le monde sait",
+   "mot": "Hypothèses cachées",
+   "couvre": [
+    "faire-sortir-les-hypotheses-que-personne-n-a-ecrites"
+   ],
+   "dit": [
+    "Le plus dangereux, dans un relais, c'est ce que tout le monde sait. Donc personne ne l'écrit.",
+    "Les clients écrivent en français. Et le jour où des Espagnols arrivent ? On n'a jamais testé.",
+    "Quelqu'un relit chaque réponse. Vraiment ? Deux secondes par réponse, quatre-vingt-dix-neuf pour cent de oui. Plus personne ne relit.",
+    "Pour les trouver, demande devant chaque pièce : qu'est-ce qui doit rester vrai pour que ça marche ? Écris-le. Et choisis ce qui t'avertira si ça change."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Les clients écrivent",
+     "items": [
+      {
+       "g": "texte",
+       "c": "violet",
+       "titre": "« En français »",
+       "txt": "Jamais testé ailleurs",
+       "a": "Les clients écrivent"
+      },
+      {
+       "g": "oeil",
+       "c": "rose",
+       "titre": "« Quelqu'un relit »",
+       "txt": "2 secondes par réponse",
+       "a": "Quelqu'un relit chaque"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "« Tout le monde le sait »",
+     "c": "jaune",
+     "a": "",
+     "fin": "Les clients écrivent"
+    },
+    {
+     "t": "gros",
+     "txt": "Qu'est-ce qui doit rester vrai ?",
+     "c": "jaune",
+     "a": "qu'est ce qui doit"
+    }
+   ]
+  },
+  {
+   "titre": "La recette exacte",
+   "mot": "Configuration figée",
+   "couvre": [
+    "figer-ce-qui-definit-le-comportement"
+   ],
+   "dit": [
+    "Pour revenir en arrière, il faut savoir où était l'arrière. Écris la recette exacte : le modèle, la consigne, les outils, les documents, et même les réglages du cache.",
+    "Pourquoi le cache ? Un jour, quelqu'un ajoute l'heure en haut de la consigne. Rien ne casse. Les réponses sont bonnes.",
+    "Mais Claude ne reconnaît plus le début du texte. Il relit tout, à chaque fois, au prix fort. La facture est presque six fois plus grosse. Aucune alarme.",
+    "Avec la recette, la personne d'astreinte voit ce qui a bougé, et revient à la version d'avant. C'est un rollback."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Il relit tout",
+     "large": true,
+     "titre": "Prix d'une question",
+     "items": [
+      {
+       "nom": "Avant",
+       "c": "turq",
+       "v": 17,
+       "txt": "0,5 c",
+       "a": "Il relit tout"
+      },
+      {
+       "nom": "Après",
+       "c": "rose",
+       "v": 100,
+       "txt": "2,9 c",
+       "a": "La facture est"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "le modèle la",
+     "fin": "Il relit tout",
+     "items": [
+      {
+       "txt": "Modèle",
+       "c": "orange",
+       "a": "le modèle la"
+      },
+      {
+       "txt": "Consigne",
+       "c": "jaune",
+       "a": "la consigne les"
+      },
+      {
+       "txt": "Outils",
+       "c": "turq",
+       "a": "les outils les"
+      },
+      {
+       "txt": "Documents",
+       "c": "violet",
+       "a": "les documents et"
+      },
+      {
+       "txt": "Cache",
+       "c": "rose",
+       "a": "et même les"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "La recette exacte",
+     "c": "jaune",
+     "a": "",
+     "fin": "le modèle la"
+    },
+    {
+     "t": "terme",
+     "txt": "Rollback",
+     "sous": "revenir à la version d'avant",
+     "c": "jaune",
+     "a": "C'est un rollback"
+    }
+   ]
+  },
+  {
+   "titre": "Des pannes d'un autre genre",
+   "mot": "Runbooks Claude",
+   "couvre": [
+    "des-runbooks-propres-a-claude"
+   ],
+   "dit": [
+    "Léon sait redémarrer un serveur. Mais Claude tombe en panne autrement.",
+    "Il refuse soudain beaucoup de demandes : c'est un refusal. Quelque chose a changé : la consigne, le modèle, ou les questions. Premier geste : revenir à la version d'avant.",
+    "Tout s'arrête d'un coup ? Peut-être que le plafond de dépense est atteint. Inutile de relancer dix fois. Appelle celui qui peut le relever.",
+    "Et si l'agent fait des bêtises, il faut un interrupteur. Pour lui seul. S'il partage son compte avec la caisse, personne n'osera appuyer."
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Il refuse soudain",
+     "items": [
+      {
+       "txt": "Il refuse beaucoup",
+       "sous": "Refusal : version d'avant",
+       "c": "jaune",
+       "a": "Il refuse soudain"
+      },
+      {
+       "txt": "Tout s'arrête",
+       "sous": "Plafond atteint ? Appeler",
+       "c": "violet",
+       "a": "Tout s'arrête d'un"
+      },
+      {
+       "txt": "Il fait des bêtises",
+       "sous": "Un interrupteur, pour lui seul",
+       "c": "rose",
+       "a": "Et si l'agent"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Claude tombe autrement",
+     "c": "jaune",
+     "a": "",
+     "fin": "Il refuse soudain"
+    }
+   ]
+  },
+  {
+   "titre": "La pièce qui bloque",
+   "mot": "Élément bloquant",
+   "couvre": [
+    "trouver-l-element-qui-bloque"
+   ],
+   "dit": [
+    "Un dossier n'est jamais parfait. Alors ne cherche pas ce qui manque. Cherche ce qui bloque.",
+    "Joue quatre scènes. Une panne la nuit. Une clé à changer. Un modèle qui prend sa retraite. Une phrase de la consigne à corriger.",
+    "Dans chaque scène, fais semblant d'être Léon, et avance. L'endroit où tu dois téléphoner à Albert, voilà la pièce qui manque.",
+    "Un plus joli schéma, il peut s'en passer : il lira le code. Un chiffre qu'Albert a seulement dans la tête, non."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Une panne la",
+     "items": [
+      {
+       "g": "alarme",
+       "c": "rose",
+       "titre": "Une panne",
+       "txt": "La nuit",
+       "a": "Une panne la"
+      },
+      {
+       "g": "cle",
+       "c": "jaune",
+       "titre": "Une clé",
+       "txt": "À changer",
+       "a": "Une clé à"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "titre": "Un modèle",
+       "txt": "À la retraite",
+       "a": "Un modèle qui"
+      },
+      {
+       "g": "plume",
+       "c": "violet",
+       "titre": "Une phrase",
+       "txt": "À corriger",
+       "a": "Une phrase de"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Quatre scènes",
+     "c": "jaune",
+     "a": "",
+     "fin": "Une panne la"
+    },
+    {
+     "t": "pastilles",
+     "a": "L'endroit où tu",
+     "items": [
+      {
+       "txt": "Il faut appeler Albert ? C'est là",
+       "c": "turq",
+       "a": "L'endroit où tu"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Il prend la barre",
+   "mot": "Preuve du handoff",
+   "couvre": [
+    "prouver-le-handoff",
+    "checklist-de-handoff"
+   ],
+   "dit": [
+    "Dernière étape. Albert envoie le dossier, Léon signe. C'est fini ? Une signature n'a jamais appris à tenir une barre.",
+    "Avant de partir, il s'assoit, et il ne touche plus à rien. C'est Léon qui revient en arrière. Lui qui lance les tests. Lui qui change la clé.",
+    "À chaque fois que Léon hésite, on complète le dossier.",
+    "Le relais est passé le jour où Albert s'ennuie."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "c est leon",
+     "items": [
+      {
+       "g": "reprise",
+       "c": "violet",
+       "nom": "Le rollback",
+       "sous": "par Léon",
+       "a": "c est leon"
+      },
+      {
+       "g": "liste",
+       "c": "jaune",
+       "nom": "Les tests",
+       "sous": "par Léon",
+       "a": "lui qui"
+      },
+      {
+       "g": "cle",
+       "c": "turq",
+       "nom": "La clé",
+       "sous": "par Léon",
+       "a": "lui qui change"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Une signature suffit ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "c est leon"
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Une équipe te remet un agent. Il y a le schéma, les contacts, les pannes courantes, l'endroit des clés. Et une ligne : qualité validée par le métier, en septembre. Le modèle s'arrête dans cinq semaines.",
+    "Que demandes-tu avant de signer ? Un : un schéma plus détaillé.",
+    "Deux : un réglage qui prend toujours le dernier modèle.",
+    "Trois : les questions de test, la commande qui les lance, et la note à atteindre.",
+    "C'est la trois.",
+    "Dans cinq semaines, il faudra juger un nouveau modèle. « Validé en septembre », ça ne se relance pas.",
+    "Et prendre toujours le dernier, c'est changer de moteur en pleine mer, sans regarder."
+   ],
+   "silences": {
+    "Trois : les questions de test, la commande qui les lance, et la note à atteindre.": 5
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "Le modèle s'arrête dans 5 semaines.",
+     "options": [
+      {
+       "txt": "1. Un schéma plus détaillé",
+       "a": "Un un schéma",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "2. Toujours le dernier modèle",
+       "a": "Deux un réglage",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "3. Les tests, la commande, la note",
+       "a": "Trois les questions",
+       "on": "C'est la trois"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Trois heures du matin, un mois plus tard. Le téléphone sonne. Léon ouvre le carnet : normal, quatre sur cent ; ce soir, cinquante. Il revient à la version d'avant. Trois heures douze, il se rendort. Albert l'apprendra lundi.",
+    "Retiens la règle : écris ce qui est normal, ce qu'il faut faire, et qui décide. Puis fais faire les gestes à celui qui reprend, pendant que tu es encore là."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "3 h 12 : il se rendort",
+     "c": "turq",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "Écris le normal, le geste, le nom. Puis laisse-lui la barre",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "La page qui dit pourquoi on a choisi.",
+    "La nuit où le téléphone sonne.",
+    "Et ce qui est normal, avec un tableau de bord."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "plume",
+       "c": "violet",
+       "vers": "adr",
+       "titre": "Écrire une décision : l'ADR",
+       "quoi": "Pourquoi ce choix",
+       "a": "La page qui"
+      },
+      {
+       "g": "telephone",
+       "c": "rose",
+       "vers": "incidents",
+       "titre": "Réponse à incident et boucle d'apprentissage",
+       "quoi": "La nuit où ça sonne",
+       "a": "La nuit où"
+      },
+      {
+       "g": "jauge",
+       "c": "turq",
+       "vers": "monitoring",
+       "titre": "Supervision, SLO et analyse de traces à grande échelle",
+       "quoi": "Ce qui est normal",
+       "a": "Et ce qui"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Deviens maître racleur"
+    }
+   ]
+  }
+ ]
+}

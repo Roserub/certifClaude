@@ -8,9 +8,9 @@
 2. Une notion qui n'est pas dans ta liste ? Cherche-la dans l'index en bas. Si elle appartient à une autre leçon, rappelle-la en une phrase, sans citer la leçon.
 3. Dans « Pour aller plus loin », prends les trois suites proposées, ou une autre si l'histoire l'appelle. Le titre exact est contrôlé.
 
-## Mise sous tension
+## Introduction
 
-### 1. Mise sous tension (rappel, pas à l'examen) (`intro`)
+### 1. Introduction (`intro`)
 
 - **La citer pour** : reprendre les bases : ce qu'est un LLM et ce qu'il voit
 - **Son image** : un collègue enfermé dans un bureau, qui ne voit que les feuilles posées devant lui
@@ -49,7 +49,7 @@
 - **La citer pour** : brancher un même outil à plusieurs applications
 - **Son image** : une prise électrique standard : un seul format, et chaque appareil se branche partout
 - **Ses notions** : hôte, client, serveur, tools, resources, prompts, stdio, HTTP streamable, Elicitation, MCP (Model Context Protocol), MCP connector, MCP host, MCP tunnel, MRTR (Multi Round-Trip Requests)
-- **À proposer à la fin** : Choisir comment brancher Claude (`connexions`) ; MCP en production et gestion du changement (`mcp-prod-changements`) ; Identité, autorisation et secrets (`identite-secrets`)
+- **À proposer à la fin** : Choisir comment brancher Claude (`connexions`) ; MCP en production (`mcp-production`) ; Identité, autorisation et secrets (`identite-secrets`)
 - **Citée par** : `tool-use`, `connexions`
 
 ### 6. Claude Code, les règles testables (`claude-code-bases`)
@@ -58,7 +58,7 @@
 - **Son image** : un chantier : le panneau de consignes, le badge et le portique
 - **Ses notions** : settings, permissions allow, ask et deny, claude -p, AGENTS.md, CLAUDE.md, Headless, Hook, Permission mode
 - **À proposer à la fin** : Déployer Claude Code dans une organisation (`config-entreprise`) ; Emballer et distribuer des workflows Claude Code (`plugins-distribution`) ; Guardrails à l'exécution (`garde-fous`)
-- **Citée par** : `plugins-distribution`, `config-entreprise`
+- **Citée par** : `config-entreprise`, `plugins-distribution`
 
 ### 7. Agent SDK et Managed Agents (`sdk-managed-agents`)
 
@@ -68,67 +68,9 @@
 - **À proposer à la fin** : Choisir la surface et le runtime (`surfaces-runtimes`) ; Exécution durable d'un agent (`execution-durable`) ; Les outils et la boucle d'agent (`tool-use`)
 - **Citée par** : `surfaces-runtimes`
 
-## Concevoir
-
-### 8. Déléguer : Claude, l'humain ou les deux (`delegation`)
-
-- **La citer pour** : décider quelle étape confier à Claude
-- **Son image** : un apprenti conducteur, qui gagne des trajets à mesure qu'il fait ses preuves
-- **Ses notions** : critères de délégation, paliers d'autonomie, cadre AI Fluency, Automation bias, Rule of three, Stakes
-- **À proposer à la fin** : L'humain dans la boucle (`hitl`) ; Workflow, agent ou Skill : choisir le patron (`patterns`) ; Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`)
-- **Citée par** : `patterns`, `hitl`
-
-### 9. Workflow, agent ou Skill : choisir le patron (`patterns`)
-
-- **La citer pour** : choisir entre un parcours fixé et un agent qui décide
-- **Son image** : un train sur ses rails, un taxi qui choisit sa route
-- **Ses notions** : parallelization, choix entre workflow et agent, Agent, Augmented LLM, Delegation boundary, Evaluator-optimizer, Harness, Prompt chaining, Routing, Workflow
-- **À proposer à la fin** : Orchestrateur et subagents (`multi-agents`) ; Déléguer : Claude, l'humain ou les deux (`delegation`) ; Les outils et la boucle d'agent (`tool-use`)
-- **Citée par** : `delegation`
-
-### 10. Orchestrateur et subagents (`multi-agents`)
-
-- **La citer pour** : partager un travail entre plusieurs Claude
-- **Son image** : une rédaction : la rédactrice en chef envoie des reporters, qui rapportent chacun un article
-- **Ses notions** : synthèse, hiérarchie d'agents, Advisor, Brief, Context isolation, Error propagation, Orchestrator-workers, Straggler, Subagent
-- **À proposer à la fin** : Lancer une flotte d'agents sur du code (`flotte-parallele`) ; Contexte et mémoire d'un agent long (`contexte-memoire`) ; Télémétrie et instrumentation (`telemetrie`)
-- **Citée par** : `patterns`, `contexte-memoire`, `flotte-parallele`
-
-### 11. Choisir la surface et le runtime (`surfaces-runtimes`)
-
-- **La citer pour** : choisir par quelle porte appeler Claude, et où il tourne
-- **Son image** : une ville à plusieurs gares : même destination, mais pas les mêmes quais ni les mêmes règles
-- **Ses notions** : API Claude, Bedrock, Google Cloud, Microsoft Foundry, parité des fonctions, Inference profile, Runtime
-- **À proposer à la fin** : Conformité : de l'obligation au contrôle d'architecture (`conformite`) ; Agent SDK et Managed Agents (`sdk-managed-agents`) ; Fiabilité d'un service Claude (`fiabilite`)
-- **Citée par** : `sdk-managed-agents`, `conformite`
-
-### 12. Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`)
-
-- **La citer pour** : trouver le composant qui casse en premier, et ce qui rapporte
-- **Son image** : une chaîne de seaux contre un incendie : le plus lent fixe le débit de tous
-- **Ses notions** : ROI, goulot de la chaîne, maintenance, Loi de Little, Sensitivity analysis, Stopping criterion
-- **À proposer à la fin** : Débit, quotas et planification de capacité (`debit-capacite`) ; ADR et operational handoff (`adr-handoff`) ; Le coût d'une flotte d'agents (`cout`)
-- **Citée par** : `delegation`, `exigences-sla`, `adr-handoff`
-
-### 13. Exécution durable d'un agent (`execution-durable`)
-
-- **La citer pour** : faire survivre un agent long à un crash
-- **Son image** : la sauvegarde d'un jeu vidéo : on repart du dernier point, pas du début
-- **Ses notions** : reprise de session, fenêtre entre l'effet et la note, Checkpoint, Durable execution, Event sourcing, Fencing token, Lease
-- **À proposer à la fin** : Fiabilité d'un service Claude (`fiabilite`) ; Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`) ; Contexte et mémoire d'un agent long (`contexte-memoire`)
-- **Citée par** : `sdk-managed-agents`, `fiabilite`, `hitl`, `sans-surveillance`
-
 ## Prompt et contexte
 
-### 14. Choisir le modèle et l'effort (`choix-modele-effort`)
-
-- **La citer pour** : régler l'effort et compter par tâche réussie
-- **Son image** : une cuisine d'hôtel : le cuisinier le moins cher à l'heure n'est pas le moins cher une fois l'assiette réussie
-- **Ses notions** : coût par tâche réussie d'un modèle, contrainte limitante du choix, Effort
-- **À proposer à la fin** : La famille de modèles Claude (`modeles`) ; Le coût d'une flotte d'agents (`cout`) ; Concevoir un système d'évaluation (`evals`)
-- **Citée par** : `modeles`, `cout`
-
-### 15. Diagnostiquer et corriger un prompt (`prompts`)
+### 8. Diagnostiquer et corriger un prompt (`prompts`)
 
 - **La citer pour** : corriger une consigne qui laisse deviner
 - **Son image** : une commande au restaurant pour quelqu'un d'autre : ce que tu n'as pas dit, le serveur le devine
@@ -136,23 +78,23 @@
 - **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Guardrails à l'exécution (`garde-fous`) ; Diagnostiquer une panne complexe (`diagnostic`)
 - **Citée par** : `migration-modele`
 
-### 16. Prompt caching et emballage réutilisable (`prompt-caching`)
-
-- **La citer pour** : ne pas repayer ce qui ne change pas
-- **Son image** : un marque-page : on reprend la lecture là où rien n'a bougé
-- **Ses notions** : règle du préfixe, écriture et lecture du cache, durée de vie du cache, Cache breakpoint, Cache hit rate, Prompt caching
-- **À proposer à la fin** : Contexte et mémoire d'un agent long (`contexte-memoire`) ; Le coût d'une flotte d'agents (`cout`) ; La latence, du premier token à la tâche finie (`latence`)
-- **Citée par** : `messages-api`, `contexte-memoire`, `rag`, `cout`, `latence`
-
-### 17. Contexte et mémoire d'un agent long (`contexte-memoire`)
+### 9. Contexte et mémoire d'un agent long (`contexte-memoire`)
 
 - **La citer pour** : garder un agent long lucide
 - **Son image** : un plan de travail qu'on range : jeter, résumer, noter dans un carnet, confier ailleurs
 - **Ses notions** : fenêtre saturée, budget de tokens, Compaction, Context editing, Context rot, Context window, Memory tool, Preserved thinking
 - **À proposer à la fin** : Découverte progressive ou tout charger (`decouverte-progressive`) ; Prompt caching et emballage réutilisable (`prompt-caching`) ; Orchestrateur et subagents (`multi-agents`)
-- **Citée par** : `multi-agents`, `execution-durable`, `prompt-caching`, `decouverte-progressive`
+- **Citée par** : `prompt-caching`, `decouverte-progressive`, `multi-agents`, `execution-durable`
 
-### 18. Découverte progressive ou tout charger (`decouverte-progressive`)
+### 10. Prompt caching et emballage réutilisable (`prompt-caching`)
+
+- **La citer pour** : ne pas repayer ce qui ne change pas
+- **Son image** : un marque-page : on reprend la lecture là où rien n'a bougé
+- **Ses notions** : règle du préfixe, écriture et lecture du cache, durée de vie du cache, Cache breakpoint, Cache hit rate, Prompt caching
+- **À proposer à la fin** : Contexte et mémoire d'un agent long (`contexte-memoire`) ; Le coût d'une flotte d'agents (`cout`) ; La latence, du premier token à la tâche finie (`latence`)
+- **Citée par** : `messages-api`, `contexte-memoire`, `rag`, `latence`, `cout`
+
+### 11. Découverte progressive ou tout charger (`decouverte-progressive`)
 
 - **La citer pour** : ne montrer à Claude que ce dont il a besoin
 - **Son image** : une bibliothèque : le catalogue à l'entrée, les livres en rayon
@@ -160,9 +102,59 @@
 - **À proposer à la fin** : Contexte et mémoire d'un agent long (`contexte-memoire`) ; Outils et moindre privilège (`outils-moindre-privilege`) ; RAG, agentic search ou corpus complet (`rag`)
 - **Citée par** : `contexte-memoire`, `connexions`, `rag`, `outils-moindre-privilege`
 
-## Intégrer
+### 12. Choisir le modèle et l'effort (`choix-modele-effort`)
 
-### 19. Choisir comment brancher Claude (`connexions`)
+- **La citer pour** : régler l'effort et compter par tâche réussie
+- **Son image** : une cuisine d'hôtel : le cuisinier le moins cher à l'heure n'est pas le moins cher une fois l'assiette réussie
+- **Ses notions** : coût par tâche réussie d'un modèle, contrainte limitante du choix, Effort
+- **À proposer à la fin** : La famille de modèles Claude (`modeles`) ; Le coût d'une flotte d'agents (`cout`) ; Concevoir un système d'évaluation (`evals`)
+- **Citée par** : `modeles`, `cout`
+
+## Concevoir
+
+### 13. Déléguer : Claude, l'humain ou les deux (`delegation`)
+
+- **La citer pour** : décider quelle étape confier à Claude
+- **Son image** : un apprenti conducteur, qui gagne des trajets à mesure qu'il fait ses preuves
+- **Ses notions** : critères de délégation, paliers d'autonomie, cadre AI Fluency, Automation bias, Rule of three, Stakes
+- **À proposer à la fin** : L'humain dans la boucle (`hitl`) ; Workflow, agent ou Skill : choisir le patron (`patterns`) ; Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`)
+- **Citée par** : `patterns`, `hitl`
+
+### 14. Workflow, agent ou Skill : choisir le patron (`patterns`)
+
+- **La citer pour** : choisir entre un parcours fixé et un agent qui décide
+- **Son image** : un train sur ses rails, un taxi qui choisit sa route
+- **Ses notions** : parallelization, choix entre workflow et agent, Agent, Augmented LLM, Delegation boundary, Evaluator-optimizer, Harness, Prompt chaining, Routing, Workflow
+- **À proposer à la fin** : Orchestrateur et subagents (`multi-agents`) ; Déléguer : Claude, l'humain ou les deux (`delegation`) ; Les outils et la boucle d'agent (`tool-use`)
+- **Citée par** : `delegation`
+
+### 15. Orchestrateur et subagents (`multi-agents`)
+
+- **La citer pour** : partager un travail entre plusieurs Claude
+- **Son image** : une rédaction : la rédactrice en chef envoie des reporters, qui rapportent chacun un article
+- **Ses notions** : synthèse, hiérarchie d'agents, Advisor, Brief, Context isolation, Error propagation, Orchestrator-workers, Straggler, Subagent
+- **À proposer à la fin** : Lancer une flotte d'agents sur du code (`flotte-parallele`) ; Contexte et mémoire d'un agent long (`contexte-memoire`) ; Télémétrie et instrumentation (`telemetrie`)
+- **Citée par** : `contexte-memoire`, `patterns`, `flotte-parallele`
+
+### 16. Choisir la surface et le runtime (`surfaces-runtimes`)
+
+- **La citer pour** : choisir par quelle porte appeler Claude, et où il tourne
+- **Son image** : une ville à plusieurs gares : même destination, mais pas les mêmes quais ni les mêmes règles
+- **Ses notions** : API Claude, Bedrock, Google Cloud, Microsoft Foundry, parité des fonctions, Inference profile, Runtime
+- **À proposer à la fin** : Conformité : de l'obligation au contrôle d'architecture (`conformite`) ; Agent SDK et Managed Agents (`sdk-managed-agents`) ; Fiabilité d'un service Claude (`fiabilite`)
+- **Citée par** : `sdk-managed-agents`, `conformite`
+
+### 17. Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`)
+
+- **La citer pour** : trouver le composant qui casse en premier, et ce qui rapporte
+- **Son image** : une chaîne de seaux contre un incendie : le plus lent fixe le débit de tous
+- **Ses notions** : ROI, goulot de la chaîne, maintenance, Loi de Little, Sensitivity analysis, Stopping criterion
+- **À proposer à la fin** : Débit, quotas et planification de capacité (`debit-capacite`) ; Écrire une décision : l'ADR (`adr`) ; Le coût d'une flotte d'agents (`cout`)
+- **Citée par** : `delegation`, `exigences-sla`
+
+## Brancher outils et données
+
+### 18. Choisir comment brancher Claude (`connexions`)
 
 - **La citer pour** : choisir entre MCP, API, CLI, outil natif ou autre agent
 - **Son image** : aller au même endroit à pied, en bus ou en voiture, selon le trajet et la charge
@@ -170,7 +162,7 @@
 - **À proposer à la fin** : MCP, le protocole de A à Z (`mcp-bases`) ; Identité, autorisation et secrets (`identite-secrets`) ; Découverte progressive ou tout charger (`decouverte-progressive`)
 - **Citée par** : `mcp-bases`
 
-### 20. RAG, agentic search ou corpus complet (`rag`)
+### 19. RAG, agentic search ou corpus complet (`rag`)
 
 - **La citer pour** : donner les bons passages de tes documents
 - **Son image** : un examen à livre ouvert, avec quelqu'un qui choisit les pages
@@ -178,7 +170,7 @@
 - **À proposer à la fin** : Ancrage, citations et diagnostic du retrieval (`ancrage`) ; Découverte progressive ou tout charger (`decouverte-progressive`) ; Prompt caching et emballage réutilisable (`prompt-caching`)
 - **Citée par** : `intro`, `decouverte-progressive`, `ancrage`
 
-### 21. Ancrage, citations et diagnostic du retrieval (`ancrage`)
+### 20. Ancrage, citations et diagnostic du retrieval (`ancrage`)
 
 - **La citer pour** : vérifier qu'une réponse repose sur une source
 - **Son image** : un journaliste qui doit montrer la phrase de son témoin
@@ -186,7 +178,7 @@
 - **À proposer à la fin** : RAG, agentic search ou corpus complet (`rag`) ; Concevoir un système d'évaluation (`evals`) ; Diagnostiquer une panne complexe (`diagnostic`)
 - **Citée par** : `rag`, `evals`, `diagnostic`
 
-### 22. Outils et moindre privilège (`outils-moindre-privilege`)
+### 21. Outils et moindre privilège (`outils-moindre-privilege`)
 
 - **La citer pour** : retirer à un agent les droits en trop
 - **Son image** : une carte d'hôtel : elle ouvre ta chambre, pas toutes les autres
@@ -194,15 +186,17 @@
 - **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; Identité, autorisation et secrets (`identite-secrets`) ; Découverte progressive ou tout charger (`decouverte-progressive`)
 - **Citée par** : `tool-use`, `decouverte-progressive`, `identite-secrets`, `injection-menaces`
 
-### 23. Identité, autorisation et secrets (`identite-secrets`)
+### 22. Identité, autorisation et secrets (`identite-secrets`)
 
 - **La citer pour** : savoir au nom de qui un agent agit
 - **Son image** : une procuration : qui signe, pour qui, et jusqu'à quel montant
 - **Ses notions** : OAuth, clé API statique, identité de l'agent ou de l'utilisateur, Audience (aud), Audit log, Claim, Confused deputy, JWT (JSON Web Token), On-behalf-of, Scope, Secret scanning, Token passthrough, Vault, Workload Identity Federation (WIF), Workspace
-- **À proposer à la fin** : Outils et moindre privilège (`outils-moindre-privilege`) ; MCP en production et gestion du changement (`mcp-prod-changements`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
-- **Citée par** : `mcp-bases`, `connexions`, `outils-moindre-privilege`, `mcp-prod-changements`, `conformite`, `sans-surveillance`
+- **À proposer à la fin** : Outils et moindre privilège (`outils-moindre-privilege`) ; MCP en production (`mcp-production`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
+- **Citée par** : `mcp-bases`, `connexions`, `outils-moindre-privilege`, `mcp-production`, `conformite`, `sans-surveillance`
 
-### 24. Fiabilité d'un service Claude (`fiabilite`)
+## Tenir en production
+
+### 23. Fiabilité d'un service Claude (`fiabilite`)
 
 - **La citer pour** : réagir quand un appel échoue
 - **Son image** : un standard téléphonique occupé, qu'on rappelle en attendant un peu plus à chaque fois
@@ -210,101 +204,23 @@
 - **À proposer à la fin** : Débit, quotas et planification de capacité (`debit-capacite`) ; Exécution durable d'un agent (`execution-durable`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
 - **Citée par** : `messages-api`, `surfaces-runtimes`, `execution-durable`, `debit-capacite`, `incidents`
 
+### 24. Exécution durable d'un agent (`execution-durable`)
+
+- **La citer pour** : faire survivre un agent long à un crash
+- **Son image** : la sauvegarde d'un jeu vidéo : on repart du dernier point, pas du début
+- **Ses notions** : reprise de session, fenêtre entre l'effet et la note, Checkpoint, Durable execution, Event sourcing, Fencing token, Lease
+- **À proposer à la fin** : Fiabilité d'un service Claude (`fiabilite`) ; Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`) ; Contexte et mémoire d'un agent long (`contexte-memoire`)
+- **Citée par** : `sdk-managed-agents`, `fiabilite`, `hitl`, `sans-surveillance`
+
 ### 25. Débit, quotas et planification de capacité (`debit-capacite`)
 
 - **La citer pour** : tenir la charge sans se faire bloquer
 - **Son image** : les caisses d'un supermarché : articles, clients et files
 - **Ses notions** : quotas, files et priorités, Backpressure, Binding constraint, Burndown rate, Gateway, ITPM, OTPM, RPM, Message Batches, Noisy neighbor, Ramp limit, Rate limit, Tenant, Usage tier
 - **À proposer à la fin** : Fiabilité d'un service Claude (`fiabilite`) ; Le coût d'une flotte d'agents (`cout`) ; La latence, du premier token à la tâche finie (`latence`)
-- **Citée par** : `architecture-valeur`, `fiabilite`, `cout`, `latence`
+- **Citée par** : `architecture-valeur`, `fiabilite`, `latence`, `cout`
 
-### 26. MCP en production et gestion du changement (`mcp-prod-changements`)
-
-- **La citer pour** : changer un outil sans casser ceux qui s'en servent
-- **Son image** : refaire un pont sans couper la circulation
-- **Ses notions** : déploiement progressif, versions d'outils et de prompts, allowlists MCP, Breaking change, Canary
-- **À proposer à la fin** : Identité, autorisation et secrets (`identite-secrets`) ; Migrer d'un modèle à l'autre (`migration-modele`) ; Télémétrie et instrumentation (`telemetrie`)
-- **Citée par** : `mcp-bases`, `identite-secrets`, `migration-modele`
-
-## Évaluer
-
-### 27. Concevoir un système d'évaluation (`evals`)
-
-- **La citer pour** : mesurer si un système marche avant de le livrer
-- **Son image** : l'examen du permis : des situations choisies d'avance, et une note qui autorise à rouler
-- **Ses notions** : eval de capacité, eval de régression, couverture, Eval, Golden set, Grader, Holdout set, pass@k, pass^k, Proxy metric, Slice, Trajectory
-- **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; Comparer deux configurations sans se tromper (`experiences`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
-- **Citée par** : `choix-modele-effort`, `prompts`, `ancrage`, `juge-llm`, `experiences`, `biais`
-
-### 28. Construire et calibrer un LLM-as-judge (`juge-llm`)
-
-- **La citer pour** : faire noter des réponses par un modèle
-- **Son image** : un correcteur à qui on fait d'abord noter des copies déjà notées
-- **Ses notions** : pouvoir de blocage du juge, Anchor set, Base rate, Calibration, Cohen's kappa, Confusion matrix, Inter-rater reliability, Judge drift, LLM-as-judge, Position bias, Precision, Recall, Rubric, Verbosity bias
-- **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`) ; Comparer deux configurations sans se tromper (`experiences`)
-- **Citée par** : `evals`, `experiences`, `monitoring`, `garde-fous`, `revue-responsabilite`
-
-### 29. Comparer deux configurations sans se tromper (`experiences`)
-
-- **La citer pour** : savoir si un progrès est réel ou un coup de chance
-- **Son image** : deux recettes goûtées par les mêmes personnes, à l'aveugle
-- **Ses notions** : nombre de cas, comparaisons multiples, A/B test, Confidence interval, Interleaving, Minimum detectable effect, Non-inferiority, Novelty effect, Paired comparison, Power, Sample ratio mismatch, Standard error
-- **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Construire et calibrer un LLM-as-judge (`juge-llm`) ; Télémétrie et instrumentation (`telemetrie`)
-- **Citée par** : `evals`, `juge-llm`, `migration-modele`, `plugins-distribution`
-
-### 30. Migrer d'un modèle à l'autre (`migration-modele`)
-
-- **La citer pour** : passer à un nouveau modèle sans surprise
-- **Son image** : un déménagement : inventaire, double clé, puis on rend l'ancien logement
-- **Ses notions** : retrait d'un modèle, bascule, refaire la baseline, Baseline
-- **À proposer à la fin** : Comparer deux configurations sans se tromper (`experiences`) ; Diagnostiquer et corriger un prompt (`prompts`) ; MCP en production et gestion du changement (`mcp-prod-changements`)
-- **Citée par** : `modeles`, `mcp-prod-changements`
-
-## Observer et réparer
-
-### 31. Télémétrie et instrumentation (`telemetrie`)
-
-- **La citer pour** : reconstituer ce qu'un agent a fait
-- **Son image** : le suivi d'un colis, étape par étape
-- **Ses notions** : coût et cache dans les traces, capture du contenu, Context propagation, Flush, Head sampling, Observability, OpenTelemetry, Span, Trace
-- **À proposer à la fin** : Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Diagnostiquer une panne complexe (`diagnostic`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
-- **Citée par** : `multi-agents`, `mcp-prod-changements`, `experiences`, `monitoring`, `diagnostic`, `conformite`
-
-### 32. Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
-
-- **La citer pour** : voir une panne de qualité avant les utilisateurs
-- **Son image** : le tableau de bord d'une voiture qui ne mesure que la vitesse, pas la direction
-- **Ses notions** : seuils d'alerte, dérive et régression, Alert fatigue, Burn rate, Distribution drift, Error budget, Exemplar, Failure cohort, Lift, SLI, SLO, SLA, Tail sampling
-- **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Construire et calibrer un LLM-as-judge (`juge-llm`)
-- **Citée par** : `fiabilite`, `telemetrie`, `incidents`, `risques`, `exigences-sla`
-
-### 33. Diagnostiquer une panne complexe (`diagnostic`)
-
-- **La citer pour** : remonter à la première étape fautive
-- **Son image** : une fuite d'eau : la tache au plafond n'est pas l'endroit du trou
-- **Ses notions** : modèle, harness, outil ou données
-- **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
-- **Citée par** : `prompts`, `ancrage`, `telemetrie`, `incidents`
-
-### 34. Réponse à incident et boucle d'apprentissage (`incidents`)
-
-- **La citer pour** : arrêter les dégâts, puis apprendre
-- **Son image** : une fuite : on ferme l'arrivée d'eau avant de chercher le joint
-- **Ses notions** : tri, mitigation, communication, Kill switch, Load shedding, Postmortem, Rollback, SEV1, SEV2, SEV3
-- **À proposer à la fin** : Diagnostiquer une panne complexe (`diagnostic`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Fiabilité d'un service Claude (`fiabilite`)
-- **Citée par** : `monitoring`, `diagnostic`, `adr-handoff`
-
-## Coût et latence
-
-### 35. Le coût d'une flotte d'agents (`cout`)
-
-- **La citer pour** : savoir ce que coûte vraiment une tâche réussie
-- **Son image** : la note d'un restaurant partagée entre tables : qui a commandé quoi
-- **Ses notions** : coût par tâche réussie d'une flotte, budgets par tenant, Cascade, Escalation rate, Task budget
-- **À proposer à la fin** : Prompt caching et emballage réutilisable (`prompt-caching`) ; Débit, quotas et planification de capacité (`debit-capacite`) ; Choisir le modèle et l'effort (`choix-modele-effort`)
-- **Citée par** : `architecture-valeur`, `choix-modele-effort`, `prompt-caching`, `debit-capacite`, `latence`
-
-### 36. La latence, du premier token à la tâche finie (`latence`)
+### 26. La latence, du premier token à la tâche finie (`latence`)
 
 - **La citer pour** : réduire l'attente qui gêne
 - **Son image** : une commande au restaurant : l'entrée arrive vite, même si le plat est long
@@ -312,15 +228,99 @@
 - **À proposer à la fin** : Prompt caching et emballage réutilisable (`prompt-caching`) ; Débit, quotas et planification de capacité (`debit-capacite`) ; Le coût d'une flotte d'agents (`cout`)
 - **Citée par** : `prompt-caching`, `debit-capacite`
 
+### 27. Le coût d'une flotte d'agents (`cout`)
+
+- **La citer pour** : savoir ce que coûte vraiment une tâche réussie
+- **Son image** : la note d'un restaurant partagée entre tables : qui a commandé quoi
+- **Ses notions** : coût par tâche réussie d'une flotte, budgets par tenant, Cascade, Escalation rate, Task budget
+- **À proposer à la fin** : Prompt caching et emballage réutilisable (`prompt-caching`) ; Débit, quotas et planification de capacité (`debit-capacite`) ; Choisir le modèle et l'effort (`choix-modele-effort`)
+- **Citée par** : `prompt-caching`, `choix-modele-effort`, `architecture-valeur`, `debit-capacite`, `latence`
+
+### 28. MCP en production (`mcp-production`)
+
+- **La citer pour** : brancher un serveur MCP pour toute une entreprise
+- **Son image** : la cuisine de chez toi, puis celle du restaurant
+- **Ses notions** : serveur MCP sans état, tunnel vers un serveur privé, allowlists MCP, parité entre plateformes
+- **À proposer à la fin** : Identité, autorisation et secrets (`identite-secrets`) ; Changer un outil ou un prompt sans casser (`changements`) ; Télémétrie et instrumentation (`telemetrie`)
+- **Citée par** : `mcp-bases`, `identite-secrets`
+
+## Évaluer et faire évoluer
+
+### 29. Concevoir un système d'évaluation (`evals`)
+
+- **La citer pour** : mesurer si un système marche avant de le livrer
+- **Son image** : l'examen du permis : des situations choisies d'avance, et une note qui autorise à rouler
+- **Ses notions** : eval de capacité, eval de régression, couverture, Eval, Golden set, Grader, Holdout set, pass@k, pass^k, Proxy metric, Slice, Trajectory
+- **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; Comparer deux configurations sans se tromper (`experiences`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
+- **Citée par** : `prompts`, `choix-modele-effort`, `ancrage`, `juge-llm`, `experiences`, `changements`, `biais`
+
+### 30. Construire et calibrer un LLM-as-judge (`juge-llm`)
+
+- **La citer pour** : faire noter des réponses par un modèle
+- **Son image** : un correcteur à qui on fait d'abord noter des copies déjà notées
+- **Ses notions** : pouvoir de blocage du juge, Anchor set, Base rate, Calibration, Cohen's kappa, Confusion matrix, Inter-rater reliability, Judge drift, LLM-as-judge, Position bias, Precision, Recall, Rubric, Verbosity bias
+- **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`) ; Comparer deux configurations sans se tromper (`experiences`)
+- **Citée par** : `evals`, `experiences`, `monitoring`, `garde-fous`, `revue-responsabilite`
+
+### 31. Comparer deux configurations sans se tromper (`experiences`)
+
+- **La citer pour** : savoir si un progrès est réel ou un coup de chance
+- **Son image** : deux recettes goûtées par les mêmes personnes, à l'aveugle
+- **Ses notions** : nombre de cas, comparaisons multiples, A/B test, Confidence interval, Interleaving, Minimum detectable effect, Non-inferiority, Novelty effect, Paired comparison, Power, Sample ratio mismatch, Standard error
+- **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; Construire et calibrer un LLM-as-judge (`juge-llm`) ; Télémétrie et instrumentation (`telemetrie`)
+- **Citée par** : `evals`, `juge-llm`, `migration-modele`, `plugins-distribution`
+
+### 32. Changer un outil ou un prompt sans casser (`changements`)
+
+- **La citer pour** : changer un outil sans casser ceux qui s'en servent
+- **Son image** : refaire un pont sans couper la circulation
+- **Ses notions** : déploiement progressif, versions d'outils et de prompts, Breaking change, Canary
+- **À proposer à la fin** : Migrer d'un modèle à l'autre (`migration-modele`) ; Concevoir un système d'évaluation (`evals`) ; Télémétrie et instrumentation (`telemetrie`)
+- **Citée par** : `mcp-production`, `migration-modele`
+
+### 33. Migrer d'un modèle à l'autre (`migration-modele`)
+
+- **La citer pour** : passer à un nouveau modèle sans surprise
+- **Son image** : un déménagement : inventaire, double clé, puis on rend l'ancien logement
+- **Ses notions** : retrait d'un modèle, bascule, refaire la baseline, Baseline
+- **À proposer à la fin** : Comparer deux configurations sans se tromper (`experiences`) ; Diagnostiquer et corriger un prompt (`prompts`) ; Changer un outil ou un prompt sans casser (`changements`)
+- **Citée par** : `modeles`, `changements`
+
+## Observer et réparer
+
+### 34. Télémétrie et instrumentation (`telemetrie`)
+
+- **La citer pour** : reconstituer ce qu'un agent a fait
+- **Son image** : le suivi d'un colis, étape par étape
+- **Ses notions** : coût et cache dans les traces, capture du contenu, Context propagation, Flush, Head sampling, Observability, OpenTelemetry, Span, Trace
+- **À proposer à la fin** : Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Diagnostiquer une panne complexe (`diagnostic`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
+- **Citée par** : `multi-agents`, `mcp-production`, `experiences`, `changements`, `monitoring`, `diagnostic`, `conformite`
+
+### 35. Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+
+- **La citer pour** : voir une panne de qualité avant les utilisateurs
+- **Son image** : le tableau de bord d'une voiture qui ne mesure que la vitesse, pas la direction
+- **Ses notions** : seuils d'alerte, dérive et régression, Alert fatigue, Burn rate, Distribution drift, Error budget, Exemplar, Failure cohort, Lift, SLI, SLO, SLA, Tail sampling
+- **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Construire et calibrer un LLM-as-judge (`juge-llm`)
+- **Citée par** : `fiabilite`, `telemetrie`, `incidents`, `risques`, `exigences-sla`, `handoff`
+
+### 36. Diagnostiquer une panne complexe (`diagnostic`)
+
+- **La citer pour** : remonter à la première étape fautive
+- **Son image** : une fuite d'eau : la tache au plafond n'est pas l'endroit du trou
+- **Ses notions** : modèle, harness, outil ou données
+- **À proposer à la fin** : Télémétrie et instrumentation (`telemetrie`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Ancrage, citations et diagnostic du retrieval (`ancrage`)
+- **Citée par** : `prompts`, `ancrage`, `telemetrie`, `incidents`
+
+### 37. Réponse à incident et boucle d'apprentissage (`incidents`)
+
+- **La citer pour** : arrêter les dégâts, puis apprendre
+- **Son image** : une fuite : on ferme l'arrivée d'eau avant de chercher le joint
+- **Ses notions** : tri, mitigation, communication, Kill switch, Load shedding, Postmortem, Rollback, SEV1, SEV2, SEV3
+- **À proposer à la fin** : Diagnostiquer une panne complexe (`diagnostic`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Fiabilité d'un service Claude (`fiabilite`)
+- **Citée par** : `monitoring`, `diagnostic`, `handoff`
+
 ## Sécurité et gouvernance
-
-### 37. Guardrails à l'exécution (`garde-fous`)
-
-- **La citer pour** : bloquer un abus avec un contrôle solide
-- **Son image** : une piscine : le panneau, la barrière, le maître nageur
-- **Ses notions** : couches de contrôle, réglage d'un filtre, Allowlist, Chokepoint, Classifier, Defense in depth, Fail open, fail closed, Guardrail, Over-redaction, Sandbox
-- **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; L'humain dans la boucle (`hitl`) ; Construire et calibrer un LLM-as-judge (`juge-llm`)
-- **Citée par** : `claude-code-bases`, `prompts`, `injection-menaces`
 
 ### 38. Injection, exfiltration et tests adverses (`injection-menaces`)
 
@@ -330,13 +330,13 @@
 - **À proposer à la fin** : Outils et moindre privilège (`outils-moindre-privilege`) ; Guardrails à l'exécution (`garde-fous`) ; Évaluer et classer les risques d'un déploiement (`risques`)
 - **Citée par** : `tool-use`, `outils-moindre-privilege`, `garde-fous`, `risques`, `sans-surveillance`
 
-### 39. Évaluer et classer les risques d'un déploiement (`risques`)
+### 39. Guardrails à l'exécution (`garde-fous`)
 
-- **La citer pour** : classer ce qui peut mal tourner
-- **Son image** : la carte des risques d'une maison : ce qui arrive souvent, ce qui coûte cher
-- **Ses notions** : probabilité et impact, supply chain, Denial of wallet, Residual risk, Risk register
-- **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
-- **Citée par** : `injection-menaces`
+- **La citer pour** : bloquer un abus avec un contrôle solide
+- **Son image** : une piscine : le panneau, la barrière, le maître nageur
+- **Ses notions** : couches de contrôle, réglage d'un filtre, Allowlist, Chokepoint, Classifier, Defense in depth, Fail open, fail closed, Guardrail, Over-redaction, Sandbox
+- **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; L'humain dans la boucle (`hitl`) ; Construire et calibrer un LLM-as-judge (`juge-llm`)
+- **Citée par** : `claude-code-bases`, `prompts`, `injection-menaces`
 
 ### 40. L'humain dans la boucle (`hitl`)
 
@@ -346,7 +346,15 @@
 - **À proposer à la fin** : Déléguer : Claude, l'humain ou les deux (`delegation`) ; Exécution durable d'un agent (`execution-durable`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
 - **Citée par** : `delegation`, `garde-fous`, `biais`, `revue-responsabilite`
 
-### 41. Conformité : de l'obligation au contrôle d'architecture (`conformite`)
+### 41. Évaluer et classer les risques d'un déploiement (`risques`)
+
+- **La citer pour** : classer ce qui peut mal tourner
+- **Son image** : la carte des risques d'une maison : ce qui arrive souvent, ce qui coûte cher
+- **Ses notions** : probabilité et impact, supply chain, Denial of wallet, Residual risk, Risk register
+- **À proposer à la fin** : Injection, exfiltration et tests adverses (`injection-menaces`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+- **Citée par** : `injection-menaces`, `adr`
+
+### 42. Conformité : de l'obligation au contrôle d'architecture (`conformite`)
 
 - **La citer pour** : traduire une obligation en réglage
 - **Son image** : un coffre de banque : où il est, combien de temps on garde, qui a signé le registre
@@ -354,43 +362,43 @@
 - **À proposer à la fin** : Choisir la surface et le runtime (`surfaces-runtimes`) ; Télémétrie et instrumentation (`telemetrie`) ; Identité, autorisation et secrets (`identite-secrets`)
 - **Citée par** : `modeles`, `surfaces-runtimes`, `identite-secrets`, `telemetrie`, `config-entreprise`
 
-### 42. Biais : mesurer un écart, trouver sa source, corriger au bon endroit (`biais`)
+### 43. Biais : mesurer un écart, trouver sa source, corriger au bon endroit (`biais`)
 
 - **La citer pour** : mesurer un écart entre groupes et trouver sa source
 - **Son image** : une balance mal réglée : deux colis identiques, deux poids différents
 - **Ses notions** : métriques d'équité, sources d'un biais, Counterfactual test, Ground truth
-- **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; L'humain dans la boucle (`hitl`) ; ADR et operational handoff (`adr-handoff`)
+- **À proposer à la fin** : Concevoir un système d'évaluation (`evals`) ; L'humain dans la boucle (`hitl`) ; Écrire une décision : l'ADR (`adr`)
 - **Citée par** : aucune pour l'instant
 
 ## Communiquer et passer la main
 
-### 43. Exigences et SLA tenables (`exigences-sla`)
+### 44. Exigences et SLA tenables (`exigences-sla`)
 
 - **La citer pour** : repérer une promesse impossible à tenir
 - **Son image** : un horaire de bus : on promet une fréquence, pas l'absence d'embouteillages
 - **Ses notions** : promesses intenables, questions de discovery, Composite availability
-- **À proposer à la fin** : Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; ADR et operational handoff (`adr-handoff`)
-- **Citée par** : `adr-handoff`
+- **À proposer à la fin** : Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`) ; Écrire une décision : l'ADR (`adr`)
+- **Citée par** : `adr`
 
-### 44. ADR et operational handoff (`adr-handoff`)
+### 45. Écrire une décision : l'ADR (`adr`)
 
-- **La citer pour** : écrire une décision et passer la main
-- **Son image** : le carnet de bord qu'un équipage laisse au suivant
-- **Ses notions** : preuves et incertitude, passage de relais, ADR (Architecture Decision Record), Handoff, Hard constraint, Runbook, Stakeholder, Trade-off
-- **À proposer à la fin** : Exigences et SLA tenables (`exigences-sla`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Évaluer une architecture : ce qui casse, ce qui rapporte (`architecture-valeur`)
-- **Citée par** : `architecture-valeur`, `biais`, `exigences-sla`
+- **La citer pour** : écrire une décision et sa raison
+- **Son image** : une page du carnet de bord : le cap, et la tempête qui l'explique
+- **Ses notions** : preuves et incertitude, ADR (Architecture Decision Record), Hard constraint, Stakeholder, Trade-off
+- **À proposer à la fin** : Exigences et SLA tenables (`exigences-sla`) ; Évaluer et classer les risques d'un déploiement (`risques`) ; Passer la main sans perdre le service (`handoff`)
+- **Citée par** : `architecture-valeur`, `biais`, `exigences-sla`, `handoff`
+
+### 46. Passer la main sans perdre le service (`handoff`)
+
+- **La citer pour** : passer la main
+- **Son image** : l'équipage qui change au port
+- **Ses notions** : passage de relais, Handoff, Runbook
+- **À proposer à la fin** : Écrire une décision : l'ADR (`adr`) ; Réponse à incident et boucle d'apprentissage (`incidents`) ; Supervision, SLO et analyse de traces à grande échelle (`monitoring`)
+- **Citée par** : `adr`
 
 ## Claude Code à l'échelle
 
-### 45. Emballer et distribuer des workflows Claude Code (`plugins-distribution`)
-
-- **La citer pour** : partager un workflow Claude Code entre équipes
-- **Son image** : une recette de chef devenue un kit : mêmes ingrédients, même étiquette, dans toutes les cuisines
-- **Ses notions** : versions d'un plugin, catalogue, Hidden dependency, Marketplace, Pinning, Plugin
-- **À proposer à la fin** : Claude Code, les règles testables (`claude-code-bases`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Comparer deux configurations sans se tromper (`experiences`)
-- **Citée par** : `claude-code-bases`, `config-entreprise`
-
-### 46. Déployer Claude Code dans une organisation (`config-entreprise`)
+### 47. Déployer Claude Code dans une organisation (`config-entreprise`)
 
 - **La citer pour** : imposer une règle à toute une organisation
 - **Son image** : le règlement d'un immeuble : le syndic fixe les communs, chacun décore chez soi
@@ -398,7 +406,15 @@
 - **À proposer à la fin** : Claude Code, les règles testables (`claude-code-bases`) ; Emballer et distribuer des workflows Claude Code (`plugins-distribution`) ; Conformité : de l'obligation au contrôle d'architecture (`conformite`)
 - **Citée par** : `claude-code-bases`, `risques`, `plugins-distribution`
 
-### 47. Lancer une flotte d'agents sur du code (`flotte-parallele`)
+### 48. Emballer et distribuer des workflows Claude Code (`plugins-distribution`)
+
+- **La citer pour** : partager un workflow Claude Code entre équipes
+- **Son image** : une recette de chef devenue un kit : mêmes ingrédients, même étiquette, dans toutes les cuisines
+- **Ses notions** : versions d'un plugin, catalogue, Hidden dependency, Marketplace, Pinning, Plugin
+- **À proposer à la fin** : Claude Code, les règles testables (`claude-code-bases`) ; Déployer Claude Code dans une organisation (`config-entreprise`) ; Comparer deux configurations sans se tromper (`experiences`)
+- **Citée par** : `claude-code-bases`, `config-entreprise`
+
+### 49. Lancer une flotte d'agents sur du code (`flotte-parallele`)
 
 - **La citer pour** : faire coder plusieurs agents en même temps
 - **Son image** : plusieurs peintres dans une maison : une pièce chacun, et on s'accorde sur les portes
@@ -406,7 +422,7 @@
 - **À proposer à la fin** : Orchestrateur et subagents (`multi-agents`) ; Vérifier le code généré et garder un humain responsable (`revue-responsabilite`) ; Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`)
 - **Citée par** : `multi-agents`, `revue-responsabilite`
 
-### 48. Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
+### 50. Vérifier le code généré et garder un humain responsable (`revue-responsabilite`)
 
 - **La citer pour** : vérifier du code écrit par une IA
 - **Son image** : une signature au bas d'un plan : quelqu'un en répond
@@ -414,7 +430,7 @@
 - **À proposer à la fin** : Construire et calibrer un LLM-as-judge (`juge-llm`) ; L'humain dans la boucle (`hitl`) ; Lancer une flotte d'agents sur du code (`flotte-parallele`)
 - **Citée par** : `juge-llm`, `hitl`, `flotte-parallele`
 
-### 49. Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`)
+### 51. Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`)
 
 - **La citer pour** : laisser tourner un agent la nuit
 - **Son image** : un gardien de nuit : une ronde précise, peu de clés, et un numéro à appeler
@@ -429,7 +445,7 @@
 | A/B test | `experiences` |
 | A2A (Agent2Agent) | `connexions` |
 | Adaptive thinking | `modeles` |
-| ADR (Architecture Decision Record) | `adr-handoff` |
+| ADR (Architecture Decision Record) | `adr` |
 | Advisor | `multi-agents` |
 | Agent | `patterns` |
 | Agent Card | `connexions` |
@@ -440,7 +456,7 @@
 | Alert fatigue | `monitoring` |
 | Alert storm | `sans-surveillance` |
 | Allowlist | `garde-fous` |
-| allowlists MCP | `mcp-prod-changements` |
+| allowlists MCP | `mcp-production` |
 | Anchor set | `juge-llm` |
 | API Claude | `surfaces-runtimes` |
 | API sans mémoire (stateless) | `messages-api` |
@@ -465,7 +481,7 @@
 | BM25 | `rag` |
 | Bottleneck | `flotte-parallele` |
 | boucle d'agent | `tool-use` |
-| Breaking change | `mcp-prod-changements` |
+| Breaking change | `changements` |
 | Brief | `multi-agents` |
 | budget de tokens | `contexte-memoire` |
 | budgets par tenant | `cout` |
@@ -475,7 +491,7 @@
 | Cache hit rate | `prompt-caching` |
 | cadre AI Fluency | `delegation` |
 | Calibration | `juge-llm` |
-| Canary | `mcp-prod-changements` |
+| Canary | `changements` |
 | Canary token | `injection-menaces` |
 | Capability bloat | `outils-moindre-privilege` |
 | capture du contenu | `telemetrie` |
@@ -539,7 +555,7 @@
 | délais et escalade | `hitl` |
 | Delegation boundary | `patterns` |
 | Denial of wallet | `risques` |
-| déploiement progressif | `mcp-prod-changements` |
+| déploiement progressif | `changements` |
 | dérive et régression | `monitoring` |
 | description d'un outil | `tool-use` |
 | dire « je ne sais pas » | `ancrage` |
@@ -597,8 +613,8 @@
 | Groundedness | `ancrage` |
 | Guardrail | `garde-fous` |
 | Hallucination | `ancrage` |
-| Handoff | `adr-handoff` |
-| Hard constraint | `adr-handoff` |
+| Handoff | `handoff` |
+| Hard constraint | `adr` |
 | Harness | `patterns` |
 | harness | `diagnostic` |
 | Head sampling | `telemetrie` |
@@ -673,8 +689,9 @@
 | paliers d'autonomie | `delegation` |
 | parallelization | `patterns` |
 | parité des fonctions | `surfaces-runtimes` |
+| parité entre plateformes | `mcp-production` |
 | pass@k, pass^k | `evals` |
-| passage de relais | `adr-handoff` |
+| passage de relais | `handoff` |
 | Permission mode | `claude-code-bases` |
 | permissions allow | `claude-code-bases` |
 | PHI (Protected Health Information) | `conformite` |
@@ -689,7 +706,7 @@
 | Precision | `juge-llm` |
 | Prefill | `messages-api` |
 | Preserved thinking | `contexte-memoire` |
-| preuves et incertitude | `adr-handoff` |
+| preuves et incertitude | `adr` |
 | probabilité et impact | `risques` |
 | Programmatic tool calling | `tool-use` |
 | Progressive disclosure | `decouverte-progressive` |
@@ -733,7 +750,7 @@
 | Rubber stamping | `revue-responsabilite` |
 | Rubric | `juge-llm` |
 | Rule of three | `delegation` |
-| Runbook | `adr-handoff` |
+| Runbook | `handoff` |
 | Runtime | `surfaces-runtimes` |
 | Saga | `fiabilite` |
 | Sample ratio mismatch | `experiences` |
@@ -746,6 +763,7 @@
 | Separation of duties | `revue-responsabilite` |
 | Server tools | `tool-use` |
 | serveur | `mcp-bases` |
+| serveur MCP sans état | `mcp-production` |
 | session | `sdk-managed-agents` |
 | settings | `claude-code-bases` |
 | seuils d'alerte | `monitoring` |
@@ -760,7 +778,7 @@
 | sources d'un biais | `biais` |
 | Span | `telemetrie` |
 | SSRF (Server-Side Request Forgery) | `injection-menaces` |
-| Stakeholder | `adr-handoff` |
+| Stakeholder | `adr` |
 | Stakes | `delegation` |
 | Standard error | `experiences` |
 | stdio | `mcp-bases` |
@@ -793,15 +811,16 @@
 | tool_use et tool_result | `tool-use` |
 | tools | `mcp-bases` |
 | Trace | `telemetrie` |
-| Trade-off | `adr-handoff` |
+| Trade-off | `adr` |
 | Trajectory | `evals` |
 | tri | `incidents` |
+| tunnel vers un serveur privé | `mcp-production` |
 | Underspecified prompt | `prompts` |
 | usage | `messages-api` |
 | Usage tier | `debit-capacite` |
 | Vault | `identite-secrets` |
 | Verbosity bias | `juge-llm` |
-| versions d'outils et de prompts | `mcp-prod-changements` |
+| versions d'outils et de prompts | `changements` |
 | versions d'un plugin | `plugins-distribution` |
 | vue d'ensemble | `intro` |
 | Waiver | `config-entreprise` |

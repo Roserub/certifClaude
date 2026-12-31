@@ -303,7 +303,7 @@ bl "Suggestion de contenu" "comparer les taux de sélection"
 br "Fraude, modération" "comparer les taux de faux positifs"
 ```
 
-Le choix de la métrique appartient au métier et au juridique, pas à l'équipe technique seule. Ton rôle d'architecte est de montrer le compromis chiffré et d'écrire la décision dans un [ADR](#/m/adr-handoff). Un repère connu, la règle des quatre cinquièmes (*four-fifths rule*), vient des directives américaines sur l'embauche. Il alerte quand le taux de sélection d'un groupe tombe sous 80 % de celui du groupe le mieux servi. Dans notre exemple, 37 / 52,5 = 70 %. C'est une raison d'enquêter, pas un verdict, et ce chiffre ne dit rien de la cause.
+Le choix de la métrique appartient au métier et au juridique, pas à l'équipe technique seule. Ton rôle d'architecte est de montrer le compromis chiffré et d'écrire la décision dans un [ADR](#/m/adr). Un repère connu, la règle des quatre cinquièmes (*four-fifths rule*), vient des directives américaines sur l'embauche. Il alerte quand le taux de sélection d'un groupe tombe sous 80 % de celui du groupe le mieux servi. Dans notre exemple, 37 / 52,5 = 70 %. C'est une raison d'enquêter, pas un verdict, et ce chiffre ne dit rien de la cause.
 
 ::: trap Un seuil différent par groupe
 Baisser le seuil pour le groupe défavorisé rapproche les chiffres sans toucher à la cause, et traite les personnes différemment selon leur groupe. Aux États-Unis, la loi interdit même d'appliquer aux tests d'embauche des seuils différents selon l'origine ou le sexe. Ne le propose jamais comme un simple réglage technique.

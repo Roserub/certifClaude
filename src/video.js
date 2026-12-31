@@ -11,20 +11,23 @@ globalThis.VIDEO = (() => {
   /* Les images. Chaque élément porte ses heures : data-a il apparaît, data-on il s'allume, data-mal il passe au rouge, data-barre il est barré. */
   const h = (o) => ['a', 'on', 'mal', 'barre'].map((k) => (o[k] == null ? '' : ` data-${k}="${o[k]}"`)).join('');
   const neon = (g, c) => `<span class="v-neon">${N.signe(g, { c, off: 1 }, 'eteinte')}${N.signe(g, { c }, 'vive')}${N.signe(g, { c: 'rouge' }, 'rougie')}</span>`;
-  const signe = (x, k) => `<figure class="vi v-signe n-${x.c}" style="--i:${k}"${h({ a: x.a, on: x.on ?? x.a, mal: x.mal })}>${neon(x.g, x.c)}<figcaption><b>${e(x.nom)}</b>${x.sous ? `<small class="${x.sousA == null ? '' : 'vi'}"${h({ a: x.sousA })}>${e(x.sous)}</small>` : ''}${x.val ? `<em class="vi"${h({ a: x.valA })}>${e(x.val)}</em>` : ''}</figcaption></figure>`;
+  /* Une personne citée dans un schéma ou une conversation montre sa tête. */
+  const TETES = [[/^virginie|^directrice/i, 'virginie'], [/^albert|^d[ée]veloppeur$/i, 'albert'], [/^l[ée]on\b/i, 'leon'], [/^(l.)?(assistant|agent|claude)(,|$)/i, 'robot'], [/^(le |la |un |une )cliente?$/i, 'client'], [/^(le )?(chef|cuisinier)$/i, 'chef'], [/^(la |le |l.)?(juriste|avocat|auditeur|auditrice|expert|m[ée]decin)$/i, 'expert'], [/^(le |un )?juge$/i, 'juge'], [/^(l.|le )?(attaquant|voleur|pirate)$/i, 'voleur'], [/^(le |un )?(gardien|veilleur)$/i, 'gardien'], [/^(un |le |l.)?(humain|coll[èe]gue|stagiaire|prestataire|apprenti|fournisseur|commis)$/i, 'employe']];
+  const tete = (nom) => { const q = globalThis.TABLEAU && TETES.find(([re]) => re.test(nom || '')); return q ? `<span class="v-tete">${globalThis.TABLEAU.QUI[q[1]]({}).replace('viewBox="0 0 200 300"', `viewBox="${q[1] === 'virginie' ? '20 -8 160 160' : q[1] === 'robot' ? '18 14 164 150' : '26 4 148 148'}"`)}</span>` : ''; };
+  const signe = (x, k) => `<figure class="vi v-signe n-${x.c}" style="--i:${k}"${h({ a: x.a, on: x.on ?? x.a, mal: x.mal })}>${tete(x.nom) || neon(x.g, x.c)}<figcaption><b>${e(x.nom)}</b>${x.sous ? `<small class="${x.sousA == null ? '' : 'vi'}"${h({ a: x.sousA })}>${e(x.sous)}</small>` : ''}${x.val ? `<em class="vi"${h({ a: x.valA })}>${e(x.val)}</em>` : ''}</figcaption></figure>`;
   /* La flotte : un véhicule par tier, dessiné au trait. */
   const ENGINS = { velo: '<circle cx="28" cy="50" r="15"/><circle cx="92" cy="50" r="15"/><path d="M28 50L48 24H78L92 50M48 24L60 50L78 24M60 50H28M41 24h14M78 24l-5-11h11"/>', camionnette: '<path d="M22 55H8V16h62q10 0 15 9l8 14 17 5v11H96M78 55H40M66 16v39M74 25v14h18l-7-11q-2-3-6-3z"/><circle cx="31" cy="55" r="9"/><circle cx="87" cy="55" r="9"/>', camion: '<path d="M10 56H4V10h70v46H54M74 22h20l18 16v18h-6M88 56H54M84 30h9l9 9H84z"/><circle cx="19" cy="57" r="8"/><circle cx="42" cy="57" r="8"/><circle cx="97" cy="57" r="8"/>', convoi: '<path d="M2 48h84M8 48V6h70v42M20 6v42M36 6v42M52 6v42M66 6v42M86 48V20h15l15 14v16h-6M94 27h7l8 8H94z"/><circle cx="10" cy="57" r="6"/><circle cx="25" cy="57" r="6"/><circle cx="40" cy="57" r="6"/><circle cx="55" cy="57" r="6"/><circle cx="70" cy="57" r="6"/><circle cx="100" cy="57" r="7"/>' };
   const engin = (v) => `<svg class="v-engin" viewBox="0 0 120 70" aria-hidden="true">${ENGINS[v]}</svg>`;
   const BLOCS = {
     /* Une scène dessinée, avec ses personnages : tableau.js. */
     tableau: (b) => globalThis.TABLEAU.bloc(b, h),
-    gros: (b) => `<p class="v-gros ${b.cls || ''} n-${b.c || 'violet'}"><b class="vi"${h({ a: b.a, barre: b.barre })}>${e(b.txt)}</b>${b.sous ? `<span class="vi"${h({ a: b.barre })}>${e(b.sous)}</span>` : ''}</p>`,
+    gros: (b) => `<p class="v-gros ${b.cls || ''} n-${b.c || 'violet'}"><b class="vi"${h({ a: b.a, barre: b.barre })}>${e(b.txt).replace(/\S+-\S+/g, (x) => `<span class="uni">${x}</span>`)}</b>${b.sous ? `<span class="vi"${h({ a: b.barre })}>${e(b.sous)}</span>` : ''}</p>`,
     /* Le nom officiel de ce qu'on vient de montrer, en grand : on ne dit jamais un terme important sans l'écrire. */
     terme: (b) => `<p class="v-terme vi n-${b.c || 'jaune'}"${h({ a: b.a })}><b>${e(b.txt)}</b>${b.sous ? `<span>${e(b.sous)}</span>` : ''}</p>`,
     rang: (b) => `<div class="v-rang${b.marches ? ' marches' : ''}${b.items.length === 4 ? ' quatre' : ''}" style="--n:${b.items.length}">${b.items.map(signe).join('')}</div>`,
     chaine: (b) => `<div class="v-rang v-chaine" style="--n:${b.items.length}">${b.items.map(signe).join('')}</div>`,
     pastilles: (b) => `<div class="v-pastilles">${b.items.map((x) => `<span class="vi n-${x.c}"${h(x)}>${e(x.txt)}</span>`).join('')}</div>`,
-    cartes: (b) => `<div class="v-cartes${b.items.length === 1 ? ' seule' : ''}" style="--n:${b.items.length}">${b.items.map((x) => `<div class="vi v-carte n-${x.c}"${h({ a: x.a, on: x.a, barre: x.barre })}>${neon(x.g, x.c)}<b>${e(x.titre)}</b><span>${e(x.txt)}</span></div>`).join('')}</div>`,
+    cartes: (b) => `<div class="v-cartes${b.items.length === 1 ? ' seule' : ''}" style="--n:${b.items.length}">${b.items.map((x) => `<div class="vi v-carte n-${x.c}${/\S{13}/.test(x.titre) ? ' long' : ''}"${h({ a: x.a, on: x.a, barre: x.barre })}>${tete(x.titre) || neon(x.g, x.c)}<b>${e(x.titre)}</b><span>${e(x.txt)}</span></div>`).join('')}</div>`,
     barres: (b) => `<div class="v-barres${b.large ? ' large' : ''}"><p>${e(b.titre)}</p>${b.items.map((x) => `<div class="vi n-${x.c}" style="--v:${x.v}%"${h(x)}><span>${e(x.nom)}</span><i><u></u></i><b>${e(x.txt)}</b></div>`).join('')}</div>`,
     parts: (b) => `<div class="v-parts">${b.titre ? `<p>${e(b.titre)}</p>` : ''}<div>${b.items.map((x) => `<span class="vi n-${x.c}" style="--v:${x.v}"${h(x)}>${e(x.txt)}</span>`).join('')}</div></div>`,
     lignes: (b) => `<div class="v-lignes">${b.items.map((x) => `<div class="vi n-${x.c}"${h(x)}><b>${e(x.txt).replace(/_/g, '_<wbr>')}</b><span>${e(x.sous)}</span></div>`).join('')}</div>`,
@@ -44,7 +47,7 @@ globalThis.VIDEO = (() => {
     /* Un mail, avec une phrase piégée au milieu. */
     mail: (b) => `<div class="v-mail vi"${h({ a: b.a })}><p><b>${e(b.de)}</b></p>${b.lignes.map((x) => `<p class="${x.a == null ? '' : 'vi'}"${h(x)}>${e(x.txt)}</p>`).join('')}</div>`,
     /* Une conversation : chaque bulle a son auteur. */
-    fil: (b) => `<div class="v-fil">${b.items.map((x) => `<p class="vi ${x.cote} n-${x.c}"${h(x)}><b>${e(x.qui)}</b><span>${e(x.txt)}</span></p>`).join('')}</div>`,
+    fil: (b) => `<div class="v-fil">${b.items.map((x) => `<p class="vi ${x.cote} n-${x.c}${tete(x.qui) ? ' avec' : ''}"${h(x)}>${tete(x.qui)}<b>${e(x.qui)}</b><span>${e(x.txt)}</span></p>`).join('')}</div>`,
     /* Le bureau de Claude : les feuilles posées devant lui, une feuille absente, une pile, un bureau vide. */
     bureau: (b) => `<div class="v-bureau">${b.tas ? `<div class="v-tas vi"${h({ a: b.tas })}>${Array.from({ length: 54 }, (_, k) => `<i style="left:${(k * 37) % 89}%;top:${(k * 53) % 118}px;rotate:${((k * 29) % 50) - 25}deg"></i>`).join('')}</div>` : ''}<div class="qui">${N.signe('claude', { c: 'orange' })}</div><div class="plateau">${b.vide ? `<em>${e(b.vide)}</em>` : ''}${b.feuilles.map((x) => `<div class="vi feuille n-${x.c}${x.manque ? ' manque' : ''}"${h(x)}><span>${e(x.txt)}</span>${x.nom ? `<b class="vi"${h({ a: x.nomA })}>${e(x.nom)}</b>` : ''}</div>`).join('')}</div>${b.bord ? `<p class="limite vi"${h({ a: b.bordA })}>${e(b.bord)}</p>` : ''}</div>`,
     /* Des factures de caisse, le total arrive après. */
@@ -63,6 +66,9 @@ globalThis.VIDEO = (() => {
     /* La fin, la même pour toutes les leçons : les rideaux se ferment sur la dernière image. La réplique est celle du scénario ; sans réplique, ils restent nus. */
     rideau: (b) => `<div class="v-rideau vi"${h({ a: b.a })}><u></u><i></i><i></i><s></s>${b.txt ? `<p>${e(b.txt)}</p>` : ''}</div>`,
   };
+  /* Les personnages d'un plan (tools/casting.mjs) : l'un à gauche, l'autre à droite, chacun entre quand la voix parle de lui. */
+  const T = globalThis.TABLEAU;
+  const acteurs = (p) => (p.qui || []).map((x, k) => { const [nom, role] = x.nom ? [x.nom] : T.NOMS[x.o]; return `<div class="v-acteur ${x.cote} o-${x.o}" style="--k:${k + 1}" data-de="${x.a}" data-fin="${x.fin ?? 1e6}" data-dits="${(x.dits || []).join(' ')}">${T.QUI[x.o](x)}<p><b>${nom}</b>${role ? `, ${role}` : ''}</p></div>`; }).join('');
   const dessine = (p) => p.blocs.map((b) => `<div class="vb" data-de="${b.a ?? p.t}"${b.fin == null ? '' : ` data-fin="${b.fin}"`}>${BLOCS[b.t]({ ...b, a: b.a ?? p.t, items: b.items?.map((x) => ({ ...x, a: x.a ?? b.a ?? p.t })) })}</div>`).join('');
 
   /* Sans voix enregistrée (V.audio nul), une horloge tient la place du son et répond comme lui. */
@@ -81,7 +87,7 @@ globalThis.VIDEO = (() => {
   function monte(el, V, { mur, vitesse = 1, choisit, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo' } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
-      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div><p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<span>${e(p.mot)}</span>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan">${dessine(p)}</div>`).join('')}</div>
+      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<span>${e(p.mot)}</span>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
         <button class="v-go"><i>${ICO.joue}</i><span>${e(titre)} <b>${mmss(fini)}</b></span></button>
         <div class="v-apres" hidden>${suites.map(([nom], k) => `<button class="btn${k ? '' : ' pri'}" data-suite="${k}">${e(nom)}</button>`).join('')}<button class="btn" data-v="revoir">Revoir</button></div></div>
       <p class="v-msg" role="status" hidden></p><p class="v-st"></p>
@@ -93,13 +99,17 @@ globalThis.VIDEO = (() => {
     const $ = (s) => el.querySelector(s), tous = (s, r = el) => [...r.querySelectorAll(s)];
     const vp = $('.vp'), ecran = $('.v-ecran'), toile = $('.v-toile'), cv = $('.v-mur'), st = $('.v-st'), msg = $('.v-msg'), chap = $('.v-chap'), go = $('.v-go'), apres = $('.v-apres'), pp = $('.v-pp'), temps = $('.v-temps'), curseur = $('input'), muet = !V.audio, son = muet ? new Horloge(fini) : new Audio();
     const plans = tous('.v-plan').map((n) => ({ n, blocs: tous('.vb', n).map((x) => ({ x, de: +x.dataset.de, fin: x.dataset.fin == null ? Infinity : +x.dataset.fin })), pieces: tous('.vi,[data-remplit]', n).map((x) => ({ x, a: +(x.dataset.a ?? 0), on: +(x.dataset.on ?? Infinity), mal: +(x.dataset.mal ?? Infinity), barre: +(x.dataset.barre ?? Infinity), pile: x.dataset.remplit == null ? null : [+x.dataset.remplit, +x.dataset.rot] })) }));
+    const fonds = tous('.v-fond>div'), ecrit = (b) => ['gros', 'terme', 'pastilles'].includes(b.t);
+    plans.forEach((p, k) => { const q = p.n.nextElementSibling, V1 = V.plans[k]; p.qui = q?.classList.contains('v-qui') ? q : null; p.souci = V1.souci || [];
+      p.acteurs = p.qui ? [...p.qui.children].map((x) => ({ x, de: +x.dataset.de, fin: +x.dataset.fin, dits: x.dataset.dits ? x.dataset.dits.split(' ').map(Number) : [] })) : [];
+      p.gestes = [...new Set(p.pieces.filter((x) => !x.x.closest('.v-gros')).map((x) => x.a))]; p.legers = V1.blocs.map(ecrit); });
     let cur = -1, phrase = -2, image = 0, pret = null, url = null, vit = VITESSES.includes(vitesse) ? vitesse : 1, voulu = 0, verrou = null, mort = false, forme = '';
 
     /* L'image à l'instant t. Sous les rideaux, le dernier plan reste en place. */
     const N_PLANS = V.plans.length - (V.plans.at(-1).blocs[0].t === 'rideau' ? 1 : 0);
     function montre(t) {
       let k = 0; while (V.plans[k + 1] && V.plans[k + 1].t <= t) k++;
-      if (k !== cur) { cur = k; plans.forEach((p, i) => p.n.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); chap.textContent = k < N_PLANS ? `${k + 1} / ${N_PLANS} · ${V.plans[k].titre}` : ''; defile(); }
+      if (k !== cur) { const f = V.plans[Math.min(k, N_PLANS - 1)].fond; fonds.forEach((x) => x.classList.toggle('la', x.dataset.decor === f)); plans.forEach((p, i) => p.qui?.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); cur = k; plans.forEach((p, i) => p.n.classList.toggle('la', i === k || (k === N_PLANS && i === k - 1))); chap.textContent = k < N_PLANS ? `${k + 1} / ${N_PLANS} · ${V.plans[k].titre}` : ''; defile(); }
       if (k === N_PLANS) image1(plans[k - 1], V.plans[k].t - 0.02);
       image1(plans[k], t);
       let s = -1; while (V.sous[s + 1] && V.sous[s + 1][0] <= t) s++;
@@ -110,11 +120,24 @@ globalThis.VIDEO = (() => {
     function defile() { if (!bande) return; const k = Math.max(0, Math.min(cur, motsT.length - 1)), m = motsT[k]; motsT.forEach((x, i) => { x.classList.toggle('ici', i === k); x.classList.toggle('vu', i < k); }); bande.parentNode.classList.toggle('fini', cur >= motsT.length); bande.style.transform = `translateX(${-(m.offsetLeft + m.offsetWidth / 2)}px)`; }
     function image1(plan, t) {
       for (const b of plan.blocs) b.x.classList.toggle('la', t >= b.de && t < b.fin);
+      if (plan.n.classList.contains('v-scene')) {
+        /* Une phrase seule : la scène s'éclaire et les personnages viennent devant. Sinon ils se rangent sur le côté et montrent ce qui arrive. */
+        const cle = plan.blocs.map((b, i) => (t >= b.de && t < b.fin ? i : '')).join(), seul = plan.blocs.every((b, i) => plan.legers[i] || !(t >= b.de && t < b.fin)); if (cle !== plan.cle || forme !== plan.forme) { plan.cle = cle; plan.forme = forme; plan.n.classList.toggle('seul', seul); plan.qui?.classList.toggle('seul', seul); $('.v-fond').classList.toggle('clair', seul); ajuste(plan, seul); }
+        const montre = !seul && plan.gestes.some((g) => t >= g && t < g + 1.9), souci = plan.souci.some(([a, b]) => t >= a && t < b);
+        for (const q of plan.acteurs) { const c = q.x.classList; c.toggle('in', t >= q.de && t < q.fin); c.toggle('parle', q.dits.some((d) => t >= d && t < d + 1.7)); c.toggle('montre', montre); c.toggle('souci', souci); }
+      } else $('.v-fond')?.classList.remove('clair');
       for (const p of plan.pieces) {
         const c = p.x.classList;
         if (p.pile) { const [de, au] = p.pile, q = t < de ? 8 : 8 + Math.round(52 * Math.min(1, (t - de) / Math.max(1, au - de))); [...p.x.children].forEach((i, n) => i.classList.toggle('plein', n < q)); c.toggle('mal', t >= p.mal); continue; }
         c.toggle('in', t >= p.a); c.toggle('lit', t >= p.on); c.toggle('mal', t >= p.mal); c.toggle('barre', t >= p.barre);
       }
+    }
+    /* Le contenu tient toujours dans la place que laissent les personnages : debout, ils rapetissent d'abord, puis le contenu. */
+    function ajuste(plan, seul) {
+      const n = plan.n, [W, H] = TAILLE[forme || 'paysage'], L = [...n.children].filter((x) => x.classList.contains('la')); n.style.removeProperty('--z'); n.style.removeProperty('--bas'); if (!L.length || !n.offsetHeight) return;
+      const mesure = () => L.reduce((s, x) => s + x.offsetHeight, 0) + 26 * (L.length - 1), large = () => Math.max(1, ...L.map((x) => x.scrollWidth / Math.max(1, x.clientWidth)));
+      let dispo = n.clientHeight; if (forme === 'portrait' && plan.qui) { const reste = H - 60 - mesure() - 14, l = Math.max(92, Math.min(seul ? 200 : 150, reste / 1.62)); plan.qui.style.setProperty('--q', l + 'px'); n.style.setProperty('--bas', l * 1.5 + 34 + 'px'); dispo = n.clientHeight; }
+      for (let k = 0, z = 1; k < 4; k++) { const trop = Math.max(mesure() / dispo * z, large()); if (k ? mesure() * z <= dispo + 1 && large() <= 1.004 : trop <= 1.004) break; z = Math.max(0.5, k ? z * 0.95 : z / trop); n.style.setProperty('--z', z.toFixed(3)); }
     }
     const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
     /* Le bruit des rideaux : un seul fichier pour toutes les leçons, lancé quand la lecture arrive à la fin. Le premier appui le déverrouille sur téléphone. */

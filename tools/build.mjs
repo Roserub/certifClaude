@@ -34,6 +34,8 @@ export function css() {
 export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
 const renderQ = (q) => ({ ...q, stem: q.stem.includes('\n') ? md.render(q.stem) : inline(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })) });
 async function main() {
+  /* La page de travail des sons, quand elle est sur cet ordinateur. */
+  if (fs.existsSync('tools/catalogue-sons.mjs')) await import('./catalogue-sons.mjs');
   const parts = json('content/parts.json'), bp = json('content/blueprint.json');
   const mods = {}, tpl = [], quiz = {}, cards = {};
   for (const p of parts) for (const id of p.modules) {
@@ -57,9 +59,13 @@ async function main() {
   const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, textes, scenes, videos: videos(), built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*SONS*/', sons)
-    .replace('/*JS*/', () => ['neon', 'scene', 'tableau', 'video', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
+    .replace('/*JS*/', () => ['neon', 'scene', 'tableau', 'video', 'batiments', 'batiments-lecons', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
   /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
   fs.writeFileSync('index.html', html.replace('/*V*/', createHash('sha1').update(html).digest('hex').slice(0, 12)));
+  /* Les musiques en .js, pour la page ouverte par un double-clic (voir « voisine » dans sound.js). Refaites à chaque fois, jamais publiées. */
+  const loc = 'src/sons/local/', airs = fs.readdirSync('src/sons').filter((f) => /^qcm-.*\.mp3$/.test(f)).map((f) => f.slice(0, -4)); fs.mkdirSync(loc, { recursive: true });
+  for (const f of fs.readdirSync(loc)) if (!airs.includes(f.slice(0, -3))) fs.unlinkSync(loc + f);
+  for (const i of airs) { const d = `(globalThis.CCLOCAL ??= {})['${i}'] = '${b64(`src/sons/${i}.mp3`)}';\n`; if (!fs.existsSync(loc + i + '.js') || fs.statSync(loc + i + '.js').size !== d.length) fs.writeFileSync(loc + i + '.js', d); }
   console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);
 }
 if (process.argv[1].endsWith('build.mjs')) await main();

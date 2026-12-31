@@ -1,0 +1,683 @@
+{
+ "question": "Comment passe-t-on d'un outil qui marche sur un bureau à un outil qui sert tout un hôtel ?",
+ "retenir": "Rien en mémoire, un badge à l'arrivée, une liste d'outils permis, et une alerte quand le silence s'installe.",
+ "metaphore": "La cuisine de chez toi, puis la cuisine du restaurant.",
+ "termes": [
+  "MCP server",
+  "tunnel",
+  "allowlist",
+  "trace",
+  "gateway"
+ ],
+ "notions": {
+  "expliquees": [
+   "serveur sans état",
+   "écritures rejouables",
+   "tunnel : un chemin, pas un droit",
+   "allowlists : serveurs, outils, réseau",
+   "outil ajouté par un fournisseur",
+   "alerter sur la disparition des appels",
+   "un même numéro du début à la fin",
+   "parité entre plateformes"
+  ],
+  "renvoyees": {
+   "identite-secrets": "qui a le droit de passer",
+   "changements": "renommer un outil sans casser",
+   "telemetrie": "poser les compteurs"
+  },
+  "fiche": [
+   "DNS rebinding, SSE et en-têtes",
+   "conditions du MCP connector",
+   "deux offres de tunnels",
+   "réglages d'allowlist par étage",
+   "tableau de parité"
+  ]
+ },
+ "plans": [
+  {
+   "titre": "Le soir où tout le monde arrive",
+   "mot": "Le problème",
+   "dit": [
+    "Albert a branché l'assistant du Raclette Palace sur le stock de fromages. Sur son ordinateur, ça marche depuis un mois.",
+    "Le treize décembre, soir de la raclette party, toute la réception s'en sert en même temps. Et tout s'arrête.",
+    "Le petit programme d'Albert n'avait jamais servi qu'à une seule personne : Albert.",
+    "Alors, comment passe-t-on d'un bureau à tout un hôtel ?"
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "",
+     "large": true,
+     "titre": "Personnes branchées en même temps",
+     "items": [
+      {
+       "nom": "Un mois",
+       "c": "turq",
+       "v": 4,
+       "txt": "1",
+       "a": "Sur son ordinateur"
+      },
+      {
+       "nom": "Le 13 déc.",
+       "c": "rose",
+       "v": 100,
+       "txt": "40",
+       "a": "toute la réception"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "D'un bureau à tout un hôtel ?",
+     "c": "jaune",
+     "a": "Alors comment passe"
+    }
+   ]
+  },
+  {
+   "titre": "Deux cuisines",
+   "mot": "MCP server",
+   "couvre": [
+    "ce-qui-change-quand-mcp-passe-en-production",
+    "le-serveur-lui-meme"
+   ],
+   "dit": [
+    "Un MCP server, c'est un petit programme qui prête des outils à Claude. Ici, deux outils : compter les meules, en commander une.",
+    "Sur l'ordinateur d'Albert, c'est la cuisine de chez lui. Il y est seul, il sait où est chaque couteau.",
+    "En production, c'est la cuisine du restaurant. Vingt cuisiniers, et n'importe lequel prend la commande suivante.",
+    "Donc rien ne doit rester dans la tête d'un seul. Tout est écrit sur le ticket.",
+    "Et si le même ticket arrive deux fois, on ne sert pas deux plats."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Sur l'ordinateur d'Albert",
+     "items": [
+      {
+       "g": "maison",
+       "c": "turq",
+       "titre": "Chez toi",
+       "txt": "Un seul cuisinier",
+       "a": "Sur l'ordinateur d'Albert"
+      },
+      {
+       "g": "fromage",
+       "c": "jaune",
+       "titre": "Au restaurant",
+       "txt": "Vingt cuisiniers",
+       "a": "c'est la cuisine du"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "MCP server",
+     "sous": "il prête des outils à Claude",
+     "c": "jaune",
+     "a": "",
+     "fin": "Sur l'ordinateur d'Albert"
+    },
+    {
+     "t": "pastilles",
+     "a": "Donc rien ne doit",
+     "items": [
+      {
+       "txt": "Tout est sur le ticket",
+       "c": "violet",
+       "a": "Donc rien ne doit"
+      },
+      {
+       "txt": "Deux fois le ticket, un seul plat",
+       "c": "orange",
+       "a": "Et si le même"
+      }
+     ]
+    }
+   ],
+   "decor": "cuisine"
+  },
+  {
+   "titre": "Le passage dans la cave",
+   "mot": "Tunnel",
+   "couvre": [
+    "atteindre-un-serveur-prive",
+    "le-tunnel-pas-a-pas"
+   ],
+   "dit": [
+    "Autre problème. Le stock est sur une machine de la cave, coupée d'internet. Claude, lui, est dehors.",
+    "On pourrait percer une porte sur la rue. Léon refuse : à une porte, tout le monde peut frapper.",
+    "Alors la cave creuse elle-même un passage, de l'intérieur vers l'extérieur. C'est un tunnel. Rien ne s'ouvre sur la rue."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "On pourrait percer",
+     "items": [
+      {
+       "g": "porte",
+       "c": "rose",
+       "titre": "Une porte sur la rue",
+       "txt": "Tout le monde peut frapper",
+       "a": "On pourrait percer",
+       "barre": "Alors la cave"
+      },
+      {
+       "g": "pont",
+       "c": "turq",
+       "titre": "Un passage",
+       "txt": "Creusé de l'intérieur",
+       "a": "Alors la cave"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un serveur à la cave",
+     "c": "jaune",
+     "a": "",
+     "fin": "On pourrait percer"
+    },
+    {
+     "t": "terme",
+     "txt": "Tunnel",
+     "sous": "ouvert de l'intérieur",
+     "c": "jaune",
+     "a": "C'est un tunnel"
+    }
+   ],
+   "decor": "coffre"
+  },
+  {
+   "titre": "Le couloir et le badge",
+   "mot": "Chemin ou droit",
+   "dit": [
+    "Mais attention. Un tunnel, c'est un chemin. Ce n'est pas une autorisation.",
+    "C'est comme le couloir de service. Il mène à la cave, d'accord. Mais devant la cave, il faut encore montrer son badge.",
+    "Qui demande ? Et qu'a-t-il le droit de toucher ? Le serveur le vérifie à chaque passage.",
+    "Et si le tunnel est impossible, ton propre code descend à la cave, et rapporte la réponse à Claude."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "C'est comme le",
+     "items": [
+      {
+       "g": "nuage",
+       "c": "violet",
+       "nom": "Claude",
+       "sous": "dehors",
+       "a": "C'est comme le"
+      },
+      {
+       "g": "pont",
+       "c": "turq",
+       "nom": "Le couloir",
+       "sous": "le tunnel",
+       "a": "Il mène à"
+      },
+      {
+       "g": "badge",
+       "c": "jaune",
+       "nom": "Le badge",
+       "sous": "qui, et pour quoi",
+       "a": "devant la cave"
+      },
+      {
+       "g": "base",
+       "c": "orange",
+       "nom": "La cave",
+       "sous": "le stock",
+       "a": "devant la cave"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un chemin n'est pas un droit",
+     "c": "jaune",
+     "a": "",
+     "fin": "C'est comme le"
+    },
+    {
+     "t": "pastilles",
+     "a": "Et si le tunnel",
+     "items": [
+      {
+       "txt": "Sans tunnel : ton code y va lui-même",
+       "c": "turq",
+       "a": "Et si le tunnel"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "L'outil surprise",
+   "mot": "Allowlist",
+   "couvre": [
+    "qui-a-le-droit-trois-allowlists"
+   ],
+   "dit": [
+    "Albert utilise aussi le serveur d'un fournisseur de fromage. Un matin, ce fournisseur ajoute un outil : annuler toutes les commandes.",
+    "Albert n'a rien fait. Et son agent peut maintenant tout annuler.",
+    "La parade, c'est l'allowlist : la liste des invités. Si ton nom n'est pas dessus, tu n'entres pas. Même si tu viens d'arriver, et que personne ne te connaît."
+   ],
+   "blocs": [
+    {
+     "t": "mail",
+     "a": "",
+     "fin": "La parade c'est",
+     "de": "Serveur du fournisseur",
+     "lignes": [
+      {
+       "txt": "lire_catalogue",
+       "a": ""
+      },
+      {
+       "txt": "commander_meule",
+       "a": ""
+      },
+      {
+       "txt": "annuler_tout : nouveau !",
+       "a": "annuler toutes les",
+       "mal": "Et son agent"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Allowlist",
+     "sous": "la liste des invités",
+     "c": "jaune",
+     "a": "La parade c'est"
+    },
+    {
+     "t": "cartes",
+     "a": "Si ton nom",
+     "items": [
+      {
+       "g": "ok",
+       "c": "turq",
+       "titre": "Sur la liste",
+       "txt": "Il entre",
+       "a": "Si ton nom"
+      },
+      {
+       "g": "croix",
+       "c": "rose",
+       "titre": "Pas sur la liste",
+       "txt": "Il reste dehors",
+       "a": "tu n'entres pas"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Trois listes",
+   "mot": "Trois allowlists",
+   "dit": [
+    "Il en faut trois. La première, à l'entrée : quels serveurs peut-on brancher.",
+    "La deuxième, dans la main de l'agent : quels outils, par leur nom exact.",
+    "La troisième, sur le réseau : quelles adresses peut-on joindre.",
+    "Et reconnais un serveur à son adresse, jamais à son nom. Un nom, chacun écrit ce qu'il veut sur son badge."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "La première à l'entrée",
+     "items": [
+      {
+       "g": "serveur",
+       "c": "turq",
+       "titre": "Les serveurs",
+       "txt": "Par leur adresse",
+       "a": "La première à l'entrée"
+      },
+      {
+       "g": "outils",
+       "c": "jaune",
+       "titre": "Les outils",
+       "txt": "Par leur nom exact",
+       "a": "La deuxième dans"
+      },
+      {
+       "g": "web",
+       "c": "violet",
+       "titre": "Le réseau",
+       "txt": "Les adresses permises",
+       "a": "La troisième sur"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Et reconnais un",
+     "items": [
+      {
+       "txt": "L'adresse, pas le nom",
+       "c": "rose",
+       "a": "Et reconnais un"
+      }
+     ]
+    }
+   ],
+   "decor": "coffre",
+   "qui": [
+    "gardien"
+   ]
+  },
+  {
+   "titre": "Le silence du mardi",
+   "mot": "Alerte de silence",
+   "couvre": [
+    "voir-ce-qui-se-passe"
+   ],
+   "dit": [
+    "Maintenant, il faut voir ce qui se passe. Un mardi, Léon remarque quelque chose. D'habitude, l'assistant consulte le stock deux cents fois par jour. Aujourd'hui, zéro.",
+    "Aucune alarme n'a sonné. Les alarmes attendaient des erreurs. Or l'outil ne se trompait pas : on ne l'appelait plus. Le fournisseur l'avait renommé.",
+    "Dans un restaurant, si aucune commande n'arrive un samedi soir, il y a un problème. Même si aucune assiette n'est cassée.",
+    "Donc, pose aussi une alerte sur ce qui disparaît."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Un mardi trop calme",
+     "c": "jaune",
+     "a": "",
+     "fin": "D'habitude l'assistant"
+    },
+    {
+     "t": "barres",
+     "a": "D'habitude l'assistant",
+     "large": true,
+     "titre": "Appels au stock, par jour",
+     "items": [
+      {
+       "nom": "Lundi",
+       "c": "turq",
+       "v": 100,
+       "txt": "200",
+       "a": "D'habitude l'assistant"
+      },
+      {
+       "nom": "Mardi",
+       "c": "rose",
+       "v": 0,
+       "txt": "0",
+       "a": "Aujourd'hui zéro"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Les alarmes attendaient",
+     "items": [
+      {
+       "txt": "Zéro erreur, donc zéro alarme",
+       "c": "rose",
+       "a": "Les alarmes attendaient"
+      },
+      {
+       "txt": "Une alerte sur le silence",
+       "c": "jaune",
+       "a": "Donc pose aussi"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le numéro du ticket",
+   "mot": "Trace",
+   "dit": [
+    "Et le jour où ça casse, comment savoir où ? On suit le ticket.",
+    "Le client pose une question. L'agent appelle le serveur. Le serveur ouvre le stock. Trois programmes, trois journaux.",
+    "Donne le même numéro à tout le trajet, et tu lis l'histoire d'un bout à l'autre. Ça s'appelle une trace.",
+    "Note qui a appelé, et avec quelle version de l'outil. Mais pas les détails privés. L'allergie d'un client n'a rien à faire dans un journal."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Le client pose",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "L'agent",
+       "sous": "nº 4412",
+       "a": "Le client pose"
+      },
+      {
+       "g": "serveur",
+       "c": "jaune",
+       "nom": "Le serveur",
+       "sous": "nº 4412",
+       "a": "L'agent appelle le"
+      },
+      {
+       "g": "base",
+       "c": "violet",
+       "nom": "Le stock",
+       "sous": "nº 4412",
+       "a": "Le serveur ouvre"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Suivre le ticket",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le client pose"
+    },
+    {
+     "t": "terme",
+     "txt": "Trace",
+     "sous": "un même numéro du début à la fin",
+     "c": "jaune",
+     "a": "Ça s'appelle une"
+    },
+    {
+     "t": "pastilles",
+     "a": "Mais pas les détails",
+     "items": [
+      {
+       "txt": "Jamais de détail privé",
+       "c": "rose",
+       "a": "Mais pas les détails"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "L'autre cuisine",
+   "mot": "Gateway",
+   "couvre": [
+    "gateway-routing-et-parite-entre-plateformes"
+   ],
+   "dit": [
+    "Albert veut aussi un plan de secours : passer chez un autre fournisseur de cloud. Devant, il a mis une gateway, un poste de contrôle qui choisit la route.",
+    "Mais les deux cuisines n'ont pas le même matériel. Son agent se sert du MCP connector : Anthropic appelle le serveur à sa place. Sur Amazon Bedrock, il n'existe pas.",
+    "Une seule fonction manque, et le plan de secours ne marche pas.",
+    "Donc on fait passer exactement les mêmes tests des deux côtés, avant d'en avoir besoin. Avoir la même chose des deux côtés, c'est la parité."
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Son agent se",
+     "items": [
+      {
+       "c": "turq",
+       "txt": "API Claude",
+       "sous": "MCP connector : oui, en bêta",
+       "a": "Son agent se"
+      },
+      {
+       "c": "rose",
+       "txt": "Bedrock",
+       "sous": "MCP connector : non",
+       "a": "Sur Amazon Bedrock"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Gateway",
+     "sous": "le poste qui choisit la route",
+     "c": "jaune",
+     "a": "Devant il a",
+     "fin": "c'est la parité"
+    },
+    {
+     "t": "gros",
+     "txt": "Un plan de secours",
+     "c": "jaune",
+     "a": "",
+     "fin": "Son agent se"
+    },
+    {
+     "t": "terme",
+     "txt": "Parité",
+     "sous": "la même chose des deux côtés",
+     "c": "turq",
+     "a": "c'est la parité"
+    }
+   ],
+   "decor": "serveurs"
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "qui": [
+    "leon"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "L'équipe réseau a creusé un tunnel jusqu'aux dossiers des clients. Elle annonce : tout est chiffré, plus besoin de badge. Que réponds-tu ?",
+    "Un : elle a raison, le tunnel suffit.",
+    "Deux : on garde le tunnel, et le serveur vérifie qui demande, à chaque fois.",
+    "Trois : on bouche le tunnel, et on ouvre une porte filtrée sur la rue.",
+    "C'est la deux.",
+    "Le tunnel dit par où on arrive. Il ne dit pas qui arrive.",
+    "Et une porte sur la rue, même filtrée, c'est justement ce que Léon ne voulait pas."
+   ],
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "« Le tunnel est chiffré, plus besoin de badge. »",
+     "options": [
+      {
+       "txt": "1. Le tunnel suffit",
+       "a": "Un elle a",
+       "mal": "C'est la deux"
+      },
+      {
+       "txt": "2. Le tunnel, et un contrôle à chaque fois",
+       "a": "Deux on garde",
+       "on": "C'est la deux"
+      },
+      {
+       "txt": "3. Une porte filtrée sur la rue",
+       "a": "Trois on bouche",
+       "mal": "C'est la deux"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Le treize décembre suivant, quarante personnes interrogent le stock en même temps. Personne ne remarque rien. C'est exactement ce qu'Albert voulait.",
+    "Retiens la règle : rien en mémoire, un badge à l'arrivée, une liste d'outils permis, et une alerte quand le silence s'installe."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "40 en même temps, et rien à signaler",
+     "c": "turq",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "Un ticket complet, un badge, une liste, une alerte de silence",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ],
+   "decor": "resto",
+   "qui": [
+    "albert",
+    "client"
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "Le badge devant la cave, et qui le donne.",
+    "L'outil renommé un mardi, et comment changer sans casser.",
+    "Et le silence, avec les bons compteurs."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "badge",
+       "c": "violet",
+       "vers": "identite-secrets",
+       "titre": "Identité, autorisation et secrets",
+       "quoi": "Le badge devant la cave",
+       "a": "Le badge devant"
+      },
+      {
+       "g": "outils",
+       "c": "jaune",
+       "vers": "changements",
+       "titre": "Changer un outil ou un prompt sans casser",
+       "quoi": "L'outil renommé",
+       "a": "L'outil renommé un"
+      },
+      {
+       "g": "compteur",
+       "c": "turq",
+       "vers": "telemetrie",
+       "titre": "Télémétrie et instrumentation",
+       "quoi": "Le silence",
+       "a": "Et le silence"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Racle ton potentiel"
+    }
+   ]
+  }
+ ]
+}

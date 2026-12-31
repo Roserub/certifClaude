@@ -357,6 +357,59 @@
     "schema": true
    }
   },
+  "cas-complet-concevoir-de-bout-en-bout": {
+   "dessin": "batiment",
+   "accroche": "Un hôtel, 300 e-mails, et tu décides de tout",
+   "lien": "Tu as tous les outils de cette partie. Un hôtel t'écrit : à toi de concevoir.",
+   "voir": {
+    "q": "Virginie veut des devis en 2 minutes. Quel montage ?",
+    "signes": [
+     [
+      "Garde",
+      "ok"
+     ],
+     [
+      "Élimine",
+      "croix"
+     ]
+    ],
+    "cas": [
+     {
+      "b": "Trois agents, 92 % de réussite",
+      "s": "Quatre minutes de réponse : éliminés par la limite de deux minutes, avant même de regarder le coût.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un workflow, 88 %",
+      "s": "25 secondes, 0,09 € et 5,19 € de valeur nette par demande. Les étapes sont connues d'avance : c'est le bon montage.",
+      "oui": [
+       0
+      ]
+     },
+     {
+      "b": "Un appel simple, 55 %",
+      "s": "Il passe les contraintes, mais il laisse presque une demande sur deux à une personne : 3,28 € seulement.",
+      "oui": [
+       1
+      ]
+     },
+     {
+      "b": "Un modèle plus rapide",
+      "s": "Le lundi à 9 h, ce sont les devis à relire qui attendent, pas Claude. Il faut une deuxième personne.",
+      "oui": [
+       1
+      ]
+     }
+    ],
+    "retenir": [
+     "L'ordre : ce qu'on confie, ce qui est interdit, ce que ça rapporte, ce qui casse en premier, ce qui vieillit.",
+     "Des étapes connues d'avance, toujours dans le même ordre : c'est un workflow, pas un agent."
+    ],
+    "schema": true
+   }
+  },
   "pieges-d-examen": {
    "dessin": "attention",
    "lien": "Avant le quiz, repère les achats et les calculs qui ne touchent pas le vrai problème."
@@ -375,7 +428,11 @@
   "archi-10": "trouver-ce-qui-casse-en-premier",
   "archi-11": "choisir-par-la-valeur",
   "archi-12": "trouver-ce-qui-casse-en-premier",
-  "archi-13": "choisir-par-la-valeur"
+  "archi-13": "choisir-par-la-valeur",
+  "archi-14": "cas-complet-concevoir-de-bout-en-bout",
+  "archi-15": "cas-complet-concevoir-de-bout-en-bout",
+  "archi-16": "cas-complet-concevoir-de-bout-en-bout",
+  "archi-17": "cas-complet-concevoir-de-bout-en-bout"
  },
  "moqueries": [
   "Tu viens de doubler le mauvais quota. La file te remercie.",

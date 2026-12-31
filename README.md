@@ -1,6 +1,6 @@
 # TokenMAXING
 
-Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro hors examen, 48 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et quatre examens blancs en anglais.
+Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro hors examen, 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et quatre examens blancs en anglais.
 
 Tout tient dans `index.html`, sans dépendance à l'exécution. GitHub Pages sert ce fichier depuis la racine de `main`.
 
@@ -21,7 +21,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
-| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
+| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
@@ -38,6 +38,8 @@ npm test        # contrôle, construction, puis test de toutes les pages dans Ch
 
 Le piano vient du Salamander Grand Piano d'Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), l'orchestre de VSCO 2 Community Edition (CC0). Les autres instruments des touches viennent de FluidR3_GM ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). Des extraits de Kevin MacLeod (incompetech.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) passent à l'entraînement. La boucle de piano des QCM est générée par IA avec [Soundza](https://soundza.com/). Détails dans `src/sons/SOURCES.md`.
 
+**Les sons sont tirés selon la note que Corentin leur a donnée** (`e`, dans `src/sound.js`) : dans un même rôle, un 5 sur 5 sort 60 fois sur 100, un 4 sur 5 38 fois, un 3 sur 5 deux fois. Un son noté 1 ou 2 est supprimé. Les notes se donnent sur `sons.html`. `tools/sound.mjs` vérifie les proportions et les fichiers.
+
 ## Ajouter une leçon en vidéo
 
 Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leçons se font une par une, dans l'ordre de [`content/videos/AVANCEMENT.md`](content/videos/AVANCEMENT.md).
@@ -53,9 +55,17 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Expliquer, pas énumérer.** Une idée par plan, avec un exemple concret, une image de la vie courante et un schéma (`porte`, `boucle`, `trajets`, `notes`, `mail`…). Jamais de liste de termes lue à la suite. Dans l'introduction, un terme qui a sa propre leçon plus loin attend cette leçon. `node tools/videos.mjs` signale les listes trop rapides.
 
-**La fin est toujours la même** : le plan « La suite », les rideaux qui se ferment en trois secondes avec leur bruit (bloc `rideau`, `videos/rideau.mp3`), une réplique de Corentin (`content/videos/repliques.donnees.json`), écrite sur les rideaux et jamais dite par la voix, dans les leçons qui se passent au Raclette Palace et rien dans les autres, puis les boutons Explications, Questions, Flashcards et Revoir. Chacun descend dans la page : aucun ne fait sortir de la leçon.
+**La fin est toujours la même** : le plan « La suite », les rideaux qui se ferment en trois secondes sur quelques cordes pincées (bloc `rideau`, `videos/rideau.mp3`), une réplique de Corentin (`content/videos/repliques.donnees.json`), écrite sur les rideaux et jamais dite par la voix, dans les leçons qui se passent au Raclette Palace et rien dans les autres, puis les boutons Explications, Questions, Flashcards et Revoir. Chacun descend dans la page : aucun ne fait sortir de la leçon.
 
-**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment entre la deuxième et la troisième leçon (fonction `palace` de `src/app.js`). Il ne compte pas dans la progression. Elle s'ouvre sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`.
+**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, chaque leçon affiche un renvoi vers l'hôtel (fonction `dabord`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup.
+
+**Les personnages** entrent en scène tout seuls quand la voix parle d'eux (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
+
+**Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux parties de la ville, des immeubles sans leçon séparent les quartiers et suivent, en plus discret, l'avancée générale.
+
+**Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
+
+**Chaque leçon se passe dans une pièce de l'hôtel** : hall, bureau, salle des serveurs, coffre, cuisine, restaurant ou salle de réunion, derrière le titre et de chaque côté de la vidéo. `PIECE` (`src/app.js`) associe la leçon à sa pièce, `PIECES` dit ce qu'on y voit, les dessins sont dans `src/tableau.js` et les murs dans `src/tableau.css`. Les personnages sont ceux qu'on voit le plus dans la vidéo, et le cadre au mur montre le bâtiment de la leçon avec les lumières déjà gagnées.
 
 **Les essais** restent en local (voir `.gitignore`). Ils sont dans `content/videos/exemples/` et `videos/exemples/`. `node tools/exemples.mjs` écrit `exemples-lecons.html`, qui montre les versions successives de deux leçons, selon [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md).
 
@@ -63,7 +73,7 @@ Sans voix, la vidéo se lit déjà : la durée est estimée et les sous-titres s
 
 **Les voix**
 
-Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour la première leçon, une femme pour la deuxième, et ainsi de suite. `AVANCEMENT.md` dit qui lit quoi. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota. Seule « La famille de modèles Claude » garde sa voix d'origine, générée avec [Soundza](https://soundza.com/).
+Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour la première leçon, une femme pour la deuxième, et ainsi de suite. `AVANCEMENT.md` dit qui lit quoi. Les voix sont **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), sur un ordinateur, sans compte ni quota.
 
 1. `node tools/videos.mjs --texte <id>` donne le texte à lire.
 2. Range l'audio dans `videos/<id>-<voix>.mp3` et l'heure de chaque mot dans `content/videos/<id>-<voix>.mots.json`, où `<voix>` est `homme` ou `femme`. `python3 tools/transcrire.py <id>-<voix>` calcule ces heures si tu ne les as pas. Les images se recalent toutes seules.

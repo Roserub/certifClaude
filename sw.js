@@ -1,11 +1,13 @@
 /* Garde le cours sur l'appareil : il s'ouvre tout de suite, même sans réseau.
    La page gardée est servie d'abord, puis comparée à celle du site ; si elle a changé, la nouvelle prend sa place et la page ouverte est prévenue. */
-const CACHE = 'certif-claude', PAGE = './', RESTE = ['manifest.webmanifest', 'icons/icone-192.png', 'icons/icone-512.png', ...['sombre', 'violoncelle', 'epique', 'rebours', 'tambours', 'poursuite', 'neon', 'cathedrale', 'horloge', 'calme', 'ville', 'armies', 'prelude', 'volatile', 'crypto', 'child', 'heroic', 'achilles', 'clash', 'crusade', 'faceoff', 'lead', 'hitman', 'teeth', 'getaway', 'chase', 'legend', 'reality', 'crisis', 'nerves', 'colossus', 'rising', 'launch', 'exotic', 'defense'].map((n) => `src/sons/qcm-${n}.mp3`)];
+const CACHE = 'certif-claude', PAGE = './', RESTE = ['manifest.webmanifest', 'icons/icone-192.png', 'icons/icone-512.png', ...['sombre', 'violoncelle', 'epique', 'rebours', 'poursuite', 'horloge', 'rebours-2', 'stress', 'choix', 'finale', 'ebauche-01', 'ebauche-02', 'ebauche-03', 'ebauche-05', 'ebauche-06', 'ebauche-11', 'ebauche-18', 'ebauche-25', 'armies', 'volatile', 'heroic', 'clash', 'faceoff', 'getaway', 'legend', 'colossus', 'exotic', 'calme', 'ville'].map((n) => `src/sons/qcm-${n}.mp3`)];
 /* La version est écrite dans la page. La date ou l'etag du fichier changent à chaque mise en ligne, même quand la page est identique. */
 const version = async (r) => (await r.clone().text()).match(/<meta name="version" content="(\w+)">/)?.[1];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, ...RESTE])).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+/* Les musiques retirées du site quittent aussi l'appareil. */
+const menage = async () => { const c = await caches.open(CACHE); for (const k of await c.keys()) { const p = new URL(k.url).pathname; if (p.includes('/src/sons/') && !RESTE.some((f) => p.endsWith('/' + f))) await c.delete(k); } };
+self.addEventListener('activate', (e) => e.waitUntil(menage().then(() => self.clients.claim())));
 
 async function rafraichir(ancienne) {
   const r = await fetch(PAGE, { cache: 'no-cache' });

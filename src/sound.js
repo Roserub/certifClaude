@@ -10,11 +10,29 @@ const SR = 44100, TAU = 2 * Math.PI;
 const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
+/* ---------- Tirages ---------- */
+/* Chaque son porte la note que Corentin lui a donnée (e, sur 5). Dans un même rôle, un 5 sort 60 fois sur 100, un 4 38 fois, un 3 deux fois. Si une note manque, les autres se partagent sa part.
+   À note égale, tous passent avant qu'un seul revienne. Avec une clé, le tour continue d'une visite à l'autre. ok : filtre facultatif. */
+const PARTS = { 5: 60, 4: 38, 3: 2 };
+const rang = (l, alea) => { const la = [5, 4, 3].filter((e) => l.some((x) => x.e === e)); let z = alea() * la.reduce((a, e) => a + PARTS[e], 0); return la.find((e) => (z -= PARTS[e]) < 0) ?? la[0]; };
+const pioche = (l, alea = Math.random) => { const e = rang(l, alea), g = l.filter((x) => x.e === e); return g[Math.floor(alea() * g.length)]; };
+function tireur(liste, alea = Math.random, cle = '') {
+  let sacs = {}, der = null; const nom = (x) => String(x.i ?? x.n); if (cle) try { const v = JSON.parse(localStorage.getItem(cle)); if (v?.sacs) ({ sacs, der } = v); } catch { /* stockage bloqué */ }
+  const tirer = (ok = () => true) => {
+    const la = liste.filter(ok); if (!la.length) return null;
+    const e = rang(la, alea), du = la.filter((x) => x.e === e); let sac = (sacs[e] || []).map((k) => du.find((x) => nom(x) === k)).filter(Boolean);
+    if (!sac.length) { sac = [...du]; for (let i = sac.length - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [sac[i], sac[j]] = [sac[j], sac[i]]; } }
+    if (sac.length > 1 && nom(sac[0]) === der) sac.push(sac.shift());
+    const x = sac.shift(); sacs[e] = sac.map(nom); der = nom(x); if (cle) try { localStorage.setItem(cle, JSON.stringify({ sacs, der })); } catch { /* stockage bloqué */ } return x;
+  };
+  tirer.vu = (k) => { der = k; }; return tirer;
+}
+
 /* ---------- Enregistrements ---------- */
 /* banque[instrument] = [{ m: note, c: écart en centièmes, b: AudioBuffer, on: début réel }] ; m vaut null pour les percussions. */
 const banque = {};
 /* Les bruitages d'abord : ils doivent être prêts au premier clic. */
-const ORDRE = ['n-pizzicato', 'entree', 'piano-doux', 'harpe', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
+const ORDRE = ['n-pizzicato', 'entree', 'juste-02', 'juste-10', 'rate-04', 'rate-05', 'rate-06', 'rate-10', 'piano-doux', 'harpe', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina', 'pizz', 'piano-fort', 'qcm', 'celli', 'basson', 'trombone', 'tuba', 'tambour-doux', 'spic', 'violons'];
 async function ajoute(dec, x, octets) {
   const b = await dec.decodeAudioData(octets).catch(() => null); if (!b) return;
   /* Le MP3 ajoute un court silence, variable selon le navigateur : on cherche la vraie attaque. */
@@ -26,14 +44,45 @@ async function load(list) {
   for (const x of [...list].sort((a, b) => rang(a) - rang(b))) { const s = atob(x.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); await ajoute(dec, x, u.buffer); }
 }
 /* Les autres musiques de stress ne sont pas dans la page : elles se chargent à la demande (et le service worker les garde pour le hors-ligne).
-   l : durée de la boucle ; g : correction de niveau. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
-const PISTES = [{ i: 'qcm', n: 'Suspense', l: 27.42875, g: 1 }, { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22 }, { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94 }, { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9 }, { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09 }, { i: 'qcm-tambours', n: 'Tambours', l: 28.1173, g: 1.08 }, { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05 }, { i: 'qcm-neon', n: 'Néon', l: 42.4139, g: 1.2 }, { i: 'qcm-cathedrale', n: 'Cathédrale', l: 61.9943, g: 1.33 }, { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25 }, { i: 'qcm-armies', n: 'Five Armies', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-prelude', n: 'Prelude and Action', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-volatile', n: 'Volatile Reaction', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crypto', n: 'Crypto', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-child', n: 'Darkest Child', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-heroic', n: 'Heroic Age', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-achilles', n: 'Achilles', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-clash', n: 'Clash Defiant', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crusade', n: 'Crusade', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-faceoff', n: 'Faceoff', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-lead', n: 'Take the Lead', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-hitman', n: 'Hitman', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-teeth', n: 'Clenched Teeth', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-getaway', n: 'Mistake the Getaway', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-chase', n: 'Chase', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-legend', n: 'Truth of the Legend', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-reality', n: 'Hiding Your Reality', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-crisis', n: 'Crisis', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-nerves', n: 'Nerves', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-colossus', n: 'Colossus', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-rising', n: 'Rising Game', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-launch', n: 'At Launch', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-exotic', n: 'Exotic Battle', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }, { i: 'qcm-defense', n: 'Failing Defense', l: 45, g: 1.2, r: 'Kevin MacLeod (CC BY 4.0)' }];
+   l : durée de la boucle ; g : correction de niveau ; e : note sur 5, qui règle sa fréquence. La première est dans la page, et c'est la seule que l'orchestre accompagne. */
+const PISTES = [
+  { i: 'qcm', n: 'Suspense', l: 27.42875, g: 1, e: 5 },
+  { i: 'qcm-sombre', n: 'Piano sombre', l: 32, g: 1.22, e: 4 },
+  { i: 'qcm-violoncelle', n: 'Violoncelle', l: 26.9787, g: 0.94, e: 4 },
+  { i: 'qcm-epique', n: 'Épique', l: 25.4767, g: 0.9, e: 3 },
+  { i: 'qcm-rebours', n: 'Compte à rebours', l: 23.9816, g: 1.09, e: 3 },
+  { i: 'qcm-poursuite', n: 'Poursuite', l: 24.0275, g: 1.05, e: 5 },
+  { i: 'qcm-horloge', n: 'Horloge', l: 24.98, g: 1.25, e: 4 },
+  { i: 'qcm-rebours-2', n: 'Compte à rebours, cordes et cuivres', l: 50.3791, g: 1.23, e: 5 },
+  { i: 'qcm-stress', n: 'Musique stressante', l: 47.7291, g: 0.92, e: 5 },
+  { i: 'qcm-choix', n: 'Dernier choix', l: 41.7384, g: 1.37, e: 4 },
+  { i: 'qcm-finale', n: 'Épreuve finale', l: 48, g: 1.29, e: 3 },
+  { i: 'qcm-ebauche-01', n: 'Musique de QCM 1', l: 34.0192, g: 1.65, e: 4 },
+  { i: 'qcm-ebauche-02', n: 'Musique de QCM 2', l: 48.2565, g: 1.62, e: 3 },
+  { i: 'qcm-ebauche-03', n: 'Musique de QCM 3', l: 39.6789, g: 1.17, e: 4 },
+  { i: 'qcm-ebauche-05', n: 'Musique de QCM 5', l: 48, g: 1.06, e: 4 },
+  { i: 'qcm-ebauche-06', n: 'Musique de QCM 6', l: 48, g: 1.71, e: 4 },
+  { i: 'qcm-ebauche-11', n: 'Musique de QCM 11', l: 47.2727, g: 1.33, e: 5 },
+  { i: 'qcm-ebauche-18', n: 'Musique de QCM 18', l: 47.2727, g: 1.59, e: 3 },
+  { i: 'qcm-ebauche-25', n: 'Musique de QCM 25', l: 32, g: 1.41, e: 4 },
+  { i: 'qcm-armies', n: 'Five Armies', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-volatile', n: 'Volatile Reaction', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-heroic', n: 'Heroic Age', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-clash', n: 'Clash Defiant', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-faceoff', n: 'Faceoff', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-getaway', n: 'Mistake the Getaway', l: 45, g: 1.2, e: 4, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-legend', n: 'Truth of the Legend', l: 45, g: 1.2, e: 4, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-colossus', n: 'Colossus', l: 45, g: 1.2, e: 3, r: 'Kevin MacLeod (CC BY 4.0)' },
+  { i: 'qcm-exotic', n: 'Exotic Battle', l: 45, g: 1.2, e: 4, r: 'Kevin MacLeod (CC BY 4.0)' },
+];
 /* r : de vrais morceaux d'un compositeur, en extraits de 45 s, avec le crédit que leur licence demande. Ils restent hors de l'examen blanc. */
 /* Les passages calmes de l'examen blanc. */
-const CALMES = [{ i: 'qcm-calme', n: 'Piano nocturne', l: 26.3007, g: 1.15 }, { i: 'qcm-ville', n: "Ville qui s'allume", l: 29.8684, g: 1.18 }];
+const CALMES = [{ i: 'qcm-calme', n: 'Piano nocturne', l: 26.3007, g: 1.15, e: 4 }, { i: 'qcm-ville', n: "Ville qui s'allume", l: 29.8684, g: 1.18, e: 4 }];
 const prete = (p) => p.i === 'qcm' || !!banque[p.i];
 const demandes = {};
-const charger = (p) => (p.i === 'qcm' || banque[p.i] || location.protocol === 'file:' ? Promise.resolve() : (demandes[p.i] ??= fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+/* Page ouverte par un double-clic : le navigateur interdit de lire les MP3 voisins. tools/build.mjs en fait des copies .js dans src/sons/local, qui, elles, se chargent. */
+const voisine = (i) => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = `src/sons/local/${i}.js`; s.onload = () => { const d = globalThis.CCLOCAL?.[i]; s.remove(); if (!d) return ko(); delete globalThis.CCLOCAL[i]; ok(Uint8Array.from(atob(d), (c) => c.charCodeAt(0)).buffer); }; s.onerror = () => { s.remove(); ko(); }; document.head.append(s); });
+const charger = (p) => (p.i === 'qcm' || banque[p.i] ? Promise.resolve() : (demandes[p.i] ??= (location.protocol === 'file:' ? voisine(p.i) : fetch(`src/sons/${p.i}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }))
   .then((o) => ajoute(new OfflineAudioContext(1, 1, SR), { i: p.i, m: null, l: p.l }, o)).catch(() => { delete demandes[p.i]; /* pas de réseau : la piste de la page suffit */ })));
 
 /* ---------- Table de mixage ---------- */
@@ -87,23 +136,29 @@ function mixer(ctx, dest = ctx.destination) {
 const GAMME = [62, 65, 67, 69, 72, 74, 77]; // ré mineur sans note qui frotte
 /* Les bonnes réponses d'affilée montent une cadence : si bémol, do, ré mineur, sol, puis ré majeur. */
 const CADENCE = [[34, 53, 58, 62, 65], [36, 55, 60, 64, 67], [38, 57, 62, 65, 69], [43, 59, 62, 67, 71], [38, 62, 66, 69, 74]];
-/* Les touches sont des notes, jouées par des instruments enregistrés. L'instrument change à chaque page. */
+/* Les touches sont des notes, jouées par des instruments enregistrés. À chaque page, chaque geste tire le sien. */
 const TOUCHES = ['n-pizzicato', 'pizz', 'spic', 'n-violon', 'n-contrebasse', 'harpe', 'n-marimba', 'n-vibraphone', 'n-celesta', 'n-boite', 'n-cloches', 'n-steel', 'n-epiano', 'n-nylon', 'n-flute', 'n-pan', 'n-ocarina'];
-let touche = TOUCHES[Math.floor(Math.random() * TOUCHES.length)];
-const changerTouche = (nom) => { const autres = TOUCHES.filter((k) => k !== touche); touche = nom || autres[Math.floor(Math.random() * autres.length)]; };
+/* La note de chaque instrument, geste par geste, dans l'ordre de TOUCHES. Un tiret : écarté, il ne sonne jamais pour ce geste. */
+const GESTES = { tap: '55555533-4445-555', suite: '555--544---55-555', open: '555--5----4454444', close: '444-4444---44--44', primary: '555444----343-444' };
+const TIMBRES = Object.fromEntries(Object.entries(GESTES).map(([g, n]) => [g, tireur(TOUCHES.map((i, k) => ({ i, e: +n[k] })).filter((x) => x.e))])), touches = {};
+/* Un nom impose le même instrument partout (sons.html). */
+const changerTouche = (nom) => { for (const g in TIMBRES) touches[g] = nom || TIMBRES[g]().i; };
+changerTouche();
 function effects(mx) {
-  const { play, piano, arco, bruit } = mx, r = rng(Date.now() & 0xffff); let walk = 3, deck = [], last = '';
+  const { play, piano, arco, bruit } = mx, r = rng(Date.now() & 0xffff); let walk = 3;
   const wob = () => 0.88 + 0.24 * r();
   const stroll = () => { walk = clamp(walk + (r() < 0.5 ? -1 : 1) * (r() < 0.7 ? 1 : 2), 0, 6); return GAMME[walk]; };
   const roll = (t, notes, v, gap = 0.05, o = {}) => notes.forEach((m, i) => piano(m, t + i * gap, v * (0.82 + (0.18 * i) / notes.length), { wet: 0.5, ...o }));
   const harpe = (t, notes, v, gap = 0.055) => notes.forEach((m, i) => play('harpe', m, t + i * gap, v * (0.7 + (0.3 * i) / notes.length), { pan: -0.35 + (0.7 * i) / notes.length, wet: 0.6 }));
-  /* Une note sur l'instrument de la page. Brève, et qui s'éteint en douceur ; les cordes graves jouent plus bas, les violons pincés dépannent tant que le reste n'est pas prêt. */
+  /* Une note sur l'instrument tiré pour ce geste. Brève, et qui s'éteint en douceur ; les cordes graves jouent plus bas, les violons pincés dépannent tant que le reste n'est pas prêt. */
   const BAS = { pizz: 12, spic: 12, 'n-contrebasse': 24 };
-  const note = (m, t, v, o = {}) => {
-    const g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.004, d: 0.22, r: 0.75, wet: 0.28, ...o };
+  const note = (geste, m, t, v, o = {}) => {
+    const touche = touches[geste], g = touche.startsWith('n-') ? 2.1 : 1, p = { a: 0.004, d: 0.22, r: 0.75, wet: 0.28, ...o };
     return play(touche, m - (BAS[touche] || 0), t, v * g * wob(), p) || play('n-pizzicato', m, t, v * 2.1, p);
   };
-  let porte = -1;
+  /* Un bruitage enregistré d'un bloc : déjà mixé, il se passe de la grande salle. */
+  const prise = (i, t, v) => { play(i, null, t, v, { wet: 0 }); };
+  const ENTREES = tireur([[0, 5], [1, 4], [2, 4], [3, 5]].map(([i, e]) => ({ i, e })), r);
   const wah = (f, t) => { f.setValueAtTime(420, t); f.linearRampToValueAtTime(2600, t + 0.09); f.linearRampToValueAtTime(700, t + 0.24); };
   /* Les moqueries, jouées très sérieusement par l'orchestre. Chacune rend sa durée. */
   const jokes = {
@@ -121,99 +176,90 @@ function effects(mx) {
     /* Tout l'orchestre glisse par terre. */
     glissade: (t) => { for (const [i, m, v] of [['violons', 74, 0.3], ['violons', 69, 0.3], ['celli', 62, 0.4], ['celli', 57, 0.4]]) play(i, m, t, v, { d: 1.05, a: 0.05, r: 0.12, bend: [[0.15, 0], [1.1, -14]] }); play('tuba', 31, t + 1.22, 0.75, { d: 0.3, r: 0.15 }); play('tambour-doux', null, t + 1.22, 0.7); play('pizz', 62, t + 1.6, 0.45, { pan: 0.3 }); return 1.9; },
   };
-  const joke = (t) => { if (!deck.length) { deck = Object.keys(jokes).sort(() => r() - 0.5); if (deck[0] === last) deck.push(deck.shift()); } last = deck.shift(); return jokes[last](t); };
+  for (const [k, d, v] of [['04', 1.8, 0.65], ['05', 1.2, 0.65], ['06', 1.7, 0.9], ['10', 1.9, 1.1]]) jokes['rate-' + k] = (t) => { prise('rate-' + k, t, v); return d; };
+  const MOQUERIES = tireur([['drame', 5], ['marche', 5], ['trombone', 5], ['pianiste', 5], ['basson', 5], ['glissade', 5], ['rate-04', 4], ['rate-05', 4], ['rate-06', 5], ['rate-10', 4]].map(([i, e]) => ({ i, e })), r);
+  /* « orchestre » : la version jouée par le moteur ; les autres sont des enregistrements. */
+  const JUSTES = tireur([['orchestre', 5], ['juste-02', 4], ['juste-10', 4]].map(([i, e]) => ({ i, e })), r);
+  const FINS = tireur([['orchestre', 5], ['fin-02', 4], ['fin-06', 4], ['fin-09', 5], ['fin-10', 4]].map(([i, e]) => ({ i, e })), r);
   /* Un accord d'orchestre : piano roulé, cordes qui gonflent, cuivres si demandé. */
   const tutti = (t, c, v, d, { cor = 0, tb = 0, gap = 0.045 } = {}) => { roll(t, [c[0], ...c.slice(1)], v, gap, { d, r: 0.8 }); arco('celli', c[0] + 12, t, 0.42 * v, d, { a: 0.12 }); arco('celli', c[1], t, 0.3 * v, d, { a: 0.15, pan: 0.2 }); arco('violons', c[3], t + 0.06, 0.3 * v, d, { a: 0.2, pan: -0.35 }); arco('violons', c[4], t + 0.1, 0.36 * v, d, { a: 0.2, pan: -0.2 }); if (cor) { arco('cors', c[1], t + 0.04, cor * v, d, { a: 0.1, pan: 0.3 }); arco('cors', c[2], t + 0.04, cor * v, d, { a: 0.1, pan: 0.15 }); } if (tb) { play('timbales', c[0] + 7 > 46 ? c[0] : c[0] + 12, t, tb); play('tambour', null, t, tb * 0.7); } };
-  let derniere = -1, deckIntro = [];
   /* n : une note sur un instrument enregistré ; suite : des notes à la file. */
   const n = (inst, m, t, v = 0.5, o = {}) => play(inst, m, t, v, { d: 0.6, r: 0.6, wet: 0.45, ...o });
   const suite = (inst, notes, t, v, pas, o) => notes.forEach((m, i) => n(inst, m, t + i * pas, v * (0.75 + (0.25 * i) / notes.length), o));
   const intros = [
     /* Roulement et cymbale qui monte. */
-    (t) => { play('roulement', 38, t, 0.34, { d: 0.8, sw: 1, r: 0.2 }); play('cymbale', null, t, 0.26, { off: 2.35, d: 0.85, sw: 0.9, r: 0.35 }); arco('celli', 45, t, 0.3, 0.8, { sw: 1 }); },
+    { n: 1, e: 5, joue: (t) => { play('roulement', 38, t, 0.34, { d: 0.8, sw: 1, r: 0.2 }); play('cymbale', null, t, 0.26, { off: 2.35, d: 0.85, sw: 0.9, r: 0.35 }); arco('celli', 45, t, 0.3, 0.8, { sw: 1 }); } },
     /* La harpe s'envole. */
-    (t) => harpe(t, [50, 57, 62, 65, 69, 74, 77, 81], 0.4, 0.075),
-    /* Deux coups de timbale et un grave de piano. */
-    (t) => { play('timbales', 45, t, 0.4); play('timbales', 38, t + 0.32, 0.55); piano(26, t + 0.32, 0.4, { d: 1.2, r: 0.8 }); },
+    { n: 2, e: 5, joue: (t) => harpe(t, [50, 57, 62, 65, 69, 74, 77, 81], 0.4, 0.075) },
     /* Les cordes pincées montent l'escalier. */
-    (t) => [38, 45, 50, 53, 57, 62].forEach((m, i) => play('pizz', m, t + i * 0.11, 0.35 + i * 0.05, { wet: 0.35 })),
+    { n: 4, e: 5, joue: (t) => [38, 45, 50, 53, 57, 62].forEach((m, i) => play('pizz', m, t + i * 0.11, 0.35 + i * 0.05, { wet: 0.35 })) },
     /* Un appel de cors. */
-    (t) => { arco('cors', 50, t, 0.3, 0.3, { a: 0.05 }); arco('cors', 57, t + 0.36, 0.36, 0.8, { a: 0.05 }); play('tambour-doux', null, t + 0.36, 0.4); },
-    /* Trois notes de piano qui interrogent. */
-    (t) => { [62, 69, 76].forEach((m, i) => piano(m, t + i * 0.16, 0.3, { d: 0.8, r: 0.9, wet: 0.7 })); play('pizz', 38, t + 0.48, 0.4); },
+    { n: 5, e: 5, joue: (t) => { arco('cors', 50, t, 0.3, 0.3, { a: 0.05 }); arco('cors', 57, t + 0.36, 0.36, 0.8, { a: 0.05 }); play('tambour-doux', null, t + 0.36, 0.4); } },
     /* Les violons pincés courent vers le haut. */
-    (t) => suite('n-pizzicato', [62, 65, 69, 72, 74, 77, 81], t, 0.8, 0.075),
+    { n: 7, e: 5, joue: (t) => suite('n-pizzicato', [62, 65, 69, 72, 74, 77, 81], t, 0.8, 0.075) },
     /* Un violon qui monte en trois pas. */
-    (t) => { suite('n-violon', [62, 69], t, 0.7, 0.28, { d: 0.25 }); n('n-violon', 74, t + 0.56, 0.9, { d: 0.8 }); },
+    { n: 8, e: 4, joue: (t) => { suite('n-violon', [62, 69], t, 0.7, 0.28, { d: 0.25 }); n('n-violon', 74, t + 0.56, 0.9, { d: 0.8 }); } },
     /* Archets courts, de plus en plus pressés. */
-    (t) => [0, 0.22, 0.4, 0.55, 0.68, 0.79, 0.89].forEach((d, i) => play('spic', i < 5 ? 50 : 57, t + d, 0.3 + i * 0.06, { wet: 0.35 })),
+    { n: 9, e: 5, joue: (t) => [0, 0.22, 0.4, 0.55, 0.68, 0.79, 0.89].forEach((d, i) => play('spic', i < 5 ? 50 : 57, t + d, 0.3 + i * 0.06, { wet: 0.35 })) },
     /* Les violoncelles gonflent, une timbale conclut. */
-    (t) => { arco('celli', 38, t, 0.34, 1, { sw: 1 }); arco('celli', 45, t, 0.26, 1, { sw: 1 }); play('timbales', 38, t + 1, 0.6); },
+    { n: 10, e: 4, joue: (t) => { arco('celli', 38, t, 0.34, 1, { sw: 1 }); arco('celli', 45, t, 0.26, 1, { sw: 1 }); play('timbales', 38, t + 1, 0.6); } },
     /* Nappe de violons et harpe. */
-    (t) => { arco('violons', 69, t, 0.2, 1.1, { a: 0.5 }); arco('violons', 74, t, 0.18, 1.1, { a: 0.5 }); harpe(t + 0.25, [62, 69, 74, 77, 81], 0.32, 0.11); },
-    /* La contrebasse marche. */
-    (t) => [38, 41, 43, 45].forEach((m, i) => n('n-contrebasse', m, t + i * 0.2, 0.9 + i * 0.08)),
+    { n: 11, e: 5, joue: (t) => { arco('violons', 69, t, 0.2, 1.1, { a: 0.5 }); arco('violons', 74, t, 0.18, 1.1, { a: 0.5 }); harpe(t + 0.25, [62, 69, 74, 77, 81], 0.32, 0.11); } },
     /* Marimba qui dégringole puis remonte. */
-    (t) => suite('n-marimba', [81, 77, 74, 69, 74, 81], t, 0.8, 0.09),
+    { n: 13, e: 4, joue: (t) => suite('n-marimba', [81, 77, 74, 69, 74, 81], t, 0.8, 0.09) },
     /* Vibraphone en accord ouvert. */
-    (t) => suite('n-vibraphone', [62, 69, 72, 76], t, 0.8, 0.13, { d: 1, r: 1 }),
+    { n: 14, e: 4, joue: (t) => suite('n-vibraphone', [62, 69, 72, 76], t, 0.8, 0.13, { d: 1, r: 1 }) },
     /* Célesta, comme une énigme. */
-    (t) => suite('n-celesta', [74, 80, 81, 86], t, 0.75, 0.17),
+    { n: 15, e: 3, joue: (t) => suite('n-celesta', [74, 80, 81, 86], t, 0.75, 0.17) },
     /* La boîte à musique se remonte. */
-    (t) => suite('n-boite', [74, 77, 81, 79, 77, 86], t, 0.7, 0.13),
+    { n: 16, e: 4, joue: (t) => suite('n-boite', [74, 77, 81, 79, 77, 86], t, 0.7, 0.13) },
     /* Trois coups de cloche. */
-    (t) => { [62, 62, 69].forEach((m, i) => n('n-cloches', m, t + i * 0.34, 0.5 + i * 0.1, { d: 1, r: 1 })); },
+    { n: 17, e: 4, joue: (t) => { [62, 62, 69].forEach((m, i) => n('n-cloches', m, t + i * 0.34, 0.5 + i * 0.1, { d: 1, r: 1 })); } },
     /* Steel drum chaloupé. */
-    (t) => [[0, 69], [0.17, 72], [0.27, 74], [0.5, 72], [0.66, 81]].forEach(([d, m]) => n('n-steel', m, t + d, 0.75)),
+    { n: 18, e: 3, joue: (t) => [[0, 69], [0.17, 72], [0.27, 74], [0.5, 72], [0.66, 81]].forEach(([d, m]) => n('n-steel', m, t + d, 0.75)) },
     /* Guitare grattée. */
-    (t) => { suite('n-nylon', [50, 57, 62, 65, 69], t, 0.7, 0.035, { d: 0.5 }); suite('n-nylon', [52, 57, 62, 67, 73], t + 0.45, 0.8, 0.03, { d: 0.9 }); },
+    { n: 19, e: 5, joue: (t) => { suite('n-nylon', [50, 57, 62, 65, 69], t, 0.7, 0.035, { d: 0.5 }); suite('n-nylon', [52, 57, 62, 67, 73], t + 0.45, 0.8, 0.03, { d: 0.9 }); } },
     /* Un appel de flûte. */
-    (t) => { suite('n-flute', [74, 76, 77], t, 0.6, 0.11, { d: 0.14, r: 0.2 }); n('n-flute', 81, t + 0.36, 0.75, { d: 0.8 }); },
+    { n: 20, e: 5, joue: (t) => { suite('n-flute', [74, 76, 77], t, 0.6, 0.11, { d: 0.14, r: 0.2 }); n('n-flute', 81, t + 0.36, 0.75, { d: 0.8 }); } },
     /* La flûte de Pan répond à une timbale. */
-    (t) => { play('timbales', 38, t, 0.45); suite('n-pan', [69, 74, 72, 69], t + 0.22, 0.7, 0.17); },
+    { n: 21, e: 3, joue: (t) => { play('timbales', 38, t, 0.45); suite('n-pan', [69, 74, 72, 69], t + 0.22, 0.7, 0.17); } },
     /* Ocarina espiègle. */
-    (t) => [[0, 77], [0.13, 74], [0.26, 77], [0.46, 81]].forEach(([d, m]) => n('n-ocarina', m, t + d, 0.6, { d: 0.16, r: 0.3 })),
-    /* Piano électrique feutré. */
-    (t) => { suite('n-epiano', [62, 65, 69, 72, 76], t, 0.7, 0.04, { d: 1, r: 0.9 }); n('n-contrebasse', 38, t, 0.8); },
-    /* Cuivres graves qui menacent. */
-    (t) => { play('tuba', 38, t, 0.4, { d: 0.45 }); play('trombone', 50, t + 0.45, 0.4, { d: 0.8 }); play('tambour-doux', null, t + 0.45, 0.45); },
-    /* Le basson se faufile. */
-    (t) => [[0, 50], [0.18, 53], [0.3, 52], [0.42, 45]].forEach(([d, m]) => play('basson', m, t + d, 0.45, { d: 0.16, r: 0.15 })),
+    { n: 22, e: 3, joue: (t) => [[0, 77], [0.13, 74], [0.26, 77], [0.46, 81]].forEach(([d, m]) => n('n-ocarina', m, t + d, 0.6, { d: 0.16, r: 0.3 })) },
     /* Tambours qui roulent vers le choc. */
-    (t) => { [0, 0.2, 0.34, 0.45, 0.54, 0.62, 0.69].forEach((d, i) => play('tambour-doux', null, t + d, 0.25 + i * 0.06)); play('crash', null, t + 0.82, 0.2, { wet: 0.5 }); play('timbales', 38, t + 0.82, 0.6); },
+    { n: 26, e: 3, joue: (t) => { [0, 0.2, 0.34, 0.45, 0.54, 0.62, 0.69].forEach((d, i) => play('tambour-doux', null, t + d, 0.25 + i * 0.06)); play('crash', null, t + 0.82, 0.2, { wet: 0.5 }); play('timbales', 38, t + 0.82, 0.6); } },
+    /* Des débuts enregistrés. d : le temps à laisser avant la musique. */
+    ...[['01', 5, 2.1], ['02', 4, 1.5], ['03', 4, 1.5], ['05', 4, 1.6], ['08', 5, 1.7], ['09', 4, 1.6]].map(([k, e, d]) => ({ n: 'debut-' + k, e, d, joue: (t) => prise('debut-' + k, t, 0.6) })),
   ];
   mx.intros = intros;
-  /* Toutes les intros passent avant qu'une seule revienne, même d'une visite à l'autre. */
-  const tirerIntro = () => {
-    let reste = []; try { reste = JSON.parse(localStorage.getItem('certifclaude.intros')) || []; } catch { reste = deckIntro; }
-    reste = reste.filter((i) => i < intros.length); if (!reste.length) { reste = intros.map((_, i) => i).filter((i) => i !== derniere); for (let i = reste.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [reste[i], reste[j]] = [reste[j], reste[i]]; } }
-    derniere = reste.pop(); deckIntro = reste; try { localStorage.setItem('certifclaude.intros', JSON.stringify(reste)); } catch { /* stockage bloqué */ } return intros[derniere];
-  };
+  const INTROS = tireur(intros, r, 'certifclaude.tirage.debuts');
   const fx = {
     jokes,
-    tap: (t) => note(stroll(), t, 0.3),
-    nav: (t) => { const m = stroll() - 5; note(m, t, 0.28); note(m + 7, t + 0.07, 0.24); },
-    suite: (t) => note(stroll(), t, 0.1, { d: 0.12 }),
-    primary: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
+    tap: (t) => note('tap', stroll(), t, 0.3),
+    nav: (t) => { const m = stroll() - 5; note('open', m, t, 0.28); note('open', m + 7, t + 0.07, 0.24); },
+    suite: (t) => note('suite', stroll(), t, 0.1, { d: 0.12 }),
+    primary: (t) => [62, 69, 74].forEach((m, i) => note('primary', m, t + i * 0.06, 0.24)),
     /* Chaque réponse a sa note : A, B, C et D montent. */
-    option: (t, d) => { const i = clamp(d.index || 0, 0, 5); note([62, 65, 69, 72, 74, 77][i], t, 0.34, { pan: -0.2 + 0.13 * i }); },
-    open: (t) => { note(62, t, 0.24); note(69, t + 0.08, 0.26); },
-    close: (t) => { note(69, t, 0.24); note(62, t + 0.08, 0.26); },
-    door: (t) => [62, 69, 74].forEach((m, i) => note(m, t + i * 0.06, 0.24)),
-    flip: (t) => note(stroll(), t, 0.26),
+    option: (t, d) => { const i = clamp(d.index || 0, 0, 5); note('tap', [62, 65, 69, 72, 74, 77][i], t, 0.34, { pan: -0.2 + 0.13 * i }); },
+    open: (t) => { note('open', 62, t, 0.24); note('open', 69, t + 0.08, 0.26); },
+    close: (t) => { note('close', 69, t, 0.24); note('close', 62, t + 0.08, 0.26); },
+    door: (t) => [62, 69, 74].forEach((m, i) => note('primary', m, t + i * 0.06, 0.24)),
+    flip: (t) => note('tap', stroll(), t, 0.26),
     /* Sur l'accueil, toucher un bâtiment fait tinter l'instrument de la page, tout bas ; y entrer fait sonner une entrée de boutique douce, sans choc, jamais deux fois la même. */
-    batiment: (t) => note(stroll(), t, 0.13, { d: 0.14, r: 0.5 }),
-    entree: (t) => { let k; do k = Math.floor(r() * 4); while (k === porte); porte = k; play('entree', k, t, 0.42, { wet: 0.16 }); },
+    batiment: (t) => note('suite', stroll(), t, 0.13, { d: 0.14, r: 0.5 }),
+    entree: (t) => { play('entree', ENTREES().i, t, 0.42, { wet: 0.16 }); },
     window: (t) => { const m = GAMME[2 + Math.floor(r() * 5)] + 12; piano(m, t, 0.2, { d: 1.2, r: 1, wet: 1 }); piano(m + (r() < 0.5 ? 5 : 7), t + 0.13, 0.15, { d: 1.2, r: 1, wet: 1 }); },
-    'answer-right': (t, d) => { const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
+    /* d.son impose une version (sons.html). */
+    'answer-right': (t, d) => { const son = d.son || JUSTES().i; if (son !== 'orchestre') return void prise(son, t, 0.7); const n = Math.max(1, d.streak || 1), k = (n - 1) % 5; tutti(t, CADENCE[k], 0.56 + 0.06 * k, k === 4 ? 2.2 : 1.1, { cor: k >= 2 ? 0.2 + 0.08 * (k - 2) : 0, tb: k >= 2 ? 0.16 + 0.12 * (k - 2) : 0 }); if (k === 4) play('crash', null, t, 0.26, { wet: 0.4 }); },
     /* Une belle série qui casse a droit au grand drame ; sinon les moqueries tournent sans se répéter. */
-    'answer-wrong': (t, d) => { if ((d.lost || 0) >= 3) { last = 'drame'; return jokes.drame(t); } return joke(t); },
+    'answer-wrong': (t, d) => { if ((d.lost || 0) >= 3) { MOQUERIES.vu('drame'); return jokes.drame(t); } return jokes[MOQUERIES().i](t); },
     confetti: (t, d) => { if (!d.pluie) return harpe(t, [62, 66, 69, 74, 78], 0.2, 0.045); play('crash', null, t, 0.16, { wet: 0.5 }); harpe(t, [50, 57, 62, 66, 69, 74, 78, 81, 86], 0.42, 0.05); [86, 81, 90, 86].forEach((m, i) => piano(m, t + 0.55 + i * 0.17, 0.16, { d: 1, wet: 1 })); },
     /* Roulement, cymbale qui monte, et l'octave grave tombe avec la première question. */
-    /* L'intro change d'une fois à l'autre : jamais deux fois la même de suite. */
-    'quiz-start': (t) => tirerIntro()(t),
+    /* L'intro change d'une fois à l'autre : jamais deux fois la même de suite. Rend le temps à laisser avant la musique. */
+    'quiz-start': (t) => { const x = INTROS(); x.joue(t); return x.d || 0.82; },
     'quiz-end': (t, d) => {
-      const s = d.score ?? 1;
+      const s = d.score ?? 1, son = d.son || (s >= 0.5 ? FINS().i : 'orchestre');
+      /* Les fins enregistrées sont en majeur : elles saluent un résultat bon ou moyen, jamais un raté. */
+      if (son !== 'orchestre') return void prise(son, t, son === 'fin-02' ? 1 : 1.3);
       if (s >= 0.8) { play('cymbale', null, t, 0.34, { off: 2.0, d: 1.25, sw: 0.95, r: 0.4 }); tutti(t, CADENCE[0], 0.62, 0.55, { cor: 0.28, tb: 0.26 }); tutti(t + 0.62, CADENCE[1], 0.7, 0.55, { cor: 0.32, tb: 0.3 }); tutti(t + 1.24, CADENCE[4], 0.85, 3, { cor: 0.42, tb: 0.5 }); play('crash', null, t + 1.24, 0.42); arco('violons', 78, t + 1.3, 0.24, 2.8, { a: 0.3 }); harpe(t + 1.35, [62, 66, 69, 74, 78, 81, 86], 0.34, 0.07); }
       else if (s >= 0.5) { tutti(t, CADENCE[0], 0.45, 0.8); tutti(t + 0.9, CADENCE[1], 0.45, 0.8); tutti(t + 1.8, [41, 57, 60, 65, 69], 0.42, 2.2, { gap: 0.08 }); }
       else { jokes.marche(t); jokes.basson(t + 2.5); }
@@ -245,15 +291,13 @@ function music(mx, light = () => 0) {
   const fade = (v, t, tc) => { for (const { gain } of [bus.mus, bus.piste]) { gain.cancelScheduledValues(t); gain.setTargetAtTime(v, t, tc); } };
   const cut = (t, tail = 0.25) => { for (const n of live) if (n.to === to) { if (n.g) { n.g.gain.cancelScheduledValues(t); n.g.gain.setTargetAtTime(0, t, tail / 6); } n.s.stop(n.t > t ? n.t : Math.min(n.end, t + tail)); live.delete(n); } piste = null; };
   const human = () => 0.9 + 0.2 * r(), late = () => 0.007 * r();
-  /* Examen blanc : deux heures de musique sans lasser. Les dix pistes de stress passent dans le désordre, 3 à 4 minutes chacune, sans redite avant
-     la fin du tour ; toutes les deux pistes, une minute et demie de calme. On passe de l'une à l'autre en fondu, et sans orchestre. */
-  let tour = [], calmes = [], apres = null, fin = 0, joues = 0, presse = false, essais = 0;
-  const tirer = (liste, sac) => { if (!sac.length) sac.push(...[...liste].sort(() => r() - 0.5)); if (sac.length > 1 && sac[0] === air) sac.push(sac.shift()); return sac.shift(); };
-  const annoncer = () => { apres = !presse && joues % 3 === 2 ? tirer(CALMES, calmes) : tirer(PISTES.filter((p) => p !== air && !p.r), tour); charger(apres); };
+  /* Examen blanc : deux heures de musique sans lasser. Les pistes de stress sont tirées selon leur note, 3 à 4 minutes chacune, jamais la même deux fois de suite ; toutes les deux pistes, une minute et demie de calme. On passe de l'une à l'autre en fondu, et sans orchestre. */
+  const STRESS = tireur(PISTES.filter((p) => !p.r), r), REPOS = tireur(CALMES, r); let apres = null, fin = 0, joues = 0, presse = false, essais = 0;
+  const annoncer = () => { apres = !presse && joues % 3 === 2 ? REPOS() : STRESS((p) => p !== air); charger(apres); };
   function enchainer(t) {
-    if (!apres) annoncer();
-    if (piste && !prete(apres)) { charger(apres); fin = t + 5; if (++essais < 4) return; const la = [...PISTES, ...CALMES].filter((p) => prete(p) && p !== air && !p.r); apres = la[Math.floor(r() * la.length)]; if (!apres) return; }
-    const p = piste ? apres : air.r ? PISTES[0] : air, calme = CALMES.includes(p), vieux = piste, avant = air;
+    if (!apres) annoncer(); if (!piste) t = Math.max(t, t0); /* le début de QCM finit de sonner */
+    if (piste && !prete(apres)) { charger(apres); fin = t + 5; if (++essais < 4) return; const la = [...PISTES, ...CALMES].filter((p) => prete(p) && p !== air && !p.r); if (!la.length) return; apres = pioche(la, r); }
+    const p = piste ? apres : air, calme = CALMES.includes(p), vieux = piste, avant = air;
     if (vieux) { vieux.g.gain.setTargetAtTime(0, t, 1.8); vieux.s.stop(t + 9); live.delete(vieux); }
     piste = boucle(p.i, t, 0, 0); if (!piste) return; piste.g.gain.cancelScheduledValues(t); piste.g.gain.setValueAtTime(0, t); piste.g.gain.linearRampToValueAtTime((calme ? 0.42 : 0.52) * p.g, t + (vieux ? 6 : 0.5));
     air = p; essais = 0; joues++; fin = t + (calme ? 90 : 190 + 50 * r());
@@ -319,9 +363,10 @@ function music(mx, light = () => 0) {
   return api;
 }
 
-const CORE = { TOUCHES, changerTouche, PISTES, CALMES, charger, SR, load, banque, mixer, effects, music };
+const CORE = { TOUCHES, GESTES, tireur, changerTouche, PISTES, CALMES, charger, SR, load, banque, mixer, effects, music };
 if (typeof document === 'undefined' || typeof window === 'undefined') { globalThis.CCSON = CORE; return; }
 window.CCSON = CORE;
+if (window.CCSON_CATALOGUE) return;
 
 /* ---------- Branchement sur la page ---------- */
 const KEY = 'certifclaude.son', ETATS = ['tout', 'effets', 'muet'];
@@ -372,22 +417,20 @@ let away = false;
 /* La question posée dans une notion reste sans musique, pour ne pas lasser : seulement les réactions. */
 const petit = () => !!document.querySelector('#deck') && !document.querySelector('#jeu[open]');
 /* Les musiques tournent d'un QCM à l'autre, jamais deux fois la même de suite. La suivante se charge d'avance. */
-let prochaine = null;
 /* La suivante est tirée et chargée bien avant de servir : la choisir au dernier moment retombait toujours sur la piste de la page. */
-function preparerPiste() {
-  if (prochaine) return void charger(prochaine);
-  let avant = ''; try { avant = localStorage.getItem('certifclaude.piste') || ''; } catch { /* stockage bloqué */ }
-  const choix = PISTES.filter((p) => p.i !== avant && p !== mu?.air); prochaine = choix[Math.floor(Math.random() * choix.length)]; charger(prochaine);
-}
-function changerAir() {
-  preparerPiste(); let p = prochaine;
-  if (prete(p)) prochaine = null;
-  else { let avant = ''; try { avant = localStorage.getItem('certifclaude.piste') || ''; } catch { /* stockage bloqué */ } const la = PISTES.filter((x) => prete(x) && x.i !== avant); p = la[Math.floor(Math.random() * la.length)] || PISTES[0]; }
-  mu.air = p; try { localStorage.setItem('certifclaude.piste', p.i); } catch { /* stockage bloqué */ }
-  preparerPiste();
+/* Deux tirages : l'examen blanc n'ouvre jamais sur un morceau crédité (r), et garde donc sa propre suite. */
+const TIRAGES = { module: tireur(PISTES, Math.random, 'certifclaude.tirage.pistes'), exam: tireur(PISTES.filter((p) => !p.r), Math.random, 'certifclaude.tirage.examens') }, prochaine = {};
+function preparerPiste(mode = 'module') { prochaine[mode] ??= TIRAGES[mode]((p) => p !== mu?.air); return charger(prochaine[mode]); }
+function changerAir(mode) {
+  const vieux = mu.air, dejaLa = preparerPiste(mode), p = prochaine[mode]; prochaine[mode] = null; mu.air = p;
+  /* Pas encore chargée : la musique entre dès qu'elle arrive. Introuvable (pas de réseau) : une autre déjà prête, sinon celle de la page. */
+  if (!prete(p)) dejaLa.then(() => { if (prete(p) || mu.air !== p) return; const la = PISTES.filter((x) => prete(x) && (mode !== 'exam' || !x.r)), autres = la.filter((x) => x !== vieux); mu.air = pioche(autres.length ? autres : la); });
+  /* Une musique décodée pèse lourd : on ne garde que celles qui vont servir. */
+  if (vieux !== p && vieux !== PISTES[0] && !Object.values(prochaine).includes(vieux)) { delete banque[vieux.i]; delete demandes[vieux.i]; }
+  preparerPiste(mode);
 }
 const playMusic = () => { if (!timer) timer = setInterval(loop, 40); loop(); };
-const launch = (d) => { away = false; gone = 0; if (!mu.on) changerAir(); mu.start(now(), d); playMusic(); };
+const launch = (d) => { away = false; gone = 0; if (!mu.on) changerAir(d.mode === 'exam' ? 'exam' : 'module'); mu.start(now(), d); playMusic(); };
 
 let fin = false, serie = 0, conf = 0, lastRight = 0, lastRain = 0, asked = 0;
 function sound(name, d = {}) {
@@ -400,7 +443,7 @@ function sound(name, d = {}) {
     /* Un premier clic qui répond aussitôt n'a pas besoin de fanfare : on attend de voir si une réponse suit. */
     const id = ++asked; if (mu.on) { mu.total = d.total || 10; return; }
     /* La question surprise annonce son départ avant d'ouvrir sa fenêtre : c'est seulement maintenant qu'on sait si l'on est resté dans une leçon. */
-    return void setTimeout(() => { if (petit()) quiz = null; else quiz ??= d; if (id !== asked || !quiz) return; fx['quiz-start'](now(), d); if (tout) launch(d); }, 0);
+    return void setTimeout(() => { if (petit()) quiz = null; else quiz ??= d; if (id !== asked || !quiz) return; const wait = fx['quiz-start'](now(), d); if (tout) launch({ wait, ...d }); }, 0);
   }
   if (name === 'question') { if (tout && quiz && !petit()) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
   if (name === 'exam-final') { if (tout) { if (!mu.on) launch({ mode: 'exam', wait: 0 }); mu.final(t); } return; }
@@ -423,10 +466,10 @@ const FORTS = new Set(['door', 'flip', 'quiz-start', 'quiz-end']); let forts = 0
 document.addEventListener('cc:sfx', (ev) => { const { name, ...d } = ev.detail || {}; if (!name) return; if (FORTS.has(name)) forts++; sound(name, d); });
 
 /* La piste suivante se charge dès qu'on arrive sur une page de grand QCM. */
-window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /entrainement|examen|passer/.test(location.hash)) preparerPiste(); });
+window.addEventListener('hashchange', () => { if (mx && etat === 'tout' && /entrainement|examen|passer/.test(location.hash)) preparerPiste(/examen|passer/.test(location.hash) ? 'exam' : 'module'); });
 window.addEventListener('hashchange', () => changerTouche());
-/* On entre dans un bâtiment : une leçon, ou la série de cartes d'une leçon. */
-const BATIMENT = /#\/(m\/|flashcards\/(?!serie))[\w-]+/;
+/* On entre dans un bâtiment : une leçon, le Raclette Palace, ou la série de cartes d'une leçon. */
+const BATIMENT = /#\/(raclette-palace|(m\/|flashcards\/(?!serie))[\w-]+)/;
 window.addEventListener('hashchange', (ev) => { const a = BATIMENT.exec(ev.oldURL || '')?.[0], b = BATIMENT.exec(ev.newURL || '')?.[0]; if (b && a !== b) { forts++; sound('entree'); } });
 window.addEventListener('hashchange', () => { if (mu?.on && !quiz) mu.stop(now(), 0.4); });
 

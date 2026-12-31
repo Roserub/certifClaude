@@ -434,136 +434,21 @@
     "schema": true
    }
   },
-  "le-poids-des-outils-dans-le-contexte": {
-   "dessin": "pile",
-   "accroche": "Un YAML au tour 3, relu à tous les suivants",
-   "lien": "Même bien écrits, les outils remplissent la fenêtre. Trouve d'abord ce qui pèse.",
-   "voir": {
-    "q": "Qu'est-ce qui prend la place ?",
-    "signes": [
-     [
-      "Résultats",
-      "filtre"
-     ],
-     [
-      "Historique",
-      "pile"
-     ],
-     [
-      "Définitions",
-      "livre"
-     ]
-    ],
-    "cas": [
-     {
-      "b": "Résultats trop longs",
-      "s": "Filtre dans l'outil avant l'envoi : champs choisis, limite de lignes, sans effet sur le cache.",
-      "oui": [
-       0
-      ]
-     },
-     {
-      "b": "Vieux résultats inutiles",
-      "s": "Context editing (bêta) : l'API les efface. Compaction : un résumé remplace l'historique.",
-      "oui": [
-       1
-      ]
-     },
-     {
-      "b": "Définitions trop grosses",
-      "s": "Tool search : elles s'ajoutent à la suite, le cache est préservé.",
-      "oui": [
-       2
-      ]
-     },
-     {
-      "b": "Passer en lecture seule",
-      "s": "Garde tools identique et refuse l'appel dans ton code : changer tools casse tout le cache.",
-      "oui": [
-       2
-      ]
-     }
-    ],
-    "retenir": [
-     "Mesure le poste dominant avant d'optimiser : définitions, résultats ou historique.",
-     "Memory tool pour garder du savoir entre sessions."
-    ],
-    "schema": true
-   }
-  },
-  "revoir-une-liste-d-outils-au-moindre-privilege": {
-   "dessin": "cle",
-   "accroche": "Le premier geste : enlever",
-   "lien": "Dernier geste, et le premier d'une revue : retirer ce qui n'a rien à faire là.",
-   "voir": {
-    "q": "Que fais-tu de cet outil ?",
-    "signes": [
-     [
-      "Retirer",
-      "poubelle"
-     ],
-     [
-      "Réduire",
-      "filtre"
-     ],
-     [
-      "Protéger",
-      "bouclier"
-     ]
-    ],
-    "cas": [
-     {
-      "b": "admin_api inutile à la tâche",
-      "s": "Retire-le.",
-      "oui": [
-       0
-      ]
-     },
-     {
-      "b": "run_sql générique",
-      "s": "Remplace-le par get_order, limité au client de la session par le code.",
-      "oui": [
-       1
-      ]
-     },
-     {
-      "b": "Remboursement irréversible",
-      "s": "Garde-le avec plafond, approbation et idempotence (le même appel deux fois n'agit qu'une fois).",
-      "oui": [
-       2
-      ]
-     },
-     {
-      "b": "customer_id en argument",
-      "s": "Le code le prend dans la session : Claude ne le remplit pas, une injection ne peut pas le détourner.",
-      "oui": [
-       1
-      ]
-     }
-    ],
-    "retenir": [
-     "Ordre : retirer, puis réduire ou remplacer, puis protéger l'irréversible.",
-     "Un paramètre que ton code connaît (client, tenant, compte) n'est jamais un argument de Claude."
-    ],
-    "schema": true
-   }
-  },
   "pieges-d-examen": {
    "dessin": "attention",
    "lien": "Avant de répondre, repère ce qui ressemble à une protection sans en être une."
   }
  },
  "indices": {
-  "tools-01": "revoir-une-liste-d-outils-au-moindre-privilege",
-  "tools-02": "revoir-une-liste-d-outils-au-moindre-privilege",
   "tools-03": "quand-un-outil-echoue",
   "tools-04": "la-boucle-dans-le-detail",
   "tools-05": "les-outils-lents-et-les-longues-chaines",
-  "tools-06": "le-poids-des-outils-dans-le-contexte",
   "tools-07": "les-outils-lents-et-les-longues-chaines",
   "tools-08": "ecrire-un-outil-que-claude-utilise-bien",
-  "tools-09": "le-poids-des-outils-dans-le-contexte",
-  "tools-10": "les-outils-lents-et-les-longues-chaines"
+  "tools-10": "les-outils-lents-et-les-longues-chaines",
+  "tools-11": "ecrire-un-outil-que-claude-utilise-bien",
+  "tools-12": "appels-paralleles",
+  "tools-13": "ou-s-execute-l-outil"
  },
  "moqueries": [
   "Argument manquant : la bonne réponse.",

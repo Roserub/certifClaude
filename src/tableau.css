@@ -34,7 +34,7 @@
 .piece.mal .horloge .petite{transform:rotate(330deg)}.piece.mal .horloge .grande{transform:rotate(2880deg)}
 .lustre{animation:t-lustre 4s ease-in-out infinite}@keyframes t-lustre{25%{transform:rotate(1.5deg)}75%{transform:rotate(-1.5deg)}}
 .laser{animation:t-laser 1.4s steps(2) infinite}@keyframes t-laser{50%{opacity:.25}}
-.enseigne-h{filter:drop-shadow(0 0 12px #ffb03b)}.v-plan .decor .vi{translate:0 0;transition:opacity .35s}.v-plan .decor .etoile{transform-box:fill-box;transform-origin:50% 50%;scale:.2;transition:opacity .2s,scale .4s cubic-bezier(.3,1.9,.5,1)}.v-plan .decor .etoile.in{scale:1}
+.v-plan .decor .vi{translate:0 0;transition:opacity .35s}.v-plan .decor .etoile{transform-box:fill-box;transform-origin:50% 50%;scale:.2;transition:opacity .2s,scale .4s cubic-bezier(.3,1.9,.5,1)}.v-plan .decor .etoile.in{scale:1}
 .t-neige,.t-neige i{position:absolute;inset:0}.t-neige i{top:-100%;background:radial-gradient(circle,#fff 0 2.5px,transparent 3.5px) 0 0/130px 135px,radial-gradient(circle,#ffffffb0 0 1.800px,transparent 2.8px) 40px 60px/90px 108px;animation:t-neige 9s linear infinite}.t-neige i:nth-child(2){left:30px;animation-duration:14s;opacity:.6}.t-neige i:nth-child(3){left:-50px;animation-duration:6.5s;opacity:.35}@keyframes t-neige{to{translate:0 540px}}
 
 .t-nom{padding:12px 26px 14px;border-radius:14px;background:#1b0d38;border:4px solid #ffc83d;box-shadow:0 10px 26px -8px #000;rotate:-2deg}.t-nom b{display:block;font-size:38px;line-height:1.1;font-weight:850;font-stretch:110%;color:#ffe9a8;white-space:nowrap}.t-nom span{font-size:23px;font-weight:650;color:#fff3dc}
@@ -51,3 +51,39 @@
 .vp:not(.joue) .v-tableau *,.vp:not(.joue) .v-tableau *::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.v-tableau *{animation:none!important;transition:none!important}}
 .v-plan .piece.o-bulle.mal{opacity:0}
+
+/* La page du Raclette Palace : la façade s'allume avec la bonne réponse. */
+.courant{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(1.4rem,3.5vw,3.4rem);align-items:center;margin:2.6rem 0 3.2rem;scroll-margin-top:calc(var(--haut) + 1rem)}.courant h2{margin-top:0}
+.cliche{position:relative;border-radius:18px;overflow:hidden;padding:1.6rem .6rem 0;background:linear-gradient(#0c0828,#3a1c58 68%,#a04a70);align-self:start}@media(min-width:861px){.cliche{position:sticky;top:calc(var(--haut) + 1rem)}}.cliche::after{content:"";display:block;height:14px;margin:0 -.6rem;background:#1a0b2e}
+.cliche img{display:block;width:100%;height:auto}.cliche img+img{position:absolute;left:0;right:0;top:0;box-sizing:border-box;padding:1.6rem .6rem 0;opacity:0}.courant.on .cliche img+img{opacity:1;animation:v-allume 1.3s .45s linear both}
+@media(max-width:860px){.courant{grid-template-columns:minmax(0,1fr)}.cliche{max-width:22rem;width:100%;justify-self:center;box-sizing:border-box}}
+@media(prefers-reduced-motion:reduce){.courant.on .cliche img+img{animation:none}}
+
+/* L'ambiance d'une page : le décor passe derrière le bandeau du titre et la vidéo, d'un bord à l'autre (ambiance() dans app.js).
+   Les côtés se mesurent à la place qui reste autour de la vidéo : petite, moyenne ou grande. Sans côtés, les personnages viennent sous la vidéo. */
+.ambiance{position:relative;margin:0 calc(-1*var(--g)) 2.6rem;padding:0 var(--g) 84px;overflow:clip;isolation:isolate}
+.ambiance>.tete{margin-bottom:2.4rem;background:none;border:0;padding-bottom:0}.ambiance>.video{position:relative;margin-bottom:0}.ambiance .vp{box-shadow:0 0 0 7px #1a0b2e,0 0 0 13px #c98a26,0 0 0 16px #1a0b2e,0 26px 50px -10px #000}
+.a-mur{position:absolute;inset:0;z-index:-1}.a-cote{position:absolute;bottom:0;top:0;width:calc(50% - 496px);container-type:inline-size}.a-cote.g{left:0}.a-cote.d{right:0}
+.a-o{position:absolute;display:var(--v0);width:var(--l0);bottom:var(--y0)}.a-cote.g .a-o{right:var(--x0);translate:50% 0}.a-cote.d .a-o{left:var(--x0);translate:-50% 0}
+@container (max-width:205px){.a-o{display:none!important}}
+@container (min-width:460px){.a-o{display:var(--v1);width:var(--l1);bottom:var(--y1)}.a-cote.g .a-o{right:var(--x1)}.a-cote.d .a-o{left:var(--x1)}}
+@container (min-width:750px){.a-o{display:var(--v2);width:var(--l2);bottom:var(--y2)}.a-cote.g .a-o{right:var(--x2)}.a-cote.d .a-o{left:var(--x2)}}
+.ambiance{container:ambiance/inline-size}.a-bas{display:none}
+@container ambiance (max-width:1262px){.a-bas{display:flex;justify-content:space-evenly;align-items:flex-end;max-width:760px;margin:1.6rem auto -56px}.a-bas .piece{width:min(22%,132px)}}
+@media(max-width:600px){.ambiance .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}}
+/* Les pièces : corniche et soubassement partout, chacune a son mur (--m), son soubassement (--b), son sol (--s1, --s2) et sa lumière (--f). */
+.ambiance{--or:#c98a26;--b:#3b1c4e;--s1:#6a2740;--s2:#4c1830;--f:255 190 90;--m:repeating-linear-gradient(90deg,#4c1d49 0 38px,#572353 38px 76px);
+  background:linear-gradient(var(--or) 0 5px,#1a0b2e 5px 9px,transparent 9px) 0 0/100% 9px no-repeat,radial-gradient(72rem 24rem at 32% 7rem,rgb(12 5 30/.62),rgb(12 5 30/.4) 45%,transparent) 0 0/100% 34rem no-repeat,
+  linear-gradient(transparent,rgb(8 3 22/.5)) 0 100%/100% 120px no-repeat,repeating-linear-gradient(90deg,var(--s1) 0 118px,var(--s2) 118px 122px) 0 100%/100% 120px no-repeat,linear-gradient(#1a0b2e 0 5px,var(--or) 5px 11px,#1a0b2e 11px 15px,var(--b) 15px) 0 calc(100% - 120px)/100% 110px no-repeat,
+  radial-gradient(34rem 26rem at 8% 40%,rgb(var(--f)/.2),transparent),radial-gradient(34rem 26rem at 92% 40%,rgb(var(--f)/.2),transparent),var(--m)}
+.a-bureau{--b:#1a2b4a;--s1:#2f2856;--s2:#1f1940;--f:110 170 255;--m:repeating-linear-gradient(90deg,#1b3455 0 38px,#203c61 38px 76px)}
+.a-serveurs{--or:#5f82d6;--b:#142244;--s1:#1a2a56;--s2:#0e1936;--f:75 227 223;--m:repeating-linear-gradient(90deg,#111d3c 0 116px,#0a1329 116px 120px)}
+.a-coffre{--b:#262b52;--s1:#2b3160;--s2:#1a1e3e;--f:140 150 230;--m:repeating-linear-gradient(90deg,transparent 0 116px,#12162f 116px 120px),repeating-linear-gradient(#1f2546 0 116px,#12162f 116px 120px)}
+.a-cuisine{--b:#6d55b0;--s1:#35524e;--s2:#243a39;--f:255 190 110;--m:repeating-linear-gradient(90deg,transparent 0 74px,#233c52 74px 80px),repeating-linear-gradient(#2f4e6b 0 42px,#233c52 42px 48px)}
+.a-resto{--b:#4a1a2c;--s1:#7c4227;--s2:#5a2d1a;--m:repeating-linear-gradient(90deg,#5e1c31 0 38px,#6a2239 38px 76px)}
+.a-reunion{--b:#26224a;--s1:#46295a;--s2:#301c40;--f:180 150 255;--m:repeating-linear-gradient(90deg,#2d2a56 0 38px,#343162 38px 76px)}
+.ambiance .lead{color:#ecdcf5}
+.a-photo{border:7px solid #c97a1c;border-radius:9px;outline:3px solid #1a0b2e;background:linear-gradient(#2a1a66,#7a3a92 62%,#d0607a);padding:6px 6px 0;aspect-ratio:2/3;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.a-photo img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+/* Dans une leçon, la page est une grille : la pièce la traverse d'un bord à l'autre. */
+.mod>.ambiance{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}.mod>.ambiance>.tete{padding-top:2.2rem;padding-bottom:0}
+@media print{.ambiance{background:none}.a-mur,.a-bas{display:none!important}}

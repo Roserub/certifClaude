@@ -68,6 +68,8 @@ mcp -> sys "nouveau token, au nom de Marie"
 
 Claude n'est aucune de ces identités. Il propose un appel, puis ton code, ou la plateforme qui héberge l'agent, l'exécute avec un token. Écrire « l'utilisateur est administrateur » dans le prompt donne une **information**, pas une autorisation.
 
+Ces identités doivent aussi se retrouver dans le [journal d'audit](#/m/conformite) : si chaque ligne dit `svc-agent`, personne ne saura qui a demandé.
+
 ## Identité de l'agent ou identité de l'utilisateur
 
 | L'agent agit | Identité à utiliser | Exemple | Risque à traiter |
@@ -308,7 +310,7 @@ Sur l'API Claude, une clé ou une règle limitée à un workspace ne voit pas le
 1. **Inventorie** ce qui est au nom d'une personne : clés, tâches planifiées, connecteurs, comptes d'administration de la Console et du cloud.
 2. **Recrée** les clés sous un compte de service, déploie-les, puis désactive et supprime les anciennes. Une tâche planifiée qui n'appartient qu'à une personne devient un job de ta CI.
 3. **Ouvre** les accès de l'équipe qui reçoit, et fais-les essayer pendant que l'auteur est encore là.
-4. **Retire** les droits de l'ancienne équipe à une date fixée. Le reste est dans [le handoff](#/m/adr-handoff).
+4. **Retire** les droits de l'ancienne équipe à une date fixée. Le reste est dans [le handoff](#/m/handoff).
 
 **Clé qui a fuité** : l'ordre change. Coupe d'abord, répare ensuite.
 
@@ -384,29 +386,6 @@ p -> crm "vrai secret"
 ```
 
 Les sessions en cours relisent le vault Managed Agents à intervalles réguliers : elles prennent le nouveau secret sans redémarrer.
-
-## Le journal d'audit
-
-Après un incident, le journal d'audit (*audit log*) doit répondre à trois questions : qui a demandé, qui a exécuté, et avec quelle autorisation ? Un journal qui affiche `svc-agent` à chaque ligne ne dit ni qui a demandé, ni quelle règle l'a permis.
-
-```json
-{"ts": "2026-12-25T09:14:03Z", "trace_id": "4bf9…",
- "utilisateur": "marie@exemple.fr", "agent": "assistant-compta", "agent_version": 12,
- "action": "facture.lire", "ressource": "F-2291", "arguments_hash": "9c1e…",
- "decision": "allow", "politique": "factures:read", "approbateur": null,
- "resultat": "ok"}
-```
-
-| Source | Ce qu'elle prouve | Ce qui lui manque |
-|---|---|---|
-| Ton MCP server, ou le code qui exécute tes outils | L'action réelle, l'utilisateur, le résultat | La raison pour laquelle l'agent l'a demandée |
-| Traces de l'agent | L'ordre des appels, et la décision de permission de chacun (`evaluated_permission` dans Managed Agents) | L'effet dans le système cible |
-| Journal du système cible | L'effet, avec l'utilisateur (`sub`) et celui qui agit pour lui (`act`) si le token est délégué | Le contexte de la conversation |
-| Activity Feed (flux des événements de l'organisation) de la Compliance API | Les connexions, les réglages, la gestion des clés, la création de fichiers ou de conversations | Les prompts, les réponses et les actions métier de tes outils |
-
-« Facture payée » n'y figure donc pas : seuls ton code et le système cible peuvent l'écrire. Active l'Activity Feed avant d'en avoir besoin, car il n'est pas rempli rétroactivement.
-
-Relie les trois premières sources avec un même identifiant de trace. Écris le journal **depuis le code**, pas depuis un résumé de Claude. Envoie-le vers un stockage que l'agent ne peut pas modifier. N'y mets ni secret ni donnée personnelle, sauf l'identité du demandeur : une empreinte (hash) des arguments permet de vérifier l'appel sans les recopier. Le module [conformité](#/m/conformite) traite la durée de conservation.
 
 ## Risque et parade
 

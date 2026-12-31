@@ -1,777 +1,709 @@
 {
-  "question": "Pourquoi mon agent demande-t-il quarante fois la même chose ?",
-  "retenir": "Claude demande, ton code décide, et lui répond clairement.",
-  "metaphore": "Un chef qui annonce des tickets sans jamais toucher aux casseroles : un commis vérifie, exécute et répond.",
-  "termes": [
-    "tool use",
-    "harness",
-    "boucle d'agent",
-    "is_error",
-    "description",
-    "strict",
-    "server tool",
-    "async tool",
-    "programmatic tool calling"
+ "question": "Pourquoi mon agent demande-t-il quarante fois la même chose ?",
+ "retenir": "Claude demande, ton code décide, et lui répond clairement.",
+ "metaphore": "Un chef qui annonce des tickets sans jamais toucher aux casseroles : un commis vérifie, exécute et répond.",
+ "termes": [
+  "tool use",
+  "harness",
+  "boucle d'agent",
+  "is_error",
+  "description",
+  "strict",
+  "server tool",
+  "async tool",
+  "programmatic tool calling"
+ ],
+ "notions": {
+  "expliquees": [
+   "qui demande, qui exécute",
+   "harness",
+   "tool_use et tool_result, même identifiant",
+   "boucle d'agent",
+   "appels parallèles",
+   "is_error et message utile",
+   "description d'un outil",
+   "valeurs sans ambiguïté",
+   "paramètre injecté par le code",
+   "strict : la forme, pas le droit",
+   "forcer un outil",
+   "server tools, async tools, programmatic tool calling",
+   "poids des résultats, cache et liste d'outils"
   ],
-  "notions": {
-    "expliquees": [
-      "qui demande, qui exécute",
-      "harness",
-      "tool_use et tool_result, même identifiant",
-      "boucle d'agent",
-      "appels parallèles",
-      "is_error et message utile",
-      "description d'un outil",
-      "valeurs sans ambiguïté",
-      "paramètre injecté par le code",
-      "strict : la forme, pas le droit",
-      "forcer un outil",
-      "server tools, async tools, programmatic tool calling",
-      "poids des résultats, cache et liste d'outils"
-    ],
-    "renvoyees": {
-      "outils-moindre-privilege": "retirer, réduire, remplacer",
-      "mcp-bases": "partager des outils",
-      "injection-menaces": "le message piégé"
-    },
-    "fiche": [
-      "tool runner",
-      "input_examples, enum, préfixes",
-      "valeurs de tool_choice",
-      "disable_parallel_tool_use",
-      "donnée périmée",
-      "Bash ou outil dédié",
-      "container, conformité et disponibilité",
-      "wait, allowed_callers",
-      "tool search, context editing, compaction, memory tool",
-      "tool_removal"
-    ]
+  "renvoyees": {
+   "outils-moindre-privilege": "retirer, réduire, remplacer",
+   "mcp-bases": "partager des outils",
+   "injection-menaces": "le message piégé"
   },
-  "plans": [
-    {
-      "titre": "Quarante fois",
-      "mot": "Le problème",
-      "dit": [
-        "Un soir, l'assistant du Raclette Palace s'emballe.",
-        "Un client veut juste revoir ses commandes de fromage, et la conversation coûte quinze fois le prix habituel.",
-        "Albert ouvre le journal : Claude a relancé la même recherche quarante fois.",
-        "Et quarante fois, il a reçu la même réponse : erreur.",
-        "L'équipe veut passer à un modèle plus puissant.",
-        "Mais est-ce que le problème, c'est vraiment Claude ?"
-      ],
-      "blocs": [
-        {
-          "t": "fil",
-          "a": "",
-          "items": [
-            {
-              "qui": "Le client",
-              "cote": "g",
-              "c": "turq",
-              "txt": "Je peux revoir mes commandes de fromage ?",
-              "a": ""
-            },
-            {
-              "qui": "Claude",
-              "cote": "d",
-              "c": "orange",
-              "txt": "Je cherche… × 40",
-              "a": "Claude a relancé"
-            },
-            {
-              "qui": "La réponse reçue",
-              "cote": "g",
-              "c": "rose",
-              "txt": "Erreur.",
-              "a": "la même réponse"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "L'équipe veut",
-          "items": [
-            {
-              "txt": "Un modèle plus puissant ?",
-              "c": "jaune",
-              "a": "L'équipe veut"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La cuisine",
-      "mot": "Tool use",
-      "couvre": [
-        "qui-fait-quoi"
-      ],
-      "dit": [
-        "Pour le savoir, entrons dans une cuisine.",
-        "Claude est le chef, mais un chef un peu spécial : il ne touche ni aux casseroles, ni au frigo.",
-        "Il annonce : sors-moi la commande {quatre cent douze|412}.",
-        "Un commis l'entend, vérifie que c'est permis, y va, et rapporte la réponse.",
-        "Ce commis, c'est le code d'Albert. On l'appelle aussi le {harness|harness}.",
-        "Claude demande, le code exécute : voilà le {tool use|tool use}.",
-        "Donc si une chose doit être garantie, elle se place là, entre la demande et le geste. Le commis peut toujours dire non."
-      ],
-      "blocs": [
-        {
-          "t": "porte",
-          "a": "",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Claude",
-              "sous": "le chef, il demande",
-              "a": ""
-            },
-            {
-              "g": "engrenage",
-              "c": "turq",
-              "nom": "Le code : harness",
-              "sous": "le commis, il exécute",
-              "a": "Un commis",
-              "on": "Ce commis"
-            }
-          ],
-          "mots": [
-            {
-              "vers": "sort",
-              "txt": "Sors-moi la commande 412.",
-              "a": "sors moi la"
-            },
-            {
-              "vers": "vient",
-              "txt": "La voici : livraison jeudi.",
-              "a": "rapporte la réponse"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Tool use",
-          "sous": "Claude demande, ton code exécute",
-          "c": "jaune",
-          "a": "Claude demande le"
-        }
-      ]
-    },
-    {
-      "titre": "Les tickets",
-      "mot": "Boucle d'agent",
-      "couvre": [
-        "la-boucle-dans-le-detail",
-        "appels-paralleles"
-      ],
-      "dit": [
-        "Chaque demande du chef porte un numéro de ticket, et la réponse doit revenir avec le même numéro.",
-        "S'il manque une réponse, l'API rejette la requête suivante.",
-        "Le chef lit ce qui revient, puis il décide : un nouveau ticket, ou bien c'est prêt.",
-        "Ce tour qui recommence, c'est la boucle d'agent.",
-        "Il peut aussi lancer trois tickets d'un coup : la commande, le stock, la livraison.",
-        "Trois lectures en même temps, ça évite deux allers-retours.",
-        "Mais deux gestes qui modifient la même commande, le commis les fait l'un après l'autre.",
-        "Et si la demande arrive coupée au milieu, il ne touche à rien."
-      ],
-      "blocs": [
-        {
-          "t": "boucle",
-          "a": "",
-          "fin": "Il peut aussi",
-          "but": "Répondre au client",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Demander",
-              "a": ""
-            },
-            {
-              "g": "engrenage",
-              "c": "turq",
-              "nom": "Exécuter",
-              "a": ""
-            },
-            {
-              "g": "oeil",
-              "c": "jaune",
-              "nom": "Lire",
-              "a": "Le chef lit"
-            }
-          ],
-          "pas": [
-            {
-              "txt": "Ticket 1 : la commande 412",
-              "c": "orange",
-              "a": "Chaque demande"
-            },
-            {
-              "txt": "Réponse au ticket 1",
-              "c": "turq",
-              "a": "le même numéro"
-            },
-            {
-              "txt": "Nouveau ticket, ou c'est prêt",
-              "c": "jaune",
-              "a": "un nouveau ticket"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Boucle d'agent",
-          "sous": "demander, exécuter, lire, et recommencer",
-          "c": "jaune",
-          "a": "c'est la boucle",
-          "fin": "Il peut aussi"
-        },
-        {
-          "t": "cartes",
-          "a": "Il peut aussi",
-          "items": [
-            {
-              "g": "loupe",
-              "c": "turq",
-              "titre": "Trois lectures",
-              "txt": "En même temps",
-              "a": "Il peut aussi"
-            },
-            {
-              "g": "plume",
-              "c": "rose",
-              "titre": "Deux modifications",
-              "txt": "L'une après l'autre",
-              "a": "Mais deux gestes"
-            },
-            {
-              "g": "croix",
-              "c": "violet",
-              "titre": "Demande coupée",
-              "txt": "On n'exécute rien",
-              "a": "Et si la"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Le commis qui ne dit rien",
-      "mot": "is_error",
-      "couvre": [
-        "quand-un-outil-echoue"
-      ],
-      "dit": [
-        "Revenons à nos quarante tickets.",
-        "Le chef voulait les commandes des trente derniers jours.",
-        "Or, depuis une mise à jour, la base refuse plus de sept jours à la fois.",
-        "Le commis le voit bien, mais il répond seulement : erreur.",
-        "Alors le chef essaie autrement, encore, et encore. C'est exactement ce qu'on attend de lui.",
-        "Albert change la réponse : sept jours maximum, tu en as demandé trente.",
-        "Et là, le chef corrige tout seul, au ticket suivant.",
-        "Dans l'API, ça s'appelle {is error|is_error} : on signale l'échec, et on écrit quoi corriger, ou qu'il ne faut pas insister.",
-        "Surtout, jamais de réponse vide : le chef croirait qu'il n'y a rien à trouver."
-      ],
-      "blocs": [
-        {
-          "t": "fil",
-          "a": "",
-          "fin": "albert change",
-          "items": [
-            {
-              "qui": "Claude",
-              "cote": "d",
-              "c": "orange",
-              "txt": "Les commandes des 30 derniers jours.",
-              "a": ""
-            },
-            {
-              "qui": "Le commis",
-              "cote": "g",
-              "c": "rose",
-              "txt": "Erreur.",
-              "a": "il répond seulement"
-            },
-            {
-              "qui": "Claude",
-              "cote": "d",
-              "c": "orange",
-              "txt": "Du 1er au 30, alors ? Le mois dernier ?",
-              "a": "Alors le chef"
-            }
-          ]
-        },
-        {
-          "t": "fil",
-          "a": "albert change",
-          "items": [
-            {
-              "qui": "Le commis",
-              "cote": "g",
-              "c": "turq",
-              "txt": "7 jours maximum. Tu en as demandé 30.",
-              "a": "albert change"
-            },
-            {
-              "qui": "Claude",
-              "cote": "d",
-              "c": "orange",
-              "txt": "Alors, semaine par semaine.",
-              "a": "Et là le"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "is_error",
-          "sous": "ça a échoué, et voici quoi corriger",
-          "c": "rose",
-          "a": "is error"
-        }
-      ]
-    },
-    {
-      "titre": "L'étiquette",
-      "mot": "Description d'outil",
-      "couvre": [
-        "ecrire-un-outil-que-claude-utilise-bien",
-        "renvoyer-des-valeurs-sans-ambiguite"
-      ],
-      "dit": [
-        "Au fait, comment le chef sait-il quoi demander ?",
-        "Il lit une étiquette sur chaque outil : sa description.",
-        "Albert avait écrit : recherche dans la base. Alors le chef s'en servait pour tout.",
-        "Une bonne étiquette dit quand s'en servir, quand ne pas s'en servir, et ce qu'on reçoit.",
-        "Ce qu'on reçoit doit être clair, lui aussi.",
-        "Un jour, l'outil répond : livraison le zéro trois, zéro quatre.",
-        "C'était le trois avril. Claude annonce le quatre mars, et le client attend pour rien.",
-        "Albert n'ajoute pas une consigne de plus : il corrige l'outil, qui donne maintenant une date complète.",
-        "Comme ça, tous les agents qui s'en servent en profitent."
-      ],
-      "blocs": [
-        {
-          "t": "mail",
-          "a": "",
-          "fin": "Ce qu'on reçoit doit",
-          "de": "Étiquette de l'outil",
-          "lignes": [
-            {
-              "txt": "Recherche dans la base.",
-              "c": "rose",
-              "a": "recherche dans",
-              "mal": "s'en servait pour"
-            },
-            {
-              "txt": "À utiliser quand un client demande une commande passée.",
-              "c": "turq",
-              "a": "dit quand s'en"
-            },
-            {
-              "txt": "Pas pour le stock.",
-              "c": "turq",
-              "a": "quand ne pas"
-            },
-            {
-              "txt": "Renvoie le numéro, la date et l'état.",
-              "c": "turq",
-              "a": "et ce qu'on"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Description",
-          "sous": "quand l'appeler, quand ne pas l'appeler",
-          "c": "jaune",
-          "a": "sa description",
-          "fin": "Ce qu'on reçoit doit"
-        },
-        {
-          "t": "code",
-          "a": "Ce qu'on reçoit doit",
-          "items": [
-            {
-              "txt": "livraison: \"03/04/2026\"",
-              "c": "rose",
-              "a": "Un jour l'outil",
-              "mal": "Claude annonce"
-            },
-            {
-              "txt": "livraison: \"2026-04-03T14:00+02:00\"",
-              "c": "turq",
-              "a": "il corrige l'outil"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Ce qu'on reçoit doit",
-          "items": [
-            {
-              "txt": "3 avril, ou 4 mars ?",
-              "c": "jaune",
-              "a": ""
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La case en trop",
-      "mot": "strict",
-      "couvre": [
-        "choisir-l-outil-tenir-le-format",
-        "revoir-une-liste-d-outils-au-moindre-privilege"
-      ],
-      "dit": [
-        "Léon passe en cuisine, et s'arrête devant un ticket : rembourser, avec un client et un montant.",
-        "C'est Claude qui remplit le client ? Et si un message piégé lui en souffle un autre ?",
-        "Albert retire cette case. Son code sait déjà qui est connecté, il ajoute le client lui-même.",
-        "Il fixe aussi un plafond, et au-dessus, il faut l'accord d'un humain.",
-        "Mais il y a l'option strict, dit-il, qui oblige à bien remplir les cases.",
-        "Oui, mais un ticket impeccable, au nom du mauvais client, reste impeccable. Strict vérifie la forme, pas le droit.",
-        "Et forcer Claude à prendre un outil précis ? Plusieurs modèles récents le refusent.",
-        "Alors Albert le demande dans la consigne, et son code vérifie que l'outil a bien été appelé."
-      ],
-      "blocs": [
-        {
-          "t": "mail",
-          "a": "",
-          "fin": "Et forcer Claude",
-          "de": "Ticket : rembourser",
-          "lignes": [
-            {
-              "txt": "client : rempli par Claude",
-              "c": "rose",
-              "a": "",
-              "mal": "Et si un"
-            },
-            {
-              "txt": "client : ajouté par le code",
-              "c": "turq",
-              "a": "il ajoute le"
-            },
-            {
-              "txt": "montant : 100 € au plus, sinon accord humain",
-              "c": "jaune",
-              "a": "Il fixe aussi"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "strict",
-          "sous": "il vérifie la forme, pas le droit",
-          "c": "violet",
-          "a": "Strict vérifie",
-          "fin": "Et forcer Claude"
-        },
-        {
-          "t": "chaine",
-          "a": "Et forcer Claude",
-          "items": [
-            {
-              "g": "croix",
-              "c": "rouge",
-              "nom": "Forcer l'outil",
-              "sous": "souvent refusé",
-              "sousA": "Plusieurs modèles",
-              "a": "Et forcer Claude"
-            },
-            {
-              "g": "plume",
-              "c": "jaune",
-              "nom": "Le demander",
-              "sous": "dans la consigne",
-              "a": "alors albert"
-            },
-            {
-              "g": "code",
-              "c": "turq",
-              "nom": "Vérifier",
-              "sous": "dans ton code",
-              "a": "et son code"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Hors de la cuisine",
-      "mot": "Exécution des outils",
-      "couvre": [
-        "ou-s-execute-l-outil",
-        "les-outils-lents-et-les-longues-chaines"
-      ],
-      "dit": [
-        "Certains plats ne se font pas dans ta cuisine.",
-        "La recherche web, par exemple, c'est un traiteur : Anthropic l'exécute de son côté, et ton commis n'a rien à rapporter. C'est un server tool.",
-        "D'autres plats mijotent. Une suite de tests de quatre minutes, et tout le monde attend.",
-        "Avec un async tool, le commis répond : c'est au four. Et le chef avance sur autre chose.",
-        "Et pour soixante petites vérifications, soixante tickets encombreraient tout.",
-        "Alors le chef écrit une recette, un petit script qui les enchaîne, et il ne lit que le résultat final.",
-        "C'est le programmatic tool calling."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "La recherche web",
-          "items": [
-            {
-              "g": "nuage",
-              "c": "violet",
-              "titre": "Server tool",
-              "txt": "Le traiteur : Anthropic l'exécute",
-              "a": "La recherche web"
-            },
-            {
-              "g": "sablier",
-              "c": "jaune",
-              "titre": "Async tool",
-              "txt": "Au four : on avance en attendant",
-              "a": "Avec un async"
-            },
-            {
-              "g": "livre",
-              "c": "turq",
-              "titre": "Programmatic tool calling",
-              "txt": "La recette : 60 appels, un seul résultat lu",
-              "a": "Alors le chef"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "a": "",
-          "fin": "La recherche web",
-          "txt": "Qui cuisine, alors ?",
-          "c": "jaune"
-        }
-      ]
-    },
-    {
-      "titre": "Le plan de travail",
-      "mot": "Outils et contexte",
-      "couvre": [
-        "le-poids-des-outils-dans-le-contexte"
-      ],
-      "dit": [
-        "Dernier piège, plus discret : tout ce que le commis rapporte reste sur le plan de travail.",
-        "Un résultat de huit mille tokens au troisième ticket est relu, et repayé, à tous les suivants.",
-        "Donc on trie avant de rapporter : les cinq lignes utiles, pas la base entière.",
-        "Et si un outil devient interdit en plein service ?",
-        "On serait tenté de le retirer de la liste. Mais ça vide le cache, et Claude relit tout au prix fort.",
-        "Mieux vaut laisser l'étiquette au mur, et que le commis refuse le ticket."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "",
-          "large": true,
-          "fin": "Et si un",
-          "titre": "Ce que Claude relit à chaque ticket (exemple)",
-          "items": [
-            {
-              "nom": "Tout",
-              "c": "rose",
-              "v": 100,
-              "txt": "8 000",
-              "a": "Un résultat de"
-            },
-            {
-              "nom": "Trié",
-              "c": "turq",
-              "v": 5,
-              "txt": "400",
-              "a": "Donc on trie"
-            }
-          ]
-        },
-        {
-          "t": "chaine",
-          "a": "Et si un",
-          "items": [
-            {
-              "g": "poubelle",
-              "c": "rose",
-              "nom": "Retirer l'outil",
-              "sous": "le cache est perdu",
-              "sousA": "Mais ça vide",
-              "a": "On serait tenté",
-              "mal": "Mais ça vide"
-            },
-            {
-              "g": "barriere",
-              "c": "turq",
-              "nom": "Refuser le ticket",
-              "sous": "le cache est gardé",
-              "a": "Mieux vaut laisser"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Et si un",
-          "items": [
-            {
-              "txt": "Interdit en plein service",
-              "c": "jaune",
-              "a": "Et si un"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "Un agent de support n'a jamais besoin de supprimer une commande. Pourtant, l'outil supprimer est dans sa liste.",
-        "Tu veux la garantie qu'il ne l'utilisera pas.",
-        "Un : tu écris dans la consigne, ne supprime jamais rien.",
-        "Deux : tu actives strict sur cet outil.",
-        "Trois : tu retires l'outil avant de lancer l'agent.",
-        "C'est la trois.",
-        "La une est tentante, parce que Claude suit la consigne presque toujours.",
-        "Mais presque, ce n'est pas une garantie.",
-        "Et strict lui ferait remplir une très jolie demande de suppression."
-      ],
-      "silences": {
-        "Trois : tu retires l'outil avant de lancer l'agent.": 4
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "L'agent n'a jamais besoin de supprimer. Comment le garantir ?",
-          "options": [
-            {
-              "txt": "1. Écrire « ne supprime jamais rien »",
-              "a": "Un tu écris",
-              "mal": "C'est la trois"
-            },
-            {
-              "txt": "2. Activer strict sur l'outil",
-              "a": "Deux tu actives",
-              "mal": "C'est la trois"
-            },
-            {
-              "txt": "3. Retirer l'outil",
-              "a": "Trois tu retires",
-              "on": "C'est la trois"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "Finalement, l'équipe n'a pas changé de modèle.",
-        "Elle a changé une phrase, dans un message d'erreur.",
-        "Et depuis, le client revoit ses commandes en quelques tickets.",
-        "Retiens la règle : Claude demande, ton code décide, et lui répond clairement."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Claude demande",
-              "a": "",
-              "on": "Claude demande"
-            },
-            {
-              "g": "engrenage",
-              "c": "turq",
-              "nom": "Ton code décide",
-              "a": "Elle a changé",
-              "on": "ton code décide"
-            },
-            {
-              "g": "toi",
-              "c": "jaune",
-              "nom": "Et répond clairement",
-              "a": "Et depuis",
-              "on": "et lui répond"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Claude demande, ton code décide",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "La case qu'on ne laisse pas remplir à Claude.",
-        "Le message piégé qui lui souffle un autre nom.",
-        "Et le mur d'étiquettes, quand plusieurs cuisines veulent le partager."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "cle",
-              "c": "turq",
-              "vers": "outils-moindre-privilege",
-              "titre": "Outils et moindre privilège",
-              "quoi": "La case qu'on ne lui laisse pas",
-              "a": "La case qu'on"
-            },
-            {
-              "g": "intrus",
-              "c": "rose",
-              "vers": "injection-menaces",
-              "titre": "Injection, exfiltration et tests adverses",
-              "quoi": "Le message piégé",
-              "a": "Le message piégé"
-            },
-            {
-              "g": "prise",
-              "c": "jaune",
-              "vers": "mcp-bases",
-              "titre": "MCP, le protocole de A à Z",
-              "quoi": "Le mur d'étiquettes à partager",
-              "a": "Et le mur"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Cultive ton poêlon"
-        }
-      ]
-    }
+  "fiche": [
+   "tool runner",
+   "input_examples, enum, préfixes",
+   "valeurs de tool_choice",
+   "disable_parallel_tool_use",
+   "donnée périmée",
+   "Bash ou outil dédié",
+   "container, conformité et disponibilité",
+   "wait, allowed_callers",
+   "tool search, context editing, compaction, memory tool",
+   "tool_removal"
   ]
+ },
+ "plans": [
+  {
+   "titre": "Quarante fois",
+   "mot": "Le problème",
+   "dit": [
+    "Un soir, l'assistant du Raclette Palace s'emballe.",
+    "Un client veut juste revoir ses commandes de fromage, et la conversation coûte quinze fois le prix habituel.",
+    "Albert ouvre le journal : Claude a relancé la même recherche quarante fois.",
+    "Et quarante fois, il a reçu la même réponse : erreur.",
+    "L'équipe veut passer à un modèle plus puissant.",
+    "Mais est-ce que le problème, c'est vraiment Claude ?"
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "",
+     "items": [
+      {
+       "qui": "Le client",
+       "cote": "g",
+       "c": "turq",
+       "txt": "Je peux revoir mes commandes de fromage ?",
+       "a": ""
+      },
+      {
+       "qui": "Claude",
+       "cote": "d",
+       "c": "orange",
+       "txt": "Je cherche… × 40",
+       "a": "Claude a relancé"
+      },
+      {
+       "qui": "La réponse reçue",
+       "cote": "g",
+       "c": "rose",
+       "txt": "Erreur.",
+       "a": "la même réponse"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "L'équipe veut",
+     "items": [
+      {
+       "txt": "Un modèle plus puissant ?",
+       "c": "jaune",
+       "a": "L'équipe veut"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La cuisine",
+   "mot": "Tool use",
+   "couvre": [
+    "qui-fait-quoi"
+   ],
+   "dit": [
+    "Pour le savoir, entrons dans une cuisine.",
+    "Claude est le chef, mais un chef un peu spécial : il ne touche ni aux casseroles, ni au frigo.",
+    "Il annonce : sors-moi la commande {quatre cent douze|412}.",
+    "Un commis l'entend, vérifie que c'est permis, y va, et rapporte la réponse.",
+    "Ce commis, c'est le code d'Albert. On l'appelle aussi le {harness|harness}.",
+    "Claude demande, le code exécute : voilà le {tool use|tool use}.",
+    "Donc si une chose doit être garantie, elle se place là, entre la demande et le geste. Le commis peut toujours dire non."
+   ],
+   "blocs": [
+    {
+     "t": "porte",
+     "a": "",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Claude",
+       "sous": "le chef, il demande",
+       "a": ""
+      },
+      {
+       "g": "engrenage",
+       "c": "turq",
+       "nom": "Le code : harness",
+       "sous": "le commis, il exécute",
+       "a": "Un commis",
+       "on": "Ce commis"
+      }
+     ],
+     "mots": [
+      {
+       "vers": "sort",
+       "txt": "Sors-moi la commande 412.",
+       "a": "sors moi la"
+      },
+      {
+       "vers": "vient",
+       "txt": "La voici : livraison jeudi.",
+       "a": "rapporte la réponse"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Tool use",
+     "sous": "Claude demande, ton code exécute",
+     "c": "jaune",
+     "a": "Claude demande le"
+    }
+   ]
+  },
+  {
+   "titre": "Les tickets",
+   "mot": "Boucle d'agent",
+   "couvre": [
+    "la-boucle-dans-le-detail",
+    "appels-paralleles"
+   ],
+   "dit": [
+    "Chaque demande du chef porte un numéro de ticket, et la réponse doit revenir avec le même numéro.",
+    "S'il manque une réponse, l'API rejette la requête suivante.",
+    "Le chef lit ce qui revient, puis il décide : un nouveau ticket, ou bien c'est prêt.",
+    "Ce tour qui recommence, c'est la boucle d'agent.",
+    "Il peut aussi lancer trois tickets d'un coup : la commande, le stock, la livraison.",
+    "Trois lectures en même temps, ça évite deux allers-retours.",
+    "Mais deux gestes qui modifient la même commande, le commis les fait l'un après l'autre.",
+    "Et si la demande arrive coupée au milieu, il ne touche à rien."
+   ],
+   "blocs": [
+    {
+     "t": "boucle",
+     "a": "",
+     "fin": "Il peut aussi",
+     "but": "Répondre au client",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Demander",
+       "a": ""
+      },
+      {
+       "g": "engrenage",
+       "c": "turq",
+       "nom": "Exécuter",
+       "a": ""
+      },
+      {
+       "g": "oeil",
+       "c": "jaune",
+       "nom": "Lire",
+       "a": "Le chef lit"
+      }
+     ],
+     "pas": [
+      {
+       "txt": "Ticket 1 : la commande 412",
+       "c": "orange",
+       "a": "Chaque demande"
+      },
+      {
+       "txt": "Réponse au ticket 1",
+       "c": "turq",
+       "a": "le même numéro"
+      },
+      {
+       "txt": "Nouveau ticket, ou c'est prêt",
+       "c": "jaune",
+       "a": "un nouveau ticket"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Boucle d'agent",
+     "sous": "demander, exécuter, lire, et recommencer",
+     "c": "jaune",
+     "a": "c'est la boucle",
+     "fin": "Il peut aussi"
+    },
+    {
+     "t": "cartes",
+     "a": "Il peut aussi",
+     "items": [
+      {
+       "g": "loupe",
+       "c": "turq",
+       "titre": "Trois lectures",
+       "txt": "En même temps",
+       "a": "Il peut aussi"
+      },
+      {
+       "g": "plume",
+       "c": "rose",
+       "titre": "Deux modifications",
+       "txt": "L'une après l'autre",
+       "a": "Mais deux gestes"
+      },
+      {
+       "g": "croix",
+       "c": "violet",
+       "titre": "Demande coupée",
+       "txt": "On n'exécute rien",
+       "a": "Et si la"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le commis qui ne dit rien",
+   "mot": "is_error",
+   "couvre": [
+    "quand-un-outil-echoue"
+   ],
+   "dit": [
+    "Revenons à nos quarante tickets.",
+    "Le chef voulait les commandes des trente derniers jours.",
+    "Or, depuis une mise à jour, la base refuse plus de sept jours à la fois.",
+    "Le commis le voit bien, mais il répond seulement : erreur.",
+    "Alors le chef essaie autrement, encore, et encore. C'est exactement ce qu'on attend de lui.",
+    "Albert change la réponse : sept jours maximum, tu en as demandé trente.",
+    "Et là, le chef corrige tout seul, au ticket suivant.",
+    "Dans l'API, ça s'appelle {is error|is_error} : on signale l'échec, et on écrit quoi corriger, ou qu'il ne faut pas insister.",
+    "Surtout, jamais de réponse vide : le chef croirait qu'il n'y a rien à trouver."
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "",
+     "fin": "albert change",
+     "items": [
+      {
+       "qui": "Claude",
+       "cote": "d",
+       "c": "orange",
+       "txt": "Les commandes des 30 derniers jours.",
+       "a": ""
+      },
+      {
+       "qui": "Le commis",
+       "cote": "g",
+       "c": "rose",
+       "txt": "Erreur.",
+       "a": "il répond seulement"
+      },
+      {
+       "qui": "Claude",
+       "cote": "d",
+       "c": "orange",
+       "txt": "Du 1er au 30, alors ? Le mois dernier ?",
+       "a": "Alors le chef"
+      }
+     ]
+    },
+    {
+     "t": "fil",
+     "a": "albert change",
+     "items": [
+      {
+       "qui": "Le commis",
+       "cote": "g",
+       "c": "turq",
+       "txt": "7 jours maximum. Tu en as demandé 30.",
+       "a": "albert change"
+      },
+      {
+       "qui": "Claude",
+       "cote": "d",
+       "c": "orange",
+       "txt": "Alors, semaine par semaine.",
+       "a": "Et là le"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "is_error",
+     "sous": "ça a échoué, et voici quoi corriger",
+     "c": "rose",
+     "a": "is error"
+    }
+   ]
+  },
+  {
+   "titre": "L'étiquette",
+   "mot": "Description d'outil",
+   "couvre": [
+    "ecrire-un-outil-que-claude-utilise-bien",
+    "renvoyer-des-valeurs-sans-ambiguite"
+   ],
+   "dit": [
+    "Au fait, comment le chef sait-il quoi demander ?",
+    "Il lit une étiquette sur chaque outil : sa description.",
+    "Albert avait écrit : recherche dans la base. Alors le chef s'en servait pour tout.",
+    "Une bonne étiquette dit quand s'en servir, quand ne pas s'en servir, et ce qu'on reçoit.",
+    "Ce qu'on reçoit doit être clair, lui aussi.",
+    "Un jour, l'outil répond : livraison le zéro trois, zéro quatre.",
+    "C'était le trois avril. Claude annonce le quatre mars, et le client attend pour rien.",
+    "Albert n'ajoute pas une consigne de plus : il corrige l'outil, qui donne maintenant une date complète.",
+    "Comme ça, tous les agents qui s'en servent en profitent."
+   ],
+   "blocs": [
+    {
+     "t": "mail",
+     "a": "",
+     "fin": "Ce qu'on reçoit doit",
+     "de": "Étiquette de l'outil",
+     "lignes": [
+      {
+       "txt": "Recherche dans la base.",
+       "c": "rose",
+       "a": "recherche dans",
+       "mal": "s'en servait pour"
+      },
+      {
+       "txt": "À utiliser quand un client demande une commande passée.",
+       "c": "turq",
+       "a": "dit quand s'en"
+      },
+      {
+       "txt": "Pas pour le stock.",
+       "c": "turq",
+       "a": "quand ne pas"
+      },
+      {
+       "txt": "Renvoie le numéro, la date et l'état.",
+       "c": "turq",
+       "a": "et ce qu'on"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Description",
+     "sous": "quand l'appeler, quand ne pas l'appeler",
+     "c": "jaune",
+     "a": "sa description",
+     "fin": "Ce qu'on reçoit doit"
+    },
+    {
+     "t": "code",
+     "a": "Ce qu'on reçoit doit",
+     "items": [
+      {
+       "txt": "livraison: \"03/04/2026\"",
+       "c": "rose",
+       "a": "Un jour l'outil",
+       "mal": "Claude annonce"
+      },
+      {
+       "txt": "livraison: \"2026-04-03T14:00+02:00\"",
+       "c": "turq",
+       "a": "il corrige l'outil"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Ce qu'on reçoit doit",
+     "items": [
+      {
+       "txt": "3 avril, ou 4 mars ?",
+       "c": "jaune",
+       "a": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La case en trop",
+   "mot": "strict",
+   "couvre": [
+    "choisir-l-outil-tenir-le-format"
+   ],
+   "dit": [
+    "Léon passe en cuisine, et s'arrête devant un ticket : rembourser, avec un client et un montant.",
+    "C'est Claude qui remplit le client ? Et si un message piégé lui en souffle un autre ?",
+    "Albert retire cette case. Son code sait déjà qui est connecté, il ajoute le client lui-même.",
+    "Il fixe aussi un plafond, et au-dessus, il faut l'accord d'un humain.",
+    "Mais il y a l'option strict, dit-il, qui oblige à bien remplir les cases.",
+    "Oui, mais un ticket impeccable, au nom du mauvais client, reste impeccable. Strict vérifie la forme, pas le droit.",
+    "Et forcer Claude à prendre un outil précis ? Plusieurs modèles récents le refusent.",
+    "Alors Albert le demande dans la consigne, et son code vérifie que l'outil a bien été appelé."
+   ],
+   "blocs": [
+    {
+     "t": "mail",
+     "a": "",
+     "fin": "Et forcer Claude",
+     "de": "Ticket : rembourser",
+     "lignes": [
+      {
+       "txt": "client : rempli par Claude",
+       "c": "rose",
+       "a": "",
+       "mal": "Et si un"
+      },
+      {
+       "txt": "client : ajouté par le code",
+       "c": "turq",
+       "a": "il ajoute le"
+      },
+      {
+       "txt": "montant : 100 € au plus, sinon accord humain",
+       "c": "jaune",
+       "a": "Il fixe aussi"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "strict",
+     "sous": "il vérifie la forme, pas le droit",
+     "c": "violet",
+     "a": "Strict vérifie",
+     "fin": "Et forcer Claude"
+    },
+    {
+     "t": "chaine",
+     "a": "Et forcer Claude",
+     "items": [
+      {
+       "g": "croix",
+       "c": "rouge",
+       "nom": "Forcer l'outil",
+       "sous": "souvent refusé",
+       "sousA": "Plusieurs modèles",
+       "a": "Et forcer Claude"
+      },
+      {
+       "g": "plume",
+       "c": "jaune",
+       "nom": "Le demander",
+       "sous": "dans la consigne",
+       "a": "alors albert"
+      },
+      {
+       "g": "code",
+       "c": "turq",
+       "nom": "Vérifier",
+       "sous": "dans ton code",
+       "a": "et son code"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Hors de la cuisine",
+   "mot": "Exécution des outils",
+   "couvre": [
+    "ou-s-execute-l-outil",
+    "les-outils-lents-et-les-longues-chaines"
+   ],
+   "dit": [
+    "Certains plats ne se font pas dans ta cuisine.",
+    "La recherche web, par exemple, c'est un traiteur : Anthropic l'exécute de son côté, et ton commis n'a rien à rapporter. C'est un server tool.",
+    "D'autres plats mijotent. Une suite de tests de quatre minutes, et tout le monde attend.",
+    "Avec un async tool, le commis répond : c'est au four. Et le chef avance sur autre chose.",
+    "Et pour soixante petites vérifications, soixante tickets encombreraient tout.",
+    "Alors le chef écrit une recette, un petit script qui les enchaîne, et il ne lit que le résultat final.",
+    "C'est le programmatic tool calling."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "La recherche web",
+     "items": [
+      {
+       "g": "nuage",
+       "c": "violet",
+       "titre": "Server tool",
+       "txt": "Le traiteur : Anthropic l'exécute",
+       "a": "La recherche web"
+      },
+      {
+       "g": "sablier",
+       "c": "jaune",
+       "titre": "Async tool",
+       "txt": "Au four : on avance en attendant",
+       "a": "Avec un async"
+      },
+      {
+       "g": "livre",
+       "c": "turq",
+       "titre": "Programmatic tool calling",
+       "txt": "La recette : 60 appels, un seul résultat lu",
+       "a": "Alors le chef"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "a": "",
+     "fin": "La recherche web",
+     "txt": "Qui cuisine, alors ?",
+     "c": "jaune"
+    }
+   ],
+   "nomme": {
+    "traiteur": [
+     "chef",
+     "Le chef"
+    ]
+   }
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Un agent de support n'a jamais besoin de supprimer une commande. Pourtant, l'outil supprimer est dans sa liste.",
+    "Tu veux la garantie qu'il ne l'utilisera pas.",
+    "Un : tu écris dans la consigne, ne supprime jamais rien.",
+    "Deux : tu actives strict sur cet outil.",
+    "Trois : tu retires l'outil avant de lancer l'agent.",
+    "C'est la trois.",
+    "La une est tentante, parce que Claude suit la consigne presque toujours.",
+    "Mais presque, ce n'est pas une garantie.",
+    "Et strict lui ferait remplir une très jolie demande de suppression."
+   ],
+   "silences": {
+    "Trois : tu retires l'outil avant de lancer l'agent.": 4
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "L'agent n'a jamais besoin de supprimer. Comment le garantir ?",
+     "options": [
+      {
+       "txt": "1. Écrire « ne supprime jamais rien »",
+       "a": "Un tu écris",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "2. Activer strict sur l'outil",
+       "a": "Deux tu actives",
+       "mal": "C'est la trois"
+      },
+      {
+       "txt": "3. Retirer l'outil",
+       "a": "Trois tu retires",
+       "on": "C'est la trois"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Finalement, l'équipe n'a pas changé de modèle.",
+    "Elle a changé une phrase, dans un message d'erreur.",
+    "Et depuis, le client revoit ses commandes en quelques tickets.",
+    "Retiens la règle : Claude demande, ton code décide, et lui répond clairement."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Claude demande",
+       "a": "",
+       "on": "Claude demande"
+      },
+      {
+       "g": "engrenage",
+       "c": "turq",
+       "nom": "Ton code décide",
+       "a": "Elle a changé",
+       "on": "ton code décide"
+      },
+      {
+       "g": "toi",
+       "c": "jaune",
+       "nom": "Et répond clairement",
+       "a": "Et depuis",
+       "on": "et lui répond"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Claude demande, ton code décide",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "La case qu'on ne laisse pas remplir à Claude.",
+    "Le message piégé qui lui souffle un autre nom.",
+    "Et le mur d'étiquettes, quand plusieurs cuisines veulent le partager."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "cle",
+       "c": "turq",
+       "vers": "outils-moindre-privilege",
+       "titre": "Outils et moindre privilège",
+       "quoi": "La case qu'on ne lui laisse pas",
+       "a": "La case qu'on"
+      },
+      {
+       "g": "intrus",
+       "c": "rose",
+       "vers": "injection-menaces",
+       "titre": "Injection, exfiltration et tests adverses",
+       "quoi": "Le message piégé",
+       "a": "Le message piégé"
+      },
+      {
+       "g": "prise",
+       "c": "jaune",
+       "vers": "mcp-bases",
+       "titre": "MCP, le protocole de A à Z",
+       "quoi": "Le mur d'étiquettes à partager",
+       "a": "Et le mur"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Cultive ton poêlon"
+    }
+   ]
+  }
+ ]
 }

@@ -68,20 +68,20 @@
           "t": "barres",
           "a": "Pour le premier",
           "large": true,
-          "titre": "Même client, même montant",
+          "titre": "Nombre d'étapes, même client",
           "items": [
             {
               "nom": "Le 1er",
               "c": "turq",
               "v": 36,
-              "txt": "4 étapes",
+              "txt": "4",
               "a": "Pour le premier"
             },
             {
               "nom": "Le 2e",
               "c": "rose",
               "v": 100,
-              "txt": "11 étapes",
+              "txt": "11",
               "a": "Pour le second"
             }
           ]

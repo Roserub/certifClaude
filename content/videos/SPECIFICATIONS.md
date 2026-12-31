@@ -61,7 +61,7 @@ Toutes les vidéos se passent dans la même entreprise fictive. Le spectateur co
 
 **Raclette Palace** est un hôtel 5 étoiles où chaque chambre a son propre appareil à raclette. L'entreprise, ses personnages et ses répliques ont été choisis par Corentin : on ne les change pas sans lui.
 
-**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment entre la deuxième et la troisième leçon (fonction `palace` de `src/app.js`). Il ne compte pas dans la progression. Elle s'ouvre sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Une vidéo ne présente donc plus l'hôtel : elle rappelle seulement le rôle d'un personnage en deux mots.
+**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, chaque leçon affiche un renvoi vers l'hôtel (fonction `dabord`). Il ne compte pas dans la progression. Elle s'ouvre, dans un décor de hall (`AMBIANCES` de `src/app.js`, prévu pour d'autres leçons), sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup. Une vidéo ne présente donc plus l'hôtel : elle rappelle seulement le rôle d'un personnage en deux mots.
 
 - **Virginie Fumée** dirige l'hôtel. Elle est obsédée par la satisfaction des clients et pose les questions que le spectateur n'ose pas poser.
 - **Albert Ail des Ours** développe l'assistant. Il est persuadé que l'IA peut gérer tout l'hôtel, et ses erreurs sont celles de l'examen.
@@ -131,6 +131,10 @@ Aucune notion n'est oubliée en silence : chacune a un de ces trois statuts. Pou
 | Mise en cache | `prompt-caching` |
 | Context window saturée, compaction, mémoire | `contexte-memoire` |
 | Recherche documentaire | `rag` |
+| Mise en production d'un serveur MCP | `mcp-production` |
+| Changer un outil ou un prompt sans casser | `changements` |
+| Écrire une décision | `adr` |
+| Passer la main à une autre équipe | `handoff` |
 | Droits des outils | `outils-moindre-privilege` |
 | Retry, fallback, circuit breaker | `fiabilite` |
 | Méthode d'évaluation | `evals` |
@@ -180,6 +184,8 @@ Relis tout à voix haute. Une phrase qui te fait buter ou que tu ne dirais jamai
 - Une seule chose importante à la fois. Elle apparaît au moment où la voix en parle.
 - En haut, chaque partie porte **la notion qu'elle explique** (`mot`) : « RAG », « Contexte », « Rate limit ». Jamais l'objet de l'histoire : « Feuille » ou « Archives » ne disent rien à qui relit la bande. Deux ou trois mots, 24 signes au plus. La première partie s'appelle « Le problème ». La bande défile d'une partie à l'autre, sans numéro.
 - **Un terme important n'est jamais seulement dit : il s'écrit en grand**, au moment où la voix le donne (bloc `terme`). C'est encore plus vrai quand il conclut la démonstration : si toute la scène amène au RAG, le mot « RAG » doit rester à l'écran, avec quelques mots qui le relient à l'histoire. Avant ce moment, il n'apparaît pas, pour laisser deviner.
+- **Quand la voix parle d'une personne, on la voit.** Les personnages et la pièce de l'hôtel (bureau, cuisine, hall, coffre, salle de réunion, serveurs, restaurant) sont choisis tout seuls d'après le texte, par `tools/casting.mjs`. Quatre réglages corrigent ce choix : `qui` (les personnages du plan, dans l'ordre), `decor` (la pièce), `nomme` (dans un plan, donne un visage et une étiquette à un mot) et `sans` (en tête du scénario, un rôle à ne jamais montrer). Un métier nouveau s'ajoute à `ROLES` et `ETIQUETTES`. Regarde toujours les planches : « personne » ou « élevé » peuvent faire entrer quelqu'un qui n'a rien à faire là.
+- **La vidéo se regarde d'un seul tenant.** Pas de pause, de question à cliquer, de points ni de note au milieu : les questions viennent après, sur la page.
 - Garde le même objet à l'écran et transforme-le, plutôt que d'enchaîner des images sans rapport.
 - Pas de grille de cartes « titre + définition ». Une liste n'est permise que pour récapituler ce qu'on vient de vivre, avec quatre éléments au plus.
 - Montre du code seulement si une ligne précise change la compréhension, et mets cette ligne en valeur.
@@ -226,6 +232,7 @@ Un seul « non » dans la première partie, et la vidéo est à réécrire.
 - [ ] Une seule métaphore centrale, dont la limite est dite si elle peut tromper.
 - [ ] La mauvaise intuition est montrée, avec sa conséquence.
 - [ ] Le cas d'examen explique le raisonnement, pas seulement la réponse.
+- [ ] Chaque personne dont parle la voix est à l'écran, avec la bonne étiquette.
 - [ ] Trois leçons au plus dans l'encart « Pour aller plus loin ».
 - [ ] L'écran montre l'action au lieu de recopier la voix.
 - [ ] Quelqu'un qui ne connaît pas le sujet peut raconter l'idée après un seul visionnage.

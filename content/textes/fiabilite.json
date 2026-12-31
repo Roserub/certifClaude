@@ -366,7 +366,8 @@
   "fiabilite-09": "reessayer-correctement",
   "fiabilite-10": "deux-familles-d-echec",
   "fiabilite-11": "basculer-vers-un-autre-modele-ou-une-autre-plateforme",
-  "fiabilite-12": "circuit-breaker-et-degradation"
+  "fiabilite-12": "circuit-breaker-et-degradation",
+  "garde-fous-10": "les-refusals-ont-leur-propre-mecanisme"
  },
  "moqueries": [
   "529. Insister n'arrange rien.",

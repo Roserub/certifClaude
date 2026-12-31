@@ -302,7 +302,7 @@ Une décision défendable tient en quatre phrases. Entraîne-toi à les écrire 
 3. **Accepté** : ce que tu perds. « Peu de marge de budget. »
 4. **À revoir si** : le fait qui changerait la décision. « Le volume dépasse 75 000 dossiers par mois, ou certains dossiers peuvent attendre. »
 
-Recopie ces quatre phrases dans l'[ADR](#/m/adr-handoff), le document qui garde la trace d'une décision. Refais la mesure à chaque [changement de modèle](#/m/migration-modele), effort compris.
+Recopie ces quatre phrases dans l'[ADR](#/m/adr), le document qui garde la trace d'une décision. Refais la mesure à chaque [changement de modèle](#/m/migration-modele), effort compris.
 
 ## Pièges d'examen
 

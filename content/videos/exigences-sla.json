@@ -1,1031 +1,1031 @@
 {
-  "question": "Quelles promesses peut-on signer, et lesquelles faut-il réécrire ?",
-  "retenir": "Dis « jamais » seulement si ton code l'impose. Pour ce que Claude répond, promets un taux, et dis comment tu le mesures.",
-  "metaphore": "Un horaire de bus : on promet une fréquence, pas l'absence d'embouteillages.",
-  "termes": [
-    "time to first token",
-    "fallback",
-    "SLI",
-    "SLO",
-    "SLA",
-    "discovery",
-    "zero data retention"
+ "question": "Quelles promesses peut-on signer, et lesquelles faut-il réécrire ?",
+ "retenir": "Dis « jamais » seulement si ton code l'impose. Pour ce que Claude répond, promets un taux, et dis comment tu le mesures.",
+ "metaphore": "Un horaire de bus : on promet une fréquence, pas l'absence d'embouteillages.",
+ "termes": [
+  "time to first token",
+  "fallback",
+  "SLI",
+  "SLO",
+  "SLA",
+  "discovery",
+  "zero data retention"
+ ],
+ "notions": {
+  "expliquees": [
+   "trois appuis : code, mesure, tiers",
+   "100 % d'exactitude et zéro hallucination",
+   "réponse identique : quatre sens",
+   "délai et premier mot",
+   "délai qui inclut une personne",
+   "fonction ou région absente de la surface",
+   "modèle qui prend sa retraite",
+   "exigences contradictoires et porteur",
+   "disponibilité composée",
+   "service rendu et ticket",
+   "SLI, SLO, SLA",
+   "six éléments d'un engagement",
+   "taille d'échantillon",
+   "questions de discovery",
+   "clarifier ou changer l'architecture"
   ],
-  "notions": {
-    "expliquees": [
-      "trois appuis : code, mesure, tiers",
-      "100 % d'exactitude et zéro hallucination",
-      "réponse identique : quatre sens",
-      "délai et premier mot",
-      "délai qui inclut une personne",
-      "fonction ou région absente de la surface",
-      "modèle qui prend sa retraite",
-      "exigences contradictoires et porteur",
-      "disponibilité composée",
-      "service rendu et ticket",
-      "SLI, SLO, SLA",
-      "six éléments d'un engagement",
-      "taille d'échantillon",
-      "questions de discovery",
-      "clarifier ou changer l'architecture"
-    ],
-    "renvoyees": {
-      "architecture-valeur": "les maillons",
-      "monitoring": "le taux, suivi chaque mois",
-      "adr-handoff": "la décision signée"
-    },
-    "fiche": [
-      "inference_geo et profils européens",
-      "citations et JSON strict : erreur 400",
-      "erreurs 429 et 529",
-      "calcul avec bascule",
-      "règle des 3/n",
-      "modèles de clauses",
-      "fraîcheur d'un index"
-    ]
+  "renvoyees": {
+   "architecture-valeur": "les maillons",
+   "monitoring": "le taux, suivi chaque mois",
+   "adr": "la décision signée"
   },
-  "plans": [
-    {
-      "titre": "Le stylo en l'air",
-      "mot": "Le problème",
-      "dit": [
-        "Une grande chaîne d'hôtels veut l'assistant du Raclette Palace. Virginie a le contrat sous les yeux, et le stylo en l'air.",
-        "Les réponses seront exactes. Toujours les mêmes. En moins de deux secondes. Jour et nuit.",
-        "C'est ce que tout client veut lire. Albert, lui, est devenu tout pâle.",
-        "Quelles promesses peut-on signer, et lesquelles faut-il réécrire ?"
-      ],
-      "blocs": [
-        {
-          "t": "lignes",
-          "a": "Les réponses seront",
-          "items": [
-            {
-              "txt": "Exactes",
-              "sous": "Zéro erreur",
-              "c": "rose",
-              "a": "Les réponses seront"
-            },
-            {
-              "txt": "Identiques",
-              "sous": "Toujours",
-              "c": "orange",
-              "a": "Toujours les mêmes"
-            },
-            {
-              "txt": "Rapides",
-              "sous": "Moins de 2 secondes",
-              "c": "jaune",
-              "a": "En moins de"
-            },
-            {
-              "txt": "Disponibles",
-              "sous": "Jour et nuit",
-              "c": "violet",
-              "a": "Jour et nuit"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "On signe ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Les réponses seront"
-        }
-      ]
-    },
-    {
-      "titre": "L'horaire de bus",
-      "mot": "Promesse mesurable",
-      "dit": [
-        "Regarde l'horaire à l'arrêt de bus. Il dit : un bus toutes les dix minutes.",
-        "Il ne dit pas : il n'y aura jamais d'embouteillage. La compagnie ne commande pas la circulation.",
-        "Elle promet une fréquence, elle compte ses retards, et elle s'engage sur un taux. C'est honnête, et on peut le vérifier.",
-        "Avec Claude, tu vas écrire des horaires de bus."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Il ne dit",
-          "items": [
-            {
-              "g": "croix",
-              "c": "rose",
-              "titre": "Jamais de bouchon",
-              "txt": "Personne ne peut le promettre",
-              "a": "Il ne dit"
-            },
-            {
-              "g": "horloge",
-              "c": "turq",
-              "titre": "95 bus sur 100 à l'heure",
-              "txt": "Ça se compte",
-              "a": "Elle promet une"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un bus toutes les 10 min",
-          "c": "jaune",
-          "a": "",
-          "fin": "Il ne dit"
-        }
-      ]
-    },
-    {
-      "titre": "Sur quoi tu t'appuies ?",
-      "mot": "Sources de garantie",
-      "couvre": [
-        "trois-sources-de-garantie"
-      ],
-      "dit": [
-        "Pour chaque promesse, demande : elle s'appuie sur quoi ? Il y a trois réponses.",
-        "Sur ton code. Aucun remboursement ne dépassera cent euros : l'outil refuse au-dessus. Là, tu peux écrire « jamais ».",
-        "Sur une mesure. Les réponses sont bonnes quatre-vingt-dix-sept fois sur cent. Là, tu écris un taux.",
-        "Sur quelqu'un d'autre. Le fournisseur, le cloud. Là, tu ne peux pas promettre plus que lui, sauf si tu as prévu sa panne."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Sur ton code",
-          "items": [
-            {
-              "g": "cadenas",
-              "c": "turq",
-              "titre": "Ton code",
-              "txt": "« Jamais »",
-              "a": "Sur ton code"
-            },
-            {
-              "g": "jauge",
-              "c": "jaune",
-              "titre": "Une mesure",
-              "txt": "« 97 fois sur 100 »",
-              "a": "Sur une mesure"
-            },
-            {
-              "g": "nuage",
-              "c": "violet",
-              "titre": "Un autre",
-              "txt": "Pas plus que lui",
-              "a": "Sur quelqu'un d'autre"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Trois appuis",
-          "c": "jaune",
-          "a": "",
-          "fin": "Sur ton code"
-        }
-      ]
-    },
-    {
-      "titre": "Zéro erreur",
-      "mot": "Zéro hallucination",
-      "couvre": [
-        "les-sept-promesses-intenables",
-        "1-100-d-exactitude-et-zero-hallucination"
-      ],
-      "dit": [
-        "Première promesse : zéro erreur. Mais on a testé trois cents questions, dit Virginie, sans une seule faute !",
-        "Trois cents essais sans accident, ça ne prouve pas zéro. Le vrai taux peut encore être d'une erreur sur cent. Sur cinquante mille questions par mois, ça ferait cinq cents.",
-        "Donner les bons documents et demander des citations, ça réduit beaucoup. Ça n'annule pas.",
-        "Et pose la question qui calme tout le monde : vos conseillers, eux, se trompent combien de fois ? C'est à eux qu'il faut comparer."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Trois cents essais",
-          "large": true,
-          "titre": "Erreurs possibles",
-          "items": [
-            {
-              "nom": "Test",
-              "c": "turq",
-              "v": 1,
-              "txt": "0",
-              "a": "Trois cents essais"
-            },
-            {
-              "nom": "Mois",
-              "c": "rose",
-              "v": 100,
-              "txt": "500",
-              "a": "Sur cinquante mille"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "0 faute sur 300",
-          "c": "jaune",
-          "a": "",
-          "fin": "Trois cents essais"
-        },
-        {
-          "t": "pastilles",
-          "a": "vos conseillers eux",
-          "items": [
-            {
-              "txt": "Et vos conseillers ?",
-              "c": "jaune",
-              "a": "vos conseillers eux"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Toujours pareil",
-      "mot": "Non-déterminisme",
-      "couvre": [
-        "2-la-meme-question-donnera-toujours-la-meme-reponse"
-      ],
-      "dit": [
-        "Deuxième promesse : toujours la même réponse. Pose deux fois la même question à un ami. Il te répondra pareil, mais pas avec les mêmes mots.",
-        "Alors demande au client : pareil, ça veut dire quoi ?",
-        "La même décision ? Claude lit le dossier, et ton programme applique la règle. Les mêmes mots, à la virgule près ? Écris la réponse une fois, fais-la valider, et ressers-la.",
-        "Le même sens ? Là, tu mesures, et tu promets un taux. Un seul mot, et trois machines différentes."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "La même décision",
-          "items": [
-            {
-              "g": "engrenage",
-              "c": "turq",
-              "titre": "Même décision",
-              "txt": "Ton programme décide",
-              "a": "La même décision"
-            },
-            {
-              "g": "tampon",
-              "c": "violet",
-              "titre": "Mêmes mots",
-              "txt": "Une réponse déjà validée",
-              "a": "Les mêmes mots à"
-            },
-            {
-              "g": "jauge",
-              "c": "jaune",
-              "titre": "Même sens",
-              "txt": "Un taux mesuré",
-              "a": "Le même sens"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "« Pareil », c'est quoi ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "La même décision"
-        }
-      ]
-    },
-    {
-      "titre": "Deux secondes",
-      "mot": "Time to first token",
-      "couvre": [
-        "3-reponse-complete-en-moins-de-2-secondes-garanti"
-      ],
-      "dit": [
-        "Troisième promesse : deux secondes. Fais l'addition. Claude lit, il écrit, il consulte le stock. Six secondes. Écrire « réponds vite » dans la consigne n'y change rien.",
-        "Promets autre chose : le premier mot en deux secondes, quatre-vingt-quinze fois sur cent. C'est le time to first token.",
-        "Et pour les jours sans, une minuterie : au bout de dix secondes, le client reçoit une réponse de secours, préparée d'avance. On dit un fallback. Ça, ton code peut le garantir."
-      ],
-      "blocs": [
-        {
-          "t": "parts",
-          "a": "Claude lit il",
-          "titre": "6 secondes",
-          "items": [
-            {
-              "txt": "Lire : 1",
-              "v": 17,
-              "c": "violet",
-              "a": "Claude lit il"
-            },
-            {
-              "txt": "Écrire : 4",
-              "v": 66,
-              "c": "jaune",
-              "a": "il écrit il"
-            },
-            {
-              "txt": "Stock : 1",
-              "v": 17,
-              "c": "turq",
-              "a": "il consulte le"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "2 secondes ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Claude lit il"
-        },
-        {
-          "t": "terme",
-          "txt": "Time to first token",
-          "sous": "le temps avant le premier mot",
-          "c": "jaune",
-          "a": "C'est le time"
-        },
-        {
-          "t": "terme",
-          "txt": "Fallback",
-          "sous": "la réponse de secours",
-          "c": "turq",
-          "a": "On dit un"
-        }
-      ]
-    },
-    {
-      "titre": "Le samedi soir",
-      "mot": "Délai humain",
-      "dit": [
-        "Méfie-toi aussi de cette phrase : tout litige est traité en une heure, jour et nuit.",
-        "Claude prépare le dossier en trois minutes. Puis il attend la signature de Léon. Et Léon travaille de neuf heures à dix-sept heures.",
-        "Un litige du samedi soir attend le lundi. Même avec le modèle le plus rapide du monde.",
-        "Coupe la promesse en deux : dossier reçu et préparé, à toute heure. Signé, pendant les heures d'ouverture."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "Claude prépare le",
-          "items": [
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Claude",
-              "sous": "3 minutes",
-              "a": "Claude prépare le"
-            },
-            {
-              "g": "toi",
-              "c": "jaune",
-              "nom": "Léon",
-              "sous": "9 h à 17 h",
-              "a": "Puis il attend"
-            },
-            {
-              "g": "calendrier",
-              "c": "rose",
-              "nom": "Samedi soir",
-              "sous": "attend lundi",
-              "a": "Un litige du"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "« En une heure, jour et nuit »",
-          "c": "jaune",
-          "a": "",
-          "fin": "Claude prépare le"
-        },
-        {
-          "t": "pastilles",
-          "a": "dossier reçu et",
-          "items": [
-            {
-              "txt": "Préparé : à toute heure",
-              "c": "turq",
-              "a": "dossier reçu et"
-            },
-            {
-              "txt": "Signé : heures d'ouverture",
-              "c": "jaune",
-              "a": "Signé pendant les"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Quatre correspondances",
-      "mot": "Disponibilité composée",
-      "couvre": [
-        "4-disponibilite-superieure-a-celle-des-dependances",
-        "calculer-la-disponibilite-composee"
-      ],
-      "dit": [
-        "Jour et nuit, maintenant. Pour arriver, ta question prend quatre bus : la porte d'entrée, la recherche, le fichier clients, et le modèle.",
-        "Chacun est très ponctuel. Mais il te les faut tous les quatre. Et les petits retards s'additionnent.",
-        "Un service à quatre-vingt-dix-neuf virgule neuf pour cent, c'est quarante-trois minutes d'arrêt par mois. Avec tes quatre bus, plus de cinq heures. Sans un seul bug.",
-        "La solution : change ce que tu promets. Le client reçoit une réponse, ou un numéro de ticket. Si le modèle tombe, la demande attend dans une file, et la promesse tient."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "la porte d'entrée",
-          "fin": "Un service à",
-          "items": [
-            {
-              "g": "porte",
-              "c": "turq",
-              "nom": "L'entrée",
-              "a": "la porte d'entrée"
-            },
-            {
-              "g": "loupe",
-              "c": "violet",
-              "nom": "La recherche",
-              "a": "la recherche le"
-            },
-            {
-              "g": "base",
-              "c": "jaune",
-              "nom": "Les clients",
-              "a": "le fichier clients"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "nom": "Le modèle",
-              "a": "et le modèle"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Quatre bus de suite",
-          "c": "jaune",
-          "a": "",
-          "fin": "la porte d'entrée"
-        },
-        {
-          "t": "barres",
-          "a": "Un service à",
-          "large": true,
-          "titre": "Arrêt par mois",
-          "items": [
-            {
-              "nom": "Promis",
-              "c": "turq",
-              "v": 13,
-              "txt": "43 min",
-              "a": "Un service à"
-            },
-            {
-              "nom": "Réel",
-              "c": "rose",
-              "v": 100,
-              "txt": "5 h 24",
-              "a": "Avec tes quatre"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "Le client reçoit",
-          "items": [
-            {
-              "txt": "Une réponse, ou un ticket",
-              "c": "jaune",
-              "a": "Le client reçoit"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Pas sur cette ligne",
-      "mot": "Limites de la surface",
-      "couvre": [
-        "5-une-fonctionnalite-que-la-surface-n-a-pas",
-        "6-les-donnees-restent-dans-l-union-europeenne"
-      ],
-      "dit": [
-        "Certaines promesses échouent avant même de commencer. Tu promets un arrêt où la ligne ne passe pas.",
-        "Le contrat dit : par Amazon Bedrock. Et trois pages plus loin, il décrit un outil qui n'existe pas chez Bedrock.",
-        "Ou bien il dit : les calculs restent en Europe. Et l'équipe a choisi l'API Claude directe, qui n'a pas de réglage Europe, fin deux mille vingt-six.",
-        "Aucune consigne ne déplacera la ligne. Change de ligne. Et vérifie le plan le jour où tu signes, avec la date : il bouge souvent."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Le contrat dit",
-          "items": [
-            {
-              "g": "outils",
-              "c": "rose",
-              "titre": "Un outil absent",
-              "txt": "Sur cette plateforme",
-              "a": "Le contrat dit"
-            },
-            {
-              "g": "carte",
-              "c": "rose",
-              "titre": "L'Europe",
-              "txt": "Pas de réglage ici",
-              "a": "Ou bien il"
-            },
-            {
-              "g": "fourche",
-              "c": "turq",
-              "titre": "Changer de ligne",
-              "txt": "Vérifié, avec la date",
-              "a": "Change de ligne"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "La ligne n'y passe pas",
-          "c": "jaune",
-          "a": "",
-          "fin": "Le contrat dit"
-        }
-      ]
-    },
-    {
-      "titre": "Cinq ans sans bouger",
-      "mot": "Durée de vie du modèle",
-      "couvre": [
-        "7-le-comportement-ne-changera-pas-pendant-cinq-ans"
-      ],
-      "dit": [
-        "Autre phrase du contrat : le comportement ne changera pas pendant cinq ans.",
-        "Les bus aussi partent à la retraite. Un modèle a une date de fin. Passé ce jour, il ne répond plus.",
-        "Alors promets la façon de changer : on prévient, on refait passer les mêmes tests au nouveau, et il doit atteindre la même note."
-      ],
-      "blocs": [
-        {
-          "t": "chaine",
-          "a": "on prévient on",
-          "items": [
-            {
-              "g": "telephone",
-              "c": "violet",
-              "nom": "Prévenir",
-              "a": "on prévient on"
-            },
-            {
-              "g": "liste",
-              "c": "jaune",
-              "nom": "Les mêmes tests",
-              "a": "on refait passer"
-            },
-            {
-              "g": "ok",
-              "c": "turq",
-              "nom": "La même note",
-              "a": "et il doit"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Rien ne bouge en 5 ans ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "on prévient on"
-        }
-      ]
-    },
-    {
-      "titre": "Deux phrases ennemies",
-      "mot": "Exigences contraires",
-      "couvre": [
-        "deux-exigences-qui-s-excluent"
-      ],
-      "dit": [
-        "Parfois, chaque phrase est tenable. Mais pas les deux ensemble.",
-        "Un hôpital écrit : le fournisseur ne garde rien. C'est la zero data retention. Et plus bas : on traite quarante mille dossiers la nuit, au tarif réduit des lots.",
-        "Mais un lot, ça se range quelque part en attendant. Vingt-neuf jours. La première phrase interdit ce que la seconde suppose.",
-        "On calcule. Avec les lots, deux cents euros la nuit. Sans les lots, quatre cents. Et ce n'est pas à Albert de choisir en cachette. Il montre le prix à celui qui a écrit chaque phrase, et l'un des deux cède, par écrit."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "le fournisseur ne",
-          "fin": "On calcule Avec",
-          "items": [
-            {
-              "g": "poubelle",
-              "c": "turq",
-              "titre": "Ne rien garder",
-              "txt": "Zero data retention",
-              "a": "le fournisseur ne"
-            },
-            {
-              "g": "pile",
-              "c": "rose",
-              "titre": "Des lots, la nuit",
-              "txt": "Gardés 29 jours",
-              "a": "on traite quarante"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Tenables, mais pas ensemble",
-          "c": "jaune",
-          "a": "",
-          "fin": "le fournisseur ne"
-        },
-        {
-          "t": "barres",
-          "a": "On calcule Avec",
-          "large": true,
-          "titre": "Prix d'une nuit",
-          "items": [
-            {
-              "nom": "Lots",
-              "c": "rose",
-              "v": 50,
-              "txt": "200 €",
-              "a": "On calcule Avec"
-            },
-            {
-              "nom": "Direct",
-              "c": "turq",
-              "v": 100,
-              "txt": "400 €",
-              "a": "Sans les lots"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La bonne phrase",
-      "mot": "SLO probabiliste",
-      "couvre": [
-        "ecrire-un-slo-probabiliste"
-      ],
-      "dit": [
-        "Comment écrire la bonne phrase ? Trois mots d'abord.",
-        "Ce que tu comptes, c'est le {S L I|SLI}. L'objectif que tu te fixes, c'est le {S L O|SLO}. La promesse au client, avec une pénalité, c'est le {S L A|SLA}. Mets ton objectif plus haut que ta promesse, pour réagir avant de payer.",
-        "Puis complète la phrase. Quelle question ? Quel taux ? Sur combien de temps ? Qui vérifie ? Et que se passe-t-il si on le rate ?",
-        "S'il manque un morceau, personne ne pourra dire si la promesse est tenue."
-      ],
-      "blocs": [
-        {
-          "t": "rang",
-          "a": "Ce que tu",
-          "fin": "Puis complète la",
-          "items": [
-            {
-              "g": "jauge",
-              "c": "violet",
-              "nom": "SLI",
-              "sous": "ce qu'on compte",
-              "a": "Ce que tu"
-            },
-            {
-              "g": "cible",
-              "c": "turq",
-              "nom": "SLO",
-              "sous": "ton objectif",
-              "a": "L'objectif que tu"
-            },
-            {
-              "g": "plume",
-              "c": "jaune",
-              "nom": "SLA",
-              "sous": "la promesse",
-              "a": "La promesse au"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Trois mots",
-          "c": "jaune",
-          "a": "",
-          "fin": "Ce que tu"
-        },
-        {
-          "t": "lignes",
-          "a": "Puis complète la",
-          "items": [
-            {
-              "txt": "Facturation, en français",
-              "sous": "Quelles questions",
-              "c": "violet",
-              "a": "Puis complète la"
-            },
-            {
-              "txt": "95 % de bonnes réponses",
-              "sous": "Quel taux",
-              "c": "jaune",
-              "a": "Quel taux Sur"
-            },
-            {
-              "txt": "Chaque mois, 1 000 cas",
-              "sous": "Combien, et quand",
-              "c": "turq",
-              "a": "Sur combien de"
-            },
-            {
-              "txt": "Retour à la version d'avant",
-              "sous": "Si on le rate",
-              "c": "rose",
-              "a": "Et que se"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Cent, ou mille ?",
-      "mot": "Taille d'échantillon",
-      "dit": [
-        "Quel chiffre oser ? Albert teste cent questions : quatre-vingt-dix-sept bonnes. Il écrit quatre-vingt-dix-sept au contrat ?",
-        "C'est jouer à pile ou face. Avec cent questions, le vrai chiffre est quelque part entre quatre-vingt-onze et quatre-vingt-dix-neuf.",
-        "Avec mille questions, il est entre quatre-vingt-quinze et demi et quatre-vingt-dix-huit. Il promet quatre-vingt-quinze, et il dort bien.",
-        "Mais seulement pour ce qu'il a testé. Un bon score en français ne promet rien en finnois."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Avec cent questions",
-          "items": [
-            {
-              "g": "question",
-              "c": "rose",
-              "titre": "100 questions",
-              "txt": "Entre 91 et 99",
-              "a": "Avec cent questions"
-            },
-            {
-              "g": "ok",
-              "c": "turq",
-              "titre": "1 000 questions",
-              "txt": "Entre 95,5 et 98",
-              "a": "Avec mille questions"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "97 sur 100",
-          "c": "jaune",
-          "a": "",
-          "fin": "Avec cent questions"
-        },
-        {
-          "t": "pastilles",
-          "a": "Il promet quatre",
-          "items": [
-            {
-              "txt": "Promesse : 95 %",
-              "c": "jaune",
-              "a": "Il promet quatre"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Demander avant",
-      "mot": "Discovery",
-      "couvre": [
-        "les-questions-de-discovery"
-      ],
-      "dit": [
-        "Presque toutes ces promesses viennent d'une question qu'on n'a pas posée. Le moment où on la pose s'appelle la discovery.",
-        "Le client dit : aucune erreur. Demande : et si une réponse sur cent est fausse, qui la voit ? Peut-on la rattraper ?",
-        "Il dit : toujours disponible. Demande : que fait votre client pendant une panne d'une heure ?",
-        "Souvent, le besoin est plus simple que la phrase."
-      ],
-      "blocs": [
-        {
-          "t": "fil",
-          "a": "aucune erreur Demande",
-          "items": [
-            {
-              "qui": "Client",
-              "cote": "g",
-              "c": "violet",
-              "txt": "Aucune erreur !",
-              "a": "aucune erreur Demande"
-            },
-            {
-              "qui": "Toi",
-              "cote": "d",
-              "c": "turq",
-              "txt": "S'il y en a une, qui la voit ?",
-              "a": "et si une"
-            },
-            {
-              "qui": "Client",
-              "cote": "g",
-              "c": "violet",
-              "txt": "Toujours disponible !",
-              "a": "toujours disponible Demande"
-            },
-            {
-              "qui": "Toi",
-              "cote": "d",
-              "c": "turq",
-              "txt": "Et pendant une panne ?",
-              "a": "que fait votre"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Discovery",
-          "sous": "le moment des questions",
-          "c": "jaune",
-          "a": "s'appelle la discovery",
-          "fin": "Souvent le besoin"
-        },
-        {
-          "t": "gros",
-          "txt": "La question oubliée",
-          "c": "jaune",
-          "a": "",
-          "fin": "aucune erreur Demande"
-        }
-      ]
-    },
-    {
-      "titre": "Réécrire, ou reconstruire",
-      "mot": "Clause ou architecture",
-      "couvre": [
-        "clarifier-ou-changer-l-architecture",
-        "clauses-avant-et-apres"
-      ],
-      "dit": [
-        "Et quand une promesse ne tient pas ? Deux réparations, pas plus.",
-        "Réécrire la phrase, si ce que tu as suffit au besoin. Un conseiller relit chaque brouillon ? Alors zéro erreur devient : tant de brouillons acceptés sans correction.",
-        "Ou changer la machine, si le besoin est ferme. La loi exige l'Europe ? Elle ne se négocie pas. On change de plateforme.",
-        "Durcir la consigne de Claude n'est pas dans la liste."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Réécrire la phrase",
-          "items": [
-            {
-              "g": "plume",
-              "c": "turq",
-              "titre": "Réécrire",
-              "txt": "Le besoin est couvert",
-              "a": "Réécrire la phrase"
-            },
-            {
-              "g": "outils",
-              "c": "violet",
-              "titre": "Reconstruire",
-              "txt": "Le besoin est ferme",
-              "a": "Ou changer la"
-            },
-            {
-              "g": "croix",
-              "c": "rose",
-              "titre": "Durcir la consigne",
-              "txt": "Ne répare rien",
-              "a": "Durcir la consigne"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Deux réparations",
-          "c": "jaune",
-          "a": "",
-          "fin": "Réécrire la phrase"
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "La chaîne exige : aucun remboursement au-dessus de cent euros. Jamais. Que fait Albert ?",
-        "Un : il l'écrit en majuscules dans les consignes de Claude.",
-        "Deux : l'outil de remboursement refuse tout montant au-dessus de cent.",
-        "Trois : il propose un taux au contrat, quatre-vingt-dix-neuf pour cent.",
-        "C'est la deux.",
-        "Les majuscules, ça reste une demande. Et un pour cent de remboursements trop gros, personne n'en veut.",
-        "Attention à un détail : trois fois quatre-vingt-dix euros, ça passe. Si le client pensait au total, ton code doit compter le total."
-      ],
-      "silences": {
-        "Trois : il propose un taux au contrat, quatre-vingt-dix-neuf pour cent.": 5
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "« Jamais plus de 100 € »",
-          "options": [
-            {
-              "txt": "1. En majuscules dans la consigne",
-              "a": "Un il l'écrit",
-              "mal": "C'est la deux"
-            },
-            {
-              "txt": "2. L'outil refuse au-dessus de 100 €",
-              "a": "Deux l'outil de",
-              "on": "C'est la deux"
-            },
-            {
-              "txt": "3. Un taux de 99 % au contrat",
-              "a": "Trois il propose",
-              "mal": "C'est la deux"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "Virginie repose le stylo, et elle réécrit quatre lignes. La chaîne relit. Pour la première fois, dit le directeur, un fournisseur me donne des chiffres que je peux vérifier. Et il signe.",
-        "Retiens la règle : dis « jamais » seulement si ton code l'impose. Pour ce que Claude répond, promets un taux, et dis comment tu le mesures."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Des chiffres vérifiables",
-          "c": "turq",
-          "a": "",
-          "fin": "Retiens la"
-        },
-        {
-          "t": "gros",
-          "cls": "titre",
-          "txt": "« Jamais », c'est ton code. Pour Claude : un taux",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "Les quatre bus de suite.",
-        "Le taux, à surveiller chaque mois.",
-        "Et la phrase qui a cédé, par écrit."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "lien",
-              "c": "turq",
-              "vers": "architecture-valeur",
-              "titre": "Évaluer une architecture : ce qui casse, ce qui rapporte",
-              "quoi": "Les quatre bus de suite",
-              "a": "Les quatre bus"
-            },
-            {
-              "g": "jauge",
-              "c": "violet",
-              "vers": "monitoring",
-              "titre": "Supervision, SLO et analyse de traces à grande échelle",
-              "quoi": "Le taux de chaque mois",
-              "a": "Le taux à"
-            },
-            {
-              "g": "plume",
-              "c": "jaune",
-              "vers": "adr-handoff",
-              "titre": "ADR et operational handoff",
-              "quoi": "La phrase qui a cédé",
-              "a": "Et la phrase"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Deviens maître racleur"
-        }
-      ]
-    }
+  "fiche": [
+   "inference_geo et profils européens",
+   "citations et JSON strict : erreur 400",
+   "erreurs 429 et 529",
+   "calcul avec bascule",
+   "règle des 3/n",
+   "modèles de clauses",
+   "fraîcheur d'un index"
   ]
+ },
+ "plans": [
+  {
+   "titre": "Le stylo en l'air",
+   "mot": "Le problème",
+   "dit": [
+    "Une grande chaîne d'hôtels veut l'assistant du Raclette Palace. Virginie a le contrat sous les yeux, et le stylo en l'air.",
+    "Les réponses seront exactes. Toujours les mêmes. En moins de deux secondes. Jour et nuit.",
+    "C'est ce que tout client veut lire. Albert, lui, est devenu tout pâle.",
+    "Quelles promesses peut-on signer, et lesquelles faut-il réécrire ?"
+   ],
+   "blocs": [
+    {
+     "t": "lignes",
+     "a": "Les réponses seront",
+     "items": [
+      {
+       "txt": "Exactes",
+       "sous": "Zéro erreur",
+       "c": "rose",
+       "a": "Les réponses seront"
+      },
+      {
+       "txt": "Identiques",
+       "sous": "Toujours",
+       "c": "orange",
+       "a": "Toujours les mêmes"
+      },
+      {
+       "txt": "Rapides",
+       "sous": "Moins de 2 secondes",
+       "c": "jaune",
+       "a": "En moins de"
+      },
+      {
+       "txt": "Disponibles",
+       "sous": "Jour et nuit",
+       "c": "violet",
+       "a": "Jour et nuit"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "On signe ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Les réponses seront"
+    }
+   ]
+  },
+  {
+   "titre": "L'horaire de bus",
+   "mot": "Promesse mesurable",
+   "dit": [
+    "Regarde l'horaire à l'arrêt de bus. Il dit : un bus toutes les dix minutes.",
+    "Il ne dit pas : il n'y aura jamais d'embouteillage. La compagnie ne commande pas la circulation.",
+    "Elle promet une fréquence, elle compte ses retards, et elle s'engage sur un taux. C'est honnête, et on peut le vérifier.",
+    "Avec Claude, tu vas écrire des horaires de bus."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Il ne dit",
+     "items": [
+      {
+       "g": "croix",
+       "c": "rose",
+       "titre": "Jamais de bouchon",
+       "txt": "Personne ne peut le promettre",
+       "a": "Il ne dit"
+      },
+      {
+       "g": "horloge",
+       "c": "turq",
+       "titre": "95 bus sur 100 à l'heure",
+       "txt": "Ça se compte",
+       "a": "Elle promet une"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un bus toutes les 10 min",
+     "c": "jaune",
+     "a": "",
+     "fin": "Il ne dit"
+    }
+   ]
+  },
+  {
+   "titre": "Sur quoi tu t'appuies ?",
+   "mot": "Sources de garantie",
+   "couvre": [
+    "trois-sources-de-garantie"
+   ],
+   "dit": [
+    "Pour chaque promesse, demande : elle s'appuie sur quoi ? Il y a trois réponses.",
+    "Sur ton code. Aucun remboursement ne dépassera cent euros : l'outil refuse au-dessus. Là, tu peux écrire « jamais ».",
+    "Sur une mesure. Les réponses sont bonnes quatre-vingt-dix-sept fois sur cent. Là, tu écris un taux.",
+    "Sur quelqu'un d'autre. Le fournisseur, le cloud. Là, tu ne peux pas promettre plus que lui, sauf si tu as prévu sa panne."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Sur ton code",
+     "items": [
+      {
+       "g": "cadenas",
+       "c": "turq",
+       "titre": "Ton code",
+       "txt": "« Jamais »",
+       "a": "Sur ton code"
+      },
+      {
+       "g": "jauge",
+       "c": "jaune",
+       "titre": "Une mesure",
+       "txt": "« 97 fois sur 100 »",
+       "a": "Sur une mesure"
+      },
+      {
+       "g": "nuage",
+       "c": "violet",
+       "titre": "Un autre",
+       "txt": "Pas plus que lui",
+       "a": "Sur quelqu'un d'autre"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Trois appuis",
+     "c": "jaune",
+     "a": "",
+     "fin": "Sur ton code"
+    }
+   ]
+  },
+  {
+   "titre": "Zéro erreur",
+   "mot": "Zéro hallucination",
+   "couvre": [
+    "les-sept-promesses-intenables",
+    "1-100-d-exactitude-et-zero-hallucination"
+   ],
+   "dit": [
+    "Première promesse : zéro erreur. Mais on a testé trois cents questions, dit Virginie, sans une seule faute !",
+    "Trois cents essais sans accident, ça ne prouve pas zéro. Le vrai taux peut encore être d'une erreur sur cent. Sur cinquante mille questions par mois, ça ferait cinq cents.",
+    "Donner les bons documents et demander des citations, ça réduit beaucoup. Ça n'annule pas.",
+    "Et pose la question qui calme tout le monde : vos conseillers, eux, se trompent combien de fois ? C'est à eux qu'il faut comparer."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Trois cents essais",
+     "large": true,
+     "titre": "Erreurs possibles",
+     "items": [
+      {
+       "nom": "Test",
+       "c": "turq",
+       "v": 1,
+       "txt": "0",
+       "a": "Trois cents essais"
+      },
+      {
+       "nom": "Mois",
+       "c": "rose",
+       "v": 100,
+       "txt": "500",
+       "a": "Sur cinquante mille"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "0 faute sur 300",
+     "c": "jaune",
+     "a": "",
+     "fin": "Trois cents essais"
+    },
+    {
+     "t": "pastilles",
+     "a": "vos conseillers eux",
+     "items": [
+      {
+       "txt": "Et vos conseillers ?",
+       "c": "jaune",
+       "a": "vos conseillers eux"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Toujours pareil",
+   "mot": "Non-déterminisme",
+   "couvre": [
+    "2-la-meme-question-donnera-toujours-la-meme-reponse"
+   ],
+   "dit": [
+    "Deuxième promesse : toujours la même réponse. Pose deux fois la même question à un ami. Il te répondra pareil, mais pas avec les mêmes mots.",
+    "Alors demande au client : pareil, ça veut dire quoi ?",
+    "La même décision ? Claude lit le dossier, et ton programme applique la règle. Les mêmes mots, à la virgule près ? Écris la réponse une fois, fais-la valider, et ressers-la.",
+    "Le même sens ? Là, tu mesures, et tu promets un taux. Un seul mot, et trois machines différentes."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "La même décision",
+     "items": [
+      {
+       "g": "engrenage",
+       "c": "turq",
+       "titre": "Même décision",
+       "txt": "Ton programme décide",
+       "a": "La même décision"
+      },
+      {
+       "g": "tampon",
+       "c": "violet",
+       "titre": "Mêmes mots",
+       "txt": "Une réponse déjà validée",
+       "a": "Les mêmes mots à"
+      },
+      {
+       "g": "jauge",
+       "c": "jaune",
+       "titre": "Même sens",
+       "txt": "Un taux mesuré",
+       "a": "Le même sens"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "« Pareil », c'est quoi ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "La même décision"
+    }
+   ]
+  },
+  {
+   "titre": "Deux secondes",
+   "mot": "Time to first token",
+   "couvre": [
+    "3-reponse-complete-en-moins-de-2-secondes-garanti"
+   ],
+   "dit": [
+    "Troisième promesse : deux secondes. Fais l'addition. Claude lit, il écrit, il consulte le stock. Six secondes. Écrire « réponds vite » dans la consigne n'y change rien.",
+    "Promets autre chose : le premier mot en deux secondes, quatre-vingt-quinze fois sur cent. C'est le time to first token.",
+    "Et pour les jours sans, une minuterie : au bout de dix secondes, le client reçoit une réponse de secours, préparée d'avance. On dit un fallback. Ça, ton code peut le garantir."
+   ],
+   "blocs": [
+    {
+     "t": "parts",
+     "a": "Claude lit il",
+     "titre": "6 secondes",
+     "items": [
+      {
+       "txt": "Lire : 1",
+       "v": 17,
+       "c": "violet",
+       "a": "Claude lit il"
+      },
+      {
+       "txt": "Écrire : 4",
+       "v": 66,
+       "c": "jaune",
+       "a": "il écrit il"
+      },
+      {
+       "txt": "Stock : 1",
+       "v": 17,
+       "c": "turq",
+       "a": "il consulte le"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "2 secondes ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Claude lit il"
+    },
+    {
+     "t": "terme",
+     "txt": "Time to first token",
+     "sous": "le temps avant le premier mot",
+     "c": "jaune",
+     "a": "C'est le time"
+    },
+    {
+     "t": "terme",
+     "txt": "Fallback",
+     "sous": "la réponse de secours",
+     "c": "turq",
+     "a": "On dit un"
+    }
+   ]
+  },
+  {
+   "titre": "Le samedi soir",
+   "mot": "Délai humain",
+   "dit": [
+    "Méfie-toi aussi de cette phrase : tout litige est traité en une heure, jour et nuit.",
+    "Claude prépare le dossier en trois minutes. Puis il attend la signature de Léon. Et Léon travaille de neuf heures à dix-sept heures.",
+    "Un litige du samedi soir attend le lundi. Même avec le modèle le plus rapide du monde.",
+    "Coupe la promesse en deux : dossier reçu et préparé, à toute heure. Signé, pendant les heures d'ouverture."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "Claude prépare le",
+     "items": [
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Claude",
+       "sous": "3 minutes",
+       "a": "Claude prépare le"
+      },
+      {
+       "g": "toi",
+       "c": "jaune",
+       "nom": "Léon",
+       "sous": "9 h à 17 h",
+       "a": "Puis il attend"
+      },
+      {
+       "g": "calendrier",
+       "c": "rose",
+       "nom": "Samedi soir",
+       "sous": "attend lundi",
+       "a": "Un litige du"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "« En une heure, jour et nuit »",
+     "c": "jaune",
+     "a": "",
+     "fin": "Claude prépare le"
+    },
+    {
+     "t": "pastilles",
+     "a": "dossier reçu et",
+     "items": [
+      {
+       "txt": "Préparé : à toute heure",
+       "c": "turq",
+       "a": "dossier reçu et"
+      },
+      {
+       "txt": "Signé : heures d'ouverture",
+       "c": "jaune",
+       "a": "Signé pendant les"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Quatre correspondances",
+   "mot": "Disponibilité composée",
+   "couvre": [
+    "4-disponibilite-superieure-a-celle-des-dependances",
+    "calculer-la-disponibilite-composee"
+   ],
+   "dit": [
+    "Jour et nuit, maintenant. Pour arriver, ta question prend quatre bus : la porte d'entrée, la recherche, le fichier clients, et le modèle.",
+    "Chacun est très ponctuel. Mais il te les faut tous les quatre. Et les petits retards s'additionnent.",
+    "Un service à quatre-vingt-dix-neuf virgule neuf pour cent, c'est quarante-trois minutes d'arrêt par mois. Avec tes quatre bus, plus de cinq heures. Sans un seul bug.",
+    "La solution : change ce que tu promets. Le client reçoit une réponse, ou un numéro de ticket. Si le modèle tombe, la demande attend dans une file, et la promesse tient."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "la porte d'entrée",
+     "fin": "Un service à",
+     "items": [
+      {
+       "g": "porte",
+       "c": "turq",
+       "nom": "L'entrée",
+       "a": "la porte d'entrée"
+      },
+      {
+       "g": "loupe",
+       "c": "violet",
+       "nom": "La recherche",
+       "a": "la recherche le"
+      },
+      {
+       "g": "base",
+       "c": "jaune",
+       "nom": "Les clients",
+       "a": "le fichier clients"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "nom": "Le modèle",
+       "a": "et le modèle"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Quatre bus de suite",
+     "c": "jaune",
+     "a": "",
+     "fin": "la porte d'entrée"
+    },
+    {
+     "t": "barres",
+     "a": "Un service à",
+     "large": true,
+     "titre": "Arrêt par mois",
+     "items": [
+      {
+       "nom": "Promis",
+       "c": "turq",
+       "v": 13,
+       "txt": "43 min",
+       "a": "Un service à"
+      },
+      {
+       "nom": "Réel",
+       "c": "rose",
+       "v": 100,
+       "txt": "5 h 24",
+       "a": "Avec tes quatre"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "Le client reçoit",
+     "items": [
+      {
+       "txt": "Une réponse, ou un ticket",
+       "c": "jaune",
+       "a": "Le client reçoit"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Pas sur cette ligne",
+   "mot": "Limites de la surface",
+   "couvre": [
+    "5-une-fonctionnalite-que-la-surface-n-a-pas",
+    "6-les-donnees-restent-dans-l-union-europeenne"
+   ],
+   "dit": [
+    "Certaines promesses échouent avant même de commencer. Tu promets un arrêt où la ligne ne passe pas.",
+    "Le contrat dit : par Amazon Bedrock. Et trois pages plus loin, il décrit un outil qui n'existe pas chez Bedrock.",
+    "Ou bien il dit : les calculs restent en Europe. Et l'équipe a choisi l'API Claude directe, qui n'a pas de réglage Europe, fin deux mille vingt-six.",
+    "Aucune consigne ne déplacera la ligne. Change de ligne. Et vérifie le plan le jour où tu signes, avec la date : il bouge souvent."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Le contrat dit",
+     "items": [
+      {
+       "g": "outils",
+       "c": "rose",
+       "titre": "Un outil absent",
+       "txt": "Sur cette plateforme",
+       "a": "Le contrat dit"
+      },
+      {
+       "g": "carte",
+       "c": "rose",
+       "titre": "L'Europe",
+       "txt": "Pas de réglage ici",
+       "a": "Ou bien il"
+      },
+      {
+       "g": "fourche",
+       "c": "turq",
+       "titre": "Changer de ligne",
+       "txt": "Vérifié, avec la date",
+       "a": "Change de ligne"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "La ligne n'y passe pas",
+     "c": "jaune",
+     "a": "",
+     "fin": "Le contrat dit"
+    }
+   ]
+  },
+  {
+   "titre": "Cinq ans sans bouger",
+   "mot": "Durée de vie du modèle",
+   "couvre": [
+    "7-le-comportement-ne-changera-pas-pendant-cinq-ans"
+   ],
+   "dit": [
+    "Autre phrase du contrat : le comportement ne changera pas pendant cinq ans.",
+    "Les bus aussi partent à la retraite. Un modèle a une date de fin. Passé ce jour, il ne répond plus.",
+    "Alors promets la façon de changer : on prévient, on refait passer les mêmes tests au nouveau, et il doit atteindre la même note."
+   ],
+   "blocs": [
+    {
+     "t": "chaine",
+     "a": "on prévient on",
+     "items": [
+      {
+       "g": "telephone",
+       "c": "violet",
+       "nom": "Prévenir",
+       "a": "on prévient on"
+      },
+      {
+       "g": "liste",
+       "c": "jaune",
+       "nom": "Les mêmes tests",
+       "a": "on refait passer"
+      },
+      {
+       "g": "ok",
+       "c": "turq",
+       "nom": "La même note",
+       "a": "et il doit"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Rien ne bouge en 5 ans ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "on prévient on"
+    }
+   ]
+  },
+  {
+   "titre": "Deux phrases ennemies",
+   "mot": "Exigences contraires",
+   "couvre": [
+    "deux-exigences-qui-s-excluent"
+   ],
+   "dit": [
+    "Parfois, chaque phrase est tenable. Mais pas les deux ensemble.",
+    "Un hôpital écrit : le fournisseur ne garde rien. C'est la zero data retention. Et plus bas : on traite quarante mille dossiers la nuit, au tarif réduit des lots.",
+    "Mais un lot, ça se range quelque part en attendant. Vingt-neuf jours. La première phrase interdit ce que la seconde suppose.",
+    "On calcule. Avec les lots, deux cents euros la nuit. Sans les lots, quatre cents. Et ce n'est pas à Albert de choisir en cachette. Il montre le prix à celui qui a écrit chaque phrase, et l'un des deux cède, par écrit."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "le fournisseur ne",
+     "fin": "On calcule Avec",
+     "items": [
+      {
+       "g": "poubelle",
+       "c": "turq",
+       "titre": "Ne rien garder",
+       "txt": "Zero data retention",
+       "a": "le fournisseur ne"
+      },
+      {
+       "g": "pile",
+       "c": "rose",
+       "titre": "Des lots, la nuit",
+       "txt": "Gardés 29 jours",
+       "a": "on traite quarante"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Tenables, mais pas ensemble",
+     "c": "jaune",
+     "a": "",
+     "fin": "le fournisseur ne"
+    },
+    {
+     "t": "barres",
+     "a": "On calcule Avec",
+     "large": true,
+     "titre": "Prix d'une nuit",
+     "items": [
+      {
+       "nom": "Lots",
+       "c": "rose",
+       "v": 50,
+       "txt": "200 €",
+       "a": "On calcule Avec"
+      },
+      {
+       "nom": "Direct",
+       "c": "turq",
+       "v": 100,
+       "txt": "400 €",
+       "a": "Sans les lots"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La bonne phrase",
+   "mot": "SLO probabiliste",
+   "couvre": [
+    "ecrire-un-slo-probabiliste"
+   ],
+   "dit": [
+    "Comment écrire la bonne phrase ? Trois mots d'abord.",
+    "Ce que tu comptes, c'est le {S L I|SLI}. L'objectif que tu te fixes, c'est le {S L O|SLO}. La promesse au client, avec une pénalité, c'est le {S L A|SLA}. Mets ton objectif plus haut que ta promesse, pour réagir avant de payer.",
+    "Puis complète la phrase. Quelle question ? Quel taux ? Sur combien de temps ? Qui vérifie ? Et que se passe-t-il si on le rate ?",
+    "S'il manque un morceau, personne ne pourra dire si la promesse est tenue."
+   ],
+   "blocs": [
+    {
+     "t": "rang",
+     "a": "Ce que tu",
+     "fin": "Puis complète la",
+     "items": [
+      {
+       "g": "jauge",
+       "c": "violet",
+       "nom": "SLI",
+       "sous": "ce qu'on compte",
+       "a": "Ce que tu"
+      },
+      {
+       "g": "cible",
+       "c": "turq",
+       "nom": "SLO",
+       "sous": "ton objectif",
+       "a": "L'objectif que tu"
+      },
+      {
+       "g": "plume",
+       "c": "jaune",
+       "nom": "SLA",
+       "sous": "la promesse",
+       "a": "La promesse au"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Trois mots",
+     "c": "jaune",
+     "a": "",
+     "fin": "Ce que tu"
+    },
+    {
+     "t": "lignes",
+     "a": "Puis complète la",
+     "items": [
+      {
+       "txt": "Facturation, en français",
+       "sous": "Quelles questions",
+       "c": "violet",
+       "a": "Puis complète la"
+      },
+      {
+       "txt": "95 % de bonnes réponses",
+       "sous": "Quel taux",
+       "c": "jaune",
+       "a": "Quel taux Sur"
+      },
+      {
+       "txt": "Chaque mois, 1 000 cas",
+       "sous": "Combien, et quand",
+       "c": "turq",
+       "a": "Sur combien de"
+      },
+      {
+       "txt": "Retour à la version d'avant",
+       "sous": "Si on le rate",
+       "c": "rose",
+       "a": "Et que se"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Cent, ou mille ?",
+   "mot": "Taille d'échantillon",
+   "dit": [
+    "Quel chiffre oser ? Albert teste cent questions : quatre-vingt-dix-sept bonnes. Il écrit quatre-vingt-dix-sept au contrat ?",
+    "C'est jouer à pile ou face. Avec cent questions, le vrai chiffre est quelque part entre quatre-vingt-onze et quatre-vingt-dix-neuf.",
+    "Avec mille questions, il est entre quatre-vingt-quinze et demi et quatre-vingt-dix-huit. Il promet quatre-vingt-quinze, et il dort bien.",
+    "Mais seulement pour ce qu'il a testé. Un bon score en français ne promet rien en finnois."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Avec cent questions",
+     "items": [
+      {
+       "g": "question",
+       "c": "rose",
+       "titre": "100 questions",
+       "txt": "Entre 91 et 99",
+       "a": "Avec cent questions"
+      },
+      {
+       "g": "ok",
+       "c": "turq",
+       "titre": "1 000 questions",
+       "txt": "Entre 95,5 et 98",
+       "a": "Avec mille questions"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "97 sur 100",
+     "c": "jaune",
+     "a": "",
+     "fin": "Avec cent questions"
+    },
+    {
+     "t": "pastilles",
+     "a": "Il promet quatre",
+     "items": [
+      {
+       "txt": "Promesse : 95 %",
+       "c": "jaune",
+       "a": "Il promet quatre"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Demander avant",
+   "mot": "Discovery",
+   "couvre": [
+    "les-questions-de-discovery"
+   ],
+   "dit": [
+    "Presque toutes ces promesses viennent d'une question qu'on n'a pas posée. Le moment où on la pose s'appelle la discovery.",
+    "Le client dit : aucune erreur. Demande : et si une réponse sur cent est fausse, qui la voit ? Peut-on la rattraper ?",
+    "Il dit : toujours disponible. Demande : que fait votre client pendant une panne d'une heure ?",
+    "Souvent, le besoin est plus simple que la phrase."
+   ],
+   "blocs": [
+    {
+     "t": "fil",
+     "a": "aucune erreur Demande",
+     "items": [
+      {
+       "qui": "Client",
+       "cote": "g",
+       "c": "violet",
+       "txt": "Aucune erreur !",
+       "a": "aucune erreur Demande"
+      },
+      {
+       "qui": "Toi",
+       "cote": "d",
+       "c": "turq",
+       "txt": "S'il y en a une, qui la voit ?",
+       "a": "et si une"
+      },
+      {
+       "qui": "Client",
+       "cote": "g",
+       "c": "violet",
+       "txt": "Toujours disponible !",
+       "a": "toujours disponible Demande"
+      },
+      {
+       "qui": "Toi",
+       "cote": "d",
+       "c": "turq",
+       "txt": "Et pendant une panne ?",
+       "a": "que fait votre"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Discovery",
+     "sous": "le moment des questions",
+     "c": "jaune",
+     "a": "s'appelle la discovery",
+     "fin": "Souvent le besoin"
+    },
+    {
+     "t": "gros",
+     "txt": "La question oubliée",
+     "c": "jaune",
+     "a": "",
+     "fin": "aucune erreur Demande"
+    }
+   ]
+  },
+  {
+   "titre": "Réécrire, ou reconstruire",
+   "mot": "Clause ou architecture",
+   "couvre": [
+    "clarifier-ou-changer-l-architecture",
+    "clauses-avant-et-apres"
+   ],
+   "dit": [
+    "Et quand une promesse ne tient pas ? Deux réparations, pas plus.",
+    "Réécrire la phrase, si ce que tu as suffit au besoin. Un conseiller relit chaque brouillon ? Alors zéro erreur devient : tant de brouillons acceptés sans correction.",
+    "Ou changer la machine, si le besoin est ferme. La loi exige l'Europe ? Elle ne se négocie pas. On change de plateforme.",
+    "Durcir la consigne de Claude n'est pas dans la liste."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Réécrire la phrase",
+     "items": [
+      {
+       "g": "plume",
+       "c": "turq",
+       "titre": "Réécrire",
+       "txt": "Le besoin est couvert",
+       "a": "Réécrire la phrase"
+      },
+      {
+       "g": "outils",
+       "c": "violet",
+       "titre": "Reconstruire",
+       "txt": "Le besoin est ferme",
+       "a": "Ou changer la"
+      },
+      {
+       "g": "croix",
+       "c": "rose",
+       "titre": "Durcir la consigne",
+       "txt": "Ne répare rien",
+       "a": "Durcir la consigne"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Deux réparations",
+     "c": "jaune",
+     "a": "",
+     "fin": "Réécrire la phrase"
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "La chaîne exige : aucun remboursement au-dessus de cent euros. Jamais. Que fait Albert ?",
+    "Un : il l'écrit en majuscules dans les consignes de Claude.",
+    "Deux : l'outil de remboursement refuse tout montant au-dessus de cent.",
+    "Trois : il propose un taux au contrat, quatre-vingt-dix-neuf pour cent.",
+    "C'est la deux.",
+    "Les majuscules, ça reste une demande. Et un pour cent de remboursements trop gros, personne n'en veut.",
+    "Attention à un détail : trois fois quatre-vingt-dix euros, ça passe. Si le client pensait au total, ton code doit compter le total."
+   ],
+   "silences": {
+    "Trois : il propose un taux au contrat, quatre-vingt-dix-neuf pour cent.": 5
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "« Jamais plus de 100 € »",
+     "options": [
+      {
+       "txt": "1. En majuscules dans la consigne",
+       "a": "Un il l'écrit",
+       "mal": "C'est la deux"
+      },
+      {
+       "txt": "2. L'outil refuse au-dessus de 100 €",
+       "a": "Deux l'outil de",
+       "on": "C'est la deux"
+      },
+      {
+       "txt": "3. Un taux de 99 % au contrat",
+       "a": "Trois il propose",
+       "mal": "C'est la deux"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Virginie repose le stylo, et elle réécrit quatre lignes. La chaîne relit. Pour la première fois, dit le directeur, un fournisseur me donne des chiffres que je peux vérifier. Et il signe.",
+    "Retiens la règle : dis « jamais » seulement si ton code l'impose. Pour ce que Claude répond, promets un taux, et dis comment tu le mesures."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Des chiffres vérifiables",
+     "c": "turq",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "« Jamais », c'est ton code. Pour Claude : un taux",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "Les quatre bus de suite.",
+    "Le taux, à surveiller chaque mois.",
+    "Et la phrase qui a cédé, par écrit."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "lien",
+       "c": "turq",
+       "vers": "architecture-valeur",
+       "titre": "Évaluer une architecture : ce qui casse, ce qui rapporte",
+       "quoi": "Les quatre bus de suite",
+       "a": "Les quatre bus"
+      },
+      {
+       "g": "jauge",
+       "c": "violet",
+       "vers": "monitoring",
+       "titre": "Supervision, SLO et analyse de traces à grande échelle",
+       "quoi": "Le taux de chaque mois",
+       "a": "Le taux à"
+      },
+      {
+       "g": "plume",
+       "c": "jaune",
+       "vers": "adr",
+       "titre": "Écrire une décision : l'ADR",
+       "quoi": "La phrase qui a cédé",
+       "a": "Et la phrase"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Deviens maître racleur"
+    }
+   ]
+  }
+ ]
 }

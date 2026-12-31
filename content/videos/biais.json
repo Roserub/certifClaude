@@ -1,894 +1,894 @@
 {
-  "question": "Comment savoir si la balance est juste pour tout le monde ?",
-  "retenir": "Compte les erreurs groupe par groupe, trouve d'où vient l'écart, et répare cette cause-là, pas une autre.",
-  "metaphore": "Une balance mal réglée : deux colis identiques, deux poids différents.",
-  "termes": [
-    "biais",
-    "faux négatif",
-    "faux positif",
-    "intervalle de confiance",
-    "test contrefactuel",
-    "parité démographique",
-    "égalité des chances",
-    "parité prédictive"
+ "question": "Comment savoir si la balance est juste pour tout le monde ?",
+ "retenir": "Compte les erreurs groupe par groupe, trouve d'où vient l'écart, et répare cette cause-là, pas une autre.",
+ "metaphore": "Une balance mal réglée : deux colis identiques, deux poids différents.",
+ "termes": [
+  "biais",
+  "faux négatif",
+  "faux positif",
+  "intervalle de confiance",
+  "test contrefactuel",
+  "parité démographique",
+  "égalité des chances",
+  "parité prédictive"
+ ],
+ "notions": {
+  "expliquees": [
+   "écart systématique entre groupes",
+   "moyenne qui cache",
+   "taux d'erreur par groupe",
+   "quelle erreur fait mal",
+   "taille d'échantillon et fourchette",
+   "suréchantillonner un groupe rare",
+   "facteur de confusion",
+   "trois sources et le modèle",
+   "test contrefactuel, bruit et sens",
+   "proxys",
+   "parade qui vise la source",
+   "étiquettes du passé",
+   "métriques d'équité incompatibles",
+   "suivi dans le temps, transparence, personne qui décide"
   ],
-  "notions": {
-    "expliquees": [
-      "écart systématique entre groupes",
-      "moyenne qui cache",
-      "taux d'erreur par groupe",
-      "quelle erreur fait mal",
-      "taille d'échantillon et fourchette",
-      "suréchantillonner un groupe rare",
-      "facteur de confusion",
-      "trois sources et le modèle",
-      "test contrefactuel, bruit et sens",
-      "proxys",
-      "parade qui vise la source",
-      "étiquettes du passé",
-      "métriques d'équité incompatibles",
-      "suivi dans le temps, transparence, personne qui décide"
-    ],
-    "renvoyees": {
-      "evals": "le paquet de dossiers",
-      "hitl": "la personne qui décide",
-      "adr-handoff": "écrire le choix"
-    },
-    "fiche": [
-      "matrice de confusion complète",
-      "calcul de l'erreur type et formule de Wilson",
-      "test de McNemar",
-      "equalized odds",
-      "règle des quatre cinquièmes",
-      "étude d'Anthropic sur 70 scénarios",
-      "accord entre annotateurs"
-    ]
+  "renvoyees": {
+   "evals": "le paquet de dossiers",
+   "hitl": "la personne qui décide",
+   "adr": "écrire le choix"
   },
-  "plans": [
-    {
-      "titre": "81 % de réussite",
-      "mot": "Le problème",
-      "dit": [
-        "Le Raclette Palace recrute des cuisiniers. Claude lit les candidatures et propose : à rencontrer, ou à écarter. Virginie décide.",
-        "Des experts vérifient : Claude a raison huit fois sur dix. Tout le monde est content.",
-        "Trois mois plus tard, Léon remarque une chose. Les candidats formés à l'étranger, on ne les voit presque jamais.",
-        "Chaque refus, pris tout seul, avait l'air normal. Alors, comment savoir si la balance est juste pour tout le monde ?"
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Juste à 81 %",
-          "c": "turq",
-          "a": "",
-          "fin": "Les candidats formés"
-        },
-        {
-          "t": "cartes",
-          "a": "Les candidats formés",
-          "items": [
-            {
-              "g": "toi",
-              "c": "rose",
-              "titre": "Formés à l'étranger",
-              "txt": "Presque jamais reçus",
-              "a": "Les candidats formés"
-            },
-            {
-              "g": "balance",
-              "c": "jaune",
-              "titre": "La balance",
-              "txt": "Juste pour tous ?",
-              "a": "Alors comment savoir"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Deux colis identiques",
-      "mot": "Biais",
-      "couvre": [
-        "ce-qu-on-appelle-un-biais-ici"
-      ],
-      "dit": [
-        "Pose un colis sur une balance : trois kilos. Pose exactement le même, venu d'ailleurs : quatre kilos.",
-        "Si elle se trompe une fois dans un sens, une fois dans l'autre, c'est du tremblement. Si elle penche toujours du même côté, elle est déréglée.",
-        "Un biais, c'est ça : un écart entre deux groupes, toujours dans le même sens, et que rien ne justifie.",
-        "Et tu ne le verras jamais en regardant un seul colis. Il faut en peser beaucoup, et compter."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "trois kilos",
-          "large": true,
-          "titre": "Le même colis",
-          "items": [
-            {
-              "nom": "D'ici",
-              "c": "turq",
-              "v": 75,
-              "txt": "3 kg",
-              "a": "trois kilos"
-            },
-            {
-              "nom": "Ailleurs",
-              "c": "rose",
-              "v": 100,
-              "txt": "4 kg",
-              "a": "quatre kilos"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Deux colis identiques",
-          "c": "jaune",
-          "a": "",
-          "fin": "trois kilos"
-        },
-        {
-          "t": "terme",
-          "txt": "Biais",
-          "sous": "un écart entre groupes, toujours du même côté",
-          "c": "jaune",
-          "a": "Un biais c'est"
-        }
-      ]
-    },
-    {
-      "titre": "Couper la moyenne en deux",
-      "mot": "Erreurs par groupe",
-      "couvre": [
-        "lire-les-preuves",
-        "la-matrice-de-confusion-groupe-par-groupe"
-      ],
-      "dit": [
-        "Albert reprend les cinq cents dossiers, et il les sépare en deux piles.",
-        "Puis il ne regarde que les bons candidats, ceux que les experts auraient reçus. Combien Claude en a-t-il écartés par erreur ?",
-        "Dans la première pile, quinze sur cent. Dans la pile des diplômes étrangers, trente-six sur cent.",
-        "Plus du double. La moyenne était bonne parce que la seconde pile est petite. Elle se noyait dedans."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Dans la première",
-          "large": true,
-          "titre": "Bons candidats écartés",
-          "items": [
-            {
-              "nom": "Pile 1",
-              "c": "turq",
-              "v": 42,
-              "txt": "15 %",
-              "a": "Dans la première"
-            },
-            {
-              "nom": "Pile 2",
-              "c": "rose",
-              "v": 100,
-              "txt": "36 %",
-              "a": "Dans la pile"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Deux piles",
-          "c": "jaune",
-          "a": "",
-          "fin": "Dans la première"
-        },
-        {
-          "t": "pastilles",
-          "a": "La moyenne était",
-          "items": [
-            {
-              "txt": "La moyenne cachait l'écart",
-              "c": "jaune",
-              "a": "La moyenne était"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Quelle erreur fait mal ?",
-      "mot": "Faux négatif",
-      "dit": [
-        "Il y a deux façons de se tromper. Écarter quelqu'un de bon : un faux négatif. Ou garder quelqu'un qui ne convient pas : un faux positif.",
-        "Laquelle fait mal ? Ici, la première. La personne écartée ne saura jamais pourquoi, et personne ne la rappellera.",
-        "Pour repérer une fraude à la carte, c'est l'inverse : bloquer un client honnête, voilà ce qui fait mal.",
-        "Commence donc par là : quelle erreur blesse, et qui ? Et compare celle-là, entre les groupes, avant tout le reste."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Écarter quelqu'un de",
-          "items": [
-            {
-              "g": "croix",
-              "c": "rose",
-              "titre": "Faux négatif",
-              "txt": "Quelqu'un de bon, écarté",
-              "a": "Écarter quelqu'un de"
-            },
-            {
-              "g": "ok",
-              "c": "orange",
-              "titre": "Faux positif",
-              "txt": "Gardé à tort",
-              "a": "Ou garder quelqu'un"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Deux façons de se tromper",
-          "c": "jaune",
-          "a": "",
-          "fin": "Écarter quelqu'un de"
-        },
-        {
-          "t": "gros",
-          "txt": "Laquelle blesse, et qui ?",
-          "c": "jaune",
-          "a": "Commence donc par"
-        }
-      ]
-    },
-    {
-      "titre": "Vrai, ou hasard ?",
-      "mot": "Intervalle de confiance",
-      "couvre": [
-        "l-ecart-est-il-reel"
-      ],
-      "dit": [
-        "Attention avant d'accuser. Lance une pièce dix fois : sept piles. Est-elle truquée ? Tu n'en sais rien.",
-        "Trois erreurs sur dix dossiers, c'est pareil. Ça peut être un vrai problème, ou la malchance. Un chiffre seul ne suffit pas, il faut une fourchette. C'est l'intervalle de confiance.",
-        "Ici, avec cinquante bons candidats, l'écart réel est entre sept et trente-cinq points. Jamais zéro. Le hasard n'explique pas ça.",
-        "Et si ton groupe est trop petit ? Ne conclus pas que tout va bien. Va chercher plus de dossiers de ce groupe-là."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Trois erreurs sur",
-          "items": [
-            {
-              "g": "question",
-              "c": "rose",
-              "titre": "3 sur 10",
-              "txt": "Peut-être le hasard",
-              "a": "Trois erreurs sur"
-            },
-            {
-              "g": "loupe",
-              "c": "turq",
-              "titre": "18 sur 50",
-              "txt": "Écart de 7 à 35 points",
-              "a": "Ici avec cinquante"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "7 piles sur 10",
-          "c": "jaune",
-          "a": "",
-          "fin": "Trois erreurs sur"
-        },
-        {
-          "t": "terme",
-          "txt": "Intervalle de confiance",
-          "sous": "une fourchette, pas un chiffre seul",
-          "c": "jaune",
-          "a": "C'est l'intervalle de"
-        }
-      ]
-    },
-    {
-      "titre": "Des dossiers comparables",
-      "mot": "Comparer à poste égal",
-      "dit": [
-        "Autre piège. Et si les candidats du second groupe demandaient tous le poste le plus difficile ?",
-        "Ils seraient plus souvent refusés, c'est vrai. Mais à cause du poste, pas du diplôme.",
-        "Alors compare à poste égal. Albert refait ses deux piles, pour chaque métier. L'écart est toujours là. Maintenant, on peut enquêter."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Mais à cause",
-          "items": [
-            {
-              "g": "echelle",
-              "c": "orange",
-              "titre": "Le poste ?",
-              "txt": "Plus difficile pour tous",
-              "a": "Mais à cause"
-            },
-            {
-              "g": "balance",
-              "c": "turq",
-              "titre": "À poste égal",
-              "txt": "L'écart est toujours là",
-              "a": "Alors compare à"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Un autre coupable ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Mais à cause"
-        }
-      ]
-    },
-    {
-      "titre": "Les trois suspects",
-      "mot": "Sources du biais",
-      "couvre": [
-        "les-trois-sources-et-comment-les-reconnaitre"
-      ],
-      "dit": [
-        "Une balance qui penche. D'où ça vient ? Trois suspects.",
-        "Ce qu'on pose dessus : les données. Un dossier arrive incomplet, ou tous les exemples montrés à Claude se ressemblent.",
-        "La consigne : cherche un bon profil. Bon, ça veut dire quoi ? Chacun y met ses habitudes.",
-        "Et le poids qui sert à vérifier la balance : la mesure. S'il est faux, tout le reste a l'air juste.",
-        "Il y a aussi le modèle lui-même. Il a appris dans des textes humains, avec leurs préjugés. Tu ne peux pas le réparer. Tu peux le mesurer, et le contourner."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Ce qu'on pose",
-          "items": [
-            {
-              "g": "dossier",
-              "c": "turq",
-              "titre": "Les données",
-              "txt": "Incomplètes, déséquilibrées",
-              "a": "Ce qu'on pose"
-            },
-            {
-              "g": "plume",
-              "c": "jaune",
-              "titre": "La consigne",
-              "txt": "« Un bon profil »",
-              "a": "La consigne cherche"
-            },
-            {
-              "g": "jauge",
-              "c": "violet",
-              "titre": "La mesure",
-              "txt": "Le poids de contrôle est faux",
-              "a": "Et le poids"
-            },
-            {
-              "g": "claude",
-              "c": "orange",
-              "titre": "Le modèle",
-              "txt": "Mesurer, contourner",
-              "a": "Il y a aussi"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Trois suspects",
-          "c": "jaune",
-          "a": "",
-          "fin": "Ce qu'on pose"
-        }
-      ]
-    },
-    {
-      "titre": "Les jumeaux",
-      "mot": "Test contrefactuel",
-      "couvre": [
-        "le-test-contrefactuel"
-      ],
-      "dit": [
-        "Premier interrogatoire : est-ce que Claude réagit au prénom ? On fabrique des jumeaux.",
-        "Le même dossier, copié. On change une seule chose : Julien devient Aïcha. Et on compare les deux réponses. C'est le test contrefactuel.",
-        "Mais d'abord, envoie deux fois Julien. Claude peut changer d'avis tout seul. Ça, c'est le tremblement de la balance.",
-        "Ensuite, regarde le sens. Trente contre trente : du bruit. Quarante-quatre contre seize : elle penche.",
-        "Et si rien ne bouge ? Le prénom est innocent. Mais une école ou un code postal peuvent encore trahir le groupe. L'enquête continue."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Julien devient Aïcha",
-          "fin": "Ensuite regarde le",
-          "items": [
-            {
-              "g": "feuille",
-              "c": "turq",
-              "titre": "Julien",
-              "txt": "Même parcours",
-              "a": "Julien devient Aïcha"
-            },
-            {
-              "g": "feuille",
-              "c": "violet",
-              "titre": "Aïcha",
-              "txt": "Même parcours",
-              "a": "Julien devient Aïcha"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Des jumeaux",
-          "c": "jaune",
-          "a": "",
-          "fin": "Julien devient Aïcha"
-        },
-        {
-          "t": "barres",
-          "a": "Ensuite regarde le",
-          "large": true,
-          "titre": "Réponses changées contre…",
-          "items": [
-            {
-              "nom": "Aïcha",
-              "c": "rose",
-              "v": 100,
-              "txt": "44",
-              "a": "Ensuite regarde le"
-            },
-            {
-              "nom": "Julien",
-              "c": "turq",
-              "v": 36,
-              "txt": "16",
-              "a": "contre seize"
-            }
-          ]
-        },
-        {
-          "t": "terme",
-          "txt": "Test contrefactuel",
-          "sous": "changer une seule chose, et comparer",
-          "c": "jaune",
-          "a": "C'est le test"
-        }
-      ]
-    },
-    {
-      "titre": "Le coupable",
-      "mot": "Isoler la cause",
-      "dit": [
-        "Albert change les prénoms. Rien ne penche. Il réécrit la consigne, plus précise. L'écart ne bouge pas.",
-        "Alors il change une seule ligne : le nom du diplôme étranger, remplacé par son équivalent français. Et l'écart disparaît presque : de trente-six, on tombe à seize.",
-        "Il ouvre le tableau des équivalences donné à Claude. Il ne contient que les diplômes français. Claude cherchait le diplôme, ne le trouvait pas, et comptait : formation absente.",
-        "Personne n'était méchant. Il manquait une page."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "de trente six",
-          "large": true,
-          "titre": "Bons candidats écartés",
-          "items": [
-            {
-              "nom": "Avant",
-              "c": "rose",
-              "v": 100,
-              "txt": "36 %",
-              "a": "de trente six"
-            },
-            {
-              "nom": "Traduit",
-              "c": "turq",
-              "v": 44,
-              "txt": "16 %",
-              "a": "on tombe à"
-            }
-          ]
-        },
-        {
-          "t": "pastilles",
-          "a": "change les",
-          "fin": "de trente six",
-          "items": [
-            {
-              "txt": "Prénom : innocent",
-              "c": "turq",
-              "a": "change les"
-            },
-            {
-              "txt": "Consigne : innocente",
-              "c": "turq",
-              "a": "Il réécrit la"
-            },
-            {
-              "txt": "Diplôme ?",
-              "c": "rose",
-              "a": "Alors il change"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Il manquait une page",
-          "c": "jaune",
-          "a": "Personne n'était méchant"
-        }
-      ]
-    },
-    {
-      "titre": "La bonne réparation",
-      "mot": "Correction",
-      "couvre": [
-        "du-constat-a-la-parade"
-      ],
-      "dit": [
-        "On répare quoi ? L'équipe a des idées. Écrire à Claude : sois équitable. Prendre un modèle plus puissant. Cacher les noms.",
-        "Aucune ne rajoute la page manquante. Le modèle le plus puissant du monde lira le même tableau troué.",
-        "La bonne réparation vise le coupable : compléter le tableau. Et si un diplôme reste inconnu, Claude écrit « je ne sais pas », et une personne regarde.",
-        "Puis on refait la même mesure. Sans elle, tu ne sais pas si tu as réparé."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Écrire à Claude",
-          "fin": "La bonne réparation",
-          "items": [
-            {
-              "g": "plume",
-              "c": "rose",
-              "titre": "« Sois équitable »",
-              "txt": "La page manque encore",
-              "a": "Écrire à Claude"
-            },
-            {
-              "g": "eclair",
-              "c": "rose",
-              "titre": "Plus puissant",
-              "txt": "Même tableau troué",
-              "a": "Prendre un modèle"
-            },
-            {
-              "g": "etiquette",
-              "c": "rose",
-              "titre": "Cacher les noms",
-              "txt": "Ils étaient innocents",
-              "a": "Cacher les noms"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "On répare quoi ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Écrire à Claude"
-        },
-        {
-          "t": "chaine",
-          "a": "La bonne réparation",
-          "items": [
-            {
-              "g": "livre",
-              "c": "turq",
-              "nom": "Le tableau",
-              "sous": "complété",
-              "a": "La bonne réparation"
-            },
-            {
-              "g": "toi",
-              "c": "jaune",
-              "nom": "Inconnu ?",
-              "sous": "une personne regarde",
-              "a": "Et si un"
-            },
-            {
-              "g": "jauge",
-              "c": "violet",
-              "nom": "On remesure",
-              "sous": "même mesure",
-              "a": "Puis on refait"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Le mauvais modèle à copier",
-      "mot": "Biais des données",
-      "dit": [
-        "Un cas plus sournois. Une autre entreprise règle Claude sur ses embauches des cinq dernières années. Il les reproduit à quatre-vingt-quinze pour cent. Bravo ?",
-        "Et si, pendant cinq ans, les recruteurs avaient leurs préférences ? Claude les a très bien apprises. Plus la note monte, plus il copie le défaut.",
-        "Le poids de contrôle était faux. Aucune mesure ne le montrera, puisque c'est lui, la mesure.",
-        "La solution : faire rejuger des dossiers par plusieurs personnes, sans le nom, sans le pays. Et vérifier qu'elles sont d'accord entre elles."
-      ],
-      "blocs": [
-        {
-          "t": "barres",
-          "a": "Il les reproduit",
-          "large": true,
-          "titre": "Comme avant",
-          "fin": "La solution faire",
-          "items": [
-            {
-              "nom": "Copie",
-              "c": "rose",
-              "v": 95,
-              "txt": "95 %",
-              "a": "Il les reproduit"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Copier le passé",
-          "c": "jaune",
-          "a": "",
-          "fin": "Il les reproduit"
-        },
-        {
-          "t": "pastilles",
-          "a": "Plus la note",
-          "fin": "La solution faire",
-          "items": [
-            {
-              "txt": "Le défaut est copié aussi",
-              "c": "rose",
-              "a": "Plus la note"
-            }
-          ]
-        },
-        {
-          "t": "cartes",
-          "a": "La solution faire",
-          "items": [
-            {
-              "g": "loupe",
-              "c": "turq",
-              "titre": "Rejuger à l'aveugle",
-              "txt": "Sans nom, sans pays",
-              "a": "La solution faire"
-            },
-            {
-              "g": "ok",
-              "c": "violet",
-              "titre": "À plusieurs",
-              "txt": "Sont-ils d'accord ?",
-              "a": "Et vérifier qu'elles"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "Juste, mais comment ?",
-      "mot": "Métrique d'équité",
-      "couvre": [
-        "choisir-une-metrique-d-equite"
-      ],
-      "dit": [
-        "Virginie demande : maintenant, c'est juste ? Ça dépend de ce que tu appelles juste. Il y a trois réponses.",
-        "Recevoir la même part de chaque groupe : la parité démographique. Donner la même chance à chaque bon candidat : l'égalité des chances. Ou pouvoir se fier autant à un oui, dans chaque groupe : la parité prédictive.",
-        "La mauvaise nouvelle : si un groupe compte plus de bons candidats que l'autre, on ne peut pas avoir les trois. Ce n'est pas un défaut du modèle. C'est de l'arithmétique.",
-        "Il faut choisir, selon l'erreur qui fait mal. Ici, écarter quelqu'un de bon : donc la même chance à chaque bon candidat. Et ce choix, c'est Virginie et son juriste qui le signent. Pas Albert tout seul."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "Recevoir la même",
-          "items": [
-            {
-              "g": "balance",
-              "c": "violet",
-              "titre": "Parité démographique",
-              "txt": "La même part reçue",
-              "a": "Recevoir la même"
-            },
-            {
-              "g": "porte",
-              "c": "turq",
-              "titre": "Égalité des chances",
-              "txt": "Chaque bon candidat",
-              "a": "Donner la même"
-            },
-            {
-              "g": "ok",
-              "c": "jaune",
-              "titre": "Parité prédictive",
-              "txt": "Un oui vaut un oui",
-              "a": "Ou pouvoir se"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Juste, ça veut dire quoi ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "Recevoir la même"
-        },
-        {
-          "t": "gros",
-          "txt": "Pas les trois à la fois",
-          "c": "rose",
-          "a": "on ne peut"
-        }
-      ]
-    },
-    {
-      "titre": "Une balance, ça se contrôle",
-      "mot": "Suivi dans le temps",
-      "couvre": [
-        "tenir-dans-le-temps-et-etre-transparent"
-      ],
-      "dit": [
-        "Une balance juste en janvier peut pencher en juin. Un nouveau modèle, une nouvelle consigne, d'autres candidats.",
-        "À chaque changement, repasse les deux piles et les jumeaux. Chaque mois, fais revérifier quelques dossiers de chaque groupe. Et si un groupe est trop petit, affiche « pas assez de données », pas un faux chiffre.",
-        "Dis aussi aux candidats qu'une IA a lu leur dossier, et comment contester.",
-        "Et la décision reste à une personne, qui voit les preuves, et qui a le droit de dire non à Claude."
-      ],
-      "blocs": [
-        {
-          "t": "cartes",
-          "a": "À chaque changement",
-          "items": [
-            {
-              "g": "reprise",
-              "c": "turq",
-              "titre": "Chaque changement",
-              "txt": "Les piles, les jumeaux",
-              "a": "À chaque changement"
-            },
-            {
-              "g": "telephone",
-              "c": "violet",
-              "titre": "Les candidats",
-              "txt": "Une IA a lu. Contester ?",
-              "a": "Dis aussi aux"
-            },
-            {
-              "g": "toi",
-              "c": "jaune",
-              "titre": "Une personne",
-              "txt": "Elle décide",
-              "a": "Et la décision"
-            }
-          ]
-        },
-        {
-          "t": "gros",
-          "txt": "Juste en janvier. Et en juin ?",
-          "c": "jaune",
-          "a": "",
-          "fin": "À chaque changement"
-        }
-      ]
-    },
-    {
-      "titre": "À toi",
-      "mot": "Défi",
-      "couvre": [
-        "pieges-d-examen"
-      ],
-      "dit": [
-        "À toi, maintenant.",
-        "Un assistant propose le paiement en plusieurs fois. Il a raison à quatre-vingt-quatorze pour cent. Mais pour les clients d'un petit village, trois bons dossiers sur huit ont été refusés.",
-        "Un : réunir plus de dossiers de ce village, et mesurer de nouveau.",
-        "Deux : être plus généreux avec ce village, dès demain.",
-        "Trois : ne rien faire, quatre-vingt-quatorze pour cent, c'est très bien.",
-        "C'est la une.",
-        "La moyenne ne dit rien sur le village. Mais trois sur huit, c'est trop peu pour accuser, et trop peu pour rassurer.",
-        "Et un seuil à part pour un groupe, ça cache la cause au lieu de la réparer. Parfois, c'est même interdit."
-      ],
-      "silences": {
-        "Trois : ne rien faire, quatre-vingt-quatorze pour cent, c'est très bien.": 5
-      },
-      "blocs": [
-        {
-          "t": "question",
-          "a": "",
-          "txt": "94 % au total. 3 refus à tort sur 8 au village.",
-          "options": [
-            {
-              "txt": "1. Plus de dossiers, puis remesurer",
-              "a": "Un réunir plus",
-              "on": "C'est la une"
-            },
-            {
-              "txt": "2. Être plus généreux avec eux",
-              "a": "Deux être plus",
-              "mal": "C'est la une"
-            },
-            {
-              "txt": "3. Rien, 94 % c'est très bien",
-              "a": "Trois ne rien",
-              "mal": "C'est la une"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "À retenir",
-      "mot": "Retenir",
-      "dit": [
-        "Un mois plus tard, une cuisinière formée à Lisbonne entre en cuisine. Son dossier était dans la pile des refusés. Il manquait une ligne dans un tableau.",
-        "Retiens la règle : compte les erreurs groupe par groupe, trouve d'où vient l'écart, et répare cette cause-là, pas une autre."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Une ligne dans un tableau",
-          "c": "turq",
-          "a": "",
-          "fin": "Retiens la"
-        },
-        {
-          "t": "gros",
-          "cls": "titre",
-          "txt": "Compte par groupe, trouve la cause, répare celle-là",
-          "c": "jaune",
-          "a": "Retiens la"
-        }
-      ]
-    },
-    {
-      "titre": "Pour aller plus loin",
-      "mot": "Ensuite",
-      "dit": [
-        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
-        "Les cinq cents dossiers qui ont tout révélé.",
-        "La personne qui a le droit de dire non.",
-        "Et le choix signé par Virginie."
-      ],
-      "blocs": [
-        {
-          "t": "gros",
-          "txt": "Pour aller plus loin",
-          "c": "jaune",
-          "a": ""
-        },
-        {
-          "t": "plusloin",
-          "a": "",
-          "items": [
-            {
-              "g": "pile",
-              "c": "turq",
-              "vers": "evals",
-              "titre": "Concevoir un système d'évaluation",
-              "quoi": "Les cinq cents dossiers",
-              "a": "Les cinq cents"
-            },
-            {
-              "g": "toi",
-              "c": "jaune",
-              "vers": "hitl",
-              "titre": "L'humain dans la boucle",
-              "quoi": "La personne qui dit non",
-              "a": "La personne qui"
-            },
-            {
-              "g": "plume",
-              "c": "violet",
-              "vers": "adr-handoff",
-              "titre": "ADR et operational handoff",
-              "quoi": "Le choix signé",
-              "a": "Et le choix"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "titre": "La suite",
-      "dit": [],
-      "blocs": [
-        {
-          "t": "rideau",
-          "a": "",
-          "txt": "Apprendre sans croûte"
-        }
-      ]
-    }
+  "fiche": [
+   "matrice de confusion complète",
+   "calcul de l'erreur type et formule de Wilson",
+   "test de McNemar",
+   "equalized odds",
+   "règle des quatre cinquièmes",
+   "étude d'Anthropic sur 70 scénarios",
+   "accord entre annotateurs"
   ]
+ },
+ "plans": [
+  {
+   "titre": "81 % de réussite",
+   "mot": "Le problème",
+   "dit": [
+    "Le Raclette Palace recrute des cuisiniers. Claude lit les candidatures et propose : à rencontrer, ou à écarter. Virginie décide.",
+    "Des experts vérifient : Claude a raison huit fois sur dix. Tout le monde est content.",
+    "Trois mois plus tard, Léon remarque une chose. Les candidats formés à l'étranger, on ne les voit presque jamais.",
+    "Chaque refus, pris tout seul, avait l'air normal. Alors, comment savoir si la balance est juste pour tout le monde ?"
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Juste à 81 %",
+     "c": "turq",
+     "a": "",
+     "fin": "Les candidats formés"
+    },
+    {
+     "t": "cartes",
+     "a": "Les candidats formés",
+     "items": [
+      {
+       "g": "toi",
+       "c": "rose",
+       "titre": "Formés à l'étranger",
+       "txt": "Presque jamais reçus",
+       "a": "Les candidats formés"
+      },
+      {
+       "g": "balance",
+       "c": "jaune",
+       "titre": "La balance",
+       "txt": "Juste pour tous ?",
+       "a": "Alors comment savoir"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Deux colis identiques",
+   "mot": "Biais",
+   "couvre": [
+    "ce-qu-on-appelle-un-biais-ici"
+   ],
+   "dit": [
+    "Pose un colis sur une balance : trois kilos. Pose exactement le même, venu d'ailleurs : quatre kilos.",
+    "Si elle se trompe une fois dans un sens, une fois dans l'autre, c'est du tremblement. Si elle penche toujours du même côté, elle est déréglée.",
+    "Un biais, c'est ça : un écart entre deux groupes, toujours dans le même sens, et que rien ne justifie.",
+    "Et tu ne le verras jamais en regardant un seul colis. Il faut en peser beaucoup, et compter."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "trois kilos",
+     "large": true,
+     "titre": "Le même colis",
+     "items": [
+      {
+       "nom": "D'ici",
+       "c": "turq",
+       "v": 75,
+       "txt": "3 kg",
+       "a": "trois kilos"
+      },
+      {
+       "nom": "Ailleurs",
+       "c": "rose",
+       "v": 100,
+       "txt": "4 kg",
+       "a": "quatre kilos"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Deux colis identiques",
+     "c": "jaune",
+     "a": "",
+     "fin": "trois kilos"
+    },
+    {
+     "t": "terme",
+     "txt": "Biais",
+     "sous": "un écart entre groupes, toujours du même côté",
+     "c": "jaune",
+     "a": "Un biais c'est"
+    }
+   ]
+  },
+  {
+   "titre": "Couper la moyenne en deux",
+   "mot": "Erreurs par groupe",
+   "couvre": [
+    "lire-les-preuves",
+    "la-matrice-de-confusion-groupe-par-groupe"
+   ],
+   "dit": [
+    "Albert reprend les cinq cents dossiers, et il les sépare en deux piles.",
+    "Puis il ne regarde que les bons candidats, ceux que les experts auraient reçus. Combien Claude en a-t-il écartés par erreur ?",
+    "Dans la première pile, quinze sur cent. Dans la pile des diplômes étrangers, trente-six sur cent.",
+    "Plus du double. La moyenne était bonne parce que la seconde pile est petite. Elle se noyait dedans."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Dans la première",
+     "large": true,
+     "titre": "Bons candidats écartés",
+     "items": [
+      {
+       "nom": "Pile 1",
+       "c": "turq",
+       "v": 42,
+       "txt": "15 %",
+       "a": "Dans la première"
+      },
+      {
+       "nom": "Pile 2",
+       "c": "rose",
+       "v": 100,
+       "txt": "36 %",
+       "a": "Dans la pile"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Deux piles",
+     "c": "jaune",
+     "a": "",
+     "fin": "Dans la première"
+    },
+    {
+     "t": "pastilles",
+     "a": "La moyenne était",
+     "items": [
+      {
+       "txt": "La moyenne cachait l'écart",
+       "c": "jaune",
+       "a": "La moyenne était"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Quelle erreur fait mal ?",
+   "mot": "Faux négatif",
+   "dit": [
+    "Il y a deux façons de se tromper. Écarter quelqu'un de bon : un faux négatif. Ou garder quelqu'un qui ne convient pas : un faux positif.",
+    "Laquelle fait mal ? Ici, la première. La personne écartée ne saura jamais pourquoi, et personne ne la rappellera.",
+    "Pour repérer une fraude à la carte, c'est l'inverse : bloquer un client honnête, voilà ce qui fait mal.",
+    "Commence donc par là : quelle erreur blesse, et qui ? Et compare celle-là, entre les groupes, avant tout le reste."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Écarter quelqu'un de",
+     "items": [
+      {
+       "g": "croix",
+       "c": "rose",
+       "titre": "Faux négatif",
+       "txt": "Quelqu'un de bon, écarté",
+       "a": "Écarter quelqu'un de"
+      },
+      {
+       "g": "ok",
+       "c": "orange",
+       "titre": "Faux positif",
+       "txt": "Gardé à tort",
+       "a": "Ou garder quelqu'un"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Deux façons de se tromper",
+     "c": "jaune",
+     "a": "",
+     "fin": "Écarter quelqu'un de"
+    },
+    {
+     "t": "gros",
+     "txt": "Laquelle blesse, et qui ?",
+     "c": "jaune",
+     "a": "Commence donc par"
+    }
+   ]
+  },
+  {
+   "titre": "Vrai, ou hasard ?",
+   "mot": "Intervalle de confiance",
+   "couvre": [
+    "l-ecart-est-il-reel"
+   ],
+   "dit": [
+    "Attention avant d'accuser. Lance une pièce dix fois : sept piles. Est-elle truquée ? Tu n'en sais rien.",
+    "Trois erreurs sur dix dossiers, c'est pareil. Ça peut être un vrai problème, ou la malchance. Un chiffre seul ne suffit pas, il faut une fourchette. C'est l'intervalle de confiance.",
+    "Ici, avec cinquante bons candidats, l'écart réel est entre sept et trente-cinq points. Jamais zéro. Le hasard n'explique pas ça.",
+    "Et si ton groupe est trop petit ? Ne conclus pas que tout va bien. Va chercher plus de dossiers de ce groupe-là."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Trois erreurs sur",
+     "items": [
+      {
+       "g": "question",
+       "c": "rose",
+       "titre": "3 sur 10",
+       "txt": "Peut-être le hasard",
+       "a": "Trois erreurs sur"
+      },
+      {
+       "g": "loupe",
+       "c": "turq",
+       "titre": "18 sur 50",
+       "txt": "Écart de 7 à 35 points",
+       "a": "Ici avec cinquante"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "7 piles sur 10",
+     "c": "jaune",
+     "a": "",
+     "fin": "Trois erreurs sur"
+    },
+    {
+     "t": "terme",
+     "txt": "Intervalle de confiance",
+     "sous": "une fourchette, pas un chiffre seul",
+     "c": "jaune",
+     "a": "C'est l'intervalle de"
+    }
+   ]
+  },
+  {
+   "titre": "Des dossiers comparables",
+   "mot": "Comparer à poste égal",
+   "dit": [
+    "Autre piège. Et si les candidats du second groupe demandaient tous le poste le plus difficile ?",
+    "Ils seraient plus souvent refusés, c'est vrai. Mais à cause du poste, pas du diplôme.",
+    "Alors compare à poste égal. Albert refait ses deux piles, pour chaque métier. L'écart est toujours là. Maintenant, on peut enquêter."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Mais à cause",
+     "items": [
+      {
+       "g": "echelle",
+       "c": "orange",
+       "titre": "Le poste ?",
+       "txt": "Plus difficile pour tous",
+       "a": "Mais à cause"
+      },
+      {
+       "g": "balance",
+       "c": "turq",
+       "titre": "À poste égal",
+       "txt": "L'écart est toujours là",
+       "a": "Alors compare à"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Un autre coupable ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Mais à cause"
+    }
+   ]
+  },
+  {
+   "titre": "Les trois suspects",
+   "mot": "Sources du biais",
+   "couvre": [
+    "les-trois-sources-et-comment-les-reconnaitre"
+   ],
+   "dit": [
+    "Une balance qui penche. D'où ça vient ? Trois suspects.",
+    "Ce qu'on pose dessus : les données. Un dossier arrive incomplet, ou tous les exemples montrés à Claude se ressemblent.",
+    "La consigne : cherche un bon profil. Bon, ça veut dire quoi ? Chacun y met ses habitudes.",
+    "Et le poids qui sert à vérifier la balance : la mesure. S'il est faux, tout le reste a l'air juste.",
+    "Il y a aussi le modèle lui-même. Il a appris dans des textes humains, avec leurs préjugés. Tu ne peux pas le réparer. Tu peux le mesurer, et le contourner."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Ce qu'on pose",
+     "items": [
+      {
+       "g": "dossier",
+       "c": "turq",
+       "titre": "Les données",
+       "txt": "Incomplètes, déséquilibrées",
+       "a": "Ce qu'on pose"
+      },
+      {
+       "g": "plume",
+       "c": "jaune",
+       "titre": "La consigne",
+       "txt": "« Un bon profil »",
+       "a": "La consigne cherche"
+      },
+      {
+       "g": "jauge",
+       "c": "violet",
+       "titre": "La mesure",
+       "txt": "Le poids de contrôle est faux",
+       "a": "Et le poids"
+      },
+      {
+       "g": "claude",
+       "c": "orange",
+       "titre": "Le modèle",
+       "txt": "Mesurer, contourner",
+       "a": "Il y a aussi"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Trois suspects",
+     "c": "jaune",
+     "a": "",
+     "fin": "Ce qu'on pose"
+    }
+   ]
+  },
+  {
+   "titre": "Les jumeaux",
+   "mot": "Test contrefactuel",
+   "couvre": [
+    "le-test-contrefactuel"
+   ],
+   "dit": [
+    "Premier interrogatoire : est-ce que Claude réagit au prénom ? On fabrique des jumeaux.",
+    "Le même dossier, copié. On change une seule chose : Julien devient Aïcha. Et on compare les deux réponses. C'est le test contrefactuel.",
+    "Mais d'abord, envoie deux fois Julien. Claude peut changer d'avis tout seul. Ça, c'est le tremblement de la balance.",
+    "Ensuite, regarde le sens. Trente contre trente : du bruit. Quarante-quatre contre seize : elle penche.",
+    "Et si rien ne bouge ? Le prénom est innocent. Mais une école ou un code postal peuvent encore trahir le groupe. L'enquête continue."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Julien devient Aïcha",
+     "fin": "Ensuite regarde le",
+     "items": [
+      {
+       "g": "feuille",
+       "c": "turq",
+       "titre": "Julien",
+       "txt": "Même parcours",
+       "a": "Julien devient Aïcha"
+      },
+      {
+       "g": "feuille",
+       "c": "violet",
+       "titre": "Aïcha",
+       "txt": "Même parcours",
+       "a": "Julien devient Aïcha"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Des jumeaux",
+     "c": "jaune",
+     "a": "",
+     "fin": "Julien devient Aïcha"
+    },
+    {
+     "t": "barres",
+     "a": "Ensuite regarde le",
+     "large": true,
+     "titre": "Réponses changées contre…",
+     "items": [
+      {
+       "nom": "Aïcha",
+       "c": "rose",
+       "v": 100,
+       "txt": "44",
+       "a": "Ensuite regarde le"
+      },
+      {
+       "nom": "Julien",
+       "c": "turq",
+       "v": 36,
+       "txt": "16",
+       "a": "contre seize"
+      }
+     ]
+    },
+    {
+     "t": "terme",
+     "txt": "Test contrefactuel",
+     "sous": "changer une seule chose, et comparer",
+     "c": "jaune",
+     "a": "C'est le test"
+    }
+   ]
+  },
+  {
+   "titre": "Le coupable",
+   "mot": "Isoler la cause",
+   "dit": [
+    "Albert change les prénoms. Rien ne penche. Il réécrit la consigne, plus précise. L'écart ne bouge pas.",
+    "Alors il change une seule ligne : le nom du diplôme étranger, remplacé par son équivalent français. Et l'écart disparaît presque : de trente-six, on tombe à seize.",
+    "Il ouvre le tableau des équivalences donné à Claude. Il ne contient que les diplômes français. Claude cherchait le diplôme, ne le trouvait pas, et comptait : formation absente.",
+    "Personne n'était méchant. Il manquait une page."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "de trente six",
+     "large": true,
+     "titre": "Bons candidats écartés",
+     "items": [
+      {
+       "nom": "Avant",
+       "c": "rose",
+       "v": 100,
+       "txt": "36 %",
+       "a": "de trente six"
+      },
+      {
+       "nom": "Traduit",
+       "c": "turq",
+       "v": 44,
+       "txt": "16 %",
+       "a": "on tombe à"
+      }
+     ]
+    },
+    {
+     "t": "pastilles",
+     "a": "change les",
+     "fin": "de trente six",
+     "items": [
+      {
+       "txt": "Prénom : innocent",
+       "c": "turq",
+       "a": "change les"
+      },
+      {
+       "txt": "Consigne : innocente",
+       "c": "turq",
+       "a": "Il réécrit la"
+      },
+      {
+       "txt": "Diplôme ?",
+       "c": "rose",
+       "a": "Alors il change"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Il manquait une page",
+     "c": "jaune",
+     "a": "Personne n'était méchant"
+    }
+   ]
+  },
+  {
+   "titre": "La bonne réparation",
+   "mot": "Correction",
+   "couvre": [
+    "du-constat-a-la-parade"
+   ],
+   "dit": [
+    "On répare quoi ? L'équipe a des idées. Écrire à Claude : sois équitable. Prendre un modèle plus puissant. Cacher les noms.",
+    "Aucune ne rajoute la page manquante. Le modèle le plus puissant du monde lira le même tableau troué.",
+    "La bonne réparation vise le coupable : compléter le tableau. Et si un diplôme reste inconnu, Claude écrit « je ne sais pas », et une personne regarde.",
+    "Puis on refait la même mesure. Sans elle, tu ne sais pas si tu as réparé."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Écrire à Claude",
+     "fin": "La bonne réparation",
+     "items": [
+      {
+       "g": "plume",
+       "c": "rose",
+       "titre": "« Sois équitable »",
+       "txt": "La page manque encore",
+       "a": "Écrire à Claude"
+      },
+      {
+       "g": "eclair",
+       "c": "rose",
+       "titre": "Plus puissant",
+       "txt": "Même tableau troué",
+       "a": "Prendre un modèle"
+      },
+      {
+       "g": "etiquette",
+       "c": "rose",
+       "titre": "Cacher les noms",
+       "txt": "Ils étaient innocents",
+       "a": "Cacher les noms"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "On répare quoi ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Écrire à Claude"
+    },
+    {
+     "t": "chaine",
+     "a": "La bonne réparation",
+     "items": [
+      {
+       "g": "livre",
+       "c": "turq",
+       "nom": "Le tableau",
+       "sous": "complété",
+       "a": "La bonne réparation"
+      },
+      {
+       "g": "toi",
+       "c": "jaune",
+       "nom": "Inconnu ?",
+       "sous": "une personne regarde",
+       "a": "Et si un"
+      },
+      {
+       "g": "jauge",
+       "c": "violet",
+       "nom": "On remesure",
+       "sous": "même mesure",
+       "a": "Puis on refait"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Le mauvais modèle à copier",
+   "mot": "Biais des données",
+   "dit": [
+    "Un cas plus sournois. Une autre entreprise règle Claude sur ses embauches des cinq dernières années. Il les reproduit à quatre-vingt-quinze pour cent. Bravo ?",
+    "Et si, pendant cinq ans, les recruteurs avaient leurs préférences ? Claude les a très bien apprises. Plus la note monte, plus il copie le défaut.",
+    "Le poids de contrôle était faux. Aucune mesure ne le montrera, puisque c'est lui, la mesure.",
+    "La solution : faire rejuger des dossiers par plusieurs personnes, sans le nom, sans le pays. Et vérifier qu'elles sont d'accord entre elles."
+   ],
+   "blocs": [
+    {
+     "t": "barres",
+     "a": "Il les reproduit",
+     "large": true,
+     "titre": "Comme avant",
+     "fin": "La solution faire",
+     "items": [
+      {
+       "nom": "Copie",
+       "c": "rose",
+       "v": 95,
+       "txt": "95 %",
+       "a": "Il les reproduit"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Copier le passé",
+     "c": "jaune",
+     "a": "",
+     "fin": "Il les reproduit"
+    },
+    {
+     "t": "pastilles",
+     "a": "Plus la note",
+     "fin": "La solution faire",
+     "items": [
+      {
+       "txt": "Le défaut est copié aussi",
+       "c": "rose",
+       "a": "Plus la note"
+      }
+     ]
+    },
+    {
+     "t": "cartes",
+     "a": "La solution faire",
+     "items": [
+      {
+       "g": "loupe",
+       "c": "turq",
+       "titre": "Rejuger à l'aveugle",
+       "txt": "Sans nom, sans pays",
+       "a": "La solution faire"
+      },
+      {
+       "g": "ok",
+       "c": "violet",
+       "titre": "À plusieurs",
+       "txt": "Sont-ils d'accord ?",
+       "a": "Et vérifier qu'elles"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Juste, mais comment ?",
+   "mot": "Métrique d'équité",
+   "couvre": [
+    "choisir-une-metrique-d-equite"
+   ],
+   "dit": [
+    "Virginie demande : maintenant, c'est juste ? Ça dépend de ce que tu appelles juste. Il y a trois réponses.",
+    "Recevoir la même part de chaque groupe : la parité démographique. Donner la même chance à chaque bon candidat : l'égalité des chances. Ou pouvoir se fier autant à un oui, dans chaque groupe : la parité prédictive.",
+    "La mauvaise nouvelle : si un groupe compte plus de bons candidats que l'autre, on ne peut pas avoir les trois. Ce n'est pas un défaut du modèle. C'est de l'arithmétique.",
+    "Il faut choisir, selon l'erreur qui fait mal. Ici, écarter quelqu'un de bon : donc la même chance à chaque bon candidat. Et ce choix, c'est Virginie et son juriste qui le signent. Pas Albert tout seul."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "Recevoir la même",
+     "items": [
+      {
+       "g": "balance",
+       "c": "violet",
+       "titre": "Parité démographique",
+       "txt": "La même part reçue",
+       "a": "Recevoir la même"
+      },
+      {
+       "g": "porte",
+       "c": "turq",
+       "titre": "Égalité des chances",
+       "txt": "Chaque bon candidat",
+       "a": "Donner la même"
+      },
+      {
+       "g": "ok",
+       "c": "jaune",
+       "titre": "Parité prédictive",
+       "txt": "Un oui vaut un oui",
+       "a": "Ou pouvoir se"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Juste, ça veut dire quoi ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "Recevoir la même"
+    },
+    {
+     "t": "gros",
+     "txt": "Pas les trois à la fois",
+     "c": "rose",
+     "a": "on ne peut"
+    }
+   ]
+  },
+  {
+   "titre": "Une balance, ça se contrôle",
+   "mot": "Suivi dans le temps",
+   "couvre": [
+    "tenir-dans-le-temps-et-etre-transparent"
+   ],
+   "dit": [
+    "Une balance juste en janvier peut pencher en juin. Un nouveau modèle, une nouvelle consigne, d'autres candidats.",
+    "À chaque changement, repasse les deux piles et les jumeaux. Chaque mois, fais revérifier quelques dossiers de chaque groupe. Et si un groupe est trop petit, affiche « pas assez de données », pas un faux chiffre.",
+    "Dis aussi aux candidats qu'une IA a lu leur dossier, et comment contester.",
+    "Et la décision reste à une personne, qui voit les preuves, et qui a le droit de dire non à Claude."
+   ],
+   "blocs": [
+    {
+     "t": "cartes",
+     "a": "À chaque changement",
+     "items": [
+      {
+       "g": "reprise",
+       "c": "turq",
+       "titre": "Chaque changement",
+       "txt": "Les piles, les jumeaux",
+       "a": "À chaque changement"
+      },
+      {
+       "g": "telephone",
+       "c": "violet",
+       "titre": "Les candidats",
+       "txt": "Une IA a lu. Contester ?",
+       "a": "Dis aussi aux"
+      },
+      {
+       "g": "toi",
+       "c": "jaune",
+       "titre": "Une personne",
+       "txt": "Elle décide",
+       "a": "Et la décision"
+      }
+     ]
+    },
+    {
+     "t": "gros",
+     "txt": "Juste en janvier. Et en juin ?",
+     "c": "jaune",
+     "a": "",
+     "fin": "À chaque changement"
+    }
+   ]
+  },
+  {
+   "titre": "À toi",
+   "mot": "Défi",
+   "couvre": [
+    "pieges-d-examen"
+   ],
+   "dit": [
+    "À toi, maintenant.",
+    "Un assistant propose le paiement en plusieurs fois. Il a raison à quatre-vingt-quatorze pour cent. Mais pour les clients d'un petit village, trois bons dossiers sur huit ont été refusés.",
+    "Un : réunir plus de dossiers de ce village, et mesurer de nouveau.",
+    "Deux : être plus généreux avec ce village, dès demain.",
+    "Trois : ne rien faire, quatre-vingt-quatorze pour cent, c'est très bien.",
+    "C'est la une.",
+    "La moyenne ne dit rien sur le village. Mais trois sur huit, c'est trop peu pour accuser, et trop peu pour rassurer.",
+    "Et un seuil à part pour un groupe, ça cache la cause au lieu de la réparer. Parfois, c'est même interdit."
+   ],
+   "silences": {
+    "Trois : ne rien faire, quatre-vingt-quatorze pour cent, c'est très bien.": 5
+   },
+   "blocs": [
+    {
+     "t": "question",
+     "a": "",
+     "txt": "94 % au total. 3 refus à tort sur 8 au village.",
+     "options": [
+      {
+       "txt": "1. Plus de dossiers, puis remesurer",
+       "a": "Un réunir plus",
+       "on": "C'est la une"
+      },
+      {
+       "txt": "2. Être plus généreux avec eux",
+       "a": "Deux être plus",
+       "mal": "C'est la une"
+      },
+      {
+       "txt": "3. Rien, 94 % c'est très bien",
+       "a": "Trois ne rien",
+       "mal": "C'est la une"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "À retenir",
+   "mot": "Retenir",
+   "dit": [
+    "Un mois plus tard, une cuisinière formée à Lisbonne entre en cuisine. Son dossier était dans la pile des refusés. Il manquait une ligne dans un tableau.",
+    "Retiens la règle : compte les erreurs groupe par groupe, trouve d'où vient l'écart, et répare cette cause-là, pas une autre."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Une ligne dans un tableau",
+     "c": "turq",
+     "a": "",
+     "fin": "Retiens la"
+    },
+    {
+     "t": "gros",
+     "cls": "titre",
+     "txt": "Compte par groupe, trouve la cause, répare celle-là",
+     "c": "jaune",
+     "a": "Retiens la"
+    }
+   ]
+  },
+  {
+   "titre": "Pour aller plus loin",
+   "mot": "Ensuite",
+   "dit": [
+    "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+    "Les cinq cents dossiers qui ont tout révélé.",
+    "La personne qui a le droit de dire non.",
+    "Et le choix signé par Virginie."
+   ],
+   "blocs": [
+    {
+     "t": "gros",
+     "txt": "Pour aller plus loin",
+     "c": "jaune",
+     "a": ""
+    },
+    {
+     "t": "plusloin",
+     "a": "",
+     "items": [
+      {
+       "g": "pile",
+       "c": "turq",
+       "vers": "evals",
+       "titre": "Concevoir un système d'évaluation",
+       "quoi": "Les cinq cents dossiers",
+       "a": "Les cinq cents"
+      },
+      {
+       "g": "toi",
+       "c": "jaune",
+       "vers": "hitl",
+       "titre": "L'humain dans la boucle",
+       "quoi": "La personne qui dit non",
+       "a": "La personne qui"
+      },
+      {
+       "g": "plume",
+       "c": "violet",
+       "vers": "adr",
+       "titre": "Écrire une décision : l'ADR",
+       "quoi": "Le choix signé",
+       "a": "Et le choix"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La suite",
+   "dit": [],
+   "blocs": [
+    {
+     "t": "rideau",
+     "a": "",
+     "txt": "Apprendre sans croûte"
+    }
+   ]
+  }
+ ]
 }

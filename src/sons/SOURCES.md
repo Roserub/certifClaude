@@ -5,9 +5,11 @@ Chaque fichier est un extrait coupé, passé en mono, mis au niveau et compress�
 | Fichiers | Source | Licence |
 |---|---|---|
 | `piano-doux-*`, `piano-fort-*` | [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3), Alexander Holm, couches 6 et 10 | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| `qcm-sombre`, `qcm-violoncelle`, `qcm-epique`, `qcm-rebours`, `qcm-tambours`, `qcm-poursuite`, `qcm-neon`, `qcm-cathedrale`, `qcm-horloge`, `qcm-calme`, `qcm-ville` | Autres musiques de stress **générées par IA** avec [Soundza](https://soundza.com/), chargées à la demande | [Conditions de Soundza, section 3.1](https://soundza.com/terms) |
+| `qcm-sombre`, `qcm-violoncelle`, `qcm-epique`, `qcm-rebours`, `qcm-poursuite`, `qcm-horloge`, `qcm-calme`, `qcm-ville` | Autres musiques de stress **générées par IA** avec [Soundza](https://soundza.com/), chargées à la demande | [Conditions de Soundza, section 3.1](https://soundza.com/terms) |
 | `qcm-suspense` | Piano à suspense **généré par IA** avec [Soundza](https://soundza.com/), calé et remis au niveau | [Conditions de Soundza, section 3.1](https://soundza.com/terms) ; ne pas s'en servir pour entraîner un modèle d'IA |
-| `qcm-armies`, `qcm-prelude`, `qcm-volatile`, `qcm-crypto`, `qcm-child`, `qcm-heroic`, `qcm-achilles`, `qcm-clash`, `qcm-crusade`, `qcm-faceoff`, `qcm-lead`, `qcm-hitman`, `qcm-teeth`, `qcm-getaway`, `qcm-chase`, `qcm-legend`, `qcm-reality`, `qcm-crisis`, `qcm-nerves`, `qcm-colossus`, `qcm-rising`, `qcm-launch`, `qcm-exotic`, `qcm-defense` | Extraits de 45 s, mis au niveau et bouclés, de « Five Armies », « Prelude and Action », « Volatile Reaction », « Crypto », « Darkest Child », « Heroic Age », « Achilles », « Clash Defiant », « Crusade », « Faceoff », « Take the Lead », « Hitman », « Clenched Teeth », « Mistake the Getaway », « Chase », « Truth of the Legend », « Hiding Your Reality », « Crisis », « Nerves », « Colossus », « Rising Game », « At Launch », « Exotic Battle » et « Failing Defense », [Kevin MacLeod (incompetech.com)](https://incompetech.com/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `qcm-armies`, `qcm-volatile`, `qcm-heroic`, `qcm-clash`, `qcm-faceoff`, `qcm-getaway`, `qcm-legend`, `qcm-colossus`, `qcm-exotic` | Extraits de 45 s, mis au niveau et bouclés, de « Five Armies », « Volatile Reaction », « Heroic Age », « Clash Defiant », « Faceoff », « Mistake the Getaway », « Truth of the Legend », « Colossus » et « Exotic Battle », [Kevin MacLeod (incompetech.com)](https://incompetech.com/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `qcm-stress` | Extrait de 48 s d'une musique **générée par IA** avec [Soundza](https://soundza.com/), mis en boucle | [Conditions de Soundza, section 3.1](https://soundza.com/terms) |
+| `qcm-rebours-2`, `qcm-choix`, `qcm-finale`, `qcm-ebauche-*`, `juste-*`, `rate-*`, `debut-*`, `fin-*` | Musiques et bruitages **générés par IA** avec Sound, pour ce site (branche `GPT-Certif-Cloud`), coupés, mis au niveau et, pour les musiques, mis en boucle | Créés pour le projet |
 | Tous les autres | [VSCO 2 Community Edition](https://versilian-studios.com/vsco-community/), Versilian Studios, en partie par le paquet npm `tiny-orchestra` | CC0 1.0 |
 
 L'orchestre joué par-dessus la boucle, le nocturne de la correction et les bruitages sont écrits dans `src/sound.js`.
@@ -16,9 +18,9 @@ Touches : piano et harpe ci-dessus ; les autres instruments (`n-*`) viennent de 
 
 Entrée dans un bâtiment (`entree-*`) : notes de FluidR3_GM (CC BY 3.0, comme ci-dessus) montées en petits carillons.
 
-Voix des leçons en vidéo (`videos/*.mp3`), une femme et un homme : **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (licence Apache 2.0). Ce sont des voix inventées, qui n'imitent personne. Exception : `modeles-femme.mp3`, **générée par IA** avec [Soundza](https://soundza.com/) ([conditions, section 3.1](https://soundza.com/terms) ; ne pas s'en servir pour entraîner un modèle d'IA).
+Voix des leçons en vidéo (`videos/*.mp3`), une femme et un homme : **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (licence Apache 2.0). Ce sont des voix inventées, qui n'imitent personne.
 
-Bruit des rideaux à la fin des vidéos (`videos/rideau.mp3`) : [Vorhang_Close_Open_Slow](https://freesound.org/people/Maestro_Himself/sounds/715900) de Maestro_Himself et, en fond, [Curtains Textile Texture](https://freesound.org/people/RutgerMuller/sounds/51140) de RutgerMuller, trouvés avec Openverse, tous deux en CC0. Coupés, adoucis, et suivis de deux notes calculées pour le site.
+Fermeture des rideaux à la fin des vidéos (`videos/rideau.mp3`) : sept notes de cordes pincées montées pour le site, « Sur la pointe des pieds ». Violons pincés de FluidR3_GM (Frank Wen, CC BY 3.0, comme ci-dessus) et, pour la dernière note grave, VSCO 2 Community Edition (CC0).
 
 ## Sources possibles
 
