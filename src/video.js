@@ -84,10 +84,10 @@ globalThis.VIDEO = (() => {
     load() {} removeAttribute() {}
   }
 
-  function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo' } = {}) {
+  function monte(el, V, { mur, vitesse = 1, choisit, volume = 1, choisitVol, sousTitres = false, choisitST, lance, suites = [], titre = 'La leçon en vidéo', reprise = 0, retient } = {}) {
     const fini = V.duree, affiche = V.plans[1] ? V.plans[1].t - 0.05 : fini;
     el.innerHTML = `<div class="vp affiche" data-sfx="none" tabindex="0" role="group" aria-label="${e(titre)}">
-      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<span>${e(p.mot)}</span>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
+      <div class="v-ecran"><div class="v-toile"><canvas class="v-mur"></canvas><div class="v-pluie" aria-hidden="true"></div>${V.plans.some((p) => p.fond) ? `<div class="v-fond" aria-hidden="true">${[...new Set(V.plans.map((p) => p.fond).filter(Boolean))].map((d) => `<div data-decor="${d}">${T.fond(d)}</div>`).join('')}</div>` : ''}<p class="v-chap" aria-hidden="true"${V.plans[0].mot ? ' hidden' : ''}></p>${V.plans[0].mot ? `<div class="v-mots" aria-hidden="true"><div>${V.plans.filter((p) => p.mot).map((p) => `<button type="button" tabindex="-1" data-t="${p.t}">${e(p.mot)}</button>`).join('')}</div></div>` : ''}${V.plans.map((p) => `<div class="v-plan${p.fond ? ' v-scene' : ''}${['g', 'd'].map((c) => (p.qui?.some((x) => x.cote === c) ? ' a-' + c : '')).join('')}">${dessine(p)}</div>${p.qui?.length ? `<div class="v-qui">${acteurs(p)}</div>` : ''}`).join('')}</div>
         <button class="v-go"><i>${ICO.joue}</i><span>${e(titre)} <b>${mmss(fini)}</b></span></button>
         <div class="v-apres" hidden>${suites.map(([nom], k) => `<button class="btn${k ? '' : ' pri'}" data-suite="${k}">${e(nom)}</button>`).join('')}<button class="btn" data-v="revoir">Revoir</button></div></div>
       <p class="v-msg" role="status" hidden></p><p class="v-st"></p>
@@ -167,14 +167,19 @@ globalThis.VIDEO = (() => {
     }
     const pause = () => son.pause();
     const bascule = () => (son.paused || !son.src ? lit() : pause());
+    /* D'une partie à l'autre : on touche son nom dans le bandeau, ou Page préc. et Page suiv. */
+    const aller = (t) => { vers(t + 0.01); if (son.paused) lit(); }, voisine = (s) => { const t = son.src ? son.currentTime : voulu, i = V.plans.findLastIndex((p) => p.t <= t + 0.05), p = V.plans[Math.max(0, Math.min(V.plans.length - 1, i + (s < 0 && t - V.plans[i].t > 3 ? 0 : s)))]; aller(p.t); };
     const vers = (t) => { vp.classList.remove('affiche'); drap?.pause(); avant = t; voulu = Math.max(0, Math.min(fini - 0.05, t)); if (son.readyState) son.currentTime = voulu; go.hidden = true; apres.hidden = true; montre(voulu); heure(voulu); };
     const etat = () => { const joue = !son.paused; vp.classList.toggle('joue', joue); pp.innerHTML = joue ? ICO.pause : ICO.joue; pp.setAttribute('aria-label', joue ? 'Pause' : 'Lire'); cancelAnimationFrame(image); if (joue) { tourne(); navigator.wakeLock?.request('screen').then((v) => { verrou = v; }).catch(() => {}); } else { verrou?.release().catch(() => {}); verrou = null; } };
     son.addEventListener('play', etat); son.addEventListener('pause', etat);
-    son.addEventListener('timeupdate', () => { if (document.hidden) return; montre(son.currentTime); heure(son.currentTime); });
-    son.addEventListener('ended', () => { apres.hidden = false; montre(fini); heure(fini); });
+    /* Où l'on en est, gardé toutes les quelques secondes pour reprendre là une prochaine fois ; rien au tout début ni à la fin. */
+    let garde = 0; const marque = () => { if (!son.src) return; const t = son.currentTime; garde = t; retient?.(t > 8 && t < fini - 15 ? Math.round(t) : 0); };
+    son.addEventListener('timeupdate', () => { if (Math.abs(son.currentTime - garde) > 5) marque(); if (document.hidden) return; montre(son.currentTime); heure(son.currentTime); });
+    son.addEventListener('pause', marque);
+    son.addEventListener('ended', () => { apres.hidden = false; montre(fini); heure(fini); retient?.(0); });
     const regle = (v) => { vit = v; son.defaultPlaybackRate = son.playbackRate = v; tous('[data-vit]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.vit === v)); };
 
-    go.onclick = lit; pp.onclick = bascule; toile.onclick = (ev) => { if (!ev.target.closest('a')) bascule(); };
+    go.onclick = lit; pp.onclick = bascule; toile.onclick = (ev) => { const b = ev.target.closest('.v-mots button'); if (b) return aller(+b.dataset.t); if (!ev.target.closest('a')) bascule(); };
     curseur.oninput = () => vers(+curseur.value);
     /* Le volume : un haut-parleur dans la barre, la réglette s'ouvre au-dessus au survol, sans rien agrandir. Un clic coupe le son. Au doigt, les touches du téléphone suffisent : il est caché. */
     const vol = $('.v-vol'); let fort = volume || 1;
@@ -187,11 +192,16 @@ globalThis.VIDEO = (() => {
     const change = () => setTimeout(cadre, 60); document.addEventListener('fullscreenchange', change);
     $('[data-v=revoir]').onclick = () => { vers(0); lit(); };
     tous('[data-suite]').forEach((b) => { b.onclick = async () => { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); suites[+b.dataset.suite][1](); }; });
-    vp.addEventListener('keydown', (ev) => { if (ev.target.closest('button,input') && ev.key === ' ') return; const k = ev.key; if (k === ' ' || k === 'k') bascule(); else if (ev.target.closest('.v-vol')) return; else if (k === 'ArrowRight' && ev.target !== curseur) vers((son.currentTime || voulu) + 5); else if (k === 'ArrowLeft' && ev.target !== curseur) vers((son.currentTime || voulu) - 5); else return; ev.preventDefault(); });
+    vp.addEventListener('keydown', (ev) => { if (ev.target.closest('button,input') && ev.key === ' ') return; const k = ev.key; if (k === ' ' || k === 'k') bascule(); else if (ev.target.closest('.v-vol')) return; else if (k === 'ArrowRight' && ev.target !== curseur) vers((son.currentTime || voulu) + 5); else if (k === 'ArrowLeft' && ev.target !== curseur) vers((son.currentTime || voulu) - 5); else if (k === 'PageDown' || k === 'PageUp') voisine(k === 'PageDown' ? 1 : -1); else return; ev.preventDefault(); });
     const revient = () => { if (document.hidden && muet) pause(); else if (!document.hidden && !son.paused) etat(); }; document.addEventListener('visibilitychange', revient);
 
     regle(vit); titres(sousTitres || muet); cadre(); montre(affiche); document.fonts?.ready.then(() => { if (!mort) defile(); }); st.textContent = ''; phrase = -2; heure(0);
-    return { pause, va: vers, arrete() { mort = true; pause(); drap?.pause(); cancelAnimationFrame(image); ro.disconnect(); document.removeEventListener('fullscreenchange', change); document.removeEventListener('visibilitychange', revient); verrou?.release().catch(() => {}); son.removeAttribute('src'); son.load(); if (url) URL.revokeObjectURL(url); } };
+    if (reprise > 8 && reprise < fini - 15) {
+      voulu = avant = reprise; montre(reprise); heure(reprise); go.querySelector('span').innerHTML = `Reprendre <b>${mmss(reprise)}</b>`;
+      const zero = document.createElement('button'); zero.className = 'btn sm v-zero'; zero.textContent = 'Depuis le début'; go.after(zero);
+      zero.onclick = () => { voulu = avant = 0; zero.remove(); retient?.(0); vers(0); lit(); }; go.addEventListener('click', () => zero.remove(), { once: true }); pp.addEventListener('click', () => zero.remove(), { once: true });
+    }
+    return { pause, va: vers, arrete() { marque(); mort = true; pause(); drap?.pause(); cancelAnimationFrame(image); ro.disconnect(); document.removeEventListener('fullscreenchange', change); document.removeEventListener('visibilitychange', revient); verrou?.release().catch(() => {}); son.removeAttribute('src'); son.load(); if (url) URL.revokeObjectURL(url); } };
   }
   return { monte };
 })();

@@ -13,7 +13,7 @@
 .v-chap[hidden]{display:none}
 .v-mots{position:absolute;left:0;right:0;top:12px;height:34px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent 3%,#000 24%,#000 76%,transparent 97%);mask:linear-gradient(90deg,transparent 3%,#000 24%,#000 76%,transparent 97%);transition:opacity .5s}.v-mots.fini{opacity:0}
 .v-mots>div{position:absolute;left:50%;top:0;display:flex;align-items:center;gap:38px;height:34px;white-space:nowrap;transition:transform .8s cubic-bezier(.5,0,.15,1)}
-.v-mots span{font-size:20px;font-weight:680;letter-spacing:.01em;color:var(--ink-2);opacity:.38;transition:opacity .6s,color .6s,text-shadow .6s}
+.v-mots button{font:inherit;font-size:20px;font-weight:680;letter-spacing:.01em;color:var(--ink-2);opacity:.38;background:none;border:0;padding:0 .2rem;height:34px;cursor:pointer;transition:opacity .6s,color .6s,text-shadow .6s}.v-mots button:hover{opacity:.8}
 .v-mots .ici{opacity:1;color:var(--lampe);text-shadow:0 0 14px rgb(255 170 90/.55)}
 @media(prefers-reduced-motion:reduce){.v-mots *{transition:none!important}}
 .v-plan{position:absolute;inset:54px 30px 24px;display:none;flex-direction:column;justify-content:center;align-items:center;gap:26px;text-align:center}
@@ -309,3 +309,5 @@
 .v-fond:not(.clair)>.la[data-decor=cuisine]{opacity:.4}
 /* Un titre seul passe devant le tableau de clés du hall ou la porte du coffre : le décor se tamise un peu, le titre reste net. */
 .v-fond.clair:has(>.la[data-decor=hall])::after,.v-fond.clair:has(>.la[data-decor=cuisine])::after,.v-fond.clair:has(>.la[data-decor=coffre])::after{opacity:.72}
+/* Reprendre où l'on en était : la sortie « depuis le début » reste à portée. */
+.v-zero{position:absolute;top:54px;right:10px;z-index:4;background:#1b0d38cc}.vp:not(.affiche) .v-zero{display:none}
