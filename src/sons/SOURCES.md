@@ -16,4 +16,12 @@ Touches : piano et harpe ci-dessus ; les autres instruments (`n-*`) viennent de 
 
 Entrée dans un bâtiment (`entree-*`) : notes de FluidR3_GM (CC BY 3.0, comme ci-dessus) montées en petits carillons.
 
-Voix des leçons en vidéo (`videos/*.mp3`) : **générée par IA** avec [Soundza](https://soundza.com/) (synthèse vocale), assemblée et mise au même niveau. [Conditions de Soundza, section 3.1](https://soundza.com/terms) ; ne pas s'en servir pour entraîner un modèle d'IA.
+Voix des leçons en vidéo (`videos/*.mp3`), une femme et un homme : **générées par IA** avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (licence Apache 2.0). Ce sont des voix inventées, qui n'imitent personne. Exception : `modeles-femme.mp3`, **générée par IA** avec [Soundza](https://soundza.com/) ([conditions, section 3.1](https://soundza.com/terms) ; ne pas s'en servir pour entraîner un modèle d'IA).
+
+Bruit des rideaux à la fin des vidéos (`videos/rideau.mp3`) : [Vorhang_Close_Open_Slow](https://freesound.org/people/Maestro_Himself/sounds/715900) de Maestro_Himself et, en fond, [Curtains Textile Texture](https://freesound.org/people/RutgerMuller/sounds/51140) de RutgerMuller, trouvés avec Openverse, tous deux en CC0. Coupés, adoucis, et suivis de deux notes calculées pour le site.
+
+## Sources possibles
+
+Rien ne vient encore de là. À regarder si un son manque.
+
+- [Openverse](https://openverse.org/) : moteur de recherche de sons et d'images sous licence libre ou du domaine public. La licence change d'un fichier à l'autre : la vérifier sur la page d'origine, préférer CC0 ou CC BY, écarter les licences NC et ND, et ajouter le crédit au tableau ci-dessus.

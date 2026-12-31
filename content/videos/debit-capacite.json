@@ -1,0 +1,900 @@
+{
+  "question": "Pourquoi ça bloque, alors qu'on est loin de la limite de requêtes ?",
+  "retenir": "Trouve la caisse qui coince avant d'agir, donne sa part à chacun, et envoie la nuit tout ce qui peut attendre.",
+  "metaphore": "Les caisses d'un supermarché : clients, articles et files.",
+  "termes": [
+    "rate limit",
+    "RPM",
+    "ITPM",
+    "OTPM",
+    "token bucket",
+    "ramp limit",
+    "backpressure",
+    "Message Batches",
+    "noisy neighbor"
+  ],
+  "notions": {
+    "expliquees": [
+      "trois compteurs en parallèle",
+      "ce qui ne compte pas : cache lu et max_tokens",
+      "le seau et la ramp limit",
+      "la contrainte limitante",
+      "un levier par contrainte",
+      "appels simultanés",
+      "file bornée, backpressure, priorités",
+      "Message Batches et ses délais",
+      "reprise partielle par custom_id",
+      "voisin bruyant, part garantie et plafond",
+      "workspaces qui plafonnent",
+      "pointe, marge et plafond de dépense",
+      "le cache comme capacité"
+    ],
+    "renvoyees": {
+      "fiabilite": "que faire quand un appel est refusé",
+      "cout": "la facture",
+      "latence": "l'attente"
+    },
+    "fiche": [
+      "règles propres à Bedrock, Google Cloud et Foundry",
+      "codes d'erreur détaillés",
+      "Rate Limits API et en-têtes",
+      "limites exactes d'un batch",
+      "options refusées par le batch",
+      "weighted fair queuing",
+      "calcul de capacité en sept étapes"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Mardi, dix heures",
+      "mot": "Le problème",
+      "dit": [
+        "Le Raclette Palace prête maintenant son assistant à quarante chalets partenaires.",
+        "Mardi, dix heures : tout le monde est bloqué. L'API répond {quatre cent vingt-neuf|429}, trop d'appels.",
+        "Albert regarde : trois cents requêtes par minute. La limite est à quatre mille. On en est très loin.",
+        "Alors, pourquoi ça bloque ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "40 chalets, tous bloqués",
+          "c": "rose",
+          "a": "",
+          "fin": "trois cents requêtes"
+        },
+        {
+          "t": "barres",
+          "a": "trois cents requêtes",
+          "large": true,
+          "titre": "Requêtes par minute",
+          "items": [
+            {
+              "nom": "Envoyé",
+              "c": "turq",
+              "v": 8,
+              "txt": "300",
+              "a": "trois cents requêtes"
+            },
+            {
+              "nom": "Limite",
+              "c": "violet",
+              "v": 100,
+              "txt": "4 000",
+              "a": "La limite est"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pourquoi ça bloque ?",
+          "c": "jaune",
+          "a": "Alors pourquoi ça"
+        }
+      ]
+    },
+    {
+      "titre": "Trois compteurs à la caisse",
+      "mot": "Rate limit",
+      "couvre": [
+        "les-compteurs"
+      ],
+      "dit": [
+        "Imagine la caisse d'un supermarché. On peut la bloquer de trois façons.",
+        "Trop de clients. Trop d'articles posés sur le tapis. Ou trop de sacs à remplir à la sortie.",
+        "Claude compte pareil, chaque minute. Les requêtes : {r p m|RPM}. Les tokens qui entrent : {i t p m|ITPM}. Les tokens qui sortent : {o t p m|OTPM}. Chacun est un rate limit.",
+        "Nous, on a peu de clients, mais des chariots énormes. Trois cents fois {douze mille|12 000} tokens, ça fait trois millions six cent mille. La limite est à deux millions.",
+        "Le premier compteur plein arrête tout. Même si les deux autres sont vides."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Trop de clients",
+          "fin": "Nous on a",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "titre": "RPM",
+              "txt": "Les clients : requêtes",
+              "a": "Trop de clients"
+            },
+            {
+              "g": "colis",
+              "c": "jaune",
+              "titre": "ITPM",
+              "txt": "Les articles : tokens qui entrent",
+              "a": "Trop d'articles posés"
+            },
+            {
+              "g": "boite",
+              "c": "violet",
+              "titre": "OTPM",
+              "txt": "Les sacs : tokens qui sortent",
+              "a": "Ou trop de"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois façons de bloquer",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trop de clients"
+        },
+        {
+          "t": "terme",
+          "txt": "Rate limit",
+          "sous": "une limite par minute",
+          "c": "jaune",
+          "a": "Chacun est un",
+          "fin": "Nous on a"
+        },
+        {
+          "t": "barres",
+          "a": "Nous on a",
+          "large": true,
+          "titre": "Part de la limite",
+          "items": [
+            {
+              "nom": "RPM",
+              "c": "turq",
+              "v": 5,
+              "txt": "8 %",
+              "a": "Nous on a"
+            },
+            {
+              "nom": "ITPM",
+              "c": "rose",
+              "v": 100,
+              "txt": "180 %",
+              "a": "ça fait trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ce qui ne compte pas",
+      "mot": "Tokens non comptés",
+      "dit": [
+        "Bonne nouvelle : certains articles passent sans être comptés.",
+        "Sur l'API Claude, tout ce qui est relu depuis le cache n'entre pas dans le compteur. Mieux tu te sers du cache, plus tu passes de monde, avec la même limite.",
+        "En revanche, baisser {max tokens|max_tokens} pour économiser du quota, ça ne sert à rien. On compte les sacs vraiment remplis, pas ceux que tu avais préparés."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Relu depuis le cache",
+              "txt": "N'est pas compté",
+              "a": "Sur l'API Claude"
+            },
+            {
+              "g": "regle",
+              "c": "rose",
+              "titre": "Baisser max_tokens",
+              "txt": "Ne libère rien",
+              "a": "En revanche baisser"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Des articles qui passent sans compter",
+          "c": "jaune",
+          "a": "",
+          "fin": "Sur l'API Claude"
+        }
+      ]
+    },
+    {
+      "titre": "Pas tous à la fois",
+      "mot": "Token bucket",
+      "couvre": [
+        "un-seau-pas-une-fenetre"
+      ],
+      "dit": [
+        "Autre surprise. Soixante clients par minute, ça veut dire un par seconde. Pas soixante d'un coup.",
+        "Pense à un seau qui se remplit goutte à goutte. Chaque appel y puise. Si tu le vides d'un trait, il faut attendre. C'est le token bucket.",
+        "Et si tu ouvres d'un coup toutes les caisses ? L'API n'aime pas non plus. Elle limite aussi la vitesse à laquelle tu grandis : la ramp limit.",
+        "Donc étale tes envois, et monte par étapes."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "turq",
+              "titre": "Un par seconde",
+              "txt": "Ça passe",
+              "a": "ça veut dire"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "60 d'un coup",
+              "txt": "Ça bloque",
+              "a": "Pas soixante d'un"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Token bucket",
+          "sous": "un seau qui se remplit goutte à goutte",
+          "c": "jaune",
+          "a": "C'est le token",
+          "fin": "Elle limite aussi"
+        },
+        {
+          "t": "terme",
+          "txt": "Ramp limit",
+          "sous": "grandir par étapes",
+          "c": "violet",
+          "a": "Elle limite aussi"
+        },
+        {
+          "t": "gros",
+          "txt": "60 par minute",
+          "c": "jaune",
+          "a": "",
+          "fin": "ça veut dire"
+        }
+      ]
+    },
+    {
+      "titre": "La caisse qui coince",
+      "mot": "Limite atteinte",
+      "couvre": [
+        "trouver-la-limite-atteinte-en-premier"
+      ],
+      "dit": [
+        "Avant de toucher à quoi que ce soit, trouve la caisse qui coince.",
+        "Prends une requête, et calcule combien chaque compteur en laisse passer. Les clients : quatre mille. Les articles : mille. Les sacs : cinq cents.",
+        "Le plus petit gagne : cinq cents. C'est ta vraie capacité.",
+        "Si tu améliores le cache, les articles passent à deux mille. Et toi, tu restes à cinq cents. Tu as élargi la mauvaise caisse."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Quelle caisse coince ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les clients quatre"
+        },
+        {
+          "t": "barres",
+          "a": "Les clients quatre",
+          "large": true,
+          "titre": "Requêtes possibles par minute",
+          "items": [
+            {
+              "nom": "RPM",
+              "c": "turq",
+              "v": 100,
+              "txt": "4 000",
+              "a": "Les clients quatre"
+            },
+            {
+              "nom": "ITPM",
+              "c": "jaune",
+              "v": 25,
+              "txt": "1 000",
+              "a": "Les articles mille"
+            },
+            {
+              "nom": "OTPM",
+              "c": "rose",
+              "v": 12,
+              "txt": "500",
+              "a": "Les sacs cinq"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Le plus petit",
+          "items": [
+            {
+              "txt": "Ta vraie capacité : 500",
+              "c": "rose",
+              "a": "Le plus petit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le bon levier",
+      "mot": "Levier le moins cher",
+      "couvre": [
+        "lever-la-contrainte-au-moindre-cout"
+      ],
+      "dit": [
+        "À chaque caisse, son remède.",
+        "Trop d'articles ? Sers-toi du cache, et envoie moins de documents.",
+        "Trop de sacs ? Demande des réponses plus courtes.",
+        "Trop de clients, avec des paniers minuscules ? Mets vingt petites demandes dans une seule. Et vérifie qu'il revient bien vingt réponses.",
+        "Commence par ce qui n'abîme pas la qualité. Changer de modèle, c'est en dernier, et avec des tests."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "À chaque caisse, son remède",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trop d'articles"
+        },
+        {
+          "t": "lignes",
+          "a": "Trop d'articles",
+          "items": [
+            {
+              "c": "jaune",
+              "txt": "ITPM plein",
+              "sous": "Cache, moins de documents",
+              "a": "Trop d'articles"
+            },
+            {
+              "c": "violet",
+              "txt": "OTPM plein",
+              "sous": "Réponses plus courtes",
+              "a": "Trop de sacs"
+            },
+            {
+              "c": "turq",
+              "txt": "RPM plein",
+              "sous": "20 demandes en une",
+              "a": "Trop de clients"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Pas assez de caissières",
+      "mot": "Simultanéité",
+      "dit": [
+        "Parfois, tout le monde attend, et pourtant il n'y a aucun {quatre cent vingt-neuf|429}. Là, cherche chez toi.",
+        "Vingt demandes arrivent chaque seconde. Chacune prend quinze secondes. Il t'en faut donc trois cents en même temps.",
+        "Si ton programme n'ouvre que cinquante lignes, la queue s'allonge. Et Claude n'y est pour rien."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "20 par seconde",
+              "sous": "arrivent",
+              "a": "Vingt demandes arrivent"
+            },
+            {
+              "g": "horloge",
+              "c": "jaune",
+              "nom": "15 secondes",
+              "sous": "chacune",
+              "a": "Chacune prend quinze"
+            },
+            {
+              "g": "branche",
+              "c": "violet",
+              "nom": "300 à la fois",
+              "sous": "pas 50",
+              "a": "Il t'en faut"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Personne ne te bloque, et ça attend",
+          "c": "jaune",
+          "a": "",
+          "fin": "Vingt demandes arrivent"
+        }
+      ]
+    },
+    {
+      "titre": "La file d'attente",
+      "mot": "Backpressure",
+      "couvre": [
+        "files-backpressure-et-priorites"
+      ],
+      "dit": [
+        "Et quand il y a vraiment trop de monde ? Il faut choisir qui attend. Sinon, c'est le hasard qui choisit.",
+        "D'abord, une file qui a une fin. Une question posée il y a une minute dans un chat, la personne est déjà partie.",
+        "Ensuite, on le dit à l'entrée : magasin plein, revenez dans vingt secondes. C'est la backpressure.",
+        "Enfin, des caisses prioritaires. Les clients qui attendent en direct passent devant. Mais garde une caisse pour les autres, sinon ils n'avancent jamais."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "D'abord une file",
+          "items": [
+            {
+              "g": "regle",
+              "c": "turq",
+              "titre": "Une fin",
+              "txt": "Pas de file infinie",
+              "a": "D'abord une file"
+            },
+            {
+              "g": "porte",
+              "c": "jaune",
+              "titre": "Le dire à l'entrée",
+              "txt": "« Revenez dans 20 s »",
+              "a": "Ensuite on le"
+            },
+            {
+              "g": "etoile",
+              "c": "violet",
+              "titre": "Des priorités",
+              "txt": "Le direct d'abord",
+              "a": "Enfin des caisses"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui attend ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord une file"
+        },
+        {
+          "t": "terme",
+          "txt": "Backpressure",
+          "sous": "dire « plein » dès l'entrée",
+          "c": "jaune",
+          "a": "C'est la backpressure"
+        }
+      ]
+    },
+    {
+      "titre": "La livraison de nuit",
+      "mot": "Message Batches",
+      "couvre": [
+        "message-batches"
+      ],
+      "dit": [
+        "Et ce qui peut attendre ? On ne le fait pas passer en caisse. On le commande, et on le reçoit plus tard.",
+        "C'est Message Batches. Tu déposes une grande liste de demandes, elles sont traitées en arrière-plan, à moitié prix, et sans toucher au quota de la journée.",
+        "Souvent, c'est prêt en une heure. Mais ça peut prendre vingt-quatre heures, et ce qui n'est pas fini à temps expire.",
+        "Donc si tes rapports sont pour huit heures, avec deux heures de secours, dépose la liste la veille, à six heures du matin."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "à moitié prix",
+          "items": [
+            {
+              "g": "piece",
+              "c": "turq",
+              "titre": "Moitié prix",
+              "txt": "Entrée et sortie",
+              "a": "à moitié prix"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "titre": "Autre quota",
+              "txt": "La journée est libre",
+              "a": "et sans toucher"
+            },
+            {
+              "g": "sablier",
+              "c": "rose",
+              "titre": "Jusqu'à 24 h",
+              "txt": "Puis ça expire",
+              "a": "Mais ça peut"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Message Batches",
+          "sous": "commander, recevoir plus tard",
+          "c": "jaune",
+          "a": "C'est Message Batches"
+        },
+        {
+          "t": "gros",
+          "txt": "Ce qui peut attendre",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est Message Batches"
+        }
+      ]
+    },
+    {
+      "titre": "Les colis manquants",
+      "mot": "custom_id",
+      "couvre": [
+        "la-reprise-partielle"
+      ],
+      "dit": [
+        "Le matin, les colis arrivent. Dans le désordre. Il faut donc une étiquette sur chacun : le {custom id|custom_id}. Si tu te fies à l'ordre, tu donnes le dossier de l'un à l'autre.",
+        "Et livré ne veut pas dire complet. Sur mille, neuf cent quatre-vingts sont bons, douze ont expiré, huit sont coupés.",
+        "Ne recommande pas les mille. Recommande les vingt qui manquent."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "1 000 demandes",
+          "a": "Sur mille neuf",
+          "items": [
+            {
+              "txt": "980 bonnes",
+              "v": 80,
+              "c": "turq",
+              "a": "Sur mille neuf"
+            },
+            {
+              "txt": "20 à refaire",
+              "v": 20,
+              "c": "rose",
+              "a": "douze ont expiré"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "custom_id",
+          "sous": "une étiquette par demande",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "Le chariot du voisin",
+      "mot": "Noisy neighbor",
+      "couvre": [
+        "plusieurs-tenants-un-seul-quota"
+      ],
+      "dit": [
+        "Revenons à mardi, dix heures. Albert trouve enfin : un seul chalet est en train d'importer trente mille fiches.",
+        "Un client, avec un chariot sans fin. Et trente-neuf autres derrière. On appelle ça un noisy neighbor, un voisin bruyant.",
+        "Un plus gros quota ? Il le remplirait aussi.",
+        "La vraie réponse : une part garantie pour chacun. S'il reste de la place, on peut emprunter celle des autres. Dès qu'ils reviennent, on la rend.",
+        "C'est ta gateway qui compte, et elle compte en tokens. Pas en clients."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "Mardi, 10 h",
+          "a": "un seul",
+          "fin": "La vraie réponse",
+          "items": [
+            {
+              "txt": "un chalet",
+              "v": 92,
+              "c": "rose",
+              "a": "un seul"
+            },
+            {
+              "txt": "39",
+              "v": 8,
+              "c": "turq",
+              "a": "Et trente neuf"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que s'est-il passé, mardi ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "un seul"
+        },
+        {
+          "t": "terme",
+          "txt": "Noisy neighbor",
+          "sous": "un client qui prend toute la place",
+          "c": "rose",
+          "a": "On appelle ça",
+          "fin": "La vraie réponse"
+        },
+        {
+          "t": "cartes",
+          "a": "La vraie réponse",
+          "items": [
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "titre": "Une part garantie",
+              "txt": "Toujours à toi",
+              "a": "La vraie réponse"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "La place libre",
+              "txt": "Empruntée, puis rendue",
+              "a": "S'il reste de"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "C'est ta gateway",
+          "items": [
+            {
+              "txt": "La gateway compte les tokens",
+              "c": "violet",
+              "a": "C'est ta gateway"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Créer dix magasins ?",
+      "mot": "Portée des limites",
+      "couvre": [
+        "ou-sont-posees-les-limites"
+      ],
+      "dit": [
+        "Et si on créait dix espaces de travail, pour avoir dix quotas ? Non. La limite appartient à toute l'entreprise.",
+        "Un workspace peut avoir un plafond. Il empêche de trop prendre. Il ne réserve rien à personne.",
+        "Et il y a une autre limite, qu'on oublie : la dépense du mois. Si elle est atteinte, tout s'arrête. Et rappeler ne sert à rien."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "maison",
+              "c": "rose",
+              "titre": "Dix workspaces",
+              "txt": "Toujours un seul quota",
+              "a": ""
+            },
+            {
+              "g": "mur",
+              "c": "violet",
+              "titre": "Un plafond",
+              "txt": "Limite, sans réserver",
+              "a": "Un workspace peut"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "La dépense du mois",
+              "txt": "Atteinte, tout s'arrête",
+              "a": "Et il y"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Préparer la raclette party",
+      "mot": "Planifier la capacité",
+      "couvre": [
+        "planifier-la-capacite-un-calcul-complet"
+      ],
+      "dit": [
+        "Dans six semaines, c'est la raclette party. Albert prévoit.",
+        "Il ne regarde pas la moyenne de la journée, mais la pire minute. Il vise soixante-dix pour cent de la limite, pour garder de la place. Et il vérifie aussi la dépense du mois.",
+        "Puis il imagine un accident : quelqu'un modifie le début du prompt, et le cache ne marche plus. Sans un client de plus, l'entrée est multipliée par six.",
+        "Donc il surveille deux choses : les compteurs, et le cache. Le cache, ce n'est pas seulement de l'argent. C'est de la place."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il ne regarde",
+          "fin": "Puis il imagine",
+          "items": [
+            {
+              "g": "graphe",
+              "c": "rose",
+              "titre": "La pire minute",
+              "txt": "Pas la moyenne",
+              "a": "Il ne regarde"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "titre": "70 %",
+              "txt": "Garder de la place",
+              "a": "Il vise soixante"
+            },
+            {
+              "g": "piece",
+              "c": "violet",
+              "titre": "La dépense",
+              "txt": "Du mois entier",
+              "a": "Et il vérifie"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Raclette party, dans six semaines",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il ne regarde"
+        },
+        {
+          "t": "barres",
+          "a": "Puis il imagine",
+          "large": true,
+          "titre": "Tokens d'entrée comptés, par requête",
+          "items": [
+            {
+              "nom": "Cache",
+              "c": "turq",
+              "v": 17,
+              "txt": "1 500",
+              "a": "Puis il imagine"
+            },
+            {
+              "nom": "Sans",
+              "c": "rose",
+              "v": 100,
+              "txt": "9 000",
+              "a": "Sans un client"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un service reçoit des {quatre cent vingt-neuf|429}. Les tokens qui sortent sont à quatre-vingt-dix-huit pour cent de la limite. Ceux qui entrent, à trente-cinq. Et le cache sert très peu.",
+        "Un : on améliore le cache.",
+        "Deux : on crée trois workspaces.",
+        "Trois : on demande des réponses plus courtes.",
+        "C'est la trois.",
+        "La un est tentante. Un cache qui sert peu, ça saute aux yeux, et la facture baisserait. Mais il agit sur ce qui entre. Et ce qui coince, c'est ce qui sort.",
+        "Quant aux trois workspaces, ils partagent le même quota."
+      ],
+      "silences": {
+        "Trois : on demande des réponses plus courtes.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Des 429. Sortie à 98 % de la limite, entrée à 35 %, cache peu utilisé.",
+          "options": [
+            {
+              "txt": "1. Améliorer le cache",
+              "a": "Un on améliore",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Créer trois workspaces",
+              "a": "Deux on crée",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Des réponses plus courtes",
+              "a": "Trois on demande",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Un mois plus tard, un chalet importe cinquante mille fiches. Elles partent la nuit, à moitié prix. Le matin, personne n'a rien remarqué.",
+        "Retiens la règle : trouve la caisse qui coince avant d'agir, donne sa part à chacun, et envoie la nuit tout ce qui peut attendre."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "50 000 fiches, et aucun blocage",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Trouve la caisse qui coince, donne sa part à chacun, livre la nuit",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "L'appel refusé, et comment bien rappeler.",
+        "Le prix du chariot, pour toute une flotte.",
+        "Et l'attente, du premier mot jusqu'à la fin."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "telephone",
+              "c": "rose",
+              "vers": "fiabilite",
+              "titre": "Fiabilité d'un service Claude",
+              "quoi": "L'appel refusé",
+              "a": "L'appel refusé et"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "vers": "cout",
+              "titre": "Le coût d'une flotte d'agents",
+              "quoi": "Le prix du chariot",
+              "a": "Le prix du"
+            },
+            {
+              "g": "horloge",
+              "c": "turq",
+              "vers": "latence",
+              "titre": "La latence, du premier token à la tâche finie",
+              "quoi": "L'attente",
+              "a": "Et l'attente du"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "L'apprentissage gratiné"
+        }
+      ]
+    }
+  ]
+}

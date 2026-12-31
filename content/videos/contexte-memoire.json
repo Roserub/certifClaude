@@ -1,0 +1,895 @@
+{
+  "question": "Il lui reste de la place : pourquoi l'agent oublie-t-il ce qu'on lui a dit au début ?",
+  "retenir": "Ne sors que ce qui sert, range avant d'étouffer, et note ce qui doit survivre.",
+  "metaphore": "Un plan de travail qu'on range : jeter, résumer, noter dans un carnet, confier ailleurs.",
+  "termes": [
+    "context window",
+    "context rot",
+    "context editing",
+    "compaction",
+    "memory tool",
+    "subagent",
+    "append-only",
+    "preserved thinking"
+  ],
+  "notions": {
+    "expliquees": [
+      "tout ce qui remplit la fenêtre",
+      "context rot : la qualité baisse avant la limite",
+      "l'entrée cumulée grandit comme un carré",
+      "réduire à la source, et dire qu'on a coupé",
+      "peser avant de couper",
+      "isoler dans un subagent",
+      "context editing : rarement et beaucoup",
+      "compaction, et tester le résumé",
+      "memory tool, isolation et entretien",
+      "historique append-only et preserved thinking",
+      "ajouter une consigne à la fin",
+      "effort et remplissage",
+      "le bon mécanisme pour le bon problème"
+    ],
+    "renvoyees": {
+      "decouverte-progressive": "ne sortir les outils qu'au besoin",
+      "prompt-caching": "ne pas repayer la relecture",
+      "multi-agents": "confier le travail à d'autres"
+    },
+    "fiche": [
+      "erreurs 400, 413 et model_context_window_exceeded",
+      "valeurs par défaut des seuils",
+      "deux formes de compaction",
+      "calcul du seuil maximal",
+      "commandes de la memory tool",
+      "path traversal",
+      "modèles concernés par la signature du thinking",
+      "prefix_mismatch_behavior",
+      "effort par message"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La consigne oubliée",
+      "mot": "Le problème",
+      "dit": [
+        "Un agent gère la cave à fromages du Raclette Palace. Le matin, Léon lui écrit : ne commande rien sans mon accord.",
+        "Toute la matinée, il est parfait.",
+        "À quinze heures, il commande trois cents meules. Sans rien demander.",
+        "Albert vérifie : la consigne est toujours là, tout en haut de la conversation. Et il reste de la place.",
+        "Alors, pourquoi il ne la voit plus ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Un agent gère les fromages",
+          "c": "jaune",
+          "a": "",
+          "fin": "ne commande rien"
+        },
+        {
+          "t": "fil",
+          "a": "ne commande rien",
+          "items": [
+            {
+              "qui": "Léon, 9 h",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Ne commande rien sans mon accord.",
+              "a": "ne commande rien"
+            },
+            {
+              "qui": "L'agent, 15 h",
+              "cote": "d",
+              "c": "rose",
+              "txt": "300 meules commandées !",
+              "a": "À quinze heures"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pourquoi ne la voit-il plus ?",
+          "c": "jaune",
+          "a": "Alors pourquoi il"
+        }
+      ]
+    },
+    {
+      "titre": "Le plan de travail",
+      "mot": "Context window",
+      "couvre": [
+        "ce-qui-remplit-la-fenetre"
+      ],
+      "dit": [
+        "Imagine un cuisinier devant son plan de travail. Tout ce qu'il utilise est posé dessus. C'est la context window.",
+        "Il y a ses outils, ses consignes, la conversation. Il y a aussi ses propres réflexions, qui restent là, elles aussi.",
+        "Et surtout, il y a tout ce que les outils lui apportent. Un tableau de stock, puis un autre, puis un autre.",
+        "Au départ, dix mille tokens. Quarante étapes plus tard, {cent vingt-sept mille|127 000}. Personne n'a écrit tout ça. Ce sont des résultats, empilés."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Un plan de travail",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est la context"
+        },
+        {
+          "t": "parts",
+          "titre": "Sur la table, après 40 étapes",
+          "a": "Il y a ses",
+          "items": [
+            {
+              "txt": "outils, consignes",
+              "v": 10,
+              "c": "rose",
+              "a": "Il y a ses"
+            },
+            {
+              "txt": "échanges, réflexions",
+              "v": 16,
+              "c": "violet",
+              "a": "la conversation Il"
+            },
+            {
+              "txt": "résultats d'outils",
+              "v": 74,
+              "c": "jaune",
+              "a": "Et surtout il"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Context window",
+          "sous": "tout ce qui est posé sur la table",
+          "c": "turq",
+          "a": "C'est la context"
+        }
+      ]
+    },
+    {
+      "titre": "Trop de papiers",
+      "mot": "Context rot",
+      "couvre": [
+        "pourquoi-la-qualite-baisse-avant-la-limite"
+      ],
+      "dit": [
+        "La consigne de Léon est toujours sur la table. Sous quarante tableaux de stock.",
+        "Plus la table est encombrée, moins chaque papier attire l'œil. Ça s'appelle le context rot, et ça commence bien avant que la table soit pleine.",
+        "Tu le reconnais à trois signes. Il refait une recherche déjà faite. Il oublie une règle du début. Il s'appuie sur un chiffre périmé.",
+        "Prendre une table plus grande n'y changera rien. Tu auras juste plus de désordre.",
+        "La bonne question n'est pas, est-ce que ça tient ? C'est : de quoi a-t-il besoin, là, maintenant ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il refait une",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "Il refait",
+              "txt": "Une recherche déjà faite",
+              "a": "Il refait une"
+            },
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Il oublie",
+              "txt": "Une règle du début",
+              "a": "Il oublie une"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "titre": "Il se trompe",
+              "txt": "Avec un chiffre périmé",
+              "a": "Il s'appuie sur"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une consigne, sous 40 tableaux",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ça s'appelle le"
+        },
+        {
+          "t": "terme",
+          "txt": "Context rot",
+          "sous": "trop de papiers, moins d'attention",
+          "c": "rose",
+          "a": "Ça s'appelle le"
+        }
+      ]
+    },
+    {
+      "titre": "Relu à chaque étape",
+      "mot": "Budget de tokens",
+      "couvre": [
+        "le-budget-tokens-fois-volume"
+      ],
+      "dit": [
+        "Et ce désordre se paie. À chaque étape, Claude relit toute la table.",
+        "À la fin, il y a {cent vingt-sept mille|127 000} tokens dessus. Mais additionne toutes les relectures de la journée : presque deux millions huit cent mille. Vingt fois plus.",
+        "Double le nombre d'étapes, et tu paies à peu près quatre fois plus.",
+        "Le cache fait baisser le prix de la relecture. Mais les papiers, eux, sont toujours sur la table."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "À la fin",
+          "large": true,
+          "titre": "Tokens, pour 40 étapes (M = million)",
+          "items": [
+            {
+              "nom": "Table",
+              "c": "turq",
+              "v": 5,
+              "txt": "127 000",
+              "a": "À la fin"
+            },
+            {
+              "nom": "Relu",
+              "c": "rose",
+              "v": 100,
+              "txt": "2,7 M",
+              "a": "Mais additionne toutes"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Toute la table, à chaque étape",
+          "c": "jaune",
+          "a": "",
+          "fin": "À la fin"
+        },
+        {
+          "t": "pastilles",
+          "a": "Double le nombre",
+          "items": [
+            {
+              "txt": "2 fois plus d'étapes, 4 fois plus à relire",
+              "c": "jaune",
+              "a": "Double le nombre"
+            },
+            {
+              "txt": "Le cache baisse le prix, pas la place",
+              "c": "violet",
+              "a": "Le cache fait"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ne pas tout sortir",
+      "mot": "Réduire à la source",
+      "couvre": [
+        "reduire-a-la-source",
+        "mesurer-avant-de-couper"
+      ],
+      "dit": [
+        "Albert commence par le plus simple : ne pas poser ce qui ne sert pas.",
+        "L'outil de stock renvoyait trois mille lignes. L'agent en lisait trois. Maintenant, il demande un produit, et il reçoit une ligne.",
+        "S'il faut couper, dis-le : quarante lignes sur trois mille. Sinon, il croira avoir tout vu.",
+        "Un gros fichier ? Laisse-le dans le placard. Claude écrit un petit programme qui va lire dedans, et seul le résultat arrive sur la table.",
+        "Et avant de couper, pèse. Retire un morceau, recompte, et tu sais ce qu'il prend. Souvent, un seul poste prend toute la place."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "L'outil de stock",
+          "large": true,
+          "titre": "Lignes posées sur la table",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "rose",
+              "v": 100,
+              "txt": "3 000",
+              "a": "L'outil de stock"
+            },
+            {
+              "nom": "Après",
+              "c": "turq",
+              "v": 1,
+              "txt": "1",
+              "a": "Maintenant il demande"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ne pose que ce qui sert",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'outil de stock"
+        },
+        {
+          "t": "pastilles",
+          "a": "S'il faut couper",
+          "items": [
+            {
+              "txt": "« 40 lignes sur 3 000 »",
+              "c": "jaune",
+              "a": "S'il faut couper"
+            },
+            {
+              "txt": "Pèse avant de couper",
+              "c": "violet",
+              "a": "Et avant de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Confier au commis",
+      "mot": "Subagents",
+      "couvre": [
+        "isoler-subagents"
+      ],
+      "dit": [
+        "Parfois, il faut vraiment tout lire. Soixante fiches de fournisseurs, pour trouver le moins cher.",
+        "Alors on envoie un commis. Il lit les soixante fiches sur sa propre table, et il revient avec une phrase. C'est un subagent.",
+        "Les fiches ont été lues, et payées. Mais elles ne reviendront pas à chaque étape.",
+        "Il part sans rien savoir de la conversation, donc explique-lui bien. Et si tu as besoin des détails pour décider, une phrase ne suffira pas."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Alors on envoie",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "60 fiches",
+              "sous": "90 000 tokens",
+              "a": "Alors on envoie"
+            },
+            {
+              "g": "claude",
+              "c": "jaune",
+              "nom": "Le commis",
+              "sous": "sur sa table",
+              "a": "Alors on envoie"
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "nom": "Une phrase",
+              "sous": "sur la tienne",
+              "a": "et il revient"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "60 fiches à lire",
+          "c": "jaune",
+          "a": "",
+          "fin": "Alors on envoie"
+        },
+        {
+          "t": "terme",
+          "txt": "Subagent",
+          "sous": "il lit ailleurs, il rend l'essentiel",
+          "c": "turq",
+          "a": "C'est un subagent"
+        }
+      ]
+    },
+    {
+      "titre": "Jeter les épluchures",
+      "mot": "Context editing",
+      "couvre": [
+        "effacer-ou-resumer-ce-qui-reste-dans-la-fenetre",
+        "effacer-context-editing"
+      ],
+      "dit": [
+        "Et ce qui est déjà sur la table ? Première solution : jeter.",
+        "Le tableau de stock de neuf heures ne vaut plus rien à quinze heures. L'API peut effacer ces vieux résultats toute seule. C'est le context editing.",
+        "Les décisions restent, mot pour mot. Et l'agent voit encore qu'il avait posé la question : il peut la reposer.",
+        "Mais chaque nettoyage oblige à relire plein tarif ce qui suit. Donc on ne ramasse pas chaque miette. On nettoie rarement, et beaucoup à la fois.",
+        "Ça sert à y voir clair. Pour la facture, regarde d'abord ailleurs."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "Avant",
+          "a": "",
+          "fin": "C'est le context",
+          "items": [
+            {
+              "txt": "décisions",
+              "v": 25,
+              "c": "turq",
+              "a": ""
+            },
+            {
+              "txt": "vieux tableaux de stock",
+              "v": 75,
+              "c": "rose",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "parts",
+          "titre": "Après",
+          "a": "C'est le context",
+          "items": [
+            {
+              "txt": "décisions",
+              "v": 25,
+              "c": "turq",
+              "a": "C'est le context"
+            },
+            {
+              "txt": "place libre",
+              "v": 75,
+              "c": "violet",
+              "a": "C'est le context"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Context editing",
+          "sous": "jeter les vieux résultats",
+          "c": "jaune",
+          "a": "C'est le context"
+        },
+        {
+          "t": "pastilles",
+          "a": "On nettoie rarement",
+          "items": [
+            {
+              "txt": "Rarement, et beaucoup à la fois",
+              "c": "jaune",
+              "a": "On nettoie rarement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Résumer",
+      "mot": "Compaction",
+      "couvre": [
+        "resumer-compaction",
+        "le-prompt-de-resume-se-teste"
+      ],
+      "dit": [
+        "Deuxième solution : résumer. On remplace toute la matinée par une page, et on continue. C'est la compaction.",
+        "Une agence de voyages l'utilise. Au quatrième message, une cliente signale une allergie aux crustacés. L'agent résume. Et le soir, il lui réserve un plateau de fruits de mer.",
+        "Le résumé était très bien écrit. Il disait juste : la cliente cherche un bon restaurant.",
+        "Résume la conversation, ça ne suffit pas. Dis ce qui doit survivre : la santé, le budget, les dates, les refus, mot pour mot.",
+        "Et teste-le sur de vraies conversations. Compte ce qui manque. D'abord ne rien perdre, ensuite raccourcir."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "Au quatrième message",
+          "items": [
+            {
+              "qui": "La cliente",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Je suis allergique aux crustacés.",
+              "a": "Au quatrième message"
+            },
+            {
+              "qui": "Le résumé",
+              "cote": "d",
+              "c": "jaune",
+              "txt": "La cliente cherche un bon restaurant.",
+              "a": "Il disait juste"
+            },
+            {
+              "qui": "Le soir",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Plateau de fruits de mer réservé !",
+              "a": "Et le soir"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une matinée, en une page",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est la compaction"
+        },
+        {
+          "t": "terme",
+          "txt": "Compaction",
+          "sous": "le passé devient un résumé",
+          "c": "violet",
+          "a": "C'est la compaction",
+          "fin": "Dis ce qui"
+        },
+        {
+          "t": "pastilles",
+          "a": "Dis ce qui",
+          "items": [
+            {
+              "txt": "Dis ce qui doit survivre",
+              "c": "jaune",
+              "a": "Dis ce qui"
+            },
+            {
+              "txt": "Compte ce qui manque",
+              "c": "turq",
+              "a": "Compte ce qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Avant que ça déborde",
+      "mot": "Seuil de compaction",
+      "couvre": [
+        "ou-placer-le-seuil"
+      ],
+      "dit": [
+        "Quand faut-il résumer ? Pas au dernier moment.",
+        "Il faut de la place pour la réponse, pour le prochain gros résultat, et pour le résumé lui-même.",
+        "Ni trop tôt : chaque résumé relit toute la table, et ça se paie.",
+        "Et ce calcul donne un maximum, pas un objectif. Une table à moitié vide, c'est une table où on voit clair."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "Garde de la place",
+          "a": "",
+          "items": [
+            {
+              "txt": "la conversation",
+              "v": 62,
+              "c": "violet",
+              "a": ""
+            },
+            {
+              "txt": "réponse",
+              "v": 13,
+              "c": "orange",
+              "a": "Il faut de"
+            },
+            {
+              "txt": "gros résultat",
+              "v": 14,
+              "c": "jaune",
+              "a": "pour le prochain"
+            },
+            {
+              "txt": "résumé",
+              "v": 11,
+              "c": "turq",
+              "a": "et pour le résumé"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le carnet",
+      "mot": "Memory tool",
+      "couvre": [
+        "se-souvenir-memory-tool"
+      ],
+      "dit": [
+        "Le lendemain, l'agent arrive devant une table vide. Il a tout oublié. Un résumé ne passe pas la nuit.",
+        "Il lui faut un carnet, rangé chez toi, qu'il lit en arrivant et qu'il remplit en partant. C'est la memory tool.",
+        "Le carnet s'entretient. Quand un fournisseur change de prix, on remplace la ligne. Si on en ajoute une autre à côté, un jour il lira la mauvaise.",
+        "Et c'est ton code qui tient les carnets. Un par client, et jamais celui du voisin.",
+        "Méfie-toi aussi de ce qu'on y écrit. Un ordre piégé, noté dedans, reviendrait tous les matins."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Quand un fournisseur",
+          "items": [
+            {
+              "g": "plume",
+              "c": "turq",
+              "titre": "Remplacer",
+              "txt": "Pas ajouter à côté",
+              "a": "Quand un fournisseur"
+            },
+            {
+              "g": "cadenas",
+              "c": "violet",
+              "titre": "Un par client",
+              "txt": "Jamais celui du voisin",
+              "a": "Un par client"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Se méfier",
+              "txt": "Un ordre piégé revient chaque matin",
+              "a": "Méfie toi aussi"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le lendemain, une table vide",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est la memory"
+        },
+        {
+          "t": "terme",
+          "txt": "Memory tool",
+          "sous": "un carnet, relu chaque matin",
+          "c": "jaune",
+          "a": "C'est la memory"
+        }
+      ]
+    },
+    {
+      "titre": "Ne rien raturer",
+      "mot": "Append-only",
+      "couvre": [
+        "changer-une-consigne-sans-casser-l-historique",
+        "le-thinking-conserve-impose-un-historique-append-only"
+      ],
+      "dit": [
+        "Albert a une autre idée : couper lui-même les vieux messages, dans son code. Mauvaise idée.",
+        "La conversation, c'est un registre. On ajoute en bas, on ne rature pas. On dit append-only.",
+        "Si on rature une ligne, tout ce qui suit est à relire plein tarif.",
+        "Et il y a pire. Sur les modèles récents, le raisonnement de Claude est signé, avec tout ce qui le précède. C'est le preserved thinking. Change une ligne plus haut, et la signature ne colle plus. La demande peut être refusée.",
+        "Une nouvelle règle à donner ? Écris-la en bas, dans un message system. Et coupe les gros résultats avant de les poser, jamais après."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Si on rature",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Raturer en haut",
+              "txt": "Tout à relire, signature cassée",
+              "a": "Si on rature"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Ajouter en bas",
+              "txt": "Rien n'est perdu",
+              "a": "Écris la en"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un registre, pas un brouillon",
+          "c": "jaune",
+          "a": "",
+          "fin": "On dit append"
+        },
+        {
+          "t": "terme",
+          "txt": "Append-only",
+          "sous": "on ajoute, on ne rature pas",
+          "c": "jaune",
+          "a": "On dit append",
+          "fin": "C'est le preserved"
+        },
+        {
+          "t": "terme",
+          "txt": "Preserved thinking",
+          "sous": "le raisonnement signe ce qui le précède",
+          "c": "violet",
+          "a": "C'est le preserved"
+        }
+      ]
+    },
+    {
+      "titre": "La table d'Albert",
+      "mot": "Choix du mécanisme",
+      "couvre": [
+        "quel-mecanisme-pour-quel-probleme",
+        "l-effort-agit-aussi-sur-le-contexte"
+      ],
+      "dit": [
+        "Voilà donc la nouvelle journée de l'agent.",
+        "Son outil de stock ne donne plus que quelques lignes. Les vieux tableaux partent à la poubelle. Les décisions vont dans le carnet.",
+        "Son effort est bas pour trier, plus haut pour décider. Plus il réfléchit, plus il remplit la table.",
+        "Et les commandes ? L'outil est bloqué, dans le code, tant que Léon n'a pas dit oui.",
+        "Parce qu'une table bien rangée aide à ne pas oublier. Elle ne le garantit pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Son outil de",
+          "items": [
+            {
+              "g": "filtre",
+              "c": "turq",
+              "titre": "Moins poser",
+              "txt": "Quelques lignes",
+              "a": "Son outil de"
+            },
+            {
+              "g": "poubelle",
+              "c": "violet",
+              "titre": "Jeter",
+              "txt": "Les vieux tableaux",
+              "a": "Les vieux tableaux"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Noter",
+              "txt": "Les décisions",
+              "a": "Les décisions vont"
+            },
+            {
+              "g": "cadenas",
+              "c": "rose",
+              "titre": "Bloquer",
+              "txt": "La commande, dans le code",
+              "a": "L'outil est bloqué"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une nouvelle journée",
+          "c": "jaune",
+          "a": "",
+          "fin": "Son outil de"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une cliente revient un mois plus tard dans l'agence de voyages. Nouvelle conversation. L'agent lui redemande ses allergies, et elle est agacée.",
+        "Un : on améliore les consignes de la compaction.",
+        "Deux : on prend un modèle avec une plus grande fenêtre.",
+        "Trois : on note ses allergies avec la memory tool.",
+        "C'est la trois.",
+        "La compaction est tentante, on vient de voir qu'elle peut garder une allergie. Mais un résumé vit dans sa conversation. Quand elle se ferme, il disparaît avec.",
+        "Et une plus grande table, le lendemain, est tout aussi vide."
+      ],
+      "silences": {
+        "Trois : on note ses allergies avec la memory tool.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Un mois plus tard, nouvelle conversation : l'agent redemande les allergies.",
+          "options": [
+            {
+              "txt": "1. Une meilleure compaction",
+              "a": "Un on améliore",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Une plus grande fenêtre",
+              "a": "Deux on prend",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. La memory tool",
+              "a": "Trois on note",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Ce soir-là, l'agent a encore voulu commander des meules. Il s'est arrêté, et il a demandé à Léon.",
+        "Retiens la règle : ne sors que ce qui sert, range avant d'étouffer, et note ce qui doit survivre."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "qui": "L'agent",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Léon, je commande 300 meules ?",
+              "a": ""
+            },
+            {
+              "qui": "Léon",
+              "cote": "g",
+              "c": "turq",
+              "txt": "30 suffiront.",
+              "a": "et il a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Ne sors que ce qui sert, range à temps, note ce qui doit survivre",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le placard, qu'on n'ouvre qu'au bon moment.",
+        "La relecture, et comment ne pas la repayer.",
+        "Et le commis, quand il y en a toute une équipe."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "boite",
+              "c": "violet",
+              "vers": "decouverte-progressive",
+              "titre": "Découverte progressive ou tout charger",
+              "quoi": "Le placard",
+              "a": "Le placard qu'on"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "vers": "prompt-caching",
+              "titre": "Prompt caching et emballage réutilisable",
+              "quoi": "La relecture",
+              "a": "La relecture et"
+            },
+            {
+              "g": "ruche",
+              "c": "turq",
+              "vers": "multi-agents",
+              "titre": "Orchestrateur et subagents",
+              "quoi": "Le commis et son équipe",
+              "a": "Et le commis"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Fais fondre l'ignorance"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,894 @@
+{
+  "question": "Une réponse qui montre sa source peut-elle quand même être fausse ?",
+  "retenir": "Fais montrer la phrase, vérifie qu'elle prouve et qu'elle est à jour, et accepte un : je ne sais pas.",
+  "metaphore": "Un journaliste qui doit montrer la phrase de son témoin.",
+  "termes": [
+    "grounding",
+    "Citations",
+    "groundedness",
+    "calibré",
+    "recall",
+    "precision",
+    "MRR",
+    "golden set",
+    "oracle context"
+  ],
+  "notions": {
+    "expliquees": [
+      "ancré ne veut pas dire vrai",
+      "Citations de l'API : pointeur valide",
+      "citation exacte et conclusion fausse",
+      "citations et schéma JSON incompatibles",
+      "séparer sources, déductions et manques",
+      "signaux de confiance et calibration",
+      "seuil d'abstention selon le coût",
+      "recall, precision, MRR",
+      "golden set avec des questions sans réponse",
+      "suivre le bon passage",
+      "oracle context",
+      "lire ce que chaque étape a reçu"
+    ],
+    "renvoyees": {
+      "rag": "choisir les bonnes pages",
+      "evals": "construire les questions témoins",
+      "diagnostic": "les enquêtes plus longues"
+    },
+    "fiche": [
+      "types de pointeurs des citations",
+      "nDCG",
+      "règles de mélange des blocs search_result",
+      "Managed Agents et citations",
+      "tableau complet des symptômes",
+      "answer relevance",
+      "extraits recopiés au-delà de 20 000 tokens"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Faux, avec la preuve",
+      "mot": "Le problème",
+      "couvre": [
+        "ancre-ne-veut-pas-dire-vrai"
+      ],
+      "dit": [
+        "Une serveuse du Raclette Palace demande : j'ai droit à combien de jours de congé ?",
+        "L'assistant répond vingt-cinq, avec un lien vers le règlement. Elle clique. La page dit bien vingt-cinq.",
+        "Et c'est faux. Cette page a trois ans. Aujourd'hui, c'est vingt-sept.",
+        "Albert n'y comprend rien : il a pourtant montré sa source.",
+        "Alors, une réponse qui montre sa source peut quand même être fausse ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Combien de jours de congé ?",
+          "c": "turq",
+          "a": "",
+          "fin": "L'assistant répond vingt"
+        },
+        {
+          "t": "mail",
+          "a": "L'assistant répond vingt",
+          "de": "L'assistant",
+          "lignes": [
+            {
+              "txt": "25 jours de congé.",
+              "a": "L'assistant répond vingt",
+              "mal": "Et c'est faux"
+            },
+            {
+              "txt": "Source : règlement interne, 2023",
+              "a": "avec un lien"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une source, et pourtant faux ?",
+          "c": "jaune",
+          "a": "Alors une réponse"
+        }
+      ]
+    },
+    {
+      "titre": "Le journaliste et son témoin",
+      "mot": "Grounding",
+      "dit": [
+        "Pense à un journaliste sérieux. Il n'écrit rien sans un témoin. Pour Claude, c'est pareil : chaque phrase s'appuie sur un passage qu'on lui a donné. C'est le grounding, l'ancrage.",
+        "Mais ça fait deux questions, pas une.",
+        "Est-ce que le journaliste a bien rapporté ce que dit le témoin ? Et est-ce que le témoin dit vrai ?",
+        "Notre assistant a bien rapporté. C'est le témoin qui était périmé. Et ça, on le corrige dans les documents, pas dans Claude."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Est ce que",
+          "items": [
+            {
+              "g": "plume",
+              "c": "turq",
+              "titre": "Bien rapporté ?",
+              "txt": "Oui",
+              "a": "Est ce que"
+            },
+            {
+              "g": "calendrier",
+              "c": "rose",
+              "titre": "Le témoin dit vrai ?",
+              "txt": "Non, page de 2023",
+              "a": "Et est ce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pas un mot sans témoin",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est le grounding"
+        },
+        {
+          "t": "terme",
+          "txt": "Grounding",
+          "sous": "chaque phrase s'appuie sur un passage",
+          "c": "jaune",
+          "a": "C'est le grounding"
+        }
+      ]
+    },
+    {
+      "titre": "Montrer la phrase",
+      "mot": "Citations",
+      "couvre": [
+        "les-citations-de-l-api"
+      ],
+      "dit": [
+        "Au début, Albert avait juste écrit : cite tes sources. Claude citait. Parfois une page qui n'existait pas.",
+        "L'API a une fonction pour ça : Citations. Tu donnes tes documents, et chaque phrase revient avec un pointeur vers l'endroit exact.",
+        "Le texte cité est découpé par l'API elle-même, dans ton document. Il ne peut pas être inventé.",
+        "Donne-lui des petits blocs. Un paragraphe, ça se vérifie d'un coup d'œil. Deux pages, personne ne les relit."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "« Cite tes sources »",
+          "c": "rose",
+          "a": "",
+          "fin": "Tu donnes tes"
+        },
+        {
+          "t": "chaine",
+          "a": "Tu donnes tes",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Tes documents",
+              "sous": "en petits blocs",
+              "a": "Tu donnes tes"
+            },
+            {
+              "g": "claude",
+              "c": "jaune",
+              "nom": "Une phrase",
+              "sous": "de la réponse",
+              "a": "et chaque phrase"
+            },
+            {
+              "g": "cible",
+              "c": "turq",
+              "nom": "L'endroit exact",
+              "sous": "copié par l'API",
+              "a": "vers l'endroit exact"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Citations",
+          "sous": "un pointeur toujours valide",
+          "c": "jaune",
+          "a": "L'API a une"
+        }
+      ]
+    },
+    {
+      "titre": "Exact, mais ça ne prouve rien",
+      "mot": "Groundedness",
+      "dit": [
+        "Donc tout est réglé ? Non.",
+        "Le témoin dit : j'ai vu une voiture rouge près de l'hôtel. Le journaliste titre : le voleur roule en voiture rouge.",
+        "La citation est exacte. La conclusion ne suit pas.",
+        "Il faut donc mesurer autre chose : la part des phrases qui sont vraiment soutenues par leur passage. C'est la groundedness.",
+        "Quelqu'un relit un échantillon, ou un deuxième modèle le fait, une fois qu'on a vérifié qu'il juge bien."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "Le témoin dit",
+          "items": [
+            {
+              "qui": "Le témoin",
+              "cote": "g",
+              "c": "turq",
+              "txt": "J'ai vu une voiture rouge près de l'hôtel.",
+              "a": "Le témoin dit"
+            },
+            {
+              "qui": "Le titre",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Le voleur roule en voiture rouge.",
+              "a": "Le journaliste titre",
+              "mal": "La conclusion ne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tout est réglé ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le témoin dit"
+        },
+        {
+          "t": "terme",
+          "txt": "Groundedness",
+          "sous": "la part des phrases vraiment soutenues",
+          "c": "jaune",
+          "a": "C'est la groundedness"
+        }
+      ]
+    },
+    {
+      "titre": "Quand ça coince",
+      "mot": "Limites des citations",
+      "couvre": [
+        "les-limites-a-connaitre"
+      ],
+      "dit": [
+        "Deux jours plus tard, Albert veut les citations, et en même temps une réponse en JSON, avec un schéma strict. L'API refuse.",
+        "Il faut choisir. Soit deux appels, un pour les preuves, un pour le format. Soit une ligne par champ, avec sa citation, et ton code range tout.",
+        "Et ses vieux contrats scannés ? Ce sont des photos. Il n'y a pas de texte à citer. Il faut d'abord faire lire les lettres par une machine."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Citations + schéma JSON",
+              "txt": "Refusé dans le même appel",
+              "a": ""
+            },
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "Deux appels",
+              "txt": "Les preuves, puis le format",
+              "a": "Soit deux appels"
+            },
+            {
+              "g": "ecran",
+              "c": "violet",
+              "titre": "Un scan",
+              "txt": "Extraire le texte d'abord",
+              "a": "Et ses vieux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "On n'a pas pu confirmer",
+      "mot": "Incertitude",
+      "couvre": [
+        "dire-ce-qu-on-ne-sait-pas"
+      ],
+      "dit": [
+        "Un bon journaliste sait aussi écrire : nous n'avons pas pu le confirmer.",
+        "Léon demande si on rembourse un repas avec un client. Une bonne réponse a trois morceaux.",
+        "Ce que dit la source : vingt-cinq euros par repas. Ce qui manque : elle ne parle pas des clients. Et ce qu'on en conclut : je ne peux pas confirmer.",
+        "Pour l'obtenir, écris à Claude qu'il a le droit de ne pas savoir. Et si deux sources se contredisent, qu'il le dise, au lieu d'en choisir une en silence."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "« Pas pu le confirmer »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce que dit"
+        },
+        {
+          "t": "cartes",
+          "a": "Ce que dit",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "La source dit",
+              "txt": "25 euros par repas",
+              "a": "Ce que dit"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "titre": "Il manque",
+              "txt": "Le repas avec un client",
+              "a": "Ce qui manque"
+            },
+            {
+              "g": "pause",
+              "c": "violet",
+              "titre": "Je conclus",
+              "txt": "Je ne peux pas confirmer",
+              "a": "Et ce qu'on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Sûr à 95 %",
+      "mot": "Calibration",
+      "couvre": [
+        "les-signaux-de-confiance"
+      ],
+      "dit": [
+        "Albert a une idée : demander à Claude s'il est sûr de lui. Il répond : à quatre-vingt-quinze pour cent.",
+        "Albert vérifie sur de vraies questions. Quand Claude dit quatre-vingt-quinze, il a raison soixante-dix fois sur cent.",
+        "Un chiffre qui tient sa promesse, on dit qu'il est calibré. Celui-là ne l'est pas.",
+        "Croise plutôt trois indices. Un document parle bien du sujet. La phrase suit le document. Et ton code retrouve le montant dans le texte cité."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Tu es sûr de toi ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il répond à"
+        },
+        {
+          "t": "barres",
+          "a": "Il répond à",
+          "fin": "Croise plutôt trois",
+          "large": true,
+          "titre": "Sur 100 réponses",
+          "items": [
+            {
+              "nom": "Promis",
+              "c": "rose",
+              "v": 95,
+              "txt": "95",
+              "a": "Il répond à"
+            },
+            {
+              "nom": "Réel",
+              "c": "turq",
+              "v": 70,
+              "txt": "70",
+              "a": "il a raison"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Calibré",
+          "sous": "le chiffre tient sa promesse",
+          "c": "jaune",
+          "a": "on dit qu'il",
+          "fin": "Croise plutôt trois"
+        },
+        {
+          "t": "cartes",
+          "a": "Croise plutôt trois",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "violet",
+              "titre": "Un document",
+              "txt": "en parle",
+              "a": "trois indices"
+            },
+            {
+              "g": "lien",
+              "c": "turq",
+              "titre": "La phrase",
+              "txt": "suit le document",
+              "a": "La phrase suit"
+            },
+            {
+              "g": "code",
+              "c": "jaune",
+              "titre": "Le montant",
+              "txt": "est dans le texte cité",
+              "a": "Et ton code"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quand se taire ?",
+      "mot": "Seuil d'abstention",
+      "couvre": [
+        "choisir-le-seuil-d-abstention"
+      ],
+      "dit": [
+        "Reste à choisir : en dessous de quelle note on se tait, et on passe la question à un humain ?",
+        "Passer la main coûte quatre euros. Une réponse fausse, quarante. Albert compte, sur mille questions.",
+        "S'il répond toujours : {sept mille deux cents|7 200} euros. S'il se tait de temps en temps : {trois mille trois cents|3 280}. S'il se tait souvent : {deux mille|2 040}. Ici, la prudence gagne.",
+        "Mais pour la couleur d'une nappe, une erreur ne coûte que dix euros. Et là, c'est le réglage du milieu qui gagne.",
+        "Le bon seuil dépend donc du prix d'une erreur. C'est le métier qui décide, pas le modèle."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "S'il répond toujours",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "titre": "Passer la main",
+              "txt": "4 euros",
+              "a": ""
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Se tromper",
+              "txt": "40 euros",
+              "a": "Une réponse fausse"
+            }
+          ]
+        },
+        {
+          "t": "barres",
+          "a": "S'il répond toujours",
+          "large": true,
+          "titre": "Coût pour 1 000 questions, en euros",
+          "items": [
+            {
+              "nom": "Toujours",
+              "c": "rose",
+              "v": 100,
+              "txt": "7 200",
+              "a": "S'il répond toujours"
+            },
+            {
+              "nom": "Parfois",
+              "c": "orange",
+              "v": 46,
+              "txt": "3 280",
+              "a": "S'il se tait de"
+            },
+            {
+              "nom": "Prudent",
+              "c": "turq",
+              "v": 28,
+              "txt": "2 040",
+              "a": "S'il se tait souvent"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Mais pour la",
+          "items": [
+            {
+              "txt": "Erreur à 10 euros : « Parfois » gagne",
+              "c": "orange",
+              "a": "Mais pour la"
+            },
+            {
+              "txt": "Le prix d'une erreur fixe le seuil",
+              "c": "jaune",
+              "a": "Le bon seuil"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les bons témoins",
+      "mot": "Métriques par étape",
+      "couvre": [
+        "une-metrique-par-etape"
+      ],
+      "dit": [
+        "Et si l'erreur vient de plus tôt ? Des témoins qu'on a appelés ?",
+        "Quatre personnes ont tout vu. Le journaliste en appelle cinq. Trois sont dans les quatre.",
+        "Trois trouvés sur quatre : c'est le recall. A-t-on oublié quelqu'un ?",
+        "Trois utiles sur cinq appelés : c'est la precision. A-t-on dérangé des gens pour rien ?",
+        "Et le premier bon témoin était le deuxième appelé. Ça, c'est le {m r r|MRR} : est-ce qu'il arrive vite ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "4 témoins, 5 appels",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trois trouvés sur"
+        },
+        {
+          "t": "cartes",
+          "a": "Trois trouvés sur",
+          "items": [
+            {
+              "g": "cible",
+              "c": "turq",
+              "titre": "Recall : 3 sur 4",
+              "txt": "En a-t-on oublié ?",
+              "a": "Trois trouvés sur"
+            },
+            {
+              "g": "filtre",
+              "c": "violet",
+              "titre": "Precision : 3 sur 5",
+              "txt": "Dérangés pour rien ?",
+              "a": "Trois utiles sur"
+            },
+            {
+              "g": "eclair",
+              "c": "jaune",
+              "titre": "MRR : 2e appelé",
+              "txt": "Arrive-t-il vite ?",
+              "a": "Et le premier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les questions témoins",
+      "mot": "Golden set",
+      "dit": [
+        "Pour calculer ça, il faut connaître les bonnes réponses d'avance.",
+        "Albert prépare donc une liste de vraies questions, avec le bon passage et la bonne réponse. C'est un golden set.",
+        "Il y glisse aussi des questions qui n'ont pas de réponse. Sinon, comment savoir si l'assistant sait se taire ?",
+        "Au début de la recherche, il surveille le recall : un passage oublié, aucun tri ne le fera revenir. À la fin, la precision : chaque passage inutile distrait Claude."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "albert prepare",
+          "items": [
+            {
+              "g": "question",
+              "c": "turq",
+              "titre": "Une vraie question",
+              "txt": "Et son passage",
+              "a": "albert prepare"
+            },
+            {
+              "g": "ok",
+              "c": "jaune",
+              "titre": "La bonne réponse",
+              "txt": "Connue d'avance",
+              "a": "et la bonne"
+            },
+            {
+              "g": "pause",
+              "c": "rose",
+              "titre": "Sans réponse",
+              "txt": "Sait-il se taire ?",
+              "a": "Il y glisse"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Connaître la réponse d'avance",
+          "c": "jaune",
+          "a": "",
+          "fin": "albert prepare"
+        },
+        {
+          "t": "terme",
+          "txt": "Golden set",
+          "sous": "questions et réponses connues",
+          "c": "jaune",
+          "a": "C'est un golden"
+        }
+      ]
+    },
+    {
+      "titre": "Suivre le passage",
+      "mot": "Diagnostic",
+      "couvre": [
+        "diagnostiquer-suivre-le-bon-passage"
+      ],
+      "dit": [
+        "Une réponse est fausse. Ne touche pas au prompt. Prends le passage qui contenait la bonne réponse, et suis-le, comme un colis perdu.",
+        "Est-il dans l'index ? Est-il sorti dans la recherche ? A-t-il été envoyé à Claude ? Est-il dans la réponse ?",
+        "Le dernier endroit où tu le vois te dit où ça casse.",
+        "Il n'est pas dans l'index ? Le document a été mal lu. Il est sorti, mais pas envoyé ? C'est le tri."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Comme un colis perdu",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est il dans"
+        },
+        {
+          "t": "chaine",
+          "a": "Est il dans",
+          "items": [
+            {
+              "g": "etagere",
+              "c": "violet",
+              "nom": "Index",
+              "sous": "rangé ?",
+              "a": "Est il dans"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Recherche",
+              "sous": "sorti ?",
+              "a": "Est il sorti"
+            },
+            {
+              "g": "enveloppe",
+              "c": "orange",
+              "nom": "Claude",
+              "sous": "envoyé ?",
+              "a": "A t il"
+            },
+            {
+              "g": "texte",
+              "c": "turq",
+              "nom": "Réponse",
+              "sous": "utilisé ?",
+              "a": "Est il dans la réponse"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Le dernier endroit",
+          "items": [
+            {
+              "txt": "Le dernier endroit où tu le vois",
+              "c": "jaune",
+              "a": "Le dernier endroit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La page à la main",
+      "mot": "Oracle context",
+      "dit": [
+        "Il y a un test encore plus rapide. Donne à Claude le bon passage, à la main, tout seul. Même question, mêmes consignes. On appelle ça l'oracle context.",
+        "Il répond juste ? Alors Claude sait faire. Cherche avant lui : le passage manquait, ou il était noyé parmi les autres.",
+        "Il répond encore faux ? Là, oui, tu peux revoir les consignes."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "La bonne page, à la main",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il répond juste"
+        },
+        {
+          "t": "terme",
+          "txt": "Oracle context",
+          "sous": "le bon passage, seul",
+          "c": "violet",
+          "a": "On appelle ça"
+        },
+        {
+          "t": "cartes",
+          "a": "Il répond juste",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Juste",
+              "txt": "Cherche avant Claude",
+              "a": "Il répond juste"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Encore faux",
+              "txt": "Revois les consignes",
+              "a": "Il répond encore"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ce qu'il a reçu",
+      "mot": "Hallucination",
+      "couvre": [
+        "quand-la-cause-n-est-pas-le-retrieval"
+      ],
+      "dit": [
+        "Et si le coupable était ailleurs ? Un outil qui renvoie un mauvais prix. Un subagent dont le résumé a oublié une ligne.",
+        "Avant de juger ce qu'une étape a dit, lis ce qu'elle a reçu.",
+        "Et méfie-toi du mot hallucination. Souvent, Claude a inventé parce que la page manquait. Ce n'est pas la cause, c'est la conséquence."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "outils",
+              "c": "orange",
+              "titre": "Un outil",
+              "txt": "Mauvais prix, sans erreur",
+              "a": ""
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "titre": "Un subagent",
+              "txt": "Une ligne oubliée",
+              "a": "Un subagent dont"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Lis ce qu'elle a reçu",
+          "c": "jaune",
+          "a": "Avant de juger",
+          "fin": "Et méfie toi"
+        },
+        {
+          "t": "terme",
+          "txt": "Hallucination",
+          "sous": "souvent la conséquence d'une page absente",
+          "c": "rose",
+          "a": "Et méfie toi"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "En une semaine, les réponses fausses ont doublé. Le modèle n'a pas changé. Les phrases suivent toujours leurs passages. Et le site interne vient de déménager.",
+        "Un : on passe à un modèle plus puissant.",
+        "Deux : on va lire ce que contient vraiment l'index.",
+        "Trois : on envoie plus de passages à Claude.",
+        "C'est la deux.",
+        "La trois est tentante. Mais dans le nouveau site, les tableaux n'ont pas été copiés. Les pages sont vides. En envoyer plus, c'est envoyer plus de vide.",
+        "Et si les phrases suivent bien leurs passages, Claude fait son travail. Ce sont les passages qui sont faux."
+      ],
+      "silences": {
+        "Trois : on envoie plus de passages à Claude.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Deux fois plus d'erreurs. Même modèle, groundedness stable. Le site interne vient de déménager.",
+          "options": [
+            {
+              "txt": "1. Un modèle plus puissant",
+              "a": "Un on passe",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Lire ce que contient l'index",
+              "a": "Deux on va",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Envoyer plus de passages",
+              "a": "Trois on envoie",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert retire la vieille page. La serveuse repose sa question : vingt-sept jours, et la bonne phrase est surlignée.",
+        "Retiens la règle : fais montrer la phrase, vérifie qu'elle prouve et qu'elle est à jour, et accepte un : je ne sais pas."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "",
+          "fin": "Retiens la",
+          "de": "L'assistant",
+          "lignes": [
+            {
+              "txt": "27 jours de congé.",
+              "a": "vingt sept jours"
+            },
+            {
+              "txt": "Source : règlement interne, 2026",
+              "a": "et la bonne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Montre la phrase, vérifie qu'elle prouve, accepte « je ne sais pas »",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les témoins, et comment choisir les bonnes pages.",
+        "Les questions préparées d'avance, pour tester tout le système.",
+        "Et l'enquête, quand la panne se cache sur plusieurs étapes."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "vers": "rag",
+              "titre": "RAG, agentic search ou corpus complet",
+              "quoi": "Les témoins",
+              "a": "Les témoins et"
+            },
+            {
+              "g": "ok",
+              "c": "jaune",
+              "vers": "evals",
+              "titre": "Concevoir un système d'évaluation",
+              "quoi": "Les questions préparées",
+              "a": "Les questions préparées"
+            },
+            {
+              "g": "loupe",
+              "c": "turq",
+              "vers": "diagnostic",
+              "titre": "Diagnostiquer une panne complexe",
+              "quoi": "L'enquête",
+              "a": "Et l'enquête quand"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Savoure le savoir"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,982 @@
+{
+  "question": "Pourquoi Claude donne-t-il trois réponses différentes à la même question ?",
+  "retenir": "Cherche ce que tu n'as pas dit, écris-le avec sa raison, et rejoue aussi ce qui marchait.",
+  "metaphore": "Une commande au restaurant passée par quelqu'un d'autre : ce que tu n'as pas dit, le serveur le devine.",
+  "termes": [
+    "underspecified",
+    "zero-shot",
+    "few-shot",
+    "thinking",
+    "chain-of-thought",
+    "structured outputs",
+    "balises XML",
+    "prefill"
+  ],
+  "notions": {
+    "expliquees": [
+      "prompt sous-spécifié",
+      "les quatre trous : périmètre, format, comportement, cas limites",
+      "dire quoi faire quand la donnée manque",
+      "interdire la décision, pas le sujet",
+      "principe, exemples et conduite par défaut",
+      "donner la raison",
+      "la méthode en quatre étapes",
+      "zero-shot, few-shot et leurs pièges",
+      "thinking et raisonnement demandé",
+      "structured outputs : la forme, pas la vérité",
+      "balises, rôle, découpage",
+      "prix au volume",
+      "vieilles consignes et prefill"
+    ],
+    "renvoyees": {
+      "evals": "rejouer les cas",
+      "garde-fous": "la règle que le code impose",
+      "diagnostic": "savoir si l'information était là"
+    },
+    "fiche": [
+      "reasoning_extraction et modèles concernés",
+      "schema_enforcement_failed",
+      "citations et schéma incompatibles",
+      "strict: true",
+      "tool_choice et temperature",
+      "conditions du calcul avec le cache",
+      "exemples complets de prompts avant et après"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Trois réponses",
+      "mot": "Le problème",
+      "dit": [
+        "Un client écrit au Raclette Palace : mon fromage est en retard, je fais quoi ?",
+        "L'assistant répond : pouvez-vous me donner votre numéro de commande ?",
+        "Le lendemain, même message, et il répond : il arrivera jeudi. Jeudi, sorti de nulle part.",
+        "Le jour d'après : contactez le transporteur.",
+        "Virginie montre les trois à Albert. Laquelle est la bonne ?"
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "items": [
+            {
+              "qui": "Le client",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Mon fromage est en retard, je fais quoi ?",
+              "a": ""
+            },
+            {
+              "qui": "Lundi",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Votre numéro de commande ?",
+              "a": "L'assistant répond pouvez"
+            },
+            {
+              "qui": "Mardi",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Il arrivera jeudi.",
+              "a": "il arrivera jeudi"
+            },
+            {
+              "qui": "Mercredi",
+              "cote": "d",
+              "c": "violet",
+              "txt": "Contactez le transporteur.",
+              "a": "contactez le transporteur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La commande de quelqu'un d'autre",
+      "mot": "Underspecified",
+      "couvre": [
+        "ce-qu-est-un-prompt-sous-specifie"
+      ],
+      "dit": [
+        "Albert relit ses consignes. Il y a deux phrases : tu es un assistant utile, réponds aux questions des clients.",
+        "C'est comme envoyer un ami au restaurant, en lui disant : prends-moi un truc bien.",
+        "Il va choisir. Des pâtes un jour, un curry le lendemain. Il n'a pas mal fait, tu ne lui as rien dit d'autre.",
+        "Les trois réponses au client respectent toutes les consignes. C'est à ça qu'on reconnaît un prompt underspecified, sous-spécifié : il laisse deviner.",
+        "Pour trouver ce qui manque, donne ton prompt à un collègue qui ne connaît pas le projet. Chaque question qu'il te pose est un trou."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "C'est à ça",
+          "items": [
+            {
+              "qui": "Toi",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Prends-moi un truc bien.",
+              "a": "C'est comme envoyer"
+            },
+            {
+              "qui": "Ton ami",
+              "cote": "g",
+              "c": "jaune",
+              "txt": "Euh… des pâtes ?",
+              "a": "Des pâtes un"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Tu es un assistant utile »",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est comme envoyer"
+        },
+        {
+          "t": "terme",
+          "txt": "Underspecified",
+          "sous": "le prompt laisse deviner",
+          "c": "rose",
+          "a": "C'est à ça"
+        },
+        {
+          "t": "pastilles",
+          "a": "Pour trouver ce",
+          "items": [
+            {
+              "txt": "Chaque question d'un collègue est un trou",
+              "c": "jaune",
+              "a": "Pour trouver ce"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quatre trous",
+      "mot": "Infos manquantes",
+      "couvre": [
+        "les-quatre-trous"
+      ],
+      "dit": [
+        "Ton ami, au comptoir, aurait posé quatre questions.",
+        "Je peux aussi prendre un dessert ? C'est le périmètre : ce que l'assistant traite, et où il envoie le reste.",
+        "Sur place ou à emporter ? C'est le format : court ou long, pour une personne ou pour un programme.",
+        "Si j'hésite, je t'appelle ? C'est le comportement : quand agir, quand demander.",
+        "Et s'il n'y a plus de pâtes ? C'est le cas limite. Celui qu'on oublie toujours.",
+        "Quand un prompt échoue, nomme le trou. Il manque quoi faire sans numéro de commande : ça, ça se répare. Le prompt n'est pas bon : ça, non."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Je peux aussi",
+          "items": [
+            {
+              "g": "cible",
+              "c": "turq",
+              "titre": "Périmètre",
+              "txt": "« Un dessert aussi ? »",
+              "a": "Je peux aussi"
+            },
+            {
+              "g": "colis",
+              "c": "violet",
+              "titre": "Format",
+              "txt": "« À emporter ? »",
+              "a": "Sur place ou"
+            },
+            {
+              "g": "telephone",
+              "c": "jaune",
+              "titre": "Comportement",
+              "txt": "« Je t'appelle ? »",
+              "a": "Si j'hésite"
+            },
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Cas limite",
+              "txt": "« Et s'il n'y en a plus ? »",
+              "a": "Et s'il n'y"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qu'aurait-il demandé ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Je peux aussi"
+        },
+        {
+          "t": "pastilles",
+          "a": "Quand un prompt",
+          "items": [
+            {
+              "txt": "Nomme le trou avant de réécrire",
+              "c": "jaune",
+              "a": "Quand un prompt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Dire quoi faire",
+      "mot": "Consigne positive",
+      "dit": [
+        "Albert ajoute aussitôt : n'invente rien. Et l'assistant continue d'inventer des dates.",
+        "Parce que la consigne dit ce qu'il ne faut pas faire. Elle ne dit pas quoi faire à la place.",
+        "Il écrit alors : si tu n'as pas la date, dis-le, et propose un conseiller. Et là, ça s'arrête.",
+        "Pareil pour le ton. Sois chaleureux, chacun le comprend à sa façon. Dis plutôt qui lit : des clients, sur leur téléphone, souvent agacés par un retard."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "items": [
+            {
+              "qui": "Avant",
+              "cote": "g",
+              "c": "rose",
+              "txt": "N'invente rien.",
+              "a": "",
+              "mal": "Il écrit alors"
+            },
+            {
+              "qui": "Après",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Pas de date ? Dis-le, et propose un conseiller.",
+              "a": "si tu n'as"
+            },
+            {
+              "qui": "Avant",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Sois chaleureux.",
+              "a": "Sois chaleureux chacun",
+              "mal": "Dis plutôt qui"
+            },
+            {
+              "qui": "Après",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Ils lisent sur leur téléphone, agacés par un retard.",
+              "a": "Dis plutôt qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Jamais de remboursement",
+      "mot": "Correction ciblée",
+      "couvre": [
+        "corriger-sans-bloquer-les-variations-valides"
+      ],
+      "dit": [
+        "Un soir, l'assistant promet un remboursement qu'il n'aurait pas dû. Albert écrit, en majuscules : ne parle jamais de remboursement.",
+        "Plus aucune promesse. Mais un client demande : où en est mon remboursement ? Et l'assistant refuse de répondre.",
+        "Albert a interdit le mot. Le problème, c'était la décision.",
+        "La bonne ligne passe ailleurs : tu peux expliquer la règle, tu peux dire où en est le dossier. Accorder, c'est la réception.",
+        "Et comme un prompt oriente sans jamais garantir, on lui retire aussi l'outil qui rembourse."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La bonne ligne",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Expliquer",
+              "txt": "Permis",
+              "a": "tu peux expliquer"
+            },
+            {
+              "g": "loupe",
+              "c": "turq",
+              "titre": "Dire où ça en est",
+              "txt": "Permis",
+              "a": "tu peux dire"
+            },
+            {
+              "g": "badge",
+              "c": "rose",
+              "titre": "Accorder",
+              "txt": "La réception décide",
+              "a": "accorder c"
+            }
+          ]
+        },
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "La bonne ligne",
+          "items": [
+            {
+              "qui": "La règle",
+              "cote": "g",
+              "c": "rose",
+              "txt": "NE PARLE JAMAIS DE REMBOURSEMENT.",
+              "a": ""
+            },
+            {
+              "qui": "Un client",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Où en est mon remboursement ?",
+              "a": "où en est"
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Je ne peux pas en parler.",
+              "a": "Et l'assistant refuse"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Et comme un",
+          "items": [
+            {
+              "txt": "Le prompt oriente, le code garantit",
+              "c": "jaune",
+              "a": "Et comme un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quarante règles",
+      "mot": "Règles empilées",
+      "couvre": [
+        "la-liste-de-regles-qui-grandit-a-chaque-incident"
+      ],
+      "dit": [
+        "Un an plus tard, chaque incident a laissé une règle. Il y en a quarante. Certaines se contredisent, et le prochain cas n'y est pas.",
+        "Ton ami au restaurant n'a pas besoin de quarante règles. Dis-lui : je suis allergique aux noix. Il évitera le pesto, le gâteau, et tout ce à quoi tu n'as pas pensé.",
+        "Une raison couvre des cas qu'une règle ne couvre pas.",
+        "Garde donc trois choses : le principe avec sa raison, deux ou trois exemples près de la limite, et quoi faire dans le doute.",
+        "Une règle stricte reste utile quand une seule façon est acceptable, comme une mention légale."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Garde donc trois",
+          "items": [
+            {
+              "g": "ampoule",
+              "c": "jaune",
+              "titre": "Le principe",
+              "txt": "Avec sa raison",
+              "a": "le principe avec"
+            },
+            {
+              "g": "balance",
+              "c": "violet",
+              "titre": "Des exemples",
+              "txt": "Près de la limite",
+              "a": "deux ou trois"
+            },
+            {
+              "g": "question",
+              "c": "turq",
+              "titre": "Dans le doute",
+              "txt": "Quoi faire",
+              "a": "et quoi faire"
+            }
+          ]
+        },
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Garde donc trois",
+          "items": [
+            {
+              "qui": "40 règles",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Pas de pesto. Pas de gâteau. Pas de…",
+              "a": ""
+            },
+            {
+              "qui": "Une raison",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Je suis allergique aux noix.",
+              "a": "je suis allergique"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Goûter avant de servir",
+      "mot": "Méthode de correction",
+      "couvre": [
+        "la-methode-de-l-echec-au-correctif"
+      ],
+      "dit": [
+        "Albert se donne maintenant une méthode, comme en cuisine.",
+        "Il regroupe les plats ratés : vingt réponses trop longues, ce n'est pas le même problème que deux réponses fausses.",
+        "Il vérifie les ingrédients. Si la règle des annulations n'a jamais été donnée à Claude, aucune consigne ne la fera apparaître.",
+        "Il change une seule chose à la fois. Sinon, il ne saura pas laquelle a joué.",
+        "Et il regoûte aussi les plats qui étaient bons. Une correction peut en sauver dix, et en gâcher quinze."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Il regroupe les",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "Regrouper",
+              "sous": "les échecs",
+              "a": "Il regroupe les"
+            },
+            {
+              "g": "loupe",
+              "c": "turq",
+              "nom": "Vérifier",
+              "sous": "l'information était là ?",
+              "a": "Il vérifie les"
+            },
+            {
+              "g": "plume",
+              "c": "jaune",
+              "nom": "Changer",
+              "sous": "une seule chose",
+              "a": "Il change une"
+            },
+            {
+              "g": "reprise",
+              "c": "rose",
+              "nom": "Rejouer",
+              "sous": "aussi ce qui marchait",
+              "a": "Et il regoûte"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une méthode, comme en cuisine",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il regroupe les"
+        }
+      ]
+    },
+    {
+      "titre": "La photo du plat",
+      "mot": "Few-shot",
+      "couvre": [
+        "choisir-la-technique-selon-l-echec",
+        "zero-shot-puis-few-shot"
+      ],
+      "dit": [
+        "Parfois, la consigne est complète, et le résultat n'est toujours pas celui qu'on veut.",
+        "Classer les tickets urgents, par exemple. Un client écrit : urgent, changez mon logo ! Ce n'est pas urgent. Va expliquer ça avec des mots.",
+        "Montre une photo du plat. Trois à cinq exemples, bien différents : c'est le few-shot. Sans exemple, on parle de zero-shot, et c'est toujours par là qu'on commence.",
+        "Attention, Claude copie bien. Si ton modèle de mail promet {quarante-huit|48} heures, un vrai client risque de les recevoir. Écris plutôt : délai, entre crochets.",
+        "Et si quatre photos sur cinq montrent des urgences, il verra des urgences partout."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "La consigne est complète. Et pourtant…",
+          "c": "jaune",
+          "a": "",
+          "fin": "urgent changez mon"
+        },
+        {
+          "t": "fil",
+          "a": "urgent changez mon",
+          "items": [
+            {
+              "qui": "Exemple 1",
+              "cote": "g",
+              "c": "turq",
+              "txt": "URGENT !!! Changez mon logo → pas urgent",
+              "a": "urgent changez mon"
+            },
+            {
+              "qui": "Exemple 2",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Plus aucun paiement ne passe → urgent",
+              "a": "Montre une photo"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Few-shot",
+          "sous": "3 à 5 exemples variés (zero-shot : aucun)",
+          "c": "jaune",
+          "a": "c'est le few"
+        },
+        {
+          "t": "pastilles",
+          "a": "Attention Claude copie",
+          "items": [
+            {
+              "txt": "Il copie aussi les valeurs : écris [DÉLAI]",
+              "c": "rose",
+              "a": "Attention Claude copie"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Laisser réfléchir",
+      "mot": "Thinking",
+      "couvre": [
+        "faire-raisonner-dans-le-prompt-ou-avec-le-thinking-natif"
+      ],
+      "dit": [
+        "Autre échec : le calcul est faux. Là, un exemple n'y fera rien. Il faut laisser Claude réfléchir.",
+        "Avant, on l'écrivait dans le prompt : raisonne étape par étape. C'est le chain-of-thought.",
+        "Aujourd'hui, Claude a son propre brouillon, le thinking. Le lui redemander dans la réponse, c'est payer deux brouillons, et parfois essuyer un refus.",
+        "Tu veux plus de réflexion ? Monte l'effort. Et dans le prompt, dis-lui plutôt sur quoi réfléchir : compare la date d'achat et la date de réception."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Avant on l'écrivait",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "violet",
+              "titre": "Chain-of-thought",
+              "txt": "Demandé dans le prompt",
+              "a": "Avant on l'écrivait"
+            },
+            {
+              "g": "ampoule",
+              "c": "turq",
+              "titre": "Thinking",
+              "txt": "Son propre brouillon",
+              "a": "Aujourd'hui Claude a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le calcul est faux",
+          "c": "jaune",
+          "a": "",
+          "fin": "Avant on l'écrivait"
+        },
+        {
+          "t": "pastilles",
+          "a": "Tu veux plus",
+          "items": [
+            {
+              "txt": "Plus de réflexion : l'effort",
+              "c": "turq",
+              "a": "Tu veux plus"
+            },
+            {
+              "txt": "Dans le prompt : sur quoi réfléchir",
+              "c": "jaune",
+              "a": "Et dans le"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le formulaire",
+      "mot": "Structured outputs",
+      "couvre": [
+        "imposer-la-forme-structured-outputs"
+      ],
+      "dit": [
+        "Autre échec encore : un programme lit la réponse, et une fois sur mille, elle est mal formée.",
+        "Ne supplie pas : réponds uniquement en JSON. Donne un formulaire à cases. Claude ne peut écrire que dedans. Ce sont les structured outputs.",
+        "Mais un formulaire bien rempli peut être faux. Si on demande une date et qu'il ne l'a pas, il en mettra une. Prévois donc une case : inconnu.",
+        "Et trois quatre, vingt-six, c'est avril ou mars ? Le formulaire accepte les deux. À toi de dire comment on lit les dates."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Mais un formulaire",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "La forme",
+              "txt": "Garantie",
+              "a": "Mais un formulaire"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "La vérité",
+              "txt": "Pas du tout",
+              "a": "Mais un formulaire"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "titre": "« Inconnu »",
+              "txt": "La case à prévoir",
+              "a": "Prévois donc une"
+            },
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "titre": "03/04/26",
+              "txt": "Mars ou avril ?",
+              "a": "Et trois quatre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Réponds uniquement en JSON »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce sont les"
+        },
+        {
+          "t": "terme",
+          "txt": "Structured outputs",
+          "sous": "un formulaire à cases",
+          "c": "turq",
+          "a": "Ce sont les"
+        }
+      ]
+    },
+    {
+      "titre": "Des étiquettes sur les boîtes",
+      "mot": "Balises XML",
+      "couvre": [
+        "structurer-balises-xml-et-role",
+        "decouper"
+      ],
+      "dit": [
+        "Dans un même message, Albert met ses consignes, un contrat de quarante pages, et la question. Claude mélange.",
+        "Il range alors chaque chose dans une boîte étiquetée : consignes, contrat, question. Ce sont les balises {x m l|XML}.",
+        "Une étiquette aide à s'y retrouver. Ce n'est pas un verrou : un contrat piégé peut la refermer.",
+        "Il dit aussi à Claude quel est son métier : tu relis des contrats pour des juristes. Ça règle le vocabulaire. Tu es un génie, en revanche, ça n'apprend rien.",
+        "Et si des étapes sautent encore, on sert les plats un par un. Un appel par étape, avec un contrôle entre les deux."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "Il range alors",
+          "items": [
+            {
+              "g": "colis",
+              "c": "turq",
+              "nom": "<consignes>",
+              "a": "Il range alors"
+            },
+            {
+              "g": "colis",
+              "c": "violet",
+              "nom": "<contrat>",
+              "a": "consignes contrat question"
+            },
+            {
+              "g": "colis",
+              "c": "jaune",
+              "nom": "<question>",
+              "a": "consignes contrat question"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tout dans le même sac",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il range alors"
+        },
+        {
+          "t": "terme",
+          "txt": "Balises XML",
+          "sous": "des étiquettes, pas des verrous",
+          "c": "turq",
+          "a": "Ce sont les"
+        },
+        {
+          "t": "pastilles",
+          "a": "Il dit aussi",
+          "items": [
+            {
+              "txt": "Un métier, pas « un génie »",
+              "c": "violet",
+              "a": "Il dit aussi"
+            },
+            {
+              "txt": "Un appel par étape, si ça saute",
+              "c": "jaune",
+              "a": "Et si des"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le prix de chaque remède",
+      "mot": "Coût des techniques",
+      "couvre": [
+        "ce-que-chaque-technique-coute-au-volume"
+      ],
+      "dit": [
+        "Parfois, deux remèdes marchent. À cent mille messages par jour, regarde alors l'addition.",
+        "Trois mille tokens d'exemples, ça paraît énorme. Mais ils sont toujours pareils, donc gardés en cache : ils ne comptent que pour trois cents.",
+        "Six cents tokens de réflexion, ça paraît peu. Mais ce que Claude écrit coûte cinq fois plus cher que ce qu'il lit. Ça compte pour trois mille.",
+        "Dix fois plus. Donc le plus long n'est pas toujours le plus cher."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Trois mille tokens",
+          "large": true,
+          "titre": "Coût réel, en tokens d'entrée",
+          "items": [
+            {
+              "nom": "Photos",
+              "c": "turq",
+              "v": 10,
+              "txt": "300",
+              "a": "ils ne comptent"
+            },
+            {
+              "nom": "Pensée",
+              "c": "rose",
+              "v": 100,
+              "txt": "3 000",
+              "a": "Ça compte pour"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux remèdes marchent. Lequel ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trois mille tokens"
+        }
+      ]
+    },
+    {
+      "titre": "La vieille recette",
+      "mot": "Modèles récents",
+      "couvre": [
+        "ce-qui-change-avec-les-modeles-recents"
+      ],
+      "dit": [
+        "Albert change ensuite de modèle, et garde son vieux prompt. Les réponses deviennent plus lentes, et plus chères.",
+        "Dedans, il y avait : critique, tu dois toujours utiliser la recherche. L'ancien modèle l'oubliait, il fallait crier. Le nouveau obéit. Il cherche, même pour dire bonjour.",
+        "Avec un modèle récent, inutile de hausser la voix. Dis quand chercher, et pourquoi.",
+        "Autre vieille astuce : commencer la réponse à sa place. C'était le prefill. Les modèles récents le refusent, avec une erreur.",
+        "Ne jette pas tout pour autant. Garde ce que toi seul sais : tes clients, tes règles, tes raisons."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Autre vieille astuce",
+          "items": [
+            {
+              "qui": "Vieux prompt",
+              "cote": "g",
+              "c": "rose",
+              "txt": "CRITIQUE : tu DOIS TOUJOURS chercher.",
+              "a": "critique tu dois",
+              "mal": "Dis quand chercher"
+            },
+            {
+              "qui": "Nouveau",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Cherche quand la question porte sur une commande.",
+              "a": "Dis quand chercher"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Nouveau modèle, vieux prompt",
+          "c": "jaune",
+          "a": "",
+          "fin": "critique tu dois"
+        },
+        {
+          "t": "cartes",
+          "a": "Autre vieille astuce",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Prefill",
+              "txt": "Refusé : erreur 400",
+              "a": "Autre vieille astuce"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "À garder",
+              "txt": "Tes clients, tes règles, tes raisons",
+              "a": "Garde ce que"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Claude résume deux cents dossiers d'assurance. Cent soixante sont parfaits. Dans les quarante autres, l'expert n'a pas encore rendu son avis, et le résumé présente un montant provisoire comme définitif.",
+        "Un : on prend un modèle plus puissant.",
+        "Deux : on impose un formulaire, avec une case montant.",
+        "Trois : on écrit quoi faire quand l'expertise manque, et pourquoi.",
+        "C'est la trois.",
+        "Le formulaire est tentant. Mais il donnerait un montant bien rangé, et toujours trompeur.",
+        "Et un modèle plus puissant devinerait mieux. Il devinerait encore.",
+        "Les quarante échecs ont un point commun : le cas limite que personne n'a écrit. Ensuite, on rejoue les quarante, et les cent soixante."
+      ],
+      "silences": {
+        "Trois : on écrit quoi faire quand l'expertise manque, et pourquoi.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "40 résumés sur 200 donnent un montant provisoire pour définitif : l'expertise manquait.",
+          "options": [
+            {
+              "txt": "1. Un modèle plus puissant",
+              "a": "Un on prend",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Un formulaire, avec une case montant",
+              "a": "Deux on impose",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Dire quoi faire sans expertise, et pourquoi",
+              "a": "Trois on écrit",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le client écrit encore : mon fromage est en retard, je fais quoi ? Et cette fois, lundi, mardi ou mercredi, on lui demande son numéro.",
+        "Retiens la règle : cherche ce que tu n'as pas dit, écris-le avec sa raison, et rejoue aussi ce qui marchait."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "qui": "Le client",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Mon fromage est en retard, je fais quoi ?",
+              "a": ""
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Votre numéro de commande ?",
+              "a": "on lui demande"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Cherche le non-dit, écris-le avec sa raison, rejoue ce qui marchait",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Regoûter tous les plats, sans y passer la journée.",
+        "Le remboursement que le code empêche pour de bon.",
+        "Et l'ingrédient qui manquait, quand ce n'est pas la faute de la consigne."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "turq",
+              "vers": "evals",
+              "titre": "Concevoir un système d'évaluation",
+              "quoi": "Regoûter tous les plats",
+              "a": "Regoûter tous les"
+            },
+            {
+              "g": "bouclier",
+              "c": "rose",
+              "vers": "garde-fous",
+              "titre": "Guardrails à l'exécution",
+              "quoi": "Le remboursement empêché",
+              "a": "Le remboursement que"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "vers": "diagnostic",
+              "titre": "Diagnostiquer une panne complexe",
+              "quoi": "L'ingrédient qui manquait",
+              "a": "Et l'ingrédient qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprends et fonds"
+        }
+      ]
+    }
+  ]
+}

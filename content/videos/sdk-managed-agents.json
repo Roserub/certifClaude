@@ -1,0 +1,873 @@
+{
+  "question": "Mon agent, qui le fait tourner, au juste ?",
+  "retenir": "Qui fait tourner la boucle, qui exécute les outils, qui garde l'historique ?",
+  "metaphore": "Se loger : construire sa maison, la monter en kit, louer un meublé, ou aller à l'hôtel.",
+  "termes": [
+    "runtime",
+    "tool runner",
+    "Agent SDK",
+    "Managed Agents",
+    "allowedTools",
+    "tools",
+    "settingSources",
+    "canUseTool",
+    "PreToolUse",
+    "session",
+    "idle",
+    "terminated",
+    "vault",
+    "always_ask",
+    "outcome",
+    "self_hosted"
+  ],
+  "notions": {
+    "expliquees": [
+      "les trois rôles d'un runtime",
+      "boucle maison, tool runner, Agent SDK, Managed Agents",
+      "allowedTools contre tools",
+      "settingSources",
+      "canUseTool contre hook",
+      "session : conversation, pas fichiers",
+      "un conteneur par client, maxTurns",
+      "agent créé une fois, sessions, versions",
+      "idle et ses raisons, terminated",
+      "vault, always_ask, tâche planifiée",
+      "outcome, memory store",
+      "historique chez Anthropic, self_hosted"
+    ],
+    "renvoyees": {
+      "surfaces-runtimes": "choisir sous contrainte",
+      "execution-durable": "reprendre avec les fichiers",
+      "sans-surveillance": "l'agent planifié qui attend"
+    },
+    "fiche": [
+      "subtype, is_error, stop_reason du result",
+      "disallowedTools, env, systemPrompt, permissionMode",
+      "fork, resume, sessionStore",
+      "dimensionnement : RAM, disque, startup()",
+      "environment cloud, unrestricted ou limited",
+      "flux SSE sans rejeu",
+      "calcul des plafonds de budget",
+      "multiagent, scheduled deployment",
+      "serveur auto-hébergé, différences sur Bedrock",
+      "disponibilité par plateforme"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "L'audit",
+      "mot": "Le problème",
+      "dit": [
+        "Le Raclette Palace propose un nouveau service : un agent qui relit le code du site de trois cents restaurants partenaires.",
+        "Un auditeur passe, et il trouve deux problèmes.",
+        "L'agent a exécuté un script caché dans le code d'un restaurant.",
+        "Et les conversations de deux restaurants sont rangées dans le même dossier.",
+        "Albert n'y comprend rien : j'avais limité l'agent à la lecture !",
+        "Léon, lui, pose une autre question : cet agent, qui le fait tourner, au juste ?"
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "turq",
+              "nom": "300 restaurants",
+              "a": ""
+            },
+            {
+              "g": "code",
+              "c": "rose",
+              "nom": "Script exécuté",
+              "a": "L'agent a exécuté"
+            },
+            {
+              "g": "dossier",
+              "c": "jaune",
+              "nom": "Dossier mélangé",
+              "a": "Et les conversations"
+            }
+          ]
+        },
+        {
+          "t": "fil",
+          "a": "albert n",
+          "items": [
+            {
+              "qui": "Albert",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Je l'avais limité à la lecture !",
+              "a": "albert n"
+            },
+            {
+              "qui": "Léon",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Et qui le fait tourner ?",
+              "a": "leon lui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quatre logements",
+      "mot": "Runtime",
+      "couvre": [
+        "quatre-niveaux-une-seule-question-qui-fait-tourner-la-boucle"
+      ],
+      "dit": [
+        "Un agent, il faut bien le loger quelque part.",
+        "Ce logement, c'est le runtime : un programme qui fait tourner sa boucle, exécute ses outils, et garde son historique.",
+        "Premier choix, tu construis ta maison : tu écris la boucle toi-même. Tu décides de tout, et tu fais tout.",
+        "Deuxième choix, la maison en kit : le tool runner fait tourner la boucle, et tu apportes tes fonctions.",
+        "Troisième choix, le meublé, l'Agent {s d k|SDK}. Les outils sont déjà là, mais ça tourne chez toi, et le ménage est pour toi.",
+        "Dernier choix, l'hôtel : Managed Agents. Anthropic fait tourner la boucle, et tient le registre."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Runtime",
+          "sous": "la boucle, les outils, l'historique",
+          "c": "jaune",
+          "a": "c'est le runtime"
+        },
+        {
+          "t": "gros",
+          "txt": "Où loger un agent ?",
+          "c": "violet",
+          "a": "",
+          "fin": "Premier choix"
+        },
+        {
+          "t": "cartes",
+          "a": "Premier choix",
+          "items": [
+            {
+              "g": "marteau",
+              "c": "rose",
+              "titre": "Ta boucle",
+              "txt": "Construire sa maison",
+              "a": "Premier choix"
+            },
+            {
+              "g": "puzzle",
+              "c": "violet",
+              "titre": "Tool runner",
+              "txt": "La maison en kit",
+              "a": "Deuxième choix"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Agent SDK",
+              "txt": "Le meublé, chez toi",
+              "a": "Troisième choix"
+            },
+            {
+              "g": "batiment",
+              "c": "jaune",
+              "titre": "Managed Agents",
+              "txt": "L'hôtel, chez Anthropic",
+              "a": "Dernier choix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le bail du meublé",
+      "mot": "Agent SDK",
+      "couvre": [
+        "l-agent-sdk",
+        "les-options-qui-piegent"
+      ],
+      "dit": [
+        "Albert avait pris le meublé, sans bien lire le bail.",
+        "Il avait écrit {allowed tools|allowedTools} : lire, et chercher. Il croyait que l'agent n'avait rien d'autre.",
+        "En fait, cette option veut dire : ces outils-là, inutile de me demander. Les autres sont toujours dans l'appartement, Bash compris.",
+        "Pour vider les placards, l'option s'appelle {tools|tools}, tout court.",
+        "Deuxième ligne oubliée : {setting sources|settingSources}.",
+        "Sans elle, l'agent charge tous les réglages qu'il trouve, même ceux du restaurant, avec ses hooks.",
+        "Voilà comment le script a tourné : le restaurant l'avait apporté dans ses valises.",
+        "Une liste vide, et ces réglages restent dehors."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Que dit le bail ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il avait écrit"
+        },
+        {
+          "t": "code",
+          "a": "Il avait écrit",
+          "items": [
+            {
+              "txt": "allowedTools: [\"Read\", \"Grep\"]",
+              "c": "rose",
+              "a": "Il avait écrit"
+            },
+            {
+              "txt": "tools: [\"Read\", \"Grep\"]",
+              "c": "turq",
+              "a": "Pour vider les"
+            },
+            {
+              "txt": "settingSources: []",
+              "c": "jaune",
+              "a": "Deuxième ligne"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "En fait cette",
+          "fin": "Pour vider les",
+          "items": [
+            {
+              "txt": "Approuvés d'avance. Les autres sont toujours là",
+              "c": "rose",
+              "a": "En fait cette"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Pour vider les",
+          "fin": "Deuxième ligne",
+          "items": [
+            {
+              "txt": "Les seuls outils intégrés disponibles",
+              "c": "turq",
+              "a": "Pour vider les"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Sans elle l'agent",
+          "items": [
+            {
+              "txt": "Sans elle : tous les réglages sont chargés, hooks compris",
+              "c": "jaune",
+              "a": "Sans elle l'agent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La sonnette et la caméra",
+      "mot": "Permissions et hooks",
+      "couvre": [
+        "permissions-et-hooks-dans-le-sdk"
+      ],
+      "dit": [
+        "Mais tu ne voyais rien passer ? demande Léon.",
+        "Albert avait branché {can use tool|canUseTool}, une fonction qui le prévient quand l'agent demande un accord.",
+        "Sauf que c'est une sonnette. Elle ne sonne que pour les visiteurs que personne n'a encore approuvés.",
+        "Ceux qui ont déjà la clé entrent sans bruit.",
+        "Pour noter tout le monde, il faut une caméra à l'entrée : un hook {pre tool use|PreToolUse}.",
+        "La sonnette sert à décider, la caméra sert à savoir."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Qui est entré ?",
+          "c": "rose",
+          "a": "",
+          "fin": "albert avait"
+        },
+        {
+          "t": "cartes",
+          "a": "albert avait",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "jaune",
+              "titre": "canUseTool",
+              "txt": "La sonnette : seulement les appels à approuver",
+              "a": "albert avait"
+            },
+            {
+              "g": "oeil",
+              "c": "turq",
+              "titre": "Hook PreToolUse",
+              "txt": "La caméra : tous les appels",
+              "a": "Pour noter tout"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les voisins",
+      "mot": "Sessions",
+      "couvre": [
+        "sessions",
+        "heberger"
+      ],
+      "dit": [
+        "Reste le dossier où deux restaurants se mélangent.",
+        "Chaque conversation est une session, et par défaut, elle s'écrit sur le disque.",
+        "Albert avait logé tout le monde dans le même appartement. Forcément, les papiers se mélangent.",
+        "Donc un conteneur par restaurant, avec son propre dossier, et aucun secret de la maison à l'intérieur.",
+        "Attention aussi au déménagement : une session garde la conversation, pas les fichiers.",
+        "Si tu déménages sans les cartons, l'agent se souvient d'avoir modifié un fichier qui n'existe plus.",
+        "Et dans un meublé, personne n'arrête un agent qui s'éternise. C'est à toi de fixer un nombre de tours."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Attention aussi",
+          "items": [
+            {
+              "g": "boite",
+              "c": "turq",
+              "nom": "Restaurant A",
+              "sous": "son dossier",
+              "sousA": "avec son propre",
+              "a": ""
+            },
+            {
+              "g": "boite",
+              "c": "rose",
+              "nom": "Restaurant B",
+              "sous": "son dossier",
+              "sousA": "avec son propre",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "albert avait",
+          "fin": "Attention aussi",
+          "items": [
+            {
+              "txt": "Un conteneur par client",
+              "c": "jaune",
+              "a": "Donc un conteneur"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Session",
+          "sous": "la conversation, pas les fichiers",
+          "c": "jaune",
+          "a": "Attention aussi"
+        },
+        {
+          "t": "rang",
+          "a": "Attention aussi",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "La conversation",
+              "sous": "suit",
+              "a": "une session garde"
+            },
+            {
+              "g": "colis",
+              "c": "rose",
+              "nom": "Les cartons",
+              "sous": "à déplacer toi-même",
+              "a": "Si tu déménages"
+            },
+            {
+              "g": "sablier",
+              "c": "violet",
+              "nom": "maxTurns",
+              "sous": "à fixer toi-même",
+              "a": "Et dans un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'hôtel",
+      "mot": "Managed Agents",
+      "couvre": [
+        "managed-agents"
+      ],
+      "dit": [
+        "Léon en a assez du ménage. Et si on allait à l'hôtel ?",
+        "Avec Managed Agents, tu décris ton agent une seule fois : son modèle, ses consignes, ses outils.",
+        "Ensuite, pour chaque restaurant, tu ouvres une session. C'est une chambre, avec son propre conteneur.",
+        "L'erreur classique, c'est de recréer l'agent à chaque demande.",
+        "C'est comme reconstruire l'hôtel pour chaque client : c'est lent, et on ne s'y retrouve plus.",
+        "Et quand tu modifies l'agent, tu crées une nouvelle version. Les clients déjà installés gardent la leur."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "plume",
+              "c": "jaune",
+              "nom": "L'agent",
+              "sous": "décrit une fois",
+              "a": "tu décris ton"
+            },
+            {
+              "g": "porte",
+              "c": "turq",
+              "nom": "Une session",
+              "sous": "une chambre par restaurant",
+              "a": "tu ouvres une"
+            },
+            {
+              "g": "boite",
+              "c": "violet",
+              "nom": "Son conteneur",
+              "a": "avec son propre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Et si on allait à l'hôtel ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "tu décris ton"
+        },
+        {
+          "t": "pastilles",
+          "a": "L'erreur classique",
+          "items": [
+            {
+              "txt": "Recréer l'agent à chaque demande",
+              "c": "rose",
+              "a": "L'erreur classique",
+              "barre": "C'est comme"
+            },
+            {
+              "txt": "Une version par modification",
+              "c": "turq",
+              "a": "Et quand tu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La chambre silencieuse",
+      "mot": "États de session",
+      "couvre": [
+        "suivre-une-session-sans-se-bloquer"
+      ],
+      "dit": [
+        "Un matin, une chambre est silencieuse. Statut : {idle|idle}.",
+        "Albert croit que l'agent a fini, et il ferme.",
+        "Mais {idle|idle} veut seulement dire : à l'arrêt. Il faut frapper, et demander pourquoi.",
+        "Il attend ton accord ? Tu lui réponds.",
+        "Son budget est épuisé ? Tu le relèves, et il repart tout seul. Mais lis d'abord ses derniers tours : s'il tourne en rond, il videra aussi le prochain.",
+        "Il a fini son tour ? Tu lui donnes la suite, s'il en reste.",
+        "Un seul statut est définitif : {terminated|terminated}. Là, il faut une nouvelle chambre."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "idle",
+          "sous": "à l'arrêt, pas forcément fini",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un seul statut"
+        },
+        {
+          "t": "cartes",
+          "a": "Il attend ton",
+          "fin": "Un seul statut",
+          "items": [
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Attend ton accord",
+              "txt": "Réponds",
+              "a": "Il attend ton"
+            },
+            {
+              "g": "piece",
+              "c": "violet",
+              "titre": "Budget épuisé",
+              "txt": "Lis, puis relève",
+              "a": "Son budget"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Tour fini",
+              "txt": "Donne la suite",
+              "a": "Il a fini"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "terminated",
+          "sous": "définitif : ouvre une nouvelle session",
+          "c": "rose",
+          "a": "Un seul statut"
+        }
+      ]
+    },
+    {
+      "titre": "Le coffre de l'hôtel",
+      "mot": "Vault et outcomes",
+      "couvre": [
+        "permissions-et-secrets",
+        "outcomes-memoire-agents-multiples-planification"
+      ],
+      "dit": [
+        "À l'hôtel, les clés restent au coffre, qu'on appelle un vault.",
+        "L'agent peut s'en servir, mais il ne voit jamais la clé. Donc un texte piégé ne peut pas la voler.",
+        "Il peut encore lui faire ouvrir une porte autorisée, alors garde la liste des portes très courte.",
+        "Pour les gestes qu'on ne peut pas annuler, tu choisis {always ask|always_ask} : l'agent attend ton accord.",
+        "Sauf la nuit. Dans une tâche planifiée, personne ne répond, et il attend sans fin.",
+        "L'hôtel a aussi ses services : un carnet gardé d'un séjour à l'autre, et un grader, qui note le travail avec ta grille.",
+        "Tant que la note ne suffit pas, l'agent corrige, trois fois par défaut. C'est l'outcome."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Vault",
+          "sous": "l'agent s'en sert sans voir la clé",
+          "c": "jaune",
+          "a": "qu'on appelle",
+          "fin": "Pour les gestes"
+        },
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Pour les gestes",
+          "items": [
+            {
+              "g": "cadenas",
+              "c": "jaune",
+              "nom": "Le coffre",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "L'agent",
+              "sous": "ne voit pas la clé",
+              "sousA": "mais il ne",
+              "a": "L'agent peut"
+            },
+            {
+              "g": "porte",
+              "c": "turq",
+              "nom": "Portes autorisées",
+              "sous": "une liste courte",
+              "a": "Il peut encore"
+            }
+          ]
+        },
+        {
+          "t": "chaine",
+          "a": "Pour les gestes",
+          "fin": "L'hôtel a aussi",
+          "items": [
+            {
+              "g": "attention",
+              "c": "rose",
+              "nom": "Geste sans retour",
+              "a": "Pour les gestes"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "nom": "always_ask",
+              "sous": "il attend ton accord",
+              "a": "tu choisis always"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "nom": "La nuit",
+              "sous": "il attend sans fin",
+              "a": "Sauf la nuit"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Outcome",
+          "sous": "un grader note, l'agent corrige",
+          "c": "turq",
+          "a": "C'est l'outcome"
+        },
+        {
+          "t": "rang",
+          "a": "L'hôtel a aussi",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Un carnet",
+              "sous": "d'un séjour à l'autre",
+              "a": "un carnet gardé"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "nom": "Un grader",
+              "sous": "avec ta grille",
+              "a": "et un grader"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le registre",
+      "mot": "self_hosted",
+      "couvre": [
+        "limites-et-statut"
+      ],
+      "dit": [
+        "Alors, tout le monde à l'hôtel ? Pas si vite.",
+        "L'hôtel tient un registre. L'historique reste chez Anthropic jusqu'à ce que tu l'effaces.",
+        "Pour un client qui interdit toute conservation, c'est éliminé.",
+        "Il y a une option qui trompe : {self hosted|self_hosted}. On croit que tout revient à la maison.",
+        "En fait, seuls le shell et les fichiers tournent chez toi. La boucle et le registre restent à l'hôtel.",
+        "Et le service est en bêta, il n'existe pas sur toutes les plateformes.",
+        "Albert garde donc deux adresses : l'hôtel quand le client l'accepte, et le meublé quand son code ne doit pas sortir."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Tout le monde à l'hôtel ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'hôtel tient un"
+        },
+        {
+          "t": "rang",
+          "a": "L'hôtel tient un",
+          "fin": "Il y a une",
+          "items": [
+            {
+              "g": "livre",
+              "c": "jaune",
+              "nom": "Le registre",
+              "sous": "reste chez Anthropic",
+              "a": "L'hôtel tient un"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Aucune conservation ?",
+              "sous": "hôtel éliminé",
+              "a": "Pour un client"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "self_hosted",
+          "sous": "seulement le shell et les fichiers",
+          "c": "violet",
+          "a": "Il y a une",
+          "fin": "albert garde"
+        },
+        {
+          "t": "cartes",
+          "a": "Il y a une",
+          "fin": "albert garde",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Chez toi",
+              "txt": "Le shell et les fichiers",
+              "a": "En fait seuls"
+            },
+            {
+              "g": "batiment",
+              "c": "jaune",
+              "titre": "Chez Anthropic",
+              "txt": "La boucle et l'historique",
+              "a": "La boucle et"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "albert garde",
+          "items": [
+            {
+              "g": "batiment",
+              "c": "jaune",
+              "nom": "L'hôtel",
+              "sous": "si le client l'accepte",
+              "a": "deux adresses"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "nom": "Le meublé",
+              "sous": "si le code ne sort pas",
+              "a": "et le meublé"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une banque veut un agent qui manipule des fichiers. L'historique ne doit jamais être conservé hors de chez elle.",
+        "Un : Managed Agents, avec l'option {self hosted|self_hosted}.",
+        "Deux : Managed Agents, avec un vault.",
+        "Trois : l'Agent {s d k|SDK}, installé chez elle.",
+        "C'est la trois.",
+        "La une est tentante, parce que son nom dit : hébergé chez toi. Mais il ne parle que des outils.",
+        "Et le vault protège les clés, pas l'historique.",
+        "Reste une chose à dire à la banque : même avec la trois, les questions posées au modèle partent chez un fournisseur."
+      ],
+      "silences": {
+        "Trois : l'Agent {s d k|SDK}, installé chez elle.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Une banque : des fichiers, et un historique qui reste chez elle.",
+          "options": [
+            {
+              "txt": "1. Managed Agents, en self_hosted",
+              "a": "Un Managed Agents",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Managed Agents, avec un vault",
+              "a": "Deux Managed Agents",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. L'Agent SDK, installé chez elle",
+              "a": "Trois l'Agent",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "L'auditeur est revenu, et il n'a rien trouvé.",
+        "Avant de choisir un logement, Albert pose maintenant les trois questions de Léon.",
+        "Qui fait tourner la boucle ? Qui exécute les outils ? Et qui garde l'historique ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Trois questions avant de choisir",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "turq",
+              "nom": "Qui fait tourner la boucle ?",
+              "a": "Qui fait tourner"
+            },
+            {
+              "g": "outils",
+              "c": "orange",
+              "nom": "Qui exécute les outils ?",
+              "a": "Qui exécute les"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "nom": "Qui garde l'historique ?",
+              "a": "Et qui garde"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le client qui refuse l'hôtel, et les adresses qui lui restent.",
+        "Le déménagement, sans perdre les cartons.",
+        "Et l'agent de nuit qui attend une réponse."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "batiment",
+              "c": "jaune",
+              "vers": "surfaces-runtimes",
+              "titre": "Choisir la surface et le runtime",
+              "quoi": "Le client qui refuse l'hôtel",
+              "a": "Le client qui"
+            },
+            {
+              "g": "colis",
+              "c": "turq",
+              "vers": "execution-durable",
+              "titre": "Exécution durable d'un agent",
+              "quoi": "Le déménagement et ses cartons",
+              "a": "Le déménagement sans"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "vers": "sans-surveillance",
+              "titre": "Agents sans surveillance, planifiés ou déclenchés",
+              "quoi": "L'agent de nuit qui attend",
+              "a": "Et l'agent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Deviens maître racleur"
+        }
+      ]
+    }
+  ]
+}

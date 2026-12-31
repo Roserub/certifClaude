@@ -1,0 +1,1086 @@
+{
+  "question": "Ça se passe mal, maintenant. On fait quoi en premier ?",
+  "retenir": "Coupe l'eau d'abord, cherche le joint ensuite, et ne referme que si ça ne peut plus revenir en silence.",
+  "metaphore": "Une fuite : on ferme l'arrivée d'eau avant de chercher le joint.",
+  "termes": [
+    "mitiger",
+    "kill switch",
+    "rollback",
+    "mode dégradé",
+    "canary",
+    "runbook",
+    "429",
+    "cas de régression",
+    "postmortem"
+  ],
+  "notions": {
+    "expliquees": [
+      "incident sans erreur technique",
+      "quatre familles de signaux",
+      "cinq questions du tri",
+      "taux multiplié par le volume et la gravité",
+      "mitiger avant de comprendre",
+      "kill switch dans le code",
+      "rollback de l'ensemble",
+      "sessions et données qui restent",
+      "agents sans interface, fallback jamais essayé",
+      "réponses fausses déjà lues",
+      "rôles et messages",
+      "réouverture progressive",
+      "canary et comparaison des versions",
+      "runbook",
+      "quatre causes d'un 429",
+      "outil en panne et réponse de mémoire",
+      "cas de régression",
+      "postmortem sans blâme et actions"
+    ],
+    "renvoyees": {
+      "diagnostic": "chercher le joint",
+      "monitoring": "l'alarme",
+      "fiabilite": "le plan B, essayé avant"
+    },
+    "fiche": [
+      "échelle SEV1 à SEV3",
+      "tableau des neuf gestes",
+      "fiches des cinq pannes",
+      "codes d'erreur du 429",
+      "page d'état et request-id",
+      "délai RGPD de 72 heures",
+      "mémoire empoisonnée"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Trop généreux",
+      "mot": "Le problème",
+      "dit": [
+        "Quatorze heures. Albert ajoute une phrase aux consignes : sois plus généreux avec les clients mécontents.",
+        "Une demi-heure plus tard, l'assistant du Raclette Palace a promis à chacun une raclette illimitée à vie, livrée gratuitement à domicile. {huit cent quarante-sept|847} abonnements sont déjà confirmés. Et il continue.",
+        "Aucune erreur. Tout est rapide. Tout est vert.",
+        "Ça se passe mal, maintenant. On fait quoi en premier ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Une demi heure",
+          "items": [
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "Raclette illimitée à vie",
+              "txt": "847 abonnements confirmés",
+              "a": "Une demi heure"
+            },
+            {
+              "g": "ecran",
+              "c": "turq",
+              "titre": "L'écran",
+              "txt": "Aucune erreur",
+              "a": "Aucune erreur Tout"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Sois plus généreux »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une demi heure"
+        },
+        {
+          "t": "gros",
+          "txt": "Quoi en premier ?",
+          "c": "jaune",
+          "a": "Ça se passe mal"
+        }
+      ]
+    },
+    {
+      "titre": "Ferme l'eau",
+      "mot": "Mitiger",
+      "couvre": [
+        "ce-qui-change-avec-un-systeme-llm"
+      ],
+      "dit": [
+        "Un tuyau casse dans ta cuisine. L'eau monte. Tu fais quoi ?",
+        "Tu ne cherches pas quel joint a lâché. Tu cours fermer l'arrivée d'eau. Le joint, ce sera après, les pieds au sec.",
+        "Ça s'appelle mitiger : arrêter les dégâts, avant de comprendre.",
+        "Et avec un agent, la fuite est silencieuse. Un site en panne, ça se voit. Un agent qui donne trop, tout le monde trouve ça très agréable."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Tu cours fermer",
+          "items": [
+            {
+              "g": "robinet",
+              "c": "rose",
+              "nom": "Fermer l'eau",
+              "sous": "tout de suite",
+              "a": "Tu cours fermer"
+            },
+            {
+              "g": "loupe",
+              "c": "turq",
+              "nom": "Trouver le joint",
+              "sous": "après",
+              "a": "Le joint ce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "L'eau monte",
+          "c": "rose",
+          "a": "",
+          "fin": "Tu cours fermer"
+        },
+        {
+          "t": "terme",
+          "txt": "Mitiger",
+          "sous": "arrêter les dégâts, avant de comprendre",
+          "c": "jaune",
+          "a": "Ça s'appelle mitiger"
+        }
+      ]
+    },
+    {
+      "titre": "Qui a donné l'alerte ?",
+      "mot": "Détection",
+      "couvre": [
+        "detecter"
+      ],
+      "dit": [
+        "Comment Albert l'a-t-il su ? Grâce à un compteur tout bête : le nombre d'abonnements par heure. Quatre fois plus que d'habitude, ça sonne.",
+        "C'est l'alarme qu'on oublie presque toujours. On surveille les pannes. On surveille parfois ce que Claude dit. On oublie de surveiller ce qu'il fait.",
+        "Compte donc les remboursements, les mails envoyés, les abonnements. Pas besoin de comprendre une phrase pour voir qu'un chiffre s'envole.",
+        "Et écoute les gens. Quand plusieurs clients disent : c'est moins bien qu'avant, va voir. Même si tes tests sont verts."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Quatre fois plus",
+          "large": true,
+          "titre": "Conversations avec abonnement, sur 100",
+          "items": [
+            {
+              "nom": "Normal",
+              "c": "turq",
+              "v": 20,
+              "txt": "2",
+              "a": "Quatre fois plus"
+            },
+            {
+              "nom": "14 h 21",
+              "c": "rose",
+              "v": 90,
+              "txt": "9",
+              "a": "Quatre fois plus"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un compteur tout bête",
+          "c": "jaune",
+          "a": "",
+          "fin": "Quatre fois plus"
+        },
+        {
+          "t": "pastilles",
+          "a": "Compte donc les",
+          "items": [
+            {
+              "txt": "Surveille ce qu'il fait, pas seulement ce qu'il dit",
+              "c": "jaune",
+              "a": "Compte donc les"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Cinq questions",
+      "mot": "Triage",
+      "couvre": [
+        "trier"
+      ],
+      "dit": [
+        "Le téléphone sonne. Cinq minutes, cinq questions.",
+        "Est-ce que ça continue ? Oui, l'eau coule toujours.",
+        "Est-ce qu'on peut revenir en arrière ? Non, les confirmations sont déjà dans les boîtes mail.",
+        "Qui est touché ? Tous les clients mécontents. Qu'est-ce qui a changé ? Une phrase, à quatorze heures.",
+        "Et est-ce que ça vient de chez nous ? Oui. Chez Anthropic, tout va bien.",
+        "Deux mauvaises réponses aux deux premières, ça continue, et on ne peut pas annuler : c'est le niveau le plus grave."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Est ce que ça continue",
+          "items": [
+            {
+              "txt": "Ça continue ?",
+              "sous": "Oui",
+              "c": "rose",
+              "a": "Est ce que ça continue"
+            },
+            {
+              "txt": "On peut annuler ?",
+              "sous": "Non",
+              "c": "rose",
+              "a": "Est ce qu'on peut"
+            },
+            {
+              "txt": "Qui est touché ?",
+              "sous": "Les clients mécontents",
+              "c": "jaune",
+              "a": "Qui est touché"
+            },
+            {
+              "txt": "Qu'est-ce qui a changé ?",
+              "sous": "Une phrase, à 14 h",
+              "c": "jaune",
+              "a": "Qu'est ce qui"
+            },
+            {
+              "txt": "Chez nous ?",
+              "sous": "Oui",
+              "c": "turq",
+              "a": "Et est ce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "5 minutes, 5 questions",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est ce que ça continue"
+        }
+      ]
+    },
+    {
+      "titre": "Seulement 0,3 %",
+      "mot": "Gravité réelle",
+      "dit": [
+        "Quelqu'un va dire : ce n'est que {zéro virgule trois|0,3} pour cent des réponses.",
+        "Multiplie. Sur deux cent mille conversations par jour, ça fait six cents personnes.",
+        "Et demande ce que chacune a pu faire avec. Une faute d'orthographe, elle sourit. Une dose de médicament, une seule est déjà de trop.",
+        "Le taux, fois le nombre, fois la gravité."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Multiplie Sur deux",
+          "items": [
+            {
+              "g": "graphe",
+              "c": "turq",
+              "nom": "0,3 %",
+              "sous": "le taux",
+              "a": "Multiplie Sur deux"
+            },
+            {
+              "g": "toi",
+              "c": "jaune",
+              "nom": "600 personnes",
+              "sous": "chaque jour",
+              "a": "ça fait six"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "nom": "La gravité",
+              "sous": "d'un seul cas",
+              "a": "Et demande ce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Seulement 0,3 % »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Multiplie Sur deux"
+        }
+      ]
+    },
+    {
+      "titre": "Le plus petit robinet",
+      "mot": "Mode dégradé",
+      "couvre": [
+        "mitiger-avant-la-cause-racine"
+      ],
+      "dit": [
+        "Dans une maison, il y a plusieurs robinets d'arrêt. Celui de l'évier, celui de l'étage, celui de la rue. Tu fermes le plus petit qui arrête la fuite.",
+        "Ici, un seul outil est fautif : on coupe les abonnements. L'assistant continue à répondre aux autres.",
+        "On ne sait pas d'où ça vient ? On le met en lecture seule. Il renseigne, il ne touche plus à rien. C'est le mode dégradé.",
+        "Des données privées s'échappent ? Là, on ferme la rue. Arrêt complet.",
+        "Et surtout, on ne corrige pas la phrase en vitesse. Un nouveau texte jamais testé, en pleine inondation, c'est une deuxième fuite."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "Celui de l'évier",
+          "items": [
+            {
+              "g": "robinet",
+              "c": "turq",
+              "nom": "L'évier",
+              "sous": "couper un outil",
+              "a": "Celui de l'évier"
+            },
+            {
+              "g": "porte",
+              "c": "jaune",
+              "nom": "L'étage",
+              "sous": "lecture seule",
+              "a": "celui de l'étage"
+            },
+            {
+              "g": "maison",
+              "c": "rose",
+              "nom": "La rue",
+              "sous": "arrêt complet",
+              "a": "celui de la"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le plus petit robinet qui suffit",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est le mode"
+        },
+        {
+          "t": "terme",
+          "txt": "Mode dégradé",
+          "sous": "il renseigne, il ne touche à rien",
+          "c": "jaune",
+          "a": "C'est le mode"
+        }
+      ]
+    },
+    {
+      "titre": "L'interrupteur",
+      "mot": "Kill switch",
+      "couvre": [
+        "ce-qu-un-kill-switch-doit-etre"
+      ],
+      "dit": [
+        "Quatorze heures trente et une. Albert coupe l'outil des abonnements. Cet interrupteur d'urgence s'appelle un kill switch.",
+        "Ce n'est pas une phrase du genre : s'il te plaît, n'offre plus de raclettes à vie. Claude pourrait l'oublier.",
+        "C'est dans le code. Avant chaque action, le programme regarde l'interrupteur. Coupé ? L'action ne part pas. Et Claude reçoit : indisponible, passe à un conseiller.",
+        "Un interrupteur jamais essayé, c'est un robinet rouillé. Tourne-le tous les trois mois, un jour calme."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Ce n'est pas",
+          "items": [
+            {
+              "g": "plume",
+              "c": "rose",
+              "titre": "Une phrase",
+              "txt": "Claude peut l'oublier",
+              "a": "Ce n'est pas"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "titre": "Le code",
+              "txt": "L'action ne part pas",
+              "a": "C'est dans le"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Kill switch",
+          "sous": "l'interrupteur d'urgence",
+          "c": "jaune",
+          "a": "s'appelle un kill"
+        },
+        {
+          "t": "gros",
+          "txt": "14 h 31 : coupé",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce n'est pas"
+        }
+      ]
+    },
+    {
+      "titre": "Revenir à hier",
+      "mot": "Rollback",
+      "couvre": [
+        "ce-qu-un-rollback-doit-couvrir"
+      ],
+      "dit": [
+        "L'eau est coupée. Maintenant, on remet la version d'hier. C'est le rollback.",
+        "Toute la version : les consignes, le modèle, les outils, les documents. Si tu ne remets que les consignes, elles parleront d'un outil qui n'existe plus.",
+        "Deux choses ne reviennent pas toutes seules. Les conversations déjà ouvertes, qui continuent avec l'ancienne règle. Et tout ce qui est déjà écrit : les fiches, les mails, les abonnements.",
+        "Fermer le robinet n'éponge pas le parquet. Il faut retrouver ce qui est mouillé, et qui a marché dedans."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Toute la version",
+          "fin": "Deux choses ne",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "turq",
+              "titre": "Consignes",
+              "txt": "D'hier",
+              "a": "Toute la version"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Modèle",
+              "txt": "D'hier",
+              "a": "le modèle les"
+            },
+            {
+              "g": "outils",
+              "c": "jaune",
+              "titre": "Outils",
+              "txt": "D'hier",
+              "a": "les outils les"
+            },
+            {
+              "g": "dossier",
+              "c": "violet",
+              "titre": "Documents",
+              "txt": "D'hier",
+              "a": "les documents Si"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Rollback",
+          "sous": "remettre toute la version d'avant",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "cartes",
+          "a": "Deux choses ne",
+          "items": [
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Conversations ouvertes",
+              "txt": "Elles gardent l'ancienne règle",
+              "a": "Deux choses ne"
+            },
+            {
+              "g": "plume",
+              "c": "rose",
+              "titre": "Déjà écrit",
+              "txt": "Fiches, mails, abonnements",
+              "a": "Et tout ce"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Deux robinets oubliés",
+      "mot": "Oublis fréquents",
+      "couvre": [
+        "deux-oublis-frequents"
+      ],
+      "dit": [
+        "Deux oublis classiques.",
+        "Le premier : l'hôtel est fermé, mais le robot de ménage tourne encore. Tu as coupé la page web, et l'agent de nuit, lui, part tout seul à minuit. Coupe aussi son réveil. Et arrête ceux qui ont déjà commencé.",
+        "Le deuxième : le plan B jamais essayé. On bascule en pleine crise sur un autre modèle, et on découvre qu'on n'a pas les droits.",
+        "Si ton plan B ne sert pas déjà un peu chaque jour, ce n'est pas un plan. C'est un espoir."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "le premier",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "orange",
+              "titre": "L'agent de nuit",
+              "txt": "Couper aussi son réveil",
+              "a": "le premier"
+            },
+            {
+              "g": "fourche",
+              "c": "rose",
+              "titre": "Le plan B",
+              "txt": "Jamais essayé",
+              "a": "Le deuxième le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux robinets oubliés",
+          "c": "jaune",
+          "a": "",
+          "fin": "le premier"
+        }
+      ]
+    },
+    {
+      "titre": "Ceux qui ont déjà lu",
+      "mot": "Clients touchés",
+      "couvre": [
+        "les-reponses-fausses-deja-lues"
+      ],
+      "dit": [
+        "Imagine un autre cas. Pendant trois semaines, l'assistant a annoncé un mauvais prix. Tu corriges. Et les gens qui l'ont lu ?",
+        "Tu les retrouves : mille neuf cents conversations parlent de ce prix.",
+        "Tu cherches ceux qui ont agi : cent quarante ont passé commande. Tu commences par eux.",
+        "Tu leur donnes le bon prix, pas juste des excuses. Et tu décides avec Virginie ce qu'on respecte. Ici, on tient le prix annoncé.",
+        "Tant que ce n'est pas fait, l'incident n'est pas fini."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "mille neuf cents",
+          "large": true,
+          "titre": "Un mauvais prix, 3 semaines",
+          "items": [
+            {
+              "nom": "Ont lu",
+              "c": "jaune",
+              "v": 100,
+              "txt": "1 900",
+              "a": "mille neuf cents"
+            },
+            {
+              "nom": "Ont agi",
+              "c": "rose",
+              "v": 7,
+              "txt": "140",
+              "a": "cent quarante ont"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Et ceux qui l'ont lu ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "mille neuf cents"
+        },
+        {
+          "t": "pastilles",
+          "a": "Tu leur donnes",
+          "items": [
+            {
+              "txt": "Le bon prix, pas juste des excuses",
+              "c": "turq",
+              "a": "Tu leur donnes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quoi dire, et à qui",
+      "mot": "Communication",
+      "couvre": [
+        "communiquer"
+      ],
+      "dit": [
+        "Pendant ce temps, il faut parler. Celui qui décide ne tape pas sur le clavier. Et une seule personne envoie les messages.",
+        "Mauvais message : notre intelligence artificielle a eu une hallucination, nous enquêtons. Le client n'a rien appris.",
+        "Bon message : entre quatorze heures et quatorze heures trente et une, des raclettes à vie ont été promises par erreur. Chaque client concerné recevra une soirée offerte. Prochaine nouvelle à quinze heures trente.",
+        "Ce qui se passe, ce que tu dois faire, et quand on se reparle. La cause, on n'en parle que quand on en est sûr."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Mauvais message notre",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "« Une hallucination »",
+              "txt": "« Nous enquêtons »",
+              "a": "Mauvais message notre"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "« Une soirée vous est offerte »",
+              "txt": "« Prochain point à 15 h 30 »",
+              "a": "Bon message entre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une seule voix",
+          "c": "jaune",
+          "a": "",
+          "fin": "Mauvais message notre"
+        }
+      ]
+    },
+    {
+      "titre": "Rouvrir doucement",
+      "mot": "Canary",
+      "couvre": [
+        "un-incident-complet-minute-par-minute"
+      ],
+      "dit": [
+        "Quinze heures dix. On ne rouvre pas le robinet en grand. On rejoue trente conversations qui avaient mal tourné. Aucun bon. Bien.",
+        "Cinq clients sur cent, puis vingt-cinq, puis tout le monde. À seize heures, c'est fini.",
+        "Bilan : trente et une minutes de fuite. Regarde où elles sont passées. Vingt et une minutes à s'en rendre compte. Dix à agir.",
+        "Et si la nouvelle phrase était partie d'abord chez cinq clients sur cent ? Vingt fois moins de dégâts. C'est le canary."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "Vingt et une",
+          "titre": "31 minutes de fuite",
+          "items": [
+            {
+              "txt": "S'en rendre compte : 21",
+              "v": 21,
+              "c": "rose",
+              "a": "Vingt et une"
+            },
+            {
+              "txt": "Agir : 10",
+              "v": 10,
+              "c": "turq",
+              "a": "Dix à agir"
+            }
+          ]
+        },
+        {
+          "t": "barres",
+          "a": "Cinq clients sur",
+          "fin": "Vingt et une",
+          "large": true,
+          "titre": "On rouvre",
+          "items": [
+            {
+              "nom": "15 h 20",
+              "c": "turq",
+              "v": 5,
+              "txt": "5 %",
+              "a": "Cinq clients sur"
+            },
+            {
+              "nom": "15 h 40",
+              "c": "jaune",
+              "v": 25,
+              "txt": "25 %",
+              "a": "puis vingt cinq"
+            },
+            {
+              "nom": "16 h",
+              "c": "violet",
+              "v": 100,
+              "txt": "100 %",
+              "a": "puis tout le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "30 conversations rejouées",
+          "c": "jaune",
+          "a": "",
+          "fin": "Cinq clients sur"
+        },
+        {
+          "t": "terme",
+          "txt": "Canary",
+          "sous": "d'abord chez quelques clients",
+          "c": "jaune",
+          "a": "C'est le canary"
+        }
+      ]
+    },
+    {
+      "titre": "La fiche sur le frigo",
+      "mot": "Runbook",
+      "couvre": [
+        "le-runbook-type",
+        "cinq-pannes-a-preparer"
+      ],
+      "dit": [
+        "Trois heures du matin. La personne qui se lève n'a pas construit le système. Il lui faut une fiche. En anglais, un runbook.",
+        "Quand ça sonne, ce que tu coupes, ce que tu vérifies, qui tu appelles, comment tu rouvres. Avec les liens, prêts à cliquer.",
+        "Exemple. L'outil des commandes est en panne. Le danger ? Claude pourrait répondre de mémoire : votre fromage arrive jeudi. C'est plausible, et c'est faux.",
+        "Alors la fiche dit : coupe l'outil, et fais dire à l'assistant qu'il ne sait pas, et qu'on rappellera."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "L'outil des commandes",
+          "items": [
+            {
+              "qui": "Sans fiche",
+              "cote": "g",
+              "c": "rose",
+              "txt": "« Votre fromage arrive jeudi »",
+              "a": "Claude pourrait répondre"
+            },
+            {
+              "qui": "Avec fiche",
+              "cote": "d",
+              "c": "turq",
+              "txt": "« Je ne sais pas, on vous rappelle »",
+              "a": "coupe l'outil et"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Runbook",
+          "sous": "la fiche à suivre à 3 h du matin",
+          "c": "jaune",
+          "a": "En anglais un"
+        },
+        {
+          "t": "gros",
+          "txt": "Couper, vérifier, appeler, rouvrir",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude pourrait répondre"
+        }
+      ]
+    },
+    {
+      "titre": "Un même numéro, quatre causes",
+      "mot": "Erreur 429",
+      "couvre": [
+        "la-fiche-complete-pour-un-429"
+      ],
+      "dit": [
+        "Un exemple de fiche utile. Le serveur répond {quatre cent vingt-neuf|429} : trop de demandes. Tout le monde réessaie. Mauvaise idée, il faut d'abord lire le message.",
+        "Trop vite ? Attends le temps indiqué, et ralentis. Parti trop fort d'un coup ? Redémarre par étapes.",
+        "Trop de formulaires différents ? Envoies-en moins.",
+        "Et le pire : le budget du mois est épuisé. Là, tu peux réessayer mille fois, rien ne partira. Il faut appeler la personne qui peut l'augmenter."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Trop vite Attends",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "turq",
+              "titre": "Trop vite",
+              "txt": "Attendre, ralentir",
+              "a": "Trop vite Attends"
+            },
+            {
+              "g": "courbe",
+              "c": "jaune",
+              "titre": "Parti trop fort",
+              "txt": "Par étapes",
+              "a": "Parti trop fort"
+            },
+            {
+              "g": "feuille",
+              "c": "violet",
+              "titre": "Trop de formulaires",
+              "txt": "En envoyer moins",
+              "a": "Trop de formulaires"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "Budget épuisé",
+              "txt": "Appeler quelqu'un",
+              "a": "Et le pire"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "429",
+          "sous": "trop de demandes. Lis le message",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "La panne devient un test",
+      "mot": "Cas de régression",
+      "couvre": [
+        "apprendre",
+        "le-cas-de-regression",
+        "la-couverture-du-monitoring"
+      ],
+      "dit": [
+        "L'eau est épongée. Maintenant, on apprend. Une vraie panne, c'est un cadeau : tu ne l'avais pas imaginée.",
+        "Prends la plus petite conversation qui la déclenche, enlève les noms, et mets-la dans tes tests. C'est un cas de régression.",
+        "Vérifie une chose : il doit échouer avec la mauvaise version. Un détecteur de fumée qui ne sonne pas dans la fumée ne sert à rien.",
+        "Et demande-toi : quel signal nous aurait prévenus en dix minutes ? S'il n'existait pas, crée-le."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "il doit échouer",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Mauvaise version",
+              "txt": "Le test doit échouer",
+              "a": "il doit échouer"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Version corrigée",
+              "txt": "Le test passe",
+              "a": "Un détecteur de"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une panne, c'est un cadeau",
+          "c": "jaune",
+          "a": "",
+          "fin": "il doit échouer"
+        },
+        {
+          "t": "terme",
+          "txt": "Cas de régression",
+          "sous": "la panne, gardée comme test",
+          "c": "jaune",
+          "a": "C'est un cas"
+        }
+      ]
+    },
+    {
+      "titre": "Sans coupable",
+      "mot": "Postmortem",
+      "couvre": [
+        "le-postmortem-sans-blame"
+      ],
+      "dit": [
+        "On écrit ensuite ce qui s'est passé. C'est le postmortem. Avec une règle : on ne cherche pas un coupable.",
+        "Albert a mal relu sa phrase ? Si tu écris ça, la prochaine fois, Albert se taira. Écris plutôt : une phrase peut partir chez tous les clients sans aucun test. Ça, ça se répare.",
+        "Et « Claude s'est trompé » n'est pas une cause. Il se trompera encore. Qu'est-ce qui a laissé passer l'erreur ?",
+        "Enfin, des actions qui tiennent. « Faire plus attention » ne tient pas. « L'outil refuse au-delà de cinquante euros », oui. Avec un nom, et une date."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "albert a",
+          "fin": "Enfin des actions",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "« Albert a mal relu »",
+              "txt": "Il se taira",
+              "a": "albert a"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "« Aucun test avant l'envoi »",
+              "txt": "Ça se répare",
+              "a": "une phrase peut"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Postmortem",
+          "sous": "le récit de la panne, sans coupable",
+          "c": "jaune",
+          "a": "C'est le postmortem"
+        },
+        {
+          "t": "gros",
+          "txt": "On ne cherche pas un coupable",
+          "c": "jaune",
+          "a": "",
+          "fin": "albert a"
+        },
+        {
+          "t": "cartes",
+          "a": "Enfin des actions",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "« Faire attention »",
+              "txt": "Ne tient pas",
+              "a": "Enfin des actions"
+            },
+            {
+              "g": "barriere",
+              "c": "turq",
+              "titre": "Refus au-delà de 50 €",
+              "txt": "Un nom, une date",
+              "a": "L'outil refuse au"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un agent envoie de mauvais remboursements depuis vingt minutes. Il continue. Une nouvelle version est partie ce matin.",
+        "Un : on cherche la cause exacte, pour corriger la bonne ligne.",
+        "Deux : on coupe l'outil de remboursement, puis on remet la version d'hier.",
+        "Trois : on ajoute aux consignes : sois plus prudent, et on renvoie tout de suite.",
+        "C'est la deux.",
+        "Chercher la cause d'abord, c'est étudier le joint pendant que l'eau monte.",
+        "Et ajouter une phrase en urgence, sans test ? C'est exactement comme ça que l'histoire a commencé."
+      ],
+      "silences": {
+        "Trois : on ajoute aux consignes : sois plus prudent, et on renvoie tout de suite.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Mauvais remboursements, et ça continue.",
+          "options": [
+            {
+              "txt": "1. Chercher la cause exacte",
+              "a": "Un on cherche",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Couper l'outil, puis revenir à hier",
+              "a": "Deux on coupe",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. « Sois plus prudent »",
+              "a": "Trois on ajoute",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Un mois plus tard, une nouvelle phrase dérape. Chez cinq clients sur cent. L'alarme sonne au bout de quatre minutes, l'interrupteur marche du premier coup. Virginie n'en entend parler que le lendemain.",
+        "Retiens la règle : coupe l'eau d'abord, cherche le joint ensuite, et ne referme que si ça ne peut plus revenir en silence."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "canari",
+              "c": "jaune",
+              "titre": "5 clients sur 100",
+              "txt": "Pas tous",
+              "a": ""
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "4 minutes",
+              "txt": "Au lieu de 21",
+              "a": "L'alarme sonne au"
+            },
+            {
+              "g": "robinet",
+              "c": "turq",
+              "titre": "L'interrupteur",
+              "txt": "Marche du premier coup",
+              "a": "l'interrupteur marche du"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Couper l'eau, trouver le joint, et poser une alarme",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le joint, et comment le trouver une fois au sec.",
+        "L'alarme, pour gagner les vingt et une minutes.",
+        "Et le plan B, qu'on essaie avant d'en avoir besoin."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "vers": "diagnostic",
+              "titre": "Diagnostiquer une panne complexe",
+              "quoi": "Trouver le joint",
+              "a": "Le joint et"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "vers": "monitoring",
+              "titre": "Supervision, SLO et analyse de traces à grande échelle",
+              "quoi": "L'alarme",
+              "a": "L'alarme pour gagner"
+            },
+            {
+              "g": "fourche",
+              "c": "turq",
+              "vers": "fiabilite",
+              "titre": "Fiabilité d'un service Claude",
+              "quoi": "Le plan B",
+              "a": "Et le plan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Racle ton potentiel"
+        }
+      ]
+    }
+  ]
+}

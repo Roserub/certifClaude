@@ -1,0 +1,836 @@
+{
+  "question": "Pourquoi l'agent a-t-il cassé la production, alors que c'était interdit par écrit ?",
+  "retenir": "Une consigne oriente, le code empêche.",
+  "metaphore": "Un chantier : le panneau à l'entrée, le gardien et ses trois listes, le portique, le grillage et le badge.",
+  "termes": [
+    "CLAUDE.md",
+    "auto memory",
+    "deny",
+    "ask",
+    "allow",
+    "settings",
+    "permission mode",
+    "dontAsk",
+    "bypassPermissions",
+    "hook",
+    "PreToolUse",
+    "PostToolUse",
+    "sandbox",
+    "Skill",
+    "subagent",
+    "plugin"
+  ],
+  "notions": {
+    "expliquees": [
+      "CLAUDE.md oriente sans empêcher",
+      "auto memory",
+      "deny, ask, allow, dans cet ordre",
+      "settings : priorité et addition des listes",
+      "les six permission modes",
+      "hooks avant et après, code 2",
+      "limite des règles Bash, sandbox",
+      "claude -p et la confiance au dépôt",
+      "Skill, subagent, plugin"
+    ],
+    "renvoyees": {
+      "config-entreprise": "imposer des règles à l'organisation",
+      "plugins-distribution": "partager les briques",
+      "garde-fous": "empiler les contrôles"
+    },
+    "fiche": [
+      "quatre niveaux de CLAUDE.md, .claude/rules/, AGENTS.md",
+      "commandes composées",
+      "deny sur un outil entier",
+      "sandbox : réglages et limites",
+      "tableau des modes, démarrage, Shift+Tab",
+      "autres événements de hooks, permissionDecision, onFailure",
+      "mods",
+      "champs d'un subagent",
+      "--tools, --allowedTools, --max-budget-usd, --json-schema",
+      "--bare, --setting-sources, --resume"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La nuit où tout a cassé",
+      "mot": "Le problème",
+      "dit": [
+        "Chaque nuit, au Raclette Palace, Claude Code met à jour le code du site de réservation, sans personne devant l'écran.",
+        "Un matin, le site est en panne.",
+        "Albert remonte le fil : l'agent a envoyé son travail directement sur main, la branche de production.",
+        "Pourtant, c'était écrit dans ses consignes, en majuscules : ne jamais toucher à main.",
+        "Alors, pourquoi il l'a fait ?"
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Claude Code",
+              "sous": "seul, la nuit",
+              "a": ""
+            },
+            {
+              "g": "branche",
+              "c": "jaune",
+              "nom": "main",
+              "sous": "la production",
+              "a": "l'agent a envoyé"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "nom": "Site en panne",
+              "a": "Un matin"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Pourtant",
+          "items": [
+            {
+              "txt": "NE JAMAIS toucher à main",
+              "c": "rose",
+              "a": "Pourtant",
+              "barre": "Alors pourquoi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le panneau",
+      "mot": "CLAUDE.md",
+      "couvre": [
+        "la-boucle-et-qui-la-controle",
+        "claude-md-et-la-memoire-orienter-pas-interdire"
+      ],
+      "dit": [
+        "Imagine un chantier. Claude est un ouvrier rapide et doué.",
+        "Il choisit un geste, il demande à le faire, il regarde le résultat, et il recommence.",
+        "À l'entrée, il y a un grand panneau : casque obligatoire.",
+        "Ce panneau, c'est {Claude point m d|CLAUDE.md}, le fichier de consignes qu'il lit à chaque session.",
+        "La plupart du temps, il le suit. Mais un panneau n'a jamais arrêté personne.",
+        "Il est parfait pour les habitudes de l'équipe, pas pour une interdiction.",
+        "Claude prend aussi ses propres notes : c'est l'auto memory. Elles restent sur ta machine, donc tes collègues ne les verront pas."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "fin": "À l'entrée",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Il choisit",
+              "a": ""
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "nom": "Il demande",
+              "a": "il demande à"
+            },
+            {
+              "g": "oeil",
+              "c": "turq",
+              "nom": "Il regarde",
+              "sous": "et recommence",
+              "sousA": "et il recommence",
+              "a": "il regarde le"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "À l'entrée",
+          "items": [
+            {
+              "g": "panneau",
+              "c": "jaune",
+              "nom": "Le panneau",
+              "sous": "lu par tous",
+              "a": "À l'entrée"
+            },
+            {
+              "g": "feuille",
+              "c": "violet",
+              "nom": "Ses notes",
+              "sous": "auto memory, sur ta machine",
+              "a": "Claude prend aussi"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "CLAUDE.md",
+          "sous": "il oriente, il n'empêche pas",
+          "c": "jaune",
+          "a": "Ce panneau c'est"
+        }
+      ]
+    },
+    {
+      "titre": "Le gardien et ses trois listes",
+      "mot": "Permissions",
+      "couvre": [
+        "les-permissions-l-ordre-compte-pas-la-precision"
+      ],
+      "dit": [
+        "Pour empêcher, il faut un gardien. Il a trois listes.",
+        "Deny : interdit. Ask : demande d'abord. Allow : tu peux passer.",
+        "Il les lit toujours dans cet ordre, et il s'arrête à la première qui répond.",
+        "Albert se croit malin. Il interdit tout {a w s|AWS}, sauf une petite commande qui ne fait que lister des fichiers.",
+        "Et la petite commande est bloquée, elle aussi.",
+        "Son exception était sur la liste allow. Le gardien ne l'a jamais lue : il s'est arrêté à deny.",
+        "Ce n'est pas la règle la plus précise qui gagne, c'est la première liste."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Un gardien, trois listes",
+          "c": "jaune",
+          "a": "",
+          "fin": "Deny interdit"
+        },
+        {
+          "t": "chaine",
+          "a": "Deny interdit",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rouge",
+              "nom": "1. deny",
+              "sous": "interdit",
+              "a": "Deny interdit",
+              "on": "il s'est arrêté"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "nom": "2. ask",
+              "sous": "demande d'abord",
+              "a": "Ask demande"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "3. allow",
+              "sous": "tu peux passer",
+              "a": "Allow tu"
+            }
+          ]
+        },
+        {
+          "t": "code",
+          "a": "Il interdit tout",
+          "items": [
+            {
+              "txt": "deny   aws *",
+              "c": "rose",
+              "a": "Il interdit tout"
+            },
+            {
+              "txt": "allow  aws s3 ls",
+              "c": "turq",
+              "a": "sauf une petite",
+              "barre": "est bloquée"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Ce n'est pas la règle",
+          "items": [
+            {
+              "txt": "La première liste gagne, pas la plus précise",
+              "c": "jaune",
+              "a": "Ce n'est pas la règle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Qui écrit les listes",
+      "mot": "Settings",
+      "couvre": [
+        "les-settings-cinq-niveaux-deux-facons-de-fusionner"
+      ],
+      "dit": [
+        "Et ces listes, qui les écrit ? Un peu tout le monde : l'organisation, l'équipe, et toi. Ce sont les settings.",
+        "Pour un réglage simple, comme le choix du modèle, c'est le plus haut placé qui gagne, et l'organisation est tout en haut.",
+        "Mais les listes, elles, s'additionnent.",
+        "L'équipe interdit une commande ? Tu peux l'autoriser autant que tu veux dans ton fichier, elle reste interdite.",
+        "Personne ne peut rayer l'interdiction d'un autre."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "batiment",
+              "c": "jaune",
+              "nom": "L'organisation",
+              "sous": "tout en haut",
+              "sousA": "et l'organisation est",
+              "a": ""
+            },
+            {
+              "g": "badge",
+              "c": "violet",
+              "nom": "L'équipe",
+              "sous": "deny",
+              "sousA": "L'équipe interdit",
+              "a": "l'équipe et"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Toi",
+              "sous": "allow : sans effet",
+              "sousA": "Tu peux l'autoriser",
+              "a": "et toi"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Settings",
+          "sous": "une valeur : le plus haut gagne. Une liste : tout s'ajoute",
+          "c": "jaune",
+          "a": "Ce sont les settings"
+        }
+      ]
+    },
+    {
+      "titre": "L'humeur du gardien",
+      "mot": "Permission modes",
+      "couvre": [
+        "les-six-permission-modes",
+        "dans-quel-mode-une-session-demarre"
+      ],
+      "dit": [
+        "Et si aucune liste ne répond ? Là, tout dépend de l'humeur du gardien : le permission mode.",
+        "En {default|default}, il t'appelle à chaque fois.",
+        "En {accept edits|acceptEdits}, il laisse modifier les fichiers, et tu relis après.",
+        "En plan, il dit : montre-moi d'abord ce que tu comptes faire.",
+        "En auto, un second modèle juge à ta place. Il réduit le risque, il ne le supprime pas.",
+        "Et comme le mode de départ change selon l'endroit et la version, dans un script, tu l'écris toujours."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Aucune liste ne répond ?",
+          "c": "violet",
+          "a": "",
+          "fin": "En default"
+        },
+        {
+          "t": "cartes",
+          "a": "En default",
+          "items": [
+            {
+              "g": "telephone",
+              "c": "turq",
+              "titre": "default",
+              "txt": "Il t'appelle",
+              "a": "En default"
+            },
+            {
+              "g": "plume",
+              "c": "rose",
+              "titre": "acceptEdits",
+              "txt": "Modifie, je relirai",
+              "a": "En accept edits"
+            },
+            {
+              "g": "carte",
+              "c": "violet",
+              "titre": "plan",
+              "txt": "Montre d'abord",
+              "a": "En plan"
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "titre": "auto",
+              "txt": "Un second modèle juge",
+              "a": "En auto"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Permission mode",
+          "sous": "quand aucune liste ne répond",
+          "c": "jaune",
+          "a": "le permission mode"
+        }
+      ]
+    },
+    {
+      "titre": "Deux noms qui trompent",
+      "mot": "Modes trompeurs",
+      "couvre": [
+        "quatre-modes-a-ne-pas-confondre"
+      ],
+      "dit": [
+        "Il reste deux modes, et leurs noms trompent tout le monde.",
+        "{Don't ask|dontAsk} a l'air permissif. C'est l'inverse : ne me demande pas, refuse. Seul ce qui est prévu d'avance passe.",
+        "Et {bypass permissions|bypassPermissions} ouvre presque tout.",
+        "Voilà notre panne ! Un soir, une installation était refusée, et quelqu'un a activé ce mode pour que ça passe.",
+        "C'est passé. Main aussi.",
+        "Même dans ce mode, une ligne sur la liste deny aurait encore bloqué. Il n'y en avait pas : il n'y avait qu'un panneau."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "titre": "dontAsk",
+              "txt": "Ne demande pas, refuse",
+              "a": "Don't ask a"
+            },
+            {
+              "g": "porte",
+              "c": "rose",
+              "titre": "bypassPermissions",
+              "txt": "Presque tout passe",
+              "a": "Et bypass permissions"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux noms qui trompent",
+          "c": "jaune",
+          "a": "",
+          "fin": "Don't ask a"
+        },
+        {
+          "t": "pastilles",
+          "a": "Même dans ce",
+          "items": [
+            {
+              "txt": "deny bloque dans tous les modes",
+              "c": "jaune",
+              "a": "une ligne sur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le portique",
+      "mot": "Hooks",
+      "couvre": [
+        "les-hooks-ton-code-dans-la-boucle"
+      ],
+      "dit": [
+        "Albert veut maintenant un contrôle sur mesure. Il installe un portique, avec son propre code : c'est un hook.",
+        "Il se déclenche à chaque passage, que Claude y pense ou non.",
+        "Placé avant le geste, il peut l'arrêter : c'est {pre tool use|PreToolUse}.",
+        "Placé après, {post tool use|PostToolUse}, il ne peut que constater. Le mur est déjà peint.",
+        "Un détail fait tomber beaucoup de monde : pour bloquer, le portique doit répondre deux.",
+        "S'il répond un, on croit qu'il bloque. En fait, par défaut, c'est compté comme une panne, et l'ouvrier passe."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "fin": "Un détail fait",
+          "items": [
+            {
+              "g": "barriere",
+              "c": "turq",
+              "nom": "PreToolUse",
+              "sous": "avant : il arrête",
+              "a": "Placé avant"
+            },
+            {
+              "g": "marteau",
+              "c": "orange",
+              "nom": "Le geste",
+              "a": ""
+            },
+            {
+              "g": "oeil",
+              "c": "rose",
+              "nom": "PostToolUse",
+              "sous": "après : il constate",
+              "a": "Placé après"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Hook",
+          "sous": "ton code, à chaque passage",
+          "c": "jaune",
+          "a": "c'est un hook",
+          "fin": "Un détail fait"
+        },
+        {
+          "t": "gros",
+          "txt": "Que doit répondre le portique ?",
+          "c": "jaune",
+          "a": "Un détail fait"
+        },
+        {
+          "t": "code",
+          "a": "Un détail fait",
+          "items": [
+            {
+              "txt": "exit 2  → bloqué",
+              "c": "turq",
+              "a": "le portique doit"
+            },
+            {
+              "txt": "exit 1  → panne, ça passe",
+              "c": "rose",
+              "a": "S'il répond un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le grillage",
+      "mot": "Sandbox",
+      "dit": [
+        "Il reste un trou. Le gardien lit la commande écrite, pas ce qu'elle déclenche.",
+        "Il interdit d'envoyer du code. Mais un petit script qui l'envoie, à l'intérieur, il ne le voit pas.",
+        "Alors on tend un grillage autour des commandes : la sandbox. Elle limite ce qu'elles écrivent, et où elles se connectent.",
+        "Elle rattrape les erreurs, mais quelqu'un de malveillant peut la contourner.",
+        "Le plus solide, c'est un badge qui n'ouvre pas la porte : un accès sans droit d'écriture sur main.",
+        "Là, même un ouvrier très motivé reste dehors."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "rose",
+              "nom": "Un script",
+              "sous": "le gardien ne voit rien",
+              "sousA": "il ne le voit",
+              "a": "Mais un petit"
+            },
+            {
+              "g": "mur",
+              "c": "jaune",
+              "nom": "Le grillage",
+              "sous": "autour des commandes",
+              "a": "Alors on tend"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "nom": "Le badge",
+              "sous": "aucun droit sur main",
+              "a": "Le plus solide"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Sandbox",
+          "sous": "limite les écritures et le réseau",
+          "c": "jaune",
+          "a": "la sandbox"
+        },
+        {
+          "t": "gros",
+          "txt": "Le gardien lit, il ne devine pas",
+          "c": "rose",
+          "a": "",
+          "fin": "Mais un petit"
+        }
+      ]
+    },
+    {
+      "titre": "La nuit suivante",
+      "mot": "claude -p",
+      "couvre": [
+        "sans-personne-devant-claude-p"
+      ],
+      "dit": [
+        "Albert relance donc son agent de nuit, avec {claude tiret p|claude -p}, le mode sans personne devant.",
+        "Il choisit {don't ask|dontAsk}, avec une liste courte : lire, modifier, installer, tester.",
+        "Envoyer le code n'est pas sur la liste. Une autre étape s'en charge, et un humain relit.",
+        "Et le badge de la machine n'ouvre pas main.",
+        "Dernier piège de la nuit : personne n'est là pour dire si le projet est digne de confiance.",
+        "Si un inconnu propose une modification avec son propre hook dedans, ce hook va tourner.",
+        "Alors l'agent ignore les réglages apportés par le projet, et sa machine ne contient aucun secret."
+      ],
+      "blocs": [
+        {
+          "t": "code",
+          "a": "",
+          "fin": "Dernier piège",
+          "items": [
+            {
+              "txt": "claude -p \"Mets à jour…\"",
+              "c": "orange",
+              "a": ""
+            },
+            {
+              "txt": "--permission-mode dontAsk",
+              "c": "turq",
+              "a": "Il choisit"
+            },
+            {
+              "txt": "--allowedTools lire, modifier, installer, tester",
+              "c": "jaune",
+              "a": "avec une liste"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Envoyer le code",
+          "fin": "Dernier piège",
+          "items": [
+            {
+              "txt": "Envoyer : une autre étape, relue par un humain",
+              "c": "violet",
+              "a": "Envoyer le code"
+            }
+          ]
+        },
+        {
+          "t": "chaine",
+          "a": "Dernier piège",
+          "items": [
+            {
+              "g": "intrus",
+              "c": "rose",
+              "nom": "Un inconnu",
+              "sous": "apporte son hook",
+              "a": "Dernier piège",
+              "mal": "ce hook va"
+            },
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "nom": "Réglages ignorés",
+              "a": "Alors l'agent"
+            },
+            {
+              "g": "cle",
+              "c": "turq",
+              "nom": "Aucun secret",
+              "a": "sa machine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La caisse à outils",
+      "mot": "Extensions",
+      "couvre": [
+        "etendre-claude-code-choisir-la-bonne-brique",
+        "regler-un-subagent"
+      ],
+      "dit": [
+        "À force d'ajouts, le panneau de l'entrée fait maintenant trois pages. Plus personne ne le lit vraiment.",
+        "Albert range. Une longue procédure, utile de temps en temps, devient une Skill : Claude n'ouvre la notice que s'il en a besoin.",
+        "Une grosse recherche part chez un subagent, un collègue avec son propre bureau. Il ne rapporte que sa conclusion.",
+        "Pense à limiter ses outils : si tu ne dis rien, il hérite de presque tous ceux de l'ouvrier principal.",
+        "Et pour donner toute la caisse aux autres équipes, on en fait un plugin."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Skill",
+              "txt": "La notice, ouverte au besoin",
+              "a": "devient une Skill"
+            },
+            {
+              "g": "loupe",
+              "c": "violet",
+              "titre": "Subagent",
+              "txt": "Il cherche ailleurs, et rapporte sa conclusion",
+              "a": "Une grosse"
+            },
+            {
+              "g": "colis",
+              "c": "jaune",
+              "titre": "Plugin",
+              "txt": "Toute la caisse, à partager",
+              "a": "Et pour donner"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois pages de panneau…",
+          "c": "rose",
+          "a": "",
+          "fin": "devient une Skill"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un fichier contient des mots de passe. Claude ne doit jamais l'ouvrir avec son outil de lecture.",
+        "Un : tu l'écris en majuscules dans {Claude point m d|CLAUDE.md}.",
+        "Deux : un hook {post tool use|PostToolUse} bloque la lecture.",
+        "Trois : une règle deny sur ce fichier.",
+        "C'est la trois.",
+        "La deux est tentante, parce que c'est du vrai code.",
+        "Mais il arrive après le geste : les mots de passe sont déjà lus.",
+        "Et la une, c'est un panneau de plus."
+      ],
+      "silences": {
+        "Trois : une règle deny sur ce fichier.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Claude ne doit jamais ouvrir le fichier des mots de passe.",
+          "options": [
+            {
+              "txt": "1. L'écrire dans CLAUDE.md",
+              "a": "Un tu l'écris",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Un hook PostToolUse",
+              "a": "Deux un hook",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Une règle deny",
+              "a": "Trois une règle",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le panneau est toujours à l'entrée du chantier, et il est utile.",
+        "Mais ce n'est plus lui qui protège le site.",
+        "Retiens la différence : une consigne oriente, le code empêche."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "panneau",
+              "c": "jaune",
+              "nom": "Le panneau",
+              "sous": "oriente",
+              "a": ""
+            },
+            {
+              "g": "barriere",
+              "c": "turq",
+              "nom": "Le gardien",
+              "sous": "empêche",
+              "a": "Mais ce n'est"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Une consigne oriente, le code empêche",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les listes que l'organisation impose à tout le monde.",
+        "La caisse à outils, à partager entre équipes.",
+        "Et le portique, quand il faut arrêter un abus."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "batiment",
+              "c": "jaune",
+              "vers": "config-entreprise",
+              "titre": "Déployer Claude Code dans une organisation",
+              "quoi": "Les listes de l'organisation",
+              "a": "Les listes que"
+            },
+            {
+              "g": "colis",
+              "c": "violet",
+              "vers": "plugins-distribution",
+              "titre": "Emballer et distribuer des workflows Claude Code",
+              "quoi": "La caisse à outils à partager",
+              "a": "La caisse à"
+            },
+            {
+              "g": "barriere",
+              "c": "turq",
+              "vers": "garde-fous",
+              "titre": "Guardrails à l'exécution",
+              "quoi": "Le portique contre les abus",
+              "a": "Et le portique"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprendre sans croûte"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,973 @@
+{
+  "question": "C'est trop lent. Qu'est-ce qui prend du temps, au juste ?",
+  "retenir": "Demande d'abord qui attend quoi, mesure chaque morceau, et raccourcis le plus long.",
+  "metaphore": "Une commande au restaurant : l'entrée arrive vite, même si le plat est long.",
+  "termes": [
+    "time to first token",
+    "cache",
+    "fast mode",
+    "streaming",
+    "timeout",
+    "reranker",
+    "p50",
+    "p99"
+  ],
+  "notions": {
+    "expliquees": [
+      "début lent ou tâche longue",
+      "somme des morceaux",
+      "loi d'Amdahl",
+      "cache, préchauffage, départs simultanés",
+      "forme de sortie et modification ciblée",
+      "effort trop bas qui allonge",
+      "petit modèle bavard",
+      "fast mode",
+      "moins d'allers-retours",
+      "outils en parallèle",
+      "un seul outil lent",
+      "streaming et ses limites",
+      "contrainte limitante",
+      "profondeur de retrieval et reranker",
+      "modes d'appel",
+      "p50, p99, plus lent des dix",
+      "mesurer en alternant"
+    ],
+    "renvoyees": {
+      "prompt-caching": "lire une seule fois",
+      "debit-capacite": "la salle pleine",
+      "cout": "aller vite sans payer double"
+    },
+    "fiche": [
+      "message threads",
+      "minimum de tokens du cache",
+      "programmatic tool calling",
+      "hedged request",
+      "réglages par défaut du SDK",
+      "nombre de mesures pour un p99",
+      "display summarized"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "C'est lent",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, Léon est au téléphone avec un client. L'assistant doit lui souffler la réponse. Une seconde, deux secondes, trois. Le client dit : allô ?",
+        "Le même jour, Virginie attend son rapport du mois. Quatre minutes. Elle trouve ça long, elle aussi.",
+        "Albert promet : je vais activer le cache. Pour les deux. Un seul des deux ira mieux.",
+        "Alors, qu'est-ce qui prend du temps, au juste ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "telephone",
+              "c": "rose",
+              "titre": "Léon",
+              "txt": "3 secondes de silence",
+              "a": ""
+            },
+            {
+              "g": "graphe",
+              "c": "violet",
+              "titre": "Virginie",
+              "txt": "4 minutes de rapport",
+              "a": "Le même jour"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qu'est-ce qui prend du temps ?",
+          "c": "jaune",
+          "a": "Alors qu'est ce"
+        }
+      ]
+    },
+    {
+      "titre": "L'entrée et le plat",
+      "mot": "Time to first token",
+      "couvre": [
+        "nommer-l-attente"
+      ],
+      "dit": [
+        "Au restaurant, il y a deux attentes. Le temps avant la première assiette. Et le temps jusqu'au dessert.",
+        "Si l'entrée arrive en cinq minutes, tu es content, même si le repas dure deux heures. Si rien n'arrive pendant une heure, tu t'en vas.",
+        "Pour Claude, la première attente a un nom : le time to first token. Le temps avant le premier mot.",
+        "Léon a besoin de l'entrée. Virginie attend le repas entier. Ce ne sont pas les mêmes réparations."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Le temps avant",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "rose",
+              "nom": "La commande",
+              "sous": "on attend",
+              "a": "Le temps avant"
+            },
+            {
+              "g": "eclair",
+              "c": "jaune",
+              "nom": "L'entrée",
+              "sous": "premier mot",
+              "a": "Si l'entrée arrive"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "Le dessert",
+              "sous": "tout est fini",
+              "a": "même si le"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Time to first token",
+          "sous": "l'attente avant le premier mot",
+          "c": "jaune",
+          "a": "le time to"
+        },
+        {
+          "t": "gros",
+          "txt": "Deux attentes",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le temps avant"
+        }
+      ]
+    },
+    {
+      "titre": "Quarante-six secondes",
+      "mot": "Décomposer",
+      "couvre": [
+        "decomposer-une-tache"
+      ],
+      "dit": [
+        "Prends un chronomètre, et découpe. Une tâche dure quarante-six secondes.",
+        "Sept secondes à attendre le premier mot, six fois. Trente secondes à écrire. Neuf secondes dans les outils.",
+        "Albert voulait activer le cache. Le cache raccourcit la première part. Il gagnerait trois secondes sur quarante-six.",
+        "Raccourcir le plus petit morceau, même parfaitement, ça ne change presque rien. Regarde toujours le plus gros."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "Sept secondes à",
+          "titre": "46 secondes",
+          "items": [
+            {
+              "txt": "Attendre : 7",
+              "v": 7.2,
+              "c": "rose",
+              "a": "Sept secondes à"
+            },
+            {
+              "txt": "Écrire : 30",
+              "v": 30,
+              "c": "jaune",
+              "a": "Trente secondes à"
+            },
+            {
+              "txt": "Outils : 9",
+              "v": 9,
+              "c": "turq",
+              "a": "Neuf secondes dans"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On découpe",
+          "c": "jaune",
+          "a": "",
+          "fin": "Sept secondes à"
+        },
+        {
+          "t": "pastilles",
+          "a": "Il gagnerait trois",
+          "items": [
+            {
+              "txt": "Le cache : − 3 s sur 46",
+              "c": "rose",
+              "a": "Il gagnerait trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Relire le menu",
+      "mot": "Premier token",
+      "couvre": [
+        "les-leviers-terme-par-terme",
+        "moins-attendre-le-premier-token"
+      ],
+      "dit": [
+        "Premier morceau : l'attente avant le premier mot. Claude lit tout ce que tu lui envoies.",
+        "Il y a des pages qui ne changent jamais, comme tes consignes. Mets-les au début, et garde-les en cache. Il ne les relit pas. Et envoie moins de pages neuves.",
+        "Le matin, le four est froid. La première cliente attend. Alors préchauffe : une demande vide, juste avant l'ouverture.",
+        "Et si vingt demandes partent à la même seconde, aucune ne trouve le four chaud. Envoie-en une, attends son premier mot, puis lance les autres."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il y a",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Pages fixes",
+              "txt": "Au début, en cache",
+              "a": "Il y a"
+            },
+            {
+              "g": "feu",
+              "c": "orange",
+              "titre": "Four froid",
+              "txt": "Préchauffer avant l'ouverture",
+              "a": "Le matin le"
+            },
+            {
+              "g": "pile",
+              "c": "violet",
+              "titre": "20 à la fois",
+              "txt": "Une d'abord, puis les autres",
+              "a": "Et si vingt"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Claude lit avant de parler",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il y a"
+        }
+      ]
+    },
+    {
+      "titre": "Écrire moins",
+      "mot": "Génération",
+      "couvre": [
+        "moins-attendre-la-generation"
+      ],
+      "dit": [
+        "Deuxième morceau, le plus gros : l'écriture. La solution la plus simple, c'est d'en demander moins.",
+        "Pas « rédige une note ». Plutôt : ta décision, et deux raisons.",
+        "Et pour corriger un mot dans un contrat de dix pages, ne fais pas tout réécrire. Demande juste : remplace ceci par cela. Ton programme fait la retouche. Quarante secondes deviennent deux."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Et pour corriger",
+          "large": true,
+          "titre": "Corriger un contrat",
+          "items": [
+            {
+              "nom": "Tout",
+              "c": "rose",
+              "v": 100,
+              "txt": "40 s",
+              "a": "ne fais pas"
+            },
+            {
+              "nom": "Le mot",
+              "c": "turq",
+              "v": 5,
+              "txt": "2 s",
+              "a": "Demande juste remplace"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Écrire moins",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pas rédige une"
+        },
+        {
+          "t": "pastilles",
+          "a": "Pas rédige une",
+          "items": [
+            {
+              "txt": "« Une décision, deux raisons »",
+              "c": "jaune",
+              "a": "Pas rédige une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trop vite, plus lent",
+      "mot": "Effort trop bas",
+      "dit": [
+        "On peut aussi lui demander de moins réfléchir. Chaque réponse tombe de huit à cinq secondes. Gagné ?",
+        "Sauf qu'il s'y reprend à cinq fois, au lieu de trois. Et une fois sur trois ou presque, il faut tout refaire.",
+        "Compte par tâche réussie : vingt-cinq secondes avant, trente-six après. Le serveur qui court renverse les plateaux.",
+        "Un petit modèle, c'est pareil. Il parle plus vite. Mais s'il parle trois fois plus, il finit après."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Compte par tâche",
+          "large": true,
+          "titre": "Par tâche réussie",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "turq",
+              "v": 69,
+              "txt": "25 s",
+              "a": "Compte par tâche"
+            },
+            {
+              "nom": "Pressé",
+              "c": "rose",
+              "v": 100,
+              "txt": "36 s",
+              "a": "trente six après"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Compte par tâche",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "turq",
+              "titre": "Une réponse",
+              "txt": "8 s → 5 s",
+              "a": ""
+            },
+            {
+              "g": "reprise",
+              "c": "rose",
+              "titre": "Mais",
+              "txt": "5 essais au lieu de 3",
+              "a": "Sauf qu'il s'y"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Payer pour la vitesse",
+      "mot": "Fast mode",
+      "dit": [
+        "Et si l'écriture est vraiment le problème, et que tu as besoin de tout le texte ? Il existe le fast mode.",
+        "Le même modèle, jusqu'à deux fois et demie plus rapide pour écrire. Et deux fois plus cher.",
+        "Attention : il écrit plus vite, il ne commence pas plus tôt. Pour Léon, qui attend le premier mot, tu paierais double pour rien."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le même modèle",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "jaune",
+              "titre": "Écrire",
+              "txt": "Jusqu'à 2,5 fois plus vite",
+              "a": "Le même modèle"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "Payer",
+              "txt": "2 fois plus",
+              "a": "Et deux fois"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "titre": "Premier mot",
+              "txt": "Pas plus tôt",
+              "a": "il ne commence"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Fast mode",
+          "sous": "écrire plus vite, plus cher",
+          "c": "jaune",
+          "a": "Il existe le"
+        },
+        {
+          "t": "gros",
+          "txt": "Payer pour la vitesse",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le même modèle"
+        }
+      ]
+    },
+    {
+      "titre": "Douze allers-retours",
+      "mot": "Allers-retours",
+      "couvre": [
+        "moins-d-allers-retours"
+      ],
+      "dit": [
+        "Imagine un serveur qui va en cuisine chercher le sel. Puis le poivre. Puis l'eau. Douze trajets, une seconde d'attente à chaque fois.",
+        "S'il prend un plateau, il fait un seul voyage.",
+        "Ton agent lit toujours le dossier du client en premier ? Donne-le-lui tout de suite, dans la première demande.",
+        "Il cherche dix commandes, une par une ? Fais un outil qui en rend dix d'un coup. Et ce que ton code sait calculer, un total, une date, ne le demande pas à Claude."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Ton agent lit",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "rose",
+              "titre": "Un par un",
+              "txt": "12 trajets",
+              "a": ""
+            },
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "Un plateau",
+              "txt": "1 trajet",
+              "a": "S'il prend un"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Ton agent lit",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "jaune",
+              "titre": "Le dossier",
+              "txt": "Donné tout de suite",
+              "a": "Ton agent lit"
+            },
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "10 commandes",
+              "txt": "Un seul appel",
+              "a": "Il cherche dix"
+            },
+            {
+              "g": "code",
+              "c": "violet",
+              "titre": "Un total",
+              "txt": "Ton code s'en charge",
+              "a": "Et ce que"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trois casseroles",
+      "mot": "Parallélisme",
+      "couvre": [
+        "moins-de-temps-hors-du-modele"
+      ],
+      "dit": [
+        "Troisième morceau : les outils. Un bon cuisinier met trois casseroles sur le feu en même temps.",
+        "Claude sait demander trois outils d'un coup. Mais si ton code les lance l'un après l'autre, tu n'as rien gagné. C'est à lui de les lancer ensemble.",
+        "Pas toujours, bien sûr. On ne met pas la sauce avant d'avoir cuit les pâtes. Et chaque casserole a une minuterie, un timeout.",
+        "Un seul outil est lent ? Alors garde sa réponse quelques minutes. Sept clients sur dix posent la même question : six secondes deviennent moins de deux."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Mais si ton",
+          "fin": "Un seul outil",
+          "large": true,
+          "titre": "Trois outils",
+          "items": [
+            {
+              "nom": "En file",
+              "c": "rose",
+              "v": 100,
+              "txt": "9 s",
+              "a": "Mais si ton"
+            },
+            {
+              "nom": "Groupés",
+              "c": "turq",
+              "v": 44,
+              "txt": "4 s",
+              "a": "C'est à lui"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois casseroles à la fois",
+          "c": "jaune",
+          "a": "",
+          "fin": "Mais si ton"
+        },
+        {
+          "t": "terme",
+          "txt": "Timeout",
+          "sous": "la minuterie de chaque outil",
+          "c": "jaune",
+          "a": "une minuterie un",
+          "fin": "Un seul outil"
+        },
+        {
+          "t": "barres",
+          "a": "Un seul outil",
+          "large": true,
+          "titre": "Un seul outil lent",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "rose",
+              "v": 100,
+              "txt": "6 s",
+              "a": "Un seul outil"
+            },
+            {
+              "nom": "Gardé",
+              "c": "turq",
+              "v": 30,
+              "txt": "1,8 s",
+              "a": "six secondes deviennent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Voir arriver les plats",
+      "mot": "Streaming",
+      "couvre": [
+        "ce-que-l-utilisateur-ressent"
+      ],
+      "dit": [
+        "Une réponse prend dix secondes à s'écrire. Tu peux l'afficher d'un bloc, à la fin. Ou mot par mot, dès le début. C'est le streaming.",
+        "La réponse n'arrive pas plus vite. Mais tu commences à lire au bout d'une seconde. Ça change tout, pour une personne.",
+        "Pour un programme, ça ne change rien. Lui, il attend la fin.",
+        "Et si Claude réfléchit longtemps avant d'écrire, l'écran reste vide. Affiche au moins : je consulte votre commande."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Tu peux l'afficher",
+          "large": true,
+          "titre": "On commence à lire après",
+          "items": [
+            {
+              "nom": "D'un bloc",
+              "c": "rose",
+              "v": 100,
+              "txt": "11 s",
+              "a": "Tu peux l'afficher"
+            },
+            {
+              "nom": "Au fil",
+              "c": "turq",
+              "v": 9,
+              "txt": "1 s",
+              "a": "Ou mot par"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Streaming",
+          "sous": "afficher au fur et à mesure",
+          "c": "jaune",
+          "a": "C'est le streaming"
+        },
+        {
+          "t": "gros",
+          "txt": "10 secondes d'écriture",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu peux l'afficher"
+        }
+      ]
+    },
+    {
+      "titre": "Ce qui bloque vraiment",
+      "mot": "Contrainte limitante",
+      "couvre": [
+        "lever-la-contrainte-limitante-au-moindre-cout",
+        "la-profondeur-de-retrieval"
+      ],
+      "dit": [
+        "Retour chez Léon. Presque trois secondes avant le premier mot. Il en faut une et demie.",
+        "On mesure. Claude lit quarante mille tokens à chaque question. La moitié, ce sont les mêmes consignes, jamais mises en cache. L'autre moitié, quarante extraits de documents.",
+        "Quarante extraits, pour une seule réponse ! C'est poser quarante livres devant quelqu'un qui cherche une phrase.",
+        "On trie mieux, avec un reranker, et on ne garde que les huit bons. Le tri prend une demi-seconde, mais il en fait gagner plus. Les consignes en cache, huit extraits. Moins d'une seconde et demie."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "La moitié ce",
+          "fin": "On trie mieux",
+          "titre": "40 000 tokens lus",
+          "items": [
+            {
+              "txt": "Consignes",
+              "v": 50,
+              "c": "violet",
+              "a": "La moitié ce"
+            },
+            {
+              "txt": "40 extraits",
+              "v": 50,
+              "c": "rose",
+              "a": "L'autre moitié quarante"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "2,85 s. Il en faut 1,5",
+          "c": "jaune",
+          "a": "",
+          "fin": "La moitié ce"
+        },
+        {
+          "t": "cartes",
+          "a": "On trie mieux",
+          "items": [
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "titre": "40 extraits → 8",
+              "txt": "Les bons",
+              "a": "On trie mieux"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "Les consignes",
+              "txt": "En cache",
+              "a": "Les consignes en"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Reranker",
+          "sous": "un second tri, plus fin",
+          "c": "jaune",
+          "a": "avec un reranker"
+        }
+      ]
+    },
+    {
+      "titre": "Et le rapport de Virginie ?",
+      "mot": "Mode d'appel",
+      "couvre": [
+        "le-mode-d-appel"
+      ],
+      "dit": [
+        "Et le rapport de quatre minutes ? Le meilleur moyen de le rendre plus rapide, c'est de ne plus attendre.",
+        "À la boulangerie, on te donne un numéro, et on t'appelle. Tu peux aller faire autre chose. Ici : c'est noté, vous recevrez un message.",
+        "Le client qui regarde l'écran veut voir les mots arriver. Le programme qui a besoin d'un oui ou d'un non attend une réponse courte. Et les mille résumés de la nuit, personne ne les attend : moitié prix, demain matin."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "À la boulangerie",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "jaune",
+              "titre": "Un numéro",
+              "txt": "Rapport de 4 minutes",
+              "a": "À la boulangerie"
+            },
+            {
+              "g": "texte",
+              "c": "turq",
+              "titre": "Mot par mot",
+              "txt": "Quelqu'un regarde",
+              "a": "Le client qui"
+            },
+            {
+              "g": "code",
+              "c": "violet",
+              "titre": "Réponse courte",
+              "txt": "Un programme attend",
+              "a": "Le programme qui"
+            },
+            {
+              "g": "calendrier",
+              "c": "orange",
+              "titre": "La nuit",
+              "txt": "Personne n'attend",
+              "a": "Et les mille"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ne plus attendre",
+          "c": "jaune",
+          "a": "",
+          "fin": "À la boulangerie"
+        }
+      ]
+    },
+    {
+      "titre": "La centième cliente",
+      "mot": "p99",
+      "couvre": [
+        "p50-p99-et-la-queue"
+      ],
+      "dit": [
+        "Dernier piège : la moyenne. En moyenne, c'est rapide. Mais une cliente sur cent attend trente secondes.",
+        "Le délai ordinaire, on l'appelle le {p cinquante|p50}. Celui de la malchanceuse, le {p quatre-vingt-dix-neuf|p99}.",
+        "Et la malchance s'additionne. Dix petits agents travaillent ensemble. Chacun a une chance sur cent d'être très lent. Mais il faut attendre le dernier : ça touche presque une tâche sur dix.",
+        "Regarde donc ce que les demandes lentes ont de différent. Un four froid, un outil sans minuterie, un nouvel essai."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Le délai ordinaire",
+          "large": true,
+          "titre": "Attente",
+          "items": [
+            {
+              "nom": "p50",
+              "c": "turq",
+              "v": 10,
+              "txt": "rapide",
+              "a": "Le délai ordinaire"
+            },
+            {
+              "nom": "p99",
+              "c": "rose",
+              "v": 100,
+              "txt": "30 s",
+              "a": "Celui de la"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une cliente sur cent",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le délai ordinaire"
+        },
+        {
+          "t": "pastilles",
+          "a": "Dix petits agents",
+          "items": [
+            {
+              "txt": "10 agents : 1 tâche sur 10 est lente",
+              "c": "jaune",
+              "a": "Dix petits agents"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Bien chronométrer",
+      "mot": "Mesure",
+      "couvre": [
+        "mesurer-sans-se-tromper"
+      ],
+      "dit": [
+        "Et pour savoir si tu as vraiment gagné, chronomètre proprement.",
+        "Pas l'ancienne version hier, et la nouvelle aujourd'hui. Le restaurant n'est pas plein pareil. Alterne les deux, en même temps, avec le four chaud pour les deux.",
+        "Et regarde trois cadrans ensemble : le temps, la qualité, le prix. Plus rapide, mais avec des réponses fausses, ce n'est pas plus rapide. C'est juste faux plus tôt."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "le temps la",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "jaune",
+              "titre": "Le temps",
+              "txt": "",
+              "a": "le temps la"
+            },
+            {
+              "g": "etoile",
+              "c": "turq",
+              "titre": "La qualité",
+              "txt": "",
+              "a": "la qualité le"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "Le prix",
+              "txt": "",
+              "a": "le prix Plus"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Alterner l'ancien et le nouveau",
+          "c": "jaune",
+          "a": "",
+          "fin": "le temps la"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un agent met une minute à rédiger de longs rapports. Quarante-cinq secondes sont passées à écrire. Le résultat est lu par un programme.",
+        "Un : on demande un rapport plus court, dans une forme fixe.",
+        "Deux : on active le streaming.",
+        "Trois : on met les consignes en cache.",
+        "C'est la une.",
+        "Le streaming ? Un programme ne lit pas mot par mot. Il attend la fin.",
+        "Le cache ? Il raccourcit la lecture. Et ici, c'est l'écriture qui prend les trois quarts du temps."
+      ],
+      "silences": {
+        "Trois : on met les consignes en cache.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "60 s, dont 45 à écrire. Lu par un programme.",
+          "options": [
+            {
+              "txt": "1. Un rapport plus court",
+              "a": "Un on demande",
+              "on": "C'est la une"
+            },
+            {
+              "txt": "2. Le streaming",
+              "a": "Deux on active",
+              "mal": "C'est la une"
+            },
+            {
+              "txt": "3. Les consignes en cache",
+              "a": "Trois on met",
+              "mal": "C'est la une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Aujourd'hui, Léon voit la réponse avant que le client ait fini sa phrase. Et Virginie reçoit un message quand son rapport est prêt. Elle ne l'attend plus. Deux lenteurs, deux remèdes.",
+        "Retiens la règle : demande d'abord qui attend quoi, mesure chaque morceau, et raccourcis le plus long."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "telephone",
+              "c": "turq",
+              "titre": "Léon",
+              "txt": "Le premier mot, tout de suite",
+              "a": ""
+            },
+            {
+              "g": "enveloppe",
+              "c": "jaune",
+              "titre": "Virginie",
+              "txt": "Un message quand c'est prêt",
+              "a": "et virginie"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Qui attend quoi ? Raccourcis le plus gros morceau",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les pages qu'on ne relit pas.",
+        "La salle pleine, un samedi soir.",
+        "Et le prix de la vitesse."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "jaune",
+              "vers": "prompt-caching",
+              "titre": "Prompt caching et emballage réutilisable",
+              "quoi": "Les pages qu'on ne relit pas",
+              "a": "Les pages qu'on"
+            },
+            {
+              "g": "courbe",
+              "c": "rose",
+              "vers": "debit-capacite",
+              "titre": "Débit, quotas et planification de capacité",
+              "quoi": "La salle pleine",
+              "a": "La salle pleine"
+            },
+            {
+              "g": "piece",
+              "c": "turq",
+              "vers": "cout",
+              "titre": "Le coût d'une flotte d'agents",
+              "quoi": "Le prix de la vitesse",
+              "a": "Et le prix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Fonds pour apprendre"
+        }
+      ]
+    }
+  ]
+}

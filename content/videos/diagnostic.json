@@ -1,0 +1,1158 @@
+{
+  "question": "La réponse est fausse. Où est la vraie panne ?",
+  "retenir": "Remonte jusqu'à la première étape fausse, change une seule pièce à la fois, et n'accuse Claude qu'en dernier.",
+  "metaphore": "Une fuite d'eau : la tache au plafond n'est pas l'endroit du trou.",
+  "termes": [
+    "cause première",
+    "harness",
+    "requête rendue",
+    "bissection",
+    "tool_use_id",
+    "stop_reason",
+    "refusal",
+    "compaction",
+    "cohortes",
+    "test de régression"
+  ],
+  "notions": {
+    "expliquees": [
+      "symptôme et cause première",
+      "quatre origines",
+      "question de l'expert",
+      "requête rendue et champ vide",
+      "taux, pas un exemple",
+      "bissection, réparer et repartir",
+      "une seule variable",
+      "consignes contraires",
+      "résultats intervertis",
+      "deux changements livrés ensemble",
+      "contexte bon ou mauvais, constant ou non",
+      "défauts du harness qui font passer Claude pour faible",
+      "refusal, refus en chaîne",
+      "quatre ancrages ratés",
+      "propagation et compaction",
+      "panne dans la consigne au subagent",
+      "cohortes",
+      "test de régression"
+    ],
+    "renvoyees": {
+      "telemetrie": "retrouver chaque étape",
+      "incidents": "réparer et ne plus y revenir",
+      "ancrage": "la bonne page, mal utilisée"
+    },
+    "fiche": [
+      "tableau symptôme, test, correction",
+      "règle des 3/N",
+      "pause_turn",
+      "blocs de thinking et rejeu",
+      "catégories de refusal",
+      "attente circulaire, avis écarté, hors périmètre",
+      "panne du fournisseur"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Mars 2028",
+      "mot": "Le problème",
+      "dit": [
+        "Un client du Raclette Palace demande jusqu'à quand son bon cadeau est valable. L'assistant répond : mars deux mille vingt-huit. C'est faux. C'est mars deux mille vingt-sept.",
+        "Claude a encore inventé, dit Virginie. Albert ajoute une consigne : vérifie bien les dates.",
+        "Le lendemain, même erreur. Le jour d'après, encore.",
+        "Alors, quand la réponse est fausse, où est la vraie panne ?"
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "L'assistant répond mars",
+          "items": [
+            {
+              "qui": "Assistant",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Valable jusqu'en mars 2028",
+              "a": "L'assistant répond mars"
+            },
+            {
+              "qui": "Albert",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Consigne : « vérifie bien les dates »",
+              "a": "albert ajoute"
+            },
+            {
+              "qui": "Assistant",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Mars 2028",
+              "a": "Le lendemain même"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Jusqu'à quand ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'assistant répond mars"
+        },
+        {
+          "t": "gros",
+          "txt": "Où est la vraie panne ?",
+          "c": "jaune",
+          "a": "Alors quand la"
+        }
+      ]
+    },
+    {
+      "titre": "La tache au plafond",
+      "mot": "Cause première",
+      "couvre": [
+        "pourquoi-c-est-plus-dur-qu-un-bug-ordinaire"
+      ],
+      "dit": [
+        "Tu as une tache d'eau au plafond du salon. Tu repeins. Une semaine plus tard, elle revient.",
+        "Parce que le trou n'est pas là. Il est deux étages plus haut, dans une salle de bains. L'eau a coulé le long d'une poutre.",
+        "Albert a repeint le plafond. La vraie panne était plus haut : l'outil des bons cadeaux comptait un an de trop. Claude a recopié, sans se tromper, un chiffre faux.",
+        "Le premier endroit où ça déraille, on l'appelle la cause première. C'est elle qu'on cherche."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Il est deux",
+          "items": [
+            {
+              "g": "robinet",
+              "c": "rose",
+              "nom": "Le trou",
+              "sous": "l'outil compte un an de trop",
+              "a": "Il est deux"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "La poutre",
+              "sous": "Claude recopie",
+              "a": "L'eau a coulé"
+            },
+            {
+              "g": "attention",
+              "c": "jaune",
+              "nom": "La tache",
+              "sous": "mars 2028",
+              "a": "albert a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tu repeins. Elle revient",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il est deux"
+        },
+        {
+          "t": "terme",
+          "txt": "Cause première",
+          "sous": "le premier endroit qui déraille",
+          "c": "jaune",
+          "a": "on l'appelle la"
+        }
+      ]
+    },
+    {
+      "titre": "Quatre endroits où chercher",
+      "mot": "Quatre origines",
+      "couvre": [
+        "les-quatre-origines"
+      ],
+      "dit": [
+        "Dans une maison, l'eau vient de quelques endroits, toujours les mêmes. Ici, il y en a quatre.",
+        "Ton propre code, autour de Claude. On l'appelle le harness. Par exemple, il a coupé le début de la conversation.",
+        "Un outil, qui a mal compté. Des données, comme un vieux tarif resté dans l'armoire.",
+        "Et enfin Claude, qui avait tout sous les yeux, et qui s'est trompé. On vérifie dans cet ordre. Lui, c'est le dernier, et pourtant c'est toujours lui qu'on accuse en premier."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "Ton propre code",
+          "items": [
+            {
+              "g": "code",
+              "c": "turq",
+              "nom": "1. Harness",
+              "sous": "ton code",
+              "a": "Ton propre code"
+            },
+            {
+              "g": "marteau",
+              "c": "jaune",
+              "nom": "2. Outil",
+              "sous": "il compte mal",
+              "a": "Un outil qui"
+            },
+            {
+              "g": "dossier",
+              "c": "violet",
+              "nom": "3. Données",
+              "sous": "vieux tarif",
+              "a": "Des données comme"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "4. Claude",
+              "sous": "en dernier",
+              "a": "Et enfin Claude"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Quatre endroits",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ton propre code"
+        },
+        {
+          "t": "terme",
+          "txt": "Harness",
+          "sous": "ton code autour de Claude",
+          "c": "jaune",
+          "a": "On l'appelle le"
+        }
+      ]
+    },
+    {
+      "titre": "La question de l'expert",
+      "mot": "Test de l'expert",
+      "dit": [
+        "Il y a une question qui fait gagner des heures.",
+        "Imprime exactement ce que Claude a reçu. Donne la feuille à Léon, qui connaît tout sur les bons cadeaux. Avec cette feuille seulement, est-ce qu'il est possible de répondre juste ?",
+        "Si la feuille dit deux mille vingt-huit, Léon dira deux mille vingt-huit. Alors ce n'est pas Claude.",
+        "Si la feuille est complète et juste, et que Claude se trompe quand même, là, tu peux le regarder de travers."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Si la feuille",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "rose",
+              "titre": "Feuille fausse",
+              "txt": "La panne est avant Claude",
+              "a": "Si la feuille"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Feuille juste",
+              "txt": "Là, regarde Claude",
+              "a": "Si la feuille est"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Avec cette feuille, Léon saurait ?",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "La vraie feuille",
+      "mot": "Requête rendue",
+      "couvre": [
+        "la-methode-etape-par-etape",
+        "1-capturer-les-entrees-exactes"
+      ],
+      "dit": [
+        "Attention : il faut la vraie feuille. Pas le modèle de lettre rangé dans le tiroir. Celle qui est partie, une fois les blancs remplis. C'est la requête rendue.",
+        "Regarde celle-ci : « Le client a l'offre », puis un trou, « et parle », puis un autre trou.",
+        "Deux cases étaient vides. Personne ne l'avait vu, parce que dans le tiroir, la lettre est parfaite.",
+        "Le remède n'est pas dans les consignes. Si une case obligatoire est vide, le code refuse d'envoyer."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "Regarde celle ci",
+          "de": "Ce que Claude a reçu",
+          "lignes": [
+            {
+              "txt": "Le client a l'offre ____",
+              "a": "Regarde celle ci",
+              "mal": "Deux cases étaient"
+            },
+            {
+              "txt": "et parle ____",
+              "a": "et parle puis",
+              "mal": "Deux cases étaient"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Requête rendue",
+          "sous": "la lettre partie, blancs remplis",
+          "c": "jaune",
+          "a": "C'est la requête"
+        },
+        {
+          "t": "gros",
+          "txt": "La vraie feuille",
+          "c": "jaune",
+          "a": "",
+          "fin": "Regarde celle ci"
+        }
+      ]
+    },
+    {
+      "titre": "Une fois ne prouve rien",
+      "mot": "Taux d'échec",
+      "couvre": [
+        "2-mesurer-un-taux-pas-un-exemple"
+      ],
+      "dit": [
+        "Albert corrige, il essaie une fois, ça marche. Réparé ? Pas si vite.",
+        "Un robinet qui goutte une fois sur dix, tu le regardes cinq secondes, et tu ne vois rien. Tu as plus d'une chance sur deux de rater la goutte.",
+        "Donc on rejoue la même demande trente fois, et on compte. Six ratés avant, zéro après. Là, tu commences à y croire.",
+        "Trente essais sans raté, ça veut dire : au pire, une fois sur dix. Pour être plus sûr, il en faut cent."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Trente essais sans",
+          "large": true,
+          "titre": "Zéro raté : panne encore possible",
+          "items": [
+            {
+              "nom": "5 fois",
+              "c": "rose",
+              "v": 90,
+              "txt": "45 %",
+              "a": "Trente essais sans"
+            },
+            {
+              "nom": "30 fois",
+              "c": "jaune",
+              "v": 20,
+              "txt": "10 %",
+              "a": "Trente essais sans"
+            },
+            {
+              "nom": "100",
+              "c": "turq",
+              "v": 6,
+              "txt": "3 %",
+              "a": "il en faut"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ça a marché une fois",
+          "c": "jaune",
+          "a": "",
+          "fin": "Donc on rejoue"
+        },
+        {
+          "t": "pastilles",
+          "a": "Donc on rejoue",
+          "items": [
+            {
+              "txt": "Avant : 6 ratés sur 30",
+              "c": "rose",
+              "a": "Six ratés avant"
+            },
+            {
+              "txt": "Après : 0 sur 30",
+              "c": "turq",
+              "a": "zéro après Là"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "30 essais, et on compte",
+          "c": "jaune",
+          "a": "Donc on rejoue",
+          "fin": "Trente essais sans"
+        }
+      ]
+    },
+    {
+      "titre": "Couper en deux",
+      "mot": "Bissection",
+      "couvre": [
+        "3-bissecter-la-trace"
+      ],
+      "dit": [
+        "L'agent a fait quarante étapes. Tu ne vas pas toutes les relire.",
+        "Va au milieu, à l'étape vingt. Tout est encore juste ? Alors la panne est après. Va à la trente. C'est déjà faux ? Elle est entre les deux.",
+        "À chaque coup, tu élimines la moitié. En cinq ou six coups, tu y es. C'est la bissection.",
+        "Et pour être sûr, tu bouches le trou : tu mets la bonne valeur à cet endroit, et tu laisses couler la suite. Si l'arrivée devient juste, tu l'as trouvé."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "Va au milieu",
+          "titre": "40 étapes",
+          "items": [
+            {
+              "txt": "Juste : 1 à 20",
+              "v": 20,
+              "c": "turq",
+              "a": "Va au milieu"
+            },
+            {
+              "txt": "Ici ?",
+              "v": 10,
+              "c": "jaune",
+              "a": "Elle est entre"
+            },
+            {
+              "txt": "Déjà faux",
+              "v": 10,
+              "c": "rose",
+              "a": "C'est déjà faux"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "40 étapes à relire ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Va au milieu"
+        },
+        {
+          "t": "terme",
+          "txt": "Bissection",
+          "sous": "éliminer la moitié à chaque coup",
+          "c": "jaune",
+          "a": "C'est la bissection"
+        }
+      ]
+    },
+    {
+      "titre": "Une pièce à la fois",
+      "mot": "Une seule variable",
+      "couvre": [
+        "4-changer-une-seule-variable"
+      ],
+      "dit": [
+        "Un plombier ne change pas tous les tuyaux d'un coup. Il en change un, et il regarde.",
+        "Mets toi-même le bon document sous les yeux de Claude. Ça répare ? C'est la recherche qui était en panne.",
+        "Mets la bonne date à la place de l'outil. Ça répare ? C'est l'outil.",
+        "Essaie un modèle plus fort. Ça ne change rien ? Il n'y était pour rien. C'est un test, pas une réparation.",
+        "Si tu changes trois choses, et que ça marche, tu ne sauras jamais laquelle garder."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Mets toi même",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "titre": "Le bon document",
+              "txt": "Ça répare : la recherche",
+              "a": "Mets toi même"
+            },
+            {
+              "g": "marteau",
+              "c": "jaune",
+              "titre": "La bonne date",
+              "txt": "Ça répare : l'outil",
+              "a": "Mets la bonne"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Un modèle plus fort",
+              "txt": "Rien ne change : pas lui",
+              "a": "Essaie un modèle"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un seul tuyau",
+          "c": "jaune",
+          "a": "",
+          "fin": "Mets toi même"
+        }
+      ]
+    },
+    {
+      "titre": "Deux patrons",
+      "mot": "Consignes en conflit",
+      "dit": [
+        "Parfois, la panne est dans tes consignes. Une ligne dit : réponds en trois phrases. Plus bas, une autre dit : explique chaque étape en détail.",
+        "Deux patrons qui donnent des ordres contraires. Un jour Claude écoute le premier, le lendemain le second.",
+        "Écrire « très important » en majuscules, c'est juste un troisième patron qui crie.",
+        "Dis plutôt qui passe avant. Trois phrases, d'habitude. Et si on demande une procédure, tout le détail."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "Une ligne dit",
+          "items": [
+            {
+              "qui": "Ligne 4",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Réponds en trois phrases",
+              "a": "Une ligne dit"
+            },
+            {
+              "qui": "Ligne 31",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Explique chaque étape",
+              "a": "Plus bas une"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux patrons",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une ligne dit"
+        },
+        {
+          "t": "pastilles",
+          "a": "Dis plutôt qui",
+          "items": [
+            {
+              "txt": "3 phrases. Sauf pour une procédure",
+              "c": "jaune",
+              "a": "Dis plutôt qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Deux étiquettes échangées",
+      "mot": "tool_use_id",
+      "dit": [
+        "Voici une panne très sournoise. L'assistant demande deux stocks en même temps : Lyon et Lille. Et une fois sur six, il expédie depuis un entrepôt vide.",
+        "L'outil avait bien répondu : zéro à Lyon, cent quarante à Lille. Mais Lille a répondu en premier. Et le code a rangé les réponses dans l'ordre d'arrivée.",
+        "Claude a donc lu : Lyon, cent quarante. Il a bien raisonné, sur deux étiquettes échangées.",
+        "Chaque demande porte un numéro, le {tool use id|tool_use_id}. C'est avec lui qu'on range. Jamais avec l'ordre d'arrivée."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "L'outil avait bien",
+          "items": [
+            {
+              "g": "base",
+              "c": "turq",
+              "titre": "La vérité",
+              "txt": "Lyon 0, Lille 140",
+              "a": "L'outil avait bien"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "titre": "Ce que Claude lit",
+              "txt": "Lyon 140, Lille 0",
+              "a": "Claude a donc"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Lyon et Lille, en même temps",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'outil avait bien"
+        },
+        {
+          "t": "terme",
+          "txt": "tool_use_id",
+          "sous": "le numéro de chaque demande",
+          "c": "jaune",
+          "a": "le tool use"
+        }
+      ]
+    },
+    {
+      "titre": "Deux travaux le même jour",
+      "mot": "Test croisé",
+      "dit": [
+        "Albert a livré deux choses le même mardi : un nouveau modèle, et une nouvelle version de son code. Depuis, les erreurs passent de six à quinze pour cent. Lequel des deux ?",
+        "On croise. L'ancien modèle avec le nouveau code : quinze. Le nouveau modèle avec l'ancien code : six.",
+        "C'est le code. On garde le nouveau modèle, et on revient à l'ancien code.",
+        "Sans ce croisement, on aurait jeté un bon modèle."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "L'ancien modèle avec",
+          "large": true,
+          "titre": "Erreurs quand on change…",
+          "items": [
+            {
+              "nom": "Code",
+              "c": "rose",
+              "v": 75,
+              "txt": "15",
+              "a": "L'ancien modèle avec"
+            },
+            {
+              "nom": "Modèle",
+              "c": "turq",
+              "v": 30,
+              "txt": "6",
+              "a": "Le nouveau modèle"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le modèle, ou le code ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'ancien modèle avec"
+        },
+        {
+          "t": "pastilles",
+          "a": "On garde le",
+          "items": [
+            {
+              "txt": "Garder le modèle",
+              "c": "turq",
+              "a": "On garde le"
+            },
+            {
+              "txt": "Revenir à l'ancien code",
+              "c": "rose",
+              "a": "on revient à"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Deux questions pour s'orienter",
+      "mot": "Axes de diagnostic",
+      "couvre": [
+        "deux-axes-pour-s-orienter",
+        "symptome-hypotheses-test-correction"
+      ],
+      "dit": [
+        "Avant même de chercher, pose deux questions. Claude avait-il les bonnes informations ? Et ça rate à chaque fois, ou de temps en temps ?",
+        "Une mauvaise information, à chaque fois : regarde l'outil, ou les documents. De temps en temps : deux choses qui se croisent, comme Lyon et Lille.",
+        "De bonnes informations, et ça rate toujours : relis tes consignes. De temps en temps : mesure, et demande des preuves.",
+        "Et il y a une troisième question, la plus rentable de toutes : qu'est-ce qui a changé ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Une mauvaise information",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "rose",
+              "titre": "Mauvaise info, toujours",
+              "txt": "Outil ou documents",
+              "a": "Une mauvaise information"
+            },
+            {
+              "g": "fourche",
+              "c": "orange",
+              "titre": "Mauvaise info, parfois",
+              "txt": "Deux choses se croisent",
+              "a": "De temps en temps deux"
+            },
+            {
+              "g": "plume",
+              "c": "violet",
+              "titre": "Bonne info, toujours",
+              "txt": "Relis les consignes",
+              "a": "De bonnes informations"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "titre": "Bonne info, parfois",
+              "txt": "Mesure, exige des preuves",
+              "a": "De temps en temps mesure"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux questions d'abord",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une mauvaise information"
+        },
+        {
+          "t": "pastilles",
+          "a": "qu'est ce qui",
+          "items": [
+            {
+              "txt": "Qu'est-ce qui a changé ?",
+              "c": "jaune",
+              "a": "qu'est ce qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Claude a l'air bête",
+      "mot": "stop_reason",
+      "couvre": [
+        "quand-ton-code-fait-passer-claude-pour-un-modele-faible"
+      ],
+      "dit": [
+        "Certains défauts de ton code font passer Claude pour un idiot.",
+        "Il oublie la fin de ses phrases ? La limite de longueur l'a coupé. Il s'arrête au milieu du travail ? Ton code a cru qu'il avait fini.",
+        "Pour le savoir, lis pourquoi il s'est arrêté. C'est écrit dans chaque réponse : le {stop reason|stop_reason}.",
+        "Il annonce un succès qui n'existe pas ? L'outil avait échoué, et ton code lui a présenté l'échec comme une réponse normale. Dis-lui clairement : c'est une erreur, et voilà quoi essayer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il oublie la",
+          "items": [
+            {
+              "g": "pause",
+              "c": "jaune",
+              "titre": "Il oublie la fin",
+              "txt": "Limite trop courte",
+              "a": "Il oublie la"
+            },
+            {
+              "g": "code",
+              "c": "violet",
+              "titre": "Il s'arrête au milieu",
+              "txt": "Ton code croit que c'est fini",
+              "a": "Il s'arrête au"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Il annonce un faux succès",
+              "txt": "Erreur mal signalée",
+              "a": "Il annonce un"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Claude a l'air bête",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il oublie la"
+        },
+        {
+          "t": "terme",
+          "txt": "stop_reason",
+          "sous": "pourquoi il s'est arrêté",
+          "c": "jaune",
+          "a": "le stop reason"
+        }
+      ]
+    },
+    {
+      "titre": "Le refus qui se répète",
+      "mot": "Refusal",
+      "couvre": [
+        "le-refusal-et-l-ancrage-rate"
+      ],
+      "dit": [
+        "Un client pose une question bizarre, et Claude refuse. C'est un refusal. Ensuite, le client demande juste l'heure de la raclette. Refusé aussi !",
+        "Pourquoi ? La question bizarre est restée dans la conversation, et elle repart à chaque fois. Retire-la, et tout redevient normal.",
+        "Autre confusion : la réponse n'est pas dans les documents. Le document manquait ? Ajoute-le. Il existait, et on ne l'a pas trouvé ? Répare la recherche. Claude l'avait, et il a dit autre chose ? Demande-lui de citer.",
+        "Trois pannes, trois réparations. Et aucune ne se règle en écrivant « fais attention »."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Autre confusion la",
+          "items": [
+            {
+              "qui": "Client",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Une question bizarre",
+              "a": ""
+            },
+            {
+              "qui": "Client",
+              "cote": "d",
+              "c": "turq",
+              "txt": "La raclette, à quelle heure ?",
+              "a": "Ensuite le client"
+            },
+            {
+              "qui": "Claude",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Refusé",
+              "a": "Refusé aussi Pourquoi"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Refusal",
+          "sous": "Claude décline la demande",
+          "c": "jaune",
+          "a": "C'est un refusal",
+          "fin": "Autre confusion la"
+        },
+        {
+          "t": "cartes",
+          "a": "Autre confusion la",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "violet",
+              "titre": "Il manquait",
+              "txt": "L'ajouter",
+              "a": "Autre confusion la"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "titre": "Pas trouvé",
+              "txt": "Réparer la recherche",
+              "a": "Il existait et"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Mal utilisé",
+              "txt": "Faire citer",
+              "a": "Claude l'avait et"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le téléphone arabe",
+      "mot": "Compaction",
+      "couvre": [
+        "pannes-multi-tours-multi-agents-et-non-deterministes"
+      ],
+      "dit": [
+        "Dans une longue conversation, une erreur du début devient une vérité à la fin. Lue une fois, recopiée, résumée.",
+        "Et le résumé automatique, la compaction, peut aussi perdre une règle en route. Compare toujours avec les premiers messages.",
+        "Avec plusieurs agents, c'est le téléphone arabe. Virginie demande : les fromages fumés vendus en France. Le chef transmet : les fromages vendus. L'agent travaille très bien, sur la mauvaise question.",
+        "Donc avant de gronder un agent, lis la consigne qu'on lui a donnée."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "virginie demande",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Virginie",
+              "sous": "fumés, en France",
+              "a": "virginie demande"
+            },
+            {
+              "g": "claude",
+              "c": "jaune",
+              "nom": "Le chef",
+              "sous": "« les fromages vendus »",
+              "a": "Le chef transmet"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "L'agent",
+              "sous": "mauvaise question",
+              "a": "L'agent travaille très"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "L'erreur devient une vérité",
+          "c": "jaune",
+          "a": "",
+          "fin": "virginie demande"
+        },
+        {
+          "t": "terme",
+          "txt": "Compaction",
+          "sous": "le résumé automatique",
+          "c": "jaune",
+          "a": "la compaction peut",
+          "fin": "virginie demande"
+        }
+      ]
+    },
+    {
+      "titre": "Le hasard qui n'en est pas un",
+      "mot": "Cohortes",
+      "couvre": [
+        "un-diagnostic-complet"
+      ],
+      "dit": [
+        "Dernière enquête. Une analyse de contrats se trompe une fois sur huit, au hasard, dit l'équipe.",
+        "Au hasard ? On trie par longueur. Contrats courts : zéro erreur. Contrats de plus de trente pages : soixante et onze pour cent. Trier par groupes, par cohortes, et le hasard disparaît.",
+        "Qu'est-ce qui a changé dix jours plus tôt ? L'outil de lecture. Il coupe les longs documents, et il ne le dit pas.",
+        "On redonne le texte entier, trente fois : zéro erreur. Avec un modèle plus fort et le texte coupé : toujours vingt et une. Affaire classée."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Contrats courts zéro",
+          "fin": "On redonne le",
+          "large": true,
+          "titre": "Erreurs, sur 100 contrats",
+          "items": [
+            {
+              "nom": "Courts",
+              "c": "turq",
+              "v": 0,
+              "txt": "0",
+              "a": "Contrats courts zéro"
+            },
+            {
+              "nom": "Longs",
+              "c": "rose",
+              "v": 71,
+              "txt": "71",
+              "a": "Contrats de plus"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une fois sur huit, au hasard ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Contrats courts zéro"
+        },
+        {
+          "t": "terme",
+          "txt": "Cohortes",
+          "sous": "des groupes qui se ressemblent",
+          "c": "jaune",
+          "a": "par cohortes et",
+          "fin": "On redonne le"
+        },
+        {
+          "t": "barres",
+          "a": "On redonne le",
+          "large": true,
+          "titre": "Erreurs sur 30 : texte entier, ou coupé",
+          "items": [
+            {
+              "nom": "Entier",
+              "c": "turq",
+              "v": 0,
+              "txt": "0",
+              "a": "On redonne le"
+            },
+            {
+              "nom": "Coupé",
+              "c": "rose",
+              "v": 70,
+              "txt": "21",
+              "a": "Avec un modèle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ne plus y revenir",
+      "mot": "Test de régression",
+      "couvre": [
+        "5-verrouiller"
+      ],
+      "dit": [
+        "La fuite est réparée. On ne range pas les outils tout de suite.",
+        "On garde ce cas, avec son nombre d'erreurs avant et après. Il rejoint l'examen qu'on repasse à chaque changement. C'est un test de régression.",
+        "Sinon, dans trois mois, quelqu'un perce le même tuyau, et tu recommences l'enquête à zéro."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "On garde ce",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "turq",
+              "nom": "La panne",
+              "sous": "gardée",
+              "a": "On garde ce"
+            },
+            {
+              "g": "badge",
+              "c": "jaune",
+              "nom": "L'examen",
+              "sous": "un cas de plus",
+              "a": "Il rejoint l'examen"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "nom": "Chaque changement",
+              "sous": "on repasse",
+              "a": "à chaque changement"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Réparé. Et maintenant ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "On garde ce"
+        },
+        {
+          "t": "terme",
+          "txt": "Test de régression",
+          "sous": "la panne ne reviendra pas en douce",
+          "c": "jaune",
+          "a": "C'est un test"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Depuis mardi, un assistant donne de mauvais prix, une fois sur cinq. Dans la trace, le prix reçu par Claude est déjà faux.",
+        "Un : on regarde ce qui a changé mardi, du côté de l'outil des prix.",
+        "Deux : on passe à un modèle plus puissant.",
+        "Trois : on ajoute aux consignes : vérifie toujours les prix.",
+        "C'est la un.",
+        "Claude a reçu un prix faux. Un modèle plus puissant recopierait le même prix, en plus cher.",
+        "Et vérifier avec quoi ? Il n'a que ce prix-là sous les yeux."
+      ],
+      "silences": {
+        "Trois : on ajoute aux consignes : vérifie toujours les prix.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Depuis mardi, le prix reçu par Claude est déjà faux.",
+          "options": [
+            {
+              "txt": "1. Chercher ce qui a changé mardi",
+              "a": "Un on regarde",
+              "on": "C'est la un"
+            },
+            {
+              "txt": "2. Un modèle plus puissant",
+              "a": "Deux on passe",
+              "mal": "C'est la un"
+            },
+            {
+              "txt": "3. « Vérifie toujours les prix »",
+              "a": "Trois on ajoute",
+              "mal": "C'est la un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert enlève sa consigne inutile, et corrige l'outil des bons cadeaux. Trente essais, trente fois mars deux mille vingt-sept. Il n'a pas repeint le plafond. Il a bouché le trou.",
+        "Retiens la règle : remonte jusqu'à la première étape fausse, change une seule pièce à la fois, et n'accuse Claude qu'en dernier."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "30 essais, 30 fois mars 2027",
+          "c": "jaune",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "La première étape fausse, une pièce à la fois, Claude en dernier",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les quarante étapes, et comment les enregistrer.",
+        "Le trou bouché, et ce qu'on fait pour que ça ne recommence pas.",
+        "Et le bon document, que Claude avait sous les yeux."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "colis",
+              "c": "jaune",
+              "vers": "telemetrie",
+              "titre": "Télémétrie et instrumentation",
+              "quoi": "Les quarante étapes",
+              "a": "Les quarante étapes"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "vers": "incidents",
+              "titre": "Réponse à incident et boucle d'apprentissage",
+              "quoi": "Le trou bouché",
+              "a": "Le trou bouché"
+            },
+            {
+              "g": "livre",
+              "c": "turq",
+              "vers": "ancrage",
+              "titre": "Ancrage, citations et diagnostic du retrieval",
+              "quoi": "Le bon document",
+              "a": "Et le bon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Savoure le savoir"
+        }
+      ]
+    }
+  ]
+}

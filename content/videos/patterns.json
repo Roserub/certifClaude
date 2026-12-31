@@ -1,0 +1,1051 @@
+{
+  "question": "Faut-il laisser Claude choisir ses étapes, ou les écrire d'avance ?",
+  "retenir": "Si tu connais la route, pose des rails. Sinon, prends un taxi, avec un compteur bloqué.",
+  "metaphore": "Un train sur ses rails, dont ton code a posé la voie, et un taxi qui choisit sa route, avec un compteur plafonné.",
+  "termes": [
+    "workflow",
+    "agent",
+    "augmented LLM",
+    "prompt chaining",
+    "gate",
+    "routing",
+    "sectioning",
+    "voting",
+    "orchestrator-workers",
+    "evaluator-optimizer",
+    "Skill",
+    "hybride",
+    "variance"
+  ],
+  "notions": {
+    "expliquees": [
+      "qui décide de la prochaine étape",
+      "Augmented LLM, et partir du plus simple",
+      "prompt chaining et gate",
+      "routing et son plafond",
+      "sectioning et voting",
+      "orchestrator-workers",
+      "evaluator-optimizer et sa limite d'essais",
+      "les trois signes d'un agent",
+      "accumulation des erreurs",
+      "plafonds",
+      "une Skill guide, le code impose",
+      "où poser une validation",
+      "coût par tâche réussie, hybride, variance",
+      "passer d'un agent à un workflow quand il suit toujours la même route",
+      "un agent dans une seule étape",
+      "choisir un framework"
+    ],
+    "renvoyees": {
+      "multi-agents": "l'orchestrateur et ses équipes",
+      "delegation": "ce que Claude décide, ce que l'humain garde",
+      "tool-use": "la boucle de l'agent"
+    },
+    "fiche": [
+      "code du workflow et de l'agent",
+      "pinned version d'une Skill et disponibilité selon les plateformes",
+      "tableaux de gouvernance par patron",
+      "règles de vote détaillées",
+      "calcul du point d'équilibre à 2 €",
+      "bascule en shadow mode puis canary",
+      "contrat complet de l'étape ouverte",
+      "tableau des harness et essais d'un framework"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Deux paiements, deux routes",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, un agent relie chaque paiement à sa facture. Il se trompe rarement, et Albert en est très fier.",
+        "Puis Léon ouvre deux dossiers. Même client, même montant.",
+        "Pour le premier, l'agent a fait quatre étapes. Pour le second, onze.",
+        "Il demande pourquoi. Et Albert ne sait pas répondre.",
+        "Personne n'a choisi cette route. Alors, qui aurait dû la choisir ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Pour le premier",
+          "large": true,
+          "titre": "Même client, même montant",
+          "items": [
+            {
+              "nom": "Le 1er",
+              "c": "turq",
+              "v": 36,
+              "txt": "4 étapes",
+              "a": "Pour le premier"
+            },
+            {
+              "nom": "Le 2e",
+              "c": "rose",
+              "v": 100,
+              "txt": "11 étapes",
+              "a": "Pour le second"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Pour le premier",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "nom": "Un paiement",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Un agent",
+              "a": ""
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "nom": "Sa facture",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui choisit la route ?",
+          "c": "jaune",
+          "a": "Alors qui aurait"
+        }
+      ]
+    },
+    {
+      "titre": "Le train et le taxi",
+      "mot": "Workflow ou agent",
+      "couvre": [
+        "workflow-ou-agent-qui-tient-le-volant"
+      ],
+      "dit": [
+        "Il y a deux façons de voyager.",
+        "Le train suit ses rails. Toi, tu as posé la voie, et tu connais chaque gare avant le départ. Ça, c'est un workflow.",
+        "Le taxi, lui, reçoit une adresse. Il choisit sa route, et il contourne les travaux. Ça, c'est un agent.",
+        "Dans les deux, c'est bien Claude qui travaille. La différence tient en une question : qui décide de la prochaine étape ?",
+        "Ton code ? C'est un train. Claude ? C'est un taxi."
+      ],
+      "blocs": [
+        {
+          "t": "trajets",
+          "a": "",
+          "items": [
+            {
+              "sorte": "train",
+              "c": "turq",
+              "titre": "Workflow",
+              "txt": "Ton code décide de l'étape suivante",
+              "a": "deux façons de"
+            },
+            {
+              "sorte": "taxi",
+              "c": "jaune",
+              "titre": "Agent",
+              "txt": "Claude décide de l'étape suivante",
+              "a": "Le taxi lui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Et si on y allait à pied ?",
+      "mot": "Augmented LLM",
+      "couvre": [
+        "le-point-de-depart-un-augmented-llm"
+      ],
+      "dit": [
+        "Mais avant de prendre un billet, regarde la distance. Parfois, on y va à pied.",
+        "Un client demande comment allumer l'appareil à raclette de sa chambre. Claude cherche la bonne page du manuel, et il répond. Un seul appel, et c'est fini.",
+        "Claude, avec de quoi chercher, des outils et une mémoire à portée de main : c'est un augmented LLM.",
+        "Un agent, ici, ce serait un taxi pour traverser la rue.",
+        "Pars toujours du plus simple qui marche. Tu n'ajoutes une étape que si le résultat s'améliore, chiffres à l'appui."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Et si on y allait à pied ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un client demande"
+        },
+        {
+          "t": "rang",
+          "a": "Un client demande",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "turq",
+              "nom": "Chercher",
+              "a": "avec de quoi"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Claude",
+              "a": "Un client demande"
+            },
+            {
+              "g": "outils",
+              "c": "violet",
+              "nom": "Des outils",
+              "a": "des outils et"
+            },
+            {
+              "g": "liste",
+              "c": "jaune",
+              "nom": "Une mémoire",
+              "a": "une mémoire à"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Augmented LLM",
+          "sous": "Claude, avec ce qu'il lui faut à portée",
+          "c": "jaune",
+          "a": "c'est un augmented",
+          "fin": "Pars toujours du"
+        },
+        {
+          "t": "pastilles",
+          "a": "Pars toujours du",
+          "items": [
+            {
+              "txt": "Commence par le plus simple qui marche",
+              "c": "jaune",
+              "a": "Pars toujours du"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un contrôleur entre deux gares",
+      "mot": "Prompt chaining",
+      "couvre": [
+        "les-cinq-workflows-un-par-un",
+        "1-prompt-chaining-des-etapes-en-serie"
+      ],
+      "dit": [
+        "Cette fois, c'est plus loin : il faut écrire les fiches des nouveaux fromages.",
+        "Claude lit le document du fromager, et il en sort les chiffres. Puis il écrit la fiche. Une gare après l'autre : c'est le prompt chaining.",
+        "Sauf qu'un jour, le poids manque. Et la fiche annonce fièrement une meule de zéro kilo.",
+        "Albert place donc un contrôleur sur le quai : le poids est là ? Le prix aussi ? Sinon, le train s'arrête. Ce contrôle, c'est un gate, et c'est du simple code."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Une gare après l'autre",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude lit le"
+        },
+        {
+          "t": "chaine",
+          "a": "Claude lit le",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "orange",
+              "nom": "Lire",
+              "sous": "sortir les chiffres",
+              "a": "Claude lit le"
+            },
+            {
+              "g": "barriere",
+              "c": "rose",
+              "nom": "Gate",
+              "sous": "tout est là ?",
+              "a": "albert place"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "nom": "Écrire",
+              "sous": "la fiche",
+              "a": "Puis il écrit"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Prompt chaining",
+          "sous": "des étapes en série",
+          "c": "turq",
+          "a": "c'est le prompt",
+          "fin": "Ce contrôle c'est"
+        },
+        {
+          "t": "terme",
+          "txt": "Gate",
+          "sous": "un contrôle en code, entre deux étapes",
+          "c": "rose",
+          "a": "Ce contrôle c'est"
+        }
+      ]
+    },
+    {
+      "titre": "L'aiguillage",
+      "mot": "Routing",
+      "couvre": [
+        "2-routing-classer-puis-aiguiller"
+      ],
+      "dit": [
+        "Au service client, les demandes ne vont pas toutes au même endroit.",
+        "Un remboursement, c'est simple : un petit modèle suffit. Une panne de moteur, c'est plus dur : on prend un grand modèle.",
+        "À l'entrée, il faut donc un aiguillage. C'est le routing.",
+        "Attention à lui. Un train envoyé sur la mauvaise voie n'arrivera jamais, même avec le meilleur conducteur.",
+        "Alors on teste l'aiguillage à part. Et on lui laisse le droit de dire : là, je ne sais pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un remboursement c'est",
+          "items": [
+            {
+              "g": "piece",
+              "c": "turq",
+              "titre": "Remboursement",
+              "txt": "Petit modèle",
+              "a": "Un remboursement c'est"
+            },
+            {
+              "g": "outils",
+              "c": "violet",
+              "titre": "Panne",
+              "txt": "Grand modèle",
+              "a": "Une panne de"
+            },
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Je ne sais pas",
+              "txt": "Une personne regarde",
+              "a": "Et on lui"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Où va chaque demande ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un remboursement c'est"
+        },
+        {
+          "t": "terme",
+          "txt": "Routing",
+          "sous": "classer, puis envoyer sur la bonne voie",
+          "c": "jaune",
+          "a": "C'est le routing"
+        }
+      ]
+    },
+    {
+      "titre": "Plusieurs trains à la fois",
+      "mot": "Parallelization",
+      "couvre": [
+        "3-parallelization-plusieurs-appels-en-meme-temps"
+      ],
+      "dit": [
+        "Parfois, rien n'oblige à attendre. On fait partir plusieurs trains en même temps.",
+        "Premier cas : le manuel a trois chapitres à traduire. Chaque Claude prend le sien, et on rassemble. C'est le sectioning.",
+        "Deuxième cas : une seule page de code, celle qui gère les paiements. Trois Claude relisent la même page, et on compare leurs avis. C'est le voting.",
+        "Un morceau chacun, pour aller vite. Ou le même travail pour tous, pour être sûr.",
+        "Mais donne à chacun un angle différent. Sinon, ils risquent de rater la même faille tous les trois."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Premier cas le",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Sectioning",
+              "txt": "Trois chapitres, un chacun",
+              "a": "Premier cas le"
+            },
+            {
+              "g": "oeil",
+              "c": "violet",
+              "titre": "Voting",
+              "txt": "Une page, trois avis",
+              "a": "Deuxième cas une"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Plusieurs trains à la fois",
+          "c": "jaune",
+          "a": "",
+          "fin": "Premier cas le"
+        },
+        {
+          "t": "pastilles",
+          "a": "Un morceau chacun",
+          "items": [
+            {
+              "txt": "Pour aller plus vite",
+              "c": "turq",
+              "a": "Un morceau chacun"
+            },
+            {
+              "txt": "Pour être plus sûr",
+              "c": "violet",
+              "a": "Ou le même"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le chef de chantier",
+      "mot": "Orchestrator-workers",
+      "couvre": [
+        "4-orchestrator-workers-le-decoupage-se-decide-en-route"
+      ],
+      "dit": [
+        "Et si on ne connaît pas le nombre de morceaux ?",
+        "Albert veut changer la façon de payer sur le site. Combien de fichiers faut-il toucher ? Personne ne le sait avant d'avoir ouvert le code.",
+        "Là, un premier Claude regarde, découpe, et confie chaque morceau à un autre. À la fin, il réunit tout.",
+        "C'est l'orchestrator-workers : un chef, et des équipiers.",
+        "Ton code connaît déjà les morceaux ? Des trains en parallèle suffisent. C'est Claude qui les découvre ? Il te faut un chef."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Là un premier",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Le chef",
+              "sous": "regarde et découpe",
+              "a": "Là un premier"
+            },
+            {
+              "g": "ruche",
+              "c": "turq",
+              "nom": "Les équipiers",
+              "sous": "un morceau chacun",
+              "a": "et confie chaque"
+            },
+            {
+              "g": "puzzle",
+              "c": "violet",
+              "nom": "Le chef",
+              "sous": "réunit tout",
+              "a": "À la fin"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Combien de morceaux ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Là un premier"
+        },
+        {
+          "t": "terme",
+          "txt": "Orchestrator-workers",
+          "sous": "Claude découvre les morceaux",
+          "c": "orange",
+          "a": "C'est l'orchestrator"
+        }
+      ]
+    },
+    {
+      "titre": "Encore un essai",
+      "mot": "Evaluator-optimizer",
+      "couvre": [
+        "5-evaluator-optimizer-produire-critiquer-recommencer"
+      ],
+      "dit": [
+        "Dernier type de rails : ceux qui font une boucle.",
+        "Virginie veut un slogan en anglais. Un Claude écrit. Un autre juge, avec des critères précis : c'est court, c'est drôle, on comprend qu'il y a du fromage.",
+        "Trop long, dit le juge. On recommence. Mieux, mais pas drôle. On recommence.",
+        "C'est l'evaluator-optimizer. Il sert quand la critique améliore vraiment l'essai suivant.",
+        "Et on fixe un nombre d'essais. Sinon, le train tourne en rond, et c'est toi qui paies les tours."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Des rails en boucle",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un Claude écrit"
+        },
+        {
+          "t": "boucle",
+          "a": "Un Claude écrit",
+          "but": "Un bon slogan",
+          "items": [
+            {
+              "g": "plume",
+              "c": "orange",
+              "nom": "Écrire",
+              "a": "Un Claude écrit"
+            },
+            {
+              "g": "balance",
+              "c": "violet",
+              "nom": "Juger",
+              "a": "Un autre juge"
+            },
+            {
+              "g": "reprise",
+              "c": "turq",
+              "nom": "Refaire",
+              "a": "On recommence"
+            }
+          ],
+          "pas": [
+            {
+              "txt": "Essai 1 : trop long",
+              "c": "rose",
+              "a": "Trop long dit"
+            },
+            {
+              "txt": "Essai 2 : pas drôle",
+              "c": "rose",
+              "a": "Mieux mais pas"
+            },
+            {
+              "txt": "3 essais maximum",
+              "c": "jaune",
+              "a": "Et on fixe"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Evaluator-optimizer",
+          "sous": "l'un écrit, l'autre juge",
+          "c": "violet",
+          "a": "C'est l'evaluator"
+        }
+      ]
+    },
+    {
+      "titre": "Quand appeler un taxi",
+      "mot": "Agent",
+      "couvre": [
+        "l-agent-et-quand-il-se-justifie"
+      ],
+      "dit": [
+        "Alors, quand faut-il un taxi ? Quand trois choses sont vraies en même temps.",
+        "Un : personne ne peut dessiner la route d'avance.",
+        "Deux : le chauffeur voit où il est. Il fait un geste, et le monde lui répond : le test passe, ou il ne passe pas.",
+        "Trois : une erreur se rattrape.",
+        "Corriger un bug coche les trois. Envoyer des courriers d'avocat, non : rien ne lui dit qu'il s'est trompé, et la lettre est déjà partie."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un personne ne",
+          "items": [
+            {
+              "g": "carte",
+              "c": "jaune",
+              "titre": "La route",
+              "txt": "Impossible à dessiner",
+              "a": "Un personne ne"
+            },
+            {
+              "g": "oeil",
+              "c": "turq",
+              "titre": "Le retour",
+              "txt": "Il voit si ça marche",
+              "a": "Deux le chauffeur"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "L'erreur",
+              "txt": "Elle se rattrape",
+              "a": "Trois une erreur"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un taxi, mais quand ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un personne ne"
+        },
+        {
+          "t": "pastilles",
+          "a": "Corriger un bug",
+          "items": [
+            {
+              "txt": "Corriger un bug : oui",
+              "c": "turq",
+              "a": "Corriger un bug"
+            },
+            {
+              "txt": "Courriers d'avocat : non",
+              "c": "rose",
+              "a": "Envoyer des courriers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Vingt virages",
+      "mot": "Erreurs cumulées",
+      "dit": [
+        "Et voir la route, c'est vital.",
+        "Ton chauffeur est excellent : il réussit {quatre-vingt-quinze|95} virages sur cent.",
+        "Sur un trajet de cinq virages, il arrive à peu près trois fois sur quatre.",
+        "Sur vingt virages, il n'arrive plus qu'une fois sur trois.",
+        "Sauf s'il voit qu'il s'est trompé, et qu'il fait demi-tour.",
+        "Et toi, tu bloques le compteur : tant de tours, tant d'argent, et on s'arrête. Ce plafond est dans ton code, jamais dans le prompt."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Nombre de virages, et chances d'arriver sans se corriger",
+          "items": [
+            {
+              "nom": "1",
+              "c": "turq",
+              "v": 95,
+              "txt": "95 %",
+              "a": "Ton chauffeur est"
+            },
+            {
+              "nom": "5",
+              "c": "jaune",
+              "v": 77,
+              "txt": "77 %",
+              "a": "Sur un trajet"
+            },
+            {
+              "nom": "20",
+              "c": "rose",
+              "v": 36,
+              "txt": "36 %",
+              "a": "Sur vingt virages"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Sauf s'il voit",
+          "items": [
+            {
+              "txt": "Il voit, il corrige",
+              "c": "turq",
+              "a": "Sauf s'il voit"
+            },
+            {
+              "txt": "Compteur bloqué, dans le code",
+              "c": "jaune",
+              "a": "Et toi tu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le guide dans la boîte à gants",
+      "mot": "Skills",
+      "couvre": [
+        "ou-se-placent-les-skills",
+        "une-skill-par-domaine-un-proprietaire-par-skill",
+        "ce-que-chaque-choix-delegue"
+      ],
+      "dit": [
+        "Et les Skills ? Ni un train, ni un taxi.",
+        "Une Skill, c'est le guide rangé dans la boîte à gants : comment traiter une annulation, étape par étape. Claude l'ouvre quand il en a besoin.",
+        "Le restaurant écrit le sien, la réception aussi. Quand une règle change, chacun corrige son guide, et rien d'autre ne bouge.",
+        "Mais un guide conseille, il n'oblige pas. Il dit : fais valider par Léon. Claude le fera… le plus souvent.",
+        "Si la validation est obligatoire, il faut une vraie barrière, donc du code.",
+        "Et si elle doit tomber avant une étape précise, prends un train. Un taxi n'a pas de gare."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "Mais un guide",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Le guide",
+              "sous": "conseille",
+              "a": "Mais un guide"
+            },
+            {
+              "g": "barriere",
+              "c": "rose",
+              "nom": "Le code",
+              "sous": "oblige",
+              "a": "Si la validation"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "Une Skill c'est",
+          "fin": "Mais un guide",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Les annulations",
+              "sous": "écrit par la réception",
+              "a": "Une Skill c'est"
+            },
+            {
+              "g": "livre",
+              "c": "turq",
+              "nom": "Les soirées raclette",
+              "sous": "écrit par le restaurant",
+              "a": "le restaurant"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Skill",
+          "sous": "un mode d'emploi, ouvert au besoin",
+          "c": "violet",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "Le vrai prix du billet",
+      "mot": "Hybride",
+      "couvre": [
+        "changer-de-patron-avec-des-donnees"
+      ],
+      "dit": [
+        "Reste le prix. Le taxi coûte plus cher que le train. Mais compte jusqu'au bout.",
+        "Prenons mille demandes. À chaque échec, une personne reprend le dossier, et ça coûte six euros.",
+        "Avec le train, il y a beaucoup d'échecs. En tout, onze cent vingt euros.",
+        "Avec le taxi, les trajets sont cinq fois plus chers, mais il échoue deux fois moins. Sept cent soixante euros.",
+        "Et si le train prend tout le monde, et que le taxi ne ramasse que ceux qui sont restés à quai ? Six cent vingt.",
+        "C'est l'hybride. Il marche à une condition : savoir repérer ceux qui sont restés à quai."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "1 000 demandes, échecs compris (exemple)",
+          "items": [
+            {
+              "nom": "Train",
+              "c": "violet",
+              "v": 100,
+              "txt": "1 120 €",
+              "a": "En tout onze"
+            },
+            {
+              "nom": "Taxi",
+              "c": "jaune",
+              "v": 68,
+              "txt": "760 €",
+              "a": "Sept cent soixante"
+            },
+            {
+              "nom": "Duo",
+              "c": "turq",
+              "v": 55,
+              "txt": "620 €",
+              "a": "Six cent vingt"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Hybride",
+          "sous": "le train d'abord, le taxi pour les échecs",
+          "c": "turq",
+          "a": "C'est l'hybride"
+        }
+      ]
+    },
+    {
+      "titre": "Albert pose des rails",
+      "mot": "Variance",
+      "dit": [
+        "Albert revient à ses paiements, et il ressort le journal de l'agent.",
+        "Neuf fois sur dix, le taxi a pris exactement la même route. Les quatre mêmes étapes, dans le même ordre.",
+        "Une route qu'on prend tous les jours, on y pose des rails. Ces quatre étapes deviennent un workflow.",
+        "Le taxi reste, pour les paiements bizarres. Mais avec un compteur bloqué, parce que certains trajets coûtaient dix fois le prix moyen.",
+        "Cet écart d'une course à l'autre, c'est la variance. Une moyenne ne la montre pas.",
+        "Et quand Léon demande pourquoi, Albert lui montre la voie."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "Les paiements du mois",
+          "a": "Neuf fois sur",
+          "items": [
+            {
+              "txt": "la même route : des rails",
+              "v": 91,
+              "c": "turq",
+              "a": "Neuf fois sur"
+            },
+            {
+              "txt": "",
+              "v": 9,
+              "c": "jaune",
+              "a": "Le taxi reste"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que dit le journal ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Neuf fois sur"
+        },
+        {
+          "t": "pastilles",
+          "a": "Le taxi reste",
+          "fin": "Cet écart d'une",
+          "items": [
+            {
+              "txt": "1 sur 10 : le taxi, compteur bloqué",
+              "c": "jaune",
+              "a": "Le taxi reste"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Variance",
+          "sous": "l'écart d'une course à l'autre",
+          "c": "rose",
+          "a": "Cet écart d'une"
+        }
+      ]
+    },
+    {
+      "titre": "Sous le capot",
+      "mot": "Harness et framework",
+      "couvre": [
+        "choisir-le-harness-le-framework-et-les-standards",
+        "evaluer-un-framework-tiers"
+      ],
+      "dit": [
+        "Un vendeur passe alors au Raclette Palace. Il propose un framework : la boucle, les outils, tout est déjà monté.",
+        "Ça fait gagner du temps au début. Mais Albert demande : je peux ouvrir le capot ?",
+        "Parce qu'un framework peut ajouter une consigne au prompt, ou couper la conversation, sans te le dire.",
+        "Alors, avant de signer, compare ce que tu as écrit à ce que Claude reçoit vraiment.",
+        "Et garde tes outils et tes guides dans des formats communs."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Parce qu'un framework",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "turq",
+              "nom": "Ton prompt",
+              "a": "Parce qu'un framework"
+            },
+            {
+              "g": "boite",
+              "c": "violet",
+              "nom": "Le framework",
+              "sous": "ajoute ? coupe ?",
+              "a": "Parce qu'un framework"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Ce que Claude lit",
+              "a": "sans te le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Je peux ouvrir le capot ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Parce qu'un framework"
+        },
+        {
+          "t": "pastilles",
+          "a": "Alors avant de",
+          "items": [
+            {
+              "txt": "Compare avant de signer",
+              "c": "jaune",
+              "a": "Alors avant de"
+            },
+            {
+              "txt": "Garde des formats communs",
+              "c": "turq",
+              "a": "Et garde tes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "un-agent-dans-une-seule-etape",
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une banque traite les paiements contestés. Recevoir, décider, prévenir le client : c'est toujours pareil. Seule l'enquête, au milieu, change à chaque dossier. Et une personne doit approuver avant l'envoi.",
+        "Un : un agent s'occupe de tout, du début à la fin.",
+        "Deux : un workflow, avec une branche de plus pour chaque nouveau cas.",
+        "Trois : un workflow, avec un agent dans la seule étape d'enquête.",
+        "C'est la trois.",
+        "L'agent partout est tentant, mais il pourrait prévenir le client avant l'accord.",
+        "Les branches, tu en ajouterais toutes les semaines.",
+        "Là, le train garde ses gares, et le taxi ne roule qu'entre deux d'entre elles. Il lit, il n'écrit rien, et son compteur est bloqué."
+      ],
+      "silences": {
+        "Trois : un workflow, avec un agent dans la seule étape d'enquête.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Paiements contestés : tout est fixe, sauf l'enquête. Une personne approuve avant l'envoi.",
+          "options": [
+            {
+              "txt": "1. Un agent pour tout",
+              "a": "Un un agent",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Un workflow, une branche par cas",
+              "a": "Deux un workflow",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Un workflow, avec un agent pour l'enquête",
+              "a": "Trois un workflow",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert n'avait pas eu tort de prendre un taxi. C'est le taxi qui lui a montré la route.",
+        "Retiens la règle : si tu connais la route, pose des rails. Sinon, prends un taxi, avec un compteur bloqué."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "carte",
+              "c": "jaune",
+              "nom": "Le taxi découvre",
+              "a": ""
+            },
+            {
+              "g": "regle",
+              "c": "turq",
+              "nom": "Les rails suivent",
+              "a": "C'est le taxi"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Route connue : des rails. Sinon, un taxi au compteur bloqué",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le chef et ses équipiers, quand ils sont nombreux.",
+        "La validation de Léon, et ce qu'on peut laisser à Claude.",
+        "Et le taxi, vu de l'intérieur, tour après tour."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "ruche",
+              "c": "orange",
+              "vers": "multi-agents",
+              "titre": "Orchestrateur et subagents",
+              "quoi": "Le chef et ses équipiers",
+              "a": "Le chef et"
+            },
+            {
+              "g": "badge",
+              "c": "rose",
+              "vers": "delegation",
+              "titre": "Déléguer : Claude, l'humain ou les deux",
+              "quoi": "La validation de Léon",
+              "a": "la validation"
+            },
+            {
+              "g": "outils",
+              "c": "turq",
+              "vers": "tool-use",
+              "titre": "Les outils et la boucle d'agent",
+              "quoi": "Le taxi, vu de l'intérieur",
+              "a": "Et le taxi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Savoure le savoir"
+        }
+      ]
+    }
+  ]
+}

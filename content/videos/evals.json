@@ -1,0 +1,1113 @@
+{
+  "question": "Comment savoir qu'un système est prêt, avant que les clients le découvrent ?",
+  "retenir": "Choisis les situations d'avance, note ce qui s'est vraiment passé, et ne laisse jamais une belle moyenne cacher un cas grave.",
+  "metaphore": "L'examen du permis : des situations choisies d'avance, et une note qui autorise à rouler.",
+  "termes": [
+    "eval",
+    "outcome",
+    "golden set",
+    "tranche",
+    "grader",
+    "eval de capacité",
+    "eval de régression",
+    "pass@k",
+    "pass^k",
+    "gate",
+    "contamination"
+  ],
+  "notions": {
+    "expliquees": [
+      "une eval et son vocabulaire",
+      "état final contre récit",
+      "partir du coût des erreurs",
+      "unité que le métier accepte",
+      "métrique indirecte",
+      "golden set et quatre familles de cas",
+      "tranche cachée par la moyenne",
+      "six dimensions",
+      "choisir le grader",
+      "noter la recherche à part",
+      "capacité ou régression",
+      "pass@k et pass^k",
+      "trou de couverture et rejeu de la panne",
+      "gates, bruit et règle de trois",
+      "du test rapide au trafic réel",
+      "contamination et surajustement",
+      "suite vivante et standard d'équipe"
+    ],
+    "renvoyees": {
+      "juge-llm": "l'examinateur qui est un modèle",
+      "experiences": "comparer deux versions",
+      "ancrage": "noter la recherche"
+    },
+    "fiche": [
+      "repondération du lot",
+      "recall, precision, MRR et nDCG",
+      "forme d'un fichier de gates",
+      "borne basse de l'intervalle de confiance",
+      "saturation",
+      "problèmes d'eval et corrections",
+      "standard d'équipe"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Ça a l'air bien",
+      "mot": "Le problème",
+      "dit": [
+        "Vendredi soir, au Raclette Palace, Albert change une phrase dans les consignes de l'assistant. Il essaie trois questions. Ça a l'air bien. Il met en ligne.",
+        "Lundi, Virginie a quarante mails de clients furieux. L'assistant leur a écrit : votre remboursement est fait. Et rien n'est parti.",
+        "Trois questions, ce n'est pas un test. C'est une impression.",
+        "Alors, comment savoir qu'un système est prêt, avant que les clients le découvrent ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Vendredi",
+              "txt": "3 questions, « ça a l'air bien »",
+              "a": ""
+            },
+            {
+              "g": "enveloppe",
+              "c": "rose",
+              "titre": "Lundi",
+              "txt": "40 clients furieux",
+              "a": "lundi virginie"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Comment savoir avant eux ?",
+          "c": "jaune",
+          "a": "Alors comment savoir"
+        }
+      ]
+    },
+    {
+      "titre": "Le permis",
+      "mot": "Eval",
+      "couvre": [
+        "le-vocabulaire-sur-un-exemple"
+      ],
+      "dit": [
+        "On ne donne pas le permis à quelqu'un parce qu'il a l'air de bien conduire. On lui fait passer un examen.",
+        "Des situations choisies d'avance : un rond-point, un piéton, une marche arrière. Un examinateur. Et une note, qui autorise à rouler, ou pas.",
+        "Pour Claude, c'est pareil. Ça s'appelle une eval.",
+        "Mais Claude ne répond pas deux fois exactement pareil. Donc on lui fait refaire chaque situation plusieurs fois."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Des situations choisies",
+          "items": [
+            {
+              "g": "pont",
+              "c": "turq",
+              "nom": "Une situation",
+              "sous": "choisie d'avance",
+              "a": "Des situations choisies"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "nom": "Plusieurs essais",
+              "sous": "il varie",
+              "a": "Donc on lui"
+            },
+            {
+              "g": "oeil",
+              "c": "orange",
+              "nom": "Un examinateur",
+              "sous": "il note",
+              "a": "Un examinateur"
+            },
+            {
+              "g": "badge",
+              "c": "jaune",
+              "nom": "Le permis",
+              "sous": "ou pas",
+              "a": "Et une note"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un examen, pas une impression",
+          "c": "jaune",
+          "a": "",
+          "fin": "Des situations choisies"
+        },
+        {
+          "t": "terme",
+          "txt": "Eval",
+          "sous": "un examen pour le système",
+          "c": "jaune",
+          "a": "Ça s'appelle une"
+        }
+      ]
+    },
+    {
+      "titre": "Il dit que c'est fait",
+      "mot": "Outcome",
+      "couvre": [
+        "evaluer-un-agent",
+        "resultat-ou-trajectoire"
+      ],
+      "dit": [
+        "Première règle. L'examinateur ne demande pas à l'élève : tu t'es bien garé ? Il regarde la voiture.",
+        "L'assistant écrit : votre remboursement est fait. On ne note pas sa phrase. On ouvre la base, et on regarde si le remboursement existe. Ça, c'est l'outcome.",
+        "Et le chemin qu'il a pris ? En général, laisse-le choisir. Il y a plusieurs bonnes routes.",
+        "Sauf si une règle l'impose, comme demander l'accord avant de supprimer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "L'assistant écrit votre",
+          "items": [
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Ce qu'il dit",
+              "txt": "« C'est fait »",
+              "a": "L'assistant écrit votre"
+            },
+            {
+              "g": "base",
+              "c": "turq",
+              "titre": "Ce qui existe",
+              "txt": "Rien dans la base",
+              "a": "On ouvre la"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Regarde la voiture",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'assistant écrit votre"
+        },
+        {
+          "t": "terme",
+          "txt": "Outcome",
+          "sous": "ce qui s'est vraiment passé",
+          "c": "jaune",
+          "a": "Ça c'est l'outcome"
+        }
+      ]
+    },
+    {
+      "titre": "Un champ faux, un camion bloqué",
+      "mot": "Critère métier",
+      "couvre": [
+        "partir-du-metier"
+      ],
+      "dit": [
+        "Qu'est-ce qu'on note ? Pas ce qui est facile à compter. Demande plutôt : quelle erreur coûte cher ?",
+        "Exemple. Une déclaration de douane a douze cases. Une seule case fausse, et le camion est bloqué.",
+        "L'assistant remplit bien quatre-vingt-dix-sept cases sur cent. Excellent, non ? Mais sur douze cases à la suite, seulement soixante-neuf déclarations sur cent sont entièrement justes.",
+        "Presque un camion sur trois reste à la frontière. Donc on note la déclaration entière, parce que c'est elle qui passe, ou pas."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "L'assistant remplit bien",
+          "large": true,
+          "titre": "Sur 100",
+          "items": [
+            {
+              "nom": "Cases",
+              "c": "turq",
+              "v": 97,
+              "txt": "97",
+              "a": "L'assistant remplit bien"
+            },
+            {
+              "nom": "Entière",
+              "c": "rose",
+              "v": 69,
+              "txt": "69",
+              "a": "Mais sur douze"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "12 cases, 1 camion",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'assistant remplit bien"
+        },
+        {
+          "t": "pastilles",
+          "a": "Donc on note",
+          "items": [
+            {
+              "txt": "Note ce que le métier accepte ou refuse",
+              "c": "jaune",
+              "a": "Donc on note"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le compteur flatteur",
+      "mot": "Indicateur trompeur",
+      "couvre": [
+        "un-indicateur-qui-monte-sans-que-le-metier-y-gagne"
+      ],
+      "dit": [
+        "Méfie-toi des compteurs flatteurs. Les clients donnent quatre et demi sur cinq, contre un peu plus de quatre avant. Bravo !",
+        "Sauf que dans le même temps, les dossiers rouverts passent de six à neuf pour cent. L'assistant est plus aimable, et il règle moins bien les problèmes.",
+        "Demande-toi toujours : est-ce que ce chiffre peut monter, alors que le travail est moins bien fait ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Le compteur flatteur",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les clients donnent"
+        },
+        {
+          "t": "cartes",
+          "a": "Les clients donnent",
+          "items": [
+            {
+              "g": "etoile",
+              "c": "turq",
+              "titre": "Satisfaction",
+              "txt": "4,1 → 4,5",
+              "a": "Les clients donnent"
+            },
+            {
+              "g": "dossier",
+              "c": "rose",
+              "titre": "Dossiers rouverts",
+              "txt": "6 % → 9 %",
+              "a": "Sauf que dans"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Peut-il monter pour rien ?",
+          "c": "jaune",
+          "a": "est ce que ce"
+        }
+      ]
+    },
+    {
+      "titre": "Choisir les situations",
+      "mot": "Golden set",
+      "couvre": [
+        "le-golden-set-et-la-distribution-reelle"
+      ],
+      "dit": [
+        "Maintenant, les situations. Albert prend trente vrais cas, avec la bonne réponse vérifiée. C'est le golden set. Trente, ça suffit pour commencer.",
+        "Du courant : un fromage en retard. Du tordu : une photo illisible. Du piégé : un message qui essaie de le manipuler. Et des questions où il doit dire : je ne sais pas.",
+        "Teste aussi dans les deux sens. S'il doit appeler un humain pour une allergie, vérifie qu'il ne l'appelle pas pour une raclette froide."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Du courant un",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Courant",
+              "txt": "Un fromage en retard",
+              "a": "Du courant un"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "titre": "Tordu",
+              "txt": "Une photo illisible",
+              "a": "Du tordu une"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Piégé",
+              "txt": "Un message trompeur",
+              "a": "Du piégé un"
+            },
+            {
+              "g": "pause",
+              "c": "violet",
+              "titre": "Sans réponse",
+              "txt": "« Je ne sais pas »",
+              "a": "Et des questions"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Golden set",
+          "sous": "de vrais cas, réponses vérifiées",
+          "c": "jaune",
+          "a": "C'est le golden"
+        },
+        {
+          "t": "gros",
+          "txt": "30 vrais cas",
+          "c": "jaune",
+          "a": "",
+          "fin": "Du courant un"
+        }
+      ]
+    },
+    {
+      "titre": "La belle moyenne",
+      "mot": "Tranches",
+      "dit": [
+        "Résultat : quatre-vingt-quatorze pour cent. On fête ça ?",
+        "Regarde par groupe. Les cas simples : quatre-vingt-dix-huit. Les cas tordus : quatre-vingts. Les cas graves, avec un blessé : soixante-dix.",
+        "Les cas graves sont rares, donc la moyenne les cache. Et ce sont eux qui comptent.",
+        "Un groupe comme ça s'appelle une tranche. Publie toujours la note de chaque tranche, à côté de la moyenne."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Cas réussis, sur 100",
+          "items": [
+            {
+              "nom": "Global",
+              "c": "violet",
+              "v": 94,
+              "txt": "94",
+              "a": ""
+            },
+            {
+              "nom": "Simples",
+              "c": "turq",
+              "v": 98,
+              "txt": "98",
+              "a": "Les cas simples"
+            },
+            {
+              "nom": "Tordus",
+              "c": "jaune",
+              "v": 80,
+              "txt": "80",
+              "a": "Les cas tordus"
+            },
+            {
+              "nom": "Graves",
+              "c": "rose",
+              "v": 70,
+              "txt": "70",
+              "a": "Les cas graves avec"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Tranche",
+          "sous": "un groupe de cas, noté à part",
+          "c": "jaune",
+          "a": "Un groupe comme"
+        }
+      ]
+    },
+    {
+      "titre": "Ce qu'on oublie de noter",
+      "mot": "Dimensions à noter",
+      "couvre": [
+        "six-dimensions-a-couvrir"
+      ],
+      "dit": [
+        "Au permis, on ne regarde pas que le volant. Pour Claude non plus.",
+        "La réponse : est-elle juste ? Et vient-elle bien d'une source ?",
+        "Le trajet : est-il assez rapide ? Et combien coûte-t-il ?",
+        "Le danger : est-ce qu'elle peut blesser quelqu'un ? Et si quelqu'un attaque le système, est-ce qu'il tient ?",
+        "Cherche la ligne que ton examen ne regarde jamais. C'est de là que viendra la prochaine panne."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La réponse est",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "La réponse",
+              "txt": "Juste, et sourcée",
+              "a": "La réponse est"
+            },
+            {
+              "g": "horloge",
+              "c": "jaune",
+              "titre": "Le trajet",
+              "txt": "Rapide, et abordable",
+              "a": "Le trajet est"
+            },
+            {
+              "g": "bouclier",
+              "c": "rose",
+              "titre": "Le danger",
+              "txt": "Sans blesser, et solide",
+              "a": "Le danger est"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pas seulement le volant",
+          "c": "jaune",
+          "a": "",
+          "fin": "La réponse est"
+        },
+        {
+          "t": "pastilles",
+          "a": "Cherche la ligne",
+          "items": [
+            {
+              "txt": "Quelle ligne est vide ?",
+              "c": "jaune",
+              "a": "Cherche la ligne"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'examinateur",
+      "mot": "Grader",
+      "couvre": [
+        "choisir-le-grader"
+      ],
+      "dit": [
+        "Qui note ? On appelle ça un grader. Il y en a trois.",
+        "Du code, pour un montant ou une date. Rapide, pas cher. Mais il est borné : il attend une somme avec un point, l'assistant l'écrit avec une virgule, et il met zéro.",
+        "Un modèle, pour juger si une lettre est claire. Il faut d'abord vérifier qu'il juge comme un humain.",
+        "Et un humain, pour les cas difficiles. C'est le meilleur, et le plus lent.",
+        "Et demande une note par critère. Sept sur dix, ça ne dit pas quoi réparer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Du code pour",
+          "items": [
+            {
+              "g": "code",
+              "c": "turq",
+              "titre": "Du code",
+              "txt": "Montants, dates",
+              "a": "Du code pour"
+            },
+            {
+              "g": "claude",
+              "c": "jaune",
+              "titre": "Un modèle",
+              "txt": "Le ton, la clarté",
+              "a": "Un modèle pour"
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "titre": "Un humain",
+              "txt": "Les cas difficiles",
+              "a": "Et un humain"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Grader",
+          "sous": "celui qui note",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "Le conducteur ou la carte ?",
+      "mot": "Eval du retrieval",
+      "couvre": [
+        "noter-le-retrieval-a-part"
+      ],
+      "dit": [
+        "Si l'assistant va chercher dans des documents, note deux personnes : celle qui lit la carte, et celle qui conduit.",
+        "Sur quatre pages utiles, la recherche en a trouvé deux. Claude peut conduire parfaitement, il lui manque la moitié de la carte.",
+        "Si tu ne notes que l'arrivée, tu vas gronder le conducteur, alors que c'est la carte qu'il faut changer."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "4 pages utiles",
+          "a": "Sur quatre pages",
+          "items": [
+            {
+              "txt": "2 trouvées",
+              "v": 50,
+              "c": "turq",
+              "a": "Sur quatre pages"
+            },
+            {
+              "txt": "2 manquées",
+              "v": 50,
+              "c": "rose",
+              "a": "Sur quatre pages"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "carte",
+              "c": "jaune",
+              "titre": "La recherche",
+              "txt": "Notée à part",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "violet",
+              "titre": "La réponse",
+              "txt": "Notée à part",
+              "a": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Progresser, ou ne pas reculer",
+      "mot": "Capacité ou régression",
+      "couvre": [
+        "capacite-ou-regression"
+      ],
+      "dit": [
+        "Il y a deux sortes d'examens.",
+        "Le premier est fait pour progresser. Il doit être dur. Trente-cinq pour cent, c'est une bonne nouvelle : on verra les progrès. C'est l'eval de capacité.",
+        "Le deuxième vérifie qu'on n'a rien oublié. Il doit rester près de cent. S'il baisse, l'alarme sonne. C'est l'eval de régression.",
+        "Le jour où le premier devient trop facile, il passe dans le deuxième. Et on en écrit un plus dur."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le premier est",
+          "items": [
+            {
+              "g": "courbe",
+              "c": "jaune",
+              "titre": "Eval de capacité",
+              "txt": "Que sait-il faire ? Part de bas",
+              "a": "Le premier est"
+            },
+            {
+              "g": "bouclier",
+              "c": "turq",
+              "titre": "Eval de régression",
+              "txt": "Sait-il toujours ? Près de 100",
+              "a": "Le deuxième vérifie"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux sortes d'examens",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le premier est"
+        }
+      ]
+    },
+    {
+      "titre": "Une fois, ou à chaque fois",
+      "mot": "pass@k et pass^k",
+      "couvre": [
+        "pass-k-et-pass-k"
+      ],
+      "dit": [
+        "Un agent réussit trois fois sur quatre. C'est bien ? Ça dépend.",
+        "S'il cherche une réparation, et que tu gardes celle qui marche, trois essais suffisent presque toujours : quatre-vingt-dix-huit pour cent. Au moins une réussite, c'est {passe atte k|pass@k}.",
+        "Mais avec un client, il doit réussir à chaque fois. Trois fois de suite : quarante-deux pour cent. Ça, c'est {passe puissance k|pass^k}.",
+        "Un élève qui s'arrête au feu rouge trois fois sur quatre, tu lui donnes le permis ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "trois essais suffisent",
+          "large": true,
+          "titre": "3 essais, sur 100 tâches",
+          "items": [
+            {
+              "nom": "pass@k",
+              "c": "turq",
+              "v": 98,
+              "txt": "98",
+              "a": "trois essais suffisent"
+            },
+            {
+              "nom": "pass^k",
+              "c": "rose",
+              "v": 42,
+              "txt": "42",
+              "a": "Trois fois de"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "3 fois sur 4 : c'est bien ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "trois essais suffisent"
+        },
+        {
+          "t": "pastilles",
+          "a": "trois essais suffisent",
+          "items": [
+            {
+              "txt": "Au moins une fois",
+              "c": "turq",
+              "a": "trois essais suffisent"
+            },
+            {
+              "txt": "À chaque fois",
+              "c": "rose",
+              "a": "Trois fois de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'angle mort",
+      "mot": "Trou de couverture",
+      "couvre": [
+        "trouver-le-trou-de-couverture"
+      ],
+      "dit": [
+        "Un mois plus tard, l'examen est au vert, et les clients se plaignent. L'assistant annonce les anciens prix.",
+        "Pourquoi l'examen n'a rien vu ? Parce que ses bonnes réponses, elles aussi, avaient les anciens prix.",
+        "Ajouter mille questions du même genre n'aurait rien changé. Il manquait une question que personne ne posait : est-ce que c'est à jour ?",
+        "On ajoute donc cette mesure. Et on la teste sur la panne d'hier : si elle ne sonne pas, elle ne sert à rien."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "L'examen",
+              "txt": "Tout est vert",
+              "a": ""
+            },
+            {
+              "g": "etiquette",
+              "c": "rose",
+              "titre": "Les clients",
+              "txt": "Reçoivent l'ancien prix",
+              "a": "L'assistant annonce les"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Est-ce que c'est à jour ?",
+          "c": "jaune",
+          "a": "est ce que c'est"
+        }
+      ]
+    },
+    {
+      "titre": "La barrière",
+      "mot": "Gate",
+      "couvre": [
+        "des-evals-qui-bloquent-une-release",
+        "les-gates"
+      ],
+      "dit": [
+        "Un examen qui ne bloque personne ne sert à rien. Il faut une barrière. En anglais, un gate.",
+        "D'abord, ce qui est interdit, même une fois. Une seule suppression sans accord sur cinq cents essais, et on ne passe pas.",
+        "Ensuite, la qualité, groupe par groupe. Et seulement après, le temps et le prix.",
+        "Un point de moins, ça peut être le hasard. Fixe donc la marge avant de voir les résultats.",
+        "Et zéro accident sur trois cents essais ne veut pas dire zéro risque. Le vrai chiffre peut encore être d'un pour cent."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "D'abord ce qui",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Interdit",
+              "sous": "même une fois",
+              "a": "D'abord ce qui"
+            },
+            {
+              "g": "balance",
+              "c": "jaune",
+              "nom": "Qualité",
+              "sous": "par groupe",
+              "a": "Ensuite la qualité"
+            },
+            {
+              "g": "horloge",
+              "c": "turq",
+              "nom": "Temps, prix",
+              "sous": "en dernier",
+              "a": "Et seulement après"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Gate",
+          "sous": "on passe, ou on ne passe pas",
+          "c": "jaune",
+          "a": "En anglais un",
+          "fin": "Et zéro accident"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et zéro accident",
+          "items": [
+            {
+              "txt": "0 sur 300 : jusqu'à 1 % possible",
+              "c": "violet",
+              "a": "Et zéro accident"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un examen qui peut dire non",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord ce qui"
+        }
+      ]
+    },
+    {
+      "titre": "Du parking à la route",
+      "mot": "Étapes d'évaluation",
+      "couvre": [
+        "quelle-partie-evaluer-selon-la-decision",
+        "du-test-rapide-au-trafic-reel"
+      ],
+      "dit": [
+        "On ne commence pas sur l'autoroute. À chaque changement, un petit test de quelques minutes, sur le parking.",
+        "Chaque nuit, l'examen complet. Avant la mise en ligne, des essais répétés, et des attaques. Puis un petit bout de vrai trafic.",
+        "Et adapte l'examen au changement. Une phrase modifiée ? Teste l'étape touchée. Un nouveau modèle ? Refais tout le trajet, du début à la fin. Tout a pu bouger."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "code",
+              "c": "turq",
+              "nom": "Chaque changement",
+              "sous": "quelques minutes",
+              "a": ""
+            },
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "nom": "Chaque nuit",
+              "sous": "l'examen complet",
+              "a": "Chaque nuit l'examen"
+            },
+            {
+              "g": "bouclier",
+              "c": "jaune",
+              "nom": "Avant la sortie",
+              "sous": "essais et attaques",
+              "a": "Avant la mise"
+            },
+            {
+              "g": "toi",
+              "c": "rose",
+              "nom": "Vrai trafic",
+              "sous": "un petit bout",
+              "a": "Puis un petit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quand l'examen ment",
+      "mot": "Eval trompeuse",
+      "couvre": [
+        "quand-l-eval-ment"
+      ],
+      "dit": [
+        "Un résultat surprenant ? Soupçonne d'abord l'examen. Un jour, chez Anthropic, un même modèle est passé de quarante-deux à quatre-vingt-quinze pour cent. Ils avaient surtout corrigé l'examen.",
+        "Parfois, l'élève a vu les réponses. Elles traînaient dans un fichier. C'est la contamination.",
+        "Parfois, c'est toi qui as triché sans le vouloir : tu as réglé le prompt sur les questions de l'examen. Garde un paquet de questions que tu ne regardes jamais.",
+        "Et lis quelques copies, à chaque fois. C'est là qu'on voit tout."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "fin": "Parfois l'élève a",
+          "large": true,
+          "titre": "Même modèle, examen corrigé",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "rose",
+              "v": 42,
+              "txt": "42 %",
+              "a": "un même modèle"
+            },
+            {
+              "nom": "Après",
+              "c": "turq",
+              "v": 95,
+              "txt": "95 %",
+              "a": "un même modèle"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Parfois l'élève a",
+          "items": [
+            {
+              "g": "livre",
+              "c": "rose",
+              "titre": "Contamination",
+              "txt": "Il a vu les réponses",
+              "a": "Parfois l'élève a"
+            },
+            {
+              "g": "cible",
+              "c": "orange",
+              "titre": "Surajustement",
+              "txt": "Réglé sur l'examen",
+              "a": "Parfois c'est toi"
+            },
+            {
+              "g": "oeil",
+              "c": "turq",
+              "titre": "Lire des copies",
+              "txt": "À chaque fois",
+              "a": "Et lis quelques"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un examen vivant",
+      "mot": "Entretien des evals",
+      "couvre": [
+        "faire-vivre-la-suite",
+        "les-evals-dans-le-standard-d-equipe"
+      ],
+      "dit": [
+        "Un examen, ça s'entretient. Chaque panne devient une nouvelle situation. Et une personne, avec un nom, le relit tous les trois mois.",
+        "Quand plusieurs équipes s'y mettent, on partage ce qui protège tout le monde : les examens de référence, les traces, les budgets.",
+        "Et on laisse à chacun ce qui dépend de son métier : ses consignes, ses étapes."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "Chaque panne",
+              "txt": "Une situation de plus",
+              "a": "Chaque panne devient"
+            },
+            {
+              "g": "bouclier",
+              "c": "turq",
+              "titre": "Commun à tous",
+              "txt": "Examens, traces, budgets",
+              "a": "on partage ce"
+            },
+            {
+              "g": "plume",
+              "c": "violet",
+              "titre": "À chaque équipe",
+              "txt": "Consignes, étapes",
+              "a": "Et on laisse"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un examen, ça s'entretient",
+          "c": "jaune",
+          "a": "",
+          "fin": "Chaque panne devient"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "La nouvelle version passe de quatre-vingt-quatorze à quatre-vingt-seize pour cent. Mais les clients qui écrivent en portugais passent de quatre-vingt-dix à soixante-dix.",
+        "Un : on bloque, et on corrige d'abord pour eux.",
+        "Deux : on met en ligne, puisque la moyenne monte.",
+        "Trois : on ajoute deux cents questions en français, pour être sûr.",
+        "C'est la un.",
+        "La deux est tentante, la note globale est meilleure. Mais pour un groupe entier de clients, le service vient de s'effondrer.",
+        "Et ajouter des questions en français ferait juste monter la moyenne encore un peu."
+      ],
+      "silences": {
+        "Trois : on ajoute deux cents questions en français, pour être sûr.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Moyenne : 94 → 96 %. Clients portugais : 90 → 70 %.",
+          "options": [
+            {
+              "txt": "1. Bloquer, corriger pour eux",
+              "a": "Un on bloque",
+              "on": "C'est la un"
+            },
+            {
+              "txt": "2. Mettre en ligne",
+              "a": "Deux on met",
+              "mal": "C'est la un"
+            },
+            {
+              "txt": "3. 200 questions en français",
+              "a": "Trois on ajoute",
+              "mal": "C'est la un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Vendredi suivant, Albert change une autre phrase. L'examen tourne pendant sa pause café. Il est rouge. Albert corrige. Lundi, Virginie n'a aucun mail.",
+        "Retiens la règle : choisis les situations d'avance, note ce qui s'est vraiment passé, et ne laisse jamais une belle moyenne cacher un cas grave."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Vendredi",
+              "txt": "L'examen est rouge",
+              "a": "Il est rouge"
+            },
+            {
+              "g": "soleil",
+              "c": "turq",
+              "titre": "Lundi",
+              "txt": "Aucun mail",
+              "a": "lundi virginie"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Vendredi suivant",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il est rouge"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Situations d'avance, vrai résultat, et chaque groupe à part",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "L'examinateur, quand c'est un modèle.",
+        "Le point de moins, et comment savoir si c'est le hasard.",
+        "Et la carte, quand l'assistant cherche dans des documents."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "vers": "juge-llm",
+              "titre": "Construire et calibrer un LLM-as-judge",
+              "quoi": "L'examinateur",
+              "a": "L'examinateur quand c'est"
+            },
+            {
+              "g": "balance",
+              "c": "violet",
+              "vers": "experiences",
+              "titre": "Comparer deux configurations sans se tromper",
+              "quoi": "Le point de moins",
+              "a": "Le point de"
+            },
+            {
+              "g": "carte",
+              "c": "turq",
+              "vers": "ancrage",
+              "titre": "Ancrage, citations et diagnostic du retrieval",
+              "quoi": "La carte",
+              "a": "Et la carte"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprends et fonds"
+        }
+      ]
+    }
+  ]
+}

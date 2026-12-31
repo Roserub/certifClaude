@@ -1,0 +1,949 @@
+{
+  "question": "Comment changer un outil dont tout le monde se sert, sans rien casser ?",
+  "retenir": "Construis le nouveau à côté de l'ancien, fais passer peu de monde d'abord, et garde toujours le chemin du retour.",
+  "metaphore": "Refaire un pont sans couper la circulation.",
+  "termes": [
+    "tunnel",
+    "allowlist",
+    "expand and contract",
+    "shadow mode",
+    "canary",
+    "rollback",
+    "gateway",
+    "pinned version"
+  ],
+  "notions": {
+    "expliquees": [
+      "une description se traite comme du code",
+      "serveur sans état et écritures rejouables",
+      "tunnel : un chemin, pas un droit",
+      "allowlist et outil ajouté par un fournisseur",
+      "alerter sur la disparition des appels",
+      "panne silencieuse et unité dans le nom",
+      "ajouter, basculer, retirer",
+      "une conversation garde ses outils, liste figée",
+      "versionner cinq éléments",
+      "séparer les environnements",
+      "shadow mode avec outils simulés",
+      "canary par conversation et seuils",
+      "conditions d'un rollback",
+      "parité entre plateformes",
+      "un seul changement à la fois"
+    ],
+    "renvoyees": {
+      "identite-secrets": "qui a le droit de passer",
+      "migration-modele": "changer de modèle",
+      "telemetrie": "poser les compteurs"
+    },
+    "fiche": [
+      "DNS rebinding, SSE et en-têtes",
+      "conditions du MCP connector",
+      "deux offres de tunnels",
+      "réglages d'allowlist par étage",
+      "tool_addition et tool_removal",
+      "ant apply et GitOps",
+      "tableau de parité",
+      "décisions après un changement de modèle"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La phrase améliorée",
+      "mot": "Le problème",
+      "dit": [
+        "Mardi, au Raclette Palace, Léon remarque quelque chose. D'habitude, l'assistant traite trente et un remboursements sur cent. Aujourd'hui, quatre.",
+        "Aucune erreur. Aucune panne. Il répond poliment, et renvoie les clients vers un formulaire.",
+        "La veille, un collègue avait juste amélioré une phrase : la description de l'outil de remboursement.",
+        "Alors, comment changer un outil dont tout le monde se sert, sans rien casser ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Remboursements traités, sur 100 demandes",
+          "items": [
+            {
+              "nom": "Lundi",
+              "c": "turq",
+              "v": 31,
+              "txt": "31",
+              "a": "D'habitude l'assistant traite"
+            },
+            {
+              "nom": "Mardi",
+              "c": "rose",
+              "v": 4,
+              "txt": "4",
+              "a": "Aujourd'hui quatre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une phrase changée, sans rien casser ?",
+          "c": "jaune",
+          "a": "Alors comment changer"
+        }
+      ]
+    },
+    {
+      "titre": "Le pont",
+      "mot": "MCP en production",
+      "couvre": [
+        "ce-qui-change-quand-mcp-passe-en-production",
+        "le-serveur-lui-meme"
+      ],
+      "dit": [
+        "Sur ton ordinateur, un MCP server, c'est une planche au-dessus d'un ruisseau. Tu es seul dessus. Tu la changes quand tu veux.",
+        "En production, c'est un pont. Des centaines de personnes passent, à toute heure.",
+        "Il lui faut plusieurs voies. N'importe quelle copie du serveur doit pouvoir répondre, sans rien garder en mémoire sur toi.",
+        "Et si la connexion coupe, on recommence l'appel. Donc refaire deux fois la même action ne doit pas compter double."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "titre": "Une planche",
+              "txt": "Toi, sur ton poste",
+              "a": ""
+            },
+            {
+              "g": "pont",
+              "c": "jaune",
+              "titre": "Un pont",
+              "txt": "Des centaines de personnes",
+              "a": "En production c'est"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "N'importe quelle copie",
+          "items": [
+            {
+              "txt": "Aucune mémoire entre deux appels",
+              "c": "violet",
+              "a": "N'importe quelle copie"
+            },
+            {
+              "txt": "Refaire ne compte pas double",
+              "c": "orange",
+              "a": "Donc refaire deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un passage privé",
+      "mot": "Tunnel",
+      "couvre": [
+        "atteindre-un-serveur-prive",
+        "le-tunnel-pas-a-pas"
+      ],
+      "dit": [
+        "Et si le serveur est caché dans le réseau de l'entreprise ? Anthropic ne peut pas l'atteindre.",
+        "On peut creuser un tunnel. C'est ton réseau qui ouvre le passage, de l'intérieur. Personne n'ouvre de porte vers toi.",
+        "Mais un tunnel, c'est un chemin. Ce n'est pas une autorisation. Il faut encore vérifier, à l'arrivée, qui passe et ce qu'il a le droit de faire.",
+        "Et si le tunnel n'est pas possible, ton propre code peut appeler le serveur, et donner les outils à Claude."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "C'est ton réseau",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "nom": "Ton réseau",
+              "sous": "ouvre le passage",
+              "a": "C'est ton réseau"
+            },
+            {
+              "g": "nuage",
+              "c": "violet",
+              "nom": "Anthropic",
+              "sous": "passe dedans",
+              "a": "C'est ton réseau"
+            },
+            {
+              "g": "badge",
+              "c": "jaune",
+              "nom": "Contrôle",
+              "sous": "à l'arrivée",
+              "a": "Il faut encore"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Tunnel",
+          "sous": "un chemin, pas une autorisation",
+          "c": "jaune",
+          "a": "On peut creuser"
+        },
+        {
+          "t": "gros",
+          "txt": "Un serveur caché",
+          "c": "jaune",
+          "a": "",
+          "fin": "On peut creuser"
+        }
+      ]
+    },
+    {
+      "titre": "L'outil surprise",
+      "mot": "Allowlist",
+      "couvre": [
+        "qui-a-le-droit-trois-allowlists"
+      ],
+      "dit": [
+        "Albert utilise aussi le serveur d'un fournisseur. Un matin, ce fournisseur ajoute un outil : supprimer un projet.",
+        "Albert n'a rien fait. Et son agent peut maintenant supprimer des projets.",
+        "La parade, c'est l'allowlist. Une liste des outils permis, par leur nom exact. Tout le reste est fermé, même ce qui n'existe pas encore.",
+        "Tu en mets à trois endroits : quels serveurs, quels outils, et quelles adresses.",
+        "Et filtre un serveur par son adresse. Un nom, chacun peut écrire ce qu'il veut dessus."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "delete_project vient d'arriver",
+          "c": "rose",
+          "a": "",
+          "fin": "La parade c'est"
+        },
+        {
+          "t": "terme",
+          "txt": "Allowlist",
+          "sous": "fermé par défaut, ouvert par nom",
+          "c": "jaune",
+          "a": "La parade c'est"
+        },
+        {
+          "t": "cartes",
+          "a": "Tu en mets",
+          "items": [
+            {
+              "g": "serveur",
+              "c": "turq",
+              "titre": "Les serveurs",
+              "txt": "Par leur adresse",
+              "a": "quels serveurs"
+            },
+            {
+              "g": "outils",
+              "c": "jaune",
+              "titre": "Les outils",
+              "txt": "Par leur nom exact",
+              "a": "quels outils"
+            },
+            {
+              "g": "web",
+              "c": "violet",
+              "titre": "Le réseau",
+              "txt": "Par adresse permise",
+              "a": "et quelles adresses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le silence",
+      "mot": "Observabilité",
+      "couvre": [
+        "voir-ce-qui-se-passe"
+      ],
+      "dit": [
+        "Revenons au mardi de Léon. Pourquoi personne n'a rien vu ?",
+        "Parce que les alertes attendaient des erreurs. Or l'outil ne se trompait pas. On ne l'appelait plus.",
+        "Sur un pont, si plus aucune voiture ne passe un mardi matin, il y a un problème. Même sans accident.",
+        "Donc surveille aussi ce qui disparaît. Et note, à chaque appel, qui l'a fait, et avec quelle version de l'outil."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Parce que les",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "turq",
+              "titre": "Des erreurs",
+              "txt": "Zéro",
+              "a": "Parce que les"
+            },
+            {
+              "g": "pont",
+              "c": "rose",
+              "titre": "Des appels",
+              "txt": "Presque zéro aussi",
+              "a": "On ne l'appelait"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pourquoi personne n'a rien vu ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Parce que les"
+        },
+        {
+          "t": "pastilles",
+          "a": "Donc surveille aussi",
+          "items": [
+            {
+              "txt": "Surveiller ce qui disparaît",
+              "c": "jaune",
+              "a": "Donc surveille aussi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un mot change tout",
+      "mot": "Changer un outil",
+      "couvre": [
+        "changer-un-outil-sans-casser-les-agents",
+        "pourquoi-c-est-different-d-une-api-classique"
+      ],
+      "dit": [
+        "La nouvelle phrase disait : crée un avoir, après validation du service financier. Claude l'a lue, et il a compris : ce n'est pas pour moi.",
+        "Claude relit la notice à chaque demande. Changer la notice, c'est changer son comportement. Traite-la comme du code, avec des tests.",
+        "Il y a pire. Le champ montant était en euros, il passe en centimes. Mille cinq cents reste un nombre valide. Rien ne sonne, et on rembourse cent fois trop peu.",
+        "Mets l'unité dans le nom : montant centimes. Si le sens change, le nom change."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "",
+          "fin": "Le champ montant",
+          "de": "Outil refund_order",
+          "lignes": [
+            {
+              "txt": "Crée un avoir, après validation du service financier.",
+              "a": "",
+              "mal": "Claude l'a lue"
+            }
+          ]
+        },
+        {
+          "t": "lignes",
+          "a": "Le champ montant",
+          "items": [
+            {
+              "c": "rose",
+              "txt": "montant: 1500",
+              "sous": "Euros, ou centimes ?",
+              "a": "Le champ montant"
+            },
+            {
+              "c": "turq",
+              "txt": "montant_centimes",
+              "sous": "Aucun doute",
+              "a": "Mets l'unité dans"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Traite la comme",
+          "fin": "Le champ montant",
+          "items": [
+            {
+              "txt": "Une notice se teste comme du code",
+              "c": "jaune",
+              "a": "Traite la comme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un deuxième pont",
+      "mot": "Expand and contract",
+      "couvre": [
+        "ajouter-basculer-retirer"
+      ],
+      "dit": [
+        "Alors, comment refait-on un pont ? On ne démolit pas le vieux. On construit le nouveau à côté.",
+        "On ajoute l'outil numéro deux. L'ancien marche toujours. On fait passer les agents un par un, chacun après ses tests.",
+        "Mais un agent ne voit qu'un seul des deux. Sinon, il hésite, et il prend le mauvais.",
+        "Puis on compte. Encore une voiture sur le vieux pont ? On cherche qui c'est. Trente jours sans personne ? On le retire.",
+        "En anglais, ça s'appelle expand and contract."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "On ajoute l'outil",
+          "items": [
+            {
+              "g": "pont",
+              "c": "turq",
+              "nom": "Ajouter",
+              "sous": "v2 à côté de v1",
+              "a": "On ajoute l'outil"
+            },
+            {
+              "g": "branche",
+              "c": "jaune",
+              "nom": "Basculer",
+              "sous": "un agent à la fois",
+              "a": "On fait passer"
+            },
+            {
+              "g": "compteur",
+              "c": "violet",
+              "nom": "Compter",
+              "sous": "qui prend v1 ?",
+              "a": "Puis on compte"
+            },
+            {
+              "g": "poubelle",
+              "c": "rose",
+              "nom": "Retirer",
+              "sous": "après 30 jours vides",
+              "a": "Trente jours sans"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ne démolis pas le vieux pont",
+          "c": "jaune",
+          "a": "",
+          "fin": "On ajoute l'outil"
+        },
+        {
+          "t": "terme",
+          "txt": "Expand and contract",
+          "sous": "ajouter, basculer, retirer",
+          "c": "jaune",
+          "a": "ça s'appelle expand"
+        }
+      ]
+    },
+    {
+      "titre": "Au milieu du pont",
+      "mot": "Session en cours",
+      "couvre": [
+        "une-conversation-garde-ses-outils"
+      ],
+      "dit": [
+        "Et ceux qui sont déjà au milieu du pont ? On ne change pas la route sous leurs roues.",
+        "Une conversation finit avec les outils du début. Si la liste change en route, Claude relit tout plein tarif, et parfois, l'API refuse la suite.",
+        "Le problème, c'est qu'un serveur extérieur peut changer sa liste sans te prévenir. Alors prends-en une photo, et fige-la.",
+        "Chaque nuit, un petit programme compare la photo à la réalité. S'il y a une différence, quelqu'un la relit."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Si la liste",
+          "items": [
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "La liste change",
+              "txt": "Tout à relire, ou refus",
+              "a": "Si la liste"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "titre": "La liste est figée",
+              "txt": "Une photo, dans Git",
+              "a": "Alors prends en"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "titre": "Chaque nuit",
+              "txt": "On compare",
+              "a": "Chaque nuit un"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Finir avec les outils du début",
+          "c": "jaune",
+          "a": "",
+          "fin": "Si la liste"
+        }
+      ]
+    },
+    {
+      "titre": "La fiche du jour",
+      "mot": "Versionner",
+      "couvre": [
+        "versionner-ce-qui-fait-le-comportement"
+      ],
+      "dit": [
+        "Un client se plaint d'une réponse de mardi, quatorze heures. Qu'est-ce qui tournait, à ce moment-là ?",
+        "Le code, oui. Mais aussi le modèle, le prompt, les outils, les Skills, et le réglage de l'effort. Si un seul a changé, la réponse a pu changer.",
+        "Donc on leur donne un seul numéro, à tous ensemble. Et ce numéro est écrit sur chaque réponse.",
+        "Une Skill réglée sur : la dernière version, c'est un collègue qui peut changer ton agent sans te le dire."
+      ],
+      "blocs": [
+        {
+          "t": "pastilles",
+          "a": "Le code oui",
+          "items": [
+            {
+              "txt": "Code",
+              "c": "turq",
+              "a": "Le code oui"
+            },
+            {
+              "txt": "Modèle",
+              "c": "rose",
+              "a": "Mais aussi le"
+            },
+            {
+              "txt": "Prompt",
+              "c": "jaune",
+              "a": "le prompt les"
+            },
+            {
+              "txt": "Outils",
+              "c": "violet",
+              "a": "les outils les"
+            },
+            {
+              "txt": "Skills",
+              "c": "orange",
+              "a": "les Skills et"
+            },
+            {
+              "txt": "Effort",
+              "c": "turq",
+              "a": "et le réglage"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un seul numéro pour tous",
+          "c": "jaune",
+          "a": "Donc on leur"
+        },
+        {
+          "t": "gros",
+          "txt": "Mardi, 14 h : quelle version ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le code oui"
+        }
+      ]
+    },
+    {
+      "titre": "La répétition",
+      "mot": "Shadow mode",
+      "couvre": [
+        "separer-les-environnements",
+        "deployer-progressivement"
+      ],
+      "dit": [
+        "Le nouvel agent est prêt. On le fait d'abord répéter dans l'ombre. Il reçoit une copie des vraies demandes, et ses réponses ne partent à personne. C'est le shadow mode.",
+        "Mais attention. Il ne répond à personne, et pourtant il agit. Il envoie un deuxième mail. Il crée un deuxième ticket.",
+        "Alors on lui donne de faux outils, qui notent ce qu'il voulait faire, et rien de plus.",
+        "Et le vrai serveur refuse les badges de test. Pas seulement une autre adresse : une adresse, ça se recopie par erreur."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Il reçoit une",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "nom": "Copie",
+              "sous": "des vraies demandes",
+              "a": "Il reçoit une"
+            },
+            {
+              "g": "claude",
+              "c": "jaune",
+              "nom": "Nouvel agent",
+              "sous": "personne ne l'entend",
+              "a": "et ses réponses"
+            },
+            {
+              "g": "outils",
+              "c": "violet",
+              "nom": "Faux outils",
+              "sous": "notent, sans agir",
+              "a": "Alors on lui"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Shadow mode",
+          "sous": "répéter dans l'ombre",
+          "c": "violet",
+          "a": "C'est le shadow"
+        },
+        {
+          "t": "gros",
+          "txt": "Une répétition",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il reçoit une"
+        }
+      ]
+    },
+    {
+      "titre": "Quelques voitures d'abord",
+      "mot": "Canary",
+      "dit": [
+        "Ensuite, on ouvre le nouveau pont à quelques voitures. Cinq pour cent. C'est le canary.",
+        "Cinq pour cent des conversations, pas des messages. Une même personne ne change pas de pont au milieu.",
+        "Et on fixe d'avance ce qui nous fera arrêter : trop d'échecs, trop cher, trop lent.",
+        "Attention aux petits nombres. Avec cent conversations par jour, une panne sur cent ne se voit qu'une fois par jour. Il faut attendre plusieurs jours."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "Les nouvelles conversations",
+          "a": "",
+          "items": [
+            {
+              "txt": "5 %",
+              "v": 9,
+              "c": "jaune",
+              "a": "Cinq pour cent"
+            },
+            {
+              "txt": "l'ancienne version",
+              "v": 91,
+              "c": "turq",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Canary",
+          "sous": "peu de monde d'abord",
+          "c": "jaune",
+          "a": "C'est le canary",
+          "fin": "Et on fixe"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et on fixe",
+          "items": [
+            {
+              "txt": "Trop d'échecs",
+              "c": "rose",
+              "a": "trop d'échecs"
+            },
+            {
+              "txt": "Trop cher",
+              "c": "orange",
+              "a": "trop cher"
+            },
+            {
+              "txt": "Trop lent",
+              "c": "violet",
+              "a": "trop lent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le chemin du retour",
+      "mot": "Rollback",
+      "couvre": [
+        "ce-qui-rend-un-rollback-possible"
+      ],
+      "dit": [
+        "Et si ça se passe mal ? On remet les gens sur l'ancien pont. C'est le rollback.",
+        "À condition qu'il soit encore debout. Si tu as déjà retiré l'ancien outil, l'ancien agent repart sans lui.",
+        "Même problème si le nouveau a rangé ses notes dans un format que l'ancien ne sait pas lire.",
+        "Un retour en arrière, ça s'essaie avant d'en avoir besoin. Comme un exercice d'incendie."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "À condition qu'il",
+          "items": [
+            {
+              "g": "pont",
+              "c": "turq",
+              "titre": "Encore debout ?",
+              "txt": "Ancien prompt, anciens outils",
+              "a": "À condition qu'il"
+            },
+            {
+              "g": "livre",
+              "c": "violet",
+              "titre": "Lisible ?",
+              "txt": "Les notes du nouveau",
+              "a": "Même problème si"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "Essayé ?",
+              "txt": "Avant d'en avoir besoin",
+              "a": "Un retour en"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Rollback",
+          "sous": "revenir à la version d'avant",
+          "c": "jaune",
+          "a": "C'est le rollback"
+        },
+        {
+          "t": "gros",
+          "txt": "Et si ça se passe mal ?",
+          "c": "rose",
+          "a": "",
+          "fin": "C'est le rollback"
+        }
+      ]
+    },
+    {
+      "titre": "L'autre rive",
+      "mot": "Gateway",
+      "couvre": [
+        "gateway-routing-et-parite-entre-plateformes"
+      ],
+      "dit": [
+        "Albert veut aussi un plan de secours : passer chez un autre fournisseur de cloud. Devant, il a mis une gateway, un poste de contrôle qui choisit la route.",
+        "Mais les deux rives ne se ressemblent pas. Son agent se sert du MCP connector. Sur Amazon Bedrock, il n'existe pas.",
+        "Une seule fonction manque, et le plan de secours ne marche pas.",
+        "Donc on fait passer exactement les mêmes tests des deux côtés, avant d'en avoir besoin."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Son agent se",
+          "items": [
+            {
+              "c": "turq",
+              "txt": "API Claude",
+              "sous": "MCP connector : oui, en bêta",
+              "a": "Son agent se"
+            },
+            {
+              "c": "rose",
+              "txt": "Bedrock",
+              "sous": "MCP connector : non",
+              "a": "Sur Amazon Bedrock"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Gateway",
+          "sous": "le poste qui choisit la route",
+          "c": "jaune",
+          "a": "Devant il a"
+        },
+        {
+          "t": "gros",
+          "txt": "Un plan de secours",
+          "c": "jaune",
+          "a": "",
+          "fin": "Son agent se"
+        }
+      ]
+    },
+    {
+      "titre": "Une chose à la fois",
+      "mot": "Pinned version",
+      "couvre": [
+        "tests-de-migration",
+        "quand-c-est-le-modele-qui-change"
+      ],
+      "dit": [
+        "Dernière règle : une seule chose à la fois. Si tu changes le prompt, un outil et le modèle le même jour, et que ça casse, tu ne sauras jamais pourquoi.",
+        "Avant d'ouvrir : la notice a-t-elle bougé ? Sur d'anciennes conversations, choisit-il toujours le même outil ? Et le travail est-il vraiment fait, à la fin ?",
+        "Pour le modèle, tu utilises une pinned version, une version fixe. Il ne change pas sans toi. Jusqu'au jour où il est retiré. Alors note la date."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "la notice a",
+          "items": [
+            {
+              "g": "texte",
+              "c": "violet",
+              "titre": "La notice",
+              "txt": "A-t-elle bougé ?",
+              "a": "la notice a"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "L'ancien trafic",
+              "txt": "Même outil choisi ?",
+              "a": "Sur d'anciennes conversations"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Le résultat",
+              "txt": "Vraiment fait ?",
+              "a": "Et le travail"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une seule chose à la fois",
+          "c": "jaune",
+          "a": "",
+          "fin": "la notice a"
+        },
+        {
+          "t": "terme",
+          "txt": "Pinned version",
+          "sous": "une version fixe, avec une date de fin",
+          "c": "jaune",
+          "a": "tu utilises une"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "L'outil qui crée un ticket doit demander un champ de plus, obligatoire. Dix agents s'en servent.",
+        "Un : on modifie l'outil la nuit, quand personne n'est là.",
+        "Deux : on crée une version deux, et on la montre à tous, à côté de l'ancienne.",
+        "Trois : on crée une version deux, et chaque agent n'en voit qu'une.",
+        "C'est la trois.",
+        "La deux est tentante, les deux ponts sont debout. Mais devant deux outils presque pareils, Claude hésite, et il prendra parfois le mauvais.",
+        "Et la nuit, il reste des conversations ouvertes, et des programmes qui tournent."
+      ],
+      "silences": {
+        "Trois : on crée une version deux, et chaque agent n'en voit qu'une.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Un outil utilisé par dix agents reçoit un champ obligatoire.",
+          "options": [
+            {
+              "txt": "1. Le modifier la nuit",
+              "a": "Un on modifie",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. v1 et v2 montrées à tous",
+              "a": "Deux on crée",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. v2 à côté, chacun n'en voit qu'une",
+              "a": "Trois on crée",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le mois suivant, le collègue veut encore améliorer sa phrase. Le test sonne avant la mise en ligne. Les clients, eux, n'ont rien vu.",
+        "Retiens la règle : construis le nouveau à côté de l'ancien, fais passer peu de monde d'abord, et garde toujours le chemin du retour."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Le test sonne avant les clients",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Construis à côté, ouvre peu à peu, garde le chemin du retour",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le contrôle au bout du tunnel, et qui a le droit de passer.",
+        "Le modèle retiré, et comment passer au suivant.",
+        "Et le silence du mardi, avec les bons compteurs."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "badge",
+              "c": "violet",
+              "vers": "identite-secrets",
+              "titre": "Identité, autorisation et secrets",
+              "quoi": "Le contrôle",
+              "a": "Le contrôle au"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "vers": "migration-modele",
+              "titre": "Migrer d'un modèle à l'autre",
+              "quoi": "Le modèle retiré",
+              "a": "Le modèle retiré"
+            },
+            {
+              "g": "compteur",
+              "c": "turq",
+              "vers": "telemetrie",
+              "titre": "Télémétrie et instrumentation",
+              "quoi": "Le silence du mardi",
+              "a": "Et le silence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprends, fonds, progresse"
+        }
+      ]
+    }
+  ]
+}

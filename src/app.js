@@ -62,8 +62,8 @@ function drawSide() {
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<hr>
-    ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = r[0] === 'm' && ms.includes(r[1]);
-      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${ms.map((m) => `<a class="nl" href="#/m/${m}"${r[1] === m ? ' aria-current="page"' : ''}><span class="dot ${status(m)}"></span>${e(D.mods[m].t)}</a>`).join('')}</details>`; }).join('')}`;
+    ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && ms.includes(ORDER[APRES]));
+      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(ms.includes(ORDER[APRES]) ? lieux(ms) : ms).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.read[m] ? 'full' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
   const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (route()[0] === 'programme') history.replaceState(null, '', '#/programme'); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
@@ -121,14 +121,14 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, o
 const tpl = (id) => document.getElementById(id)?.content.cloneNode(true);
 const page = (html, wide) => { main.replaceChildren(h(`<div class="page${wide ? ' wide' : ''}">${html}</div>`)); const p = main.firstElementChild; banner(p); return p; };
 /* Tête des pages hors modules : un pan de mur, le titre et quelques enseignes qui grésillent quand on les touche. */
-const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], entrainement: ['cible', 'code', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'] };
+const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], entrainement: ['cible', 'code', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
 function banner(p) {
   const t = MURS[route()[0]], h1 = $(':scope > h1', p); if (!t || !h1) return;
   const crumb = h1.previousElementSibling, lead = h1.nextElementSibling?.tagName === 'P' ? h1.nextElementSibling : null, b = h(`<div class="tete mur-b${p.classList.contains('wide') ? '' : ' etroit'}"><div></div><div class="neons">${t.map((x) => `<button tabindex="-1" aria-hidden="true" data-sfx="flip">${signe(x)}</button>`).join('')}</div></div>`).firstElementChild;
   lead?.classList.add('lead'); b.firstElementChild.append(...[crumb, h1, lead].filter(Boolean)); p.before(b);
   b.addEventListener('click', (ev) => { const x = ev.target.closest('button'); if (!x) return; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); });
 }
-const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza.</p>`;
+const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS, et Soundza pour « La famille de modèles Claude ».</p>`;
 
 function map(k) {
   const x = D.bp[k];
@@ -136,20 +136,44 @@ function map(k) {
 }
 function next() { const l = ORDER.filter(inFilter); const k = Math.max(0, l.indexOf(S.last)); return [...l.slice(k), ...l.slice(0, k)].find((m) => status(m) !== 'full') || l[0]; }
 
+/* ---------- Le Raclette Palace ---------- */
+/* L'hôtel où se passent les leçons à partir de la troisième. Il a son bâtiment et sa page entre la deuxième et la troisième, mais ni questions ni cartes : il ne compte pas dans la progression. */
+const PALACE = 'raclette-palace', APRES = ORDER.indexOf('modeles');
+const lieux = (l) => { const k = l.findIndex((m) => ORDER.indexOf(m) > APRES); return k < 0 ? [...l, PALACE] : [...l.slice(0, k), PALACE, ...l.slice(k)]; };
+const lien = (m) => (m === PALACE ? '#/' + PALACE : '#/m/' + m), titre = (m) => (m === PALACE ? 'Raclette Palace' : D.mods[m].t), neon = (m) => (m === PALACE ? signe('fromage', { c: 'jaune' }) : enseigne(m));
+/* Les réglages du lecteur, les mêmes d'une vidéo à l'autre. */
+const reglages = () => ({ mur: SCENE.mur, vitesse: S.vitesse, choisit: (v) => { S.vitesse = v; save(); }, sousTitres: !!S.sousTitres, choisitST: (v) => { S.sousTitres = v; save(); }, lance: () => { tais(); sfx('quiz-leave'); } });
+const voisin = (k, dr) => `<a${dr ? ' class="dr"' : ''} href="${lien(k)}">${dr ? '' : neon(k)}<span><small>${dr ? 'Bâtiment suivant' : 'Bâtiment précédent'}</small>${e(titre(k))}</span>${dr ? neon(k) : ''}</a>`;
+function palace() {
+  S.read[PALACE] ??= Date.now(); save(); const l = lieux(ORDER.filter(inFilter)), i = l.indexOf(PALACE);
+  const liste = (t, c, x) => `<div><h3>${t}</h3><ul>${x.map(([g, y]) => `<li>${signe(g, { c })}<span>${y}</span></li>`).join('')}</ul></div>`;
+  page(`<h1>Raclette Palace</h1><p>Un hôtel cinq étoiles où chaque chambre a son propre appareil à raclette. Toutes les leçons qui suivent se passent ici.</p>
+    <section class="video" id="video"></section>
+    <h2>Qui y travaille</h2><div class="gens">${[['etoile', 'jaune', 'Virginie Fumée', 'La directrice', 'Obsédée par la satisfaction de ses clients.'], ['code', 'turq', 'Albert Ail des Ours', 'Le développeur', "Persuadé que l'IA peut gérer tout l'hôtel."], ['cadenas', 'rouge', 'Léon AOP', 'Le responsable de la sécurité', "Se méfie de tout. Pour lui, la recette du fromage maison est un secret d'État."]].map(([g, c, n, r, t]) => `<div>${signe(g, { c })}<h3>${n}</h3><small>${r}</small><p>${t}</p></div>`).join('')}</div>
+    <h2>Leur assistant</h2><p>Albert l'a construit avec Claude. Voici son travail, ce qu'il peut consulter, et ce que Léon surveille.</p>
+    <div class="hotel">${liste('Ce qu\'il fait', 'turq', [['cle', 'Réserver les chambres'], ['fromage', 'Commander du fromage'], ['toi', 'Répondre aux clients'], ['piece', 'Gérer les remboursements']])}${liste('Ce qu\'il consulte', 'violet', [['livre', '3 000 recettes'], ['etiquette', 'Les fiches des fromages'], ['liste', 'Les procédures internes'], ['calendrier', 'Les réservations']])}${liste('Ce qu\'il faut protéger', 'rouge', [['piece', 'Les coordonnées bancaires'], ['dossier', 'Les dossiers des clients'], ['attention', 'Les allergies alimentaires'], ['cadenas', 'La recette secrète du fromage maison']])}</div>
+    <div class="box key"><p class="box-t">La règle de la maison</p><p>La raclette est à volonté, mais uniquement entre 19 h et 23 h, au restaurant.</p></div>
+    <div class="box case"><p class="box-t">Le 13 décembre, la raclette party</p><p>Tout le monde arrive en même temps. C'est le jour où tout peut saturer.</p></div>
+    <div class="box trap"><p class="box-t">La catastrophe</p><p>L'assistant a promis à chaque client une raclette illimitée à vie, livrée gratuitement à domicile. Il a déjà confirmé <b>847 abonnements</b>.</p><p>Comment en arrive-t-on là, et comment l'éviter ? C'est ce que tu vas apprendre.</p></div>
+    <div class="pn">${i > 0 ? voisin(l[i - 1]) : ''}${l[i + 1] ? voisin(l[i + 1], 1) : ''}</div>${FOOT}`, true); reveal();
+  const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [...(l[i + 1] ? [['Bâtiment suivant', () => { location.hash = lien(l[i + 1]); }]] : []), ['Qui est qui', () => glisse($('#video').nextElementSibling)]] });
+  cleanup = () => film.arrete();
+}
+
 /* ---------- Accueil ---------- */
 const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i]));
-const VMODS = ORDER.map((m) => { const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, c: NEON.couleur(n, o), q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
+const LIEUX = lieux(ORDER), VMODS = LIEUX.map((m) => { if (m === PALACE) return { nom: titre(m), sig: 'fromage', c: 'jaune', q: QUARTIER[D.mods[ORDER[APRES]].p], debut: false }; const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { nom: D.mods[m].t, sig: n, c: NEON.couleur(n, o), q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
 /* Un bâtiment vaut la part de ses fenêtres allumées. Celui où tu en es, et ceux déjà visités, gardent au moins quelques vitrines. */
-const niveaux = () => { const n = next(); return ORDER.map((m) => { const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
+const niveaux = () => { const n = next(); return LIEUX.map((m) => { if (m === PALACE) return S.read[m] ? 1 : 0.3; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, m === n || S.read[m] ? 0.04 : 0); }); };
 let CITE = null, accueil = null;
 function home() {
   main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a><span class="logo-rue" hidden></span>
-    <div class="bord"><button class="b rond" data-s="-1" aria-label="Quartier précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Quartier suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
+    <div class="bord"><button class="b rond" data-s="-1" aria-label="Bâtiment précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Bâtiment suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
   /* Le bouton ne sert qu'à la première visite : ensuite on entre par les bâtiments. Il garde sa place pour que les flèches ne bougent pas. */
   const tete = () => { const go = $('#go', zone); go.href = '#/m/' + next(); go.textContent = 'Allumer la première'; go.style.visibility = allumees() || S.last ? 'hidden' : ''; };
-  const dire = (i) => { const m = ORDER[i], l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, logo: signe(VMODS[i].sig, { c: VMODS[i].c }), etat: k === l.length ? 'Tout est allumé' : m === next() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
+  const dire = (i) => { const m = LIEUX[i]; if (m === PALACE) return { nom: titre(m), href: lien(m), logo: neon(m), etat: S.read[m] ? 'Cinq étoiles, raclette de 19 h à 23 h' : 'Le décor de la suite du cours' }; const l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, logo: signe(VMODS[i].sig, { c: VMODS[i].c }), etat: k === l.length ? 'Tout est allumé' : m === next() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
   function plancher() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
     bas.innerHTML = `${canSave ? '' : '<p class="box trap"><b>Ta progression ne sera pas gardée</b> : ce navigateur bloque le stockage local.</p>'}
@@ -176,9 +200,11 @@ function home() {
     if (a === 'file') $('input[type=file]', bas).click();
     if (a === 'load') charge($('textarea', bas).value);
     if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
-  tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(ORDER.indexOf(next())); };
-  CITE = RUE.monte(zone, { mods: VMODS, niveaux, progres: () => allumees() / TOTAL, depart: ORDER.indexOf(next()), dit: dire, entre: (i) => { location.hash = '#/m/' + ORDER[i]; }, quartier: (k) => { q = k; secteur(); } });
-  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => CITE.secteur(+b.dataset.s); }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
+  tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(next())); };
+  CITE = RUE.monte(zone, { mods: VMODS, niveaux, progres: () => allumees() / TOTAL, depart: LIEUX.indexOf(next()), dit: dire, entre: (i) => { location.hash = lien(LIEUX[i]); }, quartier: (k) => { q = k; secteur(); } });
+  /* Un appui avance d'un bâtiment. Des appuis rapprochés dans le même sens avancent de cinq en cinq. */
+  let der = 0, sens = 0, suite = 0;
+  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => { const s = +b.dataset.s, n = performance.now(); suite = s === sens && n - der < 350 ? suite + 1 : 0; der = n; sens = s; const d = dire(CITE.pas(s * [1, 4, 5][Math.min(suite, 2)])); $('.bord p span', zone).textContent = `${d.nom}. ${d.etat}`; }; }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
   secteur(); reveal(); cleanup = () => { CITE?.quitte(); CITE = null; accueil = null; };
 }
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
@@ -209,8 +235,8 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
 const REST = { 'pieges-d-examen': ['attention', 'Là où tout le monde tombe'] };
 function moduleView(id, anchor) {
   const m = D.mods[id]; if (!m) return notFound();
-  S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], all = ORDER.filter(inFilter), list = all.includes(id) ? all : ORDER, i = list.indexOf(id), F = mots(id), nx = list[i + 1];
-  const scene = D.scenes[id], voisin = (k, dr) => `<a${dr ? ' class="dr"' : ''} href="#/m/${k}">${dr ? '' : enseigne(k)}<span><small>${dr ? 'Bâtiment suivant' : 'Bâtiment précédent'}</small>${e(D.mods[k].t)}</span>${dr ? enseigne(k) : ''}</a>`, etat = lights(id);
+  S.last = id; save(); const p = D.parts.find((x) => x.id === m.p), qs = D.quiz[id], all = ORDER.filter(inFilter), list = lieux(all.includes(id) ? all : ORDER), i = list.indexOf(id), F = mots(id), nx = list[i + 1];
+  const scene = D.scenes[id], etat = lights(id);
   main.replaceChildren(h(`<div class="mod" data-p="${m.p}">
     <section class="tete mur-b"><div><p class="crumb">${e(p.title)}</p><h1>${e(m.t)}</h1><p class="lead">${e(m.s)}</p><div class="metas">${m.o.length ? chips(m.o) : '<span class="chip">Pas à l’examen</span>'}</div></div><div class="neons une"><button tabindex="-1" aria-hidden="true" data-sfx="flip">${enseigne(id)}</button></div></section>
     ${D.videos?.[id] ? '<section class="video" id="video"></section>' : ''}
@@ -272,16 +298,17 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  const film = D.videos?.[id] ? VIDEO.monte($('#video'), D.videos[id], { mur: SCENE.mur, vitesse: S.vitesse, choisit: (v) => { S.vitesse = v; save(); }, sousTitres: !!S.sousTitres, choisitST: (v) => { S.sousTitres = v; save(); }, lance: () => { tais(); sfx('quiz-leave'); }, fin: () => glisse($('.coupure')) }) : null;
-  const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) film.pause(); };
-  if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', film.pause)); }
+  const V = D.videos?.[id], film = V ? VIDEO.monte($('#video'), V, { ...reglages(),
+    suites: [['Explications', () => glisse($('#video').nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
+  const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
+  if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
   const tour = $('#tour'), fe = (k) => $$(`[data-f="${k}"]`, tour);
   const leave = deck($('#deck'), qs, { door: (q, go) => { const x = byKey((F.indices || {})[q.id] || '-'); if (go && x) enter(x, true); return x; },
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: `<a class="btn pri" href="#/">Retour au menu</a>${nx ? `<a class="btn" href="#/m/${nx}">Bâtiment suivant</a>` : ''}` } });
+    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: `<a class="btn pri" href="#/">Retour au menu</a>${nx ? `<a class="btn" href="${lien(nx)}">Bâtiment suivant</a>` : ''}` } });
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };
@@ -573,7 +600,7 @@ let prev = null;
 function render() {
   const r = route(); if (r[0] === 'm' && r[2] === 'fiche-de-revision' && D.mods[r[1]]) return location.replace('#/fiches/' + r[1]);
   if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation') }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
 }
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });

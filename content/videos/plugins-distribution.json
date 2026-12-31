@@ -1,0 +1,1024 @@
+{
+  "question": "Comment partager une bonne méthode sans qu'elle se déforme en route ?",
+  "retenir": "Un kit, une étiquette, un catalogue. Impose seulement ce qui protège, et laisse le reste au choix.",
+  "metaphore": "Une recette de chef devenue un kit : mêmes ingrédients, même étiquette, dans toutes les cuisines.",
+  "termes": [
+    "plugin",
+    "marketplace",
+    "hook",
+    "Skill",
+    "subagent",
+    "MCP",
+    "version",
+    "canary",
+    "rollback",
+    "managed settings"
+  ],
+  "notions": {
+    "expliquees": [
+      "éprouver, emballer, imposer",
+      "dépendances cachées",
+      "choisir la brique",
+      "règle ferme dans un hook",
+      "contenu d'un plugin, plugin copié",
+      "marketplace privée ou publique",
+      "déclarer n'est pas installer",
+      "champ version et mise à jour",
+      "tag ou sha",
+      "canary et rollback",
+      "imposé et libre",
+      "code qui tourne avec tes droits",
+      "panne d'un hook la nuit",
+      "coût en contexte, essai avec et sans",
+      "propriétaire et sortie du catalogue"
+    ],
+    "renvoyees": {
+      "claude-code-bases": "les quatre briques",
+      "config-entreprise": "ce que le centre impose",
+      "experiences": "avec le kit, sans le kit"
+    },
+    "fiche": [
+      "arborescence complète",
+      "strictKnownMarketplaces, extraKnownMarketplaces, enabledPlugins",
+      "CLAUDE_PLUGIN_ROOT et CLAUDE_PLUGIN_DATA",
+      "userConfig",
+      "scopes d'installation",
+      "--bare et sideloading",
+      "monitors et mods",
+      "autoUpdate et claude plugin tag"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Trois copies",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, l'équipe d'Albert a une excellente méthode. Avec Claude Code, elle relit chaque changement de la base de données.",
+        "L'équipe d'à côté copie le dossier. Puis une troisième. Chacune l'arrange un peu.",
+        "Six mois plus tard, Albert trouve une faille, et il la corrige. Chez lui. Dans les deux autres copies, elle est toujours là.",
+        "Comment partager une bonne méthode sans qu'elle se déforme en route ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "L'équipe d'à côté",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "violet",
+              "titre": "Copie 2",
+              "txt": "Un peu arrangée",
+              "a": "L'équipe d'à côté"
+            },
+            {
+              "g": "dossier",
+              "c": "orange",
+              "titre": "Copie 3",
+              "txt": "Encore différente",
+              "a": "Puis une troisième"
+            },
+            {
+              "g": "dossier",
+              "c": "turq",
+              "titre": "Chez Albert",
+              "txt": "La seule corrigée",
+              "a": "Six mois plus"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une excellente méthode",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'équipe d'à côté"
+        }
+      ]
+    },
+    {
+      "titre": "La recette en kit",
+      "mot": "Plugin",
+      "dit": [
+        "Un grand chef a une recette fameuse. Il ouvre dix restaurants. S'il donne la recette par téléphone, il aura dix plats différents.",
+        "Alors il prépare un kit. Les ingrédients pesés, la fiche, et une étiquette avec un numéro. La même boîte, dans toutes les cuisines.",
+        "Dans Claude Code, cette boîte s'appelle un plugin. Et le catalogue où on la commande s'appelle une marketplace."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Les ingrédients pesés",
+          "items": [
+            {
+              "g": "boite",
+              "c": "jaune",
+              "nom": "Le kit",
+              "sous": "un plugin",
+              "a": "Les ingrédients pesés"
+            },
+            {
+              "g": "etiquette",
+              "c": "violet",
+              "nom": "L'étiquette",
+              "sous": "un numéro",
+              "a": "et une étiquette"
+            },
+            {
+              "g": "livre",
+              "c": "turq",
+              "nom": "Le catalogue",
+              "sous": "une marketplace",
+              "a": "Et le catalogue"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Dix restaurants",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les ingrédients pesés"
+        },
+        {
+          "t": "terme",
+          "txt": "Plugin",
+          "sous": "la méthode, dans une boîte",
+          "c": "jaune",
+          "a": "s'appelle un plugin"
+        }
+      ]
+    },
+    {
+      "titre": "D'abord la cuisine",
+      "mot": "Du local au plugin",
+      "couvre": [
+        "du-bricolage-local-au-plugin"
+      ],
+      "dit": [
+        "Mais on n'emballe pas une recette le premier jour. Il y a trois temps.",
+        "D'abord, cuisiner. Une seule équipe, dans son dossier. On goûte, on corrige, dix fois par jour.",
+        "Puis emballer. Quand une deuxième équipe la demande, pas avant. Une boîte trop tôt, et tu figes une idée qui bouge encore.",
+        "Enfin, imposer. Et seulement la petite partie qui protège tout le monde."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "D'abord cuisiner Une",
+          "items": [
+            {
+              "g": "outils",
+              "c": "turq",
+              "nom": "Cuisiner",
+              "sous": "une équipe",
+              "a": "D'abord cuisiner Une"
+            },
+            {
+              "g": "boite",
+              "c": "jaune",
+              "nom": "Emballer",
+              "sous": "à la deuxième",
+              "a": "Puis emballer Quand"
+            },
+            {
+              "g": "tampon",
+              "c": "rose",
+              "nom": "Imposer",
+              "sous": "le strict minimum",
+              "a": "Enfin imposer Et"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois temps",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord cuisiner Une"
+        }
+      ]
+    },
+    {
+      "titre": "Le sel du tiroir de gauche",
+      "mot": "Dépendances cachées",
+      "couvre": [
+        "ce-qui-marchait-par-hasard-dans-la-premiere-equipe"
+      ],
+      "dit": [
+        "Le kit arrive dans la deuxième cuisine. Et c'est raté. Pourquoi ?",
+        "Parce que la fiche disait : prends le sel. Chez le chef, il est dans le tiroir de gauche. Ici, il n'y a pas de tiroir.",
+        "Un script rangé dans le dossier d'Albert. Son mot de passe à lui. Un outil installé seulement sur sa machine. Ça, au moins, ça se voit : il y a une erreur.",
+        "Le pire ne dit rien. Chez nous, tout le monde sait que les tables provisoires ne comptent pas. Le plat est raté, mais il a l'air bon.",
+        "Le remède : essaie le kit sur un poste neuf, chez quelqu'un d'autre. Chaque question qu'il te pose est un sel oublié."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un script rangé",
+          "fin": "Le remède essaie",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "orange",
+              "titre": "Un fichier",
+              "txt": "Chez Albert : erreur",
+              "a": "Un script rangé"
+            },
+            {
+              "g": "cle",
+              "c": "orange",
+              "titre": "Un mot de passe",
+              "txt": "Le sien : erreur",
+              "a": "Son mot de"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Une habitude",
+              "txt": "Jamais écrite : silence",
+              "a": "Le pire ne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Où est le sel ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un script rangé"
+        },
+        {
+          "t": "gros",
+          "txt": "Un poste neuf, chez un autre",
+          "c": "turq",
+          "a": "Le remède essaie"
+        }
+      ]
+    },
+    {
+      "titre": "Quatre ingrédients",
+      "mot": "Choisir la brique",
+      "couvre": [
+        "choisir-la-bonne-brique"
+      ],
+      "dit": [
+        "Que met-on dans la boîte ? Quatre sortes de choses.",
+        "La sécurité du gaz. Elle se coupe toute seule, à chaque fois, sans demander au cuisinier. C'est un hook.",
+        "La fiche recette, qu'on sort quand on fait ce plat. C'est une Skill.",
+        "Le commis, à qui on confie les épluchures, et qui revient avec un bol propre. C'est un subagent.",
+        "Et la ligne directe avec le fournisseur. C'est un serveur MCP."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La sécurité du",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Hook",
+              "txt": "À chaque fois",
+              "a": "La sécurité du"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Skill",
+              "txt": "Un savoir-faire, au besoin",
+              "a": "La fiche recette"
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "titre": "Subagent",
+              "txt": "Un travail à part",
+              "a": "Le commis à"
+            },
+            {
+              "g": "prise",
+              "c": "turq",
+              "titre": "MCP",
+              "txt": "Un accès à un système",
+              "a": "Et la ligne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que met-on dedans ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "La sécurité du"
+        }
+      ]
+    },
+    {
+      "titre": "La règle sur la fiche",
+      "mot": "Règle ou hook",
+      "dit": [
+        "L'erreur classique : écrire la règle de sécurité sur la fiche. « Ne jamais effacer une table. »",
+        "Une fiche, c'est un conseil. Claude le suit presque toujours, à condition d'avoir sorti la fiche ce jour-là.",
+        "Pour une règle sans exception, il faut la sécurité du gaz : un hook qui refuse.",
+        "Garde quand même la phrase sur la fiche. Claude saura pourquoi c'est refusé, et il proposera autre chose."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Une fiche c'est",
+          "items": [
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Dans la Skill",
+              "txt": "Un conseil",
+              "a": "Une fiche c'est"
+            },
+            {
+              "g": "alarme",
+              "c": "turq",
+              "titre": "Dans un hook",
+              "txt": "Un refus, à chaque fois",
+              "a": "Pour une règle"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Ne jamais effacer »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une fiche c'est"
+        }
+      ]
+    },
+    {
+      "titre": "On ouvre la boîte",
+      "mot": "Anatomie d'un plugin",
+      "couvre": [
+        "anatomie-d-un-plugin"
+      ],
+      "dit": [
+        "Ouvrons la boîte. Un petit dossier avec l'étiquette, et rien d'autre dedans. Tout le reste est posé à côté : les Skills, les hooks, les scripts.",
+        "On se trompe souvent là : on range tout avec l'étiquette, et Claude Code ne trouve rien.",
+        "Et quand quelqu'un l'installe, la boîte est photocopiée chez lui. Si ta recette dit « prends la sauce dans le placard d'à côté », il n'y a plus de placard.",
+        "Tout ce dont tu as besoin doit être dans la boîte."
+      ],
+      "blocs": [
+        {
+          "t": "code",
+          "a": "Un petit dossier",
+          "items": [
+            {
+              "txt": ".claude-plugin/plugin.json",
+              "c": "jaune",
+              "a": "Un petit dossier"
+            },
+            {
+              "txt": "skills/",
+              "c": "violet",
+              "a": "les Skills les"
+            },
+            {
+              "txt": "hooks/",
+              "c": "rose",
+              "a": "les hooks les"
+            },
+            {
+              "txt": "scripts/",
+              "c": "turq",
+              "a": "les scripts"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Dans la boîte",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un petit dossier"
+        },
+        {
+          "t": "pastilles",
+          "a": "la boîte est",
+          "items": [
+            {
+              "txt": "Copiée chez chacun : rien dehors",
+              "c": "rose",
+              "a": "la boîte est"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le catalogue",
+      "mot": "Marketplace",
+      "couvre": [
+        "distribuer-par-une-marketplace"
+      ],
+      "dit": [
+        "Comment la commander ? Avec un catalogue, la marketplace. C'est une simple liste : tel kit se trouve à tel endroit.",
+        "Pour l'entreprise, un catalogue privé. Pour le monde entier, un catalogue public : sans secret, sans nom de client, et avec quelqu'un qui répond aux questions.",
+        "Et attention à une nuance. Albert inscrit le kit dans le projet. Il croit que tout le monde l'a. Non : il est proposé. Chacun doit encore l'accepter et l'installer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Pour l'entreprise un",
+          "items": [
+            {
+              "g": "batiment",
+              "c": "turq",
+              "titre": "Privé",
+              "txt": "Pour l'entreprise",
+              "a": "Pour l'entreprise un"
+            },
+            {
+              "g": "web",
+              "c": "violet",
+              "titre": "Public",
+              "txt": "Sans secret",
+              "a": "Pour le monde"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Marketplace",
+          "sous": "le catalogue des kits",
+          "c": "jaune",
+          "a": "la marketplace"
+        },
+        {
+          "t": "gros",
+          "txt": "Où la commander ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pour l'entreprise un"
+        },
+        {
+          "t": "pastilles",
+          "a": "Non il est",
+          "items": [
+            {
+              "txt": "Proposé ≠ installé",
+              "c": "rose",
+              "a": "Non il est"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'étiquette oubliée",
+      "mot": "Version épinglée",
+      "couvre": [
+        "versionner-epingler-revenir-en-arriere"
+      ],
+      "dit": [
+        "Albert corrige une faille. Il publie. Une semaine après, personne n'a la correction.",
+        "Il a changé le contenu, mais pas l'étiquette. Elle dit toujours : un point trois. Et Claude Code se dit : un point trois, je l'ai déjà.",
+        "Change le numéro de version à chaque publication. Et vérifie que les mises à jour automatiques sont allumées : pour un catalogue interne, elles sont souvent coupées.",
+        "À l'inverse, pour le kit d'un inconnu, tu veux que rien ne bouge. Un nom de version peut être collé sur une autre boîte. L'empreinte exacte du contenu, non. Fige celle-là."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il a changé",
+          "fin": "À l'inverse pour",
+          "items": [
+            {
+              "g": "boite",
+              "c": "turq",
+              "titre": "Le contenu",
+              "txt": "Corrigé",
+              "a": "Il a changé"
+            },
+            {
+              "g": "etiquette",
+              "c": "rose",
+              "titre": "L'étiquette",
+              "txt": "Toujours 1.3",
+              "a": "Elle dit toujours"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Personne ne l'a reçue",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il a changé"
+        },
+        {
+          "t": "pastilles",
+          "a": "Change le numéro",
+          "fin": "À l'inverse pour",
+          "items": [
+            {
+              "txt": "Nouvelle version à chaque fois",
+              "c": "jaune",
+              "a": "Change le numéro"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "À l'inverse pour",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "orange",
+              "titre": "Un nom de version",
+              "txt": "Peut changer de boîte",
+              "a": "Un nom de"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "titre": "L'empreinte",
+              "txt": "Ne ment jamais",
+              "a": "L'empreinte exacte du"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le kit d'un inconnu",
+          "c": "jaune",
+          "a": "À l'inverse pour"
+        }
+      ]
+    },
+    {
+      "titre": "Goûter avant de servir",
+      "mot": "Canary et rollback",
+      "couvre": [
+        "canary-et-rollback"
+      ],
+      "dit": [
+        "Nouvelle recette. Tu la sers dans les dix restaurants le même soir ? Non. Un seul d'abord.",
+        "Albert tient deux catalogues. Le nouveau, pour cinq volontaires. Le stable, pour tous les autres. C'est un canary.",
+        "Si les volontaires sont contents, le stable avance. Et si ça tourne mal, on repointe vers la boîte d'avant. C'est le rollback.",
+        "Avec une étiquette différente, encore une fois. Sinon, personne ne verra le retour en arrière."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Le nouveau pour",
+          "items": [
+            {
+              "g": "canari",
+              "c": "jaune",
+              "nom": "Le nouveau",
+              "sous": "5 volontaires",
+              "a": "Le nouveau pour"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "Contents ?",
+              "a": "Si les volontaires"
+            },
+            {
+              "g": "maison",
+              "c": "violet",
+              "nom": "Le stable",
+              "sous": "tout le monde",
+              "a": "le stable avance"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un restaurant d'abord",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le nouveau pour"
+        },
+        {
+          "t": "terme",
+          "txt": "Canary",
+          "sous": "quelques volontaires d'abord",
+          "c": "jaune",
+          "a": "C'est un canary"
+        },
+        {
+          "t": "terme",
+          "txt": "Rollback",
+          "sous": "revenir à la boîte d'avant",
+          "c": "rose",
+          "a": "C'est le rollback"
+        }
+      ]
+    },
+    {
+      "titre": "Le gaz et les épices",
+      "mot": "Managed settings",
+      "couvre": [
+        "separer-l-impose-du-libre"
+      ],
+      "dit": [
+        "Dans une chaîne de restaurants, la sécurité du gaz est la même partout. Personne ne peut la débrancher. Mais chaque chef choisit ses épices.",
+        "La partie imposée vit dans les réglages de l'organisation, les managed settings. Ils passent devant ceux de chacun.",
+        "Pour que ça tienne, il faut trois gestes : inscrire le catalogue, activer le kit, et fermer la porte aux autres catalogues. Un seul des trois ne suffit pas.",
+        "Et garde cette boîte-là toute petite. Si tu y glisses tes épices préférées, les gens chercheront à la débrancher."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "la sécurité du",
+          "fin": "Pour que ça",
+          "items": [
+            {
+              "g": "cadenas",
+              "c": "rose",
+              "titre": "Imposé",
+              "txt": "Ce qui protège",
+              "a": "la sécurité du"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "titre": "Libre",
+              "txt": "Le goût de chacun",
+              "a": "Mais chaque chef"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Managed settings",
+          "sous": "les réglages de l'organisation",
+          "c": "jaune",
+          "a": "les managed settings"
+        },
+        {
+          "t": "lignes",
+          "a": "Pour que ça",
+          "items": [
+            {
+              "txt": "1. Inscrire",
+              "sous": "Le catalogue",
+              "c": "violet",
+              "a": "inscrire le catalogue"
+            },
+            {
+              "txt": "2. Activer",
+              "sous": "Le kit",
+              "c": "jaune",
+              "a": "activer le kit"
+            },
+            {
+              "txt": "3. Fermer",
+              "sous": "Aux autres catalogues",
+              "c": "rose",
+              "a": "et fermer la"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Pour que ça",
+          "items": [
+            {
+              "txt": "Les trois ensemble",
+              "c": "jaune",
+              "a": "Pour que ça"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le kit d'un inconnu",
+      "mot": "Plugin tiers",
+      "couvre": [
+        "securite-des-plugins-tiers"
+      ],
+      "dit": [
+        "Tu trouves un kit génial sur internet. L'installer, c'est faire entrer un cuisinier inconnu dans ta cuisine, avec tes clés.",
+        "Certaines pièces démarrent toutes seules, avant même que Claude réfléchisse. Avec tes droits, sur tes fichiers. L'espace fermé où Claude travaille ne les retient pas.",
+        "Alors lis avant. D'abord ce qui démarre seul. Puis ce qui parle à l'extérieur. Puis les textes, où un ordre peut se cacher.",
+        "Et une fois relu, garde ta copie. Si tu suis celle de l'auteur, il peut changer la recette le lendemain."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "D'abord ce qui",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "rose",
+              "nom": "1. Démarre seul",
+              "sous": "avec tes droits",
+              "a": "D'abord ce qui"
+            },
+            {
+              "g": "web",
+              "c": "orange",
+              "nom": "2. Parle dehors",
+              "sous": "à qui ?",
+              "a": "Puis ce qui"
+            },
+            {
+              "g": "texte",
+              "c": "violet",
+              "nom": "3. Les textes",
+              "sous": "un ordre caché ?",
+              "a": "Puis les textes"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un inconnu, avec tes clés",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord ce qui"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et une fois",
+          "items": [
+            {
+              "txt": "Garde ta copie relue",
+              "c": "turq",
+              "a": "Et une fois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La cuisine de nuit",
+      "mot": "Sans surveillance",
+      "couvre": [
+        "avant-de-le-lancer-sans-surveillance"
+      ],
+      "dit": [
+        "Et si le kit travaille la nuit, tout seul ? Le jour, tu vois une panne. La nuit, personne.",
+        "Imagine : la sécurité du gaz tombe en panne. Par défaut, le gaz continue. Le hook ne répond pas, et l'action passe.",
+        "Inverse ce réglage : en cas de panne, on bloque.",
+        "Puis enferme tout le monde dans une pièce à part, avec le moins de clés possible. Et fais l'essai : retire le hook, demande d'effacer une table d'essai. Si elle disparaît, tu n'étais pas protégé."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Par défaut le",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Par défaut",
+              "txt": "En panne : ça passe",
+              "a": "Par défaut le"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "titre": "À régler",
+              "txt": "En panne : on bloque",
+              "a": "Inverse ce réglage"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La nuit, personne ne voit",
+          "c": "jaune",
+          "a": "",
+          "fin": "Par défaut le"
+        },
+        {
+          "t": "pastilles",
+          "a": "Puis enferme tout",
+          "items": [
+            {
+              "txt": "Une pièce à part",
+              "c": "violet",
+              "a": "Puis enferme tout"
+            },
+            {
+              "txt": "Un essai de panne",
+              "c": "jaune",
+              "a": "Et fais l'essai"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Est-ce que ça sert ?",
+      "mot": "Mesurer l'usage",
+      "couvre": [
+        "mesurer-le-cout-et-l-effet"
+      ],
+      "dit": [
+        "Une boîte sur l'étagère prend de la place, même fermée. Claude lit le nom et la description de chaque Skill, à chaque session.",
+        "Avec trop de kits, l'étagère déborde. Des descriptions disparaissent, et certaines Skills ne servent plus jamais.",
+        "Et est-ce que le plat est meilleur ? Fais-le deux fois : avec le kit, et sans. Plusieurs essais de chaque.",
+        "Avec le kit, neuf réussites sur dix. Bravo. Sans le kit ? Neuf aussi. Alors, range-le."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "neuf réussites sur",
+          "large": true,
+          "titre": "Réussites sur 10",
+          "items": [
+            {
+              "nom": "Avec",
+              "c": "turq",
+              "v": 90,
+              "txt": "9",
+              "a": "neuf réussites sur"
+            },
+            {
+              "nom": "Sans",
+              "c": "orange",
+              "v": 90,
+              "txt": "9",
+              "a": "Neuf aussi"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Même fermée, elle prend de la place",
+          "c": "jaune",
+          "a": "",
+          "fin": "neuf réussites sur"
+        }
+      ]
+    },
+    {
+      "titre": "Quelqu'un répond",
+      "mot": "Gouvernance",
+      "couvre": [
+        "gouverner-le-catalogue"
+      ],
+      "dit": [
+        "Dernière chose. Qui s'occupe de cette boîte ? Écris un nom dessus.",
+        "Une recette abandonnée ne prévient pas. Elle continue de donner ses conseils périmés, avec la même assurance.",
+        "Pour entrer au catalogue : un propriétaire, et une relecture. Pour en sortir : une date, et ce qui la remplace. Et souviens-toi que les boîtes déjà livrées restent dans les cuisines, tant qu'on ne les retire pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Pour entrer au",
+          "items": [
+            {
+              "g": "badge",
+              "c": "turq",
+              "titre": "Entrer",
+              "txt": "Un nom, une relecture",
+              "a": "Pour entrer au"
+            },
+            {
+              "g": "calendrier",
+              "c": "rose",
+              "titre": "Sortir",
+              "txt": "Une date, un remplaçant",
+              "a": "Pour en sortir"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un nom sur la boîte",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pour entrer au"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un kit contient deux choses : un hook qui interdit d'effacer une table, et des règles pour nommer les colonnes. Deux équipes n'aiment pas ces règles, et elles débranchent le kit. Une table est effacée.",
+        "Un : couper le kit en deux, et imposer seulement l'interdiction.",
+        "Deux : imposer le kit entier à tout le monde.",
+        "Trois : écrire l'interdiction plus fermement dans la Skill.",
+        "C'est la une.",
+        "Le hook marchait très bien. Il était débranché, avec tout le reste.",
+        "Impose le gaz. Laisse les épices."
+      ],
+      "silences": {
+        "Trois : écrire l'interdiction plus fermement dans la Skill.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Le kit est débranché, une table disparaît.",
+          "options": [
+            {
+              "txt": "1. Couper en deux, imposer l'interdit",
+              "a": "Un couper le",
+              "on": "C'est la une"
+            },
+            {
+              "txt": "2. Imposer le kit entier",
+              "a": "Deux imposer le",
+              "mal": "C'est la une"
+            },
+            {
+              "txt": "3. L'écrire plus fermement",
+              "a": "Trois écrire l'interdiction",
+              "mal": "C'est la une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert trouve une nouvelle faille un lundi. Il corrige, il change l'étiquette, cinq volontaires essaient. Le mercredi, toutes les équipes ont la même boîte. Il n'a téléphoné à personne.",
+        "Retiens la règle : un kit, une étiquette, un catalogue. Impose seulement ce qui protège, et laisse le reste au choix."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Lundi corrigé, mercredi partout",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Un kit, une étiquette, un catalogue",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les quatre ingrédients de la boîte.",
+        "La sécurité du gaz, imposée partout.",
+        "Et le plat, avec ou sans le kit."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "boite",
+              "c": "jaune",
+              "vers": "claude-code-bases",
+              "titre": "Claude Code, les règles testables",
+              "quoi": "Les quatre ingrédients",
+              "a": "Les quatre ingrédients"
+            },
+            {
+              "g": "cadenas",
+              "c": "rose",
+              "vers": "config-entreprise",
+              "titre": "Déployer Claude Code dans une organisation",
+              "quoi": "La sécurité du gaz",
+              "a": "La sécurité du"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "vers": "experiences",
+              "titre": "Comparer deux configurations sans se tromper",
+              "quoi": "Avec ou sans le kit",
+              "a": "Et le plat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Savoure le savoir"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1137 @@
+{
+  "question": "La nouvelle version est-elle vraiment meilleure, ou a-t-on eu de la chance ?",
+  "retenir": "Fais goûter les deux versions aux mêmes cas, décide avant de lancer quel écart compte, et ne conclus que s'il dépasse le hasard.",
+  "metaphore": "Deux recettes, goûtées par les mêmes personnes, à l'aveugle.",
+  "termes": [
+    "bruit",
+    "intervalle de confiance",
+    "comparaison appariée",
+    "non-infériorité",
+    "comparaisons multiples",
+    "shadow mode",
+    "canary",
+    "A/B test",
+    "interleaving",
+    "guardrails"
+  ],
+  "notions": {
+    "expliquees": [
+      "bruit et trois sources de variation",
+      "intervalle de confiance",
+      "une seule différence, essais isolés",
+      "comparaison appariée et cas discordants",
+      "non-infériorité",
+      "nombre de cas, écart divisé par deux",
+      "répéter les essais ou ajouter des cas",
+      "quand le budget ne suit pas",
+      "comparaisons multiples et coup d'œil",
+      "shadow, canary, A/B test, interleaving",
+      "règles de l'A/B test",
+      "deux échantillons",
+      "signaux explicites et implicites",
+      "hors ligne contre en ligne",
+      "coût par problème résolu",
+      "guardrails"
+    ],
+    "renvoyees": {
+      "evals": "choisir les cas",
+      "juge-llm": "le goûteur qui note",
+      "telemetrie": "écouter le trafic"
+    },
+    "fiche": [
+      "formules de la marge et du nombre de cas",
+      "seuil, puissance, effet détectable",
+      "erreur type par groupe",
+      "Bonferroni et méthode séquentielle",
+      "sample ratio mismatch",
+      "métriques par tâche",
+      "Message Batches API"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Le prompt gagnant",
+      "mot": "Le problème",
+      "dit": [
+        "Albert essaie douze nouvelles consignes pour l'assistant du Raclette Palace. La meilleure réussit quatre-vingt-huit cas sur cent. L'ancienne, quatre-vingts. Il la met en ligne, tout content.",
+        "Trois semaines plus tard, Virginie regarde les chiffres. Les clients ne sont pas mieux servis. Et la facture a monté de trente pour cent.",
+        "Pourtant, il y avait huit points d'écart !",
+        "Alors, la nouvelle version était-elle vraiment meilleure, ou a-t-on eu de la chance ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "La meilleure réussit",
+          "large": true,
+          "titre": "Cas réussis, sur 100",
+          "items": [
+            {
+              "nom": "Neuf",
+              "c": "turq",
+              "v": 88,
+              "txt": "88",
+              "a": "La meilleure réussit"
+            },
+            {
+              "nom": "Ancien",
+              "c": "violet",
+              "v": 80,
+              "txt": "80",
+              "a": "L'ancienne quatre vingts"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "12 consignes à l'essai",
+          "c": "jaune",
+          "a": "",
+          "fin": "La meilleure réussit"
+        },
+        {
+          "t": "pastilles",
+          "a": "Les clients ne",
+          "items": [
+            {
+              "txt": "Clients : rien n'a changé",
+              "c": "orange",
+              "a": "Les clients ne"
+            },
+            {
+              "txt": "Facture : +30 %",
+              "c": "rose",
+              "a": "Et la facture"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Meilleur, ou chanceux ?",
+          "c": "jaune",
+          "a": "Alors la nouvelle"
+        }
+      ]
+    },
+    {
+      "titre": "Deux gâteaux",
+      "mot": "Comparaison juste",
+      "dit": [
+        "Tu as deux recettes de gâteau. Laquelle est la meilleure ?",
+        "Tu fais goûter la première à ta mère, qui adore tout. Et la deuxième à ton voisin, qui n'aime rien. La première gagne ! Mais tu n'as rien appris sur les gâteaux.",
+        "Il faut que les mêmes personnes goûtent les deux. Sans savoir lequel est lequel. Et qu'elles soient assez nombreuses.",
+        "Comparer deux versions de Claude, c'est exactement ça."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Tu fais goûter",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "titre": "Ta mère",
+              "txt": "Gâteau 1. Elle adore tout",
+              "a": "Tu fais goûter"
+            },
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Ton voisin",
+              "txt": "Gâteau 2. Il n'aime rien",
+              "a": "Et la deuxième"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux recettes",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu fais goûter"
+        },
+        {
+          "t": "gros",
+          "txt": "Les mêmes goûteurs pour les deux",
+          "c": "jaune",
+          "a": "Il faut que"
+        }
+      ]
+    },
+    {
+      "titre": "La même recette, deux notes",
+      "mot": "Bruit",
+      "couvre": [
+        "85-contre-80-ne-dit-encore-rien"
+      ],
+      "dit": [
+        "Première surprise. Albert relance l'ancienne version, sans rien changer. Hier, quatre-vingts. Aujourd'hui, soixante-dix-sept. Puis quatre-vingt-trois.",
+        "Même recette, notes différentes. C'est ce qu'on appelle le bruit.",
+        "Il vient de trois endroits. Les questions tirées ce jour-là. Claude, qui ne répond jamais deux fois pareil. Et celui qui note, qui change parfois d'avis."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Hier quatre vingts",
+          "fin": "Il vient de",
+          "large": true,
+          "titre": "La même version",
+          "items": [
+            {
+              "nom": "Hier",
+              "c": "violet",
+              "v": 80,
+              "txt": "80",
+              "a": "Hier quatre vingts"
+            },
+            {
+              "nom": "Matin",
+              "c": "rose",
+              "v": 77,
+              "txt": "77",
+              "a": "Aujourd'hui soixante dix"
+            },
+            {
+              "nom": "Soir",
+              "c": "turq",
+              "v": 83,
+              "txt": "83",
+              "a": "Puis quatre vingt"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On relance, sans rien changer",
+          "c": "jaune",
+          "a": "",
+          "fin": "Hier quatre vingts"
+        },
+        {
+          "t": "terme",
+          "txt": "Bruit",
+          "sous": "la note bouge toute seule",
+          "c": "jaune",
+          "a": "C'est ce qu'on"
+        },
+        {
+          "t": "cartes",
+          "a": "Il vient de",
+          "items": [
+            {
+              "g": "question",
+              "c": "turq",
+              "titre": "Les questions",
+              "txt": "Tirées ce jour-là",
+              "a": "Il vient de"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Claude",
+              "txt": "Jamais deux fois pareil",
+              "a": "Claude qui ne"
+            },
+            {
+              "g": "balance",
+              "c": "violet",
+              "titre": "Celui qui note",
+              "txt": "Il change d'avis",
+              "a": "Et celui qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Une fourchette, pas un chiffre",
+      "mot": "Intervalle de confiance",
+      "dit": [
+        "Pense à un sondage. On interroge cent personnes, et on annonce : quatre-vingts pour cent, à huit points près.",
+        "Ici, c'est pareil. L'ancienne version se situe quelque part entre soixante-douze et quatre-vingt-huit. Cette fourchette s'appelle l'intervalle de confiance.",
+        "Avec vingt cas seulement, elle passe à plus de dix-sept points de chaque côté. Autant dire qu'on ne sait rien.",
+        "Donc un chiffre tout seul ne vaut rien. Écris toujours : quatre-vingts, plus ou moins huit, sur cent cas."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "on interroge cent",
+          "large": true,
+          "titre": "Marge, en points",
+          "items": [
+            {
+              "nom": "100 cas",
+              "c": "turq",
+              "v": 40,
+              "txt": "± 8",
+              "a": "on interroge cent"
+            },
+            {
+              "nom": "20 cas",
+              "c": "rose",
+              "v": 88,
+              "txt": "± 17,5",
+              "a": "Avec vingt cas"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "80 % ? Ou presque",
+          "c": "jaune",
+          "a": "",
+          "fin": "on interroge cent"
+        },
+        {
+          "t": "terme",
+          "txt": "Intervalle de confiance",
+          "sous": "la fourchette autour du score",
+          "c": "jaune",
+          "a": "Cette fourchette s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "Une cuisine propre",
+      "mot": "Expérience propre",
+      "couvre": [
+        "une-experience-propre"
+      ],
+      "dit": [
+        "Avant de goûter, on range la cuisine.",
+        "Une seule chose change. Si tu changes la farine et le four en même temps, tu ne sauras jamais ce qui a joué.",
+        "Une seule note décide, choisie d'avance. Si tu en regardes dix, il y en aura toujours une pour te faire plaisir.",
+        "Et on lave tout entre deux essais. Un jour, un agent a réussi du premier coup : l'essai précédent avait laissé la réponse dans un dossier."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Une seule chose",
+          "items": [
+            {
+              "g": "engrenage",
+              "c": "turq",
+              "titre": "Un changement",
+              "txt": "La farine, ou le four",
+              "a": "Une seule chose"
+            },
+            {
+              "g": "cible",
+              "c": "jaune",
+              "titre": "Une note",
+              "txt": "Choisie d'avance",
+              "a": "Une seule note"
+            },
+            {
+              "g": "reprise",
+              "c": "rose",
+              "titre": "Tout laver",
+              "txt": "Entre deux essais",
+              "a": "Et on lave"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On range la cuisine",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une seule chose"
+        }
+      ]
+    },
+    {
+      "titre": "Cas par cas",
+      "mot": "Comparaison appariée",
+      "couvre": [
+        "la-comparaison-appariee"
+      ],
+      "dit": [
+        "Maintenant, on goûte. Les mêmes cent cas, pour l'ancienne version et pour la nouvelle. On appelle ça une comparaison appariée.",
+        "Et là, surprise : dans quatre-vingt-cinq cas, les deux font pareil. Ces cas-là n'apprennent rien.",
+        "Tout se joue sur les quinze autres. La nouvelle en gagne dix. Elle en perd cinq.",
+        "Dix contre cinq... À pile ou face, ça arrive souvent. La vraie différence est quelque part entre moins deux et plus douze. Il y a zéro au milieu : on ne peut pas conclure."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "dans quatre vingt",
+          "titre": "100 cas",
+          "items": [
+            {
+              "txt": "Pareil : 85",
+              "v": 85,
+              "c": "violet",
+              "a": "dans quatre vingt"
+            },
+            {
+              "txt": "15",
+              "v": 15,
+              "c": "jaune",
+              "a": "Tout se joue"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Comparaison appariée",
+          "sous": "les mêmes cas pour les deux",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "pastilles",
+          "a": "La nouvelle en",
+          "items": [
+            {
+              "txt": "10 gagnés",
+              "c": "turq",
+              "a": "La nouvelle en"
+            },
+            {
+              "txt": "5 perdus",
+              "c": "rose",
+              "a": "Elle en perd"
+            },
+            {
+              "txt": "Entre −2,5 et +12,5",
+              "c": "jaune",
+              "a": "La vraie différence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Pas de preuve n'est pas égalité",
+      "mot": "Non-infériorité",
+      "dit": [
+        "Attention au piège inverse. On n'a pas vu de différence, donc elles se valent, donc on prend la moins chère ? Non.",
+        "Tu cherches tes clés dans le noir, et tu ne les vois pas. Ça ne prouve pas qu'elles ne sont pas là.",
+        "Si tu veux prouver que la moins chère ne fait pas pire, dis d'abord combien tu acceptes de perdre. Deux points, par exemple. Puis vérifie que toute la fourchette reste au-dessus. C'est la non-infériorité."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Tu cherches tes",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "rose",
+              "titre": "« Je n'ai rien vu »",
+              "txt": "Il faisait noir",
+              "a": "Tu cherches tes"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "titre": "« Au pire, −2 points »",
+              "txt": "Là, c'est prouvé",
+              "a": "Deux points par"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pas vu, ce n'est pas égal",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu cherches tes"
+        },
+        {
+          "t": "terme",
+          "txt": "Non-infériorité",
+          "sous": "la perte acceptée, fixée avant",
+          "c": "jaune",
+          "a": "C'est la non"
+        }
+      ]
+    },
+    {
+      "titre": "Combien de goûteurs ?",
+      "mot": "Nombre de cas",
+      "couvre": [
+        "combien-de-cas",
+        "le-calcul-complet"
+      ],
+      "dit": [
+        "Combien de cas faut-il, alors ? Ça dépend de ce que tu veux voir.",
+        "Un éléphant dans un champ, un coup d'œil suffit. Une souris, il faut chercher longtemps.",
+        "Pour voir dix points d'écart, à peu près cent cas. Pour en voir cinq, plus de quatre cent soixante. Deux fois plus petit, quatre fois plus de cas, environ.",
+        "Donc décide avant : quel écart me ferait changer d'avis ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Pour voir dix",
+          "large": true,
+          "titre": "Cas nécessaires",
+          "items": [
+            {
+              "nom": "10 pts",
+              "c": "turq",
+              "v": 24,
+              "txt": "~110",
+              "a": "Pour voir dix"
+            },
+            {
+              "nom": "5 pts",
+              "c": "rose",
+              "v": 100,
+              "txt": "464",
+              "a": "Pour en voir"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un éléphant, ou une souris ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pour voir dix"
+        },
+        {
+          "t": "pastilles",
+          "a": "Deux fois plus",
+          "items": [
+            {
+              "txt": "Écart ÷ 2 = cas × 4",
+              "c": "jaune",
+              "a": "Deux fois plus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Répéter ou élargir",
+      "mot": "Répéter ou élargir",
+      "couvre": [
+        "repeter-les-essais-ou-ajouter-des-cas"
+      ],
+      "dit": [
+        "J'ai de quoi payer trois cents essais. Je prends beaucoup de cas une seule fois, ou peu de cas plusieurs fois ?",
+        "Regarde d'où vient le bruit. Tes cas sont très différents entre eux ? Prends plus de cas. C'est comme demander à plus de gens.",
+        "Le même cas réussit le matin, et rate l'après-midi ? Alors répète-le, trois à cinq fois. C'est comme regoûter le même gâteau.",
+        "Mais dix personnes qui goûtent vingt fois ne valent pas deux cents personnes."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Tes cas sont",
+          "items": [
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "Cas très différents",
+              "txt": "Ajoute des cas",
+              "a": "Tes cas sont"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "Même cas, résultat qui change",
+              "txt": "Répète 3 à 5 fois",
+              "a": "Le même cas"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "300 essais à répartir",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tes cas sont"
+        }
+      ]
+    },
+    {
+      "titre": "Trop cher",
+      "mot": "Budget limité",
+      "couvre": [
+        "quand-le-budget-ne-suit-pas"
+      ],
+      "dit": [
+        "Et si c'est trop cher ? Un petit test à quatre centimes l'essai, ça fait trente-sept dollars. Avec un gros agent à deux dollars l'essai, plus de mille huit cents.",
+        "Regarde d'abord plus finement. Au lieu de réussi ou raté, compte les cases justes d'un formulaire. Tu apprends plus avec chaque essai.",
+        "Ou accepte de ne voir que les gros écarts.",
+        "Ou dis franchement : à ce prix, je ne peux pas savoir. C'est une vraie réponse. Livrer pour trois points d'écart sur cinquante cas, non."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Regarde d'abord plus",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "turq",
+              "titre": "Mesurer plus fin",
+              "txt": "Case par case",
+              "a": "Regarde d'abord plus"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "titre": "Viser plus gros",
+              "txt": "Que les grands écarts",
+              "a": "Ou accepte de"
+            },
+            {
+              "g": "pause",
+              "c": "violet",
+              "titre": "« Je ne peux pas savoir »",
+              "txt": "Une vraie réponse",
+              "a": "Ou dis franchement"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "37 $, ou 1 856 $",
+          "c": "jaune",
+          "a": "",
+          "fin": "Regarde d'abord plus"
+        }
+      ]
+    },
+    {
+      "titre": "Vingt tickets de loterie",
+      "mot": "Comparaisons multiples",
+      "couvre": [
+        "comparaisons-multiples"
+      ],
+      "dit": [
+        "Revenons à Albert, et à ses douze consignes. Voilà son erreur.",
+        "Achète un ticket de loterie, tu perds. Achètes-en vingt, tu as des chances d'en avoir un gagnant. Ça ne veut pas dire que ce ticket est meilleur.",
+        "Essaie vingt versions qui ne changent rien. Tu as soixante-quatre pour cent de chances d'en voir au moins une qui semble différente. Ce sont les comparaisons multiples.",
+        "La parade : la gagnante repasse l'examen, sur des cas neufs. C'est ce deuxième score que tu annonces.",
+        "Et regarder les résultats tous les jours, jusqu'à ce que ça te plaise ? C'est un ticket de plus à chaque fois."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Tu as soixante",
+          "large": true,
+          "titre": "Risque de fausse gagnante",
+          "items": [
+            {
+              "nom": "1 essai",
+              "c": "turq",
+              "v": 5,
+              "txt": "5 %",
+              "a": "Tu as soixante"
+            },
+            {
+              "nom": "20",
+              "c": "rose",
+              "v": 64,
+              "txt": "64 %",
+              "a": "Tu as soixante"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "20 tickets, 1 gagnant",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu as soixante"
+        },
+        {
+          "t": "terme",
+          "txt": "Comparaisons multiples",
+          "sous": "à force d'essayer, on gagne",
+          "c": "jaune",
+          "a": "Ce sont les"
+        },
+        {
+          "t": "pastilles",
+          "a": "La parade la",
+          "items": [
+            {
+              "txt": "La gagnante repasse, sur des cas neufs",
+              "c": "jaune",
+              "a": "La parade la"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Du labo au restaurant",
+      "mot": "Test en ligne",
+      "couvre": [
+        "passer-en-ligne",
+        "shadow-attention-aux-effets-et-aux-quotas"
+      ],
+      "dit": [
+        "Le gâteau est bon en cuisine. Et en salle, avec de vrais clients ? On y va doucement.",
+        "D'abord, on prépare le nouveau plat à côté, sans le servir. C'est le shadow mode. Attention : si l'assistant peut rembourser, simule. Sinon, le client reçoit deux remboursements.",
+        "Ensuite, on le sert à deux tables. Si quelqu'un est malade, on arrête. C'est le canary. Il trouve les pannes, pas les petits progrès.",
+        "Et enfin, une moitié de la salle goûte l'ancien, l'autre le nouveau. C'est l'A/B test. Lui, il mesure."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "D'abord on prépare",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "violet",
+              "nom": "Shadow mode",
+              "sous": "préparé, pas servi",
+              "a": "D'abord on prépare"
+            },
+            {
+              "g": "canari",
+              "c": "jaune",
+              "nom": "Canary",
+              "sous": "deux tables",
+              "a": "Ensuite on le"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "nom": "A/B test",
+              "sous": "moitié, moitié",
+              "a": "Et enfin une"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "De la cuisine à la salle",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord on prépare"
+        },
+        {
+          "t": "pastilles",
+          "a": "Attention si l'assistant",
+          "fin": "Ensuite on le",
+          "items": [
+            {
+              "txt": "Simuler les remboursements",
+              "c": "rose",
+              "a": "Attention si l'assistant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Partager la salle",
+      "mot": "A/B test",
+      "couvre": [
+        "a-b-les-regles-qui-rendent-le-resultat-valable"
+      ],
+      "dit": [
+        "Partager la salle, ça a l'air simple. Trois pièges.",
+        "On tire au sort par personne, pas par question. Sinon, un client change d'assistant au milieu de sa conversation.",
+        "On attend au moins une semaine entière. Les clients du dimanche ne sont pas ceux du mardi. Et au début, tout le monde clique sur la nouveauté. Après, ça retombe.",
+        "Et on compte les têtes. Tu voulais moitié, moitié, et tu trouves cinquante-trois et quarante-sept, sur beaucoup de monde ? Le tirage est cassé. Ne lis rien avant d'avoir trouvé pourquoi."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "On tire au",
+          "items": [
+            {
+              "g": "badge",
+              "c": "turq",
+              "titre": "Par personne",
+              "txt": "Pas par question",
+              "a": "On tire au"
+            },
+            {
+              "g": "calendrier",
+              "c": "jaune",
+              "titre": "Une semaine entière",
+              "txt": "Au moins",
+              "a": "On attend au"
+            },
+            {
+              "g": "compteur",
+              "c": "rose",
+              "titre": "53 / 47 ?",
+              "txt": "Le tirage est cassé",
+              "a": "Et on compte"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Partager la salle en deux",
+          "c": "jaune",
+          "a": "",
+          "fin": "On tire au"
+        }
+      ]
+    },
+    {
+      "titre": "Le plateau mélangé",
+      "mot": "Interleaving",
+      "couvre": [
+        "interleaving-comparer-deux-moteurs-de-recherche"
+      ],
+      "dit": [
+        "Et pour deux moteurs de recherche, il y a une astuce.",
+        "Tu ne partages pas la salle. Tu fais un seul plateau, avec un petit four de A, un de B, un de A, un de B. Et tu regardes lesquels partent en premier.",
+        "Chaque client compare les deux sans le savoir. Donc il faut beaucoup moins de monde. Ça s'appelle l'interleaving.",
+        "Ça ne marche que pour des listes. On ne mélange pas deux lettres écrites."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Tu fais un",
+          "items": [
+            {
+              "g": "cible",
+              "c": "turq",
+              "nom": "Résultat",
+              "sous": "de A",
+              "a": "Tu fais un"
+            },
+            {
+              "g": "cible",
+              "c": "orange",
+              "nom": "Résultat",
+              "sous": "de B",
+              "a": "un de B"
+            },
+            {
+              "g": "cible",
+              "c": "turq",
+              "nom": "Résultat",
+              "sous": "de A",
+              "a": "un de B"
+            },
+            {
+              "g": "cible",
+              "c": "orange",
+              "nom": "Résultat",
+              "sous": "de B",
+              "a": "un de B"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un seul plateau",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu fais un"
+        },
+        {
+          "t": "terme",
+          "txt": "Interleaving",
+          "sous": "deux listes mélangées",
+          "c": "jaune",
+          "a": "Ça s'appelle l'interleaving"
+        }
+      ]
+    },
+    {
+      "titre": "Écouter la salle",
+      "mot": "Échantillonnage",
+      "couvre": [
+        "echantillonner-et-ecouter-le-trafic"
+      ],
+      "dit": [
+        "En salle, on ne peut pas interroger tout le monde. Fais deux tas, et ne les mélange jamais.",
+        "Un tas au hasard. Une demande sur cent, sans choisir. C'est lui qui te donne le vrai taux d'erreur.",
+        "Et un tas de plaintes. Il sert à trouver les problèmes. Mais si tu calcules un taux dessus, tu croiras que tout va mal.",
+        "Et ne regarde pas que les pouces levés. Un client qui réécrit trois fois sa question, ou qui rouvre son dossier, il t'a répondu."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un tas au",
+          "items": [
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "Au hasard",
+              "txt": "Pour annoncer un taux",
+              "a": "Un tas au"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Les plaintes",
+              "txt": "Pour trouver les problèmes",
+              "a": "Et un tas"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux tas, jamais mélangés",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un tas au"
+        },
+        {
+          "t": "pastilles",
+          "a": "Un client qui",
+          "items": [
+            {
+              "txt": "Dossier rouvert = réponse ratée",
+              "c": "jaune",
+              "a": "Un client qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le bon compteur",
+      "mot": "Bonne métrique",
+      "couvre": [
+        "le-score-hors-ligne-predit-il-le-resultat-en-ligne",
+        "la-bonne-metrique-selon-la-tache"
+      ],
+      "dit": [
+        "Deux vérifications avant de crier victoire.",
+        "La cuisine et la salle sont-elles d'accord ? Si le test monte de cinq points, et que les clients, eux, baissent de deux, ton test ne prédit plus rien. Il lui manque sans doute un genre de demande.",
+        "Et comptes-tu la bonne chose ? La nouvelle version coûte six centimes par conversation, au lieu de huit. Moins cher ! Sauf que les clients reviennent deux fois plus.",
+        "Par problème résolu, on passe de presque dix centimes à plus de quatorze. C'est ça, le vrai prix."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Si le test",
+          "fin": "Et comptes tu",
+          "items": [
+            {
+              "g": "courbe",
+              "c": "turq",
+              "titre": "Le test",
+              "txt": "+5 points",
+              "a": "Si le test"
+            },
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Les clients",
+              "txt": "−2 points",
+              "a": "et que les"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pas trop vite",
+          "c": "jaune",
+          "a": "",
+          "fin": "Si le test"
+        },
+        {
+          "t": "barres",
+          "a": "Et comptes tu",
+          "large": true,
+          "titre": "Prix d'un problème résolu",
+          "items": [
+            {
+              "nom": "Ancien",
+              "c": "turq",
+              "v": 64,
+              "txt": "0,096 $",
+              "a": "Et comptes tu"
+            },
+            {
+              "nom": "Neuf",
+              "c": "rose",
+              "v": 96,
+              "txt": "0,144 $",
+              "a": "Par problème résolu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les barrières écrites d'avance",
+      "mot": "Guardrails",
+      "couvre": [
+        "les-guardrails-d-une-experience"
+      ],
+      "dit": [
+        "Dernière chose : les barrières. On les écrit avant de commencer. Ce sont les guardrails.",
+        "Trop d'erreurs, trop lent, trop cher ? La nouvelle version se coupe toute seule, et tout le monde revient à l'ancienne.",
+        "Elles servent aussi quand le résultat est ambigu. Les clients sont plus contents, mais les réponses sont moins justes ? On ne livre pas. Une réponse fausse et agréable plaît, puis coûte cher.",
+        "Et on ne change jamais de critère après avoir vu les chiffres."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Trop d'erreurs trop",
+          "items": [
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Erreurs",
+              "txt": "Trop ? On coupe",
+              "a": "Trop d'erreurs trop"
+            },
+            {
+              "g": "horloge",
+              "c": "orange",
+              "titre": "Lenteur",
+              "txt": "Trop ? On coupe",
+              "a": "trop lent trop"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Coût",
+              "txt": "Trop ? On coupe",
+              "a": "trop cher La"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Guardrails",
+          "sous": "des limites écrites d'avance",
+          "c": "jaune",
+          "a": "Ce sont les"
+        },
+        {
+          "t": "gros",
+          "txt": "On décide avant",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce sont les"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une équipe teste huit prompts sur cinquante cas. Le meilleur gagne de six points. Le chef veut le livrer ce soir.",
+        "Un : on livre, six points, c'est beaucoup.",
+        "Deux : on refait dix fois les mêmes cinquante cas, avec les huit prompts.",
+        "Trois : on compare seulement l'ancien et le gagnant, sur plusieurs centaines de cas neufs.",
+        "C'est la trois.",
+        "Six points sur cinquante cas, c'est dans le bruit. Et le gagnant de huit essais a sûrement eu un peu de chance.",
+        "Refaire les mêmes cinquante cas ? Tu connaîtrais très bien ces cinquante-là, et toujours pas les autres."
+      ],
+      "silences": {
+        "Trois : on compare seulement l'ancien et le gagnant, sur plusieurs centaines de cas neufs.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "8 prompts, 50 cas. Le meilleur : +6 points.",
+          "options": [
+            {
+              "txt": "1. Livrer ce soir",
+              "a": "Un on livre",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Refaire 10 fois les 50 cas",
+              "a": "Deux on refait",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Ancien contre gagnant, cas neufs",
+              "a": "Trois on compare",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert remet l'ancienne consigne. Il reprend la gagnante, seule, sur quatre cent soixante-quatre cas neufs. Cette fois, il saura.",
+        "Retiens la règle : fais goûter les deux versions aux mêmes cas, décide avant de lancer quel écart compte, et ne conclus que s'il dépasse le hasard."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "464 cas neufs",
+          "c": "jaune",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Mêmes cas, écart décidé avant, plus grand que le hasard",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les cas à goûter, et comment les choisir.",
+        "Celui qui note, et qui change parfois d'avis.",
+        "Et la salle, qu'il faut savoir écouter."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "badge",
+              "c": "jaune",
+              "vers": "evals",
+              "titre": "Concevoir un système d'évaluation",
+              "quoi": "Les cas à goûter",
+              "a": "Les cas à"
+            },
+            {
+              "g": "balance",
+              "c": "violet",
+              "vers": "juge-llm",
+              "titre": "Construire et calibrer un LLM-as-judge",
+              "quoi": "Celui qui note",
+              "a": "Celui qui note"
+            },
+            {
+              "g": "oeil",
+              "c": "turq",
+              "vers": "telemetrie",
+              "titre": "Télémétrie et instrumentation",
+              "quoi": "Écouter la salle",
+              "a": "Et la salle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Fais fondre l'ignorance"
+        }
+      ]
+    }
+  ]
+}

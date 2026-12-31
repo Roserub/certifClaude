@@ -1,0 +1,1057 @@
+{
+  "question": "Comment savoir ce qu'un agent a vraiment fait ?",
+  "retenir": "Suis la tâche entière avec un seul numéro, note chaque étape, et garde les étiquettes plutôt que le contenu des colis.",
+  "metaphore": "Le suivi d'un colis, étape par étape.",
+  "termes": [
+    "trace",
+    "span",
+    "stop_reason",
+    "OpenTelemetry",
+    "traceparent",
+    "cardinalité",
+    "diagnostics",
+    "métadonnées",
+    "zero data retention",
+    "événement"
+  ],
+  "notions": {
+    "expliquees": [
+      "ce que la supervision classique ne voit pas",
+      "trace, span, quatre familles",
+      "stop_reason et taille du résultat",
+      "vocabulaire commun OpenTelemetry",
+      "deux points d'observation, SDK et API",
+      "tampon à vider",
+      "traceparent et trace orpheline",
+      "échantillonnage",
+      "une trace par demande",
+      "compter une seule fois, cache inclus",
+      "métrique ou span, cardinalité",
+      "diagnostics de cache",
+      "passages reçus avec leur version",
+      "le raisonnement est un indice",
+      "événements à motif fermé",
+      "contenu, masquage, ZDR",
+      "Claude Code : éteint par défaut, échec silencieux, audit"
+    ],
+    "renvoyees": {
+      "monitoring": "surveiller mille colis à la fois",
+      "diagnostic": "l'enquête",
+      "conformite": "ce qu'on a le droit de garder"
+    },
+    "fiche": [
+      "noms des attributs gen_ai",
+      "tableau SDK et API",
+      "force_flush et shutdown",
+      "span link",
+      "cinq compteurs de coût",
+      "causes de cache_miss",
+      "variables OTEL de Claude Code",
+      "Usage and Cost Analytics API"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Tout est vert",
+      "mot": "Le problème",
+      "dit": [
+        "Une cliente du Raclette Palace appelle, furieuse. L'assistant lui avait promis une livraison mardi. On est jeudi.",
+        "Albert ouvre son tableau de bord. Tout est vert. Aucune erreur. Réponse en quatorze secondes.",
+        "Et pourtant, ce jour-là, l'agent a cherché trois fois le mauvais numéro de commande. Puis il a inventé la date.",
+        "Alors, comment savoir ce qu'un agent a vraiment fait ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "albert ouvre",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Le tableau de bord",
+              "txt": "Aucune erreur, 14 secondes",
+              "a": "albert ouvre"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "L'agent",
+              "txt": "Mauvais numéro, date inventée",
+              "a": "l'agent a cherché"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Livré mardi. » On est jeudi.",
+          "c": "jaune",
+          "a": "",
+          "fin": "albert ouvre"
+        },
+        {
+          "t": "gros",
+          "txt": "Qu'a-t-il vraiment fait ?",
+          "c": "jaune",
+          "a": "Alors comment savoir"
+        }
+      ]
+    },
+    {
+      "titre": "Le suivi de colis",
+      "mot": "Trace",
+      "couvre": [
+        "ce-que-ton-apm-ne-voit-pas"
+      ],
+      "dit": [
+        "Tu commandes un fromage. Tu ne veux pas juste savoir : parti. Tu veux le suivi. Pris en charge à Lyon. Trié à Dijon. Bloqué à Paris.",
+        "Avec un programme classique, la route est écrite d'avance. Il suffit de regarder s'il est en retard.",
+        "Un agent, lui, choisit sa route tout seul, et elle change à chaque fois. Il faut donc noter où il est passé, et pourquoi.",
+        "Ce suivi s'appelle une trace."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Pris en charge",
+          "items": [
+            {
+              "g": "colis",
+              "c": "turq",
+              "nom": "Lyon",
+              "sous": "pris en charge",
+              "a": "Pris en charge"
+            },
+            {
+              "g": "boite",
+              "c": "violet",
+              "nom": "Dijon",
+              "sous": "trié",
+              "a": "Trié à Dijon"
+            },
+            {
+              "g": "barriere",
+              "c": "rose",
+              "nom": "Paris",
+              "sous": "bloqué",
+              "a": "Bloqué à Paris"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Où est mon colis ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pris en charge"
+        },
+        {
+          "t": "terme",
+          "txt": "Trace",
+          "sous": "le suivi complet d'une tâche",
+          "c": "jaune",
+          "a": "Ce suivi s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "Les étapes",
+      "mot": "Span",
+      "couvre": [
+        "anatomie-d-une-trace-d-agent"
+      ],
+      "dit": [
+        "Chaque ligne du suivi s'appelle un span. Il y en a quatre sortes.",
+        "La tâche entière : le voyage du colis, du début à la fin.",
+        "Chaque fois que Claude réfléchit. Chaque fois qu'il utilise un outil. Et chaque fois qu'il va chercher un document.",
+        "Avec ça, tu peux répondre : l'outil est tombé en panne ? Ou l'outil a bien répondu, et Claude a mal lu ? Ce ne sont pas les mêmes réparations."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La tâche entière",
+          "items": [
+            {
+              "g": "colis",
+              "c": "jaune",
+              "titre": "La tâche",
+              "txt": "Le voyage entier",
+              "a": "La tâche entière"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Claude",
+              "txt": "Chaque réflexion",
+              "a": "Chaque fois que"
+            },
+            {
+              "g": "marteau",
+              "c": "turq",
+              "titre": "L'outil",
+              "txt": "Chaque appel",
+              "a": "Chaque fois qu'il"
+            },
+            {
+              "g": "livre",
+              "c": "violet",
+              "titre": "Le document",
+              "txt": "Chaque recherche",
+              "a": "Et chaque fois"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Span",
+          "sous": "une étape du voyage",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "Deux étiquettes oubliées",
+      "mot": "stop_reason",
+      "dit": [
+        "Deux étiquettes sont souvent oubliées. Et elles coûtent cher.",
+        "La première : pourquoi Claude s'est arrêté. C'est le {stop reason|stop_reason}. Sans lui, une réponse coupée au milieu ressemble à une réponse finie.",
+        "La deuxième : le poids du colis. L'outil a répondu « succès », mais la boîte était vide. Claude n'a rien reçu, et il a inventé.",
+        "C'est exactement l'histoire de notre cliente."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La première pourquoi",
+          "items": [
+            {
+              "g": "pause",
+              "c": "jaune",
+              "titre": "Pourquoi il s'arrête",
+              "txt": "Fini, ou coupé ?",
+              "a": "La première pourquoi"
+            },
+            {
+              "g": "boite",
+              "c": "rose",
+              "titre": "Le poids du résultat",
+              "txt": "« Succès », mais vide",
+              "a": "La deuxième le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux étiquettes à ne pas oublier",
+          "c": "jaune",
+          "a": "",
+          "fin": "La première pourquoi"
+        },
+        {
+          "t": "terme",
+          "txt": "stop_reason",
+          "sous": "pourquoi Claude s'est arrêté",
+          "c": "jaune",
+          "a": "C'est le stop"
+        }
+      ]
+    },
+    {
+      "titre": "La même étiquette pour tous",
+      "mot": "OpenTelemetry",
+      "couvre": [
+        "les-conventions-semantiques-genai"
+      ],
+      "dit": [
+        "Si chaque transporteur écrit l'adresse à sa façon, personne ne s'y retrouve. Il faut une étiquette commune.",
+        "Pour les traces, ce standard s'appelle OpenTelemetry. Les outils d'Anthropic l'utilisent déjà. Donc ton tableau de bord sait les lire.",
+        "Un piège : les noms changent encore. Si une case est renommée, ton tableau n'affiche pas une erreur. Il affiche zéro.",
+        "Fais donc passer toutes les étiquettes par un seul bureau de tri, qui les remet au propre."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Les outils d'Anthropic",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Les outils",
+              "sous": "écrivent",
+              "a": "Les outils d'Anthropic"
+            },
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "nom": "Bureau de tri",
+              "sous": "remet au propre",
+              "a": "Fais donc passer"
+            },
+            {
+              "g": "ecran",
+              "c": "turq",
+              "nom": "Tableau de bord",
+              "sous": "lit",
+              "a": "Donc ton tableau"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une étiquette commune",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les outils d'Anthropic"
+        },
+        {
+          "t": "terme",
+          "txt": "OpenTelemetry",
+          "sous": "l'étiquette commune des traces",
+          "c": "jaune",
+          "a": "ce standard s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "Deux guichets",
+      "mot": "Points d'observation",
+      "couvre": [
+        "deux-points-d-observation"
+      ],
+      "dit": [
+        "Qui écrit le suivi ? Deux guichets, et aucun ne voit tout.",
+        "Chez toi, le {s d k|SDK}, la boîte à outils d'Anthropic dans ton code. Il voit tes propres outils.",
+        "Chez Anthropic, l'API. Elle voit ce qui se passe là-bas : une recherche web lancée par Claude, par exemple.",
+        "Il te faut souvent les deux. Et si ton modèle passe par un autre nuage, comme Bedrock, seul le guichet de chez toi fonctionne."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Chez toi le",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Le SDK, chez toi",
+              "txt": "Voit tes outils",
+              "a": "Chez toi le"
+            },
+            {
+              "g": "nuage",
+              "c": "orange",
+              "titre": "L'API, chez Anthropic",
+              "txt": "Voit ses outils à elle",
+              "a": "Chez Anthropic l'API"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux guichets, deux vues",
+          "c": "jaune",
+          "a": "",
+          "fin": "Chez toi le"
+        }
+      ]
+    },
+    {
+      "titre": "Le camion qui part à moitié vide",
+      "mot": "Vider les tampons",
+      "couvre": [
+        "vider-les-tampons-avant-la-fin-du-processus"
+      ],
+      "dit": [
+        "Les étapes ne partent pas une par une. Elles attendent dans un bac, et un camion passe toutes les cinq secondes.",
+        "Si ton programme s'éteint entre deux camions, les dernières étapes restent dans le bac. Perdues. Et sans aucune erreur.",
+        "Or les dernières étapes, ce sont souvent celles de la panne.",
+        "Donc avant d'éteindre : on ferme la tâche, puis on vide le bac. Dans cet ordre."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Elles attendent dans",
+          "items": [
+            {
+              "g": "pile",
+              "c": "turq",
+              "nom": "Le bac",
+              "sous": "les étapes attendent",
+              "a": "Elles attendent dans"
+            },
+            {
+              "g": "camion",
+              "c": "jaune",
+              "nom": "Le camion",
+              "sous": "toutes les 5 secondes",
+              "a": "et un camion"
+            },
+            {
+              "g": "ecran",
+              "c": "violet",
+              "nom": "Ton outil",
+              "sous": "les affiche",
+              "a": "et un camion"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un camion toutes les 5 secondes",
+          "c": "jaune",
+          "a": "",
+          "fin": "Elles attendent dans"
+        },
+        {
+          "t": "pastilles",
+          "a": "on ferme la",
+          "items": [
+            {
+              "txt": "1. Fermer la tâche",
+              "c": "turq",
+              "a": "on ferme la"
+            },
+            {
+              "txt": "2. Vider le bac",
+              "c": "jaune",
+              "a": "puis on vide"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le colis sans numéro",
+      "mot": "traceparent",
+      "couvre": [
+        "propager-le-contexte-jusqu-aux-subagents"
+      ],
+      "dit": [
+        "Un jour, l'agent d'Albert confie le travail à trois petits agents. Une réponse sur vingt est incomplète. Lequel a raté ? Impossible à dire : il y a quatre suivis, et rien ne les relie.",
+        "Le numéro de suivi s'est perdu en route. C'est toujours aux changements de camion que ça arrive : d'un programme à un autre, ou dans une file d'attente.",
+        "Ce numéro s'appelle {trace parent|traceparent}. Recopie-le à chaque passage de main. Et tout redevient un seul voyage.",
+        "Et si la conversation dure trois jours ? Un voyage par question. Et le même nom de client sur tous."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "il y a quatre",
+          "fin": "Ce numéro s'appelle",
+          "items": [
+            {
+              "g": "colis",
+              "c": "turq",
+              "titre": "L'agent",
+              "txt": "Suivi 1",
+              "a": "il y a quatre"
+            },
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "3 petits agents",
+              "txt": "Suivis 2, 3, 4",
+              "a": "il y a quatre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Lequel a raté ?",
+          "c": "rose",
+          "a": "",
+          "fin": "Ce numéro s'appelle"
+        },
+        {
+          "t": "chaine",
+          "a": "Ce numéro s'appelle",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "L'agent",
+              "sous": "n° 7",
+              "a": "Ce numéro s'appelle"
+            },
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "La file",
+              "sous": "n° 7",
+              "a": "Ce numéro s'appelle"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Petit agent",
+              "sous": "n° 7",
+              "a": "Recopie le à"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "traceparent",
+          "sous": "le numéro de suivi à recopier",
+          "c": "jaune",
+          "a": "Ce numéro s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "Garder les bons colis",
+      "mot": "Échantillonnage",
+      "dit": [
+        "Tout garder coûte cher. Alors beaucoup ne gardent qu'un suivi sur dix, tiré au sort au départ.",
+        "Le problème : au départ, tu ne sais pas encore lequel va se perdre. Tu jettes neuf pannes sur dix.",
+        "Mieux : tu attends la fin du voyage. Le colis est arrivé abîmé ? Tu gardes tout le suivi. Il est arrivé normalement ? Tu en gardes quelques-uns."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "tiré au sort",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Trier au départ",
+              "txt": "9 pannes sur 10 jetées",
+              "a": "tiré au sort"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Trier à l'arrivée",
+              "txt": "Toutes les pannes gardées",
+              "a": "Mieux tu attends"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tout garder ? Trop cher",
+          "c": "jaune",
+          "a": "",
+          "fin": "tiré au sort"
+        }
+      ]
+    },
+    {
+      "titre": "Compté deux fois",
+      "mot": "Tokens et coût",
+      "couvre": [
+        "tokens-cout-et-cache",
+        "compter-une-seule-fois"
+      ],
+      "dit": [
+        "Maintenant, l'argent. Le tableau d'Albert affiche beaucoup plus que la vraie facture.",
+        "Regarde une demande. Dix mille tokens en entrée, dont neuf mille relus dans le cache.",
+        "Dans la réponse de l'API, on lit : mille d'un côté, neuf mille de l'autre. Dans la trace, on lit : dix mille, cache compris. Albert a encore ajouté les neuf mille. Dix-neuf mille !",
+        "Et si les deux guichets notent la même demande, il la compte encore une fois. Donc une seule source, un seul niveau.",
+        "Et pour la vraie facture, on ne regarde pas les traces. On demande à la facturation."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Dix mille tokens",
+          "large": true,
+          "titre": "Tokens en entrée",
+          "items": [
+            {
+              "nom": "Vrai",
+              "c": "turq",
+              "v": 50,
+              "txt": "10 000",
+              "a": "Dix mille tokens"
+            },
+            {
+              "nom": "Albert",
+              "c": "rose",
+              "v": 95,
+              "txt": "19 000",
+              "a": "albert a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le tableau dépasse la facture",
+          "c": "jaune",
+          "a": "",
+          "fin": "Dix mille tokens"
+        },
+        {
+          "t": "pastilles",
+          "a": "Donc une seule",
+          "items": [
+            {
+              "txt": "Une source",
+              "c": "jaune",
+              "a": "Donc une seule"
+            },
+            {
+              "txt": "Un seul niveau",
+              "c": "jaune",
+              "a": "un seul niveau"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un tiroir par colis ?",
+      "mot": "Cardinalité",
+      "couvre": [
+        "metrique-ou-span"
+      ],
+      "dit": [
+        "Où ranger ces chiffres ? Imagine un meuble à tiroirs. Un tiroir par modèle : trois tiroirs, parfait.",
+        "Un tiroir par hôtel, et par modèle ? Quatre cents fois trois, mille deux cents. Encore possible.",
+        "Un tiroir par numéro de commande ? Le meuble grandit sans fin, et il s'écroule. Ce problème s'appelle la cardinalité.",
+        "Donc les chiffres à surveiller vont dans peu de tiroirs. Et le numéro de commande reste sur le suivi du colis."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Un tiroir par",
+          "large": true,
+          "titre": "Nombre de tiroirs",
+          "items": [
+            {
+              "nom": "Modèle",
+              "c": "turq",
+              "v": 3,
+              "txt": "3",
+              "a": "Un tiroir par"
+            },
+            {
+              "nom": "+ lieu",
+              "c": "jaune",
+              "v": 30,
+              "txt": "1 200",
+              "a": "Quatre cents fois"
+            },
+            {
+              "nom": "+ n°",
+              "c": "rose",
+              "v": 100,
+              "txt": "sans fin",
+              "a": "Le meuble grandit"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un meuble à tiroirs",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un tiroir par"
+        },
+        {
+          "t": "terme",
+          "txt": "Cardinalité",
+          "sous": "trop de tiroirs différents",
+          "c": "jaune",
+          "a": "Ce problème s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "Le cache est tombé",
+      "mot": "Diagnostics de cache",
+      "couvre": [
+        "diagnostics-de-cache"
+      ],
+      "dit": [
+        "Un matin, la facture double. Le cache ne sert plus : les relectures sont à zéro. Mais pourquoi ?",
+        "L'API peut te le dire. Tu lui donnes le numéro de la réponse d'avant, et elle compare. Ça s'appelle diagnostics.",
+        "Réponse : le début de tes consignes a changé. Albert y avait ajouté l'heure. Chaque minute, tout était à relire.",
+        "Et si elle répond que rien n'a changé ? Alors le cache a simplement expiré."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Tu lui donnes",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "rose",
+              "titre": "Les consignes ont changé",
+              "txt": "Albert y a mis l'heure",
+              "a": "Réponse le début"
+            },
+            {
+              "g": "sablier",
+              "c": "violet",
+              "titre": "Rien n'a changé",
+              "txt": "Le cache a expiré",
+              "a": "Et si elle"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Relectures : 0",
+          "c": "rose",
+          "a": "",
+          "fin": "Réponse le début"
+        },
+        {
+          "t": "terme",
+          "txt": "diagnostics",
+          "sous": "pourquoi le cache est perdu",
+          "c": "jaune",
+          "a": "Ça s'appelle diagnostics"
+        }
+      ]
+    },
+    {
+      "titre": "La page de ce jour-là",
+      "mot": "Ancrage",
+      "couvre": [
+        "tracer-l-ancrage-et-le-raisonnement",
+        "l-ancrage",
+        "le-raisonnement"
+      ],
+      "dit": [
+        "Un client affirme : votre assistant m'a promis soixante jours de retour. Aujourd'hui, le règlement dit trente.",
+        "Mais que disait-il ce jour-là ? Il faut avoir noté quelle page Claude a reçue, et dans quelle version. Sinon, personne ne peut trancher.",
+        "Et ses pensées ? Tu n'as qu'un résumé, et souvent rien du tout. C'est un indice, pas une preuve.",
+        "La preuve, c'est ce qu'il a reçu, et ce qu'il a fait."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il faut avoir",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Preuve",
+              "txt": "Règlement, version 3",
+              "a": "Il faut avoir"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Indice",
+              "txt": "Le résumé de ses pensées",
+              "a": "Et ses pensées"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "60 jours, ou 30 ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il faut avoir"
+        }
+      ]
+    },
+    {
+      "titre": "Des cases à cocher",
+      "mot": "Événements",
+      "couvre": [
+        "evenements-structures"
+      ],
+      "dit": [
+        "Certaines choses n'ont pas de durée. Un refus. Un clic sur « réponse inutile ». On les note comme un événement, avec la date et le numéro de suivi.",
+        "Et pour le motif, des cases à cocher, pas une phrase libre. « Montant trop haut », ça se compte.",
+        "« Trop élevé pour monsieur Durand », ça ne se compte pas. Et tu viens d'écrire le nom d'un client dans tes journaux."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Et pour le",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Une case",
+              "txt": "« Montant trop haut »",
+              "a": "Et pour le"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Une phrase libre",
+              "txt": "« … pour M. Durand »",
+              "a": "Trop élevé pour"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Événement",
+          "sous": "un fait daté, qu'on peut compter",
+          "c": "jaune",
+          "a": "On les note"
+        },
+        {
+          "t": "gros",
+          "txt": "Un refus, un clic",
+          "c": "jaune",
+          "a": "",
+          "fin": "Et pour le"
+        }
+      ]
+    },
+    {
+      "titre": "Sans ouvrir le colis",
+      "mot": "Contenu sensible",
+      "couvre": [
+        "capturer-le-contenu-sans-creer-une-fuite"
+      ],
+      "dit": [
+        "Et le contenu ? Les messages des clients, on les garde ?",
+        "Le facteur suit ton colis sans l'ouvrir. Il lit l'étiquette. Pour nous, l'étiquette, ce sont les métadonnées : la durée, l'outil, le résultat. Ça suffit presque toujours.",
+        "S'il te faut vraiment le contenu, mets-le dans un coffre à part, avec peu de clés, et une date de destruction. Et cache les noms avant que ça parte.",
+        "Albert dit : Anthropic ne garde rien, on a signé pour ça. C'est la zero data retention. Oui, mais elle engage Anthropic. Pas l'outil où toi, tu envoies tes traces."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il lit l'étiquette",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "turq",
+              "titre": "Métadonnées",
+              "txt": "Durée, outil, résultat",
+              "a": "Il lit l'étiquette"
+            },
+            {
+              "g": "cadenas",
+              "c": "jaune",
+              "titre": "Contenu",
+              "txt": "Coffre à part, noms cachés",
+              "a": "S'il te faut"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Suivre sans ouvrir",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il lit l'étiquette"
+        },
+        {
+          "t": "terme",
+          "txt": "Zero data retention",
+          "sous": "engage Anthropic, pas tes outils",
+          "c": "rose",
+          "a": "C'est la zero"
+        }
+      ]
+    },
+    {
+      "titre": "Et Claude Code ?",
+      "mot": "Claude Code",
+      "couvre": [
+        "claude-code-et-l-agent-sdk"
+      ],
+      "dit": [
+        "Claude Code sait aussi envoyer son suivi. Au départ, c'est éteint. C'est à toi de l'allumer.",
+        "Il te dira combien de temps a pris un outil. Et combien de temps il a attendu qu'un humain dise oui. Souvent, c'est l'humain qui est lent.",
+        "Deux pièges. Si l'envoi tombe en panne, il ne dit rien et il continue. Mets donc une alerte sur le silence.",
+        "Et certains refus n'apparaissent pas. Pour un vrai contrôle de sécurité, ajoute ton propre gardien, qui note chaque demande."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il te dira",
+          "fin": "Deux pièges",
+          "items": [
+            {
+              "g": "outils",
+              "c": "turq",
+              "titre": "L'outil",
+              "txt": "Combien de temps",
+              "a": "Il te dira"
+            },
+            {
+              "g": "toi",
+              "c": "jaune",
+              "titre": "L'humain",
+              "txt": "Combien d'attente",
+              "a": "Et combien de"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Éteint au départ",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il te dira"
+        },
+        {
+          "t": "cartes",
+          "a": "Deux pièges",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Le silence",
+              "txt": "Mets une alerte dessus",
+              "a": "Deux pièges"
+            },
+            {
+              "g": "bouclier",
+              "c": "violet",
+              "titre": "Les refus",
+              "txt": "Un gardien qui note tout",
+              "a": "Et certains refus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Quatre petits agents travaillent pour un cabinet d'avocats. Certaines réponses sont incomplètes. On ne sait pas quel agent a raté. Et le client interdit de garder le texte des dossiers.",
+        "Un : on enregistre tous les messages, pour y voir clair.",
+        "Deux : on recopie le numéro de suivi d'un agent à l'autre, et on note pourquoi chacun s'est arrêté.",
+        "Trois : on demande à Claude ce qui a manqué.",
+        "C'est la deux.",
+        "Tout enregistrer, on verrait bien, mais le client l'interdit.",
+        "Et Claude ne peut pas te dire ce qu'il n'a jamais reçu. Avec un numéro et un motif d'arrêt, tu trouves le coupable sans ouvrir un seul dossier."
+      ],
+      "silences": {
+        "Trois : on demande à Claude ce qui a manqué.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Quel agent a raté ? Texte des dossiers interdit.",
+          "options": [
+            {
+              "txt": "1. Enregistrer tous les messages",
+              "a": "Un on enregistre",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Numéro de suivi, motif d'arrêt",
+              "a": "Deux on recopie",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Demander à Claude",
+              "a": "Trois on demande",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "La cliente rappelle. Cette fois, Albert ouvre le suivi. Troisième étape : boîte vide. Il sait quoi réparer, et il sait quoi lui dire.",
+        "Retiens la règle : suis la tâche entière avec un seul numéro, note chaque étape, et garde les étiquettes plutôt que le contenu des colis."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "Étape 1",
+              "sous": "bien",
+              "a": ""
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "Étape 2",
+              "sous": "bien",
+              "a": ""
+            },
+            {
+              "g": "boite",
+              "c": "rose",
+              "nom": "Étape 3",
+              "sous": "boîte vide",
+              "a": "Troisième étape boîte"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Un numéro, chaque étape, et les étiquettes seulement",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le tableau de bord, quand il y a des milliers de colis.",
+        "La boîte vide, et l'enquête qui commence.",
+        "Et le coffre, avec ce qu'on a le droit d'y garder."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "ecran",
+              "c": "jaune",
+              "vers": "monitoring",
+              "titre": "Supervision, SLO et analyse de traces à grande échelle",
+              "quoi": "Des milliers de colis",
+              "a": "Le tableau de"
+            },
+            {
+              "g": "loupe",
+              "c": "violet",
+              "vers": "diagnostic",
+              "titre": "Diagnostiquer une panne complexe",
+              "quoi": "L'enquête",
+              "a": "La boîte vide"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "vers": "conformite",
+              "titre": "Conformité : de l'obligation au contrôle d'architecture",
+              "quoi": "Le coffre",
+              "a": "Et le coffre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Deviens maître racleur"
+        }
+      ]
+    }
+  ]
+}

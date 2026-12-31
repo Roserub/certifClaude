@@ -1,2 +1,10 @@
 node_modules/
 .cache/
+
+# Pages de travail, gardées en local
+/exemples-lecons.html
+/repliques.html
+/sons.html
+/tools/exemples.mjs
+/content/videos/exemples/
+/videos/exemples/

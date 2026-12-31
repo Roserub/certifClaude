@@ -1,0 +1,1027 @@
+{
+  "question": "Pourquoi le rapport d'une équipe d'agents peut-il être complet, bien écrit, et faux ?",
+  "retenir": "Découpe par contexte, écris un vrai brief, et compte ce qui revient.",
+  "metaphore": "Une rédaction : la rédactrice en chef envoie des reporters, chacun part avec une feuille de mission et revient avec un article.",
+  "termes": [
+    "orchestrateur",
+    "subagent",
+    "brief",
+    "fan-out",
+    "context isolation",
+    "advisor",
+    "idempotency key"
+  ],
+  "notions": {
+    "expliquees": [
+      "orchestrateur, subagent, brief et rapport",
+      "isoler le contexte",
+      "les trois raisons de déléguer",
+      "découper par contexte, pas par métier",
+      "une dépendance impose un ordre",
+      "les éléments d'un bon brief",
+      "synchrone, asynchrone, retardataire",
+      "les trois plafonds",
+      "distinguer « rien trouvé » et « pas pu chercher »",
+      "compter avant de résumer, garder la source",
+      "un rapport est une donnée, pas un ordre",
+      "l'accord d'une personne",
+      "le coût, 3 à 10 fois",
+      "rester à un seul agent, et le conseiller",
+      "chercher où l'information disparaît",
+      "reprendre seulement ce qui manque"
+    ],
+    "renvoyees": {
+      "flotte-parallele": "plusieurs agents sur le même code",
+      "contexte-memoire": "le bureau encombré d'un seul agent",
+      "telemetrie": "retrouver l'étape fautive dans la trace"
+    },
+    "fiche": [
+      "noms et valeurs par défaut des trois plafonds",
+      "tableau des outils : subagents, agent teams, dynamic workflows",
+      "configuration avec l'Agent SDK et comptage de modelUsage",
+      "fork",
+      "liste complète des pannes entre agents",
+      "exemple de rapport en JSON",
+      "disponibilité du conseiller",
+      "hooks SubagentStart et SubagentStop"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Rien à signaler",
+      "mot": "Le problème",
+      "dit": [
+        "Le Raclette Palace envoie son fromage dans douze pays. Chaque mois, des agents vérifient si les règles sur le lait cru ont changé.",
+        "Ce mois-ci, le rapport est clair et bien écrit. Espagne : rien à signaler.",
+        "Trois semaines plus tard, deux cents meules sont bloquées à la frontière espagnole. La règle avait changé.",
+        "Albert relit le rapport : aucune erreur, aucune alerte.",
+        "Alors, qui a menti ?"
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "items": [
+            {
+              "qui": "Le rapport",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Espagne : rien à signaler.",
+              "a": "Ce mois ci"
+            },
+            {
+              "qui": "La douane",
+              "cote": "g",
+              "c": "rose",
+              "txt": "200 meules bloquées. La règle a changé.",
+              "a": "Trois semaines plus"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "12 pays à surveiller",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce mois ci"
+        },
+        {
+          "t": "gros",
+          "txt": "Qui a menti ?",
+          "c": "jaune",
+          "a": "Alors qui a"
+        }
+      ]
+    },
+    {
+      "titre": "La rédaction",
+      "mot": "Context isolation",
+      "couvre": [
+        "l-idee-en-un-exemple"
+      ],
+      "dit": [
+        "Imagine la rédaction d'un journal.",
+        "Une rédactrice en chef a douze sujets. Si elle lit tout elle-même, son bureau disparaît sous les papiers, et elle finit par confondre l'Espagne et le Portugal.",
+        "Alors elle envoie des reporters. Chacun part dans un pays, lit trois cents pages, et revient avec une seule.",
+        "Les trois cents pages restent là-bas. Sur son bureau, il n'y a que douze feuilles. C'est la context isolation.",
+        "La rédactrice, c'est l'orchestrateur : un Claude qui distribue. Chaque reporter est un subagent : un autre Claude, avec son propre bureau."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Alors elle envoie",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Orchestrateur",
+              "sous": "la rédactrice en chef",
+              "a": "Alors elle envoie"
+            },
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "Subagents",
+              "sous": "chacun lit 300 pages",
+              "a": "Chacun part dans"
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "nom": "Rapports",
+              "sous": "une page chacun",
+              "a": "et revient avec"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Douze sujets, un seul bureau",
+          "c": "jaune",
+          "a": "",
+          "fin": "Alors elle envoie"
+        },
+        {
+          "t": "terme",
+          "txt": "Context isolation",
+          "sous": "3 600 pages lues, 12 sur le bureau",
+          "c": "turq",
+          "a": "C'est la context"
+        }
+      ]
+    },
+    {
+      "titre": "Pourquoi envoyer quelqu'un",
+      "mot": "Raisons de déléguer",
+      "couvre": [
+        "les-trois-raisons-valables"
+      ],
+      "dit": [
+        "On n'envoie pas un reporter pour le plaisir. Il y a trois bonnes raisons.",
+        "Il y a beaucoup à lire, et peu à rapporter. C'est la meilleure.",
+        "Les sujets ne dépendent pas les uns des autres : on peut les suivre en même temps.",
+        "Ou il faut deux caractères opposés : une plume chaleureuse pour écrire, et un relecteur sévère.",
+        "Sinon, reste seul. Certaines équipes ont passé des mois à monter une rédaction, pour découvrir qu'une meilleure consigne à un seul agent faisait aussi bien."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il y a beaucoup",
+          "items": [
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "Lire beaucoup",
+              "txt": "Rapporter peu",
+              "a": "Il y a beaucoup"
+            },
+            {
+              "g": "fourche",
+              "c": "violet",
+              "titre": "En parallèle",
+              "txt": "Sujets indépendants",
+              "a": "Les sujets ne"
+            },
+            {
+              "g": "loupe",
+              "c": "rose",
+              "titre": "Un autre regard",
+              "txt": "Écrire, ou critiquer",
+              "a": "Ou il faut"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pourquoi envoyer quelqu'un ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il y a beaucoup"
+        },
+        {
+          "t": "pastilles",
+          "a": "Sinon reste seul",
+          "items": [
+            {
+              "txt": "Sinon : un seul agent, mieux guidé",
+              "c": "jaune",
+              "a": "Sinon reste seul"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Où couper",
+      "mot": "Découpage",
+      "couvre": [
+        "ou-couper"
+      ],
+      "dit": [
+        "Reste à répartir le travail. Et là, il y a un piège séduisant.",
+        "On imite une entreprise : un reporter prépare les questions, un autre pose les questions, un troisième écrit.",
+        "Mais le troisième n'était pas à l'interview. Il écrit à partir d'un résumé de résumé.",
+        "Coupe plutôt par sujet. Un pays, un reporter, du début à la fin.",
+        "La règle : ce qui a besoin des mêmes informations reste ensemble.",
+        "Et si l'article sur les prix a besoin des chiffres de l'Espagne, il part après. Sinon, il les invente."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "On imite une",
+          "fin": "Coupe plutôt par",
+          "items": [
+            {
+              "g": "question",
+              "c": "rose",
+              "nom": "Prépare",
+              "a": "On imite une"
+            },
+            {
+              "g": "casque",
+              "c": "rose",
+              "nom": "Interroge",
+              "a": "un autre pose"
+            },
+            {
+              "g": "plume",
+              "c": "rose",
+              "nom": "Écrit",
+              "sous": "sans y avoir été",
+              "a": "un troisième écrit"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Comment répartir le travail ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "On imite une"
+        },
+        {
+          "t": "rang",
+          "a": "Coupe plutôt par",
+          "items": [
+            {
+              "g": "carte",
+              "c": "turq",
+              "nom": "Espagne",
+              "sous": "de A à Z",
+              "a": "Coupe plutôt par"
+            },
+            {
+              "g": "carte",
+              "c": "violet",
+              "nom": "Portugal",
+              "sous": "de A à Z",
+              "a": "Coupe plutôt par"
+            },
+            {
+              "g": "carte",
+              "c": "jaune",
+              "nom": "Italie",
+              "sous": "de A à Z",
+              "a": "Coupe plutôt par"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "La règle ce",
+          "items": [
+            {
+              "txt": "Mêmes informations : on ne coupe pas",
+              "c": "turq",
+              "a": "La règle ce"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La feuille de mission",
+      "mot": "Brief",
+      "couvre": [
+        "le-brief-d-un-subagent"
+      ],
+      "dit": [
+        "Un reporter part sans rien savoir. Il n'a pas assisté à la réunion. Tout ce qu'il connaît, c'est sa feuille de mission : le brief.",
+        "Cherche les nouveautés en Espagne. Avec ça, il rapportera n'importe quoi.",
+        "Alors on précise. Ce qu'on cherche, et pour quoi faire : les règles sur le lait cru, publiées en novembre.",
+        "Ce que font les autres : le Portugal, quelqu'un s'en occupe.",
+        "Où regarder : le journal officiel.",
+        "Et quand s'arrêter : quinze recherches, et si une porte est fermée, tu le dis.",
+        "Cette dernière ligne a l'air banale. C'est elle qui aurait sauvé les deux cents meules."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Que sait un reporter qui part ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "c'est sa feuille"
+        },
+        {
+          "t": "cartes",
+          "a": "Alors on précise",
+          "items": [
+            {
+              "g": "cible",
+              "c": "turq",
+              "titre": "Le but",
+              "txt": "Lait cru, novembre",
+              "a": "Ce qu'on cherche"
+            },
+            {
+              "g": "fourche",
+              "c": "violet",
+              "titre": "Les autres",
+              "txt": "Le Portugal est pris",
+              "a": "Ce que font"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Les sources",
+              "txt": "Le journal officiel",
+              "a": "Où regarder le"
+            },
+            {
+              "g": "porte",
+              "c": "rose",
+              "titre": "L'arrêt",
+              "txt": "15 recherches, et dis ce qui bloque",
+              "a": "Et quand s'arrêter"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Brief",
+          "sous": "tout ce que le subagent sait",
+          "c": "jaune",
+          "a": "c'est sa feuille"
+        }
+      ]
+    },
+    {
+      "titre": "La porte fermée",
+      "mot": "Échec silencieux",
+      "dit": [
+        "Albert ouvre le carnet du reporter espagnol. Et voilà ce qu'il découvre.",
+        "Le site officiel lui a refusé l'entrée. Il a essayé deux fois, puis il a écrit : je n'ai rien trouvé.",
+        "Il n'a pas menti. Mais rien trouvé, et pas pu chercher, ce n'est pas du tout la même chose.",
+        "La rédactrice, elle, a lu : rien de nouveau. Et elle l'a recopié, avec une très belle phrase.",
+        "C'est la panne à craindre dans une équipe d'agents : l'échec silencieux."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Le site officiel",
+          "items": [
+            {
+              "g": "porte",
+              "c": "rose",
+              "nom": "Site fermé",
+              "sous": "accès refusé",
+              "a": "Le site officiel"
+            },
+            {
+              "g": "feuille",
+              "c": "jaune",
+              "nom": "« Rien trouvé »",
+              "a": "je n'ai rien"
+            },
+            {
+              "g": "livre",
+              "c": "turq",
+              "nom": "« Rien de nouveau »",
+              "sous": "dans le rapport",
+              "a": "La rédactrice elle"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que dit le carnet ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le site officiel"
+        },
+        {
+          "t": "terme",
+          "txt": "Échec silencieux",
+          "sous": "« rien trouvé » ou « pas pu chercher » ?",
+          "c": "rose",
+          "a": "l'échec silencieux"
+        }
+      ]
+    },
+    {
+      "titre": "Compter les copies",
+      "mot": "Synthèse",
+      "couvre": [
+        "la-synthese-et-la-communication",
+        "couper-la-propagation"
+      ],
+      "dit": [
+        "Albert ne change ni le modèle, ni les reporters. Il change la feuille à rendre.",
+        "En haut, une case obligatoire : complet, partiel, ou échec. Et la liste des sites vraiment consultés.",
+        "Ensuite, avant d'écrire quoi que ce soit, le code compte. Douze pays demandés. Combien de rapports complets ? Onze.",
+        "Le douzième s'affiche en haut de la page, en rouge. On ne le devine pas.",
+        "Et chaque affirmation arrive avec sa source. Si deux reporters se contredisent, on relit les sources. On ne vote pas : celui qui est seul a parfois raison."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Ensuite avant d'écrire",
+          "large": true,
+          "titre": "Avant de résumer, on compte",
+          "items": [
+            {
+              "nom": "Partis",
+              "c": "violet",
+              "v": 100,
+              "txt": "12",
+              "a": "Douze pays demandés"
+            },
+            {
+              "nom": "Rentrés",
+              "c": "turq",
+              "v": 92,
+              "txt": "11",
+              "a": "Combien de rapports"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "En haut une",
+          "fin": "Ensuite avant d'écrire",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "Complet",
+              "a": "En haut une"
+            },
+            {
+              "g": "balance",
+              "c": "jaune",
+              "nom": "Partiel",
+              "a": "partiel ou échec"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Échec",
+              "a": "partiel ou échec"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La même équipe, une autre feuille",
+          "c": "jaune",
+          "a": "",
+          "fin": "En haut une"
+        },
+        {
+          "t": "pastilles",
+          "a": "Le douzième s'affiche",
+          "items": [
+            {
+              "txt": "Espagne : échec, à refaire",
+              "c": "rose",
+              "a": "Le douzième s'affiche"
+            },
+            {
+              "txt": "Une affirmation, une source",
+              "c": "turq",
+              "a": "Et chaque affirmation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Attendre ou pas",
+      "mot": "Fan-out",
+      "couvre": [
+        "la-hierarchie-et-le-flux-de-controle",
+        "les-outils-actuels"
+      ],
+      "dit": [
+        "Les douze reporters partent en même temps. C'est un fan-out.",
+        "Le plus simple, c'est d'attendre que tout le monde rentre. Mais si l'Italie traîne, les onze autres patientent.",
+        "Alors on fixe une heure limite. Passé l'heure, on relance, ou on publie en écrivant : il manque l'Italie.",
+        "On peut aussi travailler au fil des retours. C'est plus rapide, et plus risqué : si le premier article est faux, tout ce qu'on a bâti dessus est à refaire.",
+        "Commence donc par attendre.",
+        "Et qui distribue les sujets ? Claude, s'il faut les découvrir. Mais pour des centaines de sujets semblables, prends un script : lui n'oublie pas le numéro {vingt-sept|27}."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le plus simple",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "turq",
+              "titre": "Attendre tout le monde",
+              "txt": "Simple, au rythme du plus lent",
+              "a": "Le plus simple"
+            },
+            {
+              "g": "eclair",
+              "c": "rose",
+              "titre": "Au fil des retours",
+              "txt": "Rapide, mais une erreur se propage",
+              "a": "On peut aussi"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Fan-out",
+          "sous": "tout le monde part en même temps",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "pastilles",
+          "a": "Alors on fixe",
+          "items": [
+            {
+              "txt": "Une heure limite, et on dit qui manque",
+              "c": "jaune",
+              "a": "Alors on fixe"
+            },
+            {
+              "txt": "Des centaines de sujets : un script",
+              "c": "turq",
+              "a": "Mais pour des"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Mille reporters",
+      "mot": "Plafonds de subagents",
+      "dit": [
+        "Et si chaque reporter embauchait dix assistants, qui en embauchent dix à leur tour ?",
+        "Dix, puis cent, puis mille. Onze cent dix personnes, pour un article.",
+        "Il faut donc trois limites, et aucune ne remplace les autres.",
+        "La profondeur : un reporter n'embauche personne.",
+        "Le nombre en même temps : cinq dehors, pas plus. Ça évite la cohue, mais ça ne réduit pas la facture : les autres partiront plus tard.",
+        "Et la dépense : à cinq dollars, on rentre tous."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Et si chacun embauchait ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Dix puis cent"
+        },
+        {
+          "t": "barres",
+          "a": "Dix puis cent",
+          "fin": "La profondeur un",
+          "large": true,
+          "titre": "Chacun embauche dix personnes, sur trois niveaux",
+          "items": [
+            {
+              "nom": "N1",
+              "c": "turq",
+              "v": 4,
+              "txt": "10",
+              "a": "Dix puis cent"
+            },
+            {
+              "nom": "N2",
+              "c": "jaune",
+              "v": 14,
+              "txt": "100",
+              "a": "puis cent puis"
+            },
+            {
+              "nom": "N3",
+              "c": "rose",
+              "v": 100,
+              "txt": "1 000",
+              "a": "puis mille"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "La profondeur un",
+          "items": [
+            {
+              "g": "echelle",
+              "c": "turq",
+              "titre": "Profondeur",
+              "txt": "Un seul niveau",
+              "a": "La profondeur un"
+            },
+            {
+              "g": "ruche",
+              "c": "violet",
+              "titre": "En même temps",
+              "txt": "5 à la fois",
+              "a": "Le nombre en"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Dépense",
+              "txt": "5 $, puis on arrête",
+              "a": "Et la dépense"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Qui signe ?",
+      "mot": "Approbations",
+      "couvre": [
+        "les-approbations-humaines-dans-la-hierarchie"
+      ],
+      "dit": [
+        "Un jour, un reporter veut commander un guide à deux cents euros. La rédactrice lui répond : vas-y, Léon est d'accord.",
+        "Sauf que Léon n'a rien dit. Un agent peut transmettre une phrase. Il ne peut pas signer à la place de quelqu'un.",
+        "L'accord vient de la personne, sur l'achat exact, et c'est le programme qui le vérifie.",
+        "Et si un site piégé glisse un ordre dans un article, c'est pareil : un rapport informe, il ne commande pas.",
+        "Le plus sûr, c'est que les reporters lisent, et qu'un seul agisse."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "L'accord vient de",
+          "items": [
+            {
+              "qui": "Un subagent",
+              "cote": "g",
+              "c": "violet",
+              "txt": "J'achète ce guide, 200 € ?",
+              "a": ""
+            },
+            {
+              "qui": "L'orchestrateur",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Vas-y, Léon est d'accord.",
+              "a": "La rédactrice lui",
+              "mal": "sauf que"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "L'accord vient de",
+          "items": [
+            {
+              "g": "badge",
+              "c": "turq",
+              "titre": "L'accord",
+              "txt": "Léon, pour cet achat précis",
+              "a": "L'accord vient de"
+            },
+            {
+              "g": "feuille",
+              "c": "rose",
+              "titre": "Le rapport",
+              "txt": "Il informe, il ne commande pas",
+              "a": "Et si un"
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "titre": "Les droits",
+              "txt": "Tous lisent, un seul agit",
+              "a": "Le plus sûr"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le prix d'une rédaction",
+      "mot": "Coût et advisor",
+      "couvre": [
+        "ce-que-ca-coute",
+        "quand-rester-a-un-seul-agent"
+      ],
+      "dit": [
+        "Une rédaction, ça se paie. Pour le même travail, compte trois à dix fois plus de tokens qu'un agent seul.",
+        "Chacun lit ses consignes, redécouvre le sujet, et écrit un rapport qu'il faut encore relire.",
+        "Donc, si tout tient sur un seul bureau, ou si tout le monde corrige la même page, garde une seule personne.",
+        "Il lui manque du jugement, de temps en temps ? Donne-lui un numéro à appeler. Un modèle rapide fait tout le travail, et il consulte un modèle plus fort pour les deux ou trois décisions difficiles. C'est un advisor, un conseiller.",
+        "La rédactrice confie le travail. Le conseiller, lui, donne juste son avis."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "fin": "Il lui manque",
+          "large": true,
+          "titre": "Tokens, pour le même travail",
+          "items": [
+            {
+              "nom": "Seul",
+              "c": "turq",
+              "v": 10,
+              "txt": "× 1",
+              "a": ""
+            },
+            {
+              "nom": "Équipe",
+              "c": "rose",
+              "v": 100,
+              "txt": "× 3 à 10",
+              "a": "compte trois à"
+            }
+          ]
+        },
+        {
+          "t": "chaine",
+          "a": "Il lui manque",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "turq",
+              "nom": "Modèle rapide",
+              "sous": "fait tout le travail",
+              "a": "Il lui manque"
+            },
+            {
+              "g": "telephone",
+              "c": "jaune",
+              "nom": "Un appel",
+              "sous": "sur 2 ou 3 décisions",
+              "a": "Donne lui un"
+            },
+            {
+              "g": "ampoule",
+              "c": "violet",
+              "nom": "Modèle fort",
+              "sous": "donne son avis",
+              "a": "et il consulte"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Advisor",
+          "sous": "un conseiller, pas un chef",
+          "c": "violet",
+          "a": "C'est un advisor"
+        }
+      ]
+    },
+    {
+      "titre": "Remonter la piste",
+      "mot": "Idempotency key",
+      "couvre": [
+        "les-pannes-entre-agents",
+        "diagnostiquer",
+        "reprendre-sans-tout-refaire",
+        "suivre-l-execution"
+      ],
+      "dit": [
+        "Et quand une information disparaît, on ne change pas de modèle au hasard. On remonte la piste, dans l'ordre.",
+        "Le sujet était dans la liste ? La mission était claire ? Le reporter a pu entrer ? Son rapport le dit ? La synthèse l'a gardé ?",
+        "Le premier non, c'est l'endroit à réparer. Pour l'Espagne, c'était la porte.",
+        "Ensuite, on ne renvoie pas les douze. Chaque rapport est rangé dès son arrivée, alors seul l'Espagnol repart.",
+        "Et si une action risque d'être faite deux fois, comme un achat, on lui colle un numéro unique : l'idempotency key. Le même numéro ne passe pas deux fois à la caisse."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Le sujet était",
+          "fin": "Ensuite on ne",
+          "items": [
+            {
+              "g": "liste",
+              "c": "turq",
+              "nom": "Liste",
+              "a": "Le sujet était"
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "nom": "Mission",
+              "a": "La mission était"
+            },
+            {
+              "g": "porte",
+              "c": "rose",
+              "nom": "Accès",
+              "sous": "le premier « non »",
+              "sousA": "Le premier non",
+              "a": "Le reporter a"
+            },
+            {
+              "g": "dossier",
+              "c": "violet",
+              "nom": "Rapport",
+              "a": "Son rapport le"
+            },
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Synthèse",
+              "a": "La synthèse l'a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Où l'information a-t-elle disparu ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le sujet était"
+        },
+        {
+          "t": "rang",
+          "a": "Ensuite on ne",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "turq",
+              "nom": "11 rapports",
+              "sous": "déjà rangés",
+              "a": "Ensuite on ne"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "nom": "Espagne",
+              "sous": "repart seule",
+              "a": "alors seul l'Espagnol"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Idempotency key",
+          "sous": "un numéro unique, jamais payé deux fois",
+          "c": "jaune",
+          "a": "l'idempotency key"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une équipe refait trois parties d'un site : la boutique, le compte client, les avis. Un agent planifie, un autre code, un troisième teste. Ils passent plus de temps à se réexpliquer le projet qu'à avancer.",
+        "Un : on ajoute un agent pour les coordonner.",
+        "Deux : on donne à chacun toute la conversation des autres.",
+        "Trois : un agent par partie du site, qui planifie, code et teste.",
+        "C'est la trois.",
+        "Toute la conversation, c'est tentant : plus de malentendu. Mais chacun se retrouve avec le bureau encombré qu'on voulait éviter.",
+        "Et un coordinateur de plus, c'est un résumé de plus. La boutique, elle, tient dans une seule tête."
+      ],
+      "silences": {
+        "Trois : un agent par partie du site, qui planifie, code et teste.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Trois parties d'un site. Un agent planifie, un code, un teste, et ils se réexpliquent tout.",
+          "options": [
+            {
+              "txt": "1. Ajouter un coordinateur",
+              "a": "Un on ajoute",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Partager toute la conversation",
+              "a": "Deux on donne",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Un agent par partie du site",
+              "a": "Trois un agent",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le mois suivant, le rapport est moins joli. En haut, une ligne rouge : Grèce, site inaccessible.",
+        "Léon appelle la Grèce. Et cette fois, aucune meule n'est bloquée.",
+        "Retiens la règle : découpe par contexte, écris un vrai brief, et compte ce qui revient."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Un rapport moins joli",
+          "c": "jaune",
+          "a": "",
+          "fin": "Grèce site inaccessible"
+        },
+        {
+          "t": "rang",
+          "a": "Grèce site inaccessible",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "attention",
+              "c": "rose",
+              "nom": "Grèce",
+              "sous": "site inaccessible",
+              "a": "Grèce site inaccessible"
+            },
+            {
+              "g": "camion",
+              "c": "turq",
+              "nom": "Les meules passent",
+              "a": "Et cette fois"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Découpe par contexte, écris un vrai brief, compte ce qui revient",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les reporters qui corrigent tous la même page, quand cette page est du code.",
+        "Le bureau qui disparaît sous les papiers.",
+        "Et la piste à remonter, pour la suivre sans y passer la nuit."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "ruche",
+              "c": "orange",
+              "vers": "flotte-parallele",
+              "titre": "Lancer une flotte d'agents sur du code",
+              "quoi": "Plusieurs reporters, une même page",
+              "a": "Les reporters qui"
+            },
+            {
+              "g": "pile",
+              "c": "violet",
+              "vers": "contexte-memoire",
+              "titre": "Contexte et mémoire d'un agent long",
+              "quoi": "Le bureau sous les papiers",
+              "a": "Le bureau qui"
+            },
+            {
+              "g": "loupe",
+              "c": "turq",
+              "vers": "telemetrie",
+              "titre": "Télémétrie et instrumentation",
+              "quoi": "La piste à remonter",
+              "a": "Et la piste"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Racle ton potentiel"
+        }
+      ]
+    }
+  ]
+}

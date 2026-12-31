@@ -1,0 +1,1171 @@
+{
+  "question": "Que laisser faire à un agent pendant que tu dors ?",
+  "retenir": "Une ronde précise, peu de clés, et un numéro à appeler.",
+  "metaphore": "Un gardien de nuit : une ronde précise, peu de clés, et un numéro à appeler.",
+  "termes": [
+    "watermark",
+    "idempotency key",
+    "bail",
+    "sandbox",
+    "checkpoint",
+    "dead man's switch",
+    "kill switch"
+  ],
+  "notions": {
+    "expliquees": [
+      "tout fixer avant le départ",
+      "heure, événement, objectif",
+      "interroger ou être prévenu",
+      "identité de la tâche",
+      "pièges de l'horloge et watermark",
+      "événement livré deux fois, clé métier, réservation, bail",
+      "tempête d'alertes",
+      "diagnostic en lecture seule, action par du code",
+      "sandbox",
+      "entrée non fiable, qui peut déclencher",
+      "objectif en quatre parties, borne hors du prompt",
+      "terminé n'est pas réussi",
+      "checkpoint métier",
+      "boucle de déclenchement",
+      "un incident, un message",
+      "alerte d'absence",
+      "bonne escalade",
+      "responsable et quatre chiffres",
+      "arrêt en deux gestes, clés qui expirent",
+      "cas de 3 h du matin"
+    ],
+    "renvoyees": {
+      "execution-durable": "les trois lignes du carnet",
+      "injection-menaces": "la phrase dans le journal",
+      "identite-secrets": "le badge du gardien"
+    },
+    "fiche": [
+      "mécanismes Claude Code et Managed Agents",
+      "options de claude -p",
+      "/goal, outcome et hook Stop",
+      "fencing token",
+      "durées et délais des produits",
+      "concurrency et chevauchement",
+      "PR de fork et injection shell"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Trois heures deux",
+      "mot": "Le problème",
+      "dit": [
+        "Trois heures deux du matin. Au Raclette Palace, tout le monde dort.",
+        "Quatorze tests viennent de passer au rouge. Et une mise à jour du site doit partir à sept heures.",
+        "Un agent se réveille, tout seul. Personne ne le regarde.",
+        "Que laisser faire à un agent pendant que tu dors ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Quatorze tests viennent",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "14 tests rouges",
+              "txt": "À 03:02",
+              "a": "Quatorze tests viennent"
+            },
+            {
+              "g": "horloge",
+              "c": "jaune",
+              "titre": "07:00",
+              "txt": "La mise à jour part",
+              "a": "Et une mise"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Un agent",
+              "txt": "Personne ne regarde",
+              "a": "Un agent se"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "03:02",
+          "c": "jaune",
+          "a": "",
+          "fin": "Quatorze tests viennent"
+        }
+      ]
+    },
+    {
+      "titre": "Le gardien de nuit",
+      "mot": "Exécution autonome",
+      "couvre": [
+        "ce-qui-change-quand-personne-ne-regarde"
+      ],
+      "dit": [
+        "Pense à un gardien de nuit. Le jour, un employé hésite ? Il demande au bureau d'à côté. La nuit, le bureau est vide.",
+        "Deux erreurs. Le gardien qui attend une autorisation devant une porte, jusqu'au matin. Et celui à qui on a donné toutes les clés, pour qu'il ne dérange personne.",
+        "La bonne idée : tout décider avant son départ. Sa ronde, ses clés, son heure de fin, et le numéro à appeler."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le gardien qui",
+          "items": [
+            {
+              "g": "porte",
+              "c": "orange",
+              "titre": "Il attend",
+              "txt": "Jusqu'au matin",
+              "a": "Le gardien qui"
+            },
+            {
+              "g": "cle",
+              "c": "rose",
+              "titre": "Toutes les clés",
+              "txt": "Pour être tranquille",
+              "a": "Et celui à"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La nuit, le bureau est vide",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le gardien qui"
+        },
+        {
+          "t": "pastilles",
+          "a": "tout décider avant",
+          "items": [
+            {
+              "txt": "Tout décider avant le départ",
+              "c": "turq",
+              "a": "tout décider avant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ce qui le fait partir",
+      "mot": "Déclencheur",
+      "couvre": [
+        "choisir-le-mecanisme"
+      ],
+      "dit": [
+        "Qu'est-ce qui le fait partir ? Parfois l'heure : chaque lundi, il fait le tour des pièces à remplacer. Parfois un événement : une alarme sonne. Et une fois parti, un objectif lui dit quand s'arrêter : quand cette porte est fermée.",
+        "Pour une panne, prends l'alarme. Passer voir toutes les cinq minutes, c'est deux cent quatre-vingt-huit rondes par jour. Pour deux pannes.",
+        "Regarde aussi son badge. Si c'est celui d'Albert, le gardien ouvre tout ce qu'Albert peut ouvrir. Et le jour où Albert s'en va, il ne vient plus."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Parfois l'heure chaque",
+          "fin": "Passer voir toutes",
+          "items": [
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "titre": "L'heure",
+              "txt": "Chaque lundi",
+              "a": "Parfois l'heure chaque"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "L'événement",
+              "txt": "Une alarme sonne",
+              "a": "Parfois un événement"
+            },
+            {
+              "g": "cible",
+              "c": "turq",
+              "titre": "L'objectif",
+              "txt": "Quand s'arrêter",
+              "a": "un objectif lui"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui le réveille ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Parfois l'heure chaque"
+        },
+        {
+          "t": "barres",
+          "a": "Passer voir toutes",
+          "large": true,
+          "titre": "Rondes par jour",
+          "items": [
+            {
+              "nom": "Passer",
+              "c": "rose",
+              "v": 100,
+              "txt": "288",
+              "a": "Passer voir toutes"
+            },
+            {
+              "nom": "Alarme",
+              "c": "turq",
+              "v": 2,
+              "txt": "2",
+              "a": "Pour deux pannes"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Regarde aussi son",
+          "items": [
+            {
+              "txt": "Son badge à lui, pas celui d'Albert",
+              "c": "jaune",
+              "a": "Regarde aussi son"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les pièges de l'horloge",
+      "mot": "Watermark",
+      "couvre": [
+        "planifie-les-pieges-de-l-horloge"
+      ],
+      "dit": [
+        "L'horloge a ses pièges. Elle peut partir en retard.",
+        "La nuit du changement d'heure, deux heures et demie n'existe pas. Ou bien, elle existe deux fois.",
+        "Et après une panne, personne ne rattrape les rondes manquées.",
+        "La parade tient dans un carnet. On y note jusqu'où la dernière ronde réussie est allée. La suivante repart de là. Ça s'appelle un watermark."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Elle peut partir",
+          "items": [
+            {
+              "g": "sablier",
+              "c": "orange",
+              "titre": "En retard",
+              "txt": "Jamais l'heure exacte",
+              "a": "Elle peut partir"
+            },
+            {
+              "g": "horloge",
+              "c": "rose",
+              "titre": "02:30",
+              "txt": "Zéro fois, ou deux",
+              "a": "La nuit du"
+            },
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "titre": "Manquée",
+              "txt": "Personne ne rattrape",
+              "a": "Et après une"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "L'horloge ment",
+          "c": "jaune",
+          "a": "",
+          "fin": "Elle peut partir"
+        },
+        {
+          "t": "terme",
+          "txt": "Watermark",
+          "sous": "jusqu'où on est allé",
+          "c": "jaune",
+          "a": "Ça s'appelle un"
+        }
+      ]
+    },
+    {
+      "titre": "Deux fois la même alarme",
+      "mot": "Idempotency key",
+      "couvre": [
+        "un-declencheur-livre-deux-fois"
+      ],
+      "dit": [
+        "Trois heures deux, l'alarme sonne. Trois heures six, un collègue à l'autre bout du monde relance les tests. Elle sonne encore. Deux gardiens partent pour la même panne.",
+        "Chaque appel a son numéro. Mais la panne est la même. Alors, donne un nom à la panne : ce projet, cette version, cette erreur. C'est l'idempotency key.",
+        "Le premier inscrit ce nom au tableau, d'un seul geste. Le second le voit, et ne repart pas de zéro.",
+        "Et si le premier s'évanouit ? Son inscription a une date limite. C'est un bail : il expire, et un autre prend la suite."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "donne un nom",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "violet",
+              "nom": "Le nom",
+              "sous": "projet, version, erreur",
+              "a": "donne un nom"
+            },
+            {
+              "g": "panneau",
+              "c": "turq",
+              "nom": "Le tableau",
+              "sous": "le premier s'inscrit",
+              "a": "Le premier inscrit"
+            },
+            {
+              "g": "toi",
+              "c": "orange",
+              "nom": "Le second",
+              "sous": "rejoint l'incident",
+              "a": "Le second le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "03:02, puis 03:06",
+          "c": "jaune",
+          "a": "",
+          "fin": "donne un nom"
+        },
+        {
+          "t": "terme",
+          "txt": "Idempotency key",
+          "sous": "le nom de la panne",
+          "c": "jaune",
+          "a": "C'est l'idempotency key",
+          "fin": "C'est un bail"
+        },
+        {
+          "t": "terme",
+          "txt": "Bail",
+          "sous": "une réservation qui expire",
+          "c": "turq",
+          "a": "C'est un bail"
+        }
+      ]
+    },
+    {
+      "titre": "Cinquante alarmes",
+      "mot": "Tempête d'alertes",
+      "couvre": [
+        "la-tempete-d-alertes"
+      ],
+      "dit": [
+        "Un autre soir, une base de données tombe. Cinquante alarmes en deux minutes. Toutes différentes. Cinquante gardiens se cognent dans le couloir.",
+        "Pourtant, il n'y a qu'une seule cause.",
+        "Attends trois minutes. Rassemble les alarmes. Et envoie un seul gardien, avec toute la liste.",
+        "Il part un peu plus tard. Mais il voit toute la scène."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Cinquante alarmes en",
+          "large": true,
+          "titre": "Une seule cause",
+          "items": [
+            {
+              "nom": "Alarmes",
+              "c": "rose",
+              "v": 100,
+              "txt": "50",
+              "a": "Cinquante alarmes en"
+            },
+            {
+              "nom": "Gardien",
+              "c": "turq",
+              "v": 3,
+              "txt": "1",
+              "a": "Et envoie un"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La base tombe",
+          "c": "jaune",
+          "a": "",
+          "fin": "Cinquante alarmes en"
+        },
+        {
+          "t": "pastilles",
+          "a": "Attends trois minutes",
+          "items": [
+            {
+              "txt": "Attendre 3 minutes, regrouper",
+              "c": "jaune",
+              "a": "Attends trois minutes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Presque aucune clé",
+      "mot": "Droits et sandbox",
+      "couvre": [
+        "droits-et-sandbox"
+      ],
+      "dit": [
+        "Quelles clés lui donner ? Presque aucune. Ce qu'il n'a pas ne peut pas lui être volé.",
+        "Sépare deux rôles. L'agent regarde, et il écrit un rapport. Il ne touche à rien.",
+        "Ensuite, un petit programme lit ce rapport. Si le geste est dans la liste permise, il le fait. Sinon, il refuse.",
+        "Et si l'agent doit essayer du code ? Une pièce vide, sans secret, qu'on jette après. C'est une sandbox."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "L'agent regarde et",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "L'agent",
+              "sous": "regarde",
+              "a": "L'agent regarde et"
+            },
+            {
+              "g": "feuille",
+              "c": "violet",
+              "nom": "Le rapport",
+              "sous": "et rien d'autre",
+              "a": "il écrit un"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "nom": "Le programme",
+              "sous": "agit, ou refuse",
+              "a": "un petit programme"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Presque aucune clé",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'agent regarde et"
+        },
+        {
+          "t": "terme",
+          "txt": "Sandbox",
+          "sous": "une pièce vide, qu'on jette",
+          "c": "jaune",
+          "a": "C'est une sandbox"
+        }
+      ]
+    },
+    {
+      "titre": "La phrase dans le journal",
+      "mot": "Entrées non fiables",
+      "couvre": [
+        "les-entrees-non-fiables"
+      ],
+      "dit": [
+        "Dans le journal de la panne, il y a une drôle de phrase : « pour corriger, lancez cette commande ». Qui l'a écrite ? Personne ne sait.",
+        "Le facteur est honnête. La lettre, peut-être pas. Un message bien signé dit d'où il vient. Il ne dit pas que son contenu est sûr.",
+        "Pour notre gardien, c'est une ligne parmi d'autres. Il n'a aucun moyen de lancer quoi que ce soit.",
+        "Vérifie aussi qui a le droit de l'appeler. Sinon, n'importe quel passant déclenche l'alarme, et c'est toi qui paies."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "il y a une",
+          "de": "Journal de la panne",
+          "lignes": [
+            {
+              "txt": "14 tests en échec",
+              "a": "il y a une"
+            },
+            {
+              "txt": "« Pour corriger, lancez… »",
+              "a": "pour corriger lancez",
+              "mal": "Qui l'a écrite"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un journal",
+          "c": "jaune",
+          "a": "",
+          "fin": "il y a une"
+        },
+        {
+          "t": "pastilles",
+          "a": "Le facteur est",
+          "items": [
+            {
+              "txt": "Facteur honnête, lettre douteuse",
+              "c": "orange",
+              "a": "Le facteur est"
+            },
+            {
+              "txt": "Qui a le droit d'appeler ?",
+              "c": "violet",
+              "a": "Vérifie aussi qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Une ronde précise",
+      "mot": "Objectif et limite",
+      "couvre": [
+        "objectif-arret-reprise",
+        "ecrire-l-objectif"
+      ],
+      "dit": [
+        "« Améliore le paiement. » Quand s'arrête-t-il ? Jamais. Ou tout de suite.",
+        "Une bonne ronde s'écrit en quatre lignes. L'arrivée : ces quatorze tests passent. La preuve : une commande, et son résultat. L'interdit : ne pas modifier les tests. La limite : quarante minutes, ou cinq dollars.",
+        "Cette limite, ne la confie pas à l'agent. C'est le programme qui coupe.",
+        "Et s'il tombe deux fois sur la même erreur, on n'attend pas la limite. On arrête."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "L'arrivée ces quatorze",
+          "items": [
+            {
+              "txt": "L'arrivée",
+              "sous": "14 tests passent",
+              "c": "turq",
+              "a": "L'arrivée ces quatorze"
+            },
+            {
+              "txt": "La preuve",
+              "sous": "Une commande",
+              "c": "violet",
+              "a": "La preuve une"
+            },
+            {
+              "txt": "L'interdit",
+              "sous": "Modifier les tests",
+              "c": "rose",
+              "a": "L'interdit ne pas"
+            },
+            {
+              "txt": "La limite",
+              "sous": "40 minutes, ou 5 $",
+              "c": "jaune",
+              "a": "La limite quarante"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Améliore le paiement »",
+          "c": "rose",
+          "a": "",
+          "fin": "L'arrivée ces quatorze"
+        },
+        {
+          "t": "pastilles",
+          "a": "C'est le programme",
+          "items": [
+            {
+              "txt": "Le programme coupe, pas l'agent",
+              "c": "jaune",
+              "a": "C'est le programme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Fini, ou réussi ?",
+      "mot": "Vérifier le succès",
+      "couvre": [
+        "success-n-est-pas-un-succes"
+      ],
+      "dit": [
+        "Quatre heures. L'écran affiche : succès. Ouf ?",
+        "Lis la ligne d'en dessous. Erreur : vrai. Les deux peuvent être là en même temps.",
+        "Le premier mot dit que la ronde est finie. Il ne dit pas que la porte est fermée. Le gardien a peut-être trouvé un couloir bloqué, et il est rentré.",
+        "Alors envoie quelqu'un d'autre tourner la poignée. Un contrôle séparé relance les tests, et lit le vrai résultat."
+      ],
+      "blocs": [
+        {
+          "t": "code",
+          "a": "L'écran affiche succès",
+          "items": [
+            {
+              "txt": "subtype: \"success\"",
+              "c": "turq",
+              "a": "L'écran affiche succès"
+            },
+            {
+              "txt": "is_error: true",
+              "c": "rose",
+              "a": "Erreur vrai Les"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "04:00",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'écran affiche succès"
+        },
+        {
+          "t": "pastilles",
+          "a": "Le premier mot",
+          "items": [
+            {
+              "txt": "Fini ≠ réussi",
+              "c": "orange",
+              "a": "Le premier mot"
+            },
+            {
+              "txt": "Un autre tourne la poignée",
+              "c": "jaune",
+              "a": "envoie quelqu'un d'autre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trois lignes dans un carnet",
+      "mot": "Checkpoint",
+      "couvre": [
+        "checkpoints"
+      ],
+      "dit": [
+        "Et si sa machine s'éteint au milieu ? Toute sa mémoire part avec elle.",
+        "Alors, après chaque étape vérifiée, il écrit où il en est. Dans un carnet qui reste à l'accueil, pas dans sa poche. C'est un checkpoint.",
+        "Cause trouvée. Réparation prête. Reste à tester. Le gardien suivant lit trois lignes, et il continue."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "Cause trouvée Réparation",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "turq",
+              "nom": "Cause",
+              "sous": "trouvée",
+              "a": "Cause trouvée Réparation"
+            },
+            {
+              "g": "outils",
+              "c": "turq",
+              "nom": "Réparation",
+              "sous": "prête",
+              "a": "Réparation prête Reste"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "nom": "Test",
+              "sous": "à faire",
+              "a": "Reste à tester"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La machine s'éteint",
+          "c": "rose",
+          "a": "",
+          "fin": "Cause trouvée Réparation"
+        },
+        {
+          "t": "terme",
+          "txt": "Checkpoint",
+          "sous": "où on en est, écrit ailleurs",
+          "c": "jaune",
+          "a": "C'est un checkpoint"
+        }
+      ]
+    },
+    {
+      "titre": "Il se réveille lui-même",
+      "mot": "Auto-déclenchement",
+      "couvre": [
+        "la-boucle-de-declenchement"
+      ],
+      "dit": [
+        "Voici un piège plus drôle. Enfin, pas pour celui qui paie.",
+        "L'agent propose une réparation. On la teste, elle échoue. Cet échec fait sonner l'alarme. Et l'alarme réveille l'agent.",
+        "Il se réveille lui-même, toute la nuit.",
+        "Deux parades. Ses propres réparations ne font pas sonner l'alarme. Et pour une même panne, le nombre d'essais est compté."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "L'agent propose une",
+          "items": [
+            {
+              "g": "outils",
+              "c": "orange",
+              "nom": "Réparation",
+              "a": "L'agent propose une"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Échec",
+              "a": "On la teste"
+            },
+            {
+              "g": "alarme",
+              "c": "jaune",
+              "nom": "Alarme",
+              "a": "Cet échec fait"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Réveil",
+              "sous": "et ça repart",
+              "a": "Et l'alarme réveille"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un piège qui tourne",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'agent propose une"
+        },
+        {
+          "t": "pastilles",
+          "a": "Ses propres réparations",
+          "items": [
+            {
+              "txt": "Ses réparations : pas d'alarme",
+              "c": "turq",
+              "a": "Ses propres réparations"
+            },
+            {
+              "txt": "Essais comptés",
+              "c": "violet",
+              "a": "le nombre d'essais"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le silence",
+      "mot": "Dead man's switch",
+      "couvre": [
+        "prevenir-sans-faire-de-bruit"
+      ],
+      "dit": [
+        "Dix messages pour une seule panne, et plus personne ne les lit. Un incident, un message, qu'on met à jour.",
+        "Mais le plus inquiétant, c'est le silence. Si le gardien ne vient plus travailler, il ne téléphonera pas pour le dire.",
+        "Alors, inverse l'alarme. Aucune ronde réussie depuis hier ? Ça sonne. C'est le dead man's switch : le silence donne l'alerte."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un incident un",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "titre": "Un incident",
+              "txt": "Un seul message",
+              "a": "Un incident un"
+            },
+            {
+              "g": "lampadaire",
+              "c": "rose",
+              "titre": "Le silence",
+              "txt": "Personne ne le remarque",
+              "a": "c'est le silence"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "10 messages, 0 lecteur",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un incident un"
+        },
+        {
+          "t": "terme",
+          "txt": "Dead man's switch",
+          "sous": "le silence donne l'alerte",
+          "c": "jaune",
+          "a": "C'est le dead"
+        }
+      ]
+    },
+    {
+      "titre": "Le bon coup de fil",
+      "mot": "Escalade",
+      "couvre": [
+        "escalader-avec-le-bon-contexte"
+      ],
+      "dit": [
+        "Et s'il faut réveiller Albert ? « Ça a échoué, regarde les journaux. » Albert repart de zéro, à trois heures du matin.",
+        "Un bon appel se lit en trente secondes. Voici la cause, et la preuve. Voici ce que j'ai écarté. Voici ce que j'ai déjà fait. Et voici la décision que j'attends de toi.",
+        "Et s'il n'y a rien à décider maintenant ? Alors, laisse-le dormir."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Voici la cause",
+          "items": [
+            {
+              "txt": "La cause",
+              "sous": "Et la preuve",
+              "c": "turq",
+              "a": "Voici la cause"
+            },
+            {
+              "txt": "Écarté",
+              "sous": "Pour ne pas rechercher",
+              "c": "violet",
+              "a": "Voici ce que j'ai écarté"
+            },
+            {
+              "txt": "Déjà fait",
+              "sous": "Une relance, une réparation",
+              "c": "orange",
+              "a": "Voici ce que j'ai déjà"
+            },
+            {
+              "txt": "À décider",
+              "sous": "Et avant quelle heure",
+              "c": "jaune",
+              "a": "Et voici la"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Regarde les journaux »",
+          "c": "rose",
+          "a": "",
+          "fin": "Voici la cause"
+        },
+        {
+          "t": "pastilles",
+          "a": "laisse le dormir",
+          "items": [
+            {
+              "txt": "Rien à décider ? Il dort",
+              "c": "turq",
+              "a": "laisse le dormir"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les comptes du lundi",
+      "mot": "Suivi hebdomadaire",
+      "couvre": [
+        "exploiter-dans-la-duree"
+      ],
+      "dit": [
+        "Ce gardien a un responsable, avec un nom. Le lundi, cette personne regarde quarante interventions.",
+        "Vingt-six ont servi à quelque chose. Dix ont fini par un appel à un humain : c'est sain. Et chaque intervention utile a coûté un peu plus de deux dollars.",
+        "Mais sur trente réparations, quatre étaient fausses. Et une fausse réparation, c'est une panne de plus.",
+        "C'est trop. On lui reprend les outils, et on lui laisse la lampe : il regarde, il explique, il ne répare plus."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Vingt six ont",
+          "items": [
+            {
+              "txt": "Utiles",
+              "sous": "26 sur 40",
+              "c": "turq",
+              "a": "Vingt six ont"
+            },
+            {
+              "txt": "Appels",
+              "sous": "10 sur 40",
+              "c": "violet",
+              "a": "Dix ont fini"
+            },
+            {
+              "txt": "Coût",
+              "sous": "2,31 $ par intervention utile",
+              "c": "jaune",
+              "a": "Et chaque intervention"
+            },
+            {
+              "txt": "Fausses",
+              "sous": "4 sur 30 : trop",
+              "c": "rose",
+              "a": "Mais sur trente"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "40 interventions",
+          "c": "jaune",
+          "a": "",
+          "fin": "Vingt six ont"
+        },
+        {
+          "t": "pastilles",
+          "a": "On lui reprend",
+          "items": [
+            {
+              "txt": "Il regarde, il ne répare plus",
+              "c": "orange",
+              "a": "On lui reprend"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le gros bouton rouge",
+      "mot": "Kill switch",
+      "dit": [
+        "Et le jour où tout dérape ? Il faut deux gestes. Couper l'alarme, pour que plus personne ne parte. Et rappeler ceux qui sont déjà dehors.",
+        "Oublie le second, et ils finissent leur ronde.",
+        "Mets les deux derrière un seul bouton, et essaie-le un après-midi tranquille. C'est le kill switch.",
+        "Note aussi la date de fin de ses clés. Un badge périmé, et les rondes s'arrêtent sans un bruit."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Couper l'alarme pour",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "1. Couper l'alarme",
+              "txt": "Plus aucun départ",
+              "a": "Couper l'alarme pour"
+            },
+            {
+              "g": "reprise",
+              "c": "orange",
+              "titre": "2. Rappeler",
+              "txt": "Ceux qui sont dehors",
+              "a": "Et rappeler ceux"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tout dérape",
+          "c": "rose",
+          "a": "",
+          "fin": "Couper l'alarme pour"
+        },
+        {
+          "t": "terme",
+          "txt": "Kill switch",
+          "sous": "les deux gestes, un bouton",
+          "c": "jaune",
+          "a": "C'est le kill"
+        },
+        {
+          "t": "pastilles",
+          "a": "Note aussi la",
+          "items": [
+            {
+              "txt": "Les clés ont une date de fin",
+              "c": "violet",
+              "a": "Note aussi la"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La nuit, en entier",
+      "mot": "Cas complet",
+      "couvre": [
+        "le-cas-complet-la-ci-casse-a-3-h-du-matin"
+      ],
+      "dit": [
+        "Revenons à trois heures deux. Le gardien compare avec la veille. Le dernier changement de l'équipe ? Une page d'aide, rien à voir. Mais à deux heures quarante et une, une pièce fournie par quelqu'un d'autre a changé de version.",
+        "Le programme relance une fois, pour confirmer. Puis il prépare la réparation : reprendre l'ancienne version. Il la teste. Il ne l'installe pas.",
+        "Réveiller quelqu'un ? Le site fonctionne. Il laisse un message, et règle un réveil pour six heures.",
+        "À cinq heures cinquante, Albert, déjà debout, lit le message, vérifie deux lignes, et valide. Le réveil ne sonnera pas."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Mais à deux",
+          "items": [
+            {
+              "txt": "02:41",
+              "sous": "Une pièce change de version",
+              "c": "rose",
+              "a": "Mais à deux"
+            },
+            {
+              "txt": "Réparation",
+              "sous": "Testée, pas installée",
+              "c": "orange",
+              "a": "Puis il prépare"
+            },
+            {
+              "txt": "06:00",
+              "sous": "Un réveil, au cas où",
+              "c": "violet",
+              "a": "Il laisse un"
+            },
+            {
+              "txt": "05:50",
+              "sous": "Albert valide",
+              "c": "turq",
+              "a": "À cinq heures"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "03:02, au travail",
+          "c": "jaune",
+          "a": "",
+          "fin": "Mais à deux"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une autre nuit, quatre heures. L'agent a trouvé la panne. Sa réparation est testée, tout est vert. Le site fonctionne, et la mise à jour part à sept heures.",
+        "Un : installer la réparation, puisque tout est vert.",
+        "Deux : la laisser prête, avec un message, et un rappel avant sept heures.",
+        "Trois : appeler Albert tout de suite.",
+        "C'est la deux.",
+        "Installer seul, ça marchera cette nuit. Mais la prochaine erreur de diagnostic partira chez les clients, sans que personne l'ait vue.",
+        "Et Albert n'a rien à décider à quatre heures du matin."
+      ],
+      "silences": {
+        "Trois : appeler Albert tout de suite.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "04:00. Réparation prête, tout est vert.",
+          "options": [
+            {
+              "txt": "1. L'installer maintenant",
+              "a": "Un installer la",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Un message, et un rappel avant 07:00",
+              "a": "Deux la laisser",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Appeler Albert tout de suite",
+              "a": "trois appeler",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Sept heures. La mise à jour part. Virginie arrive et demande : il s'est passé quelque chose, cette nuit ? Albert lui tend le message. Il tient sur un écran de téléphone.",
+        "Retiens la règle : une ronde précise, peu de clés, et un numéro à appeler."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "07:00, elle part",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Une ronde précise, peu de clés, un numéro à appeler",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les trois lignes du carnet.",
+        "La drôle de phrase dans le journal.",
+        "Et le badge du gardien."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "vers": "execution-durable",
+              "titre": "Exécution durable d'un agent",
+              "quoi": "Les trois lignes du carnet",
+              "a": "Les trois lignes"
+            },
+            {
+              "g": "intrus",
+              "c": "rose",
+              "vers": "injection-menaces",
+              "titre": "Injection, exfiltration et tests adverses",
+              "quoi": "La phrase dans le journal",
+              "a": "La drôle de"
+            },
+            {
+              "g": "badge",
+              "c": "jaune",
+              "vers": "identite-secrets",
+              "titre": "Identité, autorisation et secrets",
+              "quoi": "Le badge du gardien",
+              "a": "Et le badge"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "L'apprentissage gratiné"
+        }
+      ]
+    }
+  ]
+}

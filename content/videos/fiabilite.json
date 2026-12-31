@@ -1,0 +1,969 @@
+{
+  "question": "Quand un appel échoue, faut-il rappeler ?",
+  "retenir": "Regarde pourquoi ça a échoué, rappelle doucement et peu de fois, et donne un numéro à tout ce qui ne doit arriver qu'une fois.",
+  "metaphore": "Un standard téléphonique occupé, qu'on rappelle en attendant un peu plus à chaque fois.",
+  "termes": [
+    "429",
+    "529",
+    "stop_reason",
+    "backoff",
+    "jitter",
+    "timeout",
+    "circuit breaker",
+    "fallback",
+    "refusal",
+    "idempotency key",
+    "saga"
+  ],
+  "notions": {
+    "expliquees": [
+      "échec visible et réponse inutilisable",
+      "429 contre 529, et les erreurs à corriger",
+      "stop_reason avant content",
+      "backoff, jitter, retry-after et arrêt",
+      "amplification des retries",
+      "timeout trop court et streaming",
+      "lire la trace",
+      "circuit breaker et fermeture par étapes",
+      "échelle de dégradation, fail open et fail closed",
+      "préparer un modèle de secours",
+      "refusal et recours borné",
+      "idempotency key fondée sur l'intention",
+      "options et saga"
+    ],
+    "renvoyees": {
+      "debit-capacite": "ne plus dépasser son quota",
+      "execution-durable": "reprendre après un arrêt",
+      "monitoring": "voir la panne avant les clients"
+    },
+    "fiche": [
+      "codes 429 détaillés",
+      "pause_turn et schema_enforcement_failed",
+      "réglages par défaut des SDK",
+      "seuil d'ouverture d'un circuit",
+      "parité entre plateformes",
+      "server-side fallback : catégories exclues",
+      "erreur au milieu d'un stream",
+      "réconciliation"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Le samedi de la raclette party",
+      "mot": "Le problème",
+      "dit": [
+        "Samedi, onze heures, jour de raclette party. L'assistant du Raclette Palace ne répond plus.",
+        "Albert avait prévu le coup : si ça échoue, on réessaie tout de suite. Autant de fois qu'il faut.",
+        "Résultat : mille clients qui réessaient en même temps, en boucle. Et la panne dure deux fois plus longtemps.",
+        "Alors, quand un appel échoue, faut-il rappeler ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Appels pendant la panne (exemple)",
+          "items": [
+            {
+              "nom": "Normal",
+              "c": "turq",
+              "v": 12,
+              "txt": "1",
+              "a": ""
+            },
+            {
+              "nom": "Rappels",
+              "c": "rose",
+              "v": 100,
+              "txt": "x 8",
+              "a": "Résultat mille clients"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Faut-il rappeler ?",
+          "c": "jaune",
+          "a": "Alors quand un"
+        }
+      ]
+    },
+    {
+      "titre": "Deux façons de rater",
+      "mot": "Familles d'échec",
+      "couvre": [
+        "deux-familles-d-echec",
+        "les-echecs-dans-un-http-200"
+      ],
+      "dit": [
+        "Pense à un standard téléphonique. Il y a deux façons de rater un appel.",
+        "La première : ça sonne occupé. Personne ne répond, et tu le sais tout de suite.",
+        "La deuxième est plus sournoise. Quelqu'un décroche, il commence à répondre, et il s'arrête au milieu d'une phrase. Pour ton tableau de bord, l'appel a réussi.",
+        "Claude te dit pourtant pourquoi il s'est arrêté. C'est dans {stop reason|stop_reason}. Lis-le toujours avant de lire la réponse.",
+        "S'il a manqué de longueur, allonge la limite. Si la fenêtre est pleine, enlève du contenu. Ce sont deux remèdes opposés, pour le même texte coupé."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Deux façons de rater",
+          "c": "jaune",
+          "a": "",
+          "fin": "La première ça"
+        },
+        {
+          "t": "cartes",
+          "a": "La première ça",
+          "fin": "S'il a manqué",
+          "items": [
+            {
+              "g": "telephone",
+              "c": "rose",
+              "titre": "Occupé",
+              "txt": "Tu le sais tout de suite",
+              "a": "La première ça"
+            },
+            {
+              "g": "texte",
+              "c": "jaune",
+              "titre": "Coupé au milieu",
+              "txt": "Semble réussi",
+              "a": "La deuxième est"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "stop_reason",
+          "sous": "pourquoi il s'est arrêté",
+          "c": "jaune",
+          "a": "C'est dans stop"
+        },
+        {
+          "t": "cartes",
+          "a": "S'il a manqué",
+          "items": [
+            {
+              "g": "regle",
+              "c": "turq",
+              "titre": "Limite atteinte",
+              "txt": "Allonge la limite",
+              "a": "S'il a manqué"
+            },
+            {
+              "g": "pile",
+              "c": "violet",
+              "titre": "Fenêtre pleine",
+              "txt": "Enlève du contenu",
+              "a": "Si la fenêtre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Occupé, mais pourquoi ?",
+      "mot": "Codes HTTP",
+      "couvre": [
+        "les-echecs-de-transport"
+      ],
+      "dit": [
+        "Revenons au standard occupé. Pourquoi l'est-il ?",
+        "Parce que toi, tu appelles trop. C'est le code {quatre cent vingt-neuf|429}. Attends, et espace tes appels.",
+        "Ou parce que tout le monde appelle en même temps. C'est le {cinq cent vingt-neuf|529}. Tu n'y es pour rien, et avoir un plus gros quota n'y changerait rien.",
+        "Ou alors, tu as fait un mauvais numéro : une demande mal écrite, une clé refusée. Là, tu peux rappeler cent fois. Il faut corriger."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pourquoi c'est occupé ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Parce que toi"
+        },
+        {
+          "t": "cartes",
+          "a": "Parce que toi",
+          "items": [
+            {
+              "g": "toi",
+              "c": "jaune",
+              "titre": "429",
+              "txt": "Tu appelles trop : attends",
+              "a": "Parce que toi"
+            },
+            {
+              "g": "nuage",
+              "c": "violet",
+              "titre": "529",
+              "txt": "Tout le monde appelle",
+              "a": "Ou parce que"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "400, 401…",
+              "txt": "Mauvais numéro : corrige",
+              "a": "Ou alors tu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Bien rappeler",
+      "mot": "Backoff et jitter",
+      "couvre": [
+        "reessayer-correctement"
+      ],
+      "dit": [
+        "Comment rappelle-t-on poliment ? On attend une seconde. Puis deux. Puis quatre. C'est le backoff.",
+        "Mais si mille clients attendent tous exactement quatre secondes, ils reviennent tous ensemble. Alors chacun ajoute un petit délai au hasard. C'est le jitter.",
+        "Si le standard te dit : rappelez dans vingt secondes, tu attends vingt secondes. Pas dix-neuf.",
+        "Et au bout de quelques essais, tu arrêtes.",
+        "Bonne nouvelle : les {s d k|SDK} officiels font déjà tout ça."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Attente avant de rappeler",
+          "items": [
+            {
+              "nom": "Essai 2",
+              "c": "turq",
+              "v": 25,
+              "txt": "1 s",
+              "a": "On attend une"
+            },
+            {
+              "nom": "Essai 3",
+              "c": "jaune",
+              "v": 50,
+              "txt": "2 s",
+              "a": "Puis deux"
+            },
+            {
+              "nom": "Essai 4",
+              "c": "orange",
+              "v": 100,
+              "txt": "4 s",
+              "a": "Puis quatre"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Backoff",
+          "sous": "attendre de plus en plus",
+          "c": "jaune",
+          "a": "C'est le backoff",
+          "fin": "C'est le jitter"
+        },
+        {
+          "t": "terme",
+          "txt": "Jitter",
+          "sous": "un peu de hasard pour chacun",
+          "c": "violet",
+          "a": "C'est le jitter",
+          "fin": "Bonne nouvelle les"
+        },
+        {
+          "t": "pastilles",
+          "a": "Bonne nouvelle les",
+          "items": [
+            {
+              "txt": "Le SDK le fait déjà",
+              "c": "turq",
+              "a": "Bonne nouvelle les"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Vingt-sept appels",
+      "mot": "Amplification",
+      "couvre": [
+        "l-amplification"
+      ],
+      "dit": [
+        "Justement. Albert, lui, avait ajouté sa propre boucle par-dessus. Et la gateway, devant, réessayait aussi.",
+        "Trois essais dans le {s d k|SDK}. Trois dans son code. Trois dans la gateway. Ça ne fait pas neuf. Ça se multiplie : vingt-sept appels, pour un seul client.",
+        "Réessaie à un seul endroit. Et fixe un temps maximum pour toute l'opération.",
+        "Attention aussi à Claude. S'il lit : erreur, il peut redemander l'outil de lui-même."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "code",
+              "c": "violet",
+              "nom": "SDK",
+              "sous": "3 essais",
+              "a": "Trois essais dans"
+            },
+            {
+              "g": "terminal",
+              "c": "jaune",
+              "nom": "Ton code",
+              "sous": "x 3",
+              "a": "Trois dans son"
+            },
+            {
+              "g": "porte",
+              "c": "orange",
+              "nom": "Gateway",
+              "sous": "x 3",
+              "a": "Trois dans la"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "nom": "27 appels",
+              "sous": "pour un client",
+              "a": "vingt sept appels"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois boucles empilées",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trois essais dans"
+        },
+        {
+          "t": "pastilles",
+          "a": "Réessaie à un",
+          "items": [
+            {
+              "txt": "Un seul endroit réessaie",
+              "c": "turq",
+              "a": "Réessaie à un"
+            },
+            {
+              "txt": "Un temps maximum",
+              "c": "jaune",
+              "a": "Et fixe un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Raccrocher trop tôt",
+      "mot": "Timeout",
+      "couvre": [
+        "le-timeout-trop-court"
+      ],
+      "dit": [
+        "Autre erreur : raccrocher trop tôt. Claude a besoin de quarante-cinq secondes pour un long rapport. Le programme coupe à trente. C'est un timeout.",
+        "Et il recommence de zéro. Puis il coupe à trente. Il ne verra jamais la fin.",
+        "Demande plutôt la réponse au fil de l'eau, en streaming. Tant que ça parle, tu restes en ligne. Tu ne raccroches que si le silence dure."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Un long rapport",
+          "items": [
+            {
+              "nom": "Besoin",
+              "c": "turq",
+              "v": 100,
+              "txt": "45 s",
+              "a": ""
+            },
+            {
+              "nom": "Coupé",
+              "c": "rose",
+              "v": 67,
+              "txt": "30 s",
+              "a": "Le programme coupe"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Timeout",
+          "sous": "raccrocher après un délai",
+          "c": "rose",
+          "a": "C'est un timeout",
+          "fin": "Demande plutôt la"
+        },
+        {
+          "t": "pastilles",
+          "a": "Demande plutôt la",
+          "items": [
+            {
+              "txt": "Streaming : surveiller le silence",
+              "c": "jaune",
+              "a": "Demande plutôt la"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Écouter la ligne",
+      "mot": "Lire la trace",
+      "couvre": [
+        "lire-la-trace-avant-de-choisir-le-remede"
+      ],
+      "dit": [
+        "Donc avant de choisir un remède, écoute la ligne. La trace donne des indices.",
+        "Tout s'arrête pile à trente secondes ? Ce n'est pas le hasard, c'est un timeout.",
+        "Des erreurs par paquets, alors que tu n'utilises que la moitié de ton quota ? Tu envoies tout d'un coup. Étale.",
+        "Une seule erreur, et l'action faite deux fois ? Quelqu'un a rejoué l'appel."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Écoute la ligne",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tout s'arrête pile"
+        },
+        {
+          "t": "lignes",
+          "a": "Tout s'arrête pile",
+          "items": [
+            {
+              "c": "rose",
+              "txt": "30,0 s pile",
+              "sous": "Un timeout coupe",
+              "a": "Tout s'arrête pile"
+            },
+            {
+              "c": "jaune",
+              "txt": "Par paquets",
+              "sous": "Envois à étaler",
+              "a": "Des erreurs par"
+            },
+            {
+              "c": "violet",
+              "txt": "Fait deux fois",
+              "sous": "Appel rejoué",
+              "a": "et l'action faite"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Arrêter d'appeler",
+      "mot": "Circuit breaker",
+      "couvre": [
+        "circuit-breaker-et-degradation"
+      ],
+      "dit": [
+        "Et si le standard est en panne pour de bon ? Chaque client attend trois minutes, pour rien.",
+        "Chez toi, quand il y a un court-circuit, le disjoncteur saute. Ici, pareil : si la moitié des appels échouent, on arrête d'appeler pendant un moment. C'est le circuit breaker.",
+        "Les clients ont tout de suite la réponse de secours. Et le service en panne peut souffler.",
+        "Pour rétablir, vas-y doucement. Un pour cent des appels, puis dix, puis tous.",
+        "Et un disjoncteur par service : si la météo tombe, on ne coupe pas toute la maison."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Trois minutes d'attente, pour rien",
+          "c": "rose",
+          "a": "",
+          "fin": "si la moitié"
+        },
+        {
+          "t": "chaine",
+          "a": "si la moitié",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "rose",
+              "nom": "Trop d'échecs",
+              "sous": "la moitié",
+              "a": "si la moitié"
+            },
+            {
+              "g": "pause",
+              "c": "jaune",
+              "nom": "On coupe",
+              "sous": "un moment",
+              "a": "on arrête d'appeler"
+            },
+            {
+              "g": "jauge",
+              "c": "turq",
+              "nom": "On rétablit",
+              "sous": "1 %, 10 %, tout",
+              "a": "Pour rétablir vas"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Circuit breaker",
+          "sous": "un disjoncteur pour les appels",
+          "c": "jaune",
+          "a": "C'est le circuit"
+        }
+      ]
+    },
+    {
+      "titre": "Sans Claude, on fait quoi ?",
+      "mot": "Mode dégradé",
+      "dit": [
+        "Pendant ce temps, qu'est-ce qu'on montre au client ? Ça se décide avant la panne, pas pendant.",
+        "Virginie écrit une échelle. D'abord, un autre modèle. Sinon, une réponse déjà prête. Sinon, un humain.",
+        "Pour un petit résumé sur une page, on affiche la page sans lui, tant pis.",
+        "Mais si Claude vérifie un paiement ? Alors le paiement attend. Un confort peut sauter. Un contrôle, jamais."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "D'abord un autre",
+          "fin": "Pour un petit",
+          "items": [
+            {
+              "g": "claude",
+              "c": "jaune",
+              "nom": "Autre modèle",
+              "sous": "d'abord",
+              "a": "D'abord un autre"
+            },
+            {
+              "g": "feuille",
+              "c": "violet",
+              "nom": "Réponse prête",
+              "sous": "sinon",
+              "a": "Sinon une réponse"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Un humain",
+              "sous": "enfin",
+              "a": "Sinon un humain"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Décider avant la panne",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord un autre"
+        },
+        {
+          "t": "cartes",
+          "a": "Pour un petit",
+          "items": [
+            {
+              "g": "ampoule",
+              "c": "turq",
+              "titre": "Un confort",
+              "txt": "Peut sauter",
+              "a": "Pour un petit"
+            },
+            {
+              "g": "cadenas",
+              "c": "rose",
+              "titre": "Un contrôle",
+              "txt": "On attend",
+              "a": "Mais si Claude"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le remplaçant",
+      "mot": "Fallback",
+      "couvre": [
+        "basculer-vers-un-autre-modele-ou-une-autre-plateforme"
+      ],
+      "dit": [
+        "Ce modèle de secours, c'est le fallback. Un remplaçant. Et un remplaçant qui n'a jamais joué, le jour du match, il rate.",
+        "Le prompt n'a pas été réglé pour lui. Certaines options n'existent pas chez lui. Et il ne connaît pas l'histoire : le cache repart de zéro, donc d'un coup, tu consommes beaucoup plus de quota.",
+        "Alors fais-le jouer tous les jours. Un à cinq pour cent des vraies demandes, avec les mêmes tests.",
+        "Et vérifie qu'il a le droit de jouer : les mêmes données, dans la même région."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le prompt n'a",
+          "items": [
+            {
+              "g": "texte",
+              "c": "rose",
+              "titre": "Le prompt",
+              "txt": "Réglé pour un autre",
+              "a": "Le prompt n'a"
+            },
+            {
+              "g": "outils",
+              "c": "orange",
+              "titre": "Les options",
+              "txt": "Pas toutes là",
+              "a": "Certaines options n'existent"
+            },
+            {
+              "g": "jauge",
+              "c": "violet",
+              "titre": "Le cache",
+              "txt": "Repart de zéro",
+              "a": "le cache repart"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Fallback",
+          "sous": "le remplaçant",
+          "c": "jaune",
+          "a": "",
+          "fin": "Alors fais le"
+        },
+        {
+          "t": "pastilles",
+          "a": "Alors fais le",
+          "items": [
+            {
+              "txt": "1 à 5 % des vraies demandes, tous les jours",
+              "c": "turq",
+              "a": "Alors fais le"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Il a dit non",
+      "mot": "Refusal",
+      "couvre": [
+        "les-refusals-ont-leur-propre-mecanisme"
+      ],
+      "dit": [
+        "Un autre cas, qui n'est pas une panne. Claude décroche, et refuse de répondre. C'est un refusal.",
+        "Rappeler le même numéro donnera le même non. Si la demande est normale, essaie un autre modèle, une fois. L'API sait le faire toute seule.",
+        "Mais ne fais pas le tour de tous les modèles jusqu'à ce que l'un accepte. Ça, c'est contourner une sécurité.",
+        "Et attention : ce secours-là ne sert qu'aux refus. Il ne te protège pas d'une panne."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Refus",
+              "sous": "pas une panne",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "jaune",
+              "nom": "Un autre modèle",
+              "sous": "une seule fois",
+              "a": "essaie un autre"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Sinon, un humain",
+              "sous": "message clair",
+              "a": "Mais ne fais"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Refusal",
+          "sous": "Claude décline la demande",
+          "c": "rose",
+          "a": "C'est un refusal"
+        }
+      ]
+    },
+    {
+      "titre": "Remboursé deux fois",
+      "mot": "Idempotency key",
+      "couvre": [
+        "l-effet-en-double-apres-un-timeout"
+      ],
+      "dit": [
+        "Le plus dangereux maintenant. L'agent rembourse monsieur Moreau. Et la ligne coupe avant la réponse.",
+        "Est-ce que le remboursement est parti ? On ne sait pas. Rappeler, c'est risquer de payer deux fois. Ne pas rappeler, c'est risquer de ne jamais payer.",
+        "La solution : donner un numéro à l'opération. Remboursement, commande {quarante-deux dix|4210}. Et la banque garde ce numéro.",
+        "Si on rappelle avec le même, elle répond : déjà fait. C'est l'idempotency key."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Parti, ou pas parti ?",
+          "c": "rose",
+          "a": "",
+          "fin": "Remboursement commande"
+        },
+        {
+          "t": "fil",
+          "a": "Remboursement commande",
+          "items": [
+            {
+              "qui": "L'agent",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Remboursement, commande 4210.",
+              "a": "Remboursement commande"
+            },
+            {
+              "qui": "L'agent, encore",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Remboursement, commande 4210.",
+              "a": "Si on rappelle"
+            },
+            {
+              "qui": "La banque",
+              "cote": "d",
+              "c": "jaune",
+              "txt": "Déjà fait.",
+              "a": "elle répond déjà"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Idempotency key",
+          "sous": "un numéro par opération",
+          "c": "jaune",
+          "a": "C'est l'idempotency key"
+        }
+      ]
+    },
+    {
+      "titre": "Le bon numéro",
+      "mot": "Choix de la clé",
+      "couvre": [
+        "bien-choisir-la-cle"
+      ],
+      "dit": [
+        "Encore faut-il choisir le bon numéro. Un numéro tiré au hasard à chaque essai ? La banque croit que tout est nouveau.",
+        "Le numéro que Claude donne à son appel d'outil ? Mieux. Mais si Claude redemande, il en donne un autre.",
+        "Le bon, c'est celui de l'intention : rembourser telle commande. Il ne change jamais.",
+        "Ton code le fabrique, et la banque le vérifie. Écrire à Claude : ne rembourse pas deux fois, ça ne suffit pas. Le réseau ne lit pas les consignes."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Un numéro tiré",
+          "items": [
+            {
+              "c": "rose",
+              "txt": "Au hasard",
+              "sous": "Tout semble nouveau",
+              "a": "Un numéro tiré"
+            },
+            {
+              "c": "orange",
+              "txt": "L'appel d'outil",
+              "sous": "Change si Claude redemande",
+              "a": "Le numéro que"
+            },
+            {
+              "c": "turq",
+              "txt": "L'intention",
+              "sous": "rembourser:4210",
+              "a": "Le bon c'est"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Quel numéro choisir ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un numéro tiré"
+        }
+      ]
+    },
+    {
+      "titre": "Tout, ou rien",
+      "mot": "Saga",
+      "couvre": [
+        "plusieurs-services-tout-ou-rien"
+      ],
+      "dit": [
+        "Et quand il faut réussir plusieurs choses ensemble ? Un vol, un hôtel, une voiture. Si l'hôtel dit non après le paiement du vol, le billet ne sert à rien.",
+        "Commence par poser des options gratuites, partout. Trois oui ? On confirme tout. Un seul non ? On relâche les autres.",
+        "S'il n'y a pas d'option, garde pour la fin ce qui ne s'annule pas. Et prévois comment défaire chaque étape. Cette suite s'appelle une saga. C'est ton code qui la tient, pas l'agent."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "colis",
+              "c": "violet",
+              "titre": "Le vol",
+              "txt": "Option posée",
+              "a": ""
+            },
+            {
+              "g": "maison",
+              "c": "rose",
+              "titre": "L'hôtel",
+              "txt": "Et s'il dit non ?",
+              "a": ""
+            },
+            {
+              "g": "camion",
+              "c": "turq",
+              "titre": "La voiture",
+              "txt": "Option posée",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Saga",
+          "sous": "chaque étape sait se défaire",
+          "c": "jaune",
+          "a": "Cette suite s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Lundi matin, l'API répond {cinq cent vingt-neuf|529} depuis dix minutes. Le Raclette Palace n'utilise que cinq pour cent de son quota.",
+        "Un : on arrête d'appeler un moment, et on passe au modèle de secours, testé chaque semaine.",
+        "Deux : on demande un quota plus élevé.",
+        "Trois : on réessaie toutes les secondes, jusqu'à ce que ça passe.",
+        "C'est la un.",
+        "La deux est tentante, on se dit qu'on manque de place. Mais un {cinq cent vingt-neuf|529} ne parle pas de toi. Le service est débordé pour tout le monde.",
+        "Et rappeler toutes les secondes, c'est ajouter du monde dans la file."
+      ],
+      "silences": {
+        "Trois : on réessaie toutes les secondes, jusqu'à ce que ça passe.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Des 529 depuis 10 minutes, avec 5 % du quota utilisé.",
+          "options": [
+            {
+              "txt": "1. Couper, passer au secours testé",
+              "a": "Un on arrête",
+              "on": "C'est la un"
+            },
+            {
+              "txt": "2. Demander plus de quota",
+              "a": "Deux on demande",
+              "mal": "C'est la un"
+            },
+            {
+              "txt": "3. Réessayer chaque seconde",
+              "a": "Trois on réessaie",
+              "mal": "C'est la un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le samedi suivant, nouvelle surcharge. Cette fois, le secours prend le relais en une seconde. Personne ne s'en rend compte, et personne n'est remboursé deux fois.",
+        "Retiens la règle : regarde pourquoi ça a échoué, rappelle doucement et peu de fois, et donne un numéro à tout ce qui ne doit arriver qu'une fois."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Le secours prend le relais",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Regarde pourquoi, rappelle doucement, numérote l'irréversible",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le quota, et comment ne plus le dépasser.",
+        "La ligne coupée, et comment reprendre là où on s'est arrêté.",
+        "Et la panne, pour la voir avant les clients."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "vers": "debit-capacite",
+              "titre": "Débit, quotas et planification de capacité",
+              "quoi": "Le quota",
+              "a": "Le quota et"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "vers": "execution-durable",
+              "titre": "Exécution durable d'un agent",
+              "quoi": "La ligne coupée",
+              "a": "La ligne coupée"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "vers": "monitoring",
+              "titre": "Supervision, SLO et analyse de traces à grande échelle",
+              "quoi": "La panne",
+              "a": "Et la panne"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Fonds pour apprendre"
+        }
+      ]
+    }
+  ]
+}

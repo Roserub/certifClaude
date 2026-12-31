@@ -1,0 +1,1056 @@
+{
+  "question": "De quoi faut-il avoir peur en premier ?",
+  "retenir": "Commence par ce qui est grave et ne se répare pas, et compte seulement les protections que tu as testées.",
+  "metaphore": "La carte des risques d'une maison : ce qui arrive souvent, ce qui coûte cher.",
+  "termes": [
+    "surface d'attaque",
+    "hallucination",
+    "denial of wallet",
+    "noisy neighbor",
+    "supply chain",
+    "slopsquatting",
+    "risque brut",
+    "risque résiduel",
+    "registre"
+  ],
+  "notions": {
+    "expliquees": [
+      "scénario : source, événement, conséquence",
+      "surface d'attaque",
+      "pannes silencieuses",
+      "validation machinale",
+      "amplification et épuisement du budget",
+      "voisin bruyant, plafond par client",
+      "plafond ferme ou indicatif",
+      "dépendances qui changent seules",
+      "paquet inventé",
+      "dépendance à un fournisseur et plan B testé",
+      "probabilité, impact, détection",
+      "qui peut déclencher",
+      "risque brut et résiduel",
+      "irréversible d'abord",
+      "éviter, réduire, transférer, accepter",
+      "responsable, indicateur, déclencheur"
+    ],
+    "renvoyees": {
+      "injection-menaces": "la facture piégée",
+      "config-entreprise": "ce qu'on installe",
+      "monitoring": "l'alarme"
+    },
+    "fiche": [
+      "tableau complet des modes de panne",
+      "maxTurns et maxBudgetUsd",
+      "serverUrl et serverCommand",
+      "opérateurs des plateformes",
+      "NIST : Govern, Map, Measure, Manage",
+      "registre complet à huit lignes"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Huit peurs, deux chantiers",
+      "mot": "Le problème",
+      "dit": [
+        "Le Raclette Palace confie ses factures à un agent. Avant de le lancer, l'équipe note tout ce qui pourrait mal tourner. Huit idées.",
+        "Albert a peur des pirates. Léon a peur des erreurs. Virginie a peur de la facture.",
+        "Et ce mois-ci, ils n'ont le temps d'en traiter que deux.",
+        "Alors, de quoi faut-il avoir peur en premier ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "albert a",
+          "items": [
+            {
+              "g": "intrus",
+              "c": "rose",
+              "titre": "Albert",
+              "txt": "Les pirates",
+              "a": "albert a"
+            },
+            {
+              "g": "croix",
+              "c": "violet",
+              "titre": "Léon",
+              "txt": "Les erreurs",
+              "a": "leon a"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Virginie",
+              "txt": "La facture",
+              "a": "virginie a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Huit peurs",
+          "c": "jaune",
+          "a": "",
+          "fin": "albert a"
+        },
+        {
+          "t": "gros",
+          "txt": "Laquelle d'abord ?",
+          "c": "jaune",
+          "a": "Alors de quoi"
+        }
+      ]
+    },
+    {
+      "titre": "L'ampoule et l'incendie",
+      "mot": "Fréquence et gravité",
+      "dit": [
+        "Pense à ta maison. Une ampoule grille tous les mois. Un incendie, peut-être jamais.",
+        "Pourtant, tu n'as pas de détecteur d'ampoule. Tu as un détecteur de fumée.",
+        "Sans y penser, tu as pesé deux choses : est-ce que ça arrive souvent, et est-ce que ça se répare.",
+        "Pour un agent, on fait pareil. Mais on l'écrit."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Une ampoule grille",
+          "items": [
+            {
+              "g": "ampoule",
+              "c": "jaune",
+              "titre": "L'ampoule",
+              "txt": "Souvent, sans gravité",
+              "a": "Une ampoule grille"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "L'incendie",
+              "txt": "Rare, tout est perdu",
+              "a": "Un incendie peut"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ta maison",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une ampoule grille"
+        },
+        {
+          "t": "pastilles",
+          "a": "est ce que ça arrive",
+          "items": [
+            {
+              "txt": "Souvent ?",
+              "c": "jaune",
+              "a": "est ce que ça arrive"
+            },
+            {
+              "txt": "Réparable ?",
+              "c": "rose",
+              "a": "est ce que ça se"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Raconte l'accident",
+      "mot": "Registre",
+      "couvre": [
+        "ecrire-un-risque-qu-on-peut-classer"
+      ],
+      "dit": [
+        "Albert écrit sur le tableau : piratage, risque élevé. Personne ne sait quoi en faire.",
+        "Raconte plutôt l'accident, en trois temps. Qui le provoque : un faux fournisseur envoie une facture piégée. Ce qui se passe : l'agent change le numéro de compte. Ce qu'on perd : quarante mille euros, partis pour de bon.",
+        "Maintenant, tout le monde voit où couper. Le numéro de compte ne doit jamais venir de la facture.",
+        "Un risque, c'est une petite histoire. Et toutes ces histoires vont dans un seul cahier : le registre."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Qui le provoque",
+          "items": [
+            {
+              "g": "intrus",
+              "c": "rose",
+              "nom": "Qui",
+              "sous": "un faux fournisseur",
+              "a": "Qui le provoque"
+            },
+            {
+              "g": "eclair",
+              "c": "jaune",
+              "nom": "Quoi",
+              "sous": "le compte est changé",
+              "a": "Ce qui se"
+            },
+            {
+              "g": "piece",
+              "c": "violet",
+              "nom": "La perte",
+              "sous": "40 000 €",
+              "a": "Ce qu'on perd"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Piratage : élevé »",
+          "c": "rose",
+          "a": "",
+          "fin": "Qui le provoque"
+        },
+        {
+          "t": "terme",
+          "txt": "Registre",
+          "sous": "le cahier de toutes ces histoires",
+          "c": "jaune",
+          "a": "le registre"
+        }
+      ]
+    },
+    {
+      "titre": "Les portes et les fenêtres",
+      "mot": "Surface d'attaque",
+      "couvre": [
+        "famille-1-la-surface-d-attaque"
+      ],
+      "dit": [
+        "Où trouver ces histoires ? Fais le tour de la maison, en quatre étapes. D'abord, les portes et les fenêtres.",
+        "Pour un agent, une fenêtre, c'est chaque texte qu'il lit : un mail, un document, une page web. Une porte, c'est chaque chose qu'il peut faire.",
+        "L'ensemble s'appelle la surface d'attaque.",
+        "Devant chaque fenêtre, demande : un inconnu peut-il écrire ici ? Si oui, elle mérite une histoire dans le cahier."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Pour un agent une",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "rose",
+              "titre": "Une fenêtre",
+              "txt": "Ce qu'il lit",
+              "a": "Pour un agent une"
+            },
+            {
+              "g": "porte",
+              "c": "jaune",
+              "titre": "Une porte",
+              "txt": "Ce qu'il peut faire",
+              "a": "Une porte c'est"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le tour de la maison",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pour un agent une"
+        },
+        {
+          "t": "terme",
+          "txt": "Surface d'attaque",
+          "sous": "tout ce qu'il lit, tout ce qu'il fait",
+          "c": "jaune",
+          "a": "s'appelle la surface"
+        }
+      ]
+    },
+    {
+      "titre": "La fuite sous le plancher",
+      "mot": "Hallucination",
+      "couvre": [
+        "famille-2-les-modes-de-panne-propres-aux-llm"
+      ],
+      "dit": [
+        "Deuxième étape : ce qui casse sans bruit. Un tuyau qui éclate, tu l'entends. Une fuite sous le plancher, tu la découvres six mois plus tard.",
+        "Un logiciel classique éclate : il affiche une erreur. Claude, lui, peut inventer une clause de contrat avec une belle assurance. C'est une hallucination. Et tous les voyants restent verts.",
+        "Autre fuite : l'agent devait faire cinq gestes. Il en a fait trois. Personne ne le dit.",
+        "Alors, pour chaque panne, demande : comment on l'apprendrait, et combien de temps après ? Si la réponse est « par un client, dans trois semaines », le risque monte."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un tuyau qui",
+          "fin": "Un logiciel classique",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "orange",
+              "titre": "Le tuyau éclate",
+              "txt": "Tu l'entends",
+              "a": "Un tuyau qui"
+            },
+            {
+              "g": "robinet",
+              "c": "rose",
+              "titre": "La fuite cachée",
+              "txt": "Six mois plus tard",
+              "a": "Une fuite sous"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ce qui casse sans bruit",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un tuyau qui"
+        },
+        {
+          "t": "cartes",
+          "a": "Un logiciel classique",
+          "items": [
+            {
+              "g": "serveur",
+              "c": "orange",
+              "titre": "Un logiciel",
+              "txt": "Il affiche une erreur",
+              "a": "Un logiciel classique"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "titre": "Claude",
+              "txt": "Il invente, avec assurance",
+              "a": "Claude lui peut"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Hallucination",
+          "sous": "une invention dite avec assurance",
+          "c": "jaune",
+          "a": "C'est une hallucination"
+        },
+        {
+          "t": "pastilles",
+          "a": "comment on l'apprendrait",
+          "items": [
+            {
+              "txt": "Qui nous l'apprend, et quand ?",
+              "c": "turq",
+              "a": "comment on l'apprendrait"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le gardien qui dort",
+      "mot": "Fatigue de validation",
+      "dit": [
+        "Mais une comptable relit chaque paiement, dit Virginie. On est tranquilles.",
+        "Elle en voit cinq cents par jour. Au début, elle lit. Au bout d'un mois, elle clique. Quatre-vingt-dix-neuf pour cent d'accords.",
+        "Est-ce que tout est juste, ou est-ce que personne ne lit ? Le chiffre ne le dit pas.",
+        "Un gardien qui dort n'est pas une protection. C'est un risque de plus, à écrire dans le cahier. Pour le savoir, glisse une fausse facture de temps en temps, et regarde si elle l'attrape."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Quatre vingt dix neuf",
+          "large": true,
+          "titre": "Paiements acceptés",
+          "items": [
+            {
+              "nom": "Oui",
+              "c": "jaune",
+              "v": 99,
+              "txt": "99 %",
+              "a": "Quatre vingt dix neuf"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Quelqu'un relit »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Quatre vingt dix neuf"
+        },
+        {
+          "t": "pastilles",
+          "a": "Est ce que tout",
+          "items": [
+            {
+              "txt": "Tout est juste ?",
+              "c": "turq",
+              "a": "Est ce que tout"
+            },
+            {
+              "txt": "Ou personne ne lit ?",
+              "c": "rose",
+              "a": "ou est ce que personne"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le robinet ouvert",
+      "mot": "Denial of wallet",
+      "couvre": [
+        "famille-3-l-epuisement-de-tokens-et-de-quota"
+      ],
+      "dit": [
+        "Troisième étape : le robinet qu'on laisse ouvert.",
+        "Un visiteur envoie une petite phrase : compare tous les contrats, clause par clause. Cinquante tokens.",
+        "L'agent ouvre un document, puis un autre. À chaque tour, il relit tout depuis le début. Vingt tours plus tard, il a lu deux millions de tokens.",
+        "La phrase n'a rien coûté au visiteur. Le reste, c'est pour toi. Vider le portefeuille de quelqu'un comme ça, on appelle ça un denial of wallet.",
+        "Et dix demandes par minute, ça ne protège pas. Compte les tokens, pas les demandes."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Cinquante tokens",
+          "large": true,
+          "titre": "En tokens",
+          "items": [
+            {
+              "nom": "Reçu",
+              "c": "turq",
+              "v": 1,
+              "txt": "50",
+              "a": "Cinquante tokens"
+            },
+            {
+              "nom": "Lu",
+              "c": "rose",
+              "v": 100,
+              "txt": "2,1 M",
+              "a": "il a lu deux"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le robinet ouvert",
+          "c": "jaune",
+          "a": "",
+          "fin": "Cinquante tokens"
+        },
+        {
+          "t": "terme",
+          "txt": "Denial of wallet",
+          "sous": "vider ton portefeuille",
+          "c": "jaune",
+          "a": "un denial of"
+        }
+      ]
+    },
+    {
+      "titre": "Le voisin qui prend tout",
+      "mot": "Noisy neighbor",
+      "dit": [
+        "Le même robinet peut gêner les autres. Un immeuble, une seule arrivée d'eau. Le voisin remplit sa piscine, et ta douche s'arrête.",
+        "Tous tes clients partagent la même réserve de tokens. Un seul trop gourmand, et les autres reçoivent un refus. C'est le noisy neighbor, le voisin bruyant.",
+        "Donne donc un compteur à chaque appartement : un plafond par client. Et un plafond ferme, que ton programme applique. Demander à Claude de faire attention, ça aide, mais ça ne coupe pas l'eau.",
+        "Garde la vanne générale pour le dernier recours. Si elle est seule, un seul visiteur malveillant suffit à couper l'eau à tout l'immeuble."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Donne donc un",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "turq",
+              "titre": "Un compteur par client",
+              "txt": "D'abord",
+              "a": "Donne donc un"
+            },
+            {
+              "g": "robinet",
+              "c": "rose",
+              "titre": "La vanne générale",
+              "txt": "En dernier recours",
+              "a": "Garde la vanne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une seule arrivée d'eau",
+          "c": "jaune",
+          "a": "",
+          "fin": "Donne donc un"
+        },
+        {
+          "t": "terme",
+          "txt": "Noisy neighbor",
+          "sous": "le voisin qui prend tout",
+          "c": "jaune",
+          "a": "C'est le noisy"
+        }
+      ]
+    },
+    {
+      "titre": "Les briques des autres",
+      "mot": "Supply chain",
+      "couvre": [
+        "famille-4-dependances-et-supply-chain"
+      ],
+      "dit": [
+        "Quatrième étape : les briques que tu n'as pas fabriquées. Le modèle, les bibliothèques, les services branchés, les Skills. C'est la supply chain.",
+        "Le piège, c'est qu'elles peuvent changer pendant que tu dors. Tu n'as rien touché, et ton agent se comporte autrement ce matin.",
+        "Fais donc comme pour des travaux : vérifie d'où vient la brique, lis la notice, et garde exactement ce modèle-là. Aucun remplacement sans ton accord.",
+        "Et parfois, Claude te conseille une brique qui n'existe pas. Un malin a vu l'erreur, et il a mis en vente une fausse brique à ce nom. C'est le slopsquatting. N'achète que dans ton propre magasin."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "vérifie d'où vient",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "violet",
+              "nom": "L'origine",
+              "sous": "qui l'a faite ?",
+              "a": "vérifie d'où vient"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "nom": "La notice",
+              "sous": "tout lire",
+              "a": "lis la notice"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "nom": "Figée",
+              "sous": "cette version",
+              "a": "et garde exactement"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Supply chain",
+          "sous": "les briques des autres",
+          "c": "jaune",
+          "a": "C'est la supply",
+          "fin": "Et parfois Claude"
+        },
+        {
+          "t": "gros",
+          "txt": "Elles changent sans toi",
+          "c": "jaune",
+          "a": "",
+          "fin": "vérifie d'où vient"
+        },
+        {
+          "t": "terme",
+          "txt": "Slopsquatting",
+          "sous": "un paquet inventé, puis piégé",
+          "c": "rose",
+          "a": "C'est le slopsquatting"
+        }
+      ]
+    },
+    {
+      "titre": "Un seul fournisseur",
+      "mot": "Fournisseur unique",
+      "couvre": [
+        "la-concentration-sur-un-fournisseur"
+      ],
+      "dit": [
+        "Et si le fournisseur du modèle tombe en panne ? Tout s'arrête le même jour.",
+        "Albert propose un deuxième magasin. Attention : deux enseignes peuvent avoir le même entrepôt. Vérifie qui est derrière.",
+        "Un plan de secours jamais essayé, c'est un extincteur vide. Fais l'exercice.",
+        "Et parfois, le plus simple suffit : les factures attendent dans une file, et on en saisit quelques-unes à la main. Virginie peut aussi accepter deux heures d'arrêt. À condition de l'écrire."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "deux enseignes peuvent",
+          "items": [
+            {
+              "g": "usine",
+              "c": "orange",
+              "titre": "Même entrepôt ?",
+              "txt": "Qui est derrière",
+              "a": "deux enseignes peuvent"
+            },
+            {
+              "g": "reprise",
+              "c": "rose",
+              "titre": "Déjà essayé ?",
+              "txt": "Sinon, il ne compte pas",
+              "a": "Un plan de"
+            },
+            {
+              "g": "sablier",
+              "c": "turq",
+              "titre": "Sans IA",
+              "txt": "Une file, et la main",
+              "a": "les factures attendent"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tout s'arrête le même jour",
+          "c": "jaune",
+          "a": "",
+          "fin": "deux enseignes peuvent"
+        }
+      ]
+    },
+    {
+      "titre": "Trois notes",
+      "mot": "Notation",
+      "couvre": [
+        "classer-la-methode"
+      ],
+      "dit": [
+        "Le tour est fini. Il faut classer. Donne à chaque histoire trois notes, de un à cinq.",
+        "Est-ce que ça arrive souvent ? Est-ce que ça fait mal ? Et est-ce qu'on met longtemps à s'en rendre compte ?",
+        "Multiplie les trois. La facture piégée : quatre, fois cinq, fois quatre. Quatre-vingts.",
+        "Et mettez-vous d'accord avant sur ce que vaut un cinq. Sinon, chacun a le sien."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "Est ce que ça arrive",
+          "items": [
+            {
+              "g": "calendrier",
+              "c": "jaune",
+              "nom": "Souvent ?",
+              "sous": "4",
+              "a": "Est ce que ça arrive"
+            },
+            {
+              "g": "eclair",
+              "c": "rose",
+              "nom": "Grave ?",
+              "sous": "5",
+              "a": "Est ce que ça fait"
+            },
+            {
+              "g": "oeil",
+              "c": "violet",
+              "nom": "Caché ?",
+              "sous": "4",
+              "a": "est ce qu'on met"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois notes",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est ce que ça arrive"
+        },
+        {
+          "t": "gros",
+          "txt": "4 × 5 × 4 = 80",
+          "c": "jaune",
+          "a": "La facture piégée quatre"
+        }
+      ]
+    },
+    {
+      "titre": "Qui a la clé ?",
+      "mot": "Exposition",
+      "dit": [
+        "Ça arrive souvent ? Mais l'agent n'est même pas lancé, dit Léon. On n'en sait rien.",
+        "Demande plutôt : qui peut le provoquer ?",
+        "Premier cas : n'importe quel visiteur, sans compte, peut essayer cent fois d'obtenir un faux remboursement. L'argent part, il ne revient pas. Vingt.",
+        "Second cas : deux administrateurs peuvent effacer l'index de recherche. Ça fait plus peur en réunion. Mais ils sont deux, on les connaît, et une sauvegarde le remet en place. Trois.",
+        "La porte ouverte sur la rue passe devant."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Vingt",
+          "large": true,
+          "titre": "Souvent × grave",
+          "items": [
+            {
+              "nom": "La rue",
+              "c": "rose",
+              "v": 100,
+              "txt": "20",
+              "a": "Vingt"
+            },
+            {
+              "nom": "Bureau",
+              "c": "turq",
+              "v": 15,
+              "txt": "3",
+              "a": "Trois La porte"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui peut le provoquer ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Vingt"
+        }
+      ]
+    },
+    {
+      "titre": "Avant et après",
+      "mot": "Risque résiduel",
+      "dit": [
+        "Maintenant, note une seconde fois, avec tes protections en place.",
+        "Sans rien, la facture piégée vaut quatre-vingts. C'est le risque brut. Mais Albert prend désormais le numéro de compte dans le fichier des fournisseurs. Elle tombe à dix. C'est ce qui reste : le risque résiduel.",
+        "La comptable qui clique sans lire partait de plus bas, soixante. Elle ne descend qu'à trente. C'est elle, la priorité.",
+        "Et ne compte que les protections en place, et testées. Celle qu'on installera au printemps vaut zéro."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Sans rien la",
+          "large": true,
+          "titre": "Facture piégée",
+          "fin": "La comptable qui",
+          "items": [
+            {
+              "nom": "Brut",
+              "c": "rose",
+              "v": 100,
+              "txt": "80",
+              "a": "Sans rien la"
+            },
+            {
+              "nom": "Reste",
+              "c": "turq",
+              "v": 12,
+              "txt": "10",
+              "a": "Elle tombe à"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On note deux fois",
+          "c": "jaune",
+          "a": "",
+          "fin": "Sans rien la"
+        },
+        {
+          "t": "pastilles",
+          "a": "C'est le risque",
+          "fin": "La comptable qui",
+          "items": [
+            {
+              "txt": "Risque brut",
+              "c": "rose",
+              "a": "C'est le risque"
+            },
+            {
+              "txt": "Risque résiduel",
+              "c": "turq",
+              "a": "le risque résiduel"
+            }
+          ]
+        },
+        {
+          "t": "barres",
+          "a": "La comptable qui",
+          "large": true,
+          "titre": "La comptable clique",
+          "items": [
+            {
+              "nom": "Brut",
+              "c": "rose",
+              "v": 75,
+              "txt": "60",
+              "a": "La comptable qui"
+            },
+            {
+              "nom": "Reste",
+              "c": "jaune",
+              "v": 38,
+              "txt": "30",
+              "a": "Elle ne descend"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le piège du calcul",
+      "mot": "Limites du score",
+      "dit": [
+        "Un dernier piège. Deux histoires ont exactement la même note : vingt.",
+        "La première est une gêne. Elle arrive toutes les semaines, on la voit tout de suite, on la répare en une heure.",
+        "La seconde n'arrive presque jamais. Mais elle est grave, on met des mois à la voir, et rien ne la répare.",
+        "La note est la même. Le détecteur de fumée passe quand même avant l'ampoule. Ce qui est grave et définitif monte en haut de la liste."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La première est",
+          "items": [
+            {
+              "g": "ampoule",
+              "c": "jaune",
+              "titre": "20 : la gêne",
+              "txt": "Réparée en une heure",
+              "a": "La première est"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "20 : le drame",
+              "txt": "Rien ne le répare",
+              "a": "La seconde n'arrive"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "20 = 20 ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "La première est"
+        },
+        {
+          "t": "gros",
+          "txt": "Le définitif d'abord",
+          "c": "jaune",
+          "a": "Ce qui est"
+        }
+      ]
+    },
+    {
+      "titre": "Quatre réponses",
+      "mot": "Traiter le risque",
+      "dit": [
+        "Et que faire d'un risque ? Prends la cheminée du salon.",
+        "Tu peux poser une grille : tu réduis. Prendre une assurance : tu transfères. Te dire que ça ira, et l'écrire avec une date pour en reparler : tu acceptes.",
+        "Et il y a la réponse qu'on oublie : tu ne t'en sers jamais, alors tu la bouches. Tu évites.",
+        "Si l'agent n'a pas besoin de faire des virements, retire-lui l'outil. La ligne disparaît du cahier."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Tu peux poser",
+          "items": [
+            {
+              "g": "barriere",
+              "c": "turq",
+              "titre": "Réduire",
+              "txt": "Une grille",
+              "a": "Tu peux poser"
+            },
+            {
+              "g": "bouclier",
+              "c": "violet",
+              "titre": "Transférer",
+              "txt": "Une assurance",
+              "a": "Prendre une assurance"
+            },
+            {
+              "g": "plume",
+              "c": "jaune",
+              "titre": "Accepter",
+              "txt": "Par écrit, avec une date",
+              "a": "Te dire que"
+            },
+            {
+              "g": "mur",
+              "c": "rose",
+              "titre": "Éviter",
+              "txt": "On la bouche",
+              "a": "tu ne t'en"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La cheminée du salon",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu peux poser"
+        }
+      ]
+    },
+    {
+      "titre": "Un cahier vivant",
+      "mot": "Registre vivant",
+      "couvre": [
+        "faire-vivre-le-registre"
+      ],
+      "dit": [
+        "Un cahier rempli une fois, puis rangé, ne protège personne.",
+        "À chaque ligne, écris un nom : qui s'en occupe. Un signe : ce qui montre que ça commence. Et un réveil : quand on rouvre la page.",
+        "Le réveil qu'on oublie, c'est le nouvel outil. L'agent lisait des mails et des dossiers privés, tranquille. Un jour, on lui donne internet. La maison vient de gagner une porte."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "écris un nom",
+          "items": [
+            {
+              "g": "badge",
+              "c": "turq",
+              "titre": "Un nom",
+              "txt": "Qui s'en occupe",
+              "a": "écris un nom"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "titre": "Un signe",
+              "txt": "Ça commence",
+              "a": "Un signe ce"
+            },
+            {
+              "g": "horloge",
+              "c": "rose",
+              "titre": "Un réveil",
+              "txt": "Un nouvel outil, un incident",
+              "a": "Et un réveil"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Rangé, il ne sert à rien",
+          "c": "jaune",
+          "a": "",
+          "fin": "écris un nom"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Sur le site, un visiteur sans compte peut faire analyser ses documents. En une nuit, l'un d'eux fait exploser la facture.",
+        "Un : un plafond de tokens par visiteur.",
+        "Deux : dix demandes par minute, pas plus.",
+        "Trois : une limite de dépense par mois, pour toute l'entreprise.",
+        "C'est la une.",
+        "Avec dix petites phrases par minute, il peut encore faire lire des millions de tokens. Et la limite générale coupe l'eau à tout l'immeuble.",
+        "Mets le compteur là où l'eau coule : à chaque visiteur, et en tokens."
+      ],
+      "silences": {
+        "Trois : une limite de dépense par mois, pour toute l'entreprise.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Un visiteur fait exploser la facture.",
+          "options": [
+            {
+              "txt": "1. Un plafond de tokens par visiteur",
+              "a": "Un un plafond",
+              "on": "C'est la une"
+            },
+            {
+              "txt": "2. Dix demandes par minute",
+              "a": "Deux dix demandes",
+              "mal": "C'est la une"
+            },
+            {
+              "txt": "3. Une limite pour toute l'entreprise",
+              "a": "Trois une limite",
+              "mal": "C'est la une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le mois commence. L'équipe glisse de fausses factures dans la pile de la comptable. Et elle sépare les dossiers de chaque client. Les pirates d'Albert attendront : cette porte-là est déjà fermée.",
+        "Retiens la règle : commence par ce qui est grave et ne se répare pas, et compte seulement les protections que tu as testées."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Deux chantiers, bien choisis",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Le grave et définitif d'abord. Le testé seulement",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "La facture piégée.",
+        "Les briques qu'on a le droit d'installer.",
+        "Et le signe qui montre que ça commence."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "intrus",
+              "c": "rose",
+              "vers": "injection-menaces",
+              "titre": "Injection, exfiltration et tests adverses",
+              "quoi": "La facture piégée",
+              "a": "La facture piégée"
+            },
+            {
+              "g": "usine",
+              "c": "violet",
+              "vers": "config-entreprise",
+              "titre": "Déployer Claude Code dans une organisation",
+              "quoi": "Les briques permises",
+              "a": "Les briques qu'on"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "vers": "monitoring",
+              "titre": "Supervision, SLO et analyse de traces à grande échelle",
+              "quoi": "Le signe que ça commence",
+              "a": "Et le signe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprends et fonds"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,777 @@
+{
+  "question": "Un humain valide tout : pourquoi les erreurs passent-elles quand même ?",
+  "retenir": "Délègue étape par étape, et garde l'humain là où il compte.",
+  "metaphore": "Un apprenti conducteur : certains trajets seul, d'autres avec le moniteur, et la double pédale pour pouvoir freiner.",
+  "termes": [
+    "automation bias",
+    "delegation boundary",
+    "shadow mode",
+    "règle des 3/n",
+    "4D",
+    "Delegation",
+    "Description",
+    "Discernment",
+    "Diligence"
+  ],
+  "notions": {
+    "expliquees": [
+      "décider par étape",
+      "réversibilité, et comment la fabriquer",
+      "enjeu, vérifiabilité, fréquence, responsabilité",
+      "la confiance déclarée n'est pas une preuve",
+      "les quatre partages entre Claude et l'humain",
+      "le prix de la relecture",
+      "séparer juger et agir, plafond dans le code",
+      "paliers d'autonomie",
+      "règle des 3/n et segment mesuré",
+      "ce qui fait redescendre",
+      "comparer le coût des répartitions",
+      "les 4D"
+    ],
+    "renvoyees": {
+      "hitl": "placer une validation utile",
+      "architecture-valeur": "le calcul complet de la valeur",
+      "patterns": "qui choisit la route"
+    },
+    "fiche": [
+      "exemple complet du dégât des eaux",
+      "evaluated_permission, always_allow, auto, valeurs par défaut",
+      "hypothèses du calcul à 10 000 dossiers",
+      "composantes des 4D",
+      "Automation, Augmentation, Agency",
+      "les quatre conditions d'une vraie responsabilité"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Validé, validé, validé",
+      "mot": "Automation bias",
+      "dit": [
+        "Au Raclette Palace, Claude propose des remboursements, et une personne valide chacun d'eux.",
+        "Léon dort tranquille : un humain vérifie tout.",
+        "Puis un audit trouve des remboursements absurdes. Un client a été remboursé parce que son fromage faisait des fils. Tous validés.",
+        "Virginie fait le calcul : deux mille demandes par jour, pour trois personnes. Quarante secondes par dossier.",
+        "Personne ne vérifiait. On cliquait.",
+        "Approuver la machine sans regarder, ça porte un nom : l'automation bias."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Claude propose",
+              "a": ""
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "On valide",
+              "sous": "40 secondes par dossier",
+              "sousA": "Quarante secondes",
+              "a": "une personne valide"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "nom": "L'audit",
+              "sous": "des erreurs, toutes validées",
+              "a": "Puis un audit"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Automation bias",
+          "sous": "approuver la machine sans regarder",
+          "c": "rose",
+          "a": "l'automation bias"
+        }
+      ]
+    },
+    {
+      "titre": "Quel trajet ?",
+      "mot": "Raisonner par étape",
+      "couvre": [
+        "pourquoi-raisonner-par-etape"
+      ],
+      "dit": [
+        "La question de départ était mauvaise : est-ce que Claude peut s'occuper des remboursements ?",
+        "C'est comme demander si un apprenti conducteur peut conduire. Ça dépend du trajet.",
+        "Le parking, oui. L'autoroute sous la neige, non.",
+        "Alors Virginie découpe. Lire la demande et répondre au client : Claude le fait très bien.",
+        "Vérifier le délai d'annulation, c'est soustraire deux dates : le code le fait, et toujours pareil.",
+        "Juger la photo floue d'une raclette brûlée : Claude donne son avis, et une personne tranche.",
+        "Et verser l'argent, ça ne revient pas tout seul : là, on met un plafond.",
+        "On ne délègue pas un métier. On délègue une étape."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Peut-il conduire ? Ça dépend du trajet",
+          "c": "jaune",
+          "a": "",
+          "fin": "alors virginie"
+        },
+        {
+          "t": "cartes",
+          "a": "alors virginie",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Lire, répondre",
+              "txt": "Claude",
+              "a": "Lire la demande"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "titre": "Vérifier le délai",
+              "txt": "Le code",
+              "a": "Vérifier le délai"
+            },
+            {
+              "g": "oeil",
+              "c": "violet",
+              "titre": "Photo floue",
+              "txt": "Claude, puis une personne",
+              "a": "juger la"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Payer",
+              "txt": "Sous un plafond",
+              "a": "Et verser"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "On ne délègue",
+          "items": [
+            {
+              "txt": "On délègue une étape, pas un métier",
+              "c": "jaune",
+              "a": "On ne délègue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La double pédale",
+      "mot": "Critères de délégation",
+      "couvre": [
+        "les-cinq-criteres"
+      ],
+      "dit": [
+        "Pour savoir qui conduit, une question passe avant les autres : est-ce qu'on peut revenir en arrière ?",
+        "Un brouillon, oui. Un mail parti, non.",
+        "Mais ça, ça se fabrique. Si le mail attend dix minutes avant de partir, on peut encore l'arrêter.",
+        "C'est la double pédale de l'auto-école : elle coûte moins cher qu'un moniteur à vie.",
+        "Ensuite, demande-toi combien coûte une erreur, et si on la voit vite.",
+        "Et si le cas revient souvent : deux fois par an, tu n'auras jamais assez d'exemples pour savoir si ça marche.",
+        "La dernière question ne se négocie pas : qui répond de la décision ? Si la loi exige une personne, même un Claude parfait ne suffit pas.",
+        "Et ne te fie pas à lui quand il se dit sûr à {quatre-vingt-dix|90} pour cent. Un apprenti confiant n'est pas forcément un bon conducteur."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "fin": "Ensuite demande-toi",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "rose",
+              "nom": "Mail parti",
+              "sous": "trop tard",
+              "a": "Un mail parti"
+            },
+            {
+              "g": "sablier",
+              "c": "turq",
+              "nom": "Mail en attente",
+              "sous": "10 minutes pour l'arrêter",
+              "a": "Si le mail"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Peut-on revenir en arrière ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ensuite demande-toi"
+        },
+        {
+          "t": "cartes",
+          "a": "Ensuite demande-toi",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "L'erreur",
+              "txt": "Son prix, et si on la voit vite",
+              "a": "Ensuite demande-toi"
+            },
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "titre": "La fréquence",
+              "txt": "Assez de cas pour juger ?",
+              "a": "Et si le cas"
+            },
+            {
+              "g": "badge",
+              "c": "rose",
+              "titre": "Le responsable",
+              "txt": "La loi veut-elle une personne ?",
+              "a": "La dernière question"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Et ne te",
+          "items": [
+            {
+              "txt": "« Sûr à 90 % » n'est pas une mesure",
+              "c": "rose",
+              "a": "Et ne te"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Conduire à deux",
+      "mot": "Humain et Claude",
+      "couvre": [
+        "ce-que-les-deux-veut-dire"
+      ],
+      "dit": [
+        "Entre l'apprenti seul et le moniteur seul, il y a plusieurs façons de rouler à deux.",
+        "Claude propose, et la personne décide. C'est bien, si elle a vraiment le temps.",
+        "Claude agit, et on ne lui montre que les exceptions. C'est bien, si le code sait les repérer.",
+        "Claude agit, et elle relit un échantillon. C'est bien, si on peut corriger après coup.",
+        "Ou alors l'humain conduit, et Claude prévient : attention, il manque une clause.",
+        "Et relire a un prix. Si relire prend autant de temps que faire, tu n'as rien gagné.",
+        "Souvent, ce qui prend du temps, c'est de retrouver la source. Alors fais-la afficher juste à côté."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Rouler à deux, oui, mais comment ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude propose et"
+        },
+        {
+          "t": "cartes",
+          "a": "Claude propose et",
+          "items": [
+            {
+              "g": "question",
+              "c": "turq",
+              "titre": "Il propose",
+              "txt": "Elle décide",
+              "a": "Claude propose et"
+            },
+            {
+              "g": "filtre",
+              "c": "violet",
+              "titre": "Il agit",
+              "txt": "Elle voit les exceptions",
+              "a": "Claude agit et on"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "titre": "Il agit",
+              "txt": "Elle relit un échantillon",
+              "a": "Claude agit et elle"
+            },
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Elle agit",
+              "txt": "Il prévient",
+              "a": "Ou alors l'humain"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Et relire a",
+          "items": [
+            {
+              "txt": "Relire a un prix : montre la source",
+              "c": "jaune",
+              "a": "Et relire a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La feuille de route",
+      "mot": "Delegation boundary",
+      "couvre": [
+        "decouper-un-processus-pas-a-pas"
+      ],
+      "dit": [
+        "Albert et Virginie refont donc le trajet, sur une seule page.",
+        "Premier défaut : décider et payer étaient la même étape. Ils les séparent.",
+        "Ensuite, le code verse l'argent seul, jusqu'à cent euros. Au-dessus, l'outil refuse, et une personne décide.",
+        "Écrire dans le prompt, ne dépasse jamais cent euros, c'est une promesse. Un outil qui refuse cent un euros, c'est un mur.",
+        "Et en face de chaque étape, il y a un nom, même quand Claude roule seul.",
+        "Quand il passe la main, on sait à qui, avec quel dossier, et pour quand.",
+        "Cette page qui dit ce que Claude fait, propose, ou laisse, c'est la delegation boundary."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "balance",
+              "c": "violet",
+              "nom": "Décider",
+              "a": "décider et payer"
+            },
+            {
+              "g": "barriere",
+              "c": "jaune",
+              "nom": "Le plafond",
+              "sous": "100 €, dans le code",
+              "a": "jusqu'à cent euros"
+            },
+            {
+              "g": "piece",
+              "c": "turq",
+              "nom": "Payer",
+              "a": "décider et payer"
+            },
+            {
+              "g": "badge",
+              "c": "rose",
+              "nom": "Un responsable",
+              "sous": "à chaque étape",
+              "a": "Et en face"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le trajet, sur une page",
+          "c": "jaune",
+          "a": "",
+          "fin": "décider et payer"
+        },
+        {
+          "t": "terme",
+          "txt": "Delegation boundary",
+          "sous": "ce que Claude fait, propose ou laisse",
+          "c": "jaune",
+          "a": "c'est la delegation"
+        }
+      ]
+    },
+    {
+      "titre": "Passer le permis",
+      "mot": "Paliers d'autonomie",
+      "couvre": [
+        "les-paliers-d-autonomie",
+        "ou-ca-se-regle-dans-les-outils-claude"
+      ],
+      "dit": [
+        "Un apprenti ne part pas seul le premier jour.",
+        "D'abord, il est sur le siège passager, et il dit ce qu'il ferait. On compare, mais personne ne s'en sert. C'est le shadow mode.",
+        "Ensuite, il prépare, et quelqu'un corrige.",
+        "Puis il conduit, avec un accord à chaque virage.",
+        "Et enfin, il roule seul, sur les trajets connus.",
+        "Attention, le permis se donne geste par geste, pas pour l'agent entier : lire sans demander, payer avec un accord."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "violet",
+              "nom": "Il observe",
+              "a": "D'abord il est"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "nom": "Il prépare",
+              "a": "Ensuite il prépare"
+            },
+            {
+              "g": "question",
+              "c": "jaune",
+              "nom": "Avec accord",
+              "a": "Puis il conduit"
+            },
+            {
+              "g": "ok",
+              "c": "orange",
+              "nom": "Seul",
+              "sous": "trajets connus",
+              "a": "Et enfin il"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Pas seul le premier jour",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord il est"
+        },
+        {
+          "t": "terme",
+          "txt": "Shadow mode",
+          "sous": "il dit ce qu'il ferait, personne ne s'en sert",
+          "c": "violet",
+          "a": "C'est le shadow",
+          "fin": "Attention le permis"
+        },
+        {
+          "t": "pastilles",
+          "a": "Attention le permis",
+          "items": [
+            {
+              "txt": "Lire : sans demander",
+              "c": "turq",
+              "a": "lire sans demander"
+            },
+            {
+              "txt": "Payer : avec un accord",
+              "c": "jaune",
+              "a": "payer avec un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Combien de trajets ?",
+      "mot": "Règle des 3/n",
+      "couvre": [
+        "combien-de-cas-faut-il-pour-monter",
+        "ce-qui-fait-redescendre"
+      ],
+      "dit": [
+        "Et combien de trajets sans accident, avant de le laisser seul ?",
+        "Albert annonce fièrement : cinquante dossiers, zéro erreur !",
+        "Ça rassure, mais à tort. Divise trois par le nombre de cas : trois sur cinquante, six pour cent. Le vrai taux d'erreur peut encore monter jusque-là.",
+        "Avec trois cents dossiers sans erreur, on descend à un pour cent. C'est la règle des {trois sur n|3/n}.",
+        "Et la preuve ne vaut que pour les trajets testés. Mille petits remboursements ne disent rien des clients professionnels.",
+        "Et si on change de modèle, ou de prompt ? Ce n'est plus le même conducteur : il repasse son permis."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Zéro erreur observée : le vrai taux peut atteindre…",
+          "items": [
+            {
+              "nom": "50 cas",
+              "c": "rose",
+              "v": 100,
+              "txt": "6 %",
+              "a": "cinquante dossiers"
+            },
+            {
+              "nom": "300 cas",
+              "c": "turq",
+              "v": 17,
+              "txt": "1 %",
+              "a": "Avec trois cents"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Règle des 3/n",
+          "sous": "zéro erreur ne veut pas dire zéro risque",
+          "c": "jaune",
+          "a": "C'est la règle",
+          "fin": "Et si on"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et si on",
+          "items": [
+            {
+              "txt": "Nouveau modèle, nouveau prompt : on recommence",
+              "c": "rose",
+              "a": "Et si on"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le prix du trajet",
+      "mot": "Coût et gain",
+      "couvre": [
+        "choisir-la-repartition-qui-rapporte-le-plus"
+      ],
+      "dit": [
+        "Léon veut maintenant savoir ce que ça rapporte. Prenons un exemple.",
+        "Tout à la main, un dossier coûte onze euros, entre le temps passé et les erreurs.",
+        "Claude tout seul, presque huit. Il est rapide, mais ses erreurs coûtent cher.",
+        "Claude, et une personne qui relit tout, un peu plus de cinq.",
+        "Et Claude seul sur les cas simples, avec une vraie relecture sur les autres : un peu plus de trois.",
+        "La meilleure réponse n'est donc ni tout humain, ni tout Claude.",
+        "À une condition : savoir trier les cas simples, et l'avoir mesuré."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Coût d'un dossier (exemple)",
+          "items": [
+            {
+              "nom": "Humain",
+              "c": "violet",
+              "v": 100,
+              "txt": "11 €",
+              "a": "Tout à la"
+            },
+            {
+              "nom": "Claude",
+              "c": "orange",
+              "v": 71,
+              "txt": "7,80 €",
+              "a": "Claude tout seul"
+            },
+            {
+              "nom": "Relu",
+              "c": "jaune",
+              "v": 47,
+              "txt": "5,22 €",
+              "a": "Claude et une"
+            },
+            {
+              "nom": "Trié",
+              "c": "turq",
+              "v": 30,
+              "txt": "3,28 €",
+              "a": "Et Claude seul"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les quatre D",
+      "mot": "Les 4D",
+      "couvre": [
+        "le-cadre-ai-fluency-en-bref"
+      ],
+      "dit": [
+        "Sans le savoir, Virginie vient de suivre un cadre enseigné par Anthropic : les {quatre D|4D}.",
+        "Delegation : qui fait quoi ? C'est son découpage.",
+        "Description : est-ce que j'ai bien expliqué ce que j'attends ?",
+        "Discernment : comment saurai-je que c'est faux ?",
+        "Et Diligence : qui en répond, et qui sait qu'une {i a|IA} est intervenue ?"
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Les 4D",
+          "sous": "pour vérifier qu'on n'a rien oublié",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "cartes",
+          "a": "Delegation qui",
+          "items": [
+            {
+              "g": "fourche",
+              "c": "turq",
+              "titre": "Delegation",
+              "txt": "Qui fait quoi ?",
+              "a": "Delegation qui"
+            },
+            {
+              "g": "plume",
+              "c": "violet",
+              "titre": "Description",
+              "txt": "Ai-je bien expliqué ?",
+              "a": "Description est-ce"
+            },
+            {
+              "g": "loupe",
+              "c": "rose",
+              "titre": "Discernment",
+              "txt": "Comment voir que c'est faux ?",
+              "a": "Discernment comment"
+            },
+            {
+              "g": "badge",
+              "c": "jaune",
+              "titre": "Diligence",
+              "txt": "Qui en répond, et qui sait qu'une IA est là ?",
+              "a": "Et Diligence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Une banque reçoit quatre mille alertes par jour. Une personne valide chaque clôture, en huit secondes. Une clôture peut être rouverte pendant trente jours.",
+        "Un : on ajoute un second valideur.",
+        "Deux : on demande aux équipes d'être plus attentives.",
+        "Trois : Claude clôt seul les cas simples, et on relit vraiment un échantillon.",
+        "C'est la trois.",
+        "Le second valideur est tentant : deux contrôles, ça sonne mieux qu'un. Mais là, tu doubles un clic.",
+        "Une clôture se rouvre, donc l'erreur se rattrape.",
+        "Et le temps gagné va là où quelqu'un s'engage : bloquer un compte, ou signer une déclaration."
+      ],
+      "silences": {
+        "Trois : Claude clôt seul les cas simples, et on relit vraiment un échantillon.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "4 000 alertes par jour, validées en 8 secondes. Une clôture se rouvre pendant 30 jours.",
+          "options": [
+            {
+              "txt": "1. Un second valideur",
+              "a": "Un on ajoute",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Demander plus d'attention",
+              "a": "Deux on demande",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Claude clôt les cas simples, on relit un échantillon",
+              "a": "Trois Claude clôt",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Léon dort de nouveau tranquille, mais plus pour la même raison.",
+        "Il y a moins de validations qu'avant, et chacune sert à quelque chose.",
+        "Retiens la règle : délègue étape par étape, et garde l'humain là où il compte."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "ok",
+              "c": "violet",
+              "nom": "Moins de clics",
+              "a": ""
+            },
+            {
+              "g": "oeil",
+              "c": "turq",
+              "nom": "De vrais contrôles",
+              "a": "et chacune sert"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Délègue étape par étape, garde l'humain là où il compte",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le clic qui ne vérifiait rien, et comment en faire un vrai contrôle.",
+        "Le prix du trajet, avec le calcul complet.",
+        "Et la route, quand c'est l'apprenti qui la choisit."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "ok",
+              "c": "rose",
+              "vers": "hitl",
+              "titre": "L'humain dans la boucle",
+              "quoi": "Le clic qui ne vérifiait rien",
+              "a": "Le clic qui"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "vers": "architecture-valeur",
+              "titre": "Évaluer une architecture : ce qui casse, ce qui rapporte",
+              "quoi": "Le prix du trajet",
+              "a": "Le prix du"
+            },
+            {
+              "g": "fourche",
+              "c": "turq",
+              "vers": "patterns",
+              "titre": "Workflow, agent ou Skill : choisir le patron",
+              "quoi": "La route, et qui la choisit",
+              "a": "Et la route"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine ton savoir"
+        }
+      ]
+    }
+  ]
+}

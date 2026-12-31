@@ -1,0 +1,832 @@
+{
+  "question": "Quand dix fois plus de monde arrive, qu'est-ce qui casse en premier, et où mettre l'argent ?",
+  "retenir": "Trouve le seau le plus lent, écarte ce qui est interdit, puis compte ce que ça rapporte.",
+  "metaphore": "Une chaîne de seaux contre un incendie : le plus lent fixe le débit de tous.",
+  "termes": [
+    "bottleneck",
+    "loi de Little",
+    "confused deputy",
+    "feedback",
+    "SLA",
+    "valeur nette",
+    "ROI",
+    "pilote"
+  ],
+  "notions": {
+    "expliquees": [
+      "les quatre temps : entrée, traitement, sortie, feedback",
+      "le goulot fixe le débit",
+      "calculer la capacité de chaque composant",
+      "la revue humaine est un composant",
+      "le goulot se déplace",
+      "loi de Little et outil lent",
+      "confused deputy, et ce qui change quand on ouvre le système",
+      "une boucle de feedback qui ferme, et celle qui s'empoisonne",
+      "le coût d'entretien",
+      "le levier du décideur",
+      "filtrer par les contraintes, puis maximiser la valeur nette",
+      "un ROI défendable et son point sensible",
+      "un pilote avec un critère d'arrêt"
+    ],
+    "renvoyees": {
+      "debit-capacite": "le calcul de capacité en détail",
+      "cout": "le prix d'une demande",
+      "adr-handoff": "écrire la décision et passer la main"
+    },
+    "fiche": [
+      "tableau charge, maintenance, accès",
+      "limites en tokens d'entrée et de sortie",
+      "ramp limit et plafond mensuel",
+      "hypothèses du calcul de capacité",
+      "retries qui triplent les appels",
+      "les quatre changements de confiance",
+      "les cinq leviers et leurs mesures",
+      "détail du ROI sur un an",
+      "valeur d'une date"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Le jour de la raclette party",
+      "mot": "Le problème",
+      "dit": [
+        "C'est le treize décembre, le jour de la raclette party au Raclette Palace. D'habitude, l'assistant reçoit douze demandes par minute. Ce matin, {cent vingt|120}.",
+        "Les réponses arrivent en retard, puis plus du tout.",
+        "Albert a prévu le coup : il achète plus de capacité chez Claude.",
+        "Il paie. Il attend. Et rien ne change.",
+        "Alors, qu'est-ce qui bloque ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Demandes par minute",
+          "items": [
+            {
+              "nom": "Hier",
+              "c": "turq",
+              "v": 10,
+              "txt": "12",
+              "a": ""
+            },
+            {
+              "nom": "Fête",
+              "c": "rose",
+              "v": 100,
+              "txt": "120",
+              "a": "Ce matin"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qu'est-ce qui bloque ?",
+          "c": "jaune",
+          "a": "Alors qu'est ce"
+        }
+      ]
+    },
+    {
+      "titre": "La chaîne de seaux",
+      "mot": "Bottleneck",
+      "couvre": [
+        "lire-la-chaine-de-bout-en-bout"
+      ],
+      "dit": [
+        "Imagine un incendie. Des gens en ligne se passent des seaux d'eau.",
+        "Si quelqu'un, au milieu, est fatigué, toute la ligne avance à son rythme. Tu peux mettre un champion à côté de lui, ça n'éteindra pas le feu plus vite.",
+        "L'assistant d'Albert, c'est la même chaîne. La demande entre. Claude la traite, avec ses outils. La réponse sort, parfois par une personne. Et un retour nous dit si elle était bonne.",
+        "Quelque part, là-dedans, il y a quelqu'un de fatigué. C'est le goulot, le bottleneck."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "La demande entre",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "nom": "Entrée",
+              "a": "La demande entre"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Traitement",
+              "a": "Claude la traite"
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "nom": "Sortie",
+              "a": "La réponse sort"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "nom": "Feedback",
+              "a": "Et un retour"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une chaîne de seaux",
+          "c": "jaune",
+          "a": "",
+          "fin": "La demande entre"
+        },
+        {
+          "t": "terme",
+          "txt": "Bottleneck",
+          "sous": "le plus lent fixe le débit de tous",
+          "c": "rose",
+          "a": "C'est le goulot"
+        }
+      ]
+    },
+    {
+      "titre": "Compter les seaux",
+      "mot": "Calcul de capacité",
+      "couvre": [
+        "trouver-ce-qui-casse-en-premier",
+        "le-calcul-pas-a-pas"
+      ],
+      "dit": [
+        "Pour le trouver, on ne devine pas. On compte. Combien de demandes par minute chaque maillon peut-il avaler ?",
+        "La recherche de documents : quinze cents. Tranquille.",
+        "Le fichier des clients : huit cents. Ça va.",
+        "Claude : cent soixante-sept. Ça passe, il en faut cent vingt.",
+        "Et les conseillers ? Une demande sur vingt va vers eux, et chacune prend quatre minutes. À dix personnes, ils en absorbent cinquante.",
+        "Le voilà. Cinquante, quand il en arrive cent vingt. Albert avait renforcé le mauvais maillon.",
+        "Une demande sur vingt, ça paraissait peu."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "La recherche de",
+          "large": true,
+          "titre": "Demandes par minute (il en faut 120)",
+          "items": [
+            {
+              "nom": "Docs",
+              "c": "turq",
+              "v": 100,
+              "txt": "1 500",
+              "a": "La recherche de"
+            },
+            {
+              "nom": "Clients",
+              "c": "violet",
+              "v": 53,
+              "txt": "800",
+              "a": "Le fichier des"
+            },
+            {
+              "nom": "Claude",
+              "c": "orange",
+              "v": 11,
+              "txt": "167",
+              "a": "Claude cent soixante"
+            },
+            {
+              "nom": "Équipe",
+              "c": "rose",
+              "v": 3.5,
+              "txt": "50",
+              "a": "ils en absorbent"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On ne devine pas, on compte",
+          "c": "jaune",
+          "a": "",
+          "fin": "La recherche de"
+        }
+      ]
+    },
+    {
+      "titre": "Le suivant",
+      "mot": "Robustesse du calcul",
+      "couvre": [
+        "tester-la-robustesse-du-calcul"
+      ],
+      "dit": [
+        "Albert agit au bon endroit. Mieux guidé, Claude n'envoie plus qu'une demande sur cinquante aux conseillers. Leur limite monte à {cent vingt-cinq|125}.",
+        "Ouf ? Pas tout à fait. Il en arrive cent vingt : ils sont occupés sans une minute de pause. Un éternuement, et la file repart.",
+        "Vise plutôt trois quarts d'occupation.",
+        "Et dès qu'un maillon va mieux, le plus lent, c'est un autre. Ici, le prochain, ce sera Claude.",
+        "Alors on refait le calcul, en changeant une hypothèse à la fois. Et si le cache tombe ? Claude passe de {cent soixante-sept|167} à {quarante-deux|42}. Là, c'est lui qui bloque tout."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "fin": "Et si le",
+          "large": true,
+          "titre": "Conseillers : 120 demandes arrivent",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "rose",
+              "v": 40,
+              "txt": "50",
+              "a": ""
+            },
+            {
+              "nom": "Après",
+              "c": "jaune",
+              "v": 100,
+              "txt": "125",
+              "a": "Leur limite monte"
+            }
+          ]
+        },
+        {
+          "t": "barres",
+          "a": "Et si le",
+          "large": true,
+          "titre": "Claude, si le cache tombe",
+          "items": [
+            {
+              "nom": "Avec",
+              "c": "turq",
+              "v": 100,
+              "txt": "167",
+              "a": "Et si le"
+            },
+            {
+              "nom": "Sans",
+              "c": "rose",
+              "v": 25,
+              "txt": "42",
+              "a": "Claude passe de"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Vise plutôt trois",
+          "items": [
+            {
+              "txt": "Garde de la marge : 75 % d'occupation",
+              "c": "jaune",
+              "a": "Vise plutôt trois"
+            },
+            {
+              "txt": "Le goulot se déplace : on recompte",
+              "c": "violet",
+              "a": "Et dès qu'un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Celui qui ralentit",
+      "mot": "Loi de Little",
+      "dit": [
+        "Il y a une panne plus sournoise. Personne ne tombe, mais quelqu'un ralentit.",
+        "Le fichier des clients peut répondre à vingt appels en même temps. Quand chacun dure une seconde et demie, tout va bien.",
+        "Un matin, il met douze secondes. Aucune erreur, aucune alerte. Mais chaque appel occupe sa place huit fois plus longtemps.",
+        "Sa limite tombe de huit cents à cent. Et tout le monde accuse Claude.",
+        "C'est la loi de Little : les places occupées, c'est le nombre d'appels, multiplié par leur durée."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Le fichier des",
+          "large": true,
+          "titre": "Fichier clients : demandes par minute",
+          "items": [
+            {
+              "nom": "1,5 s",
+              "c": "turq",
+              "v": 100,
+              "txt": "800",
+              "a": "Quand chacun dure"
+            },
+            {
+              "nom": "12 s",
+              "c": "rose",
+              "v": 12.5,
+              "txt": "100",
+              "a": "Sa limite tombe"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Personne ne tombe, quelqu'un ralentit",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le fichier des"
+        },
+        {
+          "t": "terme",
+          "txt": "Loi de Little",
+          "sous": "places prises = appels × durée",
+          "c": "jaune",
+          "a": "C'est la loi"
+        }
+      ]
+    },
+    {
+      "titre": "La clé qui ouvre tout",
+      "mot": "Confused deputy",
+      "couvre": [
+        "le-controle-d-acces-ou-l-erreur-est-grave-et-peu-visible",
+        "et-si-la-confiance-change"
+      ],
+      "dit": [
+        "Un maillon peut aussi casser sans que le trafic bouge. Il suffit d'ouvrir la porte à d'autres gens.",
+        "L'assistant servait les employés. Virginie l'ouvre aux hôtels partenaires. Même nombre de demandes, et pourtant, danger.",
+        "Il lit les dossiers avec une clé qui ouvre tout. Et le prompt lui dit : ne montre que ce qui concerne la personne.",
+        "Un curieux insiste un peu, et il voit les prix négociés de l'hôtel d'à côté.",
+        "Celui qui a tous les droits, et qui agit pour quelqu'un qui ne les a pas, s'appelle un confused deputy.",
+        "La solution : chercher avec les droits de la personne. Ce que Claude ne reçoit pas, il ne peut pas le révéler."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Il lit les",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Un partenaire",
+              "sous": "peu de droits",
+              "a": "Il lit les"
+            },
+            {
+              "g": "cle",
+              "c": "rose",
+              "nom": "L'assistant",
+              "sous": "une clé qui ouvre tout",
+              "a": "Il lit les"
+            },
+            {
+              "g": "dossier",
+              "c": "violet",
+              "nom": "Tous les prix",
+              "a": "et il voit"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Et si on ouvre la porte ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il lit les"
+        },
+        {
+          "t": "terme",
+          "txt": "Confused deputy",
+          "sous": "il agit avec plus de droits que toi",
+          "c": "rose",
+          "a": "s'appelle un confused"
+        }
+      ]
+    },
+    {
+      "titre": "Les seaux qui reviennent",
+      "mot": "Feedback",
+      "couvre": [
+        "le-feedback-partie-absente-de-beaucoup-de-schemas",
+        "la-maintenance-ou-ce-qui-casse-dans-six-mois"
+      ],
+      "dit": [
+        "Dans la chaîne, on oublie souvent les seaux vides, ceux qui reviennent. C'est le feedback.",
+        "Des avis rangés dans une table que personne ne lit, ça ne sert à rien.",
+        "Un vrai retour fait le tour : un conseiller corrige une réponse, elle devient un test, le test échoue, on répare, et il passe.",
+        "Mais attention à l'eau sale. Un client clique sur utile, et la réponse entre dans les documents. Si elle était fausse, elle devient une source.",
+        "Et chaque maillon demande de l'entretien. Si un document change, qui est prévenu ? Sans réponse, l'assistant se trompera dans six mois, avec beaucoup d'assurance."
+      ],
+      "blocs": [
+        {
+          "t": "boucle",
+          "a": "Un vrai retour",
+          "but": "Un vrai feedback",
+          "items": [
+            {
+              "g": "plume",
+              "c": "violet",
+              "nom": "Corriger",
+              "a": "un conseiller corrige"
+            },
+            {
+              "g": "liste",
+              "c": "jaune",
+              "nom": "Tester",
+              "a": "elle devient un"
+            },
+            {
+              "g": "outils",
+              "c": "turq",
+              "nom": "Réparer",
+              "a": "on répare et"
+            }
+          ],
+          "pas": [
+            {
+              "txt": "Le test échoue, puis passe",
+              "c": "turq",
+              "a": "on répare et"
+            },
+            {
+              "txt": "« Utile » ne veut pas dire vrai",
+              "c": "rose",
+              "a": "Mais attention à"
+            },
+            {
+              "txt": "Un document change : qui le sait ?",
+              "c": "jaune",
+              "a": "Et chaque maillon"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Et les seaux qui reviennent ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un vrai retour"
+        }
+      ]
+    },
+    {
+      "titre": "Barrer, puis choisir",
+      "mot": "Valeur nette",
+      "couvre": [
+        "choisir-par-la-valeur",
+        "filtrer-puis-maximiser"
+      ],
+      "dit": [
+        "La chaîne tient. Virginie demande maintenant laquelle construire pour la suite. Elle promet une réponse en dix secondes. Cette promesse, c'est le SLA.",
+        "Un appel simple règle six demandes sur dix, en deux secondes.",
+        "Un workflow, huit sur dix, en six secondes.",
+        "Un agent, presque neuf sur dix, mais en dix-neuf secondes.",
+        "Albert veut l'agent, parce qu'il réussit le mieux. Mais il ne tient pas la promesse. Il est barré, même avec une très bonne note.",
+        "Ensuite seulement, on compte ce que chacun rapporte : chaque réussite évite un travail à la main, moins ce qu'elle a coûté. C'est la valeur nette.",
+        "Le workflow gagne. L'appel simple est moins cher, mais il laisse trop de travail aux gens."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Une promesse : dix secondes",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un appel simple"
+        },
+        {
+          "t": "cartes",
+          "a": "Un appel simple",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "violet",
+              "titre": "Appel simple",
+              "txt": "62 % réussis, 2 s",
+              "a": "Un appel simple"
+            },
+            {
+              "g": "regle",
+              "c": "turq",
+              "titre": "Workflow",
+              "txt": "81 % réussis, 6 s",
+              "a": "Un workflow huit"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Agent",
+              "txt": "88 % réussis, 19 s : trop lent",
+              "a": "Un agent presque"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "SLA",
+          "sous": "la promesse : moins de 10 secondes",
+          "c": "jaune",
+          "a": "c'est le SLA",
+          "fin": "C'est la valeur"
+        },
+        {
+          "t": "terme",
+          "txt": "Valeur nette",
+          "sous": "ce que ça évite, moins ce que ça coûte",
+          "c": "turq",
+          "a": "C'est la valeur"
+        }
+      ]
+    },
+    {
+      "titre": "Ce que le chef achète",
+      "mot": "Levier du décideur",
+      "couvre": [
+        "trouver-le-levier-du-decideur"
+      ],
+      "dit": [
+        "Au fait, rapporter quoi ? Ça dépend de qui décide.",
+        "Un dossier passe de trente à vingt minutes. Pour la comptable, c'est de l'efficacité : le même travail, pour moins d'argent.",
+        "Pour la responsable du service client, c'est de la productivité : la même équipe, et plus de dossiers.",
+        "Et relire tous les contrats, quand on n'en lisait que deux sur cent, c'est autre chose : une transformation. On fait ce qui était impossible.",
+        "Écoute la phrase de celui qui signe. Elle te dit quel chiffre lui montrer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Pour la comptable",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Efficacité",
+              "txt": "Le même travail, moins cher",
+              "a": "Pour la comptable"
+            },
+            {
+              "g": "courbe",
+              "c": "turq",
+              "titre": "Productivité",
+              "txt": "La même équipe, plus de dossiers",
+              "a": "Pour la responsable"
+            },
+            {
+              "g": "etoile",
+              "c": "violet",
+              "titre": "Transformation",
+              "txt": "Ce qui était impossible",
+              "a": "Et relire tous"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "30 minutes, puis 20 : qui y gagne ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Pour la comptable"
+        },
+        {
+          "t": "pastilles",
+          "a": "Écoute la phrase",
+          "items": [
+            {
+              "txt": "Écoute la phrase de celui qui signe",
+              "c": "jaune",
+              "a": "Écoute la phrase"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le beau dossier",
+      "mot": "ROI",
+      "couvre": [
+        "un-roi-qui-resiste-aux-questions"
+      ],
+      "dit": [
+        "Albert présente son dossier. Pour un euro investi, presque quatre de bénéfice. {trois cent quatre-vingts|380} pour cent de retour sur investissement, le ROI.",
+        "Léon pose trois questions. Tout le monde s'en servira dès le premier jour ? Le temps gagné servira vraiment à autre chose ? Et l'entretien, il est où ?",
+        "Albert refait le calcul. Treize pour cent.",
+        "C'est moins beau, mais ça tient debout.",
+        "Et surtout, il sait où est le point fragile : si un employé sur deux seulement s'en sert, le projet perd de l'argent."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "ROI, première année (exemple)",
+          "items": [
+            {
+              "nom": "Rêvé",
+              "c": "rose",
+              "v": 100,
+              "txt": "380 %",
+              "a": ""
+            },
+            {
+              "nom": "Solide",
+              "c": "turq",
+              "v": 4,
+              "txt": "13 %",
+              "a": "Treize pour cent"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Tout le monde",
+          "items": [
+            {
+              "txt": "Qui s'en sert ?",
+              "c": "jaune",
+              "a": "Tout le monde"
+            },
+            {
+              "txt": "Le temps gagné sert à quoi ?",
+              "c": "violet",
+              "a": "Le temps gagné"
+            },
+            {
+              "txt": "Et l'entretien ?",
+              "c": "rose",
+              "a": "Et l'entretien"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un petit feu d'abord",
+      "mot": "Pilote",
+      "couvre": [
+        "pilote-ou-grand-projet"
+      ],
+      "dit": [
+        "Alors on n'équipe pas toute l'entreprise d'un coup. On commence par un pilote : deux cents personnes, huit semaines.",
+        "Et avant de démarrer, on écrit deux chiffres.",
+        "Plus de la moitié s'en sert à la fin ? On étend.",
+        "Moins de trois sur dix à la cinquième semaine ? On arrête.",
+        "Le deuxième chiffre est celui qu'on oublie. Sans lui, un pilote moyen continue pendant des années, parce que personne n'ose l'éteindre."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Pilote",
+          "sous": "200 personnes, 8 semaines",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "cartes",
+          "a": "Plus de la",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "On étend",
+              "txt": "55 % s'en servent, semaine 8",
+              "a": "Plus de la"
+            },
+            {
+              "g": "pause",
+              "c": "rose",
+              "titre": "On arrête",
+              "txt": "Moins de 30 %, semaine 5",
+              "a": "Moins de trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un assistant interne ralentit dès quarante demandes par minute. Claude n'est utilisé qu'à quarante pour cent, sans une seule erreur. Le logiciel de paie, lui, accepte huit appels à la fois. Chacun dure quatre secondes, et il en faut trois par demande.",
+        "Un : on augmente la capacité chez Claude.",
+        "Deux : on change la base de recherche.",
+        "Trois : on groupe les trois appels à la paie en un seul.",
+        "C'est la trois.",
+        "Augmenter Claude, c'est le réflexe. Mais il est loin de sa limite.",
+        "Compte la paie : huit appels toutes les quatre secondes, ça fait cent vingt par minute. À trois par demande, on tombe sur quarante. Pile là où ça ralentit."
+      ],
+      "silences": {
+        "Trois : on groupe les trois appels à la paie en un seul.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Lent dès 40 demandes par minute. Claude à 40 %. Paie : 8 appels à la fois, 4 s chacun, 3 par demande.",
+          "options": [
+            {
+              "txt": "1. Plus de capacité chez Claude",
+              "a": "Un on augmente",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Une autre base de recherche",
+              "a": "Deux on change",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Un seul appel à la paie",
+              "a": "Trois on groupe",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "À la raclette party suivante, Albert n'achète rien. Il recompte ses seaux la semaine d'avant.",
+        "Retiens la règle : trouve le seau le plus lent, écarte ce qui est interdit, puis compte ce que ça rapporte."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "calendrier",
+              "c": "jaune",
+              "nom": "Une semaine avant",
+              "a": ""
+            },
+            {
+              "g": "jauge",
+              "c": "turq",
+              "nom": "On recompte",
+              "a": "Il recompte ses"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Trouve le seau le plus lent, écarte l'interdit, compte ce que ça rapporte",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le maillon Claude, et le nombre de seaux qu'il peut porter.",
+        "Le prix de chaque seau.",
+        "Et la décision de Virginie, à écrire pour ceux qui viendront après."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "orange",
+              "vers": "debit-capacite",
+              "titre": "Débit, quotas et planification de capacité",
+              "quoi": "Le maillon Claude",
+              "a": "Le maillon Claude"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "vers": "cout",
+              "titre": "Le coût d'une flotte d'agents",
+              "quoi": "Le prix de chaque seau",
+              "a": "Le prix de"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "vers": "adr-handoff",
+              "titre": "ADR et operational handoff",
+              "quoi": "La décision de Virginie",
+              "a": "Et la décision"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Fonds pour apprendre"
+        }
+      ]
+    }
+  ]
+}

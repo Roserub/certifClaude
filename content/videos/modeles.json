@@ -1,137 +1,764 @@
 {
-  "voix": "Voix générée par IA avec Soundza.",
+  "manque": [
+    "la-gamme-au-26-decembre-2026",
+    "retention-et-zdr"
+  ],
   "plans": [
     {
       "titre": "Quatre tiers, un réflexe",
-      "dit": ["La famille de modèles Claude.", "Quatre tiers, et un réflexe qui te fera gagner des points à l'examen."],
+      "dit": [
+        "La famille de modèles Claude.",
+        "Quatre tiers, et un réflexe qui te fera gagner des points à l'examen."
+      ],
       "blocs": [
-        { "t": "gros", "txt": "La famille de modèles Claude", "cls": "titre" },
-        { "t": "rang", "items": [
-          { "g": "claude", "c": "turq", "nom": "Haiku", "a": "", "on": "Quatre tiers" },
-          { "g": "claude", "c": "violet", "nom": "Sonnet", "a": "", "on": "tiers, et" },
-          { "g": "claude", "c": "rose", "nom": "Opus", "a": "", "on": "un réflexe" },
-          { "g": "claude", "c": "orange", "nom": "Fable", "a": "", "on": "qui te fera" } ] },
-        { "t": "gros", "txt": "Filtre d'abord, note ensuite", "c": "jaune", "a": "gagner des points" }
+        {
+          "t": "gros",
+          "txt": "La famille de modèles Claude",
+          "cls": "titre"
+        },
+        {
+          "t": "rang",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Haiku",
+              "a": "",
+              "on": "Quatre tiers"
+            },
+            {
+              "g": "claude",
+              "c": "violet",
+              "nom": "Sonnet",
+              "a": "",
+              "on": "tiers, et"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "Opus",
+              "a": "",
+              "on": "un réflexe"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Fable",
+              "a": "",
+              "on": "qui te fera"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Filtre d'abord, note ensuite",
+          "c": "jaune",
+          "a": "gagner des points"
+        }
       ]
     },
     {
       "titre": "Les quatre tiers",
-      "dit": ["Voici les tiers.", "Haiku, pour la vitesse et le volume.", "Sonnet, pour l'équilibre.", "Opus, pour les agents et le code de longue haleine.", "Et Fable, pour la capacité maximale.", "Plus tu montes, plus le modèle est capable, plus il coûte cher, et souvent, plus il est lent.", "Il y a aussi Mythos : c'est Fable, réservé à des organisations vérifiées."],
+      "couvre": [
+        "un-tier-est-un-compromis-pas-une-note"
+      ],
+      "dit": [
+        "Voici les tiers.",
+        "Haiku, pour la vitesse et le volume.",
+        "Sonnet, pour l'équilibre.",
+        "Opus, pour les agents et le code de longue haleine.",
+        "Et Fable, pour la capacité maximale.",
+        "Plus tu montes, plus le modèle est capable, plus il coûte cher, et souvent, plus il est lent.",
+        "Il y a aussi Mythos : c'est Fable, réservé à des organisations vérifiées."
+      ],
       "blocs": [
-        { "t": "rang", "marches": true, "items": [
-          { "g": "claude", "c": "turq", "nom": "Haiku 5.5", "sous": "vitesse et volume", "a": "Haiku", "val": "0,50 $", "valA": "plus il coûte" },
-          { "g": "claude", "c": "violet", "nom": "Sonnet 5.6", "sous": "équilibre", "a": "Sonnet", "val": "10 $", "valA": "plus il coûte" },
-          { "g": "claude", "c": "rose", "nom": "Opus 5.6", "sous": "agents, code long", "a": "Opus", "val": "20 $", "valA": "plus il coûte" },
-          { "g": "claude", "c": "orange", "nom": "Fable 5.2", "sous": "capacité maximale", "a": "Et Fable", "val": "40 $", "valA": "plus il coûte" } ] },
-        { "t": "pastilles", "items": [
-          { "txt": "capacité ↗", "a": "plus le modèle est capable", "c": "turq" },
-          { "txt": "prix ↗ par million de tokens en sortie", "a": "plus il coûte", "c": "jaune" },
-          { "txt": "latence ↗  souvent", "a": "et souvent", "c": "orange" } ] },
-        { "t": "cartes", "items": [ { "g": "cadenas", "c": "orange", "titre": "Mythos", "txt": "Le même modèle que Fable, pour les organisations vérifiées", "a": "Il y a aussi" } ] }
+        {
+          "t": "rang",
+          "marches": true,
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Haiku 5.5",
+              "sous": "vitesse et volume",
+              "a": "Haiku",
+              "val": "0,50 $",
+              "valA": "plus il coûte"
+            },
+            {
+              "g": "claude",
+              "c": "violet",
+              "nom": "Sonnet 5.6",
+              "sous": "équilibre",
+              "a": "Sonnet",
+              "val": "10 $",
+              "valA": "plus il coûte"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "Opus 5.6",
+              "sous": "agents, code long",
+              "a": "Opus",
+              "val": "20 $",
+              "valA": "plus il coûte"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Fable 5.2",
+              "sous": "capacité maximale",
+              "a": "Et Fable",
+              "val": "40 $",
+              "valA": "plus il coûte"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "items": [
+            {
+              "txt": "capacité ↗",
+              "a": "plus le modèle est capable",
+              "c": "turq"
+            },
+            {
+              "txt": "prix ↗ par million de tokens en sortie",
+              "a": "plus il coûte",
+              "c": "jaune"
+            },
+            {
+              "txt": "latence ↗  souvent",
+              "a": "et souvent",
+              "c": "orange"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "items": [
+            {
+              "g": "cadenas",
+              "c": "orange",
+              "titre": "Mythos",
+              "txt": "Le même modèle que Fable, pour les organisations vérifiées",
+              "a": "Il y a aussi"
+            }
+          ]
+        }
       ]
     },
     {
       "titre": "Lequel prendre ?",
-      "dit": ["Mais attention, un tier n'est pas une note : un Sonnet récent peut dépasser un Opus plus ancien.", "Ton point de départ, c'est Opus.", "Prends Haiku si le volume est énorme et la réponse facile à vérifier.", "Et Fable, seulement quand tes evals montrent qu'Opus échoue encore, même à l'effort maximal."],
+      "dit": [
+        "Mais attention, un tier n'est pas une note : un Sonnet récent peut dépasser un Opus plus ancien.",
+        "Ton point de départ, c'est Opus.",
+        "Prends Haiku si le volume est énorme et la réponse facile à vérifier.",
+        "Et Fable, seulement quand tes evals montrent qu'Opus échoue encore, même à l'effort maximal."
+      ],
       "blocs": [
-        { "t": "gros", "txt": "Un tier n'est pas une note", "a": "un tier n'est pas", "fin": "Ton point de départ" },
-        { "t": "barres", "titre": "Test de code FrontierCode 2.0, effort medium", "a": "un Sonnet récent", "fin": "Ton point de départ", "items": [
-          { "nom": "Sonnet 5.6", "v": 47, "txt": "47 %", "c": "violet", "a": "un Sonnet récent" },
-          { "nom": "Opus 5.5", "v": 31, "txt": "31 %", "c": "rose", "a": "dépasser un Opus" } ] },
-        { "t": "cartes", "a": "Ton point de départ", "items": [
-          { "g": "drapeau", "c": "rose", "titre": "Opus", "txt": "Ton point de départ, à son effort par défaut", "a": "Ton point de départ" },
-          { "g": "colis", "c": "turq", "titre": "Haiku", "txt": "Volume énorme et réponse facile à vérifier", "a": "Prends Haiku" },
-          { "g": "trophee", "c": "orange", "titre": "Fable", "txt": "Seulement si tes evals montrent qu'Opus échoue encore, même à max", "a": "Et Fable" } ] }
+        {
+          "t": "gros",
+          "txt": "Un tier n'est pas une note",
+          "a": "un tier n'est pas",
+          "fin": "Ton point de départ"
+        },
+        {
+          "t": "barres",
+          "titre": "Test de code FrontierCode 2.0, effort medium",
+          "a": "un Sonnet récent",
+          "fin": "Ton point de départ",
+          "items": [
+            {
+              "nom": "Sonnet 5.6",
+              "v": 47,
+              "txt": "47 %",
+              "c": "violet",
+              "a": "un Sonnet récent"
+            },
+            {
+              "nom": "Opus 5.5",
+              "v": 31,
+              "txt": "31 %",
+              "c": "rose",
+              "a": "dépasser un Opus"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Ton point de départ",
+          "items": [
+            {
+              "g": "drapeau",
+              "c": "rose",
+              "titre": "Opus",
+              "txt": "Ton point de départ, à son effort par défaut",
+              "a": "Ton point de départ"
+            },
+            {
+              "g": "colis",
+              "c": "turq",
+              "titre": "Haiku",
+              "txt": "Volume énorme et réponse facile à vérifier",
+              "a": "Prends Haiku"
+            },
+            {
+              "g": "trophee",
+              "c": "orange",
+              "titre": "Fable",
+              "txt": "Seulement si tes evals montrent qu'Opus échoue encore, même à max",
+              "a": "Et Fable"
+            }
+          ]
+        }
       ]
     },
     {
       "titre": "Ce qu'il sait",
-      "dit": ["Un modèle ne sait rien de ce qui suit sa date de coupure, son knowledge cutoff.", "Et un modèle plus cher n'est pas forcément plus à jour.", "Si la réponse est fausse sur un fait récent ou interne, ne monte pas de tier : apporte la source."],
+      "couvre": [
+        "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas"
+      ],
+      "dit": [
+        "Un modèle ne sait rien de ce qui suit sa date de coupure, son knowledge cutoff.",
+        "Et un modèle plus cher n'est pas forcément plus à jour.",
+        "Si la réponse est fausse sur un fait récent ou interne, ne monte pas de tier : apporte la source."
+      ],
       "blocs": [
-        { "t": "frise", "avant": "Il connaît", "coupe": "knowledge cutoff", "apres": "Il ignore", "a": "Un modèle", "coupeA": "date de coupure" },
-        { "t": "pastilles", "a": "plus cher", "fin": "Si la réponse", "items": [
-          { "txt": "Opus 5.6 et Sonnet 5.6 : octobre 2026", "a": "plus cher", "c": "rose" },
-          { "txt": "Fable 5.2 et Haiku 5.5 : juin 2026", "a": "plus à jour", "c": "orange" } ] },
-        { "t": "cartes", "a": "Si la réponse", "items": [
-          { "g": "echelle", "c": "rouge", "titre": "Monter de tier", "txt": "n'invente pas l'information qui manque", "a": "ne monte pas", "barre": "ne monte pas" },
-          { "g": "feuille", "c": "turq", "titre": "Apporter la source", "txt": "RAG, outil, document", "a": "apporte la source" } ] }
+        {
+          "t": "frise",
+          "avant": "Il connaît",
+          "coupe": "knowledge cutoff",
+          "apres": "Il ignore",
+          "a": "Un modèle",
+          "coupeA": "date de coupure"
+        },
+        {
+          "t": "pastilles",
+          "a": "plus cher",
+          "fin": "Si la réponse",
+          "items": [
+            {
+              "txt": "Opus 5.6 et Sonnet 5.6 : octobre 2026",
+              "a": "plus cher",
+              "c": "rose"
+            },
+            {
+              "txt": "Fable 5.2 et Haiku 5.5 : juin 2026",
+              "a": "plus à jour",
+              "c": "orange"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Si la réponse",
+          "items": [
+            {
+              "g": "echelle",
+              "c": "rouge",
+              "titre": "Monter de tier",
+              "txt": "n'invente pas l'information qui manque",
+              "a": "ne monte pas",
+              "barre": "ne monte pas"
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "titre": "Apporter la source",
+              "txt": "RAG, outil, document",
+              "a": "apporte la source"
+            }
+          ]
+        }
       ]
     },
     {
       "titre": "Tokens et context window",
-      "dit": ["Tout ce qu'il lit et écrit se compte en tokens.", "Le tokenizer actuel en produit environ trente pour cent de plus pour le même texte : recompte avec {count tokens|count_tokens}, sur le modèle cible.", "La context window contient un million de tokens.", "C'est un maximum, pas un objectif.", "Plus tu la remplis, moins le modèle retrouve ce qu'il a lu.", "C'est le context rot."],
+      "couvre": [
+        "tokens-et-context-window"
+      ],
+      "dit": [
+        "Tout ce qu'il lit et écrit se compte en tokens.",
+        "Le tokenizer actuel en produit environ trente pour cent de plus pour le même texte : recompte avec {count tokens|count_tokens}, sur le modèle cible.",
+        "La context window contient un million de tokens.",
+        "C'est un maximum, pas un objectif.",
+        "Plus tu la remplis, moins le modèle retrouve ce qu'il a lu.",
+        "C'est le context rot."
+      ],
       "blocs": [
-        { "t": "jetons", "mots": ["Tout", "ce", "qu'", "il", "lit", "et", "écrit", "se", "compte", "en", "tok", "ens", "."], "a": "Tout ce", "fin": "La context window" },
-        { "t": "gros", "txt": "+ 30 % de tokens", "c": "jaune", "a": "trente pour cent", "fin": "La context window" },
-        { "t": "code", "a": "recompte avec", "fin": "La context window", "items": [ { "txt": "count_tokens(model = \"ID du modèle cible\")", "a": "recompte avec" } ] },
-        { "t": "fenetre", "titre": "context window : 1M tokens", "a": "La context window", "max": "C'est un maximum", "remplit": "Plus tu la remplis", "rot": "context rot" }
+        {
+          "t": "jetons",
+          "mots": [
+            "Tout",
+            "ce",
+            "qu'",
+            "il",
+            "lit",
+            "et",
+            "écrit",
+            "se",
+            "compte",
+            "en",
+            "tok",
+            "ens",
+            "."
+          ],
+          "a": "Tout ce",
+          "fin": "La context window"
+        },
+        {
+          "t": "gros",
+          "txt": "+ 30 % de tokens",
+          "c": "jaune",
+          "a": "trente pour cent",
+          "fin": "La context window"
+        },
+        {
+          "t": "code",
+          "a": "recompte avec",
+          "fin": "La context window",
+          "items": [
+            {
+              "txt": "count_tokens(model = \"ID du modèle cible\")",
+              "a": "recompte avec"
+            }
+          ]
+        },
+        {
+          "t": "fenetre",
+          "titre": "context window : 1M tokens",
+          "a": "La context window",
+          "max": "C'est un maximum",
+          "remplit": "Plus tu la remplis",
+          "rot": "context rot"
+        }
       ]
     },
     {
       "titre": "Thinking et effort",
-      "dit": ["Avant de répondre, Claude peut réfléchir : c'est le thinking.", "Il est adaptatif, Claude dose lui-même.", "Toi, tu règles l'effort : low, medium, high, {x-high|xhigh} ou max.", "Retiens trois choses.", "Le thinking est facturé comme de la sortie, même quand tu ne le vois pas.", "Il compte dans {max tokens|max_tokens}.", "Et un même niveau d'effort ne donne pas le même résultat d'un modèle à l'autre."],
+      "couvre": [
+        "adaptive-thinking-et-effort"
+      ],
+      "dit": [
+        "Avant de répondre, Claude peut réfléchir : c'est le thinking.",
+        "Il est adaptatif, Claude dose lui-même.",
+        "Toi, tu règles l'effort : low, medium, high, {x-high|xhigh} ou max.",
+        "Retiens trois choses.",
+        "Le thinking est facturé comme de la sortie, même quand tu ne le vois pas.",
+        "Il compte dans {max tokens|max_tokens}.",
+        "Et un même niveau d'effort ne donne pas le même résultat d'un modèle à l'autre."
+      ],
       "blocs": [
-        { "t": "rang", "items": [ { "g": "ampoule", "c": "jaune", "nom": "thinking", "sous": "adaptatif : Claude dose", "a": "", "on": "c'est le thinking" } ], "fin": "Retiens trois" },
-        { "t": "crans", "titre": "effort", "a": "Toi, tu règles", "items": [
-          { "txt": "low", "a": "low" }, { "txt": "medium", "a": "medium" }, { "txt": "high", "a": "high" }, { "txt": "xhigh", "a": "x-high" }, { "txt": "max", "a": "ou max" } ] },
-        { "t": "cartes", "a": "Retiens trois", "items": [
-          { "g": "piece", "c": "jaune", "titre": "Facturé", "txt": "comme de la sortie, même invisible", "a": "est facturé" },
-          { "g": "regle", "c": "rose", "titre": "max_tokens", "txt": "le thinking compte dedans", "a": "Il compte" },
-          { "g": "balance", "c": "turq", "titre": "Par modèle", "txt": "même niveau, résultat différent : indique-le et mesure", "a": "même niveau" } ] }
+        {
+          "t": "rang",
+          "items": [
+            {
+              "g": "ampoule",
+              "c": "jaune",
+              "nom": "thinking",
+              "sous": "adaptatif : Claude dose",
+              "a": "",
+              "on": "c'est le thinking"
+            }
+          ],
+          "fin": "Retiens trois"
+        },
+        {
+          "t": "crans",
+          "titre": "effort",
+          "a": "Toi, tu règles",
+          "items": [
+            {
+              "txt": "low",
+              "a": "low"
+            },
+            {
+              "txt": "medium",
+              "a": "medium"
+            },
+            {
+              "txt": "high",
+              "a": "high"
+            },
+            {
+              "txt": "xhigh",
+              "a": "x-high"
+            },
+            {
+              "txt": "max",
+              "a": "ou max"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Retiens trois",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Facturé",
+              "txt": "comme de la sortie, même invisible",
+              "a": "est facturé"
+            },
+            {
+              "g": "regle",
+              "c": "rose",
+              "titre": "max_tokens",
+              "txt": "le thinking compte dedans",
+              "a": "Il compte"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "titre": "Par modèle",
+              "txt": "même niveau, résultat différent : indique-le et mesure",
+              "a": "même niveau"
+            }
+          ]
+        }
       ]
     },
     {
       "titre": "Filtrer d'abord",
-      "dit": ["Maintenant, le réflexe.", "Avant de comparer la qualité, vérifie que le modèle a le droit de servir ta requête.", "Comme un scheduler Kubernetes : il écarte les nœuds incompatibles, puis il note les autres.", "Quatre filtres : l'accès, la rétention, la plateforme et les paramètres.", "Par exemple, sous Zero Data Retention, rien n'est conservé.", "Or Fable, Mythos et Opus {cinq point six|5.6} exigent trente jours de rétention.", "Ils sont éliminés, sauf exception ou EFS.", "Autre exemple : sur Fable, Opus et Sonnet, le thinking ne se coupe pas.", "Essaie, et tu reçois une erreur 400."],
+      "couvre": [
+        "les-particularites-qui-eliminent-un-modele"
+      ],
+      "dit": [
+        "Maintenant, le réflexe.",
+        "Avant de comparer la qualité, vérifie que le modèle a le droit de servir ta requête.",
+        "Comme un scheduler Kubernetes : il écarte les nœuds incompatibles, puis il note les autres.",
+        "Quatre filtres : l'accès, la rétention, la plateforme et les paramètres.",
+        "Par exemple, sous Zero Data Retention, rien n'est conservé.",
+        "Or Fable, Mythos et Opus {cinq point six|5.6} exigent trente jours de rétention.",
+        "Ils sont éliminés, sauf exception ou EFS.",
+        "Autre exemple : sur Fable, Opus et Sonnet, le thinking ne se coupe pas.",
+        "Essaie, et tu reçois une erreur 400."
+      ],
       "blocs": [
-        { "t": "gros", "txt": "A-t-il le droit de servir ta requête ?", "a": "", "fin": "Comme un scheduler" },
-        { "t": "chaine", "a": "Comme un scheduler", "fin": "Quatre filtres", "items": [
-          { "g": "filtre", "c": "jaune", "nom": "Écarter", "sous": "les incompatibles", "a": "Comme un scheduler", "on": "il écarte" },
-          { "g": "liste", "c": "turq", "nom": "Noter", "sous": "les autres", "a": "Comme un scheduler", "on": "puis il note" } ] },
-        { "t": "chaine", "a": "Quatre filtres", "fin": "Par exemple", "items": [
-          { "g": "badge", "c": "jaune", "nom": "Accès", "a": "Quatre filtres", "on": "l'accès" },
-          { "g": "cadenas", "c": "jaune", "nom": "Rétention", "a": "Quatre filtres", "on": "la rétention" },
-          { "g": "nuage", "c": "jaune", "nom": "Plateforme", "a": "Quatre filtres", "on": "la plateforme" },
-          { "g": "engrenage", "c": "jaune", "nom": "Paramètres", "a": "Quatre filtres", "on": "les paramètres" } ] },
-        { "t": "gros", "txt": "Sous ZDR : rien n'est conservé", "c": "jaune", "a": "Par exemple", "fin": "Autre exemple" },
-        { "t": "rang", "a": "Par exemple", "fin": "Autre exemple", "items": [
-          { "g": "claude", "c": "turq", "nom": "Haiku 5.5", "a": "Par exemple", "on": "rien n'est conservé" },
-          { "g": "claude", "c": "violet", "nom": "Sonnet 5.6", "a": "Par exemple", "on": "rien n'est conservé" },
-          { "g": "claude", "c": "rose", "nom": "Opus 5.6", "a": "Par exemple", "on": "Or Fable", "mal": "exigent", "sous": "30 jours exigés", "sousA": "exigent" },
-          { "g": "claude", "c": "orange", "nom": "Fable 5.2", "a": "Par exemple", "on": "Or Fable", "mal": "exigent", "sous": "30 jours exigés", "sousA": "exigent" },
-          { "g": "claude", "c": "orange", "nom": "Mythos 5.2", "a": "Or Fable", "on": "Or Fable", "mal": "exigent", "sous": "30 jours exigés", "sousA": "exigent" } ] },
-        { "t": "pastilles", "a": "sauf exception", "fin": "Autre exemple", "items": [ { "txt": "Éliminés, sauf exception ou EFS", "a": "sauf exception", "c": "jaune" } ] },
-        { "t": "rang", "a": "Autre exemple", "items": [
-          { "g": "claude", "c": "turq", "nom": "Haiku 5.5", "a": "Autre exemple", "on": "Autre exemple" },
-          { "g": "claude", "c": "violet", "nom": "Sonnet 5.6", "a": "Autre exemple", "on": "Autre exemple", "mal": "ne se coupe pas" },
-          { "g": "claude", "c": "rose", "nom": "Opus 5.6", "a": "Autre exemple", "on": "Autre exemple", "mal": "ne se coupe pas" },
-          { "g": "claude", "c": "orange", "nom": "Fable 5.2", "a": "Autre exemple", "on": "Autre exemple", "mal": "ne se coupe pas" } ] },
-        { "t": "code", "a": "Essaie", "items": [ { "txt": "thinking: {\"type\": \"disabled\"}", "a": "Essaie" }, { "txt": "→ erreur 400", "a": "tu reçois", "c": "rouge" } ] }
+        {
+          "t": "gros",
+          "txt": "A-t-il le droit de servir ta requête ?",
+          "a": "",
+          "fin": "Comme un scheduler"
+        },
+        {
+          "t": "chaine",
+          "a": "Comme un scheduler",
+          "fin": "Quatre filtres",
+          "items": [
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "nom": "Écarter",
+              "sous": "les incompatibles",
+              "a": "Comme un scheduler",
+              "on": "il écarte"
+            },
+            {
+              "g": "liste",
+              "c": "turq",
+              "nom": "Noter",
+              "sous": "les autres",
+              "a": "Comme un scheduler",
+              "on": "puis il note"
+            }
+          ]
+        },
+        {
+          "t": "chaine",
+          "a": "Quatre filtres",
+          "fin": "Par exemple",
+          "items": [
+            {
+              "g": "badge",
+              "c": "jaune",
+              "nom": "Accès",
+              "a": "Quatre filtres",
+              "on": "l'accès"
+            },
+            {
+              "g": "cadenas",
+              "c": "jaune",
+              "nom": "Rétention",
+              "a": "Quatre filtres",
+              "on": "la rétention"
+            },
+            {
+              "g": "nuage",
+              "c": "jaune",
+              "nom": "Plateforme",
+              "a": "Quatre filtres",
+              "on": "la plateforme"
+            },
+            {
+              "g": "engrenage",
+              "c": "jaune",
+              "nom": "Paramètres",
+              "a": "Quatre filtres",
+              "on": "les paramètres"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Sous ZDR : rien n'est conservé",
+          "c": "jaune",
+          "a": "Par exemple",
+          "fin": "Autre exemple"
+        },
+        {
+          "t": "rang",
+          "a": "Par exemple",
+          "fin": "Autre exemple",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Haiku 5.5",
+              "a": "Par exemple",
+              "on": "rien n'est conservé"
+            },
+            {
+              "g": "claude",
+              "c": "violet",
+              "nom": "Sonnet 5.6",
+              "a": "Par exemple",
+              "on": "rien n'est conservé"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "Opus 5.6",
+              "a": "Par exemple",
+              "on": "Or Fable",
+              "mal": "exigent",
+              "sous": "30 jours exigés",
+              "sousA": "exigent"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Fable 5.2",
+              "a": "Par exemple",
+              "on": "Or Fable",
+              "mal": "exigent",
+              "sous": "30 jours exigés",
+              "sousA": "exigent"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Mythos 5.2",
+              "a": "Or Fable",
+              "on": "Or Fable",
+              "mal": "exigent",
+              "sous": "30 jours exigés",
+              "sousA": "exigent"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "sauf exception",
+          "fin": "Autre exemple",
+          "items": [
+            {
+              "txt": "Éliminés, sauf exception ou EFS",
+              "a": "sauf exception",
+              "c": "jaune"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "Autre exemple",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Haiku 5.5",
+              "a": "Autre exemple",
+              "on": "Autre exemple"
+            },
+            {
+              "g": "claude",
+              "c": "violet",
+              "nom": "Sonnet 5.6",
+              "a": "Autre exemple",
+              "on": "Autre exemple",
+              "mal": "ne se coupe pas"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "Opus 5.6",
+              "a": "Autre exemple",
+              "on": "Autre exemple",
+              "mal": "ne se coupe pas"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Fable 5.2",
+              "a": "Autre exemple",
+              "on": "Autre exemple",
+              "mal": "ne se coupe pas"
+            }
+          ]
+        },
+        {
+          "t": "code",
+          "a": "Essaie",
+          "items": [
+            {
+              "txt": "thinking: {\"type\": \"disabled\"}",
+              "a": "Essaie"
+            },
+            {
+              "txt": "→ erreur 400",
+              "a": "tu reçois",
+              "c": "rouge"
+            }
+          ]
+        }
       ]
     },
     {
       "titre": "Versions et retraits",
-      "dit": ["Un identifiant sans date ressemble au tag latest.", "C'est l'inverse : c'est un snapshot figé, comme un digest.", "Mais il finit par être retiré.", "Active, parfois legacy, puis deprecated, puis retired.", "{Anthropique|Anthropic} prévient au moins {soixante|60} jours avant.", "Après le retrait, son API répond 404."],
+      "couvre": [
+        "versions-snapshots-et-retraits"
+      ],
+      "dit": [
+        "Un identifiant sans date ressemble au tag latest.",
+        "C'est l'inverse : c'est un snapshot figé, comme un digest.",
+        "Mais il finit par être retiré.",
+        "Active, parfois legacy, puis deprecated, puis retired.",
+        "{Anthropique|Anthropic} prévient au moins {soixante|60} jours avant.",
+        "Après le retrait, son API répond 404."
+      ],
       "blocs": [
-        { "t": "code", "items": [ { "txt": "model: \"claude-opus-5-6\"", "a": "Un identifiant" }, { "txt": "≠ :latest", "a": "C'est l'inverse", "c": "rouge" }, { "txt": "= snapshot figé, comme un digest", "a": "snapshot", "c": "turq" } ], "fin": "Mais il finit" },
-        { "t": "chaine", "a": "Mais il finit", "items": [
-          { "g": "claude", "c": "turq", "nom": "Active", "a": "Mais il finit", "on": "Active" },
-          { "g": "horloge", "c": "violet", "nom": "Legacy", "sous": "parfois", "a": "Mais il finit", "on": "parfois legacy" },
-          { "g": "lampadaire", "c": "jaune", "nom": "Deprecated", "sous": "répond encore", "a": "Mais il finit", "on": "puis deprecated" },
-          { "g": "cadenas", "c": "orange", "nom": "Retired", "a": "Mais il finit", "on": "puis retired", "mal": "Après le retrait" } ] },
-        { "t": "gros", "txt": "Préavis : au moins 60 jours", "c": "jaune", "a": "prévient" },
-        { "t": "gros", "txt": "404 not_found_error", "c": "rouge", "a": "répond 404" }
+        {
+          "t": "code",
+          "items": [
+            {
+              "txt": "model: \"claude-opus-5-6\"",
+              "a": "Un identifiant"
+            },
+            {
+              "txt": "≠ :latest",
+              "a": "C'est l'inverse",
+              "c": "rouge"
+            },
+            {
+              "txt": "= snapshot figé, comme un digest",
+              "a": "snapshot",
+              "c": "turq"
+            }
+          ],
+          "fin": "Mais il finit"
+        },
+        {
+          "t": "chaine",
+          "a": "Mais il finit",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Active",
+              "a": "Mais il finit",
+              "on": "Active"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "nom": "Legacy",
+              "sous": "parfois",
+              "a": "Mais il finit",
+              "on": "parfois legacy"
+            },
+            {
+              "g": "lampadaire",
+              "c": "jaune",
+              "nom": "Deprecated",
+              "sous": "répond encore",
+              "a": "Mais il finit",
+              "on": "puis deprecated"
+            },
+            {
+              "g": "cadenas",
+              "c": "orange",
+              "nom": "Retired",
+              "a": "Mais il finit",
+              "on": "puis retired",
+              "mal": "Après le retrait"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Préavis : au moins 60 jours",
+          "c": "jaune",
+          "a": "prévient"
+        },
+        {
+          "t": "gros",
+          "txt": "404 not_found_error",
+          "c": "rouge",
+          "a": "répond 404"
+        }
       ]
     },
     {
       "titre": "À l'examen",
-      "dit": ["Donc, à l'examen, pas de modèle plus puissant sans preuve dans l'énoncé.", "Tu filtres d'abord, tu notes ensuite.", "Les fenêtres de ce bâtiment t'attendent."],
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "Donc, à l'examen, pas de modèle plus puissant sans preuve dans l'énoncé.",
+        "Tu filtres d'abord, tu notes ensuite."
+      ],
       "blocs": [
-        { "t": "gros", "txt": "« Prendre le modèle le plus puissant »", "a": "pas de modèle", "barre": "sans preuve", "sous": "sans preuve dans l'énoncé : non" },
-        { "t": "chaine", "a": "Tu filtres", "items": [
-          { "g": "filtre", "c": "jaune", "nom": "1. Filtrer", "sous": "le droit de servir", "a": "Tu filtres", "on": "Tu filtres" },
-          { "g": "liste", "c": "turq", "nom": "2. Noter", "sous": "qualité, latence, coût", "a": "Tu filtres", "on": "tu notes" } ] },
-        { "t": "fenetres", "a": "Les fenêtres" }
+        {
+          "t": "gros",
+          "txt": "« Prendre le modèle le plus puissant »",
+          "a": "pas de modèle",
+          "barre": "sans preuve",
+          "sous": "sans preuve dans l'énoncé : non"
+        },
+        {
+          "t": "chaine",
+          "a": "Tu filtres",
+          "items": [
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "nom": "1. Filtrer",
+              "sous": "le droit de servir",
+              "a": "Tu filtres",
+              "on": "Tu filtres"
+            },
+            {
+              "g": "liste",
+              "c": "turq",
+              "nom": "2. Noter",
+              "sous": "qualité, latence, coût",
+              "a": "Tu filtres",
+              "on": "tu notes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": ""
+        }
       ]
     }
   ]

@@ -1,0 +1,1090 @@
+{
+  "question": "Où placer la personne qui dit oui, pour qu'elle regarde vraiment ?",
+  "retenir": "Un seul arrêt, juste avant ce qui coûte cher et ne se répare pas, avec de quoi décider. Et sans réponse, c'est non.",
+  "metaphore": "Le bouton d'arrêt d'une ligne de montage : un seul, au bon poste, qu'on regarde vraiment.",
+  "termes": [
+    "human in the loop",
+    "gate",
+    "soft delete",
+    "approval fatigue",
+    "escalade",
+    "canUseTool",
+    "elicitation"
+  ],
+  "notions": {
+    "expliquees": [
+      "deux questions : réparable, coûteux",
+      "outil retiré à l'agent",
+      "six étapes, un seul gate",
+      "règle sur le destinataire",
+      "moins de demandes, plus de temps",
+      "brouillon, délai, corbeille",
+      "relire après, attendre en parallèle",
+      "ce que l'écran montre, calculé par le code",
+      "accord lié aux paramètres, expiration, état revérifié",
+      "fatigue d'approbation et demandes témoins",
+      "silence égale refus, escalade",
+      "qui peut approuver",
+      "confiance déclarée",
+      "attendre ou suspendre",
+      "elicitation",
+      "chemins qui évitent le gate",
+      "interrompre et reprendre"
+    ],
+    "renvoyees": {
+      "delegation": "à qui confier quoi",
+      "execution-durable": "l'agent qui attend des heures",
+      "revue-responsabilite": "le nom sous la décision"
+    },
+    "fiche": [
+      "PreToolUse, defer et tool_deferred",
+      "user.tool_confirmation et tool_use_id",
+      "evaluated_permission",
+      "politique auto",
+      "accept, decline, cancel",
+      "interrupt et user.interrupt",
+      "onFailure: block"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Oui, oui, oui",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, l'agent demande la permission avant chaque geste. Lire un dossier ? Oui. Écrire un brouillon ? Oui. Changer une adresse ? Oui.",
+        "Léon clique toute la journée. Et un soir, l'agent demande : prélever neuf cents euros à madame Martin ?",
+        "Oui.",
+        "C'était une erreur. Léon avait la question sous les yeux. Alors, où placer la personne qui dit oui, pour qu'elle regarde vraiment ?"
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "Lire un dossier",
+          "items": [
+            {
+              "qui": "Agent",
+              "cote": "g",
+              "c": "orange",
+              "txt": "Lire un dossier ? Changer une adresse ?",
+              "a": "Lire un dossier"
+            },
+            {
+              "qui": "Agent",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Prélever 900 € à Mme Martin ?",
+              "a": "prélever neuf cents"
+            },
+            {
+              "qui": "Léon",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Oui",
+              "a": "C'était une erreur"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "L'agent demande tout",
+          "c": "jaune",
+          "a": "",
+          "fin": "Lire un dossier"
+        }
+      ]
+    },
+    {
+      "titre": "Le bouton rouge",
+      "mot": "Human in the loop",
+      "dit": [
+        "Imagine la cuisine, le soir de la raclette party : des assiettes qui avancent sur un long comptoir. À chaque poste, un bouton d'arrêt et une personne qui doit appuyer pour que ça reparte.",
+        "Rien n'avance, et plus personne ne regarde les assiettes.",
+        "Garde un seul bouton, juste avant la salle. Parce qu'une fois servi, on ne revient pas en arrière.",
+        "Une personne qui décide à un moment précis, c'est human in the loop, l'humain dans la boucle. Et ce point d'arrêt s'appelle un gate."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Garde un seul",
+          "items": [
+            {
+              "g": "engrenage",
+              "c": "violet",
+              "nom": "Cuisine",
+              "sous": "ça avance",
+              "a": "Garde un seul"
+            },
+            {
+              "g": "tampon",
+              "c": "jaune",
+              "nom": "Le bouton",
+              "sous": "on regarde",
+              "a": "juste avant la"
+            },
+            {
+              "g": "pause",
+              "c": "rose",
+              "nom": "En salle",
+              "sous": "pas de retour",
+              "a": "Parce qu'une fois"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un bouton à chaque poste ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Garde un seul"
+        },
+        {
+          "t": "terme",
+          "txt": "Human in the loop",
+          "sous": "une personne décide, à un moment précis",
+          "c": "jaune",
+          "a": "c'est human in"
+        },
+        {
+          "t": "terme",
+          "txt": "Gate",
+          "sous": "le point d'arrêt",
+          "c": "turq",
+          "a": "s'appelle un gate"
+        }
+      ]
+    },
+    {
+      "titre": "Deux questions",
+      "mot": "Placer un gate",
+      "couvre": [
+        "deux-questions-pour-placer-un-gate"
+      ],
+      "dit": [
+        "Où est la peinture, dans ton travail ? Deux questions suffisent. Est-ce que ça se répare ? Et combien ça coûte, si c'est une erreur ?",
+        "Un brouillon : on l'efface. Ça passe tout seul. Une adresse : on garde l'ancienne, on peut la remettre. Ça passe aussi.",
+        "Prélever un client : difficile à rattraper, et cher. Là, on s'arrête.",
+        "Effacer toute la base ? Pas de bouton du tout. On retire l'outil à l'agent. Car même une personne attentive se trompe un jour.",
+        "Et regarde le montant : rembourser huit euros, ou huit mille, c'est le même outil. Pas le même bouton."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un brouillon on",
+          "items": [
+            {
+              "g": "plume",
+              "c": "turq",
+              "titre": "Un brouillon",
+              "txt": "Tout seul",
+              "a": "Un brouillon on"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Une adresse",
+              "txt": "On garde l'ancienne",
+              "a": "Une adresse on"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Un prélèvement",
+              "txt": "On s'arrête",
+              "a": "Prélever un client"
+            },
+            {
+              "g": "base",
+              "c": "rose",
+              "titre": "Toute la base",
+              "txt": "Outil retiré",
+              "a": "Effacer toute la"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Réparable ? Cher ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un brouillon on"
+        }
+      ]
+    },
+    {
+      "titre": "Six étapes, un bouton",
+      "mot": "Un seul gate",
+      "couvre": [
+        "l-exemple-officiel-six-etapes-un-seul-gate"
+      ],
+      "dit": [
+        "Voici un cas donné par le guide de l'examen. Une demande client passe par six étapes, avec un accord à chacune. Les clients attendent des heures.",
+        "Lire, consulter, préparer un plan : ça ne change rien. Aucun bouton. Changer les coordonnées : ça se corrige. Aucun bouton.",
+        "Changer l'abonnement : la carte du client est débitée tout de suite. Le voilà, le bouton.",
+        "Reste le mail de confirmation. On ne peut pas le reprendre. Mais le vrai danger, c'est de l'envoyer à la mauvaise personne. Une règle suffit : seulement à l'adresse du dossier."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "Lire consulter préparer",
+          "items": [
+            {
+              "g": "livre",
+              "c": "turq",
+              "nom": "1, 2, 3",
+              "sous": "rien ne change",
+              "a": "Lire consulter préparer"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "nom": "4",
+              "sous": "ça se corrige",
+              "a": "Changer les coordonnées"
+            },
+            {
+              "g": "tampon",
+              "c": "jaune",
+              "nom": "5",
+              "sous": "le client paie",
+              "a": "Changer l'abonnement"
+            },
+            {
+              "g": "enveloppe",
+              "c": "violet",
+              "nom": "6",
+              "sous": "une règle suffit",
+              "a": "Reste le mail"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Six étapes, six accords",
+          "c": "jaune",
+          "a": "",
+          "fin": "Lire consulter préparer"
+        }
+      ]
+    },
+    {
+      "titre": "Le compte de la journée",
+      "mot": "Charge de validation",
+      "dit": [
+        "Moins de boutons, c'est moins sûr ? Fais le compte.",
+        "Deux cents demandes par jour, six accords chacune : quinze heures de travail. L'équipe en a douze. La file grandit tous les jours, et chacun se dépêche.",
+        "Avec un seul accord, sur les demandes qui touchent à l'abonnement : une heure quarante. Et on prend deux minutes pour chacune, au lieu de quarante-cinq secondes.",
+        "Moins d'arrêts, et un vrai regard à chaque fois."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "quinze heures de",
+          "large": true,
+          "titre": "Travail par jour",
+          "items": [
+            {
+              "nom": "6 gates",
+              "c": "rose",
+              "v": 100,
+              "txt": "15 h",
+              "a": "quinze heures de"
+            },
+            {
+              "nom": "1 gate",
+              "c": "turq",
+              "v": 11,
+              "txt": "1 h 40",
+              "a": "une heure quarante"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Moins sûr ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "quinze heures de"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et on prend",
+          "items": [
+            {
+              "txt": "2 min pour décider, au lieu de 45 s",
+              "c": "jaune",
+              "a": "Et on prend"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La corbeille",
+      "mot": "Soft delete",
+      "couvre": [
+        "rendre-l-action-reversible-plutot-que-la-bloquer"
+      ],
+      "dit": [
+        "Et parfois, le meilleur bouton, c'est celui dont on n'a plus besoin. Rends le geste réparable.",
+        "Ton ordinateur fait ça depuis toujours : il ne supprime pas, il met à la corbeille. Trente jours pour changer d'avis. On appelle ça un soft delete.",
+        "Le mail reste en brouillon, et c'est toi qui l'envoies. Le virement part dans trente minutes, et on peut encore l'arrêter.",
+        "Mais si personne n'est prévenu pendant ces trente minutes, elles ne servent à rien. Et une corbeille, ça s'essaie : as-tu déjà récupéré un fichier dedans ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "il met à la",
+          "items": [
+            {
+              "g": "poubelle",
+              "c": "turq",
+              "titre": "La corbeille",
+              "txt": "30 jours",
+              "a": "il met à la"
+            },
+            {
+              "g": "plume",
+              "c": "violet",
+              "titre": "Le brouillon",
+              "txt": "Tu l'envoies toi-même",
+              "a": "Le mail reste"
+            },
+            {
+              "g": "sablier",
+              "c": "jaune",
+              "titre": "Le délai",
+              "txt": "30 min pour l'arrêter",
+              "a": "Le virement part"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Rendre le geste réparable",
+          "c": "jaune",
+          "a": "",
+          "fin": "il met à la"
+        },
+        {
+          "t": "terme",
+          "txt": "Soft delete",
+          "sous": "supprimer, sans vraiment effacer",
+          "c": "jaune",
+          "a": "un soft delete"
+        }
+      ]
+    },
+    {
+      "titre": "Sans arrêter la ligne",
+      "mot": "Valider sans bloquer",
+      "couvre": [
+        "valider-sans-bloquer"
+      ],
+      "dit": [
+        "On peut aussi regarder sans arrêter la ligne.",
+        "Après coup : l'assiette est servie, et quelqu'un en goûte une sur dix pour vérifier. C'est très bien pour ce qui se répare.",
+        "Ou à côté : une assiette attend au bout du comptoir qu'on décide, et les autres continuent. L'agent note : en attente de décision. Et il avance sur ce qui n'en dépend pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "apres coup",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "violet",
+              "titre": "Après coup",
+              "txt": "Un sur dix, si ça se répare",
+              "a": "apres coup"
+            },
+            {
+              "g": "fourche",
+              "c": "turq",
+              "titre": "À côté",
+              "txt": "L'un attend, le reste avance",
+              "a": "Ou à côté"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Regarder sans arrêter",
+          "c": "jaune",
+          "a": "",
+          "fin": "apres coup"
+        }
+      ]
+    },
+    {
+      "titre": "De quoi décider",
+      "mot": "Infos pour décider",
+      "couvre": [
+        "ce-que-l-humain-doit-voir"
+      ],
+      "dit": [
+        "Le bouton est au bon endroit. Que voit Léon à l'écran ? Claude veut utiliser l'outil « modifier abonnement ». Autoriser ?",
+        "Comment veux-tu qu'il décide ? Montre-lui plutôt : abonnement de madame Martin. Avant, vingt euros. Après, trente-cinq. Débité aujourd'hui. Et si le montant est inhabituel, ça s'affiche en rouge.",
+        "Ces chiffres, c'est ton programme qui les écrit, jamais Claude. S'il s'est fait piéger par un document, son résumé piégera Léon à son tour.",
+        "Et donne-lui trois choix : oui, non, ou je corrige."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "Claude veut utiliser",
+          "fin": "Montre lui plutôt",
+          "items": [
+            {
+              "qui": "Écran",
+              "cote": "g",
+              "c": "rose",
+              "txt": "« modifier_abonnement ». Autoriser ?",
+              "a": "Claude veut utiliser"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que voit Léon ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude veut utiliser"
+        },
+        {
+          "t": "lignes",
+          "a": "Montre lui plutôt",
+          "items": [
+            {
+              "txt": "Mme Martin",
+              "sous": "Son abonnement",
+              "c": "violet",
+              "a": "Montre lui plutôt"
+            },
+            {
+              "txt": "20 € → 35 €",
+              "sous": "Avant, après",
+              "c": "jaune",
+              "a": "Avant vingt euros"
+            },
+            {
+              "txt": "Aujourd'hui",
+              "sous": "Carte débitée",
+              "c": "rose",
+              "a": "Débité aujourd'hui"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Ces chiffres c'est",
+          "items": [
+            {
+              "txt": "Écrit par ton programme",
+              "c": "turq",
+              "a": "Ces chiffres c'est"
+            },
+            {
+              "txt": "Oui / Non / Je corrige",
+              "c": "jaune",
+              "a": "Et donne lui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Vingt minutes trop tard",
+      "mot": "Accord périmé",
+      "dit": [
+        "Dix heures. Léon accepte un remboursement de cent vingt euros. Dix heures vingt, un collègue l'a déjà fait par téléphone. L'agent exécute l'accord, et le client est payé deux fois.",
+        "L'accord était bon. Le monde a changé entre-temps.",
+        "Un accord, c'est comme un billet de train. Il vaut pour ce trajet exact, pas un autre. Il a une heure limite. Et il ne sert qu'une fois.",
+        "Et juste avant de partir, on vérifie que le train est toujours là."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "dix heures",
+          "fin": "Un accord c'est",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "10 h",
+              "sous": "Léon dit oui",
+              "a": "dix heures"
+            },
+            {
+              "g": "telephone",
+              "c": "violet",
+              "nom": "10 h 20",
+              "sous": "déjà remboursé",
+              "a": "Dix heures vingt"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "nom": "Deux fois",
+              "sous": "240 €",
+              "a": "L'agent exécute l'accord"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Un accord c'est",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "jaune",
+              "titre": "Ce trajet exact",
+              "txt": "Ce montant, ce client",
+              "a": "Un accord c'est"
+            },
+            {
+              "g": "horloge",
+              "c": "rose",
+              "titre": "Une heure limite",
+              "txt": "Après, on redemande",
+              "a": "Il a une"
+            },
+            {
+              "g": "poubelle",
+              "c": "violet",
+              "titre": "Une seule fois",
+              "txt": "Puis il est usé",
+              "a": "Et il ne"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le doigt qui clique tout seul",
+      "mot": "Approval fatigue",
+      "couvre": [
+        "la-fatigue-d-approbation"
+      ],
+      "dit": [
+        "Tu connais les bandeaux de cookies ? Tu cliques avant de lire. Nous le faisons tous.",
+        "Anthropic a compté : dans Claude Code, les gens acceptent quatre-vingt-treize demandes sur cent. Plus on demande, moins on lit. C'est l'approval fatigue, la fatigue d'approbation.",
+        "Le remède, c'est de demander moins. Un accord toujours donné sous cinquante euros ? Écris la règle dans le programme. Un agent qui bricole ? Mets-le dans un espace fermé, où il ne peut rien casser.",
+        "Et pour savoir si on regarde encore, glisse une fausse demande, clairement absurde. Préviens l'équipe que ça existe. Si elle passe, ton bouton ne sert plus à rien."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "les gens acceptent",
+          "large": true,
+          "titre": "Demandes acceptées",
+          "items": [
+            {
+              "nom": "Oui",
+              "c": "rose",
+              "v": 93,
+              "txt": "93 %",
+              "a": "les gens acceptent"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le bandeau de cookies",
+          "c": "jaune",
+          "a": "",
+          "fin": "les gens acceptent"
+        },
+        {
+          "t": "terme",
+          "txt": "Approval fatigue",
+          "sous": "on clique sans lire",
+          "c": "jaune",
+          "a": "C'est l'approval"
+        },
+        {
+          "t": "pastilles",
+          "a": "c'est de demander",
+          "items": [
+            {
+              "txt": "Demander moins",
+              "c": "turq",
+              "a": "c'est de demander"
+            },
+            {
+              "txt": "Glisser une fausse demande",
+              "c": "violet",
+              "a": "glisse une fausse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Personne ne répond",
+      "mot": "Escalade",
+      "couvre": [
+        "delais-silence-et-escalade"
+      ],
+      "dit": [
+        "Il est dix-neuf heures. L'agent demande un accord, et Léon est parti. Que se passe-t-il ?",
+        "Fixe une heure limite. À la moitié du temps, la demande sonne chez quelqu'un d'autre. C'est l'escalade.",
+        "Et si personne ne répond ? C'est non. Pour ce qui ne se répare pas, le silence ne vaut jamais un oui. L'agent rend ce qu'il a fait, et il le dit.",
+        "Dernière chose : celui qui demande n'est pas celui qui accepte. Et l'agent n'a jamais la clé du bouton."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Fixe une heure",
+          "items": [
+            {
+              "g": "toi",
+              "c": "violet",
+              "nom": "Léon",
+              "sous": "parti",
+              "a": "Fixe une heure"
+            },
+            {
+              "g": "telephone",
+              "c": "jaune",
+              "nom": "Albert",
+              "sous": "à mi-temps",
+              "a": "À la moitié"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Personne",
+              "sous": "c'est non",
+              "a": "Et si personne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "19 h : plus personne",
+          "c": "jaune",
+          "a": "",
+          "fin": "Fixe une heure"
+        },
+        {
+          "t": "terme",
+          "txt": "Escalade",
+          "sous": "la demande passe à quelqu'un d'autre",
+          "c": "jaune",
+          "a": "C'est l'escalade"
+        }
+      ]
+    },
+    {
+      "titre": "Sûr à 95 %",
+      "mot": "Confiance déclarée",
+      "couvre": [
+        "la-confiance-declaree-ne-fait-pas-un-gate"
+      ],
+      "dit": [
+        "Albert a une idée. Claude donne une note de confiance, et on ne dérange Léon que s'il hésite.",
+        "Pense à quelqu'un qui se perd en voiture. Celui qui est vraiment perdu, c'est souvent celui qui dit : je connais la route.",
+        "Claude trompé par un document se dira sûr de lui. Et même s'il a raison quatre-vingt-dix-neuf fois sur cent, la centième, c'est le compte de madame Martin.",
+        "Prends plutôt des signes qu'il ne choisit pas : un gros montant, un compte jamais vu, une case vide."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Claude trompé par",
+          "items": [
+            {
+              "g": "claude",
+              "c": "rose",
+              "titre": "« Sûr à 95 % »",
+              "txt": "Ce qu'il dit de lui",
+              "a": "Claude trompé par"
+            },
+            {
+              "g": "jauge",
+              "c": "turq",
+              "titre": "Des faits",
+              "txt": "Montant, compte jamais vu",
+              "a": "Prends plutôt des"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Je connais la route »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude trompé par"
+        }
+      ]
+    },
+    {
+      "titre": "Attendre, ou raccrocher",
+      "mot": "canUseTool",
+      "couvre": [
+        "les-implementations",
+        "agent-sdk-attendre-ou-suspendre",
+        "managed-agents-la-confirmation-par-evenement"
+      ],
+      "dit": [
+        "Techniquement, il y a deux façons d'attendre une réponse. Comme au téléphone.",
+        "Rester en ligne. L'agent s'arrête, Léon est là, il répond dans la minute. Dans l'Agent SDK, la fonction s'appelle canUseTool.",
+        "Ou raccrocher, et rappeler plus tard. La demande est rangée dans une file, l'agent s'éteint. Quand la réponse arrive, quatre heures après, il reprend où il en était.",
+        "Chez Managed Agents, c'est Anthropic qui garde la ligne : la session s'arrête, et ton programme envoie oui ou non.",
+        "Un piège avec canUseTool : si l'outil est déjà dans la liste des autorisés, la fonction ne sonne même pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Rester en ligne",
+          "items": [
+            {
+              "g": "telephone",
+              "c": "turq",
+              "titre": "Rester en ligne",
+              "txt": "Réponse en minutes",
+              "a": "Rester en ligne"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "Rappeler",
+              "txt": "Réponse en heures",
+              "a": "Ou raccrocher et"
+            },
+            {
+              "g": "nuage",
+              "c": "orange",
+              "titre": "Managed Agents",
+              "txt": "Anthropic garde la ligne",
+              "a": "Chez Managed Agents"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Comme au téléphone",
+          "c": "jaune",
+          "a": "",
+          "fin": "Rester en ligne"
+        },
+        {
+          "t": "terme",
+          "txt": "canUseTool",
+          "sous": "Agent SDK. Muet si déjà autorisé",
+          "c": "jaune",
+          "a": "s'appelle canUseTool"
+        }
+      ]
+    },
+    {
+      "titre": "Le guichet pose une question",
+      "mot": "Elicitation",
+      "couvre": [
+        "elicitation-mcp"
+      ],
+      "dit": [
+        "Parfois, c'est l'inverse : le service branché a besoin d'une précision. Quelle taille de cadre, madame ? Avec MCP, ça s'appelle une elicitation.",
+        "La cliente peut répondre, refuser, ou fermer la fenêtre. Fermer la fenêtre, ce n'est pas dire oui.",
+        "Et jamais de mot de passe dans ce formulaire. Pour un secret, on ouvre la vraie page du service.",
+        "Ne confonds pas avec ton bouton rouge. Ici, c'est le guichet qui parle. Et tu ne le connais pas toujours."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "Quelle taille de",
+          "items": [
+            {
+              "qui": "Service",
+              "cote": "g",
+              "c": "violet",
+              "txt": "Quelle taille de cadre ?",
+              "a": "Quelle taille de"
+            },
+            {
+              "qui": "Cliente",
+              "cote": "d",
+              "c": "rose",
+              "txt": "(ferme la fenêtre)",
+              "a": "Fermer la fenêtre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le service pose une question",
+          "c": "jaune",
+          "a": "",
+          "fin": "Quelle taille de"
+        },
+        {
+          "t": "terme",
+          "txt": "Elicitation",
+          "sous": "le serveur MCP demande une précision",
+          "c": "jaune",
+          "a": "une elicitation"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et jamais de",
+          "items": [
+            {
+              "txt": "Jamais de mot de passe ici",
+              "c": "rose",
+              "a": "Et jamais de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La porte de derrière",
+      "mot": "Contourner le gate",
+      "couvre": [
+        "chercher-les-chemins-qui-evitent-le-gate"
+      ],
+      "dit": [
+        "Ton bouton surveille un outil. Mais ce que tu veux protéger, c'est un geste : l'argent qui sort.",
+        "L'agent peut-il faire sortir l'argent autrement ? Avec un petit script. Avec un autre agent qu'il appelle à l'aide. Ou en rejouant un vieil accord.",
+        "Fais le tour de la cuisine. Et mets la dernière vérification au seul endroit où tout passe : le service de paiement. Sans accord signé, il refuse. D'où que ça vienne.",
+        "Puis essaie. Un euro, par chaque chemin. Tous doivent être bloqués."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Avec un petit",
+          "fin": "Fais le tour",
+          "items": [
+            {
+              "g": "terminal",
+              "c": "rose",
+              "titre": "Un script",
+              "txt": "Même effet, autre outil",
+              "a": "Avec un petit"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Un autre agent",
+              "txt": "Qu'il appelle à l'aide",
+              "a": "Avec un autre"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "Un vieil accord",
+              "txt": "Rejoué",
+              "a": "Ou en rejouant"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un outil, ou un geste ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Avec un petit"
+        },
+        {
+          "t": "chaine",
+          "a": "Fais le tour",
+          "items": [
+            {
+              "g": "fourche",
+              "c": "rose",
+              "nom": "Tous les chemins",
+              "a": "Fais le tour"
+            },
+            {
+              "g": "guichet",
+              "c": "jaune",
+              "nom": "Le paiement",
+              "sous": "accord signé ?",
+              "a": "le service de"
+            },
+            {
+              "g": "croix",
+              "c": "turq",
+              "nom": "Sinon",
+              "sous": "refusé",
+              "a": "il refuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Stop",
+      "mot": "Interruption",
+      "couvre": [
+        "interrompre-et-reprendre"
+      ],
+      "dit": [
+        "Et Léon doit aussi pouvoir dire stop, sans attendre qu'on lui pose une question.",
+        "Après un arrêt, ne relance pas tout de suite. Le geste en cours est peut-être allé au bout. Va voir : le client a-t-il été remboursé ?",
+        "Et numérote chaque demande. Si le même numéro arrive deux fois, le service ne paie qu'une fois."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Après un arrêt",
+          "items": [
+            {
+              "g": "pause",
+              "c": "rose",
+              "nom": "Stop",
+              "sous": "à tout moment",
+              "a": "Après un arrêt"
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "nom": "Va voir",
+              "sous": "déjà fait ?",
+              "a": "Va voir le"
+            },
+            {
+              "g": "etiquette",
+              "c": "turq",
+              "nom": "Un numéro",
+              "sous": "payé une seule fois",
+              "a": "Et numérote chaque"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Dire stop",
+          "c": "jaune",
+          "a": "",
+          "fin": "Après un arrêt"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un agent trie les factures, prépare des brouillons, et paie les fournisseurs. Chaque geste attend un accord. Tout prend du retard, et les accords sont donnés en trois secondes.",
+        "Un : ajouter trois relecteurs.",
+        "Deux : garder l'accord pour les paiements seulement, et bien montrer le montant et le compte.",
+        "Trois : laisser passer quand Claude se dit sûr à quatre-vingt-dix pour cent.",
+        "C'est la deux.",
+        "Trois relecteurs de plus cliqueront trois fois plus. Et sûr à quatre-vingt-dix pour cent, c'est peut-être un paiement sur dix qui se trompe de compte.",
+        "Trier et préparer, ça se répare. Payer, non."
+      ],
+      "silences": {
+        "Trois : laisser passer quand Claude se dit sûr à quatre-vingt-dix pour cent.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Tout attend, et on clique sans lire.",
+          "options": [
+            {
+              "txt": "1. Trois relecteurs de plus",
+              "a": "Un ajouter trois",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. L'accord pour les paiements seulement",
+              "a": "Deux garder l'accord",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Laisser passer si Claude est sûr",
+              "a": "Trois laisser passer",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Quelques semaines plus tard, l'écran de Léon sonne trois fois par jour. Madame Martin, neuf cents euros, quinze fois plus que d'habitude. Léon fronce les sourcils, et il clique sur non.",
+        "Retiens la règle : un seul arrêt, juste avant ce qui coûte cher et ne se répare pas, avec de quoi décider. Et sans réponse, c'est non."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "900 € ? Non.",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Un seul arrêt, au bon endroit. Sans réponse : non",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Ce qu'on laisse faire à l'agent, et ce qu'on garde.",
+        "L'agent qui raccroche, et qui reprend des heures après.",
+        "Et le nom de celui qui dit oui."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "balance",
+              "c": "turq",
+              "vers": "delegation",
+              "titre": "Déléguer : Claude, l'humain ou les deux",
+              "quoi": "Ce qu'on laisse faire",
+              "a": "Ce qu'on laisse"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "vers": "execution-durable",
+              "titre": "Exécution durable d'un agent",
+              "quoi": "L'agent qui reprend des heures après",
+              "a": "L'agent qui raccroche"
+            },
+            {
+              "g": "badge",
+              "c": "jaune",
+              "vers": "revue-responsabilite",
+              "titre": "Vérifier le code généré et garder un humain responsable",
+              "quoi": "Le nom de celui qui dit oui",
+              "a": "Et le nom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Cultive ton poêlon"
+        }
+      ]
+    }
+  ]
+}

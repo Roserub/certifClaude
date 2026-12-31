@@ -1,0 +1,776 @@
+{
+  "question": "Le contrat exige l'Europe : par où passer pour appeler Claude, et où le faire tourner ?",
+  "retenir": "Commence par ce qui est interdit, demande qui conduit, et choisis le confort en dernier.",
+  "metaphore": "Une ville à plusieurs gares : le panneau ne dit pas qui conduit le train, ni où il passe. Et il reste à savoir qui porte les bagages.",
+  "termes": [
+    "surface",
+    "runtime",
+    "Amazon Bedrock",
+    "Claude Platform on AWS",
+    "Vertex AI",
+    "Foundry",
+    "inference_geo",
+    "zero data retention",
+    "Agent SDK",
+    "Managed Agents"
+  ],
+  "notions": {
+    "expliquees": [
+      "surface et runtime, dans cet ordre",
+      "les contraintes éliminatoires d'abord",
+      "qui opère, malgré la facture",
+      "ce qui manque hors de l'API Claude, et pourquoi",
+      "remplacer une fonction absente",
+      "les quatre questions sur les données",
+      "endpoint global et endpoint européen",
+      "zero data retention, ses limites, les Covered Models",
+      "le contexte part toujours vers le modèle",
+      "comparer les trois runtimes",
+      "latence et exploitation",
+      "un secours respecte les mêmes contraintes"
+    ],
+    "renvoyees": {
+      "conformite": "prouver que le contrat est respecté",
+      "sdk-managed-agents": "chaque runtime en détail",
+      "fiabilite": "préparer un secours"
+    },
+    "fiche": [
+      "politique de rétention propre à chaque cloud",
+      "tableau complet des fonctions par surface",
+      "renommages de Vertex AI",
+      "modes d'hébergement de Foundry",
+      "trois sens de l'auto-hébergement",
+      "PII, audit, isolation des tenants",
+      "portabilité",
+      "calendrier et endpoints de Bedrock"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La phrase du contrat",
+      "mot": "Le problème",
+      "dit": [
+        "Le Raclette Palace lance une assurance annulation, avec un grand assureur. Claude lira les dossiers, et préparera les décisions.",
+        "L'accord est presque signé. Et dans le contrat, il y a cette phrase : les calculs se font dans l'Union européenne.",
+        "Pas de souci, dit Albert. On est déjà chez AWS, et on y a une région en Allemagne.",
+        "Virginie relit la phrase, et elle demande : oui, mais Claude, lui, il calcule où ?",
+        "Silence."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "items": [
+            {
+              "qui": "Le contrat",
+              "cote": "g",
+              "c": "violet",
+              "txt": "Les calculs se font dans l'Union européenne.",
+              "a": "Et dans le"
+            },
+            {
+              "qui": "Albert",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Pas de souci, on est chez AWS.",
+              "a": "Pas de souci"
+            },
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Et Claude, il calcule où ?",
+              "a": "virginie relit"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un contrat, une phrase",
+          "c": "jaune",
+          "a": "",
+          "fin": "Et dans le"
+        }
+      ]
+    },
+    {
+      "titre": "La gare et les bagages",
+      "mot": "Surface et runtime",
+      "couvre": [
+        "deux-axes-a-decider-dans-l-ordre"
+      ],
+      "dit": [
+        "Imagine une ville avec plusieurs gares. Toutes mènent à la même destination : Claude.",
+        "Première question : de quelle gare pars-tu ? C'est la surface, le service par lequel tu appelles Claude.",
+        "Deuxième question : pendant le voyage, qui porte les bagages ? Les fichiers, la conversation, les outils. C'est le runtime.",
+        "Choisis d'abord la gare. Sinon, tu engages un porteur, et tu découvres qu'il ne travaille pas dans celle-là."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Première question de",
+          "items": [
+            {
+              "g": "panneau",
+              "c": "turq",
+              "titre": "Surface",
+              "txt": "Par quel service j'appelle Claude",
+              "a": "Première question de"
+            },
+            {
+              "g": "colis",
+              "c": "jaune",
+              "titre": "Runtime",
+              "txt": "Ce qui fait tourner l'agent",
+              "a": "Deuxième question pendant"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Une ville, plusieurs gares",
+          "c": "jaune",
+          "a": "",
+          "fin": "Première question de"
+        },
+        {
+          "t": "pastilles",
+          "a": "Choisis d'abord la",
+          "items": [
+            {
+              "txt": "D'abord la gare, ensuite les bagages",
+              "c": "jaune",
+              "a": "Choisis d'abord la"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le panneau ment un peu",
+      "mot": "Surfaces",
+      "couvre": [
+        "les-surfaces"
+      ],
+      "dit": [
+        "Albert pointe la gare AWS. Sauf qu'il y en a deux, côte à côte.",
+        "Dans la première, le panneau dit AWS, la facture vient d'AWS. Mais c'est Anthropic qui conduit le train. Elle s'appelle Claude Platform on AWS.",
+        "Dans la seconde, c'est AWS qui conduit. Elle s'appelle Amazon Bedrock.",
+        "Même facture, même badge, et pourtant, ce n'est pas la même entreprise qui lit tes données.",
+        "Chez Google, pareil : une offre conduite par Anthropic, une autre par Google, longtemps appelée Vertex AI.",
+        "Chez Microsoft, avec Foundry, c'est toujours Anthropic qui conduit.",
+        "Ne demande donc pas qui envoie la facture. Demande qui conduit."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Dans la première",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Claude Platform on AWS",
+              "txt": "Anthropic conduit",
+              "a": "Dans la première"
+            },
+            {
+              "g": "nuage",
+              "c": "violet",
+              "titre": "Amazon Bedrock",
+              "txt": "AWS conduit",
+              "a": "Dans la seconde"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux gares sous le même panneau",
+          "c": "jaune",
+          "a": "",
+          "fin": "Dans la première"
+        },
+        {
+          "t": "pastilles",
+          "a": "Chez Google pareil",
+          "items": [
+            {
+              "txt": "Google : deux offres, dont Vertex AI",
+              "c": "turq",
+              "a": "Chez Google pareil"
+            },
+            {
+              "txt": "Foundry : Anthropic conduit",
+              "c": "jaune",
+              "a": "Chez Microsoft avec"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Pas les mêmes services",
+      "mot": "Fonctions manquantes",
+      "couvre": [
+        "ce-qui-manque-et-ou"
+      ],
+      "dit": [
+        "Toutes les gares ont des trains. Toutes n'ont pas de consigne, ni de restaurant.",
+        "Pour s'y retrouver, une seule idée suffit. Ce que Claude produit lui-même existe à peu près partout : répondre, demander un outil, lire un PDF.",
+        "Ce qu'un serveur doit exécuter, ou garder pour toi, manque souvent : lancer du code, chercher sur le web, stocker un fichier.",
+        "La gare la plus complète, c'est celle d'Anthropic, l'API Claude.",
+        "Mais avant de changer de gare, demande-toi si tu peux apporter ton sandwich. Pas de recherche web ? Tu branches ton propre outil de recherche.",
+        "Ça a un prix, puisque c'est toi qui l'entretiens."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Ce que Claude",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "titre": "Claude le produit",
+              "txt": "Répondre, demander un outil, lire un PDF : presque partout",
+              "a": "Ce que Claude"
+            },
+            {
+              "g": "serveur",
+              "c": "rose",
+              "titre": "Un serveur l'exécute",
+              "txt": "Code, recherche web, fichiers : manque souvent",
+              "a": "Ce qu'un serveur"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Des trains partout, pas les mêmes services",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce que Claude"
+        },
+        {
+          "t": "pastilles",
+          "a": "Mais avant de",
+          "items": [
+            {
+              "txt": "Il manque une fonction ? Peux-tu la fournir ?",
+              "c": "jaune",
+              "a": "Mais avant de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quatre questions en une",
+      "mot": "Résidence, rétention",
+      "couvre": [
+        "residence-retention-garde-a-chaque-question-son-controle"
+      ],
+      "dit": [
+        "Le juriste de l'assureur appelle. Il demande : nos données restent bien en Europe ?",
+        "Virginie sourit, parce qu'il vient de poser quatre questions d'un coup.",
+        "Où passe le train ? Autrement dit, où la réponse est calculée.",
+        "Où sont rangées les données ?",
+        "Combien de temps sont-elles gardées ?",
+        "Et qui peut les ouvrir ?",
+        "Une bonne réponse à l'une ne dit rien des trois autres. Des données en Allemagne peuvent très bien y rester trop longtemps."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Où passe le",
+          "items": [
+            {
+              "g": "carte",
+              "c": "turq",
+              "titre": "Calculées",
+              "txt": "Où ?",
+              "a": "Où passe le"
+            },
+            {
+              "g": "base",
+              "c": "violet",
+              "titre": "Rangées",
+              "txt": "Où ?",
+              "a": "Où sont rangées"
+            },
+            {
+              "g": "sablier",
+              "c": "jaune",
+              "titre": "Gardées",
+              "txt": "Combien de temps ?",
+              "a": "Combien de temps"
+            },
+            {
+              "g": "cle",
+              "c": "rose",
+              "titre": "Ouvertes",
+              "txt": "Par qui ?",
+              "a": "Et qui peut"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Nos données restent en Europe ? »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Où passe le"
+        }
+      ]
+    },
+    {
+      "titre": "Où passe le train",
+      "mot": "inference_geo",
+      "dit": [
+        "Commençons par le trajet.",
+        "Avec l'API Claude, un réglage choisit la zone : {inférence géo|inference_geo}. Fin deux mille vingt-six, il propose les États-Unis, ou le monde entier. Pas l'Europe.",
+        "Claude Platform on AWS suit la même règle. L'idée d'Albert tombe à l'eau.",
+        "Restent Bedrock, et Vertex AI. Mais attention au quai.",
+        "Le quai global, c'est : on t'emmène par où il y a de la place. Le quai européen, lui, reste dans l'Union.",
+        "Et on part d'une ville de l'Union, comme Francfort. Depuis Londres, le calcul pourrait se faire sur place, donc dehors."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Avec l'API Claude",
+          "fin": "Restent Bedrock et",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "inference_geo",
+              "a": "Avec l'API Claude"
+            },
+            {
+              "g": "web",
+              "c": "jaune",
+              "nom": "us ou global",
+              "sous": "fin 2026",
+              "a": "Fin deux mille"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Pas l'Europe",
+              "a": "Pas l'Europe"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Où passe le train ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Avec l'API Claude"
+        },
+        {
+          "t": "cartes",
+          "a": "Restent Bedrock et",
+          "items": [
+            {
+              "g": "nuage",
+              "c": "violet",
+              "titre": "Bedrock, Vertex AI",
+              "txt": "Les deux qui restent",
+              "a": "Restent Bedrock et"
+            },
+            {
+              "g": "web",
+              "c": "rose",
+              "titre": "Quai global",
+              "txt": "N'importe où",
+              "a": "Le quai global"
+            },
+            {
+              "g": "carte",
+              "c": "turq",
+              "titre": "Quai européen",
+              "txt": "Dans l'Union, depuis Francfort",
+              "a": "Le quai européen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Combien de temps",
+      "mot": "Zero data retention",
+      "dit": [
+        "Deuxième sujet : combien de temps les échanges sont gardés.",
+        "On peut signer un accord pour qu'ils ne le soient pas du tout. C'est le zero data retention.",
+        "Ce n'est pas une case à cocher dans ton code. Ça se demande, et ça se signe.",
+        "Et ça ne couvre pas tout. Un fichier qu'on stocke, un agent hébergé qui garde son historique : c'est hors de l'accord.",
+        "Certains modèles non plus. Fable, Mythos et Opus {cinq point six|5.6} demandent de garder les échanges trente jours, sauf dérogation.",
+        "Enfin, si tu changes de gare, l'accord ne prend pas le train avec toi. Il faut le redemander."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Zero data retention",
+          "sous": "un accord signé : rien n'est gardé",
+          "c": "turq",
+          "a": "C'est le zero"
+        },
+        {
+          "t": "gros",
+          "txt": "Combien de temps gardées ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est le zero"
+        },
+        {
+          "t": "cartes",
+          "a": "Et ça ne",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "rose",
+              "titre": "Fichiers, agents hébergés",
+              "txt": "Hors de l'accord",
+              "a": "Et ça ne"
+            },
+            {
+              "g": "calendrier",
+              "c": "jaune",
+              "titre": "Fable, Mythos, Opus 5.6",
+              "txt": "30 jours, sauf dérogation",
+              "a": "Certains modèles non"
+            },
+            {
+              "g": "camion",
+              "c": "violet",
+              "titre": "Changer de surface",
+              "txt": "Accord à redemander",
+              "a": "Enfin si tu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ce qui part quand même",
+      "mot": "Données envoyées",
+      "dit": [
+        "Albert propose alors autre chose : et si on héberge tout chez nous ? Rien ne sort !",
+        "Si. Les fichiers restent dans ton bâtiment, c'est vrai.",
+        "Mais dès que l'agent ouvre un dossier, ce qu'il lit est envoyé à Claude, pour qu'il réfléchisse dessus.",
+        "Garder la valise à la maison ne sert à rien si tu lis son contenu au téléphone.",
+        "Donc, une donnée interdite, on la retire avant. On ne la pose pas sur la table de l'agent, ou on la masque."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Si Les fichiers",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "nom": "Le dossier",
+              "sous": "reste chez toi",
+              "a": "Les fichiers restent"
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "nom": "L'agent le lit",
+              "a": "Mais dès que"
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "Claude",
+              "sous": "reçoit ce qui est lu",
+              "a": "ce qu'il lit"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« On héberge tout, rien ne sort ! »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les fichiers restent"
+        },
+        {
+          "t": "pastilles",
+          "a": "Donc une donnée",
+          "items": [
+            {
+              "txt": "Donnée interdite : retire-la avant",
+              "c": "rose",
+              "a": "Donc une donnée"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Qui porte les bagages",
+      "mot": "Runtimes",
+      "couvre": [
+        "les-runtimes"
+      ],
+      "dit": [
+        "La gare est choisie. Et les bagages ?",
+        "Tu peux tout porter toi-même : une simple boucle dans ton code. C'est le départ le plus rapide, parfait pour un chat. Mais pour une heure de travail, avec des fichiers, c'est lourd.",
+        "Tu peux prendre un chariot : l'Agent SDK. Il roule tout seul, mais il est chez toi. Si une roue casse la nuit, c'est ton équipe qu'on réveille.",
+        "Ou tu confies tout à une agence : Managed Agents. Peu d'effort, mais tes bagages dorment chez elle. Donc pas de zero data retention.",
+        "Demande-toi deux choses. Est-ce que quelqu'un attend devant l'écran ? Et qui se lève à trois heures du matin ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Tu peux tout",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "turq",
+              "titre": "Ta boucle",
+              "txt": "Le départ le plus rapide",
+              "a": "Tu peux tout"
+            },
+            {
+              "g": "camion",
+              "c": "jaune",
+              "titre": "Agent SDK",
+              "txt": "Équipé, mais chez toi",
+              "a": "Tu peux prendre"
+            },
+            {
+              "g": "usine",
+              "c": "violet",
+              "titre": "Managed Agents",
+              "txt": "Hébergé, l'historique aussi",
+              "a": "Ou tu confies"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui porte les bagages ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tu peux tout"
+        },
+        {
+          "t": "pastilles",
+          "a": "Demande toi deux",
+          "items": [
+            {
+              "txt": "Quelqu'un attend devant l'écran ?",
+              "c": "turq",
+              "a": "Est ce que"
+            },
+            {
+              "txt": "Qui se lève à 3 h du matin ?",
+              "c": "rose",
+              "a": "Et qui se"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le billet d'Albert",
+      "mot": "Choisir la surface",
+      "dit": [
+        "Albert reprend sa feuille, et il commence par barrer.",
+        "Calcul en Europe : l'API Claude, barrée. Claude Platform on AWS, barrée.",
+        "Il reste Bedrock, avec le quai européen, au départ de Francfort. Ça tombe bien, le contrat AWS existe déjà.",
+        "Il voulait Opus {cinq point six|5.6}. Fin deux mille vingt-six, il n'est pas sur ce quai. Alors il teste Opus {cinq point cinq|5.5} sur de vrais dossiers, et ça passe.",
+        "Pour les bagages : un dossier prend une demi-heure, et doit pouvoir reprendre le lendemain. Ce sera l'Agent SDK, avec l'historique dans sa propre base.",
+        "Remarque l'ordre. Il n'a comparé le confort qu'une fois les interdits barrés."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Barrer",
+              "sous": "ce qui sort d'Europe",
+              "a": ""
+            },
+            {
+              "g": "nuage",
+              "c": "violet",
+              "nom": "Bedrock",
+              "sous": "quai européen",
+              "a": "Il reste Bedrock"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Opus 5.5",
+              "sous": "testé sur de vrais cas",
+              "a": "Alors il teste"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "nom": "Agent SDK",
+              "sous": "historique chez soi",
+              "a": "Ce sera l'Agent"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Remarque l'ordre",
+          "items": [
+            {
+              "txt": "Les interdits d'abord, le confort ensuite",
+              "c": "jaune",
+              "a": "Remarque l'ordre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Tout marche. Puis un soir, Opus {cinq point cinq|5.5} ne répond plus sur le quai européen. Il faut un secours, et le contrat n'a pas changé.",
+        "Un : le même modèle, par le quai global de Bedrock.",
+        "Deux : l'API Claude, avec un accord zero data retention.",
+        "Trois : un autre modèle, sur le même quai européen, déjà testé.",
+        "C'est la trois.",
+        "Le quai global est tentant : même modèle, même facture. Mais le train peut quitter l'Europe.",
+        "Et la deux règle la durée, pas le lieu.",
+        "Un secours doit obéir aux mêmes règles que le trajet normal. S'il n'y en a aucun, mieux vaut faire patienter les gens."
+      ],
+      "silences": {
+        "Trois : un autre modèle, sur le même quai européen, déjà testé.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Panne d'Opus 5.5 sur Bedrock Europe. Le calcul doit rester dans l'Union. Quel secours ?",
+          "options": [
+            {
+              "txt": "1. Même modèle, quai global",
+              "a": "Un le même",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. API Claude, zero data retention",
+              "a": "Deux l'API Claude",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Autre modèle testé, même quai européen",
+              "a": "Trois un autre",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "L'assureur a signé. Pas parce qu'Albert avait la meilleure technologie, mais parce qu'il savait dire où passait le train.",
+        "Retiens la règle : commence par ce qui est interdit, demande qui conduit, et choisis le confort en dernier."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "tampon",
+              "c": "turq",
+              "nom": "Contrat signé",
+              "a": ""
+            },
+            {
+              "g": "carte",
+              "c": "jaune",
+              "nom": "Un trajet connu",
+              "a": "pas parce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Les interdits d'abord, qui conduit ensuite, le confort en dernier",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "La phrase du contrat, et comment prouver qu'on la respecte.",
+        "Les bagages : le chariot et l'agence, vus de près.",
+        "Et la panne du soir, pour qu'un secours soit prêt avant."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "tampon",
+              "c": "turq",
+              "vers": "conformite",
+              "titre": "Conformité : de l'obligation au contrôle d'architecture",
+              "quoi": "La phrase du contrat",
+              "a": "La phrase du"
+            },
+            {
+              "g": "colis",
+              "c": "jaune",
+              "vers": "sdk-managed-agents",
+              "titre": "Agent SDK et Managed Agents",
+              "quoi": "Le chariot et l'agence",
+              "a": "Les bagages le"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "vers": "fiabilite",
+              "titre": "Fiabilité d'un service Claude",
+              "quoi": "La panne du soir",
+              "a": "Et la panne"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine tes compétences"
+        }
+      ]
+    }
+  ]
+}

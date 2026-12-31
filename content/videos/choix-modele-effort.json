@@ -1,0 +1,948 @@
+{
+  "question": "Pourquoi le modèle dix fois moins cher nous coûte-t-il deux fois plus ?",
+  "retenir": "Barre ce qui dépasse une limite, puis compare le prix du travail réussi, pas celui de l'essai.",
+  "metaphore": "Une cuisine d'hôtel : le cuisinier le moins cher à l'heure n'est pas le moins cher une fois l'assiette réussie.",
+  "termes": [
+    "cost per successful task",
+    "binding constraint",
+    "p95",
+    "effort",
+    "cascade",
+    "routing",
+    "max_tokens",
+    "task budget",
+    "context editing",
+    "compaction",
+    "memory tool"
+  ],
+  "notions": {
+    "expliquees": [
+      "coût par tâche réussie, échecs compris",
+      "contrainte limitante et ordre des limites",
+      "l'effort avant le changement de modèle",
+      "le bon effort dépend du coût d'un échec",
+      "mesurer sans se tromper",
+      "les fausses économies",
+      "thinking ou raisonnement demandé",
+      "cascade, escalade d'effort et signal d'échec",
+      "un modèle unique comme référence, routing",
+      "quatre mécanismes pour les agents longs",
+      "l'effort n'est pas un plafond",
+      "justifier en quatre phrases"
+    ],
+    "renvoyees": {
+      "modeles": "les cuisiniers de l'hôtel",
+      "cout": "la facture entière",
+      "evals": "construire un essai juste"
+    },
+    "fiche": [
+      "efforts par défaut selon le modèle",
+      "chiffres du benchmark de code",
+      "orchestrateur et conseiller comparés",
+      "coût d'un essai divisé par le taux de réussite",
+      "minimum et disponibilité du task budget",
+      "budget de session des Managed Agents",
+      "tableau des quatre plafonds"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Une belle économie",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, Claude lit les demandes de remboursement. Dix mille par mois.",
+        "Albert a trouvé un modèle dix fois moins cher. La facture passe de deux cents dollars à vingt. Virginie est ravie.",
+        "Un mois plus tard, le service client demande un renfort. Il croule sous les dossiers à refaire.",
+        "Le petit modèle se trompait une fois sur dix. Et chaque erreur, une personne la reprend à la main.",
+        "Alors, combien a coûté l'économie ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "La facture du modèle, par mois",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "violet",
+              "v": 100,
+              "txt": "200 $",
+              "a": "La facture passe"
+            },
+            {
+              "nom": "Après",
+              "c": "turq",
+              "v": 10,
+              "txt": "20 $",
+              "a": "à vingt"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Combien a coûté l'économie ?",
+          "c": "jaune",
+          "a": "Alors combien a"
+        }
+      ]
+    },
+    {
+      "titre": "Le devis",
+      "mot": "Coût par tâche réussie",
+      "couvre": [
+        "compter-par-tache-reussie"
+      ],
+      "dit": [
+        "Prends la cuisine de l'hôtel. Un cuisinier demande dix euros de l'heure, l'autre en demande cent.",
+        "Le premier est imbattable. Sauf qu'une assiette sur dix revient en cuisine, et que chaque retour te coûte un plat neuf, des excuses, et un client fâché.",
+        "Le bon devis, ce n'est pas le prix de l'heure. C'est le prix de l'assiette réussie.",
+        "Refaisons celui d'Albert. Un dossier raté, c'est un dollar cinquante de reprise.",
+        "Petit modèle : vingt dollars, plus mille reprises. Quinze cent vingt.",
+        "Grand modèle : deux cents, plus trois cents reprises. Six cent cinquante.",
+        "Le moins cher coûtait plus du double. Ce calcul-là s'appelle le cost per successful task, le coût par tâche réussie."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Petit modèle vingt",
+          "large": true,
+          "titre": "Modèle et reprises, par mois (exemple)",
+          "items": [
+            {
+              "nom": "Petit",
+              "c": "rose",
+              "v": 100,
+              "txt": "1 520 $",
+              "a": "Petit modèle vingt"
+            },
+            {
+              "nom": "Grand",
+              "c": "turq",
+              "v": 43,
+              "txt": "650 $",
+              "a": "Grand modèle deux"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Petit modèle vingt",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "rose",
+              "nom": "Le prix de l'heure",
+              "a": ""
+            },
+            {
+              "g": "outils",
+              "c": "turq",
+              "nom": "L'assiette réussie",
+              "a": "C'est le prix"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Cost per successful task",
+          "sous": "échecs compris",
+          "c": "jaune",
+          "a": "Ce calcul là"
+        }
+      ]
+    },
+    {
+      "titre": "Le client attend",
+      "mot": "Binding constraint",
+      "couvre": [
+        "trouver-la-contrainte-limitante"
+      ],
+      "dit": [
+        "Donc, on prend toujours le meilleur cuisinier ? Non plus.",
+        "Virginie veut maintenant une aide en direct, sur le site. Là, le client attend. Trois secondes au plus, dans {quatre-vingt-quinze|95} cas sur cent. C'est ce qu'on appelle le p95.",
+        "Fable répond très bien, mais en neuf secondes. Barré.",
+        "Opus, presque quatre secondes. Barré aussi.",
+        "Haiku est très rapide, mais il ne donne pas assez de bonnes réponses. Barré.",
+        "Sonnet, réglé au plus léger : deux secondes, et assez juste. Il reste seul.",
+        "La limite qui a fait le tri, ici, c'est le temps. C'est la binding constraint, la contrainte qui compte vraiment."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Fable répond très",
+          "large": true,
+          "titre": "Temps de réponse (limite : 3 s)",
+          "items": [
+            {
+              "nom": "Fable",
+              "c": "rose",
+              "v": 100,
+              "txt": "9 s ✗",
+              "a": "Fable répond très"
+            },
+            {
+              "nom": "Opus",
+              "c": "rose",
+              "v": 43,
+              "txt": "3,9 s ✗",
+              "a": "Opus presque quatre"
+            },
+            {
+              "nom": "Haiku",
+              "c": "jaune",
+              "v": 12,
+              "txt": "faux ✗",
+              "a": "Haiku est très"
+            },
+            {
+              "nom": "Sonnet",
+              "c": "turq",
+              "v": 23,
+              "txt": "2,1 s ✓",
+              "a": "Sonnet réglé au"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Toujours le meilleur ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est ce qu'on"
+        },
+        {
+          "t": "terme",
+          "txt": "p95",
+          "sous": "95 réponses sur 100 arrivent à temps",
+          "c": "jaune",
+          "a": "C'est ce qu'on",
+          "fin": "C'est la binding"
+        },
+        {
+          "t": "terme",
+          "txt": "Binding constraint",
+          "sous": "la limite qui fait vraiment le tri",
+          "c": "rose",
+          "a": "C'est la binding"
+        }
+      ]
+    },
+    {
+      "titre": "Dans quel ordre barrer",
+      "mot": "Ordre des contraintes",
+      "dit": [
+        "Il y a un ordre pour barrer.",
+        "D'abord, ce qui est interdit. Si le contrat exige l'Europe et que le modèle n'y est pas, aucun réglage n'y changera rien.",
+        "Ensuite, ce qui plafonne : le temps, le budget. Là, un réglage peut suffire à repasser dessous.",
+        "Et seulement après, ce qui se discute : un peu plus de qualité, un peu plus de confort.",
+        "Et si rien ne passe ? On ne triche pas en silence. On va voir celle qui a fixé la limite, avec deux prix sur le devis, et elle choisit."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "D'abord ce qui",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "nom": "Interdit",
+              "sous": "région, contrat",
+              "a": "D'abord ce qui"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "nom": "Plafonné",
+              "sous": "temps, budget",
+              "a": "Ensuite ce qui"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "nom": "Négociable",
+              "sous": "confort",
+              "a": "Et seulement après"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que barrer en premier ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "D'abord ce qui"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et si rien",
+          "items": [
+            {
+              "txt": "Rien ne passe ? Deux prix, et le responsable choisit",
+              "c": "jaune",
+              "a": "Et si rien"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le même, plus soigneux",
+      "mot": "Effort",
+      "couvre": [
+        "l-effort-avant-l-architecture"
+      ],
+      "dit": [
+        "Avant de changer de cuisinier, il y a plus simple. Demande au même de prendre son temps.",
+        "Ce bouton existe : c'est l'effort. Tout en bas, low, il va droit au but. Plus haut, il réfléchit davantage, et il utilise plus ses outils.",
+        "Alors, on le met à fond ? Regarde les devis.",
+        "Si une erreur coûte un dollar, le réglage le moins cher est low. Pas la peine de polir.",
+        "Si elle coûte huit dollars, c'est high qui gagne.",
+        "Et à cinquante dollars l'erreur, il faut monter encore, à {x high|xhigh}.",
+        "Même modèle, trois réponses. C'est le prix de l'erreur qui règle le bouton."
+      ],
+      "blocs": [
+        {
+          "t": "crans",
+          "a": "Ce bouton existe",
+          "fin": "Si une erreur",
+          "titre": "Effort",
+          "items": [
+            {
+              "txt": "low",
+              "a": "Tout en bas"
+            },
+            {
+              "txt": "medium",
+              "a": "Plus haut il"
+            },
+            {
+              "txt": "high",
+              "a": "Plus haut il"
+            },
+            {
+              "txt": "xhigh",
+              "a": "et il utilise"
+            },
+            {
+              "txt": "max",
+              "a": "Alors on le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Changer de cuisinier ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce bouton existe"
+        },
+        {
+          "t": "cartes",
+          "a": "Si une erreur",
+          "items": [
+            {
+              "g": "piece",
+              "c": "turq",
+              "titre": "Erreur à 1 $",
+              "txt": "low",
+              "a": "Si une erreur"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Erreur à 8 $",
+              "txt": "high",
+              "a": "Si elle coûte"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "Erreur à 50 $",
+              "txt": "xhigh",
+              "a": "Et à cinquante"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "C'est le prix",
+          "items": [
+            {
+              "txt": "Le prix de l'erreur règle l'effort",
+              "c": "jaune",
+              "a": "C'est le prix"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un essai honnête",
+      "mot": "Test comparatif",
+      "dit": [
+        "Encore faut-il mesurer honnêtement.",
+        "Albert teste sur des dossiers faciles : tous les réglages réussissent. Il n'a rien appris. Il faut des dossiers vraiment tordus.",
+        "Il change le bouton, et rien d'autre. Sinon, il ne saura pas ce qui a joué.",
+        "Et il recommence plusieurs fois. Sur cinquante dossiers, deux points d'écart, c'est un seul dossier. Autant tirer à pile ou face.",
+        "Si monter l'effort n'apporte rien, reste en bas. Si ça monte, sors le devis.",
+        "Et si même à fond ça ne suffit pas, là, tu changes de cuisinier."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il faut des",
+          "items": [
+            {
+              "g": "outils",
+              "c": "rose",
+              "titre": "Des cas durs",
+              "txt": "Sinon tout réussit",
+              "a": "Il faut des"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "titre": "Un seul changement",
+              "txt": "L'effort, rien d'autre",
+              "a": "Il change le"
+            },
+            {
+              "g": "reprise",
+              "c": "turq",
+              "titre": "Plusieurs essais",
+              "txt": "2 points sur 50 : du hasard",
+              "a": "Et il recommence"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Tout réussit ? On n'a rien appris",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il faut des"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et si même",
+          "items": [
+            {
+              "txt": "L'effort d'abord, le modèle ensuite",
+              "c": "jaune",
+              "a": "Et si même"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les fausses économies",
+      "mot": "Thinking natif",
+      "couvre": [
+        "thinking-natif-ou-reflechis-etape-par-etape"
+      ],
+      "dit": [
+        "Albert cherche encore à gratter. Il a trois idées, et elles sont toutes mauvaises.",
+        "Baisser {max tokens|max_tokens}, la longueur maximale. C'est couper le gaz à midi pile : le cuisinier ne le sait pas, et il s'arrête avec la poêle à la main. Tu paies, et tu recommences.",
+        "Changer de modèle au milieu d'une conversation. Le nouveau doit tout relire, au prix fort.",
+        "Et changer l'effort à chaque message. Là aussi, il peut falloir tout relire. On le règle au départ.",
+        "Dernière habitude à perdre : écrire dans le prompt, réfléchis étape par étape. Claude sait déjà réfléchir de son côté. Pour qu'il réfléchisse plus, tourne le bouton."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Baisser max tokens",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Baisser max_tokens",
+              "txt": "Coupé au milieu",
+              "a": "Baisser max tokens"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Changer de modèle",
+              "txt": "En route : il relit tout",
+              "a": "Changer de modèle"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Changer l'effort",
+              "txt": "À chaque message : pareil",
+              "a": "Et changer l'effort"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois idées pour gratter",
+          "c": "jaune",
+          "a": "",
+          "fin": "Baisser max tokens"
+        },
+        {
+          "t": "pastilles",
+          "a": "Pour qu'il réfléchisse",
+          "items": [
+            {
+              "txt": "Plus de réflexion : l'effort, pas le prompt",
+              "c": "turq",
+              "a": "Pour qu'il réfléchisse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'apprenti d'abord",
+      "mot": "Cascade",
+      "couvre": [
+        "quand-plusieurs-modeles-valent-le-coup"
+      ],
+      "dit": [
+        "Il existe quand même une vraie économie. L'apprenti cuisine, et on goûte. Si c'est bon, c'est fini. Sinon, la cheffe reprend.",
+        "C'est une cascade. Pour les remboursements, on descend à quatre cent quatre-vingt-dix dollars.",
+        "Mais tout repose sur celui qui goûte. Sans lui, les plats ratés partent en salle, et personne ne le sait.",
+        "Et ne demande pas à l'apprenti s'il est sûr de lui. Celui qui se trompe est souvent très sûr. Il faut une vraie vérification : un total qui tombe juste, un numéro qui existe.",
+        "On peut aussi garder le même modèle : un essai en low, et en high seulement si le contrôle échoue."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Petit modèle",
+              "sous": "essaie",
+              "a": ""
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Contrôle",
+              "sous": "un vrai test",
+              "a": "et on"
+            },
+            {
+              "g": "claude",
+              "c": "violet",
+              "nom": "Grand modèle",
+              "sous": "reprend les échecs",
+              "a": "sinon la"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Cascade",
+          "sous": "le petit d'abord, le grand si ça rate",
+          "c": "turq",
+          "a": "C'est une cascade"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et ne demande",
+          "items": [
+            {
+              "txt": "« Je suis sûr » n'est pas un contrôle",
+              "c": "rose",
+              "a": "Et ne demande"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un seul, bien réglé",
+      "mot": "Routing",
+      "dit": [
+        "Du coup, Albert dessine une cuisine de six modèles, avec un chef qui répartit.",
+        "Léon l'arrête : est-ce que ça bat un seul modèle, bien réglé ? C'est toujours la première comparaison à faire.",
+        "Le meilleur partage est souvent le plus bête. Une porte pour les réservations, une porte pour les allergies. C'est le routing.",
+        "La page qui résume un ticket appelle Haiku. Celle qui analyse une panne appelle Opus. Personne ne devine rien, puisque la porte le dit déjà."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La page qui",
+          "items": [
+            {
+              "g": "porte",
+              "c": "turq",
+              "titre": "Résumer un ticket",
+              "txt": "Haiku",
+              "a": "La page qui"
+            },
+            {
+              "g": "porte",
+              "c": "violet",
+              "titre": "Analyser une panne",
+              "txt": "Opus",
+              "a": "Celle qui analyse"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Mieux qu'un seul, bien réglé ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est le routing"
+        },
+        {
+          "t": "terme",
+          "txt": "Routing",
+          "sous": "chaque travail a sa porte",
+          "c": "jaune",
+          "a": "C'est le routing"
+        }
+      ]
+    },
+    {
+      "titre": "Les longues journées",
+      "mot": "Agents longs",
+      "couvre": [
+        "les-agents-longs-quatre-mecanismes-a-ne-pas-confondre"
+      ],
+      "dit": [
+        "Quand le travail dure des heures, d'autres ennuis arrivent. Et chacun a son remède.",
+        "Le cuisinier bâcle ? C'est l'effort.",
+        "Son plan de travail est couvert de vieilles épluchures ? On jette ce qui ne sert plus : le context editing. Ça fait de la place, pas forcément des économies.",
+        "Son carnet est presque plein ? On le résume : c'est la compaction. Un détail peut se perdre.",
+        "Il a tout oublié le lendemain ? Il lui faut un cahier qui reste en cuisine : le memory tool.",
+        "Et si une chose est vraiment interdite, aucun des quatre ne suffit. On met un cadenas, dans le code."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "le cuisinier",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "orange",
+              "titre": "Effort",
+              "txt": "Il bâcle",
+              "a": "le cuisinier"
+            },
+            {
+              "g": "poubelle",
+              "c": "turq",
+              "titre": "Context editing",
+              "txt": "Trop d'épluchures",
+              "a": "son plan"
+            },
+            {
+              "g": "feuille",
+              "c": "violet",
+              "titre": "Compaction",
+              "txt": "Le carnet est plein",
+              "a": "Son carnet est"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Memory tool",
+              "txt": "Il oublie d'un jour à l'autre",
+              "a": "Il a tout"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "À chaque ennui, son remède",
+          "c": "jaune",
+          "a": "",
+          "fin": "le cuisinier"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et si une",
+          "items": [
+            {
+              "txt": "Interdit pour de vrai : un cadenas dans le code",
+              "c": "rose",
+              "a": "Et si une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le vrai plafond",
+      "mot": "Plafond d'agent",
+      "couvre": [
+        "plafonner-un-agent"
+      ],
+      "dit": [
+        "Léon veut une garantie : jamais plus de deux mille tokens par réponse. Albert met l'effort au minimum.",
+        "Le lendemain, un dossier compliqué en a pris trois mille.",
+        "Dire à quelqu'un, fais vite, ce n'est pas lui fixer une limite. L'effort est une tendance.",
+        "On peut lui montrer un compteur qui descend : c'est le task budget. Il ralentit de lui-même, le plus souvent. Mais ça reste une indication.",
+        "Ce qui arrête vraiment, il y en a deux. {max tokens|max_tokens}, pour une réponse. Et ton propre code, pour toute la tâche : tant de tours, tant de dollars, stop."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "L'effort est une",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "turq",
+              "titre": "Effort",
+              "txt": "Une tendance",
+              "a": "L'effort est une"
+            },
+            {
+              "g": "sablier",
+              "c": "jaune",
+              "titre": "Task budget",
+              "txt": "Une indication",
+              "a": "c'est le task"
+            },
+            {
+              "g": "barriere",
+              "c": "rose",
+              "titre": "max_tokens",
+              "txt": "Arrête une réponse",
+              "a": "max tokens pour"
+            },
+            {
+              "g": "code",
+              "c": "violet",
+              "titre": "Ton code",
+              "txt": "Arrête la tâche",
+              "a": "Et ton propre"
+            }
+          ]
+        },
+        {
+          "t": "barres",
+          "a": "",
+          "fin": "L'effort est une",
+          "large": true,
+          "titre": "Tokens par réponse, effort au minimum",
+          "items": [
+            {
+              "nom": "Limite",
+              "c": "jaune",
+              "v": 67,
+              "txt": "2 000",
+              "a": ""
+            },
+            {
+              "nom": "Un cas",
+              "c": "rose",
+              "v": 100,
+              "txt": "3 000",
+              "a": "Le lendemain un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un service contrôle soixante mille factures par mois. Un comptable attend devant l'écran : dix secondes au plus. Le modèle ne doit pas dépasser six mille dollars, et une erreur en coûte quatre.",
+        "Un : Haiku. Deux secondes, deux cent quarante dollars, douze erreurs sur cent.",
+        "Deux : Opus, effort medium. Neuf secondes, quatre mille huit cents dollars, trois erreurs sur cent.",
+        "Trois : Opus, effort {x high|xhigh}. {vingt-quatre|24} secondes, treize mille deux cents dollars, deux erreurs sur cent.",
+        "C'est la deux.",
+        "La trois se trompe le moins, mais elle dépasse le temps et le budget. Barrée.",
+        "Haiku a l'air donné. Mais sept mille erreurs à quatre dollars, ça fait presque {vingt-neuf mille|29 000} dollars. Opus revient à douze mille, tout compris."
+      ],
+      "silences": {
+        "Trois : Opus, effort {x high|xhigh}. {vingt-quatre|24} secondes, treize mille deux cents dollars, deux erreurs sur cent.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "60 000 factures. 10 s au plus, 6 000 $ de modèle au plus, 4 $ par erreur.",
+          "options": [
+            {
+              "txt": "1. Haiku : 2 s, 240 $, 12 % d'erreurs",
+              "a": "Un Haiku",
+              "mal": "C'est la deux"
+            },
+            {
+              "txt": "2. Opus medium : 9 s, 4 800 $, 3 % d'erreurs",
+              "a": "Deux Opus effort",
+              "on": "C'est la deux"
+            },
+            {
+              "txt": "3. Opus xhigh : 24 s, 13 200 $, 2 % d'erreurs",
+              "a": "Trois Opus effort",
+              "mal": "C'est la deux"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Quatre phrases",
+      "mot": "Justifier le choix",
+      "couvre": [
+        "justifier-le-choix"
+      ],
+      "dit": [
+        "Et pour défendre ce choix devant Léon, quatre phrases suffisent.",
+        "Voilà ce que je prends, et les limites qu'il respecte.",
+        "Voilà ce que j'ai écarté, et pourquoi.",
+        "Voilà ce qu'on perd : il ne reste qu'une seconde de marge.",
+        "Et voilà ce qui me ferait changer d'avis : si le volume grimpe, on refait le devis."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Voilà ce que je",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "Je prends",
+              "txt": "Il respecte les limites",
+              "a": "Voilà ce que je"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "J'écarte",
+              "txt": "Et je dis pourquoi",
+              "a": "Voilà ce que j'ai"
+            },
+            {
+              "g": "balance",
+              "c": "jaune",
+              "titre": "On perd",
+              "txt": "Une seconde de marge",
+              "a": "Voilà ce qu'on"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "À revoir si",
+              "txt": "Le volume grimpe",
+              "a": "Et voilà ce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Quatre phrases pour convaincre",
+          "c": "jaune",
+          "a": "",
+          "fin": "Voilà ce que je"
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Virginie a repris le grand modèle pour les remboursements. La facture est plus haute, et elle dépense moins.",
+        "Retiens la règle : barre ce qui dépasse une limite, puis compare le prix du travail réussi, pas celui de l'essai."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "piece",
+              "c": "rose",
+              "nom": "Facture plus haute",
+              "a": ""
+            },
+            {
+              "g": "courbe",
+              "c": "turq",
+              "nom": "Dépense plus basse",
+              "a": "et elle dépense"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Barre ce qui dépasse, puis compare le prix du travail réussi",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les cuisiniers de l'hôtel, et ce que chacun sait faire.",
+        "La facture entière, pas seulement celle du modèle.",
+        "Et l'essai honnête, avec de vrais dossiers."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "outils",
+              "c": "orange",
+              "vers": "modeles",
+              "titre": "La famille de modèles Claude",
+              "quoi": "Les cuisiniers de l'hôtel",
+              "a": "les cuisiniers"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "vers": "cout",
+              "titre": "Le coût d'une flotte d'agents",
+              "quoi": "La facture entière",
+              "a": "La facture entière"
+            },
+            {
+              "g": "loupe",
+              "c": "turq",
+              "vers": "evals",
+              "titre": "Concevoir un système d'évaluation",
+              "quoi": "L'essai honnête",
+              "a": "Et l'essai honnête"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprends, fonds, progresse"
+        }
+      ]
+    }
+  ]
+}

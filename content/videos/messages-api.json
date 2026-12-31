@@ -1,0 +1,809 @@
+{
+  "question": "Pourquoi tout est au vert, alors que mes fiches sont vides ?",
+  "retenir": "L'enveloppe, la dernière ligne, puis le contenu.",
+  "metaphore": "Un expert sans mémoire à qui on écrit par courrier : tout le dossier repart à chaque lettre, et une enveloppe bien arrivée ne dit pas ce qu'il y a dedans.",
+  "termes": [
+    "stateless",
+    "max_tokens",
+    "stop_reason",
+    "code HTTP",
+    "structured outputs",
+    "streaming",
+    "count_tokens",
+    "refusal",
+    "thinking"
+  ],
+  "notions": {
+    "expliquees": [
+      "API sans mémoire",
+      "system, user, assistant",
+      "max_tokens",
+      "coût d'une conversation qui s'allonge, prévision par type",
+      "erreurs HTTP : corriger, attendre, réessayer",
+      "stop_reason : end_turn, max_tokens, refusal, fenêtre pleine",
+      "structured outputs et leurs limites",
+      "citations et schéma incompatibles",
+      "streaming et sa fin",
+      "count_tokens"
+    ],
+    "renvoyees": {
+      "prompt-caching": "ne pas repayer le début de la lettre",
+      "fiabilite": "retry, circuit breaker, fallback",
+      "tool-use": "stop_reason tool_use et la boucle"
+    },
+    "fiche": [
+      "message threads",
+      "prefill",
+      "champs de la requête un par un",
+      "types de blocs, content[0]",
+      "cache_read_input_tokens et calcul complet",
+      "stop_sequence, pause_turn, schema_enforcement_failed",
+      "401, 402, 403, 404, 413, 504",
+      "plafond de dépense en 429",
+      "retry du SDK",
+      "schéma récursif ou trop complexe",
+      "coût d'une image en pixels",
+      "événements SSE, reprise après coupure",
+      "Message Batches en détail"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Tout est vert",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, Claude lit les contrats des fromagers, et remplit une fiche pour chacun.",
+        "Un lundi, Virginie, la directrice, ouvre le classeur : six fiches sur cent sont vides.",
+        "Albert, le développeur, regarde son tableau de bord : tout est vert, aucune erreur.",
+        "Alors il fait ce que presque tout le monde ferait : quand une fiche est vide, on redemande, trois fois de suite.",
+        "Résultat : la facture monte de quinze pour cent, et les fiches restent vides."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "rose",
+              "nom": "Fiches vides",
+              "val": "6 sur 100",
+              "valA": "six fiches sur",
+              "a": ""
+            },
+            {
+              "g": "jauge",
+              "c": "turq",
+              "nom": "Erreurs affichées",
+              "val": "0",
+              "valA": "aucune erreur",
+              "a": "albert le"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "nom": "On redemande",
+              "val": "facture + 15 %",
+              "valA": "quinze pour cent",
+              "a": "on redemande"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un expert par courrier",
+      "mot": "Stateless",
+      "couvre": [
+        "une-fonction-sans-memoire",
+        "anatomie-d-une-requete",
+        "les-roles",
+        "les-blocs-de-contenu"
+      ],
+      "dit": [
+        "Pour comprendre, imagine que Claude est un expert à qui on écrit par courrier.",
+        "Il est brillant, mais dès qu'il a répondu, il oublie tout.",
+        "Donc, dans chaque enveloppe, Albert remet le dossier entier.",
+        "En haut, ses consignes : c'est le system prompt.",
+        "En dessous, toute la conversation : user pour ce qu'on lui envoie, assistant pour ce qu'il avait répondu.",
+        "Et tout en bas, la taille de la feuille de réponse : {max tokens|max_tokens}.",
+        "Garde cette feuille en tête, elle va compter.",
+        "Une API qui ne retient rien d'un appel à l'autre, on dit qu'elle est stateless."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "Donc dans",
+          "de": "À l'expert, contrat 118",
+          "lignes": [
+            {
+              "txt": "system : Tu remplis les fiches des fournisseurs.",
+              "c": "jaune",
+              "a": "c'est le system"
+            },
+            {
+              "txt": "user : Quel est le préavis du contrat ?",
+              "c": "turq",
+              "a": "user pour"
+            },
+            {
+              "txt": "assistant : Trois mois.",
+              "c": "orange",
+              "a": "assistant pour"
+            },
+            {
+              "txt": "user : Et la garantie ?",
+              "c": "turq",
+              "a": "ce qu'il avait"
+            },
+            {
+              "txt": "max_tokens : 4 000",
+              "c": "violet",
+              "a": "max tokens"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Donc dans",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "nom": "Ta lettre",
+              "a": "à qui on écrit"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "L'expert",
+              "sous": "puis il oublie tout",
+              "sousA": "il oublie tout",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Stateless",
+          "sous": "il ne retient rien d'un appel à l'autre",
+          "c": "jaune",
+          "a": "elle est stateless"
+        }
+      ]
+    },
+    {
+      "titre": "Le dossier qui grossit",
+      "mot": "Tokens et coût",
+      "couvre": [
+        "anatomie-d-une-reponse-et-de-sa-facture",
+        "prevoir-la-depense"
+      ],
+      "dit": [
+        "Le piège, c'est qu'on paie l'expert à la lecture.",
+        "À la première lettre, il lit une page. À la dixième, il relit aussi les neuf d'avant.",
+        "Prends une conversation de vingt messages : Claude lit deux cent {soixante-seize mille|76 000} tokens, et n'en écrit que {douze mille|12 000}.",
+        "Et si elle dure deux fois plus longtemps, la lecture ne double pas : elle est multipliée par trois.",
+        "Du coup, des réponses courtes font gagner deux fois : à l'écriture, puis à chaque relecture.",
+        "Dans ce qu'il écrit, il y a aussi son brouillon, le thinking : tu le paies, même sans le voir.",
+        "Et quand Léon, le responsable de la sécurité, réclame un budget, Albert compte à part les conversations courtes et les longues, parce qu'une moyenne cacherait tout ça."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Tokens : 20 messages, puis 40 (exemple)",
+          "items": [
+            {
+              "nom": "écrits",
+              "c": "orange",
+              "v": 3,
+              "txt": "12 000",
+              "a": "douze mille"
+            },
+            {
+              "nom": "lus",
+              "c": "turq",
+              "v": 32,
+              "txt": "276 000",
+              "a": "Claude lit deux"
+            },
+            {
+              "nom": "lus, × 2",
+              "c": "rose",
+              "v": 100,
+              "txt": "872 000",
+              "a": "Et si elle dure"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Thinking",
+          "sous": "le brouillon, facturé comme le reste",
+          "c": "violet",
+          "a": "son brouillon"
+        }
+      ]
+    },
+    {
+      "titre": "L'enveloppe",
+      "mot": "Erreurs HTTP",
+      "couvre": [
+        "les-erreurs-http",
+        "quand-reessayer-ne-suffit-plus"
+      ],
+      "dit": [
+        "Revenons aux fiches vides.",
+        "Le tableau de bord d'Albert ne vérifie qu'une chose : est-ce que l'enveloppe a fait l'aller-retour ?",
+        "Ça, c'est le code HTTP.",
+        "Un code {quatre cents|400}, c'est ta lettre qui est mal remplie : la renvoyer telle quelle ne sert à rien, tu la corriges.",
+        "{Quatre cent vingt-neuf|429} : le plus souvent, tu envoies trop de courrier d'un coup. Tu attends, puis tu recommences.",
+        "{Cinq cent vingt-neuf|529} : c'est le bureau de poste qui déborde. Tu réessaies, un peu plus tard à chaque fois.",
+        "Et si ça dure, tu arrêtes d'insister, et tu passes à un autre modèle, testé avant la panne.",
+        "Sauf que nos fiches vides portaient toutes le même code : {deux cents|200}, enveloppe bien arrivée."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "Code HTTP",
+          "sous": "l'enveloppe est-elle bien arrivée ?",
+          "c": "jaune",
+          "a": "c'est le code",
+          "fin": "Sauf que nos"
+        },
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Un code",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "rose",
+              "nom": "Fiches vides",
+              "a": ""
+            },
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "nom": "Tableau de bord",
+              "sous": "arrivée ? oui",
+              "sousA": "est-ce que l'enveloppe",
+              "a": "Le tableau"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Un code",
+          "fin": "Sauf que nos",
+          "items": [
+            {
+              "g": "plume",
+              "c": "rose",
+              "titre": "400",
+              "txt": "Ta lettre est mal remplie : corrige",
+              "a": "Un code"
+            },
+            {
+              "g": "sablier",
+              "c": "jaune",
+              "titre": "429",
+              "txt": "Trop de courrier : attends",
+              "a": "Quatre cent vingt"
+            },
+            {
+              "g": "serveur",
+              "c": "violet",
+              "titre": "529",
+              "txt": "La poste déborde : réessaie plus tard",
+              "a": "Cinq cent vingt"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "Sauf que nos",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "nom": "Fiches vides",
+              "val": "200",
+              "valA": "deux cents",
+              "a": "Sauf que nos"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "enveloppe bien",
+          "items": [
+            {
+              "txt": "Bien arrivée. Mais que dit la lettre ?",
+              "c": "turq",
+              "a": "enveloppe bien"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La dernière ligne",
+      "mot": "stop_reason",
+      "couvre": [
+        "stop-reason-pourquoi-claude-s-est-arrete"
+      ],
+      "dit": [
+        "Alors Albert ouvre les enveloppes, et lit la dernière ligne de chaque lettre.",
+        "L'expert y écrit toujours pourquoi il s'est arrêté : c'est le {stop reason|stop_reason}.",
+        "Presque partout, il a mis {end turn|end_turn} : j'ai fini.",
+        "Mais sur les contrats les plus longs, il a mis {max tokens|max_tokens} : ma feuille est pleine.",
+        "Son brouillon avait pris toute la place, il n'en restait plus pour la fiche.",
+        "Renvoyer la même lettre donne la même feuille pleine, payée une deuxième fois : il faut une feuille plus grande.",
+        "Et sur quelques autres, il a mis {refusal|refusal} : je refuse cette demande.",
+        "Là, agrandir la feuille ne change rien. On passe à un autre modèle déjà testé, ou à un humain.",
+        "Voilà nos six pour cent : des lettres bien arrivées, mais pas de réponse dedans.",
+        "Attention à un sosie : si c'est le dossier envoyé qui remplit toute la fenêtre de Claude, on allège le dossier, on n'agrandit pas la feuille."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "",
+          "fin": "Presque partout",
+          "de": "Réponse de l'expert, contrat 212",
+          "lignes": [
+            {
+              "txt": "Fournisseur : …",
+              "c": "violet",
+              "a": ""
+            },
+            {
+              "txt": "stop_reason : pourquoi je me suis arrêté",
+              "c": "jaune",
+              "a": "c'est le stop"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "stop_reason",
+          "sous": "pourquoi il s'est arrêté",
+          "c": "jaune",
+          "a": "c'est le stop",
+          "fin": "Attention à un"
+        },
+        {
+          "t": "cartes",
+          "a": "Presque partout",
+          "fin": "Attention à un",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "end_turn",
+              "txt": "J'ai fini",
+              "a": "Presque partout"
+            },
+            {
+              "g": "feuille",
+              "c": "jaune",
+              "titre": "max_tokens",
+              "txt": "Feuille pleine : agrandis-la",
+              "a": "Mais sur les"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "refusal",
+              "txt": "Je refuse : autre modèle, ou humain",
+              "a": "je refuse cette"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "Attention à un",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "jaune",
+              "nom": "Feuille pleine",
+              "sous": "relève max_tokens",
+              "a": "Attention à un"
+            },
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "Dossier trop gros",
+              "sous": "allège le dossier",
+              "sousA": "on allège le",
+              "a": "Attention à un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le formulaire",
+      "mot": "Structured outputs",
+      "couvre": [
+        "obtenir-une-forme-fiable-structured-outputs",
+        "citations-pdf-et-images"
+      ],
+      "dit": [
+        "Il reste un défaut : la forme.",
+        "Albert demandait gentiment du JSON, et de temps en temps, l'expert ajoutait une phrase de politesse qui cassait tout.",
+        "Alors il glisse un formulaire dans l'enveloppe, un schéma, avec des cases à remplir.",
+        "Ce sont les structured outputs, et la forme est tenue, à de rares exceptions près.",
+        "Mais un formulaire bien rempli peut mentir : un montant faux, dans la bonne case, ça passe.",
+        "Et si une case est obligatoire alors que le contrat n'en parle pas, l'expert risque d'inventer. Donc Albert autorise une réponse : absent du document.",
+        "Virginie voudrait en plus la page exacte de chaque valeur.",
+        "Sauf que les citations et ce formulaire, dans la même lettre, c'est une erreur {quatre cents|400}.",
+        "Albert demande donc les valeurs avec leurs citations, et c'est son code qui remplit le formulaire."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Alors il glisse",
+          "items": [
+            {
+              "qui": "Albert",
+              "cote": "d",
+              "c": "turq",
+              "txt": "Réponds en JSON, s'il te plaît.",
+              "a": ""
+            },
+            {
+              "qui": "L'expert",
+              "cote": "g",
+              "c": "orange",
+              "txt": "Avec plaisir ! Voici : { \"montant\": 4200 }",
+              "a": "l'expert ajoutait",
+              "mal": "qui cassait tout"
+            }
+          ]
+        },
+        {
+          "t": "mail",
+          "a": "Alors il glisse",
+          "fin": "virginie voudrait",
+          "de": "Fiche fournisseur",
+          "lignes": [
+            {
+              "txt": "fournisseur : Fromagerie Duval",
+              "c": "turq",
+              "a": "avec des cases"
+            },
+            {
+              "txt": "montant : 42 000 €, au lieu de 4 200 €",
+              "c": "rose",
+              "a": "un montant faux",
+              "mal": "ça passe"
+            },
+            {
+              "txt": "garantie : absent du document",
+              "c": "jaune",
+              "a": "absent du document"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Structured outputs",
+          "sous": "la forme est tenue, pas la vérité",
+          "c": "turq",
+          "a": "Ce sont les structured",
+          "fin": "virginie voudrait"
+        },
+        {
+          "t": "chaine",
+          "a": "virginie voudrait",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Citations",
+              "sous": "la page exacte",
+              "a": "virginie voudrait"
+            },
+            {
+              "g": "croix",
+              "c": "rouge",
+              "nom": "Ensemble : 400",
+              "a": "c'est une erreur"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "nom": "Ton code",
+              "sous": "remplit le formulaire",
+              "a": "c'est son code"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ligne par ligne",
+      "mot": "Streaming",
+      "couvre": [
+        "le-streaming"
+      ],
+      "dit": [
+        "Avec une feuille plus grande, une réponse peut prendre des minutes.",
+        "Virginie fixe un écran vide, et croit que tout est planté.",
+        "Alors Albert demande à l'expert d'envoyer sa lettre ligne par ligne, pendant qu'il l'écrit : c'est le streaming.",
+        "Les premiers mots arrivent tout de suite.",
+        "Mais la dernière ligne, celle qui dit pourquoi il s'est arrêté, arrive toujours en dernier.",
+        "Avant elle, tu ne sais pas si la lettre est complète.",
+        "Et le courrier peut casser au milieu, alors que le code {deux cents|200} était déjà affiché. Dans ce cas, c'est à ton code de relancer.",
+        "Donc on montre le texte en direct, mais on n'enregistre la fiche qu'après la dernière ligne."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "alors albert",
+          "items": [
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Ça tourne depuis deux minutes. C'est planté ?",
+              "a": "virginie fixe"
+            },
+            {
+              "qui": "L'écran",
+              "cote": "d",
+              "c": "violet",
+              "txt": "…",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "mail",
+          "a": "alors albert",
+          "de": "La lettre arrive en direct",
+          "lignes": [
+            {
+              "txt": "Le contrat 212 lie le Raclette Palace",
+              "c": "turq",
+              "a": "ligne par ligne"
+            },
+            {
+              "txt": "à la Fromagerie Duval, pour deux ans,",
+              "c": "turq",
+              "a": "Les premiers mots"
+            },
+            {
+              "txt": "avec un préavis de trois mois.",
+              "c": "turq",
+              "a": "arrivent tout de"
+            },
+            {
+              "txt": "stop_reason : end_turn",
+              "c": "jaune",
+              "a": "arrive toujours"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Streaming",
+          "sous": "on affiche en direct, on enregistre à la fin",
+          "c": "turq",
+          "a": "c'est le streaming"
+        }
+      ]
+    },
+    {
+      "titre": "Peser avant d'envoyer",
+      "mot": "count_tokens",
+      "couvre": [
+        "compter-avant-d-envoyer-ou-envoyer-plus-tard"
+      ],
+      "dit": [
+        "Léon a une dernière question : faut-il payer pour découvrir qu'un contrat est trop long ?",
+        "Non : on pèse l'enveloppe avant de la poster.",
+        "{Count tokens|count_tokens} estime ce que Claude va lire, gratuitement, sans le faire travailler.",
+        "C'est précieux avec un PDF : chaque page compte aussi comme une image, même presque vide.",
+        "Et les vieux contrats que personne n'attend partent par lots, en courrier lent, à moitié prix."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "balance",
+              "c": "jaune",
+              "nom": "On pèse",
+              "sous": "gratuit, sans lancer Claude",
+              "sousA": "gratuitement",
+              "a": ""
+            },
+            {
+              "g": "feuille",
+              "c": "rose",
+              "nom": "Un PDF",
+              "sous": "chaque page est aussi une image",
+              "a": "C'est précieux"
+            },
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "nom": "Courrier lent",
+              "sous": "par lots, à moitié prix",
+              "a": "Et les vieux"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "count_tokens",
+          "sous": "combien Claude va lire, avant de payer",
+          "c": "jaune",
+          "a": "Count tokens"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un service résume des rapports, et tous les codes sont à {deux cents|200}.",
+        "Mais les résumés les plus longs s'arrêtent au milieu d'une phrase, avec {max tokens|max_tokens} en dernière ligne.",
+        "Un : on réessaie, en attendant un peu plus à chaque fois.",
+        "Deux : on demande un rate limit plus élevé.",
+        "Trois : on relève le plafond de la réponse.",
+        "C'est la trois.",
+        "Réessayer est tentant, parce que ça marche quand la poste déborde.",
+        "Mais ici, rien ne déborde : la même lettre donnera la même coupure.",
+        "Et le débit, c'est la quantité de courrier par minute, pas la taille de la feuille."
+      ],
+      "silences": {
+        "Trois : on relève le plafond de la réponse.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Tout est en 200. Les longs résumés sont coupés, avec max_tokens.",
+          "options": [
+            {
+              "txt": "1. Réessayer, en attendant de plus en plus",
+              "a": "Un on réessaie",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Demander un rate limit plus élevé",
+              "a": "Deux on demande",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Relever max_tokens",
+              "a": "Trois on relève",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert a refait son tableau de bord.",
+        "Il ne compte plus seulement les enveloppes arrivées, il compte aussi les dernières lignes.",
+        "Et la prochaine fois qu'une fiche sera vide, il saura pourquoi avant Virginie.",
+        "Retiens l'ordre : l'enveloppe, la dernière ligne, puis le contenu."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "turq",
+              "nom": "Code HTTP",
+              "sous": "l'enveloppe",
+              "a": "",
+              "on": "l'enveloppe la"
+            },
+            {
+              "g": "plume",
+              "c": "jaune",
+              "nom": "stop_reason",
+              "sous": "la dernière ligne",
+              "a": "il compte aussi",
+              "on": "la dernière ligne puis"
+            },
+            {
+              "g": "feuille",
+              "c": "rose",
+              "nom": "La réponse",
+              "sous": "le contenu",
+              "a": "Et la prochaine",
+              "on": "puis le contenu"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "L'enveloppe, la dernière ligne, puis le contenu",
+          "c": "jaune",
+          "a": "Retiens l'ordre"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le dossier relu à chaque lettre, et comment ne pas le repayer.",
+        "La poste qui déborde, quand la panne dure.",
+        "Et les lettres où l'expert demande qu'on agisse pour lui."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "pile",
+              "c": "turq",
+              "vers": "prompt-caching",
+              "titre": "Prompt caching et emballage réutilisable",
+              "quoi": "Le dossier relu à chaque lettre",
+              "a": "Le dossier relu"
+            },
+            {
+              "g": "serveur",
+              "c": "violet",
+              "vers": "fiabilite",
+              "titre": "Fiabilité d'un service Claude",
+              "quoi": "La poste qui déborde",
+              "a": "La poste qui"
+            },
+            {
+              "g": "outils",
+              "c": "orange",
+              "vers": "tool-use",
+              "titre": "Les outils et la boucle d'agent",
+              "quoi": "Les lettres qui demandent d'agir",
+              "a": "Et les lettres"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprends et fonds"
+        }
+      ]
+    }
+  ]
+}

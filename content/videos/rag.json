@@ -1,0 +1,1069 @@
+{
+  "question": "Comment donner à Claude la bonne page, parmi des milliers ?",
+  "retenir": "Avant de changer d'élève, vérifie les pages qu'on lui donne. Filtre les droits dans ton code. Et prévois de dire : non trouvé.",
+  "metaphore": "Un examen à livre ouvert, avec quelqu'un qui choisit les pages.",
+  "termes": [
+    "RAG",
+    "chunking",
+    "embedding",
+    "BM25",
+    "hybrid search",
+    "reranker",
+    "contextual retrieval",
+    "agentic search",
+    "fallback"
+  ],
+  "notions": {
+    "expliquees": [
+      "pourquoi un modèle plus fort ne suffit pas",
+      "les deux moitiés d'un RAG",
+      "chunking et overlap",
+      "embeddings, BM25 et hybrid search",
+      "reranker",
+      "contextual retrieval",
+      "versions et retrait d'un document",
+      "corpus complet et rythme des questions",
+      "agentic search et questions à plusieurs sauts",
+      "qui décide de la prochaine recherche",
+      "droits filtrés pendant la recherche",
+      "seuil, fallback, et vide contre panne",
+      "candidats avant, passages après"
+    ],
+    "renvoyees": {
+      "ancrage": "la citation exacte et la réponse fausse",
+      "decouverte-progressive": "chercher soi-même dans les rayons",
+      "prompt-caching": "relire un livre entier sans le repayer"
+    },
+    "fiche": [
+      "formule de la reciprocal rank fusion",
+      "bascule blue-green d'un index",
+      "calcul de prix du corpus complet",
+      "chunking sémantique",
+      "cache de réponses et droits",
+      "table des fallbacks",
+      "table des leviers de latence",
+      "cas des deux populations"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Le chiffre inventé",
+      "mot": "Le problème",
+      "couvre": [
+        "le-probleme-claude-ne-connait-pas-tes-documents"
+      ],
+      "dit": [
+        "Virginie, la directrice du Raclette Palace, dîne à Lyon avec un client. Elle demande à l'assistant : quel est le plafond pour un repas ?",
+        "Il répond : trente-cinq euros. Sûr de lui.",
+        "Ce chiffre n'existe nulle part. Il l'a inventé.",
+        "Albert soupire : on n'a qu'à prendre un modèle plus puissant.",
+        "Ça ne changera rien. Il manque une page. Alors, comment lui donner la bonne, parmi des milliers ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Un dîner à Lyon",
+          "c": "jaune",
+          "a": "",
+          "fin": "quel est le"
+        },
+        {
+          "t": "fil",
+          "a": "quel est le",
+          "items": [
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Quel est le plafond pour un repas ?",
+              "a": "quel est le"
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "rose",
+              "txt": "35 euros.",
+              "a": "Il répond trente",
+              "mal": "Ce chiffre n'existe"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Comment donner la bonne page ?",
+          "c": "jaune",
+          "a": "Alors comment lui"
+        }
+      ]
+    },
+    {
+      "titre": "À livre ouvert",
+      "mot": "RAG",
+      "dit": [
+        "Imagine un excellent élève, à un examen, sur un cours qu'il n'a jamais lu. Il va deviner. Un élève encore meilleur devinera mieux, c'est tout.",
+        "On pourrait lui faire apprendre le livre par cœur. Mais il faudrait recommencer à chaque changement.",
+        "Le plus simple, c'est l'examen à livre ouvert. Il lit la page, et il répond.",
+        "Sauf que le livre fait trois mille pages. Il faut donc quelqu'un qui choisit les bonnes, juste avant. C'est le RAG."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Sauf que le",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "3 000 pages",
+              "sous": "tes documents",
+              "a": "Sauf que le"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "On choisit",
+              "sous": "les bonnes pages",
+              "a": "Il faut donc"
+            },
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Claude",
+              "sous": "lit et répond",
+              "a": "juste avant"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Sauf que le",
+          "items": [
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Sans livre",
+              "txt": "Il devine",
+              "a": ""
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "titre": "Par cœur",
+              "txt": "À refaire à chaque changement",
+              "a": "On pourrait lui"
+            },
+            {
+              "g": "livre",
+              "c": "turq",
+              "titre": "Livre ouvert",
+              "txt": "Il lit, il répond",
+              "a": "Le plus simple"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "RAG",
+          "sous": "chercher, puis répondre",
+          "c": "jaune",
+          "a": "C'est le RAG"
+        }
+      ]
+    },
+    {
+      "titre": "Préparer les fiches",
+      "mot": "Pipeline RAG",
+      "couvre": [
+        "le-pipeline-etape-par-etape",
+        "rag-en-une-passe"
+      ],
+      "dit": [
+        "Ça se passe en deux temps. Avant l'examen, on prépare. On découpe le livre en fiches, et sur chacune, on note d'où elle vient, sa date, et qui a le droit de la lire.",
+        "Ce que tu oublies de noter là, personne ne pourra le deviner plus tard.",
+        "Puis, à chaque question, on cherche les fiches, on garde les meilleures, et Claude répond avec.",
+        "Une seule recherche, une seule réponse. C'est rapide, et tu sais ce que ça coûte."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "on cherche les",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Chercher",
+              "sous": "les fiches",
+              "a": "on cherche les"
+            },
+            {
+              "g": "filtre",
+              "c": "violet",
+              "nom": "Trier",
+              "sous": "les meilleures",
+              "a": "on garde les"
+            },
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Répondre",
+              "sous": "avec les fiches",
+              "a": "et Claude répond"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "on cherche les",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "jaune",
+              "titre": "Une fiche",
+              "txt": "Un morceau du livre",
+              "a": ""
+            },
+            {
+              "g": "etiquette",
+              "c": "violet",
+              "titre": "Son étiquette",
+              "txt": "Source, date, droits",
+              "a": "on note d'où"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le mauvais coup de ciseaux",
+      "mot": "Chunking",
+      "couvre": [
+        "decouper-sans-casser-le-sens"
+      ],
+      "dit": [
+        "Virginie repose sa question. Cette fois, l'assistant lit la fiche douze : un repas, vingt-cinq euros maximum. Il cite sa source, tout est propre.",
+        "Et c'est faux. Parce que la fiche treize disait : sauf avec un client, soixante euros.",
+        "Les ciseaux sont passés entre la règle et son exception. Ce découpage s'appelle le chunking.",
+        "Coupe plutôt là où le document se coupe tout seul : un titre, un article, une section.",
+        "Et si tu dois couper dans le texte, répète la fin d'une fiche au début de la suivante. Tu peux aussi chercher sur une petite fiche, et donner la section entière."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Coupe plutôt là",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "jaune",
+              "titre": "Fiche 12",
+              "txt": "Un repas : 25 euros maximum",
+              "a": ""
+            },
+            {
+              "g": "feuille",
+              "c": "rose",
+              "titre": "Fiche 13",
+              "txt": "Sauf avec un client : 60 euros",
+              "a": "Parce que la"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Chunking",
+          "sous": "découper en fiches",
+          "c": "jaune",
+          "a": "Ce découpage s'appelle"
+        },
+        {
+          "t": "pastilles",
+          "a": "Coupe plutôt là",
+          "items": [
+            {
+              "txt": "Couper aux titres",
+              "c": "turq",
+              "a": "Coupe plutôt là"
+            },
+            {
+              "txt": "Répéter la fin au début",
+              "c": "violet",
+              "a": "répète la fin"
+            },
+            {
+              "txt": "Donner la section entière",
+              "c": "orange",
+              "a": "et donner la"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Chercher par le sens",
+      "mot": "Embedding",
+      "dit": [
+        "Comment on retrouve une fiche ? Un client écrit : ma raclette ne chauffe plus. La fiche, elle, dit : appareil en panne. Aucun mot en commun.",
+        "On transforme donc chaque texte en une position sur une carte. Les textes qui veulent dire la même chose tombent côte à côte. C'est l'embedding.",
+        "Garde la même carte pour tout le monde. Si tu en changes, il faut replacer toutes les fiches."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "On transforme donc",
+          "items": [
+            {
+              "qui": "Un client",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Ma raclette ne chauffe plus.",
+              "a": ""
+            },
+            {
+              "qui": "La fiche",
+              "cote": "d",
+              "c": "violet",
+              "txt": "Appareil en panne : que faire ?",
+              "a": "La fiche elle"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "On transforme donc",
+          "items": [
+            {
+              "g": "cible",
+              "c": "turq",
+              "titre": "« ne chauffe plus »",
+              "txt": "et « en panne » : voisins",
+              "a": "On transforme donc"
+            },
+            {
+              "g": "carte",
+              "c": "rose",
+              "titre": "« facture »",
+              "txt": "À l'autre bout de la carte",
+              "a": "Les textes qui"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Embedding",
+          "sous": "une position selon le sens",
+          "c": "jaune",
+          "a": "C'est l'embedding"
+        }
+      ]
+    },
+    {
+      "titre": "Chercher le mot exact",
+      "mot": "Hybrid search",
+      "couvre": [
+        "la-hybrid-search"
+      ],
+      "dit": [
+        "Mais cette carte a un défaut. Un technicien cherche la pièce {vingt quarante et un|2041}. On lui sort la {vingt quatorze|2014}. Pour le sens, elles se ressemblent.",
+        "Alors on ajoute une deuxième recherche, qui veut le mot exact, à la lettre. Elle s'appelle {b m vingt-cinq|BM25}.",
+        "On lance les deux, et on mélange les résultats. Une fiche bien placée dans les deux listes passe devant. C'est la hybrid search."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pièce 2041, ou 2014 ?",
+          "c": "rose",
+          "a": "",
+          "fin": "Alors on ajoute"
+        },
+        {
+          "t": "cartes",
+          "a": "Alors on ajoute",
+          "items": [
+            {
+              "g": "carte",
+              "c": "violet",
+              "titre": "Par le sens",
+              "txt": "Froid = en panne",
+              "a": "Alors on ajoute"
+            },
+            {
+              "g": "cible",
+              "c": "turq",
+              "titre": "Par le mot exact",
+              "txt": "BM25 : 2041, rien d'autre",
+              "a": "qui veut le"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Hybrid search",
+          "sous": "le sens et le mot exact, ensemble",
+          "c": "jaune",
+          "a": "C'est la hybrid"
+        }
+      ]
+    },
+    {
+      "titre": "Le second tri",
+      "mot": "Reranker",
+      "dit": [
+        "On a maintenant cent cinquante fiches possibles. C'est beaucoup trop.",
+        "Un lecteur spécialisé les prend une par une, avec la question sous les yeux, et leur met une note. C'est le reranker.",
+        "Il est plus précis, mais plus lent. C'est pour ça qu'il passe en dernier, sur les fiches déjà trouvées.",
+        "On garde les vingt meilleures."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "150 fiches",
+              "sous": "possibles",
+              "a": ""
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "nom": "Une note",
+              "sous": "fiche par fiche",
+              "a": "Un lecteur spécialisé"
+            },
+            {
+              "g": "trophee",
+              "c": "turq",
+              "nom": "20 fiches",
+              "sous": "pour Claude",
+              "a": "On garde les"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Reranker",
+          "sous": "il relit et il classe",
+          "c": "jaune",
+          "a": "C'est le reranker"
+        }
+      ]
+    },
+    {
+      "titre": "La fiche sans nom",
+      "mot": "Contextual retrieval",
+      "couvre": [
+        "contextual-retrieval"
+      ],
+      "dit": [
+        "Regarde cette fiche : les ventes ont augmenté de trois pour cent.",
+        "Les ventes de quoi ? Quand ? C'était écrit dans le titre du document. En découpant, on l'a perdu.",
+        "Alors, avant de ranger, un petit modèle ajoute une phrase en haut de chaque fiche : fromages fumés, printemps. C'est le contextual retrieval.",
+        "Anthropic a mesuré le tout ensemble : cette phrase, les deux recherches et le second tri. Par rapport à la carte toute seule, les recherches ratées baissent de deux tiers."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "",
+          "de": "Fiche 418",
+          "lignes": [
+            {
+              "txt": "Fromages fumés, printemps 2026.",
+              "a": "un petit modèle"
+            },
+            {
+              "txt": "Les ventes ont augmenté de 3 %.",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Contextual retrieval",
+          "sous": "une phrase qui situe la fiche",
+          "c": "jaune",
+          "a": "C'est le contextual",
+          "fin": "Par rapport à"
+        },
+        {
+          "t": "barres",
+          "a": "Par rapport à",
+          "large": true,
+          "titre": "Recherches ratées (base 100)",
+          "items": [
+            {
+              "nom": "Sens",
+              "c": "rose",
+              "v": 100,
+              "txt": "100",
+              "a": "Par rapport à"
+            },
+            {
+              "nom": "Tout",
+              "c": "turq",
+              "v": 33,
+              "txt": "33",
+              "a": "les recherches ratées"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les pages changent",
+      "mot": "Mise à jour de l'index",
+      "couvre": [
+        "quand-les-documents-changent"
+      ],
+      "dit": [
+        "En juin, le plafond passe à trente euros. L'ancienne fiche est toujours là, et elle ressemble beaucoup à la nouvelle.",
+        "La recherche ne sait pas laquelle est valable. C'est ton code qui trie, avec les dates. Un dîner de mai se rembourse avec la règle de mai.",
+        "Et si un document est interdit ? Il part de l'index tout de suite, pas la nuit prochaine. Et on vérifie encore une fois, juste avant de donner la page."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "calendrier",
+              "c": "violet",
+              "titre": "Jusqu'en mai",
+              "txt": "25 euros",
+              "a": ""
+            },
+            {
+              "g": "calendrier",
+              "c": "turq",
+              "titre": "Depuis juin",
+              "txt": "30 euros",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "C'est ton code",
+          "items": [
+            {
+              "txt": "Ton code trie par date",
+              "c": "jaune",
+              "a": "C'est ton code"
+            },
+            {
+              "txt": "Document interdit : retiré tout de suite",
+              "c": "rose",
+              "a": "Il part de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un livre mince",
+      "mot": "Corpus complet",
+      "couvre": [
+        "corpus-complet-en-contexte"
+      ],
+      "dit": [
+        "Et si le livre est mince ? Alors, pose-le en entier sur la table.",
+        "Pas de fiches, pas de recherche, rien à rater. En dessous de cinq cents pages environ, ça vaut la peine d'y penser.",
+        "Avec le cache, Claude le relit presque gratuitement, si les questions se suivent. Une question toutes les deux heures, et tu repaies tout le livre à chaque fois.",
+        "Regarde donc la taille du livre, mais aussi le rythme des questions."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Le livre entier sur la table",
+          "c": "jaune",
+          "a": "",
+          "fin": "Avec le cache"
+        },
+        {
+          "t": "cartes",
+          "a": "Avec le cache",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "turq",
+              "titre": "Questions qui se suivent",
+              "txt": "Relecture presque gratuite",
+              "a": "Avec le cache"
+            },
+            {
+              "g": "sablier",
+              "c": "rose",
+              "titre": "Une toutes les 2 heures",
+              "txt": "Tout le livre à repayer",
+              "a": "Une question toutes"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Regarde donc la",
+          "items": [
+            {
+              "txt": "La taille",
+              "c": "jaune",
+              "a": "Regarde donc la"
+            },
+            {
+              "txt": "Le rythme",
+              "c": "violet",
+              "a": "mais aussi le"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'enquête",
+      "mot": "Agentic search",
+      "couvre": [
+        "agentic-search"
+      ],
+      "dit": [
+        "Virginie demande : est-ce qu'on a le droit de signer avec ce fournisseur ?",
+        "Aucune fiche ne répond à ça. Claude cherche le contrat. Il y lit que les données sont stockées à l'étranger. Alors il cherche une autre page : nos règles sur les données.",
+        "La deuxième recherche dépendait de la première. Là, il faut donner le livre à Claude, et le laisser tourner les pages. C'est l'agentic search.",
+        "C'est plus lent, et moins prévisible. Donc on limite le nombre de recherches.",
+        "Et si ton wiki a déjà un bon moteur de recherche, ne le copie pas. Donne-le à Claude, comme outil."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "A-t-on le droit de signer ?",
+          "c": "turq",
+          "a": "",
+          "fin": "Claude cherche le"
+        },
+        {
+          "t": "chaine",
+          "a": "Claude cherche le",
+          "items": [
+            {
+              "g": "feuille",
+              "c": "violet",
+              "nom": "Le contrat",
+              "sous": "1re recherche",
+              "a": "Claude cherche le"
+            },
+            {
+              "g": "ampoule",
+              "c": "jaune",
+              "nom": "Un indice",
+              "sous": "données à l'étranger",
+              "a": "Il y lit"
+            },
+            {
+              "g": "livre",
+              "c": "turq",
+              "nom": "Nos règles",
+              "sous": "2e recherche",
+              "a": "Alors il cherche"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Agentic search",
+          "sous": "Claude tourne les pages",
+          "c": "jaune",
+          "a": "C'est l'agentic search"
+        }
+      ]
+    },
+    {
+      "titre": "Qui choisit les pages ?",
+      "mot": "Choix d'architecture",
+      "couvre": [
+        "trois-architectures-une-decision"
+      ],
+      "dit": [
+        "Au fond, la question est toujours la même : qui choisit les pages ?",
+        "Personne, si le livre est mince. On donne tout.",
+        "Ton code, quand les questions sont simples, nombreuses et pressées. C'est le RAG en une passe.",
+        "Claude, quand il faut enquêter, et qu'on peut attendre un peu."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Qui choisit les pages ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Personne si le"
+        },
+        {
+          "t": "cartes",
+          "a": "Personne si le",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "titre": "Personne",
+              "txt": "Livre mince",
+              "a": "Personne si le"
+            },
+            {
+              "g": "code",
+              "c": "jaune",
+              "titre": "Ton code",
+              "txt": "Simple, nombreux, pressé",
+              "a": "Ton code quand"
+            },
+            {
+              "g": "claude",
+              "c": "turq",
+              "titre": "Claude",
+              "txt": "Une enquête",
+              "a": "Claude quand il"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Les pages interdites",
+      "mot": "Droits d'accès",
+      "couvre": [
+        "les-droits-d-acces-par-document"
+      ],
+      "dit": [
+        "Dans le livre, il y a aussi les salaires. Un stagiaire pose une question, et la fiche des salaires sort dans les résultats.",
+        "Albert avait pourtant écrit à Claude : ne révèle pas les salaires. Mais la page est déjà sous ses yeux. Une question bien tournée, et ça sort.",
+        "La règle : une page que tu n'as pas le droit de lire n'arrive jamais sur la table.",
+        "Et on filtre pendant la recherche, pas après. Sinon, on trouve cinq fiches, on en retire quatre, et il ne reste presque rien."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "La fiche des salaires",
+          "c": "rose",
+          "a": "",
+          "fin": "albert avait"
+        },
+        {
+          "t": "cartes",
+          "a": "albert avait",
+          "items": [
+            {
+              "g": "texte",
+              "c": "rose",
+              "titre": "Une consigne",
+              "txt": "La page est déjà là",
+              "a": "albert avait"
+            },
+            {
+              "g": "filtre",
+              "c": "turq",
+              "titre": "Un filtre",
+              "txt": "La page n'arrive jamais",
+              "a": "La règle une"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Et on filtre",
+          "items": [
+            {
+              "txt": "Pendant la recherche, pas après",
+              "c": "jaune",
+              "a": "Et on filtre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Savoir dire non trouvé",
+      "mot": "Fallback",
+      "couvre": [
+        "quand-la-recherche-ne-trouve-rien"
+      ],
+      "dit": [
+        "Quelqu'un demande : on rembourse les tickets de zoo ? Rien, dans le livre, ne parle de zoo.",
+        "Mais la recherche renvoie quand même vingt fiches. Elle classe, elle ne juge pas. Les moins mauvaises gagnent.",
+        "Alors on fixe une note minimale. En dessous, on suit un plan prévu d'avance : c'est le fallback. On reformule une fois. Et si ça ne donne rien, on dit : non trouvé, et on propose un humain.",
+        "Attention à un détail. Si le moteur est en panne, dis-le. Une liste vide, Claude la comprend comme : ça n'existe pas."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Rembourser le zoo ?",
+          "c": "turq",
+          "a": "",
+          "fin": "Mais la recherche"
+        },
+        {
+          "t": "pastilles",
+          "a": "Mais la recherche",
+          "fin": "On reformule une",
+          "items": [
+            {
+              "txt": "20 fiches, toutes à côté",
+              "c": "rose",
+              "a": "Mais la recherche"
+            },
+            {
+              "txt": "Une note minimale",
+              "c": "jaune",
+              "a": "Alors on fixe"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Fallback",
+          "sous": "le plan prévu d'avance",
+          "c": "jaune",
+          "a": "c'est le fallback"
+        },
+        {
+          "t": "chaine",
+          "a": "On reformule une",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "violet",
+              "nom": "Reformuler",
+              "sous": "une fois",
+              "a": "On reformule une"
+            },
+            {
+              "g": "croix",
+              "c": "orange",
+              "nom": "Non trouvé",
+              "sous": "le dire",
+              "a": "on dit non"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Un humain",
+              "sous": "prend le relais",
+              "a": "on propose un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trop lent",
+      "mot": "Latence du RAG",
+      "couvre": [
+        "lever-la-contrainte-qui-bloque"
+      ],
+      "dit": [
+        "Dernier souci : c'est lent. Albert veut accélérer la recherche. Il mesure d'abord, étape par étape.",
+        "La recherche, il peut y gagner {cent cinquante|150} millisecondes. Mais Claude lit soixante fiches à chaque question. Avec quinze, on gagne plus d'une seconde.",
+        "Il y a donc deux réglages. Beaucoup de fiches avant le second tri, pour ne rien rater. Peu de fiches après, pour aller vite.",
+        "Et on vérifie que la bonne page est encore dans les quinze."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Mesurer avant d'accélérer",
+          "c": "jaune",
+          "a": "",
+          "fin": "La recherche il"
+        },
+        {
+          "t": "barres",
+          "a": "La recherche il",
+          "fin": "Beaucoup de fiches",
+          "large": true,
+          "titre": "Temps gagné",
+          "items": [
+            {
+              "nom": "Index",
+              "c": "rose",
+              "v": 11,
+              "txt": "0,15 s",
+              "a": "La recherche il"
+            },
+            {
+              "nom": "Fiches",
+              "c": "turq",
+              "v": 100,
+              "txt": "1,3 s",
+              "a": "Avec quinze on"
+            }
+          ]
+        },
+        {
+          "t": "chaine",
+          "a": "Beaucoup de fiches",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "Beaucoup",
+              "sous": "avant le tri",
+              "a": "Beaucoup de fiches"
+            },
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "nom": "Second tri",
+              "sous": "reranker",
+              "a": "Beaucoup de fiches"
+            },
+            {
+              "g": "feuille",
+              "c": "turq",
+              "nom": "Peu",
+              "sous": "après le tri",
+              "a": "Peu de fiches"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Le support pose trente mille questions courtes par jour, avec deux secondes pour répondre. La recherche se fait par le sens. Et elle confond sans arrêt les numéros de pièces.",
+        "Un : on ajoute une recherche par mot exact.",
+        "Deux : on prend un modèle plus puissant.",
+        "Trois : on laisse Claude chercher autant de fois qu'il veut.",
+        "C'est la un.",
+        "La trois est tentante, il finirait sans doute par trouver. Mais pas en deux secondes, trente mille fois par jour.",
+        "Et un modèle plus puissant ne lit pas une page qu'il n'a pas reçue."
+      ],
+      "silences": {
+        "Trois : on laisse Claude chercher autant de fois qu'il veut.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "30 000 questions par jour, 2 secondes. La recherche par le sens confond les numéros de pièces.",
+          "options": [
+            {
+              "txt": "1. Ajouter le mot exact",
+              "a": "Un on ajoute",
+              "on": "C'est la un"
+            },
+            {
+              "txt": "2. Un modèle plus puissant",
+              "a": "Deux on prend",
+              "mal": "C'est la un"
+            },
+            {
+              "txt": "3. Claude cherche sans limite",
+              "a": "Trois on laisse",
+              "mal": "C'est la un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Virginie repose sa question une dernière fois. L'assistant répond : avec un client, soixante euros. Et il montre la page.",
+        "Retiens la règle : avant de changer d'élève, vérifie les pages qu'on lui donne. Filtre les droits dans ton code. Et prévois de dire : non trouvé."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Quel est le plafond pour un repas ?",
+              "a": ""
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Avec un client : 60 euros. Voici la page.",
+              "a": "avec un client"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Vérifie les pages avant de changer d'élève, et sache dire « non trouvé »",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "La fiche douze, bien citée et pourtant fausse.",
+        "L'enquête, quand Claude va chercher lui-même.",
+        "Et le livre entier sur la table, sans le repayer à chaque question."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "ancre",
+              "c": "rose",
+              "vers": "ancrage",
+              "titre": "Ancrage, citations et diagnostic du retrieval",
+              "quoi": "La fiche 12",
+              "a": "La fiche douze"
+            },
+            {
+              "g": "loupe",
+              "c": "violet",
+              "vers": "decouverte-progressive",
+              "titre": "Découverte progressive ou tout charger",
+              "quoi": "L'enquête",
+              "a": "L'enquête quand Claude"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "vers": "prompt-caching",
+              "titre": "Prompt caching et emballage réutilisable",
+              "quoi": "Le livre entier",
+              "a": "Et le livre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine ton savoir"
+        }
+      ]
+    }
+  ]
+}

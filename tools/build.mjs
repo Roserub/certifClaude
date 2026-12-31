@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { parseModule, renderBody, inline, md } from './md.mjs';
 import { esc } from './diagrams.mjs';
 import { videos } from './videos.mjs';
-const read = (f) => fs.readFileSync(f, 'utf8');
+const read = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
 const json = (f) => JSON.parse(read(f));
 export const wrapSections = (html) => html.split(/(?=<h2 )/).map((s) => {
   const id = s.match(/^<h2 id="[^"]*--([^"]+)"/)?.[1]; if (!id) return s;
@@ -27,7 +27,7 @@ export function css() {
   return [
     face('Mona Sans Variable', `${M}-normal.woff2`, '200 900', 'font-stretch:75% 125%;'), face('Mona Sans Variable', `${M}-italic.woff2`, '200 900', 'font-stretch:75% 125%;font-style:italic;'),
     face('JetBrains Mono Variable', `${N}-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2`, '100 800'),
-    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'),
+    read('src/styles.css').replace('/*BRIQUE*/', brique()), read('src/scene.css'), read('src/diagrams.css'), read('src/video.css'), read('src/tableau.css'),
   ].join('\n');
 }
 /* Enregistrements du son : un JSON de MP3 en base64, placé après le script pour ne pas retarder l'affichage. */
@@ -57,7 +57,7 @@ async function main() {
   const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, textes, scenes, videos: videos(), built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*SONS*/', sons)
-    .replace('/*JS*/', () => ['neon', 'scene', 'video', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
+    .replace('/*JS*/', () => ['neon', 'scene', 'tableau', 'video', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
   /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
   fs.writeFileSync('index.html', html.replace('/*V*/', createHash('sha1').update(html).digest('hex').slice(0, 12)));
   console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);

@@ -1,0 +1,1048 @@
+{
+  "question": "Pourquoi vingt agents vont-ils parfois moins vite qu'un seul ?",
+  "retenir": "Une pièce par agent, les portes décidées avant, et pas plus d'agents que ce que tu peux relire.",
+  "metaphore": "Plusieurs peintres dans une maison : une pièce chacun, et on s'accorde sur les portes.",
+  "termes": [
+    "fan-out",
+    "contrat",
+    "fichier chaud",
+    "lockfile",
+    "pilote",
+    "worktree",
+    "merge queue",
+    "goulot",
+    "circuit breaker",
+    "pull request"
+  ],
+  "notions": {
+    "expliquees": [
+      "découpable, vérifiable, fusionnable",
+      "un seul agent par fichier",
+      "contrat fusionné avant",
+      "fichiers chauds",
+      "fiche : périmètre, interdit, si bloqué",
+      "pilote",
+      "worktree et ce qu'il n'isole pas",
+      "dossier neuf incomplet, départ périmé",
+      "qui pilote",
+      "reprise sans doublon",
+      "conflit sémantique et file de merge",
+      "fusion directe ou branche d'intégration",
+      "réparer ou rejouer",
+      "goulot et nombre utile d'agents",
+      "boucle, dérive, blocage, échec corrélé",
+      "mesurer ce qui est fusionné"
+    ],
+    "renvoyees": {
+      "multi-agents": "le chef et ses peintres",
+      "revue-responsabilite": "celui qui relit",
+      "sans-surveillance": "les agents de la nuit"
+    },
+    "fiche": [
+      "baseRef, sparsePaths, symlinkDirectories",
+      ".worktreeinclude",
+      "code du dynamic workflow",
+      "agent teams et ses hooks",
+      "merge_group",
+      "nombre de paires de PR",
+      "rate limits et cache d'une flotte"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Neuf sur quarante et une",
+      "mot": "Le problème",
+      "dit": [
+        "Au Raclette Palace, Albert doit changer la même pièce dans soixante petits services. Il lance vingt agents d'un coup. Ça va aller vite.",
+        "Trois heures plus tard, ils ont proposé quarante et un changements. Chacun s'appelle une pull request.",
+        "Neuf sont entrés. Les trente-deux autres se marchent dessus.",
+        "Pourquoi vingt agents vont-ils parfois moins vite qu'un seul ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "ils ont proposé",
+          "large": true,
+          "titre": "Après 3 heures",
+          "items": [
+            {
+              "nom": "Écrits",
+              "c": "jaune",
+              "v": 100,
+              "txt": "41",
+              "a": "ils ont proposé"
+            },
+            {
+              "nom": "Entrés",
+              "c": "turq",
+              "v": 22,
+              "txt": "9",
+              "a": "Neuf sont entrés"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "20 agents",
+          "c": "jaune",
+          "a": "",
+          "fin": "ils ont proposé"
+        },
+        {
+          "t": "terme",
+          "txt": "Pull request",
+          "sous": "un changement proposé",
+          "c": "violet",
+          "a": "une pull request"
+        }
+      ]
+    },
+    {
+      "titre": "Vingt peintres",
+      "mot": "Fan-out",
+      "dit": [
+        "Tu fais repeindre une maison. Un peintre, une semaine. Vingt peintres, une heure ? Tu vois déjà la scène.",
+        "Trois devant le même mur. Deux qui ont choisi un bleu différent. Et tous bloqués dans le couloir.",
+        "Avec une pièce chacun, et les portes décidées d'avance, quatre peintres font des merveilles.",
+        "Distribuer un travail à plusieurs agents en même temps, ça s'appelle un fan-out."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Trois devant le",
+          "items": [
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Vingt, sans plan",
+              "txt": "Tous dans le couloir",
+              "a": "Trois devant le"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Quatre, une pièce chacun",
+              "txt": "Les portes d'abord",
+              "a": "Avec une pièce"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Vingt peintres, une heure ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trois devant le"
+        },
+        {
+          "t": "terme",
+          "txt": "Fan-out",
+          "sous": "plusieurs agents en même temps",
+          "c": "jaune",
+          "a": "ça s'appelle un"
+        }
+      ]
+    },
+    {
+      "titre": "Trois conditions",
+      "mot": "Conditions du fan-out",
+      "couvre": [
+        "quand-le-fan-out-vaut-le-coup"
+      ],
+      "dit": [
+        "Quand est-ce que ça vaut le coup ? Trois questions.",
+        "Est-ce qu'on peut découper ? Une pièce, un peintre. Est-ce qu'on peut vérifier ? Un test dit « c'est fini », sans toi. Est-ce qu'on peut livrer chaque pièce séparément ? Le salon est prêt, on y habite.",
+        "Soixante services identiques : trois fois oui.",
+        "Mais dessiner les plans de la maison ? Chaque choix dépend du précédent. Dix architectes feront dix maisons. Là, prends-en un seul."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Est ce qu'on peut découper",
+          "items": [
+            {
+              "g": "puzzle",
+              "c": "turq",
+              "titre": "Découper ?",
+              "txt": "Une pièce chacun",
+              "a": "Est ce qu'on peut découper"
+            },
+            {
+              "g": "ok",
+              "c": "jaune",
+              "titre": "Vérifier ?",
+              "txt": "Un test, sans toi",
+              "a": "Est ce qu'on peut vérifier"
+            },
+            {
+              "g": "porte",
+              "c": "violet",
+              "titre": "Livrer à part ?",
+              "txt": "Une pièce à la fois",
+              "a": "Est ce qu'on peut livrer"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois questions",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est ce qu'on peut découper"
+        }
+      ]
+    },
+    {
+      "titre": "La hauteur de la porte",
+      "mot": "Contrat",
+      "couvre": [
+        "decouper-par-fichiers-et-par-contrats"
+      ],
+      "dit": [
+        "La première règle : une pièce, un seul peintre. Tout le monde peut regarder un fichier. Un seul agent l'écrit.",
+        "Mais ça ne suffit pas. L'un pose la porte, l'autre pose le cadre. Chacun dans sa pièce. Et le soir, la porte est trop haute.",
+        "Entre deux agents, la porte, c'est ce qu'ils partagent : le nom des champs, les messages d'erreur. On appelle ça un contrat.",
+        "Écris-le, et fais-le entrer avant de lancer les autres."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "L'un pose la",
+          "items": [
+            {
+              "g": "porte",
+              "c": "violet",
+              "titre": "Agent A",
+              "txt": "Pose la porte",
+              "a": "L'un pose la"
+            },
+            {
+              "g": "mur",
+              "c": "orange",
+              "titre": "Agent B",
+              "txt": "Pose le cadre",
+              "a": "l'autre pose le"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un fichier, un seul agent",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'un pose la"
+        },
+        {
+          "t": "terme",
+          "txt": "Contrat",
+          "sous": "ce qu'ils partagent, écrit avant",
+          "c": "jaune",
+          "a": "On appelle ça"
+        }
+      ]
+    },
+    {
+      "titre": "Le couloir",
+      "mot": "Fichier chaud",
+      "couvre": [
+        "les-fichiers-chauds"
+      ],
+      "dit": [
+        "Et il y a le couloir. Tout le monde y passe, avec son échelle et son pot de peinture.",
+        "Dans un projet, c'est un fichier que chaque agent veut modifier. Un fichier chaud. Le plus connu, c'est le lockfile : la liste exacte de tout ce qui est installé.",
+        "Vingt agents ajoutent leur ligne au même endroit. Vingt embouteillages.",
+        "Interdis le couloir. Une seule personne le peint, une fois, avant ou après les autres."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Vingt agents ajoutent",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "20 agents",
+              "a": "Vingt agents ajoutent"
+            },
+            {
+              "g": "cadenas",
+              "c": "rose",
+              "nom": "Le lockfile",
+              "sous": "embouteillage",
+              "a": "Vingt embouteillages"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Un seul",
+              "sous": "avant, ou après",
+              "a": "Une seule personne"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le couloir",
+          "c": "jaune",
+          "a": "",
+          "fin": "Vingt agents ajoutent"
+        },
+        {
+          "t": "terme",
+          "txt": "Fichier chaud",
+          "sous": "tout le monde veut le modifier",
+          "c": "jaune",
+          "a": "Un fichier chaud"
+        }
+      ]
+    },
+    {
+      "titre": "La fiche du peintre",
+      "mot": "Brief d'agent",
+      "couvre": [
+        "la-fiche-que-recoit-chaque-agent"
+      ],
+      "dit": [
+        "Un peintre arrive. Il n'était pas à la réunion. Il ne sait rien des autres. Il lui faut une fiche.",
+        "Ta pièce : ce dossier-là. Fini quand : ce test est vert. Et les deux lignes qui rapportent le plus : interdit, et si tu es bloqué.",
+        "Sans elles, un agent serviable trouve la porte mal placée. Il la déplace. Et il casse le travail de tous les autres.",
+        "Une fiche s'oublie. Alors ajoute une barrière : s'il écrit ailleurs que chez lui, c'est refusé."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "Ta pièce ce",
+          "items": [
+            {
+              "txt": "Ta pièce",
+              "sous": "Ce dossier",
+              "c": "turq",
+              "a": "Ta pièce ce"
+            },
+            {
+              "txt": "Fini quand",
+              "sous": "Ce test est vert",
+              "c": "violet",
+              "a": "Fini quand ce"
+            },
+            {
+              "txt": "Interdit",
+              "sous": "Toucher aux portes",
+              "c": "rose",
+              "a": "interdit et si"
+            },
+            {
+              "txt": "Si bloqué",
+              "sous": "Arrête, et dis-le",
+              "c": "jaune",
+              "a": "et si tu"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Il n'était pas à la réunion",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ta pièce ce"
+        },
+        {
+          "t": "pastilles",
+          "a": "Alors ajoute une",
+          "items": [
+            {
+              "txt": "Écrire ailleurs : refusé",
+              "c": "rose",
+              "a": "Alors ajoute une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La pièce témoin",
+      "mot": "Pilote",
+      "couvre": [
+        "le-pilote-avant-la-flotte"
+      ],
+      "dit": [
+        "Avant les soixante, fais-en trois. Dont la plus difficile. On appelle ça un pilote.",
+        "Relis tout. Tiens, la fiche a oublié de parler du délai d'attente. Tu corriges une ligne.",
+        "Trois pièces à refaire, une demi-heure. Si tu l'avais vu après soixante, c'était dix heures.",
+        "Et profites-en pour mesurer : combien de temps, combien d'argent, et combien de lignes à relire. Si c'est plus de quatre cents, coupe la pièce en deux."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Trois pièces à",
+          "large": true,
+          "titre": "Relecture perdue",
+          "items": [
+            {
+              "nom": "Pilote",
+              "c": "turq",
+              "v": 5,
+              "txt": "30 min",
+              "a": "Trois pièces à"
+            },
+            {
+              "nom": "Sans",
+              "c": "rose",
+              "v": 100,
+              "txt": "10 h",
+              "a": "Si tu l'avais"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Pilote",
+          "sous": "trois d'abord, dont la plus dure",
+          "c": "jaune",
+          "a": "On appelle ça"
+        },
+        {
+          "t": "gros",
+          "txt": "Trois avant soixante",
+          "c": "jaune",
+          "a": "",
+          "fin": "Trois pièces à"
+        }
+      ]
+    },
+    {
+      "titre": "Chacun son atelier",
+      "mot": "Worktree",
+      "couvre": [
+        "isoler-avec-des-worktrees"
+      ],
+      "dit": [
+        "Où travaillent-ils ? Si tous écrivent dans le même dossier, l'un efface ce que l'autre vient de faire.",
+        "Donne à chacun sa copie du projet, sur sa propre branche. C'est un worktree. Chacun son atelier.",
+        "Mais les ateliers partagent encore l'eau et l'électricité. La même base de données. Le même port. Les mêmes clés.",
+        "L'un vide la base pour son test, et le test du voisin échoue. Alors, une base chacun, un port chacun."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Chacun son atelier",
+          "items": [
+            {
+              "g": "dossier",
+              "c": "turq",
+              "titre": "Séparé",
+              "txt": "Les fichiers, la branche",
+              "a": "Chacun son atelier"
+            },
+            {
+              "g": "base",
+              "c": "rose",
+              "titre": "Encore partagé",
+              "txt": "Base, port, clés",
+              "a": "Mais les ateliers"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Worktree",
+          "sous": "une copie du projet par agent",
+          "c": "jaune",
+          "a": "C'est un worktree"
+        },
+        {
+          "t": "gros",
+          "txt": "Tous au même endroit ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est un worktree"
+        }
+      ]
+    },
+    {
+      "titre": "L'atelier vide",
+      "mot": "Worktree incomplet",
+      "couvre": [
+        "ce-qui-manque-dans-un-worktree-neuf",
+        "de-quel-commit-part-chaque-agent"
+      ],
+      "dit": [
+        "L'atelier est neuf. Tellement neuf qu'il est vide. Le test échoue, et personne ne comprend.",
+        "Il manque ce que git ne copie pas : les réglages locaux, et tout ce qu'on installe à la main. Prévois une étape d'installation, avant le travail.",
+        "Autre surprise. Tu as décidé la porte il y a dix minutes. L'agent, lui, est parti de la photo d'hier. Il ne l'a pas.",
+        "Rafraîchis la photo avant de lancer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il manque ce",
+          "items": [
+            {
+              "g": "boite",
+              "c": "orange",
+              "titre": "Il manque des outils",
+              "txt": "Les installer d'abord",
+              "a": "Il manque ce"
+            },
+            {
+              "g": "horloge",
+              "c": "rose",
+              "titre": "La photo d'hier",
+              "txt": "La rafraîchir",
+              "a": "Autre surprise Tu"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un atelier vide",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il manque ce"
+        }
+      ]
+    },
+    {
+      "titre": "Qui dirige ?",
+      "mot": "Choix du mécanisme",
+      "couvre": [
+        "choisir-le-bon-mecanisme"
+      ],
+      "dit": [
+        "Dans Claude Code, il y a plusieurs façons de lancer une équipe. Une seule question les sépare : qui dirige ?",
+        "Claude lui-même : il confie quelques tâches à des subagents, et il lit leurs résumés. Bien pour trois ou quatre.",
+        "Un script : la même tâche, des dizaines de fois. C'est le dynamic workflow. Parfait pour nos soixante services.",
+        "Une équipe qui discute : quand les agents doivent se contredire. C'est l'agent team. Et enfin toi : des tâches sans lien, que tu suis sur un seul écran."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Claude lui même",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "titre": "Claude",
+              "txt": "Subagents : 3 ou 4 tâches",
+              "a": "Claude lui même"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "titre": "Un script",
+              "txt": "Dynamic workflow : des dizaines",
+              "a": "Un script la"
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "titre": "L'équipe",
+              "txt": "Agent team : discuter",
+              "a": "Une équipe qui"
+            },
+            {
+              "g": "ecran",
+              "c": "jaune",
+              "titre": "Toi",
+              "txt": "Des tâches sans lien",
+              "a": "Et enfin toi"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui dirige ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude lui même"
+        }
+      ]
+    },
+    {
+      "titre": "La coupure de courant",
+      "mot": "Reprise",
+      "couvre": [
+        "rendre-la-flotte-rejouable"
+      ],
+      "dit": [
+        "Au milieu du chantier, le courant saute. On en était où ?",
+        "Si le chef avait la liste dans la tête, c'est perdu. Il recommence tout, ou il oublie deux pièces.",
+        "Ne regarde pas ta mémoire. Regarde les murs. Les fiches disent ce qu'on veut. Le projet montre ce qui est fait. On lance la différence.",
+        "Et donne à chaque branche le nom de sa pièce. Si la branche « cuisine » existe déjà, quelqu'un s'en occupe."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Les fiches disent",
+          "items": [
+            {
+              "g": "liste",
+              "c": "jaune",
+              "nom": "Les fiches",
+              "sous": "ce qu'on veut",
+              "a": "Les fiches disent"
+            },
+            {
+              "g": "mur",
+              "c": "turq",
+              "nom": "Les murs",
+              "sous": "ce qui est fait",
+              "a": "Le projet montre"
+            },
+            {
+              "g": "reprise",
+              "c": "violet",
+              "nom": "La différence",
+              "sous": "à lancer",
+              "a": "On lance la"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On en était où ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les fiches disent"
+        }
+      ]
+    },
+    {
+      "titre": "Vert tout seul",
+      "mot": "Merge queue",
+      "couvre": [
+        "integrer-l-ordre-la-file-l-agent-d-integration"
+      ],
+      "dit": [
+        "Tout est peint. Il faut réunir. Le changement A est vert. Le changement B est vert. Ensemble, c'est rouge.",
+        "L'un a renommé un bouton. L'autre l'utilise encore sous son ancien nom. Ils n'ont pas touché la même ligne, donc git ne dit rien.",
+        "La parade : une file. Chacun passe à son tour, et on le teste avec tous ceux qui sont entrés avant lui. C'est la merge queue.",
+        "L'ordre compte. D'abord ceux dont les autres dépendent. Ensuite les petits."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le changement A",
+          "fin": "La parade une",
+          "items": [
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "A seul",
+              "txt": "Vert",
+              "a": "Le changement A"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "B seul",
+              "txt": "Vert",
+              "a": "Le changement B"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "A et B",
+              "txt": "Rouge",
+              "a": "Ensemble c'est rouge"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On réunit",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le changement A"
+        },
+        {
+          "t": "chaine",
+          "a": "La parade une",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "nom": "La file",
+              "sous": "chacun son tour",
+              "a": "La parade une"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Testé ensemble",
+              "sous": "avec les précédents",
+              "a": "et on le"
+            },
+            {
+              "g": "maison",
+              "c": "turq",
+              "nom": "Entré",
+              "a": "C'est la merge"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Merge queue",
+          "sous": "la file d'entrée",
+          "c": "jaune",
+          "a": "C'est la merge"
+        }
+      ]
+    },
+    {
+      "titre": "Réparer, ou repeindre",
+      "mot": "Résoudre un conflit",
+      "couvre": [
+        "fusion-directe-ou-branche-d-integration",
+        "resoudre-un-conflit"
+      ],
+      "dit": [
+        "Et quand deux changements se cognent quand même ?",
+        "Si c'est petit, un agent répare. Mais donne-lui les deux fiches. Sinon, il effacera l'une des deux idées sans le savoir.",
+        "Si la pièce est petite, jette, et recommence sur les murs d'aujourd'hui. C'est souvent plus rapide.",
+        "Et si c'est toujours le même mur qui revient ? Ne répare plus. Ton découpage est mauvais.",
+        "Dernier conseil : fais entrer les pièces une par une. Tout garder à côté, pour le grand jour, c'est garder tous les conflits pour la fin."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Si c'est petit",
+          "items": [
+            {
+              "g": "outils",
+              "c": "turq",
+              "titre": "Réparer",
+              "txt": "Avec les deux fiches",
+              "a": "Si c'est petit"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "Recommencer",
+              "txt": "Sur la base du jour",
+              "a": "Si la pièce"
+            },
+            {
+              "g": "puzzle",
+              "c": "rose",
+              "titre": "Redécouper",
+              "txt": "Toujours le même mur",
+              "a": "Et si c'est toujours"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ils se cognent",
+          "c": "jaune",
+          "a": "",
+          "fin": "Si c'est petit"
+        },
+        {
+          "t": "pastilles",
+          "a": "fais entrer les",
+          "items": [
+            {
+              "txt": "Une par une, sans attendre",
+              "c": "violet",
+              "a": "fais entrer les"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Combien d'agents ?",
+      "mot": "Goulot",
+      "couvre": [
+        "dimensionner-la-flotte"
+      ],
+      "dit": [
+        "Combien d'agents, alors ? Compte. Douze agents écrivent dix-huit changements par heure. Les tests en avalent vingt.",
+        "Mais Léon et Virginie, qui relisent, en lisent douze. Pas un de plus.",
+        "C'est le goulot. Verse plus d'eau dans l'entonnoir : il ne coule pas plus vite, il déborde.",
+        "Huit agents suffisent à occuper les relecteurs. Avec douze, six changements de plus attendent chaque heure. Ils vieillissent, et ils se cognent."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Douze agents écrivent",
+          "large": true,
+          "titre": "Par heure",
+          "items": [
+            {
+              "nom": "Agents",
+              "c": "orange",
+              "v": 90,
+              "txt": "18",
+              "a": "Douze agents écrivent"
+            },
+            {
+              "nom": "Tests",
+              "c": "turq",
+              "v": 100,
+              "txt": "20",
+              "a": "Les tests en"
+            },
+            {
+              "nom": "Relire",
+              "c": "rose",
+              "v": 60,
+              "txt": "12",
+              "a": "mais leon"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Combien d'agents ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Douze agents écrivent"
+        },
+        {
+          "t": "terme",
+          "txt": "Goulot",
+          "sous": "l'étape la plus lente décide",
+          "c": "jaune",
+          "a": "C'est le goulot"
+        }
+      ]
+    },
+    {
+      "titre": "Une panne, ou vingt ?",
+      "mot": "Circuit breaker",
+      "couvre": [
+        "lire-les-pannes-de-flotte-dans-la-telemetrie"
+      ],
+      "dit": [
+        "Le chantier tourne. Comment voir que ça se passe mal ? Compare les agents entre eux.",
+        "L'un refait le même geste depuis une heure : il tourne en rond, coupe-le. L'autre écrit cinq fois plus que ses voisins : il repeint toute la maison.",
+        "Celui-là ne dit plus rien. Bloqué ? Peut-être qu'il attend juste une réponse. Regarde son dernier geste avant de le relancer.",
+        "Et si dix échouent en même temps, sur le même test ? Ce n'est pas dix pannes, c'en est une. Arrête tout, et répare la base. Un arrêt automatique fait ça très bien : c'est un circuit breaker."
+      ],
+      "blocs": [
+        {
+          "t": "lignes",
+          "a": "L'un refait le",
+          "items": [
+            {
+              "txt": "Même geste",
+              "sous": "Il tourne en rond : couper",
+              "c": "orange",
+              "a": "L'un refait le"
+            },
+            {
+              "txt": "5 fois plus long",
+              "sous": "Il sort de sa pièce",
+              "c": "violet",
+              "a": "L'autre écrit cinq"
+            },
+            {
+              "txt": "Silence",
+              "sous": "Regarder avant de relancer",
+              "c": "jaune",
+              "a": "Celui là ne"
+            },
+            {
+              "txt": "10 en même temps",
+              "sous": "Une seule cause",
+              "c": "rose",
+              "a": "Et si dix"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Compare-les",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'un refait le"
+        },
+        {
+          "t": "terme",
+          "txt": "Circuit breaker",
+          "sous": "tout arrêter, réparer la base",
+          "c": "jaune",
+          "a": "c'est un circuit"
+        }
+      ]
+    },
+    {
+      "titre": "Ce qu'on compte",
+      "mot": "Métriques",
+      "couvre": [
+        "les-metriques-qui-comptent"
+      ],
+      "dit": [
+        "Le soir, Albert annonce fièrement : vingt agents, quarante et un changements, neuf mille lignes.",
+        "C'est compter les pots de peinture ouverts. Compte les pièces où l'on peut habiter.",
+        "Combien sont entrés. Combien coûte chacun, y compris ceux qu'on a jetés. Et deux semaines plus tard, combien il a fallu en retirer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Combien sont entrés",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Entrés",
+              "txt": "Pas « ouverts »",
+              "a": "Combien sont entrés"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Le prix de chacun",
+              "txt": "Les jetés compris",
+              "a": "Combien coûte chacun"
+            },
+            {
+              "g": "reprise",
+              "c": "rose",
+              "titre": "Retirés après",
+              "txt": "À deux semaines",
+              "a": "combien il a"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "9 000 lignes !",
+          "c": "jaune",
+          "a": "",
+          "fin": "Combien sont entrés"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "On revient à Albert. Vingt agents, neuf changements entrés, trente-deux coincés. Il regarde : presque tous se cognent sur le lockfile.",
+        "Un : passer à quarante agents, pour rattraper le retard.",
+        "Deux : ajouter à la consigne « ne touche pas au lockfile ».",
+        "Trois : tout suspendre, faire un seul changement qui règle ce fichier, puis repartir à huit.",
+        "C'est la trois.",
+        "Deux fois plus d'agents, c'est à peu près quatre fois plus de collisions.",
+        "Et une consigne ne suffit pas : ils ont tous besoin de cette ligne. Donne-la-leur avant de commencer."
+      ],
+      "silences": {
+        "Trois : tout suspendre, faire un seul changement qui règle ce fichier, puis repartir à huit.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "32 changements coincés sur le même fichier.",
+          "options": [
+            {
+              "txt": "1. Passer à 40 agents",
+              "a": "Un passer à",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. « Ne touche pas au lockfile »",
+              "a": "Deux ajouter à",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Suspendre, régler le fichier, repartir à 8",
+              "a": "Trois tout suspendre",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert repart avec huit agents. Le couloir est déjà peint. Chacun sa pièce. Le soir, les derniers services entrent dans la file, un par un, et Léon relit le dernier avant de partir.",
+        "Retiens la règle : une pièce par agent, les portes décidées avant, et pas plus d'agents que ce que tu peux relire."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "8 agents, 60 services",
+          "c": "turq",
+          "a": "",
+          "fin": "Retiens la"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Une pièce chacun, les portes avant, la relecture décide",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le chef de chantier et ses peintres.",
+        "Léon, qui relit tout.",
+        "Et ceux qui travaillent la nuit."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "vers": "multi-agents",
+              "titre": "Orchestrateur et subagents",
+              "quoi": "Le chef et ses peintres",
+              "a": "Le chef de"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "vers": "revue-responsabilite",
+              "titre": "Vérifier le code généré et garder un humain responsable",
+              "quoi": "Léon, qui relit tout",
+              "a": "leon qui"
+            },
+            {
+              "g": "lampadaire",
+              "c": "violet",
+              "vers": "sans-surveillance",
+              "titre": "Agents sans surveillance, planifiés ou déclenchés",
+              "quoi": "Ceux de la nuit",
+              "a": "Et ceux qui"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine tes compétences"
+        }
+      ]
+    }
+  ]
+}

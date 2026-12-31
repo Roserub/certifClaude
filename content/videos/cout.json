@@ -1,0 +1,1047 @@
+{
+  "question": "La facture a triplé. Qui a commandé quoi ?",
+  "retenir": "Compte le prix d'une tâche réussie, trouve ce qui pèse vraiment, et bloque avant l'appel, pas après.",
+  "metaphore": "La note d'un restaurant partagée entre tables : qui a commandé quoi.",
+  "termes": [
+    "tâche réussie",
+    "cache",
+    "thinking",
+    "mois de pointe",
+    "coût pondéré",
+    "batch",
+    "max_tokens",
+    "cascade",
+    "routeur",
+    "tenant",
+    "plafond strict"
+  ],
+  "notions": {
+    "expliquees": [
+      "coût par tâche réussie",
+      "cinq compteurs, sortie cinq fois plus chère",
+      "cache perdu en silence",
+      "moyenne et tâches extrêmes",
+      "mois de pointe",
+      "dépense par étape, pas par nombre d'appels",
+      "coût pondéré",
+      "attribution et réconciliation",
+      "leviers gratuits puis compromis",
+      "max_tokens n'est pas un levier",
+      "juge sur échantillon, réponse toute prête",
+      "batch, délai et double chaîne",
+      "cascade, seuil, type par type",
+      "un modèle à deux efforts",
+      "plafond strict par tenant, réserve",
+      "alerte contre blocage"
+    ],
+    "renvoyees": {
+      "prompt-caching": "les restes au frigo",
+      "debit-capacite": "le coup de feu",
+      "choix-modele-effort": "le bon cuisinier"
+    },
+    "fiche": [
+      "formule complète et coefficients",
+      "compter avec count_tokens",
+      "Usage and Cost Analytics API",
+      "exclusions du batch",
+      "deux erreurs de dépense",
+      "un workspace par tenant",
+      "task budget"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La note",
+      "mot": "Le problème",
+      "dit": [
+        "Virginie ouvre la facture du mois. Elle a triplé. Même nombre de clients, même nombre de demandes.",
+        "Elle demande à Albert : qui a mangé tout ça ? Il ne sait pas. Il n'a qu'un total, tout en bas.",
+        "C'est comme une grande table au restaurant. Une seule note, et personne ne sait qui a pris le homard.",
+        "Alors, qui a commandé quoi ?"
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "La facture",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "turq",
+              "v": 33,
+              "txt": "× 1",
+              "a": ""
+            },
+            {
+              "nom": "Ce mois",
+              "c": "rose",
+              "v": 100,
+              "txt": "× 3",
+              "a": "Elle a triplé"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Qui a pris le homard ?",
+          "c": "jaune",
+          "a": "Une seule note"
+        }
+      ]
+    },
+    {
+      "titre": "Le menu pas cher",
+      "mot": "Tâche réussie",
+      "couvre": [
+        "le-cout-par-tache-reussie"
+      ],
+      "dit": [
+        "D'abord, une question piège. Quel assistant coûte le moins cher ?",
+        "Le premier : quatre centimes par demande. Il réussit un peu plus d'une fois sur deux. Le second : neuf centimes. Il réussit dix-neuf fois sur vingt.",
+        "Mais chaque demande ratée, Léon la reprend à la main. Trois dollars. Refais le compte.",
+        "Le premier revient à un dollar trente-neuf. Le second, à vingt-quatre centimes. Le menu pas cher, on le renvoie en cuisine une fois sur deux.",
+        "Ce qui compte, c'est le prix d'une tâche réussie."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le premier quatre",
+          "fin": "Refais le compte",
+          "items": [
+            {
+              "g": "piece",
+              "c": "turq",
+              "titre": "4 centimes",
+              "txt": "Réussit 55 fois sur 100",
+              "a": "Le premier quatre"
+            },
+            {
+              "g": "piece",
+              "c": "violet",
+              "titre": "9 centimes",
+              "txt": "Réussit 95 fois sur 100",
+              "a": "Le second neuf"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Lequel est le moins cher ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Refais le compte"
+        },
+        {
+          "t": "barres",
+          "a": "Refais le compte",
+          "large": true,
+          "titre": "Avec la reprise de Léon",
+          "items": [
+            {
+              "nom": "Premier",
+              "c": "rose",
+              "v": 100,
+              "txt": "1,39 $",
+              "a": "Refais le compte"
+            },
+            {
+              "nom": "Second",
+              "c": "turq",
+              "v": 17,
+              "txt": "0,24 $",
+              "a": "Le second à"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Tâche réussie",
+          "sous": "la seule chose dont on compte le prix",
+          "c": "jaune",
+          "a": "c'est le prix"
+        }
+      ]
+    },
+    {
+      "titre": "Lire la note",
+      "mot": "Formule du coût",
+      "couvre": [
+        "la-formule-complete"
+      ],
+      "dit": [
+        "Lisons la note, ligne par ligne.",
+        "Ce que Claude lit pour la première fois : plein tarif. Ce qu'il relit, parce que c'était déjà dans le cache : dix fois moins cher, au moins. Comme les restes du frigo.",
+        "Et ce qu'il écrit : cinq fois plus cher que ce qu'il lit. C'est le homard.",
+        "Y compris ce que tu ne vois pas. Quand il réfléchit avant de répondre, le thinking, c'est de l'écriture. Et c'est sur la note."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Ce que Claude",
+          "large": true,
+          "titre": "Prix d'un token",
+          "items": [
+            {
+              "nom": "Lu",
+              "c": "turq",
+              "v": 20,
+              "txt": "1",
+              "a": "Ce que Claude"
+            },
+            {
+              "nom": "Relu",
+              "c": "violet",
+              "v": 2,
+              "txt": "≤ 0,1",
+              "a": "Ce qu'il relit"
+            },
+            {
+              "nom": "Écrit",
+              "c": "rose",
+              "v": 100,
+              "txt": "5",
+              "a": "Et ce qu'il"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ligne par ligne",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce que Claude"
+        },
+        {
+          "t": "pastilles",
+          "a": "parce que c'était",
+          "items": [
+            {
+              "txt": "Relu = cache",
+              "c": "violet",
+              "a": "parce que c'était"
+            },
+            {
+              "txt": "Thinking = écrit",
+              "c": "rose",
+              "a": "le thinking c'est"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le homard, c'était le frigo",
+      "mot": "Cache perdu",
+      "dit": [
+        "Et voilà l'explication de la facture. Une tâche normale coûte vingt et un centimes, avec le cache. Sans cache, soixante-dix-sept.",
+        "Un mardi, quelqu'un a ajouté l'heure au début des consignes. L'heure change tout le temps. Donc plus rien n'est déjà vu. Claude relit tout, au plein tarif.",
+        "Le frigo était débranché. Et aucun message d'erreur : l'assistant répondait très bien."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Une tâche normale",
+          "large": true,
+          "titre": "Prix d'une tâche",
+          "items": [
+            {
+              "nom": "Cache",
+              "c": "turq",
+              "v": 27,
+              "txt": "0,21 $",
+              "a": "Une tâche normale"
+            },
+            {
+              "nom": "Sans",
+              "c": "rose",
+              "v": 100,
+              "txt": "0,77 $",
+              "a": "Sans cache soixante"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "D'où vient le triple ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une tâche normale"
+        },
+        {
+          "t": "pastilles",
+          "a": "quelqu'un a ajouté",
+          "items": [
+            {
+              "txt": "L'heure au début des consignes",
+              "c": "rose",
+              "a": "quelqu'un a ajouté"
+            },
+            {
+              "txt": "Aucune erreur affichée",
+              "c": "orange",
+              "a": "Et aucun message"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Deux tables sur vingt",
+      "mot": "Prévision",
+      "couvre": [
+        "prevoir-sans-se-tromper"
+      ],
+      "dit": [
+        "Pour prévoir le mois prochain, prends la moyenne. Mais regarde aussi les excès.",
+        "Dans une série de vingt recherches, deux ont coûté presque la moitié du total. Deux tables sur vingt.",
+        "Et un tour de plus coûte plus que tu crois. À chaque tour, l'agent relit toute la conversation. Deux fois plus de tours, c'est presque trois fois plus de lecture.",
+        "Enfin, compte aussi ceux qui mangent en cuisine : le modèle qui note, les tests, les nouveaux essais."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "Dans une série",
+          "titre": "20 recherches, une facture",
+          "items": [
+            {
+              "txt": "2 recherches : 43 %",
+              "v": 43,
+              "c": "rose",
+              "a": "deux ont coûté"
+            },
+            {
+              "txt": "18 autres : 57 %",
+              "v": 57,
+              "c": "turq",
+              "a": "Dans une série"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La moyenne, et les excès",
+          "c": "jaune",
+          "a": "",
+          "fin": "Dans une série"
+        },
+        {
+          "t": "pastilles",
+          "a": "Deux fois plus",
+          "items": [
+            {
+              "txt": "Tours × 2 = lecture × 2,7",
+              "c": "jaune",
+              "a": "Deux fois plus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Décembre",
+      "mot": "Mois de pointe",
+      "couvre": [
+        "refaire-le-calcul-au-mois-de-pointe"
+      ],
+      "dit": [
+        "Le Raclette Palace a droit à cinquante mille dollars par mois. En temps normal, on est à quarante mille. Parfait ?",
+        "Et en décembre ? C'est la raclette party. Soixante-quatre mille. Ça ne passe plus.",
+        "Un restaurant ne se prépare pas pour un mardi moyen. Il se prépare pour le samedi soir. Fais donc le calcul sur le mois de pointe."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "En temps normal",
+          "large": true,
+          "titre": "Plafond : 50 000 $",
+          "items": [
+            {
+              "nom": "Normal",
+              "c": "turq",
+              "v": 62,
+              "txt": "40 000 $",
+              "a": "En temps normal"
+            },
+            {
+              "nom": "Pointe",
+              "c": "rose",
+              "v": 100,
+              "txt": "64 000 $",
+              "a": "Et en décembre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "50 000 $ par mois",
+          "c": "jaune",
+          "a": "",
+          "fin": "En temps normal"
+        },
+        {
+          "t": "terme",
+          "txt": "Mois de pointe",
+          "sous": "le samedi soir de l'année",
+          "c": "jaune",
+          "a": "Fais donc le"
+        }
+      ]
+    },
+    {
+      "titre": "Le plus bruyant n'est pas le plus cher",
+      "mot": "Coût par étape",
+      "couvre": [
+        "trouver-ou-se-concentre-la-depense",
+        "compter-par-etape-pas-par-nombre-d-appels"
+      ],
+      "dit": [
+        "Où agir ? Albert regarde le nombre d'appels. Le tri des documents en fait soixante-dix pour cent. Il veut le supprimer.",
+        "Regarde plutôt l'argent. Le tri, c'est un tout petit modèle : cinq pour cent de la note. La rédaction, elle, ne fait que quatre appels. Et soixante pour cent de la note.",
+        "La table la plus bruyante n'est pas celle qui dépense le plus.",
+        "Des textes plus courts d'un tiers, et tu gagnes quatorze pour cent. Sans toucher au reste."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Le tri c'est",
+          "large": true,
+          "titre": "Part de la note (tri : 35 appels, rédaction : 4)",
+          "items": [
+            {
+              "nom": "Tri",
+              "c": "turq",
+              "v": 5,
+              "txt": "5 %",
+              "a": "Le tri c'est"
+            },
+            {
+              "nom": "Rédige",
+              "c": "rose",
+              "v": 60,
+              "txt": "60 %",
+              "a": "La rédaction elle"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "70 % des appels : le tri",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le tri c'est"
+        }
+      ]
+    },
+    {
+      "titre": "Gros n'est pas cher",
+      "mot": "Coût pondéré",
+      "couvre": [
+        "classer-les-blocs-par-cout-pas-par-taille"
+      ],
+      "dit": [
+        "Même chose dans une seule demande. Le plus gros morceau n'est pas toujours le plus cher.",
+        "Les descriptions d'outils : vingt-quatre mille tokens. Énorme. Mais relues dans le cache. Le dossier du client : six mille seulement. Mais neuf à chaque fois.",
+        "Multiplie la taille par le tarif. C'est le coût pondéré. Le dossier coûte deux fois et demie plus que les outils.",
+        "Donc n'envoie que la moitié utile du dossier. C'est là que tu gagnes."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Les descriptions d'outils",
+          "fin": "Multiplie la taille",
+          "large": true,
+          "titre": "Taille, en tokens",
+          "items": [
+            {
+              "nom": "Outils",
+              "c": "violet",
+              "v": 100,
+              "txt": "24 000",
+              "a": "Les descriptions d'outils"
+            },
+            {
+              "nom": "Dossier",
+              "c": "orange",
+              "v": 25,
+              "txt": "6 000",
+              "a": "Le dossier du"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le plus gros, le plus cher ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les descriptions d'outils"
+        },
+        {
+          "t": "barres",
+          "a": "Multiplie la taille",
+          "large": true,
+          "titre": "Taille × tarif",
+          "items": [
+            {
+              "nom": "Outils",
+              "c": "violet",
+              "v": 40,
+              "txt": "2 400",
+              "a": "Multiplie la taille"
+            },
+            {
+              "nom": "Dossier",
+              "c": "orange",
+              "v": 100,
+              "txt": "6 000",
+              "a": "Multiplie la taille"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Coût pondéré",
+          "sous": "la taille, fois le tarif",
+          "c": "jaune",
+          "a": "C'est le coût"
+        }
+      ]
+    },
+    {
+      "titre": "Un nom sur chaque plat",
+      "mot": "Attribution du coût",
+      "couvre": [
+        "savoir-qui-depense"
+      ],
+      "dit": [
+        "Pour savoir qui a commandé, il faut un nom sur chaque plat. Quel client, quelle fonction, quelle étape. C'est toi qui colles ces étiquettes, dans ton propre suivi.",
+        "Anthropic aussi tient ses comptes. Il connaît le total exact. Mais pas tes étiquettes. Et ses chiffres arrivent avec quelques heures de retard.",
+        "Compare les deux. Ton suivi dit quatre-vingt mille, et le sien cent dix mille ? Il y a des plats que personne n'a notés."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Quel client quelle",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "turq",
+              "titre": "Ton suivi",
+              "txt": "Qui, quoi, tout de suite",
+              "a": "Quel client quelle"
+            },
+            {
+              "g": "balance",
+              "c": "orange",
+              "titre": "Les comptes d'Anthropic",
+              "txt": "Le vrai total, plus tard",
+              "a": "Anthropic aussi tient"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un nom sur chaque plat",
+          "c": "jaune",
+          "a": "",
+          "fin": "Quel client quelle"
+        },
+        {
+          "t": "pastilles",
+          "a": "Ton suivi dit",
+          "items": [
+            {
+              "txt": "80 000 $ contre 110 000 $",
+              "c": "rose",
+              "a": "Ton suivi dit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "D'abord le gaspillage",
+      "mot": "Ordre des leviers",
+      "couvre": [
+        "les-leviers-dans-l-ordre"
+      ],
+      "dit": [
+        "Maintenant, on économise. Dans l'ordre. D'abord le gaspillage, parce que ça n'abîme pas le plat.",
+        "Rebrancher le frigo, donc le cache. Jeter ce qui ne sert pas : un résultat d'outil de dix pages, quand on a besoin d'une ligne.",
+        "Ne pas faire goûter chaque assiette. Pour suivre la qualité, un échantillon suffit.",
+        "Et les horaires d'ouverture ? Cent fois la même question. Garde une réponse toute prête, sans appeler Claude.",
+        "Seulement après : réfléchir moins, puis changer de modèle. Là, le goût peut changer. Donc on teste avant."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "marches": true,
+          "a": "Rebrancher le frigo",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "turq",
+              "nom": "Le cache",
+              "sous": "rebrancher",
+              "a": "Rebrancher le frigo"
+            },
+            {
+              "g": "poubelle",
+              "c": "turq",
+              "nom": "L'inutile",
+              "sous": "jeter",
+              "a": "Jeter ce qui"
+            },
+            {
+              "g": "jauge",
+              "c": "jaune",
+              "nom": "L'effort",
+              "sous": "tester avant",
+              "a": "Seulement après réfléchir"
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Le modèle",
+              "sous": "en dernier",
+              "a": "puis changer de"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "D'abord ce qui n'abîme rien",
+          "c": "jaune",
+          "a": "",
+          "fin": "Rebrancher le frigo"
+        }
+      ]
+    },
+    {
+      "titre": "Couper l'assiette en deux",
+      "mot": "max_tokens",
+      "dit": [
+        "Une fausse bonne idée, très courante. Albert baisse {max tokens|max_tokens}, la longueur maximale. Réponses plus courtes, facture plus légère ?",
+        "Non. Claude ne voit pas cette limite. Il écrit normalement, et on lui arrache la feuille des mains.",
+        "Tu paies une demi-réponse, tu la jettes, et tu recommences. Demande plutôt : réponds en une ligne."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Non Claude ne",
+          "items": [
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Baisser max_tokens",
+              "txt": "Payé, puis jeté",
+              "a": "Non Claude ne"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "titre": "« En une ligne »",
+              "txt": "Court, et complet",
+              "a": "Demande plutôt réponds"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "max_tokens",
+          "sous": "une sécurité, pas une économie",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "La commande de la veille",
+      "mot": "Batch",
+      "couvre": [
+        "batch-ou-temps-reel"
+      ],
+      "dit": [
+        "Un traiteur te fait moitié prix, si tu commandes la veille. Claude aussi. Ça s'appelle le batch.",
+        "Les résumés que Virginie lit le lendemain matin ? Batch. Le client qui attend devant son écran ? Surtout pas.",
+        "Ça arrive souvent en moins d'une heure, mais ça peut prendre vingt-quatre heures. Donc prévois un plan si ce n'est pas prêt.",
+        "Et compte le travail : c'est une deuxième cuisine à entretenir. Pour gagner trente dollars par mois, laisse tomber. Pour six mille, vas-y."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Les résumés que",
+          "items": [
+            {
+              "g": "calendrier",
+              "c": "turq",
+              "titre": "Résumés du lendemain",
+              "txt": "Batch, moitié prix",
+              "a": "Les résumés que"
+            },
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Client qui attend",
+              "txt": "Tout de suite",
+              "a": "Le client qui"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Batch",
+          "sous": "moitié prix, sous 24 heures",
+          "c": "jaune",
+          "a": "Ça s'appelle le"
+        },
+        {
+          "t": "gros",
+          "txt": "Commander la veille",
+          "c": "jaune",
+          "a": "",
+          "fin": "Les résumés que"
+        }
+      ]
+    },
+    {
+      "titre": "L'apprenti et le chef",
+      "mot": "Cascade",
+      "couvre": [
+        "routing-et-cascades",
+        "appliquer-le-seuil-type-par-type"
+      ],
+      "dit": [
+        "Autre idée : l'apprenti cuisine d'abord. On goûte. Si c'est raté, le chef refait. C'est une cascade.",
+        "L'apprenti et le goûteur coûtent quatre centimes. Le chef, vingt. Si l'apprenti rate peu, tu gagnes beaucoup.",
+        "Pour le suivi de colis, il rate une fois sur dix. Six centimes au lieu de vingt. Pour les litiges, il rate presque toujours. Vingt-trois centimes : plus cher que le chef tout seul !",
+        "Donc regarde plat par plat. Les colis à l'apprenti, les litiges directement au chef. Celui qui aiguille à l'entrée, c'est le routeur."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "l'apprenti cuisine d'abord",
+          "fin": "Pour le suivi",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "L'apprenti",
+              "sous": "petit modèle",
+              "a": "l'apprenti cuisine d'abord"
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "nom": "On goûte",
+              "sous": "vérification",
+              "a": "On goûte Si"
+            },
+            {
+              "g": "etoile",
+              "c": "orange",
+              "nom": "Le chef",
+              "sous": "si c'est raté",
+              "a": "le chef refait"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "L'apprenti d'abord ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "l'apprenti cuisine d'abord"
+        },
+        {
+          "t": "terme",
+          "txt": "Cascade",
+          "sous": "le petit essaie, le grand rattrape",
+          "c": "jaune",
+          "a": "C'est une cascade",
+          "fin": "c'est le routeur"
+        },
+        {
+          "t": "barres",
+          "a": "Pour le suivi",
+          "large": true,
+          "titre": "Le chef seul : 20 centimes",
+          "items": [
+            {
+              "nom": "Colis",
+              "c": "turq",
+              "v": 26,
+              "txt": "6 c",
+              "a": "Pour le suivi"
+            },
+            {
+              "nom": "Litiges",
+              "c": "rose",
+              "v": 100,
+              "txt": "23 c",
+              "a": "Pour les litiges"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Routeur",
+          "sous": "il choisit avant de cuisiner",
+          "c": "jaune",
+          "a": "c'est le routeur"
+        }
+      ]
+    },
+    {
+      "titre": "Le même cuisinier, moins longtemps",
+      "mot": "Effort",
+      "couvre": [
+        "deux-variantes"
+      ],
+      "dit": [
+        "Il y a encore plus simple. Garde un seul cuisinier, et demande-lui d'abord d'aller vite.",
+        "Si le plat est raté, et seulement dans ce cas, il recommence en s'appliquant. Dans un test d'Anthropic sur du code, ça a coûté à peine plus de la moitié du prix. Pour autant de réussites, au moins.",
+        "Mais il faut un signal clair pour dire : raté. Un test qui passe, ou pas. Sinon, tu sers des plats froids."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "demande lui d'abord",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "turq",
+              "nom": "Vite",
+              "sous": "effort faible",
+              "a": "demande lui d'abord"
+            },
+            {
+              "g": "oeil",
+              "c": "jaune",
+              "nom": "Le test",
+              "sous": "réussi, ou raté ?",
+              "a": "Si le plat"
+            },
+            {
+              "g": "jauge",
+              "c": "orange",
+              "nom": "Appliqué",
+              "sous": "seulement les ratés",
+              "a": "il recommence en"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un seul modèle, deux efforts",
+          "c": "jaune",
+          "a": "",
+          "fin": "demande lui d'abord"
+        }
+      ]
+    },
+    {
+      "titre": "La table qui vide la cave",
+      "mot": "Budget par tenant",
+      "couvre": [
+        "budgets-par-tenant"
+      ],
+      "dit": [
+        "Vendredi soir, un hôtel partenaire lance un programme qui tourne en boucle. Lundi, il a mangé le budget de tout le monde.",
+        "L'alerte est partie samedi à deux heures du matin. Personne ne l'a lue. Une alerte prévient. Elle n'arrête rien.",
+        "Il faut un serveur qui dit non avant de porter le plat. Un plafond strict, par client. Chaque client, dans ce métier, s'appelle un tenant.",
+        "Et il bloque la somme d'avance, comme la caution d'un hôtel. Sinon, cinquante demandes arrivent ensemble, voient toutes de l'argent dans la caisse, et passent toutes."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Une alerte prévient",
+          "items": [
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Une alerte",
+              "txt": "Prévient, à 2 h du matin",
+              "a": "Une alerte prévient"
+            },
+            {
+              "g": "barriere",
+              "c": "turq",
+              "titre": "Un plafond strict",
+              "txt": "Dit non avant l'appel",
+              "a": "Il faut un"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Du vendredi au lundi",
+          "c": "jaune",
+          "a": "",
+          "fin": "Une alerte prévient"
+        },
+        {
+          "t": "terme",
+          "txt": "Tenant",
+          "sous": "un client de ta plateforme",
+          "c": "jaune",
+          "a": "s'appelle un tenant"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et il bloque",
+          "items": [
+            {
+              "txt": "Réserver avant, corriger après",
+              "c": "jaune",
+              "a": "Et il bloque"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Trente mille contrats par mois, analysés par un grand modèle. C'est trop cher. Les juristes lisent les analyses deux jours plus tard.",
+        "Un : on baisse la longueur maximale des réponses.",
+        "Deux : on passe tout à un petit modèle.",
+        "Trois : on envoie tout en batch, avec le même modèle.",
+        "C'est la trois.",
+        "Personne n'attend, donc moitié prix, et exactement la même qualité.",
+        "Couper les réponses, c'est payer pour jeter. Et le petit modèle raterait les contrats compliqués. On l'essaiera peut-être après, sur les plus simples, avec un test."
+      ],
+      "silences": {
+        "Trois : on envoie tout en batch, avec le même modèle.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "30 000 contrats. Lus deux jours plus tard.",
+          "options": [
+            {
+              "txt": "1. Réponses plus courtes, de force",
+              "a": "Un on baisse",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Tout au petit modèle",
+              "a": "Deux on passe",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Tout en batch, même modèle",
+              "a": "Trois on envoie",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert enlève l'heure du début des consignes, et la facture retombe. Le mois d'après, il montre à Virginie une note détaillée, table par table.",
+        "Retiens la règle : compte le prix d'une tâche réussie, trouve ce qui pèse vraiment, et bloque avant l'appel, pas après."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "fin": "Retiens la",
+          "large": true,
+          "titre": "La facture",
+          "items": [
+            {
+              "nom": "Hier",
+              "c": "rose",
+              "v": 100,
+              "txt": "× 3",
+              "a": ""
+            },
+            {
+              "nom": "Après",
+              "c": "turq",
+              "v": 33,
+              "txt": "× 1",
+              "a": "et la facture"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Le prix d'une réussite, ce qui pèse, et un non avant l'appel",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le frigo, et comment le garder branché.",
+        "Le samedi soir, quand tout le monde arrive en même temps.",
+        "Et l'apprenti ou le chef, selon le plat."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "vers": "prompt-caching",
+              "titre": "Prompt caching et emballage réutilisable",
+              "quoi": "Le frigo",
+              "a": "Le frigo et"
+            },
+            {
+              "g": "courbe",
+              "c": "rose",
+              "vers": "debit-capacite",
+              "titre": "Débit, quotas et planification de capacité",
+              "quoi": "Le samedi soir",
+              "a": "Le samedi soir"
+            },
+            {
+              "g": "etoile",
+              "c": "turq",
+              "vers": "choix-modele-effort",
+              "titre": "Choisir le modèle et l'effort",
+              "quoi": "L'apprenti ou le chef",
+              "a": "Et l'apprenti ou"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine tes compétences"
+        }
+      ]
+    }
+  ]
+}

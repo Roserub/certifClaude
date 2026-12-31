@@ -36,8 +36,9 @@ function make() {
 export const md = make();
 export const inline = (s) => md.renderInline(String(s ?? ''));
 
+/* Sous Windows, Git peut rendre les fichiers avec des fins de ligne CRLF. */
 export function parseModule(text) {
-  const m = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error('front matter manquant');
   return { meta: yaml.load(m[1]), body: m[2] };
 }

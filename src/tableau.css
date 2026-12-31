@@ -1,0 +1,53 @@
+/* Les scènes dessinées du Raclette Palace (tableau.js). Les boucles partent toutes de la pose de repos : arrêtée, l'image reste bonne. */
+.v-plan:has(.v-tableau),.vp[data-forme=portrait] .v-plan:has(.v-tableau){inset:0}.v-mots{z-index:1}
+.vb.la:has(.v-tableau){position:absolute;inset:0}
+.v-tableau{position:absolute;inset:0;overflow:hidden;text-align:center}
+.v-tableau .decor{position:absolute;inset:0;width:100%;height:100%}
+.v-tableau::after{content:"";position:absolute;inset:0 0 auto;height:74px;background:linear-gradient(rgb(12 5 28/.8),transparent)}
+.v-plan .piece{position:absolute;left:var(--x);bottom:var(--y);width:var(--l);translate:-50% 0;scale:.7;transform-origin:50% 100%;transition:opacity .3s,scale .5s cubic-bezier(.3,1.6,.5,1),translate .9s cubic-bezier(.3,.9,.4,1)}
+.v-plan .piece.in{translate:-50% 0;scale:1}
+.v-plan .piece.de-g:not(.in){translate:-260% 0;scale:1}.v-plan .piece.de-d:not(.in){translate:160% 0;scale:1}
+.piece svg{display:block;width:100%;height:auto;overflow:visible}.piece.miroir>svg{transform:scaleX(-1)}
+[data-forme=portrait] .v-plan .piece,.vp[data-forme=portrait] .piece{left:var(--px);bottom:var(--py);width:var(--pl)}
+
+.bonhomme :is(.bras-g,.bras-d,.tete,.oeil,.sueur){transform-box:view-box}
+.bonhomme .bras-g{transform-origin:64px 164px}.bonhomme .bras-d{transform-origin:136px 164px}.robot .bras-g{transform-origin:60px 180px}.robot .bras-d{transform-origin:140px 180px}
+.bonhomme :is(.bras-g,.bras-d){transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.bonhomme .tete{transform-origin:100px 142px;animation:t-tete 2.6s ease-in-out infinite;animation-delay:calc(var(--k)*-.45s)}@keyframes t-tete{0%,100%{transform:none}30%{transform:rotate(-2.5deg) translateY(1px)}70%{transform:rotate(2.5deg) translateY(-2px)}}
+.bonhomme{animation:t-souffle 1.3s ease-in-out infinite;transform-origin:50% 100%;animation-delay:calc(var(--k)*-.3s)}@keyframes t-souffle{50%{scale:1.012 .985}}
+.bonhomme .oeil{transform-origin:100px 96px;animation:t-cligne 3.7s infinite;animation-delay:calc(var(--k)*-.7s)}@keyframes t-cligne{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}
+.bonhomme .b-mal,.bonhomme .sueur{opacity:0}.piece.mal .b-mal,.piece.mal .sueur{opacity:1}.piece.mal .b-ok{opacity:0}
+.piece.lit .bras-d{transform:rotate(-125deg)}.piece.lit .bras-d>*{animation:none}.o-client.lit .bras-d{transform:rotate(-28deg)}
+.piece.lit .bonhomme{animation:t-saute .62s ease-in-out infinite}@keyframes t-saute{50%{translate:0 -9px}}
+.piece.mal .bras-g{transform:rotate(138deg)}.piece.mal .bras-d{transform:rotate(-138deg)}
+.piece.mal .bonhomme{animation:t-tremble .26s linear infinite}@keyframes t-tremble{25%{translate:-3px 0;rotate:-1deg}75%{translate:3px 0;rotate:1deg}}
+.piece.mal .sueur{animation:t-goutte .7s ease-in infinite}@keyframes t-goutte{to{transform:translateY(16px);opacity:0}}
+.fumee path,.vapeur path{animation:t-fumee 2.2s ease-in-out infinite}.fumee path:nth-child(2),.vapeur path:nth-child(2){animation-delay:-.8s}.vapeur path:nth-child(3){animation-delay:-1.5s}@keyframes t-fumee{50%{transform:translate(4px,-9px);opacity:.35}}
+.feuilles{transform-box:view-box;transform-origin:100px 38px;animation:t-feuille 2s ease-in-out infinite}@keyframes t-feuille{25%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}
+
+.appareil .coule{transform-box:view-box;transform-origin:205px 112px;animation:t-coule 2.4s ease-in-out infinite}@keyframes t-coule{50%{transform:scaleY(.72)}}
+.appareil .chaud{filter:drop-shadow(0 0 9px #ff5a3c);animation:t-chaud 1.1s ease-in-out infinite}@keyframes t-chaud{50%{stroke:#ffb03b}}
+.cloche .precieux{animation:t-feuille 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.flotte{animation:t-flotte 1.6s ease-in-out infinite;animation-delay:calc(var(--k)*-.4s)}@keyframes t-flotte{50%{translate:0 -14px;rotate:6deg}}
+.v-plan .o-scooter{transition:opacity .2s,translate 5.5s linear}.v-plan .o-scooter:not(.in){translate:-420% 0;scale:1}.v-plan .o-scooter.in{translate:420% 0}.scooter{animation:t-cahot .3s linear infinite}@keyframes t-cahot{50%{translate:0 -3px}}
+.horloge :is(.petite,.grande){transform-box:view-box;transform-origin:100px 100px;transition:transform 2.6s ease-in-out}.horloge .petite{transform:rotate(90deg)}.piece.lit .horloge .petite{transform:rotate(210deg)}.piece.lit .horloge .grande{transform:rotate(1440deg)}
+.piece.mal .horloge .petite{transform:rotate(330deg)}.piece.mal .horloge .grande{transform:rotate(2880deg)}
+.lustre{animation:t-lustre 4s ease-in-out infinite}@keyframes t-lustre{25%{transform:rotate(1.5deg)}75%{transform:rotate(-1.5deg)}}
+.laser{animation:t-laser 1.4s steps(2) infinite}@keyframes t-laser{50%{opacity:.25}}
+.enseigne-h{filter:drop-shadow(0 0 12px #ffb03b)}.v-plan .decor .vi{translate:0 0;transition:opacity .35s}.v-plan .decor .etoile{transform-box:fill-box;transform-origin:50% 50%;scale:.2;transition:opacity .2s,scale .4s cubic-bezier(.3,1.9,.5,1)}.v-plan .decor .etoile.in{scale:1}
+.t-neige,.t-neige i{position:absolute;inset:0}.t-neige i{top:-100%;background:radial-gradient(circle,#fff 0 2.5px,transparent 3.5px) 0 0/130px 135px,radial-gradient(circle,#ffffffb0 0 1.800px,transparent 2.8px) 40px 60px/90px 108px;animation:t-neige 9s linear infinite}.t-neige i:nth-child(2){left:30px;animation-duration:14s;opacity:.6}.t-neige i:nth-child(3){left:-50px;animation-duration:6.5s;opacity:.35}@keyframes t-neige{to{translate:0 540px}}
+
+.t-nom{padding:12px 26px 14px;border-radius:14px;background:#1b0d38;border:4px solid #ffc83d;box-shadow:0 10px 26px -8px #000;rotate:-2deg}.t-nom b{display:block;font-size:38px;line-height:1.1;font-weight:850;font-stretch:110%;color:#ffe9a8;white-space:nowrap}.t-nom span{font-size:23px;font-weight:650;color:#fff3dc}
+.t-pancarte{padding:14px 26px 16px;border-radius:12px;background:#fff3dc;border:6px solid #7a4a2b;color:#2b1040;box-shadow:0 10px 26px -8px #000}.t-pancarte b{display:block;font-size:34px;line-height:1.15;font-weight:850;white-space:nowrap}.t-pancarte span{font-size:26px;font-weight:760;color:#b3203f;white-space:nowrap}
+.t-cal{width:190px;padding-bottom:14px;border-radius:16px;background:#fff3dc;border:5px solid #1a0b2e;color:#2b1040;overflow:hidden;rotate:-4deg}.t-cal i{display:block;height:34px;background:#e2364f;border-bottom:5px solid #1a0b2e}.t-cal b{display:block;font-size:88px;line-height:1;font-weight:900}.t-cal span{font-size:27px;font-weight:800}
+.t-tache{display:flex;align-items:center;gap:10px;padding:8px 20px 8px 10px;border-radius:16px;background:#1b0d38;border:3px solid var(--n);box-shadow:0 0 20px -4px var(--n)}.piece .t-tache svg{width:58px;height:58px;flex:none}.t-tache b{font-size:24px;line-height:1.15;font-weight:780;color:#fff3dc;white-space:nowrap}
+.t-pensee{position:relative;display:grid;grid-template-columns:repeat(2,82px);justify-items:center;gap:2px 8px;justify-content:center;padding:18px 34px 22px;border-radius:70px;background:#2a1a55;border:5px solid #e9e4ff}.piece .t-pensee svg{width:74px;height:74px}.t-pensee b{grid-column:1/-1;justify-self:center;margin:0 -30px;font-size:24px;line-height:1.1;font-weight:800;color:#fff3dc;white-space:nowrap}.t-pensee i{position:absolute;left:4px;bottom:-26px;width:30px;height:30px;border-radius:50%;background:#2a1a55;border:5px solid #e9e4ff}.t-pensee i+i{left:-22px;bottom:-54px;width:16px;height:16px}
+.t-bulle{position:relative;padding:14px 24px 16px;border-radius:24px;background:#fff;border:5px solid #1a0b2e;color:#2b1040}.t-bulle b{display:block;font-size:27px;line-height:1.2;font-weight:800}.t-bulle::after{content:"";position:absolute;left:50%;bottom:-19px;width:26px;height:26px;background:#fff;border:solid #1a0b2e;border-width:0 5px 5px 0;rotate:45deg;translate:-50% 0}
+@property --nb{syntax:"<integer>";inherits:false;initial-value:0}
+.t-compteur{padding:8px 34px 14px;border-radius:18px;background:#b3142f;border:5px solid #ffd96b;box-shadow:0 0 44px -6px #ff4a62}.t-compteur b{display:block;height:92px;font-size:92px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#fff;--nb:0;transition:--nb 2.2s cubic-bezier(.2,.6,.3,1);counter-reset:nb var(--nb)}.piece.in .t-compteur b{--nb:var(--but)}.t-compteur b::after{content:counter(nb)}.t-compteur span{font-size:24px;font-weight:760;color:#ffe9a8;white-space:nowrap}
+.v-plan .piece.o-averse,.v-plan .piece.o-averse.in{left:0;bottom:0;width:100%;height:100%;translate:0 0;scale:1;transition:none}.vp[data-forme=portrait] .piece.o-averse{left:0;bottom:0;width:100%}.t-averse{position:absolute;inset:0}.t-averse i{position:absolute;width:104px;rotate:var(--r)}.v-plan .t-averse i.vi:not(.in){translate:0 -620px}.v-plan .t-averse i.vi{transition:opacity .1s,translate .55s cubic-bezier(.5,0,.9,.6)}
+[data-forme=portrait] .t-nom b{font-size:34px}[data-forme=portrait] .t-pancarte b{font-size:30px}[data-forme=portrait] .t-tache b{font-size:22px}
+
+.vp:not(.joue) .v-tableau *,.vp:not(.joue) .v-tableau *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.v-tableau *{animation:none!important;transition:none!important}}
+.v-plan .piece.o-bulle.mal{opacity:0}

@@ -1,0 +1,876 @@
+{
+  "question": "Ton agent s'arrête au milieu du travail : comment le relancer sans tout refaire en double ?",
+  "retenir": "Sauvegarde hors de la machine, vérifie le monde réel, puis fais seulement ce qui manque.",
+  "metaphore": "La sauvegarde d'un jeu vidéo : on repart du dernier point, pas du début. Mais ce qui est arrivé dehors ne se recharge pas.",
+  "termes": [
+    "exécution durable",
+    "checkpoint",
+    "event sourcing",
+    "durable workflow engine",
+    "idempotency key",
+    "lease",
+    "drain",
+    "initializer",
+    "thinking"
+  ],
+  "notions": {
+    "expliquees": [
+      "exécution durable et état hors du processus",
+      "les parties de l'état",
+      "checkpoint, journal, moteur de workflow",
+      "la fenêtre entre l'effet et la note",
+      "interroger, rejouer, demander",
+      "idempotency key qui décrit l'intention",
+      "le bail et l'arrêt propre",
+      "Agent SDK et Managed Agents : qui garde quoi",
+      "tester la reprise en tuant l'agent",
+      "attendre un humain sans rester allumé",
+      "garder la configuration de la conversation",
+      "drainer ou basculer",
+      "initialiser, puis une fonction par session",
+      "séparer conversation, avancement et mémoire"
+    ],
+    "renvoyees": {
+      "fiabilite": "les pannes et les nouvelles tentatives",
+      "sans-surveillance": "l'agent qui travaille la nuit",
+      "contexte-memoire": "la conversation trop longue"
+    },
+    "fiche": [
+      "fencing token",
+      "SIGTERM, SIGINT et délais d'arrêt",
+      "sessionStore et enableFileCheckpointing",
+      "defer et tool_deferred",
+      "liens des blocs de thinking selon le modèle",
+      "ajout et retrait d'outils en cours de conversation",
+      "seuils d'effacement et de compaction",
+      "budget remis à zéro à chaque reprise"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Remboursés deux fois",
+      "mot": "Le problème",
+      "dit": [
+        "Un soir, au Raclette Palace, tous les appareils à raclette tombent en panne. Pendant la nuit, un agent rembourse soixante clients, un par un.",
+        "Au vingt-troisième, le serveur redémarre. L'agent aussi.",
+        "Le matin, vingt-deux clients ont été remboursés deux fois.",
+        "L'agent n'a pas fait d'erreur. Il s'est réveillé sans aucun souvenir, il a lu sa mission, et il a commencé par le début.",
+        "Comment lui faire reprendre au bon endroit ?"
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "piece",
+              "c": "turq",
+              "nom": "22 remboursés",
+              "a": ""
+            },
+            {
+              "g": "eclair",
+              "c": "rose",
+              "nom": "Coupure",
+              "sous": "au 23e",
+              "a": "Au vingt troisième"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "nom": "Retour au n° 1",
+              "sous": "22 payés deux fois",
+              "a": "Le matin vingt"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Comment reprendre au bon endroit ?",
+          "c": "jaune",
+          "a": "Comment lui faire"
+        }
+      ]
+    },
+    {
+      "titre": "La sauvegarde",
+      "mot": "Exécution durable",
+      "couvre": [
+        "un-agent-est-un-pod-pas-un-deployment"
+      ],
+      "dit": [
+        "Tu connais ça dans les jeux vidéo. Une coupure de courant, et tu reprends au dernier point de sauvegarde. Pas au début du jeu.",
+        "Pour un agent, c'est pareil. S'il reprend au lieu de recommencer, on parle d'exécution durable.",
+        "À une condition : la sauvegarde ne doit pas être dans la console. Si la machine meurt, elle meurt avec.",
+        "On la range donc ailleurs, et on la met à jour à chaque étape."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "À une condition",
+          "items": [
+            {
+              "g": "ecran",
+              "c": "rose",
+              "titre": "Dans la machine",
+              "txt": "Elle meurt avec",
+              "a": "À une condition"
+            },
+            {
+              "g": "base",
+              "c": "turq",
+              "titre": "Ailleurs",
+              "txt": "À jour à chaque étape",
+              "a": "On la range"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Au dernier point, pas au début",
+          "c": "jaune",
+          "a": "",
+          "fin": "on parle d'exécution"
+        },
+        {
+          "t": "terme",
+          "txt": "Exécution durable",
+          "sous": "reprendre, au lieu de recommencer",
+          "c": "jaune",
+          "a": "on parle d'exécution"
+        }
+      ]
+    },
+    {
+      "titre": "Que faut-il sauver ?",
+      "mot": "État à sauver",
+      "dit": [
+        "Mais qu'est-ce qu'on sauve, au juste ?",
+        "La conversation, tout le monde y pense.",
+        "Les fichiers sur lesquels il travaillait, un peu moins.",
+        "La liste de ce qui est fait : client un, client deux.",
+        "Et ses réglages : quel modèle, quelles consignes, quel budget déjà dépensé.",
+        "Il reste une chose qui ne se sauvegarde pas : ce qui est arrivé dehors. Tu peux recharger ta partie. L'argent, lui, est déjà sur le compte du client."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La conversation tout",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "titre": "Conversation",
+              "txt": "Ce qui s'est dit",
+              "a": "La conversation tout"
+            },
+            {
+              "g": "dossier",
+              "c": "violet",
+              "titre": "Fichiers",
+              "txt": "Le travail en cours",
+              "a": "Les fichiers sur"
+            },
+            {
+              "g": "liste",
+              "c": "jaune",
+              "titre": "Avancement",
+              "txt": "Ce qui est fait",
+              "a": "La liste de"
+            },
+            {
+              "g": "engrenage",
+              "c": "orange",
+              "titre": "Réglages",
+              "txt": "Modèle, consignes, budget",
+              "a": "Et ses réglages"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Que faut-il sauver ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "La conversation tout"
+        },
+        {
+          "t": "pastilles",
+          "a": "Il reste une",
+          "items": [
+            {
+              "txt": "L'argent parti ne se recharge pas",
+              "c": "rose",
+              "a": "Il reste une"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trois façons de sauver",
+      "mot": "Moyens de sauvegarde",
+      "couvre": [
+        "trois-moyens-de-sauver-l-etat"
+      ],
+      "dit": [
+        "Il y a trois façons de sauvegarder.",
+        "La photo. De temps en temps, on enregistre tout. C'est le checkpoint : simple, mais ce qui s'est passé depuis la photo est perdu.",
+        "Le journal de bord. On note chaque événement, l'un après l'autre, sans jamais rien effacer. En le relisant, on retrouve n'importe quel moment. C'est l'event sourcing.",
+        "Et le maître du jeu : un logiciel qui tient le registre de chaque étape, et qui relance ce qui est tombé. C'est le durable workflow engine. Il vaut la peine quand on attend des jours entre deux étapes.",
+        "Et pour une tâche de deux minutes ? Rien du tout. On recommence."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La photo De",
+          "items": [
+            {
+              "g": "ecran",
+              "c": "turq",
+              "titre": "Checkpoint",
+              "txt": "Une photo de temps en temps",
+              "a": "La photo"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Event sourcing",
+              "txt": "Un journal, ligne par ligne",
+              "a": "Le journal de"
+            },
+            {
+              "g": "engrenage",
+              "c": "violet",
+              "titre": "Durable workflow engine",
+              "txt": "Un registre qui relance",
+              "a": "Et le maître"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois façons de sauvegarder",
+          "c": "jaune",
+          "a": "",
+          "fin": "La photo"
+        }
+      ]
+    },
+    {
+      "titre": "La seconde dangereuse",
+      "mot": "Fenêtre dangereuse",
+      "couvre": [
+        "la-fenetre-dangereuse-entre-l-effet-et-la-note"
+      ],
+      "dit": [
+        "Albert choisit le journal. Reste une question toute bête : quand est-ce qu'on écrit ?",
+        "Si on note seulement après avoir payé, il y a un trou. L'argent part. Et là, coupure. Rien n'est écrit.",
+        "Alors on écrit deux fois. Avant : je vais rembourser le client {vingt-trois|23}. Après : c'est fait.",
+        "Au réveil, l'agent trouve un avant, sans après. Il ne sait pas si l'argent est parti. Mais il sait qu'il doit vérifier.",
+        "Un doute écrit noir sur blanc vaut mieux qu'un oubli."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Alors on écrit",
+          "items": [
+            {
+              "g": "plume",
+              "c": "turq",
+              "nom": "« Je vais payer »",
+              "sous": "client 23",
+              "a": "Avant je vais"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "nom": "Le paiement",
+              "a": "Avant je vais"
+            },
+            {
+              "g": "ok",
+              "c": "violet",
+              "nom": "« C'est fait »",
+              "a": "Après c'est fait"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Quand faut-il écrire ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Alors on écrit"
+        },
+        {
+          "t": "pastilles",
+          "a": "Au réveil l'agent",
+          "items": [
+            {
+              "txt": "Un avant, sans après : il faut vérifier",
+              "c": "rose",
+              "a": "Au réveil l'agent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le numéro du remboursement",
+      "mot": "Idempotency key",
+      "dit": [
+        "Et vérifier, comment ? Il a trois possibilités.",
+        "Demander à la banque : le client {vingt-trois|23}, c'est payé ?",
+        "Ou renvoyer la même demande, avec le même numéro. La banque reconnaît le numéro, et elle ne paie pas deux fois. C'est l'idempotency key.",
+        "Ou, si on ne peut ni demander ni annuler, appeler quelqu'un.",
+        "Attention au numéro. S'il est tiré au hasard à chaque essai, il ne protège de rien. Il doit dire l'intention : panne de raclette, client {vingt-trois|23}."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Demander à la",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "turq",
+              "titre": "Demander",
+              "txt": "C'est déjà payé ?",
+              "a": "Demander à la"
+            },
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "Renvoyer",
+              "txt": "Avec le même numéro",
+              "a": "Ou renvoyer la"
+            },
+            {
+              "g": "toi",
+              "c": "rose",
+              "titre": "Appeler",
+              "txt": "Une personne tranche",
+              "a": "Ou si on"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Payé, ou pas payé ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Demander à la"
+        },
+        {
+          "t": "terme",
+          "txt": "Idempotency key",
+          "sous": "« panne-raclette, client 23 »",
+          "c": "jaune",
+          "a": "C'est l'idempotency key"
+        }
+      ]
+    },
+    {
+      "titre": "Une seule manette",
+      "mot": "Lease",
+      "couvre": [
+        "un-seul-pod-par-session",
+        "s-arreter-proprement"
+      ],
+      "dit": [
+        "Autre piège : le premier agent n'était pas mort. Il était juste lent.",
+        "On en lance un second, et les voilà deux à jouer la même partie.",
+        "Il faut donc une seule manette. Celui qui veut jouer la prend, pour quelques minutes, et la redemande ensuite. C'est le lease, un bail.",
+        "Et quand on prévient l'agent qu'on va éteindre, il a le temps de faire les choses bien : il finit son geste, il note, et il rend la manette."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "items": [
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Agent 1",
+              "sous": "lent, pas mort",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "rose",
+              "nom": "Agent 2",
+              "sous": "lancé trop vite",
+              "a": "On en lance"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Lease",
+          "sous": "une manette, prêtée quelques minutes",
+          "c": "jaune",
+          "a": "C'est le lease"
+        },
+        {
+          "t": "pastilles",
+          "a": "il finit son",
+          "items": [
+            {
+              "txt": "Finir, noter, rendre la manette",
+              "c": "turq",
+              "a": "il finit son"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Débrancher pour de vrai",
+      "mot": "Test de reprise",
+      "couvre": [
+        "reprendre-avec-l-agent-sdk-et-managed-agents",
+        "tester-la-reprise-avant-la-production"
+      ],
+      "dit": [
+        "Et tout ça, est-ce que ça marche ? Albert fait la seule vérification qui compte : il débranche, en plein paiement.",
+        "Puis il relance sur une autre machine, au disque vide. Sur la même, le test réussirait sans rien prouver, puisque les fichiers y sont encore.",
+        "Avec l'Agent SDK, la conversation est un fichier chez toi : à toi de la copier ailleurs. Avec Managed Agents, elle est gardée pour toi.",
+        "Mais dans les deux cas, personne ne vérifie les paiements à ta place."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "fin": "Avec l'Agent SDK",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "rose",
+              "nom": "Débrancher",
+              "sous": "en plein paiement",
+              "a": ""
+            },
+            {
+              "g": "ecran",
+              "c": "turq",
+              "nom": "Autre machine",
+              "sous": "disque vide",
+              "a": "Puis il relance"
+            },
+            {
+              "g": "liste",
+              "c": "jaune",
+              "nom": "Contrôler",
+              "sous": "un seul paiement ?",
+              "a": "Puis il relance"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Avec l'Agent SDK",
+          "items": [
+            {
+              "g": "maison",
+              "c": "turq",
+              "titre": "Agent SDK",
+              "txt": "Conversation chez toi, à copier",
+              "a": "Avec l'Agent SDK"
+            },
+            {
+              "g": "nuage",
+              "c": "violet",
+              "titre": "Managed Agents",
+              "txt": "Conversation gardée pour toi",
+              "a": "Avec Managed Agents"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Mais dans les",
+          "items": [
+            {
+              "txt": "Les paiements : à toi de vérifier",
+              "c": "rose",
+              "a": "Mais dans les"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Pause de deux jours",
+      "mot": "Attente humaine",
+      "couvre": [
+        "attendre-un-humain-pendant-deux-jours"
+      ],
+      "dit": [
+        "Un remboursement de deux mille euros demande l'accord de Léon. Il rentre dans deux jours.",
+        "On ne laisse pas la console allumée. On sauvegarde, on éteint, et on reprend quand il répond.",
+        "Mais en deux jours, le monde a bougé. Le client a peut-être changé ses dates, ou déjà été remboursé à la réception.",
+        "Alors, avant d'agir, l'agent revérifie les faits. L'accord de Léon portait sur la situation de lundi."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "pause",
+              "c": "turq",
+              "nom": "Lundi",
+              "sous": "on sauvegarde, on éteint",
+              "sousA": "On ne laisse",
+              "a": ""
+            },
+            {
+              "g": "badge",
+              "c": "violet",
+              "nom": "Mercredi",
+              "sous": "Léon dit oui",
+              "sousA": "quand il",
+              "a": "il rentre"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Revérifier",
+              "sous": "puis agir",
+              "a": "Alors avant d'agir"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le jeu se met à jour",
+      "mot": "Changement de version",
+      "couvre": [
+        "survivre-a-un-changement-de-version",
+        "a-quoi-un-bloc-de-thinking-est-lie",
+        "trois-strategies-de-deploiement"
+      ],
+      "dit": [
+        "Il y a une coupure qu'on provoque soi-même : la mise à jour.",
+        "Albert améliore les consignes, alors que deux cents conversations sont en cours. S'il change les règles en pleine partie, certains modèles refusent net : erreur {quatre cents|400}.",
+        "C'est que Claude garde son raisonnement dans la conversation, le thinking, et ce raisonnement est attaché aux consignes de départ.",
+        "Donc, une partie commencée garde ses règles. Les nouvelles parties prennent les nouvelles.",
+        "Le plus sage, c'est de laisser finir les anciennes. On appelle ça le drain.",
+        "Et si les anciennes règles font du dégât ? On n'attend pas. À la fin de l'étape, on résume, et on ouvre une nouvelle partie."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Donc une partie",
+          "items": [
+            {
+              "g": "sablier",
+              "c": "turq",
+              "titre": "Laisser finir",
+              "txt": "Rien ne presse : le drain",
+              "a": "Le plus sage"
+            },
+            {
+              "g": "reprise",
+              "c": "rose",
+              "titre": "Résumer, rouvrir",
+              "txt": "Si l'ancienne version fait du dégât",
+              "a": "Et si les"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Changer les règles en pleine partie ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est que Claude"
+        },
+        {
+          "t": "terme",
+          "txt": "Thinking",
+          "sous": "le raisonnement, attaché aux consignes",
+          "c": "violet",
+          "a": "C'est que Claude",
+          "fin": "Le plus sage"
+        }
+      ]
+    },
+    {
+      "titre": "Un jeu de quatre-vingts niveaux",
+      "mot": "Initializer",
+      "couvre": [
+        "un-travail-plus-long-qu-une-fenetre"
+      ],
+      "dit": [
+        "Dernier cas : le travail ne tient pas dans une seule partie. Albert veut un nouveau site, avec quatre-vingts fonctions.",
+        "Si on dit juste, continue, l'agent essaie de tout faire d'un coup. Ou bien il voit beaucoup de code, et il annonce : c'est fini !",
+        "Alors une première session ne construit rien. Elle prépare le terrain : c'est l'initializer. Elle écrit la liste des quatre-vingts fonctions, toutes marquées, pas encore.",
+        "Puis chaque session fait un seul niveau. Elle vérifie que le jeu démarre, elle construit une fonction, elle la teste, elle la coche, et elle sauvegarde.",
+        "Si ça coupe au vingt-quatrième, {vingt-trois|23} sont gagnés."
+      ],
+      "blocs": [
+        {
+          "t": "boucle",
+          "a": "Puis chaque session",
+          "but": "Une fonction",
+          "items": [
+            {
+              "g": "outils",
+              "c": "orange",
+              "nom": "Construire",
+              "a": "Puis chaque session"
+            },
+            {
+              "g": "loupe",
+              "c": "violet",
+              "nom": "Tester",
+              "a": "elle la teste"
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "Cocher",
+              "a": "elle la coche"
+            }
+          ],
+          "pas": [
+            {
+              "txt": "23 fonctions gagnées",
+              "c": "turq",
+              "a": "Si ça coupe"
+            },
+            {
+              "txt": "La 24e à refaire",
+              "c": "rose",
+              "a": "Si ça coupe"
+            },
+            {
+              "txt": "56 pas encore",
+              "c": "jaune",
+              "a": "Si ça coupe"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "80 fonctions à construire",
+          "c": "jaune",
+          "a": "",
+          "fin": "Puis chaque session"
+        },
+        {
+          "t": "terme",
+          "txt": "Initializer",
+          "sous": "il prépare la liste, il ne construit rien",
+          "c": "jaune",
+          "a": "c'est l'initializer",
+          "fin": "Puis chaque session"
+        }
+      ]
+    },
+    {
+      "titre": "Trois carnets",
+      "mot": "Mémoire et état",
+      "couvre": [
+        "dans-une-session-de-plusieurs-heures",
+        "memoire-etat-conversation-ne-pas-les-melanger"
+      ],
+      "dit": [
+        "Au fond, tout tient dans trois carnets, à ne pas mélanger.",
+        "La conversation : ce qu'on s'est dit. Quand elle devient trop longue, on la résume, et un détail peut disparaître.",
+        "L'avancement : ce qui est fait. Celui-là, c'est ton code qui l'écrit, à chaque étape, jamais de mémoire.",
+        "Et la mémoire : les habitudes, à retrouver la semaine prochaine.",
+        "Un numéro de remboursement va dans le deuxième. Si tu le laisses dans la conversation, un résumé finira par l'effacer."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "La conversation ce",
+          "items": [
+            {
+              "g": "toi",
+              "c": "violet",
+              "titre": "Conversation",
+              "txt": "Résumée, donc incomplète",
+              "a": "La conversation ce"
+            },
+            {
+              "g": "liste",
+              "c": "turq",
+              "titre": "Avancement",
+              "txt": "Écrit par ton code",
+              "a": "L'avancement ce qui"
+            },
+            {
+              "g": "livre",
+              "c": "jaune",
+              "titre": "Mémoire",
+              "txt": "Les habitudes",
+              "a": "Et la mémoire"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois carnets",
+          "c": "jaune",
+          "a": "",
+          "fin": "La conversation ce"
+        },
+        {
+          "t": "pastilles",
+          "a": "Un numéro de",
+          "items": [
+            {
+              "txt": "Remboursement n° 23 : dans l'avancement",
+              "c": "turq",
+              "a": "Un numéro de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un agent crée des tickets pour cent quatre-vingts projets. Après une coupure, trente et un tickets sont en double. La conversation, elle, a bien été restaurée.",
+        "Un : on ajoute au prompt, vérifie que le ticket n'existe pas.",
+        "Deux : on prend une machine plus fiable, qui coupe moins souvent.",
+        "Trois : l'outil reçoit un numéro par projet, et renvoie le ticket s'il existe déjà.",
+        "C'est la trois.",
+        "La consigne aide un peu, mais elle ne garantit rien. Et une machine plus fiable finira par couper aussi.",
+        "La conversation était sauvée. C'est l'outil qui ne savait pas être appelé deux fois."
+      ],
+      "silences": {
+        "Trois : l'outil reçoit un numéro par projet, et renvoie le ticket s'il existe déjà.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Après une coupure, 31 tickets en double sur 180. La conversation a été restaurée.",
+          "options": [
+            {
+              "txt": "1. « Vérifie avant », dans le prompt",
+              "a": "Un on ajoute",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Une machine plus fiable",
+              "a": "Deux on prend",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Un numéro par projet, contrôlé par l'outil",
+              "a": "Trois l'outil reçoit",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Le rappel suivant, le serveur a encore redémarré, en pleine nuit. Et le matin, soixante clients étaient remboursés. Une seule fois.",
+        "Retiens la règle : sauvegarde hors de la machine, vérifie le monde réel, puis fais seulement ce qui manque."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "rose",
+              "nom": "Une coupure",
+              "a": ""
+            },
+            {
+              "g": "piece",
+              "c": "turq",
+              "nom": "60 remboursés",
+              "sous": "une seule fois",
+              "a": "Et le matin"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Sauvegarde ailleurs, vérifie le réel, fais ce qui manque",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "La coupure, et toutes les autres pannes.",
+        "L'agent qui travaille seul, la nuit.",
+        "Et la conversation, quand elle devient trop longue."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "eclair",
+              "c": "rose",
+              "vers": "fiabilite",
+              "titre": "Fiabilité d'un service Claude",
+              "quoi": "La coupure",
+              "a": "La coupure et"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "vers": "sans-surveillance",
+              "titre": "Agents sans surveillance, planifiés ou déclenchés",
+              "quoi": "L'agent de nuit",
+              "a": "L'agent qui travaille"
+            },
+            {
+              "g": "pile",
+              "c": "turq",
+              "vers": "contexte-memoire",
+              "titre": "Contexte et mémoire d'un agent long",
+              "quoi": "La conversation trop longue",
+              "a": "Et la conversation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "L'apprentissage gratiné"
+        }
+      ]
+    }
+  ]
+}

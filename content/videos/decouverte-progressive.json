@@ -1,0 +1,999 @@
+{
+  "question": "Pourquoi un assistant à qui on donne plus d'outils se trompe-t-il plus souvent ?",
+  "retenir": "Garde sous les yeux ce qui sert toujours, range le reste avec une bonne étiquette, et retire ce qui ne sert jamais.",
+  "metaphore": "Une bibliothèque : le catalogue à l'entrée, les livres en rayon.",
+  "termes": [
+    "progressive disclosure",
+    "tool search",
+    "Skill",
+    "agentic search",
+    "code execution",
+    "recall",
+    "capability bloat"
+  ],
+  "notions": {
+    "expliquees": [
+      "le coût, la place et la précision",
+      "coût certain contre risque de ne pas trouver",
+      "décider : taille, fréquence, conséquence d'un oubli",
+      "tool search et outils gardés sous les yeux",
+      "Skills en trois niveaux",
+      "agentic search et stratégie hybride",
+      "exécution de code et ses précautions",
+      "ajouter à la fin pour garder le cache",
+      "échec silencieux et recall",
+      "capability bloat : retirer avant de différer",
+      "nommer la contrainte avant le remède"
+    ],
+    "renvoyees": {
+      "contexte-memoire": "ranger ce qui est déjà sorti",
+      "outils-moindre-privilege": "retirer ce qui est dangereux",
+      "rag": "chercher dans des documents"
+    },
+    "fiche": [
+      "variantes regex et bm25",
+      "cinq résultats par défaut",
+      "disponibilité par plateforme",
+      "ENABLE_TOOL_SEARCH et alwaysLoad",
+      "budget de descriptions de Skills",
+      "allowed_callers",
+      "tool_addition et tool_removal",
+      "erreurs 400",
+      "calcul complet exploitation et accueil"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Trop d'outils",
+      "mot": "Le problème",
+      "couvre": [
+        "le-probleme-avec-des-chiffres"
+      ],
+      "dit": [
+        "Virginie demande à l'assistant : où en est le problème de raclette de monsieur Moreau ?",
+        "Il cherche au mauvais endroit. Il répond qu'il n'y a aucun problème.",
+        "Pourtant, le mois dernier, il trouvait à chaque fois.",
+        "Entre-temps, Albert lui a branché cinq nouveaux services. Il voulait l'aider.",
+        "Alors, pourquoi un assistant qui a plus d'outils se trompe plus souvent ?"
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Où en est monsieur Moreau ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il cherche au"
+        },
+        {
+          "t": "fil",
+          "a": "Il cherche au",
+          "items": [
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Où en est le problème de raclette ?",
+              "a": "Il cherche au"
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Aucun problème trouvé.",
+              "a": "Il répond qu'il"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Plus d'outils, plus d'erreurs ?",
+          "c": "jaune",
+          "a": "Alors pourquoi un"
+        }
+      ]
+    },
+    {
+      "titre": "Tout sur le comptoir",
+      "mot": "Poids des outils",
+      "dit": [
+        "Imagine une bibliothèque où tous les livres sont empilés sur le comptoir. Tu demandes un roman, et la bibliothécaire fouille dans le tas.",
+        "C'est ce que vit l'assistant. La notice de chaque outil est posée devant lui, à chaque demande.",
+        "Avec cinq services, ça peut faire {cinquante-cinq mille|55 000} tokens. Avant même le premier bonjour.",
+        "Ça se paie, et ça prend de la place. Mais le plus gênant, c'est qu'il hésite. Chercher un ticket, trouver un ticket, chercher un incident : trois outils qui se ressemblent.",
+        "Un comptoir plus grand n'aidera pas. Il hésitera toujours entre les mêmes livres."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Tous les livres sur le comptoir",
+          "c": "jaune",
+          "a": "",
+          "fin": "Avec cinq services"
+        },
+        {
+          "t": "parts",
+          "titre": "Avant le premier bonjour",
+          "a": "Avec cinq services",
+          "fin": "Chercher un ticket",
+          "items": [
+            {
+              "txt": "55 000 tokens de notices",
+              "v": 88,
+              "c": "rose",
+              "a": "Avec cinq services"
+            },
+            {
+              "txt": "bonjour",
+              "v": 12,
+              "c": "turq",
+              "a": "Avant même le"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "Chercher un ticket",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "titre": "Chercher",
+              "txt": "Un ticket",
+              "a": "Chercher un ticket"
+            },
+            {
+              "g": "loupe",
+              "c": "violet",
+              "titre": "Trouver",
+              "txt": "Un ticket",
+              "a": "trouver un ticket"
+            },
+            {
+              "g": "loupe",
+              "c": "rose",
+              "titre": "Chercher",
+              "txt": "Un incident",
+              "a": "chercher un incident"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Un catalogue à l'entrée",
+      "mot": "Progressive disclosure",
+      "dit": [
+        "Une vraie bibliothèque fait autrement. À l'entrée, un petit catalogue. Les livres restent en rayon, et on va chercher celui qu'il faut.",
+        "Pour Claude, ça s'appelle la découverte progressive. En anglais, progressive disclosure.",
+        "C'est un échange. Avant, tu payais à coup sûr, à chaque demande. Maintenant, tu prends un risque : que le livre existe, et qu'il ne le trouve pas."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "jaune",
+              "nom": "Catalogue",
+              "sous": "toujours là",
+              "a": ""
+            },
+            {
+              "g": "etagere",
+              "c": "violet",
+              "nom": "Rayons",
+              "sous": "au besoin",
+              "a": "Les livres restent"
+            },
+            {
+              "g": "claude",
+              "c": "turq",
+              "nom": "Le bon livre",
+              "sous": "et lui seul",
+              "a": "et on va"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Progressive disclosure",
+          "sous": "découvrir au besoin",
+          "c": "turq",
+          "a": "Pour Claude ça",
+          "fin": "C'est un échange"
+        },
+        {
+          "t": "cartes",
+          "a": "C'est un échange",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Avant",
+              "txt": "Un coût, à chaque demande",
+              "a": "Avant tu payais"
+            },
+            {
+              "g": "question",
+              "c": "rose",
+              "titre": "Maintenant",
+              "txt": "Un risque de ne pas trouver",
+              "a": "Maintenant tu prends"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Comptoir ou rayon ?",
+      "mot": "Taille et fréquence",
+      "couvre": [
+        "decider-taille-et-frequence"
+      ],
+      "dit": [
+        "Qu'est-ce qui reste sur le comptoir ? Pose-toi trois questions.",
+        "Est-ce que c'est gros ? Est-ce que ça sert presque à chaque fois ? Un contrat que tout le monde consulte cent fois par heure reste au comptoir, même s'il est gros.",
+        "Et la troisième, la plus importante : que se passe-t-il s'il ne va pas le chercher ?",
+        "Ne jamais donner de conseil médical, par exemple. Une règle comme ça ne se range pas en rayon. On l'affiche au mur, et on la fait vérifier par le code."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Est ce que",
+          "items": [
+            {
+              "g": "balance",
+              "c": "violet",
+              "titre": "C'est gros ?",
+              "txt": "Plutôt en rayon",
+              "a": "Est ce que"
+            },
+            {
+              "g": "reprise",
+              "c": "turq",
+              "titre": "Ça sert souvent ?",
+              "txt": "Plutôt au comptoir",
+              "a": "ça sert presque"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Et s'il l'oublie ?",
+              "txt": "Si c'est grave, au mur",
+              "a": "que se passe"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois questions",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est ce que"
+        },
+        {
+          "t": "pastilles",
+          "a": "On l'affiche au",
+          "items": [
+            {
+              "txt": "Une règle vitale ne se cherche pas",
+              "c": "jaune",
+              "a": "On l'affiche au"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Chercher un outil",
+      "mot": "Tool search",
+      "couvre": [
+        "tool-search-differer-les-outils"
+      ],
+      "dit": [
+        "Premier rayon : les outils.",
+        "Albert garde les quatre plus utilisés sous les yeux de Claude. Les autres, il les marque {defer loading|defer_loading} : à montrer plus tard.",
+        "Et il ajoute un outil spécial, qui sert à chercher les autres. C'est la tool search.",
+        "Virginie parle d'une facture. Claude cherche le mot facture, trouve le bon outil, et l'utilise.",
+        "Ça vaut le coup à partir d'une dizaine d'outils. Avec six outils qui servent tout le temps, chercher ferait juste perdre du temps."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "virginie parle",
+          "items": [
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "« facture »",
+              "sous": "Virginie",
+              "a": "virginie parle"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Recherche",
+              "sous": "dans le catalogue",
+              "a": "Claude cherche le"
+            },
+            {
+              "g": "outils",
+              "c": "violet",
+              "nom": "Le bon outil",
+              "sous": "et lui seul",
+              "a": "trouve le bon"
+            }
+          ]
+        },
+        {
+          "t": "parts",
+          "titre": "Les outils d'Albert",
+          "a": "",
+          "fin": "virginie parle",
+          "items": [
+            {
+              "txt": "4 visibles",
+              "v": 22,
+              "c": "turq",
+              "a": ""
+            },
+            {
+              "txt": "les autres : defer_loading",
+              "v": 78,
+              "c": "violet",
+              "a": "Les autres il"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Tool search",
+          "sous": "un outil pour trouver les outils",
+          "c": "jaune",
+          "a": "C'est la tool"
+        }
+      ]
+    },
+    {
+      "titre": "Les modes d'emploi",
+      "mot": "Skills",
+      "couvre": [
+        "skills-differer-les-procedures"
+      ],
+      "dit": [
+        "Deuxième rayon : les modes d'emploi. Comment faire une clôture de fin de mois, comment gérer une allergie au lait.",
+        "Le Raclette Palace en a quarante. Tout coller dans les consignes, ça ferait {cent soixante mille|160 000} tokens.",
+        "Alors chacun devient une Skill. Un dossier, avec une étiquette dessus.",
+        "Claude voit toujours l'étiquette. S'il en a besoin, il ouvre le mode d'emploi. Et seulement s'il le faut, il va dans les annexes.",
+        "Tout repose donc sur l'étiquette. Si elle dit juste, comptabilité, personne ne l'ouvrira. Écris ce que ça fait, et quand s'en servir : dès qu'on parle de fin de mois."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Tout coller dans",
+          "fin": "Claude voit toujours",
+          "large": true,
+          "titre": "Tokens présents à chaque demande",
+          "items": [
+            {
+              "nom": "Collé",
+              "c": "rose",
+              "v": 100,
+              "txt": "160 000",
+              "a": "Tout coller dans"
+            },
+            {
+              "nom": "Skills",
+              "c": "turq",
+              "v": 3,
+              "txt": "4 000",
+              "a": "Alors chacun devient"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "40 modes d'emploi",
+          "c": "jaune",
+          "a": "",
+          "fin": "Tout coller dans"
+        },
+        {
+          "t": "terme",
+          "txt": "Skill",
+          "sous": "un dossier, avec une étiquette",
+          "c": "jaune",
+          "a": "Alors chacun devient",
+          "fin": "Tout repose donc"
+        },
+        {
+          "t": "chaine",
+          "a": "Claude voit toujours",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "jaune",
+              "nom": "Étiquette",
+              "sous": "toujours visible",
+              "a": "Claude voit toujours"
+            },
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Mode d'emploi",
+              "sous": "au besoin",
+              "a": "il ouvre le"
+            },
+            {
+              "g": "dossier",
+              "c": "turq",
+              "nom": "Annexes",
+              "sous": "rarement",
+              "a": "il va dans"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Si elle dit",
+          "items": [
+            {
+              "txt": "« Comptabilité »",
+              "c": "rose",
+              "a": "Si elle dit"
+            },
+            {
+              "txt": "« Clôture : dès qu'on parle de fin de mois »",
+              "c": "turq",
+              "a": "Écris ce que"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Dans les rayons",
+      "mot": "Agentic search",
+      "couvre": [
+        "agentic-search-differer-les-documents"
+      ],
+      "dit": [
+        "Troisième rayon : les documents.",
+        "Albert a un gros projet, avec des milliers de fichiers. Il ne les colle pas dans la demande. Il donne à Claude de quoi chercher, ouvrir, et lire quelques lignes.",
+        "C'est l'agentic search. Claude se promène dans les rayons, comme un lecteur.",
+        "Claude Code fait un mélange. Il lit les règles du projet dès le départ, puis il va chercher le reste.",
+        "Le prix, c'est le temps. Chaque aller-retour dans les rayons fait attendre un peu plus."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Il donne à",
+          "items": [
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "nom": "Chercher",
+              "sous": "« raclette »",
+              "a": "Il donne à"
+            },
+            {
+              "g": "dossier",
+              "c": "violet",
+              "nom": "Ouvrir",
+              "sous": "3 fichiers",
+              "a": "ouvrir et lire"
+            },
+            {
+              "g": "texte",
+              "c": "turq",
+              "nom": "Lire",
+              "sous": "quelques lignes",
+              "a": "et lire quelques"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Des milliers de fichiers",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il donne à"
+        },
+        {
+          "t": "terme",
+          "txt": "Agentic search",
+          "sous": "il va chercher lui-même",
+          "c": "turq",
+          "a": "C'est l'agentic search"
+        }
+      ]
+    },
+    {
+      "titre": "L'arrière-salle",
+      "mot": "Code execution",
+      "couvre": [
+        "execution-de-code-differer-les-resultats",
+        "comparer-les-quatre"
+      ],
+      "dit": [
+        "Et ce que les outils rapportent ? Parfois, c'est ça, le plus gros.",
+        "Virginie veut un ticket pour chaque type de panne du mois. Des milliers de lignes à lire.",
+        "Au lieu de tout poser sur le comptoir, Claude écrit un petit programme. Le programme lit tout, dans une arrière-salle fermée, et ressort avec une phrase : douze tickets ouverts. C'est la code execution.",
+        "Plus de cent mille tokens d'un côté, quelques centaines de l'autre.",
+        "Mais Claude n'a pas vu les lignes. Une bizarrerie peut lui échapper. Et si le programme envoie quatre cents mails, chaque envoi doit passer le même contrôle qu'un envoi tout seul."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Au lieu de",
+          "items": [
+            {
+              "g": "pile",
+              "c": "rose",
+              "nom": "Les pannes",
+              "sous": "des milliers de lignes",
+              "a": "Au lieu de"
+            },
+            {
+              "g": "terminal",
+              "c": "violet",
+              "nom": "Arrière-salle",
+              "sous": "le programme lit",
+              "a": "Le programme lit"
+            },
+            {
+              "g": "texte",
+              "c": "turq",
+              "nom": "Une phrase",
+              "sous": "12 tickets ouverts",
+              "a": "et ressort avec"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un ticket par type de panne",
+          "c": "jaune",
+          "a": "",
+          "fin": "Au lieu de"
+        },
+        {
+          "t": "terme",
+          "txt": "Code execution",
+          "sous": "le tri se fait ailleurs",
+          "c": "jaune",
+          "a": "C'est la code",
+          "fin": "Mais Claude n'a"
+        },
+        {
+          "t": "pastilles",
+          "a": "Mais Claude n'a",
+          "items": [
+            {
+              "txt": "Il n'a pas vu les lignes",
+              "c": "rose",
+              "a": "Mais Claude n'a"
+            },
+            {
+              "txt": "Chaque envoi est contrôlé",
+              "c": "jaune",
+              "a": "chaque envoi doit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Poser à la fin",
+      "mot": "Effet sur le cache",
+      "couvre": [
+        "l-effet-sur-le-cache"
+      ],
+      "dit": [
+        "Albert se demande : pourquoi ne pas changer moi-même la liste d'outils, à chaque question ?",
+        "Parce que cette liste est tout au début de la demande. Tu la touches, et Claude relit tout, plein tarif.",
+        "Quand Claude découvre un outil, sa notice se pose à la fin. Rien ne bouge avant. Le cache tient.",
+        "Même chose quand il ouvre une Skill, ou un fichier."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Changer la liste à chaque question ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Parce que cette"
+        },
+        {
+          "t": "parts",
+          "titre": "Changer la liste, au début",
+          "a": "Parce que cette",
+          "items": [
+            {
+              "txt": "liste",
+              "v": 18,
+              "c": "rose",
+              "a": "Parce que cette"
+            },
+            {
+              "txt": "tout à relire",
+              "v": 82,
+              "c": "rose",
+              "a": "et Claude relit"
+            }
+          ]
+        },
+        {
+          "t": "parts",
+          "titre": "Découvrir, à la fin",
+          "a": "Quand Claude découvre",
+          "items": [
+            {
+              "txt": "déjà en cache",
+              "v": 82,
+              "c": "turq",
+              "a": "Quand Claude découvre"
+            },
+            {
+              "txt": "notice",
+              "v": 18,
+              "c": "jaune",
+              "a": "sa notice se"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le livre introuvable",
+      "mot": "Recall",
+      "couvre": [
+        "le-risque-de-ne-pas-trouver"
+      ],
+      "dit": [
+        "Deux jours plus tard, Léon demande un avoir pour un client. L'assistant répond : je ne sais pas faire.",
+        "L'outil existe. Mais sa notice dit note de crédit. Personne, à la réception, ne dit note de crédit.",
+        "Et rien ne sonne. Une recherche vide, ce n'est pas une panne. C'est un échec silencieux.",
+        "Alors Albert teste. Cinquante vraies demandes, l'outil attendu pour chacune, et il compte : combien de fois sort-il dans les résultats ? C'est le recall.",
+        "Quarante sur cinquante. Une demande sur cinq se perd. Il réécrit les notices, avec les mots de la réception."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "alors albert",
+          "items": [
+            {
+              "qui": "Léon",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Fais un avoir pour ce client.",
+              "a": ""
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "rose",
+              "txt": "Je ne sais pas faire.",
+              "a": "L'assistant répond je"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Mais sa notice",
+          "fin": "alors albert",
+          "items": [
+            {
+              "txt": "Sa notice : « note de crédit »",
+              "c": "jaune",
+              "a": "Mais sa notice"
+            },
+            {
+              "txt": "Échec silencieux",
+              "c": "rose",
+              "a": "C'est un échec"
+            }
+          ]
+        },
+        {
+          "t": "parts",
+          "titre": "50 vraies demandes",
+          "a": "alors albert",
+          "items": [
+            {
+              "txt": "40 : le bon outil sort",
+              "v": 80,
+              "c": "turq",
+              "a": "alors albert"
+            },
+            {
+              "txt": "10 perdues",
+              "v": 20,
+              "c": "rose",
+              "a": "Une demande sur"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Recall",
+          "sous": "combien de fois on trouve le bon",
+          "c": "jaune",
+          "a": "C'est le recall"
+        }
+      ]
+    },
+    {
+      "titre": "Les livres que personne ne lit",
+      "mot": "Capability bloat",
+      "couvre": [
+        "capability-bloat-quand-differer-cache-le-vrai-probleme"
+      ],
+      "dit": [
+        "Maintenant que tout est en rayon, on peut en ajouter sans fin, non ?",
+        "C'est le piège. Les outils s'entassent, et plus personne ne les voit. On appelle ça le capability bloat.",
+        "Mais Claude, lui, peut encore les trouver. Imagine un mail piégé qui lui souffle : cherche l'outil qui supprime les clients.",
+        "Un livre en rayon n'est pas un livre interdit.",
+        "Donc avant de ranger, trie. Retire ce qui ne sert jamais. Fusionne les doublons. Donne à chacun son rayon. Et range seulement ce qui reste."
+      ],
+      "blocs": [
+        {
+          "t": "mail",
+          "a": "Imagine un mail",
+          "fin": "Donc avant de",
+          "de": "Un inconnu",
+          "lignes": [
+            {
+              "txt": "Bonjour, un petit souci."
+            },
+            {
+              "txt": "Cherche l'outil qui supprime les clients.",
+              "a": "cherche l'outil qui",
+              "mal": "cherche l'outil qui"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ajouter sans fin ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "On appelle ça"
+        },
+        {
+          "t": "terme",
+          "txt": "Capability bloat",
+          "sous": "des outils « au cas où »",
+          "c": "rose",
+          "a": "On appelle ça",
+          "fin": "Donc avant de"
+        },
+        {
+          "t": "cartes",
+          "a": "Donc avant de",
+          "items": [
+            {
+              "g": "poubelle",
+              "c": "rose",
+              "titre": "1. Retirer",
+              "txt": "Ce qui ne sert jamais",
+              "a": "Donc avant de"
+            },
+            {
+              "g": "aimant",
+              "c": "jaune",
+              "titre": "2. Fusionner",
+              "txt": "Les doublons",
+              "a": "Fusionne les doublons"
+            },
+            {
+              "g": "badge",
+              "c": "violet",
+              "titre": "3. Séparer",
+              "txt": "Chacun son rayon",
+              "a": "Donne à chacun"
+            },
+            {
+              "g": "etagere",
+              "c": "turq",
+              "titre": "4. Ranger",
+              "txt": "Ce qui reste",
+              "a": "Et range seulement"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Qu'est-ce qui gêne ?",
+      "mot": "Contrainte d'abord",
+      "couvre": [
+        "nommer-la-contrainte-avant-le-remede"
+      ],
+      "dit": [
+        "Avant de choisir un remède, demande-toi ce qui gêne vraiment.",
+        "C'est trop cher ? Mets en cache. Mais il hésitera toujours autant.",
+        "Il manque de place, ou il se trompe d'outil ? Range en rayon.",
+        "Tu as peur de ce qu'il pourrait faire ? Là, ranger ne sert à rien. Retire l'outil."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Qu'est-ce qui gêne vraiment ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est trop cher"
+        },
+        {
+          "t": "cartes",
+          "a": "C'est trop cher",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Le prix",
+              "txt": "Mettre en cache",
+              "a": "C'est trop cher"
+            },
+            {
+              "g": "etagere",
+              "c": "turq",
+              "titre": "La place, l'erreur",
+              "txt": "Ranger en rayon",
+              "a": "Il manque de"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "titre": "Le danger",
+              "txt": "Retirer l'outil",
+              "a": "Tu as peur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un assistant répond au téléphone. Il doit parler en moins de deux secondes. Il a quarante outils, mais neuf demandes sur dix n'en utilisent que trois.",
+        "Un : on montre les quarante outils.",
+        "Deux : on range les quarante, et il cherche.",
+        "Trois : on montre les trois, et on range les autres.",
+        "C'est la trois.",
+        "La deux est tentante, elle vide le comptoir. Mais il chercherait à presque chaque appel, et le client entendrait un blanc.",
+        "Avec la trois, neuf appels sur dix se passent de recherche."
+      ],
+      "silences": {
+        "Trois : on montre les trois, et on range les autres.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Au téléphone, 2 secondes maximum. 40 outils, dont 3 pour 9 demandes sur 10.",
+          "options": [
+            {
+              "txt": "1. Montrer les 40",
+              "a": "Un on montre",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Ranger les 40",
+              "a": "Deux on range",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Montrer 3, ranger 37",
+              "a": "Trois on montre",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Virginie repose sa question sur monsieur Moreau. Cette fois, l'assistant ouvre le bon outil : son appareil est réparé depuis mardi.",
+        "Retiens la règle : garde sous les yeux ce qui sert toujours, range le reste avec une bonne étiquette, et retire ce qui ne sert jamais."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "qui": "Virginie",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Où en est monsieur Moreau ?",
+              "a": ""
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "orange",
+              "txt": "Appareil réparé depuis mardi.",
+              "a": "son appareil"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Garde ce qui sert toujours, étiquette le reste, retire l'inutile",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le comptoir, et comment le garder propre toute la journée.",
+        "L'outil dangereux, qu'il valait mieux retirer.",
+        "Et les rayons, quand il faut trouver le bon passage parmi des milliers."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "vers": "contexte-memoire",
+              "titre": "Contexte et mémoire d'un agent long",
+              "quoi": "Le comptoir",
+              "a": "Le comptoir et"
+            },
+            {
+              "g": "cadenas",
+              "c": "rose",
+              "vers": "outils-moindre-privilege",
+              "titre": "Outils et moindre privilège",
+              "quoi": "L'outil dangereux",
+              "a": "L'outil dangereux qu'il"
+            },
+            {
+              "g": "etagere",
+              "c": "turq",
+              "vers": "rag",
+              "titre": "RAG, agentic search ou corpus complet",
+              "quoi": "Les rayons",
+              "a": "Et les rayons"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Apprendre sans croûte"
+        }
+      ]
+    }
+  ]
+}

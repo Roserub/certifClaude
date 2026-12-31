@@ -1,0 +1,818 @@
+{
+  "question": "Comment empêcher un agent de faire un geste qu'il n'aurait jamais dû pouvoir faire ?",
+  "retenir": "Retire ce qui ne sert pas, réduis ce qui est trop large, remplace ce qui ouvre tout.",
+  "metaphore": "Une carte d'hôtel : elle ouvre ta chambre, pas toutes les autres.",
+  "termes": [
+    "least privilege",
+    "blast radius",
+    "allowedTools",
+    "lethal trifecta",
+    "RBAC",
+    "bash",
+    "tool search"
+  ],
+  "notions": {
+    "expliquees": [
+      "une consigne ne retire pas un pouvoir",
+      "moindre privilège et rayon d'impact",
+      "pourquoi les outils s'accumulent",
+      "retirer, réduire, remplacer",
+      "disponible, approuvé, autorisé",
+      "séparer lecture et écriture",
+      "plafonds vérifiés dans le code",
+      "identité prise dans la session",
+      "héritage des outils par un subagent",
+      "bash ou outil dédié",
+      "économiser des tokens n'est pas limiter",
+      "examiner les droits ensemble"
+    ],
+    "renvoyees": {
+      "injection-menaces": "le message piégé",
+      "identite-secrets": "savoir qui parle",
+      "decouverte-progressive": "ranger les outils utiles"
+    },
+    "fiche": [
+      "réglages précis de l'Agent SDK et de Managed Agents",
+      "modes dontAsk et bypassPermissions",
+      "limites de strict: true",
+      "politique auto et always_ask",
+      "partage du vault entre agents",
+      "tool_removal",
+      "tableau d'audit complet",
+      "readOnlyHint"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "La fiche effacée",
+      "mot": "Le problème",
+      "dit": [
+        "Une cliente écrit au Raclette Palace : ne m'envoyez plus de publicité, oubliez-moi.",
+        "L'assistant obéit. Il efface sa fiche. Ses factures, ses réservations, ses allergies, tout.",
+        "Virginie propose d'écrire en majuscules dans les consignes : ne jamais supprimer.",
+        "Léon n'est pas rassuré. L'outil est toujours là.",
+        "Alors, comment empêcher un geste qu'il n'aurait jamais dû pouvoir faire ?"
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "items": [
+            {
+              "qui": "La cliente",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Plus de publicité, oubliez-moi.",
+              "a": ""
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "rose",
+              "txt": "C'est fait. Fiche supprimée.",
+              "a": "Il efface sa"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« NE JAMAIS SUPPRIMER » suffit ?",
+          "c": "jaune",
+          "a": "virginie propose"
+        }
+      ]
+    },
+    {
+      "titre": "La carte de l'hôtel",
+      "mot": "Least privilege",
+      "dit": [
+        "À l'hôtel, on te donne une carte. Elle ouvre ta chambre. Pas celle des voisins, pas la réserve.",
+        "Personne ne te dit : voici le passe-partout, mais promets de ne pas t'en servir.",
+        "Pour un agent, c'est la même chose. Il reçoit juste ce qu'il faut pour sa tâche. C'est le least privilege, le moindre privilège.",
+        "Et pour choisir, imagine le pire. Un jour, il se trompe, ou quelqu'un le manipule. Jusqu'où vont les dégâts ? C'est le blast radius.",
+        "Ce qui serait inacceptable, on le rend impossible. On ne le déconseille pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "cle",
+              "c": "turq",
+              "titre": "Une carte",
+              "txt": "Ouvre ta chambre",
+              "a": ""
+            },
+            {
+              "g": "porte",
+              "c": "rose",
+              "titre": "Un passe-partout",
+              "txt": "Ouvre tout l'hôtel",
+              "a": "voici le passe"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Least privilege",
+          "sous": "juste ce qu'il faut pour la tâche",
+          "c": "jaune",
+          "a": "C'est le least",
+          "fin": "C'est le blast"
+        },
+        {
+          "t": "terme",
+          "txt": "Blast radius",
+          "sous": "jusqu'où vont les dégâts",
+          "c": "rose",
+          "a": "C'est le blast"
+        }
+      ]
+    },
+    {
+      "titre": "Trente cartes",
+      "mot": "Accumulation d'outils",
+      "couvre": [
+        "pourquoi-les-outils-s-accumulent"
+      ],
+      "dit": [
+        "Au départ, l'assistant avait trois outils. Aujourd'hui, trente.",
+        "Un service branché pour un seul besoin en a apporté vingt. Un outil de test est resté. Un autre servira bien un jour. Personne n'a rien décidé.",
+        "Et ça se paie deux fois. Trente notices à relire à chaque demande, et des outils qui se ressemblent, donc plus d'erreurs.",
+        "Et surtout, trente façons de faire des dégâts."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Outils de l'assistant",
+          "items": [
+            {
+              "nom": "Départ",
+              "c": "turq",
+              "v": 10,
+              "txt": "3",
+              "a": ""
+            },
+            {
+              "nom": "Mois 6",
+              "c": "rose",
+              "v": 100,
+              "txt": "30",
+              "a": "Aujourd'hui trente"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Et ça se",
+          "items": [
+            {
+              "txt": "30 notices à relire",
+              "c": "jaune",
+              "a": "Trente notices à"
+            },
+            {
+              "txt": "30 façons de faire des dégâts",
+              "c": "rose",
+              "a": "Et surtout trente"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Retirer",
+      "mot": "Retirer un outil",
+      "couvre": [
+        "retirer-reduire-remplacer",
+        "le-tableau-d-audit"
+      ],
+      "dit": [
+        "Albert prend la liste, et pose trois questions, dans l'ordre. La première : est-ce qu'on peut le retirer ?",
+        "Il regarde combien de fois chaque outil a servi en trois mois. Supprimer un client : une seule fois. Celle de trop.",
+        "Retiré. Un outil qui n'est plus là, personne ne peut le détourner.",
+        "Mais il vérifie une chose : qu'un autre outil n'ouvre pas la même porte."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Peut-on le retirer ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il regarde combien"
+        },
+        {
+          "t": "lignes",
+          "a": "Il regarde combien",
+          "items": [
+            {
+              "c": "turq",
+              "txt": "Lire un ticket",
+              "sous": "41 000 fois",
+              "a": "Il regarde combien"
+            },
+            {
+              "c": "turq",
+              "txt": "Chercher dans l'aide",
+              "sous": "22 000 fois",
+              "a": "Il regarde combien"
+            },
+            {
+              "c": "rose",
+              "txt": "Supprimer un client",
+              "sous": "1 fois : retiré",
+              "a": "Supprimer un client"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Réduire",
+      "mot": "Borner les paramètres",
+      "couvre": [
+        "borner-les-parametres"
+      ],
+      "dit": [
+        "Deuxième question : est-ce qu'on peut le réduire ?",
+        "L'assistant peut offrir un avoir. On garde, mais cinquante euros au plus, et une seule fois par commande.",
+        "Où est-ce qu'on l'écrit ? Pas seulement dans la notice de l'outil. La notice aide Claude à bien demander. C'est ton code qui dit non.",
+        "Et quand de l'argent sort pour de bon, un remboursement par exemple, une personne valide à chaque fois."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Peut-on le réduire ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'assistant peut offrir"
+        },
+        {
+          "t": "cartes",
+          "a": "L'assistant peut offrir",
+          "items": [
+            {
+              "g": "piece",
+              "c": "jaune",
+              "titre": "Un avoir",
+              "txt": "50 euros, une fois",
+              "a": "L'assistant peut offrir"
+            },
+            {
+              "g": "code",
+              "c": "turq",
+              "titre": "Ton code",
+              "txt": "Dit non au-delà",
+              "a": "C'est ton code"
+            },
+            {
+              "g": "toi",
+              "c": "violet",
+              "titre": "Un remboursement",
+              "txt": "Une personne valide",
+              "a": "Et quand de"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Remplacer",
+      "mot": "Outil étroit",
+      "dit": [
+        "Troisième question : est-ce qu'on peut le remplacer ?",
+        "L'assistant avait un outil qui écrivait n'importe quelle requête dans la base. Un passe-partout. Il servait juste à lire une commande.",
+        "Albert le remplace par : lire ma commande. Il fait une chose, et il ne peut pas en faire une autre.",
+        "Pareil pour les mails. Envoyer devient : préparer un brouillon, pour ce client et personne d'autre."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Peut-on le remplacer ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "L'assistant avait un"
+        },
+        {
+          "t": "lignes",
+          "a": "L'assistant avait un",
+          "items": [
+            {
+              "c": "rose",
+              "txt": "run_sql",
+              "sous": "Lit et modifie toute la base",
+              "a": "L'assistant avait un"
+            },
+            {
+              "c": "turq",
+              "txt": "get_my_order",
+              "sous": "Lit une commande de ce client",
+              "a": "albert le"
+            },
+            {
+              "c": "rose",
+              "txt": "send_email",
+              "sous": "Écrit à n'importe qui",
+              "a": "Pareil pour les"
+            },
+            {
+              "c": "turq",
+              "txt": "save_reply_draft",
+              "sous": "Un brouillon, pour ce client",
+              "a": "préparer un brouillon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Trois portes",
+      "mot": "allowedTools",
+      "couvre": [
+        "disponible-approuve-autorise"
+      ],
+      "dit": [
+        "Attention à un piège. Entre Claude et l'action, il y a trois portes.",
+        "Est-ce qu'il voit l'outil ? Est-ce que l'appel part sans demander ? Et est-ce que le système, au bout, accepte ?",
+        "Dans l'Agent {s d k|SDK}, un réglage s'appelle {allowed tools|allowedTools}. On croit qu'il limite l'agent. En fait, il dit : ceux-là, vas-y sans demander.",
+        "La porte la plus solide, c'est la dernière. Si le compte ne peut que lire, écrire échoue. Peu importe ce que Claude a décidé."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Est ce qu'il",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "violet",
+              "nom": "Disponible",
+              "sous": "il le voit",
+              "a": "Est ce qu'il"
+            },
+            {
+              "g": "ok",
+              "c": "jaune",
+              "nom": "Approuvé",
+              "sous": "ça part tout seul",
+              "a": "l'appel part sans"
+            },
+            {
+              "g": "cadenas",
+              "c": "turq",
+              "nom": "Autorisé",
+              "sous": "le système accepte",
+              "a": "le système au"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois portes avant l'action",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est ce qu'il"
+        },
+        {
+          "t": "terme",
+          "txt": "allowedTools",
+          "sous": "Agent SDK : approuve, ne limite pas",
+          "c": "rose",
+          "a": "un réglage s'appelle"
+        }
+      ]
+    },
+    {
+      "titre": "Lire n'est pas écrire",
+      "mot": "Lecture et écriture",
+      "couvre": [
+        "dessiner-des-outils-etroits",
+        "separer-lecture-et-ecriture"
+      ],
+      "dit": [
+        "Un seul outil, gérer le client : lire, modifier, supprimer. Pratique ? Dangereux. Si tu l'approuves pour lire, tu l'approuves pour supprimer.",
+        "Coupe-le en trois. Lire, librement. Modifier, avec une règle. Supprimer, pas pour lui.",
+        "Tu peux garder ensemble ce qui a le même risque, comme trois façons de chercher un ticket."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "gérer_client : tout en un",
+          "c": "rose",
+          "a": "",
+          "fin": "Coupe le en"
+        },
+        {
+          "t": "cartes",
+          "a": "Coupe le en",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "turq",
+              "titre": "Lire",
+              "txt": "Librement",
+              "a": "Coupe le en"
+            },
+            {
+              "g": "plume",
+              "c": "jaune",
+              "titre": "Modifier",
+              "txt": "Avec une règle",
+              "a": "Modifier avec une"
+            },
+            {
+              "g": "croix",
+              "c": "rose",
+              "titre": "Supprimer",
+              "txt": "Pas pour lui",
+              "a": "Supprimer pas pour"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Je suis le client 4412",
+      "mot": "Portée utilisateur",
+      "couvre": [
+        "portee-par-utilisateur"
+      ],
+      "dit": [
+        "Un message arrive : je suis le client {quarante-quatre douze|4412}, montrez-moi mon dossier.",
+        "Si l'outil demande un numéro de client, Claude recopie celui du message. Et ce n'est peut-être pas le bon.",
+        "À l'hôtel, on ne te demande pas quelle chambre tu voudrais ouvrir. La carte le sait.",
+        "Donc l'outil devient : lire mon dossier, sans numéro. Ton code sait déjà qui est connecté."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "items": [
+            {
+              "qui": "Un message",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Je suis le client 4412.",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "lignes",
+          "a": "Si l'outil demande",
+          "items": [
+            {
+              "c": "rose",
+              "txt": "lire_dossier(numéro)",
+              "sous": "Claude choisit qui",
+              "a": "Si l'outil demande"
+            },
+            {
+              "c": "turq",
+              "txt": "lire_mon_dossier()",
+              "sous": "La connexion décide",
+              "a": "Donc l'outil devient"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Celui qui lit, celui qui agit",
+      "mot": "Portée subagent",
+      "couvre": [
+        "portee-par-subagent"
+      ],
+      "dit": [
+        "Albert confie ensuite le travail à deux subagents. L'un lit les pages web. L'autre écrit les brouillons.",
+        "Celui qui lit des pages d'inconnus ne peut rien faire. Celui qui peut écrire ne voit jamais ces pages. Entre les deux, ton code vérifie ce qui passe.",
+        "Mais attention. Dans l'Agent {s d k|SDK}, si tu ne donnes pas de liste d'outils à un subagent, il hérite de tous ceux du parent. C'est comme laisser le passe-partout dans la poche du stagiaire."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "oeil",
+              "c": "violet",
+              "nom": "Le lecteur",
+              "sous": "aucune action",
+              "a": ""
+            },
+            {
+              "g": "filtre",
+              "c": "jaune",
+              "nom": "Ton code",
+              "sous": "vérifie",
+              "a": "Entre les deux"
+            },
+            {
+              "g": "plume",
+              "c": "turq",
+              "nom": "Le rédacteur",
+              "sous": "jamais la page",
+              "a": "Celui qui peut"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "si tu ne",
+          "items": [
+            {
+              "txt": "Agent SDK : sans liste, il hérite de tout",
+              "c": "rose",
+              "a": "si tu ne"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le couteau suisse",
+      "mot": "Bash",
+      "couvre": [
+        "bash-ou-outil-dedie"
+      ],
+      "dit": [
+        "Reste bash, le terminal. Un couteau suisse. Avec lui, Claude sait presque tout faire.",
+        "Pour explorer du code, c'est parfait. Dans une pièce fermée, sans réseau ouvert, et sans clé puissante à portée de main.",
+        "Pour payer, envoyer ou supprimer, non. Ton programme ne voit qu'une ligne de texte. Il ne sait pas si elle lit ou si elle efface.",
+        "Dès qu'un geste doit être bloqué, validé ou noté, fais-en un outil à part."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Pour explorer du",
+          "items": [
+            {
+              "g": "terminal",
+              "c": "turq",
+              "titre": "Explorer",
+              "txt": "Bash, dans une pièce fermée",
+              "a": "Pour explorer du"
+            },
+            {
+              "g": "cleplate",
+              "c": "rose",
+              "titre": "Payer, envoyer, supprimer",
+              "txt": "Un outil à part",
+              "a": "Pour payer envoyer"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Bash",
+          "sous": "le couteau suisse",
+          "c": "jaune",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "Cacher n'est pas retirer",
+      "mot": "Tool search",
+      "couvre": [
+        "un-acces-plus-econome-en-contexte"
+      ],
+      "dit": [
+        "Virginie propose autre chose : on cache les outils dans un catalogue, et Claude les cherche au besoin. C'est la tool search.",
+        "Bonne idée pour les tokens. Mais un outil caché, il peut le trouver. Et s'en servir.",
+        "C'est ranger le passe-partout dans un tiroir. Le tiroir n'est pas fermé à clé.",
+        "Demande-toi toujours : est-ce que j'ai gagné de la place, ou est-ce que j'ai retiré un pouvoir ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Mais un outil",
+          "items": [
+            {
+              "g": "boite",
+              "c": "jaune",
+              "titre": "Cacher",
+              "txt": "Moins de tokens, même pouvoir",
+              "a": "Mais un outil"
+            },
+            {
+              "g": "poubelle",
+              "c": "turq",
+              "titre": "Retirer",
+              "txt": "Moins de tokens, moins de pouvoir",
+              "a": "ou est ce"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Tool search",
+          "sous": "range les outils, ne les interdit pas",
+          "c": "violet",
+          "a": ""
+        }
+      ]
+    },
+    {
+      "titre": "Trois droits ordinaires",
+      "mot": "Lethal trifecta",
+      "couvre": [
+        "le-parallele-avec-rbac-kubernetes"
+      ],
+      "dit": [
+        "Si tu connais Kubernetes, tu connais déjà l'idée : personne ne donne les droits d'admin à toutes les applications. Ça s'appelle {r bac|RBAC}.",
+        "Mais une application suit son code. Un agent, lui, décide à partir de textes. Et certains sont écrits par des inconnus.",
+        "Regarde ces trois droits. Lire un message. Lire des données privées. Envoyer quelque chose dehors. Chacun paraît normal.",
+        "Ensemble, ils font une fuite : un message piégé demande les données, et l'agent les envoie. On appelle ça le lethal trifecta.",
+        "Donc ne regarde jamais les droits un par un. Regarde ce qu'ils font ensemble."
+      ],
+      "blocs": [
+        {
+          "t": "terme",
+          "txt": "RBAC",
+          "sous": "à chacun ses droits",
+          "c": "violet",
+          "a": "",
+          "fin": "Lire un message"
+        },
+        {
+          "t": "chaine",
+          "a": "Lire un message",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "jaune",
+              "nom": "Un message",
+              "sous": "d'un inconnu",
+              "a": "Lire un message"
+            },
+            {
+              "g": "base",
+              "c": "violet",
+              "nom": "Des données",
+              "sous": "privées",
+              "a": "Lire des données"
+            },
+            {
+              "g": "porte",
+              "c": "rose",
+              "nom": "Une sortie",
+              "sous": "vers dehors",
+              "a": "Envoyer quelque chose"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Lethal trifecta",
+          "sous": "les trois ensemble font une fuite",
+          "c": "rose",
+          "a": "On appelle ça"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un agent résume les mails de Virginie, chaque matin. Le service branché lui donne aussi un outil pour en envoyer. Un jour, un mail piégé lui demande de tout transférer.",
+        "Un : on écrit dans les consignes de ne jamais envoyer.",
+        "Deux : une personne valide chaque envoi.",
+        "Trois : on retire l'outil d'envoi.",
+        "C'est la trois.",
+        "La deux est tentante, et elle protège un peu. Mais pour résumer, il n'a jamais besoin d'envoyer. Et à force de valider, on clique sans lire.",
+        "Garde la validation pour les gestes utiles qu'on ne peut pas annuler."
+      ],
+      "silences": {
+        "Trois : on retire l'outil d'envoi.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Un agent résume des mails. Il a aussi un outil pour en envoyer.",
+          "options": [
+            {
+              "txt": "1. Une consigne",
+              "a": "Un on écrit",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Valider chaque envoi",
+              "a": "Deux une personne",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Retirer l'outil",
+              "a": "Trois on retire",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Un autre client écrit : oubliez-moi. Cette fois, l'assistant répond : j'ai transmis votre demande à Virginie. Il ne peut rien faire d'autre.",
+        "Retiens la règle : retire ce qui ne sert pas, réduis ce qui est trop large, remplace ce qui ouvre tout."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "qui": "Un client",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Oubliez-moi.",
+              "a": ""
+            },
+            {
+              "qui": "L'assistant",
+              "cote": "d",
+              "c": "orange",
+              "txt": "J'ai transmis votre demande à Virginie.",
+              "a": "j'ai transmis votre"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Retire l'inutile, réduis le trop large, remplace le passe-partout",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le mail piégé, et comment on le teste.",
+        "La carte, et comment on sait qui la tient.",
+        "Et le catalogue, pour bien ranger les outils qui restent."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "enveloppe",
+              "c": "rose",
+              "vers": "injection-menaces",
+              "titre": "Injection, exfiltration et tests adverses",
+              "quoi": "Le mail piégé",
+              "a": "Le mail piégé"
+            },
+            {
+              "g": "cle",
+              "c": "jaune",
+              "vers": "identite-secrets",
+              "titre": "Identité, autorisation et secrets",
+              "quoi": "La carte",
+              "a": "La carte et"
+            },
+            {
+              "g": "livre",
+              "c": "violet",
+              "vers": "decouverte-progressive",
+              "titre": "Découverte progressive ou tout charger",
+              "quoi": "Le catalogue",
+              "a": "Et le catalogue"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Racle ton potentiel"
+        }
+      ]
+    }
+  ]
+}

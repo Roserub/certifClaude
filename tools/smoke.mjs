@@ -1,15 +1,16 @@
 // Test de fumée dans un vrai navigateur : toutes les pages, sans erreur ni débordement horizontal.
+// « smoke.mjs 0/4 » ne prend qu'une page sur quatre : quatre parts lancées ensemble couvrent tout, plus vite.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
 const pw = createRequire((process.env.NODE_PATH || '/opt/node22/lib/node_modules') + '/')('playwright');
 const url = 'file://' + path.resolve('index.html'); const mods = JSON.parse(fs.readFileSync('content/parts.json')).flatMap((p) => p.modules);
-const b = await pw.chromium.launch(); let bad = 0;
+const b = await pw.chromium.launch(); let bad = 0; const [part, parts] = (process.argv[2] || '0/1').split('/').map(Number);
 // Animations coupées pour mesurer des positions stables, les deux largeurs en parallèle.
 await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
   const p = await b.newPage({ viewport: { width: w, height: hgt }, reducedMotion: 'reduce' }); const err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
   await p.goto(url);
-  for (const r of ['', 'examen', 'programme', 'examens-blancs', 'entrainement', 'flashcards', 'flashcards/serie', 'flashcards/modeles', 'fiches', 'glossaire', 'auto-evaluation', ...mods.map((m) => 'm/' + m)]) {
+  for (const r of ['', 'examen', 'programme', 'examens-blancs', 'entrainement', 'flashcards', 'flashcards/serie', 'flashcards/modeles', 'fiches', 'glossaire', 'auto-evaluation', 'raclette-palace', ...mods.map((m) => 'm/' + m)].filter((_, i) => i % parts === part)) {
     await p.evaluate((x) => { location.hash = '#/' + x; }, r); await p.waitForTimeout(60); if (r.startsWith('m/')) { await p.evaluate(() => document.querySelector('#tout').getAttribute('data-on') || document.querySelector('.cours section:not([hidden])') || document.querySelector('#tout').click()); await p.waitForTimeout(40); }
     const s = await p.evaluate(() => ({ h: document.querySelector('main h1')?.textContent, over: Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main > *, .mod > *, #body > section, .q')].map((x) => x.getBoundingClientRect().right - innerWidth)), labs: [...document.querySelectorAll('.lab')].filter((l) => !l.children.length || l.querySelector('noscript')).length,
       dead: [...document.querySelectorAll('main a[href^="#/m/"]')].filter((a) => { const [, , id, an] = a.getAttribute('href').split('/'); const t = document.getElementById('m-' + id); return !t || (an && an !== 'qcm' && !t.content.getElementById(id + '--' + an)); }).map((a) => a.getAttribute('href')) }));

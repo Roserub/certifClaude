@@ -1,0 +1,841 @@
+{
+  "question": "Rien n'a changé, sauf la facture : pourquoi a-t-elle été multipliée par sept ?",
+  "retenir": "Ce qui ne bouge pas devant, ce qui bouge derrière, et le marque-page juste entre les deux.",
+  "metaphore": "Un marque-page : on reprend la lecture là où rien n'a bougé.",
+  "termes": [
+    "prompt caching",
+    "prefix match",
+    "breakpoint",
+    "TTL",
+    "cache hit rate",
+    "Skill"
+  ],
+  "notions": {
+    "expliquees": [
+      "pourquoi garder la lecture du prompt",
+      "ce que le cache ne change pas",
+      "la règle du préfixe",
+      "l'ordre outils, system, messages",
+      "ce qui fait tout perdre",
+      "où poser le breakpoint, quatre au plus",
+      "un préfixe commun à tous les clients",
+      "prix de l'écriture et de la lecture",
+      "durée de vie et préchauffage",
+      "cache hit rate et panne silencieuse",
+      "diagnostiquer avec les deux compteurs",
+      "ajouter une consigne à la fin",
+      "emballer : tronc commun, Skill, message"
+    ],
+    "renvoyees": {
+      "contexte-memoire": "la conversation qui s'allonge",
+      "cout": "toute la facture",
+      "latence": "l'attente avant la réponse"
+    },
+    "fiche": [
+      "tableau complet de ce qu'un changement invalide",
+      "coefficients de lecture par modèle",
+      "recherche en arrière sur 20 positions",
+      "taille minimale du préfixe",
+      "max_tokens: 0 et ses limites",
+      "requêtes lancées en même temps, workspaces",
+      "objet diagnostics",
+      "defer_loading",
+      "effort par message"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Fois sept",
+      "mot": "Le problème",
+      "dit": [
+        "Lundi matin, Virginie ouvre la facture de l'assistant. Ce que Claude lit coûte sept fois plus cher.",
+        "Même nombre de clients. Même modèle. Mêmes réponses, toujours aussi bonnes.",
+        "Seule autre différence : l'assistant met trois fois plus de temps à commencer à répondre.",
+        "Albert n'a qu'une petite mise à jour à avouer. Il a ajouté une ligne, pour suivre les conversations. Une seule."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Ce que coûte la lecture",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "turq",
+              "v": 14,
+              "txt": "× 1",
+              "a": ""
+            },
+            {
+              "nom": "Lundi",
+              "c": "rose",
+              "v": 100,
+              "txt": "× 7",
+              "a": "Ce que Claude"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Même nombre de",
+          "items": [
+            {
+              "txt": "Mêmes clients, même modèle",
+              "c": "violet",
+              "a": "Même nombre de"
+            },
+            {
+              "txt": "Une ligne ajoutée",
+              "c": "jaune",
+              "a": "Il a ajouté"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Relire le manuel",
+      "mot": "Prompt caching",
+      "couvre": [
+        "le-probleme-que-ca-resout"
+      ],
+      "dit": [
+        "Pour comprendre, imagine un conseiller sans mémoire. À chaque question, il relit tout le manuel de l'hôtel, puis il répond.",
+        "Claude fait pareil : à chaque message, il reçoit de nouveau les consignes, les documents, et la conversation. Et cette lecture se paie.",
+        "Pourtant, le manuel n'a pas changé depuis la question d'avant.",
+        "Alors on glisse un marque-page. Jusqu'ici, c'est déjà lu. La fois suivante, il reprend de là. C'est le prompt caching.",
+        "On gagne sur le prix de la lecture, et sur l'attente avant le premier mot. Mais écrire la réponse prend toujours autant de temps, et coûte pareil."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Le manuel",
+              "sous": "déjà lu",
+              "sousA": "Jusqu'ici c'est déjà",
+              "a": ""
+            },
+            {
+              "g": "question",
+              "c": "turq",
+              "nom": "La question",
+              "sous": "nouvelle",
+              "a": "À chaque question"
+            },
+            {
+              "g": "plume",
+              "c": "orange",
+              "nom": "La réponse",
+              "sous": "même prix, même temps",
+              "sousA": "Mais écrire la",
+              "a": "puis il répond"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Prompt caching",
+          "sous": "reprendre la lecture au marque-page",
+          "c": "jaune",
+          "a": "C'est le prompt"
+        }
+      ]
+    },
+    {
+      "titre": "Une virgule en page un",
+      "mot": "Prefix match",
+      "couvre": [
+        "la-regle-du-prefixe"
+      ],
+      "dit": [
+        "Mais ce marque-page est très strict. Il ne tient que si toutes les pages d'avant sont exactement les mêmes. Au caractère près.",
+        "Change une virgule en page trente : les vingt-neuf premières restent lues.",
+        "Change une virgule en page un : tout est à relire. Le livre entier.",
+        "C'est le prefix match. Seul le début identique compte.",
+        "Et le pire à mettre en page un, c'est l'heure. Nous sommes le lundi, il est {neuf heures quatre et sept secondes|9 h 04 min 07 s}. Une seconde plus tard, le marque-page ne vaut plus rien."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "titre": "Une virgule en page 30",
+          "a": "Change une virgule en page trente",
+          "fin": "Change une virgule en page un",
+          "items": [
+            {
+              "txt": "déjà lu",
+              "v": 72,
+              "c": "turq",
+              "a": "Change une virgule en page trente"
+            },
+            {
+              "txt": "à relire",
+              "v": 28,
+              "c": "rose",
+              "a": "Change une virgule en page trente"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Un marque-page très strict",
+          "c": "jaune",
+          "a": "",
+          "fin": "Change une virgule en page trente"
+        },
+        {
+          "t": "parts",
+          "titre": "Une virgule en page 1",
+          "a": "Change une virgule en page un",
+          "items": [
+            {
+              "txt": "tout est à relire",
+              "v": 100,
+              "c": "rose",
+              "a": "Change une virgule en page un"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Prefix match",
+          "sous": "seul le début identique est repris",
+          "c": "jaune",
+          "a": "C'est le prefix"
+        }
+      ]
+    },
+    {
+      "titre": "L'ordre des pages",
+      "mot": "Invalidation",
+      "couvre": [
+        "ce-qu-un-changement-invalide"
+      ],
+      "dit": [
+        "Et l'ordre des pages, ce n'est pas toi qui le choisis. Claude lit toujours les outils d'abord, puis le system prompt, puis les messages.",
+        "Donc, si tu ajoutes un outil en cours de route, tu touches à la page un. Tout est perdu.",
+        "Si tu modifies le system prompt, les outils restent lus, mais toute la conversation est à relire.",
+        "Et si tu ajoutes un message à la fin, rien n'est perdu.",
+        "Un dernier cas : changer de modèle. Là, c'est un autre lecteur. Il n'a jamais ouvert ton livre."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Dans quel ordre lit-il ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Claude lit toujours"
+        },
+        {
+          "t": "chaine",
+          "a": "Claude lit toujours",
+          "items": [
+            {
+              "g": "outils",
+              "c": "rose",
+              "nom": "Outils",
+              "sous": "on y touche : tout est perdu",
+              "sousA": "Tout est perdu",
+              "a": "Claude lit toujours"
+            },
+            {
+              "g": "panneau",
+              "c": "jaune",
+              "nom": "System prompt",
+              "sous": "la suite est perdue",
+              "sousA": "Si tu modifies",
+              "a": "puis le system"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Messages",
+              "sous": "à la fin : rien n'est perdu",
+              "sousA": "Et si tu ajoutes",
+              "a": "puis les messages"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Un dernier cas",
+          "items": [
+            {
+              "txt": "Autre modèle : un lecteur qui repart de zéro",
+              "c": "violet",
+              "a": "Un dernier cas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Où glisser le marque-page",
+      "mot": "Breakpoint",
+      "couvre": [
+        "ou-placer-les-breakpoints"
+      ],
+      "dit": [
+        "Reste à poser le marque-page. Son vrai nom, c'est un breakpoint. Tu en as quatre au plus.",
+        "Dans une conversation qui s'allonge, laisse l'API faire : elle le pose à la fin, et l'avance à chaque message.",
+        "Mais prends un manuel, suivi d'une question différente à chaque fois. Si le marque-page est après la question, il garde un livre que personne ne rouvrira. Tu paies pour le poser, et il ne sert jamais.",
+        "Mets-le juste avant la question, là où s'arrête ce qui est stable."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Où le glisser ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "c'est un breakpoint"
+        },
+        {
+          "t": "parts",
+          "titre": "Marque-page à la fin : jamais relu",
+          "a": "Si le marque page",
+          "fin": "Mets le juste",
+          "items": [
+            {
+              "txt": "manuel",
+              "v": 70,
+              "c": "violet",
+              "a": "Si le marque page"
+            },
+            {
+              "txt": "question",
+              "v": 24,
+              "c": "turq",
+              "a": "Si le marque page"
+            },
+            {
+              "txt": "",
+              "v": 6,
+              "c": "rose",
+              "a": "Si le marque page"
+            }
+          ]
+        },
+        {
+          "t": "parts",
+          "titre": "Marque-page avant la question",
+          "a": "Mets le juste",
+          "items": [
+            {
+              "txt": "manuel",
+              "v": 70,
+              "c": "violet",
+              "a": "Mets le juste"
+            },
+            {
+              "txt": "",
+              "v": 6,
+              "c": "jaune",
+              "a": "Mets le juste"
+            },
+            {
+              "txt": "question",
+              "v": 24,
+              "c": "turq",
+              "a": "Mets le juste"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Breakpoint",
+          "sous": "le marque-page, 4 au plus",
+          "c": "jaune",
+          "a": "c'est un breakpoint"
+        }
+      ]
+    },
+    {
+      "titre": "Cinq mille livres",
+      "mot": "Cache partagé",
+      "dit": [
+        "Albert avait déjà fait une erreur du même genre. Son system prompt commençait par : tu parles à madame Dupont.",
+        "C'est poli. Mais avec cinq mille clients, ça fait cinq mille livres différents. Personne ne profite du marque-page des autres.",
+        "Il a mis le nom dans le message, tout à la fin. Et il n'y a plus qu'un seul livre, pour tout le monde.",
+        "Pareil avec les options. Un bout de consigne pour les abonnés, un autre pour les professionnels : à quatre options, tu as déjà seize livres."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Mais avec cinq",
+          "large": true,
+          "titre": "Le nom au début, ou à la fin : livres différents",
+          "items": [
+            {
+              "nom": "Début",
+              "c": "rose",
+              "v": 100,
+              "txt": "5 000",
+              "a": "Mais avec cinq"
+            },
+            {
+              "nom": "Fin",
+              "c": "turq",
+              "v": 1,
+              "txt": "1",
+              "a": "Et il n'y"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "« Tu parles à Mme Dupont »",
+          "c": "jaune",
+          "a": "",
+          "fin": "Mais avec cinq"
+        },
+        {
+          "t": "pastilles",
+          "a": "Pareil avec les",
+          "items": [
+            {
+              "txt": "4 options = 16 livres",
+              "c": "rose",
+              "a": "Pareil avec les"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Une avance, puis des remises",
+      "mot": "Gain du cache",
+      "couvre": [
+        "combien-ca-rapporte"
+      ],
+      "dit": [
+        "Et ça rapporte combien ? Poser le marque-page coûte un peu plus cher qu'une lecture normale : un quart en plus.",
+        "Reprendre au marque-page coûte dix fois moins. Parfois vingt, ou quarante, selon le modèle.",
+        "Fais le compte sur deux questions. Sans rien : deux lectures pleines. Avec : une un peu plus chère, puis presque rien.",
+        "C'est rentable dès la deuxième question. À condition qu'il y en ait une deuxième."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "",
+          "large": true,
+          "titre": "Prix de la lecture (1 = plein tarif)",
+          "items": [
+            {
+              "nom": "Normale",
+              "c": "violet",
+              "v": 80,
+              "txt": "1",
+              "a": ""
+            },
+            {
+              "nom": "Poser",
+              "c": "rose",
+              "v": 100,
+              "txt": "1,25",
+              "a": "Poser le marque"
+            },
+            {
+              "nom": "Reprise",
+              "c": "turq",
+              "v": 8,
+              "txt": "0,1",
+              "a": "Reprendre au marque"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Fais le compte",
+          "items": [
+            {
+              "txt": "Deux questions sans : 2",
+              "c": "violet",
+              "a": "Sans rien deux"
+            },
+            {
+              "txt": "Deux questions avec : 1,35",
+              "c": "turq",
+              "a": "Avec une un"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Cinq minutes",
+      "mot": "TTL",
+      "couvre": [
+        "choisir-la-duree-de-vie"
+      ],
+      "dit": [
+        "Parce que le marque-page ne reste pas éternellement. Au bout de cinq minutes sans lecture, il tombe. Cette durée, c'est le TTL.",
+        "Chaque lecture remet le minuteur à zéro. Tant que les clients écrivent, il tient tout seul.",
+        "S'ils écrivent toutes les vingt minutes, prends la version d'une heure. Poser coûte alors le double, et c'est rentable à partir de trois questions.",
+        "Et avant l'ouverture de la réception, tu peux envoyer une demande sans réponse, juste pour poser le marque-page. Le premier client n'attendra pas."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Il ne tient pas toujours",
+          "c": "jaune",
+          "a": "",
+          "fin": "Au bout de"
+        },
+        {
+          "t": "cartes",
+          "a": "Au bout de",
+          "items": [
+            {
+              "g": "sablier",
+              "c": "turq",
+              "titre": "5 minutes",
+              "txt": "Rentable à 2 questions",
+              "a": "Au bout de"
+            },
+            {
+              "g": "horloge",
+              "c": "violet",
+              "titre": "1 heure",
+              "txt": "Rentable à 3 questions",
+              "a": "S'ils écrivent toutes"
+            },
+            {
+              "g": "soleil",
+              "c": "jaune",
+              "titre": "Avant l'ouverture",
+              "txt": "Une demande sans réponse",
+              "a": "Et avant l'ouverture"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "TTL",
+          "sous": "le minuteur, remis à zéro à chaque lecture",
+          "c": "jaune",
+          "a": "c'est le TTL"
+        }
+      ]
+    },
+    {
+      "titre": "La panne sans bruit",
+      "mot": "Cache hit rate",
+      "couvre": [
+        "quand-le-cache-ne-marche-pas"
+      ],
+      "dit": [
+        "Revenons au mystère. Quand le marque-page ne marche plus, personne ne te prévient. Pas d'erreur, pas d'alerte. Juste la facture.",
+        "Il faut donc surveiller un chiffre : la part de ce que Claude lit au marque-page. C'est le cache hit rate.",
+        "Pour un agent qui enchaîne les étapes, vise au moins quatre-vingts pour cent. Le Raclette Palace était à {quatre-vingt-douze|92}. Depuis lundi : zéro.",
+        "Méfie-toi du compteur {input tokens|input_tokens}. Il ne montre que ce qui n'est pas en cache, donc il a l'air tout petit quand tout va bien."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "le raclette",
+          "large": true,
+          "titre": "Part lue au marque-page",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "turq",
+              "v": 92,
+              "txt": "92 %",
+              "a": "le raclette"
+            },
+            {
+              "nom": "Lundi",
+              "c": "rose",
+              "v": 1,
+              "txt": "0 %",
+              "a": "Depuis lundi zéro"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Aucune erreur. Juste la facture.",
+          "c": "jaune",
+          "a": "",
+          "fin": "C'est le cache"
+        },
+        {
+          "t": "terme",
+          "txt": "Cache hit rate",
+          "sous": "agent : vise au moins 80 %",
+          "c": "jaune",
+          "a": "C'est le cache"
+        }
+      ]
+    },
+    {
+      "titre": "La ligne coupable",
+      "mot": "Diagnostic du cache",
+      "dit": [
+        "Albert regarde deux compteurs, sur chaque demande.",
+        "Écrit dans le cache : quarante mille tokens. Lu depuis le cache : zéro.",
+        "Il pose donc un marque-page à chaque fois, et personne ne le reprend. Quelque chose change tout en haut.",
+        "Il compare deux demandes, côte à côte. Et en première ligne, il voit : session, sept f trois a. Sur l'autre : session, neuf c un.",
+        "C'était sa petite ligne. Un numéro différent par conversation, collé en page un.",
+        "Il la déplace derrière le marque-page. La facture retombe le jour même."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Deux compteurs à lire",
+          "c": "jaune",
+          "a": "",
+          "fin": "Écrit dans le"
+        },
+        {
+          "t": "fil",
+          "a": "Et en première",
+          "items": [
+            {
+              "qui": "Demande 1",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Session : 7f3a… puis 40 000 tokens de consignes",
+              "a": "Et en première"
+            },
+            {
+              "qui": "Demande 2",
+              "cote": "g",
+              "c": "rose",
+              "txt": "Session : 9c1… puis 40 000 tokens de consignes",
+              "a": "Sur l'autre session"
+            }
+          ]
+        },
+        {
+          "t": "barres",
+          "a": "Écrit dans le",
+          "fin": "Et en première",
+          "large": true,
+          "titre": "À chaque demande",
+          "items": [
+            {
+              "nom": "Écrit",
+              "c": "rose",
+              "v": 100,
+              "txt": "40 000",
+              "a": "Écrit dans le"
+            },
+            {
+              "nom": "Lu",
+              "c": "turq",
+              "v": 1,
+              "txt": "0",
+              "a": "Lu depuis le"
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Il la déplace",
+          "items": [
+            {
+              "txt": "Le numéro passe derrière le marque-page",
+              "c": "turq",
+              "a": "Il la déplace"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Ajouter sans déchirer",
+      "mot": "Modifier la consigne",
+      "couvre": [
+        "modifier-une-consigne-sans-perdre-le-cache",
+        "emballer-pour-reutiliser"
+      ],
+      "dit": [
+        "Et si une consigne doit vraiment changer, en pleine conversation ? Ne corrige pas la page un. Ajoute une note à la fin. Beaucoup de modèles récents acceptent un message system à cet endroit.",
+        "Pour tout ranger, demande-toi à quel rythme chaque chose bouge.",
+        "Ce qui sert à tout le monde et ne change jamais va devant.",
+        "Une procédure qui ne sert qu'une fois sur vingt va dans une Skill : un chapitre à part, que Claude ouvre au besoin, et qui s'ajoute à la fin.",
+        "Et ce qui change à chaque message reste dans le message."
+      ],
+      "blocs": [
+        {
+          "t": "chaine",
+          "a": "Ce qui sert",
+          "items": [
+            {
+              "g": "livre",
+              "c": "violet",
+              "nom": "Devant",
+              "sous": "commun, jamais modifié",
+              "a": "Ce qui sert"
+            },
+            {
+              "g": "dossier",
+              "c": "jaune",
+              "nom": "Skill",
+              "sous": "ouverte au besoin",
+              "a": "Une procédure qui"
+            },
+            {
+              "g": "toi",
+              "c": "turq",
+              "nom": "Message",
+              "sous": "ce qui bouge",
+              "a": "Et ce qui"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Ne corrige pas la page 1, ajoute à la fin",
+          "c": "jaune",
+          "a": "",
+          "fin": "Ce qui sert"
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Un assistant lit un contrat de trente mille tokens. Le prompt commence par la date et l'heure, puis vient le contrat, puis la question. Une question arrive chaque minute. Et le cache n'est jamais relu.",
+        "Un : on passe la durée du cache à une heure.",
+        "Deux : on ajoute trois breakpoints.",
+        "Trois : on déplace l'heure après le contrat, à côté de la question.",
+        "C'est la trois.",
+        "La durée d'une heure est tentante. Mais les questions arrivent chaque minute : le marque-page n'a pas le temps de tomber. Il ne correspond jamais.",
+        "Et trois marque-pages de plus, dans un livre dont la page un change, ça fait quatre marque-pages perdus."
+      ],
+      "silences": {
+        "Trois : on déplace l'heure après le contrat, à côté de la question.": 4
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Heure, puis contrat, puis question. Une question par minute. Le cache n'est jamais relu.",
+          "options": [
+            {
+              "txt": "1. Une durée d'une heure",
+              "a": "Un on passe",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Trois breakpoints de plus",
+              "a": "Deux on ajoute",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. L'heure après le contrat",
+              "a": "Trois on déplace",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Albert a gardé une habitude : un test envoie deux fois la même demande. Si la deuxième ne lit rien dans le cache, la mise à jour ne part pas.",
+        "Retiens la règle : ce qui ne bouge pas devant, ce qui bouge derrière, et le marque-page juste entre les deux."
+      ],
+      "blocs": [
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Retiens la",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "violet",
+              "nom": "Deux fois la même",
+              "a": ""
+            },
+            {
+              "g": "ok",
+              "c": "turq",
+              "nom": "La 2e lit le cache",
+              "a": "Si la deuxième"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Le stable devant, le variable derrière, la marque entre les deux",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Le livre qui grossit, message après message.",
+        "La facture de Virginie, ligne par ligne.",
+        "Et l'attente, avant le premier mot."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "pile",
+              "c": "violet",
+              "vers": "contexte-memoire",
+              "titre": "Contexte et mémoire d'un agent long",
+              "quoi": "Le livre qui grossit",
+              "a": "Le livre qui"
+            },
+            {
+              "g": "piece",
+              "c": "jaune",
+              "vers": "cout",
+              "titre": "Le coût d'une flotte d'agents",
+              "quoi": "La facture de Virginie",
+              "a": "la facture"
+            },
+            {
+              "g": "horloge",
+              "c": "turq",
+              "vers": "latence",
+              "titre": "La latence, du premier token à la tâche finie",
+              "quoi": "L'attente avant le premier mot",
+              "a": "Et l'attente avant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Cultive ton poêlon"
+        }
+      ]
+    }
+  ]
+}

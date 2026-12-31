@@ -1,0 +1,1126 @@
+{
+  "question": "Comment voir une panne avant les clients, quand tout est vert ?",
+  "retenir": "Mesure si le client a eu ce qu'il voulait, alerte sur la vitesse à laquelle tu perds, et compte avant de conclure.",
+  "metaphore": "Un tableau de bord de voiture qui montre la vitesse, mais pas la direction.",
+  "termes": [
+    "SLI",
+    "refusal",
+    "SLO",
+    "budget d'erreur",
+    "burn rate",
+    "mélange de trafic",
+    "dérive",
+    "baseline",
+    "sondes",
+    "cohorte",
+    "lift"
+  ],
+  "notions": {
+    "expliquees": [
+      "panne qui répond 200",
+      "SLI par étage",
+      "coût par tâche réussie",
+      "refusal compté à part",
+      "SLO, budget d'erreur, burn rate",
+      "alerte à deux fenêtres",
+      "qualité mesurée sur un échantillon",
+      "trois vues, un responsable par alerte",
+      "mélange de trafic",
+      "segment caché",
+      "dérive et régression",
+      "signaux de comportement et baseline",
+      "sondes à réponse connue, canary",
+      "trafic faible",
+      "usage anormal et clé volée",
+      "échantillon au hasard contre orienté échec",
+      "cohortes et lift",
+      "échecs évitables et gravité",
+      "ce qu'une trace seule cache",
+      "règle de trois"
+    ],
+    "renvoyees": {
+      "telemetrie": "d'où viennent les chiffres",
+      "incidents": "quand l'alerte sonne",
+      "juge-llm": "noter la qualité"
+    },
+    "fiche": [
+      "tableau des SLI et pièges",
+      "trois seuils du SRE Workbook",
+      "burn rate maximal",
+      "head, tail, stratifié",
+      "traceparent et ParentBased",
+      "decision_wait",
+      "taxonomie et étiquetage par un modèle",
+      "repondération"
+    ]
+  },
+  "plans": [
+    {
+      "titre": "Onze jours",
+      "mot": "Le problème",
+      "couvre": [
+        "pourquoi-tes-tableaux-de-bord-restent-verts"
+      ],
+      "dit": [
+        "Un lundi, l'assistant du Raclette Palace cesse de recevoir les nouveaux tarifs. Personne ne le remarque.",
+        "Il continue à répondre. Vite, poliment, sans erreur. Mais avec les anciens prix. Pendant onze jours.",
+        "Sur l'écran d'Albert, tout était vert. Disponible. Rapide. Pas cher.",
+        "Alors, comment voir une panne avant les clients, quand tout est vert ?"
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Il continue à",
+          "items": [
+            {
+              "g": "etiquette",
+              "c": "rose",
+              "titre": "Les clients",
+              "txt": "Anciens prix, 11 jours",
+              "a": "Il continue à"
+            },
+            {
+              "g": "ecran",
+              "c": "turq",
+              "titre": "L'écran d'Albert",
+              "txt": "Disponible, rapide, pas cher",
+              "a": "sur l"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Personne ne remarque rien",
+          "c": "jaune",
+          "a": "",
+          "fin": "Il continue à"
+        },
+        {
+          "t": "gros",
+          "txt": "Tout est vert. Et pourtant ?",
+          "c": "jaune",
+          "a": "Alors comment voir"
+        }
+      ]
+    },
+    {
+      "titre": "La vitesse, pas la direction",
+      "mot": "Signaux de qualité",
+      "dit": [
+        "Imagine une voiture. Le compteur dit cent dix. Le moteur est à bonne température. Le réservoir est plein. Tout va bien.",
+        "Sauf que tu voulais aller à Marseille, et que tu roules vers Lille.",
+        "Le tableau de bord mesure si la voiture roule. Pas si elle va au bon endroit.",
+        "Avec Claude, c'est pareil. Une réponse inventée arrive à l'heure, et sans erreur."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "turq",
+              "titre": "La vitesse",
+              "txt": "110, tout va bien",
+              "a": ""
+            },
+            {
+              "g": "boussole",
+              "c": "rose",
+              "titre": "La direction",
+              "txt": "Lille, au lieu de Marseille",
+              "a": "Sauf que tu"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Elle roule. Mais vers où ?",
+          "c": "jaune",
+          "a": "Le tableau de"
+        }
+      ]
+    },
+    {
+      "titre": "Que veut dire « bon » ?",
+      "mot": "SLI",
+      "couvre": [
+        "choisir-ses-sli"
+      ],
+      "dit": [
+        "Il faut donc de nouveaux cadrans. Un cadran qui compte les bons résultats s'appelle un SLI. Et c'est toi qui décides ce que veut dire bon.",
+        "Le client a-t-il eu une réponse entière, et pas coupée ? Son problème est-il réglé ? La réponse vient-elle d'un vrai document ?",
+        "Et compte à part les refus de Claude, les refusal. Pour ton serveur, un refus poli est un succès.",
+        "Ne demande pas à Claude s'il a réussi. Va voir si le remboursement existe."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le client a",
+          "items": [
+            {
+              "g": "texte",
+              "c": "turq",
+              "titre": "Entière ?",
+              "txt": "Pas coupée",
+              "a": "Le client a"
+            },
+            {
+              "g": "ok",
+              "c": "jaune",
+              "titre": "Réglé ?",
+              "txt": "Le problème du client",
+              "a": "Son problème est"
+            },
+            {
+              "g": "livre",
+              "c": "violet",
+              "titre": "Sourcée ?",
+              "txt": "Un vrai document",
+              "a": "La réponse vient"
+            },
+            {
+              "g": "pause",
+              "c": "rose",
+              "titre": "Refusal",
+              "txt": "Compté à part",
+              "a": "Et compte à"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "SLI",
+          "sous": "le cadran qui compte les bons résultats",
+          "c": "jaune",
+          "a": "s'appelle un SLI"
+        },
+        {
+          "t": "gros",
+          "txt": "De nouveaux cadrans",
+          "c": "jaune",
+          "a": "",
+          "fin": "Le client a"
+        }
+      ]
+    },
+    {
+      "titre": "Le moins cher coûte plus",
+      "mot": "Coût par réussite",
+      "dit": [
+        "Même le prix peut tromper. La version A coûte quatre centimes par demande. La version B, cinq. On prend A ?",
+        "A réussit sept fois sur dix. B, dix-neuf fois sur vingt. Et une demande ratée, tu l'as payée quand même.",
+        "Donc divise par les réussites. A revient à presque six centimes. B, à un peu plus de cinq. B est la moins chère."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Donc divise par",
+          "large": true,
+          "titre": "Prix d'une réussite",
+          "items": [
+            {
+              "nom": "A",
+              "c": "rose",
+              "v": 95,
+              "txt": "0,057 $",
+              "a": "A revient à"
+            },
+            {
+              "nom": "B",
+              "c": "turq",
+              "v": 88,
+              "txt": "0,053 $",
+              "a": "B à un"
+            }
+          ]
+        },
+        {
+          "t": "cartes",
+          "a": "",
+          "fin": "Donc divise par",
+          "items": [
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "A : 4 centimes",
+              "txt": "Réussit 70 fois sur 100",
+              "a": ""
+            },
+            {
+              "g": "piece",
+              "c": "turq",
+              "titre": "B : 5 centimes",
+              "txt": "Réussit 95 fois sur 100",
+              "a": "La version B"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "On divise par les réussites",
+          "c": "jaune",
+          "a": "Donc divise par"
+        }
+      ]
+    },
+    {
+      "titre": "Le réservoir d'erreurs",
+      "mot": "Budget d'erreur",
+      "couvre": [
+        "slo-budget-d-erreur-et-burn-rate"
+      ],
+      "dit": [
+        "Zéro erreur, ça n'existe pas. Alors on fixe un objectif : quatre-vingt-dix-neuf réussites sur cent. C'est le SLO.",
+        "Ce qui reste, c'est un réservoir. Sur un mois, tu as le droit à trois mille échecs. C'est ton budget d'erreur.",
+        "La question n'est pas : y a-t-il une fuite ? Mais : à quelle vitesse ça coule ? C'est le burn rate.",
+        "À un, le réservoir tient tout juste le mois. À quatorze, il est vide en deux jours. Là, on réveille quelqu'un. À deux, un ticket suffit."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "À un le",
+          "large": true,
+          "titre": "Le réservoir tient",
+          "items": [
+            {
+              "nom": "À 1",
+              "c": "turq",
+              "v": 100,
+              "txt": "30 jours",
+              "a": "À un le"
+            },
+            {
+              "nom": "À 2",
+              "c": "jaune",
+              "v": 50,
+              "txt": "15 jours",
+              "a": "À deux un"
+            },
+            {
+              "nom": "À 14",
+              "c": "rose",
+              "v": 7,
+              "txt": "2 jours",
+              "a": "À quatorze il"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "SLO",
+          "sous": "l'objectif : 99 sur 100",
+          "c": "jaune",
+          "a": "C'est le SLO",
+          "fin": "C'est ton budget"
+        },
+        {
+          "t": "terme",
+          "txt": "Budget d'erreur",
+          "sous": "3 000 échecs par mois",
+          "c": "jaune",
+          "a": "C'est ton budget",
+          "fin": "C'est le burn"
+        },
+        {
+          "t": "terme",
+          "txt": "Burn rate",
+          "sous": "la vitesse de la fuite",
+          "c": "jaune",
+          "a": "C'est le burn"
+        },
+        {
+          "t": "gros",
+          "txt": "Un réservoir d'erreurs",
+          "c": "jaune",
+          "a": "",
+          "fin": "À un le"
+        }
+      ]
+    },
+    {
+      "titre": "Une alarme calme",
+      "mot": "Alerte burn rate",
+      "dit": [
+        "Une bonne alarme regarde deux montres. Une longue : est-ce que ça dure depuis une heure ? Et une courte : est-ce que ça continue, là, maintenant ?",
+        "Si les deux disent oui, elle sonne. Un petit pic de trente secondes ne réveille personne. Et quand c'est réparé, elle se tait vite.",
+        "Un piège : certaines alarmes ne peuvent jamais sonner. Si ton objectif est de neuf sur dix, et que tout tombe en panne, la fuite ne dépasse pas dix. Une alarme réglée à quatorze restera muette. Refais toujours le calcul."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "",
+          "items": [
+            {
+              "g": "horloge",
+              "c": "violet",
+              "titre": "La montre longue",
+              "txt": "Depuis une heure ?",
+              "a": "Une longue est"
+            },
+            {
+              "g": "sablier",
+              "c": "turq",
+              "titre": "La montre courte",
+              "txt": "Encore maintenant ?",
+              "a": "Et une courte"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Deux montres",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un piège certaines"
+        },
+        {
+          "t": "pastilles",
+          "a": "Un piège certaines",
+          "items": [
+            {
+              "txt": "Objectif 9 sur 10 : maximum 10",
+              "c": "orange",
+              "a": "Si ton objectif"
+            },
+            {
+              "txt": "Alarme à 14 : muette",
+              "c": "rose",
+              "a": "Une alarme réglée"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Le thermomètre qui tremble",
+      "mot": "Métrique de qualité",
+      "couvre": [
+        "ce-qui-change-avec-une-metrique-de-qualite"
+      ],
+      "dit": [
+        "La qualité, elle, se mesure sur quelques réponses seulement, notées par un juge. Donc le thermomètre tremble un peu.",
+        "La vraie valeur est quatre-vingt-quinze. Une heure, tu lis quatre-vingt-seize. L'heure d'après, quatre-vingt-treize. Rien n'a changé.",
+        "Si tu sonnes dès qu'on passe sous quatre-vingt-quatorze, ça sonne une heure sur cinq. Pour rien.",
+        "Alors on regarde sur douze heures, pas sur une. Et la qualité ouvre un ticket de jour. La nuit, on ne réveille que pour ce qui est sûr."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "La vraie valeur",
+          "large": true,
+          "titre": "La même qualité, mesurée",
+          "items": [
+            {
+              "nom": "Vraie",
+              "c": "violet",
+              "v": 95,
+              "txt": "95",
+              "a": "La vraie valeur"
+            },
+            {
+              "nom": "9 h",
+              "c": "turq",
+              "v": 96,
+              "txt": "96",
+              "a": "Une heure tu"
+            },
+            {
+              "nom": "10 h",
+              "c": "orange",
+              "v": 93,
+              "txt": "93",
+              "a": "L'heure d'après"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le thermomètre tremble",
+          "c": "jaune",
+          "a": "",
+          "fin": "La vraie valeur"
+        },
+        {
+          "t": "pastilles",
+          "a": "Alors on regarde",
+          "items": [
+            {
+              "txt": "Douze heures, pas une",
+              "c": "jaune",
+              "a": "Alors on regarde"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "L'alarme qu'on n'écoute plus",
+      "mot": "Tableaux de bord",
+      "couvre": [
+        "trois-vues-et-une-decision-derriere-chaque-alerte"
+      ],
+      "dit": [
+        "Ton écran répond à trois questions, dans trois pages. Est-ce que ça marche ? Est-ce que c'est bon ? Où part l'argent ?",
+        "Sur chaque courbe, trace un trait à chaque changement : nouvelles consignes, nouveau modèle. Tu verras tout de suite ce qui a fait tomber la ligne.",
+        "Et chaque alarme a un nom : celui de la personne qui s'en occupe. Avec le premier geste à faire.",
+        "L'alarme de voiture qui hurle tous les soirs, plus personne ne se lève. Celle qui a sonné quarante fois pour rien, éteins-la."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Est ce que",
+          "items": [
+            {
+              "g": "jauge",
+              "c": "turq",
+              "titre": "Santé",
+              "txt": "Ça marche ?",
+              "a": "Est ce que"
+            },
+            {
+              "g": "etoile",
+              "c": "jaune",
+              "titre": "Qualité",
+              "txt": "C'est bon ?",
+              "a": "Est ce que c'est"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "Coût",
+              "txt": "Où part l'argent ?",
+              "a": "Où part l'argent"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Trois questions, trois pages",
+          "c": "jaune",
+          "a": "",
+          "fin": "Est ce que"
+        },
+        {
+          "t": "pastilles",
+          "a": "Et chaque alarme",
+          "items": [
+            {
+              "txt": "Une alarme = un nom + un geste",
+              "c": "jaune",
+              "a": "Et chaque alarme"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "Une baisse sans panne",
+      "mot": "Mélange de trafic",
+      "couvre": [
+        "detecter-la-derive-et-la-regression",
+        "d-abord-verifier-le-melange"
+      ],
+      "dit": [
+        "La courbe baisse. De presque quatre-vingt-douze à quatre-vingt-huit. Albert veut tout annuler. Attends.",
+        "Regarde qui a écrit cette semaine. D'habitude, une question sur dix est difficile. Cette semaine, deux sur dix.",
+        "L'assistant réussit toujours aussi bien les faciles, et toujours aussi bien les difficiles. Il en a juste reçu plus de difficiles. C'est le mélange de trafic.",
+        "L'inverse existe. Un petit pays s'effondre de moitié, et la moyenne bouge à peine. Donc regarde toujours groupe par groupe."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "D'habitude une question",
+          "titre": "Semaine 1",
+          "items": [
+            {
+              "txt": "Faciles",
+              "v": 90,
+              "c": "turq",
+              "a": "D'habitude une question"
+            },
+            {
+              "txt": "10",
+              "v": 10,
+              "c": "orange",
+              "a": "D'habitude une question"
+            }
+          ]
+        },
+        {
+          "t": "parts",
+          "a": "Cette semaine deux",
+          "titre": "Semaine 2",
+          "items": [
+            {
+              "txt": "Faciles",
+              "v": 80,
+              "c": "turq",
+              "a": "Cette semaine deux"
+            },
+            {
+              "txt": "20",
+              "v": 20,
+              "c": "orange",
+              "a": "Cette semaine deux"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "92 → 88 : une panne ?",
+          "c": "rose",
+          "a": "",
+          "fin": "D'habitude une question"
+        },
+        {
+          "t": "terme",
+          "txt": "Mélange de trafic",
+          "sous": "ce ne sont plus les mêmes questions",
+          "c": "jaune",
+          "a": "C'est le mélange"
+        }
+      ]
+    },
+    {
+      "titre": "Ce qui bouge tout seul",
+      "mot": "Dérive",
+      "couvre": [
+        "des-signaux-de-comportement-peu-chers-et-rapides"
+      ],
+      "dit": [
+        "Parfois, tu n'as rien touché, et ça se dégrade quand même. Un document a été réécrit, les gens posent d'autres questions. C'est la dérive.",
+        "Pour la voir tôt, regarde des choses simples. Les réponses raccourcissent ? Il cite moins ses sources ? Il passe plus souvent la main à un humain ?",
+        "Un lundi normal, quatre réponses sur cent sont sans source. Ce lundi, neuf. Aucune erreur nulle part, et pourtant quelque chose a changé.",
+        "Mais pour savoir que neuf, c'est beaucoup, il faut connaître ton lundi normal. C'est la baseline. Mesure-la pendant quelques semaines calmes."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Un lundi normal",
+          "large": true,
+          "titre": "Réponses sans source, sur 100",
+          "items": [
+            {
+              "nom": "Normal",
+              "c": "turq",
+              "v": 40,
+              "txt": "4",
+              "a": "Un lundi normal"
+            },
+            {
+              "nom": "Ce jour",
+              "c": "rose",
+              "v": 90,
+              "txt": "9",
+              "a": "Ce lundi neuf"
+            }
+          ]
+        },
+        {
+          "t": "terme",
+          "txt": "Dérive",
+          "sous": "ça bouge, et tu n'as rien touché",
+          "c": "orange",
+          "a": "C'est la dérive",
+          "fin": "C'est la baseline"
+        },
+        {
+          "t": "terme",
+          "txt": "Baseline",
+          "sous": "ton lundi normal",
+          "c": "jaune",
+          "a": "C'est la baseline"
+        },
+        {
+          "t": "gros",
+          "txt": "Tu n'as rien touché",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un lundi normal"
+        }
+      ]
+    },
+    {
+      "titre": "Le client mystère",
+      "mot": "Sondes",
+      "couvre": [
+        "autour-d-un-changement-de-modele",
+        "quand-le-trafic-est-faible"
+      ],
+      "dit": [
+        "Dans les hôtels, il y a des clients mystères. Ils posent une question dont ils connaissent la réponse.",
+        "Fais pareil. Toutes les heures, demande à l'assistant : combien coûte une nuit ? Tu connais le prix. S'il se trompe, tu le sais en une heure. Pas en onze jours.",
+        "On appelle ça des sondes. Elles sont précieuses quand tu changes de modèle, et quand tu as peu de clients.",
+        "Parce que sur douze demandes dans l'heure, un seul raté fait déjà huit pour cent. Là, attends quelques échecs, ou regarde sur la journée."
+      ],
+      "blocs": [
+        {
+          "t": "fil",
+          "a": "demande à l'assistant",
+          "items": [
+            {
+              "qui": "Client mystère",
+              "cote": "g",
+              "c": "turq",
+              "txt": "Combien coûte une nuit ?",
+              "a": "demande à l'assistant"
+            },
+            {
+              "qui": "Assistant",
+              "cote": "d",
+              "c": "rose",
+              "txt": "490 €. (Faux : 540 €)",
+              "a": "S'il se trompe"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le client mystère",
+          "c": "jaune",
+          "a": "",
+          "fin": "demande à l'assistant"
+        },
+        {
+          "t": "terme",
+          "txt": "Sondes",
+          "sous": "des questions dont tu as la réponse",
+          "c": "jaune",
+          "a": "On appelle ça"
+        }
+      ]
+    },
+    {
+      "titre": "La clé volée",
+      "mot": "Usage anormal",
+      "couvre": [
+        "usage-anormal"
+      ],
+      "dit": [
+        "Trois heures du matin. Un hôtel partenaire consomme dix fois plus que d'habitude. Panne, succès, ou vol ?",
+        "Compare-le à lui-même, à la même heure, la semaine d'avant. Et regarde les détails.",
+        "Le même appel raté, des centaines de fois ? Un programme tourne en rond. Ralentis-le.",
+        "Mêmes horaires, mêmes outils, juste plus de monde ? C'est la raclette party. Laisse-lui son plafond, et appelle-le.",
+        "Un nouveau pays, en pleine nuit, avec un modèle jamais utilisé ? Coupe la clé tout de suite. Une clé, ça se rallume. Une donnée volée ne revient pas."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Le même appel",
+          "items": [
+            {
+              "g": "reprise",
+              "c": "jaune",
+              "titre": "Il tourne en rond",
+              "txt": "Ralentir",
+              "a": "Le même appel"
+            },
+            {
+              "g": "courbe",
+              "c": "turq",
+              "titre": "La raclette party",
+              "txt": "Plafond, et on appelle",
+              "a": "Mêmes horaires mêmes"
+            },
+            {
+              "g": "intrus",
+              "c": "rose",
+              "titre": "Pays, heure, modèle",
+              "txt": "Couper la clé",
+              "a": "Un nouveau pays"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "3 h du matin : × 10",
+          "c": "rose",
+          "a": "",
+          "fin": "Le même appel"
+        }
+      ]
+    },
+    {
+      "titre": "Lesquels garder ?",
+      "mot": "Échantillonnage",
+      "couvre": [
+        "analyser-des-traces-a-grande-echelle",
+        "choisir-une-strategie-d-echantillonnage"
+      ],
+      "dit": [
+        "Cent mille demandes par jour. Personne ne peut tout lire. Lesquelles garder ?",
+        "Fais deux paniers. Un panier au hasard. Lui, il te dit la vérité : un pour cent d'échecs.",
+        "Et un panier avec tous les ratés. Lui, il t'aide à comprendre. Mais si tu comptes dedans, tu verras un échec sur deux. C'est absurde.",
+        "C'est comme compter les malades dans une salle d'attente. Oui, tout le monde tousse. Pas toute la ville.",
+        "Et pour chaque demande, garde tout le dossier, ou rien. Un dossier à trous, il manque toujours la bonne page."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un panier au",
+          "items": [
+            {
+              "g": "pile",
+              "c": "turq",
+              "titre": "Au hasard",
+              "txt": "1 % d'échecs. Pour mesurer",
+              "a": "Un panier au"
+            },
+            {
+              "g": "attention",
+              "c": "rose",
+              "titre": "Tous les ratés",
+              "txt": "50 % ! Pour comprendre",
+              "a": "Et un panier"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "100 000 demandes par jour",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un panier au"
+        }
+      ]
+    },
+    {
+      "titre": "Le faux coupable",
+      "mot": "Cohortes",
+      "couvre": [
+        "etiqueter-puis-compter-par-cohorte"
+      ],
+      "dit": [
+        "La moitié des échecs passent par la recherche. C'est elle, la coupable ?",
+        "Non. La moitié de toutes les demandes passent par la recherche. C'est normal qu'on l'y voie souvent.",
+        "Regarde plutôt les documents scannés. Une demande sur quatre échoue. Six fois plus que la moyenne. Ce « six fois » s'appelle le lift.",
+        "Et un groupe comme celui-là, qui partage un trait, c'est une cohorte."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Non La moitié",
+          "large": true,
+          "titre": "Échecs, sur 100 demandes",
+          "items": [
+            {
+              "nom": "Tous",
+              "c": "violet",
+              "v": 14,
+              "txt": "4",
+              "a": "Non La moitié"
+            },
+            {
+              "nom": "Cherche",
+              "c": "turq",
+              "v": 15,
+              "txt": "4,2",
+              "a": "Non La moitié"
+            },
+            {
+              "nom": "Scannés",
+              "c": "rose",
+              "v": 88,
+              "txt": "25",
+              "a": "Regarde plutôt les"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "La recherche, coupable ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Non La moitié"
+        },
+        {
+          "t": "terme",
+          "txt": "Lift",
+          "sous": "combien de fois plus que la moyenne",
+          "c": "jaune",
+          "a": "s'appelle le lift",
+          "fin": "c'est une cohorte"
+        },
+        {
+          "t": "terme",
+          "txt": "Cohorte",
+          "sous": "un groupe qui partage un trait",
+          "c": "jaune",
+          "a": "c'est une cohorte"
+        }
+      ]
+    },
+    {
+      "titre": "Que réparer en premier ?",
+      "mot": "Priorité",
+      "dit": [
+        "Et on répare quoi d'abord ? Pas forcément ce qui arrive le plus souvent.",
+        "Un tableau mal présenté, mille huit cents fois par jour. Vingt centimes de gêne à chaque fois.",
+        "Un montant mal lu, cinq cents fois. Quatre dollars à chaque fois.",
+        "Et un virement vers le mauvais compte. Une fois par jour. Mais l'argent ne revient pas. Celui-là, d'abord.",
+        "Regarde donc combien, combien ça coûte, et si on peut revenir en arrière."
+      ],
+      "blocs": [
+        {
+          "t": "cartes",
+          "a": "Un tableau mal",
+          "items": [
+            {
+              "g": "graphe",
+              "c": "violet",
+              "titre": "3. Tableau moche",
+              "txt": "1 800 × 0,20 $",
+              "a": "Un tableau mal"
+            },
+            {
+              "g": "loupe",
+              "c": "jaune",
+              "titre": "2. Montant mal lu",
+              "txt": "555 × 4 $",
+              "a": "Un montant mal"
+            },
+            {
+              "g": "piece",
+              "c": "rose",
+              "titre": "1. Mauvais compte",
+              "txt": "1 × 900 $, perdus",
+              "a": "Et un virement"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Le plus fréquent ?",
+          "c": "jaune",
+          "a": "",
+          "fin": "Un tableau mal"
+        }
+      ]
+    },
+    {
+      "titre": "Compter avant de crier",
+      "mot": "Quantifier",
+      "couvre": [
+        "ce-qu-une-trace-lue-seule-laisse-passer",
+        "quantifier-avant-de-conclure"
+      ],
+      "dit": [
+        "Parfois, chaque dossier, pris seul, a l'air normal. Trois petits agents ont tous bien travaillé. Sauf qu'ils ont fait tous les trois le même travail. Ça ne se voit qu'en les mettant côte à côte.",
+        "Et à l'inverse, trois cas spectaculaires ne prouvent rien. Tires-en deux cents au hasard, et compte.",
+        "Trente ont le défaut ? Quinze pour cent. Là, tu sais.",
+        "Et si tu n'en trouves aucun sur deux cents ? Il peut encore en rester un ou deux pour cent."
+      ],
+      "blocs": [
+        {
+          "t": "parts",
+          "a": "Tires en deux",
+          "titre": "200 cas au hasard",
+          "items": [
+            {
+              "txt": "30",
+              "v": 30,
+              "c": "rose",
+              "a": "Trente ont le"
+            },
+            {
+              "txt": "170 sans défaut",
+              "v": 170,
+              "c": "turq",
+              "a": "Tires en deux"
+            }
+          ]
+        },
+        {
+          "t": "rang",
+          "a": "",
+          "fin": "Tires en deux",
+          "items": [
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Agent 1",
+              "sous": "même travail",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Agent 2",
+              "sous": "même travail",
+              "a": ""
+            },
+            {
+              "g": "claude",
+              "c": "orange",
+              "nom": "Agent 3",
+              "sous": "même travail",
+              "a": ""
+            }
+          ]
+        },
+        {
+          "t": "pastilles",
+          "a": "Et si tu",
+          "items": [
+            {
+              "txt": "0 sur 200 : jusqu'à 1,5 % possible",
+              "c": "jaune",
+              "a": "Et si tu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À toi",
+      "mot": "Défi",
+      "couvre": [
+        "pieges-d-examen"
+      ],
+      "dit": [
+        "À toi, maintenant.",
+        "Trois semaines après un changement de modèle, les clients sont moins contents. Aucune erreur. Un chef a lu cinq mauvaises conversations, et il veut revenir en arrière.",
+        "Un : on revient à l'ancien modèle.",
+        "Deux : on vérifie plus souvent que le serveur répond.",
+        "Trois : on compte les réponses coupées et les refus, groupe par groupe.",
+        "C'est la trois.",
+        "Revenir en arrière sur cinq conversations choisies exprès, c'est décider sans mesurer.",
+        "Et le serveur répond très bien. C'est la réponse qui est coupée. En comptant par groupe, on trouve : les demandes avec pièce jointe, et une limite trop courte."
+      ],
+      "silences": {
+        "Trois : on compte les réponses coupées et les refus, groupe par groupe.": 5
+      },
+      "blocs": [
+        {
+          "t": "question",
+          "a": "",
+          "txt": "Clients moins contents. Aucune erreur affichée.",
+          "options": [
+            {
+              "txt": "1. Revenir à l'ancien modèle",
+              "a": "Un on revient",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "2. Vérifier le serveur plus souvent",
+              "a": "Deux on vérifie",
+              "mal": "C'est la trois"
+            },
+            {
+              "txt": "3. Compter par groupe",
+              "a": "Trois on compte",
+              "on": "C'est la trois"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "À retenir",
+      "mot": "Retenir",
+      "dit": [
+        "Un lundi, les tarifs se bloquent de nouveau. À neuf heures, le client mystère demande un prix. Mauvaise réponse. L'alarme sonne chez Albert. À dix heures, c'est réparé. Onze jours sont devenus une heure.",
+        "Retiens la règle : mesure si le client a eu ce qu'il voulait, alerte sur la vitesse à laquelle tu perds, et compte avant de conclure."
+      ],
+      "blocs": [
+        {
+          "t": "barres",
+          "a": "Onze jours sont",
+          "fin": "Retiens la",
+          "large": true,
+          "titre": "Avant de s'en rendre compte",
+          "items": [
+            {
+              "nom": "Avant",
+              "c": "rose",
+              "v": 100,
+              "txt": "11 jours",
+              "a": "Onze jours sont"
+            },
+            {
+              "nom": "Après",
+              "c": "turq",
+              "v": 3,
+              "txt": "1 heure",
+              "a": "Onze jours sont"
+            }
+          ]
+        },
+        {
+          "t": "gros",
+          "txt": "Lundi, 9 h : l'alarme sonne",
+          "c": "jaune",
+          "a": "",
+          "fin": "Onze jours sont"
+        },
+        {
+          "t": "gros",
+          "cls": "titre",
+          "txt": "Le bon résultat, la vitesse de la fuite, et compter d'abord",
+          "c": "jaune",
+          "a": "Retiens la"
+        }
+      ]
+    },
+    {
+      "titre": "Pour aller plus loin",
+      "mot": "Ensuite",
+      "dit": [
+        "Le cours est terminé, et tu peux prolonger trois moments de l'histoire.",
+        "Les chiffres du tableau de bord, et d'où ils viennent.",
+        "L'alarme qui sonne, et ce qu'on fait dans l'heure.",
+        "Et le thermomètre qui tremble, celui qui note la qualité."
+      ],
+      "blocs": [
+        {
+          "t": "gros",
+          "txt": "Pour aller plus loin",
+          "c": "jaune",
+          "a": ""
+        },
+        {
+          "t": "plusloin",
+          "a": "",
+          "items": [
+            {
+              "g": "ecran",
+              "c": "jaune",
+              "vers": "telemetrie",
+              "titre": "Télémétrie et instrumentation",
+              "quoi": "D'où viennent les chiffres",
+              "a": "Les chiffres du"
+            },
+            {
+              "g": "alarme",
+              "c": "rose",
+              "vers": "incidents",
+              "titre": "Réponse à incident et boucle d'apprentissage",
+              "quoi": "L'alarme sonne",
+              "a": "L'alarme qui sonne"
+            },
+            {
+              "g": "balance",
+              "c": "turq",
+              "vers": "juge-llm",
+              "titre": "Construire et calibrer un LLM-as-judge",
+              "quoi": "Noter la qualité",
+              "a": "Et le thermomètre"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "titre": "La suite",
+      "dit": [],
+      "blocs": [
+        {
+          "t": "rideau",
+          "a": "",
+          "txt": "Affine ton savoir"
+        }
+      ]
+    }
+  ]
+}
