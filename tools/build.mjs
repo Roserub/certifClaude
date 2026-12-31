@@ -1,4 +1,6 @@
-// Assemble la page unique index.html à partir de content/ et src/.
+// Assemble index.html et ses fichiers de données (donnees/) à partir de content/ et src/.
+// La page ne porte que ce qu'il faut pour ouvrir la ville ; chaque leçon, les examens, les cartes, le glossaire et les sons arrivent à la demande
+// (src/donnees.js). Ce sont des fichiers .js : ils se chargent aussi quand la page est ouverte par un double-clic. « --un » écrit en plus .cache/index-un.html, tout en un seul fichier.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -37,36 +39,62 @@ async function main() {
   /* La page de travail des sons, quand elle est sur cet ordinateur. */
   if (fs.existsSync('tools/catalogue-sons.mjs')) await import('./catalogue-sons.mjs');
   const parts = json('content/parts.json'), bp = json('content/blueprint.json');
-  const mods = {}, tpl = [], quiz = {}, cards = {};
+  const textesDe = (id) => fs.existsSync(`content/textes/${id}.json`) ? json(`content/textes/${id}.json`) : (console.warn(`textes : il manque ${id}`), undefined);
+  const films = videos(), PALACE = 'raclette-palace';
+  /* paquets : un fichier par nom, avec ce qu'il contient. « mods, quiz, cards… » : ce que la page garde d'emblée. */
+  const paquets = {}, tpl = [], mods = {}, quiz = {}, cards = {}, textes = {}, lus = {}, uniques = new Map();
+  let nq = 0, nc = 0;
   for (const p of parts) for (const id of p.modules) {
     const f = `content/modules/${id}.md`; if (!fs.existsSync(f)) { console.warn('absent :', id); continue; }
     const { meta, body } = parseModule(read(f));
     const r = await renderBody(body, null, `${id}--`);
-    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id, src: meta.sources, toc: r.toc };
-    tpl.push(`<template id="m-${id}">${wrapSections(r.html)}</template>`);
-    const q = json(`content/quiz/${id}.json`);
+    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id };
+    const q = json(`content/quiz/${id}.json`), T = textesDe(id);
     /* Les questions suivent l'ordre des parties du cours qui les enseignent. */
-    const ou = json(`content/textes/${id}.json`).indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
-    quiz[id] = [...q.questions].sort((a, b) => rang(a) - rang(b)).map(renderQ); cards[id] = q.cards.map((c) => ({ q: inline(c.q), a: inline(c.a) }));
+    const ou = T?.indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
+    const complet = [...q.questions].sort((a, b) => rang(a) - rang(b)).map(renderQ);
+    /* Une même question posée dans deux modules ne fait qu'une carte : « u » la désigne. */
+    const cartes = q.cards.map((c) => { if (!uniques.has(c.q)) uniques.set(c.q, uniques.size); return { q: inline(c.q), a: inline(c.a), u: uniques.get(c.q) }; });
+    quiz[id] = complet.map((x) => ({ id: x.id, obj: x.obj })); cards[id] = cartes.map((c) => ({ u: c.u })); lus[id] = cartes;
+    textes[id] = { embleme: T?.embleme }; nq += complet.length; nc += cartes.length;
+    const scene = fs.existsSync(`content/scenes/${id}.json`) ? json(`content/scenes/${id}.json`) : (console.warn(`scenes : il manque ${id}`), undefined);
+    paquets[`m-${id}`] = { html: wrapSections(r.html), quiz: complet, textes: T, scene, video: films[id], src: meta.sources };
   }
-  const lit = (d) => Object.fromEntries(Object.keys(mods).filter((id) => fs.existsSync(`content/${d}/${id}.json`) || console.warn(`${d} : il manque ${id}`)).map((id) => [id, json(`content/${d}/${id}.json`)]));
-  const textes = lit('textes'), scenes = lit('scenes');
   const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map(renderQ) }; });
   for (const f of fs.existsSync('content/pages') ? fs.readdirSync('content/pages') : []) {
     const id = path.basename(f, '.md'); const r = await renderBody(read('content/pages/' + f), null, `${id}--`); tpl.push(`<template id="p-${id}">${r.html}</template>`);
   }
   const glo = fs.existsSync('content/glossary.json') ? json('content/glossary.json').map((g) => ({ ...g, def: inline(g.def) })) : [];
-  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, textes, scenes, videos: videos(), built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
-  const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
-    .replace('/*SONS*/', sons)
-    .replace('/*JS*/', () => ['neon', 'scene', 'tableau', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
-  /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
-  fs.writeFileSync('index.html', html.replace('/*V*/', createHash('sha1').update(html).digest('hex').slice(0, 12)));
+  paquets.examens = exams; paquets.cartes = lus; paquets.glossaire = glo;
+  if (films[PALACE]) paquets.palace = films[PALACE];
+  const tous = JSON.parse(sons()), touche = (x) => /^(n-|piano-|pizz|harpe|entree)/.test(x.i);
+  paquets['sons-touches'] = tous.filter(touche); paquets['sons-orchestre'] = tous.filter((x) => !touche(x));
+  const examens = exams.map((x) => ({ id: x.id, title: x.title, exam: x.exam, questions: x.questions.map((q) => ({ id: q.id, obj: q.obj })) }));
+  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams: examens, textes, scenes: {}, glo: [], videos: Object.fromEntries(Object.keys(films).map((id) => [id, 0])) }).replace(/</g, '\\u003c');
+
+  const empreinte = (x) => createHash('sha1').update(x).digest('hex').slice(0, 12);
+  const sources = Object.fromEntries(Object.entries(paquets).map(([n, x]) => [n, `CC.donne(${JSON.stringify(n)},${JSON.stringify(x)});\n`]));
+  fs.mkdirSync('donnees', { recursive: true });
+  for (const f of fs.readdirSync('donnees')) if (!(f.slice(0, -3) in sources)) fs.unlinkSync('donnees/' + f);
+  for (const [n, x] of Object.entries(sources)) if (!fs.existsSync(`donnees/${n}.js`) || read(`donnees/${n}.js`) !== x) fs.writeFileSync(`donnees/${n}.js`, x);
+  const liste = Object.entries(sources).map(([n, x]) => `${n}:${empreinte(x)}`).join(' ');
+
+  const JS = ['donnees', 'neon', 'scene', 'tableau', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'];
+  const page = (dedans) => read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
+    .replace('/*FICHIERS*/', liste).replace('<!--PAQUETS-->', () => dedans)
+    .replace('/*JS*/', () => JS.map((f) => read(`src/${f}.js`)).join('\n').replace("'videos/rideau.mp3'", `'${adresse('videos/rideau.mp3')}'`).replace(/<\/script/g, '<\\/script'));
+  const signe = (html) => html.replace('/*V*/', empreinte(html)); /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
+  const html = page('');
+  fs.writeFileSync('index.html', signe(html));
+  if (process.argv.includes('--un')) {
+    fs.mkdirSync('.cache', { recursive: true });
+    fs.writeFileSync('.cache/index-un.html', signe(page(`<script>globalThis.CC={recu:new Map(),donne(n,x){this.recu.set(n,x)}}</script>\n${Object.values(sources).map((x) => `<script>${x.replace(/<\/script/g, '<\\/script')}</script>`).join('\n')}`)));
+  }
   /* Les musiques en .js, pour la page ouverte par un double-clic (voir « voisine » dans sound.js). Refaites à chaque fois, jamais publiées. */
   const loc = 'src/sons/local/', airs = fs.readdirSync('src/sons').filter((f) => /^qcm-.*\.mp3$/.test(f)).map((f) => f.slice(0, -4)); fs.mkdirSync(loc, { recursive: true });
   for (const f of fs.readdirSync(loc)) if (!airs.includes(f.slice(0, -3))) fs.unlinkSync(loc + f);
   for (const i of airs) { const d = `(globalThis.CCLOCAL ??= {})['${i}'] = '${b64(`src/sons/${i}.mp3`)}';\n`; if (!fs.existsSync(loc + i + '.js') || fs.statSync(loc + i + '.js').size !== d.length) fs.writeFileSync(loc + i + '.js', d); }
-  console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo, ${Object.keys(mods).length} modules, ${Object.values(quiz).flat().length} questions, ${Object.values(cards).flat().length} cartes, ${exams.length} examens`);
+  console.log(`index.html : ${(html.length / 1e6).toFixed(2)} Mo et donnees/ : ${(Object.values(sources).reduce((a, x) => a + x.length, 0) / 1e6).toFixed(2)} Mo en ${Object.keys(sources).length} fichiers ; ${Object.keys(mods).length} modules, ${nq} questions, ${nc} cartes, ${exams.length} examens`);
 }
 if (process.argv[1].endsWith('build.mjs')) await main();
 void esc;

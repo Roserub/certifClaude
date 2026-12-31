@@ -33,6 +33,21 @@ const QBY = {}; const QOBJ = {};
 const reg = (q, src) => { q.src = src; QBY[q.id] = q; for (const o of q.obj) (QOBJ[o] ??= []).push(q.id); };
 for (const m of ORDER) D.quiz[m].forEach((q) => reg(q, m));
 for (const x of D.exams) x.questions.forEach((q) => reg(q, 'x:' + x.id));
+/* La page n'a d'abord que les identifiants des questions et des cartes : chaque paquet (donnees/) les remplace par le texte complet. */
+const PALACE = 'raclette-palace';
+CC.sur((n, x) => {
+  if (n.startsWith('m-')) {
+    const id = n.slice(2); if (!D.mods[id]) return;
+    x.quiz.forEach((q) => { q.src = id; }); D.quiz[id] = x.quiz; D.textes[id] = x.textes; D.scenes[id] = x.scene; D.mods[id].src = x.src; if (x.video) D.videos[id] = x.video;
+    if (!document.getElementById(n)) document.body.append(Object.assign(document.createElement('template'), { id: n, innerHTML: x.html }));
+  } else if (n === 'examens') { x.forEach((y) => y.questions.forEach((q) => { q.src = 'x:' + y.id; })); D.exams = x; }
+  else if (n === 'cartes') for (const id in x) D.cards[id] = x[id];
+  else if (n === 'glossaire') D.glo = x;
+  else if (n === 'palace') D.videos[PALACE] = x;
+});
+const paquet = (m) => 'm-' + m, TOUTES = () => ORDER.map(paquet);
+/* Tout charger : la recherche dans le cours, et les contrôles (tools/smoke.mjs). */
+CC.tout = () => CC.charge(...TOUTES(), 'examens', 'cartes', 'glossaire', 'palace');
 const record = (id, ok) => { const r = S.q[id] ??= { n: 0, k: 0 }; r.n++; if (ok) r.k++; r.last = ok ? 1 : 0; r.t = Date.now(); };
 
 /* Maîtrise d'un objectif : dernières réponses, pleine confiance à partir de 4 questions différentes. */
@@ -180,7 +195,6 @@ function next() { const l = ORDER.filter(inFilter); const k = Math.max(0, l.inde
 
 /* ---------- Le Raclette Palace ---------- */
 /* La première étape, avant toutes les leçons : l'hôtel où elles se passent. Son bâtiment est tout à gauche de la ville. Il a une seule question, qui allume tout l'hôtel (S.hotel) et ouvre les leçons, et pas de cartes : il ne compte pas dans la progression. */
-const PALACE = 'raclette-palace';
 const QHOTEL = { id: PALACE + '-1', type: 'single', level: 1, obj: [], src: PALACE, seule: true, fixe: true, stem: '<p>Est-ce que tu aimes la raclette ?</p>',
   options: [{ t: 'Oui', ok: true, why: "Évidemment. Bienvenue au Raclette Palace." }, { t: 'Non', ok: false, why: "Virginie Fumée va faire comme si elle n'avait rien entendu." }],
   takeaway: 'Ici, tout le monde aime la raclette.', titres: ['Bonne réponse.', 'Mauvaise réponse.'] };
@@ -223,7 +237,12 @@ const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
 /* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
-const batisse = (m) => { const p = BATIMENTS.photo(LECONS_BAT[m], part(m), 0.75); return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" src="${p.url}" alt="" style="--l:${p.l};--h:${p.h}">`; };
+/* La photo n'est peinte que lorsqu'elle approche de l'écran, et par petites fournées : cinquante d'un coup figeaient le téléphone plusieurs secondes. */
+const batisse = (m) => { const { l, h: haut } = BATIMENTS.PLANS[LECONS_BAT[m]], k = 30; return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" data-bati="${m}" alt="" style="--l:${l + 2 * k};--h:${haut + k}">`; };
+const aPeindre = []; let peintre = 0;
+const peindre = () => { const t0 = performance.now(); while (aPeindre.length && performance.now() - t0 < 12) { const x = aPeindre.shift(); if (x.isConnected) x.src = BATIMENTS.photo(LECONS_BAT[x.dataset.bati], part(x.dataset.bati), 0.75).url; } peintre = aPeindre.length ? setTimeout(peindre, 30) : 0; };
+const OEIL = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { OEIL.unobserve(x.target); aPeindre.push(x.target); } if (aPeindre.length && !peintre) peintre = setTimeout(peindre, 0); }, { rootMargin: '300px 100px' });
+const peins = (zone) => $$('img[data-bati]:not([src])', zone).forEach((x) => OEIL.observe(x));
 let CITE = null, accueil = null;
 /* Tant que l'hôtel est éteint, toucher une leçon ne l'ouvre pas : la caméra glisse jusqu'à l'hôtel, une souris dessinée va dessus et l'étiquette dit « Celui-là en premier ». « envoi » : une leçon demandée depuis une autre page, qui ramène d'abord ici. */
 let montreHotel = null, envoi = false, souris = null;
@@ -252,7 +271,7 @@ function home() {
     <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
     <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
     <p class="row"><button class="btn sm" data-a="exp">${FRAMED ? 'Copier ma progression' : 'Exporter'}</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p>${INSTALL.bouton()}${FOOT}`;
-    INSTALL.branche($('#inst', bas)); const f = $('input[type=file]', bas); f.onchange = async () => charge(await f.files[0].text());
+    INSTALL.branche($('#inst', bas)); const f = $('input[type=file]', bas); f.onchange = async () => charge(await f.files[0].text()); peins(bas);
   }
   let sur = false; const msg = (t) => { $('#msg', bas).textContent = t; };
   const charge = (text) => { try { const j = JSON.parse(text); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); save(); accueil(); msg('Progression importée.'); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } catch { msg("Ce texte n'est pas une progression de ce site. Copie-la de nouveau, ou choisis le fichier certif-claude-progression.json."); } };
@@ -264,22 +283,32 @@ function home() {
     if (a === 'load') charge($('textarea', bas).value);
     if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
-  CITE = RUE.monte(zone, { mods: RUES, niveaux, progres: ciel, vie: () => allumees() / TOTAL, depart: LIEUX.indexOf(etape()), dit: dire, entre: (i) => { if (S.hotel || LIEUX[i] === PALACE) location.hash = lien(LIEUX[i]); else montreHotel(); }, quartier: (k) => { q = k; secteur(); } });
-  /* Un appui avance d'un bâtiment. Des appuis rapprochés dans le même sens avancent de cinq en cinq. */
-  let der = 0, sens = 0, suite = 0;
-  if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => { const s = +b.dataset.s, n = performance.now(); suite = s === sens && n - der < 350 ? suite + 1 : 0; der = n; sens = s; const d = dire(CITE.pas(s * [1, 4, 5][Math.min(suite, 2)])); $('.bord p span', zone).textContent = `${d.nom}. ${d.etat}`; }; }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
+  secteur(); reveal(); let parti = false;
   const range = () => { if (!guide) return; guide.remove(); guide = null; removeEventListener('pointerdown', range, true); };
+  cleanup = () => { parti = true; range(); CITE?.quitte(); CITE = accueil = montreHotel = null; };
+  /* Construire la ville prend une seconde sur un téléphone, la première fois : la page s'affiche d'abord. */
+  const fleches = $$('[data-s]', zone), batir = () => {
+    if (parti) return;
+    CITE = RUE.monte(zone, { mods: RUES, niveaux, progres: ciel, vie: () => allumees() / TOTAL, depart: depart(), neuf: !!venaitDe, dit: dire, entre: (i) => { if (S.hotel || LIEUX[i] === PALACE) location.hash = lien(LIEUX[i]); else montreHotel(); }, quartier: (k) => { q = k; secteur(); } });
+    /* Un appui avance d'un bâtiment. Des appuis rapprochés dans le même sens avancent de cinq en cinq. */
+    let der = 0, sens = 0, suite = 0;
+    if (CITE) fleches.forEach((b) => { b.onclick = () => { const s = +b.dataset.s, n = performance.now(); suite = s === sens && n - der < 350 ? suite + 1 : 0; der = n; sens = s; const d = dire(CITE.pas(s * [1, 4, 5][Math.min(suite, 2)])); $('.bord p span', zone).textContent = `${d.nom}. ${d.etat}`; }; }); else fleches.forEach((b) => { b.hidden = true; });
+    if (envoi) { envoi = false; montreHotel(); }
+  };
+  /* Si l'on revient d'une leçon, la caméra reste sur son bâtiment ; sinon elle va à la prochaine étape. */
+  const depart = () => LIEUX.indexOf(venaitDe && S.hotel ? venaitDe : etape());
   montreHotel = () => {
     /* Sans WebGL, pas de ville à parcourir : on va droit à l'hôtel. */
-    if (!CITE) { location.hash = lien(PALACE); return dit('Celui-là en premier'); }
+    if (!CITE) { if (!RUE.batie()) { envoi = true; return; } location.hash = lien(PALACE); return dit('Celui-là en premier'); }
     range(); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); const r = zone.getBoundingClientRect(), [x, y] = CITE.ou(0), [a, b] = souris || [r.width * 0.7, innerHeight * 0.75];
     guide = h('<svg class="fleche" viewBox="0 0 32 40" aria-hidden="true"><circle cx="5" cy="4" r="4"/><path d="M4 3v28l7-6 5 12 6-2.600-5-12h10z"/></svg>').firstElementChild;
     guide.style.cssText = `--x:${x}px;--y:${y}px;--a:${Math.max(0, Math.min(r.width - 30, a - r.left))}px;--b:${Math.max(0, Math.min(r.height - 60, b - Math.min(0, r.top)))}px`; zone.append(guide);
     CITE.va(0, 3); sfx('batiment'); $('.bord p span', zone).textContent = 'Celui-là en premier : Raclette Palace.'; $('.etiq', zone).focus({ preventScroll: true });
     setTimeout(() => { if (guide) addEventListener('pointerdown', range, true); }, 300);
   };
-  secteur(); reveal(); if (envoi) { envoi = false; montreHotel(); } cleanup = () => { range(); CITE?.quitte(); CITE = accueil = montreHotel = null; };
+  if (RUE.batie()) batir(); else requestAnimationFrame(() => setTimeout(batir, 30));
 }
+let venaitDe = null;
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
 
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
@@ -394,11 +423,13 @@ const PC = matchMedia('(min-width:1100px)'); let large = PC.matches; PC.addEvent
 function reveal() { if (calm()) return; const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('la'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.flip,.porte,.jouet,a.bat', main).forEach((x) => { x.classList.add('rev'); io.observe(x); }); }
 /* Question surprise, n'importe où, n'importe quand */
 const JD = $('#jeu');
-function surprise(what) {
+async function surprise(what) {
   const all = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]); let pool = what === 'miss' ? all.filter((q) => S.q[q.id]?.last === 0) : all.filter((q) => S.q[q.id]?.last !== 1); if (!pool.length) pool = all;
   const ord = shuffle(pool, Date.now() % 1e6).map((i) => pool[i]).slice(0, what === 'miss' ? 40 : 200); let n = 0; const box = $('#jeu-b');
-  const show = () => { const q = ord[n++ % ord.length], mo = D.mods[q.src]; const el = question(q, { seed: Date.now() % 997, label: mo.t, onDone: (ok) => { const r = h(`<div class="row next entre"><a class="btn" href="#/m/${q.src}">${enseigne(q.src)}Entrer dans le bâtiment</a><button class="btn pri">${ok ? 'Encore une' : 'Me venger'}</button></div>`); const b = $('button', r); b.onclick = show; $('.suite', el).append(r); b.focus({ preventScroll: true }); } }); el.classList.add('entre'); box.dataset.p = mo.p; box.replaceChildren(el); JD.scrollTop = 0; if (n > 1) sfx('question', { index: n }); };
-  show(); sfx('quiz-start', { mode: 'module', total: ord.length }); if (!JD.open) JD.showModal();
+  const show = async () => {
+    const vise = ord[n % ord.length]; if (!await charger(paquet(vise.src))) return false;
+    const q = D.quiz[vise.src].find((x) => x.id === vise.id), mo = D.mods[q.src]; n++; const el = question(q, { seed: Date.now() % 997, label: mo.t, onDone: (ok) => { const r = h(`<div class="row next entre"><a class="btn" href="#/m/${q.src}">${enseigne(q.src)}Entrer dans le bâtiment</a><button class="btn pri">${ok ? 'Encore une' : 'Me venger'}</button></div>`); const b = $('button', r); b.onclick = show; $('.suite', el).append(r); b.focus({ preventScroll: true }); } }); el.classList.add('entre'); box.dataset.p = mo.p; box.replaceChildren(el); JD.scrollTop = 0; if (n > 1) sfx('question', { index: n }); return true; };
+  if (!await show()) return; sfx('quiz-start', { mode: 'module', total: ord.length }); if (!JD.open) JD.showModal();
 }
 $('#jeu-x').onclick = () => JD.close(); JD.addEventListener('click', (ev) => { if (ev.target === JD || ev.target.closest('a')) JD.close(); }); JD.addEventListener('close', () => { sfx('quiz-leave'); accueil?.(); });
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-jeu]'); if (b) surprise(b.dataset.jeu); });
@@ -535,12 +566,14 @@ function training() {
     <div class="jouets lib">${[['weak', 'loupe', 'jaune', 'Mes points faibles', 'Là où ça pique'], ['miss', 'eclair', 'rouge', 'Mes erreurs', 'La revanche'], ['A', 'pont', 'violet', 'Tout Architecte', 'Quoi construire'], ['D', 'terminal', 'orange', 'Tout Développeur', 'Comment le faire tourner']].map(([v, d, c, t, x]) => `<button class="jouet" data-s="${v}">${signe(d, { c })}<b>${t}</b><span>${x}</span></button>`).join('')}</div>
     <div class="row" style="margin-bottom:1.2rem"><label>Ou un domaine précis<br><select id="t-d">${Object.values(DOM).map((d) => `<option value="${d.id}">${d.id}. ${e(d.fr)}</option>`).join('')}</select></label><label>Nombre<br><select id="t-n"><option>10</option><option>20</option><option>40</option></select></label><button class="btn pri" style="align-self:end">Lancer la série</button></div><div id="t"></div>`, true);
   $('.btn.pri', p).onclick = () => start($('#t-d', p).value); $$('[data-s]', p).forEach((b) => { b.onclick = () => start(b.dataset.s); });
-  function start(v) {
+  async function start(v) {
     const n = +$('#t-n', p).value, all = ORDER.flatMap((m) => D.quiz[m]); let pool;
     if (v === 'miss') pool = all.filter((q) => S.q[q.id]?.last === 0);
     else if (v === 'weak') { const w = Object.keys(OBJ).filter((o) => S.filter === 'all' || o[0] === S.filter).sort((a, b) => mastery(a).v - mastery(b).v).slice(0, 12); pool = all.filter((q) => q.obj.some((o) => w.includes(o)) && S.q[q.id]?.last !== 1); }
     else pool = all.filter((q) => q.obj.some((o) => o.startsWith(v.length === 1 ? v : v + '.')));
     pool = pool.map((q) => [Math.random() + (S.q[q.id]?.last === 1 ? 1 : 0), q]).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, n);
+    if (!await charger(...new Set(pool.map((q) => paquet(q.src)))) || !p.isConnected) return;
+    pool = pool.map((q) => D.quiz[q.src].find((x) => x.id === q.id));
     const t = $('#t', p); if (!pool.length) { t.innerHTML = `<div class="verdict">${v === 'miss' ? "Aucune erreur en attente. Lance une série sur un domaine ou passe un examen blanc." : 'Aucune question pour ce choix.'}</div>`; return; }
     let i = 0, g = 0; sfx('quiz-start', { mode: 'module', total: pool.length }); cleanup = () => i < pool.length && sfx('quiz-leave'); const step = () => { if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length }); if (i >= pool.length) { t.innerHTML = `<div class="verdict"><b>${g} sur ${pool.length}.</b> ${g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les questions ratées reviendront dans « Mes erreurs ».'}</div>`; suivre(t); return; }
       const q = pool[i], m = q.src; t.replaceChildren(question(q, { label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; const r = h(`<div class="row next entre"><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button><a class="btn" href="#/m/${m}">Revoir le module</a></div>`); const b = $('button', r); b.onclick = () => { i++; step(); }; $('.suite', t).append(r); b.focus({ preventScroll: true }); } })); $('.q', t).classList.add('entre'); if (i) suivre(t); }; step(); glisse(t);
@@ -551,8 +584,8 @@ function training() {
 const GAP = [0, 1, 3, 7, 16, 35];
 /* Une même question posée dans deux modules ne fait qu'une carte : elle prend l'identifiant de la première, et garde le meilleur des deux acquis. */
 const UNE = {};
-for (const k of ORDER) (D.cards[k] || []).forEach((c, i) => { (UNE[c.q] ??= []).push(`${k}#${i}`); });
-const carte = (c, i, k) => { const [id, ...autres] = UNE[c.q]; for (const ancien of autres) { const a = S.cards[ancien]; if (!a) continue; if (!S.cards[id] || a.b > S.cards[id].b) S.cards[id] = a; delete S.cards[ancien]; } return { ...c, id, m: k }; };
+for (const k of ORDER) (D.cards[k] || []).forEach((c, i) => { (UNE[c.u] ??= []).push(`${k}#${i}`); });
+const carte = (c, i, k) => { const [id, ...autres] = UNE[c.u]; for (const ancien of autres) { const a = S.cards[ancien]; if (!a) continue; if (!S.cards[id] || a.b > S.cards[id].b) S.cards[id] = a; delete S.cards[ancien]; } return { ...c, id, m: k }; };
 const allCards = (m) => { const l = (m ? [m] : ORDER.filter(inFilter)).flatMap((k) => (D.cards[k] || []).map((c, i) => carte(c, i, k))); return [...new Map(l.map((c) => [c.id, c])).values()]; };
 const sue = (c) => S.cards[c.id]?.b > 0, aRevoir = (c) => S.cards[c.id]?.due <= Date.now();
 /* La série proposée : les cartes à revoir, puis des nouvelles, prises dans les leçons déjà ouvertes et ensuite à la suite du cours.
@@ -645,6 +678,9 @@ const INSTALL = (() => {
 })();
 if (!FRAMED && isSecureContext && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors connexion indisponible, le site marche quand même */ }));
+  /* Les musiques d'avance, pour le hors-ligne, mais jamais sur le forfait mobile ni en économie de données. */
+  const reseau = navigator.connection;
+  if (!reseau || (reseau.type !== 'cellular' && !reseau.saveData)) setTimeout(() => navigator.serviceWorker.ready.then((g) => g.active?.postMessage('garde-les-musiques')), 25000);
   const maj = $('#maj'); maj.hidden = false;
   navigator.serviceWorker.addEventListener('message', (x) => { if (x.data === 'nouvelle-version') { maj.classList.add('neuve'); dit('Une nouvelle version est arrivée. Touche la flèche ronde en haut pour la voir.'); } });
   /* Un seul appui : la dernière page en ligne prend la place de la page gardée, puis on recharge au même endroit. La progression, rangée dans localStorage, ne bouge pas. */
@@ -672,8 +708,10 @@ function search(q) {
   const r = index().map((d) => { let s = 0; for (const w of ws) { const a = d.nh.includes(w), b = d.n.includes(w); if (!a && !b) return null; s += (a ? 8 : 0) + (b ? 1 + Math.min(3, d.n.split(w).length - 1) : 0); } return [s + (d.g ? 2 : 0), d]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 14);
   sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small>${at ? '… ' : ''}${x}${at + 150 < d.x.length ? ' …' : ''}</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
 }
-const openSearch = () => { if (S.cur && route()[0] === 'passer') return; dlg.showModal(); si.select(); search(si.value); };
-$('#search-open').onclick = openSearch; si.oninput = () => search(si.value);
+/* La recherche lit tout le cours : on le charge à sa première ouverture. */
+let pret = false;
+const openSearch = async () => { if (S.cur && route()[0] === 'passer') return; dlg.showModal(); si.select(); if (!pret) { sr.innerHTML = '<li class="none">Je relis le cours…</li>'; pret = await charger(...TOUTES(), 'glossaire'); } if (pret) search(si.value); };
+$('#search-open').onclick = openSearch; si.oninput = () => { if (pret) search(si.value); };
 addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (!dlg.open) openSearch(); } });
 dlg.addEventListener('keydown', (ev) => { const a = $$('a', sr); if (!a.length) return; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[cur]?.classList.remove('on'); cur = (cur + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a[cur].classList.add('on'); a[cur].scrollIntoView({ block: 'nearest' }); } if (ev.key === 'Enter') { ev.preventDefault(); a[cur].click(); } });
 dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('a')) dlg.close(); });
@@ -681,14 +719,31 @@ dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.close
 /* ---------- Routes ---------- */
 let cleanup = null;
 const route = () => { let x = location.hash.replace(/^#\/?/, ''); try { x = decodeURIComponent(x); } catch { /* adresse mal formée */ } const r = x.split('/'); if (r[0] === 'm' && ANCIENS[r[1]]) r[1] = ANCIENS[r[1]][0]; return r; };
-let prev = null;
+let prev = null, demande = 0;
+/* Les paquets dont une page a besoin avant de se dessiner. */
+const besoin = (r) => ({ m: () => (D.mods[r[1]] ? [paquet(r[1])] : []), passer: () => ['examens'], resultat: () => ['examens'], flashcards: () => ['cartes'], fiches: () => TOUTES(), glossaire: () => ['glossaire'], [PALACE]: () => ['palace'] }[r[0]]?.() || []);
+/* Attend des paquets ; dit ce qui ne va pas s'ils n'arrivent pas. */
+async function charger(...noms) {
+  if (noms.every(CC.a)) return true; const t = setTimeout(() => dit('Ça arrive…'), 350);
+  try { await CC.charge(...noms); return true; } catch { dit('Impossible de charger cette partie. Vérifie ta connexion, puis réessaie.'); return false; } finally { clearTimeout(t); }
+}
 function render() {
   const r = route(); if (r[0] === 'm' && r[2] === 'fiche-de-revision' && D.mods[r[1]]) return location.replace('#/fiches/' + r[1]);
   if (r[0] === 'm' && prev && prev[0] === 'm' && prev[1] === r[1] && r[2]) { goAnchor?.(r[2]); prev = r; return; }
   if (r[0] === 'm' && !S.hotel && D.mods[r[1]]) { if (montreHotel) montreHotel(); else envoi = true; return location.replace('#/'); }
+  const jeton = ++demande, faut = besoin(r);
+  if (faut.every(CC.a)) return dessiner(r);
+  return charger(...faut).then((ok) => { if (jeton !== demande) return; if (ok) dessiner(r); else if (!prev) page(`<h1>Page non chargée</h1><p>La connexion a lâché. <button class="btn pri" onclick="location.reload()">Réessayer</button></p>`); });
+}
+function dessiner(r) {
+  venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null;
   cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
+  /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
+  if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
 }
+/* Dès qu'on pose le doigt ou la souris sur le lien d'une leçon, elle se charge. */
+document.addEventListener('pointerover', (ev) => { const m = ev.target.closest?.('a[href^="#/m/"]')?.getAttribute('href').split('/')[2]; if (m && D.mods[m]) CC.charge(paquet(m)).catch(() => {}); }, { passive: true });
 addEventListener('hashchange', () => { if (!location.hash.startsWith('#/') && location.hash) return; render(); });
 render();
 })();

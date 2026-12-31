@@ -2,7 +2,7 @@
 
 Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro hors examen, 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et quatre examens blancs en anglais.
 
-Tout tient dans `index.html`, sans dépendance à l'exécution. GitHub Pages sert ce fichier depuis la racine de `main`.
+La page est `index.html` (1 Mo) ; ce qui est lourd (leçons, examens, cartes, glossaire, sons) est dans `donnees/` et n'arrive qu'au moment d'en avoir besoin. Aucune dépendance à l'exécution. GitHub Pages sert le tout depuis la racine de `main`.
 
 Site indépendant, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel.
 
@@ -30,7 +30,8 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 ```bash
 npm install
 npm run check   # qualité du contenu
-npm run build   # produit index.html
+npm run build   # produit index.html et donnees/ (les deux sont commités)
+node tools/build.mjs --un          # la même page en un seul fichier, dans .cache/index-un.html
 npm run scene -- prompt-caching    # contrôle un schéma animé et rend sa planche dans /tmp/scenes
 npm run textes -- prompt-caching   # contrôle les textes courts d'un module
 node tools/icones.mjs              # redessine les icônes de l'application

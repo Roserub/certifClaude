@@ -83,7 +83,7 @@ node tools/scene.mjs --all --sans-image
 for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 ```
 
-`index.html` est construit, puis commité : c'est lui que GitHub Pages sert. Ne le modifie jamais à la main. Le site doit aussi marcher ouvert par un double-clic (`file://`).
+`index.html` et `donnees/` sont construits, puis commités : ce sont eux que GitHub Pages sert. Ne les modifie jamais à la main. Le site doit aussi marcher ouvert par un double-clic (`file://`).
 
 ## Ce que Corentin a décidé
 

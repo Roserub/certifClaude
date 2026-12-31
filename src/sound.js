@@ -383,10 +383,12 @@ function lumiere() {
   const l = parseFloat(document.documentElement.dataset.lumiere); if (l >= 0) return l;
   try { return Math.min(1, Object.values(JSON.parse(localStorage.getItem('certifclaude.v1')).q).filter((x) => x.last).length / 450); } catch { return 0; }
 }
-/* Les enregistrements suivent la page : on les décode au repos, et la table de mixage est prête avant le premier clic. */
+/* Les enregistrements arrivent après la page, en deux paquets : les notes des touches d'abord, pour les premiers clics, puis l'orchestre.
+   On les décode au repos, et la table de mixage est prête avant le premier clic. */
 let charge = null;
 const prepare = () => (charge ??= new Promise((ok) => {
-  const go = () => { const s = document.getElementById('sons'); try { ok(load(JSON.parse(s.textContent)).then(boot)); } catch { ok(); } };
+  const lis = async (n) => { await globalThis.CC.charge(n); await load(globalThis.CC.recu.get(n)); };
+  const go = () => ok(lis('sons-touches').then(boot).then(() => lis('sons-orchestre')).then(boot).catch(() => { charge = null; /* hors ligne avant de les avoir reçus : on réessaiera au prochain geste */ }));
   const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200)); document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', idle) : idle();
 }));
 if (AC && etat !== 'muet') prepare();

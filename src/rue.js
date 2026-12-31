@@ -63,5 +63,6 @@ globalThis.RUE = (() => {
       quitte() { vivant = false; ac.abort(); ro.disconnect(); io.disconnect(); toile.remove(); },
     };
   }
-  return { monte };
+  /* « batie » : la ville est déjà construite (ou ne pourra pas l'être) ; la monter ne coûte alors presque rien. */
+  return { monte, batie: () => !!V || essai };
 })();

@@ -11,7 +11,13 @@ await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
   const p = await b.newPage({ viewport: { width: w, height: hgt }, reducedMotion: 'reduce' }); const err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
   /* Sans l'hôtel allumé, chaque leçon ramène en ville, sur le Raclette Palace : on le vérifie, puis on l'allume pour voir les leçons. */
   await p.goto(url + '#/m/' + mods[part]); await p.waitForTimeout(400); if (!/#\/$/.test(p.url()) || !/Celui-là en premier.*Raclette Palace/.test(await p.textContent('.etiq'))) { bad++; console.log(w, 'leçon ouverte avant le Raclette Palace'); }
-  await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}')); await p.goto('about:blank'); await p.goto(url);
+  await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}'));
+  /* À froid, chaque page qui a des données à part va les chercher toute seule. */
+  for (const r of ['m/' + mods[part], 'fiches', 'glossaire', 'flashcards', 'raclette-palace']) {
+    await p.goto('about:blank'); await p.goto(url + '#/' + r); const la = await p.waitForFunction(() => document.querySelector('main h1'), null, { timeout: 8000 }).then(() => true, () => false);
+    if (!la || err.length) { bad++; console.log(w, r, 'ne se charge pas à froid', err.splice(0).join(' | ')); }
+  }
+  await p.goto('about:blank'); await p.goto(url); await p.evaluate(() => CC.tout());
   for (const r of ['', 'examen', 'programme', 'examens-blancs', 'entrainement', 'flashcards', 'flashcards/serie', 'flashcards/modeles', 'fiches', 'glossaire', 'auto-evaluation', 'raclette-palace', ...mods.map((m) => 'm/' + m)].filter((_, i) => i % parts === part)) {
     await p.evaluate((x) => { location.hash = '#/' + x; }, r); await p.waitForTimeout(60); if (r.startsWith('m/')) { await p.evaluate(() => document.querySelector('#tout').getAttribute('data-on') || document.querySelector('.cours section:not([hidden])') || document.querySelector('#tout').click()); await p.waitForTimeout(40); }
     const s = await p.evaluate(() => ({ h: document.querySelector('main h1')?.textContent, over: Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main > *, .mod > *, #body > section, .q')].map((x) => x.getBoundingClientRect().right - innerWidth)), labs: [...document.querySelectorAll('.lab')].filter((l) => !l.children.length || l.querySelector('noscript')).length,
