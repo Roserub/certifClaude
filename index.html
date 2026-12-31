@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="5758cf38f98e">
+<meta name="version" content="d79d59db8eb7">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro et 50 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
@@ -98,7 +98,6 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .ville canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;animation:fondu .9s}.ville canvas.prise{cursor:grabbing}.ville canvas.vise{cursor:pointer}@keyframes fondu{from{opacity:0}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#go{order:-1;white-space:nowrap;background:#121c46;border:1px solid #2b3c7e;color:#c3d0ff;box-shadow:none}#go:hover{background:#182559;border-color:#43599f}
 .etiq{position:absolute;left:0;top:0;z-index:2;background:#1b0d38;border-radius:12px;padding:.6rem .9rem .65rem;text-decoration:none;line-height:1.25;max-width:min(17rem,72vw);will-change:transform;transition:opacity .25s;font-size:.98rem}.etiq b{display:block}.etiq span{color:var(--lampe);font-size:.92rem}.etiq::after{content:"";position:absolute;left:var(--x,50%);top:100%;width:2px;height:22px;background:linear-gradient(#1b0d38,transparent)}.etiq:hover{background:#34195f}
-.logo-rue{position:absolute;left:0;top:0;z-index:1;box-sizing:border-box;width:76px;height:76px;padding:12px;pointer-events:none;background:radial-gradient(closest-side,rgb(16 6 34/.9) 55%,transparent);will-change:transform}.logo-rue .neon{animation:allume .7s linear}
 .bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord .grow{flex:1}
 
 .bord button{order:3}.bord{z-index:2}
@@ -114,7 +113,7 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .pret{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:2.5rem 3.5rem}.pret>a{text-decoration:none;display:grid;grid-template-columns:auto 1fr;gap:.1rem 1.2rem;align-items:end}.pret .gros{font-size:clamp(3rem,6vw,4.6rem);font-weight:800;font-stretch:118%;letter-spacing:-.04em;line-height:.9;color:var(--c);font-variant-numeric:tabular-nums;grid-row:1/4;align-self:center}.pret strong{align-self:end;font-stretch:108%}.pret .nom{text-wrap:balance;line-height:1.35;margin:.1rem 0 .35rem}.pret small{color:var(--ink-2);font-size:.95rem;line-height:1.4}.pret .doms{grid-column:1/-1;display:flex;gap:4px;margin-top:1rem}
 .doms i{flex:var(--k) 1 0;height:34px;border-radius:3px;background:linear-gradient(0deg,var(--c) var(--v),color-mix(in oklab,var(--c) 13%,var(--surface)) var(--v))}
 .quartiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,34rem),1fr));gap:0 3.5rem}.quartiers details{border-top:1px solid var(--line)}.quartiers summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;align-items:center;padding:1rem .2rem;min-height:64px}.quartiers summary b{font-size:1.18rem;font-stretch:110%;font-weight:720}.quartiers summary:hover b{color:var(--lampe)}.quartiers summary small{grid-column:1;color:var(--ink-2);font-size:.95rem;line-height:1.4}.quartiers summary .mini{grid-row:1/3;grid-column:2}
-.quartiers ul{list-style:none;padding:0 0 1.2rem;margin:0}.quartiers li{margin:0}.quartiers li a{display:flex;align-items:center;gap:.9rem;padding:.45rem .2rem;min-height:52px;text-decoration:none;line-height:1.3;border-radius:10px}.quartiers li a:hover{background:rgb(180 146 255/.1)}.quartiers li .neon{width:38px;height:38px;flex:none}.quartiers li span{flex:1}
+.quartiers ul{list-style:none;padding:0 0 1.2rem;margin:0}.quartiers li{margin:0}.quartiers li a{display:flex;align-items:center;gap:.9rem;padding:.45rem .2rem;min-height:52px;text-decoration:none;line-height:1.3;border-radius:10px}.quartiers li a:hover{background:rgb(180 146 255/.1)}.quartiers li .bati{--z:.2;margin-inline:calc(23px - var(--l)*var(--z)*.5px)}.quartiers li a{min-height:72px}.quartiers li span{flex:1}
 .mini{display:grid;grid-template-columns:repeat(var(--k,5),7px);gap:3px}.mini i{height:9px;border-radius:1.5px;background:#0c0718;box-shadow:inset 0 0 0 1px var(--line-strong)}.mini i.on{background:var(--lampe);box-shadow:0 0 7px rgb(255 170 90/.75)}
 @media(max-width:360px){.jouets:not(.lib) .jouet b{font-size:1.04rem}}
 
@@ -297,10 +296,14 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .pied{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:flex-end;margin-top:1.8rem}
 }
 /* Les quartiers : les enseignes des bâtiments de la ville, toujours en couleur ; elles brillent quand une fenêtre est allumée. */
-.quartiers summary .logos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.7rem}.quartiers summary .logos .neon{width:34px;height:34px;flex:none}.quartiers summary .mini{grid-row:1/3}
-.quartiers .eteint .neon .n2{stroke:var(--n)}
+.bati{display:block;flex:none;width:calc(var(--l)*var(--z)*1px);height:calc(var(--h)*var(--z)*1px);max-width:none;margin:calc(-30px*var(--z)) calc(-30px*var(--z)) 0}.bati.noir{filter:brightness(1.7)}.quartiers summary .rangee{--z:.24;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:.7rem;margin-top:.8rem}.quartiers summary .mini{grid-row:1/3}
 /* Sur PC, tout est 10 % plus grand : les tailles sont en rem, le texte suit. Le téléphone ne change pas. */
 @media screen and (min-width:1100px){html{font-size:110%}}
+
+/* La nuit au choix : l'interrupteur du menu et l'annonce, une fois. */
+.side .nuit-m{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .6rem;border:0;border-radius:9px;background:none;color:inherit;font:inherit;text-align:left;min-height:52px;cursor:pointer}.side .nuit-m:not(:disabled):hover{background:var(--surface-2)}.side .nuit-m small{display:block;color:var(--ink-2);font-size:.86rem}.side .nuit-m:disabled{cursor:default}.side .nuit-m:disabled i{opacity:.45}
+.nuit-m i{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:#4a3270;transition:background .2s}.nuit-m i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.nuit-m[aria-checked=true] i{background:var(--violet)}.nuit-m[aria-checked=true] i::after{transform:translateX(20px)}
+.annonce{position:fixed;z-index:45;right:1.2rem;top:calc(5rem + env(safe-area-inset-top,0px));width:min(25rem,calc(100vw - 2rem));display:flex;gap:1rem;padding:1.1rem 1.2rem;border-radius:16px;background:#241147;border:1px solid var(--violet);box-shadow:0 18px 60px #000a;animation:annonce .45s cubic-bezier(.2,.9,.3,1.2)}.annonce p{margin:.35rem 0 0;line-height:1.45;font-size:.98rem}.annonce .row{margin-top:.8rem}.an-l{flex:none;color:var(--lampe)}.an-l svg{width:38px;height:38px;fill:currentColor;stroke:none;display:block}@keyframes annonce{from{opacity:0;transform:translateY(-24px)}}@media(max-width:899px){.annonce{right:1rem}}@media(prefers-reduced-motion:reduce){.annonce{animation:none}}
 
 /* Enseignes et schémas animés */
 .n-rose{--n:#ff5fa2}.n-orange{--n:#ff9d5e}.n-turq{--n:#4be3df}.n-violet{--n:#b492ff}.n-jaune{--n:#ffd27a}.n-rouge{--n:#ff4a62}
@@ -764,7 +767,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   <button class="btn sm" data-jeu="tout">Surprends-moi</button>
   <button class="btn sm ghost ic" id="maj" aria-label="Mettre à jour" title="Mettre à jour" hidden><svg viewBox="0 0 24 24"><path d="M19.5 12a7.500 7.500 0 1 1-2.2-5.300M17.800 2.800v4.400h-4.400"/></svg></button>
   <button class="btn sm ghost ic" id="search-open" aria-label="Chercher une notion"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
-  <span id="sound-slot"></span>
+  <button class="btn sm ghost ic" id="lune" data-nuit aria-pressed="false" hidden></button><span id="sound-slot"></span>
   <button class="btn sm ghost" id="menu" data-menu aria-expanded="false" aria-controls="side">Menu</button>
 </header>
 <nav class="side" id="side" aria-label="Menu du site"></nav>
@@ -25417,8 +25420,8 @@ globalThis.BATIMENTS = (() => {
   const C = (r, g, b) => `rgb(${[r, g, b].map((x) => Math.round(Math.max(0, Math.min(1, x)) * 255)).join()})`;
   /* Teintes des lumières (voir ville.js) : 0 ampoule, 0,2 pêche, 0,4 rose, 0,6 violet, 0,8 turquoise, 0,905 fromage, 0,941 croûte, 0,97 rouge fixe. */
   const JAUNE = 0.905, CROUTE = 0.941, OR = 0.07, ROSE = 0.42, VIOLET = 0.62, TURQ = 0.8, ROUGE = 0.97;
-  /* Tout ce qui n'est pas une fenêtre s'allume dès que le bâtiment a du courant. Sous 0,045, ville.js dessine un néon, sans vacillement. */
-  const COURANT = 0.03;
+  /* Tout ce qui n'est pas une fenêtre s'allume dès que le bâtiment a du courant. Sous 0,058, ville.js dessine un néon, sans vacillement. */
+  const COURANT = 0.055;
   /* Une veilleuse : allumée même quand le bâtiment est éteint. ville.js la fait alors clignoter un peu. */
   const VEILLE = 0;
   /* Les lettres de l'enseigne, au trait, dans une case de 10 sur 14 : elles ne dépendent d'aucune police à charger. */
@@ -25441,7 +25444,7 @@ globalThis.BATIMENTS = (() => {
     const neon = (p, teinte, ep = 3, force = 1, seuil = COURANT) => { e.lineJoin = e.lineCap = 'round'; e.strokeStyle = C(teinte, seuil, 0); e.lineWidth = ep + 5; e.stroke(p); e.strokeStyle = C(teinte, seuil, force); e.lineWidth = ep; e.stroke(p); };
     const eteint = (p) => { e.fillStyle = C(0, 0, 0); e.fill(p); };
     /* Une fenêtre s'allume comme celles des autres bâtiments, à son propre seuil. */
-    const fenetre = (p, teinte = [0, 0, 0.05, 0.12, 0.2][Math.floor(rnd() * 5)]) => { a.strokeStyle = C(0.09, 0, 0); a.lineWidth = 3; a.stroke(p); plat(p, 0.09, 0.04, 0.35 + rnd() * 0.25); lueur(p, teinte, 0.7 + rnd() * 0.3, 0.05 + rnd() * 0.9); };
+    const fenetre = (p, teinte = [0, 0, 0.05, 0.12, 0.2][Math.floor(rnd() * 5)]) => { a.strokeStyle = C(0.09, 0, 0); a.lineWidth = 3; a.stroke(p); plat(p, 0.09, 0.04, 0.35 + rnd() * 0.25); lueur(p, teinte, 0.7 + rnd() * 0.3, 0.062 + rnd() * 0.888); };
     const ampoule = (u, v, r = 2.4, teinte = OR) => lueur(rond(u, v, r), teinte, 1);
     /* L'enseigne : largeur d'un mot = 13 par lettre, moins l'espace final, fois l'échelle. */
     const large = (mot, s) => (mot.length * 13 - 3) * s;
@@ -25527,7 +25530,7 @@ globalThis.BATIMENTS = (() => {
     const { l, h } = PLANS[plan], W = Math.round((l + 2 * MARGE) * k), H = Math.round((h + MARGE) * k), toile = (w, x) => Object.assign(document.createElement('canvas'), { width: w, height: x }), [ca, ce] = [toile(W, H), toile(W, H)], a = ca.getContext('2d', { willReadFrequently: true }), e = ce.getContext('2d', { willReadFrequently: true });
     let g = 4242; e.fillRect(0, 0, W, H); a.scale(k, k); e.scale(k, k); peint(a, e, { plan, x: MARGE, cote: 1 }, h + MARGE, () => (g = (g * 16807) % 2147483647) / 2147483647);
     const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data;
-    for (let i = 0; i < p.length; i += 4) { const b = de[i + 1] <= courant * 255 && !(de[i + 1] > 1 && de[i + 1] < 7) ? de[i + 2] / 255 : 0; /* de 2 à 6 : les images suivantes d’une animation */ if (!p[i + 3] && !b) continue; const r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, t = TEINTES[de[i]], m = b * 0.9, bl = 0.2 * b ** 6; p[i] = 255 * ((0.32 * r + 0.62 * s + 0.6 * c) * (1 - m) + t[0] * m + bl); p[i + 1] = 255 * ((0.17 * r + 0.27 * s + 0.24 * c) * (1 - m) + t[1] * m + bl); p[i + 2] = 255 * ((0.5 * r + 0.34 * s + 0.44 * c) * (1 - m) + t[2] * m + bl); p[i + 3] = Math.max(p[i + 3], b * 255); q[i] = 255 * t[0]; q[i + 1] = 255 * t[1]; q[i + 2] = 255 * t[2]; q[i + 3] = 255 * b; }
+    for (let i = 0; i < p.length; i += 4) { const b = de[i + 1] <= courant * 255 && !(de[i + 1] > 2 && de[i + 1] < 13) ? de[i + 2] / 255 : 0; /* de 3 à 12 : les images suivantes d’une animation */ if (!p[i + 3] && !b) continue; const r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, t = TEINTES[de[i]], m = b * 0.9, bl = 0.2 * b ** 6; p[i] = 255 * ((0.32 * r + 0.62 * s + 0.6 * c) * (1 - m) + t[0] * m + bl); p[i + 1] = 255 * ((0.17 * r + 0.27 * s + 0.24 * c) * (1 - m) + t[1] * m + bl); p[i + 2] = 255 * ((0.5 * r + 0.34 * s + 0.44 * c) * (1 - m) + t[2] * m + bl); p[i + 3] = Math.max(p[i + 3], b * 255); q[i] = 255 * t[0]; q[i + 1] = 255 * t[1]; q[i + 2] = 255 * t[2]; q[i + 3] = 255 * b; }
     const o = toile(W, H), x = o.getContext('2d'); a.setTransform(1, 0, 0, 1, 0, 0); a.putImageData(da, 0, 0); e.setTransform(1, 0, 0, 1, 0, 0); e.putImageData(feu, 0, 0);
     /* Le halo : la lumière seule, réduite puis agrandie. */
     x.imageSmoothingQuality = 'high'; x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }
@@ -25544,7 +25547,7 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
   /* nuit(…) : une petite lumière que les propositions (batiments-essais.js) gardent la nuit. Dans la ville, elle s'éteint avec le reste : rien ne brille sans une bonne réponse. */
   let o, S; const nuit = (fn) => fn(), veille = (fn) => { S = 0; fn(); S = undefined; };
   /* image(i, …) : une image sur six d'une animation, i de 0 à 5. ville.js les montre l'une après l'autre ; deux images ne doivent pas se recouvrir. */
-  const image = (i, fn) => { S = (i + 1) / 255; fn(); S = undefined; };
+  const image = (i, fn) => { S = (2 * i + 2) / 255; fn(); S = undefined; }; /* codes 2, 4… 12 : le bord adouci d'une lampe perd parfois 1, il doit rester dans la même image */
   const rep = (n, g) => { for (let i = 0; i < n; i++) g(i); };
   /* Les formes : un tracé et sa boîte. */
   const vu = (...L) => { const Z = KIT.mesure; if (Z) for (const [a0, b0] of L) { Z.u0 = Math.min(Z.u0, a0); Z.u1 = Math.max(Z.u1, a0); Z.v0 = Math.min(Z.v0, b0); Z.v1 = Math.max(Z.v1, b0); } };
@@ -25666,15 +25669,15 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
       M(r(4, 0, 162, 96, 5), VI, 2.6); g(14, 58, 6, 1, 25.4, 1, 15, 22); g(14, 14, 2, 1, 25.4, 1, 15, 26); g(116, 14, 2, 1, 25.4, 1, 15, 26); d(85, 30, 44); M(r(12, 100, 122, 90, 10), BL, 2.6, 0.5, 0.4); k(r(18, 106, 110, 78, 4)); rep(3, (j) => n(li([22, 122 + j * 23], [124, 122 + j * 23]), VI, 1, 0.35)); 
       rep(6, (i) => { const u = 22 + i * 17; image(i, () => n(li([u + 4, 145], [u + 6, 172], [u + 9, 116], [u + 11.5, 158], [u + 13, 145]), RG, 3)); }); nuit(() => a(121, 176, 3.6, JA)); tu(li([134, 145], [152, 145], [152, 100]), 6, OR); M(r(142, 145, 22, 40, 3), OG); w(r(147, 153, 12, 22)); for (const u of [34, 108]) { pl(u, 190, 4, 12); a(u + 2, 207, 5, JA); } rep(3, (i) => image(i * 2, () => n(li([71 - 9 - i * 9, 200 + i * 5], [71, 208 + i * 9, 71 + 9 + i * 9, 200 + i * 5]), RO, 2.6))); });
   bat('tool-use', "La grande roue animée", 176, 268, () => {
-      const [u, v, y] = [88, 164, 78]; for (const s of [-1, 1]) tu(li([u, v], [u + s * 52, 34]), 7, VI, 0.7); rep(8, (i) => { const W = (i * Math.PI) / 4; n(li([u + Math.cos(W) * 12, v + Math.sin(W) * 12], [u + Math.cos(W) * 58, v + Math.sin(W) * 58]), VI, 1.8, 0.7); }); n(c(u, v, 60), RO, 2.8); n(c(u, v, y + 8), TU, 2.4, 0.9);
-      rep(8, (j) => rep(6, (i) => image(i, () => { const W = ((j + i / 6) * Math.PI) / 4; f(c(u + Math.cos(W) * (y - 4.5), v + Math.sin(W) * (y - 4.5), 4.6), [JA, RO, TU, OG][j % 4], 1); }))); nuit(() => et(u, v, 11, JA)); m(r(10, 0, 156, 36), VI); co(8, 36, 160); g(20, 10, 2, 1, 24, 1, 15, 17); g(117, 10, 2, 1, 24, 1, 15, 17); d(88, 30, 30); });
+      const [u, v, y] = [88, 164, 78]; rep(8, (i) => { const W = (i * Math.PI) / 4; n(li([u + Math.cos(W) * 12, v + Math.sin(W) * 12], [u + Math.cos(W) * 58, v + Math.sin(W) * 58]), VI, 1.8, 0.7); }); n(c(u, v, 60), RO, 2.8); n(c(u, v, y + 8), TU, 2.4, 0.9);
+      rep(8, (j) => rep(6, (i) => image(i, () => { const W = ((j + i / 6) * Math.PI) / 4; f(c(u + Math.cos(W) * (y - 4.5), v + Math.sin(W) * (y - 4.5), 3.5), [JA, RO, TU, OG][j % 4], 1); }))); for (const s of [-1, 1]) tu(li([u, v], [u + s * 52, 34]), 7, VI, 0.7); nuit(() => et(u, v, 11, JA)); m(r(10, 0, 156, 36), VI); co(8, 36, 160); g(20, 10, 2, 1, 24, 1, 15, 17); g(117, 10, 2, 1, 24, 1, 15, 17); d(88, 30, 30); });
   bat('sdk-managed-agents', "Le marionnettiste", 170, 300, () => {
       B(12, 146, 66, VI); M(r(8, 66, 154, 146, 4), RG, 2.8, 0.4, 0.2); k(r(22, 74, 126, 128, 4)); for (const s of [-1, 1]) f(q([[85 + s * 64, 204], [85 + s * 26, 204], [85 + s * 42, 150, 85 + s * 58, 74], [85 + s * 64, 74]]), RG, 0.88); f(q([[60, 300], [110, 300], [114, 262], [104, 240], [66, 240], [56, 262]]), PE, 0.9); rep(4, (i) => k(li([70 + i * 10, 240], [70 + i * 10, 258]), 2)); tu(li([44, 230], [126, 230]), 6, OG); tu(li([66, 222], [104, 238]), 6, OG); for (const [u, t0, v] of [[48, 58, 118], [122, 112, 130], [85, 85, 172]]) n(li([u, 228], [t0, v]), BL, 1.8, 0.9); robot(85, 128, 0.85, TU); M(r(70, 96, 30, 30, 4), TU, 2); n(li([70, 120], [58, 116]), TU, 5); n(li([100, 120], [112, 128]), TU, 5); n(li([78, 96], [74, 78]), TU, 5); n(li([92, 96], [98, 78]), TU, 5); nuit(() => et(85, 111, 8, JA)); });
   bat('contexte-memoire', "Le caquelon qui déborde", 176, 270, () => {
       B(30, 116, 58, VI); f(q([[70, 62], [106, 62], [98, 84, 88, 88], [78, 84, 70, 62]]), OG, 0.95); f(q([[80, 62], [96, 62], [88, 80]]), JA, 1); M(q([[10, 170], [166, 170], [162, 96, 116, 88], [60, 88], [14, 96, 10, 170]]), RG, 3.2); tu(li([10, 156], [0, 156]), 9, RG); f(q([[4, 176], [10, 192, 40, 190], [64, 204, 92, 192], [130, 204, 168, 190], [176, 182, 170, 172], [168, 140, 158, 138], [148, 140, 148, 166], [118, 166], [118, 112, 106, 110], [94, 112, 94, 166], [54, 166], [52, 134, 42, 132], [32, 134, 32, 166], [8, 166]]), JA, 0.96); for (const [u, v, y] of [[46, 180, 5], [84, 184, 7], [132, 182, 5], [106, 128, 4]]) f(c(u, v, y), OR, 0.7); g(60, 108, 1, 1, 1, 1, 16, 20); g(128, 108, 1, 1, 1, 1, 16, 20);
       tu(li([120, 190], [146, 256]), 4, BL); f(r(138, 248, 18, 14, 3), OG, 1); tu(li([56, 192], [30, 250]), 4, BL); f(r(20, 242, 18, 14, 3), TU, 1); nuit(() => f(c(88, 218, 5, 8), JA, 1)); f(c(72, 232, 4, 6), JA, 1); f(c(106, 240, 4, 6), JA, 1); });
   bat('surfaces-runtimes', "L'aéroport", 176, 300, () => {
-      veille(() => { m(q([[0, 0], [118, 0], [118, 74], [60, 104, 0, 82]]), TU, 0.6, 0.45); n(li([0, 82], [60, 104, 118, 74]), TU, 3); }); g(8, 40, 5, 1, 22, 1, 16, 28); g(8, 8, 2, 1, 22, 1, 16, 24); g(74, 8, 2, 1, 22, 1, 16, 24); d(59, 24, 30); m(q([[130, 0], [160, 0], [156, 172], [134, 172]]), VI, 0.6, 0.45); g(138, 14, 1, 5, 1, 30, 14, 18); m(q([[132, 168], [158, 168], [174, 192], [116, 192]]), VI, 0.7, 0.7); veille(() => f(q([[116, 192], [174, 192], [176, 222], [114, 222]]), TU, 0.9)); k(li([134, 192], [132, 222]), 2.4); k(li([156, 192], [158, 222]), 2.4); co(110, 222, 66, 6); pl(143, 228, 4, 22); nuit(() => a(145, 254, 5, RG));
+      m(q([[0, 0], [118, 0], [118, 74], [60, 104, 0, 82]]), TU, 0.6, 0.45); n(li([0, 82], [60, 104, 118, 74]), TU, 3); g(8, 40, 5, 1, 22, 1, 16, 28); g(8, 8, 2, 1, 22, 1, 16, 24); g(74, 8, 2, 1, 22, 1, 16, 24); d(59, 24, 30); m(q([[130, 0], [160, 0], [156, 172], [134, 172]]), VI, 0.6, 0.45); g(138, 14, 1, 5, 1, 30, 14, 18); m(q([[132, 168], [158, 168], [174, 192], [116, 192]]), VI, 0.7, 0.7); veille(() => f(q([[116, 192], [174, 192], [176, 222], [114, 222]]), TU, 0.9)); k(li([134, 192], [132, 222]), 2.4); k(li([156, 192], [158, 222]), 2.4); co(110, 222, 66, 6); pl(143, 228, 4, 22); nuit(() => a(145, 254, 5, RG));
       M(q([[8, 214], [26, 200, 84, 226], [104, 238, 98, 246], [88, 250, 70, 242], [20, 224, 8, 214]]), BL, 2.6, 0.9, 0.8); f(q([[48, 220], [66, 226], [84, 196], [74, 194]]), RO, 1); f(q([[52, 236], [62, 240], [50, 256], [42, 254]]), RO, 1); f(q([[8, 214], [18, 214], [8, 240], [0, 238]]), RO, 1); rep(4, (i) => k(c(38 + i * 12, 221 + i * 4.4, 2.2))); x('GATE 4', 59, 108, 0.9, OR, RO, 2.6); rep(6, (i) => image(i, () => f(c(14 + i * 18, 262 + i * 5, 3), JA, 1))); });
   bat('rag', "Le bibliothécaire à l’échelle", 176, 300, () => {
       M(r(4, 0, 168, 268, 5), OG, 2.8); co(0, 268, 176, 7); rep(5, (j) => { const v = 56 + j * 42; if (v > 240) return; k(r(14, v, 148, 34)); rep(12, (i) => f(r(17 + i * 12, v + 1, 9.500, 20 + ((i * 7 + j * 11) % 12)), [RO, TU, JA, VI, OG, PE][(i * 5 + j * 2) % 6], 0.82)); }); w(r(16, 14, 20, 28)); w(r(140, 14, 20, 28)); w(r(42, 14, 16, 28)); w(r(116, 14, 16, 28)); d(87, 32, 42); for (const s of [0, 20]) tu(li([92 + s, 46], [118 + s, 226]), 3.4, JA); rep(8, (i) => n(li([94 + i * 3, 62 + i * 20], [114 + i * 3, 62 + i * 20]), JA, 2.6)); J(118, 146, 1.25, TU, PE); n(li([108, 160], [86, 178]), TU, 5); nuit(() => f(r(74, 172, 13, 24), JA, 1)); et(88, 288, 8, OR); });
@@ -25698,15 +25701,107 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
   bat('revue-responsabilite', "Le chef qui goûte", 170, 292, () => {
       M(r(14, 0, 142, 112, 6), VI, 2.6); g(26, 14, 2, 1, 24, 1, 16, 26); g(104, 14, 2, 1, 24, 1, 16, 26); g(26, 62, 5, 1, 25, 1, 16, 26); d(85, 32, 42); M(q([[36, 112], [134, 112], [128, 150, 85, 152], [42, 150, 36, 112]]), BL, 2.4, 0.9, 0.8); M(c(85, 182, 42, 38), PE, 2.8); Y(70, 190, 6, 1, -1); Y(100, 190, 6, 1, -1); f(q([[85, 172], [58, 182, 54, 168], [70, 158, 85, 170], [100, 158, 116, 168], [112, 182, 85, 172]]), OG, 1); M(r(50, 212, 70, 22, 3), BL, 2.6, 0.9, 0.9); for (const [u, v, y] of [[56, 248, 19], [85, 258, 24], [114, 248, 19]]) M(c(u, v, y), BL, 2.4, 0.9, 0.9); f(r(54, 214, 62, 30), BL, 0.9); tu(li([160, 118], [120, 162]), 5, OR); nuit(() => f(c(118, 164, 10, 7), JA, 1)); });
   /* La nuit, deux exceptions voulues par Corentin : les points de la grande roue tournent, la partie bleue de l'aéroport reste éclairée. Le niveau est sous celui du courant : rien d'autre ne s'allume. */
+  /* La taille de chacun dans la ville, une fois le dessin fait. 0,8 est la taille ordinaire : quelques monuments la dépassent largement, les petites boutiques restent petites. Hauteur du dessin × taille : 505 au plus. */
+  for (const [id, e] of Object.entries({
+    modeles: 1.16, 'messages-api': 1, 'tool-use': 1.4, 'mcp-bases': 0.95, 'claude-code-bases': 0.8, 'sdk-managed-agents': 1.05,
+    prompts: 0.8, 'contexte-memoire': 0.95, 'prompt-caching': 1.05, 'decouverte-progressive': 0.72, 'choix-modele-effort': 0.85,
+    delegation: 1, patterns: 0.85, 'multi-agents': 1.3, 'surfaces-runtimes': 1.25, 'architecture-valeur': 1.4,
+    connexions: 1.8, rag: 1, ancrage: 1.1, 'outils-moindre-privilege': 1.2, 'identite-secrets': 0.8,
+    fiabilite: 1.2, 'execution-durable': 1.42, 'debit-capacite': 0.95, latence: 0.8, cout: 0.82, 'mcp-production': 1.5,
+    evals: 0.95, 'juge-llm': 0.9, experiences: 0.85, changements: 1.35, 'migration-modele': 1.15,
+    telemetrie: 0.85, monitoring: 1.4, diagnostic: 0.95, incidents: 0.9,
+    'injection-menaces': 1.3, 'garde-fous': 0.95, hitl: 0.75, risques: 1.25, conformite: 0.85, biais: 1.4,
+    'exigences-sla': 0.9, adr: 0.78, handoff: 1,
+    'config-entreprise': 1.5, 'plugins-distribution': 0.8, 'flotte-parallele': 1, 'revue-responsabilite': 0.95, 'sans-surveillance': 1.15,
+  })) BATIMENTS.PLANS[LECONS_BAT[id]].e = e;
   BATIMENTS.PLANS['lecon-tool-use'].veille = 0.024; BATIMENTS.PLANS['lecon-surfaces-runtimes'].veille = 0.015;
+})();
+
+/* Ce qui sépare deux quartiers : des trous dans la rue, tous différents, plutôt que des immeubles. Même repère que batiments.js : u vers la droite, v vers le haut depuis le sol.
+   Le dessin descend jusqu'à BAS, sous le trottoir. Chaque lampe a son seuil : elles s'allument une à une, avec les bonnes réponses du quartier qui se termine là (ville.js). */
+globalThis.ESPACES = (() => {
+  const BAS = -34, OR = 0.07, PE = 0.2, RO = 0.42, VI = 0.62, TU = 0.8, JA = 0.905, RG = 0.97;
+  let o;
+  const rep = (n, g) => { for (let i = 0; i < n; i++) g(i); }, th = (i, n) => 0.06 + (0.88 * i) / Math.max(1, n - 1);
+  /* Les tons du dessin sont donnés sombres ; clair() les relève, sauf les noirs. */
+  const clair = (r) => (r < 0.18 ? r : Math.min(0.95, 0.12 + r * 1.35)), plat = (p, r, g = 0, c = 0) => o.plat(p, clair(r), g, c);
+  const plein = (pts, r, g = 0, c = 0) => { const p = o.trace(pts); plat(p, r, g, c); return p; }, bloc = (u, v, l, h, r, g = 0, c = 0) => { const p = o.boite(u, v, l, h); plat(p, r, g, c); return p; };
+  /* Le décor prend la lumière des lampes : une teinte douce, plus forte en bas, quand le quartier est à moitié allumé. */
+  const baigne = (p, v, h, t, bas = 0.3, haut = 0.12, s = 0.3) => { o.eclaire(p, v, h, t, bas, haut, s); return p; };
+  const fil = (pts, ep, r, g = 0) => o.trait(o.ligne(pts), ep, clair(r), g), boule = (u, v, r, a, g = 0, c = 0, r2 = r) => { const p = o.rond(u, v, r, r2); plat(p, a, g, c); return p; };
+  const lampe = (u, v, s, t = OR, r = 3.4) => o.lueur(o.rond(u, v, r), t, 1, s);
+  const reverbere = (u, v, h, s, t = OR) => { fil([[u, v], [u, v + h]], 2, 0.16); boule(u, v + h + 3, 5, 0.3, 0.2); lampe(u, v + h + 3, s, t, 4); };
+  /* Un arbre rond et un sapin : la lumière du soir accroche le haut. */
+  const arbre = (u, v, h, r) => { fil([[u, v - 6], [u + 1, v + h - r * 0.6]], 4.5, 0.14, 0.04); for (const [x, y, k] of [[-0.62, -0.1, 0.62], [0.6, -0.16, 0.66], [0, 0.3, 0.86]]) baigne(boule(u + x * r, v + h + y * r, r * k, 0.24, 0.03), v + h - r, r * 2, TU, 0.42, 0.2, 0.45); for (const [x, y, k] of [[0.42, 0.42, 0.4], [-0.3, 0.66, 0.34], [0.78, 0.02, 0.28]]) baigne(boule(u + x * r, v + h + y * r, r * k, 0.3, 0.24, 0.06), v + h - r, r * 2, TU, 0.5, 0.34, 0.45); };
+  const sapin = (u, v, h) => { bloc(u - 2, v - 8, 4, 14, 0.13); rep(4, (i) => { const y = v + 4 + (i * h) / 5, l = (h * 0.3) * (1 - i * 0.2); baigne(plein([[u - l, y], [u + l, y], [u, y + h * 0.4]], 0.2, 0.02), v, h, TU, 0.36, 0.2, 0.45); plein([[u + l * 0.15, y], [u + l, y], [u, y + h * 0.4]], 0.24, 0.24); }); };
+  const guirlande = (u0, v0, u1, v1, n, creux, s0 = 0, s1 = 1, T = [OR, RO, TU, JA]) => { const P = (t) => [u0 + (u1 - u0) * t, v0 + (v1 - v0) * t - creux * 4 * t * (1 - t)]; fil(Array.from({ length: 13 }, (_, i) => P(i / 12)), 1.4, 0.16); rep(n, (i) => { const [x, y] = P((i + 0.5) / n); lampe(x, y - 3, 0.06 + 0.88 * (s0 + ((s1 - s0) * i) / n), T[i % T.length], 2.9); }); };
+  /* De l'eau : elle prend la couleur du ciel, rayée de reflets. haut : la hauteur de la rive d'en face. */
+  const eau = (pts, haut, l) => { baigne(plein(pts, 0.2, 0.05, 0.5), BAS, haut - BAS, 0.72, 0.3, 0.3, 0.25); let g = 7; const h = () => ((g = (g * 137 + 41) % 1009) / 1009); rep(16, (i) => { const v = BAS + 24 + ((haut - BAS - 30) * i) / 16, k = 1 - i / 22, w = (10 + 34 * h()) * k, u = l / 2 + (h() - 0.5) * l * 0.5 * k; bloc(u - w / 2, v, w, 1.6, 0.34, 0.3, 0.8); }); };
+  const reflet = (u, v0, v1, s, t) => rep(4, (i) => { const v = v0 - ((v0 - v1) * (i + 0.5)) / 4, w = 9 - i * 1.4; o.lueur(o.boite(u - w / 2, v, w, 1.8), t, 0.55 - i * 0.1, s); });
+  const sol = (l, h, r = 0.24, g = 0.05, bosse = 8, t = TU) => baigne(plein([[0, BAS], [l, BAS], [l, h], [l * 0.75, h + bosse, l * 0.5, h + bosse * 0.4], [l * 0.25, h - bosse * 0.4, 0, h]], r, g), BAS, h - BAS, t, 0.2, 0.36, 0.25);
+  const fenetre = (u, v, l, h, s, t = OR) => { bloc(u - 1.5, v - 1.5, l + 3, h + 3, 0.09); bloc(u, v, l, h, 0.1, 0.04, 0.3); o.lueur(o.boite(u, v, l, h), t, 0.9, s); };
+
+  const E = {
+    /* Une rivière coupe la rue ; un vieux pont de pierre l'enjambe au fond, une barque attend. */
+    riviere: [400, 150, () => {
+      const l = 400; eau([[36, BAS], [364, BAS], [300, 66], [100, 66]], 66, l); baigne(plein([[0, BAS], [50, BAS], [70, 20, 112, 66], [40, 74, 0, 40]], 0.26, 0.05), BAS, 100, TU, 0.2, 0.4); baigne(plein([[l, BAS], [350, BAS], [330, 20, 288, 66], [360, 74, l, 40]], 0.28, 0.16), BAS, 100, TU, 0.2, 0.4);
+      const pont = o.trace([[70, 52], [108, 52], [112, 84, 146, 84], [176, 84, 180, 52], [220, 52], [224, 84, 256, 84], [288, 84, 292, 52], [330, 52], [330, 88], [200, 116, 70, 88]]); o.vol(pont, 70, 260, 52, 56, 0.72, 0.45); baigne(pont, 52, 56, PE, 0.62, 0.4, 0.2); fil([[70, 92], [200, 120, 330, 92]], 3, 0.7, 0.4); for (const u of [146, 256]) fil([[u - 36, 54], [u - 33, 88, u, 88], [u + 33, 88, u + 36, 54]], 2, 0.3, 0.3);
+      rep(5, (i) => { const u = 92 + i * 54, v = 95 + 11 * (1 - ((u - 200) / 130) ** 2); reverbere(u, v, 20, th(i, 6), OR); reflet(u, 46, 4, th(i, 6), OR); });
+      plein([[150, 6], [214, 6], [222, 20], [142, 20]], 0.5, 0.4); fil([[182, 20], [182, 52]], 2, 0.3, 0.2); lampe(182, 54, th(5, 6), RO, 3.6); reflet(182, 2, -14, th(5, 6), RO); sapin(24, 44, 62); arbre(376, 46, 46, 22); } ],
+    /* Un parc : de grands arbres, un banc, un jet d'eau. */
+    parc: [360, 170, () => {
+      const l = 360; sol(l, 4, 0.24, 0.06, 14); plein([[120, BAS], [236, BAS], [210, -6, 226, 8], [160, 10], [158, -8, 120, BAS]], 0.42, 0.16); arbre(42, 8, 92, 34); arbre(104, 8, 58, 24); arbre(318, 8, 104, 36); arbre(268, 8, 50, 21);
+      plat(o.rond(190, 14, 44, 9), 0.46, 0.3); plat(o.rond(190, 16, 38, 6), 0.14, 0.05, 0.7); bloc(186, 14, 8, 20, 0.4, 0.3); for (const s of [-1, 1]) for (const [d, h] of [[26, 44], [14, 56]]) fil([[190, 34], [190 + s * d * 0.5, h + 8, 190 + s * d, 18]], 1.8, 0.45, 0.4); rep(5, (i) => lampe(160 + i * 15, 12, th(i + 2, 9), TU, 2.8));
+      bloc(66, 12, 34, 3, 0.5, 0.3); bloc(66, 20, 34, 3, 0.5, 0.3); for (const u of [69, 95]) bloc(u, 2, 2.4, 22, 0.3); [[136, 0], [244, 1], [296, 7], [20, 8]].forEach(([u, i]) => reverbere(u, 2, 42, th(i, 9), OR)); } ],
+    /* Le marché : quatre étals rayés, une guirlande. */
+    marche: [380, 130, () => {
+      const l = 380; sol(l, 0, 0.3, 0.08, 0, PE); for (const u of [10, 190, 370]) fil([[u, 0], [u, 112]], 3, 0.2, 0.1);
+      [[26, RO], [108, JA], [206, TU], [288, PE]].forEach(([u, t], i) => { const s = th(i, 5); bloc(u + 3, 0, 3, 52, 0.3, 0.2); bloc(u + 62, 0, 3, 52, 0.3, 0.2); baigne(bloc(u, 0, 68, 24, 0.44, 0.16), 0, 24, t, 0.5, 0.3, s); bloc(u - 2, 24, 72, 4, 0.7, 0.4); o.lueur(o.boite(u + 7, 29, 54, 20), t, 0.4, s); rep(5, (k) => { const p = o.rond(u + 12 + k * 11, 32, 5, 4.4); plat(p, 0.4, 0.3); o.lueur(p, [JA, OR, PE][(k + i) % 3], 0.95, s); }); rep(6, (k) => { const x = u - 6 + k * 13.4, p = o.trace([[x, 50], [x + 6.7, 45, x + 13.4, 50], [x + 11.4, 68], [x + 2, 68]]); plat(p, k % 2 ? 0.7 : 0.4, k % 2 ? 0.4 : 0.1); if (!(k % 2)) o.lueur(p, t, 0.75, s); }); });
+      guirlande(10, 112, 190, 112, 11, 14, 0.05, 0.6); guirlande(190, 112, 370, 112, 11, 14, 0.4, 1); } ],
+    /* Le petit port : trois voiliers et un ponton. */
+    port: [400, 180, () => {
+      const l = 400; eau([[0, BAS], [l, BAS], [l, 40], [0, 40]], 40, l); bloc(0, 38, l, 5, 0.34, 0.16); rep(9, (i) => bloc(10 + i * 46, 14, 4, 30, 0.16));
+      [[84, 120, 0.9, OR], [196, 158, 1.15, RO], [320, 132, 1, TU]].forEach(([u, h, k, t], i) => { baigne(plein([[u - 46 * k, 22], [u + 46 * k, 22], [u + 34 * k, 2], [u - 32 * k, 2]], 0.66, 0.5), 2, 20, t, 0.6, 0.6, th(i * 2, 6)); bloc(u - 16 * k, 22, 34 * k, 9, 0.5, 0.3); fenetre(u - 10 * k, 24, 7, 4, th(i * 2, 6)); fenetre(u + 4 * k, 24, 7, 4, th(i * 2, 6)); fil([[u, 24], [u, h]], 2.2, 0.3, 0.3); baigne(plein([[u - 3, 34], [u - 3, h - 8], [u - 38 * k, 34]], 0.5, 0.12, 0.1), 34, h - 40, t, 0.7, 0.42, th(i * 2 + 1, 6)); baigne(plein([[u + 4, 34], [u + 4, h - 24], [u + 32 * k, 34]], 0.62, 0.45), 34, h - 50, t, 0.8, 0.52, th(i * 2 + 1, 6)); guirlande(u, h - 2, u - 44 * k, 24, 5, 0, i / 4, i / 4 + 0.3, [t]); lampe(u, h + 3, th(i * 2 + 1, 6), RG, 3); reflet(u, 0, -14, th(i * 2, 6), t); }); } ],
+    /* Le camping : deux tentes, un feu, la forêt. */
+    camping: [350, 160, () => {
+      const l = 350; [[16, 118], [52, 88], [300, 130], [336, 96], [256, 84]].forEach(([u, h]) => sapin(u, 6, h)); sol(l, 6, 0.22, 0.05, 10);
+      [[72, 88, 62, OR, 0], [214, 70, 50, RO, 2]].forEach(([u, w, h, t, i]) => { const p = o.trace([[u, 2], [u + w, 2], [u + w / 2, h]]); plat(p, 0.46, 0.2); o.lueur(p, t, 0.62, th(i, 5)); plein([[u + w * 0.62, 2], [u + w, 2], [u + w / 2, h]], 0.56, 0.5); const q = o.trace([[u + w * 0.38, 2], [u + w * 0.62, 2], [u + w / 2, h * 0.62]]); plat(q, 0.1); o.eteint(q); fil([[u + w / 2, h], [u + w / 2, h + 8]], 2, 0.3); });
+      for (const [a, b] of [[172, 194], [194, 172]]) fil([[a, 2], [b, 8]], 4, 0.16); for (const [w, h, t, f] of [[11, 32, RG, 0.8], [7.5, 23, 0.941, 0.95], [4, 14, JA, 1]]) o.lueur(o.trace([[183 - w, 6], [183 + w, 6], [183 + w, h * 0.55, 183, 6 + h], [183 - w, h * 0.55, 183 - w, 6]]), t, f, th(1, 5)); guirlande(116, 70, 239, 58, 9, 8, 0.6, 1, [OR, JA]); } ],
+    /* L'étang : des lanternes flottent entre les roseaux. Le trou le plus bas, on voit loin derrière. */
+    etang: [330, 90, () => {
+      const l = 330; sol(l, 12, 0.24, 0.06, 6); plat(o.rond(168, -4, 124, 20), 0.16, 0.05, 0.6); rep(5, (i) => bloc(84 + i * 34, -12 + (i % 3) * 7, 26, 1.6, 0.34, 0.3, 0.8));
+      [[92, 0], [138, 8], [182, -4], [226, 7], [256, -2]].forEach(([u, v], i) => { const p = o.boite(u - 6, v, 12, 13); plat(p, 0.5, 0.3); o.lueur(p, [OR, RO, JA, PE, OR][i], 0.95, th(i, 5)); bloc(u - 8, v - 2, 16, 2.6, 0.2); reflet(u, v - 3, v - 14, th(i, 5), OR); });
+      rep(16, (i) => { const u = i < 8 ? 26 + i * 5.4 : 268 + (i - 8) * 5.4, h = 30 + ((i * 23) % 31); fil([[u, 0], [u + 1, h * 0.6, u + ((i % 3) - 1) * 5, h]], 1.8, 0.24, 0.14); if (i % 2) plat(o.rond(u + ((i % 3) - 1) * 5, h, 2.4, 6), 0.34, 0.24); }); arbre(12, 12, 40, 18);
+      boule(156, 24, 7, 0.6, 0.5, 0, 4.4); boule(163, 30, 3.4, 0.6, 0.5); } ],
+    /* L'alpage : d'où vient le fromage du Raclette Palace. */
+    alpage: [460, 210, () => {
+      const l = 460; for (const [a, b, c, h] of [[20, 270, 150, 196], [190, 440, 318, 160]]) { baigne(plein([[a, 20], [b, 20], [c, h]], 0.3, 0.03), 20, h, VI, 0.5, 0.36, 0.4); baigne(plein([[c, h], [b, 20], [c + 14, 20], [c - 10, h * 0.55]], 0.34, 0.34), 20, h, RO, 0.36, 0.3, 0.4); plein([[c, h], [c + (b - c) * 0.27, h - (h - 20) * 0.27], [c + 12, h - 30], [c, h - 42], [c - 14, h - 28], [c + (a - c) * 0.27, h - (h - 20) * 0.27]], 0.85, 0.5, 0.2); baigne(o.trace([[c, h], [c + (b - c) * 0.27, h - (h - 20) * 0.27], [c + 12, h - 30], [c, h - 42], [c - 14, h - 28], [c + (a - c) * 0.27, h - (h - 20) * 0.27]]), h - 50, 50, OR, 0.6, 0.85, 0.7); }
+      baigne(plein([[0, BAS], [l, BAS], [l, 22], [370, 78, 250, 34], [130, 12, 0, 46]], 0.26, 0.08), BAS, 100, TU, 0.26, 0.5, 0.25); sapin(34, 38, 60); sapin(66, 30, 44); sapin(432, 32, 72);
+      baigne(bloc(330, 48, 74, 34, 0.4, 0.2), 48, 34, 0.941, 0.6, 0.45, th(0, 5)); baigne(plein([[318, 78], [416, 78], [367, 112]], 0.56, 0.44), 78, 34, RO, 0.7, 0.5, th(1, 5)); bloc(388, 96, 8, 18, 0.4, 0.2); fenetre(341, 58, 14, 13, th(0, 5), OR); fenetre(379, 58, 14, 13, th(1, 5), OR); fenetre(361, 48, 12, 22, th(2, 5), PE); lampe(367, 92, th(3, 5), JA, 4.5);
+      [[126, 12, 1], [204, 18, -1], [272, 14, 1]].forEach(([u, v, s], i) => { for (const d of [-13, -7, 7, 13]) bloc(u + d - 1.6, v - 2, 3.2, 14, 0.5, 0.2); plat(o.rond(u, v + 18, 18, 9.5), 0.88, 0.5); plat(o.rond(u - 5 * s, v + 20, 6, 4.4), 0.16); plat(o.rond(u + 7 * s, v + 15, 4.6, 3.4), 0.16); plat(o.rond(u + 21 * s, v + 25, 7, 5.4), 0.8, 0.44); fil([[u + 18 * s, v + 31], [u + 15 * s, v + 36]], 2, 0.5); fil([[u + 23 * s, v + 31], [u + 26 * s, v + 36]], 2, 0.5); lampe(u + 17 * s, v + 15, th(i + 2, 6), JA, 3); });
+      rep(12, (i) => bloc(i * 38 + 6, -20, 3, 26, 0.46, 0.2)); for (const v of [-6, 0]) bloc(0, v, l, 2, 0.46, 0.2); } ],
+    /* La plage : du sable, deux parasols, presque rien. */
+    plage: [360, 100, () => {
+      const l = 360; baigne(plein([[0, BAS], [l, BAS], [l, 8], [280, 26, 190, 10], [90, -4, 0, 18]], 0.36, 0.34), BAS, 50, JA, 0.3, 0.5, 0.25);
+      [[92, 66, RO], [226, 74, TU]].forEach(([u, h, t], i) => { fil([[u, 4], [u + 4, h]], 2.6, 0.4, 0.3); rep(6, (k) => { const a = u - 34 + k * 12.6, p = o.trace([[a, h - 8], [a + 12.6, h - 8], [u + 4, h + 14]]); plat(p, k % 2 ? 0.86 : 0.4, k % 2 ? 0.5 : 0.1); if (!(k % 2)) o.lueur(p, t, 0.8, th(i, 5)); }); fil([[u + 18, 8], [u + 36, 12], [u + 52, 32]], 3, 0.5, 0.4); fil([[u + 24, 2], [u + 24, 12]], 2, 0.4); fil([[u + 40, 2], [u + 40, 16]], 2, 0.4); });
+      const p = o.trace([[166, 2], [176, 2], [182, 40, 171, 72], [160, 40, 166, 2]]); plat(p, 0.7, 0.5); o.neon(o.ligne([[171, 6], [171, 64]]), JA, 2.4, 1, th(2, 5)); boule(318, 20, 8, 0.7, 0.5); guirlande(20, 62, 92, 72, 6, 9, 0.5, 0.9); guirlande(230, 80, 346, 60, 8, 12, 0.6, 1); fil([[20, 4], [20, 62]], 2.6, 0.3); fil([[346, 6], [346, 60]], 2.6, 0.3); } ],
+    /* Le terrain de basket, sous ses projecteurs. */
+    terrain: [320, 170, () => {
+      const l = 320; sol(l, 0, 0.34, 0.12, 0, 0.941); rep(9, (i) => bloc(12 + i * 37, 0, 2, 58, 0.24, 0.1)); for (let i = 0; i < 24; i++) { const u = 12 + i * 12.4; fil([[u, 4], [Math.min(308, u + 40), 56]], 0.8, 0.22, 0.06); fil([[u, 56], [Math.min(308, u + 40), 4]], 0.8, 0.22, 0.06); } bloc(12, 56, 298, 2.4, 0.3, 0.2);
+      [[64, 1], [256, -1]].forEach(([u, s], i) => { bloc(u - 2, 0, 5, 84, 0.3, 0.2); const p = o.boite(u + (s > 0 ? 4 : -9), 68, 6, 38); plat(p, 0.9, 0.5); o.neon(p, OR, 2, 1, th(i * 2, 4)); o.neon(o.ligne([[u + s * 10, 76], [u + s * 30, 76]]), 0.941, 3, 1, th(i * 2, 4)); for (const d of [12, 20, 28]) fil([[u + s * d, 75], [u + s * 20 + (d - 20) * 0.5 * s, 60]], 1, 0.6, 0.3); });
+      boule(166, 92, 7, 0.6, 0.4); o.lueur(o.rond(166, 92, 7), 0.941, 0.95, th(1, 4)); for (const [u, i] of [[14, 1], [306, 3]]) { fil([[u, 0], [u, 142]], 3, 0.22, 0.16); bloc(u - 15, 140, 30, 14, 0.2); rep(3, (k) => lampe(u - 9 + k * 9, 147, th(i, 4), OR, 3.6)); } } ],
+  };
+  const LISTE = Object.keys(E).map((n) => { const [l, h, dessin] = E[n]; BATIMENTS.PLANS['espace-' + n] = { l, h, peint(x) { o = x; dessin(); } }; return 'espace-' + n; });
+  return { LISTE };
 })();
 
 /* La ville. Trois passes WebGL : la scène, le halo des lumières, puis l'eau qui la reflète.
    Les façades sont peintes une fois, en données (ombre, soleil, verre) ; le shader leur donne la couleur du ciel.
-   La ville mesure 8 192 unités : deux rangées de 4 096 dans la même texture, taille acceptée par tous les téléphones.
-   etat.progres va de 0 (nuit noire) à 1 (crépuscule rose et orange) ; niveaux(t) donne la part de fenêtres allumées par bâtiment. */
+   La ville mesure 16 384 unités : quatre rangées de 4 096 sur 576 dans la même texture, taille acceptée par tous les téléphones. Rien ne dépasse 576 de haut, rue comprise.
+   De bas en haut : le mur du quai (MUR), la route, le trottoir (BORD), et le pied des bâtiments (SOL).
+   etat.progres va de 0 (nuit noire) à 1 (crépuscule rose et orange) ; etat.vie, si elle est donnée, règle à part les fenêtres du fond, les réverbères et les voitures ; niveaux(t) donne la part de fenêtres allumées par bâtiment. */
 globalThis.VILLE = (() => {
-  const LARGE = 4096, FW = 8192, FH = 800, MW = 2048, MH = 512, NL = 2048;
+  const LARGE = 4096, RANGS = 4, FW = LARGE * RANGS, FH = 800, FR = 576, SOL = 62, BORD = 41, MUR = 13, MW = 2048, MH = 512, NL = 4096;
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, ri = (a, b) => a + rnd() * (b - a);
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const C = (r, g, b) => `rgb(${Math.round(Math.max(0, Math.min(1, r)) * 255)},${Math.round(Math.max(0, Math.min(1, g)) * 255)},${Math.round(Math.max(0, Math.min(1, b)) * 255)})`;
@@ -25736,7 +25831,7 @@ globalThis.VILLE = (() => {
         const X = Math.round(fx + mx + k * cw), ww = Math.round(cw * { deco: 0.6, dalle: 0.78, verre: 0.84, brique: 0.5, rond: 0.72, fin: 0.52 }[type]), wh = Math.round(pas * { deco: 0.66, dalle: 0.62, verre: 0.8, brique: 0.56, rond: 0.6, fin: 0.7 }[type]), ox = Math.round((cw - ww) / 2);
         const refl = (0.16 + 0.5 * up * up + rnd() * 0.16) * (type === 'verre' ? 1.25 : 1);
         rect(X + ox - 1, Y - 1, ww + 2, wh + 2, C(0.08, 0, 0)); rect(X + ox, Y, ww, wh, C(0.08, 0.03, refl)); rect(X + ox, Y, ww, Math.max(2, wh * 0.3), C(0.1, 0.05, refl * 1.5));
-        const seuil = 0.05 + rnd() * 0.93, hu = HUES[Math.floor(rnd() * HUES.length)], force = ri(0.62, 1);
+        const seuil = 0.062 + rnd() * 0.918, hu = HUES[Math.floor(rnd() * HUES.length)], force = ri(0.62, 1);
         e.fillStyle = C(hu, seuil, 0); e.fillRect(X, Y - 3, cw, pas); e.fillStyle = C(hu, seuil, force); e.fillRect(X + ox, Y, ww, wh);
         const t = rnd(); if (t < 0.3) { e.fillStyle = C(hu, seuil, force * 0.42); e.fillRect(X + ox, Y, ww, Math.round(wh * ri(0.25, 0.6))); } else if (t < 0.42) { e.fillStyle = C(hu, seuil, force * 0.35); e.fillRect(X + ox, Y, Math.round(ww * 0.36), wh); }
         if (ww > 11) { e.fillStyle = C(hu, seuil, force * 0.18); e.fillRect(X + ox + Math.floor(ww / 2), Y, 1, wh); rect(X + ox + Math.floor(ww / 2), Y, 1, wh, C(0.1, 0, 0)); }
@@ -25752,7 +25847,7 @@ globalThis.VILLE = (() => {
     /* arête prise par le soleil */
     rect(cote > 0 ? fx + fw - 2 : fx, y + 2, 2.4, h, C(0.3, 1, 0));
     /* rez-de-chaussée : vitrines */
-    const by = FH - 66; rect(x - 2, by - 6, w + 4, 6, C(0.5, 0.2, 0)); rect(x, by, w, 40, C(0.1, 0, 0)); const m = Math.max(2, Math.floor(w / ri(38, 62))); for (let k = 0; k < m; k++) { if (rnd() < 0.2) { rect(x + 5 + (k * (w - 8)) / m, by + 4, (w - 8) / m - 5, 30, C(0.2, 0.03, 0.05)); continue; } const X = Math.round(x + 5 + (k * (w - 8)) / m), W = Math.round((w - 8) / m - 5), hu = [0.42, 0, 0.8, 0.2, 0.62][Math.floor(rnd() * 5)], th = 0.03 + rnd() * 0.11; e.fillStyle = C(hu, th, 0); e.fillRect(X - 3, by, W + 6, 34); const q = e.createLinearGradient(0, by + 4, 0, by + 32); q.addColorStop(0, C(hu, th, 0.95)); q.addColorStop(1, C(hu, th, 0.3)); const hh = [25, 25, 20, 16][Math.floor(rnd() * 4)]; e.fillStyle = q; e.fillRect(X, by + 30 - hh, W, hh); if (rnd() < 0.5) { e.fillStyle = C(hu, th, 0.2); e.fillRect(X + W * ri(0.2, 0.7), by + 8, 2, 22); } if (rnd() < 0.45) { a.fillStyle = C(0.44, 0.3, 0); a.beginPath(); a.moveTo(X - 2, by + 2); a.lineTo(X + W + 2, by + 2); a.lineTo(X + W + 6, by + 12); a.lineTo(X - 6, by + 12); a.fill(); e.fillStyle = C(hu, th, 0); e.fillRect(X - 6, by, W + 12, 12); } }
+    const by = FH - 66; rect(x - 2, by - 6, w + 4, 6, C(0.5, 0.2, 0)); rect(x, by, w, 40, C(0.1, 0, 0)); const m = Math.max(2, Math.floor(w / ri(38, 62))); for (let k = 0; k < m; k++) { if (rnd() < 0.2) { rect(x + 5 + (k * (w - 8)) / m, by + 4, (w - 8) / m - 5, 30, C(0.2, 0.03, 0.05)); continue; } const X = Math.round(x + 5 + (k * (w - 8)) / m), W = Math.round((w - 8) / m - 5), hu = [0.42, 0, 0.8, 0.2, 0.62][Math.floor(rnd() * 5)], th = 0.062 + rnd() * 0.09; e.fillStyle = C(hu, th, 0); e.fillRect(X - 3, by, W + 6, 34); const q = e.createLinearGradient(0, by + 4, 0, by + 32); q.addColorStop(0, C(hu, th, 0.95)); q.addColorStop(1, C(hu, th, 0.3)); const hh = [25, 25, 20, 16][Math.floor(rnd() * 4)]; e.fillStyle = q; e.fillRect(X, by + 30 - hh, W, hh); if (rnd() < 0.5) { e.fillStyle = C(hu, th, 0.2); e.fillRect(X + W * ri(0.2, 0.7), by + 8, 2, 22); } if (rnd() < 0.45) { a.fillStyle = C(0.44, 0.3, 0); a.beginPath(); a.moveTo(X - 2, by + 2); a.lineTo(X + W + 2, by + 2); a.lineTo(X + W + 6, by + 12); a.lineTo(X - 6, by + 12); a.fill(); e.fillStyle = C(hu, th, 0); e.fillRect(X - 6, by, W + 12, 12); } }
   }
   /* Silhouettes du second plan */
   function fond(c, dens, hmin, hmax, W, H) {
@@ -25798,13 +25893,21 @@ void main(){vec2 q=vec2(v.x*W,v.y*H);float y=q.y/H;vec3 hz=ciel(.02);vec3 col=ci
  col=mix(col,hz,.4*exp(-y*13.));
  fs=FS*1.02;u=vec2((q.x+CAM*.36)/(${MW}.*fs)+.31,q.y/(${MH}.*fs));t=texture2D(tM,vec2(fract(u.x),u.y));if(u.y<.99){vec3 m=amb*(.42+t.r*.75)+su*t.g*.24;m=mix(m,hz,.3+.24*exp(-y*6.));vec2 id=floor(vec2(fract(u.x)*${MW}./7.,u.y*${MH}./9.));float on=step(h(id),.05+L*.9);float b=smoothstep(.2,.8,t.b)*on;m+=teinte(h(id+3.)*.24)*b*.8;em=max(em,b*.3*t.a);col=mix(col,m,t.a);}
  col=mix(col,mix(hz,amb,.3),.34*exp(-y*16.));
- u=vec2((q.x+CAM)/(${FW}.*FS),q.y/(${FH}.*FS));if(u.y<.997&&u.x>0.&&u.x<1.){float ra=step(.5,u.x);vec2 z=vec2(u.x*2.-ra,(1.-ra)*.5+u.y*.5);float Lb=texture2D(tL,vec2(u.x,.5)).r;t=texture2D(tA,z);float se=step(SEL.x,u.x)*step(u.x,SEL.y);float a=t.a;
+ /* le trottoir : l'ombre du bâtiment à son pied, et sa lumière qui s'étale */
+ float sol=${SOL}.*FS,bo=${BORD}.*FS,qh=${MUR}.*FS,wx=(q.x+CAM)/FS;
+ if(q.y<sol){vec3 tr=amb*(.72+.3*(1.-q.y/sol))+su*.16;tr*=1.-.22*step(fract(wx/22.),.05);float kx=wx/${FW}.;if(kx>0.&&kx<1.){float ra=floor(kx*${RANGS}.);float pied=texture2D(tA,vec2(kx*${RANGS}.-ra,(${RANGS - 1}.-ra+${(SOL + 4) / FR})/${RANGS}.)).a,Lg=texture2D(tL,vec2(kx,.5)).r,dp=(sol-q.y)/FS;tr*=1.-.55*pied*exp(-dp/5.);tr+=vec3(1.,.6,.42)*Lg*pied*.3*exp(-dp/11.);}col=tr;em=0.;}
+ u=vec2((q.x+CAM)/(${FW}.*FS),q.y/(${FR}.*FS));if(u.y<.997&&u.x>0.&&u.x<1.){float ra=floor(u.x*${RANGS}.);vec2 z=vec2(u.x*${RANGS}.-ra,(${RANGS - 1}.-ra+u.y)/${RANGS}.);float Lb=texture2D(tL,vec2(u.x,.5)).r;t=texture2D(tA,z);float se=step(SEL.x,u.x)*step(u.x,SEL.y);float a=t.a;
   vec3 m=(amb*t.r*(1.05+.25*se)+su*t.g*(.92+.12*se)+ve*t.b*.62)*(1.+.5*N*Lb);m=mix(m,hz*a,.1*exp(-y*5.)*a);col=col*(1.-a)+m;em*=1.-a;
-  vec4 e=texture2D(tE,z);float seuil=e.g;float vac=h(vec2(floor(seuil*255.),e.r*9.));float vie=1.-.8*step(.965,vac)*step(.045,seuil)*step(.5,fract(T*.13+vac*37.));float on=step(seuil,Lb)*vie;float im=floor(seuil*255.+.5);if(im>.5&&im<6.5)on=step(.02,Lb)*step(abs(mod(floor(T*4.),6.)+1.-im),.5);float gr=.9+.1*sin(T*2.+seuil*80.);if(e.r>.98)gr=step(.5,fract(T*.45+u.x*9.));if(seuil<.002&&Lb<.01){float f=fract(T*.2);gr=1.-.85*(step(.02,f)*step(f,.035)+step(.06,f)*step(f,.1)+.5*step(.62,f)*step(f,.635));}float b=e.b*on*gr;vec3 ec=teinte(e.r);float ne=step(seuil,.045)*step(.05,e.r+.0);col=mix(col,ec*1.02,b*.9)+vec3(1.,.92,.88)*pow(b,6.)*mix(.12,.3,ne);em=max(em,b*.85);if(se>0.){vec2 d=vec2(7./${FW}.,1.75/${FH}.);float bord=min(min(texture2D(tA,z+vec2(d.x,0.)).a,texture2D(tA,z-vec2(d.x,0.)).a),texture2D(tA,z+vec2(0.,d.y)).a);float li=clamp(a-bord,0.,1.)*step(u.y,SEL.z);col=mix(col,vec3(.84,.7,1.),li*.9);em=max(em,li*.6);}}
- /* quai : réverbères et phares */
- float qh=15.*max(FS*1.5,.75);if(q.y<qh){col=mix(vec3(.1,.045,.17)*(1.-.5*N),col,smoothstep(qh-1.,qh,q.y));col+=su*.2*smoothstep(qh-2.4,qh-1.,q.y);}
- float lx=(q.x+CAM)/84.,lf=(fract(lx)-.5)*84.;float ly=q.y-qh-17.;col=mix(col,vec3(.08,.03,.13),step(abs(lf),.75)*step(q.y,qh+17.)*step(qh,q.y));float lon=step(h(vec2(floor(lx),4.)),.12+L*1.3);float lp=exp(-dot(vec2(lf,ly),vec2(lf,ly))/7.)*lon;col+=vec3(1.,.8,.55)*lp*1.2+vec3(1.,.5,.4)*.18*lon*exp(-length(vec2(lf,ly))/11.);em=max(em,lp);
- for(int i=0;i<2;i++){float sg=i==0?1.:-1.;float x=(q.x+CAM)/74.+T*(i==0?-.36:.29)+float(i)*3.3;float ce=floor(x);float r=h(vec2(ce,float(i)));float dx=(fract(x)-.25-r*.5)*74.;float yy=q.y-qh-(i==0?3.4:6.6);float o=step(mix(.42,.82,N),r);float hd=exp(-(dx*dx)/6.-yy*yy/2.6)*o;float tr=exp(-abs(dx)/11.)*exp(-yy*yy/2.2)*step(0.,dx*sg)*o*.55;vec3 cc=i==0?vec3(1.,.93,.78):vec3(1.,.2,.28);col+=cc*(hd*1.3+tr);em=max(em,hd*.9);}
+  vec4 e=texture2D(tE,z);float seuil=e.g;float vac=h(vec2(floor(seuil*255.),e.r*9.));float vie=1.-.8*step(.965,vac)*step(.058,seuil)*step(.5,fract(T*.13+vac*37.));float on=step(seuil,Lb)*vie;float im=floor(seuil*255.+.5);if(im>.5&&im<12.5)on=step(.02,Lb)*step(abs(mod(floor(T*4.),6.)+1.-floor((im+1.)/2.)),.5);float gr=.9+.1*sin(T*2.+seuil*80.);if(e.r>.98)gr=step(.5,fract(T*.45+u.x*9.));if(seuil<.002&&Lb<.01){float f=fract(T*.2);gr=1.-.85*(step(.02,f)*step(f,.035)+step(.06,f)*step(f,.1)+.5*step(.62,f)*step(f,.635));}float b=e.b*on*gr;vec3 ec=teinte(e.r);float ne=step(seuil,.058)*step(.05,e.r+.0);col=mix(col,ec*1.02,b*.9)+vec3(1.,.92,.88)*pow(b,6.)*mix(.12,.3,ne);em=max(em,b*.85);if(se>0.){vec2 d=vec2(3.5/${LARGE}.,3.5/${FR * RANGS}.);float bord=min(min(texture2D(tA,z+vec2(d.x,0.)).a,texture2D(tA,z-vec2(d.x,0.)).a),texture2D(tA,z+vec2(0.,d.y)).a);float li=clamp(a-bord,0.,1.)*step(u.y*${FR / FH},SEL.z);col=mix(col,vec3(.84,.7,1.),li*.9);em=max(em,li*.6);}}
+ /* la route, sa ligne et sa bordure, puis le mur du quai */
+ if(q.y<bo){float ro=(q.y-qh)/(bo-qh);vec3 rt=mix(vec3(.105,.05,.17),vec3(.15,.075,.21),ro)*(1.-.45*N)+su*.05;rt+=vec3(.55,.36,.5)*(1.-.6*N)*step(abs(ro-.5),.035)*step(fract(wx/46.),.5);rt=mix(rt,amb*.95+su*.3,step(bo-2.2*FS,q.y));col=rt;em=0.;}
+ if(q.y<qh){col=vec3(.075,.032,.135)*(1.-.4*N);col*=1.-.3*step(fract(wx/64.),.03);col+=(amb*.6+su*.35)*smoothstep(qh-2.6*FS,qh-1.6*FS,q.y);em=0.;}
+ /* les voitures : la voie du haut va vers la gauche, celle du bas vers la droite */
+ for(int i=0;i<2;i++){float sg=i==0?-1.:1.,pas=i==0?210.:246.;float x=wx/pas-sg*T*(i==0?.21:.16)+float(i)*3.3,ce=floor(x),r=h(vec2(ce,float(i)+2.));float dx=((fract(x)-.5)*pas+(r-.5)*90.)*sg/1.45,yy=(q.y/FS-(i==0?28.5:16.))/1.45;float o=step(.78-.42*L,h(vec2(ce,float(i)+9.)));
+  if(o>.5&&yy>-1.&&yy<16.){float ca=step(abs(dx),13.)*step(1.6,yy)*step(yy,6.6),ha=step(abs(dx+1.6),7.8-max(0.,yy-6.6)*.55)*step(6.6,yy)*step(yy,11.),ro2=max(step(length(vec2(dx-7.5,yy-1.6)),2.5),step(length(vec2(dx+7.5,yy-1.6)),2.5));vec3 cc=mix(teinte(.18+r*.6),vec3(.5,.3,.6),.35)*(.62-.42*N);col=mix(col,cc,ca);col=mix(col,mix(vec3(.13,.07,.22),amb*.9,.35),ha);col=mix(col,cc*1.05,ha*step(10.2,yy));col=mix(col,vec3(.03,.015,.06),ro2);em*=1.-max(max(ca,ha),ro2);}
+  if(o>.5){float ph=exp(-((dx-13.)*(dx-13.)+(yy-4.6)*(yy-4.6))/3.2),fe=exp(-((dx+13.)*(dx+13.)+(yy-4.8)*(yy-4.8))/2.6),fa=exp(-max(0.,dx-13.)/17.)*step(13.,dx)*exp(-(yy-2.6)*(yy-2.6)/9.)*.34;col+=vec3(1.,.93,.78)*(ph*1.2+fa*(.35+.65*N))+vec3(1.,.16,.24)*fe*1.1;em=max(em,max(ph,fe*.8)*.9);}}
+ /* les réverbères, plantés au bord du trottoir, devant la route */
+ float lx=wx/132.,lf=(fract(lx)-.5)*132.,ly=q.y/FS-${BORD + 33}.;float pot=step(abs(lf),1.05)*step(${BORD - 1}.,q.y/FS)*step(q.y/FS,${BORD + 32}.);col=mix(col,vec3(.08,.03,.13),pot);em*=1.-pot;float lon=step(h(vec2(floor(lx),4.)),.12+L*1.3);float lp=exp(-dot(vec2(lf,ly),vec2(lf,ly))/15.)*lon;col+=vec3(1.,.8,.55)*lp*1.2+vec3(1.,.5,.4)*.2*lon*exp(-length(vec2(lf,ly))/16.)+vec3(1.,.62,.4)*.2*lon*exp(-lf*lf/900.)*exp(-abs(q.y/FS-${BORD + 3}.)/7.);em=max(em,lp);
  em=max(em,disc*.2*(1.-dn));gl_FragColor=vec4(col,em);}`;
   const HALO = `${BRUIT}uniform sampler2D t;uniform vec2 D;uniform float K;void main(){vec4 s=vec4(0.);float w=0.;for(int i=-4;i<=4;i++){float g=exp(-float(i*i)/7.);vec4 c=texture2D(t,v+D*float(i));s+=(K>.5?vec4(c.rgb*c.a,1.):c)*g;w+=g;}gl_FragColor=s/w;}`;
   const FINAL = `${BRUIT}uniform float WL,E,N;uniform sampler2D tS,tB,tC,tP;uniform vec4 P1;
@@ -25814,7 +25917,7 @@ void main(){vec2 q=vec2(v.x*R.x,(1.-v.y)*R.y);float hw=WL;vec3 c;
  if(q.y<hw)c=lu(vec2(v.x,1.-q.y/hw));
  else{float d=(q.y-hw)/(R.y-hw);float z=1./(d+.055);float x=(q.x-R.x*.5)*.012;
   float r1=n(vec2(x*z*.62+T*.22,z*5.2-T*.8)),r2=n(vec2(x*z*1.7-T*.34,z*12.-T*1.5)),r3=n(vec2(x*z*4.2+T*.4,z*27.-T*2.2));float rp=(r1-.5)*.6+(r2-.5)*.32+(r3-.5)*.18;
-  float dx=rp*(4.+38.*d),y=(q.y-hw)*(.92+.3*d)+rp*(6.+92.*d);vec3 a=vec3(0.);float w=0.;for(int i=0;i<8;i++){float o=float(i)/7.;float yy=clamp((y+(o+h(q+T)*.12)*(8.+120.*d))/hw,.004,.985);float k=1.-o*.62;a+=lu(vec2(clamp((q.x+dx*(1.-o*.4))/R.x,.002,.998),yy))*k;w+=k;}a/=w;
+  float dx=rp*(4.+38.*d),y=hw*.036+(q.y-hw)*(.92+.3*d)+rp*(6.+92.*d);vec3 a=vec3(0.);float w=0.;for(int i=0;i<8;i++){float o=float(i)/7.;float yy=clamp((y+(o+h(q+T)*.12)*(8.+120.*d))/hw,.004,.985);float k=1.-o*.62;a+=lu(vec2(clamp((q.x+dx*(1.-o*.4))/R.x,.002,.998),yy))*k;w+=k;}a/=w;
   float cr=smoothstep(.02,.4,rp),cx=smoothstep(-.05,-.42,rp);vec3 fo=E<.5?mix(vec3(.17,.06,.3),vec3(.07,.035,.19),E*2.):mix(vec3(.07,.035,.19),vec3(.32,.24,.52),E*2.-1.);fo*=1.-.6*N;
   c=mix(a*.8,fo,.16+.5*d);c+=a*cr*(.3-.12*d);c*=1.-.34*cx;c+=vec3(1.,.72,.62)*pow(max(0.,r3*r2),5.)*.9*dot(a,vec3(.3))*(1.-d);c*=1.-.3*smoothstep(.45,1.,d);c=mix(c*.6,c,smoothstep(0.,2.5,q.y-hw));}
  vec2 pq=vec2(q.x,R.y-q.y);vec4 p=pal(P1,pq,0.);vec3 am=vec3(.33,.12,.42)*(1.-.7*N),so=vec3(1.,.42,.4)*(1.-.85*N);c=c*(1.-p.a)+(am*p.r+so*p.g*.34);
@@ -25824,20 +25927,24 @@ void main(){vec2 q=vec2(v.x*R.x,(1.-v.y)*R.y);float hw=WL;vec3 c;
   const GABARITS = [['brique', 168, 250], ['verre', 150, 470, 70], ['deco', 176, 380], ['dalle', 200, 290], ['fin', 140, 400, 90], ['brique', 184, 225], ['rond', 150, 420], ['dalle', 214, 330], ['deco', 186, 500], ['brique', 190, 210], ['verre', 170, 400], ['fin', 146, 590, 60], ['dalle', 206, 270], ['rond', 160, 480], ['brique', 180, 240], ['deco', 178, 430], ['verre', 156, 540, 80], ['dalle', 202, 310], ['brique', 176, 220], ['fin', 146, 455], ['rond', 150, 350]];
   function quartiers(mods) {
     /* « plan » : un bâtiment sur mesure (batiments.js), qui garde sa largeur et ne décale pas les silhouettes des autres. */
-    let n = 0; const b = mods.map((m, k) => { if (m.vide) { const [type, w, h, antenne] = GABARITS[m.vide % GABARITS.length]; return { ...m, type, w: Math.min(w, 150), h: h - 10, antenne, id: 60 + k, trou: 26 }; } if (m.plan) { const { l, h } = globalThis.BATIMENTS.PLANS[m.plan]; return { ...m, w: l, h, id: k, trou: 22 }; } const i = m.rang ?? n++, [type, w, h, antenne] = GABARITS[(i + (i > 20 ? 5 : 0) + (i > 41 ? 4 : 0)) % GABARITS.length]; return { ...m, type, w, h: h + ((i * 37) % 5) * 9 - 18, antenne, id: i, trou: m.debut && i ? 54 : [10, 4, 20, 8, 14, 6][i % 6] }; });
-    /* Quand la place manque, on resserre d'abord les écarts, puis on réduit un peu les bâtiments sur mesure. */
-    /* « vide » : un immeuble ordinaire qui n'est à aucune leçon. Il sépare deux parties et reste presque éteint. */
-    const place = FW - 60, somme = (f) => b.reduce((s, x) => s + f(x), 0), larges = somme((x) => (x.plan ? x.w : 0)), autres = somme((x) => x.w) - larges, trous = somme((x) => x.trou), j = Math.max(0.3, Math.min(1, (place - larges - 0.7 * autres) / trous)), e = Math.min(1, (place - trous * j - 0.7 * autres) / (larges || 1)), k = Math.min(1.12, (place - trous * j - larges * e) / (autres || 1)); let x = 30;
-    for (const t of b) { x += t.trou * j; t.x = Math.round(x); if (t.plan) { t.e = e; t.h *= e; } t.w = Math.round(t.w * (t.plan ? e : k)); x += t.w; } b.fin = x + 30; for (const t of b) t.cote = t.x + t.w / 2 < b.fin * 0.62 ? 1 : -1; const tours = b.filter((t) => !t.vide); tours.fin = b.fin; tours.decor = b.filter((t) => t.vide); return tours;
+    /* « espace » : ce qui sépare deux quartiers (espaces.js). Il n'est à aucune leçon et s'allume avec le quartier « q » qu'il termine. */
+    let n = 0, esp = 0; const h = (k, s) => { const z = Math.sin(k * 127.1 + s * 311.7) * 43758.5453; return z - Math.floor(z); }, PLANS = globalThis.BATIMENTS.PLANS;
+    /* Des écarts irréguliers : souvent serrés, parfois une vraie respiration, plus large devant un espace. */
+    const ecart = (k) => 14 + 30 * h(k, 1) + (h(k, 2) < 0.26 ? 34 + 56 * h(k, 3) : 0), ECHELLE = 0.8; /* taille ordinaire ; « e » dans batiments-lecons.js pour les autres */
+    const b = mods.map((m, k) => { if (m.espace) { const L = globalThis.ESPACES.LISTE, plan = L[esp++ % L.length]; return { ...m, plan, w: PLANS[plan].l, h: PLANS[plan].h, e: 1, id: 60 + k, trou: 26 + 30 * h(k, 4) }; } if (m.plan) { const { l, h: H, e = ECHELLE } = PLANS[m.plan]; return { ...m, w: l * e, h: H * e, e, id: k, trou: m.debut && k > 1 ? 26 + 30 * h(k, 4) : ecart(k) }; } const i = m.rang ?? n++, [type, w, H, antenne] = GABARITS[(i + (i > 20 ? 5 : 0) + (i > 41 ? 4 : 0)) % GABARITS.length]; return { ...m, type, w, h: Math.min(340, H + ((i * 37) % 5) * 9 - 18), antenne, id: i, trou: ecart(k) }; });
+    /* Si la place venait à manquer, on resserre les écarts. */
+    const place = FW - 160, larges = b.reduce((s, x) => s + x.w, 0), trous = b.reduce((s, x) => s + x.trou, 0), j = Math.max(0, Math.min(1, (place - larges) / trous)); let x = 30;
+    for (const t of b) { x += t.trou * j; t.x = Math.round(x); t.w = Math.round(t.w); x += t.w; } b.fin = Math.round(x + 40); if (b.fin > FW) console.warn('ville trop longue', b.fin); for (const t of b) t.cote = t.x + t.w / 2 < b.fin * 0.62 ? 1 : -1; const tours = b.filter((t) => !t.espace); tours.fin = b.fin; tours.decor = b.filter((t) => t.espace); return tours;
   }
 
   function monter(canvas, tours, opt = {}) {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
     const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
     /* toiles de données */
-    const A = cv(LARGE, FH * 2), E = cv(LARGE, FH * 2), M = cv(MW, MH), F = cv(1024, 256), P = cv(1024, 1024), a = A.getContext('2d'), e = E.getContext('2d'); e.fillStyle = '#000'; e.fillRect(0, 0, LARGE, FH * 2);
-    const palmes = []; for (let x = 60; x < tours.fin; x += ri(150, 330)) palmes.push([x, ri(70, 118), ri(-14, 14), ri(0.2, 0.27)]);
-    for (const g of [0, 1]) { for (const c of [a, e]) { c.save(); c.beginPath(); c.rect(0, FH * g, LARGE, FH); c.clip(); c.translate(-LARGE * g, FH * g); } for (const b of [...tours, ...(tours.decor || [])]) if (b.x < LARGE * (g + 1) && b.x + b.w + 12 > LARGE * g) { seed = 1000 + b.id * 77; if (b.plan) { const z = b.e || 1; for (const c of [a, e]) { c.save(); c.translate(b.x * (1 - z), (FH - 34) * (1 - z)); c.scale(z, z); } globalThis.BATIMENTS.peint(a, e, b, FH - 34, rnd); a.restore(); e.restore(); } else tour(a, e, b); } for (const [x, h, p, k] of palmes) if (x > LARGE * g - 60 && x < LARGE * (g + 1) + 60) { seed = 5 + Math.round(x); palmier(a, x, FH - 26, h, p, k); } a.restore(); e.restore(); } fond(F.getContext('2d'), 0.5, 60, 190, 1024, 256); fond(M.getContext('2d'), 1.1, 200, 400, MW, MH); palmier(P.getContext('2d'), 450, 1024, 690, 100, 1.62);
+    const A = cv(LARGE, FR * RANGS), E = cv(LARGE, FR * RANGS), M = cv(MW, MH), F = cv(1024, 256), P = cv(1024, 1024), a = A.getContext('2d'), e = E.getContext('2d'); e.fillStyle = '#000'; e.fillRect(0, 0, LARGE, FR * RANGS);
+    /* Les palmiers de la rue poussent dans les trous, rarement devant un bâtiment. */
+    const palmes = [], tout = [...tours, ...(tours.decor || [])].sort((p, q) => p.x - q.x); tout.forEach((b, i) => { const s = tout[i + 1], d = b.x + b.w, trou = s ? s.x - d : 0; if (trou > 40 || rnd() < 0.22) palmes.push([d + trou / 2, ri(70, 118), ri(-14, 14), ri(0.2, 0.27)]); if (trou > 84) palmes.push([d + trou * 0.24, ri(56, 84), ri(-10, 10), ri(0.17, 0.22)]); });
+    for (let g = 0; g < RANGS; g++) { for (const c of [a, e]) { c.save(); c.beginPath(); c.rect(0, FR * g, LARGE, FR); c.clip(); c.translate(-LARGE * g, FR * (g + 1) - FH - (SOL - 34)); } for (const b of tout) if (b.x < LARGE * (g + 1) && b.x + b.w + 12 > LARGE * g) { seed = 1000 + b.id * 77; if (b.plan) { const z = b.e || 1; for (const c of [a, e]) { c.save(); c.translate(b.x * (1 - z), (FH - 34) * (1 - z)); c.scale(z, z); } globalThis.BATIMENTS.peint(a, e, b, FH - 34, rnd); a.restore(); e.restore(); } else tour(a, e, b); } for (const [x, h, p, k] of palmes) if (x > LARGE * g - 60 && x < LARGE * (g + 1) + 60) { seed = 5 + Math.round(x); palmier(a, x, FH - 26, h, p, k); } a.restore(); e.restore(); } fond(F.getContext('2d'), 0.5, 60, 190, 1024, 256); fond(M.getContext('2d'), 1.1, 200, 400, MW, MH); palmier(P.getContext('2d'), 450, 1024, 690, 100, 1.62);
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const prog = (f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const U = {}, N = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < N; i++) { const n = gl.getActiveUniform(p, i).name; U[n] = gl.getUniformLocation(p, n); } return { p, U }; };
     const S = prog(SCENE), B = prog(HALO), Z = prog(FINAL); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -25848,24 +25955,26 @@ void main(){vec2 q=vec2(v.x*R.x,(1.-v.y)*R.y);float hw=WL;vec3 c;
     const etat = { progres: 0, cam: 0, sel: [2, 2, 0] };
     /* Une ligne de texture : le niveau d'éclairage sous chaque abscisse. */
     const L = new Uint8Array(NL * 4), tL = gl.createTexture(), cours = tours.map(() => 0); let but = tours.map(() => 0), bouge = true; gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, NL, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, L); for (const [p, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
-    const allume = (d) => { bouge = false; tours.forEach((b, i) => { const k = but[i] - cours[i]; if (Math.abs(k) > 0.002) { cours[i] += d ? Math.sign(k) * Math.min(Math.abs(k), d * 0.6) : k; bouge = true; } const v = Math.round(cours[i] * 255); for (let x = Math.floor(((b.x - 6) / FW) * NL); x <= ((b.x + b.w + 5) / FW) * NL; x++) L[x * 4] = v; }); /* Les immeubles qui séparent deux parties suivent l'ensemble de la ville, en plus discret. */ const fonds = Math.round((cours.reduce((s, c) => s + c, 0) / (cours.length || 1)) * 0.3 * 255); for (const b of tours.decor || []) for (let x = Math.floor(((b.x - 6) / FW) * NL); x <= ((b.x + b.w + 5) / FW) * NL; x++) L[x * 4] = fonds; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NL, 1, gl.RGBA, gl.UNSIGNED_BYTE, L); };
+    const allume = (d) => { bouge = false; tours.forEach((b, i) => { const k = but[i] - cours[i]; if (Math.abs(k) > 0.002) { cours[i] += d ? Math.sign(k) * Math.min(Math.abs(k), d * 0.6) : k; bouge = true; } const v = Math.round(cours[i] * 255); for (let x = Math.floor(((b.x - 6) / FW) * NL); x <= ((b.x + b.w + 5) / FW) * NL; x++) L[x * 4] = v; }); /* L'espace entre deux quartiers a la part de lumière du quartier qu'il termine. */ for (const b of tours.decor || []) { const q = cours.filter((_, i) => b.q == null || tours[i].q === b.q), fonds = Math.round((q.reduce((s, c) => s + c, 0) / (q.length || 1)) * 255); for (let x = Math.floor(((b.x - 6) / FW) * NL); x <= ((b.x + b.w + 5) / FW) * NL; x++) L[x * 4] = fonds; } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tL); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NL, 1, gl.RGBA, gl.UNSIGNED_BYTE, L); };
     function taille() { W = canvas.clientWidth; H = canvas.clientHeight; if (!W || !H) return; dpr = Math.min(devicePixelRatio || 1, W < 700 ? 2 : 1.6) * api.finesse; while (W * H * dpr * dpr > 2.4e6) dpr *= 0.92; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); HL = Math.round(H * (W < 700 ? 0.76 : 0.765)); FS = Math.min(HL * (W < 700 ? 0.6 : 0.78), Math.max(560, HL * 0.6)) / FH; const w = canvas.width, h = Math.round(HL * dpr); c0.taille(w, h); b1.taille(w >> 2, h >> 2); b2.taille(w >> 2, h >> 2); b3.taille(w >> 4, h >> 4); b4.taille(w >> 4, h >> 4); api.FS = FS; api.HL = HL; borne(); }
-    const min = () => 0, max = () => Math.max(0, tours.fin * FS - W), borne = () => { etat.cam = Math.max(min(), Math.min(max(), etat.cam)); };
+    /* Le grand palmier du premier plan tient à droite de l'écran : au bout de la ville, on continue assez loin pour qu'il ne cache plus les derniers bâtiments. */
+    const grand = () => (W < 700 ? H * 0.5 : Math.min(H * 0.82, 760)), place = () => (opt.degage ? 0 : grand() * (W < 700 ? 0.42 : 0.62));
+    const min = () => 0, max = () => Math.max(0, tours.fin * FS - W + place()), borne = () => { etat.cam = Math.max(min(), Math.min(max(), etat.cam)); };
     const lier = (u, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u, i); };
     const vers = (f, g) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f ? f.f : null); gl.viewport(0, 0, f ? f.w : canvas.width, f ? f.h : canvas.height); gl.useProgram(g.p); };
     function dessine(t, d = 0) {
-      if (!W) return; if (bouge || !d) allume(d); const pr = etat.progres, E = 0.5 - 0.43 * Math.pow(pr, 0.75), N = 1 - Math.min(1, pr / 0.4) ** 0.7; vers(c0, S); const u = S.U; gl.uniform1f(u.T, t); gl.uniform1f(u.W, W); gl.uniform1f(u.H, HL); gl.uniform1f(u.E, E); gl.uniform1f(u.N, N); gl.uniform1f(u.L, pr); lier(u.tL, 4, tL); gl.uniform1f(u.CAM, etat.cam); gl.uniform1f(u.FS, FS); gl.uniform3f(u.SEL, ...etat.sel); lier(u.tA, 0, T.A); lier(u.tE, 1, T.E); lier(u.tM, 2, T.M); lier(u.tF, 3, T.F); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!W) return; if (bouge || !d) allume(d); const pr = etat.progres, vie = etat.vie ?? pr, E = 0.5 - 0.43 * Math.pow(pr, 1.35), N = 1 - Math.min(1, pr / 0.85) ** 1.35; /* La nuit tombe lentement : à 20 % de bonnes réponses, il fait encore nuit. */ vers(c0, S); const u = S.U; gl.uniform1f(u.T, t); gl.uniform1f(u.W, W); gl.uniform1f(u.H, HL); gl.uniform1f(u.E, E); gl.uniform1f(u.N, N); gl.uniform1f(u.L, Math.pow(vie, 1.35)); lier(u.tL, 4, tL); gl.uniform1f(u.CAM, etat.cam); gl.uniform1f(u.FS, FS); gl.uniform3f(u.SEL, ...etat.sel); lier(u.tA, 0, T.A); lier(u.tE, 1, T.E); lier(u.tM, 2, T.M); lier(u.tF, 3, T.F); gl.drawArrays(gl.TRIANGLES, 0, 3);
       const flou = (d, s, x, y, k) => { vers(d, B); lier(B.U.t, 0, s.t); gl.uniform2f(B.U.D, x / d.w, y / d.h); gl.uniform1f(B.U.K, k); gl.drawArrays(gl.TRIANGLES, 0, 3); }; flou(b1, c0, 1, 0, 1); flou(b2, b1, 0, 1, 0); flou(b3, b2, 1.1, 0, 0); flou(b4, b3, 0, 1.1, 0);
-      vers(null, Z); const z = Z.U; gl.uniform2f(z.R, W, H); gl.uniform1f(z.T, t); gl.uniform1f(z.WL, HL); gl.uniform1f(z.E, E); gl.uniform1f(z.N, N); lier(z.tS, 0, c0.t); lier(z.tB, 1, b2.t); lier(z.tC, 2, b4.t); lier(z.tP, 3, T.P); const m = W < 700, k = m ? H * 0.5 : Math.min(H * 0.82, 760); /* opt.degage : sans le grand palmier du premier plan. */ if (opt.degage) gl.uniform4f(z.P1, -9999, 0, 1, 1); else gl.uniform4f(z.P1, m ? W - k * 0.5 : W - k * 0.6, -k * 0.1, k, k);  gl.drawArrays(gl.TRIANGLES, 0, 3);
+      vers(null, Z); const z = Z.U; gl.uniform2f(z.R, W, H); gl.uniform1f(z.T, t); gl.uniform1f(z.WL, HL); gl.uniform1f(z.E, E); gl.uniform1f(z.N, N); lier(z.tS, 0, c0.t); lier(z.tB, 1, b2.t); lier(z.tC, 2, b4.t); lier(z.tP, 3, T.P); const m = W < 700, k = grand(); /* opt.degage : sans le grand palmier du premier plan. */ if (opt.degage) gl.uniform4f(z.P1, -9999, 0, 1, 1); else gl.uniform4f(z.P1, m ? W - k * 0.5 : W - k * 0.6, -k * 0.1, k, k);  gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     const api = { finesse: 1, etat, tours, niveaux(t) { but = t; bouge = true; }, taille, dessine, min, max, borne, FS: 1, HL: 1, FW, calme, canvas };
     return api;
   }
-  return { monter, quartiers, FW, FH };
+  return { monter, quartiers, FW, FH, SOL };
 })();
 
 /* La ville sur la page d'accueil : on la fait glisser, on touche un bâtiment, on y entre.
-   RUE.monte(zone, o) réutilise la même toile à chaque visite. o : { mods, niveaux(), progres(), depart, dit(i), entre(i), quartier(q) }.
+   RUE.monte(zone, o) réutilise la même toile à chaque visite. o : { mods, niveaux(), progres() (le ciel), vie() (la rue), depart, dit(i), entre(i), quartier(q) }.
    Rend { maj(), va(i), pas(±n), quitte() }, ou null si l'appareil n'a pas WebGL. */
 globalThis.RUE = (() => {
   const borne = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), doux = (t) => t * t * (3 - 2 * t);
@@ -25879,26 +25988,21 @@ globalThis.RUE = (() => {
   }
   function monte(zone, o) {
     const v = ville(o.mods); if (!v) return null;
-    const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq'), logo = zone.querySelector('.logo-rue');
-    let onde = 0, elan = 0, roule = false, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false, survol = false, pos = null;
+    const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq');
+    let onde = 0, elan = 0, roule = false, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false, pos = null;
     zone.prepend(toile); toile.className = ''; const premier = cam == null || calme;
     const large = () => toile.clientWidth, milieu = () => { const m = (v.etat.cam + large() * (large() < 900 ? 0.5 : 0.6)) / v.FS; return T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); }, centre = (i) => { const b = T[i], W = large(); return borne((b.x + b.w / 2) * v.FS - W * (W < 900 ? 0.5 : 0.6), v.min(), v.max()); };
-    const choisis = (i) => { vise = i; onde = 0; roule = false; if (T[i].q !== q) { q = T[i].q; o.quartier(q); } const d = o.dit(i); etiq.innerHTML = `<b></b><span></span>`; etiq.firstChild.textContent = d.nom; etiq.lastChild.textContent = d.etat; etiq.href = d.href; etiq.hidden = false; logo.innerHTML = d.logo; actif = t; if (calme) { onde = 1; peint(0); } };
+    const choisis = (i) => { vise = i; onde = 0; roule = false; if (T[i].q !== q) { q = T[i].q; o.quartier(q); } const d = o.dit(i); etiq.innerHTML = `<b></b><span></span>`; etiq.firstChild.textContent = d.nom; etiq.lastChild.textContent = d.etat; etiq.href = d.href; etiq.hidden = false; actif = t; if (calme) { onde = 1; peint(0); } };
     function peint(d) {
-      const e = v.etat, p = o.progres(); e.progres += (p - e.progres) * (d ? borne(d * 1.1) : 1); if (Math.abs(p - e.progres) < 1e-4) e.progres = p;
+      const e = v.etat, p = o.progres(); e.vie = o.vie?.() ?? p; e.progres += (p - e.progres) * (d ? borne(d * 1.1) : 1); if (Math.abs(p - e.progres) < 1e-4) e.progres = p;
       if (but != null) { const k = but - e.cam; e.cam += k * borne(d * 3.4); if (Math.abs(k) < 0.6) but = null; } else if (!prise) { e.cam += elan * d; elan *= Math.pow(0.04, d); if (Math.abs(elan) < 2) elan = 0; }
       v.borne(); cam = e.cam; onde = borne(onde + d * 1.5); const b = T[vise];
-      if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + 90) / globalThis.VILLE.FH) * (calme ? 1 : doux(onde))];
+      if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + globalThis.VILLE.SOL + 60) / globalThis.VILLE.FH) * (calme ? 1 : doux(onde))];
       v.dessine(calme ? 12 : t, d);
       const W = large(); if (prise || elan || roule) { const k = milieu(); if (T[k].q !== q) { q = T[k].q; o.quartier(q); } }
-      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + 132) * v.FS - etiq.offsetHeight - 14);
+      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
       etiq.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; etiq.style.setProperty('--x', borne(cx - x, 14, w - 14).toFixed(1) + 'px'); etiq.style.opacity = cx < -30 || cx > W + 30 ? 0 : 1; etiq.style.pointerEvents = cx < 0 || cx > W ? 'none' : '';
-      if (!logo.hidden) logo.style.transform = `translate(${(cx - logo.offsetWidth / 2).toFixed(1)}px,${(v.HL - (b.h + 8) * v.FS - logo.offsetHeight).toFixed(1)}px)`;
     }
-    /* L'enseigne d'un bâtiment ne s'allume que sous la souris ou le clavier, jamais au doigt. */
-    const montre = (oui) => { if (survol === oui) return; survol = oui; logo.hidden = !oui; actif = t; if (calme) peint(0); };
-    /* Entre le bâtiment et son étiquette, l'enseigne reste allumée. */
-    const entre = (e) => { if (!survol) return false; const a = etiq.getBoundingClientRect(), b = logo.getBoundingClientRect(); return e.clientX >= a.left && e.clientX <= a.right && e.clientY >= a.top && e.clientY <= b.bottom; };
     function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); }
     /* Une image sur deux quand rien ne bouge : l'eau et les enseignes n'en demandent pas plus, la batterie dit merci. */
     const tour = (n) => {
@@ -25907,20 +26011,16 @@ globalThis.RUE = (() => {
       if (++vus > 20) { lent = Math.max(0, lent + (d > 0.05 ? 1.5 : d > 0.036 ? 0.4 : -0.5)); if (lent > 24 && v.finesse > 0.5) { v.finesse *= 0.8; lent = 0; vus = 0; pose(); } }
     };
     const pars = () => { if (calme) { if (vu) peint(0); } else if (vu && !der && !document.hidden) { der = 0.001; requestAnimationFrame((n) => { der = n; tour(n); }); } };
-    const sous = (ev) => { const r = toile.getBoundingClientRect(), x = (ev.clientX - r.left + v.etat.cam) / v.FS, y = (v.HL - (ev.clientY - r.top)) / v.FS; return y < -90 ? -1 : T.findIndex((b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y <= b.h + 80); };
+    const sous = (ev) => { const r = toile.getBoundingClientRect(), x = (ev.clientX - r.left + v.etat.cam) / v.FS, y = (v.HL - (ev.clientY - r.top)) / v.FS; return y < -60 ? -1 : T.findIndex((b) => x >= b.x - 4 && x <= b.x + b.w + 4 && y <= b.h + globalThis.VILLE.SOL + 30); };
     const ac = new AbortController(), ecoute = (el, n, f, x) => el.addEventListener(n, f, { signal: ac.signal, ...x });
-    ecoute(toile, 'pointerdown', (e) => { montre(false); prise = { x: e.clientX, cam: v.etat.cam, t: performance.now(), v: 0, px: e.clientX }; bouge = 0; but = null; elan = 0; try { toile.setPointerCapture(e.pointerId); } catch { /* pointeur déjà levé */ } });
+    ecoute(toile, 'pointerdown', (e) => { prise = { x: e.clientX, cam: v.etat.cam, t: performance.now(), v: 0, px: e.clientX }; bouge = 0; but = null; elan = 0; try { toile.setPointerCapture(e.pointerId); } catch { /* pointeur déjà levé */ } });
     ecoute(toile, 'pointermove', (e) => {
       if (prise) { const n = performance.now(); bouge = Math.max(bouge, Math.abs(e.clientX - prise.x)); if (bouge > 5) { pos = null; toile.classList.add('prise'); v.etat.cam = prise.cam - (e.clientX - prise.x); v.borne(); prise.v = 0.7 * prise.v + 0.3 * (-(e.clientX - prise.px) / Math.max(1, n - prise.t)) * 1000; if (calme) peint(0); } prise.px = e.clientX; prise.t = n; actif = t; }
-      else if (e.pointerType === 'mouse') { const i = sous(e); toile.classList.toggle('vise', i >= 0); if (i >= 0 && i !== vise) choisis(i); if (i >= 0) montre(true); else if (!entre(e)) montre(false); }
+      else if (e.pointerType === 'mouse') { const i = sous(e); toile.classList.toggle('vise', i >= 0); if (i >= 0 && i !== vise) choisis(i); }
     });
     const lache = (e) => { if (!prise) return; if (bouge < 6 && e.type === 'pointerup') { const i = sous(e); if (i >= 0) { if (i === vise) o.entre(i); else { pos = i; choisis(i); document.dispatchEvent(new CustomEvent('cc:sfx', { detail: { name: 'batiment' } })); } } } else elan = performance.now() - prise.t < 80 ? borne(prise.v, -2600, 2600) : 0; prise = null; toile.classList.remove('prise'); };
     ecoute(toile, 'pointerup', lache); ecoute(toile, 'pointercancel', lache);
-    ecoute(toile, 'pointerleave', (e) => { if (e.relatedTarget && etiq.contains(e.relatedTarget)) return; montre(false); });
-    ecoute(etiq, 'pointerenter', (e) => { if (e.pointerType === 'mouse') montre(true); });
-    ecoute(etiq, 'pointerleave', (e) => { if (e.relatedTarget !== toile) montre(false); });
-    ecoute(etiq, 'focus', () => { if (etiq.matches(':focus-visible')) montre(true); }); ecoute(etiq, 'blur', () => montre(false));
-    ecoute(toile, 'wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); montre(false); but = pos = null; roule = true; v.etat.cam += e.deltaX; v.borne(); actif = t; if (calme) peint(0); } }, { passive: false });
+    ecoute(toile, 'wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); but = pos = null; roule = true; v.etat.cam += e.deltaX; v.borne(); actif = t; if (calme) peint(0); } }, { passive: false });
     ecoute(document, 'visibilitychange', pars);
     const vers = (c) => { actif = t; if (calme) { v.etat.cam = c; peint(0); } else but = c; };
     const ro = new ResizeObserver(() => { pose(); peint(premier ? 0 : 1e-4); }), io = new IntersectionObserver(([e]) => { vu = e.isIntersecting; pars(); });
@@ -25928,7 +26028,7 @@ globalThis.RUE = (() => {
     return {
       maj() { v.niveaux(o.niveaux()); choisis(vise); actif = t; if (calme) peint(0); }, va(i) { pos = i; choisis(i); vers(centre(i)); },
       /* On part du dernier bâtiment choisi. Après un glissement, on part de celui qui est au milieu de l'écran. Le survol ne compte pas : la souris croise des bâtiments en allant vers la flèche. */
-      pas(n) { montre(false); elan = 0; this.va(borne((pos ?? milieu()) + n, 0, T.length - 1)); return vise; },
+      pas(n) { elan = 0; this.va(borne((pos ?? milieu()) + n, 0, T.length - 1)); return vise; },
       quitte() { vivant = false; ac.abort(); ro.disconnect(); io.disconnect(); toile.remove(); },
     };
   }
@@ -26707,7 +26807,8 @@ function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
-    ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<hr>
+    ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+    <button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!(S.nuit && S.lune)}"${S.lune ? '' : ' disabled'}><span>Garder la nuit<small>${S.lune ? 'Tes lumières restent allumées' : 'À gagner : la moitié de la ville rallumée'}</small></span><i aria-hidden="true"></i></button><hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
@@ -26865,19 +26966,21 @@ function palace() {
 const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i]));
 const LIEUX = lieux(ORDER);
 const VMODS = LIEUX.map((m) => { const plan = m === PALACE ? 'palace-hotel' : LECONS_BAT[m]; if (m === PALACE) return { plan, nom: titre(m), sig: 'fromage', c: 'jaune', q: 0, debut: true }; const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { plan, rang: ORDER.indexOf(m), nom: D.mods[m].t, sig: n, c: NEON.couleur(n, o), q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
-/* Entre deux parties, un immeuble ordinaire presque éteint : la rue respire. RUE et VILLE ne le comptent pas parmi les leçons. */
-const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ vide: [0, 7, 3, 12, 5, 17, 9, 14, 1][m.q % 9] || 18 }, m] : [m]));
+/* Entre deux quartiers, un espace (espaces.js) : la rue respire. RUE et VILLE ne le comptent pas parmi les leçons. */
+const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m.q - 1 }, m] : [m]));
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
+/* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
+const batisse = (m) => { const p = BATIMENTS.photo(LECONS_BAT[m], part(m), 0.75); return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" src="${p.url}" alt="" style="--l:${p.l};--h:${p.h}">`; };
 let CITE = null, accueil = null;
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a><span class="logo-rue" hidden></span>
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Bâtiment précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Bâtiment suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
   /* Le bouton ne sert qu'à la première visite : ensuite on entre par les bâtiments. Il garde sa place pour que les flèches ne bougent pas. */
   const tete = () => { const go = $('#go', zone); go.href = lien(etape()); go.textContent = S.hotel ? 'Allumer la première' : "Commencer par l'hôtel"; go.style.visibility = S.hotel && (allumees() || S.last) ? 'hidden' : ''; };
-  const dire = (i) => { const m = LIEUX[i]; if (m === PALACE) return { nom: titre(m), href: lien(m), logo: '', etat: S.hotel ? 'Cinq étoiles, raclette de 19 h à 23 h' : 'Commence ici : une seule question pour tout allumer' }; const l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, logo: signe(VMODS[i].sig, { c: VMODS[i].c }), etat: k === l.length ? 'Tout est allumé' : m === etape() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
+  const dire = (i) => { const m = LIEUX[i]; if (m === PALACE) return { nom: titre(m), href: lien(m), etat: S.hotel ? 'Cinq étoiles, raclette de 19 h à 23 h' : 'Commence ici : une seule question pour tout allumer' }; const l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, etat: k === l.length ? 'Tout est allumé' : m === etape() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
   function plancher() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
     bas.innerHTML = `${canSave ? '' : '<p class="box trap"><b>Ta progression ne sera pas gardée</b> : ce navigateur bloque le stockage local.</p>'}
@@ -26890,7 +26993,7 @@ function home() {
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard sue', 'flashcards sues')} sur ${cartes.length}</span></a>
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a>
       ${[['examen', 'boussole', 'orange', "L'examen en clair", 'Le format, le seuil et tes deux heures'], ['entrainement', 'jauge', 'jaune', 'Entraînement ciblé', 'Des séries courtes de QCM'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l'examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
-    <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="logos" aria-hidden="true">${ms.map((m) => enseigne(m)).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${enseigne(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
+    <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
     <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
     <p class="row"><button class="btn sm" data-a="exp">${FRAMED ? 'Copier ma progression' : 'Exporter'}</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p>${INSTALL.bouton()}${FOOT}`;
     INSTALL.branche($('#inst', bas)); const f = $('input[type=file]', bas); f.onchange = async () => charge(await f.files[0].text());
@@ -26905,7 +27008,7 @@ function home() {
     if (a === 'load') charge($('textarea', bas).value);
     if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
-  CITE = RUE.monte(zone, { mods: RUES, niveaux, progres: () => allumees() / TOTAL, depart: LIEUX.indexOf(etape()), dit: dire, entre: (i) => { location.hash = lien(LIEUX[i]); }, quartier: (k) => { q = k; secteur(); } });
+  CITE = RUE.monte(zone, { mods: RUES, niveaux, progres: ciel, vie: () => allumees() / TOTAL, depart: LIEUX.indexOf(etape()), dit: dire, entre: (i) => { location.hash = lien(LIEUX[i]); }, quartier: (k) => { q = k; secteur(); } });
   /* Un appui avance d'un bâtiment. Des appuis rapprochés dans le même sens avancent de cinq en cinq. */
   let der = 0, sens = 0, suite = 0;
   if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => { const s = +b.dataset.s, n = performance.now(); suite = s === sens && n - der < 350 ? suite + 1 : 0; der = n; sens = s; const d = dire(CITE.pas(s * [1, 4, 5][Math.min(suite, 2)])); $('.bord p span', zone).textContent = `${d.nom}. ${d.etat}`; }; }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
@@ -27246,9 +27349,21 @@ const notFound = () => page(`<div class="fin" style="padding-top:3rem">${signe('
 /* ---------- Lumière, compteurs, petites phrases ---------- */
 const bulle = $('#dit'); let hush, vues = -1;
 function dit(t) { bulle.textContent = t; bulle.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => bulle.classList.remove('on'), 3800); }
+/* La nuit au choix : quand la moitié de la ville est rallumée, on peut la garder. Le bouton lune apparaît en haut et dans le menu, une annonce le dit une fois. Une fois gagné, il reste (S.lune) ; S.nuit est le choix. */
+const NUIT_A = 0.5, ciel = () => (S.nuit && S.lune ? 0 : allumees() / TOTAL), LUNE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>', SOLEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4.200"/><path d="M12 3.500v2.500M4.500 6.500l1.800 1.800M19.500 6.500l-1.800 1.800M2.500 13.500h2.500M19 13.500h2.500M4 20h16"/></svg>';
+function lune() {
+  if (!S.lune && allumees() / TOTAL >= NUIT_A && route()[0] !== 'passer') { S.lune = 1; save(); annonceNuit(); }
+  const b = $('#lune'), t = S.nuit ? 'Revenir au crépuscule' : 'Garder la nuit'; b.hidden = !S.lune; if (b.dataset.etat !== t) { b.dataset.etat = t; b.innerHTML = S.nuit ? SOLEIL : LUNE; b.title = t; b.setAttribute('aria-label', 'Garder la nuit'); b.setAttribute('aria-pressed', String(!!S.nuit)); }
+}
+function nuit(oui) { if (!S.lune) return; S.nuit = oui ? 1 : 0; save(); $('#annonce')?.remove(); lumiere(); drawSide(); CITE?.maj(); sfx('window'); dit(oui ? 'Il fait nuit. Tes lumières restent allumées.' : 'Le ciel reprend la couleur de ta progression.'); }
+function annonceNuit() {
+  $('#annonce')?.remove(); const a = h(`<aside class="annonce no-print" id="annonce" role="status"><span class="an-l">${LUNE}</span><div><b>La moitié de la ville est rallumée</b><p>Tu as gagné la nuit : tu peux la garder quand tu veux, avec le bouton lune en haut de la page ou dans le menu.</p><p class="row"><button class="btn sm pri" data-nuit>Garder la nuit</button><button class="btn sm ghost" data-plus-tard>Plus tard</button></p></div></aside>`).firstElementChild;
+  document.body.append(a); $('[data-plus-tard]', a).onclick = () => a.remove();
+}
+document.addEventListener('click', (ev) => { if (ev.target.closest('[data-nuit]')) nuit(!S.nuit); });
 /* Toute la page prend la couleur du ciel. data-lumiere, de 0 à 1, sert aussi à la musique. */
 function lumiere() {
-  const on = allumees(), r = document.documentElement, p = on / TOTAL; r.dataset.lumiere = p.toFixed(3); r.style.setProperty('--lum', Math.pow(p, 0.7).toFixed(3));
+  const on = allumees(), r = document.documentElement, p = on / TOTAL; r.dataset.lumiere = p.toFixed(3); r.style.setProperty('--lum', Math.pow(ciel(), 1.35).toFixed(3)); lune();
   const s = $('#score'); s.innerHTML = `<i${on ? '' : ' class="noir"'}></i><b>${on}</b>${S.run >= 2 ? `${signe('feu')}<b>${S.run}</b>` : ''}`; s.title = `${fenetres(on)} sur ${TOTAL}${S.run >= 2 ? `, et ${S.run} bonnes réponses d'affilée` : ''}`; s.classList.toggle('plus', vues >= 0 && on > vues); vues = on;
 }
 /* Une enseigne éteinte au hasard, parmi celles qu'on voit, grésille une seconde : elle attend qu'on la touche. */

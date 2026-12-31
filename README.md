@@ -21,7 +21,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
-| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
+| `src/` | Interface (`app.js`), ville en WebGL (`ville.js`, `rue.js`, `batiments.js` pour l'hôtel et la peinture des bâtiments, `batiments-lecons.js` pour le bâtiment de chaque leçon, `espaces.js` pour ce qui sépare les quartiers), enseignes (`neon.js`), schémas animés (`scene.js`), façade des QCM (`facade.js`), son (`sound.js`, enregistrements dans `sons/`) et simulateurs (`labs.js`) et lecteur des leçons en vidéo (`video.js`) |
 | `tools/` | Construction, schémas, icônes et contrôles |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Application installable, lisible sans réseau |
 
@@ -61,7 +61,7 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Les personnages** entrent en scène tout seuls quand la voix parle d'eux (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
 
-**Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux parties de la ville, des immeubles sans leçon séparent les quartiers et suivent, en plus discret, l'avancée générale.
+**Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux quartiers, la rue s’ouvre sur un espace (`src/espaces.js` : rivière, parc, marché, port, camping, étang, alpage, plage, terrain de basket), qui s’allume avec le quartier qu’il termine. Le ciel suit la progression : nuit jusque vers 20 %, plein crépuscule à 100 %. À partir de 50 %, un bouton lune permet de garder la nuit (`S.nuit`), et une annonce le dit une fois. La taille de chaque bâtiment est dans la table à la fin de `batiments-lecons.js`.
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
 
@@ -80,6 +80,12 @@ Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour
 3. `node tools/videos.mjs --plan` vérifie que la voix suit le texte, puis `npm run build`. Le crédit est en bas de page (`FOOT` dans `src/app.js`).
 
 `npm test` a besoin de Playwright. Si Playwright est installé globalement, indique son dossier dans `NODE_PATH`. `node tools/smoke.mjs 0/4` ne teste qu'une page sur quatre : quatre parts lancées ensemble couvrent tout, plus vite.
+
+## À faire
+
+- [ ] **Retravailler le décor en haut de chaque leçon.** Aujourd'hui, des personnages y bougent sans arrêt : c'est insupportable et ça déconcentre. Le décor doit reprendre l'image choisie pour la leçon. Exemple : « Réponse à incident » a un hélicoptère en ville, on veut donc voir l'hélicoptère, pas des bonshommes.
+- [ ] **Retirer les personnages inutiles des vidéos.** Presque toutes en montrent un en permanence, et il bouge. N'en garder un que s'il sert vraiment la leçon, et le laisser tranquille.
+- [ ] **Améliorer les logos, c'est-à-dire les bâtiments des leçons.** Leur donner plus de relief, par exemple un peu plus de 3D.
 
 ## Licence
 

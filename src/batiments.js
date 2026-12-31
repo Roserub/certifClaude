@@ -5,8 +5,8 @@ globalThis.BATIMENTS = (() => {
   const C = (r, g, b) => `rgb(${[r, g, b].map((x) => Math.round(Math.max(0, Math.min(1, x)) * 255)).join()})`;
   /* Teintes des lumières (voir ville.js) : 0 ampoule, 0,2 pêche, 0,4 rose, 0,6 violet, 0,8 turquoise, 0,905 fromage, 0,941 croûte, 0,97 rouge fixe. */
   const JAUNE = 0.905, CROUTE = 0.941, OR = 0.07, ROSE = 0.42, VIOLET = 0.62, TURQ = 0.8, ROUGE = 0.97;
-  /* Tout ce qui n'est pas une fenêtre s'allume dès que le bâtiment a du courant. Sous 0,045, ville.js dessine un néon, sans vacillement. */
-  const COURANT = 0.03;
+  /* Tout ce qui n'est pas une fenêtre s'allume dès que le bâtiment a du courant. Sous 0,058, ville.js dessine un néon, sans vacillement. */
+  const COURANT = 0.055;
   /* Une veilleuse : allumée même quand le bâtiment est éteint. ville.js la fait alors clignoter un peu. */
   const VEILLE = 0;
   /* Les lettres de l'enseigne, au trait, dans une case de 10 sur 14 : elles ne dépendent d'aucune police à charger. */
@@ -29,7 +29,7 @@ globalThis.BATIMENTS = (() => {
     const neon = (p, teinte, ep = 3, force = 1, seuil = COURANT) => { e.lineJoin = e.lineCap = 'round'; e.strokeStyle = C(teinte, seuil, 0); e.lineWidth = ep + 5; e.stroke(p); e.strokeStyle = C(teinte, seuil, force); e.lineWidth = ep; e.stroke(p); };
     const eteint = (p) => { e.fillStyle = C(0, 0, 0); e.fill(p); };
     /* Une fenêtre s'allume comme celles des autres bâtiments, à son propre seuil. */
-    const fenetre = (p, teinte = [0, 0, 0.05, 0.12, 0.2][Math.floor(rnd() * 5)]) => { a.strokeStyle = C(0.09, 0, 0); a.lineWidth = 3; a.stroke(p); plat(p, 0.09, 0.04, 0.35 + rnd() * 0.25); lueur(p, teinte, 0.7 + rnd() * 0.3, 0.05 + rnd() * 0.9); };
+    const fenetre = (p, teinte = [0, 0, 0.05, 0.12, 0.2][Math.floor(rnd() * 5)]) => { a.strokeStyle = C(0.09, 0, 0); a.lineWidth = 3; a.stroke(p); plat(p, 0.09, 0.04, 0.35 + rnd() * 0.25); lueur(p, teinte, 0.7 + rnd() * 0.3, 0.062 + rnd() * 0.888); };
     const ampoule = (u, v, r = 2.4, teinte = OR) => lueur(rond(u, v, r), teinte, 1);
     /* L'enseigne : largeur d'un mot = 13 par lettre, moins l'espace final, fois l'échelle. */
     const large = (mot, s) => (mot.length * 13 - 3) * s;
@@ -115,7 +115,7 @@ globalThis.BATIMENTS = (() => {
     const { l, h } = PLANS[plan], W = Math.round((l + 2 * MARGE) * k), H = Math.round((h + MARGE) * k), toile = (w, x) => Object.assign(document.createElement('canvas'), { width: w, height: x }), [ca, ce] = [toile(W, H), toile(W, H)], a = ca.getContext('2d', { willReadFrequently: true }), e = ce.getContext('2d', { willReadFrequently: true });
     let g = 4242; e.fillRect(0, 0, W, H); a.scale(k, k); e.scale(k, k); peint(a, e, { plan, x: MARGE, cote: 1 }, h + MARGE, () => (g = (g * 16807) % 2147483647) / 2147483647);
     const da = a.getImageData(0, 0, W, H), de = e.getImageData(0, 0, W, H).data, p = da.data, feu = new ImageData(W, H), q = feu.data;
-    for (let i = 0; i < p.length; i += 4) { const b = de[i + 1] <= courant * 255 && !(de[i + 1] > 1 && de[i + 1] < 7) ? de[i + 2] / 255 : 0; /* de 2 à 6 : les images suivantes d’une animation */ if (!p[i + 3] && !b) continue; const r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, t = TEINTES[de[i]], m = b * 0.9, bl = 0.2 * b ** 6; p[i] = 255 * ((0.32 * r + 0.62 * s + 0.6 * c) * (1 - m) + t[0] * m + bl); p[i + 1] = 255 * ((0.17 * r + 0.27 * s + 0.24 * c) * (1 - m) + t[1] * m + bl); p[i + 2] = 255 * ((0.5 * r + 0.34 * s + 0.44 * c) * (1 - m) + t[2] * m + bl); p[i + 3] = Math.max(p[i + 3], b * 255); q[i] = 255 * t[0]; q[i + 1] = 255 * t[1]; q[i + 2] = 255 * t[2]; q[i + 3] = 255 * b; }
+    for (let i = 0; i < p.length; i += 4) { const b = de[i + 1] <= courant * 255 && !(de[i + 1] > 2 && de[i + 1] < 13) ? de[i + 2] / 255 : 0; /* de 3 à 12 : les images suivantes d’une animation */ if (!p[i + 3] && !b) continue; const r = p[i] / 255, s = p[i + 1] / 255, c = p[i + 2] / 255, t = TEINTES[de[i]], m = b * 0.9, bl = 0.2 * b ** 6; p[i] = 255 * ((0.32 * r + 0.62 * s + 0.6 * c) * (1 - m) + t[0] * m + bl); p[i + 1] = 255 * ((0.17 * r + 0.27 * s + 0.24 * c) * (1 - m) + t[1] * m + bl); p[i + 2] = 255 * ((0.5 * r + 0.34 * s + 0.44 * c) * (1 - m) + t[2] * m + bl); p[i + 3] = Math.max(p[i + 3], b * 255); q[i] = 255 * t[0]; q[i + 1] = 255 * t[1]; q[i + 2] = 255 * t[2]; q[i + 3] = 255 * b; }
     const o = toile(W, H), x = o.getContext('2d'); a.setTransform(1, 0, 0, 1, 0, 0); a.putImageData(da, 0, 0); e.setTransform(1, 0, 0, 1, 0, 0); e.putImageData(feu, 0, 0);
     /* Le halo : la lumière seule, réduite puis agrandie. */
     x.imageSmoothingQuality = 'high'; x.drawImage(ca, 0, 0); if (courant) { x.globalCompositeOperation = 'lighter'; for (const [d, f] of [[10, 0.34], [30, 0.4]]) { let y = ce; for (let z = 2; z <= d; z *= 2) { const n = toile(Math.max(1, W / z), Math.max(1, H / z)); n.getContext('2d').drawImage(y, 0, 0, n.width, n.height); y = n; } x.globalAlpha = f; x.drawImage(y, 0, 0, W, H); } }

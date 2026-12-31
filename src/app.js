@@ -64,7 +64,8 @@ function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
     <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
-    ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}<hr>
+    ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+    <button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!(S.nuit && S.lune)}"${S.lune ? '' : ' disabled'}><span>Garder la nuit<small>${S.lune ? 'Tes lumières restent allumées' : 'À gagner : la moitié de la ville rallumée'}</small></span><i aria-hidden="true"></i></button><hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
@@ -222,19 +223,21 @@ function palace() {
 const QUARTIER = Object.fromEntries(D.parts.map((p, i) => [p.id, i]));
 const LIEUX = lieux(ORDER);
 const VMODS = LIEUX.map((m) => { const plan = m === PALACE ? 'palace-hotel' : LECONS_BAT[m]; if (m === PALACE) return { plan, nom: titre(m), sig: 'fromage', c: 'jaune', q: 0, debut: true }; const x = mots(m).embleme || 'etoile', [n, o] = Array.isArray(x) ? x : [x, {}], p = D.mods[m].p; return { plan, rang: ORDER.indexOf(m), nom: D.mods[m].t, sig: n, c: NEON.couleur(n, o), q: QUARTIER[p], debut: D.parts[QUARTIER[p]].modules[0] === m }; });
-/* Entre deux parties, un immeuble ordinaire presque éteint : la rue respire. RUE et VILLE ne le comptent pas parmi les leçons. */
-const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ vide: [0, 7, 3, 12, 5, 17, 9, 14, 1][m.q % 9] || 18 }, m] : [m]));
+/* Entre deux quartiers, un espace (espaces.js) : la rue respire. RUE et VILLE ne le comptent pas parmi les leçons. */
+const RUES = VMODS.flatMap((m, i) => (m.debut && m.q > 1 ? [{ espace: true, q: m.q - 1 }, m] : [m]));
 /* Un bâtiment vaut la part de ses fenêtres allumées. Sans bonne réponse, il reste noir, enseigne comprise : ouvrir une leçon n'allume rien. « veille » : les rares lumières voulues la nuit (batiments-lecons.js). */
 const part = (m) => { if (m === PALACE) return S.hotel ? 1 : 0; const l = lights(m); return Math.max(l.filter(Boolean).length / l.length, BATIMENTS.PLANS[LECONS_BAT[m]]?.veille || 0); }, niveaux = () => LIEUX.map(part);
+/* Le bâtiment d'une leçon en petit, avec les lumières gagnées. Tous à la même échelle ; la place du halo déborde sur les voisins. */
+const batisse = (m) => { const p = BATIMENTS.photo(LECONS_BAT[m], part(m), 0.75); return `<img class="bati${lights(m).some(Boolean) ? '' : ' noir'}" src="${p.url}" alt="" style="--l:${p.l};--h:${p.h}">`; };
 let CITE = null, accueil = null;
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a><span class="logo-rue" hidden></span>
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Bâtiment précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Bâtiment suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
   /* Le bouton ne sert qu'à la première visite : ensuite on entre par les bâtiments. Il garde sa place pour que les flèches ne bougent pas. */
   const tete = () => { const go = $('#go', zone); go.href = lien(etape()); go.textContent = S.hotel ? 'Allumer la première' : "Commencer par l'hôtel"; go.style.visibility = S.hotel && (allumees() || S.last) ? 'hidden' : ''; };
-  const dire = (i) => { const m = LIEUX[i]; if (m === PALACE) return { nom: titre(m), href: lien(m), logo: '', etat: S.hotel ? 'Cinq étoiles, raclette de 19 h à 23 h' : 'Commence ici : une seule question pour tout allumer' }; const l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, logo: signe(VMODS[i].sig, { c: VMODS[i].c }), etat: k === l.length ? 'Tout est allumé' : m === etape() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
+  const dire = (i) => { const m = LIEUX[i]; if (m === PALACE) return { nom: titre(m), href: lien(m), etat: S.hotel ? 'Cinq étoiles, raclette de 19 h à 23 h' : 'Commence ici : une seule question pour tout allumer' }; const l = lights(m), k = l.filter(Boolean).length; return { nom: D.mods[m].t, href: '#/m/' + m, etat: k === l.length ? 'Tout est allumé' : m === etape() ? (k ? `Tu en es là : ${k} sur ${l.length}` : 'La prochaine à rallumer') : k ? `${fenetres(k)} sur ${l.length}` : 'Encore dans le noir' }; };
   function plancher() {
     const ks = S.filter === 'all' ? ['A', 'D'] : [S.filter], ratees = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]).filter((x) => S.q[x.id]?.last === 0).length, cartes = allCards(), sues = cartes.filter((c) => S.cards[c.id]?.b > 0).length, ouverts = new Set($$('details[open]', bas).map((d) => d.dataset.q));
     bas.innerHTML = `${canSave ? '' : '<p class="box trap"><b>Ta progression ne sera pas gardée</b> : ce navigateur bloque le stockage local.</p>'}
@@ -247,7 +250,7 @@ function home() {
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard sue', 'flashcards sues')} sur ${cartes.length}</span></a>
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a>
       ${[['examen', 'boussole', 'orange', "L'examen en clair", 'Le format, le seuil et tes deux heures'], ['entrainement', 'jauge', 'jaune', 'Entraînement ciblé', 'Des séries courtes de QCM'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l'examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
-    <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="logos" aria-hidden="true">${ms.map((m) => enseigne(m)).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${enseigne(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
+    <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
     <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
     <p class="row"><button class="btn sm" data-a="exp">${FRAMED ? 'Copier ma progression' : 'Exporter'}</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p>${INSTALL.bouton()}${FOOT}`;
     INSTALL.branche($('#inst', bas)); const f = $('input[type=file]', bas); f.onchange = async () => charge(await f.files[0].text());
@@ -262,7 +265,7 @@ function home() {
     if (a === 'load') charge($('textarea', bas).value);
     if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
-  CITE = RUE.monte(zone, { mods: RUES, niveaux, progres: () => allumees() / TOTAL, depart: LIEUX.indexOf(etape()), dit: dire, entre: (i) => { location.hash = lien(LIEUX[i]); }, quartier: (k) => { q = k; secteur(); } });
+  CITE = RUE.monte(zone, { mods: RUES, niveaux, progres: ciel, vie: () => allumees() / TOTAL, depart: LIEUX.indexOf(etape()), dit: dire, entre: (i) => { location.hash = lien(LIEUX[i]); }, quartier: (k) => { q = k; secteur(); } });
   /* Un appui avance d'un bâtiment. Des appuis rapprochés dans le même sens avancent de cinq en cinq. */
   let der = 0, sens = 0, suite = 0;
   if (CITE) $$('[data-s]', zone).forEach((b) => { b.onclick = () => { const s = +b.dataset.s, n = performance.now(); suite = s === sens && n - der < 350 ? suite + 1 : 0; der = n; sens = s; const d = dire(CITE.pas(s * [1, 4, 5][Math.min(suite, 2)])); $('.bord p span', zone).textContent = `${d.nom}. ${d.etat}`; }; }); else $$('[data-s]', zone).forEach((b) => { b.hidden = true; });
@@ -603,9 +606,21 @@ const notFound = () => page(`<div class="fin" style="padding-top:3rem">${signe('
 /* ---------- Lumière, compteurs, petites phrases ---------- */
 const bulle = $('#dit'); let hush, vues = -1;
 function dit(t) { bulle.textContent = t; bulle.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => bulle.classList.remove('on'), 3800); }
+/* La nuit au choix : quand la moitié de la ville est rallumée, on peut la garder. Le bouton lune apparaît en haut et dans le menu, une annonce le dit une fois. Une fois gagné, il reste (S.lune) ; S.nuit est le choix. */
+const NUIT_A = 0.5, ciel = () => (S.nuit && S.lune ? 0 : allumees() / TOTAL), LUNE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>', SOLEIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="4.200"/><path d="M12 3.500v2.500M4.500 6.500l1.800 1.800M19.500 6.500l-1.800 1.800M2.500 13.500h2.500M19 13.500h2.500M4 20h16"/></svg>';
+function lune() {
+  if (!S.lune && allumees() / TOTAL >= NUIT_A && route()[0] !== 'passer') { S.lune = 1; save(); annonceNuit(); }
+  const b = $('#lune'), t = S.nuit ? 'Revenir au crépuscule' : 'Garder la nuit'; b.hidden = !S.lune; if (b.dataset.etat !== t) { b.dataset.etat = t; b.innerHTML = S.nuit ? SOLEIL : LUNE; b.title = t; b.setAttribute('aria-label', 'Garder la nuit'); b.setAttribute('aria-pressed', String(!!S.nuit)); }
+}
+function nuit(oui) { if (!S.lune) return; S.nuit = oui ? 1 : 0; save(); $('#annonce')?.remove(); lumiere(); drawSide(); CITE?.maj(); sfx('window'); dit(oui ? 'Il fait nuit. Tes lumières restent allumées.' : 'Le ciel reprend la couleur de ta progression.'); }
+function annonceNuit() {
+  $('#annonce')?.remove(); const a = h(`<aside class="annonce no-print" id="annonce" role="status"><span class="an-l">${LUNE}</span><div><b>La moitié de la ville est rallumée</b><p>Tu as gagné la nuit : tu peux la garder quand tu veux, avec le bouton lune en haut de la page ou dans le menu.</p><p class="row"><button class="btn sm pri" data-nuit>Garder la nuit</button><button class="btn sm ghost" data-plus-tard>Plus tard</button></p></div></aside>`).firstElementChild;
+  document.body.append(a); $('[data-plus-tard]', a).onclick = () => a.remove();
+}
+document.addEventListener('click', (ev) => { if (ev.target.closest('[data-nuit]')) nuit(!S.nuit); });
 /* Toute la page prend la couleur du ciel. data-lumiere, de 0 à 1, sert aussi à la musique. */
 function lumiere() {
-  const on = allumees(), r = document.documentElement, p = on / TOTAL; r.dataset.lumiere = p.toFixed(3); r.style.setProperty('--lum', Math.pow(p, 0.7).toFixed(3));
+  const on = allumees(), r = document.documentElement, p = on / TOTAL; r.dataset.lumiere = p.toFixed(3); r.style.setProperty('--lum', Math.pow(ciel(), 1.35).toFixed(3)); lune();
   const s = $('#score'); s.innerHTML = `<i${on ? '' : ' class="noir"'}></i><b>${on}</b>${S.run >= 2 ? `${signe('feu')}<b>${S.run}</b>` : ''}`; s.title = `${fenetres(on)} sur ${TOTAL}${S.run >= 2 ? `, et ${S.run} bonnes réponses d'affilée` : ''}`; s.classList.toggle('plus', vues >= 0 && on > vues); vues = on;
 }
 /* Une enseigne éteinte au hasard, parmi celles qu'on voit, grésille une seconde : elle attend qu'on la touche. */

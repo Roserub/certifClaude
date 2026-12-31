@@ -59,7 +59,7 @@ async function main() {
   const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams, glo, textes, scenes, videos: videos(), built: process.env.BUILD_DATE || new Date().toISOString().slice(0, 10) }).replace(/</g, '\\u003c');
   const html = read('src/index.html').replace('/*CSS*/', () => css()).replace('<!--TEMPLATES-->', () => tpl.join('\n')).replace('/*DATA*/', () => data)
     .replace('/*SONS*/', sons)
-    .replace('/*JS*/', () => ['neon', 'scene', 'tableau', 'video', 'batiments', 'batiments-lecons', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
+    .replace('/*JS*/', () => ['neon', 'scene', 'tableau', 'video', 'batiments', 'batiments-lecons', 'espaces', 'ville', 'rue', 'facade', 'confettis', 'labs', 'sound', 'app'].map((f) => read(`src/${f}.js`)).join('\n').replace(/<\/script/g, '<\\/script'));
   /* Empreinte du contenu : c'est elle, et non la date du fichier, qui dit si une version est nouvelle. */
   fs.writeFileSync('index.html', html.replace('/*V*/', createHash('sha1').update(html).digest('hex').slice(0, 12)));
   /* Les musiques en .js, pour la page ouverte par un double-clic (voir « voisine » dans sound.js). Refaites à chaque fois, jamais publiées. */
