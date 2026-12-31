@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="7ef25d11a019">
+<meta name="version" content="0e896eea68b5">
 <meta name="donnees" content="m-intro:84bc6882e282 m-modeles:a72c34d16667 m-messages-api:0d0f73375ea1 m-tool-use:b00767998be2 m-mcp-bases:6aee3b5947ce m-claude-code-bases:c421e2c41f9f m-sdk-managed-agents:55035a24bfd5 m-prompts:83b4365603bb m-contexte-memoire:76a58d576cb3 m-prompt-caching:9d35098b4e6f m-decouverte-progressive:7c795af1d4da m-choix-modele-effort:3f00f9373c9b m-delegation:0ed10992beab m-patterns:4aa302ee20e8 m-multi-agents:1c7ffeba68ab m-surfaces-runtimes:d232560131c5 m-architecture-valeur:6d0170769cae m-connexions:c8671bc40856 m-rag:09bccdbf7f9e m-ancrage:951bb91d6f04 m-outils-moindre-privilege:41213e74e943 m-identite-secrets:0c8f1001e236 m-fiabilite:73f3d48c73e5 m-execution-durable:7479ebba6b5e m-debit-capacite:cb6f4291b4fd m-latence:3d467b06b100 m-cout:53ec66181c58 m-mcp-production:ad37ac9b094b m-evals:66d30fc2d71c m-juge-llm:1334672aaf29 m-experiences:de187c3e4e67 m-changements:1eb80eef4416 m-migration-modele:a02f5f70182e m-telemetrie:30bfca85f297 m-monitoring:1310b14881f4 m-diagnostic:32a8b43bb219 m-incidents:dd3d8e42a389 m-injection-menaces:494030dcde40 m-garde-fous:34eb2aeabff3 m-hitl:15c6dfab28ed m-risques:6ed4588bde99 m-conformite:ddd36362fe26 m-biais:37b7cefe9a8c m-exigences-sla:88e250baacb2 m-adr:5a0318e9647e m-handoff:223772613c90 m-config-entreprise:730825447ac4 m-plugins-distribution:9515d3293822 m-flotte-parallele:c0c7c5558db4 m-revue-responsabilite:de6826d59b37 m-sans-surveillance:d78f4cdc82d2 examens:b455ede3ff9c cartes:70befe138b02 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -325,6 +325,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .gl{border-bottom:1.5px dotted var(--lampe);cursor:help}.gl[aria-expanded="true"]{color:var(--lampe)}.gl:focus-visible{outline:2px solid var(--lampe);outline-offset:2px}
 .gl-bulle{position:absolute;z-index:60;width:min(21rem,calc(100vw - 24px));padding:.8rem 1rem;border-radius:12px;background:#241246;border:1px solid var(--lampe);box-shadow:0 12px 30px rgb(0 0 0/.55);font-size:.95rem;line-height:1.5;color:var(--ink)}
 .gl-bulle b{display:block;color:var(--lampe)}.gl-bulle small{color:var(--ink-2)}.gl-bulle p{margin:.4rem 0 0}.gl-bulle a{display:inline-flex;align-items:center;min-height:36px}
+@media(min-width:1100px){.cours .duo.large{display:block}.duo.large>.cv>*{max-width:62rem;margin-left:auto;margin-right:auto}.duo.large>.ct{max-width:52rem;margin:1.6rem auto 0}}
 
 /* Enseignes et schémas animés */
 .n-rose{--n:#ff5fa2}.n-orange{--n:#ff9d5e}.n-turq{--n:#4be3df}.n-violet{--n:#b492ff}.n-jaune{--n:#ffd27a}.n-rouge{--n:#ff4a62}
@@ -3333,7 +3334,9 @@ function moduleView(id, anchor) {
       g.append(...vus); x.append(g, d); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
-    const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); } bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+    const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
+      /* Un schéma que sa colonne couperait passe en pleine largeur, le texte dessous. */
+      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8)) x.classList.add('large'); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : glisse($('.coupure'))); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
