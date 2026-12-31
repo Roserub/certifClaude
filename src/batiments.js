@@ -18,8 +18,19 @@ globalThis.BATIMENTS = (() => {
     const trace = (pts) => { const p = new Path2D(); pts.forEach((q, i) => (q.length === 2 ? p[i ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])) : p.quadraticCurveTo(X(q[0]), Y(q[1]), X(q[2]), Y(q[3])))); p.closePath(); return p; };
     const boite = (u, v, l, h) => trace([[u, v], [u + l, v], [u + l, v + h], [u, v + h]]), rond = (u, v, r, r2 = r) => { const p = new Path2D(); p.ellipse(X(u), Y(v), r, r2, 0, 0, 7); return p; };
     const arche = (u, v, l, h) => trace([[u, v], [u + l, v], [u + l, v + h - l / 2], [u + l, v + h, u + l / 2, v + h], [u, v + h, u, v + h - l / 2]]);
+    /* Le relief : un flanc qui fuit du côté du soleil, peint avant la façade, comme sur les autres immeubles de la ville. Son haut descend vers l'horizon.
+       Il ne descend pas sous le trottoir, et il cache les lumières posées derrière lui. */
+    const flanc = (p, u, l, v, h) => {
+      const d = Math.round(Math.min(16, l * 0.14)), sens = soleil > 0 ? 1 : -1; if (d < 5 || h < 24) return;
+      const g = a.createLinearGradient(0, Y(v + h), 0, Y(v)); g.addColorStop(0, C(0.32, 0.92, 0.1)); g.addColorStop(0.55, C(0.24, 0.55, 0.05)); g.addColorStop(1, C(0.13, 0.18, 0));
+      const x0 = X(u) - 40, y0 = Y(v + h) - 40, dehors = new Path2D(); dehors.rect(x0, y0, l + 80, bas - y0); dehors.addPath(p);
+      a.save(); a.beginPath(); a.rect(x0, y0, l + 80, bas - y0); a.clip(); a.fillStyle = g;
+      e.save(); e.beginPath(); e.rect(x0, y0, l + 80, bas - y0); e.clip(); e.clip(dehors, 'evenodd'); e.fillStyle = C(0, 0, 0);
+      for (let i = d; i > 0; i--) for (const c of [a, e]) { c.save(); c.translate(sens * i, i * 0.55); c.fill(p); c.restore(); }
+      a.restore(); e.restore();
+    };
     /* Un volume : plus clair en haut, et le côté du soleil réchauffé. */
-    const vol = (p, u, l, v, h, clair = 0.5, chaud = 0.5) => { let g = a.createLinearGradient(0, Y(v + h), 0, Y(v)); g.addColorStop(0, C(clair, clair * 0.12, 0.03)); g.addColorStop(1, C(clair * 0.5, 0.02, 0)); a.fillStyle = g; a.fill(p); a.save(); a.clip(p); a.globalCompositeOperation = 'lighter'; g = a.createLinearGradient(X(soleil > 0 ? u : u + l), 0, X(soleil > 0 ? u + l : u), 0); g.addColorStop(0.35, C(0, 0, 0)); g.addColorStop(1, C(0, chaud, 0.04)); a.fillStyle = g; a.fill(p); a.restore(); };
+    const vol = (p, u, l, v, h, clair = 0.5, chaud = 0.5) => { flanc(p, u, l, v, h); let g = a.createLinearGradient(0, Y(v + h), 0, Y(v)); g.addColorStop(0, C(clair, clair * 0.12, 0.03)); g.addColorStop(1, C(clair * 0.5, 0.02, 0)); a.fillStyle = g; a.fill(p); a.save(); a.clip(p); a.globalCompositeOperation = 'lighter'; g = a.createLinearGradient(X(soleil > 0 ? u : u + l), 0, X(soleil > 0 ? u + l : u), 0); g.addColorStop(0.35, C(0, 0, 0)); g.addColorStop(1, C(0, chaud, 0.04)); a.fillStyle = g; a.fill(p); a.restore(); };
     const plat = (p, r, g = 0, c = 0) => { a.fillStyle = C(r, g, c); a.fill(p); };
     const trait = (p, ep, r, g = 0) => { a.strokeStyle = C(r, g, 0); a.lineWidth = ep; a.lineJoin = a.lineCap = 'round'; a.stroke(p); };
     /* Une surface qui luit, et un tube de néon : autour, même teinte et force nulle, pour que le bord ne bave pas. */

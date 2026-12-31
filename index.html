@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="7038ea991cb7">
+<meta name="version" content="c877c229444d">
 <meta name="donnees" content="m-intro:84bc6882e282 m-modeles:a72c34d16667 m-messages-api:0d0f73375ea1 m-tool-use:b00767998be2 m-mcp-bases:6aee3b5947ce m-claude-code-bases:c421e2c41f9f m-sdk-managed-agents:55035a24bfd5 m-prompts:83b4365603bb m-contexte-memoire:76a58d576cb3 m-prompt-caching:9d35098b4e6f m-decouverte-progressive:7c795af1d4da m-choix-modele-effort:3f00f9373c9b m-delegation:0ed10992beab m-patterns:4aa302ee20e8 m-multi-agents:1c7ffeba68ab m-surfaces-runtimes:d232560131c5 m-architecture-valeur:6d0170769cae m-connexions:c8671bc40856 m-rag:09bccdbf7f9e m-ancrage:951bb91d6f04 m-outils-moindre-privilege:41213e74e943 m-identite-secrets:0c8f1001e236 m-fiabilite:73f3d48c73e5 m-execution-durable:7479ebba6b5e m-debit-capacite:cb6f4291b4fd m-latence:3d467b06b100 m-cout:53ec66181c58 m-mcp-production:ad37ac9b094b m-evals:66d30fc2d71c m-juge-llm:1334672aaf29 m-experiences:de187c3e4e67 m-changements:1eb80eef4416 m-migration-modele:a02f5f70182e m-telemetrie:30bfca85f297 m-monitoring:1310b14881f4 m-diagnostic:32a8b43bb219 m-incidents:dd3d8e42a389 m-injection-menaces:494030dcde40 m-garde-fous:34eb2aeabff3 m-hitl:15c6dfab28ed m-risques:6ed4588bde99 m-conformite:ddd36362fe26 m-biais:37b7cefe9a8c m-exigences-sla:88e250baacb2 m-adr:5a0318e9647e m-handoff:223772613c90 m-config-entreprise:730825447ac4 m-plugins-distribution:9515d3293822 m-flotte-parallele:c0c7c5558db4 m-revue-responsabilite:de6826d59b37 m-sans-surveillance:d78f4cdc82d2 examens:b455ede3ff9c cartes:70befe138b02 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:7da0536558c8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -1586,8 +1586,19 @@ globalThis.BATIMENTS = (() => {
     const trace = (pts) => { const p = new Path2D(); pts.forEach((q, i) => (q.length === 2 ? p[i ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])) : p.quadraticCurveTo(X(q[0]), Y(q[1]), X(q[2]), Y(q[3])))); p.closePath(); return p; };
     const boite = (u, v, l, h) => trace([[u, v], [u + l, v], [u + l, v + h], [u, v + h]]), rond = (u, v, r, r2 = r) => { const p = new Path2D(); p.ellipse(X(u), Y(v), r, r2, 0, 0, 7); return p; };
     const arche = (u, v, l, h) => trace([[u, v], [u + l, v], [u + l, v + h - l / 2], [u + l, v + h, u + l / 2, v + h], [u, v + h, u, v + h - l / 2]]);
+    /* Le relief : un flanc qui fuit du côté du soleil, peint avant la façade, comme sur les autres immeubles de la ville. Son haut descend vers l'horizon.
+       Il ne descend pas sous le trottoir, et il cache les lumières posées derrière lui. */
+    const flanc = (p, u, l, v, h) => {
+      const d = Math.round(Math.min(16, l * 0.14)), sens = soleil > 0 ? 1 : -1; if (d < 5 || h < 24) return;
+      const g = a.createLinearGradient(0, Y(v + h), 0, Y(v)); g.addColorStop(0, C(0.32, 0.92, 0.1)); g.addColorStop(0.55, C(0.24, 0.55, 0.05)); g.addColorStop(1, C(0.13, 0.18, 0));
+      const x0 = X(u) - 40, y0 = Y(v + h) - 40, dehors = new Path2D(); dehors.rect(x0, y0, l + 80, bas - y0); dehors.addPath(p);
+      a.save(); a.beginPath(); a.rect(x0, y0, l + 80, bas - y0); a.clip(); a.fillStyle = g;
+      e.save(); e.beginPath(); e.rect(x0, y0, l + 80, bas - y0); e.clip(); e.clip(dehors, 'evenodd'); e.fillStyle = C(0, 0, 0);
+      for (let i = d; i > 0; i--) for (const c of [a, e]) { c.save(); c.translate(sens * i, i * 0.55); c.fill(p); c.restore(); }
+      a.restore(); e.restore();
+    };
     /* Un volume : plus clair en haut, et le côté du soleil réchauffé. */
-    const vol = (p, u, l, v, h, clair = 0.5, chaud = 0.5) => { let g = a.createLinearGradient(0, Y(v + h), 0, Y(v)); g.addColorStop(0, C(clair, clair * 0.12, 0.03)); g.addColorStop(1, C(clair * 0.5, 0.02, 0)); a.fillStyle = g; a.fill(p); a.save(); a.clip(p); a.globalCompositeOperation = 'lighter'; g = a.createLinearGradient(X(soleil > 0 ? u : u + l), 0, X(soleil > 0 ? u + l : u), 0); g.addColorStop(0.35, C(0, 0, 0)); g.addColorStop(1, C(0, chaud, 0.04)); a.fillStyle = g; a.fill(p); a.restore(); };
+    const vol = (p, u, l, v, h, clair = 0.5, chaud = 0.5) => { flanc(p, u, l, v, h); let g = a.createLinearGradient(0, Y(v + h), 0, Y(v)); g.addColorStop(0, C(clair, clair * 0.12, 0.03)); g.addColorStop(1, C(clair * 0.5, 0.02, 0)); a.fillStyle = g; a.fill(p); a.save(); a.clip(p); a.globalCompositeOperation = 'lighter'; g = a.createLinearGradient(X(soleil > 0 ? u : u + l), 0, X(soleil > 0 ? u + l : u), 0); g.addColorStop(0.35, C(0, 0, 0)); g.addColorStop(1, C(0, chaud, 0.04)); a.fillStyle = g; a.fill(p); a.restore(); };
     const plat = (p, r, g = 0, c = 0) => { a.fillStyle = C(r, g, c); a.fill(p); };
     const trait = (p, ep, r, g = 0) => { a.strokeStyle = C(r, g, 0); a.lineWidth = ep; a.lineJoin = a.lineCap = 'round'; a.stroke(p); };
     /* Une surface qui luit, et un tube de néon : autour, même teinte et force nulle, pour que le bord ne bave pas. */
