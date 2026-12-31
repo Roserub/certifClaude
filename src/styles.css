@@ -301,3 +301,6 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* La carte se pousse du doigt une fois retournée ; la page, elle, continue de défiler de haut en bas. */
 .fc button{touch-action:pan-y}.fc button[data-vers="sue"]{box-shadow:0 0 0 4px var(--lampe)}.fc button[data-vers="non"]{box-shadow:0 0 0 4px var(--rouge)}
 .au-doigt{display:none}@media(pointer:coarse){.au-doigt{display:inline}.au-clavier{display:none}}
+.gl{border-bottom:1.5px dotted var(--lampe);cursor:help}.gl[aria-expanded="true"]{color:var(--lampe)}.gl:focus-visible{outline:2px solid var(--lampe);outline-offset:2px}
+.gl-bulle{position:absolute;z-index:60;width:min(21rem,calc(100vw - 24px));padding:.8rem 1rem;border-radius:12px;background:#241246;border:1px solid var(--lampe);box-shadow:0 12px 30px rgb(0 0 0/.55);font-size:.95rem;line-height:1.5;color:var(--ink)}
+.gl-bulle b{display:block;color:var(--lampe)}.gl-bulle small{color:var(--ink-2)}.gl-bulle p{margin:.4rem 0 0}.gl-bulle a{display:inline-flex;align-items:center;min-height:36px}

@@ -349,7 +349,7 @@ function moduleView(id, anchor) {
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
   const body = $('#body'); body.replaceChildren(tpl('m-' + id));
   $('.s-fiche', body)?.remove(); /* la fiche de révision ne se lit que dans la partie Fiches */
-  dress(id, F);
+  dress(id, F); glose(body, id);
   const secs = $$(':scope > section', body), key = (x) => $('h2', x).id.split('--')[1], seen = () => (S.seen[id] ??= {});
   /* Cartes à retourner */
   const min = secs.find((x) => key(x) === 'en-une-minute'); if (min) { $('#flips').replaceChildren(...$$('li', min).filter((li) => li.parentElement.parentElement === min).map((li, k) => { const c = document.createElement('button'), f = (F.minute || [])[k] || {}, b = $('strong', li)?.textContent; c.className = 'flip eteint'; c.style.setProperty('--i', k); c.setAttribute('aria-expanded', false); c.innerHTML = `<span class="f1">${signe(f.dessin || pick(['ampoule', 'loupe', 'puzzle', 'boussole', 'cle']))}<b>${f.devant ? e(f.devant) : e(b || 'Et celle-ci ?')}</b></span><span class="f2">${li.innerHTML}</span>`; if (seen()['c' + k]) { c.classList.add('vu'); c.classList.remove('eteint'); } c.onclick = () => { const o = c.classList.toggle('on'); sfx('flip'); c.setAttribute('aria-expanded', o); if (o && !seen()['c' + k]) { seen()['c' + k] = 1; c.classList.add('vu'); c.classList.remove('eteint'); save(); if ($$('.flip.vu').length === $$('.flip').length) party(c); } }; return c; })); min.remove(); }
@@ -413,6 +413,37 @@ function moduleView(id, anchor) {
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
 let goAnchor = null;
+/* Les mots de l'examen appris ailleurs : soulignés en pointillé à leur première apparition dans chaque partie, leur définition s'ouvre sur place. */
+let laBulle = null, motOuvert = null;
+const fermeBulle = () => { laBulle?.remove(); motOuvert?.setAttribute('aria-expanded', 'false'); laBulle = motOuvert = null; };
+async function glose(body, id) {
+  if (!(await charger('glossaire')) || !body.isConnected) return;
+  const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.replace(/\s*\(.*\)/, '').split(', ')) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_./-])(${[...dico.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s?)(?![\\p{L}\\p{N}_/]|[-.]\\p{L})`, 'giu');
+  const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), textes = [], vus = [];
+  while (w.nextNode()) if (!w.currentNode.parentElement.closest('h1,h2,h3,h4,a,button,code,pre,summary,svg,label,.dg,.lab,.q')) textes.push(w.currentNode);
+  for (const n of textes) {
+    /* Une fois par partie, et encore une fois dans son texte replié, qui se lit à part. */
+    const ou = n.parentElement.closest('section'), pli = !!n.parentElement.closest('.more'), deja = ((vus[pli ? 1 : 0] ||= new Map()).get(ou) || vus[pli ? 1 : 0].set(ou, new Set()).get(ou));
+    /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. */
+    const la = [...n.data.matchAll(re)].filter((m) => { const [k, g] = dico.get(m[1].toLowerCase()); if (deja.has(g) || (k === k.toUpperCase() && m[1] !== k)) return false; deja.add(g); return true; });
+    for (const m of la.reverse()) {
+      const fin = n.splitText(m.index), s = document.createElement('span'); fin.splitText(m[0].length);
+      s.className = 'gl'; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-expanded', 'false'); s.dataset.g = D.glo.indexOf(dico.get(m[1].toLowerCase())[1]); fin.replaceWith(s); s.append(fin);
+    }
+  }
+}
+function ouvreBulle(s) {
+  const ici = motOuvert === s; fermeBulle(); if (ici) return;
+  const g = D.glo[s.dataset.g]; motOuvert = s; s.setAttribute('aria-expanded', 'true');
+  laBulle = h(`<div class="gl-bulle" role="status"><b>${e(g.term)}</b>${g.fr && g.fr.toLowerCase() !== g.term.toLowerCase() ? `<small>${e(g.fr)}</small>` : ''}<p>${g.def}</p>${D.mods[g.m] ? `<a href="#/m/${g.m}">Leçon : ${e(D.mods[g.m].t)}</a>` : ''}</div>`).firstElementChild; document.body.append(laBulle);
+  /* Sous le mot, ou au-dessus quand le bas de l'écran manque de place (les onglets du téléphone). */
+  const r = s.getClientRects()[0], large = document.documentElement.clientWidth, x = Math.max(12, Math.min(r.left, large - laBulle.offsetWidth - 12)), dessous = r.bottom + 8 + laBulle.offsetHeight < innerHeight - 70;
+  laBulle.style.left = `${x + scrollX}px`; laBulle.style.top = `${(dessous ? r.bottom + 8 : Math.max(8, r.top - laBulle.offsetHeight - 8)) + scrollY}px`;
+}
+document.addEventListener('click', (ev) => { const s = ev.target.closest?.('.gl'); if (s) ouvreBulle(s); else if (!ev.target.closest?.('.gl-bulle')) fermeBulle(); });
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermeBulle(); else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList?.contains('gl')) { ev.preventDefault(); ouvreBulle(ev.target); } });
+addEventListener('hashchange', fermeBulle); addEventListener('resize', fermeBulle);
 /* Le plein écran de la vidéo change la largeur sans changer d'appareil : on ne redessine que si la mise en page change vraiment. */
 const PC = matchMedia('(min-width:1100px)'); let large = PC.matches; PC.addEventListener('change', () => { if (document.fullscreenElement || PC.matches === large) return; large = PC.matches; if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
@@ -459,7 +490,6 @@ function voir(V) {
 /* Habille le cours : enseignes, cartes, détail replié, schémas en mouvement. */
 let DGIO = null;
 function dress(id, F) {
-  $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
   const body = $('#body');
   $$('h2[id]', body).forEach((x) => { const v = (F.portes || {})[x.id.split('--')[1]]?.dessin || REST[x.id.split('--')[1]]?.[0]; if (v && signe(v)) { const s = document.createElement('span'); s.append(...x.childNodes); x.append(h(signe(v)), s); x.classList.add('hv'); } });
   for (const sec of $$('section', body)) { if (/s-(minute|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }

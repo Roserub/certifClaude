@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="57861e5950dc">
+<meta name="version" content="7ef25d11a019">
 <meta name="donnees" content="m-intro:84bc6882e282 m-modeles:a72c34d16667 m-messages-api:0d0f73375ea1 m-tool-use:b00767998be2 m-mcp-bases:6aee3b5947ce m-claude-code-bases:c421e2c41f9f m-sdk-managed-agents:55035a24bfd5 m-prompts:83b4365603bb m-contexte-memoire:76a58d576cb3 m-prompt-caching:9d35098b4e6f m-decouverte-progressive:7c795af1d4da m-choix-modele-effort:3f00f9373c9b m-delegation:0ed10992beab m-patterns:4aa302ee20e8 m-multi-agents:1c7ffeba68ab m-surfaces-runtimes:d232560131c5 m-architecture-valeur:6d0170769cae m-connexions:c8671bc40856 m-rag:09bccdbf7f9e m-ancrage:951bb91d6f04 m-outils-moindre-privilege:41213e74e943 m-identite-secrets:0c8f1001e236 m-fiabilite:73f3d48c73e5 m-execution-durable:7479ebba6b5e m-debit-capacite:cb6f4291b4fd m-latence:3d467b06b100 m-cout:53ec66181c58 m-mcp-production:ad37ac9b094b m-evals:66d30fc2d71c m-juge-llm:1334672aaf29 m-experiences:de187c3e4e67 m-changements:1eb80eef4416 m-migration-modele:a02f5f70182e m-telemetrie:30bfca85f297 m-monitoring:1310b14881f4 m-diagnostic:32a8b43bb219 m-incidents:dd3d8e42a389 m-injection-menaces:494030dcde40 m-garde-fous:34eb2aeabff3 m-hitl:15c6dfab28ed m-risques:6ed4588bde99 m-conformite:ddd36362fe26 m-biais:37b7cefe9a8c m-exigences-sla:88e250baacb2 m-adr:5a0318e9647e m-handoff:223772613c90 m-config-entreprise:730825447ac4 m-plugins-distribution:9515d3293822 m-flotte-parallele:c0c7c5558db4 m-revue-responsabilite:de6826d59b37 m-sans-surveillance:d78f4cdc82d2 examens:b455ede3ff9c cartes:70befe138b02 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -322,6 +322,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* La carte se pousse du doigt une fois retournée ; la page, elle, continue de défiler de haut en bas. */
 .fc button{touch-action:pan-y}.fc button[data-vers="sue"]{box-shadow:0 0 0 4px var(--lampe)}.fc button[data-vers="non"]{box-shadow:0 0 0 4px var(--rouge)}
 .au-doigt{display:none}@media(pointer:coarse){.au-doigt{display:inline}.au-clavier{display:none}}
+.gl{border-bottom:1.5px dotted var(--lampe);cursor:help}.gl[aria-expanded="true"]{color:var(--lampe)}.gl:focus-visible{outline:2px solid var(--lampe);outline-offset:2px}
+.gl-bulle{position:absolute;z-index:60;width:min(21rem,calc(100vw - 24px));padding:.8rem 1rem;border-radius:12px;background:#241246;border:1px solid var(--lampe);box-shadow:0 12px 30px rgb(0 0 0/.55);font-size:.95rem;line-height:1.5;color:var(--ink)}
+.gl-bulle b{display:block;color:var(--lampe)}.gl-bulle small{color:var(--ink-2)}.gl-bulle p{margin:.4rem 0 0}.gl-bulle a{display:inline-flex;align-items:center;min-height:36px}
 
 /* Enseignes et schémas animés */
 .n-rose{--n:#ff5fa2}.n-orange{--n:#ff9d5e}.n-turq{--n:#4be3df}.n-violet{--n:#b492ff}.n-jaune{--n:#ffd27a}.n-rouge{--n:#ff4a62}
@@ -3293,7 +3296,7 @@ function moduleView(id, anchor) {
   $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
   const body = $('#body'); body.replaceChildren(tpl('m-' + id));
   $('.s-fiche', body)?.remove(); /* la fiche de révision ne se lit que dans la partie Fiches */
-  dress(id, F);
+  dress(id, F); glose(body, id);
   const secs = $$(':scope > section', body), key = (x) => $('h2', x).id.split('--')[1], seen = () => (S.seen[id] ??= {});
   /* Cartes à retourner */
   const min = secs.find((x) => key(x) === 'en-une-minute'); if (min) { $('#flips').replaceChildren(...$$('li', min).filter((li) => li.parentElement.parentElement === min).map((li, k) => { const c = document.createElement('button'), f = (F.minute || [])[k] || {}, b = $('strong', li)?.textContent; c.className = 'flip eteint'; c.style.setProperty('--i', k); c.setAttribute('aria-expanded', false); c.innerHTML = `<span class="f1">${signe(f.dessin || pick(['ampoule', 'loupe', 'puzzle', 'boussole', 'cle']))}<b>${f.devant ? e(f.devant) : e(b || 'Et celle-ci ?')}</b></span><span class="f2">${li.innerHTML}</span>`; if (seen()['c' + k]) { c.classList.add('vu'); c.classList.remove('eteint'); } c.onclick = () => { const o = c.classList.toggle('on'); sfx('flip'); c.setAttribute('aria-expanded', o); if (o && !seen()['c' + k]) { seen()['c' + k] = 1; c.classList.add('vu'); c.classList.remove('eteint'); save(); if ($$('.flip.vu').length === $$('.flip').length) party(c); } }; return c; })); min.remove(); }
@@ -3357,6 +3360,37 @@ function moduleView(id, anchor) {
   if (anchor) requestAnimationFrame(() => goAnchor(anchor));
 }
 let goAnchor = null;
+/* Les mots de l'examen appris ailleurs : soulignés en pointillé à leur première apparition dans chaque partie, leur définition s'ouvre sur place. */
+let laBulle = null, motOuvert = null;
+const fermeBulle = () => { laBulle?.remove(); motOuvert?.setAttribute('aria-expanded', 'false'); laBulle = motOuvert = null; };
+async function glose(body, id) {
+  if (!(await charger('glossaire')) || !body.isConnected) return;
+  const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.replace(/\s*\(.*\)/, '').split(', ')) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
+  const re = new RegExp(`(?<![\\p{L}\\p{N}_./-])(${[...dico.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s?)(?![\\p{L}\\p{N}_/]|[-.]\\p{L})`, 'giu');
+  const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), textes = [], vus = [];
+  while (w.nextNode()) if (!w.currentNode.parentElement.closest('h1,h2,h3,h4,a,button,code,pre,summary,svg,label,.dg,.lab,.q')) textes.push(w.currentNode);
+  for (const n of textes) {
+    /* Une fois par partie, et encore une fois dans son texte replié, qui se lit à part. */
+    const ou = n.parentElement.closest('section'), pli = !!n.parentElement.closest('.more'), deja = ((vus[pli ? 1 : 0] ||= new Map()).get(ou) || vus[pli ? 1 : 0].set(ou, new Set()).get(ou));
+    /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. */
+    const la = [...n.data.matchAll(re)].filter((m) => { const [k, g] = dico.get(m[1].toLowerCase()); if (deja.has(g) || (k === k.toUpperCase() && m[1] !== k)) return false; deja.add(g); return true; });
+    for (const m of la.reverse()) {
+      const fin = n.splitText(m.index), s = document.createElement('span'); fin.splitText(m[0].length);
+      s.className = 'gl'; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-expanded', 'false'); s.dataset.g = D.glo.indexOf(dico.get(m[1].toLowerCase())[1]); fin.replaceWith(s); s.append(fin);
+    }
+  }
+}
+function ouvreBulle(s) {
+  const ici = motOuvert === s; fermeBulle(); if (ici) return;
+  const g = D.glo[s.dataset.g]; motOuvert = s; s.setAttribute('aria-expanded', 'true');
+  laBulle = h(`<div class="gl-bulle" role="status"><b>${e(g.term)}</b>${g.fr && g.fr.toLowerCase() !== g.term.toLowerCase() ? `<small>${e(g.fr)}</small>` : ''}<p>${g.def}</p>${D.mods[g.m] ? `<a href="#/m/${g.m}">Leçon : ${e(D.mods[g.m].t)}</a>` : ''}</div>`).firstElementChild; document.body.append(laBulle);
+  /* Sous le mot, ou au-dessus quand le bas de l'écran manque de place (les onglets du téléphone). */
+  const r = s.getClientRects()[0], large = document.documentElement.clientWidth, x = Math.max(12, Math.min(r.left, large - laBulle.offsetWidth - 12)), dessous = r.bottom + 8 + laBulle.offsetHeight < innerHeight - 70;
+  laBulle.style.left = `${x + scrollX}px`; laBulle.style.top = `${(dessous ? r.bottom + 8 : Math.max(8, r.top - laBulle.offsetHeight - 8)) + scrollY}px`;
+}
+document.addEventListener('click', (ev) => { const s = ev.target.closest?.('.gl'); if (s) ouvreBulle(s); else if (!ev.target.closest?.('.gl-bulle')) fermeBulle(); });
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fermeBulle(); else if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList?.contains('gl')) { ev.preventDefault(); ouvreBulle(ev.target); } });
+addEventListener('hashchange', fermeBulle); addEventListener('resize', fermeBulle);
 /* Le plein écran de la vidéo change la largeur sans changer d'appareil : on ne redessine que si la mise en page change vraiment. */
 const PC = matchMedia('(min-width:1100px)'); let large = PC.matches; PC.addEventListener('change', () => { if (document.fullscreenElement || PC.matches === large) return; large = PC.matches; if (location.hash.startsWith('#/m/')) render(); });
 /* Apparition au défilement */
@@ -3403,7 +3437,6 @@ function voir(V) {
 /* Habille le cours : enseignes, cartes, détail replié, schémas en mouvement. */
 let DGIO = null;
 function dress(id, F) {
-  $('.neons button').onclick = (ev) => { const x = ev.currentTarget; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); };
   const body = $('#body');
   $$('h2[id]', body).forEach((x) => { const v = (F.portes || {})[x.id.split('--')[1]]?.dessin || REST[x.id.split('--')[1]]?.[0]; if (v && signe(v)) { const s = document.createElement('span'); s.append(...x.childNodes); x.append(h(signe(v)), s); x.classList.add('hv'); } });
   for (const sec of $$('section', body)) { if (/s-(minute|traps)/.test(sec.className)) continue; const hid = []; let lead = 0, open = false; const t = $('h2', sec), V = t && (F.portes || {})[t.id.split('--')[1]]?.voir; if (V) { t.after(voir(V)); const garde = V.schema && $('.dg', sec); hid.push(...[...sec.children].slice(2).filter((x) => x !== garde && !x.matches('.lab'))); }
