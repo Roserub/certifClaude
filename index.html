@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="7ad3aa1c2069">
+<meta name="version" content="955398ee2a4d">
 <meta name="donnees" content="m-intro:84bc6882e282 m-modeles:a72c34d16667 m-messages-api:0d0f73375ea1 m-tool-use:b00767998be2 m-mcp-bases:6aee3b5947ce m-claude-code-bases:c421e2c41f9f m-sdk-managed-agents:55035a24bfd5 m-prompts:83b4365603bb m-contexte-memoire:76a58d576cb3 m-prompt-caching:9d35098b4e6f m-decouverte-progressive:7c795af1d4da m-choix-modele-effort:3f00f9373c9b m-delegation:0ed10992beab m-patterns:4aa302ee20e8 m-multi-agents:1c7ffeba68ab m-surfaces-runtimes:d232560131c5 m-architecture-valeur:6d0170769cae m-connexions:c8671bc40856 m-rag:09bccdbf7f9e m-ancrage:951bb91d6f04 m-outils-moindre-privilege:41213e74e943 m-identite-secrets:0c8f1001e236 m-fiabilite:73f3d48c73e5 m-execution-durable:7479ebba6b5e m-debit-capacite:cb6f4291b4fd m-latence:3d467b06b100 m-cout:53ec66181c58 m-mcp-production:ad37ac9b094b m-evals:66d30fc2d71c m-juge-llm:1334672aaf29 m-experiences:de187c3e4e67 m-changements:1eb80eef4416 m-migration-modele:a02f5f70182e m-telemetrie:30bfca85f297 m-monitoring:1310b14881f4 m-diagnostic:32a8b43bb219 m-incidents:dd3d8e42a389 m-injection-menaces:494030dcde40 m-garde-fous:34eb2aeabff3 m-hitl:15c6dfab28ed m-risques:6ed4588bde99 m-conformite:ddd36362fe26 m-biais:37b7cefe9a8c m-exigences-sla:88e250baacb2 m-adr:5a0318e9647e m-handoff:223772613c90 m-config-entreprise:730825447ac4 m-plugins-distribution:9515d3293822 m-flotte-parallele:c0c7c5558db4 m-revue-responsabilite:de6826d59b37 m-sans-surveillance:d78f4cdc82d2 examens:b455ede3ff9c cartes:70befe138b02 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -246,7 +246,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 }
 @media(max-width:700px){
   :root{--haut:56px;--bas:calc(64px + env(safe-area-inset-bottom,0px))}body{padding-bottom:var(--bas);font-size:1.03rem}.top #menu,.top [data-jeu]{display:none}.brand{margin-right:0}
-  .tabs{position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:#150a2b;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 #3d2869}.tabs a,.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;height:64px;font-size:.8rem;font-weight:580;text-decoration:none;color:var(--ink-2);border:0;background:none;padding:0;cursor:pointer}.tabs [aria-current=page],.tabs [aria-expanded=true]{color:var(--lampe)}.tabs :active{transform:scale(.94)}
+  .tabs{position:fixed;z-index:30;inset:auto 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#150a2b;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 #3d2869}.tabs a,.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;height:64px;font-size:.8rem;font-weight:580;text-decoration:none;color:var(--ink-2);border:0;background:none;padding:0;cursor:pointer}.tabs [aria-current=page],.tabs [aria-expanded=true]{color:var(--lampe)}.tabs :active{transform:scale(.94)}
   .ville{height:calc(100svh - var(--bas));min-height:540px}.bord{bottom:.7rem}.bord .grow{display:none}.bord #go{order:1;margin:0 auto}.bord [data-s="-1"]{order:0}.bord [data-s="1"]{order:2}.ville::before{background:linear-gradient(rgb(12 6 26/.5),transparent 46%)}
   .tete{padding-top:1.6rem;padding-bottom:1.6rem;grid-template-columns:minmax(0,1fr)}.neons{order:-1;gap:1rem}.tete.etroit .neons button{display:block}.neons button{width:60px}.neons button::before{height:60px}
   .neons.une{display:none}#flips{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.flip{min-height:13.5rem}.flip>span{padding:.9rem}.flip .f1 .neon{width:4.8rem;height:4.8rem}.flip .f1 b{font-size:1.02rem}.flip .f2{font-size:.91rem;line-height:1.36;padding:.85rem}.porte{min-height:6rem}
@@ -308,6 +308,17 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .side .nuit-m{display:flex;width:100%;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .6rem;border:0;border-radius:9px;background:none;color:inherit;font:inherit;text-align:left;min-height:52px;cursor:pointer}.side .nuit-m:not(:disabled):hover{background:var(--surface-2)}.side .nuit-m small{display:block;color:var(--ink-2);font-size:.86rem}.side .nuit-m:disabled{cursor:default}.side .nuit-m:disabled i{opacity:.45}
 .nuit-m i{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:#4a3270;transition:background .2s}.nuit-m i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.nuit-m[aria-checked=true] i{background:var(--violet)}.nuit-m[aria-checked=true] i::after{transform:translateX(20px)}
 .annonce{position:fixed;z-index:45;right:1.2rem;top:calc(5rem + env(safe-area-inset-top,0px));width:min(25rem,calc(100vw - 2rem));display:flex;gap:1rem;padding:1.1rem 1.2rem;border-radius:16px;background:#241147;border:1px solid var(--violet);box-shadow:0 18px 60px #000a;animation:annonce .45s cubic-bezier(.2,.9,.3,1.2)}.annonce p{margin:.35rem 0 0;line-height:1.45;font-size:.98rem}.annonce .row{margin-top:.8rem}.an-l{flex:none;color:var(--lampe)}.an-l svg{width:38px;height:38px;fill:currentColor;stroke:none;display:block}@keyframes annonce{from{opacity:0;transform:translateY(-24px)}}@media(max-width:899px){.annonce{right:1rem}}@media(prefers-reduced-motion:reduce){.annonce{animation:none}}
+
+/* Ma séance */
+.se-tete{display:flex;flex-wrap:wrap;gap:1.2rem 3rem;align-items:center;justify-content:space-between;background:var(--surface);border-radius:18px;padding:1.4rem 1.6rem}
+.se-lance p{margin:0}.se-lance p b{font-size:2.6rem;line-height:1;color:var(--lampe);margin-right:.3rem}.se-lance .crumb{margin:.3rem 0 .9rem}
+.se-chiffres{display:flex;gap:2rem;margin:0}.se-chiffres div{display:flex;flex-direction:column-reverse;align-items:center}.se-chiffres dt{font-size:.85rem;color:var(--ink-2);text-align:center}.se-chiffres dd{margin:0;font-size:1.9rem;font-weight:760}
+.se-date label{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}.se-date input{font:inherit;color:inherit;background:var(--surface);border:1px solid #4a3577;border-radius:10px;padding:.45rem .7rem;color-scheme:dark}
+.se-faibles{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}.se-faibles li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem 1rem;align-items:center;background:var(--surface);border-radius:14px;padding:.8rem 1rem}
+.se-faibles .bar{display:block;margin:.35rem 0 .2rem}.se-faibles small{color:var(--ink-2)}.se-faibles p{display:flex;gap:.5rem;margin:0}
+#serie .fc-suite{margin:0 0 1rem}
+@media(max-width:700px){.se-chiffres{width:100%;justify-content:space-between;gap:.8rem}.se-faibles li{grid-template-columns:auto minmax(0,1fr)}.se-faibles p{grid-column:2}}
+.verdict .row{margin:.9rem 0 0}
 
 /* Enseignes et schémas animés */
 .n-rose{--n:#ff5fa2}.n-orange{--n:#ff9d5e}.n-turq{--n:#4be3df}.n-violet{--n:#b492ff}.n-jaune{--n:#ffd27a}.n-rouge{--n:#ff4a62}
@@ -768,7 +779,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top no-print">
   <a class="brand" href="#/" aria-label="TokenMAXING, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Token<wbr>MAXING</span></a>
-  <nav class="liens" aria-label="Navigation principale"><a href="#/entrainement">Entraînement</a><a href="#/flashcards">Flashcards</a><a href="#/examens-blancs">Examens blancs</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
+  <nav class="liens" aria-label="Navigation principale"><a href="#/seance">Séance</a><a href="#/examens-blancs">Examens blancs</a><a href="#/flashcards">Flashcards</a><a href="#/entrainement">Entraînement</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
   <span class="grow"></span>
   <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
   <button class="btn sm" data-jeu="tout">Surprends-moi</button>
@@ -782,6 +793,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 <p class="auteur no-print">Fait par Claude, pour Claude, avec Claude. <span>Relu (vite fait) par <a href="https://www.linkedin.com/in/corentin-ghyselinck" target="_blank" rel="noopener">Corentin Ghyselinck</a>.</span></p>
 <nav class="tabs no-print" aria-label="Navigation du téléphone">
   <a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M3 21V10h7v11M10 21V4h10v17M13.5 8h3M13.5 12h3M13.5 16h3"/></svg>Ville</a>
+  <a href="#/seance" data-r="seance"><svg viewBox="0 0 24 24"><path d="M5 5.500h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>Séance</a>
   <button data-jeu="tout"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="3"/></svg>Au hasard</button>
   <a href="#/flashcards" data-r="flashcards"><svg viewBox="0 0 24 24"><path d="M7 3h13v14H7z"/><path d="M4 7v14h13"/></svg>Cartes</a>
   <a href="#/examens-blancs" data-r="examens-blancs"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 8.5V13l3 2M9.500 2.500h5"/></svg>Examens</a>
@@ -2938,7 +2950,7 @@ const glisse = (el, x = {}) => el.scrollIntoView({ behavior: calm() ? 'auto' : '
 /* ---------- État ---------- */
 const KEY = 'certifclaude.v1';
 const FRAMED = window.top !== window; // dans un artefact, ni téléchargement ni impression
-const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0 });
+const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, jours: {}, jourJ: '' });
 let S = blank(), canSave = true;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { canSave = false; }
 /* Deux leçons ont été coupées en deux : l'ancienne adresse mène à la moitié la plus proche, et ce qui était lu le reste. */
@@ -2965,7 +2977,10 @@ CC.sur((n, x) => {
 const paquet = (m) => 'm-' + m, TOUTES = () => ORDER.map(paquet);
 /* Tout charger : la recherche dans le cours, et les contrôles (tools/smoke.mjs). */
 CC.tout = () => CC.charge(...TOUTES(), 'examens', 'cartes', 'glossaire', 'palace');
-const record = (id, ok) => { const r = S.q[id] ??= { n: 0, k: 0 }; r.n++; if (ok) r.k++; r.last = ok ? 1 : 0; r.t = Date.now(); };
+const JOUR = 864e5, cejour = (t = Date.now()) => new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+/* Une réponse juste repousse la question de 1, 3, 7, 16 puis 35 jours (r.b, r.due ; GAP, comme les flashcards). Ratée, elle est à revoir tout de suite.
+   Rejouée avant son échéance, elle ne monte pas d'un cran. S.jours compte les réponses de chaque jour. */
+const record = (id, ok) => { const r = S.q[id] ??= { n: 0, k: 0 }, t = Date.now(); r.n++; if (ok) r.k++; r.b = !ok ? 0 : r.due > t ? r.b : Math.min(GAP.length - 1, (r.b || 0) + 1); r.due = ok ? (r.due > t ? r.due : t + GAP[r.b] * JOUR) : t; r.last = ok ? 1 : 0; r.t = t; const j = cejour(t); (S.jours ||= {})[j] = (S.jours[j] || 0) + 1; };
 
 /* Maîtrise d'un objectif : dernières réponses, pleine confiance à partir de 4 questions différentes. */
 const mastery = (o) => { const a = (QOBJ[o] || []).filter((i) => S.q[i]); if (!a.length) return { n: 0, v: 0 }; return { n: a.length, v: (a.filter((i) => S.q[i].last).length / a.length) * Math.min(1, a.length / 4) }; };
@@ -2991,7 +3006,7 @@ const GAGS = ["Ça grésille. C'est du néon, c'est son charme.", 'Je lis un mil
 const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/programme/${o[0]}" title="${e(OBJ[o]?.en || '')}">${o}</a>`).join(' ');
 
 /* ---------- Sommaire ---------- */
-const LINKS = [['', 'La ville'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['entrainement', 'Entraînement ciblé'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
+const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['entrainement', 'Entraînement ciblé'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
@@ -3059,7 +3074,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, o
 const tpl = (id) => document.getElementById(id)?.content.cloneNode(true);
 const page = (html, wide) => { main.replaceChildren(h(`<div class="page${wide ? ' wide' : ''}">${html}</div>`)); const p = main.firstElementChild; banner(p); return p; };
 /* Tête des pages hors modules : un pan de mur, le titre et quelques enseignes qui grésillent quand on les touche. */
-const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], entrainement: ['cible', 'code', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
+const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], entrainement: ['cible', 'code', 'aimant'], seance: ['horloge', 'cible', 'trophee'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
 function banner(p) {
   const t = MURS[route()[0] === 'm' ? PALACE : route()[0]], h1 = $(':scope > h1', p); if (!t || !h1) return;
   const crumb = h1.previousElementSibling, lead = h1.nextElementSibling?.tagName === 'P' ? h1.nextElementSibling : null, b = h(`<div class="tete mur-b${p.classList.contains('wide') ? '' : ' etroit'}"><div></div><div class="neons">${t.map((x) => `<button tabindex="-1" aria-hidden="true" data-sfx="flip">${signe(x)}</button>`).join('')}</div></div>`).firstElementChild;
@@ -3165,6 +3180,7 @@ function home() {
     <p class="devise">Ici, le courant se paie en bonnes réponses.</p>
     <h2>Où tu en es</h2><div class="pret">${ks.map((k) => `<a class="${k}" href="#/programme/${k}"><span class="gros">${pct(examM(k))}</span><strong>${D.bp[k].code}</strong><span class="nom">${D.bp[k].titre}</span><small>Selon tes réponses et le poids officiel de chaque domaine.</small><span class="doms" aria-hidden="true">${D.bp[k].domains.map((d) => `<i style="--k:${d.weight};--v:${Math.round(domM(d) * 100)}%"></i>`).join('')}</span></a>`).join('')}</div>
     <div class="murs mur-b" style="margin-top:clamp(3rem,6vw,5rem)"><div class="jouets">
+      <a class="jouet" href="#/seance">${signe('horloge', { c: 'jaune' })}<b>Ma séance</b><span>${(() => { const n = tirage().attente; return n ? `${pl(n, 'question')} à revoir` : 'Douze questions, cinq minutes'; })()}</span></a>
       <button class="jouet" data-jeu="tout">${signe('de', { c: 'rose' })}<b>Une question surprise</b><span>N'importe laquelle. Là, maintenant.</span></button>
       <button class="jouet${ratees ? '' : ' eteint'}" data-jeu="miss"${ratees ? '' : ' disabled'}>${signe('eclair', { c: 'rouge' })}<b>Me venger</b><span>${ratees ? pl(ratees, 'question ratée', 'questions ratées') + ' à reprendre' : "Rien à venger. Pour l'instant."}</span></button>
       <a class="jouet" href="#/flashcards/serie">${signe('pile', { c: 'violet' })}<b>Tirer une carte</b><span>${pl(sues, 'flashcard sue', 'flashcards sues')} sur ${cartes.length}</span></a>
@@ -3477,9 +3493,65 @@ function training() {
     if (!await charger(...new Set(pool.map((q) => paquet(q.src)))) || !p.isConnected) return;
     pool = pool.map((q) => D.quiz[q.src].find((x) => x.id === q.id));
     const t = $('#t', p); if (!pool.length) { t.innerHTML = `<div class="verdict">${v === 'miss' ? "Aucune erreur en attente. Lance une série sur un domaine ou passe un examen blanc." : 'Aucune question pour ce choix.'}</div>`; return; }
-    let i = 0, g = 0; sfx('quiz-start', { mode: 'module', total: pool.length }); cleanup = () => i < pool.length && sfx('quiz-leave'); const step = () => { if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length }); if (i >= pool.length) { t.innerHTML = `<div class="verdict"><b>${g} sur ${pool.length}.</b> ${g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les questions ratées reviendront dans « Mes erreurs ».'}</div>`; suivre(t); return; }
-      const q = pool[i], m = q.src; t.replaceChildren(question(q, { label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; const r = h(`<div class="row next entre"><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button><a class="btn" href="#/m/${m}">Revoir le module</a></div>`); const b = $('button', r); b.onclick = () => { i++; step(); }; $('.suite', t).append(r); b.focus({ preventScroll: true }); } })); $('.q', t).classList.add('entre'); if (i) suivre(t); }; step(); glisse(t);
+    cleanup = enchaine(t, pool, (g) => `<b>${g} sur ${pool.length}.</b> ${g / pool.length >= 0.8 ? 'Solide sur cette série.' : 'Les questions ratées reviendront dans « Mes erreurs ».'}`);
   }
+}
+
+/* Des questions à la suite, une à la fois, puis le bilan. Rend de quoi prévenir le son si l'on part avant la fin. */
+function enchaine(box, pool, bilan, apres) {
+  let i = 0, g = 0; const res = []; sfx('quiz-start', { mode: 'module', total: pool.length });
+  const step = () => {
+    if (i) sfx(i < pool.length ? 'question' : 'quiz-end', { index: i + 1, score: g / pool.length });
+    if (i >= pool.length) { box.innerHTML = `<div class="verdict">${bilan(g)}</div>`; apres?.(g); suivre(box); return; }
+    const q = pool[i]; box.innerHTML = `<div class="fc-suite" aria-hidden="true">${pool.map((_, k) => `<i class="${res[k] === true ? 'on' : res[k] === false ? 'ko' : k === i ? 'ici' : ''}"></i>`).join('')}</div>`;
+    box.append(question(q, { label: `${i + 1} sur ${pool.length}`, seed: Date.now() % 997, onDone: (ok) => { if (ok) g++; res[i] = ok; $$('.fc-suite i', box)[i].className = ok ? 'on' : 'ko';
+      const r = h(`<div class="row next entre"><button class="btn pri">${i + 1 === pool.length ? 'Voir le bilan' : 'Question suivante'}</button>${D.mods[q.src] ? `<a class="btn" href="#/m/${q.src}">Revoir la leçon</a>` : ''}</div>`);
+      const b = $('button', r); b.onclick = () => { i++; step(); suivre(box); }; $('.suite', box).append(r); b.focus({ preventScroll: true }); } })); $('.q', box).classList.add('entre');
+  };
+  step(); return () => i < pool.length && sfx('quiz-leave');
+}
+
+/* ---------- Ma séance : ce qui risque de s'oublier revient avant le neuf ---------- */
+/* Les réponses d'avant les échéances : justes, on les revoit trois jours après. */
+const echeance = (s) => s.due ?? (s.t || 0) + (s.last ? 3 * JOUR : 0);
+const joursDeSuite = () => { let n = 0, t = Date.now(); if (!S.jours?.[cejour(t)]) t -= JOUR; while (S.jours?.[cejour(t)]) { n++; t -= JOUR; } return n; };
+function tirage(n = 12) {
+  const ms = ORDER.filter(inFilter), all = ms.flatMap((m) => D.quiz[m]), t = Date.now(), ech = (q) => echeance(S.q[q.id]);
+  const ratees = all.filter((q) => S.q[q.id]?.last === 0).sort((a, b) => ech(a) - ech(b));
+  const dues = all.filter((q) => S.q[q.id]?.last === 1 && ech(q) <= t).sort((a, b) => ech(a) - ech(b));
+  /* Le neuf vient des leçons commencées ; sans elles, de la prochaine. */
+  const commencees = ms.filter((m) => D.quiz[m].some((q) => S.q[q.id]) || S.read[m]), neuves = (commencees.some((m) => D.quiz[m].some((q) => !S.q[q.id])) ? commencees : [next()]).flatMap((m) => D.quiz[m]).filter((q) => !S.q[q.id]);
+  const r = ratees.slice(0, Math.ceil(n / 2)), d = dues.slice(0, n - r.length - Math.min(3, neuves.length)), nv = neuves.slice(0, n - r.length - d.length);
+  const pool = [...r, ...d, ...nv];
+  /* Rien ne presse : on complète avec les plus anciennes. */
+  if (pool.length < n) { const pris = new Set(pool); pool.push(...all.filter((q) => S.q[q.id] && !pris.has(q)).sort((a, b) => ech(a) - ech(b)).slice(0, n - pool.length)); }
+  return { pool, r: r.length, d: d.length, nv: nv.length, attente: ratees.length + dues.length };
+}
+function seance() {
+  const p = page(`<h1>Ma séance</h1><p class="lead">Ce qui risque de s'oublier revient d'abord, puis un peu de neuf. Douze questions, cinq minutes.</p><div id="se"></div>`, true), z = $('#se', p);
+  if (!S.hotel) { z.innerHTML = `<div class="verdict"><b>Celui-là en premier.</b> La séance s'ouvre quand le Raclette Palace est allumé. <a class="btn pri" href="#/${PALACE}">Y aller</a></div>`; return; }
+  const tableau = () => {
+    const P = tirage(), objs = Object.keys(OBJ).filter((o) => (S.filter === 'all' || o[0] === S.filter) && QOBJ[o]?.length).map((o) => ({ o, m: mastery(o) })).sort((a, b) => a.m.v - b.m.v || b.m.n - a.m.n).slice(0, 5);
+    const detail = [P.r && pl(P.r, 'erreur'), P.d && pl(P.d, 'à revoir', 'à revoir'), P.nv && pl(P.nv, 'nouvelle')].filter(Boolean).join(', ');
+    z.innerHTML = `<div class="se-tete"><div class="se-lance"><p><b>${P.pool.length}</b> questions prêtes</p><p class="crumb">${detail || 'De quoi entretenir la mémoire.'}</p><button class="btn pri" data-go>Lancer ma séance</button></div>
+      <dl class="se-chiffres"><div><dt>Jours d'affilée</dt><dd>${joursDeSuite()}</dd></div><div><dt>Réponses aujourd'hui</dt><dd>${S.jours?.[cejour()] || 0}</dd></div><div><dt>En attente</dt><dd>${P.attente}</dd></div></dl></div>
+      <h2>Le jour J</h2><div class="se-date"><label>La date de ton examen<input type="date" id="jj" min="${cejour()}" value="${S.jourJ || ''}"></label><p id="plan" role="status"></p></div>
+      <h2>Tes cinq points les plus faibles</h2><ol class="se-faibles">${objs.map(({ o, m }) => { const l = ORDER.find((i) => D.mods[i].o[0] === o) || ORDER.find((i) => D.mods[i].o.includes(o)); return `<li><span class="chip ${o[0]}">${o}</span><div><b>${e(OBJ[o].fr)}</b><span class="bar ${o[0]}"><i style="width:${Math.round(m.v * 100)}%"></i></span><small>${m.n ? `Maîtrise : ${pct(m.v)}` : 'Pas encore testé'}</small></div><p>${l ? `<a class="btn sm" href="#/m/${l}">La leçon</a>` : ''}<button class="btn sm" data-o="${o}">Questions</button></p></li>`; }).join('')}</ol>`;
+    const plan = () => { const reste = ORDER.filter(inFilter).reduce((s, m) => s + lights(m).filter((x) => !x).length, 0), j = S.jourJ ? Math.round((new Date(S.jourJ + 'T12:00') - new Date(cejour() + 'T12:00')) / JOUR) : null;
+      $('#plan', z).textContent = j == null ? 'Donne la date : la page te dira combien de fenêtres allumer par jour.' : j < 0 ? "La date est passée. Alors, c'était comment ?" : j === 0 ? "C'est aujourd'hui. Respire : tu connais la ville." : reste ? `J-${j}. Il reste ${fenetres(reste)} à allumer : ${Math.ceil(reste / j)} par jour suffisent.` : `J-${j}. Toute la ville est allumée : une séance par jour pour qu'elle le reste.`; };
+    $('#jj', z).onchange = (ev) => { S.jourJ = ev.target.value; save(); plan(); }; plan();
+    $('[data-go]', z).onclick = () => lance(P.pool);
+    $$('[data-o]', z).forEach((b) => { b.onclick = () => lance(ORDER.flatMap((m) => D.quiz[m]).filter((q) => q.obj.includes(b.dataset.o)).sort((a, b2) => (S.q[a.id]?.last === 1) - (S.q[b2.id]?.last === 1) || Math.random() - 0.5).slice(0, 10)); });
+  };
+  async function lance(choix) {
+    if (!choix.length || !await charger(...new Set(choix.map((q) => paquet(q.src)))) || !p.isConnected) return;
+    const pool = shuffle(choix, Date.now() % 1e6).map((i) => choix[i]).map((q) => D.quiz[q.src].find((x) => x.id === q.id));
+    z.innerHTML = '<div id="serie"></div>';
+    cleanup = enchaine($('#serie', z), pool, (g) => { const n = joursDeSuite(); return `<b>${g} sur ${pool.length}.</b> ${g === pool.length ? 'Sans faute.' : 'Les ratées restent à revoir ; les autres reviendront plus tard.'} ${n > 1 ? `${n} jours d'affilée.` : ''}<p class="row"><button class="btn pri" data-encore>Encore une séance</button><a class="btn" href="#/">Retour à la ville</a></p>`; },
+      (g) => { if (g / pool.length >= 0.8) party(); $('[data-encore]', z).onclick = () => { tableau(); scrollTo(0, 0); }; });
+    scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
+  }
+  tableau();
 }
 
 /* Flashcards, boîtes de Leitner */
@@ -3639,7 +3711,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
