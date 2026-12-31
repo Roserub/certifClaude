@@ -65,6 +65,7 @@ const PISTES = [
   { i: 'qcm-ebauche-11', n: 'Musique de QCM 11', l: 47.2727, g: 1.33, e: 5 },
   { i: 'qcm-ebauche-18', n: 'Musique de QCM 18', l: 47.2727, g: 1.59, e: 3 },
   { i: 'qcm-ebauche-25', n: 'Musique de QCM 25', l: 32, g: 1.41, e: 4 },
+  { i: 'qcm-guerre', n: "Veillée d'armes", l: 107, g: 1.25, e: 4 },
   { i: 'qcm-armies', n: 'Five Armies', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
   { i: 'qcm-volatile', n: 'Volatile Reaction', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
   { i: 'qcm-heroic', n: 'Heroic Age', l: 45, g: 1.2, e: 5, r: 'Kevin MacLeod (CC BY 4.0)' },
@@ -180,7 +181,7 @@ function effects(mx) {
   const MOQUERIES = tireur([['drame', 5], ['marche', 5], ['trombone', 5], ['pianiste', 5], ['basson', 5], ['glissade', 5], ['rate-04', 4], ['rate-05', 4], ['rate-06', 5], ['rate-10', 4]].map(([i, e]) => ({ i, e })), r);
   /* « orchestre » : la version jouée par le moteur ; les autres sont des enregistrements. */
   const JUSTES = tireur([['orchestre', 5], ['juste-02', 4], ['juste-10', 4]].map(([i, e]) => ({ i, e })), r);
-  const FINS = tireur([['orchestre', 5], ['fin-02', 4], ['fin-06', 4], ['fin-09', 5], ['fin-10', 4]].map(([i, e]) => ({ i, e })), r);
+  const FINS = tireur([['orchestre', 5], ['fin-02', 4], ['fin-06', 4], ['fin-09', 5], ['fin-10', 4], ['fin-11', 4], ['fin-12', 4], ['fin-13', 4]].map(([i, e]) => ({ i, e })), r);
   /* Un accord d'orchestre : piano roulé, cordes qui gonflent, cuivres si demandé. */
   const tutti = (t, c, v, d, { cor = 0, tb = 0, gap = 0.045 } = {}) => { roll(t, [c[0], ...c.slice(1)], v, gap, { d, r: 0.8 }); arco('celli', c[0] + 12, t, 0.42 * v, d, { a: 0.12 }); arco('celli', c[1], t, 0.3 * v, d, { a: 0.15, pan: 0.2 }); arco('violons', c[3], t + 0.06, 0.3 * v, d, { a: 0.2, pan: -0.35 }); arco('violons', c[4], t + 0.1, 0.36 * v, d, { a: 0.2, pan: -0.2 }); if (cor) { arco('cors', c[1], t + 0.04, cor * v, d, { a: 0.1, pan: 0.3 }); arco('cors', c[2], t + 0.04, cor * v, d, { a: 0.1, pan: 0.15 }); } if (tb) { play('timbales', c[0] + 7 > 46 ? c[0] : c[0] + 12, t, tb); play('tambour', null, t, tb * 0.7); } };
   /* n : une note sur un instrument enregistré ; suite : des notes à la file. */

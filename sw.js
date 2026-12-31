@@ -3,7 +3,7 @@
    Ses données (donnees/, listées dans sa meta « donnees ») sont gardées avec elle. Les musiques et les voix le sont à leur première écoute, pour ne pas
    faire payer vingt mégaoctets à un forfait mobile ; hors forfait mobile, la page demande aussi les musiques d'avance. */
 const CACHE = 'certif-claude', PAGE = './', FIXE = ['manifest.webmanifest', 'icons/icone-192.png', 'icons/icone-512.png'];
-const MUSIQUES = ['sombre', 'violoncelle', 'epique', 'rebours', 'poursuite', 'horloge', 'rebours-2', 'stress', 'choix', 'finale', 'ebauche-01', 'ebauche-02', 'ebauche-03', 'ebauche-05', 'ebauche-06', 'ebauche-11', 'ebauche-18', 'ebauche-25', 'armies', 'volatile', 'heroic', 'clash', 'faceoff', 'getaway', 'legend', 'colossus', 'exotic', 'calme', 'ville'].map((n) => `src/sons/qcm-${n}.mp3`);
+const MUSIQUES = ['sombre', 'violoncelle', 'epique', 'rebours', 'poursuite', 'horloge', 'rebours-2', 'stress', 'choix', 'finale', 'guerre', 'ebauche-01', 'ebauche-02', 'ebauche-03', 'ebauche-05', 'ebauche-06', 'ebauche-11', 'ebauche-18', 'ebauche-25', 'armies', 'volatile', 'heroic', 'clash', 'faceoff', 'getaway', 'legend', 'colossus', 'exotic', 'calme', 'ville'].map((n) => `src/sons/qcm-${n}.mp3`);
 /* La version est écrite dans la page. La date ou l'etag du fichier changent à chaque mise en ligne, même quand la page est identique. */
 const version = async (r) => (await r.clone().text()).match(/<meta name="version" content="(\w+)">/)?.[1];
 const donnees = async (r) => ((await r?.clone().text())?.match(/<meta name="donnees" content="([^"]*)">/)?.[1] || '').split(' ').filter(Boolean).map((x) => { const [n, v] = x.split(':'); return `donnees/${n}.js?v=${v}`; });
