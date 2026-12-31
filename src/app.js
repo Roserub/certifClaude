@@ -274,7 +274,14 @@ function home() {
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
   secteur(); reveal(); let parti = false;
   const range = () => { if (!guide) return; guide.remove(); guide = null; removeEventListener('pointerdown', range, true); };
-  cleanup = () => { parti = true; range(); CITE?.quitte(); CITE = accueil = montreHotel = null; };
+  /* La ville au clavier : gauche et droite comme les flèches à l'écran, Entrée pour pousser la porte. */
+  const touche = (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.repeat || dlg.open || !CITE || ev.target.closest?.('input,textarea,select,summary') || zone.getBoundingClientRect().bottom < innerHeight * 0.4) return;
+    const s = { ArrowLeft: 0, ArrowRight: 1 }[ev.key];
+    if (s != null) { ev.preventDefault(); $$('[data-s]', zone)[s].click(); } else if (ev.key === 'Enter' && ev.target === document.body) $('.etiq', zone).click();
+  };
+  addEventListener('keydown', touche);
+  cleanup = () => { parti = true; range(); removeEventListener('keydown', touche); CITE?.quitte(); CITE = accueil = montreHotel = null; };
   /* Construire la ville prend une seconde sur un téléphone, la première fois : la page s'affiche d'abord. */
   const fleches = $$('[data-s]', zone), batir = () => {
     if (parti) return;
@@ -671,8 +678,16 @@ function flash(m) {
     if (i >= list.length) {
       z.innerHTML = `<div class="q fin fc-fin entre">${m ? `<div class="bat" data-p="${D.mods[m].p}">${immeuble(m, hauteur([m]))}</div>` : signe('pile', { c: 'violet' })}<div><h3>${known === list.length ? 'Sans faute.' : 'Série finie.'}</h3><p>${pl(known, 'carte sue', 'cartes sues')} sur ${list.length}.</p><div class="row">${nx ? `<a class="btn pri" href="#/flashcards/${nx}">Bâtiment suivant</a>` : ''}<button class="btn${nx ? '' : ' pri'}" data-re>${m ? 'Rejouer' : 'Une autre série'}</button><a class="btn" href="#/flashcards">Toutes les séries</a>${m ? `<a class="btn" href="#/m/${m}">Voir la leçon</a>` : ''}</div></div></div>`;
       $('[data-re]', z).onclick = () => { cleanup?.(); flash(m); scrollTo(0, 0); }; if (known === list.length) party(); ($('a.pri', z) || $('[data-re]', z)).focus({ preventScroll: true }); return; }
-    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà sue</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" style="flex:1">Pas sue</button><button class="btn pri" data-k="1" style="flex:1">Sue</button><span class="crumb">Au clavier : 1 pour pas sue, 2 pour sue.</span></div>` : ''}`;
-    $('.fc button', z).onclick = () => { back = !back; sfx('flip'); draw(); }; $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); $('.juge', z)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
+    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà sue</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" style="flex:1">Pas sue</button><button class="btn pri" data-k="1" style="flex:1">Sue</button><span class="crumb"><span class="au-clavier">Au clavier : 1 pour pas sue, 2 pour sue.</span><span class="au-doigt">Ou glisse la carte : à droite sue, à gauche pas sue.</span></span></div>` : ''}`;
+    glisser($('.fc button', z)); $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); $('.juge', z)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
+  /* Toucher retourne la carte. Une fois retournée, on la pousse du doigt : à droite elle est sue, à gauche non. */
+  const glisser = (carte) => {
+    let pris = null, glisse = false;
+    carte.onpointerdown = (e) => { glisse = false; pris = back && e.pointerType !== 'mouse' ? [e.clientX, e.clientY] : null; };
+    carte.onpointermove = (e) => { if (!pris) return; const dx = e.clientX - pris[0]; glisse ||= Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - pris[1]); if (!glisse) return; carte.style.translate = `${dx}px 0`; carte.style.rotate = `${dx / 40}deg`; carte.dataset.vers = Math.abs(dx) > 80 ? (dx > 0 ? 'sue' : 'non') : ''; };
+    carte.onpointerup = carte.onpointercancel = (e) => { if (!pris) return; const dx = e.clientX - pris[0]; pris = null; carte.style.translate = carte.style.rotate = ''; delete carte.dataset.vers; if (glisse && e.type === 'pointerup' && Math.abs(dx) > 80) rate(dx > 0); };
+    carte.onclick = () => { if (glisse) { glisse = false; return; } back = !back; sfx('flip'); draw(); };
+  };
   const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); res[i] = !!ok; if (ok) { known++; party($('.fc', z)); } i++; back = false; draw(); suivre(z); };
   const key = (ev) => { if (back && (ev.key === '1' || ev.key === '2')) rate(ev.key === '2'); }; addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key); draw();
 }
@@ -757,6 +772,12 @@ function search(q) {
 let pret = false;
 const openSearch = async () => { if (S.cur && route()[0] === 'passer') return; dlg.showModal(); si.select(); if (!pret) { sr.innerHTML = '<li class="none">Je relis le cours…</li>'; pret = await charger(...TOUTES(), 'glossaire'); } if (pret) search(si.value); };
 $('#search-open').onclick = openSearch; si.oninput = () => { if (pret) search(si.value); };
+/* Au clavier, les chiffres répondent à la question à l'écran ; dans un choix multiple, Entrée valide ensuite. */
+addEventListener('keydown', (ev) => {
+  const n = +ev.key; if (!(n >= 1 && n <= 9) || ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || dlg.open || ev.target.closest?.('input,textarea,select')) return;
+  const q = $$('.q', main).find((x) => { const r = $('.ops', x)?.getBoundingClientRect(); return r?.height && r.bottom > 80 && r.top < innerHeight - 80 && $('.opt:not(:disabled)', x); });
+  const b = q && $$('.opt', q)[n - 1]; if (!b || b.disabled) return; ev.preventDefault(); b.click(); $('.ver .btn.pri', q)?.focus({ preventScroll: true });
+});
 addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (!dlg.open) openSearch(); } });
 dlg.addEventListener('keydown', (ev) => { const a = $$('a', sr); if (!a.length) return; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[cur]?.classList.remove('on'); cur = (cur + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a[cur].classList.add('on'); a[cur].scrollIntoView({ block: 'nearest' }); } if (ev.key === 'Enter') { ev.preventDefault(); a[cur].click(); } });
 dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('a')) dlg.close(); });
