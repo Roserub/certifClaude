@@ -90,8 +90,10 @@ side.addEventListener('click', (ev) => {
 });
 const menus = $$('[data-menu]'); let scrim;
 const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
-function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; }
-menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); }; });
+/* Sur Android, le bouton retour ferme le menu au lieu de quitter la page (les fenêtres <dialog> le font déjà). */
+let veilleur = null;
+function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; veilleur?.destroy(); veilleur = null; }
+menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(); });
 
 /* ---------- Question ---------- */
@@ -147,44 +149,27 @@ function banner(p) {
   lead?.classList.add('lead'); b.firstElementChild.append(...[crumb, h1, lead].filter(Boolean)); p.before(b);
   b.addEventListener('click', (ev) => { const x = ev.target.closest('button'); if (!x) return; x.classList.remove('gresille'); void x.offsetWidth; x.classList.add('gresille'); if (Math.random() < 0.4) dit(pick(GAGS)); });
 }
-/* L'ambiance d'une page : une pièce de l'hôtel derrière le bandeau du titre et de chaque côté de la vidéo. Le reste de la page ne bouge pas.
+/* La page de l'hôtel : son hall derrière le bandeau du titre et de chaque côté de la vidéo. Le reste de la page ne bouge pas.
    Chaque chose a sa place selon la largeur libre à côté de la vidéo : [petite, moyenne, grande], et chaque place = [distance du centre à la vidéo, largeur, hauteur du bas], en pixels, ou 0 s'il n'y a pas la place.
-   Les murs sont dans tableau.css (.a-…), les dessins dans tableau.js. */
+   Le mur est dans tableau.css (.ambiance), les dessins dans tableau.js. */
 const PLACES = {
   mur: [[112, 180, 420], [268, 250, 430], [440, 280, 440]], derriere: [[112, 180, 40], [268, 195, 84], [440, 215, 96]], meuble: [0, [262, 370, 24], [420, 470, 24]], robot: [0, [66, 118, 30], [110, 150, 30]], coin: [0, 0, [690, 110, 34]],
   affiche: [[112, 112, 372], [335, 138, 366], [560, 156, 372]], haut: [0, [130, 165, 400], [190, 190, 400]], loin: [0, [130, 190, 40], [160, 205, 36]], pres: [[112, 180, 40], [340, 190, 40], [390, 205, 36]], bout: [0, 0, [640, 210, 34]],
 };
-const BAIE = [0, [130, 168, 78], [170, 180, 78]];
-/* Une pièce : ce qui est au mur, le meuble devant le premier personnage, et ce qui habille le côté droit et les coins. */
-const PIECES = {
-  hall: { mur: 'cles', meuble: 'comptoir', haut: 'fenetre', coin: 'plante', bout: 'appareil' },
-  bureau: { mur: 'codes', meuble: 'etabli', haut: ['etagere', [0, [130, 190, 410], [190, 220, 420]]], coin: 'plante', bout: ['baie', [0, 0, [640, 150, 78]]] },
-  serveurs: { mur: 'controle', meuble: 'pupitre', haut: ['baie', BAIE], coin: ['baie', [0, 0, [675, 140, 78]]], bout: ['baie', [0, 0, [640, 180, 78]]] },
-  coffre: { mur: 'casiers', meuble: 'garde', haut: ['porte', [0, [130, 200, 350], [190, 236, 350]]], bout: ['cloche', [0, 0, [640, 170, 34]]] },
-  cuisine: { mur: 'casseroles', meuble: 'fourneau', haut: 'horloge', coin: 'meules', bout: 'appareil' },
-  resto: { mur: ['horloge', [[112, 150, 420], [268, 180, 420], [440, 196, 420]]], meuble: 'table', haut: 'fenetre', coin: 'plante', bout: 'appareil' },
-  reunion: { mur: 'courbe', meuble: 'longue', haut: 'fenetre', coin: 'plante', bout: ['chevalet', [0, 0, [640, 190, 34]]] },
-};
-/* La pièce de chaque leçon : une de celles que montre sa vidéo, et jamais deux fois la même de suite. */
-const PIECE = Object.fromEntries(Object.entries({
-  resto: 'intro contexte-memoire architecture-valeur latence incidents', reunion: 'modeles decouverte-progressive delegation rag garde-fous conformite exigences-sla config-entreprise',
-  bureau: 'messages-api claude-code-bases prompts patterns surfaces-runtimes ancrage juge-llm migration-modele diagnostic risques adr flotte-parallele', cuisine: 'tool-use choix-modele-effort connexions cout experiences biais plugins-distribution',
-  serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
-}).flatMap(([p, l]) => l.split(' ').map((m) => [m, p])));
-/* Ceux qu'on voit le plus dans la vidéo de la leçon. L'assistant est toujours là. */
-function presents(id) {
-  const n = {}, v = {}; for (const p of D.videos[id].plans) for (const x of p.qui || []) if (x.o !== 'robot') { n[x.o] = (n[x.o] || 0) + 1; v[x.o] ??= x.v || 0; }
-  return [...new Set([...Object.keys(n).sort((a, b) => n[b] - n[a]), 'albert', 'virginie', 'leon'])].slice(0, 3).map((o) => [o, { v: v[o] || 0 }]);
-}
-function ambiance(lieu, gens, cadre) {
-  const P = PIECES[lieu], tete = $('.tete', main), film = $('.video', main), dessin = (q, x = {}) => (TABLEAU.QUI[q] || TABLEAU.QUOI[q])(x), objet = (role) => { const x = P[role]; return x ? [dessin([x].flat()[0]), Array.isArray(x) ? x[1] : PLACES[role]] : null; };
+const HALL = { mur: 'cles', meuble: 'comptoir', haut: 'fenetre', coin: 'plante', bout: 'appareil' };
+function ambiance(gens, cadre) {
+  const tete = $('.tete', main), film = $('.video', main), dessin = (q, x = {}) => (TABLEAU.QUI[q] || TABLEAU.QUOI[q])(x), objet = (role) => { const x = HALL[role]; return x ? [dessin(x), PLACES[role]] : null; };
   const [un, deux, trois] = gens.map(([o, x]) => dessin(o, x)), g = [objet('mur'), [un, PLACES.derriere], objet('meuble'), [dessin('robot'), PLACES.robot], objet('coin')], d = [cadre, objet('haut'), [trois, PLACES.loin], [deux, PLACES.pres], objet('bout')];
   const cote = (c, l) => `<div class="a-cote ${c}">${l.filter(Boolean).map(([x, L], k) => `<div class="piece a-o" style="--k:${k};${L.map((y, t) => (y ? `--x${t}:${y[0]}px;--l${t}:${y[1]}px;--y${t}:${y[2]}px;--v${t}:block` : `--v${t}:none`)).join(';')}">${x}</div>`).join('')}</div>`;
-  const z = h(`<div class="ambiance a-${lieu}"><div class="a-mur" aria-hidden="true">${cote('g', g)}${cote('d', d)}</div><div class="a-bas" aria-hidden="true">${[un, dessin('robot'), trois, deux].map((x, k) => `<div class="piece" style="--k:${k}">${x}</div>`).join('')}</div></div>`).firstElementChild;
+  const z = h(`<div class="ambiance"><div class="a-mur" aria-hidden="true">${cote('g', g)}${cote('d', d)}</div><div class="a-bas" aria-hidden="true">${[un, dessin('robot'), trois, deux].map((x, k) => `<div class="piece" style="--k:${k}">${x}</div>`).join('')}</div></div>`).firstElementChild;
   tete.before(z); z.prepend(tete); $('.a-mur', z).after(film);
 }
-/* Au mur, la photo du bâtiment de la leçon, avec les lumières gagnées. Une leçon sans bâtiment à elle garde le tableau de la maison. */
-const cadre = (id) => { const plan = LECONS_BAT[id]; if (!plan) return [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [335, 165, 470], [560, 190, 470]]]; const p = BATIMENTS.photo(plan, part(id), 1.6); return [`<div class="a-photo"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`, PLACES.affiche]; };
+/* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
+function devanture(id) {
+  const plan = LECONS_BAT[id]; if (!plan) return;
+  const p = BATIMENTS.photo(plan, part(id), 2);
+  $('.tete .neons', main).replaceWith(h(`<div class="bati-t"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
+}
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -223,7 +208,7 @@ function palace() {
   const etatC = () => { zone.classList.toggle('on', !!S.hotel); $('h2', zone).textContent = S.hotel ? "L'hôtel est allumé" : "Allume l'hôtel"; $('.dit-c', zone).textContent = S.hotel ? 'Toutes ses fenêtres brillent aussi dans la ville.' : "Une seule question : elle allume toutes les fenêtres d'un coup, et elle ouvre les leçons."; };
   function demande() { let vu = false; pose.replaceChildren(question(QHOTEL, { label: 'La question de la maison', seed: (S.q[QHOTEL.id]?.n || 0) + 1, onTry: (ok) => { vu ||= ok; }, onDone: () => { if (vu) { S.hotel = 1; save(); etatC(); drawSide(); sortie(); sfx('window'); const r = $('.cliche', zone).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) glisse(zone); } else bouton('Réessayer'); } })); }
   etatC(); if (S.hotel) { sortie(); bouton('Rejouer la question'); } else demande();
-  ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
+  ambiance([['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
   const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[S.hotel ? 'La question' : "Allumer l'hôtel", () => glisse(zone)], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
   cleanup = () => film.arrete();
 }
@@ -400,8 +385,8 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  const V = D.videos?.[id]; if (V) ambiance(PIECE[id] || 'hall', presents(id), cadre(id)); const film = V ? VIDEO.monte($('#video'), V, { ...reglages(),
-    suites: [['Explications', () => glisse($('.ambiance').nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
+  devanture(id); const V = D.videos?.[id]; const film = V ? VIDEO.monte($('#video'), V, { ...reglages(),
+    suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }
   if (reel && PC.matches && suivi) { const t = h('<div class="sc-tete"></div>').firstElementChild; t.append($('.animee>.intro'), $('.animee>.sc-t')); $('#film').append(t); }
@@ -736,7 +721,7 @@ function render() {
   return charger(...faut).then((ok) => { if (jeton !== demande) return; if (ok) dessiner(r); else if (!prev) page(`<h1>Page non chargée</h1><p>La connexion a lâché. <button class="btn pri" onclick="location.reload()">Réessayer</button></p>`); });
 }
 function dessiner(r) {
-  venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null;
+  venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
   cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: training, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */

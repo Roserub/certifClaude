@@ -71,19 +71,20 @@
 .ambiance{container:ambiance/inline-size}.a-bas{display:none}
 @container ambiance (max-width:1262px){.a-bas{display:flex;justify-content:space-evenly;align-items:flex-end;max-width:760px;margin:1.6rem auto -56px}.a-bas .piece{width:min(22%,132px)}}
 @media(max-width:600px){.ambiance .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}}
-/* Les pièces : corniche et soubassement partout, chacune a son mur (--m), son soubassement (--b), son sol (--s1, --s2) et sa lumière (--f). */
+/* Le hall : corniche, mur (--m), soubassement (--b), sol (--s1, --s2) et lumière (--f). Ses personnages ne bougent pas. */
+.ambiance .piece *{animation:none!important}
 .ambiance{--or:#c98a26;--b:#3b1c4e;--s1:#6a2740;--s2:#4c1830;--f:255 190 90;--m:repeating-linear-gradient(90deg,#4c1d49 0 38px,#572353 38px 76px);
   background:linear-gradient(var(--or) 0 5px,#1a0b2e 5px 9px,transparent 9px) 0 0/100% 9px no-repeat,radial-gradient(72rem 24rem at 32% 7rem,rgb(12 5 30/.62),rgb(12 5 30/.4) 45%,transparent) 0 0/100% 34rem no-repeat,
   linear-gradient(transparent,rgb(8 3 22/.5)) 0 100%/100% 120px no-repeat,repeating-linear-gradient(90deg,var(--s1) 0 118px,var(--s2) 118px 122px) 0 100%/100% 120px no-repeat,linear-gradient(#1a0b2e 0 5px,var(--or) 5px 11px,#1a0b2e 11px 15px,var(--b) 15px) 0 calc(100% - 120px)/100% 110px no-repeat,
   radial-gradient(34rem 26rem at 8% 40%,rgb(var(--f)/.2),transparent),radial-gradient(34rem 26rem at 92% 40%,rgb(var(--f)/.2),transparent),var(--m)}
-.a-bureau{--b:#1a2b4a;--s1:#2f2856;--s2:#1f1940;--f:110 170 255;--m:repeating-linear-gradient(90deg,#1b3455 0 38px,#203c61 38px 76px)}
-.a-serveurs{--or:#5f82d6;--b:#142244;--s1:#1a2a56;--s2:#0e1936;--f:75 227 223;--m:repeating-linear-gradient(90deg,#111d3c 0 116px,#0a1329 116px 120px)}
-.a-coffre{--b:#262b52;--s1:#2b3160;--s2:#1a1e3e;--f:140 150 230;--m:repeating-linear-gradient(90deg,transparent 0 116px,#12162f 116px 120px),repeating-linear-gradient(#1f2546 0 116px,#12162f 116px 120px)}
-.a-cuisine{--b:#6d55b0;--s1:#35524e;--s2:#243a39;--f:255 190 110;--m:repeating-linear-gradient(90deg,transparent 0 74px,#233c52 74px 80px),repeating-linear-gradient(#2f4e6b 0 42px,#233c52 42px 48px)}
-.a-resto{--b:#4a1a2c;--s1:#7c4227;--s2:#5a2d1a;--m:repeating-linear-gradient(90deg,#5e1c31 0 38px,#6a2239 38px 76px)}
-.a-reunion{--b:#26224a;--s1:#46295a;--s2:#301c40;--f:180 150 255;--m:repeating-linear-gradient(90deg,#2d2a56 0 38px,#343162 38px 76px)}
 .ambiance .lead{color:#ecdcf5}
-.a-photo{border:7px solid #c97a1c;border-radius:9px;outline:3px solid #1a0b2e;background:linear-gradient(#2a1a66,#7a3a92 62%,#d0607a);padding:6px 6px 0;aspect-ratio:2/3;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.a-photo img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
-/* Dans une leçon, la page est une grille : la pièce la traverse d'un bord à l'autre. */
-.mod>.ambiance{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}.mod>.ambiance>.tete{padding-top:2.2rem;padding-bottom:0}
 @media print{.ambiance{background:none}.a-mur,.a-bas{display:none!important}}
+/* En haut d'une leçon : son bâtiment devant le ciel du soir, posé sur le trottoir. */
+.bati-t{display:flex;justify-content:center;align-items:flex-end;width:clamp(230px,24vw,340px);height:290px;padding:12px 14px 20px;border-radius:18px;box-shadow:0 14px 40px -14px #000,inset 0 0 0 1px #ffffff1a;
+  background:linear-gradient(#0f0826 0 0) 0 100%/100% 20px no-repeat,linear-gradient(#c98a26 0 0) 0 calc(100% - 20px)/100% 2px no-repeat,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' fill='%23241048' opacity='.85'%3E%3Cpath d='M0 64V34h22v10h14V18h26v30h16V30h12v-8h8v8h12v18h18V8h20v38h16V26h30v20h14V36h20v10h12V34z'/%3E%3C/svg%3E") 0 calc(100% - 22px)/240px 64px repeat-x,
+  radial-gradient(1px 1px at 18% 16%,#fff9,transparent),radial-gradient(1px 1px at 72% 9%,#fff8,transparent),radial-gradient(1.5px 1.5px at 86% 30%,#fff6,transparent),radial-gradient(1px 1px at 38% 8%,#fff7,transparent),radial-gradient(1px 1px at 8% 42%,#fff5,transparent),
+  linear-gradient(#150c36,#34186a 45%,#72307c 76%,#c85a78)}
+.bati-t img{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+@media(max-width:700px){.tete .bati-t{order:-1;width:100%;height:210px}}
+@media print{.bati-t{display:none}}
