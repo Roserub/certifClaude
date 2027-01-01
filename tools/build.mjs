@@ -37,7 +37,12 @@ export function css() {
 export const sons = () => JSON.stringify(json('src/sons/index.json').map((x) => ({ ...x, d: b64(`src/sons/${x.f}.mp3`) })));
 const enonce = (s) => (s.includes('\n') ? md.render(s) : inline(s));
 /* « en » : l'énoncé et les réponses en anglais, quand la traduction est à jour (tools/anglais.mjs). */
-const renderQ = (q, en, reflexion) => ({ ...q, ...(reflexion && { reflexion }), stem: enonce(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })), ...(en && { en: { stem: enonce(en.stem), t: en.options.map(inline) } }) });
+/* Les chaînes à savoir par cœur (content/chaines.json) : chaque question rattachée porte « ch », son identifiant puis les étapes en jeu. */
+const CHAINES = json('content/chaines.json');
+const chaineDe = Object.fromEntries(CHAINES.flatMap((c) => Object.entries(c.questions).map(([id, on]) => [id, [c.id, on.join(' ')]])));
+const chaines = () => Object.fromEntries(CHAINES.map((c) => [c.id, { titre: inline(c.titre), ...(c.avant && { avant: inline(c.avant) }), ...(c.note && { note: inline(c.note) }),
+  etapes: c.etapes.map((x) => ({ id: x.id, r: x.r, t: inline(x.t), d: inline(x.d) })) }]));
+const renderQ = (q, en, reflexion) => ({ ...q, ...(chaineDe[q.id] && { ch: chaineDe[q.id] }), ...(reflexion && { reflexion }), stem: enonce(q.stem), takeaway: inline(q.takeaway), options: q.options.map((o) => ({ t: inline(o.t), ok: o.ok, why: inline(o.why) })), ...(en && { en: { stem: enonce(en.stem), t: en.options.map(inline) } }) });
 async function main() {
   /* La page de travail des sons, quand elle est sur cet ordinateur. */
   if (fs.existsSync('tools/catalogue-sons.mjs')) await import('./catalogue-sons.mjs');
@@ -75,7 +80,7 @@ async function main() {
   const tous = JSON.parse(sons()), touche = (x) => /^(n-|piano-|pizz|harpe|entree)/.test(x.i);
   paquets['sons-touches'] = tous.filter(touche); paquets['sons-orchestre'] = tous.filter((x) => !touche(x));
   const examens = exams.map((x) => ({ id: x.id, title: x.title, exam: x.exam, questions: x.questions.map((q) => ({ id: q.id, obj: q.obj })) }));
-  const data = JSON.stringify({ parts, bp, mods, quiz, cards, exams: examens, textes, scenes: {}, glo: [], videos: Object.fromEntries(Object.keys(films).map((id) => [id, 0])) }).replace(/</g, '\\u003c');
+  const data = JSON.stringify({ parts, bp, chaines: chaines(), mods, quiz, cards, exams: examens, textes, scenes: {}, glo: [], videos: Object.fromEntries(Object.keys(films).map((id) => [id, 0])) }).replace(/</g, '\\u003c');
 
   const empreinte = (x) => createHash('sha1').update(x).digest('hex').slice(0, 12);
   const sources = Object.fromEntries(Object.entries(paquets).map(([n, x]) => [n, `CC.donne(${JSON.stringify(n)},${JSON.stringify(x)});\n`]));

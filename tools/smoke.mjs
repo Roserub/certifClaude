@@ -44,6 +44,11 @@ if (!part) {
   await p.goto('about:blank'); await p.goto(url + '#/resultat/0'); await p.waitForSelector('.cq');
   const avant = [await p.locator('.cq').count(), await p.locator('#cor .q').count()]; await p.locator('.cq > summary').first().click(); await p.waitForSelector('.cq[open] .why');
   if (avant[0] !== 70 || avant[1]) { bad++; console.log('correction non repliée', avant.join(' lignes, ') + ' questions ouvertes'); }
+  /* Les chaînes à savoir par cœur suivent leurs questions dans la correction (content/chaines.json). */
+  const attendues = JSON.parse(fs.readFileSync('content/chaines.json')).flatMap((c) => Object.keys(c.questions)).filter((id) => id.startsWith('a1-')).length;
+  await p.locator('.cq:not([open]) > summary').evaluateAll((l) => l.forEach((x) => x.click())); await p.waitForTimeout(300);
+  const vues = await p.locator('#cor .chn li.ici').evaluateAll((l) => new Set(l.map((x) => x.closest('.chn'))).size);
+  if (vues !== attendues) { bad++; console.log('chaînes dans la correction', `${vues} au lieu de ${attendues}`); }
   await p.close();
 }
 /* Au hasard : à zéro, la question est fermée et comptée ratée ; fenêtre fermée, plus rien ne court. */
