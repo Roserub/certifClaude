@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="44ed0b412c0d">
+<meta name="version" content="82c11e8fecca">
 <meta name="donnees" content="m-intro:c5adfdb13f8a m-deux-examens:230fe95b2a7f m-modeles:c40d80049ea0 m-messages-api:ef90aeda0875 m-tool-use:fb995b1ef9d5 m-mcp-bases:8fbb98dcb9fd m-claude-code-bases:e099fddc45f8 m-sdk-managed-agents:b6c33c0080b3 m-prompts:021726194adb m-contexte-memoire:5b9738b63e6a m-prompt-caching:ab1c8cb2ee5f m-decouverte-progressive:8912ba1daa23 m-choix-modele-effort:2d4dd1e11fbd m-delegation:ccbdd826b3c5 m-patterns:9741c7ad9a96 m-multi-agents:8327f170f92b m-surfaces-runtimes:0b219de844fd m-architecture-valeur:45cdf84759e3 m-connexions:9e3fb5dbeae6 m-rag:e6946834636e m-ancrage:928f0a824740 m-outils-moindre-privilege:63bcab71eabb m-identite-secrets:f7102ba619aa m-fiabilite:e4e7c134c7a3 m-execution-durable:56be0fcdb2ed m-debit-capacite:240bb9d1a377 m-latence:49d68cc7e1d1 m-cout:d31d327c5e8d m-mcp-production:df3c334c88e2 m-evals:91cba7a52462 m-juge-llm:c08610697a60 m-experiences:94ac248bfb96 m-changements:87cbff4b6685 m-migration-modele:a80426c07915 m-telemetrie:5d7bcf6f3eea m-monitoring:2e4fb26193f7 m-diagnostic:010ccb04c290 m-incidents:7e152288da33 m-injection-menaces:4b328d331f3e m-garde-fous:a76fb2ceff58 m-hitl:86132e88b94c m-risques:1973db896f67 m-conformite:3cbce3d706a8 m-biais:1d1ccbc01529 m-exigences-sla:3b3ece4a77f0 m-adr:8e20cdf028aa m-handoff:c837ebaa95b5 m-config-entreprise:13e8af1429bc m-plugins-distribution:f900c5cb8a78 m-flotte-parallele:d52c572ac95b m-revue-responsabilite:5744ef178276 m-sans-surveillance:3b743196ec9e examens:b455ede3ff9c cartes:4cb5afea91c1 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -752,6 +752,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .cliche{position:relative;border-radius:18px;overflow:hidden;padding:1.6rem .6rem 0;background:linear-gradient(#0c0828,#3a1c58 68%,#a04a70);align-self:start}@media(min-width:861px){.cliche{position:sticky;top:calc(var(--haut) + 1rem)}}.cliche::after{content:"";display:block;height:14px;margin:0 -.6rem;background:#1a0b2e}
 .cliche img{display:block;width:100%;height:auto}.cliche img+img{position:absolute;left:0;right:0;top:0;box-sizing:border-box;padding:1.6rem .6rem 0;opacity:0}.courant.on .cliche img+img{opacity:1;animation:v-allume 1.3s .45s linear both}
 @media(max-width:860px){.courant{grid-template-columns:minmax(0,1fr)}.cliche{max-width:22rem;width:100%;justify-self:center;box-sizing:border-box}}
+/* La même carte à la fin de chaque leçon, avec son bâtiment : plus étroit et plus haut que l'hôtel, il est borné en hauteur. */
+.cliche.bat>div{position:relative}.cliche.bat img{max-height:min(38rem,calc(100dvh - var(--haut) - 7rem));object-fit:contain;object-position:bottom}
+.cliche.bat img+img{inset:0;height:100%;padding:0}.cliche.bat.on img+img{opacity:1;animation:v-allume 1.3s .8s linear both}
+.facade.fini>.fac{display:none!important}.facade>.cliche{position:relative;top:0;animation:bascule .5s ease both}@keyframes bascule{from{opacity:0;transform:scale(1.035)}}
+.fin>.cliche{position:relative;top:0;box-sizing:border-box;width:16rem;max-width:100%;justify-self:center}.fin>.cliche img{max-height:17rem}
 @media(prefers-reduced-motion:reduce){.courant.on .cliche img+img{animation:none}}
 
 /* L'ambiance d'une page : le décor passe derrière le bandeau du titre et la vidéo, d'un bord à l'autre (ambiance() dans app.js).
@@ -4113,6 +4118,19 @@ function devanture(id) {
   $('.tete', main).classList.add('a-bati');
   $('.tete .neons', main).before(h(`<div class="bati-t"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
 }
+/* La fin d'une leçon, comme à l'hôtel : son bâtiment, d'abord éteint, s'allume dès qu'on le voit. Sur PC il prend la place de la façade des QCM (tour) ; sur téléphone, où elle est restée en haut, il est dans le bloc de fin (fin). */
+function allumage(id, tour, fin) {
+  const plan = LECONS_BAT[id]; if (!plan) return;
+  const [noir, jour] = [0, 1].map((k) => BATIMENTS.photo(plan, k, 3.5));
+  const z = h(`<div class="cliche bat"><div><img src="${noir.url}" width="${noir.l}" height="${noir.h}" alt=""><img src="${jour.url}" width="${jour.l}" height="${jour.h}" alt="Le bâtiment de la leçon, tout allumé"></div></div>`).firstElementChild;
+  rallie(tour);
+  if (matchMedia('(max-width:900px)').matches) $(':scope > .neon', fin).replaceWith(z); else { tour.classList.add('fini'); tour.append(z); }
+  /* Celui du haut de la leçon ne reste pas en arrière. */
+  $$('.d-bat img, .bati-t img', main).forEach((i) => { i.src = jour.url; });
+  const vu = new IntersectionObserver(([x]) => { if (x.isIntersecting) { z.classList.add('on'); vu.disconnect(); } }, { threshold: 0.6 }); vu.observe(z);
+}
+/* On rejoue : la façade des QCM revient à sa place. */
+const rallie = (tour) => { tour.classList.remove('fini'); $(':scope > .cliche', tour)?.remove(); };
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
 function map(k) {
@@ -4253,7 +4271,7 @@ const suivre = (el) => { if (el && el.getBoundingClientRect().top < 70) glisse(e
 function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q); vise?.(k);
+  const show = () => { const q = line[0]; if (!q) return finish(); end?.rejoue?.(); const k = qs.indexOf(q); vise?.(k);
     const left = line.length, el = question(q, { seed: (S.q[q.id]?.n || 0) + 1, label: S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : left > 1 ? `Encore ${fenetres(left)}` : 'La dernière fenêtre', onTry: (ok, premier) => essai?.(k, ok, premier),
       onDone: (ok) => { line.shift();
         /* Après une erreur, on ne repose que des fenêtres éteintes : rejouer une fenêtre allumée risquerait de l'éteindre aussi. */
@@ -4267,6 +4285,7 @@ function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const finish = (dessous) => { vise?.(-1); if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
     const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button></div></div></div>`).firstElementChild;
     $('[data-z]', f).onclick = () => { again = true; line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
   show(); return () => on && sfx('quiz-leave');
 }
@@ -4348,7 +4367,7 @@ function moduleView(id, anchor) {
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); $('.enseigne .off', tour)?.classList.remove('off'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU } });
+    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
   goAnchor = (k) => { if (k === 'qcm') return $('.coupure').scrollIntoView(); if (k === 'en-une-minute') return $('.retourne').scrollIntoView(); const x = byKey(k); if (x) { enter(x); const t = document.getElementById(`${id}--${k}`); if (t?.closest('.more')) $('.fold', x)?.set(true); (t || x).scrollIntoView(); } };

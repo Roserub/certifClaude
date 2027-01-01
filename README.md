@@ -77,6 +77,8 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
 
+**À la fin d'une leçon**, quand toutes ses questions sont réussies, son bâtiment s'allume en grand, comme l'hôtel : à la place de la façade des QCM sur PC, au-dessus de « Tout est allumé » sur téléphone (`allumage`, `src/app.js`).
+
 **Chaque leçon a son décor** (`src/decors.js` et `src/decors-*.js`, `src/decors.css`) : derrière le titre et la vidéo, une scène tirée de son bâtiment, affiché en grand. « gens » n'y met que les personnages que la leçon présente pour la première fois. Le décor ne bouge pas, mais la vidéo posée dedans garde ses animations : une règle `animation:none` ne doit viser que `.d-art` et `.d-gens`. La page de l'hôtel garde son hall et ses hôtes (`ambiance` dans `src/app.js`).
 
 **Les essais** restent en local (voir `.gitignore`). Ils sont dans `content/videos/exemples/` et `videos/exemples/`. `node tools/exemples.mjs` écrit `exemples-lecons.html`, qui montre les versions successives de deux leçons, selon [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md).
