@@ -159,10 +159,17 @@ globalThis.KIT = {}; globalThis.LECONS_BAT = { intro: 'tension-centrale', modele
       m(ar(6, 0, 164, 150), VI, 0.5, 0.35); n(ar(6, 0, 164, 150), VI, 3); rep(4, (i) => { const u = 14 + i * 38, t = [TU, RO, JA, OG][i]; M(q([[u, 24], [u + 34, 24], [u + 34, 78], [u + 32, 92, u + 17, 92], [u + 2, 92, u, 78]]), t, 2.4); f(r(u + 5, 58, 24, 20, 4), BL, 0.9); f(c(u + 8, 38, 3.6), JA, 1); f(c(u + 26, 38, 3.6), JA, 1); n(li([u + 4, 0], [u + 8, 22]), BL, 2.2); n(li([u + 30, 0], [u + 26, 22]), BL, 2.2); image(i, () => f(c(u + 17, 104, 4), RG, 1)); }); cadran(88, 128, 15, OR); m(r(28, 150, 120, 46, 3), VI, 0.7, 0.5); g(38, 160, 5, 1, 22, 1, 13, 24, 1); co(24, 196, 128, 7); nuit(() => x('X 4', 88, 206, 1.3, OR, TU, 3.4)); });
   bat('revue-responsabilite', "Le chef qui goûte", 170, 292, () => {
       M(r(14, 0, 142, 112, 6), VI, 2.6); g(26, 14, 2, 1, 24, 1, 16, 26); g(104, 14, 2, 1, 24, 1, 16, 26); g(26, 62, 5, 1, 25, 1, 16, 26); d(85, 32, 42); M(q([[36, 112], [134, 112], [128, 150, 85, 152], [42, 150, 36, 112]]), BL, 2.4, 0.9, 0.8); M(c(85, 182, 42, 38), PE, 2.8); Y(70, 190, 6, 1, -1); Y(100, 190, 6, 1, -1); f(q([[85, 172], [58, 182, 54, 168], [70, 158, 85, 170], [100, 158, 116, 168], [112, 182, 85, 172]]), OG, 1); M(r(50, 212, 70, 22, 3), BL, 2.6, 0.9, 0.9); for (const [u, v, y] of [[56, 248, 19], [85, 258, 24], [114, 248, 19]]) M(c(u, v, y), BL, 2.4, 0.9, 0.9); f(r(54, 214, 62, 30), BL, 0.9); tu(li([160, 118], [120, 162]), 5, OR); nuit(() => f(c(118, 164, 10, 7), JA, 1)); });
+  /* Les deux examens : une académie à deux portes, la violette pour l'Architect, l'orange pour le Developer, sous une toque de diplômé. */
+  bat('deux-examens', "L'académie aux deux portes", 170, 292, () => {
+      m(r(6, 0, 158, 172), VI, 0.56, 0.3); co(2, 170, 166, 8);
+      for (const [u, t, lettre] of [[20, VI, 'A'], [96, OR, 'D']]) { M(ar(u, 0, 54, 88), t, 3, 0.34, 0.18); d(u + 27, 30, 48, t); z(lettre, u + 27, 56, 1.35, t, 3.2); co(u - 3, 0, 60, 4); }
+      g(16, 104, 6, 2, 25.4, 30, 13, 20);
+      M(q([[2, 178], [168, 178], [85, 232]]), PE, 2.6, 0.5, 0.3); cadran(85, 197, 14, JA);
+      m(r(64, 228, 42, 24), VI, 0.6, 0.4); M(q([[85, 286], [136, 264], [85, 244], [34, 264]]), TU, 2.8, 0.5, 0.3); f(c(85, 266, 5), JA, 1); n(li([85, 266], [118, 258], [118, 234]), JA, 2.4); f(q([[112, 236], [124, 236], [121, 220], [115, 220]]), RO, 1); });
   /* La nuit, deux exceptions voulues par Corentin : les points de la grande roue tournent, la partie bleue de l'aéroport reste éclairée. Le niveau est sous celui du courant : rien d'autre ne s'allume. */
   /* La taille de chacun dans la ville, une fois le dessin fait. 0,8 est la taille ordinaire : quelques monuments la dépassent largement, les petites boutiques restent petites. Hauteur du dessin × taille : 505 au plus. */
   for (const [id, e] of Object.entries({
-    modeles: 1.16, 'messages-api': 1, 'tool-use': 1.4, 'mcp-bases': 0.95, 'claude-code-bases': 1.8, 'sdk-managed-agents': 1.05,
+    'deux-examens': 1.05, modeles: 1.16, 'messages-api': 1, 'tool-use': 1.4, 'mcp-bases': 0.95, 'claude-code-bases': 1.8, 'sdk-managed-agents': 1.05,
     prompts: 0.8, 'contexte-memoire': 0.95, 'prompt-caching': 1.05, 'decouverte-progressive': 0.72, 'choix-modele-effort': 0.85,
     delegation: 1, patterns: 0.85, 'multi-agents': 1.3, 'surfaces-runtimes': 1.25, 'architecture-valeur': 1.4,
     connexions: 1.8, rag: 1, ancrage: 1.1, 'outils-moindre-privilege': 1.2, 'identite-secrets': 0.8,

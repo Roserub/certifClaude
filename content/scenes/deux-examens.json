@@ -1,0 +1,227 @@
+{
+ "titre": "De la première leçon à l'examen",
+ "noeuds": {
+  "toi": {
+   "g": "toi",
+   "c": "jaune",
+   "nom": "Toi",
+   "ord": [
+    1,
+    1
+   ],
+   "tel": [
+    1,
+    1
+   ]
+  },
+  "lecon": {
+   "g": "livre",
+   "c": "turq",
+   "nom": "Leçon",
+   "ord": [
+    2,
+    1
+   ],
+   "tel": [
+    2,
+    1
+   ]
+  },
+  "qcm": {
+   "g": "question",
+   "c": "violet",
+   "nom": "Questions",
+   "ord": [
+    3,
+    1
+   ],
+   "tel": [
+    2,
+    2
+   ]
+  },
+  "ville": {
+   "g": "batiment",
+   "c": "orange",
+   "nom": "Ta ville",
+   "ord": [
+    4,
+    1
+   ],
+   "tel": [
+    3,
+    2
+   ]
+  },
+  "seance": {
+   "g": "horloge",
+   "c": "jaune",
+   "nom": "Ma séance",
+   "ord": [
+    3,
+    2
+   ],
+   "tel": [
+    2,
+    3
+   ]
+  },
+  "blanc": {
+   "g": "sablier",
+   "c": "turq",
+   "nom": "Examen blanc",
+   "ord": [
+    4,
+    2
+   ],
+   "tel": [
+    2,
+    4
+   ]
+  },
+  "certif": {
+   "g": "trophee",
+   "c": "rose",
+   "nom": "Certification",
+   "ord": [
+    5,
+    2
+   ],
+   "tel": [
+    3,
+    4
+   ]
+  }
+ },
+ "tubes": [
+  [
+   "toi",
+   "lecon"
+  ],
+  [
+   "lecon",
+   "qcm"
+  ],
+  [
+   "qcm",
+   "ville"
+  ],
+  [
+   "qcm",
+   "seance"
+  ],
+  [
+   "seance",
+   "blanc"
+  ],
+  [
+   "blanc",
+   "certif"
+  ]
+ ],
+ "etapes": [
+  {
+   "leg": "Tu ouvres une <b>leçon</b> : une histoire, des parties courtes, un objet à toucher, des cartes.",
+   "flux": [
+    [
+     "toi",
+     "lecon",
+     "turq",
+     "tu lis"
+    ]
+   ],
+   "on": [
+    "toi",
+    "lecon"
+   ],
+   "ecran": "[j]// une idée à la fois[/]\n\nune histoire animée\ndes parties numérotées\ndes cartes à retourner"
+  },
+  {
+   "leg": "Les questions corrigent tout de suite. <b>Juste du premier coup</b>, une fenêtre de ta ville s'allume.",
+   "flux": [
+    [
+     "lecon",
+     "qcm",
+     "violet",
+     "questions"
+    ],
+    [
+     "qcm",
+     "ville",
+     "jaune",
+     "fenêtre"
+    ]
+   ],
+   "on": [
+    "lecon",
+    "qcm",
+    "ville"
+   ],
+   "ecran": "[j]// une réponse juste[/]\n\nune fenêtre [v]allumée[/]\n\n[j]// une erreur[/]\nla fenêtre reste [r]noire[/]"
+  },
+  {
+   "leg": "Une erreur n'est pas perdue : <b>Ma séance</b> la ressort avant le neuf.",
+   "flux": [
+    [
+     "qcm",
+     "seance",
+     "rouge",
+     "erreur"
+    ]
+   ],
+   "on": [
+    "qcm",
+    "seance"
+   ],
+   "ecran": "[j]// 12 questions[/]\n\n1. tes erreurs\n2. ce qui s'oublie\n3. un peu de neuf"
+  },
+  {
+   "leg": "La ville s'éclaire ? Passe un <b>examen blanc</b> : 70 questions, 120 minutes, en anglais.",
+   "flux": [
+    [
+     "seance",
+     "blanc",
+     "turq",
+     "prêt"
+    ]
+   ],
+   "on": [
+    "seance",
+    "blanc"
+   ],
+   "ecran": "[j]// répétition générale[/]\n\n70 questions\n120 minutes\nénoncés en anglais"
+  },
+  {
+   "leg": "Le résultat par domaine dit <b>quoi revoir</b> avant de réserver.",
+   "flux": [
+    [
+     "blanc",
+     "seance",
+     "orange",
+     "à revoir"
+    ]
+   ],
+   "on": [
+    "blanc",
+    "seance"
+   ],
+   "ecran": "[j]// repère du site[/]\n\ntotal       [v]80 %[/] ou plus\nchaque\ndomaine     [v]65 %[/] ou plus"
+  },
+  {
+   "leg": "La marge est là : tu réserves chez <b>Pearson VUE</b>. Puis tu recommences pour le deuxième examen.",
+   "flux": [
+    [
+     "blanc",
+     "certif",
+     "rose",
+     "720"
+    ]
+   ],
+   "on": [
+    "blanc",
+    "certif"
+   ],
+   "ecran": "[j]// à l'examen[/]\n\n70 questions\n120 minutes\nseuil [v]720[/] sur 1 000"
+  }
+ ]
+}
