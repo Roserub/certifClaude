@@ -450,7 +450,8 @@ function sound(name, d = {}) {
     /* La question surprise annonce son départ avant d'ouvrir sa fenêtre : c'est seulement maintenant qu'on sait si l'on est resté dans une leçon. */
     return void setTimeout(() => { if (petit()) quiz = null; else quiz ??= d; if (id !== asked || !quiz) return; const wait = fx['quiz-start'](now(), d); if (tout) launch({ wait, ...d }); }, 0);
   }
-  if (name === 'question') { if (tout && quiz && !petit()) { if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
+  /* Flash : on enchaîne vite, chaque question a sa propre musique. */
+  if (name === 'question') { if (tout && quiz && !petit()) { if (mu.on && document.querySelector('#jeu[open]')) mu.stop(t, 0.08); if (!mu.on) launch({ ...quiz, wait: 0 }); mu.question(t, d); } return; }
   if (name === 'exam-final') { if (tout) { if (!mu.on) launch({ mode: 'exam', wait: 0 }); mu.final(t); } return; }
   if (name === 'answer-right' || name === 'answer-wrong') { asked++; const ok = name === 'answer-right'; if (ok) lastRight = c; const s = t + (ok ? 0.05 : 0.38), len = fx[name](s, { ...d, lost });
     if (ok) return mu.answered(t + 0.02, true, 1.9);
