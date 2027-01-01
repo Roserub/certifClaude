@@ -2,14 +2,14 @@
 
 Écrit par `node tools/videos.mjs --plan`. Ne pas modifier à la main.
 
-**Images : 52 / 52. Voix : 51 / 52.** Toutes les images sont faites.
+**Images : 52 / 52. Voix : 52 / 52.** Toutes les images sont faites.
 
 ## Introduction
 
 | Leçon | Images | Voix | Durée |
 |---|---|---|---|
 | Introduction (`intro`) | fait | homme, fait | 5 min 11 |
-| Les deux examens, mode d'emploi (`deux-examens`) | fait | femme, à faire | 2 min 39 (estimée) |
+| Les deux examens, mode d'emploi (`deux-examens`) | fait | femme, fait | 2 min 30 |
 
 ## Le socle
 
