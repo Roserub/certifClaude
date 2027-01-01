@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="50f5aa88bb28">
+<meta name="version" content="53de27a56b6e">
 <meta name="donnees" content="m-intro:c5adfdb13f8a m-deux-examens:230fe95b2a7f m-modeles:c40d80049ea0 m-messages-api:ef90aeda0875 m-tool-use:fb995b1ef9d5 m-mcp-bases:8fbb98dcb9fd m-claude-code-bases:e099fddc45f8 m-sdk-managed-agents:b6c33c0080b3 m-prompts:021726194adb m-contexte-memoire:5b9738b63e6a m-prompt-caching:ab1c8cb2ee5f m-decouverte-progressive:8912ba1daa23 m-choix-modele-effort:2d4dd1e11fbd m-delegation:ccbdd826b3c5 m-patterns:9741c7ad9a96 m-multi-agents:8327f170f92b m-surfaces-runtimes:0b219de844fd m-architecture-valeur:45cdf84759e3 m-connexions:9e3fb5dbeae6 m-rag:e6946834636e m-ancrage:928f0a824740 m-outils-moindre-privilege:63bcab71eabb m-identite-secrets:f7102ba619aa m-fiabilite:e4e7c134c7a3 m-execution-durable:56be0fcdb2ed m-debit-capacite:240bb9d1a377 m-latence:49d68cc7e1d1 m-cout:d31d327c5e8d m-mcp-production:df3c334c88e2 m-evals:91cba7a52462 m-juge-llm:c08610697a60 m-experiences:94ac248bfb96 m-changements:87cbff4b6685 m-migration-modele:a80426c07915 m-telemetrie:5d7bcf6f3eea m-monitoring:2e4fb26193f7 m-diagnostic:010ccb04c290 m-incidents:7e152288da33 m-injection-menaces:4b328d331f3e m-garde-fous:a76fb2ceff58 m-hitl:86132e88b94c m-risques:1973db896f67 m-conformite:3cbce3d706a8 m-biais:1d1ccbc01529 m-exigences-sla:3b3ece4a77f0 m-adr:8e20cdf028aa m-handoff:c837ebaa95b5 m-config-entreprise:13e8af1429bc m-plugins-distribution:f900c5cb8a78 m-flotte-parallele:d52c572ac95b m-revue-responsabilite:5744ef178276 m-sans-surveillance:3b743196ec9e examens:b455ede3ff9c cartes:4cb5afea91c1 glossaire:cbc48a8c3f81 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -147,7 +147,9 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 /* Fin d'un bâtiment : le menu en avant, rejouer en dessous. */
 .fin-acts{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:.7rem}.fin-acts>[data-z],.fin-acts>a:only-of-type{grid-column:1/-1}.suite>.fin{margin-top:1.4rem;padding-bottom:1.4rem;border-bottom:1px solid var(--line);scroll-margin:calc(var(--haut) + .5rem) 0 calc(var(--bas,0px) + .5rem)}
 .verdict{border-left:0;border-radius:16px;padding:1.1rem 1.3rem;background:var(--surface);margin:1.2rem 0}.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-.tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{border-top:1px solid var(--line);padding:1.8rem 0}#cor .q-s{font-size:1.12rem}
+.tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{padding-top:.6rem}#cor .q-s{font-size:1.12rem}
+#cor{border-bottom:1px solid var(--line)}.cq{border-top:1px solid var(--line)}.cq>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .9rem;align-items:center;min-height:64px;padding:.65rem .3rem}.cq>summary:hover{background:rgb(180 146 255/.1)}.cq>summary::after{content:"";width:.5rem;height:.5rem;margin-right:.3rem;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.cq>summary i{font-style:normal;font-size:.92rem;margin-left:.7rem;color:var(--ink-2)}.cq.ko>summary i{color:var(--bad)}.cq.ko>summary .dot{box-shadow:inset 0 0 0 1.5px var(--bad)}.cq-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;color:var(--ink-2);font-size:.97rem;line-height:1.4}
+.cq[open]>summary{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);min-height:52px}.cq[open]>summary::after{transform:translateY(2px) rotate(225deg)}.cq[open] .cq-t{display:none}.cq-bas{margin:1.2rem 0 1.6rem}.cq .q-h b:empty{display:none}
 
 /* Cartes à retourner et portes */
 #flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:1rem;perspective:1600px}
@@ -4373,11 +4375,12 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
   const why = (i) => { const b = B[i], o = q.options[i], c = sel.includes(i); if (!$('.why', b)) b.insertAdjacentHTML('beforeend', `<span class="why entre">${o.ok && !c ? '<span class="vd">Il fallait celle-ci.</span> ' : ''}${o.why}</span>`); };
   const montre = (i) => { const o = q.options[i], c = sel.includes(i); if (o.ok) B[i].classList.add('good'); else if (c) B[i].classList.add('wrong'); if (o.ok && !c) B[i].classList.add('rate-o'); };
   /* Fin de la question : la bonne réponse et les essais sont expliqués, le reste attend qu'on le demande. */
-  function clot(ok, titre, extra = '') {
-    done = true; ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); });
-    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = `<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>${reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : ''}`;
-    const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); }; onDone?.(ok);
+  function explique() { ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); }); }
+  function verdict(html) {
+    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = html + (reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : '');
+    const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); };
   }
+  function clot(ok, titre, extra = '') { done = true; explique(); verdict(`<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>`); onDone?.(ok); }
   function note(ok) { S.run = ok ? Math.max(0, S.run || 0) + 1 : Math.min(0, S.run || 0) - 1; if (S.run > (S.best || 0)) S.best = S.run; record(q.id, ok); save(); }
   function juge() {
     const ok = isRight(q, sel), F = mots(q.src);
@@ -4395,7 +4398,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
     for (const k in B) B[k].setAttribute('aria-checked', sel.includes(+k)); onPick?.(sel); if (mode === 'learn') { if (seul) juge(); else barre(); }
   });
   el.addEventListener('keydown', (ev) => { if (!['ArrowDown', 'ArrowUp'].includes(ev.key) || !ev.target.closest('.opt')) return; ev.preventDefault(); const a = $$('.opt:not(:disabled)', el), i = a.indexOf(ev.target.closest('.opt')); a[(i + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length]?.focus(); });
-  if (mode === 'review') { ord.forEach((i) => { B[i].disabled = true; montre(i); why(i); }); ver.innerHTML = `<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`; }
+  if (mode === 'review') { explique(); verdict(`<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`); }
   barre(); return el;
 }
 
@@ -4898,6 +4901,8 @@ function sit() {
     if (a === 'end') { const miss = Q.length - Object.keys(c.a).length; if (!sure) { sure = true; $('#em', p).textContent = miss ? `${pl(miss, 'question')} sans réponse. Clique encore pour terminer.` : 'Clique encore pour terminer et voir la correction.'; } else end(); } });
   tick(); show();
 }
+/* Le début d'un énoncé, en texte courant : la ligne repliée d'une correction. */
+const extrait = (s) => s.replace(/<\/?(p|ul|ol|li|pre|br)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '');
 function result(i) {
   const r = S.exams[i], x = r && D.exams.find((y) => y.id === r.id); if (!x) return notFound();
   const v = r.g / r.n, rows = D.bp[x.exam].domains.map((d) => { const qs = x.questions.filter((q) => DOM[OBJ[q.obj[0]].d].id === d.id), g = qs.filter((q) => isRight(q, r.a[q.id] || [])).length; return { d, g, n: qs.length, v: g / qs.length }; });
@@ -4907,9 +4912,27 @@ function result(i) {
     <div class="tw"><table class="score-t"><thead><tr><th>Domaine</th><th>Résultat</th><th style="width:38%"></th></tr></thead><tbody>${rows.map((y) => `<tr><td>${e(y.d.fr)} (${y.d.weight}\u00a0%)</td><td>${y.g}/${y.n}</td><td><div class="bar ${x.exam}" style="margin-top:.45rem"><i style="width:${y.v * 100}%"></i></div></td></tr>`).join('')}</tbody></table></div>
     ${weak.length ? `<h2>À travailler en premier</h2>${weak.map((y) => { const os = [...new Set(x.questions.filter((q) => OBJ[q.obj[0]].d === y.d.id && !isRight(q, r.a[q.id] || [])).map((q) => q.obj[0]))]; return `<p><b>${e(y.d.fr)}</b> : ${[...new Set(os.map((o) => ORDER.find((m) => D.mods[m].o[0] === o) || ORDER.find((m) => D.mods[m].o.includes(o))))].map((m) => `<a href="#/m/${m}">${e(D.mods[m].t)}</a>`).join(', ')}</p>`; }).join('')}` : ''}
     <h2>Correction</h2><div class="row" style="margin-bottom:1rem"><button class="btn sm" data-v="bad" aria-pressed="true">Seulement mes erreurs (${r.n - r.g})</button><button class="btn sm" data-v="all" aria-pressed="false">Les ${r.n} questions</button></div><div id="cor"></div>${FOOT}`);
-  const show = (all) => $('#cor', p).replaceChildren(...x.questions.map((q, n) => [q, n]).filter(([q]) => all || !isRight(q, r.a[q.id] || [])).map(([q, n]) => question(q, { mode: 'review', pick: r.a[q.id] || [], label: `Question ${n + 1}`, seed: r.seed })));
+  /* La correction arrive repliée, une ligne par question : dépliée d'un bloc, elle faisait des dizaines d'écrans. La question ne se construit qu'à l'ouverture. */
+  const show = (all) => {
+    const liste = x.questions.map((q, n) => [q, n]).filter(([q]) => all || !isRight(q, r.a[q.id] || []));
+    $('#cor', p).replaceChildren(...liste.map(([q, n], k) => {
+      const a = r.a[q.id] || [], [c, etat] = isRight(q, a) ? ['ok', 'Juste'] : a.length ? ['ko', 'Faux'] : ['vide', 'Sans réponse'];
+      const d = h(`<details class="cq ${c}"><summary><span class="dot${c === 'ok' ? ' full' : ''}" aria-hidden="true"></span><span><b>Question ${n + 1}</b><i>${etat}</i><span class="cq-t" lang="en">${extrait(q.stem)}</span></span></summary></details>`).firstElementChild;
+      d.ontoggle = () => {
+        if (!d.open || d.children.length > 1) return;
+        const suite = k + 1 < liste.length ? `<button class="btn pri" data-c="suite">${all ? 'Question' : 'Erreur'} suivante</button>` : '';
+        d.append(question(q, { mode: 'review', pick: a, seed: r.seed }), h(`<div class="row cq-bas"><button class="btn" data-c="plie">Replier</button>${suite}</div>`));
+      };
+      return d;
+    }));
+  };
   if (v >= 0.8) party();
-  p.addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (b) { $$('[data-v]', p).forEach((z) => z.setAttribute('aria-pressed', z === b)); show(b.dataset.v === 'all'); } }); show(false);
+  p.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v]'); if (b) { $$('[data-v]', p).forEach((z) => z.setAttribute('aria-pressed', z === b)); show(b.dataset.v === 'all'); }
+    const c = ev.target.closest('[data-c]'); if (!c) return;
+    const d = c.closest('.cq'), vers = c.dataset.c === 'suite' ? d.nextElementSibling : d;
+    d.open = false; if (vers === d) suivre(d); else { vers.open = true; glisse(vers); } $('summary', vers).focus({ preventScroll: true });
+  }); show(false);
 }
 
 /* Des questions à la suite, une à la fois, puis le bilan. Rend de quoi prévenir le son si l'on part avant la fin. */
