@@ -44,14 +44,19 @@
         { "t": "terme", "a": "Chacun a", "txt": "Programme officiel", "sous": "des domaines, chacun avec son poids", "c": "jaune" }
       ] },
     { "titre": "La ville", "mot": "Réviser",
-      "dit": ["Et je révise où ? demande Albert.", "Ici même, dans cette ville.", "Chaque bâtiment t'apprend un sujet, et chaque bonne réponse y allume une fenêtre.", "Ma séance remet tes erreurs devant toi, avant que tu les oublies.", "Les flashcards, c'est pour le métro.", "Les fiches de révision, pour la veille."],
+      "dit": ["Et je révise où ? demande Albert.", "Ici même, dans cette ville.", "Chaque bâtiment t'apprend un sujet, et chaque bonne réponse y allume une fenêtre.", "Ma séance remet tes erreurs devant toi, avant que tu les oublies.", "Les flashcards, c'est pour le métro.", "Les fiches de révision, pour la veille.", "Et dans le menu, tu choisis la langue des questions.", "En français pour apprendre, en anglais pour t'entraîner."],
       "blocs": [
         { "t": "gros", "a": "", "fin": "Chaque bâtiment", "txt": "« Et je révise où ? »", "c": "turq" },
-        { "t": "cartes", "a": "Chaque bâtiment", "items": [
+        { "t": "cartes", "a": "Chaque bâtiment", "fin": "Et dans le menu", "items": [
           { "g": "batiment", "c": "jaune", "titre": "La ville", "txt": "Une bonne réponse, une fenêtre allumée", "a": "Chaque bâtiment" },
           { "g": "reprise", "c": "orange", "titre": "Ma séance", "txt": "Tes erreurs reviennent d'abord", "a": "Ma séance" },
           { "g": "carte", "c": "turq", "titre": "Flashcards", "txt": "Pour le métro", "a": "Les flashcards" },
           { "g": "feuille", "c": "violet", "titre": "Fiches", "txt": "Pour la veille", "a": "Les fiches" }
+        ] },
+        { "t": "terme", "a": "Et dans le menu", "txt": "Langue des questions", "sous": "à choisir dans le menu", "c": "jaune" },
+        { "t": "pastilles", "a": "En français", "items": [
+          { "txt": "Français : apprendre", "c": "turq", "a": "En français" },
+          { "txt": "Anglais : s'entraîner", "c": "rose", "a": "en anglais" }
         ] }
       ] },
     { "titre": "La répétition", "mot": "Examens blancs",
