@@ -62,6 +62,9 @@ if (!part) {
   if (ouvertes || perdu !== '0') { bad++; console.log('chrono écoulé', ouvertes, 'réponses encore ouvertes, notes', perdu); }
   await p.click('#jeu-x'); await p.click('header [data-jeu]'); await p.waitForSelector('#jeu .chrono'); await p.click('#jeu-x'); await p.clock.fastForward(61000);
   if (await notes() !== '0') { bad++; console.log('le chrono court encore, fenêtre fermée'); }
+  /* « Chill » ajoute 20 s, et le réglage reste au rechargement. */
+  await p.click('#menu'); await p.click('[data-chill="1"]'); await p.reload(); await p.click('header [data-jeu]'); await p.waitForSelector('#jeu[open] .chrono'); const large = +(await p.textContent('#jeu .chrono b'));
+  if (large < 40) { bad++; console.log('chrono : « Chill » n’ajoute pas 20 s', large); }
   await p.close();
 }
 await b.close(); console.log(bad ? `${bad} problème(s)` : 'Toutes les pages passent'); process.exit(bad ? 1 : 0);

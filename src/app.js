@@ -21,7 +21,7 @@ const glisse = (el, x = {}) => el.scrollIntoView({ behavior: calm() ? 'auto' : '
 /* ---------- État ---------- */
 const KEY = 'certifclaude.v1';
 const FRAMED = window.top !== window; // dans un artefact, ni téléchargement ni impression
-const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, lang: 'fr', langSe: null });
+const blank = () => ({ v: 1, filter: 'all', read: {}, q: {}, cards: {}, exams: [], cur: null, last: null, mode: 'img', seen: {}, run: 0, best: 0, lang: 'fr', langSe: null, chill: false });
 let S = blank(), canSave = true;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { canSave = false; }
 /* Deux leçons ont été coupées en deux : l'ancienne adresse mène à la moitié la plus proche, et ce qui était lu le reste. */
@@ -78,7 +78,12 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
 
 /* ---------- Langue des questions : le français pour apprendre, l'anglais pour s'entraîner ----------
    « lang » (menu) vaut partout ; « langSe » (Ma séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
-const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
+/* Drapeaux dessinés : Windows n'affiche pas ceux des emoji, on y lirait « FR » et « GB ». */
+const DRAPEAUX = Object.fromEntries(Object.entries({
+  fr: '<path fill="#fff" d="M0 0h60v40H0z"/><path fill="#0a3ba0" d="M0 0h20v40H0z"/><path fill="#e8344a" d="M40 0h20v40H40z"/>',
+  en: '<path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" stroke-width="2.700" d="M-.7 1.100L29.300 21.100M59.300 -1.100L29.300 18.900M60.700 38.900L30.700 18.900M.7 41.100L30.700 21.100"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60"/>',
+}).map(([k, d]) => [k, `<svg class="drapeau" viewBox="0 0 60 40" aria-hidden="true">${d}</svg>`]));
+const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${DRAPEAUX[k]}${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
 /* ---------- Menu ---------- */
 /* Le menu ne répète pas les gros boutons de l'accueil (séance, examens, cartes, fiches, glossaire) : il garde la progression, le programme et les réglages, puis le cours, bien à part. */
@@ -91,13 +96,16 @@ function drawSide() {
     <p class="seg-t" id="seg-exam">Examen préparé</p>
     <div class="seg" role="group" aria-labelledby="seg-exam">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     <p class="seg-t" id="seg-lang">Langue des questions</p>
-    ${choixLangue('data-lang', S.lang, 'seg-lang')}</div>
+    ${choixLangue('data-lang', S.lang, 'seg-lang')}
+    <p class="seg-t" id="seg-chrono">Chrono au hasard</p>
+    <div class="seg lang" role="group" aria-labelledby="seg-chrono">${[[false, 'Stress', 'le temps serré'], [true, 'Chill', '+20 secondes']].map(([v, t, x]) => `<button data-chill="${+v}" aria-pressed="${!!S.chill === v}">${t}<small>${x}</small></button>`).join('')}</div></div>
     <h3 class="side-cours">Le cours</h3>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary><span>${e(p.title)}</span><small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
   const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
+  const c = ev.target.closest('[data-chill]'); if (c) { S.chill = c.dataset.chill === '1'; save(); drawSide(); return; }
   const f = ev.target.closest('[data-f]'); if (f) { S.filter = f.dataset.f; save(); drawSide(); if (route()[0] === 'programme') history.replaceState(null, '', '#/programme'); if (['', 'fiches', 'programme'].includes(route()[0]) || route().join('/') === 'flashcards') render(); return; }
   if (ev.target.closest('a,[data-ferme]')) closeMenu();
 });
@@ -322,7 +330,7 @@ function blocProgression(redessine) {
     if (a === 'imp') { $('#copie', el).hidden = true; $('#paste', el).hidden = false; $('#paste textarea', el).focus(); }
     if (a === 'file') $('input[type=file]', el).click();
     if (a === 'load') charge($('#paste textarea', el).value);
-    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe }); save(); sur = false; redessine(); msg('Tout est éteint.'); } } });
+    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe, chill: S.chill }); save(); sur = false; redessine(); msg('Tout est éteint.'); } } });
   const f = $('input[type=file]', el); f.onchange = async () => charge(await f.files[0].text());
   return el;
 }
@@ -564,11 +572,11 @@ function reveal() { if (calm()) return; const io = new IntersectionObserver((es)
 const JD = $('#jeu'); let minuteur = 0;
 const TARD = ['Temps écoulé. La question est partie sans toi.', "Trop tard. 504 : ta réponse n'est jamais arrivée.", "Timeout. Et pas de retry cette fois.", 'Le chrono a gagné. Tu réfléchissais encore ?'];
 const arrete = () => { clearInterval(minuteur); minuteur = 0; };
-/* Le temps d'une question au hasard : la lire dans la langue affichée, puis y réfléchir (content/chrono.json). Serré exprès, jamais moins de 20 s ni plus de 60. */
+/* Le temps d'une question au hasard : la lire dans la langue affichée, puis y réfléchir (content/chrono.json). Serré exprès, jamais moins de 20 s ni plus de 60 ; « Chill » (menu) ajoute 20 s. */
 function duree(q) {
   const en = S.lang === 'en' && q.en, texte = [en ? q.en.stem : q.stem, ...(en ? q.en.t : q.options.map((o) => o.t))].join(' ').replace(/<[^>]*>/g, ' ');
   const lire = (texte.match(/\S*[\p{L}\p{N}]\S*/gu)?.length || 0) / (en ? 4 : 4.5), cocher = q.options.filter((o) => o.ok).length > 1 ? 3 : 0;
-  return Math.min(60, Math.max(20, Math.round(lire + (q.reflexion ?? 9) + cocher)));
+  return Math.min(60, Math.max(20, Math.round(lire + (q.reflexion ?? 9) + cocher))) + (S.chill ? 20 : 0);
 }
 /* Les secondes se comptent à l'horloge : changer d'appli ne les fige pas. */
 function chrono(box, secondes, expire) {
