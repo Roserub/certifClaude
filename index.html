@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="5d8bdd645a0f">
+<meta name="version" content="b8cc73376565">
 <meta name="donnees" content="m-deux-examens:cc6f23e8428b m-intro:967ffc712f3f m-modeles:9df48260c6c1 m-messages-api:ef458b7dbc99 m-tool-use:1b3faa715533 m-mcp-bases:e3416f2ff58a m-claude-code-bases:96872f64e747 m-sdk-managed-agents:5d85aa79c95f m-prompts:a34a24978022 m-contexte-memoire:34e0a1417b37 m-prompt-caching:19bfd2d1670e m-decouverte-progressive:cb57a411f38d m-choix-modele-effort:d5ead7ca9e12 m-delegation:e0c82812e169 m-patterns:86d5971b6055 m-multi-agents:d70f8afe98f6 m-surfaces-runtimes:c4e262d592f1 m-architecture-valeur:7f7ab5839b05 m-connexions:545b04668bb1 m-rag:96080bf4a8f0 m-ancrage:1f123edd3a03 m-outils-moindre-privilege:827f72322af6 m-identite-secrets:6d526d003b07 m-fiabilite:69309f7a2a27 m-execution-durable:46ccd1bac89f m-debit-capacite:8eaeaae3b9fc m-latence:b847e7dc333b m-cout:d3c90d148b17 m-mcp-production:042754be13d7 m-evals:e4b4ec5e85ba m-juge-llm:a58246c93353 m-experiences:08f0fad11e3d m-changements:fadbc6997e96 m-migration-modele:ee4c74d708f2 m-telemetrie:fd79c6d18d1a m-monitoring:75d3ec93da7e m-diagnostic:75528ff02ad0 m-incidents:faf776668b8d m-injection-menaces:688f0508496b m-garde-fous:cb132b3e8a25 m-hitl:69e2a56facd5 m-risques:5d363698abfe m-conformite:b0bb4fab0ba2 m-biais:435df4da76e1 m-exigences-sla:726acf639ef3 m-adr:a91b04fa30e1 m-handoff:52ec5a8cf32e m-config-entreprise:f021ad484514 m-plugins-distribution:1a1b8fbf4233 m-flotte-parallele:034a7c0527bc m-revue-responsabilite:b6e140249e8a m-sans-surveillance:80d8f9aad8d8 examens:60bf400500ae cartes:93aad40e8517 glossaire:487b0ff57e91 palace:76be866fb1ab sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -946,8 +946,16 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .decor:not(.ancien):not(.sans-film){padding-bottom:270px}
 .decor:not(.ancien) .d-bat{visibility:hidden}
 @media(max-width:700px){.decor:not(.ancien):not(.sans-film){padding-bottom:200px}.decor:not(.ancien) .d-art .d-g,.decor:not(.ancien) .d-art .d-d{display:none}}
-.d-compare{display:inline-block;margin-top:.8rem;padding:.5rem 1rem;border-radius:999px;border:2px solid #ffc83d;background:#1b0d38;color:#ffe9a8;font:inherit;font-weight:700;text-shadow:none;cursor:pointer}
-@media print{.d-compare{display:none}}
+.choix{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:10px;width:min(1100px,calc(100vw - 20px));box-sizing:border-box;padding:8px;border-radius:14px;background:#160c2ef2;border:2px solid #ffc83d;box-shadow:0 10px 30px #05020ecc;color:#ffe9a8;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.choix button{font:inherit;font-weight:700;white-space:nowrap;color:#ffe9a8;background:#251350;border:2px solid #6a4fb0;border-radius:10px;min-height:40px;padding:4px 10px;cursor:pointer}
+.choix button[aria-pressed=true]{background:#ffc83d;border-color:#ffc83d;color:#1b0d38}
+.choix .cx-corps{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+.cx-nav,.cx-vues{display:flex;align-items:center;gap:6px}.cx-nav span{min-width:3.6em;text-align:center}.choix .cx-nav button{min-width:40px;font-size:1.25rem}
+.choix textarea{flex:1 1 200px;min-width:0;box-sizing:border-box;height:40px;resize:vertical;font:inherit;color:#fff3dc;background:#0c0719;border:2px solid #6a4fb0;border-radius:10px;padding:7px 9px}
+.choix .cx-tout{flex-basis:100%;height:110px}
+.choix .cx-plie{align-self:flex-start;flex:none}.choix.replie{left:auto;right:10px;transform:none;width:auto}.choix.replie .cx-corps{display:none}
+main:has(.choix){padding-bottom:110px}
+@media(max-width:900px){.choix{bottom:calc(70px + env(safe-area-inset-bottom,0px));gap:4px;padding:6px;font-size:.85rem}.choix .cx-corps{gap:6px}.choix button{padding:3px 7px;min-height:36px}.choix textarea{flex-basis:130px;height:36px}.choix .cx-nav button{min-width:34px}.cx-nav span{min-width:3.2em}.choix .cx-plie{border:0;background:none;padding:2px}main:has(.choix){padding-bottom:200px}}
 </style>
 </head>
 <body>
@@ -5768,6 +5776,58 @@ globalThis.DECORS_ANCIENS = { ...DECORS };
   DECORS['tool-use'] = { ...DECORS['tool-use'], art, fond: 'linear-gradient(#221044,#44205e 40%,#703060 68%,#924a5c 84%,#3a1430)' };
 })();
 
+/* Aperçu V3 : la barre du bas des leçons, pour comparer l'ancien décor et le nouveau, choisir, commenter, puis tout copier d'un coup.
+   Les réponses restent dans ce navigateur, à part de la progression. À retirer avant de mettre les décors en ligne. */
+globalThis.CHOIX = (() => {
+  const CLE = 'certifclaude.choix';
+  let R = {}, replie = false;
+  try { R = JSON.parse(localStorage.getItem(CLE) || '{}'); } catch { /* sans stockage, la barre marche le temps de la visite */ }
+  const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(R)); } catch { /* idem */ } };
+  const NOM = { ancien: 'Ancien', nouveau: 'Nouveau' };
+  const rempli = (id) => R[id] && (R[id].choix || R[id].com?.trim());
+  function texte(ordre, titre) {
+    const faits = ordre.filter(rempli), sans = ordre.filter((id) => !R[id]?.choix);
+    const lignes = faits.map((id) => `${ordre.indexOf(id) + 1}. ${titre(id)} (${id}) : ${R[id].choix ? `garder ${NOM[R[id].choix].toUpperCase()}` : 'pas de choix'}${R[id].com?.trim() ? `\n   Commentaire : ${R[id].com.trim().replace(/\n+/g, ' / ')}` : ''}`);
+    const compte = (c) => ordre.filter((id) => R[id]?.choix === c).length;
+    return [`Choix des décors (aperçu V3) : ${compte('nouveau')} nouveaux, ${compte('ancien')} anciens, ${sans.length} sans choix, sur ${ordre.length} leçons.`, '', ...lignes, ...(sans.length ? ['', `Sans choix : ${sans.join(', ')}`] : [])].join('\n');
+  }
+  function barre({ id, ordre, titre, montre, ou }) {
+    const i = ordre.indexOf(id), z = document.createElement('section');
+    z.className = 'choix no-print'; z.setAttribute('aria-label', 'Choix du décor');
+    z.innerHTML = `<div class="cx-corps">
+        <div class="cx-nav"><button type="button" data-va="-1" aria-label="Leçon précédente">‹</button><span>${i + 1} / ${ordre.length}</span><button type="button" data-va="1" aria-label="Leçon suivante">›</button></div>
+        <div class="cx-vues" role="group" aria-label="Décor affiché"><button type="button" data-vue="ancien">Ancien</button><button type="button" data-vue="nouveau">Nouveau</button></div>
+        <button type="button" class="cx-garde"></button>
+        <textarea rows="1" aria-label="Commentaire sur cette leçon" placeholder="Commentaire…"></textarea>
+        <button type="button" class="cx-copie"></button>
+        <textarea class="cx-tout" rows="5" readonly hidden aria-label="Résultat entier à copier"></textarea>
+      </div><button type="button" class="cx-plie"></button>`;
+    const q = (s) => z.querySelector(s), com = q('textarea'), tout = q('.cx-tout'), gardeB = q('.cx-garde'), copie = q('.cx-copie'), plie = q('.cx-plie');
+    let vue = R[id]?.choix || 'nouveau';
+    const peint = () => {
+      z.querySelectorAll('[data-vue]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vue === vue));
+      const c = R[id]?.choix;
+      gardeB.textContent = c === vue ? `✓ Choisi : ${NOM[c].toLowerCase()}` : c ? `Garder plutôt le ${NOM[vue].toLowerCase()}` : `Garder le ${NOM[vue].toLowerCase()}`;
+      gardeB.setAttribute('aria-pressed', c === vue);
+      copie.textContent = `Copier tout (${ordre.filter(rempli).length})`;
+      z.classList.toggle('replie', replie); plie.textContent = replie ? 'Choisir le décor ▴' : '▾'; plie.setAttribute('aria-label', replie ? 'Afficher le menu' : 'Masquer le menu');
+    };
+    const voit = (v) => { vue = v; montre(v === 'ancien'); peint(); };
+    z.querySelectorAll('[data-vue]').forEach((b) => b.addEventListener('click', () => voit(b.dataset.vue)));
+    gardeB.addEventListener('click', () => { const r = (R[id] ||= {}); if (r.choix === vue) delete r.choix; else r.choix = vue; garde(); peint(); });
+    com.value = R[id]?.com || '';
+    com.addEventListener('input', () => { (R[id] ||= {}).com = com.value; garde(); tout.hidden = true; peint(); });
+    z.querySelectorAll('[data-va]').forEach((b) => b.addEventListener('click', () => { location.hash = '#/m/' + ordre[(i + +b.dataset.va + ordre.length) % ordre.length]; }));
+    plie.addEventListener('click', () => { replie = !replie; peint(); });
+    copie.addEventListener('click', async () => {
+      const t = texte(ordre, titre);
+      try { await navigator.clipboard.writeText(t); tout.hidden = true; peint(); copie.textContent = 'Copié ✓'; } catch { tout.value = t; tout.hidden = false; tout.focus(); tout.select(); }
+    });
+    voit(vue); ou.append(z);
+  }
+  return { barre };
+})();
+
 /* La leçon en vidéo : une voix enregistrée (videos/<id>.mp3) et des images dessinées dans la page, calées sur elle.
    Rien n'est filmé : à chaque instant, l'image est recalculée à partir de l'heure du son, donc avancer, reculer et changer de vitesse sont immédiats.
    Le scénario vient de content/videos (voir tools/videos.mjs). VIDEO.monte(élément, données, options) rend { pause, arrete }. */
@@ -7968,19 +8028,18 @@ function decor(id) {
   $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
-  compare(id, z, tete);
+  compare(id, z);
 }
-/* Aperçu V3 : un bouton remet sur place le décor d'avant, puis le nouveau. Seul le dessin change : la vidéo continue. */
-function compare(id, z, tete) {
-  const b = h('<div><button type="button" class="d-compare"></button></div>').firstElementChild.firstElementChild, art = $('.d-art', z);
+/* Aperçu V3 : la barre du bas (choix.js) remet sur place le décor d'avant ou le nouveau. Seul le dessin change : la vidéo continue. */
+function compare(id, z) {
+  const art = $('.d-art', z);
   const montre = (ancien) => {
     const D = (ancien ? DECORS_ANCIENS : DECORS)[id];
-    art.innerHTML = D.art(); z.classList.toggle('ancien', ancien);
+    if (ancien !== z.classList.contains('ancien')) art.innerHTML = D.art();
+    z.classList.toggle('ancien', ancien);
     if (D.fond) z.style.setProperty('--fond', D.fond); else z.style.removeProperty('--fond');
-    b.textContent = ancien ? 'Voir le nouveau décor' : 'Voir l’ancien décor';
   };
-  b.textContent = 'Voir l’ancien décor'; b.addEventListener('click', () => montre(!z.classList.contains('ancien')));
-  tete.firstElementChild.append(b);
+  CHOIX.barre({ id, ordre: ORDER, titre: (m) => D.mods[m].t, montre, ou: main });
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {

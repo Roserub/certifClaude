@@ -225,19 +225,18 @@ function decor(id) {
   $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
-  compare(id, z, tete);
+  compare(id, z);
 }
-/* Aperçu V3 : un bouton remet sur place le décor d'avant, puis le nouveau. Seul le dessin change : la vidéo continue. */
-function compare(id, z, tete) {
-  const b = h('<div><button type="button" class="d-compare"></button></div>').firstElementChild.firstElementChild, art = $('.d-art', z);
+/* Aperçu V3 : la barre du bas (choix.js) remet sur place le décor d'avant ou le nouveau. Seul le dessin change : la vidéo continue. */
+function compare(id, z) {
+  const art = $('.d-art', z);
   const montre = (ancien) => {
     const D = (ancien ? DECORS_ANCIENS : DECORS)[id];
-    art.innerHTML = D.art(); z.classList.toggle('ancien', ancien);
+    if (ancien !== z.classList.contains('ancien')) art.innerHTML = D.art();
+    z.classList.toggle('ancien', ancien);
     if (D.fond) z.style.setProperty('--fond', D.fond); else z.style.removeProperty('--fond');
-    b.textContent = ancien ? 'Voir le nouveau décor' : 'Voir l’ancien décor';
   };
-  b.textContent = 'Voir l’ancien décor'; b.addEventListener('click', () => montre(!z.classList.contains('ancien')));
-  tete.firstElementChild.append(b);
+  CHOIX.barre({ id, ordre: ORDER, titre: (m) => D.mods[m].t, montre, ou: main });
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {
