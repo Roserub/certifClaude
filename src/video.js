@@ -142,7 +142,7 @@ globalThis.VIDEO = (() => {
     const heure = (t) => { temps.textContent = `${mmss(t)} / ${mmss(fini)}`; curseur.value = t; curseur.style.setProperty('--p', `${(t / fini) * 100}%`); };
     /* Le bruit des rideaux : un seul fichier pour toutes les leçons, lancé quand la lecture arrive à la fin. Le premier appui le déverrouille sur téléphone. */
     const T_RIDEAU = N_PLANS < V.plans.length ? V.plans[N_PLANS].t : Infinity; let drap = null, avant = 0;
-    const prepare = () => { if (drap || T_RIDEAU === Infinity) return; drap = new Audio('videos/rideau.mp3'); drap.volume = son.volume; drap.muted = true; drap.play().then(() => { drap.pause(); drap.currentTime = 0; drap.muted = false; }).catch(() => { drap.muted = false; }); };
+    const prepare = () => { if (drap || T_RIDEAU === Infinity) return; drap = new Audio('videos/rideau.mp3'); drap.volume = son.volume ?? volume; drap.muted = true; drap.play().then(() => { drap.pause(); drap.currentTime = 0; drap.muted = false; }).catch(() => { drap.muted = false; }); };
     const froisse = (t) => { if (drap && avant < T_RIDEAU && t >= T_RIDEAU && t - avant < 1.5) { drap.currentTime = 0; drap.play().catch(() => {}); } avant = t; };
     const tourne = () => { if (mort || son.paused) return; froisse(son.currentTime); montre(son.currentTime); heure(son.currentTime); image = requestAnimationFrame(tourne); };
 

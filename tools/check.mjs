@@ -61,6 +61,17 @@ async function checkModule(id) {
   for (const o of meta.objectives || []) if (!OBJ.has(o)) E(id, `objectif inconnu ${o}`);
   if ((meta.sources || []).length < 2) E(id, 'au moins 2 sources');
   for (const s of meta.sources || []) if (!s.title || !/^https:\/\//.test(s.url || '')) E(id, 'source sans title ou url https');
+  /* « videoSeule » : la vidéo puis quelques questions, sans cours écrit ni flashcards (hors examen seulement). */
+  if (meta.videoSeule) {
+    if (!hors) E(id, 'videoSeule est réservé aux modules hors examen');
+    if (body.trim()) E(id, 'une leçon en vidéo seule n’a pas de cours écrit');
+    if (!fs.existsSync(`content/videos/${id}.json`)) E(id, `content/videos/${id}.json manquant`);
+    style(id, JSON.stringify([meta.title, meta.summary, meta.intro]));
+    if (!fs.existsSync(qf)) return E(id, `${qf} manquant`);
+    const q = JSON.parse(fs.readFileSync(qf, 'utf8'));
+    if (q.cards?.length) E(id, 'pas de flashcards dans une leçon en vidéo seule');
+    return checkQuestions(id, q.questions || [], { min: 2, hors });
+  }
   const h2 = [...body.matchAll(/^## (.+)$/gm)].map((x) => x[1].trim());
   if (h2[0] !== 'En une minute') E(id, 'la première section doit être « ## En une minute »');
   for (const s of hors ? ['Fiche de révision'] : ["Pièges d'examen", 'Fiche de révision']) if (!h2.includes(s)) E(id, `section « ## ${s} » manquante`);

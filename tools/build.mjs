@@ -48,7 +48,7 @@ async function main() {
     const f = `content/modules/${id}.md`; if (!fs.existsSync(f)) { console.warn('absent :', id); continue; }
     const { meta, body } = parseModule(read(f));
     const r = await renderBody(body, null, `${id}--`);
-    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id };
+    mods[id] = { t: meta.title, s: meta.summary, i: meta.intro, m: meta.minutes, o: meta.objectives, p: p.id, v: meta.videoSeule ? 1 : undefined };
     const q = json(`content/quiz/${id}.json`), T = textesDe(id);
     /* Les questions suivent l'ordre des parties du cours qui les enseignent. */
     const ou = T?.indices || {}, rang = (x) => r.html.indexOf(`id="${id}--${ou[x.id]}"`);
@@ -57,7 +57,7 @@ async function main() {
     const cartes = q.cards.map((c) => { if (!uniques.has(c.q)) uniques.set(c.q, uniques.size); return { q: inline(c.q), a: inline(c.a), u: uniques.get(c.q) }; });
     quiz[id] = complet.map((x) => ({ id: x.id, obj: x.obj })); cards[id] = cartes.map((c) => ({ u: c.u })); lus[id] = cartes;
     textes[id] = { embleme: T?.embleme }; nq += complet.length; nc += cartes.length;
-    const scene = fs.existsSync(`content/scenes/${id}.json`) ? json(`content/scenes/${id}.json`) : (console.warn(`scenes : il manque ${id}`), undefined);
+    const scene = fs.existsSync(`content/scenes/${id}.json`) ? json(`content/scenes/${id}.json`) : (meta.videoSeule || console.warn(`scenes : il manque ${id}`), undefined);
     paquets[`m-${id}`] = { html: wrapSections(r.html), quiz: complet, textes: T, scene, video: films[id], src: meta.sources };
   }
   const exams = fs.readdirSync('content/exams').filter((f) => f.endsWith('.json')).sort().map((f) => { const x = json('content/exams/' + f); return { ...x, id: path.basename(f, '.json'), questions: x.questions.map(renderQ) }; });
