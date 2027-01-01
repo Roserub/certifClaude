@@ -54,7 +54,9 @@ globalThis.RUE = (() => {
     const ro = new ResizeObserver(() => { pose(); peint(premier ? 0 : 1e-4); }), io = new IntersectionObserver(([e]) => { vu = e.isIntersecting; pars(); });
     v.niveaux(o.niveaux()); if (cam == null) v.etat.progres = o.progres(); v.taille(); if (vise < 0 || o.neuf) vise = o.depart; choisis(vise); pos = vise; v.etat.cam = centre(vise); pose(); ro.observe(toile); io.observe(toile);
     return {
-      maj() { v.niveaux(o.niveaux()); choisis(vise); actif = t; if (calme) peint(0); }, /* « tenir » : secondes pendant lesquelles le survol ne change pas le bâtiment choisi. */
+      /* Repeindre sans toucher à la sélection : passer en mode nuit ne doit désigner aucun bâtiment. */
+      maj() { v.niveaux(o.niveaux()); actif = t; if (calme) peint(0); },
+      /* « tenir » : secondes pendant lesquelles le survol ne change pas le bâtiment choisi. */
       va(i, tenir = 0) { pos = i; elan = 0; tenu = t + tenir; choisis(i); vers(centre(i)); },
       /* Où sera le milieu du bâtiment à l'écran, une fois la caméra arrivée. */
       ou(i) { const b = T[i]; return [(b.x + b.w / 2) * v.FS - centre(i), v.HL - (b.h * 0.42 + globalThis.VILLE.SOL) * v.FS]; },
