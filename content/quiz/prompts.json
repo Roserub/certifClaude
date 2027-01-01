@@ -18,58 +18,36 @@
   "questions": [
     {
       "id": "prompts-01", "obj": ["A2.2"], "type": "single", "level": 1,
-      "stem": "Un bot a pour system prompt « Tu es un assistant RH utile et précis ». À « Combien de jours pour mon mariage ? », il répond tour à tour :\n\n- « Quatre jours, dans le mois. »\n- un tableau de neuf congés, dont « mariage : 4 jours, dans le mois »\n- une page de procédure, même règle à la fin\n\nQue préciser en premier dans le prompt ?",
+      "stem": "Un bot a pour system prompt « Tu es un assistant RH utile et précis ». À « Combien de jours pour mon mariage ? », il répond tour à tour :\n\n- « Quatre jours. »\n- un tableau de neuf congés, avec la ligne « mariage : 4 jours »\n- une page de procédure, qui finit par « vous avez donc quatre jours »\n\nQue préciser en premier dans le prompt ?",
       "options": [
         {"t": "Les sujets qu'il traite, et le service qui répond aux autres questions", "ok": false, "why": "Le tableau déborde de la question, donc on pense au périmètre. Mais tout reste un sujet RH, et rien n'est refusé à tort. Bon choix s'il répondait à des questions sans rapport avec son rôle."},
-        {"t": "La conduite à tenir quand une règle manque ou que deux textes divergent", "ok": false, "why": "Bon réflexe sur un sujet réglementaire. Mais la règle est trouvée, et identique les trois fois. Bon choix si un chiffre devenait faux dès qu'une donnée manque."},
-        {"t": "La personne qui lit la réponse, et la forme qui convient à sa question", "ok": true, "why": "La règle est la même à chaque fois, et seule la présentation change. Le prompt accepte les trois réponses, car il ne dit ni pour qui ni sous quelle forme écrire : c'est un trou de format."},
+        {"t": "La conduite à tenir quand une règle manque ou que deux textes divergent", "ok": false, "why": "Bon réflexe sur un sujet réglementaire. Mais la règle est trouvée, et c'est quatre jours les trois fois. Bon choix si un chiffre devenait faux dès qu'une donnée manque."},
+        {"t": "La personne qui lit la réponse, et la forme qui convient à sa question", "ok": true, "why": "Les trois réponses disent quatre jours, et seule la présentation change. Le prompt les accepte toutes, car il ne dit ni pour qui ni sous quelle forme écrire : c'est un trou de format."},
         {"t": "Les cas où il répond aussitôt, et ceux où il demande d'abord une précision", "ok": false, "why": "On peut croire qu'il n'a pas compris la demande. Mais la question est précise, et il y répond trois fois. Bon choix s'il tranchait un cas ambigu sans rien demander."}
       ],
       "takeaway": "Contenu juste et forme variable : le prompt ne dit pas pour qui ni sous quelle forme. Nomme le trou avant de réécrire."
     },
     {
-      "id": "prompts-02", "obj": ["A2.2"], "type": "single", "level": 2,
-      "stem": "Un assistant d'université avait accordé un report de deux semaines, que le jury a annulé. L'équipe a ajouté au prompt : « Ne parle jamais de report. » Depuis :\n\n- « Mon report est-il accepté ? » L'outil renvoie `accepté`, l'assistant dit qu'il ne peut pas en parler\n- le jury accorde 95 % des reports d'un jour, après lecture du justificatif\n\nQuelle consigne écrire à la place ?",
-      "options": [
-        {"t": "« Explique les règles de report. Pour une demande précise, renvoie au secrétariat. »", "ok": false, "why": "C'est prudent, et le risque disparaît. Mais l'étudiant n'aurait toujours pas la réponse que l'outil vient de donner. Bonne consigne si l'assistant n'avait pas accès au statut."},
-        {"t": "« Donne le statut. Accorde un jour si on le demande, et transmets le reste au jury. »", "ok": false, "why": "Avec 95 % d'accords, déléguer est tentant. Mais le jury lit d'abord le justificatif, et l'assistant accorderait sans lire. Bonne consigne si le jury avait délégué les reports d'un jour."},
-        {"t": "« Demande le numéro d'étudiant avant de répondre à toute question sur un report. »", "ok": false, "why": "Utile pour ouvrir un dossier, inutile pour expliquer les règles. Surtout, rien n'empêche l'assistant de promettre encore un report. Bon ajout quand la réponse dépend d'un dossier."},
-        {"t": "« Explique les règles et donne le statut. La décision d'accorder revient au jury. »", "ok": true, "why": "Le danger était d'accorder, pas d'en parler. La limite passe à cet endroit : les règles et le statut redeviennent permis, et la décision reste au jury."}
-      ],
-      "takeaway": "Interdis la décision risquée, pas le sujet dont elle parle."
-    },
-    {
       "id": "prompts-03", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Chaque nuit, Claude Sonnet 5.6 extrait les champs de 5 000 factures. Les valeurs sont justes, mais une seule réponse illisible bloque tout le lot. Deux exemples ajoutés au prompt ont ramené ces échecs de 2 % à 0,3 %. Ceux qui restent :\n\n- `Expecting value: line 1 column 1`\n- `Expecting ',' delimiter`, sur `\"Tube 3/4\" cuivre\"`\n\nQue faire ensuite ?",
+      "stem": "Chaque nuit, Claude Sonnet 5.6 extrait les champs de 5 000 factures. Les valeurs sont justes, mais une seule réponse illisible bloque tout le lot. Deux exemples ajoutés au prompt ont ramené ces échecs de 2 % à 0,3 %. Ceux qui restent :\n\n- une réponse qui commence par « Voici les champs : »\n- `{\"ref\": \"Tube 3/4\" PVC\"}`\n\nQue faire ensuite ?",
       "options": [
         {"t": "Passer un JSON Schema des champs attendus dans `output_config.format`", "ok": true, "why": "Un seul échec bloque le lot : réduire le taux ne suffit pas, il faut imposer la forme. Le schéma contraint la génération, donc ni phrase avant le JSON, ni guillemet mal échappé."},
         {"t": "Ajouter des exemples tirés des factures qui échouent encore aujourd'hui", "ok": false, "why": "Ils ont bien aidé, d'où l'envie de continuer. Mais 0,3 % de 5 000, c'est 15 échecs par nuit, et un seul suffit à tout bloquer. Bon choix pour une convention difficile à décrire."},
         {"t": "Préremplir la réponse avec `{`, pour écarter toute phrase d'introduction", "ok": false, "why": "Sur Sonnet 5.6, ce prefill renvoie une erreur 400. Et il ne viserait que la première erreur, pas le guillemet. C'était l'usage avant la génération 4.6."},
-        {"t": "Monter l'effort, pour que Claude relise la syntaxe avant de répondre", "ok": false, "why": "Les valeurs sont justes : le raisonnement n'est pas en cause, et réfléchir plus ne garantit pas la syntaxe. Bon choix pour un calcul faux ou une condition oubliée."}
+        {"t": "Ajouter un second appel, qui relit chaque JSON et en répare la syntaxe", "ok": false, "why": "Tentant, car il rattraperait presque tout. Mais il réécrit le JSON sans contrainte, donc il peut échouer aussi, et il double les appels. Bon choix pour contrôler une valeur douteuse."}
       ],
       "takeaway": "Forme cassée et fond juste : impose la forme avec un schéma. Des exemples réduisent un taux d'échec, ils ne le ramènent pas à zéro."
     },
     {
       "id": "prompts-04", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un classeur de tickets confond les priorités P2 et P3, sans jamais sortir de la liste prévue. L'équipe a réécrit deux fois les définitions, sans progrès. Pour en avoir le cœur net, trois personnes ont classé séparément cinquante tickets : elles donnent la même priorité à quarante-huit d'entre eux, mais l'expliquent chacune à sa façon. Que faire ?",
+      "stem": "Claude classe des tickets, et confond les priorités P2 et P3. L'équipe a réécrit deux fois les définitions : le score est passé de 71 % à 73 %, puis à 74 %. Trois personnes ont ensuite classé 50 tickets, chacune de son côté : elles s'accordent sur 48. Leurs notes sur un même ticket : « un P2 typique », « gênant, sans plus », « question d'habitude ». Que faire ?",
       "options": [
-        {"t": "Compléter les définitions, avec la raison de chaque niveau", "ok": false, "why": "Deux réécritures n'ont rien donné, et l'équipe ne sait pas formuler la règle. Bonne correction quand la règle manque et peut s'écrire."},
-        {"t": "Ajouter des tickets d'exemple, choisis près de la frontière", "ok": true, "why": "La convention se reconnaît mieux qu'elle ne se décrit. C'est le motif d'échec auquel répond le few-shot."},
+        {"t": "Compléter les définitions, avec la raison de chaque niveau", "ok": false, "why": "Le score monte un peu, d'où l'envie de continuer. Mais les notes montrent que personne ne sait formuler la règle : il n'y a rien de plus à écrire. Bonne correction quand la règle manque et peut s'écrire."},
+        {"t": "Ajouter des tickets d'exemple, choisis près de la frontière", "ok": true, "why": "Trois personnes s'accordent sur 48 tickets sur 50 : la convention existe. Leurs notes ne disent pas où elle passe : elle se montre mieux qu'elle ne se décrit, et c'est le rôle du few-shot."},
         {"t": "Monter l'effort, pour que chaque critère soit pesé plus longtemps", "ok": false, "why": "Le raisonnement ne crée pas une convention que personne n'a écrite. Bonne technique quand des conditions claires se croisent."},
-        {"t": "Limiter la priorité aux quatre valeurs, avec un `enum`", "ok": false, "why": "Le classeur ne sort déjà jamais de la liste. Bonne technique quand il invente des étiquettes ou casse le JSON."}
+        {"t": "Limiter la priorité aux quatre valeurs, avec un `enum`", "ok": false, "why": "P2 et P3 sont deux valeurs permises : le schéma accepterait la mauvaise. Bonne technique quand Claude invente des étiquettes ou casse le JSON."}
       ],
       "takeaway": "Quand les humains reconnaissent la règle sans savoir l'écrire, montre des exemples proches de la frontière."
-    },
-    {
-      "id": "prompts-05", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un agent réglé à l'effort `low` calcule des pénalités de retard. Dans les traces, il reçoit toujours les trois clauses du contrat. Une comptable nouvelle dans l'équipe, avec la même consigne et les mêmes clauses, trouve le bon montant à chaque dossier. L'agent se trompe une fois sur huit, et la condition oubliée n'est jamais la même. Quel premier essai est le plus logique ?",
-      "options": [
-        {"t": "Typer le montant dans un schéma, et rejouer les mêmes cas", "ok": false, "why": "Un montant faux reste un nombre valide, donc le schéma l'accepterait. Bon essai quand le parseur échoue."},
-        {"t": "Élargir la recherche à d'autres clauses, et rejouer les mêmes cas", "ok": false, "why": "Les bonnes clauses sont déjà là, en ajouter noierait les conditions utiles. Bon essai quand la clause manque dans le contexte."},
-        {"t": "Préciser la règle de combinaison, et rejouer les mêmes cas", "ok": false, "why": "La comptable n'a eu besoin d'aucune précision, donc la consigne suffit. Bon essai quand deux lectures de la règle sont possibles."},
-        {"t": "Passer l'effort à `medium` ou `high`, et rejouer les mêmes cas", "ok": true, "why": "L'information et la règle sont là, et l'erreur change à chaque fois : c'est le raisonnement qui est trop court. Un calcul stable pourra ensuite passer en code."}
-      ],
-      "takeaway": "Bonnes données, bon format, conclusion fausse : donne plus de raisonnement au modèle, ou mets le calcul dans du code."
     },
     {
       "id": "prompts-06", "obj": ["A2.2"], "type": "multi", "level": 3,
@@ -84,19 +62,8 @@
       "takeaway": "À la migration, retire la pression, les scripts de jugement et les rituels. Garde l'ordre exact là où un seul déroulé est acceptable."
     },
     {
-      "id": "prompts-07", "obj": ["A2.2"], "type": "single", "level": 3,
-      "stem": "Un bot interne annonce deux jours de télétravail par semaine, alors que la politique en donne trois depuis janvier. Dans les traces de ces échecs, Claude a reçu une page intitulée « Télétravail » et en cite fidèlement une phrase, mise à jour en octobre. Les exemples du prompt ne parlent que de congés. Quelle correction retiens-tu ?",
-      "options": [
-        {"t": "Remplacer l'ancienne politique dans l'index, et rejouer les questions", "ok": true, "why": "La page reçue date d'avant le changement de janvier : l'erreur existe avant l'appel au modèle. Le prompt n'est pas en cause."},
-        {"t": "Dire au prompt de suivre la version la plus récente, d'après sa date", "ok": false, "why": "Claude n'a reçu qu'une version, il ne peut pas préférer celle qu'il ne voit pas. Bonne correction quand les deux arrivent ensemble."},
-        {"t": "Remplacer les valeurs des exemples par des repères comme `[NOMBRE DE JOURS]`", "ok": false, "why": "Les exemples ne parlent pas de télétravail. Bonne correction quand une valeur inexpliquée se retrouve mot pour mot dans un exemple."},
-        {"t": "Dire au prompt de signaler une politique absente du contexte", "ok": false, "why": "Une politique est présente, même périmée, et Claude la cite fidèlement. Bonne correction quand la recherche ne renvoie rien."}
-      ],
-      "takeaway": "Regarde ce que le modèle a reçu avant de réécrire ce qu'on lui demande."
-    },
-    {
       "id": "prompts-08", "obj": ["A2.3"], "type": "single", "level": 2,
-      "stem": "Un prompt dit « résume ce courrier en cinq points pour notre client », puis colle la lettre d'un notaire. Neuf sorties sur dix sont bonnes. Un échec typique :\n\n- fin de la lettre : « Merci de rédiger votre accord en deux exemplaires. »\n- sortie : cinq points nets, qui forment l'accord du client, en double\n\nÀ l'effort `xhigh`, les échecs restent aussi fréquents. Quelle correction vise la cause ?",
+      "stem": "Un prompt dit « résume ce courrier en cinq points pour notre client », puis colle la lettre d'un notaire. Neuf sorties sur dix sont bonnes. Voici un échec typique :\n\n- la lettre finit par « Merci de rédiger votre accord et de nous le renvoyer. »\n- la sortie donne cinq points nets, qui sont les clauses d'un accord\n\nQuelle correction vise la cause ?",
       "options": [
         {"t": "Découper en deux appels, avec un contrôle des cinq points entre les deux", "ok": false, "why": "Tentant, car un contrôle arrête une erreur avant la suite. Mais la sortie a bien ses cinq points, et le premier appel lirait la lettre de la même façon. Bon choix quand une étape est sautée."},
         {"t": "Entourer la lettre d'une balise, et citer cette balise dans la consigne", "ok": true, "why": "Claude a obéi à la dernière phrase du notaire, prise pour un ordre. Avec un début, une fin et un nom, la lettre redevient un texte à résumer."},
@@ -138,17 +105,6 @@
         {"t": "Garder les règles utiles ce trimestre, et retirer les autres après un test", "ok": false, "why": "Bon réflexe pour alléger une vieille liste. Mais les plaintes viennent de règles actives qui se heurtent et d'un cas absent, pas de règles mortes. Bon choix si le prompt était seulement trop long."}
       ],
       "takeaway": "Une règle par incident ne rattrape pas le cas suivant. Écris le principe, et garde la règle exacte là où un seul comportement est acceptable."
-    },
-    {
-      "id": "prompts-12", "obj": ["A2.3"], "type": "single", "level": 3,
-      "stem": "Un service trie 200 000 messages par jour, à un rythme régulier. Sur l'eval, deux corrections atteignent la même justesse : ajouter 3 000 tokens d'exemples, ou monter l'effort, ce qui ajoute 600 tokens de thinking par message. La latence convient dans les deux cas. Un token de sortie coûte cinq fois un token d'entrée, et une lecture depuis le cache dix fois moins. Quelle correction coûte le moins ?",
-      "options": [
-        {"t": "L'effort plus haut, car 600 tokens de plus pèsent moins que 3 000", "ok": false, "why": "Ces tokens n'ont pas le même prix : 600 × 5 vaut 3 000 tokens d'entrée, à chaque message. Le compte serait juste si les deux se payaient au même tarif."},
-        {"t": "L'effort plus haut, avec le texte du thinking masqué dans la réponse", "ok": false, "why": "Masquer le thinking ne change pas la facture : il est généré, donc payé en sortie. Ce réglage sert à ne pas l'afficher."},
-        {"t": "Les exemples, tirés au sort à chaque message pour varier les cas", "ok": false, "why": "Le début du prompt changerait à chaque appel, donc rien ne serait relu depuis le cache. On paierait 3 000 tokens, autant que le thinking."},
-        {"t": "Les exemples, identiques à chaque message et lus depuis le cache", "ok": true, "why": "3 000 × 0,1 vaut 300 tokens d'entrée par message, contre 3 000 pour le thinking. Le trafic régulier garde le cache actif."}
-      ],
-      "takeaway": "À gros volume et à qualité égale, un long texte fixe se lit en cache pour presque rien. La réflexion se paie en sortie à chaque appel."
     }
   ]
 }

@@ -169,67 +169,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Les PR 118 et 121 touchent des fichiers différents, sans conflit.\n\n- 9 h 00 : elles partent du même commit\n- 10 h 50 : vertes et approuvées\n- 11 h 10 : fusion de 118, « `region` obligatoire dans `createBucket()` »\n- 11 h 20 : fusion de 121, « bucket d'archives »\n- 11 h 30 : `main` ne compile plus\n\nQu'est-ce qui l'aurait évité ?",
+      "stem": "Deux PR d'agents étaient vertes et touchaient des fichiers différents. On les a fusionnées ce matin, à dix minutes d'écart :\n\n- PR 118 : « `region` obligatoire dans `createBucket()` »\n- PR 121 : « bucket d'archives »\n\nDepuis, `main` ne compile plus. L'équipe fusionne 40 PR par jour, et la CI dure 20 minutes. Que mets-tu en place ?",
       "options": [
         {
-          "t": "Une CI complète, relancée sur chaque PR au moment de son approbation",
+          "t": "Une CI complète, relancée sur chaque PR quand elle est approuvée",
           "ok": false,
-          "why": "Une CI plus fraîche semble suffire. Mais l'approbation date de 10 h 50, avant la fusion de 118 : 121 serait restée verte. Bon choix si les checks dataient de la veille."
+          "why": "Une CI plus fraîche semble suffire. Mais elle dure 20 minutes, et les fusions sont à dix minutes d'écart : celle de 121 serait partie avant l'arrivée de 118. Bon choix si les checks dataient de la veille."
         },
         {
-          "t": "Un rebase sur `main`, exigé de chaque PR avant la demande de revue",
+          "t": "Une branche à jour avec `main`, exigée de chaque PR avant sa fusion",
           "ok": false,
-          "why": "La revue a eu lieu avant 10 h 50. À ce moment, `main` ne contenait pas encore 118, donc le rebase n'apportait rien. Bon choix si l'une des PR partait d'une vieille base."
+          "why": "Cette règle aurait évité la panne. Mais chaque fusion périme les autres PR, qui repassent une par une : 40 fois 20 minutes, soit plus de 13 heures par jour. Bon choix avec quelques PR par jour."
         },
         {
-          "t": "Une file de merge, qui rejoue la CI sur l'état à venir de `main`",
+          "t": "Une file de merge, qui teste chaque PR avec celles qui la précèdent",
           "ok": true,
-          "why": "121 appelle `createBucket()` sans `region`. L'erreur n'existe que si les deux PR sont réunies, après 11 h 10. La file teste 121 par-dessus 118 et la refuse."
+          "why": "121 appelle `createBucket()` sans `region` : l'erreur n'existe qu'avec les deux PR réunies. La file teste cet état avant `main`. Elle teste plusieurs PR en même temps, donc elle tient le rythme de 40 par jour."
         },
         {
-          "t": "Un découpage strict, qui réserve chaque fichier à une seule des PR",
+          "t": "Un découpage plus strict, qui réserve chaque fichier à un seul agent",
           "ok": false,
-          "why": "C'est la règle de base d'une flotte, et elle était déjà respectée : les fichiers sont différents. Bon choix contre des conflits sur les mêmes lignes."
+          "why": "C'est la règle de base d'une flotte, et elle était respectée : les fichiers sont différents. Bon choix contre des conflits sur les mêmes lignes."
         }
       ],
-      "takeaway": "Vert séparément ne veut pas dire vert ensemble : teste l'état qui sera réellement fusionné, au moment de la fusion."
-    },
-    {
-      "id": "flotte-05",
-      "obj": [
-        "D8.1"
-      ],
-      "type": "multi",
-      "level": 2,
-      "stem": "Une flotte de 30 agents avance deux fois moins vite que prévu. Tu soupçonnes que des agents font le même travail en double. Tu as des traces étiquetées par unité et la liste des PR. Quels signaux confirmeraient ce soupçon ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Deux unités échouent sur le même test, à quelques minutes d'écart",
-          "ok": false,
-          "why": "Un même échec au même moment désigne une cause commune, comme un `main` cassé."
-        },
-        {
-          "t": "Deux unités écrivent les mêmes fichiers, à quelques minutes d'écart",
-          "ok": true,
-          "why": "Leurs périmètres se recouvrent : elles ont reçu ou pris la même portion de travail."
-        },
-        {
-          "t": "Une unité relance la même commande, avec les mêmes arguments",
-          "ok": false,
-          "why": "C'est une boucle dans une seule unité. Le remède est un critère de fin qu'elle peut atteindre."
-        },
-        {
-          "t": "Deux branches portent presque le même diff, sous deux titres",
-          "ok": true,
-          "why": "Le même problème a été résolu deux fois. C'est la preuve directe du doublon."
-        },
-        {
-          "t": "Une unité ouvre une PR cinq fois plus grosse que la médiane",
-          "ok": false,
-          "why": "C'est une dérive de périmètre. Le remède est une fiche plus précise et un check sur les fichiers modifiés."
-        }
-      ],
-      "takeaway": "Une panne de flotte se lit en comparant les unités entre elles, pas en regardant un agent seul."
+      "takeaway": "Vert séparément ne veut pas dire vert ensemble : teste l'état qui sera réellement fusionné. Quand les PR sont nombreuses, c'est le travail d'une file de merge."
     },
     {
       "id": "flotte-06",
@@ -294,38 +257,6 @@
         }
       ],
       "takeaway": "Beaucoup d'unités identiques et indépendantes : le plan va dans un script, pas dans une conversation."
-    },
-    {
-      "id": "flotte-08",
-      "obj": [
-        "D8.1"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Huit agents en worktree recodent des types partagés que tu as commités ce matin.\n\n- `git log -1` dans un worktree : « bump deps », hier\n- `git status` chez toi : « Your branch is ahead of 'origin/main' by 1 commit »\n- prochaine vague : 4 sur ton poste, 4 en sessions cloud\n\nQue changer pour que les 8 partent avec ces types ?",
-      "options": [
-        {
-          "t": "Régler `baseRef` sur `head`, et relancer la vague depuis ton commit",
-          "ok": false,
-          "why": "Cela suffirait sur ton poste : les worktrees partiraient de ton commit local. Mais une session cloud ne le voit pas. Bon choix si toute la vague tournait chez toi."
-        },
-        {
-          "t": "Fusionner les types par une PR, et faire un `git fetch` avant la vague",
-          "ok": true,
-          "why": "Ton commit n'a jamais quitté ton poste. Une fois dans `main`, il est dans la base commune, et le `git fetch` met à jour la copie locale d'où partent les worktrees."
-        },
-        {
-          "t": "Ajouter les types à `.worktreeinclude`, et recréer les huit worktrees",
-          "ok": false,
-          "why": "Ce fichier copie dans les worktrees ce que git ignore, comme un `.env` de test. Il ne fait rien pour une session cloud, et des types se versionnent."
-        },
-        {
-          "t": "Pousser ton commit sur une branche, et relancer la vague",
-          "ok": false,
-          "why": "Le commit devient visible partout, d'où la tentation. Mais les agents partent toujours de `main` : rien ne leur dit d'intégrer la branche. Bon choix pour montrer un brouillon."
-        }
-      ],
-      "takeaway": "Avant une vague, vérifie de quel commit part chaque agent : le contrat doit être dans la base commune, pas sur ton poste."
     },
     {
       "id": "flotte-09",

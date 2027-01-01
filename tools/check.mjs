@@ -89,7 +89,8 @@ async function checkModule(id) {
   let q; try { q = JSON.parse(fs.readFileSync(qf, 'utf8')); } catch (e) { return E(id, 'JSON du quiz : ' + e.message); }
   if ((q.cards || []).length < 8) E(id, 'au moins 8 flashcards'); for (const c of q.cards || []) if (!c.q || !c.a) E(id, 'flashcard sans q ou a');
   style(id + ' cartes', JSON.stringify(q.cards || []));
-  checkQuestions(id, q.questions || [], { min: 8, hors });
+  /* Une question par notion, sans quota : le plancher ne sert qu'à repérer un fichier tronqué. */
+  checkQuestions(id, q.questions || [], { min: 4, hors });
   for (const o of meta.objectives || []) if (!(q.questions || []).some((x) => x.obj?.includes(o))) E(id, `aucune question pour l'objectif ${o}`);
 }
 function checkExam(f) {

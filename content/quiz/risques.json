@@ -28,36 +28,14 @@
     },
     {
       "id": "risques-02", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent documentaire répond à des visiteurs anonymes, limités à 10 messages par minute. Voici la nuit de samedi, puis une nuit ordinaire :\n\n- visiteurs : 1 900, contre 2 000\n- messages : 2 100, contre 2 200\n- taille moyenne d'un message : 50 tokens, contre 60\n- tokens lus par Claude : 3 milliards, contre 100 millions\n\nQuel contrôle agit sur la cause ?",
+      "stem": "Un agent documentaire répond à des visiteurs anonymes, limités à 10 messages par minute. Voici la nuit de samedi, puis une nuit ordinaire :\n\n- messages : 6 000, contre 2 000\n- taille moyenne d'un message : 50 tokens, contre 60\n- tokens lus par Claude : 3 milliards, contre 100 millions\n\nQuel contrôle agit sur la cause principale ?",
       "options": [
-        {"t": "Un quota de messages par visiteur et par jour, tenu par la gateway", "ok": false, "why": "Presque chaque visiteur n'a envoyé qu'un message, et leur nombre n'a pas bougé. Bon contrôle contre un robot qui en envoie des milliers."},
+        {"t": "Un quota de messages par visiteur et par jour, tenu par la gateway", "ok": false, "why": "Trois fois plus de messages, cela attire l'œil. Mais les tokens ont été multipliés par 30 : revenir à 2 000 messages en laisserait encore un milliard. Bon contrôle contre un robot qui envoie des milliers de messages."},
         {"t": "Une taille maximale de message, vérifiée par un comptage de tokens", "ok": false, "why": "Les tokens explosent, donc on pense à borner l'entrée. Mais les messages font 50 tokens, moins que d'habitude. Bon contrôle contre un visiteur qui colle un document géant."},
         {"t": "Une limite de dépense mensuelle, sur un workspace réservé à l'agent", "ok": false, "why": "Elle arrête la facture, puis coupe l'agent pour tous les visiteurs, même ordinaires. Bon dernier recours, derrière un plafond plus proche de la source."},
-        {"t": "Un plafond de tours et de coût par demande, tenu par le harness", "ok": true, "why": "Divise : 1,4 million de tokens par message, contre 45 000. Ni le nombre ni la taille des messages n'ont grandi, donc c'est la boucle d'agent qui amplifie. Le plafond la borne."}
+        {"t": "Un plafond de tours et de coût par demande, tenu par le harness", "ok": true, "why": "Divise : 500 000 tokens par message, contre 50 000. Chaque demande coûte dix fois plus, alors qu'il n'y en a que trois fois plus. C'est la boucle d'agent qui amplifie, et le plafond la borne."}
       ],
-      "takeaway": "Contre un denial of wallet, divise la consommation par le nombre de demandes. Si une petite demande coûte très cher, borne chaque demande, pas leur nombre."
-    },
-    {
-      "id": "risques-03", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Une plateforme sert 80 clients dans la même organisation Claude. Le lundi matin, presque tous reçoivent des erreurs 429. En mars, doubler la limite n'a aidé que deux semaines. Trafic par minute :\n\n- client A : 6 requêtes, 600 000 tokens\n- les 79 autres réunis : 400 requêtes, 300 000 tokens\n\nQue mettre en place ?",
-      "options": [
-        {"t": "Un quota de requêtes par client, et un retry avec un délai croissant", "ok": false, "why": "Les autres clients envoient environ 5 requêtes chacun, le client A en envoie 6 : ce quota ne les distingue pas. Bon choix si un client envoyait des milliers de petites requêtes."},
-        {"t": "Un quota de tokens par client, et une file à part pour les gros volumes", "ok": true, "why": "Un seul client prend les deux tiers des tokens avec 6 requêtes. Un quota dans cette unité protège la part des autres, et son travail avance au rythme qu'on lui alloue."},
-        {"t": "Un rate limit plus élevé pour l'organisation, et une alerte à 80 %", "ok": false, "why": "C'est déjà fait : en mars, la place gagnée a été reprise en deux semaines. Bon choix quand tous les clients grandissent en même temps."},
-        {"t": "Une clé d'API par client, et un suivi de la dépense de chaque clé", "ok": false, "why": "Tu verrais mieux qui consomme, mais ces clés partagent le même rate limit. Bon choix pour attribuer les coûts ou révoquer l'accès d'un seul client."}
-      ],
-      "takeaway": "Un quota partagé, sans part réservée à chaque tenant, crée un risque de voisin bruyant (*noisy neighbor*). Compte la part de chacun dans l'unité qui s'épuise : le token."
-    },
-    {
-      "id": "risques-04", "obj": ["A5.3"], "type": "single", "level": 3,
-      "stem": "Un agent utilise un MCP server distant, autorisé par son URL exacte. Hier, sans aucun déploiement de ton côté, il a appelé `export_all`. Le fournisseur avait ajouté cet outil la veille, et personne chez toi ne l'avait relu. Quel contrôle aurait bloqué cet appel ?",
-      "options": [
-        {"t": "Activer des outils nommés sur ce serveur, et relire chaque ajout", "ok": true, "why": "Un serveur distant peut ajouter un outil à tout moment. Avec une liste figée, le nouvel outil reste inactif jusqu'à sa revue."},
-        {"t": "Autoriser les serveurs par URL dans les managed settings", "ok": false, "why": "C'est déjà le cas, et l'outil est arrivé par un serveur admis. Bon contrôle contre un serveur inconnu ajouté sur un poste."},
-        {"t": "Figer la version du modèle, et rejouer les evals avant de changer", "ok": false, "why": "L'outil est apparu chez le fournisseur du serveur, pas dans le modèle. Bon contrôle contre une dérive après une mise à jour."},
-        {"t": "Figer la version du serveur, et l'exécuter dans une sandbox", "ok": false, "why": "Ce serveur est distant : tu ne choisis ni sa version ni son exécution. Bon contrôle pour un MCP server local."}
-      ],
-      "takeaway": "Un MCP server distant change sans toi. Active des outils nommés, jamais « tout ce que le serveur propose »."
+      "takeaway": "Contre un denial of wallet, divise la consommation par le nombre de demandes. Si une petite demande coûte très cher, borne chaque demande avant d'en borner le nombre."
     },
     {
       "id": "risques-05", "obj": ["A5.3"], "type": "multi", "level": 2,
@@ -81,17 +59,6 @@
         {"t": "Mettre les dossiers en file d'attente, et former une équipe au tri manuel", "ok": false, "why": "Ce plan couvre quelques heures, et la panne de deux heures est déjà acceptée. Il ne remplace pas un modèle retiré. Bon plan pour un service qui ne peut pas s'arrêter."}
       ],
       "takeaway": "Vérifie que le plan B couvre le scénario énoncé : changer d'opérateur traite une panne, pas le retrait d'un modèle, qui demande un successeur évalué à l'avance."
-    },
-    {
-      "id": "risques-07", "obj": ["A5.3"], "type": "single", "level": 2,
-      "stem": "Un agent rédige des synthèses médicales. Un médecin les relit et en approuve 99,6 %. Un auditeur veut rayer cette relecture des contrôles. Le mois dernier, l'équipe a glissé 60 synthèses faussées dans la file, sans prévenir : le médecin en a arrêté 57. Une étude indépendante trouve une erreur dans 0,5 % des synthèses ordinaires. Que doit dire le registre des risques ?",
-      "options": [
-        {"t": "Contrôle testé : la relecture abaisse le risque résiduel, et le test sera refait", "ok": true, "why": "Un contrôle compte dans le résiduel s'il est en place et testé. Il arrête 95 % des erreurs glissées, et les synthèses sont rarement fausses, d'où ce taux d'approbation."},
-        {"t": "Validation machinale : la relecture devient un risque, et le résiduel reste au niveau brut", "ok": false, "why": "Un médecin qui valide sans lire n'arrêterait pas 57 erreurs sur 60. Bonne conclusion si le test en avait laissé passer la plupart."},
-        {"t": "Contrôle à prouver : la relecture comptera après six mois d'approbations stables", "ok": false, "why": "Un taux d'approbation stable montre que le médecin accepte, pas qu'il compare à la source. Une chute de ce taux serait en revanche une bonne alerte."},
-        {"t": "Contrôle partiel : la relecture comptera quand un second médecin signera chaque synthèse", "ok": false, "why": "Une seconde signature ne prouve rien de plus, et chacun peut compter sur l'autre. Utile quand une erreur isolée serait très grave."}
-      ],
-      "takeaway": "Un taux d'approbation ne prouve rien, ni dans un sens ni dans l'autre. Des erreurs glissées dans la file disent si la relecture compte."
     },
     {
       "id": "risques-08", "obj": ["A5.3"], "type": "single", "level": 3,

@@ -427,16 +427,12 @@
   }
  },
  "indices": {
-  "delegation-01": "pourquoi-raisonner-par-etape",
   "delegation-02": "ce-que-les-deux-veut-dire",
   "delegation-03": "les-cinq-criteres",
-  "delegation-04": "les-cinq-criteres",
   "delegation-05": "les-paliers-d-autonomie",
   "delegation-06": "decouper-un-processus-pas-a-pas",
-  "delegation-07": "choisir-la-repartition-qui-rapporte-le-plus",
   "delegation-08": "les-cinq-criteres",
-  "delegation-09": "les-paliers-d-autonomie",
-  "delegation-10": "les-paliers-d-autonomie"
+  "delegation-09": "les-paliers-d-autonomie"
  },
  "moqueries": [
   "Réponse tamponnée sans lire. Ça se voit.",

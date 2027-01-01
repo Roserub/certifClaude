@@ -151,70 +151,6 @@
    "takeaway": "Quand la résidence est la contrainte principale, on change de surface et on paie le prix en fonctionnalités."
   },
   {
-   "id": "conformite-04",
-   "obj": [
-    "A5.5"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Une société sous ZDR passe sa production à Claude Opus 5.6, après des evals réussies. Toutes les requêtes échouent avec une erreur 400 : ce modèle demande 30 jours de rétention. Un contrat interdit de conserver les données de ses clients. Quelle est la première chose à faire ?",
-   "options": [
-    {
-     "t": "Activer la rétention standard sur le workspace de production",
-     "ok": false,
-     "why": "Le service repartirait, mais les données des clients seraient conservées 30 jours. Bon choix pour un workspace de textes publics."
-    },
-    {
-     "t": "Appeler le même modèle par Amazon Bedrock, hors de l'accord",
-     "ok": false,
-     "why": "L'exigence de rétention vaut aussi sur Bedrock : les données y seraient gardées, et le contrat rompu de la même façon."
-    },
-    {
-     "t": "Retirer les noms et les numéros des requêtes avant de les renvoyer",
-     "ok": false,
-     "why": "L'exigence vient du modèle, pas du contenu : la même erreur reviendrait. Bon réflexe pour envoyer moins de données personnelles."
-    },
-    {
-     "t": "Revenir au modèle précédent, qui n'a pas cette exigence",
-     "ok": true,
-     "why": "Le service repart et le contrat reste tenu. L'éligibilité du nouveau modèle se demande ensuite à Anthropic."
-    }
-   ],
-   "takeaway": "La rétention exigée par un modèle se vérifie avant la migration, au même titre que la qualité."
-  },
-  {
-   "id": "conformite-05",
-   "obj": [
-    "A5.5"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Une plateforme range les documents de ses clients dans un seul index. Claude y cherche avec l'outil `search_documents(query, tenant_id)`. Voici une session du client Orion :\n\n- `tenant_id: \"orion\"`, 4 factures trouvées\n- `tenant_id: \"vega\"`, 6 contrats trouvés\n\nVega est un autre client. Quelle correction ferme cet accès ?",
-   "options": [
-    {
-     "t": "Limiter `tenant_id` à un `enum` des clients de la plateforme",
-     "ok": false,
-     "why": "Vega est un vrai client : sa valeur ferait partie de la liste, et l'appel passerait. Bon choix contre un identifiant inventé ou mal écrit."
-    },
-    {
-     "t": "Retirer `tenant_id` du schéma, et le lire dans la session",
-     "ok": true,
-     "why": "La session est celle d'Orion, mais l'appel demande Vega : c'est Claude qui a choisi. Ton code doit prendre le client dans l'identité vérifiée de l'utilisateur."
-    },
-    {
-     "t": "Créer un index par client, et ouvrir celui de `tenant_id`",
-     "ok": false,
-     "why": "L'index commun attire l'œil. Mais avec des index séparés, Claude choisirait encore lequel ouvrir, et `vega` ouvrirait celui de Vega. Bonne séparation si ton code fait ce choix."
-    },
-    {
-     "t": "Créer un workspace par client, avec sa propre clé d'API",
-     "ok": false,
-     "why": "Un workspace isole les fichiers, les lots et le cache chez Anthropic, pas ton index. Bon choix pour une limite ou une rétention propre à un client."
-    }
-   ],
-   "takeaway": "L'identifiant de tenant vient de la session, jamais du modèle. Séparer le stockage ne suffit pas si le modèle choisit encore où lire."
-  },
-  {
    "id": "conformite-06",
    "obj": [
     "A5.5"
@@ -290,30 +226,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un assistant de paie appelle la Messages API sous ZDR, avec `allowed_inference_geos` réduit à `us`. Un audit trouve pourtant les prompts complets de tous les clients sur un serveur au Canada, vieux de 90 jours. D'où viennent ces copies, le plus probablement ?",
+   "stem": "Sous ZDR, une application de paie remplace les noms par des étiquettes avant d'appeler Claude, puis remet les noms dans la réponse. La nuit, elle utilise la Batch API. Un audit trouve, hors de l'entreprise, des textes vieux de trois semaines, comme « Bulletin de Marie Lopez ». D'où viennent ces copies, le plus probablement ?",
    "options": [
     {
      "t": "Du prompt cache, qui garde les préfixes entre deux requêtes",
      "ok": false,
-     "why": "Le cache garde des représentations en mémoire pendant quelques minutes ou une heure, pas des textes pendant 90 jours."
+     "why": "Le cache s'efface au bout de quelques minutes ou d'une heure, pas de trois semaines. Et il ne contient que des étiquettes."
     },
     {
      "t": "Des lots de la Batch API, dont les résultats sont gardés",
      "ok": false,
-     "why": "L'assistant n'utilise que la Messages API, et un lot se garde 29 jours. À chercher si des traitements de nuit existaient."
+     "why": "Tentant : un lot se garde 29 jours, hors ZDR. Mais Claude n'a reçu que des étiquettes, et ces copies portent un vrai nom. Bonne piste si elles disaient « Bulletin de [PERSONNE_1] »."
     },
     {
      "t": "Des contenus signalés par les systèmes de sécurité d'Anthropic",
      "ok": false,
-     "why": "Cette exception existe, mais elle vise des cas signalés, pas les prompts de tous les clients."
+     "why": "Un contenu signalé peut être gardé jusqu'à deux ans, même sous ZDR. Mais Anthropic n'a vu passer que des étiquettes, pas « Marie Lopez »."
     },
     {
      "t": "Des traces envoyées par l'application à un outil d'observabilité",
      "ok": true,
-     "why": "C'est la copie que l'application crée elle-même. La ZDR et le lieu d'inférence ne disent rien de tes propres traces."
+     "why": "Le vrai nom n'est remis que dans l'application, après la réponse. La copie est donc partie de là, vers un service que la ZDR d'Anthropic ne couvre pas."
     }
    ],
-   "takeaway": "Fais l'inventaire des copies : traces, index, mémoire, outils tiers. Le modèle n'est qu'un endroit parmi d'autres."
+   "takeaway": "Pour savoir d'où vient une copie, regarde ce qu'elle contient. Nettoie aussi les traces : elles gardent souvent la réponse avec les vrais noms."
   },
   {
    "id": "conformite-09",
@@ -351,38 +287,6 @@
     }
    ],
    "takeaway": "Audit et minimisation se concilient en séparant métadonnées et contenu. La preuve vient du code qui voit l'action, pas du récit du modèle."
-  },
-  {
-   "id": "conformite-10",
-   "obj": [
-    "A5.5"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Un service remplace les noms et les IBAN avant d'appeler Claude. Son détecteur trouve 97 % des 4 000 données du test, dont 3 500 IBAN. Un audit relit une semaine de prompts :\n\n- IBAN en clair : 0\n- noms en clair, dans les messages : 190\n- noms en clair, dans les extraits du corpus : 20\n\nPar quoi commencer ?",
-   "options": [
-    {
-     "t": "Nettoyer les documents du corpus, au moment de les indexer",
-     "ok": false,
-     "why": "C'est un vrai trou, à fermer ensuite. Mais il pèse 20 noms sur 210 : les autres viennent des messages, que le détecteur lit déjà. À faire d'abord si les extraits dominaient."
-    },
-    {
-     "t": "Porter le test à 40 000 données, dans les mêmes proportions",
-     "ok": false,
-     "why": "Un test plus grand paraît plus fiable. Mais avec sept IBAN pour un nom, le score resterait proche de 97 % et cacherait le même défaut. Utile si le test ne comptait que quelques dizaines de cas."
-    },
-    {
-     "t": "Mesurer le recall sur les noms seuls, et revoir leur détection",
-     "ok": true,
-     "why": "Aucun IBAN ne fuit : les 3 % ratés sont donc surtout des noms. Soit près de 120 ratés sur 500, environ un sur quatre. Le score global le cachait, car le test est plein d'IBAN."
-    },
-    {
-     "t": "Masquer les valeurs pour de bon, sans table de correspondance",
-     "ok": false,
-     "why": "Masquer est plus strict que remplacer. Mais un nom que le détecteur ne voit pas ne serait ni remplacé, ni masqué. Bon choix si la table de correspondance posait un risque."
-    }
-   ],
-   "takeaway": "Un détecteur de PII s'évalue par type de donnée : le score global cache le type qui fuit, surtout quand un type facile remplit le test."
   },
   {
    "id": "identite-07",

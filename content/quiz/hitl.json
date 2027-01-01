@@ -75,35 +75,25 @@
       "takeaway": "Avant de placer un gate, cherche à rendre l'action réversible. Le délai d'annulation doit dépasser le temps qu'il faut pour voir l'erreur."
     },
     {
-      "id": "hitl-03", "obj": ["D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, une équipe demande l'accord d'une personne dans `canUseTool` pour l'outil `mcp__billing__refund`, fourni par un prestataire. En production, des remboursements partent sans aucune demande. La configuration contient `allowedTools: [\"mcp__billing__*\"]`. Elle charge aussi les settings de chaque filiale, qui y ajoute ses propres règles `allow`. Quel changement garantit que chaque remboursement passe par une personne ?",
-      "options": [
-        {"t": "Retirer `mcp__billing__*` de `allowedTools`, et garder `canUseTool`", "ok": false, "why": "Une règle `allow` d'une filiale approuverait encore l'outil avant `canUseTool`. Suffisant si `allowedTools` était la seule source de règles."},
-        {"t": "Fixer `settingSources` à `[]`, et garder le contrôle dans `canUseTool`", "ok": false, "why": "`allowedTools` approuverait toujours l'outil d'avance. Nécessaire quand l'agent travaille sur un dépôt inconnu."},
-        {"t": "Déplacer la demande d'accord dans un hook `PreToolUse`", "ok": true, "why": "Le hook passe avant toutes les règles, d'où qu'elles viennent, et voit chaque appel. Une règle d'autorisation tranche avant `canUseTool`."},
-        {"t": "Déplacer la demande d'accord dans une elicitation du MCP server", "ok": false, "why": "Le contrôle dépendrait alors du serveur d'un prestataire. L'elicitation sert à un serveur qui a besoin d'une précision."}
-      ],
-      "takeaway": "`canUseTool` passe en dernier. Une règle qui doit voir chaque appel va dans un hook `PreToolUse`."
-    },
-    {
-      "id": "hitl-04", "obj": ["A5.4"], "type": "multi", "level": 3, "stem": "Journal d'un paiement préparé par un agent :\n\n- lundi 9 h : demande de 900 euros vers le compte 4417\n- lundi 11 h : accord du relecteur\n- mardi 15 h : lecture d'un avenant reçu par e-mail\n- jeudi 9 h : paiement de 900 euros vers le compte 8032\n\nQuelles mesures auraient évité cet incident ? Choisis deux réponses.",
+      "id": "hitl-04", "obj": ["A5.4"], "type": "multi", "level": 3, "stem": "Journal du paiement d'une facture, préparé par un agent :\n\n- lundi 9 h : demande de 900 euros vers le compte 4417\n- lundi 11 h : accord du relecteur\n- mardi 15 h : lecture d'un avenant reçu par e-mail\n- jeudi 9 h : paiement de 900 euros vers le compte 8032\n\nQuelles mesures auraient évité cet incident ? Choisis deux réponses.",
       "options": [
         {"t": "Montrer au relecteur le compte habituel du fournisseur, à côté du compte proposé", "ok": false, "why": "Cet écran aide à repérer un compte inconnu. Mais lundi à 11 h, la demande portait encore le compte 4417 : le relecteur n'aurait rien vu. Bonne mesure contre une demande fausse dès le départ."},
         {"t": "Lier l'accord à une empreinte des paramètres, recalculée avant le paiement", "ok": true, "why": "Le compte a changé entre l'accord et le paiement. Une autre valeur donne une autre empreinte : l'accord de lundi ne vaut plus, et il faut en redemander un."},
         {"t": "Faire expirer l'accord au bout de cinq jours, puis en demander un nouveau", "ok": false, "why": "Un accord qui vieillit est un vrai risque. Mais le paiement part trois jours après l'accord, donc avant l'échéance. Bonne mesure contre une demande oubliée."},
         {"t": "Faire exécuter par le service de paiement la demande enregistrée avec l'accord", "ok": true, "why": "Le service paie ce que le relecteur a vu, soit le compte 4417. Ce que l'agent lit ou modifie ensuite ne change plus rien à l'action approuvée."},
-        {"t": "Vérifier avant l'exécution que la facture n'a pas déjà été réglée", "ok": false, "why": "Revérifier l'état du système est un bon réflexe après trois jours. Mais la facture n'était pas réglée, donc le contrôle passe. Bonne mesure contre un double paiement."}
+        {"t": "Vérifier, au moment de payer, que la facture a bien reçu un accord", "ok": false, "why": "C'est le contrôle que beaucoup d'équipes écrivent en premier. Mais la facture a un accord, celui de lundi : le contrôle passe. Il suffit quand rien ne peut changer après l'accord."}
       ],
-      "takeaway": "Un accord vaut pour des paramètres exacts. Au moment d'exécuter, ce sont eux qui comptent, pas ceux que l'agent envoie."
+      "takeaway": "Un accord vaut pour des paramètres exacts. Avant d'exécuter, ne demande pas seulement s'il existe un accord : compare ce qui a été approuvé à ce qui va partir."
     },
     {
-      "id": "hitl-05", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un gate affiche 99,5 % d'accords sur 8 000 demandes par mois, avec un temps de décision médian de 2 secondes. Un responsable y voit un agent fiable. Un autre y voit des relecteurs qui ne lisent plus. Quelle démarche les départage ?",
+      "id": "hitl-05", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Des relecteurs valident les demandes d'un agent, 8 000 par mois. Ils en acceptent 99,5 %, le plus souvent en 2 secondes. Chaque demande tient en une ligne. En un an, la comptabilité n'a trouvé que deux erreurs parmi les demandes acceptées. Comment savoir si les relecteurs lisent encore ?",
       "options": [
-        {"t": "Imposer 30 secondes d'attente avant d'activer le bouton d'accord", "ok": false, "why": "L'attente freine les clics, sans prouver que quelqu'un lit. Elle ne dit rien non plus de la fiabilité de l'agent."},
-        {"t": "Remplacer les cas mécaniques par une règle, puis recompter les accords", "ok": false, "why": "Le volume baisse, mais un taux élevé resterait ambigu. Bon remède une fois la fatigue établie."},
-        {"t": "Glisser dans la file des demandes fautives, sans effet réel, et compter les refus", "ok": true, "why": "On connaît la bonne décision pour ces cas. Des erreurs acceptées montrent que le gate n'est plus lu."},
-        {"t": "Faire relire les actions refusées ce mois-ci par un second relecteur", "ok": false, "why": "Les refus sont justement les cas qui ont été lus. Bonne démarche pour savoir si les relecteurs refusent trop."}
+        {"t": "Bloquer le bouton d'accord pendant 30 secondes, puis voir si le taux baisse", "ok": false, "why": "L'attente freine les clics, mais n'oblige pas à lire. Et le taux resterait ambigu : 99 % d'accords peut venir d'un bon agent ou de clics automatiques."},
+        {"t": "Faire rejuger 500 demandes acceptées par une autre équipe, à l'aveugle", "ok": false, "why": "Bonne méthode pour mesurer la qualité de l'agent. Mais avec si peu d'erreurs, ces 500 demandes n'en contiendraient sans doute aucune. Tu ne saurais toujours pas si une erreur serait vue."},
+        {"t": "Mêler à la file des demandes fautives, sans effet réel, et compter les refus", "ok": true, "why": "Tu connais la bonne décision pour ces cas. Si les relecteurs les acceptent, ils ne lisent plus. Ni le taux, ni 2 secondes pour une seule ligne ne permettent de le dire."},
+        {"t": "Vérifier avec un responsable que les 40 refus du mois étaient justifiés", "ok": false, "why": "Un refus montre qu'une demande a été lue. Il ne dit rien des 7 960 autres. Bonne démarche pour savoir si les relecteurs refusent trop."}
       ],
-      "takeaway": "Un taux d'accord élevé est ambigu ; des cas témoins disent si le gate est encore lu."
+      "takeaway": "Un taux d'accord élevé est ambigu. Quand les vraies erreurs sont rares, glisses-en de fausses dans la file : tu sauras si le gate les arrête."
     },
     {
       "id": "hitl-06", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Un agent de conformité, écrit avec l'Agent SDK, prépare une déclaration qu'un juriste doit approuver. La réponse arrive entre dix minutes et deux jours plus tard. Aujourd'hui, `canUseTool` attend, et chaque redéploiement du service fait perdre les demandes en cours. Quelle conception convient ?",
@@ -114,16 +104,6 @@
         {"t": "Un hook `PostToolUse` qui prévient le juriste, avec une annulation possible", "ok": false, "why": "La déclaration serait envoyée avant l'accord. Bon choix pour une action réversible, relue après coup."}
       ],
       "takeaway": "Une attente longue s'enregistre : on suspend la session, le processus s'arrête, puis on reprend."
-    },
-    {
-      "id": "hitl-07", "obj": ["D7.1"], "type": "single", "level": 2, "stem": "Dans une session Managed Agents, ton application envoie une confirmation pour chaque tool call, après l'avis d'un opérateur. Bilan du jour :\n\n- `pay`, en `always_ask` : 40 envois, aucune erreur\n- `search`, en `auto` : 300 envois, 288 en erreur 400\n- `export`, en `auto` : 25 envois, 19 en erreur 400\n\nQue corriger ?",
-      "options": [
-        {"t": "Confirmer les appels de `pay`, et ignorer ceux des outils en `auto`", "ok": false, "why": "Presque toutes les erreurs disparaîtraient. Mais 12 envois pour `search` et 6 pour `export` ont été acceptés : ces appels attendaient une réponse. Bon choix si ces outils étaient en `always_allow`."},
-        {"t": "Confirmer avec l'identifiant du bloc `tool_use`, et non celui de l'événement", "ok": false, "why": "Un mauvais identifiant donnerait bien des erreurs. Mais les 40 envois pour `pay` passent avec celui d'aujourd'hui : c'est l'identifiant de l'événement qui est attendu."},
-        {"t": "Renvoyer les confirmations en erreur, après un délai croissant", "ok": false, "why": "Quelques envois passent et d'autres non, comme dans une panne passagère. Mais une erreur 400 signale une requête invalide, qui échouera encore. Bon choix pour une erreur 429 ou 529."},
-        {"t": "Confirmer les appels dont l'événement porte `evaluated_permission: \"ask\"`", "ok": true, "why": "En `auto`, le serveur juge chaque appel : 18 attendaient ton avis, les 307 autres non. Ce champ dit lesquels. Confirmer un appel qui n'attend rien renvoie une erreur 400."}
-      ],
-      "takeaway": "Réponds à la permission évaluée par le serveur, pas à la politique que tu as configurée."
     },
     {
       "id": "hitl-08", "obj": ["A5.4"], "type": "multi", "level": 2, "stem": "Un agent met à jour 3 000 fiches produit. Un changement de prix attend l'accord d'un responsable, car une erreur de 0,5 % a coûté 40 000 euros en mars. Journal :\n\n- lundi 9 h : accord demandé pour la fiche 212\n- mercredi 10 h : accord donné, au retour de congé du responsable\n- mercredi 10 h 01 : début de la fiche 213\n\nComment réduire l'attente sans affaiblir le contrôle ? Choisis deux réponses.",
@@ -137,16 +117,6 @@
       "takeaway": "Pour réduire l'attente, laisse avancer ce qui ne dépend pas de la décision, et escalade. Un silence reste un refus."
     },
     {
-      "id": "hitl-09", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Un agent passe une commande approuvée de 12 000 euros. Un opérateur l'interrompt, puis le relance. Le fournisseur livre deux fois. Le journal montre :\n\n- 14 h 02 : `create_order` part, aucune réponse reçue\n- 14 h 05 : `list_orders` ne trouve aucune commande\n- 14 h 06 : `create_order` réussit\n\nQuelle mesure aurait évité le doublon ?",
-      "options": [
-        {"t": "Redemander l'accord de l'opérateur avant de relancer la commande", "ok": false, "why": "Il déciderait avec ce que l'agent sait : aucune réponse, et une liste vide. Il dirait donc oui. Bonne mesure si le montant ou le fournisseur avait changé depuis le premier accord."},
-        {"t": "Envoyer la commande avec une idempotency key, gardée à la reprise", "ok": true, "why": "Le premier appel a abouti, mais la commande n'était pas encore visible à 14 h 05. Avec la même clé, le fournisseur reconnaît l'opération et ne crée rien de plus."},
-        {"t": "Lier l'accord à une empreinte des paramètres exacts de la commande", "ok": false, "why": "Les deux appels ont les mêmes paramètres, donc la même empreinte : le second passe. Bonne mesure contre un montant ou un compte modifié après l'accord."},
-        {"t": "Vérifier l'état réel chez le fournisseur avant de relancer l'appel", "ok": false, "why": "C'est le bon réflexe, et l'agent l'a eu à 14 h 05 : la liste était vide, car la commande est apparue plus tard. Cela suffirait si le fournisseur affichait chaque commande aussitôt."}
-      ],
-      "takeaway": "Vérifier avant de relancer réduit le risque, sans le fermer : l'état lu peut être en retard. L'idempotency key tient même quand la vérification se trompe."
-    },
-    {
       "id": "hitl-10", "obj": ["A5.4"], "type": "single", "level": 2, "stem": "Un relecteur approuve les virements préparés par un agent. Son écran affiche le montant, l'IBAN et l'explication de l'agent. En mars, 9 400 euros partent chez un fraudeur. L'explication disait : « IBAN du fournisseur, confirmé page 2 de la facture ». Le vrai fournisseur n'a jamais écrit cette page. Quelle mesure ajouter d'abord ?",
       "options": [
         {"t": "Montrer la page 2 de la facture, avec le passage utile surligné", "ok": false, "why": "Une preuve avec sa source aide souvent. Ici, la page existe et dit bien ce que l'agent rapporte : elle rassurerait le relecteur. Bon ajout quand le document est sûr et que l'agent peut mal le lire."},
@@ -155,16 +125,6 @@
         {"t": "Montrer les comptes déjà payés à ce fournisseur par l'entreprise", "ok": true, "why": "La facture est fausse, donc rien de ce qui en vient ne peut alerter. Ton code lit l'historique ailleurs, dans la comptabilité, et un compte jamais payé saute aux yeux."}
       ],
       "takeaway": "Quand la source est piégée, l'extrait, la relecture et l'explication le sont aussi. Montre à l'humain un fait calculé par ton code, à partir d'une autre source."
-    },
-    {
-      "id": "hitl-11", "obj": ["A5.4", "D7.1"], "type": "single", "level": 3, "stem": "Avec l'Agent SDK, un hook `PreToolUse` demande l'accord d'une personne avant `mcp__crm__delete_contact`. Hier, 400 contacts ont disparu sans aucune demande :\n\n- Bash : `python sync.py`, un script écrit par l'agent\n- CRM : 400 suppressions avec la clé de l'agent\n\nL'agent crée aussi des contacts par script, chaque jour. Un hook se livre en une heure. Le CRM, tenu par une autre équipe, demande quinze jours. Quel changement empêche que cela recommence ?",
-      "options": [
-        {"t": "Étendre le hook à Bash, et y chercher `DELETE` et l'adresse du CRM", "ok": false, "why": "Prêt en une heure, donc tentant. Mais la commande vue par le hook est `python sync.py` : rien à y trouver. Bon complément contre un appel écrit en clair dans la commande."},
-        {"t": "Confier l'accord à `canUseTool`, appelé pour Bash comme pour le CRM", "ok": false, "why": "`canUseTool` passe en dernier et verrait, lui aussi, seulement `python sync.py`. Il convient quand une personne est présente et que l'outil nomme l'action."},
-        {"t": "Faire vérifier par le CRM une preuve d'accord avant de supprimer", "ok": true, "why": "Script, outil MCP ou subagent, tout finit dans le CRM. Le contrôle y porte sur l'effet, quel que soit le nom de la commande. Quinze jours d'attente valent mieux qu'un hook aveugle."},
-        {"t": "Remplacer la clé CRM de l'agent par une clé limitée à la lecture", "ok": false, "why": "Plus aucune suppression ne passerait, mais l'agent ne pourrait plus créer de contacts, ce qu'il fait chaque jour. Ce serait le meilleur choix pour un agent qui ne fait que consulter."}
-      ],
-      "takeaway": "Un gate posé sur un outil laisse les autres chemins ouverts. Contrôle l'effet, dans le service qui agit, même si c'est plus long à livrer."
     }
   ]
 }

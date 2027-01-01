@@ -71,71 +71,6 @@
    "takeaway": "Une erreur utile dit comment corriger. Quand rien n'est à corriger, elle dit de ne pas insister."
   },
   {
-   "id": "tools-04",
-   "obj": [
-    "D1.4"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Pendant que deux outils s'exécutent, l'utilisateur ajoute un commentaire. Ton harness renvoie la réponse de Claude, puis un message `user` de trois blocs :\n\n- `text` : « Ignore la région de test »\n- `tool_result` pour `toolu_01`\n- `tool_result` pour `toolu_02`, `is_error: true`\n\nL'API répond 400 : `tool_use ids were found without tool_result blocks immediately after: toolu_01, toolu_02`. Que corriger ?",
-   "options": [
-    {
-     "t": "Renvoyer la réponse de Claude en entier, blocs `tool_use` compris",
-     "ok": false,
-     "why": "Règle juste, mais déjà respectée : l'API cite les deux `tool_use`, donc elle les a reçus. Ce serait la cause si elle trouvait des résultats sans appel."
-    },
-    {
-     "t": "Placer le commentaire après les deux résultats, dans ce message",
-     "ok": true,
-     "why": "Les deux résultats sont là, avec les bons identifiants. Le mot qui compte est `immediately` : le commentaire s'intercale entre les appels et leurs résultats, qui doivent venir en tête."
-    },
-    {
-     "t": "Retirer `is_error`, et décrire l'échec dans le texte du résultat",
-     "ok": false,
-     "why": "Le bloc en erreur attire l'œil, mais l'API rejette aussi `toolu_01`, qui a réussi. `is_error: true` est la bonne façon de signaler un échec."
-    },
-    {
-     "t": "Reprendre dans chaque résultat le `tool_use_id` de son appel",
-     "ok": false,
-     "why": "Le message d'erreur y fait penser. Mais les deux résultats portent déjà les identifiants que l'API cite. Ce serait la cause si l'un des deux différait."
-    }
-   ],
-   "takeaway": "Un seul message `user` : tous les `tool_result` en tête, un par appel, le texte après."
-  },
-  {
-   "id": "tools-05",
-   "obj": [
-    "A3.1",
-    "D1.4"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent contrôle les notes de frais de 80 employés. Il appelle `get_expenses` pour chacun, reçoit environ 2 000 tokens à chaque fois, et rend la liste des dépassements du plafond mensuel. La fenêtre se remplit et le coût explose. Quelle évolution retire le plus de tokens du contexte ?",
-   "options": [
-    {
-     "t": "Les appels parallèles : les 80 demandes partent dans une seule réponse",
-     "ok": false,
-     "why": "Le délai baisse, mais les 160 000 tokens de résultats entrent toujours dans le contexte. Bon choix si l'attente était le problème."
-    },
-    {
-     "t": "Le context editing : l'API efface les résultats déjà lus",
-     "ok": false,
-     "why": "Chaque résultat entre d'abord dans le contexte, puis en sort. Bon choix quand Claude doit lire lui-même chaque résultat."
-    },
-    {
-     "t": "Le tool search : seules les définitions utiles sont chargées",
-     "ok": false,
-     "why": "L'agent n'a qu'un outil, et ce sont les résultats qui pèsent. Bon choix pour un catalogue de plusieurs dizaines d'outils."
-    },
-    {
-     "t": "Le programmatic tool calling : un script lit les résultats et rend la liste",
-     "ok": true,
-     "why": "La règle est une simple comparaison. Les résultats bruts vont au script, et Claude ne lit que la synthèse."
-    }
-   ],
-   "takeaway": "Beaucoup d'appels et des résultats jetables : le script lit, Claude reçoit la synthèse."
-  },
-  {
    "id": "tools-07",
    "obj": [
     "D1.4"
@@ -200,68 +135,36 @@
    "takeaway": "Deux outils voisins : écris ce qui les sépare. Si rien ne les sépare, garde-en un seul."
   },
   {
-   "id": "tools-10",
-   "obj": [
-    "D1.4"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un assistant interne a 180 outils, et une demande en appelle quatre au plus.\n\n- contexte moyen : 35 000 tokens de définitions, 24 000 de résultats, 3 000 d'échanges\n- une demande sur six part vers le mauvais outil\n- les 60 outils les moins appelés servent à la clôture trimestrielle\n\nQue changer pour réduire à la fois le coût et ces erreurs ?",
-   "options": [
-    {
-     "t": "Retirer les 60 outils les moins appelés, puis rejouer les evals",
-     "ok": false,
-     "why": "Retirer est le premier geste d'une revue. Mais ces 60 outils servent à la clôture, et il en resterait 120 sous les yeux de Claude. Bon choix pour des outils sans aucun appel utile."
-    },
-    {
-     "t": "Différer les définitions, que Claude cherchera selon la demande",
-     "ok": true,
-     "why": "Les définitions sont le plus gros poste, et 180 outils visibles dépassent de loin les 30 à 50 où le choix se dégrade. Tool search agit sur les deux, sans perdre d'outil."
-    },
-    {
-     "t": "Limiter chaque résultat aux champs utiles, avec une pagination",
-     "ok": false,
-     "why": "24 000 tokens de résultats, le gain est réel. Mais Claude choisirait toujours entre 180 outils. Bon premier geste si les résultats dominaient et que le choix était juste."
-    },
-    {
-     "t": "Réécrire les descriptions, avec les cas où ne pas appeler l'outil",
-     "ok": false,
-     "why": "De meilleures descriptions aident à choisir, mais elles allongent encore les 35 000 tokens relus à chaque appel. Bon remède pour deux outils voisins dans un petit catalogue."
-    }
-   ],
-   "takeaway": "Gros catalogue, petite part utile par demande : diffère les définitions avec tool search. Le filtrage des résultats et la compaction allègent d'autres postes."
-  },
-  {
    "id": "tools-11",
    "obj": [
     "A3.1"
    ],
    "type": "single",
    "level": 3,
-   "stem": "Quatre agents partagent un system prompt et l'outil `get_container`, que ton équipe maintient. Deux réponses de l'outil :\n\n- Le Havre : `\"arrivee\": \"03/04/2026\"`. Un agent annonce le 4 mars, le navire arrive le 3 avril\n- New York : `\"arrivee\": \"04/18/2026\"`. Un agent annonce le 18 avril, à raison\n\nQuelle correction choisir ?",
+   "stem": "Quatre agents d'astreinte utilisent `get_latency`, un outil écrit par ton équipe. Deux réponses de ce matin :\n\n- paiement : `\"latency\": 0.8`. L'agent écrit « 0,8 ms, tout va bien », alors que les clients attendaient près d'une seconde\n- recherche : `\"latency\": 120`. L'agent écrit « 120 ms », à raison\n\nQuelle correction choisir ?",
    "options": [
     {
-     "t": "Écrire dans le system prompt commun que les dates sont au format jour/mois",
+     "t": "Préciser dans la description de l'outil que la latence est en secondes",
      "ok": false,
-     "why": "Une seule édition pour quatre agents, c'est tentant. Mais New York écrit le mois en premier : la règle serait fausse pour lui. Bon choix pour un document extérieur qui suit une seule convention."
+     "why": "Une seule édition pour quatre agents, c'est tentant. Mais le service de recherche répond en millisecondes : 120 deviendrait deux minutes. Acceptable si tous les services utilisaient la même unité."
     },
     {
-     "t": "Renvoyer chaque date en AAAA-MM-JJ, avec l'heure et le fuseau du port",
+     "t": "Convertir la latence en millisecondes, et nommer le champ `latency_ms`",
      "ok": true,
-     "why": "Le même champ mélange deux conventions : aucune consigne de lecture ne peut être juste partout. L'outil est à toi, donc tu convertis à la source, une fois pour les quatre agents."
+     "why": "Le même champ mélange secondes et millisecondes : aucune consigne de lecture n'est juste partout. L'outil est à toi, donc ton code convertit à la source, une fois pour les quatre agents."
     },
     {
-     "t": "Préciser le format jour/mois dans la description de l'outil partagé",
+     "t": "Ajouter un outil de conversion, que Claude appelle avant de conclure",
      "ok": false,
-     "why": "La description suit bien l'outil partout. Mais elle annoncerait un format que New York ne respecte pas. Acceptable si toutes les dates suivaient la même convention."
+     "why": "Sortir un calcul du modèle est un bon réflexe. Mais Claude devrait d'abord savoir que `0.8` est en secondes, et rien ne le lui dit. Bon choix si l'unité était connue et le calcul délicat."
     },
     {
-     "t": "Demander à Claude de signaler les dates ambiguës, pour les faire confirmer",
+     "t": "Demander à Claude de signaler les valeurs douteuses, pour les faire confirmer",
      "ok": false,
-     "why": "Prudent, mais quelqu'un devrait confirmer à la main ce que ton code peut convertir. Bon choix si la source était extérieure et sans convention connue."
+     "why": "Prudent, mais 0,8 ms n'a pas paru douteux à l'agent, et une personne vérifierait ce que ton code sait déjà. Bon choix si la source était extérieure et sans convention connue."
     }
    ],
-   "takeaway": "Si la valeur ambiguë sort de ton outil, corrige l'outil : une consigne de lecture laisse le défaut en place, et casse dès que le format varie."
+   "takeaway": "Si la valeur ambiguë sort de ton outil, corrige l'outil : une consigne de lecture laisse le défaut en place, et casse dès que l'unité varie."
   },
   {
    "id": "tools-12",
@@ -295,39 +198,6 @@
     }
    ],
    "takeaway": "Tous les résultats d'un tour partent ensemble, un par appel. Répartis sur plusieurs messages, ils poussent Claude à ne plus grouper ses appels."
-  },
-  {
-   "id": "tools-13",
-   "obj": [
-    "D1.4",
-    "A3.1"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent d'exploitation n'a qu'un outil, Bash, dans une sandbox. La sécurité veut donner son accord avant chaque redémarrage en production, sans ralentir le reste. Les logs du mois :\n\n- 800 lectures et suites de tests\n- 41 `systemctl restart api`\n- 9 `./deploy.sh api`, qui relance aussi le service\n\nQue changer ?",
-   "options": [
-    {
-     "t": "Créer un outil `restart_service(name)` à approuver, et ôter ce droit à Bash",
-     "ok": true,
-     "why": "Deux commandes différentes redémarrent le service : c'est l'action qu'il faut isoler, pas son texte. L'outil dédié attend un accord, Bash perd ce droit, et le reste file dans la sandbox."
-    },
-    {
-     "t": "Demander un accord pour les commandes Bash qui contiennent `restart`",
-     "ok": false,
-     "why": "Simple, et 41 cas sur 50 seraient vus. Mais `./deploy.sh api` redémarre sans contenir ce mot. Acceptable si l'accord n'était qu'un confort, pas une exigence de sécurité."
-    },
-    {
-     "t": "Demander un accord pour Bash, sauf pour une allowlist de lectures",
-     "ok": false,
-     "why": "Aucun redémarrage n'échapperait au contrôle, scripts compris. Mais les suites de tests attendraient aussi, et le reste ne doit pas ralentir. Bon choix si l'agent ne faisait que lire."
-    },
-    {
-     "t": "Enregistrer les commandes Bash, et faire relire les redémarrages chaque soir",
-     "ok": false,
-     "why": "Rien ne ralentit, mais la relecture arrive après coup, et l'accord est demandé avant. Bon choix pour une action réversible qu'il suffit de tracer."
-    }
-   ],
-   "takeaway": "Une action à approuver mérite son propre outil, et Bash doit perdre le droit de la faire. Filtrer le texte d'une commande laisse passer les scripts."
   }
  ]
 }

@@ -20,12 +20,12 @@
   "questions": [
     {
       "id": "evals-01", "obj": ["A4.1"], "type": "single", "level": 2,
-      "stem": "Un agent de support traite les remboursements. Sa suite d'evals note le texte des réponses : 96 %. En production, 4 % des clients concernés, de tous les profils, écrivent qu'ils n'ont rien reçu. L'équipe compare dix de leurs dossiers à dix dossiers sans plainte :\n\n- même appel à `refund`, au bon montant, avec `ok` en retour\n- même réponse finale, sans erreur\n\nQuel contrôle, ajouté à la suite, aurait vu la panne ?",
+      "stem": "Un agent de support traite les remboursements. Sa suite d'evals note le texte des réponses : 96 %. En production, 4 % des clients concernés écrivent qu'ils n'ont rien reçu. L'équipe compare dix de leurs dossiers à dix dossiers sans plainte :\n\n- même appel à `refund`, au bon montant, avec `ok` en retour\n- même réponse finale, sans erreur\n\nQuel contrôle, ajouté à la suite, aurait vu la panne ?",
       "options": [
         {"t": "Le retour de l'outil `refund`, lu dans chaque transcript et comparé à la réponse", "ok": false, "why": "Lire l'outil plutôt que le texte est un bon réflexe. Mais les dossiers en panne ont eux aussi `ok` en retour, donc ce contrôle reste vert. Bon choix si l'agent annonçait un succès après une erreur."},
         {"t": "La constance de l'agent, avec cinq essais par dossier qui doivent tous réussir", "ok": false, "why": "Une panne dans 4 % des cas fait penser à un agent instable. Mais l'appel et le texte sont les mêmes partout : cinq essais notés ainsi passeraient cinq fois. Bon choix si les réponses variaient."},
         {"t": "Les paiements présents en base après l'essai, comparés à ce que dit la réponse", "ok": true, "why": "Les transcripts sont identiques, et les résultats diffèrent : la trace ne peut pas montrer la panne. Il faut lire l'outcome, l'état final du système de paiement, et le comparer à l'annonce."},
-        {"t": "La réussite de chaque profil de clients, comparée à un minimum fixé par profil", "ok": false, "why": "Une moyenne de 96 % peut cacher un groupe en difficulté. Ici, les plaintes viennent de tous les profils. Bon choix si elles venaient d'une seule langue ou d'un seul type de client."}
+        {"t": "Les dix dossiers en panne, ajoutés au lot de test avec leur réponse attendue", "ok": false, "why": "C'est la réaction naturelle, et ces cas ont leur place dans le lot. Mais leur réponse est la même que dans les dossiers sains : notée sur le texte, elle passerait. Bon choix si le texte était faux."}
       ],
       "takeaway": "Pour un agent qui agit, note l'état qu'il laisse. Un appel d'outil réussi dans la trace ne prouve pas que l'effet a eu lieu."
     },
@@ -86,17 +86,6 @@
       "takeaway": "Une action irréversible a un gate à tolérance zéro et un contrôle imposé par le code. Une meilleure moyenne ne rachète pas un seul cas."
     },
     {
-      "id": "evals-07", "obj": ["A4.1", "D5.1"], "type": "single", "level": 2,
-      "stem": "Un assistant documentaire aide les agents d'une mairie. Sa suite mesure l'exactitude sur 100 questions tirées du corpus, et la fidélité de chaque phrase au passage cité : 96 % et 98 %. Pourtant, 8 % des réponses sont contestées. Presque toutes portent sur des démarches transférées à la région : l'assistant décrit alors, fidèlement, la démarche municipale la plus proche. Quelle métrique ajouter en premier ?",
-      "options": [
-        {"t": "La part des questions hors corpus où l'assistant s'abstient", "ok": true, "why": "La suite ne contient que des questions qui ont une réponse. Personne ne mesure ce que fait l'assistant quand il n'y en a pas."},
-        {"t": "La part des affirmations soutenues par le passage cité", "ok": false, "why": "Elle est déjà mesurée, à 98 %, et ces réponses décrivent fidèlement leur source. Bonne métrique quand la citation ne dit pas ce que dit la phrase."},
-        {"t": "La part des passages utiles parmi les dix premiers résultats", "ok": false, "why": "Aucun passage utile n'existe pour ces questions. Bonne métrique quand la réponse est dans le corpus et que le moteur la manque."},
-        {"t": "La part des réponses tirées de la dernière version du document", "ok": false, "why": "Les fiches municipales sont justes, elles répondent à une autre question. Bonne métrique quand un ancien tarif reste dans l'index."}
-      ],
-      "takeaway": "Une suite faite seulement de questions qui ont une réponse ne voit jamais l'assistant répondre à côté : mesure aussi l'abstention."
-    },
-    {
       "id": "evals-08", "obj": ["D5.1"], "type": "single", "level": 2,
       "stem": "Un agent de conciliation comptable réussit 90 % de ses essais, et ses échecs sont indépendants les uns des autres. Chaque client le lance une fois par jour ouvré. Le directeur demande quelle part des clients passera une semaine de cinq jours sans voir une seule erreur. Quel chiffre lui donner ?",
       "options": [
@@ -106,17 +95,6 @@
         {"t": "66 %, la probabilité que quatre essais de suite réussissent", "ok": false, "why": "0,9 puissance 4 = 0,66, mais la semaine compte cinq jours. Bon chiffre pour un client qui travaille quatre jours."}
       ],
       "takeaway": "Une réussite suffit : pass@k. Il faut réussir à chaque fois : pass^k."
-    },
-    {
-      "id": "evals-09", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Une suite de 400 cas tourne chaque nuit. Mardi, son score tombe de 97 % à 89 %, sans changement de code. Les 32 échecs de plus :\n\n- ils tombent entre 2 h et 3 h, pendant les gros batchs de l'entreprise\n- leur transcript contient la question, et rien après\n- rejoués à 9 h, 31 réussissent\n\nQue changer dans la suite ?",
-      "options": [
-        {"t": "Élargir la marge du gate, d'après les écarts mesurés d'une nuit à l'autre", "ok": false, "why": "Une chute sans changement de code ressemble à du bruit. Mais elle a une heure et une cause, et une marge plus large laisserait passer une vraie perte. La marge se règle sur la perte que le métier accepte."},
-        {"t": "Faire deux passages par nuit, et garder le meilleur résultat de chaque cas", "ok": false, "why": "Le rejeu de 9 h donne envie d'y croire. Mais garder le meilleur des deux efface aussi un cas que Claude rate une fois sur deux. Bon choix si une seule réussite suffisait au métier."},
-        {"t": "Repartir d'un environnement neuf à chaque essai, et rejouer les 400 cas", "ok": false, "why": "Les cas passent le matin, ce qui fait penser à des restes d'un autre essai. Mais après la question, il n'y a rien : Claude n'a pas pu se tromper. Bon choix contre une fuite entre essais."},
-        {"t": "Compter à part les essais restés sans réponse, et les relancer avec backoff", "ok": true, "why": "Rien après la question, aux heures de charge, et presque tout passe ensuite : l'infrastructure a échoué, pas le modèle. On relance ces essais, et on publie leur nombre à côté du score."}
-      ],
-      "takeaway": "Sépare l'échec du modèle de l'échec du banc de test : ils n'appellent pas la même correction."
     },
     {
       "id": "evals-10", "obj": ["A4.1", "A4.2"], "type": "multi", "level": 3,
@@ -131,17 +109,6 @@
       "takeaway": "Une protection se mesure dans les deux sens, et groupe par groupe : ce qu'elle bloque, et ce qu'elle bloque à tort."
     },
     {
-      "id": "evals-11", "obj": ["D5.1"], "type": "single", "level": 3,
-      "stem": "Un assistant juridique envoie à Claude les 3 premiers passages (textes longs). Sur 200 questions, un passage utile chacune :\n\n- `recall@20` : 96 %\n- `recall@3` : 94 %\n- réponses justes : 63 %\n\nLes fausses citent la règle et oublient l'exception, deux lignes plus bas dans le même passage. Quelle étape corriger en premier ?",
-      "options": [
-        {"t": "Le classement des candidats, avec un reranker avant la coupure", "ok": false, "why": "Entre 20 et 3 passages, le recall ne perd que 2 points : le classement est bon. Bonne action si `recall@3` tombait à 50 %."},
-        {"t": "La rédaction de la réponse, avec une consigne sur l'usage des passages", "ok": true, "why": "Le bon passage arrive 94 fois sur 100, et la réponse est juste 63 fois. La perte se produit après la recherche."},
-        {"t": "La recherche des candidats, avec des mots-clés en plus du sens", "ok": false, "why": "Les bons passages sont déjà trouvés dans 96 % des cas. Bonne action pour des références exactes que le sens ne ramène pas."},
-        {"t": "Le découpage des textes, avec un passage court pour chaque alinéa", "ok": false, "why": "L'exception est aujourd'hui dans le passage envoyé, et ce découpage l'en séparerait. Bonne action quand un passage mélange plusieurs sujets."}
-      ],
-      "takeaway": "Note le retrieval à part : si le bon passage arrive et que la réponse est fausse, corrige la génération."
-    },
-    {
       "id": "evals-12", "obj": ["A4.2"], "type": "single", "level": 2,
       "stem": "Claude remplit des fiches de paie de huit lignes. Le grader en code trouve 98 % de lignes justes : 96 % pour les heures supplémentaires, un peu plus de 98 % pour les sept autres. Le seuil est à 95 %. Le service paie renvoie pourtant une fiche sur sept, presque toujours pour une seule ligne. Que changer dans l'évaluation ?",
       "options": [
@@ -151,17 +118,6 @@
         {"t": "Noter chaque fiche en bloc, juste ou fausse, et fixer le seuil sur ce taux", "ok": true, "why": "Une seule ligne fausse suffit pour un renvoi. Avec 0,98 puissance 8 = 0,85, le score par ligne passe le seuil et cache 15 % de fiches à refaire. On note ce que le métier accepte ou refuse."}
       ],
       "takeaway": "Mesure ce que le métier accepte ou rejette d'un bloc, pas la moyenne de ses morceaux."
-    },
-    {
-      "id": "evals-13", "obj": ["A4.1"], "type": "single", "level": 2,
-      "stem": "Claude résume des rapports de visite d'immeuble. Les copropriétaires ne lisent que le résumé. Un juge vérifie chaque phrase dans le rapport : 99 % sont exactes. Un cas relu :\n\n- rapport, page 4 : « joints à revoir, odeur de gaz en cave, toit refait »\n- résumé : « Toit refait, joints à revoir (p. 4). »\n\nQuelle métrique ajouter ?",
-      "options": [
-        {"t": "La part des défauts du rapport que l'on retrouve dans le résumé", "ok": true, "why": "Le juge part du résumé, où tout est vrai. L'odeur de gaz n'y figure pas, donc il n'a rien à vérifier. En partant du rapport, on liste les défauts, puis on coche ceux qui restent."},
-        {"t": "La part des phrases du résumé qui renvoient à la bonne page du rapport", "ok": false, "why": "Des renvois exacts facilitent la relecture. Mais on part encore des phrases du résumé, comme le juge actuel, et un oubli n'a pas de phrase. Bon choix contre des affirmations inventées."},
-        {"t": "La part des pages du rapport que le résumé cite au moins une fois", "ok": false, "why": "Elle part bien de la source, d'où l'hésitation. Mais la page 4 est citée, et l'odeur de gaz de cette même page a disparu. Bon choix pour repérer des chapitres entiers oubliés."},
-        {"t": "La part des copropriétaires qui jugent le résumé clair et complet", "ok": false, "why": "Leur avis compte pour la clarté. Mais ils ne lisent que le résumé : ils ne peuvent pas savoir qu'une odeur de gaz manque. Bon choix quand le texte est mal compris."}
-      ],
-      "takeaway": "Une omission ne se voit qu'en partant de la source, élément par élément. Pour un point de sécurité, le seuil est 100 %."
     },
     {
       "id": "evals-14", "obj": ["A4.2", "D5.1"], "type": "single", "level": 2,

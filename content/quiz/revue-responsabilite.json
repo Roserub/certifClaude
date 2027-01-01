@@ -125,132 +125,36 @@
       "takeaway": "Le jugement humain non arbitré n'est pas la vérité : il rate aussi des défauts."
     },
     {
-      "id": "revue-03",
-      "obj": [
-        "D8.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Une équipe présente sa revue IA : « 96 % d'exactitude sur 1 000 PR ». L'arbitrage a retenu 40 PR avec un défaut important. La revue a signalé 5 PR, dont 4 avaient vraiment un défaut. Que disent ces chiffres ?",
-      "options": [
-        {
-          "t": "Sa precision est bonne, et son recall aussi",
-          "ok": false,
-          "why": "4 alertes vraies sur 5, c'est correct. Mais 4 défauts vus sur 40, c'est très peu. L'exactitude est haute parce que presque toutes les PR sont saines."
-        },
-        {
-          "t": "Sa precision est faible, mais son recall est bon",
-          "ok": false,
-          "why": "C'est le profil d'une revue bavarde, qui signale presque tout, vrais défauts compris. Celle-ci n'a parlé que cinq fois."
-        },
-        {
-          "t": "Sa precision est bonne, mais son recall est faible",
-          "ok": true,
-          "why": "4 alertes sur 5 sont vraies, et 36 PR fautives sur 40 passent sans un mot. L'exactitude globale cache ce silence."
-        },
-        {
-          "t": "Sa precision est faible, et son recall aussi",
-          "ok": false,
-          "why": "Le recall est bien faible. Mais une seule alerte sur cinq est fausse, donc la precision atteint 80 %, sur un tout petit nombre."
-        }
-      ],
-      "takeaway": "Un relecteur muet a une excellente exactitude. Regarde la precision et le recall, séparément."
-    },
-    {
       "id": "revue-04",
       "obj": [
         "A7.3"
       ],
       "type": "single",
       "level": 2,
-      "stem": "Nadia, code owner de la recherche, y lance un agent. Il ouvre la PR sous son propre compte de bot.\n\n- 10 h : premier commit, `a41c`\n- 10 h 25 : Nadia relit et approuve\n- 10 h 40 : un check échoue, l'agent pousse `7be2`\n- 11 h : tout est vert, fusion\n\nLa recherche tombe. Revenir à `a41c` la répare. Quelle règle ajouter d'abord ?",
+      "stem": "Nadia, code owner de la recherche, confie un changement à un agent. Le bot ouvre la PR sous son compte, et Nadia l'approuve. La recherche tombe. L'enquête montre :\n\n- ligne fautive ajoutée à 10 h 40, commit « corrige le lint »\n- PR approuvée à 10 h 25, diff lu en entier\n- fusion à 11 h, tous les checks verts\n\nQuelle règle ajouter d'abord ?",
       "options": [
         {
           "t": "Exiger deux approbations, dont celle d'un code owner du module",
           "ok": false,
-          "why": "Deux lecteurs voient mieux qu'un. Mais ils auraient pu approuver `a41c` à 10 h 25, et leurs deux accords auraient couvert `7be2`. Bonne règle pour un changement à risque élevé."
+          "why": "Deux lecteurs voient mieux qu'un. Mais à 10 h 25, la ligne fautive n'existait pas encore. Leurs deux accords auraient couvert un code qu'ils n'ont pas vu. Bonne règle pour un changement à risque élevé."
         },
         {
           "t": "Exiger que la branche intègre le dernier `main` avant la fusion",
           "ok": false,
-          "why": "Cette règle vise deux PR vertes séparément et fausses ensemble. Ici, revenir à `a41c` suffit à réparer : le défaut vient de la PR, pas de sa rencontre avec `main`."
+          "why": "Cette règle vise deux PR vertes séparément et fausses ensemble. Ici, la ligne fautive est dans la PR elle-même, et `main` n'y est pour rien."
         },
         {
           "t": "Exiger l'approbation d'une personne qui n'a pas lancé l'agent",
           "ok": false,
-          "why": "Nadia approuve bien le travail de son propre agent, et c'est une vraie faille. Mais une autre personne aurait lu `a41c` à 10 h 25, qui marchait. `7be2` serait passé de la même façon."
+          "why": "Nadia approuve le travail qu'elle a commandé, et c'est une vraie faille. Mais une autre personne aurait lu le même diff à 10 h 25, sans la ligne fautive. À ajouter ensuite, sur les chemins à risque."
         },
         {
           "t": "Exiger une nouvelle approbation dès que le diff change",
           "ok": true,
-          "why": "`a41c` marche, donc le défaut est dans `7be2`, poussé un quart d'heure après l'accord de Nadia. Personne n'a lu l'état fusionné."
+          "why": "La ligne fautive arrive un quart d'heure après l'accord de Nadia, dans un commit d'apparence anodine. Personne n'a lu l'état fusionné. Avec cette règle, l'accord tombe et quelqu'un lit le nouveau commit."
         }
       ],
       "takeaway": "Une approbation porte sur un état du code. Quand le code change, elle doit tomber, quel que soit le nombre ou la qualité des approbateurs."
-    },
-    {
-      "id": "revue-05",
-      "obj": [
-        "A7.3"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un audit demande qui a accepté les 300 fusions du mois. Réponse : `dev-bot` ouvre les PR, `review-bot` les approuve.\n\n- 270 ne touchent que `docs/`, 30 touchent la facturation\n- relire une PR prend 10 minutes\n- les relecteurs ont 20 heures par mois\n\nAujourd'hui, la branche exige une approbation. Que doit-elle exiger ?",
-      "options": [
-        {
-          "t": "Une approbation humaine sur 100 PR par mois, tirées au hasard dans le lot",
-          "ok": false,
-          "why": "Le calcul passe : 100 PR font moins de 17 heures. Mais le hasard laisserait vingt PR de facturation sur trente sans lecteur. L'échantillon convient à des PR déjà classées à faible risque."
-        },
-        {
-          "t": "Une approbation humaine, sauf sur les chemins d'une politique signée",
-          "ok": true,
-          "why": "Les 30 PR de facturation prennent 5 heures sur 20. Pour `docs/`, le bot continue, par un choix écrit dont le signataire répond. L'audit obtient un nom dans les deux cas."
-        },
-        {
-          "t": "Une approbation par un agent au contexte neuf, sur un autre modèle",
-          "ok": false,
-          "why": "Les erreurs des deux agents se ressembleraient moins. Mais l'audit cherche une personne, et il n'y en aurait toujours aucune. Bon étage de contrôle avant un humain."
-        },
-        {
-          "t": "Une approbation humaine sur chaque PR, documentation comprise",
-          "ok": false,
-          "why": "Chaque fusion aurait un nom. Mais 300 PR à 10 minutes font 50 heures, et l'équipe en a 20 : elle finirait par approuver sans lire. Bon choix si le mois comptait 100 PR."
-        }
-      ],
-      "takeaway": "Une règle d'approbation dit qui compte, et sur quels chemins. Le temps de relecture disponible fixe ce qu'on peut exiger."
-    },
-    {
-      "id": "revue-06",
-      "obj": [
-        "A7.3"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Une PR d'agent casse le paiement. Le défaut était déjà dans son premier commit.\n\n- `CODEOWNERS` : trois experts pour `services/checkout`\n- 9 h 05 : GitHub les sollicite\n- 14 h : Hugo, du marketing, approuve\n- 14 h 20 : l'agent renomme une variable\n- 14 h 30 : checks verts, fusion\n\nQuel changement protège le mieux le paiement ?",
-      "options": [
-        {
-          "t": "Ajouter trois suppléants aux experts de ce dossier",
-          "ok": false,
-          "why": "À 14 h, aucun expert n'avait répondu, donc en ajouter paraît logique. Mais l'accord de Hugo suffirait encore à fusionner. À faire quand l'avis d'un expert est obligatoire et bloque la file."
-        },
-        {
-          "t": "Annuler les approbations quand le diff change",
-          "ok": false,
-          "why": "Un commit est bien arrivé après l'accord. Mais il renomme une variable, et Hugo avait déjà approuvé le défaut : un second clic de sa part suffirait. Bonne règle quand le défaut arrive après la revue."
-        },
-        {
-          "t": "Rendre obligatoire la revue des code owners",
-          "ok": true,
-          "why": "GitHub a sollicité les experts, puis la PR est passée avec l'accord de Hugo. Le fichier désigne, et aucune règle de branche n'oblige."
-        },
-        {
-          "t": "Demander deux approbations aux PR d'agents",
-          "ok": false,
-          "why": "Un second regard semble plus sûr. Mais Hugo montre que n'importe qui compte : un collègue du marketing donnerait le second accord. Bonne règle si l'on fixe aussi qui approuve."
-        }
-      ],
-      "takeaway": "CODEOWNERS désigne. C'est la règle de branche qui oblige."
     },
     {
       "id": "revue-07",
@@ -259,27 +163,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent écrit le code, puis les tests, puis relit la PR, dans la même session. Il classe aussi chaque PR selon son risque. Tout est vert depuis six semaines, mais les rollbacks ont doublé. Les postmortems se ressemblent. Dans le dernier, le ticket demandait des montants hors taxes, le code calculait TTC, et les tests attendaient du TTC. Que mets-tu en place ?",
+      "stem": "Un agent lit le ticket, écrit le code et les tests, puis relit sa PR et note son risque. Tout est vert depuis six semaines, mais les rollbacks ont doublé. Prends le dernier :\n\n- ticket : « afficher les montants hors taxes »\n- code livré : montants TTC\n- CI : 12 nouveaux tests, tous verts\n- relecture de l'agent : « conforme, risque faible »\n\nQue mets-tu en place ?",
       "options": [
         {
-          "t": "Un humain relit les PR classées à risque, et un échantillon de 10 % des autres",
+          "t": "Un humain relit les PR notées à risque, et un échantillon de 10 % des autres",
           "ok": false,
-          "why": "L'agent fait ce classement avec la même lecture du ticket, donc une erreur qu'il ne voit pas passe pour anodine. Bon montage si des règles fixes calculent le risque."
+          "why": "C'est une bonne répartition de la revue. Mais ici, c'est l'agent qui note le risque, et il a mis « faible » : neuf fois sur dix, personne ne lirait cette PR. Bon montage si des règles fixes calculent le risque."
         },
         {
-          "t": "Chaque test ajouté échoue sur l'ancien code, et la couverture atteint 95 %",
+          "t": "Chaque test ajouté doit échouer sur l'ancien code, et la couverture atteindre 95 %",
           "ok": false,
-          "why": "Un test qui attend du TTC échoue sur l'ancien code et passe sur le nouveau. Cette règle écarte les tests qui ne vérifient rien."
+          "why": "Cette règle écarte les tests qui ne vérifient rien. Mais un test qui attend du TTC peut échouer avant et passer après : il vérifie la mauvaise chose. Bon choix contre des tests vides."
         },
         {
-          "t": "Une session neuve écrit les tests d'après le ticket, et une autre relit le diff",
+          "t": "Une session écrit les tests avec le ticket seul, et une autre relit le diff",
           "ok": true,
-          "why": "Les trois étapes partageaient la même erreur. Des tests tirés du ticket et un relecteur neuf peuvent contredire l'auteur."
+          "why": "Le code, les tests et la relecture viennent de la même lecture fausse du ticket, donc ils sont d'accord entre eux. Une session qui n'a pas vu le code écrit un test hors taxes, et ce test échoue."
         },
         {
-          "t": "L'agent relit le diff à effort élevé, avec une liste de contrôle tirée des postmortems",
+          "t": "L'agent vérifie chaque exigence du ticket à effort élevé, avant d'ouvrir la PR",
           "ok": false,
-          "why": "Il relirait avec la même lecture du ticket. Cela aide quand il commet des oublis, pas quand il part d'une idée fausse."
+          "why": "Il a déjà comparé sa PR au ticket et l'a jugée conforme. Plus d'effort ne corrige pas une idée fausse. Bon choix quand l'agent oublie des points du ticket."
         }
       ],
       "takeaway": "Des contrôles empilés ne protègent que s'ils peuvent se tromper différemment."
@@ -360,100 +264,36 @@
       "takeaway": "Un contrôle réel peut dire non, et ce non a un effet que l'auteur ne peut pas annuler."
     },
     {
-      "id": "revue-10",
-      "obj": [
-        "D8.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une revue IA bloque la classe « perte de données » depuis trois mois, avec 3 % de dérogations. Le fournisseur retire son modèle, et l'équipe passe au successeur sans changer les consignes. En une semaine, les dérogations atteignent 19 %. Une dizaine, relues au hasard, étaient justifiées. Que fais-tu en premier ?",
-      "options": [
-        {
-          "t": "Demander une seconde signature pour chaque dérogation",
-          "ok": false,
-          "why": "Les dérogations relues étaient justifiées. On freinerait des équipes qui contournent de vraies fausses alertes. À faire si elles en abusaient."
-        },
-        {
-          "t": "Réécrire les consignes de la revue pour le nouveau modèle",
-          "ok": false,
-          "why": "Ce sera sans doute utile, mais le check bloquerait à tort pendant ce travail. On retouche une fois le blocage levé, puis on mesure."
-        },
-        {
-          "t": "Repasser la classe en consultatif, puis refaire la calibration",
-          "ok": true,
-          "why": "La precision prouvée était celle de l'ancien modèle. Le nouveau doit la prouver à son tour avant de bloquer."
-        },
-        {
-          "t": "Revenir au modèle précédent, le temps de comprendre la hausse",
-          "ok": false,
-          "why": "Il est retiré, donc ses appels échouent. Ce serait le bon geste s'il était encore disponible."
-        }
-      ],
-      "takeaway": "Un juge changé est un juge non calibré : il perd son pouvoir de blocage jusqu'à preuve du contraire."
-    },
-    {
-      "id": "revue-11",
-      "obj": [
-        "D8.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une équipe autorise une classe à bloquer si la borne basse de l'intervalle de confiance de sa precision atteint 85 %. Après arbitrage, « secret exposé » compte 19 alertes vraies sur 20. « Contrôle d'accès » en compte 186 sur 200. Quelles classes peuvent bloquer dès maintenant ?",
-      "options": [
-        {
-          "t": "Les deux classes, « secret exposé » et « contrôle d'accès »",
-          "ok": false,
-          "why": "Les deux taux dépassent 85 %, mais la règle porte sur la borne basse. Avec 20 cas, celle de « secret exposé » tombe vers 76 %."
-        },
-        {
-          "t": "La classe « secret exposé », mais pas « contrôle d'accès »",
-          "ok": false,
-          "why": "Son taux de 95 % est le plus haut des deux, et le moins prouvé. Il faudrait beaucoup plus de 20 cas."
-        },
-        {
-          "t": "Aucune des deux classes pour le moment, faute de cas",
-          "ok": false,
-          "why": "C'est vrai pour « secret exposé ». Mais 200 cas donnent à l'autre classe une borne basse d'environ 89 %."
-        },
-        {
-          "t": "La classe « contrôle d'accès », mais pas « secret exposé »",
-          "ok": true,
-          "why": "186 sur 200 donnent 93 %, avec une borne basse d'environ 89 %. L'autre classe reste en shadow mode pour gagner des cas."
-        }
-      ],
-      "takeaway": "Un taux sans la taille de l'échantillon ne prouve rien : on décide sur la borne basse, classe par classe."
-    },
-    {
       "id": "revue-12",
       "obj": [
         "A7.3"
       ],
       "type": "single",
       "level": 3,
-      "stem": "Dans une banque, les agents ouvrent leurs PR sous l'identité `dev-agent`, pour que l'audit distingue leur travail. Un code owner humain doit approuver le dernier commit. L'audit conteste deux changements sur les virements. PR 812 : agent lancé par Karim, approbation de Karim. PR 815 : agent lancé par Lina, approbation de Lina. Que corriges-tu ?",
+      "stem": "Dans une banque, les agents ouvrent leurs PR sous l'identité `dev-agent`, et l'audit s'en sert pour suivre leur travail. Karim, code owner des virements, confie une correction à un agent. Il lit tout le diff, fait corriger un calcul, relit le dernier commit et approuve. La CI est verte. Pourtant, l'audit refuse ce changement. Que corriges-tu ?",
       "options": [
         {
-          "t": "Annuler l'approbation sur ces chemins à chaque nouveau push",
+          "t": "Annuler l'approbation à chaque nouveau push sur les virements",
           "ok": false,
-          "why": "L'approbation porte déjà sur le dernier commit. Cette règle ferme le trou d'un correctif poussé après la revue."
+          "why": "Le code a bien changé pendant la revue, d'où la tentation. Mais Karim a relu le dernier commit avant d'approuver. Bonne règle contre un correctif poussé après l'accord."
         },
         {
-          "t": "Exiger la revue d'un code owner sur ces chemins",
+          "t": "Ouvrir la PR sous le compte de la personne qui lance l'agent",
           "ok": false,
-          "why": "Karim et Lina sont déjà code owners. Ce réglage ferme le cas où n'importe quelle approbation suffit."
+          "why": "Tentant : GitHub interdit à l'auteur d'approuver sa PR, donc Karim serait bloqué. Mais l'audit ne distinguerait plus le travail des agents. Acceptable si personne n'avait besoin de cette trace."
         },
         {
-          "t": "Exclure de l'approbation les comptes de script et de bot",
+          "t": "Exiger la revue d'un code owner pour les virements",
           "ok": false,
-          "why": "Les deux approbations viennent de personnes. Cette règle ferme le cas d'un agent approuvé par un autre agent."
+          "why": "Karim est déjà code owner des virements, et il a tout lu. Bonne règle quand n'importe quelle approbation suffit sur un chemin sensible."
         },
         {
-          "t": "Exiger l'approbation d'une seconde personne sur ces chemins",
+          "t": "Exiger l'accord d'une seconde personne pour les virements",
           "ok": true,
-          "why": "Dans les deux PR, la même personne commandait et acceptait le changement. Une seconde personne sépare les deux rôles, et l'identité de l'agent reste visible."
+          "why": "Karim a bien relu, mais il a commandé le changement et il l'a accepté seul. L'auteur officiel étant `dev-agent`, rien ne l'en empêchait. Une seconde personne sépare les deux rôles."
         }
       ],
-      "takeaway": "Celui qui commande un changement risqué n'est pas celui qui l'accepte."
+      "takeaway": "Celui qui commande un changement risqué n'est pas celui qui l'accepte, même s'il relit bien."
     },
     {
       "id": "revue-13",
@@ -462,30 +302,30 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Une PR d'agent accélère les virements. Le relecteur demande à l'auteur pourquoi un verrou a disparu.\n\n« L'agent l'a jugé inutile. Sans lui : 30 % de gain, 48 tests verts. Le reste de la PR en dépend. »\n\nUn virement envoyé ne s'annule pas. La date légale de mise en service est dans quatre jours. Que fait le relecteur ?",
+      "stem": "Une PR d'agent accélère l'envoi des virements, une opération que personne ne peut annuler. Le relecteur demande à l'auteur pourquoi un verrou a disparu. Réponse :\n\n« L'agent a vu qu'il ne servait plus. Les 48 tests passent sans lui, et on gagne 30 %. »\n\nLa loi impose la mise en service dans quatre jours. Que fait le relecteur ?",
       "options": [
         {
-          "t": "Il remet le verrou lui-même, puis approuve le reste de la PR",
+          "t": "Il cherche dans l'historique à quoi servait le verrou, puis tranche lui-même",
           "ok": false,
-          "why": "C'est rapide et prudent en apparence. Mais le reste de la PR dépend du retrait, et le relecteur deviendrait l'auteur. Bon geste pour une ligne isolée, avec l'accord de l'auteur."
+          "why": "C'est un bon réflexe pour préparer sa question, et c'est rapide. Mais l'auteur ne saurait toujours pas expliquer son changement. Le relecteur en deviendrait l'auteur à sa place."
         },
         {
           "t": "Il fait relire la PR par une IA au contexte neuf, puis suit son avis",
           "ok": false,
-          "why": "Un avis neuf peut trouver une faille. Mais c'est déjà l'avis d'un modèle qui a retiré le verrou, et personne ne saurait en répondre. Bonne aide pour l'auteur, avant de revenir en revue."
+          "why": "Un avis neuf peut trouver une faille. Mais un modèle a déjà jugé le verrou inutile, et personne ne saurait en répondre. Bonne aide pour l'auteur, avant de revenir en revue."
         },
         {
           "t": "Il rend la PR à l'auteur, qui doit montrer ce que le verrou protégeait",
           "ok": true,
-          "why": "L'auteur rapporte l'avis de l'agent et un gain de vitesse. Il ne dit pas quel risque le verrou couvrait. Quatre jours suffisent pour l'établir, et c'est à lui de le faire."
+          "why": "La réponse a l'air solide, mais elle répète l'avis de l'agent. Des tests verts ne disent pas quel risque le verrou couvrait. C'est à l'auteur de l'établir, et il a quatre jours."
         },
         {
           "t": "Il approuve derrière un feature flag, ouvert à 1 % des virements",
           "ok": false,
-          "why": "Une ouverture progressive limite la casse et tient la date. Mais un virement envoyé deux fois ne s'annule pas, même à 1 %. Bon choix pour un changement compris et réversible."
+          "why": "Une ouverture progressive limite la casse et tient la date. Mais un virement envoyé deux fois ne se rattrape pas, même à 1 %. Bon choix pour un changement compris et réversible."
         }
       ],
-      "takeaway": "« L'agent l'a jugé inutile » n'est pas une explication. Tant que l'auteur ne sait pas dire ce que fait le changement, la PR lui revient."
+      "takeaway": "« L'agent a vu que » n'est pas une explication, même avec des tests verts. Tant que l'auteur ne sait pas dire ce que fait le changement, la PR lui revient."
     },
     {
       "id": "revue-14",

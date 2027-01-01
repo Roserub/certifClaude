@@ -613,9 +613,7 @@
   }
  },
  "indices": {
-  "decouv-01": "decider-taille-et-frequence",
   "decouv-02": "capability-bloat-quand-differer-cache-le-vrai-probleme",
-  "decouv-03": "l-effet-sur-le-cache",
   "decouv-04": "le-risque-de-ne-pas-trouver",
   "decouv-05": "decider-taille-et-frequence",
   "decouv-06": "l-effet-sur-le-cache",

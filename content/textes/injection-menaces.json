@@ -415,8 +415,6 @@
  },
  "indices": {
   "injection-01": "la-lethal-trifecta",
-  "injection-02": "la-lethal-trifecta",
-  "injection-03": "la-defense-en-profondeur",
   "injection-04": "la-defense-en-profondeur",
   "injection-05": "tester-comme-un-adversaire",
   "injection-06": "la-surface-tout-ce-que-claude-lit",
@@ -424,8 +422,7 @@
   "injection-08": "la-defense-en-profondeur",
   "injection-09": "les-referentiels-a-connaitre",
   "injection-10": "la-lethal-trifecta",
-  "injection-11": "la-surface-tout-ce-que-claude-lit",
-  "injection-12": "la-defense-en-profondeur"
+  "injection-11": "la-surface-tout-ce-que-claude-lit"
  },
  "moqueries": [
   "Belle page, mauvais contenu.",

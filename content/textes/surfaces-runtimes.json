@@ -262,16 +262,9 @@
  "indices": {
   "sur-01": "les-surfaces",
   "sur-02": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-03": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-04": "les-runtimes",
-  "sur-05": "les-runtimes",
-  "sur-06": "les-runtimes",
   "sur-07": "residence-retention-garde-a-chaque-question-son-controle",
   "sur-08": "les-surfaces",
-  "sur-09": "les-runtimes",
-  "sur-10": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-11": "residence-retention-garde-a-chaque-question-son-controle",
-  "sur-12": "les-runtimes"
+  "sur-09": "les-runtimes"
  },
  "moqueries": [
   "Mauvaise porte. Elle donnait hors de la zone.",

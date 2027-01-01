@@ -404,16 +404,12 @@
   }
  },
  "indices": {
-  "caching-01": "la-regle-du-prefixe",
   "caching-02": "quand-le-cache-ne-marche-pas",
   "caching-03": "ou-placer-les-breakpoints",
   "caching-04": "combien-ca-rapporte",
   "caching-05": "quand-le-cache-ne-marche-pas",
   "caching-06": "la-regle-du-prefixe",
-  "caching-07": "quand-le-cache-ne-marche-pas",
   "caching-08": "quand-le-cache-ne-marche-pas",
-  "caching-09": "emballer-pour-reutiliser",
-  "caching-10": "combien-ca-rapporte",
   "caching-11": "quand-le-cache-ne-marche-pas"
  },
  "moqueries": [

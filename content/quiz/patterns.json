@@ -40,17 +40,6 @@
       "takeaway": "Un routing classe à l'entrée. Si la catégorie ne se découvre qu'au bout de l'enquête, il n'y a rien à aiguiller : c'est le terrain d'un agent."
     },
     {
-      "id": "patterns-03", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Sur 1 000 demandes :\n\n- workflow : 0,05 € par demande, 85 % de réussite\n- agent : 1,25 €, 93 %\n\nRien ne signale une demande difficile ni un échec avant que le client rappelle. Un échec revient alors à 8 €, tout compris. Que recommandes-tu ?",
-      "options": [
-        {"t": "L'agent pour tout, car les échecs qu'il évite remboursent ses tokens en plus", "ok": false, "why": "L'agent coûte 1 250 + 70 × 8 = 1 810 €, contre 50 + 150 × 8 = 1 250 € pour le workflow. Vrai si un échec coûtait plus de 15 €."},
-        {"t": "Le workflow, puis l'agent sur les demandes que le workflow a ratées", "ok": false, "why": "L'échec n'est connu que pendant l'appel, et le technicien le règle sur-le-champ. L'agent n'aurait rien à reprendre. Bon choix avec un contrôle exact en sortie."},
-        {"t": "Un routeur, puis l'agent sur les seules demandes difficiles", "ok": false, "why": "Rien ne distingue une demande difficile à l'entrée. Bon choix quand un champ ou une catégorie l'annonce."},
-        {"t": "Le workflow pour tout, car éviter un échec coûterait plus que le reprendre", "ok": true, "why": "Avec l'agent, éviter un échec coûte (1,25 − 0,05) ÷ (0,93 − 0,85) = 15 € de tokens. Un échec n'en coûte que 8."}
-      ],
-      "takeaway": "Calcule le prix d'un échec qui rend les deux options égales, puis compare-le au prix réel."
-    },
-    {
       "id": "patterns-04", "obj": ["D1.3"], "type": "single", "level": 2,
       "stem": "Un agent de support tourne depuis deux mois. Dans ses traces, aucune séquence d'outils ne domine, quel que soit le type de demande. Une conversation coûte 0,10 € en médiane, et 4 € au p95. Jusqu'à 25 tours, 86 % des demandes sont résolues. Au-delà, presque aucune : un conseiller finit par les reprendre. L'équipe veut réduire le coût sans perdre en réussite. Quelle évolution choisir ?",
       "options": [
@@ -74,12 +63,12 @@
     },
     {
       "id": "patterns-06", "obj": ["A1.3"], "type": "single", "level": 3,
-      "stem": "Un agent instruit des crédits avec une Skill qui décrit trois contrôles. Le régulateur écrit : « L'identité est établie avant toute consultation du fichier des impayés. » Journal de 5 000 dossiers :\n\n- trois contrôles terminés au moment de décider : 5 000\n- fichier des impayés consulté en premier : 40\n\nQue fais-tu ?",
+      "stem": "Un agent traite des demandes de crédit avec une Skill qui décrit trois contrôles. Le régulateur conteste 40 dossiers sur 5 000 : les impayés ne se consultent que pour un client identifié. Un exemple :\n\n- 10 h 02 : impayés, rien à signaler\n- 10 h 03 : identité confirmée\n- 10 h 05 : revenus suffisants, crédit accordé\n\nQue fais-tu ?",
       "options": [
-        {"t": "Bloquer la décision par un hook, tant qu'un des trois contrôles manque", "ok": false, "why": "Tentant, car un hook bloque vraiment. Mais il aurait laissé passer les 40 dossiers : leurs trois contrôles étaient terminés. Bon choix si le régulateur voulait seulement des dossiers complets."},
-        {"t": "Figer la version de la Skill, et y citer la phrase exacte du régulateur", "ok": false, "why": "Tentant, car la règle serait écrite et versionnée. Mais une Skill reste une consigne, suivie le plus souvent, sans garantie. Bon choix si le régulateur demandait une procédure écrite et approuvée."},
-        {"t": "Relever les écarts chaque nuit, et faire reprendre ces dossiers à la main", "ok": false, "why": "Tentant : 40 dossiers sur 5 000 se reprennent vite. Mais le fichier a déjà été lu sans identité établie, et cela ne se défait pas. Bon choix quand une correction après coup suffit."},
-        {"t": "Enchaîner les contrôles dans le code, et appeler Claude dans chacun", "ok": true, "why": "Le régulateur impose un ordre, et l'agent l'a inversé 40 fois. Écrit dans le code, cet ordre ne dépend plus de Claude, qui garde l'interprétation à l'intérieur de chaque contrôle."}
+        {"t": "Bloquer l'accord par un hook, tant que l'identité n'est pas confirmée", "ok": false, "why": "Tentant, car un hook bloque vraiment. Mais ici, l'identité était confirmée avant l'accord : le hook n'aurait rien arrêté. La faute date de 10 h 02. Bon choix si la règle portait seulement sur l'accord."},
+        {"t": "Écrire la règle du régulateur dans la Skill, et figer sa version", "ok": false, "why": "Tentant, puisque 4 960 dossiers sur 5 000 passent déjà. Mais une Skill reste une consigne, suivie le plus souvent, sans garantie. Bon choix pour une méthode conseillée, pas pour une obligation."},
+        {"t": "Relever les écarts chaque nuit, et faire reprendre ces dossiers à la main", "ok": false, "why": "Tentant : 40 dossiers sur 5 000 se reprennent vite. Mais les impayés ont déjà été lus sans identité confirmée, et cela ne se défait pas. Bon choix quand une correction après coup suffit."},
+        {"t": "Enchaîner les contrôles dans le code, et appeler Claude dans chacun", "ok": true, "why": "Les trois contrôles sont faits, mais les impayés passent avant l'identité. Écrit dans le code, l'ordre ne dépend plus de Claude, qui garde l'analyse à l'intérieur de chaque contrôle."}
       ],
       "takeaway": "Des contrôles tous faits ne sont pas forcément faits dans le bon ordre. Quand une règle impose le parcours, c'est le code qui le tient."
     },
@@ -107,17 +96,6 @@
       "takeaway": "Un bon harness est transparent, et laisse sortir tes outils, tes procédures et tes traces."
     },
     {
-      "id": "patterns-09", "obj": ["D1.3"], "type": "single", "level": 3,
-      "stem": "Un workflow rédige des rapports en six appels, avec une relecture après chacun. Il a été réglé pour un modèle plus ancien de deux générations, qui sera retiré dans trois mois. Avec le nouveau, la note des experts est la même, le coût a monté, et les relectures ne corrigent presque plus rien. Tous les rapports suivent le même plan. Que faire ?",
-      "options": [
-        {"t": "Confier le rapport à un agent, et le comparer au workflow en shadow mode", "ok": false, "why": "Le plan est toujours le même, donc rien n'est à découvrir en route. Bon choix quand les exceptions et les branches se multiplient."},
-        {"t": "Supprimer les relectures l'une après l'autre, tant que la note se maintient", "ok": true, "why": "Chaque relecture repose sur une hypothèse à propos de l'ancien modèle. La mesure dit lesquelles sont devenues inutiles."},
-        {"t": "Revenir à l'ancien modèle, et relancer la migration avec un canary de 5 %", "ok": false, "why": "La note tient avec le nouveau modèle, et l'ancien part dans trois mois. Bon rollback quand la migration fait baisser la qualité."},
-        {"t": "Revoir les critères des relectures, et les recalibrer sur des notes d'experts", "ok": false, "why": "Les experts donnent la même note : les relectures trouvent peu parce qu'il reste peu à corriger. Bon choix quand des erreurs passent."}
-      ],
-      "takeaway": "Une béquille écrite pour un ancien modèle se retire après mesure, une à la fois."
-    },
-    {
       "id": "patterns-10", "obj": ["A1.3", "D1.3"], "type": "multi", "level": 2,
       "stem": "Un routeur classe les demandes, puis quatre agents spécialisés les traitent. La réussite globale stagne à 76 %. Les traces montrent que 15 % des demandes partent vers le mauvais agent, et que beaucoup touchent deux domaines à la fois. Une demande bien aiguillée réussit neuf fois sur dix. L'équipe veut comparer deux corrections possibles sur des demandes réelles, puis garder la meilleure. Lesquelles visent la cause ? Choisis deux réponses.",
       "options": [
@@ -139,29 +117,6 @@
         {"t": "Garder deux essais au plus, puis confier à une personne ce qui échoue encore", "ok": true, "why": "Le gain se concentre sur le deuxième essai. Une fiche sous le seuil après deux essais demande un autre regard, pas un tour de plus."}
       ],
       "takeaway": "Une boucle de critique se règle avec la courbe des essais : garde les tours qui font monter la mesure, coupe les autres."
-    },
-    {
-      "id": "patterns-12", "obj": ["A1.3"], "type": "single", "level": 3,
-      "stem": "Chez un voyagiste, un agent enquête sur chaque réclamation, estime un montant, puis envoie l'offre au client. Bilan de 300 dossiers :\n\n- enquêtes justes : 291, pour 12 lectures chacune\n- formes d'enquête : 3 pour 210 dossiers, 41 pour les 90 autres\n- consigne « relis le montant avant l'envoi » : suivie 296 fois\n\nUn auditeur demandera qui a validé chaque montant avant son envoi. Que changer ?",
-      "options": [
-        {"t": "Donner à l'agent un outil `request_approval`, à appeler avant chaque envoi", "ok": false, "why": "Tentant : l'outil laisserait une trace, avec un nom. Mais c'est l'agent qui décide de l'appeler, et il a déjà sauté 4 relectures sur 300. Bon choix pour un avis utile mais facultatif."},
-        {"t": "Faire approuver chaque tool call par une personne, et garder ses réponses", "ok": false, "why": "Tentant, car le blocage est réel et tracé. Mais la personne approuverait 12 lectures sans risque pour un envoi, et finirait par cliquer sans lire. Bon contrôle sur un outil sensible."},
-        {"t": "Garder l'agent pour l'enquête, et enchaîner accord et envoi dans le code", "ok": true, "why": "Le code sait quand le montant est prêt : il attend l'accord, note le nom, puis envoie, pour les 300 dossiers. L'agent garde l'enquête, seule étape dont la forme varie, et qu'il réussit à 97 %."},
-        {"t": "Garder l'agent pour les cas rares, et écrire les formes fréquentes en workflow", "ok": false, "why": "Tentant : trois formes couvrent 70 % des dossiers. Mais pour les 90 autres, l'agent enverrait encore l'offre sans accord garanti. Bon choix si le but était de réduire le coût et la variance."}
-      ],
-      "takeaway": "Une approbation obligatoire se place entre deux étapes que le code connaît. L'agent garde l'étape ouverte, pas tout le parcours."
-    },
-    {
-      "id": "patterns-13", "obj": ["A1.3"], "type": "multi", "level": 2,
-      "stem": "Un workflow traite des sinistres en six étapes. Une seule, la recherche des circonstances, est confiée à un agent, avec des outils en lecture. Hier, cet agent a tourné deux heures. Le code a ensuite rangé son brouillon comme un résultat, avec le nom d'un témoin qui n'apparaît nulle part dans le dossier. Quelles protections manquaient autour de cette étape ? Choisis trois réponses.",
-      "options": [
-        {"t": "Un plafond de tours et de dépense, propre à cette étape", "ok": true, "why": "Une étape ouverte n'a pas de fin naturelle. Le plafond borne sa durée et son coût."},
-        {"t": "Un effort plus élevé, pour une enquête plus approfondie", "ok": false, "why": "Il peut réduire les erreurs, mais il n'arrête pas un agent et ne vérifie rien. Bon levier quand le raisonnement est trop court."},
-        {"t": "Un contrôle en code, qui cherche chaque nom cité dans le dossier", "ok": true, "why": "Le témoin inventé aurait été trouvé avant l'étape suivante. Ce contrôle est exact et peu coûteux."},
-        {"t": "Un seul agent pour les six étapes, qui garde tout le contexte", "ok": false, "why": "Cinq étapes fixes perdraient leur ordre garanti, et la même erreur irait plus loin. Bon choix quand aucune étape n'est connue d'avance."},
-        {"t": "Une branche vers un gestionnaire, quand l'agent n'a pas terminé", "ok": true, "why": "Sans issue prévue pour une enquête incomplète, le code prend le brouillon pour un résultat."}
-      ],
-      "takeaway": "Un agent dans un workflow se borne comme un service externe : plafond, contrôle au retour, issue prévue en cas d'arrêt."
     }
   ]
 }

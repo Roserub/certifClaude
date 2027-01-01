@@ -290,12 +290,8 @@
  "indices": {
   "mcpp-03": "changer-un-outil-sans-casser-les-agents",
   "mcpp-16": "changer-un-outil-sans-casser-les-agents",
-  "mcpp-04": "deployer-progressivement",
   "mcpp-05": "deployer-progressivement",
   "mcpp-06": "deployer-progressivement",
-  "mcpp-18": "deployer-progressivement",
-  "mcpp-10": "tests-de-migration",
-  "mcpp-11": "tests-de-migration",
   "mcpp-17": "versionner-ce-qui-fait-le-comportement"
  },
  "moqueries": [

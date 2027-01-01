@@ -501,13 +501,8 @@
   "modeles-01": "un-tier-est-un-compromis-pas-une-note",
   "modeles-02": "les-particularites-qui-eliminent-un-modele",
   "modeles-03": "ce-qu-un-modele-sait-et-ce-qu-il-ne-sait-pas",
-  "modeles-04": "tokens-et-context-window",
   "modeles-05": "versions-snapshots-et-retraits",
-  "modeles-06": "versions-snapshots-et-retraits",
-  "modeles-07": "adaptive-thinking-et-effort",
-  "modeles-08": "tokens-et-context-window",
-  "modeles-09": "pieges-d-examen",
-  "modeles-10": "les-particularites-qui-eliminent-un-modele"
+  "modeles-07": "adaptive-thinking-et-effort"
  },
  "moqueries": [
   "Réponse éliminée au filtre, avant même la note.",

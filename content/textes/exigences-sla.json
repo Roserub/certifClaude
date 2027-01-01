@@ -417,15 +417,10 @@
   }
  },
  "indices": {
-  "sla-01": "trois-sources-de-garantie",
   "sla-02": "calculer-la-disponibilite-composee",
   "sla-03": "les-sept-promesses-intenables",
-  "sla-04": "clarifier-ou-changer-l-architecture",
-  "sla-05": "ecrire-un-slo-probabiliste",
   "sla-06": "les-sept-promesses-intenables",
   "sla-07": "ecrire-un-slo-probabiliste",
-  "sla-08": "les-sept-promesses-intenables",
-  "sla-09": "calculer-la-disponibilite-composee",
   "sla-10": "les-questions-de-discovery",
   "sla-11": "les-sept-promesses-intenables"
  },

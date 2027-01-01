@@ -55,134 +55,6 @@
   ],
   "questions": [
     {
-      "id": "sma-01",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un service bâti sur l'Agent SDK répond à des questions sur du code, qu'il ne doit jamais modifier. Il a repris les réglages d'un assistant de développement : `allowedTools: [\"Read\", \"Grep\"]` et `permissionMode: \"acceptEdits\"`. Un audit montre trois fichiers modifiés par l'outil `Edit`. Quelle correction empêche que cela se reproduise ?",
-      "options": [
-        {
-          "t": "`permissionMode: \"default\"`, pour que chaque édition passe par `canUseTool`",
-          "ok": false,
-          "why": "L'édition reste possible dès que quelqu'un l'accepte, alors que ce service ne doit jamais modifier de code. Ce réglage conviendrait à un assistant qui édite avec l'accord de son utilisateur."
-        },
-        {
-          "t": "`allowedTools: [\"Read\"]`, pour réduire au minimum la liste des outils permis",
-          "ok": false,
-          "why": "`allowedTools` approuve d'avance et ne retire rien : `Edit` reste disponible, et `acceptEdits` l'accepte. Raccourcir cette liste sert à soumettre plus d'appels à une approbation."
-        },
-        {
-          "t": "`tools: [\"Read\", \"Grep\"]`, pour fixer la liste des outils disponibles",
-          "ok": true,
-          "why": "`tools` définit les outils intégrés qui existent. `Edit` et `Write` disparaissent, quel que soit le mode."
-        },
-        {
-          "t": "`disallowedTools: [\"Bash\"]`, pour retirer le shell du contexte de l'agent",
-          "ok": false,
-          "why": "Les trois modifications viennent de l'outil `Edit`, pas du shell. Ce réglage serait utile si des commandes avaient changé les fichiers."
-        }
-      ],
-      "takeaway": "`allowedTools` approuve, `tools` restreint. Retire la capacité au lieu de la soumettre à un accord."
-    },
-    {
-      "id": "sma-02",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une plateforme lance l'Agent SDK sur des dépôts envoyés par ses clients. `cwd` pointe vers le dépôt, `tools` vaut `[\"Read\", \"Grep\"]`. Les journaux montrent qu'un script inconnu a tourné avant la première réponse du modèle. Quelle est la cause la plus probable ?",
-      "options": [
-        {
-          "t": "Une consigne cachée dans un fichier du dépôt, que le modèle a suivie",
-          "ok": false,
-          "why": "Le script a tourné avant la première réponse du modèle, donc sans son intervention. Cette piste serait la bonne si l'agent avait un shell et avait déjà lu des fichiers."
-        },
-        {
-          "t": "Un hook déclaré dans les settings du dépôt, que le SDK a chargés",
-          "ok": true,
-          "why": "Sans `settingSources`, toutes les sources sont lues, dont celles du projet. Un hook s'exécute sans passer par le modèle ni par la liste `tools`."
-        },
-        {
-          "t": "Un subagent déclaré sans champ `tools`, qui a donc reçu `Bash`",
-          "ok": false,
-          "why": "Sans `tools`, un subagent hérite des outils du parent, donc ici de la lecture seule. Le problème existerait avec un parent qui dispose de `Bash`."
-        },
-        {
-          "t": "Une règle trop large dans `allowedTools`, qui approuvait les commandes",
-          "ok": false,
-          "why": "Aucun outil d'exécution n'est disponible, donc il n'y a rien à approuver. Une règle comme `Bash(*)` serait suspecte si `Bash` figurait dans `tools`."
-        }
-      ],
-      "takeaway": "Les hooks d'un dépôt sont du code qui s'exécute. Sur un dépôt non fiable, mets `settingSources: []`."
-    },
-    {
-      "id": "sma-03",
-      "obj": [
-        "A1.6"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Trois personnes, habituées à Claude Code, veulent un agent qui explore un dépôt, lance ses tests et reprend le lendemain avec ses fichiers.\n\n- une exécution des tests dure 50 minutes\n- leur cluster partagé supprime tout pod après 30 minutes\n- la sécurité accepte que code et historique restent chez Anthropic\n\nQuel runtime choisir ?",
-      "options": [
-        {
-          "t": "L'Agent SDK, dans un Job par dépôt, avec un volume et `sessionStore`",
-          "ok": false,
-          "why": "Choix naturel quand on connaît Claude Code : le volume et `sessionStore` gèrent la reprise. Mais le pod disparaît à 30 minutes, et les tests en demandent 50. Bon choix sans cette limite."
-        },
-        {
-          "t": "Le tool runner, dans un pod par dépôt, avec l'historique en base",
-          "ok": false,
-          "why": "Il subit la même limite de 30 minutes, et il faudrait écrire en plus les outils de shell et de fichiers. Il convient à quelques fonctions métier, sans dépôt à manipuler."
-        },
-        {
-          "t": "Managed Agents, avec un environnement `self_hosted` dans le cluster",
-          "ok": false,
-          "why": "La boucle part chez Anthropic, mais le shell reste dans le cluster : les tests seraient coupés à 30 minutes. Bon choix si le code devait s'exécuter chez eux, sur des machines durables."
-        },
-        {
-          "t": "Managed Agents, avec un environnement `cloud` et une session par dépôt",
-          "ok": true,
-          "why": "Les tests durent plus longtemps qu'un pod : les outils doivent donc tourner ailleurs. L'environnement `cloud` fournit le conteneur, les fichiers et l'historique, et la sécurité l'accepte."
-        }
-      ],
-      "takeaway": "Pour choisir un runtime, demande où tournent la boucle et les outils, et si cet endroit tient la durée de la tâche. La conformité dit ensuite si tu peux les confier à Anthropic."
-    },
-    {
-      "id": "sma-04",
-      "obj": [
-        "A1.6"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Une banque retient le service Managed Agents hébergé, avec un environnement `self_hosted` sur ses machines. L'agent lira des dossiers de crédit avec `Read` et `Bash`, sans recherche web ni MCP server. Le responsable sécurité demande ce qui sortira encore du réseau. Que réponds-tu ?",
-      "options": [
-        {
-          "t": "Le contenu des fichiers lus, conservé dans l'historique de la session",
-          "ok": true,
-          "why": "La boucle et l'historique restent chez Anthropic. Un fichier lu devient un résultat d'outil, donc il part et il est stocké."
-        },
-        {
-          "t": "Le contexte de chaque appel au modèle, sans rien de conservé ensuite",
-          "ok": false,
-          "why": "Ce serait vrai avec l'Agent SDK, dont la boucle et les transcriptions sont chez toi. Ici, la session vit côté serveur."
-        },
-        {
-          "t": "Les consignes et les réponses, mais pas les résultats des commandes",
-          "ok": false,
-          "why": "La boucle a besoin des résultats pour décider de la suite. `self_hosted` déplace l'exécution des outils, pas leurs résultats."
-        },
-        {
-          "t": "Les identifiants des outils, puisque les vaults sont tenus par Anthropic",
-          "ok": false,
-          "why": "Rien dans l'énoncé n'appelle un service avec un identifiant. La question se poserait avec un MCP server, dont le token est gardé dans un vault."
-        }
-      ],
-      "takeaway": "Un environnement `self_hosted` déplace l'exécution des outils, pas la boucle ni l'historique."
-    },
-    {
       "id": "sma-05",
       "obj": [
         "A7.2",
@@ -255,7 +127,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "Un assistant passe par Managed Agents. Chaque demande laisse la même trace :\n\n- `agents.create`, même system prompt : 0,9 s\n- `sessions.create` : 0,2 s\n\nHier, un nouveau prompt a dégradé les réponses. Pour remettre l'ancien, l'équipe ouvre la console : 40 000 agents, tous en version 1. Quel changement supprime les 0,9 s et permet ce retour ?",
+      "stem": "Un assistant passe par Managed Agents, avec le même prompt pour tous. Chaque demande laisse cette trace :\n\n- `agents.create` : 0,9 s\n- `sessions.create` : 0,2 s\n\nHier, un nouveau prompt a dégradé les réponses. Pour remettre l'ancien, l'équipe ouvre la console : 40 000 agents, tous en version 1. Quel changement supprime les 0,9 s et permet ce retour ?",
       "options": [
         {
           "t": "Fixer un numéro de version d'agent dans chaque appel à `sessions.create`",
@@ -268,55 +140,17 @@
           "why": "Il ne reste qu'un agent, avec ses versions. Mais chaque demande attend encore une recherche et une mise à jour. Bonne logique dans le pipeline, pas dans le code qui répond."
         },
         {
-          "t": "Garder une session par client, et y envoyer toutes ses demandes à la suite",
+          "t": "Garder un agent par client, créé à sa première demande puis réutilisé",
           "ok": false,
-          "why": "Il y a moins de créations, mais une session garde la version avec laquelle elle a démarré, et l'agent reste propre à chaque client. Bon choix pour une conversation qui continue."
+          "why": "C'est souvent la première idée, et les demandes suivantes n'attendent plus. Mais un nouveau client attend encore, et un rollback toucherait chaque agent. Bon choix si chaque client avait son propre prompt."
         },
         {
           "t": "Créer l'agent au déploiement, et lire son identifiant dans la configuration",
           "ok": true,
-          "why": "Avec un seul agent, la demande n'attend plus que `sessions.create`. Chaque nouveau prompt devient une version, et le rollback consiste à fixer le numéro précédent."
+          "why": "Le prompt est le même pour tous, donc un seul agent suffit. La demande n'attend plus que `sessions.create`. Chaque nouveau prompt devient une version, et le rollback consiste à fixer le numéro précédent."
         }
       ],
       "takeaway": "L'agent se crée une fois, la session à chaque exécution, comme un Deployment et ses Pods."
-    },
-    {
-      "id": "sma-08",
-      "obj": [
-        "A7.2",
-        "A1.6"
-      ],
-      "type": "multi",
-      "level": 3,
-      "stem": "Chaque lundi à 3 h, un scheduled deployment de Managed Agents prépare un rapport pour 7 h. L'agent lit les ventes par un MCP server. L'équipe arrive à 9 h et constate :\n\n- semaine 1 : session `idle`, `requires_action` sur `lire_ventes`\n- semaine 2, accord donné à la main : 190 lectures des mêmes ventes, 61 $ au lieu de 3 $\n\nQue faire contre ces incidents ? Choisis deux réponses.",
-      "options": [
-        {
-          "t": "Inscrire un budget en dollars dans la configuration du scheduled deployment",
-          "ok": true,
-          "why": "Le déploiement applique ce plafond à chaque session qu'il crée. Une exécution qui tourne en rond se met en pause au montant prévu, au lieu d'atteindre 61 $."
-        },
-        {
-          "t": "Prévenir l'équipe par un webhook dès que la session attend un accord",
-          "ok": false,
-          "why": "Bonne piste quand quelqu'un peut répondre. Ici, l'équipe arrive à 9 h et le rapport est attendu à 7 h. Bon choix avec une astreinte de nuit."
-        },
-        {
-          "t": "Donner la politique `always_allow` à l'outil `lire_ventes` de cet agent",
-          "ok": true,
-          "why": "`requires_action` montre que la lecture attend un accord, le réglage par défaut des outils MCP. Cet outil ne fait que lire : l'approuver d'avance est sans danger et débloque la nuit."
-        },
-        {
-          "t": "Limiter le réseau de l'environnement au seul hôte du MCP server des ventes",
-          "ok": false,
-          "why": "On pense au réseau quand une lecture distante reste bloquée. Mais `requires_action` désigne un accord manquant, pas un hôte injoignable. Bon réglage contre une fuite de données."
-        },
-        {
-          "t": "Attacher un memory store en `read_only`, avec les ventes des semaines passées",
-          "ok": false,
-          "why": "Devant 190 lectures, une mémoire attire. Mais l'agent relit les mêmes ventes dans une seule session : les anciennes n'y changent rien, et la dépense reste libre. Bon choix pour une référence partagée."
-        }
-      ],
-      "takeaway": "Sans personne devant, un accord demandé attend sans fin et une boucle dépense sans limite. Règle les permissions et le budget avant de planifier."
     },
     {
       "id": "sma-09",
@@ -386,70 +220,6 @@
         }
       ],
       "takeaway": "Une fin de flux n'est pas une réussite. Lis `subtype` et `is_error`."
-    },
-    {
-      "id": "sma-11",
-      "obj": [
-        "A7.2"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un service bâti sur l'Agent SDK trie la nuit des tickets de clients. Pour un accord, son `canUseTool` ouvre une fenêtre. Journal :\n\n- 02:14 `lire_ticket` : exécuté\n- 02:14 `changer_statut` : sans réponse\n- 02:31 `Bash(curl)`, après le ticket 88 : sans réponse\n\nLa sécurité veut savoir d'avance ce qu'il peut modifier. Quel réglage choisir ?",
-      "options": [
-        {
-          "t": "`auto`, avec les deux outils de tickets dans `allowedTools`",
-          "ok": false,
-          "why": "Plus rien n'attendrait, et le classifier bloquerait peut-être ce `curl`. Mais il juge au cas par cas : on ne sait pas d'avance ce qui passera. Bon choix pour une tâche variée et réversible."
-        },
-        {
-          "t": "`bypassPermissions`, avec une règle `deny` sur `Bash`",
-          "ok": false,
-          "why": "Le service avance et `Bash` est fermé, mais les autres outils passeraient, même soufflés par un ticket. Bon choix dans un conteneur jetable, sans secret et au réseau filtré."
-        },
-        {
-          "t": "`dontAsk`, avec les deux outils de tickets dans `allowedTools`",
-          "ok": true,
-          "why": "Les deux outils prévus passent sans demande. Tout autre appel qui voudrait un accord est refusé aussitôt, donc `allowedTools` donne la liste que la sécurité réclame."
-        },
-        {
-          "t": "`default`, avec un `canUseTool` qui refuse après une minute",
-          "ok": false,
-          "why": "L'attente disparaît, mais `changer_statut` serait refusé lui aussi, faute de réponse la nuit : aucun ticket ne bougerait. Bon choix en journée, quand quelqu'un répond vite."
-        }
-      ],
-      "takeaway": "Sans humain, choisis un mode qui refuse l'imprévu, et approuve d'avance les seuls effets prévus."
-    },
-    {
-      "id": "sma-12",
-      "obj": [
-        "A1.6"
-      ],
-      "type": "single",
-      "level": 3,
-      "stem": "Un éditeur vend un assistant qui corrige du code et lance les tests. Un client industriel exige que le dépôt et l'historique de l'agent restent dans son propre compte cloud. Il autorise l'appel au modèle, et accepte d'exécuter ce que l'éditeur lui livre. Quel runtime respecte ces exigences ?",
-      "options": [
-        {
-          "t": "Managed Agents, avec un environnement `self_hosted` dans le compte du client",
-          "ok": false,
-          "why": "Les commandes tourneraient chez le client, mais la boucle et l'historique vivraient chez Anthropic. Ce choix convient si seule l'exécution doit être locale."
-        },
-        {
-          "t": "L'Agent SDK hébergé par l'éditeur, avec un conteneur et un volume par client",
-          "ok": false,
-          "why": "L'isolation entre clients est bonne, mais le dépôt et l'historique sont chez l'éditeur. Ce serait suffisant sans exigence de lieu."
-        },
-        {
-          "t": "Managed Agents, avec un environnement cloud, un vault et une session par client",
-          "ok": false,
-          "why": "Le vault protège des identifiants. Le dépôt et l'historique quittent le compte du client."
-        },
-        {
-          "t": "L'Agent SDK livré en conteneur, exécuté par le client dans son compte",
-          "ok": true,
-          "why": "La boucle, les outils et les transcriptions restent dans ce compte. Seul le contexte de chaque appel part vers le modèle, ce qui est autorisé."
-        }
-      ],
-      "takeaway": "Place chaque responsabilité : boucle, outils, historique. Une seule exigence de lieu suffit à éliminer un runtime."
     },
     {
       "id": "sma-13",

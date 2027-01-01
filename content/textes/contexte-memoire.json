@@ -590,19 +590,10 @@
  "indices": {
   "contexte-01": "reduire-a-la-source",
   "contexte-02": "effacer-context-editing",
-  "contexte-03": "resumer-compaction",
   "contexte-04": "resumer-compaction",
   "contexte-05": "changer-une-consigne-sans-casser-l-historique",
   "contexte-06": "se-souvenir-memory-tool",
-  "contexte-07": "se-souvenir-memory-tool",
-  "contexte-08": "ce-qui-remplit-la-fenetre",
-  "contexte-09": "effacer-context-editing",
-  "contexte-10": "resumer-compaction",
-  "contexte-11": "quel-mecanisme-pour-quel-probleme",
-  "contexte-12": "se-souvenir-memory-tool",
-  "contexte-13": "resumer-compaction",
-  "tools-06": "changer-une-consigne-sans-casser-l-historique",
-  "tools-09": "reduire-a-la-source"
+  "tools-06": "changer-une-consigne-sans-casser-l-historique"
  },
  "moqueries": [
   "Context rot. C'était pourtant dans la fenêtre.",

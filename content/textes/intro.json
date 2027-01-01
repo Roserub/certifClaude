@@ -138,12 +138,10 @@
   }
  },
  "indices": {
-  "intro-01": "une-ia-un-llm-de-quoi-parle-t-on",
   "intro-02": "comment-un-llm-ecrit",
   "intro-03": "comment-un-llm-ecrit",
   "intro-04": "claude-le-modele-d-anthropic",
   "intro-05": "le-contexte-tout-ce-qu-il-voit",
-  "intro-06": "le-contexte-tout-ce-qu-il-voit",
   "intro-07": "quand-il-ne-sait-pas-le-rag",
   "intro-08": "agir-les-outils-et-les-agents",
   "intro-09": "agir-les-outils-et-les-agents",

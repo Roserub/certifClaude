@@ -26,16 +26,6 @@
       "takeaway": "Une limite dure élimine. On compare seulement ce qui reste."
     },
     {
-      "id": "choix-02", "obj": ["A1.5", "A2.1"], "type": "single", "level": 3, "stem": "Extraction de contrats, la nuit. Réussite et coût par document :\n\n- Haiku : 90 %, 0,01 $\n- Sonnet : 96 %, 0,05 $\n- Opus : 98 %, 0,30 $\n\nUne erreur coûte 2 $ de reprise, des semaines plus tard. Quelle option coûte le moins au total ?",
-      "options": [
-        {"t": "Haiku pour tous les documents", "ok": false, "why": "Ses 10 % d'échecs coûtent 0,20 $ de reprise par document, soit 0,21 $ au total. Il gagnerait si une reprise ne coûtait que quelques centimes."},
-        {"t": "Sonnet pour tous les documents", "ok": true, "why": "0,05 $ de modèle et 4 % de 2 $ font 0,13 $ par document. Haiku revient à 0,21 $ et Opus à 0,34 $."},
-        {"t": "Opus pour tous les documents", "ok": false, "why": "Ses 2 points de plus que Sonnet évitent 0,04 $ de reprise et coûtent 0,25 $ de modèle. Il gagnerait avec une erreur à 50 $."},
-        {"t": "Haiku, puis Opus sur les échecs", "ok": false, "why": "Rien ne signale un échec avant la lecture du juriste, donc rien ne déclenche Opus. Ce serait la moins chère avec un contrôle fiable."}
-      ],
-      "takeaway": "Le dernier point de qualité doit rapporter plus qu'il ne coûte."
-    },
-    {
       "id": "choix-03", "obj": ["A2.6", "A2.1"], "type": "single", "level": 2, "stem": "Un agent corrige des tickets la nuit, avec `model: claude-opus-5-6`, `effort: low` et `max_tokens: 64000`. Réussite : 84 % pour un objectif de 92 %. Budget dépensé : 30 %. Échecs :\n\n- 4 sur 10 : « changement mineur, tests non lancés »\n- 5 sur 10 : un seul fichier lu\n\nLe prompt exige les tests, même pour une ligne. Quel essai lancer d'abord ?",
       "options": [
         {"t": "Fable à son effort par défaut, avec le même prompt et les mêmes outils", "ok": false, "why": "Le budget le permet, et Fable ferait sans doute mieux. Mais tu changerais le modèle et l'effort d'un coup, et tu paierais plus cher. C'est l'étape suivante si Opus reste sous 92 % à effort haut."},
@@ -54,27 +44,6 @@
         {"t": "Ramener les renvois vers Opus de 12 % à 4 %", "ok": true, "why": "Moins de 5 % des requêtes prendraient 11 s. Le p95 tomberait alors parmi celles qui répondent en 2 s."}
       ],
       "takeaway": "Dans une cascade, la part de requêtes renvoyées décide du p95."
-    },
-    {
-      "id": "choix-05", "obj": ["A2.6"], "type": "single", "level": 2, "stem": "Un agent d'audit lit les journaux de 40 serveurs chaque lundi. Extraits :\n\n- lundi 3, 9 h 12 : la sécurité valide l'exception 118\n- lundi 3, 9 h 25 : compaction ; le résumé ne cite pas la 118\n- lundi 3, 9 h 31 : rapport envoyé, fin de session\n- lundi 10, 9 h 08 : « exception 118, à valider »\n\nQuel mécanisme corrige cela ?",
-      "options": [
-        {"t": "La compaction, avec la consigne de garder les exceptions validées", "ok": false, "why": "Le résumé a bien perdu la 118, mais même complet, il aurait disparu à 9 h 31 avec la session. Bon remède si la question revenait le lundi 3 à 9 h 28."},
-        {"t": "Le context editing, réglé pour épargner les résultats de validation", "ok": false, "why": "Protéger un résultat l'empêche d'être effacé pendant la session, pas après. Le lundi 10 repart d'un contexte vide. Utile si de vieux résultats d'outils encombraient la fenêtre."},
-        {"t": "La memory tool, avec un fichier où noter les exceptions validées", "ok": true, "why": "La validation du lundi 3 doit servir le lundi 10, dans une autre session. Seul un fichier écrit hors du contexte passe de l'une à l'autre."},
-        {"t": "Un effort plus élevé, pour recouper chaque exception avant l'alerte", "ok": false, "why": "L'agent recouperait mieux ce qu'il voit, mais la validation n'est plus dans son contexte. Bon choix si elle y figurait et qu'il passait à côté."}
-      ],
-      "takeaway": "Avant de régler la compaction, demande-toi si l'oubli a lieu dans la session ou entre deux sessions. Seule la mémoire traverse la fin d'une session."
-    },
-    {
-      "id": "choix-06", "obj": ["A2.6"], "type": "multi", "level": 3, "stem": "Un agent de migration tourne trois heures dans une seule session. À mi-parcours, la fenêtre est presque pleine, surtout de fichiers lus et déjà traités. L'agent aura encore besoin du détail exact de ses décisions. Et la dépense ne doit jamais dépasser 40 $. Quelles actions conviennent ? Choisis deux réponses.",
-      "options": [
-        {"t": "Résumer tout l'historique avec la compaction", "ok": false, "why": "Un résumé perdrait une partie du détail des décisions. Elle convient quand l'historique entier peut être condensé."},
-        {"t": "Effacer d'un coup les anciennes lectures avec le context editing", "ok": true, "why": "Les lectures déjà traitées remplissent la fenêtre et ne servent plus. Les décisions, elles, restent mot pour mot."},
-        {"t": "Donner à Claude un task budget calculé pour 40 $", "ok": false, "why": "Claude voit ce budget et se rythme avec lui, mais il reste indicatif. Utile en complément, contre une exploration sans fin."},
-        {"t": "Arrêter l'agent depuis le harness quand la dépense atteint 40 $", "ok": true, "why": "« Jamais » demande un arrêt imposé hors du modèle. Ton code compte la dépense et coupe."},
-        {"t": "Fixer `max_tokens` au nombre de tokens que 40 $ permettent d'acheter", "ok": false, "why": "`max_tokens` limite une réponse, pas la somme des réponses de la session."}
-      ],
-      "takeaway": "Le context editing fait de la place. Le harness garantit la dépense."
     },
     {
       "id": "choix-07", "obj": ["A2.1", "A1.5"], "type": "single", "level": 2, "stem": "Une application a trois écrans : résumer un ticket, traduire un message, analyser un incident. Tout passe par Opus. Les evals montrent que Haiku fait aussi bien sur les deux premiers. Sur le troisième, il se trompe sans que rien ne le signale. Quel montage réduit la facture sans perdre en qualité ?",
@@ -99,28 +68,14 @@
       "takeaway": "Coût total, raison de chaque rejet, condition de révision."
     },
     {
-      "id": "choix-09", "obj": ["A2.6", "A1.5"], "type": "single", "level": 3, "stem": "Une équipe teste un agent de recherche documentaire sur 400 cas réels, joués cinq fois. De `low` à `xhigh`, le coût triple. Scores des quatre niveaux :\n\n- ensemble : 80, 81, 80, 81 %\n- 130 cas durs : 60, 62, 61, 62 %\n\nDans les échecs, il cite le tarif de 2024, l'ancien délai de retour, l'adresse d'avant le déménagement. Que décides-tu ?",
+      "id": "choix-09", "obj": ["A2.6", "A1.5"], "type": "single", "level": 3, "stem": "Une équipe teste un agent de recherche documentaire sur 400 cas réels, joués cinq fois. De `low` à `xhigh`, le coût triple. Scores des quatre niveaux :\n\n- ensemble : 80, 81, 80, 81 %\n- 130 cas durs : 60, 62, 61, 62 %\n\nQuand sa réponse est fausse, elle recopie fidèlement la seule page de la base sur le sujet. Que décides-tu ?",
       "options": [
         {"t": "Garder `medium`, et ajouter des cas durs pour départager les niveaux", "ok": false, "why": "`medium` gagne deux points sur les cas durs, d'où l'envie de creuser. Mais `high` en reperd un : c'est du bruit, et le jeu a déjà 130 cas durs, souvent ratés. Bonne suite si tous réussissaient tout."},
         {"t": "Garder `xhigh`, et amortir son coût avec le prompt caching", "ok": false, "why": "Il est en tête, mais d'un point, comme `medium` : c'est du bruit, pour un coût triple. Et le cache ne réduit pas la sortie, que l'effort allonge. Valable si la courbe montait."},
-        {"t": "Garder `low`, et corriger ce que la recherche renvoie à l'agent", "ok": true, "why": "La courbe est plate, même sur les cas durs : l'effort ne limite pas la qualité. Tarif, délai, adresse : les trois réponses ont été vraies un jour. L'agent lit des documents périmés."},
-        {"t": "Garder `high`, et tester les mêmes cas sur le tier supérieur", "ok": false, "why": "Après l'effort, le tier est l'étape habituelle. Mais un modèle plus capable lirait le même tarif de 2024. Bonne suite si les faits étaient à jour et la conclusion fausse."}
+        {"t": "Garder `low`, et corriger les documents que l'agent consulte", "ok": true, "why": "La courbe est plate, même sur les cas durs : l'effort ne limite pas la qualité. Et l'agent recopie bien ce qu'il lit. Si la réponse est fausse, c'est que la page l'est aussi."},
+        {"t": "Garder `high`, et tester les mêmes cas sur le tier supérieur", "ok": false, "why": "Tentant : après l'effort, le tier est l'étape habituelle. Mais un modèle plus capable lirait la même page, la seule sur le sujet. Bonne suite si la page était juste et la conclusion fausse."}
       ],
       "takeaway": "Courbe plate : prends le niveau bas, puis lis les échecs pour trouver la vraie limite. Ni l'effort ni le tier ne remplacent une information à jour."
-    },
-    {
-      "id": "choix-10",
-      "obj": ["A2.6"],
-      "type": "single",
-      "level": 2,
-      "stem": "Un service résume des tickets avec Opus à l'effort `low`, un appel par ticket. Le contrat prévoit une pénalité pour chaque réponse de plus de 2 000 tokens de sortie, thinking compris. Relevé d'hier :\n\n- médiane : 400 tokens\n- p99 : 1 700\n- maximum : 3 400\n\nLe support refuse de lire un résumé tronqué. Que mets-tu en place ?",
-      "options": [
-        {"t": "Écrire dans le prompt la limite de 2 000 tokens, thinking compris", "ok": false, "why": "Facile, et souvent suivi pour le texte visible. Mais une consigne ne borne rien, surtout pas le thinking d'un ticket dur. Bon complément pour rendre les coupures plus rares."},
-        {"t": "Régler un task budget, pour que Claude conclue sans être coupé", "ok": false, "why": "Claude verrait un décompte et finirait sa phrase. Mais le budget reste indicatif, et son minimum est de 20 000 tokens, dix fois la limite. Il aide un agent à se rythmer sur plusieurs tours."},
-        {"t": "Régler `max_tokens` à 2 000, et traiter à part les réponses coupées", "ok": true, "why": "C'est le seul arrêt garanti sur une réponse, thinking compris. Moins d'un ticket sur cent sera coupé. Ton code le voit à `stop_reason: \"max_tokens\"` et ne l'envoie pas au support."},
-        {"t": "Additionner les `usage` dans le harness, et arrêter le ticket à 2 000 tokens", "ok": false, "why": "Un plafond ferme aussi, mais vérifié entre deux appels. Ici, un ticket tient en un seul appel : tu lirais 3 400 une fois la réponse finie. Bon choix pour une tâche en plusieurs tours."}
-      ],
-      "takeaway": "L'effort est une tendance, le task budget une indication. `max_tokens` borne une réponse, ton harness borne une tâche."
     }
   ]
 }

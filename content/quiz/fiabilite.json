@@ -65,62 +65,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un agent organise des séminaires : salle, traiteur, conférencier. Un dossier sur trente reste incomplet, car l'un des trois refuse, le plus souvent le conférencier. Leurs API indiquent :\n\n- salle : `hold` gratuit de 24 h, annulation facturée 40 %\n- traiteur : `hold` gratuit de 24 h, annulation facturée 25 %\n- conférencier : réponse immédiate, commande ferme, ni `hold` ni annulation\n\nQuel enchaînement ton code doit-il suivre ?",
+   "stem": "Un agent organise des séminaires : salle, traiteur, conférencier. Un dossier sur trente reste incomplet, car l'un des trois refuse, le plus souvent le conférencier. Leurs API indiquent :\n\n- salle : `hold` gratuit de 24 h, annulation facturée 40 %\n- traiteur : `hold` gratuit de 24 h, annulation facturée 25 %\n- conférencier : réponse immédiate, cachet dû dès qu'il accepte\n\nQuel enchaînement ton code doit-il suivre ?",
    "options": [
     {
-     "t": "Poser un `hold` sur la salle et le traiteur, commander le conférencier, puis confirmer les `hold`",
+     "t": "Poser les deux `hold`, commander le conférencier, puis confirmer la salle et le traiteur",
      "ok": true,
-     "why": "Une fois les deux `hold` accordés, seul le conférencier peut encore refuser, et tu libères alors les options sans frais. L'étape qui ne se défait pas passe après tout ce qui peut échouer."
+     "why": "Une fois les deux `hold` accordés, seul le conférencier peut encore refuser, et tu libères alors les options sans frais. Son cachet, dû sans retour, passe après tout ce qui peut échouer."
     },
     {
-     "t": "Commander le conférencier, poser un `hold` sur la salle et le traiteur, puis confirmer ces deux-là",
+     "t": "Commander d'abord le conférencier, qui refuse le plus, puis poser et confirmer les deux `hold`",
      "ok": false,
-     "why": "Commencer par celui qui refuse le plus paraît logique. Mais si la salle refuse ensuite, le conférencier reste dû, sans annulation. Bon ordre si sa commande s'annulait sans frais."
+     "why": "Commencer par celui qui refuse le plus paraît logique. Mais si la salle refuse ensuite, le cachet reste dû. Bon ordre si le conférencier s'annulait sans frais."
     },
     {
-     "t": "Commander la salle et le traiteur, puis le conférencier, et annuler les deux autres s'il refuse",
+     "t": "Commander la salle, le traiteur, puis le conférencier, et annuler les deux premiers s'il refuse",
      "ok": false,
      "why": "C'est une saga, avec l'irréversible en dernier. Mais chaque refus du conférencier coûterait 40 % de la salle et 25 % du traiteur. Bon choix si aucun service n'offrait de `hold`."
     },
     {
-     "t": "Lire les disponibilités des trois fournisseurs, puis envoyer les trois commandes si tout est libre",
+     "t": "Lire les disponibilités des trois, puis envoyer les trois commandes si tout est libre",
      "ok": false,
-     "why": "Lire une disponibilité ne réserve rien. Si la salle est prise entre la lecture et la commande, le conférencier est déjà engagé. Ce contrôle suffit quand tout s'annule sans frais."
+     "why": "Lire une disponibilité ne réserve rien. Si la salle est prise entre la lecture et la commande, le cachet est déjà dû. Ce contrôle suffit quand tout s'annule sans frais."
     }
    ],
    "takeaway": "Réserve sans engager partout où c'est possible, garde l'étape irréversible pour le moment où plus rien d'autre ne peut refuser, puis confirme."
-  },
-  {
-   "id": "fiabilite-02",
-   "obj": [
-    "D2.1"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Ton service envoie à Opus 400 requêtes par minute, de 5 000 tokens d'entrée chacune, sans cache. Depuis 25 minutes, la plupart échouent en `overloaded_error` après trois essais. L'eval exige 90 %.\n\n- Opus : 96 %, limite de 4 M de tokens d'entrée par minute\n- Sonnet : 95 %, limite de 1,5 M\n- Haiku : 92 %, limite de 3 M\n\nQue faire maintenant ?",
-   "options": [
-    {
-     "t": "Basculer tout le trafic vers Sonnet, et suivre son score sur l'eval",
-     "ok": false,
-     "why": "Son score est le plus proche d'Opus. Mais 400 × 5 000 font 2 M de tokens par minute, pour une limite de 1,5 M : la panne deviendrait une série de 429. Bon choix avec une limite de 3 M."
-    },
-    {
-     "t": "Étaler les envois vers Opus avec une file, sous 300 requêtes par minute",
-     "ok": false,
-     "why": "C'est le remède à un 429, quand ton débit dépasse ta limite. Ici, tu envoies 2 M de tokens pour 4 M permis : la surcharge vient du service, et 300 requêtes échoueraient aussi."
-    },
-    {
-     "t": "Porter les essais vers Opus de trois à six, avec un backoff plus long",
-     "ok": false,
-     "why": "Quelques essais espacés couvrent une surcharge d'une minute. Celle-ci dure depuis 25 minutes : chaque demande attendrait plus longtemps, souvent pour échouer encore."
-    },
-    {
-     "t": "Basculer tout le trafic vers Haiku, et suivre son score sur l'eval",
-     "ok": true,
-     "why": "Un `overloaded_error` qui dure demande de changer de cible. Haiku passe le seuil de 90 %, et sa limite de 3 M couvre les 2 M à déplacer. Sonnet est meilleur, mais ne tient pas le débit."
-    }
-   ],
-   "takeaway": "529 qui dure : change de cible. Le bon secours passe l'eval et peut recevoir tout ton trafic."
   },
   {
    "id": "fiabilite-03",
@@ -193,100 +161,36 @@
    "takeaway": "Avant de relancer, demande ce que l'attente change. Une surcharge ou une montée trop rapide passe avec le temps, pas un plafond mensuel, un refusal ou un timeout trop court."
   },
   {
-   "id": "fiabilite-05",
-   "obj": [
-    "D2.1"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un agent garde 150 000 tokens d'historique, relus à 97 % depuis le cache sur Opus. Pendant une panne, ton routeur envoie peu à peu ses conversations vers Sonnet, qui a sa propre limite, réglée d'après les tokens comptés sur Opus. Dix minutes plus tard, Sonnet renvoie des 429 sur les tokens d'entrée par minute, au même nombre de requêtes. Quelle est la cause ?",
-   "options": [
-    {
-     "t": "Les deux modèles puisent dans la même limite, déjà entamée par Opus",
-     "ok": false,
-     "why": "Sonnet a la sienne. Ce serait la cause entre deux modèles d'un même groupe, comme Opus 5.6 et Opus 5.5."
-    },
-    {
-     "t": "L'historique n'est plus lu depuis le cache et compte en entier",
-     "ok": true,
-     "why": "Une entrée de cache appartient à un modèle. Chaque conversation arrive avec 150 000 tokens comptés, au lieu de quelques milliers."
-    },
-    {
-     "t": "Le trafic a monté trop vite et dépasse la hausse permise",
-     "ok": false,
-     "why": "Les conversations ont basculé peu à peu, et l'erreur cite les tokens par minute. Un bond soudain donnerait `ramp_limit_exceeded`."
-    },
-    {
-     "t": "Les retries du SDK multiplient les envois vers le modèle de secours",
-     "ok": false,
-     "why": "Le nombre de requêtes n'a pas changé. Ce serait la cause si une demande produisait plusieurs appels."
-    }
-   ],
-   "takeaway": "Dimensionne la cible de secours comme si le cache était vide, car il l'est au moment du fallback."
-  },
-  {
    "id": "fiabilite-06",
    "obj": [
     "D2.1"
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un assureur répond aux sinistres avec Claude, sur un cloud à Paris.\n\n- Contrat : traitement en France ; le cloud propose aussi Francfort\n- Modèles admis dès 90 % à l'eval : le principal (97 %) et un second (91 %)\n- Réponse due en 30 minutes ; les pannes passées ont duré 10 à 95 minutes\n- Un gestionnaire met 12 minutes par cas\n\nQuels secours prévoir si le principal tombe ?",
+   "stem": "Un assureur répond aux sinistres avec Claude, sur un cloud à Paris. Chaque réponse est due en 30 minutes.\n\n- Le contrat impose un traitement en France ; le cloud propose aussi Francfort\n- L'eval exige 90 % : le modèle principal obtient 97 %, un second 91 %\n- Une panne sur deux dure moins de 20 minutes\n- Un gestionnaire de garde traite un cas en 12 minutes\n\nQuels secours prévoir ?",
    "options": [
     {
-     "t": "Le même modèle à Francfort, puis une file jusqu'au retour du service",
+     "t": "Le même modèle à Francfort, puis le second modèle à Paris",
      "ok": false,
-     "why": "Garder le modèle à 97 % est tentant. Mais Francfort sort de France, et une file peut attendre 95 minutes pour une réponse due en 30. Bon choix sans clause de lieu et avec un délai d'un jour."
+     "why": "La qualité reste à 97 % tant que Francfort répond, et un autre modèle prend la suite. Mais le contrat impose la France, et Francfort en sort. Bon choix si le contrat disait « Union européenne »."
     },
     {
-     "t": "Le même modèle à Francfort, puis le passage à un gestionnaire",
+     "t": "Le même modèle à Francfort, puis un gestionnaire de garde",
      "ok": false,
-     "why": "Le gestionnaire tient le délai, et la qualité reste à 97 %. Mais le contrat impose la France. Ce serait juste si le contrat disait « Union européenne »."
+     "why": "Le gestionnaire tient le délai, et la qualité reste à 97 %. Mais les données quitteraient la France dès la première bascule. Bon choix si le contrat acceptait toute l'Union européenne."
     },
     {
-     "t": "Le second modèle à Paris, puis une file jusqu'au retour du service",
+     "t": "Le second modèle à Paris, puis une file, et un gestionnaire après 20 minutes",
      "ok": false,
-     "why": "Le second modèle est admis et reste en France. Mais s'il tombe aussi, la file dépasse les 30 minutes dès que la panne dure. Bon choix pour une réponse due le lendemain."
+     "why": "La file épargne le gestionnaire quand la panne est courte. Mais si elle dure, 20 minutes d'attente et 12 de traitement font 32, pour une réponse due en 30. Bon choix avec un délai d'une heure."
     },
     {
-     "t": "Le second modèle à Paris, puis le passage à un gestionnaire",
+     "t": "Le second modèle à Paris, puis un gestionnaire dès que ce modèle échoue",
      "ok": true,
-     "why": "À 91 %, le second modèle passe le seuil, et les données restent en France. S'il tombe aussi, une panne peut durer 95 minutes, alors qu'un gestionnaire répond en 12."
+     "why": "À 91 %, le second modèle passe l'eval, et les données restent en France. S'il tombe aussi, le gestionnaire répond en 12 minutes, quelle que soit la durée de la panne."
     }
    ],
-   "takeaway": "Les contraintes désignent les secours permis : le lieu, les modèles validés, le délai. Compare la durée d'une panne au délai promis avant de choisir une file."
-  },
-  {
-   "id": "fiabilite-07",
-   "obj": [
-    "D2.1"
-   ],
-   "type": "single",
-   "level": 2,
-   "stem": "Une équipe de défense informatique fait analyser ses journaux d'attaque par Claude. 4 % des réponses reviennent vides. Ces appels sont en HTTP 200, avec `stop_reason: \"refusal\"` et la catégorie `cyber`. Les demandes sont légitimes, et les mêmes échouent à chaque essai. Que mets-tu en place ?",
-   "options": [
-    {
-     "t": "Renvoyer les demandes refusées à un autre modèle déjà évalué",
-     "ok": true,
-     "why": "Le refusal dépend de la demande et du modèle. Chaque modèle a ses propres protections, donc un autre peut répondre."
-    },
-    {
-     "t": "Ouvrir un circuit breaker dès que 2 % des réponses sont vides",
-     "ok": false,
-     "why": "On couperait les 96 % de demandes qui marchent. Le circuit breaker répond à une panne du service, comme une série de 529."
-    },
-    {
-     "t": "Relever `max_tokens`, que le thinking épuise avant le texte",
-     "ok": false,
-     "why": "Le `stop_reason` vaudrait alors `max_tokens`. Ici, un classifier a décliné la demande."
-    },
-    {
-     "t": "Retirer du prompt la consigne d'écrire le raisonnement en entier",
-     "ok": false,
-     "why": "C'est le remède à un refusal de catégorie `reasoning_extraction`. La catégorie affichée est `cyber`."
-    }
-   ],
-   "takeaway": "Un refusal légitime se traite par un autre modèle, et se compte à part des erreurs."
+   "takeaway": "Additionne les délais de chaque secours avant de promettre : l'attente dans la file compte autant que le traitement. Et un lieu imposé écarte un secours, même le meilleur."
   },
   {
    "id": "fiabilite-08",
@@ -328,67 +232,35 @@
    ],
    "type": "multi",
    "level": 3,
-   "stem": "Une surcharge de six minutes a rendu Opus indisponible, avec des 529. Pendant ce temps, ton application a envoyé 27 fois plus de requêtes que d'habitude, puis a mis 40 minutes à se rétablir. La trace d'une demande montre trois tentatives du SDK, relancées trois fois par ton code, lui-même relancé trois fois par la gateway. Quelles mesures évitent cette situation ? Choisis deux réponses.",
+   "stem": "Hier, Opus a été surchargé pendant six minutes et répondait en 529. Des 429 ont suivi pendant 40 minutes, sans un utilisateur de plus que d'habitude. Voici tes réglages :\n\n- SDK : `max_retries=2`\n- ton code : 3 essais, avec backoff\n- ta gateway : 3 essais, avec backoff et jitter\n\nQuelles mesures évitent que cela recommence ? Choisis deux réponses.",
    "options": [
     {
-     "t": "Obéir à `retry-after` dans chacune des trois couches",
+     "t": "Ajouter le jitter et le respect de `retry-after` dans les trois couches",
      "ok": false,
-     "why": "Cet en-tête accompagne surtout un 429. Trois couches bien élevées multiplient encore les appels entre elles."
+     "why": "Bonne hygiène, et souvent le premier réflexe. Mais trois couches bien réglées se multiplient encore : une demande peut toujours partir 27 fois. Bon choix quand une seule couche réessaie."
     },
     {
      "t": "Garder les tentatives dans une seule couche, avec un délai global",
      "ok": true,
-     "why": "3 × 3 × 3 font les 27 appels. Une seule couche bornée ramène la demande à trois."
+     "why": "`max_retries=2` fait trois tentatives. Avec les deux autres couches, 3 × 3 × 3 : une demande peut partir 27 fois. Une seule couche la ramène à trois, et le délai global borne l'attente."
     },
     {
-     "t": "Demander un usage tier supérieur, pour absorber les tentatives",
+     "t": "Demander un usage tier supérieur, pour absorber les 429 de la reprise",
      "ok": false,
-     "why": "Un 529 ne dépend pas de ton quota. Un usage tier plus haut laisserait passer encore plus d'appels perdus."
+     "why": "Des 429 donnent envie de plus de quota. Mais les utilisateurs ne sont pas plus nombreux : ce sont tes tentatives qui remplissent le quota. Bon choix si le trafic utile avait grandi."
     },
     {
-     "t": "Joindre une idempotency key à chaque appel des trois couches",
+     "t": "Mettre les demandes en attente, et les renvoyer toutes au retour d'Opus",
      "ok": false,
-     "why": "La clé évite qu'une action soit faite deux fois. Elle ne réduit pas le nombre d'appels à Claude."
+     "why": "Aucune demande n'est perdue. Mais six minutes de demandes repartent d'un coup, et les 429 reviennent. Bon choix pour un travail de fond, si l'envoi est étalé."
     },
     {
-     "t": "Ouvrir un circuit breaker sur ce modèle, avec un mode dégradé",
+     "t": "Ouvrir un circuit breaker sur Opus, puis rendre le trafic par paliers",
      "ok": true,
-     "why": "Une fois la panne établie, on cesse d'envoyer du trafic voué à l'échec. Le service réduit prend le relais, et la reprise se fait par paliers."
+     "why": "Une fois la panne établie, plus aucun appel ne part pour rien. À la reprise, le trafic revient par étapes, et ton quota n'est pas noyé."
     }
    ],
-   "takeaway": "Les tentatives se multiplient d'une couche à l'autre. Une couche, un budget, un circuit breaker."
-  },
-  {
-   "id": "fiabilite-10",
-   "obj": [
-    "D2.1"
-   ],
-   "type": "single",
-   "level": 3,
-   "stem": "Un service lit des formulaires d'adhésion avec un schéma de 42 champs obligatoires, dont `birth_date`, au format `date`. Bilan de la semaine :\n\n- particuliers, 12 pages : 400 fiches justes\n- sociétés, 30 pages : 88 fiches avec `\"birth_date\": \"1980-01-01\"`, le reste juste, et 12 en `schema_enforcement_failed`, même au second essai\n\nQuelle correction convient ?",
-   "options": [
-    {
-     "t": "Permettre `null` dans le champ `birth_date`, et laisser les 42 champs obligatoires",
-     "ok": true,
-     "why": "Une société n'a pas de date de naissance, et le schéma en exige une. Claude invente donc la même date, ou échoue. Avec `null`, il peut dire que la valeur manque, et ton code le voit."
-    },
-    {
-     "t": "Extraire les fiches de société en deux appels, avec un schéma de 21 champs chacun",
-     "ok": false,
-     "why": "Trente pages et 42 champs donnent envie de découper. Mais les autres champs sont justes, et l'un des deux schémas exigerait encore la date. Bon choix si les erreurs touchaient des champs variés."
-    },
-    {
-     "t": "Demander dans le prompt de laisser `birth_date` vide pour une société, et relancer",
-     "ok": false,
-     "why": "C'est le premier réflexe, et la consigne est juste. Mais le schéma exige une date : une valeur vide n'y entre pas. Cette consigne aide une fois que le schéma accepte l'absence."
-    },
-    {
-     "t": "Relever `max_tokens` et l'effort pour les formulaires de 30 pages, et relancer",
-     "ok": false,
-     "why": "La longueur semble coupable, car les échecs touchent les formulaires de 30 pages. Mais le reste de la fiche est juste, et une coupure donnerait `max_tokens` comme `stop_reason`."
-    }
-   ],
-   "takeaway": "Une même valeur inventée ou un échec qui se répète : cherche ce que le schéma exige et que le document n'a pas."
+   "takeaway": "Les tentatives se multiplient d'une couche à l'autre, même quand chaque couche est bien réglée. Une seule couche réessaie, un circuit breaker arrête les frais."
   },
   {
    "id": "fiabilite-11",
@@ -398,30 +270,30 @@
    ],
    "type": "single",
    "level": 3,
-   "stem": "Un agent de veille utilise la recherche web exécutée côté serveur. Sa plateforme tombe, et ton routeur envoie le trafic vers un autre cloud, avec le même modèle. Toutes ses requêtes y reviennent en 400, alors que le contrôle hebdomadaire de cette cible était au vert. Quelle préparation aurait évité cette deuxième panne ?",
+   "stem": "Un agent de veille utilise le thinking et la recherche web côté serveur. Sa plateforme tombe, et ton routeur l'envoie sur un autre cloud, avec le même modèle. Toutes ses requêtes y échouent en 400. Pourtant, un test envoie chaque lundi « Réponds OK » à ce cloud, et il réussit. Quelle précaution aurait évité cette deuxième panne ?",
    "options": [
     {
-     "t": "Négocier sur l'autre cloud un quota calculé sans cache",
+     "t": "Contrôler aussi les droits IAM et le nom du modèle sur ce cloud",
      "ok": false,
-     "why": "Un quota trop bas donnerait des 429. Cette préparation est utile, mais elle ne rend pas une requête acceptable."
+     "why": "Ils changent vraiment d'un cloud à l'autre. Mais le script du lundi reçoit une réponse : l'accès et le nom du modèle sont donc bons. Bon choix si ce script échouait aussi."
     },
     {
-     "t": "Conserver les blocs de thinking tels quels d'un cloud à l'autre",
+     "t": "Retirer les blocs de thinking avant de changer de cloud",
      "ok": false,
-     "why": "Un bloc illisible est écarté sans erreur. Le garder protège le raisonnement, pas l'acceptation de la requête."
+     "why": "On croit souvent qu'un bloc venu d'ailleurs provoque un 400. Mais l'API écarte sans erreur un bloc qu'elle ne sait pas lire, et le retirer fait perdre le raisonnement au retour."
     },
     {
-     "t": "Envoyer chaque semaine à l'autre cloud de vraies requêtes de l'agent",
+     "t": "Rejouer chaque semaine sur ce cloud des demandes de l'agent",
      "ok": true,
-     "why": "Le même modèle n'offre pas les mêmes fonctions partout. Une vraie requête aurait montré à froid que l'outil manquait."
+     "why": "« Réponds OK » n'utilise aucun outil. Le même modèle n'offre pas les mêmes fonctions partout : une vraie demande, avec la recherche web, aurait échoué un lundi tranquille."
     },
     {
-     "t": "Déplacer le trafic par paliers de 1 %, 10 %, puis 100 %",
+     "t": "Déplacer le trafic vers ce cloud par paliers, de 1 % à 100 %",
      "ok": false,
-     "why": "Les paliers évitent de surcharger une cible qui marche. Ici, la première requête aurait échoué comme les autres."
+     "why": "Les paliers protègent une cible qui marche contre un afflux brutal. Ici, le premier pour cent aurait échoué comme le reste. Bon choix contre des 429 à la bascule."
     }
    ],
-   "takeaway": "Même modèle ne veut pas dire mêmes fonctions. Un fallback se teste avec les requêtes réelles."
+   "takeaway": "Même modèle ne veut pas dire mêmes fonctions. Un fallback se teste avec les demandes réelles, outils compris."
   },
   {
    "id": "fiabilite-12",

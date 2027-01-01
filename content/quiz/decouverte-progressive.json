@@ -55,38 +55,6 @@
   ],
   "questions": [
     {
-      "id": "decouv-01",
-      "obj": [
-        "A3.7"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Un agent d'accueil reçoit 200 demandes par heure et doit répondre en 3 secondes. Ses 9 outils pèsent 5 000 tokens de définitions. Part des demandes qui s'en servent :\n\n- recherche client, agenda, horaires : 97 %\n- chacun des six autres : de 55 à 80 %\n\nL'équipe veut payer moins cher ces définitions. Que conseilles-tu ?",
-      "options": [
-        {
-          "t": "Charger les 3 outils les plus demandés et différer les 6 autres",
-          "ok": false,
-          "why": "Garder 3 à 5 outils est un bon réflexe sur un gros catalogue peu utilisé. Ici, chacun des six autres sert à plus d'une demande sur deux : presque toutes paieraient une recherche, sur 3 secondes."
-        },
-        {
-          "t": "Charger les 9 outils et fermer leurs définitions par un breakpoint",
-          "ok": true,
-          "why": "Le catalogue est petit, et chaque demande en utilise une grande part : rien n'est à différer. À 200 demandes par heure, le cache reste chaud et la relecture coûte une fraction du prix."
-        },
-        {
-          "t": "Choisir dans ton code, à chaque demande, les seuls outils à envoyer",
-          "ok": false,
-          "why": "Moins de tokens envoyés, mais chaque liste différente est un autre préfixe, donc une écriture de cache. Et ton code devrait deviner le besoin. Bon choix si l'écran fixe déjà la liste."
-        },
-        {
-          "t": "Fusionner les 9 outils en trois outils plus larges, à paramètres",
-          "ok": false,
-          "why": "Recherche client, agenda et horaires font des choses différentes : fusionnés, ils gardent leurs paramètres et deviennent plus flous. La fusion sert contre les quasi-doublons."
-        }
-      ],
-      "takeaway": "Différer paie quand le catalogue est gros et que chaque outil sert rarement. Regarde l'usage de l'outil le moins demandé, pas seulement le haut du classement."
-    },
-    {
       "id": "decouv-02",
       "obj": [
         "A3.7",
@@ -120,39 +88,6 @@
       "takeaway": "Retirer, fusionner, cloisonner, puis différer. Vérifie dans les logs si les premières étapes ont encore une cible : rare ne veut pas dire inutile."
     },
     {
-      "id": "decouv-03",
-      "obj": [
-        "A2.5",
-        "D1.4"
-      ],
-      "type": "single",
-      "level": 2,
-      "stem": "Pour alléger le contexte, ton application choisit à chaque tour les outils à envoyer, selon la dernière question. Les définitions passent de 40 000 à 6 000 tokens. Pourtant, la facture d'entrée augmente sur les longues conversations. Le nombre de tours et la longueur des réponses n'ont pas changé. Quelle est la cause la plus probable ?",
-      "options": [
-        {
-          "t": "Claude ne trouve plus certains outils et fait des tours en plus",
-          "ok": false,
-          "why": "Le nombre de tours n'a pas bougé. Ce serait la cause si les conversations s'étaient allongées depuis le filtre."
-        },
-        {
-          "t": "Le tri des outils passe par un appel à un modèle à chaque tour",
-          "ok": false,
-          "why": "Le choix se fait dans ton application, et un petit appel ne pèserait pas plus sur les longues conversations. À vérifier si un modèle faisait ce tri."
-        },
-        {
-          "t": "Les définitions raccourcies produisent des appels ratés, puis relancés",
-          "ok": false,
-          "why": "L'application choisit les outils, elle ne raccourcit pas leur définition. Des appels relancés feraient aussi monter le nombre de tours."
-        },
-        {
-          "t": "La liste d'outils change à chaque tour, donc l'historique n'est plus en cache",
-          "ok": true,
-          "why": "`tools` ouvre la requête, et le cache en compare le début. Plus la conversation est longue, plus la relecture au prix fort coûte."
-        }
-      ],
-      "takeaway": "Une liste d'outils se fixe au début. Pour la faire grandir, `defer_loading` ajoute à la fin."
-    },
-    {
       "id": "decouv-04",
       "obj": [
         "A3.7"
@@ -177,9 +112,9 @@
           "why": "Cinq résultats sans le bon outil font penser à une liste trop courte. Mais il n'a aucun mot en commun avec la recherche, donc il ne sortirait pas plus bas. Utile s'il arrivait sixième."
         },
         {
-          "t": "Fusionner `absence_request_create` avec `shift_swap_create`",
+          "t": "Préciser la description de `shift_swap_create`, qui sort à tort",
           "ok": false,
-          "why": "On fusionne quand un quasi-doublon prend la place du bon outil. Échanger un poste et demander une absence sont deux actions différentes. Ils sortent ou non à cause des mots, pas d'un doublon."
+          "why": "Tentant, car cet outil n'a rien à faire là. Mais l'écarter libère une place sans faire sortir le bon, qui n'a aucun mot en commun avec la recherche. Bon remède si les deux sortaient et que Claude se trompait."
         }
       ],
       "takeaway": "Quand le bon outil ne sort pas, compare les mots de la recherche à ceux de son nom et de sa description, avant de toucher aux réglages."
@@ -267,27 +202,27 @@
       ],
       "type": "single",
       "level": 3,
-      "stem": "Un agent lit 3 000 lignes de ventes avec un outil, calcule le total de chaque région, puis écrit 12 lignes dans un autre système. Une exécution consomme 180 000 tokens, dont 2 000 de définitions d'outils. Toutes les lignes servent au calcul, et les totaux sont parfois faux. Quelle évolution choisis-tu ?",
+      "stem": "Chaque matin, un agent lit 3 000 lignes de ventes avec un outil, calcule le total de chaque région, puis écrit 12 lignes dans un autre système. L'exécution consomme 180 000 tokens, dont 40 000 pour les définitions de ses 60 outils. Hier, deux totaux sur douze étaient faux. Que changes-tu en premier ?",
       "options": [
         {
           "t": "Différer les outils, et laisser Claude les chercher au besoin",
           "ok": false,
-          "why": "Les définitions ne pèsent que 2 000 tokens. Tool search aide quand c'est le catalogue d'outils qui remplit le contexte."
+          "why": "Tentant : 60 outils pour deux qui servent, c'est trop. Mais les 3 000 lignes resteraient dans le contexte, et les totaux seraient aussi fragiles. Bon premier pas si les définitions pesaient le plus lourd."
+        },
+        {
+          "t": "Donner à Claude un outil de calcul pour additionner les montants",
+          "ok": false,
+          "why": "Tentant, car l'addition deviendrait exacte. Mais Claude lirait encore les 3 000 lignes, puis devrait recopier chaque montant sans erreur. Bon choix pour quelques nombres déjà dans la conversation."
+        },
+        {
+          "t": "Laisser Claude écrire un script qui lit et additionne les ventes",
+          "ok": true,
+          "why": "Les lignes pèsent l'essentiel des 140 000 autres tokens. Avec un script, elles restent dans la sandbox et le code fait l'addition : les totaux sont exacts, et Claude ne reçoit qu'un résumé."
         },
         {
           "t": "Écrire la méthode de calcul dans une Skill, avec des exemples",
           "ok": false,
-          "why": "Les 3 000 lignes entreraient toujours dans le contexte, et le total resterait calculé de tête. Une Skill aide quand la procédure est longue et mal suivie."
-        },
-        {
-          "t": "Laisser Claude écrire un script qui appelle les deux outils",
-          "ok": true,
-          "why": "Les lignes restent dans la sandbox et le code fait l'addition. Claude ne reçoit que le résumé, et les totaux sont exacts."
-        },
-        {
-          "t": "Donner à Claude un outil de recherche par motif dans les ventes",
-          "ok": false,
-          "why": "Toutes les lignes sont nécessaires, donc il finirait par toutes les lire. La recherche convient quand quelques lignes suffisent."
+          "why": "Tentant, car des exemples guident le calcul. Mais les 3 000 lignes entreraient toujours dans le contexte, et Claude additionnerait encore de tête. Utile quand une procédure longue est mal suivie."
         }
       ],
       "takeaway": "Gros résultats intermédiaires : traite-les par du code, hors du contexte."
@@ -331,7 +266,7 @@
       ],
       "type": "single",
       "level": 2,
-      "stem": "La Skill « appels d'offres » joint huit guides de 20 pages, un par type de client. Pour une mairie, le dossier part sans attestation fiscale, pourtant exigée dans `marches-publics.md`. Trace :\n\n- lecture de `SKILL.md`\n- étapes 1 à 6 suivies dans l'ordre\n- rédaction du dossier\n\n`SKILL.md` se termine par : « D'autres documents sont joints. » Que modifies-tu d'abord ?",
+      "stem": "La Skill « appels d'offres » joint huit guides de 20 pages, un par type de client. Pour une mairie, le dossier part sans attestation fiscale, pourtant exigée dans `marches-publics.md`. Trace :\n\n- lecture de `SKILL.md`\n- étapes 1 à 6 suivies dans l'ordre\n- rédaction du dossier\n\n`SKILL.md` se termine par : « Voir aussi le dossier `guides/`. » Que modifies-tu d'abord ?",
       "options": [
         {
           "t": "La description, pour y citer les mairies et les marchés publics",
@@ -351,7 +286,7 @@
         {
           "t": "Le corps de `SKILL.md`, pour relier chaque type de client à son guide",
           "ok": true,
-          "why": "Claude lit ce corps et suit ses six étapes, mais la dernière ligne ne dit ni quel fichier ouvrir, ni quand. Une ligne par type de client suffit, et un seul guide s'ouvre à la fois."
+          "why": "Claude suit les six étapes, mais la dernière ligne cite un dossier sans dire quel guide ouvrir, ni quand. Une ligne par type de client suffit, et un seul guide s'ouvre à la fois."
         }
       ],
       "takeaway": "Cherche dans la trace le dernier niveau lu : description, corps, puis fichiers joints. C'est lui qui doit conduire au suivant, donc c'est lui qu'on corrige."

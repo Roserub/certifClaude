@@ -511,15 +511,11 @@
   "rag-02": "la-hybrid-search",
   "rag-03": "contextual-retrieval",
   "rag-04": "les-droits-d-acces-par-document",
-  "rag-05": "lever-la-contrainte-qui-bloque",
   "rag-06": "trois-architectures-une-decision",
   "rag-07": "quand-la-recherche-ne-trouve-rien",
-  "rag-08": "lever-la-contrainte-qui-bloque",
   "rag-09": "le-pipeline-etape-par-etape",
   "rag-10": "trois-architectures-une-decision",
-  "rag-11": "quand-la-recherche-ne-trouve-rien",
-  "rag-12": "le-pipeline-etape-par-etape",
-  "rag-13": "le-pipeline-etape-par-etape"
+  "rag-12": "le-pipeline-etape-par-etape"
  },
  "moqueries": [
   "Ta réponse ne figure dans aucun passage.",
