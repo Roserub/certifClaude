@@ -19,7 +19,7 @@
 | L'API Messages de bout en bout (`messages-api`) | fait | homme, fait | 6 min 20 |
 | Les outils et la boucle d'agent (`tool-use`) | fait | femme, fait | 5 min 19 |
 | MCP, le protocole de A à Z (`mcp-bases`) | fait | homme, fait | 6 min 18 |
-| Claude Code, les règles testables (`claude-code-bases`) | fait | femme, fait | 6 min 05 |
+| Claude Code, les règles testables (`claude-code-bases`) | fait | femme, fait | 6 min 06 |
 | Agent SDK et Managed Agents (`sdk-managed-agents`) | fait | homme, fait | 6 min 11 |
 
 ## Prompt et contexte
@@ -60,7 +60,7 @@
 | Exécution durable d'un agent (`execution-durable`) | fait | femme, fait | 7 min 05 |
 | Débit, quotas et planification de capacité (`debit-capacite`) | fait | homme, fait | 6 min 48 |
 | La latence, du premier token à la tâche finie (`latence`) | fait | femme, fait | 7 min 33 |
-| Le coût d'une flotte d'agents (`cout`) | fait | homme, fait | 7 min 57 |
+| Le coût d'une flotte d'agents (`cout`) | fait | homme, fait | 7 min 59 |
 | MCP en production (`mcp-production`) | fait | femme, fait | 4 min 54 |
 
 ## Évaluer et faire évoluer
@@ -77,7 +77,7 @@
 
 | Leçon | Images | Voix | Durée |
 |---|---|---|---|
-| Télémétrie et instrumentation (`telemetrie`) | fait | femme, fait | 8 min 21 |
+| Télémétrie et instrumentation (`telemetrie`) | fait | femme, fait | 8 min 23 |
 | Supervision, SLO et analyse de traces à grande échelle (`monitoring`) | fait | homme, fait | 9 min 03 |
 | Diagnostiquer une panne complexe (`diagnostic`) | fait | femme, fait | 9 min 19 |
 | Réponse à incident et boucle d'apprentissage (`incidents`) | fait | homme, fait | 10 min 57 |
@@ -105,8 +105,8 @@
 
 | Leçon | Images | Voix | Durée |
 |---|---|---|---|
-| Déployer Claude Code dans une organisation (`config-entreprise`) | fait | homme, fait | 8 min 50 |
-| Emballer et distribuer des workflows Claude Code (`plugins-distribution`) | fait | femme, fait | 8 min 14 |
+| Déployer Claude Code dans une organisation (`config-entreprise`) | fait | homme, fait | 8 min 51 |
+| Emballer et distribuer des workflows Claude Code (`plugins-distribution`) | fait | femme, fait | 8 min 15 |
 | Lancer une flotte d'agents sur du code (`flotte-parallele`) | fait | homme, fait | 8 min 13 |
 | Vérifier le code généré et garder un humain responsable (`revue-responsabilite`) | fait | femme, fait | 8 min 18 |
 | Agents sans surveillance, planifiés ou déclenchés (`sans-surveillance`) | fait | homme, fait | 8 min 22 |
