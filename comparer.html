@@ -11,7 +11,7 @@
 html,body{height:100%;background:#111318;color:#eef0f4;font:14px/1.3 system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 header{padding:calc(8px + env(safe-area-inset-top)) 8px 6px;border-bottom:1px solid #2b2f39}
-nav{display:grid;grid-template-columns:repeat(4,1fr) 1.25fr;gap:6px;max-width:520px;margin:0 auto}
+nav{display:grid;grid-template-columns:repeat(3,1fr) 1.25fr;gap:6px;max-width:520px;margin:0 auto}
 button{min-height:42px;border:1px solid #3a3f4b;border-radius:10px;background:#1b1e26;color:inherit;font:600 15px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 button[data-v][aria-pressed=true]{background:#eef0f4;border-color:#eef0f4;color:#111318}
 #cent{margin-left:4px;border-color:#ffb454;color:#ffb454}
@@ -26,32 +26,30 @@ iframe{flex:1;width:100%;border:0;background:#111318}
 <body>
 <header>
   <nav aria-label="Version et progression">
-    <button data-v="live">Live</button><button data-v="v2">V2</button><button data-v="v3">V3</button><button data-v="v4">V4</button><button id="cent" aria-pressed="false" aria-label="Sauvegarde 100 %">100 %</button>
+    <button data-v="live">Live</button><button data-v="v2">V2</button><button data-v="v3">V3</button><button id="cent" aria-pressed="false" aria-label="Sauvegarde 100 %">100 %</button>
   </nav>
   <p><span id="quoi" role="status"></span><a id="plein" target="_blank" rel="noopener">Plein écran ↗</a></p>
 </header>
 <iframe id="site" title="Version choisie du site" allow="autoplay; fullscreen; clipboard-write" allowfullscreen></iframe>
 <script>
-/* Une seule version chargée à la fois : un téléphone ne tient pas quatre sites de front, et aucun son ne continue derrière.
+/* Une seule version chargée à la fois : un téléphone ne tient pas plusieurs sites de front, et aucun son ne continue derrière.
    Tout est servi par le même domaine, ce qui permet de garder le même écran d'une version à l'autre, et la même progression. */
 const R = '/Roserub/certifClaude/';
 const V = {
   live: { dos: 'main', quoi: 'Ce qui est en ligne aujourd\'hui' },
   v2: { dos: 'V2', quoi: 'Le même site, plus rapide' },
-  v3: { dos: 'V3', quoi: 'La V2, avec « Ma séance »' },
-  v4: { dos: 'V4', quoi: 'L\'agence, nouvelle philosophie' }
+  v3: { dos: 'V3', quoi: 'La V2, avec « Ma séance »' }
 };
 /* La progression de ce domaine-ci : le vrai site (roserub.github.io) range la sienne ailleurs, on n'y touche pas. */
 const CLE = 'certifclaude.v1', AVANT = 'comparer.avant', CENT = 'comparer.cent';
 const cadre = document.getElementById('site'), cent = document.getElementById('cent');
-let actuelle = null, place = { hash: '', y: 0 }, placeV4 = { page: 'index.html', hash: '', y: 0 }, aRemettre = 0, minuteries = [];
+let actuelle = null, place = { hash: '', y: 0 }, aRemettre = 0, minuteries = [];
 
 const lis = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 /* Charger la sauvegarde 100 % (ce qu'il y avait avant est mis de côté), ou la retirer. */
 async function range(on) {
   if (on) {
     const s = await (await fetch('sauvegarde-100.json', { cache: 'no-cache' })).json();
-    for (const d of Object.values(s.agence.d)) d.due = Date.now() + 35 * 864e5;
     if (lis(CENT) !== '1') localStorage.setItem(AVANT, lis(CLE) || '');
     localStorage.setItem(CLE, JSON.stringify(s));
   } else {
@@ -72,8 +70,7 @@ function lit() {
 }
 function retient() {
   const s = lit(); if (!s) return;
-  if (s.nom === 'v4') placeV4 = { page: s.page, hash: s.hash, y: s.y };
-  else place = { hash: s.hash, y: s.y };
+  place = { hash: s.hash, y: s.y };
 }
 function marque(nom) {
   actuelle = nom;
@@ -84,9 +81,8 @@ function marque(nom) {
 function montre(nom) {
   if (nom === actuelle) return;
   retient();
-  const p = nom === 'v4' ? placeV4 : place;
-  aRemettre = p.y; marque(nom);
-  cadre.contentWindow.location.replace(R + V[nom].dos + '/' + (p.page || 'index.html') + p.hash);
+  aRemettre = place.y; marque(nom);
+  cadre.contentWindow.location.replace(R + V[nom].dos + '/' + 'index.html' + place.hash);
 }
 cadre.addEventListener('load', () => {
   const s = lit(); if (!s) return;
