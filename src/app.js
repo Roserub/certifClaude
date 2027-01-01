@@ -475,7 +475,7 @@ function moduleView(id, anchor) {
     vise: (k) => $$('.fe', tour).forEach((f) => f.classList.toggle('cible', +f.dataset.f === k)),
     essai: (k, ok, premier) => { const f = fe(k); if (ok && premier) { f.forEach((g) => { g.classList.remove('rate'); g.classList.add('on', 'va'); }); sfx('window'); } else if (!ok) f.forEach((g) => { g.classList.remove('on', 'va', 'rate'); void g.getBoundingClientRect(); g.classList.add('rate'); }); const toit = toiture(id); if (toit) $$('.toit', tour).forEach((i) => i.setAttribute('href', toit.url)); },
     onDone: () => { if (qs.every((q) => S.q[q.id]?.last)) setTimeout(party, 500); drawSide(); },
-    end: { signe: enseigne(id), text: `Les ${qs.length} fenêtres de ce bâtiment se voient depuis l'autre bout de la ville.`, link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
+    end: { signe: enseigne(id), text: 'Ce bâtiment se voit dans toute la ville.', link: AU_MENU, allume: (f) => allumage(id, tour, f), rejoue: () => rallie(tour) } });
   if (TEL.matches && !m.v) ouvre = volets();
   peins(main); S.read[id] ??= Date.now(); reveal();
   cleanup = () => { leave(); reel?.arrete(); if (film) { film.arrete(); document.removeEventListener('cc:sfx', laisse); } DGIO?.disconnect(); DGIO = null; };
