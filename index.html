@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="5868a9393a2a">
+<meta name="version" content="b9c2d082c594">
 <meta name="donnees" content="m-intro:b905348295c9 m-deux-examens:230fe95b2a7f m-modeles:78a01145f682 m-messages-api:b63c42634902 m-tool-use:cd50cc802870 m-mcp-bases:67cf1b521c9c m-claude-code-bases:e0245cdf665a m-sdk-managed-agents:16256c75d1fe m-prompts:30d13081d953 m-contexte-memoire:441d960e20c3 m-prompt-caching:9d7ad8787318 m-decouverte-progressive:e26f49755e52 m-choix-modele-effort:23e5b4c04294 m-delegation:32da9796720a m-patterns:72f19caeca68 m-multi-agents:5c25c608fdc0 m-surfaces-runtimes:8c991ad15af5 m-architecture-valeur:21ff9cb6e10b m-connexions:1ec103267f0f m-rag:608cbebfab8d m-ancrage:74093e5d816d m-outils-moindre-privilege:9e106404fc99 m-identite-secrets:0c51967e2662 m-fiabilite:5c3230b835fd m-execution-durable:3361aa5ed80a m-debit-capacite:3afd6edc801c m-latence:f2b5f8c45fd3 m-cout:bc133b4260b3 m-mcp-production:679417be4e92 m-evals:d1933a6cdf91 m-juge-llm:b9819d0af982 m-experiences:39f9bb2a1760 m-changements:b27e658f3972 m-migration-modele:e5c16d190dca m-telemetrie:292ea481b084 m-monitoring:fa628976d35a m-diagnostic:629e76a78795 m-incidents:3769f8e5a745 m-injection-menaces:da702c361b3d m-garde-fous:2f8b639eb3ab m-hitl:47af657ed41a m-risques:d87ded103aa3 m-conformite:b46488bbf58d m-biais:87b7b0e379ff m-exigences-sla:f967e2370c93 m-adr:94c1b69a18b4 m-handoff:2bf9ae5c6b37 m-config-entreprise:fcec24a102ee m-plugins-distribution:3dbdf0ca5b5b m-flotte-parallele:c8163e02086f m-revue-responsabilite:59c6aa108693 m-sans-surveillance:36fd7f755950 examens:35dd5f710a64 cartes:4e074937f6ab glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -2644,7 +2644,7 @@ globalThis.BATIMENTS = (() => {
 
   const PLANS = {
     /* Le Raclette Palace, un grand hôtel Belle Époque : deux tourelles, un dôme, l'enseigne en travers de la façade. */
-    'palace-hotel': { l: 340, h: 420, peint(o) {
+    'palace-hotel': { l: 340, h: 420, e: 1.2, peint(o) {
       o.vol(o.boite(20, 0, 300, 252), 20, 300, 0, 252, 0.66, 0.45); o.eclaire(o.boite(20, 0, 300, 252), 0, 252, 0.12, 0.42, 0.16); o.vol(o.trace([[20, 252], [320, 252], [300, 296], [40, 296]]), 20, 300, 252, 44, 0.32, 0.5);
       for (const u of [106, 234]) { o.vol(o.trace([[u - 13, 256], [u + 13, 256], [u + 13, 276], [u, 288], [u - 13, 276]]), u - 13, 26, 256, 32, 0.66, 0.3); o.fenetre(o.arche(u - 7, 258, 14, 20)); }
       for (const u of [4, 264]) { o.vol(o.boite(u, 0, 72, 286), u, 72, 0, 286, 0.74, 0.6); o.eclaire(o.boite(u, 0, 72, 286), 0, 286, 0.12, 0.55, 0.26); o.vol(o.trace([[u - 2, 286], [u + 74, 286], [u + 70, 326, u + 36, 350], [u + 2, 326, u - 2, 286]]), u, 72, 286, 64, 0.36, 0.7); o.eclaire(o.trace([[u - 2, 286], [u + 74, 286], [u + 70, 326, u + 36, 350], [u + 2, 326, u - 2, 286]]), 286, 64, VIOLET, 0.42, 0.12); o.plat(o.boite(u + 34, 348, 4, 26), 0.4, 0.4); o.ampoule(u + 36, 376, 4, ROSE); o.plat(o.boite(u - 3, 283, 78, 6), 0.85, 0.4); for (const v of [70, 118, 236]) for (const k of [12, 41]) o.fenetre(o.arche(u + k, v, 19, 32)); o.fenetre(o.rond(u + 36, 306, 9)); }

@@ -74,7 +74,7 @@ globalThis.BATIMENTS = (() => {
 
   const PLANS = {
     /* Le Raclette Palace, un grand hôtel Belle Époque : deux tourelles, un dôme, l'enseigne en travers de la façade. */
-    'palace-hotel': { l: 340, h: 420, peint(o) {
+    'palace-hotel': { l: 340, h: 420, e: 1.2, peint(o) {
       o.vol(o.boite(20, 0, 300, 252), 20, 300, 0, 252, 0.66, 0.45); o.eclaire(o.boite(20, 0, 300, 252), 0, 252, 0.12, 0.42, 0.16); o.vol(o.trace([[20, 252], [320, 252], [300, 296], [40, 296]]), 20, 300, 252, 44, 0.32, 0.5);
       for (const u of [106, 234]) { o.vol(o.trace([[u - 13, 256], [u + 13, 256], [u + 13, 276], [u, 288], [u - 13, 276]]), u - 13, 26, 256, 32, 0.66, 0.3); o.fenetre(o.arche(u - 7, 258, 14, 20)); }
       for (const u of [4, 264]) { o.vol(o.boite(u, 0, 72, 286), u, 72, 0, 286, 0.74, 0.6); o.eclaire(o.boite(u, 0, 72, 286), 0, 286, 0.12, 0.55, 0.26); o.vol(o.trace([[u - 2, 286], [u + 74, 286], [u + 70, 326, u + 36, 350], [u + 2, 326, u - 2, 286]]), u, 72, 286, 64, 0.36, 0.7); o.eclaire(o.trace([[u - 2, 286], [u + 74, 286], [u + 70, 326, u + 36, 350], [u + 2, 326, u - 2, 286]]), 286, 64, VIOLET, 0.42, 0.12); o.plat(o.boite(u + 34, 348, 4, 26), 0.4, 0.4); o.ampoule(u + 36, 376, 4, ROSE); o.plat(o.boite(u - 3, 283, 78, 6), 0.85, 0.4); for (const v of [70, 118, 236]) for (const k of [12, 41]) o.fenetre(o.arche(u + k, v, 19, 32)); o.fenetre(o.rond(u + 36, 306, 9)); }
