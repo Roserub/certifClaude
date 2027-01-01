@@ -26,9 +26,9 @@
   "trouver-la-contrainte-limitante": {
    "dessin": "filtre",
    "accroche": "Cinq candidats, un seul survivant",
-   "lien": "Devant plusieurs modèles, ne cherche pas le meilleur : cherche qui est éliminé.",
+   "lien": "Ne cherche pas d'abord le meilleur modèle. Cherche la contrainte limitante : la limite qui élimine des candidats.",
    "voir": {
-    "q": "Qualité 92 %, p95 3 s, 0,010 $. Qui passe ?",
+    "q": "92 % de réussite, p95 de 3 s, 0,010 $ au plus : qui passe ?",
     "signes": [
      [
       "Haiku",
@@ -48,11 +48,11 @@
      "p95",
      "Coût"
     ],
-    "note": "Chiffres illustratifs.",
+    "note": "Le p95 est le délai que 95 % des réponses respectent. Chiffres illustratifs.",
     "cas": [
      {
       "b": "Haiku, medium",
-      "s": "86 % : sous le seuil de qualité, rejeté.",
+      "s": "86 % de réussite, sous le seuil de 92 % : éliminé.",
       "non": [
        0
       ],
@@ -94,7 +94,7 @@
      },
      {
       "b": "Sonnet, medium",
-      "s": "95 %, mais 3,4 s : le p95 (délai de 95 % des réponses) est dépassé. La qualité en plus ne rachète rien.",
+      "s": "95 % de réussite, mais 3,4 s au lieu de 3 s au plus : éliminé. La qualité en plus ne rachète pas une limite dépassée.",
       "non": [
        1
       ],
@@ -115,7 +115,7 @@
      },
      {
       "b": "Opus, low",
-      "s": "96 %, mais délai et coût dépassés.",
+      "s": "96 % de réussite, mais 3,9 s et 0,013 $ : le délai et le coût dépassent la limite.",
       "non": [
        2
       ],
@@ -136,7 +136,7 @@
      }
     ],
     "retenir": [
-     "Élimine d'abord, compare ensuite : ce qui interdit (rétention, région, fonction), ce qui plafonne, puis ce qui se négocie.",
+     "Élimine d'abord, compare ensuite. Regarde ce qui interdit (conservation des données, région, fonction absente), puis ce qui plafonne (délai, budget), puis ce qui se négocie.",
      "Si rien ne passe, renégocie la limite avec son responsable, chiffres à l'appui."
     ],
     "schema": true
@@ -152,11 +152,11 @@
      "Facture API",
      "Avec reprises"
     ],
-    "note": "100 000 documents par mois.",
+    "note": "Exemple : 100 000 documents par mois.",
     "cas": [
      {
       "b": "Modèle A",
-      "s": "Dix fois moins cher à l'appel, mais 90 % de réussite et des reprises humaines à 1,50 $.",
+      "s": "Un appel coûte dix fois moins cher. Mais 10 % des documents sont ratés, et une personne reprend chacun pour 1,50 $.",
       "v": [
        [
         2,
@@ -170,7 +170,7 @@
      },
      {
       "b": "Modèle B",
-      "s": "2 000 $ d'API, 97 % de réussite : total plus de deux fois plus bas.",
+      "s": "L'API coûte 2 000 $, mais 97 % des documents réussissent. Le total est plus de deux fois plus bas qu'avec A.",
       "v": [
        [
         13,
@@ -184,7 +184,7 @@
      },
      {
       "b": "Cascade A puis B",
-      "s": "Seulement si un contrôle fiable détecte les échecs de A.",
+      "s": "A essaie, puis B reprend les échecs. C'est le moins cher, à condition qu'un contrôle fiable détecte les échecs de A.",
       "v": [
        [
         3,
@@ -198,8 +198,8 @@
      }
     ],
     "retenir": [
-     "Coût total = coût du modèle + taux d'échec × coût d'un échec. Sans reprise humaine : coût d'un essai / taux de réussite.",
-     "Le bon effort dépend du coût d'un échec. Une option qui dépasse le plafond reste éliminée."
+     "Coût total = coût du modèle + taux d'échec × coût d'un échec. Si personne ne reprend les échecs, divise plutôt le coût d'un essai par le taux de réussite.",
+     "Plus un échec coûte cher, plus il est rentable de payer pour la qualité. Mais une option qui dépasse le plafond reste éliminée."
     ],
     "schema": true
    }
@@ -207,9 +207,9 @@
   "l-effort-avant-l-architecture": {
    "dessin": "jauge",
    "accroche": "Trois fausses économies qui finissent cher",
-   "lien": "Avant d'ajouter des composants, il existe un bouton tout simple : l'effort.",
+   "lien": "Avant d'ajouter des composants, tourne un bouton tout simple : l'effort, la quantité de travail que fournit Claude.",
    "voir": {
-    "q": "La courbe de qualité selon l'effort ?",
+    "q": "Tu montes l'effort et tu mesures la qualité. Que décider ?",
     "signes": [
      [
       "Niveau bas",
@@ -228,11 +228,11 @@
      "Effort bas",
      "Effort haut"
     ],
-    "note": "Barres : formes de courbe, pas des mesures.",
+    "note": "Les barres montrent la qualité. Ce sont des formes de courbe, pas des mesures.",
     "cas": [
      {
       "b": "Elle reste plate",
-      "s": "Prends le niveau bas et cherche la limite ailleurs, par exemple un document périmé.",
+      "s": "Plus d'effort n'apporte rien : prends le niveau bas. Cherche ailleurs la cause des erreurs, par exemple un document périmé.",
       "oui": [
        0
       ],
@@ -249,7 +249,7 @@
      },
      {
       "b": "Elle monte",
-      "s": "Tranche avec le coût d'un échec.",
+      "s": "Chaque niveau réussit mieux, mais coûte plus. Compare ce surcoût au coût des échecs évités.",
       "oui": [
        1
       ],
@@ -266,7 +266,7 @@
      },
      {
       "b": "Elle dépend de la tâche",
-      "s": "Règle l'effort par type de tâche.",
+      "s": "Règle un effort différent pour chaque type de tâche.",
       "oui": [
        2
       ],
@@ -283,8 +283,8 @@
      }
     ],
     "retenir": [
-     "Qualité insuffisante : monte l'effort, puis le tier (niveau de gamme) à son effort par défaut. Coût trop haut : l'inverse.",
-     "max_tokens ne raccourcit pas le travail, il coupe. Changer de modèle ou d'effort en route peut perdre le cache."
+     "Si la qualité manque, monte l'effort, puis prends le niveau de gamme (tier) au-dessus, à son effort par défaut. Si le coût est trop haut, fais l'inverse.",
+     "Baisser max_tokens ne raccourcit pas le travail de Claude : sa réponse est coupée. Changer de modèle ou d'effort en pleine conversation peut faire perdre le cache."
     ],
     "schema": true
    }
@@ -294,7 +294,7 @@
    "accroche": "« Sûr à 95 % », dit le modèle qui se trompe",
    "lien": "Et si un seul modèle bien réglé ne suffit pas ?",
    "voir": {
-    "q": "Quel montage à plusieurs modèles ?",
+    "q": "Quel montage pour chaque situation ?",
     "signes": [
      [
       "Routing",
@@ -312,36 +312,36 @@
     "cas": [
      {
       "b": "Type connu par l'écran",
-      "s": "Routing : l'application appelle Haiku ou Opus selon l'écran, sans classifier.",
+      "s": "Routing : l'écran donne déjà le type de tâche, donc l'application appelle directement Haiku ou Opus.",
       "oui": [
        0
       ]
      },
      {
       "b": "Des tests détectent les échecs",
-      "s": "Cascade : le petit essaie, le grand reprend. La part renvoyée fixe le coût et le p95.",
+      "s": "Cascade : le petit modèle essaie, le grand reprend les échecs. Plus le grand reprend de requêtes, plus le coût et le délai montent.",
       "oui": [
        1
       ]
      },
      {
       "b": "Parts indépendantes, gros volume",
-      "s": "Orchestrateur : un grand modèle délègue à des petits.",
+      "s": "Orchestrateur : un grand modèle découpe le travail et le délègue à de plus petits.",
       "oui": [
        2
       ]
      },
      {
       "b": "« Sûr de toi, de 0 à 100 ? »",
-      "s": "La confiance déclarée n'est pas un signal d'échec : un test, un schéma ou un total recalculé.",
+      "s": "Un modèle qui se trompe peut se dire sûr. Pour détecter un échec, utilise un test, un schéma ou un total recalculé.",
       "non": [
        1
       ]
      }
     ],
     "retenir": [
-     "Un montage à plusieurs modèles doit battre un modèle unique bien réglé, sur tes données.",
-     "Cascade sans contrôle externe fiable : les erreurs partent en production sans que personne ne les voie."
+     "Un montage à plusieurs modèles ne se justifie que s'il bat, sur tes données, un modèle unique bien réglé.",
+     "Sans contrôle externe fiable, une cascade laisse partir des erreurs en production sans que personne ne les voie."
     ],
     "schema": true
    }
@@ -373,35 +373,35 @@
     "cas": [
      {
       "b": "Vieux résultats d'outils",
-      "s": "Context editing : il fait de la place, rarement et beaucoup à la fois. Ce n'est pas une économie.",
+      "s": "Context editing : l'API efface les anciens résultats pour faire de la place. Ne compte pas dessus pour économiser.",
       "oui": [
        0
       ]
      },
      {
       "b": "Fenêtre bientôt pleine",
-      "s": "Compaction : un résumé remplace l'historique, les détails absents sont perdus.",
+      "s": "Compaction : un résumé remplace l'historique. Les détails absents du résumé sont perdus.",
       "oui": [
        1
       ]
      },
      {
       "b": "Oubli entre deux sessions",
-      "s": "Memory tool : des fichiers qui survivent à la session.",
+      "s": "Memory tool : Claude lit et écrit des fichiers qui survivent à la session.",
       "oui": [
        2
       ]
      },
      {
       "b": "Dépense à ne jamais dépasser",
-      "s": "Plafond dans le harness (ton code autour du modèle). L'effort et le task budget ne garantissent rien.",
+      "s": "Un plafond dans le harness, ton code autour du modèle. L'effort et le task budget, un budget de tokens montré à Claude, ne garantissent rien.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "max_tokens borne une réponse, le harness borne une tâche. L'effort est une tendance, le task budget (en bêta) une indication.",
+     "max_tokens limite à coup sûr une réponse, et le harness limite une tâche. L'effort n'est qu'une tendance, et le task budget (en bêta) une indication.",
      "Une interdiction absolue se bloque dans le harness, même si elle est écrite dans le prompt."
     ],
     "schema": true
@@ -434,35 +434,35 @@
     "cas": [
      {
       "b": "Retenu",
-      "s": "Les limites respectées, avec les mesures, et le coût total le plus bas.",
+      "s": "Dis quelles limites ton choix respecte, mesures à l'appui, et qu'il a le coût total le plus bas.",
       "oui": [
        0
       ]
      },
      {
       "b": "Rejetés",
-      "s": "Pour chaque autre option, la limite violée ou le surcoût.",
+      "s": "Pour chaque autre option, donne la limite qu'elle dépasse ou ce qu'elle coûte en plus.",
       "oui": [
        1
       ]
      },
      {
       "b": "Accepté",
-      "s": "Ce que tu perds, par exemple peu de marge de budget.",
+      "s": "Dis ce que tu perds, par exemple une marge de budget trop faible.",
       "oui": [
        2
       ]
      },
      {
       "b": "À revoir si",
-      "s": "Le fait qui changerait la décision, comme un volume plus élevé.",
+      "s": "Donne le fait qui changerait ta décision, par exemple un volume plus élevé.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Quatre phrases : retenu, rejetés, accepté, à revoir si. Recopie-les dans l'ADR (le document de décision)."
+     "Défends ton choix en quatre phrases : retenu, rejetés, accepté, à revoir si. Recopie-les dans l'ADR, le document qui garde la trace d'une décision."
     ]
    }
   },

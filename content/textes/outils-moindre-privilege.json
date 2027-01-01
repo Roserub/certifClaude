@@ -32,7 +32,7 @@
    "accroche": "Trente outils, et personne ne les a décidés",
    "lien": "Trente outils au lieu de trois, sans que personne l'ait décidé : voilà ce que ça coûte.",
    "voir": {
-    "q": "Quel est ce pouvoir excessif ?",
+    "q": "L'agent en a trop. Trop de quoi ?",
     "signes": [
      [
       "Fonctions",
@@ -49,30 +49,30 @@
     ],
     "cas": [
      {
-      "b": "Résumer, mais il peut envoyer",
-      "s": "Trop de fonctions : l'outil sait faire plus que la tâche.",
+      "b": "Résume, mais peut aussi envoyer",
+      "s": "Trop de fonctions : pour résumer des e-mails, l'outil n'a pas besoin de savoir en envoyer.",
       "oui": [
        0
       ]
      },
      {
       "b": "Lire, avec un compte qui écrit",
-      "s": "Trop de permissions.",
+      "s": "Trop de droits (permissions) : pour lire une base, l'agent utilise un compte qui peut aussi la modifier.",
       "oui": [
        1
       ]
      },
      {
       "b": "Rembourser sans validation",
-      "s": "Trop d'autonomie.",
+      "s": "Trop d'autonomie : l'argent part sans que personne ait vérifié.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Chaque outil coûte des tokens (30 outils à 400 font 12 000 avant la question) et des dégâts possibles.",
-     "Raisonne en rayon d'impact : la pire suite d'appels possible, si elle est inacceptable, doit être rendue impossible."
+     "Chaque outil coûte deux fois : des tokens (30 outils de 400 tokens en occupent 12 000 avant la première question) et des dégâts possibles.",
+     "Imagine la pire suite d'appels que ces outils permettent : c'est le rayon d'impact (blast radius). Si elle est inacceptable, rends-la impossible. Une consigne dans le prompt ne suffit pas."
     ]
    }
   },
@@ -99,14 +99,14 @@
     "cas": [
      {
       "b": "Un outil jamais appelé",
-      "s": "Zéro appel en 90 jours : retire-le, puis rejoue les evals.",
+      "s": "Les traces montrent zéro appel en 90 jours. Retire-le, puis rejoue tes evals (tests de qualité) pour vérifier que rien ne manque.",
       "oui": [
        0
       ]
      },
      {
       "b": "run_sql pour lire une commande",
-      "s": "Remplace par get_order(order_id) : la fonction reste, l'excès part.",
+      "s": "run_sql accepte n'importe quelle requête. Remplace-le par get_order(order_id), qui ne sait que lire une commande.",
       "oui": [
        1
       ]
@@ -120,8 +120,9 @@
      }
     ],
     "retenir": [
-     "Disponible (l'outil est dans la liste), approuvé (politique ou humain), autorisé (droits du token) : trois barrières différentes.",
-     "Agent SDK : tools fixe les outils intégrés, allowedTools approuve seulement, disallowedTools retire. Managed Agents : enabled: false puis allowlist ; auto n'est pas un humain, always_ask oui."
+     "Un appel passe trois barrières : l'outil est disponible (dans la liste), approuvé (par une règle ou une personne) et autorisé (par les droits du compte ou du token).",
+     "Dans l'Agent SDK, tools fixe les outils intégrés visibles, allowedTools approuve d'avance sans rien limiter, et disallowedTools retire un outil.",
+     "Dans Managed Agents, éteins tous les outils (enabled: false), puis allume ceux qui servent. Si une personne doit valider l'appel, choisis always_ask : avec auto, c'est le service qui juge."
     ],
     "schema": true
    }
@@ -153,7 +154,7 @@
     "cas": [
      {
       "b": "Virement de 500 € au plus",
-      "s": "Dans le code de l'outil : en mode strict, minimum et maximum donnent un 400, et n'exécute rien si stop_reason n'est pas tool_use.",
+      "s": "Vérifie le plafond dans le code de l'outil. Le schéma ne peut pas le faire : en mode strict, minimum et maximum provoquent une erreur 400.",
       "oui": [
        1
       ],
@@ -163,7 +164,7 @@
      },
      {
       "b": "Dossier d'un autre patient",
-      "s": "L'identité vient de la session, jamais d'un paramètre : le code refuse un patient que ce médecin ne suit pas.",
+      "s": "L'identité du médecin vient de la session, jamais d'un paramètre rempli par Claude. Ton code refuse alors un patient que ce médecin ne suit pas.",
       "oui": [
        1,
        2
@@ -171,22 +172,22 @@
      },
      {
       "b": "Subagent qui lit le web",
-      "s": "Donne-lui seulement l'outil de lecture : sans champ tools, il hérite des outils du parent.",
+      "s": "Dans l'Agent SDK, écris-lui une liste tools avec le seul outil de lecture. Sans cette liste, il hérite des outils de l'agent parent, même de ceux qui agissent.",
       "oui": [
        3
       ]
      },
      {
       "b": "Explorer un dépôt",
-      "s": "Garde bash en sandbox sans secret ; crée un outil dédié pour la pull request et toute action à approuver.",
+      "s": "Garde bash, dans une sandbox (un environnement fermé) sans secret. Crée un outil dédié pour chaque action à contrôler, comme ouvrir une pull request.",
       "oui": [
        1
       ]
      }
     ],
     "retenir": [
-     "Sépare les actions dès que le droit ou l'approbation change ; regroupe celles de même risque.",
-     "Sépare aussi qui lit du non fiable et qui agit, avec un format vérifié par le code entre les deux."
+     "Regroupe dans un même outil les actions de même risque. Sépare-les dès que le droit ou l'approbation doit changer, par exemple entre lire et supprimer.",
+     "L'agent qui lit des textes d'inconnus ne doit pas pouvoir agir. Confie l'action à un autre agent, et fais vérifier par ton code ce qui passe de l'un à l'autre."
     ],
     "schema": true
    }
@@ -196,7 +197,7 @@
    "accroche": "Caché du contexte, mais toujours à portée de main",
    "lien": "Économiser des tokens et réduire le pouvoir : ce n'est pas la même chose.",
    "voir": {
-    "q": "30 outils, deux contraintes. Qu'est-ce qui baisse ?",
+    "q": "Un agent a 30 outils. Que fait baisser chaque choix ?",
     "jauges": [
      "Contexte (tokens)",
      "Outils appelables"
@@ -204,7 +205,7 @@
     "cas": [
      {
       "b": "Tout charger",
-      "s": "14 000 tokens et 30 outils appelables.",
+      "s": "Les 30 définitions entrent dans le contexte : 14 000 tokens. Claude peut appeler les 30 outils.",
       "v": [
        [
         100,
@@ -218,7 +219,7 @@
      },
      {
       "b": "Tool search",
-      "s": "4 200 tokens, mais les 30 outils restent appelables : il économise, il ne contrôle pas l'accès.",
+      "s": "Claude cherche l'outil utile dans un catalogue. Le contexte tombe à 4 200 tokens, mais les 30 outils restent appelables : aucun pouvoir n'est retiré.",
       "v": [
        [
         30,
@@ -232,7 +233,7 @@
      },
      {
       "b": "Allowlist de 5",
-      "s": "4 000 tokens et 5 outils : seul choix qui baisse les deux.",
+      "s": "Tu n'actives que les 5 outils utiles : 4 000 tokens, 5 outils appelables. C'est le seul choix qui fait baisser les deux.",
       "v": [
        [
         29,
@@ -246,7 +247,7 @@
      },
      {
       "b": "Refus dans le harness",
-      "s": "14 000 tokens, 5 acceptés : les définitions restent chargées.",
+      "s": "Le harness (le code autour de Claude) refuse 25 outils. Leurs définitions restent pourtant chargées : toujours 14 000 tokens.",
       "v": [
        [
         100,
@@ -260,8 +261,8 @@
      }
     ],
     "retenir": [
-     "Activer seulement les outils appelés dans les traces réduit à la fois le contexte et le pouvoir.",
-     "Retirer un outil de tools en pleine conversation casse le cache : bloque côté serveur ou utilise un bloc tool_removal (bêta)."
+     "N'active que les outils dont les traces montrent l'usage : tu réduis à la fois le contexte et le pouvoir de l'agent.",
+     "Retirer un outil de la liste tools en pleine conversation fait perdre le cache. Laisse la liste telle quelle, et fais refuser l'appel par ton code (ou ajoute un bloc tool_removal, en bêta)."
     ],
     "note": "30 outils de 400 tokens et un system prompt de 2 000.",
     "schema": true
@@ -294,36 +295,36 @@
     "cas": [
      {
       "b": "get_ticket, très utilisé",
-      "s": "Il reste, mais son texte vient d'un inconnu : marque-le non fiable.",
+      "s": "L'agent en a besoin, donc il reste. Mais c'est un inconnu qui écrit le ticket : marque son texte comme non fiable.",
       "oui": [
        0
       ]
      },
      {
       "b": "run_sql et send_email",
-      "s": "Ensemble ils ouvrent une fuite : get_my_order (lié au ticket) et save_reply_draft (destinataire fixé).",
+      "s": "Ensemble, ils peuvent lire toute la base et l'envoyer à n'importe qui. Remplace-les par get_my_order (les commandes de ce client) et save_reply_draft (un brouillon pour lui seul).",
       "oui": [
        1
       ]
      },
      {
       "b": "issue_refund",
-      "s": "Plafond, idempotency key, et une personne approuve chaque appel.",
+      "s": "Il fait sortir de l'argent. Ajoute un plafond, et une idempotency key (une clé qui évite de rembourser deux fois). Une personne approuve chaque appel.",
       "oui": [
        2
       ]
      },
      {
       "b": "delete_customer, 0 appel",
-      "s": "Retiré : personne ne s'en servait.",
+      "s": "Il peut effacer des données, et personne ne s'en sert : retire-le.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Pour décider : les appels dans les traces (90 jours), les droits réels du compte ou du token, les evals avant et après la coupe.",
-     "Le lethal trifecta : texte piégé, données privées, moyen d'envoi. Commence par couper ce chemin."
+     "Pour décider, regarde trois choses : les appels dans les traces sur 90 jours, les droits réels du compte ou du token, et tes evals avant et après chaque retrait.",
+     "Un texte piégé, des données privées et un moyen d'envoi : réunis, ils forment le lethal trifecta (trio dangereux). Commence la revue par les outils qui ouvrent ce chemin."
     ],
     "schema": true
    }
@@ -333,7 +334,7 @@
    "accroche": "Un contrôleur suit du code. Un agent lit du texte.",
    "lien": "Si tu connais les droits Kubernetes, le parallèle est direct, avec une limite.",
    "voir": {
-    "q": "Ce que l'agent lit et peut faire : quel réglage ?",
+    "q": "Que lit l'agent, et que peut-il faire ? Choisis le réglage",
     "signes": [
      [
       "Libre",
@@ -351,29 +352,29 @@
     "cas": [
      {
       "b": "Sources fiables, lecture",
-      "s": "Laisse libre la lecture et garde un journal.",
+      "s": "Laisse l'agent lire librement, et garde un journal.",
       "oui": [
        0
       ]
      },
      {
       "b": "Sources fiables, action",
-      "s": "Pose un plafond, un humain valide l'irréversible.",
+      "s": "Pose un plafond. Une personne valide ce qui ne peut pas s'annuler.",
       "oui": [
        1
       ]
      },
      {
       "b": "Textes d'inconnus, action",
-      "s": "Sépare en deux agents, ou fais valider chaque action.",
+      "s": "Prends deux agents, un qui lit et un qui agit. Sinon, fais valider chaque action par une personne.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Un contrôleur suit son code ; un agent décide à partir de texte, parfois d'inconnus : examine les droits ensemble, avec ce qu'il lit.",
-     "readOnlyHint est déclaré par le MCP server lui-même : le droit réel vient du token."
+     "Un contrôleur Kubernetes suit son code. Un agent décide à partir de textes, parfois écrits par des inconnus : examine ses droits ensemble, avec ce qu'il lit.",
+     "Un MCP server peut annoncer que son outil ne fait que lire (readOnlyHint). Ce n'est qu'une déclaration : seuls les droits du token limitent vraiment l'outil."
     ],
     "schema": true
    }

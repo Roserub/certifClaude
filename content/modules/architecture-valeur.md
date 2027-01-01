@@ -22,7 +22,7 @@ sources:
 - Le système va à la vitesse de son composant le plus contraint, le **goulot** (*bottleneck* ou *binding constraint*). Renforcer un autre composant n'augmente pas le débit (*throughput*).
 - On trouve le goulot par un **calcul de capacité** (*capacity planning*) : combien de demandes par minute chaque composant traite-t-il avant sa limite ?
 - Avec Claude, vérifie d'abord trois composants : le rate limit de tokens, les outils lents et **la revue humaine**.
-- Pour choisir entre des options, **filtre par les contraintes** d'abord, **maximise la valeur nette** (*net value*) ensuite.
+- Pour choisir entre des options, **filtre par les contraintes** d'abord, **maximise la valeur nette** ensuite (*net value* : ce que l'option rapporte, moins son coût).
 - Le chiffre qui compte est le résultat métier, échecs compris. Le prix des tokens n'en est qu'une partie.
 
 ## Lire la chaîne de bout en bout
@@ -31,7 +31,7 @@ Prends un assistant de support interne. Un salarié pose une question, le systè
 
 ```flow
 title: Le quatrième temps ferme la boucle, et c'est lui qu'on oublie
-caption: Chaque case a une capacité, un responsable et une liste d'accès. Sans la dernière, la même erreur revient.
+caption: Chaque case a une capacité, un responsable et une liste d'accès. Sans le feedback, la même erreur revient.
 dir: TB
 node a "1. Entrée\nidentité, validation, file" code
 node c "2. Traitement\nClaude, recherche, CRM" claude
@@ -49,7 +49,7 @@ node t "Prompt ou index corrigé\nretour à l'étape 2" ok
 h -> t "une erreur devient un test"
 ```
 
-Voici ce que les trois questions deviennent à chaque temps.
+Voici les trois questions (charge, maintenance, accès) posées à chaque temps.
 
 | Temps | Charge | Maintenance | Contrôle d'accès |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Voici ce que les trois questions deviennent à chaque temps.
 
 ### Le feedback, partie absente de beaucoup de schémas
 
-Sans retour, un système paraît stable alors que ses documents vieillissent et que les questions changent. Un feedback utile ferme une boucle (*feedback loop*). Une réponse corrigée par un conseiller devient un nouveau cas dans les evals. L'eval échoue, quelqu'un corrige l'index ou le prompt, puis l'eval réussit. Si un énoncé d'examen décrit des avis stockés dans une table que personne ne lit, il manque le quatrième temps.
+Sans retour, un système paraît stable alors que ses documents vieillissent et que les questions changent. Un feedback utile ferme une boucle (*feedback loop*). Une réponse corrigée par un conseiller devient un nouveau cas dans les evals. L'eval échoue, quelqu'un corrige l'index ou le prompt, puis l'eval réussit. Si un énoncé d'examen décrit des avis stockés dans une table que personne ne lit, c'est le feedback qui manque.
 
 Méfie-toi de la boucle qui se nourrit d'elle-même. Si les réponses de Claude entrent dans l'index parce qu'un client a cliqué « utile », une erreur plausible devient une source, qui justifie ensuite l'erreur suivante. Le score d'ancrage (*groundedness*), qui mesure si la réponse s'appuie sur ses sources, peut rester excellent. Un clic sur « utile » mesure la satisfaction, pas l'exactitude. Avant qu'un contenu entre dans l'index, fais-le valider par le propriétaire des documents, et note sa provenance.
 
@@ -104,10 +104,10 @@ Chaque composant d'un système bâti avec Claude a sa propre limite.
 | **Tokens de sortie par minute** (OTPM) | Le même type de quota, compté à part | Les longues réponses, le thinking | Des erreurs 429 quand on rédige beaucoup |
 | **Outil ou API interne** | Souvent, le nombre de connexions simultanées | La lenteur de l'outil, les appels en série | Une file d'attente et des délais dépassés, sans erreur 429 de Claude |
 | **Base vectorielle** (l'index de la recherche par le sens) | Les requêtes par seconde, la mémoire | La taille de l'index, les filtres coûteux | Une recherche lente, un processeur chargé |
-| **Context window** | Le nombre de tokens que peut contenir une requête, historique compris | La durée de la session, les gros résultats d'outils | Une panne des **longues** sessions, même la nuit |
+| **Context window** | Le nombre de tokens que peut contenir une requête, historique compris | La durée de la session, les gros résultats d'outils | Les **longues** sessions échouent, même quand le trafic est faible |
 | **Revue humaine** | Le nombre de personnes et leur temps | Le taux d'escalade, le volume | Une file qui grossit, des revues de plus en plus courtes |
 
-Lis aussi le détail d'un 429. L'API Claude distingue la limite par minute, la hausse trop brutale du trafic (**ramp limit**, qui bloque même sous l'ITPM) et, sur la plupart des paliers, le plafond de dépense mensuel du palier. Chaque cause a son remède, expliqué dans [débit et capacité](#/m/debit-capacite).
+Lis aussi le détail d'un 429. Sur l'API Claude, il a surtout trois causes : la limite par minute est dépassée, le trafic a monté trop vite (**ramp limit**, qui bloque même sous l'ITPM), ou ton palier a atteint son plafond de dépense mensuel. Chaque cause a son remède, expliqué dans [débit et capacité](#/m/debit-capacite).
 
 La context window ne dépend pas du trafic, mais de la **longueur** des sessions : ajouter du quota n'y fait rien. La revue humaine est aussi un composant. Sa capacité est faible, et elle ne s'étend pas en un clic.
 
@@ -118,9 +118,9 @@ Pour chaque composant, divise sa limite par ce qu'une demande consomme. Tu obtie
 ::: example Un assistant de support, 120 demandes par minute à la pointe
 **Une demande consomme** : 4 appels à Claude ; 12 000 tokens d'entrée par appel, dont 9 000 lus depuis le cache ; 400 tokens de sortie par appel ; 2 recherches ; 1 appel CRM de 1,5 seconde. 5 % des demandes vont à un conseiller, pour 4 minutes.
 
-**Les limites** (valeurs d'exemple, les tiennes sont dans la Console) : 2 000 requêtes, 2 millions de tokens d'entrée et 400 000 de sortie par minute, 50 recherches par seconde, 20 connexions CRM, 10 conseillers.
+**Les limites** (valeurs d'exemple, les tiennes sont dans la Console) : 2 000 requêtes, 2 millions de tokens d'entrée et 400 000 de sortie par minute, 50 recherches par seconde, 20 connexions CRM, 10 conseillers. Par défaut, les tokens lus depuis le cache ne comptent pas dans la limite d'entrée : il reste 3 000 tokens par appel.
 
-| Composant | Calcul | Demandes par minute | Charge à la pointe |
+| Composant | Calcul de la capacité | Capacité, en demandes par minute | Charge à la pointe (120 ÷ capacité) |
 |---|---|---|---|
 | **Revue humaine** | 10 ÷ (5 % × 4 min) | **50** | **240 %** |
 | Tokens d'entrée | 2 000 000 ÷ (4 × 3 000) | 167 | 72 % |
@@ -156,17 +156,17 @@ mark "100 %"
 seg "" 140 plain
 ```
 
-La ligne du CRM applique la **loi de Little** (*Little's law*) : connexions occupées = appels par seconde × durée d'un appel. À la pointe, 2 appels par seconde × 1,5 seconde occupent 3 connexions sur 20, soit 15 %. Cette loi explique aussi une panne trompeuse. Si le CRM passe de 1,5 à 12 secondes par appel, sa capacité tombe de 800 à 100 demandes par minute, sous la pointe de 120. Rien n'a changé chez Claude, et pourtant la file s'allonge tant que dure la pointe.
+La ligne du CRM applique la **loi de Little** (*Little's law*) : connexions occupées = appels par seconde × durée d'un appel. À la pointe, 120 appels par minute font 2 appels par seconde. À 1,5 seconde chacun, ils occupent 3 connexions sur 20, soit 15 %. Cette loi explique aussi une panne trompeuse. Si le CRM passe de 1,5 à 12 secondes par appel, sa capacité tombe de 800 à 100 demandes par minute, sous la pointe de 120. Rien n'a changé chez Claude, et pourtant la file s'allonge tant que dure la pointe.
 
 ### Tester la robustesse du calcul
 
 Un calcul ne vaut que par ses hypothèses. Change-les une par une :
 
-- **Le cache tombe à zéro.** Sur l'API Claude, la limite ITPM par défaut ne compte pas les tokens lus depuis le cache. Sans cache, la capacité passe de 167 à 42 demandes par minute. Quand le [prompt caching](#/m/prompt-caching) cesse de marcher, le coût et la latence montent, et la capacité s'effondre.
+- **Le cache tombe à zéro.** Les 12 000 tokens de chaque appel comptent alors dans la limite, au lieu de 3 000. La capacité passe de 167 à 42 demandes par minute. Quand le [prompt caching](#/m/prompt-caching) cesse de marcher, le coût et la latence montent, et la capacité s'effondre.
 - **L'escalade passe de 5 à 2 %.** Les conseillers absorbent 125 demandes par minute. Ils sont alors occupés à 96 %, donc la file s'allonge au moindre à-coup. Comme repère, vise 70 à 80 % d'occupation.
 - **Les retries s'ajoutent.** Avec deux nouvelles tentatives par appel, le réglage par défaut du SDK Python, une panne peut tripler le nombre d'appels. La charge monte au pire moment.
 
-Une fois le premier goulot levé, refais le tableau. Si la revue humaine dépasse 167 demandes par minute, le goulot suivant est connu : les tokens d'entrée.
+Une fois le premier goulot levé, refais le tableau. Quand tes conseillers absorbent plus de 167 demandes par minute, le goulot suivant devient la limite de tokens d'entrée.
 
 ::: trap Le composant le plus visible n'est pas le plus contraint
 « On va changer de base vectorielle avant le lancement. » Avec 8 % de charge, la recherche est le dernier problème de la liste. Vérifie d'abord, par les chiffres, que le composant à améliorer est celui qui limite.
@@ -174,14 +174,14 @@ Une fois le premier goulot levé, refais le tableau. Si la revue humaine dépass
 
 ### Et si la confiance change ?
 
-Un système sûr pour des collègues peut céder dès qu'on l'ouvre à d'autres, même si le trafic ne bouge pas. Change une hypothèse de confiance (*trust assumption*) à la fois.
+Un système sûr pour des collègues peut céder dès qu'on l'ouvre à d'autres, à trafic égal. Change une hypothèse de confiance (*trust assumption*) à la fois.
 
 | Ce qui change | Ce qui cède d'abord | La parade |
 |---|---|---|
 | Le contenu lu était interne, il devient externe (mails, pages web) | **L'outil trop puissant** : un texte piégé peut le faire utiliser | Retirer l'outil, ou exiger un accord humain avant l'effet |
 | Un seul client, puis plusieurs | **L'index de recherche** et le **cache de réponses** communs | Un filtre par client posé par ton code, et le client dans la clé du cache |
 | Des droits identiques pour tous, puis des droits différents | **Le compte de service unique** | Appeler chaque outil avec les droits de la personne |
-| Des utilisateurs honnêtes, puis des malveillants | **La sortie exécutée sans validation** (SQL, HTML, commande) | La traiter comme une saisie non fiable : requête paramétrée, encodage, liste fermée |
+| Des utilisateurs honnêtes, puis des malveillants | **La sortie exécutée sans validation** (SQL, HTML, commande) | Traiter cette sortie comme une saisie non fiable : requête paramétrée, encodage, liste de commandes permises |
 
 Un même critère aide dans les quatre cas : cherche d'abord le composant dont **les droits dépassent ceux de la personne servie**.
 
@@ -189,7 +189,7 @@ Un même critère aide dans les quatre cas : cherche d'abord le composant dont *
 L'index contient 12 000 documents, soit 300 par client. La recherche ne filtre pas. Pour chaque client, 11 700 documents sur 12 000, soit 97,5 %, appartiennent à quelqu'un d'autre. Un filtre par client ramène ce chiffre à zéro. Ajouter des serveurs n'y changerait rien.
 :::
 
-L'OWASP, qui classe les risques des applications LLM, appelle la dernière ligne du tableau *Improper Output Handling* (LLM10 dans l'édition 2026). Le module [injection et menaces](#/m/injection-menaces) donne le contrôle à poser selon l'endroit où la réponse arrive.
+L'OWASP, qui classe les risques des applications LLM, appelle *Improper Output Handling* la sortie exécutée sans validation (LLM10 dans l'édition 2026). Le module [injection et menaces](#/m/injection-menaces) donne le contrôle à poser selon l'endroit où la réponse arrive.
 
 ## La maintenance, ou ce qui casse dans six mois
 
@@ -204,7 +204,7 @@ Chaque composant ajouté a un coût de possession (*cost of ownership*). Pour un
 
 ## Choisir par la valeur
 
-Une architecture n'est pas bonne dans l'absolu : elle l'est pour un résultat. Commence par nommer le résultat que l'entreprise achète.
+Une architecture n'est pas bonne dans l'absolu : elle l'est pour un résultat. Nomme d'abord le résultat que l'entreprise achète.
 
 | Levier | Ce que ça veut dire | Mesure | Architecture favorisée |
 |---|---|---|---|
@@ -214,7 +214,7 @@ Une architecture n'est pas bonne dans l'absolu : elle l'est pour un résultat. C
 | **Coût de la solution** | Construire, faire tourner, maintenir | Coût total sur un an ou trois | Celle qui a le moins de composants |
 | **SLA de performance** | Tenir le délai et la disponibilité promis au client | p95, taux de réussite dans le délai | Peu de tours, streaming, fallback prévu |
 
-Pour départager deux améliorations, calcule la valeur du gain : volume × points gagnés × valeur d'une réussite. Quatre points sur 20 000 factures à 2 € rapportent 1 600 € par mois. Quatre points sur 1 500 litiges à 90 € en rapportent 5 400 €. Ni le plus gros volume ni le taux le plus proche de 100 % ne suffisent à choisir.
+Pour départager deux améliorations, calcule la valeur du gain : volume × points gagnés × valeur d'une réussite. Gagner quatre points de réussite sur 20 000 factures par mois, à 2 € la réussite, rapporte 1 600 €. Les mêmes quatre points sur 1 500 litiges, à 90 € la réussite, rapportent 5 400 €. Le plus gros volume ne suffit donc pas à choisir.
 
 Ne confonds pas les leviers. Relire 2 % des contrats deux fois plus vite, c'est de l'efficacité. Relire 100 % des contrats, ce que personne ne faisait, c'est de la transformation. Le second projet peut coûter dix fois plus cher et rester le meilleur choix.
 
@@ -230,7 +230,7 @@ Un projet touche souvent plusieurs de ces leviers, aussi appelés piliers de val
 | « Le budget de fonctionnement est gelé » | Coût de la solution |
 | « Des pénalités contractuelles en cas de retard » | SLA de performance |
 
-L'efficacité garde le même volume et baisse la dépense. La productivité garde la même équipe et augmente le volume. Le même projet se défend donc de deux façons. Un assistant ramène un dossier de 30 à 20 minutes, pour 12 000 dossiers par an. Devant la finance, il libère 2 000 heures, soit 80 000 € à 40 € de l'heure, à condition que la dépense baisse vraiment. Devant le métier, la même équipe peut traiter 18 000 dossiers, et le retard se résorbe.
+L'efficacité garde le même volume et baisse la dépense. La productivité garde la même équipe et augmente le volume. Le même projet se défend donc de deux façons. Un assistant ramène un dossier de 30 à 20 minutes, pour 12 000 dossiers par an. À la finance, tu montres 2 000 heures libérées (10 minutes × 12 000 dossiers), soit 80 000 € à 40 € de l'heure. L'argument ne tient que si la dépense baisse vraiment. Au métier, tu montres que la même équipe peut traiter 18 000 dossiers et résorber son retard.
 
 La règle : le levier du décideur choisit la métrique, et les autres deviennent des contraintes.
 
@@ -246,7 +246,7 @@ Sur un système qui existe déjà, compare d'abord chaque exigence à la mesure 
 | Disponibilité | 99,5 % | 99,6 % | tenue de justesse : n'y touche pas |
 | Exactitude | 92 % | 86 % | **manquée** : le budget va ici |
 
-Descendre à 0,6 seconde ne crée aucune valeur, puisque 3 suffisent. La marge de 2 secondes, en revanche, peut s'échanger contre de l'exactitude : avec un effort plus élevé, Claude répond en général plus lentement et peut gagner les points qui manquent. L'eval le confirme ou non.
+Descendre le délai de 1 à 0,6 seconde ne crée aucune valeur, puisque 3 suffisent. La marge de 2 secondes, en revanche, peut s'échanger contre de l'exactitude : avec un effort plus élevé, Claude répond en général plus lentement et peut gagner les points qui manquent. L'eval le confirme ou non.
 
 ::: example Quatre architectures pour 30 000 demandes par mois
 Plafond : 0,50 € par demande. SLA : p95 sous 10 secondes. Une demande résolue évite 3,50 € de traitement humain.
@@ -302,11 +302,11 @@ seg "système" 110 code "1,10 €"
 seg "échecs" 35 danger "0,35 €"
 ```
 
-**L'option la plus performante n'est pas toujours la meilleure.** Le multi-agent gagne deux points de réussite pour 0,80 € de plus que l'agent. Or deux points ne valent que 0,07 €.
+**L'option la plus performante n'est pas toujours la meilleure.** Le multi-agent gagne deux points de réussite pour 0,80 € de plus que l'agent. Or deux points ne valent que 0,07 € (2 % × 3,50 €).
 
-**Une contrainte a un prix, et il se chiffre.** Le SLA de 10 secondes écarte l'agent, qui aurait rapporté 0,035 € de plus par demande, soit environ 1 000 € par mois. Écris ce chiffre dans l'[ADR](#/m/adr) : si le SLA s'assouplit un jour, on saura qu'il faut revoir la décision. Une option hybride existe aussi : le workflow répond en 6 secondes, et l'agent reprend les échecs en différé.
+**Une contrainte a un prix, et il se chiffre.** Le SLA de 10 secondes écarte l'agent, qui aurait rapporté 0,035 € de plus par demande (avant arrondi), soit environ 1 000 € par mois. Écris ce chiffre dans l'[ADR](#/m/adr) : si le SLA s'assouplit un jour, on saura qu'il faut revoir la décision. Une option hybride existe aussi : le workflow répond en 6 secondes, et l'agent reprend les échecs en différé.
 
-**La date fait partie de la contrainte.** Une architecture prête en octobre vaut zéro pour un objectif d'été, même si elle couvre 80 % des demandes au lieu de 55 %. Compte la valeur produite **avant l'échéance** : multiplie la part des demandes couvertes par la part du volume qui reste à traiter après la mise en service. Souvent, on livre d'abord un périmètre étroit qui arrive à temps, puis on l'étend.
+**La date fait partie de la contrainte.** Une architecture prête en octobre vaut zéro pour un objectif d'été. Compte la valeur produite **avant l'échéance** : part des demandes couvertes × part du volume qui arrive après la mise en service. Une option qui couvre 80 % des demandes, mais prête quand la moitié du volume est passée, n'en traite que 40 %. Une option à 55 %, prête dès le début, fait mieux. Souvent, on livre donc d'abord un périmètre étroit, puis on l'étend.
 
 ```matrix
 title: La valeur justifie une architecture chère, le volume oblige à réduire le coût
@@ -320,7 +320,7 @@ br "Réduire le coût" "Petit modèle, cache, traitement par lots, workflow." co
 
 ## Un ROI qui résiste aux questions
 
-Le ROI (*return on investment*, retour sur investissement) vaut (gain − coût) ÷ coût. Reprenons le workflow retenu, dans deux dossiers.
+Le ROI (*return on investment*, retour sur investissement) vaut (gain − coût) ÷ coût. Reprenons le workflow retenu : 30 000 demandes par mois, 81 % de réussite, 0,09 € par demande. Voici deux façons d'en présenter le ROI.
 
 | Ligne, première année | Dossier optimiste | Dossier défendable |
 |---|---|---|
@@ -357,13 +357,13 @@ Le second dossier reste bon, car la construction ne se paie qu'une fois et l'ado
 - **Le temps libéré** ne devient de l'argent que s'il sert à autre chose. Dix minutes gagnées par personne se perdent dans la journée. Un poste non remplacé ou un dossier de plus par jour se mesurent.
 - **La maintenance** a un coût : évaluations, mises à jour des documents, migrations de modèle, supervision.
 
-Finis par une **analyse de sensibilité** (*sensitivity analysis*) : quelle hypothèse, si elle est fausse, renverse la décision ? Ici, il y en a deux : le gain ne couvre plus le coût si l'adoption tombe sous 53 %, ou le temps réutilisé sous 44 %. La bonne suite est donc un pilote qui mesure les deux, pas un comparatif de modèles. Pour la répartition du travail avec les humains, voir [le module délégation](#/m/delegation).
+Finis par une **analyse de sensibilité** (*sensitivity analysis*) : quelle hypothèse, si elle est fausse, renverse la décision ? Ici, il y en a deux : le gain ne couvre plus le coût si l'adoption tombe sous 53 %, ou le temps réutilisé sous 44 %. La bonne suite est donc un pilote qui mesure l'adoption et le temps réutilisé, pas un comparatif de modèles. Pour la répartition du travail avec les humains, voir [le module délégation](#/m/delegation).
 
 ### Pilote ou grand projet
 
 À valeur comparable, prends l'option que tu peux retirer. C'est la **réversibilité** (*reversibility*) : une erreur se corrige sur un petit périmètre, et se subit à l'échelle de l'entreprise. Une transformation large, dont personne n'a mesuré le bénéfice, n'est donc pas la bonne réponse, même si sa valeur annoncée est la plus haute.
 
-Un **pilote** (*pilot*) fixe six choses par écrit avant de commencer. Les 53 % d'adoption calculés plus haut donnent le seuil :
+Un **pilote** (*pilot*) fixe six choses par écrit avant de commencer. Ici, le seuil de succès vient des 53 % d'adoption calculés plus haut :
 
 | À écrire avant | Exemple |
 |---|---|
@@ -391,7 +391,7 @@ Sans critère d'arrêt écrit, un pilote moyen continue par habitude. Personne n
 
 ## Cas complet : concevoir de bout en bout
 
-Voici une demande réelle dans sa forme, du premier e-mail à la décision signée. À chaque étape, **décide avant d'ouvrir la réponse**. Les chiffres sont fictifs.
+Voici un cas inventé mais réaliste, du premier e-mail à la décision signée. À chaque étape, **décide avant d'ouvrir la réponse**.
 
 Raclette Palace est un hôtel cinq étoiles, et des entreprises y réservent des séminaires. Il reçoit 300 demandes de groupe par jour, par e-mail. Aujourd'hui, une personne lit la demande, vérifie les chambres et les allergies, calcule un devis et l'envoie. Virginie, la directrice, veut que l'assistant s'en charge.
 
@@ -405,7 +405,7 @@ Raclette Palace est un hôtel cinq étoiles, et des entreprises y réservent des
 **Étape 1. Que confier à Claude ?** La tâche a quatre gestes : lire l'e-mail, vérifier les chambres, calculer le prix, envoyer le devis.
 
 ::: deep Voir la réponse
-Claude lit l'e-mail, écrit librement par un humain : c'est son métier. Le code vérifie les chambres et calcule le prix, car il y a une seule bonne réponse et une règle pour la trouver. L'envoi dépend du montant : jusqu'à 5 000 €, il part seul ; au-dessus, une personne relit, parce que l'hôtel est engagé.
+Claude lit l'e-mail, écrit librement par un humain : c'est son métier. Le code vérifie les chambres et calcule le prix, car il y a une seule bonne réponse et une règle pour la trouver. L'envoi dépend du montant : jusqu'à 5 000 €, le devis part seul ; au-dessus, une personne relit, parce que l'hôtel est engagé.
 :::
 
 **Étape 2. Quelle architecture ?** L'équipe a essayé quatre montages sur 200 anciennes demandes.
@@ -428,13 +428,13 @@ Les étapes sont connues d'avance, et toujours dans le même ordre. C'est le sig
 **Étape 3. Où le faire tourner ?** L'hôtel a déjà un serveur, où tournent les réservations. Aucune demande ne dure plus d'une minute, et Claude n'a ni fichier à manipuler, ni programme à lancer.
 
 ::: deep Voir la réponse
-L'API Messages, appelée par le code de l'hôtel. Managed Agents apporterait des sessions longues et une sandbox dont personne n'a besoin ici. Claude Code est fait pour des développeurs devant un dépôt.
+Le code de l'hôtel appelle la Messages API. Managed Agents, où Anthropic héberge l'agent, apporterait des sessions longues et une sandbox dont personne n'a besoin ici. Claude Code est fait pour des développeurs devant un dépôt.
 :::
 
 **Étape 4. Qu'est-ce qui casse le lundi à 9 h ?** Sur 60 demandes, 12 % échouent et vont à une personne. Et 20 % des devis dépassent 5 000 €. Une personne traite 10 devis par heure.
 
 ::: deep Voir la réponse
-Les deux groupes font environ 32 % des demandes, soit 19 devis à relire dans l'heure. Une personne en traite 10 : **le goulot est la relecture humaine**, pas Claude. Il faut deux personnes le lundi matin. L'autre solution est de monter le seuil à 8 000 €, ce que Virginie peut accepter par écrit. Prendre un modèle plus rapide n'aurait rien changé.
+Additionnés, les deux groupes font environ 32 % des demandes, soit 19 devis à relire dans l'heure. Une personne en traite 10 : **le goulot est la relecture humaine**, pas Claude. Il faut deux personnes le lundi matin. L'autre solution est de monter le seuil à 8 000 €, ce que Virginie peut accepter par écrit. Prendre un modèle plus rapide n'aurait rien changé.
 :::
 
 **Étape 5. Et dans six mois ?**
@@ -482,21 +482,21 @@ L'ordre des questions compte plus que les réponses : ce qu'on confie, ce qui es
 
 | À savoir | Règle |
 |---|---|
-| Lire une architecture | Quatre temps : entrée, traitement, sortie, feedback. Trois questions : charge, maintenance, accès |
-| Capacité d'un composant | Limite ÷ consommation par demande |
-| Goulot | Le composant qui a la plus petite capacité, conseillers compris |
+| Lire une architecture | Suis entrée, traitement, sortie, feedback. Pour chacun : tient-il la charge, qui le maintient, qui y a accès ? |
+| Capacité d'un composant | Divise sa limite par ce qu'une demande consomme |
+| Goulot | Le composant qui a la plus petite capacité, conseillers humains compris |
 | Outil lent | Connexions occupées = appels par seconde × durée d'un appel (loi de Little) |
-| Capacité de la revue humaine | Personnes ÷ (taux d'escalade × minutes par cas). Vise moins de 80 % d'occupation |
+| Capacité de la revue humaine | Personnes ÷ (taux d'escalade × minutes par cas), en demandes par minute. Vise moins de 80 % d'occupation |
 | Context window | Elle dépend de la longueur des sessions, pas du trafic |
-| Contrôle d'accès | Ton code filtre avant le contexte, avec l'identité de l'utilisateur. Une consigne du prompt ne suffit pas |
-| La confiance change | Cherche d'abord le composant qui a plus de droits que la personne servie |
-| Levier du décideur | Il choisit la métrique. Les autres leviers deviennent des contraintes |
-| Exigence déjà tenue | On n'y dépense rien de plus. Le budget va à celle qui manque |
-| Choix entre options | Les contraintes d'abord, la valeur nette ensuite |
+| Contrôle d'accès | Ton code filtre les données avant Claude, selon l'identité de l'utilisateur. Une consigne du prompt ne suffit pas |
+| Nouveaux utilisateurs ou contenus externes | Cherche d'abord le composant qui a plus de droits que la personne servie |
+| Levier du décideur | Ce qu'il veut (coût, volume, délai) donne la métrique. Le reste devient une contrainte |
+| Exigence déjà tenue | N'y dépense plus rien. Le budget va à celle qui manque |
+| Choix entre options | Élimine celles qui violent une contrainte, puis prends la meilleure valeur nette |
 | Valeur nette | Taux de réussite × valeur d'une réussite − coût |
-| ROI | Compte l'adoption, le temps vraiment réutilisé et la maintenance |
+| ROI (retour sur investissement) | Compte l'adoption, le temps vraiment réutilisé et la maintenance |
 | Analyse de sensibilité | Teste en premier l'hypothèse qui renverserait la décision |
-| Pilote | Population, durée, budget, mesure, seuil de succès et critère d'arrêt, écrits avant |
-| Choix entre deux améliorations | Volume × points gagnés × valeur d'une réussite |
+| Pilote | Écris avant de commencer : population, durée, budget, mesure, seuil de succès et critère d'arrêt |
+| Choix entre deux améliorations | Compare volume × points gagnés × valeur d'une réussite |
 
 **Le réflexe** : avant d'accepter une amélioration, demande quel composant limite le système, et quel chiffre de l'énoncé le prouve.

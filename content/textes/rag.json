@@ -102,37 +102,37 @@
     "cas": [
      {
       "b": "Règle sans son exception",
-      "s": "Coupe à taille fixe : la citation est exacte, la réponse fausse. Coupe par section, ou cherche petit puis envoie la section entière (parent et enfant).",
+      "s": "Le découpage a séparé la règle de son exception : la citation est exacte, la réponse fausse. Coupe par section. Ou cherche sur un petit passage, puis envoie sa section entière.",
       "oui": [
        0
       ]
      },
      {
       "b": "Plusieurs versions valables",
-      "s": "Stocke les dates de validité et filtre en code sur la date du cas. S'il manque, demande le fait qui les départage.",
+      "s": "Stocke la période de validité de chaque version, et laisse ton code garder celle qui couvre la date du cas. Si tu ne connais pas cette date, demande-la.",
       "oui": [
        1
       ]
      },
      {
       "b": "Nouveau modèle d'embedding",
-      "s": "Les vecteurs de deux modèles ne se comparent pas : second index complet, écriture dans les deux, comparaison du recall, bascule.",
+      "s": "Ce modèle change chaque texte en vecteur (des nombres qui codent le sens). Les vecteurs de deux modèles ne se comparent pas : remplis un second index complet à part, compare, puis bascule d'un coup.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Retrait en 30 minutes",
-      "s": "Un index reconstruit la nuit ne suffit pas : supprime dès l'événement et revérifie le statut à la source avant l'envoi.",
+      "b": "Document retiré, encore cité",
+      "s": "Un index reconstruit la nuit réagit trop tard. Supprime le document de l'index dès son retrait, et revérifie son statut à la source avant d'envoyer un passage à Claude.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Ordre : ingestion, chunking (découpage en passages), embeddings (texte en vecteurs), index, recherche, reranking (nouveau tri), génération.",
-     "Coupe d'abord selon la structure et garde un tableau avec ses en-têtes. L'overlap répète la fin d'un passage au début du suivant.",
-     "Changer d'embedding : garde l'ancien index à jour quelques semaines pour pouvoir revenir en arrière par le même réglage."
+     "Préparé d'avance : ingestion (extraire le texte), chunking (découper en passages), embeddings (texte en vecteurs), index. À chaque question : recherche, reranking (second tri, plus précis), génération.",
+     "Coupe d'abord selon les titres du document, et garde un tableau avec ses en-têtes. L'overlap répète la fin d'un passage au début du suivant, pour garder les phrases entières.",
+     "Quand tu changes de modèle d'embedding, garde l'ancien index à jour quelques semaines : tu peux y revenir en changeant un réglage."
     ],
     "schema": true
    }
@@ -140,7 +140,7 @@
   "la-hybrid-search": {
    "dessin": "loupe",
    "accroche": "ERR-4471 ou ERR-4417 ? Le sens s'y perd",
-   "lien": "Parmi ces étapes, la recherche a un angle mort, et il en faut deux pour le couvrir.",
+   "lien": "Dans ce pipeline, la recherche par le sens a un angle mort. Une seconde recherche le couvre.",
    "voir": {
     "q": "Qui retrouve le bon passage ?",
     "signes": [
@@ -156,7 +156,7 @@
     "cas": [
      {
       "b": "« voiture en panne »",
-      "s": "Le texte dit « véhicule immobilisé » : les vecteurs saisissent le sens, BM25 (recherche par mots) ne voit rien.",
+      "s": "Le document dit « véhicule immobilisé ». Les vecteurs, qui comparent le sens, le trouvent. BM25, qui cherche les mots exacts, ne voit rien.",
       "oui": [
        1
       ],
@@ -172,8 +172,8 @@
       ]
      },
      {
-      "b": "Les deux classent bien B",
-      "s": "La fusion par rangs (RRF) additionne 1 / (60 + rang) par liste : B, 3e partout, passe devant un passage premier dans une seule liste.",
+      "b": "Un passage 3e des deux côtés",
+      "s": "Il passe devant un passage classé premier par une seule recherche. Chaque liste lui donne 1 / (60 + rang), et on additionne : c'est la fusion par rangs (RRF).",
       "oui": [
        0,
        1
@@ -181,8 +181,8 @@
      }
     ],
     "retenir": [
-     "Références, codes d'erreur ou numéros de contrat dans l'énoncé : ajoute BM25 aux vecteurs.",
-     "Les scores ne sont pas sur la même échelle : on fusionne les rangs. Garde assez de candidats pour que le reranker remonte un code exact."
+     "Si les questions contiennent des références, des codes d'erreur ou des numéros de contrat, ajoute BM25 aux vecteurs.",
+     "Les deux recherches ne notent pas sur la même échelle : fusionne les rangs, pas les notes. Garde assez de candidats pour que le reranker (le second tri) remonte un code exact."
     ],
     "schema": true
    }
@@ -192,7 +192,7 @@
    "accroche": "Le passage qui a oublié d'où il vient",
    "lien": "Même avec deux recherches, un passage découpé peut avoir perdu le nom de son sujet.",
    "voir": {
-    "q": "« Progression de 3 % » : de qui ? Ajoute les étages",
+    "q": "« +3 % » : de quelle entreprise ? Ajoute les étages un par un",
     "jauges": [
      "Passages ratés"
     ],
@@ -220,7 +220,7 @@
      },
      {
       "b": "+ BM25 contextualisé",
-      "s": "Le passage complété entre dans les deux index, vecteurs et BM25 : 49 % de moins.",
+      "s": "Le passage complété entre aussi dans l'index des mots exacts (BM25) : 49 % d'échecs en moins qu'au départ.",
       "v": [
        [
         51,
@@ -230,7 +230,7 @@
      },
      {
       "b": "+ reranking",
-      "s": "Le reranker relit les candidats : 67 % d'échecs en moins qu'avec les embeddings seuls.",
+      "s": "Un modèle spécialisé, le reranker, relit les passages trouvés et les trie mieux : 67 % d'échecs en moins qu'au départ.",
       "v": [
        [
         33,
@@ -240,8 +240,8 @@
      }
     ],
     "retenir": [
-     "Passage orphelin de son document : écris son contexte en tête, puis réindexe.",
-     "Le document identique est relu depuis le prompt cache : traite un passage, puis les autres en parallèle. Le batch (réponse différée) convient aussi."
+     "Si un passage ne dit plus de quoi il parle, écris son contexte en tête, puis refais l'index.",
+     "Écrire ces contextes coûte peu si le document reste en cache : traite un passage, puis les autres en parallèle. Le mode batch (réponse différée, à moitié prix) convient aussi."
     ],
     "schema": true
    }
@@ -273,28 +273,28 @@
     "cas": [
      {
       "b": "Petit, stable, partagé",
-      "s": "Questions rapprochées : mets tout le corpus dans le prompt avec le cache. Aucun passage n'est manqué.",
+      "s": "Si les questions se suivent de près, mets tous tes documents dans le prompt, avec le prompt caching. Aucun passage ne peut être manqué.",
       "oui": [
        0
       ]
      },
      {
       "b": "Gros corpus, peu de temps",
-      "s": "RAG en une passe : ton code cherche une fois. Coût et latence prévisibles, mais pas de seconde chance.",
+      "s": "Ton code cherche une fois, puis Claude répond : c'est le RAG en une passe. Le coût et l'attente sont prévisibles, mais Claude ne peut pas relancer la recherche.",
       "oui": [
        1
       ]
      },
      {
       "b": "Recherches en chaîne",
-      "s": "Agentic search : Claude tient l'outil et décide de la suite, avec un nombre d'appels limité par ton code.",
+      "s": "Ce que tu cherches dépend de ce que tu viens de trouver. Donne l'outil de recherche à Claude, qui décide de la suite (agentic search). Ton code limite le nombre d'appels.",
       "oui": [
        2
       ]
      },
      {
       "b": "Wiki avec une bonne recherche",
-      "s": "Délai large : donne ce moteur à Claude comme outil, avec l'identité de l'utilisateur. Beaucoup de questions et 2 s : un index dédié.",
+      "s": "Si l'utilisateur peut attendre, donne ce moteur à Claude comme outil, avec les droits de l'utilisateur. Pour des milliers de questions à traiter en 2 s, construis plutôt un index.",
       "oui": [
        2
       ]
@@ -308,7 +308,7 @@
      }
     ],
     "retenir": [
-     "Le rythme des questions compte autant que la taille : cache expiré à chaque question, le corpus complet devient l'option la plus chère.",
+     "Le rythme des questions compte autant que la taille : si le cache expire avant chaque question, le corpus complet devient l'option la plus chère.",
      "La vraie question : qui décide de la prochaine recherche, ton code ou Claude ?"
     ],
     "schema": true
@@ -359,8 +359,8 @@
     ],
     "retenir": [
      "Un passage que l'utilisateur ne peut pas lire n'entre jamais dans le contexte.",
-     "Cache commun de réponses : mets les droits, par exemple les groupes, dans la clé du cache.",
-     "Les droits changent : répercute vite le retrait dans l'index, et revérifie à la source pour un contenu très sensible."
+     "Si ton application garde des réponses dans un cache commun, mets les groupes de l'utilisateur dans la clé du cache.",
+     "Quand quelqu'un perd un accès, l'index doit vite le savoir. Pour un contenu très sensible, revérifie le droit à la source avant l'envoi."
     ],
     "schema": true
    }
@@ -392,21 +392,21 @@
     "cas": [
      {
       "b": "Tous les passages mal notés",
-      "s": "Écarte-les avec un seuil sur la note du reranker, reformule une fois, puis dis « non trouvé » et propose un humain.",
+      "s": "Le reranker (le second tri) note chaque passage : écarte ceux qui sont sous ta note minimale. Reformule la question une fois. Si rien ne sort, dis « non trouvé » et propose un humain.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Plusieurs sauts, doc récent",
-      "s": "Si le délai le permet, passe à un outil de recherche ou à la source, avec un nombre d'appels limité.",
+      "b": "Document plus récent que l'index",
+      "s": "Reformuler n'y change rien. Si le délai le permet, donne à Claude un outil qui lit la source, avec un nombre d'appels limité. Fais de même si la réponse demande plusieurs recherches liées.",
       "oui": [
        0
       ]
      },
      {
       "b": "Reranker en panne",
-      "s": "Garde l'ordre de la fusion et signale le mode dégradé, si l'eval (le test de qualité) a montré que cela reste acceptable.",
+      "s": "Garde l'ordre de la première recherche et signale ce mode dégradé, si l'eval (le test de qualité) a montré que les réponses restent acceptables.",
       "oui": [
        2
       ]
@@ -420,8 +420,8 @@
      }
     ],
     "retenir": [
-     "Un moteur vectoriel classe toujours quelque chose, même absurde : le seuil se règle sur des questions étiquetées, dont certaines sans réponse.",
-     "Élargir ne touche jamais les filtres de droits ni de validité. Un document interdit reçoit le même « non trouvé » qu'un document absent."
+     "Une recherche par vecteurs renvoie toujours quelque chose, même absurde. Règle la note minimale sur des questions dont tu connais la réponse, et sur d'autres sans réponse dans tes documents.",
+     "Tu peux assouplir un filtre facultatif, jamais ceux des droits ni de la validité. Pour un document interdit, réponds le même « non trouvé » que pour un document absent."
     ],
     "schema": true
    }
@@ -458,7 +458,7 @@
      },
      {
       "b": "Accélérer l'index",
-      "s": "Au mieux 150 ms de gagnés sur 3 700 : la cible reste loin.",
+      "s": "L'index ne prend que 150 ms sur 3 700 : même instantané, la cible reste loin.",
       "v": [
        [
         18,
@@ -476,7 +476,7 @@
      },
      {
       "b": "15 passages après reranking",
-      "s": "1 300 ms gagnés, total 2 400 ms. À confirmer par l'eval : les bons passages doivent rester dans les 15.",
+      "s": "Tu gagnes 1 300 ms, et le total tombe à 2 400 ms. Vérifie avec l'eval (le test de qualité) que les bons passages restent dans les 15.",
       "v": [
        [
         25,
@@ -495,8 +495,8 @@
     ],
     "retenir": [
      "Deux réglages distincts : plus de candidats avant le reranker pour ne rien rater, moins de passages après pour aller vite.",
-     "Attaque la plus grosse étape. Si c'est la génération, demande une réponse plus courte. Début de prompt identique : prompt caching. Batch seulement si personne n'attend.",
-     "Bon passage absent du prompt : corrige la recherche. Présent mais réponse fausse : corrige le prompt, puis l'effort ou le modèle."
+     "Attaque l'étape la plus longue. Si c'est la génération, demande une réponse plus courte. Si un long début de prompt se répète, mets-le en cache. Le mode batch ne convient que si personne n'attend.",
+     "Si le bon passage n'est pas dans le prompt, corrige la recherche. S'il y est et que la réponse est fausse, corrige le prompt, puis l'effort ou le modèle."
     ],
     "schema": true
    }

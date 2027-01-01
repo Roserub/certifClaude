@@ -495,14 +495,14 @@ let laBulle = null, motOuvert = null;
 const fermeBulle = () => { laBulle?.remove(); motOuvert?.setAttribute('aria-expanded', 'false'); laBulle = motOuvert = null; };
 async function glose(body, id) {
   if (!(await charger('glossaire')) || !body.isConnected) return;
-  const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.replace(/\s*\(.*\)/, '').split(', ')) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
+  const dico = new Map(); for (const g of D.glo) if (g.m !== id) for (const k of g.term.split(/, | \(|\)/)) if (k.length > 2) dico.set(k.toLowerCase(), [k, g]);
   const re = new RegExp(`(?<![\\p{L}\\p{N}_./-])(${[...dico.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(s?)(?![\\p{L}\\p{N}_/]|[-.]\\p{L})`, 'giu');
   const w = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), textes = [], vus = [];
   while (w.nextNode()) if (!w.currentNode.parentElement.closest('h1,h2,h3,h4,a,button,code,pre,summary,svg,label,.dg,.lab,.q')) textes.push(w.currentNode);
   for (const n of textes) {
     /* Une fois par partie, et encore une fois dans son texte replié, qui se lit à part. */
     const ou = n.parentElement.closest('section'), pli = !!n.parentElement.closest('.more'), deja = ((vus[pli ? 1 : 0] ||= new Map()).get(ou) || vus[pli ? 1 : 0].set(ou, new Set()).get(ou));
-    /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. */
+    /* Un sigle doit être écrit comme au glossaire : « RAG » oui, « rag » non. Le mot entre parenthèses compte aussi : ZDR, TTFT. */
     const la = [...n.data.matchAll(re)].filter((m) => { const [k, g] = dico.get(m[1].toLowerCase()); if (deja.has(g) || (k === k.toUpperCase() && m[1] !== k)) return false; deja.add(g); return true; });
     for (const m of la.reverse()) {
       const fin = n.splitText(m.index), s = document.createElement('span'); fin.splitText(m[0].length);

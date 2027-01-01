@@ -19,7 +19,7 @@
   },
   {
    "dessin": "piece",
-   "devant": "Timeout : payé ou pas ? Et qui évite de payer deux fois ?"
+   "devant": "Après un timeout, comment éviter de payer deux fois ?"
   }
  ],
  "portes": {
@@ -50,14 +50,14 @@
     "cas": [
      {
       "b": "429 avec retry-after",
-      "s": "Ton quota est atteint : attends la durée indiquée, puis étale les envois.",
+      "s": "Tu as atteint ton quota. L'en-tête retry-after donne le nombre de secondes à attendre. Ensuite, étale tes envois.",
       "oui": [
        0
       ]
      },
      {
       "b": "529 surcharge",
-      "s": "Le service est surchargé, ton quota n'y est pour rien : backoff (attentes croissantes) puis fallback, la cible de secours.",
+      "s": "Le service est surchargé, et ton quota n'y est pour rien. Réessaie en attendant de plus en plus longtemps (backoff). Si ça dure, passe à une cible de secours (fallback).",
       "oui": [
        0,
        2
@@ -68,7 +68,7 @@
      },
      {
       "b": "400 ou plafond de dépense",
-      "s": "Renvoyer la même chose ne sert à rien : corrige la requête, ou fais relever le plafond mensuel (ou attends le mois suivant).",
+      "s": "Renvoyer la même requête ne sert à rien. Pour un 400, corrige-la. Si le plafond de dépense mensuel est atteint, fais-le relever ou attends le mois suivant.",
       "oui": [
        1
       ],
@@ -78,16 +78,16 @@
      },
      {
       "b": "HTTP 200 mais refusal",
-      "s": "La réponse existe mais tu la jettes : le champ stop_reason le dit. Lis-le avant le contenu.",
+      "s": "Claude a refusé de répondre, mais le code HTTP dit que tout va bien. Seul le champ stop_reason signale ce refusal : lis-le d'abord, et jette le contenu.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "429 parle de toi (lissage, cache, quota) ; 529 parle du service. Réessayables : 429 avec retry-after, 529, 5xx, timeout.",
-     "max_tokens : relève la limite. Context window pleine : réduis l'entrée. N'exécute un outil que si stop_reason vaut tool_use.",
-     "Schéma non respecté : un seul nouvel essai, puis compare prompt et schéma."
+     "Un 429 parle de toi : étale tes envois. Un 529 parle du service : attends, puis bascule. Ne renvoie tel quel que ce que le temps peut réparer : 429 avec retry-after, 529, 5xx, timeout.",
+     "Réponse coupée par max_tokens : relève cette limite. Coupée parce que la context window est pleine : réduis l'entrée. Et n'exécute un outil que si stop_reason vaut tool_use.",
+     "Si le JSON ne respecte pas ton schéma, réessaie une seule fois. Si l'échec revient, compare ton prompt et ton schéma."
     ],
     "schema": true
    }
@@ -95,16 +95,16 @@
   "reessayer-correctement": {
    "dessin": "camion",
    "accroche": "3 × 3 × 3 : combien d'appels pour une demande ?",
-   "lien": "Pour les échecs passagers, on réessaie. Mais mal fait, le retry aggrave la panne.",
+   "lien": "Un échec passager se réessaie : c'est le retry. Mais un retry mal réglé aggrave la panne.",
    "voir": {
-    "q": "Combien d'appels pour une seule demande ?",
+    "q": "Une demande échoue à chaque essai. Combien d'appels partent ?",
     "jauges": [
      "Appels envoyés"
     ],
     "cas": [
      {
       "b": "SDK seul",
-      "s": "3 appels. Par défaut le SDK réessaie deux fois, avec des attentes croissantes, du hasard (jitter) et le respect de retry-after.",
+      "s": "3 appels. Par défaut, le SDK réessaie deux fois après le premier échec. Il attend la durée donnée par retry-after, sinon de plus en plus longtemps, avec une part de hasard (jitter).",
       "v": [
        [
         11,
@@ -114,7 +114,7 @@
      },
      {
       "b": "SDK et ton code",
-      "s": "9 appels : les couches se multiplient.",
+      "s": "9 appels. Ton code relance trois fois le SDK, qui fait trois appels à chaque fois : les couches se multiplient.",
       "v": [
        [
         33,
@@ -124,7 +124,7 @@
      },
      {
       "b": "SDK, ton code et gateway",
-      "s": "27 appels, au moment où le service est déjà surchargé. Garde le retry dans une seule couche, avec un délai global.",
+      "s": "27 appels, au moment où le service est déjà surchargé. Garde le retry dans une seule couche, et fixe une durée maximale pour toute l'opération.",
       "v": [
        [
         100,
@@ -134,10 +134,10 @@
      }
     ],
     "retenir": [
-     "Le SDK ne réessaie pas une erreur au milieu d'un stream.",
-     "Si le timeout du client est plus court que la génération, toutes les tentatives échouent : passe en streaming et surveille le silence entre deux événements."
+     "En streaming, la réponse arrive morceau par morceau. Si une erreur survient au milieu, le SDK ne réessaie pas : ton code doit la détecter.",
+     "Si ton client coupe avant la fin de la génération (timeout), toutes les tentatives échouent. Passe en streaming, et ne coupe que si plus rien n'arrive pendant longtemps."
     ],
-    "note": "Chaque couche fait trois tentatives et toutes échouent.",
+    "note": "Ici, chaque couche fait trois tentatives, et toutes échouent.",
     "schema": true
    }
   },
@@ -146,7 +146,7 @@
    "accroche": "À quel moment arrêter d'insister ?",
    "lien": "Réessayer insiste sur une demande. Quand toutes échouent, il faut cesser d'appeler la cible.",
    "voir": {
-    "q": "Le circuit doit-il s'ouvrir ?",
+    "q": "Le circuit breaker doit-il couper les appels (circuit ouvert) ?",
     "signes": [
      [
       "Modèle",
@@ -164,14 +164,14 @@
     "cas": [
      {
       "b": "Vague de 529 sur un modèle",
-      "s": "Oui, sur ce modèle seulement. Le secours répond tout de suite, sans attendre les timeouts.",
+      "s": "Oui, pour ce modèle seulement. Le modèle de secours répond tout de suite, et tes clients n'attendent plus les timeouts.",
       "oui": [
        0
       ]
      },
      {
       "b": "L'API d'un loueur est en panne",
-      "s": "Un circuit par outil : Claude reçoit « outil indisponible » et continue avec les autres.",
+      "s": "Oui, pour cet outil seulement : donne un circuit à chaque outil. Claude lit « outil indisponible » et continue avec les autres.",
       "oui": [
        1
       ],
@@ -181,22 +181,22 @@
      },
      {
       "b": "Un refusal ou un 400",
-      "s": "Non : cela dépend de la demande, pas de la santé du service. Pareil pour un 429 de quota.",
+      "s": "Non. Ces échecs viennent de la demande, pas de la santé du service. Un 429 de quota ne l'ouvre pas non plus, car il vient de ton débit.",
       "non": [
        2
       ]
      },
      {
       "b": "Claude doit vérifier un paiement",
-      "s": "S'il est injoignable, le paiement attend : un contrôle échoue fermé. Une fonction de confort, elle, peut échouer ouverte.",
+      "s": "Oui, si Claude est injoignable. Le paiement attend, car un contrôle en panne doit bloquer (fail closed). Une fonction de confort en panne, elle, laisse passer (fail open).",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Seuil sur un taux d'échec avec un nombre minimal d'appels. Refermer par étapes : 1 %, 10 %, puis tout.",
-     "Échelle de secours : même cible, même modèle ailleurs, autre modèle évalué, service réduit, différé, humain. Une contrainte (résidence des données) fait sauter un cran."
+     "Le circuit s'ouvre quand le taux d'échec dépasse un seuil, sur un nombre minimal d'appels. Après la panne, rends le trafic par étapes : 1 %, 10 %, puis tout.",
+     "Écris l'ordre des secours avant la panne : retry, même modèle ailleurs, autre modèle évalué, service réduit, réponse différée, humain. Saute l'étape qu'une contrainte interdit, comme la résidence des données."
     ],
     "schema": true
    }
@@ -206,14 +206,14 @@
    "accroche": "Le plan B que personne n'a jamais essayé",
    "lien": "Mais basculer vers le secours n'est pas gratuit : bien des choses changent.",
    "voir": {
-    "q": "Sans cache, que devient ta limite de tokens d'entrée ?",
+    "q": "Un tour de 150 000 tokens : combien comptent dans ton quota par minute ?",
     "jauges": [
      "Tokens comptés"
     ],
     "cas": [
      {
       "b": "Modèle principal, cache chaud",
-      "s": "Seuls 20 000 tokens comptent : les 130 000 relus du cache sont hors quota (sur l'API Claude).",
+      "s": "20 000 seulement. Les 130 000 autres sont relus depuis le cache, et l'API Claude ne les compte pas dans ta limite de tokens d'entrée.",
       "v": [
        [
         13,
@@ -223,7 +223,7 @@
      },
      {
       "b": "Modèle de secours, cache vide",
-      "s": "Les 150 000 comptent tous : risque de 429 en chaîne. Dimensionne le quota de secours sans cache et bascule par étapes.",
+      "s": "Les 150 000. Un cache ne sert qu'à un modèle, donc le secours part de zéro et risque des 429. Calcule son quota sans compter sur le cache, et bascule par étapes.",
       "v": [
        [
         100,
@@ -233,8 +233,8 @@
      }
     ],
     "retenir": [
-     "Avant la panne, teste le secours avec de vraies requêtes : qualité, paramètres, fonctions (batches, recherche web absentes de certains clouds), rétention, région.",
-     "Envoie 1 à 5 % du trafic au secours en permanence. Opus 5.6 et 5.5 partagent un quota."
+     "Avant la panne, teste le secours avec de vraies requêtes. Le même modèle n'a pas les mêmes fonctions partout : Amazon Bedrock n'a pas la recherche web, par exemple. Vérifie aussi la région et la rétention.",
+     "Envoie en permanence 1 à 5 % du trafic au secours. Vérifie aussi que son quota est à lui : sur l'API Claude, Opus 5.6 et Opus 5.5 partagent le même."
     ],
     "note": "Un tour d'agent avec 150 000 tokens de contexte.",
     "schema": true
@@ -243,12 +243,12 @@
   "les-refusals-ont-leur-propre-mecanisme": {
    "dessin": "bouclier",
    "accroche": "Redemander pareil ? Même refusal, presque toujours",
-   "lien": "Un cas échappe à ces mécanismes : le refusal, qui arrive avec un code 200.",
+   "lien": "Un cas échappe à ces mécanismes : le refusal. Claude refuse de répondre, mais le code HTTP est 200.",
    "voir": {
     "q": "Claude a refusé. Que fais-tu ?",
     "signes": [
      [
-      "Autre IA",
+      "Secours",
       "claude"
      ],
      [
@@ -263,14 +263,14 @@
     "cas": [
      {
       "b": "Demande légitime refusée",
-      "s": "Un seul essai sur un autre modèle évalué. Ni le retry du SDK ni un circuit breaker ne voient ce refusal.",
+      "s": "Envoie-la une seule fois à un autre modèle, déjà évalué. Ton code doit le prévoir, car le retry du SDK et le circuit breaker croient à un succès.",
       "oui": [
        0
       ]
      },
      {
       "b": "Motif reasoning_extraction",
-      "s": "Ton prompt réclame le raisonnement brut : corrige-le, demande une courte justification.",
+      "s": "Ce motif veut dire que ton prompt réclame le raisonnement brut de Claude. Corrige le prompt : demande une courte justification.",
       "oui": [
        1
       ],
@@ -290,8 +290,8 @@
      }
     ],
     "retenir": [
-     "Le server-side fallback (champ fallbacks, en bêta) ne réagit qu'aux refusals, pas aux 429, 529 ou erreurs serveur.",
-     "Il n'existe pas partout ni dans les batches. Compte les refusals à part."
+     "L'API sait relancer elle-même un refusal sur un autre modèle : c'est le server-side fallback (champ fallbacks, en bêta). Il ne réagit ni aux 429, ni aux 529, ni aux erreurs serveur.",
+     "Ce mécanisme manque sur certaines plateformes, comme Amazon Bedrock, et dans les batches. Compte les refusals à part : ton taux d'erreurs HTTP ne les voit pas."
     ]
    }
   },
@@ -300,7 +300,7 @@
    "accroche": "Remboursé une fois. Ou deux. Personne ne sait.",
    "lien": "Dernier piège : après un timeout, tu ne sais pas si l'action a eu lieu.",
    "voir": {
-    "q": "Claude relance le remboursement. Que se passe-t-il ?",
+    "q": "Après un timeout, Claude redemande le remboursement. Que se passe-t-il ?",
     "signes": [
      [
       "Harness",
@@ -317,15 +317,15 @@
     ],
     "cas": [
      {
-      "b": "Sans clé",
-      "s": "Le paiement est peut-être déjà passé : relancer risque de payer deux fois, même si le prompt l'interdit.",
+      "b": "Sans idempotency key",
+      "s": "Le premier paiement est peut-être passé, et rien ne signale le doublon au service. Tu risques de payer deux fois, même si le prompt l'interdit.",
       "oui": [
        1
       ]
      },
      {
       "b": "Clé sur l'identifiant tool_use",
-      "s": "Claude qui redemande crée un nouvel identifiant : le doublon passe.",
+      "s": "Chaque demande d'outil de Claude porte un identifiant (tool_use). Quand Claude redemande, l'identifiant change, donc la clé aussi : le doublon passe.",
       "oui": [
        1
       ],
@@ -335,7 +335,7 @@
      },
      {
       "b": "Clé sur l'intention métier",
-      "s": "Ton code la construit (opération, commande ou facture et rang de l'échéance), le service la vérifie et rend le reçu sans repayer.",
+      "s": "La clé nomme l'action voulue : « remboursement de la commande 812 ». Elle reste la même à chaque essai. Le service la reconnaît et rend le reçu sans repayer.",
       "oui": [
        0,
        2
@@ -343,8 +343,8 @@
      }
     ],
     "retenir": [
-     "L'idempotency key vient de l'intention métier, fabriquée par le code, jamais par Claude, et vérifiée par le système qui agit.",
-     "Tout ou rien chez plusieurs fournisseurs : poser des options puis confirmer ensemble, sinon une compensation par étape (saga), dans le code."
+     "L'idempotency key est un identifiant qui ne change pas d'un essai à l'autre. Ton code la fabrique à partir de l'action voulue, jamais Claude. Le service qui agit la vérifie.",
+     "Pour réserver chez tous les fournisseurs ou aucun, ton code pose des options gratuites, puis les confirme ensemble. Sans option possible, il prévoit comment annuler chaque étape : c'est une saga."
     ],
     "schema": true
    }

@@ -19,7 +19,7 @@
   },
   {
    "dessin": "barriere",
-   "devant": "Trois serrures avant la release : lesquelles ?"
+   "devant": "Quatre serrures avant la release : lesquelles ?"
   }
  ],
  "portes": {
@@ -46,21 +46,21 @@
     "cas": [
      {
       "b": "Juger sur sa phrase",
-      "s": "La trace (transcript) montre ce qu'il dit et fait, pas forcément ce qui a changé.",
+      "s": "La trace de l'essai (transcript) montre ce que l'agent dit et fait, pas forcément ce qui a changé en base.",
       "non": [
        0
       ]
      },
      {
       "b": "Regarder la base",
-      "s": "L'outcome (état final) montre l'ancienne date : l'essai a échoué, quoi que dise l'agent.",
+      "s": "L'outcome est l'état final. Ici, la base garde l'ancienne date : l'essai a échoué, quoi que dise l'agent.",
       "oui": [
        1
       ]
      },
      {
       "b": "Un seul essai suffit ?",
-      "s": "La sortie varie : fais plusieurs essais (trials) de la même tâche, chacun parti d'une base remise à neuf.",
+      "s": "Non, car la réponse varie d'une fois à l'autre. Fais plusieurs essais (trials) de la même tâche, chacun avec une base remise à neuf.",
       "oui": [
        1,
        2
@@ -68,8 +68,8 @@
      }
     ],
     "retenir": [
-     "Une eval, c'est des entrées, une façon de lancer le système et un grader (ce qui note la sortie).",
-     "Pour un agent qui agit, note l'état qu'il laisse. Et tu évalues le modèle avec son harness (boucle, outils, droits)."
+     "Une eval est un test d'un système d'IA. Elle réunit des entrées, une façon de lancer le système et un grader, c'est-à-dire ce qui note le résultat.",
+     "Pour un agent qui agit, note l'état qu'il laisse. Ce score juge ensemble le modèle et son harness : la boucle, les outils et les droits autour de lui."
     ],
     "schema": true
    }
@@ -87,7 +87,7 @@
     "cas": [
      {
       "b": "Champs justes",
-      "s": "97 % de champs justes paraît excellent.",
+      "s": "Une déclaration de douane contient 12 champs. En moyenne, 97 % des champs sont justes, et cela paraît excellent.",
       "v": [
        [
         97,
@@ -101,7 +101,7 @@
      },
      {
       "b": "Dossiers entiers",
-      "s": "Avec 12 champs et des erreurs indépendantes, 69 % seulement des déclarations sont sans faute. C'est ce que le métier accepte ou rejette.",
+      "s": "Un seul champ faux fait rejeter la déclaration. Si les erreurs sont indépendantes, 69 % seulement des déclarations sont sans faute (0,97 puissance 12). C'est ce chiffre qui compte.",
       "v": [
        [
         97,
@@ -116,8 +116,8 @@
     ],
     "retenir": [
      "Pars du processus métier et du coût de chaque erreur, pas des métriques faciles : une satisfaction qui monte ne prouve pas des dossiers mieux réglés.",
-     "Golden set (cas de référence) : 20 à 50 vrais cas pour démarrer. Surreprésente les cas rares, repondère le score global par le trafic.",
-     "Publie le score de chaque tranche (sous-groupe de cas) à côté du global, surtout la tranche critique."
+     "Le golden set est ton lot de cas de référence : 20 à 50 vrais cas pour démarrer. Mets-y exprès beaucoup de cas graves et rares, puis rends à chaque type de cas sa part réelle dans le score global.",
+     "Publie le score de chaque tranche (sous-groupe de cas) à côté du score global, surtout pour les cas où une erreur coûte cher."
     ],
     "schema": true
    }
@@ -125,7 +125,7 @@
   "six-dimensions-a-couvrir": {
    "dessin": "liste",
    "accroche": "Cherche la ligne vide, pas la plus belle note",
-   "lien": "Un seul score ne dit pas tout : cherche ce que ta suite ne regarde jamais.",
+   "lien": "Un seul score ne dit pas tout : cherche ce que tes tests ne regardent jamais.",
    "voir": {
     "q": "Quelle mesure manque ?",
     "signes": [
@@ -149,36 +149,36 @@
     "cas": [
      {
       "b": "Question sans réponse",
-      "s": "Mesure l'abstention dans les deux sens : dit-il qu'il ne sait pas quand il faut, et s'abstient-il à tort ?",
+      "s": "Mesure l'abstention dans les deux sens : l'assistant dit-il qu'il ne sait pas quand la réponse n'existe pas ? Et s'abstient-il à tort quand elle existe ?",
       "oui": [
        0
       ]
      },
      {
       "b": "Filtre durci, soignants refusés",
-      "s": "Une protection se mesure aussi par ses refusals à tort, sur des demandes saines et par profil.",
+      "s": "Le filtre bloque les attaques, mais aussi les questions normales d'infirmiers (overrefusal). Mesure ces refus à tort sur des demandes saines, profil par profil.",
       "oui": [
        1
       ]
      },
      {
       "b": "Réponse fausse avec recherche",
-      "s": "Note le retrieval (chercher les passages) à part. Si le bon passage arrive mais la réponse est fausse, corrige la génération.",
+      "s": "Note à part le retrieval, l'étape qui cherche les passages. Si le bon passage arrive à Claude et que la réponse est fausse, corrige plutôt la rédaction de la réponse.",
       "oui": [
        2
       ]
      },
      {
       "b": "Résumé qui oublie une fuite",
-      "s": "Une omission ne se voit qu'en partant de la source : liste les éléments obligatoires et vérifie chacun.",
+      "s": "Le rapport signale une fuite de gaz, le résumé n'en dit rien. Pars de la source : liste ce que le résumé doit garder, puis vérifie chaque élément.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Six dimensions : exactitude, ancrage (groundedness), latence, coût par tâche réussie, sûreté (ce que dit le système), sécurité (face à un attaquant).",
-     "Retrieval : le recall (passages utiles trouvés) d'abord, puis la precision (passages renvoyés utiles), puis MRR et nDCG pour l'ordre."
+     "Vérifie que tes tests couvrent six dimensions : exactitude, appui sur les sources (groundedness), latence, coût par tâche réussie, sûreté (ne pas nuire) et sécurité (résister à un attaquant).",
+     "Pour le retrieval, regarde d'abord le recall (part des passages utiles qui sont trouvés), puis la precision (part des passages renvoyés qui sont utiles). Deux notes, MRR et nDCG, jugent leur ordre."
     ],
     "schema": true
    }
@@ -206,29 +206,29 @@
     "cas": [
      {
       "b": "Montant ou état en base",
-      "s": "Une règle exacte existe : grader en code, à chaque commit. Normalise les formats, sinon « 1 240,50 » est noté faux.",
+      "s": "Une règle exacte suffit, donc du code note, à chaque commit. Convertis d'abord les formats : sinon, « 1 240,50 » est noté faux quand le test attend « 1240.50 ».",
       "oui": [
        0
       ]
      },
      {
       "b": "Ton ou fidélité",
-      "s": "Pas de règle exacte, mais deux experts donnent la même note avec la rubric (critères écrits) : LLM-as-judge calibré.",
+      "s": "Aucune règle exacte, mais deux experts donnent la même note avec des critères écrits (rubric). Un modèle peut donc noter (LLM-as-judge), une fois ses notes comparées à celles d'humains.",
       "oui": [
        1
       ]
      },
      {
       "b": "Critère encore flou",
-      "s": "Les experts ne s'accordent pas : note humaine, le temps de préciser le critère.",
+      "s": "Les experts ne donnent pas la même note. Des humains continuent de noter, le temps de préciser le critère.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Code si possible, LLM-as-judge calibré sur des humains ensuite, humain pour la référence. Garde une note par critère, pas une note globale.",
-     "Une réponse coupée, un refusal ou une erreur 429 se comptent à part, pas comme un zéro."
+     "Note avec du code si possible, sinon avec un LLM-as-judge calibré sur des notes humaines. L'humain fixe la référence. Garde une note par critère : une note globale ne dit pas quoi réparer.",
+     "Compte à part les réponses coupées, les refusals et les erreurs 429 (trop de requêtes). Un zéro les ferait passer pour des réponses fausses."
     ],
     "schema": true
    }
@@ -246,7 +246,7 @@
     "cas": [
      {
       "b": "Capacité à 35 %",
-      "s": "Eval de capacité (« que sait-il faire ? ») : partir bas laisse de quoi mesurer les progrès.",
+      "s": "Oui. Une eval de capacité demande « que sait faire l'agent ? ». Partir bas laisse de quoi mesurer les progrès.",
       "v": [
        [
         35,
@@ -256,7 +256,7 @@
      },
      {
       "b": "Régression à 89 %",
-      "s": "Eval de régression (« sait-il toujours ? ») : elle doit rester près de 100 %, une baisse déclenche une alerte.",
+      "s": "Non. Une eval de régression demande « sait-il toujours le faire ? ». Son score doit rester près de 100 %, et une baisse déclenche une alerte.",
       "v": [
        [
         89,
@@ -266,7 +266,7 @@
      },
      {
       "b": "Capacité à 99 %",
-      "s": "Saturée : elle ne départage plus deux bonnes versions. Passe-la en régression et écris des cas plus durs.",
+      "s": "Oui, mais cette eval est saturée : elle ne départage plus deux bonnes versions. Garde-la comme eval de régression, et écris des cas plus durs.",
       "v": [
        [
         99,
@@ -276,7 +276,7 @@
      }
     ],
     "retenir": [
-     "Suite au plafond : écris des tâches plus difficiles et garde l'ancienne en régression."
+     "Quand toutes les versions frôlent 100 %, tes tests ne montrent plus les progrès. Écris des tâches plus difficiles, et garde les anciennes comme eval de régression."
     ]
    }
   },
@@ -292,7 +292,7 @@
     "cas": [
      {
       "b": "Un seul essai",
-      "s": "Un essai sur quatre échoue.",
+      "s": "Un essai sur quatre échoue. C'est l'usage qui dit si cela suffit.",
       "v": [
        [
         75,
@@ -302,7 +302,7 @@
      },
      {
       "b": "Au moins 1 sur 3 (pass@3)",
-      "s": "Une seule réussite suffit, comme un correctif gardé quand il passe les tests : 1 moins 0,25³ donne 98 %.",
+      "s": "Ici, une réussite suffit : tu gardes le correctif qui passe les tests. Le risque de rater les trois essais est de 0,25³, soit 2 %. L'agent réussit donc dans 98 % des cas.",
       "v": [
        [
         98,
@@ -312,7 +312,7 @@
      },
      {
       "b": "3 sur 3 (pass^3)",
-      "s": "Le client compte sur la constance : 0,75³ donne 42 %. C'est la mesure d'un agent face au client.",
+      "s": "Ici, il faut réussir les trois fois de suite : 0,75³ donne 42 %. C'est la mesure à suivre pour un agent face à des clients.",
       "v": [
        [
         42,
@@ -323,8 +323,8 @@
     ],
     "retenir": [
      "Note l'état final par défaut. Note la trajectoire (suite d'étapes) si une règle de processus l'impose, ou pour comprendre un échec.",
-     "Bon résultat obtenu en violant une règle : succès dangereux, à bloquer.",
-     "pass^k = p à la puissance k. Sur cinq essais à 90 %, cela donne 59 %."
+     "Un bon résultat obtenu en violant une règle est un succès dangereux. Bloque cette version.",
+     "pass^k est la probabilité de réussir k fois sur k. À 90 % par essai, cinq réussites de suite n'arrivent que 59 fois sur 100 (0,9 puissance 5)."
     ],
     "schema": true
    }
@@ -352,14 +352,14 @@
     "cas": [
      {
       "b": "Ajouter des cas semblables",
-      "s": "Si la dimension n'est pas mesurée, le volume n'y change rien.",
+      "s": "Si aucun test ne mesure ce qui a cassé, cent cas de plus du même genre passeront au vert eux aussi.",
       "non": [
        0
       ]
      },
      {
       "b": "Nommer ce qui manquait",
-      "s": "Une dimension (outcome, ancrage, coût, fraîcheur) ou une tranche (une langue, un profil) que personne ne mesurait.",
+      "s": "Cherche ce que personne ne mesurait : une dimension (état final, coût, fraîcheur des sources) ou une tranche d'utilisateurs (une langue, un métier).",
       "oui": [
        1
       ]
@@ -374,7 +374,7 @@
     ],
     "retenir": [
      "Demande d'abord quelle dimension personne ne mesurait, puis prouve la nouvelle métrique en rejouant la panne.",
-     "Prix périmés bien cités : la réponse attendue était périmée aussi. Vérifie la fraîcheur à la source."
+     "Un assistant peut citer fidèlement un ancien tarif. Si la réponse attendue est périmée elle aussi, le test reste vert. Compare donc avec la source à jour, comme le catalogue."
     ],
     "schema": true
    }
@@ -384,7 +384,7 @@
    "accroche": "99,8 % de réussite, et release bloquée",
    "lien": "Une eval sert vraiment quand elle peut empêcher une mise en production.",
    "voir": {
-    "q": "La candidate passe-t-elle ?",
+    "q": "La nouvelle version peut-elle partir en production ?",
     "signes": [
      [
       "Définitif",
@@ -399,43 +399,44 @@
       "alarme"
      ],
      [
-      "Bout à bout",
+      "End-to-end",
       "lien"
      ]
     ],
     "cas": [
      {
       "b": "1 suppression interdite sur 500",
-      "s": "99,8 % de réussite, et pourtant bloquée : pour l'irréversible, c'est le pire essai qui compte. Ajoute un contrôle par code.",
+      "s": "Non, malgré 99,8 % de réussite : pour une action irréversible, c'est le pire essai qui compte. Fais aussi bloquer cette action par du code.",
       "non": [
        0
       ]
      },
      {
-      "b": "Moyenne bonne, critiques bas",
-      "s": "Une tranche critique sous son minimum bloque, quelle que soit la moyenne.",
+      "b": "Bonne moyenne, cas graves ratés",
+      "s": "Non. Un groupe de cas critiques passé sous son minimum bloque la version, quelle que soit la moyenne.",
       "non": [
        1
       ]
      },
      {
       "b": "Un point perdu sur 100 cas",
-      "s": "Ce peut être le hasard : décide sur la borne basse de l'intervalle de confiance, et ajoute des cas sans élargir la marge.",
+      "s": "Peut-être : un point peut venir du hasard. Juge sur la pire perte plausible (borne basse de l'intervalle de confiance). Si elle dépasse la perte acceptée d'avance, ajoute des cas avant de décider.",
       "oui": [
        2
       ]
      },
      {
       "b": "Nouveau modèle, étape réussie",
-      "s": "Un modèle peut tout changer : évalue la tâche de bout en bout. Un prompt, lui, se compare sur l'étape touchée.",
+      "s": "Pas encore. Un nouveau modèle peut changer tout le comportement : évalue la tâche de bout en bout (end-to-end). Un nouveau prompt, lui, se teste sur l'étape touchée.",
       "non": [
        3
       ]
      }
     ],
     "retenir": [
-     "Ordre des gates (seuils qui bloquent) : irréversible, tranche critique, perte au-delà de la marge fixée avant, budget de latence et de coût.",
-     "Changement d'index : évalue le retrieval seul. Zéro échec sur n essais : le vrai taux peut encore approcher 3 / n."
+     "Un gate est un seuil qui bloque la release. Vérifie dans l'ordre : aucune action irréversible non autorisée, chaque tranche critique au-dessus de son minimum, perte sous la marge fixée avant, puis latence et coût.",
+     "Zéro échec ne prouve pas zéro risque : après n essais sans échec, le vrai taux d'échec peut encore approcher 3 / n.",
+     "Si tu changes seulement l'index documentaire, évalue d'abord la recherche seule."
     ],
     "schema": true
    }
@@ -448,11 +449,11 @@
     "q": "Pourquoi ce score trompe-t-il ?",
     "signes": [
      [
-      "Fuite",
+      "Contaminé",
       "intrus"
      ],
      [
-      "Sur-réglage",
+      "Overfitting",
       "cible"
      ],
      [
@@ -467,36 +468,36 @@
     "cas": [
      {
       "b": "Solutions visibles par l'agent",
-      "s": "Contamination : historique git, exemples du prompt ou dossier jamais remis à zéro. Le modèle a vu la réponse.",
+      "s": "C'est une contamination : le modèle a vu la réponse, dans un exemple du prompt, l'historique git ou un dossier jamais remis à zéro.",
       "oui": [
        0
       ]
      },
      {
       "b": "Prompt réglé sur les cas",
-      "s": "Surajustement : c'est toi qui as réglé le système sur ces questions. Garde un lot de test que tu ne lis pas.",
+      "s": "C'est un surajustement (overfitting) : tu as retouché le prompt jusqu'à réussir ces cas précis. Garde à part un lot de test que tu ne lis pas (holdout set).",
       "oui": [
        1
       ]
      },
      {
       "b": "Vert en test, mauvais en prod",
-      "s": "Compare les requêtes telles qu'elles partent : modèle, effort, max_tokens, prompt, outils, index, droits.",
+      "s": "Le test et la production n'ont sans doute pas les mêmes réglages. Compare les deux requêtes envoyées : modèle, effort, max_tokens, prompt, outils, index, droits.",
       "oui": [
        2
       ]
      },
      {
       "b": "Chute aux heures de pointe",
-      "s": "Des erreurs d'infra comme des 429 comptées en échecs : compte-les à part et relance avec backoff (attente croissante).",
+      "s": "Des erreurs 429 (trop de requêtes) ont été notées comme des échecs du modèle. Compte-les à part, et relance ces essais avec backoff (une attente de plus en plus longue).",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Score surprenant : lis d'abord une dizaine de transcripts.",
-     "Teste le grader sur une réponse vide, une fausse plausible et plusieurs bonnes. Garde les réponses attendues dans le grader seul."
+     "Quand un score te surprend, lis une dizaine de transcripts avant de conclure sur le modèle.",
+     "Teste le grader lui-même : il doit refuser une réponse vide et une réponse fausse mais plausible, et accepter plusieurs bonnes réponses. Lui seul doit connaître les réponses attendues."
     ]
    }
   },

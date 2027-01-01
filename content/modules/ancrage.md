@@ -19,7 +19,7 @@ sources:
 ## En une minute
 
 - L'**ancrage** (*grounding*) consiste à faire reposer chaque affirmation sur un passage fourni, c'est-à-dire un extrait de document (*chunk*). Une réponse ancrée peut quand même être fausse, par exemple si le passage est périmé.
-- Les **citations** de l'API garantissent que le pointeur mène à un vrai passage. Elles ne garantissent pas que ce passage prouve l'affirmation.
+- Les **citations** de l'API garantissent que le pointeur (l'endroit cité) mène à un vrai passage. Elles ne garantissent pas que ce passage prouve l'affirmation.
 - Aucun **signal de confiance** ne suffit seul. Celui que le modèle déclare lui-même est souvent trop optimiste.
 - **S'abstenir** (*abstain*) est une réponse valide. Le seuil se choisit en comparant le coût d'une erreur et celui d'une **escalade**, c'est-à-dire d'une question transmise à un humain.
 - Chaque étape, de la recherche des passages (*retrieval*) à la réponse, a **sa** métrique. Un score global dit que ça va mal, mais pas où.
@@ -33,7 +33,7 @@ Il faut donc séparer deux questions : la réponse est-elle fidèle aux passages
 
 ```matrix
 title: Fidèle à la source ne veut pas dire vrai
-caption: Les trois défauts appellent chacun une correction différente.
+caption: Chacun des trois défauts demande une correction différente.
 x "Fidèle aux passages fournis" "non" "oui"
 y "Dans la réalité" "faux" "vrai"
 tl "Juste par chance" "Claude a répondu de mémoire, sans preuve à vérifier. Exige une source."
@@ -42,7 +42,7 @@ bl "Hallucination" "Rien dans les passages ne soutient la phrase. Corrige la gé
 br "Source fausse ou périmée" "Le modèle a bien lu un mauvais document. Corrige l'ingestion." danger
 ```
 
-Le défaut en bas à droite passe souvent inaperçu. Un contrôle qui compare la réponse aux passages ne le détecte pas, puisque la réponse suit la source. Il faut regarder la **date** et la **version**, ou comparer avec une réponse de référence. La correction se fait à l'**ingestion**, l'étape qui extrait les documents et les place dans l'index.
+Le défaut « source fausse ou périmée » passe souvent inaperçu. Un contrôle qui compare la réponse aux passages ne le détecte pas, puisque la réponse suit la source. Il faut regarder la **date** et la **version**, ou comparer avec une réponse de référence. La correction se fait à l'**ingestion**, l'étape qui extrait les documents et les place dans l'index.
 
 ## Les citations de l'API
 
@@ -54,7 +54,7 @@ caption: Une phrase citée n'est digne de confiance que si les trois réponses s
 dir: TB
 node p "Une phrase citée par Claude\n« repas à 40 euros refusé »" claude
 node a "Le passage cité existe ?\nl'API le garantit" ok
-node b "Il prouve la phrase ?\nà contrôler par un juge calibré ou un humain" human
+node b "Il prouve la phrase ?\nà contrôler par un humain\nou un modèle juge vérifié" human
 node c "Il est en vigueur ?\nton code compare date et version" code
 node ok "Phrase digne de confiance" ok
 node ko "Phrase à corriger\nou à retirer" danger
@@ -73,7 +73,7 @@ c -> ko "non"
 | Document à contenu personnalisé (*custom content*) | Le bloc que tu as découpé | Indices de blocs (`content_block_location`) |
 | Bloc `search_result` | Le bloc que tu as découpé | Source, titre et indices de blocs (`search_result_location`) |
 
-Pour un RAG, `search_result` est le plus direct. Ton outil de recherche renvoie ses passages sous cette forme, et chaque citation porte la source et le titre que tu as fournis. Ici, `moteur` et `SEUIL` sont à définir.
+Pour un RAG (chercher des passages, puis répondre à partir d'eux), `search_result` est le plus direct. Ton outil de recherche renvoie ses passages sous cette forme, et chaque citation porte la source et le titre que tu as fournis. Ici, `moteur` et `SEUIL` sont à définir.
 
 ```python
 def chercher(question, session):
@@ -90,7 +90,7 @@ def chercher(question, session):
     } for p in passages]      # devient le contenu du tool_result
 ```
 
-L'API attend des blocs de texte non vides, d'où le filtre `t.strip()`. Si le moteur tombe en panne, renvoie aussi un bloc de texte qui le dit : Claude doit pouvoir distinguer « rien trouvé » de « recherche en panne ».
+L'API attend des blocs de texte non vides, d'où le filtre `t.strip()`. Si le moteur tombe en panne, renvoie un bloc de texte qui le dit, avec `is_error: true` dans le `tool_result`. Claude doit pouvoir distinguer « rien trouvé » de « recherche en panne ».
 
 La réponse arrive découpée en blocs de texte. Ceux qui s'appuient sur tes passages portent des citations :
 
@@ -109,19 +109,19 @@ Avec un `search_result` ou un document à contenu personnalisé, `cited_text` co
 
 - **Tout ou rien.** Dans une requête, tu actives les citations sur tous les `search_result` ou sur aucun. La même règle vaut pour les documents. Et si l'outil de recherche web est présent dans la requête, tes `search_result` doivent tous avoir les citations activées.
 - **Pas de mélange dans un résultat d'outil.** Un `tool_result` qui contient un `search_result` ne contient que ce type de bloc. Un bloc de texte à côté provoque une erreur.
-- **Incompatible avec les structured outputs**. Activer les citations sur tes documents ou tes `search_result` et demander aussi un schéma JSON (`output_config.format`) renvoie une erreur 400. Avec l'outil de recherche web, la requête passe, mais le JSON arrive sans citations. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
+- **Incompatible avec les structured outputs**, qui imposent à la réponse un schéma JSON (`output_config.format`). Si tu actives aussi les citations sur tes documents ou tes `search_result`, l'API renvoie une erreur 400. Avec l'outil de recherche web, la requête passe, mais le JSON arrive sans citations. Pour extraire des champs avec leurs preuves, demande une ligne par champ et construis le JSON dans ton code. Vérifie alors que chaque champ a une valeur et une citation, car l'API ne garantit ni l'une ni l'autre. Tu peux aussi faire deux appels, l'un avec citations, l'autre structuré.
 - **Un prompt « réponds seulement en JSON »** ne provoque pas d'erreur, mais les citations peuvent disparaître.
 - **Du texte seulement.** Un PDF scanné sans texte extractible ne peut pas être cité. Il faut d'abord en reconnaître les caractères (OCR, *optical character recognition*).
 - **Dans Managed Agents**, les blocs `search_result` sont acceptés dans les résultats d'outils, mais les messages de l'agent ne portent pas de citations. Si l'utilisateur doit pouvoir ouvrir la preuve, l'API Messages convient mieux.
 - **Un coût réduit.** `cited_text` ne compte pas dans les tokens de sortie, ni dans les tokens d'entrée quand tu renvoies la conversation. Activer les citations ajoute seulement un peu de tokens d'entrée.
 
 ::: trap Une citation exacte ne prouve pas la conclusion
-Claude peut citer la règle des 25 euros et en tirer une mauvaise conclusion pour un salon. Le pointeur est exact et la phrase est fausse. Pour contrôler ce lien, mesure la **groundedness** (la part des affirmations soutenues par un passage), à la main sur un échantillon ou avec un [juge calibré](#/m/juge-llm).
+Claude peut citer la règle des 25 euros et en tirer une mauvaise conclusion pour un salon. Le pointeur est exact et la phrase est fausse. Pour contrôler le lien entre la phrase et le passage, mesure la **groundedness** (la part des affirmations soutenues par un passage). Fais-le à la main sur un échantillon, ou avec un [modèle juge](#/m/juge-llm) dont tu as vérifié les notes.
 :::
 
 ## Dire ce qu'on ne sait pas
 
-Un système digne de confiance sépare trois choses dans sa réponse : ce que les sources disent, ce qu'il en déduit et ce qui manque. « La politique fixe 25 euros par repas. Elle ne mentionne pas les repas de client. Je ne peux pas confirmer ce cas. »
+Un système digne de confiance déclare son incertitude (*uncertainty declaration*). Il sépare ce que les sources disent, ce qu'il en déduit et ce qui manque. « La politique fixe 25 euros par repas. Elle ne mentionne pas les repas de client. Je ne peux pas confirmer ce cas. »
 
 Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'il ne sait pas. Demande-lui de n'utiliser que les passages fournis, et de signaler deux sources qui se contredisent au lieu de choisir en silence. Pour un document de plus de 20 000 tokens environ, demande-lui d'abord de recopier mot à mot les extraits utiles, puis de répondre à partir d'eux seuls. Tu peux aussi lui faire relire sa réponse et retirer chaque affirmation sans extrait à l'appui. Ces consignes réduisent les inventions, sans les supprimer. Pour décider de répondre ou non, il faut des signaux que ton code peut lire.
 
@@ -131,10 +131,10 @@ Le prompt aide à obtenir cette forme. Autorise explicitement Claude à dire qu'
 |---|---|---|
 | Note du premier passage après le reranker, qui reclasse les candidats | Un document parle du sujet | Ce document ne contient pas forcément la réponse |
 | Présence de citations sur chaque affirmation | La réponse s'appuie sur des passages | Ces passages ne prouvent pas forcément la phrase |
-| Groundedness notée par un juge | Les phrases suivent les passages | Un passage périmé réussit ce test, et le juge doit être calibré |
-| Accord entre plusieurs générations | La réponse est stable | Une erreur peut être stable aussi, et il faut payer plusieurs appels |
+| Groundedness notée par un modèle juge | Les phrases suivent les passages | Une réponse tirée d'un passage périmé réussit ce test. Et il faut vérifier les notes du juge |
+| Accord entre plusieurs réponses à la même question | La réponse est stable | La même erreur peut revenir à chaque fois. Et chaque réponse coûte un appel de plus |
 | Contrôle déterministe (*deterministic check*), une règle appliquée par du code | Le montant figure dans `cited_text`, ou le code produit existe | Il ne couvre que ce qu'une règle peut vérifier |
-| Confiance déclarée (« sûr à 95 % ») | Le modèle se dit sûr de lui | Ce score est souvent trop optimiste |
+| Confiance déclarée par le modèle (« sûr à 95 % ») | Le modèle se dit sûr de lui | Ce score est souvent trop optimiste |
 
 Un signal est **calibré** (*calibrated*) quand son chiffre correspond à la réalité : parmi les réponses notées 0,9, environ neuf sur dix sont justes. Vérifie-le sur des réponses étiquetées, dont tu sais si elles sont justes. Regroupe-les par tranche de score, puis compare chaque tranche à sa part de réponses justes. Si les réponses « sûres à 95 % » sont justes dans 70 % des cas, ce chiffre ne peut pas piloter une décision.
 
@@ -192,7 +192,7 @@ Le même système peut donc avoir deux bons seuils : un seuil haut pour un contr
 
 ## Une métrique par étape
 
-Prends une question dont tu connais les bons passages. Le corpus en contient **4**. Ton système renvoie 5 passages, et les bons sont aux rangs 2, 3 et 5. Dans le nom d'une métrique, **@k** veut dire « parmi les k premiers résultats ».
+Prends une question dont tu connais les bons passages. Le corpus en contient **4**. Ton système renvoie 5 passages, dont 3 bons, aux rangs 2, 3 et 5. Dans le nom d'une métrique, **@k** veut dire « parmi les k premiers résultats ».
 
 ```stack
 title: Dans chaque barre, la part verte est la métrique
@@ -210,7 +210,7 @@ seg "1 manqué" 1 danger
 | **Recall@k** (rappel) | A-t-on trouvé tous les bons passages ? | 3 trouvés sur 4 = 0,75 |
 | **Precision@k** (précision) | Quelle part des passages renvoyés est bonne ? | 3 bons sur 5 = 0,60 |
 | **MRR** (*mean reciprocal rank*) | Le premier bon passage est-il haut ? | Il est au rang 2, donc 1/2 = 0,50. On fait ensuite la moyenne sur toutes les questions |
-| **nDCG@k** (*normalized discounted cumulative gain*) | Les bons passages sont-ils en tête ? | 0,59, si les 4 bons passages ont la même valeur. L'ordre idéal vaut 1 |
+| **nDCG@k** (*normalized discounted cumulative gain*) | Les bons passages sont-ils en tête ? | Environ 0,59, car un passage compte moins quand il est plus bas. Avec les 4 bons aux 4 premiers rangs, ce serait 1 |
 | **Groundedness**, ou *faithfulness* | Chaque affirmation suit-elle un passage ? | Affirmations soutenues / affirmations totales |
 | **Answer relevance** (pertinence de la réponse) | A-t-on répondu à la question posée ? | Un juge ou un humain donne une note |
 
@@ -229,7 +229,7 @@ b -> c "lecture par Claude"
 c -> d "affichage"
 ```
 
-Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Il faut alors une autre recherche, par exemple relancée par un agent, pour trouver ce passage. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
+Le **recall** compte le plus avant le reranker, car le reranker ne peut pas rattraper un passage absent des candidats. Après le reranker, la **precision** compte aussi, car chaque passage inutile coûte des tokens et distrait le modèle. **MRR** suffit quand une seule bonne source existe, comme dans une FAQ. **nDCG** convient quand il y a plusieurs bons passages, de valeurs différentes, car il donne plus de poids aux premiers rangs.
 
 Groundedness et answer relevance se lisent ensemble. « Je ne trouve pas l'information » n'invente rien, mais ne répond pas à la question. Une réponse inventée peut répondre à la question sans être ancrée.
 
@@ -246,7 +246,7 @@ dir: TB
 node a "Dans la source ?\nle document existe et il est à jour" plain
 node ax "Document à écrire\nou à mettre à jour" human
 node b "Dans l'index ?\npassage entier et lisible" plain
-node bx "Ingestion\nou chunking" data
+node bx "Ingestion\nou découpage (chunking)" data
 node c "Parmi les candidats ?\nles 150 de la recherche" plain
 node cx "Recherche\nou filtre de droits" code
 node d "Envoyé à Claude ?\naprès le reranker" plain
@@ -268,13 +268,13 @@ Tu fais la même chose quand tu suis un paquet réseau : tu cherches le dernier 
 |---|---|---|---|
 | Un document récent n'est jamais cité | Ingestion | Chercher son identifiant dans l'index | Réparer la synchronisation et alerter en cas de retard |
 | Les tableaux ou les montants sont illisibles | Ingestion | Lire le texte extrait brut | Changer d'extracteur ou ajouter un OCR |
-| La règle est donnée sans son exception | Chunking | Lire le passage envoyé et ses voisins | Découper par section, ou envoyer la section entière |
-| Les codes et les références ne sont pas trouvés | Recherche | Poser la même question par mots-clés seuls (BM25) | Passer à la hybrid search |
+| La règle est donnée sans son exception | Chunking | Lire, dans le document, ce qui entoure le passage envoyé | Découper par section, ou envoyer la section entière |
+| Les codes et les références ne sont pas trouvés | Recherche | Poser la même question par mots-clés seuls (BM25) | Combiner mots-clés et recherche par le sens (*hybrid search*) |
 | Un seul groupe d'utilisateurs n'obtient rien | Recherche | Rejouer avec et sans filtre, en test | Corriger les métadonnées de droits |
 | Le passage est candidat, mais n'est pas envoyé | Reranking | Comparer son rang avant et après | Changer de reranker, ou envoyer un peu plus de passages |
 | Le passage est envoyé, mais la réponse dit le contraire | Génération | Envoyer ce passage **seul** | Revoir les consignes, envoyer moins de passages, puis essayer un autre modèle |
 | Claude répond sans aucun passage pertinent | Abstention | Lire la note du premier passage | Fixer un seuil sous lequel le système s'abstient |
-| La réponse suit une version périmée | Ingestion | Comparer la date citée et la date en vigueur | Retirer l'ancienne version si plus aucun cas ne l'utilise. Sinon, garder les deux avec leurs dates de validité et filtrer sur la date du cas |
+| La réponse suit une version périmée | Ingestion | Comparer la date citée et la date en vigueur | Retirer l'ancienne version. Si d'anciens dossiers en dépendent encore, garder les deux avec leurs dates de validité, et filtrer sur la date du dossier |
 
 Le test du **passage donné à la main** (*oracle context*) est le plus rentable. Envoie seulement le bon passage, avec la même question et le même prompt. Si la réponse devient juste, Claude sait répondre avec ce prompt : cherche en amont. Soit le passage manquait dans le contexte, soit il était noyé parmi d'autres. Si la réponse reste fausse, corrige la génération.
 
@@ -300,7 +300,9 @@ br "Coupable" "L'erreur naît ici. Répare cette étape, et elle seule." danger
 | **Hallucination** | Ni passage ni résultat d'outil ne soutient l'affirmation | Comparer chaque affirmation aux entrées |
 | **Outil** | Les paramètres sont mauvais, ou l'outil renvoie un résultat faux sans erreur | Rejouer l'appel hors du modèle |
 | **Subagent** | Son contexte était bon, mais son résumé a perdu un fait | Comparer ce qu'il a lu et ce que l'orchestrateur a reçu |
-| **Modèle** | Le défaut commence à un changement de version, et rien d'autre n'a changé | Rejouer les mêmes entrées sur l'ancienne version, tant qu'elle est servie |
+| **Modèle** (*model mismatch*) | Le défaut persiste avec une bonne entrée et une consigne claire, ou il commence à un changement de version | Rejouer les mêmes entrées sur un autre modèle, ou sur l'ancienne version |
+
+Si le prompt et le modèle ont changé le même jour, croise-les : rejoue les mêmes cas avec l'ancien prompt et le nouveau modèle, puis l'inverse.
 
 Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **conséquence** d'un passage absent : le modèle invente ce que la recherche n'a pas fourni. Garde ce mot pour le cas où l'entrée était juste et complète. Pour les pannes sur plusieurs tours, la méthode est dans [diagnostic](#/m/diagnostic).
 
@@ -309,7 +311,7 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 
 **Ce qu'on élimine.** La groundedness est stable : le modèle suit toujours ce qu'on lui donne. Ce n'est donc ni une vague d'hallucinations, ni un problème de modèle. Une réponse fidèle et fausse signale une **entrée** fausse ou incomplète.
 
-**Ce qu'on vérifie.** On mesure chaque étape : le recall@150 est tombé de 0,93 à 0,71. On compare ensuite les sources : la chute vient entièrement des pages du nouveau wiki, migré six jours plus tôt. Le texte extrait de ces pages contient les paragraphes, mais les tableaux sont vides : le nouveau wiki les charge en JavaScript.
+**Ce qu'on vérifie.** Le recall@150 est tombé de 0,93 à 0,71. Toute la chute vient des pages du nouveau wiki, migré six jours plus tôt. Le texte extrait de ces pages contient les paragraphes, mais les tableaux sont vides : le nouveau wiki les charge en JavaScript.
 
 **Décision.** Réparer l'extracteur, réindexer les 1 100 pages migrées, puis rejouer le golden set. En attendant, exclure ces pages et répondre « information en cours de mise à jour » sur les sujets touchés. Ajouter un contrôle à l'ingestion : une page dont le texte rétrécit de plus de 40 % n'entre pas dans l'index.
 
@@ -319,7 +321,7 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 ## Pièges d'examen
 
 - **« Activer les citations pour garantir l'exactitude »** est faux. Elles garantissent un pointeur valide, pas la justesse du raisonnement ni la fraîcheur du document.
-- **« Demander au modèle un score de confiance et bloquer sous 80 % »** est faible tant que la calibration n'est pas mesurée.
+- **« Demander au modèle un score de confiance et bloquer sous 80 % »** protège mal tant que tu n'as pas mesuré si ce score dit vrai (sa calibration).
 - **« Groundedness élevée, donc le système va bien »** oublie les sources périmées et les passages manqués.
 - **« Améliorer le prompt »** ne corrige rien si le bon passage n'était pas dans le contexte.
 - **Citations sur tes documents et schéma JSON dans le même appel** : erreur 400. Cherche l'option qui sépare les deux besoins.
@@ -331,19 +333,19 @@ Ne traite pas « hallucination » comme un diagnostic final. C'est souvent la **
 |---|---|
 | Ancrage (*grounding*) | Chaque affirmation repose sur un passage fourni |
 | Réponse fidèle mais fausse | La source est périmée ou erronée : corrige l'ingestion |
-| Citations | L'API garantit le pointeur, pas la conclusion |
+| Citations | L'API garantit que le passage cité existe, pas qu'il prouve la conclusion |
 | Taille des blocs | Avec `search_result`, fais un bloc par paragraphe, car le bloc entier est cité |
-| Citations et structured outputs | Sur tes documents, les deux ensemble donnent une erreur 400 |
+| Citations et structured outputs | Dans la même requête, sur tes documents, les deux donnent une erreur 400 |
 | Long document | Claude recopie d'abord les extraits utiles, puis répond à partir d'eux |
 | Recall@k | Bons passages trouvés / bons passages existants. À surveiller avant le reranker |
 | Precision@k | Bons passages trouvés / passages renvoyés. À surveiller après le reranker |
 | MRR | Il mesure le rang du premier bon passage. Il convient quand une seule source est bonne |
-| nDCG | Il juge l'ordre complet, avec plusieurs niveaux de pertinence |
-| Étape à réparer | Son entrée est juste et sa sortie est fausse |
-| Groundedness haute, recall bas | La panne est dans la recherche ou l'ingestion |
-| Recall haut, groundedness basse | La panne est dans la génération, si le reranker a bien envoyé le passage |
-| Test décisif | On donne le bon passage à la main |
-| Seuil d'abstention | On compare le coût des erreurs et celui des escalades |
-| Traces à garder | On enregistre les passages candidats, envoyés et cités |
+| nDCG | Il juge l'ordre complet. Il convient quand plusieurs passages sont bons, à des degrés différents |
+| Étape à réparer | C'est celle qui reçoit une entrée juste et rend un résultat faux |
+| Groundedness haute, recall bas | Claude suit ses passages, mais les bons manquent. Répare la recherche ou l'ingestion |
+| Recall haut, groundedness basse | Claude ne suit pas les bons passages. Répare la génération, si le reranker les a bien envoyés |
+| Test décisif | Envoie seulement le bon passage. Si la réponse devient juste, cherche la panne avant la génération |
+| Seuil d'abstention | Note minimale pour répondre. Fixe-la en comparant le coût des erreurs et celui des escalades |
+| Traces à garder | Enregistre les passages trouvés, envoyés et cités |
 
 **Le réflexe** : cherche la première étape où le bon passage disparaît, et ne répare que celle-là.

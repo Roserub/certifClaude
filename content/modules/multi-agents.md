@@ -26,7 +26,7 @@ sources:
 
 ## En une minute
 
-- Un **orchestrateur** découpe le travail, le confie à des **subagents** qui ont chacun leur contexte, puis fait la **synthèse** (*synthesis*). En anglais, on lit aussi *coordinator* ou *lead agent* pour le premier, *worker* pour les seconds.
+- Un **orchestrateur** découpe le travail, le confie à des **subagents** qui ont chacun leur contexte, puis fait la **synthèse** (*synthesis*). En anglais, l'orchestrateur s'appelle aussi *coordinator* ou *lead agent*, et un subagent, *worker*.
 - Trois raisons justifient plusieurs agents : **protéger le contexte**, **paralléliser** des parties indépendantes, **spécialiser** outils et consignes.
 - D'ordinaire, un subagent ne connaît ta demande que par son **brief**, le message qui lui confie le travail. L'orchestrateur ne connaît le travail fait que par le **rapport** qu'il reçoit en retour.
 - On découpe selon le **contexte nécessaire**, pas selon des métiers imaginaires (planificateur, codeur, testeur).
@@ -91,7 +91,7 @@ Cinq choix définissent le flux de contrôle (*control flow*).
 
 **Qui lance ?** Soit Claude décide quand déléguer et à qui, soit ton code lance les subagents, et Claude ne fait que le travail et la synthèse. Si la liste des **lots**, les parts à confier, est connue d'avance, laisse ton code la parcourir : une boucle n'oublie pas le lot 27.
 
-**Attendre ou non ?** Lancer plusieurs subagents d'un coup s'appelle un *fan-out*. En **synchrone**, l'orchestrateur attend ensuite tous les rapports. En **asynchrone**, il continue et traite chaque rapport à son arrivée. Par défaut, Claude Code lance ainsi, en arrière-plan, les subagents de la conversation principale.
+**Attendre ou non ?** Lancer plusieurs subagents d'un coup s'appelle un *fan-out*. En **synchrone**, l'orchestrateur attend ensuite tous les rapports. En **asynchrone**, il continue et traite chaque rapport à son arrivée. C'est le choix par défaut de Claude Code : les subagents de la conversation principale tournent en arrière-plan.
 
 | | Synchrone | Asynchrone |
 |---|---|---|
@@ -99,7 +99,7 @@ Cinq choix définissent le flux de contrôle (*control flow*).
 | Ce que tu gagnes | Un seul point de contrôle, une trace simple à lire | Un rapport prêt n'attend pas le plus lent |
 | Ce que tu paies | Le plus lent impose sa durée | Suivre l'état de chaque lot, traiter un rapport tardif, lire une trace entremêlée |
 
-Le prix caché de l'asynchrone est la **propagation d'erreurs** (*error propagation*). Si un rapport arrivé tôt est faux et que l'orchestrateur lance trois délégations à partir de lui, les trois sont à annuler ou à refaire. Note donc, pour chaque délégation, de quels rapports elle dépend. Avant de choisir l'asynchrone, essaie un timeout et des lots de taille égale. Ne change que si l'attente **mesurée** reste le goulot d'étranglement (*bottleneck*).
+Le prix caché de l'asynchrone est la **propagation d'erreurs** (*error propagation*). Si un rapport arrivé tôt est faux et que l'orchestrateur lance trois délégations à partir de lui, les trois sont à annuler ou à refaire. Note donc, pour chaque délégation, de quels rapports elle dépend. Essaie d'abord un timeout et des lots de taille égale. Passe en asynchrone si l'attente **mesurée** reste le goulot d'étranglement (*bottleneck*).
 
 **Que faire du retardataire (*straggler*) ?** En synchrone, fixe un timeout, puis une règle : relancer, continuer en signalant le lot manquant, ou abandonner.
 
@@ -117,18 +117,18 @@ seg "travail qui retarde tout" 210 danger "210 s"
 
 **Combien de niveaux ?** Un seul, sauf raison solide. Chaque niveau de plus ajoute un résumé du résumé. Les Managed Agents n'en autorisent d'ailleurs qu'un.
 
-**Combien à la fois ?** Un subagent peut lancer les siens, et leur nombre s'emballe vite. Claude Code et l'Agent SDK ont trois plafonds (*caps*).
+**Combien à la fois ?** Un subagent peut lancer ses propres subagents, et leur nombre s'emballe vite. Claude Code et l'Agent SDK ont trois plafonds (*caps*).
 
 | Plafond | Réglage | Par défaut | Une fois atteint |
 |---|---|---|---|
-| **Profondeur** (*depth*) | Variable `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. À `1`, un subagent n'en lance pas d'autre | 3 niveaux | Le subagent du dernier niveau ne peut plus déléguer. Il fait le travail lui-même |
-| **Simultanéité** (*concurrency*) | Variable `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 64 au plus, 32 avec 4 Go de mémoire ou moins | Le lancement suivant est refusé : `Concurrent subagent limit reached` |
-| **Dépense** (*spend*) | Option `maxBudgetUsd` de l'Agent SDK | Aucune limite | Plus aucun lancement, arrêt des subagents en arrière-plan, résultat `error_max_budget_usd` |
+| **Profondeur** (*depth*), le nombre de niveaux | Variable `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`. À `1`, un subagent n'en lance pas d'autre | 3 niveaux | Le subagent du dernier niveau ne peut plus déléguer. Il fait le travail lui-même |
+| **Simultanéité** (*concurrency*), le nombre de subagents en même temps | Variable `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | 64 au plus, 32 avec 4 Go de mémoire ou moins | Le lancement suivant est refusé : `Concurrent subagent limit reached` |
+| **Dépense** (*spend*) | Option `maxBudgetUsd` de l'Agent SDK | Aucune limite | Plus aucun subagent ne part, et ceux d'arrière-plan s'arrêtent. L'exécution finit avec le résultat `error_max_budget_usd` |
 
 Aucun des trois ne remplace les autres :
 
-- La **profondeur** ne borne pas la largeur. Avec dix subagents par agent, trois niveaux font 10 + 100 + 1 000, soit 1 110 subagents.
-- La **simultanéité** ménage ton rate limit, mais ne réduit pas la dépense totale : les lots en attente passeront plus tard.
+- La **profondeur** ne limite pas le nombre de subagents par niveau. Si chaque agent en lance dix, trois niveaux font 10 + 100 + 1 000, soit 1 110 subagents.
+- La **simultanéité** ménage ton rate limit, mais ne réduit pas la dépense totale : les lots refusés seront relancés plus tard.
 - La **dépense** plafonnée n'empêche pas soixante lancements d'un coup, qui peuvent épuiser le rate limit et provoquer une rafale d'erreurs 429.
 
 Quand ton propre code lance les subagents, borne leur nombre avec un **sémaphore** (*semaphore*), un compteur de places que l'exemple Python plus bas utilise.
@@ -167,13 +167,13 @@ l0 <-> l2 "brief, rapport"
 
 **Une dépendance de données impose un ordre.** Avant de lancer des subagents en parallèle, demande pour chacun de quoi il a besoin pour commencer. Si le chiffrage d'une migration utilise l'inventaire des serveurs, le subagent du chiffrage part après celui de l'inventaire et reçoit son rapport dans le brief. Lancé en même temps, il doit deviner les chiffres, et risque de contredire l'inventaire.
 
-**Le défaut cherché doit tenir dans un lot.** Une faille de sécurité peut naître d'une donnée lue dans un fichier, qui devient dangereuse trois fichiers plus loin. Avec un subagent par fichier, chacun risque de déclarer son morceau correct. Coupe plutôt par entrée externe : chaque subagent suit une donnée depuis son arrivée jusqu'à son dernier usage, dans tous les fichiers où elle passe.
+**Le défaut cherché doit tenir dans un lot.** Une faille de sécurité peut naître d'une donnée lue dans un fichier, qui devient dangereuse trois fichiers plus loin. Avec un subagent par fichier, chacun risque de déclarer son morceau correct. Découpe plutôt par donnée venue de l'extérieur : chaque subagent en suit une, de son arrivée à son dernier usage, dans tous les fichiers où elle passe.
 
 La **vérification** est une bonne frontière parce qu'elle a peu besoin de contexte : le livrable, les critères, les outils pour tester. Son défaut connu est de conclure trop tôt (*early victory*) : le vérificateur lance deux tests et déclare que tout va bien. Donne-lui une liste fermée de contrôles, avec des cas qui doivent échouer.
 
 ## Le brief d'un subagent
 
-Un subagent ordinaire démarre avec un contexte vierge. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet. Les subagents intégrés Explore (recherche) et Plan (préparation) démarrent même sans ces fichiers.
+Un subagent ordinaire démarre avec un contexte vierge. Il ne voit ni la conversation, ni ce que l'orchestrateur a déjà écarté. Dans Claude Code, il reçoit en général les fichiers `CLAUDE.md` du projet. Les subagents intégrés Explore (recherche) et Plan (préparation), eux, ne les reçoivent pas au départ.
 
 Claude Code a une exception, le **fork**. Ce subagent hérite de toute la conversation et ne rend que son résultat. Il évite un long brief, mais il emporte aussi tout ce qui encombrait le contexte du parent.
 
@@ -181,7 +181,7 @@ Pour les autres subagents, un bon brief contient six éléments.
 
 | Élément | Ce qu'il évite |
 |---|---|
-| **Objectif**, et à quoi servira le résultat | Une réponse juste à côté de la question |
+| **Objectif**, et à quoi servira le résultat | Une réponse correcte, mais hors sujet |
 | **Contexte utile** : chemins, dates, décisions déjà prises | Des recherches déjà faites, ou une piste déjà écartée |
 | **Périmètre**, avec ce qui revient aux autres | Le travail en double |
 | **Outils et sources** à privilégier | Des sources faibles, des recherches trop larges |
@@ -194,7 +194,7 @@ Pour les autres subagents, un bon brief contient six éléments.
 **Utilisable** : « Trouve les textes publiés entre le 1er et le 30 novembre 2026 qui modifient les obligations de conservation des données de paiement en Espagne. Un autre agent couvre le Portugal, et les règles européennes sont déjà traitées. Sources : journal officiel et site de l'autorité. Rends un JSON : `statut` (`complet`, `partiel` ou `echec`), `sources_consultees`, `textes` (titre, date, URL, phrase clé). Si une source ne répond pas, rends `partiel` et nomme-la. Arrête-toi après 15 recherches. »
 :::
 
-Proportionne aussi les moyens à la question. Les premières versions du système de recherche d'Anthropic lançaient parfois 50 subagents pour une question simple. Son prompt donne donc des repères : un agent pour un fait, deux à quatre pour une comparaison, plus de dix pour une recherche complexe. Ces repères ne garantissent rien : la limite ferme vient des **plafonds** vus plus haut.
+Proportionne aussi les moyens à la question. Les premières versions du système de recherche d'Anthropic lançaient parfois 50 subagents pour une question simple. Son prompt donne donc des repères : un agent pour un fait, deux à quatre pour une comparaison, plus de dix pour une recherche complexe. Claude peut s'écarter de ces repères. La limite ferme vient des trois **plafonds** : profondeur, simultanéité, dépense.
 
 ## La synthèse et la communication
 
@@ -205,7 +205,7 @@ Quatre règles rendent la synthèse plus fiable.
 3. **Garder la preuve.** Chaque affirmation arrive avec sa source. En cas de contradiction, l'orchestrateur relit les deux sources au lieu de choisir la phrase la plus assurée.
 4. **Ne pas refaire le travail.** Si l'orchestrateur refait lui-même la recherche déléguée, tu la paies deux fois.
 
-Un rapport reste une **donnée**, jamais une consigne. Si un subagent lit une page piégée, l'instruction cachée peut voyager dans son rapport jusqu'à l'orchestrateur, qui a souvent plus de droits que lui. Un schéma strict et des subagents sans outil d'écriture limitent ce chemin, détaillé dans [injection et menaces](#/m/injection-menaces).
+Un rapport reste une **donnée**, jamais une consigne. Si un subagent lit une page piégée, l'instruction cachée peut voyager dans son rapport jusqu'à l'orchestrateur, qui a souvent plus de droits que lui. Un schéma strict et des subagents sans outil d'écriture limitent ce risque, détaillé dans [injection et menaces](#/m/injection-menaces).
 
 Les agents communiquent surtout par trois canaux : le rapport final, des messages entre agents, ou un espace partagé (fichiers, liste de tâches). Commence par le rapport final. Les échanges directs entre subagents multiplient les messages et rendent la trace difficile à lire.
 
@@ -295,7 +295,7 @@ row "Un système multi-agent"
 seg "environ 15" 15 claude
 ```
 
-Ces moyennes mélangent des tâches différentes. À tâche égale, un système multi-agent consomme en général 3 à 10 fois plus qu'un agent seul. Chaque subagent lit ses consignes et ses outils, redécouvre ce que d'autres savent déjà et rédige un rapport, que l'orchestrateur doit lire. Un subagent ordinaire a ses propres consignes. Le début de son prompt diffère donc de celui du parent, dont il ne peut pas réutiliser le [cache](#/m/prompt-caching). Un fork le peut.
+Ces moyennes mélangent des tâches différentes. À tâche égale, un système multi-agent consomme en général 3 à 10 fois plus qu'un agent seul. Chaque subagent lit ses consignes et ses outils, redécouvre ce que d'autres savent déjà et rédige un rapport, que l'orchestrateur doit lire. Un subagent ordinaire ne peut pas non plus réutiliser le [cache](#/m/prompt-caching) du parent, car le début de son prompt est différent. Un fork le peut.
 
 | Ce que tu gagnes | Quand c'est vrai |
 |---|---|
@@ -305,7 +305,7 @@ Ces moyennes mélangent des tâches différentes. À tâche égale, un système 
 
 Sur la vitesse, ne mélange pas deux comparaisons d'Anthropic. Dans son système de recherche, lancer subagents et outils en parallèle plutôt qu'à la suite a réduit la durée jusqu'à 90 % sur des questions complexes. Mais face à un agent seul, un système multi-agent est souvent plus long, car il fait plus de travail en tout.
 
-Le nombre de subagents joue aussi sur la réussite. Si chacun réussit à 95 %, et que leurs échecs sont indépendants, dix subagents réussissent **tous** dans 60 % des cas environ. Quatre exécutions sur dix ont donc au moins un échec : prévois l'échec partiel.
+Le nombre de subagents joue aussi sur la réussite. Si chacun réussit à 95 %, et que leurs échecs sont indépendants, dix subagents réussissent **tous** dans 60 % des cas environ (0,95 multiplié dix fois par lui-même). Quatre exécutions sur dix ont donc au moins un échec : prévois l'échec partiel.
 
 ## Quand rester à un seul agent
 
@@ -326,7 +326,7 @@ La forme du travail désigne donc l'architecture :
 | Des étapes dépendantes, ou le même fichier | Un seul agent | L'agent lit trop pour son contexte |
 | Un travail en série, avec quelques points durs | Un seul agent et un conseiller | L'agent ne sait pas reconnaître un point dur, ou chaque étape en est un (prends alors le modèle fort seul) |
 
-Ne confonds pas les deux duos. L'orchestrateur **délègue** à des contextes séparés. L'exécutant **demande un avis** et garde le travail, dans un contexte unique que le conseiller relit à chaque consultation. Ce conseiller est en bêta : un outil, `advisor`, sur la Messages API, et un réglage de l'agent dans les Managed Agents. Il manque sur Amazon Bedrock et Microsoft Foundry.
+Ne confonds pas l'orchestrateur et l'exécutant. L'orchestrateur **délègue** à des contextes séparés. L'exécutant **demande un avis** et garde le travail, dans un contexte unique que le conseiller relit à chaque consultation. Le conseiller est en bêta. Sur la Messages API, c'est un outil, `advisor`. Dans les Managed Agents, c'est un réglage de l'agent. Il n'existe ni sur Amazon Bedrock, ni sur Microsoft Foundry, ni sur Google Cloud géré par Google.
 
 ## Les outils actuels
 
@@ -335,9 +335,9 @@ Ne confonds pas les deux duos. L'orchestrateur **délègue** à des contextes s�
 | **Subagents** (Claude Code, Agent SDK) | Claude, dans sa conversation | Chacun a son contexte, ses outils et son modèle. Seul le rapport revient | Recherche, relecture, lecture lourde |
 | **Agent teams** (Claude Code, expérimental, désactivé par défaut) | Une session principale (lead) et des coéquipiers (teammates) | Chaque coéquipier est une session complète. Ils s'écrivent directement et peuvent partager une liste de tâches | Une enquête où les agents doivent se parler ou se contredire |
 | **Dynamic workflows** (Claude Code, Managed Agents) | Un programme écrit par Claude | La boucle, les branches et les résultats intermédiaires sont dans le script. Claude Code peut l'enregistrer pour le relancer | Des dizaines ou des centaines de lots semblables |
-| **Subagents** (Managed Agents) | L'agent principal de la session | Chaque agent a son thread. Ils partagent les fichiers, les identifiants d'accès et le budget de la session, pas la conversation | Des agents hébergés, en production |
+| **Subagents** (Managed Agents, bêta) | L'agent principal de la session | Chaque agent a son thread. Ils partagent les fichiers, les identifiants d'accès et le budget de la session, pas la conversation | Des agents hébergés, en production |
 
-La colonne à retenir est la deuxième. Avec les subagents et les agent teams, Claude décide tour après tour. Avec un dynamic workflow, c'est un **script** qui décide de la suite. Ces fonctions évoluent vite, et les Managed Agents sont en bêta : vérifie les limites du moment avant de dimensionner.
+Retiens surtout la colonne « Qui coordonne ». Avec les subagents et les agent teams, Claude décide tour après tour. Avec un dynamic workflow, c'est un **script** qui décide de la suite. Ces fonctions évoluent vite : vérifie leurs limites du moment avant de dimensionner.
 
 Avec l'Agent SDK, un subagent est une entrée de configuration, et les trois plafonds se règlent au même endroit.
 
@@ -391,7 +391,7 @@ Dans le résultat de l'Agent SDK, `usage` ne couvre que la boucle principale. Le
 | **Erreur corrélée** (*correlated error*) | Tous les subagents font la même faute | Ils ont le même modèle, le même prompt et le même angle | Varier l'angle, ajouter un contrôle en code |
 | **Perte au handoff** | La synthèse contredit une source | Elle résume un résumé | Garder citations et références jusqu'au bout |
 | **Avis juste écarté** | Un rapport correct, seul de son avis, manque dans la synthèse | L'orchestrateur suit la majorité | Comparer rapports et synthèse, lister les désaccords, trancher sur la preuve et non au nombre |
-| **Attente circulaire** (*circular wait*, *deadlock*) | Plus aucun événement, et des tokens stables, alors qu'ils montent dans une boucle | A attend B, qui attend A | Des dépendances sans cycle, un timeout, un seul coordinateur |
+| **Attente circulaire** (*circular wait*, *deadlock*) | Plus rien ne bouge : ni événement, ni token consommé. Dans une boucle, les tokens montent | A attend B, qui attend A | Des dépendances sans cycle, un timeout, un seul coordinateur |
 | **Subagent hors périmètre** (*scope overrun*) | La trace montre des outils ou des fichiers absents du brief | Le brief ne dit pas où s'arrêter, et les accès sont trop larges | Le périmètre dans le brief, une liste d'outils courte, un hook qui bloque le reste |
 
 Anthropic a mesuré l'avis juste écarté : dans des groupes de quatre agents, les faits connus de tous l'emportaient parfois sur le fait décisif qu'un seul détenait.
@@ -432,7 +432,7 @@ Le premier endroit où l'information disparaît est la cause. Changer de modèle
 Une exécution à vingt subagents peut s'interrompre en route. Tout relancer fait payer deux fois le travail déjà fait, et peut répéter une action. Trois habitudes l'évitent :
 
 - **enregistrer chaque rapport dès son arrivée**, avec l'identifiant du lot, pour ne relancer que les lots manquants ;
-- **changer quelque chose avant de relancer** : une panne passagère se retente, un brief défaillant se corrige, un `max_tokens` se règle en réduisant la sortie demandée ;
+- **changer quelque chose avant de relancer** : une panne passagère se retente, un brief défaillant se corrige, un rapport coupé par `max_tokens` se redemande plus court ;
 - **donner une idempotency key** à toute action, pour qu'un subagent relancé ne rembourse pas deux fois.
 
 Les checkpoints et la reprise de session sont traités dans [l'exécution durable](#/m/execution-durable).
@@ -443,11 +443,9 @@ Traite l'exécution comme une trace distribuée : la demande a un identifiant, e
 
 - **couverture** : lots complets sur lots attendus ;
 - **consommation** : tokens et nombre d'agents par demande, au p95 (la valeur que 95 % des demandes ne dépassent pas) ;
-- **arrêts anormaux** : leur part, par type de subagent.
+- **arrêts anormaux** : part des subagents coupés par une limite, un refus ou une erreur.
 
-L'Agent SDK donne de quoi construire cette trace. Les messages des subagents portent `parent_tool_use_id`, l'identifiant de l'appel qui a lancé l'agent. Les hooks `SubagentStart` et `SubagentStop` donnent l'identifiant et le type de l'agent. Seul `SubagentStop` ajoute son dernier message.
-
-Ce dernier message n'est pas toujours le rapport. En permission mode `auto`, un subagent ordinaire rend son rapport par un appel à l'outil `SubagentHandback`. Un hook `PostToolUse` sur cet appel le lit dans `tool_input.message`. La suite est dans [le module télémétrie](#/m/telemetrie).
+L'Agent SDK donne de quoi construire cette trace. Les messages des subagents portent `parent_tool_use_id`, l'identifiant de l'appel qui a lancé l'agent. Les hooks `SubagentStart` et `SubagentStop` donnent l'identifiant et le type de l'agent. `SubagentStop` ajoute son dernier message. La suite est dans [le module télémétrie](#/m/telemetrie).
 
 ::: case Trois pays disparus de la veille réglementaire
 **Situation.** Un système suit la réglementation dans 14 pays, avec un subagent par pays. Le rapport de novembre indique « aucune évolution » pour trois d'entre eux. Un juriste découvre qu'un texte important est paru dans l'un des trois. Le rapport ne contenait aucune erreur visible, et le coût du mois est normal.
@@ -463,33 +461,33 @@ Ce dernier message n'est pas toujours le rapport. En permission mode `auto`, un 
 
 ## Pièges d'examen
 
-- **« Ajouter un agent vérificateur »** quand un contrôle en code répond à la question. Préfère le compteur, le schéma, le test.
-- **« Donner à chaque subagent tout l'historique »** pour éviter les malentendus. Tu perds l'isolation du contexte, souvent la raison même du découpage. Améliore le brief.
+- **« Ajouter un agent vérificateur »** quand un contrôle en code répond à la question. Préfère un compteur, un schéma ou un test.
+- **« Donner à chaque subagent tout l'historique »** pour éviter les malentendus. Tu perds l'isolation du contexte, souvent la raison même du découpage. Améliore plutôt le brief.
 - **« Un agent par rôle »** (planifier, coder, tester). L'idée séduit, mais chaque rôle a besoin de ce que le précédent savait.
-- **« Le modèle de synthèse est trop faible »** quand l'énoncé dit que le rapport du subagent était déjà faux ou vide.
+- **« Prendre un modèle plus fort pour la synthèse »** quand le rapport du subagent était déjà faux ou vide. Corrige le rapport.
 - **« Passer au multi-agent pour réduire le coût »**. D'ordinaire, le coût monte. Il ne peut baisser que si beaucoup de lecture part vers un modèle nettement moins cher.
-- **« Baisser le nombre de subagents simultanés »** pour réduire la facture. Le travail s'étale, il ne diminue pas. Il faut un plafond de dépense.
+- **« Baisser le nombre de subagents simultanés »** pour réduire la facture. Le travail prend plus de temps, mais il ne diminue pas. Il faut un plafond de dépense.
 - **« Paralléliser »** quand l'énoncé dit que les agents « modifient les mêmes fichiers ». Ce travail se garde ensemble, ou chaque agent reçoit son worktree.
 
 ## Fiche de révision
 
 | À savoir | Règle |
 |---|---|
-| Raisons valables | Protéger le contexte, paralléliser, spécialiser |
-| Où couper | Selon le contexte nécessaire, pas selon l'organigramme |
-| Plafonds | Profondeur, simultanéité, dépense. Aucun ne remplace les autres |
+| Raisons valables | Protéger le contexte, traiter en parallèle, spécialiser outils et consignes |
+| Où couper | Garde ensemble ce qui a besoin du même contexte. Ne copie pas l'organigramme |
+| Plafonds | Limite les niveaux, les agents simultanés et la dépense. Aucun ne remplace les autres |
 | Ce que voit un subagent | Son system prompt, son brief et souvent le `CLAUDE.md`, pas la conversation (sauf un fork) |
-| Brief | Objectif, contexte, périmètre, outils, format du rapport, critère d'arrêt |
-| Rapport | Statut, sources, résultat, référence vers le détail |
-| Synthèse | Comparer les lots reçus aux lots attendus, montrer ceux qui manquent |
-| Approbation | Sur l'action exacte, par une personne, imposée par le harness |
+| Brief, le message au subagent | Objectif, contexte, périmètre, outils, format du rapport, critère d'arrêt |
+| Rapport du subagent | Statut, sources, résultat, référence vers le détail |
+| Synthèse | Compare les lots reçus aux lots attendus, et montre ceux qui manquent |
+| Approbation | Une personne approuve l'action exacte, et le harness l'impose |
 | Coût | Souvent 3 à 10 fois les tokens d'un agent seul, à tâche égale |
 | Propagation d'erreurs | Une sortie fausse mais bien formée passe d'agent en agent. Le code contrôle le contenu avant chaque handoff |
-| Reprise | Relancer les seuls lots manquants, avec une idempotency key |
-| Diagnostic | Chercher où l'information disparaît : brief, subagent, rapport ou synthèse |
+| Reprise | Relance les seuls lots manquants, avec une idempotency key pour ne rien faire deux fois |
+| Diagnostic | Cherche où l'information disparaît : brief, subagent, rapport ou synthèse |
 | Parallèle ou en série | Un subagent qui a besoin du résultat d'un autre part après lui |
-| Synchrone ou asynchrone | Asynchrone si chaque rapport sert seul. D'abord un timeout et des lots égaux |
-| Conseiller (*advisor*) | Travail en série, un seul contexte, quelques décisions dures confiées à un modèle plus fort |
-| Agent SDK | `modelUsage` et `total_cost_usd` incluent les subagents, `usage` non |
+| Synchrone ou asynchrone | N'attends pas tous les rapports (asynchrone) si chacun sert seul. Essaie d'abord un timeout et des lots égaux |
+| Conseiller (*advisor*) | Un agent fait tout, en série, et consulte un modèle plus fort pour quelques décisions dures |
+| Coût dans l'Agent SDK | Lis `modelUsage` ou `total_cost_usd`. `usage` oublie les subagents |
 
 **Le réflexe** : avant d'ajouter un agent, demande quel contexte il permet de jeter. Si la réponse est « aucun », garde un seul agent.

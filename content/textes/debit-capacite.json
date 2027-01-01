@@ -11,7 +11,7 @@
   },
   {
    "dessin": "loupe",
-   "devant": "Que calculer avant d'optimiser quoi que ce soit ?"
+   "devant": "Que faut-il trouver avant d'optimiser quoi que ce soit ?"
   },
   {
    "dessin": "batiment",
@@ -28,7 +28,7 @@
    "accroche": "300 requêtes sur 4 000, et pourtant : 429",
    "lien": "Tout part de trois compteurs à la minute : apprends à les lire.",
    "voir": {
-    "q": "300 requêtes sur 4 000, et pourtant des 429 ?",
+    "q": "300 requêtes par minute sur 4 000 permises : pourquoi des 429 ?",
     "jauges": [
      "Demande",
      "Limite"
@@ -37,7 +37,7 @@
     "cas": [
      {
       "b": "Requêtes (RPM)",
-      "s": "Il ne compte que les requêtes : 300 sur 4 000, le compteur est presque vide.",
+      "s": "Ce compteur compte les requêtes, quelle que soit leur taille. À 300 sur 4 000, il est presque vide.",
       "v": [
        [
         8,
@@ -51,7 +51,7 @@
      },
      {
       "b": "Entrée hors cache (ITPM)",
-      "s": "12 000 tokens par requête font 3,6 millions pour une limite de 2 millions : ce compteur déborde. Le cache lu n'y compte pas.",
+      "s": "Chaque requête envoie 12 000 tokens. 300 requêtes en font 3,6 millions, pour une limite de 2 millions : ce compteur déborde. Les tokens relus depuis le cache n'y comptent pas.",
       "v": [
        [
         100,
@@ -65,7 +65,7 @@
      },
      {
       "b": "Sortie (OTPM)",
-      "s": "Elle compte les tokens réellement produits, thinking compris. Baisser max_tokens ne libère rien.",
+      "s": "Ce compteur compte les tokens que Claude écrit vraiment, thinking compris. Baisser max_tokens, la longueur maximale demandée, ne libère donc rien.",
       "v": [
        [
         30,
@@ -79,7 +79,7 @@
      },
      {
       "b": "Démarrage brutal",
-      "s": "La ramp limit borne la vitesse de croissance : un 429 loin des quotas. Attends, puis monte par étapes.",
+      "s": "Quand ton trafic grimpe trop vite, l'API répond 429 même loin des quotas : c'est la ramp limit. Attends le délai indiqué, puis monte par étapes.",
       "v": [
        [
         60,
@@ -93,9 +93,9 @@
      }
     ],
     "retenir": [
-     "429 = limite dépassée. RPM, ITPM (entrée hors cache et écritures), OTPM (sortie) : la première atteinte bloque. Une rafale peut suffire (token bucket, un seau qui se remplit en continu).",
-     "429 sans retry-after : plafond de dépense du palier, attendre ne sert à rien avant le mois suivant ou un palier plus haut.",
-     "Les limites sont à l'organisation : un workspace plafonne sans réserver, donc limite l'autre pour protéger la production."
+     "RPM compte les requêtes, ITPM l'entrée hors cache, OTPM la sortie : le premier plein te bloque. Le quota se remplit en continu, comme un seau (token bucket), donc une rafale peut suffire à le vider.",
+     "Le plafond de dépense du mois donne aussi un 429, de code enforced_spend_limit_reached et sans retry-after. Il dure jusqu'au mois suivant, sauf si tu obtiens un palier plus haut.",
+     "Les limites appartiennent à l'organisation. Une limite posée sur un workspace le plafonne, sans rien lui réserver. Pour protéger la production, plafonne donc les autres workspaces."
     ],
     "schema": true
    }
@@ -105,14 +105,14 @@
    "accroche": "La plus petite des trois décide pour toutes",
    "lien": "Les compteurs sont connus : lequel va lâcher avant les autres ?",
    "voir": {
-    "q": "Quelle limite bloque à la requête près ?",
+    "q": "Une requête : 2 000 tokens d'entrée, 800 de sortie. Quelle limite bloque ?",
     "jauges": [
      "Requêtes/min"
     ],
     "cas": [
      {
       "b": "Requêtes : 4 000",
-      "s": "La limite en requêtes permettrait 4 000 par minute.",
+      "s": "La limite en requêtes (RPM) en permet 4 000 par minute.",
       "v": [
        [
         100,
@@ -122,7 +122,7 @@
      },
      {
       "b": "Entrée : 2 M ÷ 2 000",
-      "s": "L'entrée hors cache autorise 1 000 requêtes par minute.",
+      "s": "La limite d'entrée (ITPM) est de 2 millions de tokens. À 2 000 tokens hors cache par requête, elle permet 1 000 requêtes par minute.",
       "v": [
        [
         25,
@@ -132,7 +132,7 @@
      },
      {
       "b": "Sortie : 400 000 ÷ 800",
-      "s": "La sortie n'autorise que 500 : c'est la capacité réelle. Doubler le cache ne changerait rien.",
+      "s": "La limite de sortie (OTPM) ne permet que 500 requêtes par minute : c'est ta capacité réelle. Lire plus d'entrée depuis le cache n'y changerait rien.",
       "v": [
        [
         13,
@@ -142,7 +142,7 @@
      },
      {
       "b": "Attente sans 429",
-      "s": "Cherche dans ton code : appels simultanés = débit × durée. À 20 par seconde et 15 s, il en faut 300 ; un pool de 50 n'en laisse passer que 3,3 par seconde.",
+      "s": "La limite est dans ton code. 20 requêtes par seconde, de 15 secondes chacune, font 20 × 15 = 300 appels simultanés. Un pool de 50 connexions n'en laisse passer que 3,3 par seconde.",
       "v": [
        [
         10,
@@ -152,9 +152,9 @@
      }
     ],
     "retenir": [
-     "Capacité = le minimum de RPM, ITPM ÷ entrée hors cache, OTPM ÷ sortie.",
-     "Attente qui monte sans 429 ni 529 : ton pool de connexions, débit × durée.",
-     "Une ligne variable au début du prompt casse le cache : l'ITPM compté bondit."
+     "Ta capacité est le plus petit de trois nombres : RPM, ITPM ÷ entrée hors cache par requête, OTPM ÷ sortie par requête.",
+     "Si l'attente monte sans 429 ni 529, regarde ton pool de connexions. Il lui en faut autant que le débit multiplié par la durée d'un appel.",
+     "Une ligne qui change à chaque requête, placée au début du prompt, casse le cache. Toute l'entrée compte alors dans l'ITPM."
     ],
     "schema": true
    }
@@ -164,7 +164,7 @@
    "accroche": "Bon levier, mauvaise jauge : il ne se passe rien",
    "lien": "La limite est trouvée. Choisis le levier qui agit sur elle, et sur elle seule.",
    "voir": {
-    "q": "Quel compteur est plein, quel levier ?",
+    "q": "Un compteur est plein. Quel levier choisir ?",
     "signes": [
      [
       "Entrée",
@@ -182,7 +182,7 @@
     "cas": [
      {
       "b": "OTPM à 100 %",
-      "s": "Demande des réponses plus courtes ou baisse l'effort, puis relance l'eval. Améliorer le cache ne supprimerait aucun 429.",
+      "s": "La sortie est pleine : demande des réponses plus courtes ou baisse l'effort, puis relance l'eval. Le cache n'agit que sur l'entrée, donc l'améliorer ne supprimerait aucun 429.",
       "oui": [
        1
       ],
@@ -192,29 +192,29 @@
      },
      {
       "b": "ITPM plein",
-      "s": "Lis davantage depuis le cache, puis envoie moins de passages (20 à 5 avec un reranker qui les trie).",
+      "s": "L'entrée est pleine : lis davantage depuis le cache. Ensuite, envoie moins de passages, par exemple 5 au lieu de 20, choisis par un reranker (un modèle qui les trie).",
       "oui": [
        0
       ]
      },
      {
       "b": "RPM plein, tokens libres",
-      "s": "Regroupe 20 éléments courts par appel, avec un identifiant chacun, et vérifie que 20 réponses reviennent.",
+      "s": "Tes requêtes sont trop petites. Mets 20 éléments courts dans un seul appel, avec un identifiant pour chacun, et vérifie que 20 réponses reviennent.",
       "oui": [
        2
       ]
      },
      {
       "b": "Premier mot trop lent",
-      "s": "Beaucoup d'entrée variable à lire : réduis les passages envoyés, et vérifie l'eval.",
+      "s": "Claude lit toute l'entrée avant d'écrire. Si elle change à chaque question, le cache n'aide pas : envoie moins de passages, et vérifie la qualité avec une eval.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Agis seulement sur le compteur plein. D'abord sans toucher la qualité : cache, batch ; puis retirer l'inutile ; modèle en dernier avec une eval.",
-     "max_tokens ne libère pas d'OTPM sur l'API Claude (mais est réservé sur l'endpoint bedrock-runtime)."
+     "Agis seulement sur le compteur plein. Commence par ce qui ne touche pas à la qualité : le cache et le batch. Retire ensuite l'inutile. Change de modèle en dernier, avec une eval.",
+     "Sur l'API Claude, baisser max_tokens ne libère pas d'OTPM. Sur l'endpoint bedrock-runtime d'Amazon Bedrock, si : max_tokens est déduit du quota au début de la requête."
     ],
     "schema": true
    }
@@ -242,36 +242,36 @@
     "cas": [
      {
       "b": "Mettre tout en file",
-      "s": "Sans limite, la file grandit et chaque requête est servie trop tard : une demande de chat vieille de 60 secondes ne mérite plus d'appel.",
+      "s": "Sans taille maximale, la file grandit et chaque réponse arrive trop tard. Après 60 secondes, l'auteur d'une question de chat est sans doute parti.",
       "oui": [
        0
       ]
      },
      {
       "b": "File bornée, refus tôt",
-      "s": "Donne une taille et une échéance ; au-delà, réponds « réessaie dans 20 secondes » (backpressure).",
+      "s": "Donne à la file une taille maximale, et à chaque message une échéance. Quand elle est pleine, réponds tout de suite « réessaie dans 20 secondes » : c'est la backpressure.",
       "oui": [
        0
       ]
      },
      {
       "b": "Chat et travaux de fond",
-      "s": "Réserve une part du quota au chat, garde un débit minimal au fond. Le classement est ta responsabilité, pas celle de l'API.",
+      "s": "Réserve une part du quota au chat, et garde un débit minimal pour les travaux de fond. L'API ne classe pas tes requêtes par priorité : c'est à toi de le faire.",
       "oui": [
        1
       ]
      },
      {
       "b": "Limiteur par pod",
-      "s": "Chaque pod croit avoir tout le quota : range le compteur dans un stockage partagé.",
+      "s": "Si chaque pod compte de son côté, chacun croit avoir tout le quota. Range le compteur dans un stockage partagé par tous les pods.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Une file sans limite change une saturation en retard : borne-la et refuse tôt, on compte en tokens.",
-     "Le limiteur est commun à tous les réplicas ; il suit les en-têtes de quota restant, sauf sur Foundry qui ne les envoie pas."
+     "Une file sans limite transforme la saturation en retard. Donne-lui une taille maximale, refuse tôt, et compte en tokens plutôt qu'en requêtes.",
+     "Mets un seul limiteur pour tous les réplicas de ta gateway. Il lit le quota restant dans les en-têtes de l'API. Microsoft Foundry ne les envoie pas : là, il doit compter lui-même."
     ],
     "schema": true
    }
@@ -279,9 +279,9 @@
   "message-batches": {
    "dessin": "colis",
    "accroche": "Moitié prix, dans le désordre, sans heure promise",
-   "lien": "Le travail qui peut attendre sort de cette file : voici les lots.",
+   "lien": "Le travail qui peut attendre sort de cette file : envoie-le par lots, avec Message Batches.",
    "voir": {
-    "q": "Le lot est fini : que relancer ?",
+    "q": "Le batch est terminé. Que fais-tu de chaque ligne ?",
     "signes": [
      [
       "Relancer",
@@ -299,14 +299,14 @@
     "cas": [
      {
       "b": "Lignes expired",
-      "s": "Jamais traitées ni facturées : relance-les telles quelles.",
+      "s": "Ces requêtes n'ont pas été traitées en 24 heures, et tu ne les paies pas. Relance-les telles quelles.",
       "oui": [
        0
       ]
      },
      {
       "b": "invalid_request_error",
-      "s": "Corrige d'abord : la relancer telle quelle échouerait encore.",
+      "s": "La requête est mal écrite. Telle quelle, elle échouerait encore : corrige-la d'abord.",
       "oui": [
        1
       ],
@@ -316,22 +316,22 @@
      },
      {
       "b": "succeeded mais coupée",
-      "s": "Lis stop_reason : une réponse coupée ou un refusal compte aussi comme succeeded. Renvoie un refusal à un autre modèle.",
+      "s": "« succeeded » dit qu'une réponse est arrivée, pas qu'elle est bonne. Lis stop_reason : si elle est coupée, relève max_tokens. Si c'est un refusal (Claude a refusé), essaie un autre modèle.",
       "oui": [
        1
       ]
      },
      {
       "b": "Échéance à tenir",
-      "s": "Le lot peut prendre 24 h. Sinon annule-le à l'heure prévue, attends l'état ended, puis traite le reste en direct, si tu as le quota.",
+      "s": "Un batch peut prendre 24 heures. Fixe une heure limite : si elle passe, annule-le et attends l'état ended. Puis traite le reste en direct, à condition d'avoir le quota.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Batch : moitié prix, limites séparées, expire à 24 h, résultats dans le désordre reliés par custom_id, gardés 29 jours, hors zero data retention.",
-     "Ne relance que ce qui manque (partial retry), jamais tout le lot."
+     "Un batch coûte moitié prix, a ses propres limites et expire à 24 heures. Ses résultats arrivent dans le désordre : relie-les par custom_id.",
+     "Ne relance que ce qui manque (partial retry), jamais tout le batch. Anthropic garde les résultats 29 jours : un accord de zero data retention (aucune donnée conservée) ne les couvre pas."
     ],
     "schema": true
    }
@@ -339,13 +339,13 @@
   "plusieurs-tenants-un-seul-quota": {
    "dessin": "camion",
    "accroche": "Un voisin importe 30 000 documents. Toi, tu attends.",
-   "lien": "Le quota est à l'organisation : un seul gros client peut le vider pour tous.",
+   "lien": "Le quota est à l'organisation : un seul gros tenant (un client de ta plateforme) peut le vider pour tous.",
    "voir": {
     "q": "Un tenant sature : comment protéger les autres ?",
     "cas": [
      {
       "b": "Quota fixe en requêtes",
-      "s": "Cent requêtes de 150 000 tokens passent quand même : compte en tokens.",
+      "s": "Limité à 100 requêtes, un tenant peut quand même en envoyer 100 de 150 000 tokens, et vider le quota. Compte plutôt en tokens.",
       "v": [
        [
         20,
@@ -359,7 +359,7 @@
      },
      {
       "b": "Quota fixe en tokens",
-      "s": "Il protège les petits mais gaspille le quota libre.",
+      "s": "Il protège les petits tenants. Mais il freine le gros même quand la moitié du quota est libre.",
       "v": [
        [
         90,
@@ -373,7 +373,7 @@
      },
      {
       "b": "File équitable",
-      "s": "Chaque tenant à tour de rôle : le gros prend la capacité libre, sans priver les petits.",
+      "s": "La gateway sert les tenants à tour de rôle. Le gros prend la capacité libre, sans faire attendre les petits.",
       "v": [
        [
         90,
@@ -387,7 +387,7 @@
      },
      {
       "b": "Palier plus haut",
-      "s": "Le prochain gros import le remplirait aussi : il faut isoler par tenant.",
+      "s": "Tes limites montent, mais le prochain gros import les remplirait aussi. Il faut un quota par tenant.",
       "v": [
        [
         15,
@@ -401,8 +401,8 @@
      }
     ],
     "retenir": [
-     "Part garantie et plafond par tenant ; au-delà, on emprunte le libre. Renvoie ton propre 429 avec retry-after.",
-     "Un import en masse part en Message Batches. Workspace par tenant : cache séparé, et pas de part garantie."
+     "Donne à chaque tenant une part garantie, et laisse-le emprunter la capacité libre jusqu'à un plafond. S'il dépasse, renvoie ton propre 429, avec un retry-after.",
+     "Envoie les imports en masse vers Message Batches. Plafonner le workspace d'un tenant bruyant laisse du quota aux autres. Mais avec un workspace par tenant, chacun doit écrire son propre cache."
     ],
     "jauges": [
      "Protection",
@@ -416,16 +416,16 @@
    "accroche": "Six semaines avant l'ouverture, on sort la calculette",
    "lien": "Mets tout en un plan : du trafic de pointe aux compteurs, puis à la facture.",
    "voir": {
-    "q": "Tient-on le lancement à la pointe ?",
+    "q": "À la minute la plus chargée, le service tient-il ?",
     "jauges": [
      "ITPM",
      "OTPM"
     ],
-    "note": "Barres à l'échelle de la limite de chaque palier, plafonnées à 100.",
+    "note": "Une barre pleine vaut 200 % de la limite, ou plus.",
     "cas": [
      {
       "b": "Limite actuelle",
-      "s": "1 800 requêtes par minute : ITPM à 135 %, OTPM à 203 %. Ça ne tient pas.",
+      "s": "Non. La pointe est de 1 800 requêtes par minute. Elle demande 135 % de la limite d'entrée (ITPM) et 203 % de la limite de sortie (OTPM).",
       "v": [
        [
         67,
@@ -439,7 +439,7 @@
      },
      {
       "b": "Palier suivant",
-      "s": "ITPM à 54 %, mais OTPM à 81 %, au-dessus de la cible de 70 %.",
+      "s": "L'entrée descend à 54 %, mais la sortie reste à 81 %. Vise 70 % au plus, pour absorber les retries et les imprévus.",
       "v": [
        [
         27,
@@ -453,7 +453,7 @@
      },
      {
       "b": "Réponses raccourcies",
-      "s": "350 tokens au lieu de 450 : OTPM à 63 %, sous la cible. L'eval dit si la qualité tient.",
+      "s": "Oui. Avec 350 tokens de sortie au lieu de 450, l'OTPM descend à 63 %, sous la cible de 70 %. Une eval dit si la qualité tient.",
       "v": [
        [
         27,
@@ -467,7 +467,7 @@
      },
      {
       "b": "Cache cassé",
-      "s": "L'entrée monte à 16,2 M par minute, soit 324 % : les 429 arrivent sans un utilisateur de plus.",
+      "s": "Plus rien n'est relu depuis le cache. L'entrée comptée monte à 16,2 millions de tokens par minute, soit 324 % : les 429 arrivent sans un utilisateur de plus.",
       "v": [
        [
         100,
@@ -481,8 +481,8 @@
      }
     ],
     "retenir": [
-     "Pars de la pointe à la minute et d'un profil mesuré, vise 70 % au plus, et simule une panne de cache.",
-     "Vérifie aussi le plafond de dépense mensuel du palier, pas seulement les limites par minute. Alerte à 70 % et sur le taux de cache."
+     "Pars de la minute la plus chargée et d'une requête mesurée, pas estimée. Vise 70 % de chaque limite au plus, et simule une panne de cache.",
+     "Vérifie aussi le plafond de dépense mensuel du palier. Pose une alerte à 70 % de chaque limite par minute, et une autre sur la part d'entrée lue depuis le cache."
     ],
     "schema": true
    }

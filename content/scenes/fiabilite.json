@@ -15,7 +15,7 @@
       "flux": [["code", "sdk", "turq"], ["sdk", "gw", "turq"], ["gw", "claude", "rouge", "stop"], ["gw", "http", "rouge"]], "on": ["code", "sdk", "gw", "http"], "mal": ["claude"],
       "blocs": { "essais": "x..........." }, "txt": { "http": "529" },
       "ecran": "HTTP [r]529[/]\n\"error\": {\n  \"type\":\n    [r]\"overloaded_error\"[/]\n}\n\n[j]// 429 : ton quota[/]\n[j]// 529 : service surchargé[/]" },
-    { "leg": "Trois couches font chacune trois tentatives. Elles <b>se multiplient</b> : une demande devient 27 appels, sur un service déjà saturé.",
+    { "leg": "Ton code, le SDK et la gateway font chacun trois tentatives. Elles <b>se multiplient</b> : une demande devient 27 appels, sur un service déjà saturé.",
       "flux": [["code", "sdk", "rouge"], ["sdk", "gw", "rouge"], ["gw", "claude", "rouge", "stop"], ["gw", "http", "rouge"]], "on": ["code", "sdk", "gw", "http"], "mal": ["claude"],
       "blocs": { "essais": "xxxxxxxxxxxx" }, "nom": { "code": "Ton code × 3", "sdk": "SDK × 3", "gw": "Gateway × 3", "essais": "27 appels" },
       "ecran": "ton code     3 tentatives\nSDK        × 3\ngateway    × 3\n\ntotal       [r]27 appels[/]\n\n[j]// pour une seule demande[/]" },
@@ -31,7 +31,7 @@
       "flux": [["claude", "gw", "rose"], ["gw", "http", "turq", "200"], ["gw", "sdk", "rose"], ["sdk", "code", "rouge", "max_tokens"]], "on": ["code", "sdk", "gw", "claude", "http"], "mal": ["code"],
       "blocs": { "essais": "t..........." },
       "ecran": "HTTP [v]200[/]\n\"stop_reason\":\n  [r]\"max_tokens\"[/],\n\"content\": [{\n  \"type\": \"text\",\n  \"text\": \"Votre dossier\n   est accepté, sauf [r]si[/]\"\n}]" },
-    { "leg": "Relancer à l'identique couperait encore : relève la limite. Lis toujours <b>stop_reason avant content</b>, puis choisis le remède.",
+    { "leg": "Relancer à l'identique couperait encore : relève la limite, max_tokens. Lis toujours <b>stop_reason avant content</b> : ce champ dit pourquoi Claude s'est arrêté.",
       "flux": [["claude", "gw", "rose"], ["gw", "http", "turq", "200"], ["gw", "sdk", "rose"], ["sdk", "code", "rose", "end_turn"]], "on": ["code", "sdk", "gw", "claude", "http"],
       "ecran": "429         attendre\n529         backoff, fallback\n400         corriger\n[j]// et dans un HTTP 200[/]\nmax_tokens  relever la limite\nrefusal     autre modèle\npause_turn  renvoyer tel quel\n[v]end_turn    utiliser[/]" }
   ]

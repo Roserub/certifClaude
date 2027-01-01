@@ -10,7 +10,7 @@
     },
     {
       "q": "Que montrent les traces de l'API que le SDK ne voit pas ?",
-      "a": "Chaque passage du modèle dans une requête, les server tools, les outils du connecteur MCP et les tours d'une session Managed Agents."
+      "a": "Chaque passage du modèle dans une requête, les server tools, les outils du MCP connector et les tours d'une session Managed Agents."
     },
     {
       "q": "Que montrent les traces du SDK que l'API ne voit pas ?",

@@ -11,7 +11,7 @@
   },
   {
    "dessin": "cible",
-   "devant": "Cible deux fois plus fine : combien de cas en plus ?"
+   "devant": "Écart cherché deux fois plus petit : combien de cas ?"
   },
   {
    "dessin": "pile",
@@ -28,14 +28,14 @@
    "accroche": "5 points d'avance. Et si tu relançais ?",
    "lien": "Ton nouveau prompt fait mieux sur le papier. Est-ce vraiment un progrès ?",
    "voir": {
-    "q": "80 contre 85 : que vaut ce score ?",
+    "q": "80 % contre 85 % : quelle est la marge d'erreur ?",
     "jauges": [
      "Marge (points)"
     ],
     "cas": [
      {
       "b": "Sur 20 cas",
-      "s": "La marge monte à 17,5 points : le score ne dit presque rien.",
+      "s": "La marge monte à 17,5 points de chaque côté. Le score ne dit presque rien.",
       "v": [
        [
         100,
@@ -45,7 +45,7 @@
      },
      {
       "b": "Sur 100 cas",
-      "s": "La marge vaut 7,8 points. Les fourchettes de 80 % et 85 % se chevauchent : l'écart peut n'être que du bruit.",
+      "s": "La marge vaut 7,8 points. 80 % veut dire « entre 72 et 88 % », et 85 % « entre 78 et 92 % ». L'écart peut donc venir du hasard.",
       "v": [
        [
         45,
@@ -55,7 +55,7 @@
      },
      {
       "b": "Rejouer le même prompt",
-      "s": "Sans rien changer, tu peux obtenir 77 puis 83 : le tirage des cas, l'essai et le juge varient.",
+      "s": "Sans rien changer, tu peux obtenir 77 puis 83. Les cas tirés, la réponse de Claude et l'avis du juge varient : c'est le bruit.",
       "v": [
        [
         45,
@@ -67,7 +67,7 @@
     "retenir": [
      "Un score sans intervalle de confiance (la fourchette des valeurs plausibles) est une anecdote. Écris « 80 %, à 8 points près, sur 100 cas »."
     ],
-    "note": "Marge à 95 % pour un score de 80 %.",
+    "note": "Marge d'erreur de chaque côté, à 95 % de confiance, pour un score de 80 %.",
     "schema": true
    }
   },
@@ -94,29 +94,29 @@
     "cas": [
      {
       "b": "Prompt et effort changés",
-      "s": "Tu ne sauras pas lequel agit. Change une seule chose à la fois, ou teste chaque changement seul (ou retire-en un de la candidate).",
+      "s": "Tu ne sauras pas lequel des deux a agi. Change une seule chose à la fois. Si une version en change plusieurs, teste chaque changement seul, ou retire-les un par un.",
       "non": [
        0
       ]
      },
      {
       "b": "A le matin, B le soir",
-      "s": "Intercale les essais, garde le même juge, et un prompt cache comparable pour les deux versions.",
+      "s": "Les conditions ont pu changer dans la journée. Alterne les essais de A et de B, avec le même juge et un prompt cache dans le même état pour les deux.",
       "non": [
        1
       ]
      },
      {
       "b": "La base n'est pas remise à neuf",
-      "s": "L'essai 2 dépend de l'essai 1 et l'intervalle est faux. Remets base, fichiers, mémoire et cache à neuf avant chaque essai.",
+      "s": "L'essai 2 réussit ou échoue à cause de ce que l'essai 1 a laissé. Avant chaque essai, remets à neuf la base, les fichiers, la mémoire de l'agent et le cache des outils.",
       "non": [
        2
       ]
      }
     ],
     "retenir": [
-     "Fixe avant de lancer la métrique principale, l'écart utile (le plus petit qui changerait ta décision) et le nombre de cas.",
-     "Contrôle simple de l'état partagé : rejoue les cas dans un autre ordre, le score ne doit pas bouger au-delà du bruit."
+     "Avant de lancer, fixe trois choses : la métrique principale, l'écart utile (le plus petit qui changerait ta décision) et le nombre de cas.",
+     "Pour vérifier qu'aucun essai n'influence le suivant, rejoue les cas dans un autre ordre. Le score ne doit pas bouger plus que le bruit habituel."
     ],
     "schema": true
    }
@@ -133,7 +133,7 @@
     "cas": [
      {
       "b": "100 cas appariés",
-      "s": "B gagne 10 cas et en perd 5 : écart de 5, intervalle de −2,5 à +12,5. Il contient zéro, tu ne conclus pas.",
+      "s": "B réussit 10 cas que A rate, et rate 5 cas que A réussit. L'écart est de 5 points, mais la fourchette va de −2,5 à +12,5. Elle contient zéro : tu ne peux pas conclure.",
       "v": [
        [
         30,
@@ -143,7 +143,7 @@
      },
      {
       "b": "500 cas, mêmes proportions",
-      "s": "L'intervalle va de +1,6 à +8,4 : il exclut zéro, B est meilleur.",
+      "s": "La fourchette se resserre, de +1,6 à +8,4. Elle ne contient plus zéro : B est meilleur.",
       "v": [
        [
         70,
@@ -153,7 +153,7 @@
      },
      {
       "b": "Prouver « pas pire »",
-      "s": "Fixe la perte acceptée (ex. 2 points) : tout l'intervalle doit rester au-dessus de −2. Un écart de −6 à +4 ne prouve rien, ajoute des cas.",
+      "s": "Fixe d'avance la perte acceptée, par exemple 2 points. Toute la fourchette doit rester au-dessus de −2. Si elle va de −6 à +4, elle ne prouve rien : ajoute des cas.",
       "v": [
        [
         50,
@@ -163,10 +163,10 @@
      }
     ],
     "retenir": [
-     "Seuls les cas discordants (réussis par une version, ratés par l'autre) renseignent sur l'écart.",
-     "« Pas significatif » ne veut pas dire équivalent : pour un modèle moins cher, il faut une marge de non-infériorité."
+     "Fais passer les mêmes cas aux deux versions. Seuls les cas discordants, réussis par l'une et ratés par l'autre, renseignent sur l'écart.",
+     "Ne pas voir d'écart ne prouve pas que deux versions se valent. Pour adopter un modèle moins cher, fixe une marge de non-infériorité, c'est-à-dire la perte maximale acceptée."
     ],
-    "note": "Barres illustratives. Intervalle à 95 % de l'écart B moins A.",
+    "note": "Barres illustratives. La fourchette est l'intervalle de confiance à 95 % de l'écart, B moins A.",
     "schema": true
    }
   },
@@ -175,14 +175,14 @@
    "accroche": "Deux fois plus fin, quatre fois plus de cas",
    "lien": "Et pour voir un écart petit, combien de cas faut-il ? Souvent beaucoup plus qu'on croit.",
    "voir": {
-    "q": "Que demande l'écart que tu cherches ?",
+    "q": "Combien de cas pour voir cet écart ?",
     "jauges": [
      "Cas à prévoir"
     ],
     "cas": [
      {
       "b": "Écart de 10 points",
-      "s": "116 cas suffisent.",
+      "s": "116 cas suffisent, car un gros écart se voit vite.",
       "v": [
        [
         6,
@@ -192,7 +192,7 @@
      },
      {
       "b": "Écart de 5 points",
-      "s": "464 cas. Diviser l'écart par deux demande quatre fois plus de cas.",
+      "s": "Il faut 464 cas. Diviser l'écart par deux demande quatre fois plus de cas.",
       "v": [
        [
         25,
@@ -202,7 +202,7 @@
      },
      {
       "b": "Écart de 2,5 points",
-      "s": "1 853 cas.",
+      "s": "Il faut 1 853 cas. Demande-toi d'abord si un écart aussi petit changerait ta décision.",
       "v": [
        [
         100,
@@ -211,8 +211,8 @@
       ]
      },
      {
-      "b": "La même entrée varie",
-      "s": "Seul ce bruit d'essai baisse quand tu répètes : joue plusieurs essais par cas. Si les cas diffèrent entre eux, ajoute des cas.",
+      "b": "Même cas, résultat qui change",
+      "s": "Joue plusieurs essais par cas : répéter réduit ce bruit-là. Mais si ce sont les cas qui diffèrent beaucoup entre eux, ajoute plutôt des cas nouveaux.",
       "v": [
        [
         25,
@@ -222,26 +222,26 @@
      }
     ],
     "retenir": [
-     "Budget fixe, cas aux verdicts stables : plus de cas, un essai. Cas rares ou résultats instables : plusieurs essais par cas, puis moyenne par cas.",
-     "À nombre d'exécutions égal, si des cas neufs ne coûtent pas plus cher, préfère les cas neufs. 2 000 cas et 1 000 exécutions : 500 cas, une fois chacun."
+     "À budget fixe, prends plus de cas si leurs verdicts sont stables. Si les cas sont rares ou les résultats instables, joue plusieurs essais par cas, puis fais la moyenne de chaque cas.",
+     "Si des cas neufs ne coûtent pas plus cher, préfère-les aux répétitions. Exemple avec 2 000 cas et un budget de 1 000 exécutions : joue 500 cas, une fois avec chaque version."
     ],
-    "note": "Cas appariés, un essai par cas, 15 % de cas discordants.",
+    "note": "Mêmes cas pour A et B, un essai par cas, et 15 % de cas où A et B divergent.",
     "schema": true
    }
   },
   "comparaisons-multiples": {
    "dessin": "etoile",
    "accroche": "La meilleure de 20 variantes a surtout eu de la chance ?",
-   "lien": "Avec beaucoup de cas, un autre piège reste : essayer beaucoup de versions.",
+   "lien": "Même avec beaucoup de cas, un piège reste : essayer beaucoup de versions.",
    "voir": {
-    "q": "Aucune variante ne change rien. Qu'est-ce qui peut arriver ?",
+    "q": "Aucune variante n'a d'effet. Que peux-tu voir quand même ?",
     "jauges": [
      "Faux écart"
     ],
     "cas": [
      {
       "b": "1 variante",
-      "s": "5 % : c'est le seuil choisi.",
+      "s": "Tu as 5 % de chances de voir un écart qui n'existe pas. C'est le risque accepté d'avance, le seuil.",
       "v": [
        [
         5,
@@ -251,7 +251,7 @@
      },
      {
       "b": "20 variantes",
-      "s": "64 % : la meilleure doit une part de son score à la chance. Rejoue-la, avec l'actuel, sur des cas jamais utilisés.",
+      "s": "Tu as 64 % de chances d'en voir au moins une qui semble différente. La meilleure a donc eu de la chance : rejoue-la face à l'actuelle, sur des cas jamais utilisés.",
       "v": [
        [
         64,
@@ -261,7 +261,7 @@
      },
      {
       "b": "Lire chaque jour et arrêter",
-      "s": "Dix coups d'œil font passer le risque de 5 % à environ 19 %. Fixe la durée d'avance.",
+      "s": "Si tu t'arrêtes dès que la fourchette exclut zéro, dix coups d'œil font passer le risque de 5 % à environ 19 %. Fixe la durée d'avance.",
       "v": [
        [
         19,
@@ -271,7 +271,7 @@
      }
     ],
     "retenir": [
-     "Parades : une comparaison principale déclarée d'avance, un seuil durci (Bonferroni divise 5 % par le nombre de comparaisons), une confirmation sur un lot neuf."
+     "Trois parades : déclare d'avance une comparaison principale, durcis le seuil (Bonferroni divise 5 % par le nombre de comparaisons), et confirme la gagnante sur un lot neuf."
     ],
     "note": "Chances d'obtenir au moins un écart « significatif » par hasard.",
     "schema": true
@@ -304,36 +304,36 @@
     "cas": [
      {
       "b": "Vraies demandes, zéro risque",
-      "s": "Shadow : la candidate reçoit une copie du trafic, l'utilisateur ne voit rien. Simule les outils qui agissent et surveille le quota partagé.",
+      "s": "Shadow mode : la nouvelle version reçoit une copie du trafic, et l'utilisateur ne voit rien. Simule les outils qui agissent, et surveille le quota partagé avec la production.",
       "oui": [
        0
       ]
      },
      {
       "b": "Des pannes ou des lenteurs ?",
-      "s": "Canary : une petite part (1 à 5 %) reçoit la candidate, avec un rollback prêt. Il manque de trafic pour un petit effet.",
+      "s": "Canary : 1 à 5 % des utilisateurs reçoivent la nouvelle version, avec un rollback prêt. C'est souvent trop peu de trafic pour mesurer un petit gain.",
       "oui": [
        1
       ]
      },
      {
       "b": "L'effet sur le métier ?",
-      "s": "A/B test : tirage par utilisateur (pas par requête), au moins une semaine complète, une répartition contrôlée (50/50 visés, pas 53/47).",
+      "s": "A/B test : tire la version au sort par utilisateur, pas par requête, et attends au moins une semaine complète. Si tu visais 50/50 et obtiens 53/47 sur un gros volume, le tirage est cassé.",
       "oui": [
        2
       ]
      },
      {
       "b": "Quel moteur classe mieux ?",
-      "s": "Interleaving : une liste mélange les résultats des deux moteurs. Très peu de trafic suffit, mais cela ne vaut que pour des listes.",
+      "s": "Interleaving : une seule liste mélange les résultats des deux moteurs, et tu comptes ceux qui sont choisis. Peu de trafic suffit, mais cela ne vaut que pour des listes.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Shadow, puis canary, puis A/B test, puis tout le monde. Au premier échec, retour à la version stable.",
-     "Arrêter tôt un A/B test trompe : effet de nouveauté, week-end absent, et risque accru par les lectures répétées."
+     "Élargis par étapes : shadow mode, canary, A/B test, puis tout le monde. Au premier échec, reviens à la version stable.",
+     "N'arrête pas un A/B test plus tôt parce qu'il semble gagnant. Le week-end manquerait, la nouveauté gonfle les premiers jours, et chaque lecture anticipée augmente le risque d'un faux gain."
     ],
     "schema": true
    }
@@ -365,37 +365,37 @@
     "cas": [
      {
       "b": "Annoncer un taux d'échec",
-      "s": "Échantillon uniforme, tiré au hasard. Lui seul permet d'annoncer un taux.",
+      "s": "Prends un échantillon uniforme, c'est-à-dire tiré au hasard dans tout le trafic. Lui seul permet d'annoncer un taux.",
       "oui": [
        0
       ]
      },
      {
       "b": "Trouver les défauts à corriger",
-      "s": "Échantillon ciblé : 100 conversations tirées parmi les pouces baissés. Son taux d'échec ne vaut pas pour tout le trafic.",
+      "s": "Prends un échantillon ciblé, comme 100 conversations au pouce baissé. Il montre les défauts, mais son taux d'échec ne vaut pas pour tout le trafic.",
       "oui": [
        1
       ]
      },
      {
-      "b": "Qualité sans geste en plus",
-      "s": "Signal implicite lié à un résultat, comme la part du brouillon gardée dans la réponse envoyée.",
+      "b": "Suivre la qualité sans déranger",
+      "s": "Suis un signal implicite, c'est-à-dire un geste que la personne fait déjà. Exemple : la part du brouillon de Claude gardée dans la réponse envoyée.",
       "oui": [
        2
       ]
      },
      {
       "b": "Moyenne monte, une langue recule",
-      "s": "Si la tranche recule au-delà de la marge fixée d'avance, elle garde l'ancienne version ; les autres reçoivent la nouvelle.",
+      "s": "Si cette langue perd plus que la marge fixée d'avance, elle garde l'ancienne version. Les autres langues reçoivent la nouvelle.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Note le trafic en différé, après masquage des données personnelles.",
-     "Écris les guardrails (erreurs, refusal, latence, coût par tâche réussie, incidents) avant d'ouvrir. Ne change jamais de métrique principale après coup.",
-     "Compare à chaque version l'écart hors ligne et l'écart en ligne : s'ils divergent au-delà du bruit, revois le lot."
+     "Fais noter les réponses après leur envoi, pour que l'utilisateur n'attende pas le juge. Masque les données personnelles avant de stocker l'échantillon.",
+     "Avant d'ouvrir le test, écris les guardrails : les limites d'erreurs, de refusals, de latence et de coût qui coupent la nouvelle version. Ne change jamais de métrique principale après coup.",
+     "À chaque version, compare l'écart mesuré sur ton lot de test et l'écart mesuré en ligne. S'ils vont en sens opposés, au-delà du bruit, revois le lot."
     ],
     "schema": true
    }

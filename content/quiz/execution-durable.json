@@ -61,8 +61,8 @@
       "a": "Le tuer au milieu d'un tool call, le relancer sur un autre nœud au disque vide, puis contrôler la conversation, les fichiers, l'avancement et l'absence de doublon. Sur le même disque, le test ne prouve rien."
     },
     {
-      "q": "Session de plusieurs heures : pourquoi effacer les vieux résultats d'outils avant de résumer ?",
-      "a": "Un résultat effacé se redemande, un détail oublié par le résumé ne revient pas. Le seuil d'effacement se règle donc sous celui de la compaction, et l'avancement se note à la fin de chaque étape."
+      "q": "Compaction à seuil et effacement des vieux résultats, activés ensemble : quel seuil mettre le plus bas ?",
+      "a": "Celui de l'effacement. Un résultat effacé se redemande, alors qu'un détail oublié par le résumé ne revient pas. Note aussi l'avancement hors de la conversation, à la fin de chaque étape."
     }
   ],
   "questions": [

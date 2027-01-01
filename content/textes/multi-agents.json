@@ -37,11 +37,11 @@
      "Contexte à trier",
      "Place libre"
     ],
-    "note": "Tokens du module ; le dernier cas est illustratif.",
+    "note": "Dans le dernier cas, les jauges sont une illustration, pas une mesure.",
     "cas": [
      {
       "b": "Un seul agent",
-      "s": "Il lit 30 000 tokens par fournisseur : au cinquième, 150 000 tokens bruts dont presque rien ne sert. Il ralentit et confond.",
+      "s": "Il lit 30 000 tokens par fournisseur. Au cinquième, il en a 150 000 dans son contexte, presque tous inutiles. Il ralentit, et risque de confondre les fournisseurs.",
       "v": [
        [
         100,
@@ -55,7 +55,7 @@
      },
      {
       "b": "Cinq subagents",
-      "s": "Chacun lit dans son propre contexte et rend 600 tokens. L'orchestrateur, qui découpe et recolle, n'en compare que 3 000.",
+      "s": "Un orchestrateur, c'est-à-dire un Claude qui distribue, confie un fournisseur à chaque subagent, un autre Claude. Il ne reçoit que cinq rapports de 600 tokens.",
       "v": [
        [
         2,
@@ -69,7 +69,7 @@
      },
      {
       "b": "Chercher une commande",
-      "s": "Lire beaucoup pour rendre peu : un subagent fouille 2 000 lignes d'historique et ne rend que la commande. Le texte brut est jeté avec son contexte.",
+      "s": "Un subagent fouille 2 000 lignes d'historique et ne rend que la commande cherchée. Le texte brut est jeté avec son contexte.",
       "v": [
        [
         5,
@@ -83,7 +83,7 @@
      }
     ],
     "retenir": [
-     "Un subagent est une façon de jeter du contexte sans perdre le résultat. Lire beaucoup pour rendre peu est son meilleur cas d'usage."
+     "Un subagent lit dans un contexte à part, que tu jettes ensuite en gardant le résultat. Il sert surtout quand il faut lire beaucoup pour rendre peu."
     ],
     "schema": true
    }
@@ -111,28 +111,28 @@
     "cas": [
      {
       "b": "Fouiller 2 000 lignes",
-      "s": "La sous-tâche lit beaucoup et rend peu : protéger le contexte.",
+      "s": "Oui, pour protéger le contexte : le subagent lit beaucoup et rend peu.",
       "oui": [
        0
       ]
      },
      {
       "b": "Analyser 40 contrats",
-      "s": "Les lots n'ont pas besoin l'un de l'autre : paralléliser.",
+      "s": "Oui, pour paralléliser : aucun contrat n'a besoin des autres.",
       "oui": [
        1
       ]
      },
      {
       "b": "Relecteur et rédacteur",
-      "s": "Des consignes qui se contredisent : spécialiser. C'est la raison la plus fragile : essaie d'abord tool search ou une Skill.",
+      "s": "Oui, pour spécialiser : l'un doit être sévère, l'autre chaleureux, et ces consignes se contredisent. C'est la raison la plus fragile des trois.",
       "oui": [
        2
       ]
      },
      {
       "b": "Aucune des trois",
-      "s": "La coordination coûte d'ordinaire plus qu'elle ne rapporte. Un meilleur prompt sur un seul agent fait parfois aussi bien.",
+      "s": "Non. La coordination coûte d'ordinaire plus qu'elle ne rapporte. Un meilleur prompt sur un seul agent fait parfois aussi bien.",
       "non": [
        0,
        1,
@@ -142,7 +142,7 @@
     ],
     "retenir": [
      "Trois raisons : protéger le contexte, paralléliser des parties indépendantes, spécialiser outils et consignes.",
-     "Avant de séparer pour un excès d'outils, regarde la découverte progressive : tu gardes un seul contexte et évites les handoffs."
+     "Si un agent a trop d'outils, essaie d'abord de les charger à la demande (tool search, Skills). Tu gardes un seul contexte, sans passage de relais entre agents."
     ]
    }
   },
@@ -180,30 +180,30 @@
      },
      {
       "b": "Un retardataire bloque tout",
-      "s": "En synchrone, fixe un timeout et une règle : relancer (utile si l'essai suivant est rapide), signaler le lot manquant, ou abandonner.",
+      "s": "Ici, tu attends tous les rapports (mode synchrone). Fixe un timeout, et décide d'avance de la suite : relancer le retardataire, signaler ce qui manque, ou abandonner.",
       "oui": [
        1
       ]
      },
      {
       "b": "Rapports utiles un par un",
-      "s": "Envoie chacun dès son arrivée, en asynchrone, si les durées sont très inégales. Si la synthèse les veut tous, ça n'apporte rien.",
+      "s": "Traite chaque rapport dès son arrivée, sans attendre les autres (mode asynchrone). Si la synthèse a besoin de tous les rapports, tu n'y gagnes rien.",
       "oui": [
        2
       ]
      },
      {
       "b": "La facture s'emballe",
-      "s": "Trois plafonds : profondeur, simultanéité, dépense. Aucun ne remplace les autres ; la simultanéité ne réduit pas la dépense totale.",
+      "s": "Plafonne la dépense. Plafonne aussi le nombre de subagents en même temps, et la profondeur (des subagents qui en lancent d'autres). Aucun plafond ne remplace les autres.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Liste de lots connue : le code la parcourt et la compte. Un seul niveau de délégation, sauf raison solide.",
-     "Synchrone : le plus lent commande. Asynchrone si chaque rapport sert seul ; essaie d'abord un timeout et des lots égaux, car une erreur arrivée tôt se propage.",
-     "maxBudgetUsd de l'Agent SDK plafonne la dépense ; sans lui, aucune limite."
+     "Si la liste des lots (les parts de travail) est connue d'avance, ton code la parcourt et compte les rapports. Garde un seul niveau de subagents, sauf raison solide.",
+     "En synchrone, le plus lent impose sa durée. Essaie d'abord un timeout et des lots de taille égale. Passe en asynchrone si chaque rapport sert seul.",
+     "Dans l'Agent SDK, l'option maxBudgetUsd plafonne la dépense. Sans elle, il n'y a aucune limite."
     ],
     "schema": true
    }
@@ -213,7 +213,7 @@
    "accroche": "Ton organigramme est une mauvaise frontière",
    "lien": "Qui pilote est réglé. Reste à savoir où passe la frontière entre deux subagents.",
    "voir": {
-    "q": "Que faire de cette frontière ?",
+    "q": "Peux-tu couper le travail ici ?",
     "signes": [
      [
       "Découper",
@@ -231,28 +231,28 @@
     "cas": [
      {
       "b": "Planifier, coder, tester",
-      "s": "Découpage par métier : chacun relit le même contexte et n'en reçoit qu'un résumé. On paie la coordination sans rien isoler.",
+      "s": "Non. Chaque métier a besoin de tout ce que le précédent savait, et n'en reçoit qu'un résumé. Tu paies la coordination sans rien isoler.",
       "oui": [
        2
       ]
      },
      {
       "b": "Un lot de documents chacun",
-      "s": "Sources ou lots indépendants : bonne frontière, chacun garde son contexte entier.",
+      "s": "Oui. Les lots sont indépendants, et chaque subagent a tout ce qu'il faut pour traiter le sien.",
       "oui": [
        0
       ]
      },
      {
       "b": "Chiffrage après inventaire",
-      "s": "Une dépendance de données impose l'ordre : le chiffrage part après l'inventaire et reçoit son rapport dans le brief.",
+      "s": "Oui, mais dans l'ordre. Le chiffrage a besoin de l'inventaire. Il part donc après, et reçoit ce rapport dans son brief, le message qui lui confie le travail.",
       "oui": [
        1
       ]
      },
      {
       "b": "Faille sur plusieurs fichiers",
-      "s": "Un agent par fichier déclare chacun son morceau correct. Coupe par entrée externe : suis la donnée jusqu'à son dernier usage.",
+      "s": "Pas par fichier : chaque subagent jugerait son morceau correct. Donne plutôt à chacun une donnée à suivre, de son arrivée à son dernier usage.",
       "oui": [
        2
       ]
@@ -260,7 +260,7 @@
     ],
     "retenir": [
      "Découpe selon le contexte nécessaire, pas selon un organigramme. Deux parties qui modifient le même état restent ensemble.",
-     "La vérification en boîte noire est une bonne frontière, avec une liste fermée de contrôles. Si un calcul exact suffit, préfère du code à un agent vérificateur."
+     "Un subagent peut vérifier un livrable sans connaître son histoire. Donne-lui une liste fermée de contrôles. Si un calcul exact suffit, préfère du code."
     ],
     "schema": true
    }
@@ -292,7 +292,7 @@
     "cas": [
      {
       "b": "« Nouveautés en Espagne »",
-      "s": "Pas de dates, pas de périmètre, pas de format ni d'arrêt : le subagent cherche à côté ou double le travail des autres.",
+      "s": "Ce brief ne donne ni dates, ni limites, ni format de réponse. Le subagent cherche à côté, ou refait le travail d'un autre.",
       "oui": [
        0,
        1,
@@ -302,14 +302,14 @@
      },
      {
       "b": "Deux rapports presque identiques",
-      "s": "Les périmètres se recouvrent : dis dans chaque brief ce que couvrent les autres. Doublon et trou ont la même cause.",
+      "s": "Les deux briefs se recouvrent. Dis dans chacun ce que font les autres. Un sujet oublié par tous a la même cause.",
       "oui": [
        1
       ]
      },
      {
       "b": "Le brief complet",
-      "s": "Dates, pays déjà couverts, sources, rapport JSON avec statut et limite de 15 recherches : il peut travailler seul.",
+      "s": "Il donne les dates, les pays déjà couverts, les sources, le format du rapport et une limite de 15 recherches. Le subagent peut travailler seul.",
       "oui": [
        0,
        1,
@@ -319,8 +319,8 @@
      }
     ],
     "retenir": [
-     "Six éléments : objectif, contexte utile, périmètre, outils et sources, format du rapport avec statut, critère d'arrêt.",
-     "Un subagent ordinaire démarre vierge (il reçoit souvent CLAUDE.md, pas la conversation). Le fork, lui, hérite de tout, encombrement compris."
+     "Un bon brief a six éléments : l'objectif, le contexte utile, le périmètre, les outils et sources, le format du rapport (avec un statut) et le critère d'arrêt.",
+     "Un subagent ordinaire ne voit pas ta conversation. Dans Claude Code, il reçoit en général le CLAUDE.md. Seul un fork hérite de toute la conversation, encombrement compris."
     ]
    }
   },
@@ -329,7 +329,7 @@
    "accroche": "« Rien trouvé », ou pas pu chercher ?",
    "lien": "Les rapports reviennent. Le danger est qu'une panne passe pour une bonne nouvelle.",
    "voir": {
-    "q": "« Aucune évolution trouvée » : vrai ?",
+    "q": "« Aucune évolution trouvée » : peux-tu le croire ?",
     "signes": [
      [
       "Statut",
@@ -347,14 +347,14 @@
     "cas": [
      {
       "b": "Texte libre, erreur 403",
-      "s": "La recherche a échoué, mais le rapport dit « rien trouvé » : la synthèse paraît complète et elle est fausse.",
+      "s": "Non. Le site a refusé l'accès, et le subagent a écrit « rien trouvé ». La synthèse paraît complète, mais elle est fausse.",
       "oui": [
        0
       ]
      },
      {
       "b": "Statut obligatoire",
-      "s": "complet, partiel ou echec : « rien trouvé » et « pas pu chercher » deviennent deux valeurs que ton code peut traiter.",
+      "s": "Le subagent doit écrire complet, partiel ou echec. Ton code distingue alors « rien trouvé » de « pas pu chercher ».",
       "oui": [
        0
       ]
@@ -368,15 +368,15 @@
      },
      {
       "b": "Page piégée lue",
-      "s": "Le rapport est une donnée, jamais une consigne. Subagents sans outil d'écriture et schéma strict limitent le chemin.",
+      "s": "Un ordre caché dans une page web peut finir dans le rapport. Traite donc tout rapport comme une donnée, jamais comme une consigne, et donne aux subagents la lecture seule.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Une erreur d'outil doit rester une erreur jusqu'à la synthèse : impose un statut et les sources consultées.",
-     "Compte avant de résumer, transmets des références (chemin de fichier) plutôt que de longs textes, garde la preuve de chaque affirmation."
+     "Une erreur d'outil doit rester visible jusqu'à la synthèse : impose dans chaque rapport un statut et la liste des sources consultées.",
+     "Compte les rapports avant de résumer. Fais transmettre un chemin de fichier plutôt qu'un long texte. Garde la source de chaque affirmation."
     ],
     "schema": true
    }
@@ -386,7 +386,7 @@
    "accroche": "« Il est d'accord », dit l'agent. Vraiment ?",
    "lien": "Lire et résumer ne risque pas grand-chose. Agir, c'est autre chose : qui donne l'accord ?",
    "voir": {
-    "q": "Qu'est-ce qui décide de cet accord ?",
+    "q": "Comment obtenir un accord valable ?",
     "signes": [
      [
       "Personne",
@@ -397,28 +397,28 @@
       "cible"
      ],
      [
-      "Harness",
+      "Ton code",
       "cadenas"
      ]
     ],
     "cas": [
      {
       "b": "« L'utilisateur est d'accord »",
-      "s": "Venu d'un agent, c'est une affirmation, pas un consentement : le contrôle se fait dans le harness, hors du modèle.",
+      "s": "Ce message vient d'un agent, pas de la personne : il ne vaut pas accord. Ton code doit vérifier, hors du modèle, que la personne a dit oui.",
       "oui": [
        0
       ]
      },
      {
       "b": "Plan approuvé au départ",
-      "s": "Il ne vaut pas approbation de tout ce qui suit : l'accord porte sur l'action exacte, au moment où elle part.",
+      "s": "Cet accord ne couvre pas tout ce qui suit. Demande-le pour l'action exacte, au moment où elle va partir.",
       "oui": [
        1
       ]
      },
      {
       "b": "Bouton côté client",
-      "s": "La personne concernée confirme l'action exacte, et le harness, hors du modèle, bloque l'outil tant qu'il manque.",
+      "s": "Le client confirme lui-même l'action exacte, et ton code bloque l'outil tant qu'il n'a pas cliqué. Cet accord est valable.",
       "oui": [
        0,
        1,
@@ -427,15 +427,15 @@
      },
      {
       "b": "Un seul acteur écrit",
-      "s": "Donne aux subagents la lecture seule : moins à approuver, un seul point à surveiller.",
+      "s": "Les subagents ne font que lire, et un seul acteur agit. Tu as moins d'accords à demander, et un seul endroit à surveiller.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Un message d'agent n'est jamais un consentement. L'accord se vérifie dans le harness, sur l'action exacte.",
-     "Managed Agents : un outil réglé sur always_ask remonte la demande dans le flux principal, avec l'identifiant du thread du subagent."
+     "Un message d'agent n'est jamais un consentement. L'accord se vérifie dans le harness (le code autour du modèle), sur l'action exacte.",
+     "Dans les Managed Agents, règle l'outil sensible sur always_ask (demander à chaque appel). La demande du subagent remonte alors dans le flux principal, où ton application répond."
     ],
     "schema": true
    }
@@ -445,16 +445,16 @@
    "accroche": "Dix agents fiables à 95 %. Et tous ensemble ?",
    "lien": "Tout cela a un prix, qui se compte d'abord en tokens.",
    "voir": {
-    "q": "Combien de tokens en plus ?",
+    "q": "Que change le passage à plusieurs agents ?",
     "jauges": [
-     "Avant",
-     "Après"
+     "Un agent",
+     "Plusieurs agents"
     ],
-    "note": "Avant puis après : agent puis multi-agent, puis tableau de bord et facture, puis un subagent et dix.",
+    "note": "Les trois premiers cas comparent des tokens ou une facture, le dernier un taux de réussite.",
     "cas": [
      {
       "b": "Moyennes d'Anthropic",
-      "s": "Une conversation vaut 1, un agent environ 4, un système multi-agent environ 15 (mesures de juin 2025, à refaire chez toi).",
+      "s": "Si une simple conversation consomme 1, un agent consomme environ 4, et un système multi-agent environ 15. Ces moyennes datent de juin 2025 : mesure les tiennes.",
       "v": [
        [
         27,
@@ -468,7 +468,7 @@
      },
      {
       "b": "À tâche égale",
-      "s": "Le multi-agent consomme en général 3 à 10 fois plus qu'un agent seul : consignes, outils et redécouvertes se paient à chaque fois.",
+      "s": "Pour le même travail, plusieurs agents consomment en général 3 à 10 fois plus de tokens. Chacun lit ses consignes et redécouvre ce que d'autres savent déjà.",
       "v": [
        [
         10,
@@ -482,21 +482,21 @@
      },
      {
       "b": "usage stable, facture triplée",
-      "s": "Dans l'Agent SDK, usage ne couvre que la boucle principale : regarde modelUsage et total_cost_usd.",
+      "s": "Dans l'Agent SDK, le champ usage ne compte que l'agent principal. Pour voir aussi les subagents, lis modelUsage et total_cost_usd.",
       "v": [
        [
-        30,
-        "stable"
+        33,
+        "1 fois"
        ],
        [
         100,
-        "triplée"
+        "3 fois"
        ]
       ]
      },
      {
       "b": "Dix subagents à 95 %",
-      "s": "Si les échecs sont indépendants, tous réussissent dans environ 60 % des cas : prévois l'échec partiel.",
+      "s": "Si leurs échecs sont indépendants, les dix réussissent tous dans 60 % des cas environ. Prévois donc l'échec d'une partie du travail.",
       "v": [
        [
         95,
@@ -510,8 +510,8 @@
      }
     ],
     "retenir": [
-     "Ordre de grandeur : 3 à 10 fois les tokens à tâche égale. Le multi-agent baisse rarement le coût ou la durée, sauf lots vraiment parallèles ou lecture confiée à un modèle moins cher.",
-     "Avec l'Agent SDK, modelUsage et total_cost_usd comptent les subagents, pas usage."
+     "Compte 3 à 10 fois plus de tokens pour le même travail. Le coût ne baisse que si beaucoup de lecture part vers un modèle bien moins cher. Le temps ne baisse que si les lots sont vraiment parallèles.",
+     "Dans l'Agent SDK, modelUsage et total_cost_usd comptent les subagents. Le champ usage ne les compte pas."
     ]
    }
   },
@@ -542,28 +542,28 @@
     "cas": [
      {
       "b": "Contrats à lire à part",
-      "s": "Des parties indépendantes qui lisent beaucoup : orchestrateur et subagents.",
+      "s": "Chaque contrat se lit seul, et il y a beaucoup à lire : prends un orchestrateur et des subagents.",
       "oui": [
        0
       ]
      },
      {
       "b": "Lots connus d'avance",
-      "s": "La suite ne dépend pas des découvertes : un workflow écrit dans ton code.",
+      "s": "La suite ne dépend pas de ce que Claude découvre : prends un workflow, où ton code lance chaque lot.",
       "oui": [
        1
       ]
      },
      {
       "b": "Migration aux étapes liées",
-      "s": "Mêmes fichiers, étapes dépendantes : un seul agent. Paralléliser ferait des conflits.",
+      "s": "Les étapes dépendent l'une de l'autre et touchent les mêmes fichiers : garde un seul agent. Plusieurs se gêneraient.",
       "oui": [
        2
       ]
      },
      {
       "b": "Quelques points durs",
-      "s": "Un agent rapide consulte un conseiller (advisor) plus fort aux moments difficiles et garde tout le travail. Essaie d'abord plus d'effort.",
+      "s": "Un agent rapide fait tout le travail, et consulte un modèle plus fort aux moments difficiles : le conseiller (advisor). Essaie d'abord un réglage d'effort plus élevé.",
       "oui": [
        2,
        3
@@ -571,8 +571,8 @@
      }
     ],
     "retenir": [
-     "Un seul agent reste le choix de départ : étapes dépendantes, même fichier, peu de tool calls, réponse attendue en deux secondes.",
-     "L'orchestrateur délègue à des contextes séparés ; l'exécutant demande un avis et garde un contexte unique. Le conseiller est en bêta, absent de Bedrock et Foundry."
+     "Garde un seul agent si les étapes dépendent l'une de l'autre, si tout touche le même fichier, si quelques tool calls suffisent, ou si la réponse doit arriver en deux secondes.",
+     "Un orchestrateur confie le travail à d'autres contextes. Un agent avec conseiller garde tout le travail, et demande seulement un avis. L'outil advisor est en bêta."
     ]
    }
   },
@@ -599,36 +599,36 @@
     "cas": [
      {
       "b": "Recherche ou relecture lourde",
-      "s": "Subagents : Claude délègue dans sa conversation, seul le rapport revient.",
+      "s": "Des subagents : Claude délègue depuis sa conversation, et seul le rapport revient.",
       "oui": [
        0
       ]
      },
      {
       "b": "Agents qui se contredisent",
-      "s": "Agent teams (expérimental, désactivé par défaut) : des sessions complètes qui s'écrivent directement.",
+      "s": "Une agent team : plusieurs sessions Claude Code complètes, qui s'écrivent directement. C'est expérimental, et désactivé par défaut.",
       "oui": [
        1
       ]
      },
      {
       "b": "Des centaines de lots",
-      "s": "Dynamic workflows : un script écrit par Claude porte la boucle et les résultats intermédiaires.",
+      "s": "Un dynamic workflow : Claude écrit un script, puis ce script lance les subagents et garde leurs résultats.",
       "oui": [
        2
       ]
      },
      {
       "b": "Production hébergée",
-      "s": "Subagents des Managed Agents (bêta) : un thread par agent ; fichiers, identifiants et budget partagés, pas la conversation.",
+      "s": "Les subagents des Managed Agents (bêta). Ils partagent les fichiers, les accès et le budget de la session. Chacun garde sa propre conversation.",
       "oui": [
        0
       ]
      }
     ],
     "retenir": [
-     "Subagents et agent teams : Claude décide tour après tour. Dynamic workflow : un script décide.",
-     "Agent SDK : si tu omets tools, le subagent hérite de la plupart des outils du parent, MCP compris. Pense au moindre privilège."
+     "Avec des subagents ou une agent team, Claude décide de la suite à chaque tour. Avec un dynamic workflow, c'est un script qui décide.",
+     "Dans l'Agent SDK, un subagent défini sans liste tools reçoit la plupart des outils du parent, MCP compris. Donne-lui plutôt une liste courte."
     ]
    }
   },
@@ -659,37 +659,37 @@
     "cas": [
      {
       "b": "Le brief ne la demandait pas",
-      "s": "Faute de l'orchestrateur : corrige le brief.",
+      "s": "L'erreur vient de l'orchestrateur : corrige le brief qu'il envoie.",
       "oui": [
        0
       ]
      },
      {
       "b": "Jamais trouvée dans la trace",
-      "s": "Regarde les outils et la stop reason du subagent.",
+      "s": "Le subagent ne l'a pas trouvée. Regarde si un outil a échoué, et pourquoi Claude s'est arrêté (la stop reason).",
       "oui": [
        1
       ]
      },
      {
       "b": "Absente du rapport",
-      "s": "Corrige le schéma du rapport : statut, sources, référence.",
+      "s": "Le subagent l'a trouvée, mais ne l'a pas transmise. Corrige le format du rapport : statut, sources, lien vers le détail.",
       "oui": [
        2
       ]
      },
      {
       "b": "Absente de la synthèse",
-      "s": "Corrige la synthèse : compte, garde les preuves, ne suis pas la majorité contre un avis étayé.",
+      "s": "Le rapport la donne, mais la synthèse l'oublie. Fais compter les rapports, garder les preuves et lister les désaccords.",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Diagnostic : brief, trace du subagent, rapport, synthèse, dans cet ordre. Le premier « non » désigne la cause.",
-     "La panne à craindre est silencieuse : suis la couverture (lots complets sur attendus) et contrôle en code une sortie bien formée mais fausse.",
-     "Reprise : ne relance que les lots manquants, change quelque chose avant, et donne une idempotency key aux actions."
+     "Cherche l'information dans cet ordre : le brief, la trace du subagent, le rapport, la synthèse. Le premier endroit où elle manque est la cause.",
+     "La panne à craindre est silencieuse. Suis la part des lots complets, et fais contrôler le contenu des rapports par ton code : un JSON valide peut contenir une erreur.",
+     "Ne relance que les lots manquants, après avoir corrigé la cause. Donne à chaque action un identifiant unique (idempotency key), pour qu'elle ne parte pas deux fois."
     ],
     "schema": true
    }

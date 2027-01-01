@@ -11,7 +11,7 @@
   },
   {
    "dessin": "telephone",
-   "devant": "Qu'est-ce qu'on déploie : une requête, ou plus que ça ?"
+   "devant": "Nouvelle version : tu la répartis par requête, ou par quoi ?"
   },
   {
    "dessin": "etiquette",
@@ -50,47 +50,47 @@
     "cas": [
      {
       "b": "Euros deviennent centimes",
-      "s": "Le schéma reste valide mais le sens change : nouveau nom de champ (amount_cents) dans un outil v2.",
+      "s": "Le nombre reste valide, mais il ne veut plus dire la même chose. Mets l'unité dans le nom du champ (montant_centimes), dans une deuxième version de l'outil (v2).",
       "oui": [
        1
       ]
      },
      {
       "b": "Nouveau paramètre optionnel",
-      "s": "Risque faible : déploie avec des evals qui vérifient quel outil est choisi.",
+      "s": "Le risque est faible. Déploie, avec des evals : des cas de test qui vérifient que Claude choisit encore le bon outil.",
       "oui": [
        0
       ]
      },
      {
       "b": "Description « clarifiée »",
-      "s": "Le comportement peut changer sans erreur : traite-la comme un prompt, evals puis canary.",
+      "s": "Claude lit la description pour choisir l'outil : il peut cesser de l'appeler, sans aucune erreur. Lance les evals, puis un canary : un essai sur une petite part du trafic.",
       "oui": [
        2
       ]
      },
      {
-      "b": "Liste en cours de conversation",
-      "s": "Ne touche pas à tools : cache perdu et risque d'erreur 400. Fige la liste, ou ajoute tool_addition / tool_removal (bêta).",
+      "b": "Outils changés en cours de route",
+      "s": "Ne change pas le champ tools en route : le cache est perdu, et l'API peut renvoyer une erreur 400. Garde la même liste, ou ajoute un message system avec tool_addition ou tool_removal (bêta, modèles récents).",
       "oui": [
        3
       ]
      }
     ],
     "retenir": [
-     "Ce qui casse passe par un ajout : v1 et v2 sur le serveur, chaque agent n'en voit qu'une, bascule une par une, retire v1 après une période sans appel.",
-     "Sépare les environnements par identité, vérifiée par le serveur (403 pour le test en production).",
-     "Fige la liste d'outils (lockfile dans Git) et alerte sur tout écart : c'est aussi une défense contre une description piégée."
+     "Un changement qui casse les appels passe par un ajout. Le serveur garde v1 et v2, chaque agent n'en voit qu'une. Bascule les agents un par un, puis retire v1 quand plus rien ne l'appelle.",
+     "Donne une identité différente à chaque environnement, et fais-la vérifier par le serveur. Il refuse alors un agent de test sur la production (erreur 403).",
+     "Enregistre la liste d'outils dans Git, comme un lockfile, et fais relire tout écart. Cela protège aussi d'un serveur tiers qui glisse une consigne dans une description."
     ],
     "schema": true
    }
   },
   "versionner-ce-qui-fait-le-comportement": {
    "dessin": "horloge",
-   "accroche": "Qui tournait, mardi à 14 h ?",
+   "accroche": "Quelle version tournait, mardi à 14 h ?",
    "lien": "Les outils sont versionnés. Le reste du comportement doit l'être aussi.",
    "voir": {
-    "q": "Que se passe-t-il si tu ne fixes rien ?",
+    "q": "Que se passe-t-il si tu ne fixes pas la version ?",
     "signes": [
      [
       "Version",
@@ -108,7 +108,7 @@
     "cas": [
      {
       "b": "Skill en latest",
-      "s": "Une autre équipe la modifie et ton agent change sans déploiement : référence une version précise.",
+      "s": "Sans numéro de version, l'API prend la dernière (latest). Une autre équipe modifie la Skill, et ton agent change sans déploiement. Référence une version précise.",
       "oui": [
        0
       ],
@@ -118,14 +118,14 @@
      },
      {
       "b": "Session Managed Agents",
-      "s": "Demande une version précise à la création, sinon la session prend la dernière.",
+      "s": "Managed Agents numérote chaque version d'un agent. Demande une version précise en créant la session : sinon, elle prend la dernière.",
       "oui": [
        0
       ]
      },
      {
       "b": "SDK Python version 2",
-      "s": "Il envoie anthropic-version 2026-10-21 : une requête avec temperature reçoit une erreur 400. Traite une version majeure comme un déploiement.",
+      "s": "Ce SDK utilise la version d'API 2026-10-21, qui refuse temperature : erreur 400. Traite donc une version majeure du SDK comme un déploiement.",
       "oui": [
        2
       ]
@@ -133,7 +133,7 @@
     ],
     "retenir": [
      "Cinq éléments font le comportement : modèle, system prompt, outils, Skills et paramètres comme l'effort.",
-     "Note la version de chacun dans chaque trace."
+     "Range-les sous un seul numéro de version, et écris ce numéro dans chaque trace."
     ]
    }
   },
@@ -142,7 +142,7 @@
    "accroche": "Cinq pour cent partent en éclaireurs",
    "lien": "Tout est versionné : fais passer la nouvelle version par des barrières successives.",
    "voir": {
-    "q": "Comment essayer la version 8 sans risque ?",
+    "q": "Comment essayer la nouvelle version sans tout risquer ?",
     "signes": [
      [
       "Shadow",
@@ -160,11 +160,11 @@
     "jauges": [
      "Clients servis"
     ],
-    "note": "La barre illustre la part du trafic concernée.",
+    "note": "La barre montre la part des clients servis par la version essayée. Après un rollback, elle montre l'ancienne version.",
     "cas": [
      {
       "b": "Shadow mode",
-      "s": "La copie du trafic agit pour de vrai : remplace chaque outil d'écriture par un simulateur. Le prix double à peu près.",
+      "s": "La nouvelle version reçoit une copie du trafic, et personne ne voit ses réponses. Mais ses outils agissent pour de vrai : remplace ceux qui écrivent par des simulateurs. La dépense double à peu près.",
       "oui": [
        0
       ],
@@ -177,7 +177,7 @@
      },
      {
       "b": "Canary par requête",
-      "s": "Une conversation alterne entre versions : cache réécrit, erreurs 400, comparaison illisible.",
+      "s": "Une même conversation passe d'une version à l'autre. Le cache est réécrit, l'API peut renvoyer une erreur 400, et tu ne peux plus comparer les versions.",
       "non": [
        1
       ],
@@ -190,7 +190,7 @@
      },
      {
       "b": "Canary par conversation",
-      "s": "La version est tirée au premier message, puis gardée. Seuils d'arrêt fixés avant : 5 %, puis 25 %.",
+      "s": "Tire la version au premier message et garde-la jusqu'à la fin. Fixe tes seuils d'arrêt avant de commencer, puis monte de 5 % à 25 %.",
       "oui": [
        1
       ],
@@ -203,7 +203,7 @@
      },
      {
       "b": "Rollback",
-      "s": "Il échoue si l'ancien outil est retiré, si les données écrites sont illisibles, ou si on ignore la combinaison qui tournait.",
+      "s": "Les nouvelles conversations repartent sur l'ancienne version. Cela échoue si son outil est retiré, si elle ne sait pas lire les nouvelles données, ou si personne ne sait quelle combinaison tournait.",
       "oui": [
        2
       ],
@@ -216,8 +216,8 @@
      }
     ],
     "retenir": [
-     "Ordre : tests de contrat, evals, shadow mode, canary, tout le trafic avec l'ancienne version gardée.",
-     "Un rollback ramène un ensemble cohérent (prompt, outils, modèle, données lisibles) et se teste."
+     "Avance dans cet ordre : tests de contrat, evals, shadow mode (copie du trafic), canary (petite part du trafic), puis tout le trafic. Garde l'ancienne version en service.",
+     "Un rollback ramène ensemble le prompt, les outils et le modèle. L'ancienne version doit aussi savoir lire les données écrites depuis. Teste-le avant d'en avoir besoin."
     ],
     "schema": true
    }
@@ -225,7 +225,7 @@
   "tests-de-migration": {
    "dessin": "liste",
    "accroche": "Cinq tests, et le dernier fait marche arrière",
-   "lien": "Et quand c'est le modèle qui change, les mêmes contrôles servent, du moins cher au plus cher.",
+   "lien": "Avant de basculer, lance cinq contrôles, du moins cher au plus cher. Ils servent aussi quand c'est le modèle qui change.",
    "voir": {
     "q": "Les tests ont parlé : que décider ?",
     "signes": [
@@ -249,36 +249,36 @@
     "cas": [
      {
       "b": "Trois changements à la fois",
-      "s": "Impossible d'attribuer une régression : reviens à la baseline et rejoue les tests après chaque changement.",
+      "s": "Tu ne peux pas savoir lequel a causé la baisse. Reviens à la version de départ, puis rejoue les tests après chaque changement.",
       "oui": [
        3
       ]
      },
      {
       "b": "Qualité tient, coût changé",
-      "s": "Refais la baseline avec les seuils du canary et les alertes, puis relance le canary.",
+      "s": "Le coût de référence (la baseline) est périmé. Mesure-le à nouveau, recalcule les seuils d'arrêt et les alertes, puis relance le canary.",
       "oui": [
        1
       ]
      },
      {
       "b": "Aucun gain, pas de retrait",
-      "s": "Fige la version, et note la date de la prochaine revue.",
+      "s": "Garde le modèle actuel, avec sa version fixée, et note la date de la prochaine revue.",
       "oui": [
        0
       ]
      },
      {
       "b": "Retrait proche",
-      "s": "Migre vers un modèle encore maintenu, quitte à réduire le périmètre si une tranche échoue.",
+      "s": "Migre vers un modèle encore maintenu. Si une partie des cas échoue encore, par exemple une langue, réduis le périmètre.",
       "oui": [
        2
       ]
      }
     ],
     "retenir": [
-     "Change un élément à la fois. Contrat, rejeu, bout en bout, parité et rollback : du moins cher au plus cher.",
-     "Recalcule les seuils avant d'ouvrir le canary, sinon une alerte sur l'ancien coût l'arrête à tort."
+     "Ne change qu'un élément à la fois. Teste du moins cher au plus cher : le contrat de l'outil, le rejeu d'anciennes conversations, une tâche de bout en bout, l'autre plateforme (parité), puis le rollback.",
+     "Si le nouveau modèle coûte plus, recalcule les seuils avant d'ouvrir le canary. Sinon, une alerte réglée sur l'ancien coût l'arrête à tort."
     ]
    }
   },

@@ -35,9 +35,9 @@ sources:
 ## En une minute
 
 - Une **exécution durable** (*durable execution*) reprend après une interruption au lieu de recommencer. Il faut pour cela sauver l'état **hors du processus**, à chaque étape.
-- L'état a plusieurs parties : la conversation, les fichiers, les actions déjà faites à l'extérieur, la configuration. Si la reprise en oublie une, l'agent se trompe avec assurance.
+- L'état a plusieurs parties : la conversation, les fichiers, l'avancement, les actions déjà faites à l'extérieur, la configuration, les compteurs. Si la reprise en oublie une, l'agent se trompe avec assurance.
 - La conversation se restaure. **Un effet externe ne revient pas en arrière tout seul** : un e-mail parti est parti. L'agent vérifie donc l'état réel avant d'agir, et ses outils sont **idempotents** : les appeler deux fois produit un seul effet.
-- Une conversation démarrée garde son modèle, son `system` et ses `tools`. La nouvelle configuration sert aux nouvelles conversations.
+- Une conversation démarrée garde son modèle, ses consignes (`system`) et ses outils (`tools`). La nouvelle configuration sert aux nouvelles conversations.
 - Changer de modèle en route garde la conversation, mais peut faire perdre le raisonnement passé. Ce raisonnement est rangé dans des blocs de **thinking**, liés au modèle et parfois au compte.
 
 ## Un agent est un pod, pas un Deployment
@@ -59,24 +59,28 @@ seg "22 acquis" 22 ok
 seg "38 à faire" 38 data "le 23e est noté en cours, donc vérifié d'abord"
 ```
 
-La règle de Kubernetes s'applique : un pod est jetable, donc l'état se range ailleurs. Un agent a seulement plus d'états à garder.
+La règle de Kubernetes s'applique : un pod est jetable, donc ce qui doit survivre se range ailleurs. Pour un agent, la liste est plus longue.
 
-| État | Où il est par défaut | Ce qu'il faut pour le garder |
+| Ce qu'il faut garder | Où c'est par défaut | Comment le faire survivre |
 |---|---|---|
 | **Conversation** | Dans la mémoire ou sur le disque du pod | Un journal externe, écrit à chaque étape |
 | **Fichiers de travail** | Sur le disque du pod | Un volume persistant, ou des commits poussés sur une branche |
-| **Effets externes** (pull request, paiement, e-mail) | Dans les systèmes distants | Une idempotency key, et l'identifiant de chaque objet créé |
+| **Effets externes** (pull request, paiement, e-mail) | Dans les systèmes distants | Une idempotency key, la même à chaque tentative, et l'identifiant de chaque objet créé |
 | **Avancement** | Nulle part, ou dans le texte de la conversation | Une table ou un fichier d'avancement structuré |
 | **Configuration** (modèle, prompt, outils) | Dans l'image ou une ConfigMap | La version utilisée, enregistrée avec la session |
-| **Compteurs** (budget, tours) | Dans la mémoire du pod | Une base externe. Dans l'Agent SDK, `maxBudgetUsd` ne compte que l'appel en cours : chaque reprise repart donc avec un plafond neuf |
+| **Compteurs** (budget, nombre de tours) | Dans la mémoire du pod | Une base externe. Dans l'Agent SDK, le plafond de dépense `maxBudgetUsd` ne compte que l'appel en cours : chaque reprise repart de zéro |
 
 ## Trois moyens de sauver l'état
 
 **Checkpoint** (point de reprise) : une photo de l'état à un moment sûr. À la reprise, on charge la dernière photo. C'est simple, mais le travail fait depuis cette photo est perdu ou refait.
 
-**Event sourcing** (journal d'événements) : on ajoute des lignes à un journal, sans jamais en modifier. Chaque fait est une ligne : message reçu, outil demandé, résultat obtenu. L'état courant se **recalcule** en relisant le journal. On y gagne une trace complète pour l'audit, et le retour possible à n'importe quel point. La conversation d'un agent a déjà cette forme, puisque l'API Messages reçoit tout l'historique à chaque tour.
+**Event sourcing** (journal d'événements) : on ajoute des lignes à un journal, sans jamais en modifier. Chaque fait est une ligne : message reçu, outil demandé, résultat obtenu. L'état courant se **recalcule** en relisant le journal. On y gagne une trace complète pour l'audit, et le retour possible à n'importe quel point. La conversation d'un agent a déjà cette forme : chaque tour ajoute des messages à la fin, sans toucher aux anciens.
 
-**Moteur de workflow durable** (*durable workflow engine*) : un service qui enregistre le résultat de chaque étape et relance le code après un crash. Temporal, par exemple, rejoue le code du workflow depuis le début (*replay*), et les étapes déjà faites renvoient leur résultat enregistré. Ce code doit être **déterministe** : avec les mêmes entrées, il prend toujours les mêmes décisions. Un appel à Claude ne l'est pas. On le place donc, comme chaque tool call, dans une **activité** (*activity*) : une étape dont le moteur enregistre le résultat. Le moteur relance une activité qui échoue : son effet doit rester idempotent. Si tu changes l'ordre des étapes dans le code, le rejeu des exécutions en cours peut échouer. Garde alors les deux versions du code jusqu'à la fin de ces exécutions (*workflow versioning*).
+**Moteur de workflow durable** (*durable workflow engine*) : un service qui enregistre le résultat de chaque étape et relance ton code après un crash. Temporal, par exemple, rejoue le code du workflow depuis le début (*replay*). Les étapes déjà faites renvoient alors leur résultat enregistré.
+
+Ce code doit donc être **déterministe** : avec les mêmes entrées, il prend toujours les mêmes décisions. Claude, lui, peut répondre autrement à la même question. Place donc chaque appel à Claude, et chaque tool call, dans une **activité** (*activity*) : une étape dont le moteur enregistre le résultat. Le moteur relance une activité qui échoue : son effet doit rester idempotent.
+
+Un déploiement pose un autre problème. Si tu changes l'ordre des étapes dans le code, le rejeu des exécutions en cours peut échouer. Garde alors les deux versions du code jusqu'à la fin de ces exécutions (*workflow versioning*).
 
 | Besoin | Choix |
 |---|---|
@@ -133,7 +137,7 @@ def etape(session):
     journal.ajouter(session.id, "user", resultats)             # 3. avant le tour suivant
 ```
 
-Pourquoi enregistrer la réponse d'abord ? Si le pod meurt après l'étape 1, la reprise relit la demande et la traite. Sans cette écriture, elle rappelle le modèle, qui peut formuler une **autre** demande, avec un autre identifiant. Plus rien ne dit alors que la première action a eu lieu.
+Pourquoi enregistrer la réponse d'abord ? Si le pod meurt juste après cette écriture (le 1 du code), la reprise relit la demande et la traite. Sans cette écriture, elle rappelle le modèle, qui peut formuler une **autre** demande, avec un autre identifiant. Plus rien ne dit alors que la première action a eu lieu.
 
 ```seq
 title: Face à une demande sans résultat, le pod 2 vérifie avant d'agir
@@ -152,19 +156,21 @@ g --> b "oui, numéro 512"
 b -> j "résultat : PR 512"
 ```
 
-Le journal montre une demande **sans résultat**. L'agent ne sait pas si l'action a eu lieu. Il a trois réactions possibles :
+Le journal montre une demande **sans résultat**. Ton code ne sait pas si l'action a eu lieu. Il a trois réactions possibles :
 
 - **Interroger** le système distant avec la clé, puis enregistrer ce qu'il répond. C'est la bonne réaction quand l'API le permet.
 - **Rejouer** l'appel avec la même clé, si le système distant reconnaît les doublons et les ignore.
-- **Suspendre et demander** à un humain, si l'action est irréversible et qu'on ne peut pas vérifier.
+- **Suspendre et demander** à un humain, si l'action est irréversible et que le code ne peut pas vérifier.
 
-L'historique doit aussi rester valide : l'API exige un `tool_result` pour chaque `tool_use` que ton code doit exécuter. Si tu ne retrouves pas le résultat, renvoie `is_error: true` avec un texte clair, comme « interrompu, état inconnu, vérifie avant de recommencer ».
+L'historique doit aussi rester valide : l'API exige un `tool_result` (un résultat) pour chaque `tool_use` (une demande d'outil) que ton code doit exécuter. Si tu ne retrouves pas le résultat, renvoie `is_error: true` avec un texte clair, comme « interrompu, état inconnu, vérifie avant de recommencer ».
 
 L'**idempotency key** doit décrire l'intention, par exemple « migration-ci, dépôt facturation ». Un UUID tiré au hasard à chaque tentative n'évite aucun doublon, car la clé change à chaque fois. Le module [fiabilité](#/m/fiabilite) détaille ces clés.
 
 ### Un seul pod par session
 
-Un pod qu'on croyait mort peut être seulement lent. Deux pods travaillent alors sur la même session, et le journal mêle deux suites de décisions. Pour l'éviter, un pod prend un **bail** (*lease*) avant de reprendre : un droit exclusif, limité dans le temps. Les contrôleurs Kubernetes élisent leur leader de cette façon, mais leur bibliothèque prévient qu'elle ne garantit pas qu'un seul agit à la fois. Ajoute donc à chaque bail un numéro de version qui augmente (*fencing token*) : le journal refuse les écritures d'une version dépassée. Un service externe qui ne vérifie pas ce numéro n'est pas protégé : là, il te faut encore l'idempotency key.
+Un pod qu'on croyait mort peut être seulement lent. Deux pods travaillent alors sur la même session, et le journal mêle deux suites de décisions. Pour l'éviter, un pod prend un **bail** (*lease*) avant de reprendre : un droit exclusif, limité dans le temps. Les contrôleurs Kubernetes élisent leur leader de cette façon.
+
+Le bail ne suffit pas, car le pod lent ne sait pas que le sien a expiré. Ajoute donc à chaque bail un numéro de version qui augmente (*fencing token*) : le journal refuse les écritures faites avec un ancien numéro. Un service externe, lui, ne vérifie en général pas ce numéro : garde l'idempotency key pour lui.
 
 ```seq
 title: Le pod lent se réveille, et le journal refuse son écriture
@@ -186,26 +192,26 @@ note a "s'arrête sans agir" ok
 
 Un arrêt annoncé se prépare (*graceful shutdown*). Quand il reçoit `SIGTERM`, ton agent n'appelle plus le modèle, termine ou annule l'outil en cours, écrit dans le journal, rend son bail et s'arrête. Règle `terminationGracePeriodSeconds` (30 secondes par défaut) sur la durée réelle de l'outil le plus long. Un pod tué pour dépassement de mémoire (`OOMKilled`), lui, ne reçoit aucun préavis.
 
-Avec `claude -p`, qui lance Claude Code headless, un `SIGTERM` tue la commande Bash en cours et laisse le tour inachevé, sans résultat. Pour clore le tour proprement, envoie d'abord `SIGINT`, ou appelle `interrupt()` dans l'Agent SDK. Par défaut, la reprise ne relance pas un tour inachevé : c'est ton prochain prompt qui conduit la suite.
+Avec `claude -p`, qui lance Claude Code sans terminal interactif (*headless*), un `SIGTERM` tue la commande Bash en cours et laisse le tour inachevé, sans résultat. Pour clore le tour proprement, envoie d'abord `SIGINT`, ou appelle `interrupt()` dans l'Agent SDK. Par défaut, la reprise ne relance pas un tour inachevé : c'est ton prochain prompt qui conduit la suite.
 
 ## Reprendre avec l'Agent SDK et Managed Agents
 
 | | Agent SDK | Managed Agents |
 |---|---|---|
-| Conversation | Un fichier local, repris avec `resume: sessionId` | Conservée côté serveur : l'identifiant de la session suffit. Si tu héberges le serveur toi-même, donne-lui une base PostgreSQL : sans elle, un redémarrage efface tout |
-| Perte du disque | `sessionStore` copie la conversation vers ton stockage | Ne concerne pas la conversation |
-| Fichiers | À toi de les garder : volume ou branche Git | Dans la sandbox de la session. Hébergée par Anthropic, elle est gardée 30 jours au plus après sa création. Avant ce délai, pousse les fichiers utiles dans Git ou exporte-les |
-| Configuration | Par défaut, le system prompt est enregistré au premier appel. Les outils et les options sont ceux que tu redonnes à la reprise | Le modèle et le system prompt sont figés à la création. Seuls les outils et les MCP servers peuvent changer ensuite, quand la session est au repos |
-| Ton application tombe | L'agent s'arrête avec elle | La session continue. Au retour, rouvre le flux d'événements, puis relis `events.list()` pour voir ceux que tu as manqués |
+| Conversation | Un fichier local, repris avec `resume: sessionId` | Conservée côté serveur : l'identifiant de la session suffit. Si tu héberges ce serveur toi-même, il lui faut une base PostgreSQL |
+| Perte du disque | Conversation perdue, sauf si l'option `sessionStore` la copie vers ton stockage | Sans effet sur la conversation, gardée par le serveur |
+| Fichiers | À toi de les garder : volume ou branche Git | Dans la sandbox de la session, l'espace isolé où l'agent travaille. Chez Anthropic, la sandbox est gardée 30 jours après sa création, pas plus. Avant ce délai, pousse les fichiers utiles dans Git ou exporte-les |
+| Configuration | Par défaut, le system prompt est enregistré au premier appel. Les outils et les options sont ceux que tu redonnes à la reprise | Le modèle et le system prompt sont figés à la création de la session. Seuls les outils et les MCP servers peuvent changer ensuite, quand la session est au repos |
+| Ton application tombe | L'agent s'arrête avec elle | La session continue. Au retour, rouvre le flux d'événements, puis relis `events.list()` pour voir ceux que tu as manqués, sans traiter deux fois le même |
 | Effets externes | À toi de les vérifier | À toi de les vérifier, surtout ceux de tes custom tools |
 
-Trois précisions sur le SDK.
+Trois précisions sur l'Agent SDK :
 
-- **`sessionStore` ne copie que la conversation**, ni les fichiers de travail, ni les fichiers mémoire. Le SDK écrit d'abord en local, puis copie par lots. Après trois échecs, ou un seul délai dépassé, le lot est abandonné et la session continue. Un message système `mirror_error` le signale : pose une alerte dessus. À la reprise, relance l'agent dans le **même répertoire de travail**, car la session est rangée sous ce chemin.
-- **`enableFileCheckpointing` enregistre l'état des fichiers au fil de la session, et `rewindFiles()` les remet dans un état antérieur.** Ces copies restent sur le disque local : elles servent à annuler des éditions, pas à survivre à la perte du pod. Seuls sont suivis les fichiers que l'agent principal édite avec `Write`, `Edit` ou `NotebookEdit`, pas ceux que modifie seulement une commande Bash ou un subagent. Cette option ne se combine pas avec `sessionStore` : le SDK renvoie une erreur au démarrage.
-- **Un hook `SessionStart` se déclenche aussi à la reprise.** S'il crée une branche ou envoie une notification, il doit pouvoir s'exécuter deux fois sans dégât.
+- **`sessionStore` ne copie que la conversation**, ni les fichiers de travail, ni les fichiers mémoire. Le SDK écrit d'abord en local, puis copie les messages par lots. Si un lot échoue trois fois, ou si la copie met trop longtemps, le SDK l'abandonne et la session continue. Un message système `mirror_error` le signale : pose une alerte dessus. À la reprise, relance l'agent dans le **même répertoire de travail**, car la session est rangée sous ce chemin.
+- **`enableFileCheckpointing` copie les fichiers avant de les modifier, et `rewindFiles()` les remet dans l'état où ils étaient lors d'un de tes prompts.** Ces copies restent sur le disque local : elles servent à annuler des éditions, pas à survivre à la perte du pod. Elles couvrent les fichiers que l'agent principal édite avec `Write`, `Edit` ou `NotebookEdit`. Un fichier modifié seulement par une commande Bash ou par un subagent n'est pas suivi. Cette option ne se combine pas avec `sessionStore` : le SDK renvoie une erreur au démarrage.
+- **Un hook `SessionStart`, ton code lancé à l'ouverture d'une session, se déclenche aussi à la reprise.** S'il crée une branche ou envoie une notification, il doit pouvoir s'exécuter deux fois sans dégât.
 
-Avec Managed Agents, un **custom tool** s'exécute dans **ton** application. Si elle meurt pendant l'appel, la session attend toujours la réponse, et l'appel garde le même identifiant. Envoie donc cet identifiant comme idempotency key au service que tu appelles : rejouer l'appel ne créera pas de doublon, si ce service reconnaît la clé. Et enregistre le résultat avant de l'envoyer à la session.
+Avec Managed Agents, un **custom tool**, un outil que tu as défini, s'exécute dans **ton** application. Si elle meurt pendant l'appel, la session attend toujours la réponse, et l'appel garde le même identifiant. Envoie donc cet identifiant comme idempotency key au service que tu appelles : rejouer l'appel ne créera pas de doublon, si ce service reconnaît la clé. Et enregistre le résultat avant de l'envoyer à la session.
 
 ### Tester la reprise avant la production
 
@@ -226,7 +232,7 @@ Ne garde pas un pod en vie pour attendre une approbation. Enregistre la demande,
 2. **Attendre.** Le fichier de session doit survivre au pod. Claude Code l'efface par défaut au bout de 30 jours.
 3. **Reprendre** la session avec les mêmes hooks et les mêmes outils, **sans nouveau prompt**. Le hook se déclenche encore, et cette fois il autorise ou refuse l'appel.
 
-Avec Managed Agents, la session passe au repos (`idle`) quand elle n'a plus rien d'autre à faire, et signale qu'elle attend une réponse (`requires_action`). Dans tous les cas, **revérifie les faits** à la reprise : le montant ou le stock ont pu changer depuis la demande.
+Avec Managed Agents, la session passe au repos (`idle`) quand elle n'a plus rien d'autre à faire, et signale qu'elle attend une réponse (`requires_action`). Dans les deux systèmes, **revérifie les faits** à la reprise : le montant ou le stock ont pu changer.
 
 ## Survivre à un changement de version
 
@@ -239,12 +245,19 @@ Un bloc de **thinking** contient le raisonnement de Claude et porte une signatur
 | Lié à | Ce qui rompt le lien | Ce qui se passe |
 |---|---|---|
 | **Modèle** | Passer à un modèle qui ne sait pas lire ces blocs | La requête est acceptée, et l'API écarte les blocs sans erreur |
-| **Compte** | Rejouer la conversation depuis une autre organisation ou un autre cloud, sans lien entre eux | La requête est acceptée, et l'API écarte les blocs sans erreur |
+| **Compte** | Rejouer la conversation depuis une autre organisation ou un autre cloud, si les deux comptes ne sont pas reliés | La requête est acceptée, et l'API écarte les blocs sans erreur |
 | **Préfixe** (`system`, `tools`, messages précédents) | Modifier un élément placé avant le bloc | L'API renvoie une erreur 400, ou écarte les blocs, ou les laisse passer, selon le modèle et le réglage |
 
 Le lien au compte ne concerne que Fable 5.2, Mythos 5.2, Opus 5.6, Sonnet 5.6, Sonnet 5.5 et Haiku 5.5. Dans Claude Code et l'Agent SDK, reprendre une conversation née dans une autre organisation peut renvoyer une erreur 403.
 
-Pour le préfixe, hors traitement par lots, l'erreur 400 est le comportement par défaut de Fable 5.2, Mythos 5.2, Mythos 5.1, Opus 5.6 et Sonnet 5.6. Sur Fable 5.1, Opus 5.5, Sonnet 5.5 et Haiku 5.5, elle est seulement possible : sinon, le modèle lit un raisonnement qui ne correspond plus à la conversation. Avec `prefix_mismatch_behavior: "drop_block"` (bêta), l'API écarte les blocs au lieu de renvoyer l'erreur.
+Quand le préfixe a changé, la réaction par défaut dépend du modèle appelé :
+
+| Modèle | Réaction par défaut (le traitement par lots fait exception) |
+|---|---|
+| Fable 5.2, Mythos 5.2, Mythos 5.1, Opus 5.6, Sonnet 5.6 | Erreur 400 |
+| Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5 | Soit une erreur 400, soit aucune erreur : le modèle lit alors un raisonnement qui ne correspond plus à la conversation |
+
+Avec `prefix_mismatch_behavior: "drop_block"` (bêta), l'API écarte les blocs au lieu de renvoyer l'erreur.
 
 ```flow
 title: Après un déploiement, une conversation en cours garde son ancienne configuration
@@ -257,7 +270,7 @@ node q2 "L'ancien modèle\nest-il encore servi ?" plain
 node p "Garder l'ancienne version\nmodèle, system et tools" ok
 node m "Changer le modèle seul\nhistorique intact" claude
 node x "Nouveau system\nsur l'ancien historique" danger
-node e "Erreur 400\nou raisonnement perdu" danger
+node e "Erreur 400\nou raisonnement périmé" danger
 s -> q
 q -> same "non"
 q -> q2 "oui"
@@ -267,22 +280,22 @@ q --> x "erreur fréquente"
 x -> e
 ```
 
-On en tire cinq règles :
+Cinq règles évitent ces pertes :
 
 - **Stocke les messages tels quels**, pas une version reconstruite. Un ORM, la couche qui range tes objets en base, peut supprimer, réordonner, fusionner ou découper des blocs, ou perdre leur signature. L'ordre des clés JSON ne déclenche pas l'erreur 400, mais il peut faire perdre le cache.
 - **Range avec la session** l'identifiant exact du modèle, le `system` et les `tools` envoyés. Une date recalculée dans le prompt suffit à changer le préfixe et à perdre le [cache](#/m/prompt-caching).
-- **Ajoute au lieu de modifier.** Une consigne nouvelle pour une conversation en cours s'ajoute en fin d'historique, dans un message `system` placé juste après un message `user`, résultats d'outils compris. Mal placé, ce message provoque une erreur 400. Le modèle doit aussi l'accepter : c'est le cas d'Opus 4.8 et de la génération 5, sauf Sonnet 5. Un outil s'ajoute ou se retire de la même façon, avec un bloc `tool_addition` ou `tool_removal` (bêta). Fais-le quand un outil dangereux doit disparaître tout de suite.
-- **En changeant de modèle, garde l'historique intact.** N'enlève pas les blocs « par précaution » : le nouveau modèle sait peut-être les lire, et si tu reviens au premier, il les relit. Un modèle plus puissant ne les lit pas toujours : la documentation donne le tableau des passages possibles. Vérifie aussi que le nouveau modèle accepte ton réglage `thinking` et les messages `system` de l'historique. Sinon, il renvoie une erreur 400.
+- **Ajoute au lieu de modifier.** Une consigne nouvelle s'ajoute à la fin de l'historique, dans un message `system`. Place-le juste après un message `user`, y compris un message de résultats d'outils : ailleurs, l'API renvoie en général une erreur 400. Opus 4.8 et tous les modèles à partir de la version 5 acceptent ces messages, sauf Sonnet 5. Un outil s'ajoute ou se retire de la même façon, avec un bloc `tool_addition` ou `tool_removal` (bêta). C'est le moyen de retirer tout de suite un outil dangereux.
+- **En changeant de modèle, garde l'historique intact.** N'enlève pas les blocs « par précaution » : le nouveau modèle sait peut-être les lire, et si tu reviens au premier, il les relit. Un modèle plus puissant ne les lit pas toujours. Vérifie aussi que le nouveau modèle accepte ton réglage `thinking` et les messages `system` de l'historique. Sinon, il renvoie une erreur 400.
 - **Écris les décisions en clair.** Une décision notée dans un fichier d'avancement reste lisible, même si le thinking est perdu.
 
-Claude Code, Managed Agents et l'Agent SDK gèrent cet historique pour toi. Par défaut, l'Agent SDK enregistre le system prompt au premier appel et le réutilise à la reprise, jusqu'à la compaction (le résumé de l'historique). Un nouveau system prompt donné avec `resume` reste donc sans effet d'ici là. Redonne quand même le même system prompt et les mêmes outils à chaque reprise : cet enregistrement n'est pas encore actif sur toutes les plateformes.
+Claude Code, Managed Agents et l'Agent SDK gèrent cet historique pour toi. Par défaut, l'Agent SDK enregistre le system prompt au premier appel et le réutilise à la reprise, jusqu'à la compaction (le résumé de l'historique). Un nouveau system prompt donné avec `resume` reste donc sans effet d'ici là. Redonne quand même le même system prompt et les mêmes outils à chaque reprise : en mode *bare*, un démarrage allégé conseillé en CI, cet enregistrement est coupé par défaut.
 
 ### Trois stratégies de déploiement
 
 | Stratégie | Quand la choisir | Ce qu'elle coûte |
 |---|---|---|
-| **Drainer** (*drain*) : les anciennes sessions finissent sur l'ancienne version | Par défaut, dès qu'on peut attendre la fin des sessions sans risque | Deux versions tournent en parallèle |
-| **Basculer** à la fin d'une étape : on résume, puis on ouvre une nouvelle conversation | La nouvelle version est urgente, ou le modèle sera bientôt retiré | On perd du détail, et le cache repart de zéro |
+| **Drainer** (*drain*) : les anciennes sessions finissent sur l'ancienne version | Par défaut, si attendre la fin des sessions est sans risque | Deux versions tournent en parallèle |
+| **Basculer** à la fin d'une étape : ton code résume la conversation, puis en ouvre une nouvelle | La nouvelle version est urgente, ou le modèle sera bientôt retiré | Le résumé perd du détail, et le cache repart de zéro |
 | **Changer à chaud** le modèle, avec l'historique intact | Le modèle est en panne, ou son retrait est imminent | Le raisonnement est parfois perdu, et le comportement est à retester |
 
 La durée des sessions n'est pas le critère. Demande-toi plutôt ce que l'on risque à laisser l'ancienne version finir. Un assistant suit des sinistres dans des conversations de quatre jours, et le nouveau prompt améliore seulement le ton des courriers. On draine, car rien ne presse. Si le nouveau prompt corrige une règle d'indemnisation fausse, attendre quatre jours coûte de l'argent aux clients. On bascule alors chaque dossier à la fin de l'étape en cours.
@@ -312,29 +325,29 @@ Chaque session de travail suit alors trois étapes :
 
 1. **Contrôler le départ.** Elle lit le fichier de progression, l'historique Git et la liste. Elle lance `init.sh`, puis un test rapide de bout en bout. Si l'application est cassée, elle la répare d'abord.
 2. **Faire une seule fonction**, la plus prioritaire de celles qui restent, et la tester de bout en bout.
-3. **Rendre un état propre.** Le code pourrait être fusionné tel quel : il marche, sans bug majeur connu. Elle fait un commit au message clair, passe la ligne à `true` et met à jour la progression.
+3. **Rendre un état propre.** Le code pourrait être fusionné tel quel : il marche, sans bug majeur connu. Elle fait un commit au message clair, passe la fonction à `true` dans la liste et met à jour la progression.
 
-Si une session meurt pendant la 24e fonction, 23 commits sont acquis : on perd au plus une fonction. Le code qui lance les sessions lit cette liste pour décider de continuer : il ne se fie pas à un agent qui annonce « terminé ». Ta CI peut rejouer les tests des lignes passées à `true`.
+Si une session meurt pendant la 24e fonction, 23 commits sont acquis : on perd au plus une fonction. Le code qui lance les sessions lit la liste pour décider de continuer : il ne se fie pas à un agent qui annonce « terminé ». Ta CI peut rejouer les tests des fonctions passées à `true`.
 
-Choisis cette organisation quand le travail se découpe en unités vérifiables et ne tient pas dans une session. Pour une tâche d'une heure, elle coûte souvent plus qu'elle ne rapporte.
+Choisis cette organisation quand le travail se découpe en unités vérifiables et ne tient pas dans une session. Pour une tâche d'une heure, elle coûte souvent trop cher.
 
 ### Dans une session de plusieurs heures
 
-Avec l'API Messages, un agent de six heures combine trois gestes, dans cet ordre.
+Avec l'API Messages, une conversation de six heures finit par remplir la fenêtre. L'API n'y fait rien d'elle-même : ton code organise trois gestes.
 
-| Geste | Quand | Pourquoi à ce moment |
+| Geste | À quel moment | À quoi il sert |
 |---|---|---|
-| **Noter** l'avancement hors de la conversation | À la fin de chaque étape vérifiée | Près du seuil, il est trop tard : sur Opus 5.6 et Sonnet 5.6, l'API ne prévient pas Claude avant d'effacer |
-| **Effacer** les vieux résultats d'outils (*context editing*) | Dès 100 000 tokens, par exemple | Un résultat effacé se redemande |
-| **Résumer** la conversation (*compaction*) | Dès 160 000 tokens, par exemple | Un détail oublié par le résumé ne revient pas : c'est donc le dernier recours |
+| **Noter** l'avancement hors de la conversation | À la fin de chaque étape vérifiée | Les notes survivent à tout le reste. N'attends pas un avertissement : Opus 5.6 et Sonnet 5.6 n'en reçoivent aucun avant un effacement |
+| **Résumer** les vieux messages (*compaction*, à activer) | Dès 160 000 tokens, par exemple | C'est le moyen principal de faire durer une conversation. Mais un détail oublié par le résumé ne revient pas |
+| **Effacer** les vieux résultats d'outils (*context editing*, à activer) | Dès 100 000 tokens, par exemple | C'est un complément, pour un agent qui lit beaucoup : le résumé arrive plus tard, et Claude peut redemander un résultat effacé |
 
-Si le seuil de compaction est sous celui de l'effacement, le résumé se déclenche d'abord et l'effacement ne sert presque plus. Les deux réglages vont dans `context_management`. Il faut donc la compaction **à seuil**, car la compaction à la demande ne se combine pas avec ce champ.
+La documentation conseille la compaction **à la demande** (*on demand*) : ton code envoie une requête qui demande le résumé. Avec la compaction **à seuil**, l'API résume seule à la taille choisie. Cette forme se règle dans `context_management`, comme l'effacement. Si tu actives aussi l'effacement, donne-lui un seuil plus bas : sinon le résumé passe d'abord, et il ne reste presque rien à effacer.
 
-Après un résumé, comme dans une nouvelle session, l'agent relit ses notes, vérifie l'état réel, puis continue à la première ligne non faite. Les réglages sont détaillés dans [contexte et mémoire](#/m/contexte-memoire).
+Après un résumé, l'agent relit ses notes, vérifie l'état réel, puis reprend à la première étape non faite. Les réglages sont détaillés dans [contexte et mémoire](#/m/contexte-memoire).
 
 ## Mémoire, état, conversation : ne pas les mélanger
 
-| | Ce qu'on y range | Combien de temps | Où se trouve la version de référence |
+| | Ce qu'on y range | Combien de temps cela sert | Où se trouve la version de référence |
 |---|---|---|---|
 | **Conversation** | Les messages et les résultats d'outils | Une session, résumée au fil du temps | Dans le journal |
 | **État d'avancement** | Les étapes faites, les identifiants créés | Toute la tâche | Dans ta base, écrite par du code |
@@ -347,11 +360,11 @@ La **compaction** résume la conversation, donc un numéro de pull request peut 
 
 **Ce qu'on élimine.** La consigne réduit le taux de doublons, sans garantie. Quitter les nœuds spot rend les interruptions plus rares, mais une mise à jour de nœud ou un dépassement de mémoire produira le même effet.
 
-**La cause.** Entre la création de la PR et l'écriture du résultat, un crash laisse une demande sans réponse. À la reprise, l'agent recommence. La conversation est bien conservée, mais l'outil n'est pas idempotent.
+**La cause.** Entre la création de la PR et l'écriture du résultat, un crash laisse une demande sans résultat. À la reprise, l'agent recommence. La conversation est bien conservée, mais l'outil n'est pas idempotent.
 
 **Décision.** L'outil `open_pr` reçoit une clé déduite du nom de la migration et du dépôt. Il cherche une branche `migration-ci/<dépôt>`. Si la pull request existe déjà, il la renvoie. Sinon, il la crée. Une table d'avancement, écrite par l'outil, liste les dépôts terminés. Le travail est découpé en **une session par dépôt** : une interruption coûte au plus un dépôt, et aucune conversation ne porte 180 dépôts.
 
-**Ce qu'on n'a pas fait.** On n'a pas installé de moteur de workflow. Une file, une table et un outil idempotent suffisent à cette tâche. Le moteur deviendrait utile avec des approbations de plusieurs jours et des compensations entre étapes.
+**Ce qu'on n'a pas fait.** On n'a pas installé de moteur de workflow. Une file d'attente, une table et un outil idempotent suffisent à cette tâche. Le moteur deviendrait utile avec des approbations de plusieurs jours et des compensations entre étapes.
 :::
 
 ## Pièges d'examen
@@ -370,20 +383,20 @@ La **compaction** résume la conversation, donc un numéro de pull request peut 
 
 | Problème | Mécanisme |
 |---|---|
-| Le pod est perdu | Un journal externe, et une reprise par l'identifiant de session |
-| Le crash tombe entre l'action et sa note | Une idempotency key, et on interroge avant de rejouer |
+| Le pod est perdu | Un journal hors du pod, et une reprise par l'identifiant de session |
+| Le crash tombe entre l'action et son écriture au journal | On interroge le service avec l'idempotency key avant de rejouer l'action |
 | Un `tool_use` n'a pas de résultat | On vérifie l'état réel, puis on fournit un `tool_result` |
-| Deux pods reprennent la même session | Un bail avec un numéro de version, vérifié à chaque écriture |
+| Deux pods reprennent la même session | Un bail (droit exclusif et temporaire) numéroté. Le journal refuse toute écriture faite avec un ancien numéro |
 | La reprise n'a jamais été testée | On tue l'agent pendant un outil, puis on le relance sur un disque vide |
-| Un humain met des jours à répondre | On enregistre (`defer`), on arrête, on reprend, on revérifie |
+| Un humain met des jours à répondre | On enregistre la demande (`defer`), on arrête le processus, on reprend à la réponse, on revérifie les faits |
 | On déploie un nouveau prompt | Les anciennes sessions finissent sur l'ancienne version, si attendre est sans risque |
-| On change de modèle | L'historique reste intact, et les décisions sont écrites en clair |
+| On change de modèle | On garde l'historique intact, et on note les décisions en clair, car le thinking peut se perdre |
 | Une erreur 400 suit la reprise | Le préfixe a changé : on renvoie le `system`, les `tools` et les messages d'origine |
-| On passe à un autre compte ou cloud | Le thinking est perdu sur les modèles liés au compte, et le cache repart de zéro |
-| La compaction efface des détails | L'avancement est tenu hors de la conversation, et l'effacement passe avant le résumé |
-| Le projet dépasse une fenêtre | Une session d'initialisation, une liste en JSON, puis par session : un test au départ, une seule fonction, un commit |
-| L'agent se dit fini trop tôt | Le code lit la liste : une ligne à `false` veut dire que ce n'est pas fini |
-| On utilise un moteur de workflow | Le code est déterministe, les appels au modèle et aux outils sont des activités |
+| On passe à un autre compte ou cloud | Le thinking est perdu sur les modèles qui le lient au compte, et le cache repart de zéro |
+| La compaction oublie des détails | L'avancement est noté hors de la conversation, à la fin de chaque étape |
+| Le projet dépasse une context window | Une première session écrit la liste des fonctions en JSON. Chaque suivante teste l'application, fait une seule fonction, puis un commit |
+| L'agent se dit fini trop tôt | Le code lit la liste : une fonction à `false` veut dire que ce n'est pas fini |
+| On utilise un moteur de workflow | Son code est déterministe (mêmes entrées, mêmes décisions). Les appels au modèle et aux outils sont des activités, dont il garde le résultat |
 | Le budget repart à zéro à chaque reprise | On cumule la dépense dans une base externe |
 
-**Le réflexe** : pour chaque ligne de ton agent, demande « et si le processus meurt juste ici ? ». Si la réponse est « on ne sait pas », il manque une écriture ou une clé.
+**Le réflexe** : pour chaque ligne du code de ton agent, demande « et si le processus meurt juste ici ? ». Si la réponse est « on ne sait pas », il manque une écriture ou une clé.

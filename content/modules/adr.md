@@ -18,7 +18,7 @@ sources:
 
 - Un **ADR** (*Architecture Decision Record*) fixe une décision : contexte, options, choix, compromis (*trade-offs*), risque résiduel (*residual risk*). Il se lit en cinq minutes.
 - Le défaut à chercher d'abord est une contrainte oubliée : une **partie prenante** (*stakeholder*) l'a posée pendant une réunion, et la décision n'en parle pas.
-- Pour chaque affirmation sur Claude, dis si elle est **imposée** par le code, **mesurée** par une eval ou **supposée**. N'écris jamais une mesure comme une certitude.
+- Pour chaque affirmation sur Claude, dis si elle est **imposée** par le code, **mesurée** par un test (eval) ou **supposée**. N'écris jamais une mesure comme une certitude.
 - Un ADR dit aussi **quand le rouvrir** (*review triggers*) : retrait du modèle, prix qui change, fonction nouvelle sur ta plateforme, seuil de qualité franchi, règle qui change.
 
 ## Ce que Claude change dans un ADR
@@ -50,11 +50,11 @@ Un composant qui repose sur un modèle ajoute trois difficultés.
 
 | Section | Ce qu'on y met | Défaut habituel |
 |---|---|---|
-| Statut | Proposé, accepté, abandonné (*deprecated*) ou remplacé (*superseded*) par l'ADR n | Il reste « proposé » alors que le système est en production |
+| Statut | Proposé, accepté, abandonné (*deprecated*) ou remplacé (*superseded*) par un autre ADR | Il reste « proposé » alors que le système est en production |
 | Contexte | Le besoin, et une ligne par contrainte avec son **porteur**, la partie prenante qui l'exige | Une contrainte connue est oubliée |
-| Options | Deux ou trois options crédibles, avec ce qui les élimine | Il n'y a qu'un vrai choix, et une option faite pour perdre |
+| Options | Deux ou trois options crédibles, avec ce qui les élimine | Une seule option est crédible, l'autre est là pour perdre |
 | Décision | Une phrase à la voix active | On ne sait pas ce qui est décidé |
-| Preuves | Jeu de test, version, date, nombre de cas, intervalle de confiance (*confidence interval*) | On lit seulement « les tests sont bons » |
+| Preuves | Jeu de test, version, date, nombre de cas, intervalle de confiance (*confidence interval*, la marge autour du score) | On lit seulement « les tests sont bons » |
 | Compromis | Ce qu'on **gagne** et ce qu'on **perd**, pour qui, avec un ordre de grandeur | Un seul côté est décrit, sans personne nommée ni chiffre |
 | Risque résiduel | Ce qui reste possible malgré les contrôles, comment on le détecte et qui l'accepte | On lit « aucun risque identifié » |
 | Réouverture | Signaux et dates qui obligent à revoir la décision | La section manque |
@@ -69,7 +69,7 @@ Un compromis se lit des deux côtés. Compare ces deux phrases.
 |---|---|
 | « Sonnet 5.6 est moins cher, mais un peu moins bon. » | « La finance gagne 0,06 euro par ticket, soit 600 euros par mois pour 10 000 tickets. Les clients perdent 2 points de réponses correctes, soit environ 200 réponses de plus à corriger chaque mois. Le support absorbe ce travail. » |
 
-La seconde phrase permet de décider : 600 euros valent-ils 200 corrections ? À dix minutes par correction, le support y passe 33 heures. Le gain revient à 18 euros par heure de correction, sans doute moins que ce qu'elle coûte. La première phrase cache cette question. Pour repérer un mauvais compromis, cherche le côté absent, la personne touchée et le chiffre.
+La seconde phrase permet de décider : 600 euros valent-ils 200 corrections ? À dix minutes par correction, le support y passe 33 heures. Le gain revient à 18 euros par heure de correction (600 / 33), sans doute moins que ce que cette heure coûte. La première phrase cache cette question. Pour repérer un mauvais compromis, cherche le côté absent, la personne touchée et le chiffre.
 
 ## Trouver la contrainte ignorée
 
@@ -89,7 +89,7 @@ dir: TB
 node n "Contrainte trouvée\ndans les notes de réunion" data
 node q1 "L'ADR y répond-il ?" plain
 node ok "Rien à corriger" ok
-node q2 "Respect possible ?\navec l'option choisie" plain
+node q2 "Peut-on la respecter\navec l'option choisie ?" plain
 node add "Garder l'option\net écrire le contrôle ajouté" code
 node q3 "Contrainte ferme ?" plain
 node ch "Changer la décision\npuis écrire le compromis" danger
@@ -106,10 +106,10 @@ q3 -> acc "non"
 | Partie prenante | Phrase typique dans les notes | Ce que l'ADR doit montrer |
 |---|---|---|
 | Juridique | « Aucun échange ne doit être conservé chez un tiers » | Un accord de zero data retention (ZDR), où le fournisseur ne garde pas les échanges après la réponse, et un modèle, une plateforme et des fonctions que cet accord couvre |
-| Exploitation | « Pas d'astreinte la nuit » | Mode dégradé (*degraded mode*) automatique, aucun agent qui bloque un flux nocturne |
-| Finance | « 0,15 euro par dossier au maximum » | Coût mesuré par dossier, en moyenne et au p95 |
-| Sécurité | « Aucun compte partagé vers le CRM » | Identité propre à l'agent, droits minimaux |
-| Métier | « Les litiges restent traités par une personne » | Règle qui envoie les litiges à une personne, et étape de validation |
+| Exploitation | « Pas d'astreinte la nuit » | Un mode dégradé (*degraded mode*) qui démarre seul, et aucune étape qui attend une personne la nuit |
+| Finance | « 0,15 euro par dossier au maximum » | Coût mesuré par dossier : la moyenne, et le montant que 95 % des dossiers ne dépassent pas (p95) |
+| Sécurité | « Aucun compte partagé vers le CRM » | Un compte réservé à l'agent, avec le minimum de droits |
+| Métier | « Les litiges restent traités par une personne » | La règle qui envoie les litiges à une personne, et l'étape où elle valide |
 
 La ZDR a deux limites, à montrer au juridique avant qu'il signe. Anthropic peut quand même garder ce que la loi exige et les échanges signalés par ses systèmes de sûreté. De plus, certaines fonctions sont hors de l'accord, comme l'exécution de code hébergée ou les Skills déposées sur l'API.
 
@@ -123,9 +123,9 @@ Classe chaque affirmation sur le système dans l'une de ces trois catégories, e
 
 | Catégorie | On peut écrire | Preuve attendue |
 |---|---|---|
-| **Imposé** | « L'outil refuse tout remboursement au-dessus de 100 euros » | Test du code, droits, politique |
+| **Imposé** | « L'outil refuse tout remboursement au-dessus de 100 euros » | Test du code ou des droits |
 | **Mesuré** | « 92 % de réponses correctes sur 400 tickets, le 11 janvier » | Jeu de test, version, date, intervalle de confiance |
-| **Supposé** | « Nous supposons que la répartition des types de demandes restera proche de celle du pilote » | Signal de surveillance qui invaliderait l'hypothèse |
+| **Supposé** | « Nous supposons que la répartition des types de demandes restera proche de celle du pilote » | Un signal surveillé, qui montrera si l'hypothèse devient fausse |
 
 ```flow
 title: Deux questions suffisent pour classer une affirmation
@@ -149,23 +149,23 @@ Les phrases à corriger ressemblent à ceci :
 | Trop sûr | Reformulé |
 |---|---|
 | « Claude ignore les instructions cachées dans les tickets. » | « Sur 200 tickets piégés, 4 ont détourné la réponse. Aucun n'a déclenché d'action, car l'agent n'a pas d'outil d'écriture sans approbation. » |
-| « Le nouveau modèle est plus fiable. » | « Il gagne 3 points sur notre jeu de 400 cas. L'intervalle de l'écart va de 0 à 6 points. » |
-| « Les réponses respectent notre politique. » | « 96 % respectent la politique, selon un LLM-as-judge vérifié sur des notes humaines. Les écarts portent surtout sur les délais de livraison. » |
+| « Le nouveau modèle est plus fiable. » | « Il gagne 3 points sur notre jeu de 400 cas. Avec la marge d'erreur, le gain réel est entre 0 et 6 points. » |
+| « Les réponses respectent notre politique. » | « 96 % respectent la politique, selon un modèle qui note les réponses (*LLM-as-judge*), vérifié sur des notes humaines. Les écarts portent surtout sur les délais de livraison. » |
 
 L'excès inverse est aussi un défaut. « Le modèle peut toujours se tromper » n'aide personne à décider. Un bon risque résiduel nomme l'événement, son effet, ce qui le limite, ce qui le détecte et **qui l'accepte**.
 
 Enfin, un score ne vaut que pour la configuration mesurée. Si le modèle ou le prompt change ensuite, l'ancien chiffre ne prouve rien sur la nouvelle version. Relance l'eval, et note les versions à côté du résultat.
 
 ::: case Le courrier que personne n'avait testé
-**Situation.** Une mutuelle franco-suisse fait trier son courrier par un agent. L'ADR retient Haiku 5.5 : 95 % de courriers bien classés sur 500, pour 0,01 euro par courrier. Le plancher fixé par le métier est de 90 %. Dans les notes de réunion, la responsable de Zurich dit : « Un tiers de nos courriers est en allemand. » L'ADR est prêt à être signé.
+**Situation.** Une mutuelle franco-suisse fait trier son courrier par un agent. L'ADR retient Haiku 5.5 : 95 % de courriers bien classés sur 500, pour 0,01 euro par courrier. Le score minimal fixé par le métier (le plancher) est de 90 %. Dans les notes de réunion, la responsable de Zurich dit : « Un tiers de nos courriers est en allemand. » L'ADR est prêt à être signé.
 
-**Ce qu'on élimine.** Le coût et la marge au-dessus du plancher sont bons. Les options sont crédibles, le compromis est chiffré. La forme n'est pas en cause.
+**Ce qu'on élimine.** Le coût et la marge au-dessus du plancher sont bons. Les options sont crédibles, et le compromis est chiffré.
 
 **Ce qui manque.** Les 500 courriers du test sont tous en français. Pour l'allemand, « 95 % » n'est pas une mesure : c'est une supposition écrite comme une mesure. Et la responsable de Zurich n'apparaît nulle part dans la page.
 
-**Décision.** L'équipe teste 300 courriers en allemand. Haiku 5.5 en classe 84 %, sous le plancher. Sonnet 5.6 en classe 93 %, pour 0,03 euro. Le nouvel ADR garde Haiku pour le français et envoie l'allemand à Sonnet. Le compromis est écrit des deux côtés : sur 30 000 courriers par mois, la finance paie 200 euros de plus, et Zurich évite environ 900 erreurs de tri. Il se rouvre si une troisième langue dépasse 5 % des courriers.
+**Décision.** L'équipe teste 300 courriers en allemand. Haiku 5.5 en classe 84 %, sous le plancher. Sonnet 5.6 en classe 93 %, pour 0,03 euro. Le nouvel ADR garde Haiku pour le français et envoie l'allemand à Sonnet. Le compromis est écrit des deux côtés : sur 30 000 courriers par mois, dont 10 000 en allemand, la finance paie 200 euros de plus (0,02 euro par courrier), et Zurich évite environ 900 erreurs de tri (9 points). Le nouvel ADR se rouvre si une troisième langue dépasse 5 % des courriers.
 
-**Ce qu'on n'a pas fait.** Signer en ajoutant « surveiller l'allemand » : la contrainte était connue, donc elle se traite avant. Passer tout le courrier sur Sonnet : le français n'en avait pas besoin, et cela aurait coûté 400 euros de plus chaque mois.
+**Ce qu'on n'a pas fait.** Signer en ajoutant « surveiller l'allemand » : la contrainte était connue, donc elle se traite avant. Passer tout le courrier sur Sonnet : le français n'en avait pas besoin, et cela aurait coûté 400 euros de plus par mois (20 000 × 0,02).
 :::
 
 ## Un ADR complet, avant et après
@@ -193,7 +193,7 @@ L'agent pourra rembourser les clients jusqu'à 100 euros.
 
 Les défauts, du plus grave au moins grave :
 
-- **Une contrainte ferme est violée.** Au 26 décembre 2026, Opus 5.6 demande une conservation de 30 jours, sauf pour une organisation admise à l'utiliser sans conservation. L'exigence du juridique est absente, et le choix la contredit.
+- **Une contrainte ferme est violée.** Au 26 décembre 2026, Opus 5.6 impose de conserver les échanges 30 jours, sauf pour une organisation admise à l'utiliser sans conservation. L'exigence du juridique est absente, et le choix la contredit.
 - **Deux contraintes manquent** : le plafond de coût et la nuit sans astreinte.
 - **Deux affirmations sont trop sûres** : l'exactitude et la résistance à l'injection.
 - **Cinq sections manquent** : options, preuves, compromis, risque résiduel et réouverture.
@@ -227,8 +227,9 @@ niveau 1. Il propose les remboursements ; une personne les approuve.
 Si l'agent tombe la nuit, les tickets restent en file jusqu'au matin.
 
 ## Preuves
-Jeu de test support-v7, 400 tickets de décembre, un passage chacun,
-juge calibré sur 120 cas notés par des humains. Mesuré le 11 janvier 2027.
+Jeu de test support-v7 : 400 tickets de décembre, joués une fois chacun.
+Notés le 11 janvier 2027 par un modèle juge, lui-même vérifié sur 120 cas
+notés par des humains.
 Intervalle à 95 % pour l'option B : de 89 à 94 % environ.
 Délai mesuré : 95 % des réponses en moins de 3 minutes.
 
@@ -261,7 +262,7 @@ Délai mesuré : 95 % des réponses en moins de 3 minutes.
 - on veut supprimer l'approbation des remboursements.
 ```
 
-La borne basse de l'intervalle, 89 %, passe un peu sous le plancher de 90 %. L'ADR le montre au lieu de le masquer, et la première condition de réouverture surveille exactement ce point. Le programme demande exactement cela : ne pas se dire plus sûr que les mesures.
+La borne basse de l'intervalle, 89 %, passe un peu sous le plancher de 90 %. L'ADR le montre au lieu de le masquer, et la première condition de réouverture surveille ce point. C'est ce que demande l'examen : ne pas se dire plus sûr que les mesures.
 
 ```flow
 title: Un signal défini à l'avance rouvre la décision
@@ -292,9 +293,9 @@ Un déclencheur que personne ne regarde ne rouvre rien. Donne à chaque déclenc
 | Dérive de la qualité | Le support, avec le score de l'échantillon relu | Chaque semaine |
 | Règle qui change | Le juridique | Dès qu'une loi ou un contrat change, et au moins une fois par an |
 
-Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Cette règle vaut sur l'API Claude et les plateformes qu'Anthropic opère. Amazon Bedrock, et Google Cloud dans sa version gérée par Google, fixent leurs propres dates. L'e-mail d'alerte ne part qu'aux clients de l'API Claude : sur une plateforme cloud, surveille toi-même la page.
+Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Cette règle vaut sur l'API Claude et les plateformes qu'Anthropic opère. Amazon Bedrock, et Google Cloud dans sa version gérée par Google, fixent leurs propres dates. L'e-mail d'alerte ne part qu'aux clients de l'API Claude : sur une plateforme cloud, surveille ces dates toi-même.
 
-**Toute option écartée « faute de fonction » devient un déclencheur daté.** En décembre 2026, l'outil d'exécution de code hébergé par Anthropic n'est pas proposé avec l'API Messages sur Bedrock. Un ADR qui choisit pour cette raison une sandbox maison ajoute donc : « à revoir le 1er mars, ou dès que Bedrock propose cette fonction ». Sans cette ligne, l'équipe peut entretenir pendant des années une solution maison devenue inutile, et aucune de ses mesures ne l'avertit.
+**Si tu écartes une option parce qu'une fonction manque, écris la date où tu revérifieras.** En décembre 2026, l'outil d'exécution de code hébergé par Anthropic n'est pas proposé avec l'API Messages sur Bedrock. Un ADR qui choisit pour cette raison une sandbox maison ajoute donc : « à revoir le 1er mars, ou dès que Bedrock propose cette fonction ». Sans cette ligne, l'équipe peut entretenir pendant des années une solution maison devenue inutile, et aucune de ses mesures ne l'avertit.
 
 ## Pièges d'examen
 
@@ -308,14 +309,14 @@ Pour un modèle public, Anthropic annonce le retrait au moins 60 jours avant. Ce
 
 | À savoir | Règle |
 |---|---|
-| ADR | Une décision par fichier, dans le dépôt. On ne la réécrit pas : une nouvelle la remplace, et l'ancienne change de statut |
+| ADR (fiche de décision) | Une décision par fichier, dans le dépôt. On ne la réécrit pas : une nouvelle la remplace, et l'ancienne change de statut |
 | Contrainte ignorée | Écris une ligne par partie prenante, puis cherche où l'ADR y répond |
-| Contrainte ferme violée | Change la décision, n'ajoute pas une note |
+| Contrainte ferme (loi, contrat) violée | Change la décision, n'ajoute pas une note |
 | Compromis | Il est certain. Écris le gain et la perte, pour qui, avec un ordre de grandeur |
-| Risque résiduel | Il nomme l'événement, son effet, sa limite, sa détection et la personne qui l'accepte |
-| Certitude | Chaque affirmation est imposée, mesurée ou supposée |
-| Preuve | Jeu de test, version, date, nombre de cas, intervalle de confiance |
-| Réouverture | Retrait annoncé, prix qui change, fonction nouvelle sur la plateforme, seuil franchi, règle qui change, autonomie en hausse. Chaque déclencheur a un responsable et une fréquence |
-| Option écartée faute de fonction | Elle devient un déclencheur daté |
+| Risque résiduel | Il nomme l'événement, son effet, ce qui le limite, ce qui le détecte et la personne qui l'accepte |
+| Certitude | Dis si chaque affirmation est imposée par le code, mesurée par un test ou supposée |
+| Preuve | Donne le jeu de test, la version, la date, le nombre de cas et l'intervalle de confiance |
+| Réouverture | Revois l'ADR à ces signaux : retrait annoncé, prix ou règle qui change, fonction nouvelle sur la plateforme, seuil franchi, autonomie en hausse. Chacun a un responsable et une fréquence |
+| Option écartée parce qu'une fonction manque | Écris la date où tu vérifieras si la fonction est arrivée |
 
-**Le réflexe** : devant un ADR, cherche la partie prenante qu'on n'entend pas.
+**Le réflexe** : devant un ADR, cherche la partie prenante dont la page ne parle pas.

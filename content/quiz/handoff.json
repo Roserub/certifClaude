@@ -26,7 +26,7 @@
   },
   {
    "q": "Pourquoi noter les réglages de cache dans un dossier de handoff ?",
-   "a": "Une valeur variable placée avant le breakpoint fait perdre le cache à chaque requête, sans aucune erreur : seule la facture monte. On note la place du breakpoint, la durée (5 minutes ou 1 heure) et le taux de lecture normal."
+   "a": "Une valeur variable placée avant le breakpoint fait perdre le cache à chaque requête. En général, aucune erreur ne s'affiche : seule la facture monte. On note la place du breakpoint, la durée (5 minutes ou 1 heure) et le taux de lecture normal."
   },
   {
    "q": "Au nom de qui mettre les accès d'un système que l'on transmet ?",
