@@ -81,7 +81,7 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
 const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
 /* ---------- Sommaire ---------- */
-const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['auto-evaluation', 'Auto-évaluation du site']];
+const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['progression', 'Progression'], ['auto-evaluation', 'Auto-évaluation du site']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
   side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
@@ -156,7 +156,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
 const tpl = (id) => document.getElementById(id)?.content.cloneNode(true);
 const page = (html, wide) => { main.replaceChildren(h(`<div class="page${wide ? ' wide' : ''}">${html}</div>`)); const p = main.firstElementChild; banner(p); return p; };
 /* Tête des pages hors modules : un pan de mur, le titre et quelques enseignes qui grésillent quand on les touche. */
-const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
+const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], progression: ['base', 'drapeau', 'graphe'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
 function banner(p) {
   const t = MURS[route()[0] === 'm' ? PALACE : route()[0]], h1 = $(':scope > h1', p); if (!t || !h1) return;
   const crumb = h1.previousElementSibling, lead = h1.nextElementSibling?.tagName === 'P' ? h1.nextElementSibling : null, b = h(`<div class="tete mur-b${p.classList.contains('wide') ? '' : ' etroit'}"><div></div><div class="neons">${t.map((x) => `<button tabindex="-1" aria-hidden="true" data-sfx="flip">${signe(x)}</button>`).join('')}</div></div>`).firstElementChild;
@@ -292,6 +292,30 @@ let CITE = null, accueil = null;
 let montreHotel = null, envoi = false, souris = null;
 addEventListener('pointerdown', (e) => { souris = [e.clientX, e.clientY]; }, true);
 document.addEventListener('click', (e) => { if (S.hotel || !montreHotel || e.ctrlKey || e.metaKey || e.shiftKey) return; if (e.target.closest?.('a[href^="#/m/"]')) { e.preventDefault(); closeMenu(); montreHotel(); } });
+/* ---------- Progression : exporter, importer, effacer ----------
+   Le même bloc sert en bas de l'accueil et sur sa page, ouverte depuis le menu. « redessine » repeint la page qui le porte. */
+const GARDEE = 'Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.';
+function blocProgression(redessine) {
+  const el = h(`<div><p class="row"><button class="btn sm" data-a="exp">Exporter</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="copie" hidden><label>Sur l'autre appareil, touche Importer et colle ce texte.<textarea rows="4" readonly spellcheck="false" style="width:100%;margin:.6rem 0"></textarea></label><p class="row"><button class="btn sm pri" data-a="copier">Copier</button><span role="status"></span></p>${FRAMED ? '' : '<div class="plus" hidden><p class="row">Tu peux aussi l’exporter en fichier.<button class="btn sm ghost" data-a="fic">Télécharger le fichier</button></p></div>'}</div><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p></div>`).firstElementChild;
+  let sur = false; const msg = (t) => { $('#msg', main).textContent = t; };
+  const charge = (text) => { try { const j = JSON.parse(text); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); save(); redessine(); msg('Progression importée.'); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } catch { msg("Ce texte n'est pas une progression de ce site. Copie-la de nouveau, ou choisis le fichier certif-claude-progression.json."); } };
+  /* La progression en texte, copiée d'office. « Texte copié » ne s'écrit que si le presse-papiers l'a reçue ; sinon rien, et le texte reste sélectionné. */
+  const copier = async () => { const t = $('#copie textarea', el), ok = $('#copie [role=status]', el); ok.textContent = ''; t.value = JSON.stringify(S);
+    try { await navigator.clipboard.writeText(t.value); } catch { t.select(); if (!document.execCommand('copy')) return; }
+    ok.textContent = 'Texte copié.'; };
+  let plus; el.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'), a = b?.dataset.a;
+    /* Le fichier n'est proposé qu'après quelques secondes : on copie d'abord. */
+    if (a === 'exp') { const c = $('#copie', el), f = $('.plus', c); $('#paste', el).hidden = true; c.hidden = false; msg(''); copier(); clearTimeout(plus); if (f) plus = setTimeout(() => { f.hidden = false; }, 5000); c.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }
+    if (a === 'copier') copier();
+    if (a === 'fic') { const u = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = 'certif-claude-progression.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2e3); msg('Fichier exporté.'); }
+    if (a === 'imp') { $('#copie', el).hidden = true; $('#paste', el).hidden = false; $('#paste textarea', el).focus(); }
+    if (a === 'file') $('input[type=file]', el).click();
+    if (a === 'load') charge($('#paste textarea', el).value);
+    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe }); save(); sur = false; redessine(); msg('Tout est éteint.'); } } });
+  const f = $('input[type=file]', el); f.onchange = async () => charge(await f.files[0].text());
+  return el;
+}
+function progres() { const p = page(`<h1>Ta progression</h1><p>${GARDEE}</p><div id="prog"></div>`); $('#prog', p).replaceWith(blocProgression(render)); }
 function home() {
   main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Bâtiment précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Bâtiment suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
@@ -314,25 +338,9 @@ function home() {
       <a class="jouet" href="#/examens-blancs">${signe('sablier', { c: 'turq' })}<b>Examen blanc</b><span>${S.exams.length ? `Meilleur score : ${pct(Math.max(...S.exams.map((r) => r.g / r.n)))}` : '70 questions, 120 minutes, en anglais'}</span></a>
       ${[['examen', 'boussole', 'orange', "L'examen en clair", 'Le format, le seuil et tes deux heures'], ['fiches', 'liste', 'turq', 'Fiches de révision', 'Une par leçon, à relire la veille'], ['glossaire', 'livre', 'violet', 'Glossaire', "Les mots de l'examen, expliqués"]].map(([k, n, c, t, d]) => `<a class="jouet" href="#/${k}">${signe(n, { c })}<b>${t}</b><span>${d}</span></a>`).join('')}</div></div>
     <h2>Les quartiers</h2><div class="quartiers">${D.parts.map((x) => { const ms = x.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; return `<details data-q="${x.id}"${ouverts.has(x.id) ? ' open' : ''}><summary><b>${e(x.title)}</b><small>${e(x.intro)}</small><span class="rangee" aria-hidden="true">${ms.map(batisse).join('')}</span>${((l) => `<span class="mini" style="--k:${Math.ceil(l.length / 5)}" title="${fenetres(l.filter(Boolean).length)} sur ${l.length}">${[...l].sort((a, b) => b - a).map((y) => `<i${y ? ' class="on"' : ''}></i>`).join('')}</span>`)(ms.flatMap(lights))}</summary><ul>${ms.map((m) => `<li><a class="${lights(m).some(Boolean) ? '' : 'eteint'}" href="#/m/${m}">${batisse(m)}<span>${e(D.mods[m].t)}</span>${mini(m)}</a></li>`).join('')}</ul></details>`; }).join('')}</div>
-    <h2>Ta progression</h2><p>Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.</p>
-    <p class="row"><button class="btn sm" data-a="exp">Exporter</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="copie" hidden><label>Sur l'autre appareil, touche Importer et colle ce texte.<textarea rows="4" readonly spellcheck="false" style="width:100%;margin:.6rem 0"></textarea></label><p class="row"><button class="btn sm pri" data-a="copier">Copier</button><span role="status"></span></p>${FRAMED ? '' : '<div class="plus" hidden><p class="row">Tu peux aussi l’exporter en fichier.<button class="btn sm ghost" data-a="fic">Télécharger le fichier</button></p></div>'}</div><div id="paste" hidden><label>Colle ici une progression copiée, ou <button class="btn sm" data-a="file">choisis un fichier</button><textarea rows="4" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><button class="btn sm pri" data-a="load">Charger</button></div><p role="status" class="crumb" id="msg"></p>${INSTALL.bouton()}${FOOT}`;
-    INSTALL.branche($('#inst', bas)); const f = $('input[type=file]', bas); f.onchange = async () => charge(await f.files[0].text()); peins(bas);
+    <h2>Ta progression</h2><p>${GARDEE}</p><div id="prog"></div>${INSTALL.bouton()}${FOOT}`;
+    $('#prog', bas).replaceWith(blocProgression(() => accueil())); INSTALL.branche($('#inst', bas)); peins(bas);
   }
-  let sur = false; const msg = (t) => { $('#msg', bas).textContent = t; };
-  const charge = (text) => { try { const j = JSON.parse(text); if (j.v !== 1 || typeof j.q !== 'object') throw 0; S = Object.assign(blank(), j); save(); accueil(); msg('Progression importée.'); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } catch { msg("Ce texte n'est pas une progression de ce site. Copie-la de nouveau, ou choisis le fichier certif-claude-progression.json."); } };
-  /* La progression en texte, copiée d'office. « Texte copié » ne s'écrit que si le presse-papiers l'a reçue ; sinon rien, et le texte reste sélectionné. */
-  const copier = async () => { const t = $('#copie textarea', bas), ok = $('#copie [role=status]', bas); ok.textContent = ''; t.value = JSON.stringify(S);
-    try { await navigator.clipboard.writeText(t.value); } catch { t.select(); if (!document.execCommand('copy')) return; }
-    ok.textContent = 'Texte copié.'; };
-  let plus; bas.addEventListener('click', (ev) => { const b = ev.target.closest('[data-a]'), a = b?.dataset.a;
-    /* Le fichier n'est proposé qu'après quelques secondes : on copie d'abord. */
-    if (a === 'exp') { const c = $('#copie', bas), f = $('.plus', c); $('#paste', bas).hidden = true; c.hidden = false; msg(''); copier(); clearTimeout(plus); if (f) plus = setTimeout(() => { f.hidden = false; }, 5000); c.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }
-    if (a === 'copier') copier();
-    if (a === 'fic') { const u = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })), l = document.createElement('a'); l.href = u; l.download = 'certif-claude-progression.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2e3); msg('Fichier exporté.'); }
-    if (a === 'imp') { $('#copie', bas).hidden = true; $('#paste', bas).hidden = false; $('#paste textarea', bas).focus(); }
-    if (a === 'file') $('input[type=file]', bas).click();
-    if (a === 'load') charge($('#paste textarea', bas).value);
-    if (a === 'rst') { if (!sur) { sur = true; b.textContent = 'Confirmer : tout éteindre'; } else { S = Object.assign(blank(), { filter: S.filter, lang: S.lang, langSe: S.langSe }); save(); sur = false; accueil(); msg('Tout est éteint.'); } } });
   tete(); plancher(); accueil = () => { tete(); plancher(); secteur(); lumiere(); drawSide(); CITE?.maj(); if (CITE) CITE.va(LIEUX.indexOf(etape())); };
   secteur(); reveal(); let parti = false;
   const range = () => { if (!guide) return; guide.remove(); guide = null; removeEventListener('pointerdown', range, true); };
@@ -940,7 +948,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
