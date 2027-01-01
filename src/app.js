@@ -89,7 +89,7 @@ function drawSide() {
     <p class="seg-t" id="seg-lang">Langue des questions</p>
     ${choixLangue('data-lang', S.lang, 'seg-lang')}
     ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    <button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!(S.nuit && S.lune)}"${S.lune ? '' : ' disabled'}><span>Garder la nuit<small>${S.lune ? 'Tes lumières restent allumées' : 'À gagner : la moitié de la ville rallumée'}</small></span><i aria-hidden="true"></i></button><hr>
+    ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}<hr>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
       return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
