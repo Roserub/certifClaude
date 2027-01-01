@@ -77,7 +77,7 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux quartiers, la rue s’ouvre sur un espace (`src/espaces.js` : rivière, parc, marché, port, camping, étang, alpage, plage, terrain de basket), qui s’allume avec le quartier qu’il termine. Le ciel suit la progression : nuit jusque vers 20 %, plein crépuscule à 100 %. À partir de 50 %, un bouton lune permet de garder la nuit (`S.nuit`), et une annonce le dit une fois. La taille de chaque bâtiment est dans la table à la fin de `batiments-lecons.js`.
 
-**Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
+**Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. La nuit, un bâtiment sur deux environ garde quand même un tout petit point de lumière, pour donner envie d'aller voir : les yeux du chat, la balise du phare, les points de la grande roue, la partie bleue de l'aéroport. La liste est à la fin de `batiments-lecons.js`. Elle reste minuscule et n'est pas sur tous : un bâtiment gagné doit toujours se voir bien davantage.
 
 **Hors de la ville, un bâtiment éteint se voit au clair de lune** (`lune`, dans `photo` de `src/batiments.js`) : il garde ses couleurs, mates et refroidies, ses vitres reflètent le ciel et un trait sombre le détache du décor. Rien n'y brille ; un halo froid seulement derrière lui en haut d'une leçon (`.d-bat.nuit`). La ville n'est pas concernée.
 
