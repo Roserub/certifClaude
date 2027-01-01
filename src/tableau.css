@@ -103,8 +103,9 @@
 /* En bas d'une leçon : les cours conseillés par sa vidéo, une petite rue de bâtiments. Un cours fini est cerclé de lumière. */
 .plus-loin{margin:2.8rem 0 1.6rem}.plus-loin h2{margin:0 0 1rem}.plus-loin>div{display:flex;gap:clamp(.5rem,2vw,1.4rem)}
 .plus-loin a{flex:1 1 0;min-width:0;max-width:16rem;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:#1b0d38;color:var(--ink);text-decoration:none;box-shadow:0 14px 34px -16px #000,0 0 0 1px #ffffff1f;transition:translate .2s}
-.plus-loin a:hover,.plus-loin a:focus-visible{translate:0 -4px;box-shadow:0 18px 38px -16px #000,0 0 0 2px var(--lampe)}
 .plus-loin a.fini{box-shadow:0 0 0 2px var(--lampe),0 0 26px -2px rgb(255 160 90/.55)}
+/* Le survol soulève sans dorer : le cercle doré veut dire « fini ». */
+@media(hover:hover){.plus-loin a:hover{translate:0 -4px}.plus-loin a:not(.fini):hover{box-shadow:0 18px 38px -16px #000,0 0 0 2px var(--violet)}}
 .plus-loin a>span{display:flex;justify-content:center;align-items:flex-end;height:230px;padding:10px 8px 20px}.plus-loin img{max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;min-height:0}
 .plus-loin b{padding:.65rem .6rem .75rem;text-align:center;font-size:.98rem;line-height:1.25;overflow-wrap:break-word}
 @media(max-width:700px){.plus-loin a>span{height:150px;padding-inline:4px}.plus-loin b{padding-inline:.3rem;font-size:.8rem}}

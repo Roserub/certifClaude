@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="b51c8173015a">
+<meta name="version" content="20afefe375cb">
 <meta name="donnees" content="m-deux-examens:7e56a553a3f7 m-intro:b905348295c9 m-modeles:78a01145f682 m-messages-api:b63c42634902 m-tool-use:cd50cc802870 m-mcp-bases:67cf1b521c9c m-claude-code-bases:e0245cdf665a m-sdk-managed-agents:16256c75d1fe m-prompts:30d13081d953 m-contexte-memoire:441d960e20c3 m-prompt-caching:9d7ad8787318 m-decouverte-progressive:e26f49755e52 m-choix-modele-effort:23e5b4c04294 m-delegation:32da9796720a m-patterns:72f19caeca68 m-multi-agents:5c25c608fdc0 m-surfaces-runtimes:8c991ad15af5 m-architecture-valeur:21ff9cb6e10b m-connexions:1ec103267f0f m-rag:608cbebfab8d m-ancrage:74093e5d816d m-outils-moindre-privilege:9e106404fc99 m-identite-secrets:0c51967e2662 m-fiabilite:5c3230b835fd m-execution-durable:3361aa5ed80a m-debit-capacite:3afd6edc801c m-latence:f2b5f8c45fd3 m-cout:bc133b4260b3 m-mcp-production:679417be4e92 m-evals:d1933a6cdf91 m-juge-llm:b9819d0af982 m-experiences:39f9bb2a1760 m-changements:b27e658f3972 m-migration-modele:e5c16d190dca m-telemetrie:292ea481b084 m-monitoring:fa628976d35a m-diagnostic:629e76a78795 m-incidents:3769f8e5a745 m-injection-menaces:da702c361b3d m-garde-fous:2f8b639eb3ab m-hitl:47af657ed41a m-risques:d87ded103aa3 m-conformite:b46488bbf58d m-biais:87b7b0e379ff m-exigences-sla:f967e2370c93 m-adr:94c1b69a18b4 m-handoff:2bf9ae5c6b37 m-config-entreprise:fcec24a102ee m-plugins-distribution:3dbdf0ca5b5b m-flotte-parallele:c8163e02086f m-revue-responsabilite:59c6aa108693 m-sans-surveillance:36fd7f755950 examens:eabb3485783f cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -818,8 +818,9 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 /* En bas d'une leçon : les cours conseillés par sa vidéo, une petite rue de bâtiments. Un cours fini est cerclé de lumière. */
 .plus-loin{margin:2.8rem 0 1.6rem}.plus-loin h2{margin:0 0 1rem}.plus-loin>div{display:flex;gap:clamp(.5rem,2vw,1.4rem)}
 .plus-loin a{flex:1 1 0;min-width:0;max-width:16rem;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:#1b0d38;color:var(--ink);text-decoration:none;box-shadow:0 14px 34px -16px #000,0 0 0 1px #ffffff1f;transition:translate .2s}
-.plus-loin a:hover,.plus-loin a:focus-visible{translate:0 -4px;box-shadow:0 18px 38px -16px #000,0 0 0 2px var(--lampe)}
 .plus-loin a.fini{box-shadow:0 0 0 2px var(--lampe),0 0 26px -2px rgb(255 160 90/.55)}
+/* Le survol soulève sans dorer : le cercle doré veut dire « fini ». */
+@media(hover:hover){.plus-loin a:hover{translate:0 -4px}.plus-loin a:not(.fini):hover{box-shadow:0 18px 38px -16px #000,0 0 0 2px var(--violet)}}
 .plus-loin a>span{display:flex;justify-content:center;align-items:flex-end;height:230px;padding:10px 8px 20px}.plus-loin img{max-width:100%;max-height:100%;width:auto;height:auto;min-width:0;min-height:0}
 .plus-loin b{padding:.65rem .6rem .75rem;text-align:center;font-size:.98rem;line-height:1.25;overflow-wrap:break-word}
 @media(max-width:700px){.plus-loin a>span{height:150px;padding-inline:4px}.plus-loin b{padding-inline:.3rem;font-size:.8rem}}
