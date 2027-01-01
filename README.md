@@ -29,7 +29,7 @@ Fait par Claude, pour Claude, avec Claude. Relu (vite fait) par [Corentin Ghysel
 | `content/scenes/` | Schéma animé de chaque module : enseignes, tubes, lumières et écran |
 | `content/textes/` | Cartes, portes, indices, moqueries et bravos de chaque module ; `lien` et `voir` (objet à toucher de chaque partie) |
 | `content/exams/` | Examens blancs |
-| `content/pages/` | Pages « L'examen en clair » et « Auto-évaluation » |
+| `content/pages/` | Page « L'examen en clair » |
 | `content/videos/` | Leçons en vidéo : texte dit, images et repères (`<id>.json`), heure de chaque mot (`<id>-homme.mots.json` ou `<id>-femme.mots.json`) ; les voix sont dans `videos/` |
 | `content/blueprint.json` | Domaines, poids et objectifs des guides officiels |
 | `content/terms.json` | Vocabulaire imposé |
