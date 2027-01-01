@@ -126,7 +126,9 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 /* Fin d'un bâtiment : le menu en avant, rejouer en dessous. */
 .fin-acts{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:.7rem}.fin-acts>[data-z],.fin-acts>a:only-of-type{grid-column:1/-1}.suite>.fin{margin-top:1.4rem;padding-bottom:1.4rem;border-bottom:1px solid var(--line);scroll-margin:calc(var(--haut) + .5rem) 0 calc(var(--bas,0px) + .5rem)}
 .verdict{border-left:0;border-radius:16px;padding:1.1rem 1.3rem;background:var(--surface);margin:1.2rem 0}.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
-.tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{border-top:1px solid var(--line);padding:1.8rem 0}#cor .q-s{font-size:1.12rem}
+.tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{padding-top:.6rem}#cor .q-s{font-size:1.12rem}
+#cor{border-bottom:1px solid var(--line)}.cq{border-top:1px solid var(--line)}.cq>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .9rem;align-items:center;min-height:64px;padding:.65rem .3rem}.cq>summary:hover{background:rgb(180 146 255/.1)}.cq>summary::after{content:"";width:.5rem;height:.5rem;margin-right:.3rem;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.cq>summary i{font-style:normal;font-size:.92rem;margin-left:.7rem;color:var(--ink-2)}.cq.ko>summary i{color:var(--bad)}.cq.ko>summary .dot{box-shadow:inset 0 0 0 1.5px var(--bad)}.cq-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;color:var(--ink-2);font-size:.97rem;line-height:1.4}
+.cq[open]>summary{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:5;background:var(--bg);min-height:52px}.cq[open]>summary::after{transform:translateY(2px) rotate(225deg)}.cq[open] .cq-t{display:none}.cq-bas{margin:1.2rem 0 1.6rem}.cq .q-h b:empty{display:none}
 
 /* Cartes à retourner et portes */
 #flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));gap:1rem;perspective:1600px}
