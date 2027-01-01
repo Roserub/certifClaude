@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="73b7e10d9d68">
+<meta name="version" content="a9745aafef29">
 <meta name="donnees" content="m-deux-examens:cc6f23e8428b m-intro:967ffc712f3f m-modeles:9df48260c6c1 m-messages-api:ef458b7dbc99 m-tool-use:1b3faa715533 m-mcp-bases:e3416f2ff58a m-claude-code-bases:96872f64e747 m-sdk-managed-agents:5d85aa79c95f m-prompts:a34a24978022 m-contexte-memoire:34e0a1417b37 m-prompt-caching:19bfd2d1670e m-decouverte-progressive:cb57a411f38d m-choix-modele-effort:d5ead7ca9e12 m-delegation:e0c82812e169 m-patterns:86d5971b6055 m-multi-agents:d70f8afe98f6 m-surfaces-runtimes:c4e262d592f1 m-architecture-valeur:7f7ab5839b05 m-connexions:545b04668bb1 m-rag:96080bf4a8f0 m-ancrage:1f123edd3a03 m-outils-moindre-privilege:827f72322af6 m-identite-secrets:6d526d003b07 m-fiabilite:69309f7a2a27 m-execution-durable:46ccd1bac89f m-debit-capacite:8eaeaae3b9fc m-latence:b847e7dc333b m-cout:d3c90d148b17 m-mcp-production:042754be13d7 m-evals:e4b4ec5e85ba m-juge-llm:a58246c93353 m-experiences:08f0fad11e3d m-changements:fadbc6997e96 m-migration-modele:ee4c74d708f2 m-telemetrie:fd79c6d18d1a m-monitoring:75d3ec93da7e m-diagnostic:75528ff02ad0 m-incidents:faf776668b8d m-injection-menaces:688f0508496b m-garde-fous:cb132b3e8a25 m-hitl:69e2a56facd5 m-risques:5d363698abfe m-conformite:b0bb4fab0ba2 m-biais:435df4da76e1 m-exigences-sla:726acf639ef3 m-adr:a91b04fa30e1 m-handoff:52ec5a8cf32e m-config-entreprise:f021ad484514 m-plugins-distribution:1a1b8fbf4233 m-flotte-parallele:034a7c0527bc m-revue-responsabilite:b6e140249e8a m-sans-surveillance:80d8f9aad8d8 examens:60bf400500ae cartes:93aad40e8517 glossaire:487b0ff57e91 palace:76be866fb1ab sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371 lancement:dab09576d6a5">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -159,7 +159,7 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .entre{animation:entre .42s cubic-bezier(.2,.9,.3,1) backwards}@keyframes entre{from{opacity:0;transform:translateY(16px)}}.secoue{animation:secoue .42s}@keyframes secoue{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .fin{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem 1.8rem;align-items:center}.fin>.neon{width:clamp(90px,12vw,150px);height:auto}.fin h3,.fin h1{margin:0 0 .5rem}.fin h3{font-size:clamp(1.6rem,3vw,2.4rem)}
 /* Fin d'un bâtiment : le menu en avant, rejouer en dessous. */
-.fin-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:max-content;max-width:100%;gap:.7rem}.fin-acts>a:only-of-type{grid-column:1/-1}.suite>.fin{margin-top:1.4rem;padding-bottom:1.4rem;border-bottom:1px solid var(--line);scroll-margin:calc(var(--haut) + .5rem) 0 calc(var(--bas,0px) + .5rem)}
+.fin-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:max-content;max-width:100%;gap:.7rem}.suite>.fin{margin-top:1.4rem;padding-bottom:1.4rem;border-bottom:1px solid var(--line);scroll-margin:calc(var(--haut) + .5rem) 0 calc(var(--bas,0px) + .5rem)}
 .verdict{border-left:0;border-radius:16px;padding:1.1rem 1.3rem;background:var(--surface);margin:1.2rem 0}.conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .tk{margin:.9rem 0 .2rem}.tk span{color:var(--ink-2)}#cor .q{padding-top:.6rem}#cor .q-s{font-size:var(--t4)}
 #cor{border-bottom:1px solid var(--line)}.cq{border-top:1px solid var(--line)}.cq>summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .9rem;align-items:center;min-height:64px;padding:.65rem .3rem}.cq>summary:hover{background:rgb(180 146 255/.1)}.cq>summary::after{content:"";width:.5rem;height:.5rem;margin-right:.3rem;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.cq>summary i{font-style:normal;font-size:var(--t2);margin-left:.7rem;color:var(--ink-2)}.cq.ko>summary i{color:var(--bad)}.cq.ko>summary .dot{box-shadow:inset 0 0 0 1.5px var(--bad)}.cq-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;color:var(--ink-2);font-size:var(--t3);line-height:1.4}
@@ -4883,13 +4883,13 @@ document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(ren
 const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
 function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
-  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0, vue = null, attente = 0;
+  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], on = false, idx = 0, vue = null, attente = 0;
   /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
   const entamees = new Map();
   /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
   const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
+  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : S.q[q.id]?.last === 1 ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
   const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
     let el = entamees.get(q.id);
@@ -4920,8 +4920,7 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
     }
     const el = box.firstElementChild; suivre(el); if (el.getBoundingClientRect().top > innerHeight * 0.65) glisse(facade); };
   const finish = (dessous) => { vise?.(-1); vue = null; if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
-    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button><button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
-    $('[data-z]', f).onclick = () => { again = true; entamees.clear(); line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
     $('[data-v]', f).onclick = () => { revoir(0); suivre(box.firstElementChild); };
     end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
