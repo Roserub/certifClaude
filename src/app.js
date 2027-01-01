@@ -409,13 +409,13 @@ document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(ren
 const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. Toucher une fenêtre de la façade y mène tout droit. */
 function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
-  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0, vue = null, attente = 0;
+  const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], on = false, idx = 0, vue = null, attente = 0;
   /* Les questions commencées et pas finies : on les retrouve comme on les a laissées, essais compris. */
   const entamees = new Map();
   /* La file reprend à la fenêtre k et continue dans l'ordre des fenêtres. */
   const depuis = (k) => { const rang = (q) => (qs.indexOf(q) - k + qs.length) % qs.length; line.sort((a, b) => rang(a) - rang(b)); };
   box.addEventListener('click', (ev) => { if (!on && ev.target.closest('.opt')) { on = true; sfx('quiz-start', { mode: 'module', total: line.length }); } }, true);
-  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : again ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
+  const titre = (q) => (S.q[q.id]?.last === 0 ? 'Elle revient' : S.q[q.id]?.last === 1 ? 'On rejoue' : line.length > 1 ? `Encore ${fenetres(line.length)}` : 'La dernière fenêtre');
   const pose = (q, el) => { clearTimeout(attente); end?.rejoue?.(); vise?.(qs.indexOf(q)); vue = q; el.classList.add('entre'); box.replaceChildren(el); if (on) { sfx('question', { index: ++idx }); suivre(el); } };
   const show = () => { const q = line[0]; if (!q) return finish(); const k = qs.indexOf(q);
     let el = entamees.get(q.id);
@@ -446,8 +446,7 @@ function deck(box, qs, { vise, essai, onDone, end, door, facade } = {}) {
     }
     const el = box.firstElementChild; suivre(el); if (el.getBoundingClientRect().top > innerHeight * 0.65) glisse(facade); };
   const finish = (dessous) => { vise?.(-1); vue = null; if (on) sfx('quiz-end', { score: qs.filter((q) => S.q[q.id]?.last).length / qs.length }); on = false;
-    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-z>Rejouer</button><button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
-    $('[data-z]', f).onclick = () => { again = true; entamees.clear(); line = shuffle(qs, Date.now() % 1e6).map((i) => qs[i]); idx = 0; show(); suivre(box.firstElementChild); };
+    const f = h(`<div class="q fin entre">${end?.signe || signe('trophee')}<div><h3>Tout est allumé</h3><p>${end?.text || ''}</p><div class="fin-acts">${end?.link || ''}<button class="btn" data-v data-sfx="suite">Revoir les fenêtres</button></div></div></div>`).firstElementChild;
     $('[data-v]', f).onclick = () => { revoir(0); suivre(box.firstElementChild); };
     end?.allume?.(f);
     if (dessous) { $('.suite', box).append(f); $('a', f)?.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); } else { box.replaceChildren(f); suivre(f); } };
