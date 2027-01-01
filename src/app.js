@@ -783,15 +783,19 @@ for (const k of ORDER) (D.cards[k] || []).forEach((c, i) => { (UNE[c.u] ??= []).
 const carte = (c, i, k) => { const [id, ...autres] = UNE[c.u]; for (const ancien of autres) { const a = S.cards[ancien]; if (!a) continue; if (!S.cards[id] || a.b > S.cards[id].b) S.cards[id] = a; delete S.cards[ancien]; } return { ...c, id, m: k }; };
 const allCards = (m) => { const l = (m ? [m] : ORDER.filter(inFilter)).flatMap((k) => (D.cards[k] || []).map((c, i) => carte(c, i, k))); return [...new Map(l.map((c) => [c.id, c])).values()]; };
 const sue = (c) => S.cards[c.id]?.b > 0, aRevoir = (c) => S.cards[c.id]?.due <= Date.now();
+/* Une série reste courte : vingt cartes d'un coup lassent. */
+const SERIE = 10;
+/* Les cartes d'un bâtiment qui attendent : jamais jouées, ratées, ou arrivées à échéance. */
+const restantes = (m) => allCards(m).filter((c) => !(S.cards[c.id]?.due > Date.now())).length;
 /* La série proposée : les cartes à revoir, puis des nouvelles, prises dans les leçons déjà ouvertes et ensuite à la suite du cours.
    L'ordre ne change que d'un jour à l'autre : la carte montrée sur le paquet est bien la première de la série. */
 function proposee() {
   const all = allCards(), jour = new Date().toDateString(), ordre = (a, b) => hash(a.id + jour) - hash(b.id + jour);
   const l = ORDER.filter(inFilter), k = Math.max(0, l.indexOf(next())), suite = [...l.slice(k), ...l.slice(0, k)], ouvert = (m) => S.read[m] || D.quiz[m].some((q) => S.q[q.id]);
   const rang = (c) => (ouvert(c.m) ? 0 : 1 + suite.indexOf(c.m));
-  const dues = all.filter(aRevoir).sort(ordre).slice(0, 20), neuves = all.filter((c) => !S.cards[c.id]).sort((a, b) => rang(a) - rang(b) || ordre(a, b)).slice(0, 20 - dues.length);
+  const dues = all.filter(aRevoir).sort(ordre).slice(0, SERIE), neuves = all.filter((c) => !S.cards[c.id]).sort((a, b) => rang(a) - rang(b) || ordre(a, b)).slice(0, SERIE - dues.length);
   /* Plus rien à revoir ni à découvrir : on reprend celles qui reviendraient le plus tôt. */
-  return { list: dues.length + neuves.length ? [...dues, ...neuves] : all.sort((a, b) => S.cards[a.id].due - S.cards[b.id].due || ordre(a, b)).slice(0, 20), dues: dues.length, neuves: neuves.length };
+  return { list: dues.length + neuves.length ? [...dues, ...neuves] : all.sort((a, b) => S.cards[a.id].due - S.cards[b.id].due || ordre(a, b)).slice(0, SERIE), dues: dues.length, neuves: neuves.length };
 }
 /* L'immeuble d'une leçon vu de face : une fenêtre par carte, allumée quand la carte est sue. */
 const immeuble = (m, rangs) => `<span class="lot" style="--rangs:${rangs}"><span class="corps t${ORDER.indexOf(m) % 4}" aria-hidden="true">${allCards(m).map((c, k) => (sue(c) ? `<i class="on" style="--d:${k}"></i>` : '<i></i>')).join('')}</span></span>`;
@@ -813,7 +817,7 @@ function paquets() {
 }
 function flash(m) {
   if (m && D.mods[m]?.v) return location.replace('#/m/' + m);
-  const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]) : proposee().list; let i = 0, back = false, known = 0; const res = [];
+  const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, Math.min(SERIE, restantes(m) || SERIE)) : proposee().list; let i = 0, back = false, known = 0; const res = [];
   const ms = ORDER.filter((k) => inFilter(k) && D.cards[k]?.length), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
   const p = page(`<div class="fc-tete"><a class="retour" href="#/flashcards">Toutes les séries</a><h1>${m ? e(D.mods[m].t) : 'Ta série du jour'}</h1></div><div class="fc-suite" aria-hidden="true">${'<i></i>'.repeat(list.length)}</div><div id="f"></div>
     ${m ? `<section class="cartes"><h2>Les ${allCards(m).length} cartes de ce bâtiment</h2><p class="crumb">Touche une question pour voir sa réponse.</p>${allCards(m).map((c) => `<details data-c="${c.id}"><summary><i aria-hidden="true"></i><span>${c.q}</span></summary><p>${c.a}</p></details>`).join('')}</section>` : ''}`);
@@ -821,9 +825,10 @@ function flash(m) {
   const draw = () => {
     marque();
     if (i >= list.length) {
-      z.innerHTML = `<div class="q fin fc-fin entre">${m ? `<div class="bat" data-p="${D.mods[m].p}">${immeuble(m, hauteur([m]))}</div>` : signe('pile', { c: 'violet' })}<div><h3>${known === list.length ? 'Sans faute.' : 'Série finie.'}</h3><p>${pl(known, 'carte acquise', 'cartes acquises')} sur ${list.length}.</p><div class="row">${nx ? `<a class="btn pri" href="#/flashcards/${nx}">Bâtiment suivant</a>` : ''}<button class="btn${nx ? '' : ' pri'}" data-re>${m ? 'Rejouer' : 'Une autre série'}</button><a class="btn" href="#/flashcards">Toutes les séries</a>${m ? `<a class="btn" href="#/m/${m}">Voir la leçon</a>` : ''}</div></div></div>`;
-      $('[data-re]', z).onclick = () => { cleanup?.(); flash(m); scrollTo(0, 0); }; if (known === list.length) party(); ($('a.pri', z) || $('[data-re]', z)).focus({ preventScroll: true }); return; }
-    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà acquise</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" style="flex:1">À revoir</button><button class="btn pri" data-k="1" style="flex:1">Acquis</button><span class="crumb"><span class="au-clavier">Au clavier : 1 pour «&nbsp;à&nbsp;revoir&nbsp;», 2 pour «&nbsp;acquis&nbsp;».</span><span class="au-doigt">Ou glisse la carte : à droite «&nbsp;acquis&nbsp;», à gauche «&nbsp;à&nbsp;revoir&nbsp;».</span></span></div>` : ''}`;
+      const encore = m ? Math.min(SERIE, restantes(m)) : 0;
+      z.innerHTML = `<div class="q fin fc-fin entre">${m ? `<div class="bat" data-p="${D.mods[m].p}">${immeuble(m, hauteur([m]))}</div>` : signe('pile', { c: 'violet' })}<div><h3>${known === list.length ? 'Sans faute.' : 'Série finie.'}</h3><p>${pl(known, 'carte acquise', 'cartes acquises')} sur ${list.length}.</p><div class="row">${encore ? `<button class="btn pri" data-re>Encore ${pl(encore, 'carte')}</button>` : ''}${nx ? `<a class="btn${encore ? '' : ' pri'}" href="#/flashcards/${nx}">Bâtiment suivant</a>` : ''}${encore ? '' : `<button class="btn${nx ? '' : ' pri'}" data-re>${m ? 'Rejouer' : 'Une autre série'}</button>`}<a class="btn" href="#/flashcards">Toutes les séries</a>${m ? `<a class="btn" href="#/m/${m}">Voir la leçon</a>` : ''}</div></div></div>`;
+      $('[data-re]', z).onclick = () => { cleanup?.(); flash(m); scrollTo(0, 0); }; if (known === list.length) { const b = $('.fc-fin', z).getBoundingClientRect(); sfx('window'); CONFETTIS([[b.left + b.width / 2, b.top + 40]], 30); } $('.btn.pri', z).focus({ preventScroll: true }); return; }
+    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà acquise</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" data-sfx="none" style="flex:1">À revoir</button><button class="btn pri" data-k="1" data-sfx="none" style="flex:1">Acquis</button><span class="crumb"><span class="au-clavier">Au clavier : 1 pour «&nbsp;à&nbsp;revoir&nbsp;», 2 pour «&nbsp;acquis&nbsp;».</span><span class="au-doigt">Ou glisse la carte : à droite «&nbsp;acquis&nbsp;», à gauche «&nbsp;à&nbsp;revoir&nbsp;».</span></span></div>` : ''}`;
     glisser($('.fc button', z)); $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); $('.juge', z)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
   /* Toucher retourne la carte. Une fois retournée, on la pousse du doigt : à droite elle est sue, à gauche non. */
   const glisser = (carte) => {
@@ -833,7 +838,7 @@ function flash(m) {
     carte.onpointerup = carte.onpointercancel = (e) => { if (!pris) return; const dx = e.clientX - pris[0]; pris = null; carte.style.translate = carte.style.rotate = ''; delete carte.dataset.vers; if (glisse && e.type === 'pointerup' && Math.abs(dx) > 80) rate(dx > 0); };
     carte.onclick = () => { if (glisse) { glisse = false; return; } back = !back; sfx('flip'); draw(); };
   };
-  const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); res[i] = !!ok; if (ok) { known++; party($('.fc', z)); } i++; back = false; draw(); suivre(z); };
+  const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); res[i] = !!ok; if (ok) known++; sfx('suite'); i++; back = false; draw(); suivre(z); };
   const key = (ev) => { if (back && (ev.key === '1' || ev.key === '2')) rate(ev.key === '2'); }; addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key); draw();
 }
 
