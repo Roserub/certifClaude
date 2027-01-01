@@ -111,7 +111,7 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - Une leçon finit toujours par « Retour au menu ».
 
 **Nom** (1er janvier 2027)
-- Le site s'appelle **Claude City Certified**, « Claude City » sous l’icône (Corentin n’a pas voulu de « CC Certified »). Sur l'accueil : « RacletteMAXING pour tes certifications Claude », et juste dessous « Site indépendant, sans lien avec Anthropic ».
+- Le site s'appelle **Claude City Certified**, « Claude City » sous l’icône (Corentin n’a pas voulu de « CC Certified »). Pas de sous-titre sur l’accueil : Corentin l’a fait retirer, il gênait. « Sans lien avec Anthropic » reste en pied de page.
 - La clé de sauvegarde `certifclaude.v1`, l'adresse, le nom du dépôt et l'`id` du manifest (`/certifClaude/`) ne changent pas : sinon la progression se perd.
 
 **Logo**
