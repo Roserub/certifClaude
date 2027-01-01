@@ -159,19 +159,40 @@ const PLACES = {
   mur: [[112, 180, 420], [268, 250, 430], [440, 280, 440]], derriere: [[112, 180, 40], [268, 195, 84], [440, 215, 96]], meuble: [0, [262, 370, 24], [420, 470, 24]], robot: [0, [66, 118, 30], [110, 150, 30]], coin: [0, 0, [690, 110, 34]],
   affiche: [[112, 112, 372], [335, 138, 366], [560, 156, 372]], haut: [0, [130, 165, 400], [190, 190, 400]], loin: [0, [130, 190, 40], [160, 205, 36]], pres: [[112, 180, 40], [340, 190, 40], [390, 205, 36]], bout: [0, 0, [640, 210, 34]],
 };
-const HALL = { mur: 'cles', meuble: 'comptoir', haut: 'fenetre', coin: 'plante', bout: 'appareil' };
-function ambiance(gens, cadre) {
-  const tete = $('.tete', main), film = $('.video', main), dessin = (q, x = {}) => (TABLEAU.QUI[q] || TABLEAU.QUOI[q])(x), objet = (role) => { const x = HALL[role]; return x ? [dessin(x), PLACES[role]] : null; };
-  const [un, deux, trois] = gens.map(([o, x]) => dessin(o, x)), g = [objet('mur'), [un, PLACES.derriere], objet('meuble'), [dessin('robot'), PLACES.robot], objet('coin')], d = [cadre, objet('haut'), [trois, PLACES.loin], [deux, PLACES.pres], objet('bout')];
+/* Une pièce : ce qui est au mur, le meuble, et ce qui habille le côté droit et les coins. */
+const BAIE = [0, [130, 168, 78], [170, 180, 78]];
+const PIECES = {
+  hall: { mur: 'cles', meuble: 'comptoir', haut: 'fenetre', coin: 'plante', bout: 'appareil' },
+  bureau: { mur: 'codes', meuble: 'etabli', haut: ['etagere', [0, [130, 190, 410], [190, 220, 420]]], coin: 'plante', bout: ['baie', [0, 0, [640, 150, 78]]] },
+  serveurs: { mur: 'controle', meuble: 'pupitre', haut: ['baie', BAIE], coin: ['baie', [0, 0, [675, 140, 78]]], bout: ['baie', [0, 0, [640, 180, 78]]] },
+  coffre: { mur: 'casiers', meuble: 'garde', haut: ['porte', [0, [130, 200, 350], [190, 236, 350]]], bout: ['cloche', [0, 0, [640, 170, 34]]] },
+  cuisine: { mur: 'casseroles', meuble: 'fourneau', haut: 'horloge', coin: 'meules', bout: 'appareil' },
+  resto: { mur: ['horloge', [[112, 150, 420], [268, 180, 420], [440, 196, 420]]], meuble: 'table', haut: 'fenetre', coin: 'plante', bout: 'appareil' },
+  reunion: { mur: 'courbe', meuble: 'longue', haut: 'fenetre', coin: 'plante', bout: ['chevalet', [0, 0, [640, 190, 34]]] },
+};
+/* La pièce de chaque leçon : une de celles que montre sa vidéo, et jamais deux fois la même de suite. */
+const PIECE = Object.fromEntries(Object.entries({
+  resto: 'intro contexte-memoire architecture-valeur latence incidents', reunion: 'modeles decouverte-progressive delegation rag garde-fous conformite exigences-sla config-entreprise',
+  bureau: 'messages-api claude-code-bases prompts patterns surfaces-runtimes ancrage juge-llm migration-modele diagnostic risques adr flotte-parallele', cuisine: 'tool-use choix-modele-effort connexions cout experiences biais plugins-distribution',
+  serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
+}).flatMap(([p, l]) => l.split(' ').map((m) => [m, p])));
+/* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). Rien n'y bouge. */
+function ambiance(lieu, gens = [], cadre = null) {
+  const P = PIECES[lieu], tete = $('.tete', main), film = $('.video', main), dessin = (q, x = {}) => (TABLEAU.QUI[q] || TABLEAU.QUOI[q])(x), objet = (role) => { const x = P[role]; return x ? [dessin([x].flat()[0]), Array.isArray(x) ? x[1] : PLACES[role]] : null; };
+  const [un, deux, trois] = gens.map(([o, x]) => dessin(o, x)), robot = gens.length ? dessin('robot') : null, la = (x, place) => (x ? [x, place] : null);
+  const g = [objet('mur'), la(un, PLACES.derriere), objet('meuble'), la(robot, PLACES.robot), objet('coin')], d = [cadre, objet('haut'), la(trois, PLACES.loin), la(deux, PLACES.pres), objet('bout')];
   const cote = (c, l) => `<div class="a-cote ${c}">${l.filter(Boolean).map(([x, L], k) => `<div class="piece a-o" style="--k:${k};${L.map((y, t) => (y ? `--x${t}:${y[0]}px;--l${t}:${y[1]}px;--y${t}:${y[2]}px;--v${t}:block` : `--v${t}:none`)).join(';')}">${x}</div>`).join('')}</div>`;
-  const z = h(`<div class="ambiance"><div class="a-mur" aria-hidden="true">${cote('g', g)}${cote('d', d)}</div><div class="a-bas" aria-hidden="true">${[un, dessin('robot'), trois, deux].map((x, k) => `<div class="piece" style="--k:${k}">${x}</div>`).join('')}</div></div>`).firstElementChild;
+  /* Quand l'écran n'a pas de côtés, le mobilier se range sous la vidéo. */
+  const bas = gens.length ? [un, robot, trois, deux] : ['coin', 'meuble', 'mur'].map((r) => objet(r)?.[0]).filter(Boolean);
+  const z = h(`<div class="ambiance a-${lieu}${gens.length ? '' : ' meubles'}"><div class="a-mur" aria-hidden="true">${cote('g', g)}${cote('d', d)}</div><div class="a-bas" aria-hidden="true">${bas.map((x, k) => `<div class="piece" style="--k:${k}">${x}</div>`).join('')}</div></div>`).firstElementChild;
   tete.before(z); z.prepend(tete); $('.a-mur', z).after(film);
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {
   const plan = LECONS_BAT[id]; if (!plan) return;
   const p = BATIMENTS.photo(plan, part(id), 2);
-  $('.tete .neons', main).replaceWith(h(`<div class="bati-t"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
+  $('.tete', main).classList.add('a-bati');
+  $('.tete .neons', main).before(h(`<div class="bati-t"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
 }
 const FOOT = `<p class="foot">Site indépendant, <a href="https://github.com/Roserub/certifClaude" target="_blank" rel="noopener">open source</a>, sans lien avec Anthropic. Les questions sont originales : aucune ne vient d'un examen réel. Ta progression reste dans ce navigateur. Piano : Salamander Grand Piano d'Alexander Holm (CC BY 3.0). Musique des QCM : générée par IA avec Soundza. Voix des vidéos : générées par IA avec Qwen3-TTS.</p>`;
 
@@ -211,7 +232,7 @@ function palace() {
   const etatC = () => { zone.classList.toggle('on', !!S.hotel); $('h2', zone).textContent = S.hotel ? "L'hôtel est allumé" : "Allume l'hôtel"; $('.dit-c', zone).textContent = S.hotel ? 'Toutes ses fenêtres brillent aussi dans la ville.' : "Une seule question : elle allume toutes les fenêtres d'un coup, et elle ouvre les leçons."; };
   function demande() { let vu = false; pose.replaceChildren(question(QHOTEL, { label: 'La question de la maison', seed: (S.q[QHOTEL.id]?.n || 0) + 1, onTry: (ok) => { vu ||= ok; }, onDone: () => { if (vu) { S.hotel = 1; save(); etatC(); drawSide(); sortie(); sfx('window'); const r = $('.cliche', zone).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) glisse(zone); } else bouton('Réessayer'); } })); }
   etatC(); if (S.hotel) { sortie(); bouton('Rejouer la question'); } else demande();
-  ambiance([['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
+  ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
   const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[S.hotel ? 'La question' : "Allumer l'hôtel", () => glisse(zone)], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
   cleanup = () => film.arrete();
 }
@@ -398,7 +419,7 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  devanture(id); const V = D.videos?.[id]; const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
+  devanture(id); const V = D.videos?.[id]; if (V) ambiance(PIECE[id] || 'hall'); const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
     suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }

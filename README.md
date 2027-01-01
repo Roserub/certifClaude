@@ -76,7 +76,7 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
 
-**En haut de chaque leçon, son bâtiment** (`devanture`, `src/app.js`), le même qu'en ville, avec les fenêtres déjà gagnées : une image, rien ne bouge. La page de l'hôtel garde son hall, avec des personnages immobiles (`ambiance`).
+**Chaque leçon se passe dans une pièce de l'hôtel** : hall, bureau, salle des serveurs, coffre, cuisine, restaurant ou salle de réunion, derrière le titre et autour de la vidéo. `PIECE` (`src/app.js`) associe la leçon à sa pièce, `PIECES` dit ce qu'on y voit, les dessins sont dans `src/tableau.js` et les murs dans `src/tableau.css`. Au mur, à côté du titre, le bâtiment de la leçon avec les fenêtres déjà gagnées (`devanture`). Pas de personnages dans les leçons, et rien ne bouge. La page de l'hôtel garde son hall et ses hôtes, immobiles.
 
 **Les essais** restent en local (voir `.gitignore`). Ils sont dans `content/videos/exemples/` et `videos/exemples/`. `node tools/exemples.mjs` écrit `exemples-lecons.html`, qui montre les versions successives de deux leçons, selon [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md).
 
@@ -96,7 +96,7 @@ Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour
 
 Les quatre points que Corentin avait notés sont faits sur la branche `V2`, en attendant son avis :
 
-- [x] **Décor en haut de chaque leçon** : le bâtiment de la leçon, immobile, à la place des personnages.
+- [ ] **Décor en haut de chaque leçon** : la pièce de l'hôtel est revenue, avec le bâtiment de la leçon au mur. Des décors propres à chaque leçon, tirés de son bâtiment, sont à l'essai.
 - [ ] **Personnages des vidéos** : laissés comme sur le site en ligne ; Corentin les retirera au cas par cas.
 - [x] **Relief des bâtiments** : un flanc du côté du soleil sur leurs volumes (`flanc`, `src/batiments.js`).
 - [x] **Chargement** : la page passe de 10 Mo à 1 Mo, le reste arrive à la demande (`donnees/`), et les musiques ne sont plus prises d'avance sur forfait mobile.
