@@ -149,6 +149,8 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
   });
   el.addEventListener('keydown', (ev) => { if (!['ArrowDown', 'ArrowUp'].includes(ev.key) || !ev.target.closest('.opt')) return; ev.preventDefault(); const a = $$('.opt:not(:disabled)', el), i = a.indexOf(ev.target.closest('.opt')); a[(i + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length]?.focus(); });
   if (mode === 'review') { explique(); verdict(`<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`); }
+  /* Le temps est écoulé : la question est perdue, quoi qu'on ait déjà enclenché. */
+  el.expire = (titre) => { if (done) return; note(false); sfx('answer-wrong', { streak: S.run }); clot(false, titre, 'La question compte comme ratée. '); lumiere(); };
   barre(); return el;
 }
 
@@ -542,16 +544,30 @@ const PC = matchMedia('(min-width:1100px)'); let large = PC.matches; PC.addEvent
 /* Apparition au défilement */
 function reveal() { if (calm()) return; const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add('la'); io.unobserve(x.target); } }), { rootMargin: '0px 0px -6% 0px' }); $$('.flip,.porte,.jouet,a.bat', main).forEach((x) => { x.classList.add('rev'); io.observe(x); }); }
 /* Question surprise, n'importe où, n'importe quand */
-const JD = $('#jeu');
+const JD = $('#jeu'); let minuteur = 0;
+const TARD = ['Temps écoulé. La question est partie sans toi.', "Trop tard. 504 : ta réponse n'est jamais arrivée.", "Timeout. Et pas de retry cette fois.", 'Le chrono a gagné. Tu réfléchissais encore ?'];
+const arrete = () => { clearInterval(minuteur); minuteur = 0; };
+/* Le temps d'une question au hasard : la lire dans la langue affichée, puis y réfléchir (content/chrono.json). Serré exprès, jamais moins de 20 s ni plus de 60. */
+function duree(q) {
+  const en = S.lang === 'en' && q.en, texte = [en ? q.en.stem : q.stem, ...(en ? q.en.t : q.options.map((o) => o.t))].join(' ').replace(/<[^>]*>/g, ' ');
+  const lire = (texte.match(/\S*[\p{L}\p{N}]\S*/gu)?.length || 0) / (en ? 4 : 4.5), cocher = q.options.filter((o) => o.ok).length > 1 ? 3 : 0;
+  return Math.min(60, Math.max(20, Math.round(lire + (q.reflexion ?? 9) + cocher)));
+}
+/* Les secondes se comptent à l'horloge : changer d'appli ne les fige pas. */
+function chrono(box, secondes, expire) {
+  const el = h(`<div class="chrono" role="timer" aria-label="${secondes} secondes pour répondre"><b>${secondes}</b><span aria-hidden="true"><i></i></span><em>Temps écoulé</em></div>`).firstElementChild, fin = Date.now() + secondes * 1000;
+  const tic = () => { const r = Math.max(0, fin - Date.now()), s = Math.ceil(r / 1000); $('b', el).textContent = s; el.style.setProperty('--t', r / (secondes * 1000)); el.classList.toggle('bientot', s <= 10); el.classList.toggle('vite', s <= 5); if (!r) { arrete(); el.classList.add('perdu'); expire(); } };
+  box.replaceChildren(el); arrete(); minuteur = setInterval(tic, 100);
+}
 async function surprise(what) {
   const all = ORDER.filter(inFilter).flatMap((m) => D.quiz[m]); let pool = what === 'miss' ? all.filter((q) => S.q[q.id]?.last === 0) : all.filter((q) => S.q[q.id]?.last !== 1); if (!pool.length) pool = all;
-  const ord = shuffle(pool, Date.now() % 1e6).map((i) => pool[i]).slice(0, what === 'miss' ? 40 : 200); let n = 0; const box = $('#jeu-b');
+  const ord = shuffle(pool, Date.now() % 1e6).map((i) => pool[i]).slice(0, what === 'miss' ? 40 : 200); let n = 0; const box = $('#jeu-b'), temps = $('#jeu-c');
   const show = async () => {
-    const vise = ord[n % ord.length]; if (!await charger(paquet(vise.src))) return false;
-    const q = D.quiz[vise.src].find((x) => x.id === vise.id), mo = D.mods[q.src]; n++; const el = question(q, { seed: Date.now() % 997, label: mo.t, onDone: (ok) => { const r = h(`<div class="row next entre"><a class="btn" href="#/m/${q.src}">${enseigne(q.src)}Entrer dans le bâtiment</a><button class="btn pri">${ok ? 'Encore une' : 'Me venger'}</button></div>`); const b = $('button', r); b.onclick = show; $('.suite', el).append(r); b.focus({ preventScroll: true }); } }); el.classList.add('entre'); box.dataset.p = mo.p; box.replaceChildren(el); JD.scrollTop = 0; if (n > 1) sfx('question', { index: n }); return true; };
+    const vise = ord[n % ord.length]; if (!await charger(paquet(vise.src)) || (n && !JD.open)) return false;
+    const q = D.quiz[vise.src].find((x) => x.id === vise.id), mo = D.mods[q.src]; n++; const el = question(q, { seed: Date.now() % 997, label: mo.t, onTry: () => { arrete(); $('.chrono', temps)?.classList.add('fige'); }, onDone: (ok) => { const r = h(`<div class="row next entre"><a class="btn" href="#/m/${q.src}">${enseigne(q.src)}Entrer dans le bâtiment</a><button class="btn pri">${ok ? 'Encore une' : 'Me venger'}</button></div>`); const b = $('button', r); b.onclick = show; $('.suite', el).append(r); b.focus({ preventScroll: true }); } }); el.classList.add('entre'); box.dataset.p = mo.p; box.replaceChildren(el); if (what === 'tout') chrono(temps, duree(q), () => el.expire(pick(TARD))); else temps.replaceChildren(); JD.scrollTop = 0; if (n > 1) sfx('question', { index: n }); return true; };
   if (!await show()) return; sfx('quiz-start', { mode: 'module', total: ord.length }); if (!JD.open) JD.showModal();
 }
-$('#jeu-x').onclick = () => JD.close(); JD.addEventListener('click', (ev) => { if (ev.target === JD || ev.target.closest('a')) JD.close(); }); JD.addEventListener('close', () => { sfx('quiz-leave'); accueil?.(); });
+$('#jeu-x').onclick = () => JD.close(); JD.addEventListener('click', (ev) => { if (ev.target === JD || ev.target.closest('a')) JD.close(); }); JD.addEventListener('close', () => { arrete(); sfx('quiz-leave'); accueil?.(); });
 document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-jeu]'); if (b) surprise(b.dataset.jeu); });
 
 /* Écouter la version courte avec la voix française de l'appareil : rien à télécharger. Le bouton reste caché sans voix française. */
