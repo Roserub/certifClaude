@@ -14,7 +14,8 @@
 .d-tool-use{--fond:linear-gradient(#241252,#5b2470 44%,#b84f7c 80%,#4a1636)}
 .d-prompts{--fond:linear-gradient(#24122e,#47223f 52%,#7d3b2c 86%,#2a1420)}
 /* Le bâtiment de la leçon : à côté du titre, et au pied de la vidéo quand l'écran a des côtés. */
-.d-bat{display:flex;justify-content:center;align-items:flex-end}.d-bat img{display:block;width:auto;height:360px;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 24px rgb(5 2 14/.6))}
+.d-bat{display:flex;justify-content:center;align-items:flex-end;position:relative}.d-bat.nuit::before{content:"";position:absolute;z-index:-1;inset:-14% -34% -8%;background:radial-gradient(closest-side,rgb(196 206 255/.34),rgb(150 150 255/.13) 55%,transparent)}
+@media(max-width:1499px){.d-bat::after{content:"";position:absolute;left:7%;right:7%;bottom:-11px;height:13px;background:#2a1550;border:3px solid #150a2c;border-top-color:#c98a26;border-radius:3px 3px 9px 9px;box-shadow:0 14px 22px -6px rgb(5 2 14/.7)}}.d-bat img{display:block;width:auto;height:360px;max-width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 16px 24px rgb(5 2 14/.6))}
 .d-gens{display:flex;justify-content:center;align-items:flex-end;gap:2rem;margin:1.8rem auto -130px;position:relative}
 .d-gens figure{margin:0;width:128px;text-align:center}.d-gens svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 1px rgb(255 235 200/.8)) drop-shadow(0 8px 10px rgb(5 2 14/.6))}
 .d-gens figcaption{display:inline-block;margin-top:-6px;position:relative;padding:3px 12px 4px;border-radius:9px;background:#1b0d38;border:2px solid #ffc83d;font-size:.9rem;font-weight:700;color:#ffe9a8;white-space:nowrap}
@@ -24,7 +25,7 @@
 }
 @media(max-width:700px){
   .decor{padding-bottom:110px}.mod>.decor>.tete,.mod>.decor.d-tool-use>.tete{padding-top:1.6rem}
-  .decor .d-bat{order:-1}.d-bat img{height:250px}
+  .decor .d-bat{order:-1;width:fit-content;justify-self:center}.d-bat img{height:250px}
   .d-art .d-tel{display:block}.d-art .d-sol{height:170px}.d-art .d-g,.d-art .d-d{width:46vw;opacity:.75}
   .decor .vp{box-shadow:0 0 0 2px #1a0b2e,0 0 0 5px #c98a26}
   .d-gens{margin-bottom:-96px;gap:1.2rem}.d-gens figure{width:104px}
