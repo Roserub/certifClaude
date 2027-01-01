@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="453367b052b9">
+<meta name="version" content="9235bfa6d8e6">
 <meta name="donnees" content="m-deux-examens:db6df0d55e6f m-intro:bf42de00d826 m-modeles:b65bfb827c67 m-messages-api:08912f994bad m-tool-use:fe1dee66a43e m-mcp-bases:23c7ed96eff2 m-claude-code-bases:638f2b285de8 m-sdk-managed-agents:5544cefd66b4 m-prompts:f5f34e8ca840 m-contexte-memoire:c9a1d5e80dd8 m-prompt-caching:fa88c48ae078 m-decouverte-progressive:e311dfe38376 m-choix-modele-effort:ad4551b9ecdb m-delegation:4b6be4c6babe m-patterns:20a03ab64352 m-multi-agents:39fc1a188783 m-surfaces-runtimes:26b3bcc881ba m-architecture-valeur:3d59e29a789a m-connexions:f3892ec50979 m-rag:c02c6186af96 m-ancrage:fa71a6517d07 m-outils-moindre-privilege:fb119a899a5f m-identite-secrets:e0064daad7d5 m-fiabilite:8553f43eaf52 m-execution-durable:5a35afeb79a6 m-debit-capacite:e552c944353e m-latence:7f7796fa122f m-cout:c0db70738610 m-mcp-production:2e61224503ee m-evals:c5494603e525 m-juge-llm:086514e4244b m-experiences:1544fe4e32d6 m-changements:f5771c3566f8 m-migration-modele:41d8ca93f7cd m-telemetrie:52be4e314674 m-monitoring:d99b91432153 m-diagnostic:60621b2ad1f8 m-incidents:b4e4717a4164 m-injection-menaces:7f490dbafdf2 m-garde-fous:fc9dd59d0703 m-hitl:edda4f6606a3 m-risques:caa0ec869bbe m-conformite:1c8d220d78a9 m-biais:b8fefc5ca551 m-exigences-sla:1fb1fe21bf45 m-adr:0946bcc57947 m-handoff:3f54979ab0b1 m-config-entreprise:02e2a6f965b3 m-plugins-distribution:ba0fa510d7a6 m-flotte-parallele:32e8bad36ce4 m-revue-responsabilite:5b0b2e3a81c2 m-sans-surveillance:2bc58dc5ad8b examens:4a6013eba62d cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -4590,11 +4590,16 @@ function palace() {
   /* Une seule question : la bonne réponse, même trouvée au deuxième essai, allume toutes les fenêtres d'un coup. */
   const zone = $('#courant'), pose = $('.pose', zone), bouton = (t) => { pose.insertAdjacentHTML('beforeend', `<p><button class="btn">${t}</button></p>`); $('p:last-child>.btn', pose).onclick = demande; };
   const sortie = () => pose.insertAdjacentHTML('beforeend', `<p class="au-menu">${AU_MENU}</p>`);
+  /* Sur téléphone la façade passe au-dessus de la question : on vise le titre, pour que la réponse soit à l'écran. */
+  const versZone = () => glisse(!S.hotel && matchMedia('(max-width:860px)').matches ? $('h2', zone) : zone);
+  /* En bas de page, tant que l'hôtel est éteint : pas de retour au menu, cette étape bloque la suite. */
+  const pied = $('.row.au-menu', main), peintPied = () => { pied.innerHTML = S.hotel ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le palace</button>'; if (!S.hotel) pied.firstElementChild.onclick = versZone; };
+  peintPied();
   const etatC = () => { zone.classList.toggle('on', !!S.hotel); $('h2', zone).textContent = S.hotel ? "L'hôtel est allumé" : "Allume l'hôtel"; $('.dit-c', zone).textContent = S.hotel ? 'Toutes ses fenêtres brillent aussi dans la ville.' : "Une seule question : elle allume toutes les fenêtres d'un coup, et elle ouvre les leçons."; };
-  function demande() { let vu = false; pose.replaceChildren(question(QHOTEL, { label: 'La question de la maison', seed: (S.q[QHOTEL.id]?.n || 0) + 1, onTry: (ok) => { vu ||= ok; }, onDone: () => { if (vu) { S.hotel = 1; save(); etatC(); drawSide(); sortie(); sfx('window'); const r = $('.cliche', zone).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) glisse(zone); } else bouton('Réessayer'); } })); }
+  function demande() { let vu = false; pose.replaceChildren(question(QHOTEL, { label: 'La question de la maison', seed: (S.q[QHOTEL.id]?.n || 0) + 1, onTry: (ok) => { vu ||= ok; }, onDone: () => { if (vu) { S.hotel = 1; save(); etatC(); drawSide(); sortie(); peintPied(); sfx('window'); const r = $('.cliche', zone).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) glisse(zone); } else bouton('Réessayer'); } })); }
   etatC(); if (S.hotel) { sortie(); bouton('Rejouer la question'); } else demande();
   ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
-  const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), () => glisse(zone)], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
+  const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), versZone], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
   cleanup = () => film.arrete();
 }
 
