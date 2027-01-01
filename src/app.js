@@ -125,11 +125,12 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
   const why = (i) => { const b = B[i], o = q.options[i], c = sel.includes(i); if (!$('.why', b)) b.insertAdjacentHTML('beforeend', `<span class="why entre">${o.ok && !c ? '<span class="vd">Il fallait celle-ci.</span> ' : ''}${o.why}</span>`); };
   const montre = (i) => { const o = q.options[i], c = sel.includes(i); if (o.ok) B[i].classList.add('good'); else if (c) B[i].classList.add('wrong'); if (o.ok && !c) B[i].classList.add('rate-o'); };
   /* Fin de la question : la bonne réponse et les essais sont expliqués, le reste attend qu'on le demande. */
-  function clot(ok, titre, extra = '') {
-    done = true; ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); });
-    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = `<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>${reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : ''}`;
-    const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); }; onDone?.(ok);
+  function explique() { ord.forEach((i) => { B[i].disabled = true; montre(i); if (q.options[i].ok || B[i].classList.contains('wrong')) why(i); }); }
+  function verdict(html) {
+    const reste = q.titres ? [] : ord.filter((i) => !$('.why', B[i])); ver.innerHTML = html + (reste.length ? '<p><button class="fold" aria-expanded="false" style="margin:.2rem 0 0">Et les autres réponses ?</button></p>' : '');
+    const f = $('.fold', ver); if (f) f.onclick = () => { reste.forEach(why); f.parentNode.remove(); };
   }
+  function clot(ok, titre, extra = '') { done = true; explique(); verdict(`<b class="entre">${q.titres ? q.titres[+!ok] : titre}</b><p class="entre">${q.seule ? '' : extra}${q.takeaway}</p>`); onDone?.(ok); }
   function note(ok) { S.run = ok ? Math.max(0, S.run || 0) + 1 : Math.min(0, S.run || 0) - 1; if (S.run > (S.best || 0)) S.best = S.run; record(q.id, ok); save(); }
   function juge() {
     const ok = isRight(q, sel), F = mots(q.src);
@@ -147,7 +148,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
     for (const k in B) B[k].setAttribute('aria-checked', sel.includes(+k)); onPick?.(sel); if (mode === 'learn') { if (seul) juge(); else barre(); }
   });
   el.addEventListener('keydown', (ev) => { if (!['ArrowDown', 'ArrowUp'].includes(ev.key) || !ev.target.closest('.opt')) return; ev.preventDefault(); const a = $$('.opt:not(:disabled)', el), i = a.indexOf(ev.target.closest('.opt')); a[(i + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length]?.focus(); });
-  if (mode === 'review') { ord.forEach((i) => { B[i].disabled = true; montre(i); why(i); }); ver.innerHTML = `<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`; }
+  if (mode === 'review') { explique(); verdict(`<p class="tk"><span>Le principe :</span> ${q.takeaway}</p>`); }
   barre(); return el;
 }
 
@@ -650,6 +651,8 @@ function sit() {
     if (a === 'end') { const miss = Q.length - Object.keys(c.a).length; if (!sure) { sure = true; $('#em', p).textContent = miss ? `${pl(miss, 'question')} sans réponse. Clique encore pour terminer.` : 'Clique encore pour terminer et voir la correction.'; } else end(); } });
   tick(); show();
 }
+/* Le début d'un énoncé, en texte courant : la ligne repliée d'une correction. */
+const extrait = (s) => s.replace(/<\/?(p|ul|ol|li|pre|br)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '');
 function result(i) {
   const r = S.exams[i], x = r && D.exams.find((y) => y.id === r.id); if (!x) return notFound();
   const v = r.g / r.n, rows = D.bp[x.exam].domains.map((d) => { const qs = x.questions.filter((q) => DOM[OBJ[q.obj[0]].d].id === d.id), g = qs.filter((q) => isRight(q, r.a[q.id] || [])).length; return { d, g, n: qs.length, v: g / qs.length }; });
@@ -659,9 +662,27 @@ function result(i) {
     <div class="tw"><table class="score-t"><thead><tr><th>Domaine</th><th>Résultat</th><th style="width:38%"></th></tr></thead><tbody>${rows.map((y) => `<tr><td>${e(y.d.fr)} (${y.d.weight}\u00a0%)</td><td>${y.g}/${y.n}</td><td><div class="bar ${x.exam}" style="margin-top:.45rem"><i style="width:${y.v * 100}%"></i></div></td></tr>`).join('')}</tbody></table></div>
     ${weak.length ? `<h2>À travailler en premier</h2>${weak.map((y) => { const os = [...new Set(x.questions.filter((q) => OBJ[q.obj[0]].d === y.d.id && !isRight(q, r.a[q.id] || [])).map((q) => q.obj[0]))]; return `<p><b>${e(y.d.fr)}</b> : ${[...new Set(os.map((o) => ORDER.find((m) => D.mods[m].o[0] === o) || ORDER.find((m) => D.mods[m].o.includes(o))))].map((m) => `<a href="#/m/${m}">${e(D.mods[m].t)}</a>`).join(', ')}</p>`; }).join('')}` : ''}
     <h2>Correction</h2><div class="row" style="margin-bottom:1rem"><button class="btn sm" data-v="bad" aria-pressed="true">Seulement mes erreurs (${r.n - r.g})</button><button class="btn sm" data-v="all" aria-pressed="false">Les ${r.n} questions</button></div><div id="cor"></div>${FOOT}`);
-  const show = (all) => $('#cor', p).replaceChildren(...x.questions.map((q, n) => [q, n]).filter(([q]) => all || !isRight(q, r.a[q.id] || [])).map(([q, n]) => question(q, { mode: 'review', pick: r.a[q.id] || [], label: `Question ${n + 1}`, seed: r.seed })));
+  /* La correction arrive repliée, une ligne par question : dépliée d'un bloc, elle faisait des dizaines d'écrans. La question ne se construit qu'à l'ouverture. */
+  const show = (all) => {
+    const liste = x.questions.map((q, n) => [q, n]).filter(([q]) => all || !isRight(q, r.a[q.id] || []));
+    $('#cor', p).replaceChildren(...liste.map(([q, n], k) => {
+      const a = r.a[q.id] || [], [c, etat] = isRight(q, a) ? ['ok', 'Juste'] : a.length ? ['ko', 'Faux'] : ['vide', 'Sans réponse'];
+      const d = h(`<details class="cq ${c}"><summary><span class="dot${c === 'ok' ? ' full' : ''}" aria-hidden="true"></span><span><b>Question ${n + 1}</b><i>${etat}</i><span class="cq-t" lang="en">${extrait(q.stem)}</span></span></summary></details>`).firstElementChild;
+      d.ontoggle = () => {
+        if (!d.open || d.children.length > 1) return;
+        const suite = k + 1 < liste.length ? `<button class="btn pri" data-c="suite">${all ? 'Question' : 'Erreur'} suivante</button>` : '';
+        d.append(question(q, { mode: 'review', pick: a, seed: r.seed }), h(`<div class="row cq-bas"><button class="btn" data-c="plie">Replier</button>${suite}</div>`));
+      };
+      return d;
+    }));
+  };
   if (v >= 0.8) party();
-  p.addEventListener('click', (ev) => { const b = ev.target.closest('[data-v]'); if (b) { $$('[data-v]', p).forEach((z) => z.setAttribute('aria-pressed', z === b)); show(b.dataset.v === 'all'); } }); show(false);
+  p.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-v]'); if (b) { $$('[data-v]', p).forEach((z) => z.setAttribute('aria-pressed', z === b)); show(b.dataset.v === 'all'); }
+    const c = ev.target.closest('[data-c]'); if (!c) return;
+    const d = c.closest('.cq'), vers = c.dataset.c === 'suite' ? d.nextElementSibling : d;
+    d.open = false; if (vers === d) suivre(d); else { vers.open = true; glisse(vers); } $('summary', vers).focus({ preventScroll: true });
+  }); show(false);
 }
 
 /* Des questions à la suite, une à la fois, puis le bilan. Rend de quoi prévenir le son si l'on part avant la fin. */

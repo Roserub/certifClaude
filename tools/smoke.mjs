@@ -38,4 +38,12 @@ if (!part) {
   }
   await p.close();
 }
+/* La correction d'un examen blanc arrive repliée : la question ne se construit qu'à l'ouverture. */
+if (!part) {
+  const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', JSON.stringify({ v: 1, hotel: 1, exams: [{ id: 'architecte-1', t: Date.now(), g: 0, n: 70, a: {}, used: 60, seed: 1 }] })));
+  await p.goto('about:blank'); await p.goto(url + '#/resultat/0'); await p.waitForSelector('.cq');
+  const avant = [await p.locator('.cq').count(), await p.locator('#cor .q').count()]; await p.locator('.cq > summary').first().click(); await p.waitForSelector('.cq[open] .why');
+  if (avant[0] !== 70 || avant[1]) { bad++; console.log('correction non repliée', avant.join(' lignes, ') + ' questions ouvertes'); }
+  await p.close();
+}
 await b.close(); console.log(bad ? `${bad} problème(s)` : 'Toutes les pages passent'); process.exit(bad ? 1 : 0);
