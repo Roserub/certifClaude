@@ -71,15 +71,13 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant l'introduction (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel, montré par une souris dessinée : « Celui-là en premier » (`montreHotel`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup.
 
-**Les personnages** ne sont montrés que si le scénario les appelle, pour une comparaison, et ils restent immobiles (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
+**Les personnages des vidéos** sont ceux dont la voix parle, et ils bougent (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
 
 **Chaque leçon a son bâtiment**, choisi par Corentin et dessiné dans `src/batiments-lecons.js` (`LECONS_BAT` associe la leçon au dessin). Un dessin peut s'animer en six images (`image(i, …)`). Entre deux quartiers, la rue s’ouvre sur un espace (`src/espaces.js` : rivière, parc, marché, port, camping, étang, alpage, plage, terrain de basket), qui s’allume avec le quartier qu’il termine. Le ciel suit la progression : nuit jusque vers 20 %, plein crépuscule à 100 %. À partir de 50 %, un bouton lune permet de garder la nuit (`S.nuit`), et une annonce le dit une fois. La taille de chaque bâtiment est dans la table à la fin de `batiments-lecons.js`.
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. Deux exceptions voulues, réglées par `veille` à la fin de `batiments-lecons.js` : les points de la grande roue et la partie bleue de l'aéroport.
 
-**Chaque leçon se passe dans une pièce de l'hôtel** : hall, bureau, salle des serveurs, coffre, cuisine, restaurant ou salle de réunion, derrière le titre et autour de la vidéo. `PIECE` (`src/app.js`) associe la leçon à sa pièce, `PIECES` dit ce qu'on y voit, les dessins sont dans `src/tableau.js` et les murs dans `src/tableau.css`. Au mur, à côté du titre, le bâtiment de la leçon avec les fenêtres déjà gagnées (`devanture`). Pas de personnages dans les leçons, et rien ne bouge. La page de l'hôtel garde son hall et ses hôtes, immobiles.
-
-**Décors à l'essai** (`src/decors.js`, `src/decors.css`) : quatre leçons remplacent la pièce par une scène tirée de leur bâtiment, affiché en grand : l'hélicoptère (`incidents`), la pieuvre (`multi-agents`), la grande roue (`tool-use`) et la machine à écrire (`prompts`). « gens » n'y met que les personnages que la leçon présente pour la première fois. Rien n'y bouge.
+**Chaque leçon a son décor** (`src/decors.js` et `src/decors-*.js`, `src/decors.css`) : derrière le titre et la vidéo, une scène tirée de son bâtiment, affiché en grand. « gens » n'y met que les personnages que la leçon présente pour la première fois. Le décor ne bouge pas, mais la vidéo posée dedans garde ses animations : une règle `animation:none` ne doit viser que `.d-art` et `.d-gens`. La page de l'hôtel garde son hall et ses hôtes (`ambiance` dans `src/app.js`).
 
 **Les essais** restent en local (voir `.gitignore`). Ils sont dans `content/videos/exemples/` et `videos/exemples/`. `node tools/exemples.mjs` écrit `exemples-lecons.html`, qui montre les versions successives de deux leçons, selon [`SPECIFICATIONS.md`](content/videos/SPECIFICATIONS.md).
 
@@ -99,8 +97,8 @@ Chaque leçon a une seule voix. On alterne dans l'ordre du cours : un homme pour
 
 Les quatre points que Corentin avait notés :
 
-- [ ] **Décor en haut de chaque leçon** : la pièce de l'hôtel est revenue, avec le bâtiment de la leçon au mur. Des décors propres à chaque leçon, tirés de son bâtiment, sont à l'essai.
-- [ ] **Personnages des vidéos** : laissés comme sur le site en ligne ; Corentin les retirera au cas par cas.
+- [x] **Décor en haut de chaque leçon** : chacune a le sien, tiré de son bâtiment. À ajuster au cas par cas.
+- [ ] **Personnages des vidéos** : laissés tels quels ; Corentin les retirera au cas par cas.
 - [x] **Relief des bâtiments** : un flanc du côté du soleil sur leurs volumes (`flanc`, `src/batiments.js`).
 - [x] **Chargement** : la page passe de 10 Mo à 1 Mo, le reste arrive à la demande (`donnees/`), et les musiques ne sont plus prises d'avance sur forfait mobile.
 
