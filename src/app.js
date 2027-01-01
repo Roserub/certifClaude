@@ -194,7 +194,7 @@ function decor(id) {
   const z = h(`<div class="decor d-${id}"><div class="d-art" aria-hidden="true">${D.art()}</div>${gens ? `<div class="d-gens" aria-hidden="true">${gens}</div>` : ''}</div>`).firstElementChild;
   $('.neons', tete).replaceWith(h(`<div class="d-bat"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
-  tete.before(z); z.prepend(tete); $('.d-art', z).after(film);
+  tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
 }
 /* En haut d'une leçon : son bâtiment, le même qu'en ville, avec les fenêtres déjà gagnées. C'est une image : rien ne bouge. */
 function devanture(id) {
@@ -428,7 +428,7 @@ function moduleView(id, anchor) {
   const byKey = (k) => rooms.find((x) => key(x) === k || x.querySelector(`[id="${CSS.escape(id + '--' + k)}"]`)); if (!suivi) enter(null);
   const reel = scene ? SCENE.monte($('#film'), scene) : null;
   /* La vidéo coupe la musique et la voix de l'appareil ; une question la met en pause. */
-  const V = D.videos?.[id]; if (V && DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
+  const V = D.videos?.[id]; if (DECORS[id]) decor(id); else { devanture(id); if (V) ambiance(PIECE[id] || 'hall'); } const film = V ? VIDEO.monte($('#video'), V, { ...reglages(), reprise: S.vid?.[id] || 0, retient: (t) => { (S.vid ||= {})[id] = t; save(); },
     suites: [['Explications', () => glisse($('.video', main).nextElementSibling)], ['Questions', () => glisse($('.coupure'))], ['Flashcards', () => glisse($('.retourne'))]] }) : null, coupe = () => film.pause();
   const laisse = (ev) => { if (/^(quiz-start|answer)/.test(ev.detail.name)) coupe(); };
   if (film) { document.addEventListener('cc:sfx', laisse); $$('.ecoute', main).forEach((b) => b.addEventListener('click', coupe)); }

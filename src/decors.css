@@ -1,7 +1,7 @@
 /* Décors propres à une leçon (decors.js) : la scène derrière le titre et la vidéo, son bâtiment en grand, et les personnages qu'elle présente. */
 .decor{position:relative;overflow:clip;isolation:isolate;padding:0 var(--g) 150px;background:var(--fond)}
 .mod>.decor{margin:0 calc(50% - 50vw) calc(-1*clamp(1.2rem,3vw,2.6rem))}
-.decor *{animation:none!important}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
+.decor *{animation:none!important}.decor.sans-film{padding-bottom:350px}.decor.sans-film>.tete{margin-bottom:0}.mod>.decor.sans-film{margin-bottom:1.6rem}.mod>.decor.d-tool-use>.tete{padding-top:4.6rem}
 .mod>.decor>.tete{position:static;background:none;border:0;margin:0 calc(-1*var(--g)) 2.4rem;padding-top:2.2rem;padding-bottom:0}
 .decor .tete>div:first-child{text-shadow:0 2px 14px #0a0418,0 0 4px #0a0418}.decor .lead{color:#f3e6fa}
 .decor>.video{position:relative;margin-bottom:0}.decor .vp{box-shadow:0 0 0 7px #1a0b2e,0 0 0 13px #c98a26,0 0 0 16px #1a0b2e,0 26px 50px -10px #000}

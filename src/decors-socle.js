@@ -1,7 +1,7 @@
 /* Les décors de l'introduction, du socle et de « Prompt et contexte » : chacun rappelle le bâtiment de sa leçon. Rien n'y bouge.
    En haut à gauche, le titre : les grands motifs vont en haut à droite et sur les côtés ; au téléphone, on voit surtout le centre. */
 (() => {
-  const { ciel, sol, gauche, droite, haut, des, rond, faisceau, lueur, R, F, L, G, fois, etoiles, ENCRE } = DKIT;
+  const { ciel, sol, gauche, droite, haut, des, rond, faisceau, lueur, R, F, L, G, T, fois, etoiles, ENCRE } = DKIT;
 
   /* ---------- Introduction : la centrale, pylônes, câbles et tours qui fument ---------- */
   function centrale() {
@@ -146,7 +146,23 @@
       + haut(cadran(60, 80, 0.46, -28) + cadran(332, 84, 0.46, 34) + fois(3, (i) => colonne(18 + i * 38, 270, 3 + Math.floor(h() * 5))) + fois(3, (i) => colonne(260 + i * 38, 270, 3 + Math.floor(h() * 5))));
   }
 
+  /* ---------- Les deux examens : l'académie, les deux portes A et D, les toques lancées, l'horloge des 120 minutes ---------- */
+  function academie() {
+    const h = des(101), VIOLET = '#9b6bff', ORANGE = '#ff9f45';
+    const toque = (x, y, s, a, c) => G(x, y, F('M-40 2V32Q0 54 40 32V2L0 20z', '#241650', `stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"`) + F('M0-32L78 0L0 32L-78 0z', '#3a2478', `stroke="${ENCRE}" stroke-width="5" stroke-linejoin="round"`) + L('M0 0L52 12V50', c, 5) + R(44, 46, 16, 22, c, 'rx="4"') + rond(0, 0, 8, c), s, a);
+    const diplome = (x, y, s, a) => G(x, y, R(-62, -20, 124, 40, '#fff3c8', `rx="8" stroke="${ENCRE}" stroke-width="5"`) + `<ellipse cx="-62" cy="0" rx="10" ry="20" fill="#e8d59a" stroke="${ENCRE}" stroke-width="5"/>` + R(-9, -22, 18, 44, '#e2364f') + F('M-6 20l-14 30 14-6 8 12 6-36z', '#e2364f'), s, a);
+    const porte = (x, y, s, c, lettre) => G(x, y, lueur('ex-' + lettre + Math.round(x), 0, -60, 170, 190, c, 0.4) + F('M-84 90V-80Q-84-170 0-170T84-80V90z', '#fff3dc', `stroke="${ENCRE}" stroke-width="7"`) + F('M-64 90V-78Q-64-148 0-148T64-78V90z', c, `stroke="${ENCRE}" stroke-width="6"`) + L('M0-146V90', ENCRE, 4, 'opacity=".5"') + rond(-14, 10, 8, '#fff3dc') + rond(14, 10, 8, '#fff3dc') + T(0, -62, lettre, 74, '#fff3dc'), s);
+    const horloge = (x, y, s) => G(x, y, rond(0, 0, 66, '#fff3dc', `stroke="#c98a26" stroke-width="13"`) + fois(12, (i) => G(0, 0, L('M0-50v8', ENCRE, 5), 1, i * 30)) + L('M0 0V-40M0 0L28 14', ENCRE, 8) + rond(0, 0, 8, '#e2364f'), s);
+    const copie = (x, y, a) => G(x, y, R(-34, -22, 68, 48, '#fff3dc', `rx="3" stroke="${ENCRE}" stroke-width="3"`) + fois(3, (i) => rond(-22, -10 + i * 13, 4.5, i === 1 ? '#3a1a55' : 'none', `stroke="#3a1a55" stroke-width="2"`) + R(-12, -13 + i * 13, 34, 5, '#8a6a9a', 'rx="2"')), 1, a);
+    return ciel(etoiles(h, 60, 300) + toque(1110, 100, 0.9, -16, '#ffc83d') + toque(1300, 190, 1.25, 11, VIOLET) + toque(1470, 90, 0.7, 24, ORANGE) + toque(1060, 330, 0.5, -30, ORANGE) + toque(300, 360, 1.05, -14, '#ffc83d') + toque(200, 520, 0.6, 20, VIOLET) + toque(1420, 420, 0.8, -8, '#ffc83d')
+        + diplome(1220, 370, 0.9, -18) + diplome(420, 470, 0.75, 14) + horloge(1390, 300, 0.75))
+      + sol(R(0, 130, 1600, 130, '#4a2448') + fois(3, (j) => R(0, 130 + j * 44, 1600, 8, '#c98a26', 'opacity=".7"')) + fois(13, (i) => copie(70 + i * 126, 166 + (i % 2) * 44, h() * 20 - 10)))
+      + gauche(porte(118, 590, 1.2, VIOLET, 'A')) + droite(porte(282, 590, 1.2, ORANGE, 'D'))
+      + haut(toque(56, 58, 0.52, -16, VIOLET) + toque(334, 74, 0.6, 14, ORANGE) + porte(56, 214, 0.42, VIOLET, 'A') + porte(334, 214, 0.42, ORANGE, 'D'));
+  }
+
   Object.assign(DECORS, {
+    'deux-examens': { art: academie, gens: [], fond: 'linear-gradient(#121040,#29215e 46%,#55357a 76%,#1a1030)' },
     intro: { art: centrale, gens: [], fond: 'linear-gradient(#121244,#2e1a66 40%,#8a3a7a 74%,#d87f5c 90%,#3a1a3a)' },
     modeles: { art: astres, gens: [], fond: 'linear-gradient(#070b24,#15154c 48%,#2c1b5e 82%,#140b2c)' },
     'messages-api': { art: poste, gens: [], fond: 'linear-gradient(#0b4050,#16345c 44%,#3f2672 80%,#1f0f38)' },
