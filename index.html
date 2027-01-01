@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="629484177d82">
+<meta name="version" content="ddfc53f262da">
 <meta name="donnees" content="m-intro:af32a2cdbec8 m-deux-examens:230fe95b2a7f m-modeles:f0479d19a358 m-messages-api:4ef243a9186b m-tool-use:9288c4a97adc m-mcp-bases:71d759445de6 m-claude-code-bases:e5221e675503 m-sdk-managed-agents:b09b091a785a m-prompts:971ea069a53e m-contexte-memoire:5badea35ebe9 m-prompt-caching:b09f6bbdf9cb m-decouverte-progressive:e5cff9c28d69 m-choix-modele-effort:b05bba1b6f01 m-delegation:5615e5280cd0 m-patterns:5d5f3223c629 m-multi-agents:59bf6b1eadcb m-surfaces-runtimes:300da197dbed m-architecture-valeur:e8a2f158033d m-connexions:2be768920154 m-rag:17473bf15761 m-ancrage:aa2195eebf21 m-outils-moindre-privilege:fed02829b06d m-identite-secrets:e362b6526d52 m-fiabilite:b903d7cceaaf m-execution-durable:1a48a4c7b4f4 m-debit-capacite:80cbd68727d0 m-latence:e5f4875a949e m-cout:2216bf6030c2 m-mcp-production:929c67035bf4 m-evals:092cb5e43a7d m-juge-llm:3d82534d6f24 m-experiences:f2849e0f73c3 m-changements:7eed91c11e76 m-migration-modele:0ab8a23b2fe8 m-telemetrie:e28784f8fb1f m-monitoring:14f4d8751506 m-diagnostic:c6616770322e m-incidents:4efac4141986 m-injection-menaces:c7d2a1bcb07d m-garde-fous:7116006d8dfa m-hitl:b955ea05e5de m-risques:80100cf32e2d m-conformite:1520546e79e1 m-biais:be8c42c44e63 m-exigences-sla:0f3bbd5dd86a m-adr:2365d506c4a6 m-handoff:cdedd706fd7f m-config-entreprise:83a76f44b95c m-plugins-distribution:8db67848bdb5 m-flotte-parallele:eabd09e21859 m-revue-responsabilite:ab5ac062b95c m-sans-surveillance:28c7c520d372 examens:35dd5f710a64 cartes:4e074937f6ab glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
@@ -297,7 +297,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 .volets-haut{scroll-margin-top:calc(env(safe-area-inset-top,0px) - 16px)}
 .volets{position:sticky;top:calc(var(--haut) + env(safe-area-inset-top,0px));z-index:10;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin:0 calc(-1*var(--g)) 1.4rem;padding:.6rem var(--g);background:var(--bg);border-bottom:1px solid var(--line)}
 /* Sous les volets, l'écart entre les blocs de la leçon ferait descendre le contenu pour rien. */
-.mod.a-volets{gap:0}.a-volets>.decor,.a-volets>.ambiance{margin-bottom:0}.a-volets>.coupure{display:none}.a-volets>.page{margin-top:2.6rem!important}
+.mod.a-volets{gap:0}.a-volets>.decor,.a-volets>.ambiance{margin-bottom:0}.a-volets>.coupure{display:none}.a-volets>.page{margin-top:2.6rem!important}.a-volets #deck>*{scroll-margin-top:3.6rem}
 /* Leçon sur PC : plus de largeur, un menu numéroté, le schéma à gauche et le texte à droite. */
 @media screen and (min-width:1100px){
   .mod{max-width:96rem}.mod .tete:not(.etroit){padding-left:max(var(--g),calc(50vw - 48rem));padding-right:max(var(--g),calc(50vw - 48rem))}
@@ -4617,7 +4617,8 @@ let venaitDe = null;
 document.addEventListener('cc:ville-perdue', () => { if (accueil) setTimeout(render, 300); });
 
 /* La question suivante arrive au-dessus de l'écran quand la correction était longue : on y ramène la page, et la musique continue. */
-const suivre = (el) => { if (el && el.getBoundingClientRect().top < 70) glisse(el); };
+/* Sur téléphone, la barre des volets couvre le haut de l'écran : la question doit arriver dessous, pas derrière. */
+const suivre = (el) => { if (el && el.getBoundingClientRect().top < Math.max(70, $('.volets', main)?.getBoundingClientRect().bottom || 0)) glisse(el); };
 /* Une question à la fois. Une ratée revient trois cartes plus loin, jusqu'à ce qu'elle soit juste du premier coup. */
 function deck(box, qs, { vise, essai, onDone, end, door } = {}) {
   const todo = qs.filter((q) => !S.q[q.id]), miss = qs.filter((q) => S.q[q.id]?.last === 0); let line = [...todo, ...miss], again = false, on = false, idx = 0;
@@ -4730,16 +4731,16 @@ function moduleView(id, anchor) {
 /* Sur téléphone, la leçon tient en trois volets sous la vidéo, un seul à la fois : on arrive aux questions d'un toucher. */
 function volets() {
   const mod = $('.mod', main), V = {
+    questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)],
     detail: ['Détail', $$(':scope > .lecon, :scope > .animee, :scope > .cours', mod)],
-    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)],
-    questions: ['Questions', $$(':scope > .coupure, :scope > .jeu', mod)] };
+    cartes: ['Cartes', $$(':scope > .retourne, .aux-cartes', mod)] };
   const repere = h('<div class="volets-haut"></div>').firstElementChild, barre = h(`<nav class="volets" aria-label="Volets de la leçon">${Object.entries(V).map(([k, [nom]]) => `<button type="button" data-v="${k}" data-sfx="suite">${nom}</button>`).join('')}</nav>`).firstElementChild;
   mod.classList.add('a-volets'); V.detail[1][0].before(repere, barre);
   const montre = (v) => { for (const [k, [, l]] of Object.entries(V)) l.forEach((x) => { x.hidden = k !== v; }); $$('button', barre).forEach((b) => b.toggleAttribute('aria-current', b.dataset.v === v)); };
   /* Le volet choisi vient sous la barre, qui reste en haut de l'écran. */
   const ouvre = (v) => { tais(); montre(v); glisse(repere); };
   $$('button', barre).forEach((b) => { b.onclick = () => ouvre(b.dataset.v); });
-  montre('detail');
+  montre('questions');
   return ouvre;
 }
 let goAnchor = null;
