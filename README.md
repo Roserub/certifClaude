@@ -79,6 +79,8 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **Rien ne brille sans une bonne réponse** : ouvrir une leçon n'allume pas son bâtiment. La nuit, un bâtiment sur deux environ garde quand même un tout petit point de lumière, pour donner envie d'aller voir : les yeux du chat, la balise du phare, les points de la grande roue, la partie bleue de l'aéroport. La liste est à la fin de `batiments-lecons.js`. Elle reste minuscule et n'est pas sur tous : un bâtiment gagné doit toujours se voir bien davantage.
 
+**Hors de la ville, un bâtiment éteint se voit au clair de lune** (`lune`, dans `photo` de `src/batiments.js`) : il garde ses couleurs, mates et refroidies, ses vitres reflètent le ciel et un trait sombre le détache du décor. Rien n'y brille ; un halo froid seulement derrière lui en haut d'une leçon (`.d-bat.nuit`). La ville n'est pas concernée.
+
 **À la fin d'une leçon**, quand toutes ses questions sont réussies, son bâtiment s'allume en grand, comme l'hôtel : à la place de la façade des QCM sur PC, au-dessus de « Tout est allumé » sur téléphone (`allumage`, `src/app.js`).
 
 **Chaque leçon a ses fenêtres de QCM** : la façade à côté des questions est le haut de son bâtiment, avec une forme de fenêtre, un mur et des objets à elle, un par question, cachés tant qu'elle n'est pas réussie (`src/facade.js`, dessins dans `src/vignettes.js`). Une nouvelle leçon doit y avoir sa ligne : `npm run check -- --all` le vérifie.

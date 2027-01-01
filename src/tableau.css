@@ -60,6 +60,8 @@
 /* La même carte à la fin de chaque leçon, avec son bâtiment : plus étroit et plus haut que l'hôtel, il est borné en hauteur. */
 .cliche.bat>div{position:relative}.cliche.bat img{max-height:min(38rem,calc(100dvh - var(--haut) - 7rem));object-fit:contain;object-position:bottom}
 .cliche.bat img+img{inset:0;height:100%;padding:0}.cliche.bat.on img+img{opacity:1;animation:v-allume 1.3s .8s linear both}
+/* Juste avant l'allumage, le bâtiment s'assombrit ; une fois allumé, sa version éteinte s'efface, avec son trait de contour. */
+.cliche.bat img:first-child{filter:brightness(.55)}.cliche.bat.on img:first-child{opacity:0;transition:opacity .4s 2.1s}.courant.on .cliche img:first-child{opacity:0;transition:opacity .4s 1.8s}
 .facade.fini>.fac{display:none!important}.facade>.cliche{position:relative;top:0;animation:bascule .5s ease both}@keyframes bascule{from{opacity:0;transform:scale(1.035)}}
 .fin>.cliche{position:relative;top:0;box-sizing:border-box;width:16rem;max-width:100%;justify-self:center}.fin>.cliche img{max-height:17rem}
 @media(prefers-reduced-motion:reduce){.courant.on .cliche img+img{animation:none}}

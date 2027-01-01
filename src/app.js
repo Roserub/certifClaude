@@ -203,7 +203,7 @@ function decor(id) {
   const D = DECORS[id], tete = $('.tete', main), film = $('.video', main), p = BATIMENTS.photo(LECONS_BAT[id], part(id), 3.5);
   const gens = D.gens.map(([o, nom]) => `<figure>${TABLEAU.QUI[o]({})}<figcaption>${e(nom)}</figcaption></figure>`).join('');
   const z = h(`<div class="decor d-${id}"><div class="d-art" aria-hidden="true">${D.art()}</div>${gens ? `<div class="d-gens" aria-hidden="true">${gens}</div>` : ''}</div>`).firstElementChild;
-  $('.neons', tete).replaceWith(h(`<div class="d-bat"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
+  $('.neons', tete).replaceWith(h(`<div class="d-bat${lights(id).some(Boolean) ? '' : ' nuit'}"><img src="${p.url}" width="${p.l}" height="${p.h}" alt=""></div>`).firstElementChild);
   if (D.fond) z.style.setProperty('--fond', D.fond);
   tete.before(z); z.prepend(tete); if (film) $('.d-art', z).after(film); else z.classList.add('sans-film');
 }

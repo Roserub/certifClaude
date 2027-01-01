@@ -318,7 +318,7 @@
       ],
       "dit": [
         "Qui écrit le suivi ? Deux guichets, et aucun ne voit tout.",
-        "Chez toi, le {s d k|SDK}, la boîte à outils d'Anthropic dans ton code. Il voit tes propres outils.",
+        "Chez toi, le {s d k|SDK}, la boîte à outils d'Anthropic dans ton code. Il voit tes propres outils, quand c'est lui qui les lance.",
         "Chez Anthropic, l'API. Elle voit ce qui se passe là-bas : une recherche web lancée par Claude, par exemple.",
         "Il te faut souvent les deux. Et si ton modèle passe par un autre nuage, comme Bedrock, seul le guichet de chez toi fonctionne."
       ],
