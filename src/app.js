@@ -80,18 +80,21 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
    « lang » (menu) vaut partout ; « langSe » (Ma séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
 const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
-/* ---------- Sommaire ---------- */
-const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['progression', 'Progression'], ['auto-evaluation', 'Auto-évaluation du site']];
+/* ---------- Menu ---------- */
+/* Le menu ne répète pas les gros boutons de l'accueil (séance, examens, cartes, fiches, glossaire) : il garde la progression, le programme et les réglages, puis le cours, bien à part. */
+const ENTREES = [['progression', 'Ma progression', 'Exporter, importer', 'M8 4v13M4 13l4 4 4-4M16 20V7M12 11l4-4 4 4'], ['programme', 'Programme officiel', 'Les objectifs des examens', 'M11 6h9M11 12h9M11 18h9M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
-  side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
-    <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
+  side.innerHTML = `<div class="side-tete"><h2>Menu</h2><button class="btn sm" data-ferme>Fermer</button></div>
+    <div class="reglages">${ENTREES.map(([k, t, d, trait]) => `<a class="nl rang" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${trait}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}
+    ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}
+    <p class="seg-t" id="seg-exam">Examen préparé</p>
+    <div class="seg" role="group" aria-labelledby="seg-exam">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     <p class="seg-t" id="seg-lang">Langue des questions</p>
-    ${choixLangue('data-lang', S.lang, 'seg-lang')}
-    ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}<hr>
+    ${choixLangue('data-lang', S.lang, 'seg-lang')}</div>
+    <h3 class="side-cours">Le cours</h3>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
-      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
+      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary><span>${e(p.title)}</span><small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
   const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
@@ -103,7 +106,7 @@ const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
 /* Sur Android, le bouton retour ferme le menu au lieu de quitter la page (les fenêtres <dialog> le font déjà). */
 let veilleur = null;
 function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; veilleur?.destroy(); veilleur = null; }
-menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
+menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); side.scrollTop = 0; $('details [aria-current=page]', side)?.scrollIntoView({ block: 'center' }); if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(); });
 
 /* ---------- Question ---------- */
@@ -162,7 +165,7 @@ function question(q, { mode = 'learn', pick: pick0 = [], label = '', seed = 1, l
 const tpl = (id) => document.getElementById(id)?.content.cloneNode(true);
 const page = (html, wide) => { main.replaceChildren(h(`<div class="page${wide ? ' wide' : ''}">${html}</div>`)); const p = main.firstElementChild; banner(p); return p; };
 /* Tête des pages hors modules : un pan de mur, le titre et quelques enseignes qui grésillent quand on les touche. */
-const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], progression: ['base', 'drapeau', 'graphe'], 'auto-evaluation': ['balance', 'liste', 'loupe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
+const MURS = { examen: ['tampon', 'horloge', 'trophee'], programme: ['carte', 'boussole', 'drapeau'], 'examens-blancs': ['sablier', 'liste', 'trophee'], resultat: ['graphe', 'loupe'], seance: ['horloge', 'cible', 'aimant'], flashcards: ['pile', 'ampoule', 'question'], fiches: ['livre', 'liste', 'loupe'], glossaire: ['etagere', 'texte', 'livre'], progression: ['base', 'drapeau', 'graphe'], 'raclette-palace': ['fromage', 'cle', 'etoile'] };
 function banner(p) {
   const t = MURS[route()[0] === 'm' ? PALACE : route()[0]], h1 = $(':scope > h1', p); if (!t || !h1) return;
   const crumb = h1.previousElementSibling, lead = h1.nextElementSibling?.tagName === 'P' ? h1.nextElementSibling : null, b = h(`<div class="tete mur-b${p.classList.contains('wide') ? '' : ' etroit'}"><div></div><div class="neons">${t.map((x) => `<button tabindex="-1" aria-hidden="true" data-sfx="flip">${signe(x)}</button>`).join('')}</div></div>`).firstElementChild;
@@ -789,15 +792,19 @@ for (const k of ORDER) (D.cards[k] || []).forEach((c, i) => { (UNE[c.u] ??= []).
 const carte = (c, i, k) => { const [id, ...autres] = UNE[c.u]; for (const ancien of autres) { const a = S.cards[ancien]; if (!a) continue; if (!S.cards[id] || a.b > S.cards[id].b) S.cards[id] = a; delete S.cards[ancien]; } return { ...c, id, m: k }; };
 const allCards = (m) => { const l = (m ? [m] : ORDER.filter(inFilter)).flatMap((k) => (D.cards[k] || []).map((c, i) => carte(c, i, k))); return [...new Map(l.map((c) => [c.id, c])).values()]; };
 const sue = (c) => S.cards[c.id]?.b > 0, aRevoir = (c) => S.cards[c.id]?.due <= Date.now();
+/* Une série reste courte : vingt cartes d'un coup lassent. */
+const SERIE = 10;
+/* Les cartes d'un bâtiment qui attendent : jamais jouées, ratées, ou arrivées à échéance. */
+const restantes = (m) => allCards(m).filter((c) => !(S.cards[c.id]?.due > Date.now())).length;
 /* La série proposée : les cartes à revoir, puis des nouvelles, prises dans les leçons déjà ouvertes et ensuite à la suite du cours.
    L'ordre ne change que d'un jour à l'autre : la carte montrée sur le paquet est bien la première de la série. */
 function proposee() {
   const all = allCards(), jour = new Date().toDateString(), ordre = (a, b) => hash(a.id + jour) - hash(b.id + jour);
   const l = ORDER.filter(inFilter), k = Math.max(0, l.indexOf(next())), suite = [...l.slice(k), ...l.slice(0, k)], ouvert = (m) => S.read[m] || D.quiz[m].some((q) => S.q[q.id]);
   const rang = (c) => (ouvert(c.m) ? 0 : 1 + suite.indexOf(c.m));
-  const dues = all.filter(aRevoir).sort(ordre).slice(0, 20), neuves = all.filter((c) => !S.cards[c.id]).sort((a, b) => rang(a) - rang(b) || ordre(a, b)).slice(0, 20 - dues.length);
+  const dues = all.filter(aRevoir).sort(ordre).slice(0, SERIE), neuves = all.filter((c) => !S.cards[c.id]).sort((a, b) => rang(a) - rang(b) || ordre(a, b)).slice(0, SERIE - dues.length);
   /* Plus rien à revoir ni à découvrir : on reprend celles qui reviendraient le plus tôt. */
-  return { list: dues.length + neuves.length ? [...dues, ...neuves] : all.sort((a, b) => S.cards[a.id].due - S.cards[b.id].due || ordre(a, b)).slice(0, 20), dues: dues.length, neuves: neuves.length };
+  return { list: dues.length + neuves.length ? [...dues, ...neuves] : all.sort((a, b) => S.cards[a.id].due - S.cards[b.id].due || ordre(a, b)).slice(0, SERIE), dues: dues.length, neuves: neuves.length };
 }
 /* L'immeuble d'une leçon vu de face : une fenêtre par carte, allumée quand la carte est sue. */
 const immeuble = (m, rangs) => `<span class="lot" style="--rangs:${rangs}"><span class="corps t${ORDER.indexOf(m) % 4}" aria-hidden="true">${allCards(m).map((c, k) => (sue(c) ? `<i class="on" style="--d:${k}"></i>` : '<i></i>')).join('')}</span></span>`;
@@ -819,7 +826,7 @@ function paquets() {
 }
 function flash(m) {
   if (m && D.mods[m]?.v) return location.replace('#/m/' + m);
-  const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]) : proposee().list; let i = 0, back = false, known = 0; const res = [];
+  const now = Date.now(); const list = m ? allCards(m).map((c) => { const r = S.cards[c.id]; return [(r && r.due > now ? 10 + r.b : 0) + Math.random(), c]; }).sort((a, b) => a[0] - b[0]).map((z) => z[1]).slice(0, Math.min(SERIE, restantes(m) || SERIE)) : proposee().list; let i = 0, back = false, known = 0; const res = [];
   const ms = ORDER.filter((k) => inFilter(k) && D.cards[k]?.length), rang = ms.indexOf(m), nx = rang >= 0 && ms[rang + 1];
   const p = page(`<div class="fc-tete"><a class="retour" href="#/flashcards">Toutes les séries</a><h1>${m ? e(D.mods[m].t) : 'Ta série du jour'}</h1></div><div class="fc-suite" aria-hidden="true">${'<i></i>'.repeat(list.length)}</div><div id="f"></div>
     ${m ? `<section class="cartes"><h2>Les ${allCards(m).length} cartes de ce bâtiment</h2><p class="crumb">Touche une question pour voir sa réponse.</p>${allCards(m).map((c) => `<details data-c="${c.id}"><summary><i aria-hidden="true"></i><span>${c.q}</span></summary><p>${c.a}</p></details>`).join('')}</section>` : ''}`);
@@ -827,9 +834,10 @@ function flash(m) {
   const draw = () => {
     marque();
     if (i >= list.length) {
-      z.innerHTML = `<div class="q fin fc-fin entre">${m ? `<div class="bat" data-p="${D.mods[m].p}">${immeuble(m, hauteur([m]))}</div>` : signe('pile', { c: 'violet' })}<div><h3>${known === list.length ? 'Sans faute.' : 'Série finie.'}</h3><p>${pl(known, 'carte acquise', 'cartes acquises')} sur ${list.length}.</p><div class="row">${nx ? `<a class="btn pri" href="#/flashcards/${nx}">Bâtiment suivant</a>` : ''}<button class="btn${nx ? '' : ' pri'}" data-re>${m ? 'Rejouer' : 'Une autre série'}</button><a class="btn" href="#/flashcards">Toutes les séries</a>${m ? `<a class="btn" href="#/m/${m}">Voir la leçon</a>` : ''}</div></div></div>`;
-      $('[data-re]', z).onclick = () => { cleanup?.(); flash(m); scrollTo(0, 0); }; if (known === list.length) party(); ($('a.pri', z) || $('[data-re]', z)).focus({ preventScroll: true }); return; }
-    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà acquise</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" style="flex:1">À revoir</button><button class="btn pri" data-k="1" style="flex:1">Acquis</button><span class="crumb"><span class="au-clavier">Au clavier : 1 pour «&nbsp;à&nbsp;revoir&nbsp;», 2 pour «&nbsp;acquis&nbsp;».</span><span class="au-doigt">Ou glisse la carte : à droite «&nbsp;acquis&nbsp;», à gauche «&nbsp;à&nbsp;revoir&nbsp;».</span></span></div>` : ''}`;
+      const encore = m ? Math.min(SERIE, restantes(m)) : 0;
+      z.innerHTML = `<div class="q fin fc-fin entre">${m ? `<div class="bat" data-p="${D.mods[m].p}">${immeuble(m, hauteur([m]))}</div>` : signe('pile', { c: 'violet' })}<div><h3>${known === list.length ? 'Sans faute.' : 'Série finie.'}</h3><p>${pl(known, 'carte acquise', 'cartes acquises')} sur ${list.length}.</p><div class="row">${encore ? `<button class="btn pri" data-re>Encore ${pl(encore, 'carte')}</button>` : ''}${nx ? `<a class="btn${encore ? '' : ' pri'}" href="#/flashcards/${nx}">Bâtiment suivant</a>` : ''}${encore ? '' : `<button class="btn${nx ? '' : ' pri'}" data-re>${m ? 'Rejouer' : 'Une autre série'}</button>`}<a class="btn" href="#/flashcards">Toutes les séries</a>${m ? `<a class="btn" href="#/m/${m}">Voir la leçon</a>` : ''}</div></div></div>`;
+      $('[data-re]', z).onclick = () => { cleanup?.(); flash(m); scrollTo(0, 0); }; if (known === list.length) { const b = $('.fc-fin', z).getBoundingClientRect(); sfx('window'); CONFETTIS([[b.left + b.width / 2, b.top + 40]], 30); } $('.btn.pri', z).focus({ preventScroll: true }); return; }
+    const c = list[i]; z.innerHTML = `<div class="fc" data-p="${D.mods[c.m].p}"><button aria-live="polite"${back ? ' class="turn"' : ''}><small>Carte ${i + 1} sur ${list.length}${m ? '' : `, ${e(D.mods[c.m].t)}`}${sue(c) ? ' <b class="sue">✓ déjà acquise</b>' : ''}</small><span>${c.q}</span>${back ? `<span class="ans">${c.a}</span>` : '<small>Touche la carte pour la retourner</small>'}</button></div>${back ? `<div class="row juge"><button class="btn" data-k="0" data-sfx="none" style="flex:1">À revoir</button><button class="btn pri" data-k="1" data-sfx="none" style="flex:1">Acquis</button><span class="crumb"><span class="au-clavier">Au clavier : 1 pour «&nbsp;à&nbsp;revoir&nbsp;», 2 pour «&nbsp;acquis&nbsp;».</span><span class="au-doigt">Ou glisse la carte : à droite «&nbsp;acquis&nbsp;», à gauche «&nbsp;à&nbsp;revoir&nbsp;».</span></span></div>` : ''}`;
     glisser($('.fc button', z)); $$('[data-k]', z).forEach((b) => { b.onclick = () => rate(+b.dataset.k); }); $('.fc button', z).focus({ preventScroll: true }); $('.juge', z)?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); };
   /* Toucher retourne la carte. Une fois retournée, on la pousse du doigt : à droite elle est sue, à gauche non. */
   const glisser = (carte) => {
@@ -839,7 +847,7 @@ function flash(m) {
     carte.onpointerup = carte.onpointercancel = (e) => { if (!pris) return; const dx = e.clientX - pris[0]; pris = null; carte.style.translate = carte.style.rotate = ''; delete carte.dataset.vers; if (glisse && e.type === 'pointerup' && Math.abs(dx) > 80) rate(dx > 0); };
     carte.onclick = () => { if (glisse) { glisse = false; return; } back = !back; sfx('flip'); draw(); };
   };
-  const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); res[i] = !!ok; if (ok) { known++; party($('.fc', z)); } i++; back = false; draw(); suivre(z); };
+  const rate = (ok) => { const c = list[i], r = S.cards[c.id] ??= { b: 0 }; r.b = ok ? Math.min(5, r.b + 1) : 0; r.due = ok ? Date.now() + GAP[r.b] * 864e5 - 36e5 : Date.now(); save(); res[i] = !!ok; if (ok) known++; sfx('suite'); i++; back = false; draw(); suivre(z); };
   const key = (ev) => { if (back && (ev.key === '1' || ev.key === '2')) rate(ev.key === '2'); }; addEventListener('keydown', key); cleanup = () => removeEventListener('keydown', key); draw();
 }
 
@@ -954,7 +962,7 @@ function render() {
 }
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
-  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), 'auto-evaluation': () => staticPage('auto-evaluation'), [PALACE]: palace }[r[0]] || notFound;
+  cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
   if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
