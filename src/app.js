@@ -897,7 +897,7 @@ function lune() {
   if (!S.lune && allumees() / TOTAL >= NUIT_A && route()[0] !== 'passer') { S.lune = 1; save(); annonceNuit(); }
   const b = $('#lune'), t = S.nuit ? 'Revenir au crépuscule' : 'Garder la nuit'; b.hidden = !S.lune; if (b.dataset.etat !== t) { b.dataset.etat = t; b.innerHTML = S.nuit ? SOLEIL : LUNE; b.title = t; b.setAttribute('aria-label', 'Garder la nuit'); b.setAttribute('aria-pressed', String(!!S.nuit)); }
 }
-function nuit(oui) { if (!S.lune) return; S.nuit = oui ? 1 : 0; save(); $('#annonce')?.remove(); lumiere(); drawSide(); CITE?.maj(); sfx('window'); dit(oui ? 'Il fait nuit. Tes lumières restent allumées.' : 'Le ciel reprend la couleur de ta progression.'); }
+function nuit(oui) { if (!S.lune) return; S.nuit = oui ? 1 : 0; save(); $('#annonce')?.remove(); lumiere(); drawSide(); CITE?.maj(); sfx('window'); }
 function annonceNuit() {
   $('#annonce')?.remove(); const a = h(`<aside class="annonce no-print" id="annonce" role="status"><span class="an-l">${LUNE}</span><div><b>La moitié de la ville est rallumée</b><p>Tu as gagné la nuit : tu peux la garder quand tu veux, avec le bouton lune en haut de la page ou dans le menu.</p><p class="row"><button class="btn sm pri" data-nuit>Garder la nuit</button><button class="btn sm ghost" data-plus-tard>Plus tard</button></p></div></aside>`).firstElementChild;
   document.body.append(a); $('[data-plus-tard]', a).onclick = () => a.remove();
