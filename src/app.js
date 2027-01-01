@@ -176,7 +176,7 @@ const PIECE = Object.fromEntries(Object.entries({
   bureau: 'messages-api claude-code-bases prompts patterns surfaces-runtimes ancrage juge-llm migration-modele diagnostic risques adr flotte-parallele', cuisine: 'tool-use choix-modele-effort connexions cout experiences biais plugins-distribution',
   serveurs: 'mcp-bases prompt-caching multi-agents fiabilite debit-capacite changements telemetrie sans-surveillance', hall: 'sdk-managed-agents outils-moindre-privilege execution-durable evals monitoring', coffre: 'identite-secrets mcp-production injection-menaces hitl handoff revue-responsabilite',
 }).flatMap(([p, l]) => l.split(' ').map((m) => [m, p])));
-/* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). Rien n'y bouge. */
+/* La pièce d'une page, derrière le titre et autour de la vidéo. Une leçon n'y a que ses meubles ; l'hôtel y ajoute ses hôtes et l'assistant (gens). */
 function ambiance(lieu, gens = [], cadre = null) {
   const P = PIECES[lieu], tete = $('.tete', main), film = $('.video', main), dessin = (q, x = {}) => (TABLEAU.QUI[q] || TABLEAU.QUOI[q])(x), objet = (role) => { const x = P[role]; return x ? [dessin([x].flat()[0]), Array.isArray(x) ? x[1] : PLACES[role]] : null; };
   const [un, deux, trois] = gens.map(([o, x]) => dessin(o, x)), robot = gens.length ? dessin('robot') : null, la = (x, place) => (x ? [x, place] : null);

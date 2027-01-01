@@ -26,4 +26,14 @@ await Promise.all([[1360, 900], [390, 844]].map(async ([w, hgt]) => {
   }
   await p.close();
 }));
+/* Les personnages des vidéos bougent : une règle faite pour un décor immobile ne doit pas les figer. */
+if (!part) {
+  const p = await b.newPage(); await p.goto(url); await p.evaluate(() => localStorage.setItem('certifclaude.v1', '{"hotel":1}'));
+  for (const r of ['raclette-palace', 'm/intro']) {
+    await p.goto('about:blank'); await p.goto(url + '#/' + r); await p.waitForSelector('.vp .bonhomme', { state: 'attached' });
+    const figes = await p.$$eval('.vp .bonhomme', (l) => l.filter((x) => getComputedStyle(x).animationName === 'none').length);
+    if (figes) { bad++; console.log(r, figes, 'personnages figés dans la vidéo'); }
+  }
+  await p.close();
+}
 await b.close(); console.log(bad ? `${bad} problème(s)` : 'Toutes les pages passent'); process.exit(bad ? 1 : 0);
