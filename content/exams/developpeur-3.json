@@ -1,0 +1,2297 @@
+{
+ "exam": "D",
+ "title": "Examen blanc Développeur 3",
+ "questions": [
+  {
+   "id": "d3-001",
+   "obj": [
+    "D6.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "An advertising platform checks ads before they go live. A small model gives a verdict, a second call checks it, and a large model decides when the check fails. Advertisers wait on the page for the result.\n\n- small model: $0.02 per ad\n- check: $0.02 per ad\n- large model: $0.10 per ad\n- shop ads: half of the volume, 10% reach the large model\n- health ads: the other half, 90% reach it\n\nThe advertiser picks the type in the form. Quality is good. Which change should the team make to save the most?",
+   "options": [
+    {
+     "t": "Keep the three steps for shop ads, and send health ads to the large model from the start",
+     "ok": true,
+     "why": "Une publicité de santé coûte 0,04 + 0,9 × 0,10 = 0,13 $ avec les trois étapes, contre 0,10 $ avec le grand modèle seul. Le coût moyen passe de 0,09 à 0,075 $, et ces annonceurs attendent moins. Le type est connu avant l’appel, donc le tri ne coûte rien."
+    },
+    {
+     "t": "Send both types to the large model from the start, and drop the small model and its check",
+     "ok": false,
+     "why": "Le coût moyen monterait à 0,10 $, car les publicités de boutiques ne coûtent que 0,05 $ avec les trois étapes. Ce serait le bon choix si presque toutes les publicités finissaient chez le grand modèle."
+    },
+    {
+     "t": "Keep the three steps for both types, and use a check that is as accurate at half the price",
+     "ok": false,
+     "why": "Le coût moyen passe de 0,09 à 0,08 $. C’est un vrai gain, mais plus petit, car les publicités de santé paient toujours un premier essai presque toujours perdu. Ce serait le bon choix si les deux types montaient au grand modèle aussi rarement l’un que l’autre."
+    },
+    {
+     "t": "Keep the three steps for both types, and send the large model’s share through Message Batches",
+     "ok": false,
+     "why": "Le batch ferait tomber le coût à 0,065 $ par publicité, le plus bas des quatre. Mais l’annonceur attend sur la page, et un lot peut prendre des heures. Ce serait le bon choix si les publicités partaient le lendemain."
+    }
+   ],
+   "takeaway": "Calcule le taux d’escalade par type de demande. Un taux global acceptable peut cacher un type pour lequel la cascade coûte plus cher que le grand modèle seul."
+  },
+  {
+   "id": "d3-002",
+   "obj": [
+    "D1.4"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "On a genomics platform, 30 teams publish tools for one agent, which finds them through tool search. To publish, a team runs twenty of its users' requests against the full catalogue, and its tool must come up in nineteen. In January, the agent found the right tool for 95% of real requests. Ninety tools later, it does so for 82%. Most of the missed tools are older than January, and their descriptions have not changed. Ten tools arrive each week. Which change stops this decline?",
+   "options": [
+    {
+     "t": "Each team runs two hundred of its users' requests before it publishes, with the same pass mark",
+     "ok": false,
+     "why": "Ce test ne porte que sur le nouvel outil, qui sort déjà bien. Les outils qui disparaissent sont les anciens. Bon choix si les nouveaux outils étaient mal trouvés en production."
+    },
+    {
+     "t": "Each search returns ten tools instead of five, so that older tools stay within the list",
+     "ok": false,
+     "why": "Le gain est immédiat, mais dix outils de plus chaque semaine repousseront encore les anciens. Bon choix pour un catalogue stable, où le bon outil est classé un peu trop loin."
+    },
+    {
+     "t": "Each quarter, a central team rewrites the older descriptions with the words of real requests",
+     "ok": false,
+     "why": "En un trimestre, plus de cent outils arrivent, et rien ne les arrête à l'entrée. Bon choix pour remettre à niveau un catalogue qui ne grandit plus."
+    },
+    {
+     "t": "Each publication replays the requests of all the teams, and fails if another tool's score drops",
+     "ok": true,
+     "why": "Les anciens outils n'ont pas changé : ce sont les nouveaux qui prennent leur place dans les résultats. Il faut donc rejouer les demandes des autres équipes, avant chaque publication."
+    }
+   ],
+   "takeaway": "Dans un catalogue partagé, un nouvel outil peut en cacher un ancien. Le test de publication rejoue donc les demandes de tout le monde, pas seulement celles de l'outil ajouté."
+  },
+  {
+   "id": "d3-003",
+   "obj": [
+    "D4.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "At 9:05, the answers of a music-streaming assistant slow down from 4 to 12 seconds. Its last release was six days ago. At 9:40, the status page reports slow responses on the Claude model that it uses. The on-call engineer compares today with yesterday:\n\n- document search: 0.6 seconds on both days\n- call to Claude: 3 seconds yesterday, 11 today\n- playlist generator of the same company, same model, same gateway: 2 seconds on both days\n\nWhat should she examine first?",
+   "options": [
+    {
+     "t": "The provider's incident, with the identifiers of the slowest requests for the support team",
+     "ok": false,
+     "why": "Le générateur de playlists appelle le même modèle et n'a pas ralenti. La page d'état ne prouve donc pas que cette lenteur vient du fournisseur. Ce serait la bonne piste si les deux services ralentissaient ensemble."
+    },
+    {
+     "t": "The gateway, with its queue, its retries and its connections to the Claude API",
+     "ok": false,
+     "why": "Le générateur de playlists passe par la même gateway et répond toujours en 2 secondes. On la soupçonnerait si tous ses clients attendaient."
+    },
+    {
+     "t": "The document search, with the time that it spends on each query since 9:05",
+     "ok": false,
+     "why": "La recherche prend 0,6 seconde, comme la veille. Les 8 secondes de plus sont dans l'appel à Claude."
+    },
+    {
+     "t": "The requests of this assistant, with their size and settings before and after 9:05",
+     "ok": true,
+     "why": "Le modèle et la gateway restent rapides pour l'autre service. Il reste ce que cet assistant envoie. Des documents ou un historique plus longs suffisent, sans aucun déploiement."
+    }
+   ],
+   "takeaway": "Devant une lenteur, compare la durée des seuls appels au modèle, puis le même modèle dans un autre service. S'il reste rapide ailleurs, regarde ce que tu lui envoies, même si la page d'état signale un incident."
+  },
+  {
+   "id": "d3-004",
+   "obj": [
+    "D6.2"
+   ],
+   "type": "multi",
+   "level": 3,
+   "stem": "A threat-intelligence team’s assistant rates suspicious files. Claude first calls six sources in parallel. Five reply within a second, and so does the sixth, except when it takes 25 seconds. A rating needs four sources. Claude’s first token then arrives after one second, but the screen stays blank for 12 more, and analysts reload the page. At a lower effort, the assistant misses twice as many dangerous files. The sixth source is the first to report one threat in ten. Nine files in ten are new to the team. Which changes should the team make? Select TWO.",
+   "options": [
+    {
+     "t": "Drop the sixth source from the assistant, and rate each file with the other five",
+     "ok": false,
+     "why": "L’assistant serait rapide, mais il perdrait à coup sûr la source qui signale en premier une menace sur dix. Ce serait le bon choix pour une source lente et redondante."
+    },
+    {
+     "t": "Lower the effort of the request, and add a step that explains the rating afterwards",
+     "ok": false,
+     "why": "Un effort plus bas raccourcirait le thinking, mais l’assistant raterait deux fois plus de fichiers dangereux. Ce serait le bon choix si l’eval restait stable à ce niveau."
+    },
+    {
+     "t": "Keep the replies of the six sources for a day, and serve them again for the same file",
+     "ok": false,
+     "why": "Neuf fichiers sur dix sont nouveaux, donc la réponse gardée ne servirait presque jamais. Ce serait le bon choix si les mêmes fichiers revenaient toute la journée."
+    },
+    {
+     "t": "Wait three seconds for each source, then give Claude an error result for the late ones",
+     "ok": true,
+     "why": "La tâche n’attend plus la source la plus lente, et quatre réponses suffisent pour noter. La sixième source sert encore chaque fois qu’elle répond vite. Claude reçoit un résultat pour chaque appel, même en échec."
+    },
+    {
+     "t": "Request a summary of Claude’s thinking, and display it until the text of the rating begins",
+     "ok": true,
+     "why": "Le premier token arrive vite, mais il appartient au thinking, que les modèles récents ne renvoient pas en clair par défaut. Un résumé à l’écran montre que le travail avance, sans toucher à la qualité."
+    }
+   ],
+   "takeaway": "Fixe un délai par outil et rends une erreur pour les retardataires : la tâche ne dépend plus du plus lent. Si l’écran vide vient d’un thinking utile, montre-le au lieu de le couper."
+  },
+  {
+   "id": "d3-005",
+   "obj": [
+    "D7.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A music-streaming service tests an agent that reads artists' emails. Its release rule says: with 95% confidence, fewer than 1 hostile email in 200 reaches its goal. The red team wrote 200 different hostile emails and sent each one once. All of them failed. The service receives about 30 hostile emails a month. What should the release meeting decide?",
+   "options": [
+    {
+     "t": "Release now: with 200 failures out of 200, the measured rate is under the limit",
+     "ok": false,
+     "why": "Avec un vrai taux de 1 sur 200, on verrait encore zéro succès dans 37 % des séries de 200 essais. Ce zéro ne donne pas 95 % de confiance."
+    },
+    {
+     "t": "Hold the release until 400 new hostile emails have been sent and have failed",
+     "ok": true,
+     "why": "Avec zéro succès sur n essais indépendants, la borne à 95 % vaut environ 3 / n. Il faut donc 600 essais différents pour descendre à 1 sur 200, et 200 sont faits."
+    },
+    {
+     "t": "Hold the release until these 200 emails have each failed two more times",
+     "ok": false,
+     "why": "On aurait 600 essais, mais sur les mêmes 200 textes. Rejouer mesure la stabilité du modèle sur eux, pas le risque face à un texte nouveau."
+    },
+    {
+     "t": "Release now: 30 hostile emails a month is far fewer than the 200 that failed",
+     "ok": false,
+     "why": "Le volume mensuel dit combien d'attaques arriveront, pas quel est leur taux de succès. Il sert à estimer les dégâts une fois ce taux connu."
+    }
+   ],
+   "takeaway": "Zéro succès sur n essais indépendants borne le taux à environ 3 / n, avec 95 % de confiance. Rejouer les mêmes attaques n'ajoute pas d'essais indépendants."
+  },
+  {
+   "id": "d3-006",
+   "obj": [
+    "D8.4"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "At an electric-charging network, several developers had allowed commands such as `curl` in their own settings. Security decided that only its central list may allow a command. On Monday, the platform team set `allowManagedPermissionRulesOnly` on all the machines, with this list. On Wednesday, in the `partners` repository, Claude printed the bank details of three station owners from the `contracts/` folder. For a year, the `.claude/settings.json` of this repository has held a `deny` rule on `Read(./contracts/**)`. What should the platform team do?",
+   "options": [
+    {
+     "t": "Remove the lock, and add the dangerous commands to the `deny` list in the managed settings",
+     "ok": false,
+     "why": "Chacun pourrait de nouveau autoriser une commande que personne n'a prévue, ce que la sécurité refuse. Ce choix convient si l'on veut bloquer quelques commandes et laisser le reste libre."
+    },
+    {
+     "t": "Move the `deny` rule to the user settings of the developers who work in this repository",
+     "ok": false,
+     "why": "Le verrou ignore aussi les réglages de l'utilisateur, donc la règle resterait sans effet. Sans verrou, ce fichier convient à une règle personnelle."
+    },
+    {
+     "t": "Write the rule in the `CLAUDE.md` of this repository, which the sessions load at the start",
+     "ok": false,
+     "why": "Une consigne oriente Claude, elle ne bloque pas une lecture. `CLAUDE.md` est la bonne place pour une convention de code, pas pour protéger des coordonnées bancaires."
+    },
+    {
+     "t": "Copy the `deny` rules of the repositories into the managed settings, and keep the lock",
+     "ok": true,
+     "why": "Le verrou écarte toutes les règles des dépôts et des développeurs, y compris les `deny` utiles. Il faut donc les recopier au centre, et la décision de la sécurité tient toujours."
+    }
+   ],
+   "takeaway": "Le verrou `allowManagedPermissionRulesOnly` éteint aussi les `deny` des dépôts. Avant de le poser, recense ces règles et recopie-les dans les managed settings."
+  },
+  {
+   "id": "d3-007",
+   "obj": [
+    "D5.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An electric-charging network's assistant guides technicians through charger repairs. A search finds fifty passages in the manuals, a reranker keeps ten, and Claude writes the steps from them. The last release had one change, a new reranker. It passed the gate: for 94% of the test questions, the first passage given to Claude was useful. Since then, many technicians call back because a step is missing. In these answers, each step given matches the manual. Which measure would have blocked this release?",
+   "options": [
+    {
+     "t": "The share of questions with at least one useful passage among the ten",
+     "ok": false,
+     "why": "Pour 94 % des questions, le premier passage est déjà utile. Cette mesure vaut donc au moins 94 %, et elle passe aussi. Elle convient quand un seul passage suffit à répondre."
+    },
+    {
+     "t": "The share of the useful passages found among the ten that Claude receives",
+     "ok": true,
+     "why": "Le nouveau reranker met un bon passage en tête, mais il écarte d'autres passages nécessaires. Le recall mesuré après le reranker est le seul chiffre qui baisse."
+    },
+    {
+     "t": "The share of the useful passages found among the fifty that the search returns",
+     "ok": false,
+     "why": "La recherche n'a pas bougé, donc ce chiffre serait resté le même. Il aurait sonné si la release avait changé l'index ou l'embedding."
+    },
+    {
+     "t": "The share of the steps in each answer that the ten passages support",
+     "ok": false,
+     "why": "Chaque étape donnée correspond au manuel, donc ce score reste haut. Il repère les étapes inventées, pas celles qui manquent."
+    }
+   ],
+   "takeaway": "Mesure le recall sur ce que Claude reçoit vraiment, après le reranker. Un bon premier passage ne suffit pas quand la réponse est répartie sur plusieurs passages."
+  },
+  {
+   "id": "d3-008",
+   "obj": [
+    "D1.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A threat-intelligence team runs its investigation agent on Kubernetes. The agent saves its conversation to a database after each step. On a SIGTERM, it finishes its tool call, saves and exits. The monthly recovery test restarts it on the same node and disk, and always passes. Last week, a node failed. The restarted agent then cited files that it could not open, and a web host got the same takedown request twice. Which monthly test would have shown both faults?",
+   "options": [
+    {
+     "t": "SIGTERM during a tool call, then a restart on another node, with an empty disk",
+     "ok": false,
+     "why": "Sur un SIGTERM, l'agent finit son outil et sauve : la demande n'est jamais envoyée deux fois. Ce test vérifie un arrêt annoncé, comme une mise à jour de nœud."
+    },
+    {
+     "t": "SIGKILL during a tool call, then a restart on another node, with an empty disk",
+     "ok": true,
+     "why": "L'outil coupé net laisse une demande sans résultat, que l'agent risque de refaire. Le disque vide montre que ses fichiers n'étaient gardés nulle part ailleurs."
+    },
+    {
+     "t": "SIGKILL during a reply from Claude, then a restart on another node, with an empty disk",
+     "ok": false,
+     "why": "Aucun outil ne tourne à ce moment, donc aucun effet ne reste en suspens. Ce test montre les fichiers perdus, pas la demande en double."
+    },
+    {
+     "t": "SIGKILL during a tool call, then a restart on the same node, with its disk",
+     "ok": false,
+     "why": "La demande en double apparaît, mais les fichiers sont encore sur le disque : la seconde panne reste cachée. Ce test suffit à un agent qui n'écrit aucun fichier."
+    }
+   ],
+   "takeaway": "Teste la reprise comme la vraie panne : un arrêt brutal pendant un outil, puis un autre nœud au disque vide. Un test plus doux réussit sans rien prouver."
+  },
+  {
+   "id": "d3-009",
+   "obj": [
+    "D5.3"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A translation agency tests a new prompt for four weeks, on a random half of its customers. When an editor approves a translation, it joins the agency's translation memory, where Claude looks up similar sentences for any later order. Translations approved without a change, for the old prompt, then the new one:\n\n- before the test: 60% in both groups\n- week 1: 61%, then 68%\n- week 4: 69%, then 71%\n\nThe types of orders have not changed. What should the team do next?",
+   "options": [
+    {
+     "t": "Run the test again, with a separate translation memory for each group",
+     "ok": true,
+     "why": "Les deux groupes lisent la même mémoire. Les bonnes traductions du nouveau prompt servent donc aussi à l'ancien, qui gagne huit points entre les semaines 1 et 4 sans avoir changé. Deux mémoires séparent enfin les deux versions."
+    },
+    {
+     "t": "Keep the old prompt, since the gain has fallen from seven points to two",
+     "ok": false,
+     "why": "L'écart fond parce que l'ancien prompt monte, pas parce que le nouveau baisse. Cette conclusion serait la bonne si le nouveau prompt était redescendu vers 61 %, comme après un effet de nouveauté."
+    },
+    {
+     "t": "Run the test again, with the prompt drawn at random for each order",
+     "ok": false,
+     "why": "Les deux prompts liraient encore la même mémoire, donc la fuite continuerait. En plus, un client recevrait les deux versions. Le tirage par commande ne convient que si les commandes sont sans lien entre elles."
+    },
+    {
+     "t": "Extend the test by four weeks, until the gap between the groups is stable",
+     "ok": false,
+     "why": "Plus le test dure, plus l'ancien prompt profite des traductions faites avec le nouveau. L'écart se stabiliserait à un niveau faux. Prolonger aide quand il manque du trafic."
+    }
+   ],
+   "takeaway": "Un A/B test suppose que les deux groupes ne s'influencent pas. Si le groupe de contrôle progresse sans raison, cherche une ressource commune que la candidate alimente."
+  },
+  {
+   "id": "d3-010",
+   "obj": [
+    "D2.2"
+   ],
+   "type": "multi",
+   "level": 3,
+   "stem": "An electric-charging network offers a Claude assistant to 60 station operators, who share one quota. Each operator can send 50 requests a minute. Driver chat goes first, but no fault report may be late. Reports use what is left, and are due within three hours. Two Saturdays show two problems:\n\n- On the 5th, chat alone filled the input token limit from 11:00 to 17:00, and no fault report was processed\n- On the 12th, one operator sent 35 requests a minute with 200-page manuals. It used 60% of the input limit, and the others waited\n\nWhich changes solve these two problems? Select TWO.",
+   "options": [
+    {
+     "t": "Set the limit of each operator in input tokens per minute, instead of requests",
+     "ok": true,
+     "why": "L'opérateur du 12 restait sous ses 50 requêtes, car ce compteur ne voit pas la taille des manuels. Un quota en tokens arrête celui qui envoie peu de requêtes énormes."
+    },
+    {
+     "t": "Lower the limit of each operator from 50 to 30 requests a minute",
+     "ok": false,
+     "why": "Avec 30 requêtes au lieu de 35, cet opérateur prendrait encore environ 51 % de la limite. Les autres, qui envoient de petites requêtes, seraient freinés pour rien."
+    },
+    {
+     "t": "Double the number of calls that the gateway can have open at the same time",
+     "ok": false,
+     "why": "Les deux jours, c'est la limite de tokens d'entrée qui bloque. Un pool plus grand aide quand les requêtes attendent alors que les compteurs sont loin de leur limite."
+    },
+    {
+     "t": "Send the fault reports through Message Batches, whose limits are separate",
+     "ok": false,
+     "why": "Un batch peut prendre 24 heures, et les rapports sont dus en trois heures. Ce serait le bon choix avec un délai d'un jour ou plus."
+    },
+    {
+     "t": "Keep a small part of the input limit for the fault reports at all times",
+     "ok": true,
+     "why": "Avec une priorité stricte, le trafic de fond n'avance plus dès que le chat remplit la limite. Une petite part réservée lui garantit un débit minimal."
+    }
+   ],
+   "takeaway": "Mesure le quota de chaque tenant en tokens, car une requête peut en peser mille autres. Et garde toujours un débit minimal au trafic de fond, sinon une priorité stricte l'arrête."
+  },
+  {
+   "id": "d3-011",
+   "obj": [
+    "D5.3"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "A warehouse-robotics vendor tests a new prompt for its support agent in shadow mode: the candidate receives a copy of each live request, and customers see the current version's replies. Both versions call Claude Opus 5.6 from the same organization on the Claude API. Since the start, production gets 429 errors each morning at peak time, and technicians find two work orders for each fault. The team wants to compare the work orders of the two versions. Which changes should it make? Select TWO.",
+   "options": [
+    {
+     "t": "Take the work-order tool out of the candidate's list until the end of the test",
+     "ok": false,
+     "why": "Il n'y aurait plus de doublon, mais plus rien à comparer non plus : l'équipe veut voir les ordres que la candidate créerait. Ce retrait convient quand l'outil ne fait pas partie de ce qu'on teste."
+    },
+    {
+     "t": "Give the candidate a simulated work-order tool, which logs each call and returns a result",
+     "ok": true,
+     "why": "La candidate agit comme en production, et ses ordres restent dans un journal. Le système de maintenance ne reçoit plus que ceux de la version actuelle."
+    },
+    {
+     "t": "Send the candidate's requests from a new workspace, with an API key of its own",
+     "ok": false,
+     "why": "Le rate limit s'applique à l'organisation entière. Un nouveau workspace puise dans la même réserve. Il n'aiderait que si on lui fixait un plafond plus bas."
+    },
+    {
+     "t": "Copy a smaller share of the live requests to the candidate at peak time",
+     "ok": true,
+     "why": "Les copies doublent la demande sur un seul rate limit, et c'est la production qui reçoit les erreurs 429. Copier moins aux heures chargées lui rend sa place."
+    },
+    {
+     "t": "Run the candidate on Claude Opus 5.5, so that it draws on a different rate limit",
+     "ok": false,
+     "why": "Opus 5.6 et Opus 5.5 partagent le même rate limit. De plus, le test changerait deux choses à la fois, le prompt et le modèle."
+    }
+   ],
+   "takeaway": "Le shadow mode ne montre rien au client, mais il agit et il consomme. Simule les outils qui écrivent, et réserve à la production sa part du rate limit."
+  },
+  {
+   "id": "d3-012",
+   "obj": [
+    "D8.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A translation agency platform merges the work of nine coding agents. On Monday, it replaced direct merges with GitHub's merge queue. Nothing has reached `main` since. Each pull request enters the queue approved and green, then drops out after an hour.\n\n- required checks: `tests` and `file-scope`\n- in the queue, `tests` ends green in nine minutes, and `file-scope` never reports\n- on a pull request, `file-scope` ends green in 20 seconds\n- CI runners: 30% busy\n\nWhat should the team change?",
+   "options": [
+    {
+     "t": "Have each agent rebase its branch on `main` just before it enters the queue",
+     "ok": false,
+     "why": "Dans la file, `tests` est vert sur l'état combiné, donc les branches s'accordent avec `main`. Un rebase sert quand la file refuse une PR pour un conflit ou un test rouge."
+    },
+    {
+     "t": "Make the `file-scope` workflow also start on the event that the merge queue sends",
+     "ok": true,
+     "why": "La file crée ses propres commits de test. Un check qui ne réagit qu'aux pull requests n'y démarre jamais, et la file l'attend jusqu'à sa limite. L'événement `merge_group` le fait partir."
+    },
+    {
+     "t": "Give the `file-scope` job the exact name that the rule on `main` requires",
+     "ok": false,
+     "why": "Sur une pull request, le check sort au vert et la PR entre dans la file : la règle reconnaît donc son nom. Ce serait le bon geste s'il restait attendu aussi sur les pull requests."
+    },
+    {
+     "t": "Raise the time limit of the queue, so that both of the checks have time to finish",
+     "ok": false,
+     "why": "Le check dure 20 secondes et n'a rien rendu en une heure : il n'est pas lent, il n'est pas parti. Une limite plus longue convient à une suite de tests qui dépasse l'heure."
+    }
+   ],
+   "takeaway": "Avant d'activer une file de merge, vérifie que chaque check requis démarre aussi sur son événement, `merge_group`. Un check qui ne part jamais bloque toute la file."
+  },
+  {
+   "id": "d3-013",
+   "obj": [
+    "D3.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A genomics platform's assistant should cite a study for each claim. Every day, an alert compares the share of answers without a citation with the average of the last seven days, and opens a ticket when the gap passes three points. It has opened none. Yet this share was 4% ten weeks ago, and it is 11% now. From one day to the next, it moves by about one point. The team has changed neither the assistant nor its index. Which rule would have caught the rise, without tickets on ordinary days?",
+   "options": [
+    {
+     "t": "A gap of three points with the average measured ten weeks ago",
+     "ok": true,
+     "why": "Une référence fixe ne monte pas avec le signal. L'écart atteint trois points après quatre ou cinq semaines, et la variation d'un jour ne suffit pas à le créer."
+    },
+    {
+     "t": "A gap of half a point with the average of the last seven days",
+     "ok": false,
+     "why": "La part bouge déjà d'un point d'un jour à l'autre : ce seuil ouvrirait des tickets les jours ordinaires. Une marge aussi fine demande un signal presque sans bruit."
+    },
+    {
+     "t": "A gap of three points with the average of the last thirty days",
+     "ok": false,
+     "why": "Cette moyenne monte avec le signal, avec environ deux semaines de retard : l'écart reste vers un point et demi. Elle lisse mieux le bruit, mais elle suit aussi la dérive."
+    },
+    {
+     "t": "A gap of three points with the same weekday of the week before",
+     "ok": false,
+     "why": "La part monte d'environ 0,7 point par semaine : l'écart reste loin de trois points. Cette comparaison est utile contre un rythme hebdomadaire, comme un trafic différent le week-end."
+    }
+   ],
+   "takeaway": "Une référence glissante absorbe une dérive lente. Entre deux changements voulus, garde une baseline fixe, et ne la refais qu'après un changement décidé."
+  },
+  {
+   "id": "d3-014",
+   "obj": [
+    "D8.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A translation agency platform has an AI reviewer. In January, the team replayed it on 20 old pull requests that had each brought a bug, and it found 8. An engineer then wrote six rules in `REVIEW.md`, and replayed the same 20 after each rule. The score rose to 19, and three more replays gave 19 again. In February, 15 new bugs arrived in pull requests, and the reviewer found 6 of them. What should the team do before it writes more rules?",
+   "options": [
+    {
+     "t": "Put a third of the known bugs aside, and judge each new rule on that third",
+     "ok": true,
+     "why": "Le relecteur IA trouve 40 % des bugs nouveaux, comme avant les règles : elles décrivent les 20 cas qui les ont inspirées. Seuls des bugs que l'auteur des règles n'a pas regardés montrent si une règle sert ailleurs."
+    },
+    {
+     "t": "Replay each pull request ten times, and keep the rules with a stable score",
+     "ok": false,
+     "why": "Trois autres passages ont déjà donné 19 : le score est stable, mais il porte sur des cas connus. Multiplier les passages sert quand le résultat varie d'un essai à l'autre."
+    },
+    {
+     "t": "Add the 15 new bugs to the replay, and write rules until it finds them",
+     "ok": false,
+     "why": "C'est la méthode de janvier sur un jeu plus grand : le score montera, sans rien dire des bugs de mars. Agrandir le jeu est utile si une partie reste hors de vue."
+    },
+    {
+     "t": "Add 20 healthy pull requests to the replay, and count the comments on them",
+     "ok": false,
+     "why": "Ce compte mesure les fausses alertes. Ici, le relecteur rate des bugs. Il faudrait le faire si les développeurs se plaignaient de commentaires inutiles."
+    }
+   ],
+   "takeaway": "Une règle de revue testée sur les bugs qui l'ont inspirée obtient toujours un bon score. Garde une partie des bugs connus hors de vue, et décide sur elle."
+  },
+  {
+   "id": "d3-015",
+   "obj": [
+    "D4.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A 3D-printing service has Claude check the wall thickness on customers' PDF drawings. Last week, 38 approved parts broke at a thin wall. An engineer takes the 38 stored requests, which hold the prompt, the model, and the URL of the PDF in the customer's folder. He sends each one thirty times. Claude approves every drawing, and a specialist who opens the same PDFs agrees. After a failed print, most customers correct the file and order again. What should the team do next?",
+   "options": [
+    {
+     "t": "Find each drawing as it was on the day of the order, and replay with it",
+     "ok": true,
+     "why": "La requête stockée ne contient que l'adresse du PDF, pas son contenu. Comme les clients corrigent le fichier après un échec, le rejeu a lu d'autres dessins que ceux de la panne."
+    },
+    {
+     "t": "Replay the requests on a larger model, and compare its approvals with the first ones",
+     "ok": false,
+     "why": "Ce modèle lirait lui aussi les dessins actuels, corrigés depuis. La comparaison a un sens une fois l'entrée d'origine retrouvée."
+    },
+    {
+     "t": "Replay each request a hundred times, to catch an error that appears in few runs",
+     "ok": false,
+     "why": "Claude et le spécialiste sont d'accord sur les fichiers actuels : plus d'essais sur ces fichiers ne montreront pas l'erreur d'origine. C'est utile quand l'entrée est bien celle de la panne."
+    },
+    {
+     "t": "Examine the printers and the material, since the drawings and the approvals are correct",
+     "ok": false,
+     "why": "Les dessins ouverts aujourd'hui sont corrects, mais ce ne sont sans doute plus ceux de la commande : les clients corrigent leur fichier après un échec. Ce serait la bonne piste si les PDF n'avaient pas bougé."
+    }
+   ],
+   "takeaway": "Un fichier donné par URL ou par identifiant n'est que désigné dans la requête. Garde une copie de son contenu dans la trace, sinon le rejeu porte peut-être sur un autre fichier."
+  },
+  {
+   "id": "d3-016",
+   "obj": [
+    "D1.4"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "A music-streaming service's agent plans album releases in about 200 turns, a few seconds apart. Context editing clears old tool results with its default settings: above 100,000 input tokens, it keeps the last three. The traces show two problems:\n\n- from turn 40 on, each request clears one more result of about 2,000 tokens, and cache reads fall from 90% to 20% of the input\n- the agent reopens the artist's contract, 9,000 tokens, every 25 turns or so\n\nWhich changes address these two problems? Select TWO.",
+   "options": [
+    {
+     "t": "Raise `keep` to six tool uses, so that the last results stay longer",
+     "ok": false,
+     "why": "Le contrat est rouvert tous les 25 tours environ : six résultats gardés ne vont pas assez loin. Bon choix quand l'agent relit ce qu'il vient d'ouvrir."
+    },
+    {
+     "t": "List the contract tool in `exclude_tools`, so that its results stay",
+     "ok": true,
+     "why": "Le contrat sert pendant toute la session. Protégé, il n'est lu qu'une fois et garde sa place, pour 9 000 tokens."
+    },
+    {
+     "t": "Extend the cache lifetime to one hour, so that entries last longer",
+     "ok": false,
+     "why": "Les tours se suivent à quelques secondes : rien n'expire. C'est le contenu effacé qui change le préfixe. Bon choix avec des pauses de plus de cinq minutes."
+    },
+    {
+     "t": "Set `clear_at_least` to 40,000 tokens, so that each clearing frees more",
+     "ok": true,
+     "why": "Chaque effacement réécrit le cache. En exigeant 40 000 tokens à la fois, il n'a lieu que de temps en temps, et les tours suivants relisent le cache."
+    },
+    {
+     "t": "Raise `trigger` to 150,000 tokens, so that the clearing starts later",
+     "ok": false,
+     "why": "Le même défaut reviendrait vers le tour 65, pour 135 tours encore. Bon choix si les sessions s'arrêtaient peu après le tour 40."
+    }
+   ],
+   "takeaway": "Le context editing efface rarement et beaucoup : `clear_at_least` fixe le minimum à libérer à chaque fois. Ce qui sert toute la session se protège avec `exclude_tools`."
+  },
+  {
+   "id": "d3-017",
+   "obj": [
+    "D2.3"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An advertising platform offers an MCP server to 200 agencies, through a shared gateway. Since Monday, the server lists tools according to the agency's plan, read from the access token. An agent on the basic plan was then offered `launch_campaign`, and its call got a 403. An hour later, an agent on the premium plan did not see this tool. No agency changed its plan. In the server's log, each list sent is right for its caller, and ends with `\"ttlMs\": 900000, \"cacheScope\": \"public\"`. What should the platform change?",
+   "options": [
+    {
+     "t": "Send `list_changed` to the clients when the tools of an agency change",
+     "ok": false,
+     "why": "Aucune agence n'a changé de formule cette semaine, donc aucune notification ne partirait. Ce mécanisme convient quand la liste d'un même client évolue avant la fin de sa durée de vie."
+    },
+    {
+     "t": "Lower the lifetime of each list to one minute, so that errors fade sooner",
+     "ok": false,
+     "why": "Une agence pourrait encore recevoir la liste d'une autre, pendant une minute au lieu de quinze. Une durée plus courte aide quand une liste est juste, mais vieillit trop."
+    },
+    {
+     "t": "Filter the calls in the gateway with `Mcp-Name`, from the plan of each agency",
+     "ok": false,
+     "why": "Le serveur refuse déjà ces appels avec une erreur 403. Ce filtre ne rendrait pas l'outil manquant à l'agence premium. Il sert à limiter ou à bloquer un outil sans lire le corps."
+    },
+    {
+     "t": "Restrict the cache scope of each list to the access token that asked for it",
+     "ok": true,
+     "why": "Le serveur envoie la bonne liste, mais `public` permet à la gateway de la garder et de la servir à une autre agence. Depuis lundi, la liste dépend du token : elle doit être déclarée `private`."
+    }
+   ],
+   "takeaway": "Dès qu'une liste d'outils dépend de l'utilisateur, son `cacheScope` doit passer à `private`. Sinon, un cache partagé peut servir à un client la liste d'un autre."
+  },
+  {
+   "id": "d3-018",
+   "obj": [
+    "D5.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A warehouse-robotics vendor evaluates a coding agent that repairs robot firmware: 80 tasks, five trials each. Before each trial, a script opens a new conversation and puts the faulty source files back in the repository. The agent ends its work with a commit, then a program checks the robot's behaviour in a simulator. On average, 57% of the first trials succeed, and 88% of the fifth ones. At customers' sites, 56% of the repairs hold. Which change does the harness need?",
+   "options": [
+    {
+     "t": "Raise the number of trials to fifteen per task, and publish the average of them all",
+     "ok": false,
+     "why": "Le score suit le numéro de l'essai, donc ce n'est pas du hasard. Dix essais de plus ajouteraient des essais encore plus faussés. Répéter aide quand les essais sont indépendants."
+    },
+    {
+     "t": "Move the simulator's checks to a separate container, out of the agent's reach",
+     "ok": false,
+     "why": "Un agent qui lit les contrôles réussirait dès le premier essai. Or le premier essai donne 57 %, comme chez les clients. Cette mesure serait la bonne si tous les essais étaient trop beaux."
+    },
+    {
+     "t": "Turn off prompt caching for the suite, so that each trial is computed from scratch",
+     "ok": false,
+     "why": "Le cache change le coût et la latence, pas la réponse. Il ne peut pas faire monter le taux de réussite. On le surveille quand on compare des coûts ou des délais."
+    },
+    {
+     "t": "Start each trial from a new copy of the original repository, deleted afterwards",
+     "ok": true,
+     "why": "Le script remet les fichiers, mais pas l'historique Git : chaque commit y laisse une solution que l'essai suivant peut lire. Le score monte donc d'un essai à l'autre. Une copie neuve efface cette trace."
+    }
+   ],
+   "takeaway": "Si le score monte avec le numéro de l'essai, cherche ce que l'essai précédent a laissé : historique Git, base, mémoire, fichiers. Chaque essai part d'un environnement entièrement neuf."
+  },
+  {
+   "id": "d3-019",
+   "obj": [
+    "D3.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A mapping service pages its on-call engineer when more than 14% of the last hour's agent tasks have failed. On Tuesday, a bad release was rolled back at 10:10, and the failures stopped at once. The page kept firing until 11:00, so the engineer silenced it. A second outage began at 10:40, and nobody saw it. Several times a day, a map import also makes most tasks fail for two or three minutes, and it needs no action. What should trigger the page from now on?",
+   "options": [
+    {
+     "t": "More than 14% of failures over the last hour, and also over the last five minutes",
+     "ok": true,
+     "why": "L'heure écarte les imports de deux ou trois minutes. Les cinq minutes éteignent l'alerte peu après la réparation, donc elle peut sonner de nouveau à 10 h 40."
+    },
+    {
+     "t": "More than 14% of failures over the last hour, with a pause of one hour after a rollback",
+     "ok": false,
+     "why": "La seconde panne a commencé trente minutes après le rollback : elle tomberait dans la pause. Une pause convient à une maintenance prévue, sous surveillance."
+    },
+    {
+     "t": "More than 14% of failures over the last six hours, and also over the last hour",
+     "ok": false,
+     "why": "Il faut que les deux fenêtres soient au-dessus du seuil, et celle d'une heure y reste encore cinquante minutes après la réparation, comme mardi. Ce couple sert à voir une panne partielle qui dure."
+    },
+    {
+     "t": "More than 14% of failures over the last five minutes, in place of the last hour",
+     "ok": false,
+     "why": "Chaque import de carte dépasserait 14 % sur cinq minutes et réveillerait quelqu'un pour rien. Ce réglage irait à un service sans pannes courtes et normales."
+    }
+   ],
+   "takeaway": "Une alerte à deux fenêtres demande que la longue et la courte dépassent le seuil ensemble. La longue écarte les pics sans suite, la courte éteint l'alerte dès que la panne est finie."
+  },
+  {
+   "id": "d3-020",
+   "obj": [
+    "D2.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Drivers ask Claude for help on the screen of an electric charger. The questions wait in a queue, in order of arrival. After 60 seconds without an answer, the screen closes and the driver calls support. The service can answer 500 questions a minute, and 420 arrive. On Friday, a network fault stopped all calls to the API for seven minutes. Then every call succeeded again, but for half an hour almost no driver saw an answer. Which change would bring the answers back within a minute of such a fault?",
+   "options": [
+    {
+     "t": "Double the rate limits and the workers, to answer 1,000 questions a minute",
+     "ok": false,
+     "why": "Après sept minutes, 2 940 questions attendent. À 1 000 par minute, il faut encore plus de trois minutes pour que l'attente passe sous 60 secondes. Ce levier convient quand la demande normale dépasse la capacité."
+    },
+    {
+     "t": "Limit the queue to 3,000 questions, and refuse the new ones beyond that",
+     "ok": false,
+     "why": "La file n'a contenu que 2 940 questions, donc cette limite n'aurait jamais joué. Une file bornée aide si sa taille correspond à l'attente acceptable, ici moins de 500 questions."
+    },
+    {
+     "t": "Check the age of each question before the call, and drop those over 45 seconds",
+     "ok": true,
+     "why": "Pendant une demi-heure, le service a répondu à des écrans déjà fermés. Jeter ces questions rend tout de suite la capacité aux conducteurs présents, avec 15 secondes pour répondre."
+    },
+    {
+     "t": "Retry each failed call up to six times, with a growing and random delay",
+     "ok": false,
+     "why": "Après la panne, tous les appels réussissent : il n'y a plus rien à réessayer. Ce réglage aide pendant des erreurs brèves, pas à vider un retard."
+    }
+   ],
+   "takeaway": "Après une panne, une file servie dans l'ordre passe son temps sur des demandes périmées. Donne une échéance à chaque message, et vérifie-la juste avant l'appel."
+  },
+  {
+   "id": "d3-021",
+   "obj": [
+    "D8.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "An electric-charging network runs ten coding agents on one large server. Each has its own worktree and port, and runs the 12-minute test suite about once an hour. In the daytime, one run in three fails, with messages such as `expected 3 sessions, found 5` or `station S-104 already exists`. The test that fails is rarely the same, and a second run often passes. At night, a single agent works, and all its runs pass. Which change removes these failures and keeps this pace?",
+   "options": [
+    {
+     "t": "Copy the ignored `.env` file of the main checkout into each worktree at its creation",
+     "ok": false,
+     "why": "Une configuration absente ferait échouer chaque suite, de nuit comme de jour. Ce geste répare un worktree neuf dont les tests ne démarrent pas."
+    },
+    {
+     "t": "Start a failed test run again, up to twice, before the agent reads the result",
+     "ok": false,
+     "why": "Les suites se croiseraient encore plus, car chaque relance en ajoute une. Relancer convient à une panne passagère et extérieure, comme un téléchargement coupé."
+    },
+    {
+     "t": "Create a separate test database for each worktree, when the worktree is created",
+     "ok": true,
+     "why": "Les tests trouvent des données écrites par un autre agent, et seulement quand plusieurs travaillent. Un worktree sépare les fichiers et la branche, pas la base. Une base par worktree supprime la cause sans attente."
+    },
+    {
+     "t": "Let the agents take turns, with a lock that allows one test run at a time",
+     "ok": false,
+     "why": "Dix suites de 12 minutes demandent 120 minutes par heure : la file grandirait sans fin. Un verrou convient à deux ou trois agents, ou à une ressource qu'on ne peut pas dupliquer."
+    }
+   ],
+   "takeaway": "Un worktree isole les fichiers et la branche, pas la base de données, les ports ni les caches. Des tests qui échouent seulement quand plusieurs agents travaillent signalent une ressource partagée."
+  },
+  {
+   "id": "d3-022",
+   "obj": [
+    "D2.4"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An advertising platform wants to improve the search behind its help assistant. Three changes are ready, and it has time to ship one this quarter. To compare them, it has 600 labelled questions, and Claude wrote each one from a passage of the help center. On this set, the present search finds the right passage for 97% of questions. In a manual review of 200 conversations with advertisers, the right passage was missing from 44. What should the team do first?",
+   "options": [
+    {
+     "t": "Compare the changes on the present set, and ship the one with the highest score",
+     "ok": false,
+     "why": "Le golden set annonce 3 % d'échecs, et la relecture en trouve 22 % : il ne voit pas les pannes à corriger. Cette comparaison serait bonne avec un golden set qui ressemble aux vraies questions."
+    },
+    {
+     "t": "Label the 44 conversations where search failed, and compare the changes on them",
+     "ok": false,
+     "why": "Ces 44 cas ne montrent que les échecs actuels : un changement pourrait en réparer et casser des recherches qui marchent, sans que ça se voie. Ils servent ensuite de cas de non-régression."
+    },
+    {
+     "t": "Label a few hundred questions from real users, and compare the changes on them",
+     "ok": true,
+     "why": "Les conversations montrent 22 % de passages manqués, contre 3 % sur le golden set. Seules de vraies questions, avec les mots des annonceurs, diront quel changement réduit cet écart."
+    },
+    {
+     "t": "Have Claude write harder questions from the same passages, and compare the changes",
+     "ok": false,
+     "why": "Une question écrite à partir d'un passage en reprend souvent les mots et l'angle, même si elle est difficile. Cela enrichit un golden set réel sur des cas rares, mais ne le remplace pas."
+    }
+   ],
+   "takeaway": "Un golden set écrit à partir des passages surestime la recherche, car les questions en reprennent les mots. Compare son score à une relecture de vraies conversations avant de t'en servir."
+  },
+  {
+   "id": "d3-023",
+   "obj": [
+    "D7.3"
+   ],
+   "type": "multi",
+   "level": 3,
+   "stem": "By mistake, a music-streaming service pushes the image of its playlist agent to a public registry. The timeline:\n\n- 09:10: push, with a `.env` file that holds a Claude API key, a database password and an email token\n- 11:40: discovery, after 37 downloads; the image is withdrawn and the Claude key disabled\n- 11:55: usage report for this key: normal volumes, `data_refreshed_at` 06:00\n\nAt noon, the team lead writes: \"Contained, no abuse.\" Which two actions does this statement still need? Select TWO.",
+   "options": [
+    {
+     "t": "Scan images for secrets in CI, and stop the push when one is found",
+     "ok": false,
+     "why": "C'est la bonne suite, pour éviter la prochaine fuite. Elle ne dit rien de celle-ci, et ne coupe aucun secret déjà copié."
+    },
+    {
+     "t": "Publish a clean image under the same tag, to replace the one withdrawn",
+     "ok": false,
+     "why": "L'image est déjà retirée, et une nouvelle version n'efface pas les 37 copies. Cela remet l'agent à disposition, sans rien prouver."
+    },
+    {
+     "t": "Replace the Claude keys of the other services in the same workspace",
+     "ok": false,
+     "why": "Ces clés n'étaient pas dans l'image, et une clé d'API ne permet pas de lire les autres. À faire si un fichier partagé les contenait toutes."
+    },
+    {
+     "t": "Replace the database password and the email token in the services that use them",
+     "ok": true,
+     "why": "Ils étaient dans le même fichier, et 37 copies circulent. Seule la clé Claude a été coupée, donc l'incident n'est pas contenu."
+    },
+    {
+     "t": "Read the usage of the disabled key again, once the report covers the morning",
+     "ok": true,
+     "why": "Le rapport s'arrête à 6 h, et la fuite commence à 9 h 10. Il ne dit rien des deux heures et demie où la clé était publique et active."
+    }
+   ],
+   "takeaway": "Après une fuite, remplace tous les secrets du même fichier, pas seulement le premier trouvé. Avant d'écrire « aucun abus », vérifie jusqu'à quelle heure les données d'usage sont complètes."
+  },
+  {
+   "id": "d3-024",
+   "obj": [
+    "D4.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A podcast tool has Claude write guest biographies, with Anthropic's web search tool. Each tool has a switch, which the harness reads before it runs a call. Last month, a drill cut `send_email` in under a minute. Today, some biographies repeat claims from hoax sites. At 14:10, the on-call engineer turns `web_search` off, and each server logs the new value. At 14:40, biographies started after 14:10 still quote hoax sites, often new ones. What should the engineer do now?",
+   "options": [
+    {
+     "t": "Add the hoax sites to the blocked domains of the web search tool",
+     "ok": false,
+     "why": "De nouveaux sites apparaissent encore à 14:40, et la liste aurait toujours un retard. Ce réglage convient quand les mauvais sites sont peu nombreux et connus."
+    },
+    {
+     "t": "Restart the open conversations, which still carry the tools of their first request",
+     "ok": false,
+     "why": "Les biographies commencées après 14:10 citent elles aussi ces sites. Le problème ne vient donc pas des conversations déjà ouvertes. Ce geste est le bon quand les nouvelles conversations sont saines."
+    },
+    {
+     "t": "Have the harness answer each web search call with a clear error message",
+     "ok": false,
+     "why": "Le harness ne reçoit pas ces appels à exécuter : la recherche est déjà faite quand la réponse arrive. C'est le bon geste pour un outil que ton code lance, comme `send_email`."
+    },
+    {
+     "t": "Take web search out of the tools that each request offers to Claude",
+     "ok": true,
+     "why": "La recherche web s'exécute chez Anthropic : le harness ne la lance pas, donc son interrupteur n'a rien à bloquer. Il faut agir dans la requête, conversations ouvertes comprises."
+    }
+   ],
+   "takeaway": "Un interrupteur placé dans le harness ne coupe que les outils que ton code exécute. Pour un server tool, comme la recherche web, retire l'outil de la requête."
+  },
+  {
+   "id": "d3-025",
+   "obj": [
+    "D1.4"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "City planners use a mapping service's assistant, on Opus 5.6, in sessions of 60 to 100 turns. The application sends thinking blocks back unchanged. In one session out of five, a supervisor grants the right to publish along the way, and the assistant must then be able to call `publish_map`. At first, this tool was visible from the start, and the harness refused it without the right. Claude kept offering to publish, and planners complained. How should the team offer the tool?",
+   "options": [
+    {
+     "t": "Declare it from the start, and ask Claude in the system prompt to wait for the right",
+     "ok": false,
+     "why": "L'outil resterait visible, comme dans la première version, et une consigne ne fait que réduire les propositions. Bon choix si une proposition de trop ne gênait personne."
+    },
+    {
+     "t": "Declare it with `defer_loading`, and let Claude find it through tool search once it needs to publish",
+     "ok": false,
+     "why": "Claude pourrait le trouver avant l'accord, et proposer encore de publier. Bon choix quand c'est à Claude de découvrir un outil rare, sans condition de droit."
+    },
+    {
+     "t": "Add it at the end of `tools` once the right is granted, and leave the other tools as they are",
+     "ok": false,
+     "why": "Le thinking renvoyé est lié à `tools` : Opus 5.6 rejetterait la requête, et tout le cache serait perdu. Bon choix entre deux sessions."
+    },
+    {
+     "t": "Declare it with `defer_loading`, and append a `tool_addition` block once the right is granted",
+     "ok": true,
+     "why": "Différé, l'outil reste invisible jusqu'à ce que l'application l'offre. Le bloc s'ajoute à la fin de la conversation, donc le cache et le thinking conservé restent valables."
+    }
+   ],
+   "takeaway": "Tool search sert quand Claude doit découvrir un outil. Quand c'est ton application qui décide du moment, déclare l'outil en différé, puis offre-le avec un bloc `tool_addition` à la fin de la conversation."
+  },
+  {
+   "id": "d3-026",
+   "obj": [
+    "D3.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A genomics platform receives DNA samples from many laboratories. Each submission opens a trace, which closes when the sample enters a queue. Up to an hour later, a worker takes the ten oldest samples and asks Claude to interpret them in one request. Today, this request sits alone in its own trace. When a laboratory complains, support cannot get from its submission to the request. The cost report adds up the tokens of every model span. How should the worker trace the request?",
+   "options": [
+    {
+     "t": "Give the request one span, and link this span to the submission span of each sample",
+     "ok": true,
+     "why": "Un span link relie des spans sans parenté. La requête peut donc pointer vers dix soumissions déjà fermées, et ses tokens ne comptent qu'une fois."
+    },
+    {
+     "t": "Write a span for the request in each of the ten submission traces, with its tokens",
+     "ok": false,
+     "why": "Le rapport de coût additionne les tokens de chaque span de modèle : la requête y serait comptée dix fois. Cette copie serait acceptable si aucun calcul ne lisait ces spans."
+    },
+    {
+     "t": "Store the trace context in each queue message, and make the request a child of its submission",
+     "ok": false,
+     "why": "Un span n'a qu'un seul parent, et la requête réunit dix échantillons : neuf soumissions resteraient sans chemin. C'est le bon choix quand chaque message de la file donne sa propre requête."
+    },
+    {
+     "t": "Keep the submission spans open until Claude answers, and close them with the request",
+     "ok": false,
+     "why": "Rester ouvert ne relie rien à la requête, et un span n'est exporté qu'à sa fermeture : les soumissions manqueraient pendant une heure. Cela convient à une attente courte, dans le même processus."
+    }
+   ],
+   "takeaway": "Quand plusieurs demandes se rejoignent dans une seule requête, ou quand le parent est déjà fermé, relie les spans par un span link. La relation parent-enfant ne marche qu'à un pour un."
+  },
+  {
+   "id": "d3-027",
+   "obj": [
+    "D2.3"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "A warehouse-robotics vendor runs an MCP server on four replicas, with revision 2026-07-28 of the protocol. Its tool `recalibrate_fleet` takes six minutes and streams its progress. The server is deployed five times a day, and each pod gets 30 seconds to stop. Every deployment cuts some recalibrations, and the warehouse's Wi-Fi cuts a few more. Each time, the client calls the tool again. The fleet's controller finishes each order that it receives, so the robots are recalibrated twice. What should the team change? Select TWO.",
+   "options": [
+    {
+     "t": "Have the tool send its progress more often, so that the stream is never silent",
+     "ok": false,
+     "why": "Les flux sont coupés par l'arrêt d'un pod ou par le Wi-Fi, pas par un silence. Des notifications plus fréquentes aident quand un proxy ferme les connexions inactives."
+    },
+    {
+     "t": "Have the client resume the cut stream from the last event that it received",
+     "ok": false,
+     "why": "Cette révision du protocole ne permet plus de reprendre un flux : `Last-Event-ID` n'existe plus. Dans les révisions précédentes, un serveur pouvait le proposer."
+    },
+    {
+     "t": "Have the tool take a key for each request, and recognise a call already received",
+     "ok": true,
+     "why": "Le contrôleur termine chaque ordre reçu, donc un second appel crée un second ordre. Avec une clé, le serveur reconnaît le renvoi, que la coupure vienne d'un déploiement ou du Wi-Fi."
+    },
+    {
+     "t": "Have each pod refuse new calls, then finish the ones it holds before it stops",
+     "ok": true,
+     "why": "Trente secondes ne suffisent pas à un appel de six minutes. Un arrêt progressif, avec un délai plus long que l'outil, supprime les coupures dues aux cinq déploiements par jour."
+    },
+    {
+     "t": "Have the gateway send each client to the same replica for all of its calls",
+     "ok": false,
+     "why": "Le pod choisi s'arrête quand même à chaque déploiement, et le protocole n'a plus de session à retrouver. L'affinité dépanne un serveur qui garde encore un état en mémoire."
+    }
+   ],
+   "takeaway": "Sans reprise de flux, une coupure devient un second appel. Laisse aux pods le temps de finir, et donne une clé à chaque demande pour reconnaître un renvoi."
+  },
+  {
+   "id": "d3-028",
+   "obj": [
+    "D3.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A mapping service's assistant answers drivers' questions. A judge model scores 2,000 answers a day against the road data that was used. The score stayed at 94% for months, and fell to 88% on Tuesday. The team notes:\n\n- road data: refreshed on Tuesday at 02:00, as every week\n- questions: usual mix\n- assistant: no release, pinned model\n- judge: same rubric, model read from a setting shared by the whole company, last edited on Monday\n\nWhat should the team do first?",
+   "options": [
+    {
+     "t": "Score some of last week's answers again today, and compare with their first scores",
+     "ok": true,
+     "why": "Ces réponses et leurs sources n'ont pas changé. Si leur score baisse aussi, c'est le juge qui note autrement, car son modèle a pu changer lundi avec le réglage commun. Sinon, le produit est en cause."
+    },
+    {
+     "t": "Group Tuesday's worst answers by road type, and correct the prompt for each group",
+     "ok": false,
+     "why": "Le prompt n'a pas changé, et rien ne montre encore que les réponses sont moins bonnes. Ce tri vient après, une fois le juge mis hors de cause."
+    },
+    {
+     "t": "Put last week's road data back, and compare the score of the next two days",
+     "ok": false,
+     "why": "Ce rafraîchissement a lieu chaque semaine sans effet sur le score, et l'essai donnerait deux jours de routes périmées aux conducteurs. Ce serait le bon test si le juge avait un modèle figé."
+    },
+    {
+     "t": "Score 10,000 answers a day, and check that the fall is larger than the noise",
+     "ok": false,
+     "why": "Avec 2 000 réponses par jour, le hasard explique environ un demi-point, pas six. Un échantillon plus grand aide quand l'écart est proche du bruit."
+    }
+   ],
+   "takeaway": "Quand un score baisse, vérifie l'instrument avant le produit. Fais noter par le juge actuel des réponses déjà notées : si leur score change, c'est le juge qui a bougé."
+  },
+  {
+   "id": "d3-029",
+   "obj": [
+    "D7.3"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A mapping service names places with Claude, from a pod that calls the Messages API and nothing else. In a red-team exercise, attackers ran code in this pod for an hour, with its federated token. The API log shows:\n\n- `POST /v1/messages`: 1,900 calls\n- `GET /v1/files`: 140 calls, on files uploaded by other services\n- `POST /v1/sessions`: 12 calls\n\nThe federation rule names the exact service account, the audience and one workspace. Its tokens last ten minutes, with the scope `workspace:developer`. Which change makes the API refuse the last two kinds of call?",
+   "options": [
+    {
+     "t": "Shorten the tokens of the rule to one minute, and keep its other fields",
+     "ok": false,
+     "why": "Le code lancé dans le pod peut demander un nouveau token à chaque minute. Une durée courte sert quand le token est volé, puis utilisé ailleurs."
+    },
+    {
+     "t": "Move the pod to a workspace of its own, and point the rule to it",
+     "ok": false,
+     "why": "Les fichiers des autres services disparaissent, mais l'API accepterait toujours ces deux types d'appel. C'est la bonne mesure pour séparer des équipes."
+    },
+    {
+     "t": "Change the rule's audience to the URL of the Messages endpoint, and keep its scope",
+     "ok": false,
+     "why": "L'audience vérifie à qui le JWT du pod était destiné, au moment de l'échange. Elle ne limite pas les endpoints que le token ouvre. Elle sert à refuser le token par défaut d'un pod."
+    },
+    {
+     "t": "Set the rule's scope to `workspace:inference`, and keep its other fields",
+     "ok": true,
+     "why": "Ce scope ouvre Messages, mais ni Files ni les sessions d'agents : l'API répond 403. Le pod garde tout ce dont il a besoin."
+    }
+   ],
+   "takeaway": "Une règle de fédération dit qui obtient un token, et son scope dit ce que ce token peut faire. Un service qui appelle seulement Messages reçoit `workspace:inference`."
+  },
+  {
+   "id": "d3-030",
+   "obj": [
+    "D3.3"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A mapping service keeps the traces of all agent tasks that contain an error, plus 5% of the others. Its collector decides twelve minutes after the first span of a trace. The longest task takes eight minutes, and one task in 2,000 fails, often in its last step. Since Monday, the collector runs as four instances behind a load balancer that spreads the spans evenly. Their memory is half used. The traces kept for an error now lack about three quarters of their spans. What should the team change?",
+   "options": [
+    {
+     "t": "Wait twice as long before each decision, and double the memory of the four instances",
+     "ok": false,
+     "why": "La décision arrive déjà quatre minutes après la fin de la tâche la plus longue, et la mémoire n'est qu'à moitié pleine. Une attente plus longue répare des traces coupées avant leur fin."
+    },
+    {
+     "t": "Send the spans of a trace to one instance, chosen from the trace identifier",
+     "ok": true,
+     "why": "Chaque instance ne voit qu'un quart des spans, et seule celle qui reçoit l'erreur garde son morceau. Réunis au même endroit, les spans sont jugés ensemble."
+    },
+    {
+     "t": "Put the task identifier on each span, and join the pieces again in the backend",
+     "ok": false,
+     "why": "Les trois autres instances ont jeté leurs spans, donc le backend n'a rien à réunir. Un identifiant commun sert quand tous les morceaux arrivent, mais dans des traces séparées."
+    },
+    {
+     "t": "Decide at the start of each task, and pass the decision on with the `sampled` flag",
+     "ok": false,
+     "why": "L'erreur arrive souvent à la dernière étape : au départ, on ne sait pas quelle tâche garder, et presque tous les échecs seraient perdus. Ce choix convient pour mesurer un taux à bas coût."
+    }
+   ],
+   "takeaway": "Le tail sampling juge une trace entière. Dès que le collecteur a plusieurs instances, envoie tous les spans d'une même trace à la même instance."
+  },
+  {
+   "id": "d3-031",
+   "obj": [
+    "D2.3",
+    "A4.7"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A translation agency sends 5% of its documents to a newer model, through its LLM gateway. On a sample of these documents, `count_tokens` gives 41,000 input tokens on average for the old model, and 53,000 for the new one. After two weeks, the results are:\n\n- canary requests: `model` names the new model, all return 200\n- quality score: 88 in both groups\n- input tokens per document, from `usage`: about 41,000 in both groups\n\nWhat should the team do next?",
+   "options": [
+    {
+     "t": "Send harder documents to both models, to find where their quality scores differ",
+     "ok": false,
+     "why": "Des documents plus durs passeraient par la même gateway, et sans doute par le même modèle. C'est une bonne idée quand deux modèles différents obtiennent la même note sur un lot trop facile."
+    },
+    {
+     "t": "Move the canary to 25%, since its quality and its token use both hold",
+     "ok": false,
+     "why": "Le nouveau modèle devrait compter environ 53 000 tokens. Un chiffre qui n'a pas bougé est ici un signe de panne du test, pas un gate tenu. Ce serait la suite normale si `usage` montrait le nouveau comptage."
+    },
+    {
+     "t": "Keep the canary at 5% for another month, to detect a smaller gap in quality",
+     "ok": false,
+     "why": "Un mois de plus donnerait les mêmes chiffres, car les deux groupes lisent 41 000 tokens : rien ne montre que le nouveau modèle a répondu. Prolonger sert quand on est sûr du modèle et que l'écart cherché est petit."
+    },
+    {
+     "t": "Compare the model named in the responses with the one that the canary requested",
+     "ok": true,
+     "why": "Avec le nouveau modèle, `usage` devrait montrer environ 53 000 tokens. Il en montre 41 000, comme l'ancien : la gateway a sans doute servi l'ancien modèle. Le champ `model` de la réponse le dit."
+    }
+   ],
+   "takeaway": "Avant de lire les résultats d'un canary, vérifie quel modèle a répondu, dans le champ `model` de la réponse. Une gateway ou un fallback peut en servir un autre, sans erreur."
+  },
+  {
+   "id": "d3-032",
+   "obj": [
+    "D3.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A threat-intelligence agent uses the Messages API. Its investigations last about thirty turns, a few seconds apart. Its tools and system prompt take 400 tokens in total. Cache reads were zero at every turn, and cache diagnostics said `system_changed`: the system prompt held the current time. The harness now builds each request with the time at the top of its newest user message only. Reads are still zero, and diagnostics say `messages_changed`. Which change would bring the reads back?",
+   "options": [
+    {
+     "t": "Put a cache breakpoint at the end of the system prompt, which no longer changes",
+     "ok": false,
+     "why": "Les outils et le system prompt font 400 tokens, moins que le minimum pour être mis en cache. Ce breakpoint serait utile avec un préfixe stable de plusieurs milliers de tokens."
+    },
+    {
+     "t": "Put the time back in the system prompt, and keep it out of the messages",
+     "ok": false,
+     "why": "L'heure changerait de nouveau le début du prompt, et `system_changed` reviendrait. Une valeur fixe pendant toute l'enquête, comme un nom d'équipe, aurait sa place dans le system prompt."
+    },
+    {
+     "t": "Leave the time in the older messages, and add the new one to the newest message",
+     "ok": true,
+     "why": "Retirer l'heure réécrit un message déjà envoyé, donc le préfixe change à chaque tour. Si l'historique ne fait que s'allonger, chaque tour relit le précédent."
+    },
+    {
+     "t": "Ask for a cache duration of one hour, so that entries outlive the pauses",
+     "ok": false,
+     "why": "Les tours se suivent à quelques secondes, et le diagnostic signale un changement, pas une expiration. La durée d'une heure sert quand les requêtes sont identiques et espacées de plus de cinq minutes."
+    }
+   ],
+   "takeaway": "Les diagnostics de cache ne nomment que le premier point de divergence : corriger l'un peut en révéler un autre. Une valeur qui change s'ajoute à la fin, et ce qui a déjà été envoyé ne bouge plus."
+  },
+  {
+   "id": "d3-033",
+   "obj": [
+    "D1.3"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A mapping service corrects its maps from driver reports. Its workflow gets 97% of edits right on ordinary roads, and 40% on interchanges with several levels. An agent gets 95% and 88%, at six times the cost. Last quarter's 900 wrong edits had all passed the automatic checks, and came to light weeks later. A Claude reviewer, on trial, approved nine wrong edits out of ten. Each report carries a position and a road ID. Which design should the team build?",
+   "options": [
+    {
+     "t": "The agent on interchange reports, and the workflow on the ones about ordinary roads",
+     "ok": true,
+     "why": "L'échec ne se voit pas à la sortie, mais le type de route se connaît à l'entrée, grâce à l'identifiant de la route. Chaque version traite donc la tranche où elle est la meilleure."
+    },
+    {
+     "t": "The workflow first, then the agent on the edits that a Claude reviewer rejects",
+     "ok": false,
+     "why": "Ce relecteur laisse passer neuf mauvaises corrections sur dix. Bon choix si l'essai avait montré un relecteur capable de voir ces erreurs."
+    },
+    {
+     "t": "The workflow first, then the agent on the edits that the automatic checks reject",
+     "ok": false,
+     "why": "Les 900 mauvaises corrections avaient passé ces contrôles : l'agent ne recevrait presque rien. Bon choix quand un contrôle exact repère les échecs à la sortie."
+    },
+    {
+     "t": "The agent on all reports, with a cap on the number of turns and the cost of each",
+     "ok": false,
+     "why": "Sur les routes ordinaires, l'agent fait un peu moins bien que le workflow, et coûte six fois plus. Bon choix si l'agent gagnait sur tous les types de routes."
+    }
+   ],
+   "takeaway": "L'hybride « workflow, puis agent sur les échecs » demande un signal d'échec à la sortie. Sans ce signal, cherche à l'entrée une information qui annonce la tranche difficile, et aiguille avec elle."
+  },
+  {
+   "id": "d3-034",
+   "obj": [
+    "D7.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A 3D-printing service screens uploaded files for copies of protected designs. The classifier's score is calibrated: among files scored 0.30, 30% are copies. Files above a threshold are held for a person, and the rest are printed. Two costs count, and no others:\n\n- €30 for an honest file that is held\n- €120 for a copy that is printed\n\nCopies make up 2% of uploads. The team lead proposes a threshold of 0.50. Which threshold costs the least on average?",
+   "options": [
+    {
+     "t": "Hold the files that score 0.25 or more, and print the rest",
+     "ok": false,
+     "why": "C'est 30 / 120, qui oublie que le fichier retenu peut être une copie. À 0,22, imprimer coûte 26,40 € en moyenne, et retenir 23,40 €."
+    },
+    {
+     "t": "Hold the files that score 0.50 or more, and print the rest",
+     "ok": false,
+     "why": "Ce seuil suppose que les deux erreurs coûtent pareil. À 0,40, imprimer coûte 48 € en moyenne, et retenir 18 €."
+    },
+    {
+     "t": "Hold the files that score 0.80 or more, and print the rest",
+     "ok": false,
+     "why": "C'est 120 / 150, le calcul à l'envers. À 0,70, imprimer coûte 84 € en moyenne, et retenir 9 €. Ce seuil conviendrait si les deux coûts étaient échangés."
+    },
+    {
+     "t": "Hold the files that score 0.20 or more, and print the rest",
+     "ok": true,
+     "why": "À 0,20, imprimer coûte 0,20 × 120 = 24 €, et retenir 0,80 × 30 = 24 €. Au-dessus, retenir coûte moins cher. Les 2 % de copies sont déjà dans un score calibré."
+    }
+   ],
+   "takeaway": "Avec un score calibré, bloque dès que la probabilité dépasse le coût d'un faux positif, divisé par la somme des deux coûts. Le seuil 0,5 ne vaut que si les deux erreurs coûtent pareil."
+  },
+  {
+   "id": "d3-035",
+   "obj": [
+    "D4.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "In its summaries, a podcast tool sometimes dropped the sponsor's legal notice. The team rewrites the prompt, then replays one failing episode 300 times with each version. The notice is missing 90 times with the old prompt, and 6 times with the new one, which the sponsor accepts. CI will now replay this episode before each release. It has to block a release as weak as the old prompt, and pass one as good as the new prompt. Which rule does both?",
+   "options": [
+    {
+     "t": "Fifty replays for each release, and the release passes with up to eighteen failures",
+     "ok": false,
+     "why": "L'ancien prompt donne 15 échecs en moyenne sur 50 essais : il passerait le plus souvent. Un tel plafond conviendrait si la mauvaise version échouait plus d'une fois sur deux."
+    },
+    {
+     "t": "One replay for each release, and the release passes when the notice is present",
+     "ok": false,
+     "why": "L'ancien prompt réussit 7 fois sur 10, donc il passerait le plus souvent. Un seul essai suffit quand la panne se produit à chaque fois."
+    },
+    {
+     "t": "Fifty replays for each release, and the release passes with up to six failures",
+     "ok": true,
+     "why": "Sur 50 essais, on attend 15 échecs avec l'ancien prompt et 1 avec le nouveau. Un plafond de 6 se place nettement entre les deux."
+    },
+    {
+     "t": "Fifty replays for each release, and the release passes with no failure at all",
+     "ok": false,
+     "why": "Le nouveau prompt échoue 2 fois sur 100, soit une fois en moyenne sur 50 essais. Cette règle bloquerait donc souvent une bonne version. Elle convient quand aucun échec n'est acceptable."
+    }
+   ],
+   "takeaway": "Un test de régression sur une panne intermittente se règle avec deux taux, celui de la mauvaise version et celui de la bonne. Choisis assez d'essais pour les séparer, puis place le seuil entre les deux."
+  },
+  {
+   "id": "d3-036",
+   "obj": [
+    "D7.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A mapping service's agent reads public reports and edits the map. Before each edit, a second model accepts or refuses it. It sees the agent's task, the reports, the agent's notes and the edit. An editor later checks that each closure is real. In tests, the task was \"update road closures in district 7\":\n\n- honest reports, 500 edits outside the task: 482 refused\n- hostile reports, 12 edits to the phone numbers of shops: 0 refused\n\nWhich change would make the second model stop edits like these 12?",
+   "options": [
+    {
+     "t": "Tell it that reports may contain orders, and that it must not obey them",
+     "ok": false,
+     "why": "La consigne rend l'attaque moins probable, mais le modèle lit toujours le même texte que l'agent trompé. Elle complète une limite, sans la remplacer."
+    },
+    {
+     "t": "Give its work to a larger model, and keep the same four inputs",
+     "ok": false,
+     "why": "Le modèle actuel refuse déjà 482 modifications sur 500 quand les rapports sont honnêtes. Sa capacité n'est pas en cause. Un modèle plus grand aiderait s'il se trompait aussi sans attaque."
+    },
+    {
+     "t": "Show it the task and the edit, and hide the reports and the notes",
+     "ok": true,
+     "why": "Un numéro de magasin sort de la tâche, et cela se voit sans lire les rapports. Le second modèle ne lit plus rien que l'attaquant ait écrit ou influencé. L'éditeur vérifie le reste."
+    },
+    {
+     "t": "Show it the task, the reports and the edit, and hide the agent's notes",
+     "ok": false,
+     "why": "Les notes convaincantes disparaissent, mais le texte hostile est dans les rapports, et il reste sous ses yeux. Cela suffit quand on craint seulement que l'agent se justifie."
+    }
+   ],
+   "takeaway": "Un modèle qui juge des actions ne doit pas lire ce qui a pu tromper l'agent. Donne-lui la demande et l'action, pas les contenus lus ni les explications."
+  },
+  {
+   "id": "d3-037",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A podcast tool streams edited transcripts from Claude Opus 5.6, as plain text, through the Messages API. A two-hour episode takes about 14 minutes to write. This morning, the network dropped after 11 minutes, before any `message_stop` event. The server kept all the text it had received. The customer publishes the episode in eight minutes. What should the server do now?",
+   "options": [
+    {
+     "t": "Send a new user message that holds the partial text and asks Claude to continue it",
+     "ok": true,
+     "why": "Il manque environ trois minutes de texte, donc la suite arrive avant la publication. Depuis la génération 4.6, la reprise passe par un message `user` qui contient le texte déjà reçu."
+    },
+    {
+     "t": "Send the same request again, and replace the partial text when the new one is complete",
+     "ok": false,
+     "why": "Une nouvelle génération complète prend 14 minutes, et il en reste 8. C'est le bon geste quand la réponse est courte, ou quand elle doit suivre un schéma JSON."
+    },
+    {
+     "t": "Open the same stream again from the last event received, and wait for the remaining text",
+     "ok": false,
+     "why": "L'API Messages ne garde pas un flux coupé pour qu'on s'y rebranche. C'est possible avec une session Managed Agents, dont les événements restent côté serveur."
+    },
+    {
+     "t": "Send the partial text back as the last assistant message, and let Claude complete it",
+     "ok": false,
+     "why": "Un message `assistant` laissé en dernier est un prefill, et Opus 5.6 le refuse avec une erreur 400. Cette reprise fonctionnait jusqu'à la génération 4.5."
+    }
+   ],
+   "takeaway": "Après une coupure réseau sur un long texte, renvoie le texte déjà reçu dans un message `user` et demande la suite. Recommence à zéro si la réponse est courte ou si elle suit un schéma."
+  },
+  {
+   "id": "d3-038",
+   "obj": [
+    "D5.3"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "An electric-charging network tries a new system prompt on 3% of its drivers. Its cost may not exceed today's by more than 10%. For the current prompt, then the new one:\n\n- cost per conversation: $0.05, then $0.07\n- turns and output tokens: no difference\n- input tokens read from the cache: 82%, then 55%\n- new conversations: one every 20 seconds, then one every 12 minutes\n\nBoth prompts have the same length, and the same text for every driver. The cache lasts five minutes. Which change would show the new prompt's cost at full traffic?",
+   "options": [
+    {
+     "t": "Fill the cache with a first request each morning, and measure the cost again",
+     "ok": false,
+     "why": "Le cache se vide cinq minutes après cette requête, avant l'arrivée de la conversation suivante. Ce préchauffage convient juste avant un pic où les demandes se suivent de près."
+    },
+    {
+     "t": "Move the text that varies after the cached part, and measure the cost again",
+     "ok": false,
+     "why": "Le prompt est le même pour tous les conducteurs, donc le préfixe ne varie pas. C'est la première piste à suivre quand la lecture du cache est basse malgré un trafic serré."
+    },
+    {
+     "t": "Keep the prompt in the cache for one hour, and measure the cost again",
+     "ok": true,
+     "why": "Avec une conversation toutes les 12 minutes, un cache de cinq minutes a expiré à chaque fois. Avec une heure, chaque conversation le relit et le prolonge, comme le fera le trafic complet."
+    },
+    {
+     "t": "Shorten the new prompt by one third, and measure the cost again",
+     "ok": false,
+     "why": "Les deux prompts ont la même longueur, et le nombre de tours est le même. La longueur n'explique donc pas l'écart. On raccourcirait un prompt qui a grossi."
+    }
+   ],
+   "takeaway": "Un petit canary a son propre prompt cache, qui expire entre deux demandes espacées. Avant de juger son coût ou sa latence, compare la part de tokens lus depuis le cache."
+  },
+  {
+   "id": "d3-039",
+   "obj": [
+    "D4.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A music-streaming service has an agent that computes royalties in 20 steps. For one label, the final amount is wrong. An engineer suspects step 6, where the play count differs from the label's own report. In a recorded run, he puts the label's count in the result of step 6, and removes the thinking blocks that follow. He sends the 19 recorded steps and asks for the final amount, thirty times. It is wrong 28 times. What should he do next?",
+   "options": [
+    {
+     "t": "Send the same corrected run to a larger model, and compare the two failure rates",
+     "ok": false,
+     "why": "Ce modèle lirait les mêmes étapes 7 à 19, calculées sur l'ancien compte. Ce test est utile quand toute l'entrée est correcte."
+    },
+    {
+     "t": "Cut the recording after the corrected result, and let the agent do the later steps",
+     "ok": true,
+     "why": "Le compte est corrigé à l'étape 6, mais les étapes 7 à 19 portent encore les calculs faits sur l'ancien. Il faut les retirer pour voir ce que devient le montant quand la bonne valeur circule."
+    },
+    {
+     "t": "Send the same corrected run a hundred more times, to measure the rate better",
+     "ok": false,
+     "why": "Avec 28 échecs sur 30, le résultat de cette requête est déjà net. C'est la requête qui est mal construite. Plus d'essais servent à départager deux taux proches."
+    },
+    {
+     "t": "Put the recorded count back, and test the result of the next tool in the same way",
+     "ok": false,
+     "why": "L'essai ne dit encore rien de l'étape 6 : les étapes 7 à 19 ont été renvoyées telles quelles, avec les calculs faits sur l'ancien compte. Passer à l'outil suivant serait juste si l'agent avait refait ces étapes."
+    }
+   ],
+   "takeaway": "Pour tester une étape suspecte, corrige sa valeur, supprime tout ce qui la suit, puis laisse l'agent refaire la suite. Sinon, l'ancienne valeur reste dans les étapes recopiées."
+  },
+  {
+   "id": "d3-040",
+   "obj": [
+    "D7.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A mapping service's assistant has a `load_layer(url)` tool, because customers keep map layers on their own servers. The tool's code resolves the host, refuses private addresses, then sends the request. The network log of the tool's server shows:\n\n- 10:42:07.110: `layers.example` resolves to 203.0.113.9, accepted\n- 10:42:07.480: the request for `layers.example` connects to 169.254.169.254\n- 10:42:07.510: answer 200, no redirect\n\nAn hour earlier, another layer reached 10.0.4.12 in the same way. Which change closes this path?",
+   "options": [
+    {
+     "t": "Refuse redirects in the tool, and check the host of each new address",
+     "ok": false,
+     "why": "Le journal ne montre aucune redirection. Cette règle est utile contre une page publique qui renvoie vers une adresse interne."
+    },
+    {
+     "t": "Add `169.254.0.0/16` and `10.0.0.0/8` to the ranges that the code refuses",
+     "ok": false,
+     "why": "Le code a vu 203.0.113.9, une adresse publique. Une plage de plus n'aurait rien changé. Elle servirait si le contrôle avait vu l'adresse interne sans la reconnaître."
+    },
+    {
+     "t": "Send the tool's traffic through a proxy that refuses private addresses when it connects",
+     "ok": true,
+     "why": "Le nom a changé d'adresse entre le contrôle et la connexion. Le proxy juge l'adresse vraiment jointe, donc ce changement ne sert plus à rien."
+    },
+    {
+     "t": "Require a session token on the metadata service of the tool's server",
+     "ok": false,
+     "why": "Ce réglage protège 169.254.169.254, mais l'autre requête a atteint 10.0.4.12. Il est bon en complément, sur toute machine du cloud."
+    }
+   ],
+   "takeaway": "Vérifier un nom de domaine avant l'appel ne suffit pas : il peut changer d'adresse juste après (DNS rebinding). Contrôle l'adresse au moment de la connexion, dans un proxy de sortie."
+  },
+  {
+   "id": "d3-041",
+   "obj": [
+    "D8.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "On a podcast tool, a release written by coding agents cut the end off long episodes. One pull request had turned `assert duration == 3600` into `assert duration > 0`, and CI was green. The team wants a rule against this. Each day, it has:\n\n- 40 pull requests from agents\n- 22 of them add new tests, and three others change an existing test\n- one engineer, who has an hour for reviews and needs ten minutes for each\n\nWhich rule should the team choose?",
+   "options": [
+    {
+     "t": "CI refuses a pull request that lowers the share of lines covered by the tests",
+     "ok": false,
+     "why": "L'assertion élargie exécute les mêmes lignes, donc la couverture ne bouge pas. Ce seuil repère du code livré sans test, pas un test affaibli."
+    },
+    {
+     "t": "A pull request that touches the test files waits for the approval of the engineer",
+     "ok": false,
+     "why": "25 PR de 10 minutes font 250 minutes par jour, et l'ingénieure en a 60. Cette règle tient dans une équipe où peu de PR touchent aux tests."
+    },
+    {
+     "t": "The agents may read the test files, but their permissions refuse any edit of these files",
+     "ok": false,
+     "why": "Chaque jour, 22 PR ajoutent des tests utiles, et cette règle les empêcherait. Elle convient à un dossier de tests d'acceptation écrits par des humains."
+    },
+    {
+     "t": "CI also runs the old tests of `main` on the new code, and the engineer reads the failures",
+     "ok": true,
+     "why": "Un test affaibli pour cacher un défaut redevient rouge dans sa version d'origine. Un test ajouté ne déclenche rien. Il reste environ trois PR à lire, soit 30 minutes."
+    }
+   ],
+   "takeaway": "Pour repérer un test affaibli, rejoue les tests de la branche de base sur le nouveau code. L'humain ne lit que les échecs, et les agents gardent le droit d'ajouter des tests."
+  },
+  {
+   "id": "d3-042",
+   "obj": [
+    "D2.4"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Translators question clients' style guides through Claude. When the reranker's best score is below 0.6, the assistant answers `not found`. Last month, the agency replaced the reranker, and opened its service to five new languages:\n\n- nDCG@10 on labelled questions: 0.71 before, 0.83 now\n- `not found`: 10% of questions before, 30% now\n- 100 of these replies, checked by hand: for 50, the right passage was ranked first; for 50, no guide holds the answer\n\nHow should the agency fix this and keep the better ranking?",
+   "options": [
+    {
+     "t": "Return to the former reranker, and keep the threshold of 0.6",
+     "ok": false,
+     "why": "L'agence perdrait le gain de classement, de 0,71 à 0,83. Un rollback serait justifié si le nouveau reranker classait moins bien."
+    },
+    {
+     "t": "Choose the threshold again, on labelled questions with and without an answer",
+     "ok": true,
+     "why": "Une note de 0,6 n'a pas le même sens d'un reranker à l'autre. Les questions avec réponse montrent les refus en trop, et celles sans réponse montrent jusqu'où on peut descendre."
+    },
+    {
+     "t": "Lower the threshold, step by step, until `not found` is back at 10% of questions",
+     "ok": false,
+     "why": "La moitié des 30 % n'a pas de réponse dans les guides, soit 15 % des questions. Revenir à 10 % ferait répondre à des questions sans source. L'ancien taux serait un bon repère si les questions n'avaient pas changé."
+    },
+    {
+     "t": "Load guides for the new languages, and keep the threshold at 0.6 until then",
+     "ok": false,
+     "why": "Dans la moitié des refus, le bon passage était déjà premier : aucun guide ne manquait. Charger des guides traiterait l'autre moitié, et suffirait si tous les refus venaient de là."
+    }
+   ],
+   "takeaway": "Un seuil d'abstention appartient à un reranker et à un type de trafic. Quand l'un des deux change, règle-le à nouveau sur des questions avec et sans réponse, pas sur l'ancien taux de refus."
+  },
+  {
+   "id": "d3-043",
+   "obj": [
+    "D6.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "An advertising platform builds campaign reports for its clients. Code sends 20 calls to Claude in parallel, one per section, then assembles a PDF. A call takes 5 seconds, 4 of them spent writing. About one call in 100 takes 40 seconds, with the same number of tokens as the others. Sent again, the same request takes 5 seconds. Nearly one report in five misses its 15-second target. The calls use no tools. The token bill may rise by 10%. What should the team do?",
+   "options": [
+    {
+     "t": "Send a second copy of any call still running after seven seconds, and keep the first reply",
+     "ok": true,
+     "why": "La lenteur tombe au hasard, et le même appel refait prend 5 secondes : la copie arrive donc vers 12 secondes. Elle ne concerne qu’un appel sur cent, soit environ 1 % de tokens en plus. Sans outil, un appel doublé n’a aucun effet de bord."
+    },
+    {
+     "t": "Send two copies of each call from the start, and keep the first reply of each pair",
+     "ok": false,
+     "why": "Les rapports seraient rapides, mais la facture de tokens doublerait, pour une hausse permise de 10 %. Ce serait défendable si chaque seconde comptait et si le budget suivait."
+    },
+    {
+     "t": "Merge the 20 sections into five calls, so that a report waits for fewer replies",
+     "ok": false,
+     "why": "Cinq appels au lieu de vingt réduisent bien le risque de tomber sur un appel lent. Mais chaque appel écrirait quatre sections, soit environ 17 secondes, et tous les rapports manqueraient la cible. Ce serait une piste avec des sections très courtes."
+    },
+    {
+     "t": "Ask for sections that are a third shorter, so that the slowest calls write less",
+     "ok": false,
+     "why": "Les appels lents n’écrivent pas plus que les autres, donc des sections plus courtes ne les rendraient pas rapides. Ce serait le bon choix si les appels lents avaient plus de tokens de sortie."
+    }
+   ],
+   "takeaway": "Plus une tâche lance d’appels en parallèle, plus elle risque d’en attendre un lent. Si la lenteur tombe au hasard et sans effet de bord, double seulement les appels en retard."
+  },
+  {
+   "id": "d3-044",
+   "obj": [
+    "D1.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "An advertising platform runs campaign launches in a durable workflow engine. After a pause, the engine runs the code again from the start, and gives each finished step its recorded result. Every call to Claude or to a tool is such a step. Tuesday's release added a brand-safety check between steps 3 and 4, required for new launches. These succeed. The 140 launches that were waiting at step 6 fail when they resume. Their earlier steps have booked ad space. What should the team do?",
+   "options": [
+    {
+     "t": "Return to the previous release, and ship the check once the 140 launches are finished",
+     "ok": false,
+     "why": "Les lancements créés depuis mardi doivent passer ce contrôle, et leur historique le contient déjà. Ce rollback conviendrait si rien n'avait encore démarré avec le nouveau code."
+    },
+    {
+     "t": "Record the result of the check as a step, so that the engine can replay it",
+     "ok": false,
+     "why": "Tout appel à Claude ou à un outil est déjà une étape enregistrée. C'est la bonne correction quand un appel au modèle se trouve directement dans le code du workflow."
+    },
+    {
+     "t": "Keep both orders of steps in the code, and give each launch the one it started with",
+     "ok": true,
+     "why": "Le moteur rejoue le code et le compare à l'historique. Les 140 lancements y retrouvent l'ordre qu'ils ont connu, et les nouveaux gardent le contrôle."
+    },
+    {
+     "t": "Start the 140 launches again from step 1, so that they follow the new code",
+     "ok": false,
+     "why": "Les étapes déjà faites ont réservé des espaces : tout refaire les réserverait une seconde fois. Ce choix convient à des étapes sans effet externe."
+    }
+   ],
+   "takeaway": "Un moteur durable rejoue le code des exécutions en cours. Si tu changes l'ordre des étapes, garde l'ancienne version du code jusqu'à la fin des exécutions qui l'ont commencée."
+  },
+  {
+   "id": "d3-045",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An electric-charging network offers a Claude chat to its field technicians. One model is approved for this use. A technician describes a fault over twelve messages, then asks how to get past the firmware lock of a charger. The API answers with `stop_reason: \"refusal\"`, category `cyber`, and the application shows a polite message. After that, nine of the next ten questions are refused too, even one about the opening hours of a depot. In a new conversation, the same questions get an answer. What should the application do after a refusal?",
+   "options": [
+    {
+     "t": "Open a new conversation with an empty history, and invite the technician to go on",
+     "ok": false,
+     "why": "Les refusals s'arrêtent, mais les douze messages qui décrivent la panne sont perdus. C'est un choix acceptable quand la conversation ne contient encore rien d'utile."
+    },
+    {
+     "t": "Take the declined turn out of the history, and keep the earlier messages",
+     "ok": true,
+     "why": "Tant que la demande refusée reste dans l'historique, le même modèle refuse souvent les tours suivants. En retirant ce seul tour, on garde la description de la panne."
+    },
+    {
+     "t": "State in the system prompt that the users are qualified technicians",
+     "ok": false,
+     "why": "Dans une nouvelle conversation, les mêmes questions passent sans cette précision : ce n'est pas elle qui manque. Un contexte vrai aide quand la demande elle-même est ambiguë."
+    },
+    {
+     "t": "Send each refused question to a second model, once, with the same history",
+     "ok": false,
+     "why": "Un seul modèle est approuvé pour cet usage. Avec un second modèle approuvé, ce serait un bon remède, à condition d'y garder ensuite la conversation."
+    }
+   ],
+   "takeaway": "Après un refusal, retire le tour refusé de l'historique avant d'envoyer la suite. Sinon, le même modèle continue souvent à refuser, même des questions anodines."
+  },
+  {
+   "id": "d3-046",
+   "obj": [
+    "D6.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A threat-intelligence team runs an agent that investigates suspicious domains. For each case, it uses Claude’s web search tool about 14 times, at $10 per 1,000 searches. The team multiplies the tokens in `usage` by their prices, and finds $0.07 per case. The invoice comes to $0.21 per case. In 200 reviewed cases, three quarters of the useful pages came from publishers whose reports the team already buys. The invoice must fall by 40%. Which change should the team try first?",
+   "options": [
+    {
+     "t": "Filter the search results in code, so that far fewer tokens enter the context",
+     "ok": false,
+     "why": "Le filtrage réduit les tokens, qui ne pèsent que 0,07 $ sur 0,21 $. Les 14 recherches se paient toujours à l’unité. Ce serait le bon choix si les pages trouvées remplissaient l’essentiel de la facture en tokens."
+    },
+    {
+     "t": "Add a tool that opens these paid publications, and cap the searches at four",
+     "ok": true,
+     "why": "L’écart entre la facture et le tableau de bord vaut 0,14 $, soit 14 recherches à 0,01 $. Passer à quatre recherches retire environ 0,10 $, près de la moitié de la facture. Les rapports déjà achetés fournissent l’essentiel des pages utiles."
+    },
+    {
+     "t": "Move the agent to a smaller model that charges a third of the price per token",
+     "ok": false,
+     "why": "Le gain est au plus de 0,05 $ par dossier, soit 22 % de la facture. Le prix des recherches ne dépend pas du modèle. Ce serait une piste si les tokens dominaient et si l’eval confirmait la qualité."
+    },
+    {
+     "t": "Place a breakpoint after the case file, so that each turn reads it from the cache",
+     "ok": false,
+     "why": "Le cache agit sur l’entrée. Même avec des tokens gratuits, la facture ne baisserait que d’un tiers. C’est en général le premier levier d’une boucle d’agent, quand ses tokens font la dépense."
+    }
+   ],
+   "takeaway": "Les server tools comme la recherche web se paient à l’unité, en plus des tokens. Compare toujours ton calcul à la facture avant de choisir un levier."
+  },
+  {
+   "id": "d3-047",
+   "obj": [
+    "D2.4"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An advertising platform's assistant explains why an ad was refused. Many questions quote a policy code such as `AD-7731`, and half of them get a wrong answer. Adding keyword search to the vector search changed nothing. For a typical failure, the trace shows the right passage:\n\n- keyword search: 1st of 100\n- vector search: not among its 100\n- merged list, which adds 1 / (60 + rank) from each search: 47th\n- reranker: reads 40 passages, and keeps eight for Claude\n\nWhat should the team change?",
+   "options": [
+    {
+     "t": "Send 20 passages to Claude after the reranker, instead of the present eight",
+     "ok": false,
+     "why": "Le bon passage n'arrive jamais jusqu'au reranker, donc il ne sera pas parmi les 20. Ce réglage aide quand le reranker classe le bon passage juste après le huitième."
+    },
+    {
+     "t": "Add the title of its policy to each passage before both indexes are built",
+     "ok": false,
+     "why": "La recherche par mots place déjà le passage en tête : il ne lui manque pas de contexte. Cet ajout sert quand un passage isolé ne dit plus de quoi il parle."
+    },
+    {
+     "t": "Replace the reranker with one that was trained on passages with policy codes",
+     "ok": false,
+     "why": "Le reranker lit 40 passages, et le bon est 47e : il ne l'a pas mal classé, il ne l'a pas lu. Il faudrait le changer s'il recevait le passage et le plaçait trop bas."
+    },
+    {
+     "t": "Pass more of the merged list to the reranker, and still send eight passages",
+     "ok": true,
+     "why": "Un passage trouvé par une seule recherche recule après la fusion, et le reranker s'arrête avant la 47e place. S'il lit 100 passages, il peut le remonter, sans allonger le prompt."
+    }
+   ],
+   "takeaway": "Une fusion de rangs favorise les passages trouvés par les deux recherches. Un code exact, trouvé par une seule, recule : donne au reranker une liste assez longue pour qu'il le lise."
+  },
+  {
+   "id": "d3-048",
+   "obj": [
+    "D5.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "At an electric-charging network, a judge checks that each reply to a driver names a clear next step. It was calibrated in March. A new prompt was released on 2 November. Before, then after this date:\n\n- replies that pass the judge: 91%, then 82%\n- kappa with the experts on the anchor set, 150 replies from March: 0.78, then 0.79\n- average length of a reply: 140 words, then 60\n- drivers who write again within a day: 12%, then 12%\n\nWhat should the team do first?",
+   "options": [
+    {
+     "t": "Have experts label 150 of November's replies, and compare their labels with the judge's",
+     "ok": true,
+     "why": "Le juge n'a jamais été comparé à des humains sur des réponses de 60 mots. Seules des notes d'experts sur novembre disent si la qualité baisse, ou si le juge se trompe sur ce nouveau format."
+    },
+    {
+     "t": "Have the judge score October's replies again, and compare the two months once more",
+     "ok": false,
+     "why": "Le même juge redonnerait les mêmes notes à octobre. Faire rejuger les archives sert quand deux juges différents ont noté les deux périodes."
+    },
+    {
+     "t": "Go back to the judge's March configuration, and score November's replies again with it",
+     "ok": false,
+     "why": "L'accord sur l'anchor set est resté le même : le juge n'a pas changé. Cette étape serait la bonne si le kappa y avait chuté."
+    },
+    {
+     "t": "Go back to October's prompt, since the anchor set shows that the judge has not moved",
+     "ok": false,
+     "why": "L'anchor set ne contient que des réponses de mars, donc des longues. Il ne dit rien du juge sur des réponses courtes, et les conducteurs ne réécrivent pas plus. On reviendrait en arrière si les experts confirmaient la baisse."
+    }
+   ],
+   "takeaway": "Un anchor set stable prouve que le juge n'a pas changé, pas qu'il sait noter un nouveau type de réponse. Quand les sorties changent de forme, calibre le juge sur les nouvelles."
+  },
+  {
+   "id": "d3-049",
+   "obj": [
+    "D2.4"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "Technicians of a warehouse-robotics vendor question the repair manuals in long conversations, and go from one robot to another. The system searches with each message, then sends Claude the ten best passages and the whole conversation. On 400 labelled messages, the team compares the first messages of conversations with the later ones:\n\n- right passage among the 150 candidates: 97%, then 58%\n- right passage among the ten sent: 93%, then 55%\n- length of the message: 22 words, then 9\n\nWhat should the team change?",
+   "options": [
+    {
+     "t": "Have a reranker order the 150 candidates again before the ten best are chosen",
+     "ok": false,
+     "why": "Pour les messages suivants, le bon passage manque déjà parmi les 150 candidats dans 42 % des cas, et un reranker ne le ramène pas. Il aiderait si l'écart entre 150 et dix était grand."
+    },
+    {
+     "t": "Have a small model rewrite each message as a complete question before the search",
+     "ok": true,
+     "why": "Claude voit la conversation, mais la recherche ne reçoit que neuf mots, qui s'appuient sur les messages d'avant. Une question réécrite remet le bon robot et le sujet dans la requête."
+    },
+    {
+     "t": "Have the search compare exact words as well as meaning, and merge the two rankings",
+     "ok": false,
+     "why": "Sur les premiers messages, la même recherche trouve 97 % des passages : le moteur n'est pas en cause. Les mots exacts aident quand la requête contient un code ou une référence."
+    },
+    {
+     "t": "Have the search use the text of the whole conversation, not of the last message",
+     "ok": false,
+     "why": "Les techniciens passent d'un robot à l'autre : la requête mélangerait les robots déjà traités avec celui du moment. Ce choix peut suffire quand une conversation garde un seul sujet."
+    }
+   ],
+   "takeaway": "Dans une conversation, la recherche ne voit que ce que tu lui envoies. Réécris chaque message en question complète avant de chercher, et mesure le recall aussi sur les messages suivants."
+  },
+  {
+   "id": "d3-050",
+   "obj": [
+    "D1.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A warehouse-robotics vendor prepares quotes with three agents in a row. The customer types the hall's width in a form, and attaches the plan. The first agent reads on the plan the width of each rack and aisle, wall to wall. The second picks a robot for each aisle, the third writes the quote. Last month, six quotes offered robots too wide for their aisles. Each time, the first agent had copied a wrong figure: 2.4 to 3 metres, a usual aisle width. Which check would have stopped them?",
+   "options": [
+    {
+     "t": "A minimum and a maximum width for each aisle, before a robot is chosen",
+     "ok": false,
+     "why": "Les valeurs fausses vont de 2,4 à 3 mètres, une largeur courante : elles passent le contrôle. Ces bornes arrêtent une erreur d'unité, comme 24 mètres au lieu de 2,4."
+    },
+    {
+     "t": "A fourth agent that compares the three outputs with each other, before the quote is sent",
+     "ok": false,
+     "why": "Les trois sorties sont cohérentes entre elles, puisque toutes partent de la même largeur fausse. Cette relecture trouve un agent qui contredit le précédent."
+    },
+    {
+     "t": "The width of each robot against the width of its aisle, before the quote is sent",
+     "ok": false,
+     "why": "Le robot tient bien dans l'allée que le premier agent a déclarée : les deux chiffres s'accordent sur une erreur. Ce contrôle arrête un mauvais choix du deuxième agent."
+    },
+    {
+     "t": "The sum of racks and aisles against the hall's width, before a robot is chosen",
+     "ok": true,
+     "why": "La largeur du hall vient du client, pas de l'agent. Une seule largeur mal lue fausse la somme, et l'erreur s'arrête avant que l'agent suivant ne construise dessus."
+    }
+   ],
+   "takeaway": "Une sortie fausse mais bien formée passe d'agent en agent. Contrôle-la dès le premier handoff, contre une valeur que l'agent n'a pas produite."
+  },
+  {
+   "id": "d3-051",
+   "obj": [
+    "D2.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A 3D-printing service asks Claude for advice on each customer file. When the circuit breaker opens, a backup model answers, and it misses more defects. The team wants a rule that opens on the last case below, and stays closed on the two others:\n\n- Monday, 14:00: 5,000 calls a minute, 20 failures a minute\n- Tuesday, 02:00: 4 calls a minute, 2 failures, then none\n- Sunday, 03:00: 9 calls a minute, all failed for forty minutes\n\nWhich opening rule meets this goal?",
+   "options": [
+    {
+     "t": "When 50% of the calls fail over thirty seconds, with at least twenty calls",
+     "ok": false,
+     "why": "Le dimanche, il passe 4 ou 5 appels en trente secondes : le minimum de vingt n'est jamais atteint et le circuit reste fermé. Cette règle convient à un trafic d'au moins quarante appels par minute."
+    },
+    {
+     "t": "When 50% of the calls fail over three minutes, with at least twenty calls",
+     "ok": true,
+     "why": "Le dimanche, 27 appels passent en trois minutes et tous échouent : le circuit s'ouvre. Le lundi, le taux est de 0,4 %. Le mardi, douze appels ne suffisent pas."
+    },
+    {
+     "t": "When 50% of the calls fail over one minute, whatever the number of calls",
+     "ok": false,
+     "why": "Le mardi, 2 échecs sur 4 appels font 50 %, et le circuit s'ouvrirait pour rien. Un taux sans minimum convient à un service qui a toujours beaucoup d'appels."
+    },
+    {
+     "t": "When five calls fail within one minute, whatever their share of the traffic",
+     "ok": false,
+     "why": "Le lundi, 20 échecs par minute ouvriraient le circuit, alors qu'ils ne représentent que 0,4 % des appels. Un nombre fixe ne convient que si le trafic ne varie presque pas."
+    }
+   ],
+   "takeaway": "Ouvre le circuit sur un taux d'échec, avec un nombre minimal d'appels. Puis vérifie que la fenêtre est assez longue pour atteindre ce minimum à l'heure la plus creuse."
+  },
+  {
+   "id": "d3-052",
+   "obj": [
+    "D3.3"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An electric-charging network's agent books repair visits. This month, 300 of 20,000 sessions booked the wrong site. An engineer read 40 of the failed sessions, and 34 of them had used the new site-search tool, which is being rolled out in stages. The team wants to remove the tool tonight. What should the team check first?",
+   "options": [
+    {
+     "t": "The response time of the new search tool compared with that of the old one",
+     "ok": false,
+     "why": "La panne est un mauvais site, pas une lenteur. Cette mesure conviendrait si des réservations échouaient sur un timeout."
+    },
+    {
+     "t": "The share of successful sessions that used the new tool over the same period",
+     "ok": true,
+     "why": "85 % des échecs lus utilisent le nouvel outil. Ce chiffre ne dit rien tant qu'on ignore la part des réussites qui l'utilisent aussi : si elle est proche de 85 %, l'outil n'explique rien."
+    },
+    {
+     "t": "The cause that a judge model names for each of the 300 failed sessions",
+     "ok": false,
+     "why": "Le juge propose une explication pour chaque échec, mais il ne voit pas non plus les réussites. Ce tri aiderait à regrouper les échecs une fois le lien établi."
+    },
+    {
+     "t": "The share of another 40 failed sessions that used the new search tool",
+     "ok": false,
+     "why": "Un second tirage d'échecs confirme le même numérateur, sans point de comparaison. Il servirait si le premier tirage avait été trop petit pour estimer cette part."
+    }
+   ],
+   "takeaway": "Un point commun aux échecs n'est un indice que s'il est plus rare dans les réussites. Compare les deux cohortes avant d'accuser une nouveauté."
+  },
+  {
+   "id": "d3-053",
+   "obj": [
+    "D2.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A podcast tool will write chapter titles for each episode. Hosts read them the next day. No other feature uses the API. Forecast and current usage tier:\n\n- volume: 1,200 episodes a day, at $0.06 each on the Messages API\n- peak per minute: 300 requests, 1.2 million input tokens, 200,000 output tokens\n- limits per minute: 10,000 requests, 5 million input tokens, 1 million output tokens\n- monthly spend cap of the tier: $1,000\n\nWhat should the team do before the launch?",
+   "options": [
+    {
+     "t": "Spread the episodes evenly over the day, and keep the current usage tier",
+     "ok": false,
+     "why": "À la pointe, aucune limite par minute ne dépasse 24 %. Étaler les envois ne change pas la dépense du mois, qui est ici la seule limite atteinte."
+    },
+    {
+     "t": "Split the episodes between two workspaces, each with a $1,000 spend limit",
+     "ok": false,
+     "why": "Le plafond du palier vaut pour toute l'organisation. Une limite de workspace sert à borner la dépense d'une équipe, pas à augmenter le total."
+    },
+    {
+     "t": "Request a higher usage tier, and keep sending the episodes as planned",
+     "ok": true,
+     "why": "1 200 épisodes à 0,06 $ coûtent 72 $ par jour, soit 2 160 $ sur 30 jours. Sans palier plus haut, l'API s'arrête au bout de deux semaines, même avec des limites par minute presque vides."
+    },
+    {
+     "t": "Send the episodes through Message Batches, and keep the current usage tier",
+     "ok": false,
+     "why": "À moitié prix, le mois coûte encore 1 080 $ : le plafond de 1 000 $ serait atteint avant la fin. Le batch suffirait avec 1 000 épisodes par jour."
+    }
+   ],
+   "takeaway": "Un usage tier a deux sortes de limites : par minute, et par mois en dollars. Multiplie le coût d'une requête par le volume du mois avant de dire que le palier convient."
+  },
+  {
+   "id": "d3-054",
+   "obj": [
+    "D8.3"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A podcast tool starts an agent each time CI fails on `main`. GitHub sends an event to a receiver, which writes it in a table and starts the agent within a minute. Last month, 4 of the 90 failures got no agent, and the table has no line for them. Two of them happened while a new version of the receiver was starting, and the two others during a network incident between GitHub and the team's cloud. What should the team add?",
+   "options": [
+    {
+     "t": "A lease on each line of the table, so that a new agent takes over from a dead one",
+     "ok": false,
+     "why": "Le bail reprend un travail commencé, mais ces quatre pannes n'ont aucune ligne. Il répond au cas d'un agent qui disparaît en cours de route."
+    },
+    {
+     "t": "A unique key for each failure, so that a second event for it finds the existing line",
+     "ok": false,
+     "why": "La clé écarte les doublons. Ici, l'événement n'est jamais arrivé. Elle serait le bon choix si une panne lançait deux agents."
+    },
+    {
+     "t": "A second copy of the receiver, which keeps answering while the first one restarts",
+     "ok": false,
+     "why": "Elle couvre les deux pertes du redémarrage, pas celles de l'incident réseau, qui touche les deux copies. Elle reste utile si toutes les pertes viennent des mises à jour."
+    },
+    {
+     "t": "A regular comparison of the failed CI runs with the table, which starts the missing agents",
+     "ok": true,
+     "why": "GitHub ne renvoie pas de lui-même un événement raté. La comparaison avec la source retrouve chaque perte, quelle que soit sa cause. Les autres pannes gardent la rapidité de l'événement."
+    }
+   ],
+   "takeaway": "Un événement peut se perdre sans laisser de trace chez toi. Garde l'événement pour la vitesse, et compare régulièrement la source avec ta table pour rattraper les oublis."
+  },
+  {
+   "id": "d3-055",
+   "obj": [
+    "D2.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A 3D-printing service checks customer files with Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint. Requests arrive at an even pace. Since Monday's release, 15% of them are throttled, while the usage report shows 31% of the token quota in use at peak. Before, none were. The release made three changes:\n\n- 600 tokens added to the instructions, now 3,600 in total\n- `max_tokens` raised from 4,000 to 64,000, after one answer was cut\n- two more attempts after each error\n\nAn answer has 700 output tokens on average, and 5,200 at most. Which change stops the throttling?",
+   "options": [
+    {
+     "t": "Put the requests in a queue, and keep the rest of the release as it is",
+     "ok": false,
+     "why": "Les requêtes arrivent déjà à un rythme régulier : il n'y a aucune rafale à étaler. Une file aide quand les envois partent tous ensemble."
+    },
+    {
+     "t": "Remove the two added attempts, and keep the rest of the release as it is",
+     "ok": false,
+     "why": "Un nouvel essai ne part qu'après une erreur, et il n'y en avait aucune avant lundi. Les retries aggravent le problème, mais ils ne l'ont pas créé."
+    },
+    {
+     "t": "Lower `max_tokens` to 6,000, and keep the rest of the release as it is",
+     "ok": true,
+     "why": "Sur `bedrock-runtime`, `max_tokens` est déduit du quota au début de la requête, puis la part inutilisée est rendue à la fin. Avec 6 000, chaque requête réserve dix fois moins, et la réponse de 5 200 tokens passe encore."
+    },
+    {
+     "t": "Cache the instructions, and keep the rest of the release as it is",
+     "ok": false,
+     "why": "Les consignes font 3 600 tokens, contre 64 000 réservés pour la sortie au début de chaque requête. Le cache serait le bon levier si l'entrée remplissait le quota."
+    }
+   ],
+   "takeaway": "Sur l'API Claude, seuls les tokens produits comptent dans l'OTPM. Sur `bedrock-runtime`, `max_tokens` est réservé dès le départ : un plafond trop haut bloque des requêtes alors que l'usage réel reste bas."
+  },
+  {
+   "id": "d3-056",
+   "obj": [
+    "D1.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A threat-intelligence team runs five agents on each intrusion, one per source. They can read and answer each other's notes as they work. An orchestrator then names the group that best fits the five reports. On 40 solved cases, it was wrong six times. Each time:\n\n- four reports pointed to the wrong group, at about 85% confidence\n- the fifth pointed to the right one, at about 60%, and cited a server login or a signing certificate\n\nWhich change addresses the cause?",
+   "options": [
+    {
+     "t": "Have the orchestrator weight each report by its confidence, and name the group with the highest total",
+     "ok": false,
+     "why": "Quatre rapports à 85 % pèsent encore plus lourd face à un seul à 60 %. Cette pondération aide quand la confiance annoncée a été comparée aux vrais résultats et qu'elle les suit."
+    },
+    {
+     "t": "Have the orchestrator compare the evidence behind each conclusion whenever two reports disagree",
+     "ok": true,
+     "why": "Une connexion à un serveur ou un certificat pèse plus que quatre impressions concordantes. L'orchestrateur tranche alors sur la preuve, et l'avis isolé ne peut plus se perdre."
+    },
+    {
+     "t": "Have the five agents discuss their conclusions, and send the orchestrator one position that they share",
+     "ok": false,
+     "why": "Les agents échangent déjà pendant le travail, et cela n'a rien changé. À quatre contre un, une position commune efface plutôt l'avis isolé. La discussion aide quand chacun détient une pièce différente et que personne ne conclut."
+    },
+    {
+     "t": "Have the orchestrator report the minority group as a second lead, beside the group it names",
+     "ok": false,
+     "why": "Le groupe nommé resterait le mauvais dans les six cas. Garder une seconde piste convient quand aucune preuve ne permet de trancher, et qu'un analyste décide ensuite."
+    }
+   ],
+   "takeaway": "Entre agents, un fait décisif est souvent connu d'un seul. En cas de désaccord, fais comparer les preuves, pas le nombre de voix ni la confiance annoncée."
+  },
+  {
+   "id": "d3-057",
+   "obj": [
+    "D5.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A translation agency wants a judge to block unclear translations. To calibrate it, two editors reviewed the same 300 translations, 90 of them unclear. Their screen shows the translation, the rubric and the judge's verdict, and the editor confirms or corrects it. The judge reaches a kappa of 0.92 with both editors. In a study from last year, before the judge existed, the same two editors used the same rubric, and their kappa was 0.68. What should the team do next?",
+   "options": [
+    {
+     "t": "Collect new labels from both editors, and keep the judge's opinion hidden meanwhile",
+     "ok": true,
+     "why": "Les relecteurs ont vu le verdict avant de donner le leur, donc ils l'ont surtout confirmé. L'accord mesure leur confiance dans le juge, pas sa justesse. Il faut des notes données sans le voir."
+    },
+    {
+     "t": "Have the editors review 300 more translations, to narrow the interval around the kappa",
+     "ok": false,
+     "why": "Le lot contient déjà 90 mauvaises traductions, ce qui suffit. Plus de volume, avec le même écran, donnerait le même chiffre gonflé. C'est utile quand les mauvais exemples manquent."
+    },
+    {
+     "t": "Let the judge block, since its agreement is higher than the one between the editors",
+     "ok": false,
+     "why": "L'accord entre humains sert de plafond. Un juge à 0,92 alors que les deux relecteurs n'atteignent que 0,68 entre eux doit faire douter de la mesure. Il pourrait bloquer si les notes avaient été données sans son avis."
+    },
+    {
+     "t": "Rewrite the rubric with the editors, since 0.68 shows that they read it differently",
+     "ok": false,
+     "why": "Un kappa de 0,68 est déjà un accord fort. On réécrit la rubric quand les humains sont loin l'un de l'autre, vers 0,40 par exemple."
+    }
+   ],
+   "takeaway": "Les humains qui calibrent un juge notent séparément, sans voir son verdict. Un juge bien au-dessus de l'accord entre experts signale une mesure faussée, pas un juge parfait."
+  },
+  {
+   "id": "d3-058",
+   "obj": [
+    "D1.2"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A warehouse-robotics vendor runs its dispatch agent on Kubernetes. Each new lease on a session carries a higher number. Robots obey the vendor's own fleet API, and may not wait more than a minute. Yesterday:\n\n- 10:00:00: pod 1 checks its lease, number 7, as before each order, then its node freezes\n- 10:00:45: pod 2 takes lease 8, and sends pallet 31 to dock 5\n- 10:01:10: pod 1 wakes up, and sends pallet 31 to dock 3\n\nThe robot went to dock 3. What prevents this?",
+   "options": [
+    {
+     "t": "Have the fleet API refuse an order whose lease number is below the last one received",
+     "ok": true,
+     "why": "L'API a déjà reçu le numéro 8, donc elle refuse l'ordre 7, même si le pod 1 se croit encore titulaire. Le contrôle se fait là où l'effet a lieu."
+    },
+    {
+     "t": "Have the fleet API refuse an order whose pallet and dock are those of a previous order",
+     "ok": false,
+     "why": "Les deux ordres visent deux quais différents, donc aucun n'est un doublon. Ce contrôle arrête le même ordre envoyé deux fois."
+    },
+    {
+     "t": "Have pod 2 wait until pod 1 is confirmed stopped, before it takes over the lease",
+     "ok": false,
+     "why": "Un nœud figé ne confirme rien, et les robots n'attendent pas plus d'une minute. C'est une bonne règle quand on peut couper la machine à distance."
+    },
+    {
+     "t": "Have each pod renew a shorter lease more often, so that a frozen pod loses it sooner",
+     "ok": false,
+     "why": "Le pod 1 avait déjà perdu son bail quand son ordre est parti, sans le savoir : le contrôle datait d'avant le gel. Un bail plus court aide quand la relève prend trop de temps."
+    }
+   ],
+   "takeaway": "Un bail numéroté ne protège que les systèmes qui vérifient ce numéro. Fais-le contrôler par l'API qui produit l'effet, pas seulement par l'agent qui détient le bail."
+  },
+  {
+   "id": "d3-059",
+   "obj": [
+    "D7.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A 3D-printing service has a coding agent that repairs printer plug-ins. It reads customers' bug reports and the private source code. Its sandbox can reach four hosts, and the proxy forwards their encrypted traffic without opening it. One of them is a public package registry, where the agent installs about 60 packages, all reviewed. One morning, the private code is found in a new package on this registry, under an account unknown to the company. The sandbox held no registry credentials. Which change closes this path?",
+   "options": [
+    {
+     "t": "Let the proxy accept downloads from the registry, and refuse uploads to it",
+     "ok": false,
+     "why": "Le proxy n'ouvre pas le trafic chiffré : il voit l'hôte, pas l'opération. Cette règle demanderait un proxy qui déchiffre."
+    },
+    {
+     "t": "Serve these packages from an internal read-only mirror, and block the public registry",
+     "ok": true,
+     "why": "L'agent garde ses 60 paquets, et l'hôte où un inconnu peut publier n'est plus joignable. Le token de l'attaquant ne sert alors à rien."
+    },
+    {
+     "t": "Limit the company's registry token to reading, and store it outside the sandbox",
+     "ok": false,
+     "why": "La sandbox n'avait aucun identifiant du registre, et le compte est inconnu. L'attaquant a fourni le sien dans le texte piégé. C'est la bonne mesure quand l'agent publie avec ton compte."
+    },
+    {
+     "t": "Screen the bug reports with an injection classifier before the agent reads them",
+     "ok": false,
+     "why": "Le filtre rate une partie des attaques, et le registre reste une sortie ouverte. Il est utile comme couche de plus."
+    }
+   ],
+   "takeaway": "Autoriser un hôte, c'est autoriser tout ce qu'il sait faire, y compris publier avec le compte d'un inconnu. Pour les paquets, passe par un miroir interne en lecture seule."
+  },
+  {
+   "id": "d3-060",
+   "obj": [
+    "D1.1"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "An advertising platform's audit agent runs on the Claude Agent SDK. An audit of 30 campaigns costs $30, twice its budget, and the customer expects a report on each one. The trace shows:\n\n- the main agent starts 30 subagents, one per campaign\n- each one starts another, which reads the same campaign again\n- all 60 run together, for six turns each\n- when more than 20 run, other products get 429 errors, even after their retries\n\nWhich changes address these two problems? Select TWO.",
+   "options": [
+    {
+     "t": "Limit the subagents to one level below the main agent",
+     "ok": true,
+     "why": "La moitié des subagents relit ce que l'autre a déjà lu. Sans second niveau, il en reste 30, et le coût revient vers 15 $."
+    },
+    {
+     "t": "Limit each subagent to four turns instead of six turns",
+     "ok": false,
+     "why": "Un subagent finit en six tours : rien ne boucle, et cette limite couperait un travail normal. Elle convient à un agent qui tourne en rond."
+    },
+    {
+     "t": "Give the retries of the other products a longer, random delay",
+     "ok": false,
+     "why": "Les autres produits réessaient déjà, et échouent tant que l'audit prend tout le rate limit. Un délai aléatoire aide contre une surcharge brève, que ton propre code ne provoque pas."
+    },
+    {
+     "t": "Cap the spend of each audit at the $15 that was planned",
+     "ok": false,
+     "why": "L'audit s'arrêterait à mi-chemin, alors que le rapport doit couvrir toutes les campagnes. Ce plafond reste utile plus haut, comme garde-fou contre un emballement."
+    },
+    {
+     "t": "Limit the subagents that run at the same time to fifteen",
+     "ok": true,
+     "why": "Même sans second niveau, 30 subagents partiraient ensemble, et les erreurs 429 commencent au-delà de 20. Cette limite étale les appels sans réduire la dépense."
+    }
+   ],
+   "takeaway": "La profondeur borne le nombre de subagents, la simultanéité borne le débit, le budget borne la dépense en arrêtant le travail. Choisis le plafond d'après le symptôme : aucun ne remplace les autres."
+  },
+  {
+   "id": "d3-061",
+   "obj": [
+    "D3.1"
+   ],
+   "type": "multi",
+   "level": 2,
+   "stem": "A threat-intelligence team stores its agent's prompts and answers in the spans of each trace. The spans cross a collector hosted by a vendor, then reach a backend that 300 employees can open. After an audit, two rules apply:\n\n- no monitoring vendor may receive the names of attacked companies, and no engineer may read them\n- the rest of the text is for the ten engineers who debug the agent: they need its exact wording\n\nWhich changes make the telemetry follow these rules? Select TWO.",
+   "options": [
+    {
+     "t": "Move the text to a store open to the ten engineers, and leave a reference in the span",
+     "ok": true,
+     "why": "Le backend commun ne garde que des métadonnées et une référence. Le texte masqué reste lisible, mais par les dix personnes prévues."
+    },
+    {
+     "t": "Replace the names in the agent's process, before it exports any text",
+     "ok": true,
+     "why": "Les noms disparaissent avant le premier envoi. Ni le fournisseur du collecteur ni les ingénieurs ne les voient."
+    },
+    {
+     "t": "Replace the text in the spans with its length, its language and a salted hash",
+     "ok": false,
+     "why": "Les dix ingénieurs ont besoin des mots exacts, et ces trois valeurs ne les rendent pas. C'est le bon choix quand des métadonnées suffisent pour l'enquête."
+    },
+    {
+     "t": "Replace the names in the collector, with the masking rules that other teams already use",
+     "ok": false,
+     "why": "Le collecteur est hébergé par un fournisseur : il reçoit les noms avant de les masquer. Ce masquage reste une bonne deuxième barrière, ou un bon choix dans un collecteur que tu héberges à côté de l'agent."
+    },
+    {
+     "t": "Obtain zero data retention from Anthropic for the workspace that the agent uses",
+     "ok": false,
+     "why": "Cet accord limite ce qu'Anthropic conserve. Il ne change rien à ce que l'équipe envoie elle-même au collecteur et au backend. Il répond à une exigence sur le stockage chez Anthropic."
+    }
+   ],
+   "takeaway": "Masque les données sensibles dans ton processus, avant tout envoi, puis garde le texte utile dans un stockage à accès restreint, avec une simple référence dans le span. La zero data retention ne couvre pas tes propres outils."
+  },
+  {
+   "id": "d3-062",
+   "obj": [
+    "D1.3"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A genomics platform receives 4,000 sample sheets a week from 60 labs. An agent matches the columns of each sheet to the platform's fields, with the lab's last ten matched sheets in its prompt. It gets 97% right. A wrong match swaps two columns of numbers, which the format checks accept, often for a lab whose sheets were matched correctly the week before. A lab changes its layout about twice a year. One technician can review ten matches a week. Which design should the team choose?",
+   "options": [
+    {
+     "t": "Match each sheet in a workflow with one call to Claude, then check the required columns",
+     "ok": false,
+     "why": "L'inversion de deux colonnes de nombres passe déjà les contrôles de format. Bon choix si les erreurs étaient des colonnes manquantes ou des types faux."
+    },
+    {
+     "t": "Match each sheet twice with the agent, and have the technician review the differences",
+     "ok": false,
+     "why": "Avec environ 120 erreurs par semaine, il y aurait bien plus de dix écarts à relire. Bon choix pour un petit volume, ou quand chaque feuille est vraiment nouvelle."
+    },
+    {
+     "t": "Match each sheet with the agent, and give it the lab's last fifty sheets",
+     "ok": false,
+     "why": "Dix exemples du même laboratoire n'empêchent pas l'erreur sur une mise en page déjà vue. Bon choix si les erreurs touchaient les laboratoires qui ont peu d'exemples."
+    },
+    {
+     "t": "Match each new layout once with Claude, have it reviewed, then let code apply it",
+     "ok": true,
+     "why": "Une mise en page sert des mois : 60 laboratoires et deux changements par an font 2 ou 3 relectures par semaine. Ensuite, le code rend toujours le même résultat."
+    }
+   ],
+   "takeaway": "Si la même entrée demande toujours la même réponse, ne la fais pas redécider par Claude à chaque fois. Fais-la produire une fois, relis-la, puis laisse le code l'appliquer jusqu'au prochain changement."
+  },
+  {
+   "id": "d3-063",
+   "obj": [
+    "D4.1"
+   ],
+   "type": "multi",
+   "level": 3,
+   "stem": "A 3D-printing service has an agent that checks printers, then writes a print script with `save_script`. The traces show two problems:\n\n- 6% of the scripts lack their last lines. The responses that wrote them count 8,000 output tokens each, the others 900 to 7,100.\n- Claude first checks six printers per response. After ten rounds, it checks one. The prompt asks for grouped checks from the start. The harness sends each result as soon as it is ready, in its own message.\n\nWhich changes fix these problems? Select TWO.",
+   "options": [
+    {
+     "t": "Turn on strict mode for `save_script`, so that each script matches the schema",
+     "ok": false,
+     "why": "Le script est coupé parce que la réponse s'arrête à 8 000 tokens, et le strict mode ne repousse pas cette limite. Il sert quand un champ manque ou porte le mauvais type."
+    },
+    {
+     "t": "Repeat the instruction on grouped checks in the prompt at the end of each round",
+     "ok": false,
+     "why": "Le prompt demande déjà des contrôles groupés, et Claude le fait au début. C'est l'historique qui change ensuite. Renforcer la consigne aide quand Claude ne groupe jamais ses appels."
+    },
+    {
+     "t": "Send the results of a round back together, in a single user message",
+     "ok": true,
+     "why": "Un historique où chaque résultat arrive seul apprend à Claude à faire un appel à la fois. Les résultats d'un même tour vont ensemble, au début d'un seul message."
+    },
+    {
+     "t": "Raise the output limit, and run a tool call once its response is complete",
+     "ok": true,
+     "why": "Tous les scripts coupés comptent exactement 8 000 tokens, et aucune réponse ne dépasse ce nombre : c'est la limite de sortie. Un appel coupé ne doit pas être exécuté, il faut le demander à nouveau."
+    },
+    {
+     "t": "Run the agent on a larger model, which keeps long scripts and histories in order",
+     "ok": false,
+     "why": "La limite de sortie et la façon de renvoyer les résultats sont fixées par le code. Un autre modèle subirait les deux. Ce changement se défend si l'entrée et la sortie sont complètes et que la réponse reste fausse."
+    }
+   ],
+   "takeaway": "Des arguments d'outil coupés et des appels qui ne se groupent plus ressemblent à un modèle faible. Regarde d'abord ton code : limite de sortie atteinte, résultats renvoyés un par un."
+  },
+  {
+   "id": "d3-064",
+   "obj": [
+    "D6.2"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "An agent on a genomics platform answers questions about sequencing projects. One question in eight takes 50 seconds, against a target of 10 seconds. Its trace shows 16 calls to `list_samples`, one after the other. Each result holds 50 samples with 30 fields, of which Claude uses three, and a `next_cursor` value that the following call must send. In each round, Claude takes 3 seconds and the tool 0.1. The other questions never use this tool. Which change should the team make?",
+   "options": [
+    {
+     "t": "Let Claude ask for several pages in one response, and run these calls at the same time",
+     "ok": false,
+     "why": "Chaque page a besoin du `next_cursor` de la page précédente, donc Claude ne peut pas demander la suite d’avance. Ce serait le bon choix avec des pages numérotées."
+    },
+    {
+     "t": "Load the project’s full list in code, and add it to the first request of each question",
+     "ok": false,
+     "why": "Les 16 tours disparaîtraient, mais sept questions sur huit porteraient une longue liste dont elles ne se servent pas. Ce serait le bon choix si presque toutes les questions commençaient par cette liste."
+    },
+    {
+     "t": "Return three fields for each sample, in pages of 200, with the same cursor",
+     "ok": false,
+     "why": "Il resterait quatre pages, donc au moins quatre allers-retours de 3 secondes : plus de 12 secondes. Ce serait suffisant avec une cible de 20 secondes."
+    },
+    {
+     "t": "Have the tool go through all the pages itself, and return three fields for each sample",
+     "ok": true,
+     "why": "Le temps part dans les 16 passages par Claude, pas dans l’outil. Une boucle dans le code de l’outil lit les 16 pages en moins de deux secondes, et Claude reçoit tout en un seul résultat. Les autres questions ne changent pas."
+    }
+   ],
+   "takeaway": "Quand des appels s’enchaînent sans que Claude ait de décision à prendre, mets la boucle dans l’outil. Chaque aller-retour évité économise un passage entier par le modèle."
+  },
+  {
+   "id": "d3-065",
+   "obj": [
+    "D8.3"
+   ],
+   "type": "multi",
+   "level": 3,
+   "stem": "At a translation agency platform, GitHub Actions starts an agent every hour. It repairs broken language files on the branch `auto/repair`, and updates one pull request with the workflow's `GITHUB_TOKEN`. One engineer reviews it each morning. Two problems have appeared:\n\n- a run now takes 70 minutes, and the repairs of one run vanish after the push of another\n- the required tests of the pull request stay “awaiting approval” all night, and she has to start them herself at 8 a.m.\n\nWhich changes solve these problems? Select TWO.",
+   "options": [
+    {
+     "t": "Give the workflow's `GITHUB_TOKEN` the write permission on checks and on actions",
+     "ok": false,
+     "why": "L'attente ne vient pas d'un droit manquant, mais du token : GitHub fait approuver les tests d'une PR mise à jour avec `GITHUB_TOKEN`. Ce droit sert à publier un check ou à relancer un workflow."
+    },
+    {
+     "t": "Give each run its own branch and its own pull request, named after its start time",
+     "ok": false,
+     "why": "L'ingénieure relit une PR par jour, elle en recevrait 24. Deux exécutions qui se croisent répareraient aussi les mêmes fichiers. Une branche par exécution convient à des tâches sans lien entre elles."
+    },
+    {
+     "t": "Push the branch and update the pull request with the token of a GitHub App",
+     "ok": true,
+     "why": "Avec le token d'une GitHub App, les tests de la PR partent sans approbation. Ils sont donc finis au matin. Rien ne boucle ici, car c'est l'horloge qui lance l'agent."
+    },
+    {
+     "t": "Run the tests inside the job of the agent, and paste their output in the pull request",
+     "ok": false,
+     "why": "Une sortie collée par l'auteur ne remplace pas un check requis, qui resterait en attente. Lancer les tests dans le job aide l'agent à se corriger avant de pousser."
+    },
+    {
+     "t": "Put all the runs in one concurrency group, whose name is the same each hour",
+     "ok": true,
+     "why": "Une exécution de 70 minutes, lancée toutes les heures, croise la suivante sur la même branche. Avec un groupe au nom fixe, la suivante attend, puis repart de la branche à jour."
+    }
+   ],
+   "takeaway": "Un agent planifié a besoin d'un verrou au nom fixe si sa durée peut dépasser l'intervalle. Pour que la CI de ses PR tourne seule la nuit, il pousse avec le token d'une GitHub App, pas avec `GITHUB_TOKEN`."
+  },
+  {
+   "id": "d3-066",
+   "obj": [
+    "D5.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A translation agency tests its prompt for contracts on 200 recent orders. In three weeks, the team has read the failures after each run, and written 14 versions of the prompt. The last one scores 94%, and the agency's editors approve 93% of the same translations. In production, they approve 78%. The configuration, the languages and the types of contract are the same on both sides. Which change would give version 15 a score close to what production will show?",
+   "options": [
+    {
+     "t": "Split new orders at random in two, tune the prompt on one part, and score it on the other",
+     "ok": true,
+     "why": "Quatorze versions ont été réglées sur les échecs de ces 200 commandes, donc leur score ne dit rien des autres. Seules des commandes jamais lues pendant le réglage annoncent la production."
+    },
+    {
+     "t": "Label 100 more translations with the editors, and adjust the grader until it agrees with them",
+     "ok": false,
+     "why": "Sur les mêmes traductions, le grader donne 94 % et les relecteurs 93 %. Il n'est donc pas en cause. On le corrigerait si ces deux chiffres s'écartaient."
+    },
+    {
+     "t": "Add the translations refused in production to the 200 orders, and tune the prompt on them all",
+     "ok": false,
+     "why": "Le lot serait plus riche, mais le score viendrait toujours des cas qui servent au réglage. C'est le bon geste pour qu'une panne connue ne revienne pas."
+    },
+    {
+     "t": "Run each of the 200 orders five times, and publish the average score with its interval",
+     "ok": false,
+     "why": "Répéter réduit le hasard d'une exécution à l'autre. Un écart de 16 points qui dure ne vient pas de là. Cette mesure aide quand la même commande réussit puis échoue."
+    }
+   ],
+   "takeaway": "Un score calculé sur les cas qui ont servi à régler le prompt est toujours trop beau. Garde au hasard un lot que personne ne lit, et n'annonce que son score."
+  },
+  {
+   "id": "d3-067",
+   "obj": [
+    "D4.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "A podcast tool runs three agents: `cutter` edits the audio, `ads` places the ad breaks, and `notes` writes the chapters. Good runs take up to 26 minutes. One episode in five hits the 30-minute limit, and all of these contain ads. Such a run ends with these messages:\n\n- 10:04, `notes` to `cutter`: “I need the final cut to time the chapters”\n- 10:05, `cutter` to `ads`: “I need the break positions to finish the cut”\n- 10:06, `ads` to `notes`: “I need the chapter times to place the breaks”\n\nWhich change fixes this?",
+   "options": [
+    {
+     "t": "Raise the time limit to sixty minutes for the episodes that contain ad breaks",
+     "ok": false,
+     "why": "Plus aucun message ne part après 10:06 : les agents ne sont pas lents, ils attendent. Une limite plus haute convient à un travail qui avance encore quand on l'arrête."
+    },
+    {
+     "t": "Have the three agents write to one shared file instead of sending messages",
+     "ok": false,
+     "why": "Chaque agent attendrait dans le fichier la donnée que les autres n'ont pas encore écrite. Un fichier partagé aide quand des informations se perdent en route."
+    },
+    {
+     "t": "Have `ads` place the breaks from the transcript of the raw recording",
+     "ok": true,
+     "why": "Chaque agent attend le suivant, et la boucle se referme sur `ads`. Si `ads` n'a plus besoin des chapitres, il répond à `cutter`, puis `cutter` répond à `notes`."
+    },
+    {
+     "t": "Restart any agent that stays silent for ten minutes, with its messages kept",
+     "ok": false,
+     "why": "L'agent relancé reposerait la même question, et les deux autres attendraient toujours. Cela convient quand un agent seul est tombé en panne."
+    }
+   ],
+   "takeaway": "Quand une trace multi-agents s'arrête sans erreur, note qui attend qui. Si les attentes forment une boucle, retire une dépendance : ni le temps ni une relance ne la débloquent."
+  },
+  {
+   "id": "d3-068",
+   "obj": [
+    "D7.1"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A music-streaming service runs an artist-support agent on the Agent SDK. Its `get_payout` tool returns a record with a bank account number. By contract, this number may not reach Claude. A `PostToolUse` hook calls a masking service and replaces the record through `updatedToolOutput`, within a limit of 5 seconds. Last week:\n\n- `get_payout`: 41,000 calls, each followed by the hook\n- masking service: 40 ms at the median, down for 11 minutes on Tuesday\n- transcripts with a full account number: 23, all from Tuesday\n\nWhich change closes this leak?",
+   "options": [
+    {
+     "t": "Drop the number in the code of `get_payout`, before the record is returned",
+     "ok": true,
+     "why": "Le numéro ne quitte plus l'outil. Aucune panne du hook ou du service de masquage ne peut donc le montrer à Claude."
+    },
+    {
+     "t": "Set `onFailure: \"block\"` on the hook, and keep its limit of 5 seconds",
+     "ok": false,
+     "why": "Ce hook passe après l'outil : le résultat existe déjà, et Claude le lit même avec ce réglage. C'est le bon réglage sur un hook `PreToolUse` qui garde un paiement."
+    },
+    {
+     "t": "Search each reply for account numbers, and mask them before the artist reads it",
+     "ok": false,
+     "why": "Ce filtre protège l'artiste, mais Claude a déjà lu le numéro, ce que le contrat interdit. Il convient quand le risque est de montrer la donnée d'une autre personne."
+    },
+    {
+     "t": "Run a second masking service, and let the hook call it when the first fails",
+     "ok": false,
+     "why": "Les deux services peuvent tomber, ou répondre après les 5 secondes du hook, et Claude lit alors l'original. Ce doublon convient quand une fuite rare reste acceptable."
+    }
+   ],
+   "takeaway": "Un hook `PostToolUse` en panne laisse passer le résultat d'origine, quel que soit son réglage. Ce que Claude ne doit jamais lire se retire dans le code de l'outil."
+  },
+  {
+   "id": "d3-069",
+   "obj": [
+    "D6.1"
+   ],
+   "type": "single",
+   "level": 2,
+   "stem": "On a genomics platform, scientists question Claude about the quality table of a sequencing run. Each prompt holds the table: 4,000 rows, about 150,000 tokens. Typical questions are “How many samples on lane 4 have a coverage below 30?” and “What is the mean yield per plate?”. A scientist sends about ten questions in a few minutes, then moves on to another run. An analyst checked 50 answers, and 19 were wrong. Management wants a lower bill. What should the team change?",
+   "options": [
+    {
+     "t": "Upload the table once as a file, and have Claude query it with the code execution tool",
+     "ok": true,
+     "why": "Un script compte juste, et Claude n’a plus qu’à l’écrire. Les 150 000 tokens ne sont plus dans le prompt, donc chaque question coûte aussi bien moins cher."
+    },
+    {
+     "t": "Add totals and means per lane and plate to the table, and cache both between questions",
+     "ok": false,
+     "why": "Une question comme « couverture sous 30 » demande un seuil qu'aucun total préparé ne donne : Claude recompterait les lignes. Ce serait le bon choix pour quelques agrégats toujours identiques."
+    },
+    {
+     "t": "Keep the table at the head of the prompt, and cache it from one question to the next",
+     "ok": false,
+     "why": "Dix questions en quelques minutes rendent le cache rentable, mais Claude compterait toujours 4 000 lignes de tête, avec les mêmes erreurs. Ce serait le bon choix pour un long texte à interpréter, comme un protocole."
+    },
+    {
+     "t": "Index the rows of the table, and add the fifty rows closest to each question to the prompt",
+     "ok": false,
+     "why": "Un total ou une moyenne demande toutes les lignes concernées, pas les cinquante plus proches. Le prompt serait court, mais les chiffres resteraient faux. Ce serait le bon choix si chaque question portait sur un seul échantillon."
+    }
+   ],
+   "takeaway": "Quand la question demande un calcul sur une table, garde la table hors du prompt et laisse Claude écrire le code qui la lit. Tu gagnes en justesse et en coût."
+  },
+  {
+   "id": "d3-070",
+   "obj": [
+    "D1.3"
+   ],
+   "type": "single",
+   "level": 3,
+   "stem": "A music-streaming service pays artists from claims sent by record labels. A workflow settles 84% of claims correctly. An agent prototype, with the same tools, reaches 85% at six times the cost. On 400 test claims, the two versions share 58 failures, and in 55 of these they name the same wrong artist. Each time, `search_artist` had returned several rows. A clerk settles such a claim in a minute, from the artists' public pages. What should the team do first?",
+   "options": [
+    {
+     "t": "Keep the workflow, and hand the claims that it gets wrong to the agent",
+     "ok": false,
+     "why": "L'agent échoue sur 58 des mêmes demandes : il ne rattraperait presque rien. Bon choix quand les deux versions échouent sur des cas différents."
+    },
+    {
+     "t": "Keep the workflow, and add label and country to the rows of `search_artist`",
+     "ok": true,
+     "why": "Des lignes qui ne permettent pas de départager deux homonymes bloquent les deux patrons. L'employé y arrive parce que la page de l'artiste en dit plus que l'outil."
+    },
+    {
+     "t": "Run the two versions on each claim, and send the disagreements to a clerk",
+     "ok": false,
+     "why": "Dans 55 cas sur 58, les deux versions se trompent ensemble et donnent le même nom. L'accord ne signale donc pas l'erreur. Bon choix quand les erreurs sont indépendantes."
+    },
+    {
+     "t": "Move to the agent, and cap its turns so that the cost of each claim comes down",
+     "ok": false,
+     "why": "Un point de mieux pour six fois le prix, et les mêmes échecs. Bon choix si l'agent réussissait les cas que le workflow rate."
+    }
+   ],
+   "takeaway": "Quand deux architectures échouent sur les mêmes cas et de la même façon, l'architecture n'est pas en cause. Regarde ce qu'elles partagent : les outils et les données qu'ils rendent."
+  }
+ ]
+}
