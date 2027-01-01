@@ -3,15 +3,19 @@ import container from 'markdown-it-container';
 import hljs from 'highlight.js';
 import * as yaml from 'js-yaml';
 import { renderDiagram, KINDS, esc } from './diagrams.mjs';
+import { nb, apos } from './typo.mjs';
 
 export const BOXES = { key: 'À retenir', trap: 'Piège', example: 'Exemple', note: 'Note', deep: 'Pour aller plus loin', case: 'Cas guidé' };
 export const LABS = ['agent-loop', 'cache', 'cost', 'retry', 'trials', 'kappa', 'surface', 'context', 'injection', 'ratelimit'];
+
+/* Chaque ligne de code devient un bloc, avec son retrait (--i) : la page peut la replier proprement. Une couleur ouverte sur plusieurs lignes est refermée puis rouverte. */
+const lignes = (html) => { const ouverts = []; return html.replace(/\n$/, '').split('\n').map((l) => { const avant = ouverts.join(''); for (const [b] of l.matchAll(/<span[^>]*>|<\/span>/g)) b === '</span>' ? ouverts.pop() : ouverts.push(b); const i = l.replace(/<[^>]*>/g, '').match(/^ */)[0].length; return `<span class="l"${i ? ` style="--i:${i}"` : ''}>${avant}${l}${'</span>'.repeat(ouverts.length)}\n</span>`; }).join(''); };
 
 function make() {
   const md = new MarkdownIt({ html: true, linkify: false, typographer: false,
     highlight: (s, lang) => {
       const l = lang && hljs.getLanguage(lang) ? lang : null;
-      return `<pre class="code"><code>${l ? hljs.highlight(s, { language: l }).value : esc(s)}</code></pre>`;
+      return `<pre class="code${/[├└│─]/.test(s) ? ' trace' : ''}"><code>${lignes(l ? hljs.highlight(s, { language: l }).value : esc(s))}</code></pre>`;
     } });
   for (const [k, label] of Object.entries(BOXES)) {
     md.use(container, k, {
@@ -28,9 +32,8 @@ function make() {
   const r = md.renderer.rules;
   r.table_open = () => '<div class="tw"><table>\n'; r.table_close = () => '</table></div>\n';
   r.link_open = (tok, i, o, e, self) => { const h = tok[i].attrGet('href') || ''; if (/^https?:/.test(h)) { tok[i].attrSet('target', '_blank'); tok[i].attrSet('rel', 'noopener'); } return self.renderToken(tok, i, o); };
-  // Espaces insécables : nombres, ponctuation double, guillemets, pourcentages.
-  const nb = (t) => t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f').replace(/ (?=[:;!?%»])/g, '\u00a0').replace(/« /g, '«\u00a0');
-  r.text = (tok, i) => md.utils.escapeHtml(nb(tok[i].content));
+  /* Une apostrophe collée à du code ou à un mot en gras (« l'`agent` ») finit le morceau de texte. */
+  r.text = (tok, i) => md.utils.escapeHtml(apos(nb(tok[i].content)).replace(/(?<=\p{L})'$/u, (x) => (tok[i + 1] ? '’' : x)));
   return md;
 }
 export const md = make();

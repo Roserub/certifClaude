@@ -318,7 +318,7 @@ addEventListener('pointerdown', (e) => { souris = [e.clientX, e.clientY]; }, tru
 document.addEventListener('click', (e) => { if (S.hotel || !montreHotel || e.ctrlKey || e.metaKey || e.shiftKey) return; if (e.target.closest?.('a[href^="#/m/"]')) { e.preventDefault(); closeMenu(); montreHotel(); } });
 /* ---------- Progression : exporter, importer, effacer ----------
    Le même bloc sert en bas de l'accueil et sur sa page, ouverte depuis le menu. « redessine » repeint la page qui le porte. */
-const GARDEE = 'Elle est gardée dans ce navigateur. Exporte-la pour la retrouver sur un autre appareil.';
+const GARDEE = 'Elle est gardée dans ce navigateur. <span class="insec">Exporte-la</span> pour la retrouver sur un autre appareil.';
 function blocProgression(redessine) {
   const el = h(`<div><p class="row"><button class="btn sm" data-a="exp">Exporter</button><button class="btn sm" data-a="imp">Importer</button><button class="btn sm ghost" data-a="rst">Tout effacer</button><input type="file" accept="application/json" hidden></p><div id="copie" hidden><label>Sur l'autre appareil, touche Importer et colle ce texte.<textarea rows="4" readonly spellcheck="false" style="width:100%;margin:.6rem 0"></textarea></label><p class="row"><button class="btn sm pri" data-a="copier">Copier</button><span role="status"></span></p>${FRAMED ? '' : '<div class="plus" hidden><p class="row">Tu peux aussi l’exporter en fichier.<button class="btn sm ghost" data-a="fic">Télécharger le fichier</button></p></div>'}</div><div id="paste" hidden><p class="row"><button class="btn sm pri" data-a="colle">Coller ma progression</button></p><label>Ou colle le texte dans la case (sur téléphone : appui long, puis « Coller »).<textarea rows="4" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" style="width:100%;margin:.6rem 0" spellcheck="false"></textarea></label><p class="row"><button class="btn sm" data-a="load">Charger</button><button class="btn sm ghost" data-a="file">Choisir un fichier</button></p></div><p role="status" class="crumb" id="msg"></p></div>`).firstElementChild;
   let sur = false; const msg = (t) => { $('#msg', main).textContent = t; };
@@ -521,9 +521,12 @@ function moduleView(id, anchor) {
       g.append(...vus); x.append(g, d); x.classList.add('duo');
     }
     const bs = vues.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x === histoire ? "L'histoire" : fil.indexOf(x) + 1; b.title = titre(x); b.setAttribute('aria-label', x === histoire ? titre(x) : `Partie ${b.textContent} : ${titre(x)}`); b.dataset.sfx = 'suite'; b.onclick = () => va(k, true); barre.append(b); return b; });
+    const serre = (d, l) => { const pc = $('svg:not(.tel)', d); return !!pc && l - 32 < pc.viewBox.baseVal.width * 0.92; };
     const va = (k, haut) => { tais(); vues.forEach((x, j) => { x.hidden = j !== k; }); const x = vues[k]; cours.hidden = x === histoire; if (fil.includes(x)) { seen()[key(x)] = 1; save(); }
-      /* Un schéma que sa colonne couperait passe en pleine largeur, le texte dessous. */
-      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8)) x.classList.add('large'); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
+      /* Un schéma que sa colonne couperait, ou rétrécirait au point d'en rendre les mots trop petits, passe en pleine largeur, le texte dessous. */
+      if (x.classList.contains('duo') && $$('.cv .dg-scroll', x).some((d) => d.scrollWidth > d.clientWidth + 8 || serre(d, d.clientWidth))) x.classList.add('large');
+      /* Dans la colonne du texte, il prend son dessin étroit, celui du téléphone. */
+      $$('.ct .dg,.page>.dg', x).forEach((f) => { if (!f.classList.contains('etroit') && $('svg.tel', f) && serre(f, f.parentNode.clientWidth)) { f.classList.add('etroit'); anime(f); } }); bs.forEach((b, j) => { b.toggleAttribute('aria-current', j === k); b.classList.toggle('vu', !!(fil.includes(vues[j]) && seen()[key(vues[j])])); }); $('.menu>p', boite).textContent = titre(x); if (haut && boite.getBoundingClientRect().top < 0) glisse(boite); };
     vues.forEach((x, k) => { if (x === histoire && !TEL.matches) return; const n = vues[k + 1], f = h(`<div class="pied">${k ? '<button class="btn" data-a="prec" data-sfx="suite">Précédent</button>' : ''}<button class="btn pri" data-a="suite" data-sfx="suite">${n ? `Suivant : ${e(titre(n))}` : 'Aux questions'}</button></div>`).firstElementChild; const pr = $('[data-a=prec]', f); if (pr) pr.onclick = () => va(k - 1, true); $('[data-a=suite]', f).onclick = () => (n ? va(k + 1, true) : vers('questions')); x.append(f); });
     montrePartie = (x, go) => { va(vues.indexOf(x)); if (go) glisse(boite); };
     va(0);
@@ -683,7 +686,7 @@ const DEFILE = '.tw,pre.code,.dg-scroll,.log', taille = new ResizeObserver((es) 
 new MutationObserver((l) => l.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType !== 1 || n.ownerSVGElement) return; if (n.matches(DEFILE)) taille.observe(n); $$(DEFILE, n).forEach((x) => taille.observe(x)); }))).observe(main, { childList: true, subtree: true });
 const NS = 'http://www.w3.org/2000/svg';
 /* Un schéma large a deux dessins, « pc » et « tel » : seul celui qui s'affiche est animé. */
-const ETROIT = matchMedia('(max-width:640px)'), vu = (fig) => (ETROIT.matches && $('svg.tel', fig)) || $('svg', fig), anime = (fig) => { const s = vu(fig); if (s && !s.dataset.neon) { s.dataset.neon = 1; neonise(fig, s); } return s; };
+const ETROIT = matchMedia('(max-width:640px)'), vu = (fig) => ((ETROIT.matches || fig.classList.contains('etroit')) && $('svg.tel', fig)) || $('svg', fig), anime = (fig) => { const s = vu(fig); if (s && !s.dataset.neon) { s.dataset.neon = 1; neonise(fig, s); } return s; };
 ETROIT.addEventListener('change', () => $$('.dg', main).forEach((f) => { $$('svg', f).forEach((s) => s.pauseAnimations?.()); const s = anime(f); if (f.classList.contains('go')) s?.unpauseAnimations?.(); }));
 function move(fig) {
   const svg = anime(fig);
@@ -987,7 +990,7 @@ function index() { if (IDX) return IDX; IDX = []; for (const m of ORDER) { const
 function search(q) {
   const ws = norm(q).split(/\s+/).filter((w) => w.length > 1); cur = 0; if (!ws.length) { sr.innerHTML = '<li class="none">Tape un mot du cours, un paramètre ou un terme anglais.</li>'; return; }
   const r = index().map((d) => { let s = 0; for (const w of ws) { const a = d.nh.includes(w), b = d.n.includes(w); if (!a && !b) return null; s += (a ? 8 : 0) + (b ? 1 + Math.min(3, d.n.split(w).length - 1) : 0); } return [s + (d.g ? 2 : 0), d]; }).filter(Boolean).sort((a, b) => b[0] - a[0]).slice(0, 14);
-  sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small>${at ? '… ' : ''}${x}${at + 150 < d.x.length ? ' …' : ''}</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
+  sr.innerHTML = r.map(([, d], i) => { const at = Math.max(0, d.n.indexOf(ws[0]) - 50); let x = e(d.x.slice(at, at + 150)); return `<li><a href="#/m/${d.m}${d.a ? '/' + d.a : ''}" class="${i ? '' : 'on'}"><b>${e(d.h)}</b><small>${d.g ? 'Glossaire, ' : ''}${e(D.mods[d.m]?.t || '')}</small><small class="ex">${at ? '… ' : ''}${x}${at + 150 < d.x.length ? ' …' : ''}</small></a></li>`; }).join('') || `<li class="none">Rien pour « ${e(q)} ». Essaie le terme anglais ou un mot plus court.</li>`;
 }
 /* La recherche lit tout le cours : on le charge à sa première ouverture. */
 let pret = false;
@@ -1001,6 +1004,8 @@ addEventListener('keydown', (ev) => {
 });
 addEventListener('keydown', (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); if (!dlg.open) openSearch(); } });
 dlg.addEventListener('keydown', (ev) => { const a = $$('a', sr); if (!a.length) return; if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); a[cur]?.classList.remove('on'); cur = (cur + (ev.key === 'ArrowDown' ? 1 : a.length - 1)) % a.length; a[cur].classList.add('on'); a[cur].scrollIntoView({ block: 'nearest' }); } if (ev.key === 'Enter') { ev.preventDefault(); a[cur].click(); } });
+/* Échap ferme du premier coup, même quand le champ est rempli. */
+si.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); dlg.close(); } });
 dlg.addEventListener('click', (ev) => { if (ev.target === dlg || ev.target.closest('a')) dlg.close(); });
 
 /* ---------- Routes ---------- */

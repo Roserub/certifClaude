@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as fontkit from 'fontkit';
+import { apos } from './typo.mjs';
 const require = createRequire(import.meta.url);
 const ELK = require('elkjs/lib/elk.bundled.js');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,7 +42,7 @@ export const ROLES = ['claude', 'code', 'human', 'data', 'danger', 'ok', 'ext', 
 const Q = '"((?:[^"\\\\]|\\\\.)*)"';
 // Espaces insécables : milliers, ponctuation double, guillemets, unités.
 const nb = (t) => t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/ (?=[?!:;»%])|(?<=«) /g, '\u00a0').replace(/(\d) (?=(?:€|\$|ms|s|min|h|j|jours?|ans?|Ko|Mo|Go|tokens?)(?![\wÀ-ÿ]))/g, '$1\u00a0');
-const unq = (s) => nb((s ?? '').replace(/\\"/g, '"'));
+const unq = (s) => apos(nb((s ?? '').replace(/\\"/g, '"')));
 // En HTML, le navigateur coupe après un tiret : un nom de paramètre ou de modèle reste entier s'il est court.
 const html = (t) => esc(t).replace(/(?<![\w&-])(?:--)?[\w.]+(?:-[\w.]+)+/g, (m) => (/^--|\d|_/.test(m) && m.length < 20 ? `<span class="ent">${m}</span>` : m));
 class DiagramError extends Error {}
@@ -53,7 +54,7 @@ function common(src) {
     const l = raw.trim();
     if (!l || l.startsWith('#') || l.startsWith('%%')) continue;
     const m = l.match(/^(title|dir|caption):\s*(.*)$/);
-    if (m) meta[m[1]] = nb(m[2].replace(/^"|"$/g, '')); else lines.push(l);
+    if (m) meta[m[1]] = apos(nb(m[2].replace(/^"|"$/g, ''))); else lines.push(l);
   }
   if (!meta.title) fail('Un schéma doit avoir une ligne "title:"');
   return { meta, lines };
@@ -64,7 +65,7 @@ function figure(meta, inner, kind) {
   return `<figure class="dg dg-${kind}"><div class="dg-scroll" role="group" aria-label="${esc(meta.title)}">${inner}</div><figcaption><b>${esc(meta.title)}</b>${meta.caption ? ` <span>${esc(meta.caption)}</span>` : ''}</figcaption></figure>`;
 }
 
-const FS = 14, LH = 18, LFS = 12.5, LLH = 16;
+const FS = 14, LH = 18, LFS = 14, LLH = 17, SFS = 14, SLH = 17;
 function textBlock(lines, cx, cy, size, lh, cls) {
   const y0 = cy - ((lines.length - 1) * lh) / 2;
   return `<text class="${cls}" text-anchor="middle" font-size="${size}">` + lines.map((t, i) =>
@@ -115,8 +116,8 @@ function echelle({ title, nodes, edges }) {
   const taille = (k) => 1 + sorties.get(k).reduce((a, e) => a + taille(e.to), 0); if (taille(racines[0]) !== nodes.size) return null;
   let y = 4, W = 0, paths = '', boxes = '', labels = ''; const RET = 32, RAIL = 17;
   const place = (k, x, avant) => {
-    const d = nodes.get(k), max = TEL - x - 28, head1 = wrap(d.first, max, FS, 600), sub = d.rest ? wrap(d.rest, max, 12.5, 400) : [];
-    const w = Math.ceil(Math.max(64, ...head1.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + 24), h = Math.ceil(head1.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + 15);
+    const d = nodes.get(k), max = TEL - x - 28, head1 = wrap(d.first, max, FS, 600), sub = d.rest ? wrap(d.rest, max, SFS, 400) : [];
+    const w = Math.ceil(Math.max(64, ...head1.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, SFS, 400))) + 24), h = Math.ceil(head1.length * LH + (sub.length ? sub.length * SLH + 3 : 0) + 15);
     let fleche = null;
     if (avant) {
       const { e, rail, bas, droit } = avant, lab = e.label ? wrap(e.label, max, LFS, 400) : [], lw = lab.length ? Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10 : 0, lh = lab.length * LLH + (lab.length ? 3 : 0);
@@ -125,7 +126,7 @@ function echelle({ title, nodes, edges }) {
       else { y += lab.length ? 9 : 13; if (lab.length) { note(x + lw / 2 - 2); y += 4; } fleche = () => [{ x: rail, y: bas }, { x: rail, y: y + h / 2 }, { x, y: y + h / 2 }]; }
       const p = fleche(); paths += `<path class="e${e.kind === '-->' ? ' dash' : ''}" d="${rounded(p)}"/>` + head(p.at(-2), p.at(-1)) + (e.kind === '<->' ? head(p[1], p[0]) : '');
     }
-    boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(head1, x + w / 2, y + 7.5 + (head1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + head1.length * LH + (sub.length * 15.5) / 2, 12.5, 15.5, 'ns') : '');
+    boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(head1, x + w / 2, y + 7.5 + (head1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + head1.length * LH + (sub.length * SLH) / 2, SFS, SLH, 'ns') : '');
     W = Math.max(W, x + w); y += h; const bas = y, rail = x + RAIL, S = sorties.get(k), longs = S.filter((e) => sorties.get(e.to).length);
     const suite = S.length === 1 ? S[0] : longs.length === 1 ? longs[0] : null;
     for (const e of S) if (e !== suite) place(e.to, x + RET, { e, rail, bas });
@@ -149,16 +150,16 @@ function confluent({ title, nodes, edges, top }) {
   for (const g of top.filter((n) => n.group)) { const cible = vers.get(g.children[0]?.id)?.to; if (!g.children.length || g.children.some((c) => c.group || de.get(c.id).length || vers.get(c.id)?.to !== cible)) return null; g.children.forEach((c) => cadre.set(c.id, g)); }
   let y = 4, W = 0, paths = '', boxes = '', labels = '', groups = ''; const RET = 36, RAIL = 15;
   const boite = (k, x) => {
-    const d = nodes.get(k), max = TEL - x - 34, t1 = wrap(d.first, max, FS, 600), sub = d.rest ? wrap(d.rest, max, 12.5, 400) : [];
-    const w = Math.ceil(Math.max(64, ...t1.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + 24), h = Math.ceil(t1.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + 15);
-    boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(t1, x + w / 2, y + 7.5 + (t1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + t1.length * LH + (sub.length * 15.5) / 2, 12.5, 15.5, 'ns') : '');
+    const d = nodes.get(k), max = TEL - x - 34, t1 = wrap(d.first, max, FS, 600), sub = d.rest ? wrap(d.rest, max, SFS, 400) : [];
+    const w = Math.ceil(Math.max(64, ...t1.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, SFS, 400))) + 24), h = Math.ceil(t1.length * LH + (sub.length ? sub.length * SLH + 3 : 0) + 15);
+    boxes += `<rect class="n r-${d.role}" x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="${d.role === 'human' ? Math.min(24, h / 2) : 7}"/>` + textBlock(t1, x + w / 2, y + 7.5 + (t1.length * LH) / 2, FS, LH, 'nt') + (sub.length ? textBlock(sub, x + w / 2, y + 10.5 + t1.length * LH + (sub.length * SLH) / 2, SFS, SLH, 'ns') : '');
     W = Math.max(W, x + w); y += h; return { haut: y - h, bas: y, w };
   };
   const place = (k, x) => {
     const S = de.get(k), longs = S.filter((e) => de.get(e.from).length), suite = S.length === 1 ? S[0] : longs.length === 1 ? longs[0] : null, rail = x + RAIL, dep = [];
     const etiquette = (e, cx, gauche) => { if (!e.label) return; const lab = wrap(e.label, TEL - x - 40, LFS, 400), lw = Math.max(...lab.map((t) => textWidth(t, LFS, 400))) + 10, lh = lab.length * LLH + 3, c = gauche ? cx + lw / 2 : Math.max(lw / 2, cx); labels += `<rect class="lb" x="${(c - lw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${lw.toFixed(1)}" height="${lh}" rx="4"/>` + textBlock(lab, c, y + lh / 2, LFS, LLH, 'lt'); y += lh; };
     if (suite) { const b = place(suite.from, x); dep.push([suite, { x: rail, y: b.bas }]); }
-    let ouvert = null, x0 = 0, large = 0; const ferme = () => { if (ouvert) { groups = `<rect class="g r-${ouvert.role}" x="${x0}" y="${ouvert.y0.toFixed(1)}" width="${Math.max(large + 18, textWidth(ouvert.label, 13, 600) + 26).toFixed(1)}" height="${(y + 9 - ouvert.y0).toFixed(1)}" rx="12"/><text class="gl" x="${x0 + 11}" y="${(ouvert.y0 + 19).toFixed(1)}" font-size="13">${esc(ouvert.label)}</text>` + groups; W = Math.max(W, x0 + large + 18, x0 + textWidth(ouvert.label, 13, 600) + 26); y += 9; ouvert = null; } };
+    let ouvert = null, x0 = 0, large = 0; const ferme = () => { if (ouvert) { groups = `<rect class="g r-${ouvert.role}" x="${x0}" y="${ouvert.y0.toFixed(1)}" width="${Math.max(large + 18, textWidth(ouvert.label, 14, 600) + 26).toFixed(1)}" height="${(y + 9 - ouvert.y0).toFixed(1)}" rx="12"/><text class="gl" x="${x0 + 11}" y="${(ouvert.y0 + 19).toFixed(1)}" font-size="13">${esc(ouvert.label)}</text>` + groups; W = Math.max(W, x0 + large + 18, x0 + textWidth(ouvert.label, 14, 600) + 26); y += 9; ouvert = null; } };
     for (const e of S) if (e !== suite) {
       const g = cadre.get(e.from) || null; if (ouvert && ouvert.id !== g?.id) ferme();
       if (g && !ouvert) { y += 12; ouvert = { ...g, y0: y }; x0 = x + RET - 9; large = 0; y += 18; }
@@ -174,13 +175,13 @@ function confluent({ title, nodes, edges, top }) {
 async function trace({ title, nodes, edges: E0, top }, o) {
   const edges = E0.map((e) => ({ ...e })), S = new Map(), serre = o.gap < 20;
   for (const n of nodes.values()) if (!n.group) {
-    const head = wrap(n.first, o.nw, FS, 600), sub = n.rest ? wrap(n.rest, o.sw, 12.5, 400) : [];
-    const w = Math.max(serre ? 40 : 64, ...head.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, 12.5, 400))) + o.pad;
-    S.set(n.id, { head, sub, width: Math.ceil(w), height: Math.ceil(head.length * LH + (sub.length ? sub.length * 15.5 + 3 : 0) + (serre ? 16 : 20)) });
+    const head = wrap(n.first, o.nw, FS, 600), sub = n.rest ? wrap(n.rest, o.sw, SFS, 400) : [];
+    const w = Math.max(serre ? 40 : 64, ...head.map((t) => textWidth(t, FS, 600)), ...sub.map((t) => textWidth(t, SFS, 400))) + o.pad;
+    S.set(n.id, { head, sub, width: Math.ceil(w), height: Math.ceil(head.length * LH + (sub.length ? sub.length * SLH + 3 : 0) + (serre ? 16 : 20)) });
   }
   const gp = serre ? 9 : 16;
   const toElk = (n) => n.group
-    ? { id: n.id, children: n.children.map(toElk), layoutOptions: { 'elk.padding': `[top=34,left=${gp},bottom=${gp},right=${gp}]`, 'elk.nodeSize.constraints': 'MINIMUM_SIZE', 'elk.nodeSize.minimum': `(${Math.ceil(textWidth(n.label, 13, 600) + 28)},40)` } }
+    ? { id: n.id, children: n.children.map(toElk), layoutOptions: { 'elk.padding': `[top=34,left=${gp},bottom=${gp},right=${gp}]`, 'elk.nodeSize.constraints': 'MINIMUM_SIZE', 'elk.nodeSize.minimum': `(${Math.ceil(textWidth(n.label, 14, 600) + 28)},40)` } }
     : { id: n.id, width: S.get(n.id).width, height: S.get(n.id).height };
   const g = await elk.layout({
     id: 'root',
@@ -218,7 +219,7 @@ async function trace({ title, nodes, edges: E0, top }, o) {
   // Le titre d'un cadre se décale si une flèche traverse son coin gauche.
   const traits = g.edges.flatMap((e) => (e.sections ?? []).flatMap((x) => { const p = [x.startPoint, ...(x.bendPoints ?? []), x.endPoint]; return p.slice(1).map((b, i) => [p[i], b]); }));
   const titre = (n, label) => {
-    const w = textWidth(label, 13, 600), y1 = n.y + 6, y2 = n.y + 27, fin = n.x + n.width - w - 10;
+    const w = textWidth(label, 14, 600), y1 = n.y + 6, y2 = n.y + 27, fin = n.x + n.width - w - 10;
     const libre = (x) => !traits.some(([a, b]) => Math.max(a.x, b.x) > x - 5 && Math.min(a.x, b.x) < x + w + 5 && Math.max(a.y, b.y) > y1 && Math.min(a.y, b.y) < y2);
     for (let x = n.x + 14; x <= fin; x += 4) if (libre(x)) return x;
     return null; // aucune place libre : le titre passe devant la flèche, sur un fond
@@ -226,15 +227,15 @@ async function trace({ title, nodes, edges: E0, top }, o) {
   const walk = (n) => {
     const d = nodes.get(n.id)?.group ? nodes.get(n.id) : S.has(n.id) ? { ...nodes.get(n.id), ...S.get(n.id) } : null;
     if (d?.group) {
-      const x = titre(n, d.label), t = (x) => `<text class="gl" x="${x.toFixed(1)}" y="${(n.y + 21).toFixed(1)}" font-size="13">${esc(d.label)}</text>`;
+      const x = titre(n, d.label), t = (x) => `<text class="gl" x="${x.toFixed(1)}" y="${(n.y + 21).toFixed(1)}" font-size="14">${esc(d.label)}</text>`;
       groups += `<rect class="g r-${d.role}" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.width.toFixed(1)}" height="${n.height.toFixed(1)}" rx="12"/>` + (x === null ? '' : t(x));
-      if (x === null) labels += `<rect class="lb" x="${(n.x + 8).toFixed(1)}" y="${(n.y + 7).toFixed(1)}" width="${(textWidth(d.label, 13, 600) + 12).toFixed(1)}" height="19" rx="4"/>` + t(n.x + 14);
+      if (x === null) labels += `<rect class="lb" x="${(n.x + 8).toFixed(1)}" y="${(n.y + 7).toFixed(1)}" width="${(textWidth(d.label, 14, 600) + 12).toFixed(1)}" height="19" rx="4"/>` + t(n.x + 14);
     } else if (d) {
       boxes += `<rect class="n r-${d.role}" x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" width="${n.width}" height="${n.height}" rx="${d.role === 'human' ? n.height / 2 > 24 ? 24 : n.height / 2 : 7}"/>`;
-      const cx = n.x + n.width / 2; const hh = d.head.length * LH; const sh = d.sub.length ? d.sub.length * 15.5 + 3 : 0;
+      const cx = n.x + n.width / 2; const hh = d.head.length * LH; const sh = d.sub.length ? d.sub.length * SLH + 3 : 0;
       const top = n.y + (n.height - hh - sh) / 2;
       boxes += textBlock(d.head, cx, top + hh / 2, FS, LH, 'nt');
-      if (sh) boxes += textBlock(d.sub, cx, top + hh + 3 + (sh - 3) / 2, 12.5, 15.5, 'ns');
+      if (sh) boxes += textBlock(d.sub, cx, top + hh + 3 + (sh - 3) / 2, SFS, SLH, 'ns');
     }
     n.children?.forEach(walk);
   };
@@ -315,7 +316,7 @@ function seq(src, warn) {
 /* Écran étroit : le texte d'un message passe au-dessus de sa flèche et peut déborder sur les voisines, jamais du cadre. */
 const LT = 318;
 function seqTel(title, A, steps, idx) {
-  const n = A.length, gap = LT / n, X = (i) => gap * (i + 0.5), HS = 12.5, HL = 15.5, deux = n > 3;
+  const n = A.length, gap = LT / n, X = (i) => gap * (i + 0.5), HS = SFS, HL = SLH, deux = n > 3;
   const pose = (cx, w) => Math.min(LT - w / 2 - 1, Math.max(w / 2 + 1, cx)), large = (t, s, p) => Math.max(...t.map((q) => textWidth(q, s, p)));
   const labs = A.map((a) => wrap(a.nom, deux ? gap * 1.9 - 26 : gap - 18, HS, 600)), hs = labs.map((t) => t.length * HL + 13);
   const rang = (i) => (deux ? i % 2 : 0), h0 = Math.max(...hs.filter((_, i) => !rang(i))), h1 = Math.max(0, ...hs.filter((_, i) => rang(i))), bas = 2 + h0 + (deux ? h1 + 7 : 0);
