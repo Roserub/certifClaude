@@ -60,7 +60,7 @@
         ] }
       ] },
     { "titre": "La répétition", "mot": "Examens blancs",
-      "dit": ["Albert veut réserver tout de suite.", "Virginie l'arrête : d'abord, un examen blanc.", "Le site en a deux par certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
+      "dit": ["Albert veut réserver tout de suite.", "Virginie l'arrête : d'abord, un examen blanc.", "Le site en a pour chaque certification, au même format, avec des questions en anglais.", "Albert voit ses domaines faibles, et retourne dans les bons bâtiments."],
       "blocs": [
         { "t": "fil", "a": "", "fin": "Le site en a", "items": [
           { "qui": "Albert", "cote": "g", "c": "turq", "txt": "Je réserve !", "a": "" },
@@ -88,11 +88,11 @@
         { "t": "gros", "cls": "titre", "a": "L'Architect décide", "txt": "L'Architect décide quoi construire, le Developer le fait tourner", "c": "jaune" }
       ] },
     { "titre": "Pour aller plus loin", "mot": "Ensuite",
-      "dit": ["Le diplôme attendra un peu.", "Ton premier bâtiment à allumer, c'est la flotte des modèles, du petit vélo au gros convoi."],
+      "dit": ["Le diplôme attendra un peu.", "La suite, c'est l'introduction : qui est Claude, et ce qu'on doit poser sur son bureau."],
       "blocs": [
         { "t": "gros", "txt": "Pour aller plus loin", "c": "jaune", "a": "" },
         { "t": "plusloin", "a": "", "items": [
-          { "g": "camion", "c": "turq", "vers": "modeles", "titre": "La famille de modèles Claude", "quoi": "Du vélo au convoi", "a": "Ton premier" }
+          { "g": "prise", "c": "jaune", "vers": "intro", "titre": "Introduction", "quoi": "Ce que Claude a sur son bureau", "a": "La suite" }
         ] }
       ] },
     { "titre": "La suite", "dit": [], "blocs": [{ "t": "rideau", "a": "", "txt": "Deviens maître racleur" }] }
