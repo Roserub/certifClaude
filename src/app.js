@@ -283,11 +283,16 @@ function palace() {
   /* Une seule question : la bonne réponse, même trouvée au deuxième essai, allume toutes les fenêtres d'un coup. */
   const zone = $('#courant'), pose = $('.pose', zone), bouton = (t) => { pose.insertAdjacentHTML('beforeend', `<p><button class="btn">${t}</button></p>`); $('p:last-child>.btn', pose).onclick = demande; };
   const sortie = () => pose.insertAdjacentHTML('beforeend', `<p class="au-menu">${AU_MENU}</p>`);
+  /* Sur téléphone la façade passe au-dessus de la question : on vise le titre, pour que la réponse soit à l'écran. */
+  const versZone = () => glisse(!S.hotel && matchMedia('(max-width:860px)').matches ? $('h2', zone) : zone);
+  /* En bas de page, tant que l'hôtel est éteint : pas de retour au menu, cette étape bloque la suite. */
+  const pied = $('.row.au-menu', main), peintPied = () => { pied.innerHTML = S.hotel ? AU_MENU : '<button class="btn pri" data-sfx="suite">Allumer le palace</button>'; if (!S.hotel) pied.firstElementChild.onclick = versZone; };
+  peintPied();
   const etatC = () => { zone.classList.toggle('on', !!S.hotel); $('h2', zone).textContent = S.hotel ? "L'hôtel est allumé" : "Allume l'hôtel"; $('.dit-c', zone).textContent = S.hotel ? 'Toutes ses fenêtres brillent aussi dans la ville.' : "Une seule question : elle allume toutes les fenêtres d'un coup, et elle ouvre les leçons."; };
-  function demande() { let vu = false; pose.replaceChildren(question(QHOTEL, { label: 'La question de la maison', seed: (S.q[QHOTEL.id]?.n || 0) + 1, onTry: (ok) => { vu ||= ok; }, onDone: () => { if (vu) { S.hotel = 1; save(); etatC(); drawSide(); sortie(); sfx('window'); const r = $('.cliche', zone).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) glisse(zone); } else bouton('Réessayer'); } })); }
+  function demande() { let vu = false; pose.replaceChildren(question(QHOTEL, { label: 'La question de la maison', seed: (S.q[QHOTEL.id]?.n || 0) + 1, onTry: (ok) => { vu ||= ok; }, onDone: () => { if (vu) { S.hotel = 1; save(); etatC(); drawSide(); sortie(); peintPied(); sfx('window'); const r = $('.cliche', zone).getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) glisse(zone); } else bouton('Réessayer'); } })); }
   etatC(); if (S.hotel) { sortie(); bouton('Rejouer la question'); } else demande();
   ambiance('hall', [['virginie'], ['leon'], ['albert']], [TABLEAU.QUOI.tableau({}), [[112, 150, 420], [330, 180, 470], [560, 200, 470]]]);
-  const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), () => glisse(zone)], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
+  const film = VIDEO.monte($('#video'), D.videos[PALACE], { ...reglages(), titre: 'Visite guidée', suites: [[() => (S.hotel ? "Voir l'hôtel allumé" : "Allume l'hôtel"), versZone], ...(S.hotel ? [['Retour au menu', () => { location.hash = '#/'; }]] : []), ['Qui est qui', () => glisse($('#equipe'))]] });
   cleanup = () => film.arrete();
 }
 
