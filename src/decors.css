@@ -29,3 +29,4 @@
   .d-gens{margin-bottom:-96px;gap:1.2rem}.d-gens figure{width:104px}
 }
 @media print{.decor{background:none}.d-art,.d-gens,.d-bat{display:none!important}}
+@media(max-width:700px){.d-mcp-production .d-art .d-ciel{opacity:.3}}
