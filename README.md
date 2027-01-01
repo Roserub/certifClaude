@@ -1,4 +1,6 @@
-# TokenMAXING
+# Claude City Certified
+
+**RacletteMAXING pour tes certifications Claude.** Site indépendant, sans lien avec Anthropic.
 
 Cours complet en français pour préparer **Claude Certified Architect – Professional** (CCAR-P) et **Claude Certified Developer – Professional** (CCDV-P) : une intro et une vidéo sur les deux examens (hors examen), 50 modules, schémas, simulateurs, QCM corrigés, flashcards, fiches et huit examens blancs en anglais.
 
@@ -47,7 +49,7 @@ npm run build   # produit index.html et donnees/ (les deux sont commités)
 node tools/build.mjs --un          # la même page en un seul fichier, dans .cache/index-un.html
 npm run scene -- prompt-caching    # contrôle un schéma animé et rend sa planche dans /tmp/scenes
 npm run textes -- prompt-caching   # contrôle les textes courts d'un module
-node tools/icones.mjs              # redessine les icônes de l'application
+node tools/icones.mjs              # refait les icônes de l'application à partir de icons/source/
 node tools/sound.mjs /tmp/sons   # contrôle les sons et les écrit en WAV pour les écouter
 npm test        # contrôle, construction, puis test de toutes les pages dans Chromium
 ```
@@ -73,7 +75,7 @@ Rien n'est filmé : la page dessine les images et les cale sur la voix. Les leç
 
 **La fin est toujours la même** : le plan « La suite », les rideaux qui se ferment en trois secondes sur quelques cordes pincées (bloc `rideau`, `videos/rideau.mp3`), une réplique de Corentin (`content/videos/repliques.donnees.json`), écrite sur les rideaux et jamais dite par la voix, dans les leçons qui se passent au Raclette Palace et rien dans les autres, puis un seul grand choix au milieu, « Allume le bâtiment » (il descend aux questions), avec Explications, Flashcards et Revoir en petit dessous. Aucun ne fait sortir de la leçon.
 
-**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant la leçon des deux examens (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel, montré par une souris dessinée : « Celui-là en premier » (`montreHotel`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup.
+**L'hôtel a sa page**, `#/raclette-palace`, et son bâtiment tout à gauche de la ville, avant la leçon des deux examens (fonction `palace` de `src/app.js`). C'est la première étape, obligatoire : tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel, montré par une souris dessinée : « Celui-là en premier » (`montreHotel`). Il ne compte pas dans la progression. Elle s'ouvre, dans le décor du hall, sur une visite guidée en vidéo (`content/videos/raclette-palace.json`), dessinée avec le bloc `tableau` : décors, bonshommes et objets de `src/tableau.js`, animés par `src/tableau.css`. Sa façade, dessinée dans `src/batiments.js`, est la même dans la ville, sur la page et au début de la vidéo (`BATIMENTS.photo`). Derrière ses deux fenêtres du rez-de-chaussée, deux clients font une raclette, en ombres (`TABLEE`) ; leur fromage doré a sa propre teinte (`DORE`), à reconnaître aussi dans `ville.js`. Elle reste éteinte tant qu'on n'a pas trouvé la réponse à la seule question de la page, qui allume tout d'un coup.
 
 **Les personnages des vidéos** sont ceux dont la voix parle, et ils bougent (`tools/casting.mjs`, réglages dans `SPECIFICATIONS.md`, section 7).
 

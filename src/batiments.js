@@ -5,6 +5,9 @@ globalThis.BATIMENTS = (() => {
   const C = (r, g, b) => `rgb(${[r, g, b].map((x) => Math.round(Math.max(0, Math.min(1, x)) * 255)).join()})`;
   /* Teintes des lumières (voir ville.js) : 0 ampoule, 0,2 pêche, 0,4 rose, 0,6 violet, 0,8 turquoise, 0,905 fromage, 0,941 croûte, 0,97 rouge fixe. */
   const JAUNE = 0.905, CROUTE = 0.941, OR = 0.07, ROSE = 0.42, VIOLET = 0.62, TURQ = 0.8, ROUGE = 0.97;
+  /* Le doré et le rouge à poser contre une vitre « OR » : la ville lisse les points voisins, teintes comprises, et de JAUNE à OR la lumière passerait
+     par toutes les couleurs. Ceux-ci restent tout près. Sur 255, pour tomber juste (voir « teinte » ici et ville.js). */
+  const DORE = 20 / 255, BRAISE = 22 / 255;
   /* Tout ce qui n'est pas une fenêtre s'allume dès que le bâtiment a du courant. Sous 0,058, ville.js dessine un néon, sans vacillement. */
   const COURANT = 0.055;
   /* Une veilleuse : allumée même quand le bâtiment est éteint. ville.js la fait alors clignoter un peu. */
@@ -56,12 +59,31 @@ globalThis.BATIMENTS = (() => {
     const ligne = (pts) => { const p = new Path2D(); pts.forEach((q, i) => (q.length === 2 ? p[i ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])) : p.quadraticCurveTo(X(q[0]), Y(q[1]), X(q[2]), Y(q[3])))); return p; };
     const vertical = (texte, u, v, s, teinte, ep) => [...texte].forEach((l, i) => mot(l, u, v - 14 * s - i * 18 * s, s, teinte, ep));
     const noir = (p, ep) => { if (ep) { a.lineWidth = e.lineWidth = ep; a.strokeStyle = C(0.1, 0, 0); e.strokeStyle = C(0, 0, 0); a.stroke(p); e.stroke(p); } else { plat(p, 0.1); eteint(p); } };
-    return { ligne, vertical, noir, X, Y, trace, boite, rond, arche, vol, plat, trait, lueur, eclaire, neon, eteint, fenetre, fenetreFixe, ampoule, mot, centre, large, etoile, etoiles, entree };
+    /* Devant une fenêtre allumée, sans le bord que « lueur » et « neon » laissent autour : la couleur de l'objet (r, g) et sa propre lumière, nulle pour une ombre.
+       Éteinte, une ombre garde un peu de la couleur de la vitre : elle se devine à peine. « ep » : un trait plutôt qu'une surface. */
+    const devant = (p, r, g = 0, force = 0, teinte = OR, ep = 0) => { for (const [c, ton] of [[a, C(r, g, 0)], [e, C(teinte, COURANT, force)]]) { c.lineCap = c.lineJoin = 'round'; c.lineWidth = ep; c.fillStyle = c.strokeStyle = ton; c[ep ? 'stroke' : 'fill'](p); } };
+    return { devant, ligne, vertical, noir, X, Y, trace, boite, rond, arche, vol, plat, trait, lueur, eclaire, neon, eteint, fenetre, fenetreFixe, ampoule, mot, centre, large, etoile, etoiles, entree };
   }
 
   /* Du fromage : la pâte luit doucement, les trous sont plus sombres. */
   const TROU = (o, u, v, r) => { o.plat(o.rond(u, v, r, r * 0.8), 0.3, 0.12); o.lueur(o.rond(u, v, r, r * 0.8), CROUTE, 0.5); };
   const pate = (o, p, force = 0.62) => { o.plat(p, 0.42, 0.16); o.lueur(p, JAUNE, force * 0.8); };
+
+  /* La tablée derrière une vitre du rez-de-chaussée de l'hôtel : deux clients en ombres, l'appareil à raclette et son fil de fromage.
+     Les points sont ceux d'une case de 100 sur 115, y vers le bas, le bas de la scène en bas de la fenêtre. « g » : le bord gauche de la fenêtre, large de 40. */
+  const TABLEE = (o, g) => {
+    const K = 0.4, pt = (x, y) => [g + x * K, (115 - y) * K], pts = (l) => l.map((q) => (q.length === 2 ? pt(...q) : [...pt(q[0], q[1]), ...pt(q[2], q[3])]));
+    const forme = (...l) => o.trace(pts(l)), fil = (...l) => o.ligne(pts(l)), disque = (x, y, r) => o.rond(...pt(x, y), r * K);
+    const pave = (x, y, l, h, r = 0) => forme([x + r, y], [x + l - r, y], [x + l, y, x + l, y + r], [x + l, y + h - r], [x + l, y + h, x + l - r, y + h], [x + r, y + h], [x, y + h, x, y + h - r], [x, y + r], [x, y, x + r, y]);
+    /* « ep » : la largeur d'un trait, 0 pour une surface. */
+    const ombre = (p, ep = 0) => o.devant(p, 0.34, 0, 0, OR, ep * K);
+    for (const m of [(x) => x, (x) => 100 - x]) { ombre(disque(m(20), 46, 11.5)); ombre(forme([m(2), 100], [m(2), 74], [m(3), 59, m(20), 59], [m(33), 60, m(35), 73], [m(46), 75], [m(46), 82], [m(30), 84], [m(30), 100])); }
+    ombre(disque(80, 33, 6));
+    o.devant(pave(0, 94, 100, 21), 0.06, 0.7); o.devant(pave(0, 94, 100, 3), 0.1, 1);
+    const louche = fil([50, 74], [46, 68, 49, 63], [51, 59, 46, 53]);
+    ombre(pave(31, 80, 38, 13, 3)); for (const x of [35, 61]) ombre(pave(x, 91, 4, 4)); ombre(fil([33, 74], [46, 53]), 4.5); ombre(louche, 9);
+    o.devant(louche, 0.3, 0.1, 0.94, DORE, 5 * K); o.devant(pave(35, 73, 30, 8, 4), 0.3, 0.1, 0.96, DORE); o.devant(pave(35, 84, 30, 4.5, 2), 0.15, 0, 0.75, BRAISE);
+  };
 
   /* La centrale électrique. seuil : quand s'allume son enseigne INTRO. */
   const centrale = (o, seuil) => {
@@ -83,7 +105,7 @@ globalThis.BATIMENTS = (() => {
       for (const v of [70, 118]) { for (const u of [90, 200 + 30]) o.fenetre(o.arche(u, v, 20, 32)); for (const u of [128, 160, 192]) o.fenetre(o.arche(u, v, 20, 34)); o.plat(o.boite(80, v - 7, 180, 4), 0.95, 0.3); }
       for (const u of [128, 160, 192]) o.fenetre(o.arche(u, 236, 20, 34)); for (const u of [90, 230]) o.fenetre(o.boite(u, 234, 20, 17)); o.etoiles(170, 284, 8, 20);
       o.plat(o.boite(14, 170, 312, 50), 0.1, 0.02); o.eteint(o.boite(14, 170, 312, 50)); o.neon(o.boite(18, 174, 304, 42), ROSE, 2.4); o.centre('RACLETTE PALACE', 170, 185, 1.46, OR, 3.2); o.entree(170, 74);
-      for (const u of [40, 300]) { o.fenetreFixe(o.arche(u - 20, 0, 40, 46), OR, 0.6); } } },
+      for (const u of [40, 300]) { o.fenetreFixe(o.arche(u - 20, 0, 40, 46), OR, 0.6); TABLEE(o, u - 20); } } },
 
     /* « Introduction », à l'essai. */
     'tension-centrale': { l: 214, h: 340, peint: (o) => centrale(o, COURANT) },
@@ -120,7 +142,7 @@ globalThis.BATIMENTS = (() => {
   /* La photo d'un bâtiment, hors de la ville : le même dessin, développé en image avec les couleurs du crépuscule. « courant » de 0 (tout éteint) à 1.
      MARGE : la place laissée au halo, à gauche, à droite et en haut. */
   const MARGE = 30, faites = {}, mel = (x, y, k) => x.map((q, i) => q + (y[i] - q) * k), A = [1, 0.78, 0.46], B = [1, 0.6, 0.42], R = [1, 0.3, 0.62], V = [0.66, 0.5, 1], T = [0.28, 0.92, 0.92], F = [1, 0.2, 0.3];
-  const teinte = (u) => (u > 0.89 && u < 0.92 ? [1, 0.7, 0.14] : u > 0.93 && u < 0.952 ? [0.98, 0.42, 0.1] : u < 0.2 ? mel(A, B, u * 5) : u < 0.4 ? mel(B, R, u * 5 - 1) : u < 0.6 ? mel(R, V, u * 5 - 2) : u < 0.8 ? mel(V, T, u * 5 - 3) : mel(T, F, u * 5 - 4)), TEINTES = Array.from({ length: 256 }, (_, i) => teinte(i / 255));
+  const teinte = (u) => (u > 0.076 && u < 0.081 ? [1, 0.7, 0.14] : u > 0.084 && u < 0.089 ? F : u > 0.89 && u < 0.92 ? [1, 0.7, 0.14] : u > 0.93 && u < 0.952 ? [0.98, 0.42, 0.1] : u < 0.2 ? mel(A, B, u * 5) : u < 0.4 ? mel(B, R, u * 5 - 1) : u < 0.6 ? mel(R, V, u * 5 - 2) : u < 0.8 ? mel(V, T, u * 5 - 3) : mel(T, F, u * 5 - 4)), TEINTES = Array.from({ length: 256 }, (_, i) => teinte(i / 255));
   /* Le bâtiment sans courant, au clair de lune : il garde ses couleurs, mates et refroidies. Ses néons sont des tubes éteints, ses vitres reflètent le ciel. Rien n'y brille. */
   const FROID = [0.84, 0.76, 1], lisse = (x, a, b) => { const z = Math.max(0, Math.min(1, (x - a) / (b - a))); return z * z * (3 - 2 * z); };
   function lune(p, i, teinte, seuil, force, diag) {

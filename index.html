@@ -2,17 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="d45e856d3c3d">
+<meta name="version" content="38220ab07bb2">
 <meta name="donnees" content="m-deux-examens:db6df0d55e6f m-intro:bf42de00d826 m-modeles:b65bfb827c67 m-messages-api:08912f994bad m-tool-use:fe1dee66a43e m-mcp-bases:23c7ed96eff2 m-claude-code-bases:638f2b285de8 m-sdk-managed-agents:5544cefd66b4 m-prompts:f5f34e8ca840 m-contexte-memoire:c9a1d5e80dd8 m-prompt-caching:fa88c48ae078 m-decouverte-progressive:e311dfe38376 m-choix-modele-effort:ad4551b9ecdb m-delegation:4b6be4c6babe m-patterns:20a03ab64352 m-multi-agents:39fc1a188783 m-surfaces-runtimes:26b3bcc881ba m-architecture-valeur:3d59e29a789a m-connexions:f3892ec50979 m-rag:c02c6186af96 m-ancrage:fa71a6517d07 m-outils-moindre-privilege:fb119a899a5f m-identite-secrets:e0064daad7d5 m-fiabilite:8553f43eaf52 m-execution-durable:5a35afeb79a6 m-debit-capacite:e552c944353e m-latence:7f7796fa122f m-cout:c0db70738610 m-mcp-production:2e61224503ee m-evals:c5494603e525 m-juge-llm:086514e4244b m-experiences:1544fe4e32d6 m-changements:f5771c3566f8 m-migration-modele:41d8ca93f7cd m-telemetrie:52be4e314674 m-monitoring:d99b91432153 m-diagnostic:60621b2ad1f8 m-incidents:b4e4717a4164 m-injection-menaces:7f490dbafdf2 m-garde-fous:fc9dd59d0703 m-hitl:edda4f6606a3 m-risques:caa0ec869bbe m-conformite:1c8d220d78a9 m-biais:b8fefc5ca551 m-exigences-sla:1fb1fe21bf45 m-adr:0946bcc57947 m-handoff:3f54979ab0b1 m-config-entreprise:02e2a6f965b3 m-plugins-distribution:ba0fa510d7a6 m-flotte-parallele:32e8bad36ce4 m-revue-responsabilite:5b0b2e3a81c2 m-sans-surveillance:2bc58dc5ad8b examens:4a6013eba62d cartes:5d3b27008edf glossaire:e6edd96fdcf4 palace:b9156fab40cb sons-touches:5ea6540dcbec sons-orchestre:606ce90ab371">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>TokenMAXING : cours et examens blancs CCAR-P et CCDV-P</title>
+<title>Claude City Certified : cours et examens blancs CCAR-P et CCDV-P</title>
 <meta name="claude:search" content="Cours complet en français pour préparer les examens CCAR-P (Claude Certified Architect Professional) et CCDV-P (Claude Certified Developer Professional). On y lit une intro, une présentation des deux examens et 50 modules avec schémas animés et simulateurs, on répond à des QCM corrigés, on révise avec des flashcards et on passe quatre examens blancs chronométrés en anglais.">
 <meta name="description" content="Cours complet en français pour les certifications Claude Certified Architect Professional (CCAR-P) et Developer Professional (CCDV-P) : une intro, les deux examens expliqués, 50 modules, schémas animés, QCM, flashcards et examens blancs.">
 <meta name="theme-color" content="#0c0718">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="TokenMAXING">
+<meta name="apple-mobile-web-app-title" content="Claude City">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icone-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icone-180.png">
@@ -112,6 +112,10 @@ main{display:block;padding:0 var(--g) 5rem;min-height:80vh}main:focus{outline:no
 .bord{position:absolute;left:var(--g);right:var(--g);bottom:1.3rem;display:flex;align-items:center;gap:.8rem}.bord .grow{flex:1}
 
 .bord button{order:3}.bord{z-index:2}
+/* Le sous-titre, dans le ciel sous le nom : il laisse passer le doigt, la ville se fait glisser au travers. */
+.sous{position:absolute;left:var(--g);right:var(--g);top:calc(var(--haut) + env(safe-area-inset-top,0px) + .15rem);z-index:1;margin:0;pointer-events:none;line-height:1.3;text-shadow:0 0 4px #0a0616,0 0 14px #0a0616}.sous b{display:block;font-weight:640;font-size:1rem;color:var(--lampe);text-wrap:balance}.sous span{display:block;font-size:.82rem;color:var(--ink-2)}
+@media(max-width:560px){.sous{left:12px;right:12px}.sous b{font-size:.94rem}}
+@media(min-width:1001px){.sous b{font-size:1.12rem}.sous span{font-size:.9rem}}
 
 /* Accueil, sous la ville */
 .page.home{max-width:none}#bas>*{max-width:77.5rem;margin-left:auto;margin-right:auto}.home h2{margin-top:clamp(3rem,6vw,5rem)}
@@ -270,8 +274,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
   .cours>.between{margin-bottom:1.1rem}.cours>.between h2{margin-bottom:.4rem}
   .s-fiche,.box.case{padding-left:1.05rem;padding-right:1.05rem}.sit-n .btn{flex:1}.jeu-d{width:100vw;max-width:none;max-height:none;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom,0px));padding-top:calc(.8rem + env(safe-area-inset-top,0px))}
 }
-@media(max-width:820px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:.95rem}}
+/* Sous 1536, le nom passe sur deux lignes : les liens de l'en-tête gardent leur place. */
+@media(max-width:1535px){.brand span{width:min-content;white-space:normal;line-height:1;font-size:.95rem}}
 @media(max-width:560px){.top{padding-inline:12px;gap:.1rem}.top .ic{width:40px}.brand{gap:.4rem}.brand svg{width:24px;height:24px}.score{gap:.3rem;padding:0 .25rem}.score .neon{width:1.2rem;height:1.2rem;margin-left:.05rem}}
+/* Les quatre boutons et le score doivent tenir à côté du nom sur 360 de large. */
+@media(max-width:380px){.brand span{font-size:.84rem}.top .ic{width:38px}}
 @media(max-width:345px){.brand span{display:none}}
 /* Flashcards sur un téléphone tenu debout : la carte et ses deux boutons se posent en bas, sous le pouce. */
 @media(max-width:700px) and (min-height:500px){
@@ -904,7 +911,7 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="top no-print">
-  <a class="brand" href="#/" aria-label="TokenMAXING, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Token<wbr>MAXING</span></a>
+  <a class="brand" href="#/" aria-label="Claude City Certified, la ville"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 27V10h9v17M12 27V3h13v24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8h5M16 13h5M16 18h5M6 15h3M6 20h3" stroke="#ffb067" stroke-width="2.6"/></svg><span>Claude&nbsp;City Certified</span></a>
   <nav class="liens" aria-label="Navigation principale"><a href="#/seance">Séance</a><a href="#/examens-blancs">Examens blancs</a><a href="#/flashcards">Flashcards</a><a href="#/fiches">Fiches</a><a href="#/glossaire">Glossaire</a></nav>
   <span class="grow"></span>
   <span class="score" id="score" title="Fenêtres allumées, et ta série en cours"></span>
@@ -2547,6 +2554,9 @@ globalThis.BATIMENTS = (() => {
   const C = (r, g, b) => `rgb(${[r, g, b].map((x) => Math.round(Math.max(0, Math.min(1, x)) * 255)).join()})`;
   /* Teintes des lumières (voir ville.js) : 0 ampoule, 0,2 pêche, 0,4 rose, 0,6 violet, 0,8 turquoise, 0,905 fromage, 0,941 croûte, 0,97 rouge fixe. */
   const JAUNE = 0.905, CROUTE = 0.941, OR = 0.07, ROSE = 0.42, VIOLET = 0.62, TURQ = 0.8, ROUGE = 0.97;
+  /* Le doré et le rouge à poser contre une vitre « OR » : la ville lisse les points voisins, teintes comprises, et de JAUNE à OR la lumière passerait
+     par toutes les couleurs. Ceux-ci restent tout près. Sur 255, pour tomber juste (voir « teinte » ici et ville.js). */
+  const DORE = 20 / 255, BRAISE = 22 / 255;
   /* Tout ce qui n'est pas une fenêtre s'allume dès que le bâtiment a du courant. Sous 0,058, ville.js dessine un néon, sans vacillement. */
   const COURANT = 0.055;
   /* Une veilleuse : allumée même quand le bâtiment est éteint. ville.js la fait alors clignoter un peu. */
@@ -2598,12 +2608,31 @@ globalThis.BATIMENTS = (() => {
     const ligne = (pts) => { const p = new Path2D(); pts.forEach((q, i) => (q.length === 2 ? p[i ? 'lineTo' : 'moveTo'](X(q[0]), Y(q[1])) : p.quadraticCurveTo(X(q[0]), Y(q[1]), X(q[2]), Y(q[3])))); return p; };
     const vertical = (texte, u, v, s, teinte, ep) => [...texte].forEach((l, i) => mot(l, u, v - 14 * s - i * 18 * s, s, teinte, ep));
     const noir = (p, ep) => { if (ep) { a.lineWidth = e.lineWidth = ep; a.strokeStyle = C(0.1, 0, 0); e.strokeStyle = C(0, 0, 0); a.stroke(p); e.stroke(p); } else { plat(p, 0.1); eteint(p); } };
-    return { ligne, vertical, noir, X, Y, trace, boite, rond, arche, vol, plat, trait, lueur, eclaire, neon, eteint, fenetre, fenetreFixe, ampoule, mot, centre, large, etoile, etoiles, entree };
+    /* Devant une fenêtre allumée, sans le bord que « lueur » et « neon » laissent autour : la couleur de l'objet (r, g) et sa propre lumière, nulle pour une ombre.
+       Éteinte, une ombre garde un peu de la couleur de la vitre : elle se devine à peine. « ep » : un trait plutôt qu'une surface. */
+    const devant = (p, r, g = 0, force = 0, teinte = OR, ep = 0) => { for (const [c, ton] of [[a, C(r, g, 0)], [e, C(teinte, COURANT, force)]]) { c.lineCap = c.lineJoin = 'round'; c.lineWidth = ep; c.fillStyle = c.strokeStyle = ton; c[ep ? 'stroke' : 'fill'](p); } };
+    return { devant, ligne, vertical, noir, X, Y, trace, boite, rond, arche, vol, plat, trait, lueur, eclaire, neon, eteint, fenetre, fenetreFixe, ampoule, mot, centre, large, etoile, etoiles, entree };
   }
 
   /* Du fromage : la pâte luit doucement, les trous sont plus sombres. */
   const TROU = (o, u, v, r) => { o.plat(o.rond(u, v, r, r * 0.8), 0.3, 0.12); o.lueur(o.rond(u, v, r, r * 0.8), CROUTE, 0.5); };
   const pate = (o, p, force = 0.62) => { o.plat(p, 0.42, 0.16); o.lueur(p, JAUNE, force * 0.8); };
+
+  /* La tablée derrière une vitre du rez-de-chaussée de l'hôtel : deux clients en ombres, l'appareil à raclette et son fil de fromage.
+     Les points sont ceux d'une case de 100 sur 115, y vers le bas, le bas de la scène en bas de la fenêtre. « g » : le bord gauche de la fenêtre, large de 40. */
+  const TABLEE = (o, g) => {
+    const K = 0.4, pt = (x, y) => [g + x * K, (115 - y) * K], pts = (l) => l.map((q) => (q.length === 2 ? pt(...q) : [...pt(q[0], q[1]), ...pt(q[2], q[3])]));
+    const forme = (...l) => o.trace(pts(l)), fil = (...l) => o.ligne(pts(l)), disque = (x, y, r) => o.rond(...pt(x, y), r * K);
+    const pave = (x, y, l, h, r = 0) => forme([x + r, y], [x + l - r, y], [x + l, y, x + l, y + r], [x + l, y + h - r], [x + l, y + h, x + l - r, y + h], [x + r, y + h], [x, y + h, x, y + h - r], [x, y + r], [x, y, x + r, y]);
+    /* « ep » : la largeur d'un trait, 0 pour une surface. */
+    const ombre = (p, ep = 0) => o.devant(p, 0.34, 0, 0, OR, ep * K);
+    for (const m of [(x) => x, (x) => 100 - x]) { ombre(disque(m(20), 46, 11.5)); ombre(forme([m(2), 100], [m(2), 74], [m(3), 59, m(20), 59], [m(33), 60, m(35), 73], [m(46), 75], [m(46), 82], [m(30), 84], [m(30), 100])); }
+    ombre(disque(80, 33, 6));
+    o.devant(pave(0, 94, 100, 21), 0.06, 0.7); o.devant(pave(0, 94, 100, 3), 0.1, 1);
+    const louche = fil([50, 74], [46, 68, 49, 63], [51, 59, 46, 53]);
+    ombre(pave(31, 80, 38, 13, 3)); for (const x of [35, 61]) ombre(pave(x, 91, 4, 4)); ombre(fil([33, 74], [46, 53]), 4.5); ombre(louche, 9);
+    o.devant(louche, 0.3, 0.1, 0.94, DORE, 5 * K); o.devant(pave(35, 73, 30, 8, 4), 0.3, 0.1, 0.96, DORE); o.devant(pave(35, 84, 30, 4.5, 2), 0.15, 0, 0.75, BRAISE);
+  };
 
   /* La centrale électrique. seuil : quand s'allume son enseigne INTRO. */
   const centrale = (o, seuil) => {
@@ -2625,7 +2654,7 @@ globalThis.BATIMENTS = (() => {
       for (const v of [70, 118]) { for (const u of [90, 200 + 30]) o.fenetre(o.arche(u, v, 20, 32)); for (const u of [128, 160, 192]) o.fenetre(o.arche(u, v, 20, 34)); o.plat(o.boite(80, v - 7, 180, 4), 0.95, 0.3); }
       for (const u of [128, 160, 192]) o.fenetre(o.arche(u, 236, 20, 34)); for (const u of [90, 230]) o.fenetre(o.boite(u, 234, 20, 17)); o.etoiles(170, 284, 8, 20);
       o.plat(o.boite(14, 170, 312, 50), 0.1, 0.02); o.eteint(o.boite(14, 170, 312, 50)); o.neon(o.boite(18, 174, 304, 42), ROSE, 2.4); o.centre('RACLETTE PALACE', 170, 185, 1.46, OR, 3.2); o.entree(170, 74);
-      for (const u of [40, 300]) { o.fenetreFixe(o.arche(u - 20, 0, 40, 46), OR, 0.6); } } },
+      for (const u of [40, 300]) { o.fenetreFixe(o.arche(u - 20, 0, 40, 46), OR, 0.6); TABLEE(o, u - 20); } } },
 
     /* « Introduction », à l'essai. */
     'tension-centrale': { l: 214, h: 340, peint: (o) => centrale(o, COURANT) },
@@ -2662,7 +2691,7 @@ globalThis.BATIMENTS = (() => {
   /* La photo d'un bâtiment, hors de la ville : le même dessin, développé en image avec les couleurs du crépuscule. « courant » de 0 (tout éteint) à 1.
      MARGE : la place laissée au halo, à gauche, à droite et en haut. */
   const MARGE = 30, faites = {}, mel = (x, y, k) => x.map((q, i) => q + (y[i] - q) * k), A = [1, 0.78, 0.46], B = [1, 0.6, 0.42], R = [1, 0.3, 0.62], V = [0.66, 0.5, 1], T = [0.28, 0.92, 0.92], F = [1, 0.2, 0.3];
-  const teinte = (u) => (u > 0.89 && u < 0.92 ? [1, 0.7, 0.14] : u > 0.93 && u < 0.952 ? [0.98, 0.42, 0.1] : u < 0.2 ? mel(A, B, u * 5) : u < 0.4 ? mel(B, R, u * 5 - 1) : u < 0.6 ? mel(R, V, u * 5 - 2) : u < 0.8 ? mel(V, T, u * 5 - 3) : mel(T, F, u * 5 - 4)), TEINTES = Array.from({ length: 256 }, (_, i) => teinte(i / 255));
+  const teinte = (u) => (u > 0.076 && u < 0.081 ? [1, 0.7, 0.14] : u > 0.084 && u < 0.089 ? F : u > 0.89 && u < 0.92 ? [1, 0.7, 0.14] : u > 0.93 && u < 0.952 ? [0.98, 0.42, 0.1] : u < 0.2 ? mel(A, B, u * 5) : u < 0.4 ? mel(B, R, u * 5 - 1) : u < 0.6 ? mel(R, V, u * 5 - 2) : u < 0.8 ? mel(V, T, u * 5 - 3) : mel(T, F, u * 5 - 4)), TEINTES = Array.from({ length: 256 }, (_, i) => teinte(i / 255));
   /* Le bâtiment sans courant, au clair de lune : il garde ses couleurs, mates et refroidies. Ses néons sont des tubes éteints, ses vitres reflètent le ciel. Rien n'y brille. */
   const FROID = [0.84, 0.76, 1], lisse = (x, a, b) => { const z = Math.max(0, Math.min(1, (x - a) / (b - a))); return z * z * (3 - 2 * z); };
   function lune(p, i, teinte, seuil, force, diag) {
@@ -3092,7 +3121,7 @@ void main(){vec2 q=vec2(v.x*W,v.y*H);float y=q.y/H;vec3 hz=ciel(.02);vec3 col=ci
  if(q.y<sol){vec3 tr=amb*(.72+.3*(1.-q.y/sol))+su*.16;tr*=1.-.22*step(fract(wx/22.),.05);float kx=wx/${FW}.;if(kx>0.&&kx<1.){float ra=floor(kx*${RANGS}.);float pied=texture2D(tA,vec2(kx*${RANGS}.-ra,(${RANGS - 1}.-ra+${(SOL + 4) / FR})/${RANGS}.)).a,Lg=texture2D(tL,vec2(kx,.5)).r,dp=(sol-q.y)/FS;tr*=1.-.55*pied*exp(-dp/5.);tr+=vec3(1.,.6,.42)*Lg*pied*.3*exp(-dp/11.);}col=tr;em=0.;}
  u=vec2((q.x+CAM)/(${FW}.*FS),q.y/(${FR}.*FS));if(u.y<.997&&u.x>0.&&u.x<1.){float ra=floor(u.x*${RANGS}.);vec2 z=vec2(u.x*${RANGS}.-ra,(${RANGS - 1}.-ra+u.y)/${RANGS}.);float Lb=texture2D(tL,vec2(u.x,.5)).r;t=texture2D(tA,z);float se=step(SEL.x,u.x)*step(u.x,SEL.y);float a=t.a;
   vec3 m=(amb*t.r*(1.05+.25*se)+su*t.g*(.92+.12*se)+ve*t.b*.62)*(1.+.5*N*Lb);m=mix(m,hz*a,.1*exp(-y*5.)*a);col=col*(1.-a)+m;em*=1.-a;
-  vec4 e=texture2D(tE,z);float seuil=e.g;float vac=h(vec2(floor(seuil*255.),e.r*9.));float vie=1.-.8*step(.965,vac)*step(.058,seuil)*step(.5,fract(T*.13+vac*37.));float on=step(seuil,Lb)*vie;float im=floor(seuil*255.+.5);if(im>.5&&im<12.5)on=step(.02,Lb)*step(abs(mod(floor(T*4.),6.)+1.-floor((im+1.)/2.)),.5);float gr=.9+.1*sin(T*2.+seuil*80.);if(e.r>.98)gr=max(step(.5,fract(T*.45+u.x*9.)),.25*step(seuil,.002));if(seuil<.002&&Lb<.01){float f=fract(T*.2);gr=1.-.85*(step(.02,f)*step(f,.035)+step(.06,f)*step(f,.1)+.5*step(.62,f)*step(f,.635));}if(seuil<.002&&abs(Lb-.0118)<.0015)gr*=1.-.94*step(.965,fract(T*.19+u.x*2.));float b=e.b*on*gr;vec3 ec=teinte(e.r);float ne=step(seuil,.058)*step(.05,e.r+.0);col=mix(col,ec*1.02,b*.9)+vec3(1.,.92,.88)*pow(b,6.)*mix(.12,.3,ne);em=max(em,b*.85);if(se>0.){vec2 d=vec2(3.5/${LARGE}.,3.5/${FR * RANGS}.);float bord=min(min(texture2D(tA,z+vec2(d.x,0.)).a,texture2D(tA,z-vec2(d.x,0.)).a),texture2D(tA,z+vec2(0.,d.y)).a);float li=clamp(a-bord,0.,1.)*step(u.y*${FR / FH},SEL.z);col=mix(col,vec3(.84,.7,1.),li*.9);em=max(em,li*.6);}}
+  vec4 e=texture2D(tE,z);float seuil=e.g;float vac=h(vec2(floor(seuil*255.),e.r*9.));float vie=1.-.8*step(.965,vac)*step(.058,seuil)*step(.5,fract(T*.13+vac*37.));float on=step(seuil,Lb)*vie;float im=floor(seuil*255.+.5);if(im>.5&&im<12.5)on=step(.02,Lb)*step(abs(mod(floor(T*4.),6.)+1.-floor((im+1.)/2.)),.5);float gr=.9+.1*sin(T*2.+seuil*80.);if(e.r>.98)gr=max(step(.5,fract(T*.45+u.x*9.)),.25*step(seuil,.002));if(seuil<.002&&Lb<.01){float f=fract(T*.2);gr=1.-.85*(step(.02,f)*step(f,.035)+step(.06,f)*step(f,.1)+.5*step(.62,f)*step(f,.635));}if(seuil<.002&&abs(Lb-.0118)<.0015)gr*=1.-.94*step(.965,fract(T*.19+u.x*2.));float b=e.b*on*gr;vec3 ec=e.r>.076&&e.r<.081?vec3(1.,.7,.14):e.r>.084&&e.r<.089?vec3(1.,.2,.3):teinte(e.r);float ne=step(seuil,.058)*step(.05,e.r+.0);col=mix(col,ec*1.02,b*.9)+vec3(1.,.92,.88)*pow(b,6.)*mix(.12,.3,ne);em=max(em,b*.85);if(se>0.){vec2 d=vec2(3.5/${LARGE}.,3.5/${FR * RANGS}.);float bord=min(min(texture2D(tA,z+vec2(d.x,0.)).a,texture2D(tA,z-vec2(d.x,0.)).a),texture2D(tA,z+vec2(0.,d.y)).a);float li=clamp(a-bord,0.,1.)*step(u.y*${FR / FH},SEL.z);col=mix(col,vec3(.84,.7,1.),li*.9);em=max(em,li*.6);}}
  /* la route, sa ligne et sa bordure, puis le mur du quai */
  if(q.y<bo){float ro=(q.y-qh)/(bo-qh);vec3 rt=mix(vec3(.105,.05,.17),vec3(.15,.075,.21),ro)*(1.-.45*N)+su*.05;rt+=vec3(.55,.36,.5)*(1.-.6*N)*step(abs(ro-.5),.035)*step(fract(wx/46.),.5);rt=mix(rt,amb*.95+su*.3,step(bo-2.2*FS,q.y));col=rt;em=0.;}
  if(q.y<qh){col=vec3(.075,.032,.135)*(1.-.4*N);col*=1.-.3*step(fract(wx/64.),.03);col+=(amb*.6+su*.35)*smoothstep(qh-2.6*FS,qh-1.6*FS,q.y);em=0.;}
@@ -3183,6 +3212,8 @@ globalThis.RUE = (() => {
   function monte(zone, o) {
     const v = ville(o.mods); if (!v) return null;
     const T = v.tours, toile = v.canvas, calme = matchMedia('(prefers-reduced-motion:reduce)').matches, etiq = zone.querySelector('.etiq');
+    /* L'étiquette ne monte pas sur le sous-titre. */
+    const bandeau = zone.querySelector('.sous'); let plafond = 76;
     let tenu = 0, cache = false, part = 0, onde = 0, elan = 0, roule = false, but = null, prise = null, bouge = 0, vu = false, der = 0, t = 0, lent = 0, vus = 0, actif = 0, q = -1, vivant = true, passe = false, pos = null;
     zone.prepend(toile); toile.className = ''; const premier = cam == null || calme;
     const large = () => toile.clientWidth, milieu = () => { const m = (v.etat.cam + large() * (large() < 900 ? 0.5 : 0.6)) / v.FS; return T.reduce((a, x, i) => (Math.abs(x.x + x.w / 2 - m) < Math.abs(T[a].x + T[a].w / 2 - m) ? i : a), 0); }, centre = (i) => { const b = T[i], W = large(); return borne((b.x + b.w / 2) * v.FS - W * (W < 900 ? 0.5 : 0.6), v.min(), v.max()); };
@@ -3196,10 +3227,10 @@ globalThis.RUE = (() => {
       if (b) e.sel = [b.x / v.FW, (b.x + b.w) / v.FW, ((b.h + globalThis.VILLE.SOL + 60) / globalThis.VILLE.FH) * doux(onde)];
       v.dessine(calme ? 12 : t, d);
       const W = large(); if (prise || elan || roule) { const k = milieu(); if (T[k].q !== q) { q = T[k].q; o.quartier(q); } }
-      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(76, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
+      if (!b) return; const cx = (b.x + b.w / 2) * v.FS - e.cam, w = etiq.offsetWidth, x = borne(cx - w / 2, 12, Math.max(12, W - w - 12)), y = Math.max(plafond, v.HL - (b.h + globalThis.VILLE.SOL + 34) * v.FS - etiq.offsetHeight - 14);
       etiq.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; etiq.style.setProperty('--x', borne(cx - x, 14, w - 14).toFixed(1) + 'px'); etiq.style.opacity = cache || cx < -30 || cx > W + 30 ? 0 : 1; etiq.style.pointerEvents = cache || cx < 0 || cx > W ? 'none' : '';
     }
-    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); }
+    function pose() { const r = v.etat.cam / v.FS; v.taille(); v.etat.cam = r * v.FS; v.borne(); plafond = bandeau ? bandeau.offsetTop + bandeau.offsetHeight + 6 : 76; }
     /* Une image sur deux quand rien ne bouge : l'eau et les enseignes n'en demandent pas plus, la batterie dit merci. */
     const tour = (n) => {
       if (!vivant || !vu || document.hidden) { der = 0; return; } requestAnimationFrame(tour); if (but == null && !prise && !elan && t - actif > 2.5 && (passe = !passe)) return;
@@ -4619,7 +4650,7 @@ function blocProgression(redessine) {
 }
 function progres() { const p = page(`<h1>Ta progression</h1><p>${GARDEE}</p><div id="prog"></div>`); $('#prog', p).replaceWith(blocProgression(render)); }
 function home() {
-  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">TokenMAXING</h1><a class="etiq" hidden></a>
+  main.replaceChildren(h(`<div class="page wide home"><section class="ville" aria-label="La ville, un bâtiment par module"><h1 class="vh">Claude City Certified</h1><p class="sous"><b>RacletteMAXING pour tes certifications Claude</b><span>Site indépendant, sans lien avec Anthropic</span></p><a class="etiq" hidden></a>
     <div class="bord"><button class="b rond" data-s="-1" aria-label="Bâtiment précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p class="vh" aria-live="polite"><b></b><span></span></p><a class="btn" id="go"></a><span class="grow"></span><button class="b rond" data-s="1" aria-label="Bâtiment suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div></section><div id="bas"></div></div>`));
   const p = main.firstElementChild, zone = $('.ville', p), bas = $('#bas', p); let q = 0, guide = null;
   const secteur = () => { const x = D.parts[q], l = x.modules.filter((m) => D.mods[m]).flatMap(lights), k = l.filter(Boolean).length; $('.bord b', zone).textContent = x.title; $('.bord p span', zone).textContent = k ? `${k} fenêtres sur ${l.length}`.replace(/^1 fenêtres/, '1 fenêtre') : 'Tout est éteint'; };
@@ -5270,7 +5301,7 @@ function render() {
 function dessiner(r) {
   venaitDe = prev?.[0] === 'm' && D.mods[prev[1]] ? prev[1] : null; if (prev) $('#annonce')?.remove(); // l'annonce de la nuit ne suit pas de page en page
   cleanup?.(); cleanup = null; bulle.classList.remove('on'); closeMenu(); document.body.classList.toggle('accueil', r[0] === ''); $$('.tabs a,.liens a').forEach((a) => (a.getAttribute('href') === '#/' + r[0] ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); const v = { '': home, m: () => moduleView(r[1], r[2]), programme, 'examens-blancs': exams, passer: sit, resultat: () => result(+r[1]), entrainement: () => location.replace('#/seance'), seance, flashcards: () => (r[1] === 'serie' ? flash(null) : D.mods[r[1]] ? flash(r[1]) : paquets()), fiches: () => sheets(r[1]), glossaire: glossary, progression: progres, examen: () => staticPage('examen'), [PALACE]: palace }[r[0]] || notFound;
-  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | TokenMAXING` : 'TokenMAXING : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
+  if (!(r[0] === 'm' && r[2])) scrollTo(0, 0); lumiere(); v(); drawSide(); const t = $('h1', main)?.textContent || (r[0] === 'passer' ? 'Examen blanc en cours' : ''); document.title = r[0] && t ? `${t} | Claude City Certified` : 'Claude City Certified : cours et examens blancs CCAR-P et CCDV-P'; if (prev && !main.contains(document.activeElement)) main.focus({ preventScroll: true }); prev = r;
   /* Depuis la ville, la leçon la plus probable est déjà là quand on la touche. */
   if (!r[0]) (window.requestIdleCallback || setTimeout)(() => { const m = etape(); if (D.mods[m]) CC.charge(paquet(m)).catch(() => {}); });
 }

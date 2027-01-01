@@ -101,6 +101,7 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 **Raclette Palace**
 - L'hôtel, ses personnages et ses répliques viennent de lui.
 - Raclette à volonté au restaurant, de 19 h à 23 h. Il n'y a **pas** d'appareil dans les chambres : c'était dit avant, et ça contredisait la règle.
+- Derrière les deux fenêtres du rez-de-chaussée, deux clients font une raclette, en ombres (1er janvier 2027). **Pas de fromage qui coule sur le bâtiment** : refusé.
 - C'est la première étape, obligatoire. Tant que sa question n'est pas réussie, toucher une leçon ramène la caméra sur l'hôtel : « Celui-là en premier ».
 
 **Ville**
@@ -108,6 +109,13 @@ for k in 0 1 2 3; do node tools/smoke.mjs $k/4 & done; wait
 - Le titre d'un bâtiment disparaît quand la souris le quitte.
 - Une pression sur une flèche avance d'un bâtiment, des pressions rapprochées vont de cinq en cinq.
 - Une leçon finit toujours par « Retour au menu ».
+
+**Nom** (1er janvier 2027)
+- Le site s'appelle **Claude City Certified**, « Claude City » sous l’icône (Corentin n’a pas voulu de « CC Certified »). Sur l'accueil : « RacletteMAXING pour tes certifications Claude », et juste dessous « Site indépendant, sans lien avec Anthropic ».
+- La clé de sauvegarde `certifclaude.v1`, l'adresse, le nom du dépôt et l'`id` du manifest (`/certifClaude/`) ne changent pas : sinon la progression se perd.
+
+**Logo**
+- Le logo (le Raclette Palace et sa tablée, devant la ville) est choisi : `icons/source/`, d'où `tools/icones.mjs` tire les icônes. N'en propose pas d'autres. Le petit dessin au trait de l'en-tête reste les deux tours : le logo complet y serait illisible.
 
 **Sons**
 - Seules ses notes comptent : 5 sur 5 joué 60 % du temps, 4 sur 5 38 %, 3 sur 5 2 %, le reste supprimé.
