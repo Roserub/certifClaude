@@ -80,18 +80,21 @@ const chips = (list) => list.map((o) => `<a class="chip ${o[0]}" href="#/program
    « lang » (menu) vaut partout ; « langSe » (Ma séance) ne vaut que là, et suit le menu tant qu'on n'y a pas touché. Les explications restent en français. */
 const choixLangue = (attr, val, titre) => `<div class="seg lang" role="group" aria-labelledby="${titre}">${[['fr', 'Français', 'pour apprendre'], ['en', 'Anglais', "pour s'entraîner"]].map(([k, t, x]) => `<button ${attr}="${k}" aria-pressed="${val === k}">${t}<small>${x}</small></button>`).join('')}</div>`;
 const langueSeance = () => S.langSe || S.lang, traduit = () => $$('.q').forEach((q) => q.parle?.());
-/* ---------- Sommaire ---------- */
-const LINKS = [['', 'La ville'], ['seance', 'Ma séance'], ['examen', "L'examen en clair"], ['programme', 'Programme officiel'], ['examens-blancs', 'Examens blancs'], ['flashcards', 'Flashcards'], ['fiches', 'Fiches de révision'], ['glossaire', 'Glossaire'], ['progression', 'Progression']];
+/* ---------- Menu ---------- */
+/* Le menu ne répète pas les gros boutons de l'accueil (séance, examens, cartes, fiches, glossaire) : il garde la progression, le programme et les réglages, puis le cours, bien à part. */
+const ENTREES = [['progression', 'Ma progression', 'Exporter, importer', 'M8 4v13M4 13l4 4 4-4M16 20V7M12 11l4-4 4 4'], ['programme', 'Programme officiel', 'Les objectifs des examens', 'M11 6h9M11 12h9M11 18h9M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17']];
 function drawSide() {
   const r = route(), open = new Set($$('details[open]', side).map((d) => d.dataset.p));
-  side.innerHTML = `<button class="btn sm" data-ferme style="float:right">Fermer</button><h2 style="margin:.5rem 0 1rem;font-size:1.5rem">Menu</h2>
-    <div class="seg" role="group" aria-label="Examen préparé">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
+  side.innerHTML = `<div class="side-tete"><h2>Menu</h2><button class="btn sm" data-ferme>Fermer</button></div>
+    <div class="reglages">${ENTREES.map(([k, t, d, trait]) => `<a class="nl rang" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${trait}"/></svg><span>${t}<small>${d}</small></span></a>`).join('')}
+    ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}
+    <p class="seg-t" id="seg-exam">Examen préparé</p>
+    <div class="seg" role="group" aria-labelledby="seg-exam">${[['all', 'Les deux'], ['A', 'Architecte'], ['D', 'Développeur']].map(([k, t]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${t}</button>`).join('')}</div>
     <p class="seg-t" id="seg-lang">Langue des questions</p>
-    ${choixLangue('data-lang', S.lang, 'seg-lang')}
-    ${LINKS.map(([k, t]) => `<a class="nl" href="#/${k}"${r[0] === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
-    ${S.lune ? `<button class="nl nuit-m" data-nuit role="switch" aria-checked="${!!S.nuit}"><span>Garder la nuit<small>Tes lumières restent allumées</small></span><i aria-hidden="true"></i></button>` : ''}<hr>
+    ${choixLangue('data-lang', S.lang, 'seg-lang')}</div>
+    <h3 class="side-cours">Le cours</h3>
     ${D.parts.map((p, i) => { const ms = p.modules.filter((m) => D.mods[m] && inFilter(m)); if (!ms.length) return ''; const full = ms.filter((m) => status(m) === 'full').length; const here = (r[0] === 'm' && ms.includes(r[1])) || (r[0] === PALACE && !i);
-      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary>${e(p.title)}<small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
+      return `<details data-p="${p.id}"${here || open.has(p.id) ? ' open' : ''}><summary><span>${e(p.title)}</span><small>${full}/${ms.length}</small></summary>${(i ? ms : lieux(ms)).map((m) => `<a class="nl" href="${lien(m)}"${(m === PALACE ? r[0] : r[1]) === m ? ' aria-current="page"' : ''}><span class="dot ${m === PALACE ? (S.hotel ? 'full' : S.read[m] ? 'half' : '') : status(m)}"></span>${e(titre(m))}</a>`).join('')}</details>`; }).join('')}`;
 }
 side.addEventListener('click', (ev) => {
   const l = ev.target.closest('[data-lang]'); if (l) { S.lang = l.dataset.lang; save(); drawSide(); traduit(); $$('[data-se-lang]', main).forEach((x) => x.setAttribute('aria-pressed', x.dataset.seLang === langueSeance())); return; }
@@ -103,7 +106,7 @@ const plie = (o) => menus.forEach((b) => b.setAttribute('aria-expanded', o));
 /* Sur Android, le bouton retour ferme le menu au lieu de quitter la page (les fenêtres <dialog> le font déjà). */
 let veilleur = null;
 function closeMenu() { side.classList.remove('open'); plie(false); scrim?.remove(); scrim = null; veilleur?.destroy(); veilleur = null; }
-menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); $('[aria-current=page]', side)?.scrollIntoView({ block: 'center' }); if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
+menus.forEach((b) => { b.onclick = () => { if (side.classList.contains('open')) return closeMenu(); side.classList.add('open'); plie(true); scrim = document.createElement('button'); scrim.className = 'scrim'; scrim.setAttribute('aria-label', 'Fermer le menu'); scrim.onclick = closeMenu; document.body.append(scrim); side.scrollTop = 0; $('details [aria-current=page]', side)?.scrollIntoView({ block: 'center' }); if (window.CloseWatcher) { veilleur = new CloseWatcher(); veilleur.onclose = closeMenu; } }; });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closeMenu(); });
 
 /* ---------- Question ---------- */
